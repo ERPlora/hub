@@ -695,8 +695,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable, asistente
 Pantalla: Asistente
 Pasos:
-1. En el asistente, adjunta la foto de la pizarra o de la hoja con el menú de hoy (BASE-F94) y pide «actualiza el menú
-   del día con esta foto».
+1. En el asistente, adjunta la foto de la pizarra o de la hoja con el menú de hoy (BASE-F94) y pide «cambia los platos
+   del menú del día por los de esta foto».
 2. El asistente lee en la foto los productos de cada plato (Primeros, Segundos, Postre…) y saca una sola tarjeta: por
    cada plato que sale en la foto, lo que entra, lo que sale y lo que se queda, y el precio nuevo si la foto trae otro.
    Se quedan las elecciones marcadas «Siempre en el menú» (COMBO-F19), aunque no salgan en la foto, y las que salen en
@@ -880,6 +880,12 @@ vende, y si Menús no está activo el TPV no ofrece menús.
 
 ## Para quien lo mantiene
 
+- **Platos con una foto (F20)**: la foto la lee el modelo del chat en el propio turno (el adjunto viaja como en
+  BASE-F94; el Hub no la procesa) y llama a `combo.combo.renew` con los platos de cada plato de la foto.
+  `queries/renewal.py` calcula el cambio (`planned`: lo que entra, sale y se queda) para la comprobación previa
+  (`combo.combo.renew_check`), para la tarjeta (`summary`, que con datos que la comprobación rechaza deja los del modelo,
+  porque la tarjeta se dibuja antes de comprobar) y para la escritura (`services/renew.py`, que bloquea el menú y sus
+  platos). Pruebas: `tests/test_renew.py` y `tests/test_renewal.py`.
 - **Orden de la lista de menús** (`base.ordering.list_order`): la columna elegida,
   después el nombre y al final el `id`, todo en la dirección de la lista: la descendente es la ascendente leída al revés,
   empates incluidos. Lo fija `test_ties_read_backwards_in_a_descending_list`.

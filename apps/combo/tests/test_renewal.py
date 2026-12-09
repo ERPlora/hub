@@ -92,3 +92,11 @@ def test_a_course_said_with_its_menu_read_once_stays_the_one_the_card_showed():
                                                                                        "products": ["Gazpacho"]}]})
 
     assert (checked.id, [group.name for group in checked.groups]) == (menu.id, ["Starters"])
+
+
+def test_a_card_drawn_for_dishes_the_business_lacks_keeps_the_model_s_data_for_its_check_to_refuse():
+    today()
+
+    fields = card({**PHOTO, "courses": [{"group": "Mains", "products": ["Squid"]}]})
+
+    assert [field["name"] for field in fields] == ["combo", "courses"]

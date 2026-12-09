@@ -717,13 +717,13 @@ choice said by its product that fits several or none draws no card, as when chan
 Involved: COMBO-F06, COMBO-F12, COMBO-F15, COMBO-F20
 
 ### COMBO-F20 Change the dishes of the menu of the day with a photo
-<!-- from WORKBOOK.md sha256:066b9eef5874 -->
+<!-- from WORKBOOK.md sha256:2ae316cae4c6 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Assistant
 Steps:
-1. In the assistant, attach the photo of the blackboard or of the sheet with today's menu (BASE-F94) and ask "update
-   the menu of the day with this photo".
+1. In the assistant, attach the photo of the blackboard or of the sheet with today's menu (BASE-F94) and ask "change
+   the dishes of the menu of the day for the ones in this photo".
 2. The assistant reads in the photo the products of each course (Starters, Mains, Dessert…) and shows a single card:
    for each course in the photo, what comes in, what goes out and what stays, and the new price if the photo shows
    another. The choices marked "Always on the menu" (COMBO-F19) stay, even if they are not in the photo, and so do the

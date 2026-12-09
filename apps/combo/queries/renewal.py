@@ -9,8 +9,9 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live.assistant import NAMED
 from live.context import OperationContext
-from live.errors import InvalidPayload, NotFound
+from live.errors import InvalidPayload, NotFound, OperationError
 from live.operations import INTERNAL, operation
+from pydantic import ValidationError
 
 from apps.combo.models import ChoiceGroup, ChoiceOption, Combo
 from apps.combo.queries.new_choices import field_refusal
@@ -111,8 +112,12 @@ def _said(change: CourseChange) -> list[str]:
 
 def summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
     """The card: the menu, then each course of the photo by its name with what comes in, goes out and stays, then the
-    new price if the photo brings one."""
-    _combo, changes = planned(MenuRenewIn.model_validate(arguments))
+    new price if the photo brings one. The card is drawn before its check runs: data the check refuses keep the
+    model's own fields, and the check's refusal is what the model hears."""
+    try:
+        _combo, changes = planned(MenuRenewIn.model_validate(arguments))
+    except (OperationError, ValidationError):
+        return fields
     courses = [
         {"name": f"courses.{index}", "label": change.group.name, "kind": "list", "value": _said(change), NAMED: True}
         for index, change in enumerate(changes)
