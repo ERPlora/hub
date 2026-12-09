@@ -26,9 +26,9 @@ describe('invoice catalogues (en source + es)', () => {
     for (const idType of ['02', '03', '04', '05', '06', '07']) expect(EN.has(`invoice.recipient.idTypes.${idType}`), idType).toBe(true);
   });
 
-  it('write the default number format in the words of each language in the help of its field', () => {
-    const written = (catalogue: Map<string, string>) => / ([^-\s]+-[^-\s]+)-N+\./.exec(catalogue.get('invoice.series.form.formatHint') ?? '')?.[1];
-    expect([written(EN), written(ES)]).toEqual(['PREFIX-YYYY', 'PREFIJO-AAAA']);
+  it('write the default number format whole, in the words of each language, in the help of its field', () => {
+    const written = (catalogue: Map<string, string>) => / ([^-\s]+-[^-\s]+-N+)\./.exec(catalogue.get('invoice.series.form.formatHint') ?? '')?.[1];
+    expect([written(EN), written(ES)]).toEqual(['PREFIX-YYYY-NNNNNN', 'PREFIJO-AAAA-NNNNNN']);
   });
 
   it('keep the old screens’ words (WORKBOOK «Pantallas»)', () => {
