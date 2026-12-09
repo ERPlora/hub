@@ -83,9 +83,10 @@ describe('ExpenseList', () => {
   it('filters on the server from the address and resets the page', async () => {
     const s = await setup({ path: '/expense/expenses?status=to_review' });
     expect(s.params('expense.expense.list')).toContainEqual({ status: 'to_review', date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
-    s.table().vm.$emit('filtersChange', { status: 'confirmed', paid: 'false', kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31' });
+    // The table keeps its filters in the address (`route-query`); the list reads them from there.
+    await s.router.replace({ query: { ...s.router.currentRoute.value.query, status: 'confirmed', paid: 'false', kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31' } });
     await flush();
-    expect(s.router.currentRoute.value.path).toBe('/expense/expenses');
+    expect(s.prop('filters')).toEqual({ status: 'confirmed', paid: 'false', kind: 'invoice', category: 'supplies' });
     expect(s.router.currentRoute.value.query).toMatchObject({ status: 'confirmed', paid: 'false', kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31' });
     expect(s.params('expense.expense.list')).toContainEqual({ status: 'confirmed', paid: false, kind: 'invoice', category: 'supplies', date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
   });
@@ -112,9 +113,17 @@ describe('ExpenseList', () => {
     expect(s.table().props()).toMatchObject({ sort: 'total', sortDir: 'desc', page: 0 });
   });
 
+  it('stays on the page the person moved to when the table writes it in the address', async () => {
+    const s = await setup();
+    s.table().vm.$emit('pageChange', 2);
+    await s.router.replace({ query: { ...s.router.currentRoute.value.query, page: '3' } });
+    await flush();
+    expect(s.params('expense.expense.list')).toContainEqual({ date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 100 });
+  });
+
   it('searches on the server from the first page', async () => {
     const s = await setup();
-    s.table().vm.$emit('update:search', '  Iberdrola  ');
+    await s.router.replace({ query: { search: '  Iberdrola  ' } });
     await flush();
     expect(s.params('expense.expense.list')).toContainEqual({ search: 'Iberdrola', date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
   });
@@ -200,11 +209,11 @@ describe('ExpenseList', () => {
     expect(pills.filter(([label]) => label === 'No invoice data')).toEqual([['No invoice data', 'warning', 'ion:warning-outline']]);
   });
 
-  it('puts the no invoice data filter in the address with the others', async () => {
+  it('reads the no invoice data filter from the address with the others', async () => {
     const s = await setup();
-    s.table().vm.$emit('filtersChange', { no_data: 'true' });
+    await s.router.replace({ query: { no_data: 'true' } });
     await flush();
-    expect(s.router.currentRoute.value.query).toMatchObject({ no_data: 'true' });
+    expect(s.prop('filters')).toEqual({ no_data: 'true' });
     expect(s.params('expense.expense.list')).toContainEqual({ no_data: true, date_from: '2026-12-01', date_to: '2026-12-31', sort: 'created_at', dir: 'desc', limit: 50, offset: 0 });
   });
 
