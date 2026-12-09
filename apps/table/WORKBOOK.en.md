@@ -1039,7 +1039,7 @@ when splitting by its name. What the person cannot see (the Sales check, without
 not show.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:018ff97c6240 -->
+<!-- from WORKBOOK.md sha256:b392b46df350 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1050,6 +1050,7 @@ not show.
 | The checks of the room (open, closed, all), with charged, filters and pages | view checks | F18–F20, F22 | `table.session.list` |
 | A table check and where it is: its table with the zone, or "Parked" | view checks | F21, F22 | `table.session.get` |
 | The table checks of a Sales check (for the till: the table of the check on screen) | view checks | F12, F13, F24 | `table.session.by_order` |
+| The open or parked table checks of several Sales checks at once, up to 100 (for Sales: naming a page of checks by their table, the one of the linked orders of a Customers card) | view checks | F24 | `table.session.by_orders` |
 | A line of the Sales check of a table, with its name and its quantity, as "Split check" lists them | view checks | F17 | `table.session.line` |
 | The hold a booking keeps on its table, while it holds it, with the name it paints | view tables | F10, F28 | `table.hold.by_reservation` |
 | The servers who have opened checks (for the filter) | view checks | F22 | `table.waiter.list` |
@@ -1143,11 +1144,11 @@ What Reservations sends when it calls (the same names as its notices `status_cha
   to paint it) and the search by name or phone (`find_customer`).
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:01e241301c7c -->
+<!-- from WORKBOOK.md sha256:9ff2a7954888 -->
 
 | App | What for | Service |
 |---|---|---|
-| Sales & POS | "Choose table" of the till (SALE-F19): the tables and their status, seating or seating again the check on screen, taking its table away and following the table of a check; the assistant's card says a table's check by its table | `table.table.list`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order` |
+| Sales & POS | "Choose table" of the till (SALE-F19): the tables and their status, seating or seating again the check on screen, taking its table away and following the table of a check; the assistant's card says a table's check by its table, and the linked orders of a Customers card, by their table | `table.table.list`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order`, `table.session.by_orders` |
 | Reservations | Holding, moving and releasing the table of a booking and seating it, inside its operation | `table.hold.sync_reservation`, `table.hold.move_reservation`, `table.hold.release`, `table.session.open` |
 | Platform (Home) | The "Your tables" step of "Finish setting up your business" (TABLE-F02) | `table.floor.status` |
 | Online orders | Reads the tables and their open check, and seats the table of an accepted order with a check of origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `table.table.list`, `table.table.get`, `table.session.open` |

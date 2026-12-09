@@ -7,13 +7,16 @@ import uuid
 from datetime import timedelta
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 from live.errors import AppInactive
 from live.operations import get, registry
 
 from apps.customer.models import Customer, OrderLink
-from apps.customer.queries.orders import linked_customer_id
+from apps.customer.queries.orders import SALES_CHECK_NAMES, linked_customer_id
 from apps.customer.schemas.orders import OrderIn, OrderListIn
+from base.tenancy.context import current_alias
 
 from .conftest import HUB_DB, NOW, card, ctx_for, run
 
@@ -94,11 +97,29 @@ def test_without_sales_the_orders_are_listed_without_a_name(sales, monkeypatch):
     ana = card("Ana")
     OrderLink.objects.create(order_id=a_check("Table 4").id, customer=ana)
     if sales == "absent":
-        monkeypatch.delitem(registry, "sale.record.get")
+        monkeypatch.delitem(registry, SALES_CHECK_NAMES)
     else:
 
         def off(ctx, data):
             raise AppInactive("Sales is off.")
 
-        monkeypatch.setitem(registry, "sale.record.get", dataclasses.replace(registry["sale.record.get"], fn=off))
+        monkeypatch.setitem(registry, SALES_CHECK_NAMES, dataclasses.replace(registry[SALES_CHECK_NAMES], fn=off))
     assert names_of_the_orders(ana) == [None]
+
+
+def test_naming_the_orders_of_a_page_costs_no_query_per_order():
+    # The list is read again with every purchase recorded, voided or refunded on the card: one page of 50 orders costs
+    # what one order does, as Sales names them all in one read.
+    ana = card("Ana")
+    OrderLink.objects.create(order_id=a_check("Table 1").id, customer=ana)
+
+    def reads() -> int:
+        with CaptureQueriesContext(connections[current_alias()]) as queries:
+            names_of_the_orders(ana)
+        return len(queries)
+
+    reads()  # The first read also warms what the operation caches once.
+    one = reads()
+    for number in range(2, 12):
+        OrderLink.objects.create(order_id=a_check(f"Table {number}").id, customer=ana)
+    assert reads() == one

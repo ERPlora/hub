@@ -303,6 +303,10 @@ class ByOrderIn(In):
     order_id: UUID = Field(description="The check of Sales.")
 
 
+class ByOrdersIn(In):
+    order_ids: list[UUID] = Field(max_length=100, description="The checks of Sales, at most 100.")
+
+
 class LineRefIn(In):
     id: UUID = Field(description="The line's id, in the check of Sales of a table check.")
 

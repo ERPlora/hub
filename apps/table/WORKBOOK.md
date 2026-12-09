@@ -988,6 +988,7 @@ por su nombre. Lo que la persona no puede ver (la cuenta de Ventas, sin permiso 
 | Las cuentas de la sala (abiertas, cerradas, todas), con cobrado, filtros y páginas | ver cuentas | F18–F20, F22 | `table.session.list` |
 | Una cuenta de mesa y dónde está: su mesa con la zona, o «Aparcada» | ver cuentas | F21, F22 | `table.session.get` |
 | Las cuentas de mesa de una cuenta de Ventas (para el TPV: la mesa de la cuenta en pantalla) | ver cuentas | F12, F13, F24 | `table.session.by_order` |
+| Las cuentas de mesa abiertas o aparcadas de varias cuentas de Ventas a la vez, hasta 100 (para Ventas: nombrar por su mesa una página de cuentas, la de los pedidos enlazados de una ficha de Clientes) | ver cuentas | F24 | `table.session.by_orders` |
 | Una línea de la cuenta de Ventas de una mesa, con su nombre y su cantidad, como las lista «Dividir cuenta» | ver cuentas | F17 | `table.session.line` |
 | La retención que una reserva tiene en su mesa, mientras la retiene, con el nombre que pinta | ver mesas | F10, F28 | `table.hold.by_reservation` |
 | Los camareros que han abierto cuentas (para el filtro) | ver cuentas | F22 | `table.waiter.list` |
@@ -1080,7 +1081,7 @@ Lo que Reservas manda al llamar (los mismos nombres que sus avisos `status_chang
 
 | App | Para qué | Servicio |
 |---|---|---|
-| Ventas | «Elegir mesa» del TPV (SALE-F19): las mesas y su estado, sentar o volver a sentar la cuenta de pantalla, quitarle la mesa y seguir la mesa de una cuenta; la tarjeta del asistente dice la cuenta de una mesa por su mesa | `table.table.list`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order` |
+| Ventas | «Elegir mesa» del TPV (SALE-F19): las mesas y su estado, sentar o volver a sentar la cuenta de pantalla, quitarle la mesa y seguir la mesa de una cuenta; la tarjeta del asistente dice la cuenta de una mesa por su mesa, y los pedidos enlazados de una ficha de Clientes, por su mesa | `table.table.list`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order`, `table.session.by_orders` |
 | Reservas | Retener, mover y soltar la mesa de una reserva y sentarla, dentro de su operación | `table.hold.sync_reservation`, `table.hold.move_reservation`, `table.hold.release`, `table.session.open` |
 | Plataforma (Inicio) | El paso «Tus mesas» de «Termina de configurar tu negocio» (TABLE-F02) | `table.floor.status` |
 | Pedidos online | Lee las mesas y su cuenta abierta, y sienta la mesa de un pedido aceptado con una cuenta de origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `table.table.list`, `table.table.get`, `table.session.open` |

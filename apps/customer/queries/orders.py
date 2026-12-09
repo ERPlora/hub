@@ -5,8 +5,8 @@ from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import AppInactive, Conflict, NotFound, PermissionDenied
-from live.operations import AI, INTERNAL, UnknownOperation, operation
+from live.errors import Conflict
+from live.operations import AI, INTERNAL, operation
 
 from apps.customer.models import OrderLink
 from apps.customer.queries.reads import find_customer, page
@@ -17,6 +17,8 @@ from base.text_search import contains_text
 SALES_UNAVAILABLE = _("Sales is not active in this business.")
 #: Sales's read that names one of its records by its id (an open check by ``order_id``).
 SALES_NAMES = "sale.record.get"
+#: Sales's read that names many of its checks at once, by their ids.
+SALES_CHECK_NAMES = "sale.order.names"
 
 
 def linked_customer_id(order_id: UUID) -> UUID | None:
@@ -65,23 +67,20 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     if params.search:
         links = links.filter(contains_text(params.search.strip(), "order_id"))
     listed = page(links.order_by("-linked_at", "-id"), params)
-    listed["rows"] = [_named_row(ctx, link) for link in listed["rows"]]
+    names = _sales_names(ctx, [link.order_id for link in listed["rows"]])
+    fields = ("order_id", "customer_id", "linked_at")
+    listed["rows"] = [
+        {**{field: getattr(link, field) for field in fields}, "name": names.get(link.order_id)} for link in listed["rows"]
+    ]
     return listed
 
 
-def _named_row(ctx: OperationContext, link: OrderLink) -> dict:
-    fields = ("order_id", "customer_id", "linked_at")
-    return {**{field: getattr(link, field) for field in fields}, "name": _sales_name(ctx, link.order_id)}
-
-
-def _sales_name(ctx: OperationContext, order_id: UUID) -> str | None:
-    """How Sales names the order for the reader; ``None`` when they may not read it there (Sales off or absent, no
-    permission to see sales) or Sales no longer has it: the row says it without a name, never by its id."""
-    try:
-        return platform.call(ctx, SALES_NAMES, {"order_id": str(order_id)}).name
-    except (UnknownOperation, AppInactive, PermissionDenied, NotFound):
-        return None
-
+def _sales_names(ctx: OperationContext, order_ids: list[UUID]) -> dict[UUID, str]:
+    """How Sales names the page's orders for the reader, in one read; an order is left out when they may not read it
+    there (Sales off or absent, no permission to see sales) or Sales no longer has it: its row says it without a name,
+    never by its id."""
+    named = platform.answer_if_on(ctx, SALES_CHECK_NAMES, {"order_ids": [str(order_id) for order_id in order_ids]})
+    return {row.order_id: row.name for row in named.rows} if named else {}
 
 
 # Not an assistant tool: what names the open order on the card of ``customer.order.link`` (``schemas.A_ORDER``). The

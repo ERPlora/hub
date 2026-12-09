@@ -1092,7 +1092,7 @@ another one (another card with that email, an active group with that name), noth
 confirmation card is shown.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:3930d31aab9e -->
+<!-- from WORKBOOK.md sha256:f1304b35a14f -->
 
 | What it gives | Who may | Flows | Live | Service |
 |---|---|---|---|---|
@@ -1110,7 +1110,7 @@ confirmation card is shown.
 | A card's consent in force, by purpose and channel (also for API keys) | view | F14, F15 | yes | `customer.consent.state` |
 | Everything that was decided about a card's consent | view | F14, F15 | yes | `customer.consent.history` |
 | Which customer an order has | view | F17, F19 | yes | `customer.order.customer` |
-| A card's orders (also for API keys) | view | F19 | yes | `customer.order.list` |
+| A card's orders (also for API keys), each with the name Sales gives it, read for the whole page in a single read (`sale.order.names`); empty if whoever looks cannot see sales | view | F19 | yes | `customer.order.list` |
 | A card's health data and its permission (on screen only) | view | F32 | yes | `customer.health.detail` |
 | A group by its id or by its name, also an inactive one: what the assistant's card reads to name it (BASE-F97) | view | F06, F27 | no | `customer.group.detail` |
 | A tag by its id or by its name, also an inactive one: what the assistant's card reads (BASE-F97) | view | F06, F28 | no | `customer.tag.detail` |

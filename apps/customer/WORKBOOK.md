@@ -1056,7 +1056,7 @@ nada y sale la tarjeta nueva.
 | El consentimiento en vigor de una ficha, por finalidad y canal (también para las API keys) | ver | F14, F15 | sí | `customer.consent.state` |
 | Todo lo que se decidió sobre el consentimiento de una ficha | ver | F14, F15 | sí | `customer.consent.history` |
 | Qué cliente tiene un pedido | ver | F17, F19 | sí | `customer.order.customer` |
-| Los pedidos de una ficha (también para las API keys) | ver | F19 | sí | `customer.order.list` |
+| Los pedidos de una ficha (también para las API keys), cada uno con el nombre que le da Venta, leído para toda la página en una sola lectura (`sale.order.names`); vacío si quien mira no puede ver ventas | ver | F19 | sí | `customer.order.list` |
 | Los datos de salud de una ficha y su permiso (solo en pantalla) | ver | F32 | sí | `customer.health.detail` |
 | Un grupo por su id o por su nombre, también uno no activo: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97) | ver | F06, F27 | no | `customer.group.detail` |
 | Una etiqueta por su id o por su nombre, también una no activa: lo que lee la tarjeta del asistente (BASE-F97) | ver | F06, F28 | no | `customer.tag.detail` |

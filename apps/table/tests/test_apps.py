@@ -179,12 +179,16 @@ def test_every_operation_is_a_tool_of_the_assistant():
     # permission is its only door. A command says its risk; a read has none. A tool says what a
     # person types to ask for it (table is in LIVE_ASSISTANT_ASKS_REQUIRED, hub#1081); the
     # platform's own writes and the read the scheduler asks (permission ``table.system``) are no tool and say none.
-    from live.operations import registry
+    # Where many checks sit at once is no tool either: Sales asks it to name a page of checks, and the model asks
+    # by one check.
+    from live.operations import INTERNAL, registry
 
     from base.assistant.tools import is_tool
 
     operations = [op for name, op in registry.items() if name.startswith("table.")]
-    assert len(operations) == 39
+    assert len(operations) == 40
+    assert [op.name for op in operations if op.ai is INTERNAL] == ["table.session.by_orders"]
+    operations = [op for op in operations if op.ai is not INTERNAL]
     assert sum(is_tool(op) for op in operations) == 33  # positive control: the platform's 6 are left out
     for op in operations:
         assert isinstance(op.ai, dict) and op.ai.get("description"), op.name
