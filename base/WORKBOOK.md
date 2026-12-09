@@ -832,10 +832,14 @@ Pasos:
   3. Con el menú plegado a sus iconos (escritorio), queda solo el icono del QR, que dice «Ábrelo en el móvil» al pasar
      por encima; al pulsarlo, el menú se despliega.
   4. Escanea el código con la cámara del móvil y se abre la dirección de este negocio en su navegador.
+  5. Para dejarlo fijo, lo instala desde el menú del navegador: en Chrome de Android, «Instalar app»; en Safari del
+     iPhone o del iPad, Compartir → «Añadir a pantalla de inicio». Queda en la pantalla de inicio con su icono y el
+     nombre «ERPlora», y al tocarlo el Hub se abre a pantalla completa, sin la barra del navegador, como una app. No
+     hace falta la app de ERPlora en ese móvil.
 Entra: la dirección del negocio.
-Sale: nada guardado.
+Sale: nada guardado en el negocio.
 Si falla: si el código no se puede dibujar, en su lugar sale la dirección para escribirla en el móvil, también encima de
-la página al tocar la fila.
+la página al tocar la fila. Una ventana privada no instala nada: ahí el Hub funciona igual, como una página más.
 Implicados: BASE-F11
 
 ### BASE-F12 Pedirle al asistente que repase la configuración
@@ -4634,7 +4638,14 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   antes de que el middleware de sesiones borre su cookie (`base/tests/test_middleware.py`, `test_access_entry.py`;
   e2e `tests/e2e/base-deep-link.spec.ts` y BASE-G58 de `base-access.spec.ts`). Como
   `/favicon.ico` es un 404, la SPA declara sus iconos, el de la pestaña y el de la pantalla de inicio
-  (`LIVE["spa"]["icons"]` de `live.spa`, estáticos de `base` en `base/static/base/icons/`; nunca por CDN).
+  (`LIVE["spa"]["icons"]` de `live.spa`, estáticos de `base` en `base/static/base/icons/`; nunca por CDN). En la
+  misma lista va el manifiesto web (`rel="manifest"`, `base/static/base/manifest.webmanifest`) con el que el navegador
+  instala el Hub (BASE-F132): nombre «ERPlora», `display: standalone`, `start_url` y `scope` `/`, y los iconos de 192 y
+  512 px y el de 512 recortable (`maskable`), el mismo dibujo que el de la pestaña. Sin service worker: Chrome ya no lo
+  pide para instalar, y así no queda ninguna copia vieja de la SPA guardada en el dispositivo. La CSP lo deja cargar
+  por `default-src 'self'` (no lleva `manifest-src`). Lo comprueban `base/tests/test_spa.py` y la e2e
+  `tests/e2e/base-install-app.spec.ts`, que le pregunta a Chrome por DevTools si el Hub es instalable, en un perfil
+  propio porque una ventana privada nunca lo es.
 - Navegador: el tablero se guarda en `localStorage["dashboard-hub"]` y el uso de
   apps en `localStorage["hub-app-usage"]`. La pestaña «Actividad» es el hash `#actividad`.
 - Frontend en `base/frontend/` (rutas, catálogos `en`/`es` bajo `base`, componentes y su `lib/home.ts`);
