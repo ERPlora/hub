@@ -1,6 +1,7 @@
 """What of Menus and combos travels in an export of the business, a backup or a template (BASE-F35): every menu with its
-closed price, its courses, the products to choose in each with their supplement, and its own photo, read with the app's
-own reads and written with its own creates, so that loading the file brings the menus back as they were.
+closed price, its courses, the products to choose in each with their supplement and whether they are always on the
+menu, and its own photo, read with the app's own reads and written with its own creates, so that loading the file brings
+the menus back as they were.
 
 Every test runs against the real apps (Menus and combos, Inventory, Taxes), in business A's own database, as production
 does.
@@ -30,7 +31,8 @@ def ctx():
 
 
 def a_menu(ctx):
-    """The menu of the day, a starter and a main to choose from, and a take-away offer off the till."""
+    """The menu of the day, a starter and a main to choose from (the hake always on the menu), and a take-away offer
+    off the till."""
     for name, sku in (("Gazpacho", "GAZ"), ("Steak", "STK"), ("Hake", "HAK")):
         call(ctx, "inventory.product.create", name=name, sku=sku, price=900, tax_category_key=FOOD)
     menu = call(ctx, "combo.combo.create", name="Menu of the day", kitchen_name="MENU", price=1450,
@@ -40,6 +42,7 @@ def a_menu(ctx):
     call(ctx, "combo.option.create", combo_id=menu.id, group="Starter", product="GAZ")
     call(ctx, "combo.option.create", combo_id=menu.id, group="Main", product="STK", price_delta=300, is_available=False)
     call(ctx, "combo.option.create", combo_id=menu.id, group="Main", product="HAK")
+    call(ctx, "combo.option.update", combo=menu.name, product="HAK", always_on_menu=True)
     call(ctx, "combo.combo.create", name="Sandwich and drink", price=650, supply_kind="goods", is_active=False, sort_order=2)
     return menu
 
@@ -53,7 +56,7 @@ def the_menus(ctx) -> dict:
             (row.kitchen_name, row.price, row.supply_kind, row.tax_category_key, row.sort_order, row.is_active),
             [
                 (group.name, group.min_choices, group.max_choices, group.allow_repeat,
-                 [(option.sku, option.price_delta, option.is_available) for option in group.options])
+                 [(option.sku, option.price_delta, option.is_available, option.always_on_menu) for option in group.options])
                 for group in detail.groups
             ],
         )
@@ -83,9 +86,10 @@ def test_the_file_carries_each_course_with_its_products_by_their_code(ctx):
     menu, offer = data_of(ctx, APPS)["combo.combo"]
 
     assert (menu["name"], menu["price"], menu["tax_category_key"], menu["is_active"]) == ("Menu of the day", 1450, FOOD, True)
-    assert [(course["name"], [choice["product"] for choice in course["choices"]]) for course in menu["courses"]] == [
-        ("Starter", ["GAZ"]),
-        ("Main", ["STK", "HAK"]),
+    assert [(course["name"], [(choice["product"], choice["always_on_menu"]) for choice in course["choices"]])
+            for course in menu["courses"]] == [
+        ("Starter", [("GAZ", False)]),
+        ("Main", [("STK", False), ("HAK", True)]),
     ]
     assert (offer["name"], offer["is_active"], offer["courses"]) == ("Sandwich and drink", False, [])
 
@@ -125,7 +129,7 @@ def test_a_choice_whose_product_is_not_in_the_business_is_left_out_and_said(ctx)
     result = blueprint.loading.apply(ctx, bundle, apps=None)
 
     main = the_menus(ctx)["Menu of the day"][1][1]
-    assert main[4] == [("STK", 300, False)]
+    assert main[4] == [("STK", 300, False, False)]
     [menus] = app_report(result.report, "combo")["datasets"]
     assert menus["status"] == "partial"
     assert any("HAK" in problem for problem in menus["problems"])

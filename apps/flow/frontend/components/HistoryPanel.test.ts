@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
 import type { RunOut } from '../operations/runs';
-import { catalogNames, internalCodesIn } from '../__tests__/internal-codes';
+import { catalogNames, internalCodesIn, screenText } from '../__tests__/internal-codes';
 import { click, errorFrame, mountFlow, settle } from '../__tests__/mount-flow';
 import HistoryPanel from './HistoryPanel.vue';
 
@@ -194,7 +194,7 @@ describe('HistoryPanel', () => {
     await click(m.find('flow-run-toggle-r4').element);
     const lines = m.find('flow-run-steps-r4').findAll('li').map((line) => line.text());
     expect(lines).toEqual([`Call qa.invalid: ${why}`]);
-    expect(internalCodesIn(m.find('flow-run-r4').text(), catalogNames(CATALOG))).toEqual([]);
+    expect(internalCodesIn(screenText(m.find('flow-run-r4')), catalogNames(CATALOG))).toEqual([]);
   });
 
   it('copies its reference for support', async () => {

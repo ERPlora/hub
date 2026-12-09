@@ -65,3 +65,57 @@ def test_the_counter_of_a_year_starts_at_zero():
     assert RegistryCounter.objects.create(year=2026).current_number == 0
     with pytest.raises(IntegrityError), atomic():
         RegistryCounter.objects.create(year=2026)
+
+
+def test_an_expense_goes_with_one_bank_charge_at_most_and_a_charge_may_have_none():
+    from apps.expense.tests.conftest import make_charge
+
+    expense = make_expense(total=12100)
+    make_charge(expense=expense)
+    make_charge()
+    make_charge()
+    with pytest.raises(IntegrityError), atomic():
+        make_charge(expense=expense)
+
+
+def test_deleting_an_expense_releases_its_charge_and_forgets_its_rejections():
+    from apps.expense.models import BankCharge, BankChargeRejection
+    from apps.expense.tests.conftest import make_charge
+
+    expense, other = make_expense(total=12100), make_expense(total=12100)
+    charge = make_charge(expense=expense)
+    BankChargeRejection.objects.create(charge=charge, expense=other)
+    expense.delete()
+    other.delete()
+    charge = BankCharge.objects.get(pk=charge.pk)
+    assert charge.expense_id is None
+    assert not BankChargeRejection.objects.exists()
+
+
+def test_deleting_a_statement_takes_its_charges_and_never_their_expenses():
+    from apps.expense.models import BankCharge, Expense
+    from apps.expense.tests.conftest import make_charge, make_statement
+
+    statement = make_statement()
+    make_charge(statement=statement, expense=make_expense(total=12100))
+    make_charge(statement=statement)
+    statement.delete()
+    assert not BankCharge.objects.exists()
+    assert Expense.objects.count() == 1
+
+
+def test_a_charge_rejects_an_expense_once():
+    from apps.expense.models import BankChargeRejection
+    from apps.expense.tests.conftest import make_charge
+
+    charge, expense = make_charge(), make_expense()
+    BankChargeRejection.objects.create(charge=charge, expense=expense)
+    with pytest.raises(IntegrityError), atomic():
+        BankChargeRejection.objects.create(charge=charge, expense=expense)
+
+
+def test_a_charge_is_a_positive_amount():
+    from apps.expense.tests.conftest import make_charge
+
+    with pytest.raises(IntegrityError), atomic():
+        make_charge(amount=0)

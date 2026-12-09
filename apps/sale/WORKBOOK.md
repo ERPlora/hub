@@ -490,6 +490,9 @@ Pasos:
    a pulsar no duplica la venta.
 4. Si no se pudo saber, sale «No hemos podido confirmar si el cobro se completó. Compruébalo en Ventas
    antes de volver a cobrar.» con el botón «Comprobar en Ventas».
+5. Con la ventana de cobro abierta, cada vez que vuelve la conexión el TPV vuelve a preguntar él solo
+   por ese intento: si se grabó, se cierra como un cobro normal; si no, sale el aviso del paso 3.
+   Mientras no se sabe, la ventana no dice que la cuenta ha cambiado ni que no se ha cobrado nada.
 Entra: nada de otras apps.
 Sale: como mucho una venta por intento de cobro: la clave del intento nace al abrir la hoja y se
 reutiliza en cada reintento; el mismo intento devuelve la misma venta, también si dos dispositivos lo
@@ -498,7 +501,7 @@ ya usada para otra cuenta, otras líneas u otra venta de mostrador se rechaza: �
 se usó para otro cobro. Vuelve a abrir el cobro para cobrar este.». Si el documento fiscal de esa venta
 había quedado pendiente, el reintento se lo vuelve a pedir a Facturación (sin cobrar otra vez); si sigue
 sin poder, sigue pendiente, a la vista (SALE-F29).
-Si falla: ver los pasos 3 y 4; nunca dice «no se ha cobrado» sin saberlo.
+Si falla: ver los pasos 3 a 5; nunca dice «no se ha cobrado» sin saberlo.
 Implicados: ninguno
 
 ### SALE-F07 El TPV avisa de lo que hoy no se puede vender
@@ -789,14 +792,15 @@ Pasos:
    confirma: sale «Aparcada como «…»» y la pantalla queda vacía, también de cliente.
 3. Para retomarla, abre **Cuentas abiertas** (icono de tique con el número de cuentas) y toca su fila;
    su cliente vuelve con ella.
-4. Si delante hay otra cuenta, pregunta «Tienes una cuenta a medias»: «Aparcarla y abrir»,
-   «Eliminarla y abrir» o «Cancelar».
+4. Si delante hay otra cuenta con líneas y sin mesa, pregunta «Tienes una cuenta a medias»:
+   «Aparcarla y abrir», «Eliminarla y abrir» o «Cancelar». La cuenta de una mesa no pregunta nada: sigue
+   en su mesa y se abre la otra.
 5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta.
 Entra: al retomar la cuenta, su cliente, de Clientes (CUSTOMER-F19).
 Sale: la cuenta sigue abierta con su título; aparcar nunca la anula.
 Si falla: «No se ha podido aparcar la cuenta. Sigue en pantalla.». Con «Permitir tiques aparcados»
 apagado no hay botón de aparcar en ningún sitio.
-Implicados: CUSTOMER-F19, TABLE-F33
+Implicados: CUSTOMER-F19, TABLE-F11, TABLE-F33
 
 ### SALE-F18 Eliminar una cuenta abierta
 Estado: hecho

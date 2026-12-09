@@ -5,7 +5,8 @@
       "label": "Secciones de Gastos"
     },
     "detail": {
-      "title": "Revisar gasto"
+      "title": "Revisar gasto",
+      "paidInBank": "Pago visto en el extracto: {date} · {description}"
     },
     "period": {
       "type": "Tipo de periodo",
@@ -258,6 +259,72 @@
         "overdue": "ninguno vencido | {n} vencido | {n} vencidos",
         "soon": "ninguno que venza {within} | {n} que vence {within} | {n} que vencen {within}",
         "within": "hoy | en {n} día | en {n} días"
+      }
+    },
+    "bank": {
+      "views": "Listas del banco",
+      "charges": "Cargos",
+      "statements": "Extractos",
+      "upload": "Subir un extracto",
+      "drop": "Suelta aquí el extracto del banco para importarlo",
+      "formats": "Excel (.xlsx), CSV, PDF o una foto",
+      "date": "Fecha",
+      "description": "Concepto",
+      "amount": "Importe",
+      "status": "Estado",
+      "invoice": "Factura",
+      "statement": "Extracto",
+      "missing": "Sin factura",
+      "matched": "Con factura",
+      "notNeeded": "No necesita factura",
+      "reading": "Leyendo",
+      "search": "Buscar por concepto",
+      "uploadInvoice": "Subir la factura",
+      "markNotNeeded": "No necesita factura",
+      "markNeeded": "Necesita factura",
+      "unmatch": "No es esta",
+      "chargesError": "No se pudieron cargar los cargos",
+      "statementsError": "No se pudieron cargar los extractos",
+      "noStatements": "Todavía no has subido ningún extracto",
+      "noneMissing": "No falta ninguna factura",
+      "noCharges": "No hay cargos",
+      "name": "Nombre",
+      "uploaded": "Subido",
+      "period": "Periodo",
+      "chargesRead": "Cargos",
+      "delete": "Borrar",
+      "deleteTitle": "¿Borrar este extracto y sus cargos?",
+      "deleteMessage": "Sus gastos siguen en Gastos.",
+      "deleted": "Extracto borrado.",
+      "invoiceUploaded": "Factura subida: se está leyendo.",
+      "invoiceExisting": "Esa factura ya estaba subida: ahora va con el cargo.",
+      "import": {
+        "title": "Importar extracto",
+        "submit": "Importar",
+        "debit": "Cargo",
+        "none": "Ninguna",
+        "summary": "ningún cargo | {n} cargo, el {from} | {n} cargos, del {from} al {to}",
+        "noCharges": "No hay cargos con estas columnas",
+        "oldExcel": "Este Excel es del formato antiguo (.xls): ábrelo y guárdalo como .xlsx o descarga el extracto en CSV.",
+        "unreadable": "No se pudo leer el extracto.",
+        "added": "No se ha añadido ningún cargo | Se ha añadido {n} cargo | Se han añadido {n} cargos",
+        "already": "ninguno estaba | {n} ya estaba | {n} ya estaban",
+        "allThere": "Todos los cargos de este extracto ya estaban."
+      },
+      "read": "Leído",
+      "notRead": "No leído",
+      "statementUploaded": "Extracto subido: se está leyendo.",
+      "statementExisting": "Ese extracto ya estaba subido.",
+      "statementRead": "«{name}» leído: {summary}.",
+      "statementNotRead": "No se pudo leer «{name}»: {reason}.",
+      "failures": {
+        "quota": "los mensajes del asistente del mes están gastados",
+        "unsupported": "el archivo no se puede leer",
+        "too_large": "el archivo es demasiado grande para leerlo",
+        "unreadable": "no se pudo leer el extracto",
+        "unavailable": "el asistente no contestó",
+        "cut": "la lectura llegó cortada; súbelo por partes o en Excel",
+        "empty": "no se han encontrado cargos"
       }
     }
   }

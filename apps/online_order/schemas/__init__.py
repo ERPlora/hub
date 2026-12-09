@@ -5,6 +5,7 @@ repeats, its zone), so the assistant's card names it as the floor plan does. The
 QR carries, and reads only what a customer may see of the menu: never a cost, a stock, a tax or what the kitchen reads."""
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -16,6 +17,8 @@ from apps.online_order.models_delivery import POSTAL_CODE_LENGTH
 from base.allergens import AllergensOut
 from base.sensitive import CUSTOMER_CONTACT
 from base.schemas.assistant import names
+
+from .measures import LineQuantity, LineUnitOut, MeasureOut
 
 #: A price in the currency's minor unit, which the page writes in the business's money.
 MONEY = {"money": True}
@@ -60,7 +63,7 @@ class PublicOptionsIn(PublicCodeIn):
     product_id: UUID = Field(description="A dish of the menu.")
 
 
-class MenuItemOut(AllergensOut):
+class MenuItemOut(MeasureOut, AllergensOut):
     id: UUID = Field(description="The dish, a product of Inventory.")
     name: str = Field(description="Its name.")
     description: str = Field(description="What it is, under its name; empty: nothing said.")
@@ -174,7 +177,11 @@ class SendLineIn(Schema):
     choices: list[SendChoiceIn] = Field(
         default_factory=list, max_length=MAX_PICKS, description="The set menu's dishes picked, course by course."
     )
-    quantity: int = Field(1, ge=1, le=MAX_QUANTITY, description="How many of it.")
+    quantity: LineQuantity = Field(
+        Decimal(1),
+        description="How many of it in its unit: whole portions, at most 20, of a dish sold by the unit and of a set "
+        "menu; of a dish sold by a measure, that measure on its unit's step (0.532 kg).",
+    )
     notes: str = Field("", max_length=200, description="A note for the kitchen («no salt»).")
 
     @model_validator(mode="after")
@@ -262,9 +269,8 @@ class OrderRefIn(Schema):
     )
 
 
-class WaitingLineOut(Schema):
+class WaitingLineOut(LineUnitOut):
     name: str = Field(description="The dish or the set menu.")
-    quantity: int = Field(description="How many of it.")
     picks: list[str] = Field(description="Its options, or the set menu's dishes («2× Lentils» when picked twice).")
     notes: str = Field(description="The customer's note for the kitchen; empty: none.")
 

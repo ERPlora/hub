@@ -2,15 +2,15 @@
 // the most recently changed first, a page at a time, searched by title and sortable by title or change. A row opens
 // its notebook; Rename, Duplicate and Delete are its actions for whoever manages; «+» starts a new report.
 import { DataTable, EmptyState, InlineFeedback } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
-import { errorFrame, flush, ionValue, mountReports, MANAGER, VIEWER } from '../__tests__/mount-reports';
-import { EMPTY_PAGE, PAGE, reportRow, SOURCES } from '../__tests__/fixtures';
+import { errorFrame, flush, mountReports, MANAGER, VIEWER } from '../__tests__/mount-reports';
+import { EMPTY_PAGE, PAGE, reportRow } from '../__tests__/fixtures';
 import ReportsPage from './ReportsPage.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn(async () => true) }));
@@ -148,26 +148,35 @@ describe('ReportsPage', () => {
     expect(m.table().exists()).toBe(false);
   });
 
-  it('asks for the data of a new report and opens the unsaved notebook it creates', async () => {
+  it('opens the empty notebook of a new report at once, with no data to choose first', async () => {
     const m = await setup();
     await m.result(m.stream, 'reports.report.list', EMPTY_PAGE);
-    m.answerBy({ '/api/reports/sources': [200, { sources: SOURCES }] });
-    await m.find('reports-empty-new').trigger('click');
-    expect(m.find('report-source-picker').exists()).toBe(true);
-    await ionValue(m.find('report-source-select').element, 'products');
     m.answerBy({ '/api/reports/reports': [201, { id: 'new-1' }] });
-    await m.find('report-source-picker-submit').trigger('click');
+    await m.find('reports-empty-new').trigger('click');
     await flush();
-    expect(m.sent().find((call) => call.path === '/api/reports/reports')?.body).toEqual({ sources: [{ key: 'products', params: {} }] });
+    expect(m.sent().filter((call) => call.path === '/api/reports/reports').map((call) => call.body)).toEqual([{}]);
+    expect(m.sent().some((call) => call.path === '/api/reports/sources')).toBe(false);
+    expect(m.wrapper.find('[data-testid="report-source-picker"]').exists()).toBe(false);
     expect(m.router.currentRoute.value.path).toBe('/reports/reports/new-1');
   });
 
-  it('the table’s «+» starts a new report too', async () => {
+  it('the table’s «+» opens the empty notebook of a new report too', async () => {
     const m = await withRow();
-    m.answerBy({ '/api/reports/sources': [200, { sources: SOURCES }] });
+    m.answerBy({ '/api/reports/reports': [201, { id: 'new-2' }] });
     m.table().vm.$emit('add');
     await flush();
-    expect(m.find('report-source-picker').exists()).toBe(true);
+    expect(m.sent().filter((call) => call.path === '/api/reports/reports').map((call) => call.body)).toEqual([{}]);
+    expect(m.router.currentRoute.value.path).toBe('/reports/reports/new-2');
+  });
+
+  it('says why a new report could not be opened and stays on the list', async () => {
+    const m = await setup();
+    await m.result(m.stream, 'reports.report.list', EMPTY_PAGE);
+    m.answerBy({ '/api/reports/reports': [403, { error: { code: 'permission_denied', message: 'No permission' } }] });
+    await m.find('reports-empty-new').trigger('click');
+    await flush();
+    expect(toastError).toHaveBeenCalledWith('The action could not be completed: No permission');
+    expect(m.router.currentRoute.value.path).toBe('/reports/reports');
   });
 
   it('offers Rename, Duplicate and Delete as icons named for the report', async () => {

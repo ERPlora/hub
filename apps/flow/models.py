@@ -51,7 +51,7 @@ class Flow(UUIDModel):
     version = models.PositiveIntegerField(_("version"), default=1)
     # The language of whoever saved it last: what its runs' messages are written in.
     language = models.CharField(_("language"), max_length=8, default="en")
-    # Name, event and the operations of its steps: what the list's search looks in.
+    # Name, event and the operations of its steps, by their internal names: what the staff's admin search looks in.
     search_text = models.TextField(_("search text"), blank=True, default="")
     created_by = models.CharField(pgettext_lazy("automation", "created by"), max_length=128, blank=True)
     updated_by = models.CharField(pgettext_lazy("automation", "updated by"), max_length=128, blank=True)

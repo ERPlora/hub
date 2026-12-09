@@ -1161,7 +1161,7 @@ If it fails: if another running app needs it, nothing changes; if it cannot be t
 Involved: VERIFACTU-F32, BASE-F24, BASE-F25, BASE-F26
 
 ### BASE-F24 Turn an app back on
-<!-- from WORKBOOK.md sha256:3cde5f49ed20 -->
+<!-- from WORKBOOK.md sha256:6f15b466f3ff -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1185,7 +1185,11 @@ Steps:
   6. If the assistant is asked for something of an app that is off by saying its name, even without saying "app" ("I
      want to manage reservations", "book an appointment"), or if what the assistant searches for to do it names it, it
      says which app does it, what it is for as Apps says it and that it is off, instead of saying it cannot or trying it
-     with something else. To whoever runs the business it shows the card of turning it on from step 4; with the yes, it
+     with something else. If an app that is on, or a section of its menu, has that name too, and that one's longer name
+     is not said whole ("quiero gestionar reservas" with Reservations off and Online booking (Reservas online) on; "what
+     hours do I have set?" with Schedules off, which is also Staff › Schedules), before anything it asks which one,
+     naming both with what each is for and its state; "I want to see the online bookings" goes straight to Online
+     booking. To whoever runs the business it shows the card of turning it on from step 4; with the yes, it
      goes on with what was asked in the same conversation, now with what that app does. To whoever cannot turn apps on
      it says that whoever runs the business turns it on; of a paid one not subscribed to, that it is subscribed to on
      erplora.com, without offering to turn it on; of one being set up or that could not be turned on, its state, as Apps
@@ -1350,7 +1354,7 @@ this business. Upload the file again in a minute to bring its data.".
 Involved: BASE-F22, INVENTORY-F01, INVENTORY-F12, INVENTORY-F26, INVENTORY-F36, VERIFACTU-F01, BASE-F32
 
 ### BASE-F32 Read the import report
-<!-- from WORKBOOK.md sha256:4a07e015da34 -->
+<!-- from WORKBOOK.md sha256:e05edf7562e8 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1362,8 +1366,9 @@ Steps:
      to copy", "Left out", "App off", "Not in this business", "Not chosen", "Being set up" or "Could not be set up".
      "You had it already" shows only when everything the app brings was already in the business; an app it brings
      nothing of, like the ones the template only turns on, says "Nothing to copy". Below, for each part, "12 new rows
-     · 3 were already there · 2 failed" and, of what failed, its name and the reason; each figure goes in the singular
-     with a single row ("1 new row · 1 was already there · 1 failed").
+     · 3 were already there · 2 failed" and, of what failed, its name and the reason, in the language of whoever imports
+     and with the datum as its screen calls it ("Price: Enter a whole number."); each figure goes in the singular with a
+     single row ("1 new row · 1 was already there · 1 failed").
   3. What was left out on purpose shows in "Left out on purpose".
   4. "See the templates" goes back to the catalogue; "Go to Home" leads to the Home.
   5. When the app is ready, its part loads by itself and the report gets up to date without reloading, whether this

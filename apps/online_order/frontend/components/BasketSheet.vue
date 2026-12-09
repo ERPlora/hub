@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The order a customer is about to send from their table: each line with what goes with it, its note, one less and one
-// more, and its amount; the total; «Send order». The amounts are the menu's as the page shows them: the server prices
-// the order again when it arrives. One less of a line of one takes it out. While the business takes no orders (outside
+// more (a weight is typed in its unit), and its amount; the total; «Send order». The amounts are the menu's as the page
+// shows them: the server prices the order again when it arrives. One less of a line of one takes it out. While the business takes no orders (outside
 // its opening hours), it says so and «Send order» stays off. Ordered ahead (`ahead`), it also asks who orders, how and
 // when, with the server's reason under each field. For delivery, the zone of the postal code adds its charge to the
 // total, and «Send order» waits while the dishes do not reach the zone's minimum (the server prices both again).
@@ -19,7 +19,7 @@ import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { type AheadDetails, type Way, zoneFor } from '../lib/ahead';
-import { basketTotal, type BasketLine, MAX_QUANTITY, unitPrice } from '../lib/basket';
+import { basketTotal, type BasketLine, lineAmount, MAX_MEASURE, MAX_QUANTITY, PORTION_UNIT } from '../lib/basket';
 import type { MenuZoneOut } from '../operations';
 import AheadFields from './AheadFields.vue';
 
@@ -107,12 +107,14 @@ function picked(line: BasketLine): string {
             <p v-if="line.notes">
               {{ line.notes }}
             </p>
-            <p>{{ money(unitPrice(line) * line.quantity) }}</p>
+            <p>{{ money(lineAmount(line)) }}</p>
           </ion-label>
           <QuantityStepper
             :quantity="line.quantity"
-            :max="MAX_QUANTITY"
-            :decrease-label="line.quantity === 1 ? t('online_order.order.remove', { name: line.name }) : undefined"
+            :unit="line.unit"
+            :decimals="line.unit !== PORTION_UNIT"
+            :max="line.unit === PORTION_UNIT ? MAX_QUANTITY : MAX_MEASURE"
+            :decrease-label="line.quantity <= 1 ? t('online_order.order.remove', { name: line.name }) : undefined"
             :testid="`oo-order-qty-${line.key}`"
             @change="$emit('quantity', line.key, Number($event))"
           />

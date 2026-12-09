@@ -84,6 +84,7 @@ from django.views.decorators.http import require_http_methods
 from live.context import OperationContext, system_context
 from live.database_cut import marked
 from live.errors import OperationError
+from live.ninja import field_message
 from live.operations import get as get_operation
 from pydantic import ValidationError
 
@@ -301,7 +302,7 @@ def _unavailable() -> JsonResponse:
 
 def _fields_of(invalid: ValidationError) -> dict[str, str]:
     return {
-        ".".join(str(part) for part in error["loc"]) or "body": error["msg"]
+        ".".join(str(part) for part in error["loc"]) or "body": field_message(error)
         for error in invalid.errors()
     }
 
