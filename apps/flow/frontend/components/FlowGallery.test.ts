@@ -64,14 +64,14 @@ describe('Gallery', () => {
     await settle();
     const [call] = m.sent();
     expect(call.path).toBe('/api/flow/flows');
-    expect(call.body).toMatchObject({ name: 'Welcome a new customer', trigger: { kind: 'event', event: 'customer.customer.created' } });
+    expect(call.body).toMatchObject({ name: 'Welcome a new customer', trigger: { kind: 'event', event: 'customer.customer.created' }, gallery_card: 'welcome' });
     // Born paused: the switch is not even sent.
     expect(call.body).not.toHaveProperty('enabled');
     expect(m.wrapper.emitted('created')).toEqual([[CREATED]]);
   });
 
   it('a card the business already has says how it is and offers «See it»; another on the same event warns', async () => {
-    const mine = { id: 'f1', name: 'Mine', enabled: true, trigger: { kind: 'event', event: 'customer.customer.created' }, steps: [{ id: 's2', kind: 'command', operation: 'task.task.create', params: {} }], grants: [], missing_grants: ['task.task.create'] } as unknown as FlowOut;
+    const mine = { id: 'f1', name: 'Mine', enabled: true, gallery_card: 'welcome', trigger: { kind: 'event', event: 'customer.customer.created' }, steps: [{ id: 's2', kind: 'command', operation: 'task.task.create', params: {} }], grants: [], missing_grants: ['task.task.create'] } as unknown as FlowOut;
     const m = await setup({ flows: [mine] });
     expect(m.find('flow-card-open-welcome').text()).toContain('Unfinished');
     await click(m.find('flow-card-open-welcome').element);
@@ -81,6 +81,47 @@ describe('Gallery', () => {
     expect(m.find('flow-card-panel-welcome').exists()).toBe(true);
     await click(m.find('flow-card-see-welcome').element);
     expect(m.wrapper.emitted('openFlow')).toEqual([[mine]]);
+  });
+
+  // hub#3383: «Active» and «See it» belonged to another automation that only started on the same event with the same
+  // action, while the one made with the card was paused.
+  it('a card says how the automation made with it is, and «See it» opens that one, not another on its event', async () => {
+    const onEverySale = {
+      id: 'every-sale',
+      name: 'A task with every sale',
+      enabled: true,
+      gallery_card: '',
+      trigger: { kind: 'event', event: 'sale.sale.completed' },
+      steps: [{ id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Sale' } }],
+      grants: ['task.task.create'],
+      missing_grants: [],
+    } as unknown as FlowOut;
+    const fromTheCard = { ...onEverySale, id: 'from-the-card', name: 'Flag a big sale', enabled: false, gallery_card: 'bigSaleTask' } as FlowOut;
+    const m = await setup({ flows: [onEverySale, fromTheCard] });
+    expect(m.find('flow-card-open-bigSaleTask').text()).toContain('Paused');
+    expect(m.find('flow-card-open-bigSaleTask').text()).not.toContain('Active');
+    await click(m.find('flow-card-open-bigSaleTask').element);
+    expect(m.find('flow-card-panel-bigSaleTask').text()).toContain('Careful: “A task with every sale” already starts with the same thing.');
+    await click(m.find('flow-card-see-bigSaleTask').element);
+    expect(m.wrapper.emitted('openFlow')).toEqual([[fromTheCard]]);
+  });
+
+  it('a card nobody used has no state and no «See it», even with another automation on its event', async () => {
+    const cashGap = {
+      id: 'cash-gap',
+      name: 'Check the cash gap',
+      enabled: false,
+      gallery_card: '',
+      trigger: { kind: 'event', event: 'cash_register.session.closed', filter: { 'input.difference': { neq: 0 } } },
+      steps: [{ id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Gap' } }],
+      grants: [],
+      missing_grants: ['task.task.create'],
+    } as unknown as FlowOut;
+    const m = await setup({ flows: [cashGap] });
+    expect(m.find('flow-card-open-cashClose').text()).not.toContain('Paused');
+    await click(m.find('flow-card-open-cashClose').element);
+    expect(m.find('flow-card-see-cashClose').exists()).toBe(false);
+    expect((m.find('flow-card-use-cashClose').element as unknown as { fill?: string }).fill).toBe('solid');
   });
 
   it('hides the cards whose apps are not here and names them', async () => {

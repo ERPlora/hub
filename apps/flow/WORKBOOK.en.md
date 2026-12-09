@@ -274,7 +274,7 @@ If it fails: the message in red at the top; the row stays as it was.
 Involved: FLOW-F12, FLOW-F14, FLOW-F22, FLOW-F23
 
 ### FLOW-F04 Create an automation from a gallery card
-<!-- from WORKBOOK.md sha256:e2b833147fbb -->
+<!-- from WORKBOOK.md sha256:09072e47a683 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automations
@@ -286,9 +286,11 @@ Steps:
 3. Press **Use this one** ("It is created paused. Nothing happens until you turn it on.").
 4. The editor of the new one opens, paused, on the **Permissions** tab. Then grant its permissions, try it
    and turn it on.
-5. If the business already has it, the card carries "Active", "Paused" or "Unfinished" (without permissions)
-   and the first button is **See it**; **Use this one** is still available and creates a second one. A
-   schedule card is recognised by its schedule and what it does, even if it was renamed.
+5. If there is already an automation created with that card, the card carries its state, "Active", "Paused"
+   or "Unfinished" (without permissions), and the first button is **See it**, which opens that one; **Use this
+   one** is still available and creates a second one. The card only recognises the one created with it, even
+   if its name, its schedule or what it does were changed later. Another that starts with the same notice and
+   does the same is not its own (if it is on, the warning of step 2 names it), and neither is a copy.
 In: the ten cards: seven of "Any business", two of "Hair and beauty" and one of "Bars and restaurants". A
 card hides if an app it uses is missing, and below the gallery it says which.
 Out: a new automation, **paused and without permissions**, with the card's name and values (wait a day,

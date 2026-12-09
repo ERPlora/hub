@@ -11,7 +11,8 @@ Para qué: saber qué facturas faltan por subir comparando los cargos de la cuen
 - Gastos y Facturación están activas, con algunos gastos ya revisados y alguno confirmado (lo que deja
   expense-documents).
 - La persona tiene el extracto de un mes de su banco en Excel o CSV, el del mes siguiente en PDF, con cargos que casan con esos gastos, una
-  comisión del banco, una nómina y un cargo cuya factura aún no ha subido.
+  comisión del banco, una nómina, un cargo cuya factura aún no ha subido y otro cuya factura ya está en Gastos con
+  un importe distinto del cargado (una factura en dólares que el banco cobró en euros).
 
 ## Recorrido
 
@@ -20,6 +21,7 @@ Para qué: saber qué facturas faltan por subir comparando los cargos de la cuen
 3. EXPENSE-F21 — la lista abre en los cargos sin factura, y en Extractos se ve el periodo subido.
 4. EXPENSE-F23 — la factura que faltaba se sube desde su cargo y aparece en Gastos «Leyendo».
 5. EXPENSE-F24 — la comisión y la nómina quedan como que no necesitan factura; una se deshace.
-6. EXPENSE-F25 — un cargo emparejado con el gasto equivocado lo suelta y ese gasto vuelve a pendiente.
-7. EXPENSE-F26 — un extracto subido por error se borra con sus cargos.
-8. EXPENSE-F27 — el extracto del mes siguiente, en PDF, se lee aparte y dice cuántos cargos trae y de qué fechas.
+6. EXPENSE-F28 — el cargo de la factura en dólares se vincula a mano con su gasto, elegido en el buscador, y el gasto queda pagado.
+7. EXPENSE-F25 — un cargo emparejado con el gasto equivocado lo suelta y ese gasto vuelve a pendiente.
+8. EXPENSE-F26 — un extracto subido por error se borra con sus cargos.
+9. EXPENSE-F27 — el extracto del mes siguiente, en PDF, se lee aparte y dice cuántos cargos trae y de qué fechas.

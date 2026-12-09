@@ -16,7 +16,9 @@ function charge(fields: Partial<BankCharge> = {}): BankCharge {
 
 const MATCHED = charge({
   id: 'c2', status: 'matched',
-  expense: { id: 'e1', status: 'to_review', supplier_name: 'Iberdrola', number: 'F-12', file_name: 'bill.pdf', issue_date: '2026-10-01' },
+  expense: {
+    id: 'e1', status: 'to_review', supplier_name: 'Iberdrola', number: 'F-12', file_name: 'bill.pdf', issue_date: '2026-10-01', total: 12100,
+  },
 });
 const NOT_NEEDED = charge({ id: 'c3', status: 'not_needed', description: 'COMISION', amount: 900 });
 const page = (rows: BankCharge[]) => ({ rows, total: rows.length, limit: 50, offset: 0 });
@@ -45,7 +47,7 @@ describe('BankChargeList', () => {
   it('offers each charge what its state allows, as icon buttons', async () => {
     const s = await setup();
     await s.result('expense.charge.list', page([charge(), MATCHED, NOT_NEEDED]));
-    expect(offeredRowActions(s.wrapper, 'c1')).toEqual(['upload_invoice', 'not_needed']);
+    expect(offeredRowActions(s.wrapper, 'c1')).toEqual(['upload_invoice', 'link', 'not_needed']);
     expect(offeredRowActions(s.wrapper, 'c2')).toEqual(['unmatch']);
     expect(offeredRowActions(s.wrapper, 'c3')).toEqual(['needed']);
   });
@@ -77,6 +79,22 @@ describe('BankChargeList', () => {
     const [call] = s.sent();
     expect(call.path).toBe('/api/expense/bank/charges/upload_invoice');
     expect(call.body).toEqual(expect.objectContaining({ id: 'c1', name: 'bill.pdf' }));
+  });
+
+  it('opens the search of the expenses to link a charge with', async () => {
+    const s = await setup();
+    await s.result('expense.charge.list', page([charge()]));
+    expect(s.wrapper.find('[data-testid="bank-link"]').exists()).toBe(false);
+    await pressRowAction(s.wrapper, 'c1', 'link');
+    await flush();
+    expect(s.wrapper.find('[data-testid="bank-link"]').exists()).toBe(true);
+  });
+
+  it('tells the difference between a charge and the total of the expense it was linked with', async () => {
+    const s = await setup();
+    const linked = charge({ id: 'c4', status: 'matched', amount: 1032, expense: { ...MATCHED.expense!, total: 1085 } });
+    await s.result('expense.charge.list', page([linked, MATCHED]));
+    expect(s.wrapper.findAll('[data-testid="bank-charge-difference"]').map((cell) => cell.text())).toEqual(['Difference: -€0.53']);
   });
 
   it('opens the expense of a charge with an invoice from its name', async () => {

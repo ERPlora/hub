@@ -54,9 +54,9 @@ def _decide_draft(
         },
         "description": "Propose a DRAFT automation — «when X happens, do Y» — whenever somebody asks for something "
         "to happen on its own («create a flow that creates a task when a sale over 100 € is completed»). "
-        "First see whether a ready-made automation an app brings does it (`flow.recipe.list`): if one does, offer to "
-        "turn it on with `flow.recipe.enable`, with the permissions it asks for, and propose another only if the "
-        "person still wants their own. It does not run, holds no permissions and waits in Automations for a person to review it and turn "
+        "First see whether a ready-made automation an app brings does it (`flow.recipe.list`): if one does, turn it on "
+        "with `flow.recipe.enable`, with the permissions it asks for, and propose another only if the person still "
+        "wants their own. It does not run, holds no permissions and waits in Automations for a person to review it and turn "
         "it on. Steps are command, condition or delay only; money is in cents (100,00 € = 10000); use "
         "the event and action names of `flow.catalog.read`. Put what you guessed in `notes`, then say it "
         "is waiting in Automations and repeat your doubts.",
