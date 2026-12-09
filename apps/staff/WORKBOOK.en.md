@@ -305,7 +305,7 @@ at the same time; "That Hub user has no access to this business.".
 Involved: ATTENDANCE-F01, TASK-F03, BASE-F55
 
 ### STAFF-F04 Create, edit and retire a role
-<!-- from WORKBOOK.md sha256:1ae186ac2139 -->
+<!-- from WORKBOOK.md sha256:d0b9d14b18db -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Roles
@@ -318,8 +318,8 @@ In: what was typed.
 Out: the role (`staff.role.created` or `staff.role.updated`). A retired role stops being offered in the
 records; the ones that already carry it keep it. "Members" counts only **Active** people. A role grants
 no permissions.
-If it fails: "A role with that name already exists." (case-insensitive); "That
-role does not exist in this business.".
+If it fails: "A role with that name already exists." (case-insensitive), under the name, which goes as soon as
+the name is corrected and comes back if the next try is refused too; "That role does not exist in this business.".
 Involved: TIP-F08
 
 ### STAFF-F05 Deactivate a professional

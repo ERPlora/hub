@@ -304,7 +304,7 @@ was erased.
 Involved: CUSTOMER-F24, BASE-F119
 
 ### CUSTOMER-F04 Edit the card and its custom fields
-<!-- from WORKBOOK.md sha256:013920c85fca -->
+<!-- from WORKBOOK.md sha256:1da5e03c9376 -->
 Status: done
 Actor: everyone who manages cards (owner, administrator, manager, employee)
 Screen: Customer card
@@ -324,8 +324,8 @@ corrected. Saving without changing anything notifies nobody. The consent stays r
 it was given for: changing the phone or the email does not carry it over (CUSTOMER-F14).
 If it fails: an empty required field ("This field is required."), a value that does not fit its type
 ("Enter a number." if "three" is written in a number, "Choose one of the options."), a field that no longer
-exists or a phone that is not of its country reject the WHOLE save: the reason shows next to its field
-and the card keeps what it had saved. The "Active" checkbox unticked only changes the "Active" figure:
+exists or a phone that is not of its country reject the WHOLE save: the reason shows next to its field,
+until that field is corrected, and the card keeps what it had saved. The "Active" checkbox unticked only changes the "Active" figure:
 the card still shows in searches, at the till and on WhatsApp.
 Involved: WHATSAPP_INBOX-F04
 
@@ -789,7 +789,7 @@ of the card goes on.
 Involved: APPOINTMENT-F20
 
 ### CUSTOMER-F25 Create the client without leaving the agenda
-<!-- from WORKBOOK.md sha256:c922f93fa69e -->
+<!-- from WORKBOOK.md sha256:5610b0671aea -->
 Status: done
 Actor: everyone who manages cards
 Screen: Appointments: Agenda
@@ -808,8 +808,8 @@ In: the name and, if you give it, the phone.
 Out: the new card, with source "Walk-in", and the appointment with it.
 If it fails: the reason shows inside "Choose customer", next to what you have written (a phone that is
 not of its country, under "Phone"), and nothing is lost: neither the typed name and phone nor the
-services, the professional, the day and the time of the appointment. Correct it and tap "Create and
-assign" again. Whoever does not manage cards does not see "+ New customer".
+services, the professional, the day and the time of the appointment. A field's reason goes as soon as that
+field is corrected; correct it and tap "Create and assign" again. Whoever does not manage cards does not see "+ New customer".
 Involved: APPOINTMENT-F01, CUSTOMER-F18
 
 ### CUSTOMER-F26 Create the card of whoever asks for an appointment on WhatsApp

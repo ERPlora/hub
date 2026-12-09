@@ -302,7 +302,8 @@ Pasos:
 Entra: nombre, mínimo, máximo y repetición.
 Sale: el plato (avisa: plato nuevo, cambiado, reordenado o retirado).
 Si falla: junto al campo: «El plato necesita un nombre.», «El máximo (1) queda por debajo del
-mínimo (2): nadie podría satisfacer nunca este plato.» y «Ese menú ya tiene un plato «Primeros».».
+mínimo (2): nadie podría satisfacer nunca este plato.» y «Ese menú ya tiene un plato «Primeros».», cada uno
+hasta que se corrige su campo.
 Un mínimo o un máximo por encima de 50 se rechaza, igual que más de 20 platos en un menú («Un menú
 admite como mucho 20 platos.»). Si el servidor rechaza, el formulario lo dice y no pierde lo escrito. Por el
 asistente, al cambiar o retirar un plato dicho por su nombre, un nombre que vale para varios platos o para ninguno no
@@ -337,7 +338,8 @@ Si falla: «Elige antes un producto del catálogo.», «Este plato ya ofrece ese
 pueda elegir dos veces, activa «se puede elegir la misma opción más de una vez».», ««Flan» está
 desactivado en Inventario: actívalo antes de ponerlo en un menú.», «Solo un producto que se vende y se
 cobra por unidades puede ser una elección de menú; «Queso curado» se vende por kg.», «Un plato admite
-como mucho 40 elecciones.» y los avisos de
+como mucho 40 elecciones.» (el motivo del producto o del suplemento se quita en cuanto se cambia ese campo) y los
+avisos de
 importe («Esto no es un importe. Escribe una cifra, por ejemplo 1,50, o -0,50 para descontar.» y el de las dos
 lecturas de «1.250»). «Añadir elección» (y «Guardar» al editar) está apagado mientras el negocio no haya dicho todavía
 su moneda: el suplemento se lee en ella, y sin ella «1500» yenes se guardaría como 150 000; hasta entonces, salir

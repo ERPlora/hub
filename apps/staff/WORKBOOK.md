@@ -307,8 +307,8 @@ Entra: lo tecleado.
 Sale: el rol (`staff.role.created` o `staff.role.updated`). Un rol retirado deja de ofrecerse en las
 fichas; las que ya lo llevan lo conservan. «Miembros» cuenta solo personas **Activas**. Un rol no
 concede permisos.
-Si falla: «Ya existe un rol con ese nombre.» (sin distinguir mayúsculas);
-«Ese rol no existe en este negocio.».
+Si falla: «Ya existe un rol con ese nombre.» (sin distinguir mayúsculas), debajo del nombre, que se quita en
+cuanto se corrige el nombre y vuelve si el siguiente intento también se rechaza; «Ese rol no existe en este negocio.».
 Implicados: TIP-F08
 
 ### STAFF-F05 Desactivar a un profesional
