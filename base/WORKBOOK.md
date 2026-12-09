@@ -3045,8 +3045,8 @@ archivos de una pregunta suman 20 MB como mucho.», «menu.rar no se puede adjun
 o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga, ni se guarda, ni
 se adjunta: «No hay ningún archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el
 micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.»; sin voz,
-«No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; y si el reconocimiento falla, «No se ha podido
-transcribir el audio. Inténtalo de nuevo.».
+«No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; si el reconocimiento falla, «No se ha podido
+transcribir el audio. Inténtalo de nuevo.»; y sin conexión, «Sin conexión: para dictar hace falta internet.», sin escuchar.
 Implicados: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Leer la respuesta: texto, listas, tablas y enlaces
@@ -3054,13 +3054,16 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Asistente
 Pasos:
-  1. La respuesta se pinta con formato: negrita, cursiva, código, encabezados, listas con viñetas o numeradas y
-     tablas.
-  2. Una tabla cabe en la burbuja: sus celdas parten el texto en lugar de ensanchar el panel, también en un móvil.
+  1. La respuesta se pinta con formato: negrita, cursiva, código, encabezados, listas con viñetas o numeradas, tablas,
+     citas (un aviso apartado con una barra a su lado) y líneas que separan dos partes.
+  2. Una tabla cabe en la burbuja sin ensanchar el panel, también en un móvil y junto a la pantalla de la tableta: el
+     texto corrido de una celda (una nota, una descripción) se parte en varias líneas, y una palabra larga también, con
+     guion donde el navegador conoce el idioma; una etiqueta (un nombre, un importe, una fecha) se lee con sus palabras
+     enteras. Una tabla de tantas columnas que ni así cabe se desplaza de lado dentro de su caja; el panel, nunca.
   3. Un enlace se lee por su texto, sin corchetes ni dirección. Solo se puede pulsar si lleva a una pantalla de este
      negocio (BASE-F96); cualquier otra dirección, de fuera o inventada, se queda como texto.
-  4. Lo que el panel no entiende (bloques de código, imágenes, citas) se queda como texto corriente. El mensaje de la
-     persona sale siempre tal cual lo escribió.
+  4. Lo que el panel no entiende (bloques de código, imágenes) se queda como texto corriente. El mensaje de la persona
+     sale siempre tal cual lo escribió.
 Entra: el texto del asistente.
 Sale: nada; solo se pinta. El panel nunca pinta HTML que venga en una respuesta.
 Si falla: una respuesta mal escrita se lee como texto: nunca se pierde ni rompe el panel.
@@ -5555,7 +5558,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   con PIN y con placa. El abierto o cerrado es del dispositivo y, sin eso, pasaría a la persona siguiente. Comprobaciones de la respuesta en `grounding.ts`, formato en
   `markdown.ts` (nunca `v-html`), adjuntos y voz en `input.ts` (`MediaRecorder`, dos minutos), el dictado en
   `dictation.ts` (`useDictation`: una grabación por pulsación, 2 MB, el texto al cuadro y el panel abierto; el mismo
-  para el cuadro y para la app que abre el asistente dictando), fallos y cupo en `guide.ts`, todos en
+  para el cuadro y para la app que abre el asistente dictando) y su micrófono en `DictateButton.vue`, que también lleva
+  la caja de otra pantalla con sus palabras (el cuaderno de Informes), fallos y cupo en `guide.ts`, todos en
   `packages/ui/src/components/Assistant/`. Desde 768 px el panel se ancla (clase `assistant-docked` en `<html>`, que
   empuja el pane); por debajo, velo.
 - **El registro cuando la pasarela falla** (ERPlora/saas#167): el panel dice cada fallo con sus palabras (BASE-F94,
