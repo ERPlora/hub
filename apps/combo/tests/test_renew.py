@@ -141,6 +141,30 @@ def test_a_dish_said_twice_in_a_course_comes_in_once():
     assert offered(menu)["Dessert"] == [("GAZ", 0, True, False)]
 
 
+def test_a_course_the_photo_lists_twice_takes_the_dishes_of_both_mentions():
+    menu = today()
+
+    renew(courses=[
+        {"group": "Starters", "products": ["Gazpacho"]},
+        {"group": "starters", "products": ["Gazpacho", "Onion soup"]},
+    ])
+
+    assert offered(menu)["Starters"] == [("SAL", 50, True, True), ("GAZ", 0, True, False), ("SOU", 0, True, False)]
+    assert len(events("combo.option.deleted")) == 1
+
+
+def test_a_deactivated_dish_is_refused_and_nothing_changes():
+    menu = today()
+    make_product("Paella", sku="PAE", is_active=False)
+    before = offered(menu)
+
+    with pytest.raises(Conflict) as caught:
+        renew(courses=[{"group": "Starters", "products": ["Gazpacho", "Paella"]}])
+
+    assert caught.value.code == "combo.product_inactive"
+    assert offered(menu) == before
+
+
 def test_an_employee_cannot_change_the_dishes():
     today()
 

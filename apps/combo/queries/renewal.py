@@ -69,14 +69,18 @@ def _change(group: ChoiceGroup, products: list[Product]) -> CourseChange:
 def planned(data: MenuRenewIn, *, lock: bool = False) -> tuple[Combo, list[CourseChange]]:
     """The menu ``data`` names and the change of each course it lists; the courses are locked with ``lock``."""
     combo = find_combo(data.combo_id, data.combo, lock=lock)
-    changes: list[CourseChange] = []
-    missing: list[str] = []
+    # A course the photo lists twice is one change with the dishes of both mentions.
+    said: dict[ChoiceGroup, list[str]] = {}
     for course in data.courses:
         try:
             group = find_group(None, combo.pk, None, course.group, lock=lock)
         except NotFound as error:
             raise field_refusal(error, "courses") from None
-        products, absent = _products(course.products)
+        said.setdefault(group, []).extend(course.products)
+    changes: list[CourseChange] = []
+    missing: list[str] = []
+    for group, names in said.items():
+        products, absent = _products(names)
         missing += absent
         changes.append(_change(group, products))
     if missing:
