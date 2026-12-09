@@ -80,12 +80,8 @@ async function givesWay(page: Page, row: Locator, key: string, [from, to]: reado
     if (!(await cell.count())) continue;
     const state = await cell.evaluate((el) => {
       const right = el.getBoundingClientRect().right;
-      const parts = [...el.querySelectorAll<HTMLElement>('.data-table__short, .data-table__secondary')].filter((part) => !part.classList.contains('data-table__gave-way'));
-      const range = document.createRange();
-      const figure = el.querySelector('.data-table__text')?.firstChild;
-      if (figure instanceof Text) range.selectNodeContents(figure);
-      const ends = [...parts.map((part) => part.getBoundingClientRect().right), range.getBoundingClientRect().right];
-      return { gave: el.querySelector('.data-table__gave-way') !== null, inside: ends.every((end) => end <= right + 1) };
+      const parts = [...el.querySelectorAll('.data-table__figure, .data-table__short, .data-table__secondary')].filter((part) => !part.classList.contains('data-table__gave-way'));
+      return { gave: el.querySelector('.data-table__gave-way') !== null, inside: parts.every((part) => part.getBoundingClientRect().right <= right + 1) };
     });
     expect(state.inside, `${key} is whole at ${width}`).toBe(true);
     seen.add(state.gave);
