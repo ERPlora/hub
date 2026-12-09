@@ -437,3 +437,8 @@ msgstr "publicado en internet"
 
 msgid "This page does not exist."
 msgstr "Esta página no existe."
+
+#: queries/qr.py
+msgctxt "file name"
+msgid "menu-qr"
+msgstr "qr-menus"

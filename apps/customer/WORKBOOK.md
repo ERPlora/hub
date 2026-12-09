@@ -419,9 +419,10 @@ Pantalla: Clientes
 Pasos:
 1. Con la búsqueda y los filtros que se quieran, pulsa **Descargar** en la barra de la tabla y elige **CSV** (Excel y
    PDF son los de toda lista).
-2. El navegador descarga el fichero «customers.csv» con TODAS las fichas que cumplen la búsqueda, no solo la
+2. El navegador descarga el fichero «clientes.csv» («customers.csv» en inglés) con TODAS las fichas que cumplen la
+   búsqueda, no solo la
    página que se ve.
-3. Pedido al asistente («Sácame todos los clientes en un CSV»), bajo su respuesta sale «Descargar customers.csv», el
+3. Pedido al asistente («Sácame todos los clientes en un CSV»), bajo su respuesta sale «Descargar clientes.csv», el
    mismo fichero que da **Descargar**; el asistente no pega las fichas en el chat.
 Entra: la búsqueda y los filtros de la tabla.
 Sale: un fichero con las columnas `name`, `email`, `phone`, `tax_id`, `company_name`, `address`,

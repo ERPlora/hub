@@ -45,7 +45,11 @@ describe('ChatPageCard', () => {
 
   it('speaks Spanish', async () => {
     const open = await card({}, 'es');
-    expect([open.status(), open.share().props('scan')]).toEqual(['Abierta', 'Escanea para escribirnos']);
+    expect([open.status(), open.share().props('scan'), open.share().props('fileName')]).toEqual([
+      'Abierta',
+      'Escanea para escribirnos',
+      'qr-chat.png',
+    ]);
     expect((await card({ open: false }, 'es')).status()).toBe('Cerrada');
   });
 });
