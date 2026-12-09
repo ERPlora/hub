@@ -50,22 +50,22 @@ content and the design are kept apart.
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Website
-<!-- from WORKBOOK.md sha256:d7dd8fb349c5 -->
+<!-- from WORKBOOK.md sha256:0494820c87db -->
 Here you prepare and publish the business's website. At the top you see whether it is online and at what address,
 with **Save**, **Publish**, **Take offline** and **Share and QR**. Below, the editor (design, colours, background and
-each section) and the preview as your customers will see it; on a tablet or a phone, the **Edit / Preview** tab
-switches between the two. What you change is kept in a draft, and your customers do not see it until you tap
+each section) and the preview as your customers will see it; when the screen has no room for both (on a tablet, on a
+phone or with the assistant open beside it), the **Edit / Preview** tab switches between the two. What you change is kept in a draft, and your customers do not see it until you tap
 **Publish**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:3a05247ae6bd -->
+<!-- from WORKBOOK.md sha256:2cbb4d7c7180 -->
 At the top, the status: «Your website is not online yet…» (never published), «Your website is offline…» (taken
 offline) or «Your website is online at …» (with the address), and «You have changes that are not published yet.»
 when the draft has changed since the last publication. Next to it, **Save**, **Publish**, **Take offline** (only when
 online) and **Share and QR**, and whether everything is saved or not.
 
-Below, the editor and the preview. On a computer, side by side; on a tablet or a phone, an **Edit / Preview** tab
-switches between the two.
+Below, the editor and the preview. On a computer, side by side; when the screen has no room for both (on a tablet, on
+a phone or with the assistant open beside it), an **Edit / Preview** tab switches between the two.
 
 - **Design**: four cards with a drawing of each template in the palette's colours: **Classic** (centred and warm: the
   cover across the whole header under a veil, a serif title over a rule in the second colour and each section
@@ -292,13 +292,13 @@ error; if the categories cannot be read, «The categories could not be loaded» 
 Involved: INVENTORY-F27, INVENTORY-F36, SERVICE-F10, WEBSITE-F07, WEBSITE-F10, WEBSITE-F13
 
 ### WEBSITE-F06 See the preview
-<!-- from WORKBOOK.md sha256:d7153d07ee3b -->
+<!-- from WORKBOOK.md sha256:bab5a70919ae -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator
 Screen: Website
 Steps:
-1. On a computer the preview is beside the editor; on a tablet or a phone, tap the **Preview** tab (**Edit** goes
-   back to the editor).
+1. On a computer the preview is beside the editor; on a tablet, on a phone or with the assistant open beside it, tap
+   the **Preview** tab (**Edit** goes back to the editor).
 2. **Computer** or **Phone** changes its width and **Reload the preview** asks for it again; it reloads on its own
    after each save.
 In: the saved draft.

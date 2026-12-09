@@ -57,8 +57,8 @@ el contenido y el diseño se guardan por separado.
 ### Página web
 Aquí preparas y publicas la página web del negocio. Arriba ves si está en línea y en qué dirección, con **Guardar**,
 **Publicar**, **Desconectar** y **Compartir y QR**. Debajo, el editor (diseño, colores, fondo y cada sección) y la
-vista previa tal y como la verán tus clientes; en una tableta o un móvil, la pestaña **Editar / Vista previa** cambia
-entre los dos. Lo que cambias se guarda en un borrador, y tus clientes no lo ven hasta que pulsas **Publicar**.
+vista previa tal y como la verán tus clientes; cuando la pantalla no deja sitio para los dos (en una tableta, en un
+móvil o con el asistente abierto al lado), la pestaña **Editar / Vista previa** cambia entre los dos. Lo que cambias se guarda en un borrador, y tus clientes no lo ven hasta que pulsas **Publicar**.
 
 #### Detalle
 Arriba, el estado: «Tu página web aún no está en línea. Publícala para que tus clientes puedan verla.» (nunca
@@ -67,8 +67,9 @@ web está en línea en …» (con la dirección), y «Tienes cambios que aún no
 cambiado desde la última publicación. Al lado, **Guardar**, **Publicar**, **Desconectar** (solo en línea) y
 **Compartir y QR**, y si todo está guardado o no.
 
-Debajo, el editor y la vista previa. En un ordenador, uno al lado del otro; en una tableta o un móvil, una pestaña
-**Editar / Vista previa** cambia entre los dos.
+Debajo, el editor y la vista previa. En un ordenador, uno al lado del otro; cuando la pantalla no deja sitio para los
+dos (en una tableta, en un móvil o con el asistente abierto al lado), una pestaña **Editar / Vista previa** cambia
+entre los dos.
 
 - **Diseño**: cuatro tarjetas con un dibujo de cada plantilla en los colores de la paleta: **Clásica** (centrada y
   cálida: la foto de portada a todo el ancho bajo un velo, título con serifa sobre una raya del color secundario y
@@ -296,8 +297,8 @@ Estado: hecho (servidor, pantalla y e2e)
 Actor: propietario, administrador
 Pantalla: Página web
 Pasos:
-1. En un ordenador, la vista previa está al lado del editor; en una tableta o un móvil, pulsa la pestaña **Vista
-   previa** (**Editar** vuelve al editor).
+1. En un ordenador, la vista previa está al lado del editor; en una tableta, en un móvil o con el asistente abierto al
+   lado, pulsa la pestaña **Vista previa** (**Editar** vuelve al editor).
 2. **Ordenador** o **Móvil** cambia su ancho y **Recargar la vista previa** la vuelve a pedir; se recarga sola tras
    cada guardado.
 Entra: el borrador guardado.
@@ -653,6 +654,11 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   `script-src 'self'`, sin `strict-dynamic` ni Trusted Types; `frame-ancestors 'none'` en la pública y `'self'` en la
   vista previa (que además lleva `X-Frame-Options: SAMEORIGIN` y `Cache-Control: no-store`). Con DEBUG, el servidor
   de Vite.
+- **El editor y la vista previa, lado a lado o con pestaña** (`WebsitePage.vue`): lo decide el ancho de la propia
+  pantalla (`@container` sobre el `ion-content` de `AppPage`), no el de la ventana. Con el asistente acoplado, una
+  ventana de ordenador deja a la pantalla el ancho de una tableta, y con `@media` la vista previa se quedaba en una
+  tira de unos 136 px con las palabras partidas (hub#2642). Lado a lado desde 880 px: los 440 del formulario y los
+  390 de un móvil para la vista previa. Lo mide `screens-text-fits.spec.ts`, también dentro de la vista previa.
 - **Paquete público**: `frontend/website.ts` (entrada `website` de Vite): Bootstrap 5.3, su `collapse` (el menú de la
   barra, por atributos `data-bs-*`) y `apps/website/frontend/public/{site.css,mode.ts,catalog.ts,reviews.ts}`. El
   refresco del catálogo y el de las reseñas reconstruyen su bloque con `createElement`/`textContent`, nunca
