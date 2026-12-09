@@ -201,8 +201,9 @@ Pasos:
 Entra: el documento guardado en EXPENSE-F01; un mensaje del asistente del plan.
 Sale: el gasto «Por revisar» con los datos propuestos; Gastos avisa (`expense.expense.read`). Un dato
 que la lectura no supo leer, o que no vale (una fecha que no existe, un tipo de IVA fuera de 0 a 100,
-una categoría que no es de la lista), queda vacío para rellenarlo. Si no leyó ningún dato (el documento no
-es una factura ni un tique), la revisión dice «No hemos encontrado datos de una factura en este
+una categoría que no es de la lista), queda vacío para rellenarlo. Una factura en la que no lee ningún IVA (la
+de un proveedor de fuera o una exenta) trae un tipo de IVA al 0 % con la base igual a lo que cobra, el total
+más la retención. Si no leyó ningún dato (el documento no es una factura ni un tique), la revisión dice «No hemos encontrado datos de una factura en este
 documento.» y «Puedes rellenarlo a mano.» (EXPENSE-F06), y en la lista lleva la marca «Sin datos de
 factura», con la que se filtra (EXPENSE-F10).
 Si falla: si el asistente está ocupado un momento, el gasto sigue «Leyendo» y se vuelve a mandar
@@ -220,7 +221,8 @@ Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
 1. En **Gastos**, toca un gasto «Por revisar»: se abre con el documento junto al formulario.
-2. Comprueba lo propuesto contra el documento y corrige lo que haga falta.
+2. Comprueba lo propuesto contra el documento y corrige lo que haga falta. El IVA de cada tipo se calcula
+   solo con su base y su porcentaje, también al 0 %, hasta que se escribe otro a mano.
 3. Pulsa «Confirmar». El gasto recibe su número de registro, el siguiente del año, y cuenta desde ese
    momento en el balance.
 4. Si el proveedor no tenía ficha (por su NIF; un tique sin NIF, por su nombre), se da de alta.
@@ -230,8 +232,10 @@ Sale: el gasto confirmado, con su año y su número de registro; Gastos avisa
 un gasto ya confirmado no cambia nada.
 Si falla: un dato que falta sale debajo de su campo y no se confirma nada. Hace falta siempre el
 proveedor, la fecha y el total (o las líneas de IVA); en una factura, además, el NIF del proveedor, el
-número y al menos una línea de IVA. Si puede ser un duplicado, sale el aviso de EXPENSE-F05. Un gasto
-que aún se está leyendo: «Este gasto aún se está leyendo».
+número y al menos un tipo de IVA; sin ninguno, «Añade al menos un tipo de IVA. Si la factura no lleva
+IVA, pon 0 %.». Lo que no vale de un tipo de IVA sale debajo de su base, su porcentaje o su IVA, y lo que
+el formulario no tiene dónde señalar, en un aviso. Si puede ser un duplicado, sale el aviso de
+EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
 Implicados: EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decidir sobre un posible duplicado

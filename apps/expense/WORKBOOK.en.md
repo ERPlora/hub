@@ -190,7 +190,7 @@ already taken can be picked.
 Involved: EXPENSE-F01, EXPENSE-F03
 
 ### EXPENSE-F03 Read the document and propose its data
-<!-- from WORKBOOK.md sha256:ec9169303f82 -->
+<!-- from WORKBOOK.md sha256:0edbeb0c8c53 -->
 Status: done
 Actor: the system
 Screen: none (the result is seen in Expenses and in the review)
@@ -205,8 +205,10 @@ Steps:
 In: the document kept in EXPENSE-F01; one assistant message of the plan.
 Out: the expense "To review" with the data proposed; Expenses announces it (`expense.expense.read`). A
 datum the reading could not read, or that does not hold (a date that does not exist, a VAT rate outside
-0 to 100, a category not on the list), stays empty to be filled in. If it read no datum at all (the
-document is neither an invoice nor a receipt), the review says "We could not find invoice data in this
+0 to 100, a category not on the list), stays empty to be filled in. An invoice in which it reads no VAT
+at all (a foreign supplier's, or an exempt one) comes with one VAT rate at 0 % whose base is what it
+charges, the total plus the withholding. If it read no datum at all (the document is neither an invoice
+nor a receipt), the review says "We could not find invoice data in this
 document." and "You can fill it in by hand." (EXPENSE-F06), and in the list it carries the mark "No invoice
 data", by which it is filtered (EXPENSE-F10).
 If it fails: if the assistant is busy for a moment, the expense stays "Reading" and is sent again a few
@@ -219,13 +221,14 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:612bec41721e -->
+<!-- from WORKBOOK.md sha256:62717ce69024 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
 1. In **Expenses**, tap an expense "To review": it opens with the document beside the form.
-2. Check what was proposed against the document and correct what is needed.
+2. Check what was proposed against the document and correct what is needed. The VAT of each rate is
+   worked out from its base and its percentage, at 0 % too, until another one is written by hand.
 3. Tap "Confirm". The expense gets its register number, the next of the year, and counts in the
    balance from that moment.
 4. If the supplier had no card (by its tax ID; a receipt without tax ID, by its name), it is created.
@@ -235,7 +238,9 @@ Out: the confirmed expense, with its year and its register number; Expenses anno
 expense already confirmed changes nothing.
 If it fails: a missing datum shows under its field and nothing is confirmed. The supplier, the date
 and the total (or the VAT rows) are always needed; for an invoice, also the supplier's tax ID, the
-number and at least one VAT row. If it may be a duplicate, the warning of EXPENSE-F05 shows. An
+number and at least one VAT rate; without any, "Add at least one VAT rate. If the invoice has no VAT,
+use 0%.". What does not hold in a VAT rate shows under its base, its percentage or its VAT, and what the
+form has nowhere to mark, in a notice. If it may be a duplicate, the warning of EXPENSE-F05 shows. An
 expense still being read: "This expense is still being read".
 Involved: EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
