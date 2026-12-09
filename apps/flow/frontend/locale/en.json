@@ -2684,7 +2684,7 @@
       "rectification_number": "Rectification number",
       "rectifications": "Rectifications",
       "rectified": "Rectified",
-      "rectifies": "Rectifies",
+      "rectifies": "Rectified invoice",
       "rectifies_id": "Rectifies",
       "rectifies_number": "Rectifies number",
       "rectifying_series": "Rectifying series",
@@ -3304,7 +3304,7 @@
       "duplicates": "Possible duplicates",
       "existing": "Already uploaded",
       "expense": "Expense",
-      "expense_count": "Expenses",
+      "expense_count": "Expense count",
       "expenses": "Expenses",
       "file_name": "File name",
       "files": "Files",
@@ -3322,7 +3322,7 @@
       "supplier": "Supplier",
       "suppliers": "Suppliers",
       "supplier_id": "Supplier",
-      "supplier_name": "Supplier",
+      "supplier_name": "Supplier name",
       "supplier_tax_id": "Supplier's tax ID",
       "vat": "VAT",
       "vat_breakdown": "VAT breakdown",
@@ -3354,8 +3354,26 @@
       "inventory__category": {
         "order": "Order"
       },
+      "online_order__order": {
+        "table": "Table name"
+      },
+      "online_order__qr_code": {
+        "table": "Table name"
+      },
+      "service__grant": {
+        "grant_id": "Sold voucher"
+      },
+      "service__movement": {
+        "grant_id": "Sold voucher"
+      },
+      "service__session": {
+        "grant_id": "Sold voucher"
+      },
       "staff__role": {
         "order": "Order"
+      },
+      "whatsapp_inbox__message": {
+        "origin": "Who wrote it"
       }
     },
     "choices": {

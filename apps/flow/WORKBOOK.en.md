@@ -433,7 +433,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:340c6bf28f96 -->
+<!-- from WORKBOOK.md sha256:28da826f0751 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -478,7 +478,11 @@ Steps:
    question or a WhatsApp ("Total e.g. €1.50", never in cents), and an empty piece of data without an example), and the data the previous steps leave: the first-level
    ones and also those a step leaves inside another piece of data, right below that piece of data and with its
    name in front ("1. Add something to a cart › Item › Unit price", "… › Cart › Total amount", the number and
-   the total of a sale's invoice), never those inside a list; it is chosen, not typed. What "Ask someone first" or "Ask the
+   the total of a sale's invoice), never those inside a list; it is chosen, not typed. Each piece of data is there only
+   once and with a name of its own, different from the others that step leaves or that notice brings: in a WhatsApp
+   message, "Who wrote it" and "Source"; in an expense, "Supplier" and "Supplier name"; in a step that leaves a list and how
+   many there are in it, "Lines" and "Line count". The data goes by that same name wherever it shows afterwards.
+   What "Ask someone first" or "Ask the
    assistant" leaves has the step's number and kind in front ("10. Ask the assistant › Text"), never its question or
    what it is asked, also in an "Only continue if…", in a step's "Only if:" and in the assistant's card. A chosen piece
    of data shows as a pill; the rest of the value is text. In what a person reads

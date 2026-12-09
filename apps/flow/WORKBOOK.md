@@ -471,7 +471,11 @@ Pasos:
    WhatsApp («Total p. ej. 1,50 €», nunca en céntimos), y un dato vacío sin ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
    y también los que un paso deja dentro de otro dato, justo debajo de ese dato y con su nombre delante («1. Añadir
    algo a un carrito › Elemento › Precio unitario», «… › Carrito › Importe total», el número y el total de la
-   factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Lo que deja «Preguntar antes a
+   factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Cada dato sale una sola vez y
+   con un nombre suyo, distinto del de los demás que deja ese paso o trae ese aviso: en un mensaje de WhatsApp, «Quién lo
+   escribió» y «Origen»; en un gasto, «Proveedor» y «Nombre del proveedor»; en un paso que deja una lista y
+   cuántos hay en ella, «Líneas» y «Número de líneas». Con ese mismo nombre sale el dato donde se enseñe después.
+   Lo que deja «Preguntar antes a
    alguien» o «Pedírselo al asistente» lleva delante el número y el tipo del paso («10. Pedírselo al asistente › Texto»),
    nunca su pregunta ni lo que se le pide, también en un «Solo sigue si…», en el «Solo si:» de un paso y en la tarjeta del
    asistente. Un dato elegido se ve como una pastilla; el resto del valor es texto. En lo que lee una

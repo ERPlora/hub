@@ -146,9 +146,12 @@ def _schedule(trigger: dict, p: Phrasing) -> str:
     return _fill(said["day"], time=_clock(trigger["time"], p))
 
 
-def field_label(name: str, p: Phrasing) -> str:
-    """«Title», or «Party size» for a field without a word."""
-    return p.words["fields"].get(name) or _capitalize(_humanize(name))
+def field_label(name: str, p: Phrasing, operation: str = "") -> str:
+    """«Title», or «Party size» for a field without a word. A name that means something else in another app goes, in a
+    step of ``operation``, by the word of its own app (``fieldLabel`` of ``frontend/lib/phrasing.ts``): an email's
+    «Para», never «Hasta»."""
+    own = p.words["fieldsOf"].get("__".join(operation.split(".")[:2]), {})
+    return own.get(name) or p.words["fields"].get(name) or _capitalize(_humanize(name))
 
 
 def path_label(path: str, p: Phrasing) -> str:
@@ -173,7 +176,7 @@ def path_label(path: str, p: Phrasing) -> str:
         what = p.words["steps"]["add"][kind]
     else:
         what = describe_step(step, p) if kind == "http" else action_words(step.get("operation", ""), p)
-    return f"{index + 1}. {what} › {' › '.join(field_label(part, p) for part in rest[1:])}"
+    return f"{index + 1}. {what} › {' › '.join(field_label(part, p, step.get('operation', '')) for part in rest[1:])}"
 
 
 def _value_text(value: Any, p: Phrasing) -> str:
