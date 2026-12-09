@@ -437,3 +437,36 @@ msgstr "publicado en internet"
 
 msgid "This page does not exist."
 msgstr "Esta página no existe."
+
+#: apps/combo/schemas/choices.py
+msgid "New closed price"
+msgstr "Precio cerrado nuevo"
+
+#: apps/combo/queries/renewal.py
+#, python-format
+msgid ""
+"These dishes are not in Inventory: %(names)s. Create them first or say what "
+"they are called there."
+msgstr ""
+"Estos platos no están en Inventario: %(names)s. Dalos de alta antes o di cómo "
+"se llaman allí."
+
+#: apps/combo/queries/renewal.py
+#, python-format
+msgid "Comes in: %(name)s"
+msgstr "Entra: %(name)s"
+
+#: apps/combo/queries/renewal.py
+#, python-format
+msgid "Goes out: %(name)s"
+msgstr "Sale: %(name)s"
+
+#: apps/combo/queries/renewal.py
+#, python-format
+msgid "Stays: %(name)s"
+msgstr "Se queda: %(name)s"
+
+#: apps/combo/queries/renewal.py
+#, python-format
+msgid "Stays: %(name)s (always on the menu)"
+msgstr "Se queda: %(name)s (siempre en el menú)"
