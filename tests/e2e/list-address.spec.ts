@@ -1,6 +1,7 @@
 // A list keeps what the person sees in the address (the DataTable's `route-query`): Inventory → Products searched and
 // filtered comes back as it was left after a reload and when its link is opened in another tab, at 1280, 820 and 390.
-// Opening the filters adds an entry that Back closes, without leaving the list. Every DataTable of the Hub has it
+// Opening the filters adds an entry that Back closes, without leaving the list. Price Lists opens on its active ones:
+// with that filter taken away, a reload does not bring it back. Every DataTable of the Hub has it
 // (base/frontend/list-address.test.ts); this is the one the browser walks.
 import { expect, type Page, test } from '@playwright/test';
 
@@ -71,4 +72,22 @@ test('a searched and filtered list comes back as it was after a reload and from 
     await expectAsLeft(page, run, dear.id, cheap.id);
   }
   if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
+});
+
+test('a list that starts filtered remembers on a reload that the person took that filter away', async ({ page }) => {
+  await login(page, A, '/pricing/lists');
+  const lists = (id: string) => shown(page).locator(`[data-testid=pricing-lists-${id}]`);
+  await expect(lists('filters-count')).toHaveText('1');
+  await expect(page).not.toHaveURL(/status=/);
+  await lists('filters-toggle').click();
+  await lists('filters-clear').click();
+  await lists('filters-close').click();
+  await expect(lists('filters-panel')).toBeHidden();
+  await expect(lists('filters-count')).toHaveCount(0);
+  await expect(page).toHaveURL(/[?&]status=(&|$)/);
+
+  await page.reload();
+  await expect(lists('filters-toggle')).toBeVisible();
+  await expect(lists('filters-count')).toHaveCount(0);
+  await expect(shown(page).locator('[data-testid=pricing-rules-filters-count]')).toHaveText('1');
 });
