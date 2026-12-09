@@ -347,10 +347,12 @@ def _assistant_offer(ctx: OperationContext, tools: dict, still_open: list, *, sh
     if share == assistant.page_tools.NONE:
         return [], []
     words = _assistant_asked(still_open)
-    # The tasks the model searched the person's tools for in the request still open (``base.assistant.find_tools``).
+    # The tasks the model searched the person's tools for in the request still open (``base.assistant.find_tools``), and
+    # the tools it has called in it, which those searches never take out.
     searched = shared.searched(still_open, get_operation(assistant.relevance.FIND_TOOLS))
     off = [] if switched else assistant.apps_not_on.named(ctx, words, searched)
-    offered = assistant.relevance.relevant(tools, words, ctx.language, searched=searched)
+    called = shared.called(still_open, tools)
+    offered = assistant.relevance.relevant(tools, words, ctx.language, searched=searched, called=called)
     beside = share == assistant.page_tools.BESIDE
     if beside:
         offered = assistant.page_tools.beside(offered, tools, searched, ctx.language)

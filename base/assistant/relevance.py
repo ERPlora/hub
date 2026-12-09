@@ -113,9 +113,15 @@ def found(tools: dict[str, Operation], query: str, language: str) -> list[Operat
 
 
 def relevant(
-    tools: dict[str, Operation], texts: Iterable[str], language: str, *, searched: Iterable[str] = ()
+    tools: dict[str, Operation],
+    texts: Iterable[str],
+    language: str,
+    *,
+    searched: Iterable[str] = (),
+    called: Iterable[str] = (),
 ) -> list[Operation]:
     """The tools of what ``texts`` ask, best first, in ``PLACES``, as ``ranking`` says, with the search of the rest last
-    (``FIND_TOOLS``); what the model ``searched`` for goes right after ``ALWAYS`` (``live.assistant.offered``)."""
-    search = shared.ToolSearch(get(FIND_TOOLS), PLACES)
+    (``FIND_TOOLS``); what the model ``searched`` for goes right after ``ALWAYS``, and never takes out the tools it has
+    ``called`` (``live.assistant.offered``)."""
+    search = shared.ToolSearch(get(FIND_TOOLS), PLACES, called=called)
     return shared.offered(tools, texts, language, search=search, searched=searched, **ranking(tools))
