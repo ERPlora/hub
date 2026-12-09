@@ -177,7 +177,10 @@ Menú **Cocina → Estaciones**. Tabla: Estación (con su color), Destino («Pan
 pantalla», «Solo papel»), Impresora (la función —«Cocina», «Barra»— y, si se eligió, la impresora
 concreta), En curso (platos por hacer de esa estación) y Activa («Sí»/«No»); buscador «Buscar
 estación…». «Añadir estación» abre el panel con Nombre («p. ej. Plancha»), Color, Destino, Función de
-impresora, Impresora «(opcional)» y Activa. Por fila: «Editar» (también tocando la fila), «Enrutar» (el
+impresora, Impresora («La impresora de su función» o una de las impresoras activas de Impresión; la que la
+estación ya tenía y Impresión no tiene sale como «<nombre> (no está en Impresión)») y Activa. Sin impresoras
+para elegir, debajo de Impresora sale «Añade una impresora en Impresión para elegirla.», y si no se han podido
+leer, «No se han podido cargar las impresoras. Cierra y vuelve a abrir la ventana.». Por fila: «Editar» (también tocando la fila), «Enrutar» (el
 panel del enrutado con esa estación elegida) y «Eliminar», que pregunta «¿Eliminar «<nombre>»?». Debajo, el panel «Enrutado producto/categoría → estación»: la lista de lo que va a cada
 estación (su nombre, si es Producto o Categoría, y la estación) con «Quitar» por fila, y «Enrutar» abre el
 panel para elegir la estación y un producto o una categoría del catálogo («Guardar enrutado»). Vacía:
@@ -275,8 +278,9 @@ Pantalla: Estaciones
 Pasos:
 1. Pulsa «Añadir estación»: se abre el panel.
 2. Escribe el nombre («p. ej. Plancha») y elige el color, el destino («Pantalla y papel», «Solo
-   pantalla», «Solo papel»), la función de impresora («Cocina» o «Barra») y, si quieres, una impresora
-   concreta por su nombre.
+   pantalla», «Solo papel»), la función de impresora («Cocina» o «Barra») y la impresora: «La impresora
+   de su función» o una de las impresoras activas de tique de Impresión (las desactivadas y la de folio A4
+   no salen).
 3. Pulsa «Crear estación»: el panel se cierra y la estación sale en la tabla, «Activa: Sí», «En
    curso: 0».
 Entra: lo que escribe quien la crea.
@@ -286,7 +290,12 @@ asistente, al crearla dice que aún no le llega nada y se ofrece a enrutarle los
 Si falla: el rechazo sale dentro del panel; el motivo de un campo, debajo de él, y se quita en cuanto se
 corrige ese campo, aunque otro diga lo mismo. Un nombre que ya tiene otra estación viva se rechaza
 («Ya hay una estación con ese nombre. Elige otro nombre.»); el de una eliminada vuelve a estar libre.
-Quien no puede gestionar estaciones no ve el botón.
+Una impresora que el negocio no tiene (escrita por la API o pedida al asistente) se rechaza bajo su campo,
+con las que hay: «Impresión no tiene ninguna impresora activa llamada «Kitchen». Elige una de estas: Barra,
+Cocina 2; o déjalo vacío para imprimir en la impresora de su función.» (sin ninguna, «Impresión no tiene
+ninguna impresora activa para elegir. Déjalo vacío o añade antes la impresora en Impresión.»); al asistente,
+antes de enseñar su tarjeta. Con Impresión apagada no hay impresoras que elegir ni nada que comprobar: la
+estación guarda la impresora que se le da. Quien no puede gestionar estaciones no ve el botón.
 Implicados: KITCHEN-F02, KITCHEN-F03, KITCHEN-F04, KITCHEN-F08, PRINTING-F04
 
 ### KITCHEN-F02 Editar, renombrar o desactivar una estación
@@ -303,7 +312,9 @@ después busquen la estación de su categoría y, si no hay, salgan «Sin estaci
 de estación ni de destino; el nombre y el color que pinta la pantalla sí son los vivos.
 Si falla: dentro del formulario, cada motivo bajo su campo hasta que se corrige ese campo, aunque otro
 diga lo mismo. Un nombre repetido se rechaza; guardar una estación que otro
-dispositivo acaba de eliminar dice que ya no existe.
+dispositivo acaba de eliminar dice que ya no existe. Una impresora que el negocio no tiene se rechaza como al
+crearla (KITCHEN-F01); cambiar otra cosa de una estación cuya impresora ya no está en Impresión la guarda sin
+tocar su impresora.
 Implicados: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10, PRINTING-F04
 
 ### KITCHEN-F03 Eliminar una estación
@@ -957,7 +968,12 @@ consultas con los avisos de Ventas (`sale.order.*`), también el del cambio de t
 - **Inventario** (requisito): los productos y las categorías del enrutado (claves ajenas) y sus
   listas para elegirlos (`inventory.product.list`, `inventory.category.list`).
 - **Impresión** (opcional): `printing.job.create` por nombre, con el documento `kitchen_order`
-  («Contrato con la plataforma» de Impresión). Antes de cada hoja sin impresora concreta pregunta con
+  («Contrato con la plataforma» de Impresión). Las impresoras que una estación puede nombrar son las de
+  `printing.printer.list` (`is_active: true`) sin las de folio A4 (`kind: system`), leídas como la plataforma
+  (quien gestiona estaciones puede no ver los ajustes de Impresión) por la lectura `kitchen.station.printers`,
+  que también comprueba la impresora de `kitchen.station.create` y `kitchen.station.update` antes de la
+  tarjeta del asistente. Al cargar una copia (BASE-F35), una estación conserva su impresora si el negocio la
+  tiene y, si no, queda con la de su función: las impresoras no viajan. Antes de cada hoja sin impresora concreta pregunta con
   `printing.printer.list` (`usage`, `is_active: true`, `limit: 1`) si hay una impresora activa de su
   función; si no la hay, no pide la hoja. Sin Impresión (`UnknownOperation`, `app_inactive`) o sin esa
   impresora no sale papel y no es un error; otro rechazo se dice en la pantalla y no deshace la acción.

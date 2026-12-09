@@ -147,7 +147,7 @@ def test_every_operation_is_a_tool_of_the_assistant():
         expected = {"description", "risk"} if op.kind == "command" else {"description"}
         expected |= {"summary"} if op.name in SUMMARIZED else set()
         expected |= {"does"} if op.name in DOES else set()
-        expected |= {"check"} if op.name in CHECKED else set()
+        expected |= {"check"} & set(op.ai)  # which writes check, and with what, is asserted below
         if isinstance(op.ai_spec(), AI):  # a tool says what a person types to ask for it (live.E020)
             expected |= {"asks"}
             said = {language: len(op.ai.get("asks", {}).get(language, ())) for language in ("en", "es")}
