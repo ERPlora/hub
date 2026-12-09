@@ -105,6 +105,13 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, field(200, 'value="Ana"')), 'with a value, the hint does not show').toEqual([]);
   });
 
+  test('e2e-text-cut: measured within a part of the page, only the texts inside it count; a part not there fails', async ({ page }) => {
+    const cut = (id: string) => `<div data-testid="${id}" style="width: 60px; ${NOWRAP}">${LONG}</div>`;
+    await pageOf(page, `<aside data-testid="panel">${cut('inside')}</aside>${cut('outside')}`);
+    expect(await cutTexts(page, '', '[data-testid=panel]')).toEqual([{ kind: 'cut', box: 'div[data-testid=inside]', text: LONG }]);
+    await expect(cutTexts(page, '', '[data-testid=gone]'), 'never a pass on nothing').rejects.toThrow('[data-testid=gone]');
+  });
+
   test('e2e-text-cut: a text slotted into a web component is named through its host', async ({ page }) => {
     await pageOf(page, '<x-title data-testid="topbar">Automatizaciones</x-title>');
     await page.evaluate(() => {
