@@ -161,6 +161,7 @@ def update_schedule(ctx: OperationContext, data: ScheduleUpdateIn) -> Schedule |
         "description": "Activates or deactivates a work schedule; an inactive schedule never governs "
         "availability.",
         "risk": "normal",
+        "does": ("deactivate",),  # Its name says it activates a schedule; it also deactivates one.
     },
 )
 def set_schedule_active(ctx: OperationContext, data: SetActiveIn) -> Schedule | None:

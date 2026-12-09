@@ -34,6 +34,7 @@ NAME_A_PROFESSIONAL = [
     "appointment.appointment.reschedule",
     "appointment.appointment.update",
     "appointment.blocked_time.create",
+    "appointment.blocked_time.update",
     "appointment.recurring.create",
     "appointment.recurring.update",
 ]
@@ -442,7 +443,7 @@ def test_every_record_a_write_names_is_titled_with_the_screens_word_in_each_lang
     assert titles == {
         **{f"{write}:id": (word(language, "list", "entity", "one"), True, True) for write in ON_AN_APPOINTMENT},
         **{f"{write}:id": (word(language, "series", "entity", "one"), True, True) for write in ON_A_SERIES},
-        "appointment.blocked_time.delete:id": (BLOCKED_PERIOD[language], True, True),
+        **{f"{write}:id": (BLOCKED_PERIOD[language], True, True) for write in ("appointment.blocked_time.delete", "appointment.blocked_time.update")},
         "appointment.appointment.bulk_delete:ids": (word(language, "list", "entity", "many"), True, True),
         **{f"{write}:staff_id": (professional, True, True) for write in NAME_A_PROFESSIONAL},
     }
