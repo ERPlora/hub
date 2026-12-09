@@ -403,7 +403,12 @@ Pasos:
      esa app debajo de cada uno y nunca su código, y con buscador. No salen los que solo anota la
      plataforma, que no arrancan nada: la limpieza de las impresiones antiguas y lo que devuelve una
      recuperación desde una copia aparte («se recupera una cita»). Debajo, **Solo cuando…**: condiciones
-     sobre los datos del aviso («el total es mayor que 10000»); sin ellas arranca sola con cada aviso.
+     sobre los datos del aviso («el total es mayor que 10000»); sin ellas arranca sola con cada aviso. Un dato
+     que solo toma los valores de una lista que su app declara (la dirección y el origen de un mensaje de
+     WhatsApp, el estado de una reserva) se compara eligiendo en esa lista por sus nombres («Del cliente»,
+     «En vivo», «Confirmada»), uno o varios con «uno de», nunca escribiendo el valor como lo guarda la app;
+     con esas mismas palabras lo dicen «Probar», la línea de un paso de condición, el ejemplo de «¿Qué dato?» y
+     el Historial.
    - **Según un horario**: «Cada cuánto» (todos los días, todas las semanas, todos los meses), el día de
      la semana o del mes si toca, y la hora, en la hora del negocio. Un día del mes que no existe (el 31
      en abril) se salta ese mes.

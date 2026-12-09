@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import type { CatalogOut } from '../operations/catalog';
 import type { TestOut } from '../operations/dry_run';
 import { catalogNames, internalCodesIn, screenText } from '../__tests__/internal-codes';
-import { click, mountFlow, settle } from '../__tests__/mount-flow';
+import { click, mountFlow, settle, whatsappReceived } from '../__tests__/mount-flow';
 import TestPanel from './TestPanel.vue';
 
 const CATALOG = {
@@ -158,6 +158,27 @@ describe('TestPanel', () => {
     expect(m.find('flow-test-notstart').text()).toContain('Total greater than or equal to 10000');
     const none = await setup([200, { ...ANSWER, sample: { found: false, event: 'sale.sale.completed', at: null, payload: {}, amounts: {} } }]);
     expect(none.find('flow-test-sample').text()).toBe('This has not happened in your business lately, so it walks the steps with nothing in.');
+  });
+
+  // hub#3348 (FLOW-F10, F13): the last WhatsApp message was one the business sent, so «WhatsApp → booked appointment»
+  // would not start: its «Only when…» and a condition on the same datum are said by the words its app gives the values.
+  it('a value the event lists is said by its words when it would not start, and in a condition that stops it', async () => {
+    const listed = whatsappReceived('es');
+    const received = listed.name;
+    const catalog = { ...CATALOG, events: [...CATALOG.events, listed] } as unknown as CatalogOut;
+    const document = { ...DOC, trigger: { kind: 'event' as const, event: received }, steps: [{ id: 's1', kind: 'condition' as const, when: { 'input.source': { eq: 'live' } } }] };
+    const answer = {
+      ...ANSWER,
+      starts: false,
+      sample: { ...ANSWER.sample, event: received },
+      trigger_failed: [{ path: 'input.direction', op: 'eq', value: 'inbound' }],
+      steps: [{ ...ANSWER.steps[0], outcome: 'stops_here', failed: [{ path: 'input.source', op: 'eq', value: 'live' }] }],
+    };
+    const m = await mountFlow(TestPanel, { locale: 'es', props: { document, flowId: 'f1', catalog }, answers: { '/api/flow/flows/test': [200, answer] } });
+    await settle();
+    expect(m.find('flow-test-notstart').text()).toContain('Dirección igual a Del cliente');
+    expect(m.find('flow-test-step-s1').text()).toContain('Origen igual a En vivo');
+    expect(internalCodesIn(screenText(m.wrapper), catalogNames(catalog))).toEqual([]);
   });
 
   it('a failure says why and tries again', async () => {

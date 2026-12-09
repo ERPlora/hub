@@ -19,7 +19,7 @@ def charges(ctx=None, **params):
 def three():
     """A charge without invoice, one with its expense and one that needs none, of one statement."""
     statement = make_statement(file_name="october.xlsx")
-    expense = make_expense(total=12100, supplier_name="Iberdrola", number="F-12")
+    expense = make_expense(total=12100, supplier_name="Iberdrola", number="F-12", issue_date=dt.date(2026, 10, 1))
     return {
         "missing": make_charge(statement=statement, date=dt.date(2026, 10, 20), description="BAR PEPE", amount=1550),
         "matched": make_charge(statement=statement, date=dt.date(2026, 10, 3), description="RECIBO IBERDROLA", expense=expense),
@@ -39,6 +39,7 @@ def test_each_charge_says_its_state_its_expense_and_its_statement(three):
     ]
     matched = page.rows[2]
     assert (matched.expense.supplier_name, matched.expense.number, matched.expense.status) == ("Iberdrola", "F-12", "to_review")
+    assert matched.expense.issue_date == dt.date(2026, 10, 1)
     assert (matched.statement_id, matched.statement_name) == (three["matched"].statement_id, "october.xlsx")
     assert page.rows[0].expense is None
 
@@ -94,3 +95,10 @@ def test_only_who_sees_the_bank_reads_it(role, name):
 @pytest.mark.parametrize("role", ["hub_owner", "hub_admin"])
 def test_the_owner_and_the_administrator_see_the_bank(role):
     assert charges(ctx_for(role)).total == 0
+
+
+def test_a_charge_shows_and_is_found_by_its_details():
+    make_charge(description="ADEUDO A SU CARGO", details="IBERDROLA CLIENTES SAU")
+    make_charge(description="ADEUDO A SU CARGO", details="SEGUROS LA AMABLE")
+    page = charges(search="amable")
+    assert [(row.description, row.details) for row in page.rows] == [("ADEUDO A SU CARGO", "SEGUROS LA AMABLE")]

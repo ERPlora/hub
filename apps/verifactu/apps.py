@@ -147,7 +147,7 @@ class VerifactuConfig(LiveAppConfig):
             refresh_on=E.RECORD_EVENTS,
             kind="kpi",
             operation="verifactu.stats.compliance_summary",
-            map={"value": "pending_count"},
+            map={"value": "not_in_aeat_count"},
             options={"format": "number"},
         ),
         Widget(

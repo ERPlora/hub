@@ -8,10 +8,14 @@ export interface BankCharge {
   id: string;
   date: string;
   description: string;
+  /** Who was paid and the bank's remarks, when the statement brings them. */
+  details: string;
   /** What went out of the account, in positive cents. */
   amount: number;
   status: ChargeStatus;
-  expense: { id: string; status: ExpenseStatus; supplier_name: string; number: string; file_name: string } | null;
+  expense: {
+    id: string; status: ExpenseStatus; supplier_name: string; number: string; issue_date: string | null; file_name: string;
+  } | null;
   statement_id: string;
   statement_name: string;
 }
@@ -57,7 +61,7 @@ declare module '@erplora/ui/sdk' {
       output: Page<BankStatement>;
     };
     'expense.statement.import': {
-      input: { name: string; rows: { date: string; description: string; amount: number }[] };
+      input: { name: string; rows: { date: string; description: string; details: string; amount: number }[] };
       output: { statement: BankStatement | null; added: number; already: number };
     };
     'expense.statement.delete': { input: { id: string }; output: { id: string } };

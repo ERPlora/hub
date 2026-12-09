@@ -47,6 +47,17 @@ describe('useStatementImport', () => {
     expect(state.summary.value).toEqual({ count: 2, from: '2026-10-01', to: '2026-10-20' });
   });
 
+  it('adds the columns the person chooses as details of each charge', async () => {
+    const mounted = await setup();
+    mounted.answer(200, { statement: { id: 's1' }, added: 2, already: 0 });
+    await state.open(file(CSV.replace('Fecha;Concepto;Importe', 'Fecha;Concepto;Importe')));
+    state.chooseDetails([1]);
+    expect(state.mapping.value.details).toEqual([1]);
+    await state.submit();
+    const [call] = mounted.sent();
+    expect((call.body as { rows: { details: string }[] }).rows.map((row) => row.details)).toEqual(['RECIBO IBERDROLA', 'COMISION']);
+  });
+
   it('follows a column the person changes', async () => {
     await setup();
     await state.open(file(CSV));
@@ -65,8 +76,8 @@ describe('useStatementImport', () => {
     expect(call.body).toEqual({
       name: 'october.csv',
       rows: [
-        { date: '2026-10-01', description: 'RECIBO IBERDROLA', amount: 12100 },
-        { date: '2026-10-20', description: 'COMISION', amount: 900 },
+        { date: '2026-10-01', description: 'RECIBO IBERDROLA', details: '', amount: 12100 },
+        { date: '2026-10-20', description: 'COMISION', details: '', amount: 900 },
       ],
     });
     expect(mocks.success).toHaveBeenCalledWith('1 charge added; 1 was there already.');

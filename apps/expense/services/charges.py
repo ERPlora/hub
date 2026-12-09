@@ -38,7 +38,7 @@ def _changed(ctx: OperationContext, charge: BankCharge) -> dict:
 def mark_not_needed(ctx: OperationContext, data: ChargeRefIn) -> dict:
     charge = find_charge(data.id, lock=True)
     matching.unpay(ctx, charge)
-    charge.no_invoice_needed, charge.expense = True, None
+    charge.no_invoice_needed, charge.expense, charge.matched_by_hand = True, None, False
     return _changed(ctx, charge)
 
 
@@ -73,7 +73,7 @@ def unmatch(ctx: OperationContext, data: ChargeRefIn) -> dict:
     if charge.expense_id is not None:
         BankChargeRejection.objects.get_or_create(charge=charge, expense_id=charge.expense_id)
     matching.unpay(ctx, charge)
-    charge.expense = None
+    charge.expense, charge.matched_by_hand = None, False
     return _changed(ctx, charge)
 
 
@@ -98,5 +98,5 @@ def upload_invoice(ctx: OperationContext, data: ChargeUploadIn) -> dict:
         matching.unpay(ctx, charge)
         charge.expense = expense
         matching.pay(ctx, charge)
-    charge.no_invoice_needed = False
+    charge.no_invoice_needed, charge.matched_by_hand = False, True
     return {"charge": _changed(ctx, charge), "existing": existing}
