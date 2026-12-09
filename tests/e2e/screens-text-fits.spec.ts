@@ -1,9 +1,10 @@
-// flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02 — every screen of the apps the salon's and the restaurant's QA journeys walk
+// flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11 — every screen of the apps the salon's and the restaurant's QA journeys walk
 // (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at the three
 // sizes, reads its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no field's hint
 // longer than its field, no short word split over two lines, and nothing past the right edge of the page. The screens
-// of one record open the seed's record (its
-// automation's editor and History). Any text cut fails, with a screenshot of where it showed. The walk of every screen
+// of one record open the seed's record: its automation's editor, with a step open whose text runs around a datum, its
+// History, and the sheets that a press on a row opens (text-fits-records.ts), whose title is often the only place that
+// says whose they are. Any text cut fails, with a screenshot of where it showed. The walk of every screen
 // runs every night with the rest of the e2e, also on a tablet with the assistant docked beside the screen, which leaves
 // it about 460 px; the browser smoke, which stops a merge, runs the agenda «By professional», day and week, which sits
 // behind a switch of its screen. On the day, each appointment says whole who and what, there and then: a title that
@@ -417,11 +418,6 @@ async function previewCuts(where: string): Promise<Cuts> {
   return cuts;
 }
 
-/** The cuts of the website editor already seen that wait on their issue, in Spanish: its fix removes the line. */
-const EDITOR_DECLARED: readonly DeclaredCut[] = [
-  { screen: '/website', size: '375', kind: 'ellipsis', text: 'Automático', issue: 'https://github.com/ERPlora/hub/issues/2642' },
-];
-
 test('the website editor and its preview read their texts whole at the three sizes and on a tablet turned sideways beside the assistant @smoke', async () => {
   test.setTimeout(240_000);
   await turnOnMissing(context, A, ['website'], turnedOn);
@@ -429,9 +425,7 @@ test('the website editor and its preview read their texts whole at the three siz
   await withinTime('closing the assistant before the website editor', assistantClosed(page), STEP_MS);
   await expect(page.locator('[data-testid=website-editor]')).toBeVisible({ timeout: STEP_MS });
   const seen = await measured(page, '/website', undefined, [...SIZES, SIDEWAYS_ASSISTANT, ONE_SHORT], previewCuts);
-  const { undeclared, gone } = againstDeclared(seen, EDITOR_DECLARED);
-  expect(undeclared.map(described), 'texts cut').toEqual([]);
-  expect(gone.map(declaredLine), 'declared cuts no longer seen: their issue is fixed, remove their line').toEqual([]);
+  expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
 for (const language of LANGUAGES) {
