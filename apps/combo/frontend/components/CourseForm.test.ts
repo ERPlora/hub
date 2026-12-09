@@ -55,16 +55,41 @@ describe('CourseForm', () => {
     expect(s.field('name').value).toBe('');
   });
 
-  it('says what is missing before sending', async () => {
+  it('says what is missing before sending, under its field, until it is corrected', async () => {
     const s = await setup();
+    const said = () => [s.field('name').errorText || '', s.field('max').errorText || '', s.inDoc('combo-course-form-error')?.textContent ?? null];
+    const changed = (name: string) => s.field(name).dispatchEvent(new Event('input', { bubbles: true }));
     await click(s.field('save'));
-    expect(s.field('reason').textContent).toContain('The course needs a name.');
+    expect(said()).toEqual(['The course needs a name.', '', null]);
+    changed('name');
     await ionValue(s.field('name'), 'Mains', 'ionInput');
+    expect(said()).toEqual(['', '', null]);
     await ionValue(s.field('min'), '3', 'ionInput');
     await ionValue(s.field('max'), '2', 'ionInput');
     await click(s.field('save'));
-    expect(s.field('reason').textContent).toContain('The maximum (2) is below the minimum (3): nobody could ever satisfy this course.');
+    expect(said()).toEqual(['', 'The maximum (2) is below the minimum (3): nobody could ever satisfy this course.', null]);
+    changed('max');
+    await ionValue(s.field('max'), '4', 'ionInput');
+    expect(said()).toEqual(['', '', null]);
     expect(s.sent()).toEqual([]);
+  });
+
+  it('a missing name after a refused one says only that it is missing (the two were read at once)', async () => {
+    const s = await setup();
+    const taken = 'That menu already has a course “Mains”.';
+    s.answer(409, { error: { code: 'combo.group_exists', message: taken, fields: { name: taken } } });
+    await ionValue(s.field('name'), 'Mains', 'ionInput');
+    await click(s.field('save'));
+    expect(s.field('name').errorText).toBe(taken);
+    await ionValue(s.field('name'), '', 'ionInput');
+    await click(s.field('save'));
+    expect(s.field('name').errorText).toBe('The course needs a name.');
+    // Typed and emptied again, the next try says it again.
+    s.field('name').dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect(s.field('name').errorText || '').toBe('');
+    await click(s.field('save'));
+    expect(s.field('name').errorText).toBe('The course needs a name.');
   });
 
   it('a name the menu already has comes back under Name', async () => {

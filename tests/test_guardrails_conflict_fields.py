@@ -4,7 +4,7 @@ A name or a number already taken (``staff.role_name_taken``, ``table.number_take
 Hub's form windows paint a field's reason under it and take it away as soon as the person corrects that field; a
 refusal without ``fields`` has no field to go under, so the window shows it on top, where it stays until the next try,
 and the person who already typed another name still reads «A role with that name already exists.». So every
-``Conflict`` whose code says a value is taken (``…_taken``, ``…_exists``) names its field with ``fields=``, as
+``Conflict`` whose code says a value is taken (``…_taken``, ``…_exists``, ``…_already_linked``) names its field with ``fields=``, as
 ``base.role_name_taken`` and ``combo.group_exists`` already do.
 
 Static and fast, like ``tests/test_guardrails_validation_messages.py``: a pure function over source text, proven by
@@ -17,7 +17,7 @@ import re
 from python_sources import production_sources
 
 #: The codes of a value another record already has.
-TAKEN = re.compile(r"_(taken|exists)$")
+TAKEN = re.compile(r"_(taken|exists|already_linked)$")
 #: Where a taken value is no field a person changes, by ``<file>#<code>``: what the Hub chose itself.
 NOT_A_FIELD = {
     "apps/expense/services/charges.py#expense.invoice_taken": "the uploaded invoice is paired with another bank charge",
@@ -59,7 +59,9 @@ def unnamed_taken(source: str) -> list[tuple[int, str]]:
 def test_the_check_catches_a_taken_value_that_names_no_field():
     raised = 'raise Conflict(str(ROLE_NAME_TAKEN), code="staff.role_name_taken") from None\n'
     built = 'def _taken():\n    return errors.Conflict(message, code="email_inbox.account_exists")\n'
+    linked = 'raise Conflict(message, code="staff.user_already_linked")\n'
     assert unnamed_taken(raised) == [(1, "staff.role_name_taken")]
+    assert unnamed_taken(linked) == [(1, "staff.user_already_linked")]
     assert unnamed_taken(built) == [(2, "email_inbox.account_exists")]
 
 

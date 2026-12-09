@@ -59,6 +59,24 @@ describe('SecretsBox', () => {
     expect(m.find('flow-secrets-problem').exists()).toBe(false);
   });
 
+  it('a name or a value missing is said until both are typed', async () => {
+    const m = await setup([]);
+    const typed = async (field: string, value: string) => {
+      m.find(`flow-secrets-${field}`).element.dispatchEvent(new Event('input', { bubbles: true }));
+      await ionValue(m.find(`flow-secrets-${field}`).element, value, 'ionInput');
+    };
+    await click(m.find('flow-secrets-save').element);
+    expect(m.find('flow-secrets-problem').text()).toBe('Write a name and a value.');
+    await typed('name', 'STRIPE_KEY');
+    expect(m.find('flow-secrets-problem').exists()).toBe(true);
+    await typed('value', 'sk_live_1');
+    expect(m.find('flow-secrets-problem').exists()).toBe(false);
+    await typed('name', '');
+    await typed('value', '');
+    await click(m.find('flow-secrets-save').element);
+    expect(m.find('flow-secrets-problem').text()).toBe('Write a name and a value.');
+  });
+
   it('deletes one after asking', async () => {
     mocks.confirm.mockResolvedValue(true);
     const m = await setup();

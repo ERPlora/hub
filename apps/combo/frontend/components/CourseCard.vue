@@ -9,12 +9,13 @@
 // amount is in the business's currency, its country's, with its decimals; a dash (and just «Supplement»)
 // until the business answers, never a euro. «Add choice» / «Save» wait in grey until then: the supplement is read in
 // that currency (hub#946); the builder's page says it, with «Retry», if the business's money cannot be read.
-import { type ComboOption, ConfirmDialog, InlineFeedback, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { type ComboOption, ConfirmDialog, type FormModalError, InlineFeedback, moneyFieldText, parseMoney } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonReorder, IonReorderGroup } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
+import { judged } from '../../../../base/frontend/lib/judged';
 import { useLocale, useT } from '../composables/useT';
 import { formatDelta, useBusinessMoney } from '../lib/format';
 import { courseRule } from '../lib/rules';
@@ -115,7 +116,8 @@ const editing = ref<OptionOut | null>(null);
 const article = ref<ComboOption | null>(null);
 const delta = ref('');
 const tried = ref(false);
-const reason = ref('');
+/** Why the choice cannot be sent, judged here. */
+const local = shallowRef<FormModalError | null>(null);
 const bulkOpen = ref(false);
 
 function resetForm(): void {
@@ -123,7 +125,7 @@ function resetForm(): void {
   article.value = null;
   delta.value = '';
   tried.value = false;
-  reason.value = '';
+  local.value = null;
   create.error.value = null;
   update.error.value = null;
 }
@@ -160,14 +162,14 @@ async function save(): Promise<void> {
   const currency = money.value;
   if (!currency) return;
   tried.value = true;
-  reason.value = '';
+  local.value = null;
   if (!article.value) {
-    reason.value = t('combo.choices.noProduct');
+    local.value = judged({ product_id: t('combo.choices.noProduct') });
     return;
   }
   const picked = article.value.id;
   if (options.value.some((o) => o.product_id === picked && o.id !== editing.value?.id)) {
-    reason.value = t('combo.choices.duplicate');
+    local.value = judged({ product_id: t('combo.choices.duplicate') });
     return;
   }
   const read = parseMoney(delta.value, { signed: true, money: currency });
@@ -375,7 +377,7 @@ async function save(): Promise<void> {
         class="combo-course__form"
         :testid="prefix"
         :money="money"
-        :error="formError"
+        :error="local ?? formError"
         :tried="tried"
       >
         <div class="combo-course__form-actions">
@@ -413,13 +415,6 @@ async function save(): Promise<void> {
       </ChoiceForm>
       <p class="combo-course__muted">
         {{ $t('combo.choices.deltaHelp') }}
-      </p>
-      <p
-        v-if="reason"
-        class="combo-course__reason"
-        :data-testid="`${prefix}-reason`"
-      >
-        {{ reason }}
       </p>
     </template>
     <InlineFeedback
@@ -550,11 +545,6 @@ async function save(): Promise<void> {
   margin: 0;
   font-size: 0.85rem;
   font-weight: 500;
-}
-.combo-course__reason {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--ion-color-danger, #c5000f);
 }
 /* On a phone or a tablet each button (not only its icon) reaches 44×44, as the tables' actions. */
 @media (pointer: coarse), (max-width: 834px) {

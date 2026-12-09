@@ -7,8 +7,9 @@ import { type FormModalError, InlineFeedback, useConfirm, useFormRefusal } from 
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { HubIcon, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
-import { computed, ref, shallowRef, useTemplateRef } from 'vue';
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
+import { judged } from '../../../../base/frontend/lib/judged';
 import { useT } from '../composables/useT';
 import { wording } from '../lib/refusal';
 
@@ -23,10 +24,12 @@ const remove = useCommand('flow.secret.delete');
 const name = ref('');
 const value = ref('');
 const problem = ref('');
-/** A name the server refused: its reason goes as soon as the name is typed again. */
-const refusedName = shallowRef<FormModalError | null>(null);
-const { fieldErrors } = useFormRefusal(useTemplateRef('secretForm'), refusedName);
-const shown = computed(() => problem.value || fieldErrors.value.name || '');
+/** What the name or the value was refused for, here or by the server: it goes as soon as it is typed again. */
+const refusedSecret = shallowRef<FormModalError | null>(null);
+const { fieldErrors, sayItAllAgain } = useFormRefusal(useTemplateRef('secretForm'), refusedSecret);
+/** Each try is refused anew, though it says the same as the last one. */
+watch(refusedSecret, sayItAllAgain);
+const shown = computed(() => problem.value || fieldErrors.value.name || fieldErrors.value.value || '');
 const busy = ref(false);
 const loadError = computed(() => (secrets.error.value ? wording(secrets.error.value, t('flow.secrets.loadError')) : ''));
 const rows = computed(() => secrets.data.value?.rows ?? []);
@@ -34,12 +37,10 @@ const available = computed(() => secrets.data.value?.available ?? false);
 
 async function submit(): Promise<void> {
   const chosen = name.value.trim().toUpperCase();
-  if (!chosen || !value.value) {
-    problem.value = t('flow.secrets.fillBoth');
-    return;
-  }
+  const missing = t('flow.secrets.fillBoth');
   problem.value = '';
-  refusedName.value = null;
+  refusedSecret.value = judged({ name: chosen ? undefined : missing, value: value.value ? undefined : missing });
+  if (refusedSecret.value) return;
   busy.value = true;
   try {
     await save.run({ name: chosen, value: value.value });
@@ -48,7 +49,7 @@ async function submit(): Promise<void> {
     toastSuccess(t('flow.secrets.saved', { name: chosen }));
   } catch (failure) {
     const refused = failure as ApiError;
-    if (refused.fields?.name) refusedName.value = { ...refused, message: t('flow.secrets.badName'), fields: { name: t('flow.secrets.badName') } };
+    if (refused.fields?.name) refusedSecret.value = judged({ name: t('flow.secrets.badName') });
     else problem.value = wording(refused, t('flow.errors.action'));
   } finally {
     busy.value = false;
@@ -154,6 +155,7 @@ async function forget(secret: string): Promise<void> {
         />
         <IonInput
           :data-testid="`${testid}-value`"
+          name="value"
           type="password"
           :value="value"
           :label="$t('flow.secrets.value')"

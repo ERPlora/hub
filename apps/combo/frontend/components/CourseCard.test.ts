@@ -185,13 +185,22 @@ describe('CourseCard: adding and editing a choice', () => {
     expect(s.posts()[0].body).toEqual({ group_id: 'g1', product_id: 'p9', price_delta: -50 });
   });
 
-  it('answers why before sending: no product picked, or one the course already offers', async () => {
+  it('answers why before sending, under the product until another is picked: none picked, or one the course already offers', async () => {
     const s = await setup();
     await click(s.el('combo-course-g1-save'));
-    expect(s.el('combo-course-g1-reason').textContent).toContain('Pick a catalogue product first.');
+    expect(s.picker().props('errorText')).toBe('Pick a catalogue product first.');
+    s.picker().element.dispatchEvent(new Event('input', { bubbles: true }));
     s.picker().vm.$emit('update:modelValue', { id: 'p1', label: 'Hake' });
+    await settle();
+    expect(s.picker().props('errorText') || '').toBe('');
     await click(s.el('combo-course-g1-save'));
-    expect(s.el('combo-course-g1-reason').textContent).toContain('This course already offers that product.');
+    expect(s.picker().props('errorText')).toContain('This course already offers that product.');
+    // Refused, picked again and refused the same way: it is said again.
+    s.picker().element.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect(s.picker().props('errorText') || '').toBe('');
+    await click(s.el('combo-course-g1-save'));
+    expect(s.picker().props('errorText')).toContain('This course already offers that product.');
     expect(s.posts()).toEqual([]);
   });
 

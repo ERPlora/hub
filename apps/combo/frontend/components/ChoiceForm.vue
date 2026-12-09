@@ -4,7 +4,7 @@
 // changes; the other keeps its own. The course lays them out (its class) and puts its buttons beside them (the slot).
 import { Combo, type ComboOption, type FormModalError, type Money, MoneyInput, useFormRefusal } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
-import { computed, useTemplateRef } from 'vue';
+import { computed, useTemplateRef, watch } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { searchProducts } from '../lib/pickers';
@@ -27,7 +27,9 @@ const locale = useLocale();
 const client = useLiveClient();
 const searchArticles = computed(() => searchProducts(client, locale.value, props.money));
 
-const { fieldErrors } = useFormRefusal(useTemplateRef('fields'), () => props.error);
+const { fieldErrors, sayItAllAgain } = useFormRefusal(useTemplateRef('fields'), () => props.error);
+/** Each try brings a refusal of its own, though it says the same as the last one. */
+watch(() => props.error, sayItAllAgain);
 const articleError = computed(() => fieldErrors.value.product_id || fieldErrors.value.new_product_id || fieldErrors.value.product || undefined);
 </script>
 
