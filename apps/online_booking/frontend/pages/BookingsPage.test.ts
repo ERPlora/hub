@@ -10,6 +10,7 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
+import { booking } from '../__tests__/booking';
 import type { BookingRow } from '../operations';
 import { withFirstEntries } from '../../../../base/frontend/__tests__/app-menu';
 import {
@@ -30,30 +31,6 @@ import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'online_booking.booking.list';
-const booking = (id: string, over: Partial<BookingRow> = {}): BookingRow => ({
-  id,
-  number: 'APT-20300305-0001',
-  customer_id: 'c1',
-  customer_name: 'Lucía Pérez',
-  customer_phone: '+34600111222',
-  customer_email: 'lucia@example.com',
-  staff_id: 's1',
-  staff_name: 'Ana López',
-  services: [{ service_id: 'v1', name: 'Haircut', price: 2000, duration_minutes: 30 }],
-  service_names: 'Haircut',
-  start: '2030-03-05T10:00:00+01:00',
-  time: '10:00:00',
-  end: '2030-03-05T10:30:00+01:00',
-  duration_minutes: 30,
-  status: 'pending',
-  total: 2000,
-  notes: '',
-  booked_at: '2030-03-04T08:00:00+01:00',
-  via_page: true,
-  sale_id: null,
-  order_id: null,
-  ...over,
-});
 const ROWS = [booking('b1'), booking('b2', { number: 'APT-20300305-0002', status: 'confirmed', customer_name: '', customer_phone: '' })];
 
 async function setup(options: MountOptions = {}) {
