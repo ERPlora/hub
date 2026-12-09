@@ -45,6 +45,9 @@ def test_the_first_number_is_one_wherever_the_series_starts():
 def test_without_a_prefix_a_new_series_says_its_code():
     assert said(CREATE, {**EVENTS, "format": SHORT}) == {"format": "EVENTOS-2027-0001"}
     assert said(CREATE, {**EVENTS, "prefix": "", "format": ""}) == {"prefix": "EVENTOS", "format": "EVENTOS-2027-000001"}
+    # Painted as a text, not as a datum left empty.
+    card = assistant.cards.card(get(CREATE), {**EVENTS, "prefix": "", "format": ""}, "es", ctx_for())
+    assert {field["kind"] for field in card["fields"] if field["name"] in ("prefix", "format")} == {"text"}
 
 
 def test_a_format_written_by_hand_is_said_by_its_number_too():
