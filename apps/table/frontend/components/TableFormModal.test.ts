@@ -13,6 +13,8 @@ import TableFormModal from './TableFormModal.vue';
 
 type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; disabled?: boolean };
 
+const TAKEN = 'There is already a table with that number in this zone.';
+const NUMBER_TAKEN = { error: { code: 'table.number_taken', message: TAKEN, fields: { number: TAKEN } } };
 const ZONES = [zoneRow(), zoneRow({ id: 'z2', name: 'Terrace' })];
 
 /** A field as Ionic Vue leaves it: its limits, its hint and the words under it are the element's properties. */
@@ -62,16 +64,18 @@ describe('TableFormModal · edit', () => {
     expect(f.closed()).toBe(true);
   });
 
-  it('a number is required and a taken one is refused in the dialog', async () => {
-    const taken = { error: { code: 'table.number_taken', message: 'There is already a table with that number in this zone.' } };
-    const f = await form(tableRow(), {}, { '/api/table/tables/update': [409, taken] });
+  it('a number is required and a taken one is refused under it, until it is corrected', async () => {
+    const f = await form(tableRow(), {}, { '/api/table/tables/update': [409, NUMBER_TAKEN] });
     await ionValue(f.field('number'), ' ', 'ionInput');
     expect(f.field('submit').disabled).toBe(true);
     expect(f.field('number-required').textContent).toContain('The table number is required');
     await ionValue(f.field('number'), '5', 'ionInput');
     await click(f.field('submit'));
-    expect(f.field('error').textContent).toContain('There is already a table with that number in this zone.');
+    expect([f.field('number').errorText, f.field('error')]).toEqual([TAKEN, null]);
     expect(f.closed()).toBe(false);
+    f.field('number').dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect([f.field('number').errorText || '', f.field('error')]).toEqual(['', null]);
   });
 
   it('shows its box on the plan as Width and Height, within the server’s limits; a new size moves the box where it is', async () => {
@@ -123,15 +127,14 @@ describe('TableFormModal · edit', () => {
 
   it('once the refused size is emptied, what the rest is refused with is said instead', async () => {
     const refused = { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { width: 'Ensure this value is greater than or equal to 24.' } } };
-    const taken = { error: { code: 'table.number_taken', message: 'There is already a table with that number in this zone.' } };
-    const f = await form(tableRow(), {}, { '/api/table/tables/move': [422, refused], '/api/table/tables/update': [409, taken] });
+    const f = await form(tableRow(), {}, { '/api/table/tables/move': [422, refused], '/api/table/tables/update': [409, NUMBER_TAKEN] });
     await ionValue(f.field('width'), '10', 'ionInput');
     await click(f.field('submit'));
     await ionValue(f.field('width'), '', 'ionInput');
     await ionValue(f.field('number'), '5', 'ionInput');
     await click(f.field('submit'));
     expect(f.sent().map((call) => call.path)).toEqual(['/api/table/tables/move', '/api/table/tables/update']);
-    expect(f.field('error').textContent).toContain('There is already a table with that number in this zone.');
+    expect(f.field('number').errorText).toBe(TAKEN);
     expect(f.field('width').errorText ?? '').toBe('');
   });
 

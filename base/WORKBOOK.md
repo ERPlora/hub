@@ -2158,7 +2158,8 @@ Si falla: longitud distinta: «El PIN debe tener 4 dígitos.»; los dos no coinc
 coinciden.»; fácil de adivinar: «Ese PIN es demasiado fácil de adivinar: evita dígitos repetidos (1111) y
 secuencias (1234).»; ya lo usa otra persona: «Ese PIN ya lo tiene otra persona activa: elige otro.»; el actual no
 es: «Ese no es tu PIN actual. Escríbelo bien para poder fijar uno nuevo.»; treinta intentos en una hora:
-«Demasiados intentos de cambiar el PIN.» y los minutos que tiene que esperar.
+«Demasiados intentos de cambiar el PIN.» y los minutos que tiene que esperar. El aviso se quita en cuanto se vuelve a
+escribir un PIN.
 Implicados: BASE-F54
 
 ### BASE-F66 Elegir cuántos dígitos tiene el PIN del negocio
@@ -2342,7 +2343,8 @@ archivo pesa más de 25 MB, lo máximo que admite Archivos.», «Los programas (
 podrían dañar a quien los abra.», «No queda espacio para ese archivo: tu plan incluye 5 GB.» o «El archivo no llegó
 entero. Vuelve a subirlo.». Lo subido y lo rechazado salen en un solo aviso: se ve un aviso a la vez y el nuevo cierra
 el anterior, nunca uno encima de otro. Al crear una carpeta, el diálogo sigue abierto con el motivo: «Ese nombre no es
-válido. Usa un nombre sin barras ni puntos sueltos.» o «Ya hay un archivo o una carpeta con ese nombre aquí.». Quien no
+válido. Usa un nombre sin barras ni puntos sueltos.» o «Ya hay un archivo o una carpeta con ese nombre aquí.», que se
+quita en cuanto se escribe otro nombre. Quien no
 administra el negocio no ve los botones y, si lo intenta igual, lee «Solo un administrador puede modificar los
 archivos.».
 Implicados: BASE-F40, BASE-F94
@@ -2402,7 +2404,8 @@ Entra: el archivo o la carpeta y el nombre nuevo, o la carpeta de destino.
 Sale: el cambio, en los archivos del negocio (`base.file.renamed`, `base.file.moved`).
 Si falla: el diálogo sigue abierto con el motivo: «Ya hay un archivo o una carpeta con ese nombre aquí.», «Ya está en
 esa carpeta.», «Una carpeta no se puede mover dentro de sí misma.», «Ese nombre no es válido. Usa un nombre sin barras
-ni puntos sueltos.» o «Ese archivo o carpeta ya no existe. Actualiza la lista.»; al arrastrar, «No se pudo mover:» y el
+ni puntos sueltos.» o «Ese archivo o carpeta ya no existe. Actualiza la lista.»; el motivo de un nombre se quita en
+cuanto se escribe otro, y el de un destino en cuanto se elige otra carpeta; al arrastrar, «No se pudo mover:» y el
 motivo. Quien no administra el negocio no ve «Renombrar» ni «Mover a…» y, si lo intenta igual, lee «Solo un
 administrador puede modificar los archivos.».
 Implicados: BASE-F05

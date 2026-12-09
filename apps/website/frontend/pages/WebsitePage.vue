@@ -35,6 +35,7 @@ import HoursEditor from '../components/HoursEditor.vue';
 import PalettePicker from '../components/PalettePicker.vue';
 import PreviewFrame from '../components/PreviewFrame.vue';
 import ReviewsEditor from '../components/ReviewsEditor.vue';
+import SaveNotice from '../components/SaveNotice.vue';
 import TemplatePicker from '../components/TemplatePicker.vue';
 import { usePreviewReload } from '../composables/usePreviewReload';
 import { useT } from '../composables/useT';
@@ -353,14 +354,10 @@ function setHoursShown(shown: boolean): void {
         {{ t('website.noPermission') }}
       </InlineFeedback>
       <template v-else>
-        <InlineFeedback
-          v-if="save.error.value && showsError"
-          tone="danger"
-          data-testid="website-save-error"
-          :heading="t('website.saveError')"
-        >
-          {{ save.error.value.message }}
-        </InlineFeedback>
+        <SaveNotice
+          :error="save.error.value"
+          :shown="showsError"
+        />
         <ion-segment
           class="we-switch"
           data-testid="website-view"

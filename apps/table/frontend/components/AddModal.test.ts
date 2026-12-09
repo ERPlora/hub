@@ -7,7 +7,7 @@ import { click, ionValue, mountTable, settle } from '../__tests__/mount-table';
 import { tableRow, zoneRow } from '../__tests__/tables';
 import AddModal from './AddModal.vue';
 
-type Control = HTMLElement & { placeholder?: string; disabled?: boolean };
+type Control = HTMLElement & { placeholder?: string; disabled?: boolean; errorText?: string };
 
 async function add(zoneId: string | null, answers: Record<string, [number, unknown]> = {}) {
   const m = await mountTable(AddModal, { props: { open: false, zoneId }, answers });
@@ -45,22 +45,27 @@ describe('AddModal', () => {
   });
 
   it('a refused field it does not mark is said on top, with no promise of marks (hub#833)', async () => {
-    const refusal = { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { number: 'Refused number.' } } };
+    const refusal = { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { capacity: 'Refused seats.' } } };
     const a = await add('z1', { '/api/table/tables': [422, refusal] });
     await ionValue(a.field('table-number'), '1', 'ionInput');
     await click(a.field('table-submit'));
-    expect(a.field('error').textContent).toContain('Refused number.');
+    expect(a.field('error').textContent).toContain('Refused seats.');
     expect(a.field('error').textContent).not.toContain('Check the highlighted details.');
     expect(a.closed()).toBe(false);
   });
 
-  it('a number taken in the zone is refused here', async () => {
-    const taken = { error: { code: 'table.number_taken', message: 'There is already a table with that number in this zone.' } };
-    const a = await add('z1', { '/api/table/tables': [409, taken] });
-    await ionValue(a.field('table-number'), '1', 'ionInput');
-    await click(a.field('table-submit'));
-    expect(a.field('error').textContent).toContain('There is already a table with that number in this zone.');
+  it.each([
+    ['table-number', 'table-submit', '/api/table/tables', 'number', 'table.number_taken', 'There is already a table with that number in this zone.'],
+    ['zone-name', 'zone-submit', '/api/table/zones', 'name', 'table.zone_name_taken', 'There is already a zone with that name.'],
+  ])('%s: one another has is refused under it, until it is corrected', async (field, submit, path, key, code, taken) => {
+    const a = await add('z1', { [path]: [409, { error: { code, message: taken, fields: { [key]: taken } } }] });
+    await ionValue(a.field(field), '1', 'ionInput');
+    await click(a.field(submit));
+    expect([a.field(field).errorText, a.field('error')]).toEqual([taken, null]);
     expect(a.closed()).toBe(false);
+    a.field(field).dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect([a.field(field).errorText || '', a.field('error')]).toEqual(['', null]);
   });
 });
 

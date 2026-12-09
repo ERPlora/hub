@@ -347,7 +347,7 @@ of permission.
 Involved: TABLE-F06, TABLE-F09
 
 ### TABLE-F02 Add tables
-<!-- from WORKBOOK.md sha256:ac591e43be7e -->
+<!-- from WORKBOOK.md sha256:02193fae837d -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Home, Floor plan (Edit plan), Tables; assistant
@@ -374,7 +374,7 @@ all switched off or deleted (TABLE-F04), the step goes back to pending by itself
 does not tick it.
 If it fails: a number repeated in the zone (regardless of case and spaces), wherever it is added from:
 "There is already a table with that number in this zone.". A zone deleted in the meantime: "That zone
-does not exist in this business.". In the **Tables** window, the reason of a field shows under it and
+does not exist in this business.". In the **Tables** window and on the plan's "+", the reason of a field shows under it and
 goes away as soon as that field is corrected.
 Involved: TABLE-F03, TABLE-F04, TABLE-F07, BASE-F01
 

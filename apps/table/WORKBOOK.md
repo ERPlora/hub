@@ -358,8 +358,8 @@ Sale: la mesa (avisa: `table.table.created`). Con una mesa en uso, «Elegir mesa
 todas (TABLE-F04), el paso vuelve a pendiente solo. Una zona sin mesas no lo da por hecho.
 Si falla: número repetido en la zona (sin distinguir mayúsculas ni espacios), se añada desde donde se
 añada: «Ya hay una mesa con ese número en esta zona.». Zona borrada mientras tanto: «Esa zona no existe
-en este negocio.». En la ventana de **Mesas**, el motivo de un campo sale debajo de él y se quita en
-cuanto se corrige ese campo.
+en este negocio.». En la ventana de **Mesas** y en el «+» del plano, el motivo de un campo sale debajo de él
+y se quita en cuanto se corrige ese campo.
 Implicados: TABLE-F03, TABLE-F04, TABLE-F07, BASE-F01
 
 ### TABLE-F03 Colocar las mesas en el plano

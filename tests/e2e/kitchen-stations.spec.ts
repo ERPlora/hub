@@ -89,12 +89,14 @@ test('KITCHEN-F01, F02: «Add station» creates one, a taken name is refused in 
     await expect(row(page, GRILL)).toContainText('Bar');
     await expect(row(page, GRILL)).toContainText('Yes');
 
-    // The same name again is refused inside the panel, which stays open.
+    // The same name again is refused under it, in the panel, which stays open; another name takes the reason away at once.
     await view.locator('[data-testid=kitchen-stations-primary-action]').click();
     await form.locator('[data-testid=kitchen-station-form-name] input').fill(GRILL);
     await form.locator('[data-testid=kitchen-station-form-submit]').click();
-    await expect(form.locator('[data-testid=kitchen-station-form-error]')).toContainText('There is already a station with that name.');
-    await form.locator('[data-testid=kitchen-station-form-name] input').fill(BAR);
+    const stationName = form.locator('[data-testid=kitchen-station-form-name]');
+    await expect(stationName).toContainText('There is already a station with that name.');
+    await stationName.locator('input').fill(BAR);
+    await expect(stationName).not.toContainText('There is already a station with that name.');
     await form.locator('[data-testid=kitchen-station-form-submit]').click();
     await expect(form).toBeHidden();
     await expect(row(page, BAR)).toBeVisible();
