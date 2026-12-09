@@ -2,7 +2,12 @@
 import type { Page } from '../../../../frontend/sdk-types';
 import type { DeletedOut, PageIn } from './fields';
 
-export type BlockType = 'holiday' | 'vacation' | 'break' | 'maintenance' | 'other';
+export type BlockType = 'holiday' | 'vacation' | 'break' | 'lunch' | 'meeting' | 'maintenance' | 'other';
+
+export interface BlockedTimeRepeat {
+  frequency: 'daily' | 'weekly' | 'biweekly' | 'monthly';
+  until: string;
+}
 
 export interface BlockedTimeOut {
   id: string;
@@ -14,6 +19,8 @@ export interface BlockedTimeOut {
   staff_id: string | null;
   staff_name: string;
   reason: string;
+  series_id: string | null;
+  repeat: BlockedTimeRepeat | null;
 }
 
 export interface BlockedTimeListIn extends PageIn {
@@ -31,12 +38,28 @@ export interface BlockedTimeCreateIn {
   staff_id?: string | null;
   staff?: string | null;
   reason?: string;
+  repeat?: BlockedTimeRepeat | null;
+}
+
+export interface BlockedTimeUpdateIn {
+  id: string;
+  title?: string | null;
+  block_type?: BlockType | null;
+  start?: string | null;
+  end?: string | null;
+  all_day?: boolean | null;
+  staff_id?: string | null;
+  staff?: string | null;
+  reason?: string | null;
+  scope?: 'one' | 'following';
+  repeat?: BlockedTimeRepeat | null;
 }
 
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'appointment.blocked_time.list': { input: BlockedTimeListIn; output: Page<BlockedTimeOut> };
     'appointment.blocked_time.create': { input: BlockedTimeCreateIn; output: BlockedTimeOut };
-    'appointment.blocked_time.delete': { input: { id: string }; output: DeletedOut };
+    'appointment.blocked_time.update': { input: BlockedTimeUpdateIn; output: BlockedTimeOut };
+    'appointment.blocked_time.delete': { input: { id: string; scope?: 'one' | 'following' }; output: DeletedOut };
   }
 }

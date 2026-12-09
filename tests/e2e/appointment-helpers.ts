@@ -6,6 +6,13 @@ import { psql } from './psql';
 import { cardDeletes } from './customer-helpers';
 import { post } from './service-helpers';
 
+/** The three sizes a screen of the agenda is looked at in: a desktop, a tablet and a low phone. */
+export const REVIEW_SIZES = [
+  { label: '1440x900', width: 1440, height: 900 },
+  { label: '820x1180', width: 820, height: 1180 },
+  { label: '375x667', width: 375, height: 667 },
+] as const;
+
 /** A Monday five weeks ahead, and `weeks` more (inside the 90 days of advance and past any notice), as `YYYY-MM-DD`. */
 export function aMonday(weeks = 0): string {
   const day = new Date();
@@ -69,8 +76,8 @@ export function bookFor(
 }
 
 /** The statements that delete the appointments of the customers a spec named with `tag` (with the checks «Charge» opened
- *  for them in Sales, still without a sale, and their series), and the blocked times, the open day, the services and the
- *  professionals it named the same way. Its customers stay the spec's: it knows what else it left on them. */
+ *  for them in Sales, still without a sale, and their series), and the blocked times and their repetitions, the open day,
+ *  the services and the professionals it named the same way. Its customers stay the spec's: it knows what else it left on them. */
 export function salonCleanUp(tag: string): string[] {
   return salonCleanUpWhere(`like '${tag}%'`);
 }
@@ -92,6 +99,7 @@ export function salonCleanUpWhere(matching: string): string[] {
     `delete from appointment_recurringservice where recurring_id in (${series})`,
     `delete from appointment_recurring where id in (${series})`,
     `delete from appointment_blockedtime where title ${matching}`,
+    `delete from appointment_blockedtimeseries where title ${matching}`,
     `delete from schedule_specialdayinterval where special_day_id in (select id from schedule_specialday where name ${matching})`,
     `delete from schedule_specialday where name ${matching}`,
     `delete from service_assignment where service_id in (${services}) or member_id in (${members})`,
