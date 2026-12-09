@@ -1,6 +1,6 @@
-"""What a person does with a bank charge: uploads its invoice, which becomes an expense tied to it; says it needs none,
-or that it does after all; or lets go of an expense that is not its own, never offered to it again. Each change looks
-for matches again, since an expense let go may suit another charge."""
+"""What a person does with a bank charge: uploads its invoice, which becomes an expense tied to it, or links it with an
+expense already in Expenses; says it needs none, or that it does after all; or lets go of an expense that is not its
+own, never offered to it again. Each change looks for matches again, since an expense let go may suit another charge."""
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -10,9 +10,10 @@ from live.operations import INTERNAL, operation
 from live.outbox import record_event
 
 from apps.expense import events
-from apps.expense.models import BankCharge, BankChargeRejection
+from apps.expense.models import BankCharge, BankChargeRejection, Expense
 from apps.expense.queries.bank import MANAGE_BANK, charge_row, find_charge
-from apps.expense.schemas.bank import ChargeOut, ChargeRefIn, ChargeUploadIn, ChargeUploadOut
+from apps.expense.queries.expenses import find_expense
+from apps.expense.schemas.bank import ChargeLinkIn, ChargeOut, ChargeRefIn, ChargeUploadIn, ChargeUploadOut
 from apps.expense.services import matching, uploads
 
 INVOICE_TAKEN = _("That invoice already goes with another charge.")
@@ -90,6 +91,26 @@ def unmatch(ctx: OperationContext, data: ChargeRefIn) -> dict:
 def upload_invoice(ctx: OperationContext, data: ChargeUploadIn) -> dict:
     charge = find_charge(data.id, lock=True)
     expense, existing = uploads.receive(ctx, data)
+    return {"charge": _tie(ctx, charge, expense), "existing": existing}
+
+
+@operation(
+    "expense.charge.link",
+    kind="command",
+    repeatable=True,  # Only its database.
+    permission=MANAGE_BANK,
+    input=ChargeLinkIn,
+    output=ChargeOut,
+    expose_api=True,
+    ai=INTERNAL,
+)
+def link(ctx: OperationContext, data: ChargeLinkIn) -> dict:
+    charge = find_charge(data.id, lock=True)
+    return _tie(ctx, charge, find_expense(data.expense_id, lock=True))
+
+
+def _tie(ctx: OperationContext, charge: BankCharge, expense: Expense) -> dict:
+    """Ties ``charge`` with ``expense`` as a pair the person made, which pays the expense as a matching would."""
     if BankCharge.objects.filter(expense=expense).exclude(pk=charge.pk).exists():
         with translation.override(ctx.language):
             raise Conflict(str(INVOICE_TAKEN), code="expense.invoice_taken")
@@ -99,4 +120,4 @@ def upload_invoice(ctx: OperationContext, data: ChargeUploadIn) -> dict:
         charge.expense = expense
         matching.pay(ctx, charge)
     charge.no_invoice_needed, charge.matched_by_hand = False, True
-    return {"charge": _changed(ctx, charge), "existing": existing}
+    return _changed(ctx, charge)

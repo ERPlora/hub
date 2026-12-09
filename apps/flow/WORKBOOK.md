@@ -284,9 +284,11 @@ Pasos:
 3. Pulsa **Usar esta** («Se crea en pausa. No pasa nada hasta que la enciendas.»).
 4. Se abre el editor de la nueva, en pausa, en la pestaña **Permisos**. Después, concede sus permisos,
    pruébala y enciéndela.
-5. Si el negocio ya la tiene, la tarjeta lleva «Activa», «En pausa» o «Sin terminar» (sin permisos) y
-   el primer botón es **Verla**; **Usar esta** sigue disponible y crea una segunda. Una tarjeta de
-   horario se reconoce por su horario y lo que hace, aunque se le haya cambiado el nombre.
+5. Si ya hay una automatización creada con esa tarjeta, la tarjeta lleva su estado, «Activa», «En pausa»
+   o «Sin terminar» (sin permisos), y el primer botón es **Verla**, que abre esa; **Usar esta** sigue
+   disponible y crea una segunda. La tarjeta solo reconoce la que se creó con ella, aunque después se le
+   cambie el nombre, el horario o lo que hace. Otra que arranca con el mismo aviso y hace lo mismo no es la
+   suya (si está encendida, la nombra el aviso del paso 2), y una copia tampoco.
 Entra: las diez tarjetas: siete de «Cualquier negocio», dos de «Peluquería y estética» y una de «Bares
 y restaurantes». Una tarjeta se esconde si falta una app de las que usa, y debajo de la galería se dice
 cuál.
