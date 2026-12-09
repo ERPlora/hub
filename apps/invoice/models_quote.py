@@ -117,6 +117,10 @@ class Quote(Templated, Audited):
         return self.number
 
 
+#: A quote's status as the lists show it: its own, or expired once a pending quote's validity has passed.
+SHOWN_STATUSES = (*Quote.Status.choices, ("expired", pgettext_lazy("quote status", "Expired")))
+
+
 class QuoteLine(UUIDModel):
     quote = models.ForeignKey(Quote, on_delete=models.CASCADE, related_name="lines", verbose_name=_("quote"))
     position = models.PositiveIntegerField(_("position"))

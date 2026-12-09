@@ -40,7 +40,7 @@ export interface ReleaseNote {
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'base.system.status': { input: NoInput; output: SystemStatus };
-    'base.event.list': { input: NoInput; output: { entries: EventLogEntry[] } };
+    'base.event.list': { input: { search?: string; level?: EventLogEntry['level'] }; output: { entries: EventLogEntry[] } };
     'base.release_note.list': { input: { limit?: number; offset?: number }; output: { items: ReleaseNote[]; total: number } };
   }
 }

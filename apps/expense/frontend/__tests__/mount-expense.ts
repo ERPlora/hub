@@ -60,6 +60,8 @@ export interface MountOptions {
   stubs?: Record<string, Component | boolean>;
   answers?: Answers;
   router?: Router;
+  /** More of what the shell provides (its list tools: `provideListTools`). */
+  provide?: Record<symbol, unknown>;
 }
 
 export async function mountExpense(component: Component, options: MountOptions = {}) {
@@ -70,6 +72,7 @@ export async function mountExpense(component: Component, options: MountOptions =
     router: options.router ?? memoryRouter(),
     business: business(),
     inDocFrom: 'component',
+    provide: options.provide,
   });
 }
 

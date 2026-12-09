@@ -195,6 +195,15 @@ def test_a_quote_expires_the_day_after_its_validity_and_can_still_be_answered(to
     assert stored(expired).valid_until == yesterday
 
 
+def test_a_row_says_its_status_as_the_list_shows_it_so_a_download_writes_expired(today):
+    expired = mark_sent(make_quote(date=str(today - dt.timedelta(days=31)), valid_until=str(today - dt.timedelta(days=1))))
+    pending = mark_sent(make_quote(valid_until=str(today)))
+    draft = make_quote()
+    shown = {row.number: row.shown_status for row in run("invoice.quote.list", {}).rows}
+    assert shown == {expired.number: "expired", pending.number: "pending", draft.number: "draft"}
+    assert decide("accept", expired).shown_status == "accepted"
+
+
 def test_the_list_searches_filters_sorts_and_pages(today, customer):
     card = customer("Pinturas Sol")
     first = make_quote(date=str(today - dt.timedelta(days=2)))

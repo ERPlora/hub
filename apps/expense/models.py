@@ -104,6 +104,11 @@ class Expense(UUIDModel):
     def __str__(self) -> str:
         return f"{self.supplier_name or self.file_name} {self.number}".strip()
 
+    @property
+    def registry(self) -> str:
+        """Its entry in the register of received invoices, ``2027-1``; empty until it is confirmed."""
+        return "" if self.registry_number is None else f"{self.registry_year}-{self.registry_number}"
+
 
 class ExpenseTaxLine(UUIDModel):
     expense = models.ForeignKey(Expense, on_delete=models.CASCADE, related_name="tax_lines", verbose_name=_("expense"))

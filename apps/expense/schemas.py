@@ -169,6 +169,7 @@ class ExpenseRowOut(Schema):
     due_date: dt.date | None
     registry_year: int | None
     registry_number: int | None
+    registry: str = Field(description="Its register entry as year-number (2027-1); empty until it is confirmed.")
     reading_failure: Failure
     possible_duplicate: bool
     no_data: bool = Field(description="Read without a failure and no invoice datum found in the document.")

@@ -29,11 +29,13 @@ def expired() -> Q:
 
 
 def quote_row(quote: Quote) -> dict:
+    expired = is_expired(quote)
     return {
         "id": quote.id,
         "number": quote.number,
         "status": quote.status,
-        "expired": is_expired(quote),
+        "expired": expired,
+        "shown_status": EXPIRED if expired else quote.status,
         "date": quote.date,
         "valid_until": quote.valid_until,
         "customer_id": quote.customer_id,

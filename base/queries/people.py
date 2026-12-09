@@ -13,6 +13,7 @@ from live.operations import AI, INTERNAL, operation
 
 from base import access, people as people_rules
 from base.catalog_groups import every_row
+from base.list_search import matching
 from base.models.access import Credential
 from base.models import Hub, HubUser, Membership
 from base.models.profile import Profile
@@ -24,6 +25,10 @@ from .usage import _is_count
 
 
 # ── People and permissions: people ──────────────────────────────────────────────────────────────────────────────────
+
+
+#: What Employees searches in each person, as its table does.
+SEARCHED = ("name", "email")
 
 
 def people_of(slug: str) -> list[dict[str, Any]]:
@@ -209,7 +214,8 @@ def person_list(ctx: OperationContext, data: PersonListIn) -> dict:
     """Employees › Personal: every person once, owner first, with the plan's places."""
     found = people_of(ctx.scope.key)
     taking_a_place = sum(1 for person in found if person["role"] not in people_rules.FREE_ROLES)
-    return {"people": [person_out(ctx, person) for person in found], "seats": seats_of(ctx.scope.key, taking_a_place)}
+    shown = matching((person_out(ctx, person) for person in found), data.search, SEARCHED)
+    return {"people": shown, "seats": seats_of(ctx.scope.key, taking_a_place)}
 
 
 @operation(

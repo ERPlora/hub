@@ -34,7 +34,7 @@ const router = useRouter();
 
 const { data: accountList, status: accountsStatus, error: accountsError } = useLive('email_inbox.account.list', {});
 const accounts = computed(() => accountList.value?.rows);
-const { accountId, view, search, order, filters, windows, filtered, unread, data, status, error, refresh: retry } = useInboxList();
+const { accountId, view, search, order, filters, windows, filtered, unread, query, data, status, error, refresh: retry } = useInboxList();
 const filtering = useInboxFilters(() => accountId.value, () => accounts.value ?? []);
 watch(filtering.query, (now) => (filters.value = now), { immediate: true });
 // An account taken away (disconnected, or no longer the person's) leaves «All» chosen, not an empty list.
@@ -107,6 +107,7 @@ function close(): void {
       <ConversationTable
         v-model:search="search"
         v-model:order="order"
+        :query="query"
         :rows="data?.rows ?? []"
         :total="data?.total ?? 0"
         :loading="status === 'loading'"
