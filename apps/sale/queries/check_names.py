@@ -28,13 +28,15 @@ def check_names(ctx: OperationContext, order_ids: list[UUID]) -> dict[UUID, str]
     it. Any other open or voided check as «Open checks» lists it: by its title or, with none, by its amount and the hour
     it was opened («0,00 € · 9:15»), as an amount alone tells no empty check from another. A charged check by its title
     and the numbers of the sales it became that the reader may see, the ones «Sales» lists it by; with no title they
-    alone name it, as nothing is left to charge on it."""
+    alone name it, as nothing is left to charge on it; with no title and no sale of hers to see, nothing of it is the
+    reader's to read and it is left out, as a check Sales does not have."""
     orders = list(Order.objects.filter(pk__in=order_ids))
     charged = [order.pk for order in orders if order.status == Order.Status.COMPLETED]
     numbers = _sale_numbers(ctx, charged) if charged else {}
     tables = _tables_of(ctx, [order.pk for order in orders if order.status == Order.Status.OPEN])
     currency = business_currency(ctx) if any(not order.label for order in orders) else ""
-    return {order.pk: _name(ctx, order, numbers, tables, currency) for order in orders}
+    names = {order.pk: _name(ctx, order, numbers, tables, currency) for order in orders}
+    return {order_id: name for order_id, name in names.items() if name}
 
 
 def _name(ctx: OperationContext, order: Order, numbers: dict, tables: dict, currency: str) -> str:

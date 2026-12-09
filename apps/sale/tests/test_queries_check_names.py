@@ -8,6 +8,7 @@ import uuid
 import pytest
 from django.db import connections
 from django.test.utils import CaptureQueriesContext
+from live.errors import NotFound
 
 from apps.sale.tests.conftest import HUB_DB, ctx_for, run
 from base.tenancy.context import current_alias
@@ -125,3 +126,29 @@ def test_a_charged_check_whose_sale_the_reader_may_not_see_is_said_without_its_n
     assert name_of(paid) == f"Table 9 · {sale.number}"  # positive control
     assert run("sale.record.get", {"order_id": str(paid.id)}, employee).name == "Table 9"
     assert [row.name for row in run("sale.order.names", {"order_ids": [str(paid.id)]}, employee).rows] == ["Table 9"]
+
+
+def charged_by(person, order, key: str):
+    return run("sale.sale.complete", {"idempotency_key": key, "order_id": str(order.id), "payments": [{"method": "cash"}]}, person)
+
+
+@HUB_DB
+def test_a_charged_check_is_said_with_its_number_to_whoever_charged_it(shampoo, make_user):
+    bea = ctx_for("hub_employee", actor=make_user("bea", role="hub_employee"))
+    paid = opened(shampoo, label="Table 9")
+    sale = charged_by(bea, paid, "records-own-0001")
+    assert run("sale.record.get", {"order_id": str(paid.id)}, bea).name == f"Table 9 · {sale.number}"
+
+
+@HUB_DB
+def test_a_charged_check_with_no_title_whose_sale_the_reader_may_not_see_has_no_name_for_her(shampoo, make_user):
+    # Nothing of it is hers to read: it is left out as a check Sales does not have, never said by an empty name.
+    bea = ctx_for("hub_employee", actor=make_user("bea", role="hub_employee"))
+    cleo = ctx_for("hub_employee", actor=make_user("cleo", role="hub_employee"))
+    paid = opened(shampoo, label="")
+    sale = charged_by(bea, paid, "records-own-0002")
+    assert run("sale.record.get", {"order_id": str(paid.id)}, bea).name == sale.number  # positive control
+    assert run("sale.order.names", {"order_ids": [str(paid.id)]}, cleo).rows == []
+    with pytest.raises(NotFound) as missing:
+        run("sale.record.get", {"order_id": str(paid.id)}, cleo)
+    assert missing.value.code == "sale.order_not_found"

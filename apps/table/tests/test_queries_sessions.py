@@ -9,7 +9,7 @@ from django.db import connections
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone, translation
 from live.context import system_context
-from live.errors import NotFound
+from live.errors import NotFound, PermissionDenied
 
 from base.tenancy.context import current_alias
 
@@ -18,6 +18,7 @@ from .conftest import (
     A,
     add_line,
     charge,
+    ctx_for,
     end_order,
     make_session,
     make_table,
@@ -256,3 +257,14 @@ def test_sales_names_many_seated_checks_by_their_tables_in_as_many_queries_as_on
     orders += [seated(number, terrace) for number in ("2", "3", "4")]
     assert reads() == one
     assert names() == {order.id: f"{number} (Terrace)" for order, number in zip(orders, "1234", strict=True)}
+
+
+def test_who_may_not_see_table_checks_reads_no_table_of_many_checks_and_sales_names_them_by_their_titles():
+    order = seated("4", make_zone("Terrace"))
+    everything = ctx_for().permissions
+    ids = {"order_ids": [str(order.id)]}
+    with pytest.raises(PermissionDenied):
+        run("table.session.by_orders", ids, ctx_for(permissions=set(everything) - {"table.view_session"}))
+    without = ctx_for(permissions=set(everything) - {"table.view_session"})
+    assert [row.name for row in run("sale.order.names", ids).rows] == ["4 (Terrace)"]  # positive control
+    assert [row.name for row in run("sale.order.names", ids, without).rows] == ["Table 4"]
