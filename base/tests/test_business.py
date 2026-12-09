@@ -163,6 +163,7 @@ def test_a_fraction_of_a_minor_unit_keeps_its_decimals():
         (Decimal("1.000"), "kg", "es", "32,00\xa0€ / kg"),
         ("100.000", "g", "es", "32,00\xa0€ / 100 g"),
         ("0.5", "kg", "en", "32,00\xa0€ / 0.5 kg"),
+        ("0.5", "kg", "es", "32,00\xa0€ / 0,5 kg"),
         (Decimal("1.000"), "ud", "es", "32,00\xa0€"),
     ],
 )
