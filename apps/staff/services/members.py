@@ -7,12 +7,12 @@ from uuid import UUID
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
 from django.db import IntegrityError
-from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, PermissionDenied
+from live.errors import Conflict
 from live.operations import atomic, operation
 from live.outbox import record_event
+from live.permissions import refusal
 
 from apps.staff import events
 from apps.staff.models import Member
@@ -301,10 +301,7 @@ def terminate_member(ctx: OperationContext, data: TerminateIn) -> dict:
 
 def _require_pay_permission(ctx: OperationContext, fields: Any) -> None:
     if not ctx.has(VIEW_COMPENSATION) and any(field in fields for field in PAY_FIELDS):
-        raise PermissionDenied(
-            gettext("Permission “%(permission)s” is required.")
-            % {"permission": VIEW_COMPENSATION}
-        )
+        raise refusal(VIEW_COMPENSATION)
 
 
 def _active_role_id(role_id: UUID | None, name: str | None) -> UUID | None:

@@ -138,7 +138,7 @@ describe('OpenChecksPopover: deleting', () => {
     const m = await setup({}, { session: EMPLOYEE });
     await m.result(OP, page(ROWS));
     const answers = [
-      refused('permission_denied', 'Permission “sale.void_sale” is required.', 403),
+      refused('permission_denied', "You don't have permission to “Void a sale”.", 403),
       Response.json(asksApproval('sale.order.void_ordered', 'Delete an open check with something on it'), { status: 403 }),
     ];
     m.net.onApi(() => answers.shift() ?? Response.json({}));

@@ -129,7 +129,7 @@ def test_a_send_that_is_refused_charges_nothing_and_says_why(flan):
     cannot_fire = OperationContext(scope=admin.scope, actor="cashier", permissions=admin.permissions - {"sale.add_sale"})
     with pytest.raises(PermissionDenied) as refused:
         charge(order, ctx=cannot_fire)
-    assert "sale.add_sale" in str(refused.value)
+    assert refused.value.permission == "sale.add_sale"
     assert not Sale.objects.filter(order_id=order.id).exists()
     assert (sent(order), unsent(order)) == ([], 1)
 
