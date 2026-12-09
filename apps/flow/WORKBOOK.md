@@ -550,11 +550,11 @@ Pasos:
 2. Arriba: «Nada de esto es real. No se envía nada, no se cobra nada y no se apunta nada: esto es solo
    lo que HARÍA tu automatización.» y con qué datos prueba («Con lo que pasó de verdad la última vez
    que …») o «Esto no ha pasado en tu negocio últimamente…».
-3. Paso a paso dice qué haría y con qué valores (uno de una lista cerrada, por su nombre: «Prioridad: Alta»), y
-   señala: si ni siquiera arrancaría por su «Solo
-   cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían: …»), una condición
-   que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se puede saber
-   porque sale de un paso que no ha corrido, una espera y un paso sin permiso («Todavía no le has
+3. Paso a paso dice qué haría y con qué valores (uno de una lista cerrada, por su nombre: «Prioridad: Alta»; un sí
+   o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»), y señala: si ni siquiera
+   arrancaría por su «Solo cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían:
+   …»), una condición que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se
+   puede saber porque sale de un paso que no ha corrido, una espera y un paso sin permiso («Todavía no le has
    permitido …»).
 4. En un paso **Pedírselo al asistente**, debajo de «Se lo pediría al asistente: …», cada dato fijo del paso
    con el valor que tendría, dicho como lo dice la tarjeta de «Esperan tu respuesta», leído como
