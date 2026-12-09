@@ -234,6 +234,10 @@ msgctxt "expense"
 msgid "due date"
 msgstr "vencimiento"
 
+#: models.py
+msgid "document currency"
+msgstr "moneda del documento"
+
 #: models.py:75
 msgid "file key"
 msgstr "clave del archivo"

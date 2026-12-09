@@ -158,7 +158,7 @@ Each document is named `<date> <supplier> <number>` and carries "Open the expens
 only seen and downloaded: renaming, moving or deleting them is done from the expense.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:97d1ec42aa00 -->
+<!-- from WORKBOOK.md sha256:2cadcaaa663f -->
 
 | State | What the person sees |
 |---|---|
@@ -169,6 +169,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | Statements empty | Without statements, "You have not uploaded any statement yet", with upload; with statements and no charge without invoice, "No invoice is missing"; with a search or a filter, "No results". |
 | Reading not done | The reason, in view in the review: the month's assistant messages are used up, the document could not be read, it is too large to read or the assistant did not answer. The expense stays "To review" to fill in by hand. |
 | No invoice data | The reading ended without a failure but read no datum: the review says "We could not find invoice data in this document." and "You can fill it in by hand.". The expense stays "To review" and in the list carries the mark "No invoice data". |
+| Another currency | The document is in a currency other than the business's: the review says "This document is in USD" (its own) and "Write its amounts in EUR: what your bank charged." (the business's). The reading leaves its amounts empty and the expense stays "To review". |
 | App inactive | "This app is not active in this business". |
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "You do not have permission to see business figures" and "The balance is hidden, not zero." instead of the period, the figures, the chart and the breakdowns, never zeros, and still sees "To review", "No invoice data" and the latest to review. |
 
@@ -250,7 +251,7 @@ already taken can be picked.
 Involved: EXPENSE-F01, EXPENSE-F03, EXPENSE-F04
 
 ### EXPENSE-F03 Read the document and propose its data
-<!-- from WORKBOOK.md sha256:b7102ee06444 -->
+<!-- from WORKBOOK.md sha256:2db08e72fce7 -->
 Status: done
 Actor: the system
 Screen: none (the result is seen in Expenses and in the review)
@@ -263,8 +264,10 @@ Steps:
    expense "To review" and checks whether it may be a duplicate (EXPENSE-F05). The list and the review
    that are open update by themselves. The total printed is what was paid: if the document brings a single VAT
    row that does not add up to it (a base read with the VAT inside), that row's base is the total less its VAT,
-   plus the withholding. A document that does not say it is paid does not change the payment: an expense already
-   "Paid" (uploaded from a bank charge, for instance) stays so.
+   plus the withholding. If the document is in a currency other than the business's, the expense keeps that currency
+   and the reading writes none of its amounts (the VAT rows, the withholding and the total), which the person writes
+   in the business's currency: nothing is converted. A document that does not say it is paid does not change the
+   payment: an expense already "Paid" (uploaded from a bank charge, for instance) stays so.
 In: the document kept in EXPENSE-F01; one assistant message of the plan.
 Out: the expense "To review" with the data proposed; Expenses announces it (`expense.expense.read`). A
 datum the reading could not read, or that does not hold (a date that does not exist, a VAT rate outside

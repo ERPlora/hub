@@ -10,12 +10,13 @@ Para qué: incorporar al negocio las facturas y los tiques recibidos y comprobar
 
 - Gastos y su dependencia Facturación están activas.
 - La persona tiene acceso al negocio y documentos de proveedores distintos, alguno pendiente de pago y alguno que no
-  es una factura (una escritura de notaría, un recibo de un registro).
+  es una factura (una escritura de notaría, un recibo de un registro), y la factura de un proveedor que factura en
+  dólares.
 
 ## Recorrido
 
 1. EXPENSE-F01, EXPENSE-F02 — una tanda de varios proveedores y un documento suelto que abre su revisión al subirlo.
-2. EXPENSE-F03, EXPENSE-F16 — las lecturas terminan con datos propuestos o con un motivo recuperable.
+2. EXPENSE-F03, EXPENSE-F16 — las lecturas terminan con datos propuestos o con un motivo recuperable; una factura en dólares avisa de que está en USD y deja sus importes para escribirlos en euros.
 3. EXPENSE-F10 — en el Panel la persona distingue la cola, lo que no tiene datos de factura y lo que falta pagar.
 4. EXPENSE-F04, EXPENSE-F06 — la tanda queda revisada, incluido un documento completado a mano.
 5. EXPENSE-F05 — uno de los documentos coincide con otro ya recibido.

@@ -81,6 +81,24 @@ def test_the_reading_never_takes_back_the_payment_of_an_expense_already_paid(gat
     assert expense_of(answer).paid is True
 
 
+def test_a_document_in_another_currency_keeps_it_and_leaves_its_amounts_to_write(gateway, worker):
+    read = {**READ, "currency": "USD", "vat_breakdown": [], "withholding_amount": 1, "total": 10.85}
+    gateway.reply(CHAT, json=wants(read))
+    answer = uploaded(worker)
+    worker()
+    expense = expense_of(answer)
+    assert (expense.status, expense.document_currency, expense.supplier_name) == ("to_review", "USD", "Iberdrola Clientes")
+    assert (expense.total, expense.withholding_amount, expense.tax_lines.count()) == (0, 0, 0)
+
+
+def test_a_document_in_the_business_currency_is_read_as_always(gateway, worker):
+    gateway.reply(CHAT, json=wants({**READ, "currency": "EUR"}))
+    answer = uploaded(worker)
+    worker()
+    expense = expense_of(answer)
+    assert (expense.document_currency, expense.total) == ("", 12100)
+
+
 def test_a_photo_is_sent_smaller_as_an_image(gateway, worker):
     gateway.reply(CHAT, json=wants({"supplier_name": "Kiosk"}))
     uploaded(worker, PNG, "ticket.png")
