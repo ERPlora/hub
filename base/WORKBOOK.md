@@ -2211,7 +2211,9 @@ Pasos:
   2. Una fila por dispositivo, el último en usarse primero: el nombre que le puso el negocio (o «Dispositivo sin nombre»
      y qué es, por ejemplo Chrome · Android), «El que estás usando» en el actual, el modo («Pide PIN» o «Se queda
      abierto»), «En uso ahora mismo» o «Se usó por última vez 24 nov 2026, 10:30», «Su sesión sigue abierta hasta 24 nov
-     2026, 22:00» y «La última vez entró Ana». Nunca su identificador.
+     2026, 22:00» y «La última vez entró Ana», con el nombre con el que la conoce hoy el equipo: el de su Mi perfil, si
+     no el de su ficha de Personal, si no el de su cuenta y, sin ninguno, lo de antes de la @ de su correo; también si
+     se puso el nombre después de entrar. Nunca su identificador.
   3. Se pone al día sola cuando alguien cambia, nombra o quita un dispositivo.
 Entra: los dispositivos del negocio.
 Sale: nada guardado.
@@ -3758,8 +3760,8 @@ Pasos:
      el de la gestoría (INVOICE-F24), el CSV de Productos, Categorías, Clientes y Control horario es el que ya daban
      (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), el que su importación vuelve a leer, y el de Aprobaciones es el del
      registro (BASE-F85).
-  8. El archivo se llama como la lista y el día («Ventas-2026-12-08.xlsx») y se guarda como cualquier descarga
-     (BASE-F112).
+  8. El archivo se llama como la lista y el día («Ventas-2026-12-08.xlsx»); las de Empleados y Sistema, como su
+     pantalla («Empleados-2026-12-08.xlsx»). Se guarda como cualquier descarga (BASE-F112).
 Entra: la lista con su búsqueda, sus filtros y su orden, y el formato elegido.
 Sale: el archivo descargado. No cambia nada del negocio. Un texto que una hoja de cálculo ejecutaría como una fórmula
 («=…», «+…») sale como texto.

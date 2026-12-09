@@ -1,5 +1,6 @@
 """The QR of an address of the hub, in PNG to print and SVG to scale, and the hub's public address it starts from."""
 
+import base64
 import io
 import re
 
@@ -8,7 +9,7 @@ import qrcode.constants
 from django.test import RequestFactory
 from PIL import Image
 
-from base.qr import BORDER, BOX_SIZE, public_url, qr_image
+from base.qr import BORDER, BOX_SIZE, QrOut, public_url, qr_file, qr_image, served
 
 URL = "https://pepe.erplora.com/"
 OTHER = "https://other.erplora.com/"
@@ -62,3 +63,29 @@ def test_the_public_url_is_the_hubs_own_address_as_the_browser_reaches_it(settin
 def test_without_a_request_the_public_url_is_https_on_the_base_domain(settings):
     settings.HUB_BASE_DOMAIN = "erplora.com"
     assert public_url("pepe") == "https://pepe.erplora.com/"
+
+
+def test_a_qr_file_carries_the_image_of_its_address_under_its_name():
+    png = qr_file(URL, "png", "menu-qr-pepe")
+    assert {k: v for k, v in png.items() if k != "content_base64"} == {
+        "format": "png",
+        "url": URL,
+        "content_type": "image/png",
+        "filename": "menu-qr-pepe.png",
+    }
+    assert png_dark(base64.b64decode(png["content_base64"])) == expected_dark(URL)
+    svg = qr_file(OTHER, "svg", "menu-qr-other")
+    assert (svg["content_type"], svg["filename"]) == ("image/svg+xml", "menu-qr-other.svg")
+    assert svg_dark(base64.b64decode(svg["content_base64"])) == expected_dark(OTHER)
+
+
+def test_the_api_serves_a_qr_as_the_image_it_is_or_as_json_to_who_only_accepts_json():
+    qr = QrOut(**qr_file(URL, "svg", "menu-qr-pepe"))
+    image = served(RequestFactory().get("/", HTTP_ACCEPT="image/svg+xml"), qr)
+    assert image["Content-Type"] == "image/svg+xml"
+    assert image["Content-Disposition"] == 'attachment; filename="menu-qr-pepe.svg"'
+    assert image.content == qr_image(URL, "svg")
+    assert served(RequestFactory().get("/"), qr).content == qr_image(URL, "svg")
+    assert served(RequestFactory().get("/", HTTP_ACCEPT="application/json"), qr) is qr
+    both = served(RequestFactory().get("/", HTTP_ACCEPT="application/json, image/*"), qr)
+    assert both.content == qr_image(URL, "svg")

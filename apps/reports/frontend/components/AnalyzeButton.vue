@@ -56,7 +56,7 @@ async function analyze(): Promise<void> {
     const dates = dateKeys(props.filterColumns);
     const { params, period } = reportPeriod(filtersOf(props.listQuery.params), dates);
     const source = { key: props.listQuery.operation, params, shown: shownOf(params) };
-    const title = props.title || screenTitle(session.menu.value, route.path);
+    const title = props.title || screenTitle(session.menu.value, route.path, t);
     const named = title ? { name: title } : {};
     const report = await client.api.call('reports.report.create', {
       sources: [{ ...source, ...named, ...(dates ? { dates } : {}) }],

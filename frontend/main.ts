@@ -235,7 +235,7 @@ export async function boot(
   });
   provideLiveClient(client, app);
   translate = (key, values) => (app.config.globalProperties as unknown as { $t: Translate }).$t(key, values);
-  screen = () => screenTitle(shellSession.menu.value, router.currentRoute.value.path);
+  screen = () => screenTitle(shellSession.menu.value, router.currentRoute.value.path, translate);
   // base's report of the screen's own errors: what nobody caught goes to the Hub's log by itself.
   installErrorReport(app);
   // base's app gate: a screen of an app that is not on mounts «why it does not open» in

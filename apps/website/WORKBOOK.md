@@ -794,10 +794,11 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   colores»), `HoursEditor`, `GalleryEditor` (las fotos de la galería: una `ImageUpload` por foto, flechas para
   ordenarlas y otra `ImageUpload` para añadir al final, hasta 12), `ReviewsEditor` (el enlace de Google Maps y la nota
   de cómo están las reseñas, de `website.site.get` → `reviews`), `CategoryPicker` (lee
-  `website.catalog.categories` al cambiar la fuente), `PreviewFrame` (el iframe de `/api/website/site/preview`),
-  `ShareDialog` (`website-share-dialog`; el botón que lo abre es `website-share`); de `@erplora/ui/components`, `ColorInput` (en `PalettePicker`), `ImageUpload`, `InlineFeedback` y
-  `useConfirm`.
+  `website.catalog.categories` al cambiar la fuente), `PreviewFrame` (el iframe de `/api/website/site/preview`); de
+  `@erplora/ui/components`, `ColorInput` (en `PalettePicker`), `ImageUpload`, `InlineFeedback`, `ShareDialog` («Compartir
+  y QR»; el botón que lo abre es `website-share`) y `useConfirm`.
 - `lib/draft.ts` (copia del borrador, comparación, errores por campo), `lib/hours.ts`, `lib/upload.ts` (fichero →
   base64 → `website.image.upload`), `lib/palettes.ts` (las paletas del fichero compartido, los colores de un tema:
-  `ownColours`, `currentColours`, `withColour` y `themeColours`).
+  `ownColours`, `currentColours`, `withColour` y `themeColours`), `lib/share.ts` (lo que comparte «Compartir y QR»: la
+  dirección con sus notas y, con catálogo, la del catálogo; sus QR de `website.qr.get` y cómo se guarda el archivo).
 - Textos en `frontend/locale/{en,es}.json`; los de la página pública, en el catálogo de Django de la app.

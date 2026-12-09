@@ -42,6 +42,8 @@ const BLOCK: BlockedTimeOut = {
   staff_id: null,
   staff_name: '',
   reason: '',
+  series_id: null,
+  repeat: null,
 };
 
 /** Each column 200 px wide, side by side after a 56 px column of hours, as the browser would lay them out. */
@@ -246,8 +248,8 @@ describe('DayGrid', () => {
     await click(s.wrapper.find('[data-testid="appointment-grid-slot"][data-lane="s2"][data-time="16:30"]').element);
     await click(s.wrapper.find('[data-testid="appointment-grid-slot"][data-lane="s3"][data-time="09:00"]').element);
     expect(s.wrapper.emitted('slot')).toEqual([
-      [{ staffId: 's2', staffName: 'Bea Ruiz', time: '16:30' }],
-      [{ staffId: null, staffName: '', time: '09:00' }],
+      [{ staffId: 's2', staffName: 'Bea Ruiz', time: '16:30' }, expect.any(Event)],
+      [{ staffId: null, staffName: '', time: '09:00' }, expect.any(Event)],
     ]);
     const slot = s.wrapper.find('[data-testid="appointment-grid-slot"][data-lane="s2"][data-time="16:30"]');
     expect(slot.attributes('aria-label')).toBe('Book with Bea Ruiz at 4:30 PM');

@@ -470,14 +470,6 @@ class ImageOut(Schema):
     size: int
 
 
-class QrOut(Schema):
-    format: Literal["png", "svg"]
-    url: str = Field(description="The address the QR opens.")
-    content_type: str
-    filename: str
-    content_base64: str
-
-
 class PublicSiteOut(Schema):
     version: int
     published_at: datetime | None

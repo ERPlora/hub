@@ -10,6 +10,8 @@
 // device's notice of a booking, APPOINTMENT-F28), ask for the bookings to confirm (`?to_confirm=1`: the bell's
 // «Confirm the appointments», APPOINTMENT-F03) or for the next appointment of the one just charged at the till
 // (`?rebook=<id>`, APPOINTMENT-F17). «By professional · Day» zooms in and out, at the size this device keeps (F29).
+// Whoever may block time (F16) has «Block time», chooses at a free slot between booking and blocking it, and opens a
+// painted block to change or remove it.
 import { ConfirmDialog, InlineFeedback } from '@erplora/ui/components';
 import { useLive, useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
@@ -20,22 +22,26 @@ import { useRoute, useRouter } from 'vue-router';
 import AgendaToolbar, { type AgendaSpan, type AgendaView } from '../components/AgendaToolbar.vue';
 import AppointmentFormModal, { type BookingPreset } from '../components/AppointmentFormModal.vue';
 import AppointmentList from '../components/AppointmentList.vue';
+import BlockedTimeModal from '../components/BlockedTimeModal.vue';
 import CancelDialog from '../components/CancelDialog.vue';
 import DayGrid from '../components/DayGrid.vue';
 import GridZoom from '../components/GridZoom.vue';
 import HistoryModal from '../components/HistoryModal.vue';
 import PageNotices from '../components/PageNotices.vue';
 import SeriesList from '../components/SeriesList.vue';
+import SlotMenu from '../components/SlotMenu.vue';
 import ToConfirmList from '../components/ToConfirmList.vue';
 import WeekBoard from '../components/WeekBoard.vue';
 import { useAgendaActions } from '../composables/useAgendaActions';
 import { useGridZoom } from '../composables/useGridZoom';
 import { useWholeList } from '../composables/useLiveWindows';
-import { useT } from '../composables/useT';
+import { useLocale, useT } from '../composables/useT';
 import { useWallNow } from '../../../../base/frontend/lib/zone';
-import { todayIn, wallInput, weekDays } from '../lib/clock';
+import type { BlockPreset } from '../lib/blocks';
+import { formatTime, todayIn, wallInput, weekDays } from '../lib/clock';
 import { allows } from '../lib/states';
 import type { AppointmentOut, AppointmentRow } from '../operations/appointments';
+import type { BlockedTimeOut } from '../operations/blocked_times';
 import type { AppointmentStatus } from '../operations/fields';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -43,6 +49,7 @@ import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 const FALLBACK_ZONE = 'Europe/Madrid';
 
 const t = useT();
+const locale = useLocale();
 const session = useSession();
 const client = useLiveClient();
 
@@ -121,6 +128,7 @@ const canChange = computed(
   () => session.can('appointment.change_appointment') || (session.can('appointment.change_own_appointment') && ownLinked.value),
 );
 const canDelete = computed(() => session.can('appointment.delete_appointment'));
+const canBlock = computed(() => session.can('appointment.manage_schedule'));
 const ownStaff = computed(() =>
   !session.can('appointment.add_appointment') && ownLane.value ? { id: ownLane.value.staff_id, name: ownLane.value.name } : null,
 );
@@ -198,8 +206,40 @@ function openRow(row: AppointmentRow): void {
   void actions.run(canChange.value && allows('edit', row, clock.value) ? 'edit' : 'history', row);
 }
 
-function onSlot(slot: { staffId: string | null; staffName: string; time?: string; day?: string }): void {
-  openNew({ day: slot.day ?? day.value, time: slot.time, staffId: slot.staffId, staffName: slot.staffName });
+// Blocked time
+const blockOpen = ref(false);
+const blockEditing = shallowRef<BlockedTimeOut | null>(null);
+const blockPreset = shallowRef<BlockPreset | null>(null);
+
+function openBlock(block: BlockedTimeOut | null, next: BlockPreset | null = null): void {
+  blockEditing.value = block;
+  blockPreset.value = next ?? { day: day.value };
+  blockOpen.value = true;
+}
+
+type Slot = { staffId: string | null; staffName: string; time?: string; day?: string };
+const slotPreset = (slot: Slot) => ({ day: slot.day ?? day.value, time: slot.time, staffId: slot.staffId, staffName: slot.staffName });
+/** The free slot tapped by whoever may both book and block: the choice opens at the tap. */
+const tapped = shallowRef<{ slot: Slot; tap: Event } | null>(null);
+const slotLabel = computed(() => {
+  const slot = tapped.value?.slot;
+  if (!slot?.time) return '';
+  const time = formatTime(slot.time, locale.value);
+  return slot.staffName ? t('appointment.block.slotMenu.label', { time, staff: slot.staffName }) : time;
+});
+
+function onSlot(slot: Slot, tap?: Event): void {
+  if (canAdd.value && canBlock.value && tap) tapped.value = { slot, tap };
+  else if (canAdd.value) openNew(slotPreset(slot));
+  else openBlock(null, slotPreset(slot));
+}
+
+function onSlotChoice(choice: 'book' | 'block'): void {
+  const slot = tapped.value?.slot;
+  tapped.value = null;
+  if (!slot) return;
+  if (choice === 'book') openNew(slotPreset(slot));
+  else openBlock(null, slotPreset(slot));
 }
 
 function onMove(move: { row: AppointmentRow; staffId: string | null; time?: string; day?: string }): void {
@@ -329,7 +369,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
           {{ $t('appointment.grid.noStaff') }}
         </p>
         <div
-          v-if="canAdd || span === 'day'"
+          v-if="canAdd || canBlock || span === 'day'"
           class="agenda__grid-bar"
         >
           <GridZoom
@@ -339,6 +379,15 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
             @zoom-in="zoom.zoomIn()"
             @zoom-out="zoom.zoomOut()"
           />
+          <ion-button
+            v-if="canBlock"
+            size="small"
+            fill="outline"
+            data-testid="appointment-agenda-block"
+            @click="openBlock(null)"
+          >
+            {{ $t('appointment.block.add') }}
+          </ion-button>
           <ion-button
             v-if="canAdd"
             size="small"
@@ -362,8 +411,10 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
           :now="clock"
           :can-book="canAdd"
           :can-move="canChange"
+          :can-block="canBlock"
           :px-per-minute="zoom.pxPerMinute.value"
           @slot="onSlot"
+          @block="openBlock($event)"
           @open="openRow"
           @move="onMove"
           @resize="onResize"
@@ -398,6 +449,18 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
       :own-staff="ownStaff"
       :business-now="businessNow"
       @outcome="onOutcome"
+    />
+    <BlockedTimeModal
+      v-model:open="blockOpen"
+      :block="blockEditing"
+      :preset="blockPreset"
+      @outcome="onOutcome"
+    />
+    <SlotMenu
+      :tap="tapped?.tap ?? null"
+      :label="slotLabel"
+      @choose="onSlotChoice"
+      @close="tapped = null"
     />
     <CancelDialog
       v-model:open="actions.cancelOpen.value"
@@ -444,6 +507,7 @@ const listError = computed(() => (list.status.value === 'error' ? t('appointment
 }
 .agenda__grid-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 8px;

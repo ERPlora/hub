@@ -1,5 +1,5 @@
 import { computed, defineComponent, ref } from 'vue';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ notify: vi.fn() }));
 vi.mock('@erplora/ui/shell', async (original) => ({
@@ -12,24 +12,43 @@ import type { ExpenseRow } from '../operations/expense';
 import { flush, mountExpense } from '../__tests__/mount-expense';
 import { useExpenseUploads } from './useExpenseUploads';
 
+async function setup(names: string[]) {
+  const source = ref<ExpenseRow[]>([]);
+  const opened: string[] = [];
+  const reviewed: string[] = [];
+  const Host = defineComponent({
+    setup() {
+      const uploads = useExpenseUploads(source, { open: (id) => opened.push(id), review: (id) => reviewed.push(id) });
+      return { uploads, rows: computed(() => uploads.rows.value) };
+    },
+    data: () => ({ files: names.map((name) => new File(['%PDF-1.4'], name, { type: 'application/pdf' })) }),
+    template: '<button data-testid="send" @click="uploads.upload(files)">Send</button><span data-testid="rows">{{ rows.length }}</span>',
+  });
+  const mounted = await mountExpense(Host, {
+    answers: { '/api/expense/expenses/upload': [200, { expense: expenseDetail({ status: 'confirmed' }), existing: true }] },
+  });
+  await mounted.wrapper.get('[data-testid="send"]').trigger('click');
+  await flush();
+  return { mounted, opened, reviewed };
+}
+
 describe('useExpenseUploads: an existing document', () => {
-  it('offers opening the expense already uploaded and adds no provisional duplicate', async () => {
-    const source = ref<ExpenseRow[]>([]);
-    const opened: string[] = [];
-    const Host = defineComponent({
-      setup() {
-        const uploads = useExpenseUploads(source, (id) => opened.push(id));
-        return { uploads, rows: computed(() => uploads.rows.value) };
-      },
-      data: () => ({ files: [new File(['%PDF-1.4'], 'same.pdf', { type: 'application/pdf' })] }),
-      template: '<button data-testid="send" @click="uploads.upload(files)">Send</button><span data-testid="rows">{{ rows.length }}</span>',
-    });
-    const mounted = await mountExpense(Host, {
-      answers: { '/api/expense/expenses/upload': [200, { expense: expenseDetail({ status: 'confirmed' }), existing: true }] },
-    });
-    await mounted.wrapper.get('[data-testid="send"]').trigger('click');
-    await flush();
+  beforeEach(() => mocks.notify.mockClear());
+
+  it('opens the expense already uploaded when it was the only file, and adds no provisional duplicate', async () => {
+    const { mounted, opened, reviewed } = await setup(['same.pdf']);
     expect(mounted.wrapper.get('[data-testid="rows"]').text()).toBe('0');
+    expect(reviewed).toEqual([expenseRow().id]);
+    expect(opened).toEqual([]);
+    const notice = mocks.notify.mock.calls[0][0];
+    expect(notice.message).toBe('That file was already uploaded');
+    expect(notice.action).toBeUndefined();
+  });
+
+  it('offers opening the expense already uploaded within a batch, without leaving the list', async () => {
+    const { mounted, opened, reviewed } = await setup(['same.pdf', 'again.pdf']);
+    expect(mounted.wrapper.get('[data-testid="rows"]').text()).toBe('0');
+    expect(reviewed).toEqual([]);
     const notice = mocks.notify.mock.calls[0][0];
     expect(notice.message).toBe('That file was already uploaded');
     notice.action.run();
