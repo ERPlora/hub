@@ -6,7 +6,7 @@
 //     no «Reprint» on the rows of Sales;
 //   - is refused the reprint and the bill by the server if it asks anyway.
 // Screenshots in the three viewports. The setting is put back and what is made here deleted after it.
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
@@ -15,7 +15,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { flowShots } from './printing-helpers';
-import { chargeByApi, cleanSales, stamp } from './sale-helpers';
+import { addToTill, chargeByApi, cleanSales, stamp } from './sale-helpers';
 import { offersRowAction } from './service-helpers';
 
 const RUN = stamp();
@@ -52,15 +52,6 @@ test.afterAll(() => {
   }
 });
 
-async function openCheckWithCoffee(page: Page): Promise<void> {
-  await shown(page).locator('[data-testid=pos-till]').waitFor({ state: 'visible' });
-  await shown(page).locator('[data-testid=pos-search-trigger]').click();
-  const search = page.locator('[data-testid=pos-search]');
-  await search.locator('input').fill(coffee.sku);
-  await search.locator(`[data-testid=pos-search-${coffee.id}]`).click();
-  await expect(shown(page).locator('[data-testid=pos-total]')).toContainText(/1[.,]50/);
-}
-
 async function refusedCode(context: BrowserContext, path: string, body: object): Promise<string | undefined> {
   const answer = await api<{ error?: { code: string } }>(context, A, 'POST', path, body);
   expect(answer.status).toBe(409);
@@ -71,7 +62,8 @@ test('PRINTING-F26: a phone sends the kitchen its round, and the bill and the re
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/sale/pos');
   await saveSessionForTheSweep(context);
-  await openCheckWithCoffee(page);
+  await addToTill(page, coffee);
+  await expect(shown(page).locator('[data-testid=pos-total]')).toContainText(/1[.,]50/);
 
   // The kitchen order always prints.
   const kitchen = await api<{ job: { printer_name: string } }>(context, A, 'POST', '/printing/jobs', {

@@ -16,13 +16,14 @@
 // next appointment, while Appointments' settings ask for it (`useRebooking`); Sales' windows pass none.
 import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
-import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
+import { HubIcon, toastError } from '@erplora/ui/shell';
 import { IonButton, IonContent, IonFooter, IonModal, IonToolbar } from '@ionic/vue';
 import { shallowRef, toRef, watch } from 'vue';
 
 import { useT } from '../../composables/useT';
 import { useRebooking } from '../../composables/pos/useRebooking';
 import { leftToTheMainTill, useReceiptsHere } from '../../composables/useReceiptsHere';
+import { queuedForPrinting } from '../../lib/print-queue';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import SaleDocument from './SaleDocument.vue';
@@ -68,27 +69,14 @@ async function print(): Promise<void> {
   if (!element || !saleId || sending.value) return;
   sending.value = true;
   try {
-    if (await queued(saleId)) return;
+    const send = () => queue.run({ sale_id: saleId, duplicate: props.duplicate });
+    if (await queuedForPrinting(send, (printer) => t('sale.document.queued', { printer }))) return;
     // Not queued: the device prints the screen's paper (inside the app, its print screen, hub#455).
     await printPaper(element, { title: title.value });
   } catch (failure) {
     toastError(leftToTheMainTill(failure) ? failure.message : withReason(t('sale.document.printFailed'), printRefusal(failure, t)));
   } finally {
     sending.value = false;
-  }
-}
-
-/** Asks the printing queue; `true` when a printer took the document (a toast names it). */
-async function queued(saleId: string): Promise<boolean> {
-  try {
-    const sent = await queue.run({ sale_id: saleId, duplicate: props.duplicate });
-    if (!sent.queued) return false;
-    toastSuccess(t('sale.document.queued', { printer: sent.printer ?? '' }));
-    return true;
-  } catch (failure) {
-    if (leftToTheMainTill(failure)) throw failure;
-    // The queue could not be asked: the screen's paper still prints.
-    return false;
   }
 }
 </script>

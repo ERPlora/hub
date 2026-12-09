@@ -14,12 +14,13 @@
 // press and a note that it prints at the main till; Printing's refusal, if a print still gets there, is said as it is.
 import { formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
+import { HubIcon, toastError } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonModal, IonSpinner, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef } from 'vue';
 
 import { useLocale, useT } from '../../composables/useT';
 import { leftToTheMainTill, useReceiptsHere } from '../../composables/useReceiptsHere';
+import { queuedForPrinting } from '../../lib/print-queue';
 import { taxRow } from '../../lib/breakdown';
 import { dishLabel } from '../../lib/comboChoice';
 import { formatMoney, quantityWithUnit, useBusinessMoney } from '../../lib/format';
@@ -79,7 +80,8 @@ async function print(): Promise<void> {
   if (!element || sending.value) return;
   sending.value = true;
   try {
-    if (await queued()) return;
+    const send = () => queue.run({ order_id: props.order.id });
+    if (await queuedForPrinting(send, (printer) => t('sale.document.queued', { printer }))) return;
     // Not queued: the device prints the screen's paper (inside the app, its print screen, hub#455).
     await printPaper(element, { title: t('sale.pos.prebillTitle') });
     await noted();
@@ -96,20 +98,6 @@ async function noted(): Promise<void> {
     await note.run({ order_id: props.order.id });
   } catch {
     // Not noted (out of reach, or the check closed meanwhile): the table is marked when the bill is printed again.
-  }
-}
-
-/** Asks the printing queue; `true` when a printer took the bill (a toast names it). */
-async function queued(): Promise<boolean> {
-  try {
-    const sent = await queue.run({ order_id: props.order.id });
-    if (!sent.queued) return false;
-    toastSuccess(t('sale.document.queued', { printer: sent.printer ?? '' }));
-    return true;
-  } catch (failure) {
-    if (leftToTheMainTill(failure)) throw failure;
-    // The queue could not be asked: the screen's paper still prints.
-    return false;
   }
 }
 </script>

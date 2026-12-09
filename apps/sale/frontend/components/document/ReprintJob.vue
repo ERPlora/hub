@@ -8,11 +8,12 @@
 // one. A copy Printing leaves to the main till (PRINTING-F26) says why and paints nothing. The host mounts one per
 // reprint and drops it on `done`: its subscriptions go with it.
 import { useCommand } from '@erplora/ui/sdk';
-import { toastError, toastSuccess } from '@erplora/ui/shell';
+import { toastError } from '@erplora/ui/shell';
 import { onMounted, shallowRef } from 'vue';
 
 import { useT } from '../../composables/useT';
 import { leftToTheMainTill } from '../../composables/useReceiptsHere';
+import { queuedForPrinting } from '../../lib/print-queue';
 import { printRefusal } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import SaleDocument from './SaleDocument.vue';
@@ -55,21 +56,15 @@ async function print(paper: HTMLElement, title: string): Promise<void> {
 
 onMounted(async () => {
   try {
-    const sent = await queue.run({ sale_id: props.saleId });
-    if (sent.queued) {
-      toastSuccess(t('sale.document.queued', { printer: sent.printer ?? '' }));
-      finish();
+    const send = () => queue.run({ sale_id: props.saleId });
+    if (!(await queuedForPrinting(send, (printer) => t('sale.document.queued', { printer })))) {
+      here.value = true;
       return;
     }
   } catch (failure) {
-    if (leftToTheMainTill(failure)) {
-      toastError(failure.message);
-      finish();
-      return;
-    }
-    // The queue could not be asked: the screen's paper still prints.
+    if (leftToTheMainTill(failure)) toastError(failure.message);
   }
-  here.value = true;
+  finish();
 });
 </script>
 
