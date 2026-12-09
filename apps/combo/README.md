@@ -39,7 +39,7 @@ factura; Ventas la cobra, Inventario baja el stock de cada plato y Cocina recibe
 | `requires` | `["inventory", "tax"]`: las elecciones son FK a `inventory.Product` y el menú «en el local», a `tax.TaxCategory`. No admite servicios de Servicios (los packs de peluquería son sus bonos) |
 | Quién la usa | Ventas la llama por nombre (`combo.combo.resolve`, y la hoja del TPV lee `combo.combo.for_sale` en vivo) sin requerirla; Cocina e Inventario no la llaman: leen los componentes que Ventas pone en sus avisos |
 | Pantallas | `/combo/menus` (lista) y `/combo/menus/:id` (constructor); la hoja del TPV es de Ventas |
-| Operaciones | 11 consultas (`queries/`) y 20 acciones (`services/`), todas con `ai=`; 23 rutas en `/api/combo/…` (sin ruta: `combo.option.drop_product`, `combo.combo.recover` y `combo.group.recover`, de la plataforma, `combo.group.get`, `combo.option.get`, `combo.option.check` y `combo.option.bulk_check`, y `combo.public.menu`, que la página de los menús pide por la puerta pública) |
+| Operaciones | 12 consultas (`queries/`) y 21 acciones (`services/`), todas con `ai=`; 24 rutas en `/api/combo/…` (sin ruta: `combo.option.drop_product`, `combo.combo.recover` y `combo.group.recover`, de la plataforma, `combo.group.get`, `combo.option.get`, `combo.option.check`, `combo.option.bulk_check` y `combo.combo.renew_check`, y `combo.public.menu`, que la página de los menús pide por la puerta pública) |
 | Eventos | 11, `combo.<entidad>.<hecho>` (`events.py`); `REACTIONS` a `inventory.product.deleted` (`combo.option.drop_product`), por el relay del outbox |
 | Migraciones | `0001_initial` (depende de `inventory 0001` y `tax 0005`) y `0002_combo_image` |
 | Admin | Django admin con CRUD en `hubs.erplora.com` (PLAN §17–§18) |

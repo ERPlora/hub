@@ -3638,7 +3638,7 @@ If it fails: "The report could not be sent. Try again.", and the window stays op
 Involved: ASSISTANT-F23
 
 ### BASE-F106 The assistant without a connection, with the service down or without a plan
-<!-- from WORKBOOK.md sha256:bb466d643ea3 -->
+<!-- from WORKBOOK.md sha256:2e870d92f4ab -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3657,7 +3657,9 @@ Steps:
   5. If the session ends half way through the chat, "Your session has ended. Sign in again to keep talking." with
      "Sign in again".
   6. Running out of messages or having a plan without the assistant is no breakdown: BASE-F104.
-  7. "Try again" asks the same question again: it is never lost.
+  7. "Try again" asks the same question again: it is never lost. Neither "Try again" nor the next question carries
+     what a cut answer left half done (the tools the assistant asked for without getting their result back); what it
+     did do stays, so that it does not do it again.
 In: what happened to the question.
 Out: the failure, in the bubble and kept with the conversation (BASE-F102); it does not reach the assistant as if it
 had said it.

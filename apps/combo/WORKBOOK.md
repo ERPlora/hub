@@ -192,6 +192,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | COMBO-F17 | Ver los menús publicados desde el móvil, sin sesión | hecho |
 | COMBO-F18 | Compartir la página de los menús: su enlace y su código QR | hecho |
 | COMBO-F19 | Marcar una elección como siempre en el menú | hecho |
+| COMBO-F20 | Cambiar los platos del menú del día con una foto | hecho |
 
 ### COMBO-F01 Consultar y buscar los menús
 Estado: hecho
@@ -690,7 +691,37 @@ otro dispositivo, la fila desaparece. La marca no cambia lo que ofrece el TPV ni
 recuperar una elección desde una copia aparte no vuelve: se pone otra vez con su chincheta. Sin permiso de gestión
 se ve la marca, pero no la chincheta, y el asistente no lo ofrece. Por el asistente, una elección dicha por su producto
 que vale para varias o para ninguna no saca tarjeta, como al cambiarla.
-Implicados: COMBO-F06, COMBO-F12, COMBO-F15
+Implicados: COMBO-F06, COMBO-F12, COMBO-F15, COMBO-F20
+
+### COMBO-F20 Cambiar los platos del menú del día con una foto
+Estado: hecho
+Actor: propietario, administrador, responsable, asistente
+Pantalla: Asistente
+Pasos:
+1. En el asistente, adjunta la foto de la pizarra o de la hoja con el menú de hoy (BASE-F94) y pide «cambia los platos
+   del menú del día por los de esta foto».
+2. El asistente lee en la foto los productos de cada plato (Primeros, Segundos, Postre…) y saca una sola tarjeta: por
+   cada plato que sale en la foto, lo que entra, lo que sale y lo que se queda, y el precio nuevo si la foto trae otro.
+   Se quedan las elecciones marcadas «Siempre en el menú» (COMBO-F19), aunque no salgan en la foto, y las que salen en
+   ella y el plato ya ofrecía.
+3. Revisa la tarjeta, escribe CONFIRMAR (quita elecciones y puede cambiar el precio, como al quitar una elección o
+   cambiar el precio a mano) y pulsa «Ejecutar»: el menú queda así de una vez y el constructor lo enseña al momento en
+   todos los dispositivos; si está publicado, su página lo enseña al recargarla (COMBO-F17).
+Entra: el menú, los platos que salen en la foto con los productos de cada uno y, si la foto lo trae, el precio
+cerrado.
+Sale: el menú cambiado (avisa: elección nueva y elección quitada por cada una; menú cambiado si cambia el precio). Las
+elecciones nuevas entran las últimas de su plato, en el orden de la foto y sin suplemento; las que se quedan conservan
+su sitio, su suplemento y si están agotadas.
+Si falla: no cambia nada y el asistente lo dice: un producto de la foto que no está en Inventario («Estos platos no
+están en Inventario: Chuleta de lomo, Pisto. Dalos de alta antes o di cómo se llaman allí. Nombres parecidos allí: Cinta
+de lomo.»): si hay uno parecido, porque la letra de la pizarra se leyó mal, el asistente saca la tarjeta con él, y la
+persona lo ve antes de confirmar; si no, pregunta cómo se llama u ofrece darlo de alta en Inventario como cuando el menú
+se monta por texto (COMBO-F06), y después vuelve a sacar la tarjeta; un nombre
+que vale para varios productos, que pregunta cuál; un plato que el menú no tiene (Postres), que pregunta si se crea
+antes (COMBO-F05); y un plato que pasaría de 40 elecciones. Con varios menús, si la frase no dice cuál, pregunta cuál.
+Una foto que no se lee o sin ningún plato reconocible: lo dice y no saca tarjeta. Los platos que no salen en la foto
+no cambian. Un producto desactivado o que no se vende por unidades se rechaza como al añadirlo a mano (COMBO-F06).
+Implicados: COMBO-F05, COMBO-F06, COMBO-F17, COMBO-F19, BASE-F94, BASE-F97
 
 ## Servicios: lo que entra y lo que sale
 
@@ -737,6 +768,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Un plato de un menú con sus elecciones, por su id o por su nombre dentro del menú: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F05, F06 | `combo.group.get` |
 | Lo que nombra una elección nueva, antes de la tarjeta del asistente que la añade: el plato, con su menú, y el producto de Inventario; si alguno no existe o vale para varios, no sale tarjeta (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F06 | `combo.option.check` |
 | Lo mismo con varias elecciones a la vez: el plato y cada producto, antes de la tarjeta que las añade (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F06 | `combo.option.bulk_check` |
+| Lo mismo con los platos de una foto: cada plato del menú y cada producto, antes de la tarjeta que los cambia (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F20 | `combo.combo.renew_check` |
 | El catálogo de menús del TPV: los que se pueden vender, con sus platos y sus elecciones disponibles (en vivo) | ver | F07 | `combo.combo.for_sale` |
 | La línea de un menú con lo elegido: importe, componentes y reparto fiscal | ver | F08, F09, F10, F11 | `combo.combo.resolve` |
 | Hasta cinco imágenes de la librería para la foto de un menú, por su nombre; no pone ninguna | ver | F14 | `combo.combo.suggest_image` |
@@ -761,6 +793,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Añade varias elecciones de golpe | gestionar | F06 | `combo.option.bulk_create` |
 | Cambia una elección: producto, suplemento, disponible o siempre en el menú (solo lo enviado) | gestionar | F06, F12, F19 | `combo.option.update` |
 | Quita una elección | gestionar | F06 | `combo.option.delete` |
+| Cambia los platos de un menú por los de una foto: quita las elecciones no marcadas que no salen y añade las nuevas | gestionar | F20 | `combo.combo.renew` |
 | Ordena las elecciones de un plato, todas a la vez | gestionar | F06 | `combo.option.reorder` |
 | Quita las elecciones de un producto eliminado | solo la plataforma | F13 | `combo.option.drop_product` |
 | Pone o quita la foto de un menú, de la librería | gestionar | F14 | `combo.combo.set_image` |
@@ -775,7 +808,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Menú retirado | Retirar | `id`, `name` | `combo.combo.deleted` |
 | Plato nuevo, cambiado o retirado | Crear (o recuperarlo desde una copia aparte), guardar con cambios o retirar un plato | `id`, `combo_id` | `combo.group.created`, `.updated`, `.deleted` |
 | Platos reordenados | Cambiar el orden | `combo_id` | `combo.group.reordered` |
-| Elección nueva, cambiada o quitada | Añadir (una o varias, o al recuperarla desde una copia aparte), guardar con cambios, agotar, marcarla siempre en el menú o quitar; quitar por producto eliminado lleva `reason: "product_deleted"` | `id`, `group_id`, `combo_id`, `product_id` | `combo.option.created`, `.updated`, `.deleted` |
+| Elección nueva, cambiada o quitada | Añadir (una o varias, o al recuperarla desde una copia aparte), guardar con cambios, agotar, marcarla siempre en el menú, quitar o cambiar los platos con una foto; quitar por producto eliminado lleva `reason: "product_deleted"` | `id`, `group_id`, `combo_id`, `product_id` | `combo.option.created`, `.updated`, `.deleted` |
 | Elecciones reordenadas | Cambiar el orden | `group_id`, `combo_id` | `combo.option.reordered` |
 
 ### A qué reacciona
@@ -854,6 +887,14 @@ vende, y si Menús no está activo el TPV no ofrece menús.
 
 ## Para quien lo mantiene
 
+- **Platos con una foto (F20)**: la foto la lee el modelo del chat en el propio turno (el adjunto viaja como en
+  BASE-F94; el Hub no la procesa) y llama a `combo.combo.renew` con los platos de cada plato de la foto.
+  `queries/renewal.py` calcula el cambio (`planned`: lo que entra, sale y se queda) para la comprobación previa
+  (`combo.combo.renew_check`), para la tarjeta (`summary`, que con datos que la comprobación rechaza deja los del modelo,
+  porque la tarjeta se dibuja antes de comprobar) y para la escritura (`services/renew.py`, que bloquea el menú y sus
+  platos). El rechazo de un producto que no está en Inventario dice el más parecido de los que están a la venta (`_refusal`,
+  con `difflib`): sin él, el modelo lo buscaba con `base.assistant.find_tools`, el turno dejaba de ofrecerle
+  `combo.combo.renew` y seguía elección por elección. Pruebas: `tests/test_renew.py` y `tests/test_renewal.py`.
 - **Orden de la lista de menús** (`base.ordering.list_order`): la columna elegida,
   después el nombre y al final el `id`, todo en la dirección de la lista: la descendente es la ascendente leída al revés,
   empates incluidos. Lo fija `test_ties_read_backwards_in_a_descending_list`.
