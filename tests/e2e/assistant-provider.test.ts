@@ -114,6 +114,11 @@ describe('answerTo', () => {
     expect(answer.delayMs).toBe(3000);
   });
 
+  it('reads an invoice that shows no VAT without any VAT row', () => {
+    const answer = answerTo([{ role: 'user', content: [{ type: 'text', text: 'The document «expense-no-vat.pdf».' }] }]);
+    expect(JSON.parse(toolOf(answer.frames).arguments)).toMatchObject({ vat_breakdown: [], total: 121 });
+  });
+
   it('matches the duplicate against the confirmed number after its correction', () => {
     const answer = answerTo([{ role: 'user', content: [{ type: 'text', text: 'The document «expense-duplicate.pdf».' }] }]);
     expect(JSON.parse(toolOf(answer.frames).arguments).number).toBe('E2E-2026-01-EDIT');

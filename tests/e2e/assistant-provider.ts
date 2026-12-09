@@ -355,7 +355,7 @@ function expenseAnswer({ question }: Conversation): Answer | undefined {
     supplier_tax_id: 'A95758389',
     number: question.includes('expense-duplicate.pdf') ? 'E2E-2026-01-EDIT' : 'E2E-2026-01',
     issue_date: '2026-12-05',
-    vat_breakdown: [{ base: 100, rate: 21, tax: 21 }],
+    vat_breakdown: question.includes('expense-no-vat') ? [] : [{ base: 100, rate: 21, tax: 21 }],
     total: 121,
     category: 'supplies',
     paid: false,
