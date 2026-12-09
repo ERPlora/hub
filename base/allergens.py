@@ -5,7 +5,6 @@ platform. Each allergen has a stable code, the one the data keeps and the API sp
 language. The list is closed and its order is the regulation's: every screen, file and card says them in it.
 """
 
-import unicodedata
 from functools import cache
 from typing import Annotated
 
@@ -15,6 +14,8 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints, WithJsonSchema
+
+from base.text_search import plain_text
 
 ALLERGENS = (
     ("gluten", pgettext_lazy("allergen", "Gluten")),
@@ -126,23 +127,18 @@ def read_into(cell: str, fields: dict) -> dict | str:
     """
     known = _by_name()
     written = [piece.strip() for piece in cell.split(",") if piece.strip()]
-    unknown = next((piece for piece in written if _plain(piece) not in known), None)
+    unknown = next((piece for piece in written if plain_text(piece) not in known), None)
     if unknown is not None:
         return str(NOT_RECOGNIZED) % {"text": unknown}
-    return {**fields, "allergens": in_order([known[_plain(piece)] for piece in written])}
+    return {**fields, "allergens": in_order([known[plain_text(piece)] for piece in written])}
 
 
 @cache
 def _by_name() -> dict[str, str]:
     """Each code by itself and by its name in every language of the Hub, written plain."""
-    known = {_plain(code): code for code in CODES}
+    known = {plain_text(code): code for code in CODES}
     for language, _label in settings.LANGUAGES:
         with translation.override(language):
-            known.update({_plain(str(name)): code for code, name in ALLERGENS})
+            known.update({plain_text(str(name)): code for code, name in ALLERGENS})
     return known
 
-
-def _plain(text: str) -> str:
-    """Lowercase, without accents and with single spaces: «Crustáceos» and «crustaceos » are the same name."""
-    decomposed = unicodedata.normalize("NFD", text.casefold())
-    return " ".join("".join(char for char in decomposed if not unicodedata.combining(char)).split())
