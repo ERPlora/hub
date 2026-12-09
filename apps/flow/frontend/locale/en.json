@@ -3994,6 +3994,11 @@
         "partly_refunded": "Partly returned",
         "test": "Test payment"
       },
+      "expense__charge": {
+        "matched": "With invoice",
+        "missing": "No invoice",
+        "not_needed": "No invoice needed"
+      },
       "expense__expense": {
         "confirmed": "Confirmed",
         "reading": "Reading",

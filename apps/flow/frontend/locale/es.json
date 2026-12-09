@@ -3994,6 +3994,11 @@
         "partly_refunded": "Devuelto en parte",
         "test": "Pago de prueba"
       },
+      "expense__charge": {
+        "matched": "Con factura",
+        "missing": "Sin factura",
+        "not_needed": "No necesita factura"
+      },
       "expense__expense": {
         "confirmed": "Confirmado",
         "reading": "Leyendo",
