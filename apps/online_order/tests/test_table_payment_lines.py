@@ -5,6 +5,7 @@ page's visitor holds no permission of a person of the business: each kind is val
 import pytest
 
 from apps.combo.tests.conftest import make_combo, make_group, make_option
+from apps.combo.tests.conftest import menu_of_the_day as a_menu_of_the_day
 from apps.redsys.models import Payment
 from apps.redsys.tests.conftest import deployment, notice_of, notify, settings_saved
 from apps.sale.models.sales import Sale
@@ -29,13 +30,9 @@ def menu(check_id, combo, *choices: dict) -> None:
 
 
 def menu_of_the_day(check_id) -> None:
-    """«Menu of the day», 13,50 €, with lentils and hake (+2 €)."""
-    combo = make_combo("Menu of the day", price=1350)
-    starters = make_group(combo, "Starters", min_choices=1, max_choices=1)
-    mains = make_group(combo, "Mains", min_choices=1, max_choices=1)
-    lentils = make_option(starters, make_product_named("Lentils", 700))
-    hake = make_option(mains, make_product_named("Hake", 1400), price_delta=200)
-    menu(check_id, combo, {"option_id": str(lentils.id)}, {"option_id": str(hake.id)})
+    """Menus' «Menu of the day», 13,50 €, with lentils, hake (+2 €) and water."""
+    combo, _courses, _products, options = a_menu_of_the_day()
+    menu(check_id, combo, *({"option_id": str(options[dish].id)} for dish in ("lentils", "hake", "water")))
 
 
 def burger_and_cheese() -> tuple:
