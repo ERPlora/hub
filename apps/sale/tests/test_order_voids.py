@@ -54,6 +54,8 @@ def test_whoever_lacks_the_void_permission_is_refused_a_check_with_something_on_
     with pytest.raises(PermissionDenied) as refused:
         checked("hub_employee", order_id)
     assert refused.value.code == "permission_denied"
+    assert refused.value.permission == "sale.void_sale"
+    assert refused.value.message == "You don't have permission to “Void a sale”."
 
 
 @pytest.mark.parametrize("status", ["completed", "voided"])

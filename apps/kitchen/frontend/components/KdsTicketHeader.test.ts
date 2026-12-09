@@ -56,6 +56,15 @@ describe('KdsTicketHeader', () => {
     expect((await pill({ round_no: 1 }, 'round')).exists()).toBe(false);
   });
 
+  it('says an online order with a pill and, when nobody of the staff sent it, names no waiter', async () => {
+    const online = await setup(ticket('t1', { online: true, waiter: '' }), {}, 'es');
+    expect(online.find('kitchen-card-t1-online').text()).toBe('Pedido online');
+    expect(online.find('kitchen-card-t1-waiter').exists()).toBe(false);
+    expect(online.find('kitchen-card-t1-label').text()).toBe('Table 4');
+    expect((await setup(ticket('t2', { online: true }))).find('kitchen-card-t2-online').text()).toBe('Online order');
+    expect((await setup(ticket('t3'))).find('kitchen-card-t3-online').exists()).toBe(false);
+  });
+
   it('marks the ticket when any dish has an allergy, without relying on colour alone', async () => {
     const allergic = await setup(ticket('t1', { items: [item('i1', { allergy: ['milk'], allergy_in_dish: [] })] }));
     const mark = allergic.find('kitchen-card-t1-allergy');

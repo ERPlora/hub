@@ -107,3 +107,77 @@ def test_each_business_asks_for_its_own_steps(monkeypatch, hub_b):
     assert steps() == [DECLARED_STEP]
     with use_hub(hub_b):
         assert steps(ctx_for(scope=B)) == []
+
+
+@pytest.fixture
+def coffee_sale(product):
+    """A 1.50 € coffee charged in cash."""
+    product("Coffee", "COF", 150, "product.generic")
+    return run("sale.sale.complete", {"idempotency_key": "returned-0001", "lines": [{"product": "COF"}], "payments": [{"method": "cash"}]})
+
+
+def also_returned(sale, ctx: OperationContext | None = None) -> list[dict]:
+    """What the refund window says goes back with ``sale`` when it is refunded whole, besides its money."""
+    return run("sale.refund.options", {"sale_id": str(sale.id)}, ctx).model_dump()["also_returned"]
+
+
+def returning(monkeypatch, answer: dict | None) -> list[tuple]:
+    """The reference app's step says what goes back with a sale by a query of its own, which answers ``answer``; each call
+    is kept as (operation, params, who asked)."""
+    declare(monkeypatch, CheckoutStep(key="tip", component="TipStep", returned="demo.item.open_count"))
+    calls = []
+
+    def hook(ctx, operation, params):
+        calls.append((operation, dict(params), ctx.actor))
+        return answer
+
+    monkeypatch.setattr("apps.sale.queries.checkout_steps.run_hook", hook)
+    return calls
+
+
+def test_nothing_else_goes_back_with_a_sale_while_no_step_says_what(coffee_sale, a_step_at_the_charge):
+    assert also_returned(coffee_sale) == []
+
+
+def test_what_a_step_keeps_with_a_sale_goes_back_with_it_as_its_query_says(coffee_sale, monkeypatch):
+    calls = returning(monkeypatch, {"amount": 50, "label": "Tip"})
+    assert also_returned(coffee_sale) == [{"app": "demo", "label": "Tip", "amount": 50}]
+    assert [call[:2] for call in calls] == [("demo.item.open_count", {"sale_id": str(coffee_sale.id)})]
+
+
+def test_what_goes_back_is_read_as_the_business_whoever_refunds(coffee_sale, monkeypatch):
+    """An employee who may read the sale but not the other app's figures is told the same."""
+    calls = returning(monkeypatch, {"amount": 50, "label": "Tip"})
+    assert also_returned(coffee_sale, ctx_for("hub_employee")) == [{"app": "demo", "label": "Tip", "amount": 50}]
+    assert calls[0][2] != ctx_for("hub_employee").actor
+
+
+@pytest.mark.parametrize("answer", [{"amount": 0, "label": "Tip"}, None, {"count": 0}])
+def test_a_step_with_nothing_to_give_back_adds_nothing(coffee_sale, monkeypatch, answer):
+    returning(monkeypatch, answer)
+    assert also_returned(coffee_sale) == []
+
+
+def test_a_step_whose_answer_is_no_amount_adds_nothing(coffee_sale, monkeypatch):
+    declare(monkeypatch, CheckoutStep(key="tip", component="TipStep", returned="demo.item.open_count"))
+    Item.objects.create(name="Open")
+    assert also_returned(coffee_sale) == []
+
+
+def test_an_app_turned_off_gives_nothing_back_with_the_sale(coffee_sale, monkeypatch):
+    returning(monkeypatch, {"amount": 50, "label": "Tip"})
+    monkeypatch.setattr(activation, "off_apps", lambda scope: frozenset({"demo"}))
+    assert also_returned(coffee_sale) == []
+
+
+def test_a_step_whose_query_fails_adds_nothing_and_is_logged(coffee_sale, monkeypatch, caplog):
+    """The refund still opens: a failed read of another app never keeps the money of a sale from going back."""
+    declare(monkeypatch, CheckoutStep(key="tip", component="TipStep", returned="demo.item.open_count"))
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("no answer")
+
+    monkeypatch.setattr("apps.sale.queries.checkout_steps.run_hook", broken)
+    with caplog.at_level(logging.WARNING):
+        assert also_returned(coffee_sale) == []
+    assert "demo.tip" in caplog.text

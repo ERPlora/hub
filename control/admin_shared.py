@@ -13,6 +13,7 @@ from django.http import HttpRequest
 from django.utils.html import format_html
 from live.context import OperationContext
 from live.errors import OperationError
+from live.ninja import field_message
 
 from base.registry import REGISTRY_SCOPE
 from control.models.copies import RestoredCopy
@@ -67,7 +68,7 @@ def saved_by(form: forms.ModelForm, save: Callable[[], object]) -> object | None
     except pydantic.ValidationError as invalid:
         for error in invalid.errors():
             field = error["loc"][0] if error["loc"] and error["loc"][0] in form.fields else None
-            form.add_error(field, error["msg"])
+            form.add_error(field, field_message(error))
     except OperationError as refused:
         for field, message in (refused.fields or {None: refused.message}).items():
             form.add_error(field if field in form.fields else None, message)

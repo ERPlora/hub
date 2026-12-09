@@ -7,4 +7,8 @@ from . import (
     scheduled_pending as scheduled_pending,
     balance as balance,
     folder as folder,
+    bank as bank,
+    settings as settings,
+    sending as sending,
+    reminders as reminders,
 )

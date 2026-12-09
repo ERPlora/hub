@@ -5,7 +5,8 @@
       "label": "Expense sections"
     },
     "detail": {
-      "title": "Review expense"
+      "title": "Review expense",
+      "paidInBank": "Payment seen in the statement: {date} · {description}"
     },
     "period": {
       "type": "Period type",
@@ -220,6 +221,111 @@
       "openPeriod": "Open the expenses of the period",
       "openToReview": "Open the expenses to review",
       "openUnpaid": "Open the expenses pending payment"
+    },
+    "settings": {
+      "loading": "Loading…",
+      "loadError": "The settings could not be loaded",
+      "forbidden": "You do not have permission to change the settings",
+      "save": "Save",
+      "saved": "Settings saved.",
+      "saveError": "The settings could not be saved",
+      "sending": {
+        "heading": "Sending to the accountant",
+        "enabled": "Send the expenses of each period",
+        "enabledHint": "On the 1st, with the Excel listing of the confirmed expenses",
+        "sendTo": "Recipient emails",
+        "sendToHint": "Separated by commas",
+        "every": "Every",
+        "month": "Month",
+        "quarter": "Quarter",
+        "next": "Next sending: {on} ({period})",
+        "last": "Last: {period}, to no email | Last: {period}, to {n} email | Last: {period}, to {n} emails",
+        "going": "Going out to {n} emails… | Going out to {n} email… | Going out to {n} emails…",
+        "failed": "Did not go to {address}: {reason}",
+        "reasons": {
+          "refused": "the address takes no mail",
+          "unavailable": "the mail server did not answer",
+          "no_reply": "the business has no owner's email for the replies",
+          "not_built": "the listing could not be made",
+          "unconfirmed": "it is not known whether it went"
+        }
+      },
+      "reminders": {
+        "heading": "Payment reminders",
+        "enabled": "Remind me of the expenses to pay",
+        "enabledHint": "In the notification centre: the overdue ones and the ones falling due soon",
+        "days": "Days before the due date",
+        "now": "Now: {overdue} and {soon}",
+        "overdue": "none overdue | {n} overdue | {n} overdue",
+        "soon": "none falling due {within} | {n} falling due {within} | {n} falling due {within}",
+        "within": "today | within {n} day | within {n} days"
+      }
+    },
+    "bank": {
+      "views": "Bank lists",
+      "charges": "Charges",
+      "statements": "Statements",
+      "upload": "Upload a statement",
+      "drop": "Drop your bank statement here to import it",
+      "formats": "Excel (.xlsx), CSV, PDF or a photo",
+      "date": "Date",
+      "description": "Description",
+      "amount": "Amount",
+      "status": "Status",
+      "invoice": "Invoice",
+      "statement": "Statement",
+      "missing": "No invoice",
+      "matched": "With invoice",
+      "notNeeded": "No invoice needed",
+      "reading": "Being read",
+      "search": "Search by description",
+      "uploadInvoice": "Upload the invoice",
+      "markNotNeeded": "Needs no invoice",
+      "markNeeded": "Invoice needed",
+      "unmatch": "Not this one",
+      "chargesError": "The charges could not be loaded",
+      "statementsError": "The statements could not be loaded",
+      "noStatements": "You have not uploaded any statement yet",
+      "noneMissing": "No invoice is missing",
+      "noCharges": "No charges",
+      "name": "Name",
+      "uploaded": "Uploaded",
+      "period": "Period",
+      "chargesRead": "Charges",
+      "delete": "Delete",
+      "deleteTitle": "Delete this statement and its charges?",
+      "deleteMessage": "Its expenses stay in Expenses.",
+      "deleted": "Statement deleted.",
+      "invoiceUploaded": "Invoice uploaded: it is being read.",
+      "invoiceExisting": "That invoice was uploaded already: it now goes with the charge.",
+      "import": {
+        "title": "Import statement",
+        "submit": "Import",
+        "debit": "Charge",
+        "none": "None",
+        "summary": "no charges | {n} charge, on {from} | {n} charges, from {from} to {to}",
+        "noCharges": "No charges with these columns",
+        "oldExcel": "This Excel is in the old format (.xls): open it and save it as .xlsx or download the statement in CSV.",
+        "unreadable": "The statement could not be read.",
+        "added": "no charges added | {n} charge added | {n} charges added",
+        "already": "none was there already | {n} was there already | {n} were there already",
+        "allThere": "Every charge of this statement was there already."
+      },
+      "read": "Read",
+      "notRead": "Not read",
+      "statementUploaded": "Statement uploaded: it is being read.",
+      "statementExisting": "That statement was uploaded already.",
+      "statementRead": "“{name}” read: {summary}.",
+      "statementNotRead": "“{name}” could not be read: {reason}.",
+      "failures": {
+        "quota": "the assistant's messages of the month are used up",
+        "unsupported": "the file cannot be read",
+        "too_large": "the file is too large to read",
+        "unreadable": "the statement could not be read",
+        "unavailable": "the assistant did not answer",
+        "cut": "the reading came back cut short; upload it in parts or in Excel",
+        "empty": "no charges were found in it"
+      }
     }
   }
 }

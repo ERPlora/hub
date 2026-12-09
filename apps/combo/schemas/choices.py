@@ -11,6 +11,7 @@ from pydantic import model_validator
 from apps.combo.schemas.fields import (
     A_PRODUCT,
     A_PRODUCT_BY_NAME,
+    D_ALWAYS,
     D_DELTA,
     D_PRODUCT,
     D_PRODUCT_ID,
@@ -35,6 +36,7 @@ class OptionIn(_GroupOfIn):
     is_available: bool = Field(
         True, description="false: sold out today, kept but not offered."
     )
+    always_on_menu: bool = Field(False, description=D_ALWAYS)
 
     @model_validator(mode="after")
     def _named_all(self):
@@ -74,6 +76,7 @@ class OptionPatchIn(OptionRefIn):
     is_available: bool | None = Field(
         None, description="false: sold out today (not offered); true: back on offer."
     )
+    always_on_menu: bool | None = Field(None, description=D_ALWAYS)
 
 
 class OptionReorderIn(_GroupOfIn):
@@ -108,6 +111,7 @@ class OptionOut(Schema):
     )
     price_delta: int = Field(json_schema_extra={"money": True})
     is_available: bool
+    always_on_menu: bool
     sort_order: int
     status: Literal[
         "offered", "sold_out", "product_inactive", "product_sold_out", "product_deleted", "not_by_unit", "untaxed"

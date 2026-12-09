@@ -119,6 +119,17 @@ describe('CheckoutSteps: the steps of the apps on', () => {
   });
 });
 
+describe('CheckoutSteps: a list refused for a permission', () => {
+  it('says the refusal in the server’s words, with no «Retry» that could not help', async () => {
+    const s = await setup(null);
+    const refused = { code: 'permission_denied', message: "You don't have permission to “Take payments”." };
+    s.net.lastStream().push(`event: error\ndata: ${JSON.stringify({ id: s.subId(OP), error: refused })}\n\n`);
+    await flush();
+    expect(s.find('sale-checkout-steps-error').text()).toContain(refused.message);
+    expect(s.find('sale-checkout-steps-reload').exists()).toBe(false);
+  });
+});
+
 describe('CheckoutSteps: ready, so that the sheet paints its tenders with them', () => {
   const ready = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.emitted('ready')?.length ?? 0;
   const hidden = (s: Awaited<ReturnType<typeof setup>>, testid: string) => (s.find(testid).element as HTMLElement).style.display === 'none';

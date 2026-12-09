@@ -48,7 +48,8 @@ class FlowRefIn(In):
 class FlowListIn(PageIn):
     search: Search | None = Field(
         None,
-        description="Text to look for in the name, the event that starts it or the actions it runs.",
+        description="Words of its name, or of the event that starts it or the actions it runs as the screens say them in "
+        "the person's language; their internal names find nothing.",
     )
     enabled: bool | None = Field(
         None,
@@ -155,6 +156,10 @@ class FlowOut(Schema):
     grants: list[str]
     required_grants: list[str]
     missing_grants: list[str]
+    state: Literal["active", "paused", "unfinished"] = Field(
+        description="As its row says it: paused when off; unfinished when on without every permission it asks for, "
+        "so it does nothing yet; otherwise active."
+    )
     version: int
     next_fire_at: dt.datetime | None
     created_at: dt.datetime

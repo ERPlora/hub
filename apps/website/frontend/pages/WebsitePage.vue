@@ -6,7 +6,7 @@
 // reloads after each save, also one made elsewhere (`website.site.preview`, in a frame). «Publish» and «Take offline» ask first; «Share and
 // QR» gives the address and its QR. On a computer the form and the preview stand side by side; on a tablet or a
 // phone a segment switches between them. Squarespace's, Wix's and Shopify's editors, reduced to fixed sections.
-import { ImageUpload, InlineFeedback, useConfirm } from '@erplora/ui/components';
+import { ImageUpload, InlineFeedback, ShareDialog, useConfirm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import {
@@ -35,13 +35,13 @@ import HoursEditor from '../components/HoursEditor.vue';
 import PalettePicker from '../components/PalettePicker.vue';
 import PreviewFrame from '../components/PreviewFrame.vue';
 import ReviewsEditor from '../components/ReviewsEditor.vue';
-import ShareDialog from '../components/ShareDialog.vue';
 import TemplatePicker from '../components/TemplatePicker.vue';
 import { usePreviewReload } from '../composables/usePreviewReload';
 import { useT } from '../composables/useT';
 import { copyOf, errorUnder, sameDraft, toDraft, toSaveIn } from '../lib/draft';
 import { defaultHours } from '../lib/hours';
 import { themeColours } from '../lib/palettes';
+import { websiteShare } from '../lib/share';
 import { makeUploader } from '../lib/upload';
 import type { CatalogSource, Content, SaveIn, ThemeMode } from '../operations';
 
@@ -109,11 +109,11 @@ const sourceOff = computed(() => {
 /** What «Share and QR» shares: the page's address and, while the draft shows a catalog, the catalog's own. */
 const share = computed(() => {
   const catalog = draft.value?.content.catalog;
-  return {
+  return websiteShare(t, {
     url: site.value?.public_url ?? '',
     isLive: site.value?.is_live ?? false,
     catalog: Boolean(catalog?.source && !catalog.hidden && !sourceOff.value),
-  };
+  });
 });
 
 watch(

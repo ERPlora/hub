@@ -18,6 +18,7 @@ const FACTORY: SettingsOut = {
   print_receipt_on_sale: true,
   open_drawer_on_sale: false,
   print_logo: true,
+  any_device_prints_receipts: true,
   receipt_copies: 1,
   receipt_printer_id: null,
   kitchen_printer_id: null,
@@ -164,6 +165,22 @@ describe('SettingsCard', () => {
     expect(s.sent().at(-1)?.body).toEqual({ print_logo: false });
   });
 
+  it('«Devices without their own printer can print the bill and the receipt» comes on, says what off does, and saves when turned off', async () => {
+    const s = await setup();
+    await s.result(OP, FACTORY);
+    expect(s.find('printing-settings-label-any_device_prints_receipts').text()).toBe(
+      'Devices without their own printer can print the bill and the receipt',
+    );
+    expect(s.find('printing-settings-hint-any_device_prints_receipts').text()).toBe(
+      'Off, only a device set up with its own receipt printer prints them. Kitchen orders always print.',
+    );
+    expect(prop(s.field('any_device_prints_receipts'), 'checked')).toBe(true);
+    await ionToggle(s.field('any_device_prints_receipts'), false);
+    s.answer(200, { ...FACTORY, any_device_prints_receipts: false });
+    await click(s.inDoc('printing-settings-save'));
+    expect(s.sent().at(-1)?.body).toEqual({ any_device_prints_receipts: false });
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup(true, 'es');
     await s.result(OP, FACTORY);
@@ -171,6 +188,12 @@ describe('SettingsCard', () => {
     expect(s.find('printing-settings-label-print_logo').text()).toBe('Imprimir el logo');
     expect(s.find('printing-settings-hint-print_logo').text()).toBe(
       'En el tique, la cuenta de la mesa y la factura; nunca en las comandas. El logo se sube en Ajustes › Negocio.',
+    );
+    expect(s.find('printing-settings-label-any_device_prints_receipts').text()).toBe(
+      'Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique',
+    );
+    expect(s.find('printing-settings-hint-any_device_prints_receipts').text()).toBe(
+      'Apagado, solo los imprime un dispositivo dado de alta con su propia impresora de tiques. La comanda sale siempre.',
     );
     expect(s.inDoc('printing-settings-save')?.textContent?.trim()).toBe('Guardar ajustes');
   });

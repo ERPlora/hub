@@ -4,7 +4,6 @@
 import { type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
-import { IonButton } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
@@ -26,6 +25,7 @@ import BookingSummary from './BookingSummary.vue';
 import DurationPicker from './DurationPicker.vue';
 import FoldedSection from './FoldedSection.vue';
 import FreeSlots from './FreeSlots.vue';
+import ScopeDialog from './ScopeDialog.vue';
 import ServicesField from './ServicesField.vue';
 import StaffField from './StaffField.vue';
 
@@ -508,31 +508,16 @@ function thisOnly(): void {
     @confirm="bookAnyway"
     @cancel="overlap = null"
   />
-  <FormModal
+  <ScopeDialog
     v-model:open="scopeOpen"
     testid="appointment-scope"
-    size="sm"
     :title="t('appointment.scope.title')"
+    :message="t('appointment.scope.message')"
+    :this-label="t('appointment.scope.thisOnly')"
+    :following-label="t('appointment.scope.following')"
     :pending="pending"
-    @submit="thisOnly"
-  >
-    <p>{{ $t('appointment.scope.message') }}</p>
-    <template #footer>
-      <ion-button
-        fill="outline"
-        data-testid="appointment-scope-this"
-        @click="thisOnly"
-      >
-        {{ $t('appointment.scope.thisOnly') }}
-      </ion-button>
-      <ion-button
-        data-testid="appointment-scope-following"
-        @click="saveFollowing"
-      >
-        {{ $t('appointment.scope.following') }}
-      </ion-button>
-    </template>
-  </FormModal>
+    @choose="$event === 'one' ? thisOnly() : saveFollowing()"
+  />
 </template>
 
 <style scoped>

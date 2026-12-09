@@ -18,7 +18,7 @@ confirms. Only **devices set up** with their printers print: a session on any ot
 device does not take anybody's paper. If something does not come out, the queue says so and lets you retry or cancel it.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:c3eb399528b2 -->
+<!-- from WORKBOOK.md sha256:0200b781a9ea -->
 
 - The **owner** and the **administrator**: everything; they also retry and cancel stuck jobs.
 - The **manager**: adds and changes printers, the devices that print and the settings, and asks for
@@ -30,7 +30,8 @@ bar order is the restaurant's only.
 
 Printing **does not compose** what is printed (the receipt belongs to Sales, the invoice to Invoicing, the
 shift report to Cash register, the label to Inventory) and **does not talk to the printer**: the device's app
-does. A browser does not reach the printers.
+does. A browser does not reach the printers: from it you print through the device set up here, and the app is only
+needed on the one next to the printers.
 
 ## Reference adopted
 <!-- from WORKBOOK.md sha256:2c6e906f12b5 -->
@@ -57,12 +58,13 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
   no number, QR or payment, and warns that it is not an invoice. Whoever composes the document puts that in.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:2bc96de0a93b -->
+<!-- from WORKBOOK.md sha256:cf75bb436135 -->
 
 - **Switch Printing on** in the business. It needs no other app.
 - **The ERPlora app installed** on the device next to the printer (on its network, with its
   USB cable or paired by Bluetooth). That device takes the paper out of the queue; from a browser
-  the printers cannot be reached.
+  the printers cannot be reached. The other devices, like the waiters' phones, do not need the app: they come in
+  through the browser and what they ask for comes out of the printers through it.
 - A **thermal printer** (ESC/POS) for receipts, orders and labels, switched on; for A4 (a
   full invoice), the computer's system printer.
 
@@ -162,14 +164,14 @@ the devices on this list print, with anybody's session. From that device, "Print
 the printers it reaches; the list says when each one was last seen, and on each row you can change it or retire it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:6090447bf018 -->
+<!-- from WORKBOOK.md sha256:2308c3d8593c -->
 Menu **Printing → Devices**. Title "Devices that print". Underneath, a note about the device it is being looked at on: "This device prints for: Till,
 Kitchen." (in green); if it is not set up, to whoever manages the printers "This device does not print yet:
 «Print from this device» sets it up with the printers it reaches." and to everybody else "This device does not
-print here: someone who manages the printers sets it up from it.". In a browser, to everybody and in amber: "A
-browser cannot print: the paper comes out of the ERPlora app. Install it on the device next to the printers and set
-that device up from the app, in Printing → Devices.", with one button per system to download it underneath, as in
-PRINTING-F21.
+print here: someone who manages the printers sets it up from it.". In a browser, to everybody and in blue: "From a
+browser you print through the device set up here: what you ask for comes out of the printer of its role. The ERPlora
+app is only needed on the device next to the printers: install it there and set it up from the app, in Printing →
+Devices.", with one button per system to download it underneath, as in PRINTING-F21.
 
 The table, by name (on the phone, what does not fit shows when the row opens): Name (with "This device" on its own, and "Session closed" on the one
 that lost its session because someone entered on another device and the plan covers no more at a time), Printers (an
@@ -215,17 +217,18 @@ without an answer once its time is up; "Cancel" opens a window with "Reason (opt
 "Back". Empty: "No print jobs.". Error when loading: the message with "Retry".
 
 ### Settings
-<!-- from WORKBOOK.md sha256:f9c49cd32ab6 -->
+<!-- from WORKBOOK.md sha256:68ae2f052244 -->
 Here you decide how the business prints: whether the receipt comes out on its own on checkout, whether the drawer
-opens with it, how many copies come out, whether the receipt, the bill and the invoice carry the business's logo and,
-if you have several printers with the same role, which one prints each
-thing. The receipt's header and footer are written in the Sales settings: this screen's note takes you there.
+opens with it, how many copies come out, whether the receipt, the bill and the invoice carry the business's logo,
+whether devices without their own printer can print the bill and the receipt and, if you have several printers with
+the same role, which one prints each thing. The receipt's header and footer are written in the Sales settings: this screen's note takes you there.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:0f2fed8ed612 -->
+<!-- from WORKBOOK.md sha256:cb6bf627e0f3 -->
 Menu **Printing → Settings**. A card "Ticket settings" with "Print receipt on checkout", "Open drawer on
 checkout", "Print the logo" ("On the receipt, the table bill and the invoice; never on the kitchen orders. The logo is
-uploaded in Settings › Business.") and "Receipt copies" (1, 2 or 3); another "Printer of each role" with a dropdown per
+uploaded in Settings › Business."), "Devices without their own printer can print the bill and the receipt" ("Off, only a device set up
+with its own receipt printer prints them. Kitchen orders always print.") and "Receipt copies" (1, 2 or 3); another "Printer of each role" with a dropdown per
 role ("Receipt", "Kitchen", "Bar", "Label"): "The first active one of this role" or one of its
 active printers. The note "The receipt header and footer are part of your till settings,
 where the ticket is printed from." with the link "Open the receipt settings" (if Sales is switched on). "Save settings" saves what
@@ -254,7 +257,7 @@ changes?" when something typed or chosen has not been saved: "Keep editing" keep
 the window without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:3a5772cc03ac -->
+<!-- from WORKBOOK.md sha256:4d7b89e7407d -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -283,6 +286,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F23 | Test the drawer of a printer | common | done |
 | PRINTING-F24 | The business's logo comes out on the receipt, the bill and the invoice | common | done |
 | PRINTING-F25 | Switch to automatic a network printer straight out of the box | common | done |
+| PRINTING-F26 | Leave the bill and the receipt to the main till | common | done |
 
 ### PRINTING-F01 See how printing is going
 <!-- from WORKBOOK.md sha256:caf09a5741ae -->
@@ -463,20 +467,22 @@ print the lettered test." with the reason.
 Involved: PRINTING-F03, PRINTING-F18, PRINTING-F23
 
 ### PRINTING-F06 Choose how the business prints
-<!-- from WORKBOOK.md sha256:5498c3e8a8cf -->
+<!-- from WORKBOOK.md sha256:cc39bcf3fdb5 -->
 Status: done
 Actor: administrator, manager
 Screen: Settings
 Steps:
 1. Open **Printing → Settings**.
-2. Switch "Print receipt on checkout", "Open drawer on checkout" and "Print the logo" on or off, choose the
-   "Receipt copies" and, if you want, the printer of each role.
+2. Switch "Print receipt on checkout", "Open drawer on checkout", "Print the logo" and
+   "Devices without their own printer can print the bill and the receipt" on or off, choose the "Receipt copies" and, if
+   you want, the printer of each role.
 3. Press "Save settings" (off until you change something). What you changed is saved; the rest stays
    as it was, and "Settings saved." shows above the button.
    What is changed while it is saving is not lost: it stays on screen, still to save.
 In: the business's decisions.
 Out: the print settings, a single row (announces: `printing.settings.updated`). Without saving,
-the factory ones always hold: receipt on checkout on, drawer off, logo on, one copy, no printer chosen.
+the factory ones always hold: receipt on checkout on, drawer off, logo on, the bill and the receipt from any device,
+one copy, no printer chosen.
 If it fails: "Could not save the settings." with the reason; if it names a role's printer (deactivated,
 deleted or moved to another role while it was being chosen), the reason shows only below that role, once:
 the notice above "Save settings" does not repeat it. As
@@ -484,10 +490,10 @@ in the form windows, the notice goes as soon as something is changed and a role'
 another printer is chosen for it; both come back if the next try is refused too. A refusal that names no
 field stays until the next try. If the read fails, the screen does not
 show values and offers "Retry". Without permission, "No access".
-Involved: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F24, BASE-F134
+Involved: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F24, PRINTING-F26, BASE-F134
 
 ### PRINTING-F07 Print the receipt when charging
-<!-- from WORKBOOK.md sha256:7ecf626780cc -->
+<!-- from WORKBOOK.md sha256:91f0e6f0227f -->
 Status: done
 Actor: employee
 Screen: Sell (from Sales)
@@ -496,7 +502,9 @@ Steps:
 2. Together with the charge, Sales asks Printing for the receipt: the simplified receipt or the full invoice,
    with the VeriFactu QR and the name of whoever charged it ("Cashier: Bea Ruiz"): the one in "My profile" in
    this business or, if they have not set one, their account's. With no name to print, the paper has no such
-   line: never their email nor an internal id, because the customer takes the receipt away.
+   line: never their email nor an internal id, because the customer takes the receipt away. The receipt states
+   each VAT rate applied with its quota, one line per rate ("VAT 10% €5.48"); the full invoice also carries its
+   table of rate, base and quota.
 3. If "Print receipt on checkout" is on, the receipt goes into the queue of the Receipt role
    with the copies from the settings and, if "Open drawer on checkout" is on and cash came in, with the
    order to open the drawer (PRINTING-F13); the device takes it out (PRINTING-F18). After charging, Sales says
@@ -508,11 +516,13 @@ In: the receipt composed by Sales.
 Out: a job in the queue, or nothing if the business does not print when charging.
 If it fails: a sale **never fails** because of printing: if Printing is not switched on, refuses the receipt or
 fails, Sales charges anyway and the receipt comes out through the device's dialog. A job that does not come out stays in
-the queue (PRINTING-F14).
-Involved: SALE-F08, PRINTING-F13, PRINTING-F18, PRINTING-F22, REDSYS-F07
+the queue (PRINTING-F14). With "Devices without their own printer can print the bill and the receipt"
+off, a device without a receipt printer of its own charges anyway and its receipt does not come out, not even through the
+dialog: it is reprinted from the main till (PRINTING-F26).
+Involved: SALE-F08, PRINTING-F13, PRINTING-F18, PRINTING-F22, PRINTING-F26, REDSYS-F07
 
 ### PRINTING-F08 Reprint a receipt or an invoice
-<!-- from WORKBOOK.md sha256:116529cbfa26 -->
+<!-- from WORKBOOK.md sha256:5a3d99b495e9 -->
 Status: done
 Actor: administrator, manager, employee
 Screen: Sales, Invoices (from those apps)
@@ -528,11 +538,13 @@ Steps:
 In: the document marked as a copy.
 Out: a job in the Receipt queue; an A4 invoice goes to the system printer. Each press, one
 paper.
-If it fails: as in F07.
-Involved: SALE-F31, PRINTING-F22
+If it fails: as in F07. With "Devices without their own printer can print the bill and the receipt"
+off, from a device without a receipt printer of its own the receipt is not reprinted: "The bill and the receipt are printed at the main till: this device has no receipt printer of its own."
+(PRINTING-F26).
+Involved: SALE-F31, PRINTING-F22, PRINTING-F26
 
 ### PRINTING-F09 Print the table's bill
-<!-- from WORKBOOK.md sha256:a5af092e5fe2 -->
+<!-- from WORKBOOK.md sha256:73481f31848e -->
 Status: done
 Actor: employee
 Screen: Sell (from Sales)
@@ -543,8 +555,10 @@ Steps:
    device's dialog.
 In: the bill with its lines.
 Out: a job in the Receipt queue. Each press prints one bill.
-If it fails: "A bill has lines to charge for: this one has none.".
-Involved: SALE-F15, PRINTING-F22
+If it fails: "A bill has lines to charge for: this one has none.". With "Devices without their own printer can print the bill and the receipt"
+off, from a device without a receipt printer of its own the bill is not printed: "The bill and the receipt are printed at the main till: this device has no receipt printer of its own."
+(PRINTING-F26).
+Involved: SALE-F15, PRINTING-F22, PRINTING-F26
 
 ### PRINTING-F10 Print the order in the kitchen and at the bar
 <!-- from WORKBOOK.md sha256:44a0a2950e4c -->
@@ -853,7 +867,7 @@ buttons do not show (never a button that leads nowhere).
 Involved: BASE-F02, BASE-F39, PRINTING-F18
 
 ### PRINTING-F22 Print the receipt and open the drawer at the till that charges
-<!-- from WORKBOOK.md sha256:a895bc35fe36 -->
+<!-- from WORKBOOK.md sha256:4059185a8670 -->
 Status: done
 Actor: employee (charges and prints); the manager sets up each till with its printers (PRINTING-F18)
 Screen: Sell and Sales (from Sales), Session detail (from Cash register), Printers, Settings
@@ -869,6 +883,8 @@ Steps:
 4. A device that reaches no active receipt printer, or that is not set up (the office laptop), uses the business's,
    as until now: the one chosen in Settings or, if none, the first active one with that role. In Settings, below the
    "Receipt" dropdown, it says so: "From a device with its own receipt printer, the receipt comes out of its own.".
+   With "Devices without their own printer can print the bill and the receipt" off, that device prints neither
+   the bill nor the receipt.
 5. Kitchen and bar orders, labels and an invoice's A4 page do not change: they come out of the printer of their
    role in the business. What names its printer ("print it on Kitchen", the test page) comes out of that one.
 6. After charging, Sales says which printer the receipt went to, and in **Printing → Printers** the "Receipt" card
@@ -884,7 +900,7 @@ of the business's, and what the deactivated printer had in the queue goes to the
 printer. With no active receipt printer, as until now: nothing is queued and the paper comes out through the
 device's dialog.
 Involved: PRINTING-F04, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F13, PRINTING-F17,
-PRINTING-F18
+PRINTING-F18, PRINTING-F26
 
 ### PRINTING-F23 Test the drawer of a printer
 <!-- from WORKBOOK.md sha256:51a7fcc6641c -->
@@ -958,13 +974,41 @@ opening "New printer". In a browser, or with an app that cannot set up any brand
 not show.
 Involved: PRINTING-F02, PRINTING-F03, PRINTING-F04, HUB_APP-F34 (ERPlora/app)
 
+### PRINTING-F26 Leave the bill and the receipt to the main till
+<!-- from WORKBOOK.md sha256:38e79d325692 -->
+Status: done
+Actor: administrator, manager (the setting); employee (charges or asks for the bill from their phone)
+Screen: Settings; Sell and Sales (from Sales)
+Steps:
+1. In **Printing → Settings**, switch off "Devices without their own printer can print the bill and the receipt" and press
+   "Save settings". It starts on, which is how every device prints until now: what one without a printer of its own
+   asks for comes out of the business's printer for that role.
+2. From then on, on a device that is not set up in **Printing → Devices** with an active receipt printer of its own (a
+   waiter's phone, in the browser), the receipt window and the bill window have no print button: instead they say
+   "This device does not print the bill or the receipt: they are printed at the main till.", and in **Sales** the row does not offer "Reprint". The bill is
+   asked of the employee at the main till.
+3. If the request arrives anyway (a screen opened before the change, the assistant, the API), Printing refuses it with
+   "The bill and the receipt are printed at the main till: this device has no receipt printer of its own.", and the device's print dialog does not
+   open.
+4. Charging from that device charges anyway: its receipt comes out neither on the printer nor through the device's
+   dialog, and it is reprinted from the main till.
+5. The kitchen and bar order always comes out, with the setting on or off, and labels, the cash close and an invoice's
+   A4 page stay as until now. The device set up with its own receipt printer does not change at all.
+In: the setting and the device it is asked from (the ERPlora app and the browser say so on every request).
+Out: the setting saved (announces: `printing.settings.updated`); the bill, the receipt or the invoice on receipt paper
+asked for from another device, refused with `printing.main_device_only`.
+If it fails: with no device set up with its own receipt printer, with the setting off nobody prints the bill or the
+receipt: it is switched on again or the main till is set up from it.
+Involved: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10, PRINTING-F18, PRINTING-F22,
+SALE-F21, SALE-F29
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:79fbdbb33ea2 -->
 
 The other apps and the assistant use Printing through these operations, by their name; never its tables.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:bf1e94f48c20 -->
+<!-- from WORKBOOK.md sha256:a666bce2f080 -->
 
 | What it gives | Who may | Flows | Service |
 |---|---|---|---|
@@ -983,7 +1027,7 @@ The other apps and the assistant use Printing through these operations, by their
 | Whether a role's station answers right now: ready (a set-up device that prints it gave signs in the last 90 s), not connected (set up, but silent) or not set up (none); for the Home's health row and the "Your printer" card | view | F21 | `printing.device.health` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:e890e8922707 -->
+<!-- from WORKBOOK.md sha256:d2885f689535 -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
@@ -1038,7 +1082,7 @@ Nothing (`requires = []`). It reads nobody's models: whoever prints sends the do
 it reads the business's logo for the paper (`base.queries.business_logo.print_logo`, PRINTING-F24).
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:8a99038d9e34 -->
+<!-- from WORKBOOK.md sha256:e629ed38bb23 -->
 
 | App | What for | Service |
 |---|---|---|

@@ -2,9 +2,9 @@
 // The lines of the check: «Tap a product to add it.» while it is empty, a flat list, or — once the
 // kitchen has some (SALE-F20) — two boxes, «Unsent» on top (where the waiter works) and «Sent» below,
 // each with its count; the cart puts Kitchen's «Tickets · N» beside the «Sent» head (slot `sent`,
-// KITCHEN-F19). A line can be marked for a partial charge only when there are two or more. Every action of
-// a line goes up with the line.
-import { HubIcon } from '@erplora/ui/shell';
+// KITCHEN-F19). A line can be marked for a partial charge only when there are two or more, and only by whoever may
+// charge. Every action of a line goes up with the line.
+import { HubIcon, useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
 
 import type { OrderLineOut } from '../../operations/orders';
@@ -29,7 +29,8 @@ const emit = defineEmits<{
   void: [line: OrderLineOut];
 }>();
 
-const markable = computed(() => props.lines.length >= 2);
+const session = useSession();
+const markable = computed(() => props.lines.length >= 2 && session.can('sale.take_payment'));
 const pending = computed(() => props.lines.filter((line) => !line.fired_at));
 const sent = computed(() => props.lines.filter((line) => !!line.fired_at));
 const sections = computed(() => sent.value.length > 0);

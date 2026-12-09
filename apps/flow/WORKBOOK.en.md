@@ -231,7 +231,7 @@ your answer**, with what an automation asks them.
 Involved: FLOW-F02, FLOW-F04, FLOW-F18
 
 ### FLOW-F02 See, search and sort the automations
-<!-- from WORKBOOK.md sha256:a3c71ebb0e14 -->
+<!-- from WORKBOOK.md sha256:3e15393258f4 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -246,11 +246,13 @@ Steps:
    line and the rest goes below.
 3. With no results: "Nothing here matches that." and **Show them all again**.
 4. Tap a row to open it in the editor.
+5. With **Download** on the table's toolbar the list comes down as it is searched, filtered and sorted, in Excel, PDF
+   or CSV: the name, when it last ran and its state in the words of its row, "Active", "Paused" or "Unfinished".
 In: the business's automations, in pages of up to 100.
 Out: nothing saved. The list updates itself when someone changes one or a run ends.
 If it fails: if the list cannot be read, the message in red at the top with **Retry**; what was already
 painted stays.
-Involved: FLOW-F01, FLOW-F03, FLOW-F06, FLOW-F07
+Involved: FLOW-F01, FLOW-F03, FLOW-F06, FLOW-F07, BASE-F138
 
 ### FLOW-F03 Turn on or pause from the list, one or several
 <!-- from WORKBOOK.md sha256:c330bcc1a2ee -->
@@ -548,7 +550,7 @@ her rules (the minimum notice, the opening hours and never a time already past).
 Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:e9c82ca5057e -->
+<!-- from WORKBOOK.md sha256:5d5cc832c5ea -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -558,11 +560,11 @@ Steps:
    is only what your automation WOULD do." and with which data it tries ("With what really happened the
    last time: …") or "This has not happened in your business lately…".
 3. Step by step it says what it would do and with which values (one of a closed list by its name: "Priority:
-   High"), and points out: if it would not even start
-   because of its "Only when…", what would come out empty, what the action would refuse ("They would refuse
-   it: …"), a condition that would stop it ("It would stop here, and that is the automation working"), what
-   cannot be known because it comes from a step that has not run, a wait and a step without permission
-   ("They would refuse it: you have not allowed it "…" yet").
+   High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"), and points out: if
+   it would not even start because of its "Only when…", what would come out empty, what the action would
+   refuse ("They would refuse it: …"), a condition that would stop it ("It would stop here, and that is the
+   automation working"), what cannot be known because it comes from a step that has not run, a wait and a step
+   without permission ("They would refuse it: you have not allowed it "…" yet").
 4. In an **Ask the assistant** step, below "Would ask the assistant: …", each fixed piece of data of the step
    with the value it would have, said as the "Waiting for your answer" card says it, read as
    whoever is trying it: a card by its name ("Cancel a reservation › On behalf of the customer" · "Lucía

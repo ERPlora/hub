@@ -5,7 +5,8 @@
       "label": "Secciones de Gastos"
     },
     "detail": {
-      "title": "Revisar gasto"
+      "title": "Revisar gasto",
+      "paidInBank": "Pago visto en el extracto: {date} · {description}"
     },
     "period": {
       "type": "Tipo de periodo",
@@ -220,6 +221,111 @@
       "openPeriod": "Abrir los gastos del periodo",
       "openToReview": "Abrir los gastos por revisar",
       "openUnpaid": "Abrir los gastos pendientes de pago"
+    },
+    "settings": {
+      "loading": "Cargando…",
+      "loadError": "No se pudieron cargar los ajustes",
+      "forbidden": "No tienes permiso para cambiar los ajustes",
+      "save": "Guardar",
+      "saved": "Ajustes guardados.",
+      "saveError": "No se pudieron guardar los ajustes",
+      "sending": {
+        "heading": "Envío a la gestoría",
+        "enabled": "Enviar los gastos de cada periodo",
+        "enabledHint": "El día 1, con el listado en Excel de los gastos confirmados",
+        "sendTo": "Correos de destino",
+        "sendToHint": "Separados por comas",
+        "every": "Cada",
+        "month": "Mes",
+        "quarter": "Trimestre",
+        "next": "Próximo envío: {on} ({period})",
+        "last": "Último: {period}, a ningún correo | Último: {period}, a {n} correo | Último: {period}, a {n} correos",
+        "going": "Saliendo a {n} correos… | Saliendo a {n} correo… | Saliendo a {n} correos…",
+        "failed": "No salió a {address}: {reason}",
+        "reasons": {
+          "refused": "el correo no admite mensajes",
+          "unavailable": "el servidor de correo no contestó",
+          "no_reply": "el negocio no tiene un correo de propietario para las respuestas",
+          "not_built": "no se pudo preparar el listado",
+          "unconfirmed": "no se sabe si salió"
+        }
+      },
+      "reminders": {
+        "heading": "Avisos de pago",
+        "enabled": "Avisar de los gastos por pagar",
+        "enabledHint": "En el centro de avisos: los vencidos y los que vencen pronto",
+        "days": "Días antes del vencimiento",
+        "now": "Ahora: {overdue} y {soon}",
+        "overdue": "ninguno vencido | {n} vencido | {n} vencidos",
+        "soon": "ninguno que venza {within} | {n} que vence {within} | {n} que vencen {within}",
+        "within": "hoy | en {n} día | en {n} días"
+      }
+    },
+    "bank": {
+      "views": "Listas del banco",
+      "charges": "Cargos",
+      "statements": "Extractos",
+      "upload": "Subir un extracto",
+      "drop": "Suelta aquí el extracto del banco para importarlo",
+      "formats": "Excel (.xlsx), CSV, PDF o una foto",
+      "date": "Fecha",
+      "description": "Concepto",
+      "amount": "Importe",
+      "status": "Estado",
+      "invoice": "Factura",
+      "statement": "Extracto",
+      "missing": "Sin factura",
+      "matched": "Con factura",
+      "notNeeded": "No necesita factura",
+      "reading": "Leyendo",
+      "search": "Buscar por concepto",
+      "uploadInvoice": "Subir la factura",
+      "markNotNeeded": "No necesita factura",
+      "markNeeded": "Necesita factura",
+      "unmatch": "No es esta",
+      "chargesError": "No se pudieron cargar los cargos",
+      "statementsError": "No se pudieron cargar los extractos",
+      "noStatements": "Todavía no has subido ningún extracto",
+      "noneMissing": "No falta ninguna factura",
+      "noCharges": "No hay cargos",
+      "name": "Nombre",
+      "uploaded": "Subido",
+      "period": "Periodo",
+      "chargesRead": "Cargos",
+      "delete": "Borrar",
+      "deleteTitle": "¿Borrar este extracto y sus cargos?",
+      "deleteMessage": "Sus gastos siguen en Gastos.",
+      "deleted": "Extracto borrado.",
+      "invoiceUploaded": "Factura subida: se está leyendo.",
+      "invoiceExisting": "Esa factura ya estaba subida: ahora va con el cargo.",
+      "import": {
+        "title": "Importar extracto",
+        "submit": "Importar",
+        "debit": "Cargo",
+        "none": "Ninguna",
+        "summary": "ningún cargo | {n} cargo, el {from} | {n} cargos, del {from} al {to}",
+        "noCharges": "No hay cargos con estas columnas",
+        "oldExcel": "Este Excel es del formato antiguo (.xls): ábrelo y guárdalo como .xlsx o descarga el extracto en CSV.",
+        "unreadable": "No se pudo leer el extracto.",
+        "added": "No se ha añadido ningún cargo | Se ha añadido {n} cargo | Se han añadido {n} cargos",
+        "already": "ninguno estaba | {n} ya estaba | {n} ya estaban",
+        "allThere": "Todos los cargos de este extracto ya estaban."
+      },
+      "read": "Leído",
+      "notRead": "No leído",
+      "statementUploaded": "Extracto subido: se está leyendo.",
+      "statementExisting": "Ese extracto ya estaba subido.",
+      "statementRead": "«{name}» leído: {summary}.",
+      "statementNotRead": "No se pudo leer «{name}»: {reason}.",
+      "failures": {
+        "quota": "los mensajes del asistente del mes están gastados",
+        "unsupported": "el archivo no se puede leer",
+        "too_large": "el archivo es demasiado grande para leerlo",
+        "unreadable": "no se pudo leer el extracto",
+        "unavailable": "el asistente no contestó",
+        "cut": "la lectura llegó cortada; súbelo por partes o en Excel",
+        "empty": "no se han encontrado cargos"
+      }
     }
   }
 }

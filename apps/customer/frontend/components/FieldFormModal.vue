@@ -2,8 +2,8 @@
 // «New custom field» and «Edit · {name}» (CUSTOMER-F29), the product's panel of the Fields table as
 // the shared FormModal: Name, Type, the Options of a select (comma-separated), Order and Required;
 // editing adds «Active» (an inactive field leaves the cards and is not required; its values stay).
-// The server's refusals go under their field: a name taken, a select without options, a type that
-// cannot change once cards have values.
+// The server's refusals go under their field until that field is corrected: a name taken, a select without options,
+// a type that cannot change once cards have values.
 import { FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
@@ -12,7 +12,6 @@ import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { FieldRow } from '../operations/custom_fields';
@@ -29,11 +28,6 @@ const create = useCommand('customer.field.create');
 const update = useCommand('customer.field.update');
 const pending = computed(() => create.pending.value || update.pending.value);
 const error = computed(() => create.error.value ?? update.error.value);
-const errors = computed(() => refusalFields(error.value));
-const failure = computed(() => {
-  const message = refusalOutsideFields(error.value, ['name', 'field_type', 'options', 'sort_order', 'is_required', 'is_active']);
-  return message ? { message } : null;
-});
 
 const name = ref('');
 const fieldType = ref<CustomFieldType>('text');
@@ -59,7 +53,7 @@ watch(
 );
 
 const title = computed(() => (props.field ? t('customer.fields.editTitle', { name: props.field.name }) : t('customer.fields.new')));
-const invalid = (key: string) => ({ 'ion-invalid': !!errors.value[key], 'ion-touched': !!errors.value[key] });
+const invalid = (reason: string | undefined) => ({ 'ion-invalid': !!reason, 'ion-touched': !!reason });
 
 async function save(): Promise<void> {
   const fields = {
@@ -97,85 +91,91 @@ const canDismiss = useUnsavedFormOnOpen('customer-field-form', () => ({ name: na
     testid="customer-field-form"
     :title="title"
     :pending="pending"
-    :error="failure"
+    :error="error"
     :submit-disabled="!name.trim()"
     @submit="save"
   >
-    <div class="customer-config-form">
-      <ion-input
-        v-model="name"
-        data-testid="customer-field-form-name"
-        :label="$t('customer.fields.name')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="100"
-        :error-text="errors.name"
-        :class="invalid('name')"
-      />
-      <ion-select
-        v-model="fieldType"
-        data-testid="customer-field-form-type"
-        :label="$t('customer.fields.type')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        interface="popover"
-        :error-text="errors.field_type"
-        :class="invalid('field_type')"
-      >
-        <ion-select-option
-          v-for="type in TYPES"
-          :key="type"
-          :value="type"
+    <template #default="{ fieldErrors }">
+      <div class="customer-config-form">
+        <ion-input
+          v-model="name"
+          data-testid="customer-field-form-name"
+          :label="$t('customer.fields.name')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :maxlength="100"
+          name="name"
+          :error-text="fieldErrors.name"
+          :class="invalid(fieldErrors.name)"
+        />
+        <ion-select
+          v-model="fieldType"
+          data-testid="customer-field-form-type"
+          :label="$t('customer.fields.type')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          interface="popover"
+          name="field_type"
+          :error-text="fieldErrors.field_type"
+          :class="invalid(fieldErrors.field_type)"
         >
-          {{ $t(`customer.fieldType.${type}`) }}
-        </ion-select-option>
-      </ion-select>
-      <ion-input
-        v-if="fieldType === 'select'"
-        v-model="options"
-        data-testid="customer-field-form-options"
-        :label="$t('customer.fields.options')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :error-text="errors.options"
-        :class="invalid('options')"
-      />
-      <ion-input
-        v-model="order"
-        data-testid="customer-field-form-order"
-        type="number"
-        inputmode="numeric"
-        min="0"
-        :label="$t('customer.fields.order')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :error-text="errors.sort_order"
-        :class="invalid('sort_order')"
-      />
-      <ion-checkbox
-        data-testid="customer-field-form-required"
-        label-placement="end"
-        justify="start"
-        :checked="required"
-        @ion-change="required = $event.detail.checked"
-      >
-        {{ $t('customer.fields.required') }}
-      </ion-checkbox>
-      <ion-checkbox
-        v-if="field"
-        data-testid="customer-field-form-active"
-        label-placement="end"
-        justify="start"
-        :checked="active"
-        @ion-change="active = $event.detail.checked"
-      >
-        {{ $t('customer.fields.active') }}
-      </ion-checkbox>
-    </div>
+          <ion-select-option
+            v-for="type in TYPES"
+            :key="type"
+            :value="type"
+          >
+            {{ $t(`customer.fieldType.${type}`) }}
+          </ion-select-option>
+        </ion-select>
+        <ion-input
+          v-if="fieldType === 'select'"
+          v-model="options"
+          data-testid="customer-field-form-options"
+          :label="$t('customer.fields.options')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          name="options"
+          :error-text="fieldErrors.options"
+          :class="invalid(fieldErrors.options)"
+        />
+        <ion-input
+          v-model="order"
+          data-testid="customer-field-form-order"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          :label="$t('customer.fields.order')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          name="sort_order"
+          :error-text="fieldErrors.sort_order"
+          :class="invalid(fieldErrors.sort_order)"
+        />
+        <ion-checkbox
+          data-testid="customer-field-form-required"
+          label-placement="end"
+          justify="start"
+          :checked="required"
+          @ion-change="required = $event.detail.checked"
+        >
+          {{ $t('customer.fields.required') }}
+        </ion-checkbox>
+        <ion-checkbox
+          v-if="field"
+          data-testid="customer-field-form-active"
+          label-placement="end"
+          justify="start"
+          :checked="active"
+          @ion-change="active = $event.detail.checked"
+        >
+          {{ $t('customer.fields.active') }}
+        </ion-checkbox>
+      </div>
+    </template>
   </FormModal>
 </template>
 

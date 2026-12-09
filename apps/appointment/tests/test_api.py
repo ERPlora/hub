@@ -67,6 +67,7 @@ ROUTES = {
     ("GET", "/appointment/availability/check", "appointment.availability.check"),
     ("GET", "/appointment/blocked_times", "appointment.blocked_time.list"),
     ("POST", "/appointment/blocked_times", "appointment.blocked_time.create"),
+    ("POST", "/appointment/blocked_times/update", "appointment.blocked_time.update"),
     ("POST", "/appointment/blocked_times/delete", "appointment.blocked_time.delete"),
     ("GET", "/appointment/recurring", "appointment.recurring.list"),
     ("GET", "/appointment/recurring/detail", "appointment.recurring.get"),

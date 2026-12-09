@@ -6,6 +6,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
+import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { flush, json, mountCustomer, refusal, sent } from '../__tests__/mount-customer';
 import CustomerCreateModal from './CustomerCreateModal.vue';
 
@@ -71,7 +72,7 @@ describe('CustomerCreateModal', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Customer Ana created');
   });
 
-  it('a phone that is not one of its country stays under «Phone», with what was typed, and the dialog open', async () => {
+  it('a phone that is not one of its country stays under «Phone», with what was typed, and the dialog open, until it is corrected', async () => {
     const s = await setup();
     s.net.onApi(() => refusal(422, 'customer.phone_invalid', PHONE_INVALID, { phone: PHONE_INVALID }));
     await s.type('customer-form-name', 'Ana');
@@ -84,6 +85,10 @@ describe('CustomerCreateModal', () => {
     expect(phone.value).toBe('600111');
     expect(s.el('customer-create-error')).toBeNull();
     expect(s.created).toEqual([]);
+    // Another phone takes the reason away before «Save» is pressed again (hub#3322).
+    phone.dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('customer-form-phone', '+34600111222');
+    expect([phone.errorText ?? '', phone.classList.contains('ion-invalid')]).toEqual(['', false]);
   });
 
   it('a birthday typed without its year and a whole anniversary travel as the card keeps them', async () => {
@@ -132,5 +137,31 @@ describe('CustomerCreateModal: Android Back with unsaved changes (hub#1020, BASE
       change: () => s.type('customer-form-name', 'Ana'),
       restore: () => s.type('customer-form-name', ''),
     });
+  });
+});
+
+// CUSTOMER-F01, hub#3322: a refused field's reason goes as soon as that field is corrected, told apart by its name.
+describe('CustomerCreateModal: a corrected field loses its refusal (hub#3322)', () => {
+  it('a birthday refused under its three boxes: typing in one of them takes the reason away', async () => {
+    const s = await setup();
+    const NOT_A_DAY = 'Enter a real day: that month does not have it.';
+    s.net.onApi(() => refusal(422, 'invalid_payload', 'Check the highlighted details.', { birthday: NOT_A_DAY }));
+    await s.type('customer-form-name', 'Ana');
+    await s.type('customer-form-birthday-day', '31');
+    await s.type('customer-form-birthday-month', '2');
+    await s.save();
+    expect(s.el('customer-form-birthday')?.textContent).toContain(NOT_A_DAY);
+    s.el('customer-form-birthday-day')!.dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('customer-form-birthday-day', '28');
+    expect(s.el('customer-form-birthday')?.textContent).not.toContain(NOT_A_DAY);
+  });
+
+  // A text field, the country's Combo, a select and the notes, in sight or behind «More details» (it opens when refused).
+  const KEYS = ['name', 'phone', 'email', 'tax_id', 'company_name', 'city', 'country', 'lifecycle_stage', 'notes'];
+  const FIELD_OF: Record<string, string> = Object.fromEntries(KEYS.map((key) => [key, `customer-form-${key}`]));
+  itTellsTheCorrectedFieldApart(Object.keys(FIELD_OF), async (locale, answer) => {
+    const s = await setup(locale);
+    await s.type('customer-form-name', 'Ana');
+    return refusingWindow(s, answer, { fieldOf: FIELD_OF, send: s.save });
   });
 });

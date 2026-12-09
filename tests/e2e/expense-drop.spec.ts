@@ -1,12 +1,13 @@
 // EXPENSE-F01 by dragging: invoices dragged from the computer and dropped anywhere on the page of Expenses, with rows or
-// empty, one or two at a time: while they are dragged the whole screen darkens behind a card that says so. A list that
-// takes no files leaves drags alone, and on a touch phone the card never shows.
+// empty, one or two at a time: while they are dragged the whole screen darkens behind a card that says so. One dropped
+// alone opens its review while it is read; two stay in the list. A list that takes no files leaves drags alone, and on
+// a touch phone the card never shows.
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import type { Provider } from './assistant-provider';
 import { capture } from './captures';
-import { documentPdf } from './expense-helpers';
+import { documentPdfs, expectReviewFilledByReading, expectReviewWhileReading, uploaded } from './expense-helpers';
 import { type DraggedFile, dragFiles, middleOf, type Point, watchDrops } from './file-drop';
 import { hostPage, login, signedInSpanish } from './login';
 import { relayPassAndWait } from './outbox-relay';
@@ -41,22 +42,6 @@ test.afterAll(async ({ browser }) => {
     await provider?.close();
   }
 });
-
-async function pdfs(context: BrowserContext, names: string[]): Promise<DraggedFile[]> {
-  return Promise.all(names.map(async (name) => ({ name, buffer: await documentPdf(context, name) })));
-}
-
-/** Resolves once `count` uploads have been answered with a 200. */
-function uploaded(page: Page, count: number): Promise<void> {
-  let answered = 0;
-  return new Promise((resolve) => {
-    page.on('response', (response) => {
-      if (!response.url().includes('/api/expense/expenses/upload') || response.status() !== 200) return;
-      answered += 1;
-      if (answered === count) resolve();
-    });
-  });
-}
 
 // The notice lies on the body, out of the page: it is found in the whole document.
 const notice = (page: Page) => page.getByTestId('expense-table-file-drop');
@@ -128,10 +113,13 @@ test('EXPENSE-F01: a document dropped on the empty list or below it is uploaded,
         await expect(empty).toContainText('Suelta aquí un PDF o una imagen');
         const where = scheme === 'dark' ? await belowTheTable(page) : await middleOf(empty);
         const name = `expense-drop-empty-${view.width}-${scheme}`;
-        await dropAt(page, await pdfs(context, [`${name}.pdf`]), where, `${name}-dragging`);
+        await dropAt(page, await documentPdfs(context, [`${name}.pdf`]), where, `${name}-dragging`);
+        await expectReviewWhileReading(page, `${name}.pdf`);
+        await snap(page, `${name}-review-reading`);
       }
     }
-    await relayPassAndWait('a');
+    await expectReviewFilledByReading(page);
+    await snap(page, 'expense-drop-empty-820-dark-review-read');
   } finally {
     await context.close();
   }
@@ -154,27 +142,41 @@ test('EXPENSE-F01: the list with rows takes a drop on a row, on its header, on t
       await page.goto(LIST);
       await expect(row(page, 'Iberdrola Clientes')).toBeVisible();
       const name = `expense-drop-rows-${spot.view.width}-${spot.scheme}`;
-      await dropAt(page, await pdfs(context, [`${name}.pdf`]), await spot.at(), `${name}-dragging`);
+      await dropAt(page, await documentPdfs(context, [`${name}.pdf`]), await spot.at(), `${name}-dragging`);
+      await expectReviewWhileReading(page, `${name}.pdf`);
     }
   } finally {
     await context.close();
   }
 });
 
-test('EXPENSE-F01: two documents dropped at once are both uploaded and read', async ({ browser }) => {
-  test.setTimeout(180_000);
-  const { context, page } = await signedInSpanish(browser, VIEWS[0], LIST);
-  context.setDefaultTimeout(30_000);
-  try {
-    await expect(row(page, 'Iberdrola Clientes')).toBeVisible();
-    const files = await pdfs(context, ['expense-drop-two-1.pdf', 'expense-drop-two-2.pdf']);
-    await dropAt(page, files, await middleOf(table(page)), 'expense-drop-two-dragging-1280-light');
-    await expect(table(page)).toContainText('expense-drop-two-1.pdf');
-    await expect(table(page)).toContainText('expense-drop-two-2.pdf');
-    await snap(page, 'expense-drop-rows-1280-light');
-    await expectRead(page);
-  } finally {
-    await context.close();
+test('EXPENSE-F01: two documents at once stay in the list, dropped on a computer or picked with the button on a phone', async ({ browser }) => {
+  test.setTimeout(240_000);
+  for (const size of [...VIEWS, { width: 390, height: 844 }]) {
+    const { context, page } = await signedInSpanish(browser, size, LIST);
+    context.setDefaultTimeout(30_000);
+    try {
+      await page.emulateMedia({ colorScheme: 'light' });
+      await expect(row(page, 'Iberdrola Clientes')).toBeVisible();
+      const names = [`expense-drop-two-${size.width}-1.pdf`, `expense-drop-two-${size.width}-2.pdf`];
+      const files = await documentPdfs(context, names);
+      if (size.width === 390) {
+        const kept = uploaded(page, files.length);
+        await shown(page).getByTestId('expense-file-input').setInputFiles(files);
+        await kept;
+      } else {
+        await dropAt(page, files, await middleOf(table(page)), `expense-drop-two-dragging-${size.width}-light`);
+      }
+      expect(new URL(page.url()).pathname).toBe('/expense/expenses');
+      for (const name of names) await expect(row(page, name)).toBeVisible();
+      await snap(page, `expense-two-list-${size.width}-light`);
+      // On a phone the list keeps the supplier and the total: the status waits under each row.
+      if (size.width === 390) await relayPassAndWait('a');
+      else await expectRead(page);
+      expect(new URL(page.url()).pathname).toBe('/expense/expenses');
+    } finally {
+      await context.close();
+    }
   }
 });
 
@@ -187,7 +189,7 @@ test('EXPENSE-F01: a list that takes no files leaves a drag alone', async ({ bro
     const drops = await watchDrops(page);
     let requested = 0;
     page.on('request', (request) => { if (request.url().includes('/api/expense/expenses/upload')) requested += 1; });
-    const drag = await dragFiles(page, await pdfs(context, ['expense-drop-suppliers.pdf']), await middleOf(table(page)));
+    const drag = await dragFiles(page, await documentPdfs(context, ['expense-drop-suppliers.pdf']), await middleOf(table(page)));
     await settled(page);
     await expect(page.locator('.file-drop')).toHaveCount(0);
     await drag.drop();

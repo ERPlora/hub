@@ -122,7 +122,9 @@ Etapa, Origen, Canal preferido, Compras, Gastado, Última compra, Activo, notas 
 aniversario y campos personalizados); «Grupos» y «Etiquetas» con casillas; «Consentimiento de
 marketing» con una línea por canal y «Todo lo que se decidió»; «Añadir nota»; «Actividad»;
 «Compras», una tabla con la fecha, el importe y el estado de cada venta; «Pedidos enlazados», una tabla con cada
-pedido y cuándo se enlazó; y al final los bloques de otras apps (hoy, el
+pedido como lo nombra Ventas (mientras está abierto, su mesa, su título o su importe y la hora a la que se abrió;
+ya cobrado, su título y el número de su venta, el que se busca en Ventas; «—» si quien mira no puede ver ventas,
+nunca un identificador) y cuándo se enlazó; y al final los bloques de otras apps (hoy, el
 «Historial de visitas» de Citas). Quien no ve el contacto de los clientes tiene la ficha sin «Email» ni «Teléfono»
 y el consentimiento sin la dirección para la que se dio.
 
@@ -232,7 +234,8 @@ orden en que el idioma escribe una fecha), y el año solo si se sabe: «12» y �
 Sale: la ficha nueva, activa y sin consentimiento de ningún tipo (CUSTOMER-F14), y el aviso de ficha
 creada (`customer.customer.created`), que escucha WhatsApp para unir a la ficha las conversaciones
 que ya tenía ese número.
-Si falla: el motivo sale debajo de su campo y lo tecleado se conserva. Un email mal formado: «Escribe
+Si falla: el motivo sale debajo de su campo y lo tecleado se conserva; se quita en cuanto se corrige ese campo, y
+vuelve si el siguiente intento también se rechaza. Un email mal formado: «Escribe
 un email válido.». Un teléfono que no es un número de su país: «No es un teléfono válido de su país:
 revisa las cifras o escríbelo con su prefijo internacional (+44…).». Un país que no existe: «Elige
 un país de la lista.». Un día que no existe en «Cumpleaños» o «Aniversario» (un 31 de febrero), o al que le falta el
@@ -804,7 +807,7 @@ Si falla: un nombre ya usado por otro grupo activo (sin distinguir mayúsculas n
 extremos): «Ya hay un grupo con ese nombre. Elige otro nombre.» debajo de «Nombre»; un grupo
 inactivo libera su nombre, y reactivarlo con un nombre que ya tiene otro se rechaza igual. Si en «Hace
 falta una aprobación» se pulsa «Cancelar», el formulario sigue abierto con lo escrito y dice «Esto
-necesita la aprobación de un encargado.».
+necesita la aprobación de un encargado.». El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
 Implicados: BASE-F84
 
 ### CUSTOMER-F28 Crear, cambiar y eliminar etiquetas de clientes
@@ -825,6 +828,7 @@ Sale: la etiqueta, que se asigna desde cada ficha (CUSTOMER-F06), y su aviso
 (`customer.tag.created`, `.updated`, `.deleted`). Eliminarla la quita de todas sus fichas.
 Si falla: «Ya hay una etiqueta con ese nombre. Elige otro nombre.» debajo de «Nombre»; «Cancelar» en
 «Hace falta una aprobación»: «Esto necesita la aprobación de un encargado.» y no se guarda nada.
+El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
 Implicados: BASE-F84
 
 ### CUSTOMER-F29 Definir los campos personalizados de la ficha
@@ -850,6 +854,7 @@ Si falla: «Ya hay un campo con ese nombre. Elige otro nombre.» debajo de «Nom
 selección sin opciones: «Añade al menos una opción.»; cambiar el tipo de un campo con valores: «Este
 campo ya tiene valores en algunas fichas: su tipo no se puede cambiar.»; «Cancelar» en «Hace falta una
 aprobación»: «Esto necesita la aprobación de un encargado.» y no cambia nada.
+El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
 Implicados: BASE-F84
 
 ### CUSTOMER-F30 Dar la ficha de un cliente a otras apps
@@ -1054,7 +1059,7 @@ nada y sale la tarjeta nueva.
 | El consentimiento en vigor de una ficha, por finalidad y canal (también para las API keys) | ver | F14, F15 | sí | `customer.consent.state` |
 | Todo lo que se decidió sobre el consentimiento de una ficha | ver | F14, F15 | sí | `customer.consent.history` |
 | Qué cliente tiene un pedido | ver | F17, F19 | sí | `customer.order.customer` |
-| Los pedidos de una ficha (también para las API keys) | ver | F19 | sí | `customer.order.list` |
+| Los pedidos de una ficha (también para las API keys), cada uno con el nombre que le da Venta, leído para toda la página en una sola lectura (`sale.order.names`); vacío si quien mira no puede ver ventas | ver | F19 | sí | `customer.order.list` |
 | Los datos de salud de una ficha y su permiso (solo en pantalla) | ver | F32 | sí | `customer.health.detail` |
 | Un grupo por su id o por su nombre, también uno no activo: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97) | ver | F06, F27 | no | `customer.group.detail` |
 | Una etiqueta por su id o por su nombre, también una no activa: lo que lee la tarjeta del asistente (BASE-F97) | ver | F06, F28 | no | `customer.tag.detail` |

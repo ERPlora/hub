@@ -23,8 +23,10 @@ DOCUMENT_TYPES = (
     "generic",
 )
 
-#: What carries the business's logo on top (``logo``, put by Printing alone): what the customer takes away.
-LOGO_DOCUMENTS = ("receipt", "prebill", "invoice")
+#: What the customer takes away: the receipt, the table's bill and the invoice.
+CUSTOMER_DOCUMENTS = ("receipt", "prebill", "invoice")
+#: What carries the business's logo on top (``logo``, put by Printing alone).
+LOGO_DOCUMENTS = CUSTOMER_DOCUMENTS
 #: The logo's largest size in dots (``base.logo_raster``): the line of an 80 mm printer, and 25 mm of paper.
 LOGO_MAX_WIDTH = 384
 LOGO_MAX_HEIGHT = 200

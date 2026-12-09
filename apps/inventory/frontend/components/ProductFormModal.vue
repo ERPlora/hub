@@ -9,9 +9,10 @@
 // has answered its money (the price and the cost are read in it; hub#918), and says so with «Retry» if that read fails
 // (hub#938). Editing: the SKU is locked, there is no initial stock nor type, and only what changed is sent
 // (the stock is never edited here: it is received or counted). Amounts and quantities are read as
-// the person typed them; a refusal stays in the dialog, each message under its field. «Photo» (INVENTORY-F30/F31, for
-// who may change products): a library image or a photo of its own, sent once the product is saved (`set_image`,
-// `upload_image`, «Uploading photo…»); if the product saved and the photo did not, the dialog says so with «Retry»
+// the person typed them; a refusal stays in the dialog, each message under its field until that field is corrected.
+// «Photo» (INVENTORY-F30/F31, for who may change products): a library image or a photo of its own, sent once the
+// product is saved (`set_image`, `upload_image`, «Uploading photo…»); if the product saved and the photo did not, the
+// dialog says so with «Retry»
 // (only the photo goes again) and the product keeps the photo it had. With something typed and not saved, every way out
 // of the dialog — «Cancel» («Cancel editing»), its «×», Escape, a tap outside and, on the installed app, Android's Back —
 // asks «Discard changes?» («Keep editing» / «Discard changes») instead of closing it (hub#1015, hub#1023:
@@ -28,7 +29,6 @@ import { draftOf, type ImageDraft, imageStep, useImageSave } from '../../../../b
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../composables/useT';
 import type { Unit } from '../composables/useUnits';
-import { errorFields } from '../lib/errors';
 import { type Money, useBusinessMoney } from '../lib/format';
 import { readQuantity } from '../lib/quantity';
 import ProductCategoriesField from './ProductCategoriesField.vue';
@@ -165,8 +165,7 @@ watch(business, () => {
 const command = computed(() => (editing.value ? update : create));
 const error = computed(() => command.value.error.value);
 const pending = computed(() => command.value.pending.value || photo.pending.value);
-const fields = computed(() => errorFields(error.value));
-const invalid = (field: string) => ({ 'ion-invalid': !!fields.value[field], 'ion-touched': !!fields.value[field] });
+const invalid = (reason: string | undefined) => ({ 'ion-invalid': !!reason, 'ion-touched': !!reason });
 
 const title = computed(() =>
   editing.value ? t('inventory.form.editTitle', { name: props.product?.name ?? '' }) : t('inventory.form.newTitle'),
@@ -299,221 +298,235 @@ function retryPhoto(): void {
     :can-dismiss="canDismiss"
     @submit="save"
   >
-    <div
-      ref="fields"
-      class="product-form"
-    >
-      <BusinessMoneyError />
-      <InlineFeedback
-        v-if="photo.failure.value"
-        tone="warning"
-        data-testid="inventory-product-photo-failed"
-      >
-        {{ $t('inventory.form.photoNotSaved', { reason: photo.failure.value.reason || $t('base.imageField.notSaved') }) }}
-        <template #actions>
-          <ion-button
-            data-testid="inventory-product-photo-retry"
-            fill="outline"
-            size="small"
-            :disabled="photo.pending.value"
-            @click="retryPhoto"
-          >
-            {{ $t('base.imageField.retry') }}
-          </ion-button>
-        </template>
-      </InlineFeedback>
-      <ion-input
-        data-testid="inventory-product-name"
-        :model-value="form.name"
-        :label="$t('inventory.form.name')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="200"
-        :error-text="fields.name"
-        :class="invalid('name')"
-        @update:model-value="set('name', text($event))"
-      />
-      <ion-input
-        data-testid="inventory-product-sku"
-        :model-value="form.sku"
-        :label="$t('inventory.form.sku')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="64"
-        :disabled="editing"
-        :helper-text="editing ? $t('inventory.form.skuIdentity') : $t('inventory.form.skuAuto')"
-        :error-text="fields.sku"
-        :class="invalid('sku')"
-        @update:model-value="set('sku', text($event))"
-      />
-      <MoneyInput
-        v-model="form.price"
-        testid="inventory-product-price"
-        :money="business"
-        :label="$t('inventory.form.price')"
-        :error-text="fields.price"
-        :show-error="tried"
-      />
-      <MoneyInput
-        v-model="form.cost"
-        testid="inventory-product-cost"
-        :money="business"
-        :label="business ? $t('inventory.form.costIn', { currency: business.currency }) : $t('inventory.form.cost')"
-        :error-text="fields.cost"
-        :show-error="tried"
-      />
-      <QuantityInput
-        v-if="!editing"
-        v-model="form.initialStock"
-        testid="inventory-product-initial-stock"
-        :label="$t('inventory.form.initialStock')"
-        :unit="form.unit"
-        :step="step"
-        :error-text="fields.initial_stock"
-        :show-error="tried"
-      />
-      <QuantityInput
-        v-model="form.threshold"
-        testid="inventory-product-threshold"
-        :label="$t('inventory.form.threshold')"
-        :unit="form.unit"
-        :step="step"
-        :error-text="fields.low_stock_threshold"
-        :show-error="tried"
-      />
-      <ion-input
-        data-testid="inventory-product-ean13"
-        :model-value="form.ean13"
-        :label="$t('inventory.form.ean13')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        inputmode="numeric"
-        :maxlength="13"
-        :error-text="fields.ean13"
-        :class="invalid('ean13')"
-        @update:model-value="set('ean13', text($event))"
-      />
-      <ion-textarea
-        data-testid="inventory-product-description"
-        :model-value="form.description"
-        :label="$t('inventory.form.description')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :auto-grow="true"
-        :maxlength="2000"
-        :error-text="fields.description"
-        :class="invalid('description')"
-        @update:model-value="set('description', text($event))"
-      />
-      <AllergenSelect
-        testid="inventory-product-allergens"
-        :model-value="form.allergens"
-        :label="$t('inventory.form.allergens')"
-        :helper-text="$t('inventory.form.allergensHint')"
-        :error-text="fields.allergens"
-        :disabled="pending"
-        @update:model-value="set('allergens', $event)"
-      />
-      <ion-select
-        v-if="!editing"
-        data-testid="inventory-product-type"
-        :model-value="form.type"
-        :label="$t('inventory.form.type')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        interface="popover"
-        @update:model-value="set('type', $event === 'service' ? 'service' : 'physical')"
-      >
-        <ion-select-option value="physical">
-          {{ $t('inventory.form.physical') }}
-        </ion-select-option>
-        <ion-select-option value="service">
-          {{ $t('inventory.form.service') }}
-        </ion-select-option>
-      </ion-select>
+    <template #default="{ fieldErrors }">
       <div
-        v-if="form.type !== 'service'"
-        class="product-form__check"
+        ref="fields"
+        class="product-form"
       >
-        <ion-checkbox
-          data-testid="inventory-product-track-stock"
-          label-placement="end"
-          justify="start"
-          :model-value="tracksNow"
-          @update:model-value="set('track', !!$event)"
+        <BusinessMoneyError />
+        <InlineFeedback
+          v-if="photo.failure.value"
+          tone="warning"
+          data-testid="inventory-product-photo-failed"
         >
-          <span>{{ $t('inventory.form.trackStock') }}</span>
-        </ion-checkbox>
-        <ion-note
-          v-if="form.track !== true"
-          data-testid="inventory-product-track-note"
+          {{ $t('inventory.form.photoNotSaved', { reason: photo.failure.value.reason || $t('base.imageField.notSaved') }) }}
+          <template #actions>
+            <ion-button
+              data-testid="inventory-product-photo-retry"
+              fill="outline"
+              size="small"
+              :disabled="photo.pending.value"
+              @click="retryPhoto"
+            >
+              {{ $t('base.imageField.retry') }}
+            </ion-button>
+          </template>
+        </InlineFeedback>
+        <ion-input
+          data-testid="inventory-product-name"
+          :model-value="form.name"
+          :label="$t('inventory.form.name')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :maxlength="200"
+          name="name"
+          :error-text="fieldErrors.name"
+          :class="invalid(fieldErrors.name)"
+          @update:model-value="set('name', text($event))"
+        />
+        <ion-input
+          data-testid="inventory-product-sku"
+          :model-value="form.sku"
+          :label="$t('inventory.form.sku')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :maxlength="64"
+          :disabled="editing"
+          :helper-text="editing ? $t('inventory.form.skuIdentity') : $t('inventory.form.skuAuto')"
+          name="sku"
+          :error-text="fieldErrors.sku"
+          :class="invalid(fieldErrors.sku)"
+          @update:model-value="set('sku', text($event))"
+        />
+        <MoneyInput
+          v-model="form.price"
+          testid="inventory-product-price"
+          :money="business"
+          :label="$t('inventory.form.price')"
+          name="price"
+          :error-text="fieldErrors.price"
+          :show-error="tried"
+        />
+        <MoneyInput
+          v-model="form.cost"
+          testid="inventory-product-cost"
+          :money="business"
+          :label="business ? $t('inventory.form.costIn', { currency: business.currency }) : $t('inventory.form.cost')"
+          name="cost"
+          :error-text="fieldErrors.cost"
+          :show-error="tried"
+        />
+        <QuantityInput
+          v-if="!editing"
+          v-model="form.initialStock"
+          testid="inventory-product-initial-stock"
+          :label="$t('inventory.form.initialStock')"
+          :unit="form.unit"
+          :step="step"
+          name="initial_stock"
+          :error-text="fieldErrors.initial_stock"
+          :show-error="tried"
+        />
+        <QuantityInput
+          v-model="form.threshold"
+          testid="inventory-product-threshold"
+          :label="$t('inventory.form.threshold')"
+          :unit="form.unit"
+          :step="step"
+          name="low_stock_threshold"
+          :error-text="fieldErrors.low_stock_threshold"
+          :show-error="tried"
+        />
+        <ion-input
+          data-testid="inventory-product-ean13"
+          :model-value="form.ean13"
+          :label="$t('inventory.form.ean13')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          inputmode="numeric"
+          :maxlength="13"
+          name="ean13"
+          :error-text="fieldErrors.ean13"
+          :class="invalid(fieldErrors.ean13)"
+          @update:model-value="set('ean13', text($event))"
+        />
+        <ion-textarea
+          data-testid="inventory-product-description"
+          :model-value="form.description"
+          :label="$t('inventory.form.description')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :auto-grow="true"
+          :maxlength="2000"
+          name="description"
+          :error-text="fieldErrors.description"
+          :class="invalid(fieldErrors.description)"
+          @update:model-value="set('description', text($event))"
+        />
+        <AllergenSelect
+          testid="inventory-product-allergens"
+          :model-value="form.allergens"
+          :label="$t('inventory.form.allergens')"
+          :helper-text="$t('inventory.form.allergensHint')"
+          name="allergens"
+          :error-text="fieldErrors.allergens"
+          :disabled="pending"
+          @update:model-value="set('allergens', $event)"
+        />
+        <ion-select
+          v-if="!editing"
+          data-testid="inventory-product-type"
+          :model-value="form.type"
+          :label="$t('inventory.form.type')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          interface="popover"
+          @update:model-value="set('type', $event === 'service' ? 'service' : 'physical')"
         >
-          {{ form.track === null ? $t('inventory.form.trackInherit') : $t('inventory.form.trackOff') }}
-        </ion-note>
+          <ion-select-option value="physical">
+            {{ $t('inventory.form.physical') }}
+          </ion-select-option>
+          <ion-select-option value="service">
+            {{ $t('inventory.form.service') }}
+          </ion-select-option>
+        </ion-select>
+        <div
+          v-if="form.type !== 'service'"
+          class="product-form__check"
+        >
+          <ion-checkbox
+            data-testid="inventory-product-track-stock"
+            label-placement="end"
+            justify="start"
+            :model-value="tracksNow"
+            @update:model-value="set('track', !!$event)"
+          >
+            <span>{{ $t('inventory.form.trackStock') }}</span>
+          </ion-checkbox>
+          <ion-note
+            v-if="form.track !== true"
+            data-testid="inventory-product-track-note"
+          >
+            {{ form.track === null ? $t('inventory.form.trackInherit') : $t('inventory.form.trackOff') }}
+          </ion-note>
+        </div>
+        <ion-select
+          data-testid="inventory-product-unit"
+          :model-value="form.unit"
+          :label="$t('inventory.form.unit')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          interface="popover"
+          name="unit"
+          :error-text="fieldErrors.unit"
+          :class="invalid(fieldErrors.unit)"
+          @update:model-value="set('unit', (text($event) || 'ud') as UnitCode)"
+        >
+          <ion-select-option
+            v-for="option in unitOptions"
+            :key="option.code"
+            :value="option.code"
+          >
+            {{ option.label }}
+          </ion-select-option>
+        </ion-select>
+        <TaxCategorySelect
+          testid="inventory-product-tax"
+          :model-value="form.tax"
+          :mark-missing="editing"
+          name="tax_category_key"
+          :error-text="fieldErrors.tax_category_key"
+          @update:model-value="set('tax', $event)"
+        />
+        <ProductCategoriesField
+          testid="inventory-product-categories"
+          :model-value="form.categories"
+          name="category_ids"
+          :error-text="fieldErrors.category_ids"
+          @update:model-value="set('categories', $event)"
+        />
+        <div class="product-form__check">
+          <ion-checkbox
+            data-testid="inventory-product-show-on-website"
+            label-placement="end"
+            justify="start"
+            :model-value="form.website"
+            @update:model-value="set('website', !!$event)"
+          >
+            <span>{{ $t('inventory.form.showOnWebsite') }}</span>
+          </ion-checkbox>
+          <ion-note
+            v-if="!form.website"
+            data-testid="inventory-product-show-on-website-note"
+          >
+            {{ $t('inventory.form.showOnWebsiteOff') }}
+          </ion-note>
+        </div>
+        <ImageField
+          v-if="canChangePhoto"
+          v-model="image"
+          testid="inventory-product-image"
+          :name="form.name.trim()"
+          :disabled="pending"
+        />
       </div>
-      <ion-select
-        data-testid="inventory-product-unit"
-        :model-value="form.unit"
-        :label="$t('inventory.form.unit')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        interface="popover"
-        :error-text="fields.unit"
-        :class="invalid('unit')"
-        @update:model-value="set('unit', (text($event) || 'ud') as UnitCode)"
-      >
-        <ion-select-option
-          v-for="option in unitOptions"
-          :key="option.code"
-          :value="option.code"
-        >
-          {{ option.label }}
-        </ion-select-option>
-      </ion-select>
-      <TaxCategorySelect
-        testid="inventory-product-tax"
-        :model-value="form.tax"
-        :mark-missing="editing"
-        :error-text="fields.tax_category_key"
-        @update:model-value="set('tax', $event)"
-      />
-      <ProductCategoriesField
-        testid="inventory-product-categories"
-        :model-value="form.categories"
-        :error-text="fields.category_ids"
-        @update:model-value="set('categories', $event)"
-      />
-      <div class="product-form__check">
-        <ion-checkbox
-          data-testid="inventory-product-show-on-website"
-          label-placement="end"
-          justify="start"
-          :model-value="form.website"
-          @update:model-value="set('website', !!$event)"
-        >
-          <span>{{ $t('inventory.form.showOnWebsite') }}</span>
-        </ion-checkbox>
-        <ion-note
-          v-if="!form.website"
-          data-testid="inventory-product-show-on-website-note"
-        >
-          {{ $t('inventory.form.showOnWebsiteOff') }}
-        </ion-note>
-      </div>
-      <ImageField
-        v-if="canChangePhoto"
-        v-model="image"
-        testid="inventory-product-image"
-        :name="form.name.trim()"
-        :disabled="pending"
-      />
-    </div>
+    </template>
   </FormModal>
 </template>
 

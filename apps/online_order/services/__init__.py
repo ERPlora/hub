@@ -25,6 +25,7 @@ from live.outbox import record_event
 
 from apps.online_order import events
 from apps.online_order.delivery_order import delivery_terms
+from apps.online_order.measures import PORTION, Measure, amount, measure_of, units
 from apps.online_order.models import Order, OrderLine, Settings, TableCode
 from apps.online_order.pickup import ahead_check, customer_card, pickup_moment
 from apps.online_order.sale_check import into_sale_check
@@ -131,8 +132,11 @@ def _not_on_menu(index: int) -> Conflict:
     return Conflict(message, code="online_order.not_on_menu", fields={f"lines.{index}": message})
 
 
-def _dish(caller: OperationContext, index: int, line: SendLineIn, dishes: dict) -> OrderLine:
-    """A dish of the menu at its price, its options valued by Modifiers (which checks each group's rules)."""
+def _dish(
+    caller: OperationContext, index: int, line: SendLineIn, dishes: dict, known: dict
+) -> tuple[OrderLine, Measure]:
+    """A dish of the menu at its price, its options valued by Modifiers (which checks each group's rules), and how it
+    is measured by Inventory's units ``known``."""
     dish = dishes.get(line.product_id)
     if dish is None:
         raise _not_on_menu(index)
@@ -149,10 +153,13 @@ def _dish(caller: OperationContext, index: int, line: SendLineIn, dishes: dict) 
             for pick in resolved.picks
         ]
     unit_price = dish.price + sum(pick["price_delta"] for pick in picks)
-    return OrderLine(product_id=dish.id, name=dish.name, unit_price=unit_price, picks=picks)
+    measure = measure_of(dish, known)
+    return OrderLine(product_id=dish.id, name=dish.name, unit=measure.unit, unit_price=unit_price, picks=picks), measure
 
 
-def _set_menu(caller: OperationContext, index: int, line: SendLineIn, set_menus: dict, channel: str) -> OrderLine:
+def _set_menu(
+    caller: OperationContext, index: int, line: SendLineIn, set_menus: dict, channel: str
+) -> tuple[OrderLine, Measure]:
     """A set menu on sale, priced by Menus and combos with its supplements (which checks each course's rules)."""
     combo = set_menus.get(line.combo_id)
     if combo is None:
@@ -169,27 +176,29 @@ def _set_menu(caller: OperationContext, index: int, line: SendLineIn, set_menus:
         }
         for dish in resolved.components
     ]
-    return OrderLine(combo_id=combo.id, name=combo.name, unit_price=resolved.amount, picks=picks)
+    return OrderLine(combo_id=combo.id, name=combo.name, unit_price=resolved.amount, picks=picks), PORTION
 
 
-def _priced(caller: OperationContext, lines: list[SendLineIn], channel: str) -> list[OrderLine]:
-    """Each line as the menu prices it today; the first one the menu does not offer refuses the order."""
-    dishes, set_menus = {}, {}
+def _priced(caller: OperationContext, lines: list[SendLineIn], channel: str) -> tuple[list[OrderLine], int]:
+    """Each line as the menu prices it today, and what they come to; the first one the menu does not offer, or whose
+    quantity it does not sell, refuses the order."""
+    dishes, known, set_menus = {}, {}, {}
     if any(line.product_id for line in lines):
         shown = every_row(caller, "inventory.product.list_for_sale", show_on_website=True)
-        dishes = {row.id: row for row in shown}
+        dishes, known = {row.id: row for row in shown}, units(caller)
     if any(line.combo_id for line in lines) and "combo" in active_apps(caller.scope):
         set_menus = {row.id: row for row in every_row(caller, "combo.combo.for_sale", page_size=COMBO_PAGE)}
-    priced = []
+    priced, total = [], 0
     for index, line in enumerate(lines):
-        own = (
-            _dish(caller, index, line, dishes)
+        own, measure = (
+            _dish(caller, index, line, dishes, known)
             if line.product_id
             else _set_menu(caller, index, line, set_menus, channel)
         )
+        total += amount(index, line.quantity, own.unit_price, measure)
         own.position, own.quantity, own.notes = index, line.quantity, line.notes
         priced.append(own)
-    return priced
+    return priced, total
 
 
 @operation(
@@ -210,15 +219,16 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     if not ordering_open(caller):
         raise Conflict(str(CLOSED), code="online_order.closed")
     _count(ctx, str(table.id))
-    lines = _priced(caller, data.lines, Order.Channel.DINE_IN)
-    order = _saved(caller, lines, table_id=table.id)
+    lines, dishes = _priced(caller, data.lines, Order.Channel.DINE_IN)
+    order = _saved(caller, lines, dishes, table_id=table.id)
     open_checks = [check.order_id for check in table.checks if check.order_id]
-    if open_checks:
-        writer = replace(caller, permissions=caller.permissions | CHECK_WRITES)
-        _accepted(writer, order, into_check(writer, order, lines, open_checks[0]), decided_by="")
-    elif current_settings().auto_accept:
-        writer = replace(caller, permissions=caller.permissions | SEAT_WRITES)
-        _accepted(writer, order, into_check(writer, order, lines, seated_by=""), decided_by="")
+    if open_checks or current_settings().auto_accept:
+        # Nobody of the staff seats the table, writes in its check nor sends its round: Tables and the kitchen name no
+        # waiter, never this page's own label.
+        writes = CHECK_WRITES if open_checks else SEAT_WRITES
+        writer = replace(caller, actor="", permissions=caller.permissions | writes)
+        check_id = into_check(writer, order, lines, open_checks[0] if open_checks else None)
+        _accepted(caller, order, check_id, decided_by="")
     return {"id": order.id, "status": order.status, "total": order.total}
 
 
@@ -234,16 +244,16 @@ def _send_ahead(caller: OperationContext, data: PublicSendIn) -> dict:
         refuse_while_pickup_off()
     pickup_at = pickup_moment(caller, details.time, block)
     _count(caller, f"pickup:{client_key(caller.request) if caller.request else ''}")
-    lines = _priced(caller, data.lines, channel)
-    where = delivery_terms(caller, data.delivery, lines) if data.delivery else {}
+    lines, dishes = _priced(caller, data.lines, channel)
+    where = delivery_terms(caller, data.delivery, dishes) if data.delivery else {}
     customer_id = customer_card(caller, details.name, details.phone, block)
-    order = _saved(caller, lines, channel=channel, customer_id=customer_id, pickup_at=pickup_at, **where)
+    order = _saved(caller, lines, dishes, channel=channel, customer_id=customer_id, pickup_at=pickup_at, **where)
     return {"id": order.id, "status": order.status, "total": order.total}
 
 
-def _saved(caller: OperationContext, lines: list[OrderLine], **fields) -> Order:
-    """The order with ``lines`` and ``fields``, pending, and its event; its total adds a delivery charge."""
-    dishes = sum(line.unit_price * line.quantity for line in lines)
+def _saved(caller: OperationContext, lines: list[OrderLine], dishes: int, **fields) -> Order:
+    """The order with ``lines``, which come to ``dishes``, and ``fields``, pending, and its event; its total adds a
+    delivery charge."""
     order = Order.objects.create(total=dishes + fields.get("delivery_fee", 0), **fields)
     for line in lines:
         line.order = order
@@ -256,13 +266,12 @@ def _id(value) -> str | None:
     return None if value is None else str(value)
 
 
-def into_check(ctx: OperationContext, order: Order, lines: list[OrderLine], check_id=None, *, seated_by=None):
+def into_check(ctx: OperationContext, order: Order, lines: list[OrderLine], check_id=None):
     """Puts ``lines`` of ``order`` into the table's check (opening it in Tables, as an online order's, when none is
-    given) at Sales' prices, and sends the check's round to the kitchen to eat in; the check's id. ``seated_by`` is who
-    Tables names as the table's waiter when it opens it, ``ctx``'s actor if not said."""
+    given) at Sales' prices, and sends the check's round to the kitchen to eat in; the check's id. ``ctx``'s actor is
+    who Tables names as the table's waiter when it opens it and who the kitchen names as the round's."""
     if check_id is None:
-        seater = ctx if seated_by is None else replace(ctx, actor=seated_by)
-        check_id = call(seater, "table.session.open", {"table_id": str(order.table_id), "source": "online"}).order_id
+        check_id = call(ctx, "table.session.open", {"table_id": str(order.table_id), "source": "online"}).order_id
     into_sale_check(ctx, check_id, lines, Order.Channel.DINE_IN)
     return check_id
 

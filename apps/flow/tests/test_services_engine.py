@@ -293,9 +293,7 @@ def test_what_the_action_refuses_stops_the_run_and_earlier_steps_stay():
         "flow.invalid_params",
         1,
     )
-    assert run_.log[1]["error"]["fields"] == {
-        "priority": "Input should be 'low', 'medium', 'high' or 'urgent'"
-    }
+    assert run_.log[1]["error"]["fields"] == {"priority": "Select a valid choice."}
     assert Task.objects.count() == 1
 
 

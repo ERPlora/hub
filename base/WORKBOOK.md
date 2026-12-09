@@ -339,7 +339,7 @@ una acción peligrosa, cada dato en su línea y un cuadro para escribir lo que p
 | Cargando | La fila de cómo está funcionando el negocio en gris, baldosas grises en «Mis apps» («Cargando tus apps…» para el lector de pantalla), la lista en gris, «Cargando widgets…» en el tablero, la cifra de cada panel en gris y «Cargando…» en «Actividad»; «Cargando…» en el pinpad, «Cargando tu perfil…» y «Cargando los dispositivos…». |
 | Vacío | «Aquí aparecerán tus apps. Añade las que necesite tu negocio.»; sin pasos, la lista no sale; «Panel vacío. Pulsa ⋮ para añadir widgets.»; un panel sin datos, «Sin datos»; el panel de la campana, «Todo al día» y «No queda nada que requiera acción.»; «Todavía no ha entrado nadie desde ningún dispositivo.»; en «Cambiar de usuario», «Aquí nadie tiene PIN todavía: se pone en Mi perfil o en Empleados.». |
 | Error | Cada zona falla por su cuenta: «No hemos podido comprobar cómo está funcionando tu negocio.» con «Reintentar», «No se han podido cargar tus apps. Recarga la página; si sigue fallando, vuelve a iniciar sesión.», «No se ha podido cargar lo que te falta por configurar» con «Reintentar», «No se han podido cargar los paneles» con «Reintentar», un panel con «No disponible» (nunca la cifra de antes), «No se han podido cargar las últimas ventas» con «Reintentar» y, en el panel de la campana, «No se pudieron cargar los avisos» con «Reintentar» o, si ya tenía avisos, «No se pudieron actualizar los avisos. Lo que ves puede no estar al día.» con los de antes. En el acceso: «No se pudo cargar el pinpad. Puedes entrar con tu cuenta.», «No se pudo cargar el perfil» con «Reintentar», «No se pudo cargar este dispositivo. Comprueba la conexión e inténtalo de nuevo.», «No se pudo cargar cómo pide el PIN el negocio. Comprueba la conexión e inténtalo de nuevo.» y «No se pudieron cargar los dispositivos. Comprueba la conexión e inténtalo de nuevo.». En la app de un ordenador, «No se pudo cambiar el ajuste de arranque al iniciar sesión.» (BASE-F120). |
-| Sin permiso | Un paso que la persona no puede hacer: sin botón y «Esto lo tiene que configurar un administrador.». Un panel o un contador que no puede ver, no sale. En Ajustes, quien no administra ve «Este dispositivo» y «Pinpad» con los controles apagados («Solo un administrador puede cambiar cómo entra la gente en este dispositivo.», «Solo un administrador puede cambiar si se pregunta.»), salvo «Arrancar al iniciar sesión», que es del ordenador y no del negocio, y, en lugar de la lista, «Solo un administrador puede ver y quitar los dispositivos.». Una pantalla que su rol no abre, de una app o de la plataforma (como «Sistema»), abierta por su dirección: «Sin acceso» (BASE-F118). |
+| Sin permiso | Un paso que la persona no puede hacer: sin botón y «Esto lo tiene que configurar un administrador.». Un panel o un contador que no puede ver, no sale. En Ajustes, quien no administra ve «Este dispositivo» y «Pinpad» con los controles apagados («Solo un administrador puede cambiar cómo entra la gente en este dispositivo.», «Solo un administrador puede cambiar si se pregunta.»), salvo «Arrancar al iniciar sesión», que es del ordenador y no del negocio, y, en lugar de la lista, «Solo un administrador puede ver y quitar los dispositivos.». Una pantalla que su rol no abre, de una app o de la plataforma (como «Sistema»), abierta por su dirección: «Sin acceso» (BASE-F118). Lo que se intenta sin el permiso por otra puerta (la API, el asistente o una pantalla que seguía abierta cuando cambió su rol) se rechaza nombrando el permiso con lo que dice su interruptor en el rol, nunca con su nombre interno: «No tienes permiso para «Cobrar».»; uno que ninguna app nombra, «No tienes permiso para hacer esto.». |
 
 En la pantalla Ajustes · Negocio:
 
@@ -832,10 +832,14 @@ Pasos:
   3. Con el menú plegado a sus iconos (escritorio), queda solo el icono del QR, que dice «Ábrelo en el móvil» al pasar
      por encima; al pulsarlo, el menú se despliega.
   4. Escanea el código con la cámara del móvil y se abre la dirección de este negocio en su navegador.
+  5. Para dejarlo fijo, lo instala desde el menú del navegador: en Chrome de Android, «Instalar app»; en Safari del
+     iPhone o del iPad, Compartir → «Añadir a pantalla de inicio». Queda en la pantalla de inicio con su icono y el
+     nombre «ERPlora», y al tocarlo el Hub se abre a pantalla completa, sin la barra del navegador, como una app. No
+     hace falta la app de ERPlora en ese móvil.
 Entra: la dirección del negocio.
-Sale: nada guardado.
+Sale: nada guardado en el negocio.
 Si falla: si el código no se puede dibujar, en su lugar sale la dirección para escribirla en el móvil, también encima de
-la página al tocar la fila.
+la página al tocar la fila. Una ventana privada no instala nada: ahí el Hub funciona igual, como una página más.
 Implicados: BASE-F11
 
 ### BASE-F12 Pedirle al asistente que repase la configuración
@@ -1118,7 +1122,11 @@ Pasos:
   6. Si al asistente se le pide algo de una app desactivada diciendo su nombre, aunque no se diga «app» («quiero
      gestionar reservas», «apunta una cita»), o si lo nombra lo que el asistente busca para hacerlo, dice qué app lo
      hace, para qué sirve como lo dice Apps y que está desactivada, en vez de decir que no puede o de intentarlo con otra
-     cosa. A quien administra le pone la tarjeta de activarla del paso 4; con el sí, sigue con lo que se le pidió en la
+     cosa. Si ese nombre lo lleva también una app activada, o una sección de su menú, y no se dice entero el nombre más
+     largo de esa («quiero gestionar reservas» con Reservas desactivada y Reservas online activada; «¿qué horario tengo
+     puesto?» con Horarios desactivada, que también es Personal › Horarios), antes de nada pregunta cuál, nombrando las
+     dos con para qué sirve cada una y su estado; «quiero ver las reservas online» va directo a Reservas online. A quien
+     administra le pone la tarjeta de activarla del paso 4; con el sí, sigue con lo que se le pidió en la
      misma conversación, ya con lo que hace esa app. A quien no puede activar apps le dice que la activa quien
      administra el negocio; de una de pago sin contratar, que se contrata en erplora.com, sin ofrecer activarla; de una
      que se está preparando o que no se pudo activar, su estado, como Apps. Lo que ya hacen las apps activadas («¿cuántos
@@ -1288,8 +1296,9 @@ Pasos:
      copiar», «Descartado», «App desactivada», «No está en este negocio», «No elegida», «Preparándose» o «No se ha
      podido preparar». «Ya lo tenías» sale solo cuando todo lo que trae la app ya estaba en el negocio; una app de la
      que no trae nada, como las que la plantilla solo activa, dice «Nada que copiar». Debajo, por cada parte, «12
-     filas nuevas · 3 ya estaban · 2 con error» y, de lo que falló, su nombre y el motivo; cada cifra va en singular
-     con una sola fila («1 fila nueva · 1 ya estaba · 1 con error»).
+     filas nuevas · 3 ya estaban · 2 con error» y, de lo que falló, su nombre y el motivo, en el idioma de quien importa
+     y con el dato como lo llama su pantalla («Precio: Introduce un número entero.»); cada cifra va en singular con una
+     sola fila («1 fila nueva · 1 ya estaba · 1 con error»).
   3. Lo dejado fuera a propósito sale en «Se ha dejado fuera a propósito».
   4. «Ver las plantillas» vuelve al catálogo; «Ir al inicio» lleva al Inicio.
   5. Cuando la app queda lista, lo suyo se carga solo y el informe se pone al día sin recargar, esté en esta pantalla
@@ -2211,7 +2220,9 @@ Pasos:
   2. Una fila por dispositivo, el último en usarse primero: el nombre que le puso el negocio (o «Dispositivo sin nombre»
      y qué es, por ejemplo Chrome · Android), «El que estás usando» en el actual, el modo («Pide PIN» o «Se queda
      abierto»), «En uso ahora mismo» o «Se usó por última vez 24 nov 2026, 10:30», «Su sesión sigue abierta hasta 24 nov
-     2026, 22:00» y «La última vez entró Ana». Nunca su identificador.
+     2026, 22:00» y «La última vez entró Ana», con el nombre con el que la conoce hoy el equipo: el de su Mi perfil, si
+     no el de su ficha de Personal, si no el de su cuenta y, sin ninguno, lo de antes de la @ de su correo; también si
+     se puso el nombre después de entrar. Nunca su identificador.
   3. Se pone al día sola cuando alguien cambia, nombra o quita un dispositivo.
 Entra: los dispositivos del negocio.
 Sale: nada guardado.
@@ -3034,8 +3045,8 @@ archivos de una pregunta suman 20 MB como mucho.», «menu.rar no se puede adjun
 o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga, ni se guarda, ni
 se adjunta: «No hay ningún archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el
 micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.»; sin voz,
-«No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; y si el reconocimiento falla, «No se ha podido
-transcribir el audio. Inténtalo de nuevo.».
+«No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; si el reconocimiento falla, «No se ha podido
+transcribir el audio. Inténtalo de nuevo.»; y sin conexión, «Sin conexión: para dictar hace falta internet.», sin escuchar.
 Implicados: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Leer la respuesta: texto, listas, tablas y enlaces
@@ -3043,13 +3054,16 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Asistente
 Pasos:
-  1. La respuesta se pinta con formato: negrita, cursiva, código, encabezados, listas con viñetas o numeradas y
-     tablas.
-  2. Una tabla cabe en la burbuja: sus celdas parten el texto en lugar de ensanchar el panel, también en un móvil.
+  1. La respuesta se pinta con formato: negrita, cursiva, código, encabezados, listas con viñetas o numeradas, tablas,
+     citas (un aviso apartado con una barra a su lado) y líneas que separan dos partes.
+  2. Una tabla cabe en la burbuja sin ensanchar el panel, también en un móvil y junto a la pantalla de la tableta: el
+     texto corrido de una celda (una nota, una descripción) se parte en varias líneas, y una palabra larga también, con
+     guion donde el navegador conoce el idioma; una etiqueta (un nombre, un importe, una fecha) se lee con sus palabras
+     enteras. Una tabla de tantas columnas que ni así cabe se desplaza de lado dentro de su caja; el panel, nunca.
   3. Un enlace se lee por su texto, sin corchetes ni dirección. Solo se puede pulsar si lleva a una pantalla de este
      negocio (BASE-F96); cualquier otra dirección, de fuera o inventada, se queda como texto.
-  4. Lo que el panel no entiende (bloques de código, imágenes, citas) se queda como texto corriente. El mensaje de la
-     persona sale siempre tal cual lo escribió.
+  4. Lo que el panel no entiende (bloques de código, imágenes) se queda como texto corriente. El mensaje de la persona
+     sale siempre tal cual lo escribió.
 Entra: el texto del asistente.
 Sale: nada; solo se pinta. El panel nunca pinta HTML que venga en una respuesta.
 Si falla: una respuesta mal escrita se lee como texto: nunca se pierde ni rompe el panel.
@@ -3736,8 +3750,8 @@ INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 Estado: hecho
 Actor: cualquier persona del negocio que puede ver esa lista
 Pantalla: las listas de las apps (Ventas, Facturas, Clientes, Productos, Categorías, Caja, las bandejas de correo y de
-WhatsApp, Informes…) y las de la plataforma (en Empleados, Personal, Roles y Aprobaciones; en Sistema, los eventos
-caídos y el registro de eventos), en la barra de su tabla
+WhatsApp, Automatizaciones, Informes…) y las de la plataforma (en Empleados, Personal, Roles y Aprobaciones; en Sistema,
+los eventos caídos y el registro de eventos), en la barra de su tabla
 Pasos:
   1. En la lista, con la búsqueda, los filtros y el orden que quiera, pulsa **Descargar** (el icono de descarga; en el
      teléfono, dentro del menú «⋮» de la barra, «Acciones de la lista»).
@@ -3749,17 +3763,19 @@ Pasos:
      filtros, en el orden de la lista.
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
-  5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; la cabecera de
-     la tabla se repite en cada página y, con muchas columnas, la página va apaisada. Las cifras, los importes y las
-     fechas van como se escriben en su idioma.
+  5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; cada filtro dice
+     lo elegido como lo dice la lista (la persona o el cliente, por su nombre); la cabecera de la tabla se repite en cada
+     página y, con muchas columnas, la página va apaisada. Las cifras, los importes y las fechas van como se escriben en
+     su idioma.
   6. El **CSV** lleva la marca para que Excel lea bien los acentos, los importes en unidades de su moneda con punto
      decimal (12.50) y las fechas como `2026-12-08 10:30`, en el reloj del negocio.
   7. En una lista con su propia exportación, ese formato es el suyo, para quien puede exportarla: el Excel de Facturas es
      el de la gestoría (INVOICE-F24), el CSV de Productos, Categorías, Clientes y Control horario es el que ya daban
      (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), el que su importación vuelve a leer, y el de Aprobaciones es el del
      registro (BASE-F85).
-  8. El archivo se llama como la lista y el día («Ventas-2026-12-08.xlsx») y se guarda como cualquier descarga
-     (BASE-F112).
+  8. El archivo se llama como la lista y el día («Ventas-2026-12-08.xlsx»); en Empleados y Sistema, como su pestaña,
+     que es el nombre que la tabla lleva encima: «Personal», «Roles», «Aprobaciones», «Eventos caídos» o «Registro de
+     eventos» («Roles-2026-12-08.xlsx»). Se guarda como cualquier descarga (BASE-F112).
 Entra: la lista con su búsqueda, sus filtros y su orden, y el formato elegido.
 Sale: el archivo descargado. No cambia nada del negocio. Un texto que una hoja de cálculo ejecutaría como una fórmula
 («=…», «+…») sale como texto.
@@ -4630,7 +4646,14 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   antes de que el middleware de sesiones borre su cookie (`base/tests/test_middleware.py`, `test_access_entry.py`;
   e2e `tests/e2e/base-deep-link.spec.ts` y BASE-G58 de `base-access.spec.ts`). Como
   `/favicon.ico` es un 404, la SPA declara sus iconos, el de la pestaña y el de la pantalla de inicio
-  (`LIVE["spa"]["icons"]` de `live.spa`, estáticos de `base` en `base/static/base/icons/`; nunca por CDN).
+  (`LIVE["spa"]["icons"]` de `live.spa`, estáticos de `base` en `base/static/base/icons/`; nunca por CDN). En la
+  misma lista va el manifiesto web (`rel="manifest"`, `base/static/base/manifest.webmanifest`) con el que el navegador
+  instala el Hub (BASE-F132): nombre «ERPlora», `display: standalone`, `start_url` y `scope` `/`, y los iconos de 192 y
+  512 px y el de 512 recortable (`maskable`), el mismo dibujo que el de la pestaña. Sin service worker: Chrome ya no lo
+  pide para instalar, y así no queda ninguna copia vieja de la SPA guardada en el dispositivo. La CSP lo deja cargar
+  por `default-src 'self'` (no lleva `manifest-src`). Lo comprueban `base/tests/test_spa.py` y la e2e
+  `tests/e2e/base-install-app.spec.ts`, que le pregunta a Chrome por DevTools si el Hub es instalable, en un perfil
+  propio porque una ventana privada nunca lo es.
 - Navegador: el tablero se guarda en `localStorage["dashboard-hub"]` y el uso de
   apps en `localStorage["hub-app-usage"]`. La pestaña «Actividad» es el hash `#actividad`.
 - Frontend en `base/frontend/` (rutas, catálogos `en`/`es` bajo `base`, componentes y su `lib/home.ts`);
@@ -5386,9 +5409,13 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   ni recibo, y vuelve con `base.assistant_out_of_steps` (`OUT_OF_STEPS`) para que conteste, y si aun así pide otra
   cosa, corta con `assistant.too_many_steps`; la pantalla abierta puede ofrecer herramientas suyas en `page_tools`
   (hasta 16: `name`, en minúsculas y con palabras unidas por un solo `_`, así que nunca coincide con una del Hub;
-  `description` en inglés y `parameters`, el JSON Schema de sus argumentos), y el modelo las recibe detrás de las del
-  Hub, nunca en la última ronda, con una frase en las instrucciones que las nombra y dice que no guardan nada
-  (`base/assistant/page_tools.py`); sus llamadas las hace la pantalla y llegan ya contestadas en `messages`, sin
+  `description` en inglés y `parameters`, el JSON Schema de sus argumentos), y el modelo las recibe detrás de las
+  lecturas del Hub y de las escrituras que buscó con `base.assistant.find_tools`, nunca en la última ronda, con una
+  frase en las instrucciones que las nombra, dice que no guardan nada y que lo que se pide con la pantalla abierta va a
+  ella aunque se llame como algo del catálogo (un servicio, un producto, una venta): una escritura que traen por sí
+  solas las palabras de la persona no se ofrece a su lado ni se nombra entre lo que su rol no le deja hacer, y solo si
+  se le pide de forma expresa hacerlo en otro sitio la busca y la siguiente ronda se la ofrece (`share` y `beside` de
+  `base/assistant/page_tools.py`); sus llamadas las hace la pantalla y llegan ya contestadas en `messages`, sin
   tarjeta, recibo ni permiso del Hub (lo que se guarde después lo comprueba su operación), gastan ronda como las demás
   y una que llegue en `pending` se rechaza como cualquiera que no se ofreció; sin `page_tools`, a erplora.com no
   va nada de ellas (`base/tests/test_page_tools.py`); la llamada que espera su tarjeta vuelve con `shown`, la
@@ -5531,7 +5558,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   con PIN y con placa. El abierto o cerrado es del dispositivo y, sin eso, pasaría a la persona siguiente. Comprobaciones de la respuesta en `grounding.ts`, formato en
   `markdown.ts` (nunca `v-html`), adjuntos y voz en `input.ts` (`MediaRecorder`, dos minutos), el dictado en
   `dictation.ts` (`useDictation`: una grabación por pulsación, 2 MB, el texto al cuadro y el panel abierto; el mismo
-  para el cuadro y para la app que abre el asistente dictando), fallos y cupo en `guide.ts`, todos en
+  para el cuadro y para la app que abre el asistente dictando) y su micrófono en `DictateButton.vue`, que también lleva
+  la caja de otra pantalla con sus palabras (el cuaderno de Informes), fallos y cupo en `guide.ts`, todos en
   `packages/ui/src/components/Assistant/`. Desde 768 px el panel se ancla (clase `assistant-docked` en `<html>`, que
   empuja el pane); por debajo, velo.
 - **El registro cuando la pasarela falla** (ERPlora/saas#167): el panel dice cada fallo con sus palabras (BASE-F94,

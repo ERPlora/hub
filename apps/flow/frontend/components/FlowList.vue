@@ -29,7 +29,7 @@ import { useServerTable } from '../composables/useServerTable';
 import { describeTrigger, runStatusPill, statePill } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { TriggerKind } from '../operations/fields';
-import type { FlowListIn, FlowOut } from '../operations/flows';
+import type { FlowListIn, FlowOut, FlowState } from '../operations/flows';
 
 defineProps<{ catalog: CatalogOut | null; /** Automations of the business, unfiltered. */ allTotal: number }>();
 const emit = defineEmits<{ open: [flow: FlowOut]; ready: [] }>();
@@ -145,10 +145,20 @@ function when(iso: string): string {
   return new Intl.DateTimeFormat(phrasing.value.locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 }
 
+const STATES: readonly FlowState[] = ['active', 'paused', 'unfinished'];
 const columns = computed<DataTableColumn<FlowOut>[]>(() => [
   { key: 'name', label: phrasing.value.t('flow.list.columns.name'), cell: 'name', minWidth: '12rem' },
-  { key: 'last_run', label: phrasing.value.t('flow.list.columns.lastRun'), cell: 'lastRun', priority: 3 },
-  { key: 'enabled', label: phrasing.value.t('flow.list.columns.state'), cell: 'state', priority: 2, minWidth: '11rem' },
+  { key: 'last_run', exportKey: 'last_run.started_at', label: phrasing.value.t('flow.list.columns.lastRun'), cell: 'lastRun', priority: 3 },
+  {
+    key: 'enabled',
+    label: phrasing.value.t('flow.list.columns.state'),
+    cell: 'state',
+    priority: 2,
+    minWidth: '11rem',
+    // The state of its pill, from the row: on without every permission it asks for is «Unfinished», never «Active».
+    exportKey: 'state',
+    exportOptions: STATES.map((value) => ({ value, label: phrasing.value.t(`flow.${value}`) })),
+  },
 ]);
 
 const actions = computed<DataTableAction<FlowOut>[]>(() => [
@@ -182,6 +192,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       v-model:search="table.search.value"
       v-model:selected="selected"
       testid="flow-list"
+      :list-query="{ operation: 'flow.flow.list', params: query }"
       server-side
       searchable
       selectable

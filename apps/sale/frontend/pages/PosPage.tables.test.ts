@@ -1,11 +1,14 @@
-// Sales & POS → Sell: the table of the check, with Tables on.
+// Sales & POS → Sell: the table of the check, with Tables on; a check seated at its table gives way to another without asking.
 // The shell is loaded first, as in the till's other tests: it hooks Ionic's form controls before `@ionic/vue` defines them.
 import '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
 import { click, MANAGER, settle } from '../__tests__/mount-sale';
 import { freshEachTest, LUCIA, setup } from '../__tests__/pos-page';
+import { line, order } from '../components/pos/__tests__/fixtures';
 import CartHeading from '../components/pos/CartHeading.vue';
+import DirtyCheckDialog from '../components/pos/DirtyCheckDialog.vue';
+import PosCart from '../components/pos/PosCart.vue';
 import TableButton from '../components/pos/TableButton.vue';
 import TablePicker from '../components/pos/TablePicker.vue';
 import { CURRENT_CHECK_KEY } from '../composables/pos/useCurrentCheck';
@@ -126,6 +129,39 @@ describe('PosPage: the table of the check (SALE-F19)', () => {
     await settle();
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o1');
     expect(s.writes()).toEqual([['/api/sale/orders', { lines: [{ product_id: 'p1' }] }]]);
+  });
+
+  /** A check with lines on the till (`o1`) whose table is `rows`, and then another table's check (`o7`) is asked for:
+   *  by the floor plan's address (TABLE-F11) or from «Open checks». */
+  async function anotherCheckWhileOn(rows: ReturnType<typeof seatOf>[], from: 'floor plan' | 'open checks') {
+    const s = await setup({ session: WITH_TABLES });
+    await s.addProduct();
+    await s.result('table.session.by_order', { rows });
+    s.answer(200, order({ id: 'o7', label: 'Table 7', lines: [line({ id: 'l7' })] }));
+    if (from === 'floor plan') await s.router.push('/sale/pos?order=o7');
+    else s.wrapper.findComponent(PosCart).vm.$emit('resume', { id: 'o7', label: 'Table 7' });
+    await settle();
+    await settle();
+    return s;
+  }
+
+  it.each(['floor plan', 'open checks'] as const)(
+    'a check seated at its table gives way to another check at once, from the %s: it stays on its table, nothing is asked',
+    async (from) => {
+      const s = await anotherCheckWhileOn([seatOf()], from);
+      expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(false);
+      expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o7');
+      expect(s.writes()).toEqual([['/api/sale/orders', { lines: [{ product_id: 'p1' }] }]]);
+    },
+  );
+
+  it.each([
+    ['no table', []],
+    ['its table taken away', [seatOf({ status: 'parked', table_id: null, table_number: null })]],
+  ])('a check with %s still asks before another check opens', async (_, rows) => {
+    const s = await anotherCheckWhileOn(rows, 'floor plan');
+    expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(true);
+    expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o1');
   });
 
   it('a charged check takes its table off the screen', async () => {

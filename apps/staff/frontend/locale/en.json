@@ -182,6 +182,12 @@
         "status": "Status",
         "reason": "Reason"
       },
+      "detail": {
+        "title": "Time off",
+        "titleOf": "Time off · {name}",
+        "notes": "Notes",
+        "approvedBy": "Approved by"
+      },
       "filters": {
         "member": "Member",
         "fullDay": "Full day",

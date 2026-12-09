@@ -11,6 +11,7 @@ from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from django.utils.translation import gettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
+from live.context import Scope
 
 from base import auth, device_duties, entry_hold, queries, saas_store
 from base.auth_views import account_landing, enter_on_device, refused, with_device, with_language
@@ -43,10 +44,11 @@ def auth_entry(request: HttpRequest) -> HttpResponse:
 def _signs_out(request: HttpRequest, slug: str) -> dict:
     devices = queries.devices.left_out_by_an_entry(slug, queries.devices.device_of(request))
     duties = device_duties.duties_of(slug, [device.pk for device in devices])
+    last_user = queries.devices.last_users(Scope("host", slug), devices)
     return {
         "covered": queries.devices.device_cap(slug),
         "devices": [
-            {"name": d.name, "agent": d.agent, "last_user": d.last_user_label, "duties": duties.get(d.pk, [])}
+            {"name": d.name, "agent": d.agent, "last_user": last_user[d.pk], "duties": duties.get(d.pk, [])}
             for d in devices
         ],
         "plan_url": saas_store.plans_url(slug),

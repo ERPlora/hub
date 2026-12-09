@@ -38,7 +38,8 @@ cocina y barra es solo del restaurante.
 
 Impresión **no compone** lo que se imprime (el tique es de Ventas, la factura de Facturación, el
 informe del turno de Caja, la etiqueta de Inventario) y **no habla con la impresora**: lo hace la app
-del dispositivo. Un navegador no llega a las impresoras.
+del dispositivo. Un navegador no llega a las impresoras: desde él se imprime a través del dispositivo dado de alta,
+y la app solo hace falta en el que está junto a las impresoras.
 
 ## Referencia adoptada
 
@@ -68,7 +69,8 @@ ERPlora no inventa flujos: adopta los que el mercado ya probó.
 - **Encender Impresión** en el negocio. No necesita ninguna otra app.
 - **La app de ERPlora instalada** en el dispositivo que está junto a la impresora (en su red, con su
   cable USB o emparejado por Bluetooth). Ese dispositivo saca el papel de la cola; desde un navegador
-  no se llega a las impresoras.
+  no se llega a las impresoras. Los demás dispositivos, como los móviles de los camareros, no necesitan la app:
+  entran por el navegador y lo que piden sale por las impresoras a través de él.
 - Una **impresora térmica** (ESC/POS) para tiques, comandas y etiquetas, encendida; para A4 (una
   factura completa), la impresora del sistema del ordenador.
 
@@ -169,10 +171,10 @@ desde este dispositivo» lo da de alta con las impresoras a las que llega; la li
 Menú **Impresión → Dispositivos**. Título «Dispositivos que imprimen». Debajo, una nota sobre el dispositivo en el que se mira: «Este dispositivo imprime para: Caja,
 Cocina.» (en verde); si no está dado de alta, a quien gestiona las impresoras «Este dispositivo todavía no imprime:
 «Imprimir desde este dispositivo» lo da de alta con las impresoras a las que llega.» y al resto «Este dispositivo no
-imprime aquí: quien gestiona las impresoras lo da de alta desde él.». En un navegador, a todos y en ámbar: «Un
-navegador no imprime: el papel lo saca la app de ERPlora. Instálala en el dispositivo que está junto a las impresoras
-y dalo de alta desde la app, en Impresión → Dispositivos.», con un botón por sistema para descargarla debajo, como en
-PRINTING-F21.
+imprime aquí: quien gestiona las impresoras lo da de alta desde él.». En un navegador, a todos y en azul: «Desde el
+navegador se imprime a través del dispositivo dado de alta: lo que pides sale por la impresora de su función. La app
+de ERPlora solo hace falta en el dispositivo que está junto a las impresoras: instálala allí y dalo de alta desde la
+app, en Impresión → Dispositivos.», con un botón por sistema para descargarla debajo, como en PRINTING-F21.
 
 La tabla, por nombre (en el móvil, lo que no cabe sale al abrir la fila): Nombre (con «Este dispositivo» en el suyo, y «Sesión cerrada» en el
 que perdió la sesión porque alguien entró en otro dispositivo y el plan no cubre más a la vez), Impresoras (una
@@ -217,13 +219,15 @@ sin respuesta pasado su plazo; «Cancelar» abre una ventana con «Motivo (opcio
 
 ### Ajustes
 Aquí decides cómo imprime el negocio: si el tique sale solo al cobrar, si se abre el cajón con él, cuántas copias
-salen, si el tique, la cuenta y la factura llevan el logo del negocio y, si tienes varias impresoras con la misma función, por cuál sale cada cosa. El encabezado y el pie del tique
+salen, si el tique, la cuenta y la factura llevan el logo del negocio, si los dispositivos sin impresora propia
+pueden imprimir la cuenta y el tique y, si tienes varias impresoras con la misma función, por cuál sale cada cosa. El encabezado y el pie del tique
 se escriben en los ajustes de Ventas: la nota de esta pantalla te lleva allí.
 
 #### Detalle
 Menú **Impresión → Ajustes**. Una tarjeta «Ajustes del tique» con «Imprimir tique al cobrar», «Abrir cajón al
 cobrar», «Imprimir el logo» («En el tique, la cuenta de la mesa y la factura; nunca en las comandas. El logo se sube
-en Ajustes › Negocio.») y «Copias del tique» (1, 2 o 3); otra «Impresora de cada función» con un desplegable por
+en Ajustes › Negocio.»), «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique» («Apagado, solo los imprime un dispositivo dado de
+alta con su propia impresora de tiques. La comanda sale siempre.») y «Copias del tique» (1, 2 o 3); otra «Impresora de cada función» con un desplegable por
 función («Recibo», «Cocina», «Barra», «Etiqueta»): «La primera activa con esa función» o una de sus
 impresoras activas. La nota «El encabezado y el pie del tique forman parte de los ajustes de Ventas,
 que es de donde sale el tique.» con el enlace «Abrir los ajustes del tique» (si Ventas está encendida). «Guardar ajustes» guarda lo que
@@ -279,6 +283,7 @@ cierra sin preguntar (BASE-F05).
 | PRINTING-F23 | Probar el cajón de una impresora | común | hecho |
 | PRINTING-F24 | El logo del negocio sale en el tique, la cuenta y la factura | común | hecho |
 | PRINTING-F25 | Poner en automático una impresora de red recién sacada de la caja | común | hecho |
+| PRINTING-F26 | Dejar la cuenta y el tique a la caja principal | común | hecho |
 
 ### PRINTING-F01 Ver cómo va la impresión
 Estado: hecho
@@ -462,22 +467,23 @@ Actor: administrador, responsable
 Pantalla: Ajustes
 Pasos:
 1. Abre **Impresión → Ajustes**.
-2. Enciende o apaga «Imprimir tique al cobrar», «Abrir cajón al cobrar» e «Imprimir el logo», elige las «Copias
-   del tique» y, si quieres, la impresora de cada función.
+2. Enciende o apaga «Imprimir tique al cobrar», «Abrir cajón al cobrar», «Imprimir el logo» y
+   «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique», elige las «Copias del tique» y, si quieres, la
+   impresora de cada función.
 3. Pulsa «Guardar ajustes» (apagado hasta que cambias algo). Se guarda lo que cambiaste; lo demás
    queda como estaba, y sale «Ajustes guardados.» encima del botón.
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
 Entra: las decisiones del negocio.
 Sale: los ajustes de impresión, una sola fila (avisa: `printing.settings.updated`). Sin guardar
-nunca valen los de fábrica: tique al cobrar encendido, cajón apagado, logo encendido, una copia, sin impresora
-elegida.
+nunca valen los de fábrica: tique al cobrar encendido, cajón apagado, logo encendido, la cuenta y el tique desde
+cualquier dispositivo, una copia, sin impresora elegida.
 Si falla: «No se pudieron guardar los ajustes.» con el motivo; si nombra la impresora de una función
 (desactivada, borrada o pasada a otra función mientras se elegía), el motivo sale solo debajo de esa
 función, una vez: el aviso de encima de «Guardar ajustes» no lo repite. Como en las ventanas de formulario, el aviso se quita en cuanto se cambia algo y el motivo de
 una función en cuanto se elige otra impresora para ella; los dos vuelven si el siguiente intento también
 se rechaza. Un rechazo sin campo se queda hasta el siguiente intento. Si la lectura falla, la
 pantalla no enseña valores y ofrece «Reintentar». Sin permiso, «Sin acceso».
-Implicados: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F24, BASE-F134
+Implicados: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F24, PRINTING-F26, BASE-F134
 
 ### PRINTING-F07 Imprimir el tique al cobrar
 Estado: hecho
@@ -488,7 +494,9 @@ Pasos:
 2. Junto con el cobro, Ventas pide a Impresión el tique: el tique simplificado o la factura completa,
    con el QR de VeriFactu y el nombre de quien cobró («Cajero: Bea Ruiz»): el de «Mi perfil» en este
    negocio o, si no lo ha puesto, el de su cuenta. Sin nombre que poner, el papel no lleva esa línea:
-   nunca su correo ni un identificador interno, porque el tique se lo lleva el cliente.
+   nunca su correo ni un identificador interno, porque el tique se lo lleva el cliente. El tique dice cada tipo
+   de IVA aplicado con su cuota, una línea por tipo («IVA 10% 5,48 €»); la factura completa lleva además su
+   tabla de tipo, base y cuota.
 3. Si «Imprimir tique al cobrar» está encendido, el tique entra en la cola de la función Recibo
    con las copias de los ajustes y, si «Abrir cajón al cobrar» está encendido y entró efectivo, con la
    orden de abrir el cajón (PRINTING-F13); el dispositivo lo saca (PRINTING-F18). Tras cobrar, Ventas dice
@@ -500,8 +508,10 @@ Entra: el tique compuesto por Ventas.
 Sale: un trabajo en la cola, o nada si el negocio no imprime al cobrar.
 Si falla: una venta **nunca se cae** por la impresión: si Impresión no está encendida, rechaza el tique o
 falla, Ventas cobra igual y el tique sale por el diálogo del dispositivo. Un trabajo que no sale queda en
-la cola (PRINTING-F14).
-Implicados: SALE-F08, PRINTING-F13, PRINTING-F18, PRINTING-F22, REDSYS-F07
+la cola (PRINTING-F14). Con «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique»
+apagado, un dispositivo sin impresora de tiques propia cobra igual y su tique no sale ni por el diálogo: se
+reimprime desde la caja principal (PRINTING-F26).
+Implicados: SALE-F08, PRINTING-F13, PRINTING-F18, PRINTING-F22, PRINTING-F26, REDSYS-F07
 
 ### PRINTING-F08 Reimprimir un tique o una factura
 Estado: hecho
@@ -519,8 +529,10 @@ Pasos:
 Entra: el documento marcado como copia.
 Sale: un trabajo en la cola de Recibo; una factura A4 va a la impresora del sistema. Cada pulsación, un
 papel.
-Si falla: como F07.
-Implicados: SALE-F31, PRINTING-F22
+Si falla: como F07. Con «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique»
+apagado, desde un dispositivo sin impresora de tiques propia el tique no se reimprime: «La cuenta y el tique se imprimen en la caja principal: este dispositivo no tiene impresora de tiques propia.»
+(PRINTING-F26).
+Implicados: SALE-F31, PRINTING-F22, PRINTING-F26
 
 ### PRINTING-F09 Imprimir la cuenta de la mesa
 Estado: hecho
@@ -533,8 +545,10 @@ Pasos:
    diálogo del dispositivo.
 Entra: la cuenta con sus líneas.
 Sale: un trabajo en la cola de Recibo. Cada pulsación saca una cuenta.
-Si falla: «Una cuenta lleva líneas que cobrar: esta no tiene ninguna.».
-Implicados: SALE-F15, PRINTING-F22
+Si falla: «Una cuenta lleva líneas que cobrar: esta no tiene ninguna.». Con «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique»
+apagado, desde un dispositivo sin impresora de tiques propia la cuenta no se imprime: «La cuenta y el tique se imprimen en la caja principal: este dispositivo no tiene impresora de tiques propia.»
+(PRINTING-F26).
+Implicados: SALE-F15, PRINTING-F22, PRINTING-F26
 
 ### PRINTING-F10 Imprimir la comanda en cocina y barra
 Estado: hecho
@@ -848,7 +862,8 @@ Pasos:
 4. Un dispositivo que no llega a ninguna impresora de tiques activa, o que no está dado de alta (el portátil de la
    oficina), usa la del negocio, como hasta ahora: la elegida en Ajustes o, si no, la primera activa con esa función.
    En Ajustes, debajo del desplegable «Recibo», lo dice: «Desde un dispositivo con su propia impresora de tiques, el
-   tique sale por la suya.».
+   tique sale por la suya.». Con «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique» apagado,
+   ese dispositivo no imprime la cuenta ni el tique.
 5. Las comandas de cocina y barra, las etiquetas y la página A4 de una factura no cambian: salen por la impresora de
    su función en el negocio. Lo que nombra su impresora («imprímelo en Cocina», la hoja de prueba) sale por esa.
 6. Tras cobrar, Ventas dice a qué impresora fue el tique, y en **Impresión → Impresoras** la tarjeta «Recibo» dice
@@ -864,7 +879,7 @@ negocio, y lo que la impresora desactivada tenía en cola pasa a la del negocio,
 impresora. Sin ninguna impresora de tiques activa, como hasta ahora: no se encola nada y el papel sale por el diálogo
 del dispositivo.
 Implicados: PRINTING-F04, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F13, PRINTING-F17,
-PRINTING-F18
+PRINTING-F18, PRINTING-F26
 
 ### PRINTING-F23 Probar el cajón de una impresora
 Estado: hecho
@@ -934,6 +949,34 @@ Si el negocio ya tenía una impresora en su dirección nueva: «La impresora est
 «Configurar mi impresora de red» no sale.
 Implicados: PRINTING-F02, PRINTING-F03, PRINTING-F04, HUB_APP-F34 (ERPlora/app)
 
+### PRINTING-F26 Dejar la cuenta y el tique a la caja principal
+Estado: hecho
+Actor: administrador, responsable (el ajuste); empleado (cobra o pide la cuenta desde su móvil)
+Pantalla: Ajustes; Vender y Ventas (de Ventas)
+Pasos:
+1. En **Impresión → Ajustes**, apaga «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique» y pulsa
+   «Guardar ajustes». Nace encendido, que es como imprime hasta ahora todo dispositivo: lo que pide uno sin impresora
+   propia sale por la impresora del negocio para esa función.
+2. Desde entonces, en un dispositivo que no está dado de alta en **Impresión → Dispositivos** con una impresora de
+   tiques activa propia (el móvil de un camarero, en el navegador), la ventana del tique y la de la cuenta no tienen
+   botón de imprimir: en su lugar dicen «Este dispositivo no imprime la cuenta ni el tique: se imprimen en la caja principal.», y en **Ventas** la fila no
+   ofrece «Reimprimir». La cuenta se pide al empleado de la caja principal.
+3. Si la petición llega igualmente (una pantalla abierta antes del cambio, el asistente, la API), Impresión la rechaza
+   con «La cuenta y el tique se imprimen en la caja principal: este dispositivo no tiene impresora de tiques propia.», y no se abre el diálogo de imprimir
+   del dispositivo.
+4. Cobrar desde ese dispositivo cobra igual: su tique no sale ni por la impresora ni por el diálogo del dispositivo, y
+   se reimprime desde la caja principal.
+5. La comanda de cocina y barra sale siempre, con el ajuste encendido o apagado, y las etiquetas, el cierre de caja y
+   la página A4 de una factura siguen como hasta ahora. El dispositivo dado de alta con su impresora de tiques no
+   cambia en nada.
+Entra: el ajuste y el dispositivo desde el que se pide (la app de ERPlora y el navegador lo dicen en cada petición).
+Sale: el ajuste guardado (avisa: `printing.settings.updated`); la cuenta, el tique o la factura en papel de tiques
+pedidos desde otro dispositivo, rechazados con `printing.main_device_only`.
+Si falla: sin ningún dispositivo dado de alta con su impresora de tiques, con el ajuste apagado nadie imprime la cuenta
+ni el tique: se vuelve a encender o se da de alta la caja principal desde ella.
+Implicados: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10, PRINTING-F18, PRINTING-F22,
+SALE-F21, SALE-F29
+
 ## Servicios: lo que entra y lo que sale
 
 Las demás apps y el asistente usan Impresión por estas operaciones, por su nombre; nunca sus tablas.
@@ -942,7 +985,7 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Los ajustes de impresión (los de fábrica si nunca se guardaron) | ver | F06 | `printing.settings.get` |
+| Los ajustes de impresión (los de fábrica si nunca se guardaron) | ver | F06, F26 | `printing.settings.get` |
 | Las impresoras, con búsqueda por nombre, filtros (función, conexión, activa) y páginas, cada una con su estado | ver | F03, F04, F19, F25 | `printing.printer.list` |
 | Una impresora por id o por nombre | ver | F04 | `printing.printer.get` |
 | Los dispositivos que imprimen, por nombre, con sus impresoras, quién los dio de alta, cuándo se vieron por última vez y cuál es el que pregunta | ver | F18 | `printing.device.list` |
@@ -955,17 +998,18 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | Cuántos trabajos de una función son «Desconocido» (la campana «Revisa el papel de «…»»; sin ruta ni asistente: el resumen dice lo mismo) | ver | F01 | `printing.job.count_unknown` |
 | Si una función tiene un dispositivo dado de alta que la imprime, encendido o no (el paso del Inicio), y cuántos de sus trabajos llevan un minuto o más en cola sin un dispositivo encendido que los saque (la campana) | ver | F01 | `printing.device.coverage` |
 | Si la estación de una función responde ahora: lista (un dispositivo dado de alta que la imprime ha dado señales en los últimos 90 s), sin conectar (dado de alta, pero callado) o sin configurar (ninguno); para la fila de salud del Inicio y la tarjeta «Tu impresora» | ver | F21 | `printing.device.health` |
+| Si el dispositivo que pregunta puede imprimir la cuenta y el tique: siempre con el ajuste encendido; apagado, solo uno dado de alta con su impresora de tiques activa (para esconder los botones de imprimir; sin ruta ni asistente) | imprimir | F26 | `printing.device.can_print_receipts` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
-| Guarda los ajustes (solo lo que se manda) | ajustes | F06 | `printing.settings.update` |
+| Guarda los ajustes (solo lo que se manda) | ajustes | F06, F26 | `printing.settings.update` |
 | Da de alta una impresora | ajustes | F03, F25 | `printing.printer.create` |
 | Cambia una impresora, o la desactiva y activa | ajustes | F04 | `printing.printer.update` |
 | Encola la hoja de prueba de una impresora, o su prueba por letras | imprimir | F05 | `printing.printer.test` |
 | Encola la prueba del cajón de una impresora: lo abre sin imprimir nada | imprimir | F23 | `printing.printer.test_drawer` |
-| Encola un documento (idempotente por su clave) | imprimir | F07–F13, F16, F17, F22 | `printing.job.create` |
+| Encola un documento (idempotente por su clave) | imprimir | F07–F13, F16, F17, F22, F26 | `printing.job.create` |
 | Da de alta el dispositivo desde el que se pide, con su nombre y sus impresoras | ajustes | F18 | `printing.device.register` |
 | Cambia el nombre o las impresoras de un dispositivo | ajustes | F18 | `printing.device.update` |
 | Retira un dispositivo: ya no imprime | ajustes | F18 | `printing.device.retire` |
@@ -1012,6 +1056,7 @@ lee el logo del negocio para el papel (`base.queries.business_logo.print_logo`, 
 | App | Para qué | Servicio |
 |---|---|---|
 | Ventas | Tique al cobrar (con el cajón si entró efectivo), reimpresión y cuenta de la mesa | `printing.job.create` |
+| Ventas | Si este dispositivo puede imprimir la cuenta y el tique, para esconder sus botones de imprimir | `printing.device.can_print_receipts` |
 | Facturación | La página A4 de una factura, para la impresora del sistema | `printing.job.create` |
 | Caja | Informe X y Z | `printing.job.create` |
 | Inventario | Etiqueta de código de barras | `printing.job.create` |

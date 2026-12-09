@@ -10,6 +10,7 @@ import { IonButton, IonButtons, IonContent, IonHeader, IonItem, IonList, IonModa
 import { computed } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
+import { yesNoLabel } from '../lib/choices';
 import type { DataChoice } from '../lib/document';
 import { formatDate, pathLabel } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
@@ -56,7 +57,7 @@ function example(value: unknown): string {
   if (value === undefined || value === null || value === '') return '';
   const p = phrasing.value;
   let said: string;
-  if (typeof value === 'boolean') said = p.t(value ? 'flow.picker.yes' : 'flow.picker.no');
+  if (typeof value === 'boolean') said = yesNoLabel(value, p);
   else if (typeof value === 'string' && MOMENT.test(value)) said = formatDate(value, p.locale, p.timeZone);
   else said = typeof value === 'object' ? JSON.stringify(value) : String(value);
   return p.t('flow.picker.example', { value: said });

@@ -6,8 +6,6 @@ already taken by another are skipped, and the work itself runs after the COMMIT 
 (``base.outbound``), never holding a transaction while the model answers.
 """
 
-import datetime as dt
-
 from django.db.models import F, QuerySet
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
@@ -17,18 +15,14 @@ from live.operations import INTERNAL, operation
 from live.outbox import record_event
 
 from apps.expense import events, reader
-from apps.expense.models import Expense
+from apps.expense.reader import BATCH, LEASE, MAX_ATTEMPTS
+from apps.expense.models import BankStatement, Expense
 from apps.expense.queries.expenses import MANAGE, SYSTEM, detail, find_expense
 from apps.expense.schemas import CountOut, ExpenseOut, ExpenseRefIn, NothingIn, ReadingRecordIn
+from apps.expense.services import statement_reading
 from apps.expense.services.edits import write
 from base import outbound
 
-#: How long a reading may take before it is sent again: three tries of a minute each, and room to spare.
-LEASE = dt.timedelta(minutes=5)
-#: The most readings one pass sends.
-BATCH = 20
-#: How many times a reading is sent while the assistant answers it is busy; after them, it is left to fill by hand.
-MAX_ATTEMPTS = 3
 #: The reasons a person may have a document read again: waiting may have mended them.
 READ_AGAIN = ("unavailable", "quota")
 NOT_READ_AGAIN = _("This document cannot be read again: fill in the expense by hand.")
@@ -55,7 +49,8 @@ def start(ctx: OperationContext, data: ExpenseRefIn) -> dict:
     ai=INTERNAL,
 )
 def resume_due(ctx: OperationContext, data: NothingIn) -> dict:
-    return {"count": _send(ctx, Expense.objects.all())}
+    """Sends again the documents of expenses and the bank statements whose reading was left half-way."""
+    return {"count": _send(ctx, Expense.objects.all()) + statement_reading.send_due(ctx, BankStatement.objects.all())}
 
 
 def _send(ctx: OperationContext, rows: QuerySet[Expense]) -> int:

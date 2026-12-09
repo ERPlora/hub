@@ -244,11 +244,14 @@ Pasos:
    va en su propia línea y lo demás debajo.
 3. Sin resultados: «Aquí no hay nada que encaje con eso.» y **Volver a verlas todas**.
 4. Toca una fila para abrirla en el editor.
+5. Con **Descargar** de la barra de la tabla baja la lista tal como está buscada, filtrada y ordenada, en Excel, PDF o
+   CSV: el nombre, cuándo se ejecutó por última vez y su estado con las palabras de su fila, «Activa», «En pausa» o
+   «Sin terminar».
 Entra: las automatizaciones del negocio, en páginas de hasta 100.
 Sale: nada guardado. La lista se actualiza sola cuando alguien cambia una o termina una ejecución.
 Si falla: si no se puede leer la lista, el mensaje en rojo arriba con **Reintentar**; lo que ya estaba
 pintado se queda.
-Implicados: FLOW-F01, FLOW-F03, FLOW-F06, FLOW-F07
+Implicados: FLOW-F01, FLOW-F03, FLOW-F06, FLOW-F07, BASE-F138
 
 ### FLOW-F03 Encender o pausar desde la lista, una o varias
 Estado: hecho (servidor y pantalla)
@@ -547,11 +550,11 @@ Pasos:
 2. Arriba: «Nada de esto es real. No se envía nada, no se cobra nada y no se apunta nada: esto es solo
    lo que HARÍA tu automatización.» y con qué datos prueba («Con lo que pasó de verdad la última vez
    que …») o «Esto no ha pasado en tu negocio últimamente…».
-3. Paso a paso dice qué haría y con qué valores (uno de una lista cerrada, por su nombre: «Prioridad: Alta»), y
-   señala: si ni siquiera arrancaría por su «Solo
-   cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían: …»), una condición
-   que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se puede saber
-   porque sale de un paso que no ha corrido, una espera y un paso sin permiso («Todavía no le has
+3. Paso a paso dice qué haría y con qué valores (uno de una lista cerrada, por su nombre: «Prioridad: Alta»; un sí
+   o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»), y señala: si ni siquiera
+   arrancaría por su «Solo cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían:
+   …»), una condición que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se
+   puede saber porque sale de un paso que no ha corrido, una espera y un paso sin permiso («Todavía no le has
    permitido …»).
 4. En un paso **Pedírselo al asistente**, debajo de «Se lo pediría al asistente: …», cada dato fijo del paso
    con el valor que tendría, dicho como lo dice la tarjeta de «Esperan tu respuesta», leído como

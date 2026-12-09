@@ -1,5 +1,6 @@
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
@@ -138,3 +139,164 @@ class RegistryCounter(UUIDModel):
 
     def __str__(self) -> str:
         return f"{self.year}: {self.current_number}"
+
+
+class BankStatement(UUIDModel):
+    """A statement the business downloaded from its bank: only its charges are kept, never its income. A spreadsheet is
+    read on the device and arrives read; a PDF or a photo is read by the assistant, its file kept only meanwhile."""
+
+    class Status(models.TextChoices):
+        READING = "reading", _("Reading")
+        READ = "read", _("Read")
+        NOT_READ = "not_read", _("Not read")
+
+    class Failure(models.TextChoices):
+        QUOTA = "quota", _("The assistant's messages of the month are used up")
+        UNSUPPORTED = "unsupported", _("The file cannot be read")
+        TOO_LARGE = "too_large", _("The file is too large to read")
+        UNREADABLE = "unreadable", _("The statement could not be read")
+        UNAVAILABLE = "unavailable", _("The assistant did not answer")
+        CUT = "cut", _("The reading came back cut short")
+        EMPTY = "empty", _("No charges were found in the statement")
+
+    file_name = models.CharField(_("file name"), max_length=255)
+    status = models.CharField(
+        _("status"), max_length=10, choices=Status.choices, default=Status.READ, db_default=Status.READ
+    )
+    file_type = models.CharField(_("file type"), max_length=100, blank=True, default="", db_default="")
+    file_key = models.CharField(_("file key"), max_length=200, blank=True, default="", db_default="")
+    file_sha256 = models.CharField(_("file SHA-256"), max_length=64, null=True, blank=True, unique=True)
+    reading_failure = models.CharField(
+        _("reading failure"), max_length=12, choices=Failure.choices, blank=True, default="", db_default=""
+    )
+    resume_at = models.DateTimeField(_("resume at"), null=True, blank=True)
+    reading_attempts = models.PositiveSmallIntegerField(_("reading attempts"), default=0, db_default=0)
+    charges_read = models.PositiveIntegerField(_("charges read"), default=0)
+    period_from = models.DateField(_("period from"), null=True, blank=True)
+    period_to = models.DateField(_("period to"), null=True, blank=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("bank statement")
+        verbose_name_plural = _("bank statements")
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return self.file_name
+
+
+class BankCharge(UUIDModel):
+    """A payment out of the bank account, in positive cents, and the expense that justifies it, if any."""
+
+    statement = models.ForeignKey(
+        BankStatement, on_delete=models.CASCADE, related_name="charges", verbose_name=_("bank statement")
+    )
+    date = models.DateField(_("date"))
+    description = models.CharField(pgettext_lazy("bank charge", "description"), max_length=300, blank=True)
+    amount = models.BigIntegerField(_("amount"))
+    no_invoice_needed = models.BooleanField(_("no invoice needed"), default=False)
+    expense = models.OneToOneField(
+        Expense,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="bank_charge",
+        verbose_name=_("expense"),
+    )
+    #: Whether matching this charge is what marked its expense as paid: letting go of it then takes the payment back.
+    marked_paid = models.BooleanField(_("marked paid"), default=False, db_default=False)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("bank charge")
+        verbose_name_plural = _("bank charges")
+        ordering = ["-date", "-created_at", "-id"]
+        indexes = [models.Index(fields=["-date", "-created_at", "-id"], name="expense_charge_date_idx")]
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="expense_charge_amount_positive")]
+
+    def __str__(self) -> str:
+        return f"{self.date} {self.description}"
+
+
+class BankChargeRejection(UUIDModel):
+    """An expense a person said is not the one of a charge: matching never offers it to that charge again."""
+
+    charge = models.ForeignKey(BankCharge, on_delete=models.CASCADE, related_name="rejections", verbose_name=_("bank charge"))
+    expense = models.ForeignKey(Expense, on_delete=models.CASCADE, related_name="+", verbose_name=_("expense"))
+
+    class Meta:
+        verbose_name = _("rejected match")
+        verbose_name_plural = _("rejected matches")
+        constraints = [models.UniqueConstraint(fields=["charge", "expense"], name="expense_rejection_unique")]
+
+    def __str__(self) -> str:
+        return f"{self.charge_id} ≠ {self.expense_id}"
+
+
+class Settings(UUIDModel):
+    """The expense settings of the business: one row at most; without it, the factory values apply."""
+
+    class Every(models.TextChoices):
+        MONTH = "month", pgettext_lazy("sending period", "Month")
+        QUARTER = "quarter", pgettext_lazy("sending period", "Quarter")
+
+    singleton = models.BooleanField(_("single row"), default=True, editable=False)
+    send_enabled = models.BooleanField(_("send to the accountant"), default=False)
+    send_to = models.JSONField(_("recipient emails"), default=list, blank=True)
+    send_every = models.CharField(_("send every"), max_length=8, choices=Every.choices, default=Every.QUARTER)
+    # Only a period that ends after it goes: set when the sending is turned on or its frequency changes.
+    sending_since = models.DateTimeField(_("sending since"), null=True, blank=True)
+    remind_enabled = models.BooleanField(_("remind of the expenses to pay"), default=False)
+    remind_days = models.PositiveSmallIntegerField(_("days before the due date"), default=3)
+    updated_at = models.DateTimeField(_("updated at"), auto_now=True)
+    updated_by = models.CharField(_("updated by"), max_length=150, blank=True)
+
+    class Meta:
+        verbose_name = _("expense settings")
+        verbose_name_plural = _("expense settings")
+        constraints = [
+            models.UniqueConstraint(fields=["singleton"], name="expense_settings_single_row"),
+            models.CheckConstraint(condition=Q(singleton=True), name="expense_settings_singleton"),
+        ]
+
+    def __str__(self) -> str:
+        return str(_("expense settings"))
+
+
+class PeriodEmail(UUIDModel):
+    """The listing of a period's expenses sent to one of the accountant's emails, and how it ended."""
+
+    class Status(models.TextChoices):
+        QUEUED = "queued", _("Waiting to go")
+        SENDING = "sending", pgettext_lazy("email", "Sending")
+        SENT = "sent", pgettext_lazy("email", "Sent")
+        FAILED = "failed", pgettext_lazy("email", "Not sent")
+
+    class Failure(models.TextChoices):
+        REFUSED = "refused", _("The address takes no mail")
+        UNAVAILABLE = "unavailable", _("The mail server did not answer")
+        NO_REPLY = "no_reply", _("The business has no owner's email for the replies")
+        NOT_BUILT = "not_built", _("The listing could not be made")
+        UNCONFIRMED = "unconfirmed", _("It is not known whether it went")
+
+    period_from = models.DateField(_("period from"))
+    period_to = models.DateField(_("period to"))
+    to_address = models.EmailField(pgettext_lazy("email", "to"))
+    status = models.CharField(_("status"), max_length=8, choices=Status.choices, default=Status.QUEUED)
+    status_at = models.DateTimeField(_("status at"), default=timezone.now)
+    sent_at = models.DateTimeField(pgettext_lazy("email", "sent at"), null=True, blank=True)
+    failure = models.CharField(_("reason"), max_length=20, choices=Failure.choices, blank=True)
+
+    class Meta:
+        verbose_name = _("email to the accountant")
+        verbose_name_plural = _("emails to the accountant")
+        ordering = ["-period_from", "to_address", "id"]
+        indexes = [models.Index(fields=["status", "status_at"], name="expense_period_email_due_idx")]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["period_from", "period_to", "to_address"], name="expense_period_email_once"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.period_from}–{self.period_to} {self.to_address}"

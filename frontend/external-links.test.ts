@@ -8,33 +8,18 @@
 // builds and clicks (a table row's action) hands its click to it in the same function; a
 // `window.open(…, '_blank')` has no such way and is not written. The files still waiting, each with its issue, are
 // listed below; a fixed one leaves the list (the test fails while it stays).
-import { readdirSync, readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-/** The root of the hub: the folders below are relative to it. */
-const HUB_DIR = join(dirname(fileURLToPath(import.meta.url)), '..');
+import { frontendFiles, HUB_DIR } from './__tests__/frontend-files';
 
 /** What the SPA paints: base's frontend and every app's (not the apps' public pages for visitors, never in the app). */
 function sources(): string[] {
-  const roots = [join(HUB_DIR, 'base', 'frontend')];
-  for (const app of readdirSync(join(HUB_DIR, 'apps'), { withFileTypes: true })) {
-    if (app.isDirectory()) roots.push(join(HUB_DIR, 'apps', app.name, 'frontend'));
-  }
-  return roots
-    .flatMap((root) => {
-      try {
-        return readdirSync(root, { recursive: true, encoding: 'utf8' }).map((file) => join(root, file));
-      } catch {
-        return [];
-      }
-    })
+  return frontendFiles()
     .filter((file) => /\.(vue|ts)$/.test(file) && !/\.(test|spec)\.ts$/.test(file) && !/\.d\.ts$/.test(file))
-    .filter((file) => !file.includes(`${join('frontend', 'public')}/`) && !file.includes('__tests__'))
-    .map((file) => relative(HUB_DIR, file))
-    .sort();
+    .filter((file) => !file.includes(`${join('frontend', 'public')}/`) && !file.includes('__tests__'));
 }
 
 /** The one other door out: it opens its own blank tab, synchronously in the click, to fill in once the operation signs

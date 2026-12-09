@@ -359,14 +359,14 @@ action?", what it will do, in which app and with which data, and "Run it" and "C
 behind it). In a dangerous action, each datum on its own line and a box to type what it asks before "Run it".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:4eba2ecda80f -->
+<!-- from WORKBOOK.md sha256:547d7d9461f6 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | The row of how the business is working in grey, grey tiles in "My apps" ("Loading your apps…" for the screen reader), the list in grey, "Loading widgets…" on the board, each panel's figure in grey and "Loading…" in "Activity"; "Loading…" on the PIN pad, "Loading your profile…" and "Loading the devices…". |
 | Empty | "Your apps will show up here. Add the ones your business needs."; with no steps, the list does not show; "Empty panel. Tap ⋮ to add widgets."; a panel without data, "No data"; the bell's panel, "All caught up" and "Nothing needs your attention."; "Nobody has entered from any device yet."; in "Switch user", "Nobody here has a PIN yet: give one in My profile or in Employees.". |
 | Error | Each zone fails on its own: "We couldn't check how your business is working." with "Retry", "Could not load your apps. Reload the page; if it keeps failing, sign in again.", "Could not load what is left to set up" with "Retry", "Could not load the panels" with "Retry", a panel with "Unavailable" (never the figure it had), "Could not load the latest sales" with "Retry" and, in the bell's panel, "Could not load notifications" with "Retry" or, if it already had notices, "Could not refresh the notifications. What you see may be out of date." with the ones from before. In the way in: "Could not load the PIN pad. You can still enter with your account.", "Could not load the profile" with "Retry", "Could not load this device. Check the connection and try again.", "Could not load how the business asks for the PIN. Check the connection and try again." and "Could not load the devices. Check the connection and try again.". In the app on a computer, "Could not change the start on login setting." (BASE-F120). |
-| No permission | A step the person cannot do: no button and "An administrator has to set this up.". A panel or a counter they may not see does not show. In Settings, whoever does not run the business sees "This device" and "PIN pad" with the controls off ("Only an administrator can change how people enter on this device.", "Only an administrator can change whether it asks."), except "Start on login", which belongs to the computer and not to the business, and, instead of the list, "Only an administrator can see and remove the devices.". A screen their role does not open, of an app or of the platform (such as "System"), opened by its address: "No access" (BASE-F118). |
+| No permission | A step the person cannot do: no button and "An administrator has to set this up.". A panel or a counter they may not see does not show. In Settings, whoever does not run the business sees "This device" and "PIN pad" with the controls off ("Only an administrator can change how people enter on this device.", "Only an administrator can change whether it asks."), except "Start on login", which belongs to the computer and not to the business, and, instead of the list, "Only an administrator can see and remove the devices.". A screen their role does not open, of an app or of the platform (such as "System"), opened by its address: "No access" (BASE-F118). What is tried without the permission through another door (the API, the assistant or a screen still open when their role changed) is refused naming the permission by what its switch in the role says, never by its internal name: "You don't have permission to “Take payments”."; one no app names, "You don't have permission to do this.". |
 
 On the Settings · Business screen:
 
@@ -864,7 +864,7 @@ In ERPlora's own business, which has no plan and buys nothing, its owner has nei
 Involved: BASE-F40, BASE-F104, WHATSAPP_INBOX-F13, ACCOUNTS-F29, BASE-F132
 
 ### BASE-F132 Open the Hub on a phone with the side menu's code
-<!-- from WORKBOOK.md sha256:2502fed09265 -->
+<!-- from WORKBOOK.md sha256:f0ed6be5e1ae -->
 Status: done
 Actor: anyone who has entered the business
 Screen: The side menu, "Open on your phone"
@@ -880,10 +880,14 @@ Steps:
   3. With the menu folded to its icons (desktop), only the QR icon stays, which says "Open on your phone" on hover;
      pressing it unfolds the menu.
   4. They scan the code with the phone's camera and this business's address opens in its browser.
+  5. To keep it there, they install it from the browser's menu: in Chrome on Android, "Install app"; in Safari on the
+     iPhone or the iPad, Share → "Add to Home Screen". It stays on the home screen with its icon and the name
+     "ERPlora", and tapping it opens the Hub full screen, without the browser's bar, like an app. That phone does not
+     need the ERPlora app.
 In: the business's address.
-Out: nothing saved.
+Out: nothing saved in the business.
 If it fails: if the code cannot be drawn, the address to type on the phone shows in its place, also over the page when
-the row is tapped.
+the row is tapped. A private window installs nothing: there the Hub works the same, as one more page.
 Involved: BASE-F11
 
 ### BASE-F12 Ask the assistant to go over the setup
@@ -1157,7 +1161,7 @@ If it fails: if another running app needs it, nothing changes; if it cannot be t
 Involved: VERIFACTU-F32, BASE-F24, BASE-F25, BASE-F26
 
 ### BASE-F24 Turn an app back on
-<!-- from WORKBOOK.md sha256:3cde5f49ed20 -->
+<!-- from WORKBOOK.md sha256:6f15b466f3ff -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1181,7 +1185,11 @@ Steps:
   6. If the assistant is asked for something of an app that is off by saying its name, even without saying "app" ("I
      want to manage reservations", "book an appointment"), or if what the assistant searches for to do it names it, it
      says which app does it, what it is for as Apps says it and that it is off, instead of saying it cannot or trying it
-     with something else. To whoever runs the business it shows the card of turning it on from step 4; with the yes, it
+     with something else. If an app that is on, or a section of its menu, has that name too, and that one's longer name
+     is not said whole ("quiero gestionar reservas" with Reservations off and Online booking (Reservas online) on; "what
+     hours do I have set?" with Schedules off, which is also Staff › Schedules), before anything it asks which one,
+     naming both with what each is for and its state; "I want to see the online bookings" goes straight to Online
+     booking. To whoever runs the business it shows the card of turning it on from step 4; with the yes, it
      goes on with what was asked in the same conversation, now with what that app does. To whoever cannot turn apps on
      it says that whoever runs the business turns it on; of a paid one not subscribed to, that it is subscribed to on
      erplora.com, without offering to turn it on; of one being set up or that could not be turned on, its state, as Apps
@@ -1346,7 +1354,7 @@ this business. Upload the file again in a minute to bring its data.".
 Involved: BASE-F22, INVENTORY-F01, INVENTORY-F12, INVENTORY-F26, INVENTORY-F36, VERIFACTU-F01, BASE-F32
 
 ### BASE-F32 Read the import report
-<!-- from WORKBOOK.md sha256:4a07e015da34 -->
+<!-- from WORKBOOK.md sha256:e05edf7562e8 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1358,8 +1366,9 @@ Steps:
      to copy", "Left out", "App off", "Not in this business", "Not chosen", "Being set up" or "Could not be set up".
      "You had it already" shows only when everything the app brings was already in the business; an app it brings
      nothing of, like the ones the template only turns on, says "Nothing to copy". Below, for each part, "12 new rows
-     · 3 were already there · 2 failed" and, of what failed, its name and the reason; each figure goes in the singular
-     with a single row ("1 new row · 1 was already there · 1 failed").
+     · 3 were already there · 2 failed" and, of what failed, its name and the reason, in the language of whoever imports
+     and with the datum as its screen calls it ("Price: Enter a whole number."); each figure goes in the singular with a
+     single row ("1 new row · 1 was already there · 1 failed").
   3. What was left out on purpose shows in "Left out on purpose".
   4. "See the templates" goes back to the catalogue; "Go to Home" leads to the Home.
   5. When the app is ready, its part loads by itself and the report gets up to date without reloading, whether this
@@ -2304,7 +2313,7 @@ inactivity" without its minutes does not reach the card: it goes back to the ass
 Involved: BASE-F55, BASE-F59, BASE-F97, BASE-F98
 
 ### BASE-F68 See the devices someone has entered on
-<!-- from WORKBOOK.md sha256:5963f19589ff -->
+<!-- from WORKBOOK.md sha256:f6341f73bf68 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2314,7 +2323,9 @@ Steps:
   2. A row per device, the last used first: the name the business gave it (or "Unnamed device" and what it is, for
      example Chrome · Android), "The one you are using" on the current one, the mode ("Asks for a PIN" or "Stays open"),
      "In use right now" or "Last used Nov 24, 2026, 10:30 AM", "Its session stays open until Nov 24, 2026, 10:00 PM" and
-     "Last entered: Ana". Never its identifier.
+     "Last entered: Ana", by the name the team knows them by today: their My profile name, else the one on their Staff
+     record, else their account's and, without any, what goes before the @ of their email; also when they named
+     themselves after entering. Never its identifier.
   3. It updates by itself when someone changes, names or removes a device.
 In: the business's devices.
 Out: nothing saved.
@@ -3125,7 +3136,7 @@ says "The answer could not be read aloud. Try again.".
 Involved: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
 ### BASE-F94 Attach a file or dictate by voice
-<!-- from WORKBOOK.md sha256:cba7e856bf8e -->
+<!-- from WORKBOOK.md sha256:d63672d7686f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3162,21 +3173,26 @@ one question add up to 20 MB at most.", "menu.rar cannot be attached: images, PD
 "menu.pdf could not be read.". A file no longer in the conversation is neither loaded, kept nor attached: "There is no file
 «copia.blueprint.zip» attached to this conversation: attach it again.". With the microphone blocked, "Microphone access is blocked. Allow it in
 your browser to dictate."; no voice, "Nothing was heard. Try again closer to the
-microphone."; and if the recognition fails, "The audio could not be transcribed. Try again.".
+microphone."; if the recognition fails, "The audio could not be transcribed. Try again."; and offline, "No connection:
+dictating needs the internet.", without listening.
 Involved: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Read the answer: text, lists, tables and links
-<!-- from WORKBOOK.md sha256:a3d37589da50 -->
+<!-- from WORKBOOK.md sha256:ee5776b31a7a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:
-  1. The answer is painted with its format: bold, italics, code, headings, bulleted or numbered lists and tables.
-  2. A table fits in the bubble: its cells break the text instead of widening the panel, also on a phone.
+  1. The answer is painted with its format: bold, italics, code, headings, bulleted or numbered lists, tables, quotes
+     (a warning set apart by a bar at its side) and lines that part two pieces.
+  2. A table fits in the bubble without widening the panel, also on a phone and beside a tablet's screen: the running
+     text of a cell (a note, a description) breaks over several lines, and so does a long word, with a hyphen where
+     the browser knows the language; a label (a name, an amount, a date) reads with its words whole. A table with so
+     many columns that it still does not fit scrolls sideways inside its own box; the panel, never.
   3. A link is read by its text, without brackets nor address. It can only be tapped if it leads to a screen of this
      business (BASE-F96); any other address, from outside or made up, stays as text.
-  4. What the panel does not understand (code blocks, images, quotes) stays as plain text. The person's message
-     always shows just as they wrote it.
+  4. What the panel does not understand (code blocks, images) stays as plain text. The person's message always shows
+     just as they wrote it.
 In: the assistant's text.
 Out: nothing; it is only painted. The panel never paints HTML that comes in an answer.
 If it fails: a badly written answer reads as text: it is never lost nor breaks the panel.
@@ -3872,12 +3888,12 @@ Involved: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BA
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F138 Download a list in Excel, PDF or CSV
-<!-- from WORKBOOK.md sha256:042fcf15fa5a -->
+<!-- from WORKBOOK.md sha256:c6b321c6be6a -->
 Status: done
 Actor: anyone of the business who can see that list
 Screen: the lists of the apps (Sales, Invoices, Customers, Products, Categories, Cash register, the email and WhatsApp
-inboxes, Reports…) and the platform's (in Employees, Staff, Roles and Approvals; in System, the failed events and the
-event log), on their table's toolbar
+inboxes, Automations, Reports…) and the platform's (in Employees, Staff, Roles and Approvals; in System, the failed
+events and the event log), on their table's toolbar
 Steps:
   1. In the list, with the search, the filters and the order they want, tap **Download** (the download icon; on a phone,
      inside the toolbar's "⋮" menu, "List actions").
@@ -3889,17 +3905,19 @@ Steps:
      same filters, in the list's order.
   4. In the **Excel**, amounts are figures with the format of the business's currency and dates and times are dates, on
      the business's clock, which the sheet shows in its language; the first row, with the headers, stays fixed.
-  5. The **PDF** carries at the top the list's name, when it was downloaded, the filters set and the search; the table's
-     header repeats on every page and, with many columns, the page is landscape. Figures, amounts and dates are written
-     as their language writes them.
+  5. The **PDF** carries at the top the list's name, when it was downloaded, the filters set and the search; each filter
+     says what was chosen as the list says it (the person or the customer, by their name); the table's header repeats on
+     every page and, with many columns, the page is landscape. Figures, amounts and dates are written as their language
+     writes them.
   6. The **CSV** carries the mark for Excel to read accents correctly, amounts in units of their currency with a decimal
      point (12.50) and dates as `2026-12-08 10:30`, on the business's clock.
   7. In a list with its own export, that format is its own, for whoever may export it: the Excel of Invoices is the
      accountant's (INVOICE-F24), the CSV of Products, Categories, Customers and Attendance is the one they already
      gave (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), the one their import reads back, and that of Approvals is the
      record's own (BASE-F85).
-  8. The file is named after the list and the day ("Sales-2026-12-08.xlsx") and is saved like any download
-     (BASE-F112).
+  8. The file is named after the list and the day ("Sales-2026-12-08.xlsx"); in Employees and System, after its tab,
+     which is the name the table carries above it: "Staff", "Roles", "Approvals", "Failed events" or "Event log"
+     ("Roles-2026-12-08.xlsx"). It is saved like any download (BASE-F112).
 In: the list with its search, its filters and its order, and the chosen format.
 Out: the downloaded file. Nothing of the business changes. A text a spreadsheet would run as a formula ("=…", "+…")
 comes out as text.

@@ -1,5 +1,5 @@
 """The tools the page open in the browser offers the assistant (``page_tools`` of a turn): the model is offered them
-after the Hub's own, and the page does their calls, never the Hub.
+after the Hub's reads and the writes it searched for, and the page does their calls, never the Hub.
 """
 
 import json
@@ -55,6 +55,18 @@ def names(plan):
     return [tool["name"] for tool in plan["tools"]]
 
 
+def reads(tools):
+    """The Hub's reads among a turn's ``tools``, in their order."""
+    kinds = {shared.tool_name(op.name): op.kind for op in registry.values()}
+    return [tool for tool in tools if kinds.get(tool["name"]) == "query"]
+
+
+def searched(query, call_id="s1"):
+    """The model's search of the person's tools for ``query`` (``base.assistant.find_tools``), already answered."""
+    search = call(assistant.relevance.FIND_TOOLS, {"query": query}, call_id)
+    return [asked(search), {"role": "tool", "tool_call_id": call_id, "content": "{}"}]
+
+
 @pytest.fixture
 def at_one_moment(monkeypatch):
     """Every turn of the test tells the model the same time of the business."""
@@ -66,10 +78,34 @@ def at_one_moment(monkeypatch):
 
 
 @pytest.mark.parametrize("permissions", [MANAGER, EMPLOYEE])
-def test_the_pages_tools_come_after_the_hubs_own_in_their_order_whatever_the_role(permissions):
+def test_the_pages_tools_come_after_the_hubs_reads_in_their_order_whatever_the_role(permissions):
     hubs = run("base.assistant.turn", permissions, messages=[ASK])["tools"]
     plan = run("base.assistant.turn", permissions, messages=[ASK], page_tools=[PROPOSE, HIGHLIGHT])
-    assert plan["tools"] == [*hubs, {"type": "function", **PROPOSE}, {"type": "function", **HIGHLIGHT}]
+    assert plan["tools"] == [*reads(hubs), {"type": "function", **PROPOSE}, {"type": "function", **HIGHLIGHT}]
+
+
+def test_a_write_the_persons_words_name_is_not_offered_beside_them():
+    # What is asked with a screen open is for that screen, even when a write of the Hub is named the same.
+    alone = names(run("base.assistant.turn", messages=[ASK]))
+    beside = names(run("base.assistant.turn", messages=[ASK], page_tools=[PROPOSE]))
+    assert ("demo__item__create" in alone, "demo__item__create" in beside) == (True, False)
+
+
+def test_beside_them_the_actions_a_role_does_not_allow_are_only_the_ones_the_model_searched_for():
+    header = assistant.not_theirs.HEADER
+    alone = run("base.assistant.turn", EMPLOYEE, messages=[ASK])["instructions"]
+    beside = run("base.assistant.turn", EMPLOYEE, messages=[ASK], page_tools=[PROPOSE])["instructions"]
+    messages = [ASK, *searched("create an item")]
+    after_search = run("base.assistant.turn", EMPLOYEE, messages=messages, page_tools=[PROPOSE])["instructions"]
+    assert (header in alone, header in beside, header in after_search) == (True, False, True)
+
+
+def test_a_write_the_model_searched_for_is_offered_beside_them():
+    # Asked expressly to do it elsewhere, the model looks for the tool that does it, and the next round offers it.
+    messages = [ASK, *searched("create an item")]
+    plan = run("base.assistant.turn", messages=messages, page_tools=[PROPOSE])
+    assert names(plan)[-1] == PROPOSE["name"]
+    assert "demo__item__create" in names(plan)
 
 
 def test_the_round_that_answers_a_card_offers_them_too():
@@ -82,7 +118,14 @@ def test_the_round_that_answers_a_card_offers_them_too():
 def test_the_model_hears_what_they_are_for_and_the_language_rule_stays_last():
     text = run("base.assistant.turn", messages=[ASK], page_tools=[PROPOSE, HIGHLIGHT])["instructions"]
     (line,) = [paragraph for paragraph in text.split("\n\n") if "`invoice_sheet_propose`" in paragraph]
-    assert "`highlight`" in line
+    assert line == (
+        "The person has a screen open that offers you its own tools: `invoice_sheet_propose`, `highlight`. Do with "
+        "them what they ask of that screen: they leave it there for the person and save nothing. What they ask to add "
+        "or change while it is open goes on that screen, even when it is named like something kept elsewhere (a "
+        "service, a product, a customer, a sale). Never call, for that, a tool that creates or changes what is "
+        "already saved: only when they expressly ask you to create or change it elsewhere («create the service in "
+        "Services», «open a sale»), look for the tool that does it."
+    )
     assert text.endswith(assistant.prompt.language_rule("es"))
 
 
@@ -102,8 +145,10 @@ def test_a_tool_an_app_offers_alone_is_with_the_pages_own_all_the_turn_offers(hi
     assert plan["instructions"].endswith(assistant.prompt.language_rule("es"))
 
 
-def test_without_it_the_page_s_tools_come_after_the_hubs_own_as_ever(highlight_alone):
-    assert "demo__item__create" in names(run("base.assistant.turn", messages=[ASK], page_tools=[PROPOSE]))
+def test_without_it_the_page_s_tools_come_after_the_hubs_reads(highlight_alone):
+    hubs = run("base.assistant.turn", messages=[ASK])["tools"]
+    plan = run("base.assistant.turn", messages=[ASK], page_tools=[PROPOSE])
+    assert reads(hubs) and plan["tools"] == [*reads(hubs), {"type": "function", **PROPOSE}]
 
 
 def test_its_last_round_offers_none_and_says_it_is_the_last(highlight_alone):
@@ -141,12 +186,14 @@ def test_without_them_what_goes_to_erplora_has_nothing_of_theirs(client, make_us
     assert without.raw == empty.raw
     assert sorted(without.body) == ["hub", "instructions", "messages", "tools"]
     assert [tool["name"] for tool in without.body["tools"] if "__" not in tool["name"]] == []
-    # What they add is one tool at the end and one paragraph of the instructions: without both, it is the same body.
+    # They add one tool at the end and one paragraph of the instructions, and leave out the Hub's writes: without
+    # those, it is the same body.
     paragraphs = offering.body["instructions"].split("\n\n")
     kept = [paragraph for paragraph in paragraphs if PROPOSE["name"] not in paragraph]
     assert len(paragraphs) - len(kept) == 1
+    assert reads(without.body["tools"]) != without.body["tools"]
     as_before = {**offering.body, "instructions": "\n\n".join(kept), "tools": offering.body["tools"][:-1]}
-    assert as_before == without.body
+    assert as_before == {**without.body, "tools": reads(without.body["tools"])}
 
 
 # ── The page does their calls ────────────────────────────────────────────────────────────────────────────────────
@@ -197,7 +244,10 @@ def test_asking_the_page_is_no_write_that_closes_what_was_asked():
         {"role": "assistant", "content": "¿Algo más?"},
         {"role": "user", "content": "no, gracias"},
     ]
-    assert "demo__item__create" in names(run("base.assistant.turn", messages=messages, page_tools=[PROPOSE]))
+    # The words of what was asked still rank: the reads they bring are offered beside the page's tools.
+    asked_reads = reads(run("base.assistant.turn", messages=[ASK])["tools"])
+    assert "demo__item__list" in [tool["name"] for tool in asked_reads]
+    assert reads(run("base.assistant.turn", messages=messages, page_tools=[PROPOSE])["tools"]) == asked_reads
 
 
 # ── What a page may offer ────────────────────────────────────────────────────────────────────────────────────────

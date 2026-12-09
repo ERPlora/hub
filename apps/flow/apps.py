@@ -6,6 +6,7 @@ condition that ends it quietly when not met, and waits.
 """
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.meta import Category, Help, LiveAppConfig, Nav
 
 #: The actor prefix of what a run does (``flow_run:<id>``): the outbox keeps it, the loop guard reads it.
@@ -48,6 +49,14 @@ class FlowConfig(LiveAppConfig):
     # the loop guard follows a chain through that app too (FLOW-F21).
     carried_actors = [RUN_ACTOR]
     default_auto_field = "django.db.models.BigAutoField"
+    # The state of an automation as its row says it: what the assistant reads beside the code of its `state`.
+    choices = {
+        "state": (
+            ("active", pgettext_lazy("automation state", "Active")),
+            ("paused", pgettext_lazy("automation state", "Paused")),
+            ("unfinished", pgettext_lazy("automation state", "Unfinished")),
+        )
+    }
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). An automation (flow.flow), its steps and
     # the question it waits on (flow.question) are named by their phrases and never by the word: «automatización» shares
     # its stem with «automático» («la respuesta automática»), «pasos» with «pasó» («¿qué pasó con…?», so no «qué paso»

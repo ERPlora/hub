@@ -1,5 +1,5 @@
 ## What it is for and who it is for
-<!-- from WORKBOOK.md sha256:6bc0ff6805ea -->
+<!-- from WORKBOOK.md sha256:2b332e4cb1e5 -->
 
 Expenses keeps what the business **receives** from its suppliers: the **invoices** (electricity, goods,
 the accountant) and the **receipts** (fuel, the hardware shop). Drop the PDF or take a photo; the
@@ -15,6 +15,9 @@ for past periods, and always by each document's issue date.
 - The same document twice, or the same invoice in another photo, shows as a **warning**, never as a
   block: the person decides.
 - Documents are kept as they are and are also seen in **Files**, in the "Expenses" folder.
+- In **Statements** you upload the statement you download from your bank and see which **charges** have no
+  invoice: each charge is matched with an uploaded expense of the same amount and a nearby date, and what
+  does not match is justified by uploading its invoice or marking that it needs none.
 
 Who uses it:
 
@@ -22,9 +25,11 @@ Who uses it:
   unconfirmed expenses, change suppliers and see the balance.
 - The **accountant** sees the expenses, the suppliers and the balance, without changing anything.
 - The **employee** does not see it.
+- Only the **owner** and the **administrator** see **Statements**: a statement carries more than the expenses
+  (payroll, transfers to people), so neither the manager nor the accountant get it.
 
 ## Reference adopted
-<!-- from WORKBOOK.md sha256:b2050847f4a8 -->
+<!-- from WORKBOOK.md sha256:efdbb4b84261 -->
 
 It is the expenses app with a review queue of Holded, Quipu, QuickBooks, Xero and Odoo: the document is
 dropped, the AI reading proposes the data and the person checks them in a queue before they count. The
@@ -39,6 +44,12 @@ of each VAT rate, and the total. The categories are the expense subgroups of the
 accounts (60 and 62), the ones accountants use: Goods and materials, Utilities, Rent, Professional
 services, Repairs and maintenance, Insurance, Advertising, Transport, Bank fees and Other.
 
+Comparing with the bank is how Xero, Odoo, Sage and Declarando do it when there is no connection to the
+bank: the statement is uploaded as a file. The matching is QuickBooks's: the same amount and the expense's
+date between 90 days before and 20 after the charge, one to one, with the description to break a tie, as
+Holded and Quipu do. What does not match stays in sight to upload its invoice or leave it out ("no invoice
+needed"), and "Not this one" undoes a wrong match.
+
 ## Before you start
 <!-- from WORKBOOK.md sha256:d0597da0b7df -->
 
@@ -49,11 +60,11 @@ services, Repairs and maintenance, Insurance, Advertising, Transport, Bank fees 
 - Documents count in the **plan's space**, like those of Files, with a limit of 25 MB per file.
 
 ## Screens
-<!-- from WORKBOOK.md sha256:54d79e92ea2d -->
+<!-- from WORKBOOK.md sha256:eeca187c0502 -->
 
 Expenses opens from **"My apps"** on its **Dashboard**. Its screens are the tabs at the bottom, as in the
-other apps: Dashboard, Expenses and Suppliers; the review of an expense opens from the list. The Dashboard is
-the app's report, with the balance in it.
+other apps: Dashboard, Expenses, Suppliers, Statements and Settings (this one, only for whoever may change the
+settings); the review of an expense opens from the list. The Dashboard is the app's report, with the balance in it.
 
 ### Dashboard
 <!-- from WORKBOOK.md sha256:062d5dfa3e42 -->
@@ -74,7 +85,7 @@ or a due date, its expense. The expenses by month, the latest to review and the 
 that opens the list with all of them.
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:c6013ae9e06c -->
+<!-- from WORKBOOK.md sha256:a12c8b08b932 -->
 The list of what was received, newest first: Supplier, Register, Number, Date, Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
 Number, Date, Total, Status and Payment sort the whole list when their header is tapped; while a
@@ -87,23 +98,52 @@ receipt), category, payment, supplier and "No invoice data". Icon buttons to **u
 images) and to **take a photo**. On a computer, files can also be dragged and dropped anywhere on the screen: while they are
 dragged, the whole screen darkens as behind a window and a card in the middle shows an icon, "Drop your invoices and
 receipts here" and the formats; on a phone or a tablet there is no dragging. With no expenses, the list invites to drop them or to use the upload button. An expense that may be a duplicate carries the mark "Possible
-duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review.
+duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review;
+after uploading a single document, its review opens by itself.
 
 ### Expense review
-<!-- from WORKBOOK.md sha256:41209b5c4621 -->
+<!-- from WORKBOOK.md sha256:b67bd38884ea -->
 The document on one side and the form on the other (on a phone, the document folded on top). Fields:
 Kind ("Invoice" or "Receipt"), Supplier (name and tax ID), Number, Date, one row per VAT rate (Base,
 Rate and VAT), Withholding (rate and amount), Total, Category, Payment ("Paid" or "Pending" and Due
 date). With VAT rows, the total is worked out by the program: the sum of bases and VAT less the
-withholding. If the reading could not be done, the reason shows on top and the form stays empty to
+withholding. While the
+document is being read, it is already in view and the data show in grey with "This expense is still being
+read"; when the reading ends, the form fills in by itself, without reloading. If the reading could not be done, the reason shows on top and the form stays empty to
 fill in by hand. If it may be a duplicate, the warning shows on top with the expenses it matches.
 Actions: "Confirm", "Discard" (only unconfirmed), "Mark as paid", "Read again" (if the assistant did not
-answer or the messages ran out) and opening the document.
+answer or the messages ran out) and opening the document. If the expense goes with a charge of the bank statement,
+"Payment seen in the statement" shows under the form with the charge's date and description.
 
 ### Suppliers
 <!-- from WORKBOOK.md sha256:76fb1fa5457f -->
 The list of suppliers (name, tax ID and how many expenses they have, each column sorting it) and their card, where the name and
 the tax ID are changed. A supplier is born when its first expense is confirmed.
+
+### Statements
+<!-- from WORKBOOK.md sha256:7277213f0314 -->
+Two lists chosen at the top, "Charges" and "Statements", with an icon button to **upload a statement**
+(Excel, CSV, PDF or photo); on the computer, the statement can also be dragged and dropped anywhere on the screen.
+
+- **Charges**: what went out in the statements uploaded, newest first: Date, Description, Amount, Status
+  ("No invoice", "With invoice" or "No invoice needed"), Invoice (the supplier and the number of the
+  expense it matches) and Statement. It opens on "No invoice"; search by description and filters of
+  status, statement and dates. Date, Description and Amount sort it. On the phone the description and the
+  amount stay in sight. Icon actions: on a charge without invoice, **upload the invoice** and **no invoice
+  needed**; on one with an invoice, **Not this one**, and its invoice opens the expense; on one that
+  needs none, **invoice needed**.
+- **Statements**: the statements uploaded, last first: Name, Uploaded, Period (the date of the first
+  charge and of the last), Charges (how many it had) and Status ("Reading", "Read" or "Not read", with its reason). Tapping one opens its charges; the icon action
+  **delete** removes it with its charges.
+
+### Settings
+<!-- from WORKBOOK.md sha256:ea422fc3c7e7 -->
+Two sections, side by side when they fit, with a single "Save":
+- **Sending to the accountant**: "Send the expenses of each period", "Recipient emails" (one or more, separated
+  by commas) and "Every" (month or quarter). Below, the next sending with its period and the last one made: to
+  how many emails it went and, if one did not go, why.
+- **Payment reminders**: "Remind me of the expenses to pay" and "Days before the due date". Below, how many
+  expenses are overdue now and how many fall due within that time.
 
 ### On the Home
 <!-- from WORKBOOK.md sha256:163e9b9f400c -->
@@ -116,21 +156,22 @@ Each document is named `<date> <supplier> <number>` and carries "Open the expens
 only seen and downloaded: renaming, moving or deleting them is done from the expense.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:ad7c6ad3ff4e -->
+<!-- from WORKBOOK.md sha256:97d1ec42aa00 -->
 
 | State | What the person sees |
 |---|---|
-| Loading | "Loading…" in the list and the suppliers; on the Dashboard, each figure, the chart and each list are painted in grey until they arrive, and on changing the period the previous one's figures never show; in the review, the document and the form are painted as they arrive. |
-| Reading | The expense shows in the list with "Reading" and updates by itself, without reloading, when the reading ends. |
+| Loading | "Loading…" in the list, the suppliers and Settings; on the Dashboard, each figure, the chart and each list are painted in grey until they arrive, and on changing the period the previous one's figures never show; in the review, the document and the form are painted as they arrive. |
+| Reading | The expense shows in the list with "Reading" and updates by itself, without reloading, when the reading ends. In the review, the document is in view and the data show in grey until it ends; then the form fills in by itself. |
 | Empty | In a period without expenses, "No expenses in this period"; in "All dates", "No expenses yet"; both with upload and take a photo. With a search or a filter, "No results". On the Dashboard, the figures of a period with nothing show zeros; without confirmed expenses, the categories and the suppliers say "No confirmed expenses in this period"; without due dates, "No upcoming due dates", and with nothing to review, "Nothing left to review". |
-| Error | "The expenses could not be loaded" with the reason and "Retry"; a failure never shows as an empty list. On the Dashboard, "The balance could not be loaded" with the reason and "Retry"; the figure or the block that could not be loaded says so with "Retry", without covering the others. |
+| Error | "The expenses could not be loaded" with the reason and "Retry"; a failure never shows as an empty list. On the Dashboard, "The balance could not be loaded" with the reason and "Retry"; the figure or the block that could not be loaded says so with "Retry", without covering the others. In Settings, "The settings could not be loaded" with the reason and "Retry". In Statements, "The charges could not be loaded" or "The statements could not be loaded", with the reason and "Retry". |
+| Statements empty | Without statements, "You have not uploaded any statement yet", with upload; with statements and no charge without invoice, "No invoice is missing"; with a search or a filter, "No results". |
 | Reading not done | The reason, in view in the review: the month's assistant messages are used up, the document could not be read, it is too large to read or the assistant did not answer. The expense stays "To review" to fill in by hand. |
 | No invoice data | The reading ended without a failure but read no datum: the review says "We could not find invoice data in this document." and "You can fill it in by hand.". The expense stays "To review" and in the list carries the mark "No invoice data". |
 | App inactive | "This app is not active in this business". |
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "You do not have permission to see business figures" and "The balance is hidden, not zero." instead of the period, the figures, the chart and the breakdowns, never zeros, and still sees "To review", "No invoice data" and the latest to review. |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:690d43621d6a -->
+<!-- from WORKBOOK.md sha256:f0501f39fe47 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -151,9 +192,19 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F15 | Ask the assistant about the expenses and the balance | done |
 | EXPENSE-F16 | Pick up a reading left half-way | done |
 | EXPENSE-F17 | Read a document again | done |
+| EXPENSE-F18 | Send the expenses to the accountant every month or every quarter | done |
+| EXPENSE-F19 | Remind of the expenses to pay | done |
+| EXPENSE-F20 | Upload the bank statement in Excel or CSV | done |
+| EXPENSE-F21 | See the bank charges and the ones without invoice | done |
+| EXPENSE-F22 | Match the charges with the expenses | done |
+| EXPENSE-F23 | Upload the invoice of a charge | done |
+| EXPENSE-F24 | Mark that a charge needs no invoice | done |
+| EXPENSE-F25 | Let go of a wrongly matched expense | done |
+| EXPENSE-F26 | Delete a statement | done |
+| EXPENSE-F27 | Read a statement in PDF or a photo | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
-<!-- from WORKBOOK.md sha256:5cb0228d8a63 -->
+<!-- from WORKBOOK.md sha256:512d08c7e1c0 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expenses
@@ -163,31 +214,36 @@ Steps:
    window or Escape is pressed, nothing is uploaded.
 2. The list moves to "All dates", with no search or filters, because a document not read yet has no
    date, and each file shows at once on top as an expense "Reading".
-3. The reading goes on apart (EXPENSE-F03): the person can keep working or upload more.
+3. With a single file, as soon as it is uploaded its review opens (EXPENSE-F04): the document in view and
+   the data in grey while it is read, which fill in by themselves when the reading ends. With several, they
+   stay in the list and each one is reviewed from it.
+4. The reading goes on apart (EXPENSE-F03): the person can keep working or upload more.
 In: the files, up to 25 MB each.
 Out: one expense "Reading" per file, with the document kept as it is; Expenses announces each one
 (`expense.expense.uploaded`). A file identical to one already uploaded (the same content, whatever its
-name) makes no other expense and spends no reading: the one that exists is shown. Two different files
-with the same name are two expenses.
+name) makes no other expense and spends no reading: "That file was already uploaded" and, if it was the
+only one, the expense that exists opens; in a batch, the notice carries "Open expense". Two different
+files with the same name are two expenses.
 If it fails: a file over 25 MB, "That file weighs more than 25 MB"; with no space left in the plan,
 "There is no space left for that file", with the plan's space; in both cases nothing of that file is
-kept and the others go on.
-Involved: EXPENSE-F03, EXPENSE-F05, BASE-F40
+kept and the others go on. If it was the only one, no review opens: the failure stays in the list with
+"Retry".
+Involved: EXPENSE-F03, EXPENSE-F04, EXPENSE-F05, BASE-F40
 
 ### EXPENSE-F02 Take a photo of an invoice or a receipt
-<!-- from WORKBOOK.md sha256:f9fb17c7bc46 -->
+<!-- from WORKBOOK.md sha256:780fa9657325 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expenses
 Steps:
 1. In **Expenses**, on the tablet or the phone, tap the camera button: the device's camera opens.
-2. Take the photo and accept it: it uploads as in EXPENSE-F01 and stays "Reading".
-3. Repeat for the next document or go back to the list.
+2. Take the photo and accept it: it uploads as in EXPENSE-F01 and its review opens while it is read.
+3. For the next document, go back to the list and repeat.
 In: the photo, as the device takes it.
 Out: the same as EXPENSE-F01. The photo is kept as it is; to be read it is sent smaller.
 If it fails: the same as EXPENSE-F01; without camera permission, the device says so and a photo
 already taken can be picked.
-Involved: EXPENSE-F01, EXPENSE-F03
+Involved: EXPENSE-F01, EXPENSE-F03, EXPENSE-F04
 
 ### EXPENSE-F03 Read the document and propose its data
 <!-- from WORKBOOK.md sha256:41afce81f821 -->
@@ -222,12 +278,14 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:ce688ef5377c -->
+<!-- from WORKBOOK.md sha256:18f2180b2b6e -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
-1. In **Expenses**, tap an expense "To review": it opens with the document beside the form.
+1. In **Expenses**, tap an expense "To review": it opens with the document beside the form. After
+   uploading a single document it opens by itself (EXPENSE-F01), and the form fills in as soon as the
+   reading ends.
 2. Check what was proposed against the document and correct what is needed. In a VAT row, the VAT is
    worked out from the base and the rate (at 0 %, 0) as long as it is not typed by hand.
 3. Tap "Confirm". The expense gets its register number, the next of the year, and counts in the
@@ -243,7 +301,7 @@ supplier, the date and the total (or the VAT rows) are always needed; for an inv
 supplier's tax ID, the number and at least one VAT row: with none, under "VAT rates" it says "Add at
 least one VAT line. If the invoice has no VAT, use 0%.". If it may be a duplicate, the warning of
 EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
-Involved: EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
+Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decide on a possible duplicate
 <!-- from WORKBOOK.md sha256:ea1da37e40ca -->
@@ -311,7 +369,7 @@ shows under its field and nothing is saved.
 Involved: EXPENSE-F04, EXPENSE-F14
 
 ### EXPENSE-F09 Mark an expense as paid
-<!-- from WORKBOOK.md sha256:ad65b02c56ab -->
+<!-- from WORKBOOK.md sha256:d52473582090 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expenses, Expense review
@@ -319,8 +377,8 @@ Steps:
 1. In the list or in the review of a pending expense, tap the paid button.
 2. The expense becomes "Paid" and no longer counts as pending payment.
 In: an unpaid expense.
-Out: the paid expense; Expenses announces it (`expense.expense.paid`). Marking again one already paid
-changes nothing. To leave it pending again, the expense is corrected (EXPENSE-F08).
+Out: the paid expense; Expenses announces it (`expense.expense.paid`). An expense matched with a charge of the bank
+statement is already paid by itself (EXPENSE-F22). Marking again one already paid changes nothing. To leave it pending again, the expense is corrected (EXPENSE-F08).
 If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
@@ -464,11 +522,205 @@ If it fails: with another reason (a document that cannot be read), "This documen
 fill in the expense by hand".
 Involved: EXPENSE-F03, EXPENSE-F06
 
+### EXPENSE-F18 Send the expenses to the accountant every month or every quarter
+<!-- from WORKBOOK.md sha256:e80c71deaa76 -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Settings
+Steps:
+1. In Settings, turn on "Send the expenses of each period", write the recipient emails separated by
+   commas and choose "Every": month or quarter.
+2. Tap "Save".
+3. On the 1st of each month or of each quarter, each email receives the Excel listing of the confirmed
+   expenses of the period that has just ended, by issue date, the same one downloaded from the list.
+   Replies go to the owner's email.
+4. Settings says when the next sending is and of which period, and the last one made: to how many
+   emails it went and, if one did not go, why.
+In: one or more emails and the frequency.
+Out: the settings saved; Expenses announces it (`expense.settings.updated`). Each period goes once to
+each email, and the first to go is the one that ends after the sending is turned on or the frequency
+changed. Turned off, no more go.
+If it fails: an email that is not valid: "Enter a valid email address." under the field; turning it on
+without any email: "Write at least one email.". A sending that does not go stays in Settings with its
+reason (the email takes no mail, the mail server did not answer, the business has no owner's email for the
+replies) and is not sent again by itself.
+Involved: EXPENSE-F10, BASE-F138
+
+### EXPENSE-F19 Remind of the expenses to pay
+<!-- from WORKBOOK.md sha256:8a3219cea084 -->
+Status: done
+Actor: owner, administrator, manager
+Screen: Settings
+Steps:
+1. In Settings, turn on "Remind me of the expenses to pay" and write how many days before the due date
+   you want the reminder.
+2. Tap "Save".
+3. While there are unpaid confirmed expenses falling due within that time or already overdue, the bell
+   says how many there are, and its button opens the list of the expenses pending payment.
+4. On marking them as paid, the reminder goes down by itself.
+In: the days before the due date (with 0, only those due today or already overdue).
+Out: the settings saved; Expenses announces it (`expense.settings.updated`). The reminder is seen by
+whoever may manage the expenses.
+If it fails: a number that is not whole or is negative, its reason under the field.
+Involved: EXPENSE-F09, EXPENSE-F10
+
+### EXPENSE-F20 Upload the bank statement in Excel or CSV
+<!-- from WORKBOOK.md sha256:2ed26211079e -->
+Status: done
+Actor: owner, administrator
+Screen: Statements
+Steps:
+1. Download the account's statement from the bank in Excel (`.xlsx`) or CSV.
+2. In **Statements**, drop it on the screen or press the upload button and choose it. The file is read on the
+   device, without sending it whole or spending assistant messages.
+3. "Import statement" shows the columns recognised (Date, Description and Amount, or Charge if the bank
+   splits charges and credits) and how many charges come out and of which dates. Change a column if it is
+   not the right one.
+4. Press "Import": the charges enter the list and are matched with the expenses (EXPENSE-F22).
+In: the statement, with a header row; the rows before the header (the holder, the account) do not count.
+Dates like `31/12/2026` or `2026-12-31` and amounts like `-1.234,56` or `-1234.56`.
+Out: the statement with its **charges**, the rows with a negative amount (or with an amount in the
+charges column), each one positive; the income is not kept. A charge already there (the same date,
+description and amount, counted by times) is not repeated. "N charges added" shows and, if some were
+there already, how many. Expenses announces it (`expense.statement.imported`).
+If it fails: an old `.xls`, "This Excel is in the old format (.xls): open it and save it as .xlsx or
+download the statement in CSV"; a file that cannot be read, "The statement could not be read"; without a
+date or an amount column, or without any charge, "No charges with these columns" and nothing is imported;
+with every charge uploaded already, "Every charge of this statement was there already" and the statement
+is not kept.
+Involved: EXPENSE-F21, EXPENSE-F22
+
+### EXPENSE-F21 See the bank charges and the ones without invoice
+<!-- from WORKBOOK.md sha256:77f50ba08e24 -->
+Status: done
+Actor: owner, administrator
+Screen: Statements
+Steps:
+1. Open **Statements**: the list of the charges without invoice, newest first.
+2. Change the status to see the ones with an invoice, the ones that need none or all; filter by statement
+   or dates, or search by description.
+3. On a charge with an invoice, tap its invoice to open the expense.
+4. In **Statements**, tap a statement to see its charges.
+In: the charges of the statements uploaded.
+Out: nothing kept.
+If it fails: "The charges could not be loaded" with the reason and "Retry".
+Involved: EXPENSE-F20, EXPENSE-F23, EXPENSE-F24, EXPENSE-F25
+
+### EXPENSE-F22 Match the charges with the expenses
+<!-- from WORKBOOK.md sha256:514b1099beaa -->
+Status: done
+Actor: the system
+Screen: none (it shows in Statements)
+Steps:
+1. When a statement is imported, and each time an expense is read, corrected, confirmed or discarded,
+   each charge without invoice looks for an expense with the same amount and the issue date between 90
+   days before and 20 days after the charge.
+2. The expenses to review and the confirmed ones that do not go with another charge already count; an
+   expense goes with one charge only.
+3. If there are several, the one with the supplier's name in the description wins and, after it, the one
+   with the nearest date. The charges are matched from the oldest to the newest.
+In: the charges without invoice and the expenses.
+Out: the charges matched become "With invoice"; Expenses announces each one (`expense.charge.updated`).
+Their expense becomes "Paid" if it was not yet, because the charge says the money went out already
+(`expense.expense.paid`), and its review shows the charge's date and description. An expense discarded lets go of its
+charge, which looks again.
+If it fails: nothing is matched twice; a charge that does not match stays "No invoice". An expense
+rejected with "Not this one" (EXPENSE-F25) never goes back to that charge.
+Involved: EXPENSE-F20, EXPENSE-F25
+
+### EXPENSE-F23 Upload the invoice of a charge
+<!-- from WORKBOOK.md sha256:937cd9c30a7e -->
+Status: done
+Actor: owner, administrator
+Screen: Statements
+Steps:
+1. On a charge without invoice, press the upload-the-invoice button and choose the PDF or the photo.
+2. The document enters Expenses as in EXPENSE-F01, "Reading", and the charge becomes "With invoice" with
+   that expense.
+3. Review and confirm the expense as always (EXPENSE-F04).
+In: a charge without invoice and the document, of up to 25 MB.
+Out: the expense "Reading" tied to the charge and "Paid", as in EXPENSE-F22; Expenses announces it
+(`expense.expense.uploaded` and `expense.charge.updated`). If the document was uploaded already, that expense is tied.
+If it fails: the same as EXPENSE-F01; if the document is that of an expense that already goes with
+another charge, "That invoice already goes with another charge" and it is not tied.
+Involved: EXPENSE-F01, EXPENSE-F04
+
+### EXPENSE-F24 Mark that a charge needs no invoice
+<!-- from WORKBOOK.md sha256:cfe399c87aa5 -->
+Status: done
+Actor: owner, administrator
+Screen: Statements
+Steps:
+1. On a charge without invoice that carries none (a bank fee, a tax, a payroll, a transfer), press the
+   no-invoice-needed button: it becomes "No invoice needed".
+2. To undo it, on that charge press the invoice-needed button: it goes back to "No invoice" and looks for
+   a match.
+In: a charge.
+Out: the charge marked or unmarked; Expenses announces it (`expense.charge.updated`). A charge that needs no invoice
+touches no expense.
+If it fails: a charge that no longer exists, "This charge no longer exists".
+Involved: EXPENSE-F21, EXPENSE-F22
+
+### EXPENSE-F25 Let go of a wrongly matched expense
+<!-- from WORKBOOK.md sha256:088059a095de -->
+Status: done
+Actor: owner, administrator
+Screen: Statements
+Steps:
+1. On a charge with an invoice whose expense is not its own, press the Not-this-one button.
+2. The charge lets go of that expense, which is never offered to it again, and looks for another
+   (EXPENSE-F22); if there is none, it stays "No invoice".
+In: a charge with an invoice.
+Out: the charge without that expense; the expense stays in Expenses and goes back to "Pending" if the matching was
+what marked it as paid (one the person had marked stays "Paid"); Expenses announces it (`expense.charge.updated`
+and, if the payment changes, `expense.expense.updated`).
+If it fails: a charge that no longer exists, "This charge no longer exists".
+Involved: EXPENSE-F22
+
+### EXPENSE-F26 Delete a statement
+<!-- from WORKBOOK.md sha256:d0bbf3c28acd -->
+Status: done
+Actor: owner, administrator
+Screen: Statements
+Steps:
+1. In **Statements**, press the delete button of a statement: "Delete this statement and its charges?"
+   shows.
+2. Press "Delete" ("Cancel" deletes nothing).
+In: a statement uploaded.
+Out: the statement and the charges it brought, deleted; their expenses stay in Expenses, and those its charges had
+marked as paid go back to "Pending". Expenses announces it (`expense.statement.deleted`).
+If it fails: a statement that no longer exists, "This statement no longer exists".
+Involved: EXPENSE-F20
+
+### EXPENSE-F27 Read a statement in PDF or a photo
+<!-- from WORKBOOK.md sha256:9ce13e4c970f -->
+Status: done
+Actor: owner, administrator; the system
+Screen: Statements
+Steps:
+1. In **Statements**, drop the statement in PDF or a photo, or press the upload button and choose it: it shows in
+   **Statements** "Reading".
+2. The Hub sends it to be read apart, as the document of an expense (EXPENSE-F03); the person can keep working.
+3. When it ends, the statement becomes "Read" with how many charges were read and of which dates, and a notice says so
+   on the screen, so that it can be seen whether one is missing. Its charges enter the list and are matched
+   (EXPENSE-F22).
+In: the statement, of up to 25 MB (a PDF is read up to 9 MB); one assistant message of the plan.
+Out: the statement "Read" with its charges, the movements with a negative amount, made positive; the income is not
+kept and a charge already there is not repeated. The file is deleted when the reading ends. Expenses announces it
+(`expense.statement.uploaded` and `expense.statement.read`).
+If it fails: the statement stays "Not read", with its reason and without any charge: the reading came back cut short
+(a very long statement, which is uploaded in parts or in Excel), no charges were found, the month's messages are used
+up, the file cannot be read or is too large, or the assistant did not answer after three sends. A file that is not a
+PDF or an image: "A statement is read from a PDF or a photo; an Excel or a CSV is imported as it is". The same file
+again gives the statement it already is.
+Involved: EXPENSE-F03, EXPENSE-F20, EXPENSE-F22
+
+
 ## Services: what comes in and what goes out
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing; all can be followed live)
-<!-- from WORKBOOK.md sha256:7b2551c39c10 -->
+<!-- from WORKBOOK.md sha256:cb476b72573e -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -480,10 +732,15 @@ Involved: EXPENSE-F03, EXPENSE-F06
 | The balance figures of a period | view the balance | F12, F13, F15 | `expense.balance.summary` |
 | The expenses by category, by month and by supplier, and the next due dates | view the balance | F12, F15 | `expense.balance.breakdown` |
 | The "Expenses" folder of Files | view | F14 | `expense.folder.list` |
-| When the oldest reading left half-way is due | the system | F16 | `expense.reading.next_resume` |
+| When the oldest reading left half-way is due, of an expense or of a statement | the system | F16, F27 | `expense.reading.next_resume` |
+| The settings of Expenses, with the next sending to the accountant and the last one | view | F18, F19 | `expense.settings.get` |
+| How many unpaid expenses fall due within the reminder's time or are overdue | manage | F19 | `expense.expense.count_due` |
+| When the next sending to the accountant is due, or picking up one left half-way | the system | F18 | `expense.period_email.next_due` |
+| The bank charges, with search, filters and pages | see the bank | F21 | `expense.charge.list` |
+| The statements uploaded, with pages | see the bank | F21, F26 | `expense.statement.list` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:77845c347fbc -->
+<!-- from WORKBOOK.md sha256:532c10a5e964 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -495,11 +752,25 @@ Involved: EXPENSE-F03, EXPENSE-F06
 | Changes a supplier's name or tax ID | manage | F11, F15 | `expense.supplier.update` |
 | Sends a newly uploaded expense to be read | the system | F03 | `expense.reading.start` |
 | Keeps what was read, or the reason it was not | the system | F03 | `expense.reading.record` |
-| Sends again the readings left half-way | the system | F16 | `expense.reading.resume_due` |
+| Sends again the readings left half-way, of expenses and of statements | the system | F16, F27 | `expense.reading.resume_due` |
 | Reads again an expense that was not read because the assistant did not answer or no messages were left | manage | F17 | `expense.reading.retry` |
+| Changes the settings (only what is sent) | change the settings | F18, F19 | `expense.settings.update` |
+| Prepares the period's sendings to the accountant and picks up the ones left half-way | the system | F18 | `expense.period_email.send_due` |
+| Takes a sending waiting to go, so that nobody else sends it | the system | F18 | `expense.period_email.claim` |
+| Keeps how a sending ended: whether it went or why not | the system | F18 | `expense.period_email.record` |
+| Keeps the charges of a statement read on the device and matches them | manage the bank | F20 | `expense.statement.import` |
+| Deletes a statement and its charges | manage the bank | F26 | `expense.statement.delete` |
+| Uploads a statement in PDF or a photo and leaves it "Reading" | manage the bank | F27 | `expense.statement.upload` |
+| Sends a statement just uploaded to be read | the system | F27 | `expense.statement.read_start` |
+| Keeps the charges read of a statement, or why it was not read | the system | F27 | `expense.statement.record` |
+| Uploads the invoice of a charge and ties it to it | manage the bank | F23 | `expense.charge.upload_invoice` |
+| Marks that a charge needs no invoice | manage the bank | F24 | `expense.charge.mark_not_needed` |
+| Asks again for the invoice of a charge | manage the bank | F24 | `expense.charge.mark_needed` |
+| Lets go of a charge's expense and never offers it again | manage the bank | F25 | `expense.charge.unmatch` |
+| Matches the charges without invoice with the expenses | the system | F22 | `expense.charge.match` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:253b5361d321 -->
+<!-- from WORKBOOK.md sha256:0a7eb62abfc5 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -511,28 +782,43 @@ Involved: EXPENSE-F03, EXPENSE-F06
 | Expense paid | Marking it as paid | The expense (`id`) | `expense.expense.paid` |
 | New supplier | Confirming or correcting an expense with a tax ID that has no card | The supplier (`id`) | `expense.supplier.created` |
 | Supplier changed | Changing its name or its tax ID | The supplier (`id`) | `expense.supplier.updated` |
+| Settings changed | Saving the settings | The fields changed (`fields`) | `expense.settings.updated` |
+| Sending to the accountant made | A period's email goes | The sending (`id`) | `expense.period_email.sent` |
+| Sending to the accountant not made | A period's email does not go | The sending (`id`) and its reason (`failure`) | `expense.period_email.failed` |
+| Statement imported | Importing a statement | The statement (`id`) | `expense.statement.imported` |
+| Statement deleted | Deleting a statement | The statement (`id`) | `expense.statement.deleted` |
+| Statement uploaded | Uploading a statement in PDF or a photo | The statement (`id`) | `expense.statement.uploaded` |
+| Statement read | The reading of a statement ends, with charges or with its reason | The statement (`id`) | `expense.statement.read` |
+| Charge changed | Matching it, letting go of its expense, uploading its invoice or marking whether it needs one | The charge (`id`) | `expense.charge.updated` |
 
 What each notice refreshes: the list and the review, with all those of the expense; the suppliers,
 with those of the supplier and the confirmation; the balance, with the confirmation, the change, the
 payment and the deletion, and with Invoicing's notices that change its income; the Files folder, with
-the confirmation, the change and the deletion.
+the confirmation, the change and the deletion; Settings, with the settings changed and each sending made
+or not made; the reminder of the expenses to pay, with all those of the expense and the settings changed.
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:67d82db0e5c8 -->
+<!-- from WORKBOOK.md sha256:b70b0d1d235e -->
 
-- It reacts to its own notice of a document uploaded to send it to be read (EXPENSE-F03).
+- It reacts to its own notice of a document uploaded to send it to be read (EXPENSE-F03), and to that of a statement
+  uploaded to read it (EXPENSE-F27).
+- It reacts to its notices of an expense read, changed, confirmed and deleted to match the charges
+  without invoice (EXPENSE-F22).
 - It needs **Invoicing** (`requires`): the income without VAT and the output VAT of the balance come
   from `invoice.invoice.revenue`, with the permissions of whoever asks.
 - It uses the plan's assistant, at erplora.com, to read the documents.
 
 ### Who can do what
-<!-- from WORKBOOK.md sha256:b996be65706b -->
+<!-- from WORKBOOK.md sha256:c7fdd510dbef -->
 
 | Permission | Owner | Administrator | Manager | Employee | Accountant | Service |
 |---|---|---|---|---|---|---|
 | See the expenses and the suppliers | yes | yes | yes | no | yes | `expense.view` |
 | Upload, review, confirm and discard expenses and change suppliers | yes | yes | yes | no | no | `expense.manage` |
 | See the balance of income and expenses | yes | yes | yes | no | yes | `expense.view_balance` |
+| See the bank charges and the statements | yes | yes | no | no | no | `expense.view_bank` |
+| Upload and delete statements and justify the bank charges | yes | yes | no | no | no | `expense.manage_bank` |
+| Change the settings of Expenses | yes | yes | yes | no | no | `expense.manage_settings` |
 
 The balance shows the whole business's income only to whoever can see everyone's invoices and the
 business's figures (Invoicing).

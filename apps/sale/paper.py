@@ -97,7 +97,8 @@ def receipt(
     sale: SaleOut, *, letterhead: dict, footer: str, duplicate: bool, record: dict | None = None
 ) -> tuple[str, dict]:
     """The document type and the document of ``sale``'s receipt, dated when it was charged, whenever it prints:
-    ``receipt`` for a ticket, ``invoice`` for a sale charged as a full invoice (both parties and its breakdown).
+    ``receipt`` for a ticket, ``invoice`` for a sale charged as a full invoice (both parties). Both carry the VAT
+    breakdown: the ticket prints each rate with its quota, the invoice its table of rate, base and quota.
     ``record``: VeriFactu's record of its document (``qr_url``), whose QR opens the paper. Who charged it is the
     caller's to add (``cashier``)."""
     full = sale.document_type == "invoice"
@@ -110,6 +111,10 @@ def receipt(
         "items": [_item(line, decimals) for line in sale.lines],
         "subtotal": units(sale.subtotal, decimals),
         "tax_amount": units(sale.tax_total, decimals),
+        "tax_breakdown": [
+            {"rate": float(row.rate_pct), "base": units(row.base, decimals), "tax": units(row.tax, decimals)}
+            for row in sale.breakdown
+        ],
         "total": units(sale.total, decimals),
         "payment_method": sale.payment_method_name,
         "paid": units(sale.tendered_total, decimals),
@@ -122,13 +127,7 @@ def receipt(
     if sale.customer_name:
         document["customer_name"] = sale.customer_name
     if full:
-        document.update(
-            customer_tax_id=sale.customer_tax_id,
-            tax_breakdown=[
-                {"rate": float(row.rate_pct), "base": units(row.base, decimals), "tax": units(row.tax, decimals)}
-                for row in sale.breakdown
-            ],
-        )
+        document["customer_tax_id"] = sale.customer_tax_id
         if sale.customer_address:
             document["customer_address"] = sale.customer_address
     # The discount is already inside the amounts: said under them, as on screen, never subtracted again.

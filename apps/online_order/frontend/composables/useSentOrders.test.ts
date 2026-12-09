@@ -20,7 +20,7 @@ function order(id: string, status: PublicOrderOut['status'] = 'pending'): Public
   return {
     id,
     status,
-    lines: [{ name: 'Cola', quantity: 1, picks: [], notes: '' }],
+    lines: [{ name: 'Cola', quantity: '1.000', unit: 'ud', picks: [], notes: '' }],
     total: 250,
     created_at: '2026-12-02T13:05:00Z',
     channel: 'dine_in',

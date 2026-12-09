@@ -11,7 +11,8 @@ import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
 import type { TimeOffDetailOut, TimeOffOut } from '../operations/time_off';
-import { EMPLOYEE, errorFrame, flush, type MountOptions, mountStaff, page, settle } from '../__tests__/mount-staff';
+import { EMPLOYEE, errorFrame, MANAGER, flush, type MountOptions, mountStaff, page, settle } from '../__tests__/mount-staff';
+import TimeOffDetailModal from '../components/TimeOffDetailModal.vue';
 import TimeOffFormModal from '../components/TimeOffFormModal.vue';
 import TimeOffPage from './TimeOffPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
@@ -232,7 +233,7 @@ describe('TimeOffPage: «+» and «My time off» (STAFF-F08, F17, F24)', () => {
   });
 
   it('«My time off» does not sort (the server gives it in its own order), drops the search, and says when it is empty', async () => {
-    const s = await setup({ session: EMPLOYEE });
+    const s = await setup();
     await s.result('staff.member.mine', MINE);
     s.table().vm.$emit('update:search', 'zzz');
     await flush();
@@ -249,6 +250,51 @@ describe('TimeOffPage: «+» and «My time off» (STAFF-F08, F17, F24)', () => {
     const s = await setup({ locale: 'es' });
     await s.show(page(ROWS));
     expect(s.cells(0).slice(1, 5)).toEqual(['Vacaciones', '02/11/2026', '06/11/2026', 'Pendiente']);
+  });
+});
+
+describe('TimeOffPage: a request opens with its reason and notes (STAFF-F08, F18)', () => {
+  const whose = (s: Awaited<ReturnType<typeof setup>>) => (s.find('staff-time-off-whose').element as HTMLElement & { value?: string }).value;
+  const detail = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.findComponent(TimeOffDetailModal);
+  const own: TimeOffDetailOut = { ...off('t9', { member_id: 'm2', member_name: 'Bea Ruiz' }), reason: 'Wedding', notes: 'Back on Monday', approved_by_name: null, created_at: '' };
+
+  it('whoever sees only their own reasons opens Time Off on «My time off»; whoever sees everyone’s, on «All»', async () => {
+    const e = await setup({ session: EMPLOYEE });
+    await e.result('staff.member.mine', MINE);
+    expect(whose(e)).toBe('mine');
+    expect(e.prop<Array<{ key: string }>>('columns').map((c) => c.key)).toContain('reason');
+    const o = await setup();
+    await o.result('staff.member.mine', MINE);
+    expect(whose(o)).toBe('all');
+  });
+
+  it('an employee opens her own request from «My time off», and no one else’s from «All»', async () => {
+    const s = await setup({ session: EMPLOYEE });
+    await s.result('staff.member.mine', MINE);
+    await s.reopen();
+    await s.result('staff.time_off.mine', page([own]));
+    expect(s.prop('rowClickable')).toBe(true);
+    s.table().vm.$emit('rowClick', own);
+    await flush();
+    expect([detail(s).exists(), detail(s).props('timeOffId')]).toEqual([true, 't9']);
+    detail(s).vm.$emit('update:open', false);
+    await flush();
+    expect(detail(s).exists()).toBe(false);
+    s.find('staff-time-off-whose').element.dispatchEvent(new CustomEvent('ionChange', { detail: { value: 'all' } }));
+    await flush();
+    expect(s.prop('rowClickable')).toBe(false);
+    s.table().vm.$emit('rowClick', ROWS[0]);
+    await flush();
+    expect(detail(s).exists()).toBe(false);
+  });
+
+  it('whoever sees the detail of all time off opens any request from «All»', async () => {
+    const s = await setup({ session: MANAGER });
+    await s.show(page(ROWS));
+    expect(s.prop('rowClickable')).toBe(true);
+    s.table().vm.$emit('rowClick', ROWS[1]);
+    await flush();
+    expect(detail(s).props('timeOffId')).toBe('t2');
   });
 });
 

@@ -3,7 +3,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import type { Provider } from './assistant-provider';
 import { capture } from './captures';
-import { documentPdf } from './expense-helpers';
+import { documentPdf, expectReviewFilledByReading, expectReviewWhileReading } from './expense-helpers';
 import { hostPage, signedInSpanish } from './login';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { relayPassAndWait } from './outbox-relay';
@@ -163,14 +163,10 @@ test('EXPENSE-F01/F04/F08/F12: the complete expense flow at three sizes in both 
           await expect(shown(page).locator('.data-table')).toContainText('No hay gastos en este periodo');
           await snapAtSizes(page, 'expense-empty');
           await uploadDocument(page, context, 'expense-e2e.pdf');
-          await expectStatus(page, 'expense-e2e.pdf', 'Leyendo');
-          await relayPassAndWait('a');
+          await expectReviewWhileReading(page, 'expense-e2e.pdf');
+          await expectReviewFilledByReading(page);
           expect(psql("select status || '|' || reading_failure || '|' || reading_attempts::text from expense_expense where file_name = 'expense-e2e.pdf'")).toBe('to_review||1');
           expect(provider?.seen.filter((seen) => seen.path === '/v1/chat/completions')).not.toHaveLength(0);
-          await expectStatus(page, 'Iberdrola Clientes', 'Por revisar');
-          await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
-          await expect(shown(page).getByTestId('expense-form')).toBeVisible();
-          await expect(shown(page).getByTestId('expense-form-number').locator('input')).toHaveValue('E2E-2026-01');
           await documentReady(page);
           await snap(page, `expense-review-${width}-${scheme}`);
           await expectFooterClear(page);
@@ -297,26 +293,26 @@ test('EXPENSE-F05/F06/F17: duplicate, pending and recoverable reading states', a
   try {
     await page.emulateMedia({ colorScheme: 'light' });
     await uploadDocument(page, context, 'expense-duplicate.pdf');
+    await expectReviewWhileReading(page, 'expense-duplicate.pdf');
     await relayPassAndWait('a');
-    await shown(page).getByText('Iberdrola Clientes', { exact: true }).first().click();
     await expect(shown(page).getByRole('alert')).toContainText('Posible duplicado');
     await documentReady(page);
     await snapAtSizes(page, 'expense-duplicate');
 
     await page.goto('/expense/expenses');
     await uploadDocument(page, context, 'expense-slow.pdf');
-    await expectStatus(page, 'expense-slow.pdf', 'Leyendo');
-    await expectStatus(page, 'Iberdrola Clientes', 'Por revisar');
+    await expectReviewWhileReading(page, 'expense-slow.pdf');
     const reading = relayPassAndWait('a');
     await snapAtSizes(page, 'expense-reading');
     await reading;
+    await page.goto('/expense/expenses?period=all');
+    await expectStatus(page, 'Iberdrola Clientes', 'Por revisar');
 
     spend(30);
     await uploadDocument(page, context, 'expense-failure.pdf');
+    await expectReviewWhileReading(page, 'expense-failure.pdf');
     await relayPassAndWait('a');
     expect(psql("select status || '|' || reading_failure from expense_expense where file_name = 'expense-failure.pdf'")).toBe('to_review|quota');
-    await expect(shown(page).locator('.data-table')).toContainText('expense-failure.pdf');
-    await shown(page).getByText('expense-failure.pdf', { exact: true }).click();
     await expect(shown(page).getByTestId('expense-read-again')).toBeVisible();
     await expect(shown(page).getByTestId('expense-view-plans')).toBeVisible();
     await documentReady(page);

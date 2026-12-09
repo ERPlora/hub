@@ -1,4 +1,4 @@
-"""Writes of a course's choices (WORKBOOK COMBO-F06, F12) and the reaction to a product deleted in Inventory
+"""Writes of a course's choices (WORKBOOK COMBO-F06, F12, F19) and the reaction to a product deleted in Inventory
 (COMBO-F13). A choice is a product that can be sold by the unit; a new one goes last, a change keeps its place."""
 
 import pytest
@@ -8,9 +8,11 @@ from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 from apps.combo.models import ChoiceOption
 from apps.combo.schemas.choices import OptionBulkIn
 from apps.combo.services.choices import bulk_create_options
+from base.tenancy.context import use_hub
 
 from .conftest import (
     A,
+    B,
     DRINK,
     HUB_DB,
     ctx_for,
@@ -53,6 +55,7 @@ def test_a_choice_is_a_product_named_as_said_and_goes_last():
         6,
     )
     assert option.status == "offered"
+    assert option.always_on_menu is False
     assert events("combo.option.created") == [
         {
             "id": str(option.id),
@@ -61,6 +64,18 @@ def test_a_choice_is_a_product_named_as_said_and_goes_last():
             "product_id": str(hake.id),
         }
     ]
+
+
+def test_a_choice_can_be_added_already_always_on_the_menu():
+    make_group(make_combo("Menu of the day"), "Mains")
+    make_product("Beef steak", sku="STK")
+
+    option = run(
+        "combo.option.create",
+        {"combo": "Menu of the day", "group": "mains", "product": "STK", "always_on_menu": True},
+    )
+
+    assert (option.always_on_menu, ChoiceOption.objects.get(id=option.id).always_on_menu) == (True, True)
 
 
 def test_the_same_product_twice_in_a_course_is_refused():
@@ -296,3 +311,62 @@ def test_several_choices_that_would_pass_forty_are_refused_together():
         bulk_create_options(ctx_for(), OptionBulkIn(group_id=course.id, product_ids=extra))
     assert (caught.value.code, caught.value.message) == ("combo.too_many_options", "A course holds 40 choices at most.")
     assert course.options.count() == 39
+
+
+def test_a_choice_is_marked_always_on_the_menu_and_unmarked_keeping_the_rest():
+    combo = make_combo("Menu of the day")
+    course = make_group(combo, "Mains")
+    option = make_option(course, make_product("Beef steak"), price_delta=300, is_available=False, sort_order=2)
+    out = run("combo.option.update", {"combo": "Menu of the day", "product": "beef steak", "always_on_menu": True})
+    option.refresh_from_db()
+    assert (out.always_on_menu, option.always_on_menu) == (True, True)
+    assert (option.price_delta, option.is_available, option.sort_order) == (300, False, 2)
+    # Read again, as the builder does after a reload.
+    detail = run("combo.combo.get", {"id": str(combo.id)})
+    assert [choice.always_on_menu for choice in detail.groups[0].options] == [True]
+    assert events("combo.option.updated") == [
+        {
+            "id": str(option.id),
+            "group_id": str(course.id),
+            "combo_id": str(combo.id),
+            "product_id": str(option.product_id),
+        }
+    ]
+    out = run("combo.option.update", {"id": str(option.id), "always_on_menu": False})
+    option.refresh_from_db()
+    assert (out.always_on_menu, option.always_on_menu) == (False, False)
+    assert len(events("combo.option.updated")) == 2
+
+
+def test_marking_a_choice_as_it_already_is_changes_nothing():
+    option = make_option(make_group(make_combo()), make_product(), always_on_menu=True)
+    saved = option.updated_at
+    run("combo.option.update", {"id": str(option.id), "always_on_menu": True})
+    option.refresh_from_db()
+    assert (option.always_on_menu, option.updated_at) == (True, saved)
+    assert events("combo.option.updated") == []
+
+
+def test_only_who_manages_the_menus_marks_a_choice_always_on_the_menu():
+    option = make_option(make_group(make_combo()), make_product())
+    with pytest.raises(PermissionDenied):
+        run("combo.option.update", {"id": str(option.id), "always_on_menu": True}, ctx_for("hub_employee"))
+    option.refresh_from_db()
+    assert option.always_on_menu is False
+
+
+def test_marking_a_choice_in_one_business_leaves_the_other_alone(hub_b):
+    mine = make_option(make_group(make_combo("Menu of the day"), "Mains"), make_product("Beef steak"))
+    with use_hub(hub_b):
+        theirs = make_option(make_group(make_combo("Menu of the day"), "Mains"), make_product("Beef steak"))
+        run(
+            "combo.option.update",
+            {"combo": "Menu of the day", "product": "Beef steak", "always_on_menu": True},
+            ctx_for(scope=B),
+        )
+        theirs.refresh_from_db()
+        assert theirs.always_on_menu is True
+    mine.refresh_from_db()
+    assert mine.always_on_menu is False
+    with pytest.raises(NotFound):
+        run("combo.option.update", {"id": str(theirs.id), "always_on_menu": True})

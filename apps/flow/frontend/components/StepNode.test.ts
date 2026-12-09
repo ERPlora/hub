@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
-import { catalogNames, internalCodesIn } from '../__tests__/internal-codes';
+import { catalogNames, internalCodesIn, screenText } from '../__tests__/internal-codes';
 import { click, ionValue, mountFlow } from '../__tests__/mount-flow';
 import ConditionRows from './ConditionRows.vue';
 import AskStepPanel from './AskStepPanel.vue';
@@ -145,7 +145,7 @@ describe('StepNode', () => {
       { value: 'urgent', label: 'Urgent' },
     ]);
     expect(priority.props('helper')).toBe('Priority.');
-    expect(internalCodesIn(s.wrapper.text(), catalogNames(CATALOG))).toEqual([]);
+    expect(internalCodesIn(screenText(s.wrapper), catalogNames(CATALOG))).toEqual([]);
     await click(s.find('flow-step-unparam-s1-priority').element);
     expect(s.emitted().at(-1)).toEqual({ id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Hi' } });
   });

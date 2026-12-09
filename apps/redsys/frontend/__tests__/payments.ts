@@ -11,6 +11,7 @@ export const PAID: PaymentRowOut = {
   status: 'paid',
   sale_id: 's1',
   receipt_pending: true,
+  receipt: 'pending',
 };
 
 export const UNCONFIRMED: PaymentRowOut = {
@@ -21,6 +22,7 @@ export const UNCONFIRMED: PaymentRowOut = {
   status: 'unconfirmed',
   sale_id: null,
   receipt_pending: false,
+  receipt: null,
 };
 
 export const REFUND_PENDING: PaymentRowOut = {
@@ -29,6 +31,7 @@ export const REFUND_PENDING: PaymentRowOut = {
   title: 'Table 12',
   status: 'refund_pending',
   receipt_pending: false,
+  receipt: 'printed',
 };
 
 export const REFUND = {

@@ -1,7 +1,7 @@
 """What of Menus and combos travels in an export of the business (BASE-F35): every menu with its closed price, its
-courses and the products to choose in each with their supplement, and its own photo, read with the app's own reads and
-written with its own creates. A product is named by its code (its name without one), never by an id of the business
-that made the file."""
+courses and the products to choose in each with their supplement and whether they are always on the menu, and its own
+photo, read with the app's own reads and written with its own creates. A product is named by its code (its name without
+one), never by an id of the business that made the file."""
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -25,13 +25,13 @@ from base.blueprint.photos import load_image
 
 MENU_FIELDS = ("name", "kitchen_name", "price", "supply_kind", "tax_category_key", "sort_order", "is_active")
 COURSE_FIELDS = ("name", "min_choices", "max_choices", "allow_repeat")
-CHOICE_FIELDS = ("product", "price_delta", "is_available")
+CHOICE_FIELDS = ("product", "price_delta", "is_available", "always_on_menu")
 IMAGES = ("combo.combo.set_image", "combo.combo.upload_image")
 
 
 def _course_row(course) -> dict:
     choices = [
-        {"product": option.sku or option.product_name, "price_delta": option.price_delta, "is_available": option.is_available}
+        {"product": option.sku or option.product_name} | {name: getattr(option, name) for name in CHOICE_FIELDS[1:]}
         for option in course.options
     ]
     return {name: getattr(course, name) for name in COURSE_FIELDS} | {"choices": choices}

@@ -184,6 +184,10 @@ class Settings(UUIDModel):
     open_drawer_on_sale = models.BooleanField(_("open the drawer at checkout"), default=False)
     # The business's logo on top of its receipts, bills and invoices (``base.business_logo``), when it has one.
     print_logo = models.BooleanField(_("print the logo"), default=True, db_default=True)
+    # Off, the bill and the receipt print only from a device set up with an active receipt printer of its own.
+    any_device_prints_receipts = models.BooleanField(
+        _("devices without their own printer print the bill and the receipt"), default=True, db_default=True
+    )
     receipt_copies = models.PositiveSmallIntegerField(_("receipt copies"), default=1)
     receipt_printer = models.ForeignKey(
         Printer, on_delete=models.SET_NULL, null=True, blank=True, related_name="+", verbose_name=_("receipt printer")
