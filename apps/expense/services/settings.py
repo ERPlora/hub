@@ -50,9 +50,9 @@ def _once(addresses: list[str]) -> list[str]:
     ai={
         "asks": {
             "en": (
-                "email the accountant the listing every quarter at ana@gestoria.es",
+                "email the expense listing to our bookkeeper every quarter at ana@gestoria.es",
                 "remind me of the bills to pay 5 days before they fall due",
-                "stop emailing the listing to the accountant",
+                "stop emailing the expense listing to the bookkeeper",
             ),
             "es": (
                 "manda a la gestoría el listado de cada trimestre a ana@gestoria.es",
@@ -60,8 +60,8 @@ def _once(addresses: list[str]) -> list[str]:
                 "deja de mandar el listado a la gestoría",
             ),
         },
-        "description": "Change, field by field, the listing emailed to the accountant each period (on or off, to which "
-        "emails, every month or quarter) and the reminder in the bell of the bills to pay (on or off, how many days "
+        "description": "Change, field by field, the expense listing emailed each month or quarter to the bookkeeper (on "
+        "or off, to which emails, how often) and the reminder in the bell of the bills to pay (on or off, how many days "
         "before). What is not sent is kept.",
         "risk": "normal",
     },

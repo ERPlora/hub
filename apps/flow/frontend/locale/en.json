@@ -1020,7 +1020,10 @@
       "expense__expense__updated": "an expense changes",
       "expense__expense__uploaded": "an expense's document is uploaded",
       "expense__supplier__created": "a supplier is added",
-      "expense__supplier__updated": "a supplier changes"
+      "expense__supplier__updated": "a supplier changes",
+      "expense__period_email__failed": "the expenses email to the accountant does not go",
+      "expense__period_email__sent": "the expenses email to the accountant goes",
+      "expense__settings__updated": "the expenses settings change"
     },
     "actions": {
       "combo__option__get": "Read a choice of a set menu",
@@ -1724,7 +1727,10 @@
       "expense__reading__retry": "Read an expense's document again",
       "expense__supplier__get": "Read a supplier",
       "expense__supplier__list": "Look for suppliers",
-      "expense__supplier__update": "Change a supplier"
+      "expense__supplier__update": "Change a supplier",
+      "expense__expense__count_due": "Count the expenses to pay",
+      "expense__settings__get": "Read the expenses settings",
+      "expense__settings__update": "Change the expenses settings"
     },
     "facts": {
       "created": "created",
@@ -2990,7 +2996,6 @@
       "start_date_label": "Start date, as text",
       "start_time_label": "Start time, as text",
       "date_label": "Date, as text",
-      "status_label": "Status, as text",
       "source_label": "Source, as text",
       "time_label": "Time, as text",
       "previous_staff_id": "Previous professional",
@@ -3284,7 +3289,20 @@
       "vat_due": "VAT to pay",
       "vat_input": "Input VAT",
       "vat_output": "Output VAT",
-      "vat_to_offset": "VAT to offset"
+      "vat_to_offset": "VAT to offset",
+      "due": "Due now",
+      "last_send": "Last sending",
+      "next_send": "Next sending",
+      "on": "On",
+      "period_from": "Period from",
+      "period_to": "Period to",
+      "remind_days": "Days before the due date",
+      "remind_enabled": "Remind of the expenses to pay",
+      "send_enabled": "Send to the accountant",
+      "send_every": "Send every",
+      "send_to": "Recipient emails",
+      "failure": "Reason",
+      "to_address": "To"
     },
     "fieldsOf": {
       "email_inbox__conversation": {
@@ -3750,6 +3768,10 @@
       "view": {
         "important": "Important",
         "other": "Other"
+      },
+      "send_every": {
+        "month": "Every month",
+        "quarter": "Every quarter"
       }
     },
     "statuses": {

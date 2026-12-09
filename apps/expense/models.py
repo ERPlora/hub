@@ -180,13 +180,20 @@ class PeriodEmail(UUIDModel):
         SENT = "sent", pgettext_lazy("email", "Sent")
         FAILED = "failed", pgettext_lazy("email", "Not sent")
 
+    class Failure(models.TextChoices):
+        REFUSED = "refused", _("The address takes no mail")
+        UNAVAILABLE = "unavailable", _("The mail server did not answer")
+        NO_REPLY = "no_reply", _("The business has no owner's email for the replies")
+        NOT_BUILT = "not_built", _("The listing could not be made")
+        UNCONFIRMED = "unconfirmed", _("It is not known whether it went")
+
     period_from = models.DateField(_("period from"))
     period_to = models.DateField(_("period to"))
-    to_address = models.EmailField(_("to"))
+    to_address = models.EmailField(pgettext_lazy("email", "to"))
     status = models.CharField(_("status"), max_length=8, choices=Status.choices, default=Status.QUEUED)
     status_at = models.DateTimeField(_("status at"), default=timezone.now)
     sent_at = models.DateTimeField(pgettext_lazy("email", "sent at"), null=True, blank=True)
-    failure = models.CharField(_("reason"), max_length=20, blank=True)
+    failure = models.CharField(_("reason"), max_length=20, choices=Failure.choices, blank=True)
 
     class Meta:
         verbose_name = _("email to the accountant")

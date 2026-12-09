@@ -1020,7 +1020,10 @@
       "expense__expense__updated": "cambia un gasto",
       "expense__expense__uploaded": "se sube el documento de un gasto",
       "expense__supplier__created": "se da de alta un proveedor",
-      "expense__supplier__updated": "cambia un proveedor"
+      "expense__supplier__updated": "cambia un proveedor",
+      "expense__period_email__failed": "no sale el correo de los gastos a la gestoría",
+      "expense__period_email__sent": "sale el correo de los gastos a la gestoría",
+      "expense__settings__updated": "cambian los ajustes de Gastos"
     },
     "actions": {
       "combo__option__get": "Leer una opción de un menú",
@@ -1724,7 +1727,10 @@
       "expense__reading__retry": "Volver a leer el documento de un gasto",
       "expense__supplier__get": "Leer un proveedor",
       "expense__supplier__list": "Buscar proveedores",
-      "expense__supplier__update": "Cambiar un proveedor"
+      "expense__supplier__update": "Cambiar un proveedor",
+      "expense__expense__count_due": "Contar los gastos por pagar",
+      "expense__settings__get": "Leer los ajustes de Gastos",
+      "expense__settings__update": "Cambiar los ajustes de Gastos"
     },
     "facts": {
       "created": "alta",
@@ -2990,7 +2996,6 @@
       "start_date_label": "Fecha de inicio, en texto",
       "start_time_label": "Hora de inicio, en texto",
       "date_label": "Fecha, en texto",
-      "status_label": "Estado, en texto",
       "source_label": "Origen, en texto",
       "time_label": "Hora, en texto",
       "previous_staff_id": "Profesional anterior",
@@ -3284,7 +3289,20 @@
       "vat_due": "IVA a pagar",
       "vat_input": "IVA soportado",
       "vat_output": "IVA repercutido",
-      "vat_to_offset": "IVA a compensar"
+      "vat_to_offset": "IVA a compensar",
+      "due": "Por pagar ahora",
+      "last_send": "Último envío",
+      "next_send": "Próximo envío",
+      "on": "El día",
+      "period_from": "Periodo desde",
+      "period_to": "Periodo hasta",
+      "remind_days": "Días antes del vencimiento",
+      "remind_enabled": "Avisar de los gastos por pagar",
+      "send_enabled": "Enviar a la gestoría",
+      "send_every": "Enviar cada",
+      "send_to": "Correos de destino",
+      "failure": "Motivo",
+      "to_address": "Para"
     },
     "fieldsOf": {
       "email_inbox__conversation": {
@@ -3750,6 +3768,10 @@
       "view": {
         "important": "Importantes",
         "other": "Otros"
+      },
+      "send_every": {
+        "month": "Cada mes",
+        "quarter": "Cada trimestre"
       }
     },
     "statuses": {

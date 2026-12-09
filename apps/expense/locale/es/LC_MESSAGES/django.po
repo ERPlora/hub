@@ -453,12 +453,14 @@ msgstr "Fecha de emisión"
 msgid "Number"
 msgstr "Número"
 
+msgctxt "expense payment"
 msgid "Paid"
 msgstr "Pagada"
 
 msgid "Payment"
 msgstr "Pago"
 
+msgctxt "expense payment"
 msgid "Pending"
 msgstr "Pendiente"
 
@@ -550,10 +552,29 @@ msgid "single row"
 msgstr "fila única"
 
 msgid "status at"
-msgstr "estado desde"
+msgstr "estado el"
 
+msgctxt "email"
 msgid "to"
 msgstr "para"
 
 msgid "updated by"
-msgstr "cambiado por"
+msgstr "actualizado por"
+
+msgid "Enter a valid email address."
+msgstr "Introduzca una dirección de correo electrónico válida."
+
+msgid "The address takes no mail"
+msgstr "El correo no admite mensajes"
+
+msgid "The mail server did not answer"
+msgstr "El servidor de correo no contestó"
+
+msgid "The business has no owner's email for the replies"
+msgstr "El negocio no tiene un correo de propietario para las respuestas"
+
+msgid "The listing could not be made"
+msgstr "No se pudo preparar el listado"
+
+msgid "It is not known whether it went"
+msgstr "No se sabe si salió"

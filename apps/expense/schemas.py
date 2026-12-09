@@ -16,7 +16,7 @@ from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints
 
 from apps.invoice.schemas.revenue import Period
-from base.schemas.assistant import names
+from base.schemas.assistant import IN_OWN_WORDS, names
 from base.schemas.files import FILE_UPLOAD_BASE64_MAX, FilePreview
 from base.sensitive import BUSINESS_TOTALS
 
@@ -393,7 +393,9 @@ Email = Annotated[str, StringConstraints(strip_whitespace=True, max_length=254),
 
 class SettingsPatchIn(Schema):
     send_enabled: bool | None = Field(None, description="Email the accountant each period's listing of expenses.")
-    send_to: list[Email] | None = Field(None, description="The emails the listing goes to.")
+    send_to: list[Email] | None = Field(
+        None, description="The emails the listing goes to.", json_schema_extra=IN_OWN_WORDS
+    )
     send_every: Every | None = Field(None, description="Every month or every quarter, on the 1st after it ends.")
     remind_enabled: bool | None = Field(None, description="Show in the bell the unpaid expenses falling due.")
     remind_days: int | None = Field(None, ge=0, le=32767, description="How many days before the due date.")

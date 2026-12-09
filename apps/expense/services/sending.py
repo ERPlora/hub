@@ -16,6 +16,7 @@ from babel.dates import format_skeleton
 from django.utils import timezone, translation
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.context import OperationContext, Scope, system_context
 from live.errors import OperationError
 from live.operations import get, operation
@@ -45,7 +46,8 @@ from base.queries.catalog_images import business_language
 
 #: The emails picked up in one run, at most.
 RESUME_BATCH = 50
-NO_REPLY, NOT_BUILT, UNCONFIRMED, UNAVAILABLE = "no_reply", "not_built", "unconfirmed", "unavailable"
+NO_REPLY, NOT_BUILT = PeriodEmail.Failure.NO_REPLY, PeriodEmail.Failure.NOT_BUILT
+UNCONFIRMED, UNAVAILABLE = PeriodEmail.Failure.UNCONFIRMED, PeriodEmail.Failure.UNAVAILABLE
 
 TITLE = _("Expenses %(period)s")
 SUBJECT = _("Expenses %(period)s · %(business)s")
@@ -67,7 +69,7 @@ COLUMNS = (
     ("paid", _("Payment")),
     ("due_date", _("Due date")),
 )
-PAID = {"true": _("Paid"), "false": _("Pending")}
+PAID = {"true": pgettext_lazy("expense payment", "Paid"), "false": pgettext_lazy("expense payment", "Pending")}
 
 
 @operation(
