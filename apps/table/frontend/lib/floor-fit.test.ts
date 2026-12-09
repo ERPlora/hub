@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
 import { tableRow } from '../__tests__/tables';
+import { BOX, CELL } from './floor';
 import { fitPlan, paintBox, paintedRatio } from './floor-fit';
 
 const CONTENT = { w: 450, h: 186 };
+/** 26 tables placed by the server, five a row in six rows (`tablesFrame`). */
+const CROWDED = { w: 4 * CELL + BOX + 10, h: 5 * CELL + BOX + 10 };
+/** The plan's stage, without its padding, on a landscape tablet whose window is 1280x761. */
+const LANDSCAPE = { w: 976, h: 398 };
+/** A table with its seats, top to bottom, against its side: each row of seats reaches out 15 percent. */
+const SEAT_REACH = 1.3;
 
 describe('fitPlan', () => {
   it('uses one at a zero-sized stage so an unhydrated screen remains measurable', () => {
-    expect(fitPlan(CONTENT, { w: 0, h: 0 })).toEqual({ spread: 1, box: 1, plane: CONTENT });
+    expect(fitPlan(CONTENT, { w: 0, h: 0 })).toEqual({ spread: 1, box: 1, plane: CONTENT, compact: false });
   });
 
   it('spreads positions to fit the stage and caps table growth at 1.3', () => {
@@ -17,18 +24,51 @@ describe('fitPlan', () => {
     expect(fit.plane).toEqual({ w: 990, h: 409.2 });
   });
 
-  it('keeps a legible minimum spread and lets a smaller stage scroll', () => {
+  it('frames a zone of six rows on a landscape tablet with compact tables, no smaller than a finger', () => {
+    const fit = fitPlan(CROWDED, LANDSCAPE);
+    expect(fit.compact).toBe(true);
+    expect(fit.plane.w).toBeLessThanOrEqual(LANDSCAPE.w);
+    expect(fit.plane.h).toBeLessThanOrEqual(LANDSCAPE.h);
+    expect(BOX * fit.box).toBeGreaterThanOrEqual(48);
+  });
+
+  it('keeps the labels while the zone fits with them, and leaves them out only when it does not', () => {
+    expect(fitPlan(CROWDED, { w: 976, h: 900 }).compact).toBe(false);
+    expect(fitPlan(CONTENT, { w: 1100, h: 600 }).compact).toBe(false);
+    expect(fitPlan(CONTENT, { w: 765, h: 600 }).compact).toBe(false);
+    expect(fitPlan(CONTENT, { w: 760, h: 600 }).compact).toBe(true);
+  });
+
+  it('keeps a compact table and its seats inside its cell, so no row reaches the next one', () => {
+    for (const h of [398, 440, 500, 600, 700, 880]) {
+      const fit = fitPlan(CROWDED, { w: 976, h });
+      expect(fit.compact).toBe(true);
+      expect(BOX * fit.box * SEAT_REACH).toBeLessThanOrEqual(CELL * fit.spread);
+    }
+  });
+
+  it('never paints a compact table larger than one with its label', () => {
+    const tight = fitPlan(CROWDED, { w: 976, h: 880 });
+    expect(tight.box).toBeLessThanOrEqual(fitPlan(CROWDED, { w: 976, h: 900 }).box);
+  });
+
+  it('keeps the labels at their legible size when told to, and lets the stage scroll', () => {
+    const fit = fitPlan(CROWDED, LANDSCAPE, false);
+    expect(fit).toMatchObject({ spread: 1.7, box: 1.2, compact: false });
+    expect(fit.plane.h).toBeGreaterThan(LANDSCAPE.h);
+  });
+
+  it('lets a stage too small even for compact tables scroll, never shrinking a table under a finger', () => {
     const fit = fitPlan(CONTENT, { w: 300, h: 150 });
-    expect(fit.spread).toBe(1.7);
-    expect(fit.plane.w).toBe(765);
-    expect(fit.plane.h).toBe(316.2);
+    expect(fit.compact).toBe(true);
+    expect(BOX * fit.box).toBeCloseTo(48);
+    expect(fit.plane.w).toBeGreaterThan(300);
   });
 
   it('shrinks the tables with a tight spread, so a row keeps room for its labels before the seats of the next', () => {
     expect(fitPlan(CONTENT, { w: 1100, h: 600 }).box).toBe(1.3);
     expect(fitPlan(CONTENT, { w: 810, h: 600 }).box).toBe(1.3);
     expect(fitPlan(CONTENT, { w: 770, h: 600 }).box).toBeCloseTo(1.211);
-    expect(fitPlan(CONTENT, { w: 300, h: 150 }).box).toBeCloseTo(1.2);
   });
 
   it('fits the default ten-table zone of a portrait tablet without scrolling', () => {
@@ -37,12 +77,12 @@ describe('fitPlan', () => {
   });
 
   it('keeps an empty plan at one', () => {
-    expect(fitPlan({ w: 0, h: 0 }, { w: 800, h: 600 })).toEqual({ spread: 1, box: 1, plane: { w: 0, h: 0 } });
+    expect(fitPlan({ w: 0, h: 0 }, { w: 800, h: 600 })).toEqual({ spread: 1, box: 1, plane: { w: 0, h: 0 }, compact: false });
   });
 });
 
 describe('paintBox', () => {
-  const fit = { spread: 2, box: 1.3, plane: { w: 900, h: 500 } };
+  const fit = { spread: 2, box: 1.3, plane: { w: 900, h: 500 }, compact: false };
   const corner = { x: 0, y: 0 };
 
   it('scales positions by spread and centres the smaller table box', () => {
@@ -80,7 +120,7 @@ describe('paintBox', () => {
   });
 
   it('keeps the default ten-table grid clear of tables, seats and labels', () => {
-    const fit = fitPlan(CONTENT, { w: 700, h: 500 });
+    const fit = fitPlan(CONTENT, { w: 700, h: 500 }, false);
     const boxes = Array.from({ length: 10 }, (_, index) =>
       paintBox(tableRow({ position_x: 16 + (index % 5) * 88, position_y: 16 + Math.floor(index / 5) * 88 }), fit, corner),
     );
