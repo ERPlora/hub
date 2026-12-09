@@ -19,7 +19,9 @@ const { data, status, refresh } = useLive('expense.charge.summary', () => dates.
 const amount = (cents: number) => formatMoney(cents, locale.value, money.value);
 /** With no statement uploaded there is nothing to tell: the card invites to upload one instead of saying zero. */
 const uploaded = computed(() => (data.value?.statements ?? 0) > 0);
-const to = computed<RouteLocationRaw>(() => (uploaded.value ? { path: BANK, query: { status: 'missing', ...dates.value } } : BANK));
+// The list opens on the charges without invoice by itself: a link that named that filter would make the list forget,
+// on a reload, that the person took it away.
+const to = computed<RouteLocationRaw>(() => (uploaded.value ? { path: BANK, query: dates.value } : BANK));
 /** What they add up to; whoever does not see the business totals gets the count alone. */
 const note = computed(() => {
   const sum = data.value?.missing_amount;

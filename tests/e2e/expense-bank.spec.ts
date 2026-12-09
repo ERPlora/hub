@@ -182,7 +182,7 @@ test('EXPENSE-F29: the Dashboard says how many charges of the month have no invo
     await snapAtSizes(page, 'expense-panel-bank');
     await page.setViewportSize(SIZES[1]);
     await card.click();
-    await expect(page).toHaveURL(/\/expense\/bank\?status=missing&date_from=2026-10-01&date_to=2026-10-31/);
+    await expect(page).toHaveURL(/\/expense\/bank\?date_from=2026-10-01&date_to=2026-10-31/);
     const table = shown(page).getByTestId('expense-bank-charges');
     await expect(table.getByText('NOMINA OCTUBRE')).toBeVisible();
     await expect(table.getByText('COMPRA CLOUD HOSTING')).toHaveCount(0);
