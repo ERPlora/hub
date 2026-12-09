@@ -28,6 +28,7 @@ const always = computed(() => t('combo.choices.alwaysOnMenu'));
   <ion-button
     fill="clear"
     size="small"
+    :color="choice.always_on_menu ? 'primary' : undefined"
     :data-testid="`combo-choice-${choice.id}-always-toggle`"
     :aria-pressed="String(choice.always_on_menu)"
     v-bind="{ 'aria-label': always, title: always }"

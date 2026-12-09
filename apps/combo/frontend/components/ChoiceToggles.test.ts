@@ -52,10 +52,16 @@ describe('ChoiceToggles', () => {
     ]);
   });
 
-  it('the pin is filled while the choice is always on the menu, outlined while not', async () => {
-    const icon = async (always: boolean) =>
-      (await setup({ always_on_menu: always })).wrapper.findComponent({ name: 'HubIcon' }).props('name');
-    expect([await icon(true), await icon(false)]).toEqual(['ion:pin', 'ion:pin-outline']);
+  it('the pin is filled and in the primary colour while the choice is always on the menu, outlined while not', async () => {
+    const pin = async (always: boolean) => {
+      const s = await setup({ always_on_menu: always });
+      const button = s.el('combo-choice-o1-always-toggle') as HTMLElement & { color?: string };
+      return [s.wrapper.findComponent({ name: 'HubIcon' }).props('name'), button.color ?? null];
+    };
+    expect([await pin(true), await pin(false)]).toEqual([
+      ['ion:pin', 'primary'],
+      ['ion:pin-outline', null],
+    ]);
   });
 
   it('COMBO-F12: «Sold out» and «Available» switch the choice', async () => {
