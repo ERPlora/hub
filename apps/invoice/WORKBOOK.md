@@ -348,8 +348,8 @@ por el que va. Se crean solas con tu primera venta: crea o cambia una solo si qu
 seguir la numeración que traías de otro sistema. Solo la ve quien lleva las series.
 
 #### Detalle
-Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con «Código» (con su año: «FACT · 2026»), «Nombre», «Tipo», «Prefijo», «Formato» (vacío se lee
-`PREFIJO-AAAA-NNNNNN`), «Nº actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». En una tableta, el
+Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con «Código» (con su año: «FACT · 2026»), «Nombre», «Tipo», «Prefijo», «Formato» (el primer número
+que da, como en la lista al elegirlo: «FACT-2026-000001»), «Nº actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». En una tableta, el
 prefijo y el formato se ven al abrir la fila; en el teléfono, también lo que va después del nombre. **+** abre «Nueva serie de numeración»; «Editar» (o pulsar la fila) abre «Editar serie
 {código}» (INVOICE-F12, INVOICE-F13). Sin emisor, lo dice el mismo aviso «Todavía no puedes facturar» de la
 campana que en **Facturas**, una sola vez, y ninguno en la pantalla.
@@ -847,7 +847,8 @@ Pasos:
    o «FACT20260001». Todos llevan el año y el prefijo, para que no se repitan números entre años ni entre
    series. «Otro formato» abre un campo donde se escribe con los marcadores que salen debajo.
 3. Pulsa «Crear serie». La ventana se cierra y la serie aparece con «Nº actual» uno menos que el
-   siguiente número.
+   siguiente número y, en «Formato», el primer número que da: el que decía la lista o, con «Otro formato», el suyo,
+   nunca sus marcadores.
 Entra: lo que escribe la persona.
 Sale: la serie; si se marcó predeterminada, la que lo era ese año deja de serlo. Para que la usen las
 ventas y las devoluciones, el código tiene que ser TICKET, FACT o RECT; con otro código, sirve para el
