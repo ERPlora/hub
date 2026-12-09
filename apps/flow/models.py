@@ -66,7 +66,9 @@ class Flow(UUIDModel):
     # The fingerprint of that recipe when it was built or restored: a newer one is «New version».
     recipe_digest = models.CharField(_("recipe fingerprint"), max_length=64, blank=True, default="")
     # The gallery card whose «Use this one» created it (FLOW-F04): that card says how this one is. A copy keeps none.
-    gallery_card = models.CharField(_("gallery card"), max_length=GALLERY_CARD_MAX_LENGTH, blank=True, default="")
+    gallery_card = models.CharField(
+        _("gallery card"), max_length=GALLERY_CARD_MAX_LENGTH, blank=True, default="", db_default=""
+    )
 
     class Meta:
         verbose_name = _("automation")

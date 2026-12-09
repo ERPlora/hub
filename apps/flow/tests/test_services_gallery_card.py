@@ -2,6 +2,9 @@
 «See it» opens it, never another that only starts with the same event and runs the same action (FLOW-F04,
 hub#3383)."""
 
+from live.assistant.tools import input_schema
+from live.operations import get
+
 from apps.flow.models import Flow
 
 from .conftest import HUB_DB, TASK_STEP, run
@@ -42,3 +45,7 @@ def test_one_made_from_scratch_or_copied_came_from_no_card():
     copy = run("flow.flow.duplicate", {"id": str(from_card.id)})
     assert copy.gallery_card == ""
     assert Flow.objects.get(pk=copy.id).gallery_card == ""
+
+
+def test_only_the_gallery_button_knows_the_card_the_assistant_is_not_offered_it():
+    assert "gallery_card" not in input_schema(get("flow.flow.create"))["properties"]

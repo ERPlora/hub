@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AddField(
             model_name='flow',
             name='gallery_card',
-            field=models.CharField(blank=True, default='', max_length=48, verbose_name='gallery card'),
+            field=models.CharField(blank=True, db_default='', default='', max_length=48, verbose_name='gallery card'),
         ),
     ]
