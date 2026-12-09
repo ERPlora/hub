@@ -3,7 +3,9 @@ tenders without knowing those apps (SALE-F39), and which decide whether a charge
 comes only where the business asks for it (Tips' tip, with «Ask for a tip at the charge»), so the sheet never paints a
 row that would then go away."""
 
+import dataclasses
 import logging
+from uuid import UUID
 
 from live.context import OperationContext, Scope, system_context
 from live.meta import CheckoutStep, module_configs
@@ -45,6 +47,30 @@ def steps_at_the_charge(ctx: OperationContext) -> list[dict]:
         for app, step in declared_steps(ctx.scope)
         if ctx.has(step.permission) and asked(ctx.scope, app, step)
     ]
+
+
+def also_returned(ctx: OperationContext, sale_id: UUID) -> list[dict]:
+    """``{app, label, amount}`` of what each app on keeps with the sale ``sale_id`` that goes back to the customer with
+    it when it is refunded whole (a tip), as the query its step names says, read as the business in ``ctx``'s language
+    (the same for whoever refunds). One with nothing to give back is left out."""
+    business = dataclasses.replace(system_context(ctx.scope), language=ctx.language)
+    rows = []
+    for app, step in declared_steps(ctx.scope):
+        row = _returned_by(business, app, step, sale_id) if step.returned else None
+        amount = (row or {}).get("amount")
+        if isinstance(amount, int) and amount > 0:
+            rows.append({"app": app, "label": str(row.get("label", "")), "amount": amount})
+    return rows
+
+
+def _returned_by(business: OperationContext, app: str, step: CheckoutStep, sale_id: UUID) -> dict | None:
+    """The first row of ``step``'s query of what goes back with the sale; ``None`` if it fails, logged: the sale's own
+    money can still go back."""
+    try:
+        return run_hook(business, step.returned, {"sale_id": str(sale_id)})
+    except Exception:
+        logger.warning("Sales: what the step %s.%s gives back is left out, its query %s failed.", app, step.key, step.returned, exc_info=True)
+        return None
 
 
 # Not an assistant tool: the steps of the charge sheet, the screen's own layout (each step reads and writes through its

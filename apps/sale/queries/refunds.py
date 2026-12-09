@@ -11,6 +11,7 @@ from live.operations import AI, INTERNAL, operation
 
 from apps.sale.models.refunds import Refund
 from apps.sale.models.sales import Sale
+from apps.sale.queries.checkout_steps import also_returned
 from apps.sale.queries.payment_methods import method_display_name
 from apps.sale.queries.records import REFUND_NOT_FOUND
 from apps.sale.queries.sales import returned_by_line, visible_sale
@@ -66,8 +67,9 @@ def tender_options(sale: Sale) -> list[dict]:
     ai=AI(
         description="Refund options: what a sale can still give back, for each tender and each line. For each tender, "
         "what it charged, what it already returned, what is left and whether it can go back through its own method; "
-        "for each line, the units already returned and left. Use this read before sale.sale.refund. If no sale number "
-        "was given, find the sale with sale.sale.list; never ask the person for its internal id.",
+        "for each line, the units already returned and left; and what else goes back to the customer when the refund "
+        "leaves nothing to refund (the sale's tip). Use this read before sale.sale.refund. If no sale number was given, "
+        "find the sale with sale.sale.list; never ask the person for its internal id.",
         asks={
             "en": (
                 "how much can I still give back on that sale?",
@@ -109,6 +111,8 @@ def refund_options(ctx: OperationContext, params: SaleRefIn) -> dict:
                 }
                 for line in sale.lines.order_by("position", "id")
             ],
+            # Only a sale still to refund has something that goes back with it.
+            "also_returned": also_returned(ctx, sale.id) if sale.status == Sale.Status.COMPLETED else [],
         }
 
 
