@@ -158,6 +158,20 @@ def test_a_fraction_of_a_minor_unit_keeps_its_decimals():
 
 
 @pytest.mark.parametrize(
+    ("price_quantity", "pricing_unit", "language", "text"),
+    [
+        (Decimal("1.000"), "kg", "es", "32,00\xa0€ / kg"),
+        ("100.000", "g", "es", "32,00\xa0€ / 100 g"),
+        ("0.5", "kg", "en", "32,00\xa0€ / 0.5 kg"),
+        (Decimal("1.000"), "ud", "es", "32,00\xa0€"),
+    ],
+)
+def test_a_price_says_what_it_is_for_when_that_is_not_one_unit(price_quantity, pricing_unit, language, text):
+    # The same words as the till and the table's menu in the browser (perUnitPrice): «32,00 € / kg».
+    assert business.per_unit_price("32,00\xa0€", price_quantity, pricing_unit, language=language) == text
+
+
+@pytest.mark.parametrize(
     ("percent", "language", "text"),
     [
         ("21.00", "es", "21\xa0%"),
