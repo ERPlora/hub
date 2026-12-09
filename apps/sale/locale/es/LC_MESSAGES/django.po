@@ -908,6 +908,25 @@ msgstr "NIF: %(tax_id)s"
 msgid "(On the house)"
 msgstr "(Invitación)"
 
+msgctxt "receipt"
+msgid "Surcharge"
+msgstr "RE"
+
+msgctxt "receipt"
+msgid "Exempt"
+msgstr "Exento"
+
+msgctxt "receipt"
+msgid "Not subject"
+msgstr "No sujeto"
+
+msgctxt "receipt"
+msgid "Reverse charge"
+msgstr "ISP"
+
+msgid "Taxes"
+msgstr "Impuestos"
+
 #, python-format
 msgid "Already paid · %(name)s"
 msgstr "Ya pagado · %(name)s"
