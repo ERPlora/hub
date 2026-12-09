@@ -3172,13 +3172,16 @@ microphone."; and if the recognition fails, "The audio could not be transcribed.
 Involved: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Read the answer: text, lists, tables and links
-<!-- from WORKBOOK.md sha256:a3d37589da50 -->
+<!-- from WORKBOOK.md sha256:1921a8af3135 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:
   1. The answer is painted with its format: bold, italics, code, headings, bulleted or numbered lists and tables.
-  2. A table fits in the bubble: its cells break the text instead of widening the panel, also on a phone.
+  2. A table fits in the bubble without widening the panel, also on a phone and beside a tablet's screen: the running
+     text of a cell (a note, a description) breaks over several lines, and so does a long word, with a hyphen where
+     the browser knows the language; a label (a name, an amount, a date) reads with its words whole. A table with so
+     many columns that it still does not fit scrolls sideways inside its own box; the panel, never.
   3. A link is read by its text, without brackets nor address. It can only be tapped if it leads to a screen of this
      business (BASE-F96); any other address, from outside or made up, stays as text.
   4. What the panel does not understand (code blocks, images, quotes) stays as plain text. The person's message

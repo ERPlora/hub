@@ -1,4 +1,4 @@
-// flow: APPOINTMENT-F01, APPOINTMENT-F27 — every screen of the apps the salon's and the restaurant's QA journeys walk
+// flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95 — every screen of the apps the salon's and the restaurant's QA journeys walk
 // (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at the three
 // sizes, reads its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no field's hint
 // longer than its field, no short word split over two lines, and nothing past the right edge of the page. The screens
@@ -9,13 +9,17 @@
 // behind a switch of its screen. On the day, each appointment says whole who and what, there and then: a title that
 // gives it whole is not enough; nor is it for what a screen of the walk must show whole (`WHOLE`). A cut already seen that waits on its issue is declared below with it (`DECLARED`): it is
 // still measured, and the walk fails as well when a declared one no longer shows, so its line goes with its fix.
+// The assistant's answer with a table as wide as a real one fits its bubble at the three sizes, beside the screen and
+// over it on a phone: its cells break their text over lines and nothing in it scrolls sideways.
 // Every step that waits on the browser has a time limit (within-time.ts): a page that never answers fails its test.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { ask, lastAnswer } from './assistant-panel';
 import { capture } from './captures';
 import { signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
+import { playedTurn, says } from './played-turn';
 import { A } from './stack';
 import { settled } from './still';
 import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
@@ -106,6 +110,38 @@ const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
     },
   ],
 };
+
+/** What the person asks the assistant for, and its answer: a table as wide as a real one, four columns and a long note
+ *  in the last. */
+const TABLE_TURN: Readonly<Record<Language, { ask: string; answer: string }>> = {
+  es: {
+    ask: 'Hazme una tabla con mis servicios de color: nombre, duración, precio y una nota larga de para quién es cada uno',
+    answer: [
+      'Estos son tus servicios de color:',
+      '',
+      '| Servicio | Duración | Precio | Nota |',
+      '| --- | --- | --- | --- |',
+      '| Tinte raíz | 60 min | 35,00 € | Es una opción ideal para quien quiere cubrir canas en la raíz entre colores completos. |',
+      '| Mechas balayage | 150 min | 85,00 € | Para quien busca un efecto natural y luminoso con poco mantenimiento. |',
+      '| Baño de color | 45 min | 30,00 € | Perfecto para refrescar el tono y dar brillo; requiere confirmación previa. |',
+      '| Decoloración | 120 min | 70,00 € | Para quien quiere un cambio radical; se recomienda reservar online. |',
+    ].join('\n'),
+  },
+  en: {
+    ask: 'Make me a table of my colour services: name, duration, price and a long note on who each one is for',
+    answer: [
+      'These are your colour services:',
+      '',
+      '| Service | Duration | Price | Note |',
+      '| --- | --- | --- | --- |',
+      '| Root colour | 60 min | €35.00 | An ideal choice for whoever wants to cover grey roots between full colours. |',
+      '| Balayage highlights | 150 min | €85.00 | For whoever wants a natural, luminous effect with little maintenance. |',
+      '| Colour gloss | 45 min | €30.00 | Perfect to refresh the tone and add shine; needs previous confirmation. |',
+      '| Bleaching | 120 min | €70.00 | For whoever wants a radical change; booking online is recommended. |',
+    ].join('\n'),
+  },
+};
+const TABLE_ROWS = 4;
 
 
 const addressOf = (screen: string): string => (screen === '/appointment/agenda' ? `${screen}?date=${BOOKED_DAY}` : screen);
@@ -230,6 +266,42 @@ async function speaking(language: Language): Promise<void> {
   await opened('/');
   await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${language}`));
 }
+
+/** What of the assistant's last answer cannot be read whole at `size`: its texts cut, and how far anything in it runs
+ *  past its own box (a table wider than its bubble scrolls sideways inside it). */
+async function answerCuts(size: Size): Promise<SeenCut[]> {
+  const screen = 'assistant · answer with a table';
+  const cuts: Omit<SeenCut, 'screen' | 'size'>[] = await cutTexts(page, '', '[data-testid=assistant-panel]');
+  const past = await lastAnswer(page).evaluate((bubble) =>
+    Math.max(0, ...[bubble, ...bubble.querySelectorAll('*')].map((el) => el.scrollWidth - el.clientWidth)),
+  );
+  if (past > 1) cuts.push({ kind: 'overflow', box: 'assistant answer', text: `${past} px past its bubble` });
+  return cuts.map((cut) => ({ screen, size: size.label, ...cut }));
+}
+
+test('an answer of the assistant with a table fits its bubble, in Spanish and in English, at the three sizes @smoke', async () => {
+  test.setTimeout(240_000);
+  const seen: SeenCut[] = [];
+  for (const language of LANGUAGES) {
+    await speaking(language.code);
+    const turn = playedTurn(page);
+    turn.script.push(says(TABLE_TURN[language.code].answer));
+    await withinTime('opening the assistant', openAssistant(page), STEP_MS);
+    await withinTime('asking for a table', ask(page, TABLE_TURN[language.code].ask), STEP_MS);
+    await expect(lastAnswer(page).locator('table tbody tr')).toHaveCount(TABLE_ROWS);
+    for (const size of SIZES) {
+      const where = `the answer with a table in ${language.name} at ${size.label}`;
+      await withinTime(`resizing ${where}`, page.setViewportSize({ width: size.width, height: size.height }), STEP_MS);
+      await withinTime(`opening the assistant for ${where}`, openAssistant(page), STEP_MS);
+      await withinTime(`settling ${where}`, settled(page), STEP_MS);
+      await lastAnswer(page).scrollIntoViewIfNeeded();
+      const cuts = await withinTime(`the scan of ${where}`, answerCuts(size), STEP_MS);
+      await withinTime(`the screenshot of ${where}`, capture(page, `text-fits-assistant-table-${language.code}-${size.label}`), STEP_MS);
+      seen.push(...cuts);
+    }
+  }
+  expect(seen.map(described), 'texts cut').toEqual([]);
+});
 
 for (const language of LANGUAGES) {
   test(`every screen of the salon and restaurant journeys reads its texts whole, in ${language.name}, at the three sizes and beside the assistant`, async () => {
