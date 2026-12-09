@@ -209,6 +209,8 @@ TITLED = [
     ("appointment.appointment.reschedule", "confirm_overlap"),
     ("appointment.appointment.reschedule", "on_behalf_of_customer"),
     ("appointment.appointment.update", "confirm_overlap"),
+    ("appointment.blocked_time.update", "scope"),
+    ("appointment.blocked_time.update", "repeat"),
     ("appointment.customer.reassign", "absorbed_id"),
     ("appointment.recurring.materialize", "from_date"),
     ("appointment.recurring.materialize", "to_date"),
