@@ -77,6 +77,8 @@ export interface PrinterOut {
   last_printed_at: string | null;
   last_failed_at: string | null;
   last_error: string;
+  /** The same error in the reader’s words. */
+  last_error_text: string;
   created_at: string;
 }
 

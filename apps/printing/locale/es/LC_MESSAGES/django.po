@@ -634,3 +634,57 @@ msgstr "los dispositivos sin impresora propia imprimen la cuenta y el tique"
 
 msgid "The bill and the receipt are printed at the main till: this device has no receipt printer of its own."
 msgstr "La cuenta y el tique se imprimen en la caja principal: este dispositivo no tiene impresora de tiques propia."
+
+#: queries/words.py
+msgctxt "device error"
+msgid "The printer does not answer. Check that it is on and connected."
+msgstr "La impresora no contesta. Comprueba que está encendida y conectada."
+
+#: queries/words.py
+msgctxt "device error"
+msgid "This device could not prepare the document. Update the ERPlora app."
+msgstr "Este dispositivo no ha podido preparar el documento. Actualiza la app de ERPlora."
+
+#: queries/words.py
+msgctxt "device error"
+msgid "ERPlora is not allowed to use Bluetooth. Allow “Nearby devices” in the device's settings."
+msgstr "ERPlora no tiene permiso para usar el Bluetooth. Permite «Dispositivos cercanos» en los ajustes del dispositivo."
+
+#: queries/words.py
+msgctxt "device error"
+msgid "The printer's address is not valid. Correct it by editing the printer."
+msgstr "La dirección de la impresora no es válida. Corrígela editando la impresora."
+
+#: queries/words.py
+msgctxt "device error"
+msgid "The printer cut off partway through the paper: check whether it came out whole."
+msgstr "La impresora se cortó a mitad del papel: mira si salió entero."
+
+#: queries/words.py
+#, python-format
+msgctxt "print job"
+msgid "Cancelled by %(who)s"
+msgstr "Cancelado por %(who)s"
+
+#: queries/words.py
+#, python-format
+msgctxt "print job"
+msgid "Reason: %(reason)s"
+msgstr "Motivo: %(reason)s"
+
+#: queries/words.py
+#, python-format
+msgctxt "print job"
+msgid "Last error: %(error)s"
+msgstr "Último error: %(error)s"
+
+#: queries/words.py
+#, python-format
+msgctxt "print job"
+msgid "Sent again by %(who)s"
+msgstr "Reenviado por %(who)s"
+
+#: queries/words.py
+msgctxt "print job"
+msgid "No answer from the device"
+msgstr "El dispositivo no contestó"

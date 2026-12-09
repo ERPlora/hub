@@ -90,13 +90,20 @@ const columns = computed<DataTableColumn<TipOut>[]>(() => [
     sortable: true,
     format: (_, row) => formatDateTime(row.created_at, locale.value, { timeZone: zone.value }),
   },
-  { key: 'sale_number', label: t('tip.list.columns.sale'), priority: 5, format: (_, row) => saleOf(row) },
+  {
+    key: 'sale_number',
+    label: t('tip.list.columns.sale'),
+    priority: 5,
+    format: (_, row) => saleOf(row),
+    exportOptions: [{ value: '', label: t('tip.list.pool') }],
+  },
   {
     key: 'member_name',
     label: t('tip.list.columns.for'),
     priority: 3,
     sortable: true,
     format: (_, row) => row.member_name || t('tip.list.unassigned'),
+    exportOptions: [{ value: '', label: t('tip.list.unassigned') }],
     filter: { type: 'lookup', key: 'member_id', load: findTeam, ...selectedMember() },
   },
   {

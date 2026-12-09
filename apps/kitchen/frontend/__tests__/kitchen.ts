@@ -158,6 +158,7 @@ export function entry(id: string, fields: Partial<LogOut> = {}): LogOut {
     station_name: '',
     actor: '',
     by_platform: true,
+    who: 'System',
     notes: '',
     created_at: ago(5),
     ...fields,

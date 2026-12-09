@@ -23,7 +23,7 @@ const OP = 'service.package.list';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 const ROWS = [
   pkg(),
-  pkg({ id: 'p2', name: 'Bono color', discount_type: 'fixed', discount_percent_bp: 0, discount_amount: 500, fixed_price: null, status: 'archived', is_active: false }),
+  pkg({ id: 'p2', name: 'Bono color', discount_type: 'fixed', discount_percent_bp: 0, discount_amount: 500, discount: '€5.00', fixed_price: null, status: 'archived', is_active: false }),
 ];
 
 async function setup(options: MountOptions = {}) {
@@ -56,17 +56,16 @@ describe('PackagesPage', () => {
   });
 
   // flow service-business-currency: the closed price and an amount off are the business's currency.
-  it('paints the closed price and an amount off in złoty for a business in Poland, never in euros', async () => {
+  it('paints the closed price in złoty for a business in Poland, never in euros', async () => {
     const s = await setup({ business: business(POLISH) });
-    await s.show(page(ROWS));
+    await s.show(page(ROWS.slice(0, 1)));
     expect(s.cells(0)[2].replace(/\s/g, ' ')).toBe('zł 90.00');
-    expect(s.cells(1)[1].replace(/\s/g, ' ')).toBe('zł 5.00');
     expect(s.wrapper.text()).not.toContain('€');
   });
 
   it('a voucher with no discount says «—», never «-0 %» or «€0.00»', async () => {
     const s = await setup();
-    await s.show(page([pkg({ discount_percent_bp: 0 }), pkg({ id: 'p3', name: 'Bono uñas', discount_type: 'fixed', discount_percent_bp: 0, discount_amount: 0 })]));
+    await s.show(page([pkg({ discount_percent_bp: 0, discount: '' }), pkg({ id: 'p3', name: 'Bono uñas', discount_type: 'fixed', discount_percent_bp: 0, discount_amount: 0, discount: '' })]));
     expect([s.cells(0)[1], s.cells(1)[1]]).toEqual(['—', '—']);
   });
 

@@ -217,16 +217,6 @@
       "count": 1
     }
   },
-  "apps/pricing/frontend/lib/format.ts": {
-    "max-params": {
-      "count": 1
-    }
-  },
-  "apps/pricing/frontend/lib/rules.ts": {
-    "max-params": {
-      "count": 1
-    }
-  },
   "apps/printing/frontend/components/PrinterModal.vue": {
     "complexity": {
       "count": 1

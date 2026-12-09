@@ -314,3 +314,42 @@ msgstr "Reglas de descuento"
 
 msgid "“%(row)s” arrives as one more price list: this business already has its own general one."
 msgstr "«%(row)s» llega como una tarifa más: este negocio ya tiene su propia tarifa general."
+
+#: queries/labels.py
+msgctxt "price list"
+msgid "Everybody"
+msgstr "Todos"
+
+#: queries/labels.py
+msgctxt "price list"
+msgid "Deleted group"
+msgstr "Grupo borrado"
+
+#: queries/labels.py
+msgctxt "validity"
+msgid "Always"
+msgstr "Siempre"
+
+#: queries/labels.py
+#, python-format
+msgctxt "validity"
+msgid "From %(day)s"
+msgstr "Desde %(day)s"
+
+#: queries/labels.py
+#, python-format
+msgctxt "validity"
+msgid "Until %(day)s"
+msgstr "Hasta %(day)s"
+
+#: queries/labels.py
+#, python-format
+msgctxt "discount rule"
+msgid "%(amount)s per unit"
+msgstr "%(amount)s por unidad"
+
+#: queries/labels.py
+#, python-format
+msgctxt "discount rule"
+msgid "Buy %(buy)s, get %(get)s"
+msgstr "Compra %(buy)s, llévate %(get)s"

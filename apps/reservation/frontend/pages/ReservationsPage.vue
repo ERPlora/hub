@@ -112,7 +112,7 @@ const blocked = computed(() => blockingError(error.value));
 const guestOf = (row: ReservationOut): string => row.guest_name || t('reservation.erasedCustomer');
 
 const columns = computed<DataTableColumn<ReservationOut>[]>(() => [
-  { key: 'guest_name', label: t('reservation.list.columns.guest'), sortable: true, cell: 'guest', format: (_, row) => guestOf(row), filter: { type: 'text' } },
+  { key: 'guest_name', label: t('reservation.list.columns.guest'), sortable: true, cell: 'guest', format: (_, row) => guestOf(row), exportOptions: [{ value: '', label: t('reservation.erasedCustomer') }], filter: { type: 'text' } },
   { key: 'date', label: t('reservation.list.columns.date'), priority: 5, format: (_, row) => formatShortDate(row.date, locale.value) },
   {
     key: 'time',

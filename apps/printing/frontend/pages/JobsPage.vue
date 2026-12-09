@@ -70,7 +70,7 @@ const blocked = computed(() => (error.value?.code === 'app_inactive' || error.va
 const tableError = computed(() => (status.value === 'error' && !blocked.value ? t('printing.jobs.loadError') : undefined));
 
 const columns = computed<DataTableColumn<JobOut>[]>(() => [
-  { key: 'document', label: t('printing.jobs.columns.document'), exportKey: 'reference', format: (_, row) => jobTitle(row, t, locale.value) },
+  { key: 'document', label: t('printing.jobs.columns.document'), exportKey: 'label', format: (_, row) => jobTitle(row, t, locale.value) },
   {
     key: 'usage',
     label: t('printing.jobs.columns.usage'),
@@ -84,6 +84,7 @@ const columns = computed<DataTableColumn<JobOut>[]>(() => [
     label: t('printing.jobs.columns.printer'),
     priority: 4,
     exportKey: 'printer_name',
+    exportOptions: [{ value: '', label: t('printing.jobs.noPrinter') }],
     format: (_, row) => row.printer_name ?? t('printing.jobs.noPrinter'),
     filter: { type: 'select', options: (printers.data.value?.rows ?? []).map((p) => ({ value: p.id, label: p.name })) },
   },

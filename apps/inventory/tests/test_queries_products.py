@@ -433,3 +433,17 @@ def test_a_product_whose_tax_category_was_deactivated_needs_setup_again():
     assert names(run("inventory.product.list", ProductListIn(status="active"))) == []
     [sale_row] = run("inventory.product.list_for_sale", ForSaleListIn()).rows
     assert sale_row.needs_tax_setup is True
+
+
+def test_a_product_says_the_status_its_list_filters_by(general):
+    for name, fields in {
+        "A on sale": {},
+        "B off": {"is_active": False},
+        "C sold out": {"is_sold_out": True},
+        "D no tax": {"tax_category": None, "is_sold_out": True},
+    }.items():
+        Product.objects.create(**{"name": name, "sku": name[:1], "price": 100, "tax_category": general, **fields})
+    page = run("inventory.product.list", ProductListIn(sort="name"))
+    assert [row.status for row in page.rows] == ["active", "inactive", "sold_out", "needs_tax_setup"]
+    for row in page.rows:
+        assert row.name in [found.name for found in run("inventory.product.list", ProductListIn(status=row.status)).rows]

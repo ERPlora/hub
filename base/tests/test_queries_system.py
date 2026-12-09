@@ -226,6 +226,7 @@ def test_the_failed_events_of_this_hub_newest_first_with_what_failed(hub_b):
         "source_app_name": "Sales & POS",
         "target_app": "invoice",
         "target_app_name": "Invoicing",
+        "route": "From Sales & POS to Invoicing",
         "attempts": 8,
         "occurred_at": first["occurred_at"],
         "last_error": "Conflict: Set up the issuer first.",
@@ -239,6 +240,7 @@ def test_a_failed_event_is_said_in_the_persons_language():
     [item] = run("base.failed_event.list", ADMIN, language="es")["items"]
 
     assert (item["label"], item["name"]) == ("Se cierra una caja", "cash_register.session.closed")
+    assert item["route"] == "De Caja para Informes"
 
 
 def test_the_reason_a_failed_event_gave_up_is_said_in_the_persons_language():

@@ -55,7 +55,7 @@ const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<GroupOut>[]>(() => [
   { key: 'name', label: t('modifier.groups.columns.name'), sortable: true, filter: { type: 'text' } },
-  { key: 'kitchen_name', label: t('modifier.groups.columns.kitchen'), priority: 4, minWidth: '11rem', format: (_, row) => row.kitchen_name || row.name },
+  { key: 'kitchen_name', label: t('modifier.groups.columns.kitchen'), priority: 4, minWidth: '11rem', exportKey: 'ticket_name', format: (_, row) => row.ticket_name },
   {
     key: 'min_choices',
     label: t('modifier.groups.columns.choice'),

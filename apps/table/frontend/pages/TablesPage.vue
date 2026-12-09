@@ -86,6 +86,7 @@ const columns = computed<DataTableColumn<TableOut>[]>(() => [
     sortable: true,
     priority: 3,
     format: (_, row) => row.zone_name ?? t('table.form.noZone'),
+    exportOptions: [{ value: '', label: t('table.form.noZone') }],
     filter: { type: 'select', key: 'zone_id', options: zones.value.map((zone) => ({ value: zone.id, label: zone.name })) },
   },
   { key: 'capacity', label: t('table.tables.columns.capacity'), sortable: true, align: 'right', priority: 2, format: (_, row) => String(row.capacity), filter: { type: 'range' } },

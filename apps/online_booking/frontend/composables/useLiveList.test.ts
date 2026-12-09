@@ -24,6 +24,7 @@ const booking = (n: number): BookingRow => ({
   services: [],
   service_names: 'Haircut',
   start: '2030-03-05T10:00:00+01:00',
+  time: '10:00:00',
   end: '2030-03-05T10:30:00+01:00',
   duration_minutes: 30,
   status: 'pending',

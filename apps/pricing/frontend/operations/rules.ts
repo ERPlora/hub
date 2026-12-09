@@ -67,6 +67,8 @@ export interface RuleOut {
   buy_quantity: number | null;
   get_quantity: number | null;
   tiers: Tier[];
+  /** What it takes off, in words («10%», «Buy 2, get 1»). */
+  value: string;
   applies_to: RuleScope;
   category_id: string | null;
   category_name: string | null;
@@ -81,6 +83,8 @@ export interface RuleOut {
   min_quantity: string | null;
   valid_from: string | null;
   valid_until: string | null;
+  /** The days it applies, in words. */
+  validity: string;
   priority: number;
   is_active: boolean;
   updated_at: string;

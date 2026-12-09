@@ -22,10 +22,9 @@ import { computed, ref } from 'vue';
 
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
-import { useLocale, useT } from '../composables/useT';
-import { useBusinessMoney, validityLabel } from '../lib/format';
+import { useT } from '../composables/useT';
 import { DEFAULT_STATUS, statusColumn } from '../lib/status';
-import { appliesToLabel, ruleValueLabel } from '../lib/rules';
+import { appliesToLabel } from '../lib/rules';
 import type { RuleType, Status } from '../operations/fields';
 import type { RuleListIn, RuleOut, RuleScope } from '../operations/rules';
 import PageNotices, { blockingError } from './PageNotices.vue';
@@ -36,8 +35,6 @@ const SCOPES: readonly RuleScope[] = ['all', 'products', 'services', 'category',
 
 const session = useSession();
 const t = useT();
-const locale = useLocale();
-const money = useBusinessMoney();
 const canManage = computed(() => session.can('pricing.manage'));
 
 const table = useServerTable({ sort: 'name' });
@@ -76,7 +73,7 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     format: (_, row) => t(`pricing.rules.type.${row.rule_type}`),
     filter: { type: 'select', options: TYPES.map((value) => ({ value, label: t(`pricing.rules.type.${value}`) })) },
   },
-  { key: 'value', label: t('pricing.rules.columns.value'), align: 'right', priority: 1, format: (_, row) => ruleValueLabel(row, t, locale.value, money.value) },
+  { key: 'value', label: t('pricing.rules.columns.value'), align: 'right', priority: 1 },
   {
     key: 'applies_to',
     label: t('pricing.rules.columns.appliesTo'),
@@ -84,12 +81,7 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     format: (_, row) => appliesToLabel(row, t),
     filter: { type: 'select', options: SCOPES.map((value) => ({ value, label: t(`pricing.rules.scope.${value}`) })) },
   },
-  {
-    key: 'validity',
-    label: t('pricing.rules.columns.validity'),
-    priority: 5,
-    format: (_, row) => validityLabel(row.valid_from, row.valid_until, t, locale.value),
-  },
+  { key: 'validity', label: t('pricing.rules.columns.validity'), priority: 5 },
   { key: 'priority', label: t('pricing.rules.columns.priority'), sortable: true, align: 'right', priority: 6, format: (_, row) => String(row.priority) },
   statusColumn<RuleOut>(t('pricing.rules.columns.status'), t),
 ]);

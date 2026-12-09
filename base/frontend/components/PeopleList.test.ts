@@ -32,6 +32,7 @@ function person(fields: Partial<Person> = {}): Person {
     email: 'olga@example.com',
     role: 'hub_owner',
     ways: { account: true, pin: false, badge: false },
+    access: 'Account',
     entered: true,
     me: false,
     ...fields,
@@ -40,7 +41,7 @@ function person(fields: Partial<Person> = {}): Person {
 
 const PEOPLE: Person[] = [
   person({ me: true }),
-  person({ id: 'saas:3', name: 'Eva Gil', initials: 'EG', email: 'eva@example.com', role: 'hub_employee', ways: { account: true, pin: true, badge: true } }),
+  person({ id: 'saas:3', name: 'Eva Gil', initials: 'EG', email: 'eva@example.com', role: 'hub_employee', ways: { account: true, pin: true, badge: true }, access: 'Account + PIN + Badge' }),
   person({ id: 'saas:5', name: 'Nuria', initials: 'N', email: 'nuria@example.com', role: 'hub_manager', entered: false }),
 ];
 const SEATS: Seats = { known: true, used: 3, limit: 5, full: false };
@@ -78,8 +79,7 @@ describe('PeopleList', () => {
     expect(rows[0].text()).toContain('Olga Ruiz');
     expect(rows[0].text()).toContain('Tú');
     expect(rows[0].text()).toContain('Propietario');
-    expect(rows[1].find('[data-testid="people-access"]').text()).toBe('Cuenta + PIN + Placa');
-    expect(rows[0].find('[data-testid="people-access"]').text()).toBe('Cuenta');
+    expect(rows[1].text()).toContain('Account + PIN + Badge');
     expect(rows[1].find('[data-testid="people-status"]').text()).toBe('Activo');
     expect(rows[2].find('[data-testid="people-status"]').text()).toBe('Aún no ha entrado');
     expect(rows[2].text()).toContain('Encargado');

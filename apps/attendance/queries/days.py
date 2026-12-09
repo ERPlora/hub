@@ -21,6 +21,7 @@ from django.db.models import (
 from django.db.models.functions import Coalesce, Concat
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
 
@@ -35,6 +36,10 @@ from .reads import READS_ANY_DAY, VIEW_ALL, _own_days, _reads_any, review_hours
 
 RECORD_NOT_FOUND = _("That working day does not exist in this business.")
 OWN_DAYS_ONLY = _("You can only see your own working days.")
+INSIDE_IN = pgettext_lazy("working day", "Clocked in inside the radius")
+OUTSIDE_IN = pgettext_lazy("working day", "Clocked in outside the radius")
+INSIDE_OUT = pgettext_lazy("working day", "Clocked out inside the radius")
+OUTSIDE_OUT = pgettext_lazy("working day", "Clocked out outside the radius")
 
 
 def annotated(records: QuerySet) -> QuerySet:
@@ -112,6 +117,16 @@ def durations(record: Record, as_of: dt.datetime, hours: int) -> tuple[int, int 
     return breaks, worked
 
 
+def location_text(record: Record) -> str:
+    """Where a day was clocked from, in words: the clock-in and the clock-out, each inside or outside the radius; empty
+    when neither shared its location."""
+    marks = (
+        (record.in_within_radius, INSIDE_IN, OUTSIDE_IN),
+        (record.out_within_radius, INSIDE_OUT, OUTSIDE_OUT),
+    )
+    return " · ".join(str(inside if within else outside) for within, inside, outside in marks if within is not None)
+
+
 def record_out(record: Record, as_of: dt.datetime, hours: int) -> dict:
     breaks, worked = durations(record, as_of, hours)
     return {
@@ -127,6 +142,7 @@ def record_out(record: Record, as_of: dt.datetime, hours: int) -> dict:
         "in_within_radius": record.in_within_radius,
         "out_distance_m": record.out_distance_m,
         "out_within_radius": record.out_within_radius,
+        "location": location_text(record),
         "note": record.note,
         "break_count": record.break_count,
         "break_seconds": breaks,

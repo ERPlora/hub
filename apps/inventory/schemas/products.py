@@ -284,6 +284,9 @@ class ProductOut(AllergensOut):
     is_sold_out: bool = Field(
         description="Sold out («86»): still active, but the till does not offer it until it is back on sale."
     )
+    status: ProductStatus = Field(
+        description="The status its list filters by: needs_tax_setup or sold_out while it cannot be sold, else its switch."
+    )
     show_on_website: bool = Field(description=SHOWN_ON_WEBSITE)
     category_ids: list[UUID] = Field(description="Its categories.")
     image: str = Field(

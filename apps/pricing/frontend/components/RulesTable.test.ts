@@ -7,8 +7,7 @@ import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { Business } from '../../../../base/frontend/operations/business';
-import { business, POLISH, rule } from '../__tests__/fixtures';
+import { business, rule } from '../__tests__/fixtures';
 import { click, EMPLOYEE, flush, mountPricing, type MountOptions, page, settle } from '../__tests__/mount-pricing';
 import { itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
 import RuleFormModal from './RuleFormModal.vue';
@@ -17,15 +16,15 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'pricing.rule.list';
 const TEN = rule();
-const FIX = rule({ id: 'r2', code: 'FIX', name: 'Fifty off', rule_type: 'fixed', percent: null, amount: 50, applies_to: 'product', product_id: 'p1', product_name: 'Shampoo', priority: 5 });
-const OFF = rule({ id: 'r3', code: 'OFF', name: 'Old', rule_type: 'buy_x_get_y', percent: null, buy_quantity: 2, get_quantity: 1, is_active: false, customer_group_id: 'g1', customer_group_name: 'VIP', valid_until: '2026-06-30' });
+const FIX = rule({ id: 'r2', code: 'FIX', name: 'Fifty off', rule_type: 'fixed', percent: null, amount: 50, value: '€0.50 per unit', applies_to: 'product', product_id: 'p1', product_name: 'Shampoo', priority: 5 });
+const OFF = rule({ id: 'r3', code: 'OFF', name: 'Old', rule_type: 'buy_x_get_y', percent: null, buy_quantity: 2, get_quantity: 1, value: 'Buy 2, get 1', is_active: false, customer_group_id: 'g1', customer_group_name: 'VIP', valid_until: '2026-06-30', validity: 'Until Jun 30, 2026' });
 
 
-/** The table live, with the hub's business answered. */
-async function setup(options: MountOptions = {}, owner: Business = business()) {
+/** The table live, with the hub's business answered to the form of whoever may write a rule. */
+async function setup(options: MountOptions = {}) {
   const m = await mountPricing(RulesTable, options);
   await m.live();
-  await m.result('base.business.get', owner);
+  if (options.session !== EMPLOYEE) await m.result('base.business.get', business());
   return tableOf(m, 'pricing-rules', OP);
 }
 
@@ -155,19 +154,12 @@ describe('RulesTable', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(page([FIX]));
-    expect(s.cells(FIX.id).slice(2, 4)).toEqual(['Importe por unidad', '0,50 € por unidad']);
+    expect(s.cells(FIX.id).slice(2, 4)).toEqual(['Importe por unidad', '€0.50 per unit']);
     s.table().vm.$emit('action', { actionId: 'delete', row: FIX });
     await settle();
     expect(s.inDoc('pricing-rules-delete')?.getAttribute('aria-label')).toBe(`¿Borrar ${FIX.name}?`);
     expect(s.inDoc('pricing-rules-delete')?.textContent).toContain(
       `${FIX.name} desaparece y deja de aplicarse a las ventas nuevas. Las ventas ya hechas no cambian.`,
     );
-  });
-
-  it('an amount per unit is in the business’s currency: in Poland, zlotys and no euro', async () => {
-    const s = await setup({ locale: 'es' }, business(POLISH));
-    await s.show(page([FIX]));
-    expect(s.cells(FIX.id).slice(2, 4)).toEqual(['Importe por unidad', '0,50 zł por unidad']);
-    expect(s.wrapper.text()).not.toContain('€');
   });
 });

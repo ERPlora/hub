@@ -22,6 +22,7 @@ const group = (id: string, over: Partial<GroupOut> = {}): GroupOut => ({
   id,
   name: 'Doneness',
   kitchen_name: 'POINT',
+  ticket_name: 'POINT',
   min_choices: 1,
   max_choices: 1,
   allow_repeat: false,
@@ -36,7 +37,7 @@ const group = (id: string, over: Partial<GroupOut> = {}): GroupOut => ({
 });
 const ROWS = [
   group('g1'),
-  group('g2', { name: 'Sauces', kitchen_name: '', min_choices: 0, max_choices: 3, allow_repeat: true, is_required: false, sort_order: 2, option_count: 0, link_count: 0 }),
+  group('g2', { name: 'Sauces', kitchen_name: '', ticket_name: 'Sauces', min_choices: 0, max_choices: 3, allow_repeat: true, is_required: false, sort_order: 2, option_count: 0, link_count: 0 }),
 ];
 
 async function setup(options: MountOptions = {}) {

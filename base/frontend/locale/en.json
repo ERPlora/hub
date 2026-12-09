@@ -508,7 +508,6 @@
       },
       "failed": {
         "heading": "Failed events",
-        "route": "From {source} to {target}",
         "notRetryable": "This one cannot be resent: {app} is no longer on in this business. Turn it on and resend it.",
         "retry": "Resend",
         "discard": "Discard",
@@ -908,11 +907,6 @@
         "role": "Role",
         "access": "Access",
         "status": "Status"
-      },
-      "ways": {
-        "account": "Account",
-        "pin": "PIN",
-        "badge": "Badge"
       },
       "roles": {
         "hub_owner": "Owner",

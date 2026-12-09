@@ -60,9 +60,9 @@
       "drawer": "Abrir el cajón"
     },
     "units": {
-      "s": "{n}\u00a0s",
-      "min": "{n}\u00a0min",
-      "h": "{n}\u00a0h"
+      "s": "{n} s",
+      "min": "{n} min",
+      "h": "{n} h"
     },
     "live": {
       "retry": "Reintentar",
@@ -284,10 +284,6 @@
       "noPrinter": "Sin impresora",
       "named": "{document} {reference}",
       "namedAt": "{document} · {when}",
-      "lastError": "Último error: {error}",
-      "cancelledBy": "Cancelado por {who}",
-      "reason": "Motivo: {reason}",
-      "retriedBy": "Reenviado por {who}",
       "stale": "El dispositivo no contestó",
       "unknownHint": "No se sabe si salió: mira la impresora y reinténtalo o cancélalo.",
       "actions": {
@@ -331,13 +327,6 @@
       "loadError": "No se pudieron cargar los ajustes.",
       "loadErrorBody": "Vuelve a intentarlo en un momento.",
       "noPermission": "No tienes permiso para cambiar estos ajustes."
-    },
-    "deviceErrors": {
-      "unreachable": "La impresora no contesta. Comprueba que está encendida y conectada.",
-      "bluetoothPermission": "ERPlora no tiene permiso para usar el Bluetooth. Permite «Dispositivos cercanos» en los ajustes del dispositivo.",
-      "invalidAddress": "La dirección de la impresora no es válida. Corrígela editando la impresora.",
-      "updateApp": "Este dispositivo no ha podido preparar el documento. Actualiza la app de ERPlora.",
-      "outcomeUnknown": "La impresora se cortó a mitad del papel: mira si salió entero."
     },
     "host": {
       "drawerFailed": "El cajón no se ha abierto: comprueba que «{printer}» está encendida y conectada.",

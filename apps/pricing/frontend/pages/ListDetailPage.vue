@@ -32,8 +32,8 @@ import PriceListFormModal from '../components/PriceListFormModal.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
-import { formatMoney, formatQuantity, listMoney, useBusinessMoney, validityLabel } from '../lib/format';
-import { groupName, taxBasisLabel } from '../lib/rules';
+import { formatMoney, formatQuantity, listMoney, useBusinessMoney } from '../lib/format';
+import { taxBasisLabel } from '../lib/rules';
 import type { Kind } from '../operations/fields';
 import type { PriceItemListIn, PriceItemOut } from '../operations/prices';
 
@@ -258,7 +258,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
           </div>
           <div>
             <dt>{{ $t('pricing.detail.group') }}</dt>
-            <dd>{{ list.is_default ? t('pricing.lists.everybody') : groupName(list.customer_group_id, list.customer_group_name, t) }}</dd>
+            <dd>{{ list.group_label || t('pricing.none') }}</dd>
           </div>
           <div>
             <dt>{{ $t('pricing.detail.currency') }}</dt>
@@ -270,7 +270,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
           </div>
           <div>
             <dt>{{ $t('pricing.detail.validity') }}</dt>
-            <dd>{{ validityLabel(list.valid_from, list.valid_until, t, locale) }}</dd>
+            <dd>{{ list.validity }}</dd>
           </div>
           <div>
             <dt>{{ $t('pricing.detail.state') }}</dt>

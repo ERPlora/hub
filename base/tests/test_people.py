@@ -128,6 +128,9 @@ class TestWhoIsInTheBusiness:
         assert row(answer, "saas:1")["ways"] == {"account": True, "pin": False, "badge": False}
         assert row(answer, "saas:3")["ways"] == {"account": True, "pin": True, "badge": False}
         assert row(answer, "saas:4")["ways"] == {"account": True, "pin": False, "badge": True}
+        assert [row(answer, f"saas:{one}")["access"] for one in (1, 3, 4)] == ["Account", "Account + PIN", "Account + Badge"]
+        with_badge("saas:3", "CARD-0003")
+        assert row(people(client), "saas:3")["access"] == "Account + PIN + Badge"
 
     def test_who_the_photo_names_and_has_not_entered_yet_is_listed_too(self, client, olga):
         photo(members=[

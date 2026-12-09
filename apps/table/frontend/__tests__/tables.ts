@@ -88,6 +88,7 @@ export function sessionRow(overrides: Partial<SessionOut> = {}): SessionOut {
     opened_at: '2026-10-14T19:05:00Z',
     closed_at: null,
     notes: '',
+    duration: '55 min',
     split_from_id: null,
     transferred_from_id: null,
     merged_into_id: null,

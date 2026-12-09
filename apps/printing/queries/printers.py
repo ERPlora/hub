@@ -16,6 +16,7 @@ from live.errors import NotFound
 from live.operations import operation
 
 from apps.printing.models import Printer, PrintJob
+from apps.printing.queries.words import device_error
 from apps.printing.schemas.fields import Page
 from apps.printing.schemas.printers import PrinterListIn, PrinterOut, PrinterRefIn, PrinterStatusOut
 from base.ordering import list_order
@@ -121,6 +122,7 @@ def printer_row(printer: Printer, now: dt.datetime | None = None) -> dict:
         "last_printed_at": printer.last_printed_at,
         "last_failed_at": printer.last_failed_at,
         "last_error": printer.last_error,
+        "last_error_text": device_error(printer.last_error),
         "created_at": printer.created_at,
     }
 

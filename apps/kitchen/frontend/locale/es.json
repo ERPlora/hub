@@ -273,7 +273,6 @@
       "search": "Buscar comanda o notas…",
       "empty": "Sin actividad reciente en cocina.",
       "loadError": "No se pudo cargar el historial",
-      "system": "Sistema",
       "entity": {
         "one": "entrada",
         "many": "entradas"

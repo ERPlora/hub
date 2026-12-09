@@ -311,3 +311,17 @@ def test_a_forgotten_day_is_no_open_day_on_the_clock(person, clock):
     assert (row.id, row.status, row.worked_seconds) == (forgotten.id, "needs_review", None)
     # Its running break does not grow either: the day's end is unknown.
     assert row.break_seconds == 0
+
+
+def test_a_day_says_in_words_where_it_was_clocked_from_as_its_marks_do(person, clock):
+    clock(NOW)
+    ana, _ = person()
+    day(ana, "2026-10-01T07:00", "2026-10-01T15:00", in_within_radius=True, out_within_radius=False)
+    day(ana, "2026-10-02T07:00", "2026-10-02T15:00", out_within_radius=True)
+    day(ana, "2026-10-03T07:00", "2026-10-03T15:00")
+    month = {"date_from": "2026-10-01", "date_to": "2026-10-31", "sort": "clock_in_at"}
+    said = [row.location for row in run("attendance.record.list", month, ctx_for("hub_manager")).rows]
+    assert said == ["Clocked in inside the radius · Clocked out outside the radius", "Clocked out inside the radius", ""]
+    with translation.override("es"):
+        [first, *_] = run("attendance.record.list", month, ctx_for("hub_manager")).rows
+    assert first.location == "Entrada dentro del radio del local · Salida fuera del radio del local"

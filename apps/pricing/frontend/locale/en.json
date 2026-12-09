@@ -18,7 +18,6 @@
     "state": { "active": "Active", "inactive": "Inactive" },
     "status": { "active": "Active", "inactive": "Inactive" },
     "taxBasis": { "business": "Business default", "included": "Tax included", "excluded": "Tax excluded" },
-    "validity": { "always": "Always", "from": "From {from}", "until": "Until {until}", "between": "{from} – {until}" },
     "lists": {
       "heading": "Price lists",
       "search": "Search code or name…",
@@ -28,7 +27,6 @@
       "loadError": "The price lists could not be loaded.",
       "rowError": "Could not run the action",
       "default": "General",
-      "everybody": "Everybody",
       "columns": {
         "code": "Code",
         "name": "Name",
@@ -157,11 +155,6 @@
         "validity": "Validity",
         "priority": "Priority",
         "status": "Status"
-      },
-      "value": {
-        "perUnit": "{amount} per unit",
-        "buyGet": "Buy {buy}, get {get}",
-        "tier": "{quantity}+: {percent}"
       },
       "targetDeleted": "{name} (deleted)",
       "forGroup": "{target} · {group}",

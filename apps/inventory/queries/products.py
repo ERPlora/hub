@@ -300,6 +300,15 @@ def _products(settings: Settings):
     )
 
 
+def _status(product: Product) -> str:
+    """The status a product's list filters by: the first that holds of the two that keep it off sale, else its switch."""
+    if needs_tax_setup(product):
+        return "needs_tax_setup"
+    if product.is_sold_out:
+        return "sold_out"
+    return "active" if product.is_active else "inactive"
+
+
 def _product_row(product: Product, urls: images.Urls) -> dict:
     """What the till reads of the product (``_sale_row``) and what only the back office does."""
     fields = (
@@ -315,6 +324,7 @@ def _product_row(product: Product, urls: images.Urls) -> dict:
     return {
         **_sale_row(product, urls),
         **{field: getattr(product, field) for field in fields},
+        "status": _status(product),
         "category_ids": [link.category_id for link in product.live_links],
     }
 

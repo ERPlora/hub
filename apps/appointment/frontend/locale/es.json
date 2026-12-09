@@ -292,8 +292,6 @@
         "ends": "Termina",
         "active": "Activa"
       },
-      "noEnd": "Sin fin",
-      "endsAfter": "Tras {n} cita | Tras {n} citas",
       "noStaff": "Nadie: edítala",
       "yes": "Sí",
       "no": "No",

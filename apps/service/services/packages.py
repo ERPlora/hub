@@ -123,7 +123,7 @@ def create_package(ctx: OperationContext, data: PackageIn) -> dict:
         )
     )
     record_event(ctx, events.PACKAGE_CREATED, {"id": str(package.id)})
-    return load_package(package.id)
+    return load_package(ctx, package.id)
 
 
 @operation(
@@ -169,7 +169,7 @@ def update_package(ctx: OperationContext, data: PackagePatchIn) -> dict:
             "service.package_name_taken",
         )
         record_event(ctx, events.PACKAGE_UPDATED, {"id": str(package.id)})
-    return load_package(package.id)
+    return load_package(ctx, package.id)
 
 
 @operation(

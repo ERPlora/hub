@@ -104,7 +104,12 @@ class Expense(UUIDModel):
         ]
 
     def __str__(self) -> str:
-        return f"{self.supplier_name or self.file_name} {self.number}".strip()
+        return f"{self.title} {self.number}".strip()
+
+    @property
+    def title(self) -> str:
+        """How its list names it: its supplier, else the document's file."""
+        return self.supplier_name or self.file_name
 
     @property
     def registry(self) -> str:
