@@ -1161,7 +1161,7 @@ If it fails: if another running app needs it, nothing changes; if it cannot be t
 Involved: VERIFACTU-F32, BASE-F24, BASE-F25, BASE-F26
 
 ### BASE-F24 Turn an app back on
-<!-- from WORKBOOK.md sha256:3cde5f49ed20 -->
+<!-- from WORKBOOK.md sha256:6f15b466f3ff -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1185,7 +1185,11 @@ Steps:
   6. If the assistant is asked for something of an app that is off by saying its name, even without saying "app" ("I
      want to manage reservations", "book an appointment"), or if what the assistant searches for to do it names it, it
      says which app does it, what it is for as Apps says it and that it is off, instead of saying it cannot or trying it
-     with something else. To whoever runs the business it shows the card of turning it on from step 4; with the yes, it
+     with something else. If an app that is on, or a section of its menu, has that name too, and that one's longer name
+     is not said whole ("quiero gestionar reservas" with Reservations off and Online booking (Reservas online) on; "what
+     hours do I have set?" with Schedules off, which is also Staff › Schedules), before anything it asks which one,
+     naming both with what each is for and its state; "I want to see the online bookings" goes straight to Online
+     booking. To whoever runs the business it shows the card of turning it on from step 4; with the yes, it
      goes on with what was asked in the same conversation, now with what that app does. To whoever cannot turn apps on
      it says that whoever runs the business turns it on; of a paid one not subscribed to, that it is subscribed to on
      erplora.com, without offering to turn it on; of one being set up or that could not be turned on, its state, as Apps
@@ -3173,17 +3177,21 @@ microphone."; and if the recognition fails, "The audio could not be transcribed.
 Involved: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Read the answer: text, lists, tables and links
-<!-- from WORKBOOK.md sha256:a3d37589da50 -->
+<!-- from WORKBOOK.md sha256:ee5776b31a7a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:
-  1. The answer is painted with its format: bold, italics, code, headings, bulleted or numbered lists and tables.
-  2. A table fits in the bubble: its cells break the text instead of widening the panel, also on a phone.
+  1. The answer is painted with its format: bold, italics, code, headings, bulleted or numbered lists, tables, quotes
+     (a warning set apart by a bar at its side) and lines that part two pieces.
+  2. A table fits in the bubble without widening the panel, also on a phone and beside a tablet's screen: the running
+     text of a cell (a note, a description) breaks over several lines, and so does a long word, with a hyphen where
+     the browser knows the language; a label (a name, an amount, a date) reads with its words whole. A table with so
+     many columns that it still does not fit scrolls sideways inside its own box; the panel, never.
   3. A link is read by its text, without brackets nor address. It can only be tapped if it leads to a screen of this
      business (BASE-F96); any other address, from outside or made up, stays as text.
-  4. What the panel does not understand (code blocks, images, quotes) stays as plain text. The person's message
-     always shows just as they wrote it.
+  4. What the panel does not understand (code blocks, images) stays as plain text. The person's message always shows
+     just as they wrote it.
 In: the assistant's text.
 Out: nothing; it is only painted. The panel never paints HTML that comes in an answer.
 If it fails: a badly written answer reads as text: it is never lost nor breaks the panel.

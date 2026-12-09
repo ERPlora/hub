@@ -105,8 +105,8 @@ def report_detail(ctx: OperationContext, data: ReportRefIn) -> dict:
     input=SourceListIn,
     output=SourceListOut,
     ai={
-        "description": "Not an assistant tool: what the notebook offers as data («With what data?») and the chips of "
-        "its header.",
+        "description": "Not an assistant tool: the data the person can see, which a notebook opened without any takes "
+        "its suggested questions from.",
         "risk": "high",
     },
 )

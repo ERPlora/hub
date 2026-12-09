@@ -1122,7 +1122,11 @@ Pasos:
   6. Si al asistente se le pide algo de una app desactivada diciendo su nombre, aunque no se diga «app» («quiero
      gestionar reservas», «apunta una cita»), o si lo nombra lo que el asistente busca para hacerlo, dice qué app lo
      hace, para qué sirve como lo dice Apps y que está desactivada, en vez de decir que no puede o de intentarlo con otra
-     cosa. A quien administra le pone la tarjeta de activarla del paso 4; con el sí, sigue con lo que se le pidió en la
+     cosa. Si ese nombre lo lleva también una app activada, o una sección de su menú, y no se dice entero el nombre más
+     largo de esa («quiero gestionar reservas» con Reservas desactivada y Reservas online activada; «¿qué horario tengo
+     puesto?» con Horarios desactivada, que también es Personal › Horarios), antes de nada pregunta cuál, nombrando las
+     dos con para qué sirve cada una y su estado; «quiero ver las reservas online» va directo a Reservas online. A quien
+     administra le pone la tarjeta de activarla del paso 4; con el sí, sigue con lo que se le pidió en la
      misma conversación, ya con lo que hace esa app. A quien no puede activar apps le dice que la activa quien
      administra el negocio; de una de pago sin contratar, que se contrata en erplora.com, sin ofrecer activarla; de una
      que se está preparando o que no se pudo activar, su estado, como Apps. Lo que ya hacen las apps activadas («¿cuántos
@@ -3050,13 +3054,16 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Asistente
 Pasos:
-  1. La respuesta se pinta con formato: negrita, cursiva, código, encabezados, listas con viñetas o numeradas y
-     tablas.
-  2. Una tabla cabe en la burbuja: sus celdas parten el texto en lugar de ensanchar el panel, también en un móvil.
+  1. La respuesta se pinta con formato: negrita, cursiva, código, encabezados, listas con viñetas o numeradas, tablas,
+     citas (un aviso apartado con una barra a su lado) y líneas que separan dos partes.
+  2. Una tabla cabe en la burbuja sin ensanchar el panel, también en un móvil y junto a la pantalla de la tableta: el
+     texto corrido de una celda (una nota, una descripción) se parte en varias líneas, y una palabra larga también, con
+     guion donde el navegador conoce el idioma; una etiqueta (un nombre, un importe, una fecha) se lee con sus palabras
+     enteras. Una tabla de tantas columnas que ni así cabe se desplaza de lado dentro de su caja; el panel, nunca.
   3. Un enlace se lee por su texto, sin corchetes ni dirección. Solo se puede pulsar si lleva a una pantalla de este
      negocio (BASE-F96); cualquier otra dirección, de fuera o inventada, se queda como texto.
-  4. Lo que el panel no entiende (bloques de código, imágenes, citas) se queda como texto corriente. El mensaje de la
-     persona sale siempre tal cual lo escribió.
+  4. Lo que el panel no entiende (bloques de código, imágenes) se queda como texto corriente. El mensaje de la persona
+     sale siempre tal cual lo escribió.
 Entra: el texto del asistente.
 Sale: nada; solo se pinta. El panel nunca pinta HTML que venga en una respuesta.
 Si falla: una respuesta mal escrita se lee como texto: nunca se pierde ni rompe el panel.

@@ -108,11 +108,14 @@ def test_a_charge_that_needs_no_invoice_is_never_matched():
     assert expense_of(charge) is None
 
 
-def test_each_charge_matched_is_announced():
-    make_expense(total=12100, issue_date=DAY)
+def test_each_charge_matched_is_announced_with_its_expense_paid():
+    expense = make_expense(total=12100, issue_date=DAY)
     charge = make_charge(date=DAY, amount=12100)
     match()
-    assert list(OutboxEvent.objects.values_list("name", "payload")) == [("expense.charge.updated", {"id": str(charge.pk)})]
+    assert list(OutboxEvent.objects.order_by("id").values_list("name", "payload")) == [
+        ("expense.expense.paid", {"id": str(expense.pk)}),
+        ("expense.charge.updated", {"id": str(charge.pk)}),
+    ]
 
 
 def test_the_system_alone_runs_the_matching():
@@ -144,3 +147,38 @@ def test_a_discarded_expense_releases_its_charge_for_another_one(worker):
     worker.request("expense.expense.discard", {"id": str(expense.pk)})
     worker()
     assert expense_of(charge) == other.pk
+
+
+def test_matching_an_unpaid_expense_marks_it_paid_and_says_so():
+    from apps.expense.models import Expense
+
+    expense = make_expense(total=12100, issue_date=DAY, paid=False)
+    charge = make_charge(date=DAY, amount=12100)
+    match()
+    charge.refresh_from_db()
+    assert (Expense.objects.get(pk=expense.pk).paid, charge.marked_paid) == (True, True)
+    assert ("expense.expense.paid", {"id": str(expense.pk)}) in list(OutboxEvent.objects.values_list("name", "payload"))
+
+
+def test_matching_an_expense_paid_by_hand_leaves_it_as_it_was():
+    expense = make_expense(total=12100, issue_date=DAY, paid=True)
+    charge = make_charge(date=DAY, amount=12100)
+    match()
+    charge.refresh_from_db()
+    assert (charge.expense_id, charge.marked_paid) == (expense.pk, False)
+    assert not OutboxEvent.objects.filter(name="expense.expense.paid").exists()
+
+
+def test_an_expense_paid_by_its_charge_no_longer_counts_as_due_nor_payable(at):
+    import datetime as dt_
+
+    from apps.expense.models import Settings
+
+    at(("Europe/Madrid", dt_.datetime(2026, 10, 20, 11, 0, tzinfo=dt_.UTC)))
+    Settings.objects.create(remind_enabled=True, remind_days=3)
+    make_expense(status="confirmed", total=12100, issue_date=DAY, paid=False, due_date=dt_.date(2026, 10, 18))
+    assert run("expense.expense.count_due", {}).count == 1
+    make_charge(date=DAY, amount=12100)
+    match()
+    assert run("expense.expense.count_due", {}).count == 0
+    assert run("expense.balance.summary", {"period": "2026-10"}).payable_count == 0
