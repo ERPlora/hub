@@ -98,8 +98,9 @@ function retry(): void {
   retrying.value = true;
   preview.refresh();
 }
-/** A read failed: its error replaces what was loading, never both (and «Retry» brings the loading back). */
-const failed = computed(() => !!readError.value && !retrying.value);
+/** A read failed: its error replaces what was loading, never both (and «Retry» brings the loading back). Not while this
+ *  attempt's charge is in flight, unknown or done: the check it closed cannot be read, and «nothing was charged» would lie. */
+const failed = computed(() => !!readError.value && !retrying.value && !chargeOpen.value);
 
 /** The amount to charge; `undefined` until the server has worked it out and the business has said its money (hub#921:
  *  nothing is typed or charged before it, nor the total painted with two decimals that the yen does not have). */
@@ -181,6 +182,7 @@ const charged = shallowRef<SaleOut | null>(null);
 const handed = shallowRef(false);
 const checkout = useCheckout({ onCharged: afterCharge });
 const busy = computed(() => checkout.busy.value || (charged.value !== null && !handed.value));
+const chargeOpen = computed(() => busy.value || handed.value || checkout.failure.value?.kind === 'unknown');
 /** What the steps are mounted with, once the methods are there, for a sale that charges something: the payment being
  *  taken (none once a split is covered: they stay, hidden, to record theirs) and its share of the discounts. */
 const stepProps = computed(() => {

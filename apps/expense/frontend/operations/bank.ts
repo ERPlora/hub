@@ -1,0 +1,76 @@
+import type { ExpenseStatus } from './expense';
+
+export type ChargeStatus = 'missing' | 'matched' | 'not_needed';
+export type ChargeSort = 'date' | 'description' | 'amount';
+export type StatementSort = 'created_at' | 'file_name' | 'period_from' | 'charges_read';
+
+export interface BankCharge {
+  id: string;
+  date: string;
+  description: string;
+  /** What went out of the account, in positive cents. */
+  amount: number;
+  status: ChargeStatus;
+  expense: { id: string; status: ExpenseStatus; supplier_name: string; number: string; file_name: string } | null;
+  statement_id: string;
+  statement_name: string;
+}
+
+export type StatementStatus = 'reading' | 'read' | 'not_read';
+export type StatementFailure = 'quota' | 'unsupported' | 'too_large' | 'unreadable' | 'unavailable' | 'cut' | 'empty' | '';
+
+export interface BankStatement {
+  id: string;
+  file_name: string;
+  status: StatementStatus;
+  reading_failure: StatementFailure;
+  charges_read: number;
+  period_from: string | null;
+  period_to: string | null;
+  created_at: string;
+}
+
+export interface ChargeListInput {
+  limit?: number;
+  offset?: number;
+  search?: string;
+  status?: ChargeStatus;
+  statement_id?: string;
+  date_from?: string;
+  date_to?: string;
+  sort?: ChargeSort;
+  dir?: 'asc' | 'desc';
+}
+
+interface Page<T> {
+  rows: T[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+declare module '@erplora/ui/sdk' {
+  interface Operations {
+    'expense.charge.list': { input: ChargeListInput; output: Page<BankCharge> };
+    'expense.statement.list': {
+      input: { limit?: number; offset?: number; sort?: StatementSort; dir?: 'asc' | 'desc' };
+      output: Page<BankStatement>;
+    };
+    'expense.statement.import': {
+      input: { name: string; rows: { date: string; description: string; amount: number }[] };
+      output: { statement: BankStatement | null; added: number; already: number };
+    };
+    'expense.statement.delete': { input: { id: string }; output: { id: string } };
+    'expense.statement.upload': {
+      input: { name: string; content_base64: string };
+      output: { statement: BankStatement; existing: boolean };
+    };
+    'expense.charge.upload_invoice': {
+      input: { id: string; name: string; content_base64: string };
+      output: { charge: BankCharge; existing: boolean };
+    };
+    'expense.charge.mark_not_needed': { input: { id: string }; output: BankCharge };
+    'expense.charge.mark_needed': { input: { id: string }; output: BankCharge };
+    'expense.charge.unmatch': { input: { id: string }; output: BankCharge };
+  }
+}

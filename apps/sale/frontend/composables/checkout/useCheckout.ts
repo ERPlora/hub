@@ -10,10 +10,12 @@
 //   - A lost answer (no network, a 5xx, a page that is not the API's) or the same attempt already being
 //     recorded (`sale.checkout_in_progress`) is never read as «not charged»: the sale is looked up by
 //     its key, up to twice. Charged → it finishes as a charge; not there → the server is not answering
-//     and the next press reuses the key; no answer either → unknown, to be checked in Sales.
+//     and the next press reuses the key; no answer either → unknown, to be checked in Sales, and asked by
+//     its key again each time the network comes back: the device's link, or the live connection.
+import { useOnline } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
-import { readonly, shallowRef } from 'vue';
+import { onScopeDispose, readonly, shallowRef, watch } from 'vue';
 
 import { throughManager } from '../../lib/approval';
 import type { CompleteIn } from '../../operations/checkout';
@@ -92,13 +94,41 @@ export function useCheckout(options: UseCheckoutOptions) {
         key.value = newKey();
         return;
       }
-      const found = await lookUp(attemptKey);
-      if (found.outcome === 'charged') options.onCharged(found.sale);
-      else failure.value = { kind: found.outcome };
+      await settle(attemptKey);
     } finally {
       busy.value = false;
     }
   }
+
+  /** A lost answer settled by its key: charged finishes as a charge, otherwise what is known is said. */
+  async function settle(attemptKey: string): Promise<void> {
+    const found = await lookUp(attemptKey);
+    if (found.outcome !== 'charged') {
+      failure.value = { kind: found.outcome };
+      return;
+    }
+    failure.value = null;
+    options.onCharged(found.sale);
+  }
+
+  async function recheck(): Promise<void> {
+    if (busy.value || failure.value?.kind !== 'unknown') return;
+    busy.value = true;
+    try {
+      await settle(key.value);
+    } finally {
+      busy.value = false;
+    }
+  }
+  // The network that went with the answer is back: the device's link (the live connection may have outlived a short
+  // cut), or the live connection itself (a link that never seemed down).
+  watch(useOnline(), (online) => {
+    if (online) void recheck();
+  });
+  const stopFollowing = client.stream.onStatus((status) => {
+    if (status === 'live') void recheck();
+  });
+  onScopeDispose(stopFollowing);
 
   /** Forgets the last refusal once its cause is gone (the cash session it asked for is open now). */
   function clearFailure(): void {
