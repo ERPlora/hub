@@ -551,6 +551,23 @@ def test_widening_or_a_change_outside_the_database_keeps_it_working(operation):
     assert _keys(operation) == []
 
 
+@pytest.mark.parametrize(
+    ("before", "after", "narrows"),
+    [
+        ("smallint", "numeric(8, 3)", False),
+        ("smallint", "numeric(7, 3)", True),
+        ("integer", "numeric(13, 3)", False),
+        ("integer", "numeric(12, 3)", True),
+        ("bigint", "numeric(22, 3)", False),
+        ("bigint", "numeric(21, 3)", True),
+        ("numeric(15, 3)", "smallint", True),
+        ("numeric(15, 3)", "numeric(6, 3)", True),
+    ],
+)
+def test_a_decimal_takes_an_integer_column_only_with_room_for_its_longest_value(before, after, narrows):
+    assert _narrower(before, after) is narrows
+
+
 def test_an_operation_on_a_table_created_by_the_same_migration_keeps_it_working():
     create = migrations.CreateModel(name="Item", fields=[("id", models.UUIDField(primary_key=True))])
     rename = migrations.RenameField(model_name="item", old_name="id", new_name="key")
