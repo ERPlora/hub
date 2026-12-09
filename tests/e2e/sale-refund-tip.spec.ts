@@ -11,6 +11,7 @@ import { shown } from './page-on-view';
 import { A } from './stack';
 import { relayPass } from './outbox-relay';
 import { stamp } from './sale-helpers';
+import { THREE_SIZES, windowPastTheSides } from './screen';
 import { rowAction } from './service-helpers';
 import { chargeWithTip, lookedAtEachSize, newestTip, readyToChargeTips, type TipCharges, tipSpecGone } from './tip-helpers';
 
@@ -61,6 +62,11 @@ test('SALE-F31, TIP-F06 and CASH_REGISTER-F15: refunded whole, the window says t
   await expect(total).toContainText(/2[.,]00/);
   await expect(going).toHaveText(/^(€1\.50 of the sale \+ €0\.50 tip|1,50\s€ de la venta \+ 0,50\s€ de propina)$/);
   await expect(confirm).toHaveText(/^\s*(Refund €2\.00|Devolver 2,00\s€)$/);
+  // A long line name wraps inside the window: nothing of it runs past the sides of a phone's screen.
+  for (const size of THREE_SIZES) {
+    await page.setViewportSize(size);
+    expect(await windowPastTheSides(modal), `the refund window at ${size.width}x${size.height}`).toBe(0);
+  }
   await lookedAtEachSize(page, 'sale-refund-tip', confirm);
 
   // Only a part: the tip stays with the sale and is not named.
