@@ -25,6 +25,7 @@ const CALL_FLOW: FlowOut = {
   updated_at: '2026-12-09T10:00:00+01:00',
   created_by: '',
   updated_by: '',
+  gallery_card: '',
   last_run: null,
 };
 

@@ -199,7 +199,7 @@ describe('CourseCard: adding and editing a choice', () => {
     };
     expect(await saidOnSaving()).toBe('Pick a catalogue product first.');
     // Refused, picked again and refused the same way: it is said again.
-    for (const _ of ['once', 'again']) {
+    for (let tries = 0; tries < 2; tries++) {
       await pickHake();
       expect(said()).toBe('');
       expect(await saidOnSaving()).toContain('This course already offers that product.');
