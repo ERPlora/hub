@@ -479,7 +479,8 @@ test('STAFF-F24: the employee asks for their own time off from «+», without ch
     await pickDay(page, page.locator('[data-testid=staff-time-off-form-end_date]'), day(81));
     await page.locator('[data-testid=staff-time-off-form-submit]').click();
     await expect(page.locator('ion-modal[data-testid=staff-time-off-form]')).toBeHidden();
-    await search(page, 'staff-time-off', mine.full_name.split(' ').at(-1)!);
+    // She lands on «My time off» (STAFF-F08), which holds only hers: nothing to search.
+    await expect(shown(page).locator('[data-testid=staff-time-off-whose]')).toHaveJSProperty('value', 'mine');
     const row = shown(page).locator('[data-testid=staff-time-off-row]', { hasText: mine.full_name });
     await expect(row).toContainText('Pending');
     await threeShots(page, 'STAFF-F24', () => row);

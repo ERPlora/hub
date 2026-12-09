@@ -5,12 +5,12 @@ import { defineComponent, h, nextTick, type Ref, ref } from 'vue';
 import type { Size } from '../lib/floor';
 import { useFloorFit } from './useFloorFit';
 
-async function mountFit(content: Ref<Size>, style = '', refit?: () => unknown) {
+async function mountFit(content: Ref<Size>, style = '', options: Parameters<typeof useFloorFit>[2] = {}) {
   let api!: ReturnType<typeof useFloorFit>;
   const Host = defineComponent({
     setup() {
       const stage = ref<HTMLElement | null>(null);
-      api = useFloorFit(stage, content, refit);
+      api = useFloorFit(stage, content, options);
       return () => h('div', { ref: stage, 'data-testid': 'stage', style });
     },
   });
@@ -50,14 +50,14 @@ describe('useFloorFit', () => {
     const { resized, disconnected } = stubObserver();
     const content = ref<Size>({ w: 450, h: 186 });
     const f = await mountFit(content);
-    expect(f.fit()).toEqual({ spread: 1, box: 1, plane: { w: 450, h: 186 } });
+    expect(f.fit()).toEqual({ spread: 1, box: 1, plane: { w: 450, h: 186 }, compact: false });
     f.resize(1100, 600);
     resized();
     expect(f.fit().spread).toBe(2.2);
     expect(f.fit().plane).toEqual({ w: 990, h: 409.2 });
     content.value = { w: 900, h: 372 };
     await nextTick();
-    expect(f.fit().plane).toEqual({ w: 1530, h: 632.4 });
+    expect(f.fit()).toMatchObject({ plane: { w: 1100, h: 454.667 }, compact: true });
     f.wrapper.unmount();
     expect(disconnected()).toBe(true);
   });
@@ -82,11 +82,24 @@ describe('useFloorFit', () => {
     f.wrapper.unmount();
   });
 
+  it('frames content too large for the labels with compact tables, unless the labels are kept', async () => {
+    const { resized } = stubObserver();
+    const keep = ref(false);
+    const f = await mountFit(ref<Size>({ w: 600, h: 186 }), '', { compactable: () => !keep.value });
+    f.resize(900, 600);
+    resized();
+    expect(f.fit()).toMatchObject({ spread: 1.5, compact: true });
+    keep.value = true;
+    resized();
+    expect(f.fit()).toMatchObject({ spread: 1.7, compact: false });
+    f.wrapper.unmount();
+  });
+
   it('with its own trigger keeps the scale while the content changes, and fits the content of the moment on that trigger or a resize', async () => {
     const { resized } = stubObserver();
     const content = ref<Size>({ w: 450, h: 186 });
     const key = ref('zone-a');
-    const f = await mountFit(content, '', () => key.value);
+    const f = await mountFit(content, '', { refit: () => key.value, compactable: () => false });
     f.resize(900, 600);
     resized();
     expect(f.fit().spread).toBe(2);

@@ -69,6 +69,23 @@ const ZONE = Array.from({ length: 10 }, (_, index) =>
   tableRow({ id: `z${index}`, number: String(index + 1), position_x: 16 + (index % 5) * 88, position_y: 16 + Math.floor(index / 5) * 88 }),
 );
 const ROW = Array.from({ length: 6 }, (_, index) => tableRow({ id: `r${index}`, number: String(index + 1), position_x: 16 + index * 88, position_y: 16 }));
+/** 26 tables placed by the server, five a row in six rows. */
+const CROWDED = Array.from({ length: 26 }, (_, index) =>
+  tableRow({ id: `k${index}`, number: String(index + 1), position_x: 16 + (index % 5) * 88, position_y: 16 + Math.floor(index / 5) * 88 }),
+);
+/** How a table is painted: compact or not, and with its label under it or not. */
+function painted(tile: HTMLElement) {
+  return { compact: tile.classList.contains('table-tile--compact'), label: tile.querySelector('.table-tile__caption') !== null };
+}
+const COMPACT = { compact: true, label: false };
+const LABELLED = { compact: false, label: true };
+/** The plan of `tables` measured as the stage of a landscape tablet whose window is 1280x761. */
+async function onLandscapeTablet(tables: TableOut[], editable = false) {
+  vi.stubGlobal('ResizeObserver', FakeObserver);
+  const c = await canvas({ tables, editable });
+  await c.measure(976, 398);
+  return c;
+}
 /** A zone whose only table was placed at the bottom right of the plan, as on a terrace drawn beside the dining room. */
 const CORNER = tableRow({ id: 'c1', number: '1', position_x: 448, position_y: 254 });
 
@@ -95,6 +112,22 @@ describe('FloorCanvas', () => {
     expect([c.plane().style.width, c.plane().style.height]).toEqual(['180.4px', '180.4px']);
     expect([c.tile('c1').style.left, c.tile('c1').style.top]).toEqual(['32.4px', '32.4px']);
     expect([c.tile('c1').dataset.x, c.tile('c1').dataset.y]).toEqual(['448', '254']);
+  });
+
+  it('frames a zone of six rows on a landscape tablet whole, with compact tables, and keeps the labels where they fit', async () => {
+    const c = await onLandscapeTablet(CROWDED);
+    expect(parseFloat(c.plane().style.width)).toBeLessThanOrEqual(976);
+    expect(parseFloat(c.plane().style.height)).toBeLessThanOrEqual(398);
+    expect(parseFloat(c.tile('k25').style.width)).toBeGreaterThanOrEqual(48);
+    expect(CROWDED.map((table) => painted(c.tile(table.id)))).toEqual(CROWDED.map(() => COMPACT));
+    await c.measure(976, 900);
+    expect(painted(c.tile('k0'))).toEqual(LABELLED);
+  });
+
+  it('in Edit plan keeps every label of a zone of six rows at its legible size, and the stage scrolls', async () => {
+    const c = await onLandscapeTablet(CROWDED, true);
+    expect(parseFloat(c.plane().style.height)).toBeGreaterThan(398);
+    expect(painted(c.tile('k0'))).toEqual(LABELLED);
   });
 
   it('in Edit plan keeps the plan from its corner, so a table can still go to the empty part before the others', async () => {
