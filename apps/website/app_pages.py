@@ -45,7 +45,7 @@ def address(page: AppPage, scope: Scope, hub_address: str = "") -> str:
 
 
 def _shown(page: AppPage, scope: Scope) -> bool:
-    key = f"website:{page.app}:{page.path}:{scope.key}"
+    key = f"website:{page.path}:{scope.key}"
     answer = cache.get(key)
     if answer is None:
         answer = _asked(page, scope)

@@ -221,11 +221,6 @@ for name in counted:
 `);
 }
 
-/** The minute the website keeps the chat's answer for its button, over: the next visit asks the chat again. */
-export function forgetWebsiteChatAnswer(): void {
-  inA('from django.core.cache import cache\ncache.delete("website:chat:a")');
-}
-
 /** An email of a mailbox as a mail program shows its head. */
 export interface MailboxEmail {
   from: string;

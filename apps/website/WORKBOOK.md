@@ -574,11 +574,18 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   como lo registró erplora.com (`Hub.name`, el de Ajustes › Negocio), y sin él (una demo) el slug de su dirección. La
   página pública lo lee de la fila del registro que ya cargó el host (ninguna operación por visita, como la moneda) y
   la vista previa, de `base.operations.business_name` (`base.business.get` leído como la plataforma).
-- **El botón del chat** (`chat_button`, `templates/website/_chat_button.html`): `public_home._chat` pregunta en cada
-  visita a `chat_button.shown`, que guarda la respuesta de `chat.public.page` un minuto (`website:chat:<slug>`), y la
-  dirección del botón (o nada) va en las marcas de la página guardada (`"chat"`), así que un cambio del Chat la vuelve a
-  pintar sin tocar las claves. Es un enlace, sin script: también sale en la página del dominio propio. La vista previa no
-  lo lleva. El icono es `chatbubbles` de Ionicons, el relleno: una máscara de CSS no pinta el trazo de `chatbubbles-outline`.
+- **Las páginas de otras apps** (`app_pages`): `public_home.respond` pregunta en cada visita a `app_pages.address` por
+  la página de cada app que la web enlaza; pregunta a la app por el nombre de su lectura, solo con su permiso público y
+  solo si está encendida, y guarda la respuesta un minuto (`website:<página>:<slug>`). La dirección (o nada) va en las
+  marcas de la página guardada, así que un cambio en la otra app la vuelve a pintar sin tocar las claves. Son enlaces,
+  sin script: también salen en la página del dominio propio, hacia su dirección de erplora.com. La vista previa no los
+  lleva.
+- **El botón del chat** (`chat_button`, `templates/website/_chat_button.html`): la página `chat` de `chat.public.page`,
+  mientras su respuesta dice `website_button`. El icono es `chatbubbles` de Ionicons, el relleno: una máscara de CSS no
+  pinta el trazo de `chatbubbles-outline`.
+- **El enlace a los menús** (`menu_link`): la página `menu` de Menús y combos mientras `combo.public.menu` contesta, es
+  decir, mientras hay algún menú publicado (sin ninguno, contesta que no existe). Va el primero de la barra y del pie
+  (`_topbar.html` y `_footer_columns.html`, `data-ep-menus`), y con él la barra se despliega aunque no haya secciones.
 - **La barra y el pie de las cuatro plantillas** son componentes (`templates/website/_topbar.html`, `_footer.html`, y sus
   piezas `_footer_columns.html` y `_credit.html`, que usa también `minimal`, con otro marco): cada plantilla dice sus clases en
   una línea y el enlace **Entrar** (`login_url`) se escribe en dos sitios, la barra y el pie, nunca en cuatro ficheros.
