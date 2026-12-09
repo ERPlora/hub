@@ -1,6 +1,7 @@
 """The time off of the staff: the list, one request, who is away today and a person's own (STAFF-F08, F17–F20)."""
 
 from babel.dates import format_date
+from django.db.models import Q
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
@@ -18,6 +19,7 @@ from apps.staff.schemas.time_off import (
 )
 from base.business import babel_locale
 from base.ordering import list_order_for
+from base.queries.ownership import Owned
 from base.text_search import contains_text
 
 from .reads import _page, business_today, own_member
@@ -33,6 +35,14 @@ TIME_OFF_ORDER = {
     "approved_at": ("approved_at",),
     "id": (),
 }
+
+# Declared here and not in ``ownership.py``: the whole team sees every request in the list, so the request is nobody's
+# to hide; only its reason and notes are a person's own, and everyone's only with «see the detail of time off».
+TIME_OFF_DETAILS = Owned(
+    TimeOff,
+    all_permission="staff.view_time_off_detail",
+    mine=lambda person: Q(member_id__in=person.records),
+)
 
 
 @operation(
@@ -91,7 +101,7 @@ def list_time_off(ctx: OperationContext, params: TimeOffListIn) -> dict:  # noqa
 @operation(
     "staff.time_off.detail",
     kind="query",
-    permission="staff.view_time_off_detail",
+    permission="staff.view_time_off",
     input=ByIdIn,
     output=TimeOffDetailOut,
     ai={
@@ -107,12 +117,14 @@ def list_time_off(ctx: OperationContext, params: TimeOffListIn) -> dict:  # noqa
                 "¿por qué falta Lucía el lunes?",
             ),
         },
-        "description": "Returns one time-off request with its reason, notes and who approved it."
+        "description": "Returns one time-off request with its reason, notes and who approved it. Whoever may not "
+        "see the detail of everyone's time off opens only their own."
     },
 )
 def time_off_detail(ctx: OperationContext, data: ByIdIn) -> TimeOff:
+    """Someone else's, to whoever reads only their own, is the same 404 as one that does not exist."""
     time_off = load_time_off(data.id)
-    if time_off is None:
+    if time_off is None or not TIME_OFF_DETAILS.visible(ctx).filter(pk=time_off.pk).exists():
         raise NotFound(str(TIME_OFF_NOT_FOUND))
     return time_off
 
