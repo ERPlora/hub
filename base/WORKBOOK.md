@@ -5403,8 +5403,9 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   lecturas del Hub y de las escrituras que buscó con `base.assistant.find_tools`, nunca en la última ronda, con una
   frase en las instrucciones que las nombra, dice que no guardan nada y que lo que se pide con la pantalla abierta va a
   ella aunque se llame como algo del catálogo (un servicio, un producto, una venta): una escritura que traen por sí
-  solas las palabras de la persona no se ofrece a su lado, y solo si se le pide de forma expresa hacerlo en otro sitio
-  la busca y la siguiente ronda se la ofrece (`share` y `beside` de `base/assistant/page_tools.py`); sus llamadas las hace la pantalla y llegan ya contestadas en `messages`, sin
+  solas las palabras de la persona no se ofrece a su lado ni se nombra entre lo que su rol no le deja hacer, y solo si
+  se le pide de forma expresa hacerlo en otro sitio la busca y la siguiente ronda se la ofrece (`share` y `beside` de
+  `base/assistant/page_tools.py`); sus llamadas las hace la pantalla y llegan ya contestadas en `messages`, sin
   tarjeta, recibo ni permiso del Hub (lo que se guarde después lo comprueba su operación), gastan ronda como las demás
   y una que llegue en `pending` se rechaza como cualquiera que no se ofreció; sin `page_tools`, a erplora.com no
   va nada de ellas (`base/tests/test_page_tools.py`); la llamada que espera su tarjeta vuelve con `shown`, la
