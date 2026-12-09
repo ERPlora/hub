@@ -3,8 +3,9 @@
 // the file attached in the panel reaches the model as its text, and the page's call proposes the document whole. The
 // sheet looks its customer up in Customers and proposes the only card with their tax ID, with its address and the person
 // it is for; its items wait by section with their notes, its texts above the table, under the totals and as an annex,
-// none of it in the totals until accepted, and nothing is saved until «Save». What still waits changes by talking. A
-// customer no card is comes with the document's name alone. At three sizes.
+// none of it in the totals until accepted, and nothing is saved until «Save», which then keeps it as a draft without the
+// blank item the new sheet started with. What still waits changes by talking. A customer no card is comes with the
+// document's name alone. At three sizes.
 // flow: INVOICE-F41, INVOICE-F40
 import { writeFileSync } from 'node:fs';
 
@@ -21,6 +22,8 @@ import { ask, lastAnswer, panel } from './assistant-panel';
 import { closePanel, openNewQuote, quoteSheet as sheet, SIZES, TOOL } from './invoice-sheet-proposals';
 import { chats, panelSpec } from './provider-helpers';
 import { cutFigures } from './sheet-figures';
+import { deleteQuotes } from './invoice-helpers';
+import { shown } from './page-on-view';
 import { openAssistant } from './topbar';
 
 const TAG = 'E2E Import';
@@ -58,8 +61,10 @@ const FROM_THE_PDF = { customer: { name: `${TAG} Bodas Mar, S.L.`, tax_id: 'B-99
 const proposedCustomer = (page: Page): Locator => sheet(page).locator('[data-testid=sheet-customer] .sheet-proposal');
 
 const provider = panelSpec();
-const forgetCards = () =>
+const forgetCards = () => {
+  deleteQuotes(`select id from invoice_quote where customer_name like '${TAG}%'`);
   psql(`delete from customer_activity where customer_id in (select id from customer_customer where name like '${TAG}%'); delete from customer_customer where name like '${TAG}%'`);
+};
 test.beforeEach(forgetCards);
 test.afterAll(forgetCards);
 
@@ -208,6 +213,19 @@ for (const { format, number, file, ask: words, size } of FORMATS) {
     await expect(sheet(page).locator('[data-testid=sheet-customer-name]')).toHaveValue(CARD.company_name);
     expect(await cutFigures(sheet(page))).toEqual([]);
     expect(saves).toEqual([]);
+
+    const created = page.waitForResponse((response) => response.url().endsWith('/api/invoice/quotes') && response.request().method() === 'POST');
+    await shown(page).locator('[data-testid=quote-sheet-save]').click();
+    const answer = await created;
+    expect(answer.ok(), await answer.text()).toBe(true);
+    const sent = (answer.request().postDataJSON() as { lines: { description: string }[] }).lines.map((line) => line.description);
+    expect(sent).toEqual(['Desarrollo', 'Hora de desarrollo', 'Se factura por horas', 'Alojamiento', 'Servidor (meses)']);
+    await page.waitForURL(/\/invoice\/quotes\/[0-9a-f-]{36}$/);
+    await expect(shown(page).locator('[data-testid=quote-sheet-status]')).toHaveText('Draft');
+    await expect(shown(page).locator('[data-testid=quote-sheet-failure]')).toHaveCount(0);
+    await expect(total(page)).toContainText(/701[.,]80/);
+    await untilStill(page, 'the saved quote');
+    writeFileSync(test.info().outputPath(`saved-${format}-${size.width}x${size.height}.png`), await capture(page, `INVOICE-F41-saved-${format}-${size.width}x${size.height}`));
   });
 }
 

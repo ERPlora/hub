@@ -2,7 +2,7 @@
 // still to complete under itself, and the table without any item under the table. A field the server refuses goes
 // under the row or the block it names by its place in the body (`lines.<n>.<field>`, `blocks.<n>.<field>`); any other
 // keeps its own name.
-import type { DraftLine } from '../components/lines';
+import { blankItem, type DraftLine } from '../components/lines';
 import { emptyBlockUids, type SheetBlock } from './sheetBlocks';
 
 type Say = (key: string, params?: Record<string, unknown>) => string;
@@ -23,15 +23,17 @@ function rowProblem(line: DraftLine, t: Say): string | null {
   return itemReady(line) ? null : t('invoice.sheet.problems.item');
 }
 
-/** What the table and the free blocks cannot send yet, by `row-<uid>`, `block-<uid>` and `lines`. */
+/** What the table and the free blocks cannot send yet, by `row-<uid>`, `block-<uid>` and `lines`; a blank item is not
+ *  sent, so it is no part of it. */
 export function rowsProblems(sheet: { lines: readonly DraftLine[]; blocks: readonly SheetBlock[] }, t: Say): Record<string, string> {
   const found: Record<string, string> = {};
-  for (const line of sheet.lines) {
+  const lines = sheet.lines.filter((line) => !blankItem(line));
+  for (const line of lines) {
     const problem = rowProblem(line, t);
     if (problem) found[`row-${line.uid}`] = problem;
   }
   for (const uid of emptyBlockUids(sheet.blocks)) found[`block-${uid}`] = t('invoice.sheet.problems.block');
-  if (!sheet.lines.some((line) => line.kind === 'item')) found.lines = t('invoice.sheet.problems.noItem');
+  if (!lines.some((line) => line.kind === 'item')) found.lines = t('invoice.sheet.problems.noItem');
   return found;
 }
 
