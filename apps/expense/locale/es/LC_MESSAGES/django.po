@@ -372,6 +372,10 @@ msgstr "Este gasto aún se está leyendo."
 msgid "Fill this in to confirm the expense."
 msgstr "Rellena esto para confirmar el gasto."
 
+#: services/confirmation.py:26
+msgid "Add at least one VAT rate. If the invoice has no VAT, use 0%."
+msgstr "Añade al menos un tipo de IVA. Si la factura no lleva IVA, pon 0 %."
+
 #: services/confirmation.py:25
 msgid "Some data are missing to confirm the expense."
 msgstr "Faltan datos para confirmar el gasto."

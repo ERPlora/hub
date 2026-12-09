@@ -71,6 +71,25 @@ def test_a_datum_that_does_not_hold_is_left_empty_and_the_rest_stay():
     }
 
 
+def lines(said: dict) -> list[dict] | None:
+    return proposal.parsed(json.dumps(said)).model_dump()["vat_breakdown"]
+
+
+def test_an_invoice_read_without_vat_proposes_one_rate_at_zero_on_what_it_charges():
+    said = {"kind": "invoice", "supplier_name": "Figma", "withholding_amount": 15, "total": 85}
+    assert lines(said) == [{"base": 10000, "rate": Decimal("0"), "tax": 0}]
+    assert lines({"total": 49.99, "vat_breakdown": []}) == [{"base": 4999, "rate": Decimal("0"), "tax": 0}]
+
+
+def test_no_rate_at_zero_is_proposed_for_a_receipt_without_a_total_or_with_rates_it_could_not_read():
+    for said in (
+        {"kind": "receipt", "total": 3.5},
+        {"kind": "invoice", "supplier_name": "Figma"},
+        {"kind": "invoice", "total": 121, "vat_breakdown": [{"base": 100, "rate": 21}]},
+    ):
+        assert lines(said) is None, said
+
+
 def test_arguments_that_are_not_an_object_propose_nothing():
     assert proposal.parsed("not json") is None
     assert proposal.parsed("[1, 2]") is None

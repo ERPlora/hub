@@ -76,3 +76,15 @@ export function totalMismatch(draft: ExpenseDraft, money?: Money): boolean {
   const total = cents(draft.total, money);
   return total !== null && total !== expectedTotal(draft, money);
 }
+
+const FORM_FIELDS: ReadonlySet<string> = new Set<Exclude<keyof ExpenseDraft, 'id'>>([
+  'kind', 'supplier_name', 'supplier_tax_id', 'number', 'issue_date', 'vat_breakdown', 'withholding_rate',
+  'withholding_amount', 'total', 'category', 'paid', 'due_date',
+]);
+const LINE_FIELD = /^vat_breakdown\.\d+\.(base|rate|tax)$/;
+
+/** The reasons of a refusal that no field of the review form shows, once each: the page says them on their own. */
+export function unplacedReasons(fields: Record<string, string>): string[] {
+  const unplaced = Object.entries(fields).filter(([field]) => !FORM_FIELDS.has(field) && !LINE_FIELD.test(field));
+  return [...new Set(unplaced.map(([, reason]) => reason))];
+}

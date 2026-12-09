@@ -76,6 +76,8 @@ def parsed(arguments: str) -> Proposal | None:
     if not isinstance(said, dict):
         return None
     clean = {field: reader(said.get(field)) for field, reader in _READERS.items()}
+    if not said.get("vat_breakdown"):
+        clean["vat_breakdown"] = _at_zero(clean)
     return _holding({field: value for field, value in clean.items() if value is not None})
 
 
@@ -85,6 +87,13 @@ def _holding(clean: dict) -> Proposal:
     except ValidationError as invalid:
         wrong = {error["loc"][0] for error in invalid.errors()}
         return Proposal.model_validate({field: value for field, value in clean.items() if field not in wrong})
+
+
+def _at_zero(clean: dict) -> list[dict] | None:
+    """An invoice that shows no VAT, as one rate at 0 % on all it charges: a foreign supplier's, or an exempt one."""
+    if clean["kind"] == "receipt" or clean["total"] is None:
+        return None
+    return [{"base": clean["total"] + (clean["withholding_amount"] or 0), "rate": Decimal(0), "tax": 0}]
 
 
 def _text(value: Any) -> str | None:

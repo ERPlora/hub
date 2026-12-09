@@ -63,6 +63,19 @@ def test_an_invoice_needs_the_data_of_the_register():
     assert set(refused.value.fields) == {"supplier_name", "supplier_tax_id", "number", "issue_date", "vat_breakdown"}
 
 
+def test_an_invoice_without_vat_rates_is_told_to_add_one_at_zero_when_it_has_no_vat():
+    with pytest.raises(InvalidPayload) as refused:
+        confirm(ready_to_confirm(lines=[]))
+    assert refused.value.fields == {
+        "vat_breakdown": "Add at least one VAT rate. If the invoice has no VAT, use 0%.",
+    }
+
+
+def test_an_invoice_without_vat_is_confirmed_with_one_rate_at_zero():
+    confirmed = confirm(ready_to_confirm(lines=[(12100, "0.00", 0)]))
+    assert (confirmed.status, confirmed.total, confirmed.registry_number) == ("confirmed", 12100, 1)
+
+
 def test_a_receipt_needs_its_supplier_its_date_and_its_total():
     expense = make_expense(kind="receipt")
     with pytest.raises(InvalidPayload) as refused:

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { expenseDetail } from '../__tests__/fixtures';
-import { draftOf, expectedTotal, inputOf, totalMismatch } from './expenseDraft';
+import { draftOf, expectedTotal, inputOf, totalMismatch, unplacedReasons } from './expenseDraft';
 
 const MONEY = { currency: 'EUR', decimals: 2 };
 
@@ -40,5 +40,13 @@ describe('expense drafts', () => {
   it('does not invent a sum warning for a receipt without VAT lines', () => {
     const draft = draftOf(expenseDetail({ kind: 'receipt', vat_breakdown: [] }), 'en', MONEY);
     expect(totalMismatch(draft)).toBe(false);
+  });
+
+  it('keeps apart, once each, the reasons of a refusal the form has no field for', () => {
+    expect(unplacedReasons({
+      supplier_name: 'Required.', vat_breakdown: 'Add a rate.', 'vat_breakdown.1.rate': 'At most 100.', due_date: 'Not a day.',
+      'vat_breakdown.0': 'Not a VAT rate.', 'vat_breakdown.2': 'Not a VAT rate.', id: 'Not an expense.', __all__: 'Try again.',
+    })).toEqual(['Not a VAT rate.', 'Not an expense.', 'Try again.']);
+    expect(unplacedReasons({})).toEqual([]);
   });
 });

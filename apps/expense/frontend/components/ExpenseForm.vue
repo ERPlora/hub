@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { DateField, InlineFeedback, MoneyInput } from '@erplora/ui/components';
-import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
-import { HubIcon } from '@erplora/ui/shell';
-import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { expectedTotal, totalMismatch, type ExpenseDraft, type TaxLineDraft } from '../lib/expenseDraft';
+import { expectedTotal, totalMismatch, type ExpenseDraft } from '../lib/expenseDraft';
 import type { ExpenseCategory } from '../operations/expense';
 import ExpenseChoiceSegment from './ExpenseChoiceSegment.vue';
+import ExpenseVatLines from './ExpenseVatLines.vue';
 
 defineProps<{ errors: Record<string, string>; readonly: boolean }>();
 const model = defineModel<ExpenseDraft>({ required: true });
@@ -28,19 +27,6 @@ function change<K extends keyof ExpenseDraft>(field: K, value: ExpenseDraft[K]):
 
 function input(field: keyof ExpenseDraft, event: CustomEvent): void {
   change(field, String(event.detail.value ?? '') as never);
-}
-
-function setVat(index: number, field: keyof TaxLineDraft, value: string): void {
-  const lines = model.value.vat_breakdown.map((line, position) => position === index ? { ...line, [field]: value } : line);
-  change('vat_breakdown', lines);
-}
-
-function addVat(): void {
-  change('vat_breakdown', [...model.value.vat_breakdown, { base: '', rate: '21', tax: '' }]);
-}
-
-function removeVat(index: number): void {
-  change('vat_breakdown', model.value.vat_breakdown.filter((_, position) => position !== index));
 }
 </script>
 
@@ -148,77 +134,13 @@ function removeVat(index: number): void {
           {{ $t(`expense.categories.${category}`) }}
         </ion-select-option>
       </ion-select>
-      <FieldGroup class="expense-form__vat expense-form__full">
-        <legend>{{ $t('expense.form.vatLines') }}</legend>
-        <ion-button
-          v-if="!readonly"
-          fill="clear"
-          data-testid="expense-vat-add"
-          :aria-label="$t('expense.form.addVat')"
-          :title="$t('expense.form.addVat')"
-          @click="addVat"
-        >
-          <HubIcon
-            slot="icon-only"
-            name="ion:add-outline"
-          />
-        </ion-button>
-        <InlineFeedback
-          v-if="errors.vat_breakdown"
-          tone="danger"
-        >
-          {{ errors.vat_breakdown }}
-        </InlineFeedback>
-        <div
-          v-for="(line, index) in model.vat_breakdown"
-          :key="index"
-          class="expense-form__vat-row"
-        >
-          <MoneyInput
-            :testid="`expense-vat-base-${index}`"
-            :model-value="line.base"
-            :label="$t('expense.list.base')"
-            :money="money"
-            :disabled="readonly"
-            @update:model-value="setVat(index, 'base', $event)"
-          />
-          <ion-input
-            mode="md"
-            fill="outline"
-            label-placement="stacked"
-            type="number"
-            min="0"
-            max="100"
-            step="0.01"
-            :label="$t('expense.form.rate')"
-            :value="line.rate"
-            :readonly="readonly"
-            @ion-input="setVat(index, 'rate', String($event.detail.value ?? ''))"
-          />
-          <MoneyInput
-            :testid="`expense-vat-tax-${index}`"
-            :model-value="line.tax"
-            :label="$t('expense.list.vat')"
-            :money="money"
-            :disabled="readonly"
-            @update:model-value="setVat(index, 'tax', $event)"
-          />
-          <ion-button
-            v-if="!readonly"
-            fill="clear"
-            color="danger"
-            :data-testid="`expense-vat-remove-${index}`"
-            :aria-label="$t('expense.form.removeVat', { n: index + 1 })"
-            :title="$t('expense.form.removeVat', { n: index + 1 })"
-            @click="removeVat(index)"
-          >
-            <HubIcon
-              slot="icon-only"
-              name="ion:trash-outline"
-            />
-          </ion-button>
-        </div>
-      </FieldGroup>
+      <ExpenseVatLines
+        class="expense-form__full"
+        :model-value="model.vat_breakdown"
+        :errors="errors"
+        :readonly="readonly"
+        @update:model-value="change('vat_breakdown', $event)"
+      />
       <ion-input
         data-testid="expense-form-withholding-rate"
         name="withholding_rate"
@@ -308,43 +230,12 @@ function removeVat(index: number): void {
   grid-column: 1 / -1;
   min-width: 0;
 }
-.expense-form__vat {
-  position: relative;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-.expense-form__vat legend {
-  color: var(--ep-text-muted);
-  font-size: 0.75rem;
-  font-weight: 650;
-}
-.expense-form__vat > ion-button {
-  position: absolute;
-  inset-block-start: -16px;
-  inset-inline-end: 0;
-  min-width: 44px;
-  min-height: 44px;
-}
-.expense-form__vat-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(80px, 0.7fr) minmax(0, 1fr) 44px;
-  gap: 8px;
-  margin-top: 10px;
-}
 @media (max-width: 700px) {
   .expense-form__grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .expense-form__full {
     grid-column: auto;
-  }
-  .expense-form__vat-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 8px;
-    border: 1px solid var(--ep-border-color);
-    border-radius: var(--ep-radius-md);
   }
 }
 </style>
