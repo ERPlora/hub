@@ -1,0 +1,22 @@
+// A saved automation as `flow.flow.detail` answers it: paused, with one step whose permission it lacks.
+import type { FlowOut } from '../operations/flows';
+
+export const SAVED_FLOW: FlowOut = {
+  id: 'f1',
+  name: 'Big sale',
+  enabled: false,
+  trigger: { kind: 'event', event: 'sale.sale.completed' },
+  steps: [{ id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Thank them' } }],
+  grants: [],
+  required_grants: ['task.task.create'],
+  missing_grants: ['task.task.create'],
+  state: 'paused',
+  version: 1,
+  next_fire_at: null,
+  created_at: '2026-10-15T10:00:00+02:00',
+  updated_at: '2026-10-15T10:00:00+02:00',
+  created_by: '',
+  updated_by: '',
+  last_run: null,
+  gallery_card: '',
+};

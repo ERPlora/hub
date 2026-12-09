@@ -135,6 +135,7 @@ def flow_row(flow: Flow) -> dict[str, Any]:
             else None
         ),
         "fixed_by_app": recipes.fixed_by_app(flow),
+        "gallery_card": flow.gallery_card,
     }
 
 
