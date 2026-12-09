@@ -281,7 +281,6 @@
         "active": "Active",
         "default": "Default"
       },
-      "defaultFormat": "PREFIX-YYYY-NNNNNN",
       "entity": {
         "one": "series",
         "many": "series"
