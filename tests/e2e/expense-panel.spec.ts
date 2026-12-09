@@ -2,18 +2,17 @@
 // The Panel of Expenses, the app's report with the balance in it: a year of expenses across categories and suppliers at
 // the three sizes and in both themes, a period with nothing in it, and whoever cannot see the business figures; next to
 // them, Invoicing's revenue report, whose layout it follows. The year it fills is its own and is wiped after it.
-import { type Browser, type BrowserContext, expect, type Page, test, type ViewportSize } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { uniqueName } from './business';
-import { capture } from './captures';
+import { snapAtSizes } from './expense-helpers';
 import { api } from './hub-api';
 import { hostPage, signedInSpanish } from './login';
-import { horizontalOverflow, shown } from './page-on-view';
+import { shown } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
-import { settled } from './still';
 
 const SIZES = [
   { width: 390, height: 844 },
@@ -104,30 +103,6 @@ test.afterAll(async ({ browser }) => {
   await context.close();
 });
 
-/** The page as tall as its content, so a capture shows the whole report and no blank under it: the scroller with the
- *  most left to scroll is the page's, never the side menu's. */
-async function fitToContent(page: Page, width: number): Promise<void> {
-  const hidden = await page.evaluate(async () => {
-    type Scrolling = HTMLElement & { getScrollElement(): Promise<HTMLElement> };
-    const scrollers = await Promise.all([...document.querySelectorAll<Scrolling>('ion-content')].map((content) => content.getScrollElement()));
-    return Math.max(0, ...scrollers.map((scroller) => scroller.scrollHeight - scroller.clientHeight));
-  });
-  const height = page.viewportSize()?.height ?? 1000;
-  await page.setViewportSize({ width, height: height + Math.ceil(hidden) });
-}
-
-async function snapAtSizes(page: Page, name: string, scheme: 'light' | 'dark' = 'light', sizes: readonly ViewportSize[] = SIZES): Promise<void> {
-  for (const size of sizes) {
-    await page.setViewportSize(size);
-    await settled(page);
-    await expect(shown(page).locator('ion-skeleton-text:visible')).toHaveCount(0);
-    expect(await horizontalOverflow(page), `${name} ${size.width}`).toBe(0);
-    await fitToContent(page, size.width);
-    await settled(page);
-    await capture(page, `${name}-${size.width}-${scheme}`);
-  }
-}
-
 async function reportReady(page: Page): Promise<void> {
   await expect(shown(page).getByTestId('expense-report-months-chart')).toHaveAttribute('data-state', 'ready');
   await expect(shown(page).getByTestId('expense-balance-expenses')).toHaveAttribute('data-state', 'ready');
@@ -154,7 +129,7 @@ test('EXPENSE-F10/F12: the Panel of a year of expenses, from the figures to the 
     expect(await toReview.count()).toBeLessThanOrEqual(5);
     await expect(shown(page).getByTestId('expense-report-review')).toContainText('Subido:');
     await expect(shown(page).getByTestId('expense-report-upcoming')).toContainText('Vencido');
-    await snapAtSizes(page, 'expense-panel-data');
+    await snapAtSizes(page, 'expense-panel-data', 'light', SIZES);
     await page.emulateMedia({ colorScheme: 'dark' });
     await snapAtSizes(page, 'expense-panel-data', 'dark', [SIZES[2]]);
     await page.emulateMedia({ colorScheme: 'light' });
@@ -178,7 +153,7 @@ test('EXPENSE-F12: a period with nothing in it says so in each block, never a bl
     await reportReady(page);
     await expect(shown(page).getByTestId('expense-balance-expenses').locator('.ep-stat-card__value')).toHaveText(/^0,00\s*€$/);
     await expect(shown(page).getByText('No hay gastos confirmados en este periodo')).toHaveCount(2);
-    await snapAtSizes(page, 'expense-panel-empty');
+    await snapAtSizes(page, 'expense-panel-empty', 'light', SIZES);
   } finally {
     await context.close();
   }
@@ -220,7 +195,7 @@ test('EXPENSE-F10: whoever cannot see the business figures is told so, never sho
     await expect(shown(page).getByTestId('expense-stat-review')).toHaveAttribute('data-state', 'ready');
     await expect(shown(page).getByTestId('expense-balance-income')).toHaveCount(0);
     await expect(shown(page).getByTestId('expense-report-review').locator('ion-item').first()).toContainText('Subido:');
-    await snapAtSizes(page, 'expense-panel-restricted');
+    await snapAtSizes(page, 'expense-panel-restricted', 'light', SIZES);
   });
 });
 
