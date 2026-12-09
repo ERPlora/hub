@@ -7,6 +7,7 @@ import { type Component, defineComponent, h, type Slots } from 'vue';
 import TableMenu from '../components/TableMenu.vue';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
+import { PORTION } from '../lib/basket';
 import type { PublicMenuOut, PublicOptionsOut, PublicOrdersOut, PublicSentOut } from '../operations';
 import { click, ionValue, mountInShell, settle } from './mount-online-order';
 import { MONEY, SAUCES, VISITOR } from './table-page';
@@ -31,10 +32,11 @@ export const MENU: PublicMenuOut = {
           price: 750,
           image_url: '/p/media/hub-1/inventory/products/cro.webp',
           allergens: ['gluten', 'milk'],
+          ...PORTION,
         },
       ],
     },
-    { name: '', items: [{ id: 'p2', name: 'Bread', description: '', price: 120, image_url: '', allergens: [] }] },
+    { name: '', items: [{ id: 'p2', name: 'Bread', description: '', price: 120, image_url: '', allergens: [], ...PORTION }] },
   ],
   combos: [
     {
@@ -72,7 +74,7 @@ export const SENT_ORDERS: PublicOrdersOut = {
     {
       id: 'order-1',
       status: 'pending',
-      lines: [{ name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' }],
+      lines: [{ name: 'Croquettes', quantity: '2.000', unit: 'ud', picks: ['Aioli'], notes: 'No salt' }],
       total: 1600,
       created_at: '2026-12-02T13:05:00Z',
       channel: 'dine_in',

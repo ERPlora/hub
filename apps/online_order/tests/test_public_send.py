@@ -189,7 +189,8 @@ SOME = str(uuid.uuid7())
         [{"product_id": SOME, "choices": [{"option_id": SOME}]}],
         [{"combo_id": SOME, "option_ids": [SOME]}],
         [{"product_id": SOME, "quantity": 0}],
-        [{"product_id": SOME, "quantity": 100}],
+        [{"product_id": SOME, "quantity": 10000}],
+        [{"product_id": SOME, "quantity": "0.0005"}],
     ],
 )
 def test_an_order_of_nothing_or_a_line_that_is_not_one_thing_is_refused(lines_sent):
@@ -269,6 +270,7 @@ def test_the_send_reads_the_menu_and_writes_nothing_else(monkeypatch, table_code
         SEND,
         "table.table.get",
         "inventory.product.list_for_sale",
+        "inventory.unit.list",
         "modifier.selection.resolve",
         "combo.combo.for_sale",
         "combo.combo.resolve",

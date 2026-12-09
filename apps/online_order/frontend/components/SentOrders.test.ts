@@ -15,7 +15,7 @@ const ORDERS: PublicOrderOut[] = [
   {
     id: 'o3',
     status: 'rejected',
-    lines: [{ name: 'Cola', quantity: 3, picks: [], notes: '' }],
+    lines: [{ name: 'Cola', quantity: '3.000', unit: 'ud', picks: [], notes: '' }],
     total: 750,
     created_at: '2026-12-02T13:20:00Z',
     channel: 'dine_in',
@@ -24,7 +24,7 @@ const ORDERS: PublicOrderOut[] = [
   {
     id: 'o2',
     status: 'accepted',
-    lines: [{ name: 'Menu of the day', quantity: 1, picks: ['Lentils', 'Hake'], notes: '' }],
+    lines: [{ name: 'Menu of the day', quantity: '1.000', unit: 'ud', picks: ['Lentils', 'Hake'], notes: '' }],
     total: 1550,
     created_at: '2026-12-02T13:10:00Z',
     channel: 'dine_in',
@@ -33,7 +33,7 @@ const ORDERS: PublicOrderOut[] = [
   {
     id: 'o1',
     status: 'pending',
-    lines: [{ name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' }],
+    lines: [{ name: 'Croquettes', quantity: '2.000', unit: 'ud', picks: ['Aioli'], notes: 'No salt' }],
     total: 1600,
     created_at: '2026-12-02T13:05:00Z',
     channel: 'dine_in',
