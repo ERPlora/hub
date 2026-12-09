@@ -689,5 +689,6 @@ msgid "marked paid"
 msgstr "marcado como pagado"
 
 #: models.py
+msgctxt "bank charge"
 msgid "details"
 msgstr "beneficiario y observaciones"

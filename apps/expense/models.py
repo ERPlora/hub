@@ -194,7 +194,9 @@ class BankCharge(UUIDModel):
     date = models.DateField(_("date"))
     description = models.CharField(pgettext_lazy("bank charge", "description"), max_length=300, blank=True)
     #: Who was paid and the bank's remarks, when the statement brings them: what tells apart charges of one kind.
-    details = models.CharField(_("details"), max_length=300, blank=True, default="", db_default="")
+    details = models.CharField(
+        pgettext_lazy("bank charge", "details"), max_length=300, blank=True, default="", db_default=""
+    )
     amount = models.BigIntegerField(_("amount"))
     no_invoice_needed = models.BooleanField(_("no invoice needed"), default=False)
     expense = models.OneToOneField(
