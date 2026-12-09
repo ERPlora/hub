@@ -62,11 +62,14 @@ class EventReader(PayloadReader):
         if isinstance(expr, ast.IfExp) and (taken := self.branches.get(ast.unparse(expr.test))) is not None:
             return self.read(expr.body if taken else expr.orelse, scope, site, seen)
         if isinstance(expr, ast.Dict):
-            for key, value in zip(expr.keys, expr.values, strict=True):
-                options = [value.body, value.orelse] if isinstance(value, ast.IfExp) else [value]
-                if isinstance(key, ast.Constant) and any(isinstance(one, ast.Constant) and isinstance(one.value, str) and one.value for one in options):
-                    self.literal.add(key.value)
+            self.literal |= {key.value for key, value in zip(expr.keys, expr.values, strict=True) if isinstance(key, ast.Constant) and self._own_word(value)}
         return super().read(expr, scope, site, seen)
+
+    @staticmethod
+    def _own_word(value: ast.expr) -> bool:
+        """Whether the service writes ``value`` itself, as a word (``"manual"``), in one way or the other."""
+        options = [value.body, value.orelse] if isinstance(value, ast.IfExp) else [value]
+        return any(isinstance(one, ast.Constant) and isinstance(one.value, str) and one.value for one in options)
 
     def _events(self, expr: ast.expr, scope: ast.AST) -> Iterator[tuple[str, dict[str, ast.Call], dict[str, bool]]]:
         """Each event ``expr`` names, with the calls that lead to it when a helper takes its name and, when a condition
@@ -75,17 +78,25 @@ class EventReader(PayloadReader):
             for one, went in ((expr.body, True), (expr.orelse, False)):
                 for event, calls, branches in self._events(one, scope):
                     yield event, calls, {**branches, ast.unparse(expr.test): went}
-        elif isinstance(expr, ast.Constant):
-            yield expr.value, {}, {}
-        elif isinstance(expr, ast.Subscript) and isinstance(expr.value, ast.Name) and isinstance(self.constants.get(expr.value.id), ast.Dict):
-            for value in self.constants[expr.value.id].values:
-                yield from self._events(value, scope)
-        elif isinstance(expr, ast.Attribute) and isinstance(getattr(self.events, expr.attr, None), str):
-            yield getattr(self.events, expr.attr), {}, {}
         elif isinstance(expr, ast.Name):
             yield from self._named(expr.id, scope)
+        elif name := self._event_name(expr):
+            yield name, {}, {}
+        elif rows := self._table(expr):
+            for value in rows:
+                yield from self._events(value, scope)
         else:
             self.unnamed.append(ast.unparse(expr))
+
+    def _event_name(self, expr: ast.expr) -> str | None:
+        """The event ``expr`` is: one written as it is, or a constant of the app's events."""
+        name = expr.value if isinstance(expr, ast.Constant) else getattr(self.events, getattr(expr, "attr", ""), None)
+        return name if isinstance(name, str) else None
+
+    def _table(self, expr: ast.expr) -> list[ast.expr]:
+        """The values of the table of the module ``expr`` picks one from (``TOLD[step]``)."""
+        table = self.constants.get(getattr(getattr(expr, "value", None), "id", "")) if isinstance(expr, ast.Subscript) else None
+        return table.values if isinstance(table, ast.Dict) else []
 
     def _named(self, name: str, scope: ast.AST) -> Iterator[tuple[str, dict[str, ast.Call], dict[str, bool]]]:
         assigned = [
@@ -234,21 +245,20 @@ def test_no_app_lists_a_datum_its_event_does_not_bring():
     assert {event: data for event, data in stray.items() if data} == {}
 
 
+def walked(event: str, language: str) -> Iterator[tuple[str, object, str, str]]:
+    """Each value the app of ``event`` lists: where it is, the value, its words and how a text a person reads says it."""
+    say = words_for([], language, A, {}, event)
+    for datum, values in event_choices(event).items():
+        for one in values:
+            yield f"{event} {datum}", one["value"], one["label"], say(f"input.{datum}", one["value"])
+
+
 @pytest.mark.parametrize("language", ["en", "es"])
 def test_each_value_of_an_event_is_said_by_its_words_never_as_it_is_kept(language):
-    said_as_kept, let_through, walked = [], [], 0
     with translation.override(language):
-        for event in queries.catalog._events_of(installed_apps()):
-            say = words_for([], language, A, {}, event)
-            for datum, values in event_choices(event).items():
-                for choice in values:
-                    walked += 1
-                    kept, label = choice["value"], choice["label"]
-                    said = say(f"input.{datum}", kept)
-                    if said != label or internal_codes_in(f"e.g. {said}"):
-                        said_as_kept.append(f"{event} {datum}: {kept!r} is said {said!r}")
-                    # The detector of the screens' tests catches each one if it were said as it is kept.
-                    if kept != label and re.search(r"[a-z]", str(kept), re.IGNORECASE) and internal_codes_in(f"e.g. {kept}") == []:
-                        let_through.append(f"{event} {datum}: {kept!r}")
-    assert walked > 100
-    assert (said_as_kept, let_through) == ([], [])
+        each = [row for event in queries.catalog._events_of(installed_apps()) for row in walked(event, language)]
+        assert len(each) > 100
+        assert [(where, kept, said) for where, kept, label, said in each if said != label or internal_codes_in(f"e.g. {said}")] == []
+        # The detector of the screens' tests catches each one if it were said as it is kept; a number has no words to miss.
+        coded = [(where, kept) for where, kept, label, _ in each if kept != label and re.search(r"[a-z]", str(kept), re.IGNORECASE)]
+        assert [(where, kept) for where, kept in coded if internal_codes_in(f"e.g. {kept}") == []] == []

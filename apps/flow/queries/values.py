@@ -3,7 +3,7 @@
 import datetime as dt
 import functools
 import re
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from typing import Any
 
 from django.utils import translation
@@ -95,6 +95,20 @@ def _answered_currency(data: dict, datum: str) -> str | None:
     return currency if isinstance(currency, str) and currency else None
 
 
+def _first_currency(data: dict, sources: tuple[str | None, ...], business: Callable[[], str | None]) -> str | None:
+    """The currency the first of ``sources`` that has one gives in ``data``; ``None`` among them, the business's."""
+    for datum in sources:
+        if code := (business() if datum is None else _answered_currency(data, datum)):
+            return code
+    return None
+
+
+def _listed_words(event: str, language: str) -> dict[tuple[str, Any], str]:
+    """The words in ``language`` of each value the app of ``event`` lists for what it brings, by path and value."""
+    with translation.override(language):
+        return {(f"input.{datum}", one["value"]): one["label"] for datum, values in event_choices(event).items() for one in values}
+
+
 #: The hour JSON gives (``21:30:00``); one without its seconds (``21:00``) is how an app writes it for a person.
 _JSON_HOUR = re.compile(r"\d{2}:\d{2}:\d{2}(\.\d+)?")
 
@@ -132,27 +146,17 @@ def words_for(
     words; anything else as it is. A number nobody declares an amount is never guessed as money."""
     money = {**_money_currencies(steps), **_event_currencies(event)}
     business = functools.cache(lambda: _currency(scope))
-
-    @functools.cache
-    def listed() -> dict[tuple[str, Any], str]:
-        with translation.override(language):
-            return {(f"input.{datum}", one["value"]): one["label"] for datum, values in event_choices(event).items() for one in values}
-
-    def currency(path: str) -> str | None:
-        for datum in money[path]:
-            if code := (business() if datum is None else _answered_currency(data or {}, datum)):
-                return code
-        return None
+    listed = functools.cache(lambda: _listed_words(event, language))
 
     def say(path: str, value: Any) -> str:
         if isinstance(value, bool):
             with translation.override(language):
                 return str(YES if value else NO)
-        if path.startswith("input.") and isinstance(value, str | int) and (words := listed().get((path, value))):
-            return words
+        if path.startswith("input.") and isinstance(value, str | int) and (path, value) in listed():
+            return listed()[path, value]
         if isinstance(value, str):
             return _moment_words(value, language) or value
-        if isinstance(value, int) and path in money and (code := currency(path)):
+        if isinstance(value, int) and path in money and (code := _first_currency(data or {}, money[path], business)):
             return money_text(value, code, language=language)
         return str(value)
 
