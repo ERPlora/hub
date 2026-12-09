@@ -76,6 +76,7 @@ def test_a_row_has_everything_the_screen_and_the_form_show(general):
         "tracks_stock": True,
         "is_active": True,
         "is_sold_out": False, "show_on_website": True,
+        "status": "active",
         "category_ids": [drinks.id],
         # No image yet, so the till shows its initials.
         "image": "",

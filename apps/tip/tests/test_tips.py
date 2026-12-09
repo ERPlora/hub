@@ -285,6 +285,7 @@ def test_two_active_tips_of_a_sale_are_named_by_their_id(coffee):
 
 def test_the_downloaded_list_says_to_the_pool_and_unassigned_as_its_table(coffee):
     """Downloading Tips left «Sale» and «For» empty for the jar's tips and for those of nobody."""
+    open_session()
     bea = member("Bea")
     sale = charge(payments=CARD, staff_id=str(bea.id))
     add_tip(150, "card", sale_id=str(sale.id))
