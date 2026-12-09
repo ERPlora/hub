@@ -131,8 +131,8 @@ CSV, PDF o foto); en el ordenador, el extracto también se arrastra y se suelta 
   «Sin factura»; buscador por concepto, beneficiario u observaciones y filtros de estado, extracto y fechas, que van en
   la dirección, como la lista abierta. Fecha,
   Concepto e Importe la ordenan. En el teléfono quedan a la vista el concepto y el importe. Acciones de icono: en un
-  cargo sin factura, **subir la factura** y **no necesita factura**; en uno con factura, **No es esta**, y su factura
-  abre el gasto; en uno que no la necesita, **necesita factura**.
+  cargo sin factura, **subir la factura**, **vincular con un gasto** y **no necesita factura**; en uno con factura, **No
+  es esta**, y su factura abre el gasto; en uno que no la necesita, **necesita factura**.
 - **Extractos**: los extractos subidos, del último al primero: Nombre, Subido, Periodo (la fecha del primer cargo y la
   del último), Cargos (cuántos tenía) y Estado («Leyendo», «Leído» o «No leído», con su motivo). Tocar uno abre sus cargos; la acción de icono **borrar** lo quita con sus
   cargos.
@@ -198,6 +198,7 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | EXPENSE-F25 | Soltar un gasto mal emparejado | hecho |
 | EXPENSE-F26 | Borrar un extracto | hecho |
 | EXPENSE-F27 | Leer un extracto en PDF o foto | hecho |
+| EXPENSE-F28 | Vincular un cargo con un gasto que ya está en Gastos | hecho |
 
 ### EXPENSE-F01 Subir facturas y tiques
 Estado: hecho
@@ -590,7 +591,7 @@ Pasos:
    uno; y si aun así quedan varios, el único cuyo proveedor nombra el concepto, el beneficiario o las observaciones.
    Cada pareja hecha puede dejar a otro cargo sin dudas, y se vuelve a mirar.
 4. Si sigue habiendo varios, no se adivina: el cargo queda «Sin factura» y el gasto sin cargo, para que la persona suba
-   la factura desde el cargo (EXPENSE-F23).
+   la factura desde el cargo (EXPENSE-F23) o lo vincule con su gasto (EXPENSE-F28).
 Entra: los cargos y los gastos; los cargos de una pareja que hizo la persona y las parejas rechazadas no cuentan.
 Sale: los cargos emparejados pasan a «Con factura»; Gastos avisa de cada uno (`expense.charge.updated`). Su gasto pasa a
 «Pagada» si aún no lo estaba, porque el cargo dice que el dinero ya salió (`expense.expense.paid`), y en su revisión sale
@@ -598,7 +599,7 @@ la fecha y el concepto del cargo. Una pareja que ya no cumple la regla se suelta
 ella quien lo marcó. Un gasto que se descarta suelta su cargo, que vuelve a buscar.
 Si falla: nada se empareja dos veces; un cargo que no casa sigue «Sin factura». Un gasto rechazado con «No es esta»
 (EXPENSE-F25) no vuelve a ese cargo.
-Implicados: EXPENSE-F20, EXPENSE-F25
+Implicados: EXPENSE-F20, EXPENSE-F25, EXPENSE-F28
 
 ### EXPENSE-F23 Subir la factura de un cargo
 Estado: hecho
@@ -635,7 +636,8 @@ Estado: hecho
 Actor: propietario, administrador
 Pantalla: Extractos
 Pasos:
-1. En un cargo con factura cuyo gasto no es el suyo, pulsa el botón de No es esta.
+1. En un cargo con factura cuyo gasto no es el suyo, también uno que se vinculó a mano (EXPENSE-F28), pulsa el botón de
+   No es esta.
 2. El cargo suelta ese gasto, que no vuelve a proponerse para él, y busca otro (EXPENSE-F22); si no lo hay, queda «Sin
    factura».
 Entra: un cargo con factura.
@@ -679,6 +681,26 @@ se puede leer o es demasiado grande, o el asistente no contestó tras tres enví
 extracto que ya existe.
 Implicados: EXPENSE-F03, EXPENSE-F20, EXPENSE-F22
 
+### EXPENSE-F28 Vincular un cargo con un gasto que ya está en Gastos
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Extractos
+Pasos:
+1. En un cargo sin factura cuya factura ya está en Gastos, pero que no se emparejó (su importe no es el del cargo, o
+   había varias que encajaban), pulsa el botón de vincular con un gasto.
+2. Sale «Vincular con un gasto» con un buscador de los gastos que aún no van con ningún cargo, los más parecidos
+   primero: el importe más cercano al del cargo y, a igual importe, la fecha más cercana. Cada uno enseña el proveedor y
+   el número, la fecha y el total; se busca por proveedor o número.
+3. Elige uno y pulsa «Vincular» («Cancelar» no cambia nada).
+Entra: un cargo sin factura y un gasto leído (por revisar o confirmado) que no va con ningún cargo ni se rechazó para
+este con «No es esta».
+Sale: el cargo «Con factura» con ese gasto, que pasa a «Pagada» como en EXPENSE-F22; la pareja la ha hecho la persona y
+el emparejamiento no la vuelve a calcular. «No es esta» la deshace (EXPENSE-F25). Gastos avisa
+(`expense.charge.updated` y, si cambia el pago, `expense.expense.paid`).
+Si falla: sin gastos que vincular, «No hay gastos sin cargo»; si la lista no se pudo cargar, «Reintentar»; un gasto que ya
+va con otro cargo, «Esa factura ya va con otro cargo»; un cargo que ya no existe, «Este cargo ya no existe».
+Implicados: EXPENSE-F21, EXPENSE-F22, EXPENSE-F25
+
 
 ## Servicios: lo que entra y lo que sale
 
@@ -700,6 +722,7 @@ Implicados: EXPENSE-F03, EXPENSE-F20, EXPENSE-F22
 | Cuándo toca el próximo envío a la gestoría o recoger uno a medias | el sistema | F18 | `expense.period_email.next_due` |
 | Los cargos del banco, con búsqueda, filtros y páginas | ver el banco | F21 | `expense.charge.list` |
 | Los extractos subidos, con páginas | ver el banco | F21, F26 | `expense.statement.list` |
+| Los gastos que se pueden vincular con un cargo, los más parecidos primero | ver el banco | F28 | `expense.charge.candidates` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -728,6 +751,7 @@ Implicados: EXPENSE-F03, EXPENSE-F20, EXPENSE-F22
 | Marca que un cargo no necesita factura | gestionar el banco | F24 | `expense.charge.mark_not_needed` |
 | Vuelve a pedir factura para un cargo | gestionar el banco | F24 | `expense.charge.mark_needed` |
 | Suelta el gasto de un cargo y no lo vuelve a proponer | gestionar el banco | F25 | `expense.charge.unmatch` |
+| Vincula un cargo con un gasto que ya está en Gastos | gestionar el banco | F28 | `expense.charge.link` |
 | Empareja los cargos sin factura con los gastos | el sistema | F22 | `expense.charge.match` |
 
 ### Lo que avisa
@@ -749,7 +773,7 @@ Implicados: EXPENSE-F03, EXPENSE-F20, EXPENSE-F22
 | Extracto borrado | Borrar un extracto | El extracto (`id`) | `expense.statement.deleted` |
 | Extracto subido | Subir un extracto en PDF o foto | El extracto (`id`) | `expense.statement.uploaded` |
 | Extracto leído | Termina la lectura de un extracto, con cargos o con su motivo | El extracto (`id`) | `expense.statement.read` |
-| Cargo cambiado | Emparejarlo, soltarlo, subir su factura o marcar si la necesita | El cargo (`id`) | `expense.charge.updated` |
+| Cargo cambiado | Emparejarlo, vincularlo, soltarlo, subir su factura o marcar si la necesita | El cargo (`id`) | `expense.charge.updated` |
 
 Qué refresca cada aviso: la lista y la revisión, con todos los del gasto; los proveedores, con los del
 proveedor y la confirmación; el balance, con la confirmación, el cambio, el pago y el borrado, y con
@@ -860,11 +884,12 @@ cifras del negocio (Facturación).
   (fecha, concepto, importe en céntimos y positivo, `no_invoice_needed`, el gasto con el que casa, uno a uno, que se
   suelta solo al borrar el gasto, `marked_paid`, si fue el emparejamiento quien marcó ese gasto como pagado, y `details`,
   el beneficiario y las observaciones; un cargo repetido se reconoce sin ellos, para no repetir los ya guardados; y
-  `matched_by_hand`, si la pareja la hizo la persona al subir la factura desde el cargo) y `BankChargeRejection` (las parejas que la persona rechazó). El Excel y el CSV se
+  `matched_by_hand`, si la pareja la hizo la persona al subir la factura desde el cargo o al vincularlo a mano) y `BankChargeRejection` (las parejas que la persona rechazó). El Excel y el CSV se
   leen en el navegador con `readTableFile` (`base/frontend/lib/table-file.ts`), que reconoce la fila de cabecera y las
   columnas por su nombre en español o en inglés; al servidor llegan solo los cargos. Un cargo repetido se cuenta por
   fecha, concepto e importe. El emparejamiento corre al importar y como reacción (`expense.charge.match`) a
-  `expense.expense.read`, `updated`, `confirmed` y `discarded`. Un extracto en PDF o foto se lee como un gasto
+  `expense.expense.read`, `updated`, `confirmed` y `discarded`. El selector de «Vincular con un gasto» pregunta a
+  `expense.charge.candidates` (hasta 20, por proveedor o número) y vincula con `expense.charge.link`. Un extracto en PDF o foto se lee como un gasto
   (`statement_reader.py`, con la herramienta `record_bank_movements`, el mismo arriendo y los mismos tres envíos, y la
   tarea de las lecturas a medias, que recoge gastos y extractos); unos argumentos que no se leen son una respuesta
   cortada (`cut`) y no guardan nada. El fichero va a `expense/statements/<SHA-256>.<extensión>` y se borra tras el
