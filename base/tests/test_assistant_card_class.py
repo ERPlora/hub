@@ -392,10 +392,11 @@ def test_every_list_a_write_sends_is_said_item_by_item():
 
 
 #: The lists the check above draws no card of: the write refuses the two items it makes up, because the data of a line
-#: go together (a day with its hours, a step with its settings), or because a text is no email address (who an email
+#: go together (a day with its hours, a step with its settings, a course with its dishes), or because a text is no email address (who an email
 #: goes to, its copies, the accountant's emails of Expenses) and no file (an email's attachments, whose card says them by their names). A new one falls
 #: here, never out of the check unseen.
 NOT_DRAWN = {
+    "combo.combo.renew:courses",
     "customer.customer.update:field_values",
     "email_inbox.message.send:attachments",
     "email_inbox.message.send:cc",
@@ -525,6 +526,7 @@ _ROWS = "said by its card's summary: each row by the name it gives (base.assista
 #: The lists of objects whose write names nobody who says their items: each said by its card's own summary, or counted
 #: until its app says them. A new one fails here, never in front of a person.
 SAID_BY_NOBODY = {
+    "combo.combo.renew:courses": "said by its card's summary: each course with what comes in, goes out and stays",
     "customer.customer.import:rows": _ROWS,
     "inventory.category.bulk_create:rows": _ROWS,
     "inventory.product.bulk_create:rows": _ROWS,
