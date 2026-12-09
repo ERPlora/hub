@@ -309,7 +309,8 @@
         "unreadable": "No se pudo leer el extracto.",
         "added": "No se ha añadido ningún cargo | Se ha añadido {n} cargo | Se han añadido {n} cargos",
         "already": "ninguno estaba | {n} ya estaba | {n} ya estaban",
-        "allThere": "Todos los cargos de este extracto ya estaban."
+        "allThere": "Todos los cargos de este extracto ya estaban.",
+        "details": "Beneficiario y observaciones"
       },
       "read": "Leído",
       "notRead": "No leído",

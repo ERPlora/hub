@@ -30,9 +30,11 @@ from .route import config_row
     output=ComplianceSummaryOut,
     expose_api=True,
     ai={
-        "description": "How many VeriFactu records of invoices are not in the AEAT yet (pending, sent without an "
-        "answer or rejected, as the Home's panel of what VeriFactu has pending counts them), accepted and in total: "
-        "whether every invoice reached the AEAT.",
+        "description": "How many VeriFactu records of invoices are not in the AEAT yet (not_in_aeat_count, the figure "
+        "of the Home's panel of what VeriFactu has pending) and its two parts, which already add up to it: the ones in "
+        "the queue, waiting to go out or for the AEAT's answer (queued_count), and the ones the AEAT rejected "
+        "(rejected_count). Also how many are in the AEAT (in_aeat_count) and in total: whether every invoice reached "
+        "the AEAT.",
         "asks": {
             "en": (
                 "has everything reached the AEAT?",
@@ -48,13 +50,13 @@ from .route import config_row
 )
 def compliance_summary(ctx: OperationContext, data: NoInput) -> ComplianceSummaryOut:
     counts = dict(Record.objects.values_list("status").annotate(total=Count("id")))
-    unsent = sum(counts.get(status, 0) for status in Record.UNSENT)
+    queued = sum(counts.get(status, 0) for status in Record.UNSENT)
     rejected = counts.get(Record.Status.REJECTED, 0)
     return ComplianceSummaryOut(
-        unsent_count=unsent,
-        pending_count=unsent + rejected,
+        not_in_aeat_count=queued + rejected,
+        queued_count=queued,
         rejected_count=rejected,
-        accepted_count=sum(counts.get(status, 0) for status in Record.IN_AEAT),
+        in_aeat_count=sum(counts.get(status, 0) for status in Record.IN_AEAT),
         total=sum(counts.values()),
         environment=config_row().environment,
     )

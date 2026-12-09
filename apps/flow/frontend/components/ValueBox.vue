@@ -159,7 +159,7 @@ async function insert(): Promise<void> {
           v-else
           class="flow-value__pill"
         >
-          <span :data-testid="`${testid}-pill-${index}`">{{ pathLabel(part.path, steps, catalog, phrasing) }}</span>
+          <span :data-testid="`${testid}-pill-${index}`">{{ pathLabel(part.path, { steps, catalog, p: phrasing }) }}</span>
           <button
             type="button"
             class="flow-value__unpill"

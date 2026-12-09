@@ -52,6 +52,15 @@ describe('StatementImportModal', () => {
     expect(importer.opened.value).toBe(false);
   });
 
+  it('offers the other columns as details of each charge, none chosen when no column says who was paid', async () => {
+    const s = await setup();
+    const details = s.inDoc('bank-import-details') as HTMLIonSelectElement;
+    expect(details.multiple).toBe(true);
+    expect(details.value).toEqual([]);
+    await ionValue(details, [1]);
+    expect(importer.mapping.value.details).toEqual([1]);
+  });
+
   it('cancelling closes it and imports nothing', async () => {
     const s = await setup();
     (s.inDoc('bank-import-cancel') as HTMLElement).click();
