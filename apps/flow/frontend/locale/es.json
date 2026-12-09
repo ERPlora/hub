@@ -2274,6 +2274,7 @@
       "invoice_type": "Tipo de factura",
       "is_active": "Activo",
       "is_available": "Disponible",
+      "always_on_menu": "Siempre en el menú",
       "is_bookable": "Se puede reservar",
       "is_closed": "Cerrado",
       "is_contacted": "Contactado",

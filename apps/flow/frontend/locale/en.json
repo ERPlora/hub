@@ -2274,6 +2274,7 @@
       "invoice_type": "Invoice type",
       "is_active": "Is active",
       "is_available": "Is available",
+      "always_on_menu": "Always on the menu",
       "is_bookable": "Is bookable",
       "is_closed": "Is closed",
       "is_contacted": "Is contacted",
