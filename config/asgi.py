@@ -5,7 +5,8 @@ it copies it into ``scope["root_path"]``, which Django takes as the script prefi
 path it resolves and put in front of every URL it builds. The project is served at the root of its
 host, so that prefix is always empty and a request is answered for its real path.
 
-HTTP goes to Django. Django serves no WebSocket, and the Hub has exactly one, ``/ws/print`` (the print
+HTTP goes to Django (``config.asgi_handler``: a request's database connections go back to their pools while its
+streaming body lasts, and also when the server cancels it). Django serves no WebSocket, and the Hub has exactly one, ``/ws/print`` (the print
 host's channel): a plain ASGI application of ``base.ws_print``, without Channels (no channel layer, no
 ``channels`` installed). Any other WebSocket path is refused at the handshake (close 4404 before the
 accept: Daphne answers it 403).
@@ -15,12 +16,16 @@ https://docs.djangoproject.com/en/6.1/howto/deployment/asgi/
 
 import os
 
-from django.core.asgi import get_asgi_application
+import django
 from live.asgi import ignore_root_path
+
+from config.asgi_handler import ConnectionReleasingASGIHandler
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings")
 
-django_application = get_asgi_application()
+# What django.core.asgi.get_asgi_application does, with the handler that gives a request's connections back.
+django.setup(set_prefix=False)
+django_application = ConnectionReleasingASGIHandler()
 
 # After Django is set up: the channel imports the registry's models.
 from base import meter  # noqa: E402
