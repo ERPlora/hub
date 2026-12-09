@@ -2116,8 +2116,8 @@ es una línea.
   voz del navegador, un dictado por pulsación, dos minutos, el texto a `state.draft` del
   asistente y su panel abierto, y el dictado tirado al salir del TPV. La tecla solo dice cada motivo de `onProblem`
   con su texto, `sale.pos.speak.<motivo>` (`denied`, `empty` y `failed`, este en rojo), y guarda su propia
-  guardia de sin conexión, que base no tiene: `aria-disabled` con su motivo y, si se para un dictado sin
-  conexión, `cancel()` de base lo tira. Se ve con `base.view_home` (el permiso del
+  guardia de sin conexión, que la deja gris (el dictado de base solo rechaza la pulsación): `aria-disabled` con
+  su motivo y, si se para un dictado sin conexión, `cancel()` de base lo tira. Se ve con `base.view_home` (el permiso del
   botón del asistente) y un navegador que reconoce la voz (`available` de base); los iconos
   son los del asistente (`assistant-icons.ts`). El TPV pasa a la disposición del
   móvil también cuando su propia caja mide menos de 700 px (`NARROW_TILL` de `useTillLayout.ts`): el panel
