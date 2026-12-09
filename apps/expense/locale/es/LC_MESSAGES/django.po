@@ -687,3 +687,12 @@ msgstr "No se sabe si salió"
 #: models.py
 msgid "marked paid"
 msgstr "marcado como pagado"
+
+#: models.py
+msgctxt "bank charge"
+msgid "details"
+msgstr "beneficiario y observaciones"
+
+#: models.py
+msgid "matched by hand"
+msgstr "emparejado a mano"

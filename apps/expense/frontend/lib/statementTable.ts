@@ -5,11 +5,13 @@
 import type { FileTable } from '../../../../base/frontend/lib/table-file';
 
 export type StatementField = 'date' | 'description' | 'amount' | 'debit';
-export type StatementMapping = Partial<Record<StatementField, number>>;
+/** Each field's column; `details`, the columns that say who was paid and the bank's remarks. */
+export type StatementMapping = Partial<Record<StatementField, number>> & { details?: number[] };
 
 export interface StatementCharge {
   date: string;
   description: string;
+  details: string;
   amount: number;
 }
 
@@ -32,6 +34,11 @@ const ALIASES: Record<StatementField, string[]> = {
   amount: ['importe', 'amount', 'cantidad', 'importe eur', 'value'],
   debit: ['cargo', 'cargos', 'debe', 'debit', 'debito', 'salida', 'salidas', 'withdrawal', 'withdrawals', 'money out', 'paid out'],
 };
+/** The names of the columns that tell apart charges of one kind: who was paid and the bank's remarks. */
+const DETAIL_ALIASES = [
+  'beneficiario ordenante', 'beneficiario', 'ordenante', 'beneficiary', 'payee', 'observaciones', 'mas datos',
+  'referencia', 'reference', 'detalle', 'details', 'memo', 'narrative',
+];
 /** How far down a bank's own lines may push the header. */
 const HEADER_SEARCH_ROWS = 30;
 const CURRENCY_WORDS = /\b(eur|euros|euro)\b/g;
@@ -58,6 +65,8 @@ export function guessMapping(headers: readonly string[]): StatementMapping {
     if (index !== undefined) mapping[field] = index;
   }
   if (mapping.debit !== undefined) delete mapping.amount;
+  const details = names.flatMap((name, index) => (DETAIL_ALIASES.includes(name) && index !== mapping.description ? [index] : []));
+  if (details.length) mapping.details = details;
   return mapping;
 }
 
@@ -142,6 +151,10 @@ function chargeAmount(row: readonly string[], mapping: StatementMapping): number
   return amount !== null && amount < 0 ? -amount : null;
 }
 
+function detailsOf(row: readonly string[], columns: readonly number[] = []): string {
+  return columns.map((column) => (row[column] ?? '').trim()).filter(Boolean).join(' · ');
+}
+
 /** The charges of `rows` read with `mapping`: each with its day, its description and what went out, in cents. */
 export function chargesOf(rows: readonly (readonly string[])[], mapping: StatementMapping): StatementCharge[] {
   if (mapping.date === undefined) return [];
@@ -151,7 +164,7 @@ export function chargesOf(rows: readonly (readonly string[])[], mapping: Stateme
     const amount = chargeAmount(row, mapping);
     if (!date || !amount) continue;
     const description = mapping.description === undefined ? '' : (row[mapping.description] ?? '').trim();
-    charges.push({ date, description, amount });
+    charges.push({ date, description, details: detailsOf(row, mapping.details), amount });
   }
   return charges;
 }
