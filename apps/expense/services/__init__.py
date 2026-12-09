@@ -7,4 +7,6 @@ from . import (
     edits as edits,
     suppliers as suppliers,
     reading as reading,
+    settings as settings,
+    sending as sending,
 )

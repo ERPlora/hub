@@ -4,6 +4,8 @@ from live.live_registry import live
 
 from apps.expense.events import (
     EXPENSE_CONFIRMED,
+    PERIOD_EMAIL_EVENTS,
+    SETTINGS_UPDATED,
     EXPENSE_DISCARDED,
     EXPENSE_EVENTS,
     EXPENSE_PAID,
@@ -26,3 +28,5 @@ live("expense.supplier.get", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, *SUPPLIER_E
 live("expense.balance.summary", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENSE_PAID, *INVOICE_EVENTS])
 live("expense.balance.breakdown", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENSE_PAID, *INVOICE_EVENTS])
 live("expense.folder.list", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED])
+# The settings with the next and the last sending to the accountant, and how many expenses the reminder counts now.
+live("expense.settings.get", on=[SETTINGS_UPDATED, *PERIOD_EMAIL_EVENTS, *EXPENSE_EVENTS])

@@ -925,7 +925,9 @@ Pasos:
 3. Pulsa la impresora de arriba: con **Impresión** y una impresora de tiques activa, la cuenta sale por
    ella y se lee «Enviado a Barra.»; si no, sale por el diálogo de impresión del
    dispositivo con la cuenta sola: el del navegador o, en la app instalada, su pantalla de impresión (el
-   diálogo del sistema, con la impresora o «Guardar como PDF»).
+   diálogo del sistema, con la impresora o «Guardar como PDF»). Con «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique»
+   apagado en **Impresión → Ajustes**, en un dispositivo sin impresora de tiques propia no hay impresora que pulsar:
+   la ventana dice «Este dispositivo no imprime la cuenta ni el tique: se imprimen en la caja principal.».
 Entra: la cuenta abierta y su total calculado por el servidor.
 Sale: un papel sin número fiscal; no consume numeración ni crea venta. Cada pulsación, una cuenta. Imprimirla
 deja la cuenta marcada como pedida, salga por la impresora de tiques o por el diálogo del dispositivo, hasta que
@@ -941,7 +943,7 @@ el cálculo de la cuenta. Si no se imprime, «No se pudo imprimir la cuenta»; s
 pantalla de impresión, el aviso dice por qué tras dos puntos: «…: esta versión de la app de ERPlora no puede imprimir; actualízala», «…: el
 servicio de impresión del dispositivo no se abrió», «…: el documento está vacío o es demasiado grande para
 imprimirlo» o «…: esta app está vinculada a otro negocio».
-Implicados: PRINTING-F09, TABLE-F34, INVOICE-F21, BASE-F97
+Implicados: PRINTING-F09, PRINTING-F26, TABLE-F34, INVOICE-F21, BASE-F97
 
 ### SALE-F22 Cobrar solo una parte de la cuenta
 Estado: hecho
@@ -1178,7 +1180,10 @@ Pasos:
    impresora de tiques activa, el papel sale por ella y se lee «Enviado a Barra.»; si
    no (o con su documento fiscal pendiente), sale por el diálogo de impresión del dispositivo con el papel
    solo: el del navegador o, en la app instalada, su pantalla de impresión (el diálogo del sistema, con la
-   impresora o «Guardar como PDF»). Toda
+   impresora o «Guardar como PDF»). Con «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique»
+   apagado en **Impresión → Ajustes**, en un dispositivo sin impresora de tiques propia ni el pie tiene impresora ni
+   la fila ofrece «Reimprimir»: la ventana dice «Este dispositivo no imprime la cuenta ni el tique: se imprimen en la caja principal.»
+   Toda
    impresión desde **Ventas** sale con «DUPLICADO», también con sus QR; solo el primer papel justo
    tras cobrar es el original (y es copia si ya salió por la impresora al cobrar).
 4. **Documento pendiente**: en la lista, una venta con algún documento fiscal pendiente (el suyo, la
@@ -1205,7 +1210,7 @@ emitirlo.», y si no se puede leer su registro de VeriFactu, «No se pudo leer s
 nunca se imprime sin su QR.». Si la impresora lo recibe pero ningún dispositivo encendido imprime su cola (ninguno dado
 de alta con ella, o el que la tiene, apagado), el tique queda en esa cola: el asistente dice que queda en la cola de esa
 impresora y que saldrá cuando un dispositivo dado de alta la imprima, nunca que lo ha reimpreso.
-Implicados: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
+Implicados: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, PRINTING-F26, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Anular una venta cobrada
 Estado: hecho

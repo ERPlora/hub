@@ -35,6 +35,8 @@ ROUTES = {
     ("GET", "/expense/balance", "expense.balance.summary"),
     ("GET", "/expense/balance/breakdown", "expense.balance.breakdown"),
     ("GET", "/expense/folder", "expense.folder.list"),
+    ("GET", "/expense/settings", "expense.settings.get"),
+    ("POST", "/expense/settings/update", "expense.settings.update"),
 }
 
 
@@ -130,3 +132,16 @@ def test_the_document_is_streamed_or_described(client):
     assert streamed["Content-Disposition"].startswith("inline; filename*=UTF-8''2026-03-14%20Iberdrola%20F-2026-12.pdf")
     described = get(client, "/expense/expenses/file", headers={"Accept": "application/json"}, id=str(expense.id))
     assert described.json()["name"] == "2026-03-14 Iberdrola F-2026-12.pdf"
+
+
+@HUB_DB
+def test_the_settings_are_saved_over_http_by_whoever_manages_them(client):
+    refused = post(logged_in(client, "hub_accountant"), "/expense/settings/update", {"remind_enabled": True})
+    assert (refused.status_code, refused.json()["error"]["code"]) == (403, "permission_denied")
+    client.logout()
+    manager = logged_in(client, "hub_manager")
+    wrong = post(manager, "/expense/settings/update", {"send_to": ["luis at gestoria"]})
+    assert (wrong.status_code, list(wrong.json()["error"]["fields"])) == (422, ["send_to.0"])
+    saved = post(manager, "/expense/settings/update", {"send_enabled": True, "send_to": ["ana@gestoria.es"]})
+    assert (saved.status_code, saved.json()["send_to"]) == (200, ["ana@gestoria.es"])
+    assert get(manager, "/expense/settings").json()["send_enabled"] is True

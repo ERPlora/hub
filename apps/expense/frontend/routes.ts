@@ -17,6 +17,11 @@ const routes: RouteRecordRaw[] = [
     meta: { auth: true },
   },
   {
+    path: '/expense/settings',
+    component: () => import('./pages/SettingsPage.vue'),
+    meta: { auth: true },
+  },
+  {
     path: '/expense/expenses/:id',
     component: () => import('./pages/ExpenseDetailPage.vue'),
     props: true,

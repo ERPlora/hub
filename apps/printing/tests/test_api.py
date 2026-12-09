@@ -88,7 +88,9 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys():
     # read of when it has work (printing.job.next_prune), the read of /ws/print's hello (printing.device.get: the device's id never travels in a URL) and the device's
     # presence /ws/print tells at its hello and beats (printing.device.seen, print_presence), and what the hub's devices
     # print, which base says before an entry on another device signs them out (printing.device.duties, device_duties),
-    # and the count of the bell's «Check the paper of “…”» (printing.job.count_unknown; printing.job.summary says it).
+    # and the count of the bell's «Check the paper of “…”» (printing.job.count_unknown; printing.job.summary says it), and
+    # whether the device asking may print the bill and the receipt, which only the screens of Sales ask with their device's
+    # id to hide their print buttons (printing.device.can_print_receipts; printing.job.create refuses the paper anyway).
     # And what the assistant reads before the card of a write that names a printer by its name, which the write itself
     # refuses anyway (printing.printer.check, printing.settings.check).
     platform = {
@@ -98,6 +100,7 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys():
         "printing.device.seen",
         "printing.device.duties",
         "printing.job.count_unknown",
+        "printing.device.can_print_receipts",
         "printing.printer.check",
         "printing.settings.check",
     }

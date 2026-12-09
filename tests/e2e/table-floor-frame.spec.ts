@@ -1,6 +1,8 @@
-// A zone whose only table was placed at the bottom right of the plan shows that table in Service without scrolling: at
-// 1440x900, on a landscape tablet (1280x800) and a portrait one (820x1180) the plan frames the zone's tables, and on a
-// 375x667 phone Service is the cards. The zone this file makes is removed afterwards.
+// In Service the plan frames the zone's tables without scrolling: at 1440x900, on a landscape tablet (1280x800, and the
+// Lenovo TB361FU's window in the app, 1280x761) and a portrait one (820x1180); on a 375x667 phone Service is the cards.
+// A zone whose only table was placed at the bottom right of the plan shows that table, and a zone of 26 tables in six
+// rows shows them all, compact where their labels do not fit, every text still legible. The zones this file makes are
+// removed afterwards.
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -13,15 +15,33 @@ const ZONE = `E2E Frame ${Date.now().toString(36).toUpperCase()}`;
 const SIZES = [
   { label: '1440', width: 1440, height: 900 },
   { label: '1280', width: 1280, height: 800 },
+  { label: '1280x761', width: 1280, height: 761 },
   { label: '820', width: 820, height: 1180 },
   { label: '375', width: 375, height: 667 },
 ];
+/** The sizes with a plan: the phone shows cards. */
+const PLAN_SIZES = SIZES.filter(({ width }) => width > 375);
+const CROWD = 26;
+/** The smallest text a table may paint, in CSS pixels, and the smallest a table may be to take a finger. */
+const MIN_TEXT = 9;
+const MIN_TOUCH = 48;
 
-const cleanUp = () =>
+function cleanUp(): void {
+  const zones = "select id from table_zone where name like 'E2E Frame %'";
+  const tables = `select id from table_table where zone_id in (${zones})`;
   psql(
-    "delete from table_table where zone_id in (select id from table_zone where name like 'E2E Frame %'); " +
-      "delete from table_zone where name like 'E2E Frame %'",
+    [
+      `create temp table e2e_frame_sessions as select id, order_id from table_tablesession where table_id in (${tables})`,
+      'delete from customer_orderlink where order_id in (select order_id from e2e_frame_sessions)',
+      'delete from table_sessionmove where session_id in (select id from e2e_frame_sessions)',
+      `delete from table_hold where table_id in (${tables})`,
+      'delete from table_tablesession where id in (select id from e2e_frame_sessions)',
+      'delete from sale_order where id in (select order_id from e2e_frame_sessions) and id not in (select order_id from sale_orderline) and id not in (select order_id from sale_sale where order_id is not null)',
+      `delete from table_table where id in (${tables})`,
+      `delete from table_zone where id in (${zones})`,
+    ].join('; '),
   );
+}
 
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
@@ -68,6 +88,69 @@ test('A zone whose only table is at the bottom right of the plan shows it in Ser
     await shown(page).locator(`[data-testid=table-floor-zone-tab-${zone.id}]`).click();
     for (const size of SIZES) {
       expect(await at(page, table.id, size), `the table whole on the screen, unscrolled, at ${size.label}`).toEqual({ outside: 0, scroll: [0, 0] });
+    }
+  } finally {
+    await context.close();
+  }
+});
+
+interface Crowd {
+  tiles: number;
+  /** Tables that stick out of the stage, even by a pixel. */
+  outside: number;
+  /** How far the stage can still scroll, across and down. */
+  scroll: [number, number];
+  /** The smallest text painted on a table, and the smallest table. */
+  smallestText: number;
+  smallestTile: number;
+}
+
+/** Every table of the plan against its stage, with the smallest text and the smallest table painted. */
+async function crowd(page: Page): Promise<Crowd> {
+  return shown(page)
+    .locator('[data-testid="table-floor-stage"]')
+    .evaluate((stage) => {
+      const frame = stage.getBoundingClientRect();
+      const tiles = [...stage.querySelectorAll<HTMLElement>('[data-testid^="table-floor-tile-"]')];
+      const inside = (box: DOMRect) =>
+        box.left >= frame.left - 0.5 && box.top >= frame.top - 0.5 && box.right <= frame.right + 0.5 && box.bottom <= frame.bottom + 0.5;
+      const texts = tiles.flatMap((tile) =>
+        [...tile.querySelectorAll<HTMLElement>('span')].filter(
+          (span) => span.getClientRects().length > 0 && [...span.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()),
+        ),
+      );
+      const buttons = tiles.map((tile) => tile.querySelector('button')!.getBoundingClientRect());
+      return {
+        tiles: tiles.length,
+        outside: tiles.filter((tile) => !inside(tile.getBoundingClientRect())).length,
+        scroll: [stage.scrollWidth - stage.clientWidth, stage.scrollHeight - stage.clientHeight] as [number, number],
+        smallestText: Math.min(...texts.map((span) => parseFloat(getComputedStyle(span).fontSize))),
+        smallestTile: Math.round(Math.min(...buttons.flatMap((box) => [box.width, box.height])) * 10) / 10,
+      };
+    });
+}
+
+test('A zone of 26 tables in six rows shows them all in Service without scrolling, legible, on a landscape tablet and every size with a plan', async ({
+  browser,
+}) => {
+  const { context, page } = await ownerPage(browser, '/table/floor-plan', { width: PLAN_SIZES[0].width, height: PLAN_SIZES[0].height });
+  try {
+    const zone = await post<{ id: string }>(context, '/table/zones', { name: `${ZONE} Crowd` });
+    const { rows } = await post<{ rows: { id: string }[] }>(context, '/table/tables/bulk_create', { zone_id: zone.id, count: CROWD });
+    // Some tables in each state, for the captures to show how a compact table says it.
+    for (const at of [0, 6]) await post(context, '/table/sessions/open', { table_id: rows[at].id, guests_count: 3 });
+    await post(context, '/table/tables/update', { id: rows[12].id, blocked: true }, 200);
+    await page.reload();
+    await shown(page).locator(`[data-testid=table-floor-zone-tab-${zone.id}]`).click();
+    for (const { label, width, height } of PLAN_SIZES) {
+      await page.setViewportSize({ width, height });
+      await expect(shown(page).locator('[data-testid^="table-floor-tile-"]')).toHaveCount(CROWD);
+      await settled(page);
+      const where = await crowd(page);
+      await capture(page, `table-floor-frame-crowd-${label}`);
+      expect(where, `every table on the stage, unscrolled, at ${label}`).toMatchObject({ tiles: CROWD, outside: 0, scroll: [0, 0] });
+      expect(where.smallestText, `the smallest text on a table at ${label}`).toBeGreaterThanOrEqual(MIN_TEXT);
+      expect(where.smallestTile, `the smallest table at ${label}`).toBeGreaterThanOrEqual(MIN_TOUCH);
     }
   } finally {
     await context.close();

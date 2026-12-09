@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// STAFF-F08 «Ver mi propia ficha»: the record of whoever is signed in (`staff.member.mine`, which the
+// STAFF-F08 «My record»: the record of whoever is signed in (`staff.member.mine`, which the
 // page follows live), read only, with their own hourly rate and commission — never the HR notes, which
 // the server does not send here. «Close» is its only button.
 import { FormModal } from '@erplora/ui/components';
@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate, formatMoney, formatPercent, useBusinessMoney } from '../lib/format';
 import type { MemberMineOut } from '../operations/members';
+import RecordFields from './RecordFields.vue';
 
 const props = defineProps<{
   record: MemberMineOut | null;
@@ -47,41 +48,10 @@ const fields = computed<Array<[string, string]>>(() => {
     :title="$t('staff.members.mine.title')"
     readonly
   >
-    <dl
-      class="staff-record"
-      data-testid="staff-my-record-fields"
-    >
-      <div
-        v-for="[label, value] in fields"
-        :key="label"
-        class="staff-record__field"
-        data-testid="staff-my-record-field"
-      >
-        <dt>{{ label }}</dt>
-        <dd>{{ value }}</dd>
-      </div>
-    </dl>
+    <RecordFields
+      testid="staff-my-record"
+      :fields="fields"
+    />
   </FormModal>
 </template>
 
-<style scoped>
-.staff-record {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-}
-.staff-record__field {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: 14px;
-}
-.staff-record__field dt {
-  color: var(--ion-color-medium-shade, #5f5f5f);
-}
-.staff-record__field dd {
-  margin: 0;
-  font-weight: 500;
-  text-align: right;
-}
-</style>

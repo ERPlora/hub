@@ -174,14 +174,16 @@ describe('DevicesPage', () => {
     expect(s.wrapper.findComponent(DeviceModal).props()).toMatchObject({ open: true, device: OTHER });
   });
 
-  it('in a browser, nobody sets it up to print: it says why, what to do and where to get the app', async () => {
+  it('in a browser, nobody sets it up to print: it says the paper comes out through the device set up, and where to get the app', async () => {
     embedDownloads();
     const browser =
-      'A browser cannot print: the paper comes out of the ERPlora app. Install it on the device next to the printers and set that device up from the app, in Printing → Devices.';
+      'From a browser you print through the device set up here: what you ask for comes out of the printer of its role. The ERPlora app is only needed on the device next to the printers: install it there and set it up from the app, in Printing → Devices.';
     const manager = await setup({ session: MANAGER });
     await manager.result(LIST, page([OTHER]));
     expect(manager.prop('addable')).toBe(false);
     expect(manager.find('printing-devices-this').text()).toContain(browser);
+    // Nothing is wrong: a browser prints through the device set up, so the note informs, it does not warn.
+    expect(manager.find('printing-devices-this').attributes('data-tone')).toBe('info');
     expect(manager.find('printing-devices-download-windows').exists()).toBe(true);
     // From the browser they still edit or retire any device, a browser set up before included.
     expect(manager.actions(OTHER)).toEqual(['edit', 'retire']);
@@ -194,7 +196,7 @@ describe('DevicesPage', () => {
     const es = await setup({ session: MANAGER, locale: 'es' });
     await es.result(LIST, page([OTHER]));
     expect(es.find('printing-devices-this').text()).toContain(
-      'Un navegador no imprime: el papel lo saca la app de ERPlora. Instálala en el dispositivo que está junto a las impresoras y dalo de alta desde la app, en Impresión → Dispositivos.',
+      'Desde el navegador se imprime a través del dispositivo dado de alta: lo que pides sale por la impresora de su función. La app de ERPlora solo hace falta en el dispositivo que está junto a las impresoras: instálala allí y dalo de alta desde la app, en Impresión → Dispositivos.',
     );
   });
 

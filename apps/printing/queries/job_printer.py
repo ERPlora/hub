@@ -33,6 +33,14 @@ def _own_receipt_printers(device: str, chosen_id: uuid.UUID | None) -> QuerySet[
     return printers.exclude(kind=Printer.Kind.SYSTEM).order_by(chosen_first, Lower("name"), "id")
 
 
+def prints_receipts(device: str | None, settings: Settings) -> bool:
+    """Whether the bill and the receipt may be asked for from the device with the key ``device``: from any device while
+    the settings say so; else only from one set up here, not retired, with an active receipt printer of its own."""
+    return settings.any_device_prints_receipts or (
+        device is not None and _own_receipt_printers(device, None).exists()
+    )
+
+
 def job_printer(usage: str, paper: str, settings: Settings, device: str | None = None) -> Printer | None:
     """The printer a job of ``usage`` on ``paper`` goes to, asked for from the till with the key ``device`` (none: the
     business's printer). It is held until the job that names it is saved: a deletion waits for it, and one deleted
