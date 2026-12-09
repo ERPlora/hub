@@ -782,7 +782,7 @@ menu or another course that comes beside the course's or the choice's, or beside
 to, reordered in or looked for in: the action does not use it and the card does not show it (hub#1278).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:d39e41273a32 -->
+<!-- from WORKBOOK.md sha256:0ec1a949e3a1 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -792,6 +792,7 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | A course of a menu with its choices, by its id or by its name within the menu: what the assistant's card reads to name it (BASE-F97); it is not an assistant tool and has no API route | view | F05, F06 | `combo.group.get` |
 | What a new choice names, before the assistant's card that adds it: the course, with its menu, and the Inventory product; if one does not exist or fits several, no card comes up (BASE-F97); it is not an assistant tool and has no API route | view | F06 | `combo.option.check` |
 | The same with several choices at once: the course and each product, before the card that adds them (BASE-F97); it is not an assistant tool and has no API route | view | F06 | `combo.option.bulk_check` |
+| The same with the dishes of a photo: each course of the menu and each product, before the card that changes them (BASE-F97); it is not an assistant tool and has no API route | view | F20 | `combo.combo.renew_check` |
 | The till's menu catalogue: the ones that can be sold, with their courses and their available choices (live) | view | F07 | `combo.combo.for_sale` |
 | The line of a menu with what was chosen: amount, components and tax split | view | F08, F09, F10, F11 | `combo.combo.resolve` |
 | Up to five images of the library for a menu's photo, by its name; it sets none | view | F14 | `combo.combo.suggest_image` |

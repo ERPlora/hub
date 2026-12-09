@@ -40,11 +40,11 @@ def _apply(ctx: OperationContext, change: renewal.CourseChange) -> None:
     output=ComboDetailOut,
     expose_api=True,
     ai={
-        "description": "Change the dishes of a menu for the ones written in a photo of today's menu (a blackboard, a "
-        "sheet) the person attaches, not the menu's own picture: give each course the photo lists with its products. In "
-        "those courses the choices always on the menu stay; the others the photo leaves out go and its new ones come "
-        "in. Courses not in the photo do not change. A dish refused as not in Inventory: search Inventory for a word of "
-        "its name and use the product found before asking.",
+        "description": "Change the dishes of a menu to match a photo of today's menu (a blackboard, a sheet) the person "
+        "attaches, not the menu's own picture: give each course written in the photo with its products. In those courses "
+        "the choices always on the menu stay, the others the photo leaves out go and the new products enter. Courses not "
+        "in the photo do not change. A product refused as not in Inventory: search Inventory for a word of its name and "
+        "use the one found before asking.",
         "risk": "high",
         "check": "combo.combo.renew_check",
         "summary": renewal.summary,

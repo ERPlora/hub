@@ -470,3 +470,31 @@ msgstr "Se queda: %(name)s"
 #, python-format
 msgid "Stays: %(name)s (always on the menu)"
 msgstr "Se queda: %(name)s (siempre en el menú)"
+
+#: apps/combo/apps.py
+msgid "Offered"
+msgstr "Se ofrece"
+
+#: apps/combo/apps.py
+msgid "Sold out"
+msgstr "Agotado"
+
+#: apps/combo/apps.py
+msgid "Deactivated in Inventory"
+msgstr "Desactivado en Inventario"
+
+#: apps/combo/apps.py
+msgid "Sold out in Inventory"
+msgstr "Agotado en Inventario"
+
+#: apps/combo/apps.py
+msgid "No longer in the catalogue"
+msgstr "Ya no está en el catálogo"
+
+#: apps/combo/apps.py
+msgid "Not sold by units in Inventory"
+msgstr "No se vende por unidades en Inventario"
+
+#: apps/combo/apps.py
+msgid "No VAT category to take away"
+msgstr "Sin tipo de IVA para llevar"
