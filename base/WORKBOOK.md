@@ -3758,8 +3758,8 @@ Pasos:
      el de la gestoría (INVOICE-F24), el CSV de Productos, Categorías, Clientes y Control horario es el que ya daban
      (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), el que su importación vuelve a leer, y el de Aprobaciones es el del
      registro (BASE-F85).
-  8. El archivo se llama como la lista y el día («Ventas-2026-12-08.xlsx») y se guarda como cualquier descarga
-     (BASE-F112).
+  8. El archivo se llama como la lista y el día («Ventas-2026-12-08.xlsx»); las de Empleados y Sistema, como su
+     pantalla («Empleados-2026-12-08.xlsx»). Se guarda como cualquier descarga (BASE-F112).
 Entra: la lista con su búsqueda, sus filtros y su orden, y el formato elegido.
 Sale: el archivo descargado. No cambia nada del negocio. Un texto que una hoja de cálculo ejecutaría como una fórmula
 («=…», «+…») sale como texto.

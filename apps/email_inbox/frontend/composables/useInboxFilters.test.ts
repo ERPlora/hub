@@ -96,6 +96,20 @@ describe('useInboxFilters', () => {
     ]);
   });
 
+  it('names the person and the customer picked in their lookups, for the heading of a downloaded list', async () => {
+    const s = await setup({ accountId: 'a1' }, (path) =>
+      path === '/api/customer/customers' ? { rows: [{ id: 'k1', name: 'Carmen Ruiz' }], total: 1, limit: 20, offset: 0 } : TEAM([{ id: 'p2', name: 'Marta' }]),
+    );
+    await (s.field('assigned') as { load: (q: string) => Promise<unknown> }).load('');
+    await (s.field('customer_id') as { load: (q: string) => Promise<unknown> }).load('car');
+    s.filters.filters.value = { assigned: 'p2', customer_id: 'k1' };
+    expect((s.field('assigned') as { selected?: unknown }).selected).toEqual({ value: 'p2', label: 'Marta' });
+    expect((s.field('customer_id') as { selected?: unknown }).selected).toEqual({ value: 'k1', label: 'Carmen Ruiz' });
+    s.filters.filters.value = { assigned: 'me' };
+    expect((s.field('assigned') as { selected?: unknown }).selected).toEqual({ value: 'me', label: 'Me' });
+    expect((s.field('customer_id') as { selected?: unknown }).selected).toBeUndefined();
+  });
+
   it('takes one filter off, or all of them', async () => {
     const s = await setup();
     s.filters.filters.value = { status: 'open', unread: 'true' };
