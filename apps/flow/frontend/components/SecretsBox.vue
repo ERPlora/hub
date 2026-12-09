@@ -3,11 +3,11 @@
 // business's secrets, live — a value is never sent back, not even masked —; a name and a value to save
 // one (saving a name again replaces its value); × deletes one after asking. Without the server's key it
 // says so and offers nothing to save.
-import { InlineFeedback, useConfirm } from '@erplora/ui/components';
+import { type FormModalError, InlineFeedback, useConfirm, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { HubIcon, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, shallowRef, useTemplateRef } from 'vue';
 
 import { useT } from '../composables/useT';
 import { wording } from '../lib/refusal';
@@ -23,6 +23,10 @@ const remove = useCommand('flow.secret.delete');
 const name = ref('');
 const value = ref('');
 const problem = ref('');
+/** A name the server refused: its reason goes as soon as the name is typed again. */
+const refusedName = shallowRef<FormModalError | null>(null);
+const { fieldErrors } = useFormRefusal(useTemplateRef('secretForm'), refusedName);
+const shown = computed(() => problem.value || fieldErrors.value.name || '');
 const busy = ref(false);
 const loadError = computed(() => (secrets.error.value ? wording(secrets.error.value, t('flow.secrets.loadError')) : ''));
 const rows = computed(() => secrets.data.value?.rows ?? []);
@@ -35,6 +39,7 @@ async function submit(): Promise<void> {
     return;
   }
   problem.value = '';
+  refusedName.value = null;
   busy.value = true;
   try {
     await save.run({ name: chosen, value: value.value });
@@ -43,7 +48,8 @@ async function submit(): Promise<void> {
     toastSuccess(t('flow.secrets.saved', { name: chosen }));
   } catch (failure) {
     const refused = failure as ApiError;
-    problem.value = refused.fields?.name ? t('flow.secrets.badName') : wording(refused, t('flow.errors.action'));
+    if (refused.fields?.name) refusedName.value = { ...refused, message: t('flow.secrets.badName'), fields: { name: t('flow.secrets.badName') } };
+    else problem.value = wording(refused, t('flow.errors.action'));
   } finally {
     busy.value = false;
   }
@@ -128,11 +134,13 @@ async function forget(secret: string): Promise<void> {
       </InlineFeedback>
       <div
         v-else
+        ref="secretForm"
         class="flow-secrets__form"
         @keydown.enter.prevent="submit"
       >
         <IonInput
           :data-testid="`${testid}-name`"
+          name="name"
           :value="name"
           :label="$t('flow.secrets.name')"
           :placeholder="'STRIPE_KEY'"
@@ -166,10 +174,10 @@ async function forget(secret: string): Promise<void> {
         </IonButton>
       </div>
       <span
-        v-if="problem"
+        v-if="shown"
         class="flow-card__error"
         :data-testid="`${testid}-problem`"
-      >{{ problem }}</span>
+      >{{ shown }}</span>
     </template>
   </section>
 </template>

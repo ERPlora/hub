@@ -867,7 +867,7 @@ read…", and that run is not resumed: the step has to be corrected.
 Involved: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F26 Keep secrets that cannot be read again
-<!-- from WORKBOOK.md sha256:d7d860add1b7 -->
+<!-- from WORKBOOK.md sha256:5091710d38a2 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -889,7 +889,8 @@ only opened at the moment of calling and never comes out: not in the list, nor i
 "••••"), nor in the history, nor in a failure; whatever the other system answers with the secret inside
 also comes out hidden.
 If it fails: a name with lower case at the start, digits first or symbols is not saved, and below it asks
-for capitals, digits and underscores, starting with a letter, like STRIPE_KEY; what was written stays; without the server's encryption key, the
+for capitals, digits and underscores, starting with a letter, like STRIPE_KEY, until the name is typed again;
+what was written stays; without the server's encryption key, the
 box says "This server cannot keep secrets yet: its encryption key is missing." as soon as it opens, instead
 of the fields, and does not let anything be saved.
 Saving a step that names a secret that does not exist: "There is no secret called "STRIPE_KEY"." next to the
@@ -899,7 +900,7 @@ do. A secret can only be inserted in **Call another system**: in any other step 
 Involved: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F27
 
 ### FLOW-F27 Call another system
-<!-- from WORKBOOK.md sha256:b771beefcfb5 -->
+<!-- from WORKBOOK.md sha256:757968e49400 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -920,7 +921,8 @@ process falls over halfway, the call is repeated after 5 minutes with the **same
 the other system does not do it twice. **Try it** says "Would call … with this" with what it would send and
 the secrets hidden, without calling.
 If it fails: an address that does not start with "https" and its server, with a user or a password, or with
-data before the name, is not saved ("Write the address by hand…"); nor are the headers the system sets
+data before the name, is not saved ("Write the address by hand…", under the address until it is typed again);
+nor are the headers the system sets
 (Host, Content-Length…). When calling: a header with data that cannot be sent (an accent, an "ñ") stops the
 run with the reason and the header's name, without calling; an address of a private network, of the server
 itself or of the cloud's internal data is not called ("…is inside a private network, so it was not

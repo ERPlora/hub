@@ -52,6 +52,11 @@ describe('SecretsBox', () => {
     await settle();
     expect(m.find('flow-secrets-problem').text()).toBe('Use capitals, digits and _, starting with a letter (STRIPE_KEY).');
     expect((m.find('flow-secrets-value').element as unknown as { value: string }).value).toBe('v');
+
+    // A name typed again takes the reason away at once, before «Save secret» (hub#3322).
+    m.find('flow-secrets-name').element.dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(m.find('flow-secrets-name').element, 'GOOD_KEY', 'ionInput');
+    expect(m.find('flow-secrets-problem').exists()).toBe(false);
   });
 
   it('deletes one after asking', async () => {
