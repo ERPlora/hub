@@ -1307,7 +1307,7 @@ becomes "No" with the window open, the void is refused and nothing is voided, ev
 Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:5eca830f9a88 -->
+<!-- from WORKBOOK.md sha256:f2eec0fca93c -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1324,7 +1324,10 @@ Steps:
    already returned"; one that came back whole shows as "Already returned". Without marking anything only
    money is refunded.
 4. Change the "Refund amount" of each method if only part goes back. If the original method is no longer
-   available, choose another in "Give it back through", among the methods the POS offers.
+   available, choose another in "Give it back through", among the methods the POS offers. If the refund leaves the
+   sale fully refunded and the sale has a tip, the tip goes back with it: "Refunding" and the button add it,
+   and under it "€1.50 of the sale + €0.50 tip" shows, with the button "Refund €2.00", the same that leaves the
+   drawer. A refund of only a part does not touch it and does not name it.
 5. Write the "Reason" and press "Refund €12.00". If your role refunds "With approval", "An
    approval is needed" opens on top with "Approving: Refund a sale": a manager approves it with their PIN
    (or their badge) on that same device. Whoever has the permission does not see this question, nor does whoever their
@@ -1333,7 +1336,8 @@ Steps:
    left, the row says "€6.00 left to refund".
 In: what was charged and what was already refunded for each payment method; the sale's lines and the ones
 that already came back. What was charged with "Online payment" may go back through "Online payment"; what was charged
-with another method, not.
+with another method, not. What another app keeps with the sale and goes back with it fully refunded (the tip of
+Tips), as that app says.
 Out: the refund document with one row per payment method, the lines that go back with their units, its
 reason and who made it (announces: sale refunded, with the refunded lines and whether it is left fully
 refunded) and, with Invoicing, its corrective invoice in the same refund (R5 for a ticket, R1 for an
@@ -1348,7 +1352,8 @@ nothing is refunded and the window says "This needs a manager's approval.". The 
 same, only once, with its corrective invoice and the voucher sessions that go back; who approved it, or that
 whoever may do it did it by themselves, stays in **Employees › Approvals**. If the role becomes "No" with the
 window open, the refund is refused and nothing is refunded, even if a manager had already approved it.
-Involved: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10
+Involved: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10, TIP-F06,
+CASH_REGISTER-F15
 Customers takes what was refunded off the record's spending on hearing "sale refunded" (CUSTOMER-F22)
 and Inventory puts back the units that go back (INVENTORY-F24), once per refund.
 

@@ -342,7 +342,8 @@ Pasos:
 1. En la fila de la propina, pulsa «Ajustar»: cambia el importe o la persona y escribe el «Motivo».
 2. O pulsa «Anular», escribe el «Motivo» y confirma.
 3. Anular o devolver entera una venta anula su propina sola: el cliente recupera lo que pagó, propina incluida.
-   Una devolución de solo unas líneas no la toca.
+   La ventana de la devolución de **Ventas** lo dice antes de confirmar y lo suma a lo que se devuelve: «1,50 € de
+   la venta + 0,50 € de propina» y «Devolver 2,00 €». Una devolución de solo unas líneas no la toca.
 Entra: la propina, el importe o la persona nuevos y el motivo; las anulaciones y devoluciones de Ventas.
 Sale: la propina ajustada o anulada, con quién, cuándo y por qué (avisa: `tip.tip.adjusted`, `tip.tip.voided`).
 En la caja abierta, la diferencia entra o sale en su forma de pago (CASH_REGISTER-F18): nunca se toca la sesión

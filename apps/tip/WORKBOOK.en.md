@@ -349,7 +349,7 @@ cash register session to record a tip in cash.".
 Involved: TIP-F08, CASH_REGISTER-F18
 
 ### TIP-F06 Adjust or void a tip
-<!-- from WORKBOOK.md sha256:21bfe796673b -->
+<!-- from WORKBOOK.md sha256:2a1bc307d9e9 -->
 Status: done
 Vertical: common
 Actor: manager, assistant
@@ -358,7 +358,8 @@ Steps:
 1. In the tip's row, press "Adjust": change the amount or the person and write the "Reason".
 2. Or press "Void", write the "Reason" and confirm.
 3. Voiding or fully refunding a sale voids its tip by itself: the customer gets back what they paid, tip included.
-   A refund of only some lines does not touch it.
+   The refund window of **Sales** says so before confirming and adds it to what goes back: "€1.50 of the sale +
+   €0.50 tip" and "Refund €2.00". A refund of only some lines does not touch it.
 In: the tip, the new amount or person and the reason; the voids and refunds of Sales.
 Out: the tip adjusted or voided, with who, when and why (announces: `tip.tip.adjusted`, `tip.tip.voided`).
 In the open cash session, the difference comes in or goes out in its payment method (CASH_REGISTER-F18): a session
