@@ -371,7 +371,7 @@ active."; restoring one that now overlaps another active one, the overlap notice
 Involved: SALE-F01
 
 ### TAX-F11 Set up a business in the Canary Islands, Ceuta or Melilla
-<!-- from WORKBOOK.md sha256:639c670b3cdf -->
+<!-- from WORKBOOK.md sha256:ca6fe8ade829 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Settings, Rules
@@ -385,8 +385,8 @@ Steps:
 3. Create a rule of the region for each category you sell: in the Canary Islands, Ceuta and Melilla the
    national VAT never applies, so a category without a rule of its region cannot be charged until it has
    one. The VAT rules do not need to be deleted: they are used again with "Whole country (VAT)".
-4. Make a test sale: the ticket and its breakdown say the region's tax ("IGIC 7%"), and the invoice declares
-   it the same way.
+4. Make a test sale: the ticket and its breakdown say the region's tax ("IGIC 7%"), on screen and on the
+   receipt printer's paper, and the invoice declares it the same way.
 In: the business's tax region and a regional rate per category that the person sets (none is seeded on
 purpose).
 Out: the saved region, which from that moment all sales, invoices, the calculation of TAX-F18 and the rate

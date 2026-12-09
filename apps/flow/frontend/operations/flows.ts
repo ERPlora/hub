@@ -56,6 +56,8 @@ export interface FlowOut {
   updated_by: string;
   last_run: LastRunOut | null;
   fixed_by_app?: FixedByAppOut | null;
+  /** The id of the gallery card it was created with; empty for the rest. */
+  gallery_card: string;
 }
 
 export interface CreateIn {
@@ -63,6 +65,7 @@ export interface CreateIn {
   trigger?: Trigger;
   steps?: Step[];
   draft_id?: string | null;
+  gallery_card?: string;
 }
 
 export interface UpdateIn extends FlowRefIn {

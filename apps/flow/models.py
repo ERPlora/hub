@@ -15,6 +15,8 @@ NAME_MAX_LENGTH = 120
 EVENT_MAX_LENGTH = 96
 #: ``<app>/<id>`` of a factory recipe.
 RECIPE_MAX_LENGTH = 96
+#: The id of a card of the gallery.
+GALLERY_CARD_MAX_LENGTH = 48
 
 
 class Flow(UUIDModel):
@@ -63,6 +65,10 @@ class Flow(UUIDModel):
     recipe = models.CharField(_("factory recipe"), max_length=RECIPE_MAX_LENGTH, blank=True, default="")
     # The fingerprint of that recipe when it was built or restored: a newer one is «New version».
     recipe_digest = models.CharField(_("recipe fingerprint"), max_length=64, blank=True, default="")
+    # The gallery card whose «Use this one» created it (FLOW-F04): that card says how this one is. A copy keeps none.
+    gallery_card = models.CharField(
+        _("gallery card"), max_length=GALLERY_CARD_MAX_LENGTH, blank=True, default="", db_default=""
+    )
 
     class Meta:
         verbose_name = _("automation")

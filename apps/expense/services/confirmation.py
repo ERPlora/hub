@@ -22,6 +22,7 @@ from base.business import business_zone
 
 STILL_READING = _("This expense is still being read.")
 TO_FILL = _("Fill this in to confirm the expense.")
+ADD_VAT_LINE = _("Add at least one VAT line. If the invoice has no VAT, use 0%.")
 NOT_CONFIRMED = _("Some data are missing to confirm the expense.")
 POSSIBLE_DUPLICATE = _("It may be a duplicate of %(others)s: discard it, or confirm it as another invoice.")
 
@@ -89,7 +90,8 @@ def missing(expense: Expense) -> list[str]:
 def refuse_missing(expense: Expense) -> None:
     lacking = missing(expense)
     if lacking:
-        raise InvalidPayload(str(NOT_CONFIRMED), code="invalid_payload", fields=dict.fromkeys(lacking, str(TO_FILL)))
+        said = {field: str(ADD_VAT_LINE if field == "vat_breakdown" else TO_FILL) for field in lacking}
+        raise InvalidPayload(str(NOT_CONFIRMED), code="invalid_payload", fields=said)
 
 
 def _refuse_duplicates(expense: Expense) -> None:

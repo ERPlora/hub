@@ -3787,6 +3787,18 @@
     "method": "post",
     "path": "/api/expense/bank/charges/unmatch"
   },
+  "expense.charge.candidates": {
+    "method": "get",
+    "path": "/api/expense/bank/charges/candidates"
+  },
+  "expense.charge.summary": {
+    "method": "get",
+    "path": "/api/expense/bank/charges/summary"
+  },
+  "expense.charge.link": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/link"
+  },
   "expense.settings.get": {
     "method": "get",
     "path": "/api/expense/settings"
