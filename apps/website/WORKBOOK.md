@@ -657,8 +657,9 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
 - **El editor y la vista previa, lado a lado o con pestaña** (`WebsitePage.vue`): lo decide el ancho de la propia
   pantalla (`@container` sobre el `ion-content` de `AppPage`), no el de la ventana. Con el asistente acoplado, una
   ventana de ordenador deja a la pantalla el ancho de una tableta, y con `@media` la vista previa se quedaba en una
-  tira de unos 136 px con las palabras partidas (hub#2642). Lado a lado desde 880 px: los 440 del formulario y los
-  390 de un móvil para la vista previa. Lo mide `screens-text-fits.spec.ts`, también dentro de la vista previa.
+  tira de unos 136 px con las palabras partidas (hub#2642). Lado a lado desde 910 px: los 440 del formulario, los 390
+  de un móvil para la vista previa y 80 de márgenes y separación. Lo mide `screens-text-fits.spec.ts`, también dentro
+  de la vista previa.
 - **Paquete público**: `frontend/website.ts` (entrada `website` de Vite): Bootstrap 5.3, su `collapse` (el menú de la
   barra, por atributos `data-bs-*`) y `apps/website/frontend/public/{site.css,mode.ts,catalog.ts,reviews.ts}`. El
   refresco del catálogo y el de las reseñas reconstruyen su bloque con `createElement`/`textContent`, nunca

@@ -862,13 +862,14 @@ function setHoursShown(shown: boolean): void {
 .we-preview {
   min-height: 70vh;
 }
-/* One of the two at a time, unless the screen leaves the form its 440 px and the preview a phone's 390 px. Measured on
-   the screen's own box, not the window: a computer's window with the assistant docked beside it leaves a tablet's. */
+/* One of the two at a time, unless the screen fits the form's 440 px, the preview's 390 px (a phone's) and the 80 px of
+   margins and gap. Measured on the screen's own box, not the window: with the assistant docked beside it, a computer's
+   window leaves a tablet's. */
 .we-grid--edit .we-preview,
 .we-grid--preview .we-form {
   display: none;
 }
-@container (min-width: 880px) {
+@container (min-width: 910px) {
   .we-switch {
     display: none;
   }

@@ -51,6 +51,8 @@ const NIGHT_SIZES: readonly Size[] = [SIZES[0], SIZES[1], { label: '820-assistan
 
 /** A tablet turned sideways with the assistant docked: past the side menu and the panel, the screen keeps about 620 px. */
 const SIDEWAYS_ASSISTANT: Size = { label: '1280-assistant', width: 1280, height: 800, assistant: true };
+/** A window one pixel short of the room the website editor needs for its form and its preview side by side. */
+const ONE_SHORT: Size = { label: '1149', width: 1149, height: 800 };
 
 /** What a screen shows while it loads: it is measured once nothing of this is on view. */
 const LOADING = ['ion-spinner', 'ion-loading', 'ion-skeleton-text', '[aria-busy="true"]', '[data-testid$="-loading"]']
@@ -371,6 +373,8 @@ for (const host of [PANEL, REPORT]) {
 /** The website editor's preview: the draft's page in a frame, beside the form while the screen has room for both and
  *  behind the editor's «Preview» tab when it has not. */
 const PREVIEW = '[data-testid=website-preview-frame]';
+/** The width of the phone the preview draws (PreviewFrame.vue): beside the form it is never narrower. */
+const PREVIEW_MIN = 390;
 /** The editor's tab of `view`: «Edit» first, then «Preview» (`value` is the buttons' property, not an attribute). */
 const viewTab = (view: 'edit' | 'preview'): Locator => page.locator('[data-testid=website-view] ion-segment-button').nth(view === 'edit' ? 0 : 1);
 
@@ -383,6 +387,7 @@ async function previewCuts(where: string): Promise<Cuts> {
   const frame = page.locator(PREVIEW);
   await expect(frame, `the preview of ${where} on view`).toBeVisible();
   await expect(page.locator(LOADING), `the preview of ${where} still loading`).toHaveCount(0, { timeout: 20_000 });
+  if (!behindTab) expect.soft((await frame.boundingBox())?.width, `the width of the preview of ${where}`).toBeGreaterThanOrEqual(PREVIEW_MIN);
   const draft = await (await frame.elementHandle({ timeout: STEP_MS }))?.contentFrame();
   if (!draft) throw new Error(`the preview of ${where} holds no page`);
   await expect(draft.locator('body[data-ep-template]'), `the draft's page in the preview of ${where}`).toHaveCount(1);
@@ -404,7 +409,7 @@ test('the website editor and its preview read their texts whole at the three siz
   await speaking('es', '/website');
   await withinTime('closing the assistant before the website editor', assistantClosed(page), STEP_MS);
   await expect(page.locator('[data-testid=website-editor]')).toBeVisible({ timeout: STEP_MS });
-  const seen = await measured(page, '/website', undefined, [...SIZES, SIDEWAYS_ASSISTANT], previewCuts);
+  const seen = await measured(page, '/website', undefined, [...SIZES, SIDEWAYS_ASSISTANT, ONE_SHORT], previewCuts);
   const { undeclared, gone } = againstDeclared(seen, EDITOR_DECLARED);
   expect(undeclared.map(described), 'texts cut').toEqual([]);
   expect(gone.map(declaredLine), 'declared cuts no longer seen: their issue is fixed, remove their line').toEqual([]);
