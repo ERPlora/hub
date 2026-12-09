@@ -1,6 +1,6 @@
 import { applySurface } from '@erplora/ui/shell';
-import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { clearLayout, columnHeaders, layOutBox, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
   ADMIN,
@@ -93,6 +93,14 @@ describe('PeopleList', () => {
     await m.result(m.call, 'base.person.list', { people: PEOPLE, seats: SEATS });
     expect(columnHeaders(m.wrapper)).toEqual(['User', 'Status']);
     expect(await openRow(m.wrapper, 'saas:3')).toEqual({ Role: 'Employee', Access: 'Account + PIN + Badge' });
+  });
+
+  it('also on the narrowest phones (360 px wide), whose list has a box of 326 px', async () => {
+    layOutBox(326, 360);
+    onTestFinished(clearLayout);
+    const m = await open();
+    await m.result(m.call, 'base.person.list', { people: PEOPLE, seats: SEATS });
+    expect(columnHeaders(m.wrapper)).toEqual(['User', 'Status']);
   });
 
   it('the places taken against the plan’s limit', async () => {

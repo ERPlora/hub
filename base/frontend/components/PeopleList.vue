@@ -56,6 +56,7 @@ const columns = computed<DataTableColumn<Person>[]>(() => [
     key: 'name',
     label: t('base.people.columns.person'),
     identity: { person: true, subtitle: (row) => (row.me ? t('base.people.you') : undefined), testid: 'people-you' },
+    minWidth: '9rem',
   },
   ...(seesContact.value
     ? [{ key: 'email', label: t('base.people.columns.email'), priority: 4, minWidth: '12rem', format: (value: unknown) => (value as string) || '—' }]
@@ -78,7 +79,7 @@ const columns = computed<DataTableColumn<Person>[]>(() => [
       { value: 'true', label: t('base.people.status.active') },
       { value: 'false', label: t('base.people.status.notEntered') },
     ],
-    minWidth: '10rem',
+    minWidth: '8.5rem',
   },
 ]);
 
