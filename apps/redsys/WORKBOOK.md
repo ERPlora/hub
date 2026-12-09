@@ -97,7 +97,7 @@ Los estados:
 - **Devuelto** y **Devuelto en parte**: Redsys ha devuelto el dinero, todo o una parte.
 - **Pago de prueba**: se hizo con el TPV virtual de pruebas y no cobró nada.
 
-Buscador «Buscar cuenta o pedido…» y filtro de **Estado**; 50 por página. Por fila, según su estado: **Imprimir tique**
+Buscador «Buscar cuenta o pedido…» y filtro de **Estado**; 50 por página; en la barra de la tabla, **Descargar** (BASE-F138). Por fila, según su estado: **Imprimir tique**
 (el icono del tique) en un pago con venta; **Dar por pagado** (el de la marca) y **Dar por no pagado** (el de la
 equis) en uno sin confirmar; **Reintentar** y **Dar por devuelta** (el de la marca) en uno con una devolución pendiente
 (con más de una por resolver, abren su detalle para elegirla). Quien no puede decidir pagos solo ve **Imprimir tique**. Se actualiza sola. En un negocio con Pedidos online apagada, un aviso
