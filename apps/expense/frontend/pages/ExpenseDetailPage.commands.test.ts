@@ -1,3 +1,4 @@
+import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import type { Router } from 'vue-router';
 
@@ -16,6 +17,20 @@ async function setup(detail = expenseDetail(), queue = [expenseRow()], router?: 
   await mounted.result('expense.expense.get', detail, { id: detail.id });
   await mounted.result('expense.expense.list', expensePage({ rows: queue, total: queue.length }), { status: 'to_review', limit: 100, offset: 0 });
   return mounted;
+}
+
+function refused(fields: Record<string, string>): [number, unknown] {
+  return [422, { error: { code: 'invalid_payload', message: 'Check the marked data.', fields } }];
+}
+
+function type(s: Awaited<ReturnType<typeof setup>>, testid: string, value: string): void {
+  const field = s.wrapper.get(`[data-testid="${testid}"]`).element as HTMLElement & { value: string };
+  field.value = value;
+  field.dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
+}
+
+function updates(s: Awaited<ReturnType<typeof setup>>) {
+  return s.sent().filter((call) => call.path === '/api/expense/expenses/update').map((call) => call.body as Record<string, unknown>);
 }
 
 describe('ExpenseDetailPage commands', () => {
@@ -138,6 +153,57 @@ describe('ExpenseDetailPage commands', () => {
     }));
     expect(s.wrapper.findComponent({ name: 'ExpenseReadonly' }).props('expense')).toMatchObject({ supplier_name: 'Corrected', registry_number: 8 });
     expect(s.wrapper.find('[data-testid="expense-save"]').exists()).toBe(false);
+  });
+
+  it('confirms an invoice without VAT once a line at 0 % is added, its VAT worked out', async () => {
+    const s = await setup(expenseDetail({ vat_breakdown: [], total: 967 }));
+    s.answerBy({
+      '/api/expense/expenses/update': [200, expenseDetail({ vat_breakdown: [{ base: 967, rate: '0.00', tax: 0 }], total: 967 })],
+      '/api/expense/expenses/confirm': [200, expenseDetail({ status: 'confirmed', registry_year: 2026, registry_number: 1 })],
+    });
+    await s.wrapper.get('[data-testid="expense-vat-add"]').trigger('click');
+    type(s, 'expense-vat-base-0', '9.67');
+    await flush();
+    type(s, 'expense-vat-rate-0', '0');
+    await flush();
+    await s.wrapper.get('[data-testid="expense-confirm"]').trigger('click');
+    await flush();
+    expect(updates(s).at(-1)).toMatchObject({ vat_breakdown: [{ base: 967, rate: '0', tax: 0 }] });
+    expect(s.sent().map((call) => call.path)).toContain('/api/expense/expenses/confirm');
+  });
+
+  it('shows the refusal of a VAT line beside it, with no toast', async () => {
+    const s = await setup();
+    s.answerBy({ '/api/expense/expenses/update': refused({ 'vat_breakdown.0.tax': 'Enter a whole number.' }) });
+    await s.wrapper.get('[data-testid="expense-confirm"]').trigger('click');
+    await flush();
+    expect((s.wrapper.get('[data-testid="expense-vat-tax-0"]').element as HTMLElement & { errorText?: string }).errorText).toBe('Enter a whole number.');
+    expect(toastError).not.toHaveBeenCalled();
+  });
+
+  it('says in a toast a refusal no field of the form can show', async () => {
+    const s = await setup();
+    s.answerBy({ '/api/expense/expenses/update': refused({ supplier_name: 'Fill this in', 'vat_breakdown.4.tax': 'Enter a whole number.' }) });
+    await s.wrapper.get('[data-testid="expense-confirm"]').trigger('click');
+    await flush();
+    expect(toastError).toHaveBeenCalledExactlyOnceWith('Enter a whole number.');
+    expect(s.wrapper.getComponent({ name: 'ExpenseForm' }).props('errors')).toMatchObject({ supplier_name: 'Fill this in' });
+  });
+
+  it('keeps the payment as the person left it after a refused save, also when the expense arrives changed', async () => {
+    const detail = expenseDetail({ paid: false, due_date: '2026-12-20' });
+    const s = await setup(detail);
+    s.answerBy({ '/api/expense/expenses/update': refused({ 'vat_breakdown.0.tax': 'Enter a whole number.' }) });
+    type(s, 'expense-form-supplier', 'Figma');
+    await flush();
+    await s.wrapper.get('[data-testid="expense-confirm"]').trigger('click');
+    await flush();
+    await s.result('expense.expense.get', { ...detail, paid: true, due_date: null }, { id: detail.id });
+    await s.wrapper.get('[data-testid="expense-confirm"]').trigger('click');
+    await flush();
+    expect(updates(s).map(({ paid, due_date }) => ({ paid, due_date }))).toEqual([
+      { paid: false, due_date: '2026-12-20' }, { paid: false, due_date: '2026-12-20' },
+    ]);
   });
 
   it('shows server errors when a confirmed correction is refused', async () => {

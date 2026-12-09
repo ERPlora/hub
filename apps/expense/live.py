@@ -35,6 +35,7 @@ live("expense.balance.breakdown", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENS
 live("expense.folder.list", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED])
 # A charge shows the supplier and the number of its expense, read or corrected later.
 live("expense.charge.list", on=[*BANK_EVENTS, EXPENSE_READ, EXPENSE_UPDATED, EXPENSE_CONFIRMED, EXPENSE_DISCARDED])
+live("expense.charge.summary", on=[*BANK_EVENTS, EXPENSE_READ, EXPENSE_UPDATED, EXPENSE_CONFIRMED, EXPENSE_DISCARDED])
 live("expense.statement.list", on=[STATEMENT_IMPORTED, STATEMENT_DELETED, STATEMENT_UPLOADED, STATEMENT_READ])
 # The settings with the next and the last sending to the accountant, and how many expenses the reminder counts now.
 live("expense.settings.get", on=[SETTINGS_UPDATED, *PERIOD_EMAIL_EVENTS, *EXPENSE_EVENTS])

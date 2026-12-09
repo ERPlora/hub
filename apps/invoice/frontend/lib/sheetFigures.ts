@@ -38,10 +38,16 @@ function scaled(text: string, pattern: RegExp, places: number): number | undefin
 /** `numerator / denominator` rounded half up, both positive integers. */
 const halfUp = (numerator: number, denominator: number): number => Math.floor((2 * numerator + denominator) / (2 * denominator));
 
+/** A rate as typed («21», «5,5»), in hundredths of a percent, or `undefined` when it is not one. */
+export const rateOf = (text: string): number | undefined => scaled(text, RATE, 2);
+
+/** The tax of `base` cents at `rate` hundredths of a percent, rounded half up as the server closes it. */
+export const taxAt = (base: number, rate: number): number => halfUp(base * rate, 10000);
+
 function itemBase(line: DraftLine, money: Money): { base: number; rate: number } | undefined {
   const thousandths = scaled(line.quantity, QUANTITY, 3);
   const cents = centsFromAmount(line.price, money);
-  const rate = scaled(line.taxRate, RATE, 2);
+  const rate = rateOf(line.taxRate);
   if (thousandths === undefined || cents === undefined || rate === undefined) return undefined;
   return { base: halfUp(thousandths * cents, 1000), rate };
 }
@@ -62,7 +68,7 @@ export function sheetFigures(lines: readonly DraftLine[], money: Money | undefin
     byRate.set(read.rate, (byRate.get(read.rate) ?? 0) + read.base);
     if (section !== null) subtotals.set(section, (subtotals.get(section) ?? 0) + read.base);
   }
-  const rates = [...byRate].map(([rate, base]) => ({ rate: String(rate / 100), base, tax: halfUp(base * rate, 10000) }));
+  const rates = [...byRate].map(([rate, base]) => ({ rate: String(rate / 100), base, tax: taxAt(base, rate) }));
   const base = rates.reduce((sum, entry) => sum + entry.base, 0);
   const tax = rates.reduce((sum, entry) => sum + entry.tax, 0);
   return { base, tax, total: base + tax, rates, bases, subtotals };

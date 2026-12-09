@@ -146,7 +146,8 @@ def test_a_ticket_carries_its_vat_breakdown_so_the_paper_says_each_rate(bar, pro
     assert kind == "receipt"
     assert documents.problems(kind, document) is None
     assert document["tax_breakdown"] == [
-        {"rate": float(row.rate_pct), "base": row.base / 100, "tax": row.tax / 100} for row in sale.breakdown
+        {"label": f"VAT {row.rate_pct:.0f}%", "rate": float(row.rate_pct), "base": row.base / 100, "tax": row.tax / 100}
+        for row in sale.breakdown
     ]
     assert sorted(row["rate"] for row in document["tax_breakdown"]) == [10.0, 21.0]
     assert round(sum(row["tax"] for row in document["tax_breakdown"]), 2) == document["tax_amount"]
@@ -170,7 +171,8 @@ def test_a_full_invoice_carries_both_parties_and_its_breakdown(bar):
         document["customer_address"],
     ) == ("B12345674", "Salón Ana SL", "B76543214", "Calle Real 2")
     assert document["tax_breakdown"] == [
-        {"rate": float(row.rate_pct), "base": row.base / 100, "tax": row.tax / 100} for row in sale.breakdown
+        {"label": f"VAT {row.rate_pct:.0f}%", "rate": float(row.rate_pct), "base": row.base / 100, "tax": row.tax / 100}
+        for row in sale.breakdown
     ]
 
 
