@@ -395,7 +395,7 @@ function switchTo(row: Pick<OrderRow, 'id'>): void {
 
 function resume(row: Pick<OrderRow, 'id'>): void {
   if (row.id === till.orderId.value) return;
-  if (lines.value.length) openSheet(() => (switchingTo.value = row));
+  if (lines.value.length && !seatOfCheck.value) openSheet(() => (switchingTo.value = row));
   else switchTo(row);
 }
 
