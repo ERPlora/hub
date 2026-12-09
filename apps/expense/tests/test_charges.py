@@ -168,3 +168,12 @@ def test_the_invoice_uploaded_for_a_charge_is_paid():
     charge = make_charge()
     upload_invoice(charge)
     assert (Expense.objects.get().paid, refreshed(charge).marked_paid) == (True, True)
+
+
+@pytest.mark.usefixtures("hub_files")
+def test_the_invoice_uploaded_for_a_charge_fixes_the_pair():
+    charge = make_charge()
+    upload_invoice(charge)
+    assert refreshed(charge).matched_by_hand is True
+    run("expense.charge.unmatch", {"id": str(charge.pk)})
+    assert refreshed(charge).matched_by_hand is False

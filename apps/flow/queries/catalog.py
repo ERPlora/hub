@@ -3,7 +3,9 @@ start on and be granted, never a name made up here, with the data each one asks 
 
 import importlib
 from importlib.util import find_spec
+from types import ModuleType
 
+from django.db.models import Choices
 from django.utils import translation
 from live.assistant import description, risk
 from live.context import OperationContext, Scope
@@ -61,14 +63,39 @@ def _events_of(apps: dict[str, LiveAppConfig]) -> dict[str, LiveAppConfig]:
     return found
 
 
+def _events_module(config: LiveAppConfig | None) -> ModuleType | None:
+    """The ``events`` module of ``config``'s app; ``None`` without an app or when it has none."""
+    module_name = f"{config.name}.events" if config else ""
+    return importlib.import_module(module_name) if module_name and find_spec(module_name) else None
+
+
+def _app_of(event: str) -> LiveAppConfig | None:
+    """The installed app ``event`` belongs to."""
+    return installed_apps().get(event.split(".", 1)[0])
+
+
 def event_amounts(event: str) -> frozenset[str]:
     """The data the events of ``event``'s app bring that it declares as amounts (``events.AMOUNTS``), in whole minor
     units of their currency; none when its app declares none or is not installed."""
-    config = installed_apps().get(event.split(".", 1)[0])
-    module_name = f"{config.name}.events" if config else ""
-    if not module_name or find_spec(module_name) is None:
-        return frozenset()
-    return frozenset(getattr(importlib.import_module(module_name), "AMOUNTS", ()))
+    return frozenset(getattr(_events_module(_app_of(event)), "AMOUNTS", ()))
+
+
+def declared_choices(config: LiveAppConfig | None) -> dict[str, dict[str, type[Choices]]]:
+    """By event, the data of ``config``'s events that only take the values of a list (``events.choices()``), each with the
+    list that gives its values their words; none when its app declares none."""
+    declared = getattr(_events_module(config), "choices", None)
+    return declared() if declared else {}
+
+
+def _worded(lists: dict[str, type[Choices]]) -> dict[str, list[dict[str, str]]]:
+    """Each datum's values, with their words in the active language."""
+    return {datum: [{"value": value, "label": str(label)} for value, label in values.choices] for datum, values in lists.items()}
+
+
+def event_choices(event: str) -> dict[str, list[dict[str, str]]]:
+    """The data of ``event`` that only take the values of a list, as its app declares them: by datum, each value with its
+    words in the active language; none when its app declares none or is not installed."""
+    return _worded(declared_choices(_app_of(event)).get(event, {}))
 
 
 def grantable_operations(scope: Scope) -> dict[str, Operation]:
@@ -286,12 +313,14 @@ def in_part(data: CatalogIn, app: str, name: str) -> bool:
 )
 def read_catalog(ctx: OperationContext, data: CatalogIn) -> dict:
     with translation.override(ctx.language):
+        apps = active_apps(ctx.scope)
+        # Read once per app: asked event by event, each one would walk every installed app again.
+        listed = {label: declared_choices(config) for label, config in apps.items()}
         events = [
-            {"name": name, "app": config.label, "app_name": str(config.verbose_name)}
-            for name, config in catalog_events(ctx.scope).items()
+            {"name": name, "app": config.label, "app_name": str(config.verbose_name), "choices": _worded(listed[config.label].get(name, {}))}
+            for name, config in _events_of(apps).items()
             if in_part(data, config.label, name)
         ]
-        apps = active_apps(ctx.scope)
         chosen = {name: op for name, op in ask_first_catalog(ctx.scope).items() if in_part(data, op.app_label, name)}
         actions = [] if data.only_names else [_whole_action(name, op, apps) for name, op in chosen.items()]
         off = [{"app": label, "app_name": str(config.verbose_name)} for label, config in off_apps(ctx.scope).items()]

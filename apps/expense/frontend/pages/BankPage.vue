@@ -2,7 +2,8 @@
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
-import { computed, ref, useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import BankChargeList from '../components/BankChargeList.vue';
@@ -19,8 +20,10 @@ const SPREADSHEET = /\.(csv|xlsx|xlsm|xls)$/i;
 const tabs = useAppTabs('expense');
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage_bank'));
-const view = ref<View>('charges');
-const statementId = ref('');
+const route = useRoute();
+const router = useRouter();
+/** Which list is open, in the address: the charges unless it names the statements. */
+const view = computed<View>(() => (route.query.view === 'statements' ? 'statements' : 'charges'));
 const importer = useStatementImport();
 const picker = useTemplateRef<HTMLInputElement>('picker');
 const statements = useLive('expense.statement.list', { limit: 100 });
@@ -35,7 +38,7 @@ async function upload(files: File[]): Promise<void> {
     await importer.open(file);
     return;
   }
-  if (await uploader.upload(file)) view.value = 'statements';
+  if (await uploader.upload(file)) await show('statements');
 }
 
 function picked(event: Event): void {
@@ -44,9 +47,13 @@ function picked(event: Event): void {
   input.value = '';
 }
 
-function openStatement(id: string): void {
-  statementId.value = id;
-  view.value = 'charges';
+async function show(next: View): Promise<void> {
+  const rest = Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== 'view'));
+  await router.replace({ query: next === 'statements' ? { ...rest, view: next } : rest });
+}
+
+async function openStatement(id: string): Promise<void> {
+  await router.replace({ query: { statement_id: id, status: 'all' } });
 }
 </script>
 
@@ -61,7 +68,7 @@ function openStatement(id: string): void {
         data-testid="bank-view"
         :value="view"
         :aria-label="$t('expense.bank.views')"
-        @ion-change="view = ($event.detail.value as View) ?? 'charges'"
+        @ion-change="show(($event.detail.value as View) ?? 'charges')"
       >
         <ion-segment-button value="charges">
           <ion-label>{{ $t('expense.bank.charges') }}</ion-label>
@@ -83,7 +90,7 @@ function openStatement(id: string): void {
       <component
         :is="view === 'charges' ? BankChargeList : BankStatementList"
         :key="view"
-        v-bind="view === 'charges' ? { statementId, statements: statementOptions, noStatements } : {}"
+        v-bind="view === 'charges' ? { statements: statementOptions, noStatements } : {}"
         @files="upload"
         @open="openStatement"
       >
