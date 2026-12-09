@@ -59,6 +59,14 @@ export function internalCodesIn(text: string, names: CatalogNames): string[] {
   return [...new Set(found)];
 }
 
+/** What a mounted screen reads, a piece of text per line, as a browser's `innerText` keeps its boxes apart. `text()`
+ *  glues a label to its value («Activotrue»), and a code glued to a word is no longer a word the detector can tell. */
+export function screenText(root: { element: Node }): string {
+  const pieces = (node: Node): string[] =>
+    node.nodeType === Node.TEXT_NODE ? [node.textContent?.trim() ?? ''] : [...node.childNodes].flatMap(pieces);
+  return pieces(root.element).filter(Boolean).join('\n');
+}
+
 /** What the fields of a form hold as it is kept inside: a yes or a no written as such, or a value of a closed list as
  *  the action keeps it («high»). A field also holds what the person typed, so only a whole value counts, and a number
  *  is a number. */
