@@ -3220,3 +3220,8 @@ msgstr "Lista"
 #, python-format
 msgid "%(datum)s: %(reason)s"
 msgstr "%(datum)s: %(reason)s"
+
+#: queries/approvals.py
+msgctxt "file name"
+msgid "approvals"
+msgstr "aprobaciones"

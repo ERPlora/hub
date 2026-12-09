@@ -429,14 +429,15 @@ the three to change for it to be created (a mother and her daughter may share a 
 Involved: WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F09 Download the cards in CSV to import them back
-<!-- from WORKBOOK.md sha256:3d8cbfb41c99 -->
+<!-- from WORKBOOK.md sha256:2e2ad05d56d3 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Customers
 Steps:
 1. With the search and the filters wanted, tap **Download** on the table's toolbar and choose **CSV** (Excel and PDF
    are those of every list).
-2. The browser downloads the file "customers.csv" with ALL the cards that match the search, not only the page
+2. The browser downloads the file "customers.csv" ("clientes.csv" in Spanish) with ALL the cards that match the
+   search, not only the page
    that is seen.
 3. Asked of the assistant ("Give me all the customers in a CSV"), "Download customers.csv" comes under its answer,
    the same file **Download** gives; the assistant does not paste the cards into the chat.

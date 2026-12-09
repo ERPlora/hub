@@ -14,7 +14,7 @@ migrations.
 
 import ast
 import re
-from hub_python_sources import hub_python_sources
+from python_sources import production_sources
 
 #: The codes of a value another record already has.
 TAKEN = re.compile(r"_(taken|exists)$")
@@ -73,7 +73,7 @@ def test_the_check_lets_through_a_named_field_and_a_conflict_of_the_whole_record
 
 
 def _offenders() -> list[tuple[str, int]]:
-    return [(f"{path}#{code}", line) for path, source in hub_python_sources() for line, code in unnamed_taken(source)]
+    return [(f"{path}#{code}", line) for path, source in production_sources() for line, code in unnamed_taken(source)]
 
 
 def test_every_taken_value_in_the_hub_names_its_field():

@@ -11,7 +11,8 @@ Static and fast, like ``tests/test_guardrails_money.py``: a pure function over s
 """
 
 import ast
-from hub_python_sources import hub_python_sources
+
+from python_sources import production_sources
 
 #: The key of a pydantic error that holds its English message.
 MESSAGE_KEY = "msg"
@@ -39,8 +40,6 @@ def message_reads(source: str) -> list[int]:
     return sorted(found)
 
 
-
-
 def test_the_check_catches_every_way_of_reading_pydantic_s_own_message():
     by_key = 'fields = {error["loc"][0]: error["msg"] for error in invalid.errors()}\n'
     by_get = "first = invalid.errors()[0]\nreason = first.get('msg', '')\n"
@@ -58,7 +57,7 @@ def test_the_check_lets_the_translated_message_and_other_keys_through():
 
 
 def test_no_code_of_the_hub_reads_pydantic_s_own_message():
-    offenses = [f"{path}:{line}" for path, source in hub_python_sources() for line in message_reads(source)]
+    offenses = [f"{path}:{line}" for path, source in production_sources() for line in message_reads(source)]
     assert offenses == [], (
         "say why a datum is refused with live.ninja.field_message, and name it with base.validation_messages:\n"
         + "\n".join(offenses)

@@ -200,7 +200,8 @@
     "share": {
       "title": "Order-ahead address",
       "hint": "Put it on your website, on social media or in the shop window: it never changes.",
-      "alt": "QR code of the order-ahead address"
+      "alt": "QR code of the order-ahead address",
+      "file": "pickup-qr"
     },
     "zones": {
       "title": "Delivery zones",

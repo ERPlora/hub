@@ -6,6 +6,7 @@ from dataclasses import replace
 
 import pytest
 from django.test import RequestFactory
+from django.utils import translation
 from live.errors import PermissionDenied
 
 from base.tenancy.context import use_hub
@@ -33,6 +34,11 @@ def test_the_qr_opens_the_menus_page_as_png_or_svg():
 
 def test_the_qr_comes_as_a_png_unless_an_svg_is_asked():
     assert run("combo.qr.get", {}, reached(ctx_for())).filename == f"menu-qr-{A.key}.png"
+
+
+def test_the_qr_s_file_is_named_in_the_language_of_whoever_downloads_it():
+    with translation.override("es"):
+        assert run("combo.qr.get", {}, reached(ctx_for())).filename == f"qr-menus-{A.key}.png"
 
 
 def test_each_business_gets_the_qr_of_its_own_page(hub_b):

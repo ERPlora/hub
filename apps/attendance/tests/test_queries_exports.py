@@ -1,5 +1,5 @@
 """The CSV of the working days (attendance.record.export): its header and lines in the language of whoever exports,
-formulas defused, an employee's own days only, and its file name after the dates."""
+formulas defused, an employee's own days only, and its file name after the dates, in that language too."""
 
 import csv
 import datetime as dt
@@ -7,6 +7,7 @@ import io
 from dataclasses import replace
 
 import pytest
+from django.utils import translation
 from live.errors import PermissionDenied
 
 from apps.attendance import queries
@@ -175,6 +176,12 @@ def test_the_file_name_follows_the_dates():
         == "attendance-2026-02-01_2026-02-27.csv"
     )
     assert queries.exports.export_filename(None, None) == "attendance.csv"
+
+
+def test_the_file_name_is_in_the_language_of_whoever_exports():
+    with translation.override("es"):
+        assert queries.exports.export_filename(dt.date(2026, 2, 1), dt.date(2026, 2, 28)) == "control-horario-2026-02.csv"
+        assert queries.exports.export_filename(None, None) == "control-horario.csv"
 
 
 def test_the_csv_writes_a_forgotten_day_as_needs_review_without_worked_time(person, clock):
