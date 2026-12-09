@@ -67,6 +67,7 @@ def create_flow(ctx: OperationContext, data: CreateIn) -> dict:
         language=ctx.language,
         created_by=_actor(ctx),
         updated_by=_actor(ctx),
+        gallery_card=data.gallery_card,
     )
     _apply_trigger(flow, data.trigger)
     flow.next_fire_at = _next_fire(flow, now)

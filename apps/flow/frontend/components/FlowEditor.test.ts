@@ -77,6 +77,7 @@ const FLOW: FlowOut = {
   created_by: '',
   updated_by: '',
   last_run: null,
+  gallery_card: '',
 };
 
 const BASE_ANSWERS: Answers = {
