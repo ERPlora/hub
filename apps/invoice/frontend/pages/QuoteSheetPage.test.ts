@@ -71,7 +71,9 @@ describe('QuoteSheetPage: a new quote', () => {
     expect(s.sent()).toEqual([]);
     expect(s.text('quote-sheet-failure')).toContain('Some parts of the quote are not complete yet.');
     expect(s.text('sheet-customer-error')).toBe('Enter the customer’s name or choose their card.');
-    expect(s.text('sheet-row-1-error')).toBe('Write its description, quantity, price and rate.');
+    expect(s.find('sheet-row-1-error').exists()).toBe(false);
+    expect(s.text('sheet-lines-error')).toBe('Add at least one item.');
+    expect(s.find('sheet-row-1').exists()).toBe(true);
   });
 });
 

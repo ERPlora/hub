@@ -100,6 +100,40 @@ describe('QuoteSheetPage and the assistant', () => {
     expect(s.sent().filter((sent) => sent.method !== 'GET').map((sent) => sent.path)).toEqual([CREATE]);
   });
 
+  it('the blank item a new sheet starts with does not stop «Save» from keeping what was accepted', async () => {
+    const s = await setup();
+    await s.find('sheet-customer-name').setValue('Bodas Mar');
+    proposeOnPage({ rows: [{ description: 'Paint', price: 45 }, { description: 'Gloss', price: 10 }] });
+    await flush();
+    await click(s.find('sheet-proposal-1-accept').element);
+    s.answerBy({ [CREATE]: [200, { ...QUOTE, id: 'q9', status: 'draft' }] });
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    expect(s.find('quote-sheet-failure').exists()).toBe(false);
+    const body = s.sent().find((sent) => sent.path === CREATE)?.body as { lines: { description: string }[] };
+    expect(body.lines.map((line) => line.description)).toEqual(['Paint', 'Gloss']);
+  });
+
+  it('rows proposed for a section of a new sheet still wait in it after «Save» leaves its blank item out', async () => {
+    const s = await setup();
+    await s.find('sheet-customer-name').setValue('Bodas Mar');
+    proposeOnPage({ rows: [{ kind: 'section', description: 'Painting' }, { description: 'Walls', price: 45 }, { kind: 'section', description: 'Upkeep' }] });
+    await flush();
+    await click(s.find('sheet-proposal-1-accept').element);
+    proposeOnPage({ rows: [{ description: 'Paint', price: 45 }], section: 'Painting' });
+    const saved = { ...SECTIONS, id: 'q9' };
+    s.answerBy({ [CREATE]: [200, saved] });
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    await click(s.find('sheet-proposal-2-accept').element);
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    // Without a router outlet the page stays on «new», so the second «Save» makes it again: what it sends is what counts.
+    const sent = s.sent().filter((call) => call.path === CREATE || call.path === UPDATE);
+    const lines = (sent.at(-1)?.body as { lines: { description: string }[] }).lines;
+    expect([sent.length, ...lines.map((line) => line.description)]).toEqual([2, 'Painting', 'Walls', 'Paint', 'Upkeep']);
+  });
+
   it('rows proposed for a section still wait in it after «Save», though rows were moved before saving', async () => {
     const s = await setup('q1', { quote: SECTIONS });
     const raiseUpkeep = async () => {

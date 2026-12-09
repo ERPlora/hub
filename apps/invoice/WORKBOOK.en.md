@@ -547,7 +547,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:4f489c7dc3df -->
+<!-- from WORKBOOK.md sha256:94ae6d12cafe -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -607,7 +607,8 @@ If it fails: before anything is sent, above the sheet, "Some parts of the invoic
 under its place: in an invoice series, without the customer's name "Enter the customer’s name or choose their card.",
 without their tax ID "An invoice needs the customer’s tax ID." and without their address "An invoice needs the customer’s
 address."; a half-written item, "Write its description, quantity, price and rate."; and without any item, "Add at least
-one item." under the table. What the server refuses shows above the sheet and, when it is about a field, under that
+one item." under the table. A blank item, with neither a description nor a price, does not count: issuing takes it
+off the sheet. What the server refuses shows above the sheet and, when it is about a field, under that
 field: "That tax ID is not valid.", "Line 2: the price is not an amount…", a line with a price that comes to 0.00, a
 series that is inactive, does not issue invoices or belongs to another year than the date ("That series numbers another
 year…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
@@ -1318,7 +1319,7 @@ assistant is told they lack the permission.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Make a quote
-<!-- from WORKBOOK.md sha256:3d0b491a0b50 -->
+<!-- from WORKBOOK.md sha256:35a190bc925a -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1343,8 +1344,9 @@ it spends no number of any invoice series, carries no QR and does not go to Veri
 If it fails: on the sheet, "Save" sends nothing while something is missing: on top it says "Some parts of the quote are
 not complete yet." and each gap shows in its place: without a name or a card, "Enter the customer's name or choose their
 card." under "Customer"; a half-written item (without a description, with quantity 0, without a price or without a
-rate), "Write its description, quantity, price and rate." under it; without any item, "Add at least one item.". A price
-that is not an amount says which one ("Line 2: the price is not an amount…"). A validity before the date, "The validity
+rate), "Write its description, quantity, price and rate." under it; without any item, "Add at least one item.". A blank item, with neither a
+description nor a price, like the one a new sheet starts with, does not count: "Save" takes it off the sheet and saves
+the rest. A price that is not an amount says which one ("Line 2: the price is not an amount…"). A validity before the date, "The validity
 cannot be before the quote's date."; a card that is not found, or a name that fits several, is said by Customers with
 its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
@@ -1558,7 +1560,7 @@ issue invoices does not see the button. Nothing is issued, no number is spent an
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:3ba8f6e3f2c1 -->
+<!-- from WORKBOOK.md sha256:80ff17eef0e4 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1601,7 +1603,9 @@ If it fails: with something half done, "Save" sends nothing: above the sheet it 
 complete yet." and each gap shows under its row, its block or the customer: a half-written item, "Write its description,
 quantity, price and rate."; a section without a title, "Write the title of the section."; an empty note, "Write the text
 of the note."; a block without text, "Write the text of the block."; without a customer, "Enter the customer's name or
-choose their card."; and without any item, "Add at least one item." under the table. The rest, as when making a quote.
+choose their card."; and without any item, "Add at least one item." under the table. A blank item, with neither a description nor a price
+(the one a new sheet starts with or the one "Item" adds), does not count: "Save" takes it off the sheet and saves the
+rest. The rest, as when making a quote.
 If it cannot be saved, above the sheet shows "The quote could not be saved", the reason and "Your changes are still on
 the sheet.", with "Retry", and what was written stays. Leaving with unsaved changes asks "Discard the changes?". An
 accepted, rejected or invoiced one is not changed: "This quote can no longer be changed: a quote is changed only while
@@ -1742,7 +1746,7 @@ sheet.
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F36, INVOICE-F38, INVOICE-F41, INVOICE-F42
 
 ### INVOICE-F41 Bring a quote in PDF, Word or Excel onto the sheet with the assistant
-<!-- from WORKBOOK.md sha256:b3ad4ceb2c7e -->
+<!-- from WORKBOOK.md sha256:cb5471cd4591 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, assistant
@@ -1758,7 +1762,8 @@ Steps:
 3. The amounts, the subtotals and the total are worked out by the app from the document's quantities, prices and rates.
    Adjust by talking what is still proposed ("remove the note at the end", "raise the hourly rate to €45") and by hand
    what you already accepted.
-4. "Accept" leaves it on the sheet, and "Save" stores it as a draft quote.
+4. "Accept" leaves it on the sheet, and "Save" stores it as a draft quote: the blank item the sheet starts with does
+   not count and goes when saving.
 In: the file, in PDF, Word or Excel, and what the person asks.
 Out: the sheet filled in with what is proposed, which is not saved until "Save".
 If it fails: a file that cannot be opened (protected or damaged), the assistant says so and proposes nothing. What it does

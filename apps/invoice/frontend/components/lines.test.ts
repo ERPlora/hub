@@ -4,7 +4,7 @@
 // is said with its line number before anything is sent.
 import { describe, expect, it } from 'vitest';
 
-import { blankLine, type DraftLine, edited, linePayload, linesReady, unreadablePrice } from './lines';
+import { blankItem, blankLine, type DraftLine, edited, linePayload, linesReady, unreadablePrice } from './lines';
 
 const line = (over: Partial<DraftLine> = {}): DraftLine => ({ ...blankLine(1, '21'), description: 'Course', price: '12,50', ...over });
 
@@ -12,6 +12,14 @@ describe('manual invoice lines', () => {
   it('a blank line is one unit at the rate it is given (the territory’s general one), with nothing written', () => {
     expect(blankLine(3, '7')).toEqual({ uid: 3, kind: 'item', description: '', quantity: '1', price: '', taxRate: '7' });
     expect(blankLine(3)).toEqual({ uid: 3, kind: 'item', description: '', quantity: '1', price: '', taxRate: '' });
+  });
+
+  it('an item with neither a description nor a price is blank, whatever its quantity and rate', () => {
+    expect(blankItem(blankLine(1, '21'))).toBe(true);
+    expect(blankItem(line({ description: ' ', price: ' ', quantity: '3' }))).toBe(true);
+    expect(blankItem(line({ description: '', price: '10' }))).toBe(false);
+    expect(blankItem(line({ price: '' }))).toBe(false);
+    expect(blankItem({ uid: 2, kind: 'section', description: '', quantity: '', price: '', taxRate: '' })).toBe(false);
   });
 
   it('is ready with a description, a quantity above zero, a price and a rate', () => {

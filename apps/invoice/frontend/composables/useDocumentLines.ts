@@ -8,7 +8,7 @@ import { useLive } from '@erplora/ui/sdk';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useTaxKind } from '../../../tax/frontend/composables/useTaxName';
-import { blankLine, type DraftLine, linePayload, linesReady, unreadablePrice } from '../components/lines';
+import { blankItem, blankLine, type DraftLine, linePayload, linesReady, unreadablePrice } from '../components/lines';
 import { typedRate, useBusinessMoney } from '../lib/format';
 import type { ManualLineIn } from '../operations/invoices';
 import { useLocale, useT } from './useT';
@@ -51,10 +51,12 @@ export function useDocumentLines() {
   }
 
   /** The lines as a command takes them, each price in minor units of the business's money; `null` while the money is
-   *  unknown or a price is not an amount (then `refused` names its line). */
+   *  unknown or a price is not an amount (then `refused` names its line). The blank items leave the sheet first, so what
+   *  is sent is the sheet row for row: a refusal names a row, and a save reloads the rows, by their place. */
   function payload(): ManualLineIn[] | null {
     const business = money.value;
     if (!business) return null;
+    if (lines.value.some(blankItem)) lines.value = lines.value.filter((line) => !blankItem(line));
     const unreadable = unreadablePrice(lines.value, business);
     refused.value = unreadable === null ? null : t('invoice.create.notAnAmount', { line: unreadable });
     return refused.value ? null : lines.value.map((line) => linePayload(line, business));
