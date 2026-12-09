@@ -63,6 +63,13 @@ export interface LineOption {
   voucher_name: string;
 }
 
+/** What another app keeps with the sale that goes back to the customer when it is refunded whole (a tip). */
+export interface AlsoReturned {
+  app: string;
+  label: string;
+  amount: number;
+}
+
 export interface RefundOptionsOut {
   sale_id: string;
   number: string;
@@ -75,6 +82,8 @@ export interface RefundOptionsOut {
   refundable_total: number;
   tenders: TenderOption[];
   lines: LineOption[];
+  /** Goes back besides the sale's money only when the refund leaves nothing to refund. */
+  also_returned: AlsoReturned[];
 }
 
 export interface RefundRow {

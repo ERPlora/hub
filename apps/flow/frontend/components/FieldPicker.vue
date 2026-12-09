@@ -10,9 +10,10 @@ import { IonButton, IonButtons, IonContent, IonHeader, IonItem, IonList, IonModa
 import { computed } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
+import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { yesNoLabel } from '../lib/choices';
 import type { DataChoice } from '../lib/document';
-import { formatDate, pathLabel } from '../lib/phrasing';
+import { eventChoices, formatDate, pathLabel } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
 import CatalogError from './CatalogError.vue';
@@ -30,6 +31,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ pick: [path: string]; 'update:open': [open: boolean]; retry: [] }>();
 const phrasing = usePhrasing();
+const event = useTriggerEvent();
 
 const groups = computed(() => {
   const out: { id: string; choices: DataChoice[] }[] = [];
@@ -51,13 +53,15 @@ function heading(group: string): string {
 /** A moment as a datum keeps it (`2026-11-27T23:38:51+00:00`): said at the business's clock. */
 const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
-/** The example of a datum as the screen says it: a yes or a no in words, a moment at the business's clock; an empty
- *  one has none. */
-function example(value: unknown): string {
+/** The example of a datum as the screen says it: a yes or a no in words, a value its event lists by its words, a moment
+ *  at the business's clock; an empty one has none. */
+function example({ path, example: value }: DataChoice): string {
   if (value === undefined || value === null || value === '') return '';
   const p = phrasing.value;
+  const listed = eventChoices(path, { catalog: props.catalog, event: event.value })?.find((choice) => choice.value === value);
   let said: string;
-  if (typeof value === 'boolean') said = yesNoLabel(value, p);
+  if (listed) said = listed.label;
+  else if (typeof value === 'boolean') said = yesNoLabel(value, p);
   else if (typeof value === 'string' && MOMENT.test(value)) said = formatDate(value, p.locale, p.timeZone);
   else said = typeof value === 'object' ? JSON.stringify(value) : String(value);
   return p.t('flow.picker.example', { value: said });
@@ -130,12 +134,12 @@ function choose(path: string): void {
             :data-testid="`flow-picker-${choice.path}`"
             @click="choose(choice.path)"
           >
-            <span class="flow-picker__label">{{ pathLabel(choice.path, steps, catalog, phrasing) }}</span>
+            <span class="flow-picker__label">{{ pathLabel(choice.path, { steps, catalog, p: phrasing }) }}</span>
             <IonNote
-              v-if="example(choice.example)"
+              v-if="example(choice)"
               slot="end"
             >
-              {{ example(choice.example) }}
+              {{ example(choice) }}
             </IonNote>
           </IonItem>
         </IonList>

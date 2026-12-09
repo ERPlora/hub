@@ -28,3 +28,5 @@ jobs:
     with:
       # An empty string is false in an expression, so the branch's base goes first.
       affected-base: ${{ github.event_name == 'push' && 'origin/main' || '' }}
+    secrets:
+      SAAS_READ_KEY: ${{ secrets.SAAS_READ_KEY }}

@@ -12,7 +12,7 @@ import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
-import { forgetSessions } from './cash-session-helpers';
+import { forgetSessions, freshSession } from './cash-session-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { openCharge } from './sale-charge-helpers';
 import { addToTill, chargeByApi, cleanSales, drawerOff, restoreDrawer } from './sale-helpers';
@@ -59,6 +59,54 @@ export async function tipsBack(context: BrowserContext, before: TipSettings, tur
 /** The business's payment methods. */
 export async function payMethods(context: BrowserContext): Promise<PayMethod[]> {
   return (await api<{ rows: PayMethod[] }>(context, A, 'GET', '/sale/payment_methods?limit=100')).data.rows;
+}
+
+/** What a spec that charges its own product with tips at the till starts from: Tips asking for one at the charge (as
+ *  they were, in `before`, and the apps it turned on), the payment methods, a cash session opened for it and its
+ *  product. `tipSpecGone` takes it all back. */
+export interface TipCharges {
+  before: TipSettings;
+  turnedOn: string[];
+  opened: Set<string>;
+  methods: PayMethod[];
+  session: string;
+  product: Product;
+}
+
+/** Everything a spec needs to charge `product` (made here) with tips at the till. */
+export async function readyToChargeTips(browser: Browser, product: { name: string; sku: string; price: number }): Promise<TipCharges> {
+  const turnedOn: string[] = [];
+  const opened = new Set<string>();
+  const { context } = await ownerPage(browser, '/sale/pos');
+  const before = await askForTips(context, turnedOn, 0);
+  const methods = await payMethods(context);
+  const session = await freshSession(context, opened);
+  const made = await createProduct(context, product);
+  await context.close();
+  return { before, turnedOn, opened, methods, session, product: made };
+}
+
+/** At the till, the spec's product charged by `type` with `tip` typed in the «Tip» row (`tendered`: the keys pressed
+ *  for the cash handed over): its ticket, open after the charge. */
+export async function chargeWithTip(page: Page, charges: TipCharges, how: { type: 'card' | 'cash'; tip: string; tendered?: string[] }): Promise<Locator> {
+  await addToTill(page, charges.product);
+  const sheet = await openCharge(page);
+  const step = sheet.locator('[data-testid=tip-step]');
+  await expect(step).toBeVisible();
+  await sheet.locator(`[data-testid=sale-checkout-method-${charges.methods.find((method) => method.type === how.type)!.id}]`).click();
+  await step.locator('[data-testid=tip-step-custom]').click();
+  await step.locator('[data-testid=tip-step-amount] input').fill(how.tip);
+  for (const key of how.tendered ?? []) await sheet.locator(`[data-testid=sale-checkout-keypad-${key}]`).click();
+  await sheet.locator('[data-testid=sale-checkout-confirm]').click();
+  await expect(sheet).toBeHidden();
+  const receipt = page.locator('[data-testid=sale-document-modal] [data-testid=sale-receipt]');
+  await expect(receipt).toBeVisible();
+  return receipt;
+}
+
+/** The tip recorded last, as Tips lists it. */
+export async function newestTip(page: Page): Promise<TipRow> {
+  return (await api<{ rows: TipRow[] }>(page.context(), A, 'GET', '/tip/tips?limit=1')).data.rows[0];
 }
 
 /** What a spec that charged its product `sku` with tips leaves, gone: its tips first (a tip keeps its sale), its sales,

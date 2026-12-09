@@ -1,17 +1,27 @@
 """Reading the bank (``READ ONLY``): the charges of the statements uploaded, with their state and the expense each goes
-with, and the statements; and the finders ``services`` reuses: a charge and a statement by their id, a charge's row."""
+with, the statements, and the expenses a charge can be linked with by hand; and the finders ``services`` reuses: a
+charge and a statement by their id, a charge's row."""
 
 from uuid import UUID
 
-from django.db.models import Case, CharField, QuerySet, Value, When
-from django.db.models.functions import Lower
+from django.db.models import Case, CharField, Count, DateField, F, Q, QuerySet, Sum, Value, When
+from django.db.models.functions import Abs, Greatest, Lower
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.expense.models import BankCharge, BankStatement
-from apps.expense.schemas.bank import ChargeListIn, ChargePage, StatementListIn, StatementPage
+from apps.expense.models import BankCharge, BankChargeRejection, BankStatement, Expense
+from apps.expense.schemas.bank import (
+    CandidatesIn,
+    CandidatesOut,
+    ChargeListIn,
+    ChargePage,
+    ChargeSummaryIn,
+    ChargeSummaryOut,
+    StatementListIn,
+    StatementPage,
+)
 from base.ordering import list_order
 from base.text_search import contains_text
 
@@ -19,6 +29,10 @@ VIEW_BANK = "expense.view_bank"
 MANAGE_BANK = "expense.manage_bank"
 CHARGE_GONE = _("This charge no longer exists.")
 STATEMENT_GONE = _("This statement no longer exists.")
+#: The expenses a charge can go with: those read already, under review or confirmed.
+MATCHABLE = (Expense.Status.TO_REVIEW, Expense.Status.CONFIRMED)
+#: The most expenses offered at once to link with a charge; the search narrows them.
+CANDIDATES_MAX = 20
 #: What each column of the charges sorts by; ties by arrival.
 CHARGE_ORDER = {
     "date": ("date", "created_at"),
@@ -63,7 +77,7 @@ def charge_list(ctx: OperationContext, params: ChargeListIn) -> dict:
 
 def _charges_filtered(rows: QuerySet[BankCharge], params: ChargeListIn) -> QuerySet[BankCharge]:
     if params.search:
-        rows = rows.filter(contains_text(params.search, "description"))
+        rows = rows.filter(contains_text(params.search, "description", "details"))
     exact = {
         "status": params.status,
         "statement_id": params.statement_id,
@@ -80,6 +94,7 @@ def charge_row(charge: BankCharge) -> dict:
         "id": charge.pk,
         "date": charge.date,
         "description": charge.description,
+        "details": charge.details,
         "amount": charge.amount,
         "status": getattr(charge, "status", None) or status_of(charge),
         "expense": None if expense is None else _expense_of(expense),
@@ -94,6 +109,8 @@ def _expense_of(expense) -> dict:
         "status": expense.status,
         "supplier_name": expense.supplier_name,
         "number": expense.number,
+        "issue_date": expense.issue_date,
+        "total": expense.total,
         "file_name": expense.file_name,
     }
 
@@ -118,6 +135,54 @@ def statement_list(ctx: OperationContext, params: StatementListIn) -> dict:
     order = list_order(*STATEMENT_ORDER[params.sort], descending=params.dir == "desc", nulls_last=True)
     page = list(rows.order_by(*order)[params.offset : params.offset + params.limit])
     return {"rows": page, "total": rows.count(), "limit": params.limit, "offset": params.offset}
+
+
+@operation(
+    "expense.charge.candidates",
+    kind="query",
+    permission=VIEW_BANK,
+    input=CandidatesIn,
+    output=CandidatesOut,
+    expose_api=True,
+    ai=INTERNAL,
+)
+def candidates(ctx: OperationContext, params: CandidatesIn) -> dict:
+    """The expenses read that go with no charge and were not rejected for this one, the closest first: the nearest
+    amount and, for the same amount, the nearest issue date."""
+    charge = find_charge(params.id)
+    rows = Expense.objects.filter(status__in=MATCHABLE, bank_charge__isnull=True).exclude(
+        pk__in=BankChargeRejection.objects.filter(charge=charge).values("expense_id")
+    )
+    if params.search:
+        rows = rows.filter(contains_text(params.search, "supplier_name", "number"))
+    day = Value(charge.date, output_field=DateField())
+    closest = rows.annotate(
+        amount_gap=Abs(F("total") - charge.amount), day_gap=Greatest(F("issue_date") - day, day - F("issue_date"))
+    ).order_by("amount_gap", F("day_gap").asc(nulls_last=True), "created_at", "id")
+    return {"rows": list(closest[:CANDIDATES_MAX])}
+
+
+@operation(
+    "expense.charge.summary",
+    kind="query",
+    permission=VIEW_BANK,
+    input=ChargeSummaryIn,
+    output=ChargeSummaryOut,
+    expose_api=True,
+    ai=INTERNAL,
+)
+def charge_summary(ctx: OperationContext, params: ChargeSummaryIn) -> dict:
+    """How many charges of the dates have no invoice and what they add up to, and how far the charges of the dates are
+    from the totals of their expenses, which only a pair linked by hand leaves apart."""
+    dates = {"date__gte": params.date_from, "date__lte": params.date_to}
+    charges = BankCharge.objects.filter(**{field: day for field, day in dates.items() if day is not None})
+    missing = Q(no_invoice_needed=False, expense__isnull=True)
+    figures = charges.aggregate(
+        missing=Count("pk", filter=missing),
+        missing_amount=Sum("amount", filter=missing, default=0),
+        difference=Sum(F("amount") - F("expense__total"), filter=Q(expense__isnull=False), default=0),
+    )
+    return {"statements": BankStatement.objects.count(), **figures}
 
 
 def find_charge(charge_id: UUID, *, lock: bool = False) -> BankCharge:

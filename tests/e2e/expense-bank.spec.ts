@@ -1,6 +1,8 @@
-// flow: EXPENSE-F20, EXPENSE-F21, EXPENSE-F22, EXPENSE-F23, EXPENSE-F24, EXPENSE-F25, EXPENSE-F26, EXPENSE-F27
+// flow: EXPENSE-F20, EXPENSE-F21, EXPENSE-F22, EXPENSE-F23, EXPENSE-F24, EXPENSE-F25, EXPENSE-F26, EXPENSE-F27, EXPENSE-F28,
+// EXPENSE-F29
 // The bank of Expenses: a month's statement in CSV, made up here, with two charges that match expenses already uploaded,
-// a bank fee, a payroll and a charge whose invoice is missing; imported, matched, justified and deleted, at four sizes
+// one whose invoice is uploaded with another amount and is linked by hand, a bank fee, a payroll and a charge whose
+// invoice is missing; imported, matched, linked, counted on the Dashboard, justified and deleted, at four sizes
 // and in both themes; and a statement in PDF, which waits «Reading» (the stack relays no reading) and then says how it
 // was read. The expenses and the statements are its own and are wiped after it.
 import { expect, type Page, test, type ViewportSize } from '@playwright/test';
@@ -41,7 +43,8 @@ const STATEMENT = [
   '10/10/2026;10/10/2026;COMISION MANTENIMIENTO;-9,00;4.824,10',
   '15/10/2026;15/10/2026;TRANSFERENCIA RECIBIDA CLIENTE;500,00;5.324,10',
   '20/10/2026;21/10/2026;RECIBO GESTORIA RUIZ;-60,50;5.263,60',
-  '28/10/2026;28/10/2026;NOMINA OCTUBRE;-1.200,00;4.063,60',
+  '24/10/2026;24/10/2026;COMPRA CLOUD HOSTING;-10,32;5.253,28',
+  '28/10/2026;28/10/2026;NOMINA OCTUBRE;-1.200,00;4.053,28',
 ].join('\n');
 
 function wipe(): void {
@@ -55,7 +58,12 @@ function seedExpenses(): void {
     file_type, file_size, file_sha256, reading_failure, reading_attempts, created_at, updated_at) values (gen_random_uuid(),
     'invoice', 'to_review', '${supplier}', '', 'E2E-${key}', date '${day}', ${total}, 0, '', false, '${MARK}${key}.pdf',
     '${key}.pdf', 'application/pdf', 1000, md5('${MARK}${key}a') || md5('${MARK}${key}b'), '', 1, now(), now());`;
-  psql([expense('Iberdrola Clientes', 12100, '2026-09-30', 'luz'), expense('Makro Cash & Carry', 4590, '2026-10-06', 'makro')].join('\n'));
+  psql([
+    expense('Iberdrola Clientes', 12100, '2026-09-30', 'luz'),
+    expense('Makro Cash & Carry', 4590, '2026-10-06', 'makro'),
+    // Billed in dollars and charged in euros: its amount never matches the charge's.
+    expense('Cloud Hosting LLC', 1085, '2026-10-23', 'hosting'),
+  ].join('\n'));
 }
 
 const chargeId = (description: string): string =>
@@ -101,14 +109,14 @@ test('EXPENSE-F20/F21/F22: a CSV statement is read on the device, its charges ma
     await page.setViewportSize(SIZES[1]);
     await chooseFile(page, () => shown(page).getByTestId('bank-upload').click(), 'octubre.csv', Buffer.from(STATEMENT), 'text/csv');
     const summary = page.getByTestId('bank-import-summary');
-    await expect(summary).toHaveText('5 cargos, del 3/10/2026 al 28/10/2026');
+    await expect(summary).toHaveText('6 cargos, del 3/10/2026 al 28/10/2026');
     await settled(page);
     await capture(page, 'expense-bank-import-1280');
     await page.setViewportSize(SIZES[3]);
     await settled(page);
     await capture(page, 'expense-bank-import-390');
     await page.getByTestId('bank-import-submit').click();
-    await expect(page.getByText('Se han añadido 5 cargos.')).toBeVisible();
+    await expect(page.getByText('Se han añadido 6 cargos.')).toBeVisible();
     const table = shown(page).getByTestId('expense-bank-charges');
     await expect(table.getByText('RECIBO GESTORIA RUIZ')).toBeVisible();
     await expect(table.getByText('COMISION MANTENIMIENTO')).toBeVisible();
@@ -119,6 +127,65 @@ test('EXPENSE-F20/F21/F22: a CSV statement is read on the device, its charges ma
     await page.emulateMedia({ colorScheme: 'dark' });
     await snapAtSizes(page, 'expense-bank-missing-dark', [SIZES[1], SIZES[3]]);
     await page.emulateMedia({ colorScheme: 'light' });
+  } finally {
+    await context.close();
+  }
+});
+
+test('EXPENSE-F28: a charge whose invoice is in Expenses with another amount is linked by hand and pays it', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { context, page } = await signedInSpanish(browser, SIZES[1], BANK);
+  context.setDefaultTimeout(30_000);
+  try {
+    const hosting = chargeId('COMPRA CLOUD HOSTING');
+    const table = shown(page).getByTestId('expense-bank-charges');
+    await expect(table.getByText('COMPRA CLOUD HOSTING')).toBeVisible();
+    await rowAction(page, TABLE, hosting, 'link');
+    await expect(page.getByTestId('bank-link-charge')).toHaveText('COMPRA CLOUD HOSTING · 24/10/2026 · 10,32 €');
+    const option = page.locator('[data-testid^=bank-link-expense-option-]');
+    for (const size of SIZES) {
+      await page.setViewportSize(size);
+      await page.locator('[data-testid=bank-link-expense] input').click();
+      await expect(option).toHaveCount(1);
+      await expect(option).toContainText('Cloud Hosting LLC E2E-hosting');
+      await expect(option).toContainText('23/10/2026 · 10,85 €');
+      await settled(page);
+      expect(await horizontalOverflow(page), `expense-bank-link ${size.width}`).toBe(0);
+      await capture(page, `expense-bank-link-${size.width}`);
+      if (size !== SIZES.at(-1)) await page.keyboard.press('Escape');
+    }
+    await option.click();
+    await page.getByTestId('bank-link-submit').click();
+    await expect(page.getByText('Cargo vinculado con su gasto.')).toBeVisible();
+    expect(psql(`select matched_by_hand from expense_bankcharge where id = '${hosting}'`).trim()).toBe('t');
+    expect(psql(`select paid from expense_expense where file_key = '${MARK}hosting.pdf'`).trim()).toBe('t');
+    await page.setViewportSize(SIZES[1]);
+    await filterBy(page, TABLE, 'status', 'Con factura');
+    await expect(table.getByTestId('bank-charge-difference')).toHaveText('Diferencia: -0,53 €');
+    await snapAtSizes(page, 'expense-bank-link-matched');
+  } finally {
+    await context.close();
+  }
+});
+
+test('EXPENSE-F29: the Dashboard says how many charges of the month have no invoice, and the difference of the linked one', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { context, page } = await signedInSpanish(browser, SIZES[1], '/expense/dashboard?period=2026-10');
+  context.setDefaultTimeout(30_000);
+  try {
+    const card = shown(page).getByTestId('expense-stat-bank');
+    await expect(card).toHaveAttribute('data-state', 'ready');
+    await expect(card).toContainText('Cargos sin factura');
+    await expect(card).toContainText('3');
+    await expect(card).toContainText('1.269,50 € en total');
+    await expect(card).toContainText('Diferencia en vinculados: -0,53 €');
+    await snapAtSizes(page, 'expense-panel-bank');
+    await page.setViewportSize(SIZES[1]);
+    await card.click();
+    await expect(page).toHaveURL(/\/expense\/bank\?status=missing&date_from=2026-10-01&date_to=2026-10-31/);
+    const table = shown(page).getByTestId('expense-bank-charges');
+    await expect(table.getByText('NOMINA OCTUBRE')).toBeVisible();
+    await expect(table.getByText('COMPRA CLOUD HOSTING')).toHaveCount(0);
   } finally {
     await context.close();
   }
@@ -183,7 +250,7 @@ test('EXPENSE-F25/F26: a wrong match is let go, and a statement uploaded by mist
     await expect(page.getByText('Extracto borrado.')).toBeVisible();
     await expect(shown(page).getByText('Todavía no has subido ningún extracto')).toBeVisible();
     expect(psql(`select count(*) from expense_bankcharge`).trim()).toBe('0');
-    expect(psql(`select count(*) from expense_expense where file_key like '${MARK}%'`).trim()).toBe('2');
+    expect(psql(`select count(*) from expense_expense where file_key like '${MARK}%'`).trim()).toBe('3');
   } finally {
     await context.close();
   }

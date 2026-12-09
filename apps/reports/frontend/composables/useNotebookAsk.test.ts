@@ -6,7 +6,7 @@ import { type NotebookAssistant, useNotebookAsk } from './useNotebookAsk';
 
 type Bubble = NotebookAssistant['state']['thread']['bubbles'][number];
 
-/** The shell's assistant, its turn ending as `turn` says: when the page's tools were offered and withdrawn, and its
+/** The notebook's assistant, its turn ending as `turn` says: when the page's tools were offered and withdrawn, and its
  *  last bubble. */
 function setup(turn: (asking: ReturnType<typeof useNotebookAsk>) => Bubble = () => ({ role: 'assistant' })) {
   const state = reactive({ busy: false, thread: { bubbles: [] as Bubble[] } });

@@ -71,13 +71,13 @@ export function dueCsv(rows: PendingRowOut[], say: ReportSay): string {
   return csv([header, ...rows.map((row) => [cell(row.member_name), plain(row.paid, say.money), plain(row.pending, say.money)])]);
 }
 
-/** `tips-due-2026-11-25.csv`: what is pending on the day it was saved. */
-export function dueFilename(day: string): string {
-  return `tips-due-${day}.csv`;
+/** `tips-due-2026-11-25.csv` («propinas-por-pagar-…» in Spanish): what is pending on the day it was saved. */
+export function dueFilename(day: string, t: Translate): string {
+  return `${t('tip.report.file.due')}-${day}.csv`;
 }
 
-/** `tips-by-person-2026-11-19_2026-11-25.csv`; a single day once. */
-export function reportFilename(report: ReportOut): string {
+/** `tips-by-person-2026-11-19_2026-11-25.csv` («propinas-por-persona-…» in Spanish); a single day once. */
+export function reportFilename(report: ReportOut, t: Translate): string {
   const days = report.date_from === report.date_to ? report.date_from : `${report.date_from}_${report.date_to}`;
-  return `tips-by-${report.by}-${days}.csv`;
+  return `${t(`tip.report.file.${report.by}`)}-${days}.csv`;
 }

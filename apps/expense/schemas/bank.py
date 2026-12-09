@@ -7,7 +7,7 @@ from uuid import UUID
 from ninja import Field, Schema
 from pydantic import BeforeValidator
 
-from apps.expense.schemas import ExpenseUploadIn, PageIn, Status, money
+from apps.expense.schemas import ExpenseUploadIn, PageIn, Status, money, total
 
 ChargeStatus = Literal["missing", "matched", "not_needed"]
 #: The longest description a charge keeps: a bank's own runs to a few lines at most.
@@ -26,6 +26,7 @@ Description = Annotated[str, BeforeValidator(_description)]
 class StatementRowIn(Schema):
     date: dt.date
     description: Description = Field("", max_length=DESCRIPTION_MAX)
+    details: Description = Field("", max_length=DESCRIPTION_MAX, description="Who was paid and the bank's remarks.")
     amount: int = Field(gt=0, description="What went out of the account, in cents.", json_schema_extra={"money": True})
 
 
@@ -85,11 +86,47 @@ class ChargeUploadIn(ChargeRefIn, ExpenseUploadIn):
     pass
 
 
+class ChargeLinkIn(ChargeRefIn):
+    expense_id: UUID = Field(description="The expense already in Expenses that goes with the charge.")
+
+
+class CandidatesIn(ChargeRefIn):
+    search: str | None = Field(None, max_length=120, description="A piece of the supplier's name or of the number.")
+
+
+class CandidateOut(Schema):
+    id: UUID
+    status: Status
+    supplier_name: str
+    number: str
+    issue_date: dt.date | None
+    total: int = money("The expense's total, in cents.")
+    file_name: str
+
+
+class CandidatesOut(Schema):
+    rows: list[CandidateOut]
+
+
+class ChargeSummaryIn(Schema):
+    date_from: dt.date | None = Field(None, description="Charged on or after this day.")
+    date_to: dt.date | None = Field(None, description="Charged on or before this day.")
+
+
+class ChargeSummaryOut(Schema):
+    statements: int = Field(description="How many statements are uploaded: with none, there is nothing to tell.")
+    missing: int = Field(description="How many charges of the dates have no invoice and need one.")
+    missing_amount: int | None = total("What those charges add up to, in cents.")
+    difference: int | None = total("The charges of the dates less the totals of the expenses they go with, in cents.")
+
+
 class ChargeExpenseOut(Schema):
     id: UUID
     status: Status
     supplier_name: str
     number: str
+    issue_date: dt.date | None
+    total: int = money("The expense's total, in cents: unlike the charge's amount when it was linked by hand.")
     file_name: str
 
 
@@ -97,6 +134,7 @@ class ChargeOut(Schema):
     id: UUID
     date: dt.date
     description: str
+    details: str = Field(description="Who was paid and the bank's remarks, when the statement brings them.")
     amount: int = money("What went out of the account, in cents.")
     status: ChargeStatus
     expense: ChargeExpenseOut | None

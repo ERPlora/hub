@@ -2,8 +2,8 @@
 // The gallery (WORKBOOK FLOW-F04, F05, F08; the old module's `erp-flows-gallery`): ready-made
 // automations by sector, below the list, always. A card opens (one at a time) to say in words what it
 // will do, what the owner decides and what it will ask permission to do, and why. «Use this one»
-// creates it paused and with no permission (`flow.flow.create`) and hands it to the editor. A card the
-// business already has says how it is («Active», «Paused», «Unfinished») and offers «See it»; one whose
+// creates it paused and with no permission (`flow.flow.create`) and hands it to the editor. A card says how the
+// automation created with it is («Active», «Paused», «Unfinished») and offers «See it»; one whose
 // event another automation already starts on warns. A card whose apps are not in this business is
 // hidden and the apps are named below. A link (`?template=<id>`) opens a card and brings it into view.
 // Under its own cards, «Comes with …»: the ready-made automations the apps bring (FLOW-F33 to F35).
@@ -77,7 +77,7 @@ function toggle(card: FlowTemplate): void {
 async function use(card: FlowTemplate): Promise<void> {
   errors.value = { ...errors.value, [card.id]: undefined as unknown as ApiError };
   try {
-    const flow = await create.run(toPayload(buildDocument(card, phrasing.value)));
+    const flow = await create.run({ ...toPayload(buildDocument(card, phrasing.value)), gallery_card: card.id });
     emit('created', flow);
   } catch (failure) {
     errors.value = { ...errors.value, [card.id]: failure as ApiError };
@@ -142,8 +142,8 @@ const T = (card: FlowTemplate, key: string): string =>
               <span class="flow-gallery__summary">{{ T(card, 'summary') }}</span>
             </span>
             <StatusPill
-              v-if="existingFor(card, flows, phrasing)"
-              v-bind="statePill(existingFor(card, flows, phrasing)!, phrasing)"
+              v-if="existingFor(card, flows)"
+              v-bind="statePill(existingFor(card, flows)!, phrasing)"
             />
           </button>
           <div
@@ -186,16 +186,16 @@ const T = (card: FlowTemplate, key: string): string =>
             </InlineFeedback>
             <div class="flow-gallery__actions">
               <IonButton
-                v-if="existingFor(card, flows, phrasing)"
+                v-if="existingFor(card, flows)"
                 mode="md"
                 :data-testid="`flow-card-see-${card.id}`"
-                @click="emit('openFlow', existingFor(card, flows, phrasing)!)"
+                @click="emit('openFlow', existingFor(card, flows)!)"
               >
                 {{ $t('flow.gallery.see') }}
               </IonButton>
               <IonButton
                 mode="md"
-                :fill="existingFor(card, flows, phrasing) ? 'outline' : 'solid'"
+                :fill="existingFor(card, flows) ? 'outline' : 'solid'"
                 :disabled="create.pending.value"
                 :data-testid="`flow-card-use-${card.id}`"
                 @click="use(card)"

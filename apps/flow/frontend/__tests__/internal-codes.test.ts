@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CatalogOut } from '../operations/catalog';
 import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from './internal-codes';
+import { whatsappReceived } from './mount-flow';
 
 const CATALOG = {
   off_apps: [],
@@ -63,6 +64,18 @@ describe('internal codes on a screen of Automations', () => {
 
   it('finds what a field of a form holds as it is kept: a yes or a no, or a value of a closed list', () => {
     expect(internalCodesInValues(['true', 'false', 'high', 'Follow up', 'High', '10', ''], NAMES)).toEqual(['true', 'false', 'high']);
+  });
+
+  // hub#3348: a value an event lists for one of its data («inbound», «live») is as internal as one of an action's lists,
+  // in a field and in the line that says a comparison, whatever the language of the screen.
+  it('also knows the values an event lists for its data', () => {
+    const names = catalogNames({ ...CATALOG, events: [...CATALOG.events, whatsappReceived()] } as CatalogOut);
+    expect(internalCodesInValues(['inbound', 'From the customer', 'Live'], names)).toEqual(['inbound']);
+    expect(internalCodesIn('Direction: inbound, outbound', names)).toEqual(['inbound, outbound']);
+    expect(internalCodesIn('Source one of history, live', names)).toEqual(['history', 'live']);
+    expect(internalCodesIn('No arrancaría: Dirección igual a inbound; Origen distinto de live', names)).toEqual(['inbound', 'live']);
+    expect(internalCodesIn('Prioridad uno de Alta, high', names)).toEqual(['high']);
+    expect(internalCodesIn('Direction equal to From the customer · Source equal to Live · Live chat', names)).toEqual([]);
   });
 
   it('lets through what a person reads: names, hosts, numbers and amounts', () => {

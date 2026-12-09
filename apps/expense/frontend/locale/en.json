@@ -26,7 +26,10 @@
     },
     "stats": {
       "review": "To review",
-      "noData": "No invoice data"
+      "noData": "No invoice data",
+      "missingCharges": "Charges without invoice",
+      "missingChargesAmount": "{amount} in total",
+      "linkedDifference": "Difference in linked: {amount}"
     },
     "list": {
       "search": "Search expenses",
@@ -283,6 +286,14 @@
       "markNotNeeded": "Needs no invoice",
       "markNeeded": "Invoice needed",
       "unmatch": "Not this one",
+      "linkExpense": "Link to an expense",
+      "linkSubmit": "Link",
+      "linkField": "Expense",
+      "linkPlaceholder": "Supplier or number",
+      "linkEmpty": "No expenses without a charge",
+      "linkHint": "Choose the expense of this charge.",
+      "linked": "Charge linked with its expense.",
+      "difference": "Difference: {amount}",
       "chargesError": "The charges could not be loaded",
       "statementsError": "The statements could not be loaded",
       "noStatements": "You have not uploaded any statement yet",
@@ -309,7 +320,8 @@
         "unreadable": "The statement could not be read.",
         "added": "no charges added | {n} charge added | {n} charges added",
         "already": "none was there already | {n} was there already | {n} were there already",
-        "allThere": "Every charge of this statement was there already."
+        "allThere": "Every charge of this statement was there already.",
+        "details": "Who was paid and remarks"
       },
       "read": "Read",
       "notRead": "Not read",

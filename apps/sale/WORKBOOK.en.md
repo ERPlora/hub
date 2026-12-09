@@ -961,7 +961,7 @@ Through the assistant: its confirmation card says the check (a table's, by its t
 Involved: KITCHEN-F05, KITCHEN-F18, KITCHEN-F19, KITCHEN-F20, KITCHEN-F29, BASE-F84, BASE-F97
 
 ### SALE-F21 Print the bill for the table (pre-bill)
-<!-- from WORKBOOK.md sha256:8eaf2c5c34f9 -->
+<!-- from WORKBOOK.md sha256:9bb97f92687e -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -976,7 +976,7 @@ Steps:
    says what it takes off (the same amount as the check's footer): with prices including VAT, the lines
    minus the discount give the total.
 3. Press the printer at the top: with **Printing** and an active ticket printer, the bill comes out on
-   it and "Sent to Bar." is read; if not, it goes through the device's print
+   it, with the tax on a single line ("VAT", "IGIC" or "IPSI"), and "Sent to Bar." is read; if not, it goes through the device's print
    dialog with the bill alone: the browser's or, in the installed app, its print screen (the system's
    dialog, with the printer or "Save as PDF"). With "Devices without their own printer can print the bill and the receipt"
    off in **Printing → Settings**, on a device without a receipt printer of its own there is no printer to press:
@@ -1212,7 +1212,7 @@ be read, "Unavailable".
 Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:01f0693abf9d -->
+<!-- from WORKBOOK.md sha256:3c94c7f54d2c -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
@@ -1224,8 +1224,8 @@ Steps:
    address and tax ID of the issuer, with its country's prefix if it is registered in the ROI (a duplicate
    says the same as the original, even if the issuer changes later), with the "Receipt header" under them. Without an issuer set up, the header's first line is the
    name and the rest the address. On an invoice, under "Customer", its tax ID and its address. Then, the number Invoicing gave it when charging ("Invoice FACT-2026-000012", "Receipt TICKET-2026-000031"; without
-   Invoicing, or while its document is pending, the sale's number), date, lines, one VAT row per tax key
-   (an exempt one says its cause: "Exempt (E1)"), total, payment method (charged with several methods,
+   Invoicing, or while its document is pending, the sale's number), date, lines, one row per tax key
+   with the name of the tax that was charged ("VAT 10%", "IGIC 7%", "IPSI 4%"; an exempt one says its cause: "Exempt (E1)"), total, payment method (charged with several methods,
    all of them: "Cash + Card"), tendered, the tip if it was charged with one and change, and the footer. With **VeriFactu**, before the
    footer goes the fiscal QR: "Tax QR:" above, "VERI*FACTU" below
    and "Scan it to check this receipt at the AEAT" ("…this invoice…" if it is an invoice); once the AEAT
@@ -1311,7 +1311,7 @@ becomes "No" with the window open, the void is refused and nothing is voided, ev
 Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:5eca830f9a88 -->
+<!-- from WORKBOOK.md sha256:f2eec0fca93c -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1328,7 +1328,10 @@ Steps:
    already returned"; one that came back whole shows as "Already returned". Without marking anything only
    money is refunded.
 4. Change the "Refund amount" of each method if only part goes back. If the original method is no longer
-   available, choose another in "Give it back through", among the methods the POS offers.
+   available, choose another in "Give it back through", among the methods the POS offers. If the refund leaves the
+   sale fully refunded and the sale has a tip, the tip goes back with it: "Refunding" and the button add it,
+   and under it "€1.50 of the sale + €0.50 tip" shows, with the button "Refund €2.00", the same that leaves the
+   drawer. A refund of only a part does not touch it and does not name it.
 5. Write the "Reason" and press "Refund €12.00". If your role refunds "With approval", "An
    approval is needed" opens on top with "Approving: Refund a sale": a manager approves it with their PIN
    (or their badge) on that same device. Whoever has the permission does not see this question, nor does whoever their
@@ -1337,7 +1340,8 @@ Steps:
    left, the row says "€6.00 left to refund".
 In: what was charged and what was already refunded for each payment method; the sale's lines and the ones
 that already came back. What was charged with "Online payment" may go back through "Online payment"; what was charged
-with another method, not.
+with another method, not. What another app keeps with the sale and goes back with it fully refunded (the tip of
+Tips), as that app says.
 Out: the refund document with one row per payment method, the lines that go back with their units, its
 reason and who made it (announces: sale refunded, with the refunded lines and whether it is left fully
 refunded) and, with Invoicing, its corrective invoice in the same refund (R5 for a ticket, R1 for an
@@ -1352,7 +1356,8 @@ nothing is refunded and the window says "This needs a manager's approval.". The 
 same, only once, with its corrective invoice and the voucher sessions that go back; who approved it, or that
 whoever may do it did it by themselves, stays in **Employees › Approvals**. If the role becomes "No" with the
 window open, the refund is refused and nothing is refunded, even if a manager had already approved it.
-Involved: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10
+Involved: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10, TIP-F06,
+CASH_REGISTER-F15
 Customers takes what was refunded off the record's spending on hearing "sale refunded" (CUSTOMER-F22)
 and Inventory puts back the units that go back (INVENTORY-F24), once per refund.
 

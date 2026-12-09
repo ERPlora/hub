@@ -3,15 +3,17 @@ import { describe, expect, it } from 'vitest';
 import { h } from 'vue';
 
 import { balance, expensePage } from '../__tests__/fixtures';
-import { mountExpense } from '../__tests__/mount-expense';
+import { BANK_OWNER, mountExpense, OWNER } from '../__tests__/mount-expense';
 import type { Balance } from '../operations/expense';
 import { readExpensePeriod } from '../lib/expensePeriod';
 import ReportFigures from './ReportFigures.vue';
 
 const DECEMBER = readExpensePeriod('2026-12');
 
-async function mount(props: { balance?: Balance; loading?: boolean; failed?: boolean; restricted?: boolean } = {}, locale: 'en' | 'es' = 'en') {
-  const mounted = await mountExpense({ render: () => h(ReportFigures, { period: DECEMBER, loading: false, failed: false, ...props }) }, { locale });
+type Props = { balance?: Balance; loading?: boolean; failed?: boolean; restricted?: boolean };
+
+async function mount(props: Props = {}, locale: 'en' | 'es' = 'en', session = OWNER) {
+  const mounted = await mountExpense({ render: () => h(ReportFigures, { period: DECEMBER, loading: false, failed: false, ...props }) }, { locale, session });
   await mounted.live();
   await mounted.result('expense.expense.list', expensePage({ rows: [], total: 4 }), { status: 'to_review' });
   await mounted.result('expense.expense.list', expensePage({ rows: [], total: 1 }), { no_data: true });
@@ -77,6 +79,22 @@ describe('ReportFigures', () => {
     expect(cards(failed).map((card) => card.props('error'))).toEqual([true, true, true, true, false, false, true, true, true]);
     cards(failed)[0].vm.$emit('retry');
     expect(failed.wrapper.findComponent(ReportFigures).emitted('retry')).toHaveLength(1);
+  });
+
+  it('adds the charges without invoice of the period for whoever sees the bank, and nothing for the rest', async () => {
+    const plain = await mount({ balance: balance() });
+    expect(plain.params('expense.charge.summary')).toEqual([]);
+    const banker = await mount({ balance: balance() }, 'en', BANK_OWNER);
+    await banker.result('expense.charge.summary', { statements: 1, missing: 2, missing_amount: 4590, difference: 0 });
+    const second = banker.wrapper.get('.expense-report-figures__second');
+    expect(second.findAll('.ep-stat-card')).toHaveLength(6);
+    expect(cards(banker).slice(4, 7).map((card) => card.props('label'))).toEqual(['To review', 'No invoice data', 'Charges without invoice']);
+    expect(second.classes()).toContain('expense-report-figures__second--bank');
+  });
+
+  it('keeps the charges without invoice when the business figures are not shown', async () => {
+    const banker = await mount({ restricted: true }, 'en', BANK_OWNER);
+    expect(cards(banker).map((card) => card.props('label'))).toEqual(['To review', 'No invoice data', 'Charges without invoice']);
   });
 
   it('without the business figures keeps only what is left to review', async () => {

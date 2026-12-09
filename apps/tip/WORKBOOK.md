@@ -342,7 +342,8 @@ Pasos:
 1. En la fila de la propina, pulsa «Ajustar»: cambia el importe o la persona y escribe el «Motivo».
 2. O pulsa «Anular», escribe el «Motivo» y confirma.
 3. Anular o devolver entera una venta anula su propina sola: el cliente recupera lo que pagó, propina incluida.
-   Una devolución de solo unas líneas no la toca.
+   La ventana de la devolución de **Ventas** lo dice antes de confirmar y lo suma a lo que se devuelve: «1,50 € de
+   la venta + 0,50 € de propina» y «Devolver 2,00 €». Una devolución de solo unas líneas no la toca.
 Entra: la propina, el importe o la persona nuevos y el motivo; las anulaciones y devoluciones de Ventas.
 Sale: la propina ajustada o anulada, con quién, cuándo y por qué (avisa: `tip.tip.adjusted`, `tip.tip.voided`).
 En la caja abierta, la diferencia entra o sale en su forma de pago (CASH_REGISTER-F18): nunca se toca la sesión
@@ -494,7 +495,9 @@ Pasos:
 5. «Por pagar», lo que se debe al equipo a día de hoy, sin periodo: arriba, «Pendiente de pagar», y una línea por
    persona con lo que se le ha pagado y lo que queda por pagarle, y «Pagar» si le queda algo. Lo pendiente sale
    negativo si declaró más de lo que le tocaba, y «Pendiente de pagar» no lo resta.
-6. «Exportar» baja en CSV las líneas que se ven, con los importes como números.
+6. «Exportar» baja en CSV las líneas que se ven, con los importes como números, en un fichero que se llama en el idioma
+   de quien lo baja, por la vista y los días: «propinas-por-persona-2026-11-19_2026-11-25.csv», «propinas-por-turno-…»
+   o «propinas-por-pagar-2026-11-25.csv» («tips-by-person-…», «tips-by-shift-…» o «tips-due-…» en inglés).
 Entra: las propinas, las jornadas fichadas y lo pendiente de pagar (TIP-F12).
 Sale: nada; enseña. Una propina anotada, ajustada o anulada, una jornada fichada o corregida, un día aprobado o reabierto,
 una regla del reparto o un pago cambian el informe solos.
