@@ -149,6 +149,11 @@ class ReadIn(Schema):
     thing: str | None = Field(None, json_schema_extra=A_THING_SAID)
 
 
+class ReadByItsIdIn(Schema):
+    thing_id: UUID | None = Field(None, json_schema_extra=A_THING)
+    thing: str | None = Field(None, json_schema_extra=A_THING)
+
+
 class EntityIn(Schema):
     id: UUID | None = Field(None, json_schema_extra=A_THING)
     item: str | None = None
@@ -177,10 +182,13 @@ def test_the_ratchet_counts_a_text_beside_its_id_its_name_of_and_the_entity_besi
 
 def test_a_text_read_by_its_mark_is_said_as_found_only_when_its_write_checks_it():
     """Marked by what was said, the card reads it as the write will find it; on the write's own data the write must also
-    check it with that read, so a name several records fit draws no card."""
+    check it with that read, so a name several records fit draws no card. A mark that reads the record by another datum
+    (its id) does not read what was said."""
     marked = dataclasses.replace(SAID, name="demo.item.marked", input=ReadIn)
     checked = dataclasses.replace(marked, name="demo.item.checked", ai={**SAID.ai, "check": "demo.item.detail"})
     other_check = dataclasses.replace(marked, name="demo.item.other", ai={**SAID.ai, "check": "demo.item.list"})
+    by_its_id = dataclasses.replace(checked, name="demo.item.by_id", input=ReadByItsIdIn)
     assert said_as_said(marked) == ["thing"]
     assert said_as_said(other_check) == ["thing"]
+    assert said_as_said(by_its_id) == ["thing"]
     assert said_as_said(checked) == []
