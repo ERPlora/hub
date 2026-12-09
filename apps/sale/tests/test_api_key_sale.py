@@ -89,7 +89,7 @@ def test_a_key_of_a_maker_who_may_not_sell_still_may_not(client, hub_a):
     response = sell_a_coffee(client, hub_a, key)
 
     assert refused(response) == (403, "permission_denied")
-    assert "sale.take_payment" in response.json()["error"]["message"]
+    assert response.json()["error"]["message"] == "You don't have permission to “Take payments”."
     assert sales(hub_a) == []
 
 
@@ -107,7 +107,7 @@ def test_a_key_never_reads_the_article_when_its_maker_may_not_as_on_the_screen(c
 
     for response in (by_key, on_the_screen):
         assert refused(response) == (403, "permission_denied")
-        assert "inventory.view_product" in response.json()["error"]["message"]
+        assert response.json()["error"]["message"] == "You don't have permission to “View products”."
     assert sales(hub_a) == []
 
 
