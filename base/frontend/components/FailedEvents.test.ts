@@ -83,7 +83,9 @@ describe('FailedEvents', () => {
 
   it('the table carries the heading of the list, «Failed events», once, and «Download» names the file after it, not after System', async () => {
     const m = await open();
+    await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
     expect(m.prop('title')).toBe('Failed events');
+    expect(m.wrapper.find('[data-testid="failed-events-retry-all"]').exists()).toBe(true);
     expect(m.wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['Failed events']);
   });
 
