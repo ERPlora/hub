@@ -3878,12 +3878,12 @@ Involved: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BA
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F138 Download a list in Excel, PDF or CSV
-<!-- from WORKBOOK.md sha256:f1fcf9d094e9 -->
+<!-- from WORKBOOK.md sha256:c6b321c6be6a -->
 Status: done
 Actor: anyone of the business who can see that list
 Screen: the lists of the apps (Sales, Invoices, Customers, Products, Categories, Cash register, the email and WhatsApp
-inboxes, Reports…) and the platform's (in Employees, Staff, Roles and Approvals; in System, the failed events and the
-event log), on their table's toolbar
+inboxes, Automations, Reports…) and the platform's (in Employees, Staff, Roles and Approvals; in System, the failed
+events and the event log), on their table's toolbar
 Steps:
   1. In the list, with the search, the filters and the order they want, tap **Download** (the download icon; on a phone,
      inside the toolbar's "⋮" menu, "List actions").
@@ -3895,17 +3895,19 @@ Steps:
      same filters, in the list's order.
   4. In the **Excel**, amounts are figures with the format of the business's currency and dates and times are dates, on
      the business's clock, which the sheet shows in its language; the first row, with the headers, stays fixed.
-  5. The **PDF** carries at the top the list's name, when it was downloaded, the filters set and the search; the table's
-     header repeats on every page and, with many columns, the page is landscape. Figures, amounts and dates are written
-     as their language writes them.
+  5. The **PDF** carries at the top the list's name, when it was downloaded, the filters set and the search; each filter
+     says what was chosen as the list says it (the person or the customer, by their name); the table's header repeats on
+     every page and, with many columns, the page is landscape. Figures, amounts and dates are written as their language
+     writes them.
   6. The **CSV** carries the mark for Excel to read accents correctly, amounts in units of their currency with a decimal
      point (12.50) and dates as `2026-12-08 10:30`, on the business's clock.
   7. In a list with its own export, that format is its own, for whoever may export it: the Excel of Invoices is the
      accountant's (INVOICE-F24), the CSV of Products, Categories, Customers and Attendance is the one they already
      gave (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), the one their import reads back, and that of Approvals is the
      record's own (BASE-F85).
-  8. The file is named after the list and the day ("Sales-2026-12-08.xlsx"); those of Employees and System, after
-     their screen ("Employees-2026-12-08.xlsx"). It is saved like any download (BASE-F112).
+  8. The file is named after the list and the day ("Sales-2026-12-08.xlsx"); in Employees and System, after its tab,
+     which is the name the table carries above it: "Staff", "Roles", "Approvals", "Failed events" or "Event log"
+     ("Roles-2026-12-08.xlsx"). It is saved like any download (BASE-F112).
 In: the list with its search, its filters and its order, and the chosen format.
 Out: the downloaded file. Nothing of the business changes. A text a spreadsheet would run as a formula ("=…", "+…")
 comes out as text.

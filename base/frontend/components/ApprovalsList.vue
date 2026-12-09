@@ -93,6 +93,7 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
     <DataTable
       v-model:search="list.search.value"
       testid="approvals"
+      :title="t('base.employees.tabs.approvals')"
       server-side
       :list-query="{ operation: 'base.approval.list', params: { ...query } }"
       searchable
