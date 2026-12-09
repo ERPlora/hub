@@ -874,7 +874,7 @@ read…", and that run is not resumed: the step has to be corrected.
 Involved: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F26 Keep secrets that cannot be read again
-<!-- from WORKBOOK.md sha256:5091710d38a2 -->
+<!-- from WORKBOOK.md sha256:1df20851de76 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -895,7 +895,7 @@ Out: the secret sealed with the server's key (`flow.secret.saved`, `flow.secret.
 only opened at the moment of calling and never comes out: not in the list, nor in **Try it** (which shows
 "••••"), nor in the history, nor in a failure; whatever the other system answers with the secret inside
 also comes out hidden.
-If it fails: a name with lower case at the start, digits first or symbols is not saved, and below it asks
+If it fails: a name with lower case letters, digits first or symbols is not saved, and below it asks
 for capitals, digits and underscores, starting with a letter, like STRIPE_KEY, until the name is typed again;
 what was written stays; without the server's encryption key, the
 box says "This server cannot keep secrets yet: its encryption key is missing." as soon as it opens, instead

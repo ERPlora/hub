@@ -36,7 +36,7 @@ const rows = computed(() => secrets.data.value?.rows ?? []);
 const available = computed(() => secrets.data.value?.available ?? false);
 
 async function submit(): Promise<void> {
-  const chosen = name.value.trim().toUpperCase();
+  const chosen = name.value.trim();
   const missing = t('flow.secrets.fillBoth');
   problem.value = '';
   refusedSecret.value = judged({ name: chosen ? undefined : missing, value: value.value ? undefined : missing });

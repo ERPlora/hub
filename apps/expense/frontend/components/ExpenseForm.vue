@@ -293,22 +293,27 @@ function removeVat(index: number): void {
   padding: 0;
   border: 0;
 }
+/* The group's name and its «+» on one line, as tall as the button, with the lines below it. */
 .expense-form__vat legend {
   color: var(--ep-text-muted);
   font-size: 0.75rem;
   font-weight: 650;
+  line-height: 44px;
 }
 .expense-form__vat > ion-button {
   position: absolute;
-  inset-block-start: -16px;
+  inset-block-start: -44px;
   inset-inline-end: 0;
   min-width: 44px;
   min-height: 44px;
+  margin: 0;
 }
 .expense-form__vat-row {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(80px, 0.7fr) minmax(0, 1fr) 44px;
   gap: 8px;
+}
+.expense-form__vat-row + .expense-form__vat-row {
   margin-top: 10px;
 }
 @media (max-width: 700px) {

@@ -878,7 +878,7 @@ nombre (`Bearer {{secret.NOMBRE}}`), o te pregunta cuál de los secretos guardad
 Sale: el secreto sellado con la clave del servidor (`flow.secret.saved`, `flow.secret.deleted`). Su valor
 solo se abre en el momento de llamar y nunca sale: ni en la lista, ni en **Probar** (que enseña «••••»), ni
 en el historial, ni en un fallo; lo que el otro sistema responda con el secreto dentro también sale tapado.
-Si falla: un nombre con minúsculas al principio, cifras primero o símbolos no se guarda, y debajo pide
+Si falla: un nombre con minúsculas, cifras primero o símbolos no se guarda, y debajo pide
 mayúsculas, cifras y guiones bajos, empezando por una letra, como STRIPE_KEY, hasta que se vuelve a escribir el
 nombre; lo escrito se queda; sin la clave de cifrado del servidor, la caja
 dice «Este servidor todavía no puede guardar secretos: le falta su clave de cifrado.» en cuanto se abre, en
