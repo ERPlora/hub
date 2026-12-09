@@ -69,5 +69,6 @@ export function paintBox(table: TableOut, fit: FloorFit, corner: Pick<Frame, 'x'
     width: rounded(width),
     height: rounded(height),
     slot: rounded(table.width * fit.spread),
+    unit: rounded(BOX * fit.box),
   };
 }

@@ -1,11 +1,13 @@
 // In Service the plan frames the zone's tables without scrolling: at 1440x900, on a landscape tablet (1280x800, and the
 // Lenovo TB361FU's window in the app, 1280x761) and a portrait one (820x1180); on a 375x667 phone Service is the cards.
 // A zone whose only table was placed at the bottom right of the plan shows that table, and a zone of 26 tables in six
-// rows shows them all, compact where their labels do not fit, every text still legible. The zones this file makes are
-// removed afterwards.
+// rows shows them all, compact where their labels do not fit, every text still legible. Whatever the size and the shape
+// of a table, its texts are inside it and as large as on the other ones, in Service and in Edit plan. The zones this
+// file makes are removed afterwards.
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { settled } from './still';
@@ -151,6 +153,111 @@ test('A zone of 26 tables in six rows shows them all in Service without scrollin
       expect(where, `every table on the stage, unscrolled, at ${label}`).toMatchObject({ tiles: CROWD, outside: 0, scroll: [0, 0] });
       expect(where.smallestText, `the smallest text on a table at ${label}`).toBeGreaterThanOrEqual(MIN_TEXT);
       expect(where.smallestTile, `the smallest table at ${label}`).toBeGreaterThanOrEqual(MIN_TOUCH);
+    }
+  } finally {
+    await context.close();
+  }
+});
+
+/** A zone with a table of every size and shape a business draws: the usual square first, then the ones unlike it. */
+const SHAPES: { number: string; position_x: number; position_y: number; seated?: number; [field: string]: string | number | undefined }[] = [
+  { number: 'ZZA-1', position_x: 16, position_y: 16 },
+  { number: 'ZZA-12', shape: 'rectangle', width: 160, capacity: 8, position_x: 104, position_y: 16 },
+  { number: 'ZZA-3', shape: 'round', position_x: 280, position_y: 16 },
+  { number: 'ZZA-4', shape: 'rectangle', position_x: 368, position_y: 16 },
+  { number: 'Terraza 20', position_x: 456, position_y: 16 },
+  { number: '6', shape: 'rectangle', height: 160, capacity: 8, seated: 3, position_x: 16, position_y: 104 },
+  { number: '7', shape: 'round', width: 144, height: 144, capacity: 10, seated: 4, position_x: 104, position_y: 104 },
+  { number: 'ZZA-8', shape: 'rectangle', width: 40, height: 160, capacity: 2, position_x: 280, position_y: 104 },
+  { number: '9', width: 48, height: 48, capacity: 2, position_x: 368, position_y: 104 },
+];
+/** The ones with room for a number as large as the usual table's. */
+const ROOMY = ['ZZA-1', 'ZZA-12', '6', '7'];
+
+interface Texts {
+  /** Texts that leave the table they are painted on, by the table's number. */
+  outside: string[];
+  /** Labels painted over the seats of their own table, by its number. */
+  overSeats: string[];
+  /** The size of each table's number, and the sizes the labels under the tables are painted at. */
+  numbers: Record<string, number>;
+  labels: number[];
+  smallest: number;
+}
+
+/** Where every text of the plan is painted against its own table, and how large. */
+async function texts(page: Page): Promise<Texts> {
+  return shown(page)
+    .locator('[data-testid="table-floor-stage"]')
+    .evaluate((stage) => {
+      const size = (element: Element) => Math.round(parseFloat(getComputedStyle(element).fontSize) * 10) / 10;
+      // The letters themselves: a line of text is taller than what is written on it.
+      const written = (element: Element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const half = size(element) * 0.36;
+        return [...range.getClientRects()].map(({ left, right, top, bottom }) => ({ left, right, top: (top + bottom) / 2 - half, bottom: (top + bottom) / 2 + half }));
+      };
+      type Edges = ReturnType<typeof written>[number];
+      const within = (text: Edges, table: DOMRect, round: boolean) => {
+        if (!round) return text.left >= table.left && text.right <= table.right && text.top >= table.top && text.bottom <= table.bottom;
+        const across = (x: number) => (x - (table.left + table.right) / 2) / (table.width / 2);
+        const down = (y: number) => (y - (table.top + table.bottom) / 2) / (table.height / 2);
+        return [text.left, text.right].every((x) => [text.top, text.bottom].every((y) => across(x) ** 2 + down(y) ** 2 <= 1));
+      };
+      const crosses = (a: Edges, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      const found: Texts = { outside: [], overSeats: [], numbers: {}, labels: [], smallest: Infinity };
+      for (const tile of stage.querySelectorAll('[data-testid^="table-floor-tile-"]')) {
+        const button = tile.querySelector('button')!;
+        const number = tile.querySelector('[data-part="number"]')!;
+        const name = number.textContent!.trim();
+        const round = getComputedStyle(button).borderRadius === '50%';
+        const inside = [...button.querySelectorAll('span')].filter((span) => span.getClientRects().length > 0);
+        if (inside.some((span) => written(span).some((text) => !within(text, button.getBoundingClientRect(), round)))) found.outside.push(name);
+        found.numbers[name] = size(number);
+        const label = tile.querySelector('[data-part="status"]');
+        if (label) {
+          const seats = [...tile.querySelectorAll('[data-part="seat"]')].map((seat) => seat.getBoundingClientRect());
+          if (written(label).some((text) => seats.some((seat) => crosses(text, seat)))) found.overSeats.push(name);
+          found.labels.push(size(label));
+        }
+        found.smallest = Math.min(found.smallest, ...[...inside, ...(label ? [label] : [])].map(size));
+      }
+      return found;
+    });
+}
+
+test('A table of any size and shape has its number and its status inside it, as large as on the other tables, in Service and in Edit plan', async ({
+  browser,
+}) => {
+  // In Spanish, whose «Disponible» is longer than the English word.
+  const { context, page } = await signedInSpanish(browser, { width: PLAN_SIZES[0].width, height: PLAN_SIZES[0].height }, '/table/floor-plan');
+  try {
+    const zone = await post<{ id: string }>(context, '/table/zones', { name: `${ZONE} Shapes` });
+    for (const { seated, ...table } of SHAPES) {
+      const { id } = await post<{ id: string }>(context, '/table/tables', { zone_id: zone.id, ...table });
+      if (seated) await post(context, '/table/sessions/open', { table_id: id, guests_count: seated });
+    }
+    await page.reload();
+    for (const mode of ['service', 'edit']) {
+      await page.setViewportSize({ width: PLAN_SIZES[0].width, height: PLAN_SIZES[0].height });
+      await shown(page).locator(`[data-testid=table-floor-mode-${mode}]`).click();
+      await shown(page).locator(`[data-testid=table-floor-zone-tab-${zone.id}]`).click();
+      for (const { label, width, height } of PLAN_SIZES) {
+        await page.setViewportSize({ width, height });
+        await expect(shown(page).locator('[data-testid^="table-floor-tile-"]')).toHaveCount(SHAPES.length);
+        await settled(page);
+        const seen = await texts(page);
+        await capture(page, `table-floor-frame-shapes-${mode}-${label}`);
+        const usual = seen.numbers['ZZA-1'];
+        const at = `in ${mode} at ${label}`;
+        expect.soft(seen.outside, `tables whose texts leave them ${at}`).toEqual([]);
+        expect.soft(seen.overSeats, `tables whose label is over their seats ${at}`).toEqual([]);
+        expect.soft(ROOMY.map((number) => seen.numbers[number]), `the numbers of the tables with room ${at}`).toEqual(ROOMY.map(() => usual));
+        expect.soft(Math.max(...Object.values(seen.numbers)), `the largest number ${at}`).toBe(usual);
+        expect.soft(new Set(seen.labels).size, `sizes of the labels under the tables ${at}`).toBeLessThanOrEqual(1);
+        expect.soft(seen.smallest, `the smallest text ${at}`).toBeGreaterThanOrEqual(MIN_TEXT);
+      }
     }
   } finally {
     await context.close();
