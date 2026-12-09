@@ -85,8 +85,9 @@ or a due date, its expense. The expenses by month, the latest to review and the 
 that opens the list with all of them.
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:a12c8b08b932 -->
-The list of what was received, newest first: Supplier, Register, Number, Date, Base, VAT, Total, Status
+<!-- from WORKBOOK.md sha256:ace8f64d16e1 -->
+The list of what was received, newest first: Supplier, Register, Number, Date ("Nov 30, 2026",
+or "11/30/26" when its column is narrow), Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
 Number, Date, Total, Status and Payment sort the whole list when their header is tapped; while a
 document is being read, its base and VAT show "—". On a phone the supplier and the total stay in sight, and

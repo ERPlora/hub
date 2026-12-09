@@ -277,10 +277,10 @@ for (const language of LANGUAGES) {
       await menu(page, 'employees', /\/employees/);
       const people = shown(page).locator('[data-testid="people-row"]');
       await expect(people.first()).toBeVisible();
-      // In a table row, the owner's name (their address until they give one) never runs under the «You» pill: it goes
-      // on to another line.
+      // In a table row, the owner's name (their address until they give one) goes on to another line when it does not
+      // fit.
       const contained = await shown(page)
-        .locator('[data-testid="people-row"] .people-name')
+        .locator('[data-testid="people-row"] .data-table__identity-title')
         .evaluateAll((names) => names.every((el) => el.scrollWidth <= el.clientWidth));
       expect(contained, `the owner's name runs out of its box at ${size.label}`).toBe(true);
       await check('employees');

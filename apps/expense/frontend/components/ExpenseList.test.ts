@@ -49,6 +49,7 @@ describe('ExpenseList', () => {
     expect(s.wrapper.get('[data-testid="expense-base"]').text()).toBe('€100.00');
     expect(s.wrapper.get('[data-testid="expense-vat"]').text()).toBe('€21.00');
     expect(s.wrapper.get('[data-testid="expense-total"]').text()).toBe('€121.00');
+    expect(s.wrapper.get('[data-testid="expense-table-row"] [data-column="issue_date"]').text()).toBe('Dec 3, 2026');
     expect(s.sent().filter((call) => call.path === '/api/expense/expenses/detail')).toEqual([]);
     expect(s.wrapper.getComponent(StatusPill).props('label')).toBe('To review');
   });
@@ -124,6 +125,12 @@ describe('ExpenseList', () => {
     await showRows(s, [expenseRow({ status: 'reading' })]);
     expect(s.wrapper.get('[data-testid="expense-base"]').text()).toBe('—');
     expect(s.wrapper.get('[data-testid="expense-vat"]').text()).toBe('—');
+  });
+
+  it('says a dash for the date a document being read does not have yet', async () => {
+    const s = await setup();
+    await showRows(s, [expenseRow({ status: 'reading', issue_date: null })]);
+    expect(s.wrapper.get('[data-testid="expense-table-row"] [data-column="issue_date"]').text()).toBe('—');
   });
 
   it('names a document by its file until its supplier is known', async () => {

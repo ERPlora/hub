@@ -88,8 +88,8 @@ documento por revisar o un vencimiento, su gasto. Los gastos por mes, los últim
 vencimientos llevan un botón que abre la lista con todos ellos.
 
 ### Gastos
-La lista de lo recibido, del más reciente al más antiguo: Proveedor, Registro, Número, Fecha, Base, IVA,
-Total, Estado («Leyendo», «Por revisar» o «Confirmado») y Pago («Pagada» o «Pendiente», con su
+La lista de lo recibido, del más reciente al más antiguo: Proveedor, Registro, Número, Fecha («30 nov 2026»,
+o «30/11/26» si su columna es estrecha), Base, IVA, Total, Estado («Leyendo», «Por revisar» o «Confirmado») y Pago («Pagada» o «Pendiente», con su
 vencimiento); Proveedor, Número, Fecha, Total, Estado y Pago la ordenan entera al tocar su cabecera; mientras un documento se lee, su base y su IVA salen con «—». En el teléfono quedan a la vista
 el proveedor y el total, y lo demás sale al abrir la fila; con más ancho entran antes el estado, la fecha y el
 pago. Encima, el periodo: Mes,

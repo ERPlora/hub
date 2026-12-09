@@ -12,18 +12,14 @@ import { rowAction } from './service-helpers';
 import { A } from './stack';
 import { untilStill } from './still';
 import { bellSays, bellTotal, featureNotice, noticeButton, noticeIn, openActionCenter } from './action-center';
+import { failedId, forgetFailed, plantFailed } from './failed-events';
 import { expectTextClearOfLabel } from './field-labels';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 
 /** What the run plants carries it in its payload, so it goes after. */
 const TAG = 'e2e-base-system';
 
-function cleanUp(): void {
-  const events = `select id from live_outboxevent where payload->>'e2e' = '${TAG}'`;
-  for (const hub of ['a', 'b']) {
-    psql([`delete from base_eventdelivery where event_id in (${events})`, `delete from live_outboxevent where id in (${events})`].join('; '), hub);
-  }
-}
+const cleanUp = (): void => forgetFailed(TAG, ['a', 'b']);
 
 const YESTERDAY = "(now() at time zone 'utc')::date - 1";
 const TODAY = "(now() at time zone 'utc')::date";
@@ -65,19 +61,7 @@ function foundNoRoom(hubId: string, count: number): void {
   );
 }
 
-/** A failed event of `hub`, as the relay leaves it after its last attempt: by default `sale.sale.completed` that
- *  Invoicing could not take, with `error` as its last error. */
-function plantFailed(hub: string, error: string, { name = 'sale.sale.completed', app = 'invoice' } = {}): void {
-  psql(
-    [
-      'with e as (insert into live_outboxevent (id, scope_kind, scope_key, name, payload, actor, created_at, delivered_at) ' +
-        `values (gen_random_uuid(), 'host', '${hub}', '${name}', '{\\"e2e\\": \\"${TAG}\\"}', 'e2e', now(), now()) returning id)`,
-      'insert into base_eventdelivery (id, event_id, app_label, depth, status, attempts, next_attempt_at, last_error, delivered_at) ' +
-        `select gen_random_uuid(), e.id, '${app}', 0, 'dead', 8, now(), '${error}', null from e`,
-    ].join(' '),
-    hub,
-  );
-}
+const plant = (hub: string, error: string, event?: { name?: string; app?: string }): void => plantFailed(TAG, hub, error, event);
 
 test.beforeAll(cleanUp);
 test.afterAll(cleanUp);
@@ -108,7 +92,6 @@ async function homeActionCenter(page: Page): Promise<Locator> {
 }
 const rows = (page: Page) => shown(page).locator('[data-testid="failed-events-row"]');
 /** The id of the failed event of `a` planted with `error`: its row's key. */
-const failedId = (error: string): string => psql(`select id from base_eventdelivery where last_error = '${error}'`, 'a');
 
 async function signedIn(browser: Browser, viewport: { width: number; height: number }, next: string) {
   return hostPage(browser, A, { viewport, next });
@@ -167,8 +150,8 @@ for (const { label, ...viewport } of THREE_SIZES) {
       await expect(testid(page, 'system-release-loading')).toHaveCount(0);
 
       // Logs: the hub's last events between apps, searchable.
-      plantFailed('a', 'Conflict: no such device.', { name: 'base.device.renamed', app: 'flow' });
-      plantFailed('a', 'Conflict: Set up the issuer first.');
+      plant('a', 'Conflict: no such device.', { name: 'base.device.renamed', app: 'flow' });
+      plant('a', 'Conflict: Set up the issuer first.');
       await page.goto(`${A}/system#logs`);
       await expect(testid(page, 'tab-logs')).toHaveClass(/segment-button-checked/);
       // What happened is on the screen at every size, never pushed past its right edge: on a phone, under its row.
@@ -374,9 +357,9 @@ for (const { label, ...viewport } of THREE_SIZES) {
   test(`Failed events at ${width}`, async ({ browser }) => {
     const one = 'E2E one: Set up the issuer first.';
     const two = 'E2E two: no such sale.';
-    plantFailed('a', one);
-    plantFailed('a', two);
-    plantFailed('b', 'E2E of b: never seen in a.');
+    plant('a', one);
+    plant('a', two);
+    plant('b', 'E2E of b: never seen in a.');
     const { context, page } = await signedIn(browser, viewport, '/');
     try {
       // The action center says how many and leads to them (BASE-F10).
@@ -419,8 +402,8 @@ for (const { label, ...viewport } of THREE_SIZES) {
       ).toEqual(['discarded|Invoiced by hand.', 'pending|']);
 
       // Two more fail; «Resend all» asks, then sends them all back.
-      plantFailed('a', 'E2E three: printer off.');
-      plantFailed('a', 'E2E four: printer off.');
+      plant('a', 'E2E three: printer off.');
+      plant('a', 'E2E four: printer off.');
       await page.reload();
       await expect(rows(page)).toHaveCount(2);
       await testid(page, 'failed-events-retry-all').click();

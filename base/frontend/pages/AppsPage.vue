@@ -165,7 +165,9 @@ const columns = computed<DataTableColumn<AppRow>[]>(() => [
           key: 'requires',
           label: t('base.appsPage.columns.comesWith'),
           priority: 5,
-          format: (_, row) => comesWith(row, apps.value).join(', ') || '—',
+          cellType: 'tags',
+          tags: (row) => comesWith(row, apps.value),
+          format: () => '—',
         },
       ] satisfies DataTableColumn<AppRow>[])
     : []),

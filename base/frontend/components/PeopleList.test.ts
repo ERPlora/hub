@@ -75,8 +75,10 @@ describe('PeopleList', () => {
     await m.result(m.call, 'base.person.list', { people: PEOPLE, seats: SEATS });
     const rows = m.wrapper.findAll('[data-testid="people-row"]');
     expect(rows).toHaveLength(3);
-    expect(rows[0].text()).toContain('Olga Ruiz');
-    expect(rows[0].text()).toContain('Tú');
+    expect(rows[0].find('.user-avatar').text()).toBe('OR');
+    expect(rows[0].find('.data-table__identity-title').text()).toBe('Olga Ruiz');
+    expect(rows[0].find('[data-testid="people-you"]').text()).toBe('Tú');
+    expect(rows[1].find('[data-testid="people-you"]').exists()).toBe(false);
     expect(rows[0].text()).toContain('Propietario');
     expect(rows[1].find('[data-testid="people-access"]').text()).toBe('Cuenta + PIN + Placa');
     expect(rows[0].find('[data-testid="people-access"]').text()).toBe('Cuenta');

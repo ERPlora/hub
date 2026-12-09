@@ -109,7 +109,7 @@ const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
   },
   { key: 'registry', label: t('expense.list.registry'), cell: 'registry', priority: 5, minWidth: '4.5rem' },
   { key: 'number', label: t('expense.list.number'), cell: 'number', priority: 6, minWidth: '7rem', sortable: true },
-  { key: 'issue_date', label: t('expense.list.date'), cell: 'date', priority: 3, minWidth: '4.5rem', sortable: true },
+  { key: 'issue_date', label: t('expense.list.date'), cellType: 'date', format: () => '—', priority: 3, sortable: true },
   { key: 'base', label: t('expense.list.base'), cell: 'base', align: 'right', priority: 7, minWidth: '4.5rem' },
   { key: 'vat', label: t('expense.list.vat'), cell: 'vat', align: 'right', priority: 8, minWidth: '4.5rem' },
   { key: 'total', label: t('expense.list.total'), cell: 'total', align: 'right', priority: 1, minWidth: '5.5rem', sortable: true },
@@ -273,9 +273,6 @@ async function send(files: File[]): Promise<void> {
             class="expense-list__wrap"
             data-testid="expense-number"
           >{{ row.number || '—' }}</span>
-        </template>
-        <template #date="{ row }">
-          {{ formatDate(row.issue_date, locale) }}
         </template>
         <template #base="{ row }">
           <span

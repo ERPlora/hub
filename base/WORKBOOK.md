@@ -990,9 +990,10 @@ Estado: hecho
 Actor: administrador
 Pantalla: Apps
 Pasos:
-  1. En «Añadir apps», la columna «Viene con» nombra las apps que necesita cada una (por ejemplo, «Ventas / TPV»
-     viene con «Clientes», «Facturación» e «Impuestos», y «Facturación» con «Clientes» e «Impuestos», sin el TPV):
-     quien tiene una tiene también las que trae.
+  1. En «Añadir apps», la columna «Viene con» nombra las apps que necesita cada una, una etiqueta por app (por ejemplo,
+     «Ventas / TPV» viene con «Clientes», «Facturación» e «Impuestos», y «Facturación» con «Clientes» e «Impuestos»,
+     sin el TPV): quien tiene una tiene también las que trae. Si no caben todas, la última dice cuántas faltan («+2») y
+     se leen al pasar por encima; bajo la fila abierta están todas.
   2. Una app de pago que el negocio tiene porque la necesita otra que ha contratado dice en «Precio» «Incluida
      con» y el nombre de esa otra.
   3. Al pulsar «Activar» en una app que necesita otras que están desactivadas, antes pregunta y las nombra:
@@ -1647,8 +1648,9 @@ Pasos:
   1. Llega desde el aviso de los eventos caídos de la campana o pulsando la pestaña «Eventos caídos».
   2. Mientras carga, la tabla lo dice. Cada aviso es una fila, la más reciente primero, por páginas: Cuándo pasó,
      Evento (lo que pasó, en su idioma: «Se cobra una venta»), Apps (de qué app a cuál iba, por ejemplo, de «Ventas /
-     TPV» para «Facturación»; el propio Hub, «ERPlora»), Intentos, Último error y Nombre interno; lo que no cabe
-     espera bajo la fila, que se abre con su flecha. El motivo de un rechazo del negocio (por ejemplo, «Configura el
+     TPV» para «Facturación»; el propio Hub, «ERPlora»), Intentos, Último error (en una línea; uno
+     largo acaba en «…» y se lee entero al pasar por encima, al tocarlo o bajo la fila abierta) y Nombre interno; lo
+     que no cabe espera bajo la fila, que se abre con su flecha. El motivo de un rechazo del negocio (por ejemplo, «Configura el
      emisor…») se lee en su idioma; un fallo inesperado sale tal cual, con el nombre del error.
   3. En la fila, «Reenviar» y «Descartar». El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se
      cobra una venta»). Arriba, «Reenviar todos». Si la app a la que iba ya no está activa, el evento dice que no se
@@ -2532,8 +2534,8 @@ Estado: hecho
 Actor: propietario, administrador, encargado, empleado, gestoría
 Pantalla: Empleados · Personal
 Pasos:
-  1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (con «Tú» en la suya; en
-     una fila, un nombre que no cabe se corta y sale entero al pasar por encima), **Email** (solo para quien ve el
+  1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (sus iniciales y
+     su nombre, con «Tú» debajo en la suya; un nombre que no cabe sigue en otra línea), **Email** (solo para quien ve el
      contacto del equipo: propietario, administrador y encargado), **Rol** (la gestoría, la última), **Acceso** y
      **Estado**.
   2. **Acceso** dice cómo entra: «Cuenta» siempre, y «PIN» y «Placa» si los tiene (por ejemplo, «Cuenta + PIN +
