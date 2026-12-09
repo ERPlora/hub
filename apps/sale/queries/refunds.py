@@ -111,8 +111,7 @@ def refund_options(ctx: OperationContext, params: SaleRefIn) -> dict:
                 }
                 for line in sale.lines.order_by("position", "id")
             ],
-            # Only a sale still to refund has something that goes back with it.
-            "also_returned": also_returned(ctx, sale.id) if sale.status == Sale.Status.COMPLETED else [],
+            "also_returned": also_returned(ctx, sale.id),
         }
 
 
