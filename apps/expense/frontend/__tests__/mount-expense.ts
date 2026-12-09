@@ -21,6 +21,12 @@ export const ACCOUNTANT: SessionMe = withMenu('expense', {
   permissions: ['expense.view', 'expense.view_balance'],
 });
 
+/** Whoever also changes the settings of Expenses (an owner, an administrator or a manager). */
+export const SETTINGS_MANAGER: SessionMe = withMenu('expense', {
+  ...OWNER,
+  permissions: [...OWNER.permissions, 'expense.manage_settings'],
+});
+
 /** Whoever sees the expenses but not the balance. */
 export const VIEWER: SessionMe = withMenu('expense', {
   ...OWNER,

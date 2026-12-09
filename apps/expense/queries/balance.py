@@ -14,6 +14,7 @@ from live.operations import operation
 
 from apps.expense.models import Expense, ExpenseTaxLine
 from apps.expense.queries.expenses import VIEW_BALANCE
+from apps.expense.queries.reminders import unpaid_due
 from apps.expense.schemas import BalanceIn, BalanceOut, BreakdownOut
 from apps.invoice.revenue_periods import months_back
 from base.business import business_zone
@@ -169,7 +170,7 @@ def _by_supplier(issued: QuerySet[Expense]) -> list[dict]:
 
 def _upcoming() -> list[dict]:
     today = timezone.localdate(timezone=business_zone())
-    unpaid = _confirmed().filter(paid=False, due_date__isnull=False).order_by("due_date", "id")[:UPCOMING]
+    unpaid = unpaid_due().order_by("due_date", "id")[:UPCOMING]
     return [
         {
             "id": expense.pk,

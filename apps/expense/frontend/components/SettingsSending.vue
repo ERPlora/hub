@@ -1,0 +1,132 @@
+<script setup lang="ts">
+// «Sending to the accountant» (EXPENSE-F18): the switch, the emails it goes to and every month or quarter, painted from
+// the page's form; below, when the next listing goes and of which period, and how the last one ended.
+import { HubIcon } from '@erplora/ui/shell';
+import { IonCard, IonCardContent, IonItem, IonLabel, IonList, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
+import { computed } from 'vue';
+
+import { fieldError } from '../../../../base/frontend/lib/addresses';
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { dayLabel, emailsOf, periodLabel, type SettingsState } from '../lib/expenseSettings';
+import type { ExpenseSettings, SendEvery } from '../operations/settings';
+
+const props = defineProps<{ settings: SettingsState; data: ExpenseSettings }>();
+
+const { locale } = useBaseI18n();
+const form = computed(() => props.settings.form.value);
+const sendToError = computed(() => fieldError(props.settings.fieldErrors.value, 'send_to'));
+const next = computed(() => {
+  const next = props.data.next_send;
+  if (!next) return null;
+  return { on: dayLabel(next.on, locale.value), period: periodLabel(next.period_from, next.period_to, locale.value) };
+});
+const last = computed(() => {
+  const last = props.data.last_send;
+  return last ? { period: periodLabel(last.period_from, last.period_to, locale.value), ...emailsOf(last) } : null;
+});
+</script>
+
+<template>
+  <section
+    v-if="form"
+    class="settings-section"
+    data-testid="expense-settings-sending"
+  >
+    <h2 class="settings-section__heading">
+      <HubIcon name="ion:mail-outline" />
+      {{ $t('expense.settings.sending.heading') }}
+    </h2>
+    <ion-card class="settings-section__card">
+      <ion-card-content class="settings-section__content">
+        <ion-list lines="full">
+          <ion-item lines="full">
+            <ion-label>
+              <h2>{{ $t('expense.settings.sending.enabled') }}</h2>
+              <p>{{ $t('expense.settings.sending.enabledHint') }}</p>
+            </ion-label>
+            <ion-toggle
+              slot="end"
+              data-testid="expense-settings-send_enabled"
+              :checked="form.send_enabled"
+              :aria-label="$t('expense.settings.sending.enabled')"
+              @ion-change="settings.set('send_enabled', !!$event.detail.checked)"
+            />
+          </ion-item>
+        </ion-list>
+        <!-- Outside the list's items: an ion-item clips the outline's floating label, which sits on its top border. -->
+        <div class="settings-section__fields">
+          <ion-textarea
+            data-testid="expense-settings-send_to"
+            mode="md"
+            fill="outline"
+            label-placement="floating"
+            inputmode="email"
+            auto-grow
+            :rows="1"
+            :label="$t('expense.settings.sending.sendTo')"
+            :helper-text="$t('expense.settings.sending.sendToHint')"
+            :error-text="sendToError"
+            :class="{ 'ion-invalid ion-touched': sendToError }"
+            :value="form.send_to"
+            @ion-input="settings.set('send_to', String($event.detail.value ?? ''))"
+          />
+          <ion-select
+            data-testid="expense-settings-send_every"
+            mode="md"
+            fill="outline"
+            label-placement="floating"
+            interface="popover"
+            :label="$t('expense.settings.sending.every')"
+            :value="form.send_every"
+            @ion-change="settings.set('send_every', $event.detail.value as SendEvery)"
+          >
+            <ion-select-option value="month">
+              {{ $t('expense.settings.sending.month') }}
+            </ion-select-option>
+            <ion-select-option value="quarter">
+              {{ $t('expense.settings.sending.quarter') }}
+            </ion-select-option>
+          </ion-select>
+        </div>
+        <div
+          v-if="next || last"
+          class="settings-section__status"
+        >
+          <p
+            v-if="next"
+            data-testid="expense-settings-next"
+          >
+            <HubIcon name="ion:calendar-outline" />
+            <span>{{ $t('expense.settings.sending.next', next) }}</span>
+          </p>
+          <template v-if="last">
+            <p
+              v-if="last.sent"
+              data-testid="expense-settings-last"
+            >
+              <HubIcon name="ion:checkmark-circle-outline" />
+              <span>{{ $t('expense.settings.sending.last', { period: last.period, n: last.sent }) }}</span>
+            </p>
+            <p
+              v-if="last.going"
+              data-testid="expense-settings-going"
+            >
+              <HubIcon name="ion:time-outline" />
+              <span>{{ $t('expense.settings.sending.going', { n: last.going }) }}</span>
+            </p>
+            <p
+              v-for="email in last.failed"
+              :key="email.to_address"
+              data-testid="expense-settings-failed"
+            >
+              <HubIcon name="ion:alert-circle-outline" />
+              <span>{{ $t('expense.settings.sending.failed', { address: email.to_address, reason: $t(`expense.settings.sending.reasons.${email.failure || 'unavailable'}`) }) }}</span>
+            </p>
+          </template>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </section>
+</template>
+
+<style scoped src="./settings-section.css"></style>
