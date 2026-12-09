@@ -683,3 +683,7 @@ msgstr "No se pudo preparar el listado"
 
 msgid "It is not known whether it went"
 msgstr "No se sabe si salió"
+
+#: models.py
+msgid "marked paid"
+msgstr "marcado como pagado"

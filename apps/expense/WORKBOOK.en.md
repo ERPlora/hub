@@ -102,7 +102,7 @@ duplicate", and one whose reading found no invoice datum, "No invoice data". Tap
 after uploading a single document, its review opens by itself.
 
 ### Expense review
-<!-- from WORKBOOK.md sha256:9321c6fbdc3b -->
+<!-- from WORKBOOK.md sha256:b67bd38884ea -->
 The document on one side and the form on the other (on a phone, the document folded on top). Fields:
 Kind ("Invoice" or "Receipt"), Supplier (name and tax ID), Number, Date, one row per VAT rate (Base,
 Rate and VAT), Withholding (rate and amount), Total, Category, Payment ("Paid" or "Pending" and Due
@@ -112,7 +112,8 @@ document is being read, it is already in view and the data show in grey with "Th
 read"; when the reading ends, the form fills in by itself, without reloading. If the reading could not be done, the reason shows on top and the form stays empty to
 fill in by hand. If it may be a duplicate, the warning shows on top with the expenses it matches.
 Actions: "Confirm", "Discard" (only unconfirmed), "Mark as paid", "Read again" (if the assistant did not
-answer or the messages ran out) and opening the document.
+answer or the messages ran out) and opening the document. If the expense goes with a charge of the bank statement,
+"Payment seen in the statement" shows under the form with the charge's date and description.
 
 ### Suppliers
 <!-- from WORKBOOK.md sha256:76fb1fa5457f -->
@@ -362,7 +363,7 @@ shows under its field and nothing is saved.
 Involved: EXPENSE-F04, EXPENSE-F14
 
 ### EXPENSE-F09 Mark an expense as paid
-<!-- from WORKBOOK.md sha256:ad65b02c56ab -->
+<!-- from WORKBOOK.md sha256:d52473582090 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expenses, Expense review
@@ -370,8 +371,8 @@ Steps:
 1. In the list or in the review of a pending expense, tap the paid button.
 2. The expense becomes "Paid" and no longer counts as pending payment.
 In: an unpaid expense.
-Out: the paid expense; Expenses announces it (`expense.expense.paid`). Marking again one already paid
-changes nothing. To leave it pending again, the expense is corrected (EXPENSE-F08).
+Out: the paid expense; Expenses announces it (`expense.expense.paid`). An expense matched with a charge of the bank
+statement is already paid by itself (EXPENSE-F22). Marking again one already paid changes nothing. To leave it pending again, the expense is corrected (EXPENSE-F08).
 If it fails: an expense still being read: "This expense is still being read".
 Involved: EXPENSE-F08, EXPENSE-F12
 
@@ -600,7 +601,7 @@ If it fails: "The charges could not be loaded" with the reason and "Retry".
 Involved: EXPENSE-F20, EXPENSE-F23, EXPENSE-F24, EXPENSE-F25
 
 ### EXPENSE-F22 Match the charges with the expenses
-<!-- from WORKBOOK.md sha256:dfff46b80aa9 -->
+<!-- from WORKBOOK.md sha256:514b1099beaa -->
 Status: done
 Actor: the system
 Screen: none (it shows in Statements)
@@ -614,13 +615,15 @@ Steps:
    with the nearest date. The charges are matched from the oldest to the newest.
 In: the charges without invoice and the expenses.
 Out: the charges matched become "With invoice"; Expenses announces each one (`expense.charge.updated`).
-An expense discarded lets go of its charge, which looks again.
+Their expense becomes "Paid" if it was not yet, because the charge says the money went out already
+(`expense.expense.paid`), and its review shows the charge's date and description. An expense discarded lets go of its
+charge, which looks again.
 If it fails: nothing is matched twice; a charge that does not match stays "No invoice". An expense
 rejected with "Not this one" (EXPENSE-F25) never goes back to that charge.
 Involved: EXPENSE-F20, EXPENSE-F25
 
 ### EXPENSE-F23 Upload the invoice of a charge
-<!-- from WORKBOOK.md sha256:f95133e42fee -->
+<!-- from WORKBOOK.md sha256:937cd9c30a7e -->
 Status: done
 Actor: owner, administrator
 Screen: Statements
@@ -630,14 +633,14 @@ Steps:
    that expense.
 3. Review and confirm the expense as always (EXPENSE-F04).
 In: a charge without invoice and the document, of up to 25 MB.
-Out: the expense "Reading" tied to the charge; Expenses announces it (`expense.expense.uploaded` and
-`expense.charge.updated`). If the document was uploaded already, that expense is tied.
+Out: the expense "Reading" tied to the charge and "Paid", as in EXPENSE-F22; Expenses announces it
+(`expense.expense.uploaded` and `expense.charge.updated`). If the document was uploaded already, that expense is tied.
 If it fails: the same as EXPENSE-F01; if the document is that of an expense that already goes with
 another charge, "That invoice already goes with another charge" and it is not tied.
 Involved: EXPENSE-F01, EXPENSE-F04
 
 ### EXPENSE-F24 Mark that a charge needs no invoice
-<!-- from WORKBOOK.md sha256:e78d4cf6e859 -->
+<!-- from WORKBOOK.md sha256:cfe399c87aa5 -->
 Status: done
 Actor: owner, administrator
 Screen: Statements
@@ -647,12 +650,13 @@ Steps:
 2. To undo it, on that charge press the invoice-needed button: it goes back to "No invoice" and looks for
    a match.
 In: a charge.
-Out: the charge marked or unmarked; Expenses announces it (`expense.charge.updated`).
+Out: the charge marked or unmarked; Expenses announces it (`expense.charge.updated`). A charge that needs no invoice
+touches no expense.
 If it fails: a charge that no longer exists, "This charge no longer exists".
 Involved: EXPENSE-F21, EXPENSE-F22
 
 ### EXPENSE-F25 Let go of a wrongly matched expense
-<!-- from WORKBOOK.md sha256:1c64c096ab23 -->
+<!-- from WORKBOOK.md sha256:088059a095de -->
 Status: done
 Actor: owner, administrator
 Screen: Statements
@@ -661,13 +665,14 @@ Steps:
 2. The charge lets go of that expense, which is never offered to it again, and looks for another
    (EXPENSE-F22); if there is none, it stays "No invoice".
 In: a charge with an invoice.
-Out: the charge without that expense; the expense stays in Expenses; Expenses announces it
-(`expense.charge.updated`).
+Out: the charge without that expense; the expense stays in Expenses and goes back to "Pending" if the matching was
+what marked it as paid (one the person had marked stays "Paid"); Expenses announces it (`expense.charge.updated`
+and, if the payment changes, `expense.expense.updated`).
 If it fails: a charge that no longer exists, "This charge no longer exists".
 Involved: EXPENSE-F22
 
 ### EXPENSE-F26 Delete a statement
-<!-- from WORKBOOK.md sha256:900a5acbe84e -->
+<!-- from WORKBOOK.md sha256:d0bbf3c28acd -->
 Status: done
 Actor: owner, administrator
 Screen: Statements
@@ -676,8 +681,8 @@ Steps:
    shows.
 2. Press "Delete" ("Cancel" deletes nothing).
 In: a statement uploaded.
-Out: the statement and the charges it brought, deleted; their expenses stay in Expenses. Expenses
-announces it (`expense.statement.deleted`).
+Out: the statement and the charges it brought, deleted; their expenses stay in Expenses, and those its charges had
+marked as paid go back to "Pending". Expenses announces it (`expense.statement.deleted`).
 If it fails: a statement that no longer exists, "This statement no longer exists".
 Involved: EXPENSE-F20
 

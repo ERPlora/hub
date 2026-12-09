@@ -161,6 +161,15 @@ function setUnits(line: LineOption, typed: unknown): void {
   justify-content: space-between;
   gap: 0.75rem;
 }
+/* A long line name wraps beside its amount instead of widening the window past a phone's edge: Ionic keeps the
+   checkbox's label on one line. */
+.sale-refund-lines__main ion-checkbox {
+  min-width: 0;
+}
+.sale-refund-lines__main ion-checkbox::part(label) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .sale-refund-lines__amount {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

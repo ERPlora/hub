@@ -65,7 +65,7 @@ la caja la enseña en su propia línea.
 | `LiveAppConfig` | `kind = "app"`, icono `ion:wallet-outline`, categoría `people`, gratuita (`premium = False`) |
 | Verticales y tienda | `hair_salon` y `restaurant`, en la tienda |
 | `requires` | `sale` (la venta y su forma de pago), `cash_register` (el cajón) y `staff` (de quién es) |
-| Operaciones | 11 consultas (`queries/`) y 13 acciones (`services/`), todas con `ai=`; 22 rutas en `/api/tip/…` (sin ruta: `tip.sale.void` y `tip.sale.refund`, las reacciones a Ventas) |
+| Operaciones | 12 consultas (`queries/`) y 13 acciones (`services/`), todas con `ai=`; 22 rutas en `/api/tip/…` (sin ruta: `tip.sale.void` y `tip.sale.refund`, las reacciones a Ventas, y `tip.sale.returned`, lo que vuelve con una venta devuelta entera, que lee Ventas) |
 | Paso del cobro | `checkout = [CheckoutStep(key="tip", component="TipStep", permission="tip.add_tip")]` |
 | Eventos | 11, `tip.settings.updated`, `tip.tip.{added,adjusted,voided}`, `tip.declaration.added`, `tip.rule.{created,updated,deleted}`, `tip.pool.{settled,reopened}` y `tip.payout.paid` (`events.py`); reacciona a `sale.sale.voided` y `sale.sale.refunded` |
 | Tarea programada | ninguna |
