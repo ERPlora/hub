@@ -42,6 +42,7 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
 <template>
   <section class="system-log">
     <DataTable
+      testid="system-log"
       :title="t('base.system.log.heading')"
       :columns="columns"
       :rows="rows"
