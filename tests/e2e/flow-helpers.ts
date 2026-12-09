@@ -123,6 +123,14 @@ export async function stepsSaidAs(
   await capture(page, steps.shot);
 }
 
+/** The step `step` added to `editor`, which creates a task, with «Which data?» of its title open. */
+export async function whichDataOfATask(editor: Locator, step: string): Promise<void> {
+  await editor.locator('[data-testid=flow-editor-add-command]').click();
+  await editor.locator(`[data-testid=flow-step-action-${step}] input`).click();
+  await option(editor.page(), `flow-step-action-${step}`, 'task.task.create').click();
+  await editor.locator(`[data-testid=flow-step-param-${step}-title-insert]`).click();
+}
+
 /** «Which data?» of the title of a task the automation creates when `event` happens (`happens`: the words of its kind
  *  of start in the page's language), open on the page. */
 export async function whichDataOfATaskWhen(page: Page, happens: string, event: string): Promise<void> {
@@ -131,10 +139,7 @@ export async function whichDataOfATaskWhen(page: Page, happens: string, event: s
   await choose(page, 'flow-trigger-kind', happens);
   await editor.locator('[data-testid=flow-trigger-event] input').click();
   await page.locator(`[data-testid="flow-trigger-event-option-${event}"]`).click();
-  await editor.locator('[data-testid=flow-editor-add-command]').click();
-  await editor.locator('[data-testid=flow-step-action-s1] input').click();
-  await page.locator('[data-testid="flow-step-action-s1-option-task.task.create"]').click();
-  await editor.locator('[data-testid=flow-step-param-s1-title-insert]').click();
+  await whichDataOfATask(editor, 's1');
 }
 
 /** Narrows the list `table` by picking `text` in its filter `filter`, behind the list's filters button. */

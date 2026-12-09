@@ -5,10 +5,8 @@
 // document were both «Supplier». In English and in Spanish, at the three sizes. Nothing is saved.
 import { expect, type Page, test } from '@playwright/test';
 
-import { capture } from './captures';
-import { expectInWords, lookUp, newAutomationIn, option, withAppsOn } from './flow-helpers';
-import { horizontalOverflow } from './page-on-view';
-import { THREE_SIZES } from './screen';
+import { expectInWords, lookUp, newAutomationIn, whichDataOfATask, withAppsOn } from './flow-helpers';
+import { capturedFitting, THREE_SIZES } from './screen';
 
 const KEY = 'FIX-FLOW-DATA-NAMES-APART';
 const LANGUAGES = [
@@ -47,21 +45,16 @@ for (const language of LANGUAGES) {
         await editor.locator('[data-testid=flow-step-options-toggle-s1]').click();
         await editor.locator('[data-testid=flow-step-onerror-s1]').click();
         await lookUp(editor, 's2', { operation: 'expense.expense.get', said: language.read });
-        await editor.locator('[data-testid=flow-editor-add-command]').click();
-        await editor.locator('[data-testid=flow-step-action-s3] input').click();
-        await option(page, 'flow-step-action-s3', 'task.task.create').click();
+        await whichDataOfATask(editor, 's3');
 
-        await editor.locator('[data-testid=flow-step-param-s3-title-insert]').click();
         const names = await namesApart(page);
         for (const name of language.message) expect(names).toContain(`${language.sent} › ${name}`);
         for (const name of language.expense) expect(names.filter((said) => said.startsWith('2. ') && said.endsWith(` › ${name}`))).toHaveLength(1);
         await expectInWords(page, context);
 
         for (const datum of ['s2.supplier_name', 's1.origin']) {
-          const row = page.locator(`[data-testid="flow-picker-steps.${datum}"]`);
-          await row.scrollIntoViewIfNeeded();
-          expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
-          await capture(page, `${KEY}-${datum.replace('.', '-')}-${language.code}-${at}`);
+          await page.locator(`[data-testid="flow-picker-steps.${datum}"]`).scrollIntoViewIfNeeded();
+          await capturedFitting(page, `${KEY}-${datum.replace('.', '-')}-${language.code}-${at}`, at);
         }
 
         await page.locator('[data-testid="flow-picker-steps.s1.origin"]').click();
@@ -69,8 +62,7 @@ for (const language of LANGUAGES) {
         const pill = editor.locator('[data-testid^=flow-step-param-s3-title-pill-]');
         await expect(pill).toHaveText(`${language.sent} › ${language.message[0]}`);
         await pill.scrollIntoViewIfNeeded();
-        expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
-        await capture(page, `${KEY}-pill-${language.code}-${at}`);
+        await capturedFitting(page, `${KEY}-pill-${language.code}-${at}`, at);
       });
     });
   }
