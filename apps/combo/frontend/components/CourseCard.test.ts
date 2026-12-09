@@ -9,25 +9,11 @@ import { Combo, ConfirmDialog, StatusPill } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectAmountLeftWaitsForMoney, expectSaveWaitsForMoney } from '../../../../base/frontend/__tests__/save-waits-for-money';
+import { choice as option } from '../__tests__/menu-view';
 import { business, click, EMPLOYEE, ionValue, JAPANESE, type MountOptions, mountCombo, page, POLISH, settle } from '../__tests__/mount-combo';
-import type { GroupOut, OptionOut } from '../operations';
+import type { GroupOut } from '../operations';
 import BulkAddModal from './BulkAddModal.vue';
 import CourseCard from './CourseCard.vue';
-
-const option = (fields: Partial<OptionOut>): OptionOut => ({
-  id: 'o1',
-  group_id: 'g1',
-  product_id: 'p1',
-  product_name: 'Hake',
-  sku: 'HAK',
-  catalog_price: 1400,
-  price_delta: 0,
-  is_available: true,
-  always_on_menu: false,
-  sort_order: 0,
-  status: 'offered',
-  ...fields,
-});
 
 const COURSE: GroupOut = {
   id: 'g1',

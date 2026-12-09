@@ -7,6 +7,7 @@ import { Combo, type ComboOption } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { Business } from '../../../../base/frontend/operations/business';
+import { choice } from '../__tests__/menu-view';
 import { business, click, ionChecked, ionValue, mountCombo, page, POLISH, settle } from '../__tests__/mount-combo';
 import type { GroupOut } from '../operations';
 import BulkAddModal from './BulkAddModal.vue';
@@ -33,21 +34,7 @@ const COURSE: GroupOut = {
   max_choices: 1,
   allow_repeat: false,
   sort_order: 0,
-  options: [
-    {
-      id: 'o1',
-      group_id: 'g1',
-      product_id: 'p1',
-      product_name: 'Lentils',
-      sku: 'LEN',
-      catalog_price: 700,
-      price_delta: 0,
-      is_available: true,
-      always_on_menu: false,
-      sort_order: 0,
-      status: 'offered',
-    },
-  ],
+  options: [choice({ product_name: 'Lentils', sku: 'LEN', catalog_price: 700 })],
 };
 
 const PORTION = { unit: 'ud', pricing_unit: 'ud', price_quantity: '1.000' };

@@ -4,6 +4,7 @@
 import { untitledIconButtons } from '@erplora/ui/testing';
 import { describe, expect, it } from 'vitest';
 
+import { choice } from '../__tests__/menu-view';
 import { click, mountCombo } from '../__tests__/mount-combo';
 import type { OptionOut } from '../operations';
 import ChoiceToggles from './ChoiceToggles.vue';
@@ -11,21 +12,6 @@ import ChoiceToggles from './ChoiceToggles.vue';
 const [source] = Object.values(
   import.meta.glob('./ChoiceToggles.vue', { query: '?raw', import: 'default', eager: true }) as Record<string, string>,
 );
-
-const choice = (fields: Partial<OptionOut> = {}): OptionOut => ({
-  id: 'o1',
-  group_id: 'g1',
-  product_id: 'p1',
-  product_name: 'Beef steak',
-  sku: 'BEE',
-  catalog_price: 1800,
-  price_delta: 0,
-  is_available: true,
-  always_on_menu: false,
-  sort_order: 0,
-  status: 'offered',
-  ...fields,
-});
 
 async function setup(fields: Partial<OptionOut> = {}, options = {}) {
   const m = await mountCombo(ChoiceToggles, { props: { choice: choice(fields) }, ...options });
