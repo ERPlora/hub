@@ -32,13 +32,14 @@ export async function measureInOneFont(context: BrowserContext): Promise<void> {
 }
 
 /** Every text of the page that a person cannot read whole, once per box and text; inside the elements that match
- *  `whole`, also a text shortened with a title that gives it whole. */
-export function cutTexts(page: Page, whole = ''): Promise<CutText[]> {
-  return page.evaluate(scan, whole);
+ *  `whole`, also a text shortened with a title that gives it whole. With `within`, only the texts inside the first
+ *  element that matches it; none there fails. */
+export function cutTexts(page: Page, whole = '', within = ''): Promise<CutText[]> {
+  return page.evaluate(scan, { whole, within });
 }
 
 /** Runs in the page: it can only use what it declares. */
-function scan(whole: string): CutText[] {
+function scan({ whole, within }: { whole: string; within: string }): CutText[] {
   interface Edges {
     l: number;
     t: number;
@@ -222,6 +223,8 @@ function scan(whole: string): CutText[] {
       else if (node instanceof Element && node.shadowRoot) walk(node.shadowRoot);
     }
   };
-  walk(document.body);
+  const root = within ? document.querySelector(within) : document.body;
+  if (!root) throw new Error(`cutTexts: nothing on the page matches ${within}`);
+  walk(root);
   return [...found.values()];
 }
