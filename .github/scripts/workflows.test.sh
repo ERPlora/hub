@@ -284,12 +284,29 @@ bare_curls = [(name, job, step) for name, job, step in all_steps
               if "curl " in str(step.get("run", "")) and "--retry-all-errors" not in str(step.get("run", ""))]
 check("every curl of the workflows retries a passing error (--retry-all-errors)" + listed(bare_curls), not bare_curls)
 # GitHub limits anonymous clones from its shared runners and refuses them with a 403, which turned PRs red: every
-# clone goes through clone-repo.sh, which sends the job's token and retries a failed attempt; that token only reads.
+# clone goes through clone-repo.sh, which retries a failed attempt. A public repository goes as the job's token, which
+# only reads. ERPlora/saas is private and that token reads only this repository: it goes over SSH with its read-only
+# deploy key (the secret SAAS_READ_KEY), in a step of its own, whether the repository is public or private.
 bare_clones = [found for found in all_steps if "git clone" in str(found[2].get("run", ""))]
 check("no workflow runs git clone itself: clones go through clone-repo.sh" + listed(bare_clones), not bare_clones)
 clones = [found for found in all_steps if "clone-repo.sh" in str(found[2].get("run", ""))]
-anonymous = [found for found in clones if (found[2].get("env") or {}).get("GH_TOKEN") != "${{ github.token }}"]
-check("every clone goes as the job's token (GH_TOKEN: ${{ github.token }})" + listed(anonymous), bool(clones) and not anonymous)
+saas_clones = [found for found in clones if "clone-repo.sh ERPlora/saas " in str(found[2].get("run", ""))]
+keyless = [found for found in saas_clones if (found[2].get("env") or {}) != {"SSH_KEY": "${{ secrets.SAAS_READ_KEY }}"}
+           or str(found[2].get("run", "")).count("clone-repo.sh") != 1]
+check("every clone of ERPlora/saas goes alone in its step, with its deploy key and no token"
+      " (SSH_KEY: ${{ secrets.SAAS_READ_KEY }})" + listed(keyless), bool(saas_clones) and not keyless)
+anonymous = [found for found in clones if found not in saas_clones
+             and (found[2].get("env") or {}).get("GH_TOKEN") != "${{ github.token }}"]
+check("every other clone goes as the job's token (GH_TOKEN: ${{ github.token }})" + listed(anonymous),
+      len(clones) > len(saas_clones) and not anonymous)
+# The key reaches test.yml however it runs: from ci.yml (a push to a working branch and the merge queue) and from
+# deploy.yml (main and pre, before they deploy). Each caller passes that secret and no other.
+test_secrets = ((test.get("on") or test.get(True) or {}).get("workflow_call") or {}).get("secrets") or {}
+check("test.yml takes the deploy key of ERPlora/saas as the required secret SAAS_READ_KEY",
+      (test_secrets.get("SAAS_READ_KEY") or {}).get("required") is True)
+for caller, workflow in (("ci.yml", ci), ("deploy.yml", deploy)):
+    check(f"{caller} passes test.yml SAAS_READ_KEY and no other secret",
+          (workflow.get("jobs", {}).get("test") or {}).get("secrets") == {"SAAS_READ_KEY": "${{ secrets.SAAS_READ_KEY }}"})
 writers = [found for found in clones if found[1].get("permissions") != {"contents": "read"}]
 check("and that token only reads (the job's permissions: contents: read)" + listed(writers), not writers)
 setup_uv = [step for job in tjobs.values() for step in steps(job) if "astral-sh/setup-uv" in str(step.get("uses", ""))]
