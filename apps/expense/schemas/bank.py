@@ -7,7 +7,7 @@ from uuid import UUID
 from ninja import Field, Schema
 from pydantic import BeforeValidator
 
-from apps.expense.schemas import ExpenseUploadIn, PageIn, Status, money
+from apps.expense.schemas import ExpenseUploadIn, PageIn, Status, money, total
 
 ChargeStatus = Literal["missing", "matched", "not_needed"]
 #: The longest description a charge keeps: a bank's own runs to a few lines at most.
@@ -106,6 +106,18 @@ class CandidateOut(Schema):
 
 class CandidatesOut(Schema):
     rows: list[CandidateOut]
+
+
+class ChargeSummaryIn(Schema):
+    date_from: dt.date | None = Field(None, description="Charged on or after this day.")
+    date_to: dt.date | None = Field(None, description="Charged on or before this day.")
+
+
+class ChargeSummaryOut(Schema):
+    statements: int = Field(description="How many statements are uploaded: with none, there is nothing to tell.")
+    missing: int = Field(description="How many charges of the dates have no invoice and need one.")
+    missing_amount: int | None = total("What those charges add up to, in cents.")
+    difference: int | None = total("The charges of the dates less the totals of the expenses they go with, in cents.")
 
 
 class ChargeExpenseOut(Schema):

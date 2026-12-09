@@ -26,7 +26,10 @@
     },
     "stats": {
       "review": "Por revisar",
-      "noData": "Sin datos de factura"
+      "noData": "Sin datos de factura",
+      "missingCharges": "Cargos sin factura",
+      "missingChargesAmount": "{amount} en total",
+      "linkedDifference": "Diferencia en vinculados: {amount}"
     },
     "list": {
       "search": "Buscar gastos",

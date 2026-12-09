@@ -4,7 +4,7 @@ charge and a statement by their id, a charge's row."""
 
 from uuid import UUID
 
-from django.db.models import Case, CharField, DateField, F, QuerySet, Value, When
+from django.db.models import Case, CharField, Count, DateField, F, Q, QuerySet, Sum, Value, When
 from django.db.models.functions import Abs, Greatest, Lower
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -17,6 +17,8 @@ from apps.expense.schemas.bank import (
     CandidatesOut,
     ChargeListIn,
     ChargePage,
+    ChargeSummaryIn,
+    ChargeSummaryOut,
     StatementListIn,
     StatementPage,
 )
@@ -158,6 +160,29 @@ def candidates(ctx: OperationContext, params: CandidatesIn) -> dict:
         amount_gap=Abs(F("total") - charge.amount), day_gap=Greatest(F("issue_date") - day, day - F("issue_date"))
     ).order_by("amount_gap", F("day_gap").asc(nulls_last=True), "created_at", "id")
     return {"rows": list(closest[:CANDIDATES_MAX])}
+
+
+@operation(
+    "expense.charge.summary",
+    kind="query",
+    permission=VIEW_BANK,
+    input=ChargeSummaryIn,
+    output=ChargeSummaryOut,
+    expose_api=True,
+    ai=INTERNAL,
+)
+def charge_summary(ctx: OperationContext, params: ChargeSummaryIn) -> dict:
+    """How many charges of the dates have no invoice and what they add up to, and how far the charges of the dates are
+    from the totals of their expenses, which only a pair linked by hand leaves apart."""
+    dates = {"date__gte": params.date_from, "date__lte": params.date_to}
+    charges = BankCharge.objects.filter(**{field: day for field, day in dates.items() if day is not None})
+    missing = Q(no_invoice_needed=False, expense__isnull=True)
+    figures = charges.aggregate(
+        missing=Count("pk", filter=missing),
+        missing_amount=Sum("amount", filter=missing, default=0),
+        difference=Sum(F("amount") - F("expense__total"), filter=Q(expense__isnull=False), default=0),
+    )
+    return {"statements": BankStatement.objects.count(), **figures}
 
 
 def find_charge(charge_id: UUID, *, lock: bool = False) -> BankCharge:
