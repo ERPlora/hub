@@ -23,7 +23,7 @@ Para qué: abrir la caja, llevar la agenda del día (citas que llegan, se mueven
 6. APPOINTMENT-F28 — el aviso de la cita nueva.
 7. APPOINTMENT-F04 — la cita del jueves pasa a las 11:00 con otro profesional.
 8. APPOINTMENT-F22 — una nota en la cita: «trae foto del color»; después, el asistente le dice a Ana el teléfono de la clienta que tiene puesto la cita.
-9. APPOINTMENT-F16 — la hora de comer de Ana, bloqueada pidiéndoselo al asistente: su tarjeta dice de quién, el inicio y el fin.
+9. APPOINTMENT-F16 — la hora de comer de Ana, bloqueada desde un hueco libre de su columna, cada día hasta fin de mes; el viernes come más tarde y se cambia solo ese día. La reunión del equipo del lunes, pidiéndosela al asistente: su tarjeta dice de quién, el inicio y el fin.
 10. APPOINTMENT-F07 — llega la clienta de las 10:00: empieza el servicio.
 11. APPOINTMENT-F08 — la cita, completada.
 12. APPOINTMENT-F17, SALE-F26 — se cobra en el TPV desde la agenda.

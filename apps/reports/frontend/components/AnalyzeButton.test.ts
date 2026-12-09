@@ -105,7 +105,7 @@ describe('AnalyzeButton', () => {
   });
 
   it('a list without days sends no period nor days, the report keeps its own; without a title, its screen names it', async () => {
-    const m = await mount({ props: { title: '', filterColumns: [], listQuery: { operation: 'inventory.category.list', params: {} } } });
+    const m = await mount({ props: { title: '', filterColumns: [], listQuery: { operation: 'inventory.category.list', params: {} } }, path: '/inventory/categories' });
     expect(await analyzed(m)).toEqual([{ sources: [{ key: 'inventory.category.list', params: {}, shown: [] }] }]);
     const screen = await mount({ props: { title: '', filterColumns: [] }, path: '/inventory/categories', menu: MENU });
     expect(await analyzed(screen)).toMatchObject([{ sources: [{ name: 'Categorías' }] }]);
