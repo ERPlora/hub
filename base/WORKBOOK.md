@@ -3736,8 +3736,8 @@ INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 Estado: hecho
 Actor: cualquier persona del negocio que puede ver esa lista
 Pantalla: las listas de las apps (Ventas, Facturas, Clientes, Productos, Categorías, Caja, las bandejas de correo y de
-WhatsApp, Informes…) y las de la plataforma (en Empleados, Personal, Roles y Aprobaciones; en Sistema, los eventos
-caídos y el registro de eventos), en la barra de su tabla
+WhatsApp, Automatizaciones, Informes…) y las de la plataforma (en Empleados, Personal, Roles y Aprobaciones; en Sistema,
+los eventos caídos y el registro de eventos), en la barra de su tabla
 Pasos:
   1. En la lista, con la búsqueda, los filtros y el orden que quiera, pulsa **Descargar** (el icono de descarga; en el
      teléfono, dentro del menú «⋮» de la barra, «Acciones de la lista»).
@@ -3749,9 +3749,10 @@ Pasos:
      filtros, en el orden de la lista.
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
-  5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; la cabecera de
-     la tabla se repite en cada página y, con muchas columnas, la página va apaisada. Las cifras, los importes y las
-     fechas van como se escriben en su idioma.
+  5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; cada filtro dice
+     lo elegido como lo dice la lista (la persona o el cliente, por su nombre); la cabecera de la tabla se repite en cada
+     página y, con muchas columnas, la página va apaisada. Las cifras, los importes y las fechas van como se escriben en
+     su idioma.
   6. El **CSV** lleva la marca para que Excel lea bien los acentos, los importes en unidades de su moneda con punto
      decimal (12.50) y las fechas como `2026-12-08 10:30`, en el reloj del negocio.
   7. En una lista con su propia exportación, ese formato es el suyo, para quien puede exportarla: el Excel de Facturas es
@@ -3759,7 +3760,8 @@ Pasos:
      (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), el que su importación vuelve a leer, y el de Aprobaciones es el del
      registro (BASE-F85).
   8. El archivo se llama como la lista y el día («Ventas-2026-12-08.xlsx») y se guarda como cualquier descarga
-     (BASE-F112).
+     (BASE-F112). En una pantalla con pestañas, la lista es la de la pestaña, con su nombre encima de la tabla:
+     «Personal», «Roles» y «Aprobaciones» en Empleados; «Eventos caídos» y «Registro de eventos» en Sistema.
 Entra: la lista con su búsqueda, sus filtros y su orden, y el formato elegido.
 Sale: el archivo descargado. No cambia nada del negocio. Un texto que una hoja de cálculo ejecutaría como una fórmula
 («=…», «+…») sale como texto.
