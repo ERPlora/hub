@@ -12,6 +12,7 @@ Para qué: que tiques, cuentas, comandas y etiquetas salgan por la impresora que
 - Dos impresoras en la red del local, una en la barra y otra en la cocina (esta, una Iggual recién sacada de la caja,
   con su dirección de fábrica), y la app de ERPlora instalada en la tableta de la barra.
 - Para la segunda caja, otra impresora de tiques y otra tableta con la app de ERPlora en la terraza.
+- Un móvil de camarero que entra por el navegador, sin la app de ERPlora.
 
 ## Recorrido
 
@@ -29,3 +30,4 @@ Para qué: que tiques, cuentas, comandas y etiquetas salgan por la impresora que
 12. PRINTING-F16 — que el asistente reimprima el último tique.
 13. PRINTING-F14 — con la impresora apagada, un trabajo atascado.
 14. PRINTING-F22 — la tableta de la terraza cobra: su tique sale por su impresora y abre su cajón, no el de la barra.
+15. PRINTING-F26 — con el ajuste apagado, el móvil del camarero manda la comanda pero no imprime la cuenta ni el tique.

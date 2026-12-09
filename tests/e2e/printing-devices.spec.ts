@@ -3,7 +3,8 @@
 // device», with its printer), the list marks it as this device and the note says what it prints; the employee's
 // session takes the jobs only from that device (by the API, the device's side of /ws/print), never from another, and
 // once the owner retires it, not from it either, nor does its hello on /ws/print get in with the owner's session. In a
-// browser, which reaches no printer, Devices sets nothing up: it says why and where to get the app, and the queue keeps
+// browser, which reaches no printer, Devices sets nothing up: it says the browser prints through the device set up and
+// where to get the app, and the queue keeps
 // saying nobody prints it. The employee reads the page without setting anything up. Screenshots of the flow in the
 // three viewports. What is made here is deleted after it.
 // flow: PRINTING-F18
@@ -182,7 +183,7 @@ test('PRINTING-F18: only the device the owner set up takes the queue, with anybo
   await employee.context.close();
 });
 
-test('PRINTING-F18: in a browser, Devices sets nothing up to print: it says why and where to get the app', async ({ page, context }) => {
+test('PRINTING-F18: in a browser, Devices sets nothing up to print: it says it prints through the device set up and where to get the app', async ({ page, context }) => {
   await login(page, A, '/printing/devices');
   const created = await api<{ id: string }>(context, A, 'POST', '/printing/printers', {
     name: `${PRINTER} browser`,
@@ -195,7 +196,7 @@ test('PRINTING-F18: in a browser, Devices sets nothing up to print: it says why 
   await page.reload();
   await flowShots(page, 'PRINTING-F18-BROWSER', async () => {
     await devicesReady(page);
-    await expect(shown(page).locator('[data-testid=printing-devices-this]')).toContainText(/A browser cannot print|Un navegador no imprime/);
+    await expect(shown(page).locator('[data-testid=printing-devices-this]')).toContainText(/From a browser you print through the device set up here|Desde el navegador se imprime a través del dispositivo dado de alta/);
     await expect(shown(page).locator('[data-testid=printing-devices-add]')).toHaveCount(0);
   });
   const listed = await api<{ rows: Device[] }>(context, A, 'GET', '/printing/devices');

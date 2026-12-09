@@ -7,16 +7,15 @@
 import { FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
-import { IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonCheckbox, IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
-import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';
-import { colorOptions } from '../lib/colors';
 import { withApproval } from '../../../../base/frontend/lib/approval';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import type { GroupRow } from '../operations/groups';
+import ColorSelect from './ColorSelect.vue';
 
 const open = defineModel<boolean>('open', { default: false });
 
@@ -27,12 +26,6 @@ const create = useCommand('customer.group.create');
 const update = useCommand('customer.group.update');
 const pending = computed(() => create.pending.value || update.pending.value);
 const error = computed(() => create.error.value ?? update.error.value);
-const FIELDS = ['name', 'description', 'color', 'sort_order', 'is_active'];
-const errors = computed(() => refusalFields(error.value));
-const failure = computed(() => {
-  const message = refusalOutsideFields(error.value, FIELDS);
-  return message ? { message } : null;
-});
 
 const name = ref('');
 const description = ref('');
@@ -56,7 +49,7 @@ watch(
 );
 
 const title = computed(() => (props.group ? t('customer.groups.editTitle', { name: props.group.name }) : t('customer.groups.new')));
-const invalid = (key: string) => ({ 'ion-invalid': !!errors.value[key], 'ion-touched': !!errors.value[key] });
+const invalid = (reason: string | undefined) => ({ 'ion-invalid': !!reason, 'ion-touched': !!reason });
 
 async function save(): Promise<void> {
   const fields = {
@@ -87,76 +80,70 @@ const canDismiss = useUnsavedFormOnOpen('customer-group-form', () => ({ name: na
     testid="customer-group-form"
     :title="title"
     :pending="pending"
-    :error="failure"
+    :error="error"
     :submit-disabled="!name.trim()"
     @submit="save"
   >
-    <div class="customer-config-form">
-      <ion-input
-        v-model="name"
-        data-testid="customer-group-form-name"
-        :label="$t('customer.groups.name')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="100"
-        :error-text="errors.name"
-        :class="invalid('name')"
-      />
-      <ion-input
-        v-model="description"
-        data-testid="customer-group-form-description"
-        :label="$t('customer.groups.description')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="1000"
-        :error-text="errors.description"
-        :class="invalid('description')"
-      />
-      <ion-select
-        v-model="color"
-        data-testid="customer-group-form-color"
-        :label="$t('customer.groups.color')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        interface="popover"
-        :error-text="errors.color"
-        :class="invalid('color')"
-      >
-        <ion-select-option
-          v-for="option in colorOptions(group?.color ?? '')"
-          :key="option"
-          :value="option"
+    <template #default="{ fieldErrors }">
+      <div class="customer-config-form">
+        <ion-input
+          v-model="name"
+          data-testid="customer-group-form-name"
+          :label="$t('customer.groups.name')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :maxlength="100"
+          name="name"
+          :error-text="fieldErrors.name"
+          :class="invalid(fieldErrors.name)"
+        />
+        <ion-input
+          v-model="description"
+          data-testid="customer-group-form-description"
+          :label="$t('customer.groups.description')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :maxlength="1000"
+          name="description"
+          :error-text="fieldErrors.description"
+          :class="invalid(fieldErrors.description)"
+        />
+        <ColorSelect
+          v-model="color"
+          testid="customer-group-form-color"
+          :label="$t('customer.groups.color')"
+          :stored="group?.color ?? ''"
+          name="color"
+          :error-text="fieldErrors.color"
+        />
+        <ion-input
+          v-model="order"
+          data-testid="customer-group-form-order"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          :label="$t('customer.groups.order')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          name="sort_order"
+          :error-text="fieldErrors.sort_order"
+          :class="invalid(fieldErrors.sort_order)"
+        />
+        <ion-checkbox
+          v-if="group"
+          data-testid="customer-group-form-active"
+          label-placement="end"
+          justify="start"
+          :checked="active"
+          @ion-change="active = $event.detail.checked"
         >
-          {{ $te(`customer.colors.${option}`) ? $t(`customer.colors.${option}`) : option }}
-        </ion-select-option>
-      </ion-select>
-      <ion-input
-        v-model="order"
-        data-testid="customer-group-form-order"
-        type="number"
-        inputmode="numeric"
-        min="0"
-        :label="$t('customer.groups.order')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :error-text="errors.sort_order"
-        :class="invalid('sort_order')"
-      />
-      <ion-checkbox
-        v-if="group"
-        data-testid="customer-group-form-active"
-        label-placement="end"
-        justify="start"
-        :checked="active"
-        @ion-change="active = $event.detail.checked"
-      >
-        {{ $t('customer.groups.active') }}
-      </ion-checkbox>
-    </div>
+          {{ $t('customer.groups.active') }}
+        </ion-checkbox>
+      </div>
+    </template>
   </FormModal>
 </template>
 

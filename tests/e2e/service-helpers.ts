@@ -37,6 +37,14 @@ export async function noHorizontalScroll(page: Page, label: string): Promise<voi
     .toBeLessThanOrEqual(0);
 }
 
+/** The three sizes a change is seen at before it is delivered, and the tablet the hub is used on, in landscape. */
+export const REVIEW_SIZES = [
+  { label: '1440x900', width: 1440, height: 900 },
+  { label: '1180x820', width: 1180, height: 820 },
+  { label: '820x1180', width: 820, height: 1180 },
+  { label: '375x667', width: 375, height: 667 },
+] as const;
+
 /** `name` captured at each of `sizes` once `ready` has set the page there, with nothing scrolling sideways; back to
  *  1280×860 after. */
 export async function capturedAtSizes(

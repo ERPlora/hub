@@ -19,6 +19,7 @@ from apps.expense.schemas import (
     ExpenseRefIn,
     ExpenseUploadIn,
     FolderIn,
+    SettingsPatchIn,
     SupplierListIn,
     SupplierPatchIn,
     SupplierRefIn,
@@ -116,3 +117,13 @@ async def balance_breakdown(request, params: Query[BalanceIn]):
 @bind(router, "expense.folder.list", "/expense/folder")
 async def folder_list(request, params: Query[FolderIn]):
     return await run_operation(request, queries.folder.folder_list, params)
+
+
+@bind(router, "expense.settings.get", "/expense/settings")
+async def settings_get(request):
+    return await run_operation(request, queries.settings.get_settings)
+
+
+@bind(router, "expense.settings.update", "/expense/settings/update")
+async def settings_update(request, data: SettingsPatchIn):
+    return await run_operation(request, services.settings.update_settings, data)
