@@ -35,8 +35,14 @@ repositorio como texto y ningún cambio les es ajeno: los del tamaño de cada fi
 import-linter y de la complejidad cognitiva, con sus listas de excepciones, que solo encogen (`.file-size-allow`, las
 de `pyproject.toml` y `complexipy-snapshot.json`), y el que exige que cada módulo de Python que añade la rama traiga su
 test con su nombre, el mismo que se corre cuando el módulo cambia (abajo); no cuentan los ficheros solo movidos ni un
-`__init__.py` que solo importa. Los guardarraíles que necesitan una base de datos no corren aquí: sin ella se paran en
-un error en vez de en lo que comprueban, y los corre la CI. Después comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/main` (en `origin/main`, del commit
+`__init__.py` que solo importa. Con ellos pasa las pruebas que la CI elige para el cambio fuera de las carpetas de las
+apps, con su mismo selector (`scripts/affected_tests.py`) y sin lista propia: las que leen un fichero que toca el
+cambio (los WORKBOOK, los specs del e2e, `.file-size-allow`) y, cuando toca una app o algo que la CI no sabe acotar, las
+de la carpeta `tests/` que recorren todas las apps (la fila «Operaciones» de cada README, la ayuda publicada, las
+traducciones de los WORKBOOK…). Las de `base/` que recorren todas las apps, las del asistente y la tenencia, quedan para
+la CI: tardan más que el resto del comando. Ninguna prueba que necesite una base de datos corre aquí
+(`scripts/no_database.py` las deja fuera, por su marca o porque una fixture la abre): sin ella se paran en un error en
+vez de en lo que comprueban, y las corre la CI. Después comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/main` (en `origin/main`, del commit
 anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con lo no commiteado y los ficheros nuevos.
 
 - ESLint sobre sus ficheros TypeScript, JavaScript y Vue y, si toca alguno, la comprobación de tipos (`pnpm typecheck`)
@@ -50,9 +56,7 @@ anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con l
 - pytest sobre sus ficheros de prueba y sobre el `test_<módulo>.py` de cada módulo tocado (también
   `test_<paquete>_<módulo>.py`, para un módulo de un paquete como `services/`) en la carpeta `tests/` más cercana,
   contra el Postgres de `compose.yaml` y en una base de pruebas propia de cada checkout (`TEST_DB_NAME` la cambia). Un
-  `WORKBOOK.md` o su `WORKBOOK.en.md` corre el `test_workbook.py` de su app, si lo tiene, y las pruebas que leen todos
-  los WORKBOOK (la ayuda publicada, las traducciones, que solo guarden lo útil, los recorridos de QA y las tareas
-  programadas; la lista, en `scripts/checks.py`). Las pruebas de una carpeta con su propio `pyproject.toml`, como
+  `WORKBOOK.md` o su `WORKBOOK.en.md` corre el `test_workbook.py` de su app, si lo tiene. Las pruebas de una carpeta con su propio `pyproject.toml`, como
   `reports_runner/`, corren con `uv run --locked` en el entorno de esa carpeta, nunca en el del Hub.
 
 Corren todas, y cualquier rojo hace fallar el comando; su salida dice qué fichero incumple y por qué. La pasada completa
