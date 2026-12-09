@@ -307,18 +307,31 @@ def test_is_open_answers_with_a_stable_code(moment, code, opened):
     assert verdict.reason == ""
 
 
-def test_the_verdict_names_the_rule_and_the_spans_that_explain_it():
+def test_the_verdict_names_the_rule_and_every_span_of_the_day():
     calendar = Calendar(weekly=SPLIT_MONDAY)
     evening = is_open(calendar, at("2026-08-17T17:00"))
     assert (evening.source, evening.rule_id, evening.intervals) == (
         "weekly",
         SPLIT_MONDAY[0].id,
-        ["16:00–20:00"],
+        ["09:00–14:00", "16:00–20:00"],
     )
     gap = is_open(calendar, at("2026-08-17T15:00"))
     assert gap.intervals == ["09:00–14:00", "16:00–20:00"]
     nothing = is_open(calendar, at("2026-08-16T10:00"))
     assert (nothing.source, nothing.rule_id, nothing.intervals) == ("none", None, [])
+
+
+def test_open_at_lunch_on_a_split_day_still_gives_the_dinner_interval():
+    # Open every day 13:00–16:30 and 20:00–23:30: at 13:38 the day closes at 23:30, not at 16:30.
+    split_week = weekly(
+        *((day, False, [iv("13:00", "16:30"), iv("20:00", "23:30")]) for day in range(7))
+    )
+    lunch = is_open(Calendar(weekly=split_week), at("2026-12-09T13:38"))
+    assert (lunch.is_open, lunch.code, lunch.intervals) == (
+        True,
+        "open_interval",
+        ["13:00–16:30", "20:00–23:30"],
+    )
 
 
 def test_open_from_the_opening_and_closed_exactly_at_the_closing():
