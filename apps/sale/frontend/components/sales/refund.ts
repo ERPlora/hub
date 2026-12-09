@@ -121,7 +121,7 @@ export function sessionsLeft(lines: readonly LineOption[]): number {
 /** What goes back besides the sale's money: what other apps keep with the sale (a tip) when `amounts` give back all the
  *  money left and `picked` every voucher session left, so the sale is refunded whole; else nothing. */
 export function alsoReturned(sale: Pick<RefundOptionsOut, 'tenders' | 'lines' | 'also_returned'>, amounts: Amounts, picked: Picked): readonly AlsoReturned[] {
-  const money = sale.tenders.reduce((sum, tender) => sum + (amounts[tender.payment_id] || 0), 0);
+  const money = sale.tenders.reduce((sum, tender) => sum + (amounts[tender.payment_id] ?? 0), 0);
   const whole = money >= refundableTotal(sale.tenders) && sessionsPicked(sale.lines, picked) >= sessionsLeft(sale.lines);
   return whole ? sale.also_returned : [];
 }

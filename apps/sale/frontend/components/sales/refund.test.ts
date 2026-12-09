@@ -270,7 +270,9 @@ describe('alsoReturned: what other apps keep with the sale goes back only when t
     expect(alsoReturned(sale([voucherLine]), { p1: 100, p2: 50 }, {})).toEqual([]);
   });
 
-  it('what is not an amount counts as nothing', () => {
+  it('what is not an amount never makes it whole, not even on a tender with nothing left', () => {
     expect(alsoReturned(sale(), { p1: Number.NaN, p2: 50 }, {})).toEqual([]);
+    const spent = { tenders: [tender('p1', { remaining: 0 }), tender('p2', { remaining: 50 })], lines: [line('a')], also_returned: tip };
+    expect(alsoReturned(spent, { p1: Number.NaN, p2: 50 }, {})).toEqual([]);
   });
 });
