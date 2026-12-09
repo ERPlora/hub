@@ -22,7 +22,7 @@ from base.schemas.assistant import names
 from base.tests.card_values import writes
 
 #: The texts of the assistant's writes that take a record by words and whose card still says the words, not the record
-#: they find, by app. Only ever lower: an app that reads its own lowers its number here, and none comes in.
+#: they find, by app (hub#3364). Only ever lower: an app that reads its own lowers its number here, and none comes in.
 SAID_AS_SAID: dict[str, int] = {
     "appointment": 28,
     "cart_checkout": 8,

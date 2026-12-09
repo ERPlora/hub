@@ -1131,7 +1131,7 @@ que no tiene ningún papel: solo el sistema (`*`).
   tarjeta lleva el id encontrado, así que el «sí» vale solo para ella (hub#3355,
   `tests/test_assistant_said_records.py`). El producto y la categoría de `routing.set` y `routing.clear` y el plato
   de `ticket.create` dichos por su nombre aún salen como se dijeron: cuentan en el trinquete `SAID_AS_SAID` de
-  `base/tests/test_assistant_card_said_records.py`.
+  `base/tests/test_assistant_card_said_records.py` (hub#3364).
 - **Zona horaria**: la del hub (`base.business.business_zone`): día del número y horas del Historial.
 - **Millares**: los importes agrupan los millares también con cuatro cifras («1.234,56 €»; `formatMoney` de
   `@erplora/ui/components`, con `useGrouping: 'always'`, porque el CLDR del español espera a cinco: hub#655).
