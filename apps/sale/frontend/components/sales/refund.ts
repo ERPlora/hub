@@ -8,11 +8,13 @@
 //     earlier tender); a tender that cannot go back its own way still takes its share and asks where
 //     the money goes instead (`to_method_id`);
 //   - nothing marked proposes all that is left;
-//   - a line a voucher paid (SALE-F32) is worth 0: marking it gives its session back, also with no money.
+//   - a line a voucher paid (SALE-F32) is worth 0: marking it gives its session back, also with no money;
+//   - what another app keeps with the sale (its tip) goes back by itself, and is said, only when the refund leaves
+//     nothing to refund: all the money left and every voucher session.
 import { decimalMark } from '@erplora/ui/components';
 
 import { centsFromAmount, type Money, moneyDecimals } from '../../lib/format';
-import type { AllocationIn, LineOption, RefundLineIn, TenderOption } from '../../operations/refunds';
+import type { AllocationIn, AlsoReturned, LineOption, RefundLineIn, RefundOptionsOut, TenderOption } from '../../operations/refunds';
 
 /** Units picked per line, in thousandths of a unit (quantities carry up to 3 decimals). */
 export type Picked = Readonly<Record<string, number>>;
@@ -114,6 +116,14 @@ export function sessionsPicked(lines: readonly LineOption[], picked: Picked): nu
 /** The lines a voucher paid whose session has not come back yet. */
 export function sessionsLeft(lines: readonly LineOption[]): number {
   return lines.filter((line) => line.paid_by_voucher && milli(line.left) > 0).length;
+}
+
+/** What goes back besides the sale's money: what other apps keep with the sale (a tip) when `amounts` give back all the
+ *  money left and `picked` every voucher session left, so the sale is refunded whole; else nothing. */
+export function alsoReturned(sale: Pick<RefundOptionsOut, 'tenders' | 'lines' | 'also_returned'>, amounts: Amounts, picked: Picked): readonly AlsoReturned[] {
+  const money = sale.tenders.reduce((sum, tender) => sum + (amounts[tender.payment_id] || 0), 0);
+  const whole = money >= refundableTotal(sale.tenders) && sessionsPicked(sale.lines, picked) >= sessionsLeft(sale.lines);
+  return whole ? sale.also_returned : [];
 }
 
 /** Why it cannot be confirmed yet, or `null`. `sessions`: the voucher sessions marked to go back. */
