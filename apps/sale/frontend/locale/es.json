@@ -392,6 +392,7 @@
       "print": "Imprimir",
       "printFailed": "No se pudo imprimir",
       "queued": "Enviado a {printer}.",
+      "printElsewhere": "Este dispositivo no imprime la cuenta ni el tique: se imprimen en la caja principal.",
       "receipt": "Tique",
       "invoice": "Factura",
       "number": "Nº",

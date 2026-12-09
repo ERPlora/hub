@@ -64,8 +64,12 @@ const content = computed<Frame>(() =>
   props.editable ? { x: 0, y: 0, w: size.value.w + CELL, h: size.value.h + CELL } : tablesFrame(shown.value),
 );
 const tableIds = computed(() => props.tables.map((table) => table.id).join(' '));
-// While the plan is edited its scale holds: a move that changed the farthest table would zoom every table.
-const { fit } = useFloorFit(stage, content, () => (props.editable ? tableIds.value : content.value));
+// While the plan is edited its scale holds: a move that changed the farthest table would zoom every table. Only Service
+// goes compact to frame a crowded zone: «Edit plan» keeps the labels, out-of-service notes among them, and scrolls.
+const { fit } = useFloorFit(stage, content, {
+  refit: () => (props.editable ? tableIds.value : content.value),
+  compactable: () => !props.editable,
+});
 const painted = computed(() => ({ w: rounded(content.value.w * fit.value.spread), h: rounded(content.value.h * fit.value.spread) }));
 const t = useT();
 const views = useFloorViews(
@@ -229,6 +233,7 @@ const edgeClasses = computed(() => Object.fromEntries(EDGES.map((edge) => [`tabl
           :box="tile.box"
           :inactive-label="tile.inactive"
           :editing="editable"
+          :compact="fit.compact"
           :dragging="drag?.id === tile.table.id && drag.moved"
           :data-x="tile.table.position_x"
           :data-y="tile.table.position_y"

@@ -1021,7 +1021,10 @@
       "expense__expense__updated": "an expense changes",
       "expense__expense__uploaded": "an expense's document is uploaded",
       "expense__supplier__created": "a supplier is added",
-      "expense__supplier__updated": "a supplier changes"
+      "expense__supplier__updated": "a supplier changes",
+      "expense__period_email__failed": "the expenses email to the accountant does not go",
+      "expense__period_email__sent": "the expenses email to the accountant goes",
+      "expense__settings__updated": "the expenses settings change"
     },
     "actions": {
       "combo__option__get": "Read a choice of a set menu",
@@ -1385,6 +1388,7 @@
       "printing__settings__get": "Read the printing settings",
       "printing__settings__update": "Change the printing settings",
       "printing__device__coverage": "Check whether there is a device to print",
+      "printing__device__can_print_receipts": "Check whether this device prints the bill and the receipt",
       "printing__device__detail": "Read a device that prints",
       "printing__device__duties": "Read what each device prints",
       "printing__device__health": "Check whether the printer answers now",
@@ -1727,7 +1731,10 @@
       "expense__reading__retry": "Read an expense's document again",
       "expense__supplier__get": "Read a supplier",
       "expense__supplier__list": "Look for suppliers",
-      "expense__supplier__update": "Change a supplier"
+      "expense__supplier__update": "Change a supplier",
+      "expense__expense__count_due": "Count the expenses to pay",
+      "expense__settings__get": "Read the expenses settings",
+      "expense__settings__update": "Change the expenses settings"
     },
     "facts": {
       "created": "created",
@@ -2566,6 +2573,7 @@
       "print_error": "Print error",
       "print_pass": "Print pass",
       "print_logo": "Print the logo",
+      "any_device_prints_receipts": "Devices without their own printer print the bill and the receipt",
       "print_receipt_on_sale": "Print receipt on sale",
       "printed_at": "Printed at",
       "printer": "Printer",
@@ -2962,6 +2970,7 @@
       "voucher_expired": "Voucher expired",
       "wa_message_id": "WhatsApp message",
       "waiter": "Waiter",
+      "online": "Online order",
       "waiter_id": "Waiter",
       "waiter_name": "Waiter name",
       "waiting": "Waiting",
@@ -2996,7 +3005,6 @@
       "start_date_label": "Start date, as text",
       "start_time_label": "Start time, as text",
       "date_label": "Date, as text",
-      "status_label": "Status, as text",
       "source_label": "Source, as text",
       "time_label": "Time, as text",
       "previous_staff_id": "Previous professional",
@@ -3290,7 +3298,20 @@
       "vat_due": "VAT to pay",
       "vat_input": "Input VAT",
       "vat_output": "Output VAT",
-      "vat_to_offset": "VAT to offset"
+      "vat_to_offset": "VAT to offset",
+      "due": "Due now",
+      "last_send": "Last sending",
+      "next_send": "Next sending",
+      "on": "On",
+      "period_from": "Period from",
+      "period_to": "Period to",
+      "remind_days": "Days before the due date",
+      "remind_enabled": "Remind of the expenses to pay",
+      "send_enabled": "Send to the accountant",
+      "send_every": "Send every",
+      "send_to": "Recipient emails",
+      "failure": "Reason",
+      "to_address": "To"
     },
     "fieldsOf": {
       "email_inbox__conversation": {
@@ -3762,6 +3783,10 @@
       "view": {
         "important": "Important",
         "other": "Other"
+      },
+      "send_every": {
+        "month": "Every month",
+        "quarter": "Every quarter"
       }
     },
     "statuses": {

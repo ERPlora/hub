@@ -4,7 +4,7 @@
 // device marked, and one the plan's cap of devices signed out, with why it prints nothing), Printers, Last seen and
 // Set up by — and what the device the page runs on does. Inside the ERPlora app, whoever sets up the printers sets
 // this device up («Print from this device»); a browser reaches no printer (`PrintHost` drains nothing there), so it
-// is never offered and the note says where to get the app. From either, they edit any device and retire one after
+// is never offered and the note says that it prints through the device set up and where to get the app. From either, they edit any device and retire one after
 // asking; everybody else reads. A device's own id is never shown: the server marks this one.
 import { DataTable, type DataTableAction, type DataTableColumn, EmptyState, InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
@@ -147,7 +147,7 @@ function onAction({ actionId, row }: { actionId: string; row: DeviceOut }): void
       <template v-else>
         <InlineFeedback
           v-if="list.status.value !== 'loading' && !tableError && !printsHere"
-          tone="warning"
+          tone="info"
           data-testid="printing-devices-this"
         >
           <div class="settings-card__field">

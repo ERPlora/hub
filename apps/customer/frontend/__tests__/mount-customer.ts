@@ -1,11 +1,11 @@
 // Test helper of the customer app's pages and components: `mountInShell` with the customer catalogues over base's,
 // its list page and its people.
 import type { SessionMe } from '@erplora/ui/shell';
-import type { Component } from 'vue';
+import { type Component, defineComponent, h, ref } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 import type { ApiCall } from '../../../../packages/ui/src/sdk/__tests__/live-harness';
-import { mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { flush, mountInShell, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -73,6 +73,29 @@ export async function mountCustomer(component: Component, options: MountOptions 
     provide: options.provide,
   });
   return { ...mounted, result: mounted.resultOn };
+}
+
+/** A control of these tests' windows, as Ionic Vue sets it. */
+export type Control = HTMLElement & { value?: unknown; disabled?: boolean; errorText?: string; checked?: boolean };
+
+/** A FormModal window of these tests with `props`, open in a host that follows its `open`: its controls by test id,
+ *  typing as Ionic does and pressing its `<testid>-submit`. */
+export async function mountWindow(component: Component, props: Record<string, unknown>, options: { testid: string; locale?: 'en' | 'es' }) {
+  const open = ref(true);
+  const Host = defineComponent({ setup: () => () => h(component, { ...props, open: open.value, 'onUpdate:open': (v: boolean) => (open.value = v) }) });
+  const m = await mountCustomer(Host, { attachTo: document.body, locale: options.locale });
+  await flush();
+  const el = (id: string) => document.querySelector(`[data-testid="${id}"]`) as Control;
+  async function type(id: string, value: string) {
+    el(id).value = value;
+    el(id).dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
+    await flush();
+  }
+  async function save() {
+    el(`${options.testid}-submit`).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await flush();
+  }
+  return { ...m, open, el, type, save };
 }
 
 export * from '../../../../base/frontend/__tests__/mount-in-shell';

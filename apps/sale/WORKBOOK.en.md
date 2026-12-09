@@ -280,7 +280,7 @@ settings…"; error: "Could not load settings." with "Retry"; without permission
 by its address, "No access" (BASE-F118).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:ac80db76729d -->
+<!-- from WORKBOOK.md sha256:8ce67707c4fb -->
 
 | State | What the person sees |
 |---|---|
@@ -291,7 +291,7 @@ by its address, "No access" (BASE-F118).
 | No connection (Sell) | What is tapped and does not reach the server (an article, "Charge" with the order still to send, a change to the check) does nothing and says so: "Could not connect to the server. Check your connection and try again in a few seconds.". Once the connection is back, the check is as it was. |
 | App inactive (`app_inactive`) | "This app is not active in this business". |
 | Speaking (Sell) | The microphone key, red, changes to the stop icon and is called "Stop"; "Listening…" shows underneath. A notice says what fails: no voice, "Nothing was heard. Try again closer to the microphone."; with the microphone denied, "Microphone access is blocked. Allow it in your browser to speak."; if the recognition fails, "The audio could not be transcribed. Try again."; offline, "No connection: talking to the assistant needs the internet.". In the installed app the key does not show. |
-| No permission | What they cannot do does not show; if it arrives through another door, "You do not have permission". What a manager can approve with their PIN (voiding and refunding a sale, voiding a sent line, deleting a check with something ordered, the open price and discounts above the maximum) does show and, when pressed, asks "An approval is needed". |
+| No permission | What they cannot do does not show: without the permission to charge, the foot of the check has no "Charge" and its lines are not marked to charge them apart, and the check is built, sent to the kitchen and parked for someone else to charge; if their role changes with **Sell** open, "Charge" goes at once. If it arrives through another door, the notice names the permission by what its switch in the role says, "You don't have permission to “Take payments”.", with no "Retry". What a manager can approve with their PIN (voiding and refunding a sale, voiding a sent line, deleting a check with something ordered, the open price and discounts above the maximum) does show and, when pressed, asks "An approval is needed". |
 
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:8bbcfe6718c8 -->
@@ -956,7 +956,7 @@ Through the assistant: its confirmation card says the check (a table's, by its t
 Involved: KITCHEN-F05, KITCHEN-F18, KITCHEN-F19, KITCHEN-F20, KITCHEN-F29, BASE-F84, BASE-F97
 
 ### SALE-F21 Print the bill for the table (pre-bill)
-<!-- from WORKBOOK.md sha256:81e5316a2d06 -->
+<!-- from WORKBOOK.md sha256:8eaf2c5c34f9 -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -973,7 +973,9 @@ Steps:
 3. Press the printer at the top: with **Printing** and an active ticket printer, the bill comes out on
    it and "Sent to Bar." is read; if not, it goes through the device's print
    dialog with the bill alone: the browser's or, in the installed app, its print screen (the system's
-   dialog, with the printer or "Save as PDF").
+   dialog, with the printer or "Save as PDF"). With "Devices without their own printer can print the bill and the receipt"
+   off in **Printing → Settings**, on a device without a receipt printer of its own there is no printer to press:
+   the window says "This device does not print the bill or the receipt: they are printed at the main till.".
 In: the open check and its total worked out by the server.
 Out: a paper with no fiscal number; it uses up no numbering and creates no sale. Each press, one bill. Printing it
 leaves the check marked as requested, whether it comes out on the receipt printer or through the device's dialog,
@@ -989,7 +991,7 @@ when the bill cannot be worked out. If it does not print, "Bill could not be pri
 not open its print screen, the notice says why after a colon: "…: this version of the ERPlora app cannot print; update it", "…: the device's print
 service did not open", "…: the document is empty or too large to print" or "…: this app is linked to
 another business".
-Involved: PRINTING-F09, TABLE-F34, INVOICE-F21, BASE-F97
+Involved: PRINTING-F09, PRINTING-F26, TABLE-F34, INVOICE-F21, BASE-F97
 
 ### SALE-F22 Charge only part of the check
 <!-- from WORKBOOK.md sha256:f6b48edff776 -->
@@ -1205,7 +1207,7 @@ be read, "Unavailable".
 Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:7407348f74fa -->
+<!-- from WORKBOOK.md sha256:01f0693abf9d -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
@@ -1236,7 +1238,10 @@ Steps:
    ticket printer, the paper comes out on it and "Sent to Bar." is read; if not (or
    with its fiscal document pending), it goes through the device's print dialog with the paper alone: the
    browser's or, in the installed app, its print screen (the system's dialog, with the printer or "Save
-   as PDF"). Every print from
+   as PDF"). With "Devices without their own printer can print the bill and the receipt" off in
+   **Printing → Settings**, on a device without a receipt printer of its own the footer has no printer and the row
+   does not offer "Reprint": the window says "This device does not print the bill or the receipt: they are printed at the main till."
+   Every print from
    **Sales** comes out with "DUPLICATE", also with its QRs; only the first paper right after
    charging is the original (and it is a copy if it already came out on the printer when charging).
 4. **Document pending**: in the list, a sale with some fiscal document pending (its own, the corrective
@@ -1264,7 +1269,7 @@ cannot be read, "Its VeriFactu record could not be read, and its paper never pri
 takes it but no device that is on prints its queue (none set up with it, or the one that has it, off), the ticket
 waits in that queue: the assistant says it waits in that printer's queue and will come out when a device set up to
 print it does, never that it has reprinted it.
-Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
+Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, PRINTING-F26, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Void a charged sale
 <!-- from WORKBOOK.md sha256:1007229282e0 -->

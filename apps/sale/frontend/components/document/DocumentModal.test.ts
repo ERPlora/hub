@@ -5,11 +5,13 @@
 // the first paper after charging). «Print» asks the printing queue first (PRINTING-F08): queued, a toast
 // names the printer; not queued (Printing off, no receipt printer, a fiscal document pending) or not
 // reachable, the device prints the screen's paper (`printPaper`; inside the installed app, its print screen,
-// hub#455); a failure says «Could not print», with the app's reason when it gives one.
+// hub#455); a failure says «Could not print», with the app's reason when it gives one. On a device Printing leaves the
+// bill and the receipt off (PRINTING-F26) there is no print button but a note, and Printing's refusal is said as it is.
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { flush, type MountOptions, mountSale } from '../../__tests__/mount-sale';
+import { AT_THE_MAIN_TILL, RECEIPTS_HERE, REFUSED_HERE, withPrinting } from '../../__tests__/main-till';
 import { PrintRefused } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import { LETTERHEAD, saleOut, SETTINGS } from './__tests__/fixtures';
@@ -175,5 +177,27 @@ describe('DocumentModal', () => {
     const rule = /ion-modal\.sale-doc-modal\s*\{([^}]*)\}/.exec(source)?.[1] ?? '';
     expect(rule).toMatch(/--height:\s*min\(720px,\s*100%\);/);
     expect(rule).not.toMatch(/\d+[ds]?vh/);
+  });
+
+  it('on a device that is not the main till, no print button: a note says the bill and the receipt print there', async () => {
+    const s = await setup({}, { session: withPrinting(), locale: 'es' });
+    await s.load();
+    expect(s.printButton().exists()).toBe(true);
+    expect(s.find('sale-document-print-elsewhere').exists()).toBe(false);
+    await s.result(RECEIPTS_HERE, { allowed: false });
+    expect(s.printButton().exists()).toBe(false);
+    expect(s.find('sale-document-print-elsewhere').text()).toBe(
+      'Este dispositivo no imprime la cuenta ni el tique: se imprimen en la caja principal.',
+    );
+  });
+
+  it('a print Printing refuses on this device says why and the device prints nothing', async () => {
+    const s = await setup({}, { session: withPrinting() });
+    await s.load();
+    s.answer(409, REFUSED_HERE);
+    await s.printButton().trigger('click');
+    await flush();
+    expect(printPaper).not.toHaveBeenCalled();
+    expect(toastError).toHaveBeenCalledExactlyOnceWith(AT_THE_MAIN_TILL);
   });
 });

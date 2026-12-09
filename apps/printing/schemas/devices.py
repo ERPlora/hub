@@ -127,3 +127,10 @@ class DeviceDutyOut(Schema):
 
 class DeviceDutiesOut(Schema):
     duties: list[DeviceDutyOut] = Field(description="A line per device that prints.")
+
+
+class ReceiptsHereOut(Schema):
+    allowed: bool = Field(
+        description="The device asking may print the bill and the receipt: always while the settings let any device, "
+        "else only one set up with an active receipt printer of its own."
+    )

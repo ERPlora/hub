@@ -10,14 +10,17 @@
 // TABLE-F34); a failure says so, with the app's reason when it gives one. Its amounts
 // are the business's money: no paper is painted or printed before the business says it, and a failure to read it
 // says so like the others (hub#936). It values the check while it is mounted: the page mounts it only while the bill
-// is open.
-import { formatDateTime } from '@erplora/ui/components';
+// is open. On a device Printing leaves the bill and the receipt off (PRINTING-F26) the bill shows with no printer to
+// press and a note that it prints at the main till; Printing's refusal, if a print still gets there, is said as it is.
+import { formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
+import { HubIcon, toastError } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonModal, IonSpinner, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, shallowRef, useTemplateRef } from 'vue';
 
 import { useLocale, useT } from '../../composables/useT';
+import { leftToTheMainTill, useReceiptsHere } from '../../composables/useReceiptsHere';
+import { queuedForPrinting } from '../../lib/print-queue';
 import { taxRow } from '../../lib/breakdown';
 import { dishLabel } from '../../lib/comboChoice';
 import { formatMoney, quantityWithUnit, useBusinessMoney } from '../../lib/format';
@@ -33,6 +36,7 @@ const t = useT();
 const locale = useLocale();
 const businessMoney = useBusinessMoney();
 const paper = useTemplateRef<HTMLElement>('paper');
+const receiptsHere = useReceiptsHere();
 
 const { data: valued, error, refresh } = useLive('sale.checkout.preview', () => ({ order_id: props.order.id }));
 const { data: letterhead, error: letterheadError } = useLive('sale.letterhead.get', {});
@@ -76,12 +80,13 @@ async function print(): Promise<void> {
   if (!element || sending.value) return;
   sending.value = true;
   try {
-    if (await queued()) return;
+    const send = () => queue.run({ order_id: props.order.id });
+    if (await queuedForPrinting(send, (printer) => t('sale.document.queued', { printer }))) return;
     // Not queued: the device prints the screen's paper (inside the app, its print screen, hub#455).
     await printPaper(element, { title: t('sale.pos.prebillTitle') });
     await noted();
   } catch (failure) {
-    toastError(withReason(t('sale.pos.prebillPrintFailed'), printRefusal(failure, t)));
+    toastError(leftToTheMainTill(failure) ? failure.message : withReason(t('sale.pos.prebillPrintFailed'), printRefusal(failure, t)));
   } finally {
     sending.value = false;
   }
@@ -93,19 +98,6 @@ async function noted(): Promise<void> {
     await note.run({ order_id: props.order.id });
   } catch {
     // Not noted (out of reach, or the check closed meanwhile): the table is marked when the bill is printed again.
-  }
-}
-
-/** Asks the printing queue; `true` when a printer took the bill (a toast names it). */
-async function queued(): Promise<boolean> {
-  try {
-    const sent = await queue.run({ order_id: props.order.id });
-    if (!sent.queued) return false;
-    toastSuccess(t('sale.document.queued', { printer: sent.printer ?? '' }));
-    return true;
-  } catch {
-    // The queue could not be asked: the screen's paper still prints.
-    return false;
   }
 }
 </script>
@@ -125,6 +117,7 @@ async function queued(): Promise<boolean> {
         </ion-title>
         <ion-buttons slot="end">
           <ion-button
+            v-if="receiptsHere"
             data-testid="pos-prebill-print"
             :aria-label="$t('sale.pos.print')"
             :title="$t('sale.pos.print')"
@@ -151,6 +144,14 @@ async function queued(): Promise<boolean> {
       </ion-toolbar>
     </ion-header>
     <ion-content class="ion-padding pos-prebill__body">
+      <InlineFeedback
+        v-if="!receiptsHere"
+        tone="info"
+        icon="information-circle-outline"
+        data-testid="pos-prebill-print-elsewhere"
+      >
+        {{ $t('sale.document.printElsewhere') }}
+      </InlineFeedback>
       <div
         v-if="failed"
         class="pos-prebill__state"

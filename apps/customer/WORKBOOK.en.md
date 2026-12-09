@@ -219,7 +219,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 "Done": server and pages with their tests (of the pages and end to end in Chrome).
 
 ### CUSTOMER-F01 Add a card
-<!-- from WORKBOOK.md sha256:033ae5916566 -->
+<!-- from WORKBOOK.md sha256:7e1973450b8b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Customers
@@ -239,7 +239,8 @@ March.
 Out: the new card, active and with no consent of any kind (CUSTOMER-F14), and the card-created notice
 (`customer.customer.created`), which WhatsApp listens to so as to join to the card the conversations
 that number already had.
-If it fails: the reason shows under its field and what was typed is kept. A malformed email: "Enter a
+If it fails: the reason shows under its field and what was typed is kept; it goes as soon as that field is
+corrected, and comes back if the next try is refused too. A malformed email: "Enter a
 valid email.". A phone that is not a number of its country: "This is not a valid phone number of its
 country: check the digits or write it with its international prefix (+44…).". A country that does not
 exist: "Choose a country from the list.". A day that does not exist in "Birthday" or "Anniversary" (a 31st of
@@ -827,7 +828,7 @@ none.
 Involved: WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F37, APPOINTMENT-F18
 
 ### CUSTOMER-F27 Create, change and delete customer groups
-<!-- from WORKBOOK.md sha256:df79810b1c0f -->
+<!-- from WORKBOOK.md sha256:92797115233f -->
 Status: done
 Actor: owner, administrator, manager (deleting: owner and administrator); an employee does not open
 Groups: by its address, "No access" (BASE-F118)
@@ -849,11 +850,11 @@ If it fails: a name already used by another active group (ignoring case and the 
 "There is already a group with that name. Choose another name." under "Name"; an inactive group frees its
 name, and reactivating it with a name another one already has is rejected all the same. If "Cancel" is
 tapped in "An approval is needed", the form stays open with what was typed and says "This needs a
-manager's approval.".
+manager's approval.". A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 Involved: BASE-F84
 
 ### CUSTOMER-F28 Create, change and delete customer tags
-<!-- from WORKBOOK.md sha256:afcb75d7f968 -->
+<!-- from WORKBOOK.md sha256:57794493091a -->
 Status: done
 Actor: owner, administrator, manager (deleting: owner and administrator); an employee does not open
 Tags: by its address, "No access" (BASE-F118)
@@ -868,10 +869,11 @@ Out: the tag, which is assigned from each card (CUSTOMER-F06), and its notice (`
 `.updated`, `.deleted`). Deleting it removes it from all its cards.
 If it fails: "There is already a tag with that name. Choose another name." under "Name"; "Cancel" in
 "An approval is needed": "This needs a manager's approval." and nothing is saved.
+A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 Involved: BASE-F84
 
 ### CUSTOMER-F29 Define the card's custom fields
-<!-- from WORKBOOK.md sha256:acc7f606c83a -->
+<!-- from WORKBOOK.md sha256:98a79176a815 -->
 Status: done
 Actor: owner, administrator, manager; an employee does not open Fields: by its address, "No access" (BASE-F118)
 Screen: Fields
@@ -893,6 +895,7 @@ If it fails: "There is already a field with that name. Choose another name." und
 field without options: "Add at least one option."; changing the type of a field with values: "This field
 already has values on some cards: its type cannot change."; "Cancel" in "An approval is needed": "This
 needs a manager's approval." and nothing changes.
+A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 Involved: BASE-F84
 
 ### CUSTOMER-F30 Give a customer's card to other apps
