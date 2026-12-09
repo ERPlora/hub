@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CatalogOut } from '../operations/catalog';
 import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from './internal-codes';
-import { whatsappReceived } from './mount-flow';
+import { saleCharged, whatsappReceived } from './mount-flow';
 
 const CATALOG = {
   off_apps: [],
@@ -76,6 +76,21 @@ describe('internal codes on a screen of Automations', () => {
     expect(internalCodesIn('No arrancaría: Dirección igual a inbound; Origen distinto de live', names)).toEqual(['inbound', 'live']);
     expect(internalCodesIn('Prioridad uno de Alta, high', names)).toEqual(['high']);
     expect(internalCodesIn('Direction equal to From the customer · Source equal to Live · Live chat', names)).toEqual([]);
+  });
+
+  // hub#3340: «Which data?» says beside each datum the value a real event brought.
+  it('finds the example of a datum said as it is kept, also a name the app says in another language', () => {
+    const names = catalogNames({ ...CATALOG, events: [saleCharged('es')] });
+    expect(internalCodesIn('Tipo de documento\np. ej. invoice', names)).toEqual(['invoice']);
+    expect(internalCodesIn('Document type e.g. ticket', names)).toEqual(['ticket']);
+    expect(internalCodesIn('Nombre de la forma de pago\np. ej. Card', names)).toEqual(['Card']);
+    expect(internalCodesIn('Tipo de documento\np. ej. Tique\nNombre de la forma de pago\np. ej. Tarjeta\nCliente\np. ej. Ticket Point SL', names)).toEqual([]);
+  });
+
+  it('lets through a value that is its own word, and a list of one inside a sentence', () => {
+    const names = catalogNames({ ...CATALOG, events: [saleCharged('en'), { name: 'a.b.c', choices: { app: [{ value: 'tip', label: 'Tips' }] } }] });
+    expect(internalCodesIn('Payment method name e.g. Card · A tip for the team', names)).toEqual([]);
+    expect(internalCodesIn('App e.g. tip', names)).toEqual(['tip']);
   });
 
   it('lets through what a person reads: names, hosts, numbers and amounts', () => {

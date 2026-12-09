@@ -94,6 +94,30 @@
       "steps": [{ "id": "s1", "kind": "command", "operation": "whatsapp_inbox.message.notify", "params": {} }],
       "said": "1. Send a WhatsApp to a customer › Who wrote it present: yes"
     },
+    {
+      "language": "es",
+      "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.skipped": { "eq": false }, "steps.s1.failed": { "eq": true }, "steps.s1.error_code": { "exists": true } } },
+      "steps": [{ "id": "s1", "kind": "command", "operation": "task.task.create", "params": {}, "run_if": { "input.total": { "gt": 1 } }, "on_error": "continue" }],
+      "said": "1. Crear una tarea › Se saltó igual a no; 1. Crear una tarea › Falló igual a sí; 1. Crear una tarea › Código del fallo está presente: sí"
+    },
+    {
+      "language": "en",
+      "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.skipped": { "eq": false }, "steps.s1.failed": { "eq": true }, "steps.s1.error_code": { "exists": true } } },
+      "steps": [{ "id": "s1", "kind": "command", "operation": "task.task.create", "params": {}, "run_if": { "input.total": { "gt": 1 } }, "on_error": "continue" }],
+      "said": "1. Create a task › Skipped equal to no; 1. Create a task › Failed equal to yes; 1. Create a task › Failure code present: yes"
+    },
+    {
+      "language": "es",
+      "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.skipped": { "exists": true } } },
+      "steps": [{ "id": "s1", "kind": "command", "operation": "staff.member.bulk_create", "params": {} }],
+      "said": "1. Dar de alta a varias personas del equipo › Saltados está presente: sí"
+    },
+    {
+      "language": "es",
+      "event": { "name": "whatsapp_inbox.message.received", "choices": { "direction": [{ "value": "inbound", "label": "Del cliente" }, { "value": "outbound", "label": "Del negocio" }] } },
+      "step": { "id": "s1", "kind": "condition", "when": { "input.direction": { "in": ["inbound", "outbound"], "neq": "other" } } },
+      "said": "Dirección uno de Del cliente, Del negocio; Dirección distinto de other"
+    },
     { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "Close {{steps.s9.id}}?" }, "said": "Ask: Close “Id”?" },
     { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "" }, "said": "Ask someone first" },
     { "language": "en", "step": { "id": "s6", "kind": "assistant", "prompt": "input.customer_name" }, "said": "Ask the assistant: “Customer name”" },

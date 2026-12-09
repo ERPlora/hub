@@ -60,6 +60,16 @@ SHIFT_EVENTS = ["attendance.record.clocked_in", "attendance.record.clocked_out",
 REACTIONS = {SALE_VOIDED: "tip.sale.void", SALE_REFUNDED: "tip.sale.refund"}
 
 
+def choices() -> dict:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    from apps.sale.models.payment_methods import PaymentMethod  # the models are not loaded yet when this module is
+
+    from .models import Payout
+
+    method = {"method_type": PaymentMethod.Type}
+    return {TIP_ADDED: method, TIP_VOIDED: method, PAYOUT_PAID: {"way": Payout.Way}}
+
+
 def react(scope: Scope, name: str, payload: dict[str, Any]):
     """Run this app's reaction to the event ``name`` of ``scope`` as the system; ``None`` if it has none."""
     operation_name = REACTIONS.get(name)

@@ -99,37 +99,47 @@ export interface FlowWords {
   event?: string;
 }
 
-/** The values the datum `path` takes when the app of the automation's event lists them (`input.direction`), each with its
- *  words; `undefined` for any other datum. */
+/** The values the datum `path` takes when the app of the automation's event lists them (`input.direction`,
+ *  `input.source.type`), each with its words; `undefined` for any other datum. */
 export function eventChoices(path: string, w: Pick<FlowWords, 'catalog' | 'event'>): readonly EventChoiceOut[] | undefined {
-  const [root, datum, ...deeper] = path.split('.');
-  if (root !== 'input' || !datum || deeper.length || !w.event) return undefined;
-  const listed = w.catalog?.events.find((event) => event.name === w.event)?.choices?.[datum];
+  if (!path.startsWith('input.') || !w.event) return undefined;
+  const listed = w.catalog?.events.find((event) => event.name === w.event)?.choices?.[path.slice('input.'.length)];
   return listed?.length ? listed : undefined;
+}
+
+/** What a step's own options leave of it (FLOW-F25): whether it was skipped, whether it failed and with which code. An
+ *  action may leave something else by the same name (the days a bulk create skipped), said by its own word. */
+function optionLabel(name: string, step: Step, p: Phrasing): string | undefined {
+  const skips = 'run_if' in step && !!step.run_if;
+  const carriesOn = 'on_error' in step && step.on_error === 'continue';
+  const left = name === 'skipped' ? skips : carriesOn && (name === 'failed' || name === 'error_code');
+  return left ? p.t(`flow.steps.options.left.${name}`) : undefined;
+}
+
+/** A datum step `id` leaves: «1. Create a task › Number»; of a step the automation no longer has (or one that leaves
+ *  nothing), the datum alone. */
+function leftLabel(id: string, datum: readonly string[], w: FlowWords): string {
+  const { steps, catalog, p } = w;
+  const index = steps.findIndex((step) => step.id === id);
+  const step = steps[index];
+  if (!step || step.kind === 'condition' || step.kind === 'delay') return datum.map((part) => fieldLabel(part, p)).join(' › ');
+  const operation = 'operation' in step ? step.operation : undefined;
+  // A question or a request to the assistant is named by its kind: what it asks can run to paragraphs.
+  let what = p.t(`flow.steps.add.${step.kind}`);
+  if (operation !== undefined) what = actionLabel(operation, catalog, p);
+  else if (step.kind === 'http') what = describeStep(step, w);
+  const own = datum.length === 1 ? optionLabel(datum[0], step, p) : undefined;
+  return `${index + 1}. ${what} › ${own ?? datum.map((part) => fieldLabel(part, p, operation)).join(' › ')}`;
 }
 
 /** Where a datum comes from: «Customer › Name», «1. Create a task › Number». */
 export function pathLabel(path: string, w: FlowWords): string {
-  const { steps, catalog, p } = w;
+  const { p } = w;
   const [root, ...rest] = path.split('.');
   if (root === 'input' && rest.length) return rest.map((part) => fieldLabel(part, p)).join(' › ');
   if (root === 'secret' && rest.length === 1) return p.t('flow.picker.secret', { name: rest[0] });
   if (path === 'run.idempotency_key') return p.t('flow.picker.idempotencyKey');
-  if (root === 'steps' && rest.length >= 2) {
-    const index = steps.findIndex((step) => step.id === rest[0]);
-    const step = steps[index];
-    // A step the automation no longer has (or one that leaves nothing): its datum alone.
-    if (!step || step.kind === 'condition' || step.kind === 'delay') return rest.slice(1).map((part) => fieldLabel(part, p)).join(' › ');
-    // A question or a request to the assistant is named by its kind: what it asks can run to paragraphs.
-    const what =
-      step.kind === 'command' || step.kind === 'query'
-        ? actionLabel(step.operation, catalog, p)
-        : step.kind === 'http'
-          ? describeStep(step, w)
-          : p.t(`flow.steps.add.${step.kind}`);
-    const operation = 'operation' in step ? step.operation : undefined;
-    return `${index + 1}. ${what} › ${rest.slice(1).map((part) => fieldLabel(part, p, operation)).join(' › ')}`;
-  }
+  if (root === 'steps' && rest.length >= 2) return leftLabel(rest[0], rest.slice(1), w);
   return path;
 }
 

@@ -319,12 +319,19 @@ class PayloadReader:
         if name not in named:
             return set()
         keys: set[str] = set()
-        for call in ast.walk(self.tree):
-            if isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == scope.name:
-                passed = self._argument(call, positional, name)
-                if passed is not None:
-                    keys |= self._nested(passed, self._scope(call), seen | {scope.name})
+        for call in self._callers(scope.name):
+            passed = self._argument(call, positional, name)
+            if passed is not None:
+                keys |= self._nested(passed, self._scope(call), seen | {scope.name})
         return keys
+
+    def _callers(self, function: str) -> list[ast.Call]:
+        """The calls of ``function`` in the module."""
+        return [
+            node
+            for node in ast.walk(self.tree)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == function
+        ]
 
     @staticmethod
     def _parameters(function: ast.AST) -> tuple[list[str], set[str]]:
@@ -400,9 +407,7 @@ class PayloadReader:
             return set()
         inner = seen | {function.name}
         keys: set[str] = set()
-        for call in ast.walk(self.tree):
-            if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name) and call.func.id == function.name):
-                continue
+        for call in self._callers(function.name):
             scope = self._scope(call)
             if is_rest:
                 for keyword in call.keywords:

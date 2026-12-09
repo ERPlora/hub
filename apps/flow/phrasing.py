@@ -34,20 +34,23 @@ def screen_words(language: str) -> dict:
 
 @dataclasses.dataclass(frozen=True)
 class Phrasing:
-    """The words of the screens in ``language`` and the steps of the automation a text speaks of (``Phrasing`` of
-    ``frontend/lib/phrasing.ts``)."""
+    """The words of the screens in ``language``, the steps of the automation a text speaks of and the values its event's
+    app lists for what it brings, by datum (``queries.catalog.event_choices``): ``FlowWords`` of
+    ``frontend/lib/phrasing.ts``."""
 
     language: str
     steps: tuple[dict, ...] = ()
+    lists: dict[str, list[dict[str, Any]]] = dataclasses.field(default_factory=dict)
 
     @property
     def words(self) -> dict:
         return screen_words(self.language)
 
 
-def current(steps: Iterable[dict] = ()) -> Phrasing:
-    """The words of the screens in the language of what is being answered, for the automation of ``steps``."""
-    return Phrasing((translation.get_language() or "en").split("-")[0], tuple(steps))
+def current(steps: Iterable[dict] = (), lists: dict[str, list[dict[str, Any]]] | None = None) -> Phrasing:
+    """The words of the screens in the language of what is being answered, for the automation of ``steps``, whose event
+    brings the data ``lists`` gives the values of."""
+    return Phrasing((translation.get_language() or "en").split("-")[0], tuple(steps), lists or {})
 
 
 def _fill(text: str, /, **values: Any) -> str:
@@ -154,6 +157,14 @@ def field_label(name: str, p: Phrasing, operation: str = "") -> str:
     return own.get(name) or p.words["fields"].get(name) or _capitalize(_humanize(name))
 
 
+def _option_label(name: str, step: dict, p: Phrasing) -> str | None:
+    """What a step's own options leave of it (FLOW-F25): whether it was skipped, whether it failed and with which code.
+    An action may leave something else by the same name (the days a bulk create skipped), said by its own word."""
+    carries_on = step.get("on_error") == "continue"
+    left = {"skipped": step.get("run_if") is not None, "failed": carries_on, "error_code": carries_on}
+    return p.words["steps"]["options"]["left"][name] if left.get(name) else None
+
+
 def path_label(path: str, p: Phrasing) -> str:
     """Where a datum comes from: «Customer › Name», «1. Create a task › Number»."""
     root, *rest = path.split(".")
@@ -176,7 +187,8 @@ def path_label(path: str, p: Phrasing) -> str:
         what = p.words["steps"]["add"][kind]
     else:
         what = describe_step(step, p) if kind == "http" else action_words(step.get("operation", ""), p)
-    return f"{index + 1}. {what} › {' › '.join(field_label(part, p, step.get('operation', '')) for part in rest[1:])}"
+    own = _option_label(rest[1], step, p) if len(rest) == 2 else None
+    return f"{index + 1}. {what} › {own or ' › '.join(field_label(part, p, step.get('operation', '')) for part in rest[1:])}"
 
 
 def _value_text(value: Any, p: Phrasing) -> str:
@@ -195,14 +207,17 @@ def _value_text(value: Any, p: Phrasing) -> str:
 
 
 def describe_clause(path: str, op: str, value: Any, p: Phrasing) -> str:
-    """«Total greater than or equal to 10000», «Customer present: yes»; another datum, by its words."""
+    """«Total greater than or equal to 10000», «Customer present: yes»; another datum, and a value its event lists, by
+    their words."""
     what = path_label(path, p)
     operator = p.words["steps"]["operators"].get(op, op)
     if op == "exists":
         return f"{what} {operator}: {_value_text(value, p)}"
 
+    listed = {one["value"]: one["label"] for one in p.lists.get(path.removeprefix("input."), ())} if path.startswith("input.") else {}
+
     def named(item: Any) -> Any:
-        return path_label(item, p) if is_path(item) else item
+        return path_label(item, p) if is_path(item) else listed.get(item, item) if isinstance(item, str | int) else item
 
     shown = [named(item) for item in value] if isinstance(value, list) else named(value)
     return f"{what} {operator} {_value_text(shown, p)}"

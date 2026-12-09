@@ -86,3 +86,10 @@ def test_another_business_automations_are_never_found(hub_b):
     assert found("mensaje") == [BOOKING]
     with use_hub(hub_b):
         assert found("mensaje", scope=B) == ["Otro negocio: mensajes"]
+
+
+def test_a_condition_is_found_by_the_words_of_its_value_never_as_it_is_kept():
+    condition = {"id": "c1", "kind": "condition", "when": {"input.direction": {"eq": "inbound"}}}
+    automation("Contestar", trigger_event="whatsapp_inbox.message.received", steps=[condition], grants=[])
+    assert found("igual a del cliente") == ["Contestar"]
+    assert found("inbound") == []

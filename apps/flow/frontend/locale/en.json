@@ -404,6 +404,11 @@
         "runIfHint": "When it does not hold, this step is skipped and the automation goes on.",
         "onError": "If it fails, carry on with the next steps",
         "onErrorHint": "Its failure is written in this step and the next steps can check whether it failed.",
+        "left": {
+          "skipped": "Skipped",
+          "failed": "Failed",
+          "error_code": "Failure code"
+        },
         "summaryRunIf": "Only if: {clauses}",
         "summaryOnError": "If it fails, it carries on"
       },

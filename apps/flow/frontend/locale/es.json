@@ -404,6 +404,11 @@
         "runIfHint": "Si no se cumple, este paso se salta y la automatización sigue.",
         "onError": "Si falla, sigue con los pasos siguientes",
         "onErrorHint": "El fallo queda escrito en este paso y los siguientes pueden mirar si falló.",
+        "left": {
+          "skipped": "Se saltó",
+          "failed": "Falló",
+          "error_code": "Código del fallo"
+        },
         "summaryRunIf": "Solo si: {clauses}",
         "summaryOnError": "Si falla, sigue"
       },

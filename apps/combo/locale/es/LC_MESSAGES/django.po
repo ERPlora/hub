@@ -437,3 +437,7 @@ msgstr "publicado en internet"
 
 msgid "This page does not exist."
 msgstr "Esta página no existe."
+
+#: events.py
+msgid "Its product was deleted"
+msgstr "Se borró su producto"

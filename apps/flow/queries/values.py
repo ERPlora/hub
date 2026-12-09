@@ -19,7 +19,7 @@ from base.business import babel_locale, money_text
 from base.home.device_notices import ISO_HOUR, moment
 from base.operations import business_currency
 
-from .catalog import event_amounts, step_data
+from .catalog import event_amounts, event_choices, step_data
 
 #: The data of an action a person reads, by action: a message to a customer (FLOW-F31), its text and its template's
 #: values. Each datum inserted in them is said in words (``words_for``); every other action's data go to a machine.
@@ -128,9 +128,15 @@ def words_for(
     on its answer or inside an object of it — in the currency the object that holds it answers in ``data``, else its
     step, else the business (``_currency_data``) — one in a currency of its own (``CURRENCY_IN``), only in the one its
     datum gives —, or one the app of the ``event`` that started the run declares, in the currency it brings, else the
-    business's; anything else as it is. A number nobody declares an amount is never guessed as money."""
+    business's, and one of the values that app lists for what the event brings («Factura», never ``invoice``) by its
+    words; anything else as it is. A number nobody declares an amount is never guessed as money."""
     money = {**_money_currencies(steps), **_event_currencies(event)}
     business = functools.cache(lambda: _currency(scope))
+
+    @functools.cache
+    def listed() -> dict[tuple[str, Any], str]:
+        with translation.override(language):
+            return {(f"input.{datum}", one["value"]): one["label"] for datum, values in event_choices(event).items() for one in values}
 
     def currency(path: str) -> str | None:
         for datum in money[path]:
@@ -142,6 +148,8 @@ def words_for(
         if isinstance(value, bool):
             with translation.override(language):
                 return str(YES if value else NO)
+        if path.startswith("input.") and isinstance(value, str | int) and (words := listed().get((path, value))):
+            return words
         if isinstance(value, str):
             return _moment_words(value, language) or value
         if isinstance(value, int) and path in money and (code := currency(path)):
