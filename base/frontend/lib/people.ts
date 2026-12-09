@@ -35,6 +35,9 @@ export function accessKeys(ways: PersonWays): string[] {
   return keys;
 }
 
+/** erplora.com's roles, from the top. */
+export const HUB_ROLES: readonly HubRole[] = Object.freeze(['hub_owner', 'hub_admin', 'hub_manager', 'hub_employee', 'hub_accountant']);
+
 /** The catalogue key of one of erplora.com's roles. */
 export function roleKey(role: HubRole): string {
   return `base.people.roles.${role}`;

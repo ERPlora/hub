@@ -22,7 +22,9 @@ NAMED = names("base.role.detail", by="role", name=("label",))
 
 
 class RoleListIn(Schema):
-    """No input: the roles of the business of the request."""
+    """The roles of the business of the request."""
+
+    search: str | None = Field(None, max_length=120, description="Only those holding this text, as Roles searches.")
 
 
 class RoleOut(Schema):

@@ -160,6 +160,11 @@
       "label": "Publish online",
       "hidden": "Not shown on the page while the till does not offer it."
     },
+    "share": {
+      "action": "Share and QR",
+      "url": "The address of your menus' page",
+      "qr": "QR code of your menus' page"
+    },
     "door": {
       "title": "Our menus",
       "loading": "Loading the menus…",

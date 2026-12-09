@@ -1,10 +1,17 @@
-/* «Publish online» of the menu builder (COMBO-F16): the switch, the page's address and its note. */
+/* «Publish online» of the menu builder (COMBO-F16): the switch, the page's address with «Share and QR» and its note. */
 .combo-publish {
   display: grid;
   gap: 0.375rem;
   min-width: 0;
 }
+.combo-publish__address {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
 .combo-publish__url {
+  min-width: 0;
   overflow-wrap: anywhere;
   font-size: 0.875rem;
 }

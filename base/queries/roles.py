@@ -19,6 +19,7 @@ from live.operations import AI, operation
 
 from base import people as people_rules
 from base.apps_on import active_apps
+from base.list_search import matching
 from base.approvals import approvable_permissions
 from base.models import HubUser, Membership
 from base.models.roles import BusinessRole
@@ -68,7 +69,7 @@ def role_list(ctx: OperationContext, data: RoleListIn) -> dict:
             ),
             *(_own_row(role, members, on) for role in own),
         ]
-    return {"roles": [{**row, "mine": row["key"] == ruling} for row in rows]}
+    return {"roles": matching(({**row, "mine": row["key"] == ruling} for row in rows), data.search, ("label",))}
 
 
 @operation(

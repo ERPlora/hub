@@ -22,6 +22,7 @@ from . import (
     till as till,
     lines as lines,
     public as public,
+    qr as qr,
     dish_options as dish_options,
     offers as offers,
     page as page,

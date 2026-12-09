@@ -24,6 +24,12 @@ describe('FilesPage · upload and new folder', () => {
     element.dispatchEvent(new Event('change'));
   }
 
+  function dropOnManager(m: Awaited<ReturnType<typeof open>>, files: File[]) {
+    const drop = new Event('drop', { bubbles: true, cancelable: true }) as DragEvent;
+    Object.defineProperty(drop, 'dataTransfer', { value: { types: ['Files'], files } });
+    m.wrapper.find('[data-testid="files-manager"]').element.dispatchEvent(drop);
+  }
+
   it('uploads each chosen file into the open folder, in base64, and says so', async () => {
     const m = await open({
       onApi: (call) => reply(200, { path: 'x', name: sent(call).name, size: 3 }),
@@ -99,9 +105,7 @@ describe('FilesPage · upload and new folder', () => {
 
   it('dropping files on the manager uploads them', async () => {
     const m = await open({ onApi: () => reply(200, { path: 'a.txt', name: 'a.txt', size: 3 }) });
-    const drop = new Event('drop', { bubbles: true, cancelable: true }) as DragEvent;
-    Object.defineProperty(drop, 'dataTransfer', { value: { types: ['Files'], files: [new File(['abc'], 'a.txt')] } });
-    m.wrapper.find('[data-testid="files-manager"]').element.dispatchEvent(drop);
+    dropOnManager(m, [new File(['abc'], 'a.txt')]);
     await flush();
     await flush();
     expect(posted(m)).toEqual([['/api/files/upload', { folder: '', name: 'a.txt', content_base64: 'YWJj' }]]);
@@ -140,6 +144,33 @@ describe('FilesPage · upload and new folder', () => {
     await flush();
     expect(posted(m)).toEqual([['/api/files/folder', { parent: 'Facturas', name: '2027' }]]);
     expect(toastSuccess).toHaveBeenCalledWith('Folder created.');
+  });
+
+  it('what is dropped or chosen while a file goes up waits behind it: the count grows and one notice tells of all', async () => {
+    let answerFirst: (response: Response) => void = () => undefined;
+    const m = await open({
+      onApi: (call) =>
+        sent(call).name === 'big.pdf'
+          ? new Promise<Response>((resolve) => (answerFirst = resolve))
+          : reply(200, { path: 'x', name: sent(call).name, size: 1 }),
+    });
+    dropOnManager(m, [new File(['abc'], 'big.pdf')]);
+    await flush();
+    expect(byTestid('files-progress')?.textContent).toContain('Uploading 1 of 1…');
+    dropOnManager(m, [new File(['xyz'], 'later.txt')]);
+    await flush();
+    expect(byTestid('files-progress')?.textContent).toContain('Uploading 1 of 2…');
+    expect(m.wrapper.find('[data-testid="files-upload"]').attributes('disabled')).toBeUndefined();
+    choose(m, [new File(['x'], 'chosen.txt')]);
+    await flush();
+    expect(byTestid('files-progress')?.textContent).toContain('Uploading 1 of 3…');
+    answerFirst(reply(200, { path: 'big.pdf', name: 'big.pdf', size: 3 }));
+    await flush();
+    await flush();
+    expect(m.net.api.map((call) => sent(call).name)).toEqual(['big.pdf', 'later.txt', 'chosen.txt']);
+    expect(byTestid('files-progress')).toBeNull();
+    expect(toastSuccess).toHaveBeenCalledTimes(1);
+    expect(toastSuccess).toHaveBeenCalledWith('Files uploaded.');
   });
 
   it('who does not run the business has no upload nor new folder, and no changes in the menu', async () => {

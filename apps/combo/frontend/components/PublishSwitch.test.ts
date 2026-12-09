@@ -1,6 +1,7 @@
 // «Publish online» in the menu builder (COMBO-F16): a switch that saves on the spot. On, it says the address of the
-// menus' public page, which opens in another tab, and, while the till does not offer the menu, that the page does not
-// show it. A refusal puts the switch back and says why; without the right to manage menus it is seen and not moved.
+// menus' public page, which opens in another tab, with «Share and QR» beside it (COMBO-F18), and, while the till does
+// not offer the menu, that the page does not show it. A refusal puts the switch back and says why; without the right to
+// manage menus it is seen and not moved.
 import { describe, expect, it, vi } from 'vitest';
 
 import { MENU_VIEW } from '../__tests__/menu-view';
@@ -83,6 +84,33 @@ describe('PublishSwitch', () => {
     expect(openExternalLink).toHaveBeenCalledWith(URL, expect.any(MouseEvent));
   });
 
+  it('published, «Share and QR» is its icon alone and opens the page’s address with its QR', async () => {
+    const s = await setup({ is_published: true });
+    const share = s.inDoc('combo-share') as HTMLElement;
+    expect([share.textContent?.trim(), share.getAttribute('aria-label'), share.getAttribute('title')]).toEqual([
+      '',
+      'Share and QR',
+      'Share and QR',
+    ]);
+    expect(s.inDoc('combo-share-url')).toBeNull();
+    share.click();
+    await settle();
+    expect(s.inDoc('combo-share-url')?.textContent?.trim()).toBe(URL);
+    expect(s.inDoc('combo-share-qr')?.getAttribute('src')).toBe('/api/combo/qr?format=svg');
+    expect(s.inDoc('combo-share-png')?.textContent?.trim()).toBe('Download PNG');
+    expect(s.inDoc('combo-share-svg')?.textContent?.trim()).toBe('Download SVG');
+  });
+
+  it('a menu not published has nothing to share', async () => {
+    const s = await setup();
+    expect(s.inDoc('combo-share')).toBeNull();
+  });
+
+  it('whoever only reads the menus may share a published one too', async () => {
+    const s = await setup({ is_published: true }, { session: EMPLOYEE });
+    expect(s.inDoc('combo-share')).not.toBeNull();
+  });
+
   it('published but not on the till, it says the page does not show it', async () => {
     const s = await setup({ is_published: true, sellable: false });
     expect(s.inDoc('combo-publish-hidden')?.textContent?.trim()).toBe('Not shown on the page while the till does not offer it.');
@@ -108,5 +136,6 @@ describe('PublishSwitch', () => {
     const s = await setup({ is_published: true, sellable: false }, { locale: 'es' });
     expect(s.toggle().textContent?.trim()).toBe('Publicar en internet');
     expect(s.inDoc('combo-publish-hidden')?.textContent?.trim()).toBe('No se ve en la página mientras no salga en el TPV.');
+    expect(s.inDoc('combo-share')?.getAttribute('aria-label')).toBe('Compartir y QR');
   });
 });

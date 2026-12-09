@@ -122,8 +122,9 @@ por cada uno.». Debajo, si el menú todavía no sale en el TPV, otro aviso, «T
 dice por qué, un motivo por línea.
 
 Debajo de los avisos, el interruptor «Publicar en internet» (COMBO-F16), que se guarda al tocarlo: encendido, dice
-debajo la dirección de la página de los menús, que se abre en otra pestaña, y, si el menú no sale en el TPV, «No se ve
-en la página mientras no salga en el TPV.». Sin permiso de gestión se ve, pero no se puede mover.
+debajo la dirección de la página de los menús, que se abre en otra pestaña, con el botón del código QR al lado,
+«Compartir y QR» (COMBO-F18), y, si el menú no sale en el TPV, «No se ve en la página mientras no salga en el TPV.». Sin
+permiso de gestión se ve, pero no se puede mover; «Compartir y QR» lo puede usar todo el que ve los menús.
 
 Después, la sección «Platos», los pasos del menú (primero, segundo, postre, bebida) en el orden en que se
 preguntan, con una tarjeta por plato, en orden: nombre, su regla
@@ -189,6 +190,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | COMBO-F15 | Recuperar los menús, sus platos y sus elecciones desde una copia aparte | hecho |
 | COMBO-F16 | Publicar un menú en internet | hecho |
 | COMBO-F17 | Ver los menús publicados desde el móvil, sin sesión | hecho |
+| COMBO-F18 | Compartir la página de los menús: su enlace y su código QR | hecho |
 | COMBO-F19 | Marcar una elección como siempre en el menú | hecho |
 
 ### COMBO-F01 Consultar y buscar los menús
@@ -620,7 +622,7 @@ retiró). Un menú publicado que el TPV no ofrece (no está a la venta, o el avi
 falta) tampoco sale en la página, y debajo del interruptor se lee «No se ve en la página mientras no salga en el
 TPV.». Sin permiso de gestión, el interruptor se ve pero no se puede mover, y por el asistente no se ofrece. Por el
 asistente, un nombre que vale para varios menús o para ninguno no saca tarjeta.
-Implicados: COMBO-F03, COMBO-F04, COMBO-F17
+Implicados: COMBO-F03, COMBO-F04, COMBO-F17, COMBO-F18
 
 ### COMBO-F17 Ver los menús publicados desde el móvil, sin sesión
 Estado: hecho
@@ -645,6 +647,27 @@ a la venta.». Si no se pueden leer los menús: «No se han podido cargar los me
 que es del equipo no sale nunca: el nombre de cocina, el tipo de IVA, cómo se factura, las elecciones agotadas o que
 ya no se venden y los menús sin publicar. La dirección de otro negocio no enseña nada de este.
 Implicados: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16
+
+### COMBO-F18 Compartir la página de los menús: su enlace y su código QR
+Estado: hecho
+Actor: propietario, administrador, responsable, empleado
+Pantalla: Constructor del menú
+Pasos:
+1. Abre un menú publicado: debajo del interruptor «Publicar en internet» sale la dirección de la página de
+   los menús y, a su lado, el botón del código QR, «Compartir y QR».
+2. Tócalo: se abre «Compartir y QR» con «La dirección de la página de tus menús», el botón de copiarla y el código QR
+   de esa dirección.
+3. Toca el botón de copiar para llevarte el enlace («Enlace copiado»), o «Descargar PNG» (para imprimir y ponerlo en la
+   puerta o en las mesas) o «Descargar SVG» (para que no pierda calidad a cualquier tamaño).
+4. Cierra la ventana con la X o tocando fuera.
+Entra: nada; la dirección es la misma para todos los menús del negocio.
+Sale: el enlace copiado o el archivo del QR, «menu-qr-<negocio>.png» o «.svg», en las descargas del navegador o, en la
+app instalada, en sus Descargas, que dice dónde lo ha guardado.
+Si falla: si el navegador no deja copiar, debajo del enlace se dice cómo copiarlo a mano; si el QR no llega, «No se ha
+podido descargar el archivo.». Un menú sin publicar no tiene «Compartir y QR». El QR abre la página de los menús, que
+enseña solo lo publicado y a la venta. El asistente no da el archivo del QR, como no lo da el de Página web:
+dice la dirección de la página cuando publica un menú y el QR se descarga desde la pantalla.
+Implicados: COMBO-F16, COMBO-F17
 
 ### COMBO-F19 Marcar una elección como siempre en el menú
 Estado: hecho
@@ -715,6 +738,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | La línea de un menú con lo elegido: importe, componentes y reparto fiscal | ver | F08, F09, F10, F11 | `combo.combo.resolve` |
 | Hasta cinco imágenes de la librería para la foto de un menú, por su nombre; no pone ninguna | ver | F14 | `combo.combo.suggest_image` |
 | La página de los menús: el nombre y el logo del negocio y los menús publicados que el TPV ofrece, con sus platos y sus elecciones disponibles; sin ningún menú publicado, 404 como una página que no existe. No es herramienta del asistente ni tiene ruta en la API: la pide la página, por la puerta pública | cualquiera, sin sesión | F17 | `combo.public.menu` |
+| El código QR de la página de los menús, en PNG o SVG (`format`), como el archivo que se descarga; no es herramienta del asistente | ver | F18 | `combo.qr.get` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -969,6 +993,9 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   publicar. Pruebas: `tests/test_publishing.py`, `tests/test_queries_page.py`, `tests/test_queries_public.py`,
   `tests/test_schemas_public.py` y, en el navegador,
   `tests/e2e/combo-public-menu.spec.ts`.
+- **Compartir y QR** (F18): `combo.qr.get` (`queries/qr.py`, `ai=INTERNAL`) dibuja el QR de `page_url` con `base.qr`
+  (`qr_file`, el mismo dibujo que el de Página web) y su ruta, `/api/combo/qr`, lo sirve como la imagen que es
+  (`base.qr.served`; JSON solo a quien pide solo JSON). Pruebas: `tests/test_queries_qr.py` y `tests/test_api.py`.
 - El admin de Django del Hub tiene **CRUD completo** sobre los tres modelos (PLAN §17); una
   escritura cruda del admin no deja aviso.
 - Tenencia: el ámbito es la primera parte del Host y cada negocio tiene su propia BD: los datos de `a` no se ven en `b`.
@@ -984,7 +1011,8 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   menú, sin pestañas. La página de los menús, `/p/:slug/menu` (`pages/PublicMenuPage.vue`, sin sesión ni marco de la
   app), llama por la puerta pública (`base/frontend/lib/public-door.ts`) y escribe los importes con la moneda que trae
   su HTML; cada menú es `components/PublicMenuCard.vue`, con `AllergenRow` de `@erplora/ui`. El interruptor del
-  constructor es `components/PublishSwitch.vue`.
+  constructor es `components/PublishSwitch.vue`, con «Compartir y QR» (`combo-share`), el `ShareDialog` de
+  `@erplora/ui`, que recibe de `lib/share.ts` la dirección, las URLs de su QR y cómo se guarda el archivo.
 - Lista en vivo con `useLiveList` + `useServerTable` (orden `sort` + `dir`), filtros de columna de
   `DataTable`; el constructor sigue `combo.combo.get` en vivo; escrituras con `useCommand`.
 - Formularios: `FormModal` para el menú; el plato y la elección se editan dentro del constructor.
