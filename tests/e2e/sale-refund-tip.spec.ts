@@ -9,58 +9,27 @@ import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { freshSession } from './cash-session-helpers';
-import { createProduct, type Product } from './inventory-helpers';
 import { relayPass } from './outbox-relay';
-import { openCharge } from './sale-charge-helpers';
-import { addToTill, stamp } from './sale-helpers';
-import { ownerPage, rowAction } from './service-helpers';
-import { askForTips, lookedAtEachSize, type PayMethod, payMethods, type TipRow, type TipSettings, tipSpecGone } from './tip-helpers';
+import { stamp } from './sale-helpers';
+import { rowAction } from './service-helpers';
+import { chargeWithTip, lookedAtEachSize, newestTip, readyToChargeTips, type TipCharges, tipSpecGone } from './tip-helpers';
 
-const RUN = stamp();
-const SKU = `E2E-TIPR-${RUN}`;
+const SKU = `E2E-TIPR-${stamp()}`;
 
-const turnedOn: string[] = [];
-const opened = new Set<string>();
-let before: TipSettings;
-let product: Product;
-let cash: PayMethod;
-let session: string;
+let charges: TipCharges;
 
 test.beforeAll(async ({ browser }) => {
-  const { context } = await ownerPage(browser, '/sale/pos');
-  before = await askForTips(context, turnedOn, 0);
-  cash = (await payMethods(context)).find((method) => method.type === 'cash')!;
-  session = await freshSession(context, opened);
-  product = await createProduct(context, { name: `E2E Tip refund ${RUN}`, sku: SKU, price: 150 });
-  await context.close();
+  charges = await readyToChargeTips(browser, { name: `E2E Tip refund ${SKU}`, sku: SKU, price: 150 });
 });
 
 test.afterAll(async ({ browser }) => {
-  await tipSpecGone(browser, { sku: SKU, before, turnedOn, opened });
+  await tipSpecGone(browser, { sku: SKU, ...charges });
 });
-
-/** At the till, the coffee charged in cash with 2.00 € handed over and 0.50 € typed in the «Tip» row: its tip. */
-async function chargedWithATip(page: Page): Promise<TipRow> {
-  await addToTill(page, product);
-  const sheet = await openCharge(page);
-  const step = sheet.locator('[data-testid=tip-step]');
-  await expect(step).toBeVisible();
-  await sheet.locator(`[data-testid=sale-checkout-method-${cash.id}]`).click();
-  await step.locator('[data-testid=tip-step-custom]').click();
-  await step.locator('[data-testid=tip-step-amount] input').fill('0,50');
-  await sheet.locator('[data-testid=sale-checkout-keypad-2]').click();
-  await sheet.locator('[data-testid=sale-checkout-confirm]').click();
-  await expect(sheet).toBeHidden();
-  await page.locator('[data-testid=sale-document-modal] [data-testid=sale-document-close]').click();
-  const tip = (await api<{ rows: TipRow[] }>(page.context(), A, 'GET', '/tip/tips?limit=1')).data.rows[0];
-  expect([tip.method_type, tip.amount]).toEqual(['cash', 50]);
-  return tip;
-}
 
 /** What the open session expects in the drawer, in cents. */
 async function expectedCash(page: Page): Promise<number | null> {
-  const detail = await api<{ summary: { expected_cash: number | null } }>(page.context(), A, 'GET', `/cash_register/sessions/detail?session_id=${session}`);
+  const path = `/cash_register/sessions/detail?session_id=${charges.session}`;
+  const detail = await api<{ summary: { expected_cash: number | null } }>(page.context(), A, 'GET', path);
   return detail.data.summary.expected_cash;
 }
 
@@ -78,7 +47,11 @@ test('SALE-F31, TIP-F06 and CASH_REGISTER-F15: refunded whole, the window says t
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/sale/pos');
   await saveSessionForTheSweep(page.context());
-  const tip = await chargedWithATip(page);
+  // A 1.50 € coffee in cash, 2.00 € handed over and 0.50 € of it a tip.
+  await chargeWithTip(page, charges, { type: 'cash', tip: '0,50', tendered: ['2'] });
+  await page.locator('[data-testid=sale-document-modal] [data-testid=sale-document-close]').click();
+  const tip = await newestTip(page);
+  expect([tip.method_type, tip.amount]).toEqual(['cash', 50]);
   const charged = await expectedCash(page);
 
   const modal = await refundWindow(page, tip.sale_id!);
