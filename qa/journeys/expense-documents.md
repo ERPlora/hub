@@ -28,3 +28,4 @@ Para qué: incorporar al negocio las facturas y los tiques recibidos y comprobar
 12. EXPENSE-F13 — el resumen del mes queda accesible desde Inicio.
 13. BASE-F136, EXPENSE-F14 — los documentos confirmados se localizan también desde Archivos.
 14. EXPENSE-F15 — la misma consulta y un cambio se resuelven hablando con el asistente.
+15. EXPENSE-F18, EXPENSE-F19 — Ajustes programa el envío del periodo a la gestoría y la campana avisa de lo que vence.

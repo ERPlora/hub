@@ -2,7 +2,7 @@
 // ./fields.ts.
 import type { Page } from '../../../../frontend/sdk-types';
 import type { SignedOut } from '../signed-out';
-import type { PageIn, Usage } from './fields';
+import type { EmptyIn, PageIn, Usage } from './fields';
 
 export interface DevicePrinterOut {
   id: string;
@@ -48,6 +48,11 @@ export interface DeviceUpdateIn extends DeviceRefIn {
   printers?: string[];
 }
 
+/** Whether the device asking may print the bill and the receipt (PRINTING-F26). */
+export interface ReceiptsHereOut {
+  allowed: boolean;
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'printing.device.list': { input: PageIn; output: Page<DeviceOut> };
@@ -56,5 +61,6 @@ declare module '@erplora/ui/sdk' {
     'printing.device.update': { input: DeviceUpdateIn; output: DeviceOut };
     'printing.device.retire': { input: DeviceRefIn; output: DeviceOut };
     'printing.device.coverage': { input: { usage: Usage }; output: CoverageOut };
+    'printing.device.can_print_receipts': { input: EmptyIn; output: ReceiptsHereOut };
   }
 }

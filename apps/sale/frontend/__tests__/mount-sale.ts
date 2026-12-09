@@ -65,6 +65,9 @@ export const EMPLOYEE: SaleSession = {
   approvable: ['sale.discount_over_limit', 'sale.refund_sale', 'sale.sell_open_price', 'sale.void_sale'],
 };
 
+/** An employee whose own role leaves charging out: builds checks and sends them to the kitchen, never charges them. */
+export const NO_CHARGE: SaleSession = { ...EMPLOYEE, permissions: EMPLOYEE.permissions.filter((p) => p !== 'sale.take_payment') };
+
 export interface MountOptions {
   props?: Record<string, unknown>;
   /** What `base.business.get` answers when the stream opens; `null`: it never answers (the currency unknown). */

@@ -1,7 +1,9 @@
 """The sale's paper through Printing (PRINTING-F07, F08, F09, F13; SALE-F21, F29): a sale's ticket and an open
 check's bill, which the check notes as asked for (TABLE-F34). The charge's own ticket never fails for its paper; a
 reprint or a bill no printer takes is not printed and fails with why: the screen prints its own paper instead (and
-notes the bill, ``sale.order.note_bill``), and the assistant's receipt says it was not done (BASE-F99)."""
+notes the bill, ``sale.order.note_bill``), and the assistant's receipt says it was not done (BASE-F99). A bill or a
+receipt Printing leaves to the main till (PRINTING-F26) fails with Printing's own code on any other device, whose screen
+prints nothing."""
 
 import logging
 import uuid
@@ -35,6 +37,9 @@ logger = logging.getLogger(__name__)
 
 
 PRINT_JOB = "printing.job.create"
+#: Printing's refusal of the bill and the receipt on a device without a receipt printer of its own (PRINTING-F26):
+#: the screen says it instead of printing its own paper.
+MAIN_DEVICE_ONLY = "printing.main_device_only"
 FISCAL_RECORD = "verifactu.record.by_invoice"
 NOT_QUEUED = {"queued": False, "job_id": None, "printer": None, "waits_for_device": False}
 
@@ -65,8 +70,9 @@ class _NoPrinter(Exception):
 def _queue_paper(ctx: OperationContext, request: dict) -> dict:
     """Asks Printing for one paper by its operation's name (no ``requires``: the charge calls the queue inside its own
     transaction, and nothing happens when Printing is not on), in a savepoint of its own. A job no printer would take
-    (it would wait in the queue for ever) is undone. Never raises for Printing: off, absent, refusing, failing or
-    without a printer, the answer is «not queued»; the write that asked goes on."""
+    (it would wait in the queue for ever) is undone. Off, absent, refusing, failing or without a printer, the answer is
+    «not queued» and the write that asked goes on; only a paper Printing leaves to the main till is ``_Unprintable``,
+    so this device does not print it either."""
     try:
         op = get(PRINT_JOB)
     except UnknownOperation:
@@ -80,6 +86,8 @@ def _queue_paper(ctx: OperationContext, request: dict) -> dict:
     except (_NoPrinter, AppInactive):
         return dict(NOT_QUEUED)
     except (OperationError, DatabaseError) as failure:
+        if isinstance(failure, OperationError) and failure.code == MAIN_DEVICE_ONLY:
+            raise _Unprintable(failure.code, failure.message) from None
         logger.warning("sale: Printing did not queue %s (%s); the screen prints it", request["job_key"], failure)
         return dict(NOT_QUEUED)
     if job is None:
@@ -170,8 +178,9 @@ def _note_bill_requested(ctx: OperationContext, order: Order) -> None:
     expose_api=True,
     ai=AI(
         description="Print a sale's receipt (or its full invoice) again on the receipt printer, marked as a "
-        "duplicate, by the sale's id or number. With no receipt printer for it, its fiscal document still pending "
-        "or its VeriFactu record unreadable, it fails and says why: nothing was printed. When the answer says no "
+        "duplicate, by the sale's id or number. With no receipt printer for it, its fiscal document still pending, "
+        "its VeriFactu record unreadable or Printing's settings leaving receipts to another device, it fails and says why: nothing "
+        "was printed. When the answer says no "
         "device that prints that printer is on, say it stays in that printer's queue until a device set up in "
         "Printing › Devices prints it, never that it was printed. It creates no sale nor fiscal document.",
         risk="normal",
@@ -210,8 +219,8 @@ def print_sale(ctx: OperationContext, data: SalePrintIn) -> dict:
     expose_api=True,
     ai=AI(
         description="Print the bill of an open check for the table (not an invoice: no number, no payment) on the "
-        "receipt printer. Each call prints one. With no receipt printer for it, it fails and says why: nothing was "
-        "printed. When the answer says no device that prints that printer is on, say it stays in that printer's queue "
+        "receipt printer. Each call prints one. With no receipt printer for it, or with Printing's settings leaving bills "
+        "to another device, it fails and says why: nothing was printed. When the answer says no device that prints that printer is on, say it stays in that printer's queue "
         "until a device set up in Printing › Devices prints it, never that it was printed. Once queued, its table shows "
         "on the floor plan that the bill was requested until the check is charged in full.",
         risk="normal",
@@ -237,19 +246,20 @@ def print_bill(ctx: OperationContext, data: OrderRefIn) -> dict:
             valued, label=order.label, letterhead=business_letterhead(ctx), decimals=get_currency_precision(currency)
         )
     _note_bill_requested(ctx, order)
-    printed = _queue_paper(
-        ctx,
-        {
-            "job_key": f"sale-order-{order.id}-bill-{uuid.uuid7()}",
-            "document_type": "prebill",
-            "document": document,
-            "currency": currency,
-            "source_app": "sale",
-            "source_ref": order.label[:64],
-        },
-    )
-    if not printed["queued"]:
-        raise _Unprintable("sale.no_printer", NO_PRINTER_FOR_THE_BILL).refusal(ctx)
+    request = {
+        "job_key": f"sale-order-{order.id}-bill-{uuid.uuid7()}",
+        "document_type": "prebill",
+        "document": document,
+        "currency": currency,
+        "source_app": "sale",
+        "source_ref": order.label[:64],
+    }
+    try:
+        printed = _queue_paper(ctx, request)
+        if not printed["queued"]:
+            raise _Unprintable("sale.no_printer", NO_PRINTER_FOR_THE_BILL)
+    except _Unprintable as unprintable:
+        raise unprintable.refusal(ctx) from None
     return printed
 
 

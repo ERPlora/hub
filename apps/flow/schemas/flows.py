@@ -156,6 +156,10 @@ class FlowOut(Schema):
     grants: list[str]
     required_grants: list[str]
     missing_grants: list[str]
+    state: Literal["active", "paused", "unfinished"] = Field(
+        description="As its row says it: paused when off; unfinished when on without every permission it asks for, "
+        "so it does nothing yet; otherwise active."
+    )
     version: int
     next_fire_at: dt.datetime | None
     created_at: dt.datetime

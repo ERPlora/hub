@@ -359,14 +359,14 @@ action?", what it will do, in which app and with which data, and "Run it" and "C
 behind it). In a dangerous action, each datum on its own line and a box to type what it asks before "Run it".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:4eba2ecda80f -->
+<!-- from WORKBOOK.md sha256:547d7d9461f6 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | The row of how the business is working in grey, grey tiles in "My apps" ("Loading your apps…" for the screen reader), the list in grey, "Loading widgets…" on the board, each panel's figure in grey and "Loading…" in "Activity"; "Loading…" on the PIN pad, "Loading your profile…" and "Loading the devices…". |
 | Empty | "Your apps will show up here. Add the ones your business needs."; with no steps, the list does not show; "Empty panel. Tap ⋮ to add widgets."; a panel without data, "No data"; the bell's panel, "All caught up" and "Nothing needs your attention."; "Nobody has entered from any device yet."; in "Switch user", "Nobody here has a PIN yet: give one in My profile or in Employees.". |
 | Error | Each zone fails on its own: "We couldn't check how your business is working." with "Retry", "Could not load your apps. Reload the page; if it keeps failing, sign in again.", "Could not load what is left to set up" with "Retry", "Could not load the panels" with "Retry", a panel with "Unavailable" (never the figure it had), "Could not load the latest sales" with "Retry" and, in the bell's panel, "Could not load notifications" with "Retry" or, if it already had notices, "Could not refresh the notifications. What you see may be out of date." with the ones from before. In the way in: "Could not load the PIN pad. You can still enter with your account.", "Could not load the profile" with "Retry", "Could not load this device. Check the connection and try again.", "Could not load how the business asks for the PIN. Check the connection and try again." and "Could not load the devices. Check the connection and try again.". In the app on a computer, "Could not change the start on login setting." (BASE-F120). |
-| No permission | A step the person cannot do: no button and "An administrator has to set this up.". A panel or a counter they may not see does not show. In Settings, whoever does not run the business sees "This device" and "PIN pad" with the controls off ("Only an administrator can change how people enter on this device.", "Only an administrator can change whether it asks."), except "Start on login", which belongs to the computer and not to the business, and, instead of the list, "Only an administrator can see and remove the devices.". A screen their role does not open, of an app or of the platform (such as "System"), opened by its address: "No access" (BASE-F118). |
+| No permission | A step the person cannot do: no button and "An administrator has to set this up.". A panel or a counter they may not see does not show. In Settings, whoever does not run the business sees "This device" and "PIN pad" with the controls off ("Only an administrator can change how people enter on this device.", "Only an administrator can change whether it asks."), except "Start on login", which belongs to the computer and not to the business, and, instead of the list, "Only an administrator can see and remove the devices.". A screen their role does not open, of an app or of the platform (such as "System"), opened by its address: "No access" (BASE-F118). What is tried without the permission through another door (the API, the assistant or a screen still open when their role changed) is refused naming the permission by what its switch in the role says, never by its internal name: "You don't have permission to “Take payments”."; one no app names, "You don't have permission to do this.". |
 
 On the Settings · Business screen:
 
@@ -3878,12 +3878,12 @@ Involved: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BA
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F138 Download a list in Excel, PDF or CSV
-<!-- from WORKBOOK.md sha256:f1fcf9d094e9 -->
+<!-- from WORKBOOK.md sha256:c6b321c6be6a -->
 Status: done
 Actor: anyone of the business who can see that list
 Screen: the lists of the apps (Sales, Invoices, Customers, Products, Categories, Cash register, the email and WhatsApp
-inboxes, Reports…) and the platform's (in Employees, Staff, Roles and Approvals; in System, the failed events and the
-event log), on their table's toolbar
+inboxes, Automations, Reports…) and the platform's (in Employees, Staff, Roles and Approvals; in System, the failed
+events and the event log), on their table's toolbar
 Steps:
   1. In the list, with the search, the filters and the order they want, tap **Download** (the download icon; on a phone,
      inside the toolbar's "⋮" menu, "List actions").
@@ -3895,17 +3895,19 @@ Steps:
      same filters, in the list's order.
   4. In the **Excel**, amounts are figures with the format of the business's currency and dates and times are dates, on
      the business's clock, which the sheet shows in its language; the first row, with the headers, stays fixed.
-  5. The **PDF** carries at the top the list's name, when it was downloaded, the filters set and the search; the table's
-     header repeats on every page and, with many columns, the page is landscape. Figures, amounts and dates are written
-     as their language writes them.
+  5. The **PDF** carries at the top the list's name, when it was downloaded, the filters set and the search; each filter
+     says what was chosen as the list says it (the person or the customer, by their name); the table's header repeats on
+     every page and, with many columns, the page is landscape. Figures, amounts and dates are written as their language
+     writes them.
   6. The **CSV** carries the mark for Excel to read accents correctly, amounts in units of their currency with a decimal
      point (12.50) and dates as `2026-12-08 10:30`, on the business's clock.
   7. In a list with its own export, that format is its own, for whoever may export it: the Excel of Invoices is the
      accountant's (INVOICE-F24), the CSV of Products, Categories, Customers and Attendance is the one they already
      gave (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), the one their import reads back, and that of Approvals is the
      record's own (BASE-F85).
-  8. The file is named after the list and the day ("Sales-2026-12-08.xlsx"); those of Employees and System, after
-     their screen ("Employees-2026-12-08.xlsx"). It is saved like any download (BASE-F112).
+  8. The file is named after the list and the day ("Sales-2026-12-08.xlsx"); in Employees and System, after its tab,
+     which is the name the table carries above it: "Staff", "Roles", "Approvals", "Failed events" or "Event log"
+     ("Roles-2026-12-08.xlsx"). It is saved like any download (BASE-F112).
 In: the list with its search, its filters and its order, and the chosen format.
 Out: the downloaded file. Nothing of the business changes. A text a spreadsheet would run as a formula ("=…", "+…")
 comes out as text.

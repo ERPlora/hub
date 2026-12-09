@@ -3,16 +3,17 @@
 //     and each movement shows up in Movements, open in another tab, without reloading;
 //   - INVENTORY-F15: «Write off stock» lowers it with its reason; more than there is is refused under
 //     the quantity;
+//   - INVENTORY-F13/F14/F15, hub#3322: a refused field loses its reason as soon as it is corrected;
 //   - INVENTORY-F17: a product at or under its threshold is in the dashboard's «Low stock products»
 //     and in the «Low stock» figure, live.
-import { expect, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 
 import { shot } from './captures';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { cleanInventory, createProduct, dialog, fill, productBySku, productRow, productsReady, searchProducts, shootFlow, stamp } from './inventory-helpers';
-import { rowAction } from './service-helpers';
+import { capturedAtSizes, REVIEW_SIZES, rowAction } from './service-helpers';
 
 test.afterAll(() => {
   cleanInventory();
@@ -89,9 +90,49 @@ test('INVENTORY-F15: writing off stock lowers it with its reason; more than ther
   await shootFlow(page, 'INVENTORY-F15');
   await expect(form).toBeVisible();
   await fill(form, 'inventory-stock-qty', '1');
+  await expect(form.locator('[data-testid=inventory-stock-qty]')).not.toHaveClass(/ion-invalid/);
   await form.locator('[data-testid=inventory-stock-form-submit]').click();
   await expect(form).toBeHidden();
   await expect.poll(async () => (await productBySku(context, sku)).stock).toBe('3.000');
+});
+
+test('INVENTORY-F13/F14: a refused field loses its reason as soon as it is corrected, before the button is pressed again (hub#3322)', async ({ page, context }) => {
+  const sku = `E2E-FIX-${stamp()}`;
+  await login(page, A, '/inventory/products');
+  await productsReady(page);
+  const water = await createProduct(context, { name: 'E2E Water', sku, initial_stock: '5' });
+  await searchProducts(page, sku);
+  await expect(productRow(page, sku)).toBeVisible();
+  const field = (form: Locator, testid: string) => form.locator(`[data-testid=${testid}]`);
+  const submit = (form: Locator) => form.locator('[data-testid=inventory-stock-form-submit]').click();
+
+  // A receipt of 1.5 of a product counted in units is refused under the quantity; 48 typed instead takes it away.
+  await rowAction(page, 'inventory-products', water.id, 'receive');
+  const receive = dialog(page, 'inventory-stock-form');
+  await fill(receive, 'inventory-stock-qty', '1.5');
+  await submit(receive);
+  await expect(field(receive, 'inventory-stock-qty')).toHaveClass(/ion-invalid/);
+  await expect(field(receive, 'inventory-stock-qty').locator('.error-text')).not.toBeEmpty();
+  await capturedAtSizes(page, 'inventory-stock-refused', REVIEW_SIZES, () => expect(receive).toBeVisible());
+  await fill(receive, 'inventory-stock-qty', '48');
+  await expect(field(receive, 'inventory-stock-qty')).not.toHaveClass(/ion-invalid/);
+  await capturedAtSizes(page, 'inventory-stock-corrected', REVIEW_SIZES, () => expect(receive).toBeVisible());
+  await submit(receive);
+  await expect(receive).toBeHidden();
+  await expect(productRow(page, sku).locator('[data-testid=inventory-product-stock]')).toHaveText('53');
+
+  // A count with the reason «ok» is refused under the reason; a longer one takes it away.
+  await rowAction(page, 'inventory-products', water.id, 'count');
+  const count = dialog(page, 'inventory-stock-form');
+  await fill(count, 'inventory-stock-qty', '50');
+  await fill(count, 'inventory-stock-reason', 'ok');
+  await submit(count);
+  await expect(field(count, 'inventory-stock-reason')).toHaveClass(/ion-invalid/);
+  await fill(count, 'inventory-stock-reason', 'weekly count');
+  await expect(field(count, 'inventory-stock-reason')).not.toHaveClass(/ion-invalid/);
+  await submit(count);
+  await expect(count).toBeHidden();
+  await expect.poll(async () => (await productBySku(context, sku)).stock).toBe('50.000');
 });
 
 test('INVENTORY-F17: a product at or under its threshold is in «Low stock products» and in the figure, live', async ({ page, context }) => {

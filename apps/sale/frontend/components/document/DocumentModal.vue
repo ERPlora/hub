@@ -9,16 +9,21 @@
 // PRINTING-F08): queued, a toast names the printer; not queued (Printing off, no receipt printer, a fiscal
 // document pending) or the queue out of reach, the device prints the screen's paper (`printPaper`: inside the
 // installed app, its print screen, hub#455), titled with the document's number; a failure says so, with the app's
-// reason when it gives one.
+// reason when it gives one. On a device Printing leaves the bill and the receipt off (PRINTING-F26) there is no print
+// button but a note that they print at the main till, and Printing's refusal, if a print still gets there, is said as
+// it is: the device prints nothing.
 // The till passes the appointment the sale comes from (`appointmentId`): then the footer also offers to book the
 // next appointment, while Appointments' settings ask for it (`useRebooking`); Sales' windows pass none.
+import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
-import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
+import { HubIcon, toastError } from '@erplora/ui/shell';
 import { IonButton, IonContent, IonFooter, IonModal, IonToolbar } from '@ionic/vue';
 import { shallowRef, toRef, watch } from 'vue';
 
 import { useT } from '../../composables/useT';
 import { useRebooking } from '../../composables/pos/useRebooking';
+import { leftToTheMainTill, useReceiptsHere } from '../../composables/useReceiptsHere';
+import { queuedForPrinting } from '../../lib/print-queue';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import SaleDocument from './SaleDocument.vue';
@@ -38,6 +43,7 @@ const open = defineModel<boolean>('open', { required: true });
 
 const t = useT();
 const rebooking = useRebooking(open, toRef(props, 'appointmentId'));
+const receiptsHere = useReceiptsHere();
 
 /** The painted paper, once there is one, and its number: what the print button prints, and the print's title. */
 const paper = shallowRef<HTMLElement | null>(null);
@@ -63,26 +69,14 @@ async function print(): Promise<void> {
   if (!element || !saleId || sending.value) return;
   sending.value = true;
   try {
-    if (await queued(saleId)) return;
+    const send = () => queue.run({ sale_id: saleId, duplicate: props.duplicate });
+    if (await queuedForPrinting(send, (printer) => t('sale.document.queued', { printer }))) return;
     // Not queued: the device prints the screen's paper (inside the app, its print screen, hub#455).
     await printPaper(element, { title: title.value });
   } catch (failure) {
-    toastError(withReason(t('sale.document.printFailed'), printRefusal(failure, t)));
+    toastError(leftToTheMainTill(failure) ? failure.message : withReason(t('sale.document.printFailed'), printRefusal(failure, t)));
   } finally {
     sending.value = false;
-  }
-}
-
-/** Asks the printing queue; `true` when a printer took the document (a toast names it). */
-async function queued(saleId: string): Promise<boolean> {
-  try {
-    const sent = await queue.run({ sale_id: saleId, duplicate: props.duplicate });
-    if (!sent.queued) return false;
-    toastSuccess(t('sale.document.queued', { printer: sent.printer ?? '' }));
-    return true;
-  } catch {
-    // The queue could not be asked: the screen's paper still prints.
-    return false;
   }
 }
 </script>
@@ -124,6 +118,7 @@ async function queued(saleId: string): Promise<boolean> {
     <ion-footer class="sale-doc-modal__footer">
       <ion-toolbar>
         <ion-button
+          v-if="receiptsHere"
           expand="block"
           :disabled="!paper || sending"
           :aria-label="$t('sale.document.print')"
@@ -136,6 +131,14 @@ async function queued(saleId: string): Promise<boolean> {
             name="ion:receipt-outline"
           />
         </ion-button>
+        <InlineFeedback
+          v-else
+          tone="info"
+          icon="information-circle-outline"
+          data-testid="sale-document-print-elsewhere"
+        >
+          {{ $t('sale.document.printElsewhere') }}
+        </InlineFeedback>
         <ion-button
           v-if="rebooking.offers.value"
           class="sale-doc-modal__book-next"

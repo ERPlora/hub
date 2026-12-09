@@ -249,4 +249,9 @@ describe('RolesList: what «Download» writes', () => {
       { value: 'own', label: 'Custom' },
     ]);
   });
+
+  it('names the file after its tab, «Roles», not after Employees', async () => {
+    const m = await open();
+    expect(m.wrapper.findComponent({ name: 'DataTable' }).props('title')).toBe('Roles');
+  });
 });

@@ -137,7 +137,7 @@
       "thisPrints": "Este dispositivo imprime para: {printers}.",
       "thisNotSetUp": "Este dispositivo todavía no imprime: «Imprimir desde este dispositivo» lo da de alta con las impresoras a las que llega.",
       "thisAskSomeone": "Este dispositivo no imprime aquí: quien gestiona las impresoras lo da de alta desde él.",
-      "browser": "Un navegador no imprime: el papel lo saca la app de ERPlora. Instálala en el dispositivo que está junto a las impresoras y dalo de alta desde la app, en Impresión → Dispositivos.",
+      "browser": "Desde el navegador se imprime a través del dispositivo dado de alta: lo que pides sale por la impresora de su función. La app de ERPlora solo hace falta en el dispositivo que está junto a las impresoras: instálala allí y dalo de alta desde la app, en Impresión → Dispositivos.",
       "actions": {
         "edit": "Editar",
         "retire": "Retirar"
@@ -313,10 +313,12 @@
         "print_receipt_on_sale": "Imprimir tique al cobrar",
         "open_drawer_on_sale": "Abrir cajón al cobrar",
         "print_logo": "Imprimir el logo",
+        "any_device_prints_receipts": "Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique",
         "receipt_copies": "Copias del tique"
       },
       "hints": {
-        "print_logo": "En el tique, la cuenta de la mesa y la factura; nunca en las comandas. El logo se sube en Ajustes › Negocio."
+        "print_logo": "En el tique, la cuenta de la mesa y la factura; nunca en las comandas. El logo se sube en Ajustes › Negocio.",
+        "any_device_prints_receipts": "Apagado, solo los imprime un dispositivo dado de alta con su propia impresora de tiques. La comanda sale siempre."
       },
       "automatic": "La primera activa con esa función",
       "receiptPerDevice": "Desde un dispositivo con su propia impresora de tiques, el tique sale por la suya.",

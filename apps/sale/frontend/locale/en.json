@@ -392,6 +392,7 @@
       "print": "Print",
       "printFailed": "Could not print",
       "queued": "Sent to {printer}.",
+      "printElsewhere": "This device does not print the bill or the receipt: they are printed at the main till.",
       "receipt": "Receipt",
       "invoice": "Invoice",
       "number": "No.",

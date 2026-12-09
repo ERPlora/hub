@@ -2,12 +2,14 @@
 // A birthday or an anniversary of the card's form (CUSTOMER-F01, F04): the day, the month and, only if it is known,
 // the year, typed in three number fields, as forms ask a date a person knows (no calendar to scroll back decades),
 // in the order the page language writes a day. The model is the day the card keeps (lib/dates.ts); a part still
-// missing goes up as typed, so the server's refusal comes back under the three fields.
+// missing goes up as typed, so the server's refusal comes back under the three fields. The group carries the `name` the
+// refusal knows it by and says each change of its boxes, so a window takes that reason away once one of them changes.
 import { InlineFeedback } from '@erplora/ui/components';
 import { IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { type AnnualDatePart, type AnnualDateParts, annualDate, annualDateOrder, annualDateParts } from '../lib/dates';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 
@@ -16,6 +18,8 @@ const props = defineProps<{
   label: string;
   testid: string;
   errorText?: string;
+  /** The key a refusal names the date by. */
+  name?: string;
 }>();
 
 const { t, locale } = useCustomerI18n();
@@ -30,9 +34,12 @@ watch(model, (value) => {
 
 const order = computed(() => annualDateOrder(locale.value));
 
+const sayChanged = useGroupChange('group');
+
 function set(part: AnnualDatePart, value: unknown): void {
   parts.value = { ...parts.value, [part]: String(value ?? '') };
   model.value = annualDate(parts.value);
+  sayChanged();
 }
 
 const invalid = computed(() => ({ 'ion-invalid': !!props.errorText, 'ion-touched': !!props.errorText }));
@@ -40,7 +47,9 @@ const invalid = computed(() => ({ 'ion-invalid': !!props.errorText, 'ion-touched
 
 <template>
   <FieldGroup
+    ref="group"
     class="annual-date"
+    :name="name"
     :data-testid="testid"
   >
     <legend class="annual-date__legend">

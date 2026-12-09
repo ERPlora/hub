@@ -442,6 +442,19 @@ def test_my_record_over_http(employee, client):
 
 
 @HUB_DB
+def test_an_employee_opens_her_own_time_off_over_http_and_not_someone_elses(employee, client):
+    own = make_time_off(make_member("Ana", user=employee.person), "2026-10-12", reason="Day off", notes="Back on Tuesday")
+    other = make_time_off(make_member("Bea"), "2026-10-12", reason="Surgery")
+
+    opened = get(client, "/staff/time_off/detail", id=str(own.id))
+    refused = get(client, "/staff/time_off/detail", id=str(other.id))
+
+    assert (opened.status_code, opened.json()["reason"], opened.json()["notes"]) == (200, "Day off", "Back on Tuesday")
+    assert (refused.status_code, refused.json()["error"]["code"]) == (404, "not_found")
+    assert "Surgery" not in refused.text
+
+
+@HUB_DB
 def test_the_current_record_over_http_says_only_who_and_never_the_pay(employee, client):
     # flow: SALE-F16 (atribuir a quien tiene la sesión con «Atiende yo»)
     assert get(client, "/staff/members/current").json() == {"member": None}

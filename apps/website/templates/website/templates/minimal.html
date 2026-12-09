@@ -6,7 +6,7 @@ action are an outline pill and a link. Bootstrap's own classes only; the ws-* ho
 apps/website/frontend/public/site.css.{% endcomment %}
 {% block body %}
 <body class="ws-minimal text-break" data-ep-template="minimal"{% if preview %} data-ep-preview{% endif %}>
-{% include "website/_topbar.html" with content=content body=body site_name=site_name login_url=login_url header_class="sticky-top ws-glass" brand_class="small fw-semibold text-uppercase text-wrap ws-tracking" logo_class="rounded-circle" login_class="btn btn-sm btn-outline-primary rounded-pill px-3" collapse_class="justify-content-md-end" menu_class="small me-md-3" only %}
+{% include "website/_topbar.html" with content=content body=body menus=menus site_name=site_name login_url=login_url header_class="sticky-top ws-glass" brand_class="small fw-semibold text-uppercase text-wrap ws-tracking" logo_class="rounded-circle" login_class="btn btn-sm btn-outline-primary rounded-pill px-3" collapse_class="justify-content-md-end" menu_class="small me-md-3" only %}
 <main>
   <section data-ep-section="hero" data-ep-hero="plain" class="ws-hero{% if not content.hero.cover %} ws-hero-glow{% endif %}">
     <div class="container">
@@ -44,7 +44,7 @@ apps/website/frontend/public/site.css.{% endcomment %}
     <div class="row justify-content-center">
       <div class="col-lg-9 col-xl-8 border-top pt-4">
         <div class="row g-4">
-          {% include "website/_footer_columns.html" with content=content body=body site_name=site_name login_url=login_url name_column="col-md-6" name_class="small fw-semibold text-uppercase text-reset text-decoration-none ws-tracking" menu_column="col-6 col-md-3" menu_class="small" login_class="btn btn-sm btn-link rounded-pill" only %}
+          {% include "website/_footer_columns.html" with content=content body=body menus=menus site_name=site_name login_url=login_url name_column="col-md-6" name_class="small fw-semibold text-uppercase text-reset text-decoration-none ws-tracking" menu_column="col-6 col-md-3" menu_class="small" login_class="btn btn-sm btn-link rounded-pill" only %}
         </div>
         {% include "website/_credit.html" with credit_class="small text-body-secondary mt-4 mb-0" only %}
       </div>

@@ -69,6 +69,7 @@ const FLOW: FlowOut = {
   grants: [],
   required_grants: ['task.task.create'],
   missing_grants: ['task.task.create'],
+  state: 'paused',
   version: 1,
   next_fire_at: null,
   created_at: '2026-10-15T10:00:00+02:00',

@@ -1,4 +1,5 @@
 // What the specs of the website editor (website*.spec.ts and the fixes seen in it) share and the rest of the e2e does not.
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -112,6 +113,12 @@ export async function photo(page: Page, label: string, hue: number): Promise<Buf
   return Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
 }
 
+/** The minute the published page keeps another app's answer for its link to that app's `page` (`chat`, its button;
+ *  `menu`, «Our menus»), over: the next visit of `a` asks that app again. */
+export function forgetWebsiteAnswer(page: 'chat' | 'menu'): void {
+  const code = `from django.core.cache import cache\ncache.delete("website:${page}:a")`;
+  execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', code], { cwd: HUB_DIR, encoding: 'utf8' });
+}
 /** The site as it was, with a service `name` at 15,50 and Services' whole catalog with its prices shown, published: the
  *  site as it was, to put it back. */
 export async function publishedWithAService(context: BrowserContext, name: string): Promise<Site> {

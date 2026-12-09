@@ -250,6 +250,7 @@ export const kitchenTicket = (over: Partial<TicketOut> = {}): TicketOut => ({
   status: 'pending',
   round_no: 1,
   waiter: 'Ana',
+  online: false,
   notes: '',
   order_id: 'o1',
   received_at: '2026-10-14T11:00:00Z',

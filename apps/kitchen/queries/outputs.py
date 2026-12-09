@@ -58,6 +58,7 @@ def ticket_out(
         **_heading(view),
         "heading": f"{view.label or OrderType(view.order_type).label} · #{view.short_number}",
         "waiter": view.waiter,
+        "online": view.online,
         "notes": view.notes,
         "order_id": view.order_id,
         "received_at": view.received_at,

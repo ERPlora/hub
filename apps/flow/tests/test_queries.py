@@ -206,6 +206,21 @@ def test_the_list_shows_every_automation_with_its_trigger_and_last_run():
     assert second.last_run.status == "failed"
 
 
+def test_the_list_says_each_automation_active_paused_or_unfinished_as_its_row_shows_it():
+    """On without every permission its steps ask for does nothing yet: «Unfinished», never «Active»."""
+    make_flow("On")
+    make_flow("Paused", enabled=False)
+    make_flow("Half built", grants=[])
+    make_flow("Paused half built", enabled=False, grants=[])
+    rows = run("flow.flow.list", {"sort": "name"}).rows
+    assert {row.name: row.state for row in rows} == {
+        "Half built": "unfinished",
+        "On": "active",
+        "Paused": "paused",
+        "Paused half built": "paused",
+    }
+
+
 def test_the_list_filters_by_state_and_trigger_and_hides_the_deleted():
     make_flow("On")
     make_flow("Paused", enabled=False)

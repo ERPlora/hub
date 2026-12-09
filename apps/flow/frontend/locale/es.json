@@ -1021,7 +1021,10 @@
       "expense__expense__updated": "cambia un gasto",
       "expense__expense__uploaded": "se sube el documento de un gasto",
       "expense__supplier__created": "se da de alta un proveedor",
-      "expense__supplier__updated": "cambia un proveedor"
+      "expense__supplier__updated": "cambia un proveedor",
+      "expense__period_email__failed": "no sale el correo de los gastos a la gestoría",
+      "expense__period_email__sent": "sale el correo de los gastos a la gestoría",
+      "expense__settings__updated": "cambian los ajustes de Gastos"
     },
     "actions": {
       "combo__option__get": "Leer una opción de un menú",
@@ -1385,6 +1388,7 @@
       "printing__settings__get": "Leer los ajustes de impresión",
       "printing__settings__update": "Cambiar los ajustes de impresión",
       "printing__device__coverage": "Comprobar si hay un dispositivo que imprima",
+      "printing__device__can_print_receipts": "Comprobar si este dispositivo imprime la cuenta y el tique",
       "printing__device__detail": "Leer un dispositivo que imprime",
       "printing__device__health": "Comprobar si la impresora responde ahora",
       "printing__device__duties": "Leer qué imprime cada dispositivo",
@@ -1727,7 +1731,10 @@
       "expense__reading__retry": "Volver a leer el documento de un gasto",
       "expense__supplier__get": "Leer un proveedor",
       "expense__supplier__list": "Buscar proveedores",
-      "expense__supplier__update": "Cambiar un proveedor"
+      "expense__supplier__update": "Cambiar un proveedor",
+      "expense__expense__count_due": "Contar los gastos por pagar",
+      "expense__settings__get": "Leer los ajustes de Gastos",
+      "expense__settings__update": "Cambiar los ajustes de Gastos"
     },
     "facts": {
       "created": "alta",
@@ -2566,6 +2573,7 @@
       "print_error": "Error de impresión",
       "print_pass": "Pasada de impresión",
       "print_logo": "Imprimir el logo",
+      "any_device_prints_receipts": "Los dispositivos sin impresora propia imprimen la cuenta y el tique",
       "print_receipt_on_sale": "Imprimir el tique al vender",
       "printed_at": "Fecha de impresión",
       "printer": "Impresora",
@@ -2962,6 +2970,7 @@
       "voucher_expired": "Bono caducado",
       "wa_message_id": "Mensaje de WhatsApp",
       "waiter": "Camarero",
+      "online": "Pedido online",
       "waiter_id": "Camarero",
       "waiter_name": "Nombre del camarero",
       "waiting": "Esperando",
@@ -2996,7 +3005,6 @@
       "start_date_label": "Fecha de inicio, en texto",
       "start_time_label": "Hora de inicio, en texto",
       "date_label": "Fecha, en texto",
-      "status_label": "Estado, en texto",
       "source_label": "Origen, en texto",
       "time_label": "Hora, en texto",
       "previous_staff_id": "Profesional anterior",
@@ -3290,7 +3298,20 @@
       "vat_due": "IVA a pagar",
       "vat_input": "IVA soportado",
       "vat_output": "IVA repercutido",
-      "vat_to_offset": "IVA a compensar"
+      "vat_to_offset": "IVA a compensar",
+      "due": "Por pagar ahora",
+      "last_send": "Último envío",
+      "next_send": "Próximo envío",
+      "on": "El día",
+      "period_from": "Periodo desde",
+      "period_to": "Periodo hasta",
+      "remind_days": "Días antes del vencimiento",
+      "remind_enabled": "Avisar de los gastos por pagar",
+      "send_enabled": "Enviar a la gestoría",
+      "send_every": "Enviar cada",
+      "send_to": "Correos de destino",
+      "failure": "Motivo",
+      "to_address": "Para"
     },
     "fieldsOf": {
       "email_inbox__conversation": {
@@ -3762,6 +3783,10 @@
       "view": {
         "important": "Importantes",
         "other": "Otros"
+      },
+      "send_every": {
+        "month": "Cada mes",
+        "quarter": "Cada trimestre"
       }
     },
     "statuses": {

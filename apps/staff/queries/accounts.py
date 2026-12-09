@@ -3,11 +3,11 @@
 from uuid import UUID
 
 from django.db.models import QuerySet
-from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import InvalidPayload, PermissionDenied
+from live.errors import InvalidPayload
 from live.operations import INTERNAL, operation
+from live.permissions import refusal
 
 from apps.staff.schemas.accounts import AccountCheckIn, AccountCheckOut, AccountListIn, AccountPage
 from base.models import HubUser, Membership
@@ -25,9 +25,7 @@ USER_NOT_IN_BUSINESS = _("That Hub user has no access to this business.")
 
 def _require_account_permission(ctx: OperationContext) -> None:
     if not any(ctx.has(permission) for permission in ACCOUNT_PERMISSIONS):
-        raise PermissionDenied(
-            gettext("Permission “%(permission)s” is required.") % {"permission": ACCOUNT_PERMISSIONS[0]}
-        )
+        raise refusal(ACCOUNT_PERMISSIONS[0])
 
 
 def accounts(ctx: OperationContext) -> QuerySet[HubUser]:
