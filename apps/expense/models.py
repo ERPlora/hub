@@ -159,13 +159,17 @@ class BankStatement(UUIDModel):
         EMPTY = "empty", _("No charges were found in the statement")
 
     file_name = models.CharField(_("file name"), max_length=255)
-    status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.READ)
-    file_type = models.CharField(_("file type"), max_length=100, blank=True)
-    file_key = models.CharField(_("file key"), max_length=200, blank=True)
+    status = models.CharField(
+        _("status"), max_length=10, choices=Status.choices, default=Status.READ, db_default=Status.READ
+    )
+    file_type = models.CharField(_("file type"), max_length=100, blank=True, default="", db_default="")
+    file_key = models.CharField(_("file key"), max_length=200, blank=True, default="", db_default="")
     file_sha256 = models.CharField(_("file SHA-256"), max_length=64, null=True, blank=True, unique=True)
-    reading_failure = models.CharField(_("reading failure"), max_length=12, choices=Failure.choices, blank=True)
+    reading_failure = models.CharField(
+        _("reading failure"), max_length=12, choices=Failure.choices, blank=True, default="", db_default=""
+    )
     resume_at = models.DateTimeField(_("resume at"), null=True, blank=True)
-    reading_attempts = models.PositiveSmallIntegerField(_("reading attempts"), default=0)
+    reading_attempts = models.PositiveSmallIntegerField(_("reading attempts"), default=0, db_default=0)
     charges_read = models.PositiveIntegerField(_("charges read"), default=0)
     period_from = models.DateField(_("period from"), null=True, blank=True)
     period_to = models.DateField(_("period to"), null=True, blank=True)
