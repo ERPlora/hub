@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { mountInShell, settle } from '../__tests__/mount-online-order';
-import { MONEY, VISITOR, words } from '../__tests__/table-page';
+import { CROQUETTES_SENT, MONEY, VISITOR, words } from '../__tests__/table-page';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { PublicOrderOut } from '../operations';
@@ -30,15 +30,7 @@ const ORDERS: PublicOrderOut[] = [
     channel: 'dine_in',
     time: null,
   },
-  {
-    id: 'o1',
-    status: 'pending',
-    lines: [{ name: 'Croquettes', quantity: '2.000', unit: 'ud', picks: ['Aioli'], notes: 'No salt' }],
-    total: 1600,
-    created_at: '2026-12-02T13:05:00Z',
-    channel: 'dine_in',
-    time: null,
-  },
+  { ...CROQUETTES_SENT, id: 'o1' },
 ];
 
 async function setup(reconnecting = false, locale: 'en' | 'es' = 'en', orders = ORDERS) {
