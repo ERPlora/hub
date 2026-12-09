@@ -1,7 +1,7 @@
-// Menus and combos in Chrome (apps/combo/WORKBOOK.md, COMBO-F01 to F09, F12, F13), against hub `a`
+// Menus and combos in Chrome (apps/combo/WORKBOOK.md, COMBO-F01 to F09, F12, F13, F19), against hub `a`
 // and the real Inventory and Taxes apps (no doubles): the owner creates «menu of the day» eaten in at
 // Taxes' restaurant.food, builds its courses from Inventory's products (searched by SKU), gives a
-// supplement, marks a dish sold out, reorders; then adds several dishes at once, edits, reorders and
+// supplement, marks a dish sold out and another always on the menu, reorders; then adds several dishes at once, edits, reorders and
 // removes choices, edits and withdraws a course, and changes the menu and takes it off sale (F03). The
 // till's catalogue and the line of the menu are read from the API (the TPV sheet is Ventas'), eaten in,
 // ordered to take away (split, the beer at retail.alcohol) and as a pack to take away; a product
@@ -128,6 +128,25 @@ test('COMBO-F02, F05, F06, F12: the owner builds the menu of the day from Invent
   await shoot(page, 'APP-COMBO-COMBO-F12', '.ion-page:not(.ion-page-hidden) .combo-builder [data-testid]');
   await shown(page).locator(`[data-testid=combo-choice-${waterId}-availability]`).click();
   await expect(shown(page).locator(`[data-testid=combo-choice-${waterId}-status]`)).toHaveCount(0);
+
+  // COMBO-F19: hake, always on the menu; the mark stays after a reload and the same pin takes it off.
+  const hake = shown(page).locator(`[data-testid=combo-course-${mains}] [data-testid^=combo-choice-][data-status]`).first();
+  const hakeId = (await hake.getAttribute('data-testid'))!.replace('combo-choice-', '');
+  const pin = () => shown(page).locator(`[data-testid=combo-choice-${hakeId}-always-toggle]`);
+  // Ionic hands the pressed state and the name to the native button it paints inside, where a screen reader hears them.
+  const pressed = () => pin().locator('button');
+  const always = () => shown(page).locator(`[data-testid=combo-choice-${hakeId}-always]`);
+  await expect(pressed()).toHaveAttribute('aria-pressed', 'false');
+  await expect(pressed()).toHaveAttribute('aria-label', 'Always on the menu');
+  await pin().click();
+  await expect(always()).toHaveText('Always on the menu');
+  await expect(pressed()).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(always()).toHaveText('Always on the menu');
+  await expect(pressed()).toHaveAttribute('aria-pressed', 'true');
+  await shoot(page, 'APP-COMBO-COMBO-F19', '.ion-page:not(.ion-page-hidden) .combo-builder [data-testid]');
+  await pin().click();
+  await expect(always()).toHaveCount(0);
 
   // The order: Mains up, saved whole, and it stays after a reload.
   await shown(page).locator(`[data-testid=combo-course-${mains}-up]`).click();

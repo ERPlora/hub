@@ -15,7 +15,7 @@ describe('statusColumn', () => {
     expect(column.format?.(undefined, { is_active: false })).toBe('«pricing.state.inactive»');
   });
 
-  it('filters by status and downloads whether the row is active', () => {
+  it('filters by status and downloads whether the row is active, in the words of the screen', () => {
     expect(column.filter).toEqual({
       type: 'select',
       options: [
@@ -24,6 +24,10 @@ describe('statusColumn', () => {
       ],
     });
     expect(column.exportKey).toBe('is_active');
+    expect(column.exportOptions).toEqual([
+      { value: 'true', label: '«pricing.state.active»' },
+      { value: 'false', label: '«pricing.state.inactive»' },
+    ]);
     expect(DEFAULT_STATUS).toBe('active');
   });
 });

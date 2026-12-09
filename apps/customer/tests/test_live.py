@@ -95,7 +95,15 @@ EXPECTED = {
         *CARD_IN_OR_OUT,
     ],
     "customer.order.customer": [E.ORDER_LINKED, E.ORDER_UNLINKED, *CARD_IN_OR_OUT],
-    "customer.order.list": [E.ORDER_LINKED, E.ORDER_UNLINKED, *CARD_IN_OR_OUT],
+    # A linked check charged is said by its sale's number from then on: the charge recorded on the card re-runs it.
+    "customer.order.list": [
+        E.ORDER_LINKED,
+        E.ORDER_UNLINKED,
+        *CARD_IN_OR_OUT,
+        E.PURCHASE_RECORDED,
+        E.PURCHASE_VOIDED,
+        E.PURCHASE_REFUNDED,
+    ],
     "customer.health.detail": [
         E.HEALTH_CONSENT_GRANTED,
         E.HEALTH_CONSENT_WITHDRAWN,

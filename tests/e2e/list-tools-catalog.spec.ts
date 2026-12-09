@@ -147,7 +147,7 @@ test('PRICING-F09 — Discount rules searched downloads as its table, with its t
     const { sheet } = await downloadAll(page, 'pricing-rules', 'Reglas de descuento', 'reglas-de-descuento');
     expect(sheet[0]).toEqual(['Nombre', 'Código', 'Tipo', 'Se aplica a', 'Prioridad', 'Estado']);
     expect(sheet).toHaveLength(2);
-    expect(sheet[1]).toEqual([`E2E Regla ${code}`, code, 'Porcentaje', 'Todo', 100, 'Sí']);
+    expect(sheet[1]).toEqual([`E2E Regla ${code}`, code, 'Porcentaje', 'Todo', 100, 'Activa']);
   } finally {
     await context.close();
   }

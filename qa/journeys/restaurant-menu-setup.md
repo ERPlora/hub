@@ -39,3 +39,4 @@ Para qué: dejar la carta como se vende: productos con foto y alérgenos, suplem
 25. INVENTORY-F32 — la foto de la tarta, en la ficha del TPV.
 26. COMBO-F16, COMBO-F17 — el «Menú del día», publicado; su dirección, abierta en un móvil sin sesión.
 27. COMBO-F18 — su enlace, copiado, y su código QR, descargado en PNG para la puerta y en SVG; el QR, escaneado con el móvil, abre la misma página.
+28. COMBO-F19 — el entrecot del «Menú del día», «Siempre en el menú»; la marca sigue al recargar.

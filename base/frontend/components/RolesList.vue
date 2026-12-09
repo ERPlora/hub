@@ -117,6 +117,7 @@ async function confirmDelete(): Promise<void> {
     </header>
     <DataTable
       testid="roles"
+      :title="t('base.employees.tabs.roles')"
       row-key="key"
       :list-query="list.listQuery.value"
       :columns="columns"
