@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import {
   centsFromText,
   currencySymbol,
+  dayOfTimeOff,
   formatDate,
   formatMoney,
   formatPercent,
@@ -146,6 +147,20 @@ describe('formatTime', () => {
   it('no time is empty', () => {
     expect(formatTime(null, 'en')).toBe('');
     expect(formatTime('', 'es')).toBe('');
+  });
+});
+
+describe('dayOfTimeOff', () => {
+  const part = { start_date: '2026-11-10', end_date: '2026-11-10', start_time: '09:00:00', end_time: '13:00:00', is_full_day: false };
+
+  it('the first or the last day of a time-off request, with its hour when it is only part of the day', () => {
+    expect(plain(dayOfTimeOff(part, 'start', 'en'))).toBe('11/10/2026 9:00 AM');
+    expect(dayOfTimeOff(part, 'end', 'es')).toBe('10/11/2026 13:00');
+  });
+
+  it('a whole day, or a part day without its hour, is the day alone', () => {
+    expect(dayOfTimeOff({ ...part, end_date: '2026-11-12', is_full_day: true }, 'end', 'en')).toBe('11/12/2026');
+    expect(dayOfTimeOff({ ...part, start_time: null }, 'start', 'es')).toBe('10/11/2026');
   });
 });
 

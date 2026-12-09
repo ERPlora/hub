@@ -116,8 +116,9 @@ def test_the_people_of_an_account_out_of_reach_are_not_found(owner, luis):
 def test_without_an_account_the_whole_team_for_who_configures(owner, luis):
     out = run("email_inbox.agent.list", {"search": "lu"}, as_person(owner, "hub_owner"))
     assert [row.name for row in out.rows] == ["Luis"]
-    with pytest.raises(PermissionDenied):
+    with pytest.raises(PermissionDenied) as refused:
         run("email_inbox.agent.list", {}, as_person(luis, "hub_manager"))
+    assert refused.value.permission == "email_inbox.configure"
 
 
 # The bell

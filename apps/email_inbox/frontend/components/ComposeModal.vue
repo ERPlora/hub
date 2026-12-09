@@ -12,7 +12,7 @@ import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-chan
 import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useAttachments } from '../composables/useAttachments';
 import { useT } from '../../../../base/frontend/lib/translate';
-import { addressList, fieldError } from '../lib/addresses';
+import { addressList, fieldError } from '../../../../base/frontend/lib/addresses';
 import type { AccountOut } from '../operations/accounts';
 import AttachButton from './AttachButton.vue';
 import PickedFiles from './PickedFiles.vue';

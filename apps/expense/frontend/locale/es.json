@@ -221,6 +221,45 @@
       "openToReview": "Abrir los gastos por revisar",
       "openUnpaid": "Abrir los gastos pendientes de pago"
     },
+    "settings": {
+      "loading": "Cargando…",
+      "loadError": "No se pudieron cargar los ajustes",
+      "forbidden": "No tienes permiso para cambiar los ajustes",
+      "save": "Guardar",
+      "saved": "Ajustes guardados.",
+      "saveError": "No se pudieron guardar los ajustes",
+      "sending": {
+        "heading": "Envío a la gestoría",
+        "enabled": "Enviar los gastos de cada periodo",
+        "enabledHint": "El día 1, con el listado en Excel de los gastos confirmados",
+        "sendTo": "Correos de destino",
+        "sendToHint": "Separados por comas",
+        "every": "Cada",
+        "month": "Mes",
+        "quarter": "Trimestre",
+        "next": "Próximo envío: {on} ({period})",
+        "last": "Último: {period}, a ningún correo | Último: {period}, a {n} correo | Último: {period}, a {n} correos",
+        "going": "Saliendo a {n} correos… | Saliendo a {n} correo… | Saliendo a {n} correos…",
+        "failed": "No salió a {address}: {reason}",
+        "reasons": {
+          "refused": "el correo no admite mensajes",
+          "unavailable": "el servidor de correo no contestó",
+          "no_reply": "el negocio no tiene un correo de propietario para las respuestas",
+          "not_built": "no se pudo preparar el listado",
+          "unconfirmed": "no se sabe si salió"
+        }
+      },
+      "reminders": {
+        "heading": "Avisos de pago",
+        "enabled": "Avisar de los gastos por pagar",
+        "enabledHint": "En el centro de avisos: los vencidos y los que vencen pronto",
+        "days": "Días antes del vencimiento",
+        "now": "Ahora: {overdue} y {soon}",
+        "overdue": "ninguno vencido | {n} vencido | {n} vencidos",
+        "soon": "ninguno que venza {within} | {n} que vence {within} | {n} que vencen {within}",
+        "within": "hoy | en {n} día | en {n} días"
+      }
+    },
     "bank": {
       "views": "Listas del banco",
       "charges": "Cargos",

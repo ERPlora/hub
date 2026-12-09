@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { approvalDialog, approvalSettled, asksApproval, CANCELLED } from '../__tests__/approval-dialog';
+import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { flush, json, mountCustomer, refusal, sent } from '../__tests__/mount-customer';
 import type { GroupRow } from '../operations/groups';
 import GroupFormModal from './GroupFormModal.vue';
@@ -77,7 +78,7 @@ describe('GroupFormModal', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Group updated');
   });
 
-  it('a name already taken is said under «Name»; the dialog stays open', async () => {
+  it('a name already taken is said under «Name»; the dialog stays open; another name takes it away (hub#3322)', async () => {
     const s = await setup();
     s.net.onApi(() => refusal(409, 'customer.group_name_taken', TAKEN, { name: TAKEN }));
     await s.type('customer-group-form-name', 'VIP');
@@ -85,6 +86,10 @@ describe('GroupFormModal', () => {
     expect(s.el('customer-group-form-name').errorText).toBe(TAKEN);
     expect(s.el('customer-group-form-error')).toBeNull();
     expect(s.open.value).toBe(true);
+    s.el('customer-group-form-name').dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('customer-group-form-name', 'VIP clients');
+    expect(s.el('customer-group-form-name').errorText ?? '').toBe('');
+    expect(s.el('customer-group-form-name').classList.contains('ion-invalid')).toBe(false);
   });
 
   it('speaks Spanish', async () => {
@@ -143,5 +148,20 @@ describe('GroupFormModal: Android Back with unsaved changes (hub#1020, BASE-F05)
       change: () => s.type('customer-group-form-name', 'VIP'),
       restore: () => s.type('customer-group-form-name', ''),
     });
+  });
+});
+
+// CUSTOMER-F27, hub#3322: a refused field's reason goes as soon as that field is corrected, told apart by its name.
+describe('GroupFormModal: a corrected field loses its refusal (hub#3322)', () => {
+  const FIELD_OF: Record<string, string> = {
+    name: 'customer-group-form-name',
+    description: 'customer-group-form-description',
+    color: 'customer-group-form-color',
+    sort_order: 'customer-group-form-order',
+  };
+  itTellsTheCorrectedFieldApart(Object.keys(FIELD_OF), async (locale, answer) => {
+    const s = await setup(null, locale);
+    await s.type('customer-group-form-name', 'VIP');
+    return refusingWindow(s, answer, { fieldOf: FIELD_OF, send: s.save });
   });
 });

@@ -8,4 +8,7 @@ from . import (
     balance as balance,
     folder as folder,
     bank as bank,
+    settings as settings,
+    sending as sending,
+    reminders as reminders,
 )

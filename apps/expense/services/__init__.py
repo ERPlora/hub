@@ -11,4 +11,6 @@ from . import (
     statements as statements,
     charges as charges,
     statement_reading as statement_reading,
+    settings as settings,
+    sending as sending,
 )

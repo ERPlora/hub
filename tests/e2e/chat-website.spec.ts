@@ -19,10 +19,9 @@ import {
   chatSettings,
   chatSpec,
   customerBrowser,
-  forgetWebsiteChatAnswer,
   openChat,
 } from './chat-helpers';
-import { type Site, siteBackOffline } from './website-helpers';
+import { forgetWebsiteAnswer, type Site, siteBackOffline } from './website-helpers';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -50,7 +49,7 @@ const chatButton = (page: Page) => page.locator('a[data-ep-chat]');
 
 /** The published website as a visitor opens it afresh (nothing kept by an earlier visit), with its chat's latest answer. */
 async function website(browser: Browser): Promise<Awaited<ReturnType<typeof customerBrowser>>> {
-  forgetWebsiteChatAnswer();
+  forgetWebsiteAnswer('chat');
   const visitor = await customerBrowser(browser);
   await visitor.page.goto(`${A}/`);
   await expect(visitor.page.locator('body')).not.toBeEmpty();
@@ -65,7 +64,7 @@ async function saveSettings(page: Page): Promise<void> {
 
 test('CHAT-F13: with no account the page is closed and leads to the website, which has no button, and the bell says it until one is saved', async ({ browser }) => {
   const { page } = run.customer;
-  forgetWebsiteChatAnswer();
+  forgetWebsiteAnswer('chat');
   await openChat(page);
   const closed = shown(page).getByTestId('chat-door-closed');
   await expect(closed).toContainText(`El chat de ${BUSINESS} no está disponible`);

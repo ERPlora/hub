@@ -132,6 +132,7 @@ function open(row: Person): void {
     </p>
     <DataTable
       testid="people"
+      :title="t('base.employees.tabs.personal')"
       :list-query="list.listQuery.value"
       :columns="columns"
       :rows="rows"

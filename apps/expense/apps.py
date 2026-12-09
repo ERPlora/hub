@@ -2,9 +2,10 @@
 summed up in a balance of income and expenses (WORKBOOK.md)."""
 
 from django.utils.translation import gettext_lazy as _
-from live.meta import Category, LiveAppConfig, Nav, Widget
+from django.utils.translation import ngettext_lazy
+from live.meta import BellCounter, Category, LiveAppConfig, Nav, Widget
 
-from apps.expense.events import EXPENSE_EVENTS
+from apps.expense.events import EXPENSE_EVENTS, SETTINGS_UPDATED
 from apps.invoice.events import INVOICE_EVENTS
 from apps.invoice.revenue_periods import PERIOD_NAMES
 
@@ -39,6 +40,8 @@ class ExpenseConfig(LiveAppConfig):
         "BankStatement": "history",
         "BankCharge": "history",
         "BankChargeRejection": "history",
+        "Settings": "settings",
+        "PeriodEmail": "history",
     }
     permissions = {
         "expense.view": _("View expenses and suppliers"),
@@ -46,6 +49,7 @@ class ExpenseConfig(LiveAppConfig):
         "expense.view_balance": _("View the balance of income and expenses"),
         "expense.view_bank": _("View the bank charges and statements"),
         "expense.manage_bank": _("Upload and delete bank statements and justify their charges"),
+        "expense.manage_settings": _("Change the expense settings"),
     }
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included). Reading a document is the
     # system's (``expense.system``), declared by no role. A bank statement carries more than the expenses (payroll,
@@ -53,7 +57,7 @@ class ExpenseConfig(LiveAppConfig):
     role_permissions = {
         "hub_owner": ["expense.*"],
         "hub_admin": ["expense.*"],
-        "hub_manager": ["expense.view", "expense.manage", "expense.view_balance"],
+        "hub_manager": ["expense.view", "expense.manage", "expense.view_balance", "expense.manage_settings"],
         "hub_employee": [],
         "hub_accountant": ["expense.view", "expense.view_balance"],
     }
@@ -67,8 +71,40 @@ class ExpenseConfig(LiveAppConfig):
             "cron": "* * * * *",
             "catch_up": "collapse",
             "pending": "expense.reading.next_resume",
-        }
+        },
+        # The period's listing goes to the accountant on the 1st after it ends (EXPENSE-F18), and an email left
+        # half-way is picked up: its ``pending`` says when, in the business's own calendar.
+        {
+            "name": "send_period_emails",
+            "operation": "expense.period_email.send_due",
+            "cron": "*/5 * * * *",
+            "catch_up": "collapse",
+            "pending": "expense.period_email.next_due",
+        },
     ]
+    # The unpaid expenses falling due within the reminder's days, or overdue (EXPENSE-F19); none while it is off.
+    bell = [
+        BellCounter(
+            key="payments_due",
+            operation="expense.expense.count_due",
+            route="/expense/expenses?status=confirmed&paid=false&period=all",
+            label=_("Expenses to pay"),
+            icon="ion:time-outline",
+            permission="expense.manage",
+            refresh_on=[*EXPENSE_EVENTS, SETTINGS_UPDATED],
+            severity="warning",
+            title=ngettext_lazy("%(count)d expense to pay", "%(count)d expenses to pay", "count"),
+            body=ngettext_lazy(
+                "It falls due soon or is already overdue.",
+                "They fall due soon or are already overdue.",
+                "count",
+            ),
+            action_label=_("See the expenses to pay"),
+            due="earliest",
+        )
+    ]
+    # A day that starts brings expenses into the reminder's days with no event of the app.
+    bell_refresh_every = {"payments_due": 3600}
     widgets = [
         Widget(
             key="month",
@@ -90,4 +126,5 @@ class ExpenseConfig(LiveAppConfig):
         Nav("expenses", _("Expenses"), "ion:receipt-outline", "/expense/expenses", permission="expense.view"),
         Nav("suppliers", _("Suppliers"), "ion:people-outline", "/expense/suppliers", permission="expense.view"),
         Nav("bank", _("Statements"), "ion:card-outline", "/expense/bank", permission="expense.view_bank"),
+        Nav("settings", _("Settings"), "ion:settings-outline", "/expense/settings", permission="expense.manage_settings"),
     ]

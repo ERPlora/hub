@@ -19,6 +19,7 @@ from apps.expense.schemas import (
     ExpenseRefIn,
     ExpenseUploadIn,
     FolderIn,
+    SettingsPatchIn,
     SupplierListIn,
     SupplierPatchIn,
     SupplierRefIn,
@@ -164,3 +165,13 @@ async def charge_mark_needed(request, data: ChargeRefIn):
 @bind(router, "expense.charge.unmatch", "/expense/bank/charges/unmatch")
 async def charge_unmatch(request, data: ChargeRefIn):
     return await run_operation(request, services.charges.unmatch, data)
+
+
+@bind(router, "expense.settings.get", "/expense/settings")
+async def settings_get(request):
+    return await run_operation(request, queries.settings.get_settings)
+
+
+@bind(router, "expense.settings.update", "/expense/settings/update")
+async def settings_update(request, data: SettingsPatchIn):
+    return await run_operation(request, services.settings.update_settings, data)

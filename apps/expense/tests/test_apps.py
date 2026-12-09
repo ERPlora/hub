@@ -43,22 +43,35 @@ def test_permissions():
         "expense.view_balance",
         "expense.view_bank",
         "expense.manage_bank",
+        "expense.manage_settings",
     ]
 
 
 def test_roles():
     config = expense()
-    every = {"expense.view", "expense.manage", "expense.view_balance", "expense.view_bank", "expense.manage_bank"}
+    every = {
+        "expense.view",
+        "expense.manage",
+        "expense.view_balance",
+        "expense.view_bank",
+        "expense.manage_bank",
+        "expense.manage_settings",
+    }
     assert permissions_for_role([config], "hub_owner") == every
     assert permissions_for_role([config], "hub_admin") == every
     # A bank statement carries more than the expenses (payroll, transfers to people): the manager does not get it.
-    assert permissions_for_role([config], "hub_manager") == {"expense.view", "expense.manage", "expense.view_balance"}
+    assert permissions_for_role([config], "hub_manager") == {
+        "expense.view",
+        "expense.manage",
+        "expense.view_balance",
+        "expense.manage_settings",
+    }
     assert permissions_for_role([config], "hub_employee") == set()
     # The accountant sees the expenses, the suppliers and the balance, and changes nothing.
     assert permissions_for_role([config], "hub_accountant") == {"expense.view", "expense.view_balance"}
 
 
-def test_the_menu_is_the_dashboard_the_expenses_and_the_suppliers():
+def test_the_menu_is_the_dashboard_the_expenses_the_suppliers_the_statements_and_the_settings():
     entries = expense().navigation
     assert all(isinstance(entry, Nav) for entry in entries)
     assert [(entry.id, str(entry.label), entry.icon, entry.path, entry.permission) for entry in entries] == [
@@ -66,6 +79,7 @@ def test_the_menu_is_the_dashboard_the_expenses_and_the_suppliers():
         ("expenses", "Expenses", "ion:receipt-outline", "/expense/expenses", "expense.view"),
         ("suppliers", "Suppliers", "ion:people-outline", "/expense/suppliers", "expense.view"),
         ("bank", "Statements", "ion:card-outline", "/expense/bank", "expense.view_bank"),
+        ("settings", "Settings", "ion:settings-outline", "/expense/settings", "expense.manage_settings"),
     ]
 
 
@@ -79,7 +93,8 @@ def test_each_tab_icon_is_one_the_shell_paints():
         assert f"'{entry.icon.removeprefix('ion:')}':" in shell, entry.icon
 
 
-def test_a_reading_left_half_way_is_picked_up_every_minute_only_while_one_is_waiting():
+def test_the_scheduled_tasks_run_only_while_they_have_work():
+    # A reading left half-way is picked up every minute; the period's listing goes to the accountant on its day.
     assert expense().scheduled_tasks == [
         {
             "name": "resume_readings",
@@ -87,8 +102,32 @@ def test_a_reading_left_half_way_is_picked_up_every_minute_only_while_one_is_wai
             "cron": "* * * * *",
             "catch_up": "collapse",
             "pending": "expense.reading.next_resume",
-        }
+        },
+        {
+            "name": "send_period_emails",
+            "operation": "expense.period_email.send_due",
+            "cron": "*/5 * * * *",
+            "catch_up": "collapse",
+            "pending": "expense.period_email.next_due",
+        },
     ]
+
+
+def test_the_bell_counts_the_unpaid_expenses_falling_due_for_whoever_manages_them():
+    from apps.expense.events import EXPENSE_EVENTS, SETTINGS_UPDATED
+
+    [counter] = expense().bell
+    assert (counter.key, counter.operation, counter.permission, counter.due) == (
+        "payments_due",
+        "expense.expense.count_due",
+        "expense.manage",
+        "earliest",
+    )
+    assert counter.route == "/expense/expenses?status=confirmed&paid=false&period=all"
+    assert list(counter.refresh_on) == [*EXPENSE_EVENTS, SETTINGS_UPDATED]
+    assert (counter.severity, str(counter.label)) == ("warning", "Expenses to pay")
+    # A day that starts brings expenses into the reminder's days with no event: the bell reads it again every hour.
+    assert expense().bell_refresh_every == {"payments_due": 3600}
 
 
 def test_files_shows_the_expenses_folder_to_whoever_sees_the_expenses():
@@ -125,6 +164,9 @@ def test_the_operations_of_the_app():
         "expense.reading.next_resume",
         "expense.charge.list",
         "expense.statement.list",
+        "expense.settings.get",
+        "expense.expense.count_due",
+        "expense.period_email.next_due",
     }
     assert {name for name, op in operations.items() if op.kind == "command"} == {
         "expense.expense.upload",
@@ -147,11 +189,15 @@ def test_the_operations_of_the_app():
         "expense.statement.upload",
         "expense.statement.read_start",
         "expense.statement.record",
+        "expense.settings.update",
+        "expense.period_email.send_due",
+        "expense.period_email.claim",
+        "expense.period_email.record",
     }
 
 
-#: What the assistant does not offer: a file to send, the worker's reading, the bytes of a document and the bank, whose
-#: statements carry more than the expenses.
+#: What the assistant does not offer: a file to send, the worker's reading and sending, the bytes of a document, the
+#: bell's count, the settings screen's read and the bank, whose statements carry more than the expenses.
 NOT_TOOLS = {
     "expense.charge.list",
     "expense.statement.list",
@@ -173,6 +219,12 @@ NOT_TOOLS = {
     "expense.reading.resume_due",
     "expense.reading.next_resume",
     "expense.reading.retry",
+    "expense.expense.count_due",
+    "expense.settings.get",
+    "expense.period_email.next_due",
+    "expense.period_email.send_due",
+    "expense.period_email.claim",
+    "expense.period_email.record",
 }
 
 

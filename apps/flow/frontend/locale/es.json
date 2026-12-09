@@ -1026,7 +1026,10 @@
       "expense__expense__updated": "cambia un gasto",
       "expense__expense__uploaded": "se sube el documento de un gasto",
       "expense__supplier__created": "se da de alta un proveedor",
-      "expense__supplier__updated": "cambia un proveedor"
+      "expense__supplier__updated": "cambia un proveedor",
+      "expense__period_email__failed": "no sale el correo de los gastos a la gestoría",
+      "expense__period_email__sent": "sale el correo de los gastos a la gestoría",
+      "expense__settings__updated": "cambian los ajustes de Gastos"
     },
     "actions": {
       "combo__option__get": "Leer una opción de un menú",
@@ -1391,6 +1394,7 @@
       "printing__settings__get": "Leer los ajustes de impresión",
       "printing__settings__update": "Cambiar los ajustes de impresión",
       "printing__device__coverage": "Comprobar si hay un dispositivo que imprima",
+      "printing__device__can_print_receipts": "Comprobar si este dispositivo imprime la cuenta y el tique",
       "printing__device__detail": "Leer un dispositivo que imprime",
       "printing__device__health": "Comprobar si la impresora responde ahora",
       "printing__device__duties": "Leer qué imprime cada dispositivo",
@@ -1453,6 +1457,7 @@
       "sale__order__add_combo_line": "Añadir un menú a una cuenta",
       "sale__order__print_bill": "Imprimir una cuenta",
       "sale__order__note_bill": "Apuntar la cuenta que imprimió el dispositivo",
+      "sale__order__names": "Leer los nombres de varias cuentas",
       "sale__payment_method__create": "Añadir una forma de pago a las ventas",
       "sale__payment_method__list": "Buscar las formas de pago de las ventas",
       "sale__pos_settings__get": "Leer los ajustes de la pantalla de venta",
@@ -1573,6 +1578,7 @@
       "table__hold__release": "Liberar una mesa retenida",
       "table__hold__by_reservation": "Buscar la mesa retenida para una reserva",
       "table__session__by_order": "Buscar la mesa de una cuenta",
+      "table__session__by_orders": "Buscar las mesas de varias cuentas",
       "table__session__get": "Leer el servicio de una mesa",
       "table__session__link_order": "Vincular una cuenta a una mesa",
       "table__session__list": "Buscar las mesas en servicio",
@@ -1741,7 +1747,10 @@
       "expense__statement__list": "Buscar extractos del banco",
       "expense__supplier__get": "Leer un proveedor",
       "expense__supplier__list": "Buscar proveedores",
-      "expense__supplier__update": "Cambiar un proveedor"
+      "expense__supplier__update": "Cambiar un proveedor",
+      "expense__expense__count_due": "Contar los gastos por pagar",
+      "expense__settings__get": "Leer los ajustes de Gastos",
+      "expense__settings__update": "Cambiar los ajustes de Gastos"
     },
     "facts": {
       "created": "alta",
@@ -1927,6 +1936,7 @@
       "booked_price": "Precio reservado",
       "break_count": "Pausas",
       "break_seconds": "Pausa (segundos)",
+      "break_minutes": "Pausa (minutos)",
       "break_started_at": "Inicio de la pausa",
       "breakdown": "Desglose",
       "breaks": "Pausas",
@@ -2289,6 +2299,7 @@
       "invoice_type": "Tipo de factura",
       "is_active": "Activo",
       "is_available": "Disponible",
+      "always_on_menu": "Siempre en el menú",
       "is_bookable": "Se puede reservar",
       "is_closed": "Cerrado",
       "is_contacted": "Contactado",
@@ -2493,6 +2504,7 @@
       "options": "Opciones",
       "order": "Pedido",
       "order_id": "Pedido",
+      "order_ids": "Pedidos",
       "order_item_id": "Producto del pedido",
       "order_line_id": "Línea del pedido",
       "order_number": "Número de pedido",
@@ -2588,6 +2600,7 @@
       "print_error": "Error de impresión",
       "print_pass": "Pasada de impresión",
       "print_logo": "Imprimir el logo",
+      "any_device_prints_receipts": "Los dispositivos sin impresora propia imprimen la cuenta y el tique",
       "print_receipt_on_sale": "Imprimir el tique al vender",
       "printed_at": "Fecha de impresión",
       "printer": "Impresora",
@@ -2984,6 +2997,7 @@
       "voucher_expired": "Bono caducado",
       "wa_message_id": "Mensaje de WhatsApp",
       "waiter": "Camarero",
+      "online": "Pedido online",
       "waiter_id": "Camarero",
       "waiter_name": "Nombre del camarero",
       "waiting": "Esperando",
@@ -3001,6 +3015,7 @@
       "withholding_rate": "Retención de IRPF (%)",
       "work_date": "Día de trabajo",
       "worked_seconds": "Tiempo trabajado (segundos)",
+      "worked_time": "Tiempo trabajado",
       "workplace_lat": "Latitud del lugar de trabajo",
       "workplace_lng": "Longitud del lugar de trabajo",
       "workplace_set": "Lugar de trabajo fijado",
@@ -3018,7 +3033,6 @@
       "start_date_label": "Fecha de inicio, en texto",
       "start_time_label": "Hora de inicio, en texto",
       "date_label": "Fecha, en texto",
-      "status_label": "Estado, en texto",
       "source_label": "Origen, en texto",
       "time_label": "Hora, en texto",
       "previous_staff_id": "Profesional anterior",
@@ -3267,6 +3281,7 @@
       "on_device": "Impreso en este dispositivo",
       "opens": "Se abre en Ventas",
       "receipt_pending": "Tique por imprimir",
+      "receipt": "Tique",
       "refunded": "Devuelto",
       "refunds": "Devoluciones",
       "average": "Documento medio",
@@ -3312,7 +3327,20 @@
       "vat_due": "IVA a pagar",
       "vat_input": "IVA soportado",
       "vat_output": "IVA repercutido",
-      "vat_to_offset": "IVA a compensar"
+      "vat_to_offset": "IVA a compensar",
+      "due": "Por pagar ahora",
+      "last_send": "Último envío",
+      "next_send": "Próximo envío",
+      "on": "El día",
+      "period_from": "Periodo desde",
+      "period_to": "Periodo hasta",
+      "remind_days": "Días antes del vencimiento",
+      "remind_enabled": "Avisar de los gastos por pagar",
+      "send_enabled": "Enviar a la gestoría",
+      "send_every": "Enviar cada",
+      "send_to": "Correos de destino",
+      "failure": "Motivo",
+      "to_address": "Para"
     },
     "fieldsOf": {
       "email_inbox__conversation": {
@@ -3784,6 +3812,10 @@
       "view": {
         "important": "Importantes",
         "other": "Otros"
+      },
+      "send_every": {
+        "month": "Cada mes",
+        "quarter": "Cada trimestre"
       }
     },
     "statuses": {

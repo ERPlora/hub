@@ -3782,5 +3782,13 @@
   "expense.charge.unmatch": {
     "method": "post",
     "path": "/api/expense/bank/charges/unmatch"
+  },
+  "expense.settings.get": {
+    "method": "get",
+    "path": "/api/expense/settings"
+  },
+  "expense.settings.update": {
+    "method": "post",
+    "path": "/api/expense/settings/update"
   }
 }

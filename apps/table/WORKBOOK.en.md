@@ -124,17 +124,21 @@ The colour of each table says how it is:
 - **Grey stripes**, Blocked: it is out of service and cannot be seated.
 
 #### Details
-<!-- from WORKBOOK.md sha256:a25f830c6058 -->
+<!-- from WORKBOOK.md sha256:4349fbe60e44 -->
 Menu **Tables → Floor plan**. At the top are the strip of zones (it slides sideways on the phone and
 fades at an edge with more zones behind it), the **Service / Edit plan** switch (only for whoever can draw
 the plan) and, in "Edit plan", a "+" ("Add zone or table") and a pencil ("Edit zone"). Each tab has a dot
 in its zone's colour and the number of occupied tables over those in service ("7/12"). Below, a card
 summarises the chosen zone: available, occupied, reserved tables and guests.
 
-On tablet and desktop, the plan frames the zone's tables, from the first to the last even when they are far
-from the corner of the plan, and adjusts their place and size by itself to show them all while they can
-still be read; "Edit plan" shows it from its corner, so a table can be placed anywhere. If it still does
-not fit, it scrolls within its frame, sideways and up and down, with a fade at every edge that has tables behind it; the background can be dragged with the mouse
+On tablet and desktop, "Service" frames the zone's tables, from the first to the last even when they are far
+from the corner of the plan, and adjusts their place and size by itself to show them all without scrolling,
+with the tablet in landscape and in portrait. If, with the label under each table, they do not fit at a size
+that can be read (a zone of many rows on a landscape tablet), the tables turn compact: without the label
+under them, with their number and, on one large enough to read it, the line inside; colour, seats and the
+time arc still say their status, and their window says the rest when tapped. A table is never painted
+smaller than a finger. "Edit plan" shows the plan from its corner, so a table can be placed anywhere, and
+always with the labels at a size that can be read. If it still does not fit, the plan scrolls within its frame, sideways and up and down, with a fade at every edge that has tables behind it; the background can be dragged with the mouse
 and, with the plan selected, the keyboard's arrows scroll it. There are no zoom buttons. The grid only
 shows in "Edit plan". On a narrow screen (a phone, or a tablet with the assistant's panel open), "Service"
 shows the tables as two-column cards, each with the drawing of the table and its seats, the number, the
@@ -495,7 +499,7 @@ notice that belongs to no field stays until it is saved again.
 Involved: TABLE-F10, TABLE-F22
 
 ### TABLE-F09 See how the room is
-<!-- from WORKBOOK.md sha256:31e65dbbbd5d -->
+<!-- from WORKBOOK.md sha256:09cecae34a72 -->
 Status: done
 Actor: manager, employee
 Screen: Floor plan
@@ -504,11 +508,15 @@ Steps:
    The tab says how many tables are occupied and the card summarises available, occupied, reserved tables
    and guests.
 2. On tablet and desktop the plan frames the zone's tables, from the first to the last, and fits them to
-   the space; on a narrow screen (a phone, or a tablet with the assistant's panel open), "Service" shows them
-   in two-column cards. Each table says its status in
-   writing, with an icon, shape, seats and colour: Available, Occupied, Reserved or Blocked.
-3. An occupied table shows the time ("0:35") and guests ("3/4 pax"); the time moves forward by itself and
-   past the warnings in Settings only the time and its arc change colour. A table with a booking today says
+   the space without scrolling, also with the tablet in landscape: if they do not fit with the label under
+   each one, the tables turn compact, with their number and without the label. Only a zone that still does
+   not fit without painting a table smaller than a finger scrolls. On a narrow screen (a phone, or a tablet
+   with the assistant's panel open), "Service" shows them in two-column cards. Each table says its status
+   with shape, seats and colour and, while it fits at a size that can be read, in writing with an icon:
+   Available, Occupied, Reserved or Blocked.
+3. An occupied table shows the time ("0:35") and guests ("3/4 pax"); a compact one, the time arc and, if it
+   fits, the time. The time moves forward by itself and past the warnings in Settings only the time and its
+   arc change colour. A table with a booking today says
    its name and time. Who serves it is seen in its window: whoever serves its check in Sales (the till's
    "Served by" chip) or, if nobody changed it, whoever seated it, by their name or, if they have
    none, by what goes before the @ of their e-mail, never the whole e-mail.
@@ -1039,7 +1047,7 @@ when splitting by its name. What the person cannot see (the Sales check, without
 not show.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:018ff97c6240 -->
+<!-- from WORKBOOK.md sha256:b392b46df350 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1050,6 +1058,7 @@ not show.
 | The checks of the room (open, closed, all), with charged, filters and pages | view checks | F18–F20, F22 | `table.session.list` |
 | A table check and where it is: its table with the zone, or "Parked" | view checks | F21, F22 | `table.session.get` |
 | The table checks of a Sales check (for the till: the table of the check on screen) | view checks | F12, F13, F24 | `table.session.by_order` |
+| The open or parked table checks of several Sales checks at once, up to 100 (for Sales: naming a page of checks by their table, the one of the linked orders of a Customers card) | view checks | F24 | `table.session.by_orders` |
 | A line of the Sales check of a table, with its name and its quantity, as "Split check" lists them | view checks | F17 | `table.session.line` |
 | The hold a booking keeps on its table, while it holds it, with the name it paints | view tables | F10, F28 | `table.hold.by_reservation` |
 | The servers who have opened checks (for the filter) | view checks | F22 | `table.waiter.list` |
@@ -1143,11 +1152,11 @@ What Reservations sends when it calls (the same names as its notices `status_cha
   to paint it) and the search by name or phone (`find_customer`).
 
 ### Who uses it
-<!-- from WORKBOOK.md sha256:01e241301c7c -->
+<!-- from WORKBOOK.md sha256:9ff2a7954888 -->
 
 | App | What for | Service |
 |---|---|---|
-| Sales & POS | "Choose table" of the till (SALE-F19): the tables and their status, seating or seating again the check on screen, taking its table away and following the table of a check; the assistant's card says a table's check by its table | `table.table.list`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order` |
+| Sales & POS | "Choose table" of the till (SALE-F19): the tables and their status, seating or seating again the check on screen, taking its table away and following the table of a check; the assistant's card says a table's check by its table, and the linked orders of a Customers card, by their table | `table.table.list`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order`, `table.session.by_orders` |
 | Reservations | Holding, moving and releasing the table of a booking and seating it, inside its operation | `table.hold.sync_reservation`, `table.hold.move_reservation`, `table.hold.release`, `table.session.open` |
 | Platform (Home) | The "Your tables" step of "Finish setting up your business" (TABLE-F02) | `table.floor.status` |
 | Online orders | Reads the tables and their open check, and seats the table of an accepted order with a check of origin "Online order" (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `table.table.list`, `table.table.get`, `table.session.open` |

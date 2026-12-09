@@ -401,7 +401,7 @@ negativo.». Una cantidad que no encaja en
 la unidad: «La cantidad no respeta el incremento permitido para esta unidad». Un SKU que ya tiene
 otro producto vivo: «Ese SKU ya existe en el catálogo»; un EAN-13 repetido: «Ese EAN-13 ya lo tiene
 otro producto del catálogo». Una categoría fiscal que ya no está en Impuestos se rechaza, también si
-llega por el asistente o la API. Todo rechazo sale dentro del panel y no se guarda nada. El coste solo lo escribe
+llega por el asistente o la API. Todo rechazo sale dentro del panel y no se guarda nada. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza. El coste solo lo escribe
 quien ve los costes: un alta con coste de quien no los ve, por el asistente o la API, se rechaza como una operación
 sin permiso y no se guarda nada; sin coste, el producto se da de alta con coste 0.
 Implicados: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F31, BASE-F35, BASE-F119, BASE-F114 (el personal de ERPlora recupera desde una copia aparte
@@ -513,7 +513,7 @@ asistente o la API se conservan.
 Ventas la lee para la tira de categorías del TPV, y Cocina para elegir qué envía a cada estación.
 Una categoría no se desactiva: se crea, se edita o se elimina.
 Si falla: «Guardar» está apagado sin Nombre. Un rechazo sale dentro del panel, con su
-motivo.
+motivo. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
 Implicados: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Eliminar una categoría
@@ -712,7 +712,7 @@ puede leer, la ventana lo dice («No se ha podido leer la moneda del negocio», 
 «Reintentar», que la vuelve a pedir; en cuanto llega, «Registrar recepción» se enciende. El
 recuento y la baja no leen importes: no la esperan. «La cantidad no respeta el incremento
 permitido para esta unidad», un coste ilegible («Esto no es un importe…») o el motivo de
-cualquier otro rechazo salen dentro de la ventana. Un servicio no se recibe: no tiene el botón, y por el
+cualquier otro rechazo salen dentro de la ventana. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza. Un servicio no se recibe: no tiene el botón, y por el
 asistente o la API se rechaza con «Un servicio no lleva stock.». Una recepción con una línea sin
 producto, con un producto que no existe o con cantidad cero se rechaza entera, diciendo qué línea
 falla: no entra ninguna. El coste unitario solo lo escribe quien ve los costes: una recepción con coste de quien no
@@ -740,7 +740,7 @@ continuar.» o «Hace falta un motivo para aplicar el recuento.». Una cantidad 
 encaja en la unidad: «La cantidad no respeta el incremento permitido para esta unidad». Un motivo de
 menos de 3 caracteres: «Debe tener al menos 3 caracteres.». Un servicio no se cuenta: no tiene el
 botón, y por el asistente o la API se rechaza con «Un servicio no lleva stock.». Todo sale dentro
-de la ventana, también el motivo de cualquier otro rechazo.
+de la ventana, también el motivo de cualquier otro rechazo. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
 Implicados: ninguno
 
 ### INVENTORY-F15 Dar de baja stock sin venta (merma, rotura, consumo propio)
@@ -765,7 +765,7 @@ para completar la operación.». Un producto que no existe: «Este producto no e
 Una cantidad fuera del escalón: «La cantidad no respeta el incremento permitido para esta
 unidad: usa múltiplos de …» (no se redondea). Un servicio se rechaza con «Un servicio no lleva stock.», y un artículo sin control de
 stock con «Este artículo no controla su stock: no hay nada que dar de baja.»: ni éxito en silencio ni
-movimiento. Todo sale dentro de la ventana.
+movimiento. Todo sale dentro de la ventana. El motivo de un campo se quita en cuanto se corrige ese campo, y vuelve si el siguiente intento también se rechaza.
 Implicados: ninguno
 
 ### INVENTORY-F16 Consultar el historial de movimientos

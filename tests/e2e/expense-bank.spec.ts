@@ -1,4 +1,4 @@
-// flow: EXPENSE-F18, EXPENSE-F19, EXPENSE-F20, EXPENSE-F21, EXPENSE-F22, EXPENSE-F23, EXPENSE-F24, EXPENSE-F25
+// flow: EXPENSE-F20, EXPENSE-F21, EXPENSE-F22, EXPENSE-F23, EXPENSE-F24, EXPENSE-F25, EXPENSE-F26, EXPENSE-F27
 // The bank of Expenses: a month's statement in CSV, made up here, with two charges that match expenses already uploaded,
 // a bank fee, a payroll and a charge whose invoice is missing; imported, matched, justified and deleted, at four sizes
 // and in both themes; and a statement in PDF, which waits «Reading» (the stack relays no reading) and then says how it
@@ -91,7 +91,7 @@ async function chooseFile(page: Page, open: () => Promise<void>, name: string, b
   await (await chooser).setFiles({ name, mimeType, buffer });
 }
 
-test('EXPENSE-F18/F19/F20: a CSV statement is read on the device, its charges match the expenses and the missing ones show', async ({ browser }) => {
+test('EXPENSE-F20/F21/F22: a CSV statement is read on the device, its charges match the expenses and the missing ones show', async ({ browser }) => {
   test.setTimeout(300_000);
   const { context, page } = await signedInSpanish(browser, SIZES[1], BANK);
   context.setDefaultTimeout(30_000);
@@ -124,7 +124,7 @@ test('EXPENSE-F18/F19/F20: a CSV statement is read on the device, its charges ma
   }
 });
 
-test('EXPENSE-F22/F21: a fee and a payroll need no invoice, and the missing invoice is uploaded from its charge', async ({ browser }) => {
+test('EXPENSE-F24/F23: a fee and a payroll need no invoice, and the missing invoice is uploaded from its charge', async ({ browser }) => {
   test.setTimeout(300_000);
   const { context, page } = await signedInSpanish(browser, SIZES[1], BANK);
   context.setDefaultTimeout(30_000);
@@ -150,7 +150,7 @@ test('EXPENSE-F22/F21: a fee and a payroll need no invoice, and the missing invo
   }
 });
 
-test('EXPENSE-F23/F24: a wrong match is let go, and a statement uploaded by mistake is deleted with its charges', async ({ browser }) => {
+test('EXPENSE-F25/F26: a wrong match is let go, and a statement uploaded by mistake is deleted with its charges', async ({ browser }) => {
   test.setTimeout(300_000);
   const { context, page } = await signedInSpanish(browser, SIZES[1], BANK);
   context.setDefaultTimeout(30_000);
@@ -189,7 +189,7 @@ test('EXPENSE-F23/F24: a wrong match is let go, and a statement uploaded by mist
   }
 });
 
-test('EXPENSE-F25: a statement in PDF waits to be read and then says why it could not be', async ({ browser }) => {
+test('EXPENSE-F27: a statement in PDF waits to be read and then says why it could not be', async ({ browser }) => {
   test.setTimeout(300_000);
   const { context, page } = await signedInSpanish(browser, SIZES[1], BANK);
   context.setDefaultTimeout(30_000);

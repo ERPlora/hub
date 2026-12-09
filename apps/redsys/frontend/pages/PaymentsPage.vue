@@ -64,8 +64,8 @@ const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('redsys.payments.loadError')) : undefined));
 
 const amount = (cents: number): string => formatMoney(cents, locale.value, money.value);
-const receipt = (row: PaymentRowOut): string =>
-  row.sale_id ? t(row.receipt_pending ? 'redsys.payments.receipt.pending' : 'redsys.payments.receipt.printed') : '—';
+const RECEIPTS = ['pending', 'printed'] as const;
+const receiptWords = (receipt: (typeof RECEIPTS)[number]): string => t(`redsys.payments.receipt.${receipt}`);
 
 const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
   {
@@ -94,7 +94,13 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
     format: (_, row) => t(`redsys.payments.status.${row.status}`),
     filter: { type: 'select', options: PAYMENT_STATUSES.map((value) => ({ value, label: t(`redsys.payments.status.${value}`) })) },
   },
-  { key: 'receipt_pending', label: t('redsys.payments.columns.receipt'), priority: 4, format: (_, row) => receipt(row) },
+  {
+    key: 'receipt',
+    label: t('redsys.payments.columns.receipt'),
+    priority: 4,
+    format: (_, row) => (row.receipt ? receiptWords(row.receipt) : '—'),
+    exportOptions: RECEIPTS.map((value) => ({ value, label: receiptWords(value) })),
+  },
 ]);
 
 /** Payments and refunds a decision or a print is running on: their buttons wait. */
@@ -226,6 +232,7 @@ function decideSelected(action: Decision): void {
       testid="redsys-payments"
       fill
       server-side
+      :list-query="{ operation: 'redsys.payment.list', params: table.query.value }"
       searchable
       row-key="id"
       row-clickable

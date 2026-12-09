@@ -401,7 +401,7 @@ confirmed, the settings warn that the table will only be able to order in the fa
 Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F05, SCHEDULE-F03, SCHEDULE-F10
 
 ### ONLINE_ORDER-F08 The check says the order is online
-<!-- from WORKBOOK.md sha256:65202fb1143b -->
+<!-- from WORKBOOK.md sha256:b531ee1f8bd6 -->
 Status: done
 Actor: waiter or kitchen
 Screen: none of its own (it shows on the POS check and on the Kitchen ticket)
@@ -412,10 +412,14 @@ Steps:
    check was opened, not where each round came from.
 3. Its ticket comes out in the kitchen as an order to eat on the premises («Dine in»), also the one of an order that
    goes into a check already open.
+4. The ticket of a check an online order opened, from a table or ordered ahead, says «Online order» on the Kitchen
+   display and on paper, in the business's language (KITCHEN-F08, KITCHEN-F10). The round the order itself sends,
+   with nobody of the staff touching it, names no waiter, except the one who serves the check: an internal name never
+   shows.
 In: the customer's order.
-Out: the Sales check with its origin and the ticket with its type.
+Out: the Sales check with its origin and the ticket with its type and its origin.
 If it fails: does not apply; the order itself sets it.
-Involved: ONLINE_ORDER-F05, SALE-F19, KITCHEN-F05
+Involved: ONLINE_ORDER-F05, ONLINE_ORDER-F07, SALE-F19, KITCHEN-F05, KITCHEN-F08, KITCHEN-F10
 
 ### ONLINE_ORDER-F09 The customer orders ahead for pickup
 <!-- from WORKBOOK.md sha256:b875fea4cab7 -->

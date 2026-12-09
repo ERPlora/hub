@@ -44,6 +44,8 @@ ROUTES = {
     ("POST", "/expense/bank/charges/mark_not_needed", "expense.charge.mark_not_needed"),
     ("POST", "/expense/bank/charges/mark_needed", "expense.charge.mark_needed"),
     ("POST", "/expense/bank/charges/unmatch", "expense.charge.unmatch"),
+    ("GET", "/expense/settings", "expense.settings.get"),
+    ("POST", "/expense/settings/update", "expense.settings.update"),
 }
 
 
@@ -153,3 +155,16 @@ def test_a_statement_is_imported_over_http(client):
     answer = post(logged_in(client, "hub_owner"), "/expense/bank/statements/import", {"name": "october.csv", "rows": rows})
     assert answer.status_code == 200, answer.content
     assert (answer.json()["added"], answer.json()["statement"]["file_name"]) == (1, "october.csv")
+
+
+@HUB_DB
+def test_the_settings_are_saved_over_http_by_whoever_manages_them(client):
+    refused = post(logged_in(client, "hub_accountant"), "/expense/settings/update", {"remind_enabled": True})
+    assert (refused.status_code, refused.json()["error"]["code"]) == (403, "permission_denied")
+    client.logout()
+    manager = logged_in(client, "hub_manager")
+    wrong = post(manager, "/expense/settings/update", {"send_to": ["luis at gestoria"]})
+    assert (wrong.status_code, list(wrong.json()["error"]["fields"])) == (422, ["send_to.0"])
+    saved = post(manager, "/expense/settings/update", {"send_enabled": True, "send_to": ["ana@gestoria.es"]})
+    assert (saved.status_code, saved.json()["send_to"]) == (200, ["ana@gestoria.es"])
+    assert get(manager, "/expense/settings").json()["send_enabled"] is True

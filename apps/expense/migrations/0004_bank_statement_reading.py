@@ -6,7 +6,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('expense', '0002_bank'),
+        ('expense', '0003_bank'),
     ]
 
     operations = [

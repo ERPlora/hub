@@ -585,7 +585,8 @@ Si falla: antes de enviar nada, encima de la hoja, «Hay partes de la factura si
 en una serie de facturas, sin el nombre del cliente «Escribe el nombre del cliente o elige su ficha.», sin su NIF «Una
 factura necesita el NIF del cliente.» y sin su dirección «Una factura necesita la dirección del cliente.»; una partida a
 medias, «Escribe su descripción, su cantidad, su precio y su tipo.»; y sin ninguna partida, «Añade al menos una
-partida.» bajo la tabla. Lo que rechaza el servidor sale encima de la hoja y, cuando es de un campo, bajo ese campo:
+partida.» bajo la tabla. Una partida en blanco, sin descripción ni precio, no cuenta: al emitir se quita de la hoja.
+Lo que rechaza el servidor sale encima de la hoja y, cuando es de un campo, bajo ese campo:
 «Ese NIF no es válido.», «Línea 2: el precio no es un importe…», una línea con precio que sale a 0,00, una serie
 inactiva, que no emite facturas o de otro año que la fecha («Esa serie numera otro año…»), una fecha posterior a hoy («La
 fecha de una factura no puede ser posterior a hoy.») o anterior a la de la última factura de su serie («La fecha de una
@@ -1288,7 +1289,9 @@ total; avisa `invoice.quote.created`. Pasa a «Pendiente» al enviarlo por corre
 Si falla: en la hoja, «Guardar» no envía nada mientras falta algo: arriba dice «Hay partes del presupuesto sin
 completar.» y cada falta sale en su sitio: sin nombre ni ficha, «Escribe el nombre del cliente o elige su ficha.» bajo
 «Cliente»; una partida a medias (sin descripción, con cantidad 0, sin precio o sin tipo), «Escribe su descripción, su
-cantidad, su precio y su tipo.» bajo ella; sin ninguna partida, «Añade al menos una partida.». Un precio que no es un
+cantidad, su precio y su tipo.» bajo ella; sin ninguna partida, «Añade al menos una partida.». Una partida en blanco, sin
+descripción ni precio, como la que trae la hoja nueva, no cuenta: «Guardar» la quita de la hoja y guarda lo demás. Un
+precio que no es un
 importe dice cuál («Línea 2: el precio no es un importe…»). Una validez anterior a la fecha, «La validez no puede ser
 anterior a la fecha del presupuesto.»; una ficha que no se encuentra, o un nombre que encaja con varias, lo dice Clientes
 con su aviso. No se guarda nada ni se gasta número.
@@ -1540,8 +1543,9 @@ Si falla: con algo a medias, «Guardar» no envía nada: encima de la hoja dice 
 completar.» y cada falta sale bajo su fila, su bloque o el cliente: una partida a medias, «Escribe su descripción, su
 cantidad, su precio y su tipo.»; una sección sin título, «Escribe el título de la sección.»; una nota vacía, «Escribe el
 texto de la nota.»; un bloque sin texto, «Escribe el texto del bloque.»; sin cliente, «Escribe el nombre del cliente o
-elige su ficha.»; y sin ninguna partida, «Añade al menos una partida.» bajo la tabla. Lo demás, como al hacer un
-presupuesto. Si no se puede guardar, encima de la hoja sale «No se pudo guardar el presupuesto», el motivo y «Tus cambios
+elige su ficha.»; y sin ninguna partida, «Añade al menos una partida.» bajo la tabla. Una partida en blanco, sin descripción ni
+precio (la que trae la hoja nueva o la que añade «Partida»), no cuenta: «Guardar» la quita de la hoja y guarda lo demás.
+Lo demás, como al hacer un presupuesto. Si no se puede guardar, encima de la hoja sale «No se pudo guardar el presupuesto», el motivo y «Tus cambios
 siguen en la hoja.», con «Reintentar», y lo escrito se queda. Salir con cambios sin guardar pregunta «¿Descartar los
 cambios?». Uno aceptado, rechazado o facturado no se cambia: «Este presupuesto ya no se puede cambiar: solo se cambia
 mientras está en borrador o pendiente.».
@@ -1659,7 +1663,10 @@ Pasos:
    pasa a su vista estrecha, con márgenes estrechos para que ninguna cifra se corte; en el teléfono, el asistente ocupa la
    pantalla.
 2. Pídele lo que quieres añadir: «añade una línea de 4 h de formación a 45 €», «añade una sección de mantenimiento con 10
-   horas a 45 €», «añade un bloque de condiciones de pago», «pon una nota: precio por hora, 45 €».
+   horas a 45 €», «añade un bloque de condiciones de pago», «pon una nota: precio por hora, 45 €». Va a la hoja aunque se
+   llame como un servicio o un producto del catálogo («añade una partida de tratamiento de keratina de 45 €»): el
+   asistente solo da de alta un servicio o un producto, o añade a una venta del TPV, si se lo pides de forma expresa («da
+   de alta en Servicios el tratamiento de keratina a 45 €»), y entonces con su tarjeta, como siempre.
 3. Lo que propone sale en la hoja resaltado, en su sitio, con «Aceptar» y «Deshacer», y el asistente dice qué ha añadido y
    dónde. Las filas van al final de la tabla o de la sección que digas; un bloque, encima de la tabla, bajo los totales o,
    si es un anexo, al final. Lo propuesto no cuenta en el total hasta aceptarlo.
@@ -1691,7 +1698,8 @@ Pasos:
 3. Los importes, los subtotales y el total los calcula la app con las cantidades, los precios y los tipos del documento.
    Ajusta hablando lo que sigue propuesto («quita la nota del final», «sube el precio por hora a 45 €») y a mano lo que
    ya aceptaste.
-4. «Aceptar» lo deja en la hoja, y «Guardar» lo guarda como un presupuesto en borrador.
+4. «Aceptar» lo deja en la hoja, y «Guardar» lo guarda como un presupuesto en borrador: la partida en blanco con la que
+   nace la hoja no cuenta y desaparece al guardar.
 Entra: el fichero, en PDF, Word o Excel, y lo que pide la persona.
 Sale: la hoja rellena con lo propuesto, que no se guarda hasta «Guardar».
 Si falla: un fichero que no se puede abrir (protegido o dañado), el asistente lo dice y no propone nada. Lo que no entiende

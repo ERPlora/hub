@@ -1,15 +1,15 @@
 <script setup lang="ts">
-// A course in the menu's builder (WORKBOOK «Constructor del menú»; COMBO-F05, F06, F12): its name and
+// A course in the menu's builder (WORKBOOK «Constructor del menú»; COMBO-F05, F06, F12, F19): its name and
 // the rule the till applies, and with the right to manage the handle, «Move up», «Move down», «Edit
 // details» and «Withdraw» (emitted: the page owns the courses' order and form). Inside, «Choices», one
-// row per product with its supplement and why it is not offered (sold out here, or deactivated or
-// deleted in Inventory); per row the handle, up and down (the whole order saved at once), «Sold out» /
-// «Available», edit (keeps its place) and remove (after its confirmation). Below, the product picker,
+// row per product with its supplement, why it is not offered (sold out here, or deactivated or deleted in Inventory)
+// and «Always on the menu»; per row the handle, up and down (the whole order saved at once), «Sold out» / «Available»,
+// the «Always on the menu» pin, edit (keeps its place) and remove (after its confirmation). Below, the product picker,
 // «Supplement (PLN)» (it may be negative), «Add choice» and «Add several». A refusal is said in the course. Every
 // amount is in the business's currency, its country's, with its decimals; a dash (and just «Supplement»)
 // until the business answers, never a euro. «Add choice» / «Save» wait in grey until then: the supplement is read in
 // that currency (hub#946); the builder's page says it, with «Retry», if the business's money cannot be read.
-import { Combo, type ComboOption, ConfirmDialog, InlineFeedback, MoneyInput, moneyFieldText, parseMoney, StatusPill } from '@erplora/ui/components';
+import { Combo, type ComboOption, ConfirmDialog, InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonReorder, IonReorderGroup } from '@ionic/vue';
@@ -19,11 +19,11 @@ import { useLocale, useT } from '../composables/useT';
 import { formatDelta, useBusinessMoney } from '../lib/format';
 import { searchProducts } from '../lib/pickers';
 import { courseRule } from '../lib/rules';
-import type { GroupOut, OptionOut, OptionPatchIn, OptionStatus } from '../operations';
+import type { GroupOut, OptionOut } from '../operations';
+import type { OptionPatchIn } from '../operations-choices';
 import BulkAddModal from './BulkAddModal.vue';
-
-/** Sold out, here or in Inventory (INVENTORY-F29): it comes back, a warning; the rest needs fixing. */
-const SOLD_OUT: ReadonlySet<OptionStatus> = new Set(['sold_out', 'product_sold_out']);
+import ChoiceMarks from './ChoiceMarks.vue';
+import ChoiceToggles from './ChoiceToggles.vue';
 
 const props = defineProps<{
   course: GroupOut;
@@ -81,11 +81,11 @@ function onReorder(event: CustomEvent<{ from: number; to: number; complete: (dat
   if (from !== to) void saveOrder(moved(options.value, from, to).map((o) => o.id));
 }
 
-// --- Sold out / available, and remove ----------------------------------------------------------
+// --- Sold out / available, always on the menu, and remove --------------------------------------
 
-async function toggle(choice: OptionOut): Promise<void> {
+async function change(patch: OptionPatchIn): Promise<void> {
   try {
-    await update.run({ id: choice.id, is_available: !choice.is_available });
+    await update.run(patch);
   } catch {
     // Said in the course.
   }
@@ -299,13 +299,7 @@ async function save(): Promise<void> {
               v-if="choice.price_delta"
               class="combo-course__delta"
             >{{ formatDelta(choice.price_delta, locale, money) }}</span>
-            <StatusPill
-              v-if="choice.status !== 'offered'"
-              size="sm"
-              :tone="SOLD_OUT.has(choice.status) ? 'warning' : 'danger'"
-              :label="t(`combo.choices.status.${choice.status}`)"
-              :data-testid="`combo-choice-${choice.id}-status`"
-            />
+            <ChoiceMarks :choice="choice" />
           </span>
           <span
             v-if="canManage"
@@ -337,14 +331,10 @@ async function save(): Promise<void> {
                 name="ion:chevron-down-outline"
               />
             </ion-button>
-            <ion-button
-              fill="outline"
-              size="small"
-              :data-testid="`combo-choice-${choice.id}-availability`"
-              @click="toggle(choice)"
-            >
-              {{ choice.is_available ? $t('combo.choices.markSoldOut') : $t('combo.choices.markAvailable') }}
-            </ion-button>
+            <ChoiceToggles
+              :choice="choice"
+              @change="change"
+            />
             <ion-button
               fill="clear"
               size="small"
@@ -583,7 +573,7 @@ async function save(): Promise<void> {
 /* On a phone or a tablet each button (not only its icon) reaches 44×44, as the tables' actions. */
 @media (pointer: coarse), (max-width: 834px) {
   .combo-course__actions ion-button,
-  .combo-course__row-actions ion-button {
+  .combo-course__row-actions :deep(ion-button) {
     min-width: 44px;
     min-height: 44px;
     margin: 0;

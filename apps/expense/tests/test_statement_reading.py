@@ -1,4 +1,4 @@
-"""A bank statement in PDF or a photo (EXPENSE-F25): uploaded, it waits «Reading» and the worker reads it with the
+"""A bank statement in PDF or a photo (EXPENSE-F27): uploaded, it waits «Reading» and the worker reads it with the
 assistant, never in the request; only its charges are kept, the file goes once read, and an answer cut short keeps
 nothing and says so. A busy assistant is asked again, up to three times."""
 

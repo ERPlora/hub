@@ -45,6 +45,7 @@ def test_each_query_and_its_events():
             events.STATEMENT_UPLOADED,
             events.STATEMENT_READ,
         },
+        "expense.settings.get": {events.SETTINGS_UPDATED, *events.PERIOD_EMAIL_EVENTS, *events.EXPENSE_EVENTS},
     }
 
 

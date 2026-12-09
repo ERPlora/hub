@@ -293,4 +293,9 @@ describe('PeopleList: what «Download» writes', () => {
       { value: 'false', label: 'Not in yet' },
     ]);
   });
+
+  it('names the file after its tab, «Staff», not after Employees', async () => {
+    const m = await open();
+    expect(m.wrapper.findComponent({ name: 'DataTable' }).props('title')).toBe('Staff');
+  });
 });

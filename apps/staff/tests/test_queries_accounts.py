@@ -98,8 +98,9 @@ def test_accounts_for_whoever_adds_or_edits_records():
     assert accounts(role="hub_manager").total == 0
     for permissions in ({"staff.view", "staff.add_member"}, {"staff.view", "staff.change_member"}):
         assert get("staff.account.list")(ctx_for(permissions=permissions), AccountListIn()).total == 0
-    with pytest.raises(PermissionDenied):
+    with pytest.raises(PermissionDenied) as refused:
         accounts(role="hub_employee")
+    assert refused.value.permission == "staff.add_member"
 
 
 def test_the_account_a_record_would_hang_from_is_checked_for_whoever_adds_or_edits_records(make_user):

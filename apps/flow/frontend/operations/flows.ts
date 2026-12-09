@@ -34,6 +34,8 @@ export interface FixedByAppOut {
   pinned: Record<string, Record<string, string[]>>;
 }
 
+export type FlowState = 'active' | 'paused' | 'unfinished';
+
 export interface FlowOut {
   id: string;
   name: string;
@@ -44,6 +46,8 @@ export interface FlowOut {
   grants: string[];
   required_grants: string[];
   missing_grants: string[];
+  /** As its row says it: paused when off, unfinished when on without every permission it asks for. */
+  state: FlowState;
   version: number;
   next_fire_at: string | null;
   created_at: string;
