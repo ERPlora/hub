@@ -16,7 +16,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { emptyMonth } from './assistant-real';
-import { manualFlow, signedIn } from './flow-helpers';
+import { expectInWords, manualFlow, signedIn } from './flow-helpers';
 import { providerSpec, workerAsks } from './provider-helpers';
 import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { toastSaying } from './toast-helpers';
@@ -74,6 +74,7 @@ for (const viewport of VIEWPORTS) {
       // Before: «Services: [{}]» in its details, as the model sent it; then «Services: 2 items» (hub#860).
       const text = await card.innerText();
       for (const raw of RAW) expect(text, `${raw} on the card`).not.toMatch(raw);
+      await expectInWords(page, context);
       // In the chat card's order: whom, when it starts and the services first (APPOINTMENT's booking card).
       const data = card.locator('[data-testid^=flow-question-data-] li');
       await expect(data).toHaveText([
@@ -125,6 +126,7 @@ for (const viewport of VIEWPORTS) {
       // Before: «Paid: true» and «Bought 2026-11-02T10:00:00+01:00 · 21:30:00».
       const text = await card.innerText();
       for (const raw of RAW) expect(text, `${raw} on the card`).not.toMatch(raw);
+      await expectInWords(page, context);
       await expect(card).toContainText(/Bought Nov 2, 2026, \d{1,2}:00\s(AM|PM) · 9:30\sPM the first time/);
 
       await card.scrollIntoViewIfNeeded();

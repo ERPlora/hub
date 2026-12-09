@@ -48,6 +48,12 @@ describe('internal codes on a screen of Automations', () => {
     expect(internalCodesIn('write {{secret.NAME}} in its place', NAMES)).toEqual([]);
   });
 
+  it('finds a yes or a no written as it is kept, as a word of its own (hub#3340)', () => {
+    expect(internalCodesIn('Search\nZZB-New customer\nActive\ntrue', NAMES)).toEqual(['true']);
+    expect(internalCodesIn('Activo: false · Prioridad: Alta', NAMES)).toEqual(['false']);
+    expect(internalCodesIn('Activo: Sí · untrue · falsetto · true_value', NAMES)).toEqual(['true_value']);
+  });
+
   it('finds what a field of a form holds as it is kept: a yes or a no, or a value of a closed list', () => {
     expect(internalCodesInValues(['true', 'false', 'high', 'Follow up', 'High', '10', ''], NAMES)).toEqual(['true', 'false', 'high']);
   });
