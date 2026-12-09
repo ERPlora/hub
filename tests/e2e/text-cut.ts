@@ -13,7 +13,7 @@
 //   field draws it, cut if not. Nothing else gives it whole: the hint is what says what to write there.
 // - What a field holds, only inside what a screen must show whole (such as the message a step of an automation sends):
 //   wider than its line, or longer than the lines it shows. Elsewhere a field scrolls to its cursor as any other.
-import type { BrowserContext, Page } from '@playwright/test';
+import type { BrowserContext, Frame, Page } from '@playwright/test';
 
 export interface CutText {
   kind: 'cut' | 'ellipsis' | 'split-word';
@@ -33,10 +33,10 @@ export async function measureInOneFont(context: BrowserContext): Promise<void> {
   });
 }
 
-/** Every text of the page that a person cannot read whole, once per box and text; inside the elements that match
- *  `whole`, also a text shortened with a title that gives it whole. With `within`, only the texts inside the first
- *  element that matches it; none there fails. */
-export function cutTexts(page: Page, whole = '', within = ''): Promise<CutText[]> {
+/** Every text of the page, or of a frame in it such as a preview, that a person cannot read whole, once per box and
+ *  text; inside the elements that match `whole`, also a text shortened with a title that gives it whole. With `within`,
+ *  only the texts inside the first element that matches it; none there fails. */
+export function cutTexts(page: Page | Frame, whole = '', within = ''): Promise<CutText[]> {
   return page.evaluate(scan, { whole, within });
 }
 

@@ -11,7 +11,8 @@
 // still measured, and the walk fails as well when a declared one no longer shows, so its line goes with its fix.
 // The assistant's answer with a table as wide as a real one fits its bubble at the three sizes, in its panel (beside the
 // screen, over it on a phone) and in a report's conversation: its cells break their text over lines and nothing in it
-// scrolls sideways.
+// scrolls sideways. The website editor and its preview's page read whole at the three sizes and on a tablet turned
+// sideways with the assistant docked: a computer's window, with less room for the screen than a tablet held upright.
 // Every step that waits on the browser has a time limit (within-time.ts): a page that never answers fails its test.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -49,6 +50,11 @@ const SIZES: readonly Size[] = [
 
 /** The sizes of the nightly walk: the three, and the tablet with the assistant docked beside the screen. */
 const NIGHT_SIZES: readonly Size[] = [SIZES[0], SIZES[1], { label: '820-assistant', width: 820, height: 1180, assistant: true }, SIZES[2]];
+
+/** A tablet turned sideways with the assistant docked: past the side menu and the panel, the screen keeps about 620 px. */
+const SIDEWAYS_ASSISTANT: Size = { label: '1280-assistant', width: 1280, height: 800, assistant: true };
+/** A window one pixel short of the room the website editor needs for its form and its preview side by side. */
+const ONE_SHORT: Size = { label: '1149', width: 1149, height: 800 };
 
 /** What a screen shows while it loads: it is measured once nothing of this is on view. */
 const LOADING = ['ion-spinner', 'ion-loading', 'ion-skeleton-text', '[aria-busy="true"]', '[data-testid$="-loading"]']
@@ -220,8 +226,12 @@ async function assistantClosed(page: Page): Promise<void> {
   if ((await panel(page).getAttribute('data-open')) === 'true') await undocked(page);
 }
 
-/** The texts cut on the screen on view at each size, a screenshot of each size that cuts one. */
-async function measured(page: Page, screen: string, whole?: string, sizes: readonly Size[] = SIZES): Promise<SeenCut[]> {
+/** What else of a screen is measured at each size, after the screen as it opens: another view of it, a frame in it. */
+type Cuts = Omit<SeenCut, 'screen' | 'size'>[];
+type MoreOf = (where: string) => Promise<Cuts>;
+
+/** The texts cut on the screen on view at each size (and in `more`), a screenshot of each size that cuts one. */
+async function measured(page: Page, screen: string, whole?: string, sizes: readonly Size[] = SIZES, more?: MoreOf): Promise<SeenCut[]> {
   const out: SeenCut[] = [];
   for (const size of sizes) {
     const where = `${screen} at ${size.label}`;
@@ -234,7 +244,9 @@ async function measured(page: Page, screen: string, whole?: string, sizes: reado
     await withinTime(`settling ${where}`, settled(page), STEP_MS);
     // What must read whole is there to measure, on the desk where the list is a table: never a pass on nothing.
     if (whole && size === sizes[0]) await expect(page.locator(whole).first(), `${where}: what it must show whole`).toBeVisible();
-    const cuts = (await withinTime(`the scan of ${where}`, cutsOnView(page, whole), STEP_MS)).map((cut) => ({ screen, size: size.label, ...cut }));
+    const found = await withinTime(`the scan of ${where}`, cutsOnView(page, whole), STEP_MS);
+    if (more) found.push(...(await more(where)));
+    const cuts = found.map((cut) => ({ screen, size: size.label, ...cut }));
     if (cuts.length) await withinTime(`the screenshot of ${where}`, capture(page, snapName(cuts[0])), STEP_MS);
     out.push(...cuts);
     if (size.assistant) await withinTime(`closing the assistant beside ${where}`, undocked(page), STEP_MS);
@@ -376,6 +388,51 @@ for (const host of [PANEL, REPORT]) {
     expect((await tableCuts(host)).map(described), 'texts cut').toEqual([]);
   });
 }
+
+/** The website editor's preview: the draft's page in a frame, beside the form while the screen has room for both and
+ *  behind the editor's «Preview» tab when it has not. */
+const PREVIEW = '[data-testid=website-preview-frame]';
+/** The width of the phone the preview draws (PreviewFrame.vue): beside the form it is never narrower. */
+const PREVIEW_MIN = 390;
+/** The editor's tab of `view`: «Edit» first, then «Preview» (`value` is the buttons' property, not an attribute). */
+const viewTab = (view: 'edit' | 'preview'): Locator => page.locator('[data-testid=website-view] ion-segment-button').nth(view === 'edit' ? 0 : 1);
+
+/** The texts cut in the website editor's preview at `where`: the screen with the preview on view, its «Preview» tab
+ *  pressed if the editor shows one, and the draft's page in its frame. Back on the form after. */
+async function previewCuts(where: string): Promise<Cuts> {
+  const tab = viewTab('preview');
+  const behindTab = await tab.isVisible();
+  if (behindTab) await tab.click({ timeout: STEP_MS });
+  const frame = page.locator(PREVIEW);
+  await expect(frame, `the preview of ${where} on view`).toBeVisible();
+  await expect(page.locator(LOADING), `the preview of ${where} still loading`).toHaveCount(0, { timeout: 20_000 });
+  if (!behindTab) expect.soft((await frame.boundingBox())?.width, `the width of the preview of ${where}`).toBeGreaterThanOrEqual(PREVIEW_MIN);
+  const draft = await (await frame.elementHandle({ timeout: STEP_MS }))?.contentFrame();
+  if (!draft) throw new Error(`the preview of ${where} holds no page`);
+  await expect(draft.locator('body[data-ep-template]'), `the draft's page in the preview of ${where}`).toHaveCount(1);
+  await withinTime(`settling the preview of ${where}`, settled(page), STEP_MS);
+  const cuts: Cuts = [...(behindTab ? await cutsOnView(page) : []), ...(await cutTexts(draft)).map((cut) => ({ ...cut, box: `preview >> ${cut.box}` }))];
+  if (cuts.length) await withinTime(`the screenshot of the preview of ${where}`, capture(page, `text-fits-website-preview-${where.split(' at ').pop()}`), STEP_MS);
+  if (behindTab) await viewTab('edit').click({ timeout: STEP_MS });
+  return cuts;
+}
+
+/** The cuts of the website editor already seen that wait on their issue, in Spanish: its fix removes the line. */
+const EDITOR_DECLARED: readonly DeclaredCut[] = [
+  { screen: '/website', size: '375', kind: 'ellipsis', text: 'Automático', issue: 'https://github.com/ERPlora/hub/issues/2642' },
+];
+
+test('the website editor and its preview read their texts whole at the three sizes and on a tablet turned sideways beside the assistant @smoke', async () => {
+  test.setTimeout(240_000);
+  await turnOnMissing(context, A, ['website'], turnedOn);
+  await speaking('es', '/website');
+  await withinTime('closing the assistant before the website editor', assistantClosed(page), STEP_MS);
+  await expect(page.locator('[data-testid=website-editor]')).toBeVisible({ timeout: STEP_MS });
+  const seen = await measured(page, '/website', undefined, [...SIZES, SIDEWAYS_ASSISTANT, ONE_SHORT], previewCuts);
+  const { undeclared, gone } = againstDeclared(seen, EDITOR_DECLARED);
+  expect(undeclared.map(described), 'texts cut').toEqual([]);
+  expect(gone.map(declaredLine), 'declared cuts no longer seen: their issue is fixed, remove their line').toEqual([]);
+});
 
 for (const language of LANGUAGES) {
   test(`every screen of the salon and restaurant journeys reads its texts whole, in ${language.name}, at the three sizes and beside the assistant`, async () => {
