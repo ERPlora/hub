@@ -99,6 +99,6 @@ test('TIP-F13: in the report «To pay» the owner sees what was paid to each one
   const download = page.waitForEvent('download');
   await report.locator('[data-testid=tip-report-export]').click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^tips-due-\d{4}-\d{2}-\d{2}\.csv$/);
+  expect(file.suggestedFilename()).toMatch(/^(tips-due|propinas-por-pagar)-\d{4}-\d{2}-\d{2}\.csv$/);
   expect(readFileSync(await file.path(), 'utf8')).toContain(`${served.bea.full_name},1.00,2.00`);
 });

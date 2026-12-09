@@ -21,6 +21,16 @@ const t = (key: string): string =>
     'tip.report.columns.total': 'Total',
     'tip.report.due.columns.paid': 'Paid',
     'tip.report.due.columns.pending': 'Pending',
+    'tip.report.file.person': 'tips-by-person',
+    'tip.report.file.shift': 'tips-by-shift',
+    'tip.report.file.due': 'tips-due',
+  })[key] ?? key;
+
+const inSpanish = (key: string): string =>
+  ({
+    'tip.report.file.person': 'propinas-por-persona',
+    'tip.report.file.shift': 'propinas-por-turno',
+    'tip.report.file.due': 'propinas-por-pagar',
   })[key] ?? key;
 
 const SAY = { t, locale: 'es', zone: 'Europe/Madrid', money: { currency: 'EUR', decimals: 2 } };
@@ -87,9 +97,10 @@ describe('the CSV of the report', () => {
     expect(csv.split('\r\n').slice(1, 3)).toEqual([`"'=HYPERLINK(""x"")",3,10.00,2.50,0.00,12.50`, `"'@Bea ""B""",3,10.00,2.50,0.00,12.50`]);
   });
 
-  it('is named after the view and the days it covers', () => {
-    expect(reportFilename(report('person', []))).toBe('tips-by-person-2026-11-19_2026-11-25.csv');
-    expect(reportFilename({ ...report('shift', []), date_from: '2026-11-25' })).toBe('tips-by-shift-2026-11-25.csv');
+  it('is named after the view and the days it covers, in the language of whoever saves it', () => {
+    expect(reportFilename(report('person', []), inSpanish)).toBe('propinas-por-persona-2026-11-19_2026-11-25.csv');
+    expect(reportFilename({ ...report('shift', []), date_from: '2026-11-25' }, inSpanish)).toBe('propinas-por-turno-2026-11-25.csv');
+    expect(reportFilename(report('person', []), t)).toBe('tips-by-person-2026-11-19_2026-11-25.csv');
   });
 });
 
@@ -109,7 +120,8 @@ describe('the CSV of what is pending to pay', () => {
     );
   });
 
-  it('is named after the day it was saved on', () => {
-    expect(dueFilename('2026-11-25')).toBe('tips-due-2026-11-25.csv');
+  it('is named after the day it was saved on, in the language of whoever saves it', () => {
+    expect(dueFilename('2026-11-25', inSpanish)).toBe('propinas-por-pagar-2026-11-25.csv');
+    expect(dueFilename('2026-11-25', t)).toBe('tips-due-2026-11-25.csv');
   });
 });

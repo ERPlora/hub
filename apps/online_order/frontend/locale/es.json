@@ -200,7 +200,8 @@
     "share": {
       "title": "Dirección para encargar",
       "hint": "Ponla en tu web, en las redes o en el escaparate: no cambia nunca.",
-      "alt": "Código QR de la dirección para encargar"
+      "alt": "Código QR de la dirección para encargar",
+      "file": "qr-encargos"
     },
     "zones": {
       "title": "Zonas de reparto",

@@ -198,7 +198,8 @@ def approval_export(ctx: OperationContext, data: ApprovalExportIn) -> dict:
             ]
         )
         count += 1
-    return {"filename": "approvals.csv", "content_type": "text/csv", "rows": count, "csv": buffer.getvalue()}
+    filename = f"{pgettext('file name', 'approvals')}.csv"
+    return {"filename": filename, "content_type": "text/csv", "rows": count, "csv": buffer.getvalue()}
 
 
 @operation(

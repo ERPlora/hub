@@ -99,10 +99,10 @@ def test_the_customers_exported_in_the_chat_are_the_file_of_the_customers_button
     [ran] = plan["executed"]
     saved = button(owner, "customer.customer.export")
     # The button saves the CSV with the mark Excel needs to read it as UTF-8 («Lucía», not «LucÃ­a»).
-    assert ran["file"] == {"filename": "customers.csv", "content_type": "text/csv", "content": BOM + saved["csv"]}
+    assert ran["file"] == {"filename": "clientes.csv", "content_type": "text/csv", "content": BOM + saved["csv"]}
     assert "lucia@example.com" in ran["file"]["content"]
     told = json.loads(plan["append"][0]["content"])
-    assert (told["filename"], told["rows"]) == ("customers.csv", 1)
+    assert (told["filename"], told["rows"]) == ("clientes.csv", 1)
     assert "lucia@example.com" not in json.dumps(plan["messages"])
 
 
@@ -128,10 +128,10 @@ def test_the_working_days_exported_in_the_chat_are_the_file_of_the_records_butto
     [ran] = plan["executed"]
     assert (ran["name"], ran["outcome"]) == ("attendance.record.export", "ok")
     saved = button(owner, "attendance.record.export", **month)
-    assert ran["file"] == {"filename": "attendance-2026-10.csv", "content_type": "text/csv", "content": BOM + saved["csv"]}
+    assert ran["file"] == {"filename": "control-horario-2026-10.csv", "content_type": "text/csv", "content": BOM + saved["csv"]}
     assert "Ana López" in ran["file"]["content"]
     told = json.loads(plan["append"][0]["content"])
-    assert (told["filename"], told["rows"]) == ("attendance-2026-10.csv", 1)
+    assert (told["filename"], told["rows"]) == ("control-horario-2026-10.csv", 1)
     # In the conversation as the panel sends it back, «López» unescaped.
     assert "Ana López" not in json.dumps(plan["messages"], ensure_ascii=False)
     assert "Ana López" not in json.dumps(plan["append"], ensure_ascii=False)
