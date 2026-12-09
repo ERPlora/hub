@@ -6,6 +6,7 @@
 // by «task.task.create». No sideways scroll; each width leaves its capture. The automation is deleted after it.
 import { expect, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { asSpanishOwner } from './flow-flows-helpers';
 import { api } from './hub-api';
@@ -30,7 +31,7 @@ for (const size of SIZES) {
       });
       expect(created.status, JSON.stringify(created.data)).toBe(201);
       try {
-        await page.goto(`${A}/flow/automations`);
+        await openWhenFree(page, `${A}/flow/automations`);
         await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
         const list = shown(page).locator('[data-testid=flow-list-section]');
         const search = list.locator('[data-testid=flow-list-search] input');
