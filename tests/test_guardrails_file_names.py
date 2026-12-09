@@ -16,10 +16,10 @@ twin over the frontends is ``base/frontend/file-names.test.ts``.
 
 import ast
 import re
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 
-HUB_DIR = Path(__file__).resolve().parent.parent
-SOURCE_ROOTS = ("base", "control", "apps")
+from python_sources import HUB_DIR, production_sources
+
 #: The words a file's name may carry in every language, each with why.
 NEUTRAL = {
     "erplora": "the brand",
@@ -139,15 +139,6 @@ def fixed_words(source: str) -> list[str]:
     return sorted({f"{line}: {name}" for line, name in found + _in_headers(tree) if words(name)})
 
 
-def _sources():
-    for root in SOURCE_ROOTS:
-        for path in sorted((HUB_DIR / root).rglob("*.py")):
-            relative = PurePosixPath(path.relative_to(HUB_DIR).as_posix())
-            if {"tests", "migrations"} & set(relative.parts):
-                continue
-            yield relative, path.read_text(encoding="utf-8")
-
-
 def test_a_name_s_words_are_what_is_left_without_its_extension_its_values_and_the_neutral_words():
     assert words("tips-by-{}-{}.csv") == ["tips", "by"]
     assert words("{}-{}.blueprint.zip") == []
@@ -187,7 +178,7 @@ def test_the_check_lets_translated_words_and_data_through():
 
 def test_no_file_the_server_hands_out_carries_a_fixed_word_in_its_name():
     offenses = [
-        f"{path}:{found}" for path, source in _sources() if path not in FIXED_NAMES for found in fixed_words(source)
+        f"{path}:{found}" for path, source in production_sources() if path not in FIXED_NAMES for found in fixed_words(source)
     ]
     assert offenses == [], (
         'name the file with words of the catalogue (pgettext("file name", "…")) and data, never with fixed words:\n'
