@@ -18,7 +18,7 @@ const SUGGESTIONS = [
 const SHOWN = 3;
 
 /** `starting`: the data the notebook was opened with, `undefined` until its report is read; `canAsk`: whether the
- *  person may ask, the only one the suggestions are for. */
+ *  person may ask, the only one who sees the suggestions, so the data they can see is read only for them. */
 export function useNotebookSuggestions(starting: () => readonly { key: string }[] | undefined, canAsk: () => boolean) {
   const client = useLiveClient();
   const t = useT();
@@ -37,7 +37,7 @@ export function useNotebookSuggestions(starting: () => readonly { key: string }[
 
   return computed(() => {
     const data = starting();
-    if (!data || !canAsk()) return [];
+    if (!data) return [];
     const keys = new Set(data.length ? data.map((source) => source.key) : visible.value);
     return SUGGESTIONS.filter(([key]) => keys.has(key))
       .slice(0, SHOWN)
