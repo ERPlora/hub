@@ -219,7 +219,7 @@ def get_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
 
 
 # Not an assistant tool: what the assistant reads before the card of a write that names its printer by its name (its
-# ``check``), with no more permission than printing asks.
+# ``check``). It asks only to print, as those writes do: whoever prints may not see the printers' settings.
 @operation(
     "printing.printer.check",
     kind="query",
