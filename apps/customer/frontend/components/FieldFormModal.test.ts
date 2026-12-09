@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { approvalDialog, approvalSettled, asksApproval } from '../__tests__/approval-dialog';
+import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { flush, json, mountCustomer, refusal, sent } from '../__tests__/mount-customer';
 import type { FieldRow } from '../operations/custom_fields';
 import FieldFormModal from './FieldFormModal.vue';
@@ -18,10 +19,10 @@ beforeEach(() => {
 
 const DYE: FieldRow = { id: 'f1', name: 'Dye', field_type: 'select', options: ['Blonde', 'Brown'], is_required: true, sort_order: 3, is_active: true };
 
-async function setup(field: FieldRow | null = null) {
+async function setup(field: FieldRow | null = null, locale: 'en' | 'es' = 'en') {
   const open = ref(true);
   const Host = defineComponent({ setup: () => () => h(FieldFormModal, { open: open.value, 'onUpdate:open': (v: boolean) => (open.value = v), field }) });
-  const m = await mountCustomer(Host, { attachTo: document.body });
+  const m = await mountCustomer(Host, { attachTo: document.body, locale });
   await flush();
   const el = (id: string) =>
     document.querySelector(`[data-testid="${id}"]`) as HTMLElement & { value?: unknown; disabled?: boolean; errorText?: string; checked?: boolean };
@@ -96,6 +97,55 @@ describe('FieldFormModal', () => {
     await s.save();
     expect(s.el('customer-field-form-type').errorText).toBe(HAS_VALUES);
     expect(s.open.value).toBe(true);
+  });
+});
+
+/** A person types in the field: the native `input` bubbles out of it, then Ionic's `ionInput`. */
+async function retype(s: { el: (id: string) => HTMLElement | null; type: (id: string, value: string) => Promise<void> }, id: string, value: string) {
+  s.el(id)!.dispatchEvent(new Event('input', { bubbles: true }));
+  await s.type(id, value);
+}
+
+// CUSTOMER-F29, hub#3322: a refused field's reason goes as soon as that field is corrected, told apart by its name.
+describe('FieldFormModal: a corrected field loses its refusal (hub#3322)', () => {
+  it('a select without options: writing them takes «Add at least one option.» away, and the notice on top', async () => {
+    const s = await setup();
+    const MISSING = 'Add at least one option.';
+    s.net.onApi(() => refusal(422, 'invalid_payload', 'Check the highlighted details.', { options: MISSING }));
+    await s.type('customer-field-form-name', 'Dye');
+    await s.choose('customer-field-form-type', 'select');
+    await s.save();
+    expect(s.el('customer-field-form-options').errorText).toBe(MISSING);
+    await retype(s, 'customer-field-form-options', 'Blonde, Brown');
+    expect(s.el('customer-field-form-options').errorText ?? '').toBe('');
+    expect(s.el('customer-field-form-options').classList.contains('ion-invalid')).toBe(false);
+    expect(s.el('customer-field-form-error')).toBeNull();
+  });
+
+  it('a name already taken: another name takes the reason away; refused again, it comes back', async () => {
+    const s = await setup();
+    const TAKEN = 'There is already a field with that name. Choose another name.';
+    s.net.onApi(() => refusal(409, 'customer.field_name_taken', TAKEN, { name: TAKEN }));
+    await s.type('customer-field-form-name', 'Dye');
+    await s.save();
+    expect([s.el('customer-field-form-name').errorText, s.el('customer-field-form-error')]).toEqual([TAKEN, null]);
+    await retype(s, 'customer-field-form-name', 'Hair dye');
+    expect(s.el('customer-field-form-name').errorText ?? '').toBe('');
+    await s.save();
+    expect(s.el('customer-field-form-name').errorText).toBe(TAKEN);
+  });
+
+  const FIELD_OF: Record<string, string> = {
+    name: 'customer-field-form-name',
+    field_type: 'customer-field-form-type',
+    options: 'customer-field-form-options',
+    sort_order: 'customer-field-form-order',
+  };
+  itTellsTheCorrectedFieldApart(Object.keys(FIELD_OF), async (locale, answer) => {
+    const s = await setup(null, locale);
+    await s.type('customer-field-form-name', 'Dye');
+    await s.choose('customer-field-form-type', 'select');
+    return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.save, settle: flush }, answer);
   });
 });
 

@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { approvalDialog, approvalSettled, asksApproval, CANCELLED } from '../__tests__/approval-dialog';
+import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { flush, json, mountCustomer, refusal, sent } from '../__tests__/mount-customer';
 import type { GroupRow } from '../operations/groups';
 import GroupFormModal from './GroupFormModal.vue';
@@ -143,5 +144,31 @@ describe('GroupFormModal: Android Back with unsaved changes (hub#1020, BASE-F05)
       change: () => s.type('customer-group-form-name', 'VIP'),
       restore: () => s.type('customer-group-form-name', ''),
     });
+  });
+});
+
+// CUSTOMER-F27, hub#3322: a refused field's reason goes as soon as that field is corrected, told apart by its name.
+describe('GroupFormModal: a corrected field loses its refusal (hub#3322)', () => {
+  it('a name already taken: another name takes the reason away', async () => {
+    const s = await setup();
+    s.net.onApi(() => refusal(409, 'customer.group_name_taken', TAKEN, { name: TAKEN }));
+    await s.type('customer-group-form-name', 'VIP');
+    await s.save();
+    s.el('customer-group-form-name').dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('customer-group-form-name', 'VIP clients');
+    expect(s.el('customer-group-form-name').errorText ?? '').toBe('');
+    expect(s.el('customer-group-form-name').classList.contains('ion-invalid')).toBe(false);
+  });
+
+  const FIELD_OF: Record<string, string> = {
+    name: 'customer-group-form-name',
+    description: 'customer-group-form-description',
+    color: 'customer-group-form-color',
+    sort_order: 'customer-group-form-order',
+  };
+  itTellsTheCorrectedFieldApart(Object.keys(FIELD_OF), async (locale, answer) => {
+    const s = await setup(null, locale);
+    await s.type('customer-group-form-name', 'VIP');
+    return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.save, settle: flush }, answer);
   });
 });

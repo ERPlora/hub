@@ -13,9 +13,9 @@ import {
   expectSaveWaitsForMoney,
   expectWindowSaysMoneyUnreadable,
 } from '../../../../base/frontend/__tests__/save-waits-for-money';
-import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { Business } from '../../../../base/frontend/operations/business';
-import { business, errorFrame, flush, mountInventory, ok, POLISH, product, refusal, refusingWindow, subId, UNITS } from '../__tests__/mount-inventory';
+import { business, errorFrame, flush, mountInventory, ok, POLISH, product, refusal, subId, UNITS } from '../__tests__/mount-inventory';
 import StockModal from './StockModal.vue';
 import { typeText } from '../__tests__/ionic-controls';
 
@@ -325,7 +325,7 @@ describe('StockModal: a corrected field loses its refusal (hub#3322)', () => {
     itTellsTheCorrectedFieldApart(CASES[kind].keys, async (locale, answer) => {
       const s = await setup(kind, {}, locale);
       for (const [id, value] of Object.entries(CASES[kind].typed)) await s.type(id, value);
-      return refusingWindow(s, FIELD_OF, answer);
+      return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.submit, settle: flush }, answer);
     });
   });
 });

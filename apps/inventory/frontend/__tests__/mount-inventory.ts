@@ -11,7 +11,6 @@ import type { ApiCall, StreamCall } from '../../../../packages/ui/src/sdk/__test
 import { BYE, flush, mountInShell, overBase, page, resultFrame } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { business } from '../../../../base/frontend/__tests__/business';
 import type { Business } from '../../../../base/frontend/operations/business';
-import type { RefusedWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -245,17 +244,6 @@ export async function mountInventory(component: Component, options: MountOptions
 }
 
 export * from '../../../../base/frontend/__tests__/mount-in-shell';
-
-/** A window of these tests, its fields filled, whose submit the server refuses with `answer` (a 422 of
- *  `refusedWithTheSameWords`): what `itTellsTheCorrectedFieldApart` reads, each refused key in the field `fieldOf` names. */
-export function refusingWindow(
-  s: Pick<Awaited<ReturnType<typeof mountInventory>>, 'net'> & { el: (testid: string) => Element | null; submit: () => Promise<void> },
-  fieldOf: Readonly<Record<string, string>>,
-  answer: unknown,
-): RefusedWindow {
-  s.net.onApi(() => Response.json(answer, { status: 422 }));
-  return { field: (key) => s.el(fieldOf[key]), send: s.submit, settle: flush };
-}
 
 /** A mounted page's DataTable: an element by its test id, the table and one of its props. */
 export function tableOf(m: { wrapper: VueWrapper }) {

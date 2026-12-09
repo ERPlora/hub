@@ -34,6 +34,13 @@ export interface RefusedWindow {
   settle: () => Promise<void>;
 }
 
+/** A window of a test whose submit the server answers with `answer` (`refusedWithTheSameWords`, as a 422), handed to
+ *  `itTellsTheCorrectedFieldApart` as it reads it. */
+export function refusingWindow(window: RefusedWindow & { net: { onApi: (handler: () => Response) => void } }, answer: unknown): RefusedWindow {
+  window.net.onApi(() => Response.json(answer, { status: 422 }));
+  return { field: window.field, send: window.send, settle: window.settle };
+}
+
 /** The fields a person changes by choosing, not by typing: they speak by `ionChange` only. */
 const CHOSEN = 'ion-select, ion-toggle, ion-checkbox, ion-radio-group, ion-range';
 

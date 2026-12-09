@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
 import { approvalDialog, approvalSettled, asksApproval } from '../__tests__/approval-dialog';
+import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { flush, json, mountCustomer, refusal, sent } from '../__tests__/mount-customer';
 import type { TagRow } from '../operations/tags';
 import TagFormModal from './TagFormModal.vue';
@@ -17,10 +18,10 @@ beforeEach(() => {
 const LOYAL: TagRow = { id: 't1', name: 'Loyal', color: 'success', is_active: true, customer_count: 2 };
 const TAKEN = 'There is already a tag with that name. Choose another name.';
 
-async function setup(tag: TagRow | null = null) {
+async function setup(tag: TagRow | null = null, locale: 'en' | 'es' = 'en') {
   const open = ref(true);
   const Host = defineComponent({ setup: () => () => h(TagFormModal, { open: open.value, 'onUpdate:open': (v: boolean) => (open.value = v), tag }) });
-  const m = await mountCustomer(Host, { attachTo: document.body });
+  const m = await mountCustomer(Host, { attachTo: document.body, locale });
   await flush();
   const el = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLElement & { value?: unknown; disabled?: boolean; errorText?: string; checked?: boolean };
   async function type(id: string, value: string) {
@@ -101,5 +102,26 @@ describe('TagFormModal: Android Back with unsaved changes (hub#1020, BASE-F05)',
       change: () => s.type('customer-tag-form-name', 'Loyal'),
       restore: () => s.type('customer-tag-form-name', ''),
     });
+  });
+});
+
+// CUSTOMER-F28, hub#3322: a refused field's reason goes as soon as that field is corrected, told apart by its name.
+describe('TagFormModal: a corrected field loses its refusal (hub#3322)', () => {
+  it('a name already taken: another name takes the reason away', async () => {
+    const s = await setup();
+    s.net.onApi(() => refusal(409, 'customer.tag_name_taken', TAKEN, { name: TAKEN }));
+    await s.type('customer-tag-form-name', 'Loyal');
+    await s.save();
+    expect(s.el('customer-tag-form-name').errorText).toBe(TAKEN);
+    s.el('customer-tag-form-name').dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('customer-tag-form-name', 'Very loyal');
+    expect(s.el('customer-tag-form-name').errorText ?? '').toBe('');
+  });
+
+  const FIELD_OF: Record<string, string> = { name: 'customer-tag-form-name', color: 'customer-tag-form-color' };
+  itTellsTheCorrectedFieldApart(Object.keys(FIELD_OF), async (locale, answer) => {
+    const s = await setup(null, locale);
+    await s.type('customer-tag-form-name', 'Loyal');
+    return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.save, settle: flush }, answer);
   });
 });

@@ -14,7 +14,7 @@ import {
   expectWindowSaysMoneyUnreadable,
 } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import type { Business } from '../../../../base/frontend/operations/business';
-import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
 import {
   business,
   category,
@@ -25,7 +25,6 @@ import {
   POLISH,
   product,
   refusal,
-  refusingWindow,
   TAX_CATEGORIES,
   UNITS,
 } from '../__tests__/mount-inventory';
@@ -390,7 +389,7 @@ describe('ProductFormModal: fields refused with the same words', () => {
     await s.fillRequired();
     // Figures that still read once the correction adds a digit to them.
     for (const [id, value] of [['price', '2'], ['cost', '1'], ['initial-stock', '3'], ['threshold', '5']]) await s.type(`inventory-product-${id}`, value);
-    return refusingWindow(s, FIELD_OF, answer);
+    return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.submit, settle: flush }, answer);
   });
 });
 

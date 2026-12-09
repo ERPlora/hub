@@ -6,8 +6,8 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
-import { category, flush, mountInventory, ok, refusal, refusingWindow, TAX_CATEGORIES } from '../__tests__/mount-inventory';
+import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { category, flush, mountInventory, ok, refusal, TAX_CATEGORIES } from '../__tests__/mount-inventory';
 import CategoryFormModal from './CategoryFormModal.vue';
 
 afterEach(() => {
@@ -134,7 +134,7 @@ describe('CategoryFormModal: fields refused with the same words', () => {
     const s = await setup({}, locale);
     await s.type('inventory-category-name', 'Wines');
     await s.type('inventory-category-slug', 'wines');
-    return refusingWindow(s, FIELD_OF, answer);
+    return refusingWindow({ net: s.net, field: (key) => s.el(FIELD_OF[key]), send: s.submit, settle: flush }, answer);
   });
 });
 

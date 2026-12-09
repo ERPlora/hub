@@ -296,7 +296,7 @@ function exportedBody(source: string, name: string): string | undefined {
 
 /** Whether the function `from` (`<module>#<name>`) that the window at `file` imports reads the fields of what it is
  *  handed: the SDK's `fieldErrors`, or a function of a module of the hub whose text reads `.fields`. */
-function readsTheFields(file: string, from: string, readFile: Reader): boolean {
+function importedReadsTheFields(file: string, from: string, readFile: Reader): boolean {
   if (from === SDK_FIELD_ERRORS) return true;
   const [path, name] = from.split('#');
   if (!path.startsWith('.')) return false;
@@ -306,24 +306,99 @@ function readsTheFields(file: string, from: string, readFile: Reader): boolean {
   return body !== undefined && /\.fields\b/.test(body);
 }
 
+/** The functions a script declares itself (`function f(…)`, `const f = (…) =>`), by name, with their text: from the
+ *  declaration down to the next line of the script's top level that does not close it. */
+function ownFunctions(script: string): Map<string, string> {
+  const lines = script.split('\n');
+  const found = new Map<string, string>();
+  lines.forEach((line, at) => {
+    const name = /^(?:async\s+)?function\s+([\w$]+)\s*\(|^const\s+([\w$]+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[\w$]+)(?:\s*:[^=]+)?\s*=>/.exec(line);
+    if (!name) return;
+    const end = lines.findIndex((next, i) => i > at && /^[^\s})\]]/.test(next));
+    found.set(name[1] ?? name[2], lines.slice(at, end === -1 ? undefined : end).join('\n'));
+  });
+  return found;
+}
+
+/** The `computed(…)` values a script declares, by name: where each starts and ends, and the text of its call. */
+function derivedValues(script: string): Map<string, { start: number; end: number; text: string }> {
+  const found = new Map<string, { start: number; end: number; text: string }>();
+  for (const match of script.matchAll(/\bconst\s+([\w$]+)\s*=\s*computed\b[^(]*\(/g)) {
+    const open = match.index + match[0].length - 1;
+    let depth = 0;
+    let end = open;
+    for (; end < script.length; end++) {
+      if (script[end] === '(') depth++;
+      else if (script[end] === ')' && --depth === 0) break;
+    }
+    found.set(match[1], { start: match.index, end: end + 1, text: script.slice(open, end + 1) });
+  }
+  return found;
+}
+
+/** Where the refusal a window hands FormModal (`:error`) comes from: the names that expression reads, followed through
+ *  the computed values it is derived from to the refs and the `<command>.error` they read (`origins`), and those
+ *  computed values (`way`), which shape the refusal for FormModal rather than paint it. */
+function originOf(error: string, script: string): { origins: Set<string>; way: Set<string> } {
+  const derived = derivedValues(script);
+  const origins = new Set((error.match(/[A-Za-z_$][\w$]*/g) ?? []).filter((name) => !['null', 'undefined', 'true', 'false'].includes(name)));
+  const way = new Set<string>();
+  const follow = (name: string): void => {
+    const value = derived.get(name);
+    if (!value || way.has(name)) return;
+    way.add(name);
+    for (const [, command] of value.text.matchAll(/(?<![\w$.])([\w$]+)\.error\b/g)) origins.add(`${command}.error`);
+    for (const [, ref] of value.text.matchAll(/(?<![\w$.])([\w$]+)\.value\b/g)) {
+      origins.add(ref);
+      follow(ref);
+    }
+  };
+  [...origins].forEach(follow);
+  return { origins, way };
+}
+
+/** `script` with the computed values of `way` blanked out (their lines kept): what shapes the refusal for FormModal. */
+function withoutTheWay(script: string, way: ReadonlySet<string>): string {
+  let out = script;
+  for (const [name, value] of derivedValues(script)) {
+    if (way.has(name)) out = out.slice(0, value.start) + out.slice(value.start, value.end).replace(/[^\n]/g, ' ') + out.slice(value.end);
+  }
+  return out;
+}
+
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Where the scripts read raw the fields of the refusal a window hands FormModal: of what its `:error` names, or of a
- *  command's own `error`, or by handing what its `:error` names to a function that reads them, as `<file>:<line>: …`. */
+/** Where the scripts read raw the fields of the refusal a window hands FormModal, followed to its origin (`originOf`):
+ *  `.fields` of it or of a command's own `error`, or handed to a function, imported or the script's own, that reads
+ *  them; but on its way to FormModal, where it is shaped for it. As `<file>:<line>: …`. */
 function rawReads(file: string, error: string, from: { scripts: readonly Script[]; readFile: Reader }): string[] {
-  const names = [...new Set(error.match(/[A-Za-z_$][\w$]*/g) ?? [])].filter((name) => !['null', 'undefined', 'true', 'false'].includes(name));
+  const whole = from.scripts.map((block) => block.content).join('\n');
+  const { origins, way } = originOf(error, whole);
+  const names = [...origins].map(escapeRegExp);
   const raw = new RegExp(`(?<![\\w$.])(?:${[...names, '[\\w$]+\\.error'].join('|')})(?:\\.value)?\\??\\.fields\\b`, 'g');
   const handed = [escapeRegExp(error.trim()), ...names.map((name) => `${name}(?:\\.value)?`)].join('|');
   const call = new RegExp(`(?<![\\w$.])([\\w$]+)\\(\\s*(${handed})\\s*[,)]`, 'g');
-  const imports = functionImports(from.scripts.map((block) => block.content).join('\n'));
+  const imports = functionImports(whole);
+  const own = ownFunctions(whole);
+  const readsTheFields = (callee: string): boolean =>
+    own.has(callee) ? /\.fields\b/.test(own.get(callee) ?? '') : imports[callee] !== undefined && importedReadsTheFields(file, imports[callee], from.readFile);
+  // A line that writes a value the refusal is derived from (`edited.value = …`) shapes it for FormModal too.
+  const shaping = [...origins].filter((name) => !name.endsWith('.error')).map(escapeRegExp);
+  const writesTheWay = new RegExp(`(?<![\\w$.])(?:${shaping.join('|')})\\.value\\s*=(?!=)`);
   const why = 'FormModal never takes away what is painted from it, paint fieldErrors of its slot';
-  return from.scripts.flatMap(({ content, line }) =>
-    content.split('\n').flatMap((text, at) => [
-      ...[...text.matchAll(raw)].map(([read]) => `${file}:${line + at}: reads ${read} raw: ${why}`),
+  const readsAt = (text: string, at: string): string[] => {
+    if (shaping.length > 0 && writesTheWay.test(text)) return [];
+    return [
+      ...[...text.matchAll(raw)].map(([read]) => `${at}: reads ${read} raw: ${why}`),
       ...[...text.matchAll(call)]
-        .filter(([, callee]) => imports[callee] !== undefined && readsTheFields(file, imports[callee], from.readFile))
-        .map(([, callee, read]) => `${file}:${line + at}: hands ${read} to ${callee}, which reads its fields raw: ${why}`),
-    ]),
+        .filter(([, callee]) => readsTheFields(callee))
+        .map(([, callee, read]) => `${at}: hands ${read} to ${callee}, which reads its fields raw: ${why}`),
+    ];
+  };
+  return from.scripts.flatMap(({ content, line }) =>
+    withoutTheWay(content, way)
+      .split('\n')
+      .flatMap((text, at) => readsAt(text, `${file}:${line + at}`)),
   );
 }
 

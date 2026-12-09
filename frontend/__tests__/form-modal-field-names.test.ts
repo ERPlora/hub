@@ -182,6 +182,99 @@ describe('guardrail: every field of a FormModal window that paints its refusal c
     expect(scanOf(files)).toEqual([]);
   });
 
+  /** A window without the slot's fieldErrors: `script`, and `field` inside FormModal, which takes `error`. */
+  const bareWindow = (script: string, error: string, field: string): string =>
+    `<script setup lang="ts">\n${script}\n</script>\n<template>\n  <FormModal :error="${error}" title="T">\n    ${field}\n  </FormModal>\n</template>\n`;
+  const RAW = 'which reads its fields raw: FormModal never takes away what is painted from it, paint fieldErrors of its slot';
+
+  it('follows a derived refusal to its origin: a window that hands FormModal `failure` and paints its fields from the error it came from (hub#3322)', () => {
+    const script = [
+      "import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';",
+      'const error = computed(() => create.error.value ?? update.error.value);',
+      'const errors = computed(() => refusalFields(error.value));',
+      'const failure = computed(() => {',
+      "  const message = refusalOutsideFields(error.value, ['name']);",
+      '  return message ? { message } : null;',
+      '});',
+    ].join('\n');
+    const files = {
+      'apps/x/frontend/components/XModal.vue': bareWindow(script, 'failure', '<ion-input name="name" :error-text="errors.name" />'),
+      'apps/x/frontend/lib/apiErrors.ts': [
+        'export function refusalFields(err: unknown): Record<string, string> {',
+        '  return err instanceof ApiError && err.fields ? { ...err.fields } : {};',
+        '}',
+        'export function refusalOutsideFields(err: unknown, shown: readonly string[]): string {',
+        '  return Object.keys(refusalFields(err)).every((field) => shown.includes(field)) ? \'\' : String(err);',
+        '}',
+      ].join('\n'),
+    };
+    expect(scanOf(files, 'apps/x/frontend/components/XModal.vue')).toEqual([`apps/x/frontend/components/XModal.vue:4: hands error.value to refusalFields, ${RAW}`]);
+  });
+
+  it('follows the refusal to the command it comes from: fieldErrors(create.error.value) beside `error = computed(() => create.error.value)` (hub#3322)', () => {
+    const script = [
+      "import { fieldErrors } from '@erplora/ui/sdk';",
+      'const error = computed(() => create.error.value);',
+      'const fields = computed(() => fieldErrors(create.error.value));',
+    ].join('\n');
+    const files = { 'apps/x/frontend/components/XModal.vue': bareWindow(script, 'error', '<ion-input name="name" :error-text="fields.name" />') };
+    expect(scanOf(files, 'apps/x/frontend/components/XModal.vue')).toEqual([`apps/x/frontend/components/XModal.vue:4: hands create.error.value to fieldErrors, ${RAW}`]);
+  });
+
+  it('treats a function of the window’s own script like an imported one: declared or as an arrow (hub#3322)', () => {
+    const script = [
+      'const error = computed(() => create.error.value);',
+      'function fieldsOf(refused: unknown): Record<string, string> {',
+      '  return refused instanceof ApiError ? { ...refused.fields } : {};',
+      '}',
+      'const pick = (refused: unknown) => (refused as ApiError).fields ?? {};',
+      'const shown = computed(() => fieldsOf(error.value));',
+      'const more = computed(() => pick(create.error.value));',
+    ].join('\n');
+    const files = { 'apps/x/frontend/components/XModal.vue': bareWindow(script, 'error', '<ion-input name="name" :error-text="shown.name" />') };
+    expect(scanOf(files, 'apps/x/frontend/components/XModal.vue')).toEqual([
+      `apps/x/frontend/components/XModal.vue:7: hands error.value to fieldsOf, ${RAW}`,
+      `apps/x/frontend/components/XModal.vue:8: hands create.error.value to pick, ${RAW}`,
+    ]);
+  });
+
+  it('lets through the refusal reshaped on its way to FormModal, by a local or an imported function, and another command’s refusal', () => {
+    const script = [
+      "import { refusal } from '../lib/refusal';",
+      "const error = computed<FormModalError | null>(() => refusal(command.error.value, t('failed')));",
+      'function withFields(refused: unknown) {',
+      '  return refused instanceof ApiError ? { message: refused.message, fields: refused.fields } : null;',
+      '}',
+      'const shown = computed(() => withFields(other.error.value));',
+      'const failure = computed(() => error.value ?? withFields(update.error.value));',
+      'const gone = computed(() => isGone(update.error.value));',
+      'function isGone(refused: unknown) {',
+      "  return refused instanceof ApiError && refused.code === 'gone';",
+      '}',
+    ].join('\n');
+    const files = {
+      'apps/x/frontend/components/XFormModal.vue': windowWith('<ion-input name="name" :error-text="fieldErrors.name" />', script).replace('<FormModal ', '<FormModal :error="failure" '),
+      'apps/x/frontend/lib/refusal.ts': 'export function refusal(error: unknown, fallback: string) {\n  return error instanceof ApiError ? { message: error.message, fields: error.fields } : { message: fallback };\n}\n',
+    };
+    expect(scanOf(files)).toEqual([]);
+  });
+
+  it('lets through a raw read that only writes a value the refusal handed to FormModal is derived from: the window takes corrected fields away itself', () => {
+    const script = [
+      'const refusal = computed(() => update.error.value);',
+      'const edited = ref<ReadonlySet<string>>(new Set());',
+      'const error = computed(() => (refusal.value?.fields ? { ...refusal.value, fields: shown(refusal.value.fields, edited.value) } : refusal.value));',
+      'function set(field: string): void {',
+      '  if (refusal.value?.fields?.[field] !== undefined) edited.value = new Set([...edited.value, field]);',
+      '}',
+      'const stale = computed(() => (refusal.value?.fields?.name ? 1 : 0));',
+    ].join('\n');
+    const files = { 'apps/x/frontend/components/XFormModal.vue': windowWith('<ion-input name="name" :error-text="fieldErrors.name" />', script).replace('<FormModal ', '<FormModal :error="error" ') };
+    expect(scanOf(files)).toEqual([
+      'apps/x/frontend/components/XFormModal.vue:8: reads refusal.value?.fields raw: FormModal never takes away what is painted from it, paint fieldErrors of its slot',
+    ]);
+  });
+
   it('lets through a window that does not take fieldErrors and reads nothing of its refusal raw', () => {
     const script = "const message = computed(() => (missing.value ? t('required') : undefined));";
     const bare = `<script setup lang="ts">\n${script}\n</script>\n<template>\n  <FormModal :error="error" title="T">\n    <ion-input :error-text="message" />\n  </FormModal>\n</template>\n`;
