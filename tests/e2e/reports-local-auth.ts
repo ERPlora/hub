@@ -35,6 +35,16 @@ export function inBusinessA<T>(python: string): T {
   return JSON.parse(output.trim().split('\n').at(-1)!) as T;
 }
 
+/** Signs `context` in as the owner of `a`; in `language` (its cookie, as the language picker leaves it) when asked. */
+export async function signInOwner(context: BrowserContext, language?: 'es'): Promise<void> {
+  const cookies = ownerCookies();
+  await context.addCookies([
+    { name: 'sessionid', value: cookies.session, domain: 'a.localhost', path: '/' },
+    { name: 'csrftoken', value: cookies.csrf, domain: 'a.localhost', path: '/' },
+    ...(language ? [{ name: 'django_language', value: language, domain: 'a.localhost', path: '/' }] : []),
+  ]);
+}
+
 /** The owner of `a`, signed in on Reports; in `language` (its cookie, as the language picker leaves it) when asked. */
 export async function localOwner(
   browser: Browser,
@@ -43,12 +53,7 @@ export async function localOwner(
 ): Promise<{ context: BrowserContext; page: Page }> {
   const { language, ...contextOptions } = options;
   const context = await browser.newContext({ ...contextOptions, baseURL: A, viewport, ...(language ? { locale: 'es-ES' } : {}) });
-  const cookies = ownerCookies();
-  await context.addCookies([
-    { name: 'sessionid', value: cookies.session, domain: 'a.localhost', path: '/' },
-    { name: 'csrftoken', value: cookies.csrf, domain: 'a.localhost', path: '/' },
-    ...(language ? [{ name: 'django_language', value: language, domain: 'a.localhost', path: '/' }] : []),
-  ]);
+  await signInOwner(context, language);
   const page = await context.newPage();
   await page.goto(`${A}/reports/reports`);
   return { context, page };

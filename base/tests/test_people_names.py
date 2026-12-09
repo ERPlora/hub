@@ -20,7 +20,7 @@ from live.operations import get as get_operation
 from apps.staff.models import Member
 from base.models import HubUser, Membership
 from base.models.profile import Profile
-from base.queries.people import actor_name, face_name, own_name, team_name
+from base.queries.people import actor_name, face_name, own_name, team_name, team_names
 from base.schemas.approvals import ApproversIn
 from base.schemas.sessions import SessionMeIn
 from base.services import sessions
@@ -206,6 +206,19 @@ class TestTheirPersonInThisBusiness:
         assert [team_name(sessions.ensure_hub_user(person)) for person in people] == [
             face_name(person) for person in people
         ]
+
+    def test_by_their_usernames_they_are_named_as_their_faces_on_the_till_name_them(self, ana, olga, make_user):
+        luis = make_user("saas:3", email="luis.qa@example.com", first_name="luis.qa@example.com")
+        for person in (ana, olga, luis):
+            sessions.ensure_hub_user(person)
+        staff_record(ana)
+        Profile.objects.create(username=olga.username, first_name="Olga", last_name="Jefa")
+
+        assert team_names(A, ["saas:1", "saas:2", "saas:3", "saas:9"]) == {
+            "saas:1": "Ana Estilista QA",
+            "saas:2": "Olga Jefa",
+            "saas:3": "luis.qa",
+        }
 
     def test_a_page_of_them_is_named_by_its_own_query(self, ana, olga, django_assert_num_queries):
         Profile.objects.create(username=ana.username, first_name="QA", last_name="Empleado")

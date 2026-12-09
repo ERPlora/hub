@@ -56,9 +56,11 @@ LIVE = {
         ],
         # The old hub's tab and home-screen icons (its apps/web/public/icons/), static files of base: without a
         # <link>, the browser asks for /favicon.ico, which names a file and is a plain 404 (base.spa.NOT_A_FILE).
+        # The web manifest is what lets Chrome install the Hub as an app; no service worker, Chrome no longer needs one.
         "icons": [
             {"rel": "icon", "path": "base/icons/favicon.ico", "sizes": "any"},
             {"rel": "apple-touch-icon", "path": "base/icons/apple-touch-icon.png"},
+            {"rel": "manifest", "path": "base/manifest.webmanifest"},
         ],
     },
     # The repo is its own pnpm workspace (packages/ui is a submodule), so Vite runs from here, with the

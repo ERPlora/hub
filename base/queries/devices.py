@@ -6,7 +6,7 @@ from django.db.models import Max, QuerySet
 from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext
-from live.context import OperationContext
+from live.context import OperationContext, Scope
 from live.errors import NotFound
 from live.operations import AI, INTERNAL, operation
 
@@ -15,6 +15,7 @@ from base.models import Hub
 from base.models.sessions import SessionOwner
 from base.models.access import TrustedDevice
 from base.permissions import ADMINISTER_HUB, VIEW_HOME
+from base.queries.people import team_names, without_address
 from base.schemas.devices import (
     DeviceByIdIn,
     DeviceCurrentIn,
@@ -192,6 +193,7 @@ def _device_rows(ctx: OperationContext, devices: list[TrustedDevice]) -> list[di
     """``devices`` as «Devices» lists them, with whether each has a session open now and until when."""
     now = timezone.now()
     here = device_of(ctx.request)
+    last_user = last_users(ctx.scope, devices)
     until = dict(
         SessionOwner.objects.filter(host=ctx.scope.key, device_id__in=[d.pk for d in devices], session__expire_date__gt=now)
         .values("device_id")
@@ -209,12 +211,19 @@ def _device_rows(ctx: OperationContext, devices: list[TrustedDevice]) -> list[di
             "in_use": device.pk in until,
             "session_until": until.get(device.pk),
             "last_entry_at": device.last_entry_at,
-            "last_user": device.last_user_label,
+            "last_user": last_user[device.pk],
             "created_at": device.created_at,
             "unused": _unused(device, here, now),
         }
         for device in devices
     ]
+
+
+def last_users(scope: Scope, devices: list[TrustedDevice]) -> dict[Any, str]:
+    """Who entered last on each of ``devices``, by the name the team knows them by now (``team_names``), not the one
+    they had when they entered."""
+    names = team_names(scope, {device.last_username for device in devices})
+    return {device.pk: names.get(device.last_username) or without_address(device.last_user_label) for device in devices}
 
 
 def _label(device: TrustedDevice, here: TrustedDevice | None) -> str:

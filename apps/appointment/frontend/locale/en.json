@@ -44,6 +44,64 @@
     "rebooking": {
       "notFound": "That appointment could no longer be read. Add the next one with “Add appointment”."
     },
+    "block": {
+      "add": "Block time",
+      "open": "Blocked: {title}",
+      "slotMenu": {
+        "label": "{time} with {staff}",
+        "book": "New appointment",
+        "block": "Block this slot"
+      },
+      "form": {
+        "titleNew": "Block time",
+        "titleEdit": "Blocked time",
+        "title": "Title",
+        "type": "Type",
+        "who": "For",
+        "wholeBusiness": "Whole business",
+        "allDay": "All day",
+        "day": "Day",
+        "lastDay": "Last day",
+        "start": "Starts",
+        "end": "Ends",
+        "repeats": "Repeats",
+        "once": "Doesn't repeat",
+        "until": "Until",
+        "cancel": "Cancel",
+        "create": "Block",
+        "save": "Save changes",
+        "remove": "Remove block",
+        "hintHours": "Choose when it starts and ends.",
+        "hintUntil": "Choose the last day it repeats."
+      },
+      "types": {
+        "break": "Break",
+        "lunch": "Lunch",
+        "meeting": "Meeting",
+        "maintenance": "Maintenance",
+        "other": "Other",
+        "holiday": "Holiday",
+        "vacation": "Vacation"
+      },
+      "scope": {
+        "changeTitle": "Change repeating block",
+        "removeTitle": "Remove repeating block",
+        "message": "This block repeats.",
+        "thisOnly": "This one only",
+        "following": "This and the following ones"
+      },
+      "removeDialog": {
+        "title": "Remove block",
+        "message": "Remove “{title}”? Its time can be booked again.",
+        "confirm": "Remove",
+        "keep": "Keep it"
+      },
+      "outcome": {
+        "created": "Time blocked.",
+        "changed": "Block changed.",
+        "removed": "Block removed."
+      }
+    },
     "list": {
       "search": "Search customer, service…",
       "empty": "No appointments for this day.",

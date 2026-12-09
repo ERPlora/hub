@@ -51,4 +51,11 @@ describe('StaffField', () => {
     const charged = await setup({ disabled: true });
     expect([charged.combo().props('disabled'), charged.combo().props('clearable')]).toEqual([true, true]);
   });
+
+  it('a field of its own says what it is for and what empty means (a block of the whole business)', async () => {
+    const s = await setup({ serviceIds: [], label: 'For', placeholder: 'Whole business' });
+    expect([s.combo().props('label'), s.combo().props('placeholder')]).toEqual(['For', 'Whole business']);
+    const offered = await (s.combo().props('search') as (q: string) => Promise<{ id: string; label: string }[]>)('');
+    expect(offered).toEqual([{ id: 's1', label: 'Ana López' }, { id: 's2', label: 'Bea Ruiz' }]);
+  });
 });
