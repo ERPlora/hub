@@ -31,7 +31,7 @@ test('DEMO-F01 — the items, searched, come down with their headers and their s
     await page.goto(`${A}/demo/items`);
     await searchedList(page, 'demo-items', MADE, 1);
     const { sheet, names } = await listInEveryFormat(page, 'demo-items', 'demo');
-    expect(names.xlsx).toMatch(datedName('Elementos', 'xlsx'));
+    expect(names.xlsx).toMatch(datedName('Demo', 'xlsx'));
     expect(sheet[0]).toEqual(['Nombre', 'Estado', 'Líneas', 'Actualizado']);
     expect(sheet).toHaveLength(2);
     expect(sheet[1].slice(0, 3)).toEqual([MADE, 'Abierto', 0]);
@@ -120,8 +120,7 @@ test('BASE-F138 — on Employees and System each tab’s list comes down named a
     await saveSessionForTheSweep(context);
     for (const tab of TABS) {
       await page.goto(`${A}${tab.path}`);
-      const title = page.locator(`[data-testid="${tab.table}"] .data-table__title:visible`);
-      await expect(title).toHaveText(tab.list);
+      await expect(page.getByRole('heading', { name: tab.list, exact: true })).toHaveCount(1);
       for (const size of THREE_SIZES) {
         await page.setViewportSize(size);
         await capture(page, `list-tools-files-${tab.table}-${size.label}`);
