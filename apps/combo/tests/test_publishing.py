@@ -101,6 +101,26 @@ def test_the_owners_request_offers_its_write_ahead_of_the_menus_change(catalog_o
     assert "combo.combo.update" not in asks.offered_to(tools, phrase, language)[: place - 1]
 
 
+#: Taking a menu off the web, and unpublishing it by name: no word of these is the tools' asks.
+TAKEN_OFF = [
+    ("quita el menú del día de la web", "es"),
+    ("quita de la web el menú del día", "es"),
+    ("despublica el menú del día", "es"),
+    ("take the menu of the day off the web", "en"),
+    ("unpublish the menu of the day", "en"),
+]
+
+
+@pytest.mark.parametrize(("phrase", "language"), TAKEN_OFF)
+def test_taking_a_menu_off_the_web_offers_unpublishing_it_first(catalog_of, phrase, language):
+    """What goes is the menu's place on the web, not the menu: before, «quita el menú del día de la web» offered
+    withdrawing the menu first and unpublishing it not at all."""
+    tools = catalog_of(Membership.Role.OWNER, language)
+    offered = asks.offered_to(tools, phrase, language)
+    assert UNPUBLISH in offered, offered
+    assert {"combo.combo.delete", PUBLISH}.isdisjoint(offered[: offered.index(UNPUBLISH)]), offered
+
+
 def test_the_menus_change_sends_the_model_to_publishing_instead_of_offering_it():
     description = get("combo.combo.update").ai_spec().description
     assert PUBLISH in description and UNPUBLISH in description
