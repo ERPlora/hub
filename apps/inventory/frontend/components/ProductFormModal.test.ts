@@ -14,6 +14,7 @@ import {
   expectWindowSaysMoneyUnreadable,
 } from '../../../../base/frontend/__tests__/save-waits-for-money';
 import type { Business } from '../../../../base/frontend/operations/business';
+import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import {
   business,
   category,
@@ -364,6 +365,32 @@ describe('ProductFormModal: editing', () => {
     await flush();
     await s.submit();
     expect([s.el('inventory-product-price')?.errorText, s.calls('/api/inventory/products')]).toEqual(['This amount cannot be negative.', []]);
+  });
+});
+
+// A refused field's reason goes as soon as that field is corrected, told apart by its name (hub#3322). The allergens are
+// a group of checkboxes the server only refuses through the API: they are not here.
+describe('ProductFormModal: fields refused with the same words', () => {
+  const FIELD_OF: Record<string, string> = {
+    name: 'inventory-product-name',
+    sku: 'inventory-product-sku',
+    price: 'inventory-product-price',
+    cost: 'inventory-product-cost',
+    initial_stock: 'inventory-product-initial-stock',
+    low_stock_threshold: 'inventory-product-threshold',
+    ean13: 'inventory-product-ean13',
+    description: 'inventory-product-description',
+    unit: 'inventory-product-unit',
+    tax_category_key: 'inventory-product-tax',
+    category_ids: 'inventory-product-categories',
+  };
+  itTellsTheCorrectedFieldApart(Object.keys(FIELD_OF), async (locale, answer) => {
+    const s = await setup({}, { locale });
+    await s.fillRequired();
+    // Figures that still read once the correction adds a digit to them.
+    for (const [id, value] of [['price', '2'], ['cost', '1'], ['initial-stock', '3'], ['threshold', '5']]) await s.type(`inventory-product-${id}`, value);
+    s.net.onApi(() => Response.json(answer, { status: 422 }));
+    return { field: (key) => s.el(FIELD_OF[key]), send: s.submit, settle: flush };
   });
 });
 

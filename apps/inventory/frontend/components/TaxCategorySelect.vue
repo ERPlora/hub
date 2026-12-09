@@ -36,11 +36,13 @@ const props = withDefaults(
     markMissing?: boolean;
     /** The server's message for this field. */
     errorText?: string;
+    /** The key a window's refusal names this field by: FormModal hears its correction by it. */
+    name?: string;
     disabled?: boolean;
     /** `data-testid` of the field; its notes take it as prefix. */
     testid?: string;
   }>(),
-  { label: undefined, allowDefault: false, markMissing: false, errorText: undefined, disabled: false, testid: 'inventory-tax-category' },
+  { label: undefined, allowDefault: false, markMissing: false, errorText: undefined, name: undefined, disabled: false, testid: 'inventory-tax-category' },
 );
 
 const emit = defineEmits<{ 'update:modelValue': [key: string] }>();
@@ -149,6 +151,7 @@ function pick(option: ComboOption | null): void {
       :clearable="false"
       :disabled="disabled"
       :error-text="errorText"
+      :name="name"
       @update:model-value="pick"
     />
     <ion-chip

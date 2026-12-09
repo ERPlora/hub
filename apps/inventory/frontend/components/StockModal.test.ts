@@ -13,6 +13,7 @@ import {
   expectSaveWaitsForMoney,
   expectWindowSaysMoneyUnreadable,
 } from '../../../../base/frontend/__tests__/save-waits-for-money';
+import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, errorFrame, flush, mountInventory, ok, POLISH, product, refusal, subId, UNITS } from '../__tests__/mount-inventory';
 import StockModal from './StockModal.vue';
@@ -255,6 +256,78 @@ describe('StockModal: a write-off the server refuses', () => {
     expect(s.el('inventory-stock-qty')?.errorText).toBe(message);
     expect(s.el('inventory-stock-form-error')).toBeNull();
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
+  });
+});
+
+// INVENTORY-F13/F14/F15, hub#3322: the reason of a refused field goes as soon as that field is corrected, as in every
+// other window, and comes back if the next try is refused too.
+describe('StockModal: a corrected field loses its refusal (hub#3322)', () => {
+  /** A person types in the field: the native `input` bubbles out of it, then Ionic's `ionInput`. */
+  async function retype(s: Awaited<ReturnType<typeof setup>>, id: string, value: string) {
+    s.el(id)!.dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type(id, value);
+  }
+
+  it('a quantity off the step: typing a whole one takes its reason and mark away, and a new refusal brings them back', async () => {
+    const s = await setup('receive');
+    const message = 'The quantity does not respect the step allowed for this unit: use multiples of 1 ud.';
+    s.net.onApi(() => refusal(409, 'inventory.off_grid_quantity', message, { 'items.0.qty': message }));
+    await s.type('inventory-stock-qty', '1.5');
+    await s.submit();
+    expect(s.el('inventory-stock-qty')?.errorText).toBe(message);
+    await retype(s, 'inventory-stock-qty', '48');
+    expect(s.el('inventory-stock-qty')?.errorText ?? '').toBe('');
+    expect(s.el('inventory-stock-qty')?.classList.contains('ion-invalid')).toBe(false);
+    await s.submit();
+    expect(s.el('inventory-stock-qty')?.errorText).toBe(message);
+  });
+
+  it('a count’s short reason: writing a longer one takes it away', async () => {
+    const s = await setup('count');
+    const message = 'Ensure this value has at least 3 characters.';
+    s.net.onApi(() => refusal(422, 'invalid_payload', 'Invalid payload', { reason: message }));
+    await s.type('inventory-stock-qty', '22');
+    await s.type('inventory-stock-reason', 'ok');
+    await s.submit();
+    expect(s.el('inventory-stock-reason')?.errorText).toBe(message);
+    await retype(s, 'inventory-stock-reason', 'Weekly count');
+    expect(s.el('inventory-stock-reason')?.errorText ?? '').toBe('');
+    expect(s.el('inventory-stock-reason')?.classList.contains('ion-invalid')).toBe(false);
+  });
+
+  it('a write-off over the stock: typing a smaller quantity takes «not enough stock» away', async () => {
+    const s = await setup('write_off');
+    const message = 'There is not enough stock to complete the operation.';
+    s.net.onApi(() => refusal(409, 'inventory.insufficient_stock', message, { qty: message }));
+    await s.type('inventory-stock-qty', '200');
+    await s.type('inventory-stock-reason', 'Breakage');
+    await s.submit();
+    expect(s.el('inventory-stock-qty')?.errorText).toBe(message);
+    await retype(s, 'inventory-stock-qty', '2');
+    expect(s.el('inventory-stock-qty')?.errorText ?? '').toBe('');
+    expect(s.el('inventory-stock-form-error')).toBeNull();
+  });
+
+  // Each field is told apart by its name, the refusal's key, even when the server refuses them with the same words.
+  const CASES = {
+    receive: { keys: ['items.0.qty', 'items.0.unit_cost'], typed: { 'inventory-stock-qty': '3', 'inventory-stock-cost': '7' } },
+    count: { keys: ['stock', 'reason'], typed: { 'inventory-stock-qty': '7', 'inventory-stock-reason': 'Monthly count' } },
+    write_off: { keys: ['qty', 'reason'], typed: { 'inventory-stock-qty': '2', 'inventory-stock-reason': 'Breakage' } },
+  } as const;
+  const FIELD_OF: Record<string, string> = {
+    'items.0.qty': 'inventory-stock-qty',
+    'items.0.unit_cost': 'inventory-stock-cost',
+    stock: 'inventory-stock-qty',
+    qty: 'inventory-stock-qty',
+    reason: 'inventory-stock-reason',
+  };
+  describe.each(Object.keys(CASES) as (keyof typeof CASES)[])('%s: fields refused with the same words', (kind) => {
+    itTellsTheCorrectedFieldApart(CASES[kind].keys, async (locale, answer) => {
+      const s = await setup(kind, {}, locale);
+      for (const [id, value] of Object.entries(CASES[kind].typed)) await s.type(id, value);
+      s.net.onApi(() => Response.json(answer, { status: 422 }));
+      return { field: (key) => s.el(FIELD_OF[key]), send: s.submit, settle: flush };
+    });
   });
 });
 
