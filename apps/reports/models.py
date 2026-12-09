@@ -28,7 +28,7 @@ class Report(UUIDModel):
     created_by = models.ForeignKey(
         "base.HubUser", on_delete=models.SET_NULL, null=True, blank=True, related_name="+", verbose_name=_("created by")
     )
-    # The data it was opened with ([{key, params}]): what «Analyze» on a list or «With what data?» brings.
+    # The data it was opened with ([{key, params}]): what «Analyze» on a list brings; none from «New report».
     sources = models.JSONField(_("sources"), default=list, blank=True)
     # Empty: the whole time, as each source's own filters say.
     period = models.CharField(_("period"), max_length=16, choices=Period.choices, blank=True)

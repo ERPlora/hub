@@ -20,6 +20,7 @@ import PeriodPicker from '../components/PeriodPicker.vue';
 import ReportBlock from '../components/ReportBlock.vue';
 import { useNotebook } from '../composables/useNotebook';
 import { useNotebookAsk } from '../composables/useNotebookAsk';
+import { useNotebookSuggestions } from '../composables/useNotebookSuggestions';
 import { useNotebookTools } from '../composables/useNotebookTools';
 import { REPORT_EXPORT_OPERATIONS, type ReportExportKind, saveReportExport } from '../lib/exports';
 import { periodText } from '../lib/periods';
@@ -68,19 +69,10 @@ const title = computed({
   set: (value: string) => notebook.setTitle(value),
 });
 const pageTitle = computed(() => t('reports.title'));
-const suggestions = computed(() => {
-  const keys = new Set((notebook.report.value?.sources ?? []).map((source) => source.key));
-  const all = [
-    ['sales', 'salesMonth'],
-    ['sales', 'salesHours'],
-    ['sale_lines', 'saleLines'],
-    ['products', 'products'],
-    ['customers', 'customers'],
-    ['invoices', 'invoices'],
-    ['cash_sessions', 'cash'],
-  ] as const;
-  return all.filter(([key]) => keys.has(key)).map(([, key]) => t(`reports.suggestions.${key}`));
-});
+const suggestions = useNotebookSuggestions(
+  () => notebook.report.value?.sources,
+  () => canManage.value,
+);
 const pendingBlock = computed<BlockOut | null>(() => {
   if (!pendingRequest.value || pendingBlockId.value || tools.computing.value !== null) return null;
   return {
