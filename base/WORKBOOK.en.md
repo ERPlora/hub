@@ -3136,7 +3136,7 @@ says "The answer could not be read aloud. Try again.".
 Involved: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
 ### BASE-F94 Attach a file or dictate by voice
-<!-- from WORKBOOK.md sha256:cba7e856bf8e -->
+<!-- from WORKBOOK.md sha256:d63672d7686f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3173,21 +3173,26 @@ one question add up to 20 MB at most.", "menu.rar cannot be attached: images, PD
 "menu.pdf could not be read.". A file no longer in the conversation is neither loaded, kept nor attached: "There is no file
 «copia.blueprint.zip» attached to this conversation: attach it again.". With the microphone blocked, "Microphone access is blocked. Allow it in
 your browser to dictate."; no voice, "Nothing was heard. Try again closer to the
-microphone."; and if the recognition fails, "The audio could not be transcribed. Try again.".
+microphone."; if the recognition fails, "The audio could not be transcribed. Try again."; and offline, "No connection:
+dictating needs the internet.", without listening.
 Involved: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Read the answer: text, lists, tables and links
-<!-- from WORKBOOK.md sha256:a3d37589da50 -->
+<!-- from WORKBOOK.md sha256:ee5776b31a7a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:
-  1. The answer is painted with its format: bold, italics, code, headings, bulleted or numbered lists and tables.
-  2. A table fits in the bubble: its cells break the text instead of widening the panel, also on a phone.
+  1. The answer is painted with its format: bold, italics, code, headings, bulleted or numbered lists, tables, quotes
+     (a warning set apart by a bar at its side) and lines that part two pieces.
+  2. A table fits in the bubble without widening the panel, also on a phone and beside a tablet's screen: the running
+     text of a cell (a note, a description) breaks over several lines, and so does a long word, with a hyphen where
+     the browser knows the language; a label (a name, an amount, a date) reads with its words whole. A table with so
+     many columns that it still does not fit scrolls sideways inside its own box; the panel, never.
   3. A link is read by its text, without brackets nor address. It can only be tapped if it leads to a screen of this
      business (BASE-F96); any other address, from outside or made up, stays as text.
-  4. What the panel does not understand (code blocks, images, quotes) stays as plain text. The person's message
-     always shows just as they wrote it.
+  4. What the panel does not understand (code blocks, images) stays as plain text. The person's message always shows
+     just as they wrote it.
 In: the assistant's text.
 Out: nothing; it is only painted. The panel never paints HTML that comes in an answer.
 If it fails: a badly written answer reads as text: it is never lost nor breaks the panel.

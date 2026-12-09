@@ -3,6 +3,7 @@
 // exists (a run's history is `history.test.ts`). Hand-written phrases for the known ones, composed for the rest.
 import { describe, expect, it } from 'vitest';
 
+import { whatsappReceived } from '../__tests__/mount-flow';
 import { phrasingIn } from '../__tests__/phrasing';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
@@ -70,11 +71,11 @@ describe('events and actions in words', () => {
     // An action without words of its own while the catalog is still on its way (none), could not be read or its app
     // is not on: «Read (media)», never «Read · whatsapp_inbox (media)».
     const read: Step = { id: 's1', kind: 'query', operation: 'whatsapp_inbox.media.get', params: {}, result: 'first' };
-    expect(describeStep(read, [read], null, phrasing())).toBe('Look up: Read (media)');
+    expect(describeStep(read, { steps: [read], catalog: null, p: phrasing() })).toBe('Look up: Read (media)');
     expect(actionLabel('whatsapp_inbox.media.get', CATALOG, phrasing('es'))).toBe('Leer (media)');
     expect(eventLabel('whatsapp_inbox.message.flagged', null, phrasing())).toBe('Message flagged');
     const inbox = { ...CATALOG, events: [...CATALOG.events, { name: 'whatsapp_inbox.message.received', app: 'whatsapp_inbox', app_name: 'WhatsApp inbox' }] } as CatalogOut;
-    expect(describeStep(read, [read], inbox, phrasing())).toBe('Look up: Read · WhatsApp inbox (media)');
+    expect(describeStep(read, { steps: [read], catalog: inbox, p: phrasing() })).toBe('Look up: Read · WhatsApp inbox (media)');
   });
 
   it('a known action has its phrase; another says its verb, app and subject', () => {
@@ -123,20 +124,20 @@ describe('events and actions in words', () => {
 
   it('a path says where it comes from', () => {
     const steps: Step[] = [{ id: 's1', kind: 'command', operation: 'task.task.create', params: {} }];
-    expect(pathLabel('input.customer_name', steps, CATALOG, phrasing())).toBe('Customer name');
-    expect(pathLabel('input.customer.name', steps, CATALOG, phrasing())).toBe('Customer › Name');
-    expect(pathLabel('steps.s1.number', steps, CATALOG, phrasing())).toBe('1. Create a task › Number');
+    expect(pathLabel('input.customer_name', { steps, catalog: CATALOG, p: phrasing() })).toBe('Customer name');
+    expect(pathLabel('input.customer.name', { steps, catalog: CATALOG, p: phrasing() })).toBe('Customer › Name');
+    expect(pathLabel('steps.s1.number', { steps, catalog: CATALOG, p: phrasing() })).toBe('1. Create a task › Number');
     // A step the automation no longer has: its datum alone, never its path.
-    expect(pathLabel('steps.s9.id', steps, CATALOG, phrasing())).toBe('Id');
+    expect(pathLabel('steps.s9.id', { steps, catalog: CATALOG, p: phrasing() })).toBe('Id');
   });
 
   it('a datum a step leaves inside another says the object it is in, in both languages (FLOW-F11, hub#963)', () => {
     const steps: Step[] = [{ id: 's1', kind: 'command', operation: 'cart_checkout.item.add', params: {} }];
-    expect(pathLabel('steps.s1.item.unit_price', steps, CATALOG, phrasing())).toBe('1. Add something to a cart › Item › Unit price');
-    expect(pathLabel('steps.s1.cart.total_amount', steps, CATALOG, phrasing('es'))).toBe('1. Añadir algo a un carrito › Carrito › Importe total');
+    expect(pathLabel('steps.s1.item.unit_price', { steps, catalog: CATALOG, p: phrasing() })).toBe('1. Add something to a cart › Item › Unit price');
+    expect(pathLabel('steps.s1.cart.total_amount', { steps, catalog: CATALOG, p: phrasing('es') })).toBe('1. Añadir algo a un carrito › Carrito › Importe total');
     // A table's reservation of today, the object its data sit in, is a noun: never «to hold» («Retener»).
     const table: Step[] = [{ id: 's1', kind: 'query', operation: 'table.table.get', params: {}, result: 'first' }];
-    expect(pathLabel('steps.s1.hold.erased', table, CATALOG, phrasing('es'))).toBe('1. Leer una mesa › Reserva › Cliente borrado');
+    expect(pathLabel('steps.s1.hold.erased', { steps: table, catalog: CATALOG, p: phrasing('es') })).toBe('1. Leer una mesa › Reserva › Cliente borrado');
   });
 });
 
@@ -157,20 +158,24 @@ describe('the trigger', () => {
   });
 });
 
+/** A business whose WhatsApp inbox lists the values of a message's direction and source, with their words. */
+const LISTED = { ...CATALOG, events: [...CATALOG.events, whatsappReceived()] } as CatalogOut;
+const RECEIVED = whatsappReceived().name;
+
 describe('steps', () => {
   const p = phrasing();
 
   it('an action, a read, a condition and a wait', () => {
-    expect(describeStep({ id: 's1', kind: 'command', operation: 'task.task.create', params: {} }, [], CATALOG, p)).toBe('Create a task');
-    expect(describeStep({ id: 's1', kind: 'command', operation: '', params: {} }, [], CATALOG, p)).toBe('Choose what this step does');
-    expect(describeStep({ id: 's1', kind: 'query', operation: 'customer.customer.detail', params: {}, result: 'first' }, [], CATALOG, p)).toBe(
+    expect(describeStep({ id: 's1', kind: 'command', operation: 'task.task.create', params: {} }, { steps: [], catalog: CATALOG, p })).toBe('Create a task');
+    expect(describeStep({ id: 's1', kind: 'command', operation: '', params: {} }, { steps: [], catalog: CATALOG, p })).toBe('Choose what this step does');
+    expect(describeStep({ id: 's1', kind: 'query', operation: 'customer.customer.detail', params: {}, result: 'first' }, { steps: [], catalog: CATALOG, p })).toBe(
       'Look up: Read a customer',
     );
-    expect(describeStep({ id: 's2', kind: 'condition', when: { 'input.total': { gte: 10000 } } }, [], CATALOG, p)).toBe(
+    expect(describeStep({ id: 's2', kind: 'condition', when: { 'input.total': { gte: 10000 } } }, { steps: [], catalog: CATALOG, p })).toBe(
       'Total greater than or equal to 10000',
     );
-    expect(describeStep({ id: 's2', kind: 'condition', when: {} }, [], CATALOG, p)).toBe('nothing yet');
-    expect(describeStep({ id: 's3', kind: 'delay', seconds: 86400 }, [], CATALOG, p)).toBe('Wait 1 day');
+    expect(describeStep({ id: 's2', kind: 'condition', when: {} }, { steps: [], catalog: CATALOG, p })).toBe('nothing yet');
+    expect(describeStep({ id: 's3', kind: 'delay', seconds: 86400 }, { steps: [], catalog: CATALOG, p })).toBe('Wait 1 day');
   });
 
   it('a wait in its largest unit, singular or plural', () => {
@@ -179,15 +184,25 @@ describe('steps', () => {
   });
 
   it('a comparison names its data, its operator and its value', () => {
-    expect(describeClause({ path: 'input.customer_id', op: 'exists', value: true }, [], CATALOG, p)).toBe('Customer present: yes');
-    expect(describeClause({ path: 'input.party_size', op: 'in', value: [6, 8] }, [], CATALOG, p)).toBe('Party size one of 6, 8');
+    expect(describeClause({ path: 'input.customer_id', op: 'exists', value: true }, { steps: [], catalog: CATALOG, p })).toBe('Customer present: yes');
+    expect(describeClause({ path: 'input.party_size', op: 'in', value: [6, 8] }, { steps: [], catalog: CATALOG, p })).toBe('Party size one of 6, 8');
+  });
+
+  // hub#3348 (FLOW-F10): a datum whose event's app lists its values («Direction»: «From the customer») is compared by
+  // the words of its value, never as the app keeps it («inbound»); another event lists nothing for it.
+  it('a value of a datum its event lists is said by its words', () => {
+    const w = { steps: [], catalog: LISTED, p, event: RECEIVED };
+    expect(describeClause({ path: 'input.direction', op: 'eq', value: 'inbound' }, w)).toBe('Direction equal to From the customer');
+    expect(describeClause({ path: 'input.source', op: 'in', value: ['live', 'history'] }, w)).toBe('Source one of Live, History');
+    expect(describeStep({ id: 's2', kind: 'condition', when: { 'input.direction': { neq: 'outbound' } } }, w)).toBe('Direction not equal to From the business');
+    expect(describeClause({ path: 'input.direction', op: 'eq', value: 'inbound' }, { ...w, event: 'sale.sale.completed' })).toBe('Direction equal to inbound');
   });
 
   it('a comparison with another datum names that datum, never its path', () => {
-    const clause = describeClause({ path: 'input.total', op: 'eq', value: 'input.customer_id' }, [], CATALOG, p);
+    const clause = describeClause({ path: 'input.total', op: 'eq', value: 'input.customer_id' }, { steps: [], catalog: CATALOG, p });
     expect(clause).toContain('Customer');
     expect(clause).not.toContain('input.');
-    expect(describeClause({ path: 'input.total', op: 'in', value: ['input.customer_id', 5] }, [], CATALOG, p)).not.toContain('input.');
+    expect(describeClause({ path: 'input.total', op: 'in', value: ['input.customer_id', 5] }, { steps: [], catalog: CATALOG, p })).not.toContain('input.');
   });
 });
 
@@ -228,17 +243,17 @@ describe('a call in words', () => {
 
   it('names the call by its host, and its permission too', () => {
     const p = phrasing();
-    expect(describeStep(call, [call], CATALOG, p)).toBe('Call api.example.com');
-    expect(describeStep({ ...call, url: '' }, [call], CATALOG, p)).toBe('Call another system');
+    expect(describeStep(call, { steps: [call], catalog: CATALOG, p })).toBe('Call api.example.com');
+    expect(describeStep({ ...call, url: '' }, { steps: [call], catalog: CATALOG, p })).toBe('Call another system');
     expect(actionLabel('http:https://api.example.com', CATALOG, p)).toBe('Call api.example.com');
     expect(actionLabel('http:https://api.example.com', CATALOG, phrasing('es'))).toBe('Llamar a api.example.com');
   });
 
   it('names a secret, the key and what a call leaves', () => {
     const p = phrasing();
-    expect(pathLabel('secret.STRIPE_KEY', [call], CATALOG, p)).toBe('Secret “STRIPE_KEY”');
-    expect(pathLabel('run.idempotency_key', [call], CATALOG, p)).toBe('No-repeat key');
-    expect(pathLabel('steps.s1.status', [call], CATALOG, p)).toBe('1. Call api.example.com › Status');
+    expect(pathLabel('secret.STRIPE_KEY', { steps: [call], catalog: CATALOG, p })).toBe('Secret “STRIPE_KEY”');
+    expect(pathLabel('run.idempotency_key', { steps: [call], catalog: CATALOG, p })).toBe('No-repeat key');
+    expect(pathLabel('steps.s1.status', { steps: [call], catalog: CATALOG, p })).toBe('1. Call api.example.com › Status');
   });
 
 });
@@ -250,11 +265,11 @@ describe('a question in words', () => {
   it('names the step by its question', () => {
     const p = phrasing();
     // A datum in the question is named by its words, never by its path.
-    expect(describeStep(question, [question], CATALOG, p)).toBe('Ask: Refund “Amount”?');
-    expect(describeStep({ ...question, title: '' }, [question], CATALOG, p)).toBe('Ask someone first');
-    expect(describeStep(question, [question], CATALOG, phrasing('es'))).toBe('Preguntar: Refund «Importe»?');
+    expect(describeStep(question, { steps: [question], catalog: CATALOG, p })).toBe('Ask: Refund “Amount”?');
+    expect(describeStep({ ...question, title: '' }, { steps: [question], catalog: CATALOG, p })).toBe('Ask someone first');
+    expect(describeStep(question, { steps: [question], catalog: CATALOG, p: phrasing('es') })).toBe('Preguntar: Refund «Importe»?');
     // What it leaves is named by the step's kind: a question can run to several lines.
-    expect(pathLabel('steps.s1.approved', [question], CATALOG, p)).toBe('1. Ask someone first › Approved');
+    expect(pathLabel('steps.s1.approved', { steps: [question], catalog: CATALOG, p })).toBe('1. Ask someone first › Approved');
   });
 
 });
@@ -266,8 +281,8 @@ describe('«Ask the assistant» in words (FLOW-F37, F38)', () => {
   const entry = (more: Partial<LogEntry>): LogEntry => ({ step: 's1', kind: 'assistant', outcome: 'thinking', at: '2026-10-28T10:00:00Z', ...more }) as LogEntry;
 
   it('names the step by what it is asked', () => {
-    expect(describeStep(step, [step], null, en)).toBe('Ask the assistant: Book Ana');
-    expect(describeStep({ ...step, prompt: '' }, [step], null, en)).toBe('Ask the assistant');
+    expect(describeStep(step, { steps: [step], catalog: null, p: en })).toBe('Ask the assistant: Book Ana');
+    expect(describeStep({ ...step, prompt: '' }, { steps: [step], catalog: null, p: en })).toBe('Ask the assistant');
   });
 
   it('a run that waits for the assistant says so, not that it calls another system', () => {
@@ -293,10 +308,10 @@ describe('a datum whose name means something else in another app goes by the wor
 
   it('what a step leaves: who an email was sent to is «Para», never the «Hasta» of a range of dates', () => {
     const read = (operation: string): Step[] => [{ id: 's1', kind: 'query', operation, params: {}, result: 'first' }];
-    expect(pathLabel('steps.s1.to', read('email_inbox.message.get'), CATALOG, phrasing('es'))).toBe('1. Leer un correo › Para');
-    expect(pathLabel('steps.s1.to', read('email_inbox.message.list'), CATALOG, phrasing('es'))).toMatch(/ › Para$/);
-    expect(pathLabel('steps.s1.to', read('email_inbox.message.get'), CATALOG, phrasing())).toBe('1. Read an email › To');
-    expect(pathLabel('steps.s1.to', read('appointment.recurring.get'), CATALOG, phrasing('es'))).toBe('1. Leer una cita periódica › Hasta');
-    expect(pathLabel('steps.s1.order', read('staff.role.detail'), CATALOG, phrasing('es'))).toMatch(/ › Orden$/);
+    expect(pathLabel('steps.s1.to', { steps: read('email_inbox.message.get'), catalog: CATALOG, p: phrasing('es') })).toBe('1. Leer un correo › Para');
+    expect(pathLabel('steps.s1.to', { steps: read('email_inbox.message.list'), catalog: CATALOG, p: phrasing('es') })).toMatch(/ › Para$/);
+    expect(pathLabel('steps.s1.to', { steps: read('email_inbox.message.get'), catalog: CATALOG, p: phrasing() })).toBe('1. Read an email › To');
+    expect(pathLabel('steps.s1.to', { steps: read('appointment.recurring.get'), catalog: CATALOG, p: phrasing('es') })).toBe('1. Leer una cita periódica › Hasta');
+    expect(pathLabel('steps.s1.order', { steps: read('staff.role.detail'), catalog: CATALOG, p: phrasing('es') })).toMatch(/ › Orden$/);
   });
 });

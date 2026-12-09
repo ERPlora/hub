@@ -28,6 +28,6 @@ describe('the cases the screens share with the server', () => {
   it.each(cases.steps)('$language: a step is «$said»', (shared) => {
     const step = shared.step as unknown as Step;
     const steps = [...((shared as { steps?: unknown[] }).steps ?? []), step] as Step[];
-    expect(plain(describeStep(step, steps, catalog(shared.language as Language), phrasingIn(shared.language as Language)))).toBe(shared.said);
+    expect(plain(describeStep(step, { steps, catalog: catalog(shared.language as Language), p: phrasingIn(shared.language as Language) }))).toBe(shared.said);
   });
 });
