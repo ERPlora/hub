@@ -379,3 +379,13 @@ msgstr "Pon primero los datos de tu TPV virtual."
 #: signing_key.py:11
 msgid "The secret key cannot be saved right now."
 msgstr "No se puede guardar la clave secreta en este momento."
+
+#: apps.py:17
+msgctxt "payment receipt"
+msgid "To print"
+msgstr "Por imprimir"
+
+#: apps.py:18
+msgctxt "payment receipt"
+msgid "Printed"
+msgstr "Impreso"

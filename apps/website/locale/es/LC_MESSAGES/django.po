@@ -341,6 +341,10 @@ msgctxt "website"
 msgid "Write to us"
 msgstr "Escríbenos"
 
+msgctxt "website"
+msgid "Our menus"
+msgstr "Nuestros menús"
+
 msgctxt "website cta"
 msgid "Find us"
 msgstr "Cómo llegar"

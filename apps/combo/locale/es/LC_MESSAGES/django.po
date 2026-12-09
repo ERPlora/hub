@@ -142,6 +142,10 @@ msgstr "suplemento"
 msgid "available"
 msgstr "disponible"
 
+#: models.py:162
+msgid "always on the menu"
+msgstr "siempre en el menú"
+
 #: models.py:153
 msgid "choice"
 msgstr "elección"

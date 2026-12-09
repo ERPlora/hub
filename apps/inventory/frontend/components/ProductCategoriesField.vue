@@ -23,9 +23,11 @@ const props = withDefaults(
     testid: string;
     /** The server's message for this field. */
     errorText?: string;
+    /** The key a window's refusal names this field by: FormModal hears its correction by it. */
+    name?: string;
     disabled?: boolean;
   }>(),
-  { errorText: undefined, disabled: false },
+  { errorText: undefined, name: undefined, disabled: false },
 );
 
 const emit = defineEmits<{ 'update:modelValue': [ids: string[]] }>();
@@ -112,6 +114,7 @@ function remove(id: string): void {
       :placeholder="t('inventory.form.categoriesSearch')"
       :disabled="disabled"
       :error-text="errorText"
+      :name="name"
       @update:model-value="add"
     />
     <div

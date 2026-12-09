@@ -695,3 +695,15 @@ msgstr "Contestar lo que las automatizaciones preguntan a los empleados"
 
 msgid "Answer what automations ask managers"
 msgstr "Contestar lo que las automatizaciones preguntan a los responsables"
+
+msgctxt "automation state"
+msgid "Active"
+msgstr "Activa"
+
+msgctxt "automation state"
+msgid "Paused"
+msgstr "En pausa"
+
+msgctxt "automation state"
+msgid "Unfinished"
+msgstr "Sin terminar"

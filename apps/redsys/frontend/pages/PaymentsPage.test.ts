@@ -64,9 +64,9 @@ describe('PaymentsPage: the live list', () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
     expect(s.props().loading).toBe(true);
-    await s.show([PAID, { ...PAID, id: 'p4', refunded: 550, status: 'partly_refunded', receipt_pending: false }, UNCONFIRMED]);
+    await s.show([PAID, { ...PAID, id: 'p4', refunded: 550, status: 'partly_refunded', receipt_pending: false, receipt: 'printed' }, UNCONFIRMED]);
     expect(s.props().loading).toBe(false);
-    expect(s.props().columns.map((column) => column.key)).toEqual(['created_at', 'title', 'amount', 'order_number', 'status', 'receipt_pending']);
+    expect(s.props().columns.map((column) => column.key)).toEqual(['created_at', 'title', 'amount', 'order_number', 'status', 'receipt']);
     const text = s.wrapper.text();
     for (const shown of ['Table 4', '261200000001', '€25.50', 'Paid', 'To print', 'Printed', 'Refunded €5.50', 'Unconfirmed', '—']) {
       expect(text, shown).toContain(shown);

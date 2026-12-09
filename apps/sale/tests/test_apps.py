@@ -141,7 +141,8 @@ def test_every_operation_is_described_for_the_assistant():
     # (the assistant prints only through a printer), the steps of the charge sheet (its own layout: each step
     # writes through its own app), what an app that charges online asks for and the methods of the sales list's
     # filter (the assistant reads the ones of the charge sheet), the lines of the sales (what sells most is asked in a
-    # Reports notebook, over every line), and a write says how risky it is (high: money moves or a sale is corrected);
+    # Reports notebook, over every line), the names of many checks at once (another app's page of checks; the model
+    # names a check from its own reads), and a write says how risky it is (high: money moves or a sale is corrected);
     # a read never asks to confirm.
     from live.operations import AI, INTERNAL, registry
 
@@ -152,6 +153,7 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.checkout.steps",
         "sale.customer.reassign",
         "sale.order.check_void",
+        "sale.order.names",
         "sale.order.note_bill",
         "sale.order_line.check",
         "sale.payment_method.ensure_online",

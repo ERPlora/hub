@@ -62,7 +62,7 @@ FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
     ai={
         "description": (
             "Export to CSV every product that matches the search and the filters, with the headers the import reads. "
-            f"A CSV takes no photos. {TO_ANOTHER_BUSINESS}"
+            f"A CSV takes no photos. {TO_ANOTHER_BUSINESS} That template or backup is never made by this tool."
         ),
         "asks": {
             "en": (

@@ -383,10 +383,13 @@ Pasos:
    abrió la cuenta, no de dónde salió cada ronda.
 3. Su comanda sale en cocina como un pedido para comer en el local («En sala»), también la de un pedido que entra en
    una cuenta ya abierta.
+4. La comanda de una cuenta que abrió un pedido online, de mesa o encargado, dice «Pedido online» en la pantalla de
+   Cocina y en el papel, en el idioma del negocio (KITCHEN-F08, KITCHEN-F10). La ronda que manda el propio pedido, sin
+   que la toque nadie del equipo, no nombra camarero, salvo el que atiende la cuenta: nunca sale un nombre interno.
 Entra: el pedido del cliente.
-Sale: la cuenta de Ventas con su origen y la comanda con su tipo.
+Sale: la cuenta de Ventas con su origen y la comanda con su tipo y su origen.
 Si falla: no aplica; lo pone el propio pedido.
-Implicados: ONLINE_ORDER-F05, SALE-F19, KITCHEN-F05
+Implicados: ONLINE_ORDER-F05, ONLINE_ORDER-F07, SALE-F19, KITCHEN-F05, KITCHEN-F08, KITCHEN-F10
 
 ### ONLINE_ORDER-F09 El cliente encarga para recoger
 Estado: hecho

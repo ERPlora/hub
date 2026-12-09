@@ -1,5 +1,6 @@
 """The record a write of Sales names, for the assistant's card: by its id (``sale.record.get``), the product of a new
-line as the write finds it (``sale.order_line.check``) and the open check a void takes (``sale.order.check_void``)."""
+line as the write finds it (``sale.order_line.check``) and the open check a void takes (``sale.order.check_void``); and
+the names of many checks at once (``sale.order.names``)."""
 
 from uuid import UUID
 
@@ -48,3 +49,16 @@ class CheckFoundOut(Schema):
     """The open check a void takes, once its person may void it."""
 
     id: UUID = Field(description="The open check's id.")
+
+
+class OrderNamesIn(Schema):
+    order_ids: list[UUID] = Field(max_length=100, description="The checks' ids, at most 100.")
+
+
+class OrderNameOut(Schema):
+    order_id: UUID = Field(description="The check's id.")
+    name: str = Field(description="The check as Sales names it.")
+
+
+class OrderNamesOut(Schema):
+    rows: list[OrderNameOut] = Field(description="Each check Sales has among those asked, by its name.")

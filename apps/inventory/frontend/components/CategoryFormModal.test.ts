@@ -6,6 +6,7 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { itTellsTheCorrectedFieldApart, refusingWindow } from '../../../../base/frontend/__tests__/same-words-refusal';
 import { category, flush, mountInventory, ok, refusal, TAX_CATEGORIES } from '../__tests__/mount-inventory';
 import CategoryFormModal from './CategoryFormModal.vue';
 
@@ -123,6 +124,17 @@ describe('CategoryFormModal', () => {
     expect(s.el('inventory-category-form')?.getAttribute('aria-label')).toBe('Editando categoría — Drinks');
     expect((s.el('inventory-category-tax') as Control).label).toBe('Tipo de IVA / Impuesto');
     expect(s.el('inventory-category-form-cancel')?.textContent?.trim()).toBe('Cancelar edición');
+  });
+});
+
+// A refused field's reason goes as soon as that field is corrected, told apart by its name (hub#3322).
+describe('CategoryFormModal: fields refused with the same words', () => {
+  const FIELD_OF: Record<string, string> = { name: 'inventory-category-name', slug: 'inventory-category-slug', tax_category_key: 'inventory-category-tax' };
+  itTellsTheCorrectedFieldApart(Object.keys(FIELD_OF), async (locale, answer) => {
+    const s = await setup({}, locale);
+    await s.type('inventory-category-name', 'Wines');
+    await s.type('inventory-category-slug', 'wines');
+    return refusingWindow(s, answer, { fieldOf: FIELD_OF, send: s.submit });
   });
 });
 

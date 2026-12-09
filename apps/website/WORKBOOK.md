@@ -371,6 +371,8 @@ Pasos:
    siempre.
 4. Si el Chat del negocio está abierto y con su botón visible, el botón redondo del chat de abajo a la derecha abre la
    página del chat.
+5. Si Menús y combos tiene algún menú publicado, la barra y el pie llevan primero «Nuestros menús», que abre la página
+   de los menús del negocio.
 Entra: la dirección del negocio.
 Sale: la página publicada, con su propia política de seguridad (sin scripts del usuario: solo el paquete de la
 página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el logotipo o la inicial del nombre. El
@@ -379,12 +381,15 @@ del negocio en **Ajustes › Negocio**, y un cambio de ese nombre en erplora.com
 página le dice al buscador cuál es su dirección principal: el dominio propio del negocio si se abre en él (BASE-F110),
 también desde esta dirección, que no redirige porque sigue siendo la entrada del equipo; sin dominio propio, esta. El
 botón del chat sale o se va como mucho un minuto después de encender o apagar su interruptor, o de abrir o cerrar el
-Chat (más el minuto que el navegador puede guardar la página).
+Chat, y «Nuestros menús», como mucho un minuto después de publicar el primer menú o quitar el último (más el minuto
+que el navegador puede guardar la página).
 Si falla: sin publicar, desconectada o con la app apagada, la dirección lleva al acceso del equipo; quien hace más de
 60 lecturas por minuto desde una misma conexión espera un momento. Por el dominio propio del negocio es la
-misma página: **Entrar** y el botón del chat llevan a su dirección de erplora.com y, sin página que enseñar, el dominio
-dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón, nunca con un error.
-Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05
+misma página: **Entrar**, el botón del chat y «Nuestros menús» llevan a su dirección de erplora.com y, sin página que
+enseñar, el dominio dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón,
+y con Menús y combos apagada o sin ningún menú publicado, sin «Nuestros menús»: nunca con un error.
+Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05,
+COMBO-F16, COMBO-F17
 
 ### WEBSITE-F11 Mostrar una galería de fotos
 Estado: hecho (servidor, pantalla y e2e)
@@ -569,11 +574,18 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   como lo registró erplora.com (`Hub.name`, el de Ajustes › Negocio), y sin él (una demo) el slug de su dirección. La
   página pública lo lee de la fila del registro que ya cargó el host (ninguna operación por visita, como la moneda) y
   la vista previa, de `base.operations.business_name` (`base.business.get` leído como la plataforma).
-- **El botón del chat** (`chat_button`, `templates/website/_chat_button.html`): `public_home._chat` pregunta en cada
-  visita a `chat_button.shown`, que guarda la respuesta de `chat.public.page` un minuto (`website:chat:<slug>`), y la
-  dirección del botón (o nada) va en las marcas de la página guardada (`"chat"`), así que un cambio del Chat la vuelve a
-  pintar sin tocar las claves. Es un enlace, sin script: también sale en la página del dominio propio. La vista previa no
-  lo lleva. El icono es `chatbubbles` de Ionicons, el relleno: una máscara de CSS no pinta el trazo de `chatbubbles-outline`.
+- **Las páginas de otras apps** (`app_pages`): `public_home.respond` pregunta en cada visita a `app_pages.address` por
+  la página de cada app que la web enlaza; pregunta a la app por el nombre de su lectura, solo con su permiso público y
+  solo si está encendida, y guarda la respuesta un minuto (`website:<página>:<slug>`). La dirección (o nada) va en las
+  marcas de la página guardada, así que un cambio en la otra app la vuelve a pintar sin tocar las claves. Son enlaces,
+  sin script: también salen en la página del dominio propio, hacia su dirección de erplora.com. La vista previa no los
+  lleva.
+- **El botón del chat** (`chat_button`, `templates/website/_chat_button.html`): la página `chat` de `chat.public.page`,
+  mientras su respuesta dice `website_button`. El icono es `chatbubbles` de Ionicons, el relleno: una máscara de CSS no
+  pinta el trazo de `chatbubbles-outline`.
+- **El enlace a los menús** (`menu_link`): la página `menu` de Menús y combos mientras `combo.public.menu` contesta, es
+  decir, mientras hay algún menú publicado (sin ninguno, contesta que no existe). Va el primero de la barra y del pie
+  (`_topbar.html` y `_footer_columns.html`, `data-ep-menus`), y con él la barra se despliega aunque no haya secciones.
 - **La barra y el pie de las cuatro plantillas** son componentes (`templates/website/_topbar.html`, `_footer.html`, y sus
   piezas `_footer_columns.html` y `_credit.html`, que usa también `minimal`, con otro marco): cada plantilla dice sus clases en
   una línea y el enlace **Entrar** (`login_url`) se escribe en dos sitios, la barra y el pie, nunca en cuatro ficheros.

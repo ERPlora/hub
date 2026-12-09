@@ -55,7 +55,7 @@ describe('useTill: the check', () => {
     await s.till().addProduct(product({ id: 'p1' }), null);
     s.net.onApi(
       answers(
-        refused('permission_denied', 'Permission “sale.void_sale” is required.', 403),
+        refused('permission_denied', "You don't have permission to “Void a sale”.", 403),
         asks('sale.order.void_ordered', 'Delete an open check with something on it'),
         Response.json({ ...CHECK, status: 'voided' }),
       ),

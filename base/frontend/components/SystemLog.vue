@@ -41,8 +41,9 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
 
 <template>
   <section class="system-log">
-    <h2>{{ t('base.system.log.heading') }}</h2>
     <DataTable
+      testid="system-log"
+      :title="t('base.system.log.heading')"
       :columns="columns"
       :rows="rows"
       :page-size="20"
@@ -87,12 +88,6 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.system-log h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
 }
 
 .system-log-event {

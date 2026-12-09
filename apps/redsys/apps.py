@@ -2,7 +2,7 @@
 bank."""
 
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import ngettext_lazy
+from django.utils.translation import ngettext_lazy, pgettext_lazy
 from live.meta import BellCounter, Category, Help, LiveAppConfig, Nav
 
 from apps.redsys import events
@@ -12,6 +12,11 @@ CHANGE_PAYMENT = "redsys.change_payment"
 MANAGE_SETTINGS = "redsys.manage_settings"
 PAY = "redsys.pay"
 NOTIFY = "redsys.notify"
+#: A payment's receipt as its list says it, which no model field holds.
+RECEIPTS = (
+    ("pending", pgettext_lazy("payment receipt", "To print")),
+    ("printed", pgettext_lazy("payment receipt", "Printed")),
+)
 
 
 class RedsysConfig(LiveAppConfig):
@@ -42,6 +47,7 @@ class RedsysConfig(LiveAppConfig):
     requires = ["sale"]
     # What people call the bank's online terminal names this app.
     assistant_synonyms = (("redsys", "tpv virtual", "tpvs virtuales", "virtual pos", "online terminal"),)
+    choices = {"receipt": RECEIPTS}
     default_auto_field = "django.db.models.BigAutoField"
     permissions = {
         VIEW_PAYMENT: _("See the online payments and print their receipt"),

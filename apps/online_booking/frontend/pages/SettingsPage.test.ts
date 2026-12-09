@@ -171,7 +171,7 @@ describe('SettingsPage', () => {
     await s.show(SETTINGS);
     await s.result(SERVICES, page([service('v1', 'Haircut')], 140, 100));
     expect(s.find('ob-settings-services-more').text()).toBe('Showing 1 of 140: search to find the others.');
-    s.answer(403, { error: { code: 'permission_denied', message: 'Permission “service.change_service” is required.' } });
+    s.answer(403, { error: { code: 'permission_denied', message: "You don't have permission to “Edit and restore services, and assign professionals”." } });
     await ionChecked(s.field('service-v1'), false);
     expect(s.field('services-error')?.textContent).toContain('The service could not be changed');
     const empty = await setup();
@@ -192,7 +192,7 @@ describe('SettingsPage', () => {
     const s = await setup();
     await s.show(SETTINGS);
     await s.result(SERVICES, page([service('v1', 'Haircut')], 1, 100));
-    s.answer(403, { error: { code: 'permission_denied', message: 'Permission “service.change_service” is required.' } });
+    s.answer(403, { error: { code: 'permission_denied', message: "You don't have permission to “Edit and restore services, and assign professionals”." } });
     await ionChecked(s.field('service-v1'), false);
     expect(s.field('services-error')?.textContent).toContain('The service could not be changed');
     expect(s.field('service-v1').checked).toBe(true);

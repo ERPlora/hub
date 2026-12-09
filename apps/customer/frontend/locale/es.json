@@ -253,7 +253,6 @@
       "heading": "Pedidos enlazados",
       "empty": "Sin pedidos enlazados.",
       "loadError": "No se pudieron cargar los pedidos",
-      "order": "Pedido {id}",
       "columns": {
         "order": "Pedido",
         "linked": "Enlazado"

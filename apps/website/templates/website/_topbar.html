@@ -7,11 +7,12 @@
       </a>
       <div class="d-flex align-items-center gap-2 order-md-last">
         <a class="{{ login_class }}" href="{{ login_url }}" data-ep-login>{% translate "Log in" context "website" %}</a>
-        {% if body %}<button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#ws-nav" aria-controls="ws-nav" aria-expanded="false" aria-label="{% translate "Menu" context "website" %}"><span class="navbar-toggler-icon"></span></button>{% endif %}
+        {% if body or menus %}<button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#ws-nav" aria-controls="ws-nav" aria-expanded="false" aria-label="{% translate "Menu" context "website" %}"><span class="navbar-toggler-icon"></span></button>{% endif %}
       </div>
-      {% if body %}<div class="collapse navbar-collapse {{ collapse_class }}" id="ws-nav">
+      {% if body or menus %}<div class="collapse navbar-collapse {{ collapse_class }}" id="ws-nav">
         <ul class="navbar-nav {{ menu_class }}">
-          {% for section in body %}<li class="nav-item"><a class="nav-link{% if link_class %} {{ link_class }}{% endif %}" href="#{{ section.name }}">{{ section.data.title }}</a></li>
+          {% if menus %}<li class="nav-item"><a class="nav-link{% if link_class %} {{ link_class }}{% endif %}" href="{{ menus.href }}" data-ep-menus>{{ menus.label }}</a></li>
+          {% endif %}          {% for section in body %}<li class="nav-item"><a class="nav-link{% if link_class %} {{ link_class }}{% endif %}" href="#{{ section.name }}">{{ section.data.title }}</a></li>
           {% endfor %}
         </ul>
       </div>{% endif %}
