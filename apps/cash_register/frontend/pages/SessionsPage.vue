@@ -279,6 +279,7 @@ function onCounted(count: { type: CountType; total: number }): void {
       :search-placeholder="$t('cash_register.sessions.search')"
       :labels="{ loading: $t('cash_register.sessions.loading'), loadError: $t('cash_register.sessions.loadError'), retry: $t('cash_register.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @sort-change="table.setSort"

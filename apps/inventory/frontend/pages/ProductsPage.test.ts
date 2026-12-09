@@ -253,8 +253,8 @@ describe('ProductsPage: the list', () => {
     expect(s.prop('error')).toBeUndefined();
   });
 
-  it('opened from the till\'s warning (?status=unconfigured) lists only what lacks a tax category', async () => {
-    const s = await setup({ path: '/inventory/products?status=unconfigured' });
+  it('opened from the till\'s warning (?status=needs_tax_setup) lists only what lacks a tax category', async () => {
+    const s = await setup({ path: '/inventory/products?status=needs_tax_setup' });
     expect(s.params('inventory.product.list')).toEqual([{ status: 'needs_tax_setup', sort: 'name', limit: 50, offset: 0 }]);
     // The funnel shows it applied: «Status → Not configured», counted.
     expect(s.prop('filters')).toEqual({ status: 'needs_tax_setup' });
@@ -265,7 +265,7 @@ describe('ProductsPage: the list', () => {
     await s.show(page(LIST.rows, 120));
     await s.testid('inventory-products-page-next').trigger('click');
     await flush();
-    await s.router.push('/inventory/products?status=unconfigured');
+    await s.router.push('/inventory/products?status=needs_tax_setup');
     await flush();
     expect(s.params('inventory.product.list')).toEqual([{ status: 'needs_tax_setup', sort: 'name', limit: 50, offset: 0 }]);
     expect(s.prop('filters')).toEqual({ status: 'needs_tax_setup' });

@@ -173,6 +173,7 @@ async function exportCsv(): Promise<void> {
         :labels="{ loading: $t('tip.report.loading'), loadError: $t('tip.report.loadError'), retry: $t('sale.live.retry') }"
         :columns="tableColumns"
         :actions="actions"
+        route-query
         @action="act"
         @retry="onScreen.refresh()"
       >

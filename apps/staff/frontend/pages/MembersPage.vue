@@ -253,6 +253,7 @@ async function deactivate(): Promise<void> {
       :search-placeholder="$t('staff.members.search')"
       :labels="{ add: $t('staff.add'), loadError: $t('staff.members.loadError'), retry: $t('staff.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

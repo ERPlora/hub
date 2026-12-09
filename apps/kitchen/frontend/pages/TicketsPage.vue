@@ -263,6 +263,7 @@ async function confirmCancel(): Promise<void> {
       :search-placeholder="$t('kitchen.tickets.search')"
       :labels="{ loadError: $t('kitchen.tickets.loadError'), retry: $t('kitchen.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

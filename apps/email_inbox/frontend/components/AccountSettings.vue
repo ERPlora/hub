@@ -98,6 +98,7 @@ async function confirmDisconnect(): Promise<void> {
     :labels="{ add: t('email_inbox.accounts.connect'), loadError: t('email_inbox.settings.loadError'), retry: t('email_inbox.retry') }"
     :columns="columns"
     :actions="actions"
+    route-query
     @add="connecting = true"
     @action="onAction"
     @retry="refresh()"

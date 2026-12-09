@@ -54,6 +54,7 @@ const columns = computed<DataTableColumn<EventLogEntry>[]>(() => [
       :loading="data === undefined && !failed"
       :error="failed ? t('base.system.log.error') : undefined"
       :list-query="list.listQuery.value"
+      route-query
       @update:search="list.searched"
       @update:filters="list.filtered"
       @retry="refresh()"

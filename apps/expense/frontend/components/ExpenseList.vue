@@ -97,7 +97,9 @@ const filtered = computed(() => Boolean(query('search').trim() || FILTER_KEYS.so
 const filters = computed<DataTableFilters>(() => Object.fromEntries(FILTER_KEYS.map((key) => [key, query(key)]).filter(([, value]) => value)));
 const paidCommand = useCommand('expense.expense.mark_paid');
 
-watch(() => route.query, () => {
+// New search, filters or period: from the first page again. The table keeps its page in the address too, so a change of
+// page alone is no reason.
+watch(() => JSON.stringify(listParams.value), () => {
   page.value = 0;
   windowPages.value = 1;
 });
@@ -163,7 +165,6 @@ function selectPeriod(selection: ExpensePeriodSelection | null): void {
   void changeQuery(dates, PERIOD_KEYS);
 }
 
-const search = computed({ get: () => query('search'), set: (value: string) => void changeQuery({ ...filters.value, search: value.trim() }) });
 const amount = (value: number) => formatMoney(value, locale.value, money.value);
 
 async function markPaid(row: ExpenseRow): Promise<void> {
@@ -230,12 +231,12 @@ async function send(files: File[]): Promise<void> {
         {{ $t('expense.upload.reading', uploads.progress.value) }}
       </p>
       <DataTable
-        v-model:search="search"
         testid="expense-table"
         server-side
         :list-query="{ operation: 'expense.expense.list', params: listParams }"
         searchable
         row-clickable
+        :search="query('search')"
         :filters="filters"
         :filter-fields="filterFields"
         :rows="rows"
@@ -252,6 +253,7 @@ async function send(files: File[]): Promise<void> {
         :search-placeholder="$t('expense.list.search')"
         :file-drop="canManage"
         :labels="{ loadError: $t('expense.list.loadError'), retry: $t('expense.live.retry'), fileDrop: $t('expense.upload.drop'), fileDropHint: $t('expense.upload.formats') }"
+        route-query
         @page-change="page = $event; windowPages = 1"
         @load-more="windowPages += 1"
         @sort-change="setSort"
@@ -259,7 +261,6 @@ async function send(files: File[]): Promise<void> {
         @row-click="open($event.id)"
         @action="onAction"
         @retry="refresh()"
-        @filters-change="changeQuery($event)"
         @files-drop="send"
       >
         <template #toolbar>

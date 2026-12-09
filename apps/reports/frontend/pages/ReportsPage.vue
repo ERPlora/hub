@@ -206,6 +206,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
       :actions="actions"
       :labels="{ add: $t('reports.new'), loadError: $t('reports.loadError'), retry: $t('reports.retry') }"
       :columns="columns"
+      route-query
       @page-change="list.goToPage"
       @load-more="list.loadMore"
       @page-size-change="list.setPageSize"

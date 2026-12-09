@@ -48,7 +48,7 @@ test('INVENTORY-F05 · hub#703: on a tablet the «Not configured» chip reads it
         const tablet = await own.newPage();
         await login(tablet, A, '/inventory/dashboard');
         await own.addCookies([{ name: 'django_language', value: language.code, domain: new URL(A).hostname, path: '/' }]);
-        await tablet.goto(`${A}/inventory/products?status=unconfigured`);
+        await tablet.goto(`${A}/inventory/products?status=needs_tax_setup`);
         await expect(tablet.locator('html')).toHaveAttribute('lang', new RegExp(`^${language.code}`));
         await productsReady(tablet);
         // The session, for ui-clip-sweep.sh over this same page.

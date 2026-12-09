@@ -121,6 +121,7 @@ const columns = computed(() => [
       :columns="columns"
       :loading="loading"
       :labels="{ loading: $t('base.activity.loading') }"
+      route-query
     >
       <template #status="{ row }">
         <StatusPill

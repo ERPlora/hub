@@ -226,6 +226,7 @@ function onCreated(): void {
       :search-placeholder="$t('payment.payments.search')"
       :labels="{ add: $t('payment.payments.new'), loadError: $t('payment.payments.loadError'), retry: $t('payment.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"
