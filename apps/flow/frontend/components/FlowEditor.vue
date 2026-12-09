@@ -17,6 +17,7 @@ import { computed, effectScope, type EffectScope, onScopeDispose, ref, shallowRe
 
 import { useCatalog } from '../composables/useCatalog';
 import { useEventSample } from '../composables/useEventSample';
+import { provideTriggerEvent } from '../composables/useTriggerEvent';
 import { usePhrasing } from '../composables/usePhrasing';
 import { withAdvice } from '../lib/advice';
 import { wording } from '../lib/refusal';
@@ -122,7 +123,9 @@ function say(text: string, run = ''): void {
 }
 
 // ── The last real event, for the picker and «Only when…» ──
-const sample = useEventSample(() => (doc.value.trigger.kind === 'event' ? doc.value.trigger.event : ''));
+const triggerEvent = (): string => (doc.value.trigger.kind === 'event' ? doc.value.trigger.event : '');
+provideTriggerEvent(triggerEvent);
+const sample = useEventSample(triggerEvent);
 
 const triggerChoices = computed(() => dataChoices([], 0, sample.value, catalog.value));
 const choicesFor = (index: number): DataChoice[] => dataChoices(doc.value.steps, index, sample.value, catalog.value);
