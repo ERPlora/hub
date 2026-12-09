@@ -536,7 +536,8 @@ Actor: empleado, responsable
 Pantalla: Plano de sala (Servicio)
 Pasos:
 1. En **Plano de sala → Servicio**, toca una mesa Ocupada: se abre su cuenta en **Ventas → Vender**, sin
-   ventanas por medio; allí se añaden rondas y se cobra.
+   ventanas por medio, también con la cuenta de otra mesa en el TPV, que sigue en su mesa; allí se añaden
+   rondas y se cobra.
 2. Con dos cuentas en la mesa (dividida), se elige primero la cuenta («Cuenta 1», «Cuenta 2») y se abre
    esa.
 3. Los datos de la mesa (comensales, desde cuándo, camarero y cliente) y sus acciones (transferir,

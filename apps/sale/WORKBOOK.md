@@ -789,14 +789,15 @@ Pasos:
    confirma: sale «Aparcada como «…»» y la pantalla queda vacía, también de cliente.
 3. Para retomarla, abre **Cuentas abiertas** (icono de tique con el número de cuentas) y toca su fila;
    su cliente vuelve con ella.
-4. Si delante hay otra cuenta, pregunta «Tienes una cuenta a medias»: «Aparcarla y abrir»,
-   «Eliminarla y abrir» o «Cancelar».
+4. Si delante hay otra cuenta con líneas y sin mesa, pregunta «Tienes una cuenta a medias»:
+   «Aparcarla y abrir», «Eliminarla y abrir» o «Cancelar». La cuenta de una mesa no pregunta nada: sigue
+   en su mesa y se abre la otra.
 5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta.
 Entra: al retomar la cuenta, su cliente, de Clientes (CUSTOMER-F19).
 Sale: la cuenta sigue abierta con su título; aparcar nunca la anula.
 Si falla: «No se ha podido aparcar la cuenta. Sigue en pantalla.». Con «Permitir tiques aparcados»
 apagado no hay botón de aparcar en ningún sitio.
-Implicados: CUSTOMER-F19, TABLE-F33
+Implicados: CUSTOMER-F19, TABLE-F11, TABLE-F33
 
 ### SALE-F18 Eliminar una cuenta abierta
 Estado: hecho
