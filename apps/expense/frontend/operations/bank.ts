@@ -34,6 +34,16 @@ export interface LinkCandidate {
   file_name: string;
 }
 
+/** What the Dashboard says of the bank, for some dates; amounts in cents. */
+export interface ChargeSummary {
+  statements: number;
+  missing: number;
+  /** Null for whoever does not see the business totals, like the rest of the Dashboard's amounts. */
+  missing_amount: number | null;
+  /** The charges less the totals of the expenses they go with: only a pair linked by hand leaves them apart. */
+  difference: number | null;
+}
+
 export type StatementStatus = 'reading' | 'read' | 'not_read';
 export type StatementFailure = 'quota' | 'unsupported' | 'too_large' | 'unreadable' | 'unavailable' | 'cut' | 'empty' | '';
 
@@ -92,5 +102,6 @@ declare module '@erplora/ui/sdk' {
     'expense.charge.unmatch': { input: { id: string }; output: BankCharge };
     'expense.charge.candidates': { input: { id: string; search?: string }; output: { rows: LinkCandidate[] } };
     'expense.charge.link': { input: { id: string; expense_id: string }; output: BankCharge };
+    'expense.charge.summary': { input: { date_from?: string; date_to?: string }; output: ChargeSummary };
   }
 }
