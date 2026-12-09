@@ -3787,6 +3787,10 @@
     "method": "get",
     "path": "/api/expense/bank/charges/candidates"
   },
+  "expense.charge.summary": {
+    "method": "get",
+    "path": "/api/expense/bank/charges/summary"
+  },
   "expense.charge.link": {
     "method": "post",
     "path": "/api/expense/bank/charges/link"

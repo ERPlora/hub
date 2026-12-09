@@ -108,6 +108,18 @@ class CandidatesOut(Schema):
     rows: list[CandidateOut]
 
 
+class ChargeSummaryIn(Schema):
+    date_from: dt.date | None = Field(None, description="Charged on or after this day.")
+    date_to: dt.date | None = Field(None, description="Charged on or before this day.")
+
+
+class ChargeSummaryOut(Schema):
+    statements: int = Field(description="How many statements are uploaded: with none, there is nothing to tell.")
+    missing: int = Field(description="How many charges of the dates have no invoice and need one.")
+    missing_amount: int = money("What those charges add up to, in cents.")
+    difference: int = money("The charges of the dates less the totals of the expenses they go with, in cents.")
+
+
 class ChargeExpenseOut(Schema):
     id: UUID
     status: Status

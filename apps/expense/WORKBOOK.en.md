@@ -67,14 +67,15 @@ other apps: Dashboard, Expenses, Suppliers, Statements and Settings (this one, o
 settings); the review of an expense opens from the list. The Dashboard is the app's report, with the balance in it.
 
 ### Dashboard
-<!-- from WORKBOOK.md sha256:062d5dfa3e42 -->
+<!-- from WORKBOOK.md sha256:e3d776974aa8 -->
 The app's report, with a single period for the whole page: Month, Quarter, Half-year or Year, with arrows to the
 previous and the next period, also of past years; it opens on the current month and everything counts by the
 issue date. From top to bottom:
 - the period's figures: Income, Expenses, Result (with "Positive result" or "Negative result") and Pending
   payment to suppliers, with how many expenses they are;
-- below, "To review" and "No invoice data", of all dates, and Output VAT, Input VAT and VAT to pay (or, if it
-  comes out in your favour, VAT to offset), as an estimate;
+- below, "To review" and "No invoice data", of all dates; for whoever sees the bank, "Charges without invoice" of the
+  period (EXPENSE-F29); and Output VAT, Input VAT and VAT to pay (or, if it comes out in your favour, VAT to
+  offset), as an estimate;
 - the expenses by month in bars, for the twelve months up to the period's, which is highlighted;
 - the expenses by category and the suppliers you spent most on (the first five);
 - the latest documents to review and the next due dates.
@@ -172,7 +173,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "You do not have permission to see business figures" and "The balance is hidden, not zero." instead of the period, the figures, the chart and the breakdowns, never zeros, and still sees "To review", "No invoice data" and the latest to review. |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:30c54e09be1b -->
+<!-- from WORKBOOK.md sha256:b5a5a71ab14f -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -204,6 +205,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F26 | Delete a statement | done |
 | EXPENSE-F27 | Read a statement in PDF or a photo | done |
 | EXPENSE-F28 | Link a charge with an expense already in Expenses | done |
+| EXPENSE-F29 | See on the Dashboard the bank charges without invoice | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
 <!-- from WORKBOOK.md sha256:512d08c7e1c0 -->
@@ -741,12 +743,29 @@ expense that already goes with another charge, "That invoice already goes with a
 longer exists, "This charge no longer exists".
 Involved: EXPENSE-F21, EXPENSE-F22, EXPENSE-F25
 
+### EXPENSE-F29 See on the Dashboard the bank charges without invoice
+<!-- from WORKBOOK.md sha256:21ce61991546 -->
+Status: done
+Actor: owner, administrator
+Screen: Dashboard
+Steps:
+1. Open the Expenses **Dashboard**: next to "To review" and "No invoice data" is "Charges without invoice", with how
+   many charges of the period chosen have no invoice and what they add up to.
+2. If a charge of the period goes with an expense of another amount (EXPENSE-F28), "Difference in linked" shows under
+   it with the sum of those differences, the charge less the expense's total.
+3. Tap the figure: Statements opens on the charges without invoice of that period (EXPENSE-F21).
+In: the charges of the statements uploaded, by their date; those that need no invoice do not count.
+Out: nothing saved. If no statement has been uploaded yet, the figure does not say zero: it says "Upload a
+statement" and leads to Statements. Whoever does not see the bank does not have it.
+If it fails: the figure says it could not be loaded, with "Retry".
+Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
+
 
 ## Services: what comes in and what goes out
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing; all can be followed live)
-<!-- from WORKBOOK.md sha256:e60afa07e745 -->
+<!-- from WORKBOOK.md sha256:3958a225f9db -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -765,6 +784,7 @@ Involved: EXPENSE-F21, EXPENSE-F22, EXPENSE-F25
 | The bank charges, with search, filters and pages | see the bank | F21 | `expense.charge.list` |
 | The statements uploaded, with pages | see the bank | F21, F26 | `expense.statement.list` |
 | The expenses a charge can be linked with, the closest first | see the bank | F28 | `expense.charge.candidates` |
+| How many charges of some dates have no invoice, what they add up to and the difference of the linked ones | see the bank | F29 | `expense.charge.summary` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:0035cb7d53de -->
