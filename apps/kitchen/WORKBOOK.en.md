@@ -309,7 +309,7 @@ station keeps the printer it is given. Whoever cannot manage stations does not s
 Involved: KITCHEN-F02, KITCHEN-F03, KITCHEN-F04, KITCHEN-F08, PRINTING-F04
 
 ### KITCHEN-F02 Edit, rename or switch off a station
-<!-- from WORKBOOK.md sha256:cdab6c533b4d -->
+<!-- from WORKBOOK.md sha256:6b7bddfebcdd -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
@@ -324,8 +324,8 @@ already sent does not change station or destination; the name and colour the dis
 ones.
 If it fails: inside the form, each reason under its field until that field is corrected, even if another
 one says the same. A repeated name is rejected; saving a station that another device has just
-deleted says it no longer exists. A printer the business does not have is rejected as when creating it
-(KITCHEN-F01); changing something else of a station whose printer is no longer in Printing saves it without
+deleted says it no longer exists. A printer the business does not have is rejected as when creating it,
+with the ones it has; changing something else of a station whose printer is no longer in Printing saves it without
 touching its printer.
 Involved: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10, PRINTING-F04
 

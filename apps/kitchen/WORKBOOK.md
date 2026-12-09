@@ -313,7 +313,7 @@ de estación ni de destino; el nombre y el color que pinta la pantalla sí son l
 Si falla: dentro del formulario, cada motivo bajo su campo hasta que se corrige ese campo, aunque otro
 diga lo mismo. Un nombre repetido se rechaza; guardar una estación que otro
 dispositivo acaba de eliminar dice que ya no existe. Una impresora que el negocio no tiene se rechaza como al
-crearla (KITCHEN-F01); cambiar otra cosa de una estación cuya impresora ya no está en Impresión la guarda sin
+crearla, con las que hay; cambiar otra cosa de una estación cuya impresora ya no está en Impresión la guarda sin
 tocar su impresora.
 Implicados: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10, PRINTING-F04
 
