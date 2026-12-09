@@ -1610,6 +1610,11 @@
               "clear": "Clear"
             }
           },
+          "combo": {
+            "combo": {
+              "renew": "Change the dishes"
+            }
+          },
           "cash_register": {
             "count": {
               "add": "Register count"

@@ -143,6 +143,9 @@ test('INVOICE-F12 and F13: a series that continues at 7, renamed, and locked onc
   ]);
   await shown(page).locator('[data-testid=invoice-series-search] input').fill(CODE);
   await expect(rowOf(page)).toContainText(`e2e Online ${RUN}`);
+  // «Format» says the number the list gave when it was chosen, never the placeholders it is stored with.
+  await expect(rowOf(page)).toContainText(`${PREFIX}/${year}/0001`);
+  await expect(rowOf(page)).not.toContainText('{');
   await flowShots(page, 'INVOICE-F12-list', async (p) => {
     await expect(rowOf(p)).toBeVisible();
   });
@@ -163,7 +166,7 @@ test('INVOICE-F12 and F13: a series that continues at 7, renamed, and locked onc
   expect(issued.number).toBe(`${PREFIX}/${year}/0007`);
 
   // The table catches up by itself: «Current no.» 7.
-  await expect(rowOf(page)).toContainText(/(?:\{seq:04d\}|Current no\.)\s*7\s*(?:Active\s*)?Yes/);
+  await expect(rowOf(page)).toContainText(/(?:0001|Current no\.)\s*7\s*(?:Active\s*)?Yes/);
   await rowOf(page).click();
   await expect(form.locator('[data-testid=invoice-series-format-locked]')).toBeVisible();
   for (const field of ['prefix', 'next-number']) {
