@@ -43,6 +43,8 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - uses: ./.github/actions/e2e-stack
+        with:
+          saas-read-key: ${{ secrets.SAAS_READ_KEY }}
       # Playwright's own timeout stops the specs before the job's, so the share still writes its report and cleans up.
       - name: This job's share of the specs
         env:

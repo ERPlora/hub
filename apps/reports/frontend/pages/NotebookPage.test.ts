@@ -34,7 +34,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
   ...((await importOriginal()) as object),
-  useAssistant: () => ({ state: mocks.state, ask: mocks.ask, retry: mocks.retry }),
+  usePageAssistant: () => ({ state: mocks.state, ask: mocks.ask, retry: mocks.retry }),
   useConfirm: () => ({ confirm: mocks.confirm }),
   useAssistantPageTools: (tools: unknown) => {
     caught.source = tools;
@@ -111,7 +111,7 @@ describe('NotebookPage', () => {
     expect(m.wrapper.findAllComponents(ReportBlock)).toHaveLength(1);
   });
 
-  it('shows suggested questions for an empty notebook and asks one through the shared assistant', async () => {
+  it("shows suggested questions for an empty notebook and asks one through the notebook's assistant", async () => {
     const m = await setup({ ...report(), saved: false, title: '', blocks: [] });
     expect(m.wrapper.getComponent(EmptyState).props('heading')).toBe('What would you like to see?');
     await m.wrapper.get('[data-testid="notebook-suggestion-0"]').trigger('click');
@@ -156,7 +156,7 @@ describe('NotebookPage', () => {
     ]);
   });
 
-  it('sends the composer text to the same assistant without a second chat', async () => {
+  it("sends the composer text to the notebook's assistant, with one box to ask", async () => {
     const m = await setup();
     await ionValue(m.find('notebook-question').element, 'Sales by hour', 'ionInput');
     await m.wrapper.get('[data-testid="notebook-ask"]').trigger('click');
