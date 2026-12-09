@@ -362,7 +362,7 @@ same, in the browser too (hub#1023).
 All the flows are common to both verticals (restaurant and hair salon).
 
 ### INVENTORY-F01 Create a product
-<!-- from WORKBOOK.md sha256:797c2ab1ac47 -->
+<!-- from WORKBOOK.md sha256:4cfd7111b331 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -412,7 +412,7 @@ it is taxed.". An unreadable amount: "This is not an amount. Type a figure, for 
 respect the step allowed for this unit". A SKU another live product already has: "That SKU already
 exists in the catalog"; a repeated EAN-13: "Another product of the catalog already has that EAN-13". A
 tax category that is no longer in Taxes is refused, also if it arrives through the assistant or the
-API. Every refusal shows inside the panel and nothing is saved. Only whoever sees the costs writes the cost: a
+API. Every refusal shows inside the panel and nothing is saved. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too. Only whoever sees the costs writes the cost: a
 creation with a cost by someone who does not see them, through the assistant or the API, is refused as an
 operation they may not run and nothing is saved; without a cost, the product is created with cost 0.
 Involved: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F31, BASE-F35, BASE-F119, BASE-F114 (the ERPlora staff bring back from a separate copy
@@ -510,7 +510,7 @@ If it fails: the refusals of the product's edit form.
 Involved: SALE-F01, TAX-F01
 
 ### INVENTORY-F06 Create and edit a category
-<!-- from WORKBOOK.md sha256:dd6b96116169 -->
+<!-- from WORKBOOK.md sha256:5f7a497b3381 -->
 Status: done
 Actor: administrator, manager
 Screen: Categories
@@ -528,7 +528,7 @@ not touch what the screen does not show: the description, the icon, the colour a
 through the assistant or the API are kept. Sales
 reads it for the till's category strip, and Kitchen to choose what it sends to each station. A
 category is not turned off: it is created, edited or deleted.
-If it fails: "Save" is off without a Name. A refusal shows inside the panel, with its reason.
+If it fails: "Save" is off without a Name. A refusal shows inside the panel, with its reason. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 Involved: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Delete a category
@@ -713,7 +713,7 @@ the report says why. What was loaded can be undone whole (BASE-F34).
 Involved: BASE-F29, BASE-F31, BASE-F32, BASE-F34, BASE-F38, INVENTORY-F05, INVENTORY-F09, INVENTORY-F33
 
 ### INVENTORY-F13 Receive goods
-<!-- from WORKBOOK.md sha256:c1103fc7c77a -->
+<!-- from WORKBOOK.md sha256:b248c828c6a2 -->
 Status: done
 Actor: administrator, manager
 Screen: Goods receipt
@@ -736,7 +736,7 @@ cannot be read, the window says so ("The business's currency could not be read",
 offers "Retry", which asks for it again; as soon as it arrives, "Record receipt" lights up. The
 count and the write-off read no amounts: they do not wait for it. "The quantity does not respect the step allowed
 for this unit", an unreadable cost ("This is not an amount…") or the reason of any other refusal show
-inside the window. A service is not received: it has no button, and through the assistant or the API it
+inside the window. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too. A service is not received: it has no button, and through the assistant or the API it
 is refused with "A service has no stock.". A goods receipt with a line without a product, with a product
 that does not exist or with a zero quantity is refused whole, saying which line fails: none goes in. Only
 whoever sees the costs writes the unit cost: a goods receipt with a cost by someone who does not see them is refused
@@ -744,7 +744,7 @@ as an operation they may not run, and without a cost it is recorded and the prod
 Involved: BASE-F119
 
 ### INVENTORY-F14 Count a product's stock
-<!-- from WORKBOOK.md sha256:1c8d1bf6d232 -->
+<!-- from WORKBOOK.md sha256:15bf1fd5c26a -->
 Status: done
 Actor: administrator, manager
 Screen: Stock count
@@ -765,11 +765,11 @@ reason is required to apply the count.". A negative quantity or one that does no
 quantity does not respect the step allowed for this unit". A reason shorter than 3 characters: "Ensure
 this value has at least 3 characters.". A service is not counted: it has no button, and through the
 assistant or the API it is refused with "A service has no stock.". Everything shows inside the window,
-also the reason of any other refusal.
+also the reason of any other refusal. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 Involved: none
 
 ### INVENTORY-F15 Write off stock without a sale (waste, breakage, own consumption)
-<!-- from WORKBOOK.md sha256:bbdd44bbb604 -->
+<!-- from WORKBOOK.md sha256:62d8fae1b4f3 -->
 Status: done
 Actor: administrator, manager (screen); assistant
 Screen: Products ("Write-off" window, from the row or the card); assistant
@@ -793,7 +793,7 @@ to complete the operation.". A product that does not exist: "This product does n
 A quantity off the step: "The quantity does not respect the step allowed for this unit: use multiples
 of …" (it is not rounded). A service is refused with "A service has no stock.", and an item without
 stock control with "This article does not track its stock: there is nothing to write off.": neither a
-silent success nor a movement. Everything shows inside the window.
+silent success nor a movement. Everything shows inside the window. A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 Involved: none
 
 ### INVENTORY-F16 Look up the history of movements

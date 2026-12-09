@@ -1,6 +1,7 @@
 // What the guardrail over the names of a FormModal window's fields reads (frontend/form-modal-field-names.test.ts): a
 // window's template, the fields that paint its refusal and their names, the refusals it paints apart, the components it
-// hands its refusal to, the raw reads of that refusal in its scripts, and the hub's `.vue` files it reads them all in.
+// hands its refusal to, the raw reads of that refusal in its scripts (also through a function of a module that reads its
+// fields), and the hub's `.vue` files it reads them all in.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -269,17 +270,135 @@ function unnamedFields(file: string, reach: Reach, follow: { imports: Record<str
   return found;
 }
 
-/** Where the scripts read raw the fields of the refusal a window hands FormModal: of what its `:error` names, or of a
- *  command's own `error`, as `<file>:<line>: …`. */
-function rawReads(file: string, error: string, scripts: readonly Script[]): string[] {
-  const names = [...new Set(error.match(/[A-Za-z_$][\w$]*/g) ?? [])].filter((name) => !['null', 'undefined', 'true', 'false'].includes(name));
+/** The functions a script brings from a module, by the name it calls them: `{ fieldsOf: '@erplora/ui/sdk#fieldErrors' }`. */
+function functionImports(script: string): Record<string, string> {
+  const found: Record<string, string> = {};
+  for (const [, names, path] of script.matchAll(/\bimport\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)) {
+    for (const spec of names.split(',')) {
+      const [imported, local = imported] = spec.replace(/^\s*type\s+/, '').split(/\s+as\s+/).map((part) => part.trim());
+      if (local) found[local] = `${path}#${imported}`;
+    }
+  }
+  return found;
+}
+
+/** The SDK's reading of a refusal's fields. */
+const SDK_FIELD_ERRORS = '@erplora/ui/sdk#fieldErrors';
+
+/** The text of what a module exports under `name`, up to its next export. */
+function exportedBody(source: string, name: string): string | undefined {
+  const start = new RegExp(`^export (?:async )?(?:function|const) ${name}\\b`, 'm').exec(source);
+  if (!start) return undefined;
+  const rest = source.slice(start.index + start[0].length);
+  const end = rest.search(/^export /m);
+  return end === -1 ? rest : rest.slice(0, end);
+}
+
+/** Whether the function `from` (`<module>#<name>`) that the window at `file` imports reads the fields of what it is
+ *  handed: the SDK's `fieldErrors`, or a function of a module of the hub whose text reads `.fields`. */
+function importedReadsTheFields(file: string, from: string, readFile: Reader): boolean {
+  if (from === SDK_FIELD_ERRORS) return true;
+  const [path, name] = from.split('#');
+  if (!path.startsWith('.')) return false;
+  const target = relative(HUB_DIR, resolve(HUB_DIR, dirname(file), path));
+  const source = [`${target}.ts`, join(target, 'index.ts'), target].map(readFile).find((text) => text !== undefined);
+  const body = source === undefined ? undefined : exportedBody(source, name);
+  return body !== undefined && /\.fields\b/.test(body);
+}
+
+/** The functions a script declares itself (`function f(…)`, `const f = (…) =>`), by name, with their text: from the
+ *  declaration down to the next line of the script's top level that does not close it. */
+function ownFunctions(script: string): Map<string, string> {
+  const lines = script.split('\n');
+  const found = new Map<string, string>();
+  lines.forEach((line, at) => {
+    const name = /^(?:async\s+)?function\s+([\w$]+)\s*\(|^const\s+([\w$]+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[\w$]+)(?:\s*:[^=]+)?\s*=>/.exec(line);
+    if (!name) return;
+    const end = lines.findIndex((next, i) => i > at && /^[^\s})\]]/.test(next));
+    found.set(name[1] ?? name[2], lines.slice(at, end === -1 ? undefined : end).join('\n'));
+  });
+  return found;
+}
+
+/** The `computed(…)` values a script declares, by name: where each starts and ends, and the text of its call. */
+function derivedValues(script: string): Map<string, { start: number; end: number; text: string }> {
+  const found = new Map<string, { start: number; end: number; text: string }>();
+  for (const match of script.matchAll(/\bconst\s+([\w$]+)\s*=\s*computed\b[^(]*\(/g)) {
+    const open = match.index + match[0].length - 1;
+    let depth = 0;
+    let end = open;
+    for (; end < script.length; end++) {
+      if (script[end] === '(') depth++;
+      else if (script[end] === ')' && --depth === 0) break;
+    }
+    found.set(match[1], { start: match.index, end: end + 1, text: script.slice(open, end + 1) });
+  }
+  return found;
+}
+
+/** Where the refusal a window hands FormModal (`:error`) comes from: the names that expression reads, followed through
+ *  the computed values it is derived from to the refs and the `<command>.error` they read (`origins`), and those
+ *  computed values (`way`), which shape the refusal for FormModal rather than paint it. */
+function originOf(error: string, script: string): { origins: Set<string>; way: Set<string> } {
+  const derived = derivedValues(script);
+  const origins = new Set((error.match(/[A-Za-z_$][\w$]*/g) ?? []).filter((name) => !['null', 'undefined', 'true', 'false'].includes(name)));
+  const way = new Set<string>();
+  const follow = (name: string): void => {
+    const value = derived.get(name);
+    if (!value || way.has(name)) return;
+    way.add(name);
+    for (const [, command] of value.text.matchAll(/(?<![\w$.])([\w$]+)\.error\b/g)) origins.add(`${command}.error`);
+    for (const [, ref] of value.text.matchAll(/(?<![\w$.])([\w$]+)\.value\b/g)) {
+      origins.add(ref);
+      follow(ref);
+    }
+  };
+  [...origins].forEach(follow);
+  return { origins, way };
+}
+
+/** `script` with the computed values of `way` blanked out (their lines kept): what shapes the refusal for FormModal. */
+function withoutTheWay(script: string, way: ReadonlySet<string>): string {
+  let out = script;
+  for (const [name, value] of derivedValues(script)) {
+    if (way.has(name)) out = out.slice(0, value.start) + out.slice(value.start, value.end).replace(/[^\n]/g, ' ') + out.slice(value.end);
+  }
+  return out;
+}
+
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Where the scripts read raw the fields of the refusal a window hands FormModal, followed to its origin (`originOf`):
+ *  `.fields` of it or of a command's own `error`, or handed to a function, imported or the script's own, that reads
+ *  them; but on its way to FormModal, where it is shaped for it. As `<file>:<line>: …`. */
+function rawReads(file: string, error: string, from: { scripts: readonly Script[]; readFile: Reader }): string[] {
+  const whole = from.scripts.map((block) => block.content).join('\n');
+  const { origins, way } = originOf(error, whole);
+  const names = [...origins].map(escapeRegExp);
   const raw = new RegExp(`(?<![\\w$.])(?:${[...names, '[\\w$]+\\.error'].join('|')})(?:\\.value)?\\??\\.fields\\b`, 'g');
-  return scripts.flatMap(({ content, line }) =>
-    content.split('\n').flatMap((text, at) =>
-      [...text.matchAll(raw)].map(
-        ([read]) => `${file}:${line + at}: reads ${read} raw: FormModal never takes away what is painted from it, paint fieldErrors of its slot`,
-      ),
-    ),
+  const handed = [escapeRegExp(error.trim()), ...names.map((name) => `${name}(?:\\.value)?`)].join('|');
+  const call = new RegExp(`(?<![\\w$.])([\\w$]+)\\(\\s*(${handed})\\s*[,)]`, 'g');
+  const imports = functionImports(whole);
+  const own = ownFunctions(whole);
+  const readsTheFields = (callee: string): boolean =>
+    own.has(callee) ? /\.fields\b/.test(own.get(callee) ?? '') : imports[callee] !== undefined && importedReadsTheFields(file, imports[callee], from.readFile);
+  // A line that writes a value the refusal is derived from (`edited.value = …`) shapes it for FormModal too.
+  const shaping = [...origins].filter((name) => !name.endsWith('.error')).map(escapeRegExp);
+  const writesTheWay = new RegExp(`(?<![\\w$.])(?:${shaping.join('|')})\\.value\\s*=(?!=)`);
+  const why = 'FormModal never takes away what is painted from it, paint fieldErrors of its slot';
+  const readsAt = (text: string, at: string): string[] => {
+    if (shaping.length > 0 && writesTheWay.test(text)) return [];
+    return [
+      ...[...text.matchAll(raw)].map(([read]) => `${at}: reads ${read} raw: ${why}`),
+      ...[...text.matchAll(call)]
+        .filter(([, callee]) => readsTheFields(callee))
+        .map(([, callee, read]) => `${at}: hands ${read} to ${callee}, which reads its fields raw: ${why}`),
+    ];
+  };
+  return from.scripts.flatMap(({ content, line }) =>
+    withoutTheWay(content, way)
+      .split('\n')
+      .flatMap((text, at) => readsAt(text, `${file}:${line + at}`)),
   );
 }
 
@@ -290,7 +409,7 @@ export function scan(path: string, readFile: Reader): string[] {
   if (!template) return [];
   return [
     ...windows(template.nodes).flatMap((reach) => unnamedFields(path, { ...reach, voiced: template.voiced }, { imports: template.imports, readFile, seen: new Set() })),
-    ...handedRefusals(template.nodes).flatMap((error) => rawReads(path, error, template.scripts)),
+    ...handedRefusals(template.nodes).flatMap((error) => rawReads(path, error, { scripts: template.scripts, readFile })),
   ];
 }
 
@@ -308,10 +427,13 @@ export const SOURCES: ReadonlyMap<string, string> = new Map(
     .map((file) => [file, readFileSync(join(HUB_DIR, file), 'utf8')]),
 );
 
+/** A `.vue` file of the hub as SOURCES read it, or a `.ts` module a window imports, read from disk when asked. */
+const hubFile: Reader = (path) => SOURCES.get(path) ?? (path.endsWith('.ts') && existsSync(join(HUB_DIR, path)) ? readFileSync(join(HUB_DIR, path), 'utf8') : undefined);
+
 /** Every field without its name in the hub's windows, once (a component two windows hand their refusal to is one
  *  file), as `<file>:<line>: …`. */
 export function everyUnnamedInTheHub(): string[] {
-  return [...new Set([...SOURCES.keys()].flatMap((file) => scan(file, (path) => SOURCES.get(path))))];
+  return [...new Set([...SOURCES.keys()].flatMap((file) => scan(file, hubFile)))];
 }
 
 export const fileOf = (field: string): string => field.slice(0, field.indexOf(':'));

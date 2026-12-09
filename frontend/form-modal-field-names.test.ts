@@ -11,9 +11,10 @@
 // never hears it corrected and the line stays until the next save: the field it is about (`name="is_default"` on the
 // toggle) or the group's `<fieldset ref="tiersGroup" name="tiers">`, whose ref goes to `useGroupChange('tiersGroup')`
 // (a fieldset says no change of its own). Nor does any FormModal window, whether it takes `fieldErrors` or not, read
-// the refusal it hands FormModal raw in its script (`error.value?.fields`): what it paints from there is the server's
-// word as it came, which no correction takes away; it reshapes the refusal before handing it over, if it must, and
-// paints `fieldErrors`. The files still waiting are listed below with how many they leave unnamed or read raw; the
+// the refusal it hands FormModal raw in its script (`error.value?.fields`), nor hands it to a function that reads its
+// fields (`errorFields(error.value)`, the SDK's `fieldErrors`): what it paints from there is the server's word as it
+// came, which no correction takes away; it reshapes the refusal before handing it over, if it must, and paints
+// `fieldErrors`. The files still waiting are listed below with how many they leave unnamed or read raw; the
 // number only goes down, and a fixed file leaves the list.
 import { describe, expect, it } from 'vitest';
 
@@ -55,7 +56,7 @@ describe('the hub’s FormModal windows name the fields they paint the refusal o
     expect(unnamedInTheHub().filter((field) => over.has(fileOf(field)))).toEqual([]);
   });
 
-  it('no window paints a refusal its script reads raw, whether it takes fieldErrors or not: what it paints from there stays (hub#1460, hub#1470)', () => {
+  it('no window paints a refusal its script reads raw, whether it takes fieldErrors or not: what it paints from there stays (hub#1460, hub#1470, hub#3322)', () => {
     const over = new Set(offTheList(byFile(rawReadsInTheHub()), STILL_READ_RAW).over);
     expect(rawReadsInTheHub().filter((read) => over.has(fileOf(read)))).toEqual([]);
   });
