@@ -7,6 +7,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { addToTill, cleanRoom, cleanSales, sendRound, shots, stamp, tillReady } from './sale-helpers';
@@ -84,6 +85,7 @@ async function tapAndSee(page: Page, table: { id: string; number: string; check:
 test('TABLE-F11, SALE-F17: from one table’s check, tapping another occupied table opens its check at once; the first stays on its table', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/table/floor-plan', { width: 1280, height: 800 });
   try {
+    await saveSessionForTheSweep(context);
     await floorPlan(page);
     await tapAndSee(page, tables.a);
     await addToTill(page, dish);
