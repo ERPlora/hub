@@ -90,6 +90,7 @@ async function submit(): Promise<void> {
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('expense.suppliers.search')"
       :labels="{ loadError: $t('expense.suppliers.loadError'), retry: $t('expense.live.retry') }"
+      route-query
       @page-change="table.goToPage"
       @page-size-change="table.setPageSize"
       @load-more="table.loadMore"

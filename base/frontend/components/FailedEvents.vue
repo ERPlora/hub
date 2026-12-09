@@ -158,6 +158,7 @@ async function confirmDiscard(): Promise<void> {
       :actions="actions"
       :labels="{ loadError: t('base.system.error.heading'), retry: t('base.system.retry') }"
       :columns="columns"
+      route-query="failed"
       @page-change="list.goToPage"
       @load-more="list.loadMore"
       @page-size-change="list.setPageSize"

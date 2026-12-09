@@ -370,6 +370,7 @@ const emptyHeading = computed(() => t(`base.appsPage.empty.${tab.value}`));
         :loading="loading"
         :entity-label="{ one: t('base.appsPage.entity.one'), many: t('base.appsPage.entity.many') }"
         :labels="{ loading: t(catalogue ? 'base.appsPage.loadingCatalogue' : 'base.appsPage.loading') }"
+        route-query
         @action="onAction"
         @toggle="onSwitch"
       >

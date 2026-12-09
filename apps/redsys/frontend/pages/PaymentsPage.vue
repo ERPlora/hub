@@ -251,6 +251,7 @@ function decideSelected(action: Decision): void {
       :search-placeholder="$t('redsys.payments.search')"
       :labels="{ loading: $t('redsys.payments.loading'), loadError: $t('redsys.payments.loadError'), retry: $t('redsys.payments.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

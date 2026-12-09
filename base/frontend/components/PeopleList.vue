@@ -149,6 +149,7 @@ function open(row: Person): void {
       :loading="data === undefined && !failed"
       :error="failed ? t('base.people.error') : undefined"
       :row-clickable="admin"
+      route-query
       @update:search="list.searched"
       @row-click="open"
       @retry="refresh()"
