@@ -24,7 +24,7 @@ import { chats, panelSpec } from './provider-helpers';
 import { cutFigures } from './sheet-figures';
 import { deleteQuotes } from './invoice-helpers';
 import { shown } from './page-on-view';
-import { openAssistant, pressBarAction } from './topbar';
+import { openAssistant } from './topbar';
 
 const TAG = 'E2E Import';
 const CARD = { name: `${TAG} Marta`, company_name: `${TAG} Bodas Mar SL`, tax_id: 'B99887766', address: 'Calle Falsa 1', postal_code: '36201', city: 'Vigo', country: 'ES' };
@@ -215,7 +215,7 @@ for (const { format, number, file, ask: words, size } of FORMATS) {
     expect(saves).toEqual([]);
 
     const created = page.waitForResponse((response) => response.url().endsWith('/api/invoice/quotes') && response.request().method() === 'POST');
-    await pressBarAction(page, 'quote-sheet-save');
+    await shown(page).locator('[data-testid=quote-sheet-save]').click();
     const answer = await created;
     expect(answer.ok(), await answer.text()).toBe(true);
     const sent = (answer.request().postDataJSON() as { lines: { description: string }[] }).lines.map((line) => line.description);
@@ -224,6 +224,8 @@ for (const { format, number, file, ask: words, size } of FORMATS) {
     await expect(shown(page).locator('[data-testid=quote-sheet-status]')).toHaveText('Draft');
     await expect(shown(page).locator('[data-testid=quote-sheet-failure]')).toHaveCount(0);
     await expect(total(page)).toContainText(/701[.,]80/);
+    await untilStill(page, 'the saved quote');
+    writeFileSync(test.info().outputPath(`saved-${format}-${size.width}x${size.height}.png`), await capture(page, `INVOICE-F41-saved-${format}-${size.width}x${size.height}`));
   });
 }
 
