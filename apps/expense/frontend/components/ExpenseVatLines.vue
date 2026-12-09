@@ -46,6 +46,7 @@ function removeLine(index: number): void {
     </ion-button>
     <InlineFeedback
       v-if="errors.vat_breakdown"
+      class="expense-vat__error"
       tone="danger"
       data-testid="expense-vat-error"
     >
@@ -124,6 +125,10 @@ function removeLine(index: number): void {
   inset-inline-end: 0;
   min-width: 44px;
   min-height: 44px;
+}
+/* Clear of the add button, which sits in the top corner. */
+.expense-vat__error {
+  margin-inline-end: 52px;
 }
 .expense-vat__row {
   display: grid;
