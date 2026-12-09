@@ -14,10 +14,8 @@ migrations.
 
 import ast
 import re
-from pathlib import Path, PurePosixPath
+from hub_python_sources import hub_python_sources
 
-HUB_DIR = Path(__file__).resolve().parent.parent
-SOURCE_ROOTS = ("base", "control", "apps")
 #: The codes of a value another record already has.
 TAKEN = re.compile(r"_(taken|exists)$")
 #: Where a taken value is no field a person changes, by ``<file>#<code>``: what the Hub chose itself.
@@ -55,13 +53,6 @@ def unnamed_taken(source: str) -> list[tuple[int, str]]:
     return sorted(found)
 
 
-def _sources():
-    for root in SOURCE_ROOTS:
-        for path in sorted((HUB_DIR / root).rglob("*.py")):
-            relative = PurePosixPath(path.relative_to(HUB_DIR).as_posix())
-            if {"tests", "migrations"} & set(relative.parts):
-                continue
-            yield relative, path.read_text(encoding="utf-8")
 
 
 def test_the_check_catches_a_taken_value_that_names_no_field():
@@ -81,7 +72,7 @@ def test_the_check_lets_through_a_named_field_and_a_conflict_of_the_whole_record
 
 
 def _offenders() -> list[tuple[str, int]]:
-    return [(f"{path}#{code}", line) for path, source in _sources() for line, code in unnamed_taken(source)]
+    return [(f"{path}#{code}", line) for path, source in hub_python_sources() for line, code in unnamed_taken(source)]
 
 
 def test_every_taken_value_in_the_hub_names_its_field():

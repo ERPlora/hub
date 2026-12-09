@@ -89,7 +89,14 @@ async function setup(initial: CustomerSnapshot | null = null, session?: SessionM
     await m.result(call, 'customer.customer.list', pageOf(rows));
     return call;
   }
-  return { ...m, value, isOpen, el, click, type, results };
+  /** «+ New customer “Marta”» opened from an empty search, with `phone` typed. */
+  async function quickAdd(phone: string) {
+    await results([]);
+    await type('customer-picker-search', 'Marta');
+    await click('customer-search-quick-add');
+    await type('customer-search-quick-phone', phone);
+  }
+  return { ...m, value, isOpen, el, click, type, results, quickAdd };
 }
 
 describe('snapshotOf: the tax copy the sale keeps', () => {
@@ -191,10 +198,7 @@ describe('CustomerSearch: «+ New customer» (F18)', () => {
 
   it('«Create and assign» waits for a name, creates the card (walk-in) and assigns it', async () => {
     const s = await setup(null, undefined, true);
-    await s.results([]);
-    await s.type('customer-picker-search', 'Marta');
-    await s.click('customer-search-quick-add');
-    await s.type('customer-search-quick-phone', '600 999 888');
+    await s.quickAdd('600 999 888');
     s.net.onApi((call) =>
       sent(call).path.endsWith('/by_phone') ? json({ rows: [] }) : json({ ...DETAIL, id: 'c9', name: 'Marta', company_name: '', tax_id: '', address: '', city: '', postal_code: '', country: '' }, 201),
     );
@@ -277,10 +281,7 @@ describe('CustomerSearch: «+ New customer» (F18)', () => {
 
   it('a phone that is not one of its country is said inside the form', async () => {
     const s = await setup(null, undefined, true);
-    await s.results([]);
-    await s.type('customer-picker-search', 'Marta');
-    await s.click('customer-search-quick-add');
-    await s.type('customer-search-quick-phone', '600111');
+    await s.quickAdd('600111');
     s.net.onApi((call) =>
       sent(call).path.endsWith('/by_phone') ? json({ rows: [] }) : refusal(422, 'customer.phone_invalid', PHONE_INVALID, { phone: PHONE_INVALID }),
     );
@@ -291,10 +292,7 @@ describe('CustomerSearch: «+ New customer» (F18)', () => {
 
   it('the reason under the phone goes as soon as the phone is corrected, and the name keeps its own (CUSTOMER-F25)', async () => {
     const s = await setup(null, undefined, true);
-    await s.results([]);
-    await s.type('customer-picker-search', 'Marta');
-    await s.click('customer-search-quick-add');
-    await s.type('customer-search-quick-phone', '123');
+    await s.quickAdd('123');
     s.net.onApi((call) =>
       sent(call).path.endsWith('/by_phone')
         ? json({ rows: [] })

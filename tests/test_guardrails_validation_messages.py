@@ -11,10 +11,8 @@ Static and fast, like ``tests/test_guardrails_money.py``: a pure function over s
 """
 
 import ast
-from pathlib import Path, PurePosixPath
+from hub_python_sources import hub_python_sources
 
-HUB_DIR = Path(__file__).resolve().parent.parent
-SOURCE_ROOTS = ("base", "control", "apps")
 #: The key of a pydantic error that holds its English message.
 MESSAGE_KEY = "msg"
 
@@ -41,13 +39,6 @@ def message_reads(source: str) -> list[int]:
     return sorted(found)
 
 
-def _sources():
-    for root in SOURCE_ROOTS:
-        for path in sorted((HUB_DIR / root).rglob("*.py")):
-            relative = PurePosixPath(path.relative_to(HUB_DIR).as_posix())
-            if {"tests", "migrations"} & set(relative.parts):
-                continue
-            yield relative, path.read_text(encoding="utf-8")
 
 
 def test_the_check_catches_every_way_of_reading_pydantic_s_own_message():
@@ -67,7 +58,7 @@ def test_the_check_lets_the_translated_message_and_other_keys_through():
 
 
 def test_no_code_of_the_hub_reads_pydantic_s_own_message():
-    offenses = [f"{path}:{line}" for path, source in _sources() for line in message_reads(source)]
+    offenses = [f"{path}:{line}" for path, source in hub_python_sources() for line in message_reads(source)]
     assert offenses == [], (
         "say why a datum is refused with live.ninja.field_message, and name it with base.validation_messages:\n"
         + "\n".join(offenses)
