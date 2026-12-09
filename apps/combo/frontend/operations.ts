@@ -130,6 +130,7 @@ export interface OptionPatchIn extends OptionRefIn {
   new_product?: string | null;
   price_delta?: number;
   is_available?: boolean;
+  always_on_menu?: boolean;
 }
 
 export interface OptionReorderIn extends GroupOfIn {
@@ -165,6 +166,7 @@ export interface OptionOut {
   catalog_price: number;
   price_delta: number;
   is_available: boolean;
+  always_on_menu: boolean;
   sort_order: number;
   status: OptionStatus;
 }

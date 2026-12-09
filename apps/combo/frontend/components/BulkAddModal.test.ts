@@ -43,6 +43,7 @@ const COURSE: GroupOut = {
       catalog_price: 700,
       price_delta: 0,
       is_available: true,
+      always_on_menu: false,
       sort_order: 0,
       status: 'offered',
     },

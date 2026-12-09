@@ -1,8 +1,8 @@
-// A course in the menu's builder (WORKBOOK «Constructor del menú»; COMBO-F05, F06, F12): its name and
+// A course in the menu's builder (WORKBOOK «Constructor del menú»; COMBO-F05, F06, F12, F19): its name and
 // rule («Compulsory · pick 1 · up to 1 · no repeats»), and with the right to manage the handle, «Move
 // up», «Move down», «Edit details» and «Withdraw» (the page acts on them). Inside, «Choices»: a row per
-// product with its supplement and why it is not offered, and per row the handle, up, down, «Sold out» /
-// «Available», edit and remove (after its confirmation); below, the product picker, «Supplement», «Add
+// product with its supplement, why it is not offered and «Always on the menu», and per row the handle, up, down,
+// «Sold out» / «Available», the «Always on the menu» pin, edit and remove (after its confirmation); below, the product picker, «Supplement», «Add
 // choice» and «Add several». A refusal is said inside the course. Every amount is the business's currency: the
 // supplement on the row, the field («Supplement (PLN)») and the price in the picker; a dash until it answers.
 import { Combo, ConfirmDialog, StatusPill } from '@erplora/ui/components';
@@ -23,6 +23,7 @@ const option = (fields: Partial<OptionOut>): OptionOut => ({
   catalog_price: 1400,
   price_delta: 0,
   is_available: true,
+  always_on_menu: false,
   sort_order: 0,
   status: 'offered',
   ...fields,
@@ -112,6 +113,33 @@ describe('CourseCard: its choices', () => {
       { id: 'o2', is_available: true },
     ]);
     expect(s.el('combo-choice-o2-availability').textContent).toContain('Available');
+  });
+
+  it('COMBO-F19: the pin marks a choice always on the menu on the server, and takes the mark off', async () => {
+    const s = await setup({ ...COURSE, options: [COURSE.options[0], option({ id: 'o5', product_id: 'p5', product_name: 'Salad', always_on_menu: true })] });
+    expect(s.el('combo-choice-o5-always').textContent?.trim()).toBe('Always on the menu');
+    expect(s.inDoc('combo-choice-o1-always')).toBeNull();
+    s.answer(200, option({}));
+    await click(s.el('combo-choice-o1-always-toggle'));
+    await click(s.el('combo-choice-o5-always-toggle'));
+    expect(s.posts().map((call) => [call.path, call.body])).toEqual([
+      ['/api/combo/options/update', { id: 'o1', always_on_menu: true }],
+      ['/api/combo/options/update', { id: 'o5', always_on_menu: false }],
+    ]);
+  });
+
+  it('COMBO-F19: a refused mark is said inside the course', async () => {
+    const s = await setup();
+    const message = 'This choice does not exist in this menu.';
+    s.answer(404, { error: { code: 'combo.option_not_found', message } });
+    await click(s.el('combo-choice-o1-always-toggle'));
+    expect(s.el('combo-course-g1-error').textContent).toContain(message);
+  });
+
+  it('COMBO-F19: an employee reads «Always on the menu» but has no pin', async () => {
+    const s = await setup({ ...COURSE, options: [option({ id: 'o5', always_on_menu: true })] }, { session: EMPLOYEE });
+    expect(s.el('combo-choice-o5-always').textContent?.trim()).toBe('Always on the menu');
+    expect(s.inDoc('combo-choice-o5-always-toggle')).toBeNull();
   });
 
   it('up and down save the whole new order at once', async () => {

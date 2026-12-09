@@ -64,6 +64,7 @@ describe('MenuBuilderPage', () => {
           catalog_price: 1400,
           price_delta: 200,
           is_available: true,
+          always_on_menu: false,
           sort_order: 0,
           status: 'offered',
         },

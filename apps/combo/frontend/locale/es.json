@@ -124,6 +124,7 @@
       "editing": "Editando «{article}». Conserva su posición en el plato.",
       "markSoldOut": "Agotado",
       "markAvailable": "Disponible",
+      "alwaysOnMenu": "Siempre en el menú",
       "noProduct": "Elige antes un producto del catálogo.",
       "duplicate": "Este plato ya ofrece ese producto. Para que se pueda elegir dos veces, activa «se puede elegir la misma opción más de una vez».",
       "deleteTitle": "¿Quitar esta elección?",
