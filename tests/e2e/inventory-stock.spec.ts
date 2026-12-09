@@ -13,7 +13,7 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { cleanInventory, createProduct, dialog, fill, productBySku, productRow, productsReady, searchProducts, shootFlow, stamp } from './inventory-helpers';
-import { capturedAtSizes, rowAction } from './service-helpers';
+import { capturedAtSizes, REVIEW_SIZES, rowAction } from './service-helpers';
 
 test.afterAll(() => {
   cleanInventory();
@@ -96,14 +96,6 @@ test('INVENTORY-F15: writing off stock lowers it with its reason; more than ther
   await expect.poll(async () => (await productBySku(context, sku)).stock).toBe('3.000');
 });
 
-/** The three sizes the fleet checks and the tablet the hub is used on, in landscape. */
-const SIZES = [
-  { label: '1440x900', width: 1440, height: 900 },
-  { label: '1180x820', width: 1180, height: 820 },
-  { label: '820x1180', width: 820, height: 1180 },
-  { label: '375x667', width: 375, height: 667 },
-];
-
 test('INVENTORY-F13/F14: a refused field loses its reason as soon as it is corrected, before the button is pressed again (hub#3322)', async ({ page, context }) => {
   const sku = `E2E-FIX-${stamp()}`;
   await login(page, A, '/inventory/products');
@@ -121,10 +113,10 @@ test('INVENTORY-F13/F14: a refused field loses its reason as soon as it is corre
   await submit(receive);
   await expect(field(receive, 'inventory-stock-qty')).toHaveClass(/ion-invalid/);
   await expect(field(receive, 'inventory-stock-qty').locator('.error-text')).not.toBeEmpty();
-  await capturedAtSizes(page, 'inventory-stock-refused', SIZES, () => expect(receive).toBeVisible());
+  await capturedAtSizes(page, 'inventory-stock-refused', REVIEW_SIZES, () => expect(receive).toBeVisible());
   await fill(receive, 'inventory-stock-qty', '48');
   await expect(field(receive, 'inventory-stock-qty')).not.toHaveClass(/ion-invalid/);
-  await capturedAtSizes(page, 'inventory-stock-corrected', SIZES, () => expect(receive).toBeVisible());
+  await capturedAtSizes(page, 'inventory-stock-corrected', REVIEW_SIZES, () => expect(receive).toBeVisible());
   await submit(receive);
   await expect(receive).toBeHidden();
   await expect(productRow(page, sku).locator('[data-testid=inventory-product-stock]')).toHaveText('53');

@@ -8,20 +8,12 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
-import { capturedAtSizes } from './service-helpers';
+import { capturedAtSizes, REVIEW_SIZES } from './service-helpers';
 import { A } from './stack';
 import { cleanUp, customersReady, e2eName, inputOf } from './customer-helpers';
 import { pickSelect } from './tax-helpers';
 
 test.afterAll(() => cleanUp());
-
-/** The three sizes the fleet checks and the tablet the hub is used on, in landscape. */
-const SIZES = [
-  { label: '1440x900', width: 1440, height: 900 },
-  { label: '1180x820', width: 1180, height: 820 },
-  { label: '820x1180', width: 820, height: 1180 },
-  { label: '375x667', width: 375, height: 667 },
-];
 
 /** Customers › Fields with «New custom field» open. */
 async function newField(page: Page): Promise<Locator> {
@@ -44,24 +36,23 @@ test('CUSTOMER-F29: a select without options, and a name another field has, lose
   await save(select);
   await expect(field(select, 'customer-field-form-options')).toHaveClass(/ion-invalid/);
   await expect(field(select, 'customer-field-form-options').locator('.error-text')).not.toBeEmpty();
-  await capturedAtSizes(page, 'customer-field-options-refused', SIZES, () => expect(select).toBeVisible());
+  await capturedAtSizes(page, 'customer-field-options-refused', REVIEW_SIZES, () => expect(select).toBeVisible());
   await inputOf(select, 'customer-field-form-options').fill('Blonde, Brown');
   await expect(field(select, 'customer-field-form-options')).not.toHaveClass(/ion-invalid/);
-  await capturedAtSizes(page, 'customer-field-options-corrected', SIZES, () => expect(select).toBeVisible());
+  await capturedAtSizes(page, 'customer-field-options-corrected', REVIEW_SIZES, () => expect(select).toBeVisible());
   await save(select);
   await expect(select).toBeHidden();
 
-  // The same name again: refused under «Name»; another name takes it away; the same one again brings it back.
+  // The same name again: refused under «Name»; another name takes it away, and the same one again brings it back.
   const twin = await newField(page);
-  await inputOf(twin, 'customer-field-form-name').fill(name);
-  await save(twin);
-  await expect(field(twin, 'customer-field-form-name')).toHaveClass(/ion-invalid/);
-  await inputOf(twin, 'customer-field-form-name').fill(`${name} 2`);
-  await expect(field(twin, 'customer-field-form-name')).not.toHaveClass(/ion-invalid/);
-  await inputOf(twin, 'customer-field-form-name').fill(name);
-  await save(twin);
-  await expect(field(twin, 'customer-field-form-name')).toHaveClass(/ion-invalid/);
-  await inputOf(twin, 'customer-field-form-name').fill(`${name} 2`);
+  const typed = field(twin, 'customer-field-form-name');
+  for (let round = 1; round <= 2; round++) {
+    await inputOf(twin, 'customer-field-form-name').fill(name);
+    await save(twin);
+    await expect(typed, `refused, round ${round}`).toHaveClass(/ion-invalid/);
+    await inputOf(twin, 'customer-field-form-name').fill(`${name} 2`);
+    await expect(typed, `corrected, round ${round}`).not.toHaveClass(/ion-invalid/);
+  }
   await save(twin);
   await expect(twin).toBeHidden();
   const fields = await api<{ rows: { name: string }[] }>(context, A, 'GET', `/customer/fields?search=${encodeURIComponent(name)}`);
