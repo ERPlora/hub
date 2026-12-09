@@ -17,5 +17,6 @@ from . import (
     menus as menus,
     courses as courses,
     choices as choices,
+    renew as renew,
     writes as writes,
 )

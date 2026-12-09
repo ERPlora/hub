@@ -22,10 +22,13 @@ from apps.expense.schemas import CountOut, ExpenseOut, ExpenseRefIn, NothingIn, 
 from apps.expense.services import statement_reading
 from apps.expense.services.edits import write
 from base import outbound
+from base.operations import business_currency
 
 #: The reasons a person may have a document read again: waiting may have mended them.
 READ_AGAIN = ("unavailable", "quota")
 NOT_READ_AGAIN = _("This document cannot be read again: fill in the expense by hand.")
+#: What a document in another currency leaves for the person to write, in the business's currency.
+AMOUNTS = ("vat_breakdown", "withholding_amount", "total")
 
 
 @operation(
@@ -92,9 +95,20 @@ def record(ctx: OperationContext, data: ReadingRecordIn) -> dict:
         # Gone, or the assistant was busy: the lease running out sends it again.
         return {"count": 0}
     if data.proposal is not None:
-        write(expense, data.proposal.model_dump(exclude_none=True))
+        write(expense, _in_business_currency(ctx, expense, data.proposal.model_dump(exclude_none=True)))
     _recorded(ctx, expense, data.failure)
     return {"count": 1}
+
+
+def _in_business_currency(ctx: OperationContext, expense: Expense, read: dict) -> dict:
+    """What was read, without its amounts when the document is in a currency other than the business's: the expense
+    keeps that currency, and the person writes the amounts in the business's, the ones the bank charged."""
+    currency = read.pop("currency", None)
+    if currency is None:
+        return read
+    foreign = currency != business_currency(ctx.scope)
+    expense.document_currency = currency if foreign else ""
+    return {field: value for field, value in read.items() if field not in AMOUNTS} if foreign else read
 
 
 def _recorded(ctx: OperationContext, expense: Expense, failure: str) -> None:

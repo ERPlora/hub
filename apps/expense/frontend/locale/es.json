@@ -165,6 +165,8 @@
     },
     "notices": {
       "reading": "Este gasto aún se está leyendo",
+      "otherCurrency": "Este documento está en {currency}",
+      "inBusinessCurrency": "Escribe sus importes en {currency}: los que te cobró el banco.",
       "manual": "Puedes rellenar el gasto a mano.",
       "quota": "Lecturas con IA del mes agotadas",
       "unsupported": "Este tipo de documento no se puede leer",

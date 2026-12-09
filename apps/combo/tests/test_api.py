@@ -28,6 +28,7 @@ ROUTES = {
     ("POST", "/combo/combos/set_active", "combo.combo.set_active"),
     ("POST", "/combo/combos/publish", "combo.combo.publish"),
     ("POST", "/combo/combos/unpublish", "combo.combo.unpublish"),
+    ("POST", "/combo/combos/renew", "combo.combo.renew"),
     ("GET", "/combo/qr", "combo.qr.get"),
     ("POST", "/combo/groups", "combo.group.create"),
     ("POST", "/combo/groups/update", "combo.group.update"),

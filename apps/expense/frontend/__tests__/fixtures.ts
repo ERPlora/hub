@@ -39,6 +39,7 @@ export function expenseDetail(fields: Partial<ExpenseDetail> = {}): ExpenseDetai
     document: { name: 'december.pdf', content_type: 'application/pdf', size: 420 },
     confirmed_at: null,
     bank_charge: null,
+    document_currency: '',
     ...fields,
   };
 }
