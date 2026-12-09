@@ -1,48 +1,46 @@
-// A list downloaded in its three formats as a person does it, from «Download» of its table: each file kept in
-// LIST_FILES to be opened by hand, the PDF checked as one, and the Excel and the CSV read back.
+// A list, searched down to what a spec made, downloaded in its three formats as a person does it, each file kept in a
+// folder to be opened by hand: the Excel read back to its header row and its rows, the PDF and the CSV checked as such.
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { expect, type Page } from '@playwright/test';
-import { readSheet } from 'read-excel-file/node';
+import { expect, type Page, type Request } from '@playwright/test';
+import readXlsxFile from 'read-excel-file/node';
 
 import { downloadFrom, LIST_FILES, type ListFormat } from './list-tools-helpers';
 import { testid } from './page-on-view';
 
-export interface ListFiles {
-  /** The rows of the Excel, its headers first. */
-  sheet: unknown[][];
-  /** The lines of the CSV, its headers first. */
-  csv: string[];
-  /** The name the browser gave each file. */
-  names: Record<ListFormat, string>;
+/** A request of the live stream that reads a list searched for `words`: the search has reached the list's query. */
+function readsSearched(request: Request, words: string): boolean {
+  const url = new URL(request.url());
+  if (url.pathname !== '/api/live') return false;
+  const subscriptions = JSON.parse(Buffer.from(url.searchParams.get('s') ?? '', 'base64url').toString('utf8') || '[]') as { params?: { search?: unknown } }[];
+  return subscriptions.some((subscription) => subscription.params?.search === words);
 }
 
-/** The table `table` searched for `words`, until it shows `rows` rows. */
+/** The table `table` searched for `words`, once the list reads that search, until it shows `rows` rows: a list that
+ *  already showed that many before the search took hold would otherwise download unsearched. */
 export async function searchedList(page: Page, table: string, words: string, rows: number): Promise<void> {
+  const read = page.waitForRequest((request) => readsSearched(request, words));
   await testid(page, `${table}-search`).locator('input').fill(words);
+  await read;
   await expect(page.locator(`[data-testid="${table}-row"]:visible`)).toHaveCount(rows);
 }
 
-/** «Download» of the table `table` in Excel, PDF and CSV, each file kept as `<keep>.<format>`. */
-export async function listInEveryFormat(page: Page, table: string, keep: string): Promise<ListFiles> {
+/** «Download» of the table `table` in `format`, the file kept as `<name>.<format>`: its bytes and its name. */
+export async function listFile(page: Page, table: string, format: ListFormat, name: string): Promise<{ bytes: Buffer; filename: string }> {
   mkdirSync(LIST_FILES, { recursive: true });
-  const kept = (format: ListFormat) => join(LIST_FILES, `${keep}.${format}`);
-  const names = {} as Record<ListFormat, string>;
-  for (const format of ['xlsx', 'pdf', 'csv'] as const) {
-    const download = await downloadFrom(page, table, format);
-    names[format] = download.suggestedFilename();
-    await download.saveAs(kept(format));
-  }
-  expect(readFileSync(kept('pdf')).subarray(0, 4).toString()).toBe('%PDF');
-  return {
-    sheet: await readSheet(kept('xlsx')),
-    csv: readFileSync(kept('csv'), 'utf8').replace(/^﻿/, '').trim().split(/\r?\n/),
-    names,
-  };
+  const download = await downloadFrom(page, table, format);
+  const path = join(LIST_FILES, `${name}.${format}`);
+  await download.saveAs(path);
+  return { bytes: readFileSync(path), filename: download.suggestedFilename() };
 }
 
-/** The name of a list called `list` downloaded today in `format`: «Aprobaciones-2026-12-09.xlsx». */
-export function datedName(list: string, format: ListFormat): RegExp {
-  return new RegExp(`^${list}-\\d{4}-\\d{2}-\\d{2}\\.${format}$`);
+/** The table `table` in Excel, PDF and CSV (`rows` rows each): the Excel's header row and rows. */
+export async function listInEveryFormat(page: Page, table: string, name: string, rows: number): Promise<unknown[][]> {
+  const pdf = await listFile(page, table, 'pdf', name);
+  expect(pdf.bytes.subarray(0, 4).toString()).toBe('%PDF');
+  const csv = await listFile(page, table, 'csv', name);
+  expect(csv.bytes.toString('utf8').replace(/^﻿/, '').trim().split(/\r?\n/)).toHaveLength(rows + 1);
+  const [{ data }] = await readXlsxFile((await listFile(page, table, 'xlsx', name)).bytes);
+  return data;
 }

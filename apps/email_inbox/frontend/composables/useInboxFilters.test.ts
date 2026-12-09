@@ -4,7 +4,6 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, type PropType } from 'vue';
 
-import { filterTexts } from '../../../../base/frontend/lib/filter-texts';
 import { account, mountInbox } from '../__tests__/mount-inbox';
 import type { AccountOut } from '../operations/accounts';
 import { useInboxFilters } from './useInboxFilters';
@@ -97,19 +96,17 @@ describe('useInboxFilters', () => {
     ]);
   });
 
-  it('names the person and the customer picked in their lookups, so the heading of a downloaded PDF says their names', async () => {
+  it('names the person and the customer picked in their lookups, for the heading of a downloaded list', async () => {
     const s = await setup({ accountId: 'a1' }, (path) =>
       path === '/api/customer/customers' ? { rows: [{ id: 'k1', name: 'Carmen Ruiz' }], total: 1, limit: 20, offset: 0 } : TEAM([{ id: 'p2', name: 'Marta' }]),
     );
     await (s.field('assigned') as { load: (q: string) => Promise<unknown> }).load('');
     await (s.field('customer_id') as { load: (q: string) => Promise<unknown> }).load('car');
     s.filters.filters.value = { assigned: 'p2', customer_id: 'k1' };
-    expect(filterTexts(s.filters.fields.value, s.filters.filters.value, { locale: 'en', t: (key) => key })).toEqual([
-      'Assigned to: Marta',
-      'Customer: Carmen Ruiz',
-    ]);
-    s.filters.filters.value = {};
-    expect((s.field('assigned') as { selected?: unknown }).selected).toBeUndefined();
+    expect((s.field('assigned') as { selected?: unknown }).selected).toEqual({ value: 'p2', label: 'Marta' });
+    expect((s.field('customer_id') as { selected?: unknown }).selected).toEqual({ value: 'k1', label: 'Carmen Ruiz' });
+    s.filters.filters.value = { assigned: 'me' };
+    expect((s.field('assigned') as { selected?: unknown }).selected).toEqual({ value: 'me', label: 'Me' });
     expect((s.field('customer_id') as { selected?: unknown }).selected).toBeUndefined();
   });
 

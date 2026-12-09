@@ -100,7 +100,7 @@ export function useInboxFilters(accountId: () => string, accounts: () => readonl
     return remember(page.rows.map((row) => ({ value: row.id, label: row.name })));
   }
 
-  /** What was picked in the lookup `key`, by its name: what its chip and the heading of a downloaded PDF say. */
+  /** What was picked in the lookup `key`, by its name: what the heading of a downloaded list says. */
   function picked(key: string): { selected?: DataTableFilterOption } {
     const value = filters.value[key];
     return value && named[value] ? { selected: { value, label: named[value] } } : {};

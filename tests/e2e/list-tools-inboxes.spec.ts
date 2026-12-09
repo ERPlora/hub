@@ -1,8 +1,8 @@
 // flow: BASE-F138 WHATSAPP_INBOX-F03 EMAIL_INBOX-F09 EMAIL_INBOX-F11
-// «Download» of the two inboxes' lists against the stack, in Spanish: the WhatsApp conversation and the email of this
-// run, searched down to them, come down in Excel, PDF and CSV, the Excel read back with the table's headers and the
-// status in words. Filtered by «Asignada a», the PDF of the email inbox says the option by its name in its heading,
-// never its code. The files stay in DT_TOOLBAR_SHOTS (`list-files.ts`).
+// «Download» of the two inboxes' lists against the stack: the WhatsApp conversations and the emails of this run,
+// searched down to them, come down in Excel, PDF and CSV, the Excel with the table's headers in Spanish and their status
+// in words. Filtered by «Asignada a», the PDF of the email inbox says the option by its name in its heading, never its
+// code. The files are kept in `LIST_FILES` (`list-tools-helpers.ts`) to be opened by hand.
 import { expect, type Page, test } from '@playwright/test';
 
 import { allDelivered, deliver, eachSpecOwnsTheInbox, ownerAt, rawEmail, readMailboxes } from './email-inbox-helpers';
@@ -44,7 +44,7 @@ test('WHATSAPP_INBOX-F03 — the conversations, searched, come down with their h
   receive(phone, 'Hola, ¿tenéis hueco el sábado?', contact);
   const { page } = await ownerAt(browser, '/whatsapp_inbox/inbox');
   await searchedList(page, 'whatsapp-inbox', contact, 1);
-  const [headers, ...rows] = (await listInEveryFormat(page, 'whatsapp-inbox', 'whatsapp')).sheet;
+  const [headers, ...rows] = await listInEveryFormat(page, 'whatsapp-inbox', 'whatsapp', 1);
   expect(headers).toEqual(['Contacto', 'Teléfono', 'Estado', 'Asignada a', 'Sin leer', 'Último mensaje']);
   expect(rows).toHaveLength(1);
   expect(rows[0].slice(0, 5)).toEqual([contact, phone, 'Abierta', null, 1]);
@@ -61,7 +61,7 @@ test('EMAIL_INBOX-F09 — the conversations, searched, come down with their head
   readMailboxes();
   const { page } = await ownerAt(browser);
   await searchedList(page, 'email-inbox', RUN, 1);
-  const [headers, ...rows] = (await listInEveryFormat(page, 'email-inbox', 'correo')).sheet;
+  const [headers, ...rows] = await listInEveryFormat(page, 'email-inbox', 'correo', 1);
   expect(headers).toEqual(['Contacto', 'Asunto', 'Cuenta', 'Asignada a', 'Estado', 'Último correo']);
   expect(rows).toHaveLength(1);
   expect(rows[0].slice(0, 5)).toEqual(['Lucía Descarga', subject, ACCOUNT, null, 'Abierta']);

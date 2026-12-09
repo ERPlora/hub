@@ -149,11 +149,11 @@ describe('FlowList', () => {
     expect(listQueryOf(s.wrapper)).toEqual({ operation: OP, params: { search: 'sale', sort: 'name', enabled: true, trigger_kind: 'event' } });
   });
 
-  it('«Download» writes when the last run started, and the state in the words of its row, «Unfinished» too', async () => {
+  it('downloads when it last ran, and the state of each automation in the words of its row, «Unfinished» too', async () => {
     const s = await setup();
     const columns = (s.table().props() as { columns: { key: string; exportKey?: string; exportOptions?: unknown }[] }).columns;
-    expect(columns.find((column) => column.key === 'last_run')?.exportKey).toBe('last_run.started_at');
-    const state = columns.find((column) => column.key === 'enabled');
+    expect(columns.find((c) => c.key === 'last_run')?.exportKey).toBe('last_run.started_at');
+    const state = columns.find((c) => c.key === 'enabled');
     expect(state?.exportKey).toBe('state');
     expect(state?.exportOptions).toEqual([
       { value: 'active', label: 'Active' },

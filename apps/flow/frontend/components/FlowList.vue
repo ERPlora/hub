@@ -151,12 +151,13 @@ const columns = computed<DataTableColumn<FlowOut>[]>(() => [
   { key: 'last_run', exportKey: 'last_run.started_at', label: phrasing.value.t('flow.list.columns.lastRun'), cell: 'lastRun', priority: 3 },
   {
     key: 'enabled',
-    exportKey: 'state',
-    exportOptions: STATES.map((value) => ({ value, label: phrasing.value.t(`flow.${value}`) })),
     label: phrasing.value.t('flow.list.columns.state'),
     cell: 'state',
     priority: 2,
     minWidth: '11rem',
+    // The state of its pill, from the row: on without every permission it asks for is «Unfinished», never «Active».
+    exportKey: 'state',
+    exportOptions: STATES.map((value) => ({ value, label: phrasing.value.t(`flow.${value}`) })),
   },
 ]);
 

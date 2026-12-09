@@ -2304,7 +2304,7 @@ inactivity" without its minutes does not reach the card: it goes back to the ass
 Involved: BASE-F55, BASE-F59, BASE-F97, BASE-F98
 
 ### BASE-F68 See the devices someone has entered on
-<!-- from WORKBOOK.md sha256:5963f19589ff -->
+<!-- from WORKBOOK.md sha256:f6341f73bf68 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · General
@@ -2314,7 +2314,9 @@ Steps:
   2. A row per device, the last used first: the name the business gave it (or "Unnamed device" and what it is, for
      example Chrome · Android), "The one you are using" on the current one, the mode ("Asks for a PIN" or "Stays open"),
      "In use right now" or "Last used Nov 24, 2026, 10:30 AM", "Its session stays open until Nov 24, 2026, 10:00 PM" and
-     "Last entered: Ana". Never its identifier.
+     "Last entered: Ana", by the name the team knows them by today: their My profile name, else the one on their Staff
+     record, else their account's and, without any, what goes before the @ of their email; also when they named
+     themselves after entering. Never its identifier.
   3. It updates by itself when someone changes, names or removes a device.
 In: the business's devices.
 Out: nothing saved.
@@ -3872,7 +3874,7 @@ Involved: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BA
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F138 Download a list in Excel, PDF or CSV
-<!-- from WORKBOOK.md sha256:e2255f871578 -->
+<!-- from WORKBOOK.md sha256:c6b321c6be6a -->
 Status: done
 Actor: anyone of the business who can see that list
 Screen: the lists of the apps (Sales, Invoices, Customers, Products, Categories, Cash register, the email and WhatsApp
@@ -3899,9 +3901,9 @@ Steps:
      accountant's (INVOICE-F24), the CSV of Products, Categories, Customers and Attendance is the one they already
      gave (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), the one their import reads back, and that of Approvals is the
      record's own (BASE-F85).
-  8. The file is named after the list and the day ("Sales-2026-12-08.xlsx") and is saved like any download
-     (BASE-F112). On a screen with tabs, the list is the tab's, with its name above the table: "Staff", "Roles" and
-     "Approvals" in Employees; "Failed events" and "Event log" in System.
+  8. The file is named after the list and the day ("Sales-2026-12-08.xlsx"); in Employees and System, after its tab,
+     which is the name the table carries above it: "Staff", "Roles", "Approvals", "Failed events" or "Event log"
+     ("Roles-2026-12-08.xlsx"). It is saved like any download (BASE-F112).
 In: the list with its search, its filters and its order, and the chosen format.
 Out: the downloaded file. Nothing of the business changes. A text a spreadsheet would run as a formula ("=…", "+…")
 comes out as text.
