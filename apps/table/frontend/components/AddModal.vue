@@ -33,7 +33,6 @@ watch(open, (isOpen) => {
 });
 
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
-const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 async function addZone(): Promise<void> {
   last.value = 'zone';
@@ -82,7 +81,7 @@ async function addTable(): Promise<void> {
           mode="md"
           :maxlength="100"
           :error-text="fieldErrors.name"
-          :class="invalid(fieldErrors.name)"
+          :class="{ 'ion-invalid': !!fieldErrors.name, 'ion-touched': !!fieldErrors.name }"
           @ion-input="zoneName = text($event.detail.value)"
         />
         <div class="table-add__row">
@@ -106,7 +105,7 @@ async function addTable(): Promise<void> {
           mode="md"
           :maxlength="20"
           :error-text="fieldErrors.number"
-          :class="invalid(fieldErrors.number)"
+          :class="{ 'ion-invalid': !!fieldErrors.number, 'ion-touched': !!fieldErrors.number }"
           @ion-input="number = text($event.detail.value)"
         />
         <div class="table-add__row">

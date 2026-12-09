@@ -187,20 +187,23 @@ describe('CourseCard: adding and editing a choice', () => {
 
   it('answers why before sending, under the product until another is picked: none picked, or one the course already offers', async () => {
     const s = await setup();
-    await click(s.el('combo-course-g1-save'));
-    expect(s.picker().props('errorText')).toBe('Pick a catalogue product first.');
-    s.picker().element.dispatchEvent(new Event('input', { bubbles: true }));
-    s.picker().vm.$emit('update:modelValue', { id: 'p1', label: 'Hake' });
-    await settle();
-    expect(s.picker().props('errorText') || '').toBe('');
-    await click(s.el('combo-course-g1-save'));
-    expect(s.picker().props('errorText')).toContain('This course already offers that product.');
+    const said = () => s.picker().props('errorText') || '';
+    const saidOnSaving = async () => {
+      await click(s.el('combo-course-g1-save'));
+      return said();
+    };
+    const pickHake = async () => {
+      s.picker().element.dispatchEvent(new Event('input', { bubbles: true }));
+      s.picker().vm.$emit('update:modelValue', { id: 'p1', label: 'Hake' });
+      await settle();
+    };
+    expect(await saidOnSaving()).toBe('Pick a catalogue product first.');
     // Refused, picked again and refused the same way: it is said again.
-    s.picker().element.dispatchEvent(new Event('input', { bubbles: true }));
-    await settle();
-    expect(s.picker().props('errorText') || '').toBe('');
-    await click(s.el('combo-course-g1-save'));
-    expect(s.picker().props('errorText')).toContain('This course already offers that product.');
+    for (const _ of ['once', 'again']) {
+      await pickHake();
+      expect(said()).toBe('');
+      expect(await saidOnSaving()).toContain('This course already offers that product.');
+    }
     expect(s.posts()).toEqual([]);
   });
 
