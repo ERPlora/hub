@@ -197,6 +197,8 @@ describe('answerTo', () => {
     expect(textOf(answerTo([IN.es, question, both, rows, open]).frames)).toBe(READS_SAID.es(3, 1));
     // Each result is read by its own call, never by its place: swapped, neither gives what its call asked for.
     expect(textOf(answerTo([question, both, { ...rows, tool_call_id: 'r2' }, { ...open, tool_call_id: 'r1' }]).frames)).toBe(READS_MISSING.en);
+    // A result nobody asked for answers no call, even where the second read's would be.
+    expect(textOf(answerTo([question, { ...both, tool_calls: both.tool_calls.slice(0, 1) }, rows, open]).frames)).toBe(READS_MISSING.en);
   });
 
   it('a chain that speaks in every round (BASE-F101): its words before the read, before the write, then the outcome', () => {
