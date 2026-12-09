@@ -18,6 +18,12 @@ on:
           whole suite, as main, pre and the merge queue do.
         type: string
         default: ""
+    secrets:
+      SAAS_READ_KEY:
+        description: >-
+          The read-only deploy key of ERPlora/saas, which is private: the job's token reads only this repository and
+          public ones, so the SaaS is cloned over SSH with it (clone-repo.sh).
+        required: true
 
 permissions:
   contents: read
@@ -127,11 +133,12 @@ jobs:
         uses: ./.github/actions/postgres-client
       # apps/verifactu/tests/test_producer.py checks the producer's constants against the signed declaration
       # the SaaS publishes, and fails in CI without it: its public/declaracion is fetched next to the Hub
-      # (../saas), as in the erplora-next tree. Every clone goes through clone-repo.sh, as the job's read-only
-      # token and with retries: GitHub refuses anonymous clones from its runners at times.
+      # (../saas), as in the erplora-next tree. Every clone goes through clone-repo.sh, with retries: the private
+      # SaaS with its read-only deploy key, a public repository as the job's read-only token (GitHub refuses
+      # anonymous clones from its runners at times).
       - name: The SaaS's signed declaration
         env:
-          GH_TOKEN: ${{ github.token }}
+          SSH_KEY: ${{ secrets.SAAS_READ_KEY }}
         run: bash .github/scripts/clone-repo.sh ERPlora/saas ../saas public/declaracion
       # The seeds' images must be in the shared image library's manifest (base/tests/test_seed_images.py), and the
       # templates load them from it: its img/ is fetched beside the Hub (../blueprints), where config/settings/web.py
@@ -181,9 +188,9 @@ jobs:
       # the .env of a new checkout and its dependencies.
       - name: The SaaS beside the Hub
         env:
-          GH_TOKEN: ${{ github.token }}
+          SSH_KEY: ${{ secrets.SAAS_READ_KEY }}
         run: bash .github/scripts/clone-repo.sh ERPlora/saas ../saas
-      # Without the token: these run the SaaS's own setup.
+      # The SaaS's own setup; its submodules are public and come over HTTPS.
       - name: The SaaS's dependencies
         run: |
           git -C ../saas submodule update --init --depth 1 packages/live
@@ -251,6 +258,8 @@ jobs:
       # uv, pnpm, node, the SaaS in ../saas, the image library in ../blueprints and compose.yaml's Postgres in ..,
       # as the nightly sets them up too.
       - uses: ./.github/actions/e2e-stack
+        with:
+          saas-read-key: ${{ secrets.SAAS_READ_KEY }}
       - name: The browser smoke
         env:
           NIGHTLY_DIR: ${{ runner.temp }}/hub-smoke-e2e

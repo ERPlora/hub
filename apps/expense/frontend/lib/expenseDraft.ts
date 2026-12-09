@@ -1,5 +1,6 @@
 import { type Money, moneyFieldText, parseMoney } from '@erplora/ui/components';
 
+import { rateOf, taxAt } from '../../../invoice/frontend/lib/sheetFigures';
 import type { ExpenseCategory, ExpenseDetail, ExpenseKind, ExpensePatchInput } from '../operations/expense';
 
 export interface TaxLineDraft {
@@ -48,6 +49,26 @@ function cents(text: string, money?: Money): number | null {
   return read.ok ? read.cents : null;
 }
 
+function workedOutTax(line: TaxLineDraft, money?: Money): number | undefined {
+  const base = cents(line.base, money);
+  const rate = rateOf(line.rate);
+  return base === null || rate === undefined ? undefined : taxAt(base, rate);
+}
+
+/** The VAT of `line` in cents: as typed or, left empty, worked out from its base and rate. */
+function lineTax(line: TaxLineDraft, money?: Money): number | null {
+  return line.tax.trim() ? cents(line.tax, money) : workedOutTax(line, money) ?? null;
+}
+
+/** `line` with `change`; its VAT follows its base and rate until it is typed by hand. */
+export function withVat(line: TaxLineDraft, change: Partial<TaxLineDraft>, { locale, money }: { locale: string; money?: Money }): TaxLineDraft {
+  const changed = { ...line, ...change };
+  const followed = !line.tax.trim() || cents(line.tax, money) === workedOutTax(line, money);
+  if (change.tax !== undefined || !followed) return changed;
+  const tax = workedOutTax(changed, money);
+  return { ...changed, tax: tax === undefined ? '' : moneyFieldText(tax, locale, money) };
+}
+
 export function inputOf(draft: ExpenseDraft, money?: Money): ExpensePatchInput {
   return {
     id: draft.id,
@@ -56,7 +77,7 @@ export function inputOf(draft: ExpenseDraft, money?: Money): ExpensePatchInput {
     supplier_tax_id: draft.supplier_tax_id,
     number: draft.number,
     issue_date: draft.issue_date || null,
-    vat_breakdown: draft.vat_breakdown.map((line) => ({ base: cents(line.base, money), rate: line.rate, tax: cents(line.tax, money) })),
+    vat_breakdown: draft.vat_breakdown.map((line) => ({ base: cents(line.base, money), rate: line.rate, tax: lineTax(line, money) })),
     withholding_rate: draft.withholding_rate || null,
     withholding_amount: cents(draft.withholding_amount, money),
     total: cents(draft.total, money),
@@ -67,7 +88,7 @@ export function inputOf(draft: ExpenseDraft, money?: Money): ExpensePatchInput {
 }
 
 export function expectedTotal(draft: ExpenseDraft, money?: Money): number {
-  const lines = draft.vat_breakdown.reduce((sum, line) => sum + (cents(line.base, money) ?? 0) + (cents(line.tax, money) ?? 0), 0);
+  const lines = draft.vat_breakdown.reduce((sum, line) => sum + (cents(line.base, money) ?? 0) + (lineTax(line, money) ?? 0), 0);
   return lines - (cents(draft.withholding_amount, money) ?? 0);
 }
 
@@ -75,4 +96,19 @@ export function totalMismatch(draft: ExpenseDraft, money?: Money): boolean {
   if (!draft.vat_breakdown.length) return false;
   const total = cents(draft.total, money);
   return total !== null && total !== expectedTotal(draft, money);
+}
+
+/** The fields the form shows a refusal beside, besides the due date (only while unpaid) and the lines' own. */
+const SHOWN_FIELDS = new Set(['kind', 'supplier_name', 'supplier_tax_id', 'number', 'issue_date', 'category', 'vat_breakdown', 'withholding_rate', 'withholding_amount', 'total', 'paid']);
+const LINE_FIELD = /^vat_breakdown\.(\d+)\.(?:base|rate|tax)$/;
+
+function shownBeside(field: string, draft: ExpenseDraft): boolean {
+  const line = LINE_FIELD.exec(field);
+  if (line) return Number(line[1]) < draft.vat_breakdown.length;
+  return field === 'due_date' ? !draft.paid : SHOWN_FIELDS.has(field);
+}
+
+/** The messages of the refusals no field of the form for `draft` can show. */
+export function unplacedErrors(errors: Record<string, string>, draft: ExpenseDraft): string[] {
+  return Object.entries(errors).filter(([field]) => !shownBeside(field, draft)).map(([, message]) => message);
 }
