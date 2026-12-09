@@ -3,6 +3,7 @@ columns travel in the query, each as JSON."""
 
 from typing import Annotated, Any, Literal
 
+from live.ninja import field_message
 from ninja import Field, Schema
 from pydantic import PrivateAttr, TypeAdapter, ValidationError, model_validator
 from pydantic_core import InitErrorDetails, PydanticCustomError
@@ -57,7 +58,7 @@ class ListExportIn(Schema):
             try:
                 setattr(self, f"_{name}", adapter.validate_json(getattr(self, name)))
             except ValidationError as invalid:
-                reason = invalid.errors()[0]["msg"]
+                reason = field_message(invalid.errors()[0])
                 errors.append({"type": PydanticCustomError("invalid_json", reason), "loc": (name,), "input": getattr(self, name)})
         if errors:
             raise ValidationError.from_exception_data("ListExportIn", errors)

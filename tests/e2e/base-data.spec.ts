@@ -80,6 +80,35 @@ function partialFile(stamp: string): string {
   return path;
 }
 
+/** A .blueprint.zip with two categories of Inventory, the second with an order that is no number: it loads in part. */
+function categoriesFile(stamp: string): string {
+  mkdirSync(ARTIFACTS, { recursive: true });
+  const path = join(ARTIFACTS, `categories-${stamp}.blueprint.zip`);
+  const manifest = {
+    format: 'erplora.blueprint',
+    format_version: 1,
+    name: `E2E categories ${stamp}`,
+    language: 'es',
+    country: 'ES',
+    purpose: 'template',
+    created_at: new Date().toISOString(),
+    vertical: 'restaurant',
+    version: '',
+    apps: ['inventory'],
+  };
+  const category = (name: string, order: unknown) => ({ name, tax_category_key: 'restaurant.food', order });
+  const categories = [category(`E2E good ${stamp}`, 1), category(`E2E order ${stamp}`, 'abc')];
+  const script = [
+    'import json, sys, zipfile',
+    'path, manifest, categories = sys.argv[1], sys.argv[2], sys.argv[3]',
+    "with zipfile.ZipFile(path, 'w') as z:",
+    "    z.writestr('manifest.json', manifest)",
+    "    z.writestr('data/inventory.category.json', categories)",
+  ].join('\n');
+  execFileSync('python3', ['-I', '-c', script, path, JSON.stringify(manifest), JSON.stringify(categories)]);
+  return path;
+}
+
 /** The capture of a flow, once the screen settled and nothing scrolls sideways. */
 async function snap(page: Page, flow: string, width: number): Promise<void> {
   await expect(shown(page).locator('ion-skeleton-text:visible')).toHaveCount(0);
@@ -286,3 +315,28 @@ for (const language of ['en', 'es'] as const) {
     }
   });
 }
+
+// BASE-F32 — why a row did not go in is said in the person's language, the datum named as its screen names it, never
+// the server's English message about the datum's code («order: Input should be a valid integer…»).
+test('the import report says why a row did not go in, in Spanish and naming the datum', async ({ browser }) => {
+  const wide = REPORT_SIZES[2];
+  const { context, page } = await signedInSpanish(browser, wide, '/settings#data');
+  const stamp = `reason-${Date.now().toString(36)}`;
+  try {
+    await importFile(page, categoriesFile(stamp));
+    for (const size of REPORT_SIZES) {
+      await page.setViewportSize(size);
+      const problems = testid(page, 'report').locator('.data-problems li');
+      await problems.first().scrollIntoViewIfNeeded();
+      await expect(problems).toHaveText([`«E2E order ${stamp}»: Orden: Introduce un número entero.`]);
+      expect(await horizontalOverflow(page), `${size.label}: no sideways scroll`).toBeLessThanOrEqual(0);
+      await capture(page, `BASE-F32-reason-es-${size.label}`);
+    }
+  } finally {
+    const imports = await api<{ imports: { id: string; name: string; undone: boolean }[] }>(context, A, 'GET', '/settings/data/imports');
+    for (const load of imports.data.imports.filter((row) => row.name === `E2E categories ${stamp}` && !row.undone)) {
+      expect((await api(context, A, 'POST', '/settings/data/imports/undo', { id: load.id })).status, 'undo').toBeLessThan(300);
+    }
+    await context.close();
+  }
+});
