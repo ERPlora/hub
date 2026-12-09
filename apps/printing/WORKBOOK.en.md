@@ -493,7 +493,7 @@ show values and offers "Retry". Without permission, "No access".
 Involved: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F24, PRINTING-F26, BASE-F134
 
 ### PRINTING-F07 Print the receipt when charging
-<!-- from WORKBOOK.md sha256:91f0e6f0227f -->
+<!-- from WORKBOOK.md sha256:597015793c28 -->
 Status: done
 Actor: employee
 Screen: Sell (from Sales)
@@ -503,8 +503,9 @@ Steps:
    with the VeriFactu QR and the name of whoever charged it ("Cashier: Bea Ruiz"): the one in "My profile" in
    this business or, if they have not set one, their account's. With no name to print, the paper has no such
    line: never their email nor an internal id, because the customer takes the receipt away. The receipt states
-   each VAT rate applied with its quota, one line per rate ("VAT 10% €5.48"); the full invoice also carries its
-   table of rate, base and quota.
+   each tax rate applied with its quota, one line per rate and with the name of the tax that was charged, the same
+   as on screen: "VAT 10% €5.48"; in a business of the Canary Islands, "IGIC 7% €0.10"; in one of Ceuta or
+   Melilla, "IPSI 4% €0.06". The full invoice also carries its table of rate, base and quota.
 3. If "Print receipt on checkout" is on, the receipt goes into the queue of the Receipt role
    with the copies from the settings and, if "Open drawer on checkout" is on and cash came in, with the
    order to open the drawer (PRINTING-F13); the device takes it out (PRINTING-F18). After charging, Sales says
