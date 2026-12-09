@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
@@ -42,7 +43,7 @@ export async function choose(page: Page, testid: string, text: string): Promise<
 /** The editor of a new automation, read in `language`: its cookie set, the page opened and answering in it. */
 export async function newAutomationIn(page: Page, language: string): Promise<Locator> {
   await page.context().addCookies([{ name: 'django_language', value: language, domain: new URL(A).hostname, path: '/' }]);
-  await page.goto(`${A}/flow/automations/new`);
+  await openWhenFree(page, `${A}/flow/automations/new`);
   await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${language}`));
   return shown(page);
 }
