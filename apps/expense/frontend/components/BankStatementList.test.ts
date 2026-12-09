@@ -1,0 +1,76 @@
+import { DataTable } from '@erplora/ui/components';
+import { columnHeaders, offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
+import { describe, expect, it, vi } from 'vitest';
+import type { Component } from 'vue';
+
+const mocks = vi.hoisted(() => ({ confirm: vi.fn(), success: vi.fn() }));
+vi.mock('@erplora/ui/components', async (original) => ({
+  ...await original<typeof import('@erplora/ui/components')>(),
+  useConfirm: () => ({ confirm: mocks.confirm }),
+}));
+vi.mock('@erplora/ui/shell', async (original) => ({
+  ...await original<typeof import('@erplora/ui/shell')>(),
+  toastSuccess: mocks.success,
+}));
+
+import { BANK_OWNER, flush, mountExpense, OWNER } from '../__tests__/mount-expense';
+import type { BankStatement } from '../operations/bank';
+import BankStatementList from './BankStatementList.vue';
+
+const STATEMENT: BankStatement = {
+  id: 's1', file_name: 'october.xlsx', charges_read: 42, period_from: '2026-10-01', period_to: '2026-10-31',
+  created_at: '2026-11-02T09:00:00Z',
+};
+const PAGE = { rows: [STATEMENT], total: 1, limit: 50, offset: 0 };
+
+async function setup(session = BANK_OWNER) {
+  const mounted = await mountExpense(BankStatementList, { session });
+  await mounted.live();
+  const table = () => mounted.wrapper.findComponent(DataTable as unknown as Component);
+  return { ...mounted, table };
+}
+
+describe('BankStatementList', () => {
+  it('lists the statements, last first, with their period and charges', async () => {
+    const s = await setup();
+    expect(s.params('expense.statement.list')).toEqual([{ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
+    await s.result('expense.statement.list', PAGE);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Uploaded', 'Period', 'Charges']);
+    expect(s.wrapper.text()).toContain('october.xlsx');
+    expect(s.wrapper.text()).toContain('42');
+  });
+
+  it('opens the charges of a statement', async () => {
+    const s = await setup();
+    await s.result('expense.statement.list', PAGE);
+    s.table().vm.$emit('rowClick', STATEMENT);
+    expect(s.wrapper.emitted('open')).toEqual([['s1']]);
+  });
+
+  it('deletes a statement once the person confirms', async () => {
+    const s = await setup();
+    s.answer(200, { id: 's1' });
+    await s.result('expense.statement.list', PAGE);
+    mocks.confirm.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    await pressRowAction(s.wrapper, 's1', 'delete');
+    await flush();
+    expect(s.sent()).toEqual([]);
+    await pressRowAction(s.wrapper, 's1', 'delete');
+    await flush();
+    expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Delete this statement and its charges?' }));
+    expect(s.sent().map((call) => [call.path, call.body])).toEqual([['/api/expense/bank/statements/delete', { id: 's1' }]]);
+    expect(mocks.success).toHaveBeenCalledWith('Statement deleted.');
+  });
+
+  it('says when no statement was uploaded yet', async () => {
+    const s = await setup();
+    await s.result('expense.statement.list', { rows: [], total: 0, limit: 50, offset: 0 });
+    expect(s.wrapper.text()).toContain('You have not uploaded any statement yet');
+  });
+
+  it('offers no delete to whoever only sees the bank', async () => {
+    const s = await setup({ ...OWNER, permissions: ['expense.view_bank'] });
+    await s.result('expense.statement.list', PAGE);
+    expect(offeredRowActions(s.wrapper, 's1')).toEqual([]);
+  });
+});

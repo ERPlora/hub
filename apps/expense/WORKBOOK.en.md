@@ -117,7 +117,7 @@ The list of suppliers (name, tax ID and how many expenses they have, each column
 the tax ID are changed. A supplier is born when its first expense is confirmed.
 
 ### Bank
-<!-- from WORKBOOK.md sha256:2edb79bcb0dc -->
+<!-- from WORKBOOK.md sha256:c075fa6dfdd9 -->
 Two lists chosen at the top, "Charges" and "Statements", with an icon button to **upload a statement**
 (Excel or CSV); on the computer, the statement can also be dragged and dropped anywhere on the screen.
 
@@ -126,7 +126,7 @@ Two lists chosen at the top, "Charges" and "Statements", with an icon button to 
   expense it matches) and Statement. It opens on "No invoice"; search by description and filters of
   status, statement and dates. Date, Description and Amount sort it. On the phone the description and the
   amount stay in sight. Icon actions: on a charge without invoice, **upload the invoice** and **no invoice
-  needed**; on one with an invoice, **Not this one**, and tapping the row opens the expense; on one that
+  needed**; on one with an invoice, **Not this one**, and its invoice opens the expense; on one that
   needs none, **invoice needed**.
 - **Statements**: the statements uploaded, last first: Name, Uploaded, Period (the date of the first
   charge and of the last) and Charges (how many it had). Tapping one opens its charges; the icon action
@@ -520,7 +520,7 @@ is not kept.
 Involved: EXPENSE-F19, EXPENSE-F20
 
 ### EXPENSE-F19 See the bank charges and the ones without invoice
-<!-- from WORKBOOK.md sha256:e3708f297a8e -->
+<!-- from WORKBOOK.md sha256:8dde42364e2d -->
 Status: done
 Actor: owner, administrator
 Screen: Bank
@@ -528,7 +528,7 @@ Steps:
 1. Open **Bank**: the list of the charges without invoice, newest first.
 2. Change the status to see the ones with an invoice, the ones that need none or all; filter by statement
    or dates, or search by description.
-3. On a charge with an invoice, tap the row to open its expense.
+3. On a charge with an invoice, tap its invoice to open the expense.
 4. In **Statements**, tap a statement to see its charges.
 In: the charges of the statements uploaded.
 Out: nothing kept.

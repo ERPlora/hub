@@ -1,0 +1,104 @@
+import { DataTable } from '@erplora/ui/components';
+import { columnHeaders, offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
+import { describe, expect, it } from 'vitest';
+import type { Component } from 'vue';
+
+import { BANK_OWNER, flush, memoryRouter, mountExpense, OWNER } from '../__tests__/mount-expense';
+import type { BankCharge } from '../operations/bank';
+import BankChargeList from './BankChargeList.vue';
+
+function charge(fields: Partial<BankCharge> = {}): BankCharge {
+  return {
+    id: 'c1', date: '2026-10-03', description: 'RECIBO IBERDROLA', amount: 12100, status: 'missing', expense: null,
+    statement_id: 's1', statement_name: 'october.xlsx', ...fields,
+  };
+}
+
+const MATCHED = charge({
+  id: 'c2', status: 'matched',
+  expense: { id: 'e1', status: 'to_review', supplier_name: 'Iberdrola', number: 'F-12', file_name: 'bill.pdf' },
+});
+const NOT_NEEDED = charge({ id: 'c3', status: 'not_needed', description: 'COMISION', amount: 900 });
+const page = (rows: BankCharge[]) => ({ rows, total: rows.length, limit: 50, offset: 0 });
+
+async function setup(props: Record<string, unknown> = {}, session = BANK_OWNER) {
+  const router = memoryRouter();
+  const mounted = await mountExpense(BankChargeList, { session, props, router });
+  await mounted.live();
+  const table = () => mounted.wrapper.findComponent(DataTable as unknown as Component);
+  return { ...mounted, table, router };
+}
+
+describe('BankChargeList', () => {
+  it('opens on the charges without invoice, newest first, with their columns', async () => {
+    const s = await setup();
+    expect(s.params('expense.charge.list')).toEqual([{ status: 'missing', sort: 'date', dir: 'desc', limit: 50, offset: 0 }]);
+    await s.result('expense.charge.list', page([charge(), MATCHED]));
+    expect(columnHeaders(s.wrapper)).toEqual(['Description', 'Date', 'Amount', 'Status', 'Invoice', 'Statement']);
+    expect(s.wrapper.text()).toContain('RECIBO IBERDROLA');
+    expect(s.wrapper.text()).toContain('No invoice');
+    expect(s.wrapper.text()).toContain('Iberdrola F-12');
+  });
+
+  it('offers each charge what its state allows, as icon buttons', async () => {
+    const s = await setup();
+    await s.result('expense.charge.list', page([charge(), MATCHED, NOT_NEEDED]));
+    expect(offeredRowActions(s.wrapper, 'c1')).toEqual(['upload_invoice', 'not_needed']);
+    expect(offeredRowActions(s.wrapper, 'c2')).toEqual(['unmatch']);
+    expect(offeredRowActions(s.wrapper, 'c3')).toEqual(['needed']);
+  });
+
+  it('marks, unmarks and lets go of an expense', async () => {
+    const s = await setup();
+    s.answer(200, charge());
+    await s.result('expense.charge.list', page([charge(), MATCHED, NOT_NEEDED]));
+    await pressRowAction(s.wrapper, 'c1', 'not_needed');
+    await pressRowAction(s.wrapper, 'c2', 'unmatch');
+    await pressRowAction(s.wrapper, 'c3', 'needed');
+    await flush();
+    expect(s.sent().map((call) => [call.path, call.body])).toEqual([
+      ['/api/expense/bank/charges/mark_not_needed', { id: 'c1' }],
+      ['/api/expense/bank/charges/unmatch', { id: 'c2' }],
+      ['/api/expense/bank/charges/mark_needed', { id: 'c3' }],
+    ]);
+  });
+
+  it('uploads the invoice of a charge', async () => {
+    const s = await setup();
+    s.answer(200, { charge: MATCHED, existing: false });
+    await s.result('expense.charge.list', page([charge()]));
+    await pressRowAction(s.wrapper, 'c1', 'upload_invoice');
+    const input = s.wrapper.get('[data-testid="bank-invoice-input"]').element as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [new File(['%PDF-1.4'], 'bill.pdf', { type: 'application/pdf' })] });
+    input.dispatchEvent(new Event('change'));
+    await flush();
+    const [call] = s.sent();
+    expect(call.path).toBe('/api/expense/bank/charges/upload_invoice');
+    expect(call.body).toEqual(expect.objectContaining({ id: 'c1', name: 'bill.pdf' }));
+  });
+
+  it('opens the expense of a charge with an invoice from its name', async () => {
+    const s = await setup();
+    await s.result('expense.charge.list', page([MATCHED]));
+    await s.wrapper.get('[data-testid="bank-charge-expense"]').trigger('click');
+    await flush();
+    expect(s.router.currentRoute.value.path).toBe('/expense/expenses/e1');
+  });
+
+  it('follows the statement the page chooses', async () => {
+    const s = await setup({ statementId: 's9' });
+    expect(s.params('expense.charge.list')).toEqual([{ statement_id: 's9', sort: 'date', dir: 'desc', limit: 50, offset: 0 }]);
+  });
+
+  it('says no invoice is missing when there is none', async () => {
+    const s = await setup();
+    await s.result('expense.charge.list', page([]));
+    expect(s.wrapper.text()).toContain('No invoice is missing');
+  });
+
+  it('offers nothing to change to whoever only sees the bank', async () => {
+    const s = await setup({}, { ...OWNER, permissions: ['expense.view_bank'] });
+    await s.result('expense.charge.list', page([charge()]));
+    expect(offeredRowActions(s.wrapper, 'c1')).toEqual([]);
+  });
+});

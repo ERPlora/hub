@@ -125,7 +125,7 @@ CSV); en el ordenador, el extracto también se arrastra y se suelta en cualquier
   Estado («Sin factura», «Con factura» o «No necesita factura»), Factura (el proveedor y el número del gasto con el que
   casa) y Extracto. Se abre en «Sin factura»; buscador por concepto y filtros de estado, extracto y fechas. Fecha,
   Concepto e Importe la ordenan. En el teléfono quedan a la vista el concepto y el importe. Acciones de icono: en un
-  cargo sin factura, **subir la factura** y **no necesita factura**; en uno con factura, **No es esta**, y tocar la fila
+  cargo sin factura, **subir la factura** y **no necesita factura**; en uno con factura, **No es esta**, y su factura
   abre el gasto; en uno que no la necesita, **necesita factura**.
 - **Extractos**: los extractos subidos, del último al primero: Nombre, Subido, Periodo (la fecha del primer cargo y la
   del último) y Cargos (cuántos tenía). Tocar uno abre sus cargos; la acción de icono **borrar** lo quita con sus
@@ -501,7 +501,7 @@ Pasos:
 1. Abre **Banco**: la lista de los cargos sin factura, del más reciente al más antiguo.
 2. Cambia el estado para ver los que tienen factura, los que no la necesitan o todos; filtra por extracto o fechas, o
    busca por concepto.
-3. En un cargo con factura, toca la fila para abrir su gasto.
+3. En un cargo con factura, toca su factura para abrir el gasto.
 4. En **Extractos**, toca un extracto para ver sus cargos.
 Entra: los cargos de los extractos subidos.
 Sale: nada guardado.
