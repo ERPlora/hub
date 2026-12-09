@@ -35,7 +35,11 @@ nombran las pantallas, nunca por su identificador: la comanda como titula el tab
 tipo) y su número corto («Comanda: Mesa 4 · #0012»), los platos uno a uno por su nombre («Platos: Hamburguesa, Tortilla»), la estación por su nombre («Estación: Plancha»), el producto y
 la categoría por su nombre, la cuenta del TPV por su título («Cuenta: Terraza 2») y cada línea de la ronda por su
 plato; el tipo de comanda y su prioridad, con sus palabras («Para llevar», «Urgente»). Lo que quien pregunta no puede
-ver, o lo que ya no existe, no sale.
+ver, o lo que ya no existe, no sale. Una comanda o una estación dichas con palabras se buscan como las buscará la
+acción, y la tarjeta enseña la que encuentra, entera («Comanda: Barra a mano · #0023» cuando se dijo «Barra»;
+«Estación: Barra y cafés» cuando se dijo «barra»). Si lo dicho vale para varias o para ninguna, no sale ninguna
+tarjeta: el asistente oye cuáles encajan, o que no existe, y pregunta cuál. El «sí» vale solo para la que enseñó la
+tarjeta: si antes de confirmar otra encaja mejor con lo dicho, no se toca nada y sale la tarjeta nueva.
 
 ## Referencia adoptada
 
@@ -1119,6 +1123,15 @@ que no tiene ningún papel: solo el sistema (`*`).
   lecturas nuevas son internas (`ai=INTERNAL`, sin ruta ni consulta viva: el modelo lee las estaciones en su lista
   y los platos con su comanda) y tienen su nombre en el catálogo de Automatizaciones. En el navegador,
   `tests/e2e/kitchen-assistant-card.spec.ts` (la tarjeta en español e inglés, en tres tamaños), que borra lo suyo.
+  Dichos con palabras, el `ticket` de `TicketRefIn` y la `station` de `StationRefIn` y `RoutingSetIn` llevan la misma
+  marca leída por esas palabras (`A_TICKET_SAID`, `A_STATION_SAID`), y las trece escrituras que los toman declaran
+  `check` con esa misma lectura, `kitchen.ticket.get` o `kitchen.station.get` (`CHECKED` de `tests/test_apps.py`):
+  antes de la tarjeta, el turno busca la comanda o la estación como lo hará la escritura, un nombre que encaja con
+  varias o con ninguna vuelve al modelo (`kitchen.ticket_ambiguous`, `kitchen.station_not_found`…) y la huella de la
+  tarjeta lleva el id encontrado, así que el «sí» vale solo para ella (hub#3355,
+  `tests/test_assistant_said_records.py`). El producto y la categoría de `routing.set` y `routing.clear` y el plato
+  de `ticket.create` dichos por su nombre aún salen como se dijeron: cuentan en el trinquete `SAID_AS_SAID` de
+  `base/tests/test_assistant_card_said_records.py`.
 - **Zona horaria**: la del hub (`base.business.business_zone`): día del número y horas del Historial.
 - **Millares**: los importes agrupan los millares también con cuatro cifras («1.234,56 €»; `formatMoney` de
   `@erplora/ui/components`, con `useGrouping: 'always'`, porque el CLDR del español espera a cinco: hub#655).

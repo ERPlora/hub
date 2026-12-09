@@ -7,7 +7,7 @@ dishes out among **stations** (grill, bar, desserts…), lets each station mark 
 pass **serve** them, and keeps a **history** of what was done.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:bcdbe1774799 -->
+<!-- from WORKBOOK.md sha256:08ba37d9f262 -->
 
 - The kitchen or floor **employee** (cook, waiter): marks dishes ready, recalls them, serves, marks a
   round rush and sends rounds from the till. Only changes states.
@@ -25,7 +25,11 @@ screens name it, never by its identifier: the ticket as the board titles its car
 its short number ("Ticket: Table 4 · #0012"), the dishes one by one by their name ("Dishes: Hamburguesa, Tortilla"), the station by its name ("Station: Plancha"), the product and the
 category by their name, the till's check by its title ("Check: Terraza 2") and each line of the round by its dish; the
 ticket type and its priority, in their words ("Takeaway", "Rush"). What whoever asks may not see, or what no longer
-exists, does not show.
+exists, does not show. A ticket or a station said in words is looked up as the action will look it up, and the card
+shows the one it finds, in full ("Ticket: Barra a mano · #0023" when "Barra" was said; "Station: Barra y cafés" when
+"barra" was said). If what was said fits several or none, no card comes up: the assistant hears which ones fit, or
+that it does not exist, and asks which one. The "yes" counts only for the one the card showed: if, before confirming,
+another fits better what was said, nothing is touched and the new card comes up.
 
 ## Adopted reference
 <!-- from WORKBOOK.md sha256:8cf070913be7 -->

@@ -5410,7 +5410,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   panel la devuelve tal cual con el «sí»; con él la tarjeta se vuelve a dibujar y, si la huella no coincide (o no
   viene), no corre nada y sale la tarjeta nueva (hub#1208; lo comprueba `base/tests/test_assistant_yes_for_its_card.py`).
   Una escritura que toma su registro por el nombre sin marcarlo ni comprobarlo no queda fijada: su tarjeta tiene que
-  leerlo (patrón de Demo, hub#1206); el «sí» a una escritura que la persona no puede hacer y un
+  leerlo (patrón de Demo, hub#1206). El trinquete `SAID_AS_SAID` de `base/tests/test_assistant_card_said_records.py`
+  cuenta, por app, los textos de una escritura que toman un registro por palabras (junto a su `<dato>_id`, el del id
+  del que dicen ser el nombre con `name_of`, o el que se llama como la entidad de la escritura junto a su `id`) y cuya
+  tarjeta aún dice las palabras: sin la marca `names(…, by=<ese texto>)` o, en los datos propios de la escritura, sin
+  un `check` con esa misma lectura; solo baja, y uno nuevo no entra (hub#3355); el «sí» a una escritura que la persona no puede hacer y un
   responsable puede aprobar responde `requires_elevation` para esa misma petición y, repetida con el pase, la corre
   con ese permiso más y gasta el pase en su transacción (`_assistant_approved` + `base.approval_spend`; si su rol propio
   dice «No», la herramienta no está en su catálogo y no corre ni con pase), y arma las
