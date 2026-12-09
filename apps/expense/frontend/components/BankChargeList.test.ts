@@ -91,6 +91,7 @@ describe('BankChargeList', () => {
     expect(s.params('expense.charge.list')).toEqual([
       { statement_id: 's9', search: 'pepe', sort: 'date', dir: 'desc', limit: 50, offset: 0 },
     ]);
+    expect(s.table().props('filters')).toEqual({ statement_id: 's9' });
   });
 
   it('keeps its filters and its search in the address, and a cleared state filter too', async () => {
@@ -100,10 +101,24 @@ describe('BankChargeList', () => {
     expect(s.router.currentRoute.value.query).toEqual({ status: 'matched' });
     s.table().vm.$emit('filtersChange', {});
     await flush();
-    expect(s.router.currentRoute.value.query).toEqual({ status: 'all' });
+    expect(s.router.currentRoute.value.query).toEqual({ status: '' });
     s.table().vm.$emit('update:search', ' amable ');
     await flush();
-    expect(s.router.currentRoute.value.query).toEqual({ status: 'all', search: 'amable' });
+    expect(s.router.currentRoute.value.query).toEqual({ status: '', search: 'amable' });
+
+    const reloaded = await setup(s.router.currentRoute.value.fullPath);
+    expect(reloaded.params('expense.charge.list')).toEqual([{ search: 'amable', sort: 'date', dir: 'desc', limit: 50, offset: 0 }]);
+    expect(reloaded.table().props('filters')).toEqual({});
+  });
+
+  it('stays on the page the person moved to, and comes back to it on a reload', async () => {
+    const s = await setup();
+    s.table().vm.$emit('pageChange', 2);
+    await flush();
+    expect(s.router.currentRoute.value.query).toEqual({ page: '3' });
+    expect(s.params('expense.charge.list')).toEqual([{ status: 'missing', sort: 'date', dir: 'desc', limit: 50, offset: 100 }]);
+    const reloaded = await setup('/expense/bank?page=3');
+    expect(reloaded.params('expense.charge.list')).toEqual([{ status: 'missing', sort: 'date', dir: 'desc', limit: 50, offset: 100 }]);
   });
 
   it('tells apart charges of one kind by who was paid', async () => {
