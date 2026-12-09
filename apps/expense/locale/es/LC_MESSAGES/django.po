@@ -377,10 +377,14 @@ msgid "Fill this in to confirm the expense."
 msgstr "Rellena esto para confirmar el gasto."
 
 #: services/confirmation.py:25
+msgid "Add at least one VAT line. If the invoice has no VAT, use 0%."
+msgstr "Añade al menos una línea de IVA. Si la factura no lleva IVA, pon 0 %."
+
+#: services/confirmation.py:26
 msgid "Some data are missing to confirm the expense."
 msgstr "Faltan datos para confirmar el gasto."
 
-#: services/confirmation.py:26
+#: services/confirmation.py:27
 #, python-format
 msgid ""
 "It may be a duplicate of %(others)s: discard it, or confirm it as another "

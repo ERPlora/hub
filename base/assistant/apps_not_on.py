@@ -39,9 +39,9 @@ DOES_IT = (
 SHARES = " «{name}» ({state}) shares its name: {summary}"
 ASK_WHICH = " If what they ask fits both, ask which one they mean before any tool, naming both with what each is for."
 TURN_ON = (
-    f" Off: offer to turn it on with `{tool_name(ENABLE)}`, whose card asks the person, then go on with what they"
-    " asked. Blocked: a paid app the business has no right to, bought on erplora.com. Creating: on in a moment. Failed:"
-    " it is tried again in Apps."
+    f" Off: in the answer that says so, turn it on with `{tool_name(ENABLE)}`: its card is where the person says yes,"
+    " never a question in your text; once it is on, go on with what they asked. Blocked: a paid app the business"
+    " has no right to, bought on erplora.com. Creating: on in a moment. Failed: it is tried again in Apps."
 )
 ASK_WHO_RUNS_IT = " Whoever runs the business turns it on in Apps."
 
