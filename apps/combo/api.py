@@ -11,7 +11,7 @@ from ninja import Query, Router
 from ninja.decorators import decorate_view
 
 from apps.combo import queries, services
-from apps.combo.schemas.choices import OptionBulkIn, OptionIn, OptionPatchIn, OptionReorderIn
+from apps.combo.schemas.choices import MenuRenewIn, OptionBulkIn, OptionIn, OptionPatchIn, OptionReorderIn
 from apps.combo.schemas.courses import GroupIn, GroupPatchIn, GroupReorderIn
 from apps.combo.schemas.images import ComboImageIn, ComboImageSuggestIn, ComboImageUploadIn
 from apps.combo.schemas.menus import ComboIn, ComboListIn, ComboPatchIn
@@ -79,6 +79,11 @@ async def combo_publish(request, data: ComboRefIn):
 @bind(router, "combo.combo.unpublish", "/combo/combos/unpublish")
 async def combo_unpublish(request, data: ComboRefIn):
     return await run_operation(request, services.publishing.unpublish, data)
+
+
+@bind(router, "combo.combo.renew", "/combo/combos/renew")
+async def combo_renew(request, data: MenuRenewIn):
+    return await run_operation(request, services.renew.renew_menu, data)
 
 
 @bind(router, "combo.qr.get", "/combo/qr", openapi_extra=QR_OPENAPI)

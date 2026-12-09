@@ -487,6 +487,7 @@ def test_the_card_says_the_product_of_inventory_it_finds_or_as_said_when_two_fit
 UNLESS = {
     **{(name, "combo"): {"id"} for name in CHECKED_BY_THE_MENU},
     ("combo.group.create", "combo"): {"combo_id"},
+    ("combo.combo.renew", "combo"): {"combo_id"},
     **{(name, "combo"): {"combo_id", "group_id"} for name in IN_A_COURSE},
     **{(name, "combo"): {"id", "combo_id"} for name in ("combo.group.delete", "combo.group.update")},
     **{(name, "combo"): {"id", "combo_id", "group_id"} for name in ("combo.option.delete", "combo.option.update")},
@@ -583,6 +584,7 @@ def test_the_yes_to_a_record_that_comes_by_its_id_runs_on_it_whatever_name_is_sa
 UNLESS_BY_ID = {
     **{(name, "id"): set() for name in CHECKED_BY_THE_MENU},
     ("combo.group.create", "combo_id"): set(),
+    ("combo.combo.renew", "combo_id"): set(),
     **{(name, "combo_id"): {"id"} for name in ("combo.group.delete", "combo.group.update")},
     **{(name, "id"): set() for name in ("combo.group.delete", "combo.group.update")},
     **{(name, "combo_id"): {"group_id"} for name in IN_A_COURSE},
