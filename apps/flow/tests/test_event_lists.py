@@ -220,24 +220,34 @@ def test_every_datum_an_event_brings_as_a_code_is_listed_by_its_app():
     assert {event: data for event, data in missing.items() if data} == {}
 
 
-@pytest.mark.parametrize(
-    ("event", "datum"),
-    [
-        ("sale.sale.completed", "payment_method_name"),
-        ("sale.order.fired", "channel"),
-        ("sale.order.fired", "priority"),
-        ("task.task.status_changed", "from"),
-        ("task.task.status_changed", "to"),
-        ("reservation.reservation.status_changed", "previous_status"),
-        ("inventory.stock.threshold_crossed", "crossing"),
-        ("cash_register.movement.added", "app"),
-        ("combo.option.deleted", "reason"),
-        ("invoice.invoice.issued", "source.type"),
-    ],
-)
+#: The codes the reader cannot tell by their name, read one by one from what the services record: kept under a name that
+#: is no field with choices, or written with a constant.
+BY_HAND = [
+    ("sale.sale.completed", "payment_method_name"),
+    ("sale.order.fired", "channel"),
+    ("sale.order.fired", "priority"),
+    ("task.task.status_changed", "from"),
+    ("task.task.status_changed", "to"),
+    ("reservation.reservation.status_changed", "previous_status"),
+    ("inventory.stock.threshold_crossed", "crossing"),
+    ("cash_register.movement.added", "app"),
+    ("combo.option.deleted", "reason"),
+    ("invoice.invoice.issued", "source.type"),
+]
+
+
+@pytest.mark.parametrize(("event", "datum"), BY_HAND)
 def test_a_code_that_goes_by_a_name_of_its_own_is_listed_too(event, datum):
-    """What the reader cannot tell for a code by its name: read one by one from what the services record."""
     assert event_choices(event).get(datum), (event, datum)
+
+
+def test_every_list_an_app_gives_is_one_this_net_would_miss_if_it_went():
+    """One that neither the reader nor ``BY_HAND`` knows could be taken out of its app with every test green."""
+    known = {event: set(data) for event, data in coded_data().items()}
+    for event, datum in BY_HAND:
+        known.setdefault(event, set()).add(datum)
+    unknown = {event: sorted(set(event_choices(event)) - known.get(event, set())) for event in queries.catalog._events_of(installed_apps())}
+    assert {event: data for event, data in unknown.items() if data} == {}, "add them to BY_HAND"
 
 
 def test_no_app_lists_a_datum_its_event_does_not_bring():
