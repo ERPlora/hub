@@ -16,7 +16,7 @@ Para qué: saber qué facturas faltan por subir comparando los cargos de la cuen
 ## Recorrido
 
 1. EXPENSE-F20 — el extracto entra con las columnas reconocidas y se ve cuántos cargos trae.
-2. EXPENSE-F22 — los cargos con su gasto quedan emparejados solos y esos gastos, pagados.
+2. EXPENSE-F22 — los cargos con un gasto seguro quedan emparejados solos y esos gastos, pagados; dos cobros iguales de una suscripción van cada uno con la factura de su día, y los que no se pueden distinguir se quedan sin factura.
 3. EXPENSE-F21 — la lista abre en los cargos sin factura, y en Extractos se ve el periodo subido.
 4. EXPENSE-F23 — la factura que faltaba se sube desde su cargo y aparece en Gastos «Leyendo».
 5. EXPENSE-F24 — la comisión y la nómina quedan como que no necesitan factura; una se deshace.
