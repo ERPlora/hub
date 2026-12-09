@@ -13,7 +13,7 @@ import ExpenseForm from '../components/ExpenseForm.vue';
 import ExpenseNotices from '../components/ExpenseNotices.vue';
 import ExpenseReviewComplete from '../components/ExpenseReviewComplete.vue';
 import ExpenseReadonly from '../components/ExpenseReadonly.vue';
-import { draftOf, inputOf, type ExpenseDraft } from '../lib/expenseDraft';
+import { draftOf, inputOf, unplacedErrors, type ExpenseDraft } from '../lib/expenseDraft';
 import { inputVat } from '../lib/inputVat';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
@@ -88,7 +88,13 @@ watch(() => props.id, () => {
 });
 
 function showFailure(error: unknown): void {
-  if (!Object.keys(fieldErrors(error)).length) toastError(error instanceof Error ? error.message : String(error));
+  const fields = fieldErrors(error);
+  if (!Object.keys(fields).length) {
+    toastError(error instanceof Error ? error.message : String(error));
+    return;
+  }
+  const unplaced = draft.value ? unplacedErrors(fields, draft.value) : Object.values(fields);
+  if (unplaced.length) toastError(unplaced.join(' '));
 }
 
 async function saveCurrent(): Promise<void> {
