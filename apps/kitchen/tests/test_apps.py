@@ -116,9 +116,15 @@ def test_every_new_ticket_has_a_device_notice_that_opens_the_kitchen_display():
     ]
 
 
-#: The reads that are no assistant tool: what names a station and a dish on the assistant's card (hub#671); the
-#: model reads the stations from their list and the dishes with their ticket.
-INTERNAL_READS = {"kitchen.station.get", "kitchen.item.get"}
+#: The reads that are no assistant tool: what names a station and a dish on the assistant's card (hub#671), the
+#: model reads the stations from their list and the dishes with their ticket; and the printers a station may name,
+#: which the station's dialog offers and which check the station's writes before their card (the model reads the
+#: printers from Printing).
+INTERNAL_READS = {"kitchen.station.get", "kitchen.item.get", "kitchen.station.printers"}
+#: The internal reads a screen calls.
+SCREEN_READS = {"kitchen.station.printers"}
+#: The writes that check their data before their card (``ai={"check": …}``): a station's printer is one the business has.
+CHECKED = {"kitchen.station.create": "kitchen.station.printers", "kitchen.station.update": "kitchen.station.printers"}
 #: The writes whose card orders its data (``ai={"summary": …}``): a ticket by hand says its dishes after where it goes.
 SUMMARIZED = {"kitchen.ticket.create"}
 #: The tools that do what their name does not say (``ai={"does": …}``): recalling a ticket takes it off the pass.
@@ -131,22 +137,24 @@ def test_every_operation_is_a_tool_of_the_assistant():
     from live.operations import AI, INTERNAL, MIN_ASKS, registry
 
     operations = [op for name, op in registry.items() if name.startswith("kitchen.")]
-    assert len(operations) == 32
+    assert len(operations) == 33
     assert {op.name for op in operations if op.ai is INTERNAL} == INTERNAL_READS
     for op in operations:
         if op.name in INTERNAL_READS:
-            assert (op.kind, op.expose_api) == ("query", False), op.name
+            assert (op.kind, op.expose_api) == ("query", op.name in SCREEN_READS), op.name
             continue
         assert isinstance(op.ai, dict) and op.ai.get("description"), op.name
         expected = {"description", "risk"} if op.kind == "command" else {"description"}
         expected |= {"summary"} if op.name in SUMMARIZED else set()
         expected |= {"does"} if op.name in DOES else set()
+        expected |= {"check"} if op.name in CHECKED else set()
         if isinstance(op.ai_spec(), AI):  # a tool says what a person types to ask for it (live.E020)
             expected |= {"asks"}
             said = {language: len(op.ai.get("asks", {}).get(language, ())) for language in ("en", "es")}
             assert min(said.values()) >= MIN_ASKS, (op.name, said)
         assert set(op.ai) == expected, op.name
         assert op.ai.get("does", ()) == DOES.get(op.name, ()), op.name
+        assert op.ai.get("check") == CHECKED.get(op.name), op.name
         if op.kind == "command":
             assert op.ai["risk"] in {"normal", "high"}, op.name
 
