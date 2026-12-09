@@ -44,6 +44,8 @@ ROUTES = {
     ("POST", "/expense/bank/charges/mark_not_needed", "expense.charge.mark_not_needed"),
     ("POST", "/expense/bank/charges/mark_needed", "expense.charge.mark_needed"),
     ("POST", "/expense/bank/charges/unmatch", "expense.charge.unmatch"),
+    ("GET", "/expense/bank/charges/candidates", "expense.charge.candidates"),
+    ("POST", "/expense/bank/charges/link", "expense.charge.link"),
     ("GET", "/expense/settings", "expense.settings.get"),
     ("POST", "/expense/settings/update", "expense.settings.update"),
 }

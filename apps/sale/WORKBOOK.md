@@ -927,8 +927,8 @@ Pasos:
    fiscal se entrega al cobrar.». Con descuento en la cuenta, la fila «Descuento» dice lo que quita (el
    mismo importe que el pie de la cuenta): con precios con IVA, las líneas menos el descuento dan el total.
 3. Pulsa la impresora de arriba: con **Impresión** y una impresora de tiques activa, la cuenta sale por
-   ella y se lee «Enviado a Barra.»; si no, sale por el diálogo de impresión del
-   dispositivo con la cuenta sola: el del navegador o, en la app instalada, su pantalla de impresión (el
+   ella, con el impuesto en una sola línea («IVA», «IGIC» o «IPSI»), y se lee «Enviado a Barra.»; si no, sale por
+   el diálogo de impresión del dispositivo con la cuenta sola: el del navegador o, en la app instalada, su pantalla de impresión (el
    diálogo del sistema, con la impresora o «Guardar como PDF»). Con «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique»
    apagado en **Impresión → Ajustes**, en un dispositivo sin impresora de tiques propia no hay impresora que pulsar:
    la ventana dice «Este dispositivo no imprime la cuenta ni el tique: se imprimen en la caja principal.».
@@ -1166,7 +1166,8 @@ Pasos:
    resto el domicilio. En una factura, bajo «Cliente», su NIF y su domicilio. Luego, el número que le
    dio Facturación en el cobro («Factura FACT-2026-000012», «Tique TICKET-2026-000031»; sin
    Facturación, o mientras su documento está pendiente, el número de la venta), fecha, líneas, una fila
-   de IVA por clave fiscal (un exento dice su causa: «Exento (E1)»), total, forma de pago (cobrada con
+   por clave fiscal con el nombre del impuesto que se cobró («IVA 10 %», «IGIC 7 %», «IPSI 4 %»; un exento
+   dice su causa: «Exento (E1)»), total, forma de pago (cobrada con
    varios medios, todos: «Efectivo + Tarjeta»), entregado, la propina si se cobró con ella y cambio, y
    el pie. Con **VeriFactu**, antes del pie va el QR fiscal: «QR tributario:» encima,
    «VERI*FACTU» debajo y «Escanéalo para cotejar este tique en la AEAT» («…esta factura…» si es una

@@ -24,7 +24,16 @@ from apps.expense.schemas import (
     SupplierPatchIn,
     SupplierRefIn,
 )
-from apps.expense.schemas.bank import ChargeListIn, ChargeRefIn, ChargeUploadIn, StatementImportIn, StatementListIn, StatementRefIn
+from apps.expense.schemas.bank import (
+    CandidatesIn,
+    ChargeLinkIn,
+    ChargeListIn,
+    ChargeRefIn,
+    ChargeUploadIn,
+    StatementImportIn,
+    StatementListIn,
+    StatementRefIn,
+)
 from base.api.files import MAX_FILE_BODY
 from base.request_body import accept_body_up_to
 
@@ -165,6 +174,16 @@ async def charge_mark_needed(request, data: ChargeRefIn):
 @bind(router, "expense.charge.unmatch", "/expense/bank/charges/unmatch")
 async def charge_unmatch(request, data: ChargeRefIn):
     return await run_operation(request, services.charges.unmatch, data)
+
+
+@bind(router, "expense.charge.candidates", "/expense/bank/charges/candidates")
+async def charge_candidates(request, params: Query[CandidatesIn]):
+    return await run_operation(request, queries.bank.candidates, params)
+
+
+@bind(router, "expense.charge.link", "/expense/bank/charges/link")
+async def charge_link(request, data: ChargeLinkIn):
+    return await run_operation(request, services.charges.link, data)
 
 
 @bind(router, "expense.settings.get", "/expense/settings")

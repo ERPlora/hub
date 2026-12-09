@@ -57,8 +57,8 @@ el contenido y el diseño se guardan por separado.
 ### Página web
 Aquí preparas y publicas la página web del negocio. Arriba ves si está en línea y en qué dirección, con **Guardar**,
 **Publicar**, **Desconectar** y **Compartir y QR**. Debajo, el editor (diseño, colores, fondo y cada sección) y la
-vista previa tal y como la verán tus clientes; en una tableta o un móvil, la pestaña **Editar / Vista previa** cambia
-entre los dos. Lo que cambias se guarda en un borrador, y tus clientes no lo ven hasta que pulsas **Publicar**.
+vista previa tal y como la verán tus clientes; cuando la pantalla no deja sitio para los dos (en una tableta, en un
+móvil o con el asistente abierto al lado), la pestaña **Editar / Vista previa** cambia entre los dos. Lo que cambias se guarda en un borrador, y tus clientes no lo ven hasta que pulsas **Publicar**.
 
 #### Detalle
 Arriba, el estado: «Tu página web aún no está en línea. Publícala para que tus clientes puedan verla.» (nunca
@@ -67,8 +67,9 @@ web está en línea en …» (con la dirección), y «Tienes cambios que aún no
 cambiado desde la última publicación. Al lado, **Guardar**, **Publicar**, **Desconectar** (solo en línea) y
 **Compartir y QR**, y si todo está guardado o no.
 
-Debajo, el editor y la vista previa. En un ordenador, uno al lado del otro; en una tableta o un móvil, una pestaña
-**Editar / Vista previa** cambia entre los dos.
+Debajo, el editor y la vista previa. En un ordenador, uno al lado del otro; cuando la pantalla no deja sitio para los
+dos (en una tableta, en un móvil o con el asistente abierto al lado), una pestaña **Editar / Vista previa** cambia
+entre los dos.
 
 - **Diseño**: cuatro tarjetas con un dibujo de cada plantilla en los colores de la paleta: **Clásica** (centrada y
   cálida: la foto de portada a todo el ancho bajo un velo, título con serifa sobre una raya del color secundario y
@@ -282,9 +283,10 @@ categoría, al final), hasta 200 elementos, con píldoras para saltar de categor
 su foto (la propia o la de la librería de imágenes; sin foto, un degradado con su inicial), su descripción y sus
 alérgenos por su nombre, en el idioma del visitante («Alérgenos: Gluten, Leche»); cada servicio, su duración. Precios, en la
 moneda del negocio (la de su país) con sus decimales; en un negocio de España: «15,00 €», «Desde 40,00 €», «20,00 € /
-hora» o «Gratis»; un precio variable no se muestra. Al publicar se guarda una copia, y la página la refresca al abrirse
-con los productos o servicios de ese momento; si el país del negocio cambia, la página y la vista previa salen ya en la
-nueva moneda, sin volver a publicar. Aviso `website.site.updated`.
+hora» o «Gratis»; un precio variable no se muestra. Un producto que se vende al peso o por medida dice a qué se refiere
+su precio, como la carta del QR de las mesas: «32,00 € / kg», «6,50 € / 100 g». Al publicar se guarda una copia, y la
+página la refresca al abrirse con los productos o servicios de ese momento; si el país del negocio cambia, la página y
+la vista previa salen ya en la nueva moneda, sin volver a publicar. Aviso `website.site.updated`.
 Si falla: sin Inventario ni Servicios activos, la nota «Activa Inventario o Servicios para mostrar aquí tus productos
 o servicios.»; si la fuente guardada es de una app que se ha apagado, «Inventario no está activa en este negocio: tu
 página no muestra el catálogo hasta que la actives o elijas otra fuente.» (o Servicios) y la página no lleva catálogo,
@@ -296,8 +298,8 @@ Estado: hecho (servidor, pantalla y e2e)
 Actor: propietario, administrador
 Pantalla: Página web
 Pasos:
-1. En un ordenador, la vista previa está al lado del editor; en una tableta o un móvil, pulsa la pestaña **Vista
-   previa** (**Editar** vuelve al editor).
+1. En un ordenador, la vista previa está al lado del editor; en una tableta, en un móvil o con el asistente abierto al
+   lado, pulsa la pestaña **Vista previa** (**Editar** vuelve al editor).
 2. **Ordenador** o **Móvil** cambia su ancho y **Recargar la vista previa** la vuelve a pedir; se recarga sola tras
    cada guardado.
 Entra: el borrador guardado.
@@ -636,7 +638,10 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   que costaba: las transacciones de un hub se cuentan por plan); la vista previa y el catálogo público, que son
   operaciones, la preguntan con `base.operations.business_currency`, y el catálogo se guarda un minuto en
   `website:catalog:{<slug>}:<versión>:<idioma>:<moneda>`; la copia publicada guarda el precio sin formato, en la
-  unidad menor de la moneda, y `render.price_label` lo divide entre `10 ** decimales` de esa moneda: si el país del
+  unidad menor de la moneda, con lo que es (`price_quantity` como texto y `pricing_unit`), y `render.price_label` lo
+  divide entre `10 ** decimales` de esa moneda y le pone la unidad con `base.business.per_unit_price`, el gemelo en el
+  servidor de `perUnitPrice` de Ventas que usa la carta del QR (una copia publicada sin esos dos campos se pinta por
+  unidad hasta volver a publicar; el catálogo que la página refresca al abrirse ya los trae): si el país del
   negocio cambia, la clave cambia y la página se repinta en la nueva sin volver a publicar; el día es el del negocio,
   `render.local_day` con la zona horaria del hub o la del despliegue si no tiene (`base.business.zone_of`): el horario resalta hoy, así que cada
   día tiene su página; la vista previa usa el mismo día, `queries.editor.business_day`): publicar cambia la versión y un
@@ -653,6 +658,12 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   `script-src 'self'`, sin `strict-dynamic` ni Trusted Types; `frame-ancestors 'none'` en la pública y `'self'` en la
   vista previa (que además lleva `X-Frame-Options: SAMEORIGIN` y `Cache-Control: no-store`). Con DEBUG, el servidor
   de Vite.
+- **El editor y la vista previa, lado a lado o con pestaña** (`WebsitePage.vue`): lo decide el ancho de la propia
+  pantalla (`@container` sobre el `ion-content` de `AppPage`), no el de la ventana. Con el asistente acoplado, una
+  ventana de ordenador deja a la pantalla el ancho de una tableta, y con `@media` la vista previa se quedaba en una
+  tira de unos 136 px con las palabras partidas (hub#2642). Lado a lado desde 910 px: los 440 del formulario, los 390
+  de un móvil para la vista previa y 80 de márgenes y separación. Lo mide `screens-text-fits.spec.ts`, también dentro
+  de la vista previa.
 - **Paquete público**: `frontend/website.ts` (entrada `website` de Vite): Bootstrap 5.3, su `collapse` (el menú de la
   barra, por atributos `data-bs-*`) y `apps/website/frontend/public/{site.css,mode.ts,catalog.ts,reviews.ts}`. El
   refresco del catálogo y el de las reseñas reconstruyen su bloque con `createElement`/`textContent`, nunca

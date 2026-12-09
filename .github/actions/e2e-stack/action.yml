@@ -7,6 +7,13 @@ description: >-
   the browser's system-ui and sans-serif, as on the Android tablets the Hub is made for. Each checkout gets the .env of
   a new one. The job's token only needs to read.
 
+inputs:
+  saas-read-key:
+    description: >-
+      The read-only deploy key of ERPlora/saas (the secret SAAS_READ_KEY), which a composite action cannot read by
+      itself. The SaaS is private: it is cloned over SSH with it, and the night's later fetch of ../saas uses it too.
+    required: true
+
 runs:
   using: composite
   steps:
@@ -34,12 +41,16 @@ runs:
           echo "$generic is drawn with $drawn"
           [ "$drawn" = Roboto ] || { echo "::error::fontconfig draws $generic with $drawn, not Roboto"; exit 1; }
         done
-    - name: The SaaS, the image library and Postgres beside the Hub
+    - name: The SaaS beside the Hub
+      shell: bash
+      env:
+        SSH_KEY: ${{ inputs.saas-read-key }}
+      run: bash .github/scripts/clone-repo.sh ERPlora/saas ../saas
+    - name: The image library and Postgres beside the Hub
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
-        bash .github/scripts/clone-repo.sh ERPlora/saas ../saas
         bash .github/scripts/clone-repo.sh ERPlora/blueprints ../blueprints img
         cp .env.example .env
         cp ../saas/.env.example ../saas/.env

@@ -14,10 +14,24 @@ export interface BankCharge {
   amount: number;
   status: ChargeStatus;
   expense: {
-    id: string; status: ExpenseStatus; supplier_name: string; number: string; issue_date: string | null; file_name: string;
+    id: string; status: ExpenseStatus; supplier_name: string; number: string; issue_date: string | null;
+    /** In cents: unlike the charge's amount when it was linked by hand. */
+    total: number;
+    file_name: string;
   } | null;
   statement_id: string;
   statement_name: string;
+}
+
+/** An expense a charge can be linked with by hand. */
+export interface LinkCandidate {
+  id: string;
+  status: ExpenseStatus;
+  supplier_name: string;
+  number: string;
+  issue_date: string | null;
+  total: number;
+  file_name: string;
 }
 
 export type StatementStatus = 'reading' | 'read' | 'not_read';
@@ -76,5 +90,7 @@ declare module '@erplora/ui/sdk' {
     'expense.charge.mark_not_needed': { input: { id: string }; output: BankCharge };
     'expense.charge.mark_needed': { input: { id: string }; output: BankCharge };
     'expense.charge.unmatch': { input: { id: string }; output: BankCharge };
+    'expense.charge.candidates': { input: { id: string; search?: string }; output: { rows: LinkCandidate[] } };
+    'expense.charge.link': { input: { id: string; expense_id: string }; output: BankCharge };
   }
 }

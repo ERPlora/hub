@@ -4,8 +4,8 @@
 // designs, the palette (with the owner's two colours over it, if changed) and the page mode, and one block per fixed section (the optional ones with «Show»). The draft
 // is saved by hand or two seconds after the last change (`website.site.save`), and the real preview beside it
 // reloads after each save, also one made elsewhere (`website.site.preview`, in a frame). «Publish» and «Take offline» ask first; «Share and
-// QR» gives the address and its QR. On a computer the form and the preview stand side by side; on a tablet or a
-// phone a segment switches between them. Squarespace's, Wix's and Shopify's editors, reduced to fixed sections.
+// QR» gives the address and its QR. Where the screen has room for both, the form and the preview stand side by side;
+// elsewhere a segment switches between them. Squarespace's, Wix's and Shopify's editors, reduced to fixed sections.
 import { ImageUpload, InlineFeedback, ShareDialog, useConfirm, useFormRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
@@ -861,12 +861,14 @@ function setHoursShown(shown: boolean): void {
 .we-preview {
   min-height: 70vh;
 }
-/* Tablet and phone: one of the two at a time. */
+/* One of the two at a time, unless the screen fits the form's 440 px, the preview's 390 px (a phone's) and the 80 px of
+   margins and gap. Measured on the screen's own box, not the window: with the assistant docked beside it, a computer's
+   window leaves a tablet's. */
 .we-grid--edit .we-preview,
 .we-grid--preview .we-form {
   display: none;
 }
-@media (min-width: 992px) {
+@container (min-width: 910px) {
   .we-switch {
     display: none;
   }
