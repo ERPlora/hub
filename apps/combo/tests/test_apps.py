@@ -82,6 +82,8 @@ HIGH_RISK = {
     "combo.group.delete",
     "combo.option.delete",
     "combo.option.drop_product",
+    # Changing the dishes for those of a photo removes choices and may change the closed price (COMBO-F20).
+    "combo.combo.renew",
 }
 #: The writes of the assistant whose record is the menu, said by its id or by its name: each one checks it with the
 #: menu's read before its card (hub#1217), so a name two menus fit or none has draws no card.

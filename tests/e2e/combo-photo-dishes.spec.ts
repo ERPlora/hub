@@ -1,6 +1,6 @@
 // The dishes of the menu of the day changed for those of a photo of today's blackboard: one card that says, course by
 // course, what comes in, what goes out and what stays, the choice marked «Siempre en el menú» among what stays; with
-// the yes the menu is left as the card said. The e2e's provider sees no image, so it asks for the tool with the dishes
+// CONFIRMAR typed, as for any write that removes choices or changes the price, the menu is left as the card said. The e2e's provider sees no image, so it asks for the tool with the dishes
 // a model would read (`E2E-ASK`); how the real model reads a photo is measured apart. What this file creates is named
 // «E2E Pizarra …» (SKU `E2E-PZ-…`) and goes away before and after; the apps it turns on are turned off again.
 // flow: COMBO-F20 COMBO-F19 BASE-F97
@@ -76,10 +76,13 @@ test('combo-photo-dishes — the dishes of a photo come in on one card that keep
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await expect(card(page)).toContainText(`Se queda: ${salad.name} (siempre en el menú)`);
+    await expect(card(page).locator('[data-testid="assistant-confirm-input"]')).toHaveCount(1);
     await untilStill(page);
     await capture(page, `hub-3210-photo-card-es-${vp.label}`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+  await card(page).locator('[data-testid="assistant-confirm-input"] input').fill('confirmar');
+  await expect(card(page).locator('[data-testid="assistant-confirm-submit"] button')).toBeEnabled();
   await decide(page, 'submit');
 
   type Detail = { price: number; groups: { name: string; options: { product_name: string; always_on_menu: boolean }[] }[] };

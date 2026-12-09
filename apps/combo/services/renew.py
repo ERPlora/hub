@@ -45,7 +45,7 @@ def _apply(ctx: OperationContext, change: renewal.CourseChange) -> None:
         "those courses the choices always on the menu stay; the others the photo leaves out go and its new ones come "
         "in. Courses not in the photo do not change. A dish refused as not in Inventory: search Inventory for a word of "
         "its name and use the product found before asking.",
-        "risk": "normal",
+        "risk": "high",
         "check": "combo.combo.renew_check",
         "summary": renewal.summary,
         "asks": {

@@ -701,8 +701,9 @@ Pasos:
    cada plato que sale en la foto, lo que entra, lo que sale y lo que se queda, y el precio nuevo si la foto trae otro.
    Se quedan las elecciones marcadas «Siempre en el menú» (COMBO-F19), aunque no salgan en la foto, y las que salen en
    ella y el plato ya ofrecía.
-3. Revisa la tarjeta y pulsa «Sí»: el menú queda así de una vez y el constructor lo enseña al momento en todos los
-   dispositivos; si está publicado, su página lo enseña al recargarla (COMBO-F17).
+3. Revisa la tarjeta, escribe CONFIRMAR (quita elecciones y puede cambiar el precio, como al quitar una elección o
+   cambiar el precio a mano) y pulsa «Ejecutar»: el menú queda así de una vez y el constructor lo enseña al momento en
+   todos los dispositivos; si está publicado, su página lo enseña al recargarla (COMBO-F17).
 Entra: el menú, los platos que salen en la foto con los productos de cada uno y, si la foto lo trae, el precio
 cerrado.
 Sale: el menú cambiado (avisa: elección nueva y elección quitada por cada una; menú cambiado si cambia el precio). Las

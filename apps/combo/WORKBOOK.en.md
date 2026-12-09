@@ -717,7 +717,7 @@ choice said by its product that fits several or none draws no card, as when chan
 Involved: COMBO-F06, COMBO-F12, COMBO-F15, COMBO-F20
 
 ### COMBO-F20 Change the dishes of the menu of the day with a photo
-<!-- from WORKBOOK.md sha256:2ae316cae4c6 -->
+<!-- from WORKBOOK.md sha256:4f0c4971b8da -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Assistant
@@ -728,8 +728,9 @@ Steps:
    for each course in the photo, what comes in, what goes out and what stays, and the new price if the photo shows
    another. The choices marked "Always on the menu" (COMBO-F19) stay, even if they are not in the photo, and so do the
    ones that are in it and the course already offered.
-3. Check the card and tap "Yes": the menu is changed at once and the builder shows it right away on every device; if
-   it is published, its page shows it when reloaded (COMBO-F17).
+3. Check the card, type CONFIRM (it removes choices and may change the price, as removing a choice or changing the
+   price by hand does) and tap "Run": the menu is changed at once and the builder shows it right away on every device;
+   if it is published, its page shows it when reloaded (COMBO-F17).
 In: the menu, the courses in the photo with the products of each and, if the photo shows it, the closed price.
 Out: the menu changed (notifies: choice new and choice removed for each one; menu changed if the price changes). The
 new choices go last in their course, in the photo's order and without supplement; the ones that stay keep their
