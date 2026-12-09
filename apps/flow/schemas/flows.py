@@ -48,7 +48,8 @@ class FlowRefIn(In):
 class FlowListIn(PageIn):
     search: Search | None = Field(
         None,
-        description="Text to look for in the name, the event that starts it or the actions it runs.",
+        description="Words of its name, or of the event that starts it or the actions it runs as the screens say them in "
+        "the person's language; their internal names find nothing.",
     )
     enabled: bool | None = Field(
         None,
