@@ -213,12 +213,13 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     lines = _priced(caller, data.lines, Order.Channel.DINE_IN)
     order = _saved(caller, lines, table_id=table.id)
     open_checks = [check.order_id for check in table.checks if check.order_id]
-    if open_checks:
-        writer = replace(caller, permissions=caller.permissions | CHECK_WRITES)
-        _accepted(writer, order, into_check(writer, order, lines, open_checks[0]), decided_by="")
-    elif current_settings().auto_accept:
-        writer = replace(caller, permissions=caller.permissions | SEAT_WRITES)
-        _accepted(writer, order, into_check(writer, order, lines, seated_by=""), decided_by="")
+    if open_checks or current_settings().auto_accept:
+        # Nobody of the staff seats the table, writes in its check nor sends its round: Tables and the kitchen name no
+        # waiter, never this page's own label.
+        writes = CHECK_WRITES if open_checks else SEAT_WRITES
+        writer = replace(caller, actor="", permissions=caller.permissions | writes)
+        check_id = into_check(writer, order, lines, open_checks[0] if open_checks else None)
+        _accepted(caller, order, check_id, decided_by="")
     return {"id": order.id, "status": order.status, "total": order.total}
 
 
@@ -256,13 +257,12 @@ def _id(value) -> str | None:
     return None if value is None else str(value)
 
 
-def into_check(ctx: OperationContext, order: Order, lines: list[OrderLine], check_id=None, *, seated_by=None):
+def into_check(ctx: OperationContext, order: Order, lines: list[OrderLine], check_id=None):
     """Puts ``lines`` of ``order`` into the table's check (opening it in Tables, as an online order's, when none is
-    given) at Sales' prices, and sends the check's round to the kitchen to eat in; the check's id. ``seated_by`` is who
-    Tables names as the table's waiter when it opens it, ``ctx``'s actor if not said."""
+    given) at Sales' prices, and sends the check's round to the kitchen to eat in; the check's id. ``ctx``'s actor is
+    who Tables names as the table's waiter when it opens it and who the kitchen names as the round's."""
     if check_id is None:
-        seater = ctx if seated_by is None else replace(ctx, actor=seated_by)
-        check_id = call(seater, "table.session.open", {"table_id": str(order.table_id), "source": "online"}).order_id
+        check_id = call(ctx, "table.session.open", {"table_id": str(order.table_id), "source": "online"}).order_id
     into_sale_check(ctx, check_id, lines, Order.Channel.DINE_IN)
     return check_id
 
