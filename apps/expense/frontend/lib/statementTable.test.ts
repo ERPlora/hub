@@ -177,3 +177,30 @@ describe('a Spanish bank account sheet', () => {
     expect(guessMapping(['Fecha', 'Observaciones', 'Importe'])).toEqual({ date: 0, description: 1, amount: 2 });
   });
 });
+
+/** A card's movements as the bank's Excel brings them: the card's own block above the header, the operation date as a
+ *  date cell (which the sheet reader writes as `2026-10-03`), the shop in the description, the kind of movement apart
+ *  and signed amounts, a refund positive. Every datum is made up. */
+const CARD_SHEET = {
+  headers: ['Listado de movimientos de tarjetas'],
+  rows: [
+    ...Array.from({ length: 15 }, (_, index) => (index === 2 ? ['Tarjeta', '0000 **** **** 0000'] : index === 4 ? ['Titular', 'EMPRESA DE PRUEBA SL'] : ['', ''])),
+    ['', ''],
+    ['FECHA DE OPERACIÓN', 'CONCEPTO', 'TIPO DE MOVIMIENTO', 'IMPORTE', 'DIVISA'],
+    ['2026-10-03', 'FERRETERIA EL CLAVO', 'COMPRA', '-23.5', 'EUR'],
+    ['2026-10-08', 'SUSCRIPCION DE PRUEBA SUB', 'COMPRA', '-180', 'EUR'],
+    ['2026-10-09', 'FERRETERIA EL CLAVO', 'DEVOLUCION', '23.5', 'EUR'],
+  ].map((values, index) => ({ line: index + 2, values })),
+};
+
+describe('a card sheet', () => {
+  it('finds its header under the card block and reads the shops as the charges', () => {
+    const statement = readStatement(CARD_SHEET);
+    expect(statement.headers[0]).toBe('FECHA DE OPERACIÓN');
+    expect(statement.mapping).toEqual({ date: 0, description: 1, amount: 3 });
+    expect(chargesOf(statement.rows, statement.mapping)).toEqual([
+      { date: '2026-10-03', description: 'FERRETERIA EL CLAVO', details: '', amount: 2350 },
+      { date: '2026-10-08', description: 'SUSCRIPCION DE PRUEBA SUB', details: '', amount: 18000 },
+    ]);
+  });
+});

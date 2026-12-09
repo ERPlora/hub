@@ -91,6 +91,7 @@ class ChargeExpenseOut(Schema):
     status: Status
     supplier_name: str
     number: str
+    issue_date: dt.date | None
     file_name: str
 
 

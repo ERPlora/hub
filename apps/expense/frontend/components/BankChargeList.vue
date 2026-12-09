@@ -111,7 +111,10 @@ const emptyHeading = computed(() => {
 });
 
 const amount = (value: number) => formatMoney(value, locale.value, money.value);
-const expenseName = (row: BankCharge) => [row.expense?.supplier_name, row.expense?.number].filter(Boolean).join(' ') || row.expense?.file_name;
+const expenseName = (row: BankCharge) => {
+  const name = [row.expense?.supplier_name, row.expense?.number].filter(Boolean).join(' ') || row.expense?.file_name;
+  return row.expense?.issue_date ? `${name} · ${formatDate(row.expense.issue_date, locale.value)}` : name;
+};
 
 /** Writes the search and the filters in the address, a cleared state filter as `all`. */
 async function changeQuery(values: DataTableFilters): Promise<void> {

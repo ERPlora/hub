@@ -13,7 +13,9 @@ export interface BankCharge {
   /** What went out of the account, in positive cents. */
   amount: number;
   status: ChargeStatus;
-  expense: { id: string; status: ExpenseStatus; supplier_name: string; number: string; file_name: string } | null;
+  expense: {
+    id: string; status: ExpenseStatus; supplier_name: string; number: string; issue_date: string | null; file_name: string;
+  } | null;
   statement_id: string;
   statement_name: string;
 }

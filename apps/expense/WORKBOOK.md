@@ -579,16 +579,20 @@ Estado: hecho
 Actor: el sistema
 Pantalla: ninguna (se ve en Extractos)
 Pasos:
-1. Al importar un extracto, y cada vez que un gasto se lee, se corrige, se confirma o se descarta, cada cargo sin
-   factura busca un gasto con el mismo importe y la fecha de emisión entre 90 días antes y 20 días después del cargo.
-2. Cuentan los gastos por revisar y los confirmados que no van ya con otro cargo; un gasto va con un solo cargo.
-3. Si hay varios, gana el que lleva el nombre del proveedor en el concepto, el beneficiario o las observaciones y,
-   después, el de fecha más cercana. Los
-   cargos se emparejan del más antiguo al más reciente.
-Entra: los cargos sin factura y los gastos.
+1. Al importar un extracto, y cada vez que un gasto se lee, se corrige, se confirma o se descarta, se vuelven a
+   calcular las parejas: cada cargo busca los gastos con el mismo importe y la fecha de emisión entre 90 días antes y 20
+   días después del cargo. Cuentan los gastos por revisar y los confirmados; un gasto va con un solo cargo.
+2. Un cargo con un solo gasto posible, que no es posible para otro cargo, se empareja con él.
+3. Si hay varios, solo se empareja el gasto del mismo día que el cargo (la fecha de emisión igual a la del cargo), uno con
+   uno; y si aun así quedan varios, el único cuyo proveedor nombra el concepto, el beneficiario o las observaciones.
+   Cada pareja hecha puede dejar a otro cargo sin dudas, y se vuelve a mirar.
+4. Si sigue habiendo varios, no se adivina: el cargo queda «Sin factura» y el gasto sin cargo, para que la persona suba
+   la factura desde el cargo (EXPENSE-F23).
+Entra: los cargos y los gastos; los cargos de una pareja que hizo la persona y las parejas rechazadas no cuentan.
 Sale: los cargos emparejados pasan a «Con factura»; Gastos avisa de cada uno (`expense.charge.updated`). Su gasto pasa a
 «Pagada» si aún no lo estaba, porque el cargo dice que el dinero ya salió (`expense.expense.paid`), y en su revisión sale
-la fecha y el concepto del cargo. Un gasto que se descarta suelta su cargo, que vuelve a buscar.
+la fecha y el concepto del cargo. Una pareja que ya no cumple la regla se suelta, y su gasto vuelve a «Pendiente» si fue
+ella quien lo marcó. Un gasto que se descarta suelta su cargo, que vuelve a buscar.
 Si falla: nada se empareja dos veces; un cargo que no casa sigue «Sin factura». Un gasto rechazado con «No es esta»
 (EXPENSE-F25) no vuelve a ese cargo.
 Implicados: EXPENSE-F20, EXPENSE-F25
@@ -602,8 +606,9 @@ Pasos:
 2. El documento entra en Gastos como en EXPENSE-F01, «Leyendo», y el cargo pasa a «Con factura» con ese gasto.
 3. Revisa y confirma el gasto como siempre (EXPENSE-F04).
 Entra: un cargo sin factura y el documento, de hasta 25 MB.
-Sale: el gasto «Leyendo» unido al cargo y «Pagada», como en EXPENSE-F22; Gastos avisa (`expense.expense.uploaded` y
-`expense.charge.updated`). Si el documento ya estaba subido, se une ese gasto.
+Sale: el gasto «Leyendo» unido al cargo y «Pagada», como en EXPENSE-F22; esta pareja la ha hecho la persona y el
+emparejamiento no la vuelve a calcular. Gastos avisa (`expense.expense.uploaded` y `expense.charge.updated`). Si el
+documento ya estaba subido, se une ese gasto.
 Si falla: lo mismo que EXPENSE-F01; si el documento es el de un gasto que ya va con otro cargo, «Esa factura ya va con
 otro cargo» y no se une.
 Implicados: EXPENSE-F01, EXPENSE-F04
@@ -851,7 +856,8 @@ cifras del negocio (Facturación).
 - Extractos: `BankStatement` (el nombre y el tipo del fichero, cuántos cargos traía y de qué fechas), `BankCharge`
   (fecha, concepto, importe en céntimos y positivo, `no_invoice_needed`, el gasto con el que casa, uno a uno, que se
   suelta solo al borrar el gasto, `marked_paid`, si fue el emparejamiento quien marcó ese gasto como pagado, y `details`,
-  el beneficiario y las observaciones; un cargo repetido se reconoce sin ellos, para no repetir los ya guardados) y `BankChargeRejection` (las parejas que la persona rechazó). El Excel y el CSV se
+  el beneficiario y las observaciones; un cargo repetido se reconoce sin ellos, para no repetir los ya guardados; y
+  `matched_by_hand`, si la pareja la hizo la persona al subir la factura desde el cargo) y `BankChargeRejection` (las parejas que la persona rechazó). El Excel y el CSV se
   leen en el navegador con `readTableFile` (`base/frontend/lib/table-file.ts`), que reconoce la fila de cabecera y las
   columnas por su nombre en español o en inglés; al servidor llegan solo los cargos. Un cargo repetido se cuenta por
   fecha, concepto e importe. El emparejamiento corre al importar y como reacción (`expense.charge.match`) a

@@ -14,6 +14,8 @@ from apps.expense.tests.conftest import CHAT, HUB_DB, QUOTA, PDF, as_system, mak
 pytestmark = HUB_DB
 
 DAY = dt.date(2026, 10, 15)
+SUBSCRIPTION = 18000
+SUBSCRIPTION_DAYS = [dt.date(2026, 10, 8), dt.date(2026, 10, 14), dt.date(2026, 10, 27), dt.date(2026, 11, 6)]
 
 
 def match() -> int:
@@ -49,7 +51,7 @@ def test_another_amount_never_matches():
     assert expense_of(charge) is None
 
 
-def test_an_expense_goes_with_one_charge_and_the_oldest_charge_takes_it():
+def test_an_expense_fitting_two_charges_goes_with_the_one_of_its_day():
     expense = make_expense(total=12100, issue_date=DAY)
     later = make_charge(date=DAY + dt.timedelta(days=2), amount=12100)
     earlier = make_charge(date=DAY, amount=12100)
@@ -57,20 +59,29 @@ def test_an_expense_goes_with_one_charge_and_the_oldest_charge_takes_it():
     assert (expense_of(earlier), expense_of(later)) == (expense.pk, None)
 
 
-def test_the_supplier_named_in_the_description_wins_a_tie():
-    make_expense(total=12100, issue_date=DAY, supplier_name="Makro")
-    named = make_expense(total=12100, issue_date=DAY - dt.timedelta(days=30), supplier_name="Iberdrola Clientes, S.A.U.")
+def test_among_expenses_of_the_same_amount_the_one_of_the_same_day_wins_before_the_name():
+    near = make_expense(total=12100, issue_date=DAY, supplier_name="Makro")
+    make_expense(total=12100, issue_date=DAY - dt.timedelta(days=30), supplier_name="Iberdrola Clientes, S.A.U.")
+    charge = make_charge(date=DAY, amount=12100, description="RECIBO IBERDROLA CLIENTES SAU")
+    match()
+    assert expense_of(charge) == near.pk
+
+
+def test_among_several_the_supplier_named_in_the_description_decides():
+    make_expense(total=12100, issue_date=DAY - dt.timedelta(days=3), supplier_name="Makro")
+    named = make_expense(total=12100, issue_date=DAY - dt.timedelta(days=3), supplier_name="Iberdrola Clientes, S.A.U.")
     charge = make_charge(date=DAY, amount=12100, description="RECIBO IBERDROLA CLIENTES SAU")
     match()
     assert expense_of(charge) == named.pk
 
 
-def test_without_a_name_the_nearest_date_wins_a_tie():
-    make_expense(total=12100, issue_date=DAY - dt.timedelta(days=40))
-    near = make_expense(total=12100, issue_date=DAY - dt.timedelta(days=3))
+def test_without_the_same_day_nor_a_name_nothing_is_guessed():
+    first = make_expense(total=12100, issue_date=DAY - dt.timedelta(days=40))
+    second = make_expense(total=12100, issue_date=DAY - dt.timedelta(days=3))
     charge = make_charge(date=DAY, amount=12100, description="TRANSFERENCIA")
-    match()
-    assert expense_of(charge) == near.pk
+    assert match() == 0
+    assert expense_of(charge) is None
+    assert not (hasattr(first, "bank_charge") or hasattr(second, "bank_charge"))
 
 
 def test_an_expense_being_read_never_matches_and_one_to_review_or_confirmed_does():
@@ -186,7 +197,54 @@ def test_an_expense_paid_by_its_charge_no_longer_counts_as_due_nor_payable(at):
 
 def test_the_supplier_named_in_the_details_wins_a_tie():
     make_expense(total=12100, issue_date=DAY, supplier_name="Makro")
-    named = make_expense(total=12100, issue_date=DAY - dt.timedelta(days=30), supplier_name="Iberdrola Clientes, S.A.U.")
+    named = make_expense(total=12100, issue_date=DAY, supplier_name="Iberdrola Clientes, S.A.U.")
     charge = make_charge(date=DAY, amount=12100, description="ADEUDO A SU CARGO", details="IBERDROLA CLIENTES SAU")
     match()
     assert expense_of(charge) == named.pk
+
+
+def test_two_charges_and_two_invoices_of_one_amount_on_other_days_are_left_for_the_person():
+    for day in (DAY - dt.timedelta(days=9), DAY - dt.timedelta(days=2)):
+        make_expense(total=SUBSCRIPTION, issue_date=day, supplier_name="Anthropic")
+    made = [make_charge(date=day, amount=SUBSCRIPTION, description="CLAUDE SUB") for day in (DAY - dt.timedelta(days=5), DAY)]
+    assert match() == 0
+    assert [expense_of(charge) for charge in made] == [None, None]
+
+
+
+@pytest.mark.parametrize("order", [[0, 1, 2, 3], [3, 1, 0, 2], [2, 0, 3, 1]])
+def test_a_subscription_charged_several_times_pairs_each_charge_with_the_invoice_of_its_day(order):
+    invoices = {SUBSCRIPTION_DAYS[i]: make_expense(total=SUBSCRIPTION, issue_date=SUBSCRIPTION_DAYS[i]) for i in order}
+    made = {SUBSCRIPTION_DAYS[i]: make_charge(date=SUBSCRIPTION_DAYS[i], amount=SUBSCRIPTION, description="CLAUDE SUB") for i in reversed(order)}
+    match()
+    assert {day: expense_of(charge) for day, charge in made.items()} == {day: invoice.pk for day, invoice in invoices.items()}
+
+
+def test_recalculating_untangles_pairs_crossed_before_and_keeps_them_paid():
+    from apps.expense.models import Expense
+
+    first, second = (make_expense(total=SUBSCRIPTION, issue_date=day, paid=True) for day in SUBSCRIPTION_DAYS[:2])
+    crossed_one = make_charge(date=SUBSCRIPTION_DAYS[0], amount=SUBSCRIPTION, expense=second, marked_paid=True)
+    crossed_two = make_charge(date=SUBSCRIPTION_DAYS[1], amount=SUBSCRIPTION, expense=first, marked_paid=True)
+    match()
+    assert (expense_of(crossed_one), expense_of(crossed_two)) == (first.pk, second.pk)
+    assert set(Expense.objects.values_list("paid", flat=True)) == {True}
+
+
+def test_the_invoice_of_the_charge_s_day_takes_it_and_the_one_left_goes_back_to_pending():
+    from apps.expense.models import Expense
+
+    far = make_expense(total=SUBSCRIPTION, issue_date=DAY - dt.timedelta(days=20), paid=True)
+    charge = make_charge(date=DAY, amount=SUBSCRIPTION, expense=far, marked_paid=True)
+    near = make_expense(total=SUBSCRIPTION, issue_date=DAY)
+    match()
+    assert expense_of(charge) == near.pk
+    assert (Expense.objects.get(pk=near.pk).paid, Expense.objects.get(pk=far.pk).paid) == (True, False)
+
+
+def test_a_pair_a_person_made_is_never_recalculated():
+    far = make_expense(total=SUBSCRIPTION, issue_date=DAY - dt.timedelta(days=20))
+    charge = make_charge(date=DAY, amount=SUBSCRIPTION, expense=far, matched_by_hand=True)
+    make_expense(total=SUBSCRIPTION, issue_date=DAY)
+    match()
+    assert expense_of(charge) == far.pk

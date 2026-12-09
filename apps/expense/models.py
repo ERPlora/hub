@@ -209,6 +209,8 @@ class BankCharge(UUIDModel):
     )
     #: Whether matching this charge is what marked its expense as paid: letting go of it then takes the payment back.
     marked_paid = models.BooleanField(_("marked paid"), default=False, db_default=False)
+    #: A person tied this charge's expense (uploading its invoice from the charge): matching never pairs it again.
+    matched_by_hand = models.BooleanField(_("matched by hand"), default=False, db_default=False)
     created_at = models.DateTimeField(_("created at"), auto_now_add=True)
 
     class Meta:

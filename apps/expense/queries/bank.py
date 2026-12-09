@@ -95,6 +95,7 @@ def _expense_of(expense) -> dict:
         "status": expense.status,
         "supplier_name": expense.supplier_name,
         "number": expense.number,
+        "issue_date": expense.issue_date,
         "file_name": expense.file_name,
     }
 

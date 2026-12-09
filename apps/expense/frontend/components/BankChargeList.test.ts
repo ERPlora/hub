@@ -16,7 +16,7 @@ function charge(fields: Partial<BankCharge> = {}): BankCharge {
 
 const MATCHED = charge({
   id: 'c2', status: 'matched',
-  expense: { id: 'e1', status: 'to_review', supplier_name: 'Iberdrola', number: 'F-12', file_name: 'bill.pdf' },
+  expense: { id: 'e1', status: 'to_review', supplier_name: 'Iberdrola', number: 'F-12', file_name: 'bill.pdf', issue_date: '2026-10-01' },
 });
 const NOT_NEEDED = charge({ id: 'c3', status: 'not_needed', description: 'COMISION', amount: 900 });
 const page = (rows: BankCharge[]) => ({ rows, total: rows.length, limit: 50, offset: 0 });
@@ -38,7 +38,7 @@ describe('BankChargeList', () => {
     expect(columnHeaders(s.wrapper)).toEqual(['Description', 'Date', 'Amount', 'Status', 'Invoice', 'Statement']);
     expect(s.wrapper.text()).toContain('RECIBO IBERDROLA');
     expect(s.wrapper.text()).toContain('No invoice');
-    expect(s.wrapper.text()).toContain('Iberdrola F-12');
+    expect(s.wrapper.text()).toContain('Iberdrola F-12 · 10/1/2026');
   });
 
   it('offers each charge what its state allows, as icon buttons', async () => {

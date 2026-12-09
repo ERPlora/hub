@@ -604,29 +604,33 @@ If it fails: "The charges could not be loaded" with the reason and "Retry".
 Involved: EXPENSE-F20, EXPENSE-F23, EXPENSE-F24, EXPENSE-F25
 
 ### EXPENSE-F22 Match the charges with the expenses
-<!-- from WORKBOOK.md sha256:419512c19760 -->
+<!-- from WORKBOOK.md sha256:c77c829856db -->
 Status: done
 Actor: the system
 Screen: none (it shows in Statements)
 Steps:
-1. When a statement is imported, and each time an expense is read, corrected, confirmed or discarded,
-   each charge without invoice looks for an expense with the same amount and the issue date between 90
-   days before and 20 days after the charge.
-2. The expenses to review and the confirmed ones that do not go with another charge already count; an
-   expense goes with one charge only.
-3. If there are several, the one with the supplier's name in the description, the payee or the remarks wins and,
-   after it, the one with the nearest date. The charges are matched from the oldest to the newest.
-In: the charges without invoice and the expenses.
+1. When a statement is imported, and each time an expense is read, corrected, confirmed or discarded, the pairs are
+   worked out again: each charge looks for the expenses with the same amount and the issue date between 90 days
+   before and 20 days after the charge. The expenses to review and the confirmed ones count; an expense goes with one
+   charge only.
+2. A charge with a single possible expense, which is possible for no other charge, is matched with it.
+3. If there are several, only the expense of the same day as the charge (the issue date equal to the charge's) is
+   matched, one to one; and if several are still left, the only one whose supplier the description, the payee or the
+   remarks name. Each pair made may leave another charge without doubt, and it is looked at again.
+4. If there are still several, nothing is guessed: the charge stays "No invoice" and the expense without charge, for
+   the person to upload the invoice from the charge (EXPENSE-F23).
+In: the charges and the expenses; the charges of a pair the person made and the rejected pairs do not count.
 Out: the charges matched become "With invoice"; Expenses announces each one (`expense.charge.updated`).
 Their expense becomes "Paid" if it was not yet, because the charge says the money went out already
-(`expense.expense.paid`), and its review shows the charge's date and description. An expense discarded lets go of its
+(`expense.expense.paid`), and its review shows the charge's date and description. A pair that no longer meets the rule
+is let go, and its expense goes back to "Pending" if the pair was what marked it. An expense discarded lets go of its
 charge, which looks again.
 If it fails: nothing is matched twice; a charge that does not match stays "No invoice". An expense
 rejected with "Not this one" (EXPENSE-F25) never goes back to that charge.
 Involved: EXPENSE-F20, EXPENSE-F25
 
 ### EXPENSE-F23 Upload the invoice of a charge
-<!-- from WORKBOOK.md sha256:937cd9c30a7e -->
+<!-- from WORKBOOK.md sha256:7473f3fb03b1 -->
 Status: done
 Actor: owner, administrator
 Screen: Statements
@@ -636,8 +640,9 @@ Steps:
    that expense.
 3. Review and confirm the expense as always (EXPENSE-F04).
 In: a charge without invoice and the document, of up to 25 MB.
-Out: the expense "Reading" tied to the charge and "Paid", as in EXPENSE-F22; Expenses announces it
-(`expense.expense.uploaded` and `expense.charge.updated`). If the document was uploaded already, that expense is tied.
+Out: the expense "Reading" tied to the charge and "Paid", as in EXPENSE-F22; this pair is the person's and matching never
+works it out again. Expenses announces it (`expense.expense.uploaded` and `expense.charge.updated`). If the document was
+uploaded already, that expense is tied.
 If it fails: the same as EXPENSE-F01; if the document is that of an expense that already goes with
 another charge, "That invoice already goes with another charge" and it is not tied.
 Involved: EXPENSE-F01, EXPENSE-F04
