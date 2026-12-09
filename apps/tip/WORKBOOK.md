@@ -495,7 +495,9 @@ Pasos:
 5. «Por pagar», lo que se debe al equipo a día de hoy, sin periodo: arriba, «Pendiente de pagar», y una línea por
    persona con lo que se le ha pagado y lo que queda por pagarle, y «Pagar» si le queda algo. Lo pendiente sale
    negativo si declaró más de lo que le tocaba, y «Pendiente de pagar» no lo resta.
-6. «Exportar» baja en CSV las líneas que se ven, con los importes como números.
+6. «Exportar» baja en CSV las líneas que se ven, con los importes como números, en un fichero que se llama en el idioma
+   de quien lo baja, por la vista y los días: «propinas-por-persona-2026-11-19_2026-11-25.csv», «propinas-por-turno-…»
+   o «propinas-por-pagar-2026-11-25.csv» («tips-by-person-…», «tips-by-shift-…» o «tips-due-…» en inglés).
 Entra: las propinas, las jornadas fichadas y lo pendiente de pagar (TIP-F12).
 Sale: nada; enseña. Una propina anotada, ajustada o anulada, una jornada fichada o corregida, un día aprobado o reabierto,
 una regla del reparto o un pago cambian el informe solos.

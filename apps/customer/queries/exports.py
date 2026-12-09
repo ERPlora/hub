@@ -4,6 +4,7 @@ import csv
 import io
 from decimal import Decimal
 
+from django.utils.translation import pgettext
 from live.context import OperationContext
 from live.operations import AI, operation
 
@@ -62,7 +63,7 @@ def export_customers(ctx: OperationContext, params: CustomerExportIn) -> dict:
         writer.writerow([_cell(values[column]) for column in columns])
         count += 1
     return {
-        "filename": "customers.csv",
+        "filename": f"{pgettext('file name', 'customers')}.csv",
         "content_type": "text/csv",
         "rows": count,
         "csv": buffer.getvalue(),

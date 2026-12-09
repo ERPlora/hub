@@ -206,6 +206,21 @@ def test_whoever_may_read_the_list_but_not_its_own_export_downloads_the_common_o
     assert export(with_export, operation="inventory.product.list", columns=PRODUCTS).filename == "inventario-productos.csv"
 
 
+@HUB_DB
+def test_every_file_a_list_s_own_export_writes_is_named_in_the_language_of_whoever_downloads_it():
+    # With the Hub in Spanish, Clientes, Registros and Aprobaciones downloaded «customers.csv», «attendance.csv» and
+    # «approvals.csv»: the common download hands on the name its own export writes.
+    def names(language: str) -> dict[str, str]:
+        return {
+            own: export(admin(language), operation=listed, format=file_format, columns=[{"key": "id", "label": "Id"}]).filename
+            for (listed, file_format), own in list_export.own_exports().items()
+        }
+
+    english, spanish = names("en"), names("es")
+    assert [own for own in english if english[own] == spanish[own]] == []
+    assert (spanish["customer.customer.export"], english["customer.customer.export"]) == ("clientes.csv", "customers.csv")
+
+
 def test_every_own_export_an_app_declares_is_a_read_of_a_list_it_downloads():
     declared = list_export.own_exports()
     assert declared[("inventory.product.list", "csv")] == "inventory.product.export"
