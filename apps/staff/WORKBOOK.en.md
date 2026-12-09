@@ -127,17 +127,15 @@ people hold it). **+** opens **New** (**Role name, Description, Color**); a row 
 role is also **retired** (it stops being offered) or turned active again.
 
 ### Time Off
-<!-- from WORKBOOK.md sha256:9d0e7b01e035 -->
+<!-- from WORKBOOK.md sha256:5b0f71086c06 -->
 Above the table, **Today’s time off**: who is away today, with the type and, if it is only part of the
 day, its hours. Below, the table with a search by name and columns **Member, Type, From, To,
 Status**, with filters by member, type, status and dates. Row actions: **Approve**, **Reject** and
 **Cancel**, where they apply. **+** opens the form: **Member** (only for whoever manages time off; the
 employee asks for it for themselves), **Type** (Vacation, Sick leave, Personal, Training or Other),
 **From, To, Full day** (if it is turned off, **From (time)** and **To (time)**) and **Reason**. The reason
-and the notes are only seen by whoever has the permission and by the person themselves: whoever can only see those
-of their own time off (the employee) lands on **My time off**, their time off with its **Reason**, and in **All** sees
-the team's without reason. Tapping a time off opens it, read-only, with its reason, its notes and who approved it:
-their own, and any for whoever has the permission.
+and the notes are only seen by whoever has the permission and by the person themselves: the employee lands on **My
+time off**, their own with their reason, and a time off opens with its reason and its notes.
 
 ### Schedules
 <!-- from WORKBOOK.md sha256:af328a2d3801 -->

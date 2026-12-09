@@ -134,10 +134,8 @@ miembro, tipo, estado y fechas. Acciones de fila: **Aprobar**, **Rechazar** y **
 valen. **+** abre el formulario: **Miembro** (solo para quien gestiona ausencias; el empleado la pide
 para sí), **Tipo** (Vacaciones, Baja por enfermedad, Asuntos propios, Formación u Otros), **Desde,
 Hasta, Día completo** (si se apaga, **Desde (hora)** y **Hasta (hora)**) y **Motivo**. El motivo y las
-notas solo los ven quien tiene permiso y la propia persona: quien solo puede ver los de sus ausencias (el empleado)
-entra en **Mis ausencias**, sus ausencias con su **Motivo**, y en **Todas** ve las del equipo sin motivo. Tocar una
-ausencia la abre, solo de lectura, con su motivo, sus notas y quién la aprobó: las propias, y cualquiera para quien
-tiene permiso.
+notas solo los ven quien tiene permiso y la propia persona: el empleado entra en **Mis ausencias**, las suyas con su
+motivo, y una ausencia se abre con su motivo y sus notas.
 
 ### Horarios
 Selector **Miembro** y la tabla de sus horarios: **Horario, Por defecto, Desde, Hasta, Activo,
