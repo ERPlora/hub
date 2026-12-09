@@ -1141,6 +1141,7 @@
       "combo__option__reorder": "Reordenar las opciones de un menú",
       "combo__option__update": "Cambiar una opción de un menú",
       "combo__public__menu": "Leer la página pública de los menús",
+      "combo__qr__get": "Leer el código QR de la página de los menús",
       "customer__activity__add": "Apuntar algo en un cliente",
       "customer__activity__list": "Leer la actividad de un cliente",
       "customer__consent__grant": "Apuntar el consentimiento de un cliente",

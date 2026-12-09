@@ -141,7 +141,7 @@ test('WEBSITE-F09: «Share and QR» gives the address to copy and its QR as PNG 
     expect((await download).suggestedFilename()).toBe(name);
   }
   await threeShots(page, 'F09', () => page.getByTestId('website-share-qr'));
-  await page.getByTestId('website-share-close').click();
+  await page.getByTestId('share-dialog-close').click();
   await expect(page.getByTestId('website-share-qr')).toBeHidden();
 });
 

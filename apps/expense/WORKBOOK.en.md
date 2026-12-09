@@ -74,7 +74,7 @@ or a due date, its expense. The expenses by month, the latest to review and the 
 that opens the list with all of them.
 
 ### Expenses
-<!-- from WORKBOOK.md sha256:c6013ae9e06c -->
+<!-- from WORKBOOK.md sha256:a12c8b08b932 -->
 The list of what was received, newest first: Supplier, Register, Number, Date, Base, VAT, Total, Status
 ("Reading", "To review" or "Confirmed") and Payment ("Paid" or "Pending", with its due date); Supplier,
 Number, Date, Total, Status and Payment sort the whole list when their header is tapped; while a
@@ -87,15 +87,18 @@ receipt), category, payment, supplier and "No invoice data". Icon buttons to **u
 images) and to **take a photo**. On a computer, files can also be dragged and dropped anywhere on the screen: while they are
 dragged, the whole screen darkens as behind a window and a card in the middle shows an icon, "Drop your invoices and
 receipts here" and the formats; on a phone or a tablet there is no dragging. With no expenses, the list invites to drop them or to use the upload button. An expense that may be a duplicate carries the mark "Possible
-duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review.
+duplicate", and one whose reading found no invoice datum, "No invoice data". Tapping a row opens the review;
+after uploading a single document, its review opens by itself.
 
 ### Expense review
-<!-- from WORKBOOK.md sha256:41209b5c4621 -->
+<!-- from WORKBOOK.md sha256:9321c6fbdc3b -->
 The document on one side and the form on the other (on a phone, the document folded on top). Fields:
 Kind ("Invoice" or "Receipt"), Supplier (name and tax ID), Number, Date, one row per VAT rate (Base,
 Rate and VAT), Withholding (rate and amount), Total, Category, Payment ("Paid" or "Pending" and Due
 date). With VAT rows, the total is worked out by the program: the sum of bases and VAT less the
-withholding. If the reading could not be done, the reason shows on top and the form stays empty to
+withholding. While the
+document is being read, it is already in view and the data show in grey with "This expense is still being
+read"; when the reading ends, the form fills in by itself, without reloading. If the reading could not be done, the reason shows on top and the form stays empty to
 fill in by hand. If it may be a duplicate, the warning shows on top with the expenses it matches.
 Actions: "Confirm", "Discard" (only unconfirmed), "Mark as paid", "Read again" (if the assistant did not
 answer or the messages ran out) and opening the document.
@@ -125,12 +128,12 @@ Each document is named `<date> <supplier> <number>` and carries "Open the expens
 only seen and downloaded: renaming, moving or deleting them is done from the expense.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:9acf2640b0ce -->
+<!-- from WORKBOOK.md sha256:a3ea9ac7b834 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" in the list, the suppliers and Settings; on the Dashboard, each figure, the chart and each list are painted in grey until they arrive, and on changing the period the previous one's figures never show; in the review, the document and the form are painted as they arrive. |
-| Reading | The expense shows in the list with "Reading" and updates by itself, without reloading, when the reading ends. |
+| Reading | The expense shows in the list with "Reading" and updates by itself, without reloading, when the reading ends. In the review, the document is in view and the data show in grey until it ends; then the form fills in by itself. |
 | Empty | In a period without expenses, "No expenses in this period"; in "All dates", "No expenses yet"; both with upload and take a photo. With a search or a filter, "No results". On the Dashboard, the figures of a period with nothing show zeros; without confirmed expenses, the categories and the suppliers say "No confirmed expenses in this period"; without due dates, "No upcoming due dates", and with nothing to review, "Nothing left to review". |
 | Error | "The expenses could not be loaded" with the reason and "Retry"; a failure never shows as an empty list. On the Dashboard, "The balance could not be loaded" with the reason and "Retry"; the figure or the block that could not be loaded says so with "Retry", without covering the others. In Settings, "The settings could not be loaded" with the reason and "Retry". |
 | Reading not done | The reason, in view in the review: the month's assistant messages are used up, the document could not be read, it is too large to read or the assistant did not answer. The expense stays "To review" to fill in by hand. |
@@ -164,7 +167,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F19 | Remind of the expenses to pay | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
-<!-- from WORKBOOK.md sha256:5cb0228d8a63 -->
+<!-- from WORKBOOK.md sha256:512d08c7e1c0 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expenses
@@ -174,31 +177,36 @@ Steps:
    window or Escape is pressed, nothing is uploaded.
 2. The list moves to "All dates", with no search or filters, because a document not read yet has no
    date, and each file shows at once on top as an expense "Reading".
-3. The reading goes on apart (EXPENSE-F03): the person can keep working or upload more.
+3. With a single file, as soon as it is uploaded its review opens (EXPENSE-F04): the document in view and
+   the data in grey while it is read, which fill in by themselves when the reading ends. With several, they
+   stay in the list and each one is reviewed from it.
+4. The reading goes on apart (EXPENSE-F03): the person can keep working or upload more.
 In: the files, up to 25 MB each.
 Out: one expense "Reading" per file, with the document kept as it is; Expenses announces each one
 (`expense.expense.uploaded`). A file identical to one already uploaded (the same content, whatever its
-name) makes no other expense and spends no reading: the one that exists is shown. Two different files
-with the same name are two expenses.
+name) makes no other expense and spends no reading: "That file was already uploaded" and, if it was the
+only one, the expense that exists opens; in a batch, the notice carries "Open expense". Two different
+files with the same name are two expenses.
 If it fails: a file over 25 MB, "That file weighs more than 25 MB"; with no space left in the plan,
 "There is no space left for that file", with the plan's space; in both cases nothing of that file is
-kept and the others go on.
-Involved: EXPENSE-F03, EXPENSE-F05, BASE-F40
+kept and the others go on. If it was the only one, no review opens: the failure stays in the list with
+"Retry".
+Involved: EXPENSE-F03, EXPENSE-F04, EXPENSE-F05, BASE-F40
 
 ### EXPENSE-F02 Take a photo of an invoice or a receipt
-<!-- from WORKBOOK.md sha256:f9fb17c7bc46 -->
+<!-- from WORKBOOK.md sha256:780fa9657325 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expenses
 Steps:
 1. In **Expenses**, on the tablet or the phone, tap the camera button: the device's camera opens.
-2. Take the photo and accept it: it uploads as in EXPENSE-F01 and stays "Reading".
-3. Repeat for the next document or go back to the list.
+2. Take the photo and accept it: it uploads as in EXPENSE-F01 and its review opens while it is read.
+3. For the next document, go back to the list and repeat.
 In: the photo, as the device takes it.
 Out: the same as EXPENSE-F01. The photo is kept as it is; to be read it is sent smaller.
 If it fails: the same as EXPENSE-F01; without camera permission, the device says so and a photo
 already taken can be picked.
-Involved: EXPENSE-F01, EXPENSE-F03
+Involved: EXPENSE-F01, EXPENSE-F03, EXPENSE-F04
 
 ### EXPENSE-F03 Read the document and propose its data
 <!-- from WORKBOOK.md sha256:ec9169303f82 -->
@@ -230,12 +238,14 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:612bec41721e -->
+<!-- from WORKBOOK.md sha256:6340d889a13d -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
-1. In **Expenses**, tap an expense "To review": it opens with the document beside the form.
+1. In **Expenses**, tap an expense "To review": it opens with the document beside the form. After
+   uploading a single document it opens by itself (EXPENSE-F01), and the form fills in as soon as the
+   reading ends.
 2. Check what was proposed against the document and correct what is needed.
 3. Tap "Confirm". The expense gets its register number, the next of the year, and counts in the
    balance from that moment.
@@ -248,7 +258,7 @@ If it fails: a missing datum shows under its field and nothing is confirmed. The
 and the total (or the VAT rows) are always needed; for an invoice, also the supplier's tax ID, the
 number and at least one VAT row. If it may be a duplicate, the warning of EXPENSE-F05 shows. An
 expense still being read: "This expense is still being read".
-Involved: EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
+Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decide on a possible duplicate
 <!-- from WORKBOOK.md sha256:ea1da37e40ca -->

@@ -9,16 +9,17 @@ import { useExpenseUploads } from './useExpenseUploads';
 async function setup() {
   const source = ref<ExpenseRow[]>([]);
   const opened: string[] = [];
+  const reviewed: string[] = [];
   const Host = defineComponent({
     setup() {
-      const uploads = useExpenseUploads(source, (id) => opened.push(id));
+      const uploads = useExpenseUploads(source, { open: (id) => opened.push(id), review: (id) => reviewed.push(id) });
       return { uploads, rows: computed(() => uploads.rows.value), progress: computed(() => uploads.progress.value) };
     },
     data: () => ({ files: [new File(['%PDF-1.4'], 'bill.pdf', { type: 'application/pdf' })] }),
     template: '<button data-testid="send" @click="uploads.upload(files)">Send</button><span data-testid="rows">{{ rows.map(row => row.file_name).join() }}</span><span data-testid="progress">{{ progress?.done }}/{{ progress?.total }}</span>',
   });
   const mounted = await mountExpense(Host);
-  return { mounted, source, opened };
+  return { mounted, source, opened, reviewed };
 }
 
 describe('useExpenseUploads', () => {
@@ -97,5 +98,32 @@ describe('useExpenseUploads', () => {
     expect(waiting.map(({ name }) => name)).toEqual(['first.pdf', 'second.pdf']);
     waiting[1].resolve(Response.json({ expense: expenseDetail({ id: 'e2', status: 'reading' }), existing: false }));
     await Promise.all([first, second]);
+  });
+
+  it('opens the review of a single file as soon as the server has kept it', async () => {
+    const { mounted, opened, reviewed } = await setup();
+    mounted.answer(200, { expense: expenseDetail({ id: 'e9', status: 'reading' }), existing: false });
+    await mounted.wrapper.get('[data-testid="send"]').trigger('click');
+    await flush();
+    expect(reviewed).toEqual(['e9']);
+    expect(opened).toEqual([]);
+  });
+
+  it('leaves several files uploaded together in the list, each one to be reviewed from it', async () => {
+    const { mounted, reviewed } = await setup();
+    mounted.answer(200, { expense: expenseDetail({ status: 'reading' }), existing: false });
+    await mounted.wrapper.vm.uploads.upload([new File(['%PDF-1.4'], 'one.pdf'), new File(['%PDF-2.0'], 'two.pdf')]);
+    await flush();
+    expect(mounted.sent().filter((call) => call.path === '/api/expense/expenses/upload')).toHaveLength(2);
+    expect(reviewed).toEqual([]);
+  });
+
+  it('opens no review when the single file could not be uploaded', async () => {
+    const { mounted, reviewed } = await setup();
+    mounted.answer(422, { error: { code: 'base.file_too_large', message: 'Too large' } });
+    await mounted.wrapper.get('[data-testid="send"]').trigger('click');
+    await flush();
+    expect(reviewed).toEqual([]);
+    expect(mounted.wrapper.vm.uploads.failures.value).toHaveLength(1);
   });
 });

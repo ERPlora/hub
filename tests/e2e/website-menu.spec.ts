@@ -145,7 +145,7 @@ test(`${KEY}: «Share and QR» gives the catalog's own address and QR, to print 
     await capture(page, `${KEY}-SHARE-${size.name}`);
   }
   await page.setViewportSize(WIDE);
-  await page.getByTestId('website-share-close').click();
+  await page.getByTestId('share-dialog-close').click();
 });
 
 test(`${KEY}: on the business's own domain both photos load, its own and the library's`, async ({ browser }) => {
