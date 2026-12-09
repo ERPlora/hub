@@ -1805,6 +1805,7 @@
       "production_total": "Producción total",
       "statement": "Extracto del banco",
       "statement_id": "Extracto del banco",
+      "document_currency": "Moneda del documento",
       "missing": "Cargos sin factura",
       "missing_amount": "Importe de los cargos sin factura",
       "statements": "Extractos del banco",
