@@ -7,9 +7,10 @@ import pytest
 from live.errors import Conflict, InvalidPayload, PermissionDenied
 
 from apps.combo.models import ChoiceOption, Combo
+from apps.flow.tests.test_api import post
 from base.tenancy.context import use_hub
 
-from .conftest import B, HUB_DB, ctx_for, events, make_combo, make_group, make_option, make_product, run
+from .conftest import A, B, HUB_DB, ctx_for, events, make_combo, make_group, make_option, make_product, run
 
 pytestmark = HUB_DB
 
@@ -160,3 +161,15 @@ def test_changing_the_dishes_in_business_b_leaves_business_a_s_menu_as_it_was(hu
         assert offered(theirs) == {"Starters": [("GAZ", 0, True, False)]}
 
     assert offered(menu) == before
+
+
+def test_an_integration_changes_the_dishes_through_the_api(client, make_user):
+    menu = today()
+    client.force_login(make_user("boss", host=A.key, role="hub_admin"))
+
+    answer = post(client, "/combo/combos/renew", {"combo_id": str(menu.id), "courses": [
+        {"group": "Mains", "products": ["Beef steak"]},
+    ]})
+
+    assert answer.status_code == 200
+    assert [option["product_name"] for option in answer.json()["groups"][1]["options"]] == ["Beef steak"]
