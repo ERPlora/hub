@@ -9,7 +9,7 @@ from django.utils import translation
 
 from base.models.locations import DEFAULT_LOCATION_LABEL, Location
 from base.tenancy.tests.business import HUB_DB, in_business_a
-from base.text_search import contains_text, shown_text
+from base.text_search import contains_text, plain_text, shown_text
 
 __all__ = ["in_business_a"]
 
@@ -72,6 +72,13 @@ def test_a_text_shown_otherwise_reads_in_the_language_active_when_it_is_built():
         shown = shown_text("name", [(Q(name="Shop"), DEFAULT_LOCATION_LABEL)])
     rows = Location.objects.filter(name="Shop").annotate(shown=shown)
     assert list(rows.values_list("shown", flat=True)) == ["Principal"]
+
+
+def test_a_plain_text_is_compared_as_the_database_searches_it():
+    """What is searched outside the database ignores case and accents as ``contains_text`` does, and runs of spaces."""
+    assert plain_text("  Crustáceos ") == "crustaceos"
+    assert plain_text("Se CONFIRMA  una cita") == plain_text("se confirmá una cita") == "se confirma una cita"
+    assert plain_text("Ñandú") == "nandu"
 
 
 def test_no_substring_search_of_the_hub_distinguishes_accents():

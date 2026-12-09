@@ -44,13 +44,19 @@ NOT_KEPT = _("The document could not be kept. Try again in a moment.")
     ai=INTERNAL,
 )
 def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
+    expense, existing = receive(ctx, data)
+    return {"expense": detail(expense), "existing": existing}
+
+
+def receive(ctx: OperationContext, data: ExpenseUploadIn) -> tuple[Expense, bool]:
+    """The expense of the document ``data`` brings, made «Reading» now, or the one it already is (``True``)."""
     with translation.override(ctx.language):
         raw = decoded(data.content_base64)
         refuse_too_large(raw)
         fingerprint = hashlib.sha256(raw).hexdigest()
         existing = Expense.objects.filter(file_sha256=fingerprint).first()
         if existing is not None:
-            return {"expense": detail(existing), "existing": True}
+            return existing, True
         refuse_past_the_plans_space(ctx, storages["hub_files"], len(raw))
     content_type, extension = documents.sniff(raw, data.name)
     expense = Expense(file_name=data.name, file_type=content_type, file_size=len(raw), file_sha256=fingerprint)
@@ -62,13 +68,14 @@ def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
             expense.save(force_insert=True)
     except IntegrityError:
         # The same file uploaded at the same moment by another request: theirs is the expense.
-        return {"expense": detail(Expense.objects.get(file_sha256=fingerprint)), "existing": True}
-    _keep(ctx, expense.file_key, raw)
+        return Expense.objects.get(file_sha256=fingerprint), True
+    keep(ctx, expense.file_key, raw)
     record_event(ctx, events.EXPENSE_UPLOADED, {"id": str(expense.pk)})
-    return {"expense": detail(expense), "existing": False}
+    return expense, False
 
 
-def _keep(ctx: OperationContext, key: str, raw: bytes) -> None:
+def keep(ctx: OperationContext, key: str, raw: bytes) -> None:
+    """Keeps ``raw`` at ``key`` of the business's file store; a store that fails says the document was not kept."""
     try:
         storages["hub_files"].save(_stored(ctx, key), ContentFile(raw))
     except STORE_ERRORS:
@@ -102,7 +109,7 @@ def discard(ctx: OperationContext, data: ExpenseRefIn) -> dict:
             raise Conflict(str(ALREADY_CONFIRMED), code="expense.already_confirmed")
     key, expense_id = expense.file_key, expense.pk
     expense.delete()
-    on_commit(lambda: _forget(ctx, key))
+    on_commit(lambda: forget(ctx, key))
     record_event(ctx, events.EXPENSE_DISCARDED, {"id": str(expense_id)})
     return {"id": expense_id}
 
@@ -111,9 +118,10 @@ def _stored(ctx: OperationContext, key: str) -> str:
     return f"{hub_prefix(hub_id(ctx.scope))}/{key}"
 
 
-def _forget(ctx: OperationContext, key: str) -> None:
+def forget(ctx: OperationContext, key: str) -> None:
+    """Deletes the file at ``key``, after the COMMIT that let go of it."""
     try:
         storages["hub_files"].delete(_stored(ctx, key))
     except STORE_ERRORS:
-        # The expense is gone; a document left behind only takes space, and support can clear it.
-        logger.exception("expense: the document %s could not be deleted", key)
+        # Its record is gone; a file left behind only takes space, and support can clear it.
+        logger.exception("expense: the file %s could not be deleted", key)

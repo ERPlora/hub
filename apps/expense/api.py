@@ -24,6 +24,7 @@ from apps.expense.schemas import (
     SupplierPatchIn,
     SupplierRefIn,
 )
+from apps.expense.schemas.bank import ChargeListIn, ChargeRefIn, ChargeUploadIn, StatementImportIn, StatementListIn, StatementRefIn
 from base.api.files import MAX_FILE_BODY
 from base.request_body import accept_body_up_to
 
@@ -117,6 +118,53 @@ async def balance_breakdown(request, params: Query[BalanceIn]):
 @bind(router, "expense.folder.list", "/expense/folder")
 async def folder_list(request, params: Query[FolderIn]):
     return await run_operation(request, queries.folder.folder_list, params)
+
+
+@bind(router, "expense.charge.list", "/expense/bank/charges")
+async def charge_list(request, params: Query[ChargeListIn]):
+    return await run_operation(request, queries.bank.charge_list, params)
+
+
+@bind(router, "expense.statement.list", "/expense/bank/statements")
+async def statement_list(request, params: Query[StatementListIn]):
+    return await run_operation(request, queries.bank.statement_list, params)
+
+
+@bind(router, "expense.statement.import", "/expense/bank/statements/import")
+async def statement_import(request, data: StatementImportIn):
+    return await run_operation(request, services.statements.import_statement, data)
+
+
+@bind(router, "expense.statement.upload", "/expense/bank/statements/upload")
+@decorate_view(accept_body_up_to(MAX_FILE_BODY))
+async def statement_upload(request, data: ExpenseUploadIn):
+    return await run_operation(request, services.statement_reading.upload, data)
+
+
+@bind(router, "expense.statement.delete", "/expense/bank/statements/delete")
+async def statement_delete(request, data: StatementRefIn):
+    return await run_operation(request, services.statements.delete_statement, data)
+
+
+@bind(router, "expense.charge.upload_invoice", "/expense/bank/charges/upload_invoice")
+@decorate_view(accept_body_up_to(MAX_FILE_BODY))
+async def charge_upload_invoice(request, data: ChargeUploadIn):
+    return await run_operation(request, services.charges.upload_invoice, data)
+
+
+@bind(router, "expense.charge.mark_not_needed", "/expense/bank/charges/mark_not_needed")
+async def charge_mark_not_needed(request, data: ChargeRefIn):
+    return await run_operation(request, services.charges.mark_not_needed, data)
+
+
+@bind(router, "expense.charge.mark_needed", "/expense/bank/charges/mark_needed")
+async def charge_mark_needed(request, data: ChargeRefIn):
+    return await run_operation(request, services.charges.mark_needed, data)
+
+
+@bind(router, "expense.charge.unmatch", "/expense/bank/charges/unmatch")
+async def charge_unmatch(request, data: ChargeRefIn):
+    return await run_operation(request, services.charges.unmatch, data)
 
 
 @bind(router, "expense.settings.get", "/expense/settings")

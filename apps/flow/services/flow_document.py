@@ -1,4 +1,4 @@
-"""The document on an automation: what its trigger writes on the row, what the list's search looks in,
+"""The document on an automation: what its trigger writes on the row, what the staff's admin search looks in,
 when a schedule or a date starts it next, and the refusals, by field, of what this business does not
 have, of a date that has passed and of what its app fixes on one built from a recipe (FLOW-F36)."""
 
@@ -29,7 +29,8 @@ RECIPE_FIXED_CODE = "flow.recipe_fixed"
 
 
 def refresh_search_text(flow: Flow) -> None:
-    """What the list's search looks in: the name, the event and the operations of its steps."""
+    """What the staff's admin search looks in: the name, the event and the operations of its steps, by their internal
+    names. The list searches the words its screens say instead (``queries/search.py``)."""
     parts = [flow.name, flow.trigger_event, *document.required_grants(flow.steps)]
     flow.search_text = " ".join(part for part in parts if part)
 
