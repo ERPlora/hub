@@ -1,7 +1,9 @@
 """The form the assistant fills when it reads a received invoice or receipt, and what the Hub keeps of its answer.
 
 The model only proposes: every datum is checked here one at a time, amounts in euros become cents, and a datum that
-does not hold is left empty for the person to fill, without losing the others.
+does not hold is left empty for the person to fill, without losing the others. The total printed is what was paid: a
+single VAT line that does not add up to it takes its base from it, and an invoice that says no VAT gets one line at
+0 % built from it.
 """
 
 import datetime as dt
@@ -37,7 +39,7 @@ TOOL = {
             "issue_date": {**_DAY, "description": "The issue date, YYYY-MM-DD."},
             "vat_breakdown": {
                 "type": "array",
-                "description": "One row per VAT rate: its taxable base, its rate in percent and its VAT.",
+                "description": "One row per VAT rate: its taxable base, without its VAT; its rate in percent; and its VAT.",
                 "items": {
                     "type": "object",
                     "properties": {"base": _EUROS, "rate": {"type": "number"}, "tax": _EUROS},
@@ -76,9 +78,18 @@ def parsed(arguments: str) -> Proposal | None:
     if not isinstance(said, dict):
         return None
     clean = {field: reader(said.get(field)) for field, reader in _READERS.items()}
-    if not said.get("vat_breakdown"):
-        clean["vat_breakdown"] = _without_vat(clean)
+    clean["vat_breakdown"] = _fitted(clean) if said.get("vat_breakdown") else _without_vat(clean)
     return _holding({field: value for field, value in clean.items() if value is not None})
+
+
+def _fitted(clean: dict) -> list[dict] | None:
+    """The VAT lines, the base of a single one that does not add up to the total read worked out from it, as a total
+    with its VAT included read as the base would count that VAT twice."""
+    lines, total = clean["vat_breakdown"], clean["total"]
+    if total is None or not lines or len(lines) != 1:
+        return lines
+    base = total + (clean["withholding_amount"] or 0) - lines[0]["tax"]
+    return [{**lines[0], "base": base}] if base >= 0 else lines
 
 
 def _without_vat(clean: dict) -> list[dict] | None:
@@ -123,8 +134,9 @@ def _day(value: Any) -> dt.date | None:
         return None
 
 
-def _flag(value: Any) -> bool | None:
-    return value if isinstance(value, bool) else None
+def _paid(value: Any) -> bool | None:
+    """Only a document that says it is paid says something about the payment: one that does not leaves it as it is."""
+    return True if value is True else None
 
 
 def _lines(value: Any) -> list[dict] | None:
@@ -151,6 +163,6 @@ _READERS = {
     "withholding_amount": _cents,
     "total": _cents,
     "category": _text,
-    "paid": _flag,
+    "paid": _paid,
     "due_date": _day,
 }

@@ -5,6 +5,7 @@ import csv
 import io
 
 import pytest
+from django.utils import translation
 from live.errors import PermissionDenied
 
 from apps.customer.models import CustomerGroup, CustomerTag
@@ -39,6 +40,12 @@ def test_the_export_is_every_matching_card_not_a_page():
         120,
     )
     assert rows[0]["name"] == "Customer 000"
+
+
+def test_the_file_is_named_in_the_language_of_whoever_exports_it():
+    with translation.override("es"):
+        result, _ = exported()
+    assert result.filename == "clientes.csv"
 
 
 def test_the_export_columns_follow_the_import_and_add_the_figures():

@@ -38,7 +38,7 @@ defineProps<{
       :logo="logoUrl || undefined"
       :paper-title="$t('chat.page.title')"
       :alt="$t('chat.page.qrAlt')"
-      file-name="chat-qr.png"
+      :file-name="`${$t('chat.page.qrFile')}.png`"
       testid="chat-page"
       sheet-testid="chat-qr-sheet"
     />

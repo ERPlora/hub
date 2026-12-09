@@ -365,13 +365,14 @@ Pasos:
 1. En «Registros», elige el mes (y, si es responsable, la persona y el estado).
 2. Pulsa **Descargar** en la barra de la tabla y elige **CSV** (Excel y PDF son los de toda lista); mientras tanto
    el botón da vueltas.
-3. Se descarga «attendance-2026-10.csv» con una línea por jornada del filtro, todas, no solo las que
-   caben en la pantalla, en el idioma de quien lo exporta: fecha, persona, entrada, salida, minutos de
-   pausa, minutos trabajados, estado («Abierta», «Cerrada» o «Por revisar») y si la entrada y la salida
-   fueron dentro del radio («Sí» o «No»; en blanco si no se registró la ubicación).
+3. Se descarga «control-horario-2026-10.csv» («attendance-2026-10.csv» en inglés) con una línea por jornada del
+   filtro, todas, no solo las que caben en la pantalla, en el idioma de quien lo exporta: fecha, persona, entrada,
+   salida, minutos de pausa, minutos trabajados, estado («Abierta», «Cerrada» o «Por revisar») y si la entrada y la
+   salida fueron dentro del radio («Sí» o «No»; en blanco si no se registró la ubicación).
 4. El fichero se abre con los acentos bien en una hoja de cálculo.
 5. Pedido al asistente («Sácame en un fichero los fichajes de todo el equipo de este mes»), bajo su respuesta sale
-   «Descargar attendance-2026-11.csv», el mismo fichero que da el botón; el asistente no pega las jornadas en el chat.
+   «Descargar control-horario-2026-11.csv», el mismo fichero que da el botón; el asistente no pega las jornadas en el
+   chat.
 Entra: las jornadas del filtro (ATTENDANCE-F06, ATTENDANCE-F07).
 Sale: el fichero descargado en el dispositivo; nada se guarda en el Hub.
 Si falla: un mes sin jornadas descarga solo la cabecera; si la descarga falla, un aviso lo dice y se puede volver a

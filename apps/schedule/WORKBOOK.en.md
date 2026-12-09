@@ -386,7 +386,7 @@ If it fails: nothing to fail; the zone always comes from the server.
 Involved: none
 
 ### SCHEDULE-F10 Ask whether the business is open at a moment
-<!-- from WORKBOOK.md sha256:05aa662a2725 -->
+<!-- from WORKBOOK.md sha256:e8deaef56cf7 -->
 Status: done (assistant and API)
 Actor: assistant, API
 Screen: none
@@ -399,8 +399,10 @@ Steps:
 In: only the moment; the hours are read by this business's server, never sent by whoever asks.
 Out: nothing saved. `is_open`, `code` (`exception_closed`, `exception_hours`, `open_interval`,
 `closed_today`, `overnight_open`, `outside_hours` or `no_hours`), `source` (`special_day`, `override`,
-`weekly` or `none`), `rule_id`, the intervals that explain it, `timezone`, `today`, `current_time` and, if
-there is one, `reason` (the name of the special day or the reason of the change that won). Order: special
+`weekly` or `none`), `rule_id`, every interval of that day under the rule that decided, not only the one
+running now (a day of 13:00–16:30 and 20:00–23:30 closes at 23:30; with `overnight_open`, the interval of
+the day before that is still running), `timezone`, `today`, `current_time` and, if there is one, `reason`
+(the name of the special day or the reason of the change that won). Order: special
 day of the exact date, yearly special day of the same day and month, temporary change covering the date,
 week, nothing. It is open from the opening and stops being so right at the closing (at 18:00 sharp it is
 already closed). The early hours of an interval that ran past midnight the day before count as open

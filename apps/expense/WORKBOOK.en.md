@@ -247,7 +247,7 @@ already taken can be picked.
 Involved: EXPENSE-F01, EXPENSE-F03, EXPENSE-F04
 
 ### EXPENSE-F03 Read the document and propose its data
-<!-- from WORKBOOK.md sha256:41afce81f821 -->
+<!-- from WORKBOOK.md sha256:b7102ee06444 -->
 Status: done
 Actor: the system
 Screen: none (the result is seen in Expenses and in the review)
@@ -258,7 +258,10 @@ Steps:
    withholding, total, category and payment.
 3. The Hub keeps what was read as a proposal, works out the total from the VAT rows, leaves the
    expense "To review" and checks whether it may be a duplicate (EXPENSE-F05). The list and the review
-   that are open update by themselves.
+   that are open update by themselves. The total printed is what was paid: if the document brings a single VAT
+   row that does not add up to it (a base read with the VAT inside), that row's base is the total less its VAT,
+   plus the withholding. A document that does not say it is paid does not change the payment: an expense already
+   "Paid" (uploaded from a bank charge, for instance) stays so.
 In: the document kept in EXPENSE-F01; one assistant message of the plan.
 Out: the expense "To review" with the data proposed; Expenses announces it (`expense.expense.read`). A
 datum the reading could not read, or that does not hold (a date that does not exist, a VAT rate outside

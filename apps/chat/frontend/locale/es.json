@@ -21,7 +21,8 @@
       "open": "Abierta",
       "closed": "Cerrada",
       "scan": "Escanea para escribirnos",
-      "qrAlt": "Código QR de la página del chat"
+      "qrAlt": "Código QR de la página del chat",
+      "qrFile": "qr-chat"
     },
     "website": {
       "title": "Botón del chat en la web",
