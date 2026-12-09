@@ -3,12 +3,15 @@
 from live.live_registry import live
 
 from apps.expense.events import (
+    BANK_EVENTS,
     EXPENSE_CONFIRMED,
     EXPENSE_DISCARDED,
     EXPENSE_EVENTS,
     EXPENSE_PAID,
     EXPENSE_READ,
     EXPENSE_UPDATED,
+    STATEMENT_DELETED,
+    STATEMENT_IMPORTED,
     SUPPLIER_EVENTS,
     SUPPLIER_UPDATED,
 )
@@ -26,3 +29,6 @@ live("expense.supplier.get", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, *SUPPLIER_E
 live("expense.balance.summary", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENSE_PAID, *INVOICE_EVENTS])
 live("expense.balance.breakdown", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED, EXPENSE_PAID, *INVOICE_EVENTS])
 live("expense.folder.list", on=[EXPENSE_CONFIRMED, EXPENSE_UPDATED])
+# A charge shows the supplier and the number of its expense, read or corrected later.
+live("expense.charge.list", on=[*BANK_EVENTS, EXPENSE_READ, EXPENSE_UPDATED, EXPENSE_CONFIRMED, EXPENSE_DISCARDED])
+live("expense.statement.list", on=[STATEMENT_IMPORTED, STATEMENT_DELETED])

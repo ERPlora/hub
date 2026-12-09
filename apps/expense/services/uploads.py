@@ -44,13 +44,19 @@ NOT_KEPT = _("The document could not be kept. Try again in a moment.")
     ai=INTERNAL,
 )
 def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
+    expense, existing = receive(ctx, data)
+    return {"expense": detail(expense), "existing": existing}
+
+
+def receive(ctx: OperationContext, data: ExpenseUploadIn) -> tuple[Expense, bool]:
+    """The expense of the document ``data`` brings, made «Reading» now, or the one it already is (``True``)."""
     with translation.override(ctx.language):
         raw = decoded(data.content_base64)
         refuse_too_large(raw)
         fingerprint = hashlib.sha256(raw).hexdigest()
         existing = Expense.objects.filter(file_sha256=fingerprint).first()
         if existing is not None:
-            return {"expense": detail(existing), "existing": True}
+            return existing, True
         refuse_past_the_plans_space(ctx, storages["hub_files"], len(raw))
     content_type, extension = documents.sniff(raw, data.name)
     expense = Expense(file_name=data.name, file_type=content_type, file_size=len(raw), file_sha256=fingerprint)
@@ -62,10 +68,10 @@ def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
             expense.save(force_insert=True)
     except IntegrityError:
         # The same file uploaded at the same moment by another request: theirs is the expense.
-        return {"expense": detail(Expense.objects.get(file_sha256=fingerprint)), "existing": True}
+        return Expense.objects.get(file_sha256=fingerprint), True
     _keep(ctx, expense.file_key, raw)
     record_event(ctx, events.EXPENSE_UPLOADED, {"id": str(expense.pk)})
-    return {"expense": detail(expense), "existing": False}
+    return expense, False
 
 
 def _keep(ctx: OperationContext, key: str, raw: bytes) -> None:

@@ -3738,5 +3738,37 @@
   "expense.folder.list": {
     "method": "get",
     "path": "/api/expense/folder"
+  },
+  "expense.charge.list": {
+    "method": "get",
+    "path": "/api/expense/bank/charges"
+  },
+  "expense.statement.list": {
+    "method": "get",
+    "path": "/api/expense/bank/statements"
+  },
+  "expense.statement.import": {
+    "method": "post",
+    "path": "/api/expense/bank/statements/import"
+  },
+  "expense.statement.delete": {
+    "method": "post",
+    "path": "/api/expense/bank/statements/delete"
+  },
+  "expense.charge.upload_invoice": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/upload_invoice"
+  },
+  "expense.charge.mark_not_needed": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/mark_not_needed"
+  },
+  "expense.charge.mark_needed": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/mark_needed"
+  },
+  "expense.charge.unmatch": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/unmatch"
   }
 }

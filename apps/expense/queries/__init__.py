@@ -7,4 +7,5 @@ from . import (
     scheduled_pending as scheduled_pending,
     balance as balance,
     folder as folder,
+    bank as bank,
 )

@@ -400,3 +400,79 @@ msgstr "Este gasto ya está confirmado: corrígelo en su lugar."
 #: services/uploads.py:33
 msgid "The document could not be kept. Try again in a moment."
 msgstr "No se pudo guardar el documento. Vuelve a intentarlo en un momento."
+
+#: apps.py
+msgid "Bank"
+msgstr "Banco"
+
+#: apps.py
+msgid "View the bank charges and statements"
+msgstr "Ver los cargos del banco y los extractos"
+
+#: apps.py
+msgid "Upload and delete bank statements and justify their charges"
+msgstr "Subir y borrar extractos y justificar los cargos del banco"
+
+#: models.py
+msgid "charges read"
+msgstr "cargos leídos"
+
+#: models.py
+msgid "period from"
+msgstr "periodo desde"
+
+#: models.py
+msgid "period to"
+msgstr "periodo hasta"
+
+#: models.py
+msgid "bank statement"
+msgstr "extracto del banco"
+
+#: models.py
+msgid "bank statements"
+msgstr "extractos del banco"
+
+#: models.py
+msgid "date"
+msgstr "fecha"
+
+#: models.py
+msgid "description"
+msgstr "concepto"
+
+#: models.py
+msgid "amount"
+msgstr "importe"
+
+#: models.py
+msgid "no invoice needed"
+msgstr "no necesita factura"
+
+#: models.py
+msgid "bank charge"
+msgstr "cargo del banco"
+
+#: models.py
+msgid "bank charges"
+msgstr "cargos del banco"
+
+#: models.py
+msgid "rejected match"
+msgstr "pareja rechazada"
+
+#: models.py
+msgid "rejected matches"
+msgstr "parejas rechazadas"
+
+#: queries/bank.py
+msgid "This charge no longer exists."
+msgstr "Este cargo ya no existe."
+
+#: queries/bank.py
+msgid "This statement no longer exists."
+msgstr "Este extracto ya no existe."
+
+#: services/charges.py
+msgid "That invoice already goes with another charge."
+msgstr "Esa factura ya va con otro cargo."

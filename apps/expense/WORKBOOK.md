@@ -1,6 +1,6 @@
 # Workbook — Gastos (app)
 Prefijo: EXPENSE
-Alcance MVP: facturas y tiques recibidos, su lectura y el balance de ingresos y gastos
+Alcance MVP: facturas y tiques recibidos, su lectura, el balance de ingresos y gastos y los cargos del banco sin factura
 Estado de la app: disponible con sus pantallas
 
 > Manual de usuario y especificación de la app `expense`. Se escribe **antes** que el código: no se
@@ -23,6 +23,9 @@ por la fecha de emisión de cada documento.
 - El mismo documento dos veces, o la misma factura en otra foto, sale como **aviso**, nunca como un
   bloqueo: la persona decide.
 - Los documentos se guardan tal cual y se ven también en **Archivos**, en la carpeta «Gastos».
+- En **Banco** se sube el extracto que se descarga del banco y se ve qué **cargos** no tienen factura: cada cargo se
+  empareja con un gasto subido del mismo importe y una fecha cercana, y lo que no casa se justifica subiendo su factura
+  o marcándolo como que no la necesita.
 
 Quién la usa:
 
@@ -30,6 +33,8 @@ Quién la usa:
   borran gastos sin confirmar, cambian los proveedores y ven el balance.
 - La **gestoría** ve los gastos, los proveedores y el balance, sin cambiar nada.
 - El **empleado** no la ve.
+- **Banco** solo lo ven el **propietario** y el **administrador**: un extracto lleva más que los gastos (nóminas,
+  traspasos a personas), así que ni el responsable ni la gestoría lo reciben.
 
 ## Referencia adoptada
 
@@ -45,6 +50,11 @@ tipo de IVA y el total. Las categorías son los subgrupos de gasto del Plan Gene
 62), los que usan las gestorías: Género y materiales, Suministros, Alquiler, Servicios profesionales,
 Reparaciones y mantenimiento, Seguros, Publicidad, Transporte, Comisiones bancarias y Otros.
 
+Comparar con el banco es como lo hacen Xero, Odoo, Sage y Declarando cuando no hay conexión con el banco: se sube el
+extracto en fichero. El emparejamiento es el de QuickBooks: el mismo importe y la fecha del gasto entre 90 días antes y
+20 después del cargo, uno con uno, con el concepto para desempatar, como Holded y Quipu. Lo que no casa queda a la vista
+para subir su factura o excluirlo («no necesita factura»), y «No es esta» deshace una pareja mal hecha.
+
 ## Antes de empezar
 
 - Gastos necesita **Facturación**: los ingresos y el IVA repercutido del balance salen de ella, y
@@ -57,7 +67,7 @@ Reparaciones y mantenimiento, Seguros, Publicidad, Transporte, Comisiones bancar
 ## Pantallas
 
 Gastos se abre desde **«Mis apps»** en su **Panel**. Sus pantallas son las pestañas de abajo, como en las
-demás apps: Panel, Gastos y Proveedores; la revisión de un gasto se abre desde la lista. El Panel es el
+demás apps: Panel, Gastos, Proveedores y Banco; la revisión de un gasto se abre desde la lista. El Panel es el
 informe de la app, con el balance dentro.
 
 ### Panel
@@ -107,6 +117,20 @@ se acabaron los mensajes) y abrir el documento.
 La lista de los proveedores (nombre, NIF y cuántos gastos tienen, y cada columna la ordena) y su ficha, donde se cambian el nombre
 y el NIF. Un proveedor nace al confirmar su primer gasto.
 
+### Banco
+Dos listas que se eligen arriba, «Cargos» y «Extractos», con un botón de icono para **subir un extracto** (Excel o
+CSV); en el ordenador, el extracto también se arrastra y se suelta en cualquier punto de la pantalla.
+
+- **Cargos**: las salidas de los extractos subidos, de la más reciente a la más antigua: Fecha, Concepto, Importe,
+  Estado («Sin factura», «Con factura» o «No necesita factura»), Factura (el proveedor y el número del gasto con el que
+  casa) y Extracto. Se abre en «Sin factura»; buscador por concepto y filtros de estado, extracto y fechas. Fecha,
+  Concepto e Importe la ordenan. En el teléfono quedan a la vista el concepto y el importe. Acciones de icono: en un
+  cargo sin factura, **subir la factura** y **no necesita factura**; en uno con factura, **No es esta**, y tocar la fila
+  abre el gasto; en uno que no la necesita, **necesita factura**.
+- **Extractos**: los extractos subidos, del último al primero: Nombre, Subido, Periodo (la fecha del primer cargo y la
+  del último) y Cargos (cuántos tenía). Tocar uno abre sus cargos; la acción de icono **borrar** lo quita con sus
+  cargos.
+
 ### En el Inicio
 Un panel con el balance del mes —ingresos, gastos y resultado— y los gastos por revisar y pendientes de pagar, que abre el Panel de la app.
 
@@ -122,7 +146,8 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | Cargando | «Cargando…» en la lista y los proveedores; en el Panel, cada cifra, el gráfico y cada lista se pintan en gris hasta que llegan, y al cambiar de periodo nunca se ven las cifras del anterior; en la revisión, el documento y el formulario se pintan cuando llegan. |
 | Leyendo | El gasto sale en la lista con «Leyendo» y se pone al día solo, sin recargar, cuando termina la lectura. |
 | Vacío | En un periodo sin gastos, «No hay gastos en este periodo»; en «Todas las fechas», «Todavía no hay gastos»; los dos, con subir y hacer una foto. Con búsqueda o filtro, «Sin resultados». En el Panel, las cifras de un periodo sin nada salen a cero; sin gastos confirmados, las categorías y los proveedores dicen «No hay gastos confirmados en este periodo»; sin vencimientos, «No hay próximos vencimientos», y sin nada por revisar, «No queda nada por revisar». |
-| Error | «No se pudieron cargar los gastos» con el motivo y «Reintentar»; un fallo nunca sale como una lista vacía. En el Panel, «No se pudo cargar el balance» con el motivo y «Reintentar»; la cifra o el bloque que no se pudo cargar lo dice con «Reintentar», sin tapar los demás. |
+| Error | «No se pudieron cargar los gastos» con el motivo y «Reintentar»; un fallo nunca sale como una lista vacía. En el Panel, «No se pudo cargar el balance» con el motivo y «Reintentar»; la cifra o el bloque que no se pudo cargar lo dice con «Reintentar», sin tapar los demás. En Banco, «No se pudieron cargar los cargos» o «No se pudieron cargar los extractos», con el motivo y «Reintentar». |
+| Banco vacío | Sin extractos, «Todavía no has subido ningún extracto», con subir; con extractos y ningún cargo sin factura, «No falta ninguna factura»; con búsqueda o filtro, «Sin resultados». |
 | Lectura no hecha | El motivo, a la vista en la revisión: los mensajes del asistente del mes están gastados, el documento no se pudo leer, es demasiado grande para leerlo o el asistente no contestó. El gasto queda «Por revisar» para rellenarlo a mano. |
 | Sin datos de factura | La lectura terminó sin fallo pero no leyó ningún dato: la revisión dice «No hemos encontrado datos de una factura en este documento.» y «Puedes rellenarlo a mano.». El gasto queda «Por revisar» y en la lista lleva la marca «Sin datos de factura». |
 | App inactiva | «Esta app no está activa en este negocio». |
@@ -149,6 +174,13 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | EXPENSE-F15 | Preguntar al asistente por los gastos y el balance | hecho |
 | EXPENSE-F16 | Retomar una lectura que se quedó a medias | hecho |
 | EXPENSE-F17 | Volver a leer un documento | hecho |
+| EXPENSE-F18 | Subir el extracto del banco en Excel o CSV | hecho |
+| EXPENSE-F19 | Ver los cargos del banco y los que no tienen factura | hecho |
+| EXPENSE-F20 | Emparejar los cargos con los gastos | hecho |
+| EXPENSE-F21 | Subir la factura de un cargo | hecho |
+| EXPENSE-F22 | Marcar que un cargo no necesita factura | hecho |
+| EXPENSE-F23 | Soltar un gasto mal emparejado | hecho |
+| EXPENSE-F24 | Borrar un extracto | hecho |
 
 ### EXPENSE-F01 Subir facturas y tiques
 Estado: hecho
@@ -438,6 +470,115 @@ Si falla: con otro motivo (un documento que no se puede leer), «Este documento 
 leer: rellena el gasto a mano».
 Implicados: EXPENSE-F03, EXPENSE-F06
 
+### EXPENSE-F18 Subir el extracto del banco en Excel o CSV
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Banco
+Pasos:
+1. Descarga del banco el extracto de la cuenta en Excel (`.xlsx`) o CSV.
+2. En **Banco**, suéltalo en la pantalla o pulsa el botón de subir y elígelo. El fichero se lee en el dispositivo, sin
+   mandarlo entero ni gastar mensajes del asistente.
+3. Sale «Importar extracto» con las columnas que se han reconocido (Fecha, Concepto e Importe, o Cargo si el banco
+   separa cargos y abonos) y cuántos cargos salen y de qué fechas. Cambia una columna si no es la buena.
+4. Pulsa «Importar»: los cargos entran en la lista y se emparejan con los gastos (EXPENSE-F20).
+Entra: el extracto, con una fila de cabecera; las filas de antes de la cabecera (el titular, la cuenta) no cuentan.
+Fechas como `31/12/2026` o `2026-12-31` e importes como `-1.234,56` o `-1234.56`.
+Sale: el extracto con sus **cargos**, las filas de importe negativo (o con importe en la columna de cargos), cada uno
+en positivo; los ingresos no se guardan. Un cargo que ya estaba (la misma fecha, concepto e importe, contados por
+veces) no se repite. Sale «Se han añadido N cargos» y, si alguno ya estaba, cuántos. Gastos avisa
+(`expense.statement.imported`).
+Si falla: un `.xls` antiguo, «Este Excel es del formato antiguo (.xls): ábrelo y guárdalo como .xlsx o descarga el
+extracto en CSV»; un fichero que no se lee, «No se pudo leer el extracto»; sin una columna de fecha o de importe, o sin
+ningún cargo, «No hay cargos con estas columnas» y no se importa nada; con todos los cargos ya subidos, «Todos los
+cargos de este extracto ya estaban» y no se guarda el extracto.
+Implicados: EXPENSE-F19, EXPENSE-F20
+
+### EXPENSE-F19 Ver los cargos del banco y los que no tienen factura
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Banco
+Pasos:
+1. Abre **Banco**: la lista de los cargos sin factura, del más reciente al más antiguo.
+2. Cambia el estado para ver los que tienen factura, los que no la necesitan o todos; filtra por extracto o fechas, o
+   busca por concepto.
+3. En un cargo con factura, toca la fila para abrir su gasto.
+4. En **Extractos**, toca un extracto para ver sus cargos.
+Entra: los cargos de los extractos subidos.
+Sale: nada guardado.
+Si falla: «No se pudieron cargar los cargos» con el motivo y «Reintentar».
+Implicados: EXPENSE-F18, EXPENSE-F21, EXPENSE-F22, EXPENSE-F23
+
+### EXPENSE-F20 Emparejar los cargos con los gastos
+Estado: hecho
+Actor: el sistema
+Pantalla: ninguna (se ve en Banco)
+Pasos:
+1. Al importar un extracto, y cada vez que un gasto se lee, se corrige, se confirma o se descarta, cada cargo sin
+   factura busca un gasto con el mismo importe y la fecha de emisión entre 90 días antes y 20 días después del cargo.
+2. Cuentan los gastos por revisar y los confirmados que no van ya con otro cargo; un gasto va con un solo cargo.
+3. Si hay varios, gana el que lleva el nombre del proveedor en el concepto y, después, el de fecha más cercana. Los
+   cargos se emparejan del más antiguo al más reciente.
+Entra: los cargos sin factura y los gastos.
+Sale: los cargos emparejados pasan a «Con factura»; Gastos avisa de cada uno (`expense.charge.updated`). Un gasto que se
+descarta suelta su cargo, que vuelve a buscar.
+Si falla: nada se empareja dos veces; un cargo que no casa sigue «Sin factura». Un gasto rechazado con «No es esta»
+(EXPENSE-F23) no vuelve a ese cargo.
+Implicados: EXPENSE-F18, EXPENSE-F23
+
+### EXPENSE-F21 Subir la factura de un cargo
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Banco
+Pasos:
+1. En un cargo sin factura, pulsa el botón de subir la factura y elige el PDF o la foto.
+2. El documento entra en Gastos como en EXPENSE-F01, «Leyendo», y el cargo pasa a «Con factura» con ese gasto.
+3. Revisa y confirma el gasto como siempre (EXPENSE-F04).
+Entra: un cargo sin factura y el documento, de hasta 25 MB.
+Sale: el gasto «Leyendo» unido al cargo; Gastos avisa (`expense.expense.uploaded` y `expense.charge.updated`). Si el
+documento ya estaba subido, se une ese gasto.
+Si falla: lo mismo que EXPENSE-F01; si el documento es el de un gasto que ya va con otro cargo, «Esa factura ya va con
+otro cargo» y no se une.
+Implicados: EXPENSE-F01, EXPENSE-F04
+
+### EXPENSE-F22 Marcar que un cargo no necesita factura
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Banco
+Pasos:
+1. En un cargo sin factura que no la lleva (una comisión del banco, un impuesto, una nómina, un traspaso), pulsa el
+   botón de no necesita factura: pasa a «No necesita factura».
+2. Para deshacerlo, en ese cargo pulsa el botón de necesita factura: vuelve a «Sin factura» y busca pareja.
+Entra: un cargo.
+Sale: el cargo marcado o desmarcado; Gastos avisa (`expense.charge.updated`).
+Si falla: un cargo que ya no existe, «Este cargo ya no existe».
+Implicados: EXPENSE-F19, EXPENSE-F20
+
+### EXPENSE-F23 Soltar un gasto mal emparejado
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Banco
+Pasos:
+1. En un cargo con factura cuyo gasto no es el suyo, pulsa el botón de No es esta.
+2. El cargo suelta ese gasto, que no vuelve a proponerse para él, y busca otro (EXPENSE-F20); si no lo hay, queda «Sin
+   factura».
+Entra: un cargo con factura.
+Sale: el cargo sin ese gasto; el gasto sigue en Gastos; Gastos avisa (`expense.charge.updated`).
+Si falla: un cargo que ya no existe, «Este cargo ya no existe».
+Implicados: EXPENSE-F20
+
+### EXPENSE-F24 Borrar un extracto
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Banco
+Pasos:
+1. En **Extractos**, pulsa el botón de borrar de un extracto: sale «¿Borrar este extracto y sus cargos?».
+2. Pulsa «Borrar» («Cancelar» no borra nada).
+Entra: un extracto subido.
+Sale: el extracto y los cargos que trajo, borrados; sus gastos siguen en Gastos. Gastos avisa
+(`expense.statement.deleted`).
+Si falla: un extracto que ya no existe, «Este extracto ya no existe».
+Implicados: EXPENSE-F18
+
 ## Servicios: lo que entra y lo que sale
 
 ### Lo que ofrece: consultas (leen, no cambian nada; todas se pueden seguir en vivo)
@@ -453,6 +594,8 @@ Implicados: EXPENSE-F03, EXPENSE-F06
 | Los gastos por categoría, por mes y por proveedor, y los próximos vencimientos | ver el balance | F12, F15 | `expense.balance.breakdown` |
 | La carpeta «Gastos» de Archivos | ver | F14 | `expense.folder.list` |
 | Cuándo vence la lectura más antigua a medias | el sistema | F16 | `expense.reading.next_resume` |
+| Los cargos del banco, con búsqueda, filtros y páginas | ver el banco | F19 | `expense.charge.list` |
+| Los extractos subidos, con páginas | ver el banco | F19, F24 | `expense.statement.list` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -468,6 +611,13 @@ Implicados: EXPENSE-F03, EXPENSE-F06
 | Guarda lo leído, o el motivo de no haberlo leído | el sistema | F03 | `expense.reading.record` |
 | Vuelve a mandar a leer las lecturas a medias | el sistema | F16 | `expense.reading.resume_due` |
 | Vuelve a leer un gasto que no se leyó porque el asistente no contestó o no quedaban mensajes | gestionar | F17 | `expense.reading.retry` |
+| Guarda los cargos de un extracto leído en el dispositivo y los empareja | gestionar el banco | F18 | `expense.statement.import` |
+| Borra un extracto y sus cargos | gestionar el banco | F24 | `expense.statement.delete` |
+| Sube la factura de un cargo y la une a él | gestionar el banco | F21 | `expense.charge.upload_invoice` |
+| Marca que un cargo no necesita factura | gestionar el banco | F22 | `expense.charge.mark_not_needed` |
+| Vuelve a pedir factura para un cargo | gestionar el banco | F22 | `expense.charge.mark_needed` |
+| Suelta el gasto de un cargo y no lo vuelve a proponer | gestionar el banco | F23 | `expense.charge.unmatch` |
+| Empareja los cargos sin factura con los gastos | el sistema | F20 | `expense.charge.match` |
 
 ### Lo que avisa
 
@@ -481,6 +631,9 @@ Implicados: EXPENSE-F03, EXPENSE-F06
 | Gasto pagado | Marcarlo como pagado | El gasto (`id`) | `expense.expense.paid` |
 | Proveedor nuevo | Confirmar o corregir un gasto con un NIF sin ficha | El proveedor (`id`) | `expense.supplier.created` |
 | Proveedor cambiado | Cambiar su nombre o su NIF | El proveedor (`id`) | `expense.supplier.updated` |
+| Extracto importado | Importar un extracto | El extracto (`id`) | `expense.statement.imported` |
+| Extracto borrado | Borrar un extracto | El extracto (`id`) | `expense.statement.deleted` |
+| Cargo cambiado | Emparejarlo, soltarlo, subir su factura o marcar si la necesita | El cargo (`id`) | `expense.charge.updated` |
 
 Qué refresca cada aviso: la lista y la revisión, con todos los del gasto; los proveedores, con los del
 proveedor y la confirmación; el balance, con la confirmación, el cambio, el pago y el borrado, y con
@@ -490,6 +643,8 @@ cambio y el borrado.
 ### A qué reacciona y lo que necesita de otras apps
 
 - Reacciona a su propio aviso de documento subido para mandarlo a leer (EXPENSE-F03).
+- Reacciona a sus avisos de gasto leído, cambiado, confirmado y borrado para emparejar los cargos sin factura
+  (EXPENSE-F20).
 - Necesita **Facturación** (`requires`): los ingresos sin IVA y el IVA repercutido del balance salen de
   `invoice.invoice.revenue`, con los permisos de quien pregunta.
 - Usa el asistente del plan, en erplora.com, para leer los documentos.
@@ -501,6 +656,8 @@ cambio y el borrado.
 | Ver los gastos y los proveedores | sí | sí | sí | no | sí | `expense.view` |
 | Subir, revisar, confirmar y descartar gastos y cambiar proveedores | sí | sí | sí | no | no | `expense.manage` |
 | Ver el balance de ingresos y gastos | sí | sí | sí | no | sí | `expense.view_balance` |
+| Ver los cargos del banco y los extractos | sí | sí | no | no | no | `expense.view_bank` |
+| Subir y borrar extractos y justificar los cargos del banco | sí | sí | no | no | no | `expense.manage_bank` |
 
 El balance enseña los ingresos de todo el negocio solo a quien puede ver las facturas de todos y las
 cifras del negocio (Facturación).
@@ -555,18 +712,28 @@ cifras del negocio (Facturación).
   `<año>/<carpeta>/<id>.<extensión>`; el documento se descarga con `expense.expense.file`.
 - El menú tiene una entrada por pestaña, como las demás apps: Panel (`/expense/dashboard`, con el icono de la app,
   porque «Mis apps» abre la primera), Gastos (`/expense/expenses`, y la revisión en `/expense/expenses/<id>`),
-  Proveedores (`/expense/suppliers`); las pestañas salen de ese menú (`useAppTabs`). El Panel lleva el balance si la
+  Proveedores (`/expense/suppliers`), Banco (`/expense/bank`, con `expense.view_bank`); las pestañas salen de ese menú (`useAppTabs`). El Panel lleva el balance si la
   persona tiene `expense.view_balance`, y si no, solo lo que queda por revisar. Las palabras del menú también son cómo
   el asistente nombra la app: las frases de ejemplo de todas las apps siguen llevando cada herramienta entre las diez
   primeras con estas tres entradas
   (`test_assistant_asks.py`). Las descripciones y las frases de ejemplo de las herramientas de Gastos evitan
   «proveedor», «número», «pagado» o «marcar» cuando no son su asunto.
 
+- Banco: `BankStatement` (el nombre y el tipo del fichero, cuántos cargos traía y de qué fechas), `BankCharge`
+  (fecha, concepto, importe en céntimos y positivo, `no_invoice_needed` y el gasto con el que casa, uno a uno, que se
+  suelta solo al borrar el gasto) y `BankChargeRejection` (las parejas que la persona rechazó). El Excel y el CSV se
+  leen en el navegador con `readTableFile` (`base/frontend/lib/table-file.ts`), que reconoce la fila de cabecera y las
+  columnas por su nombre en español o en inglés; al servidor llegan solo los cargos. Un cargo repetido se cuenta por
+  fecha, concepto e importe. El emparejamiento corre al importar y como reacción (`expense.charge.match`) a
+  `expense.expense.read`, `updated`, `confirmed` y `discarded`.
+
 ## Lo que NO hace, a propósito
 
-- Asientos y plan contable, el detalle línea a línea de cada factura, pedidos de compra, conciliación
-  con el banco, aprobaciones, recibir gastos reenviando un correo, pagar al proveedor desde la app y
-  otras monedas.
+- Asientos y plan contable, el detalle línea a línea de cada factura, pedidos de compra, aprobaciones,
+  recibir gastos reenviando un correo, pagar al proveedor desde la app y otras monedas.
+- Del banco: la conexión directa con el banco, los ingresos del extracto y su comparación con las facturas
+  emitidas, la Norma 43 y el `.xls` antiguo, marcar el gasto como pagado al emparejarlo, las reglas para los
+  cargos que se repiten y varias cuentas por separado.
 - No enlaza con Pagos: el gasto lleva su propio «pagada» o «pendiente».
 - No comprueba el NIF contra ninguna lista: se guarda como está en el documento.
 - No borra un gasto confirmado: se corrige.

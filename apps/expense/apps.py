@@ -31,18 +31,29 @@ class ExpenseConfig(LiveAppConfig):
     requires = ["invoice"]
     default_auto_field = "django.db.models.BigAutoField"
     # None of its rows travels in an export of the business: what was received and confirmed, and the register counter.
-    blueprint_stays = {"Supplier": "history", "Expense": "history", "ExpenseTaxLine": "history", "RegistryCounter": "internal"}
+    blueprint_stays = {
+        "Supplier": "history",
+        "Expense": "history",
+        "ExpenseTaxLine": "history",
+        "RegistryCounter": "internal",
+        "BankStatement": "history",
+        "BankCharge": "history",
+        "BankChargeRejection": "history",
+    }
     permissions = {
         "expense.view": _("View expenses and suppliers"),
         "expense.manage": _("Upload, review, confirm and discard expenses and change suppliers"),
         "expense.view_balance": _("View the balance of income and expenses"),
+        "expense.view_bank": _("View the bank charges and statements"),
+        "expense.manage_bank": _("Upload and delete bank statements and justify their charges"),
     }
     # Keys are the customer roles as the SaaS sends them (``hub_`` prefix included). Reading a document is the
-    # system's (``expense.system``), declared by no role.
+    # system's (``expense.system``), declared by no role. A bank statement carries more than the expenses (payroll,
+    # transfers to people): only the owner and the administrator get the bank.
     role_permissions = {
         "hub_owner": ["expense.*"],
         "hub_admin": ["expense.*"],
-        "hub_manager": ["expense.*"],
+        "hub_manager": ["expense.view", "expense.manage", "expense.view_balance"],
         "hub_employee": [],
         "hub_accountant": ["expense.view", "expense.view_balance"],
     }
@@ -78,4 +89,5 @@ class ExpenseConfig(LiveAppConfig):
         Nav("dashboard", _("Dashboard"), "ion:file-tray-outline", "/expense/dashboard", permission="expense.view"),
         Nav("expenses", _("Expenses"), "ion:receipt-outline", "/expense/expenses", permission="expense.view"),
         Nav("suppliers", _("Suppliers"), "ion:people-outline", "/expense/suppliers", permission="expense.view"),
+        Nav("bank", _("Bank"), "ion:card-outline", "/expense/bank", permission="expense.view_bank"),
     ]

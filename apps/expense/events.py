@@ -1,7 +1,8 @@
 """Events of the expense app (``expense.<entity>.<fact>``): recorded by services/, cited by live.py. They carry ids.
 
-The one reaction is to its own upload: the outbox relay, in the worker, hands ``expense.expense.uploaded`` to
-``expense.reading.start``, which sends the document to be read after its COMMIT, never in the request that uploaded it.
+Its reactions are to its own events: the outbox relay, in the worker, hands ``expense.expense.uploaded`` to
+``expense.reading.start``, which sends the document to be read after its COMMIT, never in the request that uploaded it;
+and an expense read, changed, confirmed or discarded to ``expense.charge.match``, which matches the bank charges.
 """
 
 from typing import Any
@@ -18,13 +19,20 @@ EXPENSE_DISCARDED = "expense.expense.discarded"
 EXPENSE_PAID = "expense.expense.paid"
 SUPPLIER_CREATED = "expense.supplier.created"
 SUPPLIER_UPDATED = "expense.supplier.updated"
+STATEMENT_IMPORTED = "expense.statement.imported"
+STATEMENT_DELETED = "expense.statement.deleted"
+CHARGE_UPDATED = "expense.charge.updated"
 
 EXPENSE_EVENTS = [EXPENSE_UPLOADED, EXPENSE_READ, EXPENSE_UPDATED, EXPENSE_CONFIRMED, EXPENSE_DISCARDED, EXPENSE_PAID]
 SUPPLIER_EVENTS = [SUPPLIER_CREATED, SUPPLIER_UPDATED]
-ALL = [*EXPENSE_EVENTS, *SUPPLIER_EVENTS]
+BANK_EVENTS = [STATEMENT_IMPORTED, STATEMENT_DELETED, CHARGE_UPDATED]
+ALL = [*EXPENSE_EVENTS, *SUPPLIER_EVENTS, *BANK_EVENTS]
 
 #: Event → the operation of this app that reacts to it.
-REACTIONS = {EXPENSE_UPLOADED: "expense.reading.start"}
+REACTIONS = {
+    EXPENSE_UPLOADED: "expense.reading.start",
+    **dict.fromkeys((EXPENSE_READ, EXPENSE_UPDATED, EXPENSE_CONFIRMED, EXPENSE_DISCARDED), "expense.charge.match"),
+}
 
 
 def react(scope: Scope, name: str, payload: dict[str, Any]):

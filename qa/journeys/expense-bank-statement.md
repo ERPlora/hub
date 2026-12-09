@@ -1,0 +1,24 @@
+---
+title: Comparar el extracto del banco con los gastos
+vertical: any
+roles: propietario, administrador
+---
+
+Para qué: saber qué facturas faltan por subir comparando los cargos de la cuenta del banco con los gastos.
+
+## Punto de partida
+
+- Gastos y Facturación están activas, con algunos gastos ya revisados y alguno confirmado (lo que deja
+  expense-documents).
+- La persona tiene el extracto de un mes de su banco en Excel o CSV, con cargos que casan con esos gastos, una
+  comisión del banco, una nómina y un cargo cuya factura aún no ha subido.
+
+## Recorrido
+
+1. EXPENSE-F18 — el extracto entra con las columnas reconocidas y se ve cuántos cargos trae.
+2. EXPENSE-F20 — los cargos con su gasto quedan emparejados solos.
+3. EXPENSE-F19 — la lista abre en los cargos sin factura, y en Extractos se ve el periodo subido.
+4. EXPENSE-F21 — la factura que faltaba se sube desde su cargo y aparece en Gastos «Leyendo».
+5. EXPENSE-F22 — la comisión y la nómina quedan como que no necesitan factura; una se deshace.
+6. EXPENSE-F23 — un cargo emparejado con el gasto equivocado lo suelta.
+7. EXPENSE-F24 — un extracto subido por error se borra con sus cargos.

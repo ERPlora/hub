@@ -37,15 +37,22 @@ def test_expense_has_the_store_texts_and_is_listed_with_its_screens():
 
 
 def test_permissions():
-    assert list(expense().permissions) == ["expense.view", "expense.manage", "expense.view_balance"]
+    assert list(expense().permissions) == [
+        "expense.view",
+        "expense.manage",
+        "expense.view_balance",
+        "expense.view_bank",
+        "expense.manage_bank",
+    ]
 
 
 def test_roles():
     config = expense()
-    every = {"expense.view", "expense.manage", "expense.view_balance"}
+    every = {"expense.view", "expense.manage", "expense.view_balance", "expense.view_bank", "expense.manage_bank"}
     assert permissions_for_role([config], "hub_owner") == every
     assert permissions_for_role([config], "hub_admin") == every
-    assert permissions_for_role([config], "hub_manager") == every
+    # A bank statement carries more than the expenses (payroll, transfers to people): the manager does not get it.
+    assert permissions_for_role([config], "hub_manager") == {"expense.view", "expense.manage", "expense.view_balance"}
     assert permissions_for_role([config], "hub_employee") == set()
     # The accountant sees the expenses, the suppliers and the balance, and changes nothing.
     assert permissions_for_role([config], "hub_accountant") == {"expense.view", "expense.view_balance"}
@@ -58,6 +65,7 @@ def test_the_menu_is_the_dashboard_the_expenses_and_the_suppliers():
         ("dashboard", "Dashboard", "ion:file-tray-outline", "/expense/dashboard", "expense.view"),
         ("expenses", "Expenses", "ion:receipt-outline", "/expense/expenses", "expense.view"),
         ("suppliers", "Suppliers", "ion:people-outline", "/expense/suppliers", "expense.view"),
+        ("bank", "Bank", "ion:card-outline", "/expense/bank", "expense.view_bank"),
     ]
 
 
@@ -115,6 +123,8 @@ def test_the_operations_of_the_app():
         "expense.balance.breakdown",
         "expense.folder.list",
         "expense.reading.next_resume",
+        "expense.charge.list",
+        "expense.statement.list",
     }
     assert {name for name, op in operations.items() if op.kind == "command"} == {
         "expense.expense.upload",
@@ -127,11 +137,28 @@ def test_the_operations_of_the_app():
         "expense.reading.record",
         "expense.reading.resume_due",
         "expense.reading.retry",
+        "expense.statement.import",
+        "expense.statement.delete",
+        "expense.charge.upload_invoice",
+        "expense.charge.mark_not_needed",
+        "expense.charge.mark_needed",
+        "expense.charge.unmatch",
+        "expense.charge.match",
     }
 
 
-#: What the assistant does not offer: a file to send, the worker's reading and the bytes of a document.
+#: What the assistant does not offer: a file to send, the worker's reading, the bytes of a document and the bank, whose
+#: statements carry more than the expenses.
 NOT_TOOLS = {
+    "expense.charge.list",
+    "expense.statement.list",
+    "expense.statement.import",
+    "expense.statement.delete",
+    "expense.charge.upload_invoice",
+    "expense.charge.mark_not_needed",
+    "expense.charge.mark_needed",
+    "expense.charge.unmatch",
+    "expense.charge.match",
     "expense.expense.upload",
     "expense.expense.file",
     "expense.folder.list",

@@ -138,3 +138,67 @@ class RegistryCounter(UUIDModel):
 
     def __str__(self) -> str:
         return f"{self.year}: {self.current_number}"
+
+
+class BankStatement(UUIDModel):
+    """A statement the business downloaded from its bank: only its charges are kept, never its income."""
+
+    file_name = models.CharField(_("file name"), max_length=255)
+    charges_read = models.PositiveIntegerField(_("charges read"), default=0)
+    period_from = models.DateField(_("period from"), null=True, blank=True)
+    period_to = models.DateField(_("period to"), null=True, blank=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("bank statement")
+        verbose_name_plural = _("bank statements")
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return self.file_name
+
+
+class BankCharge(UUIDModel):
+    """A payment out of the bank account, in positive cents, and the expense that justifies it, if any."""
+
+    statement = models.ForeignKey(
+        BankStatement, on_delete=models.CASCADE, related_name="charges", verbose_name=_("bank statement")
+    )
+    date = models.DateField(_("date"))
+    description = models.CharField(_("description"), max_length=300, blank=True)
+    amount = models.BigIntegerField(_("amount"))
+    no_invoice_needed = models.BooleanField(_("no invoice needed"), default=False)
+    expense = models.OneToOneField(
+        Expense,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="bank_charge",
+        verbose_name=_("expense"),
+    )
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("bank charge")
+        verbose_name_plural = _("bank charges")
+        ordering = ["-date", "-created_at", "-id"]
+        indexes = [models.Index(fields=["-date", "-created_at", "-id"], name="expense_charge_date_idx")]
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="expense_charge_amount_positive")]
+
+    def __str__(self) -> str:
+        return f"{self.date} {self.description}"
+
+
+class BankChargeRejection(UUIDModel):
+    """An expense a person said is not the one of a charge: matching never offers it to that charge again."""
+
+    charge = models.ForeignKey(BankCharge, on_delete=models.CASCADE, related_name="rejections", verbose_name=_("bank charge"))
+    expense = models.ForeignKey(Expense, on_delete=models.CASCADE, related_name="+", verbose_name=_("expense"))
+
+    class Meta:
+        verbose_name = _("rejected match")
+        verbose_name_plural = _("rejected matches")
+        constraints = [models.UniqueConstraint(fields=["charge", "expense"], name="expense_rejection_unique")]
+
+    def __str__(self) -> str:
+        return f"{self.charge_id} ≠ {self.expense_id}"

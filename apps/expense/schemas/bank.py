@@ -1,0 +1,124 @@
+"""Input and output schemas of the bank: the statements a business uploads and their charges, in positive cents."""
+
+import datetime as dt
+from typing import Annotated, Literal
+from uuid import UUID
+
+from ninja import Field, Schema
+from pydantic import BeforeValidator
+
+from apps.expense.schemas import ExpenseUploadIn, PageIn, Status, money
+
+ChargeStatus = Literal["missing", "matched", "not_needed"]
+#: The longest description a charge keeps: a bank's own runs to a few lines at most.
+DESCRIPTION_MAX = 300
+#: The most charges one import carries: years of a small business's account, within the request body Django takes.
+ROWS_MAX = 5000
+
+
+def _description(value: object) -> object:
+    return " ".join(value.split())[:DESCRIPTION_MAX] if isinstance(value, str) else value
+
+
+Description = Annotated[str, BeforeValidator(_description)]
+
+
+class StatementRowIn(Schema):
+    date: dt.date
+    description: Description = Field("", max_length=DESCRIPTION_MAX)
+    amount: int = Field(gt=0, description="What went out of the account, in cents.", json_schema_extra={"money": True})
+
+
+class StatementImportIn(Schema):
+    name: str = Field(min_length=1, max_length=255, description="The statement file's name, as it was on the device.")
+    rows: list[StatementRowIn] = Field(min_length=1, max_length=ROWS_MAX, description="The statement's charges.")
+
+
+class StatementOut(Schema):
+    id: UUID
+    file_name: str
+    charges_read: int
+    period_from: dt.date | None
+    period_to: dt.date | None
+    created_at: dt.datetime
+
+
+class StatementImportOut(Schema):
+    statement: StatementOut | None = Field(description="None when every charge was there already.")
+    added: int
+    already: int
+
+
+class StatementRefIn(Schema):
+    id: UUID
+
+
+class StatementDeletedOut(Schema):
+    id: UUID
+
+
+class StatementListIn(PageIn):
+    sort: Literal["created_at", "file_name", "period_from", "charges_read"] = Field(
+        "created_at", description="Column to sort by; created_at is when it was uploaded."
+    )
+    dir: Literal["asc", "desc"] = Field("desc", description="Sort direction.")
+
+
+class StatementPage(Schema):
+    rows: list[StatementOut]
+    total: int
+    limit: int
+    offset: int
+
+
+class ChargeRefIn(Schema):
+    id: UUID
+
+
+class ChargeUploadIn(ChargeRefIn, ExpenseUploadIn):
+    pass
+
+
+class ChargeExpenseOut(Schema):
+    id: UUID
+    status: Status
+    supplier_name: str
+    number: str
+    file_name: str
+
+
+class ChargeOut(Schema):
+    id: UUID
+    date: dt.date
+    description: str
+    amount: int = money("What went out of the account, in cents.")
+    status: ChargeStatus
+    expense: ChargeExpenseOut | None
+    statement_id: UUID
+    statement_name: str
+
+
+class ChargeUploadOut(Schema):
+    charge: ChargeOut
+    existing: bool = Field(description="True when the document was uploaded already and its expense is tied as it is.")
+
+
+class ChargeListIn(PageIn):
+    search: str | None = Field(None, max_length=120, description="A piece of the charge's description.")
+    status: ChargeStatus | None = None
+    statement_id: UUID | None = None
+    date_from: dt.date | None = Field(None, description="Charged on or after this day.")
+    date_to: dt.date | None = Field(None, description="Charged on or before this day.")
+    sort: Literal["date", "description", "amount"] = Field("date", description="Column to sort by.")
+    dir: Literal["asc", "desc"] = Field("desc", description="Sort direction.")
+
+
+class ChargePage(Schema):
+    rows: list[ChargeOut]
+    total: int
+    limit: int
+    offset: int
+
+
+class MatchIn(Schema):
+    id: UUID | None = Field(None, description="The expense whose change asked for the matching, if any.")

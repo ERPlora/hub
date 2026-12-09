@@ -32,6 +32,14 @@ def test_each_query_and_its_events():
         "expense.balance.summary": sums,
         "expense.balance.breakdown": sums,
         "expense.folder.list": {events.EXPENSE_CONFIRMED, events.EXPENSE_UPDATED},
+        "expense.charge.list": {
+            *events.BANK_EVENTS,
+            events.EXPENSE_READ,
+            events.EXPENSE_UPDATED,
+            events.EXPENSE_CONFIRMED,
+            events.EXPENSE_DISCARDED,
+        },
+        "expense.statement.list": {events.STATEMENT_IMPORTED, events.STATEMENT_DELETED},
     }
 
 
