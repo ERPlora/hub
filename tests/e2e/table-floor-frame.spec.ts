@@ -170,6 +170,8 @@ const SHAPES: { number: string; position_x: number; position_y: number; seated?:
   { number: '7', shape: 'round', width: 144, height: 144, capacity: 10, seated: 4, position_x: 104, position_y: 104 },
   { number: 'ZZA-8', shape: 'rectangle', width: 40, height: 160, capacity: 2, position_x: 280, position_y: 104 },
   { number: '9', width: 48, height: 48, capacity: 2, position_x: 368, position_y: 104 },
+  { number: 'Terraza 21', shape: 'round', position_x: 456, position_y: 104 },
+  { number: 'B1', width: 24, height: 24, capacity: 1, position_x: 368, position_y: 200 },
 ];
 /** The ones with room for a number as large as the usual table's. */
 const ROOMY = ['ZZA-1', 'ZZA-12', '6', '7'];
@@ -177,8 +179,8 @@ const ROOMY = ['ZZA-1', 'ZZA-12', '6', '7'];
 interface Texts {
   /** Texts that leave the table they are painted on, by the table's number. */
   outside: string[];
-  /** Labels painted over the seats of their own table, by its number. */
-  overSeats: string[];
+  /** Labels painted over their own table or its seats, by its number. */
+  covered: string[];
   /** The size of each table's number, and the sizes the labels under the tables are painted at. */
   numbers: Record<string, number>;
   labels: number[];
@@ -206,7 +208,7 @@ async function texts(page: Page): Promise<Texts> {
         return [text.left, text.right].every((x) => [text.top, text.bottom].every((y) => across(x) ** 2 + down(y) ** 2 <= 1));
       };
       const crosses = (a: Edges, b: DOMRect) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-      const found: Texts = { outside: [], overSeats: [], numbers: {}, labels: [], smallest: Infinity };
+      const found: Texts = { outside: [], covered: [], numbers: {}, labels: [], smallest: Infinity };
       for (const tile of stage.querySelectorAll('[data-testid^="table-floor-tile-"]')) {
         const button = tile.querySelector('button')!;
         const number = tile.querySelector('[data-part="number"]')!;
@@ -217,8 +219,8 @@ async function texts(page: Page): Promise<Texts> {
         found.numbers[name] = size(number);
         const label = tile.querySelector('[data-part="status"]');
         if (label) {
-          const seats = [...tile.querySelectorAll('[data-part="seat"]')].map((seat) => seat.getBoundingClientRect());
-          if (written(label).some((text) => seats.some((seat) => crosses(text, seat)))) found.overSeats.push(name);
+          const drawn = [button, ...tile.querySelectorAll('[data-part="seat"]')].map((part) => part.getBoundingClientRect());
+          if (written(label).some((text) => drawn.some((part) => crosses(text, part)))) found.covered.push(name);
           found.labels.push(size(label));
         }
         found.smallest = Math.min(found.smallest, ...[...inside, ...(label ? [label] : [])].map(size));
@@ -252,7 +254,7 @@ test('A table of any size and shape has its number and its status inside it, as 
         const usual = seen.numbers['ZZA-1'];
         const at = `in ${mode} at ${label}`;
         expect.soft(seen.outside, `tables whose texts leave them ${at}`).toEqual([]);
-        expect.soft(seen.overSeats, `tables whose label is over their seats ${at}`).toEqual([]);
+        expect.soft(seen.covered, `tables whose label is over them or their seats ${at}`).toEqual([]);
         expect.soft(ROOMY.map((number) => seen.numbers[number]), `the numbers of the tables with room ${at}`).toEqual(ROOMY.map(() => usual));
         expect.soft(Math.max(...Object.values(seen.numbers)), `the largest number ${at}`).toBe(usual);
         expect.soft(new Set(seen.labels).size, `sizes of the labels under the tables ${at}`).toBeLessThanOrEqual(1);

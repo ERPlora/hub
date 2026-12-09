@@ -115,6 +115,12 @@ describe('paintBox', () => {
     expect(painted.height).toBe(93.6);
   });
 
+  it('never paints a table smaller than a finger, its seats and its label around what is painted', () => {
+    const crowded = { spread: 1, box: 2 / 3, plane: { w: 900, h: 500 }, compact: true };
+    expect(paintBox(tableRow({ position_x: 100, position_y: 100, width: 24, height: 24 }), crowded, corner)).toMatchObject({ x: 88, y: 88, width: 48, height: 48 });
+    expect(paintBox(tableRow({ position_x: 100, position_y: 100, shape: 'rectangle', width: 90 }), crowded, corner)).toMatchObject({ y: 112, width: 60, height: 48 });
+  });
+
   it('says the side of the plan’s usual table, the same for a table of any size', () => {
     for (const size of [{ width: 160 }, { height: 160 }, { width: 40, height: 200 }, { width: 144, height: 144 }]) {
       expect(paintBox(tableRow(size), fit, corner).unit).toBe(93.6);
