@@ -149,3 +149,10 @@ def test_the_statements_list_says_how_each_was_read(worker):
     uploaded(worker)
     [row] = run("expense.statement.list", {}).rows
     assert (row.status, row.reading_failure) == ("reading", "")
+
+
+def test_deleting_a_statement_being_read_takes_its_file(worker):
+    answer = uploaded(worker)
+    key = statement_of(answer).file_key
+    worker.request("expense.statement.delete", {"id": str(answer.statement.id)})
+    assert not kept(key)

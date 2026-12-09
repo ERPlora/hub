@@ -505,10 +505,6 @@ msgstr "No se han encontrado cargos en el extracto"
 msgid "A statement is read from a PDF or a photo; an Excel or a CSV is imported as it is."
 msgstr "Un extracto se lee de un PDF o una foto; un Excel o un CSV se importa tal cual."
 
-#: services/statement_reading.py
-msgid "The statement could not be kept. Try again in a moment."
-msgstr "No se pudo guardar el extracto. Vuelve a intentarlo en un momento."
-
 #: models.py
 msgid "The assistant's messages of the month are used up"
 msgstr "Los mensajes del asistente del mes están gastados"

@@ -3,16 +3,14 @@ the system, in the worker (``statement_reader.py``), under a lease as an expense
 charges are kept; the file goes after the COMMIT that records the reading, read or not."""
 
 import hashlib
-import logging
 
-from django.core.files.base import ContentFile
 from django.core.files.storage import storages
 from django.db import IntegrityError
 from django.db.models import F, QuerySet
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, OperationError
+from live.errors import Conflict
 from live.operations import INTERNAL, atomic, on_commit, operation
 from live.outbox import record_event
 
@@ -23,22 +21,12 @@ from apps.expense.queries.bank import MANAGE_BANK
 from apps.expense.queries.expenses import SYSTEM
 from apps.expense.schemas import CountOut, ExpenseUploadIn
 from apps.expense.schemas.bank import StatementRecordIn, StatementRefIn, StatementRowIn, StatementUploadOut
-from apps.expense.services import matching, statements
+from apps.expense.services import matching, statements, uploads
 from base import outbound
 from base.files.create import decoded, refuse_too_large
-from base.files.store import STORE_ERRORS
-from base.operations import hub_id
 from base.queries.files import refuse_past_the_plans_space
-from base.storage import hub_prefix
-
-logger = logging.getLogger(__name__)
 
 UNSUPPORTED = _("A statement is read from a PDF or a photo; an Excel or a CSV is imported as it is.")
-NOT_KEPT = _("The statement could not be kept. Try again in a moment.")
-
-
-def _stored(ctx: OperationContext, key: str) -> str:
-    return f"{hub_prefix(hub_id(ctx.scope))}/{key}"
 
 
 @operation(
@@ -72,17 +60,9 @@ def upload(ctx: OperationContext, data: ExpenseUploadIn) -> dict:
             statement.save(force_insert=True)
     except IntegrityError:
         return {"statement": BankStatement.objects.get(file_sha256=fingerprint), "existing": True}
-    _keep(ctx, statement.file_key, raw)
+    uploads.keep(ctx, statement.file_key, raw)
     record_event(ctx, events.STATEMENT_UPLOADED, {"id": str(statement.pk)})
     return {"statement": statement, "existing": False}
-
-
-def _keep(ctx: OperationContext, key: str, raw: bytes) -> None:
-    try:
-        storages["hub_files"].save(_stored(ctx, key), ContentFile(raw))
-    except STORE_ERRORS:
-        with translation.override(ctx.language):
-            raise OperationError(str(NOT_KEPT), code="expense.document_not_kept", status=503) from None
 
 
 @operation("expense.statement.read_start", kind="command", permission=SYSTEM, input=StatementRefIn, output=CountOut, ai=INTERNAL)
@@ -145,12 +125,4 @@ def _not_read(ctx: OperationContext, statement: BankStatement, failure: str) -> 
 def _done(ctx: OperationContext, statement: BankStatement) -> None:
     key = statement.file_key
     record_event(ctx, events.STATEMENT_READ, {"id": str(statement.pk)})
-    on_commit(lambda: _forget(ctx, key))
-
-
-def _forget(ctx: OperationContext, key: str) -> None:
-    try:
-        storages["hub_files"].delete(_stored(ctx, key))
-    except STORE_ERRORS:
-        # The statement is read; a file left behind only takes space, and support can clear it.
-        logger.exception("expense: the statement %s could not be deleted", key)
+    on_commit(lambda: uploads.forget(ctx, key))

@@ -7,7 +7,7 @@ kept twice, so a statement uploaded again or overlapping the last one adds only 
 from collections import Counter
 
 from live.context import OperationContext
-from live.operations import INTERNAL, operation
+from live.operations import INTERNAL, on_commit, operation
 from live.outbox import record_event
 
 from apps.expense import events
@@ -20,7 +20,7 @@ from apps.expense.schemas.bank import (
     StatementRefIn,
     StatementRowIn,
 )
-from apps.expense.services import matching
+from apps.expense.services import matching, uploads
 
 
 @operation(
@@ -82,8 +82,11 @@ def not_there(rows: list[StatementRowIn]) -> list[StatementRowIn]:
 )
 def delete_statement(ctx: OperationContext, data: StatementRefIn) -> dict:
     statement = find_statement(data.id, lock=True)
-    statement_id = statement.pk
+    statement_id, key = statement.pk, statement.file_key
     statement.delete()
+    if key:
+        # A PDF or a photo still being read: its file goes with it.
+        on_commit(lambda: uploads.forget(ctx, key))
     record_event(ctx, events.STATEMENT_DELETED, {"id": str(statement_id)})
     # Its charges' expenses are free again for the charges of the other statements.
     matching.match(ctx)
