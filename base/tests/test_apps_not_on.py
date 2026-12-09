@@ -341,8 +341,9 @@ def test_a_name_an_app_on_shares_asks_which_one_naming_both(make_user, role):
         (SALON, "quiero gestionar reservas"),  # both off: each is named as such
         (SALON, "apunta una cita"),  # no app on shares «Citas»
         ({**SALON, "payment": "on*"}, "quiero activar el carrito y pago de la tienda"),  # «Pagos» is shorter
+        ({**SALON, "whatsapp_inbox": "on*"}, "quiero leer la bandeja de correo"),  # only «bandeja» is in both names
     ],
-    ids=["whole-name-on", "both-off", "no-app-on-shares-it", "shorter-name-on"],
+    ids=["whole-name-on", "both-off", "no-app-on-shares-it", "shorter-name-on", "one-word-of-the-name-on"],
 )
 def test_no_app_on_is_asked_about_when_none_shares_what_was_said(make_user, on, said):
     set_rows(**on)

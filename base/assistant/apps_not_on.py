@@ -8,8 +8,8 @@ every app on: as ``base.app.get`` reads it (its name, its state and what it is f
 Whoever may turn apps on is offered ``base.app.enable``, whose card asks before it does. Its own tools stay out until it
 is on. What the apps on do names none: «¿cuántos servicios tengo?» says no app off, though one of their tools may rank
 among those places. An app off whose whole name the person said goes with the apps on whose names, or the sections of
-their menus, have that word too (``_sharing``), and the model asks which one they mean: «Reservas» is Reservations and
-part of Online booking's name; «Horarios» is Schedules and a section of Staff's menu.
+their menus, have that whole name too (``_sharing``), and the model asks which one they mean: «Reservas» is Reservations
+and part of Online booking's name; «Horarios» is Schedules and a section of Staff's menu.
 """
 
 from collections.abc import Iterable
@@ -72,9 +72,10 @@ def _read(ctx: OperationContext, label: str) -> dict:
 
 
 def _sharing(ctx: OperationContext, label: str, on: set[str], said: set[str]) -> list[dict]:
-    """The apps ``on`` whose name, or a section of their menu the person may open, has a word of app ``label``'s name,
-    said whole: as ``base.app.get`` reads each, named as the first that has it. Not one whose longer name ``said`` says
-    whole («reservas online»), nor one whose name is shorter than ``label``'s («carrito y pago» is not «Pagos»)."""
+    """The apps ``on`` whose name, or a section of their menu the person may open, has the whole of app ``label``'s
+    name, which ``said`` says whole: as ``base.app.get`` reads each, named as the first that has it. Not one whose
+    longer name ``said`` says whole («reservas online»), nor one that has only a part of ``label``'s («carrito y pago»
+    is not «Pagos»; «bandeja de correo» is not «Bandeja de WhatsApp»)."""
     name = _names(label, ctx.language)
     if not name <= said:
         return []
@@ -84,7 +85,7 @@ def _sharing(ctx: OperationContext, label: str, on: set[str], said: set[str]) ->
                   if not permission or ctx.has(permission)]
         if any(name < words <= said for _, words in titles):
             continue
-        fit = [title for title, words in titles if words & name and not words < name]
+        fit = [title for title, words in titles if name <= words]
         if fit:
             sharing.append({**_read(ctx, other), "name": fit[0]})
     return sharing
