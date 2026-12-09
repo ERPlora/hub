@@ -40,5 +40,7 @@ test('«Try again» after a reload cut the turn on its card asks the question ag
 
   await expect(card(page)).toContainText(`Create in Demo: ${name}`, { timeout: 30_000 });
   await expect(panel(page).locator('[data-testid="assistant-failure"]')).toHaveCount(0);
+  await shots(page, 'BASE-G120-try-again-after-reload', () => expect(card(page)).toBeVisible());
+  await page.setViewportSize({ width: 1440, height: 900 });
   await decide(page, 'cancel');
 });

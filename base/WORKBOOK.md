@@ -3518,7 +3518,9 @@ Pasos:
   5. Si la sesión termina a mitad de la charla, «Tu sesión ha terminado. Vuelve a entrar para seguir hablando.» con
      «Volver a entrar».
   6. Quedarse sin mensajes o tener un plan sin asistente no es una avería: BASE-F104.
-  7. «Reintentar» vuelve a hacer la misma pregunta: nunca se pierde.
+  7. «Reintentar» vuelve a hacer la misma pregunta: nunca se pierde. Ni «Reintentar» ni la pregunta siguiente
+     arrastran lo que una respuesta cortada dejó a medias (las herramientas que el asistente pidió sin llegar a tener
+     su resultado); lo que sí llegó a hacer se queda, para que no lo repita.
 Entra: lo que pasó con la pregunta.
 Sale: el fallo, en la burbuja y guardado con la conversación (BASE-F102); al asistente no le llega como si lo hubiera
 dicho él.
