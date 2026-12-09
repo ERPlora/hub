@@ -123,6 +123,26 @@ INTERNAL_READS = {"kitchen.station.get", "kitchen.item.get"}
 SUMMARIZED = {"kitchen.ticket.create"}
 #: The tools that do what their name does not say (``ai={"does": …}``): recalling a ticket takes it off the pass.
 DOES = {"kitchen.ticket.recall": ("withdraw",)}
+#: The writes that take a ticket or a station by its id or by the words said, and the read each one checks it with
+#: before its card (``ai={"check": …}``): a name several fit, or none, draws no card (hub#3355).
+CHECKED = {
+    **dict.fromkeys(
+        (
+            "kitchen.item.bump",
+            "kitchen.item.recall",
+            "kitchen.ticket.cancel",
+            "kitchen.ticket.delete",
+            "kitchen.ticket.ready",
+            "kitchen.ticket.recall",
+            "kitchen.ticket.reprint",
+            "kitchen.ticket.serve",
+            "kitchen.ticket.set_rush",
+            "kitchen.ticket.start",
+        ),
+        "kitchen.ticket.get",
+    ),
+    **dict.fromkeys(("kitchen.routing.set", "kitchen.station.delete", "kitchen.station.update"), "kitchen.station.get"),
+}
 
 
 def test_every_operation_is_a_tool_of_the_assistant():
@@ -141,12 +161,14 @@ def test_every_operation_is_a_tool_of_the_assistant():
         expected = {"description", "risk"} if op.kind == "command" else {"description"}
         expected |= {"summary"} if op.name in SUMMARIZED else set()
         expected |= {"does"} if op.name in DOES else set()
+        expected |= {"check"} if op.name in CHECKED else set()
         if isinstance(op.ai_spec(), AI):  # a tool says what a person types to ask for it (live.E020)
             expected |= {"asks"}
             said = {language: len(op.ai.get("asks", {}).get(language, ())) for language in ("en", "es")}
             assert min(said.values()) >= MIN_ASKS, (op.name, said)
         assert set(op.ai) == expected, op.name
         assert op.ai.get("does", ()) == DOES.get(op.name, ()), op.name
+        assert op.ai.get("check") == CHECKED.get(op.name), op.name
         if op.kind == "command":
             assert op.ai["risk"] in {"normal", "high"}, op.name
 
