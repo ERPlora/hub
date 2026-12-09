@@ -1122,7 +1122,11 @@ Pasos:
   6. Si al asistente se le pide algo de una app desactivada diciendo su nombre, aunque no se diga «app» («quiero
      gestionar reservas», «apunta una cita»), o si lo nombra lo que el asistente busca para hacerlo, dice qué app lo
      hace, para qué sirve como lo dice Apps y que está desactivada, en vez de decir que no puede o de intentarlo con otra
-     cosa. A quien administra le pone la tarjeta de activarla del paso 4; con el sí, sigue con lo que se le pidió en la
+     cosa. Si ese nombre lo lleva también una app activada, o una sección de su menú, y no se dice entero el nombre más
+     largo de esa («quiero gestionar reservas» con Reservas desactivada y Reservas online activada; «¿qué horario tengo
+     puesto?» con Horarios desactivada, que también es Personal › Horarios), antes de nada pregunta cuál, nombrando las
+     dos con para qué sirve cada una y su estado; «quiero ver las reservas online» va directo a Reservas online. A quien
+     administra le pone la tarjeta de activarla del paso 4; con el sí, sigue con lo que se le pidió en la
      misma conversación, ya con lo que hace esa app. A quien no puede activar apps le dice que la activa quien
      administra el negocio; de una de pago sin contratar, que se contrata en erplora.com, sin ofrecer activarla; de una
      que se está preparando o que no se pudo activar, su estado, como Apps. Lo que ya hacen las apps activadas («¿cuántos

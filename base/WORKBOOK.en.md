@@ -1161,7 +1161,7 @@ If it fails: if another running app needs it, nothing changes; if it cannot be t
 Involved: VERIFACTU-F32, BASE-F24, BASE-F25, BASE-F26
 
 ### BASE-F24 Turn an app back on
-<!-- from WORKBOOK.md sha256:3cde5f49ed20 -->
+<!-- from WORKBOOK.md sha256:6f15b466f3ff -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1185,7 +1185,11 @@ Steps:
   6. If the assistant is asked for something of an app that is off by saying its name, even without saying "app" ("I
      want to manage reservations", "book an appointment"), or if what the assistant searches for to do it names it, it
      says which app does it, what it is for as Apps says it and that it is off, instead of saying it cannot or trying it
-     with something else. To whoever runs the business it shows the card of turning it on from step 4; with the yes, it
+     with something else. If an app that is on, or a section of its menu, has that name too, and that one's longer name
+     is not said whole ("quiero gestionar reservas" with Reservations off and Online booking (Reservas online) on; "what
+     hours do I have set?" with Schedules off, which is also Staff › Schedules), before anything it asks which one,
+     naming both with what each is for and its state; "I want to see the online bookings" goes straight to Online
+     booking. To whoever runs the business it shows the card of turning it on from step 4; with the yes, it
      goes on with what was asked in the same conversation, now with what that app does. To whoever cannot turn apps on
      it says that whoever runs the business turns it on; of a paid one not subscribed to, that it is subscribed to on
      erplora.com, without offering to turn it on; of one being set up or that could not be turned on, its state, as Apps
