@@ -75,6 +75,17 @@ describe('QuoteSheetPage: a new quote', () => {
     expect(s.text('sheet-lines-error')).toBe('Add at least one item.');
     expect(s.find('sheet-row-1').exists()).toBe(true);
   });
+
+  it('an item with a description but no price is still said under its row, and nothing is sent', async () => {
+    const s = await setup(undefined);
+    await s.find('sheet-customer-name').setValue('Bodas Mar');
+    await s.find('sheet-row-1-description').setValue('Analysis');
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    expect(s.sent()).toEqual([]);
+    expect(s.text('sheet-row-1-error')).toBe('Write its description, quantity, price and rate.');
+    expect(s.find('sheet-lines-error').exists()).toBe(false);
+  });
 });
 
 describe('QuoteSheetPage: a saved quote', () => {
