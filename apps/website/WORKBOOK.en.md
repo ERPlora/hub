@@ -265,7 +265,7 @@ anyway.
 Involved: WEBSITE-F01, WEBSITE-F11
 
 ### WEBSITE-F05 Show the catalog
-<!-- from WORKBOOK.md sha256:6a1e20387b01 -->
+<!-- from WORKBOOK.md sha256:29bf0b919f91 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -282,9 +282,10 @@ category, last), up to 200 items, with pills to jump between categories when the
 carries its photo (its own or the image library's; without a photo, a gradient with its initial), its description and
 its allergens by name, in the visitor's language («Allergens: Gluten, Milk»); each service, its duration. Prices, in the
 business's currency (its country's) with its decimals; for a business in Spain: «€15.00», «From €40.00», «€20.00 /
-hour» or «Free»; a variable price is not shown. Publishing keeps a copy, and the page refreshes it on opening with the
-products or services of that moment; if the business's country changes, the page and the preview come out in the new
-currency at once, without publishing again. Notice `website.site.updated`.
+hour» or «Free»; a variable price is not shown. A product sold by weight or by measure says what its price is for, as
+the tables' QR menu does: «€32.00 / kg», «€6.50 / 100 g». Publishing keeps a copy, and the page refreshes it on
+opening with the products or services of that moment; if the business's country changes, the page and the preview come
+out in the new currency at once, without publishing again. Notice `website.site.updated`.
 If it fails: without Inventory or Services on, the note «Turn on Inventory or Services to show your products or
 services here.»; if the saved source is an app that was turned off, «Inventory is not on in this business: your page
 shows no catalog until you turn it on or choose another source.» (or Services) and the page has no catalog, never an
