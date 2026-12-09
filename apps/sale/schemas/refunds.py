@@ -111,6 +111,12 @@ class LineOption(Schema):
     voucher_name: str = Field(description="The voucher that paid it.")
 
 
+class AlsoReturnedOut(Schema):
+    app: str = Field(description="The app that keeps it with the sale (tip: Tips).")
+    label: str = Field(description="What it is, in the person's language (a tip).")
+    amount: int = Field(description="What goes back, in minor units.", json_schema_extra={"money": True})
+
+
 class RefundOptionsOut(Schema):
     sale_id: UUID = Field(description="The sale.")
     number: str = Field(description="Its number.")
@@ -122,6 +128,10 @@ class RefundOptionsOut(Schema):
     refundable_total: int = Field(description="Still refundable, in minor units.", json_schema_extra={"money": True})
     tenders: list[TenderOption] = Field(description="One row per tender, always.")
     lines: list[LineOption] = Field(description="Its lines and what is left of each.")
+    also_returned: list[AlsoReturnedOut] = Field(
+        description="What goes back to the customer besides the sale's money when a refund leaves nothing to refund "
+        "(its tip, voided by itself then); a refund of only a part leaves it."
+    )
 
 
 class RefundRow(Schema):

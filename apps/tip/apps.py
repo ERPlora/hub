@@ -43,7 +43,8 @@ class TipConfig(LiveAppConfig):
     assistant_synonyms = (("propina", "propinas", "bote", "gratuity", "tip"),)
     assistant_settings = ("tip.settings.get",)
     # The «Tip» row of the charge sheet, which Sales mounts without knowing Tips (frontend/components/TipStep.vue), only
-    # where the settings ask for a tip at the charge.
+    # where the settings ask for a tip at the charge; and the sale's tips, which go back with it refunded whole, in
+    # Sales' refund window.
     checkout = [
         CheckoutStep(
             key="tip",
@@ -52,6 +53,7 @@ class TipConfig(LiveAppConfig):
             operation="tip.settings.get",
             asked_when=[SetupCheck(field="enabled", truthy=True)],
             refresh_on=["tip.settings.updated"],
+            returned="tip.sale.returned",
         )
     ]
     # The report's views as its screen names them, so the assistant never says the code (tip.report.get).

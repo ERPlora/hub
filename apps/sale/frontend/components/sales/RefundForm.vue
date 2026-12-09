@@ -9,6 +9,8 @@
 // (SALE-F32) gives its session back when it is marked, also with no money at all: a sale paid whole with a
 // voucher (0,00 €) opens with its sessions to mark. Whoever may not refund is asked for a manager's approval
 // (BASE-F84): approved with the manager's PIN, the very same attempt goes once; «Cancel» leaves its refusal here.
+// A refund that leaves nothing to refund also gives back what other apps keep with the sale (its tip, TIP-F06): the
+// total and the button add it, and a line says it, so what the person hands over is what the drawer takes out.
 import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
@@ -22,6 +24,7 @@ import { refusal } from '../../lib/refusal';
 import type { RefundOptionsOut, TenderOption } from '../../operations/refunds';
 import {
   allocations,
+  alsoReturned,
   amountInput,
   attemptKey,
   parseAmount,
@@ -95,6 +98,14 @@ function proposeAll(): void {
 
 const amounts = computed(() => Object.fromEntries(tenders.value.map((tender) => [tender.payment_id, parseAmount(typed.value[tender.payment_id] ?? '', saleMoney.value)])));
 const total = computed(() => Object.values(amounts.value).reduce((sum, cents) => (Number.isFinite(cents) ? sum + cents : sum), 0));
+/** What goes back by itself with the sale refunded whole (its tip), on top of the sale's money. */
+const goingBack = computed(() => (data.value ? alsoReturned(data.value, amounts.value, picked.value) : []));
+const handedOver = computed(() => total.value + goingBack.value.reduce((sum, row) => sum + row.amount, 0));
+const goingBackText = computed(() =>
+  goingBack.value
+    .map((row) => t('sale.checkout.added', { amount: money(row.amount), label: row.label.toLocaleLowerCase(locale.value) }))
+    .join(' '),
+);
 const block = computed(() => refundBlock(tenders.value, amounts.value, destinations.value, reason.value, sessions.value));
 
 const blockText = computed(() => {
@@ -236,8 +247,15 @@ defineExpose({ confirm, unsaved });
         data-testid="refund-total"
       >
         <span>{{ $t('sale.refund.total') }}</span>
-        <span class="sale-refund__total-value">{{ money(total) }}</span>
+        <span class="sale-refund__total-value">{{ money(handedOver) }}</span>
       </div>
+      <p
+        v-if="goingBack.length"
+        class="sale-refund__hint"
+        data-testid="refund-also-returned"
+      >
+        {{ $t('sale.refund.breakdown', { refund: money(total), added: goingBackText }) }}
+      </p>
       <p
         v-if="blockText"
         class="sale-refund__blocked"
@@ -268,7 +286,7 @@ defineExpose({ confirm, unsaved });
           name="crescent"
           aria-hidden="true"
         />
-        {{ total > 0 || !sessions ? $t('sale.refund.confirm', { amount: money(total) }) : $t('sale.refund.confirmSession') }}
+        {{ total > 0 || !sessions ? $t('sale.refund.confirm', { amount: money(handedOver) }) : $t('sale.refund.confirmSession') }}
       </ion-button>
     </template>
   </div>
