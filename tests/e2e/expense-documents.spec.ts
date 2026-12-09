@@ -391,6 +391,26 @@ test('EXPENSE-F04/F10: a document with no invoice data says so, is marked in the
   }
 });
 
+test('EXPENSE-F03: a document in another currency says so and asks for its amounts in euros', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/expense/expenses');
+  context.setDefaultTimeout(30_000);
+  try {
+    await uploadDocument(page, context, 'hosting-invoice-usd.pdf');
+    // What a reading leaves for a document in dollars: its currency kept and no amount written.
+    psql("update expense_expense set status = 'to_review', reading_failure = '', supplier_name = 'Cloud Hosting LLC', document_currency = 'USD' where file_name = 'hosting-invoice-usd.pdf'");
+    const id = psql("select id from expense_expense where file_name = 'hosting-invoice-usd.pdf'");
+    await page.goto(`/expense/expenses/${id}`);
+    const notice = shown(page).getByTestId('expense-document-currency');
+    await expect(notice).toContainText('Este documento está en USD');
+    await expect(notice).toContainText('Escribe sus importes en EUR: los que te cobró el banco.');
+    await documentReady(page);
+    await snapAtSizes(page, 'expense-document-currency');
+  } finally {
+    await context.close();
+  }
+});
+
 /** The screen at the three sizes in `scheme`, each capture once its content is in and nothing on it is still loading. */
 async function snapLoadedAtSizes(page: Page, name: string, ready: Locator, scheme: 'light' | 'dark' = 'light'): Promise<void> {
   const original = page.viewportSize();

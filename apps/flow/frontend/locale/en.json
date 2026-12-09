@@ -1805,6 +1805,7 @@
       "sale_line_id": "Sale line",
       "statement": "Bank statement",
       "statement_id": "Bank statement",
+      "document_currency": "Document currency",
       "missing": "Charges without invoice",
       "missing_amount": "Amount of the charges without invoice",
       "statements": "Bank statements",

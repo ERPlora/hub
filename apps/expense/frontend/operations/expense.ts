@@ -49,6 +49,8 @@ export interface ExpenseDetail extends ExpenseRow {
   confirmed_at: string | null;
   /** The charge of the bank statement it goes with, whose date says when it was paid. */
   bank_charge?: { date: string; description: string } | null;
+  /** The document's currency when it is not the business's: its amounts are written in the business's. */
+  document_currency: string;
 }
 
 export interface ExpensePage {
