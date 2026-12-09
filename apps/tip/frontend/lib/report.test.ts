@@ -3,6 +3,9 @@
 // written as text.
 import { describe, expect, it } from 'vitest';
 
+import { flatten } from '../../../../base/frontend/__tests__/app-catalogues';
+import en from '../locale/en.json';
+import es from '../locale/es.json';
 import type { ReportOut, ReportRowOut } from '../operations';
 import type { PendingRowOut } from '../operations/pools';
 import { dueCsv, dueFilename, lineName, reportCsv, reportFilename, shiftText } from './report';
@@ -21,17 +24,15 @@ const t = (key: string): string =>
     'tip.report.columns.total': 'Total',
     'tip.report.due.columns.paid': 'Paid',
     'tip.report.due.columns.pending': 'Pending',
-    'tip.report.file.person': 'tips-by-person',
-    'tip.report.file.shift': 'tips-by-shift',
-    'tip.report.file.due': 'tips-due',
   })[key] ?? key;
 
-const inSpanish = (key: string): string =>
-  ({
-    'tip.report.file.person': 'propinas-por-persona',
-    'tip.report.file.shift': 'propinas-por-turno',
-    'tip.report.file.due': 'propinas-por-pagar',
-  })[key] ?? key;
+/** The app's own catalogue of `language`, as the screen says it: a file is named with its words. */
+const catalogue = (texts: object) => {
+  const words = flatten(texts);
+  return (key: string): string => words.get(key) ?? key;
+};
+const inEnglish = catalogue(en);
+const inSpanish = catalogue(es);
 
 const SAY = { t, locale: 'es', zone: 'Europe/Madrid', money: { currency: 'EUR', decimals: 2 } };
 
@@ -100,7 +101,7 @@ describe('the CSV of the report', () => {
   it('is named after the view and the days it covers, in the language of whoever saves it', () => {
     expect(reportFilename(report('person', []), inSpanish)).toBe('propinas-por-persona-2026-11-19_2026-11-25.csv');
     expect(reportFilename({ ...report('shift', []), date_from: '2026-11-25' }, inSpanish)).toBe('propinas-por-turno-2026-11-25.csv');
-    expect(reportFilename(report('person', []), t)).toBe('tips-by-person-2026-11-19_2026-11-25.csv');
+    expect(reportFilename(report('person', []), inEnglish)).toBe('tips-by-person-2026-11-19_2026-11-25.csv');
   });
 });
 
@@ -122,6 +123,6 @@ describe('the CSV of what is pending to pay', () => {
 
   it('is named after the day it was saved on, in the language of whoever saves it', () => {
     expect(dueFilename('2026-11-25', inSpanish)).toBe('propinas-por-pagar-2026-11-25.csv');
-    expect(dueFilename('2026-11-25', t)).toBe('tips-due-2026-11-25.csv');
+    expect(dueFilename('2026-11-25', inEnglish)).toBe('tips-due-2026-11-25.csv');
   });
 });
