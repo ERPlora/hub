@@ -3054,13 +3054,16 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Asistente
 Pasos:
-  1. La respuesta se pinta con formato: negrita, cursiva, código, encabezados, listas con viñetas o numeradas y
-     tablas.
-  2. Una tabla cabe en la burbuja: sus celdas parten el texto en lugar de ensanchar el panel, también en un móvil.
+  1. La respuesta se pinta con formato: negrita, cursiva, código, encabezados, listas con viñetas o numeradas, tablas,
+     citas (un aviso apartado con una barra a su lado) y líneas que separan dos partes.
+  2. Una tabla cabe en la burbuja sin ensanchar el panel, también en un móvil y junto a la pantalla de la tableta: el
+     texto corrido de una celda (una nota, una descripción) se parte en varias líneas, y una palabra larga también, con
+     guion donde el navegador conoce el idioma; una etiqueta (un nombre, un importe, una fecha) se lee con sus palabras
+     enteras. Una tabla de tantas columnas que ni así cabe se desplaza de lado dentro de su caja; el panel, nunca.
   3. Un enlace se lee por su texto, sin corchetes ni dirección. Solo se puede pulsar si lleva a una pantalla de este
      negocio (BASE-F96); cualquier otra dirección, de fuera o inventada, se queda como texto.
-  4. Lo que el panel no entiende (bloques de código, imágenes, citas) se queda como texto corriente. El mensaje de la
-     persona sale siempre tal cual lo escribió.
+  4. Lo que el panel no entiende (bloques de código, imágenes) se queda como texto corriente. El mensaje de la persona
+     sale siempre tal cual lo escribió.
 Entra: el texto del asistente.
 Sale: nada; solo se pinta. El panel nunca pinta HTML que venga en una respuesta.
 Si falla: una respuesta mal escrita se lee como texto: nunca se pierde ni rompe el panel.
