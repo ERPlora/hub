@@ -7,7 +7,8 @@ import { TASK_CATALOG } from '../__tests__/mount-flow';
 import { phrasingIn } from '../__tests__/phrasing';
 import type { Step } from '../operations/document';
 import type { LogEntry } from '../operations/runs';
-import { describeLog, historyLines, type LogWords } from './history';
+import { describeLog, historyLines } from './history';
+import type { FlowWords } from './phrasing';
 
 const CATALOG = TASK_CATALOG;
 const CALL: Step = { id: 's5', kind: 'http', method: 'POST', url: 'https://api.example.com/v1/x', headers: {}, body: '', timeout: 10 };
@@ -21,7 +22,7 @@ const STEPS: Step[] = [
   { id: 's7', kind: 'assistant', prompt: 'Book Ana', tools: [], mode: 'ask', max_rounds: 6 },
 ];
 const AT = '2026-10-15T10:00:00+02:00';
-const words = (locale: 'en' | 'es' = 'en', steps: readonly Step[] = STEPS): LogWords => ({ steps, catalog: CATALOG, p: phrasingIn(locale, 'Europe/Madrid') });
+const words = (locale: 'en' | 'es' = 'en', steps: readonly Step[] = STEPS): FlowWords => ({ steps, catalog: CATALOG, p: phrasingIn(locale, 'Europe/Madrid') });
 const entry = (more: Partial<LogEntry>): LogEntry => ({ step: 's3', kind: 'command', outcome: 'done', at: AT, ...more }) as LogEntry;
 const unreachable = { code: 'flow.http_unreachable', message: 'It could not reach “api.example.com”, so it stopped.' };
 
@@ -89,7 +90,7 @@ describe('a datum in a line of the history (FLOW-F11)', () => {
   it('goes by the word of its own app', () => {
     const list = { name: 'email_inbox.conversation.list', kind: 'query', app: 'email_inbox', app_name: 'Email inbox', description: '', outputs: [] };
     const order = { name: 'order', type: 'string', required: false, description: '', choices: [] };
-    const catalog = { ...CATALOG, actions: [...CATALOG.actions, { ...list, fields: [order] }] } as LogWords['catalog'];
+    const catalog = { ...CATALOG, actions: [...CATALOG.actions, { ...list, fields: [order] }] } as FlowWords['catalog'];
     const empty = entry({ step: 's7', kind: 'assistant', outcome: 'assistant_pinned_empty', operation: 'email_inbox.conversation.list', fields: ['order'] });
     expect(describeLog(empty, { ...words('es'), catalog })).toContain('pero «Orden», que fija este paso');
   });
@@ -113,7 +114,7 @@ describe('a step that is not an action of the catalog, when it fails (hub#2586)'
 });
 
 describe('the lines of a run', () => {
-  const texts = (log: LogEntry[], w: LogWords): string[] => historyLines(log, w).map((line) => line.text);
+  const texts = (log: LogEntry[], w: FlowWords): string[] => historyLines(log, w).map((line) => line.text);
   const calling = entry({ step: 's5', kind: 'http', outcome: 'calling', host: 'api.example.com' });
 
   it('says a call once: while it goes on, and then how it went (hub#2586)', () => {

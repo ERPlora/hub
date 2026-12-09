@@ -397,7 +397,7 @@ saved.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:382ea542155a -->
+<!-- from WORKBOOK.md sha256:155a06645853 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -409,7 +409,12 @@ Steps:
      name of that app under each one and never its code, and with a search box. Those only the platform
      records, which start nothing, are left out: the clean-up of old prints and what a recovery from a
      separate copy brings back ("an appointment is recovered"). Below, **Only when…**: conditions on the
-     notice's data ("the total is greater than 10000"); without them it starts on its own with every notice.
+     notice's data ("the total is greater than 10000"); without them it starts on its own with every notice. A
+     datum that only takes the values of a list its app declares (the direction and the source of a WhatsApp
+     message, the status of a reservation) is compared by choosing from that list by their names ("From the
+     customer", "Live", "Confirmed"), one or several with "one of", never by typing the value as the app keeps
+     it; "Try it", the line of a condition step, the example in "Which data?" and the History say it with those
+     same words.
    - **On a schedule**: "How often" (every day, every week, every month), the day of the week or of the
      month when it applies, and the time, in the business's time. A day of the month that does not exist
      (the 31st in April) is skipped that month.
