@@ -372,6 +372,7 @@ async function save(): Promise<void> {
       <ChoiceForm
         v-model:article="article"
         v-model:delta="delta"
+        class="combo-course__form"
         :testid="prefix"
         :money="money"
         :error="formError"
@@ -528,6 +529,17 @@ async function save(): Promise<void> {
 }
 .combo-course__delta {
   font-variant-numeric: tabular-nums;
+}
+.combo-course__form {
+  display: grid;
+  grid-template-columns: minmax(12rem, 2fr) minmax(7rem, 1fr) auto;
+  align-items: start;
+  gap: 0.6rem;
+}
+@media (max-width: 640px) {
+  .combo-course__form {
+    grid-template-columns: 1fr;
+  }
 }
 .combo-course__muted {
   margin: 0;

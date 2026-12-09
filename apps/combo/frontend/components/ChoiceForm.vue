@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The two fields of a choice in the menu's builder (COMBO-F06): the product, searched in the catalogue, and its
 // supplement, named in the business's currency. What the server refused of each is said under it and goes as soon as it
-// changes; the other keeps its own. The course puts its buttons beside them (the slot).
+// changes; the other keeps its own. The course lays them out (its class) and puts its buttons beside them (the slot).
 import { Combo, type ComboOption, type FormModalError, type Money, MoneyInput, useFormRefusal } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { computed, useTemplateRef } from 'vue';
@@ -32,10 +32,7 @@ const articleError = computed(() => fieldErrors.value.product_id || fieldErrors.
 </script>
 
 <template>
-  <div
-    ref="fields"
-    class="combo-choice-form"
-  >
+  <div ref="fields">
     <Combo
       v-model="article"
       :testid="`${testid}-picker`"
@@ -56,17 +53,3 @@ const articleError = computed(() => fieldErrors.value.product_id || fieldErrors.
     <slot />
   </div>
 </template>
-
-<style scoped>
-.combo-choice-form {
-  display: grid;
-  grid-template-columns: minmax(12rem, 2fr) minmax(7rem, 1fr) auto;
-  align-items: start;
-  gap: 0.6rem;
-}
-@media (max-width: 640px) {
-  .combo-choice-form {
-    grid-template-columns: 1fr;
-  }
-}
-</style>
