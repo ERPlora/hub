@@ -6,9 +6,9 @@
 // (SALE-F22), while «Total» stays the whole check; while the business has not said its money, every amount is a dash,
 // as while an amount is on its way (hub#936). A valuation refusal is said in the server's words, never left as an
 // unexplained dash. An empty check can do none of it. When something is missing (a required customer), Charge looks
-// blocked and says why, but still takes the tap: the page answers it.
+// blocked and says why, but still takes the tap: the page answers it. Whoever may not charge has no Charge.
 import { InlineFeedback } from '@erplora/ui/components';
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -39,6 +39,7 @@ const emit = defineEmits<{ discount: []; prebill: []; charge: [] }>();
 const t = useT();
 const locale = useLocale();
 const business = useBusinessMoney();
+const session = useSession();
 
 const hasDiscount = computed(() => Number(props.discountPercent) > 0 || props.discountAmount > 0);
 const money = (cents: number | undefined) => formatMoney(cents, locale.value, business.value);
@@ -110,6 +111,7 @@ const discountLabel = computed(() => {
         />
       </ion-button>
       <ion-button
+        v-if="session.can('sale.take_payment')"
         class="pos-charge"
         :class="{ 'pos-charge--blocked': !!blockedReason }"
         data-testid="pos-charge"
