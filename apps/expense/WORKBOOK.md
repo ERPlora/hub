@@ -249,7 +249,10 @@ Pasos:
    retención, total, categoría y pago.
 3. El Hub guarda lo leído como propuesta, calcula el total con las líneas de IVA, deja el gasto «Por
    revisar» y mira si puede ser un duplicado (EXPENSE-F05). La lista y la revisión abiertas se ponen al
-   día solas.
+   día solas. El total impreso es lo que se pagó: si el documento trae una sola línea de IVA que no cuadra con
+   él (una base leída con el IVA dentro), la base de esa línea es el total menos su IVA, más la retención. Un
+   documento que no dice que está pagado no cambia el pago: un gasto ya «Pagada» (subido desde un cargo del
+   banco, por ejemplo) lo sigue estando.
 Entra: el documento guardado en EXPENSE-F01; un mensaje del asistente del plan.
 Sale: el gasto «Por revisar» con los datos propuestos; Gastos avisa (`expense.expense.read`). Un dato
 que la lectura no supo leer, o que no vale (una fecha que no existe, un tipo de IVA fuera de 0 a 100,
