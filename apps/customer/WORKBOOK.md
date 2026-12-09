@@ -331,8 +331,8 @@ eso no lo apunta él y que se hace en «Salud y alergias» de la ficha, con su p
 Sale: la nota, que ES su entrada de la actividad (una sola fila: no puede haber nota sin actividad),
 y el aviso de nota añadida (`customer.note.added`). Las notas no se editan ni se borran. Una
 automatización puede escribir notas por el mismo servicio.
-Si falla: una nota vacía sale debajo del campo; «Este cliente ya no está disponible.» si la ficha ya
-no existe.
+Si falla: una nota vacía sale debajo del campo; el motivo que da el servidor bajo la nota se quita en cuanto
+se vuelve a escribir; «Este cliente ya no está disponible.» si la ficha ya no existe.
 Implicados: CUSTOMER-F32
 
 ### CUSTOMER-F06 Poner grupos y etiquetas a una ficha

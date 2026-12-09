@@ -371,7 +371,7 @@ active."; restoring one that now overlaps another active one, the overlap notice
 Involved: SALE-F01
 
 ### TAX-F11 Set up a business in the Canary Islands, Ceuta or Melilla
-<!-- from WORKBOOK.md sha256:639c670b3cdf -->
+<!-- from WORKBOOK.md sha256:e907e249a0fb -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Settings, Rules
@@ -397,7 +397,7 @@ in the Canary Islands, IPSI in Ceuta and Melilla, VAT elsewhere (a sale's, the r
 Event `tax.settings.updated`, which recalculates the open checkout.
 If it fails: a region that has no taxes of its own in the business's country is refused under "Tax region"
 ("This region has no taxes of its own in your business's country: choose one of its tax territories, or
-none."); a category without a rule of its region is never charged at the national VAT, just like a category
+none.", which goes, with the notice above, as soon as another is chosen); a category without a rule of its region is never charged at the national VAT, just like a category
 without any rule: the till does not let it be charged ("… cannot be charged: no tax rule applies to its tax
 category … here."), the invoice refuses it below its line ("No tax rule applies that day to the tax category
 …") and Categories and the sections of Sales show no rate for it; it is fixed by creating its rule (step 2).

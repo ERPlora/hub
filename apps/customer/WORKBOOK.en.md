@@ -330,7 +330,7 @@ the card still shows in searches, at the till and on WhatsApp.
 Involved: WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F05 Add a note to the card
-<!-- from WORKBOOK.md sha256:f1a5565fec8c -->
+<!-- from WORKBOOK.md sha256:4c165cadac16 -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customer card
@@ -345,8 +345,8 @@ that itself and that it is done in "Health and allergies" on the card, with thei
 Out: the note, which IS its entry in the activity (a single row: there can be no note without activity),
 and the note-added notice (`customer.note.added`). Notes are neither edited nor deleted. An automation can
 write notes through the same service.
-If it fails: an empty note shows under the field; "This customer is no longer available." if the card no
-longer exists.
+If it fails: an empty note shows under the field; the server's reason under the note goes as soon as it is
+typed again; "This customer is no longer available." if the card no longer exists.
 Involved: CUSTOMER-F32
 
 ### CUSTOMER-F06 Put groups and tags on a card

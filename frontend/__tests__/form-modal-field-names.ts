@@ -323,7 +323,7 @@ function ownFunctions(script: string): Map<string, string> {
 }
 
 /** The `computed(…)` values a script declares, by name: where each starts and ends, and the text of its call. */
-function derivedValues(script: string): Map<string, { start: number; end: number; text: string }> {
+export function derivedValues(script: string): Map<string, { start: number; end: number; text: string }> {
   const found = new Map<string, { start: number; end: number; text: string }>();
   for (const match of script.matchAll(/\bconst\s+([\w$]+)\s*=\s*computed\b[^(]*\(/g)) {
     const open = match.index + match[0].length - 1;

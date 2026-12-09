@@ -25,7 +25,11 @@ describe('paintedRaw: a field that paints a command’s refusal read raw (hub#33
     );
     const inline = form('<ion-input :error-text="save.error.value?.fields?.name" />', "const save = useCommand('website.site.update');");
     const handed = form('<CustomerForm :errors="errors" />', 'const errors = computed(() => refusalFields(update.error.value));');
-    expect([scanOf(chained).length, scanOf(inline).length, scanOf(handed).length]).toEqual([1, 1, 1]);
+    const destructured = form(
+      '<ion-textarea :error-text="noteFieldError" />',
+      "const { run: addNote, error: noteError } = useCommand('customer.note.add');\nconst noteFieldError = computed(() => refusalFields(noteError.value).content);",
+    );
+    expect([scanOf(chained), scanOf(inline), scanOf(handed), scanOf(destructured)].map((found) => found.length)).toEqual([1, 1, 1, 1]);
   });
 
   it('lets through what the common piece hands back, a FormModal slot’s fieldErrors and a list’s own filters', () => {
