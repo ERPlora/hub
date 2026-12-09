@@ -9,6 +9,7 @@ from apps.redsys.models import Payment
 from apps.redsys.tests.conftest import deployment, notice_of, notify, settings_saved
 from apps.sale.models.sales import Sale
 from apps.service.tests.conftest import make_customer
+from base.tests.test_public_door import door
 
 from .conftest import HUB_DB, employee, make_product_named, make_table, regenerate, run, visitor
 
@@ -95,12 +96,13 @@ LINES = {
 
 
 @pytest.mark.parametrize("kind", LINES)
-def test_the_check_is_shown_paid_and_charged_whatever_the_till_put_in_it(kind):
+def test_the_check_is_shown_paid_and_charged_whatever_the_till_put_in_it(client, kind):
     ring_up, shown = LINES[kind]
     table = make_table("3")
     code = regenerate(table)
     check_id = run("table.session.open", {"table_id": str(table.id)}, employee()).order_id
     ring_up(check_id)
+    assert door(client, "online_order.public.check", {"code": code}).status_code == 200
     said = run("online_order.public.check", {"code": code}, visitor())
     assert (said.payable, said.reason, said.order_id) == (True, None, check_id)
     assert [(line.name, line.amount) for line in said.lines if not line.is_child] == shown
