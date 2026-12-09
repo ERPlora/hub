@@ -4,6 +4,7 @@ import datetime as dt
 
 import pytest
 from django.utils import timezone
+from live.operations import get
 
 from .conftest import HUB_DB, make_day, make_override, make_special_day
 from .test_queries import is_open
@@ -40,6 +41,28 @@ def test_is_open_reads_the_hubs_own_week(empty_week):
     assert is_open("2026-08-17T15:00").code == "outside_hours"
     assert is_open("2026-08-18T10:00").code == "closed_today"
     assert is_open("2026-08-19T10:00").code == "no_hours"
+
+
+def test_at_lunch_the_assistant_reads_every_interval_of_today(empty_week):
+    # Every day 13:00–16:30 and 20:00–23:30, asked at 13:38: the answer the assistant reads keeps the dinner interval,
+    # the same two the week screen shows, so «what time do we close today?» is 23:30.
+    for weekday in range(7):
+        make_day(weekday, ("13:00", "16:30"), ("20:00", "23:30"))
+    verdict = is_open("2026-12-09T13:38")
+    assert (verdict.is_open, verdict.code, verdict.intervals) == (
+        True,
+        "open_interval",
+        ["13:00–16:30", "20:00–23:30"],
+    )
+
+
+def test_the_assistant_is_told_the_intervals_are_the_whole_day():
+    said = get("schedule.business.is_open").ai["description"]
+    assert said.endswith(
+        "Its intervals are every opening interval of that day, not only the one running now: a day open 13:00–16:30 "
+        "and 20:00–23:30 closes for the day at 23:30. With overnight_open, the interval of the day before that is "
+        "still running."
+    )
 
 
 def test_an_instant_is_read_on_the_business_clock(empty_week):
