@@ -213,6 +213,11 @@ async function undocked(page: Page): Promise<void> {
   await expect(panel(page)).toHaveAttribute('data-open', 'false');
 }
 
+/** The panel closed if it is open: the next page opens it again as it was left, and it takes the screen's width. */
+async function assistantClosed(page: Page): Promise<void> {
+  if ((await panel(page).getAttribute('data-open')) === 'true') await undocked(page);
+}
+
 /** The texts cut on the screen on view at each size, a screenshot of each size that cuts one. */
 async function measured(page: Page, screen: string, whole?: string, sizes: readonly Size[] = SIZES): Promise<SeenCut[]> {
   const out: SeenCut[] = [];
@@ -327,6 +332,7 @@ async function tableCuts(host: TableHost): Promise<SeenCut[]> {
   for (const language of LANGUAGES) {
     const turn = TABLE_TURN[language.code];
     await speaking(language.code, host.address);
+    await withinTime(`closing the assistant before ${host.screen}`, assistantClosed(page), STEP_MS);
     playedTurn(page).script.push(says(turn.answer));
     await withinTime(`asking ${host.screen} in ${language.name}`, host.ask(page, turn.ask), STEP_MS);
     await expect(host.answer(page).locator('table tbody tr')).toHaveCount(TABLE_ROWS);
@@ -340,6 +346,7 @@ async function tableCuts(host: TableHost): Promise<SeenCut[]> {
       const name = `text-fits-${host.screen.replace(/[^a-z]+/gi, '-')}-${language.code}-${size.label}`;
       await withinTime(`the screenshot of ${where}`, capture(page, name), STEP_MS);
     }
+    await withinTime(`closing the assistant after ${host.screen}`, assistantClosed(page), STEP_MS);
   }
   return seen;
 }
