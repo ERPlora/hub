@@ -87,6 +87,36 @@ describe('ExpenseForm', () => {
     }
   });
 
+  it('puts the refusal of a VAT line beside its base, its rate and its VAT', async () => {
+    const s = await setup({}, { 'vat_breakdown.0.base': 'Enter the base', 'vat_breakdown.0.rate': 'Enter a rate', 'vat_breakdown.0.tax': 'Enter a whole number.' });
+    const rate = s.wrapper.findAllComponents({ name: 'IonInput' }).find((input) => input.props('label') === 'VAT %')!;
+    for (const [field, message] of [
+      [s.wrapper.get('[data-testid="expense-vat-base-0"]').element, 'Enter the base'],
+      [rate.element, 'Enter a rate'],
+      [s.wrapper.get('[data-testid="expense-vat-tax-0"]').element, 'Enter a whole number.'],
+    ] as const) {
+      expect((field as HTMLElement & { errorText?: string }).errorText).toBe(message);
+      expect([...field.classList]).toEqual(expect.arrayContaining(['ion-invalid', 'ion-touched']));
+    }
+  });
+
+  it('works the VAT of a new line out from its base and rate until it is typed by hand', async () => {
+    const s = await setup({ vat_breakdown: [] });
+    await s.wrapper.get('[data-testid="expense-vat-add"]').trigger('click');
+    type(s.wrapper.get('[data-testid="expense-vat-base-0"]'), '9.67');
+    await flush();
+    expect(latestDraft(s).vat_breakdown).toEqual([{ base: '9.67', rate: '21', tax: '2.03' }]);
+    type(s.wrapper.get('[data-testid="expense-vat-rate-0"]'), '0');
+    await flush();
+    expect(latestDraft(s).vat_breakdown).toEqual([{ base: '9.67', rate: '0', tax: '0.00' }]);
+    expect((s.wrapper.get('[data-testid="expense-vat-tax-0"]').element as HTMLElement & { value?: string }).value).toBe('0.00');
+    type(s.wrapper.get('[data-testid="expense-vat-tax-0"]'), '1.00');
+    await flush();
+    type(s.wrapper.get('[data-testid="expense-vat-base-0"]'), '20');
+    await flush();
+    expect(latestDraft(s).vat_breakdown).toEqual([{ base: '20', rate: '0', tax: '1.00' }]);
+  });
+
   it('keeps a confirmed expense read-only', async () => {
     const s = await setup({ status: 'confirmed' });
     await s.wrapper.setProps({ readonly: true });

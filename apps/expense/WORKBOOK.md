@@ -76,8 +76,9 @@ periodo anterior y al siguiente, también de años pasados; se abre en el mes en
 de emisión. De arriba abajo:
 - las cifras del periodo: Ingresos, Gastos, Resultado (con «Resultado positivo» o «Resultado negativo») y
   Pendiente de pagar a proveedores, con cuántos gastos son;
-- debajo, «Por revisar» y «Sin datos de factura», de todas las fechas, e IVA repercutido, IVA soportado e IVA a
-  pagar (o, si sale a favor, IVA a compensar), como estimación;
+- debajo, «Por revisar» y «Sin datos de factura», de todas las fechas; para quien ve el banco, «Cargos sin factura»
+  del periodo (EXPENSE-F29); e IVA repercutido, IVA soportado e IVA a pagar (o, si sale a favor, IVA a compensar),
+  como estimación;
 - los gastos por mes en barras, de los doce meses hasta el del periodo, que va resaltado;
 - los gastos por categoría y los proveedores con más gasto (los cinco primeros);
 - los últimos documentos por revisar y los próximos vencimientos.
@@ -199,6 +200,7 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | EXPENSE-F26 | Borrar un extracto | hecho |
 | EXPENSE-F27 | Leer un extracto en PDF o foto | hecho |
 | EXPENSE-F28 | Vincular un cargo con un gasto que ya está en Gastos | hecho |
+| EXPENSE-F29 | Ver en el Panel los cargos del banco sin factura | hecho |
 
 ### EXPENSE-F01 Subir facturas y tiques
 Estado: hecho
@@ -259,7 +261,10 @@ Pasos:
 Entra: el documento guardado en EXPENSE-F01; un mensaje del asistente del plan.
 Sale: el gasto «Por revisar» con los datos propuestos; Gastos avisa (`expense.expense.read`). Un dato
 que la lectura no supo leer, o que no vale (una fecha que no existe, un tipo de IVA fuera de 0 a 100,
-una categoría que no es de la lista), queda vacío para rellenarlo. Si no leyó ningún dato (el documento no
+una categoría que no es de la lista), queda vacío para rellenarlo. Una factura en la que la lectura no
+encuentra IVA pero sí el total (la de un proveedor de fuera de España, una tasa exenta) trae una línea
+al 0 % con la base igual al total (más la retención, si la lleva), en lugar de dejar sin líneas «Tipos de
+IVA»; un tique sin IVA leído se queda sin líneas. Si no leyó ningún dato (el documento no
 es una factura ni un tique), la revisión dice «No hemos encontrado datos de una factura en este
 documento.» y «Puedes rellenarlo a mano.» (EXPENSE-F06), y en la lista lleva la marca «Sin datos de
 factura», con la que se filtra (EXPENSE-F10).
@@ -279,7 +284,8 @@ Pantalla: Revisión del gasto
 Pasos:
 1. En **Gastos**, toca un gasto «Por revisar»: se abre con el documento junto al formulario. Tras subir
    un solo documento se abre sola (EXPENSE-F01), y el formulario se rellena en cuanto termina la lectura.
-2. Comprueba lo propuesto contra el documento y corrige lo que haga falta.
+2. Comprueba lo propuesto contra el documento y corrige lo que haga falta. En una línea de IVA, el IVA
+   se calcula solo con la base y el tipo (al 0 %, 0) mientras no se escriba a mano.
 3. Pulsa «Confirmar». El gasto recibe su número de registro, el siguiente del año, y cuenta desde ese
    momento en el balance.
 4. Si el proveedor no tenía ficha (por su NIF; un tique sin NIF, por su nombre), se da de alta.
@@ -287,10 +293,12 @@ Entra: el gasto «Por revisar».
 Sale: el gasto confirmado, con su año y su número de registro; Gastos avisa
 (`expense.expense.confirmed` y, con un proveedor nuevo, `expense.supplier.created`). Confirmar otra vez
 un gasto ya confirmado no cambia nada.
-Si falla: un dato que falta sale debajo de su campo y no se confirma nada. Hace falta siempre el
-proveedor, la fecha y el total (o las líneas de IVA); en una factura, además, el NIF del proveedor, el
-número y al menos una línea de IVA. Si puede ser un duplicado, sale el aviso de EXPENSE-F05. Un gasto
-que aún se está leyendo: «Este gasto aún se está leyendo».
+Si falla: un dato que falta o que no vale sale debajo de su campo, también la base, el tipo o el IVA de
+una línea, y no se confirma nada; lo que no tiene un campo en el formulario sale en un aviso. Hace falta
+siempre el proveedor, la fecha y el total (o las líneas de IVA); en una factura, además, el NIF del
+proveedor, el número y al menos una línea de IVA: sin ninguna, bajo «Tipos de IVA» sale «Añade al menos
+una línea de IVA. Si la factura no lleva IVA, pon 0 %.». Si puede ser un duplicado, sale el aviso de
+EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
 Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decidir sobre un posible duplicado
@@ -701,6 +709,22 @@ Si falla: sin gastos que vincular, «No hay gastos sin cargo»; si la lista no s
 va con otro cargo, «Esa factura ya va con otro cargo»; un cargo que ya no existe, «Este cargo ya no existe».
 Implicados: EXPENSE-F21, EXPENSE-F22, EXPENSE-F25
 
+### EXPENSE-F29 Ver en el Panel los cargos del banco sin factura
+Estado: hecho
+Actor: propietario, administrador
+Pantalla: Panel
+Pasos:
+1. Abre el **Panel** de Gastos: junto a «Por revisar» y «Sin datos de factura» está «Cargos sin factura», con cuántos
+   cargos del periodo elegido no tienen factura y cuánto suman.
+2. Si algún cargo del periodo va con un gasto de otro importe (EXPENSE-F28), debajo sale «Diferencia en vinculados» con
+   la suma de esas diferencias, el cargo menos el total del gasto.
+3. Toca la cifra: se abre Extractos en los cargos sin factura de ese periodo (EXPENSE-F21).
+Entra: los cargos de los extractos subidos, por su fecha; los que no necesitan factura no cuentan.
+Sale: nada guardado. Si aún no se ha subido ningún extracto, la cifra no dice cero: dice «Subir un extracto» y lleva a
+Extractos. Quien no ve el banco no la tiene, y quien lo ve sin ver las cifras del negocio ve cuántos son, sin importes.
+Si falla: la cifra dice que no se pudo cargar, con «Reintentar».
+Implicados: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
+
 
 ## Servicios: lo que entra y lo que sale
 
@@ -723,6 +747,7 @@ Implicados: EXPENSE-F21, EXPENSE-F22, EXPENSE-F25
 | Los cargos del banco, con búsqueda, filtros y páginas | ver el banco | F21 | `expense.charge.list` |
 | Los extractos subidos, con páginas | ver el banco | F21, F26 | `expense.statement.list` |
 | Los gastos que se pueden vincular con un cargo, los más parecidos primero | ver el banco | F28 | `expense.charge.candidates` |
+| Cuántos cargos de unas fechas no tienen factura, cuánto suman y la diferencia de los vinculados | ver el banco | F29 | `expense.charge.summary` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -889,7 +914,8 @@ cifras del negocio (Facturación).
   columnas por su nombre en español o en inglés; al servidor llegan solo los cargos. Un cargo repetido se cuenta por
   fecha, concepto e importe. El emparejamiento corre al importar y como reacción (`expense.charge.match`) a
   `expense.expense.read`, `updated`, `confirmed` y `discarded`. El selector de «Vincular con un gasto» pregunta a
-  `expense.charge.candidates` (hasta 20, por proveedor o número) y vincula con `expense.charge.link`. Un extracto en PDF o foto se lee como un gasto
+  `expense.charge.candidates` (hasta 20, por proveedor o número) y vincula con `expense.charge.link`. La cifra del Panel
+  sale de `expense.charge.summary`, viva con los mismos avisos que la lista de cargos. Un extracto en PDF o foto se lee como un gasto
   (`statement_reader.py`, con la herramienta `record_bank_movements`, el mismo arriendo y los mismos tres envíos, y la
   tarea de las lecturas a medias, que recoge gastos y extractos); unos argumentos que no se leen son una respuesta
   cortada (`cut`) y no guardan nada. El fichero va a `expense/statements/<SHA-256>.<extensión>` y se borra tras el

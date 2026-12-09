@@ -26,7 +26,10 @@
     },
     "stats": {
       "review": "To review",
-      "noData": "No invoice data"
+      "noData": "No invoice data",
+      "missingCharges": "Charges without invoice",
+      "missingChargesAmount": "{amount} in total",
+      "linkedDifference": "Difference in linked: {amount}"
     },
     "list": {
       "search": "Search expenses",
