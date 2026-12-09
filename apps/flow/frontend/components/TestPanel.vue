@@ -13,7 +13,7 @@ import { computed, onMounted, ref, shallowRef } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
-import { choiceLabel } from '../lib/choices';
+import { choiceLabel, yesNoLabel } from '../lib/choices';
 import { cleanTrigger, type FlowDocument } from '../lib/document';
 import { actionLabel, describeClause, describeDuration, describeStep, eventLabel, fieldLabel, quoted } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
@@ -92,8 +92,10 @@ function shown(value: unknown): string {
   return typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
 }
 
-/** A value it would send in words: one of a closed list by its name («High», never «high»), the rest as it is. */
+/** A value it would send in words: a yes or a no as Yes or No, one of a closed list by its name («High», never «high»),
+ *  the rest as it is. */
 function said(step: TestStepOut, field: string, value: unknown): string {
+  if (typeof value === 'boolean') return yesNoLabel(value, phrasing.value);
   const choices = props.catalog?.actions.find((action) => action.name === step.operation)?.fields.find((candidate) => candidate.name === field)?.choices ?? [];
   return choices.includes(String(value)) ? choiceLabel({ action: step.operation, field }, String(value), phrasing.value) : shown(value);
 }

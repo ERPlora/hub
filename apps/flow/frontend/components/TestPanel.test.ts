@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CatalogOut } from '../operations/catalog';
 import type { TestOut } from '../operations/dry_run';
-import { catalogNames, internalCodesIn } from '../__tests__/internal-codes';
+import { catalogNames, internalCodesIn, screenText } from '../__tests__/internal-codes';
 import { click, mountFlow, settle } from '../__tests__/mount-flow';
 import TestPanel from './TestPanel.vue';
 
@@ -65,7 +65,24 @@ describe('TestPanel', () => {
     await settle();
     expect(m.find('flow-test-step-s3').text()).toContain('PrioridadAlta');
     expect(m.find('flow-test-step-s9').find('strong').text()).toBe('Hacer algo');
-    expect(internalCodesIn(m.find('flow-test-step-s9').text(), catalogNames(catalog))).toEqual([]);
+    expect(internalCodesIn(screenText(m.find('flow-test-step-s9')), catalogNames(catalog))).toEqual([]);
+  });
+
+  it('says a yes or a no it would send as Yes or No, as the editor chose it, never as the action keeps it (hub#3340)', async () => {
+    const LIST = 'customer.customer.list';
+    const fields = [
+      { name: 'search', type: 'string', required: false, description: '', choices: [] },
+      { name: 'active', type: 'boolean', required: false, description: '', choices: [] },
+    ];
+    const catalog = { ...CATALOG, actions: [{ ...CATALOG.actions[0], name: LIST, kind: 'query', app: 'customer', fields }] } as unknown as CatalogOut;
+    const document = { ...DOC, steps: [{ id: 's1', kind: 'query' as const, operation: LIST, params: { search: 'Ana', active: true }, result: 'first' as const }] };
+    const step = { ...ANSWER.steps[2], id: 's1', kind: 'query', outcome: 'would_run' as const, operation: LIST, empty: [], errors: {} };
+    const answer = { ...ANSWER, steps: [{ ...step, params: { search: 'Ana', active: true } }, { ...step, id: 's2', params: { active: false } }] };
+    const m = await mountFlow(TestPanel, { props: { document, flowId: 'f1', catalog }, answers: { '/api/flow/flows/test': [200, answer] }, locale: 'es' });
+    await settle();
+    expect(m.find('flow-test-step-s1').findAll('.flow-test__value').map((row) => row.text())).toEqual(['BúsquedaAna', 'ActivoSí']);
+    expect(m.find('flow-test-step-s2').findAll('.flow-test__value').map((row) => row.text())).toEqual(['ActivoNo']);
+    expect(internalCodesIn(screenText(m.wrapper), catalogNames(catalog))).toEqual([]);
   });
 
   it('waits for the catalog before it says what it would send: a value of a closed list is never said as the action keeps it', async () => {
