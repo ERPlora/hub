@@ -1923,6 +1923,10 @@
     "method": "post",
     "path": "/api/combo/combos/unpublish"
   },
+  "combo.qr.get": {
+    "method": "get",
+    "path": "/api/combo/qr"
+  },
   "combo.group.create": {
     "method": "post",
     "path": "/api/combo/groups"

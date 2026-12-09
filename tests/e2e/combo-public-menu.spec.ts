@@ -1,6 +1,7 @@
-// flow: COMBO-F16 COMBO-F17
+// flow: COMBO-F16 COMBO-F17 COMBO-F18
 // Publishing a menu online and its public page, in a hidden Chrome against the real Menus, Inventory and Taxes apps:
 //   - in the menu's builder, «Publicar en internet» saves on the spot and says the address of the menus' page under it;
+//   - «Compartir y QR» beside it copies that address and downloads its QR, which opens it;
 //   - a customer without a session opens that address in Spanish: the menu with its closed price, its courses, the
 //     photo, supplement and the allergens of each dish, captured at 375, 820 and 1440 with no sideways scroll;
 //   - switched off again, the address is a page that does not exist.
@@ -12,7 +13,7 @@ import { createProduct, stamp } from './inventory-helpers';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
-import { capturedAtEachSize } from './screen';
+import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
 import { A } from './stack';
 
 test.describe.configure({ mode: 'serial' });
@@ -106,6 +107,34 @@ test('COMBO-F17: a customer without a session sees the published menu, its cours
   await expect(card).toContainText('Alérgenos: Pescado');
   await expect(card).not.toContainText('product.generic');
   await capturedAtEachSize(page, 'combo-public-page', `combo-door-menu-${menuId}`);
+  await context.close();
+});
+
+test('COMBO-F18: «Compartir y QR» copies the page’s address and downloads its QR', async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: A, locale: 'es-ES' });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: A });
+  const page = await owner(context);
+  await page.goto(`/combo/menus/${menuId}`);
+  const share = shown(page).getByTestId('combo-share');
+  await expect(share).toHaveAttribute('title', 'Share and QR');
+  await share.click();
+  await expect(page.getByTestId('combo-share-url')).toHaveText(`${A}${PAGE}`);
+  const qr = page.getByTestId('combo-share-qr');
+  await expect.poll(() => qr.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  await page.getByTestId('combo-share-copy').click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(`${A}${PAGE}`);
+  for (const format of ['png', 'svg']) {
+    const download = page.waitForEvent('download');
+    await page.getByTestId(`combo-share-${format}`).click();
+    expect((await download).suggestedFilename()).toBe(`menu-qr-a.${format}`);
+  }
+  for (const size of THREE_SIZES) {
+    await page.setViewportSize(size);
+    await qr.scrollIntoViewIfNeeded();
+    await capturedFitting(page, `combo-share-${size.width}x${size.height}`, `${size.width}x${size.height}`);
+  }
+  await page.getByTestId('share-dialog-close').click();
+  await expect(page.getByTestId('combo-share-url')).toHaveCount(0);
   await context.close();
 });
 
