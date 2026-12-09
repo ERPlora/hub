@@ -33,23 +33,29 @@ from apps.expense.services import matching
     ai=INTERNAL,
 )
 def import_statement(ctx: OperationContext, data: StatementImportIn) -> dict:
-    new = _not_there(data.rows)
+    new = not_there(data.rows)
     already = len(data.rows) - len(new)
     if not new:
         return {"statement": None, "added": 0, "already": already}
-    dates = [row.date for row in data.rows]
-    statement = BankStatement.objects.create(
-        file_name=data.name, charges_read=len(data.rows), period_from=min(dates), period_to=max(dates)
-    )
-    BankCharge.objects.bulk_create(
-        BankCharge(statement=statement, date=row.date, description=row.description, amount=row.amount) for row in new
-    )
+    statement = BankStatement(file_name=data.name)
+    add_charges(statement, data.rows, new)
     record_event(ctx, events.STATEMENT_IMPORTED, {"id": str(statement.pk)})
     matching.match(ctx)
     return {"statement": statement, "added": len(new), "already": already}
 
 
-def _not_there(rows: list[StatementRowIn]) -> list[StatementRowIn]:
+def add_charges(statement: BankStatement, rows: list[StatementRowIn], new: list[StatementRowIn]) -> None:
+    """Saves ``statement`` with how many charges it brought and of which days, and the ``new`` ones of its ``rows``."""
+    dates = [row.date for row in rows]
+    statement.charges_read, statement.period_from, statement.period_to = len(rows), min(dates), max(dates)
+    statement.save()
+    BankCharge.objects.bulk_create(
+        BankCharge(statement=statement, date=row.date, description=row.description, amount=row.amount) for row in new
+    )
+
+
+def not_there(rows: list[StatementRowIn]) -> list[StatementRowIn]:
+    """The ``rows`` that are no charge already there, counted by times."""
     there = Counter(
         BankCharge.objects.filter(
             date__in={row.date for row in rows}, amount__in={row.amount for row in rows}

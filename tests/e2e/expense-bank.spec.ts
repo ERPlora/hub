@@ -1,7 +1,8 @@
-// flow: EXPENSE-F18, EXPENSE-F19, EXPENSE-F20, EXPENSE-F21, EXPENSE-F22, EXPENSE-F23, EXPENSE-F24
+// flow: EXPENSE-F18, EXPENSE-F19, EXPENSE-F20, EXPENSE-F21, EXPENSE-F22, EXPENSE-F23, EXPENSE-F24, EXPENSE-F25
 // The bank of Expenses: a month's statement in CSV, made up here, with two charges that match expenses already uploaded,
 // a bank fee, a payroll and a charge whose invoice is missing; imported, matched, justified and deleted, at four sizes
-// and in both themes. The expenses and the statement are its own and are wiped after it.
+// and in both themes; and a statement in PDF, which waits «Reading» (the stack relays no reading) and then says how it
+// was read. The expenses and the statements are its own and are wiped after it.
 import { expect, type Page, test, type ViewportSize } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
@@ -183,6 +184,31 @@ test('EXPENSE-F23/F24: a wrong match is let go, and a statement uploaded by mist
     await expect(shown(page).getByText('Todavía no has subido ningún extracto')).toBeVisible();
     expect(psql(`select count(*) from expense_bankcharge`).trim()).toBe('0');
     expect(psql(`select count(*) from expense_expense where file_key like '${MARK}%'`).trim()).toBe('2');
+  } finally {
+    await context.close();
+  }
+});
+
+test('EXPENSE-F25: a statement in PDF waits to be read and then says why it could not be', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { context, page } = await signedInSpanish(browser, SIZES[1], BANK);
+  context.setDefaultTimeout(30_000);
+  try {
+    const name = 'extracto-noviembre.pdf';
+    const pdf = await documentPdf(context, name);
+    await chooseFile(page, () => shown(page).getByTestId('bank-upload').click(), name, pdf, 'application/pdf');
+    await expect(page.getByText('Extracto subido: se está leyendo.')).toBeVisible();
+    const statements = shown(page).getByTestId('expense-bank-statements');
+    await expect(statements.getByText(name)).toBeVisible();
+    await expect(statements.getByText('Leyendo')).toBeVisible();
+    await snapAtSizes(page, 'expense-bank-reading', [SIZES[1], SIZES[3]]);
+    psql(`update expense_bankstatement set status = 'not_read', reading_failure = 'cut', resume_at = null where file_name = '${name}'`);
+    await page.setViewportSize(SIZES[1]);
+    await page.reload();
+    await shown(page).getByTestId('bank-view').locator('ion-segment-button').filter({ hasText: 'Extractos' }).click();
+    await expect(shown(page).getByTestId('expense-bank-statements').getByText('No leído')).toBeVisible();
+    await expect(shown(page).getByText('la lectura llegó cortada; súbelo por partes o en Excel')).toBeVisible();
+    await snapAtSizes(page, 'expense-bank-not-read', [SIZES[0], SIZES[1], SIZES[3]]);
   } finally {
     await context.close();
   }

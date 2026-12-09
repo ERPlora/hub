@@ -120,9 +120,9 @@ The list of suppliers (name, tax ID and how many expenses they have, each column
 the tax ID are changed. A supplier is born when its first expense is confirmed.
 
 ### Bank
-<!-- from WORKBOOK.md sha256:c075fa6dfdd9 -->
+<!-- from WORKBOOK.md sha256:518e203eb5a2 -->
 Two lists chosen at the top, "Charges" and "Statements", with an icon button to **upload a statement**
-(Excel or CSV); on the computer, the statement can also be dragged and dropped anywhere on the screen.
+(Excel, CSV, PDF or photo); on the computer, the statement can also be dragged and dropped anywhere on the screen.
 
 - **Charges**: what went out in the statements uploaded, newest first: Date, Description, Amount, Status
   ("No invoice", "With invoice" or "No invoice needed"), Invoice (the supplier and the number of the
@@ -132,7 +132,7 @@ Two lists chosen at the top, "Charges" and "Statements", with an icon button to 
   needed**; on one with an invoice, **Not this one**, and its invoice opens the expense; on one that
   needs none, **invoice needed**.
 - **Statements**: the statements uploaded, last first: Name, Uploaded, Period (the date of the first
-  charge and of the last) and Charges (how many it had). Tapping one opens its charges; the icon action
+  charge and of the last), Charges (how many it had) and Status ("Reading", "Read" or "Not read", with its reason). Tapping one opens its charges; the icon action
   **delete** removes it with its charges.
 
 ### On the Home
@@ -161,7 +161,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | No permission | What the person cannot do does not appear; arriving by another door, "You don't have permission". On the Dashboard, whoever does not see the business's figures has "You do not have permission to see business figures" and "The balance is hidden, not zero." instead of the period, the figures, the chart and the breakdowns, never zeros, and still sees "To review", "No invoice data" and the latest to review. |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:0ba2dad6e983 -->
+<!-- from WORKBOOK.md sha256:445567f611f5 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -189,6 +189,7 @@ only seen and downloaded: renaming, moving or deleting them is done from the exp
 | EXPENSE-F22 | Mark that a charge needs no invoice | done |
 | EXPENSE-F23 | Let go of a wrongly matched expense | done |
 | EXPENSE-F24 | Delete a statement | done |
+| EXPENSE-F25 | Read a statement in PDF or a photo | done |
 
 ### EXPENSE-F01 Upload invoices and receipts
 <!-- from WORKBOOK.md sha256:512d08c7e1c0 -->
@@ -627,11 +628,34 @@ announces it (`expense.statement.deleted`).
 If it fails: a statement that no longer exists, "This statement no longer exists".
 Involved: EXPENSE-F18
 
+### EXPENSE-F25 Read a statement in PDF or a photo
+<!-- from WORKBOOK.md sha256:d4614c2170f3 -->
+Status: done
+Actor: owner, administrator; the system
+Screen: Bank
+Steps:
+1. In **Bank**, drop the statement in PDF or a photo, or press the upload button and choose it: it shows in
+   **Statements** "Reading".
+2. The Hub sends it to be read apart, as the document of an expense (EXPENSE-F03); the person can keep working.
+3. When it ends, the statement becomes "Read" with how many charges were read and of which dates, and a notice says so
+   on the screen, so that it can be seen whether one is missing. Its charges enter the list and are matched
+   (EXPENSE-F20).
+In: the statement, of up to 25 MB (a PDF is read up to 9 MB); one assistant message of the plan.
+Out: the statement "Read" with its charges, the movements with a negative amount, made positive; the income is not
+kept and a charge already there is not repeated. The file is deleted when the reading ends. Expenses announces it
+(`expense.statement.uploaded` and `expense.statement.read`).
+If it fails: the statement stays "Not read", with its reason and without any charge: the reading came back cut short
+(a very long statement, which is uploaded in parts or in Excel), no charges were found, the month's messages are used
+up, the file cannot be read or is too large, or the assistant did not answer after three sends. A file that is not a
+PDF or an image: "A statement is read from a PDF or a photo; an Excel or a CSV is imported as it is". The same file
+again gives the statement it already is.
+Involved: EXPENSE-F03, EXPENSE-F18, EXPENSE-F20
+
 ## Services: what comes in and what goes out
 <!-- from WORKBOOK.md sha256:5862baf14624 -->
 
 ### What it offers: queries (they read, they change nothing; all can be followed live)
-<!-- from WORKBOOK.md sha256:559ccc204e95 -->
+<!-- from WORKBOOK.md sha256:56a91750a0a7 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -643,12 +667,12 @@ Involved: EXPENSE-F18
 | The balance figures of a period | view the balance | F12, F13, F15 | `expense.balance.summary` |
 | The expenses by category, by month and by supplier, and the next due dates | view the balance | F12, F15 | `expense.balance.breakdown` |
 | The "Expenses" folder of Files | view | F14 | `expense.folder.list` |
-| When the oldest reading left half-way is due | the system | F16 | `expense.reading.next_resume` |
+| When the oldest reading left half-way is due, of an expense or of a statement | the system | F16, F25 | `expense.reading.next_resume` |
 | The bank charges, with search, filters and pages | see the bank | F19 | `expense.charge.list` |
 | The statements uploaded, with pages | see the bank | F19, F24 | `expense.statement.list` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:2418c06291f8 -->
+<!-- from WORKBOOK.md sha256:fc20566071d5 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -660,10 +684,13 @@ Involved: EXPENSE-F18
 | Changes a supplier's name or tax ID | manage | F11, F15 | `expense.supplier.update` |
 | Sends a newly uploaded expense to be read | the system | F03 | `expense.reading.start` |
 | Keeps what was read, or the reason it was not | the system | F03 | `expense.reading.record` |
-| Sends again the readings left half-way | the system | F16 | `expense.reading.resume_due` |
+| Sends again the readings left half-way, of expenses and of statements | the system | F16, F25 | `expense.reading.resume_due` |
 | Reads again an expense that was not read because the assistant did not answer or no messages were left | manage | F17 | `expense.reading.retry` |
 | Keeps the charges of a statement read on the device and matches them | manage the bank | F18 | `expense.statement.import` |
 | Deletes a statement and its charges | manage the bank | F24 | `expense.statement.delete` |
+| Uploads a statement in PDF or a photo and leaves it "Reading" | manage the bank | F25 | `expense.statement.upload` |
+| Sends a statement just uploaded to be read | the system | F25 | `expense.statement.read_start` |
+| Keeps the charges read of a statement, or why it was not read | the system | F25 | `expense.statement.record` |
 | Uploads the invoice of a charge and ties it to it | manage the bank | F21 | `expense.charge.upload_invoice` |
 | Marks that a charge needs no invoice | manage the bank | F22 | `expense.charge.mark_not_needed` |
 | Asks again for the invoice of a charge | manage the bank | F22 | `expense.charge.mark_needed` |
@@ -671,7 +698,7 @@ Involved: EXPENSE-F18
 | Matches the charges without invoice with the expenses | the system | F20 | `expense.charge.match` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:e702d3e36d8c -->
+<!-- from WORKBOOK.md sha256:5dfb83ac68d4 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -685,6 +712,8 @@ Involved: EXPENSE-F18
 | Supplier changed | Changing its name or its tax ID | The supplier (`id`) | `expense.supplier.updated` |
 | Statement imported | Importing a statement | The statement (`id`) | `expense.statement.imported` |
 | Statement deleted | Deleting a statement | The statement (`id`) | `expense.statement.deleted` |
+| Statement uploaded | Uploading a statement in PDF or a photo | The statement (`id`) | `expense.statement.uploaded` |
+| Statement read | The reading of a statement ends, with charges or with its reason | The statement (`id`) | `expense.statement.read` |
 | Charge changed | Matching it, letting go of its expense, uploading its invoice or marking whether it needs one | The charge (`id`) | `expense.charge.updated` |
 
 What each notice refreshes: the list and the review, with all those of the expense; the suppliers,
@@ -693,9 +722,10 @@ payment and the deletion, and with Invoicing's notices that change its income; t
 the confirmation, the change and the deletion.
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:cff65221fdaf -->
+<!-- from WORKBOOK.md sha256:d12f3e9f02ea -->
 
-- It reacts to its own notice of a document uploaded to send it to be read (EXPENSE-F03).
+- It reacts to its own notice of a document uploaded to send it to be read (EXPENSE-F03), and to that of a statement
+  uploaded to read it (EXPENSE-F25).
 - It reacts to its notices of an expense read, changed, confirmed and deleted to match the charges
   without invoice (EXPENSE-F20).
 - It needs **Invoicing** (`requires`): the income without VAT and the output VAT of the balance come

@@ -4,6 +4,7 @@ store, lets go of its database connection, asks the assistant to fill the form a
 expense is no longer being read (discarded meanwhile, or read by a second try).
 """
 
+import datetime as dt
 from uuid import UUID
 
 from live.context import Scope, system_context
@@ -14,6 +15,12 @@ from apps.expense.schemas import Proposal, ReadingRecordIn
 from base import outbound
 from base.assistant import once
 
+#: How long a reading may take before it is sent again: three tries of a minute each, and room to spare.
+LEASE = dt.timedelta(minutes=5)
+#: The most readings one pass sends.
+BATCH = 20
+#: How many times a reading is sent while the assistant answers it is busy; after them, it is given up.
+MAX_ATTEMPTS = 3
 #: The gateway's refusals that say why a document was not read; any other is an assistant that did not answer. Whether
 #: one is tried again is the gateway's to say (``retriable``), never this list's.
 FAILURES = {

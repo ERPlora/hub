@@ -14,6 +14,6 @@ balance de ingresos y gastos.
 |---|---|
 | `LiveAppConfig` | `kind = "app"`, icono `ion:file-tray-outline`, categoría `sales`, gratuita (`premium = False`), en la tienda (`listed = True`) |
 | Necesita | `invoice` |
-| Operaciones | 11 consultas (`queries/`) y 17 acciones (`services/`), todas con `ai=`; 23 rutas en `/api/expense/…` (sin ruta: `expense.reading.start`, `record`, `resume_due`, `next_resume` y `expense.charge.match`, que son del sistema) |
+| Operaciones | 11 consultas (`queries/`) y 20 acciones (`services/`), todas con `ai=`; 24 rutas en `/api/expense/…` (sin ruta: `expense.reading.start`, `record`, `resume_due`, `next_resume`, `expense.charge.match`, `expense.statement.read_start` y `expense.statement.record`, que son del sistema) |
 | Tarea programada | `resume_readings`, cada minuto solo mientras hay una lectura a medias |
 | Carpeta en Archivos | `files_folder`, de solo lectura, con `expense.folder.list` |

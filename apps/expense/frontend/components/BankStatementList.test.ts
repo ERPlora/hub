@@ -18,7 +18,7 @@ import type { BankStatement } from '../operations/bank';
 import BankStatementList from './BankStatementList.vue';
 
 const STATEMENT: BankStatement = {
-  id: 's1', file_name: 'october.xlsx', charges_read: 42, period_from: '2026-10-01', period_to: '2026-10-31',
+  id: 's1', file_name: 'october.xlsx', status: 'read', reading_failure: '', charges_read: 42, period_from: '2026-10-01', period_to: '2026-10-31',
   created_at: '2026-11-02T09:00:00Z',
 };
 const PAGE = { rows: [STATEMENT], total: 1, limit: 50, offset: 0 };
@@ -35,9 +35,18 @@ describe('BankStatementList', () => {
     const s = await setup();
     expect(s.params('expense.statement.list')).toEqual([{ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
     await s.result('expense.statement.list', PAGE);
-    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Uploaded', 'Period', 'Charges']);
+    expect(columnHeaders(s.wrapper)).toEqual(['Name', 'Uploaded', 'Period', 'Charges', 'Status']);
     expect(s.wrapper.text()).toContain('october.xlsx');
     expect(s.wrapper.text()).toContain('42');
+  });
+
+  it('says how each statement was read, and why one was not', async () => {
+    const s = await setup();
+    const unread = { ...STATEMENT, id: 's2', file_name: 'november.pdf', status: 'not_read' as const, reading_failure: 'cut' as const };
+    await s.result('expense.statement.list', { rows: [STATEMENT, unread], total: 2, limit: 50, offset: 0 });
+    expect(s.wrapper.text()).toContain('Read');
+    expect(s.wrapper.text()).toContain('Not read');
+    expect(s.wrapper.text()).toContain('the reading came back cut short');
   });
 
   it('opens the charges of a statement', async () => {

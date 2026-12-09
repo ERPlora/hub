@@ -591,6 +591,8 @@
       "expense__charge__updated": "cambia un cargo del banco",
       "expense__statement__deleted": "se borra un extracto del banco",
       "expense__statement__imported": "se importa un extracto del banco",
+      "expense__statement__read": "se lee un extracto del banco",
+      "expense__statement__uploaded": "se sube un extracto del banco",
       "flow__flow__created": "se crea una automatización",
       "flow__flow__updated": "cambia una automatización",
       "flow__flow__enabled": "se activa una automatización",
@@ -1027,6 +1029,7 @@
     },
     "actions": {
       "combo__option__get": "Leer una opción de un menú",
+      "expense__statement__upload": "Subir un extracto del banco en PDF o foto",
       "sale__record__get": "Leer el nombre de un registro de ventas",
       "task__task__create": "Crear una tarea",
       "task__task__complete": "Completar una tarea",

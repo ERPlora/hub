@@ -3755,6 +3755,10 @@
     "method": "post",
     "path": "/api/expense/bank/statements/import"
   },
+  "expense.statement.upload": {
+    "method": "post",
+    "path": "/api/expense/bank/statements/upload"
+  },
   "expense.statement.delete": {
     "method": "post",
     "path": "/api/expense/bank/statements/delete"

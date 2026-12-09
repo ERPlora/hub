@@ -6,7 +6,7 @@ import { BANK_OWNER, flush, ionValue, mountExpense, OWNER } from '../__tests__/m
 import BankPage from './BankPage.vue';
 
 const STATEMENT = {
-  id: 's1', file_name: 'october.xlsx', charges_read: 2, period_from: '2026-10-01', period_to: '2026-10-31',
+  id: 's1', file_name: 'october.xlsx', status: 'read', reading_failure: '', charges_read: 2, period_from: '2026-10-01', period_to: '2026-10-31',
   created_at: '2026-11-02T09:00:00Z',
 };
 const page = <T>(rows: T[]) => ({ rows, total: rows.length, limit: 50, offset: 0 });
@@ -47,6 +47,18 @@ describe('BankPage', () => {
     await flush();
     await flush();
     expect(s.inDoc('bank-import-summary')?.textContent).toContain('1 charge');
+  });
+
+  it('sends a PDF to be read and shows the statements', async () => {
+    const s = await setup();
+    s.answer(200, { statement: { ...STATEMENT, file_name: 'october.pdf', status: 'reading' }, existing: false });
+    const input = s.wrapper.get('[data-testid="bank-statement-input"]').element as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [new File(['%PDF-1.4'], 'october.pdf', { type: 'application/pdf' })] });
+    input.dispatchEvent(new Event('change'));
+    await flush();
+    await flush();
+    expect(s.sent().map((call) => call.path)).toContain('/api/expense/bank/statements/upload');
+    expect(s.wrapper.find('[data-testid="expense-bank-statements"]').exists()).toBe(true);
   });
 
   it('offers no upload to whoever only sees the bank', async () => {

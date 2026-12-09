@@ -141,9 +141,31 @@ class RegistryCounter(UUIDModel):
 
 
 class BankStatement(UUIDModel):
-    """A statement the business downloaded from its bank: only its charges are kept, never its income."""
+    """A statement the business downloaded from its bank: only its charges are kept, never its income. A spreadsheet is
+    read on the device and arrives read; a PDF or a photo is read by the assistant, its file kept only meanwhile."""
+
+    class Status(models.TextChoices):
+        READING = "reading", _("Reading")
+        READ = "read", _("Read")
+        NOT_READ = "not_read", _("Not read")
+
+    class Failure(models.TextChoices):
+        QUOTA = "quota", _("The assistant's messages of the month are used up")
+        UNSUPPORTED = "unsupported", _("The file cannot be read")
+        TOO_LARGE = "too_large", _("The file is too large to read")
+        UNREADABLE = "unreadable", _("The statement could not be read")
+        UNAVAILABLE = "unavailable", _("The assistant did not answer")
+        CUT = "cut", _("The reading came back cut short")
+        EMPTY = "empty", _("No charges were found in the statement")
 
     file_name = models.CharField(_("file name"), max_length=255)
+    status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.READ)
+    file_type = models.CharField(_("file type"), max_length=100, blank=True)
+    file_key = models.CharField(_("file key"), max_length=200, blank=True)
+    file_sha256 = models.CharField(_("file SHA-256"), max_length=64, null=True, blank=True, unique=True)
+    reading_failure = models.CharField(_("reading failure"), max_length=12, choices=Failure.choices, blank=True)
+    resume_at = models.DateTimeField(_("resume at"), null=True, blank=True)
+    reading_attempts = models.PositiveSmallIntegerField(_("reading attempts"), default=0)
     charges_read = models.PositiveIntegerField(_("charges read"), default=0)
     period_from = models.DateField(_("period from"), null=True, blank=True)
     period_to = models.DateField(_("period to"), null=True, blank=True)

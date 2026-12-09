@@ -5,6 +5,8 @@ import {
   type DataTableActionEvent,
   type DataTableColumn,
   EmptyState,
+  StatusPill,
+  type StatusPillTone,
   useConfirm,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
@@ -15,9 +17,14 @@ import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page'
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useServerPage } from '../../../../base/frontend/lib/server-page';
 import { formatDate } from '../../../invoice/frontend/lib/format';
-import type { BankStatement, StatementSort } from '../operations/bank';
+import type { BankStatement, StatementSort, StatementStatus } from '../operations/bank';
 
 const emit = defineEmits<{ open: [id: string] }>();
+const PILL: Record<StatementStatus, { label: string; tone: StatusPillTone }> = {
+  reading: { label: 'reading', tone: 'info' },
+  read: { label: 'read', tone: 'success' },
+  not_read: { label: 'notRead', tone: 'danger' },
+};
 const { t, locale } = useBaseI18n();
 const session = useSession();
 const { confirm } = useConfirm();
@@ -30,9 +37,13 @@ const remove = useCommand('expense.statement.delete');
 
 const columns = computed<DataTableColumn<BankStatement>[]>(() => [
   { key: 'file_name', label: t('expense.bank.name'), identity: { icon: () => 'ion:document-text-outline' }, sortable: true },
-  { key: 'created_at', label: t('expense.bank.uploaded'), cell: 'uploaded', priority: 3, minWidth: '4.5rem', sortable: true },
-  { key: 'period_from', label: t('expense.bank.period'), cell: 'period', priority: 1, minWidth: '9rem', sortable: true },
-  { key: 'charges_read', label: t('expense.bank.chargesRead'), align: 'right', priority: 2, minWidth: '4rem', sortable: true },
+  { key: 'created_at', label: t('expense.bank.uploaded'), cell: 'uploaded', priority: 4, minWidth: '4.5rem', sortable: true },
+  { key: 'period_from', label: t('expense.bank.period'), cell: 'period', priority: 2, minWidth: '9rem', sortable: true },
+  { key: 'charges_read', label: t('expense.bank.chargesRead'), align: 'right', priority: 3, minWidth: '4rem', sortable: true },
+  {
+    key: 'status', label: t('expense.bank.status'), cell: 'status', priority: 1, minWidth: '7rem',
+    exportOptions: (Object.keys(PILL) as StatementStatus[]).map((value) => ({ value, label: t(`expense.bank.${PILL[value].label}`) })),
+  },
 ]);
 const actions = computed<DataTableAction<BankStatement>[]>(() => (canManage.value
   ? [{ id: 'delete', label: t('expense.bank.delete'), icon: 'ion:trash-outline', color: 'danger', loading: () => remove.pending.value }]
@@ -91,6 +102,16 @@ async function act(event: DataTableActionEvent<BankStatement>): Promise<void> {
       <template #period="{ row }">
         {{ row.period_from ? `${formatDate(row.period_from, locale)} – ${formatDate(row.period_to, locale)}` : '—' }}
       </template>
+      <template #status="{ row }">
+        <span class="bank-statements__status">
+          <StatusPill
+            :label="$t(`expense.bank.${PILL[row.status as StatementStatus].label}`)"
+            :tone="PILL[row.status as StatementStatus].tone"
+            :busy="row.status === 'reading'"
+          />
+          <small v-if="row.status === 'not_read'">{{ $t(`expense.bank.failures.${row.reading_failure || 'unreadable'}`) }}</small>
+        </span>
+      </template>
       <template #empty>
         <EmptyState
           icon="ion:document-text-outline"
@@ -100,3 +121,14 @@ async function act(event: DataTableActionEvent<BankStatement>): Promise<void> {
     </DataTable>
   </section>
 </template>
+
+<style scoped>
+.bank-statements__status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bank-statements__status small {
+  color: var(--ion-color-medium-shade, var(--ion-color-medium));
+}
+</style>

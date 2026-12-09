@@ -39,7 +39,12 @@ def test_each_query_and_its_events():
             events.EXPENSE_CONFIRMED,
             events.EXPENSE_DISCARDED,
         },
-        "expense.statement.list": {events.STATEMENT_IMPORTED, events.STATEMENT_DELETED},
+        "expense.statement.list": {
+            events.STATEMENT_IMPORTED,
+            events.STATEMENT_DELETED,
+            events.STATEMENT_UPLOADED,
+            events.STATEMENT_READ,
+        },
     }
 
 

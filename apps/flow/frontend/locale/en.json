@@ -591,6 +591,8 @@
       "expense__charge__updated": "a bank charge changes",
       "expense__statement__deleted": "a bank statement is deleted",
       "expense__statement__imported": "a bank statement is imported",
+      "expense__statement__read": "a bank statement is read",
+      "expense__statement__uploaded": "a bank statement is uploaded",
       "flow__flow__created": "an automation is created",
       "flow__flow__updated": "an automation changes",
       "flow__flow__enabled": "an automation is turned on",
@@ -1027,6 +1029,7 @@
     },
     "actions": {
       "combo__option__get": "Read a choice of a set menu",
+      "expense__statement__upload": "Upload a bank statement in PDF or a photo",
       "sale__record__get": "Read the name of a sales record",
       "task__task__create": "Create a task",
       "task__task__complete": "Complete a task",

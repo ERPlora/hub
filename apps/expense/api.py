@@ -134,6 +134,12 @@ async def statement_import(request, data: StatementImportIn):
     return await run_operation(request, services.statements.import_statement, data)
 
 
+@bind(router, "expense.statement.upload", "/expense/bank/statements/upload")
+@decorate_view(accept_body_up_to(MAX_FILE_BODY))
+async def statement_upload(request, data: ExpenseUploadIn):
+    return await run_operation(request, services.statement_reading.upload, data)
+
+
 @bind(router, "expense.statement.delete", "/expense/bank/statements/delete")
 async def statement_delete(request, data: StatementRefIn):
     return await run_operation(request, services.statements.delete_statement, data)
