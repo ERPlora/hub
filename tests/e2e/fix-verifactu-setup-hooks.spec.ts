@@ -66,9 +66,9 @@ test('HUB_HOME verifactu hooks: «Configura VeriFactu» pending until the author
     // «Pendientes VeriFactu» on the board by default, with what the server counts.
     const pending = boardWidget(page, 'verifactu.pending');
     await expect(panelTitle(pending)).toHaveText('Pendientes VeriFactu');
-    const summary = await api<{ pending_count: number }>(context, A, 'GET', '/verifactu/stats/compliance_summary');
+    const summary = await api<{ not_in_aeat_count: number }>(context, A, 'GET', '/verifactu/stats/compliance_summary');
     expect(summary.status).toBe(200);
-    await expect(panelValue(pending)).toHaveText(new Intl.NumberFormat('es-ES').format(summary.data.pending_count));
+    await expect(panelValue(pending)).toHaveText(new Intl.NumberFormat('es-ES').format(summary.data.not_in_aeat_count));
     for (const key of PANELS.slice(1)) await expect(boardWidget(page, key)).toHaveCount(0);
 
     // «Configurar» leads to VeriFactu's Configuration.
