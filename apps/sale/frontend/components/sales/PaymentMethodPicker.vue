@@ -123,7 +123,7 @@ const invalid = computed(() => ({ 'ion-invalid': !!props.errorText, 'ion-touched
   >
     <ion-header class="ion-no-border">
       <ion-toolbar>
-        <ion-title>{{ label }}</ion-title>
+        <ion-title><span>{{ label }}</span></ion-title>
         <ion-buttons slot="end">
           <ion-button
             :aria-label="$t('sale.sales.picker.close')"

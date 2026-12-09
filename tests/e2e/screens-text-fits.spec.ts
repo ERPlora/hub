@@ -17,6 +17,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { ask, lastAnswer } from './assistant-panel';
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
@@ -27,6 +28,7 @@ import { settled } from './still';
 import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
 import { journeyApps, registeredRoutes, screensAmong } from './journey-screens';
 import { cutTexts, measureInOneFont } from './text-cut';
+import { RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './text-fits-records';
 import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
@@ -252,12 +254,12 @@ async function heldMegabytes(page: Page): Promise<number> {
   }
 }
 
-/** Opens `address` in a page of its own, closing the one before (`PAGE_HEAP_MB`), with a time limit: Playwright sets
- *  none on a navigation in this suite. */
+/** Opens `address` in a page of its own, closing the one before (`PAGE_HEAP_MB`), again while the business is busy, with a
+ *  time limit: Playwright sets none on a navigation in this suite. */
 async function opened(address: string): Promise<void> {
   await withinTime(`closing the page before ${address}`, page.close(), STEP_MS);
   page = await withinTime(`a new page for ${address}`, context.newPage(), STEP_MS);
-  await withinTime(`opening ${address}`, page.goto(address, { timeout: STEP_MS }), STEP_MS + 5_000);
+  await withinTime(`opening ${address}`, openWhenFree(page, address), STEP_MS + 5_000);
 }
 
 /** The texts cut on the agenda «By professional», by day and by week, on the booked day, at each of `sizes`. */
@@ -296,15 +298,32 @@ test('the agenda «By professional», by day and by week, reads its customers an
   expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
+/** The texts cut on each of `records`, opened as a person opens it, at each of `sizes`. */
+async function recordCuts(records: readonly RecordScreen[], sizes: readonly Size[]): Promise<SeenCut[]> {
+  expect(records.length, 'screens of one record the seed opened').toBeGreaterThan(0);
+  const seen: SeenCut[] = [];
+  for (const record of records) {
+    await opened(record.address);
+    if (record.open) await withinTime(`opening the ${record.screen}`, record.open(page), STEP_MS);
+    if (record.whole && record.says) await expect(page.locator(record.whole), `the ${record.screen} on view`).toContainText(record.says);
+    seen.push(...(await measured(page, record.screen, record.whole, sizes)));
+  }
+  return seen;
+}
+
 test('every screen of one record the seed fills reads its texts whole, in Spanish, at the three sizes and beside the assistant', async () => {
   test.setTimeout(240_000);
-  expect(recordScreens.length, 'screens of one record the seed opened').toBeGreaterThan(0);
-  const seen: SeenCut[] = [];
-  for (const screen of recordScreens) {
-    await opened(screen);
-    seen.push(...(await measured(page, screen, undefined, NIGHT_SIZES)));
+  expect((await recordCuts(recordScreens, NIGHT_SIZES)).map(described), 'texts cut').toEqual([]);
+});
+
+test('the sheet of a record says whose it is, and the email inbox its texts, whole, in Spanish, at the three sizes', async () => {
+  test.setTimeout(240_000);
+  await turnOnMissing(context, A, RECORD_APPS, turnedOn);
+  try {
+    expect((await recordCuts(await seedRecords(context), SIZES)).map(described), 'texts cut').toEqual([]);
+  } finally {
+    await removeRecords(context);
   }
-  expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
 /** The Hub in `language` from the next page it opens, as the person's choice leaves it: `address` on a page of its own. */

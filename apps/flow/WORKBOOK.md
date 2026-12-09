@@ -474,7 +474,8 @@ Pasos:
    factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Lo que deja «Preguntar antes a
    alguien» o «Pedírselo al asistente» lleva delante el número y el tipo del paso («10. Pedírselo al asistente › Texto»),
    nunca su pregunta ni lo que se le pide, también en un «Solo sigue si…», en el «Solo si:» de un paso y en la tarjeta del
-   asistente. Un dato elegido se ve como una pastilla; el resto del valor es texto. En lo que lee una
+   asistente. Un dato elegido se ve como una pastilla; el resto del valor es texto, que se lee entero en las líneas
+   que necesite, sin entrar en el campo. En lo que lee una
    persona —la pregunta de «Preguntar antes a alguien» y el mensaje a un cliente— cada
    dato sale en palabras, en el idioma de quien guardó la automatización: un sí o un no como «Sí» o «No», una
    fecha y una hora como se escriben en ese idioma y a la hora del negocio («2 nov 2026, 10:00»), y un importe
