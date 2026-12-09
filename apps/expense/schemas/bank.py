@@ -86,12 +86,35 @@ class ChargeUploadIn(ChargeRefIn, ExpenseUploadIn):
     pass
 
 
+class ChargeLinkIn(ChargeRefIn):
+    expense_id: UUID = Field(description="The expense already in Expenses that goes with the charge.")
+
+
+class CandidatesIn(ChargeRefIn):
+    search: str | None = Field(None, max_length=120, description="A piece of the supplier's name or of the number.")
+
+
+class CandidateOut(Schema):
+    id: UUID
+    status: Status
+    supplier_name: str
+    number: str
+    issue_date: dt.date | None
+    total: int = money("The expense's total, in cents.")
+    file_name: str
+
+
+class CandidatesOut(Schema):
+    rows: list[CandidateOut]
+
+
 class ChargeExpenseOut(Schema):
     id: UUID
     status: Status
     supplier_name: str
     number: str
     issue_date: dt.date | None
+    total: int = money("The expense's total, in cents: unlike the charge's amount when it was linked by hand.")
     file_name: str
 
 

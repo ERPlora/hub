@@ -23,6 +23,7 @@ import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/mon
 import { useServerPage } from '../../../../base/frontend/lib/server-page';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { BankCharge, ChargeSort, ChargeStatus } from '../operations/bank';
+import BankChargeLinkModal from './BankChargeLinkModal.vue';
 
 const props = withDefaults(
   defineProps<{
@@ -75,6 +76,7 @@ const commands = {
 const uploadCommand = useCommand('expense.charge.upload_invoice');
 const picker = useTemplateRef<HTMLInputElement>('picker');
 const uploadingFor = ref<string>();
+const linking = ref<BankCharge | null>(null);
 
 const columns = computed<DataTableColumn<BankCharge>[]>(() => [
   {
@@ -98,6 +100,7 @@ const actions = computed<DataTableAction<BankCharge>[]>(() => (canManage.value ?
     id: 'upload_invoice', label: t('expense.bank.uploadInvoice'), icon: 'ion:cloud-upload-outline',
     hidden: (row) => row.status !== 'missing', loading: (row) => uploadingFor.value === row.id,
   },
+  { id: 'link', label: t('expense.bank.linkExpense'), icon: 'ion:link-outline', hidden: (row) => row.status !== 'missing' },
   { id: 'not_needed', label: t('expense.bank.markNotNeeded'), icon: 'ion:ban-outline', hidden: (row) => row.status !== 'missing' },
   { id: 'unmatch', label: t('expense.bank.unmatch'), icon: 'lucide:unlink', hidden: (row) => row.status !== 'matched' },
   { id: 'needed', label: t('expense.bank.markNeeded'), icon: 'ion:arrow-undo-outline', hidden: (row) => row.status !== 'not_needed' },
@@ -115,6 +118,8 @@ const expenseName = (row: BankCharge) => {
   const name = [row.expense?.supplier_name, row.expense?.number].filter(Boolean).join(' ') || row.expense?.file_name;
   return row.expense?.issue_date ? `${name} · ${formatDate(row.expense.issue_date, locale.value)}` : name;
 };
+/** What the charge and its expense's total are apart, for a pair linked by hand with another amount. */
+const difference = (row: BankCharge) => (row.expense && row.expense.total !== row.amount ? row.amount - row.expense.total : 0);
 
 /** Writes the search and the filters in the address, a cleared state filter as `all`. */
 async function changeQuery(values: DataTableFilters): Promise<void> {
@@ -128,6 +133,10 @@ async function act(event: DataTableActionEvent<BankCharge>): Promise<void> {
   if (event.actionId === 'upload_invoice') {
     uploadingFor.value = event.row.id;
     picker.value?.click();
+    return;
+  }
+  if (event.actionId === 'link') {
+    linking.value = event.row;
     return;
   }
   try {
@@ -223,14 +232,25 @@ async function picked(event: Event): Promise<void> {
         />
       </template>
       <template #expense="{ row }">
-        <RouterLink
+        <span
           v-if="row.expense"
-          class="bank-charges__expense"
-          data-testid="bank-charge-expense"
-          :to="`/expense/expenses/${row.expense.id}`"
+          class="bank-charges__invoice"
         >
-          {{ expenseName(row) }}
-        </RouterLink>
+          <RouterLink
+            class="bank-charges__expense"
+            data-testid="bank-charge-expense"
+            :to="`/expense/expenses/${row.expense.id}`"
+          >
+            {{ expenseName(row) }}
+          </RouterLink>
+          <small
+            v-if="difference(row)"
+            class="bank-charges__difference"
+            data-testid="bank-charge-difference"
+          >
+            {{ $t('expense.bank.difference', { amount: amount(difference(row)) }) }}
+          </small>
+        </span>
         <span v-else>—</span>
       </template>
       <template #empty>
@@ -240,6 +260,11 @@ async function picked(event: Event): Promise<void> {
         />
       </template>
     </DataTable>
+    <BankChargeLinkModal
+      v-if="linking"
+      :charge="linking"
+      @close="linking = null"
+    />
   </section>
 </template>
 
@@ -258,5 +283,14 @@ async function picked(event: Event): Promise<void> {
 .bank-charges__expense {
   color: var(--ion-color-primary);
   overflow-wrap: anywhere;
+}
+.bank-charges__invoice {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bank-charges__difference {
+  color: var(--ion-color-medium-shade, var(--ion-color-medium));
+  font-variant-numeric: tabular-nums;
 }
 </style>
