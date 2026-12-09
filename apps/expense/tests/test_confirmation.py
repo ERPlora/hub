@@ -73,6 +73,25 @@ def test_an_invoice_needs_the_data_of_the_register():
     assert set(refused.value.fields) == {"supplier_name", "supplier_tax_id", "number", "issue_date", "vat_breakdown"}
 
 
+@pytest.mark.parametrize(
+    ("language", "said"),
+    [
+        ("en", "Add at least one VAT line. If the invoice has no VAT, use 0%."),
+        ("es", "Añade al menos una línea de IVA. Si la factura no lleva IVA, pon 0 %."),
+    ],
+)
+def test_an_invoice_without_vat_lines_is_told_to_add_one_even_at_0_percent(language, said):
+    expense = ready_to_confirm(lines=[])
+    with pytest.raises(InvalidPayload) as refused:
+        run("expense.expense.confirm", {"id": str(expense.id)}, ctx_for(language=language))
+    assert refused.value.fields == {"vat_breakdown": said}
+
+
+def test_an_invoice_with_a_line_at_0_percent_is_confirmed():
+    confirmed = confirm(ready_to_confirm(lines=[(967, "0", 0)], total=967))
+    assert (confirmed.status, confirmed.total) == ("confirmed", 967)
+
+
 def test_a_receipt_needs_its_supplier_its_date_and_its_total():
     expense = make_expense(kind="receipt")
     with pytest.raises(InvalidPayload) as refused:

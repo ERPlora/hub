@@ -2,7 +2,8 @@
 
 The model only proposes: every datum is checked here one at a time, amounts in euros become cents, and a datum that
 does not hold is left empty for the person to fill, without losing the others. The total printed is what was paid: a
-single VAT line that does not add up to it takes its base from it.
+single VAT line that does not add up to it takes its base from it, and an invoice that says no VAT gets one line at
+0 % built from it.
 """
 
 import datetime as dt
@@ -77,7 +78,7 @@ def parsed(arguments: str) -> Proposal | None:
     if not isinstance(said, dict):
         return None
     clean = {field: reader(said.get(field)) for field, reader in _READERS.items()}
-    clean["vat_breakdown"] = _fitted(clean)
+    clean["vat_breakdown"] = _fitted(clean) if said.get("vat_breakdown") else _without_vat(clean)
     return _holding({field: value for field, value in clean.items() if value is not None})
 
 
@@ -89,6 +90,14 @@ def _fitted(clean: dict) -> list[dict] | None:
         return lines
     base = total + (clean["withholding_amount"] or 0) - lines[0]["tax"]
     return [{**lines[0], "base": base}] if base >= 0 else lines
+
+
+def _without_vat(clean: dict) -> list[dict] | None:
+    """An invoice that says no VAT but its total, as one line at 0 %: its base is what keeps that total once income
+    tax is withheld."""
+    if clean["kind"] == "receipt" or clean["total"] is None:
+        return None
+    return [{"base": clean["total"] + (clean["withholding_amount"] or 0), "rate": Decimal(0), "tax": 0}]
 
 
 def _holding(clean: dict) -> Proposal:
