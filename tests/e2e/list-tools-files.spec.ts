@@ -123,6 +123,8 @@ test('BASE-F138 — on Employees and System each tab’s list comes down named a
       await expect(page.getByRole('heading', { name: tab.list, exact: true })).toHaveCount(1);
       for (const size of THREE_SIZES) {
         await page.setViewportSize(size);
+        // Its count beside the title comes with its rows: the capture is of the list, not of it loading.
+        await expect(page.locator('.data-table__title-count:visible')).toHaveCount(1);
         await capture(page, `list-tools-files-${tab.table}-${size.label}`);
       }
       await page.setViewportSize(DESK);
