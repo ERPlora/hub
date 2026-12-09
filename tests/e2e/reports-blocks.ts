@@ -34,7 +34,8 @@ export async function newNotebook(page: Page): Promise<string> {
   if (await testid(page, 'reports-empty-new').isVisible()) await testid(page, 'reports-empty-new').click();
   else await testid(page, 'reports-list-add').click();
   await page.locator('[data-testid="report-source-select"]:visible').click();
-  await page.getByRole('radio', { name: /^sales$/i }).click();
+  // Sales, with the Hub in English or in Spanish.
+  await page.getByRole('radio', { name: /^(sales|ventas)$/i }).click();
   // The notebook offers the assistant its tools once it has read them: a request asked before goes without them.
   const tools = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/reports/tools');
   await page.locator('[data-testid="report-source-picker-submit"]:visible').click();
