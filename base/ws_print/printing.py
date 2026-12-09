@@ -2,11 +2,11 @@
 frame read as the operation's own input."""
 
 import pydantic
-from django.core.exceptions import NON_FIELD_ERRORS
 from django.utils.translation import gettext
 from live.errors import NotFound, OperationError
 from live.operations import UnknownOperation, get
 
+from base.validation_messages import refused_fields
 from base.ws_print.refusals import Refusal
 
 DEVICE_GET = "printing.device.get"
@@ -34,9 +34,7 @@ def _validated(name: str, data: dict):
     try:
         return op.input.model_validate(data)
     except pydantic.ValidationError as exc:
-        fields = {}
-        for error in exc.errors():
-            fields.setdefault(".".join(str(part) for part in error["loc"]) or NON_FIELD_ERRORS, error["msg"])
+        fields = refused_fields(exc)
         raise Refusal("invalid_payload", gettext("Invalid frame."), status=422, fatal=False, fields=fields) from None
 
 

@@ -16,6 +16,7 @@ import {
   formatQuantity,
   keypadCents,
   moneyOf,
+  perUnitPrice,
   plain,
   quantityWithUnit,
   signedMoney,
@@ -112,6 +113,14 @@ describe('quantityWithUnit', () => {
   it('groups a quantity of four digits as every screen does, with or without its unit', () => {
     expect(quantityWithUnit('1500.000', 'ud', 'es')).toBe('1.500');
     expect(quantityWithUnit('1250.500', 'kg', 'es')).toBe('1.250,5 kg');
+  });
+});
+
+describe('perUnitPrice', () => {
+  it('says what a price is for when it is not for one unit: a kilo, or a hundred grams', () => {
+    expect(perUnitPrice('32,00 €', { price_quantity: '1.000', pricing_unit: 'kg' }, 'es')).toBe('32,00 € / kg');
+    expect(perUnitPrice('6,50 €', { price_quantity: '100.000', pricing_unit: 'g' }, 'es')).toBe('6,50 € / 100 g');
+    expect(perUnitPrice('7,50 €', { price_quantity: '1.000', pricing_unit: 'ud' }, 'es')).toBe('7,50 €');
   });
 });
 

@@ -2,6 +2,7 @@
 // hand: nothing generates them from `/api/openapi.json`. Keep them in step with schemas/ and with
 // `frontend/generated/operations.json`. A table is said as Tables says it (`TableRefIn`).
 import type { TableRefIn } from '../../table/frontend/operations/tables';
+import type { MeasureOut } from './operations/measures';
 
 export interface TableCodeListIn {
   limit?: number;
@@ -38,7 +39,7 @@ export interface PublicOptionsIn extends PublicCodeIn {
 }
 
 /** A dish of the menu, a product of Inventory; prices in the currency's minor unit. */
-export interface MenuItemOut {
+export interface MenuItemOut extends MeasureOut {
   id: string;
   name: string;
   description: string;
@@ -189,7 +190,9 @@ export interface OrderRefIn {
 
 export interface WaitingLineOut {
   name: string;
-  quantity: number;
+  /** In `unit`: whole portions («2.000») of a dish or a set menu, or a measure («0.532» kg). */
+  quantity: string;
+  unit: string;
   /** Its options, or the set menu's dishes («2× Lentils» when picked twice). */
   picks: string[];
   notes: string;

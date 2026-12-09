@@ -13,13 +13,14 @@ from live.operations import Operation, operation, registry
 from apps.flow import document, vault
 from base import assistant as hub_assistant
 from base.business import currency_decimals
+from base.validation_messages import refused_fields
 from apps.flow.schemas.dry_run import SampleIn, SampleOut, TestDocumentIn, TestIn, TestOut
 
 from .catalog import catalog_operations, grantable_operations, needs_a_person
 from .flows import resolve_flow
 from .pinned import fixed_value
 from .reads import MANAGE
-from .values import PERSON_PARAMS, _currency, event_amounts_said, map_params, prepared, validation_fields, words_for
+from .values import PERSON_PARAMS, _currency, event_amounts_said, map_params, prepared, words_for
 
 
 def _tried_pinned(ctx: OperationContext, step: Any, values: dict, unknown_steps: set[str]) -> list[dict]:
@@ -196,7 +197,7 @@ def _action_outcome(walk: _Walk, step: Any, mapped: dict, unknown: list[str]) ->
     try:
         op.input.model_validate(prepared(op, step.kind, getattr(step, "result", "first"), mapped))
     except pydantic.ValidationError as invalid:
-        return {"outcome": "refused", "errors": validation_fields(invalid)}
+        return {"outcome": "refused", "errors": refused_fields(invalid)}
     return {"outcome": "would_run"}
 
 
@@ -233,7 +234,7 @@ def _tried_document(document_json: str) -> TestDocumentIn:
     try:
         return TestDocumentIn.model_validate_json(document_json)
     except pydantic.ValidationError as invalid:
-        fields = {f"document.{key}": message for key, message in validation_fields(invalid).items()}
+        fields = {f"document.{key}": message for key, message in refused_fields(invalid).items()}
         raise InvalidPayload(next(iter(fields.values())), fields=fields) from None
 
 

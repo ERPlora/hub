@@ -7,9 +7,10 @@ import { type Component, defineComponent, h, type Slots } from 'vue';
 import TableMenu from '../components/TableMenu.vue';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
+import { PORTION } from '../lib/basket';
 import type { PublicMenuOut, PublicOptionsOut, PublicOrdersOut, PublicSentOut } from '../operations';
 import { click, ionValue, mountInShell, settle } from './mount-online-order';
-import { MONEY, SAUCES, VISITOR } from './table-page';
+import { CROQUETTES_SENT, MONEY, SAUCES, VISITOR } from './table-page';
 
 export const CODE = 'c'.repeat(22);
 export const MENU: PublicMenuOut = {
@@ -31,10 +32,11 @@ export const MENU: PublicMenuOut = {
           price: 750,
           image_url: '/p/media/hub-1/inventory/products/cro.webp',
           allergens: ['gluten', 'milk'],
+          ...PORTION,
         },
       ],
     },
-    { name: '', items: [{ id: 'p2', name: 'Bread', description: '', price: 120, image_url: '', allergens: [] }] },
+    { name: '', items: [{ id: 'p2', name: 'Bread', description: '', price: 120, image_url: '', allergens: [], ...PORTION }] },
   ],
   combos: [
     {
@@ -67,19 +69,7 @@ export type Answer =
   | 'hang'
   | Promise<PublicOptionsOut>;
 export const SENT: PublicSentOut = { id: 'order-1', status: 'pending', total: 1600 };
-export const SENT_ORDERS: PublicOrdersOut = {
-  orders: [
-    {
-      id: 'order-1',
-      status: 'pending',
-      lines: [{ name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' }],
-      total: 1600,
-      created_at: '2026-12-02T13:05:00Z',
-      channel: 'dine_in',
-      time: null,
-    },
-  ],
-};
+export const SENT_ORDERS: PublicOrdersOut = { orders: [CROQUETTES_SENT] };
 
 interface MenuSetup {
   menu: Answer;

@@ -15,8 +15,11 @@ import pydantic
 from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import OperationError
+from live.errors import InvalidPayload, OperationError
+from live.ninja import field_message
 from live.operations import get
+
+from base.validation_messages import refused_datum, refused_fields
 
 #: The problems told per dataset: the first ones say what to fix; the count says how many.
 MAX_PROBLEMS = 20
@@ -106,8 +109,14 @@ class Dataset:
 
 
 def call(ctx: OperationContext, operation: str, /, **data: Any) -> Any:
+    """``operation`` with ``data``; an input it does not take is refused as a route refuses it, the datum named as its
+    screens name it."""
     op = get(operation)
-    return op(ctx, op.input(**data))
+    try:
+        payload = op.input(**data)
+    except pydantic.ValidationError as invalid:
+        raise InvalidPayload(refused_datum(op, invalid), fields=refused_fields(invalid)) from None
+    return op(ctx, payload)
 
 
 def pages(ctx: OperationContext, operation: str, /, **params: Any) -> Iterator[Any]:
@@ -128,9 +137,7 @@ def total(ctx: OperationContext, operation: str, /, **params: Any) -> int:
 def reason(exc: Exception) -> str:
     """What an app said when it refused a row, in one line."""
     if isinstance(exc, pydantic.ValidationError):
-        error = exc.errors()[0]
-        where = ".".join(str(part) for part in error.get("loc", ()))
-        return f"{where}: {error.get('msg', '')}" if where else str(error.get("msg", ""))
+        return field_message(exc.errors()[0])
     if isinstance(exc, OperationError):
         # An app may refuse in a text of its catalogue still to translate (gettext_lazy): read as the text it says.
         message, detail = str(exc.message), str(next(iter((exc.fields or {}).values()), ""))

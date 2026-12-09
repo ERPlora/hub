@@ -3215,3 +3215,8 @@ msgstr "Buscar: «%(text)s»"
 #: base/queries/list_export.py
 msgid "List"
 msgstr "Lista"
+
+#: base/validation_messages.py
+#, python-format
+msgid "%(datum)s: %(reason)s"
+msgstr "%(datum)s: %(reason)s"

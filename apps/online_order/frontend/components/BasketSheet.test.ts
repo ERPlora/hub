@@ -23,6 +23,8 @@ const CROQUETTES: BasketLine = {
   picks: [{ id: 'o1', name: 'Aioli', price_delta: 50 }],
   quantity: 2,
   notes: 'No salt',
+  unit: 'ud',
+  ratio: [1, 1],
 };
 
 async function setup(lines: BasketLine[], more: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {

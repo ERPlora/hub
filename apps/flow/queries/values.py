@@ -6,7 +6,6 @@ import re
 from collections.abc import Collection
 from typing import Any
 
-import pydantic
 from django.utils import translation
 from babel.dates import format_date, format_time, get_datetime_format
 from django.utils.translation import pgettext_lazy
@@ -228,10 +227,3 @@ def prepared(op: Operation, step_kind: str, result: str, values: dict) -> dict:
     ):
         return {**values, "limit": 1}
     return values
-
-
-def validation_fields(error: pydantic.ValidationError) -> dict[str, str]:
-    return {
-        ".".join(map(str, item["loc"])) or "__all__": item["msg"]
-        for item in error.errors()
-    }

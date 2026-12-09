@@ -24,7 +24,7 @@ const TEN = waitingRow({
   number: '10',
   table: '10 (no zone)',
   zone_name: null,
-  lines: [{ name: 'Cola', quantity: 1, picks: [], notes: '' }],
+  lines: [{ name: 'Cola', quantity: '1.000', unit: 'ud', picks: [], notes: '' }],
   total: 250,
 });
 const GONE = waitingRow({ id: 'gone', number: null });
@@ -45,7 +45,7 @@ const DELIVERY = waitingRow({
   address: 'Calle Mayor 3, 2.º B',
   postal_code: '28001',
   delivery_fee: 250,
-  lines: [{ name: 'Croquettes', quantity: 2, picks: [], notes: '' }],
+  lines: [{ name: 'Croquettes', quantity: '2.000', unit: 'ud', picks: [], notes: '' }],
   total: 1750,
 });
 
