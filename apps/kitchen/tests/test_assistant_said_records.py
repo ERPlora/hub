@@ -58,9 +58,15 @@ def a_station(write: str, said: str) -> dict:
     return {"station": said, **ON_A_STATION[write]}
 
 
-def test_every_write_that_takes_a_ticket_or_a_station_by_words_is_here_and_checks_it():
-    assert {write: CHECKED[write] for write in ON_A_TICKET} == dict.fromkeys(ON_A_TICKET, "kitchen.ticket.get")
-    assert {write: CHECKED[write] for write in ON_A_STATION} == dict.fromkeys(ON_A_STATION, "kitchen.station.get")
+def checked_first(write: str) -> str:
+    """The read ``write`` checks its data with first: the ticket or the station it takes, before anything else of it."""
+    declared = CHECKED[write]
+    return declared if isinstance(declared, str) else declared[0]
+
+
+def test_every_write_that_takes_a_ticket_or_a_station_by_words_is_here_and_checks_it_first():
+    assert {write: checked_first(write) for write in ON_A_TICKET} == dict.fromkeys(ON_A_TICKET, "kitchen.ticket.get")
+    assert {write: checked_first(write) for write in ON_A_STATION} == dict.fromkeys(ON_A_STATION, "kitchen.station.get")
 
 
 # ── A ticket said by words ────────────────────────────────────────────────────────────────────────────────────────────
