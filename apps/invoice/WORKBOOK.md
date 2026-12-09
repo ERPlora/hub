@@ -1659,7 +1659,10 @@ Pasos:
    pasa a su vista estrecha, con márgenes estrechos para que ninguna cifra se corte; en el teléfono, el asistente ocupa la
    pantalla.
 2. Pídele lo que quieres añadir: «añade una línea de 4 h de formación a 45 €», «añade una sección de mantenimiento con 10
-   horas a 45 €», «añade un bloque de condiciones de pago», «pon una nota: precio por hora, 45 €».
+   horas a 45 €», «añade un bloque de condiciones de pago», «pon una nota: precio por hora, 45 €». Va a la hoja aunque se
+   llame como un servicio o un producto del catálogo («añade una partida de tratamiento de keratina de 45 €»): el
+   asistente solo da de alta un servicio o un producto, o añade a una venta del TPV, si se lo pides de forma expresa («da
+   de alta en Servicios el tratamiento de keratina a 45 €»), y entonces con su tarjeta, como siempre.
 3. Lo que propone sale en la hoja resaltado, en su sitio, con «Aceptar» y «Deshacer», y el asistente dice qué ha añadido y
    dónde. Las filas van al final de la tabla o de la sección que digas; un bloque, encima de la tabla, bajo los totales o,
    si es un anexo, al final. Lo propuesto no cuenta en el total hasta aceptarlo.
