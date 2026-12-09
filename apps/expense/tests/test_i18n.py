@@ -35,6 +35,7 @@ def visible_texts() -> set:
         uploads.NOT_KEPT,
         confirmation.STILL_READING,
         confirmation.TO_FILL,
+        confirmation.ADD_VAT_LINE,
         confirmation.NOT_CONFIRMED,
         confirmation.POSSIBLE_DUPLICATE,
         reading.NOT_READ_AGAIN,

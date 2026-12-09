@@ -76,7 +76,17 @@ def parsed(arguments: str) -> Proposal | None:
     if not isinstance(said, dict):
         return None
     clean = {field: reader(said.get(field)) for field, reader in _READERS.items()}
+    if not said.get("vat_breakdown"):
+        clean["vat_breakdown"] = _without_vat(clean)
     return _holding({field: value for field, value in clean.items() if value is not None})
+
+
+def _without_vat(clean: dict) -> list[dict] | None:
+    """An invoice that says no VAT but its total, as one line at 0 %: its base is what keeps that total once income
+    tax is withheld."""
+    if clean["kind"] == "receipt" or clean["total"] is None:
+        return None
+    return [{"base": clean["total"] + (clean["withholding_amount"] or 0), "rate": Decimal(0), "tax": 0}]
 
 
 def _holding(clean: dict) -> Proposal:
