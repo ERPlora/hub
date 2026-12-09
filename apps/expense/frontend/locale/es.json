@@ -5,7 +5,8 @@
       "label": "Secciones de Gastos"
     },
     "detail": {
-      "title": "Revisar gasto"
+      "title": "Revisar gasto",
+      "paidInBank": "Pago visto en el extracto: {date} · {description}"
     },
     "period": {
       "type": "Tipo de periodo",
