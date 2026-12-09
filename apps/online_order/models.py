@@ -94,7 +94,9 @@ class OrderLine(UUIDModel):
     product_id = models.UUIDField(_("dish"), null=True, blank=True)
     combo_id = models.UUIDField(_("set menu"), null=True, blank=True)
     name = models.CharField(_("name"), max_length=200)
-    quantity = models.PositiveSmallIntegerField(_("quantity"))
+    # Whole portions of what is sold by the unit; of what is sold by a measure, its quantity in that unit (0.532 kg).
+    quantity = models.DecimalField(_("quantity"), max_digits=15, decimal_places=3)
+    unit = models.CharField(_("unit"), max_length=8, default="ud", db_default="ud")
     unit_price = models.PositiveIntegerField(_("unit price"))
     notes = models.CharField(_("notes"), max_length=200, blank=True)
     # The dish's options or the set menu's dishes, each with its id, name and supplement as priced.

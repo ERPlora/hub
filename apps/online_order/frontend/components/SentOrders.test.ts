@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { mountInShell, settle } from '../__tests__/mount-online-order';
-import { MONEY, VISITOR, words } from '../__tests__/table-page';
+import { CROQUETTES_SENT, MONEY, VISITOR, words } from '../__tests__/table-page';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { PublicOrderOut } from '../operations';
@@ -15,7 +15,7 @@ const ORDERS: PublicOrderOut[] = [
   {
     id: 'o3',
     status: 'rejected',
-    lines: [{ name: 'Cola', quantity: 3, picks: [], notes: '' }],
+    lines: [{ name: 'Cola', quantity: '3.000', unit: 'ud', picks: [], notes: '' }],
     total: 750,
     created_at: '2026-12-02T13:20:00Z',
     channel: 'dine_in',
@@ -24,21 +24,13 @@ const ORDERS: PublicOrderOut[] = [
   {
     id: 'o2',
     status: 'accepted',
-    lines: [{ name: 'Menu of the day', quantity: 1, picks: ['Lentils', 'Hake'], notes: '' }],
+    lines: [{ name: 'Menu of the day', quantity: '1.000', unit: 'ud', picks: ['Lentils', 'Hake'], notes: '' }],
     total: 1550,
     created_at: '2026-12-02T13:10:00Z',
     channel: 'dine_in',
     time: null,
   },
-  {
-    id: 'o1',
-    status: 'pending',
-    lines: [{ name: 'Croquettes', quantity: 2, picks: ['Aioli'], notes: 'No salt' }],
-    total: 1600,
-    created_at: '2026-12-02T13:05:00Z',
-    channel: 'dine_in',
-    time: null,
-  },
+  { ...CROQUETTES_SENT, id: 'o1' },
 ];
 
 async function setup(reconnecting = false, locale: 'en' | 'es' = 'en', orders = ORDERS) {

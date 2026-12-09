@@ -2,18 +2,21 @@
 // What a customer reads on opening a dish or a set menu of their table's menu, and how they add it to their order: its
 // photo, what it is, its allergens and price, each group of what goes with it (a dish's options, a set menu's courses)
 // to pick from, how many and a note for the kitchen. «Add» waits until each group has what it asks; its price is the
-// menu's as the page shows it, and the server prices the order again.
+// menu's as the page shows it, and the server prices the order again. A dish sold by a measure says what its price is
+// for («€32.00 / kg») and its quantity is typed in its unit, as the till sells it (0.5 kg).
 import { AllergenRow, FormModal, formatMoney, InlineFeedback, type Money, QuantityStepper } from '@erplora/ui/components';
 import { IonButton, IonImg, IonInput, IonItem, IonLabel, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { ownImageUrl } from '../../../../base/frontend/lib/own-image';
+import { perUnitPrice } from '../../../sale/frontend/lib/format';
 import { addedCents, type Choice, choose, missingGroup, unchoose } from '../../../sale/frontend/lib/modifierChoice';
-import { type BasketPick, MAX_QUANTITY } from '../lib/basket';
+import { amountOf, type BasketPick, MAX_MEASURE, MAX_QUANTITY, PORTION_UNIT } from '../lib/basket';
+import type { MeasureOut } from '../operations/measures';
 import ChoicePicker, { type PickGroup } from './ChoicePicker.vue';
 
-export interface OpenedDish {
+export interface OpenedDish extends MeasureOut {
   name: string;
   description: string;
   price: number;
@@ -52,7 +55,13 @@ watch(open, (opened) => {
 });
 
 const ready = computed(() => !props.loading && !props.error && !missingGroup(props.groups, choice.value));
-const price = computed(() => (props.dish.price + addedCents(props.groups, choice.value)) * quantity.value);
+const measured = computed(() => props.dish.unit !== PORTION_UNIT);
+const price = computed(() =>
+  amountOf(props.dish.price + addedCents(props.groups, choice.value), quantity.value, props.dish.price_ratio),
+);
+const priceText = computed(() =>
+  perUnitPrice(formatMoney(props.dish.price, locale.value, props.money), props.dish, locale.value),
+);
 
 function add(): void {
   const byId = new Map(props.groups.flatMap((group) => group.options.map((option) => [option.id, option] as const)));
@@ -88,7 +97,7 @@ function add(): void {
         </p>
         <AllergenRow :codes="dish.allergens" />
         <p>
-          <strong>{{ formatMoney(dish.price, locale, money) }}</strong>
+          <strong>{{ priceText }}</strong>
         </p>
       </div>
       <p
@@ -128,8 +137,10 @@ function add(): void {
         <ion-label>{{ t('online_order.order.quantity') }}</ion-label>
         <QuantityStepper
           :quantity="quantity"
-          :min="1"
-          :max="MAX_QUANTITY"
+          :unit="dish.unit"
+          :decimals="measured"
+          :min="measured ? Number(dish.step) : 1"
+          :max="measured ? MAX_MEASURE : MAX_QUANTITY"
           :label="t('online_order.order.quantity')"
           testid="oo-dish-qty"
           @change="quantity = Number($event)"
