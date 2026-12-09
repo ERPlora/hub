@@ -20,6 +20,11 @@ const amount = (cents: number) => formatMoney(cents, locale.value, money.value);
 /** With no statement uploaded there is nothing to tell: the card invites to upload one instead of saying zero. */
 const uploaded = computed(() => (data.value?.statements ?? 0) > 0);
 const to = computed<RouteLocationRaw>(() => (uploaded.value ? { path: BANK, query: { status: 'missing', ...dates.value } } : BANK));
+/** What they add up to; whoever does not see the business totals gets the count alone. */
+const note = computed(() => {
+  const sum = data.value?.missing_amount;
+  return uploaded.value && typeof sum === 'number' ? t('expense.stats.missingChargesAmount', { amount: amount(sum) }) : undefined;
+});
 const difference = computed<StatCardStatus | undefined>(() => (data.value?.difference
   ? { tone: 'warning', label: t('expense.stats.linkedDifference', { amount: amount(data.value.difference) }) }
   : undefined));
@@ -31,7 +36,7 @@ const difference = computed<StatCardStatus | undefined>(() => (data.value?.diffe
     icon="ion:card-outline"
     :tone="2"
     :value="uploaded ? String(data?.missing) : null"
-    :note="uploaded && data ? $t('expense.stats.missingChargesAmount', { amount: amount(data.missing_amount) }) : undefined"
+    :note="note"
     :status="difference"
     :to="to"
     :loading="!data && status === 'loading'"

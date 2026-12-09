@@ -744,7 +744,7 @@ longer exists, "This charge no longer exists".
 Involved: EXPENSE-F21, EXPENSE-F22, EXPENSE-F25
 
 ### EXPENSE-F29 See on the Dashboard the bank charges without invoice
-<!-- from WORKBOOK.md sha256:21ce61991546 -->
+<!-- from WORKBOOK.md sha256:d7057e5a9ceb -->
 Status: done
 Actor: owner, administrator
 Screen: Dashboard
@@ -756,7 +756,8 @@ Steps:
 3. Tap the figure: Statements opens on the charges without invoice of that period (EXPENSE-F21).
 In: the charges of the statements uploaded, by their date; those that need no invoice do not count.
 Out: nothing saved. If no statement has been uploaded yet, the figure does not say zero: it says "Upload a
-statement" and leads to Statements. Whoever does not see the bank does not have it.
+statement" and leads to Statements. Whoever does not see the bank does not have it, and whoever sees it without the
+business figures sees how many there are, without amounts.
 If it fails: the figure says it could not be loaded, with "Retry".
 Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 

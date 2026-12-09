@@ -43,6 +43,12 @@ describe('BankChargesCard', () => {
     expect(s.card().props('status')).toEqual({ tone: 'warning', label: 'Difference in linked: -€0.53' });
   });
 
+  it('keeps the count without the amounts for whoever does not see the business totals', async () => {
+    const s = await mount();
+    await s.result('expense.charge.summary', figures({ missing_amount: null, difference: null }));
+    expect([s.card().props('value'), s.card().props('note'), s.card().props('status')]).toEqual(['3', undefined, undefined]);
+  });
+
   it('invites to upload a statement instead of saying zero when there is none', async () => {
     const s = await mount();
     await s.result('expense.charge.summary', figures({ statements: 0, missing: 0, missing_amount: 0 }));

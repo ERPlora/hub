@@ -712,7 +712,7 @@ Pasos:
 3. Toca la cifra: se abre Extractos en los cargos sin factura de ese periodo (EXPENSE-F21).
 Entra: los cargos de los extractos subidos, por su fecha; los que no necesitan factura no cuentan.
 Sale: nada guardado. Si aún no se ha subido ningún extracto, la cifra no dice cero: dice «Subir un extracto» y lleva a
-Extractos. Quien no ve el banco no la tiene.
+Extractos. Quien no ve el banco no la tiene, y quien lo ve sin ver las cifras del negocio ve cuántos son, sin importes.
 Si falla: la cifra dice que no se pudo cargar, con «Reintentar».
 Implicados: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 

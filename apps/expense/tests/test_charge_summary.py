@@ -43,6 +43,17 @@ def test_the_difference_of_the_charges_linked_with_an_expense_of_another_amount(
     assert summary(OCTOBER).difference == -3
 
 
+def test_whoever_sees_the_bank_but_not_the_business_totals_gets_the_count_without_the_amounts():
+    from live.context import OperationContext
+
+    from apps.expense.tests.conftest import A
+
+    make_charge(statement=make_statement(), date=dt.date(2026, 10, 3), amount=12100)
+    only_bank = OperationContext(scope=A, actor="tester", permissions=frozenset({"expense.view_bank"}))
+    answer = summary(OCTOBER, only_bank)
+    assert (answer.missing, answer.missing_amount, answer.difference) == (1, None, None)
+
+
 @pytest.mark.parametrize("role", ["hub_manager", "hub_accountant"])
 def test_only_who_sees_the_bank_gets_it(role):
     with pytest.raises(PermissionDenied):
