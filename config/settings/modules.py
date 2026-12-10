@@ -1,4 +1,5 @@
 from decouple import config
+from django.core.exceptions import ImproperlyConfigured
 
 from config.settings.core import BASE_DIR, DEBUG, VITE_DEV_PORT, VITE_DEV_SERVER
 from config.settings.web import SPA_DIST
@@ -13,6 +14,24 @@ APP_RELEASED_AT = config("APP_RELEASED_AT", default="")
 WORKBOOK_TRANSLATION_MODEL = config(
     "WORKBOOK_TRANSLATION_MODEL", default="claude-haiku-5-5"
 )
+
+# reCAPTCHA Enterprise, score-based and invisible, on the sends of the public pages: the chat's message and file and
+# the online booking (base.public_recaptcha). Off by default; switched on, it takes both of erplora.com's keys or the
+# process does not start. Google unreachable lets those sends through: the trap field and the limits still hold.
+RECAPTCHA_ENABLED = config("RECAPTCHA_ENABLED", default=False, cast=bool)
+RECAPTCHA_SITE_KEY = config("RECAPTCHA_SITE_KEY", default="")
+RECAPTCHA_API_KEY = config("RECAPTCHA_API_KEY", default="")
+RECAPTCHA_PROJECT = config("RECAPTCHA_PROJECT", default="erplora")
+if RECAPTCHA_ENABLED:
+    for _name, _value in (("RECAPTCHA_SITE_KEY", RECAPTCHA_SITE_KEY), ("RECAPTCHA_API_KEY", RECAPTCHA_API_KEY)):
+        if not _value:
+            raise ImproperlyConfigured(f"{_name} is required with RECAPTCHA_ENABLED=True.")
+try:
+    RECAPTCHA_MIN_SCORE = float(config("RECAPTCHA_MIN_SCORE", default="0.5"))
+except ValueError:
+    RECAPTCHA_MIN_SCORE = -1.0
+if not 0 <= RECAPTCHA_MIN_SCORE <= 1:
+    raise ImproperlyConfigured("RECAPTCHA_MIN_SCORE must be a number from 0 to 1.")
 
 # Operations, live queries and the SPA (packages/live).
 
@@ -69,6 +88,15 @@ LIVE = {
     "vite": {
         "command": ["env", f"VITE_DEV_PORT={VITE_DEV_PORT}", "pnpm", "run", "dev"],
         "cwd": str(BASE_DIR),
+    },
+    "recaptcha": {
+        "enabled": RECAPTCHA_ENABLED,
+        "project": RECAPTCHA_PROJECT,
+        "site_key": RECAPTCHA_SITE_KEY,
+        "api_key": RECAPTCHA_API_KEY,
+        "min_score": RECAPTCHA_MIN_SCORE,
+        # The action of each send (its operation's name, base.public_recaptcha.action).
+        "fail_open_on_unavailable": {"chat_public_send", "chat_public_attachment", "online_booking_public_book"},
     },
 }
 

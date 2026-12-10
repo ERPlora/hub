@@ -28,7 +28,12 @@ from app_env_doubles import (
 
 SETTINGS_FILE = HUB_DIR / "deploy" / "app-env.json"
 
-SETTINGS_NAMES = ("VERIFACTU_PRODUCTION_ENABLED", "PLATFORM_HUB_SLUG", "VERIFACTU_ERPLORA_ROUTE_ENABLED")
+SETTINGS_NAMES = (
+    "VERIFACTU_PRODUCTION_ENABLED",
+    "PLATFORM_HUB_SLUG",
+    "VERIFACTU_ERPLORA_ROUTE_ENABLED",
+    "RECAPTCHA_ENABLED",
+)
 
 
 def deployed(current=None):
@@ -135,6 +140,7 @@ def test_a_value_that_is_not_text_is_refused(value):
         ("VERIFACTU_PRODUCTION_ENABLED", "yes"),
         ("VERIFACTU_PRODUCTION_ENABLED", "True"),
         ("VERIFACTU_ERPLORA_ROUTE_ENABLED", ""),
+        ("RECAPTCHA_ENABLED", "True"),
         ("PLATFORM_HUB_SLUG", "Erplora"),
         ("PLATFORM_HUB_SLUG", "erplora.com"),
         ("PLATFORM_HUB_SLUG", "-erplora"),
@@ -153,6 +159,16 @@ def test_the_migration_takes_none_of_the_hub_settings(name):
     data["prod"]["hub-migrate"] = {name: "false" if name.startswith("VERIFACTU") else "erplora"}
 
     assert (f"prod.hub-migrate.{name}", "wrong_family") in kinds(app_env.file_problems(data))
+
+
+def test_recaptcha_is_the_web_service_s_alone_and_off_unless_said():
+    # Only the hub family serves the public pages; the worker and the migration start without it.
+    data = settings()
+    data["pre"]["worker"]["RECAPTCHA_ENABLED"] = "true"
+
+    assert ("pre.worker.RECAPTCHA_ENABLED", "wrong_family") in kinds(app_env.file_problems(data))
+    assert app_env.SETTINGS["RECAPTCHA_ENABLED"].default == "false"
+    assert deployed_settings.LIVE["recaptcha"]["enabled"] is False
 
 
 def test_an_empty_migration_family_is_accepted():

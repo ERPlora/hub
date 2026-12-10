@@ -106,7 +106,9 @@ Arriba, el logo y el nombre del negocio y «Chat». En el idioma del navegador (
    ayudarte?». Los mensajes del cliente a la derecha y los del negocio a la izquierda, con el nombre de quien contesta en
    el primero de cada tanda, la hora en cada uno y un separador por día («Hoy», «Ayer» o la fecha). Las fotos se ven en
    su sitio; los demás archivos son un enlace con su nombre y su tamaño. Abajo, «Escribe un mensaje…» con **Adjuntar** y
-   **Enviar**, solo con su icono. Hasta 5 archivos y 20 MB por mensaje.
+   **Enviar**, solo con su icono. Hasta 5 archivos y 20 MB por mensaje. Con la comprobación de reCAPTCHA encendida, debajo
+   del cuadro y en letra pequeña: «Este sitio está protegido por reCAPTCHA y se aplican la Política de Privacidad y las
+   Condiciones del Servicio de Google», con los dos enlaces a Google.
 3. Con la página abierta, lo que contesta el equipo aparece solo, en unos segundos.
 
 En el móvil ocupa la pantalla entera; en el ordenador, una columna de lectura centrada.
@@ -253,8 +255,9 @@ Sale: la conversación en la bandeja, con su primer mensaje; el mismo correo en 
 llave de su conversación; aviso `chat.conversation.started`.
 Si falla: un nombre vacío o un correo que no es una dirección sale debajo de su campo, con lo escrito conservado. Si el
 mensaje no sale, encima del cuadro «No se ha podido enviar el mensaje. Lo que has escrito sigue aquí: inténtalo de
-nuevo.», con el texto y los archivos conservados; repetir no lo duplica. Demasiados mensajes: CHAT-F12. Chat cerrado:
-CHAT-F13.
+nuevo.», con el texto y los archivos conservados; repetir no lo duplica. Si la comprobación invisible de reCAPTCHA no ve
+a una persona, encima del cuadro «No hemos podido comprobar que eres una persona. Vuelve a intentarlo.», con lo escrito
+conservado; si Google no contesta, el mensaje sale igual. Demasiados mensajes: CHAT-F12. Chat cerrado: CHAT-F13.
 Implicados: EMAIL_INBOX-F05, EMAIL_INBOX-F06, EMAIL_INBOX-F08, CHAT-F12, CHAT-F13
 
 ### CHAT-F07 Escribir y mandar fotos o archivos
@@ -273,7 +276,9 @@ Pasos:
 Entra: el texto y los archivos; la llave de su conversación.
 Sale: el mensaje en la conversación de la bandeja y en el buzón.
 Si falla: más de 5 archivos o de 20 MB lo dice al elegirlos. Si el mensaje no sale, como en CHAT-F06. Un archivo que ya
-no está en el buzón: «Este archivo ya no está disponible.».
+no está en el buzón: «Este archivo ya no está disponible.». Traer una foto o un archivo pasa la misma comprobación de
+reCAPTCHA que el mensaje: si no la pasa, la foto sale como un archivo y, al pulsarlo, «No hemos podido comprobar que eres
+una persona. Vuelve a intentarlo.».
 Implicados: CHAT-F06, EMAIL_INBOX-F05, EMAIL_INBOX-F10
 
 ### CHAT-F08 Contestar desde la Bandeja de correo
@@ -446,6 +451,13 @@ administrador.
   operaciones (`chat.public.*`, permiso `chat.public`) entran por `POST /p/<slug>/api/<op>`, con la llave en el cuerpo.
   Los archivos viajan en base64 dentro del JSON, como en el chat de soporte: la puerta acepta en esas llamadas un cuerpo
   de hasta 28 MB (20 MB de archivos en base64). La entrada del primer mensaje lleva el campo trampa de Reservas online.
+- **reCAPTCHA Enterprise**, invisible y por puntuación, con las claves de erplora.com (`RECAPTCHA_*`, apagado de
+  fábrica): `chat.public.send` y `chat.public.attachment` son envíos (`base.public_recaptcha.RecaptchaIn`), y la página
+  manda con cada uno el token de Google de su acción (`chat_public_send`, `chat_public_attachment`) en
+  `recaptcha_token`, fuera del OpenAPI y de lo que recibe la operación. La puerta lo evalúa antes de ejecutarla; las
+  lecturas (`chat.public.page`, `chat.public.messages`, cada 10 segundos) no. Si Google no contesta, el envío pasa y
+  siguen protegiendo el campo trampa y los límites. Encendido, la página recibe la clave de sitio en su bloque
+  `public-door` y su política de contenido admite los scripts de Google; apagado, nada de Google.
 - **La llave.** `secrets.token_urlsafe` al empezar; el navegador la guarda por negocio en su almacenamiento local. El
   enlace personal la lleva en el fragmento (`/p/<slug>/chat#<llave>`), que el navegador nunca manda al servidor: no
   queda en los registros de acceso ni del balanceador, al contrario que una ruta. La conversación de la bandeja guarda el
@@ -466,9 +478,9 @@ administrador.
   negocio; el enlace con su QR para imprimir y descargar, y la cabecera de la página con el logo y el nombre, son piezas
   de la plataforma que usan también Pedidos online y Reservas online. El servidor del chat de soporte de ERPlora no se
   comparte ni cambia.
-- **Errores**: el sobre único en el idioma del visitante; 404 `chat.conversation_not_found`, 409 `chat.closed` (la
-  página cerrada), 422 por campo (`name`, `email`, `attachments`), 429 `chat.too_many_messages` y `chat.busy`; en los
-  ajustes, 409 `chat.account_gone` si la cuenta ya no está conectada.
+- **Errores**: el sobre único en el idioma del visitante; 400 `recaptcha_failed` (reCAPTCHA no ve a una persona), 404
+  `chat.conversation_not_found`, 409 `chat.closed` (la página cerrada), 422 por campo (`name`, `email`, `attachments`),
+  429 `chat.too_many_messages` y `chat.busy`; en los ajustes, 409 `chat.account_gone` si la cuenta ya no está conectada.
 - **Pruebas por flujo**: en el navegador, contra los servidores de correo de mentira de la Bandeja de correo
   (`tests/e2e/chat-helpers.ts`), en 390, 834 y 1440, con las capturas `chat-<pantalla>-<ancho>`.
   `chat-settings.spec.ts` recorre CHAT-F01 a F04 (`chat-settings-*`, `chat-inbox-account-*`, `chat-connect-window-*`

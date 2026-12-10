@@ -1,0 +1,208 @@
+"""reCAPTCHA Enterprise at the public door: a send of a public page (the chat's message and file, the online booking)
+carries Google's token of its action, and the door has Google assess it before running the operation. Reads never ask
+Google, and the same operation reached any other way (the assistant) is not checked. Off, nothing changes."""
+
+import json
+import uuid
+
+import pytest
+from django.conf import settings as django_settings
+from django.core.cache import cache
+from live import recaptcha
+from live.operations import registry
+
+from apps.appointment.models.appointments import Appointment
+from apps.chat.models import Settings as ChatSettings
+from apps.email_inbox.models import Conversation as InboxConversation
+from apps.email_inbox.tests.conftest import make_account
+from apps.online_booking.tests.conftest import TUESDAY, anytime, booking_data, clock, open_salon, public
+from base.public_recaptcha import RecaptchaIn, action
+from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
+from base.tests.test_spa import csp_directives, json_block
+
+#: Fixtures of Online booking's tests: business A entered, its clock stood still, and the hours of its diary open.
+__all__ = ["anytime", "clock", "in_business_a"]
+
+SENDS = {"chat.public.send", "chat.public.attachment", "online_booking.public.book"}
+GOOGLE_SCRIPTS = ["https://www.google.com/recaptcha/", "https://www.gstatic.com/recaptcha/"]
+
+
+def first_message(**fields) -> dict:
+    return {"name": "Carmen Ruiz", "email": "carmen@correo.example", "text": "Hola", "client_key": str(uuid.uuid4())} | fields
+
+
+def door(client, operation: str, data: dict | None = None, **headers):
+    return client.post(
+        f"/p/{A.key}/api/{operation}", json.dumps(data or {}), content_type="application/json", HTTP_HOST=HOST, **headers
+    )
+
+
+@pytest.fixture
+def recaptcha_on(settings):
+    settings.LIVE = {
+        **settings.LIVE,
+        "recaptcha": {
+            **settings.LIVE["recaptcha"],
+            "enabled": True,
+            "site_key": "site-key",
+            "api_key": "api-key",
+        },
+    }
+
+
+class Google:
+    """Google's assessments, as this test has it answer: a person (0.9), a bot (0.1), or no answer at all."""
+
+    def __init__(self):
+        self.score = 0.9
+        self.down = False
+        self.asked: list[tuple[str, str]] = []
+
+    def assess(self, token: str, *, action: str, remote_ip=None, user_agent=None) -> recaptcha.Assessment:
+        self.asked.append((token, action))
+        if self.down:
+            raise recaptcha.RecaptchaUnavailable("timeout")
+        return recaptcha.Assessment(score=self.score, valid=True, action_matches=True, reasons=())
+
+
+@pytest.fixture
+def google(monkeypatch):
+    fake = Google()
+    monkeypatch.setattr(recaptcha, "assess", fake.assess)
+    return fake
+
+
+# Which operations
+
+
+def test_the_sends_checked_are_the_chat_s_message_and_file_and_the_booking():
+    assert {name for name, op in registry.items() if issubclass(op.input, RecaptchaIn)} == SENDS
+
+
+def test_each_send_s_action_is_its_name_as_google_takes_them():
+    assert {action(registry[name]) for name in SENDS} == {
+        "chat_public_send",
+        "chat_public_attachment",
+        "online_booking_public_book",
+    }
+
+
+def test_every_send_goes_through_when_google_cannot_be_asked():
+    assert django_settings.LIVE["recaptcha"]["fail_open_on_unavailable"] == {action(registry[name]) for name in SENDS}
+
+
+@pytest.mark.parametrize("name", sorted(SENDS))
+def test_the_token_is_neither_published_nor_kept(name):
+    op = registry[name]
+    assert "recaptcha_token" not in op.input.model_json_schema().get("properties", {})
+    assert op.input.model_fields["recaptcha_token"].exclude is True
+
+
+# The door
+
+
+@pytest.mark.usefixtures("hub_a", "recaptcha_on")
+@HUB_DB
+class TestTheDoorAsksGoogle:
+    def test_a_booking_without_a_token_is_refused_in_the_visitor_s_language_and_nothing_is_booked(
+        self, client, anytime, google
+    ):
+        salon = open_salon()
+        refused = door(client, "online_booking.public.book", booking_data(salon), HTTP_ACCEPT_LANGUAGE="es")
+        assert refused.status_code == 400
+        assert refused.json()["error"] == {
+            "code": "recaptcha_failed",
+            "message": "No hemos podido comprobar que eres una persona. Vuelve a intentarlo.",
+        }
+        assert (Appointment.objects.count(), google.asked) == (0, [])
+
+    def test_a_person_s_booking_is_made_and_google_was_asked_for_its_action(self, client, anytime, google):
+        salon = open_salon()
+        booked = door(client, "online_booking.public.book", booking_data(salon, recaptcha_token="tok"))
+        assert booked.status_code == 200, booked.content
+        assert Appointment.objects.filter(number=booked.json()["number"]).exists()
+        assert google.asked == [("tok", "online_booking_public_book")]
+
+    def test_a_bot_s_booking_is_refused(self, client, anytime, google):
+        google.score = 0.1
+        salon = open_salon()
+        refused = door(client, "online_booking.public.book", booking_data(salon, recaptcha_token="tok"))
+        assert (refused.status_code, refused.json()["error"]["code"]) == (400, "recaptcha_failed")
+        assert Appointment.objects.count() == 0
+
+    def test_with_google_down_the_booking_is_made(self, client, anytime, google):
+        google.down = True
+        salon = open_salon()
+        booked = door(client, "online_booking.public.book", booking_data(salon, recaptcha_token="tok"))
+        assert booked.status_code == 200, booked.content
+        assert google.asked == [("tok", "online_booking_public_book")]
+
+    def test_the_page_s_reads_never_ask_google(self, client, anytime, google):
+        salon = open_salon()
+        assert door(client, "online_booking.public.page").status_code == 200
+        assert door(client, "online_booking.public.services", {"limit": 100}).status_code == 200
+        slots = door(
+            client, "online_booking.public.slots", {"service_ids": [str(salon.cut.id)], "date": TUESDAY.isoformat()}
+        )
+        assert slots.status_code == 200
+        assert google.asked == []
+
+    def test_a_chat_message_or_file_without_a_token_is_refused_before_the_mailbox(self, client, google):
+        cache.clear()
+        ChatSettings.objects.create(account=make_account())
+        sent = door(client, "chat.public.send", first_message())
+        file = door(client, "chat.public.attachment", {"key": "k" * 43, "attachment_id": "1"})
+        assert [(answer.status_code, answer.json()["error"]["code"]) for answer in (sent, file)] == [
+            (400, "recaptcha_failed"),
+            (400, "recaptcha_failed"),
+        ]
+        assert (InboxConversation.objects.count(), google.asked) == (0, [])
+
+    def test_a_person_s_chat_message_goes_and_reading_the_conversation_never_asks(self, client, google):
+        cache.clear()
+        ChatSettings.objects.create(account=make_account())
+        sent = door(client, "chat.public.send", first_message(recaptcha_token="tok"))
+        assert sent.status_code == 200, sent.content
+        assert door(client, "chat.public.messages", {"key": sent.json()["key"]}).status_code == 200
+        assert google.asked == [("tok", "chat_public_send")]
+
+    def test_the_assistant_books_by_the_same_operation_without_a_token(self, anytime, google):
+        salon = open_salon()
+        assert public("book", booking_data(salon)).number
+        assert google.asked == []
+
+
+# The page
+
+
+@pytest.mark.usefixtures("spa_manifest", "hub_a")
+@HUB_DB
+class TestThePage:
+    def test_switched_on_the_booking_page_gets_the_site_key_and_its_send_s_action(self, client, recaptcha_on):
+        page = client.get(f"/p/{A.key}/book", HTTP_HOST=HOST)
+        _, block = json_block(page, "public-door")
+        assert block["recaptcha"] == {
+            "site_key": "site-key",
+            "actions": {"online_booking.public.book": "online_booking_public_book"},
+        }
+
+    def test_switched_on_the_chat_page_gets_the_actions_of_its_message_and_its_file(self, client, recaptcha_on):
+        _, block = json_block(client.get(f"/p/{A.key}/chat", HTTP_HOST=HOST), "public-door")
+        assert block["recaptcha"]["actions"] == {
+            "chat.public.send": "chat_public_send",
+            "chat.public.attachment": "chat_public_attachment",
+        }
+
+    def test_switched_on_only_the_pages_that_send_admit_google(self, client, recaptcha_on):
+        page = csp_directives(client.get(f"/p/{A.key}/book", HTTP_HOST=HOST))
+        assert all(origin in page["script-src"] for origin in GOOGLE_SCRIPTS)
+        assert "https://www.google.com/recaptcha/" in page["frame-src"]
+        assert "goog#html" in page["trusted-types"]
+        for elsewhere in (f"/p/{A.key}/invoice", "/demo/items"):
+            assert "recaptcha" not in client.get(elsewhere, HTTP_HOST=HOST)["Content-Security-Policy"]
+
+    def test_switched_off_nothing_of_google(self, client):
+        page = client.get(f"/p/{A.key}/book", HTTP_HOST=HOST)
+        _, block = json_block(page, "public-door")
+        assert "recaptcha" not in block
+        assert "recaptcha" not in page["Content-Security-Policy"]

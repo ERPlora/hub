@@ -1,9 +1,20 @@
 // A public page's way in through base's public door (`base/public_door.py`), for a visitor without a session: each
 // operation the page names posted to `/p/<slug>/api/<operation>` with its input as the JSON body (never the query
 // string, which servers log: a personal link's token travels in it), and the business's money from the page's own HTML
-// (`public-door`), since a visitor has no session to read `base.business.get` with.
+// (`public-door`), since a visitor has no session to read `base.business.get` with. With reCAPTCHA on, the block also
+// names the page's sends (`base/public_recaptcha.py`): each carries Google's token of its action, a read never asks.
 import type { Money } from '@erplora/ui/components';
-import { type ApiClient, createApiClient, createHeaderProvider, type HeaderDeps, type OperationRoutes, type SpaConfig } from '@erplora/ui/sdk';
+import {
+  type ApiClient,
+  createApiClient,
+  createHeaderProvider,
+  type HeaderDeps,
+  type OperationRoutes,
+  RECAPTCHA_SCRIPT_ORIGINS,
+  RECAPTCHA_TOKEN_FIELD,
+  recaptchaToken,
+  type SpaConfig,
+} from '@erplora/ui/sdk';
 import { computed, type ComputedRef } from 'vue';
 
 import { readJsonBlock } from './embedded';
@@ -12,17 +23,22 @@ import { readJsonBlock } from './embedded';
 export interface PublicDoorClient {
   api: ApiClient;
   money: ComputedRef<Money | undefined>;
+  /** reCAPTCHA's site key, for the notice under the page's form; empty while it is off or the page only reads. */
+  recaptchaSiteKey: string;
 }
 
 export interface DoorDeps extends HeaderDeps {
   fetchImpl: (url: string, init: RequestInit) => Promise<Response>;
   doc: Document;
+  /** Google's token of an action (`recaptchaToken` of `@erplora/ui/sdk` by default). */
+  recaptchaToken?: (siteKey: string, action: string) => Promise<string | undefined>;
 }
 
-/** What base embeds as `public-door`. */
+/** What base embeds as `public-door`; `recaptcha` only while it is on, on a page that sends. */
 interface DoorBlock {
   currency: string;
   currency_decimals: number;
+  recaptcha?: { site_key: string; actions: Record<string, string> };
 }
 
 export function doorRoutes(slug: string, operations: readonly string[]): OperationRoutes {
@@ -46,6 +62,22 @@ export interface PublicPage {
   operations: readonly string[];
 }
 
+/** The shell's trusted script origins on this page: Google's two on a page that sends with reCAPTCHA on, else none. */
+export function doorScriptOrigins(doc: Document = document): readonly string[] {
+  return readJsonBlock<DoorBlock>('public-door', doc)?.recaptcha?.site_key ? RECAPTCHA_SCRIPT_ORIGINS : [];
+}
+
+/** `api`, whose sends of `recaptcha.actions` carry Google's token of their action (none if Google gives none). */
+function withTokens(api: ApiClient, recaptcha: NonNullable<DoorBlock['recaptcha']>, token: NonNullable<DoorDeps['recaptchaToken']>): ApiClient {
+  const call = async (op: string, input?: Record<string, unknown>) => {
+    const action = recaptcha.actions[op];
+    const got = action ? await token(recaptcha.site_key, action) : undefined;
+    const sent = got ? { ...input, [RECAPTCHA_TOKEN_FIELD]: got } : input;
+    return (api.call as (op: string, input?: Record<string, unknown>) => Promise<unknown>)(op, sent);
+  };
+  return { call: call as ApiClient['call'] };
+}
+
 export function openPublicDoor(config: SpaConfig, page: PublicPage, deps: DoorDeps = browser()): PublicDoorClient {
   const api = createApiClient({
     fetchImpl: deps.fetchImpl,
@@ -54,8 +86,10 @@ export function openPublicDoor(config: SpaConfig, page: PublicPage, deps: DoorDe
     routes: doorRoutes(page.slug, page.operations),
   });
   const block = readJsonBlock<DoorBlock>('public-door', deps.doc);
+  const recaptcha = block?.recaptcha;
   return {
-    api,
+    api: recaptcha ? withTokens(api, recaptcha, deps.recaptchaToken ?? recaptchaToken) : api,
     money: computed(() => (block ? { currency: block.currency, decimals: block.currency_decimals } : undefined)),
+    recaptchaSiteKey: recaptcha?.site_key ?? '',
   };
 }

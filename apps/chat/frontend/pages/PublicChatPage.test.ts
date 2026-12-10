@@ -38,10 +38,11 @@ const SENT = {
   message: { id: 'm1', author: 'customer', author_name: 'Carmen', text: 'Hola', created_at: new Date().toISOString(), attachments: [] },
 };
 
-/** The business's door answers by operation; returns what the page called it with. */
-function door(answers: Record<string, DoorAnswer | DoorAnswer[]>) {
+/** The business's door answers by operation, its page with reCAPTCHA's site key when given; returns what the page
+ *  called it with. */
+function door(answers: Record<string, DoorAnswer | DoorAnswer[]>, recaptchaSiteKey = '') {
   const fake = fakeDoor(answers);
-  vi.mocked(openDoor).mockReturnValue(fake.api);
+  vi.mocked(openDoor).mockReturnValue({ api: fake.api, recaptchaSiteKey });
   return fake.calls;
 }
 
@@ -121,6 +122,24 @@ describe('PublicChatPage', () => {
     await settle();
     expect(s.find('chat-door-error').exists()).toBe(false);
     expect(s.find('chat-start').exists()).toBe(true);
+  });
+
+  it('shows Google’s notice under the conversation while reCAPTCHA checks its messages', async () => {
+    // Google's script, already on the page: the notice loads it.
+    vi.stubGlobal('grecaptcha', { enterprise: { ready: (done: () => void) => done(), execute: async () => 'tok' } });
+    door({ 'chat.public.page': PAGE }, 'site-key');
+    const s = await open('es');
+    expect(s.find('recaptcha-notice').exists()).toBe(false);
+    await startAsCarmen(s);
+    expect(s.find('recaptcha-notice').text()).toContain('Este sitio está protegido por reCAPTCHA');
+  });
+
+  it('shows no notice while reCAPTCHA is off', async () => {
+    door({ 'chat.public.page': PAGE });
+    const s = await open();
+    await startAsCarmen(s);
+    expect(s.find('support-chat').exists()).toBe(true);
+    expect(s.find('recaptcha-notice').exists()).toBe(false);
   });
 
   it('speaks Spanish, and names a business without a name', async () => {

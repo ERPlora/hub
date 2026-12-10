@@ -1,11 +1,11 @@
 // A public page's way to base's public door (`base/public_door.py`): each operation the page names posted to
 // `/p/<slug>/api/<operation>` with its input as the JSON body (never the query string: a personal link's token travels
 // in it), the page's CSRF token sent back, and the business's money read from the page's own HTML.
-import { ApiError } from '@erplora/ui/sdk';
-import { describe, expect, it } from 'vitest';
+import { ApiError, RECAPTCHA_SCRIPT_ORIGINS } from '@erplora/ui/sdk';
+import { describe, expect, it, vi } from 'vitest';
 
 import { DOOR_CONFIG as CONFIG, doorDeps as deps, doorDocument as doc, jsonAnswer as json } from '../__tests__/public-door-deps';
-import { doorRoutes, openPublicDoor } from './public-door';
+import { doorRoutes, doorScriptOrigins, openPublicDoor } from './public-door';
 
 const OPERATIONS = ['invoice.public.ticket', 'invoice.public.substitute'] as const;
 const PAGE = { slug: 'salon-lucia', operations: OPERATIONS };
@@ -49,5 +49,51 @@ describe('the public door of a page without a session', () => {
 
   it('without that block the money is unknown, never euros by default', () => {
     expect(openPublicDoor(CONFIG, PAGE, deps(json(200, {}))).money.value).toBeUndefined();
+  });
+});
+
+describe('reCAPTCHA on the sends of a public page', () => {
+  const SENDS = ['chat.public.messages', 'chat.public.send'] as const;
+  const CHAT = { slug: 'salon-lucia', operations: SENDS };
+  const ON = JSON.stringify({
+    currency: 'EUR',
+    currency_decimals: 2,
+    recaptcha: { site_key: 'site-key', actions: { 'chat.public.send': 'chat_public_send' } },
+  });
+  const MESSAGE = { key: 'k', name: '', email: '', text: 'Hola', attachments: [], client_key: 'c1' };
+  const body = (d: ReturnType<typeof deps>, call = 0) => JSON.parse(String((d.fetchImpl.mock.calls[call] as [string, RequestInit])[1].body));
+
+  it('a send carries Google’s token of its action; a read asks for none', async () => {
+    const token = vi.fn(async () => 'tok');
+    const d = { ...deps(json(200, {}), doc(ON)), recaptchaToken: token };
+    const door = openPublicDoor(CONFIG, CHAT, d);
+    await door.api.call('chat.public.send', MESSAGE);
+    await door.api.call('chat.public.messages', { key: 'k' });
+    expect(token.mock.calls).toEqual([['site-key', 'chat_public_send']]);
+    expect(body(d, 0)).toEqual({ ...MESSAGE, recaptcha_token: 'tok' });
+    expect(body(d, 1)).toEqual({ key: 'k' });
+    expect(door.recaptchaSiteKey).toBe('site-key');
+  });
+
+  it('a token Google does not give sends the input without one: the server decides', async () => {
+    const d = { ...deps(json(200, {}), doc(ON)), recaptchaToken: vi.fn(async () => undefined) };
+    await openPublicDoor(CONFIG, CHAT, d).api.call('chat.public.send', MESSAGE);
+    expect(body(d)).toEqual(MESSAGE);
+  });
+
+  it('switched off, nothing is asked of Google and the page has no site key', async () => {
+    const token = vi.fn(async () => 'tok');
+    const d = { ...deps(json(200, {}), doc(JSON.stringify({ currency: 'EUR', currency_decimals: 2 }))), recaptchaToken: token };
+    const door = openPublicDoor(CONFIG, CHAT, d);
+    await door.api.call('chat.public.send', MESSAGE);
+    expect(body(d)).toEqual(MESSAGE);
+    expect(token).not.toHaveBeenCalled();
+    expect(door.recaptchaSiteKey).toBe('');
+  });
+
+  it('the shell trusts Google’s scripts only on a page that sends with reCAPTCHA on', () => {
+    expect(doorScriptOrigins(doc(ON))).toEqual(RECAPTCHA_SCRIPT_ORIGINS);
+    expect(doorScriptOrigins(doc(JSON.stringify({ currency: 'EUR', currency_decimals: 2 })))).toEqual([]);
+    expect(doorScriptOrigins(doc())).toEqual([]);
   });
 });

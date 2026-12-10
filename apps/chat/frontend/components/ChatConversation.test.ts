@@ -29,7 +29,7 @@ function message(id: string, fields: Partial<SupportChatMessage> = {}): SupportC
 
 async function open(api: ApiClient) {
   const m = await mountChat(ChatConversation, {
-    props: { api, slug: 'salon-aurora', businessName: 'Salón Aurora', privacyPolicyUrl: 'https://erplora.com/legal/privacy/' },
+    props: { api, slug: 'salon-aurora', businessName: 'Salón Aurora', privacyPolicyUrl: 'https://erplora.com/legal/privacy/', recaptchaSiteKey: '' },
     session: VISITOR,
   });
   await settle();
