@@ -45,7 +45,8 @@ ORDINARY_TYPES = ("F1", "F2", "F3")
 
 
 def render_number(template: str, *, prefix: str, code: str, year: int, seq: int) -> str:
-    """The document number: ``template`` (empty = ``DEFAULT_FORMAT``) with its placeholders filled."""
+    """The document number: ``template`` (empty = ``DEFAULT_FORMAT``) with its placeholders filled. An empty
+    ``prefix`` is the ``code``: without it, two series would give the same number."""
 
     def sequence(match: re.Match) -> str:
         width = match.group(1)
@@ -55,7 +56,7 @@ def render_number(template: str, *, prefix: str, code: str, year: int, seq: int)
     return (
         text.replace("{year}", str(year))
         .replace("{code}", code)
-        .replace("{prefix}", prefix)
+        .replace("{prefix}", prefix or code)
     )
 
 

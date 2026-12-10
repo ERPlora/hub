@@ -6,10 +6,9 @@ from collections import defaultdict
 from uuid import UUID
 
 from django.db.models import Count, QuerySet
-from django.utils.translation import gettext
 from live.context import OperationContext
-from live.errors import PermissionDenied
 from live.operations import INTERNAL, operation
+from live.permissions import refusal
 
 from apps.email_inbox.models import Account, AccountAccess, Conversation, View
 from apps.email_inbox.queries import access
@@ -38,7 +37,7 @@ CONFIGURE = "email_inbox.configure"
 def require(ctx: OperationContext, permission: str) -> None:
     """Refuse ``ctx`` what needs ``permission`` beyond the operation's own, as the operation would."""
     if not ctx.has(permission):
-        raise PermissionDenied(gettext("Permission “%(permission)s” is required.") % {"permission": permission})
+        raise refusal(permission)
 
 
 def team_roles(ctx: OperationContext) -> dict[str, str]:

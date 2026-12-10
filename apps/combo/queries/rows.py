@@ -40,6 +40,7 @@ def option_row(option: ChoiceOption, targets: frozenset[str]) -> dict:
         "catalog_price": product.price,
         "price_delta": option.price_delta,
         "is_available": option.is_available,
+        "always_on_menu": option.always_on_menu,
         "sort_order": option.sort_order,
         "status": offer_status(option, targets),
     }

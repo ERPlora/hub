@@ -353,3 +353,8 @@ msgstr "Fichar la entrada, la salida y las pausas de otra persona"
 
 msgid "Change the settings"
 msgstr "Cambiar los ajustes"
+
+#: queries/exports.py
+msgctxt "file name"
+msgid "attendance"
+msgstr "control-horario"

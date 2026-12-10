@@ -35,6 +35,9 @@ export function blankLine(uid: number, taxRate = ''): DraftLine {
   return { uid, kind: 'item', description: '', quantity: '1', price: '', taxRate };
 }
 
+/** An item nobody wrote, as a new sheet or «+ Item» leaves it: neither a description nor a price. It is not sent. */
+export const blankItem = (line: DraftLine): boolean => line.kind === 'item' && !line.description.trim() && !line.price.trim();
+
 function quantityOf(text: string): number | undefined {
   const trimmed = text.trim();
   return QUANTITY.test(trimmed) ? Number(trimmed.replace(',', '.')) : undefined;

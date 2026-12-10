@@ -280,7 +280,7 @@ settings…"; error: "Could not load settings." with "Retry"; without permission
 by its address, "No access" (BASE-F118).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:ac80db76729d -->
+<!-- from WORKBOOK.md sha256:8ce67707c4fb -->
 
 | State | What the person sees |
 |---|---|
@@ -291,7 +291,7 @@ by its address, "No access" (BASE-F118).
 | No connection (Sell) | What is tapped and does not reach the server (an article, "Charge" with the order still to send, a change to the check) does nothing and says so: "Could not connect to the server. Check your connection and try again in a few seconds.". Once the connection is back, the check is as it was. |
 | App inactive (`app_inactive`) | "This app is not active in this business". |
 | Speaking (Sell) | The microphone key, red, changes to the stop icon and is called "Stop"; "Listening…" shows underneath. A notice says what fails: no voice, "Nothing was heard. Try again closer to the microphone."; with the microphone denied, "Microphone access is blocked. Allow it in your browser to speak."; if the recognition fails, "The audio could not be transcribed. Try again."; offline, "No connection: talking to the assistant needs the internet.". In the installed app the key does not show. |
-| No permission | What they cannot do does not show; if it arrives through another door, "You do not have permission". What a manager can approve with their PIN (voiding and refunding a sale, voiding a sent line, deleting a check with something ordered, the open price and discounts above the maximum) does show and, when pressed, asks "An approval is needed". |
+| No permission | What they cannot do does not show: without the permission to charge, the foot of the check has no "Charge" and its lines are not marked to charge them apart, and the check is built, sent to the kitchen and parked for someone else to charge; if their role changes with **Sell** open, "Charge" goes at once. If it arrives through another door, the notice names the permission by what its switch in the role says, "You don't have permission to “Take payments”.", with no "Retry". What a manager can approve with their PIN (voiding and refunding a sale, voiding a sent line, deleting a check with something ordered, the open price and discounts above the maximum) does show and, when pressed, asks "An approval is needed". |
 
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:8bbcfe6718c8 -->
@@ -501,7 +501,7 @@ requires a customer on every sale.".
 Involved: CUSTOMER-F17, CUSTOMER-F18
 
 ### SALE-F06 Recover a charge left without an answer
-<!-- from WORKBOOK.md sha256:27338cb1d165 -->
+<!-- from WORKBOOK.md sha256:c1ddf75454c1 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -514,6 +514,10 @@ Steps:
    pressing again does not duplicate the sale.
 4. If it could not be known, "We couldn't confirm whether this charge went through. Check it in Sales
    before charging again." shows with the "Check in Sales" button.
+5. With the charge sheet open, each time the connection comes back the POS asks by itself about that
+   attempt again: if it was recorded, it closes like a normal charge; if not, the message of step 3
+   shows. While it is not known, the sheet does not say that the check changed or that nothing was
+   charged.
 In: nothing from other apps.
 Out: at most one sale per charge attempt: the attempt's key is born when the sheet opens and is reused
 on every retry; the same attempt returns the same sale, also if two devices send it at once (the second
@@ -522,7 +526,7 @@ other lines or another counter sale is refused: "That attempt key was already us
 Open it again to charge this one.". If that sale's fiscal document had been left pending, the retry asks
 Invoicing for it again (without charging again); if it still cannot, it stays pending, in sight
 (SALE-F29).
-If it fails: see steps 3 and 4; it never says "not charged" without knowing it.
+If it fails: see steps 3 to 5; it never says "not charged" without knowing it.
 Involved: none
 
 ### SALE-F07 The POS warns of what cannot be sold today
@@ -817,7 +821,7 @@ business.".
 Involved: STAFF-F21, KITCHEN-F18, TABLE-F09
 
 ### SALE-F17 Park a check and retrieve it
-<!-- from WORKBOOK.md sha256:abb956f749c2 -->
+<!-- from WORKBOOK.md sha256:396a648b9399 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -829,14 +833,15 @@ Steps:
    confirm: "Parked as “…”" shows and the screen is left empty, of customer too.
 3. To resume it, open **Open checks** (ticket icon with the number of checks) and tap its row; its
    customer comes back with it.
-4. If there is another check in front, it asks "You have a check in progress": "Park it and open",
-   "Delete it and open" or "Cancel".
+4. If there is another check in front with lines and no table, it asks "You have a check in progress":
+   "Park it and open", "Delete it and open" or "Cancel". A table's check asks nothing: it stays on its
+   table and the other one opens.
 5. On reloading the screen, each device goes back to the check it had open.
 In: on resuming the check, its customer, from Customers (CUSTOMER-F19).
 Out: the check stays open with its title; parking never voids it.
 If it fails: "The check could not be parked. It is still on screen.". With "Allow parked tickets" off
 there is no park button anywhere.
-Involved: CUSTOMER-F19, TABLE-F33
+Involved: CUSTOMER-F19, TABLE-F11, TABLE-F33
 
 ### SALE-F18 Delete an open check
 <!-- from WORKBOOK.md sha256:dd2d813c2362 -->
@@ -956,7 +961,7 @@ Through the assistant: its confirmation card says the check (a table's, by its t
 Involved: KITCHEN-F05, KITCHEN-F18, KITCHEN-F19, KITCHEN-F20, KITCHEN-F29, BASE-F84, BASE-F97
 
 ### SALE-F21 Print the bill for the table (pre-bill)
-<!-- from WORKBOOK.md sha256:8eaf2c5c34f9 -->
+<!-- from WORKBOOK.md sha256:9bb97f92687e -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -971,7 +976,7 @@ Steps:
    says what it takes off (the same amount as the check's footer): with prices including VAT, the lines
    minus the discount give the total.
 3. Press the printer at the top: with **Printing** and an active ticket printer, the bill comes out on
-   it and "Sent to Bar." is read; if not, it goes through the device's print
+   it, with the tax on a single line ("VAT", "IGIC" or "IPSI"), and "Sent to Bar." is read; if not, it goes through the device's print
    dialog with the bill alone: the browser's or, in the installed app, its print screen (the system's
    dialog, with the printer or "Save as PDF"). With "Devices without their own printer can print the bill and the receipt"
    off in **Printing → Settings**, on a device without a receipt printer of its own there is no printer to press:
@@ -1207,7 +1212,7 @@ be read, "Unavailable".
 Involved: STAFF-F21, BASE-F06, BASE-F07, BASE-F08, BASE-F119, SALE-F27, SERVICE-F21, SERVICE-F24
 
 ### SALE-F29 See and reprint a sale's document
-<!-- from WORKBOOK.md sha256:01f0693abf9d -->
+<!-- from WORKBOOK.md sha256:3c94c7f54d2c -->
 Status: done
 Vertical: common
 Actor: employee (of their sales), manager (of all of them)
@@ -1219,8 +1224,8 @@ Steps:
    address and tax ID of the issuer, with its country's prefix if it is registered in the ROI (a duplicate
    says the same as the original, even if the issuer changes later), with the "Receipt header" under them. Without an issuer set up, the header's first line is the
    name and the rest the address. On an invoice, under "Customer", its tax ID and its address. Then, the number Invoicing gave it when charging ("Invoice FACT-2026-000012", "Receipt TICKET-2026-000031"; without
-   Invoicing, or while its document is pending, the sale's number), date, lines, one VAT row per tax key
-   (an exempt one says its cause: "Exempt (E1)"), total, payment method (charged with several methods,
+   Invoicing, or while its document is pending, the sale's number), date, lines, one row per tax key
+   with the name of the tax that was charged ("VAT 10%", "IGIC 7%", "IPSI 4%"; an exempt one says its cause: "Exempt (E1)"), total, payment method (charged with several methods,
    all of them: "Cash + Card"), tendered, the tip if it was charged with one and change, and the footer. With **VeriFactu**, before the
    footer goes the fiscal QR: "Tax QR:" above, "VERI*FACTU" below
    and "Scan it to check this receipt at the AEAT" ("…this invoice…" if it is an invoice); once the AEAT
@@ -1306,7 +1311,7 @@ becomes "No" with the window open, the void is refused and nothing is voided, ev
 Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:5eca830f9a88 -->
+<!-- from WORKBOOK.md sha256:f2eec0fca93c -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1323,7 +1328,10 @@ Steps:
    already returned"; one that came back whole shows as "Already returned". Without marking anything only
    money is refunded.
 4. Change the "Refund amount" of each method if only part goes back. If the original method is no longer
-   available, choose another in "Give it back through", among the methods the POS offers.
+   available, choose another in "Give it back through", among the methods the POS offers. If the refund leaves the
+   sale fully refunded and the sale has a tip, the tip goes back with it: "Refunding" and the button add it,
+   and under it "€1.50 of the sale + €0.50 tip" shows, with the button "Refund €2.00", the same that leaves the
+   drawer. A refund of only a part does not touch it and does not name it.
 5. Write the "Reason" and press "Refund €12.00". If your role refunds "With approval", "An
    approval is needed" opens on top with "Approving: Refund a sale": a manager approves it with their PIN
    (or their badge) on that same device. Whoever has the permission does not see this question, nor does whoever their
@@ -1332,7 +1340,8 @@ Steps:
    left, the row says "€6.00 left to refund".
 In: what was charged and what was already refunded for each payment method; the sale's lines and the ones
 that already came back. What was charged with "Online payment" may go back through "Online payment"; what was charged
-with another method, not.
+with another method, not. What another app keeps with the sale and goes back with it fully refunded (the tip of
+Tips), as that app says.
 Out: the refund document with one row per payment method, the lines that go back with their units, its
 reason and who made it (announces: sale refunded, with the refunded lines and whether it is left fully
 refunded) and, with Invoicing, its corrective invoice in the same refund (R5 for a ticket, R1 for an
@@ -1347,7 +1356,8 @@ nothing is refunded and the window says "This needs a manager's approval.". The 
 same, only once, with its corrective invoice and the voucher sessions that go back; who approved it, or that
 whoever may do it did it by themselves, stays in **Employees › Approvals**. If the role becomes "No" with the
 window open, the refund is refused and nothing is refunded, even if a manager had already approved it.
-Involved: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10
+Involved: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10, TIP-F06,
+CASH_REGISTER-F15
 Customers takes what was refunded off the record's spending on hearing "sale refunded" (CUSTOMER-F22)
 and Inventory puts back the units that go back (INVENTORY-F24), once per refund.
 
@@ -1728,7 +1738,7 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:dd1c41015256 -->
+<!-- from WORKBOOK.md sha256:e9491a1a8d25 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1756,7 +1766,8 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | A sale's refunds, with the state and the number of their corrective invoice | see sales | F31 | `sale.refund.list` |
 | The refund recorded with a key | see sales | F31 | `sale.refund.by_idempotency_key` |
 | The product of a new line as the write that adds it finds it, to check it before the assistant's card; words that are no product, or fit several, draw no card | build the check | F20 | `sale.order_line.check` |
-| The name of a record a write of Sales touches, by its id, and that of a refund, by its sale ("Refund of sale 20261014-0007"), by which Services names the one that gives sessions back (SERVICE-F26): only for the assistant's card; what does not exist or the person asking may not read goes unnamed | see sales | F20, F32, F35 | `sale.record.get` |
+| The name of a record a write of Sales touches, by its id, and that of a refund, by its sale ("Refund of sale 20261014-0007"), by which Services names the one that gives sessions back (SERVICE-F26); a check already charged, by its title and the number of its sale ("Table 4 · 20261014-0007"; with no title, the number alone): only for the assistant's card; what does not exist or the person asking may not read goes unnamed | see sales | F20, F32, F35 | `sale.record.get` |
+| The name of several checks at once, by their ids (up to 100), as `sale.record.get` names them, in the same queries for one as for a hundred and with a single question to Tables: with it Customers names the page of linked orders of a card (CUSTOMER-F19); a check Sales does not have is left out | see sales | F20 | `sale.order.names` |
 | The sale whose ticket carries a code, typed as the customer writes it, and whether the code has expired: with it Invoicing's public page opens the full invoice (INVOICE-F04); a code that opens nothing gives none | only the system | F29 | `sale.receipt_code.resolve` |
 | A refund by its id, with the sale it gives back, what it gave back and the number of its corrective invoice: with it Invoicing names the refund it rectifies (INVOICE-F09, INVOICE-F10); it locks nothing, and one that does not exist is not found | only the system | F31 | `sale.refund.get` |
 

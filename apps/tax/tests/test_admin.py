@@ -281,6 +281,8 @@ def test_a_refusal_of_the_operation_is_the_forms_error(client, superuser, monkey
     on_a_hub(client, superuser)
     changed = client.post(settings_change(settings), {"region_code": "ES-CN"}, HTTP_HOST="hubs.localhost")
     assert changed.status_code == 200
-    assert "tax.manage" in changed.context["adminform"].form.errors["region_code"][0]
+    assert changed.context["adminform"].form.errors["region_code"][0] == (
+        "You don't have permission to “Create tax categories and rules, and change the tax territory”."
+    )
     settings.refresh_from_db()
     assert settings.region_code == "ES-CE"

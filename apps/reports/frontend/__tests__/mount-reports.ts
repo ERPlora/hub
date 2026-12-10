@@ -1,4 +1,4 @@
-import { configureAssistant } from '@erplora/ui/components';
+import { assistantMessages, configureAssistant } from '@erplora/ui/components';
 import type { SessionMe } from '@erplora/ui/shell';
 import type { Component } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
@@ -34,7 +34,7 @@ export async function mountReports(component: Component, options: MountOptions &
   const mounted = await mountInShell(component, options, {
     path: '/reports/reports',
     session: MANAGER,
-    messages: overBase(en, es),
+    messages: overBase({ ...assistantMessages.en, ...en }, { ...assistantMessages.es, ...es }),
     router,
     provide: { navManager: { handleNavigate, canGoBack: () => false, goBack: router.back, goForward: router.forward } },
   });

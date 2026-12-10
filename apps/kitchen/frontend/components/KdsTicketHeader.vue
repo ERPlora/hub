@@ -115,6 +115,12 @@ function bumpAll(): void {
         :data-testid="`kitchen-card-${id}-round`"
         :label="t('kitchen.card.round', { n: ticket.round_no })"
       />
+      <StatusPill
+        v-if="ticket.online"
+        class="ep-order-ticket__pill"
+        :data-testid="`kitchen-card-${id}-online`"
+        :label="t('kitchen.card.online')"
+      />
     </div>
   </ion-card-header>
 </template>

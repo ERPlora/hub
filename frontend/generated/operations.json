@@ -1923,6 +1923,10 @@
     "method": "post",
     "path": "/api/combo/combos/unpublish"
   },
+  "combo.combo.renew": {
+    "method": "post",
+    "path": "/api/combo/combos/renew"
+  },
   "combo.qr.get": {
     "method": "get",
     "path": "/api/combo/qr"
@@ -3746,6 +3750,54 @@
   "expense.folder.list": {
     "method": "get",
     "path": "/api/expense/folder"
+  },
+  "expense.charge.list": {
+    "method": "get",
+    "path": "/api/expense/bank/charges"
+  },
+  "expense.statement.list": {
+    "method": "get",
+    "path": "/api/expense/bank/statements"
+  },
+  "expense.statement.import": {
+    "method": "post",
+    "path": "/api/expense/bank/statements/import"
+  },
+  "expense.statement.upload": {
+    "method": "post",
+    "path": "/api/expense/bank/statements/upload"
+  },
+  "expense.statement.delete": {
+    "method": "post",
+    "path": "/api/expense/bank/statements/delete"
+  },
+  "expense.charge.upload_invoice": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/upload_invoice"
+  },
+  "expense.charge.mark_not_needed": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/mark_not_needed"
+  },
+  "expense.charge.mark_needed": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/mark_needed"
+  },
+  "expense.charge.unmatch": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/unmatch"
+  },
+  "expense.charge.candidates": {
+    "method": "get",
+    "path": "/api/expense/bank/charges/candidates"
+  },
+  "expense.charge.summary": {
+    "method": "get",
+    "path": "/api/expense/bank/charges/summary"
+  },
+  "expense.charge.link": {
+    "method": "post",
+    "path": "/api/expense/bank/charges/link"
   },
   "expense.settings.get": {
     "method": "get",

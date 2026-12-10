@@ -198,6 +198,11 @@ describe('ApprovalsList', () => {
     expect([props.search, props.filters]).toEqual([' eva ', { at_from: '2026-10-01', way: 'pin', used: 'false' }]);
   });
 
+  it('names the file after its tab, «Approvals», not after Employees', async () => {
+    const m = await open();
+    expect((m.wrapper.getComponent(DataTable).props() as Record<string, unknown>).title).toBe('Approvals');
+  });
+
   it('none yet says nothing of the kind was done', async () => {
     const m = await open({ locale: 'es' });
     await m.result(m.call, 'base.approval.list', page([]));

@@ -39,6 +39,8 @@ const record = (id: string, over: Partial<RecordOut> = {}): RecordOut => ({
   break_count: 1,
   break_seconds: 1800,
   worked_seconds: 27142,
+  worked_time: '7:32',
+  break_minutes: 30,
   break_started_at: null,
   correction_count: 0,
   as_of: NOW,

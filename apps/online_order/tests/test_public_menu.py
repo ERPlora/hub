@@ -24,8 +24,11 @@ from .conftest import HOST, HUB_DB, PUBLIC, A, B, make_table, make_zone, regener
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
-#: All a dish of the menu tells the customer.
-ITEM_FIELDS = {"id", "name", "description", "price", "image_url", "allergens"}
+#: All a dish of the menu tells the customer: what it is, its price and what the price is for, and how it is ordered.
+ITEM_FIELDS = {
+    "id", "name", "description", "price", "image_url", "allergens", "unit", "step", "price_quantity", "pricing_unit",
+    "price_ratio",
+}  # fmt: skip
 
 
 def menu(code: str):
@@ -51,6 +54,11 @@ def test_a_table_s_code_opens_the_menu_by_category_with_the_table_and_its_zone(t
         "price": 750,
         "image_url": "",
         "allergens": ["gluten", "milk"],
+        "unit": "ud",
+        "step": 1,
+        "price_quantity": 1,
+        "pricing_unit": "ud",
+        "price_ratio": (1, 1),
     }
 
 
@@ -286,6 +294,7 @@ def test_the_page_reads_its_table_and_the_menu_and_nothing_else(spy_operations, 
         "online_order.public.options",
         "table.table.get",
         "inventory.product.list_for_sale",
+        "inventory.unit.list",
         "inventory.category.list",
         "inventory.product_category.list",
         "combo.combo.for_sale",

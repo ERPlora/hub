@@ -3,7 +3,8 @@
 // (FormModal; UI-REQUESTS.md asks for DataTable's side panel): «New category» or «Editing category —
 // <name>», with Name, «Slug (optional)» (empty: the server makes it from the name) and «Tax rate»
 // («— (default)» or a tax category of Taxes). An edit sends only what changed, so what the screen
-// does not show (description, icon, colour, order) stays as it is. A refusal stays in the dialog.
+// does not show (description, icon, colour, order) stays as it is. A refusal stays in the dialog, each field's reason
+// until that field is corrected.
 import { FormModal } from '@erplora/ui/components';
 import { type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
@@ -12,7 +13,6 @@ import { computed, ref, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
-import { errorFields } from '../lib/errors';
 import TaxCategorySelect from './TaxCategorySelect.vue';
 
 type Category = OutputOf<'inventory.category.list'>['rows'][number];
@@ -52,8 +52,7 @@ watch(
 const command = computed(() => (editing.value ? update : create));
 const error = computed(() => command.value.error.value);
 const pending = computed(() => command.value.pending.value);
-const fields = computed(() => errorFields(error.value));
-const invalid = (field: string) => ({ 'ion-invalid': !!fields.value[field], 'ion-touched': !!fields.value[field] });
+const invalid = (reason: string | undefined) => ({ 'ion-invalid': !!reason, 'ion-touched': !!reason });
 
 const title = computed(() =>
   editing.value ? t('inventory.categories.form.editTitle', { name: props.category?.name ?? '' }) : t('inventory.categories.form.newTitle'),
@@ -102,40 +101,45 @@ const canDismiss = useUnsavedFormOnOpen('inventory-category-form', form, open);
     :submit-disabled="!form.name.trim()"
     @submit="save"
   >
-    <div class="category-form">
-      <ion-input
-        data-testid="inventory-category-name"
-        :model-value="form.name"
-        :label="$t('inventory.categories.form.name')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="100"
-        :error-text="fields.name"
-        :class="invalid('name')"
-        @update:model-value="set('name', $event)"
-      />
-      <ion-input
-        data-testid="inventory-category-slug"
-        :model-value="form.slug"
-        :label="$t('inventory.categories.form.slug')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="120"
-        :error-text="fields.slug"
-        :class="invalid('slug')"
-        @update:model-value="set('slug', $event)"
-      />
-      <TaxCategorySelect
-        testid="inventory-category-tax"
-        allow-default
-        :label="$t('inventory.categories.form.tax')"
-        :model-value="form.tax"
-        :error-text="fields.tax_category_key"
-        @update:model-value="set('tax', $event)"
-      />
-    </div>
+    <template #default="{ fieldErrors }">
+      <div class="category-form">
+        <ion-input
+          data-testid="inventory-category-name"
+          :model-value="form.name"
+          :label="$t('inventory.categories.form.name')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :maxlength="100"
+          name="name"
+          :error-text="fieldErrors.name"
+          :class="invalid(fieldErrors.name)"
+          @update:model-value="set('name', $event)"
+        />
+        <ion-input
+          data-testid="inventory-category-slug"
+          :model-value="form.slug"
+          :label="$t('inventory.categories.form.slug')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :maxlength="120"
+          name="slug"
+          :error-text="fieldErrors.slug"
+          :class="invalid(fieldErrors.slug)"
+          @update:model-value="set('slug', $event)"
+        />
+        <TaxCategorySelect
+          testid="inventory-category-tax"
+          allow-default
+          :label="$t('inventory.categories.form.tax')"
+          :model-value="form.tax"
+          name="tax_category_key"
+          :error-text="fieldErrors.tax_category_key"
+          @update:model-value="set('tax', $event)"
+        />
+      </div>
+    </template>
   </FormModal>
 </template>
 

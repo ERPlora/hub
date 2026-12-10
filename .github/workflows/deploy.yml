@@ -58,6 +58,8 @@ jobs:
   test:
     if: inputs.release == ''
     uses: ./.github/workflows/test.yml
+    secrets:
+      SAAS_READ_KEY: ${{ secrets.SAAS_READ_KEY }}
 
   # The image of the commit, side by side with test, pushed to the environment's ECR repository only
   # once docker/image.test.sh passes on it.

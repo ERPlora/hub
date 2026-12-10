@@ -100,22 +100,24 @@ table that has none yet. If some tables have no QR, a notice says how many are n
 missing QR codes**. The QR is drawn on the device itself: the sheet asks nothing of the internet.
 
 #### Table page (the customer, with no session)
-<!-- from WORKBOOK.md sha256:579567c258dc -->
+<!-- from WORKBOOK.md sha256:c4e0cc90b5f5 -->
 The one the customer sees on their phone when they scan their table's QR: the business's menu, with the table they are
 at above it. From here they build their order and send it to the restaurant.
 
 Address `/p/<business>/order/<code>`, with no session, in the phone's language (Spanish or English). At the top, the
 business's name and "Table 4 · Terrace" (without a zone, just "Table 4"). Below, **Menus** first, with each set menu's
 closed price and its courses ("Starters · Mains · Drink"), and then each Inventory category in its order, with its
-dishes sorted by name: the photo (if it has one), the name, the description, "Allergens: Gluten, Milk" and the price.
+dishes sorted by name: the photo (if it has one), the name, the description, "Allergens: Gluten, Milk" and the price;
+that of a product sold by weight or by measure says what it is for ("€32.00 / kg", as the till's line says it).
 Dishes without a category go last, under "More dishes". Tapping a dish opens its card with the photo in large, the same
 as its row, and each modifier group with how many are chosen ("Optional · up to 2", "Choose 1") and each option with
 its allergens and what it adds ("+€0.50"); tapping a set menu opens its dishes, course by course, in the same way. On
 the card one ticks what they want from each group (in a group of one, ticking another swaps the one chosen; a full
-group leaves the rest waiting; what may be repeated has one less and one more with its count), how many and a note for
-the kitchen; **Add · €8.00** puts it in the order, and waits while a group lacks what it asks. Below, **View order (3) ·
+group leaves the rest waiting; what may be repeated has one less and one more with its count), how many (of a product
+sold by weight, the quantity in its unit, typed as at the till: "0.5" kg) and a note for the kitchen; **Add · €8.00**
+puts it in the order, and waits while a group lacks what it asks. Below, **View order (3) ·
 €25.50** opens the order: each line with what goes with it, its note and its amount, one less and one more (one less on
-a line of one takes it out) and the total; **Send order** sends it to the restaurant. If the business only lets
+a line of one takes it out; on one by weight, the quantity with its unit, which can be typed) and the total; **Send order** sends it to the restaurant. If the business only lets
 orders in within its opening hours and it is closed now, the top says "Orders are not being taken right now" with
 "Ask the staff.", and in the order **Send order** stays off with the same notice. The amounts are the menu's; the
 restaurant prices the order again when it arrives. Once sent, the order shows at the top, under **Your orders**: each
@@ -133,7 +135,7 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:119e994b6038 -->
+<!-- from WORKBOOK.md sha256:732aead2ad8c -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which leads
 here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
 a pickup order and "Delivery · 9:30 PM" for a delivery one: the hour alone, because it is for the day it was
@@ -141,8 +143,8 @@ sent, the one of "Sent"), Customer (the name and phone of who ordered
 ahead, or "Deleted customer" if their card no longer exists, and for delivery also their address and postal code:
 "Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001", only "Deleted customer" if their data was erased
 (ONLINE_ORDER-F17); nothing for a table's), Order (each line with
-its quantity, what goes with it and its note: "2× Croquettes (Aioli) · 1× Menu of the day (Lentils, Hake)"; for
-delivery it ends in the delivery charge, "Delivery €2.50", or "Free delivery" if its zone charges nothing), Total and
+its quantity, what goes with it and its note: "2× Croquettes (Aioli) · 1× Menu of the day (Lentils, Hake)", and that of
+a product by weight with its unit, "0.5 kg Prawns"; for delivery it ends in the delivery charge, "Delivery €2.50", or "Free delivery" if its zone charges nothing), Total and
 Sent (the time); on a narrow screen, what does not fit shows when the row is opened (who ordered goes first, then the
 total and then "Sent", rather than cutting the time of an order ahead in "Where"). Per row, **Accept** (the tick icon) and **Reject** (the cross one), which asks
 for confirmation ("Reject the order of table 4?"; that of a deleted table, "Reject the order of a deleted table?";
@@ -287,7 +289,7 @@ API).
 Involved: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09
 
 ### ONLINE_ORDER-F03 The customer opens the menu from their table's QR
-<!-- from WORKBOOK.md sha256:dd54475d3750 -->
+<!-- from WORKBOOK.md sha256:a5fd785f7c85 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -295,8 +297,8 @@ Steps:
 1. Scans their table's QR with the phone's camera and the table's page opens, with the business's name and their table
    with its zone ("Table 4 · Terrace").
 2. Sees the whole menu: the set menus and the products on sale that are shown on the menu, by category, with their
-   photo, description, allergens and price. What is sold out does not show, nor what the business does not show on its
-   menu.
+   photo, description, allergens and price. That of a product sold by weight or by measure says what it is for
+   ("€32.00 / kg"). What is sold out does not show, nor what the business does not show on its menu.
 3. Taps a dish and sees its modifiers, how many are chosen from each group and what each one adds; taps a set menu and
    sees its dishes, course by course, with their allergens.
 4. With **Redsys** on and its payment from the table, if the table has its check open with something to charge, they
@@ -307,30 +309,33 @@ Out: nothing; it only reads. The page shows no costs, stock, taxes or anything a
 If it fails: a QR that no longer works (regenerated, or of a deleted table) shows "This QR is no longer active" with
 "Ask the staff for help.", and nothing of the business; with no dishes on sale, "No dishes on the menu yet"; if the
 menu does not load, "The menu could not be loaded." with "Retry".
-Involved: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
+Involved: ONLINE_ORDER-F01, INVENTORY-F26, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 The customer orders from their table
-<!-- from WORKBOOK.md sha256:dade6580d613 -->
+<!-- from WORKBOOK.md sha256:4d7b9f24d192 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
 Steps:
 1. On their table's menu, taps a dish or a set menu, ticks its modifiers or the dishes of each course, chooses how
-   many, writes a note for the kitchen if they want and taps **Add**.
+   many, writes a note for the kitchen if they want and taps **Add**. Of a product sold by weight or by measure they type
+   the quantity in its unit, as at the till (0.5 kg), and **Add** says what that quantity costs.
 2. Taps **View order**: checks each line and the total, changes how many or takes one out.
 3. Taps **Send order**: the order is saved at the restaurant and shows under **Your orders**. If the table has an open
    check, or the business accepts orders automatically, it goes into it; if not, it waits to be accepted.
 In: the menu (Inventory and, when they are on, Modifiers and Menus) and the table (Tables).
 Out: the table's order, each dish with its modifiers and each set menu with its dishes at the menu's price, and its
-notice.
+notice. A product by weight goes with its quantity in its unit and costs what its line would charge at the till (the
+price for that quantity, rounded once to the cent); once accepted, it goes into the check and the kitchen ticket so.
 If it fails: nothing is saved and the order stays on the phone to be sent again. A dish or a set menu no longer on the
 menu (sold out, hidden or removed while ordering: "This is no longer on the menu: take it out of your order and send it
 again."); a modifier group or a course of the set menu without what it asks, or a dish of the set menu sold out
 (Modifiers' or Menus' reason); too many orders in a row from the same table or in the business ("Too many orders in a
 row. Try again in a few minutes or ask the staff for help."); a QR that no longer works ("This QR is no longer
 active"); outside the opening hours, if the business only lets orders in within them ("Orders are not being taken
-right now. Ask the staff."); without a connection ("No connection. Check it and send the order again.").
-Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07
+right now. Ask the staff."); without a connection ("No connection. Check it and send the order again."). A quantity
+that does not fit the step of its unit is not saved ("The quantity does not fit the step of the product (1 g).").
+Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
 <!-- from WORKBOOK.md sha256:201e8d5c6c42 -->
@@ -401,7 +406,7 @@ confirmed, the settings warn that the table will only be able to order in the fa
 Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F05, SCHEDULE-F03, SCHEDULE-F10
 
 ### ONLINE_ORDER-F08 The check says the order is online
-<!-- from WORKBOOK.md sha256:65202fb1143b -->
+<!-- from WORKBOOK.md sha256:b531ee1f8bd6 -->
 Status: done
 Actor: waiter or kitchen
 Screen: none of its own (it shows on the POS check and on the Kitchen ticket)
@@ -412,10 +417,14 @@ Steps:
    check was opened, not where each round came from.
 3. Its ticket comes out in the kitchen as an order to eat on the premises («Dine in»), also the one of an order that
    goes into a check already open.
+4. The ticket of a check an online order opened, from a table or ordered ahead, says «Online order» on the Kitchen
+   display and on paper, in the business's language (KITCHEN-F08, KITCHEN-F10). The round the order itself sends,
+   with nobody of the staff touching it, names no waiter, except the one who serves the check: an internal name never
+   shows.
 In: the customer's order.
-Out: the Sales check with its origin and the ticket with its type.
+Out: the Sales check with its origin and the ticket with its type and its origin.
 If it fails: does not apply; the order itself sets it.
-Involved: ONLINE_ORDER-F05, SALE-F19, KITCHEN-F05
+Involved: ONLINE_ORDER-F05, ONLINE_ORDER-F07, SALE-F19, KITCHEN-F05, KITCHEN-F08, KITCHEN-F10
 
 ### ONLINE_ORDER-F09 The customer orders ahead for pickup
 <!-- from WORKBOOK.md sha256:b875fea4cab7 -->

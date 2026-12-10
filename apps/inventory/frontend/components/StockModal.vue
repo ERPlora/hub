@@ -6,9 +6,9 @@
 //     the difference), «Reason (required)» → `inventory.stock.count`;
 //   - write_off: the quantity and its reason → `inventory.stock.write_off`.
 // The action is off until it can be taken, with the note of what is missing; quantities go in the
-// product's unit (its step stated); a refusal stays in the dialog under its field. A receipt reads its unit cost in the
-// business's money: «Record receipt» waits in grey until the business answers it, and says so with «Retry» if that
-// read fails (hub#946); a count or a write-off reads no amount and never waits.
+// product's unit (its step stated); a refusal stays in the dialog under its field until that field is corrected. A
+// receipt reads its unit cost in the business's money: «Record receipt» waits in grey until the business answers it,
+// and says so with «Retry» if that read fails (hub#946); a count or a write-off reads no amount and never waits.
 import { FormModal, MoneyInput, parseMoney } from '@erplora/ui/components';
 import { type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonItem, IonLabel, IonList, IonNote } from '@ionic/vue';
@@ -18,7 +18,6 @@ import BusinessMoneyError from '../../../../base/frontend/components/BusinessMon
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../composables/useT';
 import type { Unit } from '../composables/useUnits';
-import { errorFields } from '../lib/errors';
 import { formatQuantity, formatSignedQuantity, useBusinessMoney } from '../lib/format';
 import { quantityDifference, readQuantity } from '../lib/quantity';
 import QuantityInput from './QuantityInput.vue';
@@ -63,7 +62,9 @@ const texts = computed(() => TEXTS[props.kind]);
 
 const error = computed(() => command.value.error.value);
 const pending = computed(() => command.value.pending.value);
-const fields = computed(() => errorFields(error.value));
+/** The key the quantity is refused by in each command: FormModal hears a field corrected by its name. */
+const QTY_KEY = { receive: 'items.0.qty', count: 'stock', write_off: 'qty' } as const;
+const qtyKey = computed(() => QTY_KEY[props.kind]);
 const step = computed(() => props.units.find((unit) => unit.code === props.product?.unit)?.increment);
 const read = computed(() => readQuantity(qty.value));
 const needsReason = computed(() => props.kind !== 'receive');
@@ -130,60 +131,65 @@ const canDismiss = useUnsavedFormOnOpen('inventory-stock-form', () => ({ qty: qt
     :submit-hint="needs"
     @submit="save"
   >
-    <div class="stock-form">
-      <BusinessMoneyError v-if="kind === 'receive'" />
-      <ion-list lines="full">
-        <ion-item data-testid="inventory-stock-current">
-          <ion-label>{{ $t('inventory.stock.current') }}</ion-label>
-          <ion-note slot="end">
-            {{ formatQuantity(product?.stock ?? '0', locale) }}
-          </ion-note>
-        </ion-item>
-        <ion-item
-          v-if="difference !== null"
-          data-testid="inventory-stock-diff"
-        >
-          <ion-label>{{ $t('inventory.stock.countDiff') }}</ion-label>
-          <ion-note
-            slot="end"
-            :color="difference.startsWith('-') ? 'danger' : 'success'"
+    <template #default="{ fieldErrors }">
+      <div class="stock-form">
+        <BusinessMoneyError v-if="kind === 'receive'" />
+        <ion-list lines="full">
+          <ion-item data-testid="inventory-stock-current">
+            <ion-label>{{ $t('inventory.stock.current') }}</ion-label>
+            <ion-note slot="end">
+              {{ formatQuantity(product?.stock ?? '0', locale) }}
+            </ion-note>
+          </ion-item>
+          <ion-item
+            v-if="difference !== null"
+            data-testid="inventory-stock-diff"
           >
-            {{ formatSignedQuantity(difference, locale) }}
-          </ion-note>
-        </ion-item>
-      </ion-list>
-      <QuantityInput
-        v-model="qty"
-        testid="inventory-stock-qty"
-        :label="$t(texts.qty)"
-        :unit="product?.unit"
-        :step="step"
-        :error-text="fields.qty ?? fields.stock"
-        :show-error="tried"
-      />
-      <MoneyInput
-        v-if="kind === 'receive'"
-        v-model="cost"
-        testid="inventory-stock-cost"
-        :money="business"
-        :label="business ? $t('inventory.stock.receiveCostIn', { currency: business.currency }) : $t('inventory.stock.receiveCost')"
-        :error-text="fields.unit_cost"
-        :show-error="tried"
-      />
-      <ion-input
-        v-if="needsReason"
-        data-testid="inventory-stock-reason"
-        :model-value="reason"
-        :label="kind === 'count' ? $t('inventory.stock.countReason') : $t('inventory.stock.writeOffReason')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="500"
-        :error-text="fields.reason"
-        :class="{ 'ion-invalid': !!fields.reason, 'ion-touched': !!fields.reason }"
-        @update:model-value="reason = $event === null || $event === undefined ? '' : String($event)"
-      />
-    </div>
+            <ion-label>{{ $t('inventory.stock.countDiff') }}</ion-label>
+            <ion-note
+              slot="end"
+              :color="difference.startsWith('-') ? 'danger' : 'success'"
+            >
+              {{ formatSignedQuantity(difference, locale) }}
+            </ion-note>
+          </ion-item>
+        </ion-list>
+        <QuantityInput
+          v-model="qty"
+          testid="inventory-stock-qty"
+          :label="$t(texts.qty)"
+          :unit="product?.unit"
+          :step="step"
+          :name="qtyKey"
+          :error-text="fieldErrors[qtyKey]"
+          :show-error="tried"
+        />
+        <MoneyInput
+          v-if="kind === 'receive'"
+          v-model="cost"
+          testid="inventory-stock-cost"
+          :money="business"
+          :label="business ? $t('inventory.stock.receiveCostIn', { currency: business.currency }) : $t('inventory.stock.receiveCost')"
+          name="items.0.unit_cost"
+          :error-text="fieldErrors['items.0.unit_cost']"
+          :show-error="tried"
+        />
+        <ion-input
+          v-if="needsReason"
+          data-testid="inventory-stock-reason"
+          :model-value="reason"
+          :label="kind === 'count' ? $t('inventory.stock.countReason') : $t('inventory.stock.writeOffReason')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :maxlength="500"
+          name="reason"
+          :error-text="fieldErrors.reason"
+          :class="{ 'ion-invalid': !!fieldErrors.reason, 'ion-touched': !!fieldErrors.reason }"
+          @update:model-value="reason = $event === null || $event === undefined ? '' : String($event)"
+        />
+      </div>
+    </template>
   </FormModal>
 </template>
 

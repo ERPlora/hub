@@ -71,7 +71,20 @@ describe('QuoteSheetPage: a new quote', () => {
     expect(s.sent()).toEqual([]);
     expect(s.text('quote-sheet-failure')).toContain('Some parts of the quote are not complete yet.');
     expect(s.text('sheet-customer-error')).toBe('Enter the customer’s name or choose their card.');
+    expect(s.find('sheet-row-1-error').exists()).toBe(false);
+    expect(s.text('sheet-lines-error')).toBe('Add at least one item.');
+    expect(s.find('sheet-row-1').exists()).toBe(true);
+  });
+
+  it('an item with a description but no price is still said under its row, and nothing is sent', async () => {
+    const s = await setup(undefined);
+    await s.find('sheet-customer-name').setValue('Bodas Mar');
+    await s.find('sheet-row-1-description').setValue('Analysis');
+    await click(s.find('quote-sheet-save').element);
+    await flush();
+    expect(s.sent()).toEqual([]);
     expect(s.text('sheet-row-1-error')).toBe('Write its description, quantity, price and rate.');
+    expect(s.find('sheet-lines-error').exists()).toBe(false);
   });
 });
 

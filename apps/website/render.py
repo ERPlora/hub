@@ -36,10 +36,11 @@ from live.markdown import render_markdown
 
 from apps.website.chat_button import view as chat_view
 from apps.website.choices import DAY_LABELS
+from apps.website.menu_link import view as menus_view
 from apps.website.palettes import BLACK, WHITE, mix, resolve, rgb
 from apps.website.schemas import DAYS, TEMPLATES, Content, Theme
 from base.allergens import names as allergen_names
-from base.business import money_text, zone_of
+from base.business import money_text, per_unit_price, zone_of
 
 #: The sections between the hero and the footer, in their order.
 BODY_SECTIONS = ("about", "catalog", "gallery", "reviews", "contact", "location")
@@ -87,7 +88,7 @@ def render_site(  # noqa: PLR0913
     reviews: dict | None = None,
     hub_address: str = "",
     canonical: str = "",
-    chat_url: str = "",
+    links: dict[str, str] | None = None,
 ) -> str:
     """The page of ``template`` with ``theme`` and ``content`` in ``lang``, of the business that goes by ``name`` when
     its bar names nobody (the one Settings › Business shows, or its address's slug when it has none, as a demo).
@@ -99,13 +100,15 @@ def render_site(  # noqa: PLR0913
     domain (``public_home``), where neither ``/auth`` nor ``/api`` is: «Log in» goes there and nothing refreshes.
     ``canonical`` is the page's main address, which its head tells search engines (``rel="canonical"``,
     ``public_home``, hub#818); without one, as in the preview, it names none.
-    ``chat_url`` is where the chat's button goes (``chat_button``); without one, the page has no button.
+    ``links`` are where the page's links to the business's other pages go (``app_pages``): ``chat``, its round button
+    (``chat_button``), and ``menus``, in the bar and the footer (``menu_link``); without one, that link is not there.
     Raises ``ValueError`` for an unknown template or an invalid theme or content.
     """
     if template not in TEMPLATES:
         raise ValueError(f"Unknown website template {template!r}.")
     valid_theme = Theme.model_validate(theme or {})
     valid_content = Content.model_validate(content or {})
+    links = links or {}
     with translation.override(lang):
         body = _body(valid_content, catalog, currency, today, reviews, preview)
         site_name = valid_content.topbar.name or name
@@ -124,7 +127,8 @@ def render_site(  # noqa: PLR0913
             "content": valid_content,
             "body": body,
             "ctas": _calls_to_action(body),
-            "chat": chat_view(chat_url, site_name),
+            "chat": chat_view(links.get("chat", ""), site_name),
+            "menus": menus_view(links.get("menus", "")),
         }
         return render_to_string(f"website/templates/{template}.html", context)
 
@@ -200,8 +204,9 @@ def allergens_label(codes: list[str]) -> str:
 
 
 def price_label(item: dict, currency: str) -> str:
-    """How the page prints an item's price in ``currency``: «€15.00», «From €40.00», «€20.00 / hour», «Free» or
-    nothing. The price is in the currency's minor unit (as Sales reads it): 1500 is €15.00, ¥1,500 or 1.500 KWD."""
+    """How the page prints an item's price in ``currency``: «€15.00», «€32.00 / kg», «From €40.00», «€20.00 / hour»,
+    «Free» or nothing. The price is in the currency's minor unit (as Sales reads it): 1500 is €15.00, ¥1,500 or
+    1.500 KWD. A copy published before products said what their price is for prices them by the unit."""
     kind, price = item.get("price_kind", "none"), item.get("price")
     if kind == "free":
         return pgettext("website price", "Free")
@@ -212,7 +217,7 @@ def price_label(item: dict, currency: str) -> str:
         return gettext("From %(price)s") % {"price": amount}
     if kind == "hourly":
         return gettext("%(price)s / hour") % {"price": amount}
-    return amount
+    return per_unit_price(amount, item.get("price_quantity", 1), item.get("pricing_unit", ""))
 
 
 # The parts of the page

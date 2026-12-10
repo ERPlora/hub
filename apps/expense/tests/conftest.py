@@ -117,6 +117,30 @@ def ready_to_confirm(**fields):
     return make_expense(**values)
 
 
+def make_statement(**fields):
+    """A bank statement straight in the database, of October 2026 unless said otherwise."""
+    from apps.expense.models import BankStatement
+
+    values = {
+        "file_name": "october.csv",
+        "charges_read": 1,
+        "period_from": dt.date(2026, 10, 1),
+        "period_to": dt.date(2026, 10, 31),
+        **fields,
+    }
+    return BankStatement.objects.create(**values)
+
+
+def make_charge(**fields):
+    """A charge of a bank statement straight in the database (its own statement unless one is given)."""
+    from apps.expense.models import BankCharge
+
+    values = {"date": dt.date(2026, 10, 15), "description": "RECIBO IBERDROLA CLIENTES", "amount": 12100, **fields}
+    if "statement" not in values:
+        values["statement"] = make_statement()
+    return BankCharge.objects.create(**values)
+
+
 @pytest.fixture(autouse=True)
 def english():
     """Every test starts in English: a request in Spanish leaves its language active on the thread."""

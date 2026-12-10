@@ -494,7 +494,10 @@ Pasos:
 2. Junto con el cobro, Ventas pide a Impresión el tique: el tique simplificado o la factura completa,
    con el QR de VeriFactu y el nombre de quien cobró («Cajero: Bea Ruiz»): el de «Mi perfil» en este
    negocio o, si no lo ha puesto, el de su cuenta. Sin nombre que poner, el papel no lleva esa línea:
-   nunca su correo ni un identificador interno, porque el tique se lo lleva el cliente.
+   nunca su correo ni un identificador interno, porque el tique se lo lleva el cliente. El tique dice cada tipo
+   de impuesto aplicado con su cuota, una línea por tipo y con el nombre del impuesto que se cobró, el mismo que
+   en pantalla: «IVA 10 % 5,48 €»; en un negocio de Canarias, «IGIC 7 % 0,10 €»; en uno de Ceuta o Melilla,
+   «IPSI 4 % 0,06 €». La factura completa lleva además su tabla de tipo, base y cuota.
 3. Si «Imprimir tique al cobrar» está encendido, el tique entra en la cola de la función Recibo
    con las copias de los ajustes y, si «Abrir cajón al cobrar» está encendido y entró efectivo, con la
    orden de abrir el cajón (PRINTING-F13); el dispositivo lo saca (PRINTING-F18). Tras cobrar, Ventas dice
@@ -1130,12 +1133,15 @@ Campos del documento que lee la impresora (los demás se ignoran):
 - `receipt` e `invoice`: `business_name`, `business_address`, `vat_number`, `phone`, `receipt_id`, `date`,
   `duplicate`, `rectifying`, `cashier`, `customer_name`, `customer_tax_id`, `customer_address`,
   `items` (`name`, `quantity`, `total`, `notes`, `components`, `modifiers`), `subtotal`,
-  `tax_amount`, `tax_label`, `tax_breakdown` (`rate`, `base`, `tax`), `discount`, `total`,
+  `tax_amount`, `tax_label`, `tax_breakdown` (`rate`, `base`, `tax`, `label`), `discount`, `total`,
   `payment_method`, `paid`, `added` (`label`, `amount`: lo que otra app añadió al pago, como la propina; un
   renglón cada uno entre lo pagado y el cambio, fuera del total, SALE-F39), `change`, `qr_data`, `qr_heading`,
   `qr_legend`, `receipt_header`,
   `receipt_footer`, `claim_*`, `promo_*`, `decimals`, `currency_symbol`, `locale`. Una `invoice` exige `vat_number`,
-  `receipt_id`, `customer_name`, `customer_tax_id` y `tax_breakdown` no vacío (422 si falta).
+  `receipt_id`, `customer_name`, `customer_tax_id` y `tax_breakdown` no vacío (422 si falta). `label` es el texto
+  de la fila del desglose («IGIC 7 %») y `tax_label`, el nombre de la línea única del impuesto («IGIC»): la app los
+  escribe tal cual y, sin ellos, pone «IVA». Esa línea única la llevan la cuenta, la factura completa y el tique de
+  una app que aún no imprime el desglose.
 - `prebill`: lo mismo sin número, QR ni pago, con `notice`; exige `items` no vacío. La app del dispositivo no
   pinta `vat_number` en este papel: Ventas manda el NIF como última línea de `business_address` (SALE-F21).
 - `kitchen_order`: `order_number`, `round_number`, `time`, `table`, `waiter`, `label`, `priority`, `allergy`, `items`

@@ -11,13 +11,14 @@ import json
 import pytest
 from django.utils import translation
 from live import assistant as shared
-from live.operations import get
+from live.operations import get, registry
 
 from apps.attendance.models import Record
 from apps.customer.models import Customer
 from apps.inventory.models import Product
 from apps.staff.models import Member
 from base.models import Membership
+from base.schemas.assistant import A_HANDED_FILE
 from base.tenancy.tests.business import HUB_DB, in_business_a
 from base.tests.test_services_data import person
 
@@ -26,6 +27,8 @@ __all__ = ["in_business_a"]
 pytestmark = HUB_DB
 
 BOM = "﻿"
+#: What tells the model that a file is not made in the chat.
+OFF_THE_CHAT = ("never in the chat", "not in the chat", "never from the chat", "not from the chat", "only on that screen")
 
 
 @pytest.fixture
@@ -96,10 +99,10 @@ def test_the_customers_exported_in_the_chat_are_the_file_of_the_customers_button
     [ran] = plan["executed"]
     saved = button(owner, "customer.customer.export")
     # The button saves the CSV with the mark Excel needs to read it as UTF-8 («Lucía», not «LucÃ­a»).
-    assert ran["file"] == {"filename": "customers.csv", "content_type": "text/csv", "content": BOM + saved["csv"]}
+    assert ran["file"] == {"filename": "clientes.csv", "content_type": "text/csv", "content": BOM + saved["csv"]}
     assert "lucia@example.com" in ran["file"]["content"]
     told = json.loads(plan["append"][0]["content"])
-    assert (told["filename"], told["rows"]) == ("customers.csv", 1)
+    assert (told["filename"], told["rows"]) == ("clientes.csv", 1)
     assert "lucia@example.com" not in json.dumps(plan["messages"])
 
 
@@ -125,10 +128,10 @@ def test_the_working_days_exported_in_the_chat_are_the_file_of_the_records_butto
     [ran] = plan["executed"]
     assert (ran["name"], ran["outcome"]) == ("attendance.record.export", "ok")
     saved = button(owner, "attendance.record.export", **month)
-    assert ran["file"] == {"filename": "attendance-2026-10.csv", "content_type": "text/csv", "content": BOM + saved["csv"]}
+    assert ran["file"] == {"filename": "control-horario-2026-10.csv", "content_type": "text/csv", "content": BOM + saved["csv"]}
     assert "Ana López" in ran["file"]["content"]
     told = json.loads(plan["append"][0]["content"])
-    assert (told["filename"], told["rows"]) == ("attendance-2026-10.csv", 1)
+    assert (told["filename"], told["rows"]) == ("control-horario-2026-10.csv", 1)
     # In the conversation as the panel sends it back, «López» unescaped.
     assert "Ana López" not in json.dumps(plan["messages"], ensure_ascii=False)
     assert "Ana López" not in json.dumps(plan["append"], ensure_ascii=False)
@@ -157,3 +160,19 @@ def test_an_export_its_read_refuses_hands_no_file_and_the_model_hears_why(owner,
     [ran] = plan["executed"]
     assert (ran["outcome"], ran["code"], ran["file"]) == ("error", "invalid_payload", None)
     assert json.loads(plan["append"][0]["content"])["error"]["fields"]["status"]
+
+
+def hands_a_file(op) -> bool:
+    return A_HANDED_FILE in [field.json_schema_extra for field in getattr(op.output, "model_fields", {}).values()]
+
+
+def test_no_read_that_hands_a_file_in_the_chat_tells_the_model_the_file_is_not_made_in_the_chat():
+    """Asked «Sácame la carta entera en un CSV», the model answered «No puedo sacar el CSV desde el chat» and sent the
+    person to Settings › Data and backups: the products' export said, of the template made on that screen, «It is made
+    only on that screen, never in the chat», and the model took it for the CSV the read hands in the chat."""
+    handing = {name: op for name, op in registry.items() if hands_a_file(op)}
+    assert {"inventory.product.export", "customer.customer.export", "attendance.record.export"} <= handing.keys()
+
+    told_off = [name for name, op in handing.items() if any(words in shared.description(op) for words in OFF_THE_CHAT)]
+
+    assert told_off == []

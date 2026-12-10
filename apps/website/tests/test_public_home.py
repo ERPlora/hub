@@ -16,6 +16,7 @@ from django.test import RequestFactory
 from django.test.utils import CaptureQueriesContext
 from live.operations import get
 
+from apps.combo.tests.conftest import make_combo
 from apps.website import public_home
 from apps.website.models import Site
 from apps.website.queries.public import page_cache_key
@@ -346,13 +347,48 @@ def test_the_kept_page_follows_the_chat_s_switch_within_a_minute(client, monkeyp
 
 
 def test_with_the_chat_off_in_the_business_the_page_has_no_button(client, monkeypatch):
-    from apps.website import chat_button
+    from apps.website import app_pages
 
     open_chat()
-    on = chat_button.active_apps
-    monkeypatch.setattr(chat_button, "active_apps", lambda scope: on(scope) - {"chat"})
+    on = app_pages.active_apps
+    monkeypatch.setattr(app_pages, "active_apps", lambda scope: on(scope) - {"chat"})
     publish()
     assert chat_buttons(visit(client).content.decode()) == []
+
+
+# The link to the menus
+
+
+def menus_links(page: str) -> list[str]:
+    return re.findall(r'<a\b[^>]*href="([^"]*)"[^>]*\bdata-ep-menus\b', page)
+
+
+def test_a_published_menu_puts_the_link_to_the_menus_page_in_the_bar_and_the_footer(client):
+    # flow: WEBSITE-F10 — «Our menus», to the menus' page on the business's address (COMBO-F17).
+    make_combo("Menu of the day")
+    run("combo.combo.publish", {"combo": "Menu of the day"})
+    publish()
+    assert menus_links(visit(client).content.decode()) == [f"/p/{A.key}/menu"] * 2
+    assert menus_links(visit(client, language="es").content.decode()) == [f"/p/{A.key}/menu"] * 2
+    assert visit(client, language="es").content.decode().count(">Nuestros menús</a>") == 2
+
+
+def test_without_a_published_menu_the_page_has_no_link(client):
+    make_combo("Menu of the day")
+    publish()
+    assert menus_links(visit(client).content.decode()) == []
+
+
+def test_the_kept_page_follows_the_menus_publishing_within_a_minute(client, monkeypatch):
+    make_combo("Menu of the day", is_published=True)
+    publish()
+    assert menus_links(visit(client).content.decode()) == [f"/p/{A.key}/menu"] * 2
+    run("combo.combo.unpublish", {"combo": "Menu of the day"})
+    later(monkeypatch, 61)
+    assert menus_links(visit(client).content.decode()) == []
+    run("combo.combo.publish", {"combo": "Menu of the day"})
+    later(monkeypatch, 122)
+    assert menus_links(visit(client).content.decode()) == [f"/p/{A.key}/menu"] * 2
 
 
 # Google's reviews

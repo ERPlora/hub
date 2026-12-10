@@ -3,10 +3,11 @@
 // named «Charge · <amount>».
 // Charge is blocked but still answers when something is missing (SALE-F05): the page says what.
 import { describe, expect, it } from 'vitest';
+import { ref, type Ref } from 'vue';
 
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, type SessionMe } from '@erplora/ui/shell';
 
-import { click, mountSale } from '../../__tests__/mount-sale';
+import { click, EMPLOYEE, flush, mountSale, NO_CHARGE } from '../../__tests__/mount-sale';
 import { plain } from '../../lib/format';
 import CartFooter from './CartFooter.vue';
 
@@ -19,7 +20,7 @@ function charge(m: Awaited<ReturnType<typeof setup>>) {
   return { shown: plain(button.text()), name: plain(button.attributes('aria-label') ?? ''), tooltip: plain(button.attributes('title') ?? '') };
 }
 
-async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en') {
+async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 'en', session?: SessionMe | Ref<SessionMe>) {
   const mounted = await mountSale(CartFooter, {
     props: {
       hasLines: true,
@@ -32,6 +33,7 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
       ...props,
     },
     locale,
+    session,
   });
   await mounted.live();
   return mounted;
@@ -56,6 +58,17 @@ describe('CartFooter', () => {
     expect(charge(en)).toMatchObject({ shown: '€1.80', name: 'Charge 1 line · €1.80' });
     const enMany = await setup({ total: 750, markedLines: 3, markedTotal: 540 });
     expect(charge(enMany)).toMatchObject({ shown: '€5.40', name: 'Charge 3 lines · €5.40' });
+  });
+
+  it('without the right to charge there is no Charge, also when the role changes with the till open; the rest stays', async () => {
+    const session = ref<SessionMe>(EMPLOYEE);
+    const m = await setup({}, 'en', session);
+    expect(m.find('pos-charge').exists()).toBe(true);
+    session.value = NO_CHARGE;
+    await flush();
+    expect(m.find('pos-charge').exists()).toBe(false);
+    expect(plain(m.find('pos-total').text())).toBe('€12.50');
+    expect([m.find('pos-prebill').exists(), m.find('pos-ticket-discount').exists()]).toEqual([true, true]);
   });
 
   it('with nothing marked, Charge says the whole check', async () => {

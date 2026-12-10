@@ -120,4 +120,10 @@ describe('SystemLog: what «Download» writes', () => {
     const m = await open();
     expect(prop<{ key: string; exportKey?: string }[]>(m, 'columns').find((column) => column.key === 'event')?.exportKey).toBe('label');
   });
+
+  it('the table carries the heading of the list, «Event log», once, and the file is named after it, not after System', async () => {
+    const m = await open();
+    expect(prop(m, 'title')).toBe('Event log');
+    expect(m.wrapper.findAll('h2').map((heading) => heading.text())).toEqual(['Event log']);
+  });
 });

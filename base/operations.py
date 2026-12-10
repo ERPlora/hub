@@ -45,6 +45,7 @@ from base.permissions import access_for, reload_user
 from base.tenancy import connections as tenancy_connections
 from base.tenancy.context import HUB_SCOPE_KIND, HubContextMissing, current_hub, use_hub
 from base.tenancy.identity import HubIdentityMismatch
+from base.validation_messages import refused_datum, refused_fields
 
 
 class HostScopeResolver:
@@ -176,8 +177,7 @@ def call(ctx: OperationContext, name: str, data: dict, *, unavailable: Operation
     try:
         payload = op.input.model_validate(data)
     except pydantic.ValidationError as invalid:
-        fields = {".".join(map(str, error["loc"])): error["msg"] for error in invalid.errors()}
-        raise InvalidPayload(next(iter(fields.values()), str(invalid)), code="invalid_payload", fields=fields) from None
+        raise InvalidPayload(refused_datum(op, invalid), code="invalid_payload", fields=refused_fields(invalid)) from None
     try:
         return op(reading_on_the_way(consequence_context(ctx, op), op), payload)
     except AppInactive:

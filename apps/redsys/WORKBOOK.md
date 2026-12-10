@@ -97,7 +97,7 @@ Los estados:
 - **Devuelto** y **Devuelto en parte**: Redsys ha devuelto el dinero, todo o una parte.
 - **Pago de prueba**: se hizo con el TPV virtual de pruebas y no cobró nada.
 
-Buscador «Buscar cuenta o pedido…» y filtro de **Estado**; 50 por página. Por fila, según su estado: **Imprimir tique**
+Buscador «Buscar cuenta o pedido…» y filtro de **Estado**; 50 por página; en la barra de la tabla, **Descargar** (BASE-F138). Por fila, según su estado: **Imprimir tique**
 (el icono del tique) en un pago con venta; **Dar por pagado** (el de la marca) y **Dar por no pagado** (el de la
 equis) en uno sin confirmar; **Reintentar** y **Dar por devuelta** (el de la marca) en uno con una devolución pendiente
 (con más de una por resolver, abren su detalle para elegirla). Quien no puede decidir pagos solo ve **Imprimir tique**. Se actualiza sola. En un negocio con Pedidos online apagada, un aviso
@@ -519,8 +519,12 @@ manda el aviso, que no vale nada sin la firma del negocio.
   la misma transacción. Cualquier rechazo de Ventas es devolución, también el de un negocio que declara de verdad y hoy no
   tiene cómo llegar a la AEAT.
 - **Los permisos del cobro se añaden al contexto del aviso**, y solo para esa llamada: cobrar, emitir el documento,
-  imprimir, mandar a cocina y leer lo que el cobro lee. Sin el de emitir, el documento quedaría pendiente en todos los
-  pagos.
+  imprimir, mandar a cocina, gastar la sesión del bono que paga una línea y leer la cuenta como la lee su página. Sin el
+  de emitir, el documento quedaría pendiente en todos los pagos.
+- **La cuenta se lee con ver las ventas y ver los menús**, añadidos al visitante de la página de la mesa solo para leerla
+  y para empezar el pago, y también al cobro: Ventas vuelve a poner precio con Menús a cada menú de la cuenta al
+  valorarla. Lo que el TPV mete en una cuenta (un menú, un suplemento, un precio libre, un servicio o una línea que paga
+  un bono) se ofrece y se cobra igual que un plato.
 - **«Pago online» no es un medio del TPV.** Ventas gana en `PaymentMethod` una marca de que no se ofrece en la hoja de
   cobro: queda fuera de `sale.payment_method.list`, de los medios a los que se puede devolver otra venta, del cobro por
   cualquier otro camino y de la cuenta que hace aceptar todos los medios cuando los ajustes los apagan todos. Sigue

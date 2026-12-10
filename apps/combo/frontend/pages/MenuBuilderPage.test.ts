@@ -10,7 +10,7 @@ import { AppPage } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
-import { course, MENU_VIEW } from '../__tests__/menu-view';
+import { choice, course, MENU_VIEW } from '../__tests__/menu-view';
 import { business, EMPLOYEE, errorFrame, flush, type MountOptions, mountCombo, POLISH } from '../__tests__/mount-combo';
 import CourseCard from '../components/CourseCard.vue';
 import CourseForm from '../components/CourseForm.vue';
@@ -54,20 +54,7 @@ describe('MenuBuilderPage', () => {
     const s = await setup({ business: business(POLISH), locale: 'es' });
     const mains: GroupOut = {
       ...course('g2', 'Mains', 1),
-      options: [
-        {
-          id: 'o1',
-          group_id: 'g2',
-          product_id: 'p1',
-          product_name: 'Hake',
-          sku: 'HAK',
-          catalog_price: 1400,
-          price_delta: 200,
-          is_available: true,
-          sort_order: 0,
-          status: 'offered',
-        },
-      ],
+      options: [choice({ group_id: 'g2', price_delta: 200 })],
     };
     await s.show({ ...MENU, groups: [course('g1', 'Starters', 0), mains] });
     const plain = (text: string | null | undefined) => text?.replace(/[\u00a0\u202f]/g, ' ');

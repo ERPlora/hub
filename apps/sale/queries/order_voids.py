@@ -2,10 +2,9 @@
 on it, only whoever holds the void permission. The void asks it, and the assistant before drawing the void's card, so
 nobody confirms a card the void then refuses."""
 
-from django.utils.translation import gettext
 from live.context import OperationContext
-from live.errors import PermissionDenied
 from live.operations import INTERNAL, operation
+from live.permissions import refusal
 
 from apps.sale.models.orders import Order
 from apps.sale.queries.orders import find_order
@@ -19,7 +18,7 @@ def refuse_unpermitted_void(ctx: OperationContext, order: Order) -> None:
     """Refuses voiding ``order`` for ``ctx``'s person when it has something on it and they lack ``VOID_PERMISSION``,
     with the code the till answers with a manager's approval."""
     if not ctx.has(VOID_PERMISSION) and (order.lines.live().exists() or order.sales.exists()):
-        raise PermissionDenied(gettext("Permission “%(permission)s” is required.") % {"permission": VOID_PERMISSION})
+        raise refusal(VOID_PERMISSION)
 
 
 @operation(

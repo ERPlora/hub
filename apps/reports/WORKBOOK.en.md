@@ -81,15 +81,22 @@ Here you ask for what you want to see and keep it in blocks, one under another. 
 bottom, the box to ask.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a3d95b320bef -->
+<!-- from WORKBOOK.md sha256:cecad4747baa -->
 It opens with **New report**, with **Analyze** from a list or when opening a saved report. At the top, the report's
 name ("Untitled report" until it is saved), the data it starts with if it came from a list, with its filters as the
 list shows them ("Sales · Payment: Card"), and the period ("This month"; if it came from a list, its dates,
 "Dec 1 – 5, 2026", or "All"), which is changed by tapping it. In the bar: **Save**; and in its "⋮", **Recalculate**, which
 calculates all the blocks again, **Export as PDF** and **Export as Excel**.
 
-At the bottom, the box "What do you want to see?", with the microphone to ask by voice. With the notebook empty, the
-suggested questions for the data you can see come out above it; tapping one asks for it.
+At the bottom, the box "What do you want to see?", with the microphone to ask by voice. With the notebook empty, up to
+three suggested questions come out above it: those for the starting data if it came from a list and, if not, those for
+all the data you can see; tapping one asks for it.
+
+On a wide screen, beside the blocks, this report's **conversation**: what was asked in this notebook and what the
+assistant answered. It is this report's alone: it does not show in another report nor in the assistant's panel, and a
+new notebook starts without it. Like the assistant's (BASE-F102), it lives in that browser tab: reloading brings it
+back, closing the tab loses it and it is deleted on signing out or switching user; the blocks, with what was asked,
+stay in the report.
 
 Each **block** carries what was asked (small), the sentence, its figures in a row of figure cards and its chart, its
 table or its image. In its row, with a chart, the selector **Lines**, **Bars** or **List** changes how it looks (only
@@ -168,20 +175,26 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:a13112be1ce6 -->
+<!-- from WORKBOOK.md sha256:82afc6cba81f -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
 Screen: Notebook
 Steps:
-1. Open **Reports** and press **New report** (the "+"). The empty notebook comes out with the suggested questions for
-   the data they can see: "How much did I sell this month?", "Which products sell the most and which the least?", "At
-   what times do I sell the most?".
-2. Write in "What do you want to see?" what they want, in their own words or by voice, or tap a suggested one.
+1. Open **Reports** and press **New report** (the "+"). The empty notebook comes out at once, with no conversation, no
+   starting data and nothing to choose first, with three suggested questions for all the data they can see: "How much
+   did I sell this month?", "Which products sell the most and which the least?", "At what times do I sell most?";
+   without permission to see the sales, those for what they do see.
+2. Write in "What do you want to see?" what they want, in their own words or by voice, or tap a suggested one. By
+   voice, they press the box's microphone, the same "Dictate by voice" as the assistant's (it only shows where the
+   browser recognises speech; not in the installed app): while it listens it turns red and is called "Stop recording",
+   and each sentence heard lands in the box after what was written. It is not asked by itself: the person reviews it
+   and presses **Ask**.
 3. While the assistant decides what to calculate, its wait shows: three blinking dots where the block will come
    out, with no steps. As soon as the calculation starts, the new block appears with its steps: "Looking up your
    data…", "Analyzing the data…" and "Preparing the result…". In the conversation, the assistant's answer shows when
-   it has one, without repeating what was asked.
+   it has one, without repeating what was asked. The conversation is this report's: what was asked in another one does
+   not show here.
 4. The block stays with the sentence, its figures and a chart or a table, or an image if the chart is not a line chart,
    a bar chart or a bar list. Moving the finger or the mouse over the chart shows the value of that point. In the
    table and in the values of a chart, the amounts carry the business's currency and its decimals and the percentages
@@ -199,8 +212,11 @@ without a block, the notebook says so under what was asked, "That question did n
 try one of these:", with the suggested questions and **Retry**, which asks it again and spends another message. If
 the calculation does not come out even adjusted, "This block could not be calculated." with **Retry**. With the month's messages spent, "You have used your
 plan's assistant messages this month." with **See plans**. Offline or with the assistant down, its usual notice with
-**Retry**.
-Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
+**Retry**. When dictating, in a notice above the box: with the microphone refused, "Microphone access is blocked. Allow
+it in your browser to dictate."; with no voice, "Nothing was heard. Try again closer to the microphone."; if the
+recognition fails, "The audio could not be transcribed. Try again."; and offline, "No connection: dictating needs the
+internet.", without listening. The notice goes with the next press.
+Involved: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F94, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Ask for a change to a block
 <!-- from WORKBOOK.md sha256:6b3675b40dfc -->
@@ -314,7 +330,7 @@ not available: their app is off.".
 Involved: REPORTS-F01, REPORTS-F06, REPORTS-F07
 
 ### REPORTS-F09 Analyze a list in a new report
-<!-- from WORKBOOK.md sha256:e51f6c2094f4 -->
+<!-- from WORKBOOK.md sha256:6809e5d970c5 -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager, with permission to see that list
@@ -325,7 +341,7 @@ Steps:
 2. A new notebook opens with that list and its filters as starting data, which the header says with the list's name and
    its filters as the list shows them ("Sales · Status: Voided"), with the list's dates as the period (its days,
    "Dec 1 – 5, 2026", or "All" if it has no dates set; a list without dates leaves "This month") and the suggested
-   questions for that data.
+   questions for that data, with no conversation: what was said in another report does not show in this one.
 3. Ask for what they want to see, as in REPORTS-F02.
 In: the list, its filters and its dates.
 Out: the new notebook, unsaved (`reports.report.created`). Every block that reads that data, or the lines of those

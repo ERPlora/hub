@@ -6,7 +6,7 @@
 // offered: hiding it would be a gap, naming it plainly is only cosmetic.
 import { formatTimeOfDay, type StatusPillTone } from '@erplora/ui/components';
 
-import type { CatalogOut } from '../operations/catalog';
+import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
 import type { Step, Trigger } from '../operations/document';
 import type { ClauseOut } from '../operations/dry_run';
 import type { RunStatus } from '../operations/fields';
@@ -90,27 +90,68 @@ export function fieldLabel(name: string, p: Phrasing, operation?: string): strin
   return p.te(known) ? p.t(known) : capitalize(humanize(name));
 }
 
+/** What a text about an automation is said with: its steps, the catalog, the words of the screen and the event it
+ *  starts on, whose data are `input.*`. */
+export interface FlowWords {
+  steps: readonly Step[];
+  catalog: CatalogOut | null | undefined;
+  p: Phrasing;
+  event?: string;
+}
+
+/** The values the datum `path` takes when the app of the automation's event lists them (`input.direction`,
+ *  `input.source.type`), each with its words; `undefined` for any other datum. */
+export function eventChoices(path: string, w: Pick<FlowWords, 'catalog' | 'event'>): readonly EventChoiceOut[] | undefined {
+  if (!path.startsWith('input.') || !w.event) return undefined;
+  const listed = w.catalog?.events.find((event) => event.name === w.event)?.choices?.[path.slice('input.'.length)];
+  return listed?.length ? listed : undefined;
+}
+
+/** The comparisons whose value is one of the list of its datum: equal, not equal or one of them. */
+const FROM_A_LIST: ReadonlySet<string> = new Set(['eq', 'neq', 'in']);
+
+/** What the value of a comparison is chosen from when its event lists the datum: the list and, after it, each value it
+ *  already has that is not there (typed before its app listed them), kept and marked; `undefined` when it is typed. */
+export function listedValues({ path, op, value }: Pick<ClauseOut, 'path' | 'op' | 'value'>, w: Pick<FlowWords, 'catalog' | 'event' | 'p'>): readonly EventChoiceOut[] | undefined {
+  const listed = FROM_A_LIST.has(op) ? eventChoices(path, w) : undefined;
+  const kept = (one: unknown): one is string | number => (typeof one === 'string' && one !== '' && !isPath(one)) || typeof one === 'number';
+  const off = [value].flat().filter(kept).filter((one) => !listed?.some((choice) => choice.value === one));
+  return listed && [...listed, ...off.map((one) => ({ value: one, label: w.p.t('flow.steps.notInList', { value: one }) }))];
+}
+
+/** What a step's own options leave of it (FLOW-F25): whether it was skipped, whether it failed and with which code. An
+ *  action may leave something else by the same name (the days a bulk create skipped), said by its own word. */
+function optionLabel(name: string, step: Step, p: Phrasing): string | undefined {
+  const skips = 'run_if' in step && !!step.run_if;
+  const carriesOn = 'on_error' in step && step.on_error === 'continue';
+  const left = name === 'skipped' ? skips : carriesOn && (name === 'failed' || name === 'error_code');
+  return left ? p.t(`flow.steps.options.left.${name}`) : undefined;
+}
+
+/** A datum step `id` leaves: «1. Create a task › Number»; of a step the automation no longer has (or one that leaves
+ *  nothing), the datum alone. */
+function leftLabel(id: string, datum: readonly string[], w: FlowWords): string {
+  const { steps, catalog, p } = w;
+  const index = steps.findIndex((step) => step.id === id);
+  const step = steps[index];
+  if (!step || step.kind === 'condition' || step.kind === 'delay') return datum.map((part) => fieldLabel(part, p)).join(' › ');
+  const operation = 'operation' in step ? step.operation : undefined;
+  // A question or a request to the assistant is named by its kind: what it asks can run to paragraphs.
+  let what = p.t(`flow.steps.add.${step.kind}`);
+  if (operation !== undefined) what = actionLabel(operation, catalog, p);
+  else if (step.kind === 'http') what = describeStep(step, w);
+  const own = datum.length === 1 ? optionLabel(datum[0], step, p) : undefined;
+  return `${index + 1}. ${what} › ${own ?? datum.map((part) => fieldLabel(part, p, operation)).join(' › ')}`;
+}
+
 /** Where a datum comes from: «Customer › Name», «1. Create a task › Number». */
-export function pathLabel(path: string, steps: readonly Step[], catalog: CatalogOut | null | undefined, p: Phrasing): string {
+export function pathLabel(path: string, w: FlowWords): string {
+  const { p } = w;
   const [root, ...rest] = path.split('.');
   if (root === 'input' && rest.length) return rest.map((part) => fieldLabel(part, p)).join(' › ');
   if (root === 'secret' && rest.length === 1) return p.t('flow.picker.secret', { name: rest[0] });
   if (path === 'run.idempotency_key') return p.t('flow.picker.idempotencyKey');
-  if (root === 'steps' && rest.length >= 2) {
-    const index = steps.findIndex((step) => step.id === rest[0]);
-    const step = steps[index];
-    // A step the automation no longer has (or one that leaves nothing): its datum alone.
-    if (!step || step.kind === 'condition' || step.kind === 'delay') return rest.slice(1).map((part) => fieldLabel(part, p)).join(' › ');
-    // A question or a request to the assistant is named by its kind: what it asks can run to paragraphs.
-    const what =
-      step.kind === 'command' || step.kind === 'query'
-        ? actionLabel(step.operation, catalog, p)
-        : step.kind === 'http'
-          ? describeStep(step, steps, catalog, p)
-          : p.t(`flow.steps.add.${step.kind}`);
-    const operation = 'operation' in step ? step.operation : undefined;
-    return `${index + 1}. ${what} › ${rest.slice(1).map((part) => fieldLabel(part, p, operation)).join(' › ')}`;
-  }
+  if (root === 'steps' && rest.length >= 2) return leftLabel(rest[0], rest.slice(1), w);
   return path;
 }
 
@@ -159,12 +200,14 @@ function valueText(value: unknown, p: Phrasing): string {
 }
 
 /** «Total greater than or equal to 10000», «Customer present: yes». */
-export function describeClause(clause: Pick<ClauseOut, 'path' | 'op' | 'value'>, steps: readonly Step[], catalog: CatalogOut | null | undefined, p: Phrasing): string {
-  const what = pathLabel(clause.path, steps, catalog, p);
+export function describeClause(clause: Pick<ClauseOut, 'path' | 'op' | 'value'>, w: FlowWords): string {
+  const { p } = w;
+  const what = pathLabel(clause.path, w);
   const op = p.t(`flow.steps.operators.${clause.op}`);
   if (clause.op === 'exists') return `${what} ${op}: ${valueText(clause.value, p)}`;
-  // Another datum is named in words, never by its path.
-  const named = (value: unknown): unknown => (isPath(value) ? pathLabel(String(value), steps, catalog, p) : value);
+  // Another datum is named in words, never by its path; a value its event lists, by its words, and one off that list, said so.
+  const listed = listedValues(clause, w) ?? eventChoices(clause.path, w);
+  const named = (value: unknown): unknown => (isPath(value) ? pathLabel(String(value), w) : (listed?.find((choice) => choice.value === value)?.label ?? value));
   const value = Array.isArray(clause.value) ? clause.value.map(named) : named(clause.value);
   return `${what} ${op} ${valueText(value, p)}`;
 }
@@ -179,11 +222,12 @@ export function inWords(value: string | undefined, named: (path: string) => stri
 }
 
 /** What a step does, in one line (the card's title). */
-export function describeStep(step: Step, steps: readonly Step[], catalog: CatalogOut | null | undefined, p: Phrasing): string {
+export function describeStep(step: Step, w: FlowWords): string {
+  const { catalog, p } = w;
   if (step.kind === 'delay') return describeDelay(step.seconds, p);
   if (step.kind === 'condition') {
     const clauses = Object.entries(step.when ?? {}).flatMap(([path, comparisons]) =>
-      Object.entries(comparisons ?? {}).map(([op, value]) => describeClause({ path, op: op as ClauseOut['op'], value }, steps, catalog, p)),
+      Object.entries(comparisons ?? {}).map(([op, value]) => describeClause({ path, op: op as ClauseOut['op'], value }, w)),
     );
     return clauses.length ? clauses.join('; ') : p.t('flow.steps.describe.noCondition');
   }
@@ -191,7 +235,7 @@ export function describeStep(step: Step, steps: readonly Step[], catalog: Catalo
     const host = callHost(step.url);
     return host ? p.t('flow.steps.describe.http', { host }) : p.t('flow.steps.describe.noHttp');
   }
-  const named = (path: string): string => pathLabel(path, steps, catalog, p);
+  const named = (path: string): string => pathLabel(path, w);
   if (step.kind === 'ask') {
     const title = inWords(step.title, named, p);
     return title ? p.t('flow.steps.describe.ask', { title }) : p.t('flow.steps.describe.noAsk');

@@ -30,10 +30,11 @@
 // - `E2E-LINK`: gives as its source a web address that nothing of the turn looked up;
 // - `E2E-DOWN`: the provider fails (500);
 // - `E2E-SLOW`: a long answer, piece by piece, to stop it half-way;
-// - anything else: a short greeting.
+// - anything else: a short greeting. A call of the model without its result is refused, as real providers do.
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 
 import { type ProviderAnswer as Answer, call, calls, text, type Asked } from './provider-answer';
+import { refusal } from './provider-refusals';
 
 /** What a spec dictates in the browser's speech recognition: asks for the write `demo.item.create`. */
 export const DICTATION = 'E2E-CREATE Mesa dictada';
@@ -413,7 +414,7 @@ export function answerTo(messages: Message[]): Answer {
     // The results of this request only: the conversation may have asked for tools before.
     results: messages.slice(asked + 1).filter((message) => message.role === 'tool'),
   };
-  for (const answer of ANSWERS) {
+  for (const answer of [refusal, ...ANSWERS]) {
     const answered = answer(conversation);
     if (answered) return answered;
   }

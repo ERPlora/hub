@@ -137,6 +137,7 @@ defineExpose({ afterCharge });
       {{ read.error.value.message }}
       <template #actions>
         <ion-button
+          v-if="read.error.value.code !== 'permission_denied'"
           fill="clear"
           size="small"
           data-testid="sale-checkout-steps-reload"

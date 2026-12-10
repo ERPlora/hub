@@ -6,7 +6,7 @@ in the second colour, and a dark footer. Bootstrap's own classes only; the ws-* 
 apps/website/frontend/public/site.css.{% endcomment %}
 {% block body %}
 <body class="ws-bold text-break" data-ep-template="bold"{% if preview %} data-ep-preview{% endif %}>
-{% include "website/_topbar.html" with content=content body=body site_name=site_name login_url=login_url header_class="sticky-top" nav_class="ws-glass" nav_theme="dark" brand_class="fs-4 fw-bold text-uppercase text-wrap ws-display" logo_class="rounded" login_class="btn btn-outline-primary rounded-pill px-3 fw-semibold" collapse_class="justify-content-md-end" menu_class="text-uppercase fw-semibold me-md-3" only %}
+{% include "website/_topbar.html" with content=content body=body menus=menus site_name=site_name login_url=login_url header_class="sticky-top" nav_class="ws-glass" nav_theme="dark" brand_class="fs-4 fw-bold text-uppercase text-wrap ws-display" logo_class="rounded" login_class="btn btn-outline-primary rounded-pill px-3 fw-semibold" collapse_class="justify-content-md-end" menu_class="text-uppercase fw-semibold me-md-3" only %}
 <main>
   <section data-ep-section="hero" data-ep-hero="banner" class="ws-hero position-relative overflow-hidden text-bg-primary {% if content.hero.cover %}ws-hero-cover{% else %}ws-hero-glow{% endif %}">
     {% if content.hero.cover %}<img class="position-absolute top-0 start-0 w-100 h-100 object-fit-cover" src="{{ content.hero.cover.url }}" alt="" fetchpriority="high">
@@ -35,7 +35,7 @@ apps/website/frontend/public/site.css.{% endcomment %}
   </section>
   {% endfor %}
 </main>
-{% include "website/_footer.html" with content=content body=body site_name=site_name login_url=login_url footer_class="bg-body-tertiary text-body pt-5 pb-4" footer_theme="dark" name_column="col-md-6 col-lg-5" name_class="d-inline-block fs-3 fw-bold text-uppercase text-reset text-decoration-none ws-display" menu_column="col-6 col-md-3 col-lg-4" menu_class="small text-uppercase fw-semibold" login_class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" only %}
+{% include "website/_footer.html" with content=content body=body menus=menus site_name=site_name login_url=login_url footer_class="bg-body-tertiary text-body pt-5 pb-4" footer_theme="dark" name_column="col-md-6 col-lg-5" name_class="d-inline-block fs-3 fw-bold text-uppercase text-reset text-decoration-none ws-display" menu_column="col-6 col-md-3 col-lg-4" menu_class="small text-uppercase fw-semibold" login_class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" only %}
 {% if chat %}{% include "website/_chat_button.html" with chat=chat only %}
 {% endif %}</body>
 {% endblock %}

@@ -113,13 +113,15 @@ CSV or an Excel) for whoever may manage cards, and **Download** (Excel, PDF or C
 row opens the card.
 
 #### Customer card
-<!-- from WORKBOOK.md sha256:0f1c6f95ca84 -->
+<!-- from WORKBOOK.md sha256:da757bd23a87 -->
 The name and the buttons the profile allows: **Edit**, **Delete**, **Merge with…** and **Erase personal
 data** (the employee sees **Merge with…**, which they do with a manager's PIN). Blocks: the details (Email, Phone, Tax ID, Company, Address, Stage, Source, Preferred channel,
 Purchases, Spent, Last purchase, Active, internal notes, birthday, anniversary and custom fields);
 "Groups" and "Tags" with checkboxes; "Marketing consent" with one line per channel and "Everything that
 was decided"; "Add note"; "Activity"; "Purchases", a table with the date, the amount and the status of each sale; "Linked orders", a
-table with each order and when it was linked; and at the
+table with each order as Sales names it (while open, its table, its title or its amount and the hour it was
+opened; once charged, its title and the number of its sale, the one to look it up by in Sales; "—" if whoever
+looks cannot see sales, never an identifier) and when it was linked; and at the
 end the blocks of other apps (today, the "Visit history" of Appointments). Whoever does not see the customers'
 contact details gets the card without "Email" or "Phone" and the consent without the address it was given for.
 
@@ -219,7 +221,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 "Done": server and pages with their tests (of the pages and end to end in Chrome).
 
 ### CUSTOMER-F01 Add a card
-<!-- from WORKBOOK.md sha256:033ae5916566 -->
+<!-- from WORKBOOK.md sha256:7e1973450b8b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Customers
@@ -239,7 +241,8 @@ March.
 Out: the new card, active and with no consent of any kind (CUSTOMER-F14), and the card-created notice
 (`customer.customer.created`), which WhatsApp listens to so as to join to the card the conversations
 that number already had.
-If it fails: the reason shows under its field and what was typed is kept. A malformed email: "Enter a
+If it fails: the reason shows under its field and what was typed is kept; it goes as soon as that field is
+corrected, and comes back if the next try is refused too. A malformed email: "Enter a
 valid email.". A phone that is not a number of its country: "This is not a valid phone number of its
 country: check the digits or write it with its international prefix (+44…).". A country that does not
 exist: "Choose a country from the list.". A day that does not exist in "Birthday" or "Anniversary" (a 31st of
@@ -426,14 +429,15 @@ the three to change for it to be created (a mother and her daughter may share a 
 Involved: WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F09 Download the cards in CSV to import them back
-<!-- from WORKBOOK.md sha256:3d8cbfb41c99 -->
+<!-- from WORKBOOK.md sha256:2e2ad05d56d3 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Customers
 Steps:
 1. With the search and the filters wanted, tap **Download** on the table's toolbar and choose **CSV** (Excel and PDF
    are those of every list).
-2. The browser downloads the file "customers.csv" with ALL the cards that match the search, not only the page
+2. The browser downloads the file "customers.csv" ("clientes.csv" in Spanish) with ALL the cards that match the
+   search, not only the page
    that is seen.
 3. Asked of the assistant ("Give me all the customers in a CSV"), "Download customers.csv" comes under its answer,
    the same file **Download** gives; the assistant does not paste the cards into the chat.
@@ -827,7 +831,7 @@ none.
 Involved: WHATSAPP_INBOX-F21, WHATSAPP_INBOX-F24, WHATSAPP_INBOX-F37, APPOINTMENT-F18
 
 ### CUSTOMER-F27 Create, change and delete customer groups
-<!-- from WORKBOOK.md sha256:df79810b1c0f -->
+<!-- from WORKBOOK.md sha256:92797115233f -->
 Status: done
 Actor: owner, administrator, manager (deleting: owner and administrator); an employee does not open
 Groups: by its address, "No access" (BASE-F118)
@@ -849,11 +853,11 @@ If it fails: a name already used by another active group (ignoring case and the 
 "There is already a group with that name. Choose another name." under "Name"; an inactive group frees its
 name, and reactivating it with a name another one already has is rejected all the same. If "Cancel" is
 tapped in "An approval is needed", the form stays open with what was typed and says "This needs a
-manager's approval.".
+manager's approval.". A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 Involved: BASE-F84
 
 ### CUSTOMER-F28 Create, change and delete customer tags
-<!-- from WORKBOOK.md sha256:afcb75d7f968 -->
+<!-- from WORKBOOK.md sha256:57794493091a -->
 Status: done
 Actor: owner, administrator, manager (deleting: owner and administrator); an employee does not open
 Tags: by its address, "No access" (BASE-F118)
@@ -868,10 +872,11 @@ Out: the tag, which is assigned from each card (CUSTOMER-F06), and its notice (`
 `.updated`, `.deleted`). Deleting it removes it from all its cards.
 If it fails: "There is already a tag with that name. Choose another name." under "Name"; "Cancel" in
 "An approval is needed": "This needs a manager's approval." and nothing is saved.
+A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 Involved: BASE-F84
 
 ### CUSTOMER-F29 Define the card's custom fields
-<!-- from WORKBOOK.md sha256:acc7f606c83a -->
+<!-- from WORKBOOK.md sha256:98a79176a815 -->
 Status: done
 Actor: owner, administrator, manager; an employee does not open Fields: by its address, "No access" (BASE-F118)
 Screen: Fields
@@ -893,6 +898,7 @@ If it fails: "There is already a field with that name. Choose another name." und
 field without options: "Add at least one option."; changing the type of a field with values: "This field
 already has values on some cards: its type cannot change."; "Cancel" in "An approval is needed": "This
 needs a manager's approval." and nothing changes.
+A field's reason goes as soon as that field is corrected, and comes back if the next try is refused too.
 Involved: BASE-F84
 
 ### CUSTOMER-F30 Give a customer's card to other apps
@@ -1090,7 +1096,7 @@ another one (another card with that email, an active group with that name), noth
 confirmation card is shown.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:3930d31aab9e -->
+<!-- from WORKBOOK.md sha256:f1304b35a14f -->
 
 | What it gives | Who may | Flows | Live | Service |
 |---|---|---|---|---|
@@ -1108,7 +1114,7 @@ confirmation card is shown.
 | A card's consent in force, by purpose and channel (also for API keys) | view | F14, F15 | yes | `customer.consent.state` |
 | Everything that was decided about a card's consent | view | F14, F15 | yes | `customer.consent.history` |
 | Which customer an order has | view | F17, F19 | yes | `customer.order.customer` |
-| A card's orders (also for API keys) | view | F19 | yes | `customer.order.list` |
+| A card's orders (also for API keys), each with the name Sales gives it, read for the whole page in a single read (`sale.order.names`); empty if whoever looks cannot see sales | view | F19 | yes | `customer.order.list` |
 | A card's health data and its permission (on screen only) | view | F32 | yes | `customer.health.detail` |
 | A group by its id or by its name, also an inactive one: what the assistant's card reads to name it (BASE-F97) | view | F06, F27 | no | `customer.group.detail` |
 | A tag by its id or by its name, also an inactive one: what the assistant's card reads (BASE-F97) | view | F06, F28 | no | `customer.tag.detail` |

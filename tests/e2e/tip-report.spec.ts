@@ -73,7 +73,7 @@ test('TIP-F13: the owner sees the day’s tips by person and by shift, and expor
   const download = page.waitForEvent('download');
   await report.locator('[data-testid=tip-report-export]').click();
   const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^tips-by-shift-\d{4}-\d{2}-\d{2}\.csv$/);
+  expect(file.suggestedFilename()).toMatch(/^(tips-by-shift|propinas-por-turno)-\d{4}-\d{2}-\d{2}\.csv$/);
   const csv = readFileSync(await file.path(), 'utf8');
   expect(csv).toContain(bea.full_name);
   expect(csv).toMatch(/3\.00,1\.50,0\.00,4\.50/);

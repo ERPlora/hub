@@ -70,9 +70,9 @@ def _crossing(  # noqa: PLR0913, PLR0917
         return
     threshold, current = product.low_stock_threshold, product.stock
     if previous > threshold >= current:
-        crossing = "below"
+        crossing = events.Crossing.BELOW.value
     elif previous <= threshold < current:
-        crossing = "recovered"
+        crossing = events.Crossing.RECOVERED.value
     else:
         return
     record_event(

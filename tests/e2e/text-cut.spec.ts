@@ -105,6 +105,23 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, field(200, 'value="Ana"')), 'with a value, the hint does not show').toEqual([]);
   });
 
+  test('e2e-text-cut: measured within a part of the page, only the texts inside it count; a part not there fails', async ({ page }) => {
+    const cut = (id: string) => `<div data-testid="${id}" style="width: 60px; ${NOWRAP}">${LONG}</div>`;
+    await pageOf(page, `<aside data-testid="panel">${cut('inside')}</aside>${cut('outside')}`);
+    expect(await cutTexts(page, '', '[data-testid=panel]')).toEqual([{ kind: 'cut', box: 'div[data-testid=inside]', text: LONG }]);
+    await expect(cutTexts(page, '', '[data-testid=gone]'), 'never a pass on nothing').rejects.toThrow('[data-testid=gone]');
+  });
+
+  test('e2e-text-cut: a frame of the page, such as a preview, is measured on its own page', async ({ page }) => {
+    const button = '<a class="btn" style="display: inline-block; overflow-wrap: anywhere">Entrar</a>';
+    await pageOf(page, `<iframe data-testid="preview" style="width: 40px; height: 200px; border: 0" srcdoc='${button}'></iframe>`);
+    const preview = await (await page.locator('[data-testid=preview]').elementHandle())?.contentFrame();
+    if (!preview) throw new Error('the preview holds no page');
+    await expect(preview.locator('a.btn')).toHaveCount(1);
+    expect(await cutTexts(page), 'the page around it does not look inside the frame').toEqual([]);
+    expect(await cutTexts(preview)).toEqual([{ kind: 'split-word', box: 'a.btn', text: 'Entrar' }]);
+  });
+
   test('e2e-text-cut: a text slotted into a web component is named through its host', async ({ page }) => {
     await pageOf(page, '<x-title data-testid="topbar">Automatizaciones</x-title>');
     await page.evaluate(() => {

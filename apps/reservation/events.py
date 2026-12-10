@@ -14,8 +14,11 @@ delivery changes nothing.
 
 from typing import Any
 
+from django.db.models import TextChoices
 from live.context import Scope, system_context
 from live.operations import get
+
+from apps.reservation.models import Reservation
 
 RESERVATION_CREATED = "reservation.reservation.created"
 RESERVATION_STATUS_CHANGED = "reservation.reservation.status_changed"
@@ -72,6 +75,16 @@ ALL = [
     CUSTOMER_REASSIGNED,
     CUSTOMER_ERASED,
 ]
+
+
+
+def choices() -> dict[str, dict[str, type[TextChoices]]]:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    return {
+        RESERVATION_CREATED: {"status": Reservation.Status},
+        RESERVATION_STATUS_CHANGED: {"status": Reservation.Status, "previous_status": Reservation.Status},
+    }
+
 
 # Other apps' events (their WORKBOOKs fix the payloads).
 CUSTOMER_MERGED_IN = "customer.customer.merged"

@@ -34,6 +34,8 @@ export interface FixedByAppOut {
   pinned: Record<string, Record<string, string[]>>;
 }
 
+export type FlowState = 'active' | 'paused' | 'unfinished';
+
 export interface FlowOut {
   id: string;
   name: string;
@@ -44,6 +46,8 @@ export interface FlowOut {
   grants: string[];
   required_grants: string[];
   missing_grants: string[];
+  /** As its row says it: paused when off, unfinished when on without every permission it asks for. */
+  state: FlowState;
   version: number;
   next_fire_at: string | null;
   created_at: string;
@@ -52,6 +56,8 @@ export interface FlowOut {
   updated_by: string;
   last_run: LastRunOut | null;
   fixed_by_app?: FixedByAppOut | null;
+  /** The id of the gallery card it was created with; empty for the rest. */
+  gallery_card: string;
 }
 
 export interface CreateIn {
@@ -59,6 +65,7 @@ export interface CreateIn {
   trigger?: Trigger;
   steps?: Step[];
   draft_id?: string | null;
+  gallery_card?: string;
 }
 
 export interface UpdateIn extends FlowRefIn {

@@ -278,7 +278,7 @@ por su dirección, «Sin acceso» (BASE-F118).
 | Sin conexión (Vender) | Lo que se toca y no llega al servidor (un artículo, «Cobrar» con la comanda por enviar, un cambio de la cuenta) no hace nada y lo dice: «No se pudo conectar con el servidor. Revisa tu conexión y vuelve a intentarlo en unos segundos.». Al volver la conexión, la cuenta sigue como estaba. |
 | App inactiva (`app_inactive`) | «Esta app no está activa en este negocio». |
 | Hablando (Vender) | La tecla del micrófono, roja, pasa al icono de parar y se llama «Parar»; debajo sale «Escuchando…». Un aviso dice lo que falla: sin voz, «No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; con el micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para hablar.»; si el reconocimiento falla, «No se ha podido transcribir el audio. Inténtalo de nuevo.»; sin conexión, «Sin conexión: para hablar con el asistente hace falta internet.». En la app instalada la tecla no sale. |
-| Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». Lo que un responsable puede aprobar con su PIN (anular y devolver una venta, anular una línea enviada, eliminar una cuenta con algo pedido, el precio libre y los descuentos por encima del máximo) sí aparece y, al pulsarlo, pide «Hace falta una aprobación». |
+| Sin permiso | No aparece lo que no puede hacer: sin permiso para cobrar, el pie de la cuenta no tiene «Cobrar» ni sus líneas se marcan para cobrarlas aparte, y la cuenta se monta, se envía a cocina y se aparca para que la cobre otra persona; si su rol cambia con **Vender** abierto, «Cobrar» se va al momento. Si llega por otra puerta, el aviso nombra el permiso con lo que dice su interruptor en el rol, «No tienes permiso para «Cobrar».», sin «Reintentar». Lo que un responsable puede aprobar con su PIN (anular y devolver una venta, anular una línea enviada, eliminar una cuenta con algo pedido, el precio libre y los descuentos por encima del máximo) sí aparece y, al pulsarlo, pide «Hace falta una aprobación». |
 
 ## Cambios sin guardar en Android
 
@@ -490,6 +490,9 @@ Pasos:
    a pulsar no duplica la venta.
 4. Si no se pudo saber, sale «No hemos podido confirmar si el cobro se completó. Compruébalo en Ventas
    antes de volver a cobrar.» con el botón «Comprobar en Ventas».
+5. Con la ventana de cobro abierta, cada vez que vuelve la conexión el TPV vuelve a preguntar él solo
+   por ese intento: si se grabó, se cierra como un cobro normal; si no, sale el aviso del paso 3.
+   Mientras no se sabe, la ventana no dice que la cuenta ha cambiado ni que no se ha cobrado nada.
 Entra: nada de otras apps.
 Sale: como mucho una venta por intento de cobro: la clave del intento nace al abrir la hoja y se
 reutiliza en cada reintento; el mismo intento devuelve la misma venta, también si dos dispositivos lo
@@ -498,7 +501,7 @@ ya usada para otra cuenta, otras líneas u otra venta de mostrador se rechaza: �
 se usó para otro cobro. Vuelve a abrir el cobro para cobrar este.». Si el documento fiscal de esa venta
 había quedado pendiente, el reintento se lo vuelve a pedir a Facturación (sin cobrar otra vez); si sigue
 sin poder, sigue pendiente, a la vista (SALE-F29).
-Si falla: ver los pasos 3 y 4; nunca dice «no se ha cobrado» sin saberlo.
+Si falla: ver los pasos 3 a 5; nunca dice «no se ha cobrado» sin saberlo.
 Implicados: ninguno
 
 ### SALE-F07 El TPV avisa de lo que hoy no se puede vender
@@ -789,14 +792,15 @@ Pasos:
    confirma: sale «Aparcada como «…»» y la pantalla queda vacía, también de cliente.
 3. Para retomarla, abre **Cuentas abiertas** (icono de tique con el número de cuentas) y toca su fila;
    su cliente vuelve con ella.
-4. Si delante hay otra cuenta, pregunta «Tienes una cuenta a medias»: «Aparcarla y abrir»,
-   «Eliminarla y abrir» o «Cancelar».
+4. Si delante hay otra cuenta con líneas y sin mesa, pregunta «Tienes una cuenta a medias»:
+   «Aparcarla y abrir», «Eliminarla y abrir» o «Cancelar». La cuenta de una mesa no pregunta nada: sigue
+   en su mesa y se abre la otra.
 5. Al recargar la pantalla, cada dispositivo vuelve a la cuenta que tenía abierta.
 Entra: al retomar la cuenta, su cliente, de Clientes (CUSTOMER-F19).
 Sale: la cuenta sigue abierta con su título; aparcar nunca la anula.
 Si falla: «No se ha podido aparcar la cuenta. Sigue en pantalla.». Con «Permitir tiques aparcados»
 apagado no hay botón de aparcar en ningún sitio.
-Implicados: CUSTOMER-F19, TABLE-F33
+Implicados: CUSTOMER-F19, TABLE-F11, TABLE-F33
 
 ### SALE-F18 Eliminar una cuenta abierta
 Estado: hecho
@@ -923,8 +927,8 @@ Pasos:
    fiscal se entrega al cobrar.». Con descuento en la cuenta, la fila «Descuento» dice lo que quita (el
    mismo importe que el pie de la cuenta): con precios con IVA, las líneas menos el descuento dan el total.
 3. Pulsa la impresora de arriba: con **Impresión** y una impresora de tiques activa, la cuenta sale por
-   ella y se lee «Enviado a Barra.»; si no, sale por el diálogo de impresión del
-   dispositivo con la cuenta sola: el del navegador o, en la app instalada, su pantalla de impresión (el
+   ella, con el impuesto en una sola línea («IVA», «IGIC» o «IPSI»), y se lee «Enviado a Barra.»; si no, sale por
+   el diálogo de impresión del dispositivo con la cuenta sola: el del navegador o, en la app instalada, su pantalla de impresión (el
    diálogo del sistema, con la impresora o «Guardar como PDF»). Con «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique»
    apagado en **Impresión → Ajustes**, en un dispositivo sin impresora de tiques propia no hay impresora que pulsar:
    la ventana dice «Este dispositivo no imprime la cuenta ni el tique: se imprimen en la caja principal.».
@@ -1162,7 +1166,8 @@ Pasos:
    resto el domicilio. En una factura, bajo «Cliente», su NIF y su domicilio. Luego, el número que le
    dio Facturación en el cobro («Factura FACT-2026-000012», «Tique TICKET-2026-000031»; sin
    Facturación, o mientras su documento está pendiente, el número de la venta), fecha, líneas, una fila
-   de IVA por clave fiscal (un exento dice su causa: «Exento (E1)»), total, forma de pago (cobrada con
+   por clave fiscal con el nombre del impuesto que se cobró («IVA 10 %», «IGIC 7 %», «IPSI 4 %»; un exento
+   dice su causa: «Exento (E1)»), total, forma de pago (cobrada con
    varios medios, todos: «Efectivo + Tarjeta»), entregado, la propina si se cobró con ella y cambio, y
    el pie. Con **VeriFactu**, antes del pie va el QR fiscal: «QR tributario:» encima,
    «VERI*FACTU» debajo y «Escanéalo para cotejar este tique en la AEAT» («…esta factura…» si es una
@@ -1265,7 +1270,10 @@ Pasos:
    2 ya devueltas»; la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
    devuelve dinero.
 4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte. Si el medio original ya no
-   está disponible, elige otro en «Devolver por», entre los medios que ofrece el TPV.
+   está disponible, elige otro en «Devolver por», entre los medios que ofrece el TPV. Si la devolución deja la
+   venta devuelta del todo y la venta tiene propina, la propina vuelve con ella: «Se devuelve» y el botón
+   la suman y debajo sale «1,50 € de la venta + 0,50 € de propina», con el botón «Devolver 2,00 €», lo mismo que
+   sale de la caja. Una devolución de solo una parte no la toca y no la nombra.
 5. Escribe el «Motivo» y pulsa «Devolver 12,00 €». Si tu rol devuelve «Con aprobación», sale encima
    «Hace falta una aprobación» con «Se aprueba: Devolver una venta»: un responsable la aprueba con su PIN
    (o su placa) en ese mismo dispositivo. Quien tiene el permiso no ve esta pregunta, y a quien su rol le dice «No»
@@ -1273,7 +1281,8 @@ Pasos:
 6. Sale «Devolución registrada.»; si ya no queda nada por devolver, la venta pasa a Devuelta; si
    queda, la fila dice «Por devolver 6,00 €».
 Entra: lo cobrado y lo ya devuelto por cada forma de pago; las líneas de la venta y las que ya
-volvieron. Lo cobrado con «Pago online» puede volver por «Pago online»; lo cobrado con otro medio, no.
+volvieron. Lo cobrado con «Pago online» puede volver por «Pago online»; lo cobrado con otro medio, no. Lo que otra
+app guarda con la venta y vuelve con ella devuelta entera (la propina de Propinas), que dice esa app.
 Sale: el documento de devolución con una fila por forma de pago, las líneas que vuelven con sus
 unidades, su motivo y quién la hizo (avisa: venta devuelta, con las líneas devueltas y si queda
 devuelta del todo) y, con Facturación, su rectificativa en la misma devolución (R5 de un tique, R1 de
@@ -1289,7 +1298,8 @@ encargado.». La devolución aprobada es la misma, una sola vez, con su rectific
 bono que vuelven; quién la aprobó, o que la hizo por su cuenta quien puede, queda en **Empleados › Aprobaciones**.
 Si el rol pasa a «No» con la ventana abierta, la devolución se rechaza y no se devuelve nada, aunque un
 responsable ya la hubiera aprobado.
-Implicados: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10
+Implicados: INVENTORY-F24, CUSTOMER-F22, INVOICE-F09, INVOICE-F10, BASE-F84, BASE-F85, REDSYS-F10, TIP-F06,
+CASH_REGISTER-F15
 Clientes resta lo devuelto del gasto de la ficha al oír «venta devuelta» (CUSTOMER-F22) e Inventario
 repone las unidades que vuelven (INVENTORY-F24), una vez por devolución.
 
@@ -1678,7 +1688,8 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Las devoluciones de una venta, con el estado y el número de su rectificativa | ver ventas | F31 | `sale.refund.list` |
 | La devolución grabada con una clave | ver ventas | F31 | `sale.refund.by_idempotency_key` |
 | El producto de una línea nueva tal como lo encuentra la acción que la añade, para comprobarlo antes de la tarjeta del asistente; unas palabras que no son ningún producto, o que valen para varios, no sacan tarjeta | montar la cuenta | F20 | `sale.order_line.check` |
-| El nombre de un registro que una escritura de Ventas toca, por su id, y el de una devolución, por su venta («Devolución de la venta 20261014-0007»), con el que Servicios nombra la que devuelve sesiones (SERVICE-F26): solo para la tarjeta del asistente; lo que no existe o quien pregunta no puede leer no se nombra | ver ventas | F20, F32, F35 | `sale.record.get` |
+| El nombre de un registro que una escritura de Ventas toca, por su id, y el de una devolución, por su venta («Devolución de la venta 20261014-0007»), con el que Servicios nombra la que devuelve sesiones (SERVICE-F26); una cuenta ya cobrada, por su título y el número de su venta («Mesa 4 · 20261014-0007»; sin título, solo el número): solo para la tarjeta del asistente; lo que no existe o quien pregunta no puede leer no se nombra | ver ventas | F20, F32, F35 | `sale.record.get` |
+| El nombre de varias cuentas a la vez, por sus ids (hasta 100), como las nombra `sale.record.get`, en las mismas consultas para una que para cien y con una sola pregunta a Mesas: con él Clientes nombra la página de pedidos enlazados de una ficha (CUSTOMER-F19); una cuenta que Ventas no tiene no sale | ver ventas | F20 | `sale.order.names` |
 | La venta cuyo tique lleva un código, tecleado como lo escribe el cliente, y si el código ha caducado: con ella abre la página pública de Facturación la factura completa (INVOICE-F04); un código que no abre nada no da ninguna | solo el sistema | F29 | `sale.receipt_code.resolve` |
 | Una devolución por su id, con la venta que devuelve, lo devuelto y el número de su rectificativa: con ella nombra Facturación la devolución que rectifica (INVOICE-F09, INVOICE-F10); no bloquea nada, y una que no existe no se encuentra | solo el sistema | F31 | `sale.refund.get` |
 
@@ -2115,8 +2126,8 @@ es una línea.
   voz del navegador, un dictado por pulsación, dos minutos, el texto a `state.draft` del
   asistente y su panel abierto, y el dictado tirado al salir del TPV. La tecla solo dice cada motivo de `onProblem`
   con su texto, `sale.pos.speak.<motivo>` (`denied`, `empty` y `failed`, este en rojo), y guarda su propia
-  guardia de sin conexión, que base no tiene: `aria-disabled` con su motivo y, si se para un dictado sin
-  conexión, `cancel()` de base lo tira. Se ve con `base.view_home` (el permiso del
+  guardia de sin conexión, que la deja gris (el dictado de base solo rechaza la pulsación): `aria-disabled` con
+  su motivo y, si se para un dictado sin conexión, `cancel()` de base lo tira. Se ve con `base.view_home` (el permiso del
   botón del asistente) y un navegador que reconoce la voz (`available` de base); los iconos
   son los del asistente (`assistant-icons.ts`). El TPV pasa a la disposición del
   móvil también cuando su propia caja mide menos de 700 px (`NARROW_TILL` de `useTillLayout.ts`): el panel

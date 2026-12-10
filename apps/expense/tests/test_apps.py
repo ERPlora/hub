@@ -37,27 +37,48 @@ def test_expense_has_the_store_texts_and_is_listed_with_its_screens():
 
 
 def test_permissions():
-    assert list(expense().permissions) == ["expense.view", "expense.manage", "expense.view_balance", "expense.manage_settings"]
+    assert list(expense().permissions) == [
+        "expense.view",
+        "expense.manage",
+        "expense.view_balance",
+        "expense.view_bank",
+        "expense.manage_bank",
+        "expense.manage_settings",
+    ]
 
 
 def test_roles():
     config = expense()
-    every = {"expense.view", "expense.manage", "expense.view_balance", "expense.manage_settings"}
+    every = {
+        "expense.view",
+        "expense.manage",
+        "expense.view_balance",
+        "expense.view_bank",
+        "expense.manage_bank",
+        "expense.manage_settings",
+    }
     assert permissions_for_role([config], "hub_owner") == every
     assert permissions_for_role([config], "hub_admin") == every
-    assert permissions_for_role([config], "hub_manager") == every
+    # A bank statement carries more than the expenses (payroll, transfers to people): the manager does not get it.
+    assert permissions_for_role([config], "hub_manager") == {
+        "expense.view",
+        "expense.manage",
+        "expense.view_balance",
+        "expense.manage_settings",
+    }
     assert permissions_for_role([config], "hub_employee") == set()
     # The accountant sees the expenses, the suppliers and the balance, and changes nothing.
     assert permissions_for_role([config], "hub_accountant") == {"expense.view", "expense.view_balance"}
 
 
-def test_the_menu_is_the_dashboard_the_expenses_the_suppliers_and_the_settings():
+def test_the_menu_is_the_dashboard_the_expenses_the_suppliers_the_statements_and_the_settings():
     entries = expense().navigation
     assert all(isinstance(entry, Nav) for entry in entries)
     assert [(entry.id, str(entry.label), entry.icon, entry.path, entry.permission) for entry in entries] == [
         ("dashboard", "Dashboard", "ion:file-tray-outline", "/expense/dashboard", "expense.view"),
         ("expenses", "Expenses", "ion:receipt-outline", "/expense/expenses", "expense.view"),
         ("suppliers", "Suppliers", "ion:people-outline", "/expense/suppliers", "expense.view"),
+        ("bank", "Statements", "ion:card-outline", "/expense/bank", "expense.view_bank"),
         ("settings", "Settings", "ion:settings-outline", "/expense/settings", "expense.manage_settings"),
     ]
 
@@ -141,6 +162,10 @@ def test_the_operations_of_the_app():
         "expense.balance.breakdown",
         "expense.folder.list",
         "expense.reading.next_resume",
+        "expense.charge.list",
+        "expense.charge.candidates",
+        "expense.charge.summary",
+        "expense.statement.list",
         "expense.settings.get",
         "expense.expense.count_due",
         "expense.period_email.next_due",
@@ -156,6 +181,17 @@ def test_the_operations_of_the_app():
         "expense.reading.record",
         "expense.reading.resume_due",
         "expense.reading.retry",
+        "expense.statement.import",
+        "expense.statement.delete",
+        "expense.charge.upload_invoice",
+        "expense.charge.mark_not_needed",
+        "expense.charge.mark_needed",
+        "expense.charge.unmatch",
+        "expense.charge.link",
+        "expense.charge.match",
+        "expense.statement.upload",
+        "expense.statement.read_start",
+        "expense.statement.record",
         "expense.settings.update",
         "expense.period_email.send_due",
         "expense.period_email.claim",
@@ -164,8 +200,23 @@ def test_the_operations_of_the_app():
 
 
 #: What the assistant does not offer: a file to send, the worker's reading and sending, the bytes of a document, the
-#: bell's count and the settings screen's read.
+#: bell's count, the settings screen's read and the bank, whose statements carry more than the expenses.
 NOT_TOOLS = {
+    "expense.charge.list",
+    "expense.statement.list",
+    "expense.statement.import",
+    "expense.statement.delete",
+    "expense.charge.upload_invoice",
+    "expense.charge.mark_not_needed",
+    "expense.charge.mark_needed",
+    "expense.charge.unmatch",
+    "expense.charge.link",
+    "expense.charge.candidates",
+    "expense.charge.summary",
+    "expense.charge.match",
+    "expense.statement.upload",
+    "expense.statement.read_start",
+    "expense.statement.record",
     "expense.expense.upload",
     "expense.expense.file",
     "expense.folder.list",
