@@ -6,7 +6,7 @@ import QRCode from 'qrcode';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, type Ref, ref } from 'vue';
 
-import { type ReceiptClaim, RECEIPT_QR_OPTIONS, receiptClaimUrl, useReceiptClaim } from './useReceiptClaim';
+import { type ReceiptClaim, RECEIPT_QR_OPTIONS, receiptClaim, receiptClaimUrl, useReceiptClaim } from './useReceiptClaim';
 
 const CODE = '20261014-0007-K7Q2M9XD3FPA';
 const BAR = { origin: 'https://bar-pepe.erplora.com', hostname: 'bar-pepe.erplora.com' };
@@ -34,6 +34,19 @@ describe('receiptClaimUrl', () => {
     expect(receiptClaimUrl({ origin: 'http://tenant-a.localhost:25000', hostname: 'tenant-a.localhost' }, CODE)).toBe(
       `http://tenant-a.localhost:25000/p/tenant-a/invoice/${CODE}`,
     );
+  });
+});
+
+describe('receiptClaim', () => {
+  it('draws the QR of a code at once, for a paper printed without waiting on a screen', async () => {
+    const url = receiptClaimUrl(BAR, CODE);
+    expect(await receiptClaim(CODE, BAR)).toEqual({ code: CODE, url, image: await QRCode.toDataURL(url, { ...RECEIPT_QR_OPTIONS }) });
+  });
+
+  it('a QR that cannot be drawn leaves the address to type', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(QRCode, 'toDataURL').mockRejectedValue(new Error('no canvas'));
+    expect(await receiptClaim(CODE, BAR)).toEqual({ code: CODE, url: receiptClaimUrl(BAR, CODE), image: '' });
   });
 });
 

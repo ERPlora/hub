@@ -121,6 +121,21 @@ def test_its_document_carries_the_qr_of_its_verifactu_record_for_whoever_prints_
             run("verifactu.record.by_invoice", {"invoice_id": str(record.invoice_id)}, reader)
 
 
+@pytest.mark.parametrize("who", ["ana", "cashier"])
+def test_its_document_carries_the_receipt_footer_and_the_code_to_ask_for_the_full_invoice(paid, who, request):
+    """The device's paper carries what the receipt printer's does under the QRs: the footer the business wrote in
+    Sales' settings, and the ticket's code, whose QR the screen draws. Whoever sees the online payments alone, who
+    cannot read Sales' settings, gets them too."""
+    run("sale.settings.update", {"receipt_footer": "Thank you!\nSee you soon"})
+    reader = request.getfixturevalue(who)
+    document = run("redsys.payment.receipt", {"id": str(paid.id)}, reader)
+    assert document.settings.receipt_footer == "Thank you!\nSee you soon"
+    assert document.sale.receipt_code.startswith(f"{document.sale.number}-")
+    if who == "cashier":
+        with pytest.raises(PermissionDenied):
+            run("sale.pos_settings.get", {}, reader)
+
+
 def test_a_record_that_cannot_be_read_gives_no_document_and_nothing_prints(paid, ana, monkeypatch):
     def unreadable(ctx, invoice_id):
         raise NotFound("That invoice does not exist.", code="invoice.not_found")
