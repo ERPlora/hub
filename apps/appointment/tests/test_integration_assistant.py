@@ -146,11 +146,12 @@ def test_beside_its_id_the_card_says_the_service_booked_never_another_name(hub_a
 @HUB_DB
 def test_an_id_written_where_the_name_goes_is_never_said(hub_a):
     """rv-37: a model that mixes up the two data writes the id in the name's place: an id is no name, the card says how
-    many services the booking carries."""
+    many services the booking carries. The name is read as the booking finds it (hub#3364): no service is called so,
+    and the card leaves that line out, as a service it cannot name, which the screen counts («1 elemento»)."""
     with use_hub(hub_a):
         cut = make_service("Corte de pelo")
         shown = services_said("appointment.appointment.create", [{"service": str(cut.id)}], person(hub_a, "es"))
-    assert shown[1] is False
+    assert shown[0] == [{}]
 
 
 @HUB_DB

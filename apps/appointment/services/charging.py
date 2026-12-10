@@ -56,6 +56,7 @@ SALE_UNAVAILABLE = _(
         "so a voucher of the customer can pay one. While that check is open, charging again goes back to it. "
         "Charging the check then marks the appointment charged and completed.",
         "risk": "high",
+        "check": "appointment.appointment.get",
     },
 )
 def charge(ctx: OperationContext, data: AppointmentRefIn) -> dict:

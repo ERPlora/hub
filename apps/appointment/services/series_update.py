@@ -65,6 +65,7 @@ PATTERN_CHANGED = _("The repeating appointment changed its pattern")
         "is split); appointments already charged, in progress or completed are left alone; the booked ones that still "
         "fall on the pattern move, the others are cancelled, and the ones that do not fit stay and are listed.",
         "risk": "normal",
+        "check": ("appointment.staff.find", "appointment.service.find_all"),
         "summary": assistant_cards.series_change,
     },
 )

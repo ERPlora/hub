@@ -9,7 +9,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field
 from pydantic import ValidationInfo, field_validator
 
-from apps.appointment.schemas.fields import A_CUSTOMER, A_SERVICE, MAX_SERVICES, In, Said
+from apps.appointment.schemas.fields import A_CUSTOMER, A_SERVICE, A_SERVICE_SAID, MAX_SERVICES, In, Said
 
 SAY_WHICH_CUSTOMER = _("Say which customer: her id, or her name, phone or email.")
 SAY_WHICH_STAFF = _("Say which professional: their id, or their name.")
@@ -29,7 +29,7 @@ class ServiceRefIn(In):
         None,
         validate_default=True,
         description="The service's name, when its id is not known (e.g. Haircut).",
-        json_schema_extra={"name_of": "service_id"},
+        json_schema_extra={"name_of": "service_id", **A_SERVICE_SAID},
     )
 
     @field_validator("service")

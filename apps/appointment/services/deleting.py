@@ -67,6 +67,7 @@ def _delete(ctx: OperationContext, appointment: Appointment) -> None:
         "description": "Delete an appointment from the agenda (it is archived, not destroyed): pending, confirmed, "
         "cancelled or no-show and not charged. Cancelling keeps the record and is usually what is wanted.",
         "risk": "high",
+        "check": "appointment.appointment.get",
     },
 )
 def delete_appointment(ctx: OperationContext, data: AppointmentRefIn) -> dict:

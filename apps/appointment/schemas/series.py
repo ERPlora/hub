@@ -11,6 +11,7 @@ from pydantic import ValidationInfo, field_validator, model_validator
 from apps.appointment.schemas.fields import (
     A_MEMBER,
     A_SERIES,
+    A_STAFF_SAID,
     D_DURATION,
     D_SERVICES,
     END_BEFORE_START,
@@ -72,7 +73,7 @@ class RecurringCreateIn(RecurringRule, CustomerOf):
     services: Services = Field(description=D_SERVICES)
     staff_id: UUID | None = Field(None, description="The professional's id.", json_schema_extra=A_MEMBER)
     staff: Said | None = Field(
-        None, validate_default=True, description="The professional's name."
+        None, validate_default=True, description="The professional's name.", json_schema_extra=A_STAFF_SAID
     )
 
     @field_validator("staff")
@@ -120,7 +121,7 @@ class RecurringUpdateIn(In):
         None, description="The professional who takes it over.", json_schema_extra=A_MEMBER
     )
     staff: Said | None = Field(
-        None, description="The professional who takes it over, by name."
+        None, description="The professional who takes it over, by name.", json_schema_extra=A_STAFF_SAID
     )
     services: OptionalServices = Field(None, description="The new services.")
     end_date: dt.date | None = Field(None, description="The new last date.")

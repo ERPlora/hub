@@ -1,0 +1,28 @@
+"""Schemas of the reads that find what a write of Appointments takes by the words a person said, each with the names
+that write gives its data: the assistant's card reads them by those names, and the write checks them before its card."""
+
+from uuid import UUID
+
+from ninja import Field, Schema
+
+from apps.appointment.schemas.fields import In, Said
+from apps.appointment.schemas.references import OptionalServices
+
+
+class StaffSaidIn(In):
+    staff_id: UUID | None = Field(None, description="The professional's id.")
+    staff: Said | None = Field(None, description="The professional's name, when the id is not known.")
+
+
+class ServicesSaidIn(In):
+    services: OptionalServices = Field(None, description="The services, in order, each by its id or its name.")
+
+
+class FoundOut(Schema):
+    id: UUID | None = Field(description="Its id; none when nothing was said.")
+    name: str = Field(description="Its name; empty when nothing was said.")
+
+
+class ServicesFoundOut(Schema):
+    ids: list[UUID] = Field(description="The services' ids, in the order they were said.")
+    names: list[str] = Field(description="Their names, in that order.")

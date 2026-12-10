@@ -169,6 +169,7 @@ def _materialize_out(series: Recurring, report: dict) -> dict:
         "of appointments; it books the dates of the booking window at once and lists the dates that did not fit with "
         "their reason.",
         "risk": "normal",
+        "check": ("appointment.staff.find", "appointment.service.find_all"),
         "summary": assistant_cards.series,
     },
 )

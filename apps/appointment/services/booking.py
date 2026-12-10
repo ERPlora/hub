@@ -48,6 +48,7 @@ BATCH_AT = _("%(time)s: %(reason)s")
         "another appointment of the professional, ask the person and send confirm_overlap=true to book anyway. "
         "source=online or whatsapp when the customer books herself.",
         "risk": "normal",
+        "check": ("appointment.staff.find", "appointment.service.find_all"),
         "summary": assistant_cards.booking,
     },
 )
@@ -101,6 +102,7 @@ def create_appointment(ctx: OperationContext, data: AppointmentCreateIn) -> dict
         "voucher's sessions, a course). All or none: the first time that does not fit refuses the whole batch with "
         "its reason.",
         "risk": "normal",
+        "check": ("appointment.staff.find", "appointment.service.find_all"),
     },
 )
 def bulk_create(ctx: OperationContext, data: BulkCreateIn) -> dict:

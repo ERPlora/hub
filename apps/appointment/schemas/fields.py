@@ -30,6 +30,11 @@ A_BLOCK = names("appointment.blocked_time.get", name=("label",))
 A_CUSTOMER = names("customer.customer.detail")
 A_SERVICE = names("service.service.get")
 A_MEMBER = names("staff.member.detail", name=("full_name",))
+#: Said by words, a professional and a service are read as the write will find them, so the card names the one found
+#: («Bea Ruiz» when «bea» was said), never only the words. Beside the id the write takes it by, the card neither reads
+#: nor shows them (``unless``).
+A_STAFF_SAID = names("appointment.staff.find", by="staff", as_said=True, unless=("staff_id",))
+A_SERVICE_SAID = names("appointment.service.find", by="service", as_said=True, unless=("service_id",))
 #: An appointment's status in an answer of an app that requires this one, named as these screens name it.
 OF_STATUS = {"choices_of": "appointment.status"}
 #: What the card calls them, as their lists call one (or many): «Cita», «Citas», «Cita periódica»; a blocked period,

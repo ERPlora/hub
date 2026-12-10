@@ -947,6 +947,13 @@ quien ve el contacto de los clientes); un servicio y un profesional, por su id o
 y hora de pared del negocio («2026-10-15 10:00»). Si un nombre vale para varios, se dice cuáles y se pide que
 elija.
 
+Por el asistente, una cita dicha por su número y un profesional o un servicio dichos con palabras se buscan como los
+buscará la acción, y la tarjeta enseña lo que encuentra, entero: «Profesional: Bea Ruiz» cuando se dijo «Bea», «Corte
+de pelo» cuando se dijo «corte», y la cita por su clienta, su día, su hora y su profesional. Si lo dicho vale para
+varios o para ninguno, no sale ninguna tarjeta: el asistente oye cuáles encajan, o que no existe, y pregunta cuál. El
+«sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar otro encaja mejor con lo dicho, no se toca nada y
+sale la tarjeta nueva.
+
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
 | Qué da | Quién puede | Flujos | Servicio |
@@ -965,6 +972,9 @@ elija.
 | Las series, con búsqueda y filtros | ver citas | F12–F15 | `appointment.recurring.list` |
 | Una serie con lo que alcanza un cambio desde una fecha | ver citas | F14 | `appointment.recurring.get` |
 | Los ajustes | ver citas | F19 | `appointment.settings.get` |
+| El profesional dicho al reservar, al mover una cita, en una serie o en un bloqueo: lo que lee la tarjeta del asistente para nombrarlo y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | ver citas | F01, F04, F12, F14, F16, F21 | `appointment.staff.find` |
+| Un servicio dicho de una cita o de una serie: lo que lee la tarjeta para nombrarlo, igual | ver citas | F01, F04, F12, F14, F21 | `appointment.service.find` |
+| Los servicios dichos de una cita o de una serie: lo que comprueba antes de sacar la tarjeta, igual | ver citas | F01, F04, F12, F14, F21 | `appointment.service.find_all` |
 
 ### Lo que ofrece: acciones (cambian datos)
 

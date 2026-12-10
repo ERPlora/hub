@@ -86,6 +86,7 @@ def _transition(  # noqa: PLR0913
         },
         "description": "Confirm a pending appointment (a booking the customer made, waiting for review).",
         "risk": "normal",
+        "check": "appointment.appointment.get",
     },
 )
 def confirm(ctx: OperationContext, data: AppointmentRefIn) -> dict:
@@ -121,6 +122,7 @@ def confirm(ctx: OperationContext, data: AppointmentRefIn) -> dict:
         },
         "description": "The customer arrived: start the service of a pending or confirmed appointment.",
         "risk": "normal",
+        "check": "appointment.appointment.get",
     },
 )
 def start(ctx: OperationContext, data: AppointmentRefIn) -> dict:
@@ -157,6 +159,7 @@ def start(ctx: OperationContext, data: AppointmentRefIn) -> dict:
         },
         "description": "Complete an appointment in progress (or confirmed). Charging it also completes it.",
         "risk": "normal",
+        "check": "appointment.appointment.get",
     },
 )
 def complete(ctx: OperationContext, data: AppointmentRefIn) -> dict:
@@ -194,6 +197,7 @@ def complete(ctx: OperationContext, data: AppointmentRefIn) -> dict:
         "description": "Record that the customer did not show up, once the appointment's time has passed (pending or "
         "confirmed, not charged).",
         "risk": "high",
+        "check": "appointment.appointment.get",
     },
 )
 def mark_no_show(ctx: OperationContext, data: AppointmentRefIn) -> dict:
@@ -240,6 +244,7 @@ def mark_no_show(ctx: OperationContext, data: AppointmentRefIn) -> dict:
         "reason; its time becomes free. on_behalf_of_customer=true (with the customer) when she cancels herself: it "
         "must be hers and the business's cancellation policy applies.",
         "risk": "high",
+        "check": "appointment.appointment.get",
         # An automation cancels anybody's (``is_own``), so a yes to it is only of someone who may too (FLOW-F28).
         "yes_permission": CHANGE_ALL,
     },
