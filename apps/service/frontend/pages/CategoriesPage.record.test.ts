@@ -66,6 +66,18 @@ describe('CategoriesPage: the category open in its window has its own address', 
     expect(s.modal().props('open')).toBe(false);
   });
 
+  it('Back pressed while the category of a link is still being read leaves the window closed when it arrives', async () => {
+    let reply: (response: Response) => void = () => undefined;
+    const held = () => new Promise<Response>((resolve) => (reply = resolve));
+    const s = await setup({ path: '/service/categories?open=c9&modal=record', answers: { [DETAIL]: held } });
+    await flush();
+    s.table().vm.$emit('update:record', null);
+    await flush();
+    reply(Response.json(NAILS));
+    await flush();
+    expect([s.modal().props('open'), s.record()]).toEqual([false, null]);
+  });
+
   it('a category that can no longer be read says why and leaves the list as it was', async () => {
     const missing = { error: { code: 'service.category_not_found', message: 'That category does not exist in this business.' } };
     const s = await setup({ path: '/service/categories?open=c9&modal=record', answers: { [DETAIL]: [404, missing] } });
