@@ -1604,6 +1604,11 @@
               "clear": "Vaciar"
             }
           },
+          "combo": {
+            "combo": {
+              "renew": "Cambiar los platos"
+            }
+          },
           "cash_register": {
             "count": {
               "add": "Registrar arqueo"

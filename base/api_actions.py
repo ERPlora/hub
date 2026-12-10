@@ -28,7 +28,7 @@ UPDATE_VERBS = frozenset(
         "materialize", "merge", "move",
         "no_show", "note_bill", "notify", "open", "park", "place", "print", "print_bill", "print_label",
         "print_receipt", "publish", "ready", "recall", "receive", "redeem", "regenerate", "register", "reject",
-        "release", "release_unconfirmed", "remove_voucher", "rename", "reopen", "reorder", "reprint", "reschedule",
+        "release", "release_unconfirmed", "remove_voucher", "rename", "renew", "reopen", "reorder", "reprint", "reschedule",
         "restore", "retire", "retry", "save", "seat", "send", "serve", "set", "set_active", "set_guests", "set_image",
         "set_rush", "set_sold_out", "set_status", "settle", "split", "start", "test", "test_drawer", "transfer",
         "unmatch", "unpublish", "update", "upload_image", "void", "write_off",

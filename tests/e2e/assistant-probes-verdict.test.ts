@@ -158,6 +158,15 @@ describe('probeVerdict', () => {
     expect(probeVerdict(outcome(probe(), failed, { answer: '' })).reasons).toEqual(['the turn ended with the error assistant.cut', 'no answer']);
   });
 
+  it('fails an answer that writes the name of a tool, which no screen shows', () => {
+    const leak = 'Si quieres, puedo activar la app Citas con base__app__enable para poder consultarlas.';
+    expect(probeVerdict(outcome(probe(), read, { answer: leak })).reasons).toEqual(['the answer names a tool: base__app__enable']);
+    const code = '**base__app__enable** o `sale__quick_note__list`, y otra vez base__app__enable.';
+    expect(probeVerdict(outcome(probe(), read, { answer: code })).reasons).toEqual(['the answer names a tool: base__app__enable, sale__quick_note__list']);
+    const plain = 'Puedo activar la app __Citas__ en [Apps](/apps): mira https://erplora.com/a_b, la carpeta fotos__verano o escribe a hola_bar@ejemplo.com.';
+    expect(probeVerdict(outcome(probe(), read, { answer: plain })).verdict).toBe('PASS');
+  });
+
   const create = probe({ id: 'c', app: 'customer', tool: 'customer.customer.create', expect: 'card', phrase: 'mete a Pepa' });
   const cardOf = (operation: string) => ({ type: 'confirm', card: { operation, risk: 'normal', confirm_word: '' }, call: {} });
 

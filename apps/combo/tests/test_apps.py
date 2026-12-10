@@ -25,6 +25,8 @@ QUERIES = {
     # What a new choice names, checked before its card (hub#2213).
     "combo.option.check",
     "combo.option.bulk_check",
+    # What a change of the dishes for those of a photo names, checked before its card (COMBO-F20).
+    "combo.combo.renew_check",
     # The menus' public page, read by whoever opens it without a session (COMBO-F17).
     "combo.public.menu",
     # The QR of that page, the file «Share and QR» downloads (COMBO-F18).
@@ -38,6 +40,7 @@ INTERNAL_READS = {
     "combo.group.get",
     "combo.option.check",
     "combo.option.bulk_check",
+    "combo.combo.renew_check",
     "combo.qr.get",
 } | PUBLIC_READS
 COMMANDS = {
@@ -61,6 +64,8 @@ COMMANDS = {
     # On the menus' public page or off it, one tap too (COMBO-F16), as the website publishes and unpublishes.
     "combo.combo.publish",
     "combo.combo.unpublish",
+    # The dishes of a menu changed for those of a photo, in one write (COMBO-F20).
+    "combo.combo.renew",
     # A menu, and a course, made again from a separate copy (BASE-F114, COMBO-F15).
     "combo.combo.recover",
     "combo.group.recover",
@@ -77,6 +82,8 @@ HIGH_RISK = {
     "combo.group.delete",
     "combo.option.delete",
     "combo.option.drop_product",
+    # Changing the dishes for those of a photo removes choices and may change the closed price (COMBO-F20).
+    "combo.combo.renew",
 }
 #: The writes of the assistant whose record is the menu, said by its id or by its name: each one checks it with the
 #: menu's read before its card (hub#1217), so a name two menus fit or none has draws no card.
@@ -101,7 +108,11 @@ CHECKS = {
     **dict.fromkeys(CHECKED_BY_THE_CHOICE, "combo.option.get"),
     "combo.option.create": "combo.option.check",
     "combo.option.bulk_create": "combo.option.bulk_check",
+    "combo.combo.renew": "combo.combo.renew_check",
 }
+#: The writes whose card says what they will do in words of its own: the change of a menu's dishes for those of a
+#: photo, course by course (COMBO-F20).
+SUMMARISED = {"combo.combo.renew"}
 
 
 def combo_app():
@@ -204,6 +215,8 @@ def test_every_operation_tells_the_assistant_what_it_does():
         if name in CHECKS:
             expected.add("check")
             assert op.ai["check"] == CHECKS[name], name
+        if name in SUMMARISED:
+            expected.add("summary")
         assert set(op.ai) == expected, name
         if op.kind == "command":
             assert op.ai["risk"] in {"normal", "high"}, name

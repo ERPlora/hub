@@ -281,7 +281,6 @@
         "active": "Activa",
         "default": "Predet."
       },
-      "defaultFormat": "PREFIJO-AAAA-NNNNNN",
       "entity": {
         "one": "serie",
         "many": "series"
