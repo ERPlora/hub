@@ -2,7 +2,7 @@
 // These lay the page's tables out as a screen does, so a page test sees which columns stay in the table and which
 // wait under the row.
 import { clearLayout, layOutBox } from '@erplora/ui/testing/data-table';
-import { onTestFinished } from 'vitest';
+import { onTestFinished, vi } from 'vitest';
 
 /** The box a 390 px phone leaves a page's list: the page's 16 px padding on each side and the table's 1 px border. */
 export const PHONE_BOX_PX = 356;
@@ -19,4 +19,13 @@ export function layOutPhone(): void {
 export function layOutTables(px: number): void {
   layOutBox(px, window.innerWidth);
   onTestFinished(clearLayout);
+}
+
+/** Every text in this test measures 8px a character, so a DataTable sees how wide each word of its cells is and keeps
+ *  room for it. Undone when the test ends. */
+export function measureWords(): void {
+  const words = vi.spyOn(Range.prototype, 'getClientRects').mockImplementation(function (this: Range) {
+    return [{ width: this.toString().length * 8 }] as unknown as DOMRectList;
+  });
+  onTestFinished(() => words.mockRestore());
 }

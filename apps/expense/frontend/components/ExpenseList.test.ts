@@ -3,7 +3,7 @@ import { columnHeaders, openRow, resize } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { layOutPhone, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
+import { layOutPhone, measureWords, PHONE_BOX_PX } from '../../../../frontend/testing/table-box';
 import { expenseDetail, expensePage, expenseRow } from '../__tests__/fixtures';
 import { ACCOUNTANT, errorFrame, flush, mountExpense, subId } from '../__tests__/mount-expense';
 import ExpenseList from './ExpenseList.vue';
@@ -68,6 +68,15 @@ describe('ExpenseList', () => {
     expect(Object.keys(await openRow(s.wrapper, expenseRow().id))).toEqual(['Register', 'Number', 'Date', 'Base', 'VAT', 'Status', 'Paid']);
     await resize(PHONE_BOX_PX + 120);
     expect(columnHeaders(s.wrapper), 'one column more: the status').toEqual(['Supplier', 'Total', 'Status']);
+  });
+
+  it('on a phone keeps the total beside a name of one long word, as a document still named by its file', async () => {
+    layOutPhone();
+    measureWords();
+    const s = await setup();
+    const file = 'IMG_20261209_204133_ticket.jpg';
+    await showRows(s, [expenseRow(), expenseRow({ id: 'e2', supplier_name: '', title: file, file_name: file })]);
+    expect(columnHeaders(s.wrapper)).toEqual(['Supplier', 'Total']);
   });
 
   it('opens a row and marks an unpaid expense as paid', async () => {

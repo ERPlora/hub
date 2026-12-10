@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { type Component, h } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 
+import { layOutPhone, measureWords } from '../../../../frontend/testing/table-box';
 import { BANK_OWNER, flush, memoryRouter, mountExpense, OWNER } from '../__tests__/mount-expense';
 import { readExpensePeriod } from '../lib/expensePeriod';
 import type { BankCharge } from '../operations/bank';
@@ -37,6 +38,14 @@ async function setup(path = '/expense/bank', session = BANK_OWNER) {
 }
 
 describe('BankChargeList', () => {
+  it('on a phone keeps the amount beside a concept with a long word, as a bank reference', async () => {
+    layOutPhone();
+    measureWords();
+    const s = await setup();
+    await s.result('expense.charge.list', page([charge(), charge({ id: 'c4', description: 'TRANSF/SEPA/ES1200491500051234567892 ALQUILER' })]));
+    expect(columnHeaders(s.wrapper)).toEqual(['Description', 'Amount']);
+  });
+
   it('opens on the charges without invoice, newest first, with their columns', async () => {
     const s = await setup();
     expect(s.params('expense.charge.list')).toEqual([{ status: 'missing', sort: 'date', dir: 'desc', limit: 50, offset: 0 }]);
