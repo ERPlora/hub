@@ -89,6 +89,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await expect(testid(page, 'apps-counter')).toBeVisible();
 
       // BASE-F23 — its switch turned off asks with its name; confirmed, Tasks leaves «My apps» and the menu.
+      await search(page, 'Tasks'); // a list keeps its search in its address: `/apps` opened again is the whole list
       await flipApp(page, 'task');
       const confirm = page.locator('.ep-confirm-dialog').last();
       await expect(confirm).toContainText('Turn off Tasks?');
