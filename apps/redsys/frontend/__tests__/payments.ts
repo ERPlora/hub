@@ -70,8 +70,9 @@ export const DETAIL: PaymentOut = {
 export const RECEIPT: ReceiptOut = {
   id: 'p1',
   duplicate: false,
-  sale: saleOut(),
+  sale: saleOut({ receipt_code: '20261014-0007-K7Q2M9XD3FPA' }),
   letterhead: LETTERHEAD,
+  settings: { receipt_footer: 'Thank you for coming!' },
   record: { qr_svg: 'data:image/svg+xml;base64,PHN2Zy8+', qr_url: 'https://prewww2.aeat.es/x', csv: 'A-CSV' },
 };
 
