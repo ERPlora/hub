@@ -2,6 +2,8 @@
 // the template's retail category («Productos de venta», "Retail products") read whole in the category strip, and when
 // the strip does not fit, its hidden end fades from the first paint, before anything moves it (hub#2409). Captures
 // `HUB-2409-<language>-<width>`. The categories this file creates are deleted after it.
+// What reads whole is measured as on every screen (text-cut.ts), in one font: the box of a line is not where its
+// letters are, and the system font of each machine overflows the strip's tight lines by a different amount.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { turnOn } from './app-commands';
@@ -11,6 +13,7 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { asOwnerAtTheTill, restoreDrawer, tillIn } from './sale-helpers';
+import { cutTexts, measureInOneFont } from './text-cut';
 
 const SIZES = [
   { width: 375, height: 667 },
@@ -46,6 +49,7 @@ test.afterAll(() => {
 /** The till freshly opened at `size`, in `language`, with the retail categories in its strip. */
 async function tillAt(browser: Browser, language: string, size: { width: number; height: number }): Promise<Page> {
   const context = await browser.newContext({ baseURL: A, viewport: size, locale: language });
+  await measureInOneFont(context);
   const page = await context.newPage();
   await tillIn(page, context, language);
   await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${language}`));
@@ -54,17 +58,17 @@ async function tillAt(browser: Browser, language: string, size: { width: number;
   return page;
 }
 
-/** The strip as painted, untouched: the names that do not read whole, whether it hides categories and whether it fades. */
-function strip(page: Page): Promise<{ cut: string[]; hides: boolean; fades: boolean }> {
+/** The texts of the strip on view that a person cannot read whole. */
+const cutInStrip = (page: Page) => cutTexts(page, '', '.ion-page:not(.ion-page-hidden) .pos-cats');
+
+/** The strip as painted, untouched: whether it hides categories and whether it fades. */
+function strip(page: Page): Promise<{ hides: boolean; fades: boolean }> {
   return shown(page)
     .locator('.pos-cats')
     .evaluate((el) => {
       const style = getComputedStyle(el);
       const mask = style.getPropertyValue('mask-image') || style.getPropertyValue('-webkit-mask-image') || 'none';
-      const cut = [...el.querySelectorAll<HTMLElement>('.pos-cat__name')]
-        .filter((name) => name.scrollWidth > name.clientWidth + 1 || name.scrollHeight > name.clientHeight + 1)
-        .map((name) => name.textContent?.trim() ?? '');
-      return { cut, hides: el.scrollWidth - el.clientWidth > 1, fades: mask !== 'none' };
+      return { hides: el.scrollWidth - el.clientWidth > 1, fades: mask !== 'none' };
     });
 }
 
@@ -88,7 +92,7 @@ for (const language of LANGUAGES) {
     for (const size of SIZES) {
       const page = await tillAt(browser, language, size);
       const where = `${language} at ${size.width}×${size.height}`;
-      await softly.poll(async () => (await strip(page)).cut, { message: `${where}: names cut` }).toEqual([]);
+      await softly.poll(() => cutInStrip(page), { message: `${where}: names cut` }).toEqual([]);
       await fadeTellsWhatHides(page, where);
       // Four categories never fit beside the check: the fade is not only right when nothing is hidden.
       if (size.width === 1280) expect((await strip(page)).hides, where).toBe(true);
