@@ -27,7 +27,8 @@ const NOW = 1_000_000;
 
 /** A stream of `ops`, every one of them answered unless the spec says how many were. */
 function stream(ops: string[], ago = 5_000, answers = ops.length): LiveStream {
-  return { at: NOW - ago, ops, answered: new Set(ops.slice(0, answers)) };
+  const answered = ops.slice(0, answers);
+  return { at: NOW - ago, subs: ops.map((op) => ({ id: op, op, params: {} })), ops, answered: new Set(answered), answers: answered };
 }
 
 /** The address of a stream with the subscriptions as `encodeSubscriptions` of `@erplora/ui` writes them: each id, its op. */
@@ -54,7 +55,17 @@ function fakeDevtools() {
   return {
     page,
     send,
-    open: (requestId: string, url: string) => emit('Network.requestWillBeSent', { requestId, request: { url } }),
+    open: (requestId: string, url: string) => emit('Network.requestWillBeSent', { requestId, request: { url, method: 'GET' } }),
+    /** The SDK changes the open stream: it adds `add` (an op each, as its id) and removes `remove`. */
+    change: (requestId: string, add: string[], remove: string[] = []) =>
+      emit('Network.requestWillBeSent', {
+        requestId,
+        request: {
+          url: 'http://a.localhost:8000/api/live',
+          method: 'POST',
+          postData: JSON.stringify({ token: 'f'.repeat(32), add: add.map((op) => ({ id: op, op, params: {} })), remove }),
+        },
+      }),
     answer: (requestId: string) => emit('Network.responseReceived', { requestId }),
     data: (requestId: string, text: string) => emit('Network.dataReceived', { requestId, data: base64(text) }),
     /** Whatever the session handed over has been read. */
@@ -82,7 +93,13 @@ describe('liveStreamsPending', () => {
   it('holds on for the quiet after the reopening without the screen left', () => {
     const streams = [stream([HOME, TABLES], 9_000), stream([HOME], 10)];
 
-    expect(liveStreamsPending(streams, [TABLES], NOW)).toEqual(['the last /api/live opened 10 ms ago']);
+    expect(liveStreamsPending(streams, [TABLES], NOW)).toEqual(['the last /api/live opened or changed 10 ms ago']);
+  });
+
+  it('counts as answered only what the last stream carries now', () => {
+    const changed = { ...stream([HOME, ZONES], 5_000, 1), answered: new Set([HOME, TABLES]) };
+
+    expect(liveStreamsPending([changed], [], NOW)).toEqual(['the last /api/live answered 1 of its 2 subscriptions']);
   });
 
   // hub#814 too: a change made during the opening pass reaches the screen in that pass, not through its events.
@@ -104,11 +121,11 @@ describe('liveStreamsPending', () => {
 
 describe('liveStreamsSettled', () => {
   it('returns at once when nothing is pending', async () => {
-    await expect(liveStreamsSettled([{ at: 0, ops: [HOME], answered: new Set([HOME]) }])).resolves.toBeUndefined();
+    await expect(liveStreamsSettled([stream([HOME], NOW)])).resolves.toBeUndefined();
   });
 
   it('fails naming what it waited for', async () => {
-    const streams: LiveStream[] = [{ at: Date.now(), ops: [HOME, TABLES], answered: new Set([HOME, TABLES]) }];
+    const streams: LiveStream[] = [{ ...stream([HOME, TABLES]), at: Date.now() }];
 
     await expect(liveStreamsSettled(streams, [TABLES], { timeout: 50 })).rejects.toThrow(`still carries ${TABLES}`);
   });
@@ -125,6 +142,35 @@ describe('watchLiveStreams', () => {
     browser.open('4', liveUrl([HOME]));
 
     expect(streams.map(({ ops }) => ops)).toEqual([[HOME, TABLES], [HOME]]);
+  });
+
+  it('changes the stream the page has open when it changes its subscriptions, without noting another', async () => {
+    const browser = fakeDevtools();
+    const streams = await watchLiveStreams(browser.page);
+
+    browser.open('1', liveUrl([HOME, TABLES]));
+    const opened = streams[0].at;
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    browser.change('2', [ZONES], [TABLES]);
+
+    expect(streams.map(({ ops }) => ops)).toEqual([[HOME, ZONES]]);
+    expect(streams[0].at).toBeGreaterThan(opened);
+  });
+
+  it('notes the answers to what a change added on the stream it changed', async () => {
+    const browser = fakeDevtools();
+    const streams = await watchLiveStreams(browser.page);
+
+    browser.open('1', liveUrl([HOME]));
+    browser.answer('1');
+    await browser.read();
+    browser.change('2', [TABLES]);
+    browser.data('1', result(TABLES));
+    await browser.read();
+
+    expect([...streams[0].answered]).toEqual([TABLES]);
+    expect(streams[0].answers).toEqual([TABLES]);
+    expect(liveStreamsPending(streams, [], Date.now() + QUIET_MS + 1)).toEqual(['the last /api/live answered 1 of its 2 subscriptions']);
   });
 
   it('takes an address without subscriptions as a stream of nothing', async () => {
@@ -151,6 +197,9 @@ describe('watchLiveStreams', () => {
     await browser.read();
 
     expect(streams.map(({ answered }) => [...answered])).toEqual([[HOME, TABLES], []]);
+    browser.data('1', result(HOME));
+    await browser.read();
+    expect(streams[0].answers, 'every answer, in the order it came, a second one too').toEqual([HOME, TABLES, HOME]);
   });
 
   it('reads what arrived before it asked for the stream first, and a frame split across chunks', async () => {
@@ -195,11 +244,15 @@ function fakePage() {
       listeners.set(event, [...(listeners.get(event) ?? []), listener]);
     },
   } as unknown as Page;
-  const emit = (event: string, url: string, errorText?: string) => {
-    const request = { url: () => url, failure: () => (errorText ? { errorText } : null) };
+  const emit = (event: string, url: string, { errorText, method = 'GET' }: { errorText?: string; method?: string } = {}) => {
+    const request = { url: () => url, method: () => method, failure: () => (errorText ? { errorText } : null) };
     for (const listener of listeners.get(event) ?? []) listener(request as never);
   };
-  return { page, send: (url: string) => emit('request', url), lose: (url: string, errorText: string) => emit('requestfailed', url, errorText) };
+  return {
+    page,
+    send: (url: string, method?: string) => emit('request', url, { method }),
+    lose: (url: string, errorText: string) => emit('requestfailed', url, { errorText }),
+  };
 }
 
 describe('countLiveOpens', () => {
@@ -211,6 +264,7 @@ describe('countLiveOpens', () => {
     browser.send('http://a.localhost:8000/api/home/widgets');
     browser.send('http://a.localhost:8000/static/spa/api/live.ts');
     browser.send(liveUrl([HOME, TABLES]));
+    browser.send('http://a.localhost:8000/api/live', 'POST');
 
     expect(opened).toEqual([liveUrl([HOME]), liveUrl([HOME, TABLES])]);
   });

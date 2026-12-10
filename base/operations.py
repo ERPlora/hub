@@ -22,7 +22,9 @@ and says with :func:`allow_idle_wait` that its transaction waits for an answer f
 import dataclasses
 import ipaddress
 import uuid
-from contextlib import AbstractContextManager, nullcontext
+from collections.abc import Iterator
+from contextlib import AbstractContextManager, contextmanager, nullcontext
+from contextvars import ContextVar
 from typing import Any
 
 import pydantic
@@ -302,17 +304,33 @@ class HubContextBuilder:
                 # Not its own (an alarm on the request's side) or unreachable now: the stream ends and reconnects.
                 refusal = registry.unavailable()
                 raise HostClosed(refusal.message, code=refusal.code, status=refusal.status) from None
-        return use_hub(hub)
+        return _entered(hub, ctx.scope.key)
 
     def refresh(self, ctx: OperationContext) -> OperationContext:
         """Re-read the session, the registry, the user and its Membership, so a session that ended
         (``/internal/sessions/revoke``, a logout: ``SessionEnded``), a revocation, or a hub that stopped serving the
-        app (suspended, gone, being prepared: ``HostClosed``), reaches the next live re-run."""
+        app (suspended, gone, being prepared: ``HostClosed``), reaches the next live re-run. Inside the :meth:`enter`
+        of the same business the registry was read a moment ago, and is not read again."""
         if ctx.actor is None:
             return ctx
         if _session_ended(ctx.request):
             raise SessionEnded(gettext("Your session ended: sign in again."), code="base.session_ended")
-        refusal = registry.refusal(registry.hub_by_slug(ctx.scope.key))
-        if refusal is not None:
-            raise HostClosed(refusal.message, code=refusal.code, status=refusal.status)
+        if _entered_business.get() != ctx.scope.key:
+            refusal = registry.refusal(registry.hub_by_slug(ctx.scope.key))
+            if refusal is not None:
+                raise HostClosed(refusal.message, code=refusal.code, status=refusal.status)
         return dataclasses.replace(ctx, permissions=access_for(reload_user(ctx.actor), ctx.scope))
+
+
+#: The business whose registry row :meth:`HubContextBuilder.enter` read for what runs inside it (a live batch).
+_entered_business: ContextVar[str | None] = ContextVar("entered_business", default=None)
+
+
+@contextmanager
+def _entered(hub, key: str) -> Iterator[None]:
+    token = _entered_business.set(key)
+    try:
+        with use_hub(hub):
+            yield
+    finally:
+        _entered_business.reset(token)

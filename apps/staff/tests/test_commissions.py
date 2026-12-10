@@ -14,11 +14,12 @@ import pytest
 from django.test import Client, RequestFactory
 from live.assistant.running import run_tool
 from live.errors import PermissionDenied
-from live.executor import Stream, Subscription, executor
+from live.executor import Stream, Subscription
 from live.operations import get
 
 from base import assistant
 from base.operations import HubContextBuilder
+from base.tests.live_frames import live_frame
 
 from .conftest import HOST, HUB_DB, charge, ctx_for, make_member
 
@@ -110,9 +111,7 @@ def test_a_caller_that_is_not_a_person_reads_every_line_its_permission_opens(tea
     assert lines(asked({"staff.view"}, "flow:7")) == [ANA, BEA]
 
 
-def test_the_live_report_gives_an_employee_her_line_and_the_manager_the_teams(team, monkeypatch):
-    # The executor's own run of one subscription, as an open stream does it; the test's transaction must stay open.
-    monkeypatch.setattr("live.executor.close_old_connections", lambda: None)
+def test_the_live_report_gives_an_employee_her_line_and_the_manager_the_teams(team):
 
     def followed(user) -> list[tuple]:
         request = RequestFactory().get("/api/live", HTTP_HOST=HOST)
@@ -120,7 +119,7 @@ def test_the_live_report_gives_an_employee_her_line_and_the_manager_the_teams(te
         stream = Stream(HubContextBuilder().from_request(request))
         op = get(REPORT)
         sub = Subscription(id="commissions", op=op, params=op.input.model_validate({}))
-        frame = executor._run_one(stream, sub).decode()
+        frame = live_frame(stream, sub)
         return lines(json.loads(frame.split("data: ", 1)[1])["data"])
 
     assert followed(team["ana"]) == [ANA]

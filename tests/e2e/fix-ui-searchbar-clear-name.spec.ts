@@ -12,7 +12,7 @@ import { shown } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
 import { listReady } from './demo-items';
-import { decodeSubs } from './live-streams';
+import { asksFor } from './live-subscriptions';
 
 const KEY = 'FIX-UI-SEARCHBAR-CLEAR-BUTTON-SAYS-RESET';
 const VIEWPORTS = [
@@ -21,7 +21,6 @@ const VIEWPORTS = [
   { label: '1440', width: 1440, height: 900 },
 ] as const;
 type Language = 'es' | 'en';
-type Sub = { op: string; params: Record<string, unknown> };
 const CLEAR: Record<Language, string> = { es: 'Borrar búsqueda', en: 'Clear search' };
 
 /** Opens `path` of hub `a` in `language` (the Hub's language cookie, as the sign-in sets it). */
@@ -56,8 +55,7 @@ for (const viewport of VIEWPORTS) {
         const table = shown(page).locator('[data-testid=demo-items-search]');
         // The list as the search leaves it (the server's, after the box's debounce), for the capture.
         const searched = page.waitForRequest((req) =>
-          req.url().includes('/api/live') &&
-          (decodeSubs(req.url()) as Sub[]).some((s) => s.op === 'demo.item.list' && s.params.search === 'zz'),
+          asksFor(req, (sub) => sub.op === 'demo.item.list' && sub.params.search === 'zz'),
         );
         const clear = await typeAndCheckClear(table, language, 'zz');
         await searched;

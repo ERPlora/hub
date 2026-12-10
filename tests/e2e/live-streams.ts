@@ -2,19 +2,28 @@
 // A new `/api/live` brings every result again, so what changes on a screen without one came over the stream already
 // open, re-run by its events: that is what a spec proves by counting the streams of its page. It may only start counting
 // once that stream is really the open one, and it can tell from what the browser sees, instead of hoping a pause was
-// enough. The browser's DevTools read the stream as it arrives, with the page untouched.
+// enough. The browser's DevTools read the stream as it arrives, with the page untouched. A page changes the
+// subscriptions of the open stream with a POST (live-subscriptions.ts): that changes the stream, it opens no other.
 import { type Browser, type BrowserContext, expect, type Page } from '@playwright/test';
 
+import { afterAsk, isLiveStream, type LiveAsk, liveAskOf, type LiveSub } from './live-subscriptions';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { createSseParser, type SseParser } from '../../packages/ui/src/sdk/sse-parser';
 
-/** A `/api/live` the page opened: when, the operations it carries and the subscriptions the Hub has answered so far. */
+/** A `/api/live` the page opened: when it opened or last changed, what it carries now and what the Hub has answered on it. */
 export interface LiveStream {
   at: number;
+  subs: LiveSub[];
   ops: string[];
+  /** The subscriptions answered on it, by id: a result or an error. */
   answered: Set<string>;
+  /** The id of every answer it brought, in the order it came: a query answered twice is there twice. */
+  answers: string[];
 }
+
+/** Whether the Hub has answered on `stream` every subscription it carries now. */
+export const answeredAll = (stream: LiveStream): boolean => stream.subs.every((sub) => stream.answered.has(sub.id));
 
 /** The quiet that says the screen has declared every subscription, in ms. It says nothing about a screen left behind. */
 export const QUIET_MS = 1_000;
@@ -34,8 +43,15 @@ export async function watchLiveStreams(page: Page): Promise<LiveStream[]> {
   const reading = new Map<string, { parser: SseParser; read: Promise<void> }>();
   const devtools = await page.context().newCDPSession(page);
   devtools.on('Network.requestWillBeSent', ({ requestId, request }) => {
-    if (new URL(request.url).pathname !== '/api/live') return;
-    const stream: LiveStream = { at: Date.now(), ops: operationsOf(request.url), answered: new Set() };
+    const ask = liveAskOf(request.url, request.method, request.postData);
+    if (!ask) return;
+    if (!ask.opens) {
+      const open = streams.at(-1);
+      if (open) changed(open, ask);
+      return;
+    }
+    const stream: LiveStream = { at: Date.now(), subs: [], ops: [], answered: new Set(), answers: [] };
+    changed(stream, ask);
     streams.push(stream);
     reading.set(requestId, { parser: createSseParser(answerOf(stream)), read: Promise.resolve() });
   });
@@ -57,8 +73,13 @@ export async function watchLiveStreams(page: Page): Promise<LiveStream[]> {
   return streams;
 }
 
-/** Whether `url` opens the live stream. */
-export const isLiveStream = (url: string): boolean => new URL(url).pathname === '/api/live';
+/** `stream` as `ask` leaves it, from now. */
+function changed(stream: LiveStream, ask: LiveAsk): void {
+  stream.subs = afterAsk(stream.subs, ask);
+  stream.ops = stream.subs.map((sub) => sub.op);
+  stream.at = Date.now();
+}
+
 
 /**
  * Every `/api/live` the page opens from now on, and why the browser cut each one that failed. A stream dropped as the
@@ -93,19 +114,14 @@ export async function spanishOwner(
   return { context, page, streams };
 }
 
-function operationsOf(url: string): string[] {
-  return decodeSubs(url).flatMap((subscription) => {
-    const op = (subscription as { op?: unknown } | null)?.op;
-    return typeof op === 'string' ? [op] : [];
-  });
-}
-
 /** Notes on `stream` the subscription each frame answers: its `result` or its `error`, the two that carry an id. */
 function answerOf(stream: LiveStream): Parameters<typeof createSseParser>[0] {
   return (frame) => {
     if (frame.type !== 'event' || (frame.event !== 'result' && frame.event !== 'error')) return;
     const { id } = JSON.parse(frame.data) as { id?: string };
-    if (id) stream.answered.add(id);
+    if (!id) return;
+    stream.answered.add(id);
+    stream.answers.push(id);
   };
 }
 
@@ -126,11 +142,12 @@ export function liveStreamsPending(streams: LiveStream[], left: string[] = [], n
     if (last.ops.includes(op)) return [`the last /api/live still carries ${op}`];
     return streams.some((stream) => stream.ops.includes(op)) ? [] : [`no /api/live ever carried ${op}`];
   });
-  if (last.answered.size < last.ops.length) {
-    pending.push(`the last /api/live answered ${last.answered.size} of its ${last.ops.length} subscriptions`);
+  if (!answeredAll(last)) {
+    const answered = last.subs.filter((sub) => last.answered.has(sub.id)).length;
+    pending.push(`the last /api/live answered ${answered} of its ${last.subs.length} subscriptions`);
   }
   const age = now - last.at;
-  if (age <= QUIET_MS) pending.push(`the last /api/live opened ${age} ms ago`);
+  if (age <= QUIET_MS) pending.push(`the last /api/live opened or changed ${age} ms ago`);
   return pending;
 }
 
@@ -141,16 +158,4 @@ export async function liveStreamsSettled(
   { timeout = SETTLE_TIMEOUT_MS } = {},
 ): Promise<void> {
   await expect.poll(() => liveStreamsPending(streams, left), { timeout }).toEqual([]);
-}
-
-/** Decodes the `s=` of a `/api/live` URL (base64url JSON) into its subscriptions. */
-export function decodeSubs(url: string): unknown[] {
-  const s = new URL(url).searchParams.get('s') ?? '';
-  const json = Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
-  try {
-    const value: unknown = JSON.parse(json);
-    return Array.isArray(value) ? value : [value];
-  } catch {
-    return [json];
-  }
 }

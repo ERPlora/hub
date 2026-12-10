@@ -7,14 +7,12 @@ import { expect, type Page, type Request } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
 import { downloadFrom, LIST_FILES, type ListFormat } from './list-tools-helpers';
+import { asksFor } from './live-subscriptions';
 import { testid } from './page-on-view';
 
 /** A request of the live stream that reads a list searched for `words`: the search has reached the list's query. */
 function readsSearched(request: Request, words: string): boolean {
-  const url = new URL(request.url());
-  if (url.pathname !== '/api/live') return false;
-  const subscriptions = JSON.parse(Buffer.from(url.searchParams.get('s') ?? '', 'base64url').toString('utf8') || '[]') as { params?: { search?: unknown } }[];
-  return subscriptions.some((subscription) => subscription.params?.search === words);
+  return asksFor(request, (subscription) => subscription.params.search === words);
 }
 
 /** The table `table` searched for `words`, once the list reads that search, until it shows `rows` rows: a list that

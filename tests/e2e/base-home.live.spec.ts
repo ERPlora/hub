@@ -6,13 +6,14 @@ import { hostPage } from './login';
 import { A } from './stack';
 import { VIEWPORTS } from './base-home-helpers';
 import { boardValue } from './home-helpers';
-import { countLiveOpens, isLiveStream } from './live-streams';
+import { countLiveOpens } from './live-streams';
+import { trackLiveSubscriptions } from './live-subscriptions';
 
 /** The demo's panel «Open items», whose figure only comes through a stream that carries the panel. */
 const OPEN_ITEMS = 'demo.open_items';
 
-// The shell carries the person's panels (`widget-list`), so one stream carries the board and its panels' data: the
-// board never reopens it for them (`net::ERR_ABORTED`, every query run twice).
+// The shell carries the person's panels (`widget-list`), so one stream carries the board and its panels' data: what
+// mounts later is added to that stream, never opened again for it (`net::ERR_ABORTED`, every query run twice).
 for (const [label, viewport] of Object.entries(VIEWPORTS)) {
   test(`BASE-F06 BASE-F08 — the Home opens one live stream, with its panels' data in it, at ${label}`, async ({ browser }) => {
     const { context, page } = await hostPage(browser, A, { viewport, next: '/' });
@@ -33,12 +34,6 @@ async function panelOnOneStream(page: Page, cut: string[], opened: unknown[]): P
   expect(opened).toHaveLength(1);
 }
 
-/** The operations an `/api/live` address subscribes to (`?s=`, base64url JSON: `encodeSubscriptions` of @erplora/ui). */
-function liveOps(url: string): string[] {
-  const list = new URL(url).searchParams.get('s') ?? '';
-  return (JSON.parse(Buffer.from(list, 'base64url').toString()) as { op: string }[]).map((subscription) => subscription.op);
-}
-
 /** base's three pieces of the chrome (frontend/main.ts `CHROME`), by their module: the source in dev, the chunk in a build. */
 const CHROME_PIECE = /\/(TopbarChrome|SidebarFooter|BackgroundChrome)[.-]/;
 
@@ -47,8 +42,8 @@ const CHROME_PIECE = /\/(TopbarChrome|SidebarFooter|BackgroundChrome)[.-]/;
 const PANEL_PIECE = /\/(RevenuePanel|ExpensePanel)[.-]/;
 
 /** The Home loaded with each module `late` names arriving a second late, whatever the machine's load: the stream opens
- *  once, with `ops` in it, never cut and opened again for them. The page that signed in is left first: its own stream is
- *  not counted. */
+ *  once and follows `ops` too, added to it when they mount, never cut and opened again for them. The page that signed
+ *  in is left first: its own stream is not counted. */
 async function oneStreamWhenLate(browser: Browser, viewport: ViewportSize, late: RegExp, ops: string[]): Promise<void> {
   const { context, page } = await hostPage(browser, A, { viewport, next: '/' });
   await page.goto('about:blank');
@@ -60,10 +55,10 @@ async function oneStreamWhenLate(browser: Browser, viewport: ViewportSize, late:
     },
   );
   const { opened, cut } = countLiveOpens(page);
-  // Their queries only come in a stream opened once those modules mounted: by then any reopening has happened.
-  const withThem = page.waitForRequest((request) => isLiveStream(request.url()) && ops.every((op) => liveOps(request.url()).includes(op)));
+  const followed = trackLiveSubscriptions(page);
   await page.goto(`${A}/`);
-  await withThem;
+  // Their queries only come once those modules mounted: by then any reopening would have happened.
+  await expect.poll(() => ops.filter((op) => !followed.current().some((sub) => sub.op === op))).toEqual([]);
   await panelOnOneStream(page, cut, opened);
   await context.close();
 }

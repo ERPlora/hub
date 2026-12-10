@@ -1,5 +1,5 @@
 // The demo list as the WORKBOOK specifies it (DEMO-F05, «Elementos»): the status filter, behind the
-// table's funnel, is the server's (the live subscription is reopened with `status`, never filtered in
+// table's funnel, is the server's (the live subscription changes to one with `status`, never filtered in
 // the browser), the «Updated» column paints exactly what the shared formatter of @erplora/ui gives,
 // and the figures «Open», «Done» and «Lines» follow a write made elsewhere in under a second,
 // without reloading.
@@ -13,20 +13,10 @@ import { A } from './stack';
 import { formatDateTime } from '../../packages/ui/src/components/format/dateTime';
 import { type Figures, figuresAt, shownFigures, watchFigures } from './demo-figures';
 import { createItem, listReady, rowNames, rowOf } from './demo-items';
-import { decodeSubs } from './live-streams';
+import { trackLiveSubscriptions } from './live-subscriptions';
 
-type Sub = { op: string; params: Record<string, unknown> };
-
-/** Every `/api/live` the page opens, with its subscriptions decoded. */
-function trackSubscriptions(page: Page): Sub[][] {
-  const opened: Sub[][] = [];
-  page.on('request', (req) => {
-    if (req.url().includes('/api/live')) opened.push(decodeSubs(req.url()) as Sub[]);
-  });
-  return opened;
-}
-
-const listParams = (opened: Sub[][]) => opened.at(-1)?.find((s) => s.op === 'demo.item.list')?.params;
+/** The params the page follows the demo list with now: the stream it opened, and every change of it since. */
+const listParams = (tracked: ReturnType<typeof trackLiveSubscriptions>) => tracked.params('demo.item.list');
 
 const rows = (page: Page) => shown(page).locator('[data-testid=demo-items-row]');
 
@@ -75,14 +65,14 @@ test('status filter on the server and the «Updated» column painted by the shar
   const prefix = `LF${Date.now().toString(36)}`;
   const seeded = await seed(context, prefix);
   try {
-    const opened = trackSubscriptions(page);
+    const opened = trackLiveSubscriptions(page);
     await page.goto('/demo/items');
     await listReady(page);
     await shown(page).locator('[data-testid=demo-items-search] input').fill(prefix);
     await expect.poll(() => listParams(opened)?.search).toBe(prefix);
     await expect(rows(page)).toHaveCount(4);
 
-    // «Done»: the subscription is reopened with `status: done`; only the two done items come back.
+    // «Done»: the subscription changes to one with `status: done`; only the two done items come back.
     await filterBy(page, 'Done');
     await expect.poll(() => listParams(opened)).toEqual({ search: prefix, status: 'done', sort: 'updated_at', dir: 'desc', limit: 50, offset: 0 });
     await expect.poll(() => sortedNames(page)).toEqual([...seeded.done].sort());
@@ -116,7 +106,7 @@ test('status filter on the server and the «Updated» column painted by the shar
     }
     await page.screenshot({ path: shot('list-filters--updated-column') });
 
-    record('list-filters', { subscriptions: opened.map((subs) => subs.map((s) => s.params)), doneNames, doneBadges, openNames, headers, lang, cells });
+    record('list-filters', { subscriptions: opened.sets.map((subs) => subs.map((s) => s.params)), doneNames, doneBadges, openNames, headers, lang, cells });
     expect(doneBadges).toEqual(['Done', 'Done']);
     expect(headers).toContain('Updated');
     expect(cells).toHaveLength(4);

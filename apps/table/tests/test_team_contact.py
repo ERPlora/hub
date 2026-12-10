@@ -14,7 +14,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.test import Client, RequestFactory
 from live.assistant.running import run_tool
-from live.executor import Stream, Subscription, executor
+from live.executor import Stream, Subscription
 from live.operations import get as operation
 
 from apps.flow.tests.test_api import get, post
@@ -22,6 +22,7 @@ from apps.table.models import TableSession
 from base.models import Membership
 from base.operations import HubContextBuilder
 from base.services.sessions import ensure_hub_user
+from base.tests.live_frames import live_frame
 
 from .conftest import HOST, HUB_DB, A, make_table
 
@@ -80,12 +81,11 @@ def test_the_waiter_filter_cannot_be_searched_by_their_address(seated_by_bea):
     assert [row["name"] for row in get(ana, "/table/waiters", search="bea").json()["rows"]] == [SHOWN]
 
 
-def test_nor_on_the_live_plan_or_by_the_assistant(seated_by_bea, monkeypatch):
-    monkeypatch.setattr("live.executor.close_old_connections", lambda: None)
+def test_nor_on_the_live_plan_or_by_the_assistant(seated_by_bea):
     ana, _ = signed_in("ana")
     op = operation("table.table.list")
     sub = Subscription(id="floor", op=op, params=op.input.model_validate({}))
-    frame = executor._run_one(Stream(context_of(ana)), sub).decode()
+    frame = live_frame(Stream(context_of(ana)), sub)
     live = [row["waiter_name"] for row in json.loads(frame.split("data: ", 1)[1])["data"]["rows"] if row["number"] == "4"]
     outcome = run_tool(context_of(ana), operation("table.waiter.list"), "{}")
     assert outcome.outcome == "ok", outcome.content

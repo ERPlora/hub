@@ -15,7 +15,7 @@ import { horizontalOverflow, scrolledTo, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { decodeSubs } from './live-streams';
+import { asksFor } from './live-subscriptions';
 import { addToTill, cleanSales, stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -142,13 +142,12 @@ test('TIP-F02: the «Tip» row comes with the sheet: the keypad waits for the ti
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/sale/pos');
   await addToTill(page, product);
-  // The streams that read the tips are held back, as on a slow network, until the sheet has been looked at.
+  // What asks for the tips (the stream opened with them, or the change that adds them to it) is held back, as on a slow
+  // network, until the sheet has been looked at.
   const held: Route[] = [];
   let holding = true;
   await page.route('**/api/live**', (route) =>
-    holding && (decodeSubs(route.request().url()) as { op?: string }[]).some((sub) => sub.op === 'tip.suggestion.get')
-      ? void held.push(route)
-      : route.continue(),
+    holding && asksFor(route.request(), (sub) => sub.op === 'tip.suggestion.get') ? void held.push(route) : route.continue(),
   );
   await shown(page).locator('[data-testid=pos-charge]').click();
   const sheet = page.locator('[data-testid=sale-checkout-modal]');

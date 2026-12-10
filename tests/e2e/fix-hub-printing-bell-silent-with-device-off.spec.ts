@@ -11,6 +11,7 @@
 import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
+import { isLiveStream } from './live-subscriptions';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -108,7 +109,7 @@ async function spanishOwner(browser: Browser, viewport: { width: number; height:
   page.on('load', () => loads.push(Date.now()));
   page.on('request', (request) => {
     const path = new URL(request.url()).pathname;
-    if (path === '/api/live') streams.push(Date.now());
+    if (isLiveStream(request.url())) streams.push(Date.now());
     if (path === READ_AGAIN) reads.push(Date.now());
     if (path === CARD_READ) cardReads.push(Date.now());
   });

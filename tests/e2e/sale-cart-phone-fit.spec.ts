@@ -25,7 +25,8 @@ import { shown } from './page-on-view';
 import { A } from './stack';
 import { settled, untilStill } from './still';
 import { createProduct, type Product } from './inventory-helpers';
-import { QUIET_MS, watchLiveStreams } from './live-streams';
+import { answeredAll, QUIET_MS, watchLiveStreams } from './live-streams';
+import { trackLiveSubscriptions } from './live-subscriptions';
 import { cleanTill, drawerOff, fingerOn, openTillCart, stamp, tillIn, tillIsPhone } from './sale-helpers';
 
 const KEY = 'FIX-HUB-630-CART-PHONE';
@@ -452,6 +453,7 @@ test.describe('SALE-F39: a business with Tips on that does not ask for a tip at 
     const where = 'en 360x640, no tip asked';
     const { context, page } = await tillWithALine(browser, 'en-US', 'en');
     const streams = await watchLiveStreams(page);
+    const followed = trackLiveSubscriptions(page);
     await page.setViewportSize({ width: 360, height: 640 });
     await openDrawer(page);
     await shown(page).locator('[data-testid=pos-charge]').click({ timeout: 5_000 });
@@ -460,10 +462,10 @@ test.describe('SALE-F39: a business with Tips on that does not ask for a tip at 
     // The sheet has its steps once a stream has answered them and no other has opened for a while after: a step that
     // reads what it shows has asked for it by then (on main the tips were asked, and «Loading the tips…» pushed the
     // lowest keys under «Charge» for as long as they took).
-    const stepsRead = () => streams.some((stream) => stream.ops.includes('sale.checkout.steps') && stream.answered.size === stream.ops.length);
+    const stepsRead = () => streams.some((stream) => stream.ops.includes('sale.checkout.steps') && answeredAll(stream));
     await expect.poll(() => stepsRead() && Date.now() - (streams.at(-1)?.at ?? 0) > QUIET_MS, `the steps read at ${where}`).toBe(true);
     await settled(page);
-    const tipsRead = streams.filter((stream) => stream.ops.includes('tip.suggestion.get')).length;
+    const tipsRead = followed.sets.filter((set) => set.some((sub) => sub.op === 'tip.suggestion.get')).length;
     await expect(sheet.locator('[data-testid=tip-step]'), `no «Tip» row at ${where}`).toHaveCount(0);
     await keysAboveFoot(sheet, where);
     expect(tipsRead, `the sheet does not read the tips at ${where}`).toBe(0);

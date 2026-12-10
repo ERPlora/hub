@@ -13,13 +13,14 @@ import pytest
 from django.apps import apps
 from django.test import RequestFactory
 from live.assistant.running import run_tool
-from live.executor import Stream, Subscription, executor
+from live.executor import Stream, Subscription
 from live.operations import get as operation
 
 from apps.email_inbox.models import Conversation
 from apps.flow.tests.test_api import get, post
 from base.operations import HubContextBuilder
 from base.sensitive import VIEW_CUSTOMER_CONTACT
+from base.tests.live_frames import live_frame
 
 from .conftest import HOST, HUB_DB, NOW, make_account, make_conversation, make_message
 
@@ -113,12 +114,10 @@ def test_the_assistant_gives_the_conversation_without_the_address_to_whoever_lac
     assert answer() == (MASKED, None)
 
 
-def test_the_live_list_answers_without_the_address_to_whoever_lacks_it(staff, lacking, monkeypatch):
-    # The executor's own run of one subscription, as an open stream does it; the test's transaction must stay open.
-    monkeypatch.setattr("live.executor.close_old_connections", lambda: None)
+def test_the_live_list_answers_without_the_address_to_whoever_lacks_it(staff, lacking):
     op = operation("email_inbox.conversation.list")
     sub = Subscription(id="inbox", op=op, params=op.input.model_validate({}))
-    frame = executor._run_one(Stream(context_of(staff["eva"])), sub).decode()
+    frame = live_frame(Stream(context_of(staff["eva"])), sub)
     assert told(json.loads(frame.split("data: ", 1)[1])["data"]["rows"]) == {("Ana", None), (MASKED, None)}
 
 

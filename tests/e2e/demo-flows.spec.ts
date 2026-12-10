@@ -257,19 +257,21 @@ test('DEMO-F05 with more than 100 items, every row in reach at 390, 834 and 1440
     await expect.poll(async () => (await rowNames(page))[0]).toBe(first);
   }
   /**
-   * Does `step` (a click, the end of the scroll) and waits for its answer: first the live stream reopened with its change, then the
-   * last row shown changes, or the list fails. The SDK reopens the stream 150 ms after a change, but when the stream
-   * has dropped (a loaded machine) it holds every change until its reconnection backoff ends, up to `LIVE_REOPEN_MS`:
-   * the rows' 15 s count from the reopen, never from a click the backoff held (FIX DEMO-F05, rv-332).
+   * Does `step` (a click, the end of the scroll) and waits for its answer: first the live stream took the list's new
+   * window (a change of the open stream, or the stream opened again after a drop), then the last row shown changes, or
+   * the list fails. The SDK sends a change 150 ms after it, but when the stream has dropped (a loaded machine) it holds
+   * every change until its reconnection backoff ends, up to `LIVE_REOPEN_MS`: the rows' 15 s count from then, never
+   * from a click the backoff held (FIX DEMO-F05, rv-332).
    */
   async function advance(step: () => Promise<unknown>, what: string): Promise<void> {
     const before = (await rowNames(page)).at(-1);
-    const reopened = page.waitForResponse((answer) => answer.url().includes('/api/live') && answer.status() === 200, {
-      timeout: LIVE_REOPEN_MS,
-    });
+    const reopened = page.waitForResponse(
+      (answer) => new URL(answer.url()).pathname === '/api/live' && [200, 202].includes(answer.status()),
+      { timeout: LIVE_REOPEN_MS },
+    );
     await step();
     await reopened.catch(() => {
-      throw new Error(`${what}: the live stream did not reopen with the list's new window in ${LIVE_REOPEN_MS / 1000} s`);
+      throw new Error(`${what}: the live stream did not take the list's new window in ${LIVE_REOPEN_MS / 1000} s`);
     });
     await expect
       .poll(async () => (await loadError().count()) > 0 || (await rowNames(page)).at(-1) !== before, { timeout: 15_000 })
