@@ -82,7 +82,7 @@ describe('SupplierList', () => {
     expect(s.wrapper.getComponent(FormModal).props('open')).toBe(false);
   });
 
-  it('shows the 409 supplier_exists beside the tax ID and keeps the form open', async () => {
+  it('shows the 409 supplier_exists beside the tax ID, keeps the form open and no empty notice on top', async () => {
     const s = await setup();
     await s.result('expense.supplier.list', PAGE);
     s.table().vm.$emit('rowClick', SUPPLIER);
@@ -95,6 +95,14 @@ describe('SupplierList', () => {
     const tax = s.wrapper.get('[data-testid="expense-supplier-tax-id"]');
     expect((tax.element as HTMLElement & { errorText?: string }).errorText).toBe('There is already a supplier with that tax ID.');
     expect(s.wrapper.getComponent(FormModal).props('open')).toBe(true);
+    expect(s.wrapper.getComponent(FormModal).props('error')).toEqual({
+      message: 'There is already a supplier with that tax ID.',
+      code: 'expense.supplier_exists',
+      status: 409,
+      fields: { tax_id: 'There is already a supplier with that tax ID.' },
+    });
+    const notice = s.wrapper.find('[data-testid="expense-supplier-form-error"]');
+    expect(notice.exists() ? notice.text() : 'none').not.toBe('');
   });
 
   it('marks an empty rejected name and shows its reason under that field', async () => {
