@@ -109,12 +109,18 @@ export interface ReceiptRecordOut {
   csv: string;
 }
 
+export interface ReceiptSettingsOut {
+  /** The footer the business wrote in Sales' settings. */
+  receipt_footer: string;
+}
+
 export interface ReceiptOut {
   id: string;
   /** It prints as «DUPLICATE»: once its receipt came out, never before. */
   duplicate: boolean;
   sale: SaleOut;
   letterhead: LetterheadOut;
+  settings: ReceiptSettingsOut;
   /** Its QR goes on the paper; none without VeriFactu or before it sealed the document. */
   record: ReceiptRecordOut | null;
 }

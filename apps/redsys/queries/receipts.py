@@ -1,6 +1,7 @@
 """The document of an online payment's sale, for the device to print it when no receipt printer takes it: whoever sees
-the online payments gives the customer at the till their receipt, also when the sale is not theirs. It carries the QR
-of its VeriFactu record, read as the receipt printer's paper reads it, or it is not printed at all."""
+the online payments gives the customer at the till their receipt, also when the sale is not theirs. It is the sale's
+document as Sales paints it, with its footer and its code to ask for the full invoice, and it carries the QR of its
+VeriFactu record, read as the receipt printer's paper reads it, or it is not printed at all."""
 
 from dataclasses import replace
 
@@ -52,5 +53,6 @@ def receipt(ctx: OperationContext, data: PaymentRefIn) -> dict:
         "duplicate": not payment.receipt_pending,
         "sale": sale,
         "letterhead": call(reader, "sale.letterhead.get", ref),
+        "settings": call(reader, "sale.pos_settings.get", {}),
         "record": paper_record(reader, sale),
     }
