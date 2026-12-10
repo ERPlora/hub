@@ -1,17 +1,19 @@
 // The page of an issued invoice is its A4 (INVOICE-F17, F18, F25, F26): the page the server prints for its PDF, framed
 // as it is, in the three sizes. A long invoice in three sections with its VeriFactu QR: the QR on top, every row and
 // subtotal of the PDF on the screen too, the PDF under its number, printing the device's way prints that very A4 with
-// its margins and nothing of the screen, and «Send by email» opens its window. What it makes is deleted after.
+// its margins and nothing of the screen, and «Send by email» opens its window. An employee who opens it, someone else's
+// to them, gets only «Invoice not found», never its VeriFactu receipt. What it makes is deleted after.
 // flow: INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26
 
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { A } from './stack';
-import { a4, a4PageMargin, cleanInvoices, countPrints, FLOW_VIEWPORTS, issueByHand, openDialog, openInvoice, readPdf, type ReadPdf, readyToInvoice } from './invoice-helpers';
+import { a4, a4PageMargin, cleanInvoices, countPrints, FLOW_VIEWPORTS, flowShots, issueByHand, openDialog, openInvoice, readPdf, type ReadPdf, readyToInvoice } from './invoice-helpers';
 import { printersBackOn, printersOff } from './printing-helpers';
+import { EMPLOYEE } from './saas-sign-in';
 import { stamp } from './sale-helpers';
 import { toasts } from './toast-helpers';
 import { pressBarAction } from './topbar';
@@ -75,6 +77,26 @@ for (const size of FLOW_VIEWPORTS) {
     await capture(page, `APP-INVOICE-F17-document-${size.label}`);
   });
 }
+
+test('INVOICE-F17: an employee who opens someone else’s invoice gets only «Invoice not found», never its VeriFactu receipt', async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: A });
+  const page = await context.newPage();
+  await login(page, A, '/invoice/invoices', EMPLOYEE);
+  await page.goto(`${A}/invoice/invoices/${invoice.id}`);
+
+  const notFound = shown(page).locator('[data-testid=invoice-document-load-error]');
+  await expect(notFound).toContainText('Invoice not found');
+  const receipt = await context.request.get(`${A}/api/verifactu/records/by_invoice`, { params: { invoice_id: invoice.id } });
+  expect(receipt.status()).toBe(404);
+  for (const part of ['invoice-verifactu', 'invoice-document-record-error', 'invoice-document-frame']) {
+    await expect(shown(page).locator(`[data-testid=${part}]`)).toHaveCount(0);
+  }
+  await flowShots(page, 'F17-someone-elses', async (shot) => {
+    await expect(shown(shot).locator('[data-testid=invoice-document-load-error]')).toBeVisible();
+  });
+  await saveSessionForTheSweep(context);
+  await context.close();
+});
 
 test('INVOICE-F25: «Download PDF» saves the very A4 on screen, word for word', async ({ page }) => {
   await login(page, A, '/invoice/invoices');
