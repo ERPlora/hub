@@ -4,9 +4,12 @@ list of «Number format» and the Series table do, never by the placeholders it 
 """
 
 import dataclasses
+import json
 from typing import Literal, get_origin
 
 import pytest
+from django.utils import translation
+from live import assistant as shared
 from live.operations import get, registry
 
 from apps.invoice.models import InvoiceSeries
@@ -98,6 +101,21 @@ def test_drawing_the_card_takes_no_number_and_changes_nothing():
 def test_a_write_that_will_be_refused_makes_no_number_up(name, arguments):
     """A year that is none, a series that is not there, quotes without a prefix: the card stays as it came."""
     assert said(name, arguments)["format"] == SHORT
+
+
+def test_a_series_asked_with_the_numbers_another_series_gives_is_refused_saying_which():
+    """hub#3432: confirmed, the write refuses it and the model hears which series numbers like that, in the person's
+    language, under the field to change."""
+    series()
+    ctx = dataclasses.replace(ctx_for(), language="es")
+    with translation.override("es"):
+        failure, made = shared.run(ctx, get(CREATE), {**EVENTS, "year": 2026, "prefix": "TDA"})
+    said_es = "La serie TIENDA ya numera así (TDA-2026-000001): elige otro prefijo u otro formato."
+    assert made is None
+    assert json.loads(failure.content) == {
+        "error": {"code": "invoice.series_numbers_taken", "message": said_es, "fields": {"prefix": said_es}}
+    }
+    assert not InvoiceSeries.objects.filter(code="EVENTOS").exists()
 
 
 def test_every_write_of_the_assistant_that_takes_a_number_format_says_its_number():
