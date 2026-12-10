@@ -24,6 +24,7 @@ from . import (
     public as public,
     qr as qr,
     dish_options as dish_options,
+    renewal as renewal,
     offers as offers,
     page as page,
     reads as reads,

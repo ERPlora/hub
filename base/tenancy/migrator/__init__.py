@@ -10,8 +10,7 @@
    vertical's apps and every app off (``templates``, ``ensure_template``).
    One missing is created; one whose list changed is brought up to date, never rebuilt;
 3. every hub with a database of its own that is behind the code (``is_behind``, from ``Hub.schema_apps``: a deploy
-   without migrations opens none), each on its own server, ERPlora's own first, then at most ``HUB_WORKERS`` at once:
-   ``migrate_hubs_behind``.
+   without migrations opens none), each on its own server, one at a time, ERPlora's own first: ``migrate_hubs_behind``.
 
 ``ensure_schema(hub, add=())`` is the only function that changes a hub's schema: through the hub's direct
 ``<db_name>__ddl`` alias, under the schema lock of that database (``pg_try_advisory_lock(hashtext('erplora.schema'))``:

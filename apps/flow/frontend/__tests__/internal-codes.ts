@@ -2,7 +2,7 @@
 // («task.task.create», «sale.sale.completed»), the id of a step («s4»), a name in snake case («in_progress»), the name
 // of a permission to call another system («http:https://…»), the path of a datum («input.by_customer», «secret.SHOP_TOKEN») or the values
 // of a closed list, an action's or an event's, as they are kept («low, medium, high, urgent»; in a field of a form or after
-// the words of a comparison, «high», «inbound») or a yes or a no as it is kept («true»). Each of them has its words. The tests of the screens and the browser walks of Automations share it, so a
+// the words of a comparison or of an example, «high», «inbound», «invoice») or a yes or a no as it is kept («true»). Each of them has its words. The tests of the screens and the browser walks of Automations share it, so a
 // new screen or a new line that shows one fails, whatever the site.
 
 import { readFileSync } from 'node:fs';
@@ -30,11 +30,14 @@ const YES_NO = /(?<![\p{L}\p{N}_.-])(?:true|false)(?![\p{L}\p{N}_])/gu;
 /** What of a catalog (`flow.catalog.read`) names things inside the Hub; the browser walks read it through the API. */
 export interface CatalogShape {
   actions: readonly { name: string; fields: readonly { choices: readonly string[] }[] }[];
-  events: readonly { name: string; choices?: Readonly<Record<string, readonly { value: string }[]>> }[];
+  events: readonly { name: string; choices?: Readonly<Record<string, readonly { value: string | number; label: string }[]>> }[];
 }
 
 export function catalogNames(catalog: CatalogShape): CatalogNames {
-  const listed = catalog.events.flatMap((event) => Object.values(event.choices ?? {}).map((values) => values.map((choice) => choice.value)));
+  // A value that is its own word («Bizum», and «Card» in English) is what the screen says.
+  const listed = catalog.events.flatMap((event) =>
+    Object.values(event.choices ?? {}).map((values) => values.filter((choice) => choice.value !== choice.label).map((choice) => String(choice.value))),
+  );
   return {
     operations: catalog.actions.map((action) => action.name),
     events: catalog.events.map((event) => event.name),
@@ -42,22 +45,23 @@ export function catalogNames(catalog: CatalogShape): CatalogNames {
   };
 }
 
-type Operators = { flow: { steps: { operators: Record<string, string> } } };
+type Words = { flow: { steps: { operators: Record<string, string> }; picker: { example: string } } };
 
-/** The words a comparison is said with, in every language of the screens («equal to», «uno de»), read from the app's
- *  catalogues: the browser walks run in Node, where a JSON module asks for an import attribute the SPA's build does not. */
+/** The words before a value, in every language of the screens — those of a comparison («equal to», «uno de») and of an
+ *  example («e.g.», «p. ej.») —, read from the app's catalogues: the browser walks run in Node, where a JSON module asks
+ *  for an import attribute the SPA's build does not. */
 const LOCALES = join(dirname(fileURLToPath(import.meta.url)), '..', 'locale');
-const COMPARING = ['en', 'es'].flatMap((language) => {
-  const words = JSON.parse(readFileSync(join(LOCALES, `${language}.json`), 'utf8')) as Operators;
-  return Object.values(words.flow.steps.operators);
+const BEFORE_A_VALUE = ['en', 'es'].flatMap((language) => {
+  const { steps, picker } = (JSON.parse(readFileSync(join(LOCALES, `${language}.json`), 'utf8')) as Words).flow;
+  return [...Object.values(steps.operators), picker.example.replace('{value}', '').trim()];
 });
 
 /** A value of a closed list said as it is kept right after the words of a comparison («Direction equal to inbound»,
- *  «Priority one of Alta, high»): the line that says a condition names each value by its words. */
-function comparedAsKept(text: string, kept: ReadonlySet<string>): string[] {
+ *  «Priority one of Alta, high») or of an example («Document type e.g. invoice»): the screen names each by its words. */
+function saidAsKept(text: string, kept: ReadonlySet<string>): string[] {
   const found: string[] = [];
   for (const line of text.split(/[\n;·]/)) {
-    const said = COMPARING.map((word) => line.split(` ${word} `)[1]).find((rest) => rest !== undefined);
+    const said = BEFORE_A_VALUE.map((word) => ` ${line}`.split(` ${word} `)[1]).find((rest) => rest !== undefined);
     if (said !== undefined) found.push(...said.split(',').map((value) => value.trim()).filter((value) => kept.has(value)));
   }
   return found;
@@ -84,8 +88,9 @@ export function internalCodesIn(text: string, names: CatalogNames): string[] {
     return ' ';
   });
   for (const pattern of [STEP_ID, SNAKE, CALL_GRANT, YES_NO]) for (const match of rest.matchAll(pattern)) found.push(match[0]);
-  for (const values of names.choiceLists) if (text.includes(values.join(', '))) found.push(values.join(', '));
-  found.push(...comparedAsKept(text, keptValues(names)));
+  // A list of one is a word like any other inside a sentence.
+  for (const values of names.choiceLists) if (values.length > 1 && text.includes(values.join(', '))) found.push(values.join(', '));
+  found.push(...saidAsKept(text, keptValues(names)));
   return [...new Set(found)];
 }
 

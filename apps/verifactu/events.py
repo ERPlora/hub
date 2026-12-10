@@ -12,6 +12,8 @@ and environment). A business outside Spain has no reaction: VeriFactu is only fo
 
 from typing import Any
 
+from django.db.models import TextChoices
+from django.utils.translation import gettext_lazy as _
 from live.context import Scope, system_context
 from live.operations import get
 
@@ -58,6 +60,31 @@ INVOICE_ISSUED = "invoice.invoice.issued"
 
 #: Event of another app → the operation of this app that reacts to it.
 REACTIONS = {INVOICE_ISSUED: "verifactu.record.create"}
+
+
+class RecoveredFrom(TextChoices):
+    """Where the last link of a recovered chain came from."""
+
+    MANUAL = "manual", _("By hand")
+    AEAT = "aeat", _("From the AEAT")
+
+
+def choices() -> dict:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    from .models.config import Environment  # the models are not loaded yet when this module is
+    from .models.records import Record
+
+    environment = {"environment": Environment}
+    answered = {**environment, "status": Record.Status}
+    return {
+        RECORD_CREATED: {**environment, "record_type": Record.Type},
+        RECORD_TRANSMITTED: environment,
+        RECORD_REJECTED: answered,
+        RECORD_ACCEPTED_WITH_ERRORS: answered,
+        RECORD_RECONCILED: answered,
+        CHAIN_VALIDATED: environment,
+        CHAIN_RECOVERED: {**environment, "source": RecoveredFrom},
+    }
 
 
 def react(scope: Scope, name: str, payload: dict[str, Any]):

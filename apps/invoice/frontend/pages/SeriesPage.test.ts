@@ -1,6 +1,6 @@
 // Invoicing → Series (INVOICE-F12, F13; the old `erp-invoice-settings`): the live `invoice.series.list` in a
-// server-side DataTable — Code («FACT · 2026», with its year), Name, Type, Prefix, Format (empty reads
-// PREFIX-YYYY-NNNNNN), Current no., Active and Default —, this year's first, search «Search code, name…». «+» opens «New
+// server-side DataTable — Code («FACT · 2026», with its year), Name, Type, Prefix, Format (as the first number
+// it gives), Current no., Active and Default —, this year's first, search «Search code, name…». «+» opens «New
 // numbering series» and «Edit» (or the row) «Edit series <code>», for whoever keeps the series; anyone else only
 // looks. Every state of the screen.
 import { EmptyState } from '@erplora/ui/components';
@@ -12,6 +12,7 @@ import { liveTable } from '../__tests__/live-table';
 import { answerIssuer, EMPLOYEE, errorFrame, flush, type MountOptions, mountInvoice } from '../__tests__/mount-invoice';
 import { expectAnAdministratorToSetUpTheIssuer, expectIssuerSaidNoMore, expectIssuerToSetUp } from '../__tests__/issuer-notice';
 import SeriesFormModal from '../components/SeriesFormModal.vue';
+import { NUMBER_FORMATS } from '../lib/numberFormats';
 import type { SeriesOut } from '../operations/series';
 import SeriesPage from './SeriesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
@@ -37,7 +38,7 @@ const series = (code: string, over: Partial<SeriesOut> = {}): SeriesOut => ({
 });
 
 const PAGE = {
-  rows: [series('FACT', { display_name: 'Invoices', current_number: 12, is_default: true }), series('TICKET', { invoice_type: 'F2', display_name: 'POS tickets', format: 'T{seq:05d}', is_active: false })],
+  rows: [series('FACT', { display_name: 'Invoices', current_number: 12, is_default: true }), series('TICKET', { invoice_type: 'F2', display_name: 'POS tickets', format: 'T{year}-{seq:05d}', is_active: false })],
   total: 2,
   limit: 50,
   offset: 0,
@@ -71,10 +72,28 @@ describe('SeriesPage', () => {
       ['is_active', 'Active'],
       ['is_default', 'Default'],
     ]);
-    expect(rowCells(s.wrapper, 'FACT')).toEqual(['FACT · 2026', 'Invoices', 'Invoice (F1)', 'FACT', 'PREFIX-YYYY-NNNNNN', '12', 'Yes', 'Yes']);
-    expect(rowCells(s.wrapper, 'TICKET')).toEqual(['TICKET · 2026', 'POS tickets', 'Ticket (F2)', 'TICKET', 'T{seq:05d}', '0', 'No', '—']);
+    expect(rowCells(s.wrapper, 'FACT')).toEqual(['FACT · 2026', 'Invoices', 'Invoice (F1)', 'FACT', 'FACT-2026-000001', '12', 'Yes', 'Yes']);
+    expect(rowCells(s.wrapper, 'TICKET')).toEqual(['TICKET · 2026', 'POS tickets', 'Ticket (F2)', 'TICKET', 'T2026-00001', '0', 'No', '—']);
     expect(s.wrapper.find('[aria-label="Edit: FACT · 2026"]').exists()).toBe(true);
     expect(s.prop('searchPlaceholder')).toBe('Search code, name…');
+  });
+
+  it.each(['en', 'es'] as const)('says each format as the number its list gives when it is chosen, never as it is stored, in %s', async (locale) => {
+    const s = await setup({ locale });
+    const formats = [...NUMBER_FORMATS, '{prefix}-{year}-{seq:06d}', 'VFT{year}-A-{seq:04d}', '{code}.{year}.{seq}'];
+    const rows = formats.map((format, i) => series(`ZZ${i}`, { prefix: 'ZEV', format }));
+    await s.show({ rows, total: rows.length, limit: 50, offset: 0 });
+    const column = s.prop<Array<{ key: string }>>('columns').findIndex((c) => c.key === 'format');
+    expect(rows.map((row) => rowCells(s.wrapper, row.code)[column])).toEqual([
+      'ZEV-2026-000001',
+      'ZEV-2026-0001',
+      'ZEV/2026/0001',
+      'ZEV20260001',
+      'ZEV-2026-000001',
+      'VFT2026-A-0001',
+      'ZZ6.2026.1',
+    ]);
+    expect(s.wrapper.text()).not.toMatch(/[{}]/);
   });
 
   describe('a narrower list', () => {
@@ -85,7 +104,7 @@ describe('SeriesPage', () => {
       const s = await setup();
       await s.show(PAGE);
       expect(columnHeaders(s.wrapper)).toEqual(['Code', 'Name', 'Type', 'Current no.', 'Active', 'Default']);
-      expect(Object.keys(await openRow(s.wrapper, 'FACT'))).toEqual(['Prefix', 'Format']);
+      expect(await openRow(s.wrapper, 'TICKET')).toEqual({ Prefix: 'TICKET', Format: 'T2026-00001' });
     });
 
     it('on a phone, keeps its name beside the code', async () => {

@@ -312,6 +312,64 @@ def test_prefix_format_and_next_number_freeze_with_the_first_number(issuer, toda
     ]
 
 
+def test_an_emptied_prefix_is_the_code_again_and_two_series_never_share_a_number(issuer, today):
+    """hub#3423: «Prefix» emptied while editing is the code, as the window says and as when the series is made. Two
+    series left without one gave their invoices the same number, «-2026-000001»."""
+    for code in ("TIENDA", "TALLER"):
+        series = run("invoice.series.create", {"code": code, "invoice_type": "F1", "year": today.year, "prefix": "X"})
+        changed = run("invoice.series.update", {"series_id": str(series.id), "prefix": " "})
+        assert (changed.prefix, changed.next_number) == (code, f"{code}-{today.year}-000001")
+        assert InvoiceSeries.objects.get(pk=series.id).prefix == code
+    assert events("invoice.series.updated")[-1].payload["fields"] == ["prefix"]
+    assert [manual(code).number for code in ("TIENDA", "TALLER")] == [
+        f"TIENDA-{today.year}-000001",
+        f"TALLER-{today.year}-000001",
+    ]
+
+
+def saved_without_prefix(code: str, year: int) -> InvoiceSeries:
+    """A series as an earlier version left it when its prefix was emptied, with the invoice it issued then."""
+    series = InvoiceSeries.objects.create(code=code, invoice_type="F1", year=year, prefix="")
+    Invoice.objects.filter(pk=manual(code).id).update(number=f"-{year}-000001")
+    series.refresh_from_db()
+    return series
+
+
+def test_a_series_saved_without_a_prefix_numbers_with_its_code_from_now_on(issuer, today):
+    """hub#3423: its next numbers carry the code; the invoices it issued keep theirs."""
+    for code in ("TIENDA", "TALLER"):
+        saved_without_prefix(code, today.year)
+        row = run("invoice.series.list", {"code": code}).rows[0]
+        assert (row.prefix, row.next_number) == (code, f"{code}-{today.year}-000002")
+    assert [manual(code).number for code in ("TIENDA", "TALLER")] == [
+        f"TIENDA-{today.year}-000002",
+        f"TALLER-{today.year}-000002",
+    ]
+    for code in ("TIENDA", "TALLER"):
+        assert list(Invoice.objects.filter(series_code=code).order_by("sequence").values_list("number", flat=True)) == [
+            f"-{today.year}-000001",
+            f"{code}-{today.year}-000002",
+        ]
+
+
+def test_a_series_saved_without_a_prefix_is_still_kept_and_its_next_year_numbers_with_the_code(
+    issuer, today, monkeypatch
+):
+    series = saved_without_prefix("TIENDA", today.year)
+    # Sending back the prefix the list shows, or none, changes nothing: the series has issued and stays editable.
+    for prefix in ("TIENDA", ""):
+        renamed = run("invoice.series.update", {"series_id": str(series.id), "prefix": prefix, "name": f"Shop{prefix}"})
+        assert (renamed.name, renamed.prefix) == (f"Shop{prefix}", "TIENDA")
+        assert events("invoice.series.updated")[-1].payload["fields"] == ["name"]
+    with pytest.raises(Conflict) as refused:
+        run("invoice.series.update", {"series_id": str(series.id), "prefix": "OTHER"})
+    assert refused.value.code == "invoice.series_locked"
+
+    InvoiceSeries.objects.filter(pk=series.id).update(prefix="")
+    at(monkeypatch, dt.datetime(today.year + 1, 1, 15, 10, 0, tzinfo=MADRID))
+    assert manual("TIENDA").number == f"TIENDA-{today.year + 1}-000001"
+
+
 def test_an_employee_cannot_keep_the_series(db):
     with pytest.raises(PermissionDenied):
         run(
