@@ -39,7 +39,9 @@ async function setup(options: MountOptions = {}) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const modal = () => m.wrapper.findComponent(CategoryFormModal);
   const shown = () => [modal().props('open'), modal().props('category')];
-  return { ...m, table, modal, shown };
+  /** The record the table keeps in the address. */
+  const record = () => (table().props() as Record<string, unknown>).record;
+  return { ...m, table, modal, shown, record };
 }
 
 describe('CategoriesPage: the category open in its window has its own address', () => {
@@ -47,7 +49,7 @@ describe('CategoriesPage: the category open in its window has its own address', 
     const s = await setup();
     s.table().vm.$emit('rowClick', ROWS[1]);
     await flush();
-    expect(s.table().props('record')).toBe('c2');
+    expect(s.record()).toBe('c2');
     expect(s.shown()).toEqual([true, ROWS[1]]);
     expect(s.sent()).toEqual([]);
   });
@@ -57,7 +59,7 @@ describe('CategoriesPage: the category open in its window has its own address', 
     await flush();
     expect(s.sent()).toEqual([{ method: 'GET', path: DETAIL, query: { id: 'c9' }, body: undefined }]);
     expect(s.shown()).toEqual([true, NAILS]);
-    expect(s.table().props('record')).toBe('c9');
+    expect(s.record()).toBe('c9');
   });
 
   it('closing the window takes the category out of the address', async () => {
@@ -66,7 +68,7 @@ describe('CategoriesPage: the category open in its window has its own address', 
     await flush();
     s.modal().vm.$emit('update:open', false);
     await flush();
-    expect(s.table().props('record')).toBeNull();
+    expect(s.record()).toBeNull();
   });
 
   it('Back (the table drops the category from the address) closes the window', async () => {
@@ -83,13 +85,13 @@ describe('CategoriesPage: the category open in its window has its own address', 
     const s = await setup({ path: '/service/categories?open=c9&modal=record', answers: { [DETAIL]: [404, missing] } });
     await flush();
     expect(toastError).toHaveBeenCalledWith('That category does not exist in this business.');
-    expect([s.modal().props('open'), s.table().props('record')]).toEqual([false, null]);
+    expect([s.modal().props('open'), s.record()]).toEqual([false, null]);
   });
 
   it('who may not change a category does not get its window from a link', async () => {
     const s = await setup({ session: EMPLOYEE, path: '/service/categories?open=c1&modal=record' });
     await flush();
-    expect([s.modal().props('open'), s.table().props('record')]).toEqual([false, null]);
+    expect([s.modal().props('open'), s.record()]).toEqual([false, null]);
     expect(s.sent()).toEqual([]);
   });
 
@@ -104,6 +106,6 @@ describe('CategoriesPage: the category open in its window has its own address', 
     s.table().vm.$emit('add');
     await flush();
     expect([s.modal().props('category'), form().props('copyLink'), form().props('phoneLayout')]).toEqual([null, false, 'sheet']);
-    expect(s.table().props('record')).toBeNull();
+    expect(s.record()).toBeNull();
   });
 });

@@ -184,8 +184,8 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryOut }): vo
     </DataTable>
     <CategoryFormModal
       :open="formOpen"
-      @update:open="onFormOpen"
       :category="editing"
+      @update:open="onFormOpen"
     />
     <ConfirmDialog
       v-model:open="deleteOpen"
