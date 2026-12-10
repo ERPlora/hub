@@ -875,19 +875,23 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:6c55f84a4c61 -->
+<!-- from WORKBOOK.md sha256:13bec21d481c -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
 Screen: Sell
 Steps:
 1. With Tables active and the permission to seat, the check's bar has, before the customer, the table
-   button (grid, "Assign table"). Tap it: "Choose table" opens, with a search ("Search a table…") and
-   the tables in service as tiles that draw each table as the floor plan does, with its shape, its
-   chairs and the floor plan's colours (Available green, Occupied blue, Reserved yellow, Blocked grey),
-   with the number, the area, the seats ("4 pax"), the state and, if it has one, today's reservation
-   ("Marta · 21:00"). With no tables: "There are no tables yet. Set them
-   up in Tables → Floor plan.".
+   button (grid, "Assign table"). Tap it: "Choose table" opens. With two or more zones with tables in
+   service, the zones' tabs go on top, in their order and with the dot of their colour, and below only
+   the tables of the chosen zone: on opening, the zone of the check's table or, if it has none, the
+   first; another tab shows its tables at once. With a single zone, or without the permission to see the
+   zones, there are no tabs and all of them show. Below, a search ("Search a table…") that looks in every
+   zone: while it searches no tab is marked, and tapping one clears the search. The tables are tiles that
+   draw each table as the floor plan does, with its shape, its chairs and the floor plan's colours
+   (Available green, Occupied blue, Reserved yellow, Blocked grey), with the number, the zone, the seats
+   ("4 pax"), the state and, if it has one, today's reservation ("Marta · 21:00"). With no tables:
+   "There are no tables yet. Set them up in Tables → Floor plan.".
 2. Tap an Available or Reserved table: the check on screen sits there and takes its name as its title
    ("Table 4"); with no check yet, Tables opens one with that title and the POS puts it on screen. A
    check whose table was taken off sits again the same way. The Occupied and Blocked ones cannot be
@@ -896,13 +900,14 @@ Steps:
    customer sent from their phone opened also carries "Online order".
 4. "Remove from table", in the same window, releases the table without charging: the table is left free
    and the check stays open in **Open checks**.
-In: the tables, their state and the check's table, from Tables (`table.table.list`,
-`table.floor.status`, `table.session.by_order`), followed live.
+In: the tables, their state, the zones and the check's table, from Tables (`table.table.list`,
+`table.zone.list`, `table.floor.status`, `table.session.by_order`), followed live.
 Out: nothing of its own; Tables seats (`table.session.open` with the check, `.restore`) or releases
 (`table.session.park`) with the session of whoever serves, and retitles the check (`sale.order.set_label`).
 If it fails: Tables' refusal inside the window, in its words ("Another device has just taken that
-table…", "That check is already at table N."…). Without Tables active, or without the permission to see
-its tables and seat, there is no button and Tables is not asked anything.
+table…", "That check is already at table N."…). If the tables or the zones cannot be read, "The tables
+could not be loaded." with "Retry". Without Tables active, or without the permission to see its tables
+and seat, there is no button and Tables is not asked anything.
 Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F08
 
 ### SALE-F20 Send the order to the kitchen and void a sent line

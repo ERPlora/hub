@@ -838,12 +838,16 @@ Actor: empleado, responsable
 Pantalla: Vender
 Pasos:
 1. Con Mesas activa y permiso de sentar, la barra de la cuenta tiene, antes del cliente, el botón de
-   mesa (rejilla, «Asignar mesa»). Tócalo: se abre «Elegir mesa», con un buscador («Buscar mesa…») y
-   las mesas en servicio como baldosas que dibujan cada mesa como el plano de sala, con su forma, sus
-   sillas y los colores del plano (Disponible verde, Ocupada azul, Reservada amarilla, Bloqueada gris),
-   con el número, la zona, las plazas («4 pax»), el estado y, si la tiene, la reserva de hoy
-   («Marta · 21:00»). Sin mesas: «Aún no hay mesas. Créalas en Mesas →
-   Plano de sala.».
+   mesa (rejilla, «Asignar mesa»). Tócalo: se abre «Elegir mesa». Con dos o más zonas con mesas en
+   servicio, arriba van las pestañas de las zonas, en su orden y con el punto de su color, y debajo solo
+   las mesas de la zona elegida: al abrir, la de la mesa de la cuenta o, si no tiene, la primera; otra
+   pestaña enseña sus mesas al momento. Con una sola zona, o sin permiso de ver las zonas, no hay
+   pestañas y salen todas. Debajo, un buscador («Buscar mesa…») que busca en todas las zonas: mientras
+   busca no hay pestaña marcada, y tocar una borra la búsqueda. Las mesas son baldosas que dibujan cada
+   mesa como el plano de sala, con su forma, sus sillas y los colores del plano (Disponible verde,
+   Ocupada azul, Reservada amarilla, Bloqueada gris), con el número, la zona, las plazas («4 pax»), el
+   estado y, si la tiene, la reserva de hoy («Marta · 21:00»). Sin mesas: «Aún no hay mesas. Créalas en
+   Mesas → Plano de sala.».
 2. Toca una mesa Disponible o Reservada: la cuenta en pantalla se sienta allí y toma su nombre como
    título («Mesa 4»); sin cuenta aún, Mesas abre una con ese título y el TPV la pone en pantalla. Una
    cuenta a la que se quitó la mesa se vuelve a sentar igual. Las Ocupadas y Bloqueadas no se pueden
@@ -852,12 +856,13 @@ Pasos:
    pedido que un cliente mandó desde su móvil lleva además «Pedido online».
 4. «Quitar de la mesa», en la misma ventana, suelta la mesa sin cobrar: la mesa queda libre y la cuenta
    sigue abierta en **Cuentas abiertas**.
-Entra: las mesas, su estado y la mesa de la cuenta, de Mesas (`table.table.list`,
-`table.floor.status`, `table.session.by_order`), seguidos en vivo.
+Entra: las mesas, su estado, las zonas y la mesa de la cuenta, de Mesas (`table.table.list`,
+`table.zone.list`, `table.floor.status`, `table.session.by_order`), seguidos en vivo.
 Sale: nada propio; Mesas sienta (`table.session.open` con la cuenta, `.restore`) o suelta
 (`table.session.park`) con la sesión de quien atiende, y retitula la cuenta (`sale.order.set_label`).
 Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Otro dispositivo acaba de ocupar
-esa mesa…», «Esa cuenta ya está en la mesa N.»…). Sin Mesas activa, o sin permiso de ver sus mesas y
+esa mesa…», «Esa cuenta ya está en la mesa N.»…). Si no se pueden leer las mesas o las zonas,
+«No se pudieron cargar las mesas.» con «Reintentar». Sin Mesas activa, o sin permiso de ver sus mesas y
 sentar, no hay botón ni se pregunta nada a Mesas.
 Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F08
 
