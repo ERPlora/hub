@@ -238,7 +238,7 @@ test('INVENTORY-F05: a product whose tax category Taxes deactivated is «Not con
     expect(refused.status).toBe(422);
     expect(Object.keys(refused.data.error.fields ?? {})).toContain('tax_category_key');
 
-    await page.goto(`${A}/inventory/products?status=unconfigured`);
+    await page.goto(`${A}/inventory/products?status=needs_tax_setup`);
     await productsReady(page);
     const marker = shown(page).locator(`[data-testid=inventory-products-unconfigured-${product.id}]`);
     await expect(marker).toBeVisible();
@@ -283,7 +283,7 @@ test('INVENTORY-F05: the «Not configured» chip keeps its icon in sight and rea
   const product = await createProduct(context, { name: 'E2E Chip wine', sku: `E2E-CHIP-${stamp()}`, tax_category_key: key });
   psql(`update tax_taxcategory set is_active = false where key = '${key}'`);
   try {
-    await page.goto(`${A}/inventory/products?status=unconfigured`);
+    await page.goto(`${A}/inventory/products?status=needs_tax_setup`);
     await productsReady(page);
     // The session, for ui-clip-sweep.sh over this same page.
     if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
@@ -316,7 +316,7 @@ test('INVENTORY-F05: the «Not configured» chip keeps its icon in sight and rea
       const es = await spanish.newPage();
       await login(es, A, '/inventory/dashboard');
       await spanish.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
-      await es.goto(`${A}/inventory/products?status=unconfigured`);
+      await es.goto(`${A}/inventory/products?status=needs_tax_setup`);
       await expect(es.locator('html')).toHaveAttribute('lang', /^es/);
       await productsReady(es);
       const chip = shown(es).locator(`[data-testid=inventory-products-unconfigured-${product.id}]`);

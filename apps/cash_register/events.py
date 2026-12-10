@@ -12,6 +12,7 @@ arrives. Sale's events only re-run the drawer's live queries (``SALE_EVENTS``).
 from typing import Any
 
 from live.context import Scope, system_context
+from live.meta import module_configs
 from live.operations import get
 
 SETTINGS_UPDATED = "cash_register.settings.updated"
@@ -55,6 +56,20 @@ SESSION_EVENTS = [
 
 #: Event of another app → the operation of this app that reacts to it: none (see above).
 REACTIONS: dict[str, str] = {}
+
+
+def choices() -> dict:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    from apps.sale.models.payment_methods import PaymentMethod  # the models are not loaded yet when this module is
+
+    from .models import Count, Movement
+
+    # An app that writes in the drawer (Tips) requires this one.
+    writers = [(config.label, config.verbose_name) for config in module_configs() if "cash_register" in config.requires]
+    return {
+        MOVEMENT_ADDED: {"type": Movement.Type, "method_type": PaymentMethod.Type, "app": writers},
+        COUNT_ADDED: {"type": Count.Type},
+    }
 
 
 def react(scope: Scope, name: str, payload: dict[str, Any]):

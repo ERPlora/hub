@@ -279,6 +279,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       :search-placeholder="$t(seesContact ? 'reservation.list.search' : 'reservation.searchGuest')"
       :labels="{ add: $t('reservation.list.new'), loadError: $t('reservation.list.loadError'), retry: $t('reservation.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

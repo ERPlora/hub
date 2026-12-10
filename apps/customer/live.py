@@ -71,6 +71,7 @@ live("customer.purchase.divergences", on=[*PURCHASES, *CARD_IN_OR_OUT])
 live("customer.consent.state", on=[*CONSENT, *HEALTH_CONSENT, *CARD_IN_OR_OUT])
 live("customer.consent.history", on=[*CONSENT, *HEALTH_CONSENT, *CARD_IN_OR_OUT])
 live("customer.order.customer", on=[*ORDERS, *CARD_IN_OR_OUT])
-live("customer.order.list", on=[*ORDERS, *CARD_IN_OR_OUT])
+# A linked check charged is said by its sale's number from then on: the charge recorded on the card re-runs it.
+live("customer.order.list", on=[*ORDERS, *CARD_IN_OR_OUT, *PURCHASES])
 # Health data (CUSTOMER-F32): its own block, re-run by its own events and when the card goes.
 live("customer.health.detail", on=[*HEALTH, *CARD_IN_OR_OUT])

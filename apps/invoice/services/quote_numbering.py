@@ -10,7 +10,7 @@ from live.errors import Conflict, InvalidPayload
 from live.operations import operation
 from live.outbox import record_event
 
-from apps.invoice import events, fiscal
+from apps.invoice import events, fiscal, numbering_cards
 from apps.invoice.models_quote import Quote, QuoteSeries
 from apps.invoice.queries.quote_numbering import born_quote_series_values, quote_number, series_row
 from apps.invoice.schemas.quote_numbering import QuoteNumberingIn, QuoteNumberingOut
@@ -64,6 +64,7 @@ def take_quote_number(series: QuoteSeries) -> tuple[int, str]:
         "invoice series' (with {year} and {seq}). Only what is sent changes; it numbers the quotes made from now on, "
         "and the next years start at 1 with it.",
         "risk": "normal",
+        "summary": numbering_cards.changed_quotes,
     },
 )
 def update_quote_numbering(ctx: OperationContext, data: QuoteNumberingIn) -> dict:

@@ -131,6 +131,7 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
       :search-placeholder="$t('tax.categories.search')"
       :labels="{ add: $t('tax.add'), loadError: $t('tax.categories.loadError'), retry: $t('tax.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

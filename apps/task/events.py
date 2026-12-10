@@ -61,6 +61,13 @@ STAFF_MEMBER_EVENTS = [STAFF_MEMBER_UPDATED, STAFF_MEMBER_TERMINATED]
 REACTIONS = {STAFF_MEMBER_TERMINATED: "task.task.release_member"}
 
 
+def choices() -> dict:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    from .models import Task  # the models are not loaded yet when this module is
+
+    return {TASK_STATUS_CHANGED: {"from": Task.Status, "to": Task.Status}}
+
+
 def react(scope: Scope, name: str, payload: dict[str, Any]):
     """Run this app's reaction to the event ``name`` of ``scope`` as the system; ``None`` if it has none."""
     operation_name = REACTIONS.get(name)

@@ -33,6 +33,8 @@ from base.tenancy.context import current_hub
 
 #: The currency of a business without a country (a demo): ERPlora's market.
 DEFAULT_CURRENCY = "EUR"
+#: The unit of a count of things: a price for them names no unit.
+COUNT_UNIT = "ud"
 #: ERPlora's market (ISO 3166-1 alpha-2): the country of a business without one (a demo, ERPlora's own hub without its
 #: row) for every rule by country (:func:`country_or_market`).
 MARKET_COUNTRY = "ES"
@@ -139,6 +141,16 @@ def quantity_text(quantity: Decimal, *, language: str | None = None) -> str:
     ``language`` (the active one by default): every decimal it carries and none it does not need («0,532», «2»)."""
     locale = babel_locale(language or translation.get_language() or settings.LANGUAGE_CODE)
     return format_decimal(quantity.normalize(), locale=locale, decimal_quantization=False)
+
+
+def per_unit_price(money: str, price_quantity: Decimal | str | int, pricing_unit: str, *, language: str | None = None) -> str:
+    """A price as written (``money``) with what it is for when that is not one unit, as the till and the table's menu
+    write it in the browser (``perUnitPrice`` of Sales): «32,00 € / kg», «6,50 € / 100 g»; a price for units, as written."""
+    if not pricing_unit or pricing_unit == COUNT_UNIT:
+        return money
+    quantity = Decimal(price_quantity)
+    per = pricing_unit if quantity == 1 else f"{quantity_text(quantity, language=language)} {pricing_unit}"
+    return f"{money} / {per}"
 
 
 def _spaced(text: str, symbol: str) -> str:

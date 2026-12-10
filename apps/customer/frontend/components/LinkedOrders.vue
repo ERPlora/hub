@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // «Linked orders» of a card (CUSTOMER-F19): a server-side table of the orders the till linked to this customer (the
-// open check, the cart), the latest first, each by its short id and when it was linked; live.
+// open check, the cart), the latest first, each as Sales names it and when it was linked; live.
 import { DataTable, type DataTableColumn, EmptyState, formatDateTime } from '@erplora/ui/components';
 import { computed } from 'vue';
 
@@ -17,11 +17,8 @@ const list = useListState({ sort: 'linked_at', descending: true });
 const live = useLiveList('customer.order.list', () => ({ customer_id: props.customerId }), list.windows);
 list.followResult(live.data);
 
-/** The last 8 characters of the id: enough to tell orders apart on screen; the whole one in the title. */
-const shortId = (id: string): string => id.replace(/-/g, '').slice(-8);
-
 const columns = computed<DataTableColumn<OrderRow>[]>(() => [
-  { key: 'order_id', label: t('customer.orders.columns.order'), cell: 'order' },
+  { key: 'name', label: t('customer.orders.columns.order'), format: (_, row) => row.name ?? '—' },
   { key: 'linked_at', label: t('customer.orders.columns.linked'), priority: 1, format: (_, row) => formatDateTime(row.linked_at, locale.value) },
 ]);
 </script>
@@ -42,17 +39,12 @@ const columns = computed<DataTableColumn<OrderRow>[]>(() => [
     :error="live.status.value === 'error' ? live.error.value?.message || t('customer.orders.loadError') : undefined"
     :labels="{ loadError: t('customer.orders.loadError'), retry: t('customer.live.retry') }"
     :columns="columns"
+    route-query="orders"
     @page-change="list.goToPage"
     @load-more="list.loadMore"
     @page-size-change="list.setPageSize"
     @retry="live.refresh()"
   >
-    <template #order="{ row }">
-      <span
-        :title="row.order_id"
-        :data-testid="`customer-orders-row-${row.order_id}-order`"
-      >{{ t('customer.orders.order', { id: shortId(row.order_id) }) }}</span>
-    </template>
     <template #empty>
       <EmptyState
         data-testid="customer-orders-empty"

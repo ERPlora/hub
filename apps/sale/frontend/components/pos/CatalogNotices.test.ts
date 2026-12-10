@@ -54,7 +54,7 @@ describe('CatalogNotices', () => {
     const fix = fixer.find('pos-catalog-health-fix');
     expect(fix.text()).toBe('Review the catalogue');
     await click(fix.element);
-    expect(fixer.router.currentRoute.value.fullPath).toBe('/inventory/products?status=unconfigured');
+    expect(fixer.router.currentRoute.value.fullPath).toBe('/inventory/products?status=needs_tax_setup');
   });
 
   it('says nothing about the catalogue when it cannot be counted (Inventory off): the grid says it', async () => {

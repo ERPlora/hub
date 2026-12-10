@@ -47,6 +47,10 @@ export interface ExpenseDetail extends ExpenseRow {
   duplicates: { id: string; status: ExpenseStatus; supplier_name: string; number: string; issue_date: string | null; total: number }[];
   document: { name: string; content_type: string; size: number };
   confirmed_at: string | null;
+  /** The charge of the bank statement it goes with, whose date says when it was paid. */
+  bank_charge?: { date: string; description: string } | null;
+  /** The document's currency when it is not the business's: its amounts are written in the business's. */
+  document_currency: string;
 }
 
 export interface ExpensePage {

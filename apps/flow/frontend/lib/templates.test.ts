@@ -118,28 +118,31 @@ describe('the gallery', () => {
     }
   });
 
-  it('knows when the business already has a card, and how it is', () => {
-    const welcome = templateById('welcome')!;
-    const p = phrasingIn();
-    expect(existingFor(welcome, [flow({})], p)?.id).toBe('f1');
-    expect(existingFor(welcome, [flow({ steps: [] })], p)).toBeUndefined();
+  it('the business has a card when an automation was made with it, whatever it was changed to since', () => {
     const weekly = templateById('weekReview')!;
-    expect(existingFor(weekly, [flow({ name: 'Review the week on Friday', trigger: { kind: 'schedule', every: 'week', weekday: 4, time: '18:00' } })], p)?.id).toBe(
-      'f1',
-    );
+    const daily = { kind: 'schedule' as const, every: 'day' as const, time: '07:00' };
+    expect(existingFor(weekly, [flow({ gallery_card: 'weekReview', name: 'Viernes: repaso', trigger: daily, steps: [] })])?.id).toBe('f1');
+    expect(existingFor(weekly, [flow({ gallery_card: 'morning', trigger: { kind: 'schedule', every: 'week', weekday: 4, time: '18:00' } })])).toBeUndefined();
   });
 
-  it('a card on the clock is known by its schedule and its actions, whatever it is called', () => {
-    const weekly = templateById('weekReview')!;
-    const morning = templateById('morning')!;
-    const onFridays = { kind: 'schedule' as const, every: 'week' as const, weekday: 4, time: '19:30' };
-    // Renamed, or made in Spanish and looked at in English: still the business's own.
-    expect(existingFor(weekly, [flow({ name: 'Viernes: repaso', trigger: onFridays })], phrasingIn())?.id).toBe('f1');
-    expect(existingFor(weekly, [flow({ name: 'Repasar la semana el viernes', trigger: onFridays })], phrasingIn())?.id).toBe('f1');
-    // Every day is another card; without its actions it is not this one.
-    expect(existingFor(weekly, [flow({ name: 'Mine', trigger: { kind: 'schedule', every: 'day', time: '18:00' } })], phrasingIn())).toBeUndefined();
-    expect(existingFor(morning, [flow({ name: 'Mine', trigger: { kind: 'schedule', every: 'day', time: '08:30' }, steps: [] })], phrasingIn())).toBeUndefined();
-    expect(existingFor(morning, [flow({ name: 'Mine', trigger: { kind: 'schedule', every: 'day', time: '08:30' } })], phrasingIn())?.id).toBe('f1');
+  // hub#3383: the card took for its own the first automation on its event with its actions.
+  it('another automation on the same event with the same action is not the card’s', () => {
+    const bigSale = templateById('bigSaleTask')!;
+    const everySale = flow({ id: 'every-sale', gallery_card: '', trigger: { kind: 'event', event: 'sale.sale.completed' } });
+    const fromTheCard = flow({
+      id: 'from-the-card',
+      gallery_card: 'bigSaleTask',
+      enabled: false,
+      trigger: { kind: 'event', event: 'sale.sale.completed', filter: { 'input.total': { gt: 10000 } } },
+    });
+    expect(existingFor(bigSale, [everySale, fromTheCard])?.id).toBe('from-the-card');
+    expect(existingFor(bigSale, [everySale])).toBeUndefined();
+    const cashGap = flow({
+      gallery_card: '',
+      name: 'Check the cash gap',
+      trigger: { kind: 'event', event: 'cash_register.session.closed', filter: { 'input.difference': { neq: 0 } } },
+    });
+    expect(existingFor(templateById('cashClose')!, [cashGap])).toBeUndefined();
   });
 
   it('warns that another automation already starts with the same thing', () => {

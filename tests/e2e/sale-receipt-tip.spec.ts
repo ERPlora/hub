@@ -3,44 +3,30 @@
 // totals stay those of the sale; Sales reprints it as a copy with the same tip; the open cash session shows both tips
 // apart and Tips lists them with their sale. Seen at a phone, a tablet upright and a desk. What this file makes is
 // deleted after it, and the settings and the apps it changed go back as they were.
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { freshSession } from './cash-session-helpers';
-import { createProduct, type Product } from './inventory-helpers';
-import { openCharge } from './sale-charge-helpers';
-import { addToTill, stamp } from './sale-helpers';
-import { ownerPage, rowAction } from './service-helpers';
-import { askForTips, lookedAtEachSize, type PayMethod, payMethods, type TipRow, type TipSettings, tipSpecGone } from './tip-helpers';
+import { stamp } from './sale-helpers';
+import { rowAction } from './service-helpers';
+import { chargeWithTip, lookedAtEachSize, newestTip, readyToChargeTips, type TipCharges, type TipRow, tipSpecGone } from './tip-helpers';
 
 const RUN = stamp();
 const TIP = /^(Tip|Propina) /;
 
-const turnedOn: string[] = [];
-const opened = new Set<string>();
-let before: TipSettings;
-let product: Product;
-let methods: PayMethod[];
-let session: string;
+let charges: TipCharges;
 const charged: Record<'card' | 'cash', TipRow | null> = { card: null, cash: null };
 
 test.describe.configure({ mode: 'serial' });
 
 test.beforeAll(async ({ browser }) => {
-  const { context } = await ownerPage(browser, '/sale/pos');
-  before = await askForTips(context, turnedOn, 0);
-  methods = await payMethods(context);
-  session = await freshSession(context, opened);
-  product = await createProduct(context, { name: `E2E Tip paper ${RUN}`, sku: `E2E-TIPP-${RUN}`, price: 1000 });
-  await context.close();
+  charges = await readyToChargeTips(browser, { name: `E2E Tip paper ${RUN}`, sku: `E2E-TIPP-${RUN}`, price: 1000 });
 });
 
 test.afterAll(async ({ browser }) => {
-  await tipSpecGone(browser, { sku: `E2E-TIPP-${RUN}`, before, turnedOn, opened });
+  await tipSpecGone(browser, { sku: `E2E-TIPP-${RUN}`, ...charges });
 });
 
 /** The rows of the paper's totals block, as a person reads each one. */
@@ -49,33 +35,12 @@ async function totalRows(receipt: Locator): Promise<string[]> {
   return rows.map((row) => row.replace(/\s+/g, ' ').trim());
 }
 
-/** At the till, the product charged by `type` with `tip` typed in the «Tip» row; `tendered` keys in cash. */
-async function chargeWithTip(page: Page, type: 'card' | 'cash', tip: string, tendered: string[] = []): Promise<Locator> {
-  await addToTill(page, product);
-  const sheet = await openCharge(page);
-  const step = sheet.locator('[data-testid=tip-step]');
-  await expect(step).toBeVisible();
-  await sheet.locator(`[data-testid=sale-checkout-method-${methods.find((method) => method.type === type)!.id}]`).click();
-  await step.locator('[data-testid=tip-step-custom]').click();
-  await step.locator('[data-testid=tip-step-amount] input').fill(tip);
-  for (const key of tendered) await sheet.locator(`[data-testid=sale-checkout-keypad-${key}]`).click();
-  await sheet.locator('[data-testid=sale-checkout-confirm]').click();
-  await expect(sheet).toBeHidden();
-  const receipt = page.locator('[data-testid=sale-document-modal] [data-testid=sale-receipt]');
-  await expect(receipt).toBeVisible();
-  return receipt;
-}
-
-async function newestTip(page: Page): Promise<TipRow> {
-  return (await api<{ rows: TipRow[] }>(page.context(), A, 'GET', '/tip/tips?limit=1')).data.rows[0];
-}
-
 test('SALE-F39: the ticket of a sale charged with a tip says it under what was handed over, by card and in cash', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await login(page, A, '/sale/pos');
   await saveSessionForTheSweep(page.context());
 
-  const card = await chargeWithTip(page, 'card', '1,50');
+  const card = await chargeWithTip(page, charges, { type: 'card', tip: '1,50' });
   expect((await totalRows(card)).slice(-3)).toEqual([
     expect.stringMatching(/^TOTAL .*10[.,]00/),
     expect.stringMatching(/^(Card|Tarjeta) .*11[.,]50/),
@@ -85,7 +50,7 @@ test('SALE-F39: the ticket of a sale charged with a tip says it under what was h
   expect([charged.card.method_type, charged.card.amount]).toEqual(['card', 150]);
   await page.locator('[data-testid=sale-document-modal] [data-testid=sale-document-close]').click();
 
-  const cash = await chargeWithTip(page, 'cash', '2,00', ['2', '0']);
+  const cash = await chargeWithTip(page, charges, { type: 'cash', tip: '2,00', tendered: ['2', '0'] });
   expect((await totalRows(cash)).slice(-4)).toEqual([
     expect.stringMatching(/^TOTAL .*10[.,]00/),
     expect.stringMatching(/^(Cash|Efectivo) .*20[.,]00/),
@@ -114,7 +79,7 @@ test('SALE-F29: Sales reprints the ticket as a copy that says the same tip', asy
 
 test('CASH_REGISTER-F18 and Tips: the open session shows both tips apart and Tips lists them with their sale', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await login(page, A, `/cash_register/sessions/${session}`);
+  await login(page, A, `/cash_register/sessions/${charges.session}`);
   const tips = shown(page).locator('[data-testid^="cash-register-summary-tip-"]');
   await expect(tips.filter({ hasText: /(in cash|en efectivo)/ })).toContainText(/2[.,]00/);
   await expect(tips.filter({ hasText: /(by card|con tarjeta)/ })).toContainText(/1[.,]50/);

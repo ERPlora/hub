@@ -49,7 +49,8 @@ def _row(payment: Payment) -> dict:
 
 
 def _list_row(payment: Payment) -> dict:
-    return _row(payment) | {"sale_id": payment.sale_id}
+    receipt = None if payment.sale_id is None else "pending" if payment.receipt_pending else "printed"
+    return _row(payment) | {"sale_id": payment.sale_id, "receipt": receipt}
 
 
 #: What each column of the list sorts by: a title in any case; ties by when the payment started.

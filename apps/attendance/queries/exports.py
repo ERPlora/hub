@@ -7,7 +7,7 @@ import io
 from typing import Any
 
 from django.utils import timezone, translation
-from django.utils.translation import pgettext_lazy
+from django.utils.translation import pgettext, pgettext_lazy
 from live.context import OperationContext
 from live.operations import operation
 
@@ -35,13 +35,15 @@ FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
 
 
 def export_filename(date_from: dt.date | None, date_to: dt.date | None) -> str:
-    """``attendance-2026-10.csv`` for a whole month, the dates for another range, else ``attendance.csv``."""
+    """``attendance-2026-10.csv`` for a whole month, the dates for another range, else ``attendance.csv``; the word in
+    the language of whoever exports («control-horario-2026-10.csv»)."""
+    name = pgettext("file name", "attendance")
     if date_from is None or date_to is None:
-        return "attendance.csv"
+        return f"{name}.csv"
     last_day = calendar.monthrange(date_from.year, date_from.month)[1]
     if date_from.day == 1 and date_to == date_from.replace(day=last_day):
-        return f"attendance-{date_from:%Y-%m}.csv"
-    return f"attendance-{date_from.isoformat()}_{date_to.isoformat()}.csv"
+        return f"{name}-{date_from:%Y-%m}.csv"
+    return f"{name}-{date_from.isoformat()}_{date_to.isoformat()}.csv"
 
 
 def _cell(value: Any) -> str:

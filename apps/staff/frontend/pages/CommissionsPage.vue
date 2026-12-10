@@ -254,6 +254,7 @@ const blocked = computed(() => blockingError(error.value));
           :error="listError"
           :labels="{ loadError: $t('staff.commissions.loadError'), retry: $t('staff.live.retry') }"
           :columns="columns"
+          route-query
           @retry="refresh()"
         >
           <template #name="{ row }">

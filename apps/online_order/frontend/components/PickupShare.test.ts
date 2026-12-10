@@ -1,6 +1,6 @@
 // PickupShare (ONLINE_ORDER-F12, F13): the order-ahead address, the business's one to order ahead, to share as it is:
 // copied beside it, its QR drawn on the device and, under it, printed on a card to cut out («Scan to order», the QR and
-// «Pickup») or downloaded as `pickup-qr.png`. Copying, waiting and failures are the platform's `QrShare`.
+// «Pickup») or downloaded as `pickup-qr.png`, named in the person's language. Copying, waiting and failures are the platform's `QrShare`.
 import QRCode from 'qrcode';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -54,6 +54,10 @@ describe('PickupShare', () => {
     await s.part('download').trigger('click');
     await flush();
     expect(saved.map((file) => [file.name, file.blob.type])).toEqual([['pickup-qr.png', 'image/png']]);
+    const inSpanish = await share('es');
+    await inSpanish.part('download').trigger('click');
+    await flush();
+    expect(saved[1]?.name).toBe('qr-encargos.png');
     const bytes = new Uint8Array(await saved[0].blob.arrayBuffer());
     expect([...bytes.slice(1, 4)].map((byte) => String.fromCharCode(byte)).join('')).toBe('PNG');
   });

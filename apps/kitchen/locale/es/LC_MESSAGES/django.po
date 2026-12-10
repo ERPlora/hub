@@ -749,3 +749,21 @@ msgstr "Sin estación"
 
 msgid "All stations"
 msgstr "Todas las estaciones"
+
+#: queries/station_printers.py:20
+#, python-format
+msgid ""
+"Printing has no active printer called “%(name)s”. Choose one of these: "
+"%(printers)s; or leave it empty to print on the printer of its function."
+msgstr ""
+"Impresión no tiene ninguna impresora activa llamada «%(name)s». Elige una de "
+"estas: %(printers)s; o déjalo vacío para imprimir en la impresora de su "
+"función."
+
+#: queries/station_printers.py:24
+msgid ""
+"Printing has no active printer to choose. Leave it empty, or add the printer "
+"in Printing first."
+msgstr ""
+"Impresión no tiene ninguna impresora activa para elegir. Déjalo vacío o añade "
+"antes la impresora en Impresión."

@@ -60,6 +60,7 @@ const options = (over: Partial<RefundOptionsOut> = {}): RefundOptionsOut => ({
   refundable_total: 1500,
   tenders: [tender('p1'), tender('p2', { position: 2, method_name: 'Card', method_type: 'card', charged: 500, remaining: 500 })],
   lines: [line('a'), line('b', { name: 'Croissant', quantity: '3.000', left: '3.000', line_total: 1200 })],
+  also_returned: [],
   ...over,
 });
 
@@ -355,5 +356,55 @@ describe('RefundForm: the session of a voucher (SALE-F32)', () => {
   it('nothing left is «nothing left» only when no session is left either', async () => {
     const s = await setup(options({ total: 0, refundable_total: 0, tenders: [], lines: [{ ...COVERED, left: '0.000', returned: '1.000' }] }));
     expect(s.find('refund-nothing').exists()).toBe(true);
+  });
+});
+
+describe('RefundForm: what goes back with the sale refunded whole (TIP-F06)', () => {
+  /** A 1.50 € coffee paid in cash with a 0.50 € tip, which Tips voids by itself when the sale goes back whole. */
+  const coffee = (over: Partial<RefundOptionsOut> = {}): RefundOptionsOut =>
+    options({
+      total: 150,
+      refundable_total: 150,
+      tenders: [tender('p1', { charged: 150, remaining: 150 })],
+      lines: [line('a', { line_total: 150 })],
+      also_returned: [{ app: 'tip', label: 'Tip', amount: 50 }],
+      ...over,
+    });
+
+  it('a refund that leaves nothing to refund adds the tip to its total and its button, and says so', async () => {
+    const s = await setup(coffee());
+    expect(words(s.find('refund-total').element)).toBe('Refunding €2.00');
+    expect(plain(s.find('refund-also-returned').text())).toBe('€1.50 of the sale + €0.50 tip');
+    expect(plain(s.confirmButton().text())).toBe('Refund €2.00');
+  });
+
+  it('says it in the person\'s language, with the name the server gives it in that language', async () => {
+    const s = await setup(coffee({ also_returned: [{ app: 'tip', label: 'Propina', amount: 50 }] }), 'es');
+    expect(words(s.find('refund-total').element)).toBe('Se devuelve 2,00 €');
+    expect(plain(s.find('refund-also-returned').text())).toBe('1,50 € de la venta + 0,50 € de propina');
+    expect(plain(s.confirmButton().text())).toBe('Devolver 2,00 €');
+  });
+
+  it('a refund of only a part leaves the tip where it is', async () => {
+    const s = await setup(coffee());
+    await s.setAmount(0, '1');
+    expect(words(s.find('refund-total').element)).toBe('Refunding €1.00');
+    expect(s.find('refund-also-returned').exists()).toBe(false);
+    expect(plain(s.confirmButton().text())).toBe('Refund €1.00');
+  });
+
+  it('a voucher session still left to give back keeps the sale from going back whole: no tip yet', async () => {
+    const s = await setup(coffee({ lines: [line('a', { line_total: 150 }), line('v', { line_total: 0, paid_by_voucher: true, voucher_name: 'Bono' })] }));
+    expect(s.find('refund-also-returned').exists()).toBe(false);
+    await s.pick({ v: 1000 });
+    await click(s.find('refund-propose-all').element);
+    expect(plain(s.confirmButton().text())).toBe('Refund €2.00');
+  });
+
+  it('only the sale\'s money is sent: the tip goes back by itself', async () => {
+    const s = await setup(coffee());
+    await s.reason('Broken');
+    await s.confirm();
+    expect(s.refunds().at(-1)?.body).toMatchObject({ allocations: [{ payment_id: 'p1', amount: 150 }] });
   });
 });

@@ -1,7 +1,9 @@
 """The form the assistant fills when it reads a received invoice or receipt, and what the Hub keeps of its answer.
 
-The model only proposes: every datum is checked here one at a time, amounts in euros become cents, and a datum that
-does not hold is left empty for the person to fill, without losing the others.
+The model only proposes: every datum is checked here one at a time, amounts become cents, and a datum that
+does not hold is left empty for the person to fill, without losing the others. The total printed is what was paid: a
+single VAT line that does not add up to it takes its base from it, and an invoice that says no VAT gets one line at
+0 % built from it.
 """
 
 import datetime as dt
@@ -16,7 +18,7 @@ from base.assistant.once import Answer
 
 NAME = "record_expense"
 _TEXT = {"type": "string"}
-_EUROS = {"type": "number", "description": "In euros, with its cents: 1234.56."}
+_AMOUNT = {"type": "number", "description": "As printed, with its cents: 1234.56."}
 _DAY = {"type": "string", "description": "YYYY-MM-DD."}
 
 TOOL = {
@@ -37,15 +39,16 @@ TOOL = {
             "issue_date": {**_DAY, "description": "The issue date, YYYY-MM-DD."},
             "vat_breakdown": {
                 "type": "array",
-                "description": "One row per VAT rate: its taxable base, its rate in percent and its VAT.",
+                "description": "One row per VAT rate: its taxable base, without its VAT; its rate in percent; and its VAT.",
                 "items": {
                     "type": "object",
-                    "properties": {"base": _EUROS, "rate": {"type": "number"}, "tax": _EUROS},
+                    "properties": {"base": _AMOUNT, "rate": {"type": "number"}, "tax": _AMOUNT},
                 },
             },
             "withholding_rate": {"type": "number", "description": "The income tax withheld, in percent, if any."},
-            "withholding_amount": {**_EUROS, "description": "The income tax withheld, in euros, if any."},
-            "total": {**_EUROS, "description": "The total to pay, in euros."},
+            "withholding_amount": {**_AMOUNT, "description": "The income tax withheld, as printed, if any."},
+            "total": {**_AMOUNT, "description": "The total to pay, as printed."},
+            "currency": {**_TEXT, "description": "The ISO 4217 code of the currency its amounts are printed in: EUR, USD…"},
             "category": {"type": "string", "enum": [*CategoryName.__args__, ""]},
             "paid": {"type": "boolean", "description": "True when the document says it is already paid."},
             "due_date": {**_DAY, "description": "When it is due, YYYY-MM-DD, if it says."},
@@ -56,8 +59,9 @@ TOOL = {
 INSTRUCTIONS = (
     "The attached document is an invoice or a receipt a business received from a supplier. Call record_expense once "
     "with what the document says. Copy names, numbers and dates exactly as printed. Leave a datum empty when the "
-    "document does not say it or it cannot be read: never guess one. Amounts are in euros. The category is the one of "
-    "the list that best fits what was bought; leave it empty when none does."
+    "document does not say it or it cannot be read: never guess one. Amounts are as printed, in the document's "
+    "currency, which currency says. The category is the one of the list that best fits what was bought; leave it "
+    "empty when none does."
 )
 
 
@@ -76,7 +80,26 @@ def parsed(arguments: str) -> Proposal | None:
     if not isinstance(said, dict):
         return None
     clean = {field: reader(said.get(field)) for field, reader in _READERS.items()}
+    clean["vat_breakdown"] = _fitted(clean) if said.get("vat_breakdown") else _without_vat(clean)
     return _holding({field: value for field, value in clean.items() if value is not None})
+
+
+def _fitted(clean: dict) -> list[dict] | None:
+    """The VAT lines, the base of a single one that does not add up to the total read worked out from it, as a total
+    with its VAT included read as the base would count that VAT twice."""
+    lines, total = clean["vat_breakdown"], clean["total"]
+    if total is None or not lines or len(lines) != 1:
+        return lines
+    base = total + (clean["withholding_amount"] or 0) - lines[0]["tax"]
+    return [{**lines[0], "base": base}] if base >= 0 else lines
+
+
+def _without_vat(clean: dict) -> list[dict] | None:
+    """An invoice that says no VAT but its total, as one line at 0 %: its base is what keeps that total once income
+    tax is withheld."""
+    if clean["kind"] == "receipt" or clean["total"] is None:
+        return None
+    return [{"base": clean["total"] + (clean["withholding_amount"] or 0), "rate": Decimal(0), "tax": 0}]
 
 
 def _holding(clean: dict) -> Proposal:
@@ -106,6 +129,11 @@ def _cents(value: Any) -> int | None:
     return int((euros * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)) if euros is not None else None
 
 
+def _currency(value: Any) -> str | None:
+    code = value.strip().upper() if isinstance(value, str) else ""
+    return code if len(code) == 3 and code.isalpha() else None
+
+
 def _day(value: Any) -> dt.date | None:
     try:
         return dt.date.fromisoformat(value) if isinstance(value, str) else None
@@ -113,8 +141,9 @@ def _day(value: Any) -> dt.date | None:
         return None
 
 
-def _flag(value: Any) -> bool | None:
-    return value if isinstance(value, bool) else None
+def _paid(value: Any) -> bool | None:
+    """Only a document that says it is paid says something about the payment: one that does not leaves it as it is."""
+    return True if value is True else None
 
 
 def _lines(value: Any) -> list[dict] | None:
@@ -140,7 +169,8 @@ _READERS = {
     "withholding_rate": _number,
     "withholding_amount": _cents,
     "total": _cents,
+    "currency": _currency,
     "category": _text,
-    "paid": _flag,
+    "paid": _paid,
     "due_date": _day,
 }

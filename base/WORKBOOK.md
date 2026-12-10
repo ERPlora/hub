@@ -990,9 +990,10 @@ Estado: hecho
 Actor: administrador
 Pantalla: Apps
 Pasos:
-  1. En «Añadir apps», la columna «Viene con» nombra las apps que necesita cada una (por ejemplo, «Ventas / TPV»
-     viene con «Clientes», «Facturación» e «Impuestos», y «Facturación» con «Clientes» e «Impuestos», sin el TPV):
-     quien tiene una tiene también las que trae.
+  1. En «Añadir apps», la columna «Viene con» nombra las apps que necesita cada una, una etiqueta por app (por ejemplo,
+     «Ventas / TPV» viene con «Clientes», «Facturación» e «Impuestos», y «Facturación» con «Clientes» e «Impuestos»,
+     sin el TPV): quien tiene una tiene también las que trae. Si no caben todas, la última dice cuántas faltan («+2») y
+     se leen al pasar por encima; bajo la fila abierta están todas.
   2. Una app de pago que el negocio tiene porque la necesita otra que ha contratado dice en «Precio» «Incluida
      con» y el nombre de esa otra.
   3. Al pulsar «Activar» en una app que necesita otras que están desactivadas, antes pregunta y las nombra:
@@ -1122,7 +1123,11 @@ Pasos:
   6. Si al asistente se le pide algo de una app desactivada diciendo su nombre, aunque no se diga «app» («quiero
      gestionar reservas», «apunta una cita»), o si lo nombra lo que el asistente busca para hacerlo, dice qué app lo
      hace, para qué sirve como lo dice Apps y que está desactivada, en vez de decir que no puede o de intentarlo con otra
-     cosa. A quien administra le pone la tarjeta de activarla del paso 4; con el sí, sigue con lo que se le pidió en la
+     cosa. Si ese nombre lo lleva también una app activada, o una sección de su menú, y no se dice entero el nombre más
+     largo de esa («quiero gestionar reservas» con Reservas desactivada y Reservas online activada; «¿qué horario tengo
+     puesto?» con Horarios desactivada, que también es Personal › Horarios), antes de nada pregunta cuál, nombrando las
+     dos con para qué sirve cada una y su estado; «quiero ver las reservas online» va directo a Reservas online. A quien
+     administra le pone la tarjeta de activarla del paso 4; con el sí, sigue con lo que se le pidió en la
      misma conversación, ya con lo que hace esa app. A quien no puede activar apps le dice que la activa quien
      administra el negocio; de una de pago sin contratar, que se contrata en erplora.com, sin ofrecer activarla; de una
      que se está preparando o que no se pudo activar, su estado, como Apps. Lo que ya hacen las apps activadas («¿cuántos
@@ -1292,8 +1297,9 @@ Pasos:
      copiar», «Descartado», «App desactivada», «No está en este negocio», «No elegida», «Preparándose» o «No se ha
      podido preparar». «Ya lo tenías» sale solo cuando todo lo que trae la app ya estaba en el negocio; una app de la
      que no trae nada, como las que la plantilla solo activa, dice «Nada que copiar». Debajo, por cada parte, «12
-     filas nuevas · 3 ya estaban · 2 con error» y, de lo que falló, su nombre y el motivo; cada cifra va en singular
-     con una sola fila («1 fila nueva · 1 ya estaba · 1 con error»).
+     filas nuevas · 3 ya estaban · 2 con error» y, de lo que falló, su nombre y el motivo, en el idioma de quien importa
+     y con el dato como lo llama su pantalla («Precio: Introduce un número entero.»); cada cifra va en singular con una
+     sola fila («1 fila nueva · 1 ya estaba · 1 con error»).
   3. Lo dejado fuera a propósito sale en «Se ha dejado fuera a propósito».
   4. «Ver las plantillas» vuelve al catálogo; «Ir al inicio» lleva al Inicio.
   5. Cuando la app queda lista, lo suyo se carga solo y el informe se pone al día sin recargar, esté en esta pantalla
@@ -1642,8 +1648,9 @@ Pasos:
   1. Llega desde el aviso de los eventos caídos de la campana o pulsando la pestaña «Eventos caídos».
   2. Mientras carga, la tabla lo dice. Cada aviso es una fila, la más reciente primero, por páginas: Cuándo pasó,
      Evento (lo que pasó, en su idioma: «Se cobra una venta»), Apps (de qué app a cuál iba, por ejemplo, de «Ventas /
-     TPV» para «Facturación»; el propio Hub, «ERPlora»), Intentos, Último error y Nombre interno; lo que no cabe
-     espera bajo la fila, que se abre con su flecha. El motivo de un rechazo del negocio (por ejemplo, «Configura el
+     TPV» para «Facturación»; el propio Hub, «ERPlora»), Intentos, Último error (en una línea; uno
+     largo acaba en «…» y se lee entero al pasar por encima, al tocarlo o bajo la fila abierta) y Nombre interno; lo
+     que no cabe espera bajo la fila, que se abre con su flecha. El motivo de un rechazo del negocio (por ejemplo, «Configura el
      emisor…») se lee en su idioma; un fallo inesperado sale tal cual, con el nombre del error.
   3. En la fila, «Reenviar» y «Descartar». El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se
      cobra una venta»). Arriba, «Reenviar todos». Si la app a la que iba ya no está activa, el evento dice que no se
@@ -2527,8 +2534,8 @@ Estado: hecho
 Actor: propietario, administrador, encargado, empleado, gestoría
 Pantalla: Empleados · Personal
 Pasos:
-  1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (con «Tú» en la suya; en
-     una fila, un nombre que no cabe se corta y sale entero al pasar por encima), **Email** (solo para quien ve el
+  1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (sus iniciales y
+     su nombre, con «Tú» debajo en la suya; un nombre que no cabe sigue en otra línea), **Email** (solo para quien ve el
      contacto del equipo: propietario, administrador y encargado), **Rol** (la gestoría, la última), **Acceso** y
      **Estado**.
   2. **Acceso** dice cómo entra: «Cuenta» siempre, y «PIN» y «Placa» si los tiene (por ejemplo, «Cuenta + PIN +
@@ -3040,8 +3047,8 @@ archivos de una pregunta suman 20 MB como mucho.», «menu.rar no se puede adjun
 o CSV.» o «No se ha podido leer menu.pdf.». Un archivo que ya no está en la conversación no se carga, ni se guarda, ni
 se adjunta: «No hay ningún archivo «copia.blueprint.zip» adjunto en esta conversación: vuelve a adjuntarlo.». Con el
 micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador para dictar.»; sin voz,
-«No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; y si el reconocimiento falla, «No se ha podido
-transcribir el audio. Inténtalo de nuevo.».
+«No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; si el reconocimiento falla, «No se ha podido
+transcribir el audio. Inténtalo de nuevo.»; y sin conexión, «Sin conexión: para dictar hace falta internet.», sin escuchar.
 Implicados: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Leer la respuesta: texto, listas, tablas y enlaces
@@ -3049,13 +3056,16 @@ Estado: hecho
 Actor: propietario, administrador, responsable, empleado
 Pantalla: Asistente
 Pasos:
-  1. La respuesta se pinta con formato: negrita, cursiva, código, encabezados, listas con viñetas o numeradas y
-     tablas.
-  2. Una tabla cabe en la burbuja: sus celdas parten el texto en lugar de ensanchar el panel, también en un móvil.
+  1. La respuesta se pinta con formato: negrita, cursiva, código, encabezados, listas con viñetas o numeradas, tablas,
+     citas (un aviso apartado con una barra a su lado) y líneas que separan dos partes.
+  2. Una tabla cabe en la burbuja sin ensanchar el panel, también en un móvil y junto a la pantalla de la tableta: el
+     texto corrido de una celda (una nota, una descripción) se parte en varias líneas, y una palabra larga también, con
+     guion donde el navegador conoce el idioma; una etiqueta (un nombre, un importe, una fecha) se lee con sus palabras
+     enteras. Una tabla de tantas columnas que ni así cabe se desplaza de lado dentro de su caja; el panel, nunca.
   3. Un enlace se lee por su texto, sin corchetes ni dirección. Solo se puede pulsar si lleva a una pantalla de este
      negocio (BASE-F96); cualquier otra dirección, de fuera o inventada, se queda como texto.
-  4. Lo que el panel no entiende (bloques de código, imágenes, citas) se queda como texto corriente. El mensaje de la
-     persona sale siempre tal cual lo escribió.
+  4. Lo que el panel no entiende (bloques de código, imágenes) se queda como texto corriente. El mensaje de la persona
+     sale siempre tal cual lo escribió.
 Entra: el texto del asistente.
 Sale: nada; solo se pinta. El panel nunca pinta HTML que venga en una respuesta.
 Si falla: una respuesta mal escrita se lee como texto: nunca se pierde ni rompe el panel.
@@ -3510,7 +3520,9 @@ Pasos:
   5. Si la sesión termina a mitad de la charla, «Tu sesión ha terminado. Vuelve a entrar para seguir hablando.» con
      «Volver a entrar».
   6. Quedarse sin mensajes o tener un plan sin asistente no es una avería: BASE-F104.
-  7. «Reintentar» vuelve a hacer la misma pregunta: nunca se pierde.
+  7. «Reintentar» vuelve a hacer la misma pregunta: nunca se pierde. Ni «Reintentar» ni la pregunta siguiente
+     arrastran lo que una respuesta cortada dejó a medias (las herramientas que el asistente pidió sin llegar a tener
+     su resultado); lo que sí llegó a hacer se queda, para que no lo repita.
 Entra: lo que pasó con la pregunta.
 Sale: el fallo, en la burbuja y guardado con la conversación (BASE-F102); al asistente no le llega como si lo hubiera
 dicho él.
@@ -3742,8 +3754,8 @@ INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 Estado: hecho
 Actor: cualquier persona del negocio que puede ver esa lista
 Pantalla: las listas de las apps (Ventas, Facturas, Clientes, Productos, Categorías, Caja, las bandejas de correo y de
-WhatsApp, Informes…) y las de la plataforma (en Empleados, Personal, Roles y Aprobaciones; en Sistema, los eventos
-caídos y el registro de eventos), en la barra de su tabla
+WhatsApp, Automatizaciones, Informes…) y las de la plataforma (en Empleados, Personal, Roles y Aprobaciones; en Sistema,
+los eventos caídos y el registro de eventos), en la barra de su tabla
 Pasos:
   1. En la lista, con la búsqueda, los filtros y el orden que quiera, pulsa **Descargar** (el icono de descarga; en el
      teléfono, dentro del menú «⋮» de la barra, «Acciones de la lista»).
@@ -3755,17 +3767,19 @@ Pasos:
      filtros, en el orden de la lista.
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
-  5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; la cabecera de
-     la tabla se repite en cada página y, con muchas columnas, la página va apaisada. Las cifras, los importes y las
-     fechas van como se escriben en su idioma.
+  5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; cada filtro dice
+     lo elegido como lo dice la lista (la persona o el cliente, por su nombre); la cabecera de la tabla se repite en cada
+     página y, con muchas columnas, la página va apaisada. Las cifras, los importes y las fechas van como se escriben en
+     su idioma.
   6. El **CSV** lleva la marca para que Excel lea bien los acentos, los importes en unidades de su moneda con punto
      decimal (12.50) y las fechas como `2026-12-08 10:30`, en el reloj del negocio.
   7. En una lista con su propia exportación, ese formato es el suyo, para quien puede exportarla: el Excel de Facturas es
      el de la gestoría (INVOICE-F24), el CSV de Productos, Categorías, Clientes y Control horario es el que ya daban
      (INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10), el que su importación vuelve a leer, y el de Aprobaciones es el del
      registro (BASE-F85).
-  8. El archivo se llama como la lista y el día («Ventas-2026-12-08.xlsx»); las de Empleados y Sistema, como su
-     pantalla («Empleados-2026-12-08.xlsx»). Se guarda como cualquier descarga (BASE-F112).
+  8. El archivo se llama como la lista y el día («Ventas-2026-12-08.xlsx»); en Empleados y Sistema, como su pestaña,
+     que es el nombre que la tabla lleva encima: «Personal», «Roles», «Aprobaciones», «Eventos caídos» o «Registro de
+     eventos» («Roles-2026-12-08.xlsx»). Se guarda como cualquier descarga (BASE-F112).
 Entra: la lista con su búsqueda, sus filtros y su orden, y el formato elegido.
 Sale: el archivo descargado. No cambia nada del negocio. Un texto que una hoja de cálculo ejecutaría como una fórmula
 («=…», «+…») sale como texto.
@@ -5271,7 +5285,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   catálogo de dueño, encargado, empleado y superusuario no se movió con E017 lo guarda
   `base/tests/test_catalog_unchanged_by_e017.py`), `relevant` (solo las que nombran las palabras, en los `PLACES` = 15 puestos de un turno, y la búsqueda `base.assistant.find_tools` al final, por las
   palabras de la petición que sigue abierta: lo que la persona escribió desde que el modelo pidió su última escritura,
-  con sus respuestas a las preguntas del asistente, y nunca menos de sus dos últimos mensajes; `base.setup.status` y
+  con sus respuestas a las preguntas del asistente, y nunca menos de sus dos últimos mensajes; lo que el modelo encuentra
+  al buscar va justo detrás de `ALWAYS` y nunca saca las herramientas que ya ha llamado en esa petición, que puede tener
+  que llamar otra vez (las últimas, en la mitad de los puestos como mucho y en el orden que tenían, para que la caché
+  del proveedor siga valiendo; `called` de `live.assistant`); `base.setup.status` y
   `base.business.get` siempre; `ranking` lo ordena con las palabras propias del Hub: las de la plataforma, `SYNONYMS`
   («placa», «empleado»), y las que cada app declara en `assistant_synonyms` de su `LiveAppConfig`, con su forma comprobada por `base.E018`; las de `base`, en el suyo, salen de los nombres de las
   apps de la tienda en `en` y `es` (cada uno de los dos de «Ventas / TPV» o «Menús y combos»): el nombre junto a «del
@@ -5382,13 +5399,19 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   puertas firmadas del SaaS (`/internal/assistant/chat/stream`, `usage`, `report`, `docs/search`,
   con el HMAC de `base.signing`). El dictado y la lectura en voz alta no tienen operación ni ruta: los hace el
   navegador con su reconocimiento de voz y su voz (`useDictation` y `useReadAloud` de `@erplora/ui`).
-- **La tarjeta es la confirmación** (hub#1140, hub#1175): ninguna descripción `ai=` de una herramienta manda preguntar,
-  confirmar o esperar un sí en el chat antes de llamarla («Ask first.», «confirm it first», «tell the person…, then…»
-  y, en la lectura previa de una escritura, «Read it before … and tell the person …»): con esa frase el modelo pregunta
-  en el chat y la tarjeta no sale (Reservas, hub#1105; Mesas; Caja, hub#1138; Facturación, hub#1102). Lo que se cuenta
-  antes de una escritura va en la misma respuesta que su llamada. Lo guarda `tests/test_guardrails_assistant.py` sobre
-  todas las herramientas del Hub, sin excepciones (hub#1175 arregló las nueve que quedaban en Control horario,
-  Automatizaciones, Personal y Facturación); lo citado («…», `código`, nombres con punto) y lo negado no cuentan.
+- **La tarjeta es la confirmación** (hub#1140, hub#1175, hub#3394): ninguna descripción `ai=` de una herramienta, ni
+  ningún texto que el chat añade a las instrucciones de un turno, manda preguntar, confirmar, ofrecer o esperar un sí en
+  el chat antes de llamarla («Ask first.», «confirm it first», «tell the person…, then…», «offer to turn it on with
+  `…`» y, en la lectura previa de una escritura, «Read it before … and tell the person …»): con esa frase el modelo
+  pregunta en el chat y la tarjeta no sale (Reservas, hub#1105; Mesas; Caja, hub#1138; Facturación, hub#1102; una app
+  desactivada y las automatizaciones que traen las apps, hub#3394). Lo que se cuenta antes de una escritura va en la
+  misma respuesta que su llamada. Lo guarda `tests/test_guardrails_assistant.py` sobre todas las herramientas del Hub,
+  sin excepciones (hub#1175 arregló las nueve que quedaban en Control horario, Automatizaciones, Personal y
+  Facturación), y sobre las instrucciones enteras de los turnos que añaden cada texto: una app desactivada (a quien la
+  puede activar, con otra app que comparte su nombre y a quien no puede), una acción que su rol no le deja, las
+  herramientas de la pantalla abierta, la lista de puesta en marcha y la última ronda. Lo citado («…», `código`,
+  nombres con punto), lo negado, preguntar cuál de varios y ofrecer sin nombrar herramienta (lo que la persona quizá
+  quiera después) no cuentan.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
   modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la
@@ -5399,9 +5422,13 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   ni recibo, y vuelve con `base.assistant_out_of_steps` (`OUT_OF_STEPS`) para que conteste, y si aun así pide otra
   cosa, corta con `assistant.too_many_steps`; la pantalla abierta puede ofrecer herramientas suyas en `page_tools`
   (hasta 16: `name`, en minúsculas y con palabras unidas por un solo `_`, así que nunca coincide con una del Hub;
-  `description` en inglés y `parameters`, el JSON Schema de sus argumentos), y el modelo las recibe detrás de las del
-  Hub, nunca en la última ronda, con una frase en las instrucciones que las nombra y dice que no guardan nada
-  (`base/assistant/page_tools.py`); sus llamadas las hace la pantalla y llegan ya contestadas en `messages`, sin
+  `description` en inglés y `parameters`, el JSON Schema de sus argumentos), y el modelo las recibe detrás de las
+  lecturas del Hub y de las escrituras que buscó con `base.assistant.find_tools`, nunca en la última ronda, con una
+  frase en las instrucciones que las nombra, dice que no guardan nada y que lo que se pide con la pantalla abierta va a
+  ella aunque se llame como algo del catálogo (un servicio, un producto, una venta): una escritura que traen por sí
+  solas las palabras de la persona no se ofrece a su lado ni se nombra entre lo que su rol no le deja hacer, y solo si
+  se le pide de forma expresa hacerlo en otro sitio la busca y la siguiente ronda se la ofrece (`share` y `beside` de
+  `base/assistant/page_tools.py`); sus llamadas las hace la pantalla y llegan ya contestadas en `messages`, sin
   tarjeta, recibo ni permiso del Hub (lo que se guarde después lo comprueba su operación), gastan ronda como las demás
   y una que llegue en `pending` se rechaza como cualquiera que no se ofreció; sin `page_tools`, a erplora.com no
   va nada de ellas (`base/tests/test_page_tools.py`); la llamada que espera su tarjeta vuelve con `shown`, la
@@ -5548,7 +5575,8 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   con PIN y con placa. El abierto o cerrado es del dispositivo y, sin eso, pasaría a la persona siguiente. Comprobaciones de la respuesta en `grounding.ts`, formato en
   `markdown.ts` (nunca `v-html`), adjuntos y voz en `input.ts` (`MediaRecorder`, dos minutos), el dictado en
   `dictation.ts` (`useDictation`: una grabación por pulsación, 2 MB, el texto al cuadro y el panel abierto; el mismo
-  para el cuadro y para la app que abre el asistente dictando), fallos y cupo en `guide.ts`, todos en
+  para el cuadro y para la app que abre el asistente dictando) y su micrófono en `DictateButton.vue`, que también lleva
+  la caja de otra pantalla con sus palabras (el cuaderno de Informes), fallos y cupo en `guide.ts`, todos en
   `packages/ui/src/components/Assistant/`. Desde 768 px el panel se ancla (clase `assistant-docked` en `<html>`, que
   empuja el pane); por debajo, velo.
 - **El registro cuando la pasarela falla** (ERPlora/saas#167): el panel dice cada fallo con sus palabras (BASE-F94,

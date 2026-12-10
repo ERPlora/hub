@@ -78,11 +78,11 @@ not confirmed and settle a refund that has not gone out. While there is a receip
 notification centre says so and brings you here.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:a7f06c45759d -->
+<!-- from WORKBOOK.md sha256:d5006ad234aa -->
 Menu **Redsys → Online payments**. List: When (the time if it is today, "Yesterday", or the date, on the business's
 clock), Check (the title of the Sales check, "Table 4"), Amount (with "Returned €5.00" below it if a part has been
-returned), Order (the number the payment has in Redsys's portal), Status and Receipt ("Printed", "To print" or "—" with
-no sale); when it does not fit, what leaves waits under the opened row: the order and the receipt first, the amount and
+returned; when its column is narrow, that is what leaves, and it reads on hovering over it or in the detail), Order (the
+number the payment has in Redsys's portal), Status and Receipt ("Printed", "To print" or "—" with no sale); when it does not fit, what leaves waits under the opened row: the order and the receipt first, the amount and
 the status last. The statuses:
 
 - **Unconfirmed**: the customer went to Redsys's page and the confirmation has not arrived yet. They may be paying, may
@@ -93,7 +93,7 @@ the status last. The statuses:
 - **Returned** and **Partly returned**: Redsys has returned the money, all of it or a part.
 - **Test payment**: it was made with the test terminal and charged nothing.
 
-Search "Search check or order…" and a **Status** filter; 50 per page. Per row, depending on its status: **Print receipt**
+Search "Search check or order…" and a **Status** filter; 50 per page; on the table's bar, **Download** (BASE-F138). Per row, depending on its status: **Print receipt**
 (the receipt icon) on a payment with a sale; **Mark as paid** (the check mark) and **Mark as not paid** (the cross) on an
 unconfirmed one; **Retry** and **Mark as returned** (the check mark) on one with a pending refund (with more than one to
 settle, they open its detail to choose it). Whoever cannot decide payments only sees **Print receipt**. It updates on its own. In a business with Online orders off, a notice says "Turn on Online

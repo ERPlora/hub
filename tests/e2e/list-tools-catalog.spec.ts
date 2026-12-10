@@ -15,6 +15,7 @@ import { api } from './hub-api';
 import { createProduct } from './inventory-helpers';
 import { downloadFrom, type ListFormat } from './list-tools-helpers';
 import { testid } from './page-on-view';
+import { psql } from './psql';
 import { localOwner } from './reports-local-auth';
 import { stamp } from './sale-helpers';
 import { filterBy, VIEWPORTS } from './service-helpers';
@@ -33,6 +34,8 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(async ({ browser }) => {
+  // Its discount rule is active on every product: left on, it would change the prices of the specs that come next.
+  psql("delete from pricing_discountrule where code like 'E2E-DL-%'");
   const { context } = await localOwner(browser, SIZES[2]);
   await turnOffTurnedOn(context, A, turnedOn);
   await context.close();
@@ -147,7 +150,7 @@ test('PRICING-F09 — Discount rules searched downloads as its table, with its t
     const { sheet } = await downloadAll(page, 'pricing-rules', 'Reglas de descuento', 'reglas-de-descuento');
     expect(sheet[0]).toEqual(['Nombre', 'Código', 'Tipo', 'Se aplica a', 'Prioridad', 'Estado']);
     expect(sheet).toHaveLength(2);
-    expect(sheet[1]).toEqual([`E2E Regla ${code}`, code, 'Porcentaje', 'Todo', 100, 'Sí']);
+    expect(sheet[1]).toEqual([`E2E Regla ${code}`, code, 'Porcentaje', 'Todo', 100, 'Activa']);
   } finally {
     await context.close();
   }

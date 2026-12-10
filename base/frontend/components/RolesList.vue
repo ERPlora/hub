@@ -117,6 +117,7 @@ async function confirmDelete(): Promise<void> {
     </header>
     <DataTable
       testid="roles"
+      :title="t('base.employees.tabs.roles')"
       row-key="key"
       :list-query="list.listQuery.value"
       :columns="columns"
@@ -132,6 +133,7 @@ async function confirmDelete(): Promise<void> {
       :labels="{ add: t('base.roles.new') }"
       :actions="actions"
       row-clickable
+      route-query="roles"
       @update:search="list.searched"
       @row-click="(row: HubRoleRow) => openRole(row.key)"
       @add="startFrom('hub_employee')"

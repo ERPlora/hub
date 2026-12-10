@@ -39,7 +39,7 @@ const columns = computed<DataTableColumn<FailedEvent>[]>(() => [
   { key: 'label', label: t('base.system.failed.columns.event'), priority: 1, cell: 'event' },
   { key: 'route', label: t('base.system.failed.columns.apps'), priority: 2, minWidth: '9rem', cell: 'route' },
   { key: 'attempts', label: t('base.system.failed.columns.attempts'), priority: 3, align: 'right' },
-  { key: 'last_error', label: t('base.system.failed.columns.lastError'), priority: 4, cell: 'lastError' },
+  { key: 'last_error', label: t('base.system.failed.columns.lastError'), priority: 4, minWidth: '12rem' },
   { key: 'name', label: t('base.system.failed.columns.name'), priority: 5, cell: 'name' },
 ]);
 
@@ -128,10 +128,11 @@ async function confirmDiscard(): Promise<void> {
 
 <template>
   <section class="failed-events">
-    <header class="failed-events-head">
-      <h2>{{ t('base.system.failed.heading') }}</h2>
+    <header
+      v-if="items.length"
+      class="failed-events-head"
+    >
       <ion-button
-        v-if="items.length"
         size="small"
         fill="outline"
         data-testid="failed-events-retry-all"
@@ -143,6 +144,7 @@ async function confirmDiscard(): Promise<void> {
     </header>
     <DataTable
       testid="failed-events"
+      :title="t('base.system.failed.heading')"
       server-side
       :list-query="{ operation: 'base.failed_event.list', params: {} }"
       :rows="items"
@@ -156,6 +158,7 @@ async function confirmDiscard(): Promise<void> {
       :actions="actions"
       :labels="{ loadError: t('base.system.error.heading'), retry: t('base.system.retry') }"
       :columns="columns"
+      route-query="failed"
       @page-change="list.goToPage"
       @load-more="list.loadMore"
       @page-size-change="list.setPageSize"
@@ -174,9 +177,6 @@ async function confirmDiscard(): Promise<void> {
       </template>
       <template #route="{ row }">
         <span>{{ t('base.system.failed.route', { source: row.source_app_name, target: row.target_app_name }) }}</span>
-      </template>
-      <template #lastError="{ row }">
-        <span class="failed-event-error">{{ row.last_error }}</span>
       </template>
       <template #name="{ row }">
         <code
@@ -240,16 +240,7 @@ async function confirmDiscard(): Promise<void> {
 
 .failed-events-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.failed-events-head h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
+  justify-content: flex-end;
 }
 
 .failed-event-event {
@@ -266,11 +257,5 @@ async function confirmDiscard(): Promise<void> {
 .failed-event-stuck {
   font-size: 0.875rem;
   color: var(--ion-color-warning-shade, #8a6d00);
-}
-
-.failed-event-error {
-  font-size: 0.8125rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 </style>

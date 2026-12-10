@@ -1,9 +1,17 @@
 // Types of apps/flow/schemas/catalog.py for the SDK; what they follow, in ./fields.ts.
 
+/** A value a datum of an event takes, as it is compared (`inbound`), with its words in the reader's language. */
+export interface EventChoiceOut {
+  value: string | number;
+  label: string;
+}
+
 export interface CatalogEventOut {
   name: string;
   app: string;
   app_name: string;
+  /** The data it brings that only take the values of a list, by name (`direction`); absent or empty: none. */
+  choices?: Record<string, EventChoiceOut[]>;
 }
 
 export interface FieldOut {

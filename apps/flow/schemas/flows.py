@@ -8,8 +8,9 @@ from uuid import UUID
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import StringConstraints, ValidationInfo, field_validator
+from pydantic.json_schema import SkipJsonSchema
 
-from apps.flow.models import EVENT_MAX_LENGTH
+from apps.flow.models import EVENT_MAX_LENGTH, GALLERY_CARD_MAX_LENGTH
 from apps.flow.schemas.fields import (
     A_DRAFT,
     AN_AUTOMATION,
@@ -48,7 +49,8 @@ class FlowRefIn(In):
 class FlowListIn(PageIn):
     search: Search | None = Field(
         None,
-        description="Text to look for in the name, the event that starts it or the actions it runs.",
+        description="Words of its name, or of the event that starts it or the actions it runs as the screens say them in "
+        "the person's language; their internal names find nothing.",
     )
     enabled: bool | None = Field(
         None,
@@ -79,6 +81,13 @@ class CreateIn(In):
         title=gettext_noop("Draft"),
         description="The assistant's draft it is created from: it is marked as used in the same step.",
         json_schema_extra=A_DRAFT,
+    )
+    # Out of the schema the assistant and the API docs read: only the gallery's button sends it.
+    gallery_card: SkipJsonSchema[str] = Field(
+        "",
+        max_length=GALLERY_CARD_MAX_LENGTH,
+        description="The id of the gallery card whose «Use this one» creates it, sent only by that button: the card "
+        "then says how this automation is. Empty for any other.",
     )
 
 
@@ -155,6 +164,10 @@ class FlowOut(Schema):
     grants: list[str]
     required_grants: list[str]
     missing_grants: list[str]
+    state: Literal["active", "paused", "unfinished"] = Field(
+        description="As its row says it: paused when off; unfinished when on without every permission it asks for, "
+        "so it does nothing yet; otherwise active."
+    )
     version: int
     next_fire_at: dt.datetime | None
     created_at: dt.datetime
@@ -163,6 +176,7 @@ class FlowOut(Schema):
     updated_by: str
     last_run: LastRunOut | None
     fixed_by_app: FixedByAppOut | None = None
+    gallery_card: str = Field(description="The id of the gallery card it was created with; empty for the rest.")
 
 
 class StatusOut(Schema):

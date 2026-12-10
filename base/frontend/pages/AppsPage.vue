@@ -165,7 +165,9 @@ const columns = computed<DataTableColumn<AppRow>[]>(() => [
           key: 'requires',
           label: t('base.appsPage.columns.comesWith'),
           priority: 5,
-          format: (_, row) => comesWith(row, apps.value).join(', ') || '—',
+          cellType: 'tags',
+          tags: (row) => comesWith(row, apps.value),
+          format: () => '—',
         },
       ] satisfies DataTableColumn<AppRow>[])
     : []),
@@ -368,6 +370,7 @@ const emptyHeading = computed(() => t(`base.appsPage.empty.${tab.value}`));
         :loading="loading"
         :entity-label="{ one: t('base.appsPage.entity.one'), many: t('base.appsPage.entity.many') }"
         :labels="{ loading: t(catalogue ? 'base.appsPage.loadingCatalogue' : 'base.appsPage.loading') }"
+        route-query
         @action="onAction"
         @toggle="onSwitch"
       >

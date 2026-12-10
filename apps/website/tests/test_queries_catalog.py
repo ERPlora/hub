@@ -27,7 +27,14 @@ def test_the_services_catalog_is_grouped_by_category_in_their_order(services_cat
 
 def test_the_products_catalog_lists_what_is_on_sale_by_category(products_catalog):
     snapshot = read_catalog(ctx_for(None), CatalogSection(source="inventory", show_prices=False))
-    bare = {"minutes": None, "description": "", "image_url": "", "allergens": []}
+    bare = {
+        "minutes": None,
+        "description": "",
+        "image_url": "",
+        "allergens": [],
+        "price_quantity": "1",
+        "pricing_unit": "ud",
+    }
     assert snapshot == {
         "source": "inventory",
         "show_prices": False,

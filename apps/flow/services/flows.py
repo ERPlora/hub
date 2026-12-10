@@ -47,8 +47,8 @@ NUMBERED = "%(name)s (%(n)s)"
         "description": "Create an automation from scratch, from a gallery card or from the assistant's draft "
         "(`draft_id`, which is marked as used in the same step). It is born paused and with no permission "
         "(`flow.flow.set_enabled` turns it on); prefer `flow.draft.propose` when somebody asks you for one, and before "
-        "either see whether a ready-made automation an app brings does it (`flow.recipe.list`): then offer to turn "
-        "that one on with `flow.recipe.enable`. A key the person tells you for a call never goes in a step as it is (a "
+        "either see whether a ready-made automation an app brings does it (`flow.recipe.list`): then turn that one on "
+        "with `flow.recipe.enable`. A key the person tells you for a call never goes in a step as it is (a "
         "call's `headers`).",
         "risk": "normal",
         "summary": assistant_card.automation,
@@ -67,6 +67,7 @@ def create_flow(ctx: OperationContext, data: CreateIn) -> dict:
         language=ctx.language,
         created_by=_actor(ctx),
         updated_by=_actor(ctx),
+        gallery_card=data.gallery_card,
     )
     _apply_trigger(flow, data.trigger)
     flow.next_fire_at = _next_fire(flow, now)

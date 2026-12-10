@@ -43,6 +43,12 @@ const STAT_CARD_MIN_HEIGHT = 152;
 // The page's bottom padding and the composer's own: anything more is blank space under it.
 const COMPOSER_FOOT = 48;
 
+const NEW_REPORT_SUGGESTIONS = [
+  'How much did I sell this month?',
+  'Which products sell the most and which the least?',
+  'At what times do I sell most?',
+];
+
 const REPORT_FILES = {
   pdf: 'sales-review.pdf',
   excel: 'sales-review.xlsx',
@@ -106,7 +112,10 @@ async function mainFlow(browser: Browser, size: (typeof REPORT_SIZES)[number]): 
     await captureReports(page, `reports-list-${size.width}`, 'light');
     await captureReports(page, `reports-list-${size.width}`, 'dark');
     const reportId = await newNotebook(page);
-    await expect(testid(page, 'notebook-suggestion-0')).toBeVisible();
+    // Opened without data: only its period heads it, and the suggestions are those of all the data the owner sees.
+    await expect(page.locator('.notebook__chips ion-chip')).toHaveText(['This month']);
+    await expect(page.locator('[data-testid^="notebook-suggestion-"]')).toHaveText(NEW_REPORT_SUGGESTIONS);
+    await expect(page.locator('[data-testid="report-source-picker"]')).toHaveCount(0);
     const composer = await testid(page, 'notebook-question').boundingBox();
     expect(size.height - (composer!.y + composer!.height), 'the composer sits at the foot').toBeLessThan(COMPOSER_FOOT);
     await captureReports(page, `reports-notebook-empty-${size.width}`, 'light');

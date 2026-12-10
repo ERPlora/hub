@@ -32,12 +32,15 @@ describe('PriceListsTable: the query of the list', () => {
     });
   });
 
-  it('downloads as «Price lists», with whether each list is active', async () => {
+  it('downloads as «Price lists», with whether each list is active in the words of the screen', async () => {
     const s = await setup();
     const request = await downloadList(s.wrapper, 'pdf');
     expect(s.exportList).toHaveBeenCalledWith(request);
     expect(request.title).toBe('Price lists');
     // Its yes or no: the status the screen paints is no field of the list.
-    expect(request.columns.find((c) => c.label === 'Status')?.key).toBe('is_active');
+    expect(request.columns.find((c) => c.label === 'Status')).toMatchObject({
+      key: 'is_active',
+      options: { true: 'Active', false: 'Inactive' },
+    });
   });
 });

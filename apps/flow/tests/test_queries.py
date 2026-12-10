@@ -206,26 +206,19 @@ def test_the_list_shows_every_automation_with_its_trigger_and_last_run():
     assert second.last_run.status == "failed"
 
 
-def test_the_list_searches_the_name_the_event_and_the_actions():
-    make_flow("Welcome")
-    make_flow(
-        "Cash close", trigger_event="cash_register.session.closed", steps=[], grants=[]
-    )
-    queries_ = {
-        "welc": ["Welcome"],
-        "cash_register": ["Cash close"],
-        "task.task.create": ["Welcome"],
-        "nothing": [],
+def test_the_list_says_each_automation_active_paused_or_unfinished_as_its_row_shows_it():
+    """On without every permission its steps ask for does nothing yet: «Unfinished», never «Active»."""
+    make_flow("On")
+    make_flow("Paused", enabled=False)
+    make_flow("Half built", grants=[])
+    make_flow("Paused half built", enabled=False, grants=[])
+    rows = run("flow.flow.list", {"sort": "name"}).rows
+    assert {row.name: row.state for row in rows} == {
+        "Half built": "unfinished",
+        "On": "active",
+        "Paused": "paused",
+        "Paused half built": "paused",
     }
-    from apps.flow.services.flow_document import refresh_search_text
-
-    for flow in Flow.objects.all():
-        refresh_search_text(flow)
-        flow.save(update_fields=["search_text"])
-    for text, names in queries_.items():
-        assert [
-            row.name for row in run("flow.flow.list", {"search": text}).rows
-        ] == names, text
 
 
 def test_the_list_filters_by_state_and_trigger_and_hides_the_deleted():

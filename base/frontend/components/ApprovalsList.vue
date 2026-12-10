@@ -93,6 +93,7 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
     <DataTable
       v-model:search="list.search.value"
       testid="approvals"
+      :title="t('base.employees.tabs.approvals')"
       server-side
       :list-query="{ operation: 'base.approval.list', params: { ...query } }"
       searchable
@@ -110,6 +111,7 @@ const columns = computed<DataTableColumn<ApprovalRow>[]>(() => [
       :empty-message="list.filtered.value ? t('base.approvals.noMatches') : t('base.approvals.empty')"
       :loading="data === undefined && !failed"
       :error="failed ? t('base.approvals.error') : undefined"
+      route-query="approvals"
       @update:filters="list.setFilters"
       @page-change="list.goToPage"
       @load-more="list.loadMore"

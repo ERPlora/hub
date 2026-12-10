@@ -39,7 +39,7 @@ describe('ExpenseList: «Download»', () => {
     const field = () => ((s.table().props() as { filterFields: DataTableFilterField[] }).filterFields).find((one) => one.key === 'supplier_id');
     const lookup = field() as { load: (query: string) => Promise<unknown> };
     await lookup.load('iber');
-    s.table().vm.$emit('filtersChange', { supplier_id: 's1' });
+    await s.router.replace({ query: { supplier_id: 's1' } });
     await flush();
     expect(field()).toMatchObject({ selected: { value: 's1', label: 'Iberdrola' } });
   });

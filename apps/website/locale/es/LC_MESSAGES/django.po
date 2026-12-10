@@ -599,3 +599,13 @@ msgstr "Texto del pie"
 msgctxt "assistant card"
 msgid "%(section)s (%(fields)s)"
 msgstr "%(section)s (%(fields)s)"
+
+#: qr.py
+msgctxt "file name"
+msgid "website-qr"
+msgstr "qr-web"
+
+#: qr.py
+msgctxt "file name"
+msgid "website-catalog-qr"
+msgstr "qr-catalogo"

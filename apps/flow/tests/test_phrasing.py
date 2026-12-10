@@ -53,7 +53,8 @@ def test_an_event_without_a_phrase_is_composed_from_its_app_and_what_happened():
 @pytest.mark.parametrize("shared", CASES["steps"], ids=_said)
 def test_each_kind_of_step_in_one_line(shared):
     steps = (*shared.get("steps", ()), shared["step"])
-    assert plain(describe_step(shared["step"], Phrasing(shared["language"], steps))) == shared["said"]
+    lists = shared.get("event", {}).get("choices", {})
+    assert plain(describe_step(shared["step"], Phrasing(shared["language"], steps, lists))) == shared["said"]
 
 
 def test_a_comparison_names_its_data_its_operator_and_its_value():

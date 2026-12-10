@@ -213,6 +213,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
         :search-placeholder="$t(canContact ? 'customer.list.search' : 'customer.list.searchWithoutContact')"
         :labels="{ add: $t('customer.common.add'), loadError: $t('customer.list.loadError'), retry: $t('customer.live.retry') }"
         :columns="columns"
+        route-query
         @page-change="list.goToPage"
         @load-more="list.loadMore"
         @page-size-change="list.setPageSize"

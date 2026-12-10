@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { horizontalOverflow } from './page-on-view';
-import { eventsOpenIn, lookUp, option, stepsSaidAs, withAppsOn } from './flow-helpers';
+import { eventsOpenIn, lookUp, option, stepsSaidAs, whichDataOfATask, withAppsOn } from './flow-helpers';
 import { THREE_SIZES } from './screen';
 
 const LANGUAGES = [
@@ -70,10 +70,7 @@ for (const language of LANGUAGES) {
 
         await lookUp(editor, 's1', { operation: 'online_order.order.list', said: `${language.waiting} ${language.app}` });
         await lookUp(editor, 's2', { operation: 'online_order.settings.get', said: `${language.settings} ${language.app}` });
-        await editor.locator('[data-testid=flow-editor-add-command]').click();
-        await editor.locator('[data-testid=flow-step-action-s3] input').click();
-        await option(page, 'flow-step-action-s3', 'task.task.create').click();
-        await editor.locator('[data-testid=flow-step-param-s3-title-insert]').click();
+        await whichDataOfATask(editor, 's3');
         for (const [datum, words] of Object.entries(language.data)) {
           await expect(page.locator(`[data-testid^="flow-picker-steps.s1."][data-testid$=".${datum}"]`).first()).toContainText(words);
         }

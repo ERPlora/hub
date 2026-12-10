@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { useServerPage } from './server-page';
+import { type PagingState, tablePaging, useServerPage } from './server-page';
 
 describe('useServerPage', () => {
   it('starts on the first page, with its sort, its page size and one window of rows', () => {
@@ -60,5 +60,31 @@ describe('useServerPage', () => {
     expect(list.filtered.value).toBe(false);
     list.setFilters({ status: '', used: 'false' });
     expect(list.filtered.value).toBe(true);
+  });
+});
+
+describe('tablePaging: what a server-side DataTable takes from its paging state', () => {
+  it('its page, page size, sort and longest window, followed as they change', () => {
+    const list = useServerPage({ sort: 'name', dir: 'desc', pageSize: 25, max: 60 });
+    const paging = tablePaging(list);
+    expect(paging.value).toMatchObject({ page: 0, pageSize: 25, sort: 'name', sortDir: 'desc', maxWindow: 60 });
+    list.setSort({ sort: 'total', dir: 'asc' });
+    list.goToPage(2);
+    expect(paging.value).toMatchObject({ page: 2, sort: 'total', sortDir: 'asc' });
+  });
+
+  it('hands the table’s paging and sorting events to the state that keeps them', () => {
+    const list = useServerPage({ sort: 'name', pageSize: 25 });
+    const paging = tablePaging(list);
+    paging.value.onSortChange({ sort: 'total', dir: 'desc' });
+    paging.value.onPageSizeChange(10);
+    paging.value.onPageChange(3);
+    paging.value.onLoadMore();
+    expect([list.sort.value, list.dir.value, list.pageSize.value, list.page.value, list.window.value]).toEqual(['total', 'desc', 10, 3, { limit: 20, offset: 30 }]);
+  });
+
+  it('a list without a longest window of its own leaves the table’s', () => {
+    const withoutMax: PagingState = { ...useServerPage({ sort: 'name' }), max: undefined };
+    expect(tablePaging(withoutMax).value.maxWindow).toBeUndefined();
   });
 });

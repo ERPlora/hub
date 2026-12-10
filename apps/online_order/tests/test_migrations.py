@@ -1,7 +1,8 @@
 """Online orders' migrations go both ways: 0001 makes the table of the tables' codes, 0002 the tables of the orders a
 table sends and their lines, 0003 who decided an order and when, 0004 the settings, 0005 the pickup orders, 0006 the
 switch of orders ahead for pickup, 0007 the delivery zones with their postal codes and the switch of orders ahead for
-delivery, 0008 the orders ahead for delivery with their address, postal code and charge, and going back undoes each.
+delivery, 0008 the orders ahead for delivery with their address, postal code and charge, 0009 a line's quantity with
+decimals and its unit, for a dish sold by a measure, and going back undoes each.
 
 They run on a business's own database, cloned from the template for the test, through the migrator's alias as
 ``migrate_hubs`` runs them.
@@ -110,3 +111,20 @@ def test_0008_goes_back_and_forth(database):
     assert not delivery & columns(database, "online_order_order")
     migrate(database, [("online_order", "0008_order_delivery")])
     assert delivery <= columns(database, "online_order_order")
+
+
+def column_types(database, table: str) -> dict[str, str]:
+    with database.cursor() as cursor:
+        cursor.execute(
+            "SELECT column_name, data_type FROM information_schema.columns WHERE table_name = %s", [table]
+        )
+        return dict(cursor.fetchall())
+
+
+def test_0009_goes_back_and_forth(database):
+    line = "online_order_orderline"
+    assert (column_types(database, line)["quantity"], "unit" in columns(database, line)) == ("numeric", True)
+    migrate(database, [("online_order", "0008_order_delivery")])
+    assert (column_types(database, line)["quantity"], "unit" in columns(database, line)) == ("smallint", False)
+    migrate(database, [("online_order", "0009_line_measure")])
+    assert (column_types(database, line)["quantity"], "unit" in columns(database, line)) == ("numeric", True)

@@ -64,8 +64,8 @@ const blocked = computed(() => blockingError(error.value));
 const tableError = computed(() => (status.value === 'error' ? (error.value?.message ?? t('redsys.payments.loadError')) : undefined));
 
 const amount = (cents: number): string => formatMoney(cents, locale.value, money.value);
-const receipt = (row: PaymentRowOut): string =>
-  row.sale_id ? t(row.receipt_pending ? 'redsys.payments.receipt.pending' : 'redsys.payments.receipt.printed') : '—';
+const RECEIPTS = ['pending', 'printed'] as const;
+const receiptWords = (receipt: (typeof RECEIPTS)[number]): string => t(`redsys.payments.receipt.${receipt}`);
 
 const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
   {
@@ -80,9 +80,10 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
     label: t('redsys.payments.columns.amount'),
     align: 'right',
     priority: 2,
-    cell: 'amount',
+    cellType: 'amount',
     sortable: true,
     format: (_, row) => amount(row.amount),
+    secondary: (row) => (row.refunded ? t('redsys.payments.refunded', { amount: amount(row.refunded) }) : undefined),
   },
   { key: 'order_number', label: t('redsys.payments.columns.order_number'), priority: 5, sortable: true },
   {
@@ -94,7 +95,13 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
     format: (_, row) => t(`redsys.payments.status.${row.status}`),
     filter: { type: 'select', options: PAYMENT_STATUSES.map((value) => ({ value, label: t(`redsys.payments.status.${value}`) })) },
   },
-  { key: 'receipt_pending', label: t('redsys.payments.columns.receipt'), priority: 4, format: (_, row) => receipt(row) },
+  {
+    key: 'receipt',
+    label: t('redsys.payments.columns.receipt'),
+    priority: 4,
+    format: (_, row) => (row.receipt ? receiptWords(row.receipt) : '—'),
+    exportOptions: RECEIPTS.map((value) => ({ value, label: receiptWords(value) })),
+  },
 ]);
 
 /** Payments and refunds a decision or a print is running on: their buttons wait. */
@@ -226,6 +233,7 @@ function decideSelected(action: Decision): void {
       testid="redsys-payments"
       fill
       server-side
+      :list-query="{ operation: 'redsys.payment.list', params: table.query.value }"
       searchable
       row-key="id"
       row-clickable
@@ -243,6 +251,7 @@ function decideSelected(action: Decision): void {
       :search-placeholder="$t('redsys.payments.search')"
       :labels="{ loading: $t('redsys.payments.loading'), loadError: $t('redsys.payments.loadError'), retry: $t('redsys.payments.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
@@ -251,14 +260,6 @@ function decideSelected(action: Decision): void {
       @action="onAction"
       @retry="refresh()"
     >
-      <template #amount="{ row }">
-        <div>
-          <div>{{ amount(row.amount) }}</div>
-          <div v-if="row.refunded">
-            {{ $t('redsys.payments.refunded', { amount: amount(row.refunded) }) }}
-          </div>
-        </div>
-      </template>
       <template #status="{ row }">
         <StatusPill
           size="sm"

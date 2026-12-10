@@ -1,8 +1,9 @@
 // Test data of the table's page, shared by its components' tests: the visitor without a session, the business's money,
-// a dish's group of sauces as `online_order.public.options` answers it, and what a person reads in an element.
+// a dish's group of sauces as `online_order.public.options` answers it, an order the phone sent, and what a person reads
+// in an element.
 import type { SessionMe } from '@erplora/ui/shell';
 
-import type { OptionGroupOut } from '../operations';
+import type { OptionGroupOut, PublicOrderOut } from '../operations';
 
 export const VISITOR: SessionMe = { user: null, permissions: [], menu: [], apps: [], language: 'en' };
 export const MONEY = { currency: 'EUR', decimals: 2 };
@@ -16,6 +17,17 @@ export const SAUCES: OptionGroupOut = {
     { id: 'o1', name: 'Aioli', price_delta: 50, allergens: ['egg'] },
     { id: 'o2', name: 'Brava', price_delta: 0, allergens: [] },
   ],
+};
+
+/** An order the phone sent from its table, still pending: two croquettes with aioli and a note. */
+export const CROQUETTES_SENT: PublicOrderOut = {
+  id: 'order-1',
+  status: 'pending',
+  lines: [{ name: 'Croquettes', quantity: '2.000', unit: 'ud', picks: ['Aioli'], notes: 'No salt' }],
+  total: 1600,
+  created_at: '2026-12-02T13:05:00Z',
+  channel: 'dine_in',
+  time: null,
 };
 
 /** What a person reads in `el`: its texts one space apart. From its markup, because the test DOM leaves the text of

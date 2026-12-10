@@ -348,8 +348,8 @@ por el que va. Se crean solas con tu primera venta: crea o cambia una solo si qu
 seguir la numeración que traías de otro sistema. Solo la ve quien lleva las series.
 
 #### Detalle
-Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con «Código» (con su año: «FACT · 2026»), «Nombre», «Tipo», «Prefijo», «Formato» (vacío se lee
-`PREFIJO-AAAA-NNNNNN`), «Nº actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». En una tableta, el
+Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con «Código» (con su año: «FACT · 2026»), «Nombre», «Tipo», «Prefijo», «Formato» (el primer número
+que da, como en la lista al elegirlo: «FACT-2026-000001»), «Nº actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». En una tableta, el
 prefijo y el formato se ven al abrir la fila; en el teléfono, también lo que va después del nombre. **+** abre «Nueva serie de numeración»; «Editar» (o pulsar la fila) abre «Editar serie
 {código}» (INVOICE-F12, INVOICE-F13). Sin emisor, lo dice el mismo aviso «Todavía no puedes facturar» de la
 campana que en **Facturas**, una sola vez, y ninguno en la pantalla.
@@ -585,7 +585,8 @@ Si falla: antes de enviar nada, encima de la hoja, «Hay partes de la factura si
 en una serie de facturas, sin el nombre del cliente «Escribe el nombre del cliente o elige su ficha.», sin su NIF «Una
 factura necesita el NIF del cliente.» y sin su dirección «Una factura necesita la dirección del cliente.»; una partida a
 medias, «Escribe su descripción, su cantidad, su precio y su tipo.»; y sin ninguna partida, «Añade al menos una
-partida.» bajo la tabla. Lo que rechaza el servidor sale encima de la hoja y, cuando es de un campo, bajo ese campo:
+partida.» bajo la tabla. Una partida en blanco, sin descripción ni precio, no cuenta: al emitir se quita de la hoja.
+Lo que rechaza el servidor sale encima de la hoja y, cuando es de un campo, bajo ese campo:
 «Ese NIF no es válido.», «Línea 2: el precio no es un importe…», una línea con precio que sale a 0,00, una serie
 inactiva, que no emite facturas o de otro año que la fecha («Esa serie numera otro año…»), una fecha posterior a hoy («La
 fecha de una factura no puede ser posterior a hoy.») o anterior a la de la última factura de su serie («La fecha de una
@@ -820,7 +821,8 @@ Pasos:
    si no existe, la crea en ese momento con el contador a 0, heredando nombre, prefijo y formato de la del año anterior con ese código (o, la
    primera vez, con el código como prefijo).
 2. Sube el contador de esa serie en uno y escribe el número con el formato de la serie (sin formato,
-   `TICKET-2026-000001`) en la misma operación que guarda el documento.
+   `TICKET-2026-000001`) en la misma operación que guarda el documento. Una serie sin prefijo propio numera con su
+   código: un número nunca empieza por el guion («-2026-000001»).
 3. El 1 de enero, a la hora del negocio, el siguiente documento abre la serie del año nuevo y vuelve a 1
    (o al «Siguiente número» que se le haya fijado).
 Entra: el código de serie que toca (TICKET para los tiques, FACT para las facturas completas y las
@@ -846,7 +848,8 @@ Pasos:
    o «FACT20260001». Todos llevan el año y el prefijo, para que no se repitan números entre años ni entre
    series. «Otro formato» abre un campo donde se escribe con los marcadores que salen debajo.
 3. Pulsa «Crear serie». La ventana se cierra y la serie aparece con «Nº actual» uno menos que el
-   siguiente número.
+   siguiente número y, en «Formato», el primer número que da: el que decía la lista o, con «Otro formato», el suyo,
+   nunca sus marcadores. Si se le pide al asistente, su tarjeta dice el «Formato del número» igual: «ZEV-2026-0001».
 Entra: lo que escribe la persona.
 Sale: la serie; si se marcó predeterminada, la que lo era ese año deja de serlo. Para que la usen las
 ventas y las devoluciones, el código tiene que ser TICKET, FACT o RECT; con otro código, sirve para el
@@ -870,10 +873,11 @@ Pantalla: Series
 Pasos:
 1. En **Series**, pulsa «Editar» en la fila (o la fila entera): se abre «Editar serie FACT».
 2. Cambia «Nombre», «Activa», «Serie predeterminada» y, mientras la serie no haya emitido nada,
-   «Prefijo», «Formato del número» y «Siguiente número». «Código», «Tipo de factura» y «Año» están
-   bloqueados. Un formato de la lista sale elegido; otro sale en «Otro formato», escrito en su campo. «Nombre»
+   «Prefijo» (si se deja vacío, vuelve a ser el código), «Formato del número» y «Siguiente número». «Código», «Tipo de
+   factura» y «Año» están bloqueados. Un formato de la lista sale elegido; otro sale en «Otro formato», escrito en su campo. «Nombre»
    dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la mira («Facturas» en español,
-   «Invoices» en inglés) y, si no se toca, guardar no lo cambia.
+   «Invoices» en inglés) y, si no se toca, guardar no lo cambia. Si se le pide al asistente, su tarjeta dice el formato
+   nuevo por el primer número que da.
 3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento, calculado por el
    servidor sin gastarlo.
 4. Pulsa «Guardar»; la ventana se cierra y la tabla se pone al día.
@@ -1288,7 +1292,9 @@ total; avisa `invoice.quote.created`. Pasa a «Pendiente» al enviarlo por corre
 Si falla: en la hoja, «Guardar» no envía nada mientras falta algo: arriba dice «Hay partes del presupuesto sin
 completar.» y cada falta sale en su sitio: sin nombre ni ficha, «Escribe el nombre del cliente o elige su ficha.» bajo
 «Cliente»; una partida a medias (sin descripción, con cantidad 0, sin precio o sin tipo), «Escribe su descripción, su
-cantidad, su precio y su tipo.» bajo ella; sin ninguna partida, «Añade al menos una partida.». Un precio que no es un
+cantidad, su precio y su tipo.» bajo ella; sin ninguna partida, «Añade al menos una partida.». Una partida en blanco, sin
+descripción ni precio, como la que trae la hoja nueva, no cuenta: «Guardar» la quita de la hoja y guarda lo demás. Un
+precio que no es un
 importe dice cuál («Línea 2: el precio no es un importe…»). Una validez anterior a la fecha, «La validez no puede ser
 anterior a la fecha del presupuesto.»; una ficha que no se encuentra, o un nombre que encaja con varias, lo dice Clientes
 con su aviso. No se guarda nada ni se gasta número.
@@ -1368,7 +1374,8 @@ Pasos:
    hazlo por la API.
 2. El prefijo es PRE de entrada y el formato, el de las series de facturas, con PRE-2026-000001 de primer número. El
    formato se elige como el de una serie, de la lista que dice el número que saldría con el prefijo, o se escribe en
-   «Otro formato», con el año y la secuencia: la ayuda bajo el campo dice cómo.
+   «Otro formato», con el año y la secuencia: la ayuda bajo el campo dice cómo. La tarjeta del asistente dice el formato
+   por el primer número que da, con el prefijo nuevo o el que ya tienen: «OF-2026-0001».
 Entra: el prefijo, el formato o los dos.
 Sale: la numeración del año, que usan los presupuestos que se hagan desde ahora; los ya hechos conservan su número. Cada
 año empieza en 1 con el prefijo y el formato del último. Es aparte de las series de facturas: no cambia ninguna.
@@ -1540,8 +1547,9 @@ Si falla: con algo a medias, «Guardar» no envía nada: encima de la hoja dice 
 completar.» y cada falta sale bajo su fila, su bloque o el cliente: una partida a medias, «Escribe su descripción, su
 cantidad, su precio y su tipo.»; una sección sin título, «Escribe el título de la sección.»; una nota vacía, «Escribe el
 texto de la nota.»; un bloque sin texto, «Escribe el texto del bloque.»; sin cliente, «Escribe el nombre del cliente o
-elige su ficha.»; y sin ninguna partida, «Añade al menos una partida.» bajo la tabla. Lo demás, como al hacer un
-presupuesto. Si no se puede guardar, encima de la hoja sale «No se pudo guardar el presupuesto», el motivo y «Tus cambios
+elige su ficha.»; y sin ninguna partida, «Añade al menos una partida.» bajo la tabla. Una partida en blanco, sin descripción ni
+precio (la que trae la hoja nueva o la que añade «Partida»), no cuenta: «Guardar» la quita de la hoja y guarda lo demás.
+Lo demás, como al hacer un presupuesto. Si no se puede guardar, encima de la hoja sale «No se pudo guardar el presupuesto», el motivo y «Tus cambios
 siguen en la hoja.», con «Reintentar», y lo escrito se queda. Salir con cambios sin guardar pregunta «¿Descartar los
 cambios?». Uno aceptado, rechazado o facturado no se cambia: «Este presupuesto ya no se puede cambiar: solo se cambia
 mientras está en borrador o pendiente.».
@@ -1659,7 +1667,10 @@ Pasos:
    pasa a su vista estrecha, con márgenes estrechos para que ninguna cifra se corte; en el teléfono, el asistente ocupa la
    pantalla.
 2. Pídele lo que quieres añadir: «añade una línea de 4 h de formación a 45 €», «añade una sección de mantenimiento con 10
-   horas a 45 €», «añade un bloque de condiciones de pago», «pon una nota: precio por hora, 45 €».
+   horas a 45 €», «añade un bloque de condiciones de pago», «pon una nota: precio por hora, 45 €». Va a la hoja aunque se
+   llame como un servicio o un producto del catálogo («añade una partida de tratamiento de keratina de 45 €»): el
+   asistente solo da de alta un servicio o un producto, o añade a una venta del TPV, si se lo pides de forma expresa («da
+   de alta en Servicios el tratamiento de keratina a 45 €»), y entonces con su tarjeta, como siempre.
 3. Lo que propone sale en la hoja resaltado, en su sitio, con «Aceptar» y «Deshacer», y el asistente dice qué ha añadido y
    dónde. Las filas van al final de la tabla o de la sección que digas; un bloque, encima de la tabla, bajo los totales o,
    si es un anexo, al final. Lo propuesto no cuenta en el total hasta aceptarlo.
@@ -1691,7 +1702,8 @@ Pasos:
 3. Los importes, los subtotales y el total los calcula la app con las cantidades, los precios y los tipos del documento.
    Ajusta hablando lo que sigue propuesto («quita la nota del final», «sube el precio por hora a 45 €») y a mano lo que
    ya aceptaste.
-4. «Aceptar» lo deja en la hoja, y «Guardar» lo guarda como un presupuesto en borrador.
+4. «Aceptar» lo deja en la hoja, y «Guardar» lo guarda como un presupuesto en borrador: la partida en blanco con la que
+   nace la hoja no cuenta y desaparece al guardar.
 Entra: el fichero, en PDF, Word o Excel, y lo que pide la persona.
 Sale: la hoja rellena con lo propuesto, que no se guarda hasta «Guardar».
 Si falla: un fichero que no se puede abrir (protegido o dañado), el asistente lo dice y no propone nada. Lo que no entiende
@@ -2507,7 +2519,8 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
   RECT-2026-000001, FACT, Oficina) o sin el hueco.
 - Los marcadores del formato de una serie (`{prefix}`, `{code}`, `{year}`, `{seq}` y `{seq:01d}`…`{seq:09d}`; vacío,
   `PREFIJO-AAAA-NNNNNN`) los enseña la ventana bajo el campo de «Otro formato»; la lista de formatos habituales, con
-  el año y el prefijo en todos, está en `frontend/lib/numberFormats.ts`; el número es el `NumSerieFactura` de
+  el año y el prefijo en todos, está en `frontend/lib/numberFormats.ts`; las tarjetas del asistente dicen el formato por
+  su primer número en `numbering_cards.py`, con `fiscal.render_number`; el número es el `NumSerieFactura` de
   VeriFactu, solo ASCII imprimible, y el código rechazado sin tarjeta del asistente es hub#872 (INVOICE-F12).
 - En INVOICE-F03, la categoría fiscal se nombra por su nombre y nunca por su clave (`product.generic`, hub#1149) y el
   botón se enciende al llegar la moneda (hub#938); el filtro de total lee el importe como el resto del Hub
@@ -2538,8 +2551,9 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
    la serie que el alta manual propone.
 9. **El empleado emite a mano y marca pagada**.
 10. **«Rectificar», no «Devolución»**: en Facturación no se devuelve dinero; eso es Ventas.
-11. **Prefijo vacío al crear = el código**, y el prefijo se congela con el primer número, como el formato
-    (cambiarlo cambiaría la forma de los números siguientes).
+11. **Prefijo vacío = el código**, al crear la serie y al cambiarla, y el prefijo se congela con el primer número, como
+    el formato (cambiarlo cambiaría la forma de los números siguientes). Una serie que una versión anterior guardó sin
+    prefijo numera con su código desde el documento siguiente; los que ya emitió conservan su número.
 12. **Dos rectificaciones a la vez** de la misma factura: la segunda espera al bloqueo de la original y
     se rechaza sin gastar número (test con dos sesiones reales).
 13. **Una devolución o anulación que llega antes que la factura** se rechaza para que se reintente; Ventas pide antes el documento que

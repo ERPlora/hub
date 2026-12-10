@@ -41,9 +41,19 @@ export interface StationPatchIn extends StationRefIn {
   is_active?: boolean;
 }
 
+/** The printers a station may name: the active ones of Printing that print receipt paper, A to Z. */
+export interface StationPrintersIn {
+  printer_name?: string | null;
+}
+
+export interface StationPrintersOut {
+  names: string[];
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'kitchen.station.list': { input: StationListIn; output: Page<StationOut> };
+    'kitchen.station.printers': { input: StationPrintersIn; output: StationPrintersOut };
     'kitchen.station.create': { input: StationIn; output: StationOut };
     'kitchen.station.update': { input: StationPatchIn; output: StationOut };
     'kitchen.station.delete': { input: StationRefIn; output: DeletedOut };

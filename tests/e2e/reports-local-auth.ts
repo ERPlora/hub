@@ -10,14 +10,18 @@ interface Cookies {
   csrf: string;
 }
 
+// The owner's person in the business is made as every real entry makes it: without it the session names the owner by
+// its account until its first write, and what a screen keeps for «this person» (an assistant's conversation) is dropped.
 function ownerCookies(): Cookies {
   const python = [
     'import json',
     'from django.contrib.auth import get_user_model',
     'from django.test import Client',
     'from base.models import Membership',
+    'from base.services.sessions import ensure_hub_user',
     'user, _ = get_user_model().objects.get_or_create(username="reports-e2e-owner", defaults={"email": "reports@example.com", "first_name": "Reports"})',
     'Membership.objects.update_or_create(user=user, host="a", defaults={"role": Membership.Role.OWNER})',
+    'ensure_hub_user(user)',
     'client = Client(HTTP_HOST="a.localhost")',
     'client.force_login(user)',
     'client.get("/", HTTP_HOST="a.localhost")',

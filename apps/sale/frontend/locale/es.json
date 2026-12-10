@@ -544,6 +544,7 @@
       "reason": "Motivo",
       "reasonPlaceholder": "Por qué vuelve el dinero",
       "total": "Se devuelve",
+      "breakdown": "{refund} de la venta {added}",
       "nothingToReturn": "Escribe cuánto vuelve.",
       "amountInvalid": "{method}: escribe un importe, como 12,50.",
       "overCap": "{method}: {amount} es más que los {remaining} que quedan por devolver.",

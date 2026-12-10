@@ -72,6 +72,8 @@ class Expense(UUIDModel):
     withholding_amount = models.BigIntegerField(_("withholding amount"), default=0)
     category = models.CharField(_("category"), max_length=12, choices=Category.choices, blank=True)
     paid = models.BooleanField(_("paid"), default=False)
+    # Empty when the document is in the business's currency; otherwise its code, and the amounts are the business's.
+    document_currency = models.CharField(_("document currency"), max_length=3, blank=True, default="", db_default="")
     due_date = models.DateField(pgettext_lazy("expense", "due date"), null=True, blank=True)
     file_key = models.CharField(_("file key"), max_length=200)
     file_name = models.CharField(_("file name"), max_length=255)
@@ -139,6 +141,104 @@ class RegistryCounter(UUIDModel):
 
     def __str__(self) -> str:
         return f"{self.year}: {self.current_number}"
+
+
+class BankStatement(UUIDModel):
+    """A statement the business downloaded from its bank: only its charges are kept, never its income. A spreadsheet is
+    read on the device and arrives read; a PDF or a photo is read by the assistant, its file kept only meanwhile."""
+
+    class Status(models.TextChoices):
+        READING = "reading", _("Reading")
+        READ = "read", _("Read")
+        NOT_READ = "not_read", _("Not read")
+
+    class Failure(models.TextChoices):
+        QUOTA = "quota", _("The assistant's messages of the month are used up")
+        UNSUPPORTED = "unsupported", _("The file cannot be read")
+        TOO_LARGE = "too_large", _("The file is too large to read")
+        UNREADABLE = "unreadable", _("The statement could not be read")
+        UNAVAILABLE = "unavailable", _("The assistant did not answer")
+        CUT = "cut", _("The reading came back cut short")
+        EMPTY = "empty", _("No charges were found in the statement")
+
+    file_name = models.CharField(_("file name"), max_length=255)
+    status = models.CharField(
+        _("status"), max_length=10, choices=Status.choices, default=Status.READ, db_default=Status.READ
+    )
+    file_type = models.CharField(_("file type"), max_length=100, blank=True, default="", db_default="")
+    file_key = models.CharField(_("file key"), max_length=200, blank=True, default="", db_default="")
+    file_sha256 = models.CharField(_("file SHA-256"), max_length=64, null=True, blank=True, unique=True)
+    reading_failure = models.CharField(
+        _("reading failure"), max_length=12, choices=Failure.choices, blank=True, default="", db_default=""
+    )
+    resume_at = models.DateTimeField(_("resume at"), null=True, blank=True)
+    reading_attempts = models.PositiveSmallIntegerField(_("reading attempts"), default=0, db_default=0)
+    charges_read = models.PositiveIntegerField(_("charges read"), default=0)
+    period_from = models.DateField(_("period from"), null=True, blank=True)
+    period_to = models.DateField(_("period to"), null=True, blank=True)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("bank statement")
+        verbose_name_plural = _("bank statements")
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return self.file_name
+
+
+class BankCharge(UUIDModel):
+    """A payment out of the bank account, in positive cents, and the expense that justifies it, if any."""
+
+    statement = models.ForeignKey(
+        BankStatement, on_delete=models.CASCADE, related_name="charges", verbose_name=_("bank statement")
+    )
+    date = models.DateField(_("date"))
+    description = models.CharField(pgettext_lazy("bank charge", "description"), max_length=300, blank=True)
+    #: Who was paid and the bank's remarks, when the statement brings them: what tells apart charges of one kind.
+    details = models.CharField(
+        pgettext_lazy("bank charge", "details"), max_length=300, blank=True, default="", db_default=""
+    )
+    amount = models.BigIntegerField(_("amount"))
+    no_invoice_needed = models.BooleanField(_("no invoice needed"), default=False)
+    expense = models.OneToOneField(
+        Expense,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="bank_charge",
+        verbose_name=_("expense"),
+    )
+    #: Whether matching this charge is what marked its expense as paid: letting go of it then takes the payment back.
+    marked_paid = models.BooleanField(_("marked paid"), default=False, db_default=False)
+    #: A person tied this charge's expense (uploading its invoice from the charge): matching never pairs it again.
+    matched_by_hand = models.BooleanField(_("matched by hand"), default=False, db_default=False)
+    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("bank charge")
+        verbose_name_plural = _("bank charges")
+        ordering = ["-date", "-created_at", "-id"]
+        indexes = [models.Index(fields=["-date", "-created_at", "-id"], name="expense_charge_date_idx")]
+        constraints = [models.CheckConstraint(condition=Q(amount__gt=0), name="expense_charge_amount_positive")]
+
+    def __str__(self) -> str:
+        return f"{self.date} {self.description}"
+
+
+class BankChargeRejection(UUIDModel):
+    """An expense a person said is not the one of a charge: matching never offers it to that charge again."""
+
+    charge = models.ForeignKey(BankCharge, on_delete=models.CASCADE, related_name="rejections", verbose_name=_("bank charge"))
+    expense = models.ForeignKey(Expense, on_delete=models.CASCADE, related_name="+", verbose_name=_("expense"))
+
+    class Meta:
+        verbose_name = _("rejected match")
+        verbose_name_plural = _("rejected matches")
+        constraints = [models.UniqueConstraint(fields=["charge", "expense"], name="expense_rejection_unique")]
+
+    def __str__(self) -> str:
+        return f"{self.charge_id} ≠ {self.expense_id}"
 
 
 class Settings(UUIDModel):
