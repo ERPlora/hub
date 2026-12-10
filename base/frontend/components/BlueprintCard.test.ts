@@ -57,6 +57,14 @@ describe('BlueprintCard', () => {
     expect(none.wrapper.find('[data-testid="blueprint-card"]').exists()).toBe(false);
   });
 
+  it('goes away by itself, with no reload, once a template or a file loaded from Settings › Data fills the business', async () => {
+    const m = await card();
+    expect(m.wrapper.find('[data-testid="blueprint-card"]').exists()).toBe(true);
+    await m.result(m.call, 'base.blueprint.list', { templates: TEMPLATES, empty: false }, 2);
+    await settle();
+    expect(m.wrapper.find('[data-testid="blueprint-card"]').exists()).toBe(false);
+  });
+
   it('is not there for who does not administer the hub, which does not even ask', async () => {
     const m = await mountBase(BlueprintCard, { session: EMPLOYEE });
     await settle();
