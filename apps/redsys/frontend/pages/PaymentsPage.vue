@@ -80,9 +80,10 @@ const columns = computed<DataTableColumn<PaymentRowOut>[]>(() => [
     label: t('redsys.payments.columns.amount'),
     align: 'right',
     priority: 2,
-    cell: 'amount',
+    cellType: 'amount',
     sortable: true,
     format: (_, row) => amount(row.amount),
+    secondary: (row) => (row.refunded ? t('redsys.payments.refunded', { amount: amount(row.refunded) }) : undefined),
   },
   { key: 'order_number', label: t('redsys.payments.columns.order_number'), priority: 5, sortable: true },
   {
@@ -250,6 +251,7 @@ function decideSelected(action: Decision): void {
       :search-placeholder="$t('redsys.payments.search')"
       :labels="{ loading: $t('redsys.payments.loading'), loadError: $t('redsys.payments.loadError'), retry: $t('redsys.payments.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
@@ -258,14 +260,6 @@ function decideSelected(action: Decision): void {
       @action="onAction"
       @retry="refresh()"
     >
-      <template #amount="{ row }">
-        <div>
-          <div>{{ amount(row.amount) }}</div>
-          <div v-if="row.refunded">
-            {{ $t('redsys.payments.refunded', { amount: amount(row.refunded) }) }}
-          </div>
-        </div>
-      </template>
       <template #status="{ row }">
         <StatusPill
           size="sm"

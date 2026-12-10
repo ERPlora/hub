@@ -248,6 +248,7 @@ async function confirmRevoke(): Promise<void> {
       :empty-message="t('base.apiKeys.empty')"
       :loading="data === undefined && !failed"
       :error="failed ? t('base.apiKeys.loadError') : undefined"
+      route-query="keys"
       @action="onAction"
       @retry="refresh()"
     >

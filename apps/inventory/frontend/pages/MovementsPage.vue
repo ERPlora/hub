@@ -146,6 +146,7 @@ const columns = computed<DataTableColumn<Row>[]>(() => [
       :search-placeholder="$t('inventory.movements.search')"
       :empty-message="table.filtered.value ? $t('inventory.movements.noMatches') : $t('inventory.movements.empty')"
       :labels="{ loadError: $t('inventory.movements.loadError'), retry: $t('inventory.live.retry') }"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

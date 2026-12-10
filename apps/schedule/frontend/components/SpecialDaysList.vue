@@ -194,6 +194,7 @@ async function remove(): Promise<void> {
       :search-placeholder="$t('schedule.specialDays.search')"
       :labels="tableLabels"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

@@ -78,11 +78,11 @@ not confirmed and settle a refund that has not gone out. While there is a receip
 notification centre says so and brings you here.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:76fb7e94c208 -->
+<!-- from WORKBOOK.md sha256:d5006ad234aa -->
 Menu **Redsys → Online payments**. List: When (the time if it is today, "Yesterday", or the date, on the business's
 clock), Check (the title of the Sales check, "Table 4"), Amount (with "Returned €5.00" below it if a part has been
-returned), Order (the number the payment has in Redsys's portal), Status and Receipt ("Printed", "To print" or "—" with
-no sale); when it does not fit, what leaves waits under the opened row: the order and the receipt first, the amount and
+returned; when its column is narrow, that is what leaves, and it reads on hovering over it or in the detail), Order (the
+number the payment has in Redsys's portal), Status and Receipt ("Printed", "To print" or "—" with no sale); when it does not fit, what leaves waits under the opened row: the order and the receipt first, the amount and
 the status last. The statuses:
 
 - **Unconfirmed**: the customer went to Redsys's page and the confirmation has not arrived yet. They may be paying, may
