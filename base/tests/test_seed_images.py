@@ -189,17 +189,46 @@ def test_each_image_is_what_the_product_is_called_in_spanish_or_in_english():
     assert unexplained == [], "These products show another thing's drawing: pick the drawing of what they are, or none."
 
 
+#: Drawings as the library's manifest describes them, written here because the library's checks only keep it from
+#: dropping a drawing a template or an e2e test of the Hub names: one no template shows, like the sardine skewer,
+#: can leave it at any time.
+SHAMPOO = {
+    "folder": "beauty_hair",
+    "name": "champu_profesional",
+    "title": {"en": "Professional shampoo", "es": "Champú profesional"},
+    "tags": {"en": ["shampoo", "hair wash", "shampoo bottle"], "es": ["champú", "lavado", "bote de champú"]},
+}
+KIDS_CUT = {
+    "folder": "beauty_hair",
+    "name": "corte_nino",
+    "title": {"en": "Kids' haircut", "es": "Corte de niño"},
+    "tags": {"en": ["children's haircut", "kids cut", "boy haircut"], "es": ["corte infantil", "corte de niños", "niño"]},
+}
+SARDINES = {
+    "folder": "hospitality",
+    "name": "espeto_sardinas",
+    "title": {"en": "Sardine skewer", "es": "Espeto de sardinas"},
+    "tags": {"en": ["grilled sardines", "sardines", "espeto"], "es": ["sardinas", "sardinas asadas", "espeto"]},
+}
+PRAWNS = {
+    "folder": "hospitality",
+    "name": "gambas_plancha",
+    "title": {"en": "Grilled prawns", "es": "Gambas a la plancha"},
+    "tags": {"en": ["prawns", "shrimp", "king prawns"], "es": ["gambas", "langostinos", "gambas plancha"]},
+}
+
+
 @pytest.mark.parametrize(
-    ("name", "reference", "language", "called"),
+    ("name", "drawing", "language", "called"),
     [
-        ("Repair shampoo", "beauty_hair/champu_profesional", "en", True),
-        ("Corte infantil", "beauty_hair/corte_nino", "es", True),
-        ("Lubina a la plancha", "hospitality/espeto_sardinas", "es", False),
-        ("Grilled sea bass", "hospitality/espeto_sardinas", "en", False),
-        ("Lubina a la plancha", "hospitality/gambas_plancha", "es", False),
+        ("Repair shampoo", SHAMPOO, "en", True),
+        ("Corte infantil", KIDS_CUT, "es", True),
+        ("Lubina a la plancha", SARDINES, "es", False),
+        ("Grilled sea bass", SARDINES, "en", False),
+        ("Lubina a la plancha", PRAWNS, "es", False),
     ],
 )
-def test_a_product_is_called_what_its_image_shows_by_a_whole_name_of_it(name, reference, language, called):
-    image = real_library().get(*reference.split("/"))
+def test_a_product_is_called_what_its_image_shows_by_a_whole_name_of_it(name, drawing, language, called):
+    image = image_catalog._image(drawing)
 
     assert is_called(name, image, language) is called
