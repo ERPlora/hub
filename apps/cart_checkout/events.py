@@ -29,3 +29,10 @@ ALL = CART_EVENTS + ITEM_EVENTS + ORDER_EVENTS + CUSTOMER_EVENTS
 #: The amounts its events bring (a line's total, an order's), in cents of the cart's currency (beside them): an
 #: automation says them as money in what a person reads.
 AMOUNTS = frozenset({"line_total", "total_amount"})
+
+
+def choices() -> dict:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    from .models import OrderStatus  # the models are not loaded yet when this module is
+
+    return {event: {"status": OrderStatus} for event in (ORDER_PAID, ORDER_FAILED, ORDER_COMPLETED)}

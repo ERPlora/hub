@@ -47,6 +47,15 @@ def shown_method_name() -> Case:
     return shown_text("name", ((Q(is_system=True, name=stored), label) for stored, label in FACTORY_METHOD_NAMES.items()))
 
 
+def method_names() -> list[tuple[str, str]]:
+    """Every method of the business by the name a sale keeps, with the one its screens show: a retired one is still on
+    the sales it charged. Two of the same name are one."""
+    names: dict[str, str] = {}
+    for method in PaymentMethod.objects.order_by("sort_order", "name", "id"):
+        names.setdefault(method.name, method.display_name)
+    return list(names.items())
+
+
 def active_methods() -> QuerySet[PaymentMethod]:
     """The methods a tender may still be recorded with, offered at the till or not, in the order of the charge sheet."""
     return PaymentMethod.objects.filter(is_active=True).order_by("sort_order", "name", "id")

@@ -220,3 +220,22 @@ def test_no_kind_of_step_shows_an_internal_code_on_the_card(language):
         assert internal_codes_in(shown) == [], write
         assert [code for code in CODES if code.strip('"') in shown.split(" · ")] == [], write
     assert "api.example.com" in shown
+
+
+RECEIVED = {"kind": "event", "event": "whatsapp_inbox.message.received"}
+FROM_THE_CUSTOMER = {"id": "c1", "kind": "condition", "when": {"input.direction": {"eq": "inbound"}}}
+SAID = {"es": "Dirección igual a Del cliente", "en": "Direction equal to From the customer"}
+
+
+@pytest.mark.parametrize("language", ["es", "en"])
+def test_a_condition_on_a_listed_datum_of_the_event_says_its_value_in_words(language):
+    """hub#3340: the values an app lists for what its event brings, as the editor's rows say them, on the three cards."""
+    steps = [FROM_THE_CUSTOMER, TASK]
+    saved = make_flow("Contestar", trigger_event=RECEIVED["event"])
+    cards = {
+        "flow.draft.propose": {**REVIEW, "definition": {"trigger": RECEIVED, "steps": steps}},
+        "flow.flow.create": {"name": "Contestar", "trigger": RECEIVED, "steps": steps},
+        "flow.flow.update": {"id": str(saved.id), "steps": steps},
+    }
+    said = {write: dict(its_line(drawn(write, arguments, language)))["steps"][0] for write, arguments in cards.items()}
+    assert said == dict.fromkeys(cards, SAID[language])

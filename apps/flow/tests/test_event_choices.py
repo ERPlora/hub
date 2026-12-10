@@ -9,6 +9,7 @@ import pytest
 from apps.flow.document import is_path
 from apps.flow.queries.catalog import event_choices
 from apps.flow.recipes import declarations
+from apps.sale.models.payment_methods import PaymentMethod
 
 from .conftest import HUB_DB, ctx_for, run
 
@@ -46,8 +47,21 @@ def test_a_reservation_status_change_gives_its_statuses_in_words():
     assert choices["previous_status"] == choices["status"]
 
 
+def test_a_charged_sale_gives_its_document_and_the_payment_methods_of_the_business_by_the_name_on_its_screens():
+    """hub#3340: «Which data?» said «Document type e.g. invoice» and «Payment method name e.g. Card». A method the
+    business made is its own word, and a retired one is still on the sales it charged."""
+    PaymentMethod.objects.create(name="Bizum", type="other", is_active=False)
+    choices = catalog_event("sale.sale.completed", "es")["choices"]
+    assert {choice["value"]: choice["label"] for choice in choices["document_type"]} == {"ticket": "Tique", "invoice": "Factura"}
+    assert {choice["value"]: choice["label"] for choice in choices["payment_method_name"]} == {
+        "Cash": "Efectivo",
+        "Card": "Tarjeta",
+        "Bizum": "Bizum",
+    }
+
+
 def test_an_event_whose_app_lists_nothing_brings_no_choices():
-    assert catalog_event("sale.sale.completed", "es")["choices"] == {}
+    assert catalog_event("appointment.appointment.created", "es")["choices"] == {}
     assert event_choices("nobody.thing.happened") == {}
 
 
