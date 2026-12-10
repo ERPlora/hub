@@ -32,7 +32,7 @@ describe('email_inbox catalogues (en source + es)', () => {
   it('keep the WORKBOOK’s words of each screen', () => {
     expect(ES.get('email_inbox.title')).toBe('Bandeja de correo');
     expect(ES.get('email_inbox.settingsTitle')).toBe('Cuentas de correo');
-    expect(ES.get('email_inbox.inbox.search')).toBe('Buscar contacto, asunto o texto…');
+    expect(ES.get('email_inbox.inbox.search')).toBe('Buscar contacto o texto…');
     expect(ES.get('email_inbox.inbox.noAccounts')).toBe('Todavía no hay ninguna cuenta de correo.');
     expect(ES.get('email_inbox.inbox.noAccess')).toBe('No tienes acceso a ninguna cuenta de correo.');
     expect(ES.get('email_inbox.conversation.noAccess')).toBe('No tienes acceso a esta cuenta de correo.');

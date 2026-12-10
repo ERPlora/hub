@@ -1,9 +1,10 @@
-// flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02 — every screen of the apps the salon's and the restaurant's QA journeys walk
+// flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11 — every screen of the apps the salon's and the restaurant's QA journeys walk
 // (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at the three
 // sizes, reads its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no field's hint
 // longer than its field, no short word split over two lines, and nothing past the right edge of the page. The screens
-// of one record open the seed's record (its
-// automation's editor and History). Any text cut fails, with a screenshot of where it showed. The walk of every screen
+// of one record open the seed's record: its automation's editor, with a step open whose text runs around a datum, its
+// History, and the sheets that a press on a row opens (text-fits-records.ts), whose title is often the only place that
+// says whose they are; with them, the email inbox with an account and the notice of an upload that refused a file. Any text cut fails, with a screenshot of where it showed. The walk of every screen
 // runs every night with the rest of the e2e, also on a tablet with the assistant docked beside the screen, which leaves
 // it about 460 px; the browser smoke, which stops a merge, runs the agenda «By professional», day and week, which sits
 // behind a switch of its screen. On the day, each appointment says whole who and what, there and then: a title that
@@ -18,6 +19,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { ask, lastAnswer } from './assistant-panel';
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
@@ -28,6 +30,7 @@ import { settled } from './still';
 import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
 import { journeyApps, registeredRoutes, screensAmong } from './journey-screens';
 import { cutTexts, measureInOneFont } from './text-cut';
+import { RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './text-fits-records';
 import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
@@ -264,12 +267,12 @@ async function heldMegabytes(page: Page): Promise<number> {
   }
 }
 
-/** Opens `address` in a page of its own, closing the one before (`PAGE_HEAP_MB`), with a time limit: Playwright sets
- *  none on a navigation in this suite. */
+/** Opens `address` in a page of its own, closing the one before (`PAGE_HEAP_MB`), again while the business is busy, with a
+ *  time limit: Playwright sets none on a navigation in this suite. */
 async function opened(address: string): Promise<void> {
   await withinTime(`closing the page before ${address}`, page.close(), STEP_MS);
   page = await withinTime(`a new page for ${address}`, context.newPage(), STEP_MS);
-  await withinTime(`opening ${address}`, page.goto(address, { timeout: STEP_MS }), STEP_MS + 5_000);
+  await withinTime(`opening ${address}`, openWhenFree(page, address), STEP_MS + 5_000);
 }
 
 /** The texts cut on the agenda «By professional», by day and by week, on the booked day, at each of `sizes`. */
@@ -308,15 +311,32 @@ test('the agenda «By professional», by day and by week, reads its customers an
   expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
+/** The texts cut on each of `records`, opened as a person opens it, at each of `sizes`. */
+async function recordCuts(records: readonly RecordScreen[], sizes: readonly Size[]): Promise<SeenCut[]> {
+  expect(records.length, 'screens of one record the seed opened').toBeGreaterThan(0);
+  const seen: SeenCut[] = [];
+  for (const record of records) {
+    await opened(record.address);
+    if (record.open) await withinTime(`opening the ${record.screen}`, record.open(page), STEP_MS);
+    if (record.whole && record.says) await expect(page.locator(record.whole), `the ${record.screen} on view`).toContainText(record.says);
+    seen.push(...(await measured(page, record.screen, record.whole, sizes)));
+  }
+  return seen;
+}
+
 test('every screen of one record the seed fills reads its texts whole, in Spanish, at the three sizes and beside the assistant', async () => {
   test.setTimeout(240_000);
-  expect(recordScreens.length, 'screens of one record the seed opened').toBeGreaterThan(0);
-  const seen: SeenCut[] = [];
-  for (const screen of recordScreens) {
-    await opened(screen);
-    seen.push(...(await measured(page, screen, undefined, NIGHT_SIZES)));
+  expect((await recordCuts(recordScreens, NIGHT_SIZES)).map(described), 'texts cut').toEqual([]);
+});
+
+test('the sheet of a record says whose it is, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes', async () => {
+  test.setTimeout(240_000);
+  await turnOnMissing(context, A, RECORD_APPS, turnedOn);
+  try {
+    expect((await recordCuts(await seedRecords(context), SIZES)).map(described), 'texts cut').toEqual([]);
+  } finally {
+    await removeRecords(context);
   }
-  expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
 /** The Hub in `language` from the next page it opens, as the person's choice leaves it: `address` on a page of its own. */
@@ -398,11 +418,6 @@ async function previewCuts(where: string): Promise<Cuts> {
   return cuts;
 }
 
-/** The cuts of the website editor already seen that wait on their issue, in Spanish: its fix removes the line. */
-const EDITOR_DECLARED: readonly DeclaredCut[] = [
-  { screen: '/website', size: '375', kind: 'ellipsis', text: 'Automático', issue: 'https://github.com/ERPlora/hub/issues/2642' },
-];
-
 test('the website editor and its preview read their texts whole at the three sizes and on a tablet turned sideways beside the assistant @smoke', async () => {
   test.setTimeout(240_000);
   await turnOnMissing(context, A, ['website'], turnedOn);
@@ -410,9 +425,7 @@ test('the website editor and its preview read their texts whole at the three siz
   await withinTime('closing the assistant before the website editor', assistantClosed(page), STEP_MS);
   await expect(page.locator('[data-testid=website-editor]')).toBeVisible({ timeout: STEP_MS });
   const seen = await measured(page, '/website', undefined, [...SIZES, SIDEWAYS_ASSISTANT, ONE_SHORT], previewCuts);
-  const { undeclared, gone } = againstDeclared(seen, EDITOR_DECLARED);
-  expect(undeclared.map(described), 'texts cut').toEqual([]);
-  expect(gone.map(declaredLine), 'declared cuts no longer seen: their issue is fixed, remove their line').toEqual([]);
+  expect(seen.map(described), 'texts cut').toEqual([]);
 });
 
 for (const language of LANGUAGES) {

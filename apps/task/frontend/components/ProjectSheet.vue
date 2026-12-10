@@ -356,8 +356,6 @@ const text = (value: unknown): string => (value === null || value === undefined 
 }
 .task-project-sheet__title {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .task-project-sheet__swatch {
   width: 0.9rem;
