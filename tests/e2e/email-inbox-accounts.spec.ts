@@ -46,7 +46,13 @@ test('the inbox with no account says so, and Settings connects one with its serv
   const googlePage = connect.locator('[data-testid=email-inbox-connect-google-app-passwords] a');
   await expect(googlePage).toHaveAttribute('href', 'https://myaccount.google.com/apppasswords');
   await expect(googlePage).toHaveAttribute('target', '_blank');
-  await capturedAtSizes(page, 'email-inbox-connect-google', FLOW_VIEWPORTS, () => expect(google).toBeVisible());
+  await capturedAtSizes(page, 'email-inbox-connect-google', FLOW_VIEWPORTS, async () => {
+    await expect(google).toBeVisible();
+    // The steps take the notice's width at every size, never squeezed into a column beside its button.
+    const notice = (await google.boundingBox())?.width ?? 0;
+    const step = (await google.locator('li').first().boundingBox())?.width ?? 0;
+    expect(step).toBeGreaterThan(notice / 2);
+  });
 
   await field(page, 'email-inbox-connect-address').fill(ADDRESS);
   await field(page, 'email-inbox-connect-password').fill('mala');

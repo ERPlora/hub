@@ -27,27 +27,34 @@ const t = useT();
         {{ t(`email_inbox.connect.google.steps.${step}`) }}
       </li>
     </ol>
-    <template #actions>
-      <ion-button
-        size="small"
-        :href="APP_PASSWORDS"
-        target="_blank"
-        rel="noopener noreferrer"
-        data-testid="email-inbox-connect-google-app-passwords"
-        @click="openExternalLink(APP_PASSWORDS, $event)"
-      >
-        {{ t('email_inbox.connect.google.open') }}
-      </ion-button>
-    </template>
+    <!-- Under the steps, not in the notice's actions: beside them, a narrow window squeezes the steps into a column. -->
+    <ion-button
+      class="ei-google__open"
+      fill="outline"
+      size="small"
+      :href="APP_PASSWORDS"
+      target="_blank"
+      rel="noopener noreferrer"
+      data-testid="email-inbox-connect-google-app-passwords"
+      @click="openExternalLink(APP_PASSWORDS, $event)"
+    >
+      {{ t('email_inbox.connect.google.open') }}
+    </ion-button>
   </InlineFeedback>
 </template>
 
 <style scoped>
 .ei-google__steps {
-  margin: 0;
+  margin: 4px 0 0;
   padding-inline-start: 1.25rem;
+  list-style: decimal;
 }
 .ei-google__steps li + li {
   margin-top: 4px;
+}
+.ei-google__open {
+  min-height: var(--ep-touch-min);
+  margin: 8px 0 0;
+  white-space: normal;
 }
 </style>
