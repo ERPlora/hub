@@ -24,6 +24,7 @@ from apps.sale.queries.business import business_currency
 from apps.sale.queries.checkout import preview
 from apps.sale.queries.letterhead import business_letterhead
 from apps.sale.queries.orders import find_order
+from apps.sale.queries.paper_record import RECORD_UNREADABLE, paper_record
 from apps.sale.queries.people import cashier_name
 from apps.sale.queries.receipt_codes import receipt_url
 from apps.sale.queries.sales import sale_detail, visible_sale
@@ -40,13 +41,11 @@ PRINT_JOB = "printing.job.create"
 #: Printing's refusal of the bill and the receipt on a device without a receipt printer of its own (PRINTING-F26):
 #: the screen says it instead of printing its own paper.
 MAIN_DEVICE_ONLY = "printing.main_device_only"
-FISCAL_RECORD = "verifactu.record.by_invoice"
 NOT_QUEUED = {"queued": False, "job_id": None, "printer": None, "waits_for_device": False}
 
 NO_PRINTER_FOR_THE_SALE = _("No receipt printer takes this sale's paper: open the sale to print it on this device.")
 NO_PRINTER_FOR_THE_BILL = _("No receipt printer takes this bill: open it in Sales to print it on this device.")
 DOCUMENT_PENDING = _("Its fiscal document is still pending: open the sale to issue it.")
-RECORD_UNREADABLE = _("Its VeriFactu record could not be read, and its paper never prints without its QR.")
 
 
 class _Unprintable(Exception):
@@ -96,22 +95,11 @@ def _queue_paper(ctx: OperationContext, request: dict) -> dict:
 
 
 def _fiscal_record(ctx: OperationContext, sale: SaleOut) -> dict | None:
-    """VeriFactu's record of the sale's document (its QR), read by name: none without VeriFactu or before it sealed
-    it (the paper goes without a QR, as on screen). A record that cannot be read keeps the paper from the queue:
-    never a paper without its QR (VERIFACTU-F19)."""
-    if sale.invoice_id is None:
-        return None
+    """``paper_record``, whose refusal keeps the paper from the queue: never a paper without its QR."""
     try:
-        op = get(FISCAL_RECORD)
-    except UnknownOperation:
-        return None
-    try:
-        found = op(ctx, op.input.model_validate({"invoice_id": str(sale.invoice_id)}))
-    except AppInactive:
-        return None
-    except OperationError as refused:
-        raise _Unprintable("sale.record_unreadable", RECORD_UNREADABLE) from refused
-    return found.record.model_dump() if found.record else None
+        return paper_record(ctx, sale)
+    except Conflict as unreadable:
+        raise _Unprintable(unreadable.code, RECORD_UNREADABLE) from unreadable
 
 
 def _sale_paper(ctx: OperationContext, detail: SaleOut, *, duplicate: bool, key: str, at_checkout: bool) -> dict:

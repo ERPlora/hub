@@ -5,11 +5,13 @@ Sales' call alone."""
 
 import pytest
 from live.context import OperationContext
-from live.errors import Conflict, NotFound
+from live.errors import AppInactive, Conflict, NotFound, PermissionDenied
 from live.models import OutboxEvent
 
 from apps.printing.models import PrintJob
 from apps.redsys.models import Payment
+from apps.verifactu.models.records import Record
+from apps.verifactu.queries import records as verifactu_records
 from apps.verifactu.tests.conftest import ISSUER
 from base.models import Membership
 from base.permissions import access_for
@@ -27,6 +29,12 @@ def ana(make_user) -> OperationContext:
     """An employee: she sees only the sales she charged, and none of the online payments' is hers."""
     user = make_user("ana", host=A.key, role=Membership.Role.EMPLOYEE)
     return OperationContext(scope=A, actor=user, permissions=access_for(user, A), language="es")
+
+
+@pytest.fixture
+def cashier(ana) -> OperationContext:
+    """Whoever sees the online payments and nothing else: no sales, no invoices, no VeriFactu records."""
+    return OperationContext(scope=A, actor=ana.actor, permissions=frozenset({"redsys.view_payment"}), language="es")
 
 
 @pytest.fixture
@@ -77,9 +85,8 @@ def test_the_added_permission_is_for_the_print_alone(paid, ana):
         run("sale.sale.get", {"sale_id": str(paid.sale_id)}, ana)
 
 
-def test_whoever_sees_the_online_payments_and_no_sales_prints_it_and_reads_its_document(paid, ana):
+def test_whoever_sees_the_online_payments_and_no_sales_prints_it_and_reads_its_document(paid, cashier):
     run("printing.printer.create", TILL)
-    cashier = OperationContext(scope=A, actor=ana.actor, permissions=frozenset({"redsys.view_payment"}), language="es")
     assert run("redsys.payment.receipt", {"id": str(paid.id)}, cashier).sale.id == paid.sale_id
     assert printed(cashier, paid).queued
 
@@ -97,6 +104,42 @@ def test_its_document_is_read_for_this_device_as_the_original_while_it_is_to_pri
     document = run("redsys.payment.receipt", {"id": str(paid.id)}, ana)
     assert (document.id, document.duplicate) == (paid.id, False)
     assert (document.sale.id, document.sale.total, document.letterhead.sale_id) == (paid.sale_id, 1050, paid.sale_id)
+
+
+@pytest.mark.parametrize("who", ["ana", "cashier"])
+def test_its_document_carries_the_qr_of_its_verifactu_record_for_whoever_prints_it(paid, who, request):
+    """The device's paper carries the QR the receipt printer's does, also for the employee who sees neither the sale nor
+    its invoice, and for whoever sees the online payments alone: the record is read for this call alone."""
+    reader = request.getfixturevalue(who)
+    document = run("redsys.payment.receipt", {"id": str(paid.id)}, reader)
+    record = Record.objects.get(invoice_id=document.sale.invoice_id)
+    assert (document.record.qr_url, document.record.csv) == (record.qr_url, record.csv)
+    assert document.record.qr_url.startswith("https://prewww2.aeat.es/")
+    assert document.record.qr_svg.startswith("data:image/svg+xml")
+    if who == "cashier":
+        with pytest.raises(PermissionDenied):
+            run("verifactu.record.by_invoice", {"invoice_id": str(record.invoice_id)}, reader)
+
+
+def test_a_record_that_cannot_be_read_gives_no_document_and_nothing_prints(paid, ana, monkeypatch):
+    def unreadable(ctx, invoice_id):
+        raise NotFound("That invoice does not exist.", code="invoice.not_found")
+
+    monkeypatch.setattr(verifactu_records, "readable_invoice", unreadable)
+    with pytest.raises(Conflict) as refused:
+        run("redsys.payment.receipt", {"id": str(paid.id)}, ana)
+    assert refused.value.code == "sale.record_unreadable"
+    paid.refresh_from_db()
+    assert paid.receipt_pending is True
+
+
+def test_without_verifactu_its_document_has_no_qr(paid, ana, monkeypatch):
+    def off(ctx, invoice_id):
+        raise AppInactive("VeriFactu is off.")
+
+    monkeypatch.setattr(verifactu_records, "readable_invoice", off)
+    document = run("redsys.payment.receipt", {"id": str(paid.id)}, ana)
+    assert (document.sale.id, document.record) == (paid.sale_id, None)
 
 
 def test_what_this_device_printed_is_noted_without_the_printer_and_its_next_document_is_a_duplicate(paid, ana):

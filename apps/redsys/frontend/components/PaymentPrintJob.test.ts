@@ -56,10 +56,26 @@ describe('PaymentPrintJob', () => {
     ]);
     expect(s.params('redsys.payment.receipt')).toEqual([]);
     const paper = s.wrapper.findComponent(ReceiptPaper);
-    expect([paper.props('sale'), paper.props('letterhead'), paper.props('duplicate')]).toEqual([RECEIPT.sale, RECEIPT.letterhead, false]);
-    expect(printPaper).toHaveBeenCalledWith(paper.element.parentElement, { title: RECEIPT.sale.number });
+    expect([paper.props('sale'), paper.props('letterhead'), paper.props('duplicate'), paper.props('record')]).toEqual([
+      RECEIPT.sale,
+      RECEIPT.letterhead,
+      false,
+      RECEIPT.record,
+    ]);
+    expect(paper.find('[data-testid=sale-receipt-qr] img').attributes('src')).toBe(RECEIPT.record?.qr_svg);
+    // The paper itself goes to the device, never the hidden box that keeps it out of sight: a copy of that box prints blank.
+    expect(printPaper).toHaveBeenCalledWith(paper.element, { title: RECEIPT.sale.number });
+    expect(paper.element.hasAttribute('hidden')).toBe(false);
     expect(toastError).not.toHaveBeenCalled();
     expect(s.wrapper.emitted('done')).toHaveLength(1);
+  });
+
+  it('a receipt without a VeriFactu record prints with no tax QR', async () => {
+    const s = await setup({ [PRINT]: noPrinterThenNoted(), [RECEIPT_PATH]: [200, { ...RECEIPT, record: null }] });
+    const paper = s.wrapper.findComponent(ReceiptPaper);
+    expect(paper.props('record')).toBeNull();
+    expect(paper.find('[data-testid=sale-receipt-qr]').exists()).toBe(false);
+    expect(printPaper).toHaveBeenCalledTimes(1);
   });
 
   it('a print the device refuses says so and is not noted as printed', async () => {
@@ -70,10 +86,12 @@ describe('PaymentPrintJob', () => {
     expect(s.wrapper.emitted('done')).toHaveLength(1);
   });
 
-  it('a receipt that cannot be read says why and prints nothing', async () => {
-    const refused = { error: { code: 'redsys.no_sale', message: 'This payment has no sale, so it has no receipt.' } };
-    const s = await setup({ [PRINT]: [409, NO_PRINTER], [RECEIPT_PATH]: [409, refused] });
-    expect(toastError).toHaveBeenCalledWith('Could not print: This payment has no sale, so it has no receipt.');
+  it.each([
+    ['redsys.no_sale', 'This payment has no sale, so it has no receipt.'],
+    ['sale.record_unreadable', 'Its VeriFactu record could not be read, and its paper never prints without its QR.'],
+  ])('a receipt that cannot be read (%s) says why and prints nothing', async (code, message) => {
+    const s = await setup({ [PRINT]: [409, NO_PRINTER], [RECEIPT_PATH]: [409, { error: { code, message } }] });
+    expect(toastError).toHaveBeenCalledWith(`Could not print: ${message}`);
     expect(printPaper).not.toHaveBeenCalled();
     expect(s.wrapper.emitted('done')).toHaveLength(1);
   });

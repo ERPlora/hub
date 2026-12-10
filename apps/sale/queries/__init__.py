@@ -24,6 +24,7 @@ from . import (
     orders as orders,
     other_apps as other_apps,
     ownership as ownership,
+    paper_record as paper_record,
     payment_methods as payment_methods,
     people as people,
     receipt_codes as receipt_codes,
