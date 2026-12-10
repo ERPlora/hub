@@ -5,8 +5,8 @@
 // «#0012»), a dish, a station and a product by their name, a check of Sales by its title, the type by its label —, read as the person, in their language, never
 // by its id. End to end with the stack's SaaS gateway and the e2e's provider (assistant-provider.ts,
 // `E2E-ASK <tool> <JSON>`): the SaaS must be seeded with it (README of this folder, «El asistente»). Cancelled, nothing
-// changes. What this file creates is named «E2E Tarjeta …» (the check «e2e tarjeta …», SKU `E2E-TJK-…`) and goes away
-// before and after; the apps it turns on are turned off again.
+// changes. What this file creates is named «E2E Tarjeta …» (the check «e2e tarjeta …», SKU `E2E-TJK-…`, the station's
+// printer of Printing) and goes away before and after; the apps it turns on are turned off again.
 // flow: KITCHEN-F03 KITCHEN-F04 KITCHEN-F11 KITCHEN-F18 KITCHEN-F22 BASE-F97
 import { type BrowserContext, expect, test } from '@playwright/test';
 
@@ -20,8 +20,9 @@ import { cleanInventory, createProduct, stamp } from './inventory-helpers';
 import { cleanSales } from './sale-helpers';
 import { post } from './service-helpers';
 
-/** A business is born with every app off; Kitchen requires Sales and Inventory, and they Taxes and Customers. */
-const NEEDED = ['tax', 'customer', 'inventory', 'sale', 'kitchen'];
+/** A business is born with every app off; Kitchen requires Sales and Inventory, and they Taxes and Customers. With
+ *  Printing on, a station's printer is one of its printers: on here, so the station always has one to name. */
+const NEEDED = ['tax', 'customer', 'inventory', 'sale', 'kitchen', 'printing'];
 const TAG = 'E2E Tarjeta';
 
 /** What the screens call each record, by the language of the card, and how they say a takeaway ticket. */
@@ -32,10 +33,11 @@ const WORDS = {
 /** The word the card calls a record by when nothing titles it, in each language. */
 const GENERIC = { es: 'Registro', en: 'Record' };
 
-/** Every ticket, station and route this file made, from hub `a`'s database; then its check and its products. */
+/** Every ticket, station, route and printer this file made, from hub `a`'s database; then its check and its products. */
 function cleanUp(): void {
   const tickets = `select id from kitchen_ticket where label like '${TAG}%'`;
   const stations = `select id from kitchen_station where name like '${TAG}%'`;
+  const printers = `select id from printing_printer where name like '${TAG}%'`;
   psql(
     [
       `delete from kitchen_logentry where ticket_id in (${tickets}) or station_id in (${stations})`,
@@ -44,6 +46,11 @@ function cleanUp(): void {
       `delete from kitchen_productroute where station_id in (${stations}) or product_id in (select id from inventory_product where sku like 'E2E-TJK-%')`,
       `delete from kitchen_categoryroute where station_id in (${stations})`,
       `delete from kitchen_station where id in (${stations})`,
+      ...['receipt_printer_id', 'kitchen_printer_id', 'bar_printer_id', 'label_printer_id'].map(
+        (column) => `update printing_settings set ${column} = null where ${column} in (${printers})`,
+      ),
+      `delete from printing_printjob where printer_id in (${printers})`,
+      `delete from printing_printer where id in (${printers})`,
     ].join('; '),
   );
   cleanSales();
@@ -61,15 +68,22 @@ interface Ticket {
   items: { id: string; name: string }[];
 }
 
-/** A burger, a station with its printer, a ticket made by hand with the burger and an omelette (each with its note) and
- *  an open check of Sales with the burger on it, through the apps' own APIs. */
+/** A burger, a station with its printer of Printing, a ticket made by hand with the burger and an omelette (each with
+ *  its note) and an open check of Sales with the burger on it, through the apps' own APIs. */
 async function aKitchen(context: BrowserContext) {
   const tag = stamp();
   const burger = await createProduct(context, { name: `${TAG} Hamburguesa ${tag}`, sku: `E2E-TJK-HAM-${tag}` });
+  const printer = await post<{ name: string }>(context, '/printing/printers', {
+    name: `${TAG} Impresora ${tag}`,
+    kind: 'network',
+    address: '10.0.0.71',
+    usage: 'kitchen',
+  });
   const station = await post<{ id: string; name: string; printer_name: string }>(context, '/kitchen/stations', {
     name: `${TAG} Plancha ${tag}`,
-    printer_name: `Impresora ${tag}`,
+    printer_name: printer.name,
   });
+  expect(station.printer_name).toBe(printer.name);
   const ticket = await post<Ticket>(context, '/kitchen/tickets', {
     label: `${TAG} Mesa 4 ${tag}`,
     items: [
