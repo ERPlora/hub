@@ -29,7 +29,7 @@ from allow_list_base import comparison_point, git
 from test_guardrails_lint import PYTHON
 from test_guardrails_ruff import NOQA_MARKERS, family_codes
 
-from scripts.affected_tests import every_app_tests
+from scripts import affected_tests
 
 REPO = Path(__file__).resolve().parent.parent
 #: The checkout whose submodules and image library a tree without them borrows, and whose node_modules the tree installs
@@ -163,7 +163,7 @@ def without_the_other_guards(tree: Path) -> dict[str, str]:
     itself, and inside each test of this file they took the CI a minute each. The removal goes in the tree's commit:
     left as a change, it would be checked as one."""
     guards = {path.relative_to(tree).as_posix() for path in (tree / "tests").glob("test_guardrails*.py")}
-    others = [path for path in guards | every_app_tests(tree, ("tests",)) if Path(path).name not in TREE_GUARDS]
+    others = [path for path in guards | load_helper().tests_folder_walkers(tree) if Path(path).name not in TREE_GUARDS]
     subprocess.run(["git", "rm", "-q", *others], cwd=tree, check=True)
     snapshot = json.loads((tree / "complexipy-snapshot.json").read_text(encoding="utf-8"))
     kept = [entry for entry in snapshot if entry["path"] not in others]
@@ -862,12 +862,14 @@ def test_a_workbook_runs_its_module_s_own_test(tmp_path, monkeypatch, workbook):
 #: This command's own tests, which run it again.
 OWN_TESTS = "tests/test_checks.py"
 README_TEST = "tests/test_readme_operations.py"
+#: A test of the tests folder that walks every app through a helper of base's tests.
+THROUGH_BASE = "tests/test_live_translations.py"
 
 
 @pytest.mark.parametrize(
     "files, chosen",
     [
-        (["apps/inventory/queries.py"], {README_TEST, "tests/test_help_workbooks.py"}),
+        (["apps/inventory/queries.py"], {README_TEST, "tests/test_help_workbooks.py", THROUGH_BASE}),
         (["apps/inventory/WORKBOOK.md"], {"base/tests/test_api_help.py", "tests/test_workbook_translations.py"}),
         # The CI runs its whole suite for this one, which it cannot narrow.
         (["frontend/generated/operations.json"], {README_TEST}),
@@ -882,7 +884,8 @@ def test_beyond_the_apps_folders_the_command_runs_the_tests_the_ci_chooses_but_i
     monkeypatch.chdir(REPO)
     swept = helper.swept(files)
     assert chosen <= swept
-    assert every_app_tests(REPO, ("tests",)) - {OWN_TESTS} <= swept
+    walkers = affected_tests.every_app_tests(REPO, affected_tests.testpaths(REPO))
+    assert {test for test in walkers if test.startswith("tests/")} - {OWN_TESTS} <= swept
     assert OWN_TESTS not in swept
     assert "base/tests/test_assistant.py" not in swept
     assert helper.swept(["tests/e2e/hub.spec.ts"]) == {

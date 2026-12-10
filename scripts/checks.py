@@ -115,13 +115,19 @@ def walks_every_app(files: list[str]) -> bool:
         return True
 
 
+def tests_folder_walkers(root: Path) -> set[str]:
+    """The tests of the tests folder that the CI runs on a change to any app, as it chooses them among all of pytest's
+    test folders: some walk every app through a helper of base's tests."""
+    return {test for test in every_app_tests(root, testpaths(root)) if Path(test).parts[0] == TESTS}
+
+
 def swept(files: list[str]) -> set[str]:
     """The tests the CI chooses for these changes beyond the apps' folders that this command runs: those that read one
     of the files (``read_by``), wherever they are, and, when the CI runs the tests that walk every app, those of the
     tests folder. Base's, which walk every app through the assistant and the tenancy, take longer than the whole command
     and stay with the CI; so do this command's own tests, each of which runs it again."""
     read = {test for path in files for test in read_by(path) if Path(test).is_file()}
-    every = every_app_tests(Path.cwd(), (TESTS,)) if walks_every_app(files) else set()
+    every = tests_folder_walkers(Path.cwd()) if walks_every_app(files) else set()
     return (read | every) - {test.as_posix() for test in named_tests(Path("scripts/checks.py"))}
 
 
