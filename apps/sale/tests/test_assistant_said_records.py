@@ -169,6 +169,20 @@ def test_words_no_record_fits_draw_no_card(shop, write, arguments, code):
     no_card_but_the_model_hears(plan, code)
 
 
+def test_a_charge_that_waits_for_an_approval_names_no_customer_to_whoever_may_not_charge(shop):
+    """A charge over the discount limit draws its card for whoever lacks its permission, since a manager approves it:
+    the accountant, who may neither charge nor see Customers, hears no customer's name from it, one fitting or several;
+    without a customer the card is drawn as before."""
+    accountant = ctx_for("hub_accountant", language="es")
+    write = "sale.sale.complete_over_limit"
+    for said in ("Luis", "Ana"):
+        plan = turn_as(accountant, call(write, {**A_CHARGE, "customer": said}))
+        assert (plan["confirm"], plan["pending"]) == (None, [])
+        assert [(done["outcome"], done["code"]) for done in plan["executed"]] == [("refused", "permission_denied")]
+        assert "Gómez" not in str(plan) and "García" not in str(plan)
+    assert turn_as(accountant, call(write, A_CHARGE))["confirm"]["operation"] == write
+
+
 def test_an_open_price_line_at_a_tax_category_draws_its_card(shop):
     """Positive control of the section's check: none said (the line goes at a tax category), nothing to find."""
     arguments = {"order_id": shop["order"], "tax_category_key": GENERIC, "unit_price": 350}

@@ -4,10 +4,10 @@ several: Sales' (or the other app's) refusal that names them; none: the refusal 
 
 import pytest
 from live.context import system_context
-from live.errors import Conflict, InvalidPayload, NotFound
+from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 from live.operations import INTERNAL, registry
 
-from apps.sale.tests.conftest import HUB_DB, A, run
+from apps.sale.tests.conftest import HUB_DB, A, ctx_for, run
 
 pytestmark = HUB_DB
 
@@ -125,3 +125,17 @@ def test_the_customer_of_a_charge_is_found_by_their_words_and_none_said_finds_no
     assert found(read, {}) == (None, "")
     assert refused(read, {"customer": "Ana"}) == "customer.customer_ambiguous"
     assert refused(read, {"customer": "Marta"}) == "customer.customer_unavailable"
+
+
+def test_whoever_may_not_take_a_payment_does_not_hear_who_the_words_of_a_charge_name(customer):
+    """A charge puts its customer on the sale with no permission of Customers: only whoever may take the payment hears
+    who the words name. The accountant sees sales and may not charge; nobody said, nobody found and nothing refused."""
+    luis = str(customer("Luis Gómez").id)
+    read = "sale.sale.customer"
+    accountant = ctx_for("hub_accountant")
+    for said in ({"customer": "Luis"}, {"customer_id": luis}):
+        with pytest.raises(PermissionDenied) as refusal:
+            run(read, said, accountant)
+        assert refusal.value.permission == "sale.take_payment"
+    assert run(read, {}, accountant).id is None
+    assert run(read, {"customer": "Luis"}, ctx_for("hub_employee")).name == "Luis Gómez"

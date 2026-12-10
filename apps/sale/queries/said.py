@@ -6,6 +6,7 @@ no route: each read takes its data by the names its writes give them."""
 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
+from live.permissions import refusal
 
 from apps.customer.queries.said import said_customer
 from apps.sale.queries.departments import find_department, find_quick_note, line_department
@@ -23,6 +24,7 @@ from apps.sale.schemas.said import (
 from apps.sale.schemas.settings import DepartmentRefIn, QuickNoteRefIn
 
 NOTHING_SAID = {"id": None, "name": ""}
+TAKE_PAYMENT = "sale.take_payment"
 
 
 @operation(
@@ -119,4 +121,8 @@ def find_said_method(ctx: OperationContext, data: MethodSaidIn) -> dict:
 )
 def find_charge_customer(ctx: OperationContext, data: ChargeCustomerIn) -> dict:
     """The customer a charge is for; none said, none (a check is charged to the customer it has)."""
+    # A charge puts its customer on the sale with no permission of Customers, and the card of one over the discount
+    # limit is drawn for whoever waits for a manager's approval: only whoever may take the payment hears who is named.
+    if (data.customer_id is not None or data.customer) and not ctx.has(TAKE_PAYMENT):
+        raise refusal(TAKE_PAYMENT)
     return said_customer(ctx, data.customer_id, data.customer)
