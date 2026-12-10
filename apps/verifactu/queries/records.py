@@ -6,8 +6,8 @@ from uuid import UUID
 from django.db.models import OuterRef, Q, QuerySet, Subquery
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import NotFound
-from live.operations import operation
+from live.errors import NotFound, OperationError
+from live.operations import UnknownOperation, operation
 
 from apps.invoice.models import Invoice
 from apps.invoice.queries import rows as invoice_rows
@@ -23,6 +23,7 @@ from apps.verifactu.schemas.records import (
     RecordRowOut,
     RecordSummaryOut,
 )
+from base.operations import call
 from base.text_search import contains_text
 
 from .country import outside_spain
@@ -33,6 +34,8 @@ from .route import config_row, waiting_of
 RECORD_NOT_FOUND = _("Record not found.")
 INVOICE_NOT_FOUND = _("Invoice not found.")
 RECORD_EVENTS_SHOWN = 20
+#: Sales' read of a sale, asked by name: VeriFactu requires Invoicing, not Sales.
+SALE_GET = "sale.sale.get"
 
 
 def find_record(
@@ -65,6 +68,28 @@ def find_invoice(invoice_id: UUID | None, number: str | None) -> Invoice:
     if found is None:
         raise NotFound(str(INVOICE_NOT_FOUND))
     return found
+
+
+def readable_invoice(ctx: OperationContext, invoice_id: UUID) -> Invoice:
+    """The invoice whose record the caller may read: one Invoicing opens for them, or the document of a sale they may
+    read, whose paper carries its QR (an online payment's receipt, printed by whoever sees every sale and only their own
+    invoices). Any other is not found, like one that does not exist, so a receipt never tells that it exists."""
+    try:
+        return invoice_rows.find_invoice(ctx, invoice_id, None)
+    except NotFound:
+        of_a_sale = Invoice.objects.filter(pk=invoice_id).exclude(source_sale_id=None).first()
+        if of_a_sale is None or not _reads_sale(ctx, of_a_sale.source_sale_id):
+            raise
+        return of_a_sale
+
+
+def _reads_sale(ctx: OperationContext, sale_id: UUID) -> bool:
+    """Whether Sales opens the sale ``sale_id`` for the caller, with their own rights."""
+    try:
+        call(ctx, SALE_GET, {"sale_id": str(sale_id)})
+    except (UnknownOperation, OperationError):
+        return False
+    return True
 
 
 def single_envelope(record: Record) -> str:
@@ -340,9 +365,7 @@ def get_record(ctx: OperationContext, data: RecordGetIn) -> RecordOut:
     },
 )
 def by_invoice(ctx: OperationContext, data: ByInvoiceIn) -> ByInvoiceOut:
-    # Looked up as Invoicing opens it: an invoice the caller may not see is not found, like one that does not exist,
-    # so its receipt never tells that it exists nor its number, date and amount.
-    invoice = invoice_rows.find_invoice(ctx, data.invoice_id, None)
+    invoice = readable_invoice(ctx, data.invoice_id)
     # Outside Spain no record is ever sent: the invoice carries no VeriFactu receipt, as with the app off.
     if outside_spain(ctx.scope):
         return ByInvoiceOut(record=None)

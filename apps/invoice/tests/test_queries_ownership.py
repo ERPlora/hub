@@ -142,6 +142,19 @@ class TestAnEmployeeReachesOnlyTheirOwnInvoices:
         for own in (invoices["ana"]["manual"], invoices["ana"]["ticket"]):
             assert get(ana, RECEIPT, invoice_id=own["id"]).json()["record"]["invoice_number"] == own["number"]
 
+    def test_whoever_may_read_a_sale_reads_the_receipt_of_its_document_not_of_an_invoice_by_hand(self, people, invoices):
+        # As the print of an online payment does: the sale is nobody's and the till reads every sale, not every invoice.
+        all_sales = dataclasses.replace(
+            ctx_for("hub_employee", actor=people["ana"][0]),
+            permissions=ctx_for("hub_employee").permissions | {"sale.view_all_sales"},
+        )
+        ticket = invoices["bea"]["ticket"]
+        receipt = run("verifactu.record.by_invoice", {"invoice_id": ticket["id"]}, all_sales)
+        assert receipt.record.invoice_number == ticket["number"]
+        with pytest.raises(NotFound) as by_hand:
+            run("verifactu.record.by_invoice", {"invoice_id": invoices["bea"]["manual"]["id"]}, all_sales)
+        assert by_hand.value.code == NOT_FOUND
+
     def test_nor_the_invoice_of_someone_elses_sale(self, people, invoices):
         ana = people["ana"][1]
         assert missing(get(ana, "/invoice/invoices/by_source", sale=invoices["bea"]["sale"]["number"]), SALE_NOT_FOUND)
