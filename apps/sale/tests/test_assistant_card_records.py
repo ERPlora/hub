@@ -464,6 +464,15 @@ def test_the_read_says_not_found_for_a_refund_that_is_not_there(sale):
         assert caught.value.code == "sale.refund_not_found"
 
 
+@HUB_DB
+def test_the_read_names_the_category_of_a_line_by_its_name_in_inventory():
+    """A line keeps the product's first category by its id: a report groups the lines by that category's name."""
+    category = setup("inventory.category.create", {"name": "Coffees"})
+    assert run("sale.record.get", {"category_id": str(category.id)}).name == "Coffees"
+    with pytest.raises(NotFound):
+        run("sale.record.get", {"category_id": str(uuid.uuid4())})
+
+
 def test_the_read_is_no_tool_of_the_assistant():
     assert assistant.tools.is_tool(get("sale.record.get")) is False
 

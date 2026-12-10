@@ -1,5 +1,8 @@
 """/healthz answers before the Host is validated (the ALB probes by IP) and never touches the DB.
 
+It is 503 only for a process whose control pool has had no connection to lend for minutes (``base.control_pool``):
+the ALB and the container then replace it.
+
 /readyz is the deploy pipeline's gate and Route 53's probe: 200 with the control
 database reachable and every migration applied, 503 otherwise. It answers on a hub's host, on the
 platform host (hubs.erplora.com) without a session and on the private name. Its answer is kept
@@ -13,7 +16,7 @@ from django.db import DEFAULT_DB_ALIAS, OperationalError, connection, connection
 from django.db.migrations.loader import MigrationLoader
 from django.db.migrations.recorder import MigrationRecorder
 
-from base import health, registry
+from base import control_pool, health, registry
 
 
 @pytest.fixture(autouse=True)
@@ -224,3 +227,92 @@ class TestReadyzKeepsItsAnswer:
         second = client.get("/readyz", HTTP_HOST=HOST)
 
         assert (first.status_code, second.status_code) == (200, 200)
+
+
+class PoolClock:
+    """``control_pool.monotonic`` under the test's control, with a watch that has seen nothing yet."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@pytest.fixture
+def pool_clock(monkeypatch):
+    fake = PoolClock()
+    monkeypatch.setattr(control_pool, "monotonic", fake)
+    monkeypatch.setattr(control_pool, "_watch", control_pool.PoolWatch())
+    return fake
+
+
+class HeldPool:
+    """Every connection of the control pool lent out and kept, as by requests that never give theirs back."""
+
+    def __init__(self) -> None:
+        connection.ensure_connection()
+        self.pool = control_pool.existing_pool(connections[DEFAULT_DB_ALIAS])
+        self.held = []
+        while (figures := self.pool.get_stats())["pool_available"] or figures["pool_size"] < self.pool.max_size:
+            self.held.append(self.pool.getconn())
+
+    def give_one_back(self) -> None:
+        self.pool.putconn(self.held.pop())
+
+    def give_back(self) -> None:
+        while self.held:
+            self.give_one_back()
+
+
+@pytest.fixture
+def held_pool():
+    held = HeldPool()
+    yield held
+    held.give_back()
+
+
+ALB_HOST = "10.0.3.17:8000"
+
+
+@pytest.mark.django_db
+class TestHealthzOfAStarvedProcess:
+    def test_is_503_once_the_control_pool_has_lent_nothing_for_the_threshold(
+        self, client, pool_clock, held_pool, caplog
+    ):
+        assert client.get("/healthz", HTTP_HOST=ALB_HOST).status_code == 200
+        pool_clock.now += control_pool.STARVED_AFTER_SECONDS
+        with caplog.at_level(logging.ERROR, logger="base.health"):
+            response = client.get("/healthz", HTTP_HOST=ALB_HOST)
+
+        assert (response.status_code, response.json()) == (
+            503,
+            {"status": "unavailable", "reason": "database_pool"},
+        )
+        assert [record.levelno for record in caplog.records if record.name == "base.health"] == [logging.ERROR]
+
+    def test_a_shorter_outage_such_as_a_failover_keeps_it_healthy(self, client, pool_clock, held_pool):
+        assert client.get("/healthz", HTTP_HOST=ALB_HOST).status_code == 200
+        pool_clock.now += control_pool.STARVED_AFTER_SECONDS - 1
+
+        response = client.get("/healthz", HTTP_HOST=ALB_HOST)
+        assert (response.status_code, response.json()) == (200, {"status": "ok"})
+
+    def test_is_healthy_again_once_the_pool_lends_a_connection(self, client, pool_clock, held_pool):
+        client.get("/healthz", HTTP_HOST=ALB_HOST)
+        pool_clock.now += control_pool.STARVED_AFTER_SECONDS
+        assert client.get("/healthz", HTTP_HOST=ALB_HOST).status_code == 503
+
+        held_pool.give_one_back()
+        held_pool.held.append(held_pool.pool.getconn())
+        assert client.get("/healthz", HTTP_HOST=ALB_HOST).status_code == 200
+
+    def test_an_idle_process_with_a_free_connection_stays_healthy(self, client, pool_clock):
+        # The test's own connection is lent for its whole transaction: one more, given back, sits free in the pool.
+        connection.ensure_connection()
+        pool = control_pool.existing_pool(connections[DEFAULT_DB_ALIAS])
+        pool.putconn(pool.getconn())
+        assert client.get("/healthz", HTTP_HOST=ALB_HOST).status_code == 200
+        pool_clock.now += 10 * control_pool.STARVED_AFTER_SECONDS
+
+        assert client.get("/healthz", HTTP_HOST=ALB_HOST).status_code == 200
