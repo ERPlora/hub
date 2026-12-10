@@ -1691,3 +1691,12 @@ msgstr "Este año"
 #: revenue_periods.py
 msgid "That period has not started yet."
 msgstr "Ese periodo aún no ha empezado."
+
+#: services/series.py
+#, python-format
+msgid ""
+"The %(code)s series already numbers like this (%(number)s): choose another "
+"prefix or another format."
+msgstr ""
+"La serie %(code)s ya numera así (%(number)s): elige otro prefijo u otro "
+"formato."

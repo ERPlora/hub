@@ -234,7 +234,7 @@ const testLine = computed(() => {
         </p>
         <form
           v-if="editing"
-          class="customer-health__form"
+          class="ep-form-fields"
           data-testid="customer-health-form"
           novalidate
           @submit.prevent="save"
@@ -386,8 +386,7 @@ const testLine = computed(() => {
   font-weight: 600;
 }
 
-.customer-health__ask,
-.customer-health__form {
+.customer-health__ask {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;

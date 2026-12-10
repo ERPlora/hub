@@ -701,7 +701,8 @@ Pasos:
 2. El asistente lee en la foto los productos de cada plato (Primeros, Segundos, Postre…) y saca una sola tarjeta: por
    cada plato que sale en la foto, lo que entra, lo que sale y lo que se queda, y el precio nuevo si la foto trae otro.
    Se quedan las elecciones marcadas «Siempre en el menú» (COMBO-F19), aunque no salgan en la foto, y las que salen en
-   ella y el plato ya ofrecía.
+   ella y el plato ya ofrecía. Un producto de la foto se busca en Inventario sin distinguir mayúsculas ni tildes; uno que
+   no está entra igual, y la tarjeta lo dice: «Entra: Pisto (nuevo en Inventario)».
 3. Revisa la tarjeta, escribe CONFIRMAR (quita elecciones y puede cambiar el precio, como al quitar una elección o
    cambiar el precio a mano) y pulsa «Ejecutar»: el menú queda así de una vez y el constructor lo enseña al momento en
    todos los dispositivos; si está publicado, su página lo enseña al recargarla (COMBO-F17).
@@ -709,17 +710,22 @@ Entra: el menú, los platos que salen en la foto con los productos de cada uno y
 cerrado.
 Sale: el menú cambiado (avisa: elección nueva y elección quitada por cada una; menú cambiado si cambia el precio). Las
 elecciones nuevas entran las últimas de su plato, en el orden de la foto y sin suplemento; las que se quedan conservan
-su sitio, su suplemento y si están agotadas.
-Si falla: no cambia nada y el asistente lo dice: un producto de la foto que no está en Inventario («Estos platos no
-están en Inventario: Chuleta de lomo, Pisto. Dalos de alta antes o di cómo se llaman allí. Nombres parecidos allí: Cinta
-de lomo.»): si hay uno parecido, porque la letra de la pizarra se leyó mal, el asistente saca la tarjeta con él, y la
-persona lo ve antes de confirmar; si no, pregunta cómo se llama u ofrece darlo de alta en Inventario como cuando el menú
-se monta por texto (COMBO-F06), y después vuelve a sacar la tarjeta; un nombre
-que vale para varios productos, que pregunta cuál; un plato que el menú no tiene (Postres), que pregunta si se crea
-antes (COMBO-F05); y un plato que pasaría de 40 elecciones. Con varios menús, si la frase no dice cuál, pregunta cuál.
-Una foto que no se lee o sin ningún plato reconocible: lo dice y no saca tarjeta. Los platos que no salen en la foto
+su sitio, su suplemento y si están agotadas. Un plato que no estaba en Inventario se da de alta allí con el nombre de la
+foto, una sola vez aunque salga en dos platos, igual que al darlo de alta a mano (INVENTORY-F01; avisa: producto nuevo):
+sin precio propio, porque se cobra dentro del menú, al precio cerrado; con el tipo de IVA del menú; y sin salir en la
+página web, donde saldría a 0,00 €. Si también se vende suelto, se le pone el precio en Inventario.
+Si falla: no cambia nada y el asistente lo dice: un producto de la foto que no está en Inventario y se parece a uno que
+sí está («Estos platos no están en Inventario: Chuleta de lomo. Dalos de alta antes o di cómo se llaman allí. Nombres
+parecidos allí: Cinta de lomo.»), porque la letra de la pizarra se pudo leer mal: no se da de alta; el asistente saca
+la tarjeta con el parecido, y la persona lo ve antes de confirmar, o le pregunta; si es otro plato, lo da de alta en
+Inventario como cuando el menú se monta por texto (COMBO-F06) y vuelve a sacar la tarjeta. Quien no puede dar de alta
+productos, o un menú para llevar sin tipo de IVA propio, no da de alta ninguno: el asistente dice todos los que faltan y
+pregunta cómo se llaman allí u ofrece darlos de alta antes; un nombre que vale para varios productos, que pregunta
+cuál; un plato que el menú no tiene (Postres), que pregunta si se crea antes (COMBO-F05); y un plato que pasaría de 40
+elecciones. Con varios menús, si la frase no dice cuál, pregunta cuál. Un plato que no se lee bien se pregunta, no se
+inventa. Una foto que no se lee o sin ningún plato reconocible: lo dice y no saca tarjeta. Los platos que no salen en la foto
 no cambian. Un producto desactivado o que no se vende por unidades se rechaza como al añadirlo a mano (COMBO-F06).
-Implicados: COMBO-F05, COMBO-F06, COMBO-F17, COMBO-F19, BASE-F94, BASE-F97
+Implicados: COMBO-F05, COMBO-F06, COMBO-F17, COMBO-F19, INVENTORY-F01, BASE-F94, BASE-F97
 
 ## Servicios: lo que entra y lo que sale
 
@@ -791,7 +797,7 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 | Añade varias elecciones de golpe | gestionar | F06 | `combo.option.bulk_create` |
 | Cambia una elección: producto, suplemento, disponible o siempre en el menú (solo lo enviado) | gestionar | F06, F12, F19 | `combo.option.update` |
 | Quita una elección | gestionar | F06 | `combo.option.delete` |
-| Cambia los platos de un menú por los de una foto: quita las elecciones no marcadas que no salen y añade las nuevas | gestionar | F20 | `combo.combo.renew` |
+| Cambia los platos de un menú por los de una foto: quita las elecciones no marcadas que no salen y añade las nuevas, dando de alta en Inventario las que no están | gestionar | F20 | `combo.combo.renew` |
 | Ordena las elecciones de un plato, todas a la vez | gestionar | F06 | `combo.option.reorder` |
 | Quita las elecciones de un producto eliminado | solo la plataforma | F13 | `combo.option.drop_product` |
 | Pone o quita la foto de un menú, de la librería | gestionar | F14 | `combo.combo.set_image` |
@@ -887,12 +893,15 @@ vende, y si Menús no está activo el TPV no ofrece menús.
 
 - **Platos con una foto (F20)**: la foto la lee el modelo del chat en el propio turno (el adjunto viaja como en
   BASE-F94; el Hub no la procesa) y llama a `combo.combo.renew` con los platos de cada plato de la foto.
-  `queries/renewal.py` calcula el cambio (`planned`: lo que entra, sale y se queda) para la comprobación previa
+  `queries/renewal.py` calcula el cambio (`planned`: lo que entra, sale y se queda; un plato que no está en Inventario
+  entra por su nombre, y la escritura lo da de alta con `inventory.product.create`, la operación de Inventario, con la
+  sesión de quien confirma) para la comprobación previa
   (`combo.combo.renew_check`), para la tarjeta (`summary`, que con datos que la comprobación rechaza deja los del modelo,
   porque la tarjeta se dibuja antes de comprobar) y para la escritura (`services/renew.py`, que bloquea el menú y sus
-  platos). El rechazo de un producto que no está en Inventario dice el más parecido de los que están a la venta (`_refusal`,
-  con `difflib`): sin él, el modelo lo buscaba con `base.assistant.find_tools`, el turno dejaba de ofrecerle
-  `combo.combo.renew` y seguía elección por elección. Pruebas: `tests/test_renew.py` y `tests/test_renewal.py`.
+  platos). Solo se da de alta un plato que no se parece a ningún producto a la venta, si quien confirma tiene
+  `inventory.add_product` y el menú tiene tipo de IVA propio; si no, se rechaza (`_check_new`), y el rechazo dice el más
+  parecido de los que están a la venta (con `difflib`): sin él, el modelo lo buscaba con `base.assistant.find_tools`,
+  el turno dejaba de ofrecerle `combo.combo.renew` y seguía elección por elección. Pruebas: `tests/test_renew.py` y `tests/test_renewal.py`.
 - **Orden de la lista de menús** (`base.ordering.list_order`): la columna elegida,
   después el nombre y al final el `id`, todo en la dirección de la lista: la descendente es la ascendente leída al revés,
   empates incluidos. Lo fija `test_ties_read_backwards_in_a_descending_list`.
