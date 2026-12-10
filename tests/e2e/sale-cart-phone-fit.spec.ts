@@ -25,8 +25,8 @@ import { shown } from './page-on-view';
 import { A } from './stack';
 import { settled, untilStill } from './still';
 import { createProduct, type Product } from './inventory-helpers';
-import { answeredAll, QUIET_MS, watchLiveStreams } from './live-streams';
-import { trackLiveSubscriptions } from './live-subscriptions';
+import { answeredAll, type LiveStream, QUIET_MS, watchLiveStreams } from './live-streams';
+import { type LiveSubscriptions, trackLiveSubscriptions } from './live-subscriptions';
 import { cleanTill, drawerOff, fingerOn, openTillCart, stamp, tillIn, tillIsPhone } from './sale-helpers';
 
 const KEY = 'FIX-HUB-630-CART-PHONE';
@@ -332,9 +332,16 @@ async function wideKeepsItsBar(page: Page, size: (typeof WIDE)[number], lang: 'e
 
 /** A till of its own in the language under test (the Hub's language cookie, which the sign-in has just set from the
  *  account), with `product` on its check. */
-async function tillWithALine(browser: Browser, locale: string, lang: string): Promise<{ context: BrowserContext; page: Page }> {
+/** The till with a line, in `lang`; `watch` sees the page before it opens anything (its live stream included). */
+async function tillWithALine(
+  browser: Browser,
+  locale: string,
+  lang: string,
+  watch: (page: Page) => Promise<void> = async () => {},
+): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({ baseURL: A, locale, viewport: { width: 1440, height: 900 } });
   const page = await context.newPage();
+  await watch(page);
   await tillIn(page, context, lang);
   await shown(page).locator(`[data-testid=pos-product-${product.id}]`).click();
   await expect(shown(page).locator('[data-testid^=pos-line-]').filter({ hasText: product.name }).first()).toBeAttached();
@@ -451,15 +458,20 @@ test.describe('SALE-F39: a business with Tips on that does not ask for a tip at 
 
   test('at 360x640 the sheet opens without a «Tip» row and its keypad whole: it never reads the tips', async ({ browser }) => {
     const where = 'en 360x640, no tip asked';
-    const { context, page } = await tillWithALine(browser, 'en-US', 'en');
-    const streams = await watchLiveStreams(page);
-    const followed = trackLiveSubscriptions(page);
+    // Watched from the start: the sheet's steps come as a change of the stream the till opened, not as a stream of
+    // their own.
+    let streams: LiveStream[] = [];
+    let followed!: LiveSubscriptions;
+    const { context, page } = await tillWithALine(browser, 'en-US', 'en', async (opened) => {
+      streams = await watchLiveStreams(opened);
+      followed = trackLiveSubscriptions(opened);
+    });
     await page.setViewportSize({ width: 360, height: 640 });
     await openDrawer(page);
     await shown(page).locator('[data-testid=pos-charge]').click({ timeout: 5_000 });
     const sheet = page.locator('[data-testid=sale-checkout-modal]');
     await expect(sheet.locator('[data-testid=sale-checkout-keypad]')).toBeVisible();
-    // The sheet has its steps once a stream has answered them and no other has opened for a while after: a step that
+    // The sheet has its steps once the stream has answered them and nothing changed on it for a while after: a step that
     // reads what it shows has asked for it by then (on main the tips were asked, and «Loading the tips…» pushed the
     // lowest keys under «Charge» for as long as they took).
     const stepsRead = () => streams.some((stream) => stream.ops.includes('sale.checkout.steps') && answeredAll(stream));
