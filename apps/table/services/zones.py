@@ -94,6 +94,7 @@ def create_zone(ctx: OperationContext, data: ZoneIn) -> dict:
         "description": "Rename a zone or change its description, colour, order or whether it is in service (an "
         "inactive zone leaves the service view). Only what is sent changes.",
         "risk": "normal",
+        "check": "table.zone.get",
         "asks": {
             "en": (
                 "rename the terrace zone to Patio",
@@ -133,6 +134,7 @@ def update_zone(ctx: OperationContext, data: ZonePatchIn) -> dict:
     ai={
         "description": "Delete an empty zone (a zone with tables is refused: move or delete them first).",
         "risk": "high",
+        "check": "table.zone.get",
         "asks": {
             "en": (
                 "delete the patio zone, it's empty",
