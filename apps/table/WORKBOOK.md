@@ -134,7 +134,7 @@ En tableta y ordenador, «Servicio» encuadra las mesas de la zona, de la primer
 de la esquina del plano, y ajusta solo su sitio y su tamaño para enseñarlas todas sin desplazar, con la
 tableta en horizontal y en vertical. Si con la etiqueta debajo de cada mesa no caben a un tamaño que se lea
 (una zona de muchas filas en la tableta en horizontal), las mesas pasan a compactas: sin la etiqueta de
-debajo, con su número y, en la que es lo bastante grande para leerlo, el dato de dentro; el color, las sillas
+debajo, con su número y, mientras se lea al tamaño del plano, el dato de dentro; el color, las sillas
 y el arco del tiempo siguen diciendo su estado, y lo demás lo dice su ventana al tocarla. Una mesa nunca se
 pinta más pequeña que un dedo. «Editar plano» enseña el plano desde su esquina, para poder colocar una mesa en
 cualquier sitio, y siempre con las etiquetas a un tamaño que se lea. Si aun así no cabe, el plano se desplaza
@@ -487,7 +487,8 @@ Pasos:
    cabe sin pintar una mesa más pequeña que un dedo. En una pantalla estrecha (el teléfono, o la tableta con el
    panel del asistente abierto), «Servicio» las muestra en tarjetas a dos columnas. Cada mesa dice su estado
    con forma, sillas y color y, mientras cabe a un tamaño que se lea, escrito y con icono: Disponible,
-   Ocupada, Reservada o Bloqueada.
+   Ocupada, Reservada o Bloqueada. El número y el estado se leen al mismo tamaño en todas las mesas, también
+   en una ancha, una alta o una grande, y siempre dentro de la suya: solo encogen donde no caben.
 3. Una mesa ocupada enseña el tiempo («0:35») y los comensales («3/4 pax»); una compacta, el arco del tiempo
    y, si cabe, el tiempo. El tiempo avanza solo y, al pasar los avisos de los Ajustes, solo cambian de color el
    tiempo y su arco. Una mesa con reserva hoy dice

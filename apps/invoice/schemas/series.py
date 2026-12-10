@@ -144,7 +144,7 @@ class SeriesUpdateIn(Schema):
     series_id: UUID = Field(description="Id of the series.", json_schema_extra=A_SERIES)
     name: _text(120) | None = Field(None, description="New name.")
     prefix: _text(20) | None = Field(
-        None, description="New prefix (only while the series has numbered nothing)."
+        None, description="New prefix (only while the series has numbered nothing); empty = the code."
     )
     format: str | None = Field(
         None,

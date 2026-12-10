@@ -821,7 +821,8 @@ Pasos:
    si no existe, la crea en ese momento con el contador a 0, heredando nombre, prefijo y formato de la del año anterior con ese código (o, la
    primera vez, con el código como prefijo).
 2. Sube el contador de esa serie en uno y escribe el número con el formato de la serie (sin formato,
-   `TICKET-2026-000001`) en la misma operación que guarda el documento.
+   `TICKET-2026-000001`) en la misma operación que guarda el documento. Una serie sin prefijo propio numera con su
+   código: un número nunca empieza por el guion («-2026-000001»).
 3. El 1 de enero, a la hora del negocio, el siguiente documento abre la serie del año nuevo y vuelve a 1
    (o al «Siguiente número» que se le haya fijado).
 Entra: el código de serie que toca (TICKET para los tiques, FACT para las facturas completas y las
@@ -848,7 +849,7 @@ Pasos:
    series. «Otro formato» abre un campo donde se escribe con los marcadores que salen debajo.
 3. Pulsa «Crear serie». La ventana se cierra y la serie aparece con «Nº actual» uno menos que el
    siguiente número y, en «Formato», el primer número que da: el que decía la lista o, con «Otro formato», el suyo,
-   nunca sus marcadores.
+   nunca sus marcadores. Si se le pide al asistente, su tarjeta dice el «Formato del número» igual: «ZEV-2026-0001».
 Entra: lo que escribe la persona.
 Sale: la serie; si se marcó predeterminada, la que lo era ese año deja de serlo. Para que la usen las
 ventas y las devoluciones, el código tiene que ser TICKET, FACT o RECT; con otro código, sirve para el
@@ -872,10 +873,11 @@ Pantalla: Series
 Pasos:
 1. En **Series**, pulsa «Editar» en la fila (o la fila entera): se abre «Editar serie FACT».
 2. Cambia «Nombre», «Activa», «Serie predeterminada» y, mientras la serie no haya emitido nada,
-   «Prefijo», «Formato del número» y «Siguiente número». «Código», «Tipo de factura» y «Año» están
-   bloqueados. Un formato de la lista sale elegido; otro sale en «Otro formato», escrito en su campo. «Nombre»
+   «Prefijo» (si se deja vacío, vuelve a ser el código), «Formato del número» y «Siguiente número». «Código», «Tipo de
+   factura» y «Año» están bloqueados. Un formato de la lista sale elegido; otro sale en «Otro formato», escrito en su campo. «Nombre»
    dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la mira («Facturas» en español,
-   «Invoices» en inglés) y, si no se toca, guardar no lo cambia.
+   «Invoices» en inglés) y, si no se toca, guardar no lo cambia. Si se le pide al asistente, su tarjeta dice el formato
+   nuevo por el primer número que da.
 3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento, calculado por el
    servidor sin gastarlo.
 4. Pulsa «Guardar»; la ventana se cierra y la tabla se pone al día.
@@ -1372,7 +1374,8 @@ Pasos:
    hazlo por la API.
 2. El prefijo es PRE de entrada y el formato, el de las series de facturas, con PRE-2026-000001 de primer número. El
    formato se elige como el de una serie, de la lista que dice el número que saldría con el prefijo, o se escribe en
-   «Otro formato», con el año y la secuencia: la ayuda bajo el campo dice cómo.
+   «Otro formato», con el año y la secuencia: la ayuda bajo el campo dice cómo. La tarjeta del asistente dice el formato
+   por el primer número que da, con el prefijo nuevo o el que ya tienen: «OF-2026-0001».
 Entra: el prefijo, el formato o los dos.
 Sale: la numeración del año, que usan los presupuestos que se hagan desde ahora; los ya hechos conservan su número. Cada
 año empieza en 1 con el prefijo y el formato del último. Es aparte de las series de facturas: no cambia ninguna.
@@ -2516,7 +2519,8 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
   RECT-2026-000001, FACT, Oficina) o sin el hueco.
 - Los marcadores del formato de una serie (`{prefix}`, `{code}`, `{year}`, `{seq}` y `{seq:01d}`…`{seq:09d}`; vacío,
   `PREFIJO-AAAA-NNNNNN`) los enseña la ventana bajo el campo de «Otro formato»; la lista de formatos habituales, con
-  el año y el prefijo en todos, está en `frontend/lib/numberFormats.ts`; el número es el `NumSerieFactura` de
+  el año y el prefijo en todos, está en `frontend/lib/numberFormats.ts`; las tarjetas del asistente dicen el formato por
+  su primer número en `numbering_cards.py`, con `fiscal.render_number`; el número es el `NumSerieFactura` de
   VeriFactu, solo ASCII imprimible, y el código rechazado sin tarjeta del asistente es hub#872 (INVOICE-F12).
 - En INVOICE-F03, la categoría fiscal se nombra por su nombre y nunca por su clave (`product.generic`, hub#1149) y el
   botón se enciende al llegar la moneda (hub#938); el filtro de total lee el importe como el resto del Hub
@@ -2547,8 +2551,9 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
    la serie que el alta manual propone.
 9. **El empleado emite a mano y marca pagada**.
 10. **«Rectificar», no «Devolución»**: en Facturación no se devuelve dinero; eso es Ventas.
-11. **Prefijo vacío al crear = el código**, y el prefijo se congela con el primer número, como el formato
-    (cambiarlo cambiaría la forma de los números siguientes).
+11. **Prefijo vacío = el código**, al crear la serie y al cambiarla, y el prefijo se congela con el primer número, como
+    el formato (cambiarlo cambiaría la forma de los números siguientes). Una serie que una versión anterior guardó sin
+    prefijo numera con su código desde el documento siguiente; los que ya emitió conservan su número.
 12. **Dos rectificaciones a la vez** de la misma factura: la segunda espera al bloqueo de la original y
     se rechaza sin gastar número (test con dos sesiones reales).
 13. **Una devolución o anulación que llega antes que la factura** se rechaza para que se reintente; Ventas pide antes el documento que

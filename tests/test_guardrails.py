@@ -117,7 +117,7 @@ ORM_EXCEPTIONS: dict[str, str] = {
     "base/worker.py": (
         "The worker's slow passes (a hub's copy, the nightly measurement) run in threads of their own, one piece at a "
         "time: each closes its thread's connections when it ends "
-        "(connections.close_all, as migrate_hubs' threads do); no query, no write."
+        "(connections.close_all); no query, no write."
     ),
     "base/tenancy/router.py": (
         "The TenantRouter compares the databases behind two aliases (connections.settings) to allow a relation: it "

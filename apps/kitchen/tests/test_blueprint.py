@@ -75,3 +75,34 @@ def test_undoing_the_load_takes_away_the_stations_it_brought_with_their_routes(c
     call(ctx, "base.import.undo", id=load.id)
 
     assert the_kitchen(ctx) == {"stations": [], "routes": []}
+
+
+def a_station_on(ctx, printer: str) -> None:
+    call(ctx, "printing.printer.create", name=printer, kind="network", address="10.0.0.7", usage="kitchen")
+    call(ctx, "kitchen.station.create", **GRILL | {"printer_name": printer})
+
+
+def printer_of_the_grill(ctx) -> str:
+    return next(row.printer_name for row in call(ctx, "kitchen.station.list", limit=100).rows if row.name == "Grill")
+
+
+def test_a_station_comes_back_on_the_printer_it_had_while_the_business_has_it(ctx):
+    a_station_on(ctx, "Cocina 2")
+    file = exported(ctx, ["kitchen"])
+    emptied(ctx)
+
+    loaded_back(ctx, file)
+
+    assert printer_of_the_grill(ctx) == "Cocina 2"
+
+
+def test_a_station_whose_printer_the_business_no_longer_has_comes_back_on_the_printer_of_its_function(ctx):
+    a_station_on(ctx, "Cocina 2")
+    file = exported(ctx, ["kitchen"])
+    emptied(ctx)
+    call(ctx, "printing.printer.update", printer="Cocina 2", is_active=False)
+
+    report = loaded_back(ctx, file)
+
+    assert printer_of_the_grill(ctx) == ""
+    assert [(part["created"], part["failed"]) for part in app_report(report, "kitchen")["datasets"]] == [(1, 0)]

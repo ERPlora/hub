@@ -842,7 +842,7 @@ original is rectified.
 Involved: SALE-F31
 
 ### INVOICE-F11 Number each document in its series and its year
-<!-- from WORKBOOK.md sha256:ffda44c4d78a -->
+<!-- from WORKBOOK.md sha256:87f39aa36111 -->
 Status: done
 Actor: system
 Screen: none
@@ -852,7 +852,8 @@ Steps:
    does not exist, it creates it at that moment with the counter at 0, inheriting name, prefix and format from the previous year's one with
    that code (or, the first time, with the code as prefix).
 2. It raises that series' counter by one and writes the number with the series' format (without format,
-   `TICKET-2026-000001`) in the same operation that saves the document.
+   `TICKET-2026-000001`) in the same operation that saves the document. A series without a prefix of its own numbers
+   with its code: a number never starts with the hyphen ("-2026-000001").
 3. On 1 January, at the business's time, the next document opens the new year's series and goes back to
    1 (or to the "Next number" set for it).
 In: the series code that applies (TICKET for tickets, FACT for full and replacing invoices, RECT for
@@ -865,7 +866,7 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:c94d21d0c2cd -->
+<!-- from WORKBOOK.md sha256:c2deb527be64 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -881,7 +882,7 @@ Steps:
    under it.
 3. Tap "Create series". The window closes and the series appears with "Current no." one less than the
    next number and, in "Format", the first number it gives: the one the list said or, with "Other format", its own,
-   never its placeholders.
+   never its placeholders. Asked of the assistant, its card says the "Number format" the same way: "ZEV-2026-0001".
 In: what the person types.
 Out: the series; if it was marked default, the one that was default that year stops being so. For sales
 and refunds to use it, the code has to be TICKET, FACT or RECT; with another code, it is for the manual
@@ -900,17 +901,18 @@ refused too.
 Involved: INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:5a03ce7bf9a7 -->
+<!-- from WORKBOOK.md sha256:b1e6ab3f0ab3 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
 Steps:
 1. In **Series**, tap "Edit" on the row (or the whole row): "Edit series FACT" opens.
-2. Change "Name", "Active", "Default series" and, while the series has issued nothing, "Prefix", "Number
-   format" and "Next number". "Code", "Invoice type" and "Year" are locked. A format of the list comes
+2. Change "Name", "Active", "Default series" and, while the series has issued nothing, "Prefix" (left
+   empty, it is the code again), "Number format" and "Next number". "Code", "Invoice type" and "Year" are locked. A format of the list comes
    chosen; any other comes in "Other format", written in its field. "Name" says the same as the list: a
    series created by itself reads in the language of whoever looks at it ("Facturas" in Spanish, "Invoices" in
-   English) and, left untouched, saving does not change it.
+   English) and, left untouched, saving does not change it. Asked of the assistant, its card says the new format by the
+   first number it gives.
 3. Look at "Next number": it is exactly the number the next document will carry, computed by the server
    without using it up.
 4. Tap "Save"; the window closes and the table updates.
@@ -1420,7 +1422,7 @@ If it fails: one that does not exist, "Quote not found.".
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35, INVOICE-F36, INVOICE-F37
 
 ### INVOICE-F32 Change the numbering of the quotes
-<!-- from WORKBOOK.md sha256:85ae055717c3 -->
+<!-- from WORKBOOK.md sha256:69595bee343c -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Quotes (Quote numbering), assistant, API
@@ -1429,7 +1431,8 @@ Steps:
    quote will get, or ask it to change the prefix ("make our quotes start with OF"), or do it through the API.
 2. The prefix is PRE to begin with and the format, that of the invoice series, with PRE-2026-000001 as the first
    number. The format is chosen as a series' is, from the list that says the number it would give with the prefix,
-   or written in "Other format", with the year and the sequence: the help under the field says how.
+   or written in "Other format", with the year and the sequence: the help under the field says how. The assistant's card
+   says the format by the first number it gives, with the new prefix or the one they already have: "OF-2026-0001".
 In: the prefix, the format or both.
 Out: the numbering of the year, which the quotes made from now on use; the ones already made keep their numbers. Each
 year starts at 1 with the prefix and the format of the last one. It is apart from the invoice series: none of them

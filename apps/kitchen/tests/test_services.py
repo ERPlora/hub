@@ -784,7 +784,7 @@ def test_every_write_saves_first(clock, product):
 # ── Stations and routing (KITCHEN-F01 to F04) ────────────────────────────────────────────────────
 
 
-def test_creating_editing_and_deleting_a_station():
+def test_creating_editing_and_deleting_a_station(printers):
     station = run(
         "kitchen.station.create",
         {

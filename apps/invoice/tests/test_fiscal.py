@@ -81,6 +81,13 @@ def test_a_format_needs_the_year_and_a_sequence_on_one_ascii_line(template, vali
     assert fiscal.format_is_valid(template) is valid
 
 
+@pytest.mark.parametrize("template", ["", "{prefix}/{year}/{seq:04d}"])
+def test_a_number_without_a_prefix_carries_the_code(template):
+    """hub#3423: never «-2026-000001», which any other series without one would give too."""
+    said = [fiscal.render_number(template, prefix=prefix, code="SHOP", year=2026, seq=1) for prefix in ("", "SHOP")]
+    assert said[0] == said[1]
+
+
 def test_a_series_number_fits_numserie_with_its_widest_sequence():
     assert fiscal.number_fits("", prefix="A" * 20, code="SHOP", year=2026)
     assert not fiscal.number_fits(

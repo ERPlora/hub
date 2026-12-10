@@ -15,6 +15,7 @@ import { api } from './hub-api';
 import { createProduct } from './inventory-helpers';
 import { downloadFrom, type ListFormat } from './list-tools-helpers';
 import { testid } from './page-on-view';
+import { psql } from './psql';
 import { localOwner } from './reports-local-auth';
 import { stamp } from './sale-helpers';
 import { filterBy, VIEWPORTS } from './service-helpers';
@@ -33,6 +34,8 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(async ({ browser }) => {
+  // Its discount rule is active on every product: left on, it would change the prices of the specs that come next.
+  psql("delete from pricing_discountrule where code like 'E2E-DL-%'");
   const { context } = await localOwner(browser, SIZES[2]);
   await turnOffTurnedOn(context, A, turnedOn);
   await context.close();
