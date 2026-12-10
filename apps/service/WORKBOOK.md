@@ -138,6 +138,10 @@ padre** («Sin padre (raíz)» u otra) y **Orden**, con **Crear categoría** / *
 fila: **Editar** y **Eliminar**; **Eliminar** pide confirmar: «Eliminar categoría» — «<nombre> — la
 categoría desaparece; los servicios que contiene se conservan, sin categoría.» y, si tiene servicios,
 «{count} servicios se quedarán sin categoría.» (con uno, «1 servicio se quedará sin categoría.»).
+Una categoría se abre en una ventana sobre la lista, con su propia dirección: al recargar o al abrir su enlace,
+también en otra pestaña, vuelve abierta, y en el teléfono ocupa toda la pantalla. Arriba, junto a cerrar, **Copiar
+enlace** (solo el icono) copia esa dirección y avisa «Enlace copiado». El atrás del navegador o del teléfono la
+cierra y deja la lista como estaba.
 
 ### Bonos y paquetes
 Aquí creas los bonos que vendes: su nombre, los servicios que incluye con sus sesiones, su precio o su descuento,
@@ -395,7 +399,8 @@ Pasos:
 1. En **Categorías** pulsa **Nueva categoría**.
 2. Escribe el Nombre y, si quieres, elige la Categoría padre y un Orden.
 3. Pulsa **Crear categoría**. Para cambiarla, toca la fila o su **Editar** («Editando categoría —
-   Color»), cambia lo que haga falta y pulsa **Guardar cambios**.
+   Color»), cambia lo que haga falta y pulsa **Guardar cambios**. Esa ventana tiene su propia dirección: con
+   **Copiar enlace** se manda a otra persona, que la abre tal cual, y el atrás la cierra.
 Entra: las categorías vivas del negocio.
 Sale: la categoría (`service.category.created`, `service.category.updated`), que aparece en el campo
 Categoría del formulario de servicio y en el filtro de la columna Categoría. Las listas y el TPV las
@@ -405,6 +410,8 @@ sale debajo del campo: «Ya hay una categoría con ese nombre. Elige otro nombre
 puede ser su propio padre ni colgar de una de sus hijas: «Una categoría no puede colgar de sí misma
 ni de una de sus subcategorías.». Un padre eliminado: «Esa categoría padre no está disponible: no
 existe en este negocio o se ha eliminado.». El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
+El enlace de una categoría que ya no existe dice «Esa categoría no existe en este negocio.» y deja la lista; quien no
+puede editar categorías ve la lista, sin la ventana.
 Implicados: SERVICE-F01, SERVICE-F08, BASE-F114 (el personal de ERPlora recupera desde una copia aparte las categorías
 que el negocio ya no tiene, cada una por esta misma alta)
 
