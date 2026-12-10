@@ -34,8 +34,11 @@ const props = withDefaults(
     emptyMessage?: string;
     /** The read of the rows (the agenda's range and status): the table's «Download» reads it with the search typed. */
     listQuery?: DataTableListQuery;
+    /** The table's state in the address, as `DataTable` takes it: the agenda's list and the bookings to confirm each
+     *  under their own names. */
+    routeQuery?: boolean | string;
   }>(),
-  { loading: false, error: undefined, withDay: false, withDate: false, emptyMessage: undefined, listQuery: undefined },
+  { loading: false, error: undefined, withDay: false, withDate: false, emptyMessage: undefined, listQuery: undefined, routeQuery: undefined },
 );
 
 const emit = defineEmits<{ action: [event: { actionId: string; row: AppointmentRow }]; add: []; retry: [] }>();
@@ -83,13 +86,14 @@ const columns = computed<DataTableColumn<AppointmentRow>[]>(() => [
   // The cell paints the time; this text names the appointment for its row actions.
   { key: 'start', label: t('appointment.list.columns.time'), cell: 'when', minWidth: timeWidth.value, format: (_, row) => `${when(row)} · ${customerLabel(row, t)}` },
   { key: 'number', label: t('appointment.list.columns.number'), priority: 6, minWidth: '11rem' },
-  { key: 'customer_name', label: t('appointment.list.columns.customer'), priority: 2, format: (_, row) => customerLabel(row, t) },
+  { key: 'customer_name', label: t('appointment.list.columns.customer'), priority: 2, format: (_, row) => customerLabel(row, t), exportOptions: [{ value: '', label: t('appointment.list.erasedCustomer') }] },
   { key: 'service_names', label: t('appointment.list.columns.service'), priority: 4 },
   {
     key: 'staff_name',
     label: t('appointment.list.columns.staff'),
     priority: 5,
     format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.list.unassigned')),
+    exportOptions: [{ value: '', label: t('appointment.list.unassigned') }],
   },
   { key: 'status', label: t('appointment.list.columns.status'), priority: 3, cell: 'status', minWidth: '9rem', exportKey: 'status_label' },
 ]);
@@ -123,6 +127,7 @@ const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
     :error="error"
     :addable="canAdd"
     :labels="{ add: $t('appointment.toolbar.add'), loadError: $t('appointment.list.loadError'), retry: $t('appointment.retry') }"
+    :route-query="routeQuery"
     @update:search="search = $event"
     @action="emit('action', $event)"
     @add="emit('add')"

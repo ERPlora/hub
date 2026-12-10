@@ -1,7 +1,9 @@
-// What the Kitchen specs share: the three sizes their screens are captured at, and the capture at each of them.
+// What the Kitchen specs share: the three sizes their screens are captured at, the capture at each of them, and the
+// removal of the tickets a spec made.
 import type { Page } from '@playwright/test';
 
 import { capture as captureScreen } from './captures';
+import { psql } from './psql';
 
 export const SIZES = [
   { label: '390', width: 390, height: 844 },
@@ -27,4 +29,16 @@ export async function capture(page: Page, flow: string, ready: () => Promise<voi
     await captureScreen(page, `APP-KITCHEN-${flow}-${size.label}`);
   }
   await page.setViewportSize({ width: 1440, height: 900 });
+}
+
+/** Removes the tickets whose label starts with `label`, with their dishes and their log. */
+export function cleanTickets(label: string): void {
+  const tickets = `select id from kitchen_ticket where label like '${label}%'`;
+  psql(
+    [
+      `delete from kitchen_logentry where ticket_id in (${tickets})`,
+      `delete from kitchen_ticketitem where ticket_id in (${tickets})`,
+      `delete from kitchen_ticket where label like '${label}%'`,
+    ].join('; '),
+  );
 }

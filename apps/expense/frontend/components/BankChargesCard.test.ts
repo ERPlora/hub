@@ -33,7 +33,7 @@ describe('BankChargesCard', () => {
     expect([s.card().props('label'), s.card().props('value'), s.card().props('note')]).toEqual([
       'Charges without invoice', '3', '€176.89 in total',
     ]);
-    expect(s.card().props('to')).toEqual({ path: '/expense/bank', query: { status: 'missing', ...DATES } });
+    expect(s.card().props('to')).toEqual({ path: '/expense/bank', query: DATES });
     expect(s.card().props('status')).toBeUndefined();
   });
 

@@ -164,6 +164,7 @@ def detail(expense: Expense) -> dict:
     lines = list(expense.tax_lines.all())
     return {
         **{field.attname: getattr(expense, field.attname) for field in Expense._meta.concrete_fields},
+        "title": expense.title,
         "registry": expense.registry,
         "base": sum(line.base for line in lines),
         "vat": sum(line.tax for line in lines),

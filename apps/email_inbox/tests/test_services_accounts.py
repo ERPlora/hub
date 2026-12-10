@@ -197,6 +197,7 @@ def test_an_address_already_connected_whatever_its_case(fake_mail, mailbox, owne
     with translation.override("es"), pytest.raises(OperationError) as twice:
         connect(fake_mail, as_person(owner, "hub_owner", language="es"), address="Citas@Salon.example")
     assert (twice.value.code, twice.value.status) == ("email_inbox.account_exists", 409)
+    assert twice.value.fields == {"address": str(twice.value)}
     assert twice.value.message == "Esta cuenta ya está conectada."
     assert Account.objects.count() == 1
 

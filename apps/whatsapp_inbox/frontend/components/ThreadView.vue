@@ -340,7 +340,7 @@ watch(
   max-width: min(38rem, 85%);
   padding: 0.45rem 0.7rem;
   border-radius: 12px;
-  background: var(--ep-surface-2, var(--ion-color-step-50, rgba(0, 0, 0, 0.04)));
+  background: var(--ep-surface-muted);
   display: flex;
   flex-direction: column;
   gap: 0.15rem;

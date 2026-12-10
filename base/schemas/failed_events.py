@@ -34,6 +34,8 @@ class FailedEventOut(Schema):
     source_app_name: str
     target_app: str
     target_app_name: str
+    #: From which app to which, in the person's words («From Sales & POS to Invoicing»).
+    route: str
     attempts: int
     occurred_at: dt.datetime
     #: The start of the last error, as the app said it (it may carry a customer's data: who runs the business only).

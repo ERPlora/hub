@@ -160,7 +160,7 @@ def _heading(data: ListExportIn, now: dt.datetime, language: str) -> list[str]:
 
 class _Cells:
     """A row of the list as the cells of the table's columns: an amount in its currency, a moment on the business's
-    clock, a value of a closed list in the table's words."""
+    clock, a value of a closed list in the table's words, and an empty one too when the table has words for it."""
 
     def __init__(self, ctx: OperationContext, op: Operation, columns: list[ListColumnIn]) -> None:
         self.columns = columns
@@ -175,10 +175,8 @@ class _Cells:
 
     def _cell(self, values: dict, column: ListColumnIn, currency: str) -> list_files.Cell:
         value = _reached(values, column.key)
-        if value is None:
-            return None
         said = column.options.get(_option_key(value))
-        if said is not None:
+        if value is None or said is not None:
             return said
         if column.key in self.money and isinstance(value, int) and not isinstance(value, bool):
             return Money(value, currency)
@@ -207,7 +205,9 @@ def _reached(values: dict, key: str) -> Any:
 
 
 def _option_key(value: Any) -> str:
-    """A value as the table names its options: ``true``/``false`` for a yes or no, else its text."""
+    """A value as the table names its options: ``true``/``false`` for a yes or no, nothing for none, else its text."""
+    if value is None:
+        return ""
     if isinstance(value, bool):
         return "true" if value else "false"
     return str(value)

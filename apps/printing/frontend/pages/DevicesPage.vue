@@ -188,6 +188,7 @@ function onAction({ actionId, row }: { actionId: string; row: DeviceOut }): void
           :entity-label="{ one: $t('printing.devices.entity.one'), many: $t('printing.devices.entity.many') }"
           :labels="{ add: $t('printing.devices.add'), loading: $t('printing.devices.loading'), retry: $t('printing.live.retry') }"
           :columns="columns"
+          route-query
           @add="setUp"
           @action="onAction"
           @retry="list.refresh()"

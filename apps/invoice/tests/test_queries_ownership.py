@@ -27,6 +27,9 @@ pytestmark = HUB_DB
 
 CARD = [{"method": "card"}]
 NOT_FOUND = "invoice.not_found"
+#: The VeriFactu receipt the invoice's screen asks for apart from the invoice itself.
+RECEIPT = "/verifactu/records/by_invoice"
+UNKNOWN = "01a25eca-0000-7000-8000-000000000000"
 SALE_NOT_FOUND = "sale.sale_not_found"
 LINE = {"description": "Course", "quantity": "1", "unit_price": 10000, "tax_rate": "21"}
 RECIPIENT = {"customer_name": "Talleres Pérez SL", "customer_tax_id": "B12345674", "customer_address": "Calle Luna 3"}
@@ -129,6 +132,28 @@ class TestAnEmployeeReachesOnlyTheirOwnInvoices:
         assert get(ana, "/invoice/invoices/document", invoice_id=own["id"]).json()["number"] == own["number"]
         assert get(ana, "/invoice/invoices/pdf", invoice_id=own["id"]).json()["filename"] == f"{own['number']}.pdf"
         assert reaches_the_printer(post(ana, "/invoice/invoices/print", {"invoice_id": own["id"]}))
+
+    def test_nor_its_verifactu_receipt_which_answers_as_for_an_unknown_one(self, people, invoices):
+        # The receipt would tell that the invoice exists, and its number, date and amount (its link to the AEAT).
+        ana = people["ana"][1]
+        for theirs in (invoices["bea"]["manual"], invoices["bea"]["ticket"]):
+            assert missing(get(ana, RECEIPT, invoice_id=theirs["id"]))
+        assert missing(get(ana, RECEIPT, invoice_id=UNKNOWN))
+        for own in (invoices["ana"]["manual"], invoices["ana"]["ticket"]):
+            assert get(ana, RECEIPT, invoice_id=own["id"]).json()["record"]["invoice_number"] == own["number"]
+
+    def test_whoever_may_read_a_sale_reads_the_receipt_of_its_document_not_of_an_invoice_by_hand(self, people, invoices):
+        # As the print of an online payment does: the sale is nobody's and the till reads every sale, not every invoice.
+        all_sales = dataclasses.replace(
+            ctx_for("hub_employee", actor=people["ana"][0]),
+            permissions=ctx_for("hub_employee").permissions | {"sale.view_all_sales"},
+        )
+        ticket = invoices["bea"]["ticket"]
+        receipt = run("verifactu.record.by_invoice", {"invoice_id": ticket["id"]}, all_sales)
+        assert receipt.record.invoice_number == ticket["number"]
+        with pytest.raises(NotFound) as by_hand:
+            run("verifactu.record.by_invoice", {"invoice_id": invoices["bea"]["manual"]["id"]}, all_sales)
+        assert by_hand.value.code == NOT_FOUND
 
     def test_nor_the_invoice_of_someone_elses_sale(self, people, invoices):
         ana = people["ana"][1]
@@ -256,6 +281,8 @@ class TestWhoSeesEveryone:
         assert get(marta, "/invoice/invoices/detail", invoice_id=invoices["bea"]["manual"]["id"]).status_code == 200
         assert reaches_the_printer(post(marta, "/invoice/invoices/print", {"invoice_id": invoices["bea"]["ticket"]["id"]}))
         assert ticket_of(marta, invoices["bea"]["sale"])["id"] == invoices["bea"]["ticket"]["id"]
+        theirs = invoices["bea"]["manual"]
+        assert get(marta, RECEIPT, invoice_id=theirs["id"]).json()["record"]["invoice_number"] == theirs["number"]
 
     def test_the_owner_the_administrator_and_the_manager_hold_it_the_employee_does_not(self):
         configs = all_live_app_configs()
@@ -267,7 +294,11 @@ class TestWhoSeesEveryone:
 
     def test_a_caller_that_is_not_a_person_reaches_every_invoice(self, invoices):
         # An API key, an automation or the platform has nothing of its own: its permission opens the invoices.
-        page = run("invoice.invoice.list", {}, ctx_for("hub_employee", actor="flow:7"))
+        automation = ctx_for("hub_employee", actor="flow:7")
+        page = run("invoice.invoice.list", {}, automation)
         assert {row.number for row in page.rows} == {
             invoices[name][kind]["number"] for name in ("ana", "bea") for kind in ("ticket", "manual")
         }
+        theirs = invoices["bea"]["manual"]
+        receipt = run("verifactu.record.by_invoice", {"invoice_id": theirs["id"]}, automation)
+        assert receipt.record.invoice_number == theirs["number"]

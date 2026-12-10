@@ -63,6 +63,8 @@ export interface BookingRow {
   services: LineOut[];
   service_names: string;
   start: string;
+  /** Its time apart, on the business’s clock (`HH:MM:SS`). */
+  time: string;
   end: string;
   duration_minutes: number;
   status: BookingStatus;

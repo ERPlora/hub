@@ -17,8 +17,9 @@ from live.errors import NotFound
 from live.operations import operation
 
 from apps.printing.models import PrintJob
+from apps.printing.queries.words import job_detail
 from apps.printing.schemas.fields import Page
-from apps.printing.schemas.jobs import JobDetailOut, JobListIn, JobOut, JobRefIn
+from apps.printing.schemas.jobs import JobListIn, JobOut, JobRefIn
 from base.ordering import list_order
 from base.queries.people import actor_name
 from base.text_search import contains_text
@@ -77,6 +78,7 @@ def job_row(job: PrintJob, now: dt.datetime | None = None) -> dict:
         "kind": job.kind,
         "document_type": job.document_type,
         "reference": job.reference,
+        "label": job_label(job),
         "format": job.format,
         "usage": job.usage,
         "printer_id": job.printer_id,
@@ -91,6 +93,7 @@ def job_row(job: PrintJob, now: dt.datetime | None = None) -> dict:
         "cancellable": cancellable(job, now),
         "device": job.device,
         "last_error": job.last_error,
+        "detail": job_detail(job, stale=is_stale(job, now)),
         "source_app": job.source_app,
         "created_at": job.created_at,
         "created_by": job.created_by,
@@ -161,11 +164,10 @@ def list_jobs(ctx: OperationContext, params: JobListIn) -> dict:
     return {"rows": [job_row(job, now) for job in page], "total": total, "limit": params.limit, "offset": params.offset}
 
 
-def job_label(job: PrintJob, language: str) -> str:
-    """How the queue titles ``job`` in ``language``: its document and its number («Receipt T-000123»), or what it is
-    when it has none («Open the drawer»), as the Jobs screen's ``jobTitle``."""
-    with translation.override(language):
-        what = str(job.get_document_type_display() if job.kind == PrintJob.Kind.DOCUMENT else job.get_kind_display())
+def job_label(job: PrintJob) -> str:
+    """How the queue titles ``job`` in the reader's language: its document and its number («Receipt T-000123»), or what
+    it is when it has none («Open the drawer»), as the Jobs screen's ``jobTitle``."""
+    what = str(job.get_document_type_display() if job.kind == PrintJob.Kind.DOCUMENT else job.get_kind_display())
     return f"{what} {job.reference}" if job.reference else what
 
 
@@ -174,7 +176,7 @@ def job_label(job: PrintJob, language: str) -> str:
     kind="query",
     permission="printing.view_settings",
     input=JobRefIn,
-    output=JobDetailOut,
+    output=JobOut,
     expose_api=True,
     ai={
         "asks": {
@@ -193,5 +195,5 @@ def job_label(job: PrintJob, language: str) -> str:
     },
 )
 def get_job(ctx: OperationContext, params: JobRefIn) -> dict:
-    job = find_job(params.job_id, params.reference)
-    return {**job_row(job), "label": job_label(job, ctx.language)}
+    with translation.override(ctx.language):
+        return job_row(find_job(params.job_id, params.reference))

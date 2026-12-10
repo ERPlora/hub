@@ -308,7 +308,7 @@ function removeVat(index: number): void {
   .expense-form__vat-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 8px;
-    border: 1px solid var(--ep-border-color);
+    border: 1px solid var(--ep-border);
     border-radius: var(--ep-radius-md);
   }
 }

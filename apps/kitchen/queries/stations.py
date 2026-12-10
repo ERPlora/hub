@@ -6,6 +6,7 @@ from collections import defaultdict
 from uuid import UUID
 
 from django.db.models import Count, Q
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
@@ -18,7 +19,7 @@ from apps.kitchen.queries.scope import ALL, find_scope, find_station
 from apps.kitchen.queries.state import in_flight_views
 from apps.kitchen.schemas.fields import StationRefIn
 from apps.kitchen.schemas.routing import RoutingListIn, RoutingPage
-from apps.kitchen.schemas.stations import StationListIn, StationOut, StationPage
+from apps.kitchen.schemas.stations import StationListIn, StationOut, StationPage, StationScopeIn, StationScopeOut
 from base.text_search import contains_text
 
 
@@ -125,6 +126,30 @@ def get_station(ctx: OperationContext, params: StationRefIn) -> dict:
         + CategoryRoute.objects.filter(station=station, category__is_deleted=False).count()
     )
     return station_row(station, in_progress_by_station(current_settings()).get(station.id, 0), routes)
+
+
+#: How the board's filter says the dishes with no station and every station.
+NO_STATION = _("No station")
+ALL_STATIONS = _("All stations")
+
+
+@operation(
+    "kitchen.station.scope",
+    kind="query",
+    permission="kitchen.view_ticket",
+    input=StationScopeIn,
+    output=StationScopeOut,
+    ai=INTERNAL,
+)
+def get_station_scope(ctx: OperationContext, params: StationScopeIn) -> dict:
+    """The station the dishes of a write are limited to, said in one text (its id, its name or «none»), found as the
+    write finds it, for the assistant's card and its check (``schemas.A_SCOPE_SAID``): no tool and no route."""
+    scope = find_scope(params.station)
+    if scope is ALL:
+        return {"id": None, "name": str(ALL_STATIONS)}
+    if scope is None:
+        return {"id": None, "name": str(NO_STATION)}
+    return {"id": scope, "name": find_station(scope, None).name}
 
 
 #: What each column of the routing sorts by, names in any case; a descending sort reads the ascending one backwards.

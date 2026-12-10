@@ -154,12 +154,12 @@ function choose(path: string): void {
   font-size: 0.78rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-picker__label {
   flex: 1 1 auto;
 }
 .flow-picker__none {
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 </style>

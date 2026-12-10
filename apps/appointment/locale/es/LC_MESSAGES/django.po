@@ -745,3 +745,17 @@ msgstr "Solo este"
 
 msgid "This and the following ones"
 msgstr "Este y los siguientes"
+
+#: queries/series.py
+msgctxt "series"
+msgid "No end"
+msgstr "Sin fin"
+
+#: queries/series.py
+#, python-format
+msgctxt "series"
+msgid "After %(n)s appointment"
+msgid_plural "After %(n)s appointments"
+msgstr[0] "Tras %(n)s cita"
+msgstr[1] "Tras %(n)s citas"
+msgstr[2] "Tras %(n)s citas"

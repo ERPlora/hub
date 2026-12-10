@@ -14,6 +14,7 @@ import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { clearPick, pickDay } from './date-time-fields';
+import { openNewPayment } from './form-windows';
 import { rowAction } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 
@@ -177,7 +178,7 @@ test('PAYMENT-F01: «New method» creates an Active method that «New payment» 
     // From now on «New payment» offers it.
     await page.goto(`${A}/payment/payments`);
     await waitForList(page, 'payment-payments');
-    await shown(page).locator('[data-testid=payment-payments-add]').click();
+    await openNewPayment(page);
     await page.locator('[data-testid=payment-form-method]').click();
     await expect(page.locator('ion-popover').getByText(bank, { exact: true })).toBeVisible();
   } finally {
@@ -194,8 +195,7 @@ test('PAYMENT-F02: «New payment» records a Draft with its reference; a bad IBA
     const bank = await method(context);
     const supplier = named('Proveedor');
     await waitForList(page, 'payment-payments');
-    await shown(page).locator('[data-testid=payment-payments-add]').click();
-    const form = page.locator('ion-modal[data-testid=payment-form]');
+    const form = await openNewPayment(page);
     await expect(page.locator('[data-testid=payment-form-date] input')).not.toHaveValue('');
     await choose(page, 'payment-form-method', bank.name);
     await page.locator('[data-testid=payment-form-amount] input').fill('1,250.50');
@@ -412,7 +412,7 @@ test('PAYMENT-F08: a row opens «Editing method — {name}» with the whole acco
     await expect(rowOf(page, 'payment-methods', bank.id)).toContainText('Deactivated');
     await page.goto(`${A}/payment/payments`);
     await waitForList(page, 'payment-payments');
-    await shown(page).locator('[data-testid=payment-payments-add]').click();
+    await openNewPayment(page);
     await expect(page.locator('[data-testid=payment-form-method] ion-select-option', { hasText: renamed })).toHaveCount(0);
     await page.locator('[data-testid=payment-form-cancel]').click();
     await page.goto(`${A}/payment/methods`);

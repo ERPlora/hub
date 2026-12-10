@@ -161,7 +161,7 @@ def _book(
     codes = {refusal.code for refusal in refusals}
     if len(codes) == 1 and not codes & TAKEN:
         raise refusals[0]
-    raise Conflict(str(TIME_TAKEN), code="online_booking.time_taken")
+    raise Conflict(str(TIME_TAKEN), code="online_booking.time_taken", fields={"start": str(TIME_TAKEN)})
 
 
 @operation(

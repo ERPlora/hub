@@ -28,7 +28,7 @@ describe('ExpenseList: «Download»', () => {
     expect(offeredListTools(s.wrapper)).toEqual(['download']);
     const request = await downloadList(s.wrapper, 'xlsx');
     expect(s.exportList).toHaveBeenCalledWith(request);
-    expect(request.columns.map((column) => column.key)).toEqual(['supplier_name', 'registry', 'number', 'issue_date', 'base', 'vat', 'total', 'status', 'paid']);
+    expect(request.columns.map((column) => column.key)).toEqual(['title', 'registry', 'number', 'issue_date', 'base', 'vat', 'total', 'status', 'paid']);
     expect(request.columns.find((column) => column.key === 'status')?.options).toEqual({ reading: 'Reading', to_review: 'To review', confirmed: 'Confirmed' });
   });
 
@@ -39,7 +39,7 @@ describe('ExpenseList: «Download»', () => {
     const field = () => ((s.table().props() as { filterFields: DataTableFilterField[] }).filterFields).find((one) => one.key === 'supplier_id');
     const lookup = field() as { load: (query: string) => Promise<unknown> };
     await lookup.load('iber');
-    s.table().vm.$emit('filtersChange', { supplier_id: 's1' });
+    await s.router.replace({ query: { supplier_id: 's1' } });
     await flush();
     expect(field()).toMatchObject({ selected: { value: 's1', label: 'Iberdrola' } });
   });

@@ -35,7 +35,11 @@ nombran las pantallas, nunca por su identificador: la comanda como titula el tab
 tipo) y su número corto («Comanda: Mesa 4 · #0012»), los platos uno a uno por su nombre («Platos: Hamburguesa, Tortilla»), la estación por su nombre («Estación: Plancha»), el producto y
 la categoría por su nombre, la cuenta del TPV por su título («Cuenta: Terraza 2») y cada línea de la ronda por su
 plato; el tipo de comanda y su prioridad, con sus palabras («Para llevar», «Urgente»). Lo que quien pregunta no puede
-ver, o lo que ya no existe, no sale.
+ver, o lo que ya no existe, no sale. Una comanda o una estación dichas con palabras se buscan como las buscará la
+acción, y la tarjeta enseña la que encuentra, entera («Comanda: Barra a mano · #0023» cuando se dijo «Barra»;
+«Estación: Barra y cafés» cuando se dijo «barra»). Si lo dicho vale para varias o para ninguna, no sale ninguna
+tarjeta: el asistente oye cuáles encajan, o que no existe, y pregunta cuál. El «sí» vale solo para la que enseñó la
+tarjeta: si antes de confirmar otra encaja mejor con lo dicho, no se toca nada y sale la tarjeta nueva.
 
 ## Referencia adoptada
 
@@ -178,7 +182,10 @@ Menú **Cocina → Estaciones**. Tabla: Estación (con su color), Destino («Pan
 pantalla», «Solo papel»), Impresora (la función —«Cocina», «Barra»— y, si se eligió, la impresora
 concreta), En curso (platos por hacer de esa estación) y Activa («Sí»/«No»); buscador «Buscar
 estación…». «Añadir estación» abre el panel con Nombre («p. ej. Plancha»), Color, Destino, Función de
-impresora, Impresora «(opcional)» y Activa. Por fila: «Editar» (también tocando la fila), «Enrutar» (el
+impresora, Impresora («La impresora de su función» o una de las impresoras activas de Impresión; la que la
+estación ya tenía y Impresión no tiene sale como «<nombre> (no está en Impresión)») y Activa. Sin impresoras
+para elegir, debajo de Impresora sale «Añade una impresora en Impresión para elegirla.», y si no se han podido
+leer, «No se han podido cargar las impresoras. Cierra y vuelve a abrir la ventana.». Por fila: «Editar» (también tocando la fila), «Enrutar» (el
 panel del enrutado con esa estación elegida) y «Eliminar», que pregunta «¿Eliminar «<nombre>»?». Debajo, el panel «Enrutado producto/categoría → estación»: la lista de lo que va a cada
 estación (su nombre, si es Producto o Categoría, y la estación) con «Quitar» por fila, y «Enrutar» abre el
 panel para elegir la estación y un producto o una categoría del catálogo («Guardar enrutado»). Vacía:
@@ -276,8 +283,9 @@ Pantalla: Estaciones
 Pasos:
 1. Pulsa «Añadir estación»: se abre el panel.
 2. Escribe el nombre («p. ej. Plancha») y elige el color, el destino («Pantalla y papel», «Solo
-   pantalla», «Solo papel»), la función de impresora («Cocina» o «Barra») y, si quieres, una impresora
-   concreta por su nombre.
+   pantalla», «Solo papel»), la función de impresora («Cocina» o «Barra») y la impresora: «La impresora
+   de su función» o una de las impresoras activas de tique de Impresión (las desactivadas y la de folio A4
+   no salen).
 3. Pulsa «Crear estación»: el panel se cierra y la estación sale en la tabla, «Activa: Sí», «En
    curso: 0».
 Entra: lo que escribe quien la crea.
@@ -287,7 +295,12 @@ asistente, al crearla dice que aún no le llega nada y se ofrece a enrutarle los
 Si falla: el rechazo sale dentro del panel; el motivo de un campo, debajo de él, y se quita en cuanto se
 corrige ese campo, aunque otro diga lo mismo. Un nombre que ya tiene otra estación viva se rechaza
 («Ya hay una estación con ese nombre. Elige otro nombre.»); el de una eliminada vuelve a estar libre.
-Quien no puede gestionar estaciones no ve el botón.
+Una impresora que el negocio no tiene (escrita por la API o pedida al asistente) se rechaza bajo su campo,
+con las que hay: «Impresión no tiene ninguna impresora activa llamada «Kitchen». Elige una de estas: Barra,
+Cocina 2; o déjalo vacío para imprimir en la impresora de su función.» (sin ninguna, «Impresión no tiene
+ninguna impresora activa para elegir. Déjalo vacío o añade antes la impresora en Impresión.»); al asistente,
+antes de enseñar su tarjeta. Con Impresión apagada no hay impresoras que elegir ni nada que comprobar: la
+estación guarda la impresora que se le da. Quien no puede gestionar estaciones no ve el botón.
 Implicados: KITCHEN-F02, KITCHEN-F03, KITCHEN-F04, KITCHEN-F08, PRINTING-F04
 
 ### KITCHEN-F02 Editar, renombrar o desactivar una estación
@@ -304,7 +317,9 @@ después busquen la estación de su categoría y, si no hay, salgan «Sin estaci
 de estación ni de destino; el nombre y el color que pinta la pantalla sí son los vivos.
 Si falla: dentro del formulario, cada motivo bajo su campo hasta que se corrige ese campo, aunque otro
 diga lo mismo. Un nombre repetido se rechaza; guardar una estación que otro
-dispositivo acaba de eliminar dice que ya no existe.
+dispositivo acaba de eliminar dice que ya no existe. Una impresora que el negocio no tiene se rechaza como al
+crearla, con las que hay; cambiar otra cosa de una estación cuya impresora ya no está en Impresión la guarda sin
+tocar su impresora.
 Implicados: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10, PRINTING-F04
 
 ### KITCHEN-F03 Eliminar una estación
@@ -889,6 +904,7 @@ Implicados: SALE-F20, SALE-F40, SALE-F41, INVENTORY-F35, KITCHEN-F05, KITCHEN-F0
 | Las comandas nuevas de las últimas 24 horas para el aviso del dispositivo, también las aún no guardadas | ver comandas | F05, F16 | `kitchen.ticket.notices` |
 | Las estaciones, con lo que tienen en curso | ver comandas | F01–F03 | `kitchen.station.list` |
 | Una estación por su id o su nombre: lo que lee la tarjeta del asistente para nombrarla (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F02, F03, F04 | `kitchen.station.get` |
+| La estación de los platos dicha en un solo texto (su id, su nombre o «none»): lo que lee la tarjeta del asistente al marcar o recuperar platos, «Sin estación» para los que no tienen (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F11, F12 | `kitchen.station.scope` |
 | Un plato de una comanda por su id, guardada o recién enviada: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F11, F12 | `kitchen.item.get` |
 | El enrutado de productos y categorías | ver comandas | F04 | `kitchen.routing.list` |
 | Los ajustes (los de fábrica si nunca se guardaron) | ver comandas | F26 | `kitchen.settings.get` |
@@ -960,7 +976,12 @@ consultas con los avisos de Ventas (`sale.order.*`), también el del cambio de t
 - **Inventario** (requisito): los productos y las categorías del enrutado (claves ajenas) y sus
   listas para elegirlos (`inventory.product.list`, `inventory.category.list`).
 - **Impresión** (opcional): `printing.job.create` por nombre, con el documento `kitchen_order`
-  («Contrato con la plataforma» de Impresión). Antes de cada hoja sin impresora concreta pregunta con
+  («Contrato con la plataforma» de Impresión). Las impresoras que una estación puede nombrar son las de
+  `printing.printer.list` (`is_active: true`) sin las de folio A4 (`kind: system`), leídas como la plataforma
+  (quien gestiona estaciones puede no ver los ajustes de Impresión) por la lectura `kitchen.station.printers`,
+  que también comprueba la impresora de `kitchen.station.create` y `kitchen.station.update` antes de la
+  tarjeta del asistente. Al cargar una copia (BASE-F35), una estación conserva su impresora si el negocio la
+  tiene y, si no, queda con la de su función: las impresoras no viajan. Antes de cada hoja sin impresora concreta pregunta con
   `printing.printer.list` (`usage`, `is_active: true`, `limit: 1`) si hay una impresora activa de su
   función; si no la hay, no pide la hoja. Sin Impresión (`UnknownOperation`, `app_inactive`) o sin esa
   impresora no sale papel y no es un error; otro rechazo se dice en la pantalla y no deshace la acción.
@@ -1119,6 +1140,17 @@ que no tiene ningún papel: solo el sistema (`*`).
   lecturas nuevas son internas (`ai=INTERNAL`, sin ruta ni consulta viva: el modelo lee las estaciones en su lista
   y los platos con su comanda) y tienen su nombre en el catálogo de Automatizaciones. En el navegador,
   `tests/e2e/kitchen-assistant-card.spec.ts` (la tarjeta en español e inglés, en tres tamaños), que borra lo suyo.
+  Dichos con palabras, el `ticket` de `TicketRefIn` y la `station` de `StationRefIn` y `RoutingSetIn` llevan la misma
+  marca leída por esas palabras (`A_TICKET_SAID`, `A_STATION_SAID`); la `station` de `item.bump` e `item.recall`, un
+  solo texto con su id, su nombre o «none», la lee `kitchen.station.scope` (`A_SCOPE_SAID`), que dice «Sin estación»
+  para «none». Las trece escrituras que los toman declaran `check` con esas mismas lecturas, `kitchen.ticket.get`,
+  `kitchen.station.get` o, al marcar y recuperar platos, `kitchen.ticket.get` y después `kitchen.station.scope`
+  (`CHECKED` de `tests/test_apps.py`): antes de la tarjeta, el turno busca la comanda o la estación como lo hará la
+  escritura, un nombre que encaja con varias o con ninguna vuelve al modelo (`kitchen.ticket_ambiguous`,
+  `kitchen.station_not_found`…) y la huella de la tarjeta lleva el id encontrado, así que el «sí» vale solo para ella
+  (hub#3355, `tests/test_assistant_said_records.py`). El producto y la categoría de `routing.set` y `routing.clear` y
+  el plato de `ticket.create` dichos por su nombre aún salen como se dijeron: están en la lista
+  `base/tests/assistant_said_as_said_known.json` de la prueba de la clase (hub#3364).
 - **Zona horaria**: la del hub (`base.business.business_zone`): día del número y horas del Historial.
 - **Millares**: los importes agrupan los millares también con cuatro cifras («1.234,56 €»; `formatMoney` de
   `@erplora/ui/components`, con `useGrouping: 'always'`, porque el CLDR del español espera a cinco: hub#655).

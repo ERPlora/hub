@@ -26,6 +26,8 @@ export interface RecurringOut {
   start_date: string;
   end_date: string | null;
   max_occurrences: number | null;
+  /** When it ends, in words: after so many appointments, its last day or never. */
+  ends: string;
   is_active: boolean;
   split_from_id: string | null;
   created_at: string;

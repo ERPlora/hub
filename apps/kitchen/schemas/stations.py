@@ -13,6 +13,7 @@ from apps.kitchen.schemas.fields import (
     PageIn,
     PrinterUsage,
     StationRefIn,
+    StationScope,
     StationSort,
     _text,
 )
@@ -63,7 +64,8 @@ class StationIn(In):
     )
     printer_name: _text(100) = Field(
         "",
-        description="A given printer of Printing by its name; empty: the function's.",
+        description="One of the business's printers, by its name as Printing lists it; empty: the active printer "
+        "of its function.",
     )
     sort_order: int = Field(0, ge=0, le=10_000, description="Its place in the lists.")
     is_active: bool = Field(True, description="Switched on: it gets only the products and categories routed to it.")
@@ -79,7 +81,31 @@ class StationPatchIn(StationRefIn):
     )
     printer_usage: PrinterUsage | None = Field(None, description="kitchen or bar.")
     printer_name: _text(100) | None = Field(
-        None, description="A given printer by its name; empty: the function's."
+        None,
+        description="One of the business's printers, by its name as Printing lists it; empty: the active printer "
+        "of its function.",
     )
     sort_order: int | None = Field(None, ge=0, le=10_000, description="Its place.")
     is_active: bool | None = Field(None, description="Switched on: it gets only the products and categories routed to it.")
+
+
+class StationPrintersIn(In):
+    printer_name: _text(100) | None = Field(
+        None, description="A printer to check by its name: refused when the business has no such printer to offer."
+    )
+
+
+class StationPrintersOut(Schema):
+    names: list[str] = Field(
+        description="The printers a station may name: the active ones of Printing that print receipt paper, A to Z. "
+        "None while Printing is off."
+    )
+
+
+class StationScopeIn(In):
+    station: StationScope
+
+
+class StationScopeOut(Schema):
+    id: UUID | None = Field(description="The station's id; none for every station or for the dishes with no station.")
+    name: str = Field(description="The station's name, «No station» or «All stations».")

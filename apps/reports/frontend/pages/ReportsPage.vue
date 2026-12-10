@@ -135,6 +135,7 @@ const columns = computed<DataTableColumn<ReportRowOut>[]>(() => [
     label: t('reports.list.columns.calculated'),
     priority: 4,
     format: (_, row) => (row.calculated_at ? moment(row.calculated_at) : t('reports.list.neverCalculated')),
+    exportOptions: [{ value: '', label: t('reports.list.neverCalculated') }],
   },
 ]);
 
@@ -193,6 +194,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
       :actions="actions"
       :labels="{ add: $t('reports.new'), loadError: $t('reports.loadError'), retry: $t('reports.retry') }"
       :columns="columns"
+      route-query
       @page-change="list.goToPage"
       @load-more="list.loadMore"
       @page-size-change="list.setPageSize"

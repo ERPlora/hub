@@ -171,7 +171,7 @@ function zoomBy(step: number): void {
   gap: 2px;
   min-height: 52px;
   padding: 4px 8px;
-  border-bottom: 1px solid var(--ep-border-color);
+  border-bottom: 1px solid var(--ep-border);
   background: var(--ion-card-background);
 }
 .expense-document__toolbar ion-button {

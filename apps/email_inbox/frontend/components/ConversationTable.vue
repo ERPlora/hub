@@ -84,7 +84,14 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
   ...(props.showAccount
     ? [{ key: 'account_address', label: t('email_inbox.inbox.columns.account'), priority: 6, cell: 'account', format: (v: unknown) => localPart(String(v)) }]
     : []),
-  { key: 'assigned_to_name', label: t('email_inbox.inbox.columns.assigned'), priority: 5, cell: 'assignee', format: (v) => String(v || t('email_inbox.inbox.unassigned')) },
+  {
+    key: 'assigned_to_name',
+    label: t('email_inbox.inbox.columns.assigned'),
+    priority: 5,
+    cell: 'assignee',
+    format: (v) => String(v || t('email_inbox.inbox.unassigned')),
+    exportOptions: [{ value: '', label: t('email_inbox.inbox.unassigned') }],
+  },
   {
     key: 'status',
     label: t('email_inbox.inbox.columns.status'),
@@ -135,6 +142,7 @@ function chooseOrder(value: unknown): void {
     :actions="actions"
     :columns="columns"
     :primary-action="primaryAction"
+    route-query
     @update:search="(value: string) => emit('update:search', value)"
     @filters-change="(applied: DataTableFilters) => emit('filtersChange', applied)"
     @page-change="(page: number) => emit('pageChange', page)"

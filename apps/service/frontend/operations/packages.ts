@@ -62,6 +62,8 @@ export interface PackageOut {
   discount_type: DiscountType;
   discount_percent_bp: number;
   discount_amount: number;
+  /** Its discount in words («10%», «€5.00»); empty for none. */
+  discount: string;
   fixed_price: number | null;
   validity_days: number | null;
   max_uses: number | null;

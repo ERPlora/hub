@@ -15,8 +15,6 @@ export type { Money };
 export { useBusinessMoney } from '../../../../base/frontend/lib/money';
 export { formatQuantity } from '@erplora/ui/components';
 
-type Translate = (key: string, named?: Record<string, unknown>) => string;
-
 /** The decimals of every currency of a list (the server takes no other), and of an amount while the currency is
  *  unknown. */
 const LIST_DECIMALS = 2;
@@ -64,14 +62,6 @@ export function formatDate(value: string | null | undefined, locale: string): st
     days.set(locale, found);
   }
   return found.format(new Date(Date.UTC(year, month - 1, day)));
-}
-
-/** «Always», «From …», «Until …» or «… – …» of a list or a rule. */
-export function validityLabel(from: string | null, until: string | null, t: Translate, locale: string): string {
-  if (from && until) return t('pricing.validity.between', { from: formatDate(from, locale), until: formatDate(until, locale) });
-  if (from) return t('pricing.validity.from', { from: formatDate(from, locale) });
-  if (until) return t('pricing.validity.until', { until: formatDate(until, locale) });
-  return t('pricing.validity.always');
 }
 
 /** What a decimal field holds, with a comma or a point, as the server reads it («0,5» → «0.5»);

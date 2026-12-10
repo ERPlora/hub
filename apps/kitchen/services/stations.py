@@ -10,6 +10,7 @@ from live.outbox import record_event
 
 from apps.kitchen import events
 from apps.kitchen.models.stations import Station
+from apps.kitchen.queries.station_printers import station_printer
 from apps.kitchen.queries.reads import current_settings
 from apps.kitchen.queries.routing import category_routes, product_routes
 from apps.kitchen.queries.scope import STATION_NOT_FOUND, find_station
@@ -47,7 +48,7 @@ def _name_free(name: str, but=None) -> None:
     if but is not None:
         taken = taken.exclude(pk=but.pk)
     if taken.exists():
-        raise Conflict(str(STATION_NAME_TAKEN), code="kitchen.station_name_taken")
+        raise _name_taken()
 
 
 def _save_station(station: Station, **save) -> None:
@@ -55,9 +56,11 @@ def _save_station(station: Station, **save) -> None:
         with atomic():
             station.save(**save)
     except IntegrityError:
-        raise Conflict(
-            str(STATION_NAME_TAKEN), code="kitchen.station_name_taken"
-        ) from None
+        raise _name_taken() from None
+
+
+def _name_taken() -> Conflict:
+    return Conflict(str(STATION_NAME_TAKEN), code="kitchen.station_name_taken", fields={"name": str(STATION_NAME_TAKEN)})
 
 
 @operation(
@@ -80,16 +83,20 @@ def _save_station(station: Station, **save) -> None:
             ),
         },
         "description": "Create a kitchen station (grill, bar, desserts) with its colour, whether it goes to the "
-        "screen, to paper or both, and its printer (the kitchen or bar function, or a printer by its name). A new "
-        "station gets nothing until products or categories are routed to it: whatever has no route goes to no "
-        "station. So after creating one, say that nothing goes to it yet and offer to route the products or "
-        "categories it should get.",
+        "screen, to paper or both, and its printer: the kitchen or bar function prints it on the active printer of "
+        "that function; printer_name only for one of the business's printers, by its name as Printing lists it "
+        "(«the kitchen printer» is the function: leave printer_name empty). A new station gets nothing until "
+        "products or categories are routed to it: whatever has no route goes to no station. So after creating one, "
+        "say that nothing goes to it yet and offer to route the products or categories it should get.",
         "risk": "normal",
+        # A printer the business does not have is refused before the card, with the ones it has.
+        "check": "kitchen.station.printers",
     },
 )
 def create_station(ctx: OperationContext, data: StationIn) -> dict:
     _name_free(data.name)
-    station = Station(**data.model_dump(), created_by=actor(ctx), updated_by=actor(ctx))
+    fields = data.model_dump() | {"printer_name": station_printer(ctx, data.printer_name)}
+    station = Station(**fields, created_by=actor(ctx), updated_by=actor(ctx))
     _save_station(station)
     record_event(ctx, events.STATION_CREATED, {"station_id": str(station.id)})
     return _station_out(station)
@@ -113,9 +120,11 @@ def create_station(ctx: OperationContext, data: StationIn) -> dict:
                 "cambia el nombre de la estación de postres",
             ),
         },
-        "description": "Change a station, named by its id or its name: its name, colour, destination, printer, "
-        "position, or switch it off (new dishes then go by their category, or to no station).",
+        "description": "Change a station, named by its id or its name: its name, colour, destination, printer "
+        "(printer_name, one of the business's printers by its name as Printing lists it, or empty for the printer of "
+        "its function), position, or switch it off (new dishes then go by their category, or to no station).",
         "risk": "normal",
+        "check": ("kitchen.station.get", "kitchen.station.printers"),
     },
 )
 def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
@@ -126,6 +135,8 @@ def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
     changes = {name: value for name, value in changes.items() if value is not None}
     if "name" in changes:
         _name_free(changes["name"], but=station)
+    if "printer_name" in changes:
+        changes["printer_name"] = station_printer(ctx, changes["printer_name"])
     for name, value in changes.items():
         setattr(station, name, value)
     station.updated_by = actor(ctx)
@@ -155,6 +166,7 @@ def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
         "description": "Delete a station (it leaves the lists; the tickets already sent keep its name). Refused while "
         "products or categories are routed to it or it has dishes to cook.",
         "risk": "high",
+        "check": "kitchen.station.get",
     },
 )
 def delete_station(ctx: OperationContext, data: StationRefIn) -> dict:

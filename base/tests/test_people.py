@@ -128,6 +128,9 @@ class TestWhoIsInTheBusiness:
         assert row(answer, "saas:1")["ways"] == {"account": True, "pin": False, "badge": False}
         assert row(answer, "saas:3")["ways"] == {"account": True, "pin": True, "badge": False}
         assert row(answer, "saas:4")["ways"] == {"account": True, "pin": False, "badge": True}
+        assert [row(answer, f"saas:{one}")["access"] for one in (1, 3, 4)] == ["Account", "Account + PIN", "Account + Badge"]
+        with_badge("saas:3", "CARD-0003")
+        assert row(people(client), "saas:3")["access"] == "Account + PIN + Badge"
 
     def test_who_the_photo_names_and_has_not_entered_yet_is_listed_too(self, client, olga):
         photo(members=[
@@ -336,6 +339,7 @@ class TestABadge:
         client.force_login(adam)
         response = post(client, "/people/badge", {"person": "saas:3", "badge": "card-0004"})
         assert (response.status_code, code(response)) == (409, "base.badge_taken")
+        assert list(response.json()["error"]["fields"]) == ["badge"]
         assert Credential.objects.filter(username="saas:3").exclude(badge_digest="").count() == 0
 
     def test_trying_cards_is_braked_and_then_says_nothing_about_them(self, client, adam, eva, mario):

@@ -143,6 +143,7 @@ function onSort(next: { sort: string; dir: SortDir }): void {
       :search-placeholder="$t('customer.fields.search')"
       :labels="{ add: $t('customer.common.add'), loadError: $t('customer.fields.loadError'), retry: $t('customer.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="list.goToPage"
       @load-more="list.loadMore"
       @page-size-change="list.setPageSize"

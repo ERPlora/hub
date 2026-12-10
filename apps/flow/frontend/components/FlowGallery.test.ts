@@ -169,6 +169,69 @@ describe('Gallery', () => {
     expect(m.wrapper.emitted('created')).toBeUndefined();
   });
 
+  // hub#3431: a double tap on «Use this one» made two automations. Each tap sent its own request: the second one came
+  // before Ionic painted the button off, or once the first was answered and before its editor opened.
+  describe('«Use this one» makes one automation per tap on purpose', () => {
+    it('a second tap while it is being made does nothing: one request, one editor, and the button waits meanwhile', async () => {
+      let answer: (response: Response) => void = () => undefined;
+      const m = await setup();
+      m.net.onApi(() => new Promise<Response>((resolve) => (answer = resolve)));
+      await click(m.find('flow-card-open-welcome').element);
+      const use = m.find('flow-card-use-welcome').element;
+      // Two taps in a row, before Vue or Ionic paint anything in between.
+      use.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+      use.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+      await settle();
+      expect(m.sent().filter((call) => call.path === '/api/flow/flows')).toHaveLength(1);
+      expect((use as unknown as { disabled?: boolean }).disabled).toBe(true);
+      expect(use.querySelector('ion-spinner')).not.toBeNull();
+      // Another card opened meanwhile waits too, without the spinner of the one being made.
+      await click(m.find('flow-card-open-noShow').element);
+      expect((m.find('flow-card-use-noShow').element as unknown as { disabled?: boolean }).disabled).toBe(true);
+      expect(m.find('flow-card-use-noShow').element.querySelector('ion-spinner')).toBeNull();
+      answer(Response.json(CREATED, { status: 201 }));
+      await settle();
+      expect(m.sent().filter((call) => call.path === '/api/flow/flows')).toHaveLength(1);
+      expect(m.wrapper.emitted('created')).toEqual([[CREATED]]);
+    });
+
+    it('once made, a tap before its editor opens does nothing; back on the gallery, a tap makes a second one', async () => {
+      const m = await setup();
+      await click(m.find('flow-card-open-welcome').element);
+      await click(m.find('flow-card-use-welcome').element);
+      await settle();
+      await click(m.find('flow-card-use-welcome').element);
+      await settle();
+      expect(m.sent().filter((call) => call.path === '/api/flow/flows')).toHaveLength(1);
+      expect(m.wrapper.emitted('created')).toHaveLength(1);
+      expect((m.find('flow-card-use-welcome').element as unknown as { disabled?: boolean }).disabled).toBe(true);
+
+      // The page opens its editor (what AutomationsPage does with `created`), and the person comes back.
+      await m.router.push('/flow/automations/f9?tab=permissions');
+      await settle();
+      expect((m.find('flow-card-use-welcome').element as unknown as { disabled?: boolean }).disabled).toBe(true);
+      await m.router.push('/flow/automations');
+      await settle();
+      expect((m.find('flow-card-use-welcome').element as unknown as { disabled?: boolean }).disabled).toBe(false);
+      expect(m.find('flow-card-use-welcome').element.querySelector('ion-spinner')).toBeNull();
+      await click(m.find('flow-card-use-welcome').element);
+      await settle();
+      expect(m.sent().filter((call) => call.path === '/api/flow/flows')).toHaveLength(2);
+      expect(m.wrapper.emitted('created')).toHaveLength(2);
+    });
+
+    it('after a refusal, the next tap tries again', async () => {
+      const m = await setup({}, [500, { error: { code: 'internal', message: 'Something went wrong.' } }]);
+      await click(m.find('flow-card-open-welcome').element);
+      await click(m.find('flow-card-use-welcome').element);
+      await settle();
+      expect(m.find('flow-card-error-welcome').exists()).toBe(true);
+      await click(m.find('flow-card-use-welcome').element);
+      await settle();
+      expect(m.sent().filter((call) => call.path === '/api/flow/flows')).toHaveLength(2);
+    });
+  });
+
   it('«Comes with …» sits under its own cards, before what is hidden (FLOW-F33)', async () => {
     const m = await setup({ catalog: catalog(['customer.customer.created']) });
     const shelf = m.wrapper.findComponent(RecipeShelf);

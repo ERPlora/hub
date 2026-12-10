@@ -222,6 +222,17 @@ def born_series_values(code: str, year: int) -> dict:
     raise NotFound(str(SERIES_NOT_FOUND), code="invoice.series_not_found")
 
 
+def numbering_in(year: int) -> list[InvoiceSeries]:
+    """The series each code numbers with in ``year``: its own of that year, or the one it will be born from on its
+    first use (the latest earlier year's, or a factory one with its code as prefix)."""
+    latest = {
+        series.code: series
+        for series in InvoiceSeries.objects.filter(year__lte=year).order_by("code", "-year").distinct("code")
+    }
+    factory = (InvoiceSeries(code=code, prefix=code, year=year) for code in FACTORY_TYPES if code not in latest)
+    return [*latest.values(), *factory]
+
+
 def next_number_of(code: str, year: int) -> str:
     """The number the next document of the series ``code`` of ``year`` will carry, WITHOUT taking it nor creating
     the series: one not born yet starts at 1, written as it will be born."""

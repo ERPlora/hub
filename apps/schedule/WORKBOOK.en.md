@@ -218,7 +218,7 @@ like a business without hours.
 Involved: none
 
 ### SCHEDULE-F02 Set a day's hours
-<!-- from WORKBOOK.md sha256:973a199da7fa -->
+<!-- from WORKBOOK.md sha256:c7583ddbf403 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Hours
@@ -236,8 +236,9 @@ Out: the day's intervals, which **replace** the previous ones (they do not pile 
 If it fails: under the intervals and without saving anything: "An open day needs at least one opening
 interval.", "An interval cannot open and close at the same time; 00:00–00:00 is open 24 hours.", "Two
 intervals overlap (or one runs past midnight into another); adjust the times so they do not clash.", "At
-most 12 intervals a day.". A half-filled line is not sent: "Enter opening and closing times, or mark it as
-closed".
+most 12 intervals a day.". The reason goes as soon as a time of the intervals changes or a line is added or
+removed, without tapping "Save day" again, and comes back if the next try is refused too. A half-filled line is
+not sent: "Enter opening and closing times, or mark it as closed".
 Involved: Appointments and Reservations (they read the hours on the next booking)
 
 ### SCHEDULE-F03 Confirm the default week

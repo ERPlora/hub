@@ -37,7 +37,7 @@
       "connect": "Conectar una cuenta"
     },
     "inbox": {
-      "search": "Buscar contacto, asunto o texto…",
+      "search": "Buscar contacto o texto…",
       "order": {
         "label": "Orden",
         "newest": "Más recientes primero",

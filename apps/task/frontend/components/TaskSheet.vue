@@ -14,11 +14,9 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
-  IonInput,
   IonModal,
   IonSelect,
   IonSelectOption,
-  IonTextarea,
   IonTitle,
   IonToolbar,
 } from '@ionic/vue';
@@ -30,6 +28,7 @@ import { useLocale, useT } from '../composables/useT';
 import { dueTone, formatDay, formatMoment, isClosed, PRIORITY_TONE, STATUS_TONE } from '../lib/format';
 import { searchMembers } from '../lib/pickers';
 import type { TaskStatus } from '../operations';
+import ComposeBox from './ComposeBox.vue';
 import TaskFormModal from './TaskFormModal.vue';
 
 const STATUSES: readonly TaskStatus[] = ['todo', 'in_progress', 'blocked', 'done', 'cancelled'];
@@ -100,8 +99,10 @@ watch(open, (isOpen) => {
   newComment.value = '';
 });
 
-/** Runs a command of the sheet; `accepted` runs as soon as the hub says yes. */
+/** Runs a command of the sheet; `accepted` runs as soon as the hub says yes. A second tap while one is on its way does
+ *  nothing: Ionic paints a disabled button a frame late, and Enter in a box never sees the button at all. */
 async function act(command: { run: (input: never) => Promise<unknown>; error: { value: ApiError | null } }, input: unknown, accepted?: () => void) {
+  if (busy.value) return;
   actionError.value = null;
   try {
     await command.run(input as never);
@@ -169,7 +170,6 @@ const dueLabel = computed(() => {
   return tone === 'none' ? undefined : t(tone === 'overdue' ? 'task.due.overdue' : 'task.due.today');
 });
 const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.value.due_date, task.value.status, zone.value)}` : ''));
-const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 </script>
 
 <template>
@@ -191,7 +191,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
           </ion-button>
         </ion-buttons>
         <ion-title data-testid="task-sheet-title">
-          {{ task ? `${task.number} — ${task.title}` : t('task.loading') }}
+          <span>{{ task ? `${task.number} — ${task.title}` : t('task.loading') }}</span>
         </ion-title>
         <ion-buttons slot="end">
           <ion-button
@@ -399,28 +399,18 @@ const text = (value: unknown): string => (value === null || value === undefined 
         >
           {{ t('task.sheet.emptySubtasks') }}
         </p>
-        <div class="task-sheet__compose">
-          <ion-input
-            data-testid="task-sheet-new-subtask"
-            :value="newSubtask"
-            :label="t('task.actions.addSubtask')"
-            :placeholder="t('task.sheet.newSubtask')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
-            :maxlength="255"
-            @ion-input="newSubtask = text($event.detail.value)"
-            @keyup.enter="addSub"
-          />
-          <ion-button
-            data-testid="task-sheet-add-subtask"
-            size="small"
-            :disabled="busy || !canChange || !newSubtask.trim()"
-            @click="addSub"
-          >
-            {{ t('task.actions.addSubtask') }}
-          </ion-button>
-        </div>
+        <ComposeBox
+          v-model="newSubtask"
+          class="task-sheet__compose"
+          testid="task-sheet-new-subtask"
+          button-testid="task-sheet-add-subtask"
+          :label="t('task.actions.addSubtask')"
+          :placeholder="t('task.sheet.newSubtask')"
+          :maxlength="255"
+          :disabled="busy || !canChange"
+          :pending="createSubtask.pending.value"
+          @add="addSub"
+        />
 
         <h4 data-testid="task-sheet-comments-heading">
           {{ t('task.sheet.comments', { count: comments.data.value?.total ?? task.comment_count }) }}
@@ -443,29 +433,19 @@ const text = (value: unknown): string => (value === null || value === undefined 
         >
           {{ t('task.sheet.emptyComments') }}
         </p>
-        <div class="task-sheet__compose">
-          <ion-textarea
-            data-testid="task-sheet-new-comment"
-            :value="newComment"
-            :label="t('task.actions.comment')"
-            :placeholder="t('task.sheet.addComment')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
-            auto-grow
-            :rows="1"
-            :maxlength="5000"
-            @ion-input="newComment = text($event.detail.value)"
-          />
-          <ion-button
-            data-testid="task-sheet-add-comment"
-            size="small"
-            :disabled="busy || !canChange || !newComment.trim()"
-            @click="addNewComment"
-          >
-            {{ t('task.actions.comment') }}
-          </ion-button>
-        </div>
+        <ComposeBox
+          v-model="newComment"
+          class="task-sheet__compose"
+          testid="task-sheet-new-comment"
+          button-testid="task-sheet-add-comment"
+          :label="t('task.actions.comment')"
+          :placeholder="t('task.sheet.addComment')"
+          :maxlength="5000"
+          multiline
+          :disabled="busy || !canChange"
+          :pending="addComment.pending.value"
+          @add="addNewComment"
+        />
       </template>
     </ion-content>
     <TaskFormModal
@@ -557,8 +537,8 @@ const text = (value: unknown): string => (value === null || value === undefined 
   align-items: flex-end;
   margin-top: 8px;
 }
-.task-sheet__compose ion-input,
-.task-sheet__compose ion-textarea {
+.task-sheet__compose :deep(ion-input),
+.task-sheet__compose :deep(ion-textarea) {
   flex: 1;
 }
 h4 {

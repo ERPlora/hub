@@ -11,14 +11,14 @@
 import { Combo, type ComboOption } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonInput, IonReorder, IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
 import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { catalogOptions } from '../lib/catalogOptions';
 import { fieldOptions } from '../lib/choices';
 import { type DataChoice, delayParts, type DelayUnit, NOTIFY_OPERATION, secondsOf } from '../lib/document';
-import { actionLabel, describeClause, describeStep, fieldLabel, type FlowWords, inWords, pathLabel } from '../lib/phrasing';
+import { actionLabel, describeClause, describeDelay, describeStep, fieldLabel, type FlowWords, inWords, pathLabel } from '../lib/phrasing';
 import { entryName, offeredFields, paramsWith } from '../lib/twins';
 import type { CatalogOut, FieldOut } from '../operations/catalog';
 import type { Condition, Step } from '../operations/document';
@@ -57,12 +57,13 @@ const UNITS: readonly DelayUnit[] = ['minutes', 'hours', 'days'];
 const id = computed(() => props.step.id);
 const error = (field: string): string | undefined => props.errors[`steps.${props.index}.${field}`];
 
-// ── Waits ──
-const delay = computed(() => (props.step.kind === 'delay' ? delayParts(props.step.seconds) : { amount: 1, unit: 'hours' as DelayUnit }));
+// ── Waits: in the unit the person chose, as a 0 (which the server refuses) is whole in every unit ──
+const chosenUnit = ref<DelayUnit>();
+const delay = computed(() => (props.step.kind === 'delay' ? delayParts(props.step.seconds, chosenUnit.value) : { amount: 1, unit: 'hours' as DelayUnit }));
 
-function setDelay(amount: number, unit: DelayUnit): void {
-  if (props.step.kind !== 'delay') return;
-  emit('update:step', { ...props.step, seconds: secondsOf(Math.max(1, amount || 1), unit) });
+function setDelay(amount: number, chosen: DelayUnit): void {
+  chosenUnit.value = chosen;
+  if (props.step.kind === 'delay') emit('update:step', { ...props.step, seconds: secondsOf(amount, chosen) });
 }
 
 // ── Conditions ──
@@ -156,7 +157,7 @@ function fieldProps(field: FieldOut) {
 const event = useTriggerEvent();
 /** What its lines are said with: the `input.*` of a condition are the data of the event the automation starts on. */
 const words = computed<FlowWords>(() => ({ steps: props.steps, catalog: props.catalog, p: phrasing.value, event: event.value }));
-const title = computed(() => describeStep(props.step, words.value));
+const title = computed(() => (props.step.kind === 'delay' ? describeDelay(props.step.seconds, phrasing.value, chosenUnit.value) : describeStep(props.step, words.value)));
 /** What a closed «Ask the assistant» asks, beneath its kind (hub#2850): open, its form says it whole. */
 const prompt = computed(() => (props.step.kind === 'assistant' && !props.open ? inWords(props.step.prompt, (path) => pathLabel(path, words.value), phrasing.value) : ''));
 /** «Send a message» (FLOW-F31): the narrow send has its own form, not the list of actions. */

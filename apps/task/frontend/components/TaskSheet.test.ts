@@ -227,6 +227,82 @@ describe('TaskSheet', () => {
 });
 
 
+describe('TaskSheet: one subtask or comment per tap, however fast the second one comes (hub#3440)', () => {
+  /** Every API call from now on waits until the test answers it: `reply` answers the last one held. */
+  function holdAnswers(s: Awaited<ReturnType<typeof setup>>) {
+    const held: Array<(response: Response) => void> = [];
+    s.net.onApi(() => new Promise<Response>((resolve) => held.push(resolve)));
+    return { reply: (status: number, body: unknown) => held.shift()?.(Response.json(body, { status })) };
+  }
+  const tap = (el: Element) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+  const enter = (el: Element) => el.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }));
+  const spinnerIn = (s: Awaited<ReturnType<typeof setup>>, id: string) => s.el(id).querySelector('ion-spinner');
+
+  it('«Add subtask» tapped twice in a row adds one, and waits with a spinner meanwhile; tapped again later, it adds another', async () => {
+    const s = await setup();
+    const { reply } = holdAnswers(s);
+    const created = () => s.sent().filter((call) => call.path === '/api/task/tasks');
+    await ionValue(s.el('task-sheet-new-subtask'), 'Buy bleach', 'ionInput');
+    // Two taps before Vue or Ionic paint anything in between, then Enter twice in the box.
+    tap(s.el('task-sheet-add-subtask'));
+    tap(s.el('task-sheet-add-subtask'));
+    enter(s.el('task-sheet-new-subtask'));
+    enter(s.el('task-sheet-new-subtask'));
+    await settle();
+    expect(created()).toHaveLength(1);
+    expect(s.el('task-sheet-add-subtask').disabled).toBe(true);
+    expect(spinnerIn(s, 'task-sheet-add-subtask')).not.toBeNull();
+    expect(spinnerIn(s, 'task-sheet-add-comment')).toBeNull();
+
+    reply(201, SUB);
+    await settle();
+    expect(s.el('task-sheet-new-subtask').value).toBe('');
+    expect(spinnerIn(s, 'task-sheet-add-subtask')).toBeNull();
+
+    await ionValue(s.el('task-sheet-new-subtask'), 'Buy bleach', 'ionInput');
+    await click(s.el('task-sheet-add-subtask'));
+    expect(created().map((call) => call.body)).toEqual([
+      { title: 'Buy bleach', parent_id: 't1' },
+      { title: 'Buy bleach', parent_id: 't1' },
+    ]);
+  });
+
+  it('«Comment» tapped twice in a row sends one, and waits with a spinner meanwhile; tapped again later, it sends another', async () => {
+    const s = await setup();
+    const { reply } = holdAnswers(s);
+    const sentComments = () => s.sent().filter((call) => call.path === '/api/task/comments');
+    await ionValue(s.el('task-sheet-new-comment'), 'Finished', 'ionInput');
+    tap(s.el('task-sheet-add-comment'));
+    tap(s.el('task-sheet-add-comment'));
+    await settle();
+    expect(sentComments()).toHaveLength(1);
+    expect(s.el('task-sheet-add-comment').disabled).toBe(true);
+    expect(spinnerIn(s, 'task-sheet-add-comment')).not.toBeNull();
+    expect(spinnerIn(s, 'task-sheet-add-subtask')).toBeNull();
+
+    reply(201, { id: 'c3' });
+    await settle();
+    expect(s.el('task-sheet-new-comment').value).toBe('');
+    expect(spinnerIn(s, 'task-sheet-add-comment')).toBeNull();
+
+    await ionValue(s.el('task-sheet-new-comment'), 'Finished', 'ionInput');
+    await click(s.el('task-sheet-add-comment'));
+    expect(sentComments().map((call) => call.body)).toEqual([
+      { task_id: 't1', text: 'Finished' },
+      { task_id: 't1', text: 'Finished' },
+    ]);
+  });
+
+  it('a comment longer than one line is sent with «Comment», never with Enter', async () => {
+    const s = await setup();
+    s.answer(201, { id: 'c3' });
+    await ionValue(s.el('task-sheet-new-comment'), 'First line', 'ionInput');
+    enter(s.el('task-sheet-new-comment'));
+    await settle();
+    expect(s.sent().filter((call) => call.path === '/api/task/comments')).toHaveLength(0);
+  });
+});
+
 describe('TaskSheet: unsaved changes ask before closing (hub#1046, hub#1233, BASE-F05)', () => {
   it('a half-written comment: Back, «Close», Escape and a tap outside ask «Discard changes?»; «Keep editing» keeps it', async () => {
     const s = await setup();

@@ -35,8 +35,11 @@ describe('HttpStepPanel', () => {
     expect(s.emitted().at(-1)).toMatchObject({ body: '{{input.note}}' });
     await ionValue(s.find('flow-http-timeout-s1').element, '25', 'ionInput');
     expect(s.emitted().at(-1)).toMatchObject({ timeout: 25 });
+    // Out of 1 to 30 it is kept as typed, and the server refuses it next to the field (hub#3442).
     await ionValue(s.find('flow-http-timeout-s1').element, '90', 'ionInput');
-    expect(s.emitted().at(-1)).toMatchObject({ timeout: 30 });
+    expect(s.emitted().at(-1)).toMatchObject({ timeout: 90 });
+    await ionValue(s.find('flow-http-timeout-s1').element, '0', 'ionInput');
+    expect(s.emitted().at(-1)).toMatchObject({ timeout: 0 });
   });
 
   it('adds, fills and removes headers; a secret alone is inserted as text', async () => {

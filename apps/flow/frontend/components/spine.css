@@ -12,7 +12,7 @@
   top: 0;
   bottom: -0.1rem;
   width: 2px;
-  background: var(--ep-border-soft, rgba(0, 0, 0, 0.12));
+  background: var(--ep-border);
 }
 .flow-node::after {
   content: '';
@@ -29,7 +29,7 @@
   background: var(--ion-color-primary);
 }
 .flow-card {
-  background: var(--ep-surface, var(--ion-card-background, #fff));
+  background: var(--ion-card-background);
   border: 1px solid var(--ep-border, var(--ion-border-color, #d7d5cc));
   border-radius: 14px;
   margin: 0.35rem 0;
@@ -63,7 +63,7 @@
   font-size: 0.72rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-card__title {
   font-weight: 600;
@@ -74,7 +74,7 @@
   flex-direction: column;
   gap: 0.65rem;
   padding: 0.7rem;
-  border-top: 1px solid var(--ep-border-soft, rgba(0, 0, 0, 0.08));
+  border-top: 1px solid var(--ep-border);
   background: var(--ep-surface-muted, rgba(0, 0, 0, 0.02));
 }
 .flow-card__field {
@@ -88,7 +88,7 @@
 }
 .flow-card__hint {
   font-size: 0.78rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-card__excerpt {
   display: -webkit-box;
@@ -117,7 +117,7 @@
   cursor: pointer;
 }
 .flow-icon-btn:hover {
-  background: var(--ep-hover, rgba(0, 0, 0, 0.06));
+  background: color-mix(in oklab, var(--ion-text-color) 6%, transparent);
 }
 .flow-handle {
   display: inline-flex;
@@ -125,7 +125,7 @@
   justify-content: center;
   min-width: 2.2rem;
   min-height: 2.6rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
   cursor: grab;
 }
 /* A guard is a chip that narrows the spine. */
@@ -136,7 +136,7 @@
   width: calc(100% - 1.5rem);
   margin: 0.15rem 0 0.15rem 0.75rem;
   box-sizing: border-box;
-  background: var(--ep-surface-2, rgba(0, 0, 0, 0.04));
+  background: var(--ep-surface-muted);
   border: 1px dashed var(--ep-border, #d7d5cc);
   border-radius: 999px;
 }
@@ -149,7 +149,7 @@
   display: flex;
   align-items: center;
   gap: 0.2rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
   font-size: 0.88rem;
   font-style: italic;
 }
@@ -165,5 +165,5 @@
   margin: 0.3rem 0;
   border: 1px solid var(--ep-border, #d7d5cc);
   border-radius: 10px;
-  background: var(--ep-surface, #fff);
+  background: var(--ion-card-background);
 }

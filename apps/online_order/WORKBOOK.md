@@ -538,7 +538,8 @@ Si falla: no se guarda nada y el encargo se queda en el móvil para enviarlo otr
 para recoger, con «A esa hora no se entrega: elige una hora dentro del horario de hoy.» en lugar del de recoger; falta
 la dirección o el código postal (lo dice el campo); el código postal no es de ninguna zona («No llevamos pedidos a ese
 código postal.»); los platos no llegan al pedido mínimo de su zona; el negocio ha apagado los encargos a domicilio
-mientras encargaba («Este negocio no acepta encargos a domicilio ahora»).
+mientras encargaba («Este negocio no acepta encargos a domicilio ahora»). El motivo de un campo se quita en cuanto
+se corrige ese campo, y cerrar la hoja para añadir algo y volver a abrirla no lo trae de vuelta.
 Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F13, ONLINE_ORDER-F15, ONLINE_ORDER-F16,
 SCHEDULE-F10, CUSTOMER-F01
 

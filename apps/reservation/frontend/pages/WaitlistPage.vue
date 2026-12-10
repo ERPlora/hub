@@ -69,7 +69,7 @@ const blocked = computed(() => blockingError(error.value));
 
 const guestOf = (row: { guest_name: string }): string => row.guest_name || t('reservation.erasedCustomer');
 const columns = computed<DataTableColumn<WaitlistOut>[]>(() => [
-  { key: 'guest_name', label: t('reservation.waitlist.columns.guest'), sortable: true, cell: 'guest', format: (_, row) => guestOf(row), filter: { type: 'text' } },
+  { key: 'guest_name', label: t('reservation.waitlist.columns.guest'), sortable: true, cell: 'guest', format: (_, row) => guestOf(row), exportOptions: [{ value: '', label: t('reservation.erasedCustomer') }], filter: { type: 'text' } },
   {
     key: 'date',
     label: t('reservation.waitlist.columns.date'),
@@ -259,6 +259,7 @@ async function confirmRemove(): Promise<void> {
       :search-placeholder="$t(seesContact ? 'reservation.waitlist.search' : 'reservation.searchGuest')"
       :labels="{ add: $t('reservation.waitlist.add'), loadError: $t('reservation.waitlist.loadError'), retry: $t('reservation.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

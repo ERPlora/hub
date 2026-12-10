@@ -132,6 +132,7 @@ class CartListIn(PageIn):
 
 class CartOut(Schema):
     id: UUID = Field(description="The cart's id.")
+    title: str = Field(description="How its list names it: its customer's email, else its session code.")
     session_token: str = Field(description="Its session code.")
     customer_email: str = Field(description="Its customer's email; may be empty.")
     customer_name: str = Field(description="Its customer's name; may be empty.")

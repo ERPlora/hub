@@ -7,7 +7,7 @@ dishes out among **stations** (grill, bar, desserts…), lets each station mark 
 pass **serve** them, and keeps a **history** of what was done.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:bcdbe1774799 -->
+<!-- from WORKBOOK.md sha256:08ba37d9f262 -->
 
 - The kitchen or floor **employee** (cook, waiter): marks dishes ready, recalls them, serves, marks a
   round rush and sends rounds from the till. Only changes states.
@@ -25,7 +25,11 @@ screens name it, never by its identifier: the ticket as the board titles its car
 its short number ("Ticket: Table 4 · #0012"), the dishes one by one by their name ("Dishes: Hamburguesa, Tortilla"), the station by its name ("Station: Plancha"), the product and the
 category by their name, the till's check by its title ("Check: Terraza 2") and each line of the round by its dish; the
 ticket type and its priority, in their words ("Takeaway", "Rush"). What whoever asks may not see, or what no longer
-exists, does not show.
+exists, does not show. A ticket or a station said in words is looked up as the action will look it up, and the card
+shows the one it finds, in full ("Ticket: Barra a mano · #0023" when "Barra" was said; "Station: Barra y cafés" when
+"barra" was said). If what was said fits several or none, no card comes up: the assistant hears which ones fit, or
+that it does not exist, and asks which one. The "yes" counts only for the one the card showed: if, before confirming,
+another fits better what was said, nothing is touched and the new card comes up.
 
 ## Adopted reference
 <!-- from WORKBOOK.md sha256:8cf070913be7 -->
@@ -175,12 +179,15 @@ products to it. Below, the routing says which products and categories go to each
 shows under "No station" and prints on the kitchen printer.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:5d9f9ece0057 -->
+<!-- from WORKBOOK.md sha256:600fb570f91a -->
 Menu **Kitchen → Stations**. Table: Station (with its colour), Destination ("Screen and paper", "Screen
 only", "Paper only"), Printer (the function —"Kitchen", "Bar"— and, if one was chosen, the specific
 printer), In progress (dishes to cook at that station) and Active ("Yes"/"No"); search box "Search
 station…". "Add station" opens the panel with Name ("e.g. Grill"), Colour, Destination, Printer function,
-Printer "(optional)" and Active. Per row: "Edit" (also by tapping the row), "Route" (the routing panel
+Printer ("Printer of its function" or one of the active printers of Printing; the one the station already had
+and Printing does not have shows as "<name> (not in Printing)") and Active. With no printers to choose,
+"Add a printer in Printing to choose one." shows under Printer, and if they could not be read, "The printers
+could not be loaded. Close and open the window again.". Per row: "Edit" (also by tapping the row), "Route" (the routing panel
 with that station chosen) and "Delete", which asks "Delete «<name>»?". Below, the "Product/category
 routing → station" panel: the list of what goes to each station (its name, whether it is a Product or a
 Category, and the station) with "Remove" per row, and "Route" opens the panel to choose the station and a product or a
@@ -277,15 +284,16 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | KITCHEN-F32 | Highlight the customer's allergy on the card and on paper | done |
 
 ### KITCHEN-F01 Create a station
-<!-- from WORKBOOK.md sha256:97eb1cb4e9b4 -->
+<!-- from WORKBOOK.md sha256:01761eb69682 -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
 Steps:
 1. Press "Add station": the panel opens.
 2. Write the name ("e.g. Grill") and choose the colour, the destination ("Screen and paper", "Screen
-   only", "Paper only"), the printer function ("Kitchen" or "Bar") and, if you want, a specific printer by
-   its name.
+   only", "Paper only"), the printer function ("Kitchen" or "Bar") and the printer: "Printer of its
+   function" or one of the active receipt printers of Printing (the switched-off ones and the A4 one do not
+   show).
 3. Press "Create station": the panel closes and the station shows in the table, "Active: Yes", "In
    progress: 0".
 In: what whoever creates it writes.
@@ -297,11 +305,16 @@ If it fails: the rejection shows inside the panel; the reason of a field, under 
 as that field is corrected, even if another one says the same. A name that another live station
 already has is rejected
 ("There is already a station with that name. Choose a different name."); the name of a deleted one is free
-again. Whoever cannot manage stations does not see the button.
+again. A printer the business does not have (written through the API or asked of the assistant) is rejected
+under its field, with the ones it has: "Printing has no active printer called “Kitchen”. Choose one of these:
+Barra, Cocina 2; or leave it empty to print on the printer of its function." (with none, "Printing has no
+active printer to choose. Leave it empty, or add the printer in Printing first."); to the assistant, before
+showing its card. With Printing switched off there are no printers to choose and nothing to check: the
+station keeps the printer it is given. Whoever cannot manage stations does not see the button.
 Involved: KITCHEN-F02, KITCHEN-F03, KITCHEN-F04, KITCHEN-F08, PRINTING-F04
 
 ### KITCHEN-F02 Edit, rename or switch off a station
-<!-- from WORKBOOK.md sha256:63e39b0634c8 -->
+<!-- from WORKBOOK.md sha256:6b7bddfebcdd -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
@@ -316,7 +329,9 @@ already sent does not change station or destination; the name and colour the dis
 ones.
 If it fails: inside the form, each reason under its field until that field is corrected, even if another
 one says the same. A repeated name is rejected; saving a station that another device has just
-deleted says it no longer exists.
+deleted says it no longer exists. A printer the business does not have is rejected as when creating it,
+with the ones it has; changing something else of a station whose printer is no longer in Printing saves it without
+touching its printer.
 Involved: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10, PRINTING-F04
 
 ### KITCHEN-F03 Delete a station

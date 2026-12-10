@@ -187,6 +187,15 @@ def test_a_step_that_names_what_is_not_here_is_a_422_by_field(owner_client):
 
 
 @HUB_DB
+@pytest.mark.parametrize("seconds", [0, 59, 30 * 24 * 3600 + 1])
+def test_a_wait_out_of_its_range_is_refused_next_to_it_in_the_words_of_its_field(owner_client, seconds):
+    # The field asks for minutes, hours or days: a refusal in seconds («at least 60») would read as another number.
+    response = post(owner_client, "/flow/flows", {"steps": [{"id": "s1", "kind": "delay", "seconds": seconds}]})
+    assert response.status_code == 422
+    assert response.json()["error"]["fields"] == {"steps.0.delay.seconds": "A wait goes from a minute to 30 days."}
+
+
+@HUB_DB
 def test_try_reads_its_document_as_json_text(owner_client):
     OutboxEvent.objects.create(
         scope_kind="host",

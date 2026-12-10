@@ -47,6 +47,7 @@ const error = computed(() => (list.status.value === 'error' ? t('appointment.lis
     :error="error"
     with-date
     :empty-message="$t('appointment.toConfirm.empty')"
+    route-query="confirm"
     @action="emit('action', $event)"
     @retry="list.refresh()"
   />

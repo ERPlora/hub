@@ -46,12 +46,6 @@ function change(patch: Partial<HttpStep>): void {
   emit('update:step', { ...props.step, ...patch });
 }
 
-function setTimeoutSeconds(text: string | null | undefined): void {
-  const seconds = Math.round(Number(text));
-  if (!Number.isFinite(seconds) || seconds < 1) return;
-  change({ timeout: Math.min(MAX_TIMEOUT, seconds) });
-}
-
 /** Rebuilt from the rows, in their order; a name already used by another row keeps the other one. */
 function setHeaders(rows: readonly (readonly [string, string])[]): void {
   change({ headers: Object.fromEntries(rows) });
@@ -196,7 +190,7 @@ function addHeader(): void {
       mode="md"
       :error-text="error('timeout')"
       :class="{ 'ion-invalid ion-touched': !!error('timeout') }"
-      @ion-input="setTimeoutSeconds($event.detail.value)"
+      @ion-input="change({ timeout: Number($event.detail.value) })"
     />
     <SecretsBox :testid="`flow-http-secrets-${id}`" />
   </div>

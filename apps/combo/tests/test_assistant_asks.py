@@ -26,6 +26,9 @@ from base.tests.test_assistant_asks import english_coverage_test, english_words_
 
 from .conftest import HUB_DB
 
+#: What is asked of a menu whose dish the business has to look up, and what the model searches for then.
+ADD_TO_A_COURSE = "añade merluza a los segundos del menú del día"
+LOOK_UP_PRODUCTS = "buscar productos de inventario por nombre"
 #: The writes of Menus and combos: they need ``combo.manage``, which an employee does not hold, and none of them is one a
 #: manager approves, so an employee's assistant is never offered them (the QA's employee probes of them are refusals).
 WRITES = {
@@ -235,3 +238,31 @@ def test_a_value_of_a_customers_field_takes_no_place_from_the_choices_of_a_menu(
     places = {ask: offered_place(tools, name, ask, language) for ask in shared.asks_of(tools[name])[language]}
 
     assert {ask: place for ask, place in places.items() if place is None or place > TOP - ROOM} == {}
+
+
+@HUB_DB  # the catalogue is of the apps on in the business (base.activation)
+@pytest.mark.parametrize(
+    ("language", "said", "task", "name"),
+    [
+        ("es", ADD_TO_A_COURSE, LOOK_UP_PRODUCTS, "combo.option.create"),
+        ("es", ADD_TO_A_COURSE, LOOK_UP_PRODUCTS, "combo.option.bulk_create"),
+        ("es", "cambia el suplemento de la merluza en el menú del día a 2 €", LOOK_UP_PRODUCTS, "combo.option.update"),
+        ("en", "add hake to the main courses of the set menu", "find inventory products by name", "combo.option.create"),
+        ("en", "change the supplement of the hake in the set menu to 2 €", "find inventory products by name",
+         "combo.option.update"),
+    ],
+)
+def test_a_search_keeps_the_tool_the_request_was_using(catalog_of, language, said, task, name):
+    """The change the model was making needs a product by the name Inventory has for it: looking it up took the change
+    out of the next round, and the model went on choice by choice, with a card for each."""
+    tools = catalog_of(Membership.Role.OWNER, language)
+
+    def offered(searched=(), called=()) -> list[str]:
+        found = assistant.relevance.relevant(tools, [said], language, searched=searched, called=called)
+        return [op.name for op in found]
+
+    assert name in offered()
+    assert name not in offered(searched=[task])  # positive control: the search alone pushes it out
+    after = offered(searched=[task], called=[name])
+    assert name in after
+    assert "inventory.product.list" in after

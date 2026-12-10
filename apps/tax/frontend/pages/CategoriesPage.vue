@@ -15,7 +15,7 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatPercent } from '../lib/format';
-import { categoryDisplayName, chargesNoTax } from '../lib/rules';
+import { chargesNoTax } from '../lib/rules';
 import type { CategoryListIn, CategoryRowOut } from '../operations/categories';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -56,7 +56,6 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
     key: 'display_name',
     label: t('tax.categories.columns.name'),
     sortable: true,
-    format: (_, row) => categoryDisplayName(row),
     filter: { type: 'text', maxlength: 255 },
   },
   { key: 'key', label: t('tax.categories.columns.key'), sortable: true, priority: 4, filter: { type: 'text', maxlength: 80 } },
@@ -65,7 +64,7 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
     label: t('tax.categories.columns.description'),
     sortable: true,
     priority: 5,
-    format: (_, row) => row.display_description.trim() || row.description.trim() || '—',
+    format: (_, row) => row.display_description.trim() || '—',
     filter: { type: 'text', maxlength: 1000 },
   },
   {
@@ -131,6 +130,7 @@ const columns = computed<DataTableColumn<CategoryRowOut>[]>(() => [
       :search-placeholder="$t('tax.categories.search')"
       :labels="{ add: $t('tax.add'), loadError: $t('tax.categories.loadError'), retry: $t('tax.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

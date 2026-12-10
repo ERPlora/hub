@@ -990,9 +990,10 @@ Estado: hecho
 Actor: administrador
 Pantalla: Apps
 Pasos:
-  1. En «Añadir apps», la columna «Viene con» nombra las apps que necesita cada una (por ejemplo, «Ventas / TPV»
-     viene con «Clientes», «Facturación» e «Impuestos», y «Facturación» con «Clientes» e «Impuestos», sin el TPV):
-     quien tiene una tiene también las que trae.
+  1. En «Añadir apps», la columna «Viene con» nombra las apps que necesita cada una, una etiqueta por app (por ejemplo,
+     «Ventas / TPV» viene con «Clientes», «Facturación» e «Impuestos», y «Facturación» con «Clientes» e «Impuestos»,
+     sin el TPV): quien tiene una tiene también las que trae. Si no caben todas, la última dice cuántas faltan («+2») y
+     se leen al pasar por encima; bajo la fila abierta están todas.
   2. Una app de pago que el negocio tiene porque la necesita otra que ha contratado dice en «Precio» «Incluida
      con» y el nombre de esa otra.
   3. Al pulsar «Activar» en una app que necesita otras que están desactivadas, antes pregunta y las nombra:
@@ -1264,7 +1265,8 @@ Pasos:
      el Hub nunca carga (personas, PIN, datos fiscales) sale en «Nunca se carga aquí». Ninguna plantilla del
      catálogo trae VeriFactu, tampoco en España: no sale en la revisión y la carga no la activa, porque ata el negocio
      a la AEAT y la activa el dueño desde Apps.
-  3. Desmarca las apps que no quiera y pulsa «Importar» («Importando…»), o «Elegir otro» para volver.
+  3. Desmarca las apps que no quiera y pulsa «Importar», o «Elegir otro» para volver. Mientras importa, el botón dice
+     «Importando…» con una rueda y otro toque no lo vuelve a cargar.
   4. Al terminar sale el informe. Lo que ya había en el negocio se queda como estaba: no se
      duplica ni se sobrescribe. Si una app de la plantilla aún se está preparando, lo suyo entra solo en
      cuanto queda lista, sin volver ni pulsar nada.
@@ -1325,9 +1327,9 @@ Pasos:
      es el informe de tu última importación de Restaurante (24 nov 2026, 10:30). No todo entró.» o, si aún espera a una
      app que se está preparando, con «Aún se está cargando…» y sin «Reintentar lo que falta», que no hace falta. Cuando
      entra, ese mismo informe dice «Todo ha entrado.», sin saltar al catálogo.
-  2. Si vino de una plantilla, pulsa «Reintentar lo que falta» («Reintentando…»): se vuelve a cargar la misma
-     versión de la plantilla y solo entra lo que faltaba; lo que ya entró no se toca ni se duplica. Sale el
-     informe nuevo.
+  2. Si vino de una plantilla, pulsa «Reintentar lo que falta»: mientras dice «Reintentando…» con una rueda, otro toque
+     no lo vuelve a mandar. Se vuelve a cargar la misma versión de la plantilla y solo entra lo que faltaba; lo que ya
+     entró no se toca ni se duplica. Sale el informe nuevo.
   3. Si vino de un fichero subido a mano, el botón sale apagado con «Esta importación vino de un archivo
      subido a mano, así que no se puede reintentar sola. Vuelve a subir el archivo y elige solo lo que
      falló.»; si esa versión de la plantilla ya no está, con «La versión de la plantilla que usó esta
@@ -1647,8 +1649,9 @@ Pasos:
   1. Llega desde el aviso de los eventos caídos de la campana o pulsando la pestaña «Eventos caídos».
   2. Mientras carga, la tabla lo dice. Cada aviso es una fila, la más reciente primero, por páginas: Cuándo pasó,
      Evento (lo que pasó, en su idioma: «Se cobra una venta»), Apps (de qué app a cuál iba, por ejemplo, de «Ventas /
-     TPV» para «Facturación»; el propio Hub, «ERPlora»), Intentos, Último error y Nombre interno; lo que no cabe
-     espera bajo la fila, que se abre con su flecha. El motivo de un rechazo del negocio (por ejemplo, «Configura el
+     TPV» para «Facturación»; el propio Hub, «ERPlora»), Intentos, Último error (en una línea; uno
+     largo acaba en «…» y se lee entero al pasar por encima, al tocarlo o bajo la fila abierta) y Nombre interno; lo
+     que no cabe espera bajo la fila, que se abre con su flecha. El motivo de un rechazo del negocio (por ejemplo, «Configura el
      emisor…») se lee en su idioma; un fallo inesperado sale tal cual, con el nombre del error.
   3. En la fila, «Reenviar» y «Descartar». El asistente lo nombra igual en su tarjeta al reenviarlo o descartarlo («Se
      cobra una venta»). Arriba, «Reenviar todos». Si la app a la que iba ya no está activa, el evento dice que no se
@@ -2158,7 +2161,8 @@ Si falla: longitud distinta: «El PIN debe tener 4 dígitos.»; los dos no coinc
 coinciden.»; fácil de adivinar: «Ese PIN es demasiado fácil de adivinar: evita dígitos repetidos (1111) y
 secuencias (1234).»; ya lo usa otra persona: «Ese PIN ya lo tiene otra persona activa: elige otro.»; el actual no
 es: «Ese no es tu PIN actual. Escríbelo bien para poder fijar uno nuevo.»; treinta intentos en una hora:
-«Demasiados intentos de cambiar el PIN.» y los minutos que tiene que esperar.
+«Demasiados intentos de cambiar el PIN.» y los minutos que tiene que esperar. El aviso se quita en cuanto se vuelve a
+escribir un PIN.
 Implicados: BASE-F54
 
 ### BASE-F66 Elegir cuántos dígitos tiene el PIN del negocio
@@ -2342,7 +2346,8 @@ archivo pesa más de 25 MB, lo máximo que admite Archivos.», «Los programas (
 podrían dañar a quien los abra.», «No queda espacio para ese archivo: tu plan incluye 5 GB.» o «El archivo no llegó
 entero. Vuelve a subirlo.». Lo subido y lo rechazado salen en un solo aviso: se ve un aviso a la vez y el nuevo cierra
 el anterior, nunca uno encima de otro. Al crear una carpeta, el diálogo sigue abierto con el motivo: «Ese nombre no es
-válido. Usa un nombre sin barras ni puntos sueltos.» o «Ya hay un archivo o una carpeta con ese nombre aquí.». Quien no
+válido. Usa un nombre sin barras ni puntos sueltos.» o «Ya hay un archivo o una carpeta con ese nombre aquí.», que se
+quita en cuanto se escribe otro nombre. Quien no
 administra el negocio no ve los botones y, si lo intenta igual, lee «Solo un administrador puede modificar los
 archivos.».
 Implicados: BASE-F40, BASE-F94
@@ -2402,7 +2407,8 @@ Entra: el archivo o la carpeta y el nombre nuevo, o la carpeta de destino.
 Sale: el cambio, en los archivos del negocio (`base.file.renamed`, `base.file.moved`).
 Si falla: el diálogo sigue abierto con el motivo: «Ya hay un archivo o una carpeta con ese nombre aquí.», «Ya está en
 esa carpeta.», «Una carpeta no se puede mover dentro de sí misma.», «Ese nombre no es válido. Usa un nombre sin barras
-ni puntos sueltos.» o «Ese archivo o carpeta ya no existe. Actualiza la lista.»; al arrastrar, «No se pudo mover:» y el
+ni puntos sueltos.» o «Ese archivo o carpeta ya no existe. Actualiza la lista.»; el motivo de un nombre se quita en
+cuanto se escribe otro, y el de un destino en cuanto se elige otra carpeta; al arrastrar, «No se pudo mover:» y el
 motivo. Quien no administra el negocio no ve «Renombrar» ni «Mover a…» y, si lo intenta igual, lee «Solo un
 administrador puede modificar los archivos.».
 Implicados: BASE-F05
@@ -2532,8 +2538,8 @@ Estado: hecho
 Actor: propietario, administrador, encargado, empleado, gestoría
 Pantalla: Empleados · Personal
 Pasos:
-  1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (con «Tú» en la suya; en
-     una fila, un nombre que no cabe se corta y sale entero al pasar por encima), **Email** (solo para quien ve el
+  1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (sus iniciales y
+     su nombre, con «Tú» debajo en la suya; un nombre que no cabe sigue en otra línea), **Email** (solo para quien ve el
      contacto del equipo: propietario, administrador y encargado), **Rol** (la gestoría, la última), **Acceso** y
      **Estado**.
   2. **Acceso** dice cómo entra: «Cuenta» siempre, y «PIN» y «Placa» si los tiene (por ejemplo, «Cuenta + PIN +
@@ -3760,9 +3766,10 @@ Pasos:
   2. Elige **Excel**, **PDF** o **CSV**. Mientras se prepara, el botón da vueltas y no se puede volver a pulsar.
   3. Baja la lista entera tal como está buscada, filtrada y ordenada, de todas sus páginas y no solo la que se ve, con
      las columnas de la tabla y sus cabeceras en su idioma; un estado o un tipo sale con las palabras de la pantalla
-     («Pagada», no «paid»). Una columna que su permiso le esconde (el coste de un producto) no sale. En Personal, Roles
-     y el registro de eventos, que se buscan en la propia pantalla, el archivo lleva la misma búsqueda y los mismos
-     filtros, en el orden de la lista.
+     («Pagada», no «paid»), y una celda sin dato, con las que pone la pantalla en su lugar («Sin asignar», «Al bote»,
+     «Sin mesa»); donde la pantalla pone «—», sale vacía. Una columna que su permiso le esconde (el coste de un
+     producto) no sale. En Personal, Roles y el registro de eventos, que se buscan en la propia pantalla, el archivo
+     lleva la misma búsqueda y los mismos filtros, en el orden de la lista.
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
   5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; cada filtro dice
@@ -5283,7 +5290,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   catálogo de dueño, encargado, empleado y superusuario no se movió con E017 lo guarda
   `base/tests/test_catalog_unchanged_by_e017.py`), `relevant` (solo las que nombran las palabras, en los `PLACES` = 15 puestos de un turno, y la búsqueda `base.assistant.find_tools` al final, por las
   palabras de la petición que sigue abierta: lo que la persona escribió desde que el modelo pidió su última escritura,
-  con sus respuestas a las preguntas del asistente, y nunca menos de sus dos últimos mensajes; `base.setup.status` y
+  con sus respuestas a las preguntas del asistente, y nunca menos de sus dos últimos mensajes; lo que el modelo encuentra
+  al buscar va justo detrás de `ALWAYS` y nunca saca las herramientas que ya ha llamado en esa petición, que puede tener
+  que llamar otra vez (las últimas, en la mitad de los puestos como mucho y en el orden que tenían, para que la caché
+  del proveedor siga valiendo; `called` de `live.assistant`); `base.setup.status` y
   `base.business.get` siempre; `ranking` lo ordena con las palabras propias del Hub: las de la plataforma, `SYNONYMS`
   («placa», «empleado»), y las que cada app declara en `assistant_synonyms` de su `LiveAppConfig`, con su forma comprobada por `base.E018`; las de `base`, en el suyo, salen de los nombres de las
   apps de la tienda en `en` y `es` (cada uno de los dos de «Ventas / TPV» o «Menús y combos»): el nombre junto a «del
@@ -5402,11 +5412,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   desactivada y las automatizaciones que traen las apps, hub#3394). Lo que se cuenta antes de una escritura va en la
   misma respuesta que su llamada. Lo guarda `tests/test_guardrails_assistant.py` sobre todas las herramientas del Hub,
   sin excepciones (hub#1175 arregló las nueve que quedaban en Control horario, Automatizaciones, Personal y
-  Facturación), y sobre las instrucciones enteras de los turnos que añaden cada texto: una app desactivada (a quien la
-  puede activar, con otra app que comparte su nombre y a quien no puede), una acción que su rol no le deja, las
-  herramientas de la pantalla abierta, la lista de puesta en marcha y la última ronda. Lo citado («…», `código`,
-  nombres con punto), lo negado, preguntar cuál de varios y ofrecer sin nombrar herramienta (lo que la persona quizá
-  quiera después) no cuentan.
+  Facturación), y `tests/test_guardrails_assistant_turns.py` sobre las instrucciones enteras de los turnos que añaden
+  cada texto: una app desactivada (a quien la puede activar, con otra app que comparte su nombre y a quien no
+  puede), una acción que su rol no le deja, las herramientas de la pantalla abierta, la lista de puesta en marcha y
+  la última ronda. Lo citado («…», `código`, nombres con punto), lo negado, preguntar cuál de varios y ofrecer sin
+  nombrar herramienta (lo que la persona quizá quiera después) no cuentan.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
   modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la
@@ -5432,7 +5442,18 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   panel la devuelve tal cual con el «sí»; con él la tarjeta se vuelve a dibujar y, si la huella no coincide (o no
   viene), no corre nada y sale la tarjeta nueva (hub#1208; lo comprueba `base/tests/test_assistant_yes_for_its_card.py`).
   Una escritura que toma su registro por el nombre sin marcarlo ni comprobarlo no queda fijada: su tarjeta tiene que
-  leerlo (patrón de Demo, hub#1206); el «sí» a una escritura que la persona no puede hacer y un
+  leerlo (patrón de Demo, hub#1206). `base/tests/test_assistant_card_said_records.py` busca, por herramienta y por
+  dato, los textos de una escritura que toman un registro por palabras y cuya tarjeta aún dice las palabras: sin la
+  marca `names(…, by=<ese texto>)` o, en los datos propios de la escritura, sin un `check` con esa misma lectura.
+  Toma un registro por palabras el texto junto a su `<dato>_id`, el del id del que dice ser el nombre (`name_of`), el
+  que se llama como la entidad de la escritura o como la del registro que nombra su `id` junto a ese `id`, el que se
+  llama (entero o al final de su nombre) como un dato por el que otra escritura ya toma un registro, aunque admita el
+  id o el nombre en un solo texto, y el que dice que es el registro cuando no se sabe su id. Lo que la regla tomaría
+  por registro y no lo es (un código, un texto libre, el número de algo nuevo) va en `NOT_COUNTED` con su porqué; un
+  texto que nombra un registro con una palabra que ninguna escritura usó aún y no dice que hace de id no se ve por su
+  forma: lo ve la revisión. Lo que queda está en `base/tests/assistant_said_as_said_known.json`: la prueba falla con
+  uno nuevo y con uno arreglado que siga en la lista, y `tests/test_guardrails_assistant_said_as_said.py` impide que la
+  lista crezca respecto a main (hub#3355; lo que queda, hub#3364); el «sí» a una escritura que la persona no puede hacer y un
   responsable puede aprobar responde `requires_elevation` para esa misma petición y, repetida con el pase, la corre
   con ese permiso más y gasta el pase en su transacción (`_assistant_approved` + `base.approval_spend`; si su rol propio
   dice «No», la herramienta no está en su catálogo y no corre ni con pase), y arma las
@@ -5938,6 +5959,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   existen. Lee todas las páginas con el contexto de quien descarga, dentro de su única transacción y en el orden de la
   propia lista, cada fila una vez, y deja fuera las columnas que no son campos de las filas o que la persona no ve.
   Topes: 50.000 filas en Excel y CSV y 2.000 en PDF (`base.list_too_long`).
+- El fichero escribe el campo de la fila, no lo que pinta la celda. Una columna que compone su texto de otros campos (la
+  ubicación de una jornada, la vigencia de una tarifa) lo lee de un campo que el servidor da en palabras (`exportKey`, o
+  la propia `key`), y una que pone palabras cuando no hay dato las da en `exportOptions` con `value: ''`. Lo exige en
+  toda tabla con su consulta de lista `base/frontend/datatable-download-cells.test.ts`; lo que se queda fuera a
+  propósito (la tarifa por hora de cada persona, que se lee aparte con su permiso) está allí con su motivo.
 - Los escritores son de `live` (`live.list_files`), los mismos para el Hub y el panel de erplora.com: el CSV con la
   marca BOM y sin celdas que una hoja ejecute como fórmula, el Excel con XlsxWriter y el PDF con `live.pdf`
   (WeasyPrint) y su plantilla `live/list_file.html` con su hoja `live/list_file.css`. Lo que el fichero dice en

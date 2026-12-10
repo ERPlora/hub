@@ -64,6 +64,8 @@ export interface GroupOut {
   id: string;
   name: string;
   kitchen_name: string;
+  /** What the kitchen ticket reads: its kitchen name, else its name. */
+  ticket_name: string;
   min_choices: number;
   /** 0 = no ceiling. */
   max_choices: number;

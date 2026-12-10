@@ -15,7 +15,7 @@ from apps.kitchen.schemas.history import LogListIn
 from apps.kitchen.schemas.rounds import TicketSendIn
 from apps.kitchen.schemas.routing import RoutingClearIn, RoutingListIn, RoutingSetIn
 from apps.kitchen.schemas.settings import SettingsPatchIn
-from apps.kitchen.schemas.stations import StationIn, StationListIn, StationPatchIn
+from apps.kitchen.schemas.stations import StationIn, StationListIn, StationPatchIn, StationPrintersIn
 from apps.kitchen.schemas.tickets import (
     ByOrderIn,
     ItemBumpIn,
@@ -135,6 +135,11 @@ async def item_recall(request, data: ItemRecallIn):
 @bind(router, "kitchen.station.list", "/kitchen/stations")
 async def station_list(request, params: Query[StationListIn]):
     return await run_operation(request, queries.stations.list_stations, params)
+
+
+@bind(router, "kitchen.station.printers", "/kitchen/stations/printers")
+async def station_printers(request, params: Query[StationPrintersIn]):
+    return await run_operation(request, queries.station_printers.list_station_printers, params)
 
 
 @bind(router, "kitchen.station.create", "/kitchen/stations", status=201)

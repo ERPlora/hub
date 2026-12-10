@@ -462,6 +462,11 @@ msgstr "Entra: %(name)s"
 
 #: apps/combo/queries/renewal.py
 #, python-format
+msgid "Comes in: %(name)s (new in Inventory)"
+msgstr "Entra: %(name)s (nuevo en Inventario)"
+
+#: apps/combo/queries/renewal.py
+#, python-format
 msgid "Goes out: %(name)s"
 msgstr "Sale: %(name)s"
 

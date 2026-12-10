@@ -111,6 +111,7 @@ const columns = computed<DataTableColumn<SessionOut>[]>(() => {
       label: t('table.sessions.columns.table'),
       sortable: true,
       format: (_, row) => (row.table_number ? t('table.tableLabel', { number: row.table_number }) : t('table.sessions.noTable')),
+      exportOptions: [{ value: '', label: t('table.sessions.noTable') }],
     },
     ...(finished ? finishedColumns() : []),
     {
@@ -269,6 +270,7 @@ async function confirmDelete(): Promise<void> {
       :search-placeholder="$t('table.sessions.search')"
       :labels="{ loadError: $t('table.sessions.loadError'), retry: $t('table.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

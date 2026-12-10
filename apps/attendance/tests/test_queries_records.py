@@ -1,8 +1,12 @@
 """Your working day today, the list of working days and one day with its breaks (attendance.record.current, .list
 and .detail): what each shows and to whom. An employee sees only their own days; whoever sees the team, everyone's."""
 
+import base64
 import datetime as dt
+import io
+import json
 
+import openpyxl
 import pytest
 from django.utils import translation
 from live.errors import NotFound, PermissionDenied
@@ -311,3 +315,32 @@ def test_a_forgotten_day_is_no_open_day_on_the_clock(person, clock):
     assert (row.id, row.status, row.worked_seconds) == (forgotten.id, "needs_review", None)
     # Its running break does not grow either: the day's end is unknown.
     assert row.break_seconds == 0
+
+
+def test_a_day_says_in_words_where_it_was_clocked_from_as_its_marks_do(person, clock):
+    clock(NOW)
+    ana, _ = person()
+    day(ana, "2026-10-01T07:00", "2026-10-01T15:00", in_within_radius=True, out_within_radius=False)
+    day(ana, "2026-10-02T07:00", "2026-10-02T15:00", out_within_radius=True)
+    day(ana, "2026-10-03T07:00", "2026-10-03T15:00")
+    month = {"date_from": "2026-10-01", "date_to": "2026-10-31", "sort": "clock_in_at"}
+    said = [row.location for row in run("attendance.record.list", month, ctx_for("hub_manager")).rows]
+    assert said == ["Clocked in inside the radius · Clocked out outside the radius", "Clocked out inside the radius", ""]
+    with translation.override("es"):
+        [first, *_] = run("attendance.record.list", month, ctx_for("hub_manager")).rows
+    assert first.location == "Entrada dentro del radio del local · Salida fuera del radio del local"
+
+
+def test_the_downloaded_days_carry_their_location_column(person, clock):
+    """Downloading Records in Excel or PDF left the «Location» column out: it was no field of the rows."""
+    clock(NOW)
+    ana, _ = person()
+    day(ana, "2026-10-01T07:00", "2026-10-01T15:00", in_within_radius=True, out_within_radius=False)
+    columns = [{"key": "member_name", "label": "Person"}, {"key": "location", "label": "Location"}]
+    asked = {"operation": "attendance.record.list", "format": "xlsx", "title": "Records", "columns": json.dumps(columns)}
+    file = run("base.list.export", asked, ctx_for("hub_manager"))
+    sheet = openpyxl.load_workbook(io.BytesIO(base64.b64decode(file.content_base64))).active
+    assert list(sheet.values) == [
+        ("Person", "Location"),
+        ("Ana López", "Clocked in inside the radius · Clocked out outside the radius"),
+    ]

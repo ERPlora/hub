@@ -551,7 +551,7 @@ will only be able to get deliveries in the factory week (Monday to Friday, 9:00 
 Involved: ONLINE_ORDER-F12, ONLINE_ORDER-F14, SCHEDULE-F03
 
 ### ONLINE_ORDER-F14 The customer orders for delivery
-<!-- from WORKBOOK.md sha256:1d4560c9a8db -->
+<!-- from WORKBOOK.md sha256:a0faaba9ddd7 -->
 Status: done
 Actor: customer (no session)
 Screen: Order-ahead page
@@ -575,7 +575,8 @@ If it fails: nothing is saved and the order stays on the phone to be sent again.
 for pickup, with "There is no delivery at that time: pick a time within today's opening hours." instead of the pickup
 one; the address or the postal code is missing (the field says so); the postal code is in no zone ("We do not deliver to
 that postal code."); the dishes do not reach their zone's minimum order; the business turned delivery orders off while
-ordering ("This business is not taking delivery orders right now").
+ordering ("This business is not taking delivery orders right now"). A field's reason goes as soon as that field is
+corrected, and closing the sheet to add something and opening it again does not bring it back.
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F13, ONLINE_ORDER-F15, ONLINE_ORDER-F16,
 SCHEDULE-F10, CUSTOMER-F01
 

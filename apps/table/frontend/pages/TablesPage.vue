@@ -86,6 +86,7 @@ const columns = computed<DataTableColumn<TableOut>[]>(() => [
     sortable: true,
     priority: 3,
     format: (_, row) => row.zone_name ?? t('table.form.noZone'),
+    exportOptions: [{ value: '', label: t('table.form.noZone') }],
     filter: { type: 'select', key: 'zone_id', options: zones.value.map((zone) => ({ value: zone.id, label: zone.name })) },
   },
   { key: 'capacity', label: t('table.tables.columns.capacity'), sortable: true, align: 'right', priority: 2, format: (_, row) => String(row.capacity), filter: { type: 'range' } },
@@ -171,6 +172,7 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       :search-placeholder="$t('table.tables.search')"
       :labels="{ add: $t('table.tables.new'), loadError: $t('table.tables.loadError'), retry: $t('table.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

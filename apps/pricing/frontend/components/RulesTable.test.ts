@@ -18,7 +18,7 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 const OP = 'pricing.rule.list';
 const TEN = rule();
 const FIX = rule({ id: 'r2', code: 'FIX', name: 'Fifty off', rule_type: 'fixed', percent: null, amount: 50, applies_to: 'product', product_id: 'p1', product_name: 'Shampoo', priority: 5 });
-const OFF = rule({ id: 'r3', code: 'OFF', name: 'Old', rule_type: 'buy_x_get_y', percent: null, buy_quantity: 2, get_quantity: 1, is_active: false, customer_group_id: 'g1', customer_group_name: 'VIP', valid_until: '2026-06-30' });
+const OFF = rule({ id: 'r3', code: 'OFF', name: 'Old', rule_type: 'buy_x_get_y', percent: null, buy_quantity: 2, get_quantity: 1, is_active: false, customer_group_id: 'g1', customer_group_name: 'VIP', valid_until: '2026-06-30', validity: 'Until Jun 30, 2026' });
 
 
 /** The table live, with the hub's business answered. */

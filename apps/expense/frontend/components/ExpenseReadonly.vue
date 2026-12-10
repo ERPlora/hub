@@ -92,7 +92,7 @@ const fields = computed(() => {
 }
 .expense-readonly dd {
   margin: 0;
-  color: var(--ep-text);
+  color: var(--ion-text-color);
   font-weight: 500;
   overflow-wrap: break-word;
 }

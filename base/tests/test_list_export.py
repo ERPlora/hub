@@ -172,6 +172,23 @@ def test_the_moments_go_on_the_businesss_clock():
     assert csv_rows(export(columns=columns))[1] == ["2026-11-03 23:30"]
 
 
+@HUB_DB
+def test_an_empty_cell_says_the_words_its_table_shows_for_no_value():
+    # The tips to nobody and the tables of no zone came empty in the file where the screen says «Sin asignar».
+    Customer.objects.create(name="Ana", company_name="")
+    Customer.objects.create(name="Bea", company_name="Gil SL")
+    columns = [
+        {"key": "name", "label": "Nombre"},
+        {"key": "company_name", "label": "Empresa", "options": {"": "Sin empresa"}},
+        {"key": "last_purchase_at", "label": "Última compra", "options": {"": "Todavía ninguna"}},
+        {"key": "tax_id", "label": "NIF"},
+    ]
+    assert csv_rows(export(columns=columns, params={"sort": "name"}))[1:] == [
+        ["Ana", "Sin empresa", "Todavía ninguna", ""],
+        ["Bea", "Gil SL", "Todavía ninguna", ""],
+    ]
+
+
 # A format its app writes itself
 
 

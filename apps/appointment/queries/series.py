@@ -6,6 +6,7 @@ from uuid import UUID
 from django.db.models import Count, Q, QuerySet
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import npgettext, pgettext
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import operation
@@ -14,6 +15,7 @@ from apps.appointment import engine
 from apps.appointment.models.appointments import Appointment
 from apps.appointment.models.series import Recurring
 from apps.appointment.schemas.series import RecurringDetailOut, RecurringGetIn, RecurringListIn, RecurringPage
+from base.assistant.cards import moment
 from base.ordering import list_order_for
 from base.text_search import contains_text
 from base.weekdays import weekday_name
@@ -64,6 +66,17 @@ def pattern_of(series: Recurring) -> engine.Pattern:
     )
 
 
+def _ends(series: Recurring) -> str:
+    """When a series ends, in words: after so many appointments, its last day, or never."""
+    if series.max_occurrences:
+        return npgettext("series", "After %(n)s appointment", "After %(n)s appointments", series.max_occurrences) % {
+            "n": series.max_occurrences
+        }
+    if series.end_date:
+        return moment(series.end_date.isoformat(), "date", translation.get_language() or "") or ""
+    return pgettext("series", "No end")
+
+
 def series_out(series: Recurring) -> dict:
     lines = [
         {"service_id": line.service_id, "name": line.service.name}
@@ -84,6 +97,7 @@ def series_out(series: Recurring) -> dict:
         "start_date": series.start_date,
         "end_date": series.end_date,
         "max_occurrences": series.max_occurrences,
+        "ends": _ends(series),
         "is_active": series.is_active,
         "split_from_id": series.split_from_id,
         "created_at": series.created_at,

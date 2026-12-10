@@ -149,6 +149,7 @@ const pinSaved = ref(false);
 function setPin(field: 'current' | 'fresh' | 'repeat', value: unknown): void {
   pin.value = { ...pin.value, [field]: value === null || value === undefined ? '' : String(value) };
   pinSaved.value = false;
+  pinError.value = '';
 }
 
 async function savePin(): Promise<void> {

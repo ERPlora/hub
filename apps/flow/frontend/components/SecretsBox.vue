@@ -3,12 +3,13 @@
 // business's secrets, live — a value is never sent back, not even masked —; a name and a value to save
 // one (saving a name again replaces its value); × deletes one after asking. Without the server's key it
 // says so and offers nothing to save.
-import { InlineFeedback, useConfirm } from '@erplora/ui/components';
+import { type FormModalError, InlineFeedback, useConfirm, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { HubIcon, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
+import { judged } from '../../../../base/frontend/lib/judged';
 import { useT } from '../composables/useT';
 import { wording } from '../lib/refusal';
 
@@ -23,19 +24,24 @@ const remove = useCommand('flow.secret.delete');
 const name = ref('');
 const value = ref('');
 const problem = ref('');
-const busy = ref(false);
+/** What the name or the value was refused for, here or by the server: it goes as soon as it is typed again. */
+const refusedSecret = shallowRef<FormModalError | null>(null);
+const { fieldErrors, sayItAllAgain } = useFormRefusal(useTemplateRef('secretForm'), refusedSecret);
+/** Each try is refused anew, though it says the same as the last one. */
+watch(refusedSecret, sayItAllAgain);
+const shown = computed(() => problem.value || fieldErrors.value.name || fieldErrors.value.value || '');
 const loadError = computed(() => (secrets.error.value ? wording(secrets.error.value, t('flow.secrets.loadError')) : ''));
 const rows = computed(() => secrets.data.value?.rows ?? []);
 const available = computed(() => secrets.data.value?.available ?? false);
 
 async function submit(): Promise<void> {
-  const chosen = name.value.trim().toUpperCase();
-  if (!chosen || !value.value) {
-    problem.value = t('flow.secrets.fillBoth');
-    return;
-  }
+  // A second tap or Enter while the first is on its way: the button is painted off a render late.
+  if (save.pending.value) return;
+  const chosen = name.value.trim();
+  const missing = t('flow.secrets.fillBoth');
   problem.value = '';
-  busy.value = true;
+  refusedSecret.value = judged({ name: chosen ? undefined : missing, value: value.value ? undefined : missing });
+  if (refusedSecret.value) return;
   try {
     await save.run({ name: chosen, value: value.value });
     name.value = '';
@@ -43,9 +49,8 @@ async function submit(): Promise<void> {
     toastSuccess(t('flow.secrets.saved', { name: chosen }));
   } catch (failure) {
     const refused = failure as ApiError;
-    problem.value = refused.fields?.name ? t('flow.secrets.badName') : wording(refused, t('flow.errors.action'));
-  } finally {
-    busy.value = false;
+    if (refused.fields?.name) refusedSecret.value = judged({ name: t('flow.secrets.badName') });
+    else problem.value = wording(refused, t('flow.errors.action'));
   }
 }
 
@@ -128,11 +133,13 @@ async function forget(secret: string): Promise<void> {
       </InlineFeedback>
       <div
         v-else
+        ref="secretForm"
         class="flow-secrets__form"
         @keydown.enter.prevent="submit"
       >
         <IonInput
           :data-testid="`${testid}-name`"
+          name="name"
           :value="name"
           :label="$t('flow.secrets.name')"
           :placeholder="'STRIPE_KEY'"
@@ -146,6 +153,7 @@ async function forget(secret: string): Promise<void> {
         />
         <IonInput
           :data-testid="`${testid}-value`"
+          name="value"
           type="password"
           :value="value"
           :label="$t('flow.secrets.value')"
@@ -158,18 +166,24 @@ async function forget(secret: string): Promise<void> {
         />
         <IonButton
           size="small"
-          :disabled="busy"
+          :disabled="save.pending.value"
           :data-testid="`${testid}-save`"
           @click="submit"
         >
+          <IonSpinner
+            v-if="save.pending.value"
+            slot="start"
+            name="crescent"
+            aria-hidden="true"
+          />
           {{ $t('flow.secrets.save') }}
         </IonButton>
       </div>
       <span
-        v-if="problem"
+        v-if="shown"
         class="flow-card__error"
         :data-testid="`${testid}-problem`"
-      >{{ problem }}</span>
+      >{{ shown }}</span>
     </template>
   </section>
 </template>

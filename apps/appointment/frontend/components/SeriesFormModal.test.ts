@@ -30,6 +30,7 @@ const SERIES: RecurringOut = {
   start_date: '2026-10-19',
   end_date: null,
   max_occurrences: null,
+  ends: 'No end',
   is_active: true,
   split_from_id: null,
   created_at: '2026-10-14T10:00:00+02:00',
