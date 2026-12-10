@@ -439,7 +439,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:d2c7b165422c -->
+<!-- from WORKBOOK.md sha256:fe04d6534b78 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -526,7 +526,8 @@ the email conversations and of a category or a role is "Order" (in Spanish «Ord
 Out: the steps, on **Save**. Each action or query that is named starts asking for its permission
 (FLOW-F12).
 If it fails: the server refuses on saving an action or a query that does not exist in the business, data of
-a step that does not come before, an empty condition or a wait out of range, next to the step. If "Which data?"
+a step that does not come before, an empty condition or a wait out of range, next to the step; the wait, under
+"How long" ("A wait goes from a minute to 30 days."), which still says what was typed, in its unit. If "Which data?"
 opens before the actions of the apps arrive (right after entering the editor), it says "Loading…" and, as soon as
 they arrive, shows the data of the previous steps without closing it; never "There is no data to insert here yet"
 with a step before it. If they cannot be read, it says so inside, in red, with **Retry**. If a run reaches
@@ -916,7 +917,7 @@ do. A secret can only be inserted in **Call another system**: in any other step 
 Involved: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F27
 
 ### FLOW-F27 Call another system
-<!-- from WORKBOOK.md sha256:b771beefcfb5 -->
+<!-- from WORKBOOK.md sha256:68a824ff40e0 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -946,11 +947,12 @@ or cannot be reached, the run stops with the reason and what to do, and can be r
 on with "If it fails, it carries on"; a private address is not resumed: the step has to be changed and the
 run started again. While the server cannot keep secrets, a call that uses none is saved, tried
 and goes out the same; one that uses one stops before calling ("This server cannot use secrets…"). It does
-not follow redirects. A run whose automation is deleted while it calls is cancelled.
+not follow redirects. A run whose automation is deleted while it calls is cancelled. **Seconds to wait** outside 1
+to 30 are not saved: the reason shows under the field, which still says what was typed.
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F26
 
 ### FLOW-F28 Ask someone first
-<!-- from WORKBOOK.md sha256:33a1e1b502ab -->
+<!-- from WORKBOOK.md sha256:727b1e05fbfb -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -975,8 +977,8 @@ and wait up to … hours" with the question filled in as it will go out, without
 does not open the door to what needs a person in front: the steps after it still cannot cancel, refund or
 erase. To cancel a reservation or an appointment when someone says yes, ask the assistant for it with "Ask me first"
 (FLOW-F37, F38).
-If it fails: an empty question, or a wait of less than an hour or more than 30 days, is not saved; a
-question that names a secret is not either.
+If it fails: an empty question, or a wait of less than an hour or more than 30 days, is not saved, with the
+reason in red under its field, which still says what was typed; a question that names a secret is not either.
 Involved: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38
 
 ### FLOW-F29 Answer what an automation asks
@@ -1226,7 +1228,7 @@ appointment"…"), as every other refusal when an automation is saved does, neve
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 "Ask the assistant" step
-<!-- from WORKBOOK.md sha256:a1885651bc2e -->
+<!-- from WORKBOOK.md sha256:b766dc7d0c48 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1261,7 +1263,8 @@ Out: the step. The steps after it can insert "Text", what it answered, and, if a
 answer, "Approved", "Note" and "Answered by". **Try it** says "Would ask the assistant: …" with the request
 filled in, without asking it, and each fixed piece of data with the value it would have, or what would not be
 used because it is left empty (FLOW-F13). Each query or action it names starts asking for its permission.
-If it fails: an empty request, more than 10 turns, or a request with a secret are not saved; nor is something
+If it fails: an empty request, turns outside 1 to 10 (with the reason under **Most turns**, which still says what
+was typed) or a request with a secret are not saved; nor is something
 the business does not have, that needs a person in front or that the assistant cannot use ("The assistant
 cannot use "…"."), next to **What it may use**. With "Cancel a reservation" or "Cancel an appointment" in and "On its
 own", neither:
