@@ -311,17 +311,20 @@ Pasos:
    **Pagos online**.
 3. En su fila, pulsa **Imprimir tique**: sale por la impresora de tiques, y el pago deja de contar en el aviso. Como el
    cobro no lo había impreso, sale como original; las veces siguientes, como «DUPLICADO».
-4. Sin una impresora de tiques, sale por el diálogo de impresión del dispositivo, como el documento de una venta: con
-   VeriFactu, con su «QR tributario», «VERI*FACTU» y su CSV cuando la AEAT ya lo aceptó, igual que por la impresora.
+4. Sin una impresora de tiques, sale por el diálogo de impresión del dispositivo, igual que el documento de la venta en
+   **Ventas** y que por la impresora: con VeriFactu, con su «QR tributario», «VERI*FACTU» y su CSV cuando la AEAT ya lo
+   aceptó; en un tique, el QR para pedir la factura completa con su código debajo; y el pie del tique de los ajustes de
+   Ventas.
 Entra: el pago cobrado, con su venta de Ventas, y lo que dijo el cobro sobre su tique.
 Sale: el papel y el pago con su tique impreso; aviso `redsys.payment.receipt_printed`. Lo puede imprimir quien ve los
-pagos online, aunque la venta no sea suya ni pueda ver sus facturas ni los registros de VeriFactu: su papel lleva igual el
-QR. No crea venta ni documento fiscal.
+pagos online, aunque la venta no sea suya ni pueda ver sus facturas, los registros de VeriFactu ni los ajustes de
+Ventas: su papel lleva igual sus QR y su pie. No crea venta ni documento fiscal.
 Si falla: no se imprime nada, el pago sigue por imprimir y el aviso dice el motivo. Con el documento fiscal de la venta
 todavía pendiente, «Su documento fiscal sigue pendiente: abre la venta para emitirlo.»; si no se puede leer su registro de
 VeriFactu, «No se pudo leer su registro de VeriFactu, y su papel nunca se imprime sin su QR.»; si el dispositivo no
 imprime, «No se pudo imprimir».
-Implicados: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING-F22, INVOICE-F06, VERIFACTU-F19
+Implicados: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING-F22, INVOICE-F04, INVOICE-F06,
+VERIFACTU-F19
 
 ### REDSYS-F08 Consultar los pagos online
 Estado: hecho
