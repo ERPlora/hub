@@ -126,6 +126,10 @@ describe('SettingsPage', () => {
     const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'tax-settings-save-error')!;
     expect(banner.text()).toContain('The tax region could not be saved.');
     expect(toasts.success).not.toHaveBeenCalled();
+    // Another region chosen, the reason and the notice go at once, before «Save» (hub#3322).
+    s.select().element.dispatchEvent(new CustomEvent('ionChange', { bubbles: true }));
+    await s.choose('ES-CN');
+    expect([(s.select().element as Control).errorText || '', s.find('tax-settings-save-error').exists()]).toEqual(['', false]);
   });
 
   it('a new result does not overwrite what is being chosen; untouched it follows the server', async () => {

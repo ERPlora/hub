@@ -7,29 +7,14 @@ import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import type { CategoryOut } from '../operations/categories';
 import { EMPLOYEE, flush, MANAGER, type MountOptions, mountService, page } from '../__tests__/mount-service';
+import { category } from '../__tests__/category';
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import CategoriesPage from './CategoriesPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const OP = 'service.category.list';
-/** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
-const category = (id: string, over: Partial<CategoryOut> = {}): CategoryOut => ({
-  id,
-  name: 'Hair',
-  description: '',
-  parent_id: null,
-  parent_name: null,
-  icon: '',
-  color: '',
-  sort_order: 1,
-  service_count: 3,
-  created_at: '2026-10-01T10:00:00Z',
-  updated_at: '2026-10-01T10:00:00Z',
-  ...over,
-});
 const ROWS = [category('c1'), category('c2', { name: 'Colour', parent_id: 'c1', parent_name: 'Hair', sort_order: 2, service_count: 0 })];
 
 async function setup(options: MountOptions = {}) {

@@ -116,3 +116,10 @@ def test_ties_go_by_id_in_the_lists_own_direction(operation, tied, column):
     pages neither repeat nor lose rows."""
     ids, filters = tied()
     assert_reads_backwards(listed_with(run, operation, column, **filters), ids)
+
+
+def test_a_cart_is_named_by_its_customer_s_email_or_else_by_its_session():
+    make_cart("sess_one", customer_email="ana@example.com")
+    make_cart("sess_two")
+    page = run("cart_checkout.cart.list", {"sort": "session_token"})
+    assert [row.title for row in page.rows] == ["ana@example.com", "sess_two"]

@@ -1,6 +1,7 @@
 """The vouchers of the catalog: their list with their lines and status, and one by its id or name."""
 
 import pytest
+from django.utils import translation
 from live.errors import Conflict, NotFound
 
 from apps.service.schemas.fields import PackageRefIn
@@ -77,3 +78,12 @@ def test_a_deleted_package_is_still_read_by_its_id_but_no_longer_by_its_name(tax
     with pytest.raises(NotFound) as gone:
         run("service.package.get", PackageRefIn(package="sold bono"))
     assert gone.value.code == "service.package_not_found"
+
+
+def test_a_package_says_its_discount_as_the_list_shows_it():
+    make_package("A percent", discount_type="percentage", discount_percent_bp=1050)
+    make_package("B amount", discount_type="fixed", discount_amount=500)
+    make_package("C none")
+    with translation.override("es"):
+        page = run("service.package.list", PackageListIn(sort="name"))
+    assert [row.discount for row in page.rows] == ["10,5\xa0%", "5,00\xa0€", ""]

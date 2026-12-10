@@ -14,18 +14,19 @@ export function changedFields(from: ItemFields, now: ItemFields): Partial<ItemFi
 // The item's form (DEMO-F01/F02), shared by the «New item» and «Edit item» pages: name, status and
 // note. The server validates: a 422 paints each message under its field; any other failure shows
 // its message in a banner. The page owns the model (`v-model`) and runs the command on `submit`.
-import { InlineFeedback } from '@erplora/ui/components';
-import { type ApiError, fieldErrors } from '@erplora/ui/sdk';
+import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
+import type { ApiError } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 
 const form = defineModel<ItemFields>({ required: true });
 const props = defineProps<{ error: ApiError | null; pending: boolean }>();
 const emit = defineEmits<{ submit: [] }>();
 
-const errors = computed(() => fieldErrors(props.error));
+/** A field's reason goes as soon as that field changes; the others keep theirs until the next save. */
+const { fieldErrors: errors, refusedFields } = useFormRefusal(useTemplateRef('itemForm'), () => props.error);
 /** A failure that belongs to no field (permission, network…). */
-const failure = computed(() => (props.error && Object.keys(errors.value).length === 0 ? props.error.message : ''));
+const failure = computed(() => (props.error && Object.keys(refusedFields.value).length === 0 ? props.error.message : ''));
 const invalid = (field: keyof ItemFields) => ({ 'ion-invalid': !!errors.value[field], 'ion-touched': !!errors.value[field] });
 
 /** A new model per change: the parent's object is never mutated. */
@@ -36,6 +37,7 @@ function set<K extends keyof ItemFields>(field: K, value: unknown): void {
 
 <template>
   <form
+    ref="itemForm"
     class="demo-form"
     data-testid="demo-form"
     novalidate
@@ -50,6 +52,7 @@ function set<K extends keyof ItemFields>(field: K, value: unknown): void {
     </InlineFeedback>
     <ion-input
       data-testid="demo-form-name"
+      name="name"
       :model-value="form.name"
       :label="$t('demo.form.name')"
       label-placement="floating"
@@ -62,6 +65,7 @@ function set<K extends keyof ItemFields>(field: K, value: unknown): void {
     />
     <ion-select
       data-testid="demo-form-status"
+      name="status"
       :model-value="form.status"
       :label="$t('demo.form.status')"
       label-placement="floating"
@@ -80,6 +84,7 @@ function set<K extends keyof ItemFields>(field: K, value: unknown): void {
     </ion-select>
     <ion-textarea
       data-testid="demo-form-note"
+      name="note"
       :model-value="form.note"
       :label="$t('demo.form.note')"
       label-placement="floating"

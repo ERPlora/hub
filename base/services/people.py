@@ -34,6 +34,11 @@ def _changeable_person(ctx: OperationContext, person_id: str, *, badge: bool) ->
     return person
 
 
+def _badge_taken() -> Conflict:
+    message = gettext("Somebody else already carries that badge. A badge says who is at the till: two people cannot share it.")
+    return Conflict(message, code="base.badge_taken", fields={"badge": message})
+
+
 def _person_answer(ctx: OperationContext, person_id: str) -> dict:
     return queries.people.person_detail_out(ctx, queries.people.person_of(ctx, person_id))
 
@@ -103,10 +108,7 @@ def person_badge_set(ctx: OperationContext, data: BadgeSetIn) -> dict:
         )
     digest = access.badge_digest(card, key=badge_key())
     if Credential.objects.filter(badge_digest=digest).exclude(username=data.person).exists():
-        raise Conflict(
-            gettext("Somebody else already carries that badge. A badge says who is at the till: two people cannot share it."),
-            code="base.badge_taken",
-        )
+        raise _badge_taken()
     credential, _ = Credential.objects.select_for_update().get_or_create(username=data.person)
     credential.badge_digest, credential.badge_set_at = digest, timezone.now()
     try:
@@ -114,10 +116,7 @@ def person_badge_set(ctx: OperationContext, data: BadgeSetIn) -> dict:
             credential.save(update_fields=["badge_digest", "badge_set_at"])
     except IntegrityError:
         # Given to somebody else at this same moment: the unique digest keeps one.
-        raise Conflict(
-            gettext("Somebody else already carries that badge. A badge says who is at the till: two people cannot share it."),
-            code="base.badge_taken",
-        ) from None
+        raise _badge_taken() from None
     record_event(ctx, events.PERSON_BADGE_SET, {"person": data.person})
     return _person_answer(ctx, data.person)
 

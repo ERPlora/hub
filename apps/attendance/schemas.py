@@ -303,6 +303,9 @@ class RecordOut(Schema):
     in_within_radius: bool | None
     out_distance_m: float | None
     out_within_radius: bool | None
+    location: str = Field(
+        description="Both marks in the reader's words («Clocked in inside the radius»); empty without a location."
+    )
     note: str
     break_count: int
     break_seconds: int = Field(

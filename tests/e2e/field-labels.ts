@@ -27,6 +27,43 @@ export async function expectTextClearOfLabel(text: Locator, field: Locator, wher
   await expect.poll(() => roomOverLabel(text, field), { message: `${where}: the text and the label under it` }).toBeCloseTo(8.2, 0);
 }
 
+/** What `labelsWithoutRoom` reads of a form: how many raised labels it measured, and those with too little room. */
+export interface LabelRooms {
+  measured: number;
+  short: string[];
+}
+
+/** The raised labels of the outlined fields of `form` against what sits right above each field (the field, text or
+ *  notice before it, or before the block the field opens, such as a date): how many it measured, and those with under
+ *  `least` px of room, each as `<testid>: <room>` (under 0, that thing covers the label). A label still inside its
+ *  empty field is not raised, and something beside the field, in a grid's row, is not above it. */
+export async function labelsWithoutRoom(form: Locator, least = 8): Promise<LabelRooms> {
+  const rooms = await form.locator('.input-fill-outline, .select-fill-outline, .textarea-fill-outline').evaluateAll((fields) =>
+    fields.flatMap((field) => {
+      const label = field.shadowRoot?.querySelector('.label-text') ?? field.querySelector('.label-text');
+      let block: Element = field;
+      while (block.parentElement?.firstElementChild === block && !block.parentElement.matches('form, .ep-form-modal__body')) {
+        block = block.parentElement;
+      }
+      let above = block.previousElementSibling;
+      while (above && above.getBoundingClientRect().height === 0) above = above.previousElementSibling;
+      const top = field.getBoundingClientRect().top;
+      const raised = label && label.getBoundingClientRect().top < top;
+      if (!raised || !above || above.getBoundingClientRect().top >= block.getBoundingClientRect().top) return [];
+      const room = Math.round(label.getBoundingClientRect().top - above.getBoundingClientRect().bottom);
+      return [{ field: field.getAttribute('data-testid') ?? field.tagName, room }];
+    }),
+  );
+  return { measured: rooms.length, short: rooms.filter(({ room }) => room < least).map(({ field, room }) => `${field}: ${room}`) };
+}
+
+/** `form` raises at least one label under something, and every raised label has its room (see `labelsWithoutRoom`). */
+export async function expectLabelsClear(form: Locator, where: string): Promise<void> {
+  const { measured, short } = await labelsWithoutRoom(form);
+  expect.soft(measured, `${where}: raised labels under something, measured`).toBeGreaterThan(0);
+  expect.soft(short, `${where}: labels without room`).toEqual([]);
+}
+
 /** The raised label of `field` is at least as far from `above` as that, or as the label of `next` is from `field`. */
 export async function expectRoomOverLabel(above: Locator, field: Locator, next: Locator | null, where: string): Promise<void> {
   const least = next ? await roomOverLabel(field, next) : 8;

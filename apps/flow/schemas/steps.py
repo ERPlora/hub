@@ -5,7 +5,7 @@ from typing import Annotated, Any, Literal
 
 from live.operations import NAME_RE
 from ninja import Field
-from pydantic import AfterValidator, StringConstraints, field_validator
+from pydantic import AfterValidator, StringConstraints, ValidationError, ValidatorFunctionWrapHandler, field_validator
 
 from apps.flow import document, phrasing
 from apps.flow.schemas.fields import (
@@ -19,6 +19,7 @@ from apps.flow.schemas.fields import (
     NO_COMPARISON,
     STEP_READS_LATER,
     STEP_READS_NOTHING,
+    WAIT_RANGE,
     Condition,
     In,
     QuestionRole,
@@ -96,6 +97,17 @@ class DelayStep(In):
         le=document.MAX_DELAY_SECONDS,
         description="How long, in seconds: a minute (60) to 30 days (2592000).",
     )
+
+    @field_validator("seconds", mode="wrap")
+    @classmethod
+    def _seconds(cls, value: object, handler: ValidatorFunctionWrapHandler) -> int:
+        # Its field asks for minutes, hours or days: «at least 60» would read as another number there.
+        try:
+            return handler(value)
+        except ValidationError as error:
+            if {item["type"] for item in error.errors()} & {"greater_than_equal", "less_than_equal"}:
+                raise ValueError(str(WAIT_RANGE)) from None
+            raise
 
 
 HeaderName = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,64}$")]

@@ -69,7 +69,7 @@ const blocked = computed(() => blockingError(error.value));
 
 const guestOf = (row: { guest_name: string }): string => row.guest_name || t('reservation.erasedCustomer');
 const columns = computed<DataTableColumn<WaitlistOut>[]>(() => [
-  { key: 'guest_name', label: t('reservation.waitlist.columns.guest'), sortable: true, cell: 'guest', format: (_, row) => guestOf(row), filter: { type: 'text' } },
+  { key: 'guest_name', label: t('reservation.waitlist.columns.guest'), sortable: true, cell: 'guest', format: (_, row) => guestOf(row), exportOptions: [{ value: '', label: t('reservation.erasedCustomer') }], filter: { type: 'text' } },
   {
     key: 'date',
     label: t('reservation.waitlist.columns.date'),

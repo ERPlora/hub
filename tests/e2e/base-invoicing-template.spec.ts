@@ -6,12 +6,10 @@
 // flow: BASE-F38 VERIFACTU-F01
 import { expect, test } from '@playwright/test';
 
-import { emptyOfTemplateData, registerBusinessIn, registrationOf } from './business';
 import { api } from './hub-api';
-import { signedInSpanish } from './login';
-import { shown, testid } from './page-on-view';
+import { shown } from './page-on-view';
 import { A } from './stack';
-import { hubAApps, snapsAs, templateLoad, VIEWPORTS } from './base-template-helpers';
+import { hubAApps, snapsAs, VIEWPORTS } from './base-template-helpers';
 
 const TEMPLATE = 'invoicing.es';
 const hubA = hubAApps('e2e_base_invoicing_template_rows');
@@ -27,20 +25,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
 
   test(`the Home offers «Facturación» and it turns on Customers, Taxes and Invoicing at ${width}`, async ({ browser }) => {
     test.setTimeout(240_000);
-    const registration = registrationOf('a');
-    const { context, page } = await signedInSpanish(browser, viewport, '/');
-    const load = templateLoad(context);
-    try {
-      await registerBusinessIn(registration, 'ES');
-      await emptyOfTemplateData(context, A);
-      await hubA.bornOff(context);
-      // A business of Spain is born with Taxes on.
-      const taxes = await api(context, A, 'POST', '/apps/enable', { app: 'tax' });
-      expect(taxes.status, JSON.stringify(taxes.data)).toBe(200);
-
-      await page.goto(`${A}/`);
-      const card = testid(page, 'blueprint-card');
-      await expect(card).toContainText('Empieza con un negocio como el tuyo');
+    await hubA.homeBornInSpain(browser, viewport, async ({ context, page, load, card }) => {
       const offered = card.locator('[data-testid="blueprint-card-template"]');
       await expect(offered).toHaveCount(3);
       for (const name of ['Peluquería', 'Restaurante', 'Facturación']) await expect(card).toContainText(name);
@@ -60,11 +45,6 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await page.goto(`${A}/apps`);
       await expect(shown(page).locator('[data-testid="apps-row"]')).toHaveCount(3);
       await snap(page, 'my-apps', width);
-    } finally {
-      await load.undo();
-      await hubA.everyAppOn(context);
-      await registerBusinessIn(registration, registration.country);
-      await context.close();
-    }
+    });
   });
 }

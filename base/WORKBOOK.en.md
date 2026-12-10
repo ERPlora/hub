@@ -1317,7 +1317,7 @@ damaged, a newer version of ERPlora made it or it is larger than 20 MB) and it s
 Involved: BASE-F31
 
 ### BASE-F31 Review and load what the file brings
-<!-- from WORKBOOK.md sha256:3188f27a81a3 -->
+<!-- from WORKBOOK.md sha256:226b5089a87e -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1334,7 +1334,8 @@ Steps:
      PINs, fiscal data) shows in "Never loaded here". No template of the catalogue brings VeriFactu, in Spain
      either: it is not in the review and the load does not turn it on, because it binds the business to the AEAT
      and the owner turns it on from Apps.
-  3. Untick the apps not wanted and tap "Import" ("Importing…"), or "Choose another" to go back.
+  3. Untick the apps not wanted and tap "Import", or "Choose another" to go back. While it imports, the button says
+     "Importing…" with a spinner and another tap does not load it again.
   4. When it ends, the report shows. What the business already had stays as it was: nothing is
      duplicated nor overwritten. If an app of the template is still being set up, its part comes in by
      itself as soon as it is ready, with no coming back and nothing to tap.
@@ -1387,7 +1388,7 @@ wrong loading this part; nothing else was affected.", with "Retry what is missin
 Involved: BASE-F21, BASE-F22, BASE-F33, BASE-F34
 
 ### BASE-F33 Come back to the report of an import that did not go in whole and retry
-<!-- from WORKBOOK.md sha256:a5f23a33733e -->
+<!-- from WORKBOOK.md sha256:8f2a486ea34f -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1396,9 +1397,9 @@ Steps:
      is the report of your last import of Restaurant (Nov 24, 2026, 10:30 AM). Not everything went in." or, if it still
      waits for an app being set up, with "Still loading…" and without "Retry what is missing", which is not needed. When
      it comes in, that same report says "Everything went in.", with no jump to the catalogue.
-  2. If it came from a template, tap "Retry what is missing" ("Retrying…"): the same version of the template
-     is loaded again and only what was missing goes in; what already went in is neither touched nor
-     duplicated. The new report shows.
+  2. If it came from a template, tap "Retry what is missing": while it says "Retrying…" with a spinner, another tap
+     does not send it again. The same version of the template is loaded again and only what was missing goes in; what
+     already went in is neither touched nor duplicated. The new report shows.
   3. If it came from a file uploaded by hand, the button shows off with "This import came from a file
      uploaded by hand, so it cannot be retried by itself. Upload the file again and choose only what
      failed."; if that version of the template is gone, with "The version of the template this import used
@@ -1910,7 +1911,7 @@ the owner or an administrator changes the logo.".
 Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39
 
 ### BASE-F51 Change the business's language on erplora.com
-<!-- from WORKBOOK.md sha256:2cc38c90bc3e -->
+<!-- from WORKBOOK.md sha256:46f98eb85a33 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Business
@@ -1924,8 +1925,9 @@ Steps:
      name and the time zone.
 In: the language erplora.com saved.
 Out: nothing saved in the business: it receives it from erplora.com (`base.hub.registered`). Whoever has not chosen
-a language of their own in "My profile" and enters with their PIN sees the hub in the business's, not in their
-browser's; with their account, in their erplora.com account's (BASE-F64).
+a language of their own in "My profile" sees the hub in the business's, whether they enter with their PIN, their badge
+or their account, not in their browser's nor in their erplora.com account's; when the business changes it, in the new
+one on reloading (BASE-F64).
 If it fails: if the business does not answer, erplora.com keeps the change and sends it again;
 meanwhile, "Business" stays with the previous one. Whoever does not administer the business does not see the
 button: "Only the owner or an administrator changes them, on erplora.com.". In a demo, "This demo has no business
@@ -2204,7 +2206,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:4589e1b0ec0c -->
+<!-- from WORKBOOK.md sha256:63f53e590c01 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2224,8 +2226,7 @@ Steps:
      (the side menu, "My apps", the checklist, the Home's panels and the bell), without reloading or going back to
      Home, and the same on their other devices with the session open, at once and on reloading, even if another
      language was chosen there the last time. With "Use the business’s language", the device where they choose it
-     switches to the business's; on the others it is the language they were entered with or the last one chosen
-     there.
+     switches to the business's, and the others, on reloading.
   5. If they ask the assistant for it ("switch me to English"), the card says only what they asked for, with the name
      of its datum ("Language: English", "Interface size: 110%"; what goes back to the business's, by its name: "The
      business's language"). On confirming it only that changes, and
@@ -2237,8 +2238,8 @@ In: the profile of whoever has the session.
 Out: their name in this business (the one in the side menu, on the faces and in "Devices"; without it, the side menu and the
 faces say the one of their linked Staff record, STAFF-F03), their photo, their language and their
 appearance, including the interface size, which follow them on any device they enter, with their PIN, badge or account,
-or where they already have the session open. With "Use the business’s language", they enter with a PIN in the business's and with their account in their erplora.com
-account's (BASE-F51). The email is only for contact: it does not change the erplora.com account.
+or where they already have the session open. With "Use the business’s language", the business's, however they enter,
+also when the business changes it (BASE-F51). The email is only for contact: it does not change the erplora.com account.
 If it fails: if the profile could not be read, "Could not load the profile" — "Your details stay the same. Check
 the connection and try again." with "Retry". On saving: "Could not save the profile"; a refused photo: "Could not
 save the photo. Use a JPG, PNG or WebP of up to 2 MB."; preferences: "Could not save your preferences. Check the
@@ -2246,7 +2247,7 @@ connection and try again.".
 Involved: BASE-F51
 
 ### BASE-F65 Change my PIN from My profile
-<!-- from WORKBOOK.md sha256:73b548875bb2 -->
+<!-- from WORKBOOK.md sha256:5fac781725c1 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2261,7 +2262,7 @@ If it fails: a different length: "The PIN must have 4 digits."; the two do not m
 match."; easy to guess: "That PIN is too easy to guess: avoid repeated digits (1111) and runs (1234)."; someone
 else already uses it: "Another active person already has that PIN: choose a different one."; the current one is
 not it: "That is not your current PIN. Type it right to set a new one."; thirty tries in an hour: "Too many tries
-to change the PIN." and the minutes they have to wait.
+to change the PIN." and the minutes they have to wait. The notice goes as soon as a PIN is typed again.
 Involved: BASE-F54
 
 ### BASE-F66 Choose how many digits the business's PIN has
@@ -2426,7 +2427,7 @@ moment." or "Check the connection and try again.") and "Retry"; a failure never 
 Involved: BASE-F40
 
 ### BASE-F73 Upload files and make folders
-<!-- from WORKBOOK.md sha256:ff5d13a8c747 -->
+<!-- from WORKBOOK.md sha256:bca5c2c304a4 -->
 Status: done
 Actor: owner, administrator
 Screen: Files
@@ -2450,7 +2451,7 @@ whoever opens them.", "There is no space left for that file: your plan includes 
 whole. Upload it again.". What was uploaded and what was refused show in a single notice: one notice shows at a time and
 the new one closes the one before, never one on top of another. When making a folder, the dialog stays open with the
 reason: "That name is not valid. Use a name without slashes or lone dots." or "There is already a file or folder with
-that name here.". Whoever does not administer the business does not see the buttons and, if they try anyway, reads "Only
+that name here.", which goes as soon as another name is typed. Whoever does not administer the business does not see the buttons and, if they try anyway, reads "Only
 an administrator can change the files.".
 Involved: BASE-F40, BASE-F94
 
@@ -2493,7 +2494,7 @@ large to preview" with "The preview opens files of up to 10 MB. Download it to o
 Involved: BASE-F112 (inside the app)
 
 ### BASE-F75 Move and rename a file or a folder
-<!-- from WORKBOOK.md sha256:fed8913506ea -->
+<!-- from WORKBOOK.md sha256:2f18051a71dd -->
 Status: done
 Actor: owner, administrator
 Screen: Files
@@ -2509,7 +2510,8 @@ In: the file or the folder and the new name, or the destination folder.
 Out: the change, in the business's files (`base.file.renamed`, `base.file.moved`).
 If it fails: the dialog stays open with the reason: "There is already a file or folder with that name here.", "It is
 already in that folder.", "A folder can't be moved inside itself.", "That name is not valid. Use a name without slashes
-or lone dots." or "That file or folder no longer exists. Refresh the list."; when dragging, "Could not move:" and the
+or lone dots." or "That file or folder no longer exists. Refresh the list."; the reason of a name goes as soon as
+another is typed, and the one of a destination as soon as another folder is chosen; when dragging, "Could not move:" and the
 reason. Whoever does not administer the business does not see "Rename" or "Move to…" and, if they try anyway, reads
 "Only an administrator can change the files.".
 Involved: BASE-F05
@@ -3892,7 +3894,7 @@ Involved: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BA
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F138 Download a list in Excel, PDF or CSV
-<!-- from WORKBOOK.md sha256:c6b321c6be6a -->
+<!-- from WORKBOOK.md sha256:58faae78c9bb -->
 Status: done
 Actor: anyone of the business who can see that list
 Screen: the lists of the apps (Sales, Invoices, Customers, Products, Categories, Cash register, the email and WhatsApp
@@ -3904,9 +3906,10 @@ Steps:
   2. Choose **Excel**, **PDF** or **CSV**. While it is being prepared, the button spins and cannot be tapped again.
   3. The whole list comes down as it is searched, filtered and sorted, from all its pages and not only the one on
      screen, with the table's columns and their headers in their language; a status or a type comes out in the
-     screen's words ("Paid", not "paid"). A column their permission hides (a product's cost) does not come out. In
-     Staff, Roles and the event log, which are searched on the screen itself, the file carries the same search and the
-     same filters, in the list's order.
+     screen's words ("Paid", not "paid"), and a cell with no value in the words the screen puts in its place
+     ("Unassigned", "To the pool", "No table"); where the screen puts "—", it comes out empty. A column their permission
+     hides (a product's cost) does not come out. In Staff, Roles and the event log, which are searched on the screen
+     itself, the file carries the same search and the same filters, in the list's order.
   4. In the **Excel**, amounts are figures with the format of the business's currency and dates and times are dates, on
      the business's clock, which the sheet shows in its language; the first row, with the headers, stays fixed.
   5. The **PDF** carries at the top the list's name, when it was downloaded, the filters set and the search; each filter

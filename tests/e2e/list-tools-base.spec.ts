@@ -88,8 +88,8 @@ test('FLOW-F02 — the automations, searched, come down with their headers and t
     const [headers, ...rows] = await listInEveryFormat(page, 'flow-list', 'automatizaciones', 2);
     expect(headers).toEqual(['Nombre', 'Última vez', 'Estado']);
     expect(rows.sort((one, other) => String(one[0]).localeCompare(String(other[0])))).toEqual([
-      [name, null, 'Activa'],
-      [`${name} a medias`, null, 'Sin terminar'],
+      [name, 'No se ha ejecutado nunca', 'Activa'],
+      [`${name} a medias`, 'No se ha ejecutado nunca', 'Sin terminar'],
     ]);
   } finally {
     await context.close();
@@ -112,7 +112,7 @@ test('BASE-F85 — the approvals, searched, come down in Excel and PDF, and in t
     // Named after its tab, not after Employees.
     expect((await listFile(page, 'approvals', 'pdf', 'aprobaciones')).filename).toMatch(/^Aprobaciones-\d{4}-\d{2}-\d{2}\.pdf$/);
     const own = await listFile(page, 'approvals', 'csv', 'aprobaciones');
-    expect(own.filename).toBe('approvals.csv');
+    expect(own.filename).toBe('aprobaciones.csv');
     const [header, row] = own.bytes.toString('utf8').replace(/^﻿/, '').trim().split(/\r?\n/);
     expect(header).toBe('Cuándo,Acción,Autorizado por,Quién,Con,Estado');
     expect(row).toContain(line);

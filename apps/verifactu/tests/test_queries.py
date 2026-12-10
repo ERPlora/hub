@@ -353,6 +353,14 @@ def test_an_invoices_record_for_its_documents(issuer, invoice_does_not_seal):
     )
 
 
+def test_an_invoice_that_does_not_exist_is_not_found_as_in_invoicing(issuer):
+    from live.errors import NotFound
+
+    with pytest.raises(NotFound) as unknown:
+        run("verifactu.record.by_invoice", {"invoice_id": "01a25eca-0000-7000-8000-000000000000"})
+    assert unknown.value.code == "invoice.not_found"
+
+
 # The queue (VERIFACTU-F20–F22)
 
 

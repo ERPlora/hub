@@ -860,7 +860,10 @@ viaja a VeriFactu, que solo admite letras sin tilde, cifras y signos sencillos);
 dice qué admite, «Usa solo letras sin tilde, números, guiones (-) y guiones bajos (_), empezando por una letra o un
 número.», también al asistente, que no saca tarjeta; unos números que con la secuencia más ancha
 pasarían de 60 caracteres, «Los números de esta serie no cabrían en 60 caracteres…» bajo el prefijo o el
-formato; un código que ya existe ese año, «Ya hay una serie con ese código ese año.». Cada campo
+formato; unos números que ya da otra serie ese año (el mismo prefijo con el mismo formato, aunque la secuencia lleve
+otras cifras), «La serie TIENDA ya numera así (F-2026-000001): elige otro prefijo u otro formato.» bajo el prefijo o el
+formato, también si esa serie aún no ha nacido ese año (TICKET, FACT y RECT nacen con su código de prefijo; otra, con
+el de su año anterior); un código que ya existe ese año, «Ya hay una serie con ese código ese año.». Cada campo
 rechazado, también el tipo de factura, se marca en rojo con su mensaje debajo y arriba sale «Revisa los
 datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo, el aviso de
 arriba en cuanto se cambia algo, y vuelven si el siguiente intento también se rechaza.
@@ -886,7 +889,9 @@ Sale: la serie cambiada; los números ya emitidos no cambian. Una serie inactiva
 rechaza) en el alta manual; las ventas siguen numerando en TICKET, FACT y RECT.
 Si falla: con la serie ya usada, prefijo, formato y siguiente número están bloqueados y lo dice «Esta
 serie ya ha emitido facturas, así que su prefijo, su formato y su siguiente número ya no se pueden
-cambiar: el número forma parte de la cadena de VeriFactu. Crea una serie nueva si necesitas otros.».
+cambiar: el número forma parte de la cadena de VeriFactu. Crea una serie nueva si necesitas otros.». Un prefijo o un
+formato con los que la serie daría los números de otra se rechazan bajo su campo, como al crearla. Dos
+series que ya compartían números de antes siguen emitiendo y se pueden cambiar en lo demás.
 Implicados: INVOICE-F23
 
 ### INVOICE-F14 Saber si la numeración del año está preparada
@@ -1112,11 +1117,13 @@ Pasos:
 4. La cuenta pregunta después cómo va: «emitida» mientras el registro va a la AEAT, y «aceptada»,
    «aceptada con errores» o «rechazada» cuando contesta (con su código y su mensaje).
 5. El PDF es el mismo A4 de INVOICE-F18 en el idioma del pagador, con el QR de VeriFactu («QR
-   tributario:», «VERI*FACTU») solo cuando la AEAT ya lo aceptó, como en la cuenta antigua. El precio y la fecha que
-   Stripe escribe dentro del texto de una línea salen como los escribe el idioma del documento («1 × ERPlora Hub -
-   Starter (a 29,99 €/mes)», «Tiempo restante en ERPlora Hub - Starter después del 4 de diciembre de 2026» en
-   español), aunque la línea guarda, y su registro de VeriFactu declara, el texto tal como llegó («(a €29.99/mes)»,
-   «después del 04 Dec 2026»).
+   tributario:», «VERI*FACTU») desde que se emite, el mismo que contesta con «emitida»: la AEAT da la factura por
+   emitida cuando existe su registro y lleva el QR, sin esperar a su respuesta. El correo con el PDF que la cuenta
+   manda al pagador en cuanto la oye «emitida» ya lo lleva. Sin registro todavía («emitiéndose») no hay QR. El
+   precio y la fecha que Stripe escribe dentro del texto de una línea salen como los escribe el idioma del documento
+   («1 × ERPlora Hub - Starter (a 29,99 €/mes)», «Tiempo restante en ERPlora Hub - Starter después del 4 de
+   diciembre de 2026» en español), aunque la línea guarda, y su registro de VeriFactu declara, el texto tal como
+   llegó («(a €29.99/mes)», «después del 04 Dec 2026»).
 6. En el negocio de ERPlora, `ERP` y `ERPR` son solo de la cuenta: nadie numera en ellas a mano, las crea ni las
    cambia (INVOICE-F12, INVOICE-F13), y no salen al hacer una factura (INVOICE-F03), en **Series** ni al preguntar
    por la numeración (INVOICE-F14). Las ventas y las facturas hechas a mano van en las series del negocio («TICKET»,

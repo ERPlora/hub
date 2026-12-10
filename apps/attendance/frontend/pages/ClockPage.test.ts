@@ -42,6 +42,7 @@ function day(over: Partial<RecordOut> = {}): RecordOut {
     in_within_radius: null,
     out_distance_m: null,
     out_within_radius: null,
+    location: '',
     note: '',
     break_count: 0,
     break_seconds: 0,

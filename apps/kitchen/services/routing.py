@@ -95,6 +95,7 @@ def _route_event(ctx: OperationContext, station: Station, product, category) -> 
         "description": "Send a product or a category of the catalogue to a station («drinks go to the bar»), "
         "replacing where it went before. Only the rounds sent from now on follow it.",
         "risk": "normal",
+        "check": "kitchen.station.get",
     },
 )
 def set_route(ctx: OperationContext, data: RoutingSetIn) -> dict:

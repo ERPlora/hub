@@ -105,7 +105,7 @@ test('BASE-F138 — the online bookings download with their status in words', as
   const { context, page } = await owner(browser);
   try {
     const { headers, rows } = await searchedExcel(page, '/online_booking/bookings', 'ob-bookings', SALON);
-    expect(headers).toEqual(['Cliente', 'Nº', 'Servicio', 'Profesional', 'Fecha', 'Estado', 'Reservada']);
+    expect(headers).toEqual(['Cliente', 'Nº', 'Servicio', 'Profesional', 'Fecha', 'Hora', 'Estado', 'Reservada']);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toEqual(expect.arrayContaining([`${SALON} Lucía`, `${SALON} Corte`, 'Confirmada']));
   } finally {
@@ -121,8 +121,9 @@ test('BASE-F138 ATTENDANCE-F10 — the working days download with the person and
       expect((await api(context, A, 'POST', path, { member_id: member.id })).status, path).toBe(200);
     }
     const { headers, rows } = await searchedExcel(page, '/attendance/records', 'attendance-records', CLOCK);
-    expect(headers).toEqual(['Fecha', 'Persona', 'Entrada', 'Salida', 'Estado']);
-    expect(rows).toEqual([[expect.any(Date), member.full_name, expect.any(Date), expect.any(Date), 'Cerrada']]);
+    expect(headers).toEqual(['Fecha', 'Persona', 'Entrada', 'Salida', 'Pausas (min)', 'Trabajado', 'Estado', 'Ubicación']);
+    // Clocked by the team's manager, who shares no location: that cell is a dash on screen and empty in the file.
+    expect(rows).toEqual([[expect.any(Date), member.full_name, expect.any(Date), expect.any(Date), 0, '0:00', 'Cerrada', null]]);
   } finally {
     await context.close();
   }

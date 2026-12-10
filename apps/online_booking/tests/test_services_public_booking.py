@@ -171,6 +171,7 @@ def test_when_nobody_is_free_the_time_is_taken_and_nothing_is_written(salon):
     with pytest.raises(Conflict) as error:
         public("book", booking_data(salon, "10:00"))
     assert error.value.code == "online_booking.time_taken"
+    assert error.value.fields == {"start": str(error.value)}
     assert traces() == before
 
 

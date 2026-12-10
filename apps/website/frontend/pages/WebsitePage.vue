@@ -6,7 +6,7 @@
 // reloads after each save, also one made elsewhere (`website.site.preview`, in a frame). «Publish» and «Take offline» ask first; «Share and
 // QR» gives the address and its QR. Where the screen has room for both, the form and the preview stand side by side;
 // elsewhere a segment switches between them. Squarespace's, Wix's and Shopify's editors, reduced to fixed sections.
-import { ImageUpload, InlineFeedback, ShareDialog, useConfirm } from '@erplora/ui/components';
+import { ImageUpload, InlineFeedback, ShareDialog, useConfirm, useFormRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import {
@@ -27,7 +27,7 @@ import {
   IonToggle,
   onIonViewWillLeave,
 } from '@ionic/vue';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue';
 
 import CategoryPicker from '../components/CategoryPicker.vue';
 import GalleryEditor from '../components/GalleryEditor.vue';
@@ -35,6 +35,7 @@ import HoursEditor from '../components/HoursEditor.vue';
 import PalettePicker from '../components/PalettePicker.vue';
 import PreviewFrame from '../components/PreviewFrame.vue';
 import ReviewsEditor from '../components/ReviewsEditor.vue';
+import SaveNotice from '../components/SaveNotice.vue';
 import TemplatePicker from '../components/TemplatePicker.vue';
 import { usePreviewReload } from '../composables/usePreviewReload';
 import { useT } from '../composables/useT';
@@ -83,7 +84,8 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 const dirty = computed(() => !!draft.value && !!saved.value && !sameDraft(draft.value, saved.value));
 const saving = computed(() => save.pending.value);
-const fields = computed(() => save.error.value?.fields);
+/** A field's reason goes as soon as that field changes, and the notice of a refusal by fields with the first change. */
+const { fieldErrors: fields, showsError } = useFormRefusal(useTemplateRef('editor'), save.error);
 const state = computed(() => {
   if (!site.value) return null;
   if (!site.value.published_version) return 'never';
@@ -259,6 +261,7 @@ function setHoursShown(shown: boolean): void {
     </InlineFeedback>
     <div
       v-else-if="site && draft"
+      ref="editor"
       class="we"
     >
       <div class="we-bar">
@@ -351,14 +354,10 @@ function setHoursShown(shown: boolean): void {
         {{ t('website.noPermission') }}
       </InlineFeedback>
       <template v-else>
-        <InlineFeedback
-          v-if="save.error.value"
-          tone="danger"
-          data-testid="website-save-error"
-          :heading="t('website.saveError')"
-        >
-          {{ save.error.value.message }}
-        </InlineFeedback>
+        <SaveNotice
+          :error="save.error.value"
+          :shown="showsError"
+        />
         <ion-segment
           class="we-switch"
           data-testid="website-view"
@@ -847,7 +846,9 @@ function setHoursShown(shown: boolean): void {
   font-size: 1rem;
   font-weight: 600;
 }
+/* Equal columns, none narrower than its word: in a third of a phone «Automático» does not fit. */
 .we-mode {
+  grid-auto-columns: minmax(min-content, 1fr);
   margin-block: 4px 8px;
 }
 .we-note {

@@ -312,7 +312,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
   gap: 0.4rem;
   align-items: start;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--ep-border-soft, rgba(0, 0, 0, 0.06));
+  border-bottom: 1px solid var(--ep-border);
 }
 @media (min-width: 560px) {
   .flow-conditions__row {
@@ -360,7 +360,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
 }
 .flow-conditions__hint {
   font-size: 0.78rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 </style>
 

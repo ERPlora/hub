@@ -5,11 +5,12 @@
 // «Edit · {name}» with «Save» (`schedule.special_day.update`). «Add day» waits for a date and a name. A
 // line half filled is said in the form; the server's refusal goes under its field and what was typed
 // stays.
-import { DateField, FormModal, InlineFeedback } from '@erplora/ui/components';
+import { DateField, FormModal, type FormModalError } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
+import { judged } from '../../../../base/frontend/lib/judged';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
@@ -31,7 +32,8 @@ const closed = ref(true);
 const rows = ref<IntervalRow[]>(blankRows());
 const recurring = ref(false);
 const notes = ref('');
-const incomplete = ref(false);
+/** A line half filled, judged here before sending. */
+const incomplete = shallowRef<FormModalError | null>(null);
 const creation = useCommand('schedule.special_day.create');
 const update = useCommand('schedule.special_day.update');
 
@@ -54,7 +56,7 @@ watch(
     rows.value = day ? rowsOf(day.intervals) : blankRows();
     recurring.value = day?.recurring_yearly ?? false;
     notes.value = day?.notes ?? '';
-    incomplete.value = false;
+    incomplete.value = null;
     creation.error.value = null;
     update.error.value = null;
   },
@@ -67,7 +69,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
 async function save(): Promise<void> {
   if (!complete.value) return;
   const intervals = payloadOf(closed.value, rows.value);
-  incomplete.value = intervals === null;
+  incomplete.value = judged({ intervals: intervals === null ? t('schedule.intervals.incomplete') : undefined });
   if (intervals === null) return;
   const fields = {
     date: date.value,
@@ -102,7 +104,7 @@ const canDismiss = useUnsavedFormOnOpen(
     :submit-label="editing ? $t('schedule.save') : $t('schedule.specialDays.form.submit')"
     :submit-disabled="!complete"
     :pending="pending"
-    :error="error"
+    :error="incomplete ?? error"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
@@ -174,13 +176,6 @@ const canDismiss = useUnsavedFormOnOpen(
           :class="invalid(fieldErrors.notes)"
           @ion-input="notes = text($event.detail.value)"
         />
-        <InlineFeedback
-          v-if="incomplete"
-          tone="danger"
-          data-testid="schedule-special-day-form-incomplete"
-        >
-          {{ $t('schedule.intervals.incomplete') }}
-        </InlineFeedback>
       </div>
     </template>
   </FormModal>

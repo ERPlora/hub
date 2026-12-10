@@ -109,8 +109,11 @@ describe('AssistantStepPanel', () => {
     const s = await setup();
     await ionValue(s.find('flow-assistant-rounds-s1').element, '3', 'ionInput');
     expect(s.emitted().at(-1)).toMatchObject({ max_rounds: 3 });
+    // Out of 1 to 10 it is kept as typed, and the server refuses it next to the field (hub#3442).
     await ionValue(s.find('flow-assistant-rounds-s1').element, '40', 'ionInput');
-    expect(s.emitted().at(-1)).toMatchObject({ max_rounds: 10 });
+    expect(s.emitted().at(-1)).toMatchObject({ max_rounds: 40 });
+    await ionValue(s.find('flow-assistant-rounds-s1').element, '0', 'ionInput');
+    expect(s.emitted().at(-1)).toMatchObject({ max_rounds: 0 });
   });
 
   it('shows the server refusals next to their field', async () => {

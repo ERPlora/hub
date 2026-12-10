@@ -1,11 +1,12 @@
 // @vitest-environment node
-// Guardrail: every e2e spec that loads a template into a business (it first empties it of what a template brings,
-// `emptyOfTemplateData` of business.ts) leaves it empty again after its tests: `emptyOfTemplateData` in a
-// `test.afterAll` or `test.afterEach` of its own, or each load undone in a `finally` (`/settings/data/imports/undo`,
-// as base-data.spec.ts does, or `undo()` of a `templateLoad` of base-template-helpers.ts). The business is the one
-// every later spec of the run uses: until hub#529 base-data.spec.ts left the template's services, products and
-// categories in `a`, and the specs after it found them (SALE-F12's «All» started with a service; WEBSITE-F05's
-// catalogue and website.spec.ts's published page showed six categories instead of two).
+// Guardrail: every e2e spec, or helper of the specs, that loads a template into a business (it first empties it of
+// what a template brings, `emptyOfTemplateData` of business.ts) leaves it empty again after its tests:
+// `emptyOfTemplateData` in a `test.afterAll` or `test.afterEach` of its own, or each load undone in a `finally`
+// (`/settings/data/imports/undo`, as base-data.spec.ts does, or `undo()` of a `templateLoad` of
+// base-template-helpers.ts). The business is the one every later spec of the run uses: until hub#529
+// base-data.spec.ts left the template's services, products and categories in `a`, and the specs after it found them
+// (SALE-F12's «All» started with a service; WEBSITE-F05's catalogue and website.spec.ts's published page showed six
+// categories instead of two).
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -25,13 +26,15 @@ const AFTER_HOOKS = new Set(['test.afterAll', 'test.afterEach']);
 /** The route that undoes one load (`base.blueprint` undo): what the load brought goes. */
 const UNDO = '/settings/data/imports/undo';
 
-/** Every spec under `root`, at any depth (Playwright finds them in subfolders too), relative to it. */
+/** Every spec under `root`, at any depth (Playwright finds them in subfolders too), relative to it, and every helper
+ *  the specs share: one that loads a template for a spec (`homeBornInSpain` of base-template-helpers.ts) has to put
+ *  the business back too. Not this folder's Vitest files (`*.test.ts`), which run no browser. */
 function e2eSpecs(root = HERE): string[] {
   const walk = (dir: string): string[] =>
     readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
       const path = dir ? `${dir}/${entry.name}` : entry.name;
       if (entry.isDirectory()) return SKIPPED_DIRS.has(entry.name) ? [] : walk(path);
-      return entry.name.endsWith('.spec.ts') ? [path] : [];
+      return entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts') ? [path] : [];
     });
   return walk('').sort();
 }
@@ -90,15 +93,23 @@ describe('every spec that loads a template into a business', () => {
 });
 
 describe('e2eSpecs', () => {
-  it('finds the specs in subfolders, as Playwright does, and none in the evidence of a run or in installed packages', () => {
+  it('finds the specs in subfolders, as Playwright does, and the helpers they share, but not the Vitest files, the evidence of a run or installed packages', () => {
     const root = mkdtempSync(join(tmpdir(), 'e2e-specs-'));
     try {
-      const files = ['a.spec.ts', 'helpers.ts', 'qa/b.spec.ts', 'qa/deep/c.spec.ts', '.artifacts/d.spec.ts', 'node_modules/e.spec.ts'];
+      const files = [
+        'a.spec.ts',
+        'helpers.ts',
+        'guard.test.ts',
+        'qa/b.spec.ts',
+        'qa/deep/c.spec.ts',
+        '.artifacts/d.spec.ts',
+        'node_modules/e.spec.ts',
+      ];
       for (const file of files) {
         mkdirSync(dirname(join(root, file)), { recursive: true });
         writeFileSync(join(root, file), '');
       }
-      expect(e2eSpecs(root)).toEqual(['a.spec.ts', 'qa/b.spec.ts', 'qa/deep/c.spec.ts']);
+      expect(e2eSpecs(root)).toEqual(['a.spec.ts', 'helpers.ts', 'qa/b.spec.ts', 'qa/deep/c.spec.ts']);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

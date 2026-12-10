@@ -26,6 +26,7 @@ const DAY: RecordOut = {
   in_within_radius: null,
   out_distance_m: null,
   out_within_radius: null,
+  location: '',
   note: '',
   break_count: 0,
   break_seconds: 0,
@@ -172,6 +173,23 @@ describe('CorrectionModal (ATTENDANCE-F08)', () => {
     await click(s.save());
     await settle();
     expect(s.field('clock_in-date').errorText).toBe('Enter the clock-in date and time.');
+  });
+
+  it('what the screen judged goes as soon as its field is corrected; the other keeps its own, and nothing is said on top', async () => {
+    const s = await setup();
+    const said = () => [s.field('clock_out-date').errorText || '', s.field('reason').errorText || '', s.inDoc('attendance-correct-error')?.textContent ?? null];
+    const AFTER = 'The clock-out must be after the clock-in.';
+    const REASON = 'Write a reason of at least 3 characters.';
+    await s.pickAt('clock_out', '2026-10-05T08:00');
+    await ionValue(s.field('reason'), 'ab', 'ionInput');
+    await click(s.save());
+    await settle();
+    expect(said()).toEqual([AFTER, REASON, null]);
+    await pick(s.field('clock_out-time'), '20:00');
+    expect(said()).toEqual(['', REASON, null]);
+    await click(s.save());
+    await settle();
+    expect(said()).toEqual(['', REASON, null]);
   });
 
   it('the server’s refusal stays in the dialog', async () => {

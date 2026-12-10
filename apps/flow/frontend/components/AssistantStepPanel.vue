@@ -159,12 +159,6 @@ async function addTool(option: ComboOption | null): Promise<void> {
   await nextTick();
   chosen.value = null;
 }
-
-function setRounds(text: string | null | undefined): void {
-  const rounds = Math.round(Number(text));
-  if (!Number.isFinite(rounds) || rounds < 1) return;
-  change({ max_rounds: Math.min(MAX_ROUNDS, rounds) });
-}
 </script>
 
 <template>
@@ -330,7 +324,7 @@ function setRounds(text: string | null | undefined): void {
         mode="md"
         :error-text="error('max_rounds')"
         :class="{ 'ion-invalid ion-touched': !!error('max_rounds') }"
-        @ion-input="setRounds($event.detail.value)"
+        @ion-input="change({ max_rounds: Number($event.detail.value) })"
       />
     </div>
     <span

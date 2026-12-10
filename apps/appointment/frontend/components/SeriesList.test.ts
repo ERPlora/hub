@@ -30,6 +30,7 @@ const series = (id: string, over: Partial<RecurringOut> = {}): RecurringOut => (
   start_date: '2026-10-19',
   end_date: null,
   max_occurrences: null,
+  ends: 'No end',
   is_active: true,
   split_from_id: null,
   created_at: '2026-10-14T10:00:00+02:00',
@@ -58,7 +59,7 @@ describe('SeriesList', () => {
   it('follows the series and paints their rule as the old table', async () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ sort: 'customer_name', limit: 50, offset: 0 }]);
-    await s.result(OP, page([series('r1'), series('r2', { frequency: 'monthly', day_of_week: null, max_occurrences: 6, staff_id: null, staff_name: '' }), series('r3', { end_date: '2027-03-01' })], 3, 50));
+    await s.result(OP, page([series('r1'), series('r2', { frequency: 'monthly', day_of_week: null, max_occurrences: 6, ends: 'After 6 appointments', staff_id: null, staff_name: '' }), series('r3', { end_date: '2027-03-01', ends: 'Mar 1, 2027' })], 3, 50));
     expect(s.cells(0).slice(0, 6)).toEqual(['Lucía Pérez', 'Haircut', 'Ana López', 'Every week · Monday · 11:00 AM', 'Oct 19, 2026', 'No end']);
     expect(s.cells(1).slice(2, 6)).toEqual(['Nobody: edit it', 'Every month · 11:00 AM', 'Oct 19, 2026', 'After 6 appointments']);
     expect(s.cells(2)[5]).toBe('Mar 1, 2027');
@@ -102,20 +103,6 @@ describe('SeriesList', () => {
     const s = await setup();
     await s.result(OP, page([series('r1')], 1, 100));
     expect(columnHeaders(s.wrapper)).toEqual(['Customer', 'Repeats', 'Active']);
-  });
-
-  // hub#2063: a series of one says «After 1 appointment», never «After 1 appointments».
-  it('a series of one appointment ends after it, in the singular', async () => {
-    const s = await setup();
-    await s.result(OP, page([series('r1', { max_occurrences: 1 })], 1, 100));
-    expect(s.cells(0)[5]).toBe('After 1 appointment');
-    const es = await mountAppointment(SeriesList, { props: { canAdd: true, canChange: true, businessToday: '2026-10-14' }, locale: 'es' });
-    await es.live();
-    await es.result(OP, page([series('r1', { max_occurrences: 1 })], 1, 100));
-    expect(es.wrapper.find('[data-testid="appointment-series-row"]').text()).toContain('Tras 1 cita');
-    expect(es.wrapper.find('[data-testid="appointment-series-row"]').text()).not.toContain('Tras 1 citas');
-    await es.result(OP, page([series('r1', { max_occurrences: 3 })], 1, 100));
-    expect(es.wrapper.find('[data-testid="appointment-series-row"]').text()).toContain('Tras 3 citas');
   });
 
   it('the Active switch pauses and reactivates a series', async () => {

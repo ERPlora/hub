@@ -171,6 +171,20 @@ describe('CloseSessionForm', () => {
     expect(s.wrapper.emitted('closed')).toHaveLength(1);
   });
 
+  it('the server’s reason under the counted cash goes as soon as it is typed again, and so does the notice above it', async () => {
+    const s = await setup();
+    await s.ready();
+    await ionValue(s.counted(), '101', 'ionInput');
+    const reason = 'Enter an amount of 0 or more.';
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { closing_balance: reason } } });
+    await s.submit();
+    expect([prop(s.counted(), 'errorText'), !!s.inDoc('cash-register-close-error')]).toEqual([reason, true]);
+
+    s.counted()!.dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.counted(), '102', 'ionInput');
+    expect([prop(s.counted(), 'errorText') || '', !!s.inDoc('cash-register-close-error')]).toEqual(['', false]);
+  });
+
   it('with open checks the first press warns and the second closes anyway', async () => {
     const s = await setup();
     await s.ready(10150, [], [{ id: 'o1', label: 'Table 4' }]);

@@ -276,7 +276,6 @@
       "search": "Search ticket or notes…",
       "empty": "No recent kitchen activity.",
       "loadError": "Could not load the history",
-      "system": "System",
       "entity": {
         "one": "entry",
         "many": "entries"

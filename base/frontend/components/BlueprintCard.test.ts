@@ -2,7 +2,7 @@
 // the hub, while the business has nothing a template brings, up to four templates with «Use this one», «See all
 // templates» (Settings › Data) and «Not now» (remembered on this device). «Use this one» loads it in one go and says
 // how it went in the card — ready, not all of it (what, with «See the report»), not started (with why and «Try
-// again») or cut halfway —; once seen, the card stays until «Continue» or «Not now».
+// again») or cut halfway —, and stays until «Continue» or «Not now»; a load from Settings › Data takes it away.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { load, template, waitingLoad } from '../__tests__/data-fixtures';
@@ -57,6 +57,14 @@ describe('BlueprintCard', () => {
     expect(none.wrapper.find('[data-testid="blueprint-card"]').exists()).toBe(false);
   });
 
+  it('goes away by itself, with no reload, once a template or a file loaded from Settings › Data fills the business', async () => {
+    const m = await card();
+    expect(m.wrapper.find('[data-testid="blueprint-card"]').exists()).toBe(true);
+    await m.result(m.call, 'base.blueprint.list', { templates: TEMPLATES, empty: false }, 2);
+    await settle();
+    expect(m.wrapper.find('[data-testid="blueprint-card"]').exists()).toBe(false);
+  });
+
   it('is not there for who does not administer the hub, which does not even ask', async () => {
     const m = await mountBase(BlueprintCard, { session: EMPLOYEE });
     await settle();
@@ -84,10 +92,13 @@ describe('BlueprintCard', () => {
     await settle();
     expect(m.bodies).toEqual([{ template: 'restaurant.es' }]);
     expect(m.wrapper.get('[data-testid="blueprint-card-busy"]').text()).toBe('Preparing “Restaurant”…');
+    // The live list may say the business is no longer empty before the load answers: the card stays, preparing, and
+    // then tells how it went.
+    await m.result(m.call, 'base.blueprint.list', { templates: TEMPLATES, empty: false }, 2);
+    await settle();
+    expect(m.wrapper.get('[data-testid="blueprint-card-busy"]').text()).toBe('Preparing “Restaurant”…');
     release(Response.json(load()));
     await settle();
-    // The business is no longer empty: the card stays to tell how it went.
-    await m.result(m.call, 'base.blueprint.list', { templates: TEMPLATES, empty: false }, 2);
     expect(m.wrapper.get('[data-testid="blueprint-card-outcome"]').text()).toContain('Your apps and your catalogue are ready');
     await m.wrapper.get('[data-testid="blueprint-card-continue"]').trigger('click');
     await settle();

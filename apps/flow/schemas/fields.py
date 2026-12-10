@@ -27,6 +27,7 @@ NO_MONTH_DAY = _("Choose the day of the month.")
 BAD_PATH = _("“%(path)s” is no data of this automation.")
 BAD_OPERATOR = _("“%(op)s” is no way of comparing.")
 NO_COMPARISON = _("Add at least one comparison.")
+WAIT_RANGE = _("A wait goes from a minute to 30 days.")
 FILTER_INPUT_ONLY = _("“Only when…” reads only what the event brings (input.…).")
 DUPLICATE_STEP = _("Steps %(first)s and %(second)s have the same id.")
 STEP_READS_NOTHING = _(

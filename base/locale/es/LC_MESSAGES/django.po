@@ -3225,3 +3225,24 @@ msgstr "%(datum)s: %(reason)s"
 msgctxt "file name"
 msgid "approvals"
 msgstr "aprobaciones"
+
+#: queries/system.py queries/people.py
+#, python-format
+msgctxt "failed event"
+msgid "From %(source)s to %(target)s"
+msgstr "De %(source)s para %(target)s"
+
+#: queries/system.py queries/people.py
+msgctxt "access"
+msgid "Account"
+msgstr "Cuenta"
+
+#: queries/system.py queries/people.py
+msgctxt "access"
+msgid "PIN"
+msgstr "PIN"
+
+#: queries/system.py queries/people.py
+msgctxt "access"
+msgid "Badge"
+msgstr "Placa"

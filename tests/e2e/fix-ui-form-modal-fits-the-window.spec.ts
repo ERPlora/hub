@@ -15,12 +15,11 @@ import { type Browser, type BrowserContext, expect, type Page, test } from '@pla
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
-import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { painted } from './still';
-import { cleanInvoices, issuedIds, openDialog, readyToInvoice } from './invoice-helpers';
-import { pressBarAction } from './topbar';
+import { cleanInvoices, issuedIds, readyToInvoice } from './invoice-helpers';
+import { openNewMenu, openNewTable, openRectify } from './form-windows';
 
 const RUN = Date.now().toString(36);
 const LANGUAGES = ['es', 'en'] as const;
@@ -78,8 +77,7 @@ test.describe('«New menu»', () => {
     for (const viewport of WITH_DESKTOP) {
       test(`COMBO-F02: it fits the window at ${viewport.label} in ${language}, either way of selling`, async ({ browser }) => {
         const { context, page } = await ownerAt(browser, viewport, language, '/combo/menus');
-        await shown(page).locator('[data-testid=combo-menus-add]').click();
-        await expect(openDialog(page, FORM)).toBeVisible();
+        await openNewMenu(page);
         await expect(page.locator(`[data-testid=${SUPPLY}]`)).toBeVisible();
         await expect.poll(() => cutOff(page, FORM, SUPPLY), { message: 'eaten in, as the form opens' }).toEqual([]);
         await capture(page, `FIX-UI-FORM-MODAL-FITS-menu-${language}-${viewport.label}`);
@@ -119,8 +117,7 @@ test.describe('«Rectify»', () => {
     for (const viewport of VIEWPORTS) {
       test(`INVOICE-F08: it fits the window at ${viewport.label} in ${language}, as it opens`, async ({ browser }) => {
         const { context, page } = await ownerAt(browser, viewport, language, `/invoice/invoices/${invoiceId}`);
-        await pressBarAction(page, 'invoice-document-rectify');
-        await expect(openDialog(page, FORM)).toBeVisible();
+        await openRectify(page);
         await expect(page.locator('[data-testid=invoice-rectify-note]')).toBeVisible();
         await expect.poll(() => cutOff(page, FORM, 'invoice-rectify-type')).toEqual([]);
         await capture(page, `FIX-UI-FORM-MODAL-FITS-rectify-${language}-${viewport.label}`);
@@ -153,8 +150,7 @@ test.describe('«New table»', () => {
 
   test('TABLE-F02: it fits the window at 375x667 in es with a zone of a long name chosen', async ({ browser }) => {
     const { context, page } = await ownerAt(browser, PHONE, 'es', '/table/tables');
-    await shown(page).locator('[data-testid=table-tables-add]').click();
-    await expect(openDialog(page, FORM)).toBeVisible();
+    await openNewTable(page);
     await page.locator(`[data-testid=${SELECT}]`).click();
     await page.locator('ion-popover').getByText(ZONE, { exact: true }).click();
     await expect(page.locator('ion-select-popover')).toHaveCount(0);

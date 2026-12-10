@@ -12,7 +12,7 @@ from live.outbox import record_event
 from apps.invoice import events, fiscal, numbering_cards
 from apps.invoice.models import InvoiceSeries
 from apps.invoice.platform_series import refuse_platform_number, refuse_platform_series
-from apps.invoice.queries.series import series_row, series_started
+from apps.invoice.queries.series import numbering_in, series_row, series_started
 from apps.invoice.schemas.series import SeriesCreateIn, SeriesOut, SeriesUpdateIn
 from apps.invoice.services.numbering import SERIES_NOT_FOUND
 from apps.invoice.services.writes import actor
@@ -32,14 +32,33 @@ NUMBER_TOO_LONG = _(
 )
 
 
+SAME_NUMBERS = _(
+    "The %(code)s series already numbers like this (%(number)s): choose another prefix or another format."
+)
+
+
 def _check_number(scope: Scope, series: InvoiceSeries, *, blame: str) -> None:
     """Every number of the series must be a VeriFactu ``NumSerieFactura`` (60 printable ASCII
-    characters at most, with its widest sequence) and none of erplora.com's; refused under the field the request changed."""
+    characters at most, with its widest sequence), none of erplora.com's and none another series gives that year;
+    refused under the field the request changed."""
     shape = {"code": series.code, "year": series.year}
     if not fiscal.number_fits(series.format, prefix=series.prefix, **shape):
         raise InvalidPayload(str(NUMBER_TOO_LONG), fields={blame: str(NUMBER_TOO_LONG)})
     first = fiscal.render_number(series.format, prefix=series.prefix, seq=1, **shape)
     refuse_platform_number(scope, first, field=blame)
+    _refuse_same_numbers(series, blame=blame)
+
+
+def _refuse_same_numbers(series: InvoiceSeries, *, blame: str) -> None:
+    """The series is what tells two invoices apart: its numbers may not be another series' that year, nor those of one
+    that will be born that year. Series that already share them are left as they are."""
+    year = series.year
+    pattern = fiscal.number_pattern(series.format, prefix=series.prefix, code=series.code, year=year)
+    for other in numbering_in(year):
+        shape = {"prefix": other.prefix, "code": other.code, "year": year}
+        if other.code != series.code and fiscal.number_pattern(other.format, **shape) == pattern:
+            message = str(SAME_NUMBERS) % {"code": other.code, "number": fiscal.render_number(other.format, seq=1, **shape)}
+            raise Conflict(message, code="invoice.series_numbers_taken", fields={blame: message})
 
 
 def _asked_as(field: str) -> str:

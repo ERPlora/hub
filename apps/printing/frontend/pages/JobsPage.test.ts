@@ -39,6 +39,8 @@ const job = (id: string, more: Partial<JobOut> = {}): JobOut => ({
   cancellable: true,
   device: '',
   last_error: '',
+  label: 'Receipt T-000123',
+  detail: '',
   source_app: 'sale',
   created_at: '2026-10-14T21:05:00Z',
   created_by: 'Ana',
@@ -53,7 +55,7 @@ const job = (id: string, more: Partial<JobOut> = {}): JobOut => ({
   ...more,
 });
 const QUEUED = job('j1', { retryable: true });
-const FAILED = job('j2', { status: 'failed', attempts: 5, retryable: true, cancellable: true, last_error: 'out of paper', printer_id: null, printer_name: null, usage: 'label', document_type: 'barcode_label', reference: 'Shampoo' });
+const FAILED = job('j2', { status: 'failed', attempts: 5, retryable: true, cancellable: true, last_error: 'out of paper', detail: 'Last error: out of paper', printer_id: null, printer_name: null, usage: 'label', document_type: 'barcode_label', reference: 'Shampoo' });
 const DONE = job('j3', { status: 'done', cancellable: false });
 const PAGE = { rows: [QUEUED, FAILED, DONE], total: 3, limit: 50, offset: 0 };
 

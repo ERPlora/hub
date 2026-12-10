@@ -1297,6 +1297,7 @@
       "kitchen__station__get": "Leer un puesto de cocina",
       "kitchen__station__list": "Buscar puestos de cocina",
       "kitchen__station__printers": "Leer las impresoras que puede usar un puesto de cocina",
+      "kitchen__station__scope": "Leer el puesto de cocina de unos platos",
       "kitchen__station__update": "Cambiar un puesto de cocina",
       "kitchen__ticket__all_day": "Leer los platos pendientes de hoy",
       "kitchen__ticket__board": "Leer el tablero de cocina",
@@ -1393,12 +1394,14 @@
       "printing__job__count_unknown": "Contar las impresiones que no se sabe si salieron",
       "printing__job__get": "Leer una impresión",
       "printing__printer__create": "Añadir una impresora",
+      "printing__printer__check": "Buscar una impresora por su nombre",
       "printing__printer__get": "Leer una impresora",
       "printing__printer__list": "Buscar impresoras",
       "printing__printer__status": "Leer el estado de una impresora",
       "printing__printer__test": "Imprimir una página de prueba",
       "printing__printer__test_drawer": "Probar el cajón de una impresora",
       "printing__printer__update": "Cambiar una impresora",
+      "printing__settings__check": "Comprobar la impresora elegida para cada función",
       "printing__settings__get": "Leer los ajustes de impresión",
       "printing__settings__update": "Cambiar los ajustes de impresión",
       "printing__device__coverage": "Comprobar si hay un dispositivo que imprima",
@@ -3360,7 +3363,14 @@
       "send_every": "Enviar cada",
       "send_to": "Correos de destino",
       "failure": "Motivo",
-      "to_address": "Para"
+      "to_address": "Para",
+      "detail": "Detalle",
+      "ends": "Termina",
+      "group_label": "Grupo de clientes, en palabras",
+      "validity": "Vigencia",
+      "last_error_text": "Último error, en palabras",
+      "ticket_name": "Nombre en la comanda",
+      "who": "Quién lo hizo, en palabras"
     },
     "fieldsOf": {
       "email_inbox__conversation": {

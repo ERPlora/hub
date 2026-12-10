@@ -94,6 +94,8 @@ async function save(): Promise<void> {
     v-model:open="open"
     :can-dismiss="canDismiss"
     testid="service-category-form"
+    :copy-link="!!category"
+    :phone-layout="category ? 'fullscreen' : 'sheet'"
     :title="title"
     :submit-label="category ? $t('service.categories.form.save') : $t('service.categories.form.create')"
     :pending="pending"

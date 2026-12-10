@@ -141,17 +141,20 @@ describe('TemplateFormModal: a new template (WHATSAPP_INBOX-F29)', () => {
     });
   });
 
-  it('a refusal stays in the dialog: a field under it, the rest on top; what was typed stays', async () => {
+  it('a name another template has is said under it, until it is corrected; what was typed stays', async () => {
     const s = await setup();
     await s.type('name', 'recordatorio');
     await s.type('body', 'Hola');
     const message = 'There is already a template “recordatorio” in that language.';
-    s.answer(409, { error: { code: 'whatsapp_inbox.template_exists', message } });
+    s.answer(409, { error: { code: 'whatsapp_inbox.template_exists', message, fields: { name: message } } });
     await click(s.submit());
     await flush();
-    expect(s.inDoc(`${ID}-error`)?.textContent).toContain(message);
+    expect([s.field('name').errorText, s.inDoc(`${ID}-error`)?.textContent ?? null]).toEqual([message, null]);
     expect(s.field('name').value).toBe('recordatorio');
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
+    s.field('name').dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('name', 'recordatorio_2');
+    expect([s.field('name').errorText || '', s.inDoc(`${ID}-error`)?.textContent ?? null]).toEqual(['', null]);
   });
 });
 

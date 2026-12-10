@@ -172,7 +172,7 @@ watch(
     <ion-header>
       <ion-toolbar>
         <ion-title data-testid="modifier-sheet-title">
-          {{ t('modifier.sheet.title', { name: group.name }) }}
+          <span>{{ t('modifier.sheet.title', { name: group.name }) }}</span>
         </ion-title>
         <ion-buttons slot="end">
           <ion-button

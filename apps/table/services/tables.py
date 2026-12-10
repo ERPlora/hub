@@ -89,7 +89,7 @@ def _save_unique(row) -> None:
         with atomic():
             row.save()
     except IntegrityError:
-        raise Conflict(str(NUMBER_TAKEN), code="table.number_taken") from None
+        raise Conflict(str(NUMBER_TAKEN), code="table.number_taken", fields={"number": str(NUMBER_TAKEN)}) from None
 
 
 @operation(
@@ -120,7 +120,7 @@ def create_table(ctx: OperationContext, data: TableIn) -> dict:
     zone = _zone_of(data.zone_id, data.zone)
     number = data.number or _next_number(zone)
     if _number_taken(number, zone):
-        raise Conflict(str(NUMBER_TAKEN), code="table.number_taken")
+        raise Conflict(str(NUMBER_TAKEN), code="table.number_taken", fields={"number": str(NUMBER_TAKEN)})
     width, height = data.width or BOX, data.height or BOX
     x, y = data.position_x, data.position_y
     if x is None or y is None:
@@ -172,10 +172,8 @@ def bulk_create_tables(ctx: OperationContext, data: TableBulkIn) -> dict:
     ]
     taken = [number for number in numbers if _number_taken(number, zone)]
     if taken:
-        raise Conflict(
-            str(NUMBERS_TAKEN) % {"numbers": ", ".join(taken)},
-            code="table.number_taken",
-        )
+        message = str(NUMBERS_TAKEN) % {"numbers": ", ".join(taken)}
+        raise Conflict(message, code="table.number_taken", fields={"start_number": message})
     boxes = _boxes(zone)
     created = []
     for number in numbers:
@@ -233,7 +231,7 @@ def update_table(ctx: OperationContext, data: TablePatchIn) -> dict:
     if (number != table.number or zone != table.zone) and _number_taken(
         number, zone, except_id=table.pk
     ):
-        raise Conflict(str(NUMBER_TAKEN), code="table.number_taken")
+        raise Conflict(str(NUMBER_TAKEN), code="table.number_taken", fields={"number": str(NUMBER_TAKEN)})
     table.zone, table.number = zone, number
     for field in ("name", "capacity", "shape", "blocked", "is_active"):
         value = getattr(data, field)

@@ -185,13 +185,25 @@ describe('CourseCard: adding and editing a choice', () => {
     expect(s.posts()[0].body).toEqual({ group_id: 'g1', product_id: 'p9', price_delta: -50 });
   });
 
-  it('answers why before sending: no product picked, or one the course already offers', async () => {
+  it('answers why before sending, under the product until another is picked: none picked, or one the course already offers', async () => {
     const s = await setup();
-    await click(s.el('combo-course-g1-save'));
-    expect(s.el('combo-course-g1-reason').textContent).toContain('Pick a catalogue product first.');
-    s.picker().vm.$emit('update:modelValue', { id: 'p1', label: 'Hake' });
-    await click(s.el('combo-course-g1-save'));
-    expect(s.el('combo-course-g1-reason').textContent).toContain('This course already offers that product.');
+    const said = () => s.picker().props('errorText') || '';
+    const saidOnSaving = async () => {
+      await click(s.el('combo-course-g1-save'));
+      return said();
+    };
+    const pickHake = async () => {
+      s.picker().element.dispatchEvent(new Event('input', { bubbles: true }));
+      s.picker().vm.$emit('update:modelValue', { id: 'p1', label: 'Hake' });
+      await settle();
+    };
+    expect(await saidOnSaving()).toBe('Pick a catalogue product first.');
+    // Refused, picked again and refused the same way: it is said again.
+    for (let tries = 0; tries < 2; tries++) {
+      await pickHake();
+      expect(said()).toBe('');
+      expect(await saidOnSaving()).toContain('This course already offers that product.');
+    }
     expect(s.posts()).toEqual([]);
   });
 
@@ -202,6 +214,21 @@ describe('CourseCard: adding and editing a choice', () => {
     s.picker().vm.$emit('update:modelValue', { id: 'p9', label: 'Sole' });
     await click(s.el('combo-course-g1-save'));
     expect(s.picker().props('errorText')).toBe(message);
+  });
+
+  it('the server’s reason under the supplement goes as soon as it is typed again; the product keeps its own (COMBO-F06)', async () => {
+    const s = await setup();
+    const product = '“Sole” is deactivated in Inventory: activate it before putting it in a menu.';
+    const supplement = 'Enter an amount.';
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { product_id: product, price_delta: supplement } } });
+    s.picker().vm.$emit('update:modelValue', { id: 'p9', label: 'Sole' });
+    await ionValue(s.el('combo-course-g1-delta'), '1,50', 'ionInput');
+    await click(s.el('combo-course-g1-save'));
+    expect([s.picker().props('errorText'), s.el('combo-course-g1-delta').errorText]).toEqual([product, supplement]);
+
+    s.el('combo-course-g1-delta').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.el('combo-course-g1-delta'), '2', 'ionInput');
+    expect([s.picker().props('errorText'), s.el('combo-course-g1-delta').errorText || '']).toEqual([product, '']);
   });
 
   it('editing a choice keeps its place and sends only what changed', async () => {

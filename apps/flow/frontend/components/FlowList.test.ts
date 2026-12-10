@@ -250,6 +250,32 @@ describe('FlowList', () => {
     expect(s.sent().map((call) => call.path)).toEqual(['/api/flow/flows/duplicate', '/api/flow/flows/delete']);
   });
 
+  it('«Make a copy» tapped twice in a row copies once, its button waits with a spinner meanwhile; tapped again later, it copies again', async () => {
+    const s = await setup();
+    const held: Array<(response: Response) => void> = [];
+    s.net.onApi(() => new Promise<Response>((resolve) => held.push(resolve)));
+    const copies = () => s.sent().filter((call) => call.path === '/api/flow/flows/duplicate');
+    const button = (id: string) => s.wrapper.find(`[data-testid="flow-list-row-${id}-duplicate"]`).element as HTMLElement & { disabled?: boolean };
+    // Two taps before Vue or Ionic paint anything in between, the second one straight to the list (as from «⋮»).
+    button('f1').dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+    s.table().vm.$emit('action', { actionId: 'duplicate', row: flow('f1') });
+    await settle();
+    expect(copies()).toHaveLength(1);
+    expect(button('f1').disabled).toBe(true);
+    expect(button('f1').querySelector('ion-spinner')).not.toBeNull();
+    expect(button('f2').querySelector('ion-spinner')).toBeNull();
+
+    held.shift()?.(Response.json(flow('f3'), { status: 201 }));
+    await settle();
+    expect(mocks.toastSuccess).toHaveBeenCalledTimes(1);
+    expect(button('f1').disabled).toBe(false);
+    expect(button('f1').querySelector('ion-spinner')).toBeNull();
+
+    s.table().vm.$emit('action', { actionId: 'duplicate', row: flow('f1') });
+    await settle();
+    expect(copies().map((call) => call.body)).toEqual([{ id: 'f1' }, { id: 'f1' }]);
+  });
+
   it('a row opens the editor', async () => {
     const s = await setup();
     s.table().vm.$emit('rowClick', flow('f1'));

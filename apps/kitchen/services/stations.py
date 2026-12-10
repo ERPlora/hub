@@ -48,7 +48,7 @@ def _name_free(name: str, but=None) -> None:
     if but is not None:
         taken = taken.exclude(pk=but.pk)
     if taken.exists():
-        raise Conflict(str(STATION_NAME_TAKEN), code="kitchen.station_name_taken")
+        raise _name_taken()
 
 
 def _save_station(station: Station, **save) -> None:
@@ -56,9 +56,11 @@ def _save_station(station: Station, **save) -> None:
         with atomic():
             station.save(**save)
     except IntegrityError:
-        raise Conflict(
-            str(STATION_NAME_TAKEN), code="kitchen.station_name_taken"
-        ) from None
+        raise _name_taken() from None
+
+
+def _name_taken() -> Conflict:
+    return Conflict(str(STATION_NAME_TAKEN), code="kitchen.station_name_taken", fields={"name": str(STATION_NAME_TAKEN)})
 
 
 @operation(
@@ -122,7 +124,7 @@ def create_station(ctx: OperationContext, data: StationIn) -> dict:
         "(printer_name, one of the business's printers by its name as Printing lists it, or empty for the printer of "
         "its function), position, or switch it off (new dishes then go by their category, or to no station).",
         "risk": "normal",
-        "check": "kitchen.station.printers",
+        "check": ("kitchen.station.get", "kitchen.station.printers"),
     },
 )
 def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
@@ -164,6 +166,7 @@ def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
         "description": "Delete a station (it leaves the lists; the tickets already sent keep its name). Refused while "
         "products or categories are routed to it or it has dishes to cook.",
         "risk": "high",
+        "check": "kitchen.station.get",
     },
 )
 def delete_station(ctx: OperationContext, data: StationRefIn) -> dict:

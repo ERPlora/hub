@@ -113,7 +113,8 @@ fila. La que completo desde su fila se queda en su sitio, como hecha y sin accio
 cambio de pestaña.
 
 #### Tarea (hoja)
-Se abre sobre la lista con: **TSK-AAAAMMDD-NNNN — Título**, su estado y su prioridad; la descripción;
+Se abre sobre la lista con: **TSK-AAAAMMDD-NNNN — Título**, entero en las líneas que necesite; su estado y su
+prioridad; la descripción;
 **Vence**, **Completada**, **Asignada a** («Sin asignar»), **Proyecto**, **Creada** y **Creada por**.
 
 - **Estado**: selector con Por hacer, En curso, Bloqueada, Hecha y Cancelada; **Completar**.
@@ -314,7 +315,8 @@ Actor: quien puede crear tareas y ve la madre
 Pantalla: Tarea
 Pasos:
 1. Abre la tarea, escribe el título en «Nueva subtarea…» y pulsa **Añadir subtarea**: sale en la
-   lista al momento, con su número, en el proyecto de la madre.
+   lista al momento, con su número, en el proyecto de la madre. Mientras se añade, el botón espera con una
+   rueda y otro toque no añade otra.
 2. **Abrir** en la subtarea entra en ella, con la ruta de números arriba; **Volver** sale a la madre.
 Entra: el título y la madre.
 Sale: la subtarea (`task.task.created`).
@@ -328,7 +330,8 @@ Pantalla: Tarea
 Pasos:
 1. Abre la tarea y escribe en «Añadir comentario…».
 2. Pulsa **Comentar**: el comentario entra arriba del hilo con mi nombre y la hora; la caja se vacía
-   (lo que tecleé mientras se enviaba se queda).
+   (lo que tecleé mientras se enviaba se queda). Mientras se envía, el botón espera con una rueda y otro
+   toque no manda otro.
 Entra: la tarea y el texto (obligatorio, hasta 5000). El autor sale siempre de la sesión, y el hilo lo nombra
 como al creador de la tarea (TASK-F02).
 Sale: el comentario (`task.comment.added`). El hilo es un registro: no se edita ni se borra.

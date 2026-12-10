@@ -104,7 +104,9 @@ describe('BlueprintReview', () => {
     const button = m.wrapper.get('[data-testid="review-import"]');
     expect(button.text()).toBe('Importing…');
     expect((button.element as HTMLElement & { disabled?: boolean }).disabled).toBe(true);
+    expect(button.find('ion-spinner[slot="start"]').exists()).toBe(true);
     await m.wrapper.setProps({ pending: false, error: 'The app refused it.' });
+    expect(m.wrapper.get('[data-testid="review-import"]').find('ion-spinner').exists()).toBe(false);
     expect(m.wrapper.get('[data-testid="review-error"]').text()).toContain('The import failed: The app refused it.');
     await m.wrapper.get('[data-testid="review-back"]').trigger('click');
     expect(m.wrapper.emitted('back')).toHaveLength(1);

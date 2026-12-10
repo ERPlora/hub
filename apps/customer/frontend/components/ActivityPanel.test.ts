@@ -233,6 +233,22 @@ describe('ActivityPanel: adding a note (F05)', () => {
     await flush();
     expect(s.note().props('errorText')).toBe('Too long');
     expect(s.note().props('modelValue')).toBe('x');
+    // Typed again, the reason goes at once, before «Add» (hub#3322).
+    s.note().element.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    expect(s.note().props('errorText') || '').toBe('');
+  });
+
+  it('a refusal that names no field is said under the note too, and typing does not take it away', async () => {
+    const s = await setup();
+    s.net.onApi(() => refusal(409, 'base.hub_busy', 'The business is busy. Try again.'));
+    await s.note().setValue('x');
+    await s.wrapper.get('[data-testid="customer-note-form"]').trigger('submit');
+    await flush();
+    expect(s.note().props('errorText')).toBe('The business is busy. Try again.');
+    s.note().element.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    expect(s.note().props('errorText')).toBe('The business is busy. Try again.');
   });
 
   it('who cannot manage cards sees the activity without the note form', async () => {

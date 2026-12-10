@@ -14,6 +14,7 @@ function detail(fields: Partial<PersonDetail> = {}): PersonDetail {
     email: 'eva@example.com',
     role: 'hub_employee',
     ways: { account: true, pin: true, badge: false },
+    access: 'Cuenta + PIN',
     entered: true,
     me: false,
     pin_set_at: '2026-10-20T09:00:00Z',
@@ -157,7 +158,7 @@ describe('PersonPage', () => {
 
   it('a card somebody else carries, or too many tried, is told from its code', async () => {
     const m = await open({
-      onApi: () => Response.json({ error: { code: 'base.badge_taken', message: 'Taken (server words)' } }, { status: 409 }),
+      onApi: () => Response.json({ error: { code: 'base.badge_taken', message: 'Taken (server words)', fields: { badge: 'Taken (server words)' } } }, { status: 409 }),
     });
     await m.result(m.call, 'base.person.detail', detail());
     type(m.wrapper.get('[data-testid="person-badge-input"]'), 'CARD-0004');

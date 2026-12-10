@@ -11,7 +11,7 @@ import type { Step, Trigger } from '../operations/document';
 import type { ClauseOut } from '../operations/dry_run';
 import type { RunStatus } from '../operations/fields';
 import type { LogEntry } from '../operations/runs';
-import { callOrigin, delayParts, valueToParts } from './document';
+import { callOrigin, delayParts, type DelayUnit, valueToParts } from './document';
 import { isPath } from './paths';
 
 /** The translator the phrasing needs: `t` and `te` of the app, its language and the business's clock. */
@@ -184,9 +184,9 @@ export function describeDuration(seconds: number, p: Phrasing): string {
   return `${amount} ${p.t(`flow.steps.units.${unit}.${amount === 1 ? 'one' : 'many'}`)}`;
 }
 
-/** «Wait 1 hour». */
-export function describeDelay(seconds: number, p: Phrasing): string {
-  const { amount, unit } = delayParts(seconds);
+/** «Wait 1 hour»; in `chosen` when it is whole in it. */
+export function describeDelay(seconds: number, p: Phrasing, chosen?: DelayUnit): string {
+  const { amount, unit } = delayParts(seconds, chosen);
   return p.t('flow.steps.wait', { amount, unit: p.t(`flow.steps.units.${unit}.${amount === 1 ? 'one' : 'many'}`) });
 }
 

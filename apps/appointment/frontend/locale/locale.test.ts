@@ -48,7 +48,6 @@ describe('appointment catalogues (en source + es)', () => {
       ['appointment.scope.following', 'This and all following appointments', 'Esta y todas las siguientes'],
       ['appointment.history.title', 'Appointment history', 'Historial de la cita'],
       ['appointment.series.empty', 'No repeating appointments yet.', 'Todavía no hay citas periódicas.'],
-      ['appointment.series.noEnd', 'No end', 'Sin fin'],
       ['appointment.series.form.create', 'Create repeating appointment', 'Crear cita periódica'],
       ['appointment.series.form.save', 'Save from this occurrence on', 'Guardar de esta cita en adelante'],
       ['appointment.settings.saved', 'Settings saved.', 'Ajustes guardados.'],

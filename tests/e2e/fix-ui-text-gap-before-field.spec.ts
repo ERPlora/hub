@@ -11,12 +11,13 @@ import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
 import { hostPage, login, saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
-import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
 import { cleanUp, createCard, e2eName, inputOf, spanishMobile } from './customer-helpers';
 import { expectRoomOverLabel, expectTextClearOfLabel } from './field-labels';
+import { openErase, openHealth, openTicketCancel } from './form-windows';
 import { presentedDialog } from './inventory-helpers';
+import { cleanTickets } from './kitchen-helpers';
 import { bookingOn, cleanUpTagged, guestRowInTheBook, madridDay } from './reservation-helpers';
 import { WINDOW_SIZES as SIZES } from './screen';
 import { post, rowAction } from './service-helpers';
@@ -34,14 +35,7 @@ const BOOK = { day: madridDay(AHEAD), sentinel: 79, reason: `${TAG} open` };
 const turnedOn: string[] = [];
 
 function cleanAll(): void {
-  const tickets = `select id from kitchen_ticket where label like '${TICKET}%'`;
-  psql(
-    [
-      `delete from kitchen_logentry where ticket_id in (${tickets})`,
-      `delete from kitchen_ticketitem where ticket_id in (${tickets})`,
-      `delete from kitchen_ticket where label like '${TICKET}%'`,
-    ].join('; '),
-  );
+  cleanTickets(TICKET);
   cleanUpTagged(TAG, BOOK.sentinel);
   cleanUp();
 }
@@ -85,9 +79,7 @@ for (const lang of LANGS) {
     const page = await ownerPage(browser, lang, '/customer/customers');
     try {
       const card = await createCard(page.context(), { name: e2eName('Gap Erase'), phone: spanishMobile() });
-      await page.goto(`/customer/customers/${card.id}`);
-      await shown(page).locator('[data-testid=customer-detail-erase]').click();
-      const panel = shown(page).locator('[data-testid=customer-erase]');
+      const panel = await openErase(page, card.id);
       const reason = panel.locator('[data-testid=customer-erase-reason]');
       await inputOf(panel, 'customer-erase-reason').fill('Asked at the counter');
       await saveSessionForTheSweep(page.context());
@@ -117,11 +109,7 @@ for (const lang of LANGS) {
     const page = await ownerPage(browser, lang, '/customer/customers');
     try {
       const card = await createCard(page.context(), { name: e2eName('Gap Health') });
-      await page.goto(`/customer/customers/${card.id}`);
-      const health = shown(page).locator('[data-testid=customer-health]');
-      await health.locator('[data-testid=customer-health-ask]').click();
-      await health.locator('[data-testid=customer-health-confirm]').click();
-      await health.locator('[data-testid=customer-health-edit]').click();
+      const health = await openHealth(page, card.id);
       const allergies = health.locator('[data-testid=customer-health-allergies-input]');
       await allergies.locator('textarea').fill('PPD');
       await atEachSize(page, `CUSTOMER-F32-${lang}`, async (where) => {
@@ -138,10 +126,10 @@ for (const lang of LANGS) {
   test(`in ${lang}, cancelling a ticket: the reason's label is clear of the warning`, async ({ browser }) => {
     const page = await ownerPage(browser, lang, '/kitchen/tickets');
     try {
-      const ticket = await post<{ id: string }>(page.context(), '/kitchen/tickets', { label: `${TICKET} ${lang}`, items: [{ name: 'Dish', quantity: '1' }] });
+      const label = `${TICKET} ${lang}`;
+      const ticket = await post<{ id: string }>(page.context(), '/kitchen/tickets', { label, items: [{ name: 'Dish', quantity: '1' }] });
       await page.reload();
-      await shown(page).locator('[data-testid=kitchen-tickets-search] input').fill(`${TICKET} ${lang}`);
-      const dialog = await presentedDialog(page, 'kitchen-tickets-cancel', () => rowAction(page, 'kitchen-tickets', ticket.id, 'cancel'));
+      const dialog = await openTicketCancel(page, { id: ticket.id, label });
       const reason = dialog.locator('[data-testid=kitchen-tickets-cancel-reason]');
       await reason.locator('input').fill('Guest left');
       await atEachSize(page, `KITCHEN-F22-${lang}`, (where) => expectTextClearOfLabel(dialog.locator('p'), reason, where));

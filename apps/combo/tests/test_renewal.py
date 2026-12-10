@@ -1,12 +1,14 @@
 """What changing a menu's dishes for those of a photo would do, read before the assistant's card (WORKBOOK COMBO-F20):
-the card says, for each course of the photo, what comes in, what goes out and what stays; and a dish the business does
-not have, a name that fits several products or a course the menu lacks never reach a card."""
+the card says, for each course of the photo, what comes in (and which of it is new to Inventory), what goes out and what
+stays; and a dish that cannot be created, a name that fits several products or a course the menu lacks never reach a
+card."""
 
 import pytest
 from django.utils import translation
 from live.errors import Conflict, InvalidPayload
 from live.operations import get
 
+from apps.inventory.models import Product
 from base import assistant
 
 from .conftest import HUB_DB, ctx_for, make_combo, make_group, make_option, make_product, run
@@ -52,11 +54,37 @@ def test_the_card_speaks_the_person_s_language():
     ]
 
 
-def test_dishes_the_business_does_not_have_stop_the_card_and_are_said_together():
+def test_the_card_says_which_dishes_come_in_new_to_inventory():
+    today()
+    photo = {**PHOTO, "courses": [{"group": "Starters", "products": ["Gazpacho", "Cold almond soup", "lentils"]}]}
+
+    english, spanish = card(photo)[1]["value"], card(photo, "es")[1]["value"]
+
+    assert english == [
+        "Comes in: Gazpacho", "Comes in: Cold almond soup (new in Inventory)", "Stays: Lentils",
+        "Stays: Salad (always on the menu)",
+    ]
+    assert spanish == [
+        "Entra: Gazpacho", "Entra: Cold almond soup (nuevo en Inventario)", "Se queda: Lentils",
+        "Se queda: Salad (siempre en el menú)",
+    ]
+
+
+def test_a_dish_inventory_lacks_passes_the_check_and_is_not_created_before_the_yes():
+    menu = today()
+
+    checked = run("combo.combo.renew_check", {**PHOTO, "courses": [{"group": "Mains", "products": ["Squid"]}]})
+
+    assert checked.id == menu.id
+    assert not Product.objects.filter(name="Squid").exists()
+
+
+def test_dishes_that_cannot_be_created_stop_the_card_and_are_said_together():
     today()
 
     with pytest.raises(InvalidPayload) as caught:
-        run("combo.combo.renew_check", {**PHOTO, "courses": [{"group": "Mains", "products": ["Squid", "Beef steak", "Tuna"]}]})
+        run("combo.combo.renew_check", {**PHOTO, "courses": [{"group": "Mains", "products": ["Squid", "Beef steak", "Tuna"]}]},
+            ctx_for(permissions={"combo.view", "combo.manage"}))
 
     assert (caught.value.code, caught.value.fields) == (
         "combo.dishes_not_found",
@@ -94,17 +122,18 @@ def test_a_course_said_with_its_menu_read_once_stays_the_one_the_card_showed():
     assert (checked.id, [group.name for group in checked.groups]) == (menu.id, ["Starters"])
 
 
-def test_a_card_drawn_for_dishes_the_business_lacks_keeps_the_model_s_data_for_its_check_to_refuse():
+def test_a_card_drawn_for_dishes_its_check_refuses_keeps_the_model_s_data_for_its_check_to_refuse():
     today()
 
-    fields = card({**PHOTO, "courses": [{"group": "Mains", "products": ["Squid"]}]})
+    fields = card({**PHOTO, "courses": [{"group": "Mains", "products": ["Beef stek"]}]})
 
     assert [field["name"] for field in fields] == ["combo", "courses"]
 
 
 def test_a_dish_misread_by_little_is_refused_with_the_names_inventory_has_like_it():
     """«Chuleta» read where the blackboard says «Cinta»: the refusal says the product that is there, so the change is
-    sent again with its name, or the person is asked about it, without looking through Inventory."""
+    sent again with its name, or the person is asked about it, without looking through Inventory. «Squid», like no
+    product there, is not asked about: the change sent again creates it."""
     menu = make_combo("Menu of the day")
     make_group(menu, "Mains")
     make_product("Cinta de lomo con patatas")
@@ -118,6 +147,6 @@ def test_a_dish_misread_by_little_is_refused_with_the_names_inventory_has_like_i
         ]})
 
     assert caught.value.message == (
-        "These dishes are not in Inventory: CHULETA de lomo con patatas, Cuarto de pollo a la brasa, Squid. Create them "
-        "first or say what they are called there. Similar names there: Cinta de lomo con patatas, 1/4 Pollo a la brasa."
+        "These dishes are not in Inventory: CHULETA de lomo con patatas, Cuarto de pollo a la brasa. Create them first "
+        "or say what they are called there. Similar names there: Cinta de lomo con patatas, 1/4 Pollo a la brasa."
     )

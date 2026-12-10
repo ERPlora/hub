@@ -548,3 +548,23 @@ msgstr "Stock bajo"
 #: events.py
 msgid "Enough stock again"
 msgstr "Vuelve a haber stock suficiente"
+
+#: apps.py
+msgctxt "product status"
+msgid "Active"
+msgstr "Activo"
+
+#: apps.py
+msgctxt "product status"
+msgid "Inactive"
+msgstr "Inactivo"
+
+#: apps.py
+msgctxt "product status"
+msgid "Not configured"
+msgstr "Sin configurar"
+
+#: apps.py
+msgctxt "product status"
+msgid "Sold out"
+msgstr "Agotado"

@@ -24,6 +24,8 @@ export interface LogOut {
   actor: string;
   /** No person did it: the platform (the kitchen by itself, an automation, a recovery). */
   by_platform: boolean;
+  /** Who did it, in words: the person’s or the key’s name, or «System». */
+  who: string;
   notes: string;
   created_at: string;
 }

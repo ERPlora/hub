@@ -14,6 +14,7 @@ def test_a_row_carries_everything_a_cart_says(shop):
     row = run("cart_checkout.cart.list", {"session_token": "sess_ana"}).rows[0]
     assert row.model_dump() == {
         "id": shop["ana"].id,
+        "title": "ana@example.com",
         "session_token": "sess_ana",
         "customer_email": "ana@example.com",
         "customer_name": "Ana García",

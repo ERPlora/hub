@@ -157,6 +157,7 @@ class DocumentOut(Schema):
 
 class ExpenseRowOut(Schema):
     id: UUID
+    title: str = Field(description="How its list names it: its supplier, else the document's file.")
     status: Status
     kind: Kind
     supplier_name: str

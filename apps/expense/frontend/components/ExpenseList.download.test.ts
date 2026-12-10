@@ -28,7 +28,7 @@ describe('ExpenseList: «Download»', () => {
     expect(offeredListTools(s.wrapper)).toEqual(['download']);
     const request = await downloadList(s.wrapper, 'xlsx');
     expect(s.exportList).toHaveBeenCalledWith(request);
-    expect(request.columns.map((column) => column.key)).toEqual(['supplier_name', 'registry', 'number', 'issue_date', 'base', 'vat', 'total', 'status', 'paid']);
+    expect(request.columns.map((column) => column.key)).toEqual(['title', 'registry', 'number', 'issue_date', 'base', 'vat', 'total', 'status', 'paid']);
     expect(request.columns.find((column) => column.key === 'status')?.options).toEqual({ reading: 'Reading', to_review: 'To review', confirmed: 'Confirmed' });
   });
 

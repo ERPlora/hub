@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { printPaper } from '../../../../base/frontend/lib/print';
 import ReceiptPaper from '../../../sale/frontend/components/document/ReceiptPaper.vue';
+import { saleOut } from '../../../sale/frontend/components/document/__tests__/fixtures';
+import { receiptClaimUrl } from '../../../sale/frontend/composables/useReceiptClaim';
 import { type Answers, flush, mountRedsys } from '../__tests__/mount-redsys';
 import { RECEIPT } from '../__tests__/payments';
 import PaymentPrintJob from './PaymentPrintJob.vue';
@@ -24,7 +26,7 @@ function noPrinterThenNoted(): () => Promise<Response> {
 
 async function setup(answers: Answers) {
   const m = await mountRedsys(PaymentPrintJob, { props: { paymentId: 'p1' }, answers });
-  await flush();
+  await vi.waitFor(() => expect(m.wrapper.emitted('done')).toHaveLength(1));
   await flush();
   return m;
 }
@@ -48,6 +50,10 @@ describe('PaymentPrintJob', () => {
   });
 
   it('without a receipt printer reads the receipt once, prints it on the device and only then notes it there', async () => {
+    let claimPrinted: string | null | undefined;
+    vi.mocked(printPaper).mockImplementation(async (element) => {
+      claimPrinted = element.querySelector('[data-testid=sale-receipt-claim] img')?.getAttribute('src');
+    });
     const s = await setup({ [PRINT]: noPrinterThenNoted(), [RECEIPT_PATH]: [200, RECEIPT] });
     expect(calls(s)).toEqual([
       ['POST', PRINT, {}, { id: 'p1' }],
@@ -56,10 +62,49 @@ describe('PaymentPrintJob', () => {
     ]);
     expect(s.params('redsys.payment.receipt')).toEqual([]);
     const paper = s.wrapper.findComponent(ReceiptPaper);
-    expect([paper.props('sale'), paper.props('letterhead'), paper.props('duplicate')]).toEqual([RECEIPT.sale, RECEIPT.letterhead, false]);
-    expect(printPaper).toHaveBeenCalledWith(paper.element.parentElement, { title: RECEIPT.sale.number });
+    const shown = ['sale', 'letterhead', 'settings', 'duplicate', 'record'] as const;
+    expect(shown.map((prop) => paper.props(prop))).toEqual([
+      RECEIPT.sale,
+      RECEIPT.letterhead,
+      RECEIPT.settings,
+      false,
+      RECEIPT.record,
+    ]);
+    expect(paper.find('[data-testid=sale-receipt-qr] img').attributes('src')).toBe(RECEIPT.record?.qr_svg);
+    // As the sale's document: the QR to ask for the full invoice, already drawn when it goes to the device, with its
+    // code under it, and the footer the business wrote.
+    const code = '20261014-0007-K7Q2M9XD3FPA';
+    expect(paper.props('claim')).toEqual({
+      code,
+      url: receiptClaimUrl(window.location, code),
+      image: expect.stringMatching(/^data:image\/png;base64,/),
+    });
+    expect(claimPrinted).toBe(paper.props('claim')?.image);
+    expect(paper.find('[data-testid=sale-receipt-claim-hint]').text()).toBe(code);
+    expect(paper.find('[data-testid=sale-receipt-footer]').text()).toBe('Thank you for coming!');
+    // The paper itself goes to the device, never the hidden box that keeps it out of sight: a copy of that box prints blank.
+    expect(printPaper).toHaveBeenCalledWith(paper.element, { title: RECEIPT.sale.number });
+    expect(paper.element.hasAttribute('hidden')).toBe(false);
     expect(toastError).not.toHaveBeenCalled();
     expect(s.wrapper.emitted('done')).toHaveLength(1);
+  });
+
+  it('a receipt without a VeriFactu record prints with no tax QR', async () => {
+    const s = await setup({ [PRINT]: noPrinterThenNoted(), [RECEIPT_PATH]: [200, { ...RECEIPT, record: null }] });
+    const paper = s.wrapper.findComponent(ReceiptPaper);
+    expect(paper.props('record')).toBeNull();
+    expect(paper.find('[data-testid=sale-receipt-qr]').exists()).toBe(false);
+    expect(printPaper).toHaveBeenCalledTimes(1);
+  });
+
+  it('a sale with no code to ask for its full invoice prints with no second QR, and with no footer when none is written', async () => {
+    const plain = { ...RECEIPT, sale: saleOut(), settings: { receipt_footer: '' } };
+    const s = await setup({ [PRINT]: noPrinterThenNoted(), [RECEIPT_PATH]: [200, plain] });
+    const paper = s.wrapper.findComponent(ReceiptPaper);
+    expect(paper.props('claim')).toBeNull();
+    expect(paper.find('[data-testid=sale-receipt-claim]').exists()).toBe(false);
+    expect(paper.find('[data-testid=sale-receipt-footer]').exists()).toBe(false);
+    expect(printPaper).toHaveBeenCalledTimes(1);
   });
 
   it('a print the device refuses says so and is not noted as printed', async () => {
@@ -70,10 +115,12 @@ describe('PaymentPrintJob', () => {
     expect(s.wrapper.emitted('done')).toHaveLength(1);
   });
 
-  it('a receipt that cannot be read says why and prints nothing', async () => {
-    const refused = { error: { code: 'redsys.no_sale', message: 'This payment has no sale, so it has no receipt.' } };
-    const s = await setup({ [PRINT]: [409, NO_PRINTER], [RECEIPT_PATH]: [409, refused] });
-    expect(toastError).toHaveBeenCalledWith('Could not print: This payment has no sale, so it has no receipt.');
+  it.each([
+    ['redsys.no_sale', 'This payment has no sale, so it has no receipt.'],
+    ['sale.record_unreadable', 'Its VeriFactu record could not be read, and its paper never prints without its QR.'],
+  ])('a receipt that cannot be read (%s) says why and prints nothing', async (code, message) => {
+    const s = await setup({ [PRINT]: [409, NO_PRINTER], [RECEIPT_PATH]: [409, { error: { code, message } }] });
+    expect(toastError).toHaveBeenCalledWith(`Could not print: ${message}`);
     expect(printPaper).not.toHaveBeenCalled();
     expect(s.wrapper.emitted('done')).toHaveLength(1);
   });
