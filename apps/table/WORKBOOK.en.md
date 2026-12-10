@@ -109,7 +109,7 @@ The **Tables** menu has five tabs: **Floor plan**, **Zones**, **Tables**, **Sess
 can change it; the buttons the profile cannot use do not show.
 
 ### Floor plan
-<!-- from WORKBOOK.md sha256:d7ebffba514e -->
+<!-- from WORKBOOK.md sha256:417f41afe268 -->
 Here you see at a glance how the room is doing: each table in its place, with its colour and, when it is
 occupied, how long the party has been seated. In **Service** you tap a free table to seat a party and an
 occupied one to open its check, order more or charge it; pressing and holding a table, you move the check
@@ -119,12 +119,13 @@ and add zones and tables.
 The colour of each table says how it is:
 
 - **Green**, Available: it is free and can be seated.
-- **Filled with the main colour** (blue by default), Occupied: a party is seated with its check open.
+- **Filled with the main colour** (blue by default), Occupied: a party is seated with its check open, or an order
+  from the table's QR waits to be accepted (Online orders).
 - **Yellow**, Reserved: its booking starts within an hour or has already started.
 - **Grey stripes**, Blocked: it is out of service and cannot be seated.
 
 #### Details
-<!-- from WORKBOOK.md sha256:0d59f69154cf -->
+<!-- from WORKBOOK.md sha256:7b1d7cd5d9b5 -->
 Menu **Tables → Floor plan**. At the top are the strip of zones (it slides sideways on the phone and
 fades at an edge with more zones behind it), the **Service / Edit plan** switch (only for whoever can draw
 the plan) and, in "Edit plan", a "+" ("Add zone or table") and a pencil ("Edit zone"). Each tab has a dot
@@ -156,7 +157,8 @@ The colour of each table says its status:
 
 - **Green**, Available: soft green background and green border. It is free and can be seated.
 - **Filled with colour**, Occupied: the whole table in the main colour of the "Theme palette" (blue with
-  the ERPlora palette). A party is seated with its check open.
+  the ERPlora palette). A party is seated with its check open, or an order from the table's QR waits to be accepted,
+  with its check open and empty (ONLINE_ORDER-F05).
 - **Yellow**, Reserved: soft yellow background and dashed yellow border. Its booking starts within an hour
   or has already started.
 - **Grey stripes**, Blocked: it is out of service and cannot be seated until it is unblocked.

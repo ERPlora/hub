@@ -320,7 +320,7 @@ unidad no se guarda («La cantidad no encaja con el escalón del producto (1 g).
 Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10
 
 ### ONLINE_ORDER-F05 Aceptar o rechazar el primer pedido de una mesa
-Estado: hecho
+Estado: hecho (sin decidir el pedido desde la propia mesa en el TPV: ver «Lo que queda fuera»)
 Actor: empleado, responsable, administrador o propietario; el asistente, con la sesión de quien habla
 Pantalla: Pedidos
 Pasos:
@@ -349,7 +349,7 @@ rechazar, ver las mesas y sus cuentas o cerrar una mesa («No tienes permiso»).
 Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, TABLE-F10, TABLE-F18, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 El cliente ve si su pedido se ha aceptado
-Estado: hecho
+Estado: hecho (sin enseñar toda la cuenta de la mesa: ver «Lo que queda fuera»)
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
 Pasos:
@@ -931,8 +931,12 @@ más.
   móvil, con Redsys (`apps/redsys/WORKBOOK.md`).
 - La verificación del teléfono por SMS, la rotación automática del QR y su caducidad por tiempo.
 - La carta solo para mirar, con un QR para todo el local, es la de la Página web del negocio.
-- Ver el pedido que espera y aceptarlo o rechazarlo desde la propia mesa en el TPV, con una señal en la pantalla de
-  venta: hoy la mesa sale ocupada al momento y el pedido se decide en **Pedidos**, desde el centro de avisos.
+- **Pendiente (hub#3501), cuando cambie «Elegir mesa» de Ventas**: la mesa con un pedido que espera parpadea en el
+  TPV, y en la pantalla de venta el botón de las mesas lleva la misma señal, hasta que alguien la toca; al tocarla se
+  ve el pedido y se acepta o se rechaza ahí mismo, y el pedido de una mesa deja de salir en el centro de avisos. Con la
+  cuenta de la mesa abierta, su página enseña toda la cuenta (lo de cada móvil y lo que añade el camarero, con su
+  total) y se pone al día sola. Hoy la mesa sale ocupada al momento, el pedido se decide en **Pedidos** desde el centro
+  de avisos y cada móvil ve solo sus pedidos.
 
 ## Decisiones de mercado (2026-11-25)
 

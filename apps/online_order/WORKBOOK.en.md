@@ -343,8 +343,8 @@ that does not fit the step of its unit is not saved ("The quantity does not fit 
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:373755cf283c -->
-Status: done
+<!-- from WORKBOOK.md sha256:15649eae7524 -->
+Status: done (without deciding the order from the table itself at the POS: see "What stays out")
 Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
 Screen: Orders
 Steps:
@@ -372,8 +372,8 @@ check, or, when rejecting, see the tables and their checks or close a table ("Yo
 Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, TABLE-F10, TABLE-F18, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 The customer sees whether their order was accepted
-<!-- from WORKBOOK.md sha256:b735d4862864 -->
-Status: done
+<!-- from WORKBOOK.md sha256:1324f48b6175 -->
+Status: done (without showing the table's whole check: see "What stays out")
 Actor: customer (no session)
 Screen: Table page
 Steps:

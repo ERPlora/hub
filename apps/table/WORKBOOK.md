@@ -119,7 +119,8 @@ y mesas.
 El color de cada mesa dice cómo está:
 
 - **Verde**, Disponible: está libre y se puede sentar.
-- **Rellena del color principal** (azul de serie), Ocupada: hay un grupo sentado con su cuenta abierta.
+- **Rellena del color principal** (azul de serie), Ocupada: hay un grupo sentado con su cuenta abierta, o un pedido
+  desde el QR de la mesa espera a que lo acepten (Pedidos online).
 - **Amarilla**, Reservada: su reserva empieza dentro de una hora o ya ha empezado.
 - **Gris a rayas**, Bloqueada: está fuera de servicio y no se puede sentar.
 
@@ -157,7 +158,8 @@ El color de cada mesa dice su estado:
 
 - **Verde**, Disponible: fondo verde suave y borde verde. Está libre y se puede sentar.
 - **Rellena de color**, Ocupada: la mesa entera del color principal de la «Paleta de tema» (azul con la
-  paleta ERPlora). Hay un grupo sentado con su cuenta abierta.
+  paleta ERPlora). Hay un grupo sentado con su cuenta abierta, o un pedido desde el QR de la mesa espera a que lo
+  acepten, con su cuenta abierta y vacía (ONLINE_ORDER-F05).
 - **Amarilla**, Reservada: fondo amarillo suave y borde amarillo discontinuo. Su reserva empieza dentro de
   una hora o ya ha empezado.
 - **Gris a rayas**, Bloqueada: está fuera de servicio y no se puede sentar hasta que se desbloquee.
