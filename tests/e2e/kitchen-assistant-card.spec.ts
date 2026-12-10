@@ -17,6 +17,7 @@ import { A } from './stack';
 import { cardSpec, datumOf, fieldsOf, literally, seenAtEachSize, VIEWPORTS } from './assistant-card-helpers';
 import { cancel, card, openPanelAtTheDesk, ownerIn } from './assistant-panel';
 import { cleanInventory, createProduct, stamp } from './inventory-helpers';
+import { forgetTagged } from './printing-helpers';
 import { cleanSales } from './sale-helpers';
 import { post } from './service-helpers';
 
@@ -37,7 +38,6 @@ const GENERIC = { es: 'Registro', en: 'Record' };
 function cleanUp(): void {
   const tickets = `select id from kitchen_ticket where label like '${TAG}%'`;
   const stations = `select id from kitchen_station where name like '${TAG}%'`;
-  const printers = `select id from printing_printer where name like '${TAG}%'`;
   psql(
     [
       `delete from kitchen_logentry where ticket_id in (${tickets}) or station_id in (${stations})`,
@@ -46,13 +46,9 @@ function cleanUp(): void {
       `delete from kitchen_productroute where station_id in (${stations}) or product_id in (select id from inventory_product where sku like 'E2E-TJK-%')`,
       `delete from kitchen_categoryroute where station_id in (${stations})`,
       `delete from kitchen_station where id in (${stations})`,
-      ...['receipt_printer_id', 'kitchen_printer_id', 'bar_printer_id', 'label_printer_id'].map(
-        (column) => `update printing_settings set ${column} = null where ${column} in (${printers})`,
-      ),
-      `delete from printing_printjob where printer_id in (${printers})`,
-      `delete from printing_printer where id in (${printers})`,
     ].join('; '),
   );
+  forgetTagged(TAG);
   cleanSales();
   cleanInventory();
 }
