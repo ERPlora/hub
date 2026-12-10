@@ -93,6 +93,7 @@ function change(patch: Partial<AskStep>): void {
       :max="MAX_HOURS"
       :value="step.hours"
       :label="$t('flow.ask.hours')"
+      :helper-text="$t('flow.ask.hoursRange')"
       label-placement="floating"
       fill="outline"
       mode="md"

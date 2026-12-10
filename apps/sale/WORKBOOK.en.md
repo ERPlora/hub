@@ -1738,7 +1738,7 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:e9491a1a8d25 -->
+<!-- from WORKBOOK.md sha256:7669414d5898 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1766,7 +1766,7 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | A sale's refunds, with the state and the number of their corrective invoice | see sales | F31 | `sale.refund.list` |
 | The refund recorded with a key | see sales | F31 | `sale.refund.by_idempotency_key` |
 | The product of a new line as the write that adds it finds it, to check it before the assistant's card; words that are no product, or fit several, draw no card | build the check | F20 | `sale.order_line.check` |
-| The name of a record a write of Sales touches, by its id, and that of a refund, by its sale ("Refund of sale 20261014-0007"), by which Services names the one that gives sessions back (SERVICE-F26); a check already charged, by its title and the number of its sale ("Table 4 · 20261014-0007"; with no title, the number alone): only for the assistant's card; what does not exist or the person asking may not read goes unnamed | see sales | F20, F32, F35 | `sale.record.get` |
+| The name of a record a write of Sales touches, by its id, and that of a refund, by its sale ("Refund of sale 20261014-0007"), by which Services names the one that gives sessions back (SERVICE-F26); a check already charged, by its title and the number of its sale ("Table 4 · 20261014-0007"; with no title, the number alone), and the Inventory category of a line sold, by whose name Reports groups the lines (REPORTS-F01): only for the assistant's card and the data of a report; what does not exist or the person asking may not read goes unnamed | see sales | F20, F32, F35 | `sale.record.get` |
 | The name of several checks at once, by their ids (up to 100), as `sale.record.get` names them, in the same queries for one as for a hundred and with a single question to Tables: with it Customers names the page of linked orders of a card (CUSTOMER-F19); a check Sales does not have is left out | see sales | F20 | `sale.order.names` |
 | The sale whose ticket carries a code, typed as the customer writes it, and whether the code has expired: with it Invoicing's public page opens the full invoice (INVOICE-F04); a code that opens nothing gives none | only the system | F29 | `sale.receipt_code.resolve` |
 | A refund by its id, with the sale it gives back, what it gave back and the number of its corrective invoice: with it Invoicing names the refund it rectifies (INVOICE-F09, INVOICE-F10); it locks nothing, and one that does not exist is not found | only the system | F31 | `sale.refund.get` |
