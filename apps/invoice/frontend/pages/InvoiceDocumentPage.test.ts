@@ -2,6 +2,7 @@
 // can be done with it in the bar (print, download its PDF, email it, mark it as paid, rectify it, turn a ticket into a
 // full invoice) and, above it, only what the A4 does not say: its status, its VeriFactu receipt, the documents it is
 // linked with and when it was paid. It follows `invoice.invoice.get` live.
+import { RELEASE_GRACE_MS } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -220,6 +221,7 @@ describe('InvoiceDocumentPage: the states of the screen', () => {
 });
 
 describe('InvoiceDocumentPage: its VeriFactu record (INVOICE-F17, F18; VERIFACTU-F19)', () => {
+  type Mounted = Awaited<ReturnType<typeof setup>>;
   const RECORD_OP = 'verifactu.record.by_invoice';
   const WITH_VERIFACTU = { ...OWNER, permissions: [...OWNER.permissions, 'verifactu.view_record'], apps: [{ label: 'verifactu', state: 'on' as const }] };
   const RECORD = {
@@ -278,6 +280,40 @@ describe('InvoiceDocumentPage: its VeriFactu record (INVOICE-F17, F18; VERIFACTU
       expect(s.src()).toBe(PAGE);
       s.wrapper.unmount();
     }
+  });
+
+  it('an invoice it cannot find, someone else’s to an employee, says only «Invoice not found» and stops asking its record', async () => {
+    // Whichever comes first: the record's answer (a receipt, or the not found the server gives it) or the invoice's.
+    const receipt = (s: Mounted) => s.result(RECORD_OP, { record: RECORD });
+    const refused = async (s: Mounted) => {
+      s.call.push(errorFrame(s.subId(RECORD_OP), 'invoice.not_found'));
+      await flush();
+    };
+    for (const first of [receipt, refused, null]) {
+      const s = await setup({ session: WITH_VERIFACTU });
+      if (first) await first(s);
+      s.call.push(errorFrame(s.subId(OP), 'invoice.not_found'));
+      await flush();
+      expect(s.find('invoice-document-load-error').text()).toContain('Invoice not found');
+      expect([s.find('invoice-verifactu').exists(), s.find('invoice-document-record-error').exists()]).toEqual([false, false]);
+      await s.clock.advance(RELEASE_GRACE_MS);
+      expect(s.params(RECORD_OP)).toEqual([]);
+      s.wrapper.unmount();
+    }
+  });
+
+  it('says nothing of its record before the invoice is there, whichever answer comes first', async () => {
+    const s = await setup({ session: WITH_VERIFACTU });
+    await s.result(RECORD_OP, { record: RECORD });
+    expect(s.find('invoice-verifactu').exists()).toBe(false);
+    await s.show(INVOICE);
+    expect(s.find('invoice-verifactu-csv').text()).toBe('CSV: A-ZGTHW2SE4KQ8B2');
+    const failed = await setup({ session: WITH_VERIFACTU });
+    failed.call.push(errorFrame(failed.subId(RECORD_OP), 'verifactu.boom'));
+    await flush();
+    expect(failed.find('invoice-document-record-error').exists()).toBe(false);
+    await failed.show(INVOICE);
+    expect(failed.find('invoice-document-record-error').exists()).toBe(true);
   });
 
   it('a record it cannot read shows no A4 and prints nothing: an invoice never goes without its QR', async () => {

@@ -10,6 +10,7 @@ from live.errors import NotFound
 from live.operations import operation
 
 from apps.invoice.models import Invoice
+from apps.invoice.queries import rows as invoice_rows
 from apps.verifactu import chain, envelope
 from apps.verifactu.models.records import Record
 from apps.verifactu.schemas.fields import Page
@@ -339,11 +340,14 @@ def get_record(ctx: OperationContext, data: RecordGetIn) -> RecordOut:
     },
 )
 def by_invoice(ctx: OperationContext, data: ByInvoiceIn) -> ByInvoiceOut:
+    # Looked up as Invoicing opens it: an invoice the caller may not see is not found, like one that does not exist,
+    # so its receipt never tells that it exists nor its number, date and amount.
+    invoice = invoice_rows.find_invoice(ctx, data.invoice_id, None)
     # Outside Spain no record is ever sent: the invoice carries no VeriFactu receipt, as with the app off.
     if outside_spain(ctx.scope):
         return ByInvoiceOut(record=None)
     record = (
-        Record.objects.filter(invoice_id=data.invoice_id)
+        Record.objects.filter(invoice=invoice)
         .order_by("-created_at", "-id")
         .first()
     )
