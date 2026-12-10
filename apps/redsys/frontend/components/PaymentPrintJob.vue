@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// One print of a payment's receipt: the receipt printer first; without one, its paper is read once, painted out of
-// sight and printed by the device, and only then is the payment noted as printed. Any other refusal (its fiscal
-// document pending) is said and nothing is printed.
+// One print of a payment's receipt: the receipt printer first; without one, its paper is read once, with the QR of its
+// VeriFactu record, painted out of sight and printed by the device, and only then is the payment noted as printed. Any
+// other refusal (its fiscal document pending, its record unreadable) is said and nothing is printed.
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { nextTick, onMounted, shallowRef, useTemplateRef } from 'vue';
@@ -58,6 +58,7 @@ onMounted(async () => {
       :sale="receipt.sale"
       :letterhead="receipt.letterhead"
       :duplicate="receipt.duplicate"
+      :record="receipt.record"
     />
   </div>
 </template>
