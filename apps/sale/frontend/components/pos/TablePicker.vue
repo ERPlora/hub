@@ -16,7 +16,7 @@ import { type FloorGlyphTable, type FloorZoneTab, FloorZoneTabs, InlineFeedback,
 import { type OutputOf, useCommand, useLive } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton, IonSearchbar } from '@ionic/vue';
-import { computed, shallowRef, useTemplateRef } from 'vue';
+import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useSearchbarName } from '../../composables/useSearchbarName';
 import { useLocale, useT } from '../../composables/useT';
@@ -68,11 +68,15 @@ const zoneId = computed(() => {
   const ids = tabs.value.map((tab) => tab.id);
   return [picked.value, props.seat?.zone_id].find((id) => !!id && ids.includes(id)) ?? ids[0] ?? null;
 });
-/** The zone on show; none while searching, as the search looks in every zone. */
+/** The zone tab marked; none while searching, as the search looks in every zone. */
 const shownZone = computed(() => (term.value ? null : zoneId.value));
+// The tables on screen are kept until the next answer comes: they are a search's only once one answered.
+const answered = shallowRef('');
+watch(list.data, () => (answered.value = term.value));
 const rows = computed(() => {
   const all = list.data.value?.rows ?? [];
-  return shownZone.value ? all.filter((row) => row.zone_id === shownZone.value) : all;
+  const zone = term.value && answered.value ? null : zoneId.value;
+  return zone ? all.filter((row) => row.zone_id === zone) : all;
 });
 const unset = computed(() => floor.data.value?.usable_tables === 0);
 const loadError = computed(() => list.error.value ?? zoneList?.error.value ?? null);

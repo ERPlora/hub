@@ -76,6 +76,19 @@ describe('TablePicker: the zones', () => {
     await pick(m, 'z2');
     expect(bar.value).toBe('');
     expect(m.params(LIST)[0].search).toBe('');
+    expect(tiles(m)).toEqual(['pos-table-tile-t3']);
+  });
+
+  it('until the search is answered, the zone’s tables stay: the tables of every zone never show mixed', async () => {
+    const m = await setup();
+    await m.tables(TABLES, ROOM);
+    await ionValue(m.wrapper.find('ion-searchbar').element, '1', 'ionInput');
+    expect(tiles(m)).toEqual(['pos-table-tile-t1', 'pos-table-tile-t2']);
+    await m.reopen();
+    await m.result(LIST, page([TABLES[0], TABLES[2]]));
+    expect(tiles(m)).toEqual(['pos-table-tile-t1', 'pos-table-tile-t3']);
+    await ionValue(m.wrapper.find('ion-searchbar').element, '12', 'ionInput');
+    expect(tiles(m)).toEqual(['pos-table-tile-t1', 'pos-table-tile-t3']);
   });
 
   it('waits for the zones before showing any table, so tables of every zone never show mixed', async () => {
