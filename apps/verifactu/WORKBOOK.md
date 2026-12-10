@@ -789,7 +789,9 @@ Entra: el id de la factura.
 Sale: el registro (`verifactu.record.by_invoice`); sin registro, nada (el documento sale sin QR).
 Si falla: sin VeriFactu activa, sin permiso de consulta o en un negocio de fuera de España, el documento sale sin
 QR ni recibo de VeriFactu. Una factura que la persona no ve en Facturación (la de otro, para un empleado) da «Factura
-no encontrada», igual que una que no existe: su registro no dice que existe, ni su número, su fecha o su importe.
+no encontrada», igual que una que no existe: su registro no dice que existe, ni su número, su fecha o su importe. El
+documento de una venta que la persona sí puede abrir en Ventas lleva su registro, como lo lleva su papel (el tique de un
+pago online que imprime quien ve los pagos online).
 Implicados: INVOICE-F17, INVOICE-F18
 
 ### VERIFACTU-F20 Enviar después lo que no pudo salir (contingencia automática)
