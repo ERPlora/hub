@@ -119,6 +119,7 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryOut }): vo
       :search-placeholder="$t('service.categories.search')"
       :labels="{ add: $t('service.categories.new'), loadError: $t('service.categories.loadError'), retry: $t('service.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

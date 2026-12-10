@@ -98,6 +98,7 @@ function onAction(event: DataTableActionEvent<Row>): void {
     :error="error"
     :page-size-chooser="false"
     testid="templates"
+    route-query
     @action="onAction"
     @retry="refresh"
   />

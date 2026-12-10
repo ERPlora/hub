@@ -188,6 +188,7 @@ function onAction({ actionId, row }: DataTableActionEvent<WaitingOrderOut>): voi
       :loading="list.status.value === 'loading'"
       :error="list.status.value === 'error' ? (list.error.value?.message ?? $t('online_order.orders.loadError')) : undefined"
       :labels="{ loadError: $t('online_order.orders.loadError'), retry: $t('online_order.orders.retry') }"
+      route-query
       @action="onAction"
       @retry="list.refresh()"
     >

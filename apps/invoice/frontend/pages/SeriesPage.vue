@@ -116,6 +116,7 @@ function onAction({ actionId, row }: { actionId: string; row: SeriesOut }): void
       :search-placeholder="$t('invoice.series.search')"
       :labels="{ add: $t('invoice.series.add'), loading: $t('invoice.series.loading'), loadError: $t('invoice.series.loadError'), retry: $t('invoice.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

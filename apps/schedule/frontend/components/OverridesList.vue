@@ -190,6 +190,7 @@ async function remove(): Promise<void> {
       :search-placeholder="$t('schedule.overrides.search')"
       :labels="tableLabels"
       :columns="columns"
+      route-query="overrides"
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

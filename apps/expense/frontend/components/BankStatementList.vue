@@ -85,6 +85,7 @@ async function act(event: DataTableActionEvent<BankStatement>): Promise<void> {
       :loading="!data && status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"
       :labels="{ loadError: $t('expense.bank.statementsError'), retry: $t('expense.live.retry') }"
+      route-query="statements"
       @page-change="table.goToPage"
       @page-size-change="table.setPageSize"
       @load-more="table.loadMore"

@@ -19,6 +19,8 @@ const props = defineProps<{
   testid: string;
   /** What an empty list says. */
   emptyMessage: string;
+  /** The table's state in the address, as `DataTable` takes it: on the session's screen, not in a dialog. */
+  routeQuery?: boolean | string;
 }>();
 
 const t = useT();
@@ -69,6 +71,7 @@ const columns = computed<DataTableColumn<MovementRow>[]>(() => [
     :error="tableError"
     :labels="{ loading: $t('cash_register.detail.loading'), retry: $t('cash_register.live.retry') }"
     :columns="columns"
+    :route-query="routeQuery"
     @page-change="table.goToPage"
     @load-more="table.loadMore"
     @sort-change="table.setSort"

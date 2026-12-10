@@ -22,7 +22,6 @@ import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonBadge, IonButton, IonChip, IonLabel, IonProgressBar, IonToggle } from '@ionic/vue';
 import { HubIcon } from '@erplora/ui/shell';
 import { computed, onMounted, ref, watch } from 'vue';
-import { useRoute } from 'vue-router';
 
 import ImportPreviewModal from '../components/ImportPreviewModal.vue';
 import ImportReportModal from '../components/ImportReportModal.vue';
@@ -41,15 +40,12 @@ import { filterParams, filtersInUse, PRICE_ENDS, PRODUCT_STATUSES, type ProductS
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 type Product = OutputOf<'inventory.product.list'>['rows'][number];
-/** `?status=` of a link (the till's «N articles cannot be sold» opens «unconfigured»). */
-const STATUS_FROM_QUERY: Record<string, ProductStatus> = { unconfigured: 'needs_tax_setup', needs_tax_setup: 'needs_tax_setup', active: 'active', inactive: 'inactive' };
 
 const { t, locale } = useT();
 const business = useBusinessMoney();
 const tabs = useAppTabs('inventory');
 const session = useSession();
 const client = useLiveClient();
-const route = useRoute();
 const { confirm } = useConfirm();
 const { units } = useUnits();
 
@@ -64,23 +60,9 @@ const unconfiguredText = computed(() => `${t('inventory.tax.unconfigured')} · $
 
 // ── The list ──────────────────────────────────────────────────────────────────────────────────────
 const table = useServerTable<NonNullable<InputOf<'inventory.product.list'>['sort']>>({ sort: 'name' });
-const PATH = '/inventory/products';
-/** The filters with the Status of a link's `?status=` (none: no Status filter); the others stay. */
-function withStatusOf(values: DataTableFilters, query: unknown): DataTableFilters {
-  const rest = Object.fromEntries(Object.entries(values).filter(([name]) => name !== 'status'));
-  const status = STATUS_FROM_QUERY[String(query ?? '')];
-  return status ? { ...rest, status } : rest;
-}
-/** The table's filters (its funnel), as typed: the price in euros. A filter not in use is absent. */
-const filters = ref<DataTableFilters>(withStatusOf({}, route.query.status));
-// A link to this page with another `?status=` while it is open (Ionic keeps it mounted) applies it.
-// Only on this page's own address: leaving for another tab leaves the filter as it was.
-watch(
-  () => [route.path, route.query.status] as const,
-  ([path, query], [, before]) => {
-    if (path === PATH && query !== before) filters.value = withStatusOf(filters.value, query);
-  },
-);
+/** The table's filters (its funnel), as typed: the price in euros. A filter not in use is absent. The table keeps them
+ *  in the address, so a link with `?status=needs_tax_setup` (the till's «N articles cannot be sold») opens filtered. */
+const filters = ref<DataTableFilters>({});
 // Only the filters that really apply narrow the list (an amount it cannot read does not).
 table.restart({ narrowed: filtersInUse(filters.value, business.value) > 0 });
 watch(filters, (now) => table.restart({ narrowed: filtersInUse(now, business.value) > 0 }));
@@ -350,6 +332,7 @@ async function importFile(file: File): Promise<void> {
       :error="tableError"
       :search-placeholder="$t('inventory.products.search')"
       :labels="{ add: $t('inventory.products.new'), loadError: $t('inventory.products.loadError'), retry: $t('inventory.live.retry') }"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

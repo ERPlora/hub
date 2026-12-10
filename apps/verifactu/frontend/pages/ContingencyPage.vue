@@ -157,6 +157,7 @@ async function onAction({ actionId, row }: { actionId: string; row: QueueRowOut 
       :search-placeholder="$t('verifactu.contingency.search')"
       :labels="{ loading: $t('verifactu.contingency.loading'), loadError: $t('verifactu.contingency.loadError'), retry: $t('verifactu.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

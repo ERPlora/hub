@@ -180,6 +180,7 @@ async function importFile(file: File): Promise<void> {
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('inventory.categories.search')"
       :labels="{ add: $t('inventory.categories.new'), loadError: $t('inventory.categories.loadError'), retry: $t('inventory.live.retry') }"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
