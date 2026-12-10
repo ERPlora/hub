@@ -1,17 +1,25 @@
 """What a write of Sales takes by the words a person said, found as that write finds it (BASE-F97): a section and a
-quick note the till's settings change, the section, the service and the menu of a line, and the payment method of a
-charge. The assistant's card names what each one finds, and a write that takes one as its own datum checks it with the
+quick note the till's settings change, the section, the service and the menu of a line, and the payment method and
+the customer of a charge. The assistant's card names what each one finds, and a write that takes one as its own datum checks it with the
 same read before its card: words several records fit, or none, draw no card and the model asks which one. No tool and
 no route: each read takes its data by the names its writes give them."""
 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
+from apps.customer.queries.said import said_customer
 from apps.sale.queries.departments import find_department, find_quick_note, line_department
 from apps.sale.queries.other_apps import call_app
 from apps.sale.queries.payment_methods import find_method
 from apps.sale.queries.service_lines import offered_service
-from apps.sale.schemas.said import FoundOut, LineDepartmentIn, LineMenuIn, LineServiceIn, MethodSaidIn
+from apps.sale.schemas.said import (
+    ChargeCustomerIn,
+    FoundOut,
+    LineDepartmentIn,
+    LineMenuIn,
+    LineServiceIn,
+    MethodSaidIn,
+)
 from apps.sale.schemas.settings import DepartmentRefIn, QuickNoteRefIn
 
 NOTHING_SAID = {"id": None, "name": ""}
@@ -99,3 +107,16 @@ def find_said_method(ctx: OperationContext, data: MethodSaidIn) -> dict:
     """The payment method a tender of a charge is paid with."""
     method = find_method(data.method_id, data.method)
     return {"id": method.pk, "name": method.display_name}
+
+
+@operation(
+    "sale.sale.customer",
+    kind="query",
+    permission="sale.view_sale",
+    input=ChargeCustomerIn,
+    output=FoundOut,
+    ai=INTERNAL,
+)
+def find_charge_customer(ctx: OperationContext, data: ChargeCustomerIn) -> dict:
+    """The customer a charge is for; none said, none (a check is charged to the customer it has)."""
+    return said_customer(ctx, data.customer_id, data.customer)

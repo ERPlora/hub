@@ -14,6 +14,7 @@ from apps.sale.schemas.fields import (
     A_BOOKING,
     A_CHECK,
     A_CUSTOMER,
+    A_CUSTOMER_SAID,
     A_MEMBER,
     A_METHOD,
     A_METHOD_SAID,
@@ -173,6 +174,7 @@ class CompleteIn(ChargeLinesIn):
     customer: _text(200, 1) | None = Field(
         None,
         description="The customer's name, phone or email, when the id is not known.",
+        json_schema_extra=A_CUSTOMER_SAID,
     )
     customer_name: _text(200) = Field(
         "", description="Invoice: name or company name (the card's by default)."

@@ -56,6 +56,11 @@ class MethodSaidIn(Closed):
         return self
 
 
+class ChargeCustomerIn(Closed):
+    customer_id: UUID | None = Field(None, description="The customer's id.")
+    customer: _text(200, 1) | None = Field(None, description="The customer's name, phone or email, when the id is not known.")
+
+
 class FoundOut(Schema):
     id: UUID | None = Field(description="Its id; none when nothing was said.")
     name: str = Field(description="Its name as the screens show it; empty when nothing was said.")

@@ -75,7 +75,8 @@ A_MODIFIER = names("sale.record.get", by="modifier_id")
 A_MEMBER = names("sale.record.get", by="staff_id")
 A_BOOKING = names("sale.record.get", by="appointment_id")
 A_VOUCHER = names("sale.record.get", by="grant_id")
-# Said by words, a section, a quick note, the section, service and menu of a line, a payment method and a sale are read
+# Said by words, a section, a quick note, the section, service and menu of a line, a payment method, a sale and the
+# customer of a charge are read
 # as the write will find them, so the card names the one found («Bakery» when «bak» was said), never only the words.
 # Beside the id the write takes the record by, the card neither reads nor shows them (``unless``); a section and a
 # quick note name that id (``name_of``), which their own name does not say.
@@ -86,6 +87,7 @@ A_SERVICE_SAID = names("sale.order_line.service", by="service", as_said=True, un
 A_MENU_SAID = names("sale.order_line.menu", by="combo", as_said=True, unless=("combo_id",))
 A_METHOD_SAID = names("sale.payment_method.find", by="method", as_said=True, unless=("method_id",))
 A_SALE_SAID = names("sale.sale.get", by="sale", name=("number",), as_said=True, unless=("sale_id",))
+A_CUSTOMER_SAID = names("sale.sale.customer", by="customer", as_said=True, unless=("customer_id",))
 #: One of the lines of a check a write takes, by its id, and one of the options of Modifiers a line carries.
 CheckLineId = Annotated[UUID, Field(json_schema_extra=A_CHECK_LINE)]
 ModifierId = Annotated[UUID, Field(json_schema_extra=A_MODIFIER)]

@@ -168,6 +168,7 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.record.get",
         "sale.refund.get",
         "sale.refund.invoice_source",
+        "sale.sale.customer",
         "sale.sale.invoice_source",
         "sale.sale.payment_methods",
         "sale.sale.record_invoice",

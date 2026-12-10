@@ -1485,6 +1485,7 @@
       "sale__refund__by_idempotency_key": "Buscar una devolución por su clave",
       "sale__refund__list": "Buscar devoluciones",
       "sale__refund__options": "Leer lo que se puede devolver",
+      "sale__sale__customer": "Buscar el cliente de un cobro",
       "sale__sale__by_idempotency_key": "Buscar una venta por su clave",
       "sale__sale__by_staff": "Leer las ventas por profesional",
       "sale__sale__get": "Leer una venta",

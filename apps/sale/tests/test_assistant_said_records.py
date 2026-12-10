@@ -1,8 +1,8 @@
-"""A write of Sales that takes a section, a quick note, a product, a service, a menu, a payment method or a sale by the
-words a person said shows on its card the one it found, never only those words: «add 3,50 under bak» says «Section:
+"""A write of Sales that takes a section, a quick note, a product, a service, a menu, a payment method, a sale or a
+customer by the words a person said shows on its card the one it found, never only those words: «add 3,50 under bak» says «Section:
 Bakery». The card reads each of them as the write will find it, and a write that takes one as its own datum checks it
 with that same read before any card: words several fit, or none, draw no card and the model asks which one; and the yes
-holds only for what the card showed (hub#3364, SALE-F01, SALE-F09, SALE-F12, SALE-F20, SALE-F29, SALE-F30, SALE-F31,
+holds only for what the card showed (hub#3364, SALE-F01, SALE-F04, SALE-F09, SALE-F12, SALE-F20, SALE-F29, SALE-F30, SALE-F31,
 SALE-F35, SALE-F36, SALE-F38, BASE-F97)."""
 
 import pytest
@@ -26,10 +26,12 @@ def setup(name: str, data: dict):
 
 
 @pytest.fixture
-def shop(product):
+def shop(product, customer):
     """Two sections («Bakery», «Bar»), two quick notes («No salt», «No ice»), a coffee, two services («Haircut»,
-    «Colour»), two menus («Menu of the day», «Menu for kids») with one starter each, an open check and a sale charged
-    in cash."""
+    «Colour»), two menus («Menu of the day», «Menu for kids») with one starter each, three customers («Luis Gómez»,
+    «Ana García», «Ana Pérez»), an open check and a sale charged in cash."""
+    for name in ("Luis Gómez", "Ana García", "Ana Pérez"):
+        customer(name)
     for name in ("Bakery", "Bar"):
         run("sale.department.create", {"name": name, "tax_category_key": GENERIC})
     for text in ("No salt", "No ice"):
@@ -66,8 +68,13 @@ def found_cases(order: str, sale: str) -> list[tuple[str, dict, dict]]:
         ("sale.sale.void", {"sale": sale, "reason": "Charged twice"}, {"sale": sale}),
         ("sale.sale.refund", {"sale": sale, "reason": "Cold"}, {"sale": sale}),
         ("sale.sale.issue_documents", {"sale": sale}, {"sale": sale}),
+        ("sale.sale.complete", {**A_CHARGE, "customer": "Luis"}, {"customer": "Luis Gómez"}),
+        ("sale.sale.complete_over_limit", {**A_CHARGE, "customer": "Luis"}, {"customer": "Luis Gómez"}),
     ]
 
+
+#: A counter sale of a coffee, in cash.
+A_CHARGE = {"idempotency_key": "said-0003", "lines": [{"product": "WHC"}], "payments": [{"method": "cash"}]}
 
 #: What a person says of each write's records that several of them fit (two sections and two quick notes with a «b» or
 #: an «o», two services with a «u», two menus), and the refusal the model hears instead of a card.
@@ -79,6 +86,8 @@ SEVERAL = [
     ("sale.order.add_open_line", {"department": "ba", "unit_price": 350}, "sale.department_ambiguous"),
     ("sale.order.add_service_line", {"service": "u"}, "service.service_ambiguous"),
     ("sale.order.add_combo_line", {"combo": "menu", "choices": [{"product": "LEN"}]}, "combo.combo_ambiguous"),
+    ("sale.sale.complete", {**A_CHARGE, "customer": "Ana"}, "customer.customer_ambiguous"),
+    ("sale.sale.complete_over_limit", {**A_CHARGE, "customer": "Ana"}, "customer.customer_ambiguous"),
 ]
 
 #: What a person says of each write's records that none of them fits, and the refusal the model hears.
@@ -94,6 +103,8 @@ NONE = [
     ("sale.sale.void", {"sale": "20991231-0042", "reason": "Charged twice"}, "sale.sale_not_found"),
     ("sale.sale.refund", {"sale": "20991231-0042", "reason": "Cold"}, "sale.sale_not_found"),
     ("sale.sale.issue_documents", {"sale": "20991231-0042"}, "sale.sale_not_found"),
+    ("sale.sale.complete", {**A_CHARGE, "customer": "Marta"}, "customer.customer_unavailable"),
+    ("sale.sale.complete_over_limit", {**A_CHARGE, "customer": "Marta"}, "customer.customer_unavailable"),
 ]
 
 #: The writes of a check's lines, which also take the open check.

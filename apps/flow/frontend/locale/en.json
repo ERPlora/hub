@@ -1485,6 +1485,7 @@
       "sale__refund__by_idempotency_key": "Find a refund by its key",
       "sale__refund__list": "Look for refunds",
       "sale__refund__options": "Read what can be refunded",
+      "sale__sale__customer": "Find the customer of a charge",
       "sale__sale__by_idempotency_key": "Find a sale by its key",
       "sale__sale__by_staff": "Read the sales by professional",
       "sale__sale__get": "Read a sale",

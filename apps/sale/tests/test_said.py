@@ -1,5 +1,5 @@
 """The reads that find what a write of Sales takes by the words a person said, as that write finds it: a section, a quick
-note, the section, the service and the menu of a line, and a payment method. One record fits: its id and its name;
+note, the section, the service and the menu of a line, a payment method and the customer of a charge. One record fits: its id and its name;
 several: Sales' (or the other app's) refusal that names them; none: the refusal the write gives (hub#3364, BASE-F97)."""
 
 import pytest
@@ -18,6 +18,7 @@ READS = (
     "sale.order_line.service",
     "sale.order_line.menu",
     "sale.payment_method.find",
+    "sale.sale.customer",
 )
 
 
@@ -111,3 +112,16 @@ def test_a_payment_method_is_found_by_its_name_or_its_type():
     assert found(read, {"method_id": str(card.id)}) == (str(card.id), "Card")
     assert refused(read, {"method": "transfer"}) == "sale.payment_method_ambiguous"
     assert refused(read, {"method": "Cheque"}) == "sale.payment_method_not_available"
+
+
+def test_the_customer_of_a_charge_is_found_by_their_words_and_none_said_finds_none(customer):
+    """As Customers finds them; a charge that names nobody (a check keeps its own customer) finds nobody."""
+    luis = str(customer("Luis Gómez").id)
+    customer("Ana García")
+    customer("Ana Pérez")
+    read = "sale.sale.customer"
+    assert found(read, {"customer": "Luis"}) == (luis, "Luis Gómez")
+    assert found(read, {"customer_id": luis}) == (luis, "Luis Gómez")
+    assert found(read, {}) == (None, "")
+    assert refused(read, {"customer": "Ana"}) == "customer.customer_ambiguous"
+    assert refused(read, {"customer": "Marta"}) == "customer.customer_unavailable"
