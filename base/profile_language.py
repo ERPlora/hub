@@ -1,10 +1,11 @@
-"""The language a signed-in person chose in «My profile», spoken on every device they are signed in on.
+"""The language a signed-in person works in on a business: the one they chose in «My profile», else the business's.
 
-Django speaks the language of the browser's cookie (``LocaleMiddleware``), and only the device that chose a language
-gets the new cookie (``base.chosen_language``): another device of the same person, signed in before, would go on in
+Django speaks the language of the browser's cookie (``LocaleMiddleware``), and a cookie only changes on an answer to
+that browser: another device of the same person, or a business whose language changed on erplora.com, would go on in
 the language from before, also after reloading. So each request of a signed-in person in a business speaks the
-language kept in their profile, as Django's documentation suggests for a language stored with the user. Without a
-choice of their own, the cookie their way in left stands: the business's with a PIN, their account's with it.
+language kept in their profile, as Django's documentation suggests for a language stored with the user, and without
+one the business's, which is what «Use the business's language» means. The cookie only rules without a session, or
+in a business without a language.
 """
 
 from django.http import HttpRequest, HttpResponseBase
@@ -24,7 +25,7 @@ class ProfileLanguageMiddleware(MiddlewareMixin):
         if getattr(request, "hub", None) is None or not request.user.is_authenticated:
             return None
         try:
-            language = supported_language(queries.profile.chosen_language(request.user))
+            language = supported_language(queries.profile.chosen_language(request.user) or request.hub.language)
         except HubBusy as busy:
             # It reads the business's database before any view, and what it raises never reaches
             # HubDatabaseMiddleware.process_exception: the same 503 the view would have answered.
