@@ -37,6 +37,7 @@ from PIL import Image as PILImage
 
 from base import registry
 from base.health import forget_readiness
+from base.operations import HubContextBuilder
 from base.tenancy.tests import hubs
 from base.tests.test_session_revoke import ANA, login
 from config.asgi import application
@@ -238,3 +239,30 @@ async def test_uploads_already_answered_do_not_stay_alive_waiting_for_the_cycle_
         gc.enable()
 
     assert (statuses, left) == ([201] * 4, 0)
+
+
+async def test_a_live_query_still_running_when_its_tab_closes_reads_the_request_of_its_stream(hub_a, monkeypatch):
+    working, left, done = threading.Event(), threading.Event(), threading.Event()
+    read: list[str] = []
+    refresh = HubContextBuilder.refresh
+
+    def slow_refresh(self, ctx):
+        """What every run of a live query does first, in its own thread, and it outlasts the stream it runs for."""
+        working.set()
+        left.wait(15)
+        try:
+            read.append(ctx.request.COOKIES["sessionid"])
+            return refresh(self, ctx)
+        finally:
+            done.set()
+
+    monkeypatch.setattr(HubContextBuilder, "refresh", slow_refresh)
+    session = await signed_in(hub_a)
+
+    stream = live_stream(hub_a, session).start()
+    await stream.until(working.is_set)
+    await stream.leave()
+    left.set()
+    await stream.until(done.is_set)
+
+    assert read == [session]

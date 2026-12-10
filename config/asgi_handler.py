@@ -17,7 +17,8 @@ A request also stays in reference cycles after its answer: Django's own middlewa
 closure, ``request.auser``, the messages storage), and so does whatever keeps one of those. Only Python's cycle
 collector frees them, and it counts objects, not bytes: photo uploads one after another kept their bodies until the
 process went past its memory limit. So, as Flask does at the end of each request, the request breaks its cycles itself
-when Django closes it, once its response is sent: it drops every attribute, its body with them.
+when Django closes it, once its response is sent: it drops every attribute, its body with them. Not the request of a
+streaming response: a live query still running in its thread when its tab closes reads the request of its stream.
 """
 
 from asgiref.sync import SyncToAsync, sync_to_async
@@ -26,16 +27,25 @@ from django.db import close_old_connections
 
 
 class ReleasingASGIRequest(ASGIRequest):
+    #: Whether its response is a streaming one: what serves the stream may still read the request after it is closed.
+    streamed = False
+
     def close(self):
         """Called by Django once the response is closed: without its attributes, no cycle keeps the request alive."""
         try:
             super().close()
         finally:
-            self.__dict__.clear()
+            if not self.streamed:
+                self.__dict__.clear()
 
 
 class ConnectionReleasingASGIHandler(ASGIHandler):
     request_class = ReleasingASGIRequest
+
+    async def run_get_response(self, request):
+        response = await super().run_get_response(request)
+        request.streamed = response.streaming
+        return response
 
     async def handle(self, scope, receive, send):
         try:
