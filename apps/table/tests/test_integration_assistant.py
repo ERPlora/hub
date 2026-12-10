@@ -62,39 +62,33 @@ def test_the_card_names_the_colour_of_a_zone_never_by_its_technical_name():
 
 @HUB_DB
 def test_the_card_names_the_table_a_check_goes_to_when_it_is_transferred(room):
-    """«Transferir 4 a…»: the table it goes to (by id or by number, once: beside its id its number is left aside) and
-    that table's zone."""
+    """«Transferir 4 a…»: the table it goes to, once: beside its id, which names it with its zone, its number and its
+    zone are left aside; by its number, with that table's zone."""
     transfer = get("table.session.transfer")
     arguments = {"table": "4", "to_table_id": room["two"], "to_table": "7", "to_zone": "Terraza"}
     assert labels(assistant.cards.card(transfer, arguments, "es", ctx=ctx_for(language="es"))) == [
         "Mesa",
         "Mesa de destino",
+    ]
+    assert labels(assistant.cards.card(transfer, arguments, "en", ctx=ctx_for())) == ["Table", "Destination table"]
+    by_number = {"table": "4", "to_table": "7", "to_zone": "Terraza"}
+    assert labels(assistant.cards.card(transfer, by_number, "es", ctx=ctx_for(language="es")))[1:] == [
+        "Mesa de destino",
         "Zona de destino",
     ]
-    assert labels(assistant.cards.card(transfer, arguments, "en", ctx=ctx_for())) == [
-        "Table",
-        "Destination table",
-        "Destination zone",
-    ]
-    by_number = {"table": "4", "to_table": "7", "to_zone": "Terraza"}
-    assert labels(assistant.cards.card(transfer, by_number, "es", ctx=ctx_for(language="es")))[1] == "Mesa de destino"
 
 
 @HUB_DB
 def test_the_card_names_the_check_that_stays_when_two_tables_are_merged(room):
-    """«Fusionar 4 con…»: the check that stays, as Sales' merge names it, or the table whose check stays."""
+    """«Fusionar 4 con…»: the check that stays, as Sales' merge names it, or the table whose check stays; beside an id
+    the write takes it by, the number and the zone said are left aside."""
     merge = get("table.session.merge")
     arguments = {"into_session_id": room["other"], "into_table_id": room["two"], "into_table": "7", "into_zone": "Terraza"}
     assert labels(assistant.cards.card(merge, arguments, "es", ctx=ctx_for(language="es"))) == [
         "Cuenta de destino",
         "Mesa de destino",
-        "Zona de destino",
     ]
-    assert labels(assistant.cards.card(merge, arguments, "en", ctx=ctx_for())) == [
-        "Into check",
-        "Destination table",
-        "Destination zone",
-    ]
+    assert labels(assistant.cards.card(merge, arguments, "en", ctx=ctx_for())) == ["Into check", "Destination table"]
     by_number = {"into_table": "7", "into_zone": "Terraza"}
     assert labels(assistant.cards.card(merge, by_number, "es", ctx=ctx_for(language="es"))) == ["Mesa de destino", "Zona de destino"]
     assert labels(assistant.cards.card(merge, by_number, "en", ctx=ctx_for())) == ["Destination table", "Destination zone"]
