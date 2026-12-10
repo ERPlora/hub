@@ -3,10 +3,12 @@
 // database (as a charge or a refused refund leaves them) and removed after it.
 import { createCipheriv, createHmac } from 'node:crypto';
 
-import { type BrowserContext, expect } from '@playwright/test';
+import { type BrowserContext, expect, type Page } from '@playwright/test';
 
+import { browserPrints, stubBrowserPrint } from './browser-print';
 import { api } from './hub-api';
 import { psql } from './psql';
+import { rowAction } from './service-helpers';
 import { A } from './stack';
 import { newTableCode, type PhoneRun, publicCall, runTable } from './online-order-helpers';
 
@@ -91,6 +93,18 @@ export async function unconfirmedPayment(phoneRun: PhoneRun, number: string) {
   expect(started.status, JSON.stringify(started.body)).toBe(200);
   const read = await api<{ title: string; order_number: string }>(phoneRun.owner, A, 'GET', `/redsys/payments/detail?id=${started.body.id}`);
   return { id: started.body.id, checkId: made.checkId, ...read.data };
+}
+
+/** «Print receipt» on the row of `paymentId` in the list `table`, with no receipt printer: the device prints it once
+ *  (its print dialog stood in for, and never closed) and only then is it noted as printed. */
+export async function printedOnDevice(page: Page, table: string, paymentId: string): Promise<void> {
+  await stubBrowserPrint(page);
+  const onDevice = page.waitForResponse(
+    (response) => response.url().endsWith('/api/redsys/payments/print_receipt') && response.request().postDataJSON()?.on_device === true,
+  );
+  await rowAction(page, table, paymentId, 'print');
+  expect((await onDevice).status()).toBe(200);
+  expect(await browserPrints(page)).toBe(1);
 }
 
 /** The run's payments of `checkId`, their refunds and Redsys's settings, gone. */

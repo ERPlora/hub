@@ -13,12 +13,11 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { arrivalCard, serverCounter } from './action-center';
-import { browserPrints, stubBrowserPrint } from './browser-print';
 import { confirmDialog } from './flow-helpers';
 import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { endPhoneRun, startPhoneRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
-import { forgetRedsys, insertRefund, unconfirmedPayment } from './redsys-payments';
+import { forgetRedsys, insertRefund, printedOnDevice, unconfirmedPayment } from './redsys-payments';
 import { capturedFitting, THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
 
@@ -111,15 +110,9 @@ test('REDSYS-F08, F09, F07, F11: the owner reads, decides, prints and settles th
     await expect(arrivalCard(page)).toHaveCount(0, { timeout: 15_000 });
 
     // REDSYS-F07: no receipt printer takes it, so the device prints it and only then is it noted as printed.
-    await stubBrowserPrint(page);
     const printed = postsTo(page, 'payments/print_receipt');
-    const onDevice = page.waitForResponse(
-      (response) => response.url().endsWith('/api/redsys/payments/print_receipt') && response.request().postDataJSON()?.on_device === true,
-    );
-    await rowAction(page, TABLE, payment.id, 'print');
-    expect((await onDevice).status()).toBe(200);
+    await printedOnDevice(page, TABLE, payment.id);
     expect(printed.map((request) => request.postDataJSON())).toEqual([{ id: payment.id }, { id: payment.id, on_device: true }]);
-    expect(await browserPrints(page)).toBe(1);
     await expect(row).toContainText('Printed');
     expect(psql(`select receipt_pending from redsys_payment where id = '${payment.id}'`)).toBe('f');
 

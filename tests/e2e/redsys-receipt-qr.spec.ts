@@ -7,7 +7,6 @@
 // sizes. Neither Redsys nor the AEAT is reached.
 import { expect, type Page, test } from '@playwright/test';
 
-import { browserPrints, stubBrowserPrint } from './browser-print';
 import { capture } from './captures';
 import { signedIn } from './flow-helpers';
 import { api } from './hub-api';
@@ -15,10 +14,9 @@ import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
 import { endPhoneRun, startPhoneRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { shown } from './page-on-view';
-import { forgetRedsys, unconfirmedPayment } from './redsys-payments';
+import { forgetRedsys, printedOnDevice, unconfirmedPayment } from './redsys-payments';
 import { EMPLOYEE } from './saas-sign-in';
 import { THREE_SIZES } from './screen';
-import { rowAction } from './service-helpers';
 import { A } from './stack';
 
 const TABLE = 'redsys-payments';
@@ -57,13 +55,7 @@ test('REDSYS-F07: the employee prints an online payment’s receipt on the devic
     const { page } = employee;
     await shown(page).locator(`[data-testid=${TABLE}-search] input`).fill(payment.order_number);
     await expect(shown(page).locator(`[data-testid=${TABLE}-row]`)).toHaveCount(1);
-    await stubBrowserPrint(page);
-    const onDevice = page.waitForResponse(
-      (response) => response.url().endsWith('/api/redsys/payments/print_receipt') && response.request().postDataJSON()?.on_device === true,
-    );
-    await rowAction(page, TABLE, payment.id, 'print');
-    expect((await onDevice).status()).toBe(200);
-    expect(await browserPrints(page)).toBe(1);
+    await printedOnDevice(page, TABLE, payment.id);
 
     const qr = printedPaper(page).locator('[data-testid=sale-receipt-qr]');
     await expect(qr).toContainText('Tax QR:');
