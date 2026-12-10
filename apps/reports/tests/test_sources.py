@@ -2,13 +2,11 @@
 page after page up to the whole filtered set, as a CSV with the columns that person sees, the amounts in units of
 their currency and the moments on the business's clock. Too much data is refused before anything is calculated."""
 
-import csv
 import datetime as dt
-import io
 
 import pytest
 from django.utils import timezone
-from live.context import OperationContext, system_context
+from live.context import system_context
 
 from apps.customer.models import Customer
 from apps.inventory.models import Product
@@ -18,23 +16,9 @@ from base import activation
 from base.business import business_zone
 from base.models.activation import AppActivation
 
-from .conftest import HUB_DB, A, ctx_for, run
+from .conftest import HUB_DB, WHOLE_TIME, A, ctx_for, ctx_with, read, run, table
 
 pytestmark = HUB_DB
-
-WHOLE_TIME = (None, None)
-
-
-def ctx_with(*permissions: str) -> OperationContext:
-    return OperationContext(scope=A, actor="tester", permissions=frozenset(permissions), language="en")
-
-
-def table(data: sources.SourceData) -> list[dict]:
-    return list(csv.DictReader(io.StringIO(data.content)))
-
-
-def read(key: str, ctx: OperationContext | None = None, period=WHOLE_TIME, **params) -> sources.SourceData:
-    return sources.read(ctx or ctx_for("hub_admin"), SourceIn(key=key, params=params), period)
 
 
 def turn_off(label: str) -> None:

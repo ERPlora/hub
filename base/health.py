@@ -1,7 +1,8 @@
 """``/healthz`` and ``/readyz``: the process is up; the process can serve.
 
 ``/healthz`` never touches the database: the load balancer and the container probe it, and an
-Aurora failover must not drain every target. The ALB probes each task by its IP, a Host that
+Aurora failover must not drain every target. It is 503 only for a process whose control pool has had no connection
+to lend for minutes (``base.control_pool``), so that both replace it. The ALB probes each task by its IP, a Host that
 ``ALLOWED_HOSTS`` rejects, so the answer comes from a middleware placed before anything that
 validates the Host (``CommonMiddleware``, ``CsrfViewMiddleware``…).
 
@@ -26,6 +27,8 @@ from django.utils.deprecation import MiddlewareMixin
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
+from base import control_pool
+
 logger = logging.getLogger(__name__)
 
 HEALTHZ_PATH = "/healthz"
@@ -33,6 +36,13 @@ READYZ_PATH = "/readyz"
 
 
 def healthz(request: HttpRequest) -> HttpResponse:
+    if control_pool.starved(control_pool.existing_pool(connections[DEFAULT_DB_ALIAS])):
+        logger.error(
+            "/healthz: no connection to the control database lent for %d s and none free; reporting unhealthy.",
+            control_pool.STARVED_AFTER_SECONDS,
+        )
+        status, body = _unavailable("database_pool")
+        return JsonResponse(body, status=status)
     return JsonResponse({"status": "ok"})
 
 

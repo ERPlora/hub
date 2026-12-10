@@ -145,8 +145,11 @@ Actor: sistema
 Pantalla: ninguna (lo usan el cuaderno, los informes guardados, las exportaciones y los paneles de Inicio)
 Pasos:
 1. El Hub lee cada fuente del bloque con la consulta de lista de su app, entera, con los permisos de quien pide o abre,
-   hasta 50.000 filas y 5 MB por fuente, y la prepara como un CSV: los importes en unidades de su moneda y las fechas y
-   horas en el reloj del negocio. El periodo del informe pone las fechas de las fuentes que las tienen.
+   hasta 50.000 filas y 5 MB por fuente, y la prepara como un CSV: los importes en unidades de su moneda, las fechas y
+   horas en el reloj del negocio y, junto a cada dato que señala otro registro (las categorías de un producto, la de
+   una línea, quién atendió una venta, su tipo de IVA), el nombre de ese registro tal como lo ve quien pide, para que
+   el bloque agrupe y enseñe por nombre y nunca por un identificador. El periodo del informe pone las fechas de las
+   fuentes que las tienen.
 2. Calcula el bloque aparte, con sus datos (hasta 6 MB en total), el periodo y la fecha de hoy, en 30 segundos como
    mucho. Al pedir o cambiar un bloque, el cálculo lo prepara el asistente en el Hub, a partir de lo que se pidió, y se
    ajusta solo una vez si no sale a la primera.
@@ -550,6 +553,15 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   `base/list_reading.py`, la misma que la descarga de una lista (BASE-F138). Las líneas de las ventas son las que
   contestan qué se vende más o menos, por producto o por categoría, y la herramienta del asistente lo dice de esa
   fuente.
+- **Los nombres de los registros**: una columna de una lista que guarda el id o la clave de otro registro lleva la
+  marca con la que la tarjeta del asistente lo nombra (`refers`, `base.schemas.assistant.names`), y la fuente lleva a
+  su lado `<dato>_name` (`<dato>_names` para una lista de ellos; el dato sin `_id`, `_ids` ni `_key`) con su nombre,
+  leído por esa misma lectura como quien pide y una sola vez por registro (`apps/reports/record_names.py`). El id se
+  queda, porque es lo que une una fuente con otra. Una fila que ya trae ese nombre (`customer_name`) se queda con el
+  suyo, y lo que la persona no puede leer va sin nombre. El modelo que escribe el código sabe qué columna lleva los
+  nombres. `tests/test_record_names.py` exige que toda relación de las seis fuentes propias llegue con su nombre;
+  cualquier otra lista lo lleva en las columnas que marque. Ventas nombra la categoría de una línea por su lectura de
+  nombres (`sale.record.get` con `category_id`), porque no requiere Inventario.
 - **Las horas, en el reloj del negocio y sin desfase**: con desfases de verano e invierno mezclados, pandas dejaría la
   columna como texto y el bloque no agruparía por día ni por hora. Los importes, en unidades de su moneda.
 - **El periodo** del informe pisa los filtros de fecha de las fuentes que los tienen (ventas y sus líneas, facturas y

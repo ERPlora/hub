@@ -16,7 +16,7 @@ from live.assistant.tools import MAX_RESULT_CHARS, tool_parameters
 from live.context import OperationContext
 from live.operations import registry
 
-from apps.reports import periods, sources
+from apps.reports import periods, record_names, sources
 from apps.reports.schemas import BlockAskIn
 from base.business import business_zone
 
@@ -88,10 +88,16 @@ def _parameters(ctx: OperationContext, offered: list[sources.Source]) -> dict:
 
 
 def source_text(ctx: OperationContext, source: sources.Source) -> str:
-    """``source`` as the models are told of it: what it holds, the columns ``ctx``'s person sees and its filters."""
+    """``source`` as the models are told of it: what it holds, the columns ``ctx``'s person sees, each with the column of
+    the names of the records it names, and its filters."""
     seen = set(sources.columns(ctx, source))
     properties = sources.row_schema(source).model_json_schema()["properties"]
-    columns = ", ".join(f"{name} ({_kind(prop)})" for name, prop in properties.items() if name in seen)
+    named = {naming.of: record_names.told(naming) for naming in sources.namings(ctx, source)}
+    columns = ", ".join(
+        ", ".join(filter(None, (f"{name} ({_kind(prop)})", named.get(name))))
+        for name, prop in properties.items()
+        if name in seen
+    )
     accepted = registry[source.operation].input.model_json_schema()["properties"]
     filters = ", ".join(f"{name} ({_kind(prop)})" for name, prop in accepted.items() if name not in sources.PAGING)
     dated = "; the report's period sets its dates" if source.date_filters else "; it has no dates of the period"
@@ -110,6 +116,8 @@ def _kind(prop: dict) -> str:
     named = {"date-time": "date and time", "date": "date", "uuid": "id"}
     if prop.get("format") in named:
         return named[prop["format"]]
+    if (prop.get("items") or {}).get("format") == "uuid":
+        return "list of ids"
     return {"boolean": "true or false", "integer": "number", "number": "number", "array": "list"}.get(
         prop.get("type"), "text"
     )
