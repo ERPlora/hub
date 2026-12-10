@@ -285,6 +285,18 @@ def test_a_series_that_will_be_born_that_year_numbers_like_it_already(db):
     run("invoice.series.create", {"code": "EVENTOS", "invoice_type": "F1", "year": 2025, "prefix": "O"})
 
 
+def test_a_series_numbers_with_what_it_has_that_year_not_with_what_it_had_before(db):
+    """A code with another prefix each year takes, that year, only the numbers of that year's prefix."""
+    run("invoice.series.create", {"code": "OBRAS", "invoice_type": "F1", "year": 2025, "prefix": "A"})
+    run("invoice.series.create", {"code": "OBRAS", "invoice_type": "F1", "year": 2026, "prefix": "O"})
+    refused = refused_as_shared(
+        "invoice.series.create", {"code": "EVENTOS", "invoice_type": "F1", "year": 2026, "prefix": "O"}
+    )
+    assert refused.message == SAME_NUMBERS["en"].format(code="OBRAS", number="O-2026-000001")
+    eventos = run("invoice.series.create", {"code": "EVENTOS", "invoice_type": "F1", "year": 2026, "prefix": "A"})
+    assert eventos.next_number == "A-2026-000001"
+
+
 def test_series_that_already_share_their_numbers_still_issue_and_change_the_rest(issuer, today):
     """Series kept before this was refused are left as they are: what they issued keeps its number."""
     for code in ("TIENDA", "TALLER"):
