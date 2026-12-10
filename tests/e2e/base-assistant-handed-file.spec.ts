@@ -76,12 +76,12 @@ test('BASE-F112 — the menu and the customers asked as a CSV come to download u
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await ask(page, 'E2E-ASK customer__customer__export {}');
-  await expect(fileUnder(page)).toHaveText('customers.csv');
-  await expect(fileUnder(page)).toHaveAccessibleName('Descargar customers.csv');
+  await expect(fileUnder(page)).toHaveText('clientes.csv');
+  await expect(fileUnder(page)).toHaveAccessibleName('Descargar clientes.csv');
   const customers = await downloaded(page);
   const button = await api<{ csv: string }>(context, A, 'GET', '/customer/customers/export');
   // The Customers button saves its CSV with the mark Excel needs to read it as UTF-8.
-  expect(customers).toEqual({ name: 'customers.csv', text: `﻿${button.data.csv}` });
+  expect(customers).toEqual({ name: 'clientes.csv', text: `﻿${button.data.csv}` });
   expect(customers.text).toContain(email);
 
   const sends = await nextQuestionSends(page);

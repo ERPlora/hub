@@ -14,6 +14,8 @@ export interface TaxLine {
 
 export interface ExpenseRow {
   id: string;
+  /** How its list names it: its supplier, else the document’s file. */
+  title: string;
   status: ExpenseStatus;
   kind: ExpenseKind;
   supplier_name: string;

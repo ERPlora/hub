@@ -8,7 +8,7 @@ import uuid
 from decimal import Decimal
 
 import pytest
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.context import system_context
 from live.errors import Conflict, NotFound, PermissionDenied
 
@@ -790,3 +790,13 @@ def test_ties_go_by_id_in_the_lists_own_direction():
         for n in range(1, 5)
     )
     assert_reads_backwards(listed_with(run, "kitchen.ticket.list", "status"), by_id)
+
+
+def test_the_history_says_in_words_who_did_it(product, django_user_model):
+    marta = django_user_model.objects.create_user("saas:77", email="marta@example.com", first_name="Marta", last_name="Ruiz")
+    _, lines = fired_round(product, "Burger", label="Table 4")
+    run("kitchen.ticket.start", {"ticket_id": str(lines[0].id)}, ctx_for(actor=marta))
+    run("kitchen.ticket.cancel", {"ticket_id": str(lines[0].id), "reason": "Left"}, ctx_for(actor="system"))
+    assert [row.who for row in run("kitchen.log.list", {}).rows] == ["System", "Marta Ruiz", "System"]
+    with translation.override("es"):
+        assert run("kitchen.log.list", {}).rows[0].who == "Sistema"

@@ -21,7 +21,7 @@ import { signedIn } from './flow-helpers';
 import { shoot } from './inventory-helpers';
 import { pickMember, staffCleanUp } from './staff-helpers';
 import { THREE_SIZES } from './screen';
-import { rowAction } from './service-helpers';
+import { capturedAtSizes, REVIEW_SIZES, rowAction } from './service-helpers';
 import { measureInOneFont } from './text-cut';
 import { discardChanges } from './unsaved-back-helpers';
 import { openRowUnder } from './opened-row';
@@ -99,11 +99,17 @@ test('Roles: create, a duplicate refused in the form, retire from Edit (still li
     await expect(row).toContainText('Colour specialist');
     await expect(row).toContainText('0');
 
-    // The same name, another case: refused in the form (409 staff.role_name_taken).
+    // The same name, another case: refused under the name (409 staff.role_name_taken), and gone once it is corrected.
     await view.locator('[data-testid=staff-roles-add]').click();
     await page.locator('[data-testid=staff-role-form-name] input').fill(name.toUpperCase());
     await page.locator('[data-testid=staff-role-form-submit]').click();
-    await expect(page.locator('[data-testid=staff-role-form-error]')).toContainText('A role with that name already exists.');
+    const taken = 'A role with that name already exists.';
+    await expect(page.locator('[data-testid=staff-role-form-name]')).toContainText(taken);
+    await expect(page.locator('[data-testid=staff-role-form-error]')).toHaveCount(0);
+    await capturedAtSizes(page, 'STAFF-F04-name-refused', REVIEW_SIZES, () => expect(page.locator('[data-testid=staff-role-form-name]')).toContainText(taken));
+    await page.locator('[data-testid=staff-role-form-name] input').fill(`${name} senior`);
+    await expect(page.locator('[data-testid=staff-role-form-name]')).not.toContainText(taken);
+    await capturedAtSizes(page, 'STAFF-F04-name-corrected', REVIEW_SIZES, () => expect(page.locator('[data-testid=staff-role-form-name]')).not.toContainText(taken));
     // «Cancel» asks before losing what was typed (BASE-F05): the person discards it.
     await discardChanges(page, () => page.locator('[data-testid=staff-role-form-cancel]').click());
 

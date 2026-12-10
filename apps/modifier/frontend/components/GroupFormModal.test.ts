@@ -15,6 +15,7 @@ const SAUCES: GroupOut = {
   id: 'g1',
   name: 'Sauces',
   kitchen_name: 'SAUCE',
+  ticket_name: 'SAUCE',
   min_choices: 1,
   max_choices: 2,
   allow_repeat: false,

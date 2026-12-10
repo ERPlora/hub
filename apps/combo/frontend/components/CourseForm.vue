@@ -4,12 +4,13 @@
 // picks» (0 is no limit) and «The same option may be picked more than once». A new course goes last
 // (the server places it). With a `course` it is «Course · {name}», keeps its place and sends only what
 // changed; «Cancel» or a save ends the edit (`done`). A missing name or a ceiling below the floor is
-// said before sending; the server's refusals go under their field.
-import { InlineFeedback } from '@erplora/ui/components';
+// said before sending, under its field as the server's refusals.
+import { type FormModalError, InlineFeedback, useFormRefusal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonCheckbox, IonInput } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
+import { judged } from '../../../../base/frontend/lib/judged';
 import { useT } from '../composables/useT';
 import type { GroupOut, GroupPatchIn } from '../operations';
 
@@ -31,7 +32,12 @@ const t = useT();
 const create = useCommand('combo.group.create');
 const update = useCommand('combo.group.update');
 const error = computed(() => (props.course ? update.error.value : create.error.value));
-const fields = computed(() => error.value?.fields ?? {});
+/** What is missing, judged here before sending. */
+const local = shallowRef<FormModalError | null>(null);
+/** A field's reason goes as soon as that field changes; the others keep theirs until the next save. */
+const { fieldErrors: fields, refusedFields, sayItAllAgain } = useFormRefusal(useTemplateRef('section'), () => local.value ?? error.value);
+/** Each try judges again, though it says the same as the last one. */
+watch(local, sayItAllAgain);
 const pending = computed(() => create.pending.value || update.pending.value);
 
 const fromCourse = (course: GroupOut | null): Form =>
@@ -40,13 +46,12 @@ const fromCourse = (course: GroupOut | null): Form =>
     : { name: '', min: '1', max: '1', repeat: false };
 
 const form = ref<Form>(fromCourse(props.course));
-const reason = ref('');
 
 watch(
   () => props.course?.id,
   () => {
     form.value = fromCourse(props.course);
-    reason.value = '';
+    local.value = null;
     create.error.value = null;
     update.error.value = null;
   },
@@ -59,18 +64,15 @@ const count = (value: string): number => {
 };
 
 async function save(): Promise<void> {
-  reason.value = '';
   const name = form.value.name.trim();
   const min = count(form.value.min);
   const max = count(form.value.max);
-  if (!name) {
-    reason.value = t('combo.courseForm.noName');
-    return;
-  }
-  if (typeof min === 'number' && typeof max === 'number' && max !== 0 && max < min) {
-    reason.value = t('combo.courseForm.ceiling', { max, min });
-    return;
-  }
+  const crossed = typeof min === 'number' && typeof max === 'number' && max !== 0 && max < min;
+  local.value = judged({
+    name: name ? undefined : t('combo.courseForm.noName'),
+    max_choices: name && crossed ? t('combo.courseForm.ceiling', { max, min }) : undefined,
+  });
+  if (local.value) return;
   try {
     if (props.course) {
       const change: GroupPatchIn = { id: props.course.id };
@@ -97,12 +99,13 @@ function cancel(): void {
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 const loose = computed(() => {
   const known = ['name', 'min_choices', 'max_choices'];
-  return error.value && !Object.keys(fields.value).some((key) => known.includes(key)) ? error.value.message : '';
+  return error.value && !local.value && !Object.keys(refusedFields.value).some((key) => known.includes(key)) ? error.value.message : '';
 });
 </script>
 
 <template>
   <section
+    ref="section"
     class="combo-course-form"
     data-testid="combo-course-form"
   >
@@ -115,6 +118,7 @@ const loose = computed(() => {
     <div class="combo-course-form__row">
       <ion-input
         data-testid="combo-course-form-name"
+        name="name"
         :value="form.name"
         :label="$t('combo.courseForm.name')"
         label-placement="floating"
@@ -127,6 +131,7 @@ const loose = computed(() => {
       />
       <ion-input
         data-testid="combo-course-form-min"
+        name="min_choices"
         type="number"
         inputmode="numeric"
         min="0"
@@ -142,6 +147,7 @@ const loose = computed(() => {
       />
       <ion-input
         data-testid="combo-course-form-max"
+        name="max_choices"
         type="number"
         inputmode="numeric"
         min="0"
@@ -190,13 +196,6 @@ const loose = computed(() => {
         {{ $t('combo.cancel') }}
       </ion-button>
     </div>
-    <p
-      v-if="reason"
-      class="combo-course-form__reason"
-      data-testid="combo-course-form-reason"
-    >
-      {{ reason }}
-    </p>
     <InlineFeedback
       v-if="loose"
       tone="danger"
@@ -242,10 +241,5 @@ const loose = computed(() => {
 .combo-course-form__actions {
   display: flex;
   gap: 0.4rem;
-}
-.combo-course-form__reason {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--ion-color-danger, #c5000f);
 }
 </style>

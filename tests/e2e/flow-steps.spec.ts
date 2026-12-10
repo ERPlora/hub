@@ -106,8 +106,14 @@ for (const viewport of VIEWPORTS) {
       const editor = shown(page);
       await editor.locator('[data-testid=flow-editor-name] input').fill(`${TAG} call ${stamp}`);
       await editor.locator('[data-testid=flow-editor-add-http]').click();
-      await editor.locator('[data-testid=flow-http-secrets-s1-name] input').fill(secret.toLowerCase());
+      const name = editor.locator('[data-testid=flow-http-secrets-s1-name] input');
+      await name.fill(secret.toLowerCase());
       await editor.locator('[data-testid=flow-http-secrets-s1-value] input').fill('sk_test_e2e_never_shown');
+      await editor.locator('[data-testid=flow-http-secrets-s1-save]').click();
+      await expect(editor.locator('[data-testid=flow-http-secrets-s1-problem]')).toBeVisible();
+      await expect(name).toHaveValue(secret.toLowerCase());
+      await name.fill(secret);
+      await expect(editor.locator('[data-testid=flow-http-secrets-s1-problem]')).toHaveCount(0);
       await editor.locator('[data-testid=flow-http-secrets-s1-save]').click();
       await expect(toastSaying(page, `${secret} saved. Its value can no longer be shown.`)).toBeVisible();
       await expect(editor.locator(`[data-testid=flow-http-secrets-s1-name-${secret}]`)).toHaveText(secret);

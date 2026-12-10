@@ -54,7 +54,7 @@ async function searchFor(words: string): Promise<void> {
 
 async function exported(): Promise<string> {
   const download = await downloadFrom(page, 'approvals', 'csv');
-  expect(download.suggestedFilename()).toBe('approvals.csv');
+  expect(download.suggestedFilename()).toBe('aprobaciones.csv');
   return readFileSync(await download.path(), 'utf8');
 }
 

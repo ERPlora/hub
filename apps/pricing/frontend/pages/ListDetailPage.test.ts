@@ -20,7 +20,7 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 
 const LIST = 'pricing.price_list.get';
 const ITEMS = 'pricing.price_item.list';
-const VIP = priceList({ tax_included: true, valid_from: '2026-07-01' });
+const VIP = priceList({ tax_included: true, valid_from: '2026-07-01', validity: 'From Jul 1, 2026' });
 const SHAMPOO = priceItem();
 const BULK = priceItem({ id: 'i2', min_quantity: '10.000', price: 1000 });
 const HAIRCUT = priceItem({ id: 'i3', kind: 'service', product_id: null, service_id: 's1', name: 'Haircut', sku: null, unit: null, base_price: null, price: 1500 });
@@ -193,7 +193,7 @@ describe('ListDetailPage', () => {
 
   it('the general list cannot be made general again nor deactivated', async () => {
     const s = await setup();
-    await s.result(LIST, priceList({ is_default: true, customer_group_id: null, customer_group_name: null }));
+    await s.result(LIST, priceList({ is_default: true, customer_group_id: null, customer_group_name: null, group_label: 'Everybody' }));
     expect(s.summary()[1]).toBe('Everybody');
     expect(s.find('pricing-detail-code').text()).toContain('General');
     expect(['default', 'deactivate', 'delete'].map((id) => s.find(`pricing-detail-${id}`).exists())).toEqual([false, false, false]);
@@ -215,7 +215,7 @@ describe('ListDetailPage', () => {
 
   it('a group deleted in Customers says so', async () => {
     const s = await setup();
-    await s.result(LIST, priceList({ customer_group_id: 'g9', customer_group_name: null }));
+    await s.result(LIST, priceList({ customer_group_id: 'g9', customer_group_name: null, group_label: 'Deleted group' }));
     expect(s.summary()[1]).toBe('Deleted group');
   });
 

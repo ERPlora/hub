@@ -137,6 +137,7 @@ class SessionOut(Schema):
     waiter_name: str = Field(description="Their name.")
     opened_at: dt.datetime = Field(description="When it opened.")
     closed_at: dt.datetime | None = Field(description="When it ended.")
+    duration: str = Field(description="How long it has been at its table, until it ended or now («70 min»).")
     notes: str = Field(description="Notes.")
     split_from_id: UUID | None = Field(description="The check it was split from.")
     transferred_from_id: UUID | None = Field(

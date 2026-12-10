@@ -148,7 +148,14 @@ function when(iso: string): string {
 const STATES: readonly FlowState[] = ['active', 'paused', 'unfinished'];
 const columns = computed<DataTableColumn<FlowOut>[]>(() => [
   { key: 'name', label: phrasing.value.t('flow.list.columns.name'), cell: 'name', minWidth: '12rem' },
-  { key: 'last_run', exportKey: 'last_run.started_at', label: phrasing.value.t('flow.list.columns.lastRun'), cell: 'lastRun', priority: 3 },
+  {
+    key: 'last_run',
+    exportKey: 'last_run.started_at',
+    exportOptions: [{ value: '', label: phrasing.value.t('flow.list.neverRan') }],
+    label: phrasing.value.t('flow.list.columns.lastRun'),
+    cell: 'lastRun',
+    priority: 3,
+  },
   {
     key: 'enabled',
     label: phrasing.value.t('flow.list.columns.state'),

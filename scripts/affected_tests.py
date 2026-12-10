@@ -6,9 +6,10 @@ A change inside apps/<id>/ runs the tests of that app and of the apps that depen
 through every app in between, and the ones whose files import any of those, because tests import other apps' models and
 helpers beyond what their app requires. Outside the apps, a test module runs itself, unless another file imports it as a
 helper, and a file only some tests read (READ_BY) runs those tests. A change to any app also runs the tests outside the
-apps whose own code walks every app at once (EVERY_APP), the checks that sweep every app's operations, models, routes or
-files. Any other change runs the whole suite, and so does a branch whose changes cannot be worked out, with a warning that
-says why. main, pre and the merge queue run the whole suite: they give no base.
+apps whose own code, or a helper of a tests folder they import, walks every app at once (EVERY_APP), the checks that
+sweep every app's operations, models, routes or files. Any other change runs the whole suite, and so does a branch whose
+changes cannot be worked out, with a warning that says why. main, pre and the merge queue run the whole suite: they give
+no base.
 
 The frontend job (lint, typecheck, Vitest and the build) and the browser smoke run on every branch but one that changes
 only the server's own files (SERVER_ONLY), none of which the frontend reads (FRONTEND_READS); the merge queue runs both.
@@ -162,9 +163,14 @@ def testpaths(root: Path) -> tuple[str, ...]:
     return tuple(ini["pytest"]["testpaths"].split())
 
 
-def readers(root: Path, path: str) -> set[str]:
+def read_by(path: str) -> set[str]:
     """The tests that read path, when it is one of the files only some tests read (READ_BY), and none otherwise."""
-    tests = {test for pattern, names in READ_BY if pattern.fullmatch(path) for test in names}
+    return {test for pattern, names in READ_BY if pattern.fullmatch(path) for test in names}
+
+
+def readers(root: Path, path: str) -> set[str]:
+    """``read_by``; the whole suite when one of those tests does not exist."""
+    tests = read_by(path)
     missing = sorted(test for test in tests if not (root / test).is_file())
     if missing:
         raise WholeSuite("warning", f"{missing[0]}, which reads {path}, does not exist")
@@ -222,23 +228,72 @@ def walks_the_apps_folder(nodes: list[ast.AST]) -> bool:
     return named and any(isinstance(node, ast.Attribute) and node.attr in WALK for node in nodes)
 
 
-def walks_every_app(source: str, filename: str) -> bool:
-    """Whether a module's own code reads one of the collections of every app (EVERY_APP) or walks the apps' folder."""
+def parsed(source: str, filename: str) -> ast.Module:
     try:
-        nodes = list(ast.walk(ast.parse(source, filename=filename)))
+        return ast.parse(source, filename=filename)
     except SyntaxError as error:
         raise ValueError(f"{filename}: {error}") from error
-    names = imported_names(nodes)
+
+
+def reaches_every_app(nodes: list[ast.AST], names: dict[str, str]) -> bool:
+    """Whether code reads one of the collections of every app (EVERY_APP) or walks the apps' folder."""
     reached = {dotted(node, names) for node in nodes if isinstance(node, (ast.Name, ast.Attribute))} - {None}
     return (any(name == every or name.startswith(f"{every}.") for name in reached for every in EVERY_APP)
             or walks_the_apps_folder(nodes))
 
 
+def walks_every_app(source: str, filename: str) -> bool:
+    """Whether a module's own code walks every app at once."""
+    nodes = list(ast.walk(parsed(source, filename)))
+    return reaches_every_app(nodes, imported_names(nodes))
+
+
+def with_its_constants(node: ast.AST, constants: dict[str, ast.AST]) -> list[ast.AST]:
+    """A definition's code, and that of the module's constants it names."""
+    own = list(ast.walk(node))
+    named = {child.id for child in own if isinstance(child, ast.Name)} & constants.keys()
+    return own + [child for name in sorted(named) for child in ast.walk(constants[name])]
+
+
+def walking_definitions(source: str, filename: str) -> set[str]:
+    """The functions and classes a module defines whose own code, with the module's constants it names, walks every app
+    at once, by name."""
+    tree = parsed(source, filename)
+    names = imported_names(list(ast.walk(tree)))
+    constants = {target.id: node.value for node in tree.body if isinstance(node, ast.Assign)
+                 for target in node.targets if isinstance(target, ast.Name)}
+    return {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and reaches_every_app(with_its_constants(node, constants), names)}
+
+
+def imported_from(node: ast.ImportFrom, filename: str) -> list[Path]:
+    """Where ``from <module> import`` may find its module, by its path without .py: ``from a.b`` a/b from the root or,
+    since pytest puts a test's folder on the path, beside the importing module; ``from .b`` beside it."""
+    parts = node.module.split(".")
+    if node.level:
+        return [Path(filename).parents[node.level - 1].joinpath(*parts)]
+    return [Path(*parts), Path(filename).parent.joinpath(*parts)]
+
+
+def imports_a_walker(source: str, filename: str, walkers: dict[str, set[str]]) -> bool:
+    """Whether a module imports one of the ``walkers``, the definitions that walk every app of each module by its
+    path."""
+    for node in ast.walk(parsed(source, filename)):
+        if isinstance(node, ast.ImportFrom) and node.module:
+            names = {alias.name for alias in node.names}
+            if any(names & walkers.get(f"{module}.py", set()) for module in imported_from(node, filename)):
+                return True
+    return False
+
+
 def every_app_tests(root: Path, roots: tuple[str, ...]) -> set[str]:
-    """The test modules outside the apps whose own code walks every app at once."""
-    outside = tuple(folder for folder in roots if folder != APPS)
-    return {path for path, text in python_files(root, outside)
-            if TEST_MODULE.fullmatch(Path(path).name) and walks_every_app(text, path)}
+    """The test modules outside the apps whose own code walks every app at once, or that import a function or a class
+    of a tests folder whose code does: a test's helpers are its own code. The platform's code is not: it walks every app
+    for its own reasons, and nearly every test imports some of it."""
+    files = python_files(root, tuple(folder for folder in roots if folder != APPS))
+    walkers = {path: walking_definitions(text, path) for path, text in files if "tests" in Path(path).parts[:-1]}
+    return {path for path, text in files if TEST_MODULE.fullmatch(Path(path).name)
+            and (walks_every_app(text, path) or imports_a_walker(text, path, walkers))}
 
 
 def narrowed(root: Path, changed: list[str], graph: Graph) -> tuple[set[str], set[str]]:

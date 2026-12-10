@@ -20,7 +20,8 @@ class ListColumnIn(Schema):
     label: str = Field(max_length=120, description="Its header, as the table shows it.")
     options: dict[str, str] = Field(
         default_factory=dict,
-        description="The words the table shows for each value the column holds, by value («paid» → «Paid»).",
+        description="The words the table shows for each value the column holds, by value («paid» → «Paid»); those of an "
+        "empty one, by an empty text.",
     )
 
 

@@ -83,12 +83,6 @@ function pattern(row: RecurringOut): string {
 
 const customerOf = (row: RecurringOut): string => row.customer_name || t('appointment.list.erasedCustomer');
 
-function ends(row: RecurringOut): string {
-  if (row.max_occurrences) return t('appointment.series.endsAfter', { n: row.max_occurrences });
-  if (row.end_date) return formatShortDate(row.end_date, locale.value);
-  return t('appointment.series.noEnd');
-}
-
 const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
   // The cell paints the customer; this text names the series for its row actions.
   {
@@ -97,6 +91,7 @@ const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
     cell: 'customer',
     sortable: true,
     format: (_, row) => `${customerOf(row)} · ${pattern(row)}`,
+    exportOptions: [{ value: '', label: t('appointment.list.erasedCustomer') }],
   },
   { key: 'service_names', label: t('appointment.series.columns.service'), priority: 4 },
   {
@@ -105,6 +100,7 @@ const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
     priority: 5,
     sortable: true,
     format: (_, row) => (row.staff_id ? row.staff_name : t('appointment.series.noStaff')),
+    exportOptions: [{ value: '', label: t('appointment.series.noStaff') }],
   },
   {
     key: 'frequency',
@@ -120,7 +116,7 @@ const columns = computed<DataTableColumn<RecurringOut>[]>(() => [
     sortable: true,
     format: (_, row) => formatShortDate(row.start_date, locale.value),
   },
-  { key: 'end_date', label: t('appointment.series.columns.ends'), format: (_, row) => ends(row), priority: 6 },
+  { key: 'ends', label: t('appointment.series.columns.ends'), priority: 6 },
   {
     key: 'is_active',
     label: t('appointment.series.columns.active'),

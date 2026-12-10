@@ -146,7 +146,7 @@ test('BASE-F138 — Printing: a print job searched downloads in Excel with its r
     });
     const sheet = await downloadedSheet(page, '/printing/jobs', 'printing-jobs', MARK);
     expect(sheet[0]).toEqual(expect.arrayContaining(['Documento', 'Función', 'Impresora', 'Estado', 'Intentos']));
-    expect(cellsOf(sheet, ['Documento', 'Función', 'Impresora', 'Estado'])).toEqual([MARK, 'Cocina', name, 'Pendiente']);
+    expect(cellsOf(sheet, ['Documento', 'Función', 'Impresora', 'Estado'])).toEqual([`Comanda de cocina ${MARK}`, 'Cocina', name, 'Pendiente']);
   } finally {
     await context.close();
   }

@@ -8,6 +8,7 @@ export const PACKAGE: PackageOut = {
   discount_type: 'percentage',
   discount_percent_bp: 1050,
   discount_amount: 0,
+  discount: '10.5%',
   fixed_price: 9000,
   validity_days: 180,
   max_uses: 5,

@@ -3,6 +3,7 @@ import type { Balance, ExpenseDetail, ExpensePage, ExpenseRow } from '../operati
 export function expenseRow(fields: Partial<ExpenseRow> = {}): ExpenseRow {
   return {
     id: 'e1',
+    title: fields.supplier_name ?? 'Iberdrola',
     status: 'to_review',
     kind: 'invoice',
     supplier_name: 'Iberdrola',

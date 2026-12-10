@@ -17,7 +17,7 @@ import { createBadgeReader } from '../lib/access';
 import { type HubHome, readJsonBlock } from '../lib/embedded';
 import { useBaseI18n } from '../lib/i18n';
 import { managementOffered } from '../lib/management';
-import { accessKeys, badgeProblem, roleKey } from '../lib/people';
+import { badgeProblem, roleKey } from '../lib/people';
 import '../settings.css';
 import NoAccessPage from './NoAccessPage.vue';
 
@@ -37,7 +37,7 @@ const failed = computed(() => status.value === 'error' && data.value === undefin
 const notFound = computed(() => failed.value && error.value?.code === 'base.person_not_found');
 const noAccess = computed(() => error.value?.code === 'permission_denied');
 const when = (value: string | null) => formatDateTime(value, locale.value);
-const access = computed(() => (person.value ? accessKeys(person.value.ways).map((key) => t(key)).join(' + ') : ''));
+const access = computed(() => person.value?.access ?? '');
 
 /** Why this administrator cannot give this person a badge: the owner's way in is the owner's, one's own is not one's. */
 const badgeRefusal = computed(() => {

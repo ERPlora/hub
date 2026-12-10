@@ -6,7 +6,7 @@ from typing import Any
 
 from django.db.models import CharField, OuterRef, QuerySet, Subquery, Value
 from django.db.models.functions import Coalesce, Concat, NullIf, Trim
-from django.utils.translation import gettext
+from django.utils.translation import gettext, pgettext
 from live.context import OperationContext, Scope, system_context
 from live.errors import AppInactive, NotFound
 from live.operations import AI, INTERNAL, operation
@@ -106,6 +106,12 @@ def seats_of(slug: str, used: int) -> dict[str, Any]:
     return {"known": known, "used": used, "limit": limit, "full": limit is not None and used >= limit}
 
 
+def _access(ways: dict[str, bool]) -> str:
+    """How a person gets in, in words («Account + PIN»)."""
+    words = {"account": pgettext("access", "Account"), "pin": pgettext("access", "PIN"), "badge": pgettext("access", "Badge")}
+    return " + ".join(word for way, word in words.items() if ways[way])
+
+
 def person_out(ctx: OperationContext, person: dict[str, Any]) -> dict[str, Any]:
     """A person as Employees shows them; their address only reaches whoever sees the team's contact details (the
     mark of ``PersonOut.email``)."""
@@ -116,6 +122,7 @@ def person_out(ctx: OperationContext, person: dict[str, Any]) -> dict[str, Any]:
         "email": person["email"],
         "role": person["role"],
         "ways": person["ways"],
+        "access": _access(person["ways"]),
         "entered": person["entered"],
         "me": signed_in_username(ctx) == person["id"],
     }

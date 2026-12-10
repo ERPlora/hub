@@ -155,6 +155,7 @@ const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['
         <template v-if="trigger.kind === 'event'">
           <Combo
             testid="flow-trigger-event"
+            name="trigger.event"
             :model-value="chosenEvent"
             :options="events"
             :label="$t('flow.trigger.chooseEvent')"

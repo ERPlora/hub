@@ -117,7 +117,8 @@ test('COMBO-F02, F05, F06, F12: the owner builds the menu of the day from Invent
   // The same product twice in a course is refused before anything is sent.
   await pick(page, `combo-course-${starters}-picker`, sku('LEN'), 'Lentils');
   await shown(page).locator(`[data-testid=combo-course-${starters}-save]`).click();
-  await expect(shown(page).locator(`[data-testid=combo-course-${starters}-reason]`)).toContainText('This course already offers that product.');
+  const picker = shown(page).locator(`[data-testid=combo-course-${starters}-picker]`);
+  await expect(picker).toContainText('This course already offers that product.');
 
   // COMBO-F12: water sold out → the drink course has nothing on offer → off the till, and back.
   const water = shown(page).locator(`[data-testid=combo-course-${drink}] [data-testid^=combo-choice-][data-status]`).first();

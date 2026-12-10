@@ -99,4 +99,4 @@ def _save_role(role: Role, **options: Any) -> None:
     except IntegrityError as error:
         if ROLE_UNIQUE not in str(error):
             raise
-        raise Conflict(str(ROLE_NAME_TAKEN), code="staff.role_name_taken") from None
+        raise Conflict(str(ROLE_NAME_TAKEN), code="staff.role_name_taken", fields={"name": str(ROLE_NAME_TAKEN)}) from None

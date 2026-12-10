@@ -744,6 +744,11 @@ msgstr "Cambiar los ajustes"
 msgid "View the history"
 msgstr "Ver el historial"
 
+#: queries/history.py
+msgctxt "kitchen history"
+msgid "System"
+msgstr "Sistema"
+
 msgid "No station"
 msgstr "Sin estación"
 

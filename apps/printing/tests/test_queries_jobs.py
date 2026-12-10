@@ -93,3 +93,10 @@ def test_the_queue_filters():
     assert [row.reference for row in run("printing.job.list", {"printer_id": str(till.id)}).rows] == ["T-1"]
     assert [row.reference for row in run("printing.job.list", {"search": "t-1"}).rows] == ["T-1"]
     assert [row.reference for row in run("printing.job.list", {"sort": "usage", "dir": "asc"}).rows] == ["7", "T-1"]
+
+
+def test_the_queue_titles_a_job_by_its_document_also_with_no_number():
+    till = printer("Till")
+    enqueue(source_ref="T-1")
+    PrintJob.objects.create(job_key="drawer-1", kind=PrintJob.Kind.DRAWER, usage="receipt", printer_id=till.id)
+    assert sorted(row.label for row in run("printing.job.list").rows) == ["Open the drawer", "Receipt T-1"]

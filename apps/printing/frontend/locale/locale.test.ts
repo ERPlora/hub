@@ -51,7 +51,6 @@ describe('printing catalogues (en source + es)', () => {
     expect(ES.get('printing.graphicCommand.raster')).toBe('Raster (GS v 0)');
     expect(ES.get('printing.jobs.actions.retry')).toBe('Reintentar');
     expect(ES.get('printing.jobs.cancel.reason')).toBe('Motivo (opcional)');
-    expect(ES.get('printing.jobs.lastError')).toBe('Último error: {error}');
     expect(ES.get('printing.documents.kitchen_order')).toBe('Comanda de cocina');
     expect(ES.get('printing.documents.prebill')).toBe('Cuenta preliminar');
     expect(ES.get('printing.usage.receipt')).toBe('Recibo');

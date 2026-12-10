@@ -137,6 +137,7 @@ class BookingRow(Schema):
     services: list[LineOut]
     service_names: str
     start: dt.datetime = Field(description="On the business's clock.")
+    time: dt.time = Field(description="Its time apart, on the business's clock.")
     end: dt.datetime
     duration_minutes: int
     status: Status = Field(json_schema_extra=OF_STATUS)

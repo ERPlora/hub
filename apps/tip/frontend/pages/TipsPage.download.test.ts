@@ -44,6 +44,15 @@ describe('TipsPage: the query of the list', () => {
     expect(request.columns.find((column) => column.key === 'status')?.options).toMatchObject({ voided: 'Voided' });
   });
 
+  it('gives the file the words of a tip to the pool and of one to nobody, as the list shows them', async () => {
+    const s = await setup();
+    const { columns } = await downloadList(s.wrapper, 'xlsx');
+    expect(columns.filter((column) => column.options?.['']).map((column) => [column.label, column.key, column.options?.['']])).toEqual([
+      ['Sale', 'sale_number', 'To the pool'],
+      ['For', 'member_name', 'Unassigned'],
+    ]);
+  });
+
   it('names the person it is filtered by, as the filter offered them', async () => {
     const s = await setup();
     s.net.onApi(() => Response.json(TEAM));

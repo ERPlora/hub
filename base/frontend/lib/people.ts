@@ -1,7 +1,7 @@
 // Employees' tabs go in the address hash, so Back and a saved link open the same one. API keys and Approvals are only
 // for whoever runs the business: for anyone else the tab does not exist and its hash opens Personal, never a blank
-// page. Also how each person gets in, and what a badge looks like before it is sent.
-import type { HubRole, HubRoleInfo, PersonWays } from '../operations/people';
+// page. Also what a badge looks like before it is sent.
+import type { HubRole, HubRoleInfo } from '../operations/people';
 
 export type EmployeesTab = 'personal' | 'roles' | 'apikeys' | 'approvals';
 
@@ -25,14 +25,6 @@ export function employeesTabsFor(admin: boolean): EmployeesTab[] {
 export function employeesTabOf(hash: string, admin: boolean): EmployeesTab {
   const tab = employeesTabsFor(admin).find((candidate) => candidate !== 'personal' && EMPLOYEES_TAB_HASH[candidate] === hash);
   return tab ?? 'personal';
-}
-
-/** The catalogue keys of how a person gets in: the account always, then the PIN and the badge the hub keeps. */
-export function accessKeys(ways: PersonWays): string[] {
-  const keys = ['base.people.ways.account'];
-  if (ways.pin) keys.push('base.people.ways.pin');
-  if (ways.badge) keys.push('base.people.ways.badge');
-  return keys;
 }
 
 /** erplora.com's roles, from the top. */

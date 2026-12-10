@@ -106,7 +106,7 @@ watch(() => JSON.stringify(listParams.value), () => {
 
 const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
   {
-    key: 'supplier_name', label: t('expense.list.supplier'), format: (_value, row) => row.supplier_name || row.file_name,
+    key: 'supplier_name', exportKey: 'title', label: t('expense.list.supplier'), format: (_value, row) => row.title,
     identity: { icon: () => 'ion:receipt-outline' }, sortable: true,
   },
   { key: 'registry', label: t('expense.list.registry'), cell: 'registry', priority: 5, minWidth: '4.5rem' },

@@ -5,7 +5,7 @@
 // Health and allergies (F32), Groups and Tags, Marketing consent, Add note and Activity, Purchases, Linked orders and, last, the
 // other apps' blocks. Everything is live: what someone else changes shows without reloading; a card
 // deleted, merged or erased meanwhile says «This customer is no longer available.».
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -24,7 +24,7 @@ import LinkedOrders from '../components/LinkedOrders.vue';
 import MembershipEditor from '../components/MembershipEditor.vue';
 import MergePanel from '../components/MergePanel.vue';
 import PurchaseHistory from '../components/PurchaseHistory.vue';
-import { refusalFields, refusalOutsideFields } from '../lib/apiErrors';
+import { refusalOutsideFields } from '../lib/apiErrors';
 import { type CustomerFields, ESSENTIAL_FIELDS, fieldsFromDetail, MORE_FIELDS, patchInput } from '../lib/customerForm';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -71,7 +71,8 @@ const fieldValues = ref<Record<string, string>>({});
 const update = useCommand('customer.customer.update');
 const cardForm = useTemplateRef<InstanceType<typeof CustomerForm>>('cardForm');
 const SHOWN = [...ESSENTIAL_FIELDS, ...MORE_FIELDS];
-const errors = computed(() => refusalFields(update.error.value));
+/** A field's reason goes as soon as that field changes; the others keep theirs until the next save. */
+const { fieldErrors: errors } = useFormRefusal(useTemplateRef('editForm'), update.error);
 const failure = computed(() => {
   const shown = [...SHOWN, ...(customer.value?.custom_fields ?? []).map((f) => `field_values.${f.field_id}`)];
   return refusalOutsideFields(update.error.value, shown);
@@ -209,6 +210,7 @@ async function save(): Promise<void> {
       <section class="customer-detail__panel">
         <form
           v-if="editing && form"
+          ref="editForm"
           data-testid="customer-edit-form"
           novalidate
           @submit.prevent="save"

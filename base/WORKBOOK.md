@@ -2160,7 +2160,8 @@ Si falla: longitud distinta: «El PIN debe tener 4 dígitos.»; los dos no coinc
 coinciden.»; fácil de adivinar: «Ese PIN es demasiado fácil de adivinar: evita dígitos repetidos (1111) y
 secuencias (1234).»; ya lo usa otra persona: «Ese PIN ya lo tiene otra persona activa: elige otro.»; el actual no
 es: «Ese no es tu PIN actual. Escríbelo bien para poder fijar uno nuevo.»; treinta intentos en una hora:
-«Demasiados intentos de cambiar el PIN.» y los minutos que tiene que esperar.
+«Demasiados intentos de cambiar el PIN.» y los minutos que tiene que esperar. El aviso se quita en cuanto se vuelve a
+escribir un PIN.
 Implicados: BASE-F54
 
 ### BASE-F66 Elegir cuántos dígitos tiene el PIN del negocio
@@ -2344,7 +2345,8 @@ archivo pesa más de 25 MB, lo máximo que admite Archivos.», «Los programas (
 podrían dañar a quien los abra.», «No queda espacio para ese archivo: tu plan incluye 5 GB.» o «El archivo no llegó
 entero. Vuelve a subirlo.». Lo subido y lo rechazado salen en un solo aviso: se ve un aviso a la vez y el nuevo cierra
 el anterior, nunca uno encima de otro. Al crear una carpeta, el diálogo sigue abierto con el motivo: «Ese nombre no es
-válido. Usa un nombre sin barras ni puntos sueltos.» o «Ya hay un archivo o una carpeta con ese nombre aquí.». Quien no
+válido. Usa un nombre sin barras ni puntos sueltos.» o «Ya hay un archivo o una carpeta con ese nombre aquí.», que se
+quita en cuanto se escribe otro nombre. Quien no
 administra el negocio no ve los botones y, si lo intenta igual, lee «Solo un administrador puede modificar los
 archivos.».
 Implicados: BASE-F40, BASE-F94
@@ -2404,7 +2406,8 @@ Entra: el archivo o la carpeta y el nombre nuevo, o la carpeta de destino.
 Sale: el cambio, en los archivos del negocio (`base.file.renamed`, `base.file.moved`).
 Si falla: el diálogo sigue abierto con el motivo: «Ya hay un archivo o una carpeta con ese nombre aquí.», «Ya está en
 esa carpeta.», «Una carpeta no se puede mover dentro de sí misma.», «Ese nombre no es válido. Usa un nombre sin barras
-ni puntos sueltos.» o «Ese archivo o carpeta ya no existe. Actualiza la lista.»; al arrastrar, «No se pudo mover:» y el
+ni puntos sueltos.» o «Ese archivo o carpeta ya no existe. Actualiza la lista.»; el motivo de un nombre se quita en
+cuanto se escribe otro, y el de un destino en cuanto se elige otra carpeta; al arrastrar, «No se pudo mover:» y el
 motivo. Quien no administra el negocio no ve «Renombrar» ni «Mover a…» y, si lo intenta igual, lee «Solo un
 administrador puede modificar los archivos.».
 Implicados: BASE-F05
@@ -3762,9 +3765,10 @@ Pasos:
   2. Elige **Excel**, **PDF** o **CSV**. Mientras se prepara, el botón da vueltas y no se puede volver a pulsar.
   3. Baja la lista entera tal como está buscada, filtrada y ordenada, de todas sus páginas y no solo la que se ve, con
      las columnas de la tabla y sus cabeceras en su idioma; un estado o un tipo sale con las palabras de la pantalla
-     («Pagada», no «paid»). Una columna que su permiso le esconde (el coste de un producto) no sale. En Personal, Roles
-     y el registro de eventos, que se buscan en la propia pantalla, el archivo lleva la misma búsqueda y los mismos
-     filtros, en el orden de la lista.
+     («Pagada», no «paid»), y una celda sin dato, con las que pone la pantalla en su lugar («Sin asignar», «Al bote»,
+     «Sin mesa»); donde la pantalla pone «—», sale vacía. Una columna que su permiso le esconde (el coste de un
+     producto) no sale. En Personal, Roles y el registro de eventos, que se buscan en la propia pantalla, el archivo
+     lleva la misma búsqueda y los mismos filtros, en el orden de la lista.
   4. En el **Excel**, los importes son cifras con el formato de la moneda del negocio y las fechas y horas son fechas, en
      el reloj del negocio, que la hoja enseña en su idioma; la primera fila, con las cabeceras, se queda fija.
   5. El **PDF** lleva arriba el nombre de la lista, cuándo se descargó, los filtros puestos y la búsqueda; cada filtro dice
@@ -5407,11 +5411,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   desactivada y las automatizaciones que traen las apps, hub#3394). Lo que se cuenta antes de una escritura va en la
   misma respuesta que su llamada. Lo guarda `tests/test_guardrails_assistant.py` sobre todas las herramientas del Hub,
   sin excepciones (hub#1175 arregló las nueve que quedaban en Control horario, Automatizaciones, Personal y
-  Facturación), y sobre las instrucciones enteras de los turnos que añaden cada texto: una app desactivada (a quien la
-  puede activar, con otra app que comparte su nombre y a quien no puede), una acción que su rol no le deja, las
-  herramientas de la pantalla abierta, la lista de puesta en marcha y la última ronda. Lo citado («…», `código`,
-  nombres con punto), lo negado, preguntar cuál de varios y ofrecer sin nombrar herramienta (lo que la persona quizá
-  quiera después) no cuentan.
+  Facturación), y `tests/test_guardrails_assistant_turns.py` sobre las instrucciones enteras de los turnos que añaden
+  cada texto: una app desactivada (a quien la puede activar, con otra app que comparte su nombre y a quien no
+  puede), una acción que su rol no le deja, las herramientas de la pantalla abierta, la lista de puesta en marcha y
+  la última ronda. Lo citado («…», `código`, nombres con punto), lo negado, preguntar cuál de varios y ofrecer sin
+  nombrar herramienta (lo que la persona quizá quiera después) no cuentan.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
   modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la
@@ -5954,6 +5958,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   existen. Lee todas las páginas con el contexto de quien descarga, dentro de su única transacción y en el orden de la
   propia lista, cada fila una vez, y deja fuera las columnas que no son campos de las filas o que la persona no ve.
   Topes: 50.000 filas en Excel y CSV y 2.000 en PDF (`base.list_too_long`).
+- El fichero escribe el campo de la fila, no lo que pinta la celda. Una columna que compone su texto de otros campos (la
+  ubicación de una jornada, la vigencia de una tarifa) lo lee de un campo que el servidor da en palabras (`exportKey`, o
+  la propia `key`), y una que pone palabras cuando no hay dato las da en `exportOptions` con `value: ''`. Lo exige en
+  toda tabla con su consulta de lista `base/frontend/datatable-download-cells.test.ts`; lo que se queda fuera a
+  propósito (la tarifa por hora de cada persona, que se lee aparte con su permiso) está allí con su motivo.
 - Los escritores son de `live` (`live.list_files`), los mismos para el Hub y el panel de erplora.com: el CSV con la
   marca BOM y sin celdas que una hoja ejecute como fórmula, el Excel con XlsxWriter y el PDF con `live.pdf`
   (WeasyPrint) y su plantilla `live/list_file.html` con su hoja `live/list_file.css`. Lo que el fichero dice en
