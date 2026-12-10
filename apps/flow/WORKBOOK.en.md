@@ -274,7 +274,7 @@ If it fails: the message in red at the top; the row stays as it was.
 Involved: FLOW-F12, FLOW-F14, FLOW-F22, FLOW-F23
 
 ### FLOW-F04 Create an automation from a gallery card
-<!-- from WORKBOOK.md sha256:09072e47a683 -->
+<!-- from WORKBOOK.md sha256:d8e5a440fb41 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automations
@@ -283,7 +283,9 @@ Steps:
    decide" and "What it will ask permission to do", each permission with its explanation.
 2. If there is already an automation turned on that starts with the same notice, it warns: "Careful: "…"
    already starts with the same thing."
-3. Press **Use this one** ("It is created paused. Nothing happens until you turn it on.").
+3. Press **Use this one** ("It is created paused. Nothing happens until you turn it on."). While it is being
+   created and until its editor opens, the button waits with a spinner and another tap does nothing: a double
+   tap creates one.
 4. The editor of the new one opens, paused, on the **Permissions** tab. Then grant its permissions, try it
    and turn it on.
 5. If there is already an automation created with that card, the card carries its state, "Active", "Paused"

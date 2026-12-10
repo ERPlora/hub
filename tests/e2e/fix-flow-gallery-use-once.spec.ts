@@ -2,10 +2,11 @@
 // A double tap on «Usar esta» made two automations with the same name: each tap sent its own request, and the second
 // came either before the button showed itself off or once the first had answered and before its editor opened. Now the
 // tapped card makes one and opens its editor once; pressing «Usar esta» again later, on purpose, makes a second one.
-import { expect, type Page, test } from '@playwright/test';
+import { type Browser, expect, type Page, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { idFromUrl } from './flow-helpers';
-import { signedInSpanish } from './login';
+import { hostPage } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
@@ -38,6 +39,15 @@ function creations(page: Page): { sent: number; ids: string[] } {
   return seen;
 }
 
+/** The owner of `a` on the gallery, in Spanish: opened again while the business answers it is busy. */
+async function onTheGallery(browser: Browser) {
+  const { context, page } = await hostPage(browser, A, { viewport: DESKTOP });
+  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+  await openWhenFree(page, `${A}/flow/automations`);
+  await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
+  return { context, page };
+}
+
 const useButton = (page: Page) => shown(page).locator(`[data-testid=flow-card-use-${CARD}]`);
 
 /** The card opened in the gallery, with «Usar esta» on view; the middle of that button. */
@@ -66,7 +76,7 @@ async function oneMadeAndOpenedOnce(page: Page, seen: { sent: number; ids: strin
 }
 
 test('FLOW-F04 a double click on «Usar esta» makes one automation and opens its editor once', async ({ browser }) => {
-  const { context, page } = await signedInSpanish(browser, DESKTOP, '/flow/automations');
+  const { context, page } = await onTheGallery(browser);
   try {
     const seen = creations(page);
     await cardOpened(page);
@@ -84,7 +94,7 @@ test('FLOW-F04 a double click on «Usar esta» makes one automation and opens it
 });
 
 test('FLOW-F04 two taps on «Usar esta» a finger apart make one automation and open its editor once', async ({ browser }) => {
-  const { context, page } = await signedInSpanish(browser, DESKTOP, '/flow/automations');
+  const { context, page } = await onTheGallery(browser);
   try {
     const seen = creations(page);
     const at = await cardOpened(page);
