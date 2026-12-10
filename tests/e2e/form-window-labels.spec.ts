@@ -3,7 +3,7 @@
 // draws its label over its top edge, and what a window puts straight in its slot lies one under another: in «Edit
 // supplier» of Expenses the label of «Tax ID» sat under the edge of «Name». Measured in Chrome at 390, 834 and 1440, in
 // two windows that lay their fields that way, against hub `a`: «Edit supplier» and «New role» (a duplicated role), whose
-// first field keeps a margin of its own that must stay as it was.
+// first field keeps a margin of its own.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
