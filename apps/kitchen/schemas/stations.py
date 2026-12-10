@@ -13,6 +13,7 @@ from apps.kitchen.schemas.fields import (
     PageIn,
     PrinterUsage,
     StationRefIn,
+    StationScope,
     StationSort,
     _text,
 )
@@ -99,3 +100,12 @@ class StationPrintersOut(Schema):
         description="The printers a station may name: the active ones of Printing that print receipt paper, A to Z. "
         "None while Printing is off."
     )
+
+
+class StationScopeIn(In):
+    station: StationScope
+
+
+class StationScopeOut(Schema):
+    id: UUID | None = Field(description="The station's id; none for every station or for the dishes with no station.")
+    name: str = Field(description="The station's name, «No station» or «All stations».")
