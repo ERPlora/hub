@@ -7,13 +7,14 @@ import { computed, ref } from 'vue';
 
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useServerPage } from '../../../../base/frontend/lib/server-page';
+import { tablePaging, useServerPage } from '../../../../base/frontend/lib/server-page';
 import type { Supplier, SupplierSort } from '../operations/expense';
 
 const { t } = useBaseI18n();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage'));
 const table = useServerPage<SupplierSort>({ sort: 'name' });
+const paging = tablePaging(table);
 /** The search and the order, without the page: also the table's list query. */
 const listParams = computed(() => ({
   ...(table.words.value ? { search: table.words.value } : {}),
@@ -78,11 +79,7 @@ async function submit(): Promise<void> {
       searchable
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :max-window="table.max"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :columns="columns"
       :actions="actions"
       :row-clickable="canManage"
@@ -91,10 +88,6 @@ async function submit(): Promise<void> {
       :search-placeholder="$t('expense.suppliers.search')"
       :labels="{ loadError: $t('expense.suppliers.loadError'), retry: $t('expense.live.retry') }"
       route-query
-      @page-change="table.goToPage"
-      @page-size-change="table.setPageSize"
-      @load-more="table.loadMore"
-      @sort-change="table.setSort"
       @row-click="edit"
       @action="edit($event.row)"
       @retry="refresh()"
