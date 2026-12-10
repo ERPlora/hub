@@ -130,6 +130,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuickNoteOut }): v
         retry: $t('sale.live.retry'),
       }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

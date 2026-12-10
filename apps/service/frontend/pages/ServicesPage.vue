@@ -263,6 +263,7 @@ function onRowClick(row: ServiceOut): void {
       :search-placeholder="$t('service.services.search')"
       :labels="{ add: $t('service.services.new'), loadError: $t('service.services.loadError'), retry: $t('service.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

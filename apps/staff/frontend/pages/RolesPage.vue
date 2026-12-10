@@ -133,6 +133,7 @@ function openForm(role: RoleOut | null): void {
       :search-placeholder="$t('staff.roles.search')"
       :labels="{ add: $t('staff.add'), loadError: $t('staff.roles.loadError'), retry: $t('staff.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

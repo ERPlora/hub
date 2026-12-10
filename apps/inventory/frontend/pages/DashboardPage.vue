@@ -164,6 +164,7 @@ const columns = computed<DataTableColumn<LowRow>[]>(() => [
           :error="lowStatus === 'error' ? lowError?.message : undefined"
           :empty-message="$t('inventory.dashboard.lowStockEmpty')"
           :labels="{ loadError: $t('inventory.dashboard.lowStockLoadError'), retry: $t('inventory.live.retry') }"
+          route-query
           @page-change="table.goToPage"
           @load-more="table.loadMore"
           @sort-change="table.setSort"

@@ -286,6 +286,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       :search-placeholder="$t('task.tasks.search')"
       :labels="{ add: $t('task.tasks.new'), loadError: $t('task.tasks.loadError'), retry: $t('task.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"
@@ -347,6 +348,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       :search-placeholder="$t('task.tasks.search')"
       :labels="{ loadError: $t('task.tasks.loadError'), retry: $t('task.live.retry') }"
       :columns="mineColumns"
+      route-query="mine"
       @page-change="mineTable.goToPage"
       @load-more="mineTable.loadMore"
       @page-size-change="mineTable.setPageSize"

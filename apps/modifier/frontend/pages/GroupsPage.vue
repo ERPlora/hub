@@ -178,6 +178,7 @@ function onAction({ actionId, row }: { actionId: string; row: GroupOut }): void 
       :search-placeholder="$t('modifier.groups.search')"
       :labels="{ add: $t('modifier.groups.new'), loadError: $t('modifier.groups.loadError'), retry: $t('modifier.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

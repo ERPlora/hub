@@ -58,6 +58,7 @@ const columns = computed<DataTableColumn<CountOut>[]>(() => [
     :error="tableError"
     :labels="{ loading: $t('cash_register.detail.loading'), retry: $t('cash_register.live.retry') }"
     :columns="columns"
+    route-query="counts"
     @page-change="table.goToPage"
     @load-more="table.loadMore"
     @sort-change="table.setSort"

@@ -54,7 +54,7 @@ test('ui-datatable-cell-no-wrap: a «Not configured» product that is sold out s
   // Taxes deactivates it (there is no screen for it yet): the product is «Not configured».
   psql(`update tax_taxcategory set is_active = false where key = '${key}'`);
   try {
-    await page.goto(`${A}/inventory/products?status=unconfigured`);
+    await page.goto(`${A}/inventory/products?status=needs_tax_setup`);
     await productsReady(page);
     // The session, for ui-clip-sweep.sh over this same page.
     if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });

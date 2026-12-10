@@ -314,6 +314,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
           :search-placeholder="$t('pricing.items.search')"
           :labels="{ add: $t('pricing.items.new'), loadError: $t('pricing.items.loadError'), retry: $t('pricing.live.retry') }"
           :columns="columns"
+          route-query
           @filters-change="onFilters"
           @page-change="table.goToPage"
           @load-more="table.loadMore"

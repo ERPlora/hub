@@ -268,6 +268,7 @@ async function continueManually(): Promise<void> {
         :search-placeholder="$t('verifactu.recovery.aeatSearch')"
         :labels="{ loading: $t('verifactu.records.loading'), loadError: $t('verifactu.recovery.aeatLoadError'), retry: $t('verifactu.live.retry') }"
         :columns="aeatColumns"
+        route-query
         @page-change="aeatTable.goToPage"
         @load-more="aeatTable.loadMore"
         @page-size-change="aeatTable.setPageSize"

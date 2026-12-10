@@ -150,6 +150,7 @@ async function printReport(): Promise<void> {
         :query="{ session_id: session.id }"
         testid="cash-register-session-movements"
         :empty-message="$t('cash_register.detail.noMovements')"
+        route-query
       />
       <h3>{{ $t('cash_register.detail.counts') }}</h3>
       <SessionCounts :session-id="session.id" />

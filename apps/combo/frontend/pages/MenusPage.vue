@@ -180,6 +180,7 @@ function onRowClick(row: ComboOut): void {
       :search-placeholder="$t('combo.menus.search')"
       :labels="{ add: $t('combo.menus.add'), loadError: $t('combo.menus.loadError'), retry: $t('combo.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

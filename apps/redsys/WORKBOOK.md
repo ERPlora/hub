@@ -84,7 +84,8 @@ resolver, el centro de avisos lo dice y te trae aquí.
 
 #### Detalle
 Menú **Redsys → Pagos online**. Lista: Cuándo (hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio), Cuenta
-(el título de la cuenta de Ventas, «Mesa 4»), Importe (con «Devuelto 5,00 €» debajo si se ha devuelto una parte),
+(el título de la cuenta de Ventas, «Mesa 4»), Importe (con «Devuelto 5,00 €» debajo si se ha devuelto una parte; si su columna es estrecha, eso es lo que sale y se
+lee al pasar por encima o en el detalle),
 Pedido (el número con el que el pago sale en el portal de Redsys), Estado y Tique («Impreso», «Por imprimir» o «—» sin
 venta); si no cabe, lo que sale espera al abrir la fila: primero el pedido y el tique, y lo último, el importe y el estado.
 Los estados:

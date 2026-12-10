@@ -87,6 +87,7 @@ const columns = computed<DataTableColumn<PurchaseRow>[]>(() => [
     :error="live.status.value === 'error' ? live.error.value?.message || t('customer.purchases.loadError') : undefined"
     :labels="{ loadError: t('customer.purchases.loadError'), retry: t('customer.live.retry') }"
     :columns="columns"
+    route-query="purchases"
     @filters-change="onFilters"
     @page-change="list.goToPage"
     @load-more="list.loadMore"

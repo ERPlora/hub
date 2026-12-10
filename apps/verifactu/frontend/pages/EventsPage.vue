@@ -111,6 +111,7 @@ function open(row: EventOut): void {
       :search-placeholder="$t('verifactu.events.search')"
       :labels="{ loading: $t('verifactu.events.loading'), loadError: $t('verifactu.events.loadError'), retry: $t('verifactu.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
