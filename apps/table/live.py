@@ -1,9 +1,10 @@
 """Live queries of the table app and the events that re-run them after the COMMIT.
 
-The floor is live (TABLE-F09): a table's status is computed when read from its checks, its block and
-its holds, so everything that changes one of them re-runs the plan — this app's own writes, Sales
-charging or voiding a table's check (the read itself sees what Sales did, before the relay delivers it), a line
-that changes what an occupied table has run up (TABLE-F33) and Customers putting a card on a check or erasing it.
+The floor is live (TABLE-F09): a table's status is computed when read from its checks, its block, its holds and the
+order from its QR that waits (Online orders, read by name), so everything that changes one of them re-runs the plan —
+this app's own writes, Sales charging or voiding a table's check (the read itself sees what Sales did, before the relay
+delivers it), a line that changes what an occupied table has run up (TABLE-F33), Customers putting a card on a check or
+erasing it, and an order from a table's QR that arrives or is decided.
 """
 
 from live.live_registry import live
@@ -12,6 +13,7 @@ from apps.table.events import (
     BILL_EVENTS,
     CUSTOMER_EVENTS,
     HOLD_EVENTS,
+    ONLINE_ORDER_EVENTS,
     SALE_EVENTS,
     SESSION_DELETED,
     SESSION_EVENTS,
@@ -30,11 +32,12 @@ FLOOR = [
     *SALE_EVENTS,
     *BILL_EVENTS,
     *CUSTOMER_EVENTS,
+    *ONLINE_ORDER_EVENTS,
 ]
 #: The checks of the room: their table and zone, their status and what Sales charged, their customer.
 CHECKS = [*SESSION_EVENTS, *TABLE_EVENTS, *ZONE_EVENTS, *SALE_EVENTS, *CUSTOMER_EVENTS]
 #: A zone counts its tables and the free ones.
-ZONES = [*ZONE_EVENTS, *TABLE_EVENTS, *HOLD_EVENTS, *SESSION_EVENTS, *SALE_EVENTS]
+ZONES = [*ZONE_EVENTS, *TABLE_EVENTS, *HOLD_EVENTS, *SESSION_EVENTS, *SALE_EVENTS, *ONLINE_ORDER_EVENTS]
 
 live("table.zone.list", on=ZONES)
 live("table.zone.get", on=ZONES)

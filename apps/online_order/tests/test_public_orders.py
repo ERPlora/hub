@@ -119,7 +119,8 @@ def test_the_read_asks_tables_for_the_code_s_table_and_nothing_else(spy_operatio
     sent = send(table_code, dish(dishes["cola"]))
     called = spy_operations()
     orders(table_code, sent.id)
-    assert called == [(ORDERS, "query"), ("table.table.get", "query")]
+    # Tables, reading the table, asks which tables have an order that waits: it paints them Occupied.
+    assert called == [(ORDERS, "query"), ("table.table.get", "query"), ("online_order.order.waiting_tables", "query")]
 
 
 @pytest.mark.parametrize(

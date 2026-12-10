@@ -4,7 +4,7 @@ from django.db import IntegrityError
 from django.db.models import Max
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
-from live.context import OperationContext
+from live.context import OperationContext, Scope
 from live.errors import Conflict
 from live.operations import atomic, operation
 from live.outbox import record_event
@@ -37,8 +37,8 @@ def _save_zone(zone: Zone) -> None:
         raise Conflict(str(ZONE_NAME_TAKEN), code="table.zone_name_taken", fields={"name": str(ZONE_NAME_TAKEN)}) from None
 
 
-def _zone_out(zone: Zone) -> dict:
-    return zone_rows([zones_now(timezone.now()).get(pk=zone.pk)])[0]
+def _zone_out(zone: Zone, scope: Scope) -> dict:
+    return zone_rows([zones_now(timezone.now(), scope).get(pk=zone.pk)])[0]
 
 
 @operation(
@@ -79,7 +79,7 @@ def create_zone(ctx: OperationContext, data: ZoneIn) -> dict:
     _stamp(zone, ctx, created=True)
     _save_zone(zone)
     record_event(ctx, events.ZONE_CREATED, {"id": str(zone.pk)})
-    return _zone_out(zone)
+    return _zone_out(zone, ctx.scope)
 
 
 @operation(
@@ -120,7 +120,7 @@ def update_zone(ctx: OperationContext, data: ZonePatchIn) -> dict:
     _stamp(zone, ctx)
     _save_zone(zone)
     record_event(ctx, events.ZONE_UPDATED, {"id": str(zone.pk)})
-    return _zone_out(zone)
+    return _zone_out(zone, ctx.scope)
 
 
 @operation(
