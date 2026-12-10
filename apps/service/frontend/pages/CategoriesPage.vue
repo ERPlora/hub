@@ -4,10 +4,11 @@
 // offered ones in it) —, «Search category…», by order then name, 50 a page. «New category» (whoever
 // may add) and a row or its Edit (whoever may edit) open the form; Delete (owner and admin) asks
 // first, with how many services will be left without a category. Changes come back through the stream.
+// A category opens in a window over the list with an address of its own, which the table keeps.
 import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
-import { computed, ref } from 'vue';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
+import { computed, ref, watch } from 'vue';
 
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -50,11 +51,53 @@ const actions = computed<DataTableAction<CategoryOut>[]>(() => [
   ...(canDelete.value ? [{ id: 'delete', label: t('service.categories.actions.delete'), icon: 'trash-outline', color: 'danger' }] : []),
 ]);
 
+const client = useLiveClient();
 const editing = ref<CategoryOut | null>(null);
 const formOpen = ref(false);
+/** The category open in its window, by its id: the table keeps it in the address, so a reload or a link opens it. */
+const record = ref<string | null>(null);
+
 function openForm(category: CategoryOut | null): void {
+  if (category) {
+    record.value = category.id;
+    return;
+  }
+  editing.value = null;
+  formOpen.value = true;
+}
+
+/** The category of the address: its row on view or, when the list does not show it, read from the server. */
+async function showRecord(id: string | null): Promise<void> {
+  if (id === null || !canChange.value) {
+    record.value = null;
+    formOpen.value = false;
+    return;
+  }
+  const category = result.value?.rows.find((row) => row.id === id) ?? (await readCategory(id));
+  if (record.value !== id) return;
+  if (!category) {
+    record.value = null;
+    return;
+  }
   editing.value = category;
   formOpen.value = true;
+}
+
+async function readCategory(id: string): Promise<CategoryOut | null> {
+  try {
+    return await client.api.call('service.category.get', { id });
+  } catch (failure) {
+    toastError(failure instanceof Error ? failure.message : t('service.categories.loadError'));
+    return null;
+  }
+}
+
+watch(record, (id) => void showRecord(id));
+
+/** The window closed with its own button, or saved: its category leaves the address. */
+function onFormOpen(open: boolean): void {
+  formOpen.value = open;
+  if (!open) record.value = null;
 }
 
 const remove = useCommand('service.category.delete');
@@ -99,6 +142,7 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryOut }): vo
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
+      v-model:record="record"
       testid="service-categories"
       :list-query="{ operation: 'service.category.list', params: { ...table.query.value } }"
       fill
@@ -139,7 +183,8 @@ function onAction({ actionId, row }: { actionId: string; row: CategoryOut }): vo
       </template>
     </DataTable>
     <CategoryFormModal
-      v-model:open="formOpen"
+      :open="formOpen"
+      @update:open="onFormOpen"
       :category="editing"
     />
     <ConfirmDialog

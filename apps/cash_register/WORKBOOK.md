@@ -137,8 +137,9 @@ Encima de la tabla pueden salir dos avisos:
   «Detalle».
 
 #### Detalle de la sesión
-Desde **Caja**, «Detalle» o tocar una fila: se abre como página, con su flecha de volver. Título
-«Detalle de la sesión · S-…». Un resumen
+Desde **Caja**, «Detalle» o tocar una fila: se abre como página, con su flecha de volver y su propia
+dirección, que vuelve al recargar y se abre por su enlace, también en otra pestaña; arriba, **Copiar enlace**
+(solo el icono) la copia y avisa «Enlace copiado». Título «Detalle de la sesión · S-…». Un resumen
 en dos columnas: Estado, Cajón, Abierta (cuándo y quién), Cerrada (cuándo y quién, o «Cerrada sola»),
 Movimientos (cuántos), Fondo de apertura, Ventas (todas las formas de pago) y, debajo, Ventas en
 efectivo, Ventas con tarjeta y Ventas con otras formas de pago (esta solo si hubo), Devoluciones,
@@ -498,7 +499,8 @@ Pasos:
 3. Repasa Movimientos: cada venta se nombra por su documento («Tique …», «Factura …»), una devolución
    «Devolución de …» y una anulación «Anulación de …»; un movimiento a mano enseña su concepto. Y repasa
    Arqueos.
-4. Pulsa «Volver».
+4. Para mandársela a otra persona, pulsa **Copiar enlace**: quien abre ese enlace ve la misma sesión.
+5. Pulsa «Volver»: vuelve a la lista como estaba o, si se abrió por un enlace, a la lista.
 Entra: la sesión elegida; el número y el documento de cada venta, de Ventas.
 Sale: nada; es de solo lectura.
 Si falla: «No se pudo cargar el detalle de la sesión» o el error de cada tabla con «Reintentar». La sesión

@@ -57,10 +57,13 @@ opens the item page. Above it, the figures "Open", "Done" and "Lines", only for 
 ![The list of items on a desktop, with the figures, the search box, the filters funnel and "New item"](docs/img/items-list.png)
 
 ### Item page
-<!-- from WORKBOOK.md sha256:3016e7c8b6d8 -->
-Name, status, note and the list of lines (text and quantity, in the order they were added). Actions
-for those who can manage: "Edit", "Mark done" (or "Reopen"), "Delete", "Save note" and "Add line"; on a
-phone, the first three open from "More actions" (⋮), at the top right, so that the name is read whole. If
+<!-- from WORKBOOK.md sha256:bcd31bbeadfb -->
+Name, status, note and the list of lines (text and quantity, in the order they were added).
+The page has its own address (`/demo/items/<id>`), which comes back on a reload and opens from its link, also in
+another tab; **Copy link** (the icon alone), for anyone who sees the item, copies it and says "Link copied".
+Actions for those who can manage: "Edit", "Mark done" (or "Reopen"), "Delete", "Save note" and "Add line"; on a
+phone, "Copy link" and the first three open from "More actions" (⋮), at the top right, so that the name is read
+whole. If
 someone else changes the note while you are writing it, your note **is not overwritten** and "Updated
 elsewhere" is shown, with "Reload" to take the other person's. If the item is deleted elsewhere, or
 the person can no longer see it, the page stops showing it and says why.

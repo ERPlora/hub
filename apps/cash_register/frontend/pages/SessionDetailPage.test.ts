@@ -2,7 +2,8 @@
 // detail`): «Session detail · S-…» with Back, the summary, the session's movements and counts, and
 // «Print» (the X or Z report to the receipt printer's queue, or on the device when no receipt printer takes it: the
 // browser's dialog; inside the installed app, its print screen, hub#455). A session that does not exist says so;
-// a failed read offers to retry. Everything re-runs by itself.
+// a failed read offers to retry. Everything re-runs by itself. The session is at its own address, which «Copy link» copies.
+import { CopyLinkButton } from '@erplora/ui/components';
 import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -41,6 +42,13 @@ describe('SessionDetailPage', () => {
     expect(page.props('backHref')).toBe('/cash_register/sessions');
     expect((page.props('tabs') as Array<{ id: string }>).map((tab) => tab.id)).toEqual(['sessions', 'settings']);
     expect(m.find('cash-register-detail-loading').exists()).toBe(true);
+  });
+
+  it('the session is at its own address: «Copy link» in the bar copies it, for whoever sees the session', async () => {
+    const m = await setup();
+    expect(m.wrapper.findComponent(CopyLinkButton).exists()).toBe(false);
+    await m.result(OP, SESSION);
+    expect(m.wrapper.findComponent(AppPage).findComponent(CopyLinkButton).attributes('data-testid')).toBe('cash-register-detail-copy-link');
   });
 
   it('shows the summary, the movements and the counts of the session', async () => {

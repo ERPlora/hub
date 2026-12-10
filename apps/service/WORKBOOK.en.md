@@ -134,13 +134,17 @@ Categories group your services in the list, at the till and in online booking, f
 delete one, its services are left without a category.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1d6cf1f936c5 -->
+<!-- from WORKBOOK.md sha256:62f72aabaa40 -->
 Table with the search box "Search category…" and columns **Name, Parent category, Order** and
 **Services** (how many services on offer it has). **New category** opens the form: **Name, Parent
 category** ("No parent (root)" or another) and **Order**, with **Create category** / **Save changes**.
 Per row: **Edit** and **Delete**; **Delete** asks to confirm: "Delete category" — "<name> — the category
 disappears; the services in it are kept, without a category." and, if it has services, "{count}
 services will be left without a category." (with one, "1 service will be left without a category.").
+A category opens in a window over the list, with its own address: on a reload or when its link is opened, also in
+another tab, it comes back open, and on a phone it takes the whole screen. At the top, beside close, **Copy link**
+(the icon alone) copies that address and says "Link copied". The browser's or the phone's Back closes it and leaves
+the list as it was.
 
 ### Packages
 <!-- from WORKBOOK.md sha256:946a7d04016a -->
@@ -407,7 +411,7 @@ of the fourth line).
 Involved: SERVICE-F01, SERVICE-F11
 
 ### SERVICE-F07 Create and edit categories
-<!-- from WORKBOOK.md sha256:33c7a10d485c -->
+<!-- from WORKBOOK.md sha256:6c42bb929300 -->
 Status: done
 Actor: manager, assistant
 Screen: Categories
@@ -415,7 +419,8 @@ Steps:
 1. In **Categories** tap **New category**.
 2. Type the Name and, if you want, choose the Parent category and an Order.
 3. Tap **Create category**. To change it, tap the row or its **Edit** ("Editing category —
-   Colour"), change what is needed and tap **Save changes**.
+   Colour"), change what is needed and tap **Save changes**. That window has its own address: with
+   **Copy link** it goes to someone else, who opens it as it is, and Back closes it.
 In: the live categories of the business.
 Out: the category (`service.category.created`, `service.category.updated`), which shows in the Category
 field of the service form and in the filter of the Category column. The lists and the till sort them by
@@ -425,6 +430,8 @@ field: "There is already a category with that name. Pick another name.". A categ
 parent nor hang from one of its children: "A category cannot hang from itself or from one of its
 subcategories.". A deleted parent: "That parent category is not available: it does not exist in this
 business or it has been deleted.". The reason of a field goes as soon as that field is corrected, even if another one says the same.
+The link of a category that no longer exists says "That category does not exist in this business." and leaves the
+list; whoever cannot edit categories sees the list, without the window.
 Involved: SERVICE-F01, SERVICE-F08, BASE-F114 (the ERPlora staff recover from a separate copy the categories the
 business no longer has, each by this same creation)
 
