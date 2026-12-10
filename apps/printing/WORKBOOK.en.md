@@ -818,7 +818,7 @@ In: the printer.
 Out: its state, how many jobs are waiting and since when, when it last printed and its last
 error.
 If it fails: with a name the business does not have, it says which ones it has, by their name and their function:
-"There is no printer called «Cocina». The business's printers: «ZZA-Barra» (Receipt) and «ZZA-Cocina» (Kitchen).".
+"There is no printer called “Cocina”. The business's printers: “ZZA-Barra” (Receipt) and “ZZA-Cocina” (Kitchen).".
 Involved: PRINTING-F01
 
 ### PRINTING-F20 How long the hub keeps the print jobs

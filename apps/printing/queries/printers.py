@@ -36,9 +36,9 @@ from .waiting import queue_counts
 WAITING_AFTER = dt.timedelta(minutes=1)
 
 NO_PRINTER = _("There is no printer with that name.")
-NO_PRINTER_NAMED = _("There is no printer called «%(name)s». The business's printers: %(printers)s.")
+NO_PRINTER_NAMED = _("There is no printer called “%(name)s”. The business's printers: %(printers)s.")
 #: A printer of the business as the refusal above lists it: its name and its function.
-PRINTER_OF_FUNCTION = _("«%(name)s» (%(function)s)")
+PRINTER_OF_FUNCTION = _("“%(name)s” (%(function)s)")
 
 
 def _as_uuid(text: str) -> uuid.UUID | None:

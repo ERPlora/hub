@@ -27,7 +27,7 @@ def test_the_chosen_printers_are_read_as_the_settings_will_take_them():
 @pytest.mark.parametrize(
     ("chosen", "message"),
     [
-        ("Nowhere", "There is no printer called «Nowhere». The business's printers: «Caja» (Receipt) and «Old» (Kitchen)."),
+        ("Nowhere", "There is no printer called “Nowhere”. The business's printers: “Caja” (Receipt) and “Old” (Kitchen)."),
         ("Caja", "That printer does not have this role."),
         ("Old", "That printer is inactive."),
     ],

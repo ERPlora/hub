@@ -36,8 +36,8 @@ def test_the_printer_of_a_function_is_one_of_its_active_printers():
     with pytest.raises(InvalidPayload) as refused:
         run("printing.settings.update", {"label_printer": "Nowhere"})
     assert refused.value.fields == {
-        "label_printer": "There is no printer called «Nowhere». The business's printers: «Kitchen» (Kitchen), "
-        "«Old kitchen» (Kitchen), and «Till» (Receipt)."
+        "label_printer": "There is no printer called “Nowhere”. The business's printers: “Kitchen” (Kitchen), "
+        "“Old kitchen” (Kitchen), and “Till” (Receipt)."
     }
     assert run("printing.settings.update", {"kitchen_printer": None}).kitchen_printer_id is None
 
