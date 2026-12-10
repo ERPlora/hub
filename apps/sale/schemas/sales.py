@@ -11,6 +11,8 @@ from pydantic import model_validator
 
 from apps.sale.schemas.checkout import BreakdownOut, FiscalStatus
 from apps.sale.schemas.fields import (
+    A_CATEGORY,
+    A_MEMBER,
     A_SALE,
     SAY_WHICH_SALE,
     Cents,
@@ -327,7 +329,7 @@ class SaleRow(Schema):
     payment_methods: list[str] = Field(
         description="The same methods one by one, to find the sale by any of them («Cash», «Card»)."
     )
-    staff_id: UUID | None = Field(description="Who served it.")
+    staff_id: UUID | None = Field(description="Who served it.", json_schema_extra=A_MEMBER)
     currency: str = Field(description="ISO 4217 currency it was charged in.")
     currency_decimals: int = Field(description="The decimals of its currency as the server counts them (0 in JPY).")
     total: int = Field(description="Total in cents.", json_schema_extra={"money": True})
@@ -360,12 +362,14 @@ class SaleLineRow(Schema):
     status: SaleStatus = Field(description="Its sale's status: completed, voided or refunded.")
     product_id: UUID | None = Field(description="Inventory's product; empty for a service or an open price.")
     name: str = Field(description="What was sold, as the receipt names it.")
-    category_id: UUID | None = Field(description="The product's first category in Inventory.")
+    category_id: UUID | None = Field(
+        description="The product's first category in Inventory.", json_schema_extra=A_CATEGORY
+    )
     quantity: Decimal = Field(description="Quantity.")
     unit_price: int = Field(description="Price in cents, as the line was priced.", json_schema_extra={"money": True})
     discount_percent: Decimal = Field(description="Line discount in %.")
     line_total: int = Field(description="Total in cents.", json_schema_extra={"money": True})
-    staff_id: UUID | None = Field(description="Who served its sale.")
+    staff_id: UUID | None = Field(description="Who served its sale.", json_schema_extra=A_MEMBER)
     currency: str = Field(description="ISO 4217 currency its sale was charged in.")
     currency_decimals: int = Field(description="The decimals of its currency as the server counts them (0 in JPY).")
 

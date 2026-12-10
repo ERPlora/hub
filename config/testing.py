@@ -20,6 +20,8 @@ from django.db import DEFAULT_DB_ALIAS, connections
 from psycopg import OperationalError, errors
 from psycopg.pq import TransactionStatus
 
+from base.control_pool import existing_pool
+
 #: A table of control's the migrations plant a factory row in, the freeze switch (``control/0010``). The flush of a
 #: transactional test empties every table at once, so this one speaks for all of them (``config/tests/test_reuse_db.py``
 #: holds it to that).
@@ -56,16 +58,6 @@ def _changed(conn, time_zone: str) -> list[tuple[int, str, str]]:
     if not conn.autocommit:
         conn.rollback()
     return [(pid, name, value) for name, value in rows]
-
-
-def existing_pool(wrapper):
-    """The pool of ``wrapper``'s alias if one was made, else ``None``: never makes one.
-
-    Django makes it the first time ``wrapper.pool`` is read, on the database's name of that moment, and keeps it when
-    ``create_test_db`` renames the alias to the test database. Read after the first test of an xdist worker that had no
-    database, that name was the developer's, and the whole worker, its ``migrate`` included, read and wrote the
-    developer's database (hub#1332)."""
-    return type(wrapper)._connection_pools.get(wrapper.alias)
 
 
 def close_pools_made_before_the_test_database() -> None:

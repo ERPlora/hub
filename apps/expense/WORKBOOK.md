@@ -291,17 +291,17 @@ Pasos:
    se calcula solo con la base y el tipo (al 0 %, 0) mientras no se escriba a mano.
 3. Pulsa «Confirmar». El gasto recibe su número de registro, el siguiente del año, y cuenta desde ese
    momento en el balance.
-4. Si el proveedor no tenía ficha (por su NIF; un tique sin NIF, por su nombre), se da de alta.
+4. Si el proveedor no tenía ficha (por su NIF; sin NIF, por su nombre), se da de alta.
 Entra: el gasto «Por revisar».
 Sale: el gasto confirmado, con su año y su número de registro; Gastos avisa
 (`expense.expense.confirmed` y, con un proveedor nuevo, `expense.supplier.created`). Confirmar otra vez
 un gasto ya confirmado no cambia nada.
 Si falla: un dato que falta o que no vale sale debajo de su campo, también la base, el tipo o el IVA de
 una línea, y no se confirma nada; lo que no tiene un campo en el formulario sale en un aviso. Hace falta
-siempre el proveedor, la fecha y el total (o las líneas de IVA); en una factura, además, el NIF del
-proveedor, el número y al menos una línea de IVA: sin ninguna, bajo «Tipos de IVA» sale «Añade al menos
-una línea de IVA. Si la factura no lleva IVA, pon 0 %.». Si puede ser un duplicado, sale el aviso de
-EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
+siempre el proveedor, la fecha y el total (o las líneas de IVA); en una factura, además, el número y al
+menos una línea de IVA: sin ninguna, bajo «Tipos de IVA» sale «Añade al menos una línea de IVA. Si la
+factura no lleva IVA, pon 0 %.». El NIF del proveedor no hace falta: la factura de un proveedor
+extranjero puede no traer ninguno. Si puede ser un duplicado, sale el aviso de EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
 Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decidir sobre un posible duplicado
@@ -309,8 +309,8 @@ Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
-1. Una factura con el mismo NIF de proveedor, el mismo número y el mismo año que otro gasto, o un tique
-   sin número con el mismo proveedor, fecha y total, sale con el aviso «Posible duplicado» y los gastos
+1. Una factura del mismo proveedor (por su NIF; sin NIF, por su nombre), con el mismo número y del mismo
+   año que otro gasto, o un tique sin número con el mismo proveedor, fecha y total, sale con el aviso «Posible duplicado» y los gastos
    con los que coincide.
 2. La persona elige «Descartar» (EXPENSE-F07) o «Es otra factura», que confirma el gasto igualmente.
 Entra: el gasto y los que coinciden con él, confirmados o por revisar.
@@ -358,8 +358,8 @@ Pasos:
 2. Pulsa «Guardar». El gasto conserva su número de registro; el balance, Archivos y el proveedor se ponen
    al día.
 Entra: el gasto confirmado.
-Sale: el gasto corregido; Gastos avisa (`expense.expense.updated`). Si el NIF corregido no tiene ficha,
-se da de alta el proveedor (`expense.supplier.created`). Guardar sin cambiar nada no avisa.
+Sale: el gasto corregido; Gastos avisa (`expense.expense.updated`). Si el proveedor corregido no tiene
+ficha (por su NIF; sin NIF, por su nombre), se da de alta (`expense.supplier.created`). Guardar sin cambiar nada no avisa.
 Si falla: un gasto confirmado no puede quedarse sin un dato que hace falta para confirmar (EXPENSE-F04):
 sale debajo de su campo y no se guarda nada.
 Implicados: EXPENSE-F04, EXPENSE-F14
@@ -792,7 +792,7 @@ Implicados: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 | Gasto confirmado | Confirmar | El gasto (`id`) | `expense.expense.confirmed` |
 | Gasto borrado sin confirmar | Descartar | El gasto (`id`) | `expense.expense.discarded` |
 | Gasto pagado | Marcarlo como pagado | El gasto (`id`) | `expense.expense.paid` |
-| Proveedor nuevo | Confirmar o corregir un gasto con un NIF sin ficha | El proveedor (`id`) | `expense.supplier.created` |
+| Proveedor nuevo | Confirmar o corregir un gasto de un proveedor sin ficha | El proveedor (`id`) | `expense.supplier.created` |
 | Proveedor cambiado | Cambiar su nombre o su NIF | El proveedor (`id`) | `expense.supplier.updated` |
 | Ajustes cambiados | Guardar los ajustes | Los campos cambiados (`fields`) | `expense.settings.updated` |
 | Envío a la gestoría hecho | Sale el correo de un periodo | El envío (`id`) | `expense.period_email.sent` |
@@ -885,9 +885,9 @@ cifras del negocio (Facturación).
   `assistant.tool_choice_unsupported`). Un PDF dañado o cifrado o una imagen que no se abre no se
   mandan (`pypdfium2` y Pillow lo comprueban antes): llegarían al modelo como una nota y gastarían un
   mensaje. El Hub no pone tope de páginas: si el proveedor rechaza un PDF, es `unreadable`.
-- Duplicados: la huella al subir; al leer y al confirmar, una factura por NIF del proveedor, número y
-  año de la fecha (sin distinguir mayúsculas), y un tique sin número por NIF (o nombre, sin NIF), fecha
-  y total. Confirmar con un posible duplicado da 409 `expense.possible_duplicate` salvo con
+- Duplicados: la huella al subir; al leer y al confirmar, una factura por NIF del proveedor (o nombre,
+  sin NIF), número y año de la fecha (sin distinguir mayúsculas), y un tique sin número por NIF (o
+  nombre, sin NIF), fecha y total. Confirmar con un posible duplicado da 409 `expense.possible_duplicate` salvo con
   `other_invoice`.
 - Errores: 422 `invalid_payload` con `fields` por campo (lo que falta para confirmar); 404 `not_found`
   («Este gasto ya no existe»); 409 `expense.still_reading`, `expense.already_confirmed`,
