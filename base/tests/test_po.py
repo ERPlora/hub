@@ -224,7 +224,8 @@ def test_a_collection_that_found_too_little_fails_instead_of_passing_blind(tmp_p
 
 def test_a_model_shows_its_names_and_the_names_of_its_own_fields():
     """What the admin and the assistant's card say of a model: its two names and the names of the fields it declares,
-    not the primary key nor the reverse relation Django adds (``Item.lines``)."""
+    not the primary key nor the reverse relation Django adds (``Item.lines``), nor those of ``UUIDModel``, whose
+    translation is live's (``custom_data``)."""
     from apps.demo.models import Item
 
     with translation.override("en"):
