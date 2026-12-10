@@ -29,7 +29,7 @@ from live.operations import Operation, registry
 
 from base.business import babel_locale, business_zone, currency_decimals
 
-from . import card_items, card_marks
+from . import card_items, card_marks, card_settings
 
 # The card's helpers by the names this module reads them by (``live.assistant``'s).
 _LEFT_OUT = LEFT_OUT
@@ -230,9 +230,10 @@ def card(
     with a callable ``ai["summary"]``, its fields are exactly what that callable returns; it receives
     ``(ctx, arguments, fields) -> list[dict]``, with the detailed fields already in ``language``, and runs in it too.
     ``found`` gathers the ids of the records it read to name them (``fingerprint``). Each datum is said as the write
-    takes it, and as its screen says it (``card_marks``)."""
+    takes it, and as its screen says it (``card_marks``); a write of settings says so (``card_settings``)."""
     taken = card_marks.as_taken(op, arguments)
     shown = _card_details(op, taken, language, ctx, found)
+    shown["settings"] = card_settings.changes_settings(op)
     shown["fields"] = card_marks.marked(op, shown["fields"], card_marks.with_units(op, taken, ctx), language)
     if ctx is None:
         return shown

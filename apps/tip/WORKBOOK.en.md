@@ -235,7 +235,7 @@ row is that of the payment being taken, and each payment taken says its own.
 | TIP-F14 | See my tips | common | done |
 
 ### TIP-F01 Set up tips
-<!-- from WORKBOOK.md sha256:da67797fe5a6 -->
+<!-- from WORKBOOK.md sha256:4a6c44890398 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, assistant
@@ -249,7 +249,8 @@ Steps:
 4. Press "Save". "Settings saved." shows.
 5. Asked of the assistant, its card says the one that comes chosen as this screen does ("Chosen suggestion:
    Suggestion 1", "No tip"), never its position, and each payment method that changes by its name and its three
-   suggestions ("Card: 5%, 10%, €2.00"), never how many payment methods change.
+   suggestions, under the name this screen gives them ("Suggestions by payment method: Card: 5%, 10%, €2.00"), never
+   how many payment methods change.
 In: the payment methods of Sales.
 Out: the settings; the next charge already uses them. The percentage is worked out on the check's total before
 discounts, as in Toast, and rounded to the currency's unit.
