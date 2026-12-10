@@ -3350,7 +3350,14 @@
       "send_every": "Send every",
       "send_to": "Recipient emails",
       "failure": "Reason",
-      "to_address": "To"
+      "to_address": "To",
+      "detail": "Detail",
+      "ends": "Ends",
+      "group_label": "Customer group",
+      "validity": "Validity",
+      "last_error_text": "Last error, in words",
+      "ticket_name": "Name on the ticket",
+      "who": "Who did it"
     },
     "fieldsOf": {
       "email_inbox__conversation": {

@@ -540,3 +540,23 @@ msgstr "Mover stock: recibir, contar y dar de baja"
 
 msgid "Change the settings"
 msgstr "Cambiar los ajustes"
+
+#: apps.py
+msgctxt "product status"
+msgid "Active"
+msgstr "Activo"
+
+#: apps.py
+msgctxt "product status"
+msgid "Inactive"
+msgstr "Inactivo"
+
+#: apps.py
+msgctxt "product status"
+msgid "Not configured"
+msgstr "Sin configurar"
+
+#: apps.py
+msgctxt "product status"
+msgid "Sold out"
+msgstr "Agotado"

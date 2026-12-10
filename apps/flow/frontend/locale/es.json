@@ -3350,7 +3350,14 @@
       "send_every": "Enviar cada",
       "send_to": "Correos de destino",
       "failure": "Motivo",
-      "to_address": "Para"
+      "to_address": "Para",
+      "detail": "Detalle",
+      "ends": "Termina",
+      "group_label": "Grupo de clientes",
+      "validity": "Vigencia",
+      "last_error_text": "Último error, en palabras",
+      "ticket_name": "Nombre en la comanda",
+      "who": "Quién lo hizo"
     },
     "fieldsOf": {
       "email_inbox__conversation": {
