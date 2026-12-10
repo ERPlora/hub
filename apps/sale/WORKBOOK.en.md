@@ -1722,7 +1722,7 @@ Involved: SALE-F28, REPORTS-F01
 | The POS settings: the same for both businesses | F34 and every charge flow |
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:ec70e79bef89 -->
+<!-- from WORKBOOK.md sha256:2405d8852271 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the person's
 own session) and the API, with the same rules and the same permissions. Designed for voice: a product is
@@ -1733,12 +1733,22 @@ section or a quick note by its id or its name; a payment method by its id, its n
 "card"). If a name matches several, it is refused saying which ones
 (409 `*_ambiguous`).
 
+Through the assistant, what is said in words is looked up as the action will look it up, and the card shows what it
+finds, in full: "Section: Bakery" when "bak" was said, "Service: Haircut" when "hair" was said, the menu, the quick
+note and the payment method by their name, and the sale by its number. When changing or deleting a section or a quick
+note, when adding an open-price line, a service or a menu to a check, and when reprinting, voiding, refunding or
+issuing the documents of a sale, words that fit several or none draw no card: the assistant hears which ones fit, or
+that it does not exist, and asks which one. The "yes" holds only for what the card showed: if before confirming
+another one fits what was said better, nothing is touched and the new card comes up. Inside the lines of a new check
+or of a charge, a line whose words fit several or none is said with those words, and the action refuses it on
+confirming.
+
 What reads or touches a charged sale (the list, the sale, its document and its paper, "Issue now", voiding
 and refunding) only reaches the sales the person sees: without "See all sales", the ones they charged and
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:7669414d5898 -->
+<!-- from WORKBOOK.md sha256:9b8363671e4b -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1766,6 +1776,12 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | A sale's refunds, with the state and the number of their corrective invoice | see sales | F31 | `sale.refund.list` |
 | The refund recorded with a key | see sales | F31 | `sale.refund.by_idempotency_key` |
 | The product of a new line as the write that adds it finds it, to check it before the assistant's card; words that are no product, or fit several, draw no card | build the check | F20 | `sale.order_line.check` |
+| The section said when changing or deleting it: what the assistant's card reads to name it and what it checks before showing it; it is no assistant tool and has no API route | see sales | F35 | `sale.department.find` |
+| The quick note said when changing or deleting it, likewise | see sales | F36 | `sale.quick_note.find` |
+| The section of an open-price line, likewise; none when the line goes at a VAT category | see sales | F09 | `sale.order_line.department` |
+| The service of a line, among those offered, likewise | see sales | F38 | `sale.order_line.service` |
+| The menu of a line, as Menus and combos looks it up, likewise | see sales | F12 | `sale.order_line.menu` |
+| The payment method of a charge, by its name or its type, likewise | see sales | F01, F02, F03 | `sale.payment_method.find` |
 | The name of a record a write of Sales touches, by its id, and that of a refund, by its sale ("Refund of sale 20261014-0007"), by which Services names the one that gives sessions back (SERVICE-F26); a check already charged, by its title and the number of its sale ("Table 4 · 20261014-0007"; with no title, the number alone), and the Inventory category of a line sold, by whose name Reports groups the lines (REPORTS-F01): only for the assistant's card and the data of a report; what does not exist or the person asking may not read goes unnamed | see sales | F20, F32, F35 | `sale.record.get` |
 | The name of several checks at once, by their ids (up to 100), as `sale.record.get` names them, in the same queries for one as for a hundred and with a single question to Tables: with it Customers names the page of linked orders of a card (CUSTOMER-F19); a check Sales does not have is left out | see sales | F20 | `sale.order.names` |
 | The sale whose ticket carries a code, typed as the customer writes it, and whether the code has expired: with it Invoicing's public page opens the full invoice (INVOICE-F04); a code that opens nothing gives none | only the system | F29 | `sale.receipt_code.resolve` |
