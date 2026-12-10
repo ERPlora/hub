@@ -64,8 +64,14 @@ export async function expectLabelsClear(form: Locator, where: string): Promise<v
   expect.soft(short, `${where}: labels without room`).toEqual([]);
 }
 
+/** Chrome lays a page out in 64ths of a px and a raised label is scaled, so two rooms laid out alike can read a few
+ *  millionths of a px apart: within half of that, they are the same room. */
+const SAME_ROOM_PX = 1 / 128;
+
 /** The raised label of `field` is at least as far from `above` as that, or as the label of `next` is from `field`. */
 export async function expectRoomOverLabel(above: Locator, field: Locator, next: Locator | null, where: string): Promise<void> {
   const least = next ? await roomOverLabel(field, next) : 8;
-  await expect.poll(() => roomOverLabel(above, field), { message: `${where}: the label and what is over it` }).toBeGreaterThanOrEqual(least);
+  await expect
+    .poll(() => roomOverLabel(above, field), { message: `${where}: the label and what is over it` })
+    .toBeGreaterThanOrEqual(least - SAME_ROOM_PX);
 }
