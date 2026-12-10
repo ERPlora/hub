@@ -63,9 +63,7 @@
       "noData": "Sin datos de factura",
       "invoice": "Factura",
       "receipt": "Tique",
-      "all": "Todos",
-      "yes": "Sí",
-      "no": "No"
+      "all": "Todos"
     },
     "categories": {
       "goods": "Género y materiales",
