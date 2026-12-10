@@ -14,6 +14,7 @@ function detail(fields: Partial<PersonDetail> = {}): PersonDetail {
     email: 'eva@example.com',
     role: 'hub_employee',
     ways: { account: true, pin: true, badge: false },
+    access: 'Cuenta + PIN',
     entered: true,
     me: false,
     pin_set_at: '2026-10-20T09:00:00Z',

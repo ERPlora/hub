@@ -27,6 +27,8 @@ export interface JobOut {
   kind: JobKind;
   document_type: string;
   reference: string;
+  /** How the queue titles it: its document and its number. */
+  label: string;
   format: JobFormat;
   usage: Usage;
   printer_id: string | null;
@@ -53,6 +55,8 @@ export interface JobOut {
   cancelled_at: string | null;
   cancelled_by: string;
   cancel_reason: string;
+  /** Why it is where it is, in words, as of when it was read. */
+  detail: string;
 }
 
 /** One job as the queue shows it, with its title. */

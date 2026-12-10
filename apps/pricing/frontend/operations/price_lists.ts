@@ -58,8 +58,12 @@ export interface PriceListOut {
   tax_included: boolean | null;
   customer_group_id: string | null;
   customer_group_name: string | null;
+  /** Who it is for, in words: everybody, its group or a deleted one; empty for nobody’s. */
+  group_label: string;
   valid_from: string | null;
   valid_until: string | null;
+  /** The days it applies, in words. */
+  validity: string;
   is_default: boolean;
   is_active: boolean;
   item_count: number;

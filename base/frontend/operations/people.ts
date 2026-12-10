@@ -21,6 +21,8 @@ export interface Person {
   email: string | null;
   role: HubRole;
   ways: PersonWays;
+  /** How they get in, in words («Account + PIN»). */
+  access: string;
   /** False: erplora.com names them and they have not entered yet. */
   entered: boolean;
   me: boolean;

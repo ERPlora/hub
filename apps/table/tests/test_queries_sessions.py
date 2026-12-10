@@ -268,3 +268,9 @@ def test_who_may_not_see_table_checks_reads_no_table_of_many_checks_and_sales_na
     without = ctx_for(permissions=set(everything) - {"table.view_session"})
     assert [row.name for row in run("sale.order.names", ids).rows] == ["4 (Terrace)"]  # positive control
     assert [row.name for row in run("sale.order.names", ids, without).rows] == ["Table 4"]
+
+
+def test_a_check_says_how_long_it_has_been_at_its_table():
+    make_session(make_table("7", zone=make_zone()), minutes_ago=70)
+    (row,) = sessions()
+    assert row["duration"] == "70 min"

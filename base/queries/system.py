@@ -4,7 +4,7 @@ from typing import Any
 
 from django.conf import settings
 from django.utils import translation
-from django.utils.translation import gettext, ngettext
+from django.utils.translation import gettext, ngettext, pgettext
 from live.context import OperationContext
 from live.errors import NotFound
 from live.models import OutboxEvent
@@ -208,6 +208,8 @@ def _failed_event(delivery: EventDelivery, on: frozenset[str], language: str) ->
         "source_app_name": system.app_name(source),
         "target_app": delivery.app_label,
         "target_app_name": system.app_name(delivery.app_label),
+        "route": pgettext("failed event", "From %(source)s to %(target)s")
+        % {"source": system.app_name(source), "target": system.app_name(delivery.app_label)},
         "attempts": delivery.attempts,
         "occurred_at": delivery.event.created_at,
         # The reason is a translatable key: say it in the viewer's language (the caller overrides it), then cut it.

@@ -70,6 +70,8 @@ export interface CartListIn extends PageIn {
 
 export interface CartOut {
   id: string;
+  /** How its list names it: its customer’s email, else its session code. */
+  title: string;
   session_token: string;
   customer_email: string;
   customer_name: string;

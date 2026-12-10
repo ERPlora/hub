@@ -72,6 +72,7 @@ def row(appointment: Appointment) -> dict:
         "services": lines,
         "service_names": ", ".join(line["name"] for line in lines),
         "start": appointment.start.astimezone(zone),
+        "time": appointment.start.astimezone(zone).time(),
         "end": appointment.end.astimezone(zone),
         "duration_minutes": appointment.duration_minutes,
         "status": appointment.status,

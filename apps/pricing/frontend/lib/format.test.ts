@@ -11,13 +11,10 @@ import {
   listMoney,
   quantityFieldText,
   readDecimal,
-  validityLabel,
 } from './format';
 
 const EUR = { currency: 'EUR', decimals: 2 };
 const PLN = { currency: 'PLN', decimals: 2 };
-
-const t = (key: string, named?: Record<string, unknown>) => `${key}${named ? JSON.stringify(named) : ''}`;
 
 describe('format', () => {
   it('paints cents in the page language, in the business currency or in the list currency', () => {
@@ -72,13 +69,6 @@ describe('format', () => {
     expect(formatDate('2026-07-01', 'en')).toBe('Jul 1, 2026');
     expect(formatDate('2026-07-01', 'es')).toBe('1 jul 2026');
     expect(formatDate(null, 'es')).toBe('');
-  });
-
-  it('says always, from, until or between', () => {
-    expect(validityLabel(null, null, t, 'en')).toBe('pricing.validity.always');
-    expect(validityLabel('2026-07-01', null, t, 'en')).toBe('pricing.validity.from{"from":"Jul 1, 2026"}');
-    expect(validityLabel(null, '2026-08-31', t, 'en')).toBe('pricing.validity.until{"until":"Aug 31, 2026"}');
-    expect(validityLabel('2026-07-01', '2026-08-31', t, 'en')).toBe('pricing.validity.between{"from":"Jul 1, 2026","until":"Aug 31, 2026"}');
   });
 
   it('reads a quantity or a percent typed with a comma or a point, up to its decimals', () => {

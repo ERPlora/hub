@@ -18,7 +18,9 @@ from django.db.models import (
     Value,
     When,
 )
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
@@ -120,6 +122,12 @@ def sessions_now():
     )
 
 
+def duration_text(opened_at: dt.datetime, closed_at: dt.datetime | None) -> str:
+    """How long a check has been at its table, until it ended or now: «70 min»."""
+    minutes = max(0, int(((closed_at or timezone.now()) - opened_at).total_seconds() // 60))
+    return pgettext("duration", "%(minutes)s min") % {"minutes": minutes}
+
+
 def session_rows(sessions: list[TableSession]) -> list[dict]:
     customers = _customers([s.order_id for s in sessions])
     out = []
@@ -142,6 +150,7 @@ def session_rows(sessions: list[TableSession]) -> list[dict]:
                 "waiter_name": session.waiter_name,
                 "opened_at": session.opened_at,
                 "closed_at": session.closed_now,
+                "duration": duration_text(session.opened_at, session.closed_now),
                 "notes": session.notes,
                 "split_from_id": session.split_from_id,
                 "transferred_from_id": session.transferred_from_id,

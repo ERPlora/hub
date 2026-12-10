@@ -112,6 +112,8 @@ export interface ProductOut extends SaleProductOut {
   /** Sold out («86», INVENTORY-F29): active, but the till does not offer it. The server always sends it;
    *  optional only so that the products other apps' tests typed before it still compile. */
   is_sold_out?: boolean;
+  /** The status the list filters by. */
+  status: NonNullable<ProductListIn['status']>;
   category_ids: string[];
   created_at: string;
   updated_at: string;

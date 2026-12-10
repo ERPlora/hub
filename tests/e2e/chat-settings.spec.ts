@@ -102,7 +102,7 @@ test('CHAT-F04: the link copied, the QR’s card printed and its PNG downloaded;
 
   const download = page.waitForEvent('download');
   await shown(page).getByTestId('chat-page-download').click();
-  expect((await download).suggestedFilename()).toBe('chat-qr.png');
+  expect((await download).suggestedFilename()).toBe('qr-chat.png');
 
   const scanned = await customerBrowser(browser);
   try {

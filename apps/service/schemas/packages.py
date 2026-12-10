@@ -165,6 +165,7 @@ class PackageOut(Schema):
     discount_type: DiscountType
     discount_percent_bp: int
     discount_amount: int = Field(json_schema_extra={"money": True})
+    discount: str = Field(description="Its discount as the list shows it («10%», «€5.00»); empty for none.")
     fixed_price: int | None = Field(json_schema_extra={"money": True})
     validity_days: int | None
     max_uses: int | None

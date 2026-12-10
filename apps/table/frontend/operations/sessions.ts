@@ -39,6 +39,8 @@ export interface SessionOut {
   waiter_name: string;
   opened_at: string;
   closed_at: string | null;
+  /** How long it has been at its table, as of when it was read («70 min»). */
+  duration: string;
   notes: string;
   split_from_id: string | null;
   transferred_from_id: string | null;

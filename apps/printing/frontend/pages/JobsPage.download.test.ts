@@ -1,6 +1,6 @@
 // The print queue hands its table the query it reads with (BASE-F138): «Download» writes every job with the search, the
-// filters and the order the list has set, never the page on screen: its role and status in words, its document by its
-// reference and its printer by its name. The printers and the devices, the printing's setup, offer no download.
+// filters and the order the list has set, never the page on screen: its role and status in words, its document and its
+// number, and its printer by its name. The printers and the devices, the printing's setup, offer no download.
 import { DataTable } from '@erplora/ui/components';
 import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
@@ -31,7 +31,8 @@ describe('JobsPage: the download of the list', () => {
     const request = await downloadList(m.wrapper, 'xlsx');
     expect(exportList).toHaveBeenCalledWith(request);
     const column = (label: string) => request.columns.find((c) => c.label === label);
-    expect([column('Document')?.key, column('Printer')?.key]).toEqual(['reference', 'printer_name']);
+    expect([column('Document')?.key, column('Printer')?.key]).toEqual(['label', 'printer_name']);
+    expect(column('Printer')?.options).toEqual({ '': 'No printer' });
     expect(column('Status')?.options).toMatchObject({ failed: 'Failed' });
     expect(column('Role')?.options).toMatchObject({ kitchen: 'Kitchen' });
   });

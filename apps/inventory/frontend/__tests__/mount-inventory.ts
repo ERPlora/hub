@@ -179,6 +179,7 @@ export function product(overrides: Record<string, unknown> = {}) {
     track_stock: null,
     tracks_stock: true,
     is_active: true,
+    status: 'active',
     is_sold_out: false,
     show_on_website: true,
     category_ids: [],

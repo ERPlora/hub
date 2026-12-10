@@ -53,6 +53,7 @@ afterEach(() => mocks.confirm.mockReset());
 const OP = 'cart_checkout.cart.list';
 const cart = (id: string, status: CartStatus, over: Partial<CartOut> = {}): CartOut => ({
   id,
+  title: `${id}@example.com`,
   session_token: `sess_${id}`,
   customer_email: `${id}@example.com`,
   customer_name: 'Ana García',
@@ -72,7 +73,7 @@ const cart = (id: string, status: CartStatus, over: Partial<CartOut> = {}): Cart
   ...over,
 });
 const ACTIVE = cart('a1', 'active');
-const ABANDONED = cart('a2', 'abandoned', { customer_email: '' });
+const ABANDONED = cart('a2', 'abandoned', { customer_email: '', title: 'sess_a2' });
 const CONVERTED = cart('a3', 'converted', { total_items: '0.500', total_amount: 1999, currency: 'JPY', currency_decimals: 0 });
 const EXPIRED = cart('a4', 'expired');
 const ROWS = [ACTIVE, ABANDONED, CONVERTED, EXPIRED];

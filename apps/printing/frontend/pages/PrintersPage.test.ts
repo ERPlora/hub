@@ -33,7 +33,7 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
 const LIST = 'printing.printer.list';
 const TILL = printer('p1');
-const KITCHEN = printer('p2', { name: 'Kitchen', usage: 'kitchen', kind: 'bluetooth', address: 'AA:BB:CC:DD:EE:FF', port: null, paper_width: 58, state: 'failing', last_failed_at: '2026-10-14T09:00:00Z', last_error: 'out of paper' });
+const KITCHEN = printer('p2', { name: 'Kitchen', usage: 'kitchen', kind: 'bluetooth', address: 'AA:BB:CC:DD:EE:FF', port: null, paper_width: 58, state: 'failing', last_failed_at: '2026-10-14T09:00:00Z', last_error: 'out of paper', last_error_text: 'out of paper' });
 const OFFICE = printer('p3', { name: 'Office', kind: 'system', address: '', port: null, is_active: false, state: 'inactive' });
 const PAGE = { rows: [KITCHEN, OFFICE, TILL], total: 3, limit: 100, offset: 0 };
 
@@ -86,12 +86,12 @@ describe('PrintersPage', () => {
     expect(words(s.find('printing-printers-state-p1').element)).toBe('Ready');
   });
 
-  it('says what a device’s error code means, not the code', async () => {
+  it('says a device’s error in the server’s words, not its code', async () => {
     const s = await setup();
-    const switchedOff = printer('p4', { state: 'failing', last_failed_at: '2026-10-14T09:00:00Z', last_error: 'printer_unreachable' });
+    const switchedOff = printer('p4', { state: 'failing', last_failed_at: '2026-10-14T09:00:00Z', last_error: 'printer_unreachable', last_error_text: 'The printer does not answer.' });
     await s.result(LIST, { ...PAGE, rows: [switchedOff], total: 1 });
     expect(words(s.find('printing-printers-state-p4').element)).toBe(
-      `With errors Last error: ${en.printing.deviceErrors.unreachable}`,
+      'With errors Last error: The printer does not answer.',
     );
   });
 
