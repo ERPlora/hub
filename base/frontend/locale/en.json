@@ -1617,6 +1617,11 @@
               "add": "Register movement"
             }
           },
+          "expense": {
+            "expense": {
+              "mark_paid": "Mark as paid"
+            }
+          },
           "reservation": {
             "waitlist": {
               "create": "Add to the waitlist"
