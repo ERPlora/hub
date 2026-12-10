@@ -11,6 +11,8 @@ from ninja import Field, Schema
 from pydantic import ConfigDict, field_validator, model_validator
 
 from apps.table.schemas.fields import (
+    A_SEAT_SAID,
+    A_SEAT_ZONE_SAID,
     A_TABLE,
     MAX_GUESTS,
     SAY_WHICH_TABLE,
@@ -42,9 +44,9 @@ def _aware(value: dt.datetime | None) -> dt.datetime | None:
 
 class HoldPlaceIn(In):
     table_id: UUID | None = Field(None, description="The table to hold.", json_schema_extra=A_TABLE)
-    table: Said | None = Field(None, description="The number of the table to hold.")
+    table: Said | None = Field(None, description="The number of the table to hold.", json_schema_extra=A_SEAT_SAID)
     zone: Said | None = Field(
-        None, description="Its zone, when the same number is in several zones."
+        None, description="Its zone, when the same number is in several zones.", json_schema_extra=A_SEAT_ZONE_SAID
     )
     # A key the caller makes up, as an attempt's: the assistant's card leaves it out (which table, when and for whom say
     # what is held); the write gets it as sent.

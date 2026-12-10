@@ -70,6 +70,7 @@ def _put_customer(ctx: OperationContext, order_id: UUID, customer_id: UUID | Non
         "to the table (its order_id, from sale.order.list), and put a customer (by name or phone) on the check. A "
         "parked check of Sales brought here sits again as it was, with its guests, waiter and opening time.",
         "risk": "normal",
+        "check": ("table.table.find", "table.session.customer"),
         # Done by the waiter with the party in front, never by an automation (TABLE-F10).
         "in_person": True,
         "asks": {
@@ -134,6 +135,7 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
         "something ordered still open in Sales is refused (charge it, move it or delete it first); an empty one is "
         "voided in Sales.",
         "risk": "high",
+        "check": "table.session.get",
         "asks": {
             "en": (
                 "close table 4, they've left",
@@ -193,6 +195,7 @@ def close_session(ctx: OperationContext, data: SessionCloseIn) -> dict:
         "sale.order.set_label: retitling a check moves nobody. Both tables go by their number (and zone); at a table "
         "with two checks, the check's id comes from table.table.get.",
         "risk": "high",
+        "check": ("table.session.get", "table.session.destination"),
         "asks": {
             "en": (
                 "move table 4 to 6",
