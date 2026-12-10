@@ -2,8 +2,8 @@
 // (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at the three
 // sizes, reads its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no field's hint
 // longer than its field, no short word split over two lines, and nothing past the right edge of the page. The screens
-// of one record open the seed's record: its automation's editor, with a step open whose text runs around a datum, its
-// History, and the sheets that a press on a row opens (text-fits-records.ts), whose title is often the only place that
+// of one record open the seed's record: its automation's editor, with each kind of step open with its «More options»,
+// the labels of their fields too, its History, and the sheets that a press on a row opens (text-fits-records.ts), whose title is often the only place that
 // says whose they are; with them, the email inbox with an account and the notice of an upload that refused a file. Any text cut fails, with a screenshot of where it showed. The walk of every screen
 // runs every night with the rest of the e2e, also on a tablet with the assistant docked beside the screen, which leaves
 // it about 460 px; the browser smoke, which stops a merge, runs the agenda «By professional», day and week, which sits
@@ -31,7 +31,7 @@ import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts
 import { journeyApps, registeredRoutes, screensAmong } from './journey-screens';
 import { cutTexts, measureInOneFont } from './text-cut';
 import { RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './text-fits-records';
-import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
+import { BOOKED_DAY, recordScreens, removeLongTexts, SEED_APPS, seedLongTexts } from './text-fits-seed';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
 
@@ -295,7 +295,7 @@ test.beforeAll(async ({ browser }) => {
   test.setTimeout(420_000);
   ({ context, page } = await signedInSpanish(browser, SIZES[0], '/'));
   await measureInOneFont(context);
-  await turnOnMissing(context, A, journeyApps().filter((app) => app !== 'base'), turnedOn);
+  await turnOnMissing(context, A, [...journeyApps().filter((app) => app !== 'base'), ...SEED_APPS], turnedOn);
   await seedLongTexts(context);
 });
 
@@ -325,7 +325,7 @@ async function recordCuts(records: readonly RecordScreen[], sizes: readonly Size
 }
 
 test('every screen of one record the seed fills reads its texts whole, in Spanish, at the three sizes and beside the assistant', async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(60_000 * (recordScreens.length + 2));
   expect((await recordCuts(recordScreens, NIGHT_SIZES)).map(described), 'texts cut').toEqual([]);
 });
 
