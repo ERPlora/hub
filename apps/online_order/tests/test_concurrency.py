@@ -47,7 +47,8 @@ def decide(name: str, order_id):
     return lambda: run(name, {"id": str(order_id)}, ctx_for("hub_employee"))
 
 
-def test_two_orders_of_a_table_without_a_check_sent_at_once_take_it_with_one_check(dishes):
+def sent_at_once(dishes):
+    """Two orders of a new table without a check sent at once: what the second one answered."""
     code = regenerate(make_table("4"))
     line = {"product_id": str(dishes["cola"].id)}
 
@@ -56,7 +57,12 @@ def test_two_orders_of_a_table_without_a_check_sent_at_once_take_it_with_one_che
 
     with meanwhile(writes("table_tablesession"), send) as other:
         send()
-    assert getattr(other[0], "status", other[0]) == "pending"
+    return other[0]
+
+
+def test_two_orders_of_a_table_without_a_check_sent_at_once_take_it_with_one_check(dishes):
+    other = sent_at_once(dishes)
+    assert getattr(other, "status", other) == "pending"
     assert set(Order.objects.values_list("status", flat=True)) == {"pending"}
     [session] = TableSession.objects.all()
     assert Check.objects.get(pk=session.order_id).lines.count() == 0
@@ -93,15 +99,8 @@ def test_an_order_whose_table_code_is_gone_is_still_decided_once(dishes):
 
 def test_two_orders_of_a_table_without_a_check_sent_at_once_open_one_check_when_accepted_automatically(dishes):
     run("online_order.settings.update", {"auto_accept": True}, ctx_for())
-    code = regenerate(make_table("4"))
-    line = {"product_id": str(dishes["cola"].id)}
-
-    def send():
-        return run("online_order.public.send", {"code": code, "lines": [line]}, visitor())
-
-    with meanwhile(writes("table_tablesession"), send) as other:
-        send()
-    assert getattr(other[0], "status", other[0]) == "accepted"
+    other = sent_at_once(dishes)
+    assert getattr(other, "status", other) == "accepted"
     assert set(Order.objects.values_list("status", flat=True)) == {"accepted"}
     [session] = TableSession.objects.all()
     assert Check.objects.get(pk=session.order_id).lines.count() == 2

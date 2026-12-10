@@ -150,7 +150,10 @@ def test_the_order_of_a_table_deleted_since_is_still_rejected(table_code, dishes
     assert reject(sent.id).status == "rejected"
 
 
-def test_a_table_tables_will_not_seat_takes_no_order_and_says_why(table_code, dishes):
+@pytest.mark.parametrize("automatically", [False, True])
+def test_a_table_tables_will_not_seat_takes_no_order_and_says_why(table_code, dishes, automatically):
+    # Accepted automatically or waiting, the send seats the table: a table out of service takes no order.
+    run("online_order.settings.update", {"auto_accept": automatically})
     run("table.table.update", {"id": str(table_of(table_code)), "blocked": True}, ctx_for())
     with pytest.raises(Conflict) as refused:
         send(table_code, dish(dishes["cola"]))
