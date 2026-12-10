@@ -48,7 +48,7 @@ def shown_series_name() -> Case:
 
 
 def series_row(series: InvoiceSeries) -> dict:
-    """A ``SeriesOut``: the series and the number its next document will carry."""
+    """A ``SeriesOut``: the series, with the prefix its numbers carry, and the number its next document will have."""
     return {
         "id": series.id,
         "code": series.code,
@@ -56,7 +56,7 @@ def series_row(series: InvoiceSeries) -> dict:
         "display_name": series.display_name,
         "invoice_type": series.invoice_type,
         "year": series.year,
-        "prefix": series.prefix,
+        "prefix": series.prefix or series.code,
         "format": series.format,
         "current_number": series.current_number,
         "next_number": fiscal.render_number(
