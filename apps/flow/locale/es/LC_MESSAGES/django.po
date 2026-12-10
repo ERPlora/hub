@@ -285,6 +285,9 @@ msgstr "«%(op)s» no es una forma de comparar."
 msgid "Add at least one comparison."
 msgstr "Añade al menos una condición."
 
+msgid "A wait goes from a minute to 30 days."
+msgstr "Una espera va de un minuto a 30 días."
+
 msgid "“Only when…” reads only what the event brings (input.…)."
 msgstr "«Solo cuando…» solo lee lo que trae el aviso (input.…)."
 
