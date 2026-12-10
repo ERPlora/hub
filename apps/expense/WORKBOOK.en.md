@@ -289,7 +289,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:18f2180b2b6e -->
+<!-- from WORKBOOK.md sha256:404c99777355 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -299,8 +299,9 @@ Steps:
    reading ends.
 2. Check what was proposed against the document and correct what is needed. In a VAT row, the VAT is
    worked out from the base and the rate (at 0 %, 0) as long as it is not typed by hand.
-3. Tap "Confirm". The expense gets its register number, the next of the year, and counts in the
-   balance from that moment.
+3. Tap "Confirm", or Enter in a text field. The expense gets its register number, the next of the
+   year, and counts in the balance from that moment. In "Document type" and "Payment", Enter only picks
+   the option, and in the date it opens the calendar.
 4. If the supplier had no card (by its tax ID; a receipt without tax ID, by its name), it is created.
 In: the expense "To review".
 Out: the confirmed expense, with its year and its register number; Expenses announces it
