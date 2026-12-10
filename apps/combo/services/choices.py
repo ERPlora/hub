@@ -358,6 +358,6 @@ def drop_product(ctx: OperationContext, data: DropProductIn) -> dict:
         .filter(product_id=data.id)
     )
     for option in options:
-        _option_event(ctx, events.OPTION_DELETED, option, reason="product_deleted")
+        _option_event(ctx, events.OPTION_DELETED, option, reason=events.OptionDeletedReason.PRODUCT_DELETED.value)
         option.delete()
     return {"dropped": len(options)}

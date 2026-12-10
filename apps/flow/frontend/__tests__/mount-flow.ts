@@ -39,6 +39,29 @@ export function whatsappReceived(language: 'en' | 'es' = 'en'): CatalogEventOut 
   };
 }
 
+/** «A sale is charged», whose app lists the kinds of document, where the document comes from, the day of the week and the
+ *  business's payment methods by the name a sale keeps, in `language` as the server says them. */
+export function saleCharged(language: 'en' | 'es' = 'en'): CatalogEventOut {
+  const words = { en: ['Sales', 'Ticket', 'Invoice', 'POS sale', 'Friday', 'Cash', 'Card'], es: ['Ventas', 'Tique', 'Factura', 'Venta del TPV', 'Viernes', 'Efectivo', 'Tarjeta'] }[language];
+  return {
+    name: 'sale.sale.completed',
+    app: 'sale',
+    app_name: words[0],
+    choices: {
+      document_type: [
+        { value: 'ticket', label: words[1] },
+        { value: 'invoice', label: words[2] },
+      ],
+      'source.type': [{ value: 'sale', label: words[3] }],
+      weekday: [{ value: 4, label: words[4] }],
+      payment_method_name: [
+        { value: 'Cash', label: words[5] },
+        { value: 'Card', label: words[6] },
+      ],
+    },
+  };
+}
+
 /** One step that creates a task: what a later value names as «1. Create a task › …». */
 export const TASK_STEPS: Step[] = [{ id: 's1', kind: 'command', operation: 'task.task.create', params: {} }];
 

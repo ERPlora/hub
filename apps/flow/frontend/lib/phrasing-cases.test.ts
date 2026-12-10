@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { phrasingIn } from '../__tests__/phrasing';
-import type { CatalogOut } from '../operations/catalog';
+import type { CatalogEventOut, CatalogOut } from '../operations/catalog';
 import type { Step, Trigger } from '../operations/document';
 import { describeStep, describeTrigger } from './phrasing';
 import cases from './phrasing-cases.json';
@@ -27,7 +27,9 @@ describe('the cases the screens share with the server', () => {
 
   it.each(cases.steps)('$language: a step is «$said»', (shared) => {
     const step = shared.step as unknown as Step;
-    const steps = [...((shared as { steps?: unknown[] }).steps ?? []), step] as Step[];
-    expect(plain(describeStep(step, { steps, catalog: catalog(shared.language as Language), p: phrasingIn(shared.language as Language) }))).toBe(shared.said);
+    const { steps: before = [], event } = shared as { steps?: unknown[]; event?: { name: string; choices: CatalogEventOut['choices'] } };
+    const named = catalog(shared.language as Language);
+    const listing = event ? { ...named, events: [...named.events, { ...event, app: 'x', app_name: 'X' }] } : named;
+    expect(plain(describeStep(step, { steps: [...before, step] as Step[], catalog: listing, p: phrasingIn(shared.language as Language), event: event?.name }))).toBe(shared.said);
   });
 });

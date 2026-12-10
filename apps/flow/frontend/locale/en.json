@@ -352,6 +352,7 @@
       "is": "Is",
       "value": "Value",
       "inHint": "Separate the values with commas.",
+      "notInList": "{value} (not in the list)",
       "yes": "yes",
       "no": "no",
       "empty": "empty",
@@ -404,6 +405,11 @@
         "runIfHint": "When it does not hold, this step is skipped and the automation goes on.",
         "onError": "If it fails, carry on with the next steps",
         "onErrorHint": "Its failure is written in this step and the next steps can check whether it failed.",
+        "left": {
+          "skipped": "Skipped",
+          "failed": "Failed",
+          "error_code": "Failure code"
+        },
         "summaryRunIf": "Only if: {clauses}",
         "summaryOnError": "If it fails, it carries on"
       },
@@ -2696,7 +2702,7 @@
       "rectification_number": "Rectification number",
       "rectifications": "Rectifications",
       "rectified": "Rectified",
-      "rectifies": "Rectifies",
+      "rectifies": "Rectified invoice",
       "rectifies_id": "Rectifies",
       "rectifies_number": "Rectifies number",
       "rectifying_series": "Rectifying series",
@@ -3316,7 +3322,7 @@
       "duplicates": "Possible duplicates",
       "existing": "Already uploaded",
       "expense": "Expense",
-      "expense_count": "Expenses",
+      "expense_count": "Expense count",
       "expenses": "Expenses",
       "file_name": "File name",
       "files": "Files",
@@ -3334,7 +3340,7 @@
       "supplier": "Supplier",
       "suppliers": "Suppliers",
       "supplier_id": "Supplier",
-      "supplier_name": "Supplier",
+      "supplier_name": "Supplier name",
       "supplier_tax_id": "Supplier's tax ID",
       "vat": "VAT",
       "vat_breakdown": "VAT breakdown",
@@ -3366,8 +3372,26 @@
       "inventory__category": {
         "order": "Order"
       },
+      "online_order__order": {
+        "table": "Table name"
+      },
+      "online_order__qr_code": {
+        "table": "Table name"
+      },
+      "service__grant": {
+        "grant_id": "Sold voucher"
+      },
+      "service__movement": {
+        "grant_id": "Sold voucher"
+      },
+      "service__session": {
+        "grant_id": "Sold voucher"
+      },
       "staff__role": {
         "order": "Order"
+      },
+      "whatsapp_inbox__message": {
+        "origin": "Who wrote it"
       }
     },
     "choices": {

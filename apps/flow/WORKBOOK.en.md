@@ -399,7 +399,7 @@ saved.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:155a06645853 -->
+<!-- from WORKBOOK.md sha256:822d9ba82325 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -413,10 +413,12 @@ Steps:
      separate copy brings back ("an appointment is recovered"). Below, **Only when…**: conditions on the
      notice's data ("the total is greater than 10000"); without them it starts on its own with every notice. A
      datum that only takes the values of a list its app declares (the direction and the source of a WhatsApp
-     message, the status of a reservation) is compared by choosing from that list by their names ("From the
-     customer", "Live", "Confirmed"), one or several with "one of", never by typing the value as the app keeps
-     it; "Try it", the line of a condition step, the example in "Which data?" and the History say it with those
-     same words.
+     message, the status of a reservation, the kind of document and the payment method of a sale) is compared by
+     choosing from that list by their names ("From the customer", "Live", "Confirmed", "Invoice", "Card"), one or several with "one of", never by typing the value as the app keeps
+     it. A saved value that is not in the list (what someone typed before there was a list) is kept: it shows in its
+     row and in the line of the condition as "Debit card (not in the list)", so it is not mistaken for one of the list;
+     nothing changes it on its own, and it goes when another is chosen or, with "one of", when it is unticked. "Try it", the line of a condition step, the example in "Which data?", the History and the assistant's card
+     say it with those same words.
    - **On a schedule**: "How often" (every day, every week, every month), the day of the week or of the
      month when it applies, and the time, in the business's time. A day of the month that does not exist
      (the 31st in April) is skipped that month.
@@ -435,7 +437,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:340c6bf28f96 -->
+<!-- from WORKBOOK.md sha256:bcd7a2565efc -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -477,16 +479,21 @@ Steps:
    with the notice's data and a real example from the
    business beside it (the last notice of that kind; a yes or a no as "Yes" or "No", a date and a time at the
    business's hour, an amount in the currency the notice brings or, if it brings none, in the business's, as in a
-   question or a WhatsApp ("Total e.g. €1.50", never in cents), and an empty piece of data without an example), and the data the previous steps leave: the first-level
+   question or a WhatsApp ("Total e.g. €1.50", never in cents), a value of a list by the name its app gives it ("Document type
+   e.g. Invoice"), never as it keeps it, and an empty piece of data without an example), and the data the previous steps leave: the first-level
    ones and also those a step leaves inside another piece of data, right below that piece of data and with its
    name in front ("1. Add something to a cart › Item › Unit price", "… › Cart › Total amount", the number and
-   the total of a sale's invoice), never those inside a list; it is chosen, not typed. What "Ask someone first" or "Ask the
+   the total of a sale's invoice), never those inside a list; it is chosen, not typed. Each piece of data is there only
+   once and with a name of its own, different from the others that step leaves or that notice brings: in a WhatsApp
+   message, "Who wrote it" and "Source"; in an expense, "Supplier" and "Supplier name"; in a step that leaves a list and how
+   many there are in it, "Lines" and "Line count". The data goes by that same name wherever it shows afterwards.
+   What "Ask someone first" or "Ask the
    assistant" leaves has the step's number and kind in front ("10. Ask the assistant › Text"), never its question or
    what it is asked, also in an "Only continue if…", in a step's "Only if:" and in the assistant's card. A chosen piece
    of data shows as a pill; the rest of the value is text. In what a person reads
    —the question of "Ask someone first" and the message to a customer— each piece of
    data comes out in words, in the language of whoever saved the automation: a yes or a no as "Yes" or
-   "No", a date and a time as they are written in that language and at the business's time ("Nov 2, 2026,
+   "No", a value of one of the notice's lists by its name ("Invoice", "Card"), a date and a time as they are written in that language and at the business's time ("Nov 2, 2026,
    10:00 AM"), and an amount a previous step leaves (that of a payment it has just recorded, the total of a sale
    or of an invoice, the price of a service or of a combo, the provisional total of a check, the amount of a
    voucher, a cash movement, the price and the total of a cart's line, a price of a price list, the fixed

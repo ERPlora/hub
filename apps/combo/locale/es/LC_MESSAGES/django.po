@@ -22,6 +22,10 @@ msgstr ""
 msgid "Menus and combos"
 msgstr "Menús y combos"
 
+#: events.py
+msgid "Its product was deleted"
+msgstr "Se borró su producto"
+
 #: apps.py:19
 msgid ""
 "Set menus and combos at a closed price, with courses, supplements and the "

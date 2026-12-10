@@ -540,3 +540,11 @@ msgstr "Mover stock: recibir, contar y dar de baja"
 
 msgid "Change the settings"
 msgstr "Cambiar los ajustes"
+
+#: events.py
+msgid "Low stock"
+msgstr "Stock bajo"
+
+#: events.py
+msgid "Enough stock again"
+msgstr "Vuelve a haber stock suficiente"

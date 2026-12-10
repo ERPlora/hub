@@ -5,9 +5,12 @@
 
 from django.utils.translation import gettext, gettext_noop
 from live.context import OperationContext
+from live.errors import OperationError
 from pydantic import BaseModel, ValidationError
 
 from apps.flow import phrasing
+from apps.flow.queries.catalog import event_choices
+from apps.flow.queries.flows import resolve_flow
 from apps.flow.schemas.drafts import DraftProposeIn
 from apps.flow.schemas.fields import STARTS_WITH, UNTITLED
 from apps.flow.schemas.flows import CreateIn, UpdateIn
@@ -28,7 +31,7 @@ def draft(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[di
     definition = data.definition.model_dump(mode="json", exclude_none=True)
     # A draft without a trigger starts only by hand: that is said too.
     when = _when(definition.get("trigger"), phrasing.current(), _said_at(fields, "definition", "trigger"))
-    each = _steps_in_words(definition["steps"])
+    each = _steps_in_words(definition["steps"], _event(definition.get("trigger")))
     said = {"name": "steps", "label": gettext(STEPS), "kind": "list", "named": True, "value": each}
     return card_order.put_first(fields, ("name",), when, said, dropped=("definition",))
 
@@ -38,10 +41,15 @@ def steps(ctx: OperationContext, sent: list[Step]) -> list[str]:
     return _steps_in_words([step.model_dump(mode="json", exclude_none=True) for step in sent])
 
 
-def _steps_in_words(given: list[dict]) -> list[str]:
-    """Each step of ``given``, with the steps of its automation: a datum a later step reads, by the step that leaves it."""
-    said = phrasing.current(given)
+def _steps_in_words(given: list[dict], event: str = "") -> list[str]:
+    """Each step of ``given``, with the steps of its automation and the event that starts it: a datum a later step reads,
+    by the step that leaves it; a value that event's app lists, by its words."""
+    said = phrasing.current(given, event_choices(event))
     return [phrasing.describe_step(step, said) for step in given]
+
+
+def _event(trigger: dict | None) -> str:
+    return str((trigger or {}).get("event") or "")
 
 
 def automation(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
@@ -62,11 +70,26 @@ def _when_first(schema: type[BaseModel], arguments: dict, fields: list[dict], wh
         data = schema.model_validate(arguments)
     except ValidationError:
         return fields
+    sent = data.model_dump(mode="json", exclude_none=True)
+    if sent.get("steps"):
+        event = _event(sent["trigger"]) if "trigger" in sent else _saved_event(data)
+        each = _steps_in_words(sent["steps"], event) if event else []
+        fields = [{**field, "value": each} if each and field["name"] == "steps" else field for field in fields]
     if "trigger" not in arguments or data.trigger is None:
         return fields
-    trigger = data.model_dump(mode="json", exclude_none=True)["trigger"]
+    trigger = sent["trigger"]
     when = _when(trigger, phrasing.current(), _said_at(fields, "trigger"))
     return card_order.put_first(fields, whose, when, dropped=("trigger",))
+
+
+def _saved_event(data: BaseModel) -> str:
+    """The event that starts the saved automation a change names; none for a new one or one the write will not find."""
+    if not isinstance(data, UpdateIn):
+        return ""
+    try:
+        return resolve_flow(data.id, data.flow).trigger_event
+    except OperationError:
+        return ""
 
 
 def _said_at(fields: list[dict], name: str, *within: str) -> str:

@@ -2,8 +2,10 @@
 start on and be granted, never a name made up here, with the data each one asks for and leaves."""
 
 import importlib
+from collections.abc import Callable, Iterable
 from importlib.util import find_spec
 from types import ModuleType
+from typing import Any
 
 from django.db.models import Choices
 from django.utils import translation
@@ -80,19 +82,29 @@ def event_amounts(event: str) -> frozenset[str]:
     return frozenset(getattr(_events_module(_app_of(event)), "AMOUNTS", ()))
 
 
-def declared_choices(config: LiveAppConfig | None) -> dict[str, dict[str, type[Choices]]]:
+#: The values a datum of an event takes, with their words, as a model field takes its ``choices``: a list of the code's
+#: (``TextChoices``), the pairs of one, or what gives them when asked (the business's payment methods, by name).
+Listed = type[Choices] | Iterable[tuple[Any, Any]] | Callable[[], Iterable[tuple[Any, Any]]]
+
+
+def declared_choices(config: LiveAppConfig | None) -> dict[str, dict[str, Listed]]:
     """By event, the data of ``config``'s events that only take the values of a list (``events.choices()``), each with the
     list that gives its values their words; none when its app declares none."""
     declared = getattr(_events_module(config), "choices", None)
     return declared() if declared else {}
 
 
-def _worded(lists: dict[str, type[Choices]]) -> dict[str, list[dict[str, str]]]:
+def _pairs(values: Listed) -> Iterable[tuple[Any, Any]]:
+    pairs = getattr(values, "choices", values)
+    return pairs() if callable(pairs) else pairs
+
+
+def _worded(lists: dict[str, Listed]) -> dict[str, list[dict[str, Any]]]:
     """Each datum's values, with their words in the active language."""
-    return {datum: [{"value": value, "label": str(label)} for value, label in values.choices] for datum, values in lists.items()}
+    return {datum: [{"value": value, "label": str(label)} for value, label in _pairs(values)] for datum, values in lists.items()}
 
 
-def event_choices(event: str) -> dict[str, list[dict[str, str]]]:
+def event_choices(event: str) -> dict[str, list[dict[str, Any]]]:
     """The data of ``event`` that only take the values of a list, as its app declares them: by datum, each value with its
     words in the active language; none when its app declares none or is not installed."""
     return _worded(declared_choices(_app_of(event)).get(event, {}))
