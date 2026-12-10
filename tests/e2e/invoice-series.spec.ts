@@ -3,6 +3,7 @@
 //     number format chosen from the list by the number it gives («E2EW/<year>/0001»);
 //   - INVOICE-F13: edits its name; once it has numbered an invoice, prefix, format and next number are
 //     locked (the page says why, the server refuses them with 409).
+//   - hub#3423: emptying the prefix of a series leaves it with its code, and two series so emptied number apart.
 //   - hub#888: year and next number refused with the same words lose their marks one by one, as corrected.
 //   - hub#2709: in Spanish, a series created by itself («Invoices» in its row) edits as «Facturas», the name the
 //     list shows, and saving it untouched leaves its row as it was.
@@ -183,6 +184,34 @@ test('INVOICE-F12 and F13: a series that continues at 7, renamed, and locked onc
   const series = await seriesOf(page);
   const refused = await api<{ error: { code: string } }>(context, A, 'POST', '/invoice/series/update', { series_id: series.id, prefix: 'OTHER' });
   expect([refused.status, refused.data.error.code]).toEqual([409, 'invoice.series_locked']);
+});
+
+test('INVOICE-F13: an emptied prefix is the code again, and two series never give the same number (hub#3423)', async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await login(page, A, '/invoice/series');
+  const codes = ['P', 'Q'].map((letter) => `E2E${letter}${RUN}`.slice(0, 20));
+  const form = openDialog(page, 'invoice-series-form');
+  for (const code of codes) {
+    const made = await api(context, A, 'POST', '/invoice/series', { code, invoice_type: 'F1', year, prefix: 'X' });
+    expect(made.status, JSON.stringify(made.data)).toBe(201);
+    await shown(page).locator('[data-testid=invoice-series-search] input').fill(code);
+    const row = shown(page).locator('[data-testid=invoice-series-row]', { hasText: code }).first();
+    await expect(row).toContainText(`X-${year}-000001`);
+    await row.click();
+    await expect(form).toBeVisible();
+    await form.locator('[data-testid=invoice-series-prefix] input').fill('');
+    // The window says the number the series will give without a prefix of its own, and that is the one it gives.
+    await expect(form.locator('[data-testid=invoice-series-format] .select-text')).toHaveText(`${code}-${year}-000001 (default)`);
+    await form.locator('[data-testid=invoice-series-form-submit]').click();
+    await expect(form).toBeHidden();
+    await expect(row).toContainText(`${code}-${year}-000001`);
+  }
+  await flowShots(page, 'INVOICE-F13-emptied-prefix', async (p) => {
+    await expect(shown(p).locator('[data-testid=invoice-series-row]', { hasText: codes[1] }).first()).toBeVisible();
+  });
+  const numbers = [];
+  for (const code of codes) numbers.push((await issueIn(context, code, 'Prefijo')).number);
+  expect(numbers).toEqual(codes.map((code) => `${code}-${year}-000001`));
 });
 
 test('INVOICE-F13 in Spanish: a series created by itself edits with the name the list shows', async ({ browser }) => {
