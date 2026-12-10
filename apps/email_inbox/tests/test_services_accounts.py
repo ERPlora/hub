@@ -176,7 +176,7 @@ def test_without_the_server_it_is_found_as_thunderbird_finds_it(fake_mail, mailb
 
 
 @respx.mock
-def test_nothing_found_asks_for_the_server(fake_mail, owner):
+def test_nothing_found_asks_for_the_server(fake_mail, owner, public_names):
     respx.get(url__startswith="https://").mock(side_effect=httpx.ConnectError("no such host"))
     with pytest.raises(OperationError) as missing:
         run("email_inbox.account.connect", {"address": ADDRESS, "password": PASSWORD}, as_person(owner, "hub_owner"))
@@ -289,7 +289,7 @@ def test_discover_finds_the_servers_and_keeps_nothing(owner, public_names):
 
 
 @respx.mock
-def test_discover_without_a_configuration_asks_for_the_server(owner):
+def test_discover_without_a_configuration_asks_for_the_server(owner, public_names):
     respx.get(url__startswith="https://").respond(404)
     out = run("email_inbox.account.discover", {"address": ADDRESS}, as_person(owner, "hub_owner"))
     assert (out.found, out.is_gmail, out.imap_host) == (False, False, None)
@@ -345,7 +345,7 @@ def test_discover_says_a_domain_of_its_own_at_google_takes_an_app_password(owner
 
 
 @respx.mock
-def test_discover_finds_the_usual_names_last(owner, mail_dns):
+def test_discover_finds_the_usual_names_last(owner, public_names, mail_dns):
     respx.get(url__startswith="https://").respond(404)
     mail_dns.answering |= {("mail.salon.example", 993), ("mail.salon.example", 465)}
     out = run("email_inbox.account.discover", {"address": ADDRESS}, as_person(owner, "hub_owner"))

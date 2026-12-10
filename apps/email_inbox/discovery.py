@@ -1,7 +1,7 @@
 """Where an address's mail servers are, found as Thunderbird finds them
 (https://wiki.mozilla.org/Thunderbird:Autoconfiguration): ``autoconfig.<domain>`` and the domain's ``.well-known`` place
 first, then Mozilla's public database (ISPDB) by the domain, each in Thunderbird's ``config-v1.1.xml`` format; then the
-same database by the registrable domain of each host the domain's MX records name (``ovh.net`` for
+same database by the registrable domain of the domain's preferred MX host, as Thunderbird (``ovh.net`` for
 ``mx1.mail.ovh.net``); last, the usual names (``imap.``, ``mail.`` and ``smtp.`` before the domain) that answer as mail
 servers over TLS. Only over HTTPS and TLS, with short waits; nothing found and the servers are written by hand. Nothing
 of what is found is checked here: the servers decide when they are tried.
@@ -109,11 +109,11 @@ def _suffixes() -> PublicSuffixList:
     return PublicSuffixList()
 
 
-def _providers(domain: str, hosts: tuple[str, ...]) -> list[str]:
-    """The registrable domain of each of ``hosts`` (``ovh.net`` for ``mx1.mail.ovh.net``), once each and in their
-    order, but for ``domain`` itself."""
-    named = dict.fromkeys(_suffixes().privatesuffix(host) for host in hosts)
-    return [provider for provider in named if provider and provider != domain]
+def _mx_provider(domain: str, hosts: tuple[str, ...]) -> str | None:
+    """The registrable domain of the preferred of ``hosts`` (``ovh.net`` for ``mx1.mail.ovh.net``), unless it is
+    ``domain`` itself, already asked."""
+    provider = _suffixes().privatesuffix(hosts[0]) if hosts else None
+    return provider if provider and provider != domain else None
 
 
 def _user(template: str, address: str) -> str:
@@ -200,7 +200,8 @@ def _places(address: str) -> Iterator[tuple[str, dict]]:
     yield f"https://autoconfig.{domain}/mail/config-v1.1.xml", {"emailaddress": address}
     yield f"https://{domain}/.well-known/autoconfig/mail/config-v1.1.xml", {"emailaddress": address}
     yield ISPDB.format(domain=domain), {}
-    for provider in _providers(domain, mail_hosts(address)):
+    provider = _mx_provider(domain, mail_hosts(address))
+    if provider:
         yield ISPDB.format(domain=provider), {}
 
 

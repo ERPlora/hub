@@ -237,7 +237,7 @@ closes the window without saving it. With the window as it opened, back closes i
 | EMAIL_INBOX-F22 | Merge two records of the same customer | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
-<!-- from WORKBOOK.md sha256:31ad4c003389 -->
+<!-- from WORKBOOK.md sha256:03216cc60ee3 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -246,8 +246,8 @@ Steps:
 1. In **Email inbox → Settings**, press **Connect an account**.
 2. Type the mailbox's address. The Hub finds on its own where its email is, like Thunderbird, and keeps the first thing
    it finds: the settings the domain itself publishes, Mozilla's public database by the domain, the same database by
-   the provider the domain delivers its email to (its MX records) and, last, the usual server names (`imap.`, `mail.`
-   and `smtp.` before the domain), the one that answers over an encrypted connection.
+   the provider the domain delivers its email to (its preferred MX record) and, last, the usual server names (`imap.`,
+   `mail.` and `smtp.` before the domain), the one that answers over an encrypted connection.
 3. Type the password:
    - with the email at a hosting provider (OVH, IONOS…), the usual one;
    - with the email at Google (Gmail or a domain of your own on Google Workspace, recognised by its MX records), an app

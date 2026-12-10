@@ -217,17 +217,27 @@ def test_a_domain_of_its_own_is_found_by_the_provider_its_mx_point_to(mail_dns):
 
 
 @respx.mock
-def test_each_provider_of_the_mx_is_asked_once_in_their_order_and_never_the_domain_again(mail_dns):
+def test_a_preferred_mx_of_the_domain_itself_asks_mozillas_database_nothing_more(mail_dns):
     for url in (DOMAIN_URL, WELL_KNOWN_URL):
         requested(url).respond(404)
     own = requested(ISPDB_URL).respond(404)
-    ovh = requested(OVH_URL).respond(404)
-    google = requested("https://autoconfig.thunderbird.net/v1.1/google.com").respond(200, text=config(IMAP, SMTP))
-    mail_dns.mx["salon.example"] = [
-        "1 mx1.mail.ovh.net.", "2 mx2.mail.ovh.net.", "3 backup.salon.example.", "4 aspmx.l.google.com."
-    ]
-    assert discovery.discover("citas@salon.example").found == FOUND
-    assert (own.call_count, ovh.call_count, google.call_count) == (1, 1, 1)
+    ovh = requested(OVH_URL).respond(200, text=config(IMAP, SMTP))
+    nowhere()
+    mail_dns.mx["salon.example"] = ["5 mx1.mail.ovh.net.", "1 mail.salon.example."]
+    assert discovery.discover("citas@salon.example").found is None
+    assert (own.call_count, ovh.called) == (1, False)
+
+
+@respx.mock
+def test_only_the_provider_of_the_preferred_mx_is_asked(mail_dns):
+    for url in (DOMAIN_URL, WELL_KNOWN_URL, ISPDB_URL):
+        requested(url).respond(404)
+    ovh = requested(OVH_URL).respond(200, text=config(IMAP, SMTP))
+    google = requested("https://autoconfig.thunderbird.net/v1.1/google.com").respond(404)
+    nowhere()
+    mail_dns.mx["salon.example"] = ["10 alt1.aspmx.l.google.com.", "1 aspmx.l.google.com.", "5 mx1.mail.ovh.net."]
+    assert discovery.discover("citas@salon.example").found is None
+    assert (google.call_count, ovh.called) == (1, False)
 
 
 @respx.mock

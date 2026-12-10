@@ -240,8 +240,8 @@ Pasos:
 1. En **Bandeja de correo → Ajustes**, pulsa **Conectar una cuenta**.
 2. Escribe la dirección del buzón. El Hub busca solo dónde está su correo, como Thunderbird, y se queda con lo primero
    que encuentra: la configuración que publica el propio dominio, la base pública de Mozilla por el dominio, la misma
-   base por el proveedor al que el dominio entrega su correo (sus registros MX) y, por último, los nombres habituales
-   del servidor (`imap.`, `mail.` y `smtp.` delante del dominio), el que contesta con conexión cifrada.
+   base por el proveedor al que el dominio entrega su correo (su registro MX preferido) y, por último, los nombres
+   habituales del servidor (`imap.`, `mail.` y `smtp.` delante del dominio), el que contesta con conexión cifrada.
 3. Escribe la contraseña:
    - con el correo en un alojamiento (OVH, IONOS…), la de siempre;
    - con el correo en Google (Gmail o un dominio propio en Google Workspace, que se reconoce por sus MX), una
@@ -843,14 +843,15 @@ papel tiene.
   corregir una cuenta hablan con el servidor antes de su primera sentencia.
 - **La configuración del servidor**, en el orden de Thunderbird: primero `autoconfig.<dominio>` y
   `<dominio>/.well-known/autoconfig/mail/config-v1.1.xml`, después la base de Mozilla (ISPDB) por el dominio; después
-  los MX del dominio (`dnspython`) y la ISPDB por el dominio registrable de cada uno (`ovh.net` para
-  `mx1.mail.ovh.net`, con la lista pública de sufijos de `publicsuffixlist`); por último, los nombres habituales
-  (`imap.` y `mail.` en los puertos 993 y 143 para leer, `smtp.` y `mail.` en el 465 y el 587 para enviar), probados a
-  la vez, solo con TLS o STARTTLS, el certificado comprobado y sin entrar, quedándose con el primero que contesta. Si
-  nada aparece, se escriben a mano. No se valida nada por cuenta propia: decide el servidor al probar la entrada y el
-  envío. Solo se conecta a direcciones públicas de internet (`base/outbound_address.py`, la misma pieza que «Llamar a
-  otro sistema»): el nombre se resuelve una vez, se comprueban todas sus direcciones y se conecta a la comprobada, al
-  buscar, al conectar, al corregir y en cada lectura, envío y adjunto; una redirección del descubrimiento no se sigue.
+  los MX del dominio (`dnspython`) y la ISPDB por el dominio registrable del preferido, el de menor preferencia, como
+  Thunderbird (`ovh.net` para `mx1.mail.ovh.net`, con la lista pública de sufijos de `publicsuffixlist`); por último,
+  los nombres habituales (`imap.` y `mail.` en los puertos 993 y 143 para leer, `smtp.` y `mail.` en el 465 y el 587
+  para enviar), probados a la vez, solo con TLS o STARTTLS, el certificado comprobado y sin entrar, quedándose con el
+  primero que contesta. Si nada aparece, se escriben a mano. No se valida nada por cuenta propia: decide el servidor al
+  probar la entrada y el envío. Solo se conecta a direcciones públicas de internet (`base/outbound_address.py`, la misma
+  pieza que «Llamar a otro sistema»): el nombre se resuelve una vez, se comprueban todas sus direcciones y se conecta a
+  la comprobada, al buscar, al conectar, al corregir y en cada lectura, envío y adjunto; una redirección del
+  descubrimiento no se sigue.
   Los MX solo se usan para elegir dónde preguntar: el Hub nunca conecta con ellos. La primera configuración que nombra
   un servidor es la que vale, como en Thunderbird, aunque ninguno de sus servidores admita contraseña: sus servidores
   siguen diciendo quién es el proveedor. Microsoft 365 y Outlook.com se reconocen por el dominio (`outlook.com`,
