@@ -3,7 +3,6 @@ platform hub can issue them now.
 """
 
 from django.conf import settings
-from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import AppInactive, NotFound
@@ -11,7 +10,7 @@ from live.operations import UnknownOperation, operation
 from live.operations import get as get_operation
 
 from apps.invoice.models import Invoice, Issuer
-from apps.invoice.queries.documents import VERIFACTU_BY_INVOICE, render_document
+from apps.invoice.queries.documents import VERIFACTU_BY_INVOICE, invoice_page
 from apps.invoice.schemas.platform import (
     PlatformDocumentOut,
     PlatformHealthIn,
@@ -30,8 +29,6 @@ VERIFACTU_RECORD = "verifactu.record.get"
 VERIFACTU_CONFIG = "verifactu.config.get"
 #: The record's statuses the SaaS reads as «issued»: sealed, on its way to the AEAT.
 ON_ITS_WAY = ("pending", "sent")
-#: What the AEAT registered: only then does the document print the QR, as the old SaaS did.
-IN_THE_AEAT = ("accepted", "accepted_with_errors")
 
 
 def find_platform_invoice(platform_ref, *, lock: bool = False) -> Invoice | None:
@@ -98,20 +95,12 @@ def platform_status(ctx: OperationContext, data: PlatformRefIn) -> dict:
     output=PlatformDocumentOut,
     ai={
         "description": "System only: the A4 document of an invoice of ERPlora (by the SaaS's id), in its own language, "
-        "with VeriFactu's QR once the AEAT registered it."
+        "with VeriFactu's QR from the moment it is issued."
     },
 )
 def platform_document(ctx: OperationContext, data: PlatformRefIn) -> dict:
     invoice = _platform_invoice(data.id)
-    record = record_of(ctx, invoice)
-    qr = (
-        {"url": record.qr_url, "svg": record.qr_svg}
-        if record is not None and record.status in IN_THE_AEAT
-        else None
-    )
-    with translation.override(invoice.language or ctx.language):
-        html = render_document(invoice, qr=qr)
-    return {"invoice_id": invoice.id, "number": invoice.number, "html": html}
+    return {"invoice_id": invoice.id, "number": invoice.number, "html": invoice_page(ctx, invoice)}
 
 
 @operation(
