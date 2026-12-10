@@ -300,9 +300,7 @@ Si falla: un dato que falta o que no vale sale debajo de su campo, también la b
 una línea, y no se confirma nada; lo que no tiene un campo en el formulario sale en un aviso. Hace falta
 siempre el proveedor, la fecha y el total (o las líneas de IVA); en una factura, además, el NIF del
 proveedor, el número y al menos una línea de IVA: sin ninguna, bajo «Tipos de IVA» sale «Añade al menos
-una línea de IVA. Si la factura no lleva IVA, pon 0 %.». Cada motivo se quita en cuanto se corrige su
-campo, sin volver a pulsar «Confirmar»: al pasar a «Tique» se van los del NIF, el número y los tipos de
-IVA que faltaban, porque un tique no los pide, y al añadir una línea de IVA, el suyo. Si puede ser un duplicado, sale el aviso de
+una línea de IVA. Si la factura no lleva IVA, pon 0 %.». Si puede ser un duplicado, sale el aviso de
 EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
 Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
@@ -528,8 +526,7 @@ Entra: uno o varios correos y la periodicidad.
 Sale: los ajustes guardados; Gastos avisa (`expense.settings.updated`). Cada periodo sale una sola vez a
 cada correo, y el primero que sale es el que termina después de activar el envío o de cambiar la
 periodicidad. Al desactivarlo no sale ninguno más.
-Si falla: un correo que no vale: «Introduzca una dirección de correo electrónico válida.» bajo el campo,
-hasta que se cambian los correos;
+Si falla: un correo que no vale: «Introduzca una dirección de correo electrónico válida.» bajo el campo;
 activarlo sin ningún correo: «Escribe al menos un correo.». Un envío que no sale se queda en Ajustes con
 su motivo (el correo no admite mensajes, el servidor de correo no contestó, el negocio no tiene un correo
 de propietario para las respuestas) y no se vuelve a mandar solo.

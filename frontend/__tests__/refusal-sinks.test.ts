@@ -54,8 +54,8 @@ describe('scan: the fields of a form that is no window carry their name too (hub
     expect(scan(PAGE, (file) => files[file])).toEqual([]);
   });
 
-  it('reads the real ones: the expense form, from its page', () => {
-    const source = hubFile('apps/expense/frontend/pages/ExpenseDetailPage.vue') ?? '';
+  it('reads the real ones: a customer’s card, from its page', () => {
+    const source = hubFile('apps/customer/frontend/pages/CustomerDetailPage.vue') ?? '';
     expect(saidByTheForms(source)).toEqual(['errors']);
   });
 });

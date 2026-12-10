@@ -27,6 +27,11 @@ NOT_A_FIELD = {
     "base/files/create.py#base.file_exists": "an upload keeps its own name, numbered by the Hub when it is taken",
     "base/services/hub_registry.py#base.hub_copy_all_taken": "the control rows went once to another business",
 }
+#: Taken values that are a field and still name none, by ``<file>#<code>``: the list only goes down. Expenses is changed
+#: by others at the same time, so its supplier's tax ID waits for the next change there.
+STILL_UNNAMED = {
+    "apps/expense/services/suppliers.py#expense.supplier_exists",
+}
 
 
 def _is_conflict(call: ast.Call) -> bool:
@@ -79,8 +84,8 @@ def _offenders() -> list[tuple[str, int]]:
 
 
 def test_every_taken_value_in_the_hub_names_its_field():
-    assert [f"{where}:{line}" for where, line in _offenders() if where not in NOT_A_FIELD] == []
+    assert [f"{where}:{line}" for where, line in _offenders() if where not in NOT_A_FIELD and where not in STILL_UNNAMED] == []
 
 
-def test_every_value_listed_as_no_field_is_still_refused_there():
-    assert sorted(set(NOT_A_FIELD) - {where for where, _ in _offenders()}) == []
+def test_every_value_listed_is_still_refused_there_without_its_field():
+    assert sorted((set(NOT_A_FIELD) | STILL_UNNAMED) - {where for where, _ in _offenders()}) == []

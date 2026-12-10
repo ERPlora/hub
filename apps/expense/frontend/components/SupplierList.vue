@@ -33,6 +33,11 @@ const columns = computed(() => [
   { key: 'expense_count', label: t('expense.suppliers.expenseCount'), align: 'right' as const, sortable: true },
 ]);
 const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expense.suppliers.edit'), icon: 'ion:create-outline' }] : []);
+const modalError = computed(() => {
+  const failure = save.error.value;
+  if (!failure) return null;
+  return failure.code === 'expense.supplier_exists' ? { ...failure, fields: { tax_id: failure.message } } : failure;
+});
 
 function edit(row: Supplier): void {
   if (!canManage.value) return;
@@ -107,7 +112,7 @@ async function submit(): Promise<void> {
       :title="$t('expense.suppliers.edit')"
       :submit-label="$t('expense.suppliers.save')"
       :pending="save.pending.value"
-      :error="save.error.value"
+      :error="modalError"
       @submit="submit"
     >
       <template #default="{ fieldErrors }">

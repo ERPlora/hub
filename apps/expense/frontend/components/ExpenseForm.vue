@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { DateField, InlineFeedback, MoneyInput } from '@erplora/ui/components';
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
-import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
@@ -36,16 +35,12 @@ function setVat(index: number, changed: TaxLineDraft): void {
   change('vat_breakdown', model.value.vat_breakdown.map((line, position) => position === index ? changed : line));
 }
 
-const vatChanged = useGroupChange('vatGroup');
-
 function addVat(): void {
   change('vat_breakdown', [...model.value.vat_breakdown, { base: '', rate: '21', tax: '' }]);
-  vatChanged();
 }
 
 function removeVat(index: number): void {
   change('vat_breakdown', model.value.vat_breakdown.filter((_, position) => position !== index));
-  vatChanged();
 }
 </script>
 
@@ -61,7 +56,6 @@ function removeVat(index: number): void {
         v-model="model.kind"
         class="expense-form__full"
         testid="expense-form-kind"
-        name="kind"
         :label="$t('expense.form.type')"
         :options="kindOptions"
         :readonly="readonly"
@@ -154,11 +148,7 @@ function removeVat(index: number): void {
           {{ $t(`expense.categories.${category}`) }}
         </ion-select-option>
       </ion-select>
-      <FieldGroup
-        ref="vatGroup"
-        name="vat_breakdown"
-        class="expense-form__vat expense-form__full"
-      >
+      <FieldGroup class="expense-form__vat expense-form__full">
         <legend>{{ $t('expense.form.vatLines') }}</legend>
         <ion-button
           v-if="!readonly"
@@ -214,7 +204,6 @@ function removeVat(index: number): void {
       />
       <MoneyInput
         testid="expense-form-withholding-amount"
-        name="withholding_amount"
         :model-value="model.withholding_amount"
         :label="$t('expense.form.withholdingAmount')"
         :money="money"
@@ -225,7 +214,6 @@ function removeVat(index: number): void {
       <MoneyInput
         class="expense-form__full"
         testid="expense-form-total"
-        name="total"
         :model-value="model.total"
         :label="$t('expense.form.total')"
         :money="money"
@@ -245,7 +233,6 @@ function removeVat(index: number): void {
       <ExpenseChoiceSegment
         class="expense-form__full"
         testid="expense-form-paid"
-        name="paid"
         :model-value="String(model.paid)"
         :label="$t('expense.form.payment')"
         :options="paidOptions"
@@ -293,27 +280,22 @@ function removeVat(index: number): void {
   padding: 0;
   border: 0;
 }
-/* The group's name and its «+» on one line, as tall as the button, with the lines below it. */
 .expense-form__vat legend {
   color: var(--ep-text-muted);
   font-size: 0.75rem;
   font-weight: 650;
-  line-height: 44px;
 }
 .expense-form__vat > ion-button {
   position: absolute;
-  inset-block-start: -44px;
+  inset-block-start: -16px;
   inset-inline-end: 0;
   min-width: 44px;
   min-height: 44px;
-  margin: 0;
 }
 .expense-form__vat-row {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(80px, 0.7fr) minmax(0, 1fr) 44px;
   gap: 8px;
-}
-.expense-form__vat-row + .expense-form__vat-row {
   margin-top: 10px;
 }
 @media (max-width: 700px) {

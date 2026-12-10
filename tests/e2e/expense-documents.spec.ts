@@ -375,23 +375,6 @@ test('EXPENSE-F04/F10: a document with no invoice data says so, is marked in the
     await documentReady(page);
     await snapAtSizes(page, 'expense-nothing-found');
 
-    // Confirmed empty, each reason goes as its field is filled, and a receipt asks for no tax ID, number nor VAT line.
-    const said = (field: string) => shown(page).getByTestId(`expense-form-${field}`);
-    await shown(page).getByTestId('expense-confirm').click();
-    for (const field of ['supplier', 'tax-id', 'number', 'date']) await expect(said(field)).toContainText('Rellena esto para confirmar el gasto.');
-    await expect(shown(page).getByText('Añade al menos una línea de IVA.')).toBeVisible();
-    await snapAtSizes(page, 'expense-confirm-refused');
-    await said('supplier').locator('input').fill('Mercería Lola');
-    await expect(said('supplier')).not.toHaveClass(/ion-invalid/);
-    await said('kind').locator('ion-segment-button', { hasText: 'Tique' }).click();
-    for (const field of ['tax-id', 'number']) await expect(said(field)).not.toHaveClass(/ion-invalid/);
-    await expect(shown(page).getByText('Añade al menos una línea de IVA.')).toHaveCount(0);
-    await expect(said('date')).toContainText('Rellena esto para confirmar el gasto.');
-    await snapAtSizes(page, 'expense-confirm-corrected');
-    await shown(page).getByTestId('expense-vat-add').click();
-    await expect(shown(page).getByTestId('expense-vat-base-0')).toBeVisible();
-    await snapAtSizes(page, 'expense-vat-line');
-
     await page.goto('/expense/dashboard');
     const figure = shown(page).getByTestId('expense-stat-no-data');
     await expect(figure).toHaveAttribute('data-state', 'ready');

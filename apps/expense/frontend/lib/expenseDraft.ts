@@ -98,15 +98,6 @@ export function totalMismatch(draft: ExpenseDraft, money?: Money): boolean {
   return total !== null && total !== expectedTotal(draft, money);
 }
 
-/** The missing data confirming `draft` no longer asks for: a receipt needs no tax ID, number or VAT line, and an invoice
- *  or an expense with VAT lines needs no total. What is written there and was refused stays wrong either way. */
-export function notAsked(draft: ExpenseDraft, money?: Money): string[] {
-  const invoice = draft.kind === 'invoice';
-  const ofAnInvoice = (['supplier_tax_id', 'number', 'vat_breakdown'] as const).filter((field) => !draft[field].length);
-  const hasItsTotal = invoice || draft.vat_breakdown.length > 0;
-  return [...(invoice ? [] : ofAnInvoice), ...(hasItsTotal && cents(draft.total, money) === 0 ? ['total'] : [])];
-}
-
 /** The fields the form shows a refusal beside, besides the due date (only while unpaid) and the lines' own. */
 const SHOWN_FIELDS = new Set(['kind', 'supplier_name', 'supplier_tax_id', 'number', 'issue_date', 'category', 'vat_breakdown', 'withholding_rate', 'withholding_amount', 'total', 'paid']);
 const LINE_FIELD = /^vat_breakdown\.(\d+)\.(?:base|rate|tax)$/;
