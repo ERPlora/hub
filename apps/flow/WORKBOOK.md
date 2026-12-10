@@ -281,7 +281,8 @@ Pasos:
    decides tú» y «Lo que te va a pedir permiso para hacer», cada permiso con su explicación.
 2. Si ya hay una automatización encendida que arranca con el mismo aviso, avisa: «Ojo: «…» ya se
    dispara con lo mismo.»
-3. Pulsa **Usar esta** («Se crea en pausa. No pasa nada hasta que la enciendas.»).
+3. Pulsa **Usar esta** («Se crea en pausa. No pasa nada hasta que la enciendas.»). Mientras se crea y hasta
+   que se abre su editor, el botón espera con una rueda y otro toque no hace nada: un doble toque crea una.
 4. Se abre el editor de la nueva, en pausa, en la pestaña **Permisos**. Después, concede sus permisos,
    pruébala y enciéndela.
 5. Si ya hay una automatización creada con esa tarjeta, la tarjeta lleva su estado, «Activa», «En pausa»
