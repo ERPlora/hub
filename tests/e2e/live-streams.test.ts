@@ -28,7 +28,8 @@ const NOW = 1_000_000;
 /** A stream of `ops`, every one of them answered unless the spec says how many were. */
 function stream(ops: string[], ago = 5_000, answers = ops.length): LiveStream {
   const answered = ops.slice(0, answers);
-  return { at: NOW - ago, subs: ops.map((op) => ({ id: op, op, params: {} })), ops, answered: new Set(answered), answers: answered };
+  const subs = ops.map((op) => ({ id: op, op, params: {} }));
+  return { at: NOW - ago, subs, ops, carried: new Set(ops), answered: new Set(answered), answers: answered };
 }
 
 /** The address of a stream with the subscriptions as `encodeSubscriptions` of `@erplora/ui` writes them: each id, its op. */
@@ -155,6 +156,22 @@ describe('watchLiveStreams', () => {
 
     expect(streams.map(({ ops }) => ops)).toEqual([[HOME, ZONES]]);
     expect(streams[0].at).toBeGreaterThan(opened);
+  });
+
+  it('remembers the screen a change added and a later one dropped: the stream carried it, and carries it no more', async () => {
+    const browser = fakeDevtools();
+    const streams = await watchLiveStreams(browser.page);
+
+    browser.open('1', liveUrl([HOME]));
+    browser.answer('1');
+    await browser.read();
+    browser.data('1', result(HOME));
+    browser.change('2', [TABLES]);
+    browser.change('3', [], [TABLES]);
+    await browser.read();
+
+    expect(streams.map(({ ops }) => ops)).toEqual([[HOME]]);
+    expect(liveStreamsPending(streams, [TABLES], Date.now() + QUIET_MS + 1)).toEqual([]);
   });
 
   it('notes the answers to what a change added on the stream it changed', async () => {

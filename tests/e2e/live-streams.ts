@@ -16,6 +16,8 @@ export interface LiveStream {
   at: number;
   subs: LiveSub[];
   ops: string[];
+  /** Every operation it carried at some point: one a later change dropped stays here. */
+  carried: Set<string>;
   /** The subscriptions answered on it, by id: a result or an error. */
   answered: Set<string>;
   /** The id of every answer it brought, in the order it came: a query answered twice is there twice. */
@@ -50,7 +52,7 @@ export async function watchLiveStreams(page: Page): Promise<LiveStream[]> {
       if (open) changed(open, ask);
       return;
     }
-    const stream: LiveStream = { at: Date.now(), subs: [], ops: [], answered: new Set(), answers: [] };
+    const stream: LiveStream = { at: Date.now(), subs: [], ops: [], carried: new Set(), answered: new Set(), answers: [] };
     changed(stream, ask);
     streams.push(stream);
     reading.set(requestId, { parser: createSseParser(answerOf(stream)), read: Promise.resolve() });
@@ -77,6 +79,7 @@ export async function watchLiveStreams(page: Page): Promise<LiveStream[]> {
 function changed(stream: LiveStream, ask: LiveAsk): void {
   stream.subs = afterAsk(stream.subs, ask);
   stream.ops = stream.subs.map((sub) => sub.op);
+  for (const op of stream.ops) stream.carried.add(op);
   stream.at = Date.now();
 }
 
@@ -140,7 +143,7 @@ export function liveStreamsPending(streams: LiveStream[], left: string[] = [], n
   if (!last) return ['no /api/live yet'];
   const pending = left.flatMap((op) => {
     if (last.ops.includes(op)) return [`the last /api/live still carries ${op}`];
-    return streams.some((stream) => stream.ops.includes(op)) ? [] : [`no /api/live ever carried ${op}`];
+    return streams.some((stream) => stream.carried.has(op)) ? [] : [`no /api/live ever carried ${op}`];
   });
   if (!answeredAll(last)) {
     const answered = last.subs.filter((sub) => last.answered.has(sub.id)).length;
