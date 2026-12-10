@@ -13,10 +13,19 @@ from pydantic import model_validator
 
 from apps.table.schemas.fields import (
     A_CHECK,
+    A_CHECK_SAID,
+    A_CHECK_ZONE_SAID,
     A_CUSTOMER,
+    A_CUSTOMER_SAID,
+    A_DESTINATION_SAID,
+    A_DESTINATION_ZONE_SAID,
     A_LINE,
+    A_MERGE_TARGET_SAID,
+    A_MERGE_TARGET_ZONE_SAID,
     A_RESERVATION,
     A_SALES_CHECK,
+    A_SEAT_SAID,
+    A_SEAT_ZONE_SAID,
     A_TABLE,
     CHECK,
     DESTINATION_TABLE,
@@ -68,10 +77,12 @@ class SessionRefIn(In):
     table: Said | None = Field(
         None,
         description="The number of the table the check is open at, when its id is not known.",
-        json_schema_extra={"name_of": "id"},
+        json_schema_extra={"name_of": "id", **A_CHECK_SAID},
     )
     zone: Said | None = Field(
-        None, description="The table's zone, when the same number is in several zones."
+        None,
+        description="The table's zone, when the same number is in several zones.",
+        json_schema_extra=A_CHECK_ZONE_SAID,
     )
 
     @model_validator(mode="after")
@@ -168,10 +179,10 @@ class SessionsOut(Schema):
 class SessionOpenIn(In):
     table_id: UUID | None = Field(None, description="The table to seat.", json_schema_extra=A_TABLE)
     table: Said | None = Field(
-        None, description="The number of the table to seat, e.g. «4»."
+        None, description="The number of the table to seat, e.g. «4».", json_schema_extra=A_SEAT_SAID
     )
     zone: Said | None = Field(
-        None, description="Its zone, when the same number is in several zones."
+        None, description="Its zone, when the same number is in several zones.", json_schema_extra=A_SEAT_ZONE_SAID
     )
     guests_count: Guests | None = Field(
         None,
@@ -188,6 +199,7 @@ class SessionOpenIn(In):
         None,
         title=gettext_noop("Customer"),
         description="The customer's name or phone, when the id is not known.",
+        json_schema_extra=A_CUSTOMER_SAID,
     )
     reservation_id: UUID | None = Field(
         None,
@@ -223,12 +235,16 @@ class SessionTransferIn(SessionRefIn):
         None, title=DESTINATION_TABLE, description="The table it goes to.", json_schema_extra=A_TABLE
     )
     to_table: Said | None = Field(
-        None, title=DESTINATION_TABLE, description="The number of the table it goes to."
+        None,
+        title=DESTINATION_TABLE,
+        description="The number of the table it goes to.",
+        json_schema_extra=A_DESTINATION_SAID,
     )
     to_zone: Said | None = Field(
         None,
         title=DESTINATION_ZONE,
         description="That table's zone, when its number repeats.",
+        json_schema_extra=A_DESTINATION_ZONE_SAID,
     )
 
     @model_validator(mode="after")
@@ -251,11 +267,13 @@ class SessionMergeIn(SessionRefIn):
         None,
         title=DESTINATION_TABLE,
         description="The number of the table whose check stays.",
+        json_schema_extra=A_MERGE_TARGET_SAID,
     )
     into_zone: Said | None = Field(
         None,
         title=DESTINATION_ZONE,
         description="That table's zone, when its number repeats.",
+        json_schema_extra=A_MERGE_TARGET_ZONE_SAID,
     )
 
     @model_validator(mode="after")
@@ -283,9 +301,9 @@ class SessionGuestsIn(SessionRefIn):
 class SessionRestoreIn(In):
     id: UUID = Field(title=CHECK, description="The parked check.", json_schema_extra=A_CHECK)
     table_id: UUID | None = Field(None, description="The table it sits at.", json_schema_extra=A_TABLE)
-    table: Said | None = Field(None, description="The number of the table it sits at.")
+    table: Said | None = Field(None, description="The number of the table it sits at.", json_schema_extra=A_SEAT_SAID)
     zone: Said | None = Field(
-        None, description="That table's zone, when its number repeats."
+        None, description="That table's zone, when its number repeats.", json_schema_extra=A_SEAT_ZONE_SAID
     )
 
     @model_validator(mode="after")
