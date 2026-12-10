@@ -3361,11 +3361,11 @@
       "to_address": "To",
       "detail": "Detail",
       "ends": "Ends",
-      "group_label": "Customer group",
+      "group_label": "Customer group, in words",
       "validity": "Validity",
       "last_error_text": "Last error, in words",
       "ticket_name": "Name on the ticket",
-      "who": "Who did it"
+      "who": "Who did it, in words"
     },
     "fieldsOf": {
       "email_inbox__conversation": {
