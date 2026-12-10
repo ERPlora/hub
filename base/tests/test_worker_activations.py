@@ -671,7 +671,7 @@ def test_migrate_hubs_brings_xs_new_migration_to_a_and_never_opens_b(business, o
     )
     opened_at.clear()
 
-    result = migrator.hubs_pass.migrate_hubs_behind(workers=1)
+    result = migrator.hubs_pass.migrate_hubs_behind()
 
     assert a.slug in result.migrated and b.slug not in result.migrated
     assert fresh(a).schema_apps[APP] == migrator.app_sets.code_migrations().leaves[APP]

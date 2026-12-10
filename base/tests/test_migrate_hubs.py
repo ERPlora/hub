@@ -12,7 +12,6 @@ or a hub run without one (``hubs.committed_database``, as ``db``), with this mod
 (``small_templates``) instead of the catalog's: the platform's and a vertical's with ``tax``.
 """
 
-import threading
 import time
 import uuid
 from dataclasses import replace
@@ -227,33 +226,23 @@ def test_only_the_hubs_with_a_complete_database_of_their_own_are_migrated(small,
         assert hub.schema_apps == at_the_leaf()
 
 
-def test_erploras_own_hub_goes_first_then_at_most_four_at_once(small, make_hub, monkeypatch):
+def test_erploras_own_hub_goes_first_then_the_others_one_at_a_time(small, make_hub, monkeypatch):
     platform = make_hub(missing_database(), is_platform=True)
-    others = [make_hub(missing_database()) for _ in range(7)]
-    guard = threading.Lock()
+    others = sorted(make_hub(missing_database()).slug for _ in range(4))
     events: list[tuple[str, str]] = []
-    inside = [0]
-    peak = [0]
 
     def ensure_schema(hub, **kwargs):
-        with guard:
-            events.append(("start", hub.slug))
-            inside[0] += 1
-            peak[0] = max(peak[0], inside[0])
-        time.sleep(0.5)  # long enough for every worker of the pool to be inside at once
-        with guard:
-            inside[0] -= 1
-            events.append(("end", hub.slug))
+        events.append(("start", hub.slug))
+        time.sleep(0.05)  # long enough for another one to start meanwhile, if it could
+        events.append(("end", hub.slug))
         return []
 
     monkeypatch.setattr(migrator.schema, "ensure_schema", ensure_schema)
 
     out = migrate_hubs()
 
-    assert events[:2] == [("start", platform.slug), ("end", platform.slug)]  # alone, before any other
-    assert sorted(slug for event, slug in events[2:] if event == "start") == sorted(hub.slug for hub in others)
-    assert peak[0] == migrator.hubs_pass.HUB_WORKERS == 4
-    assert "migrate_hubs: hubs: 8 migrated, 0 left behind, 0 up to date." in out
+    assert events == [(event, slug) for slug in (platform.slug, *others) for event in ("start", "end")]
+    assert "migrate_hubs: hubs: 5 migrated, 0 left behind, 0 up to date." in out
 
 
 def lock_timeout() -> OperationalError:
@@ -267,13 +256,10 @@ def test_a_lock_timeout_is_tried_again_up_to_three_times(small, make_hub, monkey
     late = make_hub(missing_database())
     stuck = make_hub(missing_database())
     calls = {late.slug: 0, stuck.slug: 0}
-    guard = threading.Lock()
 
     def ensure_schema(hub, **kwargs):
-        with guard:
-            calls[hub.slug] += 1
-            attempt = calls[hub.slug]
-        if hub.slug == stuck.slug or attempt < 3:
+        calls[hub.slug] += 1
+        if hub.slug == stuck.slug or calls[hub.slug] < 3:
             raise lock_timeout()
         return []
 
