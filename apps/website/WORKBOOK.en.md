@@ -120,7 +120,7 @@ opens the page right at the catalog, with its **Copy link**, its QR and its **Do
 the note «Opens your website right at the catalog: print its QR for your tables or your counter.».
 
 #### The public page
-<!-- from WORKBOOK.md sha256:f7728e006b51 -->
+<!-- from WORKBOOK.md sha256:013b1e6e893f -->
 The chosen template with what is published, at the business's address: a sticky see-through top bar with the
 logo, the name, the sections' menu (folded on a phone) and **Log in** (an outline pill); a header with the cover photo
 (or, without one, a soft gradient of the palette, never empty), the title in large type, the tagline and two pills:
@@ -138,8 +138,9 @@ initial and name (linked to their profile), when they wrote it (linked to the re
 written (cut at 280 characters, whole under the pointer), and below «Rating and reviews from Google Maps. The most
 relevant first, as Google orders them.»;
 the contact as chips with an icon (phone, email),
-WhatsApp as a button and the socials as pills; the opening hours as a list with **today** highlighted (the business's
-day, in the hub's time zone; the deployment's without one); the address in a card with **Open the map**. A footer in columns:
+WhatsApp as a button and the socials as pills, and the opening hours as a list with **today** highlighted (the
+business's day, in the hub's time zone; the deployment's without one), the two side by side on a computer and, when
+there is only one of them, centred in the section (a lone chip takes its whole width); the address in a card with **Open the map**. A footer in columns:
 the name and the footer's line, links to the sections and **Log in**, and last the credit «© <year> ERPlora» (opened
 apart). With the business's **Chat** open and its button visible (CHAT-F05), a round button with the chat's icon
 floats at the bottom right, without text («Write to <business>» as its label and title; without a name, «Write to
