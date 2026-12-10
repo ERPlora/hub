@@ -1,6 +1,7 @@
 """Changing a database's schema: ``ensure_schema``, the only function that changes a hub's, and what it shares
 with the templates': the migrator's session limits, the schema lock and Django's migrations of a list of apps."""
 
+import gc
 import logging
 import time
 from collections.abc import Callable, Iterable
@@ -55,6 +56,9 @@ def migrate_apps(ddl_alias: str, app_labels, *, heartbeat: Callable[[], object] 
     targets, plan = _forwards_plan(executor, app_labels, ddl_alias)
     if not plan:
         return []
+    # The models Django rendered for the database migrated before this one, some 30 MB, are reference cycles: without a
+    # collection they stay in memory, and a run over many databases adds them up.
+    gc.collect()
     executor.migrate(targets, plan=plan)
     return [f"{migration.app_label}.{migration.name}" for migration, _backwards in plan]
 
