@@ -18,7 +18,7 @@ from apps.modifier.tests.conftest import option as modifier_option
 from apps.online_order import events
 from apps.online_order.models import TableCode
 
-from .conftest import HUB_DB, ctx_for, dish, employee, make_table, make_zone, regenerate, run, send
+from .conftest import HUB_DB, ctx_for, delete_table, dish, employee, make_table, make_zone, regenerate, run, send
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
@@ -77,7 +77,7 @@ def test_decided_orders_leave_the_list_and_the_count(table_code, dishes):
 
 def test_a_deleted_table_s_order_stays_to_be_rejected(table_code, dishes):
     send(table_code, dish(dishes["cola"]))
-    run("table.table.delete", {"id": str(TableCode.objects.get().table_id)}, ctx_for())
+    delete_table(TableCode.objects.get().table_id)
     [row] = listed().rows
     assert (row.table, row.number, row.zone_name) == (None, None, None)
     assert count() == 1

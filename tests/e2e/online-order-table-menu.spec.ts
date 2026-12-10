@@ -15,7 +15,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
 import { createProduct } from './inventory-helpers';
-import { forgetOnlineOrdersOf, letOnlineOrdersGo, newTableCode, ownerWithOnlineOrders } from './online-order-helpers';
+import { forgetTheRun, letOnlineOrdersGo, newTableCode, ownerWithOnlineOrders } from './online-order-helpers';
 import { stamp } from './sale-helpers';
 
 const RUN = stamp();
@@ -66,10 +66,10 @@ test.beforeAll(async ({ browser }) => {
 
 test.afterAll(async () => {
   try {
-    if (tableId) forgetOnlineOrdersOf(tableId);
+    // The table its order took, freed and gone with its orders, before its dish and its zone.
+    if (tableId) await forgetTheRun(owner, { tables: [tableId], productId: '', zoneId: '' });
     if (productId) await api(owner, A, 'POST', '/inventory/products/delete', { id: productId });
     if (categoryId) await api(owner, A, 'POST', '/inventory/categories/delete', { id: categoryId });
-    if (tableId) await api(owner, A, 'POST', '/table/tables/delete', { id: tableId });
     if (zoneId) await api(owner, A, 'POST', '/table/zones/delete', { id: zoneId });
   } finally {
     await letOnlineOrdersGo(owner, turnedOn, visitor);

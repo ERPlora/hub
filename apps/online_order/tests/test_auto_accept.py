@@ -98,7 +98,8 @@ def test_turned_off_again_the_first_order_waits(table_code, dishes):
     accept_automatically()
     accept_automatically(False)
     assert send(table_code, dish(dishes["cola"])).status == "pending"
-    assert TableSession.objects.count() == 0
+    # It takes its table with an empty check and waits: nothing goes into the check.
+    assert [check.lines.count() for check in Check.objects.all()] == [0]
 
 
 def test_another_business_accepting_automatically_leaves_this_one_waiting(table_code, dishes, hub_b):

@@ -50,6 +50,7 @@ from base.throttle import RateLimited, allow, client_key
 from . import delivery_zones as delivery_zones
 from . import reactions as reactions
 from . import table_payment as table_payment
+from . import waiting_table as waiting_table
 
 #: Bytes of randomness in a table's code: 128 bits, 22 characters in the URL.
 CODE_BYTES = 16
@@ -219,16 +220,20 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     if not ordering_open(caller):
         raise Conflict(str(CLOSED), code="online_order.closed")
     _count(ctx, str(table.id))
+    # While an order of the table waits, the next one waits too: nothing reaches the kitchen before somebody accepts it.
+    waits = waiting_table.waiting_at(table.id)
     lines, dishes = _priced(caller, data.lines, Order.Channel.DINE_IN)
     order = _saved(caller, lines, dishes, table_id=table.id)
     open_checks = [check.order_id for check in table.checks if check.order_id]
-    if open_checks or current_settings().auto_accept:
-        # Nobody of the staff seats the table, writes in its check nor sends its round: Tables and the kitchen name no
-        # waiter, never this page's own label.
-        writes = CHECK_WRITES if open_checks else SEAT_WRITES
-        writer = replace(caller, actor="", permissions=caller.permissions | writes)
+    # Nobody of the staff seats the table, writes in its check nor sends its round: Tables and the kitchen name no
+    # waiter, never this page's own label.
+    writes = CHECK_WRITES if open_checks else SEAT_WRITES
+    writer = replace(caller, actor="", permissions=caller.permissions | writes)
+    if current_settings().auto_accept or (open_checks and not waits):
         check_id = into_check(writer, order, lines, open_checks[0] if open_checks else None)
         _accepted(caller, order, check_id, decided_by="")
+    else:
+        waiting_table.take(writer, table)
     return {"id": order.id, "status": order.status, "total": order.total}
 
 
@@ -361,6 +366,7 @@ def accept_order(ctx: OperationContext, data: OrderRefIn) -> dict:
 def reject_order(ctx: OperationContext, data: OrderRefIn) -> dict:
     order = _waiting(data.id)
     record_event(ctx, events.ORDER_REJECTED, _decided(ctx, order, Order.Status.REJECTED, _who(ctx)))
+    waiting_table.free(ctx, order)
     return {"id": order.id, "status": order.status}
 
 

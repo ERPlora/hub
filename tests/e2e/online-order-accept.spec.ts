@@ -1,10 +1,10 @@
 // Orders to accept of Online orders, end to end in a browser: a table without an open check sends an order from the
-// phone; the bell of the restaurant says «1 order to accept» and leads to the list, where the order is accepted: the
-// table's check opens with it and its round goes to the kitchen. The table's next order goes straight into its check
-// without waiting, and the order of another table is rejected once confirmed. On the phone, the order sent from the
-// table's page shows under «Your orders» as pending and changes by itself when the staff decides it, reloading keeps
-// it, and a QR regenerated while an order waits shows no more orders. The run's tables, zone, dish and checks are
-// removed after it.
+// phone, which takes the table with an empty check; the bell of the restaurant says «1 order to accept» and leads to the
+// list, where the order is accepted: its dishes go into the table's check and its round goes to the kitchen. The table's
+// next order goes straight into its check without waiting, and the order of another table is rejected once confirmed,
+// which frees that table. On the phone, the order sent from the table's page shows under «Your orders» as pending and
+// changes by itself when the staff decides it, reloading keeps it, and a QR regenerated while an order waits shows no
+// more orders. The run's tables, zone, dish and checks are removed after it.
 // flow: ONLINE_ORDER-F05, ONLINE_ORDER-F06
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
@@ -73,6 +73,12 @@ async function decide(action: 'accept' | 'reject', orderId: string): Promise<voi
 const row = (id: string) => shown(page).locator(`[data-testid=${LIST}-row][data-id="${id}"]`);
 const statusOf = (orderId: string) => psql(`select status from online_order_order where id = '${orderId}'`);
 
+async function tableStatus(tableId: string): Promise<string> {
+  const table = await api<{ status: string }>(owner, A, 'GET', `/table/tables/detail?id=${tableId}`);
+  expect(table.status, JSON.stringify(table.data)).toBe(200);
+  return table.data.status;
+}
+
 /** The table's open check of Sales: its lines as «name×quantity», each sent to the kitchen or not. */
 function checkOf(tableId: string): string {
   return psql(
@@ -103,6 +109,7 @@ test('ONLINE_ORDER-F05: the first order of a table waits in the bell, is accepte
   const sent = await send(patio, 2);
   expect(sent.status).toBe('pending');
   expect(checkOf(patio)).toBe('');
+  expect(await tableStatus(patio)).toBe('occupied');
 
   // The bell says so, and leads to the orders.
   await page.goto(`${A}/`);
@@ -141,7 +148,7 @@ test('ONLINE_ORDER-F05: the first order of a table waits in the bell, is accepte
   await capture(page, 'ONLINE-ORDER-ACCEPT-empty-desktop');
 });
 
-test('ONLINE_ORDER-F05: the order of another table is rejected once confirmed, and its table stays free', async () => {
+test('ONLINE_ORDER-F05: the order of another table is rejected once confirmed, and its table is free again', async () => {
   const corner = await table('905');
   const sent = await send(corner, 1);
   await page.goto(`${A}/online_order/orders`);
@@ -156,6 +163,7 @@ test('ONLINE_ORDER-F05: the order of another table is rejected once confirmed, a
   await expect(row(sent.id)).toHaveCount(0);
   expect(statusOf(sent.id)).toBe('rejected');
   expect(checkOf(corner)).toBe('');
+  expect(await tableStatus(corner)).toBe('available');
 });
 
 test('ONLINE_ORDER-F06: the phone sees its order pending, and accepted by the staff without touching anything', async () => {

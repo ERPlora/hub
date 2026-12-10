@@ -1,10 +1,11 @@
 """Sending an order from the table's page (``online_order.public.send``), which its QR opens without a session.
 
 The order is saved as pending, for the table whose QR carries the code, and its event goes to the outbox in the same
-transaction. Every price is the server's: the customer names the dishes, the options and the set menu's dishes by their
+transaction; it takes its table (ONLINE_ORDER-F05). Every price is the server's: the customer names the dishes, the options and the set menu's dishes by their
 ids, Modifiers values the options and Menus prices the set menu, and a price in the body is refused. What the menu does
 not offer, a code that opens no table's page (regenerated, unknown, of a deleted table or of another business) and too
-many orders in a row write nothing. The send reads only what it needs of the other apps and runs no other write.
+many orders in a row write nothing. The send reads only what it needs of the other apps, and its only other write is
+seating its table.
 """
 
 import uuid
@@ -61,7 +62,7 @@ def test_the_order_waits_as_pending_for_its_table_with_the_menu_s_prices(table_c
 def test_its_event_goes_to_the_outbox_naming_the_order_and_its_table(table_code, dishes):
     OutboxEvent.objects.all().delete()
     sent = send(table_code, dish(dishes["cola"]))
-    assert outbox() == [
+    assert [event for event in outbox() if event[0].startswith("online_order.")] == [
         (
             "online_order.order.sent",
             A.key,
@@ -247,7 +248,7 @@ def test_too_many_orders_from_one_table_or_in_the_business_are_refused(monkeypat
     assert Order.objects.count() == 3
 
 
-def test_the_send_reads_the_menu_and_writes_nothing_else(monkeypatch, table_code, dishes, menu_of_the_day):
+def test_the_send_reads_the_menu_and_writes_nothing_but_seating_its_table(monkeypatch, table_code, dishes, menu_of_the_day):
     combo, lentils, hake = menu_of_the_day
     modifier_group("Sauces", min_choices=0, max_choices=2)
     aioli = modifier_option("Sauces", "Aioli", price_delta=50)
@@ -266,8 +267,7 @@ def test_the_send_reads_the_menu_and_writes_nothing_else(monkeypatch, table_code
         dish(dishes["croquettes"], option_ids=[str(aioli.id)]),
         {"combo_id": str(combo.id), "choices": [{"option_id": str(lentils.id)}, {"option_id": str(hake.id)}]},
     )
-    assert {name for name, _kind, _held in called} == {
-        SEND,
+    assert {name for name, kind, _held in called if kind == "query"} == {
         "table.table.get",
         "inventory.product.list_for_sale",
         "inventory.unit.list",
@@ -275,7 +275,8 @@ def test_the_send_reads_the_menu_and_writes_nothing_else(monkeypatch, table_code
         "combo.combo.for_sale",
         "combo.combo.resolve",
     }
-    assert [name for name, kind, _held in called if kind == "command"] == [SEND]
-    assert {held for name, _kind, held in called if name != SEND} == {
+    # Tables seats the table and opens its check in Sales: nothing is written in the check.
+    assert [name for name, kind, _held in called if kind == "command"] == [SEND, "table.session.open", "sale.order.open"]
+    assert {held for name, kind, held in called if kind == "query"} == {
         frozenset({"online_order.public"} | services.ORDER_READS)
     }

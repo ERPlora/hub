@@ -1,5 +1,6 @@
-"""What happens to a table's order: it goes straight into the table's open check, or it waits until somebody of the
-staff accepts it (the table's check opens with it) or rejects it (nothing changes in the room).
+"""What happens to a table's order: it goes straight into the table's open check, or it waits, with its table taken by
+an empty check, until somebody of the staff accepts it (its lines go into that check) or rejects it (the table is free
+again while nobody wrote in its check).
 
 Accepted or put straight in, its lines are Sales' own lines of the check, priced by Sales, and the whole round goes to
 the kitchen with ``sale.order.fired``, what the waiter had left unsent included. A decided order stays decided; what
@@ -22,7 +23,7 @@ from apps.sale.models.orders import Order as Check
 from apps.table.models import TableSession
 from base.tenancy.context import use_hub
 
-from .conftest import HUB_DB, B, ctx_for, dish, employee, make_table, regenerate, run, send
+from .conftest import HUB_DB, B, ctx_for, delete_table, dish, employee, make_table, regenerate, run, send
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
@@ -66,10 +67,10 @@ def aioli(dishes):
     return sauce
 
 
-def test_a_table_without_an_open_check_waits(table_code, dishes):
+def test_a_table_without_an_open_check_waits_with_nothing_in_the_check_it_takes(table_code, dishes):
     sent = send(table_code, dish(dishes["cola"]))
     assert (sent.status, Order.objects.get().status) == ("pending", "pending")
-    assert open_check(table_of(table_code)) is None
+    assert lines_of(open_check(table_of(table_code))) == []
     assert events("online_order.order.accepted") == []
 
 
@@ -157,7 +158,7 @@ def test_once_the_check_is_voided_or_closed_the_next_order_waits_again(table_cod
     assert (sent.status, Check.objects.get(pk=check_id).lines.count()) == ("pending", 0)
 
 
-def test_rejecting_leaves_the_room_as_it_was(table_code, dishes):
+def test_rejecting_frees_the_table_it_took(table_code, dishes):
     sent = send(table_code, dish(dishes["cola"]))
     OutboxEvent.objects.all().delete()
     rejected = reject(sent.id)
@@ -168,7 +169,7 @@ def test_rejecting_leaves_the_room_as_it_was(table_code, dishes):
         "tester",
         True,
     )
-    assert (open_check(order.table_id), Check.objects.count()) == (None, 0)
+    assert (open_check(order.table_id), Check.objects.get().status) == (None, "voided")
     assert events("online_order.order.rejected") == [
         {"order_id": str(order.id), "table_id": str(order.table_id), "total": 250}
     ]
@@ -184,24 +185,28 @@ def test_a_decided_order_stays_decided(table_code, dishes, first, then):
         then(sent.id)
     assert (decided.value.code, str(decided.value.message)) == ("online_order.order_decided", str(services.DECIDED))
     assert Order.objects.get().status == status
-    assert Check.objects.count() == (1 if first is accept else 0)
+    assert Check.objects.filter(status="open").count() == (1 if first is accept else 0)
 
 
 def test_what_tables_refuses_leaves_the_order_waiting_and_the_room_as_it_was(table_code, dishes):
     sent = send(table_code, dish(dishes["cola"]))
-    run("table.table.update", {"id": str(table_of(table_code)), "blocked": True}, ctx_for())
+    table_id = table_of(table_code)
+    # The staff freed the table the order took and then took it out of service.
+    run("table.session.close", {"id": str(TableSession.objects.get(table_id=table_id).id)}, employee())
+    run("table.table.update", {"id": str(table_id), "blocked": True}, ctx_for())
     with pytest.raises(Conflict) as refused:
         accept(sent.id)
     assert refused.value.code == "table.table_not_available"
-    assert (Order.objects.get().status, Check.objects.count(), TableSession.objects.count()) == ("pending", 0, 0)
+    assert Order.objects.get().status == "pending"
+    assert (open_check(table_id), Check.objects.filter(status="open").count()) == (None, 0)
 
 
 def test_the_order_of_a_deleted_table_cannot_be_accepted_but_can_be_rejected(table_code, dishes):
     sent = send(table_code, dish(dishes["cola"]))
-    run("table.table.delete", {"id": str(table_of(table_code))}, ctx_for())
+    delete_table(table_of(table_code))
     with pytest.raises(NotFound):
         accept(sent.id)
-    assert (Order.objects.get().status, Check.objects.count()) == ("pending", 0)
+    assert (Order.objects.get().status, Check.objects.filter(status="open").count()) == ("pending", 0)
     assert reject(sent.id).status == "rejected"
 
 
