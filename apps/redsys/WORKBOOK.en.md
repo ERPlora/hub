@@ -309,7 +309,7 @@ a person; it is not asked for again on its own.
 Involved: REDSYS-F04, REDSYS-F05, REDSYS-F11, SALE-F02, SALE-F22, SALE-F24
 
 ### REDSYS-F07 Give the receipt of an online payment at the till
-<!-- from WORKBOOK.md sha256:ea70d5240f02 -->
+<!-- from WORKBOOK.md sha256:fbf3307fe56d -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager, administrator, owner; the assistant, with the session of whoever speaks
@@ -322,17 +322,19 @@ Steps:
    and leads to **Online payments**.
 3. On its row, press **Print receipt**: it comes out of the receipt printer, and the payment no longer counts in the
    notice. As the charge had not printed it, it comes out as the original; the next times, as "DUPLICATE".
-4. Without a receipt printer, it goes out through the device's print dialog, like a sale's document: with VeriFactu, with
-   its "Tax QR", "VERI*FACTU" and its CSV once the AEAT accepted it, just as on the printer.
+4. Without a receipt printer, it goes out through the device's print dialog, just like the sale's document in **Sales**
+   and on the printer: with VeriFactu, with its "Tax QR", "VERI*FACTU" and its CSV once the AEAT accepted it; on a
+   receipt, the QR to ask for the full invoice with its code under it; and the receipt footer from the Sales settings.
 In: the charged payment, with its Sales sale, and what the charge said about its receipt.
 Out: the paper and the payment with its receipt printed; notice `redsys.payment.receipt_printed`. Whoever sees the online
-payments can print it, even if the sale is not theirs and they cannot see its invoices or the VeriFactu records: its
-paper carries the QR all the same. It creates no sale and no fiscal document.
+payments can print it, even if the sale is not theirs and they cannot see its invoices, the VeriFactu records or the
+Sales settings: its paper carries its QRs and its footer all the same. It creates no sale and no fiscal document.
 If it fails: nothing is printed, the payment is still to print and the notice says the reason. With the sale's fiscal
 document still pending, "Its fiscal document is still pending: open the sale to issue it."; if its VeriFactu record
 cannot be read, "Its VeriFactu record could not be read, and its paper never prints without its QR."; if the device does
 not print, "It could not be printed".
-Involved: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING-F22, INVOICE-F06, VERIFACTU-F19
+Involved: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING-F22, INVOICE-F04, INVOICE-F06,
+VERIFACTU-F19
 
 ### REDSYS-F08 Look up the online payments
 <!-- from WORKBOOK.md sha256:65053012acca -->
