@@ -1,9 +1,9 @@
 // flow: TIP-F08, TIP-F09, TIP-F10 — a waiter and a cook clock in and the waiter's table leaves a tip by card. On Tips →
 // Tip pooling the owner creates the floor pool (waiter 1 point, kitchen 0.5, by clocked hours) with a tip-out of 2% of
-// the waiter's sales to the kitchen, changes the kitchen's points and deletes a spare rule, asking first. In «Preview»
-// today's split shows each one's line as the server works it out and follows a new tip by itself; a day with no tips
-// says so. Seen at a phone, an Android tablet and a desk. What this file makes is deleted after it, and the drawer and
-// the apps it changed go back as they were.
+// the waiter's sales to the kitchen, changes the kitchen's points and deletes a spare rule, asking first. Once they
+// clock out, «Preview» shows today's split, each one's line as the server works it out, and follows a new tip by itself;
+// a day with no tips says so. Seen at a phone, an Android tablet and a desk. What this file makes is deleted after it,
+// and the drawer and the apps it changed go back as they were.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { turnOnMissing } from './app-commands';
@@ -148,7 +148,11 @@ test('TIP-F08, TIP-F09: the owner creates the floor pool with its tip-out, chang
 });
 
 test('TIP-F10: the preview of today follows a new tip by itself, and a day without tips says so', async ({ page }) => {
-  const screen = await openTipPooling(page, 'preview');
+  const screen = await openTipPooling(page);
+  // The pool goes by clocked hours, which run on while a working day is open: the two are closed first, or the screen and
+  // the server, asked a moment apart, would each split it by its own seconds.
+  for (const member of [ana, carl]) await post(page.context(), '/attendance/clock_out', { member_id: member });
+  await screen.locator('[data-testid=tip-split-view-preview]').click();
 
   const before = await preview(page.context());
   const line = (member: string) => before.rows.find((row) => row.member_id === member)!;
