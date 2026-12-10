@@ -74,7 +74,8 @@ def refuse_while_reading(ctx: OperationContext, expense: Expense) -> None:
 
 def missing(expense: Expense) -> list[str]:
     """The data confirming ``expense`` asks for that it lacks: always its supplier and date and its total (or tax
-    lines); of an invoice, also the supplier's tax ID, its number and a tax line."""
+    lines); of an invoice, also its number and a tax line. The supplier's tax ID is never asked for: a foreign
+    supplier's invoice may print none, and its supplier is then filed by name."""
     lines = expense.tax_lines.exists()
     wanted = {
         "supplier_name": bool(expense.supplier_name.strip()),
@@ -82,7 +83,7 @@ def missing(expense: Expense) -> list[str]:
         "total": lines or expense.total != 0,
     }
     if expense.kind == Expense.Kind.INVOICE:
-        wanted |= {"supplier_tax_id": bool(expense.supplier_tax_id.strip()), "number": bool(expense.number), "vat_breakdown": lines}
+        wanted |= {"number": bool(expense.number), "vat_breakdown": lines}
         wanted.pop("total")
     return [field for field, given in wanted.items() if not given]
 

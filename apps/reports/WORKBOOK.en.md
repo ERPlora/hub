@@ -146,15 +146,18 @@ messages this month." with **See plans**, and what is already there can still be
 | REPORTS-F14 | Change the report's period | done | all |
 
 ### REPORTS-F01 Calculate a block
-<!-- from WORKBOOK.md sha256:8f78b2e5ac2a -->
+<!-- from WORKBOOK.md sha256:51b084b7b5ce -->
 Status: done
 Vertical: all
 Actor: system
 Screen: none (used by the notebook, the saved reports, the exports and the Home panels)
 Steps:
 1. The Hub reads each source of the block with its app's list query, whole, with the permissions of whoever asks or
-   opens, up to 50,000 rows and 5 MB per source, and prepares it as a CSV: the amounts in units of their currency and
-   the dates and times on the business's clock. The report's period sets the dates of the sources that have them.
+   opens, up to 50,000 rows and 5 MB per source, and prepares it as a CSV: the amounts in units of their currency, the
+   dates and times on the business's clock and, beside each datum that points to another record (a product's
+   categories, a line's, who served a sale, its VAT type), that record's name as whoever asks sees it, so the block
+   groups and shows by name and never by an identifier. The report's period sets the dates of the sources that have
+   them.
 2. It calculates the block apart, with its data (up to 6 MB in all), the period and today's date, in 30 seconds at
    most. When a block is asked for or changed, the assistant prepares the calculation in the Hub from what was asked,
    and it adjusts itself once if it does not come out the first time.

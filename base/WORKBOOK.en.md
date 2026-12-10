@@ -1911,7 +1911,7 @@ the owner or an administrator changes the logo.".
 Involved: ONLINE_BOOKING-F01, ONLINE_BOOKING-F07, PRINTING-F06, PRINTING-F24, INVOICE-F18, INVOICE-F33, INVOICE-F39
 
 ### BASE-F51 Change the business's language on erplora.com
-<!-- from WORKBOOK.md sha256:2cc38c90bc3e -->
+<!-- from WORKBOOK.md sha256:46f98eb85a33 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Business
@@ -1925,8 +1925,9 @@ Steps:
      name and the time zone.
 In: the language erplora.com saved.
 Out: nothing saved in the business: it receives it from erplora.com (`base.hub.registered`). Whoever has not chosen
-a language of their own in "My profile" and enters with their PIN sees the hub in the business's, not in their
-browser's; with their account, in their erplora.com account's (BASE-F64).
+a language of their own in "My profile" sees the hub in the business's, whether they enter with their PIN, their badge
+or their account, not in their browser's nor in their erplora.com account's; when the business changes it, in the new
+one on reloading (BASE-F64).
 If it fails: if the business does not answer, erplora.com keeps the change and sends it again;
 meanwhile, "Business" stays with the previous one. Whoever does not administer the business does not see the
 button: "Only the owner or an administrator changes them, on erplora.com.". In a demo, "This demo has no business
@@ -2205,7 +2206,7 @@ itself as soon as the freeze is lifted and it is done.
 Involved: none
 
 ### BASE-F64 Change my details, photo, language and appearance
-<!-- from WORKBOOK.md sha256:4589e1b0ec0c -->
+<!-- from WORKBOOK.md sha256:63f53e590c01 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2225,8 +2226,7 @@ Steps:
      (the side menu, "My apps", the checklist, the Home's panels and the bell), without reloading or going back to
      Home, and the same on their other devices with the session open, at once and on reloading, even if another
      language was chosen there the last time. With "Use the business’s language", the device where they choose it
-     switches to the business's; on the others it is the language they were entered with or the last one chosen
-     there.
+     switches to the business's, and the others, on reloading.
   5. If they ask the assistant for it ("switch me to English"), the card says only what they asked for, with the name
      of its datum ("Language: English", "Interface size: 110%"; what goes back to the business's, by its name: "The
      business's language"). On confirming it only that changes, and
@@ -2238,8 +2238,8 @@ In: the profile of whoever has the session.
 Out: their name in this business (the one in the side menu, on the faces and in "Devices"; without it, the side menu and the
 faces say the one of their linked Staff record, STAFF-F03), their photo, their language and their
 appearance, including the interface size, which follow them on any device they enter, with their PIN, badge or account,
-or where they already have the session open. With "Use the business’s language", they enter with a PIN in the business's and with their account in their erplora.com
-account's (BASE-F51). The email is only for contact: it does not change the erplora.com account.
+or where they already have the session open. With "Use the business’s language", the business's, however they enter,
+also when the business changes it (BASE-F51). The email is only for contact: it does not change the erplora.com account.
 If it fails: if the profile could not be read, "Could not load the profile" — "Your details stay the same. Check
 the connection and try again." with "Retry". On saving: "Could not save the profile"; a refused photo: "Could not
 save the photo. Use a JPG, PNG or WebP of up to 2 MB."; preferences: "Could not save your preferences. Check the
