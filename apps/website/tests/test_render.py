@@ -681,9 +681,13 @@ def test_the_opening_hours_are_a_flush_list_with_today_marked(template):
 NO_CONTACT = {"phone": "", "whatsapp": "", "email": "", "socials": {"instagram": "", "facebook": "", "tiktok": "", "x": ""}}
 HOURS = full_content()["contact"]["hours"]
 INSTAGRAM = {**NO_CONTACT["socials"], "instagram": "https://instagram.com/pepe"}
-#: A side of the contact shown alone (the ways to reach the business, or the opening hours), centred at a readable width.
+#: A side of the contact shown alone (the ways to reach the business, or the opening hours), at a readable width.
 ALONE = "col-lg-8 col-xl-6"
 BESIDE = ["col-lg-7", "col-lg-5"]
+#: The templates that centre their sections' headings: a side shown alone is centred under it there, and starts where
+#: the heading starts in the others.
+CENTRED = {"classic"}
+GRID = re.compile(r'<div class="(row g-4\b[^"]*)">')
 
 
 def contact_with(template: str, **filled) -> str:
@@ -703,13 +707,14 @@ def contact_with(template: str, **filled) -> str:
         (full_content()["contact"], BESIDE),
     ],
 )
-def test_the_contact_puts_its_two_sides_beside_each_other_and_one_alone_in_the_middle(template, filled, columns):
+def test_the_contact_puts_its_two_sides_beside_each_other_and_one_alone_under_its_heading(template, filled, columns):
     contact = contact_with(template, **filled)
-    # The grid under the heading (modern puts its heading in a column of its own).
-    grid = contact[contact.index('<div class="row g-4 justify-content-center">') :]
-    assert re.findall(r'<div class="(col-[^"]*)">', grid) == columns
+    # The grid under the heading (modern puts its heading in a row and a column of its own).
+    grid = GRID.search(contact)
+    assert grid.group(1) == ("row g-4 justify-content-center" if template in CENTRED else "row g-4")
+    assert re.findall(r'<div class="(col-[^"]*)">', contact[grid.start() :]) == columns
     # No column is left empty beside the one that shows something.
-    assert not re.search(r'<div class="col[^"]*">\s*</div>', grid)
+    assert not re.search(r'<div class="col[^"]*">\s*</div>', contact[grid.start() :])
 
 
 @pytest.mark.parametrize("template", TEMPLATES)
@@ -723,12 +728,13 @@ def test_a_lone_chip_fills_its_side_and_the_pills_follow_their_side(template):
     def pills(**filled) -> str:
         return re.search(r'<div class="(d-flex flex-wrap align-items-center gap-2[^"]*)">', contact_with(template, **filled)).group(1)
 
-    # Beside the hours they start where their side starts; alone, their side is in the middle and so are they. Only
-    # under the chips do they leave a gap on top.
+    # Beside the hours they start where their side starts; alone, they follow the section's heading, in the middle under
+    # a centred one. Only under the chips do they leave a gap on top.
+    middle = " justify-content-center" if template in CENTRED else ""
     assert pills(whatsapp=phone, hours=HOURS) == "d-flex flex-wrap align-items-center gap-2"
     assert pills(phone=phone, whatsapp=phone, hours=HOURS) == "d-flex flex-wrap align-items-center gap-2 mt-4"
-    assert pills(socials=INSTAGRAM) == "d-flex flex-wrap align-items-center gap-2 justify-content-center"
-    assert pills(phone=phone, whatsapp=phone) == "d-flex flex-wrap align-items-center gap-2 justify-content-center mt-4"
+    assert pills(socials=INSTAGRAM) == f"d-flex flex-wrap align-items-center gap-2{middle}"
+    assert pills(phone=phone, whatsapp=phone) == f"d-flex flex-wrap align-items-center gap-2{middle} mt-4"
 
 
 @pytest.mark.parametrize("template", TEMPLATES)
