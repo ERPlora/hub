@@ -8,12 +8,12 @@
 
 import { expect, type Page, test } from '@playwright/test';
 
-import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { capture } from './captures';
 import {
   addDishAndOpenTheOrder,
   endPhoneRun,
