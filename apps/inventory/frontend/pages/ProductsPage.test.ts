@@ -58,7 +58,7 @@ describe('ProductsPage: the list', () => {
     const massage = { ...MASSAGE, image_url: '' };
     await s.show(page([coffee, massage], 2));
     const name = s.prop<Array<DataTableColumn<typeof coffee>>>('columns')[0];
-    expect([name.identity?.image?.(coffee), name.identity?.image?.(massage), name.identity?.icon(massage)]).toEqual([url, '', 'ion:cube-outline']);
+    expect([name.identity?.image?.(coffee), name.identity?.image?.(massage), name.identity?.icon?.(massage)]).toEqual([url, '', 'ion:cube-outline']);
     const [withPhoto, withoutPhoto] = s.rows();
     expect(withPhoto.findAll('img').map((img) => img.attributes('src'))).toEqual([url]);
     expect(withoutPhoto.find('img').exists()).toBe(false);
