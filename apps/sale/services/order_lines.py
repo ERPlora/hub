@@ -99,12 +99,13 @@ def add_line(ctx: OperationContext, data: OrderAddLineIn) -> dict:
     permission="sale.sell_open_price",
     input=OrderAddOpenLineIn,
     output=OrderOut,
-    ai=AI(
-        description="Add an open-price line to an open check: the amount typed, charged at a department's VAT (or a tax "
+    ai={
+        "description": "Add an open-price line to an open check: the amount typed, charged at a department's VAT (or a tax "
         "category's when there are no departments). Find a check the person names with sale.order.list(search=...); "
         "never ask them for order_id. Needs the open-price permission.",
-        risk="normal",
-        asks={
+        "risk": "normal",
+        "check": "sale.order_line.department",
+        "asks": {
             "en": (
                 "add 3.50 at an open price under bakery",
                 "key in 12 euros by hand in the drinks section",
@@ -114,7 +115,7 @@ def add_line(ctx: OperationContext, data: OrderAddLineIn) -> dict:
                 "mete 12 € a mano en la sección de varios",
             ),
         },
-    ),
+    },
 )
 def add_open_line(ctx: OperationContext, data: OrderAddOpenLineIn) -> dict:
     find_order(data.order_id)
@@ -134,13 +135,14 @@ def add_open_line(ctx: OperationContext, data: OrderAddOpenLineIn) -> dict:
     input=OrderAddServiceLineIn,
     output=OrderOut,
     expose_api=True,
-    ai=AI(
-        description="Add a service of Services (by id or name) to an open check. Find a check the person names with "
+    ai={
+        "description": "Add a service of Services (by id or name) to an open check. Find a check the person names with "
         "sale.order.list(search=...); never ask them for order_id. A fixed-price service takes its price; one without a "
         "fixed price (from, hourly, variable, free) needs the amount charged, within its minimum and maximum. Its tax "
         "category is the service's.",
-        risk="normal",
-        asks={
+        "risk": "normal",
+        "check": "sale.order_line.service",
+        "asks": {
             "en": (
                 "add a haircut to Ana's ticket",
                 "put the 45 euro colour on her check",
@@ -150,7 +152,7 @@ def add_open_line(ctx: OperationContext, data: OrderAddOpenLineIn) -> dict:
                 "cárgale también el lavado a su cuenta",
             ),
         },
-    ),
+    },
 )
 def add_service_line(ctx: OperationContext, data: OrderAddServiceLineIn) -> dict:
     line = freeze_service_line(
@@ -177,6 +179,7 @@ def add_service_line(ctx: OperationContext, data: OrderAddServiceLineIn) -> dict
         "sale.order.list(search=...); never ask them for order_id. Menus checks the courses and prices it: its closed "
         "price plus the supplements, frozen on the line; the kitchen receives its dishes.",
         "risk": "normal",
+        "check": "sale.order_line.menu",
         "asks": {
             "en": (
                 "add a menu of the day with lentils, hake and flan",

@@ -164,15 +164,16 @@ def _note_bill_requested(ctx: OperationContext, order: Order) -> None:
     input=SalePrintIn,
     output=PaperOut,
     expose_api=True,
-    ai=AI(
-        description="Print a sale's receipt (or its full invoice) again on the receipt printer, marked as a "
+    ai={
+        "description": "Print a sale's receipt (or its full invoice) again on the receipt printer, marked as a "
         "duplicate, by the sale's id or number. With no receipt printer for it, its fiscal document still pending, "
         "its VeriFactu record unreadable or Printing's settings leaving receipts to another device, it fails and says why: nothing "
         "was printed. When the answer says no "
         "device that prints that printer is on, say it stays in that printer's queue until a device set up in "
         "Printing › Devices prints it, never that it was printed. It creates no sale nor fiscal document.",
-        risk="normal",
-        asks={
+        "risk": "normal",
+        "check": "sale.sale.get",
+        "asks": {
             "en": (
                 "print the last ticket again",
                 "reprint the receipt of sale 7",
@@ -184,7 +185,7 @@ def _note_bill_requested(ctx: OperationContext, order: Order) -> None:
                 "vuelve a imprimir la factura de esa venta",
             ),
         },
-    ),
+    },
 )
 def print_sale(ctx: OperationContext, data: SalePrintIn) -> dict:
     sale = visible_sale(ctx, data.sale_id, data.sale)

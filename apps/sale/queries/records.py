@@ -81,8 +81,6 @@ RECORD_NAMES = {
     "payment_id": _tender_name,
     "refund_id": _refund_name,
     "product_id": _named_by("inventory.product.get", "sale.catalog_unavailable"),
-    # The same read the write finds it with: the card says the product it will add.
-    "product": _named_by("inventory.product.get", "sale.catalog_unavailable", by="product"),
     "category_id": _named_by("inventory.category.get", "sale.catalog_unavailable"),
     "service_id": _named_by("service.service.get", "sale.services_unavailable"),
     "combo_id": _named_by("combo.combo.get", "sale.combo_unavailable"),

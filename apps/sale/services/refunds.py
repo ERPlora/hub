@@ -6,7 +6,7 @@ from django.db import IntegrityError
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict
-from live.operations import AI, atomic, operation
+from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.sale import events
@@ -161,15 +161,16 @@ def _refund_replay(data: RefundIn) -> dict | None:
     permission="sale.refund_sale",
     input=RefundIn,
     output=RefundOut,
-    ai=AI(
-        description="Refund a charged sale (by its id or number), whole or in part, with a mandatory reason: how much goes "
+    ai={
+        "description": "Refund a charged sale (by its id or number), whole or in part, with a mandatory reason: how much goes "
         "back on each of its tenders (never more than each charged minus what it already returned; another method if the "
         "original is gone) and, if the customer returns them, which lines and how many units. If no number was given, "
         "find the sale with sale.sale.list. Read sale.refund.options first for its tender and line ids; never ask the "
         "person for internal ids. A line paid with a voucher gives its session back, also with no money at all. Send an "
         "idempotency_key on a retry.",
-        risk="high",
-        asks={
+        "risk": "high",
+        "check": "sale.sale.get",
+        "asks": {
             "en": (
                 "refund the last sale",
                 "give back 5 euros of ticket 7, the coffee was cold",
@@ -181,7 +182,7 @@ def _refund_replay(data: RefundIn) -> dict | None:
                 "ha devuelto un producto, hazle el reembolso",
             ),
         },
-    ),
+    },
 )
 def refund(ctx: OperationContext, data: RefundIn) -> dict:
     answer = _refund_replay(data)

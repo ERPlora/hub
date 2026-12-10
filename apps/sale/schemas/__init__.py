@@ -18,6 +18,7 @@ from . import (
     reactions as reactions,
     records as records,
     refunds as refunds,
+    said as said,
     sales as sales,
     settings as settings,
     vouchers as vouchers,
