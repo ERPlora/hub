@@ -5,7 +5,7 @@
 /* FileJsonTree */
 .file-json-branch,
 .file-json-leaf {
-  font-family: var(--ep-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.8125rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
@@ -17,7 +17,7 @@
 
 .file-json-entries {
   padding-inline-start: 1.25rem;
-  border-inline-start: 1px solid var(--ep-border-color, var(--ion-color-light-shade, #d7d8da));
+  border-inline-start: 1px solid var(--ep-border);
   margin-inline-start: 0.3rem;
 }
 
@@ -81,7 +81,7 @@
 .file-sheets-table th,
 .file-sheets-table td {
   padding: 6px 10px;
-  border: 1px solid var(--ep-border-color, var(--ion-color-light-shade, #d7d8da));
+  border: 1px solid var(--ep-border);
   text-align: start;
   white-space: nowrap;
 }
@@ -147,7 +147,7 @@
 .file-document td,
 .file-document th {
   padding: 4px 8px;
-  border: 1px solid var(--ep-border-color, var(--ion-color-light-shade, #d7d8da));
+  border: 1px solid var(--ep-border);
   vertical-align: top;
 }
 

@@ -267,7 +267,7 @@ const T = (card: FlowTemplate, key: string): string =>
 .flow-gallery__card {
   border: 1px solid var(--ep-border, #d7d5cc);
   border-radius: 14px;
-  background: var(--ep-surface, var(--ion-card-background, #fff));
+  background: var(--ion-card-background);
   overflow: hidden;
 }
 .flow-gallery__card--open {
@@ -302,7 +302,7 @@ const T = (card: FlowTemplate, key: string): string =>
 .flow-gallery__summary,
 .flow-gallery__hint {
   font-size: 0.85rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-gallery__panel {
   display: flex;
@@ -319,7 +319,7 @@ const T = (card: FlowTemplate, key: string): string =>
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-gallery__actions {
   display: flex;

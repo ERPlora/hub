@@ -397,7 +397,7 @@ function pillTone(row: UsageRow) {
   flex-direction: column;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--ep-border-color, var(--ion-color-light-shade, #d7d8da));
+  border: 1px solid var(--ep-border);
   border-radius: var(--ep-radius, 12px);
   background: var(--ion-card-background, var(--ion-background-color, #fff));
   list-style: none;
@@ -412,7 +412,7 @@ function pillTone(row: UsageRow) {
 }
 
 .system-usage-row + .system-usage-row {
-  border-top: 1px solid var(--ep-border-color, var(--ion-color-light-shade, #d7d8da));
+  border-top: 1px solid var(--ep-border);
 }
 
 .system-usage-name {

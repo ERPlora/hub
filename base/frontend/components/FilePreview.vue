@@ -389,7 +389,7 @@ function mediaFailed(): void {
   justify-content: space-between;
   gap: 8px;
   padding: 10px 16px;
-  border-bottom: 1px solid var(--ep-border-color, var(--ion-color-light-shade, #d7d8da));
+  border-bottom: 1px solid var(--ep-border);
 }
 
 .file-preview-title {

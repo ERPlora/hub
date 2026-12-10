@@ -276,7 +276,7 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
 .flow-history__muted {
   margin: 0;
   font-size: 0.88rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-history__attention h3 {
   margin: 0.5rem 0 0.15rem;
@@ -302,7 +302,7 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
 .flow-history__when {
   flex: 1 1 auto;
   font-size: 0.88rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-history__actions {
   display: flex;

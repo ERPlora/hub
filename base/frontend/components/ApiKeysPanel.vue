@@ -524,7 +524,7 @@ async function confirmRevoke(): Promise<void> {
 .api-key-apps th,
 .api-key-apps td {
   padding: 6px 4px;
-  border-bottom: 1px solid var(--ep-border-color, var(--ion-color-light-shade, #d7d8da));
+  border-bottom: 1px solid var(--ep-border);
   text-align: left;
 }
 

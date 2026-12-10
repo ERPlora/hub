@@ -397,7 +397,7 @@ function onEnter(event: KeyboardEvent): void {
   font-size: 0.875rem;
 }
 .expense-review__registry strong {
-  color: var(--ep-text);
+  color: var(--ion-text-color);
 }
 .expense-review__layout {
   display: grid;

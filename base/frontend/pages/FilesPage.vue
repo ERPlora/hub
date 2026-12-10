@@ -958,7 +958,7 @@ async function askDelete(entry: Entry): Promise<void> {
 .files-card {
   min-width: 0;
   padding: 12px;
-  border: 1px solid var(--ep-border-color, var(--ion-color-light-shade, #d7d8da));
+  border: 1px solid var(--ep-border);
   border-radius: var(--ep-radius, 12px);
   background: var(--ion-card-background, var(--ion-background-color, #fff));
 }
@@ -1092,11 +1092,11 @@ p.files-space,
 .files-grid .files-item {
   /* Every card of a row as tall as the tallest (a long name wraps), its content from the top. */
   align-items: stretch;
-  border: 1px solid var(--ep-border-color, var(--ion-color-light-shade, #d7d8da));
+  border: 1px solid var(--ep-border);
 }
 
 .files-list .files-item {
-  border-bottom: 1px solid var(--ep-border-color, var(--ion-color-light-shade, #d7d8da));
+  border-bottom: 1px solid var(--ep-border);
   border-radius: 0;
 }
 
