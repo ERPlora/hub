@@ -1141,14 +1141,16 @@ que no tiene ningún papel: solo el sistema (`*`).
   y los platos con su comanda) y tienen su nombre en el catálogo de Automatizaciones. En el navegador,
   `tests/e2e/kitchen-assistant-card.spec.ts` (la tarjeta en español e inglés, en tres tamaños), que borra lo suyo.
   Dichos con palabras, el `ticket` de `TicketRefIn` y la `station` de `StationRefIn` y `RoutingSetIn` llevan la misma
-  marca leída por esas palabras (`A_TICKET_SAID`, `A_STATION_SAID`), y las trece escrituras que los toman declaran
-  `check` con esa misma lectura, `kitchen.ticket.get` o `kitchen.station.get` (`CHECKED` de `tests/test_apps.py`):
-  antes de la tarjeta, el turno busca la comanda o la estación como lo hará la escritura, un nombre que encaja con
-  varias o con ninguna vuelve al modelo (`kitchen.ticket_ambiguous`, `kitchen.station_not_found`…) y la huella de la
-  tarjeta lleva el id encontrado, así que el «sí» vale solo para ella (hub#3355,
-  `tests/test_assistant_said_records.py`). El producto y la categoría de `routing.set` y `routing.clear` y el plato
-  de `ticket.create` dichos por su nombre aún salen como se dijeron: cuentan en el trinquete `SAID_AS_SAID` de
-  `base/tests/test_assistant_card_said_records.py` (hub#3364).
+  marca leída por esas palabras (`A_TICKET_SAID`, `A_STATION_SAID`); la `station` de `item.bump` e `item.recall`, un
+  solo texto con su id, su nombre o «none», la lee `kitchen.station.scope` (`A_SCOPE_SAID`), que dice «Sin estación»
+  para «none». Las trece escrituras que los toman declaran `check` con esas mismas lecturas, `kitchen.ticket.get`,
+  `kitchen.station.get` o, al marcar y recuperar platos, `kitchen.ticket.get` y después `kitchen.station.scope`
+  (`CHECKED` de `tests/test_apps.py`): antes de la tarjeta, el turno busca la comanda o la estación como lo hará la
+  escritura, un nombre que encaja con varias o con ninguna vuelve al modelo (`kitchen.ticket_ambiguous`,
+  `kitchen.station_not_found`…) y la huella de la tarjeta lleva el id encontrado, así que el «sí» vale solo para ella
+  (hub#3355, `tests/test_assistant_said_records.py`). El producto y la categoría de `routing.set` y `routing.clear` y
+  el plato de `ticket.create` dichos por su nombre aún salen como se dijeron: están en la lista
+  `base/tests/assistant_said_as_said_known.json` de la prueba de la clase (hub#3364).
 - **Zona horaria**: la del hub (`base.business.business_zone`): día del número y horas del Historial.
 - **Millares**: los importes agrupan los millares también con cuatro cifras («1.234,56 €»; `formatMoney` de
   `@erplora/ui/components`, con `useGrouping: 'always'`, porque el CLDR del español espera a cinco: hub#655).
