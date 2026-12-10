@@ -31,14 +31,14 @@ export async function fitToContent(page: Page, width: number): Promise<void> {
   await page.setViewportSize({ width, height: height + Math.ceil(hidden) });
 }
 
-/** An expense of 121 € on the Register, written straight in the database: `key`, unique to it, names its document, and
- *  `day` is an SQL date (today by default). `forgetExpenses` removes it. */
-export function insertExpense(key: string, number: string, { supplier = 'Luz E2E', day = 'current_date' } = {}): void {
+/** An expense on the Register, of `total` cents (121 € by default), written straight in the database: `key`, unique to
+ *  it, names its document, and `day` is an SQL date (today by default). `forgetExpenses` removes it. */
+export function insertExpense(key: string, number: string, { supplier = 'Luz E2E', day = 'current_date', total = 12100 } = {}): void {
   psql(
     'insert into expense_expense (id, kind, status, supplier_name, supplier_tax_id, number, issue_date, total, ' +
       'withholding_amount, category, paid, file_key, file_name, file_type, file_size, file_sha256, reading_failure, ' +
       'reading_attempts, registry_year, registry_number, confirmed_at, created_at, updated_at) values (gen_random_uuid(), ' +
-      `'invoice', 'confirmed', '${supplier}', 'A95758389', '${number}', ${day}, 12100, 0, 'supplies', false, ` +
+      `'invoice', 'confirmed', '${supplier}', 'A95758389', '${number}', ${day}, ${total}, 0, 'supplies', false, ` +
       `'e2e/${key}.pdf', 'e2e-${key}.pdf', 'application/pdf', 100, md5('${key}a') || md5('${key}b'), '', 1, 1990, ` +
       "(select coalesce(max(registry_number), 6) + 1 from expense_expense where registry_year = 1990), now(), now(), now())",
   );
