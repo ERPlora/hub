@@ -211,7 +211,7 @@ async function decide(question: QuestionOut, approve: boolean): Promise<void> {
 }
 .flow-inbox__from {
   font-size: 0.8rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-inbox__title {
   overflow-wrap: anywhere;
@@ -233,7 +233,7 @@ async function decide(question: QuestionOut, approve: boolean): Promise<void> {
 .flow-inbox__muted {
   margin: 0;
   font-size: 0.88rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-inbox__actions {
   display: flex;

@@ -280,7 +280,7 @@ async function backToFactory(recipe: RecipeOut): Promise<void> {
 .flow-recipes__card {
   border: 1px solid var(--ep-border, #d7d5cc);
   border-radius: 14px;
-  background: var(--ep-surface, var(--ion-card-background, #fff));
+  background: var(--ion-card-background);
   overflow: hidden;
 }
 .flow-recipes__card--open {
@@ -318,7 +318,7 @@ async function backToFactory(recipe: RecipeOut): Promise<void> {
 .flow-recipes__summary,
 .flow-recipes__hint {
   font-size: 0.85rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-recipes__hint {
   margin: 0;
@@ -338,7 +338,7 @@ async function backToFactory(recipe: RecipeOut): Promise<void> {
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-recipes__from {
   font-weight: 600;

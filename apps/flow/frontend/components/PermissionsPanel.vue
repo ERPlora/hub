@@ -133,7 +133,7 @@ async function send(operations: string[]): Promise<void> {
 .flow-perms__muted {
   margin: 0;
   font-size: 0.9rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-perms__row {
   display: flex;

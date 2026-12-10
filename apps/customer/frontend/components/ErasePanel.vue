@@ -82,7 +82,7 @@ async function confirm(): Promise<void> {
   border-radius: var(--ep-radius-sm, 10px);
   padding: 0.75rem 1rem;
   margin: 0 0 1rem;
-  background: var(--ep-surface-2, var(--ion-color-step-50, rgba(24, 24, 27, 0.04)));
+  background: var(--ep-surface-muted);
 }
 
 .customer-panel h3 {

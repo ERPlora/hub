@@ -205,7 +205,7 @@ async function insert(): Promise<void> {
 }
 .flow-value__label {
   font-size: 0.78rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-value__required {
   font-style: italic;
@@ -219,7 +219,7 @@ async function insert(): Promise<void> {
   padding: 0.3rem 0.45rem;
   border: 1px solid var(--ep-border, var(--ion-border-color, #d7d5cc));
   border-radius: 10px;
-  background: var(--ep-surface, var(--ion-card-background, #fff));
+  background: var(--ion-card-background);
 }
 .flow-value__box:focus-within {
   border-color: var(--ion-color-primary);
@@ -295,7 +295,7 @@ async function insert(): Promise<void> {
 }
 .flow-value__helper {
   font-size: 0.78rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-value__error {
   font-size: 0.78rem;

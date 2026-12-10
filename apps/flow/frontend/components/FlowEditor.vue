@@ -546,7 +546,7 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
   align-items: center;
   gap: 0.5rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--ep-border-soft, rgba(0, 0, 0, 0.08));
+  border-bottom: 1px solid var(--ep-border);
 }
 .flow-editor__name {
   flex: 1 1 12rem;
@@ -571,7 +571,7 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
 .flow-editor__hint {
   margin: 0;
   font-size: 0.85rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-editor__line {
   display: block;
@@ -585,7 +585,7 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
   font-size: 0.72rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-editor__spine {
   width: 100%;
@@ -596,7 +596,7 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
 }
 .flow-editor__none {
   margin: 0.4rem 0 0 1.6rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-editor__bad {
   margin-left: 1.6rem;
@@ -614,7 +614,7 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
   padding: 0 0.9rem;
   border: 1px solid var(--ep-border, #d7d5cc);
   border-radius: 999px;
-  background: var(--ep-surface, #fff);
+  background: var(--ion-card-background);
   color: inherit;
   font: inherit;
   font-size: 0.85rem;

@@ -262,7 +262,7 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-test__sample {
   margin: 0;
@@ -276,7 +276,7 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
   border: 1px solid var(--ep-border, #d7d5cc);
   border-left: 3px solid var(--ep-border, #d7d5cc);
   border-radius: 10px;
-  background: var(--ep-surface, #fff);
+  background: var(--ion-card-background);
 }
 .flow-test__step[data-outcome='would_run'],
 .flow-test__step[data-outcome='would_call'],
@@ -309,7 +309,7 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
 }
 .flow-test__key {
   min-width: 6rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-test__bad {
   font-size: 0.85rem;
@@ -317,7 +317,7 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
 }
 .flow-test__note {
   font-size: 0.85rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-test__clauses {
   margin: 0;

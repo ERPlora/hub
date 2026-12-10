@@ -335,18 +335,18 @@ async function update(card: Card): Promise<void> {
 .wa-autoreply__cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: var(--ep-space-3, 12px);
+  gap: 12px;
 }
 
 .wa-autoreply__card {
   display: grid;
   align-content: start;
-  gap: var(--ep-space-2, 8px);
+  gap: 8px;
   min-width: 0;
-  padding: var(--ep-space-3, 12px) var(--ep-space-4, 16px);
+  padding: 12px 16px;
   border: 1px solid var(--ep-border, var(--ion-color-step-150, #e5e5e5));
   border-radius: var(--ep-radius-md, 12px);
-  background: var(--ep-surface, var(--ion-background-color));
+  background: var(--ion-card-background);
 }
 
 .wa-autoreply__head {
@@ -354,7 +354,7 @@ async function update(card: Card): Promise<void> {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--ep-space-2, 8px);
+  gap: 8px;
 }
 
 .wa-autoreply__head h3 {
@@ -384,12 +384,12 @@ async function update(card: Card): Promise<void> {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--ep-space-2, 8px);
+  gap: 8px;
 }
 
 .wa-autoreply__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--ep-space-2, 8px);
+  gap: 8px;
 }
 </style>

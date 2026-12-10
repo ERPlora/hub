@@ -345,7 +345,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
 .flow-list__count,
 .flow-list__when {
   font-size: 0.82rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-list__bulk {
   display: flex;
