@@ -860,7 +860,10 @@ viaja a VeriFactu, que solo admite letras sin tilde, cifras y signos sencillos);
 dice qué admite, «Usa solo letras sin tilde, números, guiones (-) y guiones bajos (_), empezando por una letra o un
 número.», también al asistente, que no saca tarjeta; unos números que con la secuencia más ancha
 pasarían de 60 caracteres, «Los números de esta serie no cabrían en 60 caracteres…» bajo el prefijo o el
-formato; un código que ya existe ese año, «Ya hay una serie con ese código ese año.». Cada campo
+formato; unos números que ya da otra serie ese año (el mismo prefijo con el mismo formato, aunque la secuencia lleve
+otras cifras), «La serie TIENDA ya numera así (F-2026-000001): elige otro prefijo u otro formato.» bajo el prefijo o el
+formato, también si esa serie aún no ha nacido ese año (TICKET, FACT y RECT nacen con su código de prefijo; otra, con
+el de su año anterior); un código que ya existe ese año, «Ya hay una serie con ese código ese año.». Cada campo
 rechazado, también el tipo de factura, se marca en rojo con su mensaje debajo y arriba sale «Revisa los
 datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo, el aviso de
 arriba en cuanto se cambia algo, y vuelven si el siguiente intento también se rechaza.
@@ -886,7 +889,9 @@ Sale: la serie cambiada; los números ya emitidos no cambian. Una serie inactiva
 rechaza) en el alta manual; las ventas siguen numerando en TICKET, FACT y RECT.
 Si falla: con la serie ya usada, prefijo, formato y siguiente número están bloqueados y lo dice «Esta
 serie ya ha emitido facturas, así que su prefijo, su formato y su siguiente número ya no se pueden
-cambiar: el número forma parte de la cadena de VeriFactu. Crea una serie nueva si necesitas otros.».
+cambiar: el número forma parte de la cadena de VeriFactu. Crea una serie nueva si necesitas otros.». Un prefijo o un
+formato con los que la serie daría los números de otra se rechazan bajo su campo, como al crearla. Dos
+series que ya compartían números de antes siguen emitiendo y se pueden cambiar en lo demás.
 Implicados: INVOICE-F23
 
 ### INVOICE-F14 Saber si la numeración del año está preparada

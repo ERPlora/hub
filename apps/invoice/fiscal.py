@@ -60,6 +60,13 @@ def render_number(template: str, *, prefix: str, code: str, year: int, seq: int)
     )
 
 
+def number_pattern(template: str, *, prefix: str, code: str, year: int) -> str:
+    """A series' numbers with the counter left out: two series with the same pattern give the same numbers, even with
+    counters of different widths (``0001`` and ``000001`` meet at ``100000``)."""
+    counter_left_out = _SEQ.sub("\x00", template or DEFAULT_FORMAT)
+    return render_number(counter_left_out, prefix=prefix, code=code, year=year, seq=0)
+
+
 def is_printable_ascii(text: str) -> bool:
     """Only the printable ASCII characters (space to «~»), the ones ``NumSerieFactura`` admits."""
     return all(" " <= char <= "~" for char in text)
