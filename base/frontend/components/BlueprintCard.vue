@@ -6,12 +6,13 @@
 // and loads it in one go (`base.blueprint.import`, never people nor fiscal data) and tells how it went in the card:
 // ready, still waiting for an app being set up (`BlueprintCardPending`: its data comes by itself, hub#609), not all of
 // it (what, also an app it could not turn on; «See the report»), not started (why, «Try again») or cut halfway (no
-// retry: part may be in). Once seen, it stays until «Continue» or «Not now», though the business is no longer empty.
+// retry: part may be in). What it loaded stays until «Continue» or «Not now», though the business is no longer empty;
+// a load from Settings › Data, which the live list tells too, takes the card away.
 import { InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { sessionChanged } from '../lib/access';
@@ -39,21 +40,16 @@ const client = useLiveClient();
 const list = admin ? useLive('base.blueprint.list', {}) : undefined;
 
 const dismissed = ref(localStorage.getItem(DISMISSED_KEY) === '1');
-/** Seen once, it stays until closed: importing makes the business non-empty, and the card has to say how it went. */
-const seen = ref(false);
 const busy = ref<Template | null>(null);
 const outcome = ref<Outcome | null>(null);
 
 const offered = computed(() => cardTemplates(list?.data.value?.templates ?? []));
 const failed = computed(() => list?.data.value === undefined && list?.status.value === 'error');
-watch(
-  () => list?.data.value,
-  (data) => {
-    if (data?.empty && data.templates.length) seen.value = true;
-  },
-  { immediate: true },
+const empty = computed(() => Boolean(list?.data.value?.empty) && offered.value.length > 0);
+// Its own load makes the business non-empty: the card stays to say how it went.
+const shown = computed(
+  () => admin && !dismissed.value && (empty.value || failed.value || busy.value !== null || outcome.value !== null),
 );
-const shown = computed(() => admin && !dismissed.value && (seen.value || failed.value));
 
 function close(): void {
   localStorage.setItem(DISMISSED_KEY, '1');
