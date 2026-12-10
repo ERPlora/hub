@@ -73,6 +73,20 @@ describe('SecretsBox', () => {
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
   });
 
+  it('a refusal that names no field is said too, and typing does not take it away', async () => {
+    const m = await setup([]);
+    const busy = 'The business is busy. Try again.';
+    m.answerBy({ '/api/flow/secrets': [409, { error: { code: 'base.hub_busy', message: busy } }] });
+    await ionValue(m.find('flow-secrets-name').element, 'STRIPE_KEY', 'ionInput');
+    await ionValue(m.find('flow-secrets-value').element, 'sk_live_1', 'ionInput');
+    await click(m.find('flow-secrets-save').element);
+    await settle();
+    expect(m.find('flow-secrets-problem').text()).toBe(busy);
+    m.find('flow-secrets-name').element.dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(m.find('flow-secrets-name').element, 'OTHER_KEY', 'ionInput');
+    expect(m.find('flow-secrets-problem').text()).toBe(busy);
+  });
+
   it('a name or a value missing is said until both are typed', async () => {
     const m = await setup([]);
     const typed = async (field: string, value: string) => {

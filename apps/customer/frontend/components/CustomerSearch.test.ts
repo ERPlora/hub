@@ -307,6 +307,19 @@ describe('CustomerSearch: «+ New customer» (F18)', () => {
     expect([s.el('customer-search-quick-phone')!.errorText || '', s.el('customer-search-quick-name')!.errorText]).toEqual(['', 'Too long.']);
   });
 
+  it('a refusal that names no field is said above the quick add, and typing does not take it away', async () => {
+    const s = await setup(null, undefined, true);
+    await s.quickAdd('600 000 103');
+    s.net.onApi((call) => (sent(call).path.endsWith('/by_phone') ? json({ rows: [] }) : refusal(409, 'base.hub_busy', 'The business is busy. Try again.')));
+    await s.click('customer-search-quick-submit');
+    const said = () => [s.el('customer-search-quick-error')?.textContent?.trim() ?? null, s.el('customer-search-quick-phone')!.errorText || ''];
+    expect(said()).toEqual(['The business is busy. Try again.', '']);
+
+    s.el('customer-search-quick-phone')!.dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('customer-search-quick-phone', '600 000 104');
+    expect(said()).toEqual(['The business is busy. Try again.', '']);
+  });
+
   it('whoever does not see the customers\' contact details is never told who has that phone: the card is created (F18)', async () => {
     const s = await setup(null, WITHOUT_CONTACT, true);
     await s.results([]);

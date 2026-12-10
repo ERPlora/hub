@@ -102,6 +102,19 @@ describe('CourseForm', () => {
     expect(s.field('name').value).toBe('Mains');
   });
 
+  it('a refusal that names no field is said in the form, and typing does not take it away', async () => {
+    const s = await setup();
+    const busy = 'The business is busy. Try again.';
+    s.answer(409, { error: { code: 'base.hub_busy', message: busy } });
+    await ionValue(s.field('name'), 'Mains', 'ionInput');
+    await click(s.field('save'));
+    const said = () => [s.inDoc('combo-course-form-error')?.textContent?.trim() ?? null, s.field('name').errorText || ''];
+    expect(said()).toEqual([busy, '']);
+    s.field('name').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.field('name'), 'Desserts', 'ionInput');
+    expect(said()).toEqual([busy, '']);
+  });
+
   it('the server’s reason under a field goes as soon as that field changes, and the other keeps its own (COMBO-F05)', async () => {
     const s = await setup();
     const words = 'Enter a whole number.';
