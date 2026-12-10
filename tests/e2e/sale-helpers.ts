@@ -482,6 +482,8 @@ export function cleanSales(): void {
       `delete from cash_register_movement where sale_id in (select id from e2e_sales)
         or sale_payment_id in (select id from sale_salepayment where sale_id in (select id from e2e_sales))
         or refund_payment_id in (select id from sale_refundpayment where refund_id in (select id from sale_refund where sale_id in (select id from e2e_sales)))`,
+      // Their tips: a tip keeps its sale.
+      'delete from tip_tip where sale_id in (select id from e2e_sales)',
       'delete from sale_refundline where refund_id in (select id from sale_refund where sale_id in (select id from e2e_sales))',
       'delete from sale_refundpayment where refund_id in (select id from sale_refund where sale_id in (select id from e2e_sales))',
       'delete from sale_refund where sale_id in (select id from e2e_sales)',
