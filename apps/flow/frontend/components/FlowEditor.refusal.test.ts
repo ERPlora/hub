@@ -53,7 +53,7 @@ describe('FlowEditor: a refused save', () => {
     const reason = () => m.wrapper.find('.flow-value__error');
     expect(reason().text()).toBe(REASON);
 
-    reason().element.parentElement?.querySelector('input')?.dispatchEvent(new Event('input', { bubbles: true }));
+    m.find('flow-http-url-s1-text-0').element.dispatchEvent(new Event('input', { bubbles: true }));
     await settle();
     expect(reason().exists()).toBe(false);
   });
