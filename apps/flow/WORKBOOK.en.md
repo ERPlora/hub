@@ -439,7 +439,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:bcd7a2565efc -->
+<!-- from WORKBOOK.md sha256:d2c7b165422c -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -492,7 +492,8 @@ Steps:
    What "Ask someone first" or "Ask the
    assistant" leaves has the step's number and kind in front ("10. Ask the assistant › Text"), never its question or
    what it is asked, also in an "Only continue if…", in a step's "Only if:" and in the assistant's card. A chosen piece
-   of data shows as a pill; the rest of the value is text. In what a person reads
+   of data shows as a pill; the rest of the value is text, which reads whole over the lines it needs, without
+   entering the field. In what a person reads
    —the question of "Ask someone first" and the message to a customer— each piece of
    data comes out in words, in the language of whoever saved the automation: a yes or a no as "Yes" or
    "No", a value of one of the notice's lists by its name ("Invoice", "Card"), a date and a time as they are written in that language and at the business's time ("Nov 2, 2026,

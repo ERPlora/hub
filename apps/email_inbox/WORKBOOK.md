@@ -110,7 +110,7 @@ las cuentas a las que tiene acceso. En escritorio y tableta, dos columnas:
   nombre de su ficha de Clientes, el nombre del remitente o su dirección), el **asunto** con el principio del texto, la
   **cuenta** (solo en «Todas»), **Asignada a**, el **estado** (Abierta, Pendiente, Cerrada), si hay algo **sin leer**
   o **adjuntos** y la hora del **último correo** (hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio).
-  Buscador «Buscar contacto, asunto o texto…»; **Filtros**, junto al buscador (en el móvil, en una hoja sobre la
+  Buscador «Buscar contacto o texto…»; **Filtros**, junto al buscador (en el móvil, en una hoja sobre la
   lista), con **Estado**, **Asignada a** (A mí, Sin asignar, una persona), **Sin leer**, **Cliente**, **Esperan
   respuesta** y **Recibidas desde** (un día), y **Aplicar**; el orden, **Más recientes primero** o **Más antiguas primero**; 50 por página. Tocar la
   fila (o **Abrir**) abre la conversación.
