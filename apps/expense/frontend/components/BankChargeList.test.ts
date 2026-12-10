@@ -1,11 +1,14 @@
-import { DataTable } from '@erplora/ui/components';
+import { DataTable, StatCard } from '@erplora/ui/components';
 import { columnHeaders, offeredRowActions, pressRowAction } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
-import type { Component } from 'vue';
+import { type Component, h } from 'vue';
+import type { RouteLocationRaw } from 'vue-router';
 
 import { BANK_OWNER, flush, memoryRouter, mountExpense, OWNER } from '../__tests__/mount-expense';
+import { readExpensePeriod } from '../lib/expensePeriod';
 import type { BankCharge } from '../operations/bank';
 import BankChargeList from './BankChargeList.vue';
+import BankChargesCard from './BankChargesCard.vue';
 
 function charge(fields: Partial<BankCharge> = {}): BankCharge {
   return {
@@ -128,6 +131,19 @@ describe('BankChargeList', () => {
     const reloaded = await setup(s.router.currentRoute.value.fullPath);
     expect(reloaded.params('expense.charge.list')).toEqual([{ search: 'amable', sort: 'date', dir: 'desc', limit: 50, offset: 0 }]);
     expect(reloaded.filters()).toEqual({});
+  });
+
+  it('opened from the Dashboard’s card, remembers on a reload that «No invoice» was taken away', async () => {
+    const dashboard = await mountExpense({ render: () => h(BankChargesCard, { period: readExpensePeriod('2026-10') }) }, { session: BANK_OWNER });
+    await dashboard.live();
+    await dashboard.result('expense.charge.summary', { statements: 1, missing: 3, missing_amount: 17689, difference: 0 });
+    const dates = { date_from: '2026-10-01', date_to: '2026-10-31' };
+    const s = await setup(memoryRouter().resolve(dashboard.wrapper.getComponent(StatCard).props('to') as RouteLocationRaw).fullPath);
+    expect(s.filters()).toEqual({ status: 'missing', ...dates });
+    s.table().vm.$emit('filtersChange', dates);
+    await flush();
+    const reloaded = await setup(s.router.currentRoute.value.fullPath);
+    expect(reloaded.filters()).toEqual(dates);
   });
 
   it('stays on the page the person moved to, and comes back to it on a reload', async () => {

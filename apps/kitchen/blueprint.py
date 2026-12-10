@@ -3,6 +3,7 @@
 creates. The tickets, the day's numbers and the kitchen's history never travel."""
 
 from collections import defaultdict
+from collections.abc import Callable
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -33,10 +34,24 @@ def _route(ctx: OperationContext, loaded: Loaded, row: dict, pk: str) -> None:
             attempt(ctx, loaded, f"{station} · {name}", "kitchen.routing.set", station_id=pk, **{kind: name})
 
 
+def _station_build(ctx: OperationContext) -> Callable[[dict], dict]:
+    """A station as it is loaded: on the printer it had while the business has that printer, else on the printer of
+    its function. Printers never travel: they are the place's own."""
+    offered = {name.casefold() for name in call(ctx, "kitchen.station.printers").names}
+
+    def build(row: dict) -> dict:
+        station = given(row, STATION_FIELDS)
+        if str(station.get("printer_name", "")).casefold() not in offered:
+            station["printer_name"] = ""
+        return station
+
+    return build
+
+
 def _station_load(ctx: OperationContext, rows: list[dict], loaded: Loaded) -> None:
     existing = {natural_key(row.name) for row in pages(ctx, "kitchen.station.list")}
     create_each(ctx, rows, loaded, name="kitchen.station.create", key=lambda row: natural_key(text_of(row, "name")),
-                existing=existing, build=lambda row: given(row, STATION_FIELDS), label=lambda row: text_of(row, "name"),
+                existing=existing, build=_station_build(ctx), label=lambda row: text_of(row, "name"),
                 after=lambda row, pk: _route(ctx, loaded, row, pk))
 
 

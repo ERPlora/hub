@@ -24,6 +24,7 @@ import { computed, ref, watch } from 'vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import TaskFormModal from '../components/TaskFormModal.vue';
 import TaskSheet from '../components/TaskSheet.vue';
+import { tablePaging } from '../../../../base/frontend/lib/server-page';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
@@ -52,6 +53,7 @@ const me = useLive('staff.member.mine', {});
 const hasRecord = computed(() => !!me.data.value?.member);
 
 const table = useServerTable({ sort: '-created_at' });
+const paging = tablePaging(table);
 const filters = ref<DataTableFilters>({});
 
 /** The table's filters as the query takes them: a due day is a range of one day. */
@@ -273,10 +275,7 @@ const dueLabel = (row: TaskOut): string | undefined => {
       :filters="filters"
       :rows="all.data.value?.rows ?? []"
       :total="all.data.value?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :entity-label="{ one: $t('task.tasks.entity.one'), many: $t('task.tasks.entity.many') }"
       :loading="all.status.value === 'loading'"
       :error="all.status.value === 'error' && !blocked ? $t('task.tasks.loadError') : undefined"
@@ -288,10 +287,6 @@ const dueLabel = (row: TaskOut): string | undefined => {
       :columns="columns"
       route-query
       @filters-change="onFilters"
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @row-click="openSheet"
       @add="formOpen = true"
       @action="onAction"

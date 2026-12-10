@@ -49,3 +49,10 @@ class SettingsPatchIn(Closed):
     label_printer: str | None = Field(
         None, max_length=100, description="The labels' printer by its id or name; null = the first active one."
     )
+
+
+class ChosenPrintersOut(Schema):
+    receipt_printer_id: UUID | None = Field(description="The receipts' printer it would choose; none = not chosen.")
+    kitchen_printer_id: UUID | None = Field(description="The kitchen's printer it would choose; none = not chosen.")
+    bar_printer_id: UUID | None = Field(description="The bar's printer it would choose; none = not chosen.")
+    label_printer_id: UUID | None = Field(description="The labels' printer it would choose; none = not chosen.")

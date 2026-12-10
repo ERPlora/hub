@@ -19,7 +19,7 @@ import { bytesToBase64 } from '../../../../base/frontend/lib/data';
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { useServerPage } from '../../../../base/frontend/lib/server-page';
+import { tablePaging, useServerPage } from '../../../../base/frontend/lib/server-page';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { BankCharge, ChargeSort, ChargeStatus } from '../operations/bank';
 import BankChargeLinkModal from './BankChargeLinkModal.vue';
@@ -47,6 +47,7 @@ const money = useBusinessMoney();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage_bank'));
 const table = useServerPage<ChargeSort>({ sort: 'date', dir: 'desc' });
+const paging = tablePaging(table);
 // It opens on the charges without invoice. The table keeps the search and the filters in the address.
 table.filters.value = { status: 'missing' };
 /** The filters the table applied; a link with `status=all` (the charges of a statement) asks for every state. */
@@ -178,11 +179,7 @@ async function picked(event: Event): Promise<void> {
       searchable
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :max-window="table.max"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :columns="columns"
       :actions="actions"
       :filters="table.filters.value"
@@ -193,10 +190,6 @@ async function picked(event: Event): Promise<void> {
       :search-placeholder="$t('expense.bank.search')"
       :labels="{ loadError: $t('expense.bank.chargesError'), retry: $t('expense.live.retry'), fileDrop: $t('expense.bank.drop'), fileDropHint: $t('expense.bank.formats') }"
       route-query
-      @page-change="table.goToPage"
-      @page-size-change="table.setPageSize"
-      @load-more="table.loadMore"
-      @sort-change="table.setSort"
       @filters-change="setFilters"
       @files-drop="emit('files', $event)"
       @action="act"

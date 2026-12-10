@@ -243,5 +243,5 @@ def allow_idle_wait(seconds: int) -> None:
 
 def close_this_threads_connections() -> None:
     """Close every connection this thread opened, control's included (a pooled one goes back to its pool): what a
-    thread of the worker does when its piece ends (``base.worker.Background``, as ``migrate_hubs``' threads)."""
+    thread of the worker does when its piece ends (``base.worker.Background``)."""
     connections.close_all()
