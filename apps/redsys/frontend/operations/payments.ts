@@ -100,12 +100,23 @@ export interface PaymentOut extends PaymentFields {
   decided_at: string | null;
 }
 
+/** VeriFactu's record of the sale's fiscal document: what its paper prints of it. */
+export interface ReceiptRecordOut {
+  qr_url: string;
+  /** Its QR as an SVG data URI. */
+  qr_svg: string;
+  /** The AEAT's CSV once it accepted the record; empty before. */
+  csv: string;
+}
+
 export interface ReceiptOut {
   id: string;
   /** It prints as «DUPLICATE»: once its receipt came out, never before. */
   duplicate: boolean;
   sale: SaleOut;
   letterhead: LetterheadOut;
+  /** Its QR goes on the paper; none without VeriFactu or before it sealed the document. */
+  record: ReceiptRecordOut | null;
 }
 
 export interface PrintIn extends PaymentRefIn {
