@@ -2,12 +2,13 @@
 SERVICE-F34): ``base/seeds/<vertical>.<language>.json``.
 
 Each row of ``inventory.product`` and ``service.service`` names an image with ``catalog:<folder>/<name>``: the
-restaurant's from ``hospitality/`` (one from ``retail/``, the only honest picture the library has for it), the hair
-salon's from ``beauty_hair/``. The reference must be in the real manifest of ERPlora/blueprints (``img/catalog.json``),
-checked out beside this repo (CI clones it there): without it these tests fail, they never skip. An image is chosen by
-its title and its words, and each one shares a word with what the product is called in the seed's language, or says
-here why not. A product the library has no honest picture of loads without one, and says here why: the library holds
-one drawing per file and never shows one product's drawing under another's name (ERPlora/blueprints).
+restaurant's from ``hospitality/``, the hair salon's from ``beauty_hair/``. The reference must be in the real manifest of
+ERPlora/blueprints (``img/catalog.json``), checked out beside this repo (CI clones it there): without it these tests
+fail, they never skip. An image shows what the product is: one of the names the library gives the drawing (its title or
+a search word, every word of it) is in what the product is called, in Spanish or in English. A product the library has
+no picture of loads without one, and says here why: the library holds one drawing per file and never shows one
+product's drawing under another's name (ERPlora/blueprints), and a near thing (another fish, a shop's carton for a
+juice squeezed at the bar) is another product's drawing.
 """
 
 import json
@@ -25,12 +26,14 @@ WITH_IMAGE = ("inventory.product", "service.service")
 WITHOUT_IMAGE = {
     ("restaurant.es", "ENT-02"): "The library has no patatas bravas, and French fries are another dish.",
     ("restaurant.en", "STA-02"): "The library has no patatas bravas, and French fries are another dish.",
+    ("restaurant.es", "PRI-02"): "The library has no sea bass, nor any grilled fish but sardines on a skewer.",
+    ("restaurant.en", "MAI-02"): "The library has no sea bass, nor any grilled fish but sardines on a skewer.",
+    ("restaurant.es", "BEB-03"): "The library's only orange juice is a shop's carton, not a glass squeezed at the bar.",
+    ("restaurant.en", "DRI-03"): "The library's only orange juice is a shop's carton, not a glass squeezed at the bar.",
 }
-#: Rows whose image shares no word with their name, and why it is still the honest one.
-NO_SHARED_WORD = {
-    ("restaurant.es", "PRI-02"): "The library has no sea bass: a skewer of grilled sardines is its only grilled fish.",
-    ("hair_salon.es", "Peinado"): "This seed's «Peinado» is a blow-dry (en «Blow-dry»), «Secado con cepillo» in the library.",
-}
+#: The library's folder each vertical's template shows: a dish or a drink served at the table is drawn in
+#: ``hospitality/``, never as a shop's pack of ``retail/``.
+FOLDER_OF = {"restaurant": "hospitality", "hair_salon": "beauty_hair"}
 #: Pictures of a third party's product (its brand, label, pack or trade dress, such as the Coca-Cola contour bottle),
 #: which ERPlora/blueprints drops: no seed may point at one, whether the manifest at hand still lists it or not.
 THIRD_PARTY_BRANDS = frozenset(
@@ -90,10 +93,27 @@ def real_library() -> image_catalog.Library:
     return image_catalog._parse((root / image_catalog.MANIFEST).read_bytes())
 
 
-def words(text: str) -> set[str]:
-    return {word[:-1] if len(word) > 3 and word.endswith("s") else word for word in image_catalog.fold(text).split()} - {
-        *image_catalog.STOPWORDS
-    }
+def words(text: str) -> frozenset[str]:
+    """The words of ``text`` as the library matches them: no accents, case, plural «s» or words that say nothing."""
+    return image_catalog._tokens(image_catalog.fold(text))
+
+
+def is_called(name: str, image: image_catalog.CatalogImage, language: str) -> bool:
+    """Whether a product called ``name`` is what ``image`` shows: every word of one of the names the library gives it in
+    ``language`` (its title or a search word) is in ``name``. «Repair shampoo» is a «shampoo»; «Grilled sea bass» is no
+    «grilled sardines», though both are grilled."""
+    said = image.words[language]
+    return any(label and label <= words(name) for label in map(words, (said.title, *said.tags)))
+
+
+def pairs():
+    """Each row with an image beside the same row of the template in the other language, by vertical and dataset."""
+    by_key = seeds()
+    for vertical in sorted({key.split(".")[0] for key in by_key}):
+        for dataset in WITH_IMAGE:
+            rows = [by_key[f"{vertical}.{language}"]["data"].get(dataset, []) for language in image_catalog.LANGUAGES]
+            for row_en, row_es in zip(*rows, strict=True):
+                yield vertical, dataset, {"en": row_en, "es": row_es}
 
 
 def test_no_product_is_left_without_an_image():
@@ -135,37 +155,51 @@ def test_the_brand_check_finds_a_reference_anywhere_in_a_seed():
     assert references(seed) == ["hospitality/coca_cola", "retail/detergente"]
 
 
-def test_the_restaurant_shows_hospitality_and_the_hair_salon_its_hair_folder():
-    folders = {
-        (key.split(".")[0], row["image"].split(":")[1].split("/")[0]) for key, _, row in rows_with_image() if row.get("image")
-    }
+def test_each_template_shows_only_its_verticals_folder():
+    shown = [
+        (key, row_key(dataset, row), row["image"])
+        for key, dataset, row in rows_with_image()
+        if row.get("image") and image_catalog.parse_reference(row["image"])[0] != FOLDER_OF[key.split(".")[0]]
+    ]
 
-    assert folders == {("restaurant", "hospitality"), ("restaurant", "retail"), ("hair_salon", "beauty_hair")}
+    assert shown == [], f"A template shows only its vertical's folder of the library ({FOLDER_OF})."
 
 
-def test_each_image_shows_what_the_product_is_called_in_the_seeds_language():
+def test_a_template_is_the_same_business_in_spanish_and_in_english():
+    different = [
+        (vertical, dataset, rows["en"]["name"], rows["es"]["name"])
+        for vertical, dataset, rows in pairs()
+        if rows["en"].get("image", "") != rows["es"].get("image", "")
+    ]
+
+    assert different == []
+
+
+def test_each_image_is_what_the_product_is_called_in_spanish_or_in_english():
     library = real_library()
     unexplained = []
-    for key, dataset, row in rows_with_image():
-        if not row.get("image"):
+    for vertical, _, rows in pairs():
+        reference = rows["es"].get("image")
+        if not reference:
             continue
-        image = library.get(*image_catalog.parse_reference(row["image"]))
-        language = key.split(".")[1]
-        said = words(image.title_in(language)) | {
-            word for tag in image.words[language].tags for word in words(tag)
-        }
-        if not words(row["name"]) & said and (key, row_key(dataset, row)) not in NO_SHARED_WORD:
-            unexplained.append((key, row["name"], row["image"], image.title_in(language)))
+        image = library.get(*image_catalog.parse_reference(reference))
+        if not any(is_called(rows[language]["name"], image, language) for language in image_catalog.LANGUAGES):
+            unexplained.append((vertical, rows["es"]["name"], rows["en"]["name"], reference))
 
-    assert unexplained == []
+    assert unexplained == [], "These products show another thing's drawing: pick the drawing of what they are, or none."
 
 
-def test_every_exception_is_still_needed():
-    library = real_library()
-    rows = {(key, row_key(dataset, row)): (row, key.split(".")[1]) for key, dataset, row in rows_with_image()}
+@pytest.mark.parametrize(
+    ("name", "reference", "language", "called"),
+    [
+        ("Repair shampoo", "beauty_hair/champu_profesional", "en", True),
+        ("Corte infantil", "beauty_hair/corte_nino", "es", True),
+        ("Lubina a la plancha", "hospitality/espeto_sardinas", "es", False),
+        ("Grilled sea bass", "hospitality/espeto_sardinas", "en", False),
+        ("Lubina a la plancha", "hospitality/gambas_plancha", "es", False),
+    ],
+)
+def test_a_product_is_called_what_its_image_shows_by_a_whole_name_of_it(name, reference, language, called):
+    image = real_library().get(*reference.split("/"))
 
-    for exception in NO_SHARED_WORD:
-        row, language = rows[exception]
-        image = library.get(*image_catalog.parse_reference(row["image"]))
-        said = words(image.title_in(language)) | {word for tag in image.words[language].tags for word in words(tag)}
-        assert not words(row["name"]) & said, exception
+    assert is_called(name, image, language) is called
