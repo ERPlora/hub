@@ -1265,7 +1265,8 @@ Pasos:
      el Hub nunca carga (personas, PIN, datos fiscales) sale en «Nunca se carga aquí». Ninguna plantilla del
      catálogo trae VeriFactu, tampoco en España: no sale en la revisión y la carga no la activa, porque ata el negocio
      a la AEAT y la activa el dueño desde Apps.
-  3. Desmarca las apps que no quiera y pulsa «Importar» («Importando…»), o «Elegir otro» para volver.
+  3. Desmarca las apps que no quiera y pulsa «Importar», o «Elegir otro» para volver. Mientras importa, el botón dice
+     «Importando…» con una rueda y otro toque no lo vuelve a cargar.
   4. Al terminar sale el informe. Lo que ya había en el negocio se queda como estaba: no se
      duplica ni se sobrescribe. Si una app de la plantilla aún se está preparando, lo suyo entra solo en
      cuanto queda lista, sin volver ni pulsar nada.
@@ -1326,9 +1327,9 @@ Pasos:
      es el informe de tu última importación de Restaurante (24 nov 2026, 10:30). No todo entró.» o, si aún espera a una
      app que se está preparando, con «Aún se está cargando…» y sin «Reintentar lo que falta», que no hace falta. Cuando
      entra, ese mismo informe dice «Todo ha entrado.», sin saltar al catálogo.
-  2. Si vino de una plantilla, pulsa «Reintentar lo que falta» («Reintentando…»): se vuelve a cargar la misma
-     versión de la plantilla y solo entra lo que faltaba; lo que ya entró no se toca ni se duplica. Sale el
-     informe nuevo.
+  2. Si vino de una plantilla, pulsa «Reintentar lo que falta»: mientras dice «Reintentando…» con una rueda, otro toque
+     no lo vuelve a mandar. Se vuelve a cargar la misma versión de la plantilla y solo entra lo que faltaba; lo que ya
+     entró no se toca ni se duplica. Sale el informe nuevo.
   3. Si vino de un fichero subido a mano, el botón sale apagado con «Esta importación vino de un archivo
      subido a mano, así que no se puede reintentar sola. Vuelve a subir el archivo y elige solo lo que
      falló.»; si esa versión de la plantilla ya no está, con «La versión de la plantilla que usó esta

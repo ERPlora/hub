@@ -334,7 +334,8 @@ Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, asistente
 Pantalla: Automatizaciones
 Pasos:
-1. En la fila, pulsa **Hacer una copia**.
+1. En la fila, pulsa **Hacer una copia**. Mientras se copia, el botón espera con una rueda y otro toque no hace
+   otra copia.
 2. Sale «Copia de …» (o «Copia de … (2)») en la lista, en pausa, y el aviso «Copiada, y la copia está en
    pausa. No lleva ninguno de los permisos de la original: concédele lo que necesite antes de
    encenderla.».
@@ -879,7 +880,8 @@ Pasos:
 1. Abre un paso de **Llamar a otro sistema**. Debajo está **Secretos**, las claves y contraseñas de otros
    sistemas, que se insertan por su nombre: una vez guardado, nadie puede volver a leer un valor, ni siquiera tú.
 2. Escribe un **Nombre** (en mayúsculas, como «STRIPE_KEY») y su **Valor**, que se escribe tapado, y pulsa
-   **Guardar secreto**. Sale «STRIPE_KEY guardado. Su valor ya no se puede mostrar.» y los dos campos se
+   **Guardar secreto** (o Intro). Mientras se guarda, el botón espera con una rueda y otro toque u otro Intro no lo
+   vuelve a mandar. Sale «STRIPE_KEY guardado. Su valor ya no se puede mostrar.» y los dos campos se
    vacían. Guardar otra vez el mismo nombre cambia su valor.
 3. La lista enseña solo los nombres. Para usar uno, en un valor del paso pulsa **Insertar un dato** y elige
    «Secreto «STRIPE_KEY»» en **Secretos**.

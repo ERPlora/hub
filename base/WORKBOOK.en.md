@@ -1317,7 +1317,7 @@ damaged, a newer version of ERPlora made it or it is larger than 20 MB) and it s
 Involved: BASE-F31
 
 ### BASE-F31 Review and load what the file brings
-<!-- from WORKBOOK.md sha256:3188f27a81a3 -->
+<!-- from WORKBOOK.md sha256:226b5089a87e -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1334,7 +1334,8 @@ Steps:
      PINs, fiscal data) shows in "Never loaded here". No template of the catalogue brings VeriFactu, in Spain
      either: it is not in the review and the load does not turn it on, because it binds the business to the AEAT
      and the owner turns it on from Apps.
-  3. Untick the apps not wanted and tap "Import" ("Importing…"), or "Choose another" to go back.
+  3. Untick the apps not wanted and tap "Import", or "Choose another" to go back. While it imports, the button says
+     "Importing…" with a spinner and another tap does not load it again.
   4. When it ends, the report shows. What the business already had stays as it was: nothing is
      duplicated nor overwritten. If an app of the template is still being set up, its part comes in by
      itself as soon as it is ready, with no coming back and nothing to tap.
@@ -1387,7 +1388,7 @@ wrong loading this part; nothing else was affected.", with "Retry what is missin
 Involved: BASE-F21, BASE-F22, BASE-F33, BASE-F34
 
 ### BASE-F33 Come back to the report of an import that did not go in whole and retry
-<!-- from WORKBOOK.md sha256:a5f23a33733e -->
+<!-- from WORKBOOK.md sha256:8f2a486ea34f -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1396,9 +1397,9 @@ Steps:
      is the report of your last import of Restaurant (Nov 24, 2026, 10:30 AM). Not everything went in." or, if it still
      waits for an app being set up, with "Still loading…" and without "Retry what is missing", which is not needed. When
      it comes in, that same report says "Everything went in.", with no jump to the catalogue.
-  2. If it came from a template, tap "Retry what is missing" ("Retrying…"): the same version of the template
-     is loaded again and only what was missing goes in; what already went in is neither touched nor
-     duplicated. The new report shows.
+  2. If it came from a template, tap "Retry what is missing": while it says "Retrying…" with a spinner, another tap
+     does not send it again. The same version of the template is loaded again and only what was missing goes in; what
+     already went in is neither touched nor duplicated. The new report shows.
   3. If it came from a file uploaded by hand, the button shows off with "This import came from a file
      uploaded by hand, so it cannot be retried by itself. Upload the file again and choose only what
      failed."; if that version of the template is gone, with "The version of the template this import used

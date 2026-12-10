@@ -3,7 +3,7 @@
 // off or that this hub does not have, and personal data in a template, say they stay out. «Import» emits the ticked
 // apps in the file's order; the page imports them and passes back `pending` and the reason it failed.
 import { InlineFeedback } from '@erplora/ui/components';
-import { IonButton, IonCheckbox } from '@ionic/vue';
+import { IonButton, IonCheckbox, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../../lib/i18n';
@@ -174,6 +174,12 @@ function appNote(status: string): string {
         :disabled="pending || !chosen.length"
         @click="emit('import', chosen)"
       >
+        <ion-spinner
+          v-if="pending"
+          slot="start"
+          name="crescent"
+          aria-hidden="true"
+        />
         {{ pending ? t('base.data.review.importing') : t('base.data.review.import') }}
       </ion-button>
       <ion-button

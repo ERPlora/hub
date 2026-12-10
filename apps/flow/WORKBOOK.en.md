@@ -332,12 +332,13 @@ this business"; a card that cannot be used here does not open.
 Involved: FLOW-F04, FLOW-F20
 
 ### FLOW-F06 Make a copy
-<!-- from WORKBOOK.md sha256:e8ff2e18925c -->
+<!-- from WORKBOOK.md sha256:bb83a809160a -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
 Steps:
-1. In the row, press **Make a copy**.
+1. In the row, press **Make a copy**. While it is being copied, the button waits with a spinner and another tap
+   does not make another copy.
 2. "Copy of …" (or "Copy of … (2)") appears in the list, paused, and the notice "Copied, and the copy is
    paused. It has none of the original's permissions: allow what it needs before turning it on.".
 In: the automation being copied (by voice, by its name; the assistant's card names it "Automation: …", by
@@ -884,7 +885,7 @@ read…", and that run is not resumed: the step has to be corrected.
 Involved: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F26 Keep secrets that cannot be read again
-<!-- from WORKBOOK.md sha256:1df20851de76 -->
+<!-- from WORKBOOK.md sha256:a413d38ba50c -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -892,7 +893,8 @@ Steps:
 1. Open a **Call another system** step. Below it is **Secrets**, the keys and passwords of other systems,
    inserted by name: once saved, nobody can read a value again, not even you.
 2. Write a **Name** (in capitals, like "STRIPE_KEY") and its **Value**, which is typed hidden, and press
-   **Save secret**. "STRIPE_KEY saved. Its value can no longer be shown." appears and both fields are
+   **Save secret** (or Enter). While it is being saved, the button waits with a spinner and another tap or Enter does
+   not send it again. "STRIPE_KEY saved. Its value can no longer be shown." appears and both fields are
    emptied. Saving the same name again changes its value.
 3. The list shows only the names. To use one, in a value of the step press **Insert data** and choose
    "Secret "STRIPE_KEY"" in **Secrets**.
