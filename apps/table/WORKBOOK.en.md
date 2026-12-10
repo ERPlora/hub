@@ -124,7 +124,7 @@ The colour of each table says how it is:
 - **Grey stripes**, Blocked: it is out of service and cannot be seated.
 
 #### Details
-<!-- from WORKBOOK.md sha256:4349fbe60e44 -->
+<!-- from WORKBOOK.md sha256:0d59f69154cf -->
 Menu **Tables → Floor plan**. At the top are the strip of zones (it slides sideways on the phone and
 fades at an edge with more zones behind it), the **Service / Edit plan** switch (only for whoever can draw
 the plan) and, in "Edit plan", a "+" ("Add zone or table") and a pencil ("Edit zone"). Each tab has a dot
@@ -135,7 +135,7 @@ On tablet and desktop, "Service" frames the zone's tables, from the first to the
 from the corner of the plan, and adjusts their place and size by itself to show them all without scrolling,
 with the tablet in landscape and in portrait. If, with the label under each table, they do not fit at a size
 that can be read (a zone of many rows on a landscape tablet), the tables turn compact: without the label
-under them, with their number and, on one large enough to read it, the line inside; colour, seats and the
+under them, with their number and, while it can be read at the plan's size, the line inside; colour, seats and the
 time arc still say their status, and their window says the rest when tapped. A table is never painted
 smaller than a finger. "Edit plan" shows the plan from its corner, so a table can be placed anywhere, and
 always with the labels at a size that can be read. If it still does not fit, the plan scrolls within its frame, sideways and up and down, with a fade at every edge that has tables behind it; the background can be dragged with the mouse
@@ -499,7 +499,7 @@ notice that belongs to no field stays until it is saved again.
 Involved: TABLE-F10, TABLE-F22
 
 ### TABLE-F09 See how the room is
-<!-- from WORKBOOK.md sha256:09cecae34a72 -->
+<!-- from WORKBOOK.md sha256:3282cc086178 -->
 Status: done
 Actor: manager, employee
 Screen: Floor plan
@@ -513,7 +513,8 @@ Steps:
    not fit without painting a table smaller than a finger scrolls. On a narrow screen (a phone, or a tablet
    with the assistant's panel open), "Service" shows them in two-column cards. Each table says its status
    with shape, seats and colour and, while it fits at a size that can be read, in writing with an icon:
-   Available, Occupied, Reserved or Blocked.
+   Available, Occupied, Reserved or Blocked. The number and the status read at the same size on every table,
+   also on a wide, a tall or a large one, and always inside their own: they only shrink where they do not fit.
 3. An occupied table shows the time ("0:35") and guests ("3/4 pax"); a compact one, the time arc and, if it
    fits, the time. The time moves forward by itself and past the warnings in Settings only the time and its
    arc change colour. A table with a booking today says
