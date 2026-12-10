@@ -63,7 +63,9 @@ describe('PaymentPrintJob', () => {
       RECEIPT.record,
     ]);
     expect(paper.find('[data-testid=sale-receipt-qr] img').attributes('src')).toBe(RECEIPT.record?.qr_svg);
-    expect(printPaper).toHaveBeenCalledWith(paper.element.parentElement, { title: RECEIPT.sale.number });
+    // The paper itself goes to the device, never the hidden box that keeps it out of sight: a copy of that box prints blank.
+    expect(printPaper).toHaveBeenCalledWith(paper.element, { title: RECEIPT.sale.number });
+    expect(paper.element.hasAttribute('hidden')).toBe(false);
     expect(toastError).not.toHaveBeenCalled();
     expect(s.wrapper.emitted('done')).toHaveLength(1);
   });
