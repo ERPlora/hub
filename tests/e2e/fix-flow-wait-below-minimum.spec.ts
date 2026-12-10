@@ -9,6 +9,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 
 import { capture } from './captures';
 import { api } from './hub-api';
+import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { deleteFlowsNamed, expectInWords, manualFlow } from './flow-helpers';
@@ -78,6 +79,7 @@ for (const viewport of VIEWPORTS) {
       await expectInWords(page, context);
       await noHorizontalScroll(page, viewport.label);
       await capture(page, `${KEY}-wait-${viewport.label}`);
+      await saveSessionForTheSweep(context);
     });
   });
 }
