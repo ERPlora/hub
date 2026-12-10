@@ -8,16 +8,33 @@ const MONEY = { currency: 'EUR', decimals: 2 };
 describe('expense drafts', () => {
   it('reads server cents as editable localized amounts', () => {
     const draft = draftOf(expenseDetail({ withholding_amount: 500, withholding_rate: '5.00' }), 'es', MONEY);
-    expect(draft.vat_breakdown[0]).toEqual({ base: '100,00', rate: '21.00', tax: '21,00' });
+    expect(draft.vat_breakdown[0]).toEqual({ base: '100,00', rate: '21', tax: '21,00' });
     expect(draft.total).toBe('121,00');
     expect(draft.withholding_amount).toBe('5,00');
+    expect(draft.withholding_rate).toBe('5');
+  });
+
+  it('writes a stored rate as a person types it in the page language, never with the point of English', () => {
+    const detail = expenseDetail({ vat_breakdown: [{ base: 10000, rate: '5.20', tax: 520 }], withholding_rate: '7.50' });
+    const es = draftOf(detail, 'es', MONEY);
+    expect([es.vat_breakdown[0].rate, es.withholding_rate]).toEqual(['5,2', '7,5']);
+    const en = draftOf(detail, 'en', MONEY);
+    expect([en.vat_breakdown[0].rate, en.withholding_rate]).toEqual(['5.2', '7.5']);
+    expect(draftOf(expenseDetail({ withholding_rate: null }), 'es', MONEY).withholding_rate).toBe('');
+  });
+
+  it('sends a rate and a withholding typed with a comma as the server reads them («5,2» is 5.2, never 52)', () => {
+    const draft = draftOf(expenseDetail({ vat_breakdown: [] }), 'es', MONEY);
+    draft.vat_breakdown = [{ base: '100', rate: '5,2', tax: '' }];
+    draft.withholding_rate = '7,5';
+    expect(inputOf(draft, MONEY)).toMatchObject({ vat_breakdown: [{ base: 10000, rate: '5.2', tax: 520 }], withholding_rate: '7.5' });
   });
 
   it('writes cents and nullable fields in the existing update shape', () => {
     const input = inputOf(draftOf(expenseDetail(), 'en', MONEY));
     expect(input).toMatchObject({
       id: 'e1', kind: 'invoice', supplier_name: 'Iberdrola', supplier_tax_id: 'A95758389', number: 'F-2026-12',
-      issue_date: '2026-12-03', vat_breakdown: [{ base: 10000, rate: '21.00', tax: 2100 }], total: 12100,
+      issue_date: '2026-12-03', vat_breakdown: [{ base: 10000, rate: '21', tax: 2100 }], total: 12100,
       category: 'supplies', paid: false, due_date: '2026-12-20',
     });
   });

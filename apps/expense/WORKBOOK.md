@@ -288,7 +288,9 @@ Pasos:
 1. En **Gastos**, toca un gasto «Por revisar»: se abre con el documento junto al formulario. Tras subir
    un solo documento se abre sola (EXPENSE-F01), y el formulario se rellena en cuanto termina la lectura.
 2. Comprueba lo propuesto contra el documento y corrige lo que haga falta. En una línea de IVA, el IVA
-   se calcula solo con la base y el tipo (al 0 %, 0) mientras no se escriba a mano.
+   se calcula solo con la base y el tipo (al 0 %, 0) mientras no se escriba a mano. El tipo de IVA y el
+   % de retención se escriben con coma o con punto («5,2» es el 5,2 %) y se enseñan como el resto de
+   cifras del idioma («21», «5,2»).
 3. Pulsa «Confirmar». El gasto recibe su número de registro, el siguiente del año, y cuenta desde ese
    momento en el balance.
 4. Si el proveedor no tenía ficha (por su NIF; un tique sin NIF, por su nombre), se da de alta.

@@ -1,4 +1,4 @@
-import { type Money, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { decimalFieldText, type Money, moneyFieldText, parseMoney, serverDecimal } from '@erplora/ui/components';
 
 import { rateOf, taxAt } from '../../../invoice/frontend/lib/sheetFigures';
 import type { ExpenseCategory, ExpenseDetail, ExpenseKind, ExpensePatchInput } from '../operations/expense';
@@ -34,8 +34,8 @@ export function draftOf(expense: ExpenseDetail, locale: string, money?: Money): 
     supplier_tax_id: expense.supplier_tax_id,
     number: expense.number,
     issue_date: expense.issue_date ?? '',
-    vat_breakdown: expense.vat_breakdown.map((line) => ({ base: amount(line.base), rate: line.rate, tax: amount(line.tax) })),
-    withholding_rate: expense.withholding_rate ?? '',
+    vat_breakdown: expense.vat_breakdown.map((line) => ({ base: amount(line.base), rate: decimalFieldText(line.rate, locale), tax: amount(line.tax) })),
+    withholding_rate: decimalFieldText(expense.withholding_rate, locale),
     withholding_amount: amount(expense.withholding_amount),
     total: amount(expense.total),
     category: expense.category,
@@ -77,8 +77,8 @@ export function inputOf(draft: ExpenseDraft, money?: Money): ExpensePatchInput {
     supplier_tax_id: draft.supplier_tax_id,
     number: draft.number,
     issue_date: draft.issue_date || null,
-    vat_breakdown: draft.vat_breakdown.map((line) => ({ base: cents(line.base, money), rate: line.rate, tax: lineTax(line, money) })),
-    withholding_rate: draft.withholding_rate || null,
+    vat_breakdown: draft.vat_breakdown.map((line) => ({ base: cents(line.base, money), rate: serverDecimal(line.rate) ?? '', tax: lineTax(line, money) })),
+    withholding_rate: serverDecimal(draft.withholding_rate),
     withholding_amount: cents(draft.withholding_amount, money),
     total: cents(draft.total, money),
     category: draft.category || null,

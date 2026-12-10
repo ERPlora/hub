@@ -12,7 +12,7 @@
 // symbol, and Save waits in grey (the rate is read in its money; hub#921); if that read fails, the dialog says so with «Retry»
 // (hub#938). If it answers with the dialog open, the rate
 // as loaded is rewritten in its decimals and what was typed is read in it when saving.
-import { Combo, type ComboOption, DateField, FormModal, InlineFeedback } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, DecimalInput, FormModal, InlineFeedback } from '@erplora/ui/components';
 import { ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption, IonText, IonTextarea, IonToggle } from '@ionic/vue';
@@ -469,23 +469,14 @@ async function save(): Promise<void> {
               {{ symbol }}
             </ion-text>
           </ion-input>
-          <ion-input
-            data-testid="staff-member-form-commission_rate"
+          <DecimalInput
+            testid="staff-member-form-commission_rate"
             name="commission_rate"
             data-field
-            type="number"
-            inputmode="decimal"
-            min="0"
-            max="100"
-            step="0.01"
-            :value="form.commission_rate"
+            :model-value="form.commission_rate"
             :label="$t('staff.members.form.commission')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.commission_rate"
-            :class="invalid(fieldErrors.commission_rate)"
-            @ion-input="set('commission_rate', text($event.detail.value))"
+            @update:model-value="set('commission_rate', $event)"
           />
           <ion-textarea
             data-testid="staff-member-form-notes"

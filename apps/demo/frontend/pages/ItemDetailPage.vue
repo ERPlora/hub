@@ -4,7 +4,7 @@
 // at once (faded) on this screen and the list, and the SDK undoes it if the server refuses (409 on
 // a done item). The server always wins: its next result replaces every provisional line. «Edit»
 // opens the item's form as its own page. The item is at its own address, which «Copy link» copies.
-import { CopyLinkButton, InlineFeedback, useFormRefusal } from '@erplora/ui/components';
+import { CopyLinkButton, DecimalInput, InlineFeedback, serverDecimal, useFormRefusal } from '@erplora/ui/components';
 import { fieldErrors, type InputOf, type OutputOf, useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonAlert, IonBadge, IonButton, IonChip, IonInput, IonSpinner, IonTextarea } from '@ionic/vue';
@@ -111,10 +111,10 @@ const addLine = useCommand('demo.item.add_line', {
 /** A field's reason goes as soon as that field changes; the other keeps its own until the next line. */
 const { fieldErrors: lineErrors } = useFormRefusal(useTemplateRef('lineForm'), addLine.error);
 const lineText = ref('');
-const lineQty = ref<string | number>('1');
+const lineQty = ref('1');
 
 async function submitLine(): Promise<void> {
-  const input: LineIn = { id: props.id, text: lineText.value, qty: lineQty.value, client_line_id: crypto.randomUUID() };
+  const input: LineIn = { id: props.id, text: lineText.value, qty: serverDecimal(lineQty.value) ?? '', client_line_id: crypto.randomUUID() };
   lineText.value = '';
   // Back to the field to retry, unless something new was typed meanwhile.
   if (!(await attempt(() => addLine.run(input))) && lineText.value === '') lineText.value = input.text;
@@ -256,19 +256,12 @@ async function onDeleteDismissed(event: CustomEvent<{ role?: string }>): Promise
           :error-text="lineErrors.text"
           :class="{ 'ion-invalid': !!lineErrors.text, 'ion-touched': !!lineErrors.text }"
         />
-        <ion-input
+        <DecimalInput
           v-model="lineQty"
-          data-testid="demo-line-input-qty"
+          testid="demo-line-input-qty"
           name="qty"
-          type="number"
-          inputmode="decimal"
-          step="any"
           :label="$t('demo.detail.lineQty')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :error-text="lineErrors.qty"
-          :class="{ 'ion-invalid': !!lineErrors.qty, 'ion-touched': !!lineErrors.qty }"
         />
         <ion-button
           type="submit"

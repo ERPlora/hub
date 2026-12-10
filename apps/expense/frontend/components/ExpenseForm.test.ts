@@ -48,6 +48,15 @@ describe('ExpenseForm', () => {
     expect(s.wrapper.findAllComponents({ name: 'IonInput' }).some((input) => input.props('label') === '% retención')).toBe(true);
   });
 
+  it('takes the withholding % in a text field with the decimal keyboard, as typed with a comma', async () => {
+    const s = await setup({}, {}, 'es');
+    const rate = s.wrapper.get('[data-testid="expense-form-withholding-rate"]');
+    expect([(rate.element as HTMLElement & { type?: string }).type, (rate.element as HTMLElement & { inputmode?: string }).inputmode]).toEqual(['text', 'decimal']);
+    type(rate, '7,5');
+    await flush();
+    expect(latestDraft(s)).toMatchObject({ withholding_rate: '7,5' });
+  });
+
   it('adds and removes VAT lines', async () => {
     const s = await setup();
     await s.wrapper.get('[data-testid="expense-vat-add"]').trigger('click');

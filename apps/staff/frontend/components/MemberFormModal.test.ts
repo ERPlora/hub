@@ -145,6 +145,17 @@ describe('MemberFormModal: New (STAFF-F01)', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
+  it('takes the commission in a text field with the decimal keyboard: «7,5» typed in Spanish is 7.5 %, never 75 %', async () => {
+    const s = await setup(null, { locale: 'es' });
+    const commission = s.field('commission_rate') as Control & { type?: string; inputmode?: string };
+    expect([commission.type, commission.inputmode]).toEqual(['text', 'decimal']);
+    await ionValue(s.field('first_name'), 'Bea', 'ionInput');
+    await ionValue(s.field('last_name'), 'Ruiz', 'ionInput');
+    await ionValue(commission, '7,5', 'ionInput');
+    await click(s.save());
+    expect(s.posts()[0].body).toMatchObject({ commission_rate: '7.5' });
+  });
+
   it('a 422 goes under its field, the dialog stays open with what was typed', async () => {
     const s = await setup(null, {
       routes: {
