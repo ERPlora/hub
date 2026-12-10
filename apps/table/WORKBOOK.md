@@ -926,7 +926,8 @@ Pasos:
    desde la copia aparte, lo vuelve a decir al momento, también en el plano y la sala que estén abiertos.
 Entra: la ficha, de Clientes.
 Sale: el enlace cuenta ↔ cliente, que guarda Clientes (avisa: `customer.order.linked`).
-Si falla: el motivo de Clientes; la mesa se sienta igual.
+Si falla: el motivo de Clientes; la mesa se sienta igual. Por el asistente, un cliente que no existe o que casa
+con varios no saca la tarjeta: el asistente pregunta cuál.
 Implicados: CUSTOMER-F17, CUSTOMER-F19, CUSTOMER-F33, TABLE-F10
 
 ### TABLE-F33 Ver cuánto lleva cada mesa
@@ -988,6 +989,12 @@ la cuenta por dónde está (su mesa con su zona, o «Aparcada»); la cuenta de V
 cliente por su ficha; la reserva por el nombre que pinta en la mesa, y cada línea que se mueve al dividir
 por su nombre. Lo que la persona no puede ver (la cuenta de Ventas, sin permiso en Ventas) no sale.
 
+Una mesa, una cuenta, una zona o un cliente dichos con palabras se buscan como los buscará la acción, y la
+tarjeta enseña lo que encuentra, entero: «Mesa: 4 (Terraza)» cuando se dijo «la 4 de la terraza», «Cliente:
+Ana García» cuando se dijo «Ana». Si lo dicho vale para varios o para ninguno, no sale ninguna tarjeta: el
+asistente oye cuáles encajan, o que no existe, y pregunta cuál. El «sí» vale solo para lo que enseñó la
+tarjeta: si antes de confirmar otro encaja mejor con lo dicho, no se toca nada y sale la tarjeta nueva.
+
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
 | Qué da | Quién puede | Flujos | Servicio |
@@ -1005,6 +1012,12 @@ por su nombre. Lo que la persona no puede ver (la cuenta de Ventas, sin permiso 
 | Los camareros que han abierto cuentas (para el filtro) | ver cuentas | F22 | `table.waiter.list` |
 | Si el plano está montado (mesas en uso y zonas), para «Elegir mesa» del TPV y el paso «Tus mesas» del Inicio | ver mesas | F02 | `table.floor.status` |
 | Los ajustes de sala | ver ajustes | F08 | `table.settings.get` |
+| La mesa dicha al sentar, al volver a sentar una cuenta aparcada o al retener: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | ver mesas | F10, F24, F30 | `table.table.find` |
+| La mesa a la que pasa una cuenta, igual | ver mesas | F15 | `table.session.destination` |
+| La mesa con cuya cuenta se junta otra, o esa cuenta por su id, igual | ver mesas | F16 | `table.session.merge_target` |
+| La zona de las mesas nuevas, igual | ver zonas | F02, F07 | `table.zone.find` |
+| La zona a la que pasa una mesa, igual | ver zonas | F04 | `table.table.new_zone` |
+| El cliente que se pone al sentar, igual | ver cuentas | F32 | `table.session.customer` |
 
 Las zonas, las mesas, las cuentas, los camareros, el estado del plano y los ajustes se pueden seguir
 en vivo.
@@ -1186,7 +1199,9 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   `table.order_elsewhere`); dos zonas con el mismo nombre a la vez dan 409 `table.zone_name_taken`, y
   dos primeros guardados de los ajustes a la vez acaban los dos en la única fila. Nunca un 500.
 - **Cliente al sentar** (TABLE-F32): si Clientes no puede poner la ficha (no existe, varias casan, sin
-  permiso), la mesa se sienta igual y la respuesta lleva `customer_id` vacío; la ventana lo dice.
+  permiso), la mesa se sienta igual y la respuesta lleva `customer_id` vacío; la ventana lo dice. Por el
+  asistente no llega a pasar: `table.session.open` comprueba antes de su tarjeta el cliente dicho, y a quien no
+  puede poner un cliente en una cuenta (el permiso de `customer.order.link`) se le dice, sin tarjeta.
 - **Fusionar** conserva en la cuenta de mesa fusionada su cuenta de Ventas (anulada) cuando las dos
   tenían una: lo que ya había cobrado sigue en su «Cobrado».
 - **Con Ventas, en la misma transacción**: sentar abre la cuenta de Ventas (`sale.order.open`, título
@@ -1204,6 +1219,21 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   descripción manda preguntar antes: la tarjeta es la confirmación, y el «Ask first.» que llevaban
   cerrar, pasar, juntar y borrar una cuenta hacía que el asistente preguntara en el chat sin sacarla
   (hub#1140; lo guarda `tests/test_guardrails_assistant.py` para todo el Hub).
+- **Lo dicho con palabras, como lo encontrará la escritura** (hub#3364, BASE-F97): la mesa, la cuenta, la zona y el
+  cliente que una escritura toma por palabras llevan la marca que los lee como los buscará esa escritura (los
+  `A_*_SAID` de `schemas/fields.py`: la mesa y su zona de una cuenta, con `table.session.get`; las de una mesa, con
+  `table.table.get`; una zona, con `table.zone.get`), y la zona junto a una mesa se lee como la zona de esa mesa.
+  Donde los datos de la escritura se llaman de otra forma (`table_id`/`table`/`zone` al sentar, volver a sentar y
+  retener; `to_*` al pasar; `into_*` al juntar; la zona de las mesas nuevas; `move_to_zone`; el cliente al sentar),
+  los lee una consulta interna con esos mismos nombres (`queries/said.py`: `table.table.find`,
+  `table.session.destination`, `table.session.merge_target`, `table.zone.find`, `table.table.new_zone`,
+  `table.session.customer`), sin herramienta ni ruta, con su nombre en el catálogo de Automatizaciones. Las dieciséis
+  escrituras que los toman declaran `check` con esas mismas lecturas (`CHECKED` de `tests/test_apps.py`): antes de la
+  tarjeta, el turno busca lo dicho como lo hará la escritura, unas palabras que encajan con varios o con ninguno
+  vuelven al modelo (`table.table_ambiguous`, `table.zone_not_found`, `customer.customer_ambiguous`…) y la huella de
+  la tarjeta lleva el id encontrado, así que el «sí» vale solo para él (`tests/test_assistant_said_records.py`). Junto
+  al id por el que la escritura toma su registro, la tarjeta no lee ni enseña las palabras (`unless`), tampoco la zona
+  dicha: el nombre de la mesa por su id ya la lleva («7 (Terraza)»).
 - **En persona** (`ai.in_person`): sentar, volver a sentar, dividir y enlazar una
   cuenta (`table.session.open`, `.restore`, `.split` y `.link_order`). Automatizaciones no las ofrece ni
   las concede, y un paso que se hubiera colado se rechaza al correr (`flow.high_risk`, FLOW-F12): las
