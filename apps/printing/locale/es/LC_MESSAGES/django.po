@@ -628,3 +628,9 @@ msgstr "corte automático"
 
 msgid "The code table goes from 0 to 255."
 msgstr "La tabla de caracteres va de 0 a 255."
+
+msgid "devices without their own printer print the bill and the receipt"
+msgstr "los dispositivos sin impresora propia imprimen la cuenta y el tique"
+
+msgid "The bill and the receipt are printed at the main till: this device has no receipt printer of its own."
+msgstr "La cuenta y el tique se imprimen en la caja principal: este dispositivo no tiene impresora de tiques propia."

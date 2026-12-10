@@ -50,6 +50,7 @@ describe('kitchen catalogues (en source + es)', () => {
         'No se ha podido imprimir el aviso de urgencia. Avisa a cocina de viva voz y revisa su impresora.',
       ],
       ['kitchen.card.waiter', 'Waiter: {name}', 'Camarero: {name}'],
+      ['kitchen.card.online', 'Online order', 'Pedido online'],
       ['kitchen.card.round', 'Round {n}', 'Ronda {n}'],
       ['kitchen.card.bump', 'Ready', 'Listo'],
       ['kitchen.card.markRush', 'Mark rush', 'Marcar urgente'],

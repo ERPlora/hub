@@ -23,8 +23,9 @@ from apps.flow.queries.problems import HIGH_RISK_CODE
 from apps.flow.queries.reads import TURN
 from apps.flow.queries.reasons import say
 from apps.flow.queries.runs import LEAVES
-from apps.flow.queries.values import map_params, prepared, validation_fields, PERSON_PARAMS, words_for
+from apps.flow.queries.values import map_params, prepared, PERSON_PARAMS, words_for
 from base.sensitive import DATA_PERMISSIONS
+from base.validation_messages import refused_fields
 
 from .writes import _actor
 
@@ -201,7 +202,7 @@ def _operation_step(
             prepared(op, step["kind"], step.get("result", "first"), values)
         )
     except pydantic.ValidationError as invalid:
-        raise _own("flow.invalid_params", fields=validation_fields(invalid), name=name) from None
+        raise _own("flow.invalid_params", fields=refused_fields(invalid), name=name) from None
     try:
         result = op(step_ctx, payload)
     except NotFound:

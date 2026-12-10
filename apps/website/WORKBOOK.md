@@ -57,8 +57,8 @@ el contenido y el diseño se guardan por separado.
 ### Página web
 Aquí preparas y publicas la página web del negocio. Arriba ves si está en línea y en qué dirección, con **Guardar**,
 **Publicar**, **Desconectar** y **Compartir y QR**. Debajo, el editor (diseño, colores, fondo y cada sección) y la
-vista previa tal y como la verán tus clientes; en una tableta o un móvil, la pestaña **Editar / Vista previa** cambia
-entre los dos. Lo que cambias se guarda en un borrador, y tus clientes no lo ven hasta que pulsas **Publicar**.
+vista previa tal y como la verán tus clientes; cuando la pantalla no deja sitio para los dos (en una tableta, en un
+móvil o con el asistente abierto al lado), la pestaña **Editar / Vista previa** cambia entre los dos. Lo que cambias se guarda en un borrador, y tus clientes no lo ven hasta que pulsas **Publicar**.
 
 #### Detalle
 Arriba, el estado: «Tu página web aún no está en línea. Publícala para que tus clientes puedan verla.» (nunca
@@ -67,8 +67,9 @@ web está en línea en …» (con la dirección), y «Tienes cambios que aún no
 cambiado desde la última publicación. Al lado, **Guardar**, **Publicar**, **Desconectar** (solo en línea) y
 **Compartir y QR**, y si todo está guardado o no.
 
-Debajo, el editor y la vista previa. En un ordenador, uno al lado del otro; en una tableta o un móvil, una pestaña
-**Editar / Vista previa** cambia entre los dos.
+Debajo, el editor y la vista previa. En un ordenador, uno al lado del otro; cuando la pantalla no deja sitio para los
+dos (en una tableta, en un móvil o con el asistente abierto al lado), una pestaña **Editar / Vista previa** cambia
+entre los dos.
 
 - **Diseño**: cuatro tarjetas con un dibujo de cada plantilla en los colores de la paleta: **Clásica** (centrada y
   cálida: la foto de portada a todo el ancho bajo un velo, título con serifa sobre una raya del color secundario y
@@ -282,9 +283,10 @@ categoría, al final), hasta 200 elementos, con píldoras para saltar de categor
 su foto (la propia o la de la librería de imágenes; sin foto, un degradado con su inicial), su descripción y sus
 alérgenos por su nombre, en el idioma del visitante («Alérgenos: Gluten, Leche»); cada servicio, su duración. Precios, en la
 moneda del negocio (la de su país) con sus decimales; en un negocio de España: «15,00 €», «Desde 40,00 €», «20,00 € /
-hora» o «Gratis»; un precio variable no se muestra. Al publicar se guarda una copia, y la página la refresca al abrirse
-con los productos o servicios de ese momento; si el país del negocio cambia, la página y la vista previa salen ya en la
-nueva moneda, sin volver a publicar. Aviso `website.site.updated`.
+hora» o «Gratis»; un precio variable no se muestra. Un producto que se vende al peso o por medida dice a qué se refiere
+su precio, como la carta del QR de las mesas: «32,00 € / kg», «6,50 € / 100 g». Al publicar se guarda una copia, y la
+página la refresca al abrirse con los productos o servicios de ese momento; si el país del negocio cambia, la página y
+la vista previa salen ya en la nueva moneda, sin volver a publicar. Aviso `website.site.updated`.
 Si falla: sin Inventario ni Servicios activos, la nota «Activa Inventario o Servicios para mostrar aquí tus productos
 o servicios.»; si la fuente guardada es de una app que se ha apagado, «Inventario no está activa en este negocio: tu
 página no muestra el catálogo hasta que la actives o elijas otra fuente.» (o Servicios) y la página no lleva catálogo,
@@ -296,8 +298,8 @@ Estado: hecho (servidor, pantalla y e2e)
 Actor: propietario, administrador
 Pantalla: Página web
 Pasos:
-1. En un ordenador, la vista previa está al lado del editor; en una tableta o un móvil, pulsa la pestaña **Vista
-   previa** (**Editar** vuelve al editor).
+1. En un ordenador, la vista previa está al lado del editor; en una tableta, en un móvil o con el asistente abierto al
+   lado, pulsa la pestaña **Vista previa** (**Editar** vuelve al editor).
 2. **Ordenador** o **Móvil** cambia su ancho y **Recargar la vista previa** la vuelve a pedir; se recarga sola tras
    cada guardado.
 Entra: el borrador guardado.
@@ -371,6 +373,8 @@ Pasos:
    siempre.
 4. Si el Chat del negocio está abierto y con su botón visible, el botón redondo del chat de abajo a la derecha abre la
    página del chat.
+5. Si Menús y combos tiene algún menú publicado, la barra y el pie llevan primero «Nuestros menús», que abre la página
+   de los menús del negocio.
 Entra: la dirección del negocio.
 Sale: la página publicada, con su propia política de seguridad (sin scripts del usuario: solo el paquete de la
 página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el logotipo o la inicial del nombre. El
@@ -379,12 +383,15 @@ del negocio en **Ajustes › Negocio**, y un cambio de ese nombre en erplora.com
 página le dice al buscador cuál es su dirección principal: el dominio propio del negocio si se abre en él (BASE-F110),
 también desde esta dirección, que no redirige porque sigue siendo la entrada del equipo; sin dominio propio, esta. El
 botón del chat sale o se va como mucho un minuto después de encender o apagar su interruptor, o de abrir o cerrar el
-Chat (más el minuto que el navegador puede guardar la página).
+Chat, y «Nuestros menús», como mucho un minuto después de publicar el primer menú o quitar el último (más el minuto
+que el navegador puede guardar la página).
 Si falla: sin publicar, desconectada o con la app apagada, la dirección lleva al acceso del equipo; quien hace más de
 60 lecturas por minuto desde una misma conexión espera un momento. Por el dominio propio del negocio es la
-misma página: **Entrar** y el botón del chat llevan a su dirección de erplora.com y, sin página que enseñar, el dominio
-dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón, nunca con un error.
-Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05
+misma página: **Entrar**, el botón del chat y «Nuestros menús» llevan a su dirección de erplora.com y, sin página que
+enseñar, el dominio dice que no hay nada ahí. Con el Chat apagado, sin él o si no contesta, la página sale sin el botón,
+y con Menús y combos apagada o sin ningún menú publicado, sin «Nuestros menús»: nunca con un error.
+Implicados: WEBSITE-F07, WEBSITE-F08, WEBSITE-F05, WEBSITE-F11, WEBSITE-F12, WEBSITE-F13, BASE-F110, HUBS-F17, CHAT-F05,
+COMBO-F16, COMBO-F17
 
 ### WEBSITE-F11 Mostrar una galería de fotos
 Estado: hecho (servidor, pantalla y e2e)
@@ -569,11 +576,18 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   como lo registró erplora.com (`Hub.name`, el de Ajustes › Negocio), y sin él (una demo) el slug de su dirección. La
   página pública lo lee de la fila del registro que ya cargó el host (ninguna operación por visita, como la moneda) y
   la vista previa, de `base.operations.business_name` (`base.business.get` leído como la plataforma).
-- **El botón del chat** (`chat_button`, `templates/website/_chat_button.html`): `public_home._chat` pregunta en cada
-  visita a `chat_button.shown`, que guarda la respuesta de `chat.public.page` un minuto (`website:chat:<slug>`), y la
-  dirección del botón (o nada) va en las marcas de la página guardada (`"chat"`), así que un cambio del Chat la vuelve a
-  pintar sin tocar las claves. Es un enlace, sin script: también sale en la página del dominio propio. La vista previa no
-  lo lleva. El icono es `chatbubbles` de Ionicons, el relleno: una máscara de CSS no pinta el trazo de `chatbubbles-outline`.
+- **Las páginas de otras apps** (`app_pages`): `public_home.respond` pregunta en cada visita a `app_pages.address` por
+  la página de cada app que la web enlaza; pregunta a la app por el nombre de su lectura, solo con su permiso público y
+  solo si está encendida, y guarda la respuesta un minuto (`website:<página>:<slug>`). La dirección (o nada) va en las
+  marcas de la página guardada, así que un cambio en la otra app la vuelve a pintar sin tocar las claves. Son enlaces,
+  sin script: también salen en la página del dominio propio, hacia su dirección de erplora.com. La vista previa no los
+  lleva.
+- **El botón del chat** (`chat_button`, `templates/website/_chat_button.html`): la página `chat` de `chat.public.page`,
+  mientras su respuesta dice `website_button`. El icono es `chatbubbles` de Ionicons, el relleno: una máscara de CSS no
+  pinta el trazo de `chatbubbles-outline`.
+- **El enlace a los menús** (`menu_link`): la página `menu` de Menús y combos mientras `combo.public.menu` contesta, es
+  decir, mientras hay algún menú publicado (sin ninguno, contesta que no existe). Va el primero de la barra y del pie
+  (`_topbar.html` y `_footer_columns.html`, `data-ep-menus`), y con él la barra se despliega aunque no haya secciones.
 - **La barra y el pie de las cuatro plantillas** son componentes (`templates/website/_topbar.html`, `_footer.html`, y sus
   piezas `_footer_columns.html` y `_credit.html`, que usa también `minimal`, con otro marco): cada plantilla dice sus clases en
   una línea y el enlace **Entrar** (`login_url`) se escribe en dos sitios, la barra y el pie, nunca en cuatro ficheros.
@@ -624,7 +638,10 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   que costaba: las transacciones de un hub se cuentan por plan); la vista previa y el catálogo público, que son
   operaciones, la preguntan con `base.operations.business_currency`, y el catálogo se guarda un minuto en
   `website:catalog:{<slug>}:<versión>:<idioma>:<moneda>`; la copia publicada guarda el precio sin formato, en la
-  unidad menor de la moneda, y `render.price_label` lo divide entre `10 ** decimales` de esa moneda: si el país del
+  unidad menor de la moneda, con lo que es (`price_quantity` como texto y `pricing_unit`), y `render.price_label` lo
+  divide entre `10 ** decimales` de esa moneda y le pone la unidad con `base.business.per_unit_price`, el gemelo en el
+  servidor de `perUnitPrice` de Ventas que usa la carta del QR (una copia publicada sin esos dos campos se pinta por
+  unidad hasta volver a publicar; el catálogo que la página refresca al abrirse ya los trae): si el país del
   negocio cambia, la clave cambia y la página se repinta en la nueva sin volver a publicar; el día es el del negocio,
   `render.local_day` con la zona horaria del hub o la del despliegue si no tiene (`base.business.zone_of`): el horario resalta hoy, así que cada
   día tiene su página; la vista previa usa el mismo día, `queries.editor.business_day`): publicar cambia la versión y un
@@ -641,6 +658,12 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   `script-src 'self'`, sin `strict-dynamic` ni Trusted Types; `frame-ancestors 'none'` en la pública y `'self'` en la
   vista previa (que además lleva `X-Frame-Options: SAMEORIGIN` y `Cache-Control: no-store`). Con DEBUG, el servidor
   de Vite.
+- **El editor y la vista previa, lado a lado o con pestaña** (`WebsitePage.vue`): lo decide el ancho de la propia
+  pantalla (`@container` sobre el `ion-content` de `AppPage`), no el de la ventana. Con el asistente acoplado, una
+  ventana de ordenador deja a la pantalla el ancho de una tableta, y con `@media` la vista previa se quedaba en una
+  tira de unos 136 px con las palabras partidas (hub#2642). Lado a lado desde 910 px: los 440 del formulario, los 390
+  de un móvil para la vista previa y 80 de márgenes y separación. Lo mide `screens-text-fits.spec.ts`, también dentro
+  de la vista previa.
 - **Paquete público**: `frontend/website.ts` (entrada `website` de Vite): Bootstrap 5.3, su `collapse` (el menú de la
   barra, por atributos `data-bs-*`) y `apps/website/frontend/public/{site.css,mode.ts,catalog.ts,reviews.ts}`. El
   refresco del catálogo y el de las reseñas reconstruyen su bloque con `createElement`/`textContent`, nunca

@@ -29,6 +29,12 @@ describe('rowsProblems', () => {
     });
   });
 
+  it('leaves out a blank item, as a new sheet starts with: alone, the table has no item', () => {
+    const blank = item(1, { description: '', price: '' });
+    expect(rowsProblems({ lines: [blank, item(2)], blocks: [MARK] }, say)).toEqual({});
+    expect(rowsProblems({ lines: [blank], blocks: [MARK] }, say)).toEqual({ lines: 'invoice.sheet.problems.noItem' });
+  });
+
   it('says a free block without text under itself, and a table without any item under the table', () => {
     const blocks: SheetBlock[] = [MARK, { uid: 2, kind: 'text', title: 'Scope', body: '' }];
     const lines: DraftLine[] = [{ uid: 1, kind: 'note', description: 'Thanks', quantity: '', price: '', taxRate: '' }];

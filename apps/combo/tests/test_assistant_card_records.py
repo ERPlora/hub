@@ -232,6 +232,15 @@ def test_a_change_keeps_saying_the_record_beside_what_it_changes():
     }
 
 
+@HUB_DB
+@pytest.mark.parametrize(("language", "label"), [("en", "Always on the menu"), ("es", "Siempre en el menú")])
+def test_marking_a_choice_always_on_the_menu_is_said_with_the_screens_words(language, label):
+    """COMBO-F19: the card says the mark as the builder does, never by the field's technical name."""
+    menu = make_menu()
+    field = fields_of("combo.option.update", {"id": str(menu.choice.id), "always_on_menu": True}, language)
+    assert field["always_on_menu"]["label"] == label
+
+
 # ── What is not theirs to read, or no longer there ────────────────────────────────────────────────────────────────────
 
 

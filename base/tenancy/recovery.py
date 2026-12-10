@@ -58,6 +58,7 @@ from base.services import provisioning
 from base.recovery import HOOK, LeftOut, Recoverable, RecoveredOut, actor_of, giving_back
 from base.tenancy import migrator, move, ops
 from base.tenancy.context import use_hub
+from base.validation_messages import refused_datum
 from control import queries as control_queries
 from control import services as control_services
 from control.models.copies import CopyRecovery
@@ -261,7 +262,7 @@ def _each(ctx, op, records: list[dict], payload, counted: str, result: dict, our
         try:
             done = op(ctx, op.input.model_validate(payload(record)))
         except pydantic.ValidationError as invalid:
-            _not_created(result, record, f"invalid_payload: {_first_error(invalid)}")
+            _not_created(result, record, f"invalid_payload: {refused_datum(op, invalid)}")
         except (InvalidPayload, NotFound, Conflict) as refused_one:
             # The record's own: its input, it or what it names gone, the business as it is now (a time taken).
             _not_created(result, record, f"{refused_one.code}: {refused_one.message}")
@@ -299,9 +300,3 @@ def _noted(result: dict, record: dict, left_out: list[LeftOut]) -> None:
     notes = result.setdefault("notes", [])
     for one in left_out[: CopyRecovery.REASONS_KEPT - len(notes)]:
         notes.append({"id": str(record["id"]), "note": f"{one.code}: {one.message}"})
-
-
-def _first_error(invalid: pydantic.ValidationError) -> str:
-    error = invalid.errors()[0]
-    where = ".".join(str(part) for part in error.get("loc", ()))
-    return f"{where}: {error.get('msg', '')}" if where else str(error.get("msg", ""))

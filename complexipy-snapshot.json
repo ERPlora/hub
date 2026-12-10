@@ -272,16 +272,6 @@
     ]
   },
   {
-    "path": "apps/schedule/engine.py",
-    "file_name": "engine.py",
-    "functions": [
-      {
-        "name": "is_open",
-        "complexity": 19
-      }
-    ]
-  },
-  {
     "path": "apps/service/tests/test_integration_assistant.py",
     "file_name": "test_integration_assistant.py",
     "functions": [

@@ -85,8 +85,15 @@ los enseña la lista («Ventas · Pago: Tarjeta»), y el periodo («Este mes»; 
 «1–5 dic 2026», o «Todo»), que se cambia tocándolo. En la barra: **Guardar**; y en su «⋮», **Recalcular**, que calcula
 de nuevo todos los bloques, **Exportar como PDF** y **Exportar como Excel**.
 
-Al pie, la caja «¿Qué quieres ver?», con el micrófono para pedirlo por voz. Con el cuaderno vacío, encima salen las
-preguntas sugeridas de los datos que puedes ver; al tocar una, se pide.
+Al pie, la caja «¿Qué quieres ver?», con el micrófono para pedirlo por voz. Con el cuaderno vacío, encima salen hasta
+tres preguntas sugeridas: las de los datos de partida si vino de una lista y, si no, las de todos los datos que puedes
+ver; al tocar una, se pide.
+
+En una pantalla ancha, a un lado de los bloques, la **conversación** de este informe: lo que se pidió en este cuaderno y
+lo que contestó el asistente. Es solo de este informe: no sale en otro informe ni en el panel del asistente, y un
+cuaderno nuevo empieza sin ella. Como la del asistente (BASE-F102), vive en esa pestaña del navegador: recargar la
+recupera, cerrar la pestaña la pierde y se borra al cerrar sesión o al cambiar de usuario; los bloques, con lo que se
+pidió, se quedan en el informe.
 
 Cada **bloque** lleva lo que se pidió (en pequeño), la frase, sus cifras en una fila de tarjetas de cifra y su gráfico,
 su tabla o su imagen. En su fila, con un gráfico, el selector **Líneas**, **Barras** o **Lista** cambia cómo se ve
@@ -166,14 +173,18 @@ Vertical: todas
 Actor: propietario, administrador, responsable
 Pantalla: Cuaderno
 Pasos:
-1. Abre **Informes** y pulsa **Nuevo informe** (el «+»). Sale el cuaderno vacío con las preguntas sugeridas de los
-   datos que puede ver: «¿Cuánto vendí este mes?», «¿Qué productos se venden más y cuáles menos?», «¿A qué horas vendo
-   más?».
-2. Escribe en «¿Qué quieres ver?» lo que quiere, con sus palabras o por voz, o toca una sugerida.
+1. Abre **Informes** y pulsa **Nuevo informe** (el «+»). Sale enseguida el cuaderno vacío, sin conversación, sin datos
+   de partida ni nada que elegir antes, con tres preguntas sugeridas de todos los datos que puede ver: «¿Cuánto vendí
+   este mes?», «¿Qué productos se venden más y cuáles menos?», «¿A qué horas vendo más?»; sin permiso para ver las
+   ventas, las de lo que sí ve.
+2. Escribe en «¿Qué quieres ver?» lo que quiere, con sus palabras o por voz, o toca una sugerida. Por voz pulsa el
+   micrófono de la caja, el mismo «Dictar por voz» del asistente (solo sale donde el navegador reconoce la voz; en la
+   app instalada no sale): mientras escucha se pone rojo y se llama «Detener la grabación», y cada frase oída cae en la
+   caja detrás de lo escrito. No se pide sola: la persona la revisa y pulsa **Pedir**.
 3. Mientras el asistente decide qué calcular, se ve su espera: tres puntos que parpadean donde va a salir el
    bloque, sin pasos. En cuanto empieza el cálculo, aparece el bloque nuevo con sus pasos: «Consultando tus
    datos…», «Analizando los datos…» y «Preparando el resultado…». En la conversación, la respuesta del asistente sale
-   cuando la tiene, sin repetir lo pedido.
+   cuando la tiene, sin repetir lo pedido. La conversación es la de este informe: lo pedido en otro no sale aquí.
 4. El bloque queda con la frase, sus cifras y un gráfico o una tabla, o una imagen si el gráfico no es de líneas, de
    barras ni una lista con barras. Al pasar el dedo o el ratón por el gráfico sale el valor de ese punto. En la tabla
    y en los valores de un gráfico, los importes llevan la moneda del negocio y sus decimales y los porcentajes su
@@ -189,8 +200,12 @@ ofrece las preguntas sugeridas, sin bloque. Si el asistente contesta solo con pa
 bajo lo pedido, «Esa pregunta no ha dado ningún bloque. Pregúntala de otra forma o prueba con una de estas:», con las
 preguntas sugeridas y **Reintentar**, que lo pide otra vez y gasta otro mensaje. Si el cálculo no
 sale ni ajustado, «No se ha podido calcular este bloque.» con **Reintentar**. Con los mensajes del mes gastados, «Has usado los mensajes del asistente de tu plan
-este mes.» con **Ver planes**. Sin conexión o con el asistente caído, su aviso de siempre con **Reintentar**.
-Implicados: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F104, BASE-F106
+este mes.» con **Ver planes**. Sin conexión o con el asistente caído, su aviso de siempre con **Reintentar**. Al dictar,
+en un aviso sobre la caja: con el micrófono denegado, «El acceso al micrófono está denegado. Permítelo en tu navegador
+para dictar.»; sin voz, «No se ha oído nada. Inténtalo de nuevo más cerca del micrófono.»; si el reconocimiento falla,
+«No se ha podido transcribir el audio. Inténtalo de nuevo.»; y sin conexión, «Sin conexión: para dictar hace falta
+internet.», sin escuchar. El aviso se va con la siguiente pulsación.
+Implicados: REPORTS-F01, REPORTS-F03, REPORTS-F06, BASE-F93, BASE-F94, BASE-F104, BASE-F106
 
 ### REPORTS-F03 Pedir un cambio sobre un bloque
 Estado: hecho
@@ -307,7 +322,7 @@ Pasos:
 2. Se abre un cuaderno nuevo con esa lista y sus filtros como datos de partida, que la cabecera dice con el nombre de la
    lista y sus filtros como los enseña la lista («Ventas · Estado: Anulada»), con las fechas de la lista como periodo
    (sus días, «1–5 dic 2026», o «Todo» si no tiene fechas puestas; una lista sin fechas deja «Este mes») y las preguntas
-   sugeridas para esos datos.
+   sugeridas para esos datos, sin conversación: lo hablado en otro informe no sale en este.
 3. Pide lo que quiere ver, como en REPORTS-F02.
 Entra: la lista, sus filtros y sus fechas.
 Sale: el cuaderno nuevo, sin guardar (`reports.report.created`). Cada bloque que lee esos datos, o las líneas de esas

@@ -237,7 +237,7 @@ const attentionText = computed(() => phrasing.value.t('flow.history.stopped', { 
         :data-testid="`flow-run-steps-${run.id}`"
       >
         <li
-          v-for="(line, index) in historyLines(run.log, { steps, catalog, p: phrasing })"
+          v-for="(line, index) in historyLines(run.log, { steps, catalog, p: phrasing, event: run.event_name })"
           :key="index"
         >
           {{ line.text }}

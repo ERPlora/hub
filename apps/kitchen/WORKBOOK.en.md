@@ -114,16 +114,17 @@ which the tablet remembers. Tap a dish to mark it ready, "Ready" for the whole c
 "⋮" you have "Mark rush" and "Recall". It updates by itself, without reloading.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:f3ea9b63ee41 -->
+<!-- from WORKBOOK.md sha256:1f025d740883 -->
 Menu **Kitchen → Display**. The kitchen board. A single bar at the top, fixed while scrolling: the three
 views as tabs with their counter ("Tickets" and "Ready"; "All-Day" without a counter), the "Full screen"
 button and, if the tickets on the line have dishes from more than one station, the station buttons
 ("All", each station by its name and with its colour, and "No station"). The chosen station is remembered
 on that device. Below, a grid of cards in equal columns, as many as fit (a single one on the phone, with no
 sideways scroll). Each card: on the left, the type as an icon, the label ("Table 4"; without a label, the
-type) and "Waiter: <name>"; on the right, the clock, the wait in words with its icon ("On time", "Warning"
+type) and "Waiter: <name>" (nothing if nobody of the staff sent the round, like an online order's); on the right, the clock, the wait in words with its icon ("On time", "Warning"
 or "Late") and the short number "#0012"; below, the status ("To prepare", "Preparing" or "Ready") and the
-marks "Rush", "VIP", "Allergy" and "Round N" (from the second one). The dishes with the quantity in large type
+marks "Rush", "VIP", "Allergy", "Round N" (from the second one) and "Online order" if an online order opened its
+check (ONLINE_ORDER-F08). The dishes with the quantity in large type
 ("2×"; one sold by weight, with its unit: "0.35 kg"), the name, the customer's allergy in a red block, their
 modifiers in bold, the note in italics, in "All" the station with its colour, "Paper only" if the station is
 paper only and, on the right, an icon with their state (to
@@ -369,7 +370,7 @@ error.
 Involved: KITCHEN-F01, KITCHEN-F05, KITCHEN-F08, INVENTORY-F04, INVENTORY-F06, INVENTORY-F07, INVENTORY-F27
 
 ### KITCHEN-F05 Receive the round the till sends
-<!-- from WORKBOOK.md sha256:18e50afdbbd0 -->
+<!-- from WORKBOOK.md sha256:12e98caf8928 -->
 Status: done
 Actor: system
 Screen: none
@@ -379,7 +380,8 @@ Steps:
 2. Kitchen opens a ticket with the day's number (`YYYYMMDD-NNNN`, the business day, in its time zone), the
    check's round, the check's label ("Table 4"), the type, the priority and the waiter: their name or, if
    they have none, what goes before the @ of their e-mail, never the whole e-mail (BASE-F119); a
-   ticket saved before with the e-mail reads the same way.
+   ticket saved before with the e-mail reads the same way. The round an online order sends with nobody of the
+   staff touching it (ONLINE_ORDER-F07) names no waiter, except the one who serves the check.
 3. Each line that is not a service is a dish, in the order of the check, sent to its station
    (KITCHEN-F04); a menu, one dish for each dish chosen (KITCHEN-F06). Service lines are not cooked.
 4. The ticket appears on the display as "To prepare", rings (KITCHEN-F16), comes out on paper
@@ -450,7 +452,7 @@ comes out the same under its dish.
 Involved: SALE-F11, SALE-F13, SALE-F20, MODIFIER-F08, KITCHEN-F08
 
 ### KITCHEN-F08 The ticket comes out on paper at each station
-<!-- from WORKBOOK.md sha256:33a5edf8ea8f -->
+<!-- from WORKBOOK.md sha256:ce04dda20fe0 -->
 Status: done
 Actor: system
 Screen: none
@@ -461,7 +463,8 @@ Steps:
    name a specific printer), it asks for no sheet: those dishes are seen on the display only. It is the
    same for the round the waiter sends (KITCHEN-F18) and for the one Sales sends by itself, which prints
    when it reaches Kitchen.
-2. The sheet carries the label, the number, the round, the waiter and each dish with its quantity ("2x"; one
+2. The sheet carries the label (followed by "· Online order" if an online order opened its check), the number,
+   the round, the waiter and each dish with its quantity ("2x"; one
    sold by weight, with its unit: "0.35 kg"), its modifiers (one per line) and its note, and the dishes of a
    menu indented under their header (KITCHEN-F06, F07); if the round is rush, `!! URGENT !!`.
 3. The whole sheet comes out in the business's language, whoever sends the round, because the cooks read

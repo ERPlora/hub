@@ -7,6 +7,7 @@ import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { errorFrame, flush, mountSale } from '../../__tests__/mount-sale';
+import { AT_THE_MAIN_TILL, REFUSED_HERE } from '../../__tests__/main-till';
 import { PrintRefused } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import { LETTERHEAD, saleOut, SETTINGS } from './__tests__/fixtures';
@@ -33,19 +34,33 @@ async function setup(locale: 'en' | 'es' = 'en') {
   return { ...m, call, load };
 }
 
+/** A reprint the queue answers with `status` and `body`. */
+async function answered(status: number, body: unknown) {
+  const m = await mountSale(ReprintJob, { props: { saleId: 's1' }, answer: { status, body } });
+  await flush();
+  return m;
+}
+
+/** The job ended with the queue's answer alone: no paper painted, read or printed here. */
+function endedWithoutPaper(m: Awaited<ReturnType<typeof answered>>): void {
+  expect(m.wrapper.findComponent(ReceiptPaper).exists()).toBe(false);
+  expect(m.params('sale.sale.get')).toEqual([]);
+  expect(printPaper).not.toHaveBeenCalled();
+  expect(m.wrapper.emitted('done')).toHaveLength(1);
+}
+
 describe('ReprintJob', () => {
   it('asks the printing queue for a copy first: queued, a toast names the printer and nothing is painted', async () => {
-    const m = await mountSale(ReprintJob, {
-      props: { saleId: 's1' },
-      answer: { status: 200, body: { queued: true, job_id: 'j1', printer: 'Till' } },
-    });
-    await flush();
+    const m = await answered(200, { queued: true, job_id: 'j1', printer: 'Till' });
     expect(m.sent().map((call) => [call.method, call.path, call.body])).toEqual([['POST', '/api/sale/sales/print', { sale_id: 's1' }]]);
     expect(toastSuccess).toHaveBeenCalledWith('Sent to Till.');
-    expect(m.wrapper.findComponent(ReceiptPaper).exists()).toBe(false);
-    expect(m.params('sale.sale.get')).toEqual([]);
-    expect(printPaper).not.toHaveBeenCalled();
-    expect(m.wrapper.emitted('done')).toHaveLength(1);
+    endedWithoutPaper(m);
+  });
+
+  it('a copy Printing leaves to the main till says why and paints nothing here (PRINTING-F26)', async () => {
+    const m = await answered(409, REFUSED_HERE);
+    expect(toastError).toHaveBeenCalledExactlyOnceWith(AT_THE_MAIN_TILL);
+    endedWithoutPaper(m);
   });
 
   it('paints the sale’s duplicate out of sight and prints it as soon as it is there', async () => {

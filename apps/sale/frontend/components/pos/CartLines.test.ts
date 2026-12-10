@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { h } from 'vue';
 
-import { mountSale } from '../../__tests__/mount-sale';
+import { mountSale, NO_CHARGE } from '../../__tests__/mount-sale';
 import { line } from './__tests__/fixtures';
 import CartLine from './CartLine.vue';
 import CartLines from './CartLines.vue';
@@ -40,6 +40,14 @@ describe('CartLines', () => {
   it('a lone line cannot be marked', async () => {
     const m = await setup({ lines: [A] });
     expect(m.wrapper.findComponent(CartLine).props('markable')).toBe(false);
+  });
+
+  it('without the right to charge no line is marked to charge apart', async () => {
+    const m = await mountSale(CartLines, {
+      props: { lines: [A, B], marks: [], staffNames: {}, allowDiscounts: true, busy: false },
+      session: NO_CHARGE,
+    });
+    expect(m.wrapper.findAllComponents(CartLine).map((row) => row.props('markable'))).toEqual([false, false]);
   });
 
   it('with lines in the kitchen, «Unsent» on top and «Sent» below, each with its count', async () => {

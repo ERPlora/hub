@@ -36,6 +36,7 @@ GIVEN = {
     "base.access.settings_update": {"pin_length": 6},
     "tax.settings.update": {"region_code": "ES-CN"},
     "redsys.settings.update": {"terminal": "002"},
+    "expense.settings.update": {"remind_enabled": True},
 }
 
 

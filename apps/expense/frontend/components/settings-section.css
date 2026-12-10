@@ -1,0 +1,55 @@
+/* A section of Expenses → Settings, as Cash register's: its heading, then a card of switches and fields, and its
+   status at the bottom of the card. */
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.settings-section__heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding-inline: 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.settings-section__card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0;
+}
+.settings-section__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0;
+}
+.settings-section__fields {
+  display: grid;
+  gap: 14px;
+  padding: 0.75rem 1rem 1rem;
+}
+.settings-section__status {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--ion-color-step-150, rgba(var(--ion-text-color-rgb, 24, 24, 27), 0.12));
+  color: var(--ep-text-muted);
+  font-size: 0.8125rem;
+}
+.settings-section__status p {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+}
+.settings-section__status :deep(.hub-icon),
+.settings-section__status ion-icon {
+  flex: none;
+  margin-top: 1px;
+  font-size: 16px;
+}

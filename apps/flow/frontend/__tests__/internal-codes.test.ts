@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CatalogOut } from '../operations/catalog';
-import { catalogNames, internalCodesIn, internalCodesInValues } from './internal-codes';
+import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from './internal-codes';
+import { whatsappReceived } from './mount-flow';
 
 const CATALOG = {
   off_apps: [],
@@ -48,8 +49,33 @@ describe('internal codes on a screen of Automations', () => {
     expect(internalCodesIn('write {{secret.NAME}} in its place', NAMES)).toEqual([]);
   });
 
+  it('finds a yes or a no written as it is kept, as a word of its own (hub#3340)', () => {
+    expect(internalCodesIn('Search\nZZB-New customer\nActive\ntrue', NAMES)).toEqual(['true']);
+    expect(internalCodesIn('Activo: false · Prioridad: Alta', NAMES)).toEqual(['false']);
+    expect(internalCodesIn('Activo: Sí · untrue · falsetto · true_value', NAMES)).toEqual(['true_value']);
+  });
+
+  it('reads a screen a piece of text at a time, so a value painted beside its label is still a word of its own', () => {
+    const row = document.createElement('div');
+    row.innerHTML = '<span>Activo</span><span>true</span><p>Encontró algo <b>igual a</b> sí</p>';
+    expect(screenText({ element: row })).toBe('Activo\ntrue\nEncontró algo\nigual a\nsí');
+    expect(internalCodesIn(screenText({ element: row }), NAMES)).toEqual(['true']);
+  });
+
   it('finds what a field of a form holds as it is kept: a yes or a no, or a value of a closed list', () => {
     expect(internalCodesInValues(['true', 'false', 'high', 'Follow up', 'High', '10', ''], NAMES)).toEqual(['true', 'false', 'high']);
+  });
+
+  // hub#3348: a value an event lists for one of its data («inbound», «live») is as internal as one of an action's lists,
+  // in a field and in the line that says a comparison, whatever the language of the screen.
+  it('also knows the values an event lists for its data', () => {
+    const names = catalogNames({ ...CATALOG, events: [...CATALOG.events, whatsappReceived()] } as CatalogOut);
+    expect(internalCodesInValues(['inbound', 'From the customer', 'Live'], names)).toEqual(['inbound']);
+    expect(internalCodesIn('Direction: inbound, outbound', names)).toEqual(['inbound, outbound']);
+    expect(internalCodesIn('Source one of history, live', names)).toEqual(['history', 'live']);
+    expect(internalCodesIn('No arrancaría: Dirección igual a inbound; Origen distinto de live', names)).toEqual(['inbound', 'live']);
+    expect(internalCodesIn('Prioridad uno de Alta, high', names)).toEqual(['high']);
+    expect(internalCodesIn('Direction equal to From the customer · Source equal to Live · Live chat', names)).toEqual([]);
   });
 
   it('lets through what a person reads: names, hosts, numbers and amounts', () => {

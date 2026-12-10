@@ -18,6 +18,7 @@ from apps.flow.schemas.fields import Page
 from apps.flow.schemas.flows import FlowListIn, FlowOut, FlowRefIn, StatusIn, StatusOut
 
 from .reads import VIEW
+from .search import said_like
 
 FLOW_NOT_FOUND = _("That automation does not exist in this business.")
 AMBIGUOUS_FLOW = _("Several automations fit “%(text)s”: %(names)s. Say which one.")
@@ -105,6 +106,7 @@ def flow_row(flow: Flow) -> dict[str, Any]:
     reads its last run again: only for a row the caller has just written or holds locked; a plain read
     takes it annotated from ``resolve_flow(rows=…)``."""
     required = document.required_grants(flow.steps)
+    missing = [name for name in required if name not in flow.grants]
     if not hasattr(flow, "last_run_id"):
         flow = with_last_run(Flow.objects.filter(pk=flow.pk)).get()
     return {
@@ -115,7 +117,8 @@ def flow_row(flow: Flow) -> dict[str, Any]:
         "steps": recipes.fixed_data(flow, flow.steps),
         "grants": flow.grants,
         "required_grants": required,
-        "missing_grants": [name for name in required if name not in flow.grants],
+        "missing_grants": missing,
+        "state": "paused" if not flow.enabled else "unfinished" if missing else "active",
         "version": flow.version,
         "next_fire_at": flow.next_fire_at,
         "created_at": flow.created_at,
@@ -132,6 +135,7 @@ def flow_row(flow: Flow) -> dict[str, Any]:
             else None
         ),
         "fixed_by_app": recipes.fixed_by_app(flow),
+        "gallery_card": flow.gallery_card,
     }
 
 
@@ -164,12 +168,12 @@ _FLOW_SORTS = {"name": (Lower("name"),)}
 )
 def list_flows(ctx: OperationContext, data: FlowListIn) -> dict:
     flows = live_flows()
-    if data.search:
-        flows = flows.filter(contains_text(data.search, "search_text", "name"))
     if data.enabled is not None:
         flows = flows.filter(enabled=data.enabled)
     if data.trigger_kind is not None:
         flows = flows.filter(trigger_kind=data.trigger_kind)
+    if data.search:
+        flows = flows.filter(said_like(data.search, flows, ctx.language))
     total = flows.count()
     page = with_last_run(flows.order_by(*list_order_for(data.sort, columns=_FLOW_SORTS)))[
         data.offset : data.offset + data.limit

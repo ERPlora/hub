@@ -100,7 +100,7 @@ def send(code: str, *lines: dict):
     return run("online_order.public.send", {"code": code, "lines": list(lines)}, visitor())
 
 
-def dish(product, quantity: int = 1, **more) -> dict:
+def dish(product, quantity: int | str = 1, **more) -> dict:
     """A line of an order: ``quantity`` of ``product``, with ``more`` (its options, its note)."""
     return {"product_id": str(product.id), "quantity": quantity, **more}
 

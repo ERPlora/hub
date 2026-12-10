@@ -124,9 +124,10 @@ y, si en las comandas en marcha hay platos de más de una estación, los botones
 cada estación por su nombre y con su color, y «Sin estación»). La estación elegida se recuerda en ese
 dispositivo. Debajo, una rejilla de tarjetas de columnas iguales, tantas como quepan (una sola en el móvil, sin
 desplazamiento lateral). Cada tarjeta: a la izquierda, el tipo en un icono, la etiqueta («Mesa 4»; sin etiqueta, el
-tipo) y «Camarero: <nombre>»; a la derecha, el reloj, la espera en palabras con su icono («En tiempo», «Aviso» o
+tipo) y «Camarero: <nombre>» (nada si nadie del equipo envió la ronda, como la de un pedido online); a la derecha, el reloj, la espera en palabras con su icono («En tiempo», «Aviso» o
 «Retraso») y el número corto «#0012»; debajo, el estado («Por preparar», «En preparación» o «Lista») y las marcas
-«Urgente», «VIP», «Alergia» y «Ronda N» (desde la segunda). Los platos con la cantidad grande («2×»; uno al peso,
+«Urgente», «VIP», «Alergia», «Ronda N» (desde la segunda) y «Pedido online» si su cuenta la abrió un pedido online
+(ONLINE_ORDER-F08). Los platos con la cantidad grande («2×»; uno al peso,
 con su unidad: «0,35 kg»), el nombre, la alergia del cliente en un bloque rojo, sus suplementos en negrita, la nota
 en cursiva, en «Todas» la estación con su
 color, «Solo papel» si la estación es solo de papel y, a la derecha, un icono con su estado (por preparar, en
@@ -363,7 +364,8 @@ Pasos:
 2. Cocina abre una comanda con el número del día (`AAAAMMDD-NNNN`, el día del negocio, en su
    zona horaria), la ronda de la cuenta, la etiqueta de la cuenta («Mesa 4»), el tipo, la prioridad y el
    camarero: su nombre o, si no tiene ninguno, lo que va antes de la @ de su correo, nunca el correo
-   entero (BASE-F119); una comanda guardada antes con el correo también se lee así.
+   entero (BASE-F119); una comanda guardada antes con el correo también se lee así. La ronda que envía un pedido
+   online sin que la toque nadie del equipo (ONLINE_ORDER-F07) no nombra camarero, salvo el que atiende la cuenta.
 3. Cada línea que no es un servicio es un plato, en el orden de la cuenta, mandado a su estación
    (KITCHEN-F04); un menú, un plato por cada plato elegido (KITCHEN-F06). Las líneas de servicio no se
    cocinan.
@@ -441,7 +443,8 @@ Pasos:
    estación no nombra una impresora concreta), no pide hoja: esos platos se ven solo en la pantalla.
    Vale igual para la ronda que envía el camarero (KITCHEN-F18) y para la que Ventas envía sola, que se
    imprime cuando llega a Cocina.
-2. La hoja lleva la etiqueta, el número, la ronda, el camarero y cada plato con su cantidad («2x»; uno al
+2. La hoja lleva la etiqueta (con «· Pedido online» detrás si su cuenta la abrió un pedido online), el número, la
+   ronda, el camarero y cada plato con su cantidad («2x»; uno al
    peso, con su unidad: «0.35 kg»), sus suplementos (uno por renglón) y su nota, y los platos de un menú
    sangrados bajo su cabecera (KITCHEN-F06, F07); si la ronda va urgente, `!! URGENTE !!`.
 3. La hoja sale entera en el idioma del negocio, mande quien mande la ronda, porque la leen los cocineros:

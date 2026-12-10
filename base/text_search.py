@@ -4,6 +4,7 @@ PostgreSQL's ``unaccent``, which a migration of ``base`` installs in every hub's
 the column and the term, as stores, tills and search engines do.
 """
 
+import unicodedata
 from collections.abc import Iterable
 from functools import reduce
 from operator import or_
@@ -22,6 +23,13 @@ def contains_text(term: str, *fields: str) -> Q:
     """
     # Unaccent is bilateral: the lookup strips the term's accents as well as the column's.
     return reduce(or_, (Q(IContains(Unaccent(Cast(F(field), TextField())), term)) for field in fields))
+
+
+def plain_text(text: str) -> str:
+    """``text`` as a search compares it outside the database: lowercase, without accents and with single spaces, so
+    «Crustáceos» and «crustaceos » are the same words, as ``contains_text`` finds them."""
+    decomposed = unicodedata.normalize("NFD", text.casefold())
+    return " ".join("".join(char for char in decomposed if not unicodedata.combining(char)).split())
 
 
 def shown_text(column: str, shown: Iterable[tuple[Q, object]]) -> Case:

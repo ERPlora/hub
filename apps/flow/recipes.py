@@ -40,6 +40,7 @@ from django.utils.translation import gettext_lazy as _
 from live.context import Scope
 from live.errors import Conflict, NotFound
 from live.meta import LiveAppConfig, module_configs
+from live.ninja import field_message
 
 from apps.flow import document, queries
 from apps.flow.models import Flow
@@ -179,7 +180,7 @@ def _problem(scope: Scope, config: LiveAppConfig, declared: Any) -> tuple[str, s
     except pydantic.ValidationError as error:
         first = error.errors()[0]
         where = ".".join(str(part) for part in first["loc"])
-        return INVALID, str(NOT_A_RECIPE) % {"problem": f"{where}: {first['msg']}"}, ()
+        return INVALID, str(NOT_A_RECIPE) % {"problem": f"{where}: {field_message(first)}"}, ()
     lacking = tuple(sorted(_apps_named(parsed) - set(queries.catalog.active_apps(scope))))
     if lacking:
         return NEEDS_APPS, str(NEEDS_APPS_MESSAGE) % {"apps": ", ".join(lacking)}, lacking

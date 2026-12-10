@@ -16,6 +16,7 @@ from apps.printing import documents
 from apps.printing.models import ENCODING_PROBE, Printer, PrintJob, Settings
 from apps.printing.queries.device_reads import this_device_key
 from apps.printing.queries.job_printer import job_printer
+from apps.printing.queries.main_device import check_main_device
 from apps.printing.queries.jobs import actor, job_row
 from apps.printing.queries.printers import find_printer
 from apps.printing.queries.settings import current_settings
@@ -157,6 +158,7 @@ def _queue_job(
     """The job ``data`` asks for, its ``document`` stamped, written under ``job_key``, and why its receipt was left out,
     if it was: at checkout with the receipt off, only the drawer's kick travels, and nothing at all without cash to open
     it for."""
+    check_main_device(ctx, data.document_type, data.format, settings)
     usage = data.usage or documents.default_usage(data.document_type)
     if data.printer is not None:
         printer = _given_printer(data.printer, data.format)

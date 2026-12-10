@@ -381,10 +381,6 @@ msgstr "Solo puedes cancelar tus propias solicitudes pendientes."
 msgid "Regular schedule"
 msgstr "Horario habitual"
 
-#, python-format
-msgid "Permission “%(permission)s” is required."
-msgstr "Se necesita el permiso «%(permission)s»."
-
 msgid "Week"
 msgstr "Semana"
 

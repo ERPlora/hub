@@ -11,13 +11,6 @@
     "retry": "Retry",
     "appInactive": "This app is not active in this business",
     "noPermission": "You do not have permission to see reports",
-    "source": {
-      "title": "With what data?",
-      "label": "Data",
-      "placeholder": "Choose a list",
-      "submit": "New report",
-      "failed": "The report could not be created."
-    },
     "rename": {
       "title": "Rename report",
       "label": "Name",
@@ -146,7 +139,7 @@
     "suggestions": {
       "salesMonth": "How much did I sell this month?",
       "salesHours": "At what times do I sell most?",
-      "saleLines": "Which products do I sell most?",
+      "saleLines": "Which products sell the most and which the least?",
       "products": "Which products are most expensive?",
       "customers": "How many customers do I have?",
       "invoices": "How much did I invoice this month?",

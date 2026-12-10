@@ -30,6 +30,8 @@ def test_every_reading_is_live():
         "printing.device.list",
         # The Home's «Set up your printer» and the bell's «Nothing is printing», through base's own queries.
         "printing.device.coverage",
+        # Whether this device may print the bill and the receipt, for the screens of Sales.
+        "printing.device.can_print_receipts",
     }
 
 
@@ -87,3 +89,8 @@ def test_the_summary_by_function_re_runs_when_a_device_is_set_up_changed_or_reti
     # Its «no device prints it» moves with the devices.
     for event in events.DEVICE_EVENTS:
         assert "printing.job.summary" in live_registry.affected([event]), event
+
+
+def test_whether_a_device_prints_the_bill_re_runs_with_the_settings_its_printers_and_the_devices():
+    for event in (events.SETTINGS_UPDATED, events.PRINTER_UPDATED, *events.DEVICE_EVENTS):
+        assert "printing.device.can_print_receipts" in live_registry.affected([event]), event

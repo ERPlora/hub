@@ -11,7 +11,7 @@
 //   address may break anywhere; so may a box with `word-break: break-all`, `line-break: anywhere` or `hyphens: auto`).
 // - A field's hint (its placeholder, while the field is empty) wider than the room the field leaves its text: «…» if the
 //   field draws it, cut if not. Nothing else gives it whole: the hint is what says what to write there.
-import type { BrowserContext, Page } from '@playwright/test';
+import type { BrowserContext, Frame, Page } from '@playwright/test';
 
 export interface CutText {
   kind: 'cut' | 'ellipsis' | 'split-word';
@@ -31,14 +31,15 @@ export async function measureInOneFont(context: BrowserContext): Promise<void> {
   });
 }
 
-/** Every text of the page that a person cannot read whole, once per box and text; inside the elements that match
- *  `whole`, also a text shortened with a title that gives it whole. */
-export function cutTexts(page: Page, whole = ''): Promise<CutText[]> {
-  return page.evaluate(scan, whole);
+/** Every text of the page, or of a frame in it such as a preview, that a person cannot read whole, once per box and
+ *  text; inside the elements that match `whole`, also a text shortened with a title that gives it whole. With `within`,
+ *  only the texts inside the first element that matches it; none there fails. */
+export function cutTexts(page: Page | Frame, whole = '', within = ''): Promise<CutText[]> {
+  return page.evaluate(scan, { whole, within });
 }
 
 /** Runs in the page: it can only use what it declares. */
-function scan(whole: string): CutText[] {
+function scan({ whole, within }: { whole: string; within: string }): CutText[] {
   interface Edges {
     l: number;
     t: number;
@@ -222,6 +223,8 @@ function scan(whole: string): CutText[] {
       else if (node instanceof Element && node.shadowRoot) walk(node.shadowRoot);
     }
   };
-  walk(document.body);
+  const root = within ? document.querySelector(within) : document.body;
+  if (!root) throw new Error(`cutTexts: nothing on the page matches ${within}`);
+  walk(root);
   return [...found.values()];
 }

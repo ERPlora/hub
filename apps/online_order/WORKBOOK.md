@@ -102,15 +102,16 @@ arriba. Desde aquí arma su pedido y lo envía al local.
 Dirección `/p/<negocio>/order/<código>`, sin sesión, en el idioma del móvil (español o inglés). Arriba, el nombre del
 negocio y «Mesa 4 · Terraza» (sin zona, solo «Mesa 4»). Debajo, **Menús** primero, con el precio cerrado de cada menú y
 sus platos («Primeros · Segundos · Bebida»), y después cada categoría de Inventario en su orden, con sus platos
-ordenados por nombre: la foto (si la tiene), el nombre, la descripción, «Alérgenos: Gluten, Leche» y el precio. Los
+ordenados por nombre: la foto (si la tiene), el nombre, la descripción, «Alérgenos: Gluten, Leche» y el precio; el de
+un producto que se vende al peso o por medida dice a qué se refiere («32,00 € / kg», como la línea del TPV). Los
 platos sin categoría van al final, en «Otros platos». Tocar un plato abre su ficha con la foto en grande, lo mismo de la
 fila y cada grupo de suplementos con cuántos se eligen («Opcional · hasta 2», «Elige 1») y cada opción con sus
 alérgenos y lo que suma («+0,50 €»); tocar un menú abre sus platos, curso a curso, del mismo modo. En la ficha se marca
 lo que se quiere de cada grupo (en uno de un solo elegido, marcar otro cambia el elegido; uno lleno deja esperando los
-demás; lo que se puede repetir lleva uno menos y uno más con su cuenta), cuántos y una nota para cocina; **Añadir · 8,00 €**
-lo pone en el pedido, y espera mientras un grupo no tiene lo que pide. Abajo, **Ver pedido (3) · 25,50 €** abre el
-pedido: cada línea con lo que lleva, su nota y su importe, uno menos y uno más (uno menos en una línea de uno la quita) y
-el total; **Enviar pedido** lo manda al local. Si el negocio solo deja pedir dentro de su horario y ahora está
+demás; lo que se puede repetir lleva uno menos y uno más con su cuenta), cuántos (de un producto al peso, la cantidad en
+su unidad, que se teclea como en el TPV: «0,5» kg) y una nota para cocina; **Añadir · 8,00 €** lo pone en el pedido, y espera mientras un grupo no tiene lo que pide. Abajo, **Ver pedido (3) · 25,50 €** abre el
+pedido: cada línea con lo que lleva, su nota y su importe, uno menos y uno más (uno menos en una línea de uno la quita; en
+una al peso, la cantidad con su unidad, que se puede teclear) y el total; **Enviar pedido** lo manda al local. Si el negocio solo deja pedir dentro de su horario y ahora está
 cerrado, arriba dice «Ahora no se aceptan pedidos» con «Pregunta al personal.», y en el pedido **Enviar pedido** se
 queda apagado con el mismo aviso. Los importes son los de la carta; el local vuelve a ponerles precio al
 recibir el pedido. Enviado, el pedido sale arriba, en **Tus pedidos**: cada pedido que ha enviado ese móvil, el más
@@ -133,7 +134,8 @@ envió, el de «Llegó»), Cliente (el nombre y el teléfono de
 quien encarga, o «Cliente borrado» si su ficha ya no existe, y en uno a domicilio también su dirección y su código
 postal: «Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001», solo «Cliente borrado» si se borraron sus datos
 (ONLINE_ORDER-F17); nada en el de una mesa), Pedido (cada línea con su
-cantidad, lo que lleva y su nota: «2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»; en uno a domicilio
+cantidad, lo que lleva y su nota: «2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)», y la de un producto al
+peso con su unidad, «0,5 kg Gambas»; en uno a domicilio
 acaba en el envío, «Envío 2,50 €», o «Envío gratis» si su zona no lo cobra), Total y Llegó (la
 hora); en una pantalla estrecha, lo que no cabe se ve al abrir la fila (primero se va quien encarga, después el total
 y después «Llegó», antes que cortar la hora de un encargo en «Dónde»).
@@ -274,7 +276,8 @@ Pasos:
 1. Escanea el QR de su mesa con la cámara del móvil y se abre la página de la mesa, con el nombre del negocio y su
    mesa con la zona («Mesa 4 · Terraza»).
 2. Ve la carta completa: los menús y los productos a la venta que se muestran en la carta, por categoría, con su foto,
-   su descripción, sus alérgenos y su precio. Lo agotado no sale, ni lo que el negocio no muestra en la carta.
+   su descripción, sus alérgenos y su precio. El de un producto que se vende al peso o por medida dice a qué se refiere
+   («32,00 € / kg»). Lo agotado no sale, ni lo que el negocio no muestra en la carta.
 3. Toca un plato y ve sus suplementos, cuántos se eligen de cada grupo y lo que suma cada uno; toca un menú y ve sus
    platos, curso a curso, con sus alérgenos.
 4. Con **Redsys** encendida y su pago desde la mesa, si la mesa tiene la cuenta abierta con algo por cobrar, arriba ve
@@ -285,7 +288,7 @@ Sale: nada; solo se lee. La página no enseña costes, existencias, impuestos ni
 Si falla: un QR que ya no vale (regenerado, o de una mesa borrada) enseña «Este QR ya no está activo» con «Pide ayuda
 al personal.», y nada del negocio; sin platos a la venta, «Aún no hay platos en la carta»; si la carta no carga, «No se
 ha podido cargar la carta.» con «Reintentar».
-Implicados: ONLINE_ORDER-F01, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
+Implicados: ONLINE_ORDER-F01, INVENTORY-F26, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 El cliente pide desde su mesa
 Estado: hecho
@@ -293,21 +296,24 @@ Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
 Pasos:
 1. En la carta de su mesa, toca un plato o un menú, marca sus suplementos o los platos de cada curso, elige cuántos,
-   escribe si quiere una nota para cocina y pulsa **Añadir**.
+   escribe si quiere una nota para cocina y pulsa **Añadir**. De un producto que se vende al peso o por medida teclea la
+   cantidad en su unidad, como en el TPV (0,5 kg), y **Añadir** dice lo que cuesta esa cantidad.
 2. Pulsa **Ver pedido**: revisa cada línea y el total, cambia cuántos o quita alguna.
 3. Pulsa **Enviar pedido**: el pedido queda guardado en el local y sale en **Tus pedidos**. Si la mesa tiene la cuenta
    abierta, o el negocio acepta los pedidos automáticamente, entra en ella; si no, espera a que lo acepten.
 Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús) y la mesa (Mesas).
 Sale: el pedido de la mesa, cada plato con sus suplementos y cada menú con sus platos al precio de la carta, y su
-aviso.
+aviso. Un producto al peso va con su cantidad en su unidad y cuesta lo que cobraría su línea en el TPV (el precio por esa
+cantidad, redondeado una vez al céntimo); al aceptarlo, entra así en la cuenta y en la comanda.
 Si falla: no se guarda nada y el pedido se queda en el móvil para enviarlo otra vez. Un plato o un menú que ya no está
 en la carta (agotado, oculto o quitado mientras pedía: «Esto ya no está en la carta: quítalo de tu pedido y vuelve a
 enviarlo.»); un grupo de suplementos o un curso del menú sin lo que pide, o un plato del menú agotado (el motivo de
 Suplementos o de Menús); demasiados pedidos seguidos desde la misma mesa o en el negocio («Demasiados pedidos seguidos.
 Inténtalo dentro de unos minutos o pide ayuda al personal.»); un QR que ya no vale («Este QR ya no está activo»); fuera
 del horario, si el negocio solo deja pedir dentro de él («Ahora no se aceptan pedidos. Pregunta al personal.»); sin
-conexión («Sin conexión. Compruébala y vuelve a enviar el pedido.»).
-Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07
+conexión («Sin conexión. Compruébala y vuelve a enviar el pedido.»). Una cantidad que no encaja con el escalón de su
+unidad no se guarda («La cantidad no encaja con el escalón del producto (1 g).»).
+Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10
 
 ### ONLINE_ORDER-F05 Aceptar o rechazar el primer pedido de una mesa
 Estado: hecho
@@ -383,10 +389,13 @@ Pasos:
    abrió la cuenta, no de dónde salió cada ronda.
 3. Su comanda sale en cocina como un pedido para comer en el local («En sala»), también la de un pedido que entra en
    una cuenta ya abierta.
+4. La comanda de una cuenta que abrió un pedido online, de mesa o encargado, dice «Pedido online» en la pantalla de
+   Cocina y en el papel, en el idioma del negocio (KITCHEN-F08, KITCHEN-F10). La ronda que manda el propio pedido, sin
+   que la toque nadie del equipo, no nombra camarero, salvo el que atiende la cuenta: nunca sale un nombre interno.
 Entra: el pedido del cliente.
-Sale: la cuenta de Ventas con su origen y la comanda con su tipo.
+Sale: la cuenta de Ventas con su origen y la comanda con su tipo y su origen.
 Si falla: no aplica; lo pone el propio pedido.
-Implicados: ONLINE_ORDER-F05, SALE-F19, KITCHEN-F05
+Implicados: ONLINE_ORDER-F05, ONLINE_ORDER-F07, SALE-F19, KITCHEN-F05, KITCHEN-F08, KITCHEN-F10
 
 ### ONLINE_ORDER-F09 El cliente encarga para recoger
 Estado: hecho
@@ -735,8 +744,16 @@ más.
 - Modelos del pedido (UUIDv7, sin `hub_id`): `Order`, el pedido de una mesa (`table_id`, como `TableCode`), su estado
   (`pending`, `accepted` o `rejected`), su total y, una vez decidido, quién (`decided_by`, el id de la persona; vacío
   cuando entró solo en una cuenta abierta) y cuándo (`decided_at`); y `OrderLine`, cada línea: un plato
-  (`product_id`) o un menú (`combo_id`), nunca los dos, con su nombre, cuántos, su precio por unidad, su nota y lo que
-  lleva (`picks`: cada suplemento, o cada plato del menú con su curso, por su id y con lo que suma).
+  (`product_id`) o un menú (`combo_id`), nunca los dos, con su nombre, cuántos en su unidad (`quantity`, con hasta tres
+  decimales, y `unit`: `ud` en raciones y menús, la del producto si se vende al peso o por medida), su precio por
+  unidad, su nota y lo que lleva (`picks`: cada suplemento, o cada plato del menú con su curso, por su id y con lo que
+  suma).
+- La carta dice de cada plato a qué se refiere su precio (`price_quantity`, `pricing_unit`), en qué unidad se pide y su
+  escalón (`unit`, `step`, de `inventory.unit.list`) y `price_ratio`: cuántas veces su cantidad de precio es una de su
+  unidad, como fracción exacta. Con eso la página calcula lo mismo que el servidor, que pone precio a cada línea como
+  Ventas (`apps.sale.pricing`: precio × cantidad × esa fracción, redondeado una vez al céntimo, mitad hacia arriba) y
+  rechaza con `sale.quantity_off_grid` (`lines.<n>`) una cantidad fuera del escalón de su unidad, también media ración.
+  Las raciones y los menús siguen hasta 20 por línea (422 si no); lo medido, hasta 9999 de su unidad.
 - `online_order.public.send` lee las otras apps con `order_caller(ctx)` (`services/`): el contexto del visitante más
   `ORDER_READS`, los permisos de ver mesas, productos, suplementos y menús, y ninguno que escriba. El cliente solo manda
   ids: el precio de cada plato es el de `inventory.product.list_for_sale` (con «Mostrar en la carta»), Suplementos valora

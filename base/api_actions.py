@@ -14,7 +14,7 @@ ACTIONS = (READ, CREATE, UPDATE, DELETE)
 EVERY_APP = "*"
 
 #: Commands that make something new: a record, a line of a list, a file.
-CREATE_VERBS = frozenset({"create", "add", "bulk_create", "upload", "create_folder"})
+CREATE_VERBS = frozenset({"create", "add", "bulk_create", "upload", "create_folder", "import", "upload_invoice"})
 #: Commands that take something away for good.
 DELETE_VERBS = frozenset({"delete", "remove", "bulk_delete", "erase", "discard"})
 #: Commands that change what is already there: its fields, its state, a line of it, or that print or send it.
@@ -24,13 +24,14 @@ UPDATE_VERBS = frozenset(
         "assign", "auto_close", "bump", "cancel", "charge", "claim", "cleanup_expired", "clear", "clock_in",
         "clock_out", "close", "complete", "confirm", "convert", "correct", "count", "deactivate", "end", "fail", "flag",
         "initiate", "link", "link_customer", "link_order", "mark_abandoned", "mark_completed", "mark_done",
-        "mark_no_show", "mark_not_paid", "mark_paid", "mark_read", "mark_sent", "materialize", "merge", "move",
+        "mark_needed", "mark_no_show", "mark_not_needed", "mark_not_paid", "mark_paid", "mark_read", "mark_sent",
+        "materialize", "merge", "move",
         "no_show", "note_bill", "notify", "open", "park", "place", "print", "print_bill", "print_label",
         "print_receipt", "publish", "ready", "recall", "receive", "redeem", "regenerate", "register", "reject",
-        "release", "release_unconfirmed", "remove_voucher", "rename", "reopen", "reorder", "reprint", "reschedule",
+        "release", "release_unconfirmed", "remove_voucher", "rename", "renew", "reopen", "reorder", "reprint", "reschedule",
         "restore", "retire", "retry", "save", "seat", "send", "serve", "set", "set_active", "set_guests", "set_image",
         "set_rush", "set_sold_out", "set_status", "settle", "split", "start", "test", "test_drawer", "transfer",
-        "unpublish", "update", "upload_image", "void", "write_off",
+        "unmatch", "unpublish", "update", "upload_image", "void", "write_off",
     }
 )
 _BY_VERB = {

@@ -358,9 +358,9 @@ They are created by themselves with your first sale: create or change one only i
 another format, or to continue the numbering you brought from another system. Only whoever keeps the series sees it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:6cbf41abde47 -->
-Menu **Invoicing → Series** (only with permission to keep the series). A table with "Code" (with its year: "FACT · 2026"), "Name", "Type", "Prefix", "Format" (empty reads
-`PREFIX-YYYY-NNNNNN`), "Current no.", "Active" and "Default"; search box "Search code, name…". On a tablet, the prefix
+<!-- from WORKBOOK.md sha256:8405e0341a3c -->
+Menu **Invoicing → Series** (only with permission to keep the series). A table with "Code" (with its year: "FACT · 2026"), "Name", "Type", "Prefix", "Format" (the first number
+it gives, as in the list when it is chosen: "FACT-2026-000001"), "Current no.", "Active" and "Default"; search box "Search code, name…". On a tablet, the prefix
 and the format show when the row is opened; on a phone, also what comes after the name. **+** opens
 "New numbering series"; "Edit" (or tapping the row) opens "Edit series {code}" (INVOICE-F12,
 INVOICE-F13). Without an issuer, the same bell's notice "You cannot issue invoices yet" as in **Invoices** says
@@ -547,7 +547,7 @@ without the tax ID (it stays in the application's log), so that it never stays "
 Involved: SALE-F04, CUSTOMER-F17
 
 ### INVOICE-F03 Issue an invoice by hand
-<!-- from WORKBOOK.md sha256:4f489c7dc3df -->
+<!-- from WORKBOOK.md sha256:94ae6d12cafe -->
 Status: done
 Actor: employee, manager, administrator
 Screen: Invoices, Invoice sheet
@@ -607,7 +607,8 @@ If it fails: before anything is sent, above the sheet, "Some parts of the invoic
 under its place: in an invoice series, without the customer's name "Enter the customer’s name or choose their card.",
 without their tax ID "An invoice needs the customer’s tax ID." and without their address "An invoice needs the customer’s
 address."; a half-written item, "Write its description, quantity, price and rate."; and without any item, "Add at least
-one item." under the table. What the server refuses shows above the sheet and, when it is about a field, under that
+one item." under the table. A blank item, with neither a description nor a price, does not count: issuing takes it
+off the sheet. What the server refuses shows above the sheet and, when it is about a field, under that
 field: "That tax ID is not valid.", "Line 2: the price is not an amount…", a line with a price that comes to 0.00, a
 series that is inactive, does not issue invoices or belongs to another year than the date ("That series numbers another
 year…"), a date after today ("An invoice cannot be dated after today.") or before that of the last invoice of its series
@@ -864,7 +865,7 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:a9b3e179d4c9 -->
+<!-- from WORKBOOK.md sha256:c94d21d0c2cd -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -879,7 +880,8 @@ Steps:
    years or between series. "Other format" opens a field where it is written with the placeholders shown
    under it.
 3. Tap "Create series". The window closes and the series appears with "Current no." one less than the
-   next number.
+   next number and, in "Format", the first number it gives: the one the list said or, with "Other format", its own,
+   never its placeholders.
 In: what the person types.
 Out: the series; if it was marked default, the one that was default that year stops being so. For sales
 and refunds to use it, the code has to be TICKET, FACT or RECT; with another code, it is for the manual
@@ -1318,7 +1320,7 @@ assistant is told they lack the permission.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F21, INVOICE-F25, INVOICE-F26
 
 ### INVOICE-F28 Make a quote
-<!-- from WORKBOOK.md sha256:3d0b491a0b50 -->
+<!-- from WORKBOOK.md sha256:35a190bc925a -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1343,8 +1345,9 @@ it spends no number of any invoice series, carries no QR and does not go to Veri
 If it fails: on the sheet, "Save" sends nothing while something is missing: on top it says "Some parts of the quote are
 not complete yet." and each gap shows in its place: without a name or a card, "Enter the customer's name or choose their
 card." under "Customer"; a half-written item (without a description, with quantity 0, without a price or without a
-rate), "Write its description, quantity, price and rate." under it; without any item, "Add at least one item.". A price
-that is not an amount says which one ("Line 2: the price is not an amount…"). A validity before the date, "The validity
+rate), "Write its description, quantity, price and rate." under it; without any item, "Add at least one item.". A blank item, with neither a
+description nor a price, like the one a new sheet starts with, does not count: "Save" takes it off the sheet and saves
+the rest. A price that is not an amount says which one ("Line 2: the price is not an amount…"). A validity before the date, "The validity
 cannot be before the quote's date."; a card that is not found, or a name that fits several, is said by Customers with
 its own message. Nothing is saved and no number is spent.
 Involved: INVOICE-F29, INVOICE-F30, INVOICE-F31, INVOICE-F32, INVOICE-F33, INVOICE-F34, INVOICE-F35, CUSTOMER-F17, INVOICE-F36, INVOICE-F37, INVOICE-F39, INVOICE-F40, INVOICE-F41
@@ -1558,7 +1561,7 @@ issue invoices does not see the button. Nothing is issued, no number is spent an
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:3ba8f6e3f2c1 -->
+<!-- from WORKBOOK.md sha256:80ff17eef0e4 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1601,7 +1604,9 @@ If it fails: with something half done, "Save" sends nothing: above the sheet it 
 complete yet." and each gap shows under its row, its block or the customer: a half-written item, "Write its description,
 quantity, price and rate."; a section without a title, "Write the title of the section."; an empty note, "Write the text
 of the note."; a block without text, "Write the text of the block."; without a customer, "Enter the customer's name or
-choose their card."; and without any item, "Add at least one item." under the table. The rest, as when making a quote.
+choose their card."; and without any item, "Add at least one item." under the table. A blank item, with neither a description nor a price
+(the one a new sheet starts with or the one "Item" adds), does not count: "Save" takes it off the sheet and saves the
+rest. The rest, as when making a quote.
 If it cannot be saved, above the sheet shows "The quote could not be saved", the reason and "Your changes are still on
 the sheet.", with "Retry", and what was written stays. Leaving with unsaved changes asks "Discard the changes?". An
 accepted, rejected or invoiced one is not changed: "This quote can no longer be changed: a quote is changed only while
@@ -1714,7 +1719,7 @@ the administrator see "Save as template"; through the API, the others are told t
 Involved: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
 
 ### INVOICE-F40 Ask the assistant for items and blocks for the open sheet
-<!-- from WORKBOOK.md sha256:78d3e28bff1c -->
+<!-- from WORKBOOK.md sha256:82f8b361dd28 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Invoices, assistant
@@ -1723,7 +1728,10 @@ Steps:
    switches to its narrow view, with narrow margins so that no figure is cut; on a phone, the assistant takes the whole
    screen.
 2. Ask it for what you want to add: "add a line of 4 h of training at €45", "add a maintenance section with 10 hours at
-   €45", "add a payment terms block", "put a note: hourly rate, €45".
+   €45", "add a payment terms block", "put a note: hourly rate, €45". It goes on the sheet even when it is named like a
+   service or a product of the catalogue ("add an item of keratin treatment at €45"): the assistant only creates a
+   service or a product, or adds to a sale of the POS, if you expressly ask it to ("create the keratin treatment at €45
+   in Services"), and then with its card, as always.
 3. What it proposes appears on the sheet highlighted, in its place, with "Accept" and "Undo", and the assistant says what
    it added and where. Rows go at the end of the table or of the section you name; a block, above the table, under the
    totals or, if it is an annex, at the end. What is proposed does not count in the total until it is accepted.
@@ -1742,7 +1750,7 @@ sheet.
 Involved: INVOICE-F28, INVOICE-F29, INVOICE-F36, INVOICE-F38, INVOICE-F41, INVOICE-F42
 
 ### INVOICE-F41 Bring a quote in PDF, Word or Excel onto the sheet with the assistant
-<!-- from WORKBOOK.md sha256:b3ad4ceb2c7e -->
+<!-- from WORKBOOK.md sha256:cb5471cd4591 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, assistant
@@ -1758,7 +1766,8 @@ Steps:
 3. The amounts, the subtotals and the total are worked out by the app from the document's quantities, prices and rates.
    Adjust by talking what is still proposed ("remove the note at the end", "raise the hourly rate to €45") and by hand
    what you already accepted.
-4. "Accept" leaves it on the sheet, and "Save" stores it as a draft quote.
+4. "Accept" leaves it on the sheet, and "Save" stores it as a draft quote: the blank item the sheet starts with does
+   not count and goes when saving.
 In: the file, in PDF, Word or Excel, and what the person asks.
 Out: the sheet filled in with what is proposed, which is not saved until "Save".
 If it fails: a file that cannot be opened (protected or damaged), the assistant says so and proposes nothing. What it does

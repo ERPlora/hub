@@ -19,6 +19,7 @@ visitor, needs a right in Schedules to know whether a table may order.
 """
 
 from dataclasses import replace
+from functools import partial
 from typing import Any
 
 from django.db.models import QuerySet
@@ -27,6 +28,7 @@ from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
+from apps.online_order.measures import measure_of, units
 from apps.online_order.models import Order, Settings, TableCode
 from apps.online_order.schemas import (
     NoIn,
@@ -198,10 +200,11 @@ def get_settings(ctx: OperationContext, data: NoIn) -> dict:
     return settings_row(ctx, current_settings())
 
 
-def _dish(row: Any) -> dict:
-    """A row of ``inventory.product.list_for_sale``, as the customer sees it."""
-    fields = ("id", "name", "description", "price", "image_url", "allergens")
-    return {field: getattr(row, field) for field in fields}
+def _dish(row: Any, known: dict) -> dict:
+    """A row of ``inventory.product.list_for_sale``, as the customer sees it: with what its price is for and how its
+    quantity is typed, by Inventory's units ``known``."""
+    fields = ("id", "name", "description", "price", "image_url", "allergens", "price_quantity", "pricing_unit")
+    return {**{field: getattr(row, field) for field in fields}, **measure_of(row, known).row()}
 
 
 def _combos(reader: OperationContext) -> list[dict]:
@@ -260,7 +263,10 @@ def public_menu(ctx: OperationContext, data: PublicCodeIn) -> dict:
         # Ordered ahead, its time is what has to be within the hours.
         "ordering_open": ordering_open(ctx) if table else True,
         **offer,
-        "groups": [{"name": name, "items": items} for _id, name, items in product_groups(reader, shown, _dish)],
+        "groups": [
+            {"name": name, "items": items}
+            for _id, name, items in product_groups(reader, shown, partial(_dish, known=units(reader)))
+        ],
         "combos": _combos(reader),
     }
 
@@ -315,7 +321,7 @@ def _waiting_line(line) -> dict:
         picks = [f"{pick['quantity']}× {pick['name']}" if pick["quantity"] > 1 else pick["name"] for pick in line.picks]
     else:
         picks = [pick["name"] for pick in line.picks]
-    return {"name": line.name, "quantity": line.quantity, "picks": picks, "notes": line.notes}
+    return {"name": line.name, "quantity": line.quantity, "unit": line.unit, "picks": picks, "notes": line.notes}
 
 
 @operation(

@@ -6,7 +6,8 @@
 // with search, the filters behind the table's funnel (date, payment, status, total on their columns; a
 // date range replaces the period; an amount it cannot read, or a «to» day before its «from», is said
 // under its field and does not filter) and
-// 50 a page. A row opens its document; «Document» and «Reprint» for everyone; «Void» and
+// 50 a page. A row opens its document; «Document» and «Reprint» for everyone («Reprint» only on a device that prints
+// the receipt, PRINTING-F26); «Void» and
 // «Refund» for everyone too, only where they apply: whoever does them with a manager's approval hears so as they begin
 // (the windows ask for it on this very device: BASE-F84), whoever their role says no to is told and no window opens; a sale whose fiscal documents wait says «Document
 // pending» under its status and offers «Issue now» (`sale.sale.issue_documents`) to whoever charges. Charges, voids and refunds come back through the
@@ -35,6 +36,7 @@ import SalesKpis from '../components/sales/SalesKpis.vue';
 import SalesWeek from '../components/sales/SalesWeek.vue';
 import { useBusinessDay } from '../components/sales/useBusinessDay';
 import VoidSaleModal from '../components/sales/VoidSaleModal.vue';
+import { useReceiptsHere } from '../composables/useReceiptsHere';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { mayBegin } from '../lib/approval';
@@ -184,6 +186,8 @@ const voidable = (row: SaleRow): boolean => row.status === 'completed' && !row.h
 const refundable = (row: SaleRow): boolean => row.status === 'completed' && (row.refundable_total > 0 || row.sessions_to_return > 0);
 
 const reprinting = shallowRef<string | null>(null);
+/** «Reprint» only where this device prints the receipt (PRINTING-F26). */
+const receiptsHere = useReceiptsHere();
 
 // «Issue now»: the documents Invoicing could not issue in the write.
 const issuing = useCommand('sale.sale.issue_documents');
@@ -204,7 +208,9 @@ async function issue(row: SaleRow): Promise<void> {
 
 const actions = computed<DataTableAction<SaleRow>[]>(() => [
   { id: 'document', label: t('sale.sales.actions.document'), icon: 'receipt-outline' },
-  { id: 'reprint', label: t('sale.sales.actions.reprint'), icon: 'copy-outline', loading: (row) => reprinting.value === row.id },
+  ...(receiptsHere.value
+    ? [{ id: 'reprint', label: t('sale.sales.actions.reprint'), icon: 'copy-outline', loading: (row: SaleRow) => reprinting.value === row.id }]
+    : []),
   ...(canIssue.value
     ? [
         {
@@ -235,7 +241,7 @@ function openDocument(row: SaleRow): void {
 
 function onAction({ actionId, row }: { actionId: string; row: SaleRow }): void {
   if (actionId === 'document') openDocument(row);
-  else if (actionId === 'reprint' && !reprinting.value) reprinting.value = row.id;
+  else if (actionId === 'reprint' && receiptsHere.value && !reprinting.value) reprinting.value = row.id;
   else if (actionId === 'issue' && canIssue.value && row.documents_pending && !issuingId.value) void issue(row);
   else if (actionId === 'void' && voidable(row)) beginVoid(row);
   else if (actionId === 'refund' && refundable(row)) beginRefund(row);

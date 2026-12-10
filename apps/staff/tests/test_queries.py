@@ -61,7 +61,7 @@ pytestmark = HUB_DB
         ("staff.schedule.detail", "staff.view", ByIdIn, ScheduleDetailOut, False),
         ("staff.availability.for_member", "staff.view", AvailabilityIn, AvailabilityOut, True),
         ("staff.time_off.list", "staff.view_time_off", TimeOffListIn, TimeOffPage, False),
-        ("staff.time_off.detail", "staff.view_time_off_detail", ByIdIn, TimeOffDetailOut, False),
+        ("staff.time_off.detail", "staff.view_time_off", ByIdIn, TimeOffDetailOut, False),
         ("staff.time_off.get", "staff.view_time_off", ByIdIn, TimeOffNamedOut, False),
         ("staff.time_off.today", "staff.view_time_off", TodayIn, TimeOffPage, False),
         ("staff.time_off.mine", "staff.view_time_off", MyTimeOffIn, TimeOffDetailPage, True),

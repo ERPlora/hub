@@ -123,11 +123,6 @@
       "count": 1
     }
   },
-  "apps/flow/frontend/lib/phrasing.ts": {
-    "max-params": {
-      "count": 3
-    }
-  },
   "apps/flow/frontend/lib/templates.ts": {
     "max-params": {
       "count": 1
@@ -618,7 +613,7 @@
   },
   "tests/e2e/assistant-probes-verdict.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     }
   },
   "tests/e2e/fix-ui-datatable-range-filter-labels.spec.ts": {

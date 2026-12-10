@@ -47,6 +47,9 @@ class PaymentFields(Schema):
 
 class PaymentRowOut(PaymentFields):
     sale_id: UUID | None = Field(description="The sale that charged it; none before it is charged.")
+    receipt: Literal["pending", "printed"] | None = Field(
+        description="Its receipt: left to print or printed; none before it is charged."
+    )
 
 
 class PaymentPage(Schema):

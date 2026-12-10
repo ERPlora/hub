@@ -137,7 +137,7 @@
       "thisPrints": "This device prints for: {printers}.",
       "thisNotSetUp": "This device does not print yet: “Print from this device” sets it up with the printers it reaches.",
       "thisAskSomeone": "This device does not print here: someone who manages the printers sets it up from it.",
-      "browser": "A browser cannot print: the paper comes out of the ERPlora app. Install it on the device next to the printers and set that device up from the app, in Printing → Devices.",
+      "browser": "From a browser you print through the device set up here: what you ask for comes out of the printer of its role. The ERPlora app is only needed on the device next to the printers: install it there and set it up from the app, in Printing → Devices.",
       "actions": {
         "edit": "Edit",
         "retire": "Retire"
@@ -313,10 +313,12 @@
         "print_receipt_on_sale": "Print receipt on checkout",
         "open_drawer_on_sale": "Open drawer on checkout",
         "print_logo": "Print the logo",
+        "any_device_prints_receipts": "Devices without their own printer can print the bill and the receipt",
         "receipt_copies": "Receipt copies"
       },
       "hints": {
-        "print_logo": "On the receipt, the table bill and the invoice; never on the kitchen orders. The logo is uploaded in Settings › Business."
+        "print_logo": "On the receipt, the table bill and the invoice; never on the kitchen orders. The logo is uploaded in Settings › Business.",
+        "any_device_prints_receipts": "Off, only a device set up with its own receipt printer prints them. Kitchen orders always print."
       },
       "automatic": "The first active one of this role",
       "receiptPerDevice": "From a device with its own receipt printer, the receipt comes out of its own.",

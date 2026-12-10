@@ -15,6 +15,10 @@ from base import operations as platform
 from base.text_search import contains_text
 
 SALES_UNAVAILABLE = _("Sales is not active in this business.")
+#: Sales's read that names one of its records by its id (an open check by ``order_id``).
+SALES_NAMES = "sale.record.get"
+#: Sales's read that names many of its checks at once, by their ids.
+SALES_CHECK_NAMES = "sale.order.names"
 
 
 def linked_customer_id(order_id: UUID) -> UUID | None:
@@ -49,7 +53,8 @@ def order_customer(ctx: OperationContext, data: OrderIn) -> dict:
     output=OrderPage,
     expose_api=True,
     ai=AI(
-        "Lists the order ids linked to a customer, newest first. The amounts live in the sale app.",
+        "Lists the orders linked to a customer, newest first, each as Sales names it: its table or title while open, "
+        "the number of its sale once charged. The amounts live in the sale app.",
         asks={
             "en": ("what orders does Pedro have?", "list Ana's orders"),
             "es": ("¿qué pedidos tiene el cliente Pedro?", "los pedidos de la clienta Ana"),
@@ -61,11 +66,21 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     links = OrderLink.objects.filter(customer=customer)
     if params.search:
         links = links.filter(contains_text(params.search.strip(), "order_id"))
-    return page(links.order_by("-linked_at", "-id"), params)
+    listed = page(links.order_by("-linked_at", "-id"), params)
+    names = _sales_names(ctx, [link.order_id for link in listed["rows"]])
+    fields = ("order_id", "customer_id", "linked_at")
+    listed["rows"] = [
+        {**{field: getattr(link, field) for field in fields}, "name": names.get(link.order_id)} for link in listed["rows"]
+    ]
+    return listed
 
 
-#: Sales's read that names one of its records by its id (an open check by ``order_id``).
-SALES_NAMES = "sale.record.get"
+def _sales_names(ctx: OperationContext, order_ids: list[UUID]) -> dict[UUID, str]:
+    """How Sales names the page's orders for the reader, in one read; an order is left out when they may not read it
+    there (Sales off or absent, no permission to see sales) or Sales no longer has it: its row says it without a name,
+    never by its id."""
+    named = platform.answer_if_on(ctx, SALES_CHECK_NAMES, {"order_ids": [str(order_id) for order_id in order_ids]})
+    return {row.order_id: row.name for row in named.rows} if named else {}
 
 
 # Not an assistant tool: what names the open order on the card of ``customer.order.link`` (``schemas.A_ORDER``). The

@@ -138,6 +138,7 @@ def create_option(ctx: OperationContext, data: OptionIn) -> dict:
         product=product,
         price_delta=data.price_delta,
         is_available=data.is_available,
+        always_on_menu=data.always_on_menu,
         sort_order=_next_order(group.options),
     )
     _saved(option.save, lambda: _product_free(group, product, field))
@@ -204,7 +205,8 @@ def bulk_create_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
     expose_api=True,
     ai={
         "description": "Change a choice: its supplement, mark it sold out («no flan today in the menu of the "
-        "day»: is_available false) or back on offer, or replace its product. It keeps its place.",
+        "day»: is_available false) or back on offer, mark it always on the menu («the beef steak is always on the "
+        "menu»: always_on_menu true; false takes the mark off), or replace its product. It keeps its place.",
         "risk": "normal",
         # The choice as the write will find it, before its card: the yes holds to it (hub#1231).
         "check": "combo.option.get",
@@ -212,10 +214,12 @@ def bulk_create_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
             "en": (
                 "the custard is sold out in the kids' menu",
                 "make the steak supplement 4 in the vegan menu",
+                "the salad stays on the menu of the day every day",
             ),
             "es": (
                 "se han acabado las natillas del menú infantil",
                 "el entrecot del menú vegano pasa a llevar 4 de suplemento",
+                "la ensalada está siempre en el menú del día, no cambia",
             ),
         },
     },
@@ -243,7 +247,7 @@ def update_option(ctx: OperationContext, data: OptionPatchIn) -> dict:
             _product_free(option.group, product, field, exclude=option.id)
             option.product = product
             changed.append("product")
-    for field in ("price_delta", "is_available"):
+    for field in ("price_delta", "is_available", "always_on_menu"):
         value = getattr(data, field)
         if field in sent and value is not None and getattr(option, field) != value:
             setattr(option, field, value)

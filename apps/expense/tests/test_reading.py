@@ -21,7 +21,7 @@ READ = {
     "number": "F-2026-12",
     "issue_date": "2026-03-14",
     "vat_breakdown": [{"base": 100, "rate": 21, "tax": 21}],
-    "total": 999,
+    "total": 121,
     "category": "supplies",
     "paid": False,
 }
@@ -59,9 +59,44 @@ def test_the_upload_answers_at_once_and_the_worker_reads_the_pdf(gateway, worker
     expense = expense_of(answer)
     assert (expense.status, expense.reading_failure, expense.resume_at) == ("to_review", "", None)
     assert (expense.supplier_name, expense.number, expense.issue_date) == ("Iberdrola Clientes", "F-2026-12", dt.date(2026, 3, 14))
-    # The total is worked out from the tax lines, not taken as read.
-    assert expense.total == 12100
+    assert (expense.total, expense.paid) == (12100, False)
     assert OutboxEvent.objects.filter(name="expense.expense.read").count() == 1
+
+
+def test_a_total_with_its_vat_included_read_as_the_base_keeps_the_total_of_the_document(gateway, worker):
+    read = {**READ, "total": 605, "vat_breakdown": [{"base": 605, "rate": 21, "tax": 105}]}
+    gateway.reply(CHAT, json=wants(read))
+    answer = uploaded(worker)
+    worker()
+    expense = expense_of(answer)
+    assert expense.total == 60500
+    assert list(expense.tax_lines.values_list("base", "tax")) == [(50000, 10500)]
+
+
+def test_the_reading_never_takes_back_the_payment_of_an_expense_already_paid(gateway, worker):
+    gateway.reply(CHAT, json=wants(READ))
+    answer = uploaded(worker)
+    expense_of(answer).__class__.objects.filter(pk=answer.id).update(paid=True)
+    worker()
+    assert expense_of(answer).paid is True
+
+
+def test_a_document_in_another_currency_keeps_it_and_leaves_its_amounts_to_write(gateway, worker):
+    read = {**READ, "currency": "USD", "vat_breakdown": [], "withholding_amount": 1, "total": 10.85}
+    gateway.reply(CHAT, json=wants(read))
+    answer = uploaded(worker)
+    worker()
+    expense = expense_of(answer)
+    assert (expense.status, expense.document_currency, expense.supplier_name) == ("to_review", "USD", "Iberdrola Clientes")
+    assert (expense.total, expense.withholding_amount, expense.tax_lines.count()) == (0, 0, 0)
+
+
+def test_a_document_in_the_business_currency_is_read_as_always(gateway, worker):
+    gateway.reply(CHAT, json=wants({**READ, "currency": "EUR"}))
+    answer = uploaded(worker)
+    worker()
+    expense = expense_of(answer)
+    assert (expense.document_currency, expense.total) == ("", 12100)
 
 
 def test_a_photo_is_sent_smaller_as_an_image(gateway, worker):

@@ -13,7 +13,7 @@ from django.utils.translation import pgettext_lazy
 from live.context import OperationContext
 from live.errors import Conflict
 
-from apps.online_order.models import Order, OrderLine
+from apps.online_order.models import Order
 from apps.online_order.queries.ordering_ahead import delivery_zone
 from apps.online_order.schemas import DeliveryIn
 from base.business import money_text
@@ -34,14 +34,14 @@ NOTE_LENGTH = 255
 OPEN_PRICE = frozenset({"sale.sell_open_price"})
 
 
-def delivery_terms(ctx: OperationContext, details: DeliveryIn, lines: list[OrderLine]) -> dict:
+def delivery_terms(ctx: OperationContext, details: DeliveryIn, dishes: int) -> dict:
     """What an order for delivery to ``details`` keeps: where it goes and its zone's charge. Refused when no zone
-    delivers to its postal code, or when ``lines`` do not reach the zone's minimum."""
+    delivers to its postal code, or when its dishes, which come to ``dishes``, do not reach the zone's minimum."""
     zone = delivery_zone(details.postal_code)
     if zone is None:
         message = str(NO_DELIVERY_ZONE)
         raise Conflict(message, code="online_order.no_delivery_zone", fields={"delivery.postal_code": message})
-    if sum(line.unit_price * line.quantity for line in lines) < zone.min_order:
+    if dishes < zone.min_order:
         amount = money_text(zone.min_order, business_currency(ctx.scope))
         raise Conflict(str(BELOW_MINIMUM) % {"amount": amount}, code="online_order.below_minimum")
     return {"address": details.address, "postal_code": details.postal_code, "delivery_fee": zone.delivery_fee}

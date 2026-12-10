@@ -112,6 +112,7 @@
     "card": {
       "aria": "Ticket {n}",
       "waiter": "Waiter: {name}",
+      "online": "Online order",
       "round": "Round {n}",
       "allergy": "Allergy",
       "allergyNames": "Allergy: {names}",

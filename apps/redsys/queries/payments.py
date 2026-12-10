@@ -1,5 +1,5 @@
 """Whether a table's check may be paid by card now, and how a payment a phone started is going. Sales is read by its
-operations, with its reading permission added to the page's visitor for those calls alone."""
+operations, with its reading permission and Menus' added to the page's visitor for those calls alone."""
 
 from dataclasses import replace
 from uuid import UUID
@@ -17,8 +17,8 @@ from base.operations import business_currency, call
 
 #: What Redsys's form charges in: the euro (978).
 EURO = "EUR"
-#: What reading the check adds to the page's visitor.
-SALE_READS = frozenset({"sale.view_sale"})
+#: What reading the check adds to the page's visitor: Sales values each set menu of the check again with Menus.
+SALE_READS = frozenset({"sale.view_sale", "combo.view"})
 PAYMENT_NOT_FOUND = _("That payment does not exist.")
 
 

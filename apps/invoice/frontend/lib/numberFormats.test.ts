@@ -6,7 +6,7 @@ import { firstNumber, listedFormat, NUMBER_FORMATS } from './numberFormats';
 
 describe('the usual number formats', () => {
   it('are the default one and three more, each written with the prefix and the year', () => {
-    expect(NUMBER_FORMATS.map((format) => firstNumber(format, 'FACT', 2026))).toEqual([
+    expect(NUMBER_FORMATS.map((format) => firstNumber(format, { prefix: 'FACT', year: 2026 }))).toEqual([
       'FACT-2026-000001',
       'FACT-2026-0001',
       'FACT/2026/0001',
@@ -22,8 +22,12 @@ describe('the usual number formats', () => {
   });
 
   it('writes the first number as the server does: the width is a minimum and {seq} has none', () => {
-    expect(firstNumber('{prefix}{year}{seq}', 'PRE', 2027)).toBe('PRE20271');
-    expect(firstNumber('', 'PRE', 2027)).toBe('PRE-2027-000001');
+    expect(firstNumber('{prefix}{year}{seq}', { prefix: 'PRE', year: 2027 })).toBe('PRE20271');
+    expect(firstNumber('', { prefix: 'PRE', year: 2027 })).toBe('PRE-2027-000001');
+  });
+
+  it('writes the code of the series where a format typed by hand asks for it', () => {
+    expect(firstNumber('{code}/{year}/{prefix}{seq:03d}', { prefix: 'F', code: 'SHOP', year: 2026 })).toBe('SHOP/2026/F001');
   });
 });
 

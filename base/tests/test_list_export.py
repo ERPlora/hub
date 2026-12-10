@@ -107,6 +107,15 @@ def test_a_column_that_is_no_field_of_its_rows_is_left_out_and_one_inside_a_fiel
 
 
 @HUB_DB
+def test_a_yes_or_no_is_written_with_the_words_the_table_gives_true_and_false():
+    Customer.objects.create(name="Ana", is_active=True)
+    Customer.objects.create(name="Bea", is_active=False)
+    state = {"key": "is_active", "label": "Estado", "options": {"true": "Activo", "false": "De baja"}}
+    answer = export(columns=[CUSTOMERS[0], state], params={"sort": "name"})
+    assert csv_rows(answer) == [["Nombre", "Estado"], ["Ana", "Activo"], ["Bea", "De baja"]]
+
+
+@HUB_DB
 def test_its_filters_its_search_and_its_order_are_the_tables():
     for name, active in (("Ana", True), ("Bea", False), ("Berta", False), ("Carla", False)):
         Customer.objects.create(name=name, is_active=active)
@@ -195,6 +204,21 @@ def test_whoever_may_read_the_list_but_not_its_own_export_downloads_the_common_o
     assert csv_rows(answer)[0] == ["Nombre", "Precio", "Tipo"]
     with_export = ctx_with("inventory.view_product", "inventory.export_product")
     assert export(with_export, operation="inventory.product.list", columns=PRODUCTS).filename == "inventario-productos.csv"
+
+
+@HUB_DB
+def test_every_file_a_list_s_own_export_writes_is_named_in_the_language_of_whoever_downloads_it():
+    # With the Hub in Spanish, Clientes, Registros and Aprobaciones downloaded «customers.csv», «attendance.csv» and
+    # «approvals.csv»: the common download hands on the name its own export writes.
+    def names(language: str) -> dict[str, str]:
+        return {
+            own: export(admin(language), operation=listed, format=file_format, columns=[{"key": "id", "label": "Id"}]).filename
+            for (listed, file_format), own in list_export.own_exports().items()
+        }
+
+    english, spanish = names("en"), names("es")
+    assert [own for own in english if english[own] == spanish[own]] == []
+    assert (spanish["customer.customer.export"], english["customer.customer.export"]) == ("clientes.csv", "customers.csv")
 
 
 def test_every_own_export_an_app_declares_is_a_read_of_a_list_it_downloads():

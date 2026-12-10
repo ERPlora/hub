@@ -286,7 +286,8 @@ def test_without_printing_permission_the_ticket_opens_and_says_why_no_paper(
         {"order_id": str(order.id)},
         ctx_for(permissions=permissions),
     )
-    assert ticket.saved and "printing.view_settings" in ticket.print_error
+    assert ticket.saved
+    assert ticket.print_error == "You don't have permission to “View printers, settings and the queue”."
     assert jobs() == []
 
 

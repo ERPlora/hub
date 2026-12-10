@@ -231,7 +231,7 @@ your answer**, with what an automation asks them.
 Involved: FLOW-F02, FLOW-F04, FLOW-F18
 
 ### FLOW-F02 See, search and sort the automations
-<!-- from WORKBOOK.md sha256:a3c71ebb0e14 -->
+<!-- from WORKBOOK.md sha256:3e15393258f4 -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
@@ -246,11 +246,13 @@ Steps:
    line and the rest goes below.
 3. With no results: "Nothing here matches that." and **Show them all again**.
 4. Tap a row to open it in the editor.
+5. With **Download** on the table's toolbar the list comes down as it is searched, filtered and sorted, in Excel, PDF
+   or CSV: the name, when it last ran and its state in the words of its row, "Active", "Paused" or "Unfinished".
 In: the business's automations, in pages of up to 100.
 Out: nothing saved. The list updates itself when someone changes one or a run ends.
 If it fails: if the list cannot be read, the message in red at the top with **Retry**; what was already
 painted stays.
-Involved: FLOW-F01, FLOW-F03, FLOW-F06, FLOW-F07
+Involved: FLOW-F01, FLOW-F03, FLOW-F06, FLOW-F07, BASE-F138
 
 ### FLOW-F03 Turn on or pause from the list, one or several
 <!-- from WORKBOOK.md sha256:c330bcc1a2ee -->
@@ -272,7 +274,7 @@ If it fails: the message in red at the top; the row stays as it was.
 Involved: FLOW-F12, FLOW-F14, FLOW-F22, FLOW-F23
 
 ### FLOW-F04 Create an automation from a gallery card
-<!-- from WORKBOOK.md sha256:e2b833147fbb -->
+<!-- from WORKBOOK.md sha256:09072e47a683 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automations
@@ -284,9 +286,11 @@ Steps:
 3. Press **Use this one** ("It is created paused. Nothing happens until you turn it on.").
 4. The editor of the new one opens, paused, on the **Permissions** tab. Then grant its permissions, try it
    and turn it on.
-5. If the business already has it, the card carries "Active", "Paused" or "Unfinished" (without permissions)
-   and the first button is **See it**; **Use this one** is still available and creates a second one. A
-   schedule card is recognised by its schedule and what it does, even if it was renamed.
+5. If there is already an automation created with that card, the card carries its state, "Active", "Paused"
+   or "Unfinished" (without permissions), and the first button is **See it**, which opens that one; **Use this
+   one** is still available and creates a second one. The card only recognises the one created with it, even
+   if its name, its schedule or what it does were changed later. Another that starts with the same notice and
+   does the same is not its own (if it is on, the warning of step 2 names it), and neither is a copy.
 In: the ten cards: seven of "Any business", two of "Hair and beauty" and one of "Bars and restaurants". A
 card hides if an app it uses is missing, and below the gallery it says which.
 Out: a new automation, **paused and without permissions**, with the card's name and values (wait a day,
@@ -395,7 +399,7 @@ saved.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:382ea542155a -->
+<!-- from WORKBOOK.md sha256:155a06645853 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -407,7 +411,12 @@ Steps:
      name of that app under each one and never its code, and with a search box. Those only the platform
      records, which start nothing, are left out: the clean-up of old prints and what a recovery from a
      separate copy brings back ("an appointment is recovered"). Below, **Only when…**: conditions on the
-     notice's data ("the total is greater than 10000"); without them it starts on its own with every notice.
+     notice's data ("the total is greater than 10000"); without them it starts on its own with every notice. A
+     datum that only takes the values of a list its app declares (the direction and the source of a WhatsApp
+     message, the status of a reservation) is compared by choosing from that list by their names ("From the
+     customer", "Live", "Confirmed"), one or several with "one of", never by typing the value as the app keeps
+     it; "Try it", the line of a condition step, the example in "Which data?" and the History say it with those
+     same words.
    - **On a schedule**: "How often" (every day, every week, every month), the day of the week or of the
      month when it applies, and the time, in the business's time. A day of the month that does not exist
      (the 31st in April) is skipped that month.
@@ -548,7 +557,7 @@ her rules (the minimum notice, the opening hours and never a time already past).
 Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:e9c82ca5057e -->
+<!-- from WORKBOOK.md sha256:5d5cc832c5ea -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -558,11 +567,11 @@ Steps:
    is only what your automation WOULD do." and with which data it tries ("With what really happened the
    last time: …") or "This has not happened in your business lately…".
 3. Step by step it says what it would do and with which values (one of a closed list by its name: "Priority:
-   High"), and points out: if it would not even start
-   because of its "Only when…", what would come out empty, what the action would refuse ("They would refuse
-   it: …"), a condition that would stop it ("It would stop here, and that is the automation working"), what
-   cannot be known because it comes from a step that has not run, a wait and a step without permission
-   ("They would refuse it: you have not allowed it "…" yet").
+   High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"), and points out: if
+   it would not even start because of its "Only when…", what would come out empty, what the action would
+   refuse ("They would refuse it: …"), a condition that would stop it ("It would stop here, and that is the
+   automation working"), what cannot be known because it comes from a step that has not run, a wait and a step
+   without permission ("They would refuse it: you have not allowed it "…" yet").
 4. In an **Ask the assistant** step, below "Would ask the assistant: …", each fixed piece of data of the step
    with the value it would have, said as the "Waiting for your answer" card says it, read as
    whoever is trying it: a card by its name ("Cancel a reservation › On behalf of the customer" · "Lucía

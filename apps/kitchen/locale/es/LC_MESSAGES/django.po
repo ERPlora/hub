@@ -686,6 +686,11 @@ msgstr "PLATO ANULADO · %(label)s"
 msgid "CANCELLED · %(label)s"
 msgstr "ANULADA · %(label)s"
 
+#: services/paper.py:30
+#, python-format
+msgid "%(label)s · Online order"
+msgstr "%(label)s · Pedido online"
+
 #: allergy.py:14
 msgid "!! ALLERGY !!"
 msgstr "!! ALERGIA !!"

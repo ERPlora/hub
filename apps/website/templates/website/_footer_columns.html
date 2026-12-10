@@ -2,9 +2,10 @@
   <a class="{{ name_class }}" href="/">{{ site_name }}</a>
   {% if content.footer.text %}<p class="small text-body-secondary mt-2 mb-0" data-ep-footer-text>{{ content.footer.text }}</p>{% endif %}
 </div>
-{% if body %}<div class="{{ menu_column }}">
+{% if body or menus %}<div class="{{ menu_column }}">
   <ul class="list-unstyled {{ menu_class }} d-grid gap-2 mb-0">
-    {% for section in body %}<li><a class="text-body-secondary text-decoration-none" href="#{{ section.name }}">{{ section.data.title }}</a></li>
+    {% if menus %}<li><a class="text-body-secondary text-decoration-none" href="{{ menus.href }}" data-ep-menus>{{ menus.label }}</a></li>
+    {% endif %}    {% for section in body %}<li><a class="text-body-secondary text-decoration-none" href="#{{ section.name }}">{{ section.data.title }}</a></li>
     {% endfor %}
   </ul>
 </div>{% endif %}

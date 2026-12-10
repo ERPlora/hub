@@ -723,7 +723,7 @@ def test_a_check_with_something_ordered_or_charged_is_the_managers_to_void(coffe
     ordered = open_order({"product": "COF"}, ctx=waiter)
     with pytest.raises(PermissionDenied) as refusal:
         run("sale.order.void", {"order_id": str(ordered.id)}, waiter)
-    assert "sale.void_sale" in str(refusal.value)
+    assert refusal.value.permission == "sale.void_sale"
     assert Order.objects.get(pk=ordered.id).status == "open"
     # Part charged, the rest taken off: nothing left to charge, but money moved on it.
     partly = open_order({"product": "COF"}, {"product": "COF"}, ctx=waiter)

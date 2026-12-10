@@ -70,7 +70,8 @@ def _chosen_printer(field: str, ref: str | None, usage: str) -> Printer | None:
             ),
         },
         "description": "Change how the business prints, field by field: print the receipt by itself at checkout, open the "
-        "drawer with it, print the business's logo on the receipts, bills and invoices, receipt copies (1 to 3), and the printer of each function by its name («the kitchen orders go "
+        "drawer with it, print the business's logo on the receipts, bills and invoices, let devices without their own "
+        "receipt printer print the bill and the receipt (false: only a device with its own receipt printer prints them), receipt copies (1 to 3), and the printer of each function by its name («the kitchen orders go "
         "to Kitchen 2»; null = the first active one of that function). What is not sent is kept.",
         "risk": "normal",
     },

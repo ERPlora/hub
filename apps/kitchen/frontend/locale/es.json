@@ -112,6 +112,7 @@
     "card": {
       "aria": "Comanda {n}",
       "waiter": "Camarero: {name}",
+      "online": "Pedido online",
       "round": "Ronda {n}",
       "allergy": "Alergia",
       "allergyNames": "Alergia: {names}",
