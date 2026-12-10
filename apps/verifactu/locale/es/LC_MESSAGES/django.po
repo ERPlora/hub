@@ -1452,3 +1452,11 @@ msgstr "Subsanar y anular registros"
 
 msgid "Upload the certificate, switch to production and recover the chain"
 msgstr "Subir el certificado, pasar a producción y recuperar la cadena"
+
+#: events.py
+msgid "By hand"
+msgstr "A mano"
+
+#: events.py
+msgid "From the AEAT"
+msgstr "Desde la AEAT"

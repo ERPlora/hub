@@ -1,7 +1,9 @@
 // flow: FLOW-F11
 // hub#2749: «Which data?» showed beside the total of the last sale charged its figure in cents («Total p. ej. 150» for a
 // sale of 1,50 €). The example of an amount the event brought is said in its currency, as a question or a WhatsApp to
-// a customer says it, in Spanish and in English and at the three sizes. Nothing is saved.
+// a customer says it, in Spanish and in English and at the three sizes. The kind of document and the payment method go
+// by the words of Sales' screens (hub#3340), never «ticket» nor, in Spanish, «Card»; and no example on the list is an
+// internal code. Nothing is saved.
 import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -10,14 +12,14 @@ import { login, saveSessionForTheSweep } from './login';
 import { horizontalOverflow } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { newAutomationIn, whichDataOfATaskWhen } from './flow-helpers';
+import { expectInWords, newAutomationIn, whichDataOfATaskWhen } from './flow-helpers';
 import { createProduct } from './inventory-helpers';
-import { WINDOW_SIZES } from './screen';
+import { capturedFitting, WINDOW_SIZES } from './screen';
 
 const RUN = Date.now();
 const LANGUAGES = [
-  { code: 'es', happens: 'Pasa algo', example: /^p\. ej\. 1,50\s€$/ },
-  { code: 'en', happens: 'Something happens', example: /^e\.g\. €1\.50$/ },
+  { code: 'es', happens: 'Pasa algo', example: /^p\. ej\. 1,50\s€$/, document: 'p. ej. Tique', method: 'p. ej. Tarjeta' },
+  { code: 'en', happens: 'Something happens', example: /^e\.g\. €1\.50$/, document: 'e.g. Ticket', method: 'e.g. Card' },
 ];
 
 test('FLOW-F11: the example of an amount the last charge brought is said in its currency, never in cents', async ({ browser }) => {
@@ -42,12 +44,18 @@ test('FLOW-F11: the example of an amount the last charge brought is said in its 
 
       const total = page.locator('[data-testid="flow-picker-input.total"] ion-note');
       await expect(total).toHaveText(language.example);
+      const method = page.locator('[data-testid="flow-picker-input.payment_method_name"] ion-note');
+      await expect(method).toHaveText(language.method);
+      await expect(page.locator('[data-testid="flow-picker-input.document_type"] ion-note')).toHaveText(language.document);
+      await expectInWords(page, context);
       for (const size of WINDOW_SIZES) {
         await page.setViewportSize(size);
         await total.scrollIntoViewIfNeeded();
         await expect(total).toBeInViewport({ ratio: 1 });
         expect(await horizontalOverflow(page), `no sideways scroll at ${size.label}`).toBeLessThanOrEqual(0);
         await capture(page, `FLOW-F11-picker-amount-${language.code}-${size.label}`);
+        await method.scrollIntoViewIfNeeded();
+        await capturedFitting(page, `FLOW-F11-picker-in-words-${language.code}-${size.label}`, size.label);
       }
       await page.locator('[data-testid=flow-picker-close]').click();
     }

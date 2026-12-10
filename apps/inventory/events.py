@@ -11,6 +11,8 @@ refund), so a repeated delivery changes nothing. ``sale`` does not require ``inv
 
 from typing import Any
 
+from django.db.models import TextChoices
+from django.utils.translation import gettext_lazy as _
 from live.context import Scope, system_context
 from live.operations import get
 
@@ -73,6 +75,26 @@ REACTIONS = {
     SALE_VOIDED: "inventory.stock.restore_sale",
     SALE_REFUNDED: "inventory.stock.restore_refund",
 }
+
+
+class Crossing(TextChoices):
+    """Which way an article crossed its low-stock threshold (INVENTORY-F18)."""
+
+    BELOW = "below", _("Low stock")
+    RECOVERED = "recovered", _("Enough stock again")
+
+
+def choices() -> dict:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    from .models import Product, StockMovement, Unit  # the models are not loaded yet when this module is
+
+    product = {"product_type": Product.Type, "unit": Unit}
+    return {
+        PRODUCT_UPDATED: product,
+        PRODUCT_RESTORED: product,
+        STOCK_CHANGED: {"movement_type": StockMovement.Type},
+        STOCK_THRESHOLD_CROSSED: {"movement_type": StockMovement.Type, "crossing": Crossing},
+    }
 
 
 def react(scope: Scope, name: str, payload: dict[str, Any]):

@@ -12,6 +12,8 @@ charged (``queries.offers.offer_status``).
 
 from typing import Any
 
+from django.db.models import TextChoices
+from django.utils.translation import gettext_lazy as _
 from live.context import Scope, system_context
 from live.operations import get
 
@@ -51,6 +53,17 @@ PRODUCT_RESTORED = "inventory.product.restored"
 
 #: Event of another app → the operation of this app that reacts to it.
 REACTIONS = {PRODUCT_DELETED: "combo.option.drop_product"}
+
+
+class OptionDeletedReason(TextChoices):
+    """Why a choice left its menu without anyone deleting the choice."""
+
+    PRODUCT_DELETED = "product_deleted", _("Its product was deleted")
+
+
+def choices() -> dict:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    return {OPTION_DELETED: {"reason": OptionDeletedReason}}
 
 
 def react(scope: Scope, name: str, payload: dict[str, Any]):
