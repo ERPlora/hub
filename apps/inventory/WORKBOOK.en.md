@@ -1231,7 +1231,7 @@ initials, without a notice; the till sells all the same.
 Involved: SALE-F01, SALE-F07, COMBO-F07, INVENTORY-F27, INVENTORY-F29, WEBSITE-F05
 
 ### INVENTORY-F33 The photos travel in the blueprint
-<!-- from WORKBOOK.md sha256:d801605fa879 -->
+<!-- from WORKBOOK.md sha256:e8e3ebcd9f68 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups
@@ -1243,8 +1243,9 @@ Steps:
    that imports, with a new name, and its item points at the copy; the items with a library image show
    it all the same.
 3. The Hub's templates (restaurant and hair salon, INVENTORY-F12) bring each item with its library image;
-   one the library does not have yet (the restaurant's patatas bravas) loads without a photo, never
-   with another product's.
+   one the library does not have yet (the restaurant's patatas bravas, grilled sea bass and fresh orange
+   juice) loads without a photo, never with another product's, however alike (another fish, a shop's
+   juice carton).
 In: the exported file (.blueprint.zip) with its photos.
 Out: the items with their photo in the business that imports. Importing the same file twice duplicates
 neither the items nor their photos: the item that is already there (the same SKU) is skipped, and its
