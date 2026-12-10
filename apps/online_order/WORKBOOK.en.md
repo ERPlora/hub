@@ -343,7 +343,7 @@ that does not fit the step of its unit is not saved ("The quantity does not fit 
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:15649eae7524 -->
+<!-- from WORKBOOK.md sha256:80bf4a51a797 -->
 Status: done (without deciding the order from the table itself at the POS: see "What stays out")
 Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
 Screen: Orders
@@ -352,12 +352,15 @@ Steps:
    and is sent to the kitchen with everything the check had not sent yet, also what the waiter had entered at the POS.
 2. If not, the order waits and takes the table as it arrives: Tables opens its check, empty, with the origin "Online
    order" and no waiter, so the table shows "Occupied" on the floor plan and in "Choose table" at the POS at once,
-   without reloading. Nothing goes to the kitchen yet. The notification centre says "1 order to accept" and leads to
+   without reloading. Nothing goes to the kitchen yet. A **Reserved** table is not taken: it stays "Reserved", with
+   its booking, while the order waits, because seating it would spend the booking and whoever accepts decides that. The
+   notification centre says "1 order to accept" and leads to
    **Orders**, with each pending order: the table, what it asks for, its total and when it arrived. While an order of
    the table waits, that table's next order waits too. With "Accept orders automatically" on it does not wait: it opens
    the table's check on its own, puts its lines in and sends them to the kitchen, with no waiter.
 3. Tap **Accept**: its lines go into the table's check at Sales' prices and are sent to the kitchen; the order leaves
-   the list. If someone closed that check meanwhile, accepting opens it again, as when seating someone in Tables.
+   the list. If the table has no check (it was Reserved, or someone closed it meanwhile), accepting opens it, as when
+   seating someone in Tables: a booking that painted the table is taken as seated.
 4. Or tap **Reject** and confirm: the order leaves the list and nothing goes to the kitchen. If it was the last order
    of that table waiting and nobody has entered anything in the check it opened, the check is closed and the table is
    free again; if the waiter had already entered something, the check stays open with what they entered.

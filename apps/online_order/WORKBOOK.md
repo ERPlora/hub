@@ -328,13 +328,14 @@ Pasos:
    manda a cocina con todo lo que la cuenta tenía sin mandar, también lo que el camarero había apuntado en el TPV.
 2. Si no la tiene, el pedido espera y ocupa la mesa al llegar: Mesas abre su cuenta, vacía, con el origen «Pedido
    online» y sin camarero, así que la mesa sale «Ocupada» en el plano de sala y en «Elegir mesa» del TPV al momento, sin
-   recargar. Nada va a cocina todavía. El centro de avisos dice «1 pedido por aceptar» y lleva a **Pedidos**, con cada
+   recargar. Nada va a cocina todavía. Una mesa **Reservada** no se ocupa: sigue «Reservada», con su reserva, mientras
+   el pedido espera, porque sentarla gastaría la reserva y eso lo decide quien acepta. El centro de avisos dice «1 pedido por aceptar» y lleva a **Pedidos**, con cada
    pedido pendiente: la mesa, lo que pide, su total y cuándo llegó. Mientras un pedido de la mesa espera, el siguiente
    de esa mesa también espera. Con «Aceptar los pedidos automáticamente» encendido no espera: abre la cuenta de la mesa
    él solo, le pone sus líneas y las manda a cocina, sin camarero.
 3. Pulsa **Aceptar**: sus líneas entran en la cuenta de la mesa con los precios de Ventas y se mandan a cocina; el
-   pedido sale de la lista. Si alguien cerró esa cuenta entretanto, aceptarlo la vuelve a abrir, como al sentar a
-   alguien en Mesas.
+   pedido sale de la lista. Si la mesa no tiene cuenta (estaba Reservada, o alguien la cerró entretanto), aceptarlo la
+   abre, como al sentar a alguien en Mesas: una reserva que pintaba la mesa se da por sentada.
 4. O pulsa **Rechazar** y confirma: el pedido sale de la lista y nada va a cocina. Si era el último pedido que esperaba
    de esa mesa y nadie ha apuntado nada en la cuenta que abrió, la cuenta se cierra y la mesa vuelve a quedar libre; si
    el camarero ya había apuntado algo, la cuenta sigue abierta con lo suyo.
@@ -794,7 +795,9 @@ más.
   alguien lo acepte. Al rechazar el último que esperaba, `free` lee la mesa (`table.table.get`) y cada cuenta suya
   (`sale.order.get`), y cierra con `table.session.close` la que abrió un pedido online (`source = online`) y sigue sin
   líneas: Mesas anula esa cuenta vacía en Ventas y la mesa queda libre. Una cuenta abierta en el TPV, o en la que alguien
-  ya apuntó algo, no se toca; una mesa borrada entretanto no tiene nada que cerrar.
+  ya apuntó algo, no se toca; una mesa borrada entretanto no tiene nada que cerrar. Una mesa que `table.table.get` da
+  `reserved` no se sienta al llegar el pedido: `table.session.open` gasta las reservas que ya la pintan (y pone en la
+  cuenta el cliente de la reserva), y eso lo hace quien acepta, como hasta ahora.
 - Aceptar y rechazar bloquean primero la fila del código de la mesa y después la del pedido: dos empleados a la vez
   sobre el mismo pedido, uno lo decide y el otro recibe el 409 `online_order.order_decided`; dos pedidos de una mesa
   sin cuenta enviados a la vez la ocupan con una sola cuenta, porque el envío bloquea la misma fila, y dos aceptados a la

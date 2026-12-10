@@ -10,6 +10,8 @@ from base.operations import call
 
 #: How Sales names a check an online order opened.
 ONLINE = "online"
+#: How Tables names a table a booking holds.
+RESERVED = "reserved"
 
 
 def waiting_at(table_id) -> bool:
@@ -19,8 +21,9 @@ def waiting_at(table_id) -> bool:
 
 def take(seater: OperationContext, table) -> None:
     """Seats ``table`` as an online order's (Tables names ``seater``'s actor as its waiter), unless it already has an
-    open check; what Tables refuses (a table out of service) is the caller's to answer."""
-    if not any(check.order_id for check in table.checks):
+    open check; what Tables refuses (a table out of service) is the caller's to answer. A Reserved table is left as it
+    is: seating it would spend its booking, and only somebody of the staff accepting the order decides that."""
+    if table.status != RESERVED and not any(check.order_id for check in table.checks):
         call(seater, "table.session.open", {"table_id": str(table.id), "source": ONLINE})
 
 

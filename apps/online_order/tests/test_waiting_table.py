@@ -10,10 +10,14 @@ from live.errors import Conflict
 from live.models import OutboxEvent
 
 from apps.combo.tests.conftest import make_product
+from apps.invoice.models import Invoice, InvoiceSeries
 from apps.online_order import services
 from apps.online_order.models import Order, TableCode
+from apps.sale.models.numbering import SaleCounter
 from apps.sale.models.orders import Order as Check
-from apps.table.models import TableSession
+from apps.sale.models.sales import Sale
+from apps.table.models import Hold, Table, TableSession
+from apps.table.tests.conftest import make_hold
 from base.tenancy.context import use_hub
 
 from .conftest import HUB_DB, PUBLIC, B, ctx_for, delete_table, dish, employee, make_table, regenerate, run, send
@@ -142,6 +146,57 @@ def test_rejecting_leaves_a_check_the_till_opened_alone(table_code, dishes):
     check_id = run("table.session.open", {"table_id": str(table_id)}, employee()).order_id
     reject(waiting.id)
     assert (status_of(table_id), Check.objects.get(pk=check_id).status) == ("occupied", "open")
+
+
+def closing() -> object:
+    """What closing the open cash session would give now, with its opening float counted."""
+    return run("cash_register.session.closing_summary", {"closing_balance": 10000}, ctx_for())
+
+
+def numbers_given() -> tuple:
+    """The numbers the business has given: its sales' daily counters and its invoice series' current numbers."""
+    sales = list(SaleCounter.objects.values_list("day", "last"))
+    return sales, sorted(InvoiceSeries.objects.values_list("current_number", flat=True))
+
+
+def test_the_check_a_rejected_order_opened_and_voided_is_no_sale_and_takes_no_number(table_code, dishes):
+    run("cash_register.session.open", {"opening_balance": 10000}, ctx_for())
+    before = numbers_given()
+    sent = send(table_code, dish(dishes["cola"]))
+    # While the order waits, the close warns that the table's check is still open: an order is still undecided.
+    assert closing().pending.open_checks == 1
+    reject(sent.id)
+    after = closing()
+    assert (after.expected_balance, after.difference, after.pending.open_checks) == (10000, 0, 0)
+    # Reports reads the sales through sale.sale.list: there is none, and no ticket nor invoice was numbered.
+    assert run("sale.sale.list", {}, employee()).total == 0
+    assert (Sale.objects.count(), Invoice.objects.count(), numbers_given()) == (0, 0, before)
+
+
+def reserved(code: str) -> Hold:
+    """A booking of the table whose QR carries ``code`` that starts in ten minutes: it paints the table Reserved."""
+    return make_hold(Table.objects.get(pk=table_of(code)), starts_in=10)
+
+
+def test_a_reserved_table_stays_reserved_while_its_order_waits_and_once_it_is_rejected(table_code, dishes):
+    hold = reserved(table_code)
+    table_id = table_of(table_code)
+    sent = send(table_code, dish(dishes["cola"]))
+    hold.refresh_from_db()
+    assert (sent.status, status_of(table_id), hold.status) == ("pending", "reserved", "held")
+    assert TableSession.objects.count() == 0
+    reject(sent.id)
+    hold.refresh_from_db()
+    assert (status_of(table_id), hold.status) == ("reserved", "held")
+
+
+def test_accepting_the_order_of_a_reserved_table_seats_it_as_the_staff_does(table_code, dishes):
+    hold = reserved(table_code)
+    table_id = table_of(table_code)
+    accept(send(table_code, dish(dishes["cola"])).id)
+    hold.refresh_from_db()
+    assert (status_of(table_id), hold.status) == ("occupied", "consumed")
+    assert [(line.name, line.fired_at is not None) for line in taken_check(table_id).lines.all()] == [("Cola", True)]
 
 
 def test_the_order_of_a_table_deleted_since_is_still_rejected(table_code, dishes):
