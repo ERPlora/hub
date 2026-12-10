@@ -116,9 +116,6 @@
     }
   },
   "apps/flow/frontend/lib/document.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
     }

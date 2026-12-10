@@ -352,6 +352,7 @@
       "is": "Es",
       "value": "Valor",
       "inHint": "Separa los valores con comas.",
+      "notInList": "{value} (no está en la lista)",
       "yes": "sí",
       "no": "no",
       "empty": "vacío",
@@ -404,6 +405,11 @@
         "runIfHint": "Si no se cumple, este paso se salta y la automatización sigue.",
         "onError": "Si falla, sigue con los pasos siguientes",
         "onErrorHint": "El fallo queda escrito en este paso y los siguientes pueden mirar si falló.",
+        "left": {
+          "skipped": "Se saltó",
+          "failed": "Falló",
+          "error_code": "Código del fallo"
+        },
         "summaryRunIf": "Solo si: {clauses}",
         "summaryOnError": "Si falla, sigue"
       },
@@ -1943,7 +1949,7 @@
       "booked_at": "Fecha de la reserva",
       "booked_by_customer": "Reservada por el cliente",
       "booked_price": "Precio reservado",
-      "break_count": "Pausas",
+      "break_count": "Número de pausas",
       "break_seconds": "Pausa (segundos)",
       "break_minutes": "Pausa (minutos)",
       "break_started_at": "Inicio de la pausa",
@@ -2020,7 +2026,7 @@
       "combo": "Menú",
       "combo_id": "Menú",
       "comment_count": "Comentarios",
-      "commission_rate": "Comisión",
+      "commission_rate": "Comisión (%)",
       "company_name": "Empresa",
       "completed_at": "Fecha de finalización",
       "completed_from": "Terminadas desde",
@@ -2047,7 +2053,7 @@
       "conversation": "Conversación",
       "conversation_id": "Conversación",
       "cooking": "En preparación",
-      "cooking_count": "En preparación",
+      "cooking_count": "Número de tiques en preparación",
       "copies": "Copias",
       "corrected_by_id": "Corregido por",
       "correction": "Corrección",
@@ -2242,7 +2248,7 @@
       "granted_at": "Fecha de venta",
       "gross_total": "Total bruto",
       "group": "Grupo",
-      "group_count": "Grupos",
+      "group_count": "Número de grupos",
       "group_id": "Grupo",
       "group_ids": "Grupos",
       "group_name": "Nombre del grupo",
@@ -2332,7 +2338,7 @@
       "issue_date": "Fecha de emisión",
       "issue_date_from": "Emitidas desde",
       "issue_date_to": "Emitidas hasta",
-      "issued_at": "Fecha de emisión",
+      "issued_at": "Fecha y hora de emisión",
       "issuer_address": "Dirección del emisor",
       "issuer_country": "País del emisor",
       "issuer_name": "Nombre del emisor",
@@ -2341,7 +2347,7 @@
       "issuer_tax_id": "NIF del emisor",
       "issuer_vat_number": "NIF-IVA del emisor",
       "item": "Elemento",
-      "item_count": "Elementos",
+      "item_count": "Número de elementos",
       "item_id": "Elemento",
       "item_ids": "Elementos",
       "item_name": "Nombre del elemento",
@@ -2386,7 +2392,7 @@
       "limit": "Límite",
       "limits_currency": "Moneda de los límites",
       "line_amount": "Importe de la línea",
-      "line_count": "Líneas",
+      "line_count": "Número de líneas",
       "line_id": "Línea",
       "line_ids": "Líneas",
       "line_total": "Total de la línea",
@@ -2665,7 +2671,7 @@
       "rate_pct": "Tipo (%)",
       "ready": "Listo",
       "ready_at": "Listo el",
-      "ready_count": "Listos",
+      "ready_count": "Número de tiques listos",
       "reasons": "Motivos",
       "receipt_code": "Código del tique para pedir la factura",
       "receipt_copies": "Copias del tique",
@@ -2694,7 +2700,7 @@
       "rectification_number": "Número de la rectificativa",
       "rectifications": "Rectificativas",
       "rectified": "Rectificada",
-      "rectifies": "Rectifica",
+      "rectifies": "Factura rectificada",
       "rectifies_id": "Rectifica a",
       "rectifies_number": "Número que rectifica",
       "rectifying_series": "Serie rectificativa",
@@ -3314,7 +3320,7 @@
       "duplicates": "Posibles duplicados",
       "existing": "Ya subido",
       "expense": "Gasto",
-      "expense_count": "Gastos",
+      "expense_count": "Número de gastos",
       "expenses": "Gastos",
       "file_name": "Nombre del archivo",
       "files": "Archivos",
@@ -3332,7 +3338,7 @@
       "supplier": "Proveedor",
       "suppliers": "Proveedores",
       "supplier_id": "Proveedor",
-      "supplier_name": "Proveedor",
+      "supplier_name": "Nombre del proveedor",
       "supplier_tax_id": "NIF del proveedor",
       "vat": "IVA",
       "vat_breakdown": "Desglose del IVA",
@@ -3371,8 +3377,26 @@
       "inventory__category": {
         "order": "Orden"
       },
+      "online_order__order": {
+        "table": "Nombre de la mesa"
+      },
+      "online_order__qr_code": {
+        "table": "Nombre de la mesa"
+      },
+      "service__grant": {
+        "grant_id": "Bono vendido"
+      },
+      "service__movement": {
+        "grant_id": "Bono vendido"
+      },
+      "service__session": {
+        "grant_id": "Bono vendido"
+      },
       "staff__role": {
         "order": "Orden"
+      },
+      "whatsapp_inbox__message": {
+        "origin": "Quién lo escribió"
       }
     },
     "choices": {

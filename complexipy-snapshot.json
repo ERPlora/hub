@@ -85,7 +85,7 @@
     "functions": [
       {
         "name": "PayloadReader::_passed",
-        "complexity": 19
+        "complexity": 16
       },
       {
         "name": "PayloadReader::read",
@@ -800,10 +800,6 @@
       {
         "name": "map_params",
         "complexity": 17
-      },
-      {
-        "name": "words_for",
-        "complexity": 20
       }
     ]
   },

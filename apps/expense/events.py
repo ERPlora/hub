@@ -42,6 +42,13 @@ REACTIONS = {
 }
 
 
+def choices() -> dict:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    from .models import PeriodEmail  # the models are not loaded yet when this module is
+
+    return {PERIOD_EMAIL_FAILED: {"failure": PeriodEmail.Failure}}
+
+
 def react(scope: Scope, name: str, payload: dict[str, Any]):
     """Run this app's reaction to the event ``name`` of ``scope`` as the system; ``None`` if it has none."""
     return react_with(REACTIONS, scope, name, payload)

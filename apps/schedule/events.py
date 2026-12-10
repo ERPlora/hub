@@ -4,6 +4,8 @@ Their payloads carry ids and dates only, never a special day's name or a change'
 where a business may write people's names). The schedule app reacts to no event of another app.
 """
 
+from base.weekdays import weekdays
+
 WEEK_UPDATED = "schedule.week.updated"
 SPECIAL_DAY_CREATED = "schedule.special_day.created"
 SPECIAL_DAY_UPDATED = "schedule.special_day.updated"
@@ -18,3 +20,8 @@ OVERRIDE_ALL = [OVERRIDE_CREATED, OVERRIDE_UPDATED, OVERRIDE_DELETED]
 ALL = [WEEK_UPDATED, *SPECIAL_DAY_ALL, *OVERRIDE_ALL, SETTINGS_UPDATED]
 #: Every event that changes when the business is open.
 HOURS_ALL = [WEEK_UPDATED, *SPECIAL_DAY_ALL, *OVERRIDE_ALL]
+
+
+def choices() -> dict:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    return {WEEK_UPDATED: {"weekday": weekdays}}

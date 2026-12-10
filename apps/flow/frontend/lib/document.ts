@@ -285,12 +285,10 @@ export function dataChoices(steps: readonly Step[], index: number, sample: Recor
           : step.kind === 'assistant'
             ? ['text', 'approved', 'note', 'answered_by']
             : (catalog?.actions.find((candidate) => candidate.name === step.operation)?.outputs ?? []);
-    for (const field of outputs) out.push({ path: `steps.${step.id}.${field}`, group: step.id, example: undefined });
-    // FLOW-F25: whether it was skipped, or failed and carried on.
-    if (step.run_if) out.push({ path: `steps.${step.id}.skipped`, group: step.id, example: undefined });
-    if (step.kind !== 'ask' && step.on_error === 'continue') {
-      for (const field of ['failed', 'error_code']) out.push({ path: `steps.${step.id}.${field}`, group: step.id, example: undefined });
-    }
+    // FLOW-F25: whether it was skipped, or failed and carried on. An action may leave one of these too (a WhatsApp
+    // message, its error code): it is one datum, offered once.
+    const ofOptions = [...(step.run_if ? ['skipped'] : []), ...(step.kind !== 'ask' && step.on_error === 'continue' ? ['failed', 'error_code'] : [])];
+    for (const field of new Set([...outputs, ...ofOptions])) out.push({ path: `steps.${step.id}.${field}`, group: step.id, example: undefined });
   }
   return out;
 }

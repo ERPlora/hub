@@ -6,7 +6,8 @@ import { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 import { computed } from 'vue';
 
-import { click, mountFlow, settle, TASK_CATALOG, TASK_STEPS, whatsappReceived } from '../__tests__/mount-flow';
+import { catalogNames, internalCodesIn, screenText } from '../__tests__/internal-codes';
+import { click, mountFlow, saleCharged, settle, TASK_CATALOG, TASK_STEPS, whatsappReceived } from '../__tests__/mount-flow';
 import { TRIGGER_EVENT } from '../composables/useTriggerEvent';
 import type { CatalogOut } from '../operations/catalog';
 import FieldPicker from './FieldPicker.vue';
@@ -61,6 +62,22 @@ describe('FieldPicker', () => {
     await settle();
     expect(m.find('flow-picker-input.direction').text()).toContain('p. ej. Del cliente');
     expect(m.find('flow-picker-input.direction').text()).not.toContain('inbound');
+  });
+
+  // hub#3340 (FLOW-F11): on a Spanish screen the last charge said «e.g. invoice» and «e.g. Card».
+  it('says no example as it is kept: each listed value by its words, at any depth', async () => {
+    const charged = saleCharged('es');
+    const catalog = { ...TASK_CATALOG, events: [charged] } as unknown as CatalogOut;
+    const examples = { document_type: 'invoice', payment_method_name: 'Card', 'source.type': 'sale', weekday: 4, customer_name: 'Ana' };
+    const m = await mountFlow(FieldPicker, {
+      locale: 'es',
+      provide: { [TRIGGER_EVENT as symbol]: computed(() => charged.name) },
+      props: { open: true, choices: Object.entries(examples).map(([datum, example]) => ({ path: `input.${datum}`, group: 'input', example })), steps: TASK_STEPS, catalog },
+    });
+    await settle();
+    const said = screenText(m.find('flow-picker'));
+    for (const words of ['Factura', 'Tarjeta', 'Venta del TPV', 'Viernes', 'Ana']) expect(said).toContain(`p. ej. ${words}`);
+    expect(internalCodesIn(said, catalogNames(catalog))).toEqual([]);
   });
 
   it('a tap picks the datum and closes', async () => {
