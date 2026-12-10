@@ -88,11 +88,16 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     while (el && flows(el)) el = above(el);
     return el;
   };
+  /** The edges `el` is painted to, in the scale its text is painted in: a field's label drawn smaller once the field
+   *  holds a value is scaled, with the box it is cut by. */
   const edgesOf = (el: Element): Edges => {
     const r = el.getBoundingClientRect();
-    const l = r.left + el.clientLeft;
-    const t = r.top + el.clientTop;
-    return { l, t, r: l + el.clientWidth, b: t + el.clientHeight };
+    const laid = el instanceof HTMLElement ? el : null;
+    const sx = laid?.offsetWidth ? r.width / laid.offsetWidth : 1;
+    const sy = laid?.offsetHeight ? r.height / laid.offsetHeight : 1;
+    const l = r.left + el.clientLeft * sx;
+    const t = r.top + el.clientTop * sy;
+    return { l, t, r: l + el.clientWidth * sx, b: t + el.clientHeight * sy };
   };
   const pastX = (rects: DOMRect[], box: Edges): boolean => rects.some((r) => r.left < box.l - 2 || r.right > box.r + 2);
   // A line's box is taller than its letters: a third of it past the edge is where the letters start to go.

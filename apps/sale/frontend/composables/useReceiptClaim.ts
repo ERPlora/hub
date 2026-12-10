@@ -34,6 +34,12 @@ async function draw(url: string): Promise<string> {
   }
 }
 
+/** The claim of `code`, drawn at once: what a paper printed out of sight carries, with no screen to wait on. */
+export async function receiptClaim(code: string, place: ClaimPlace = window.location): Promise<ReceiptClaim> {
+  const url = receiptClaimUrl(place, code);
+  return { code, url, image: await draw(url) };
+}
+
 export function useReceiptClaim(code: MaybeRefOrGetter<string | null | undefined>, place: ClaimPlace = window.location) {
   const claim = shallowRef<ReceiptClaim | null>(null);
   watch(
@@ -41,10 +47,9 @@ export function useReceiptClaim(code: MaybeRefOrGetter<string | null | undefined
     async (wanted) => {
       claim.value = null;
       if (!wanted) return;
-      const url = receiptClaimUrl(place, wanted);
-      const image = await draw(url);
+      const drawn = await receiptClaim(wanted, place);
       // Another code asked for while this one was drawn: that one's drawing answers.
-      if (toValue(code) === wanted) claim.value = { code: wanted, url, image };
+      if (toValue(code) === wanted) claim.value = drawn;
     },
     { immediate: true },
   );

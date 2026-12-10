@@ -1,6 +1,7 @@
 """The language a person chose in «My profile» (BASE-F64) is the one every device they are signed in on speaks, also
 one whose session was opened before the choice and whose language cookie still says the one from before: at once
-(the next request) and after reloading. Without a choice of their own, the cookie their way in left stands.
+(the next request) and after reloading. Without a choice of their own, the business's language (BASE-F51), whatever
+the cookie says; only a business without a language leaves the cookie their way in left.
 """
 
 import pytest
@@ -31,6 +32,12 @@ def another_device(user, language: str) -> Client:
     device.force_login(user)
     device.cookies[COOKIE] = language
     return device
+
+
+def business_speaks(hub, language: str) -> None:
+    """The business's language as erplora.com last sent it (``base.hub.registered``)."""
+    hub.language = language
+    hub.save(update_fields=["language"])
 
 
 def chose(client, language: str) -> None:
@@ -68,9 +75,31 @@ def test_the_language_chosen_in_one_business_leaves_the_person_s_other_business_
 
 
 @pytest.mark.parametrize("spoken", ["es", "en"])
-def test_without_a_choice_of_their_own_each_device_speaks_its_cookie(client, ana, spoken):
+def test_without_a_choice_of_their_own_nor_a_business_language_each_device_speaks_its_cookie(client, ana, spoken):
     chose(client, "")
     assert session_language(another_device(ana, spoken)) == spoken
+
+
+@pytest.mark.usefixtures("spa_manifest")
+@pytest.mark.parametrize("before, after", [("en", "es"), ("es", "en")])
+def test_without_a_choice_of_their_own_the_hub_speaks_the_business_s_new_language_on_reloading(ana, hub_a, before, after):
+    business_speaks(hub_a, before)
+    # A browser that entered while the business spoke the language from before keeps its cookie.
+    device = another_device(ana, before)
+    assert session_language(device) == before
+    business_speaks(hub_a, after)
+    assert session_language(device) == after
+    page = device.get("/", **HOST, HTTP_ACCEPT="text/html")
+    assert page.status_code == 200
+    assert f'<html lang="{after}"' in page.content.decode()
+    assert page["Content-Language"] == after
+
+
+@pytest.mark.parametrize("own, business", [("en", "es"), ("es", "en")])
+def test_a_language_of_their_own_wins_over_the_business_s(client, ana, hub_a, own, business):
+    business_speaks(hub_a, business)
+    chose(client, own)
+    assert session_language(another_device(ana, business)) == own
 
 
 def test_without_a_session_the_browser_s_language_stands(client, ana):
