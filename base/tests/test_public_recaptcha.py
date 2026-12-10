@@ -9,6 +9,7 @@ import pytest
 from django.conf import settings as django_settings
 from django.core.cache import cache
 from live import recaptcha
+from live.database_cut import DatabaseCut
 from live.operations import registry
 
 from apps.appointment.models.appointments import Appointment
@@ -57,9 +58,11 @@ class Google:
         self.score = 0.9
         self.down = False
         self.asked: list[tuple[str, str]] = []
+        self.addresses: list[str | None] = []
 
     def assess(self, token: str, *, action: str, remote_ip=None, user_agent=None) -> recaptcha.Assessment:
         self.asked.append((token, action))
+        self.addresses.append(remote_ip)
         if self.down:
             raise recaptcha.RecaptchaUnavailable("timeout")
         return recaptcha.Assessment(score=self.score, valid=True, action_matches=True, reasons=())
@@ -122,6 +125,49 @@ class TestTheDoorAsksGoogle:
         assert booked.status_code == 200, booked.content
         assert Appointment.objects.filter(number=booked.json()["number"]).exists()
         assert google.asked == [("tok", "online_booking_public_book")]
+
+    def test_google_is_told_the_address_the_load_balancer_saw_not_one_the_visitor_wrote(
+        self, client, anytime, google, settings
+    ):
+        settings.TRUSTED_PROXY_HOPS = 1
+        salon = open_salon()
+        booked = door(
+            client,
+            "online_booking.public.book",
+            booking_data(salon, recaptcha_token="tok"),
+            # As Daphne behind the load balancer gives it: the first entry, which the visitor wrote, as the address.
+            HTTP_X_FORWARDED_FOR="not-an-address, 203.0.113.9",
+            REMOTE_ADDR="not-an-address",
+        )
+        assert booked.status_code == 200, booked.content
+        assert google.addresses == ["203.0.113.9"]
+
+    def test_a_booking_the_database_cut_before_it_ran_asks_google_once(self, client, anytime, google, monkeypatch):
+        book, cuts = registry["online_booking.public.book"], [DatabaseCut(repeatable=True)]
+        books = book.fn
+
+        def cut_once(ctx, data):
+            if cuts:
+                raise cuts.pop()
+            return books(ctx, data)
+
+        monkeypatch.setattr(book, "fn", cut_once)
+        salon = open_salon()
+        booked = door(client, "online_booking.public.book", booking_data(salon, recaptcha_token="tok"))
+        assert booked.status_code == 200, booked.content
+        assert (cuts, google.asked) == ([], [("tok", "online_booking_public_book")])
+
+    def test_the_team_s_preview_books_without_a_token(self, client, make_user, anytime, google):
+        client.force_login(make_user("boss", host=A.key, role="hub_owner"))
+        salon = open_salon()
+        booked = client.post(
+            "/api/online_booking/public/book",
+            json.dumps(booking_data(salon)),
+            content_type="application/json",
+            HTTP_HOST=HOST,
+        )
+        assert booked.status_code == 200, booked.content
+        assert google.asked == []
 
     def test_a_bot_s_booking_is_refused(self, client, anytime, google):
         google.score = 0.1

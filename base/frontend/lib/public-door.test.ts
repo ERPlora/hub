@@ -75,6 +75,15 @@ describe('reCAPTCHA on the sends of a public page', () => {
     expect(door.recaptchaSiteKey).toBe('site-key');
   });
 
+  it('each send asks Google for a token of its own: a token is good for one check', async () => {
+    let made = 0;
+    const d = { ...deps(json(200, {}), doc(ON)), recaptchaToken: vi.fn(async () => `tok-${++made}`) };
+    const door = openPublicDoor(CONFIG, CHAT, d);
+    await door.api.call('chat.public.send', MESSAGE);
+    await door.api.call('chat.public.send', MESSAGE);
+    expect([body(d, 0).recaptcha_token, body(d, 1).recaptcha_token]).toEqual(['tok-1', 'tok-2']);
+  });
+
   it('a token Google does not give sends the input without one: the server decides', async () => {
     const d = { ...deps(json(200, {}), doc(ON)), recaptchaToken: vi.fn(async () => undefined) };
     await openPublicDoor(CONFIG, CHAT, d).api.call('chat.public.send', MESSAGE);
