@@ -2246,7 +2246,7 @@ connection and try again.".
 Involved: BASE-F51
 
 ### BASE-F65 Change my PIN from My profile
-<!-- from WORKBOOK.md sha256:73b548875bb2 -->
+<!-- from WORKBOOK.md sha256:5fac781725c1 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: My profile
@@ -2261,7 +2261,7 @@ If it fails: a different length: "The PIN must have 4 digits."; the two do not m
 match."; easy to guess: "That PIN is too easy to guess: avoid repeated digits (1111) and runs (1234)."; someone
 else already uses it: "Another active person already has that PIN: choose a different one."; the current one is
 not it: "That is not your current PIN. Type it right to set a new one."; thirty tries in an hour: "Too many tries
-to change the PIN." and the minutes they have to wait.
+to change the PIN." and the minutes they have to wait. The notice goes as soon as a PIN is typed again.
 Involved: BASE-F54
 
 ### BASE-F66 Choose how many digits the business's PIN has
@@ -2426,7 +2426,7 @@ moment." or "Check the connection and try again.") and "Retry"; a failure never 
 Involved: BASE-F40
 
 ### BASE-F73 Upload files and make folders
-<!-- from WORKBOOK.md sha256:ff5d13a8c747 -->
+<!-- from WORKBOOK.md sha256:bca5c2c304a4 -->
 Status: done
 Actor: owner, administrator
 Screen: Files
@@ -2450,7 +2450,7 @@ whoever opens them.", "There is no space left for that file: your plan includes 
 whole. Upload it again.". What was uploaded and what was refused show in a single notice: one notice shows at a time and
 the new one closes the one before, never one on top of another. When making a folder, the dialog stays open with the
 reason: "That name is not valid. Use a name without slashes or lone dots." or "There is already a file or folder with
-that name here.". Whoever does not administer the business does not see the buttons and, if they try anyway, reads "Only
+that name here.", which goes as soon as another name is typed. Whoever does not administer the business does not see the buttons and, if they try anyway, reads "Only
 an administrator can change the files.".
 Involved: BASE-F40, BASE-F94
 
@@ -2493,7 +2493,7 @@ large to preview" with "The preview opens files of up to 10 MB. Download it to o
 Involved: BASE-F112 (inside the app)
 
 ### BASE-F75 Move and rename a file or a folder
-<!-- from WORKBOOK.md sha256:fed8913506ea -->
+<!-- from WORKBOOK.md sha256:2f18051a71dd -->
 Status: done
 Actor: owner, administrator
 Screen: Files
@@ -2509,7 +2509,8 @@ In: the file or the folder and the new name, or the destination folder.
 Out: the change, in the business's files (`base.file.renamed`, `base.file.moved`).
 If it fails: the dialog stays open with the reason: "There is already a file or folder with that name here.", "It is
 already in that folder.", "A folder can't be moved inside itself.", "That name is not valid. Use a name without slashes
-or lone dots." or "That file or folder no longer exists. Refresh the list."; when dragging, "Could not move:" and the
+or lone dots." or "That file or folder no longer exists. Refresh the list."; the reason of a name goes as soon as
+another is typed, and the one of a destination as soon as another folder is chosen; when dragging, "Could not move:" and the
 reason. Whoever does not administer the business does not see "Rename" or "Move to…" and, if they try anyway, reads
 "Only an administrator can change the files.".
 Involved: BASE-F05
@@ -3892,7 +3893,7 @@ Involved: BASE-F135, HUB_APP-F30 (ERPlora/app), BASE-F35, BASE-F74, BASE-F85, BA
 INVENTORY-F11, CUSTOMER-F09, WEBSITE-F09; hub#1041
 
 ### BASE-F138 Download a list in Excel, PDF or CSV
-<!-- from WORKBOOK.md sha256:c6b321c6be6a -->
+<!-- from WORKBOOK.md sha256:58faae78c9bb -->
 Status: done
 Actor: anyone of the business who can see that list
 Screen: the lists of the apps (Sales, Invoices, Customers, Products, Categories, Cash register, the email and WhatsApp
@@ -3904,9 +3905,10 @@ Steps:
   2. Choose **Excel**, **PDF** or **CSV**. While it is being prepared, the button spins and cannot be tapped again.
   3. The whole list comes down as it is searched, filtered and sorted, from all its pages and not only the one on
      screen, with the table's columns and their headers in their language; a status or a type comes out in the
-     screen's words ("Paid", not "paid"). A column their permission hides (a product's cost) does not come out. In
-     Staff, Roles and the event log, which are searched on the screen itself, the file carries the same search and the
-     same filters, in the list's order.
+     screen's words ("Paid", not "paid"), and a cell with no value in the words the screen puts in its place
+     ("Unassigned", "To the pool", "No table"); where the screen puts "—", it comes out empty. A column their permission
+     hides (a product's cost) does not come out. In Staff, Roles and the event log, which are searched on the screen
+     itself, the file carries the same search and the same filters, in the list's order.
   4. In the **Excel**, amounts are figures with the format of the business's currency and dates and times are dates, on
      the business's clock, which the sheet shows in its language; the first row, with the headers, stays fixed.
   5. The **PDF** carries at the top the list's name, when it was downloaded, the filters set and the search; each filter

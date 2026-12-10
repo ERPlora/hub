@@ -230,8 +230,9 @@ Sale: los tramos del día, que **sustituyen** a los anteriores (no se acumulan),
 Si falla: debajo de los tramos y sin guardar nada: «Un día abierto necesita al menos un tramo horario.»,
 «Un tramo no puede empezar y acabar a la misma hora; 00:00–00:00 es abierto 24 horas.», «Dos tramos se
 solapan (o uno cruza la medianoche sobre otro); ajusta las horas para que no se pisen.», «Como mucho 12
-tramos por día.». Una línea a medias no se envía: «Indica la hora de apertura y cierre, o márcalo como
-cerrado».
+tramos por día.». El motivo se quita en cuanto se cambia una hora de los tramos o se añade o se quita una
+línea, sin volver a pulsar «Guardar día», y vuelve si el siguiente intento también se rechaza. Una línea a
+medias no se envía: «Indica la hora de apertura y cierre, o márcalo como cerrado».
 Implicados: Citas y Reservas (leen el horario en la reserva siguiente)
 
 ### SCHEDULE-F03 Confirmar la semana por defecto

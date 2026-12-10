@@ -76,6 +76,7 @@ def test_two_zones_cannot_share_a_name():
     with pytest.raises(Conflict) as refused:
         run("table.zone.create", {"name": "terrace"})
     assert refused.value.code == "table.zone_name_taken"
+    assert refused.value.fields == {"name": str(refused.value)}
     assert names() == []
 
 
@@ -164,6 +165,7 @@ def test_a_number_is_unique_in_its_zone_by_any_door():
     with pytest.raises(Conflict) as refused:
         run("table.table.create", {"zone_id": str(zone.id), "number": " m1 "})
     assert refused.value.code == "table.number_taken"
+    assert refused.value.fields == {"number": str(refused.value)}
     other = make_table("M2", zone=zone)
     with pytest.raises(Conflict):
         run("table.table.update", {"id": str(other.id), "number": "m1"})

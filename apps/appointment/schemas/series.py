@@ -182,6 +182,7 @@ class RecurringOut(Schema):
     start_date: dt.date
     end_date: dt.date | None
     max_occurrences: int | None
+    ends: str = Field(description="When it ends, in the reader's words («After 6 appointments», its last day, «No end»).")
     is_active: bool
     split_from_id: UUID | None
     created_at: dt.datetime

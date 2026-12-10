@@ -72,7 +72,8 @@ def _refuse_purged(hub: Hub) -> None:
 
 
 def _slug_taken() -> Conflict:
-    return Conflict(gettext("Another hub has this address."), code="base.slug_taken")
+    message = gettext("Another hub has this address.")
+    return Conflict(message, code="base.slug_taken", fields={"slug": message})
 
 
 # Not an assistant tool: the platform's door (/internal, the SaaS), no person.

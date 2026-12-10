@@ -3,7 +3,7 @@
 import datetime as dt
 
 import pytest
-from django.utils import timezone
+from django.utils import timezone, translation
 from live.errors import NotFound
 
 from apps.appointment.queries.series import load_series
@@ -78,3 +78,18 @@ def test_an_employee_reads_their_own_series_but_not_a_colleagues_nor_a_deleted_o
         with pytest.raises(NotFound) as missing:
             as_ctx(ctx, "appointment.recurring.get", {"id": str(hidden.id)})
         assert missing.value.code == "appointment.recurring_not_found"
+
+
+def test_a_series_says_when_it_ends(salon):
+    # hub#2063: a series of one says «After 1 appointment», never «After 1 appointments».
+    make_series(salon, start_date=MONDAY - dt.timedelta(weeks=1), max_occurrences=1)
+    make_series(salon, start_date=MONDAY, max_occurrences=6)
+    make_series(salon, start_date=MONDAY + dt.timedelta(weeks=1), end_date=dt.date(2030, 6, 30))
+    make_series(salon, start_date=MONDAY + dt.timedelta(weeks=2))
+
+    def ends() -> list[str]:
+        return [row.ends for row in run("appointment.recurring.list", {"sort": "start_date"}).rows]
+
+    assert ends() == ["After 1 appointment", "After 6 appointments", "Jun 30, 2030", "No end"]
+    with translation.override("es"):
+        assert ends() == ["Tras 1 cita", "Tras 6 citas", "30 jun 2030", "Sin fin"]

@@ -135,6 +135,7 @@ const columns = computed<DataTableColumn<ReportRowOut>[]>(() => [
     label: t('reports.list.columns.calculated'),
     priority: 4,
     format: (_, row) => (row.calculated_at ? moment(row.calculated_at) : t('reports.list.neverCalculated')),
+    exportOptions: [{ value: '', label: t('reports.list.neverCalculated') }],
   },
 ]);
 

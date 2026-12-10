@@ -7,6 +7,7 @@ import { TimeField } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import type { IntervalRow } from '../lib/intervals';
 
 defineProps<{
@@ -17,6 +18,8 @@ defineProps<{
 }>();
 
 const rows = defineModel<IntervalRow[]>({ required: true });
+/** Adding or removing a line changes the intervals as a time does: the form around takes their refusal away. */
+const said = useGroupChange('intervals');
 
 function set(index: number, field: keyof IntervalRow, value: string): void {
   rows.value = rows.value.map((row, i) => (i === index ? { ...row, [field]: value } : row));
@@ -24,16 +27,21 @@ function set(index: number, field: keyof IntervalRow, value: string): void {
 
 function add(): void {
   rows.value = [...rows.value, { open_time: '', close_time: '' }];
+  said();
 }
 
 function remove(index: number): void {
   if (rows.value.length <= 1) return;
   rows.value = rows.value.filter((_, i) => i !== index);
+  said();
 }
 </script>
 
 <template>
-  <div class="schedule-intervals">
+  <div
+    ref="intervals"
+    class="schedule-intervals"
+  >
     <div
       v-for="(row, index) in rows"
       :key="index"

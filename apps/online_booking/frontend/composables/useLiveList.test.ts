@@ -5,36 +5,14 @@
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, type PropType } from 'vue';
 
+import { booking } from '../__tests__/booking';
 import { errorFrame, flush, mountOnlineBooking } from '../__tests__/mount-online-booking';
-import type { BookingRow } from '../operations';
 import type { ListWindow } from './useServerTable';
 import { useLiveList } from './useLiveList';
 
 const OP = 'online_booking.booking.list';
 
-const booking = (n: number): BookingRow => ({
-  id: `b${n}`,
-  number: `APT-20300305-${String(n).padStart(4, '0')}`,
-  customer_id: 'c1',
-  customer_name: 'Lucía Pérez',
-  customer_phone: '+34600111222',
-  customer_email: '',
-  staff_id: 's1',
-  staff_name: 'Ana López',
-  services: [],
-  service_names: 'Haircut',
-  start: '2030-03-05T10:00:00+01:00',
-  end: '2030-03-05T10:30:00+01:00',
-  duration_minutes: 30,
-  status: 'pending',
-  total: 2000,
-  notes: '',
-  booked_at: '2030-03-04T08:00:00+01:00',
-  via_page: true,
-  sale_id: null,
-  order_id: null,
-});
-const rows = (from: number, count: number) => Array.from({ length: count }, (_, i) => booking(from + i));
+const rows = (from: number, count: number) => Array.from({ length: count }, (_, i) => booking(`b${from + i}`));
 
 /** The list the host component made (its refs, not the component's unwrapped proxy). */
 let captured: ReturnType<typeof useLiveList<typeof OP>> | undefined;

@@ -16,6 +16,10 @@ vi.mock('@ionic/vue', async (importOriginal) => (await import('../__tests__/file
 
 freshEachTest();
 
+const EXISTS = 'There is already a file or folder with that name here.';
+/** The Hub's answer to a name another file has, about the datum `field` of what was asked. */
+const taken = (field: string) => reply(409, { error: { code: 'base.file_exists', message: EXISTS, fields: { [field]: EXISTS } } });
+
 describe('FilesPage · open and download', () => {
   it('«Open» shows the file in the preview', async () => {
     const m = await open();
@@ -67,17 +71,44 @@ describe('FilesPage · rename and move', () => {
   });
 
   it('a refused rename keeps the dialog with the sentence of why', async () => {
-    const m = await open({
-      onApi: () => reply(409, { error: { code: 'base.file_exists', message: 'There is already…' } }),
-    });
+    const m = await open({ onApi: () => taken('name') });
     await menu(m, 'marzo.pdf', 'rename');
     await input('files-rename-name', 'foto.png');
     byTestid('files-rename-dialog-submit')?.click();
     await flush();
-    expect(byTestid('files-rename-dialog-error')?.textContent).toContain(
-      'There is already a file or folder with that name here.',
-    );
+    expect(byTestid('files-rename-dialog-error')?.textContent).toContain(EXISTS);
     expect(byTestid('files-rename-name')).not.toBeNull();
+    byTestid('files-rename-name')?.dispatchEvent(new Event('input', { bubbles: true }));
+    await input('files-rename-name', 'foto-2.png');
+    expect(byTestid('files-rename-dialog-error')).toBeNull();
+  });
+
+  it('a new folder refused for its name says why until another is typed', async () => {
+    const m = await open({ onApi: () => taken('name') });
+    await m.wrapper.find('[data-testid="files-new-folder"]').trigger('click');
+    await flush();
+    await input('files-new-folder-name', 'Facturas');
+    byTestid('files-new-folder-dialog-submit')?.click();
+    await flush();
+    expect(byTestid('files-new-folder-dialog-error')?.textContent).toContain(EXISTS);
+    byTestid('files-new-folder-name')?.dispatchEvent(new Event('input', { bubbles: true }));
+    await input('files-new-folder-name', 'Facturas 2');
+    expect(byTestid('files-new-folder-dialog-error')).toBeNull();
+  });
+
+  it('a move refused says why until another folder is chosen', async () => {
+    const m = await open({ onApi: () => taken('to') });
+    await menu(m, 'marzo.pdf', 'move');
+    const choose = async (to: string) => {
+      document.querySelector<HTMLElement>(`[data-testid="files-move-option"][data-to="${to}"]`)?.click();
+      await flush();
+    };
+    await choose('Facturas');
+    byTestid('files-move-dialog-submit')?.click();
+    await flush();
+    expect(byTestid('files-move-dialog-error')?.textContent).toContain(EXISTS);
+    await choose('Contratos');
+    expect(byTestid('files-move-dialog-error')).toBeNull();
   });
 
   it('the open folder has its own menu beside its path; renamed, the screen follows it', async () => {

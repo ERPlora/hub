@@ -5,7 +5,7 @@
 // order back.
 import { describe, expect, it } from 'vitest';
 
-import { click, mountInShell } from '../__tests__/mount-online-order';
+import { click, mountInShell, settle } from '../__tests__/mount-online-order';
 import { MONEY, VISITOR, words } from '../__tests__/table-page';
 import { type AheadDetails, NO_DETAILS, type Way } from '../lib/ahead';
 import type { BasketLine } from '../lib/basket';
@@ -128,6 +128,22 @@ describe('BasketSheet: ordered ahead for delivery', () => {
     const s = await delivery(TO('28001'), [{ ...CENTRE, min_order: 1600 }]);
     expect(s.inDoc('oo-order-minimum')).toBeNull();
     expect(submit(s)).toBe(false);
+  });
+
+  it('a postal code corrected stays corrected when the sheet is closed to add a dish and opened again', async () => {
+    const reason = 'We do not take orders to that postal code.';
+    const refusal = { status: 422, code: 'invalid_payload', message: 'Check the highlighted details.', fields: { 'delivery.postal_code': reason } };
+    const s = await setup([CROQUETTES], { ahead: TO('08001'), ways: ['pickup', 'delivery'], zones: [CENTRE], error: refusal });
+    const shown = () => (s.inDoc('oo-delivery-postal-code') as HTMLElement & { errorText?: string }).errorText || '';
+    expect(shown()).toBe(reason);
+    s.inDoc('oo-delivery-postal-code')!.dispatchEvent(new Event('input', { bubbles: true }));
+    await s.wrapper.setProps({ ahead: TO('28001') });
+    expect(shown()).toBe('');
+
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await settle();
+    expect([shown(), words(s.inDoc('oo-order-delivery')!)]).toEqual(['', 'Delivery · €2.50']);
   });
 
   it('asks how and where the order goes, and gives back what is typed', async () => {

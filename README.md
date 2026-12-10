@@ -35,8 +35,14 @@ repositorio como texto y ningún cambio les es ajeno: los del tamaño de cada fi
 import-linter y de la complejidad cognitiva, con sus listas de excepciones, que solo encogen (`.file-size-allow`, las
 de `pyproject.toml` y `complexipy-snapshot.json`), y el que exige que cada módulo de Python que añade la rama traiga su
 test con su nombre, el mismo que se corre cuando el módulo cambia (abajo); no cuentan los ficheros solo movidos ni un
-`__init__.py` que solo importa. Los guardarraíles que necesitan una base de datos no corren aquí: sin ella se paran en
-un error en vez de en lo que comprueban, y los corre la CI. Después comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/main` (en `origin/main`, del commit
+`__init__.py` que solo importa. Con ellos pasa las pruebas que la CI elige para el cambio fuera de las carpetas de las
+apps, con su mismo selector (`scripts/affected_tests.py`) y sin lista propia: las que leen un fichero que toca el
+cambio (los WORKBOOK, los specs del e2e, `.file-size-allow`) y, cuando toca una app o algo que la CI no sabe acotar, las
+de la carpeta `tests/` que recorren todas las apps (la fila «Operaciones» de cada README, la ayuda publicada, las
+traducciones de los WORKBOOK…). Las de `base/` que recorren todas las apps, las del asistente y la tenencia, quedan para
+la CI: tardan más que el resto del comando. Ninguna prueba que necesite una base de datos corre aquí
+(`scripts/no_database.py` las salta antes de montar sus fixtures, por su marca o porque una fixture la abre, y el resumen dice cuántas): sin ella se paran en un error en
+vez de en lo que comprueban, y las corre la CI. Después comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/main` (en `origin/main`, del commit
 anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con lo no commiteado y los ficheros nuevos.
 
 - ESLint sobre sus ficheros TypeScript, JavaScript y Vue y, si toca alguno, la comprobación de tipos (`pnpm typecheck`)
@@ -50,9 +56,7 @@ anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con l
 - pytest sobre sus ficheros de prueba y sobre el `test_<módulo>.py` de cada módulo tocado (también
   `test_<paquete>_<módulo>.py`, para un módulo de un paquete como `services/`) en la carpeta `tests/` más cercana,
   contra el Postgres de `compose.yaml` y en una base de pruebas propia de cada checkout (`TEST_DB_NAME` la cambia). Un
-  `WORKBOOK.md` o su `WORKBOOK.en.md` corre el `test_workbook.py` de su app, si lo tiene, y las pruebas que leen todos
-  los WORKBOOK (la ayuda publicada, las traducciones, que solo guarden lo útil, los recorridos de QA y las tareas
-  programadas; la lista, en `scripts/checks.py`). Las pruebas de una carpeta con su propio `pyproject.toml`, como
+  `WORKBOOK.md` o su `WORKBOOK.en.md` corre el `test_workbook.py` de su app, si lo tiene. Las pruebas de una carpeta con su propio `pyproject.toml`, como
   `reports_runner/`, corren con `uv run --locked` en el entorno de esa carpeta, nunca en el del Hub.
 
 Corren todas, y cualquier rojo hace fallar el comando; su salida dice qué fichero incumple y por qué. La pasada completa
@@ -592,8 +596,9 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
 1. Cada push a una rama de trabajo corre `test / test` (`ci.yml`). Si la rama solo cambia ficheros de
    `apps/<id>/`, su pytest corre solo los tests de esas apps y de las que dependen de ellas (las que las
    piden en `requires` o importan algo suyo) y las pruebas de fuera de las apps que las recorren todas a la vez
-   (las que leen el registro de operaciones, el de Django, la API, las apps instaladas o la carpeta `apps/`),
-   en los trozos que hagan falta; cualquier otro cambio, o una
+   (las que leen el registro de operaciones, el de Django, la API, las apps instaladas o la carpeta `apps/`,
+   ellas mismas o con una función o una clase que importan de una carpeta de pruebas), en los trozos que hagan
+   falta; cualquier otro cambio, o una
    rama cuyo cambio no se puede calcular, corre la suite entera (`scripts/affected_tests.py`, el job
    `select` de `test.yml`). El mismo job decide si corren el frontend (ESLint, tipos, Vitest y el build) y el
    humo de navegador: no corren en una rama que solo cambia ficheros propios del servidor (su Python, los

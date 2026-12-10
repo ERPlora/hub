@@ -162,6 +162,7 @@ class PrinterOut(Schema):
     last_printed_at: datetime | None = Field(description="When it last printed.")
     last_failed_at: datetime | None = Field(description="When it last failed.")
     last_error: str = Field(description="Its last error, as the device said it.")
+    last_error_text: str = Field(description="The same error in the reader's words.")
     created_at: datetime = Field(description="When it was added.")
 
 

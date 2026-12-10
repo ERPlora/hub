@@ -55,16 +55,41 @@ describe('CourseForm', () => {
     expect(s.field('name').value).toBe('');
   });
 
-  it('says what is missing before sending', async () => {
+  it('says what is missing before sending, under its field, until it is corrected', async () => {
     const s = await setup();
+    const said = () => [s.field('name').errorText || '', s.field('max').errorText || '', s.inDoc('combo-course-form-error')?.textContent ?? null];
+    const changed = (name: string) => s.field(name).dispatchEvent(new Event('input', { bubbles: true }));
     await click(s.field('save'));
-    expect(s.field('reason').textContent).toContain('The course needs a name.');
+    expect(said()).toEqual(['The course needs a name.', '', null]);
+    changed('name');
     await ionValue(s.field('name'), 'Mains', 'ionInput');
+    expect(said()).toEqual(['', '', null]);
     await ionValue(s.field('min'), '3', 'ionInput');
     await ionValue(s.field('max'), '2', 'ionInput');
     await click(s.field('save'));
-    expect(s.field('reason').textContent).toContain('The maximum (2) is below the minimum (3): nobody could ever satisfy this course.');
+    expect(said()).toEqual(['', 'The maximum (2) is below the minimum (3): nobody could ever satisfy this course.', null]);
+    changed('max');
+    await ionValue(s.field('max'), '4', 'ionInput');
+    expect(said()).toEqual(['', '', null]);
     expect(s.sent()).toEqual([]);
+  });
+
+  it('a missing name after a refused one says only that it is missing (the two were read at once)', async () => {
+    const s = await setup();
+    const taken = 'That menu already has a course “Mains”.';
+    s.answer(409, { error: { code: 'combo.group_exists', message: taken, fields: { name: taken } } });
+    await ionValue(s.field('name'), 'Mains', 'ionInput');
+    await click(s.field('save'));
+    expect(s.field('name').errorText).toBe(taken);
+    await ionValue(s.field('name'), '', 'ionInput');
+    await click(s.field('save'));
+    expect(s.field('name').errorText).toBe('The course needs a name.');
+    // Typed and emptied again, the next try says it again.
+    s.field('name').dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect(s.field('name').errorText || '').toBe('');
+    await click(s.field('save'));
+    expect(s.field('name').errorText).toBe('The course needs a name.');
   });
 
   it('a name the menu already has comes back under Name', async () => {
@@ -75,6 +100,36 @@ describe('CourseForm', () => {
     await click(s.field('save'));
     expect(s.field('name').errorText).toBe(message);
     expect(s.field('name').value).toBe('Mains');
+  });
+
+  it('a refusal that names no field is said in the form, and typing does not take it away', async () => {
+    const s = await setup();
+    const busy = 'The business is busy. Try again.';
+    s.answer(409, { error: { code: 'base.hub_busy', message: busy } });
+    await ionValue(s.field('name'), 'Mains', 'ionInput');
+    await click(s.field('save'));
+    const said = () => [s.inDoc('combo-course-form-error')?.textContent?.trim() ?? null, s.field('name').errorText || ''];
+    expect(said()).toEqual([busy, '']);
+    s.field('name').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.field('name'), 'Desserts', 'ionInput');
+    expect(said()).toEqual([busy, '']);
+  });
+
+  it('the server’s reason under a field goes as soon as that field changes, and the other keeps its own (COMBO-F05)', async () => {
+    const s = await setup();
+    const words = 'Enter a whole number.';
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { min_choices: words, max_choices: words } } });
+    await ionValue(s.field('name'), 'Mains', 'ionInput');
+    await click(s.field('save'));
+    expect([s.field('min').errorText, s.field('max').errorText]).toEqual([words, words]);
+
+    s.field('max').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.field('max'), '3', 'ionInput');
+    expect([s.field('min').errorText, s.field('max').errorText || '']).toEqual([words, '']);
+
+    s.field('min').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.field('min'), '1', 'ionInput');
+    expect([s.field('min').errorText || '', s.inDoc('combo-course-form-error')?.textContent ?? null]).toEqual(['', null]);
   });
 
   it('edits a course, sending only what changed, and is done', async () => {

@@ -4,13 +4,12 @@
 // and re-runs on `customer.note.added`). The activity keeps keys, never sentences: a kind with a text
 // in the app's catalogue is shown with it; another app's entry shows its own title. An amount is in the currency its
 // entry carries, one without, in the business's (customer-business-currency).
-import { formatDateTime, formatMoney } from '@erplora/ui/components';
+import { formatDateTime, formatMoney, useFormRefusal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonTextarea } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
-import { refusalFields } from '../lib/apiErrors';
 import { windowsOf } from '../lib/useListState';
 import { useLiveList } from '../lib/useLiveList';
 import { recordMoney, useBusinessMoney } from '../lib/money';
@@ -61,8 +60,10 @@ function when(row: ActivityRow): string {
 // ── Add note ────────────────────────────────────────────────────────────────────────────────────
 const note = ref('');
 const { run: addNote, pending, error: noteError } = useCommand('customer.note.add');
-const noteFieldError = computed(() => refusalFields(noteError.value).content);
-const noteFailure = computed(() => (noteError.value && !noteFieldError.value ? noteError.value.message : ''));
+/** The note's reason goes as soon as it is typed again. */
+const { fieldErrors: noteRefused, refusedFields } = useFormRefusal(useTemplateRef('noteForm'), noteError);
+const noteFieldError = computed(() => noteRefused.value.content);
+const noteFailure = computed(() => (noteError.value && !Object.keys(refusedFields.value).length ? noteError.value.message : ''));
 
 async function submit(): Promise<void> {
   const content = note.value.trim();
@@ -82,6 +83,7 @@ async function submit(): Promise<void> {
     <template v-if="canAddNote">
       <h3>{{ $t('customer.notes.heading') }}</h3>
       <form
+        ref="noteForm"
         class="customer-activity__form"
         data-testid="customer-note-form"
         novalidate
@@ -90,6 +92,7 @@ async function submit(): Promise<void> {
         <ion-textarea
           v-model="note"
           data-testid="customer-note-text"
+          name="content"
           :label="$t('customer.notes.label')"
           label-placement="floating"
           fill="outline"

@@ -16,6 +16,8 @@ export interface FailedEvent {
   source_app_name: string;
   target_app: string;
   target_app_name: string;
+  /** From which app to which, in words. */
+  route: string;
   attempts: number;
   occurred_at: string;
   last_error: string;

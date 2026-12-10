@@ -5,11 +5,12 @@
 // Another day in the selector re-titles the dialog and saves what is typed there (the old panel's way to
 // copy a day). A line half filled is said in the form and nothing is sent; the server's refusal of the
 // intervals goes under them, and what was typed stays.
-import { FormModal, InlineFeedback } from '@erplora/ui/components';
+import { FormModal, type FormModalError } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonCheckbox, IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
+import { judged } from '../../../../base/frontend/lib/judged';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
@@ -32,7 +33,8 @@ const DEFAULT_ROWS: IntervalRow[] = [{ open_time: '09:00', close_time: '18:00' }
 const weekday = ref(0);
 const closed = ref(false);
 const rows = ref<IntervalRow[]>([...DEFAULT_ROWS]);
-const incomplete = ref(false);
+/** A line half filled, judged here before sending. */
+const incomplete = shallowRef<FormModalError | null>(null);
 const saving = useCommand('schedule.week.set_day');
 
 const title = computed(() => t('schedule.hours.form.title', { day: t(`schedule.days.${weekday.value}`) }));
@@ -45,7 +47,7 @@ watch(
     weekday.value = day.weekday;
     closed.value = day.is_closed;
     rows.value = day.is_set && day.intervals.length ? rowsOf(day.intervals) : [...DEFAULT_ROWS];
-    incomplete.value = false;
+    incomplete.value = null;
     saving.error.value = null;
   },
   { immediate: true },
@@ -53,17 +55,17 @@ watch(
 
 function setAllDay(checked: boolean): void {
   rows.value = checked ? [{ ...ALL_DAY }] : [...DEFAULT_ROWS];
-  incomplete.value = false;
+  incomplete.value = null;
 }
 
 function setClosed(checked: boolean): void {
   closed.value = checked;
-  incomplete.value = false;
+  incomplete.value = null;
 }
 
 async function save(): Promise<void> {
   const intervals = payloadOf(closed.value, rows.value);
-  incomplete.value = intervals === null;
+  incomplete.value = judged({ intervals: intervals === null ? t('schedule.intervals.incomplete') : undefined });
   if (intervals === null) return;
   try {
     await saving.run({ weekday: weekday.value, is_closed: closed.value, intervals });
@@ -84,7 +86,7 @@ const canDismiss = useUnsavedFormOnOpen('schedule-day-form', () => ({ weekday: w
     :title="title"
     :submit-label="$t('schedule.hours.form.submit')"
     :pending="saving.pending.value"
-    :error="saving.error.value"
+    :error="incomplete ?? saving.error.value"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
@@ -133,13 +135,6 @@ const canDismiss = useUnsavedFormOnOpen('schedule-day-form', () => ({ weekday: w
             :error="fieldErrors.intervals"
           />
         </template>
-        <InlineFeedback
-          v-if="incomplete"
-          tone="danger"
-          data-testid="schedule-day-form-incomplete"
-        >
-          {{ $t('schedule.intervals.incomplete') }}
-        </InlineFeedback>
       </div>
     </template>
   </FormModal>

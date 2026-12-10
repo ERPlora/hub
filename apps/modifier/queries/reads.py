@@ -109,6 +109,7 @@ def group_row(group: ModifierGroup) -> dict:
         "id": group.id,
         "name": group.name,
         "kitchen_name": group.kitchen_name,
+        "ticket_name": group.kitchen_name or group.name,
         "min_choices": group.min_choices,
         "max_choices": group.max_choices,
         "allow_repeat": group.allow_repeat,

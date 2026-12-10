@@ -45,37 +45,10 @@ export function printerState(printer: PrinterOut, now: Date): PrinterState {
   return 'ready';
 }
 
-/** The app's error codes (its `PeripheralError::code`) and the sentence that says each one. A refused connection and a
- * silent printer ask the same of the person (switch it on, connect it), so they share one. */
-const DEVICE_ERRORS: ReadonlyMap<string, string> = new Map([
-  ['printer_unreachable', 'unreachable'],
-  ['io_error', 'unreachable'],
-  ['bluetooth_permission_denied', 'bluetoothPermission'],
-  ['invalid_printer_address', 'invalidAddress'],
-  ['unknown_document_type', 'updateApp'],
-  ['invalid_payload', 'updateApp'],
-  ['print_outcome_unknown', 'outcomeUnknown'],
-]);
-
-/** A device's last error in the reader's language when it is one of the app's codes; any other text, as it came (an
- * app older than the codes says it in its own words). */
-export function deviceError(error: string, t: Translate): string {
-  const sentence = DEVICE_ERRORS.get(error);
-  return sentence ? t(`printing.deviceErrors.${sentence}`) : error;
-}
-
-/** Why a job is where it is: who cancelled it and why, who sent it again, no answer, its last error. */
+/** Why a job is where it is, in the server's words; and no answer from its device once its lease ended since it was read. */
 export function jobDetail(job: JobOut, t: Translate, now: Date): string {
-  const parts: string[] = [];
-  if (job.status === 'cancelled') {
-    if (job.cancelled_by) parts.push(t('printing.jobs.cancelledBy', { who: job.cancelled_by }));
-    if (job.cancel_reason) parts.push(t('printing.jobs.reason', { reason: job.cancel_reason }));
-    return parts.join(' · ');
-  }
-  if (job.retried_by) parts.push(t('printing.jobs.retriedBy', { who: job.retried_by }));
-  if (jobFlags(job, now).stale) parts.push(t('printing.jobs.stale'));
-  else if (job.last_error) parts.push(t('printing.jobs.lastError', { error: deviceError(job.last_error, t) }));
-  return parts.join(' · ');
+  const unanswered = !job.stale && jobFlags(job, now).stale;
+  return [job.detail, unanswered && t('printing.jobs.stale')].filter(Boolean).join(' · ');
 }
 
 /** A printer's address as the app reaches it: `ip:port`, the MAC, the queue; none for the system one. */

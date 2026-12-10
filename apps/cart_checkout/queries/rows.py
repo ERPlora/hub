@@ -9,6 +9,7 @@ def cart_row(cart: Cart) -> dict:
     """A cart as the operations give it, with its status now."""
     return {
         "id": cart.id,
+        "title": cart.customer_email or cart.session_token,
         "session_token": cart.session_token,
         "customer_email": cart.customer_email,
         "customer_name": cart.customer_name,

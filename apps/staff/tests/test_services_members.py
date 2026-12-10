@@ -134,6 +134,7 @@ def test_one_user_one_live_record_names_the_holder(make_user):
         "staff.user_already_linked",
     )
     assert "Ana López" in excinfo.value.message
+    assert excinfo.value.fields == {"user_id": excinfo.value.message}
     assert Member.objects.count() == 1 and outbox() == []
 
 

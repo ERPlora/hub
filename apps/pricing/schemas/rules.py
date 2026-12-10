@@ -31,6 +31,7 @@ from apps.pricing.schemas.fields import (
     D_SERVICE_ID,
     D_STATUS,
     D_UNTIL,
+    D_VALIDITY,
     DISCOUNT_RULE,
     RANGE_BACKWARDS,
     Code,
@@ -251,6 +252,9 @@ class RuleOut(Schema):
     buy_quantity: int | None = Field(description="buy_x_get_y: the units that are paid.")
     get_quantity: int | None = Field(description="buy_x_get_y: the units that are free.")
     tiers: list[TierOut] = Field(description="tiered: the tiers by rising quantity.")
+    value: str = Field(
+        description="What it takes off, in the reader's words («10%», «€0.50 per unit», «Buy 2, get 1», «3+: 10%»)."
+    )
     applies_to: RuleScope = Field(description=D_SCOPE)
     category_id: UUID | None = Field(description="The category's id.")
     category_name: str | None = Field(description="The category's name.")
@@ -266,6 +270,7 @@ class RuleOut(Schema):
     min_quantity: Decimal | None = Field(description="Only from this quantity of the line on, in the unit of its price (kg of an article priced per kg).")
     valid_from: dt.date | None = Field(description=D_FROM)
     valid_until: dt.date | None = Field(description=D_UNTIL)
+    validity: str = Field(description=D_VALIDITY)
     priority: int = Field(description="With equal discounts, the lower number wins.")
     is_active: bool = Field(description="Whether it applies to new sales.")
     updated_at: dt.datetime = Field(description="Its last change.")

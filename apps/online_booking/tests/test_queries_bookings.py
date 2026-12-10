@@ -211,3 +211,7 @@ def test_ties_go_by_id_in_the_lists_own_direction(salon):
         Booking.objects.create(appointment=row, token_hash=str(row.id).replace("-", "").ljust(64, "0"))
     by_id = sorted(row.id for row in rows)
     assert_reads_backwards(listed_with(run, "online_booking.booking.list", "status", by_dir=True), by_id)
+
+
+def test_a_booking_says_its_time_apart_on_the_businesss_clock(inbox):
+    assert [row["time"] for row in listed()["rows"]] == [dt.time(12), dt.time(9), dt.time(10)]

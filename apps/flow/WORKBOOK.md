@@ -391,7 +391,8 @@ acciones de sus apps activas).
 Sale: una automatización nueva, en pausa salvo que se haya encendido el interruptor antes de guardar, y
 sin permisos (`flow.flow.created`). Sin nombre se guarda como «Automatización sin nombre».
 Si falla: lo que no encaja, en rojo y junto al paso que lo tiene («Elige qué tiene que hacer este
-paso.», «Eso no pasa en este negocio: «…».», «Esa fecha y hora ya ha pasado.»…); no se guarda nada.
+paso.», «Eso no pasa en este negocio: «…».», «Esa fecha y hora ya ha pasado.»…); no se guarda nada. Cada
+motivo se quita en cuanto se corrige; al quitar o mover un paso, los de los pasos.
 Implicados: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Elegir cuándo arranca
@@ -891,8 +892,9 @@ nombre (`Bearer {{secret.NOMBRE}}`), o te pregunta cuál de los secretos guardad
 Sale: el secreto sellado con la clave del servidor (`flow.secret.saved`, `flow.secret.deleted`). Su valor
 solo se abre en el momento de llamar y nunca sale: ni en la lista, ni en **Probar** (que enseña «••••»), ni
 en el historial, ni en un fallo; lo que el otro sistema responda con el secreto dentro también sale tapado.
-Si falla: un nombre con minúsculas al principio, cifras primero o símbolos no se guarda, y debajo pide
-mayúsculas, cifras y guiones bajos, empezando por una letra, como STRIPE_KEY; lo escrito se queda; sin la clave de cifrado del servidor, la caja
+Si falla: un nombre con minúsculas, cifras primero o símbolos no se guarda, y debajo pide
+mayúsculas, cifras y guiones bajos, empezando por una letra, como STRIPE_KEY, hasta que se vuelve a escribir el
+nombre; lo escrito se queda; sin la clave de cifrado del servidor, la caja
 dice «Este servidor todavía no puede guardar secretos: le falta su clave de cifrado.» en cuanto se abre, en
 lugar de los campos, y no deja guardar.
 Guardar un paso que nombra un secreto que no existe: «No hay ningún secreto llamado «STRIPE_KEY».» junto al
@@ -922,7 +924,8 @@ pueden leer su «Estado» y su «Texto» (hasta 1 MiB). Si el proceso se cae a m
 5 minutos con la **misma** «Clave de no repetición», para que el otro sistema no la haga dos veces.
 **Probar** dice «Llamaría a… con esto» con lo que enviaría y los secretos tapados, sin llamar.
 Si falla: una dirección que no empieza por «https» y su servidor, con usuario o contraseña, o con datos
-antes del nombre, no se guarda («Escribe la dirección a mano…»); tampoco las cabeceras que pone el sistema
+antes del nombre, no se guarda («Escribe la dirección a mano…», debajo de la dirección hasta que se vuelve a
+escribir); tampoco las cabeceras que pone el sistema
 (Host, Content-Length…). Al llamar: una cabecera con un dato que no se puede enviar (una tilde, una «ñ») para la
 ejecución con el motivo y el nombre de la cabecera, sin llamar; una dirección de una red privada, del propio servidor o de los datos
 internos de la nube no se llama («…está dentro de una red privada, así que no se llamó.»); sin permiso, «…no

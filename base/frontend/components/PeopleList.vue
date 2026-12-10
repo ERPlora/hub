@@ -13,7 +13,7 @@ import { browserListQuery } from '../lib/browser-list-query';
 import { type HubHome, readJsonBlock } from '../lib/embedded';
 import { useBaseI18n } from '../lib/i18n';
 import { managementOffered } from '../lib/management';
-import { accessKeys, HUB_ROLES, roleKey } from '../lib/people';
+import { HUB_ROLES, roleKey } from '../lib/people';
 import { usePlanLink } from '../lib/plan-link';
 import type { Person } from '../operations/people';
 import PlanUpgradeLink from './PlanUpgradeLink.vue';
@@ -49,8 +49,6 @@ const seatsText = computed(() => {
     : t('base.people.seats.count', { used: number(value.used), n: value.used });
 });
 
-const access = (row: Person) => accessKeys(row.ways).map((key) => t(key)).join(' + ');
-
 const columns = computed<DataTableColumn<Person>[]>(() => [
   {
     key: 'name',
@@ -69,7 +67,7 @@ const columns = computed<DataTableColumn<Person>[]>(() => [
     exportOptions: HUB_ROLES.map((role) => ({ value: role, label: t(roleKey(role)) })),
     minWidth: '8rem',
   },
-  { key: 'access', label: t('base.people.columns.access'), priority: 3, cell: 'access', sortValue: access, minWidth: '12rem' },
+  { key: 'access', label: t('base.people.columns.access'), priority: 3, minWidth: '12rem' },
   {
     key: 'entered',
     label: t('base.people.columns.status'),
@@ -154,9 +152,6 @@ function open(row: Person): void {
       @row-click="open"
       @retry="refresh()"
     >
-      <template #access="{ row }">
-        <span data-testid="people-access">{{ access(row as Person) }}</span>
-      </template>
       <template #status="{ row }">
         <StatusPill
           data-testid="people-status"

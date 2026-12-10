@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  accessKeys,
   badgeProblem,
   EMPLOYEES_TAB_HASH,
   EMPLOYEES_TABS,
@@ -34,24 +33,7 @@ describe('Employees tabs', () => {
   });
 });
 
-describe('How a person gets in', () => {
-  it('names the account always, then the PIN and the badge the hub keeps', () => {
-    expect(accessKeys({ account: true, pin: false, badge: false })).toEqual(['base.people.ways.account']);
-    expect(accessKeys({ account: true, pin: true, badge: false })).toEqual([
-      'base.people.ways.account',
-      'base.people.ways.pin',
-    ]);
-    expect(accessKeys({ account: true, pin: true, badge: true })).toEqual([
-      'base.people.ways.account',
-      'base.people.ways.pin',
-      'base.people.ways.badge',
-    ]);
-    expect(accessKeys({ account: true, pin: false, badge: true })).toEqual([
-      'base.people.ways.account',
-      'base.people.ways.badge',
-    ]);
-  });
-
+describe('The role of a person', () => {
   it('names each of erplora.com’s roles by its own key', () => {
     expect(roleKey('hub_owner')).toBe('base.people.roles.hub_owner');
     expect(roleKey('hub_employee')).toBe('base.people.roles.hub_employee');

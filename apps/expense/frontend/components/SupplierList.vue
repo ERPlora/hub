@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DataTable, EmptyState, FormModal, InlineFeedback } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn, EmptyState, FormModal, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonInput } from '@ionic/vue';
@@ -28,10 +28,10 @@ const open = ref(false);
 const editing = ref<Supplier>();
 const name = ref('');
 const taxId = ref('');
-const columns = computed(() => [
+const columns = computed<DataTableColumn<Supplier>[]>(() => [
   { key: 'name', label: t('expense.suppliers.name'), identity: { icon: () => 'ion:people-outline' }, sortable: true },
   { key: 'tax_id', label: t('expense.suppliers.taxId'), sortable: true },
-  { key: 'expense_count', label: t('expense.suppliers.expenseCount'), align: 'right' as const, sortable: true },
+  { key: 'expense_count', label: t('expense.suppliers.expenseCount'), align: 'right', sortable: true },
 ]);
 const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expense.suppliers.edit'), icon: 'ion:create-outline' }] : []);
 const modalError = computed(() => {

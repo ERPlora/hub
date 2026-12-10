@@ -204,7 +204,7 @@ Entra: la plantilla, los colores y el contenido completo de las nueve secciones.
 subida (WEBSITE-F04); la dirección donde se sirven la pone el servidor.
 Sale: el borrador guardado; los clientes no ven nada hasta publicar (WEBSITE-F07). Aviso `website.site.updated`
 (solo si algo cambió).
-Si falla: «No se pudo guardar la página web» y el motivo bajo cada campo, sin perder lo escrito: textos demasiado
+Si falla: «No se pudo guardar la página web» y el motivo bajo cada campo, hasta que se corrige ese campo, sin perder lo escrito: textos demasiado
 largos, un enlace que no empieza por https, «Escribe un teléfono: números, espacios y, si quieres, un + delante.»,
 «Escribe un correo electrónico válido.», «La hora de apertura y la de cierre no pueden ser la misma.», «Cada día solo
 puede aparecer una vez.», «Pega el enlace de tu negocio en Google Maps, o su Place ID.» o «Esta imagen no se subió a

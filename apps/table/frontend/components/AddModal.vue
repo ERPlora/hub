@@ -2,7 +2,7 @@
 // The plan's «+» (WORKBOOK «Plano de sala»; TABLE-F01, F02): «Add», where each action owns its field —
 // Zone («New zone…») with «Add zone» (the zone goes last and becomes the chosen one: `zone`), and «Table
 // number» («Auto-numbered» when left empty: the first free number of the zone) with «Add table», off while
-// there is no zone. The new table lands on the first free spot of the plan. A refusal stays here.
+// there is no zone. The new table lands on the first free spot of the plan. A refusal stays here, under its field.
 import { FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonInput } from '@ionic/vue';
@@ -68,49 +68,57 @@ async function addTable(): Promise<void> {
     :pending="pending"
     :error="error"
   >
-    <div class="table-add">
-      <ion-input
-        data-testid="table-add-zone-name"
-        :value="zoneName"
-        :label="$t('table.add.zone')"
-        :placeholder="$t('table.add.zonePlaceholder')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="100"
-        @ion-input="zoneName = text($event.detail.value)"
-      />
-      <div class="table-add__row">
-        <ion-button
+    <template #default="{ fieldErrors }">
+      <div class="table-add">
+        <ion-input
+          data-testid="table-add-zone-name"
+          name="name"
+          :value="zoneName"
+          :label="$t('table.add.zone')"
+          :placeholder="$t('table.add.zonePlaceholder')"
+          label-placement="floating"
           fill="outline"
-          data-testid="table-add-zone-submit"
-          :disabled="pending || !zoneName.trim()"
-          @click="addZone"
-        >
-          {{ $t('table.add.addZone') }}
-        </ion-button>
+          mode="md"
+          :maxlength="100"
+          :error-text="fieldErrors.name"
+          :class="{ 'ion-invalid': !!fieldErrors.name, 'ion-touched': !!fieldErrors.name }"
+          @ion-input="zoneName = text($event.detail.value)"
+        />
+        <div class="table-add__row">
+          <ion-button
+            fill="outline"
+            data-testid="table-add-zone-submit"
+            :disabled="pending || !zoneName.trim()"
+            @click="addZone"
+          >
+            {{ $t('table.add.addZone') }}
+          </ion-button>
+        </div>
+        <ion-input
+          data-testid="table-add-table-number"
+          name="number"
+          :value="number"
+          :label="$t('table.add.number')"
+          :placeholder="$t('table.add.numberPlaceholder')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :maxlength="20"
+          :error-text="fieldErrors.number"
+          :class="{ 'ion-invalid': !!fieldErrors.number, 'ion-touched': !!fieldErrors.number }"
+          @ion-input="number = text($event.detail.value)"
+        />
+        <div class="table-add__row">
+          <ion-button
+            data-testid="table-add-table-submit"
+            :disabled="pending || !zoneId"
+            @click="addTable"
+          >
+            {{ $t('table.add.addTable') }}
+          </ion-button>
+        </div>
       </div>
-      <ion-input
-        data-testid="table-add-table-number"
-        :value="number"
-        :label="$t('table.add.number')"
-        :placeholder="$t('table.add.numberPlaceholder')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        :maxlength="20"
-        @ion-input="number = text($event.detail.value)"
-      />
-      <div class="table-add__row">
-        <ion-button
-          data-testid="table-add-table-submit"
-          :disabled="pending || !zoneId"
-          @click="addTable"
-        >
-          {{ $t('table.add.addTable') }}
-        </ion-button>
-      </div>
-    </div>
+    </template>
     <template #footer="{ cancel }">
       <ion-button
         fill="clear"

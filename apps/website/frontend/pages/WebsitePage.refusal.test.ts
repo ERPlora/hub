@@ -1,0 +1,34 @@
+// A refused save of the editor: each reason sits under its field and goes as soon as that field is corrected, the notice
+// above with it; what was typed stays.
+import { describe, expect, it } from 'vitest';
+
+import { ionValue, mountWebsite, settle } from '../__tests__/mount-website';
+import { SITE } from '../__tests__/site';
+import WebsitePage from './WebsitePage.vue';
+
+const MAP = 'Enter a link that starts with https://.';
+const TAGLINE = 'Too long.';
+
+async function setup() {
+  const refusal = { code: 'invalid_payload', message: 'Invalid payload', fields: { 'content.location.map_url': MAP, 'content.hero.tagline': TAGLINE } };
+  const m = await mountWebsite(WebsitePage, { api: () => Response.json({ error: refusal }, { status: 422 }) });
+  const call = await m.live();
+  await m.result(call, 'website.site.get', SITE, 1);
+  const field = (id: string) => m.wrapper.get(`[data-testid="website-field-${id}"]`).element as HTMLElement & { errorText?: string };
+  return { ...m, field };
+}
+
+describe('WebsitePage: a refused save', () => {
+  it('takes a reason away as soon as its field is corrected; the other keeps its own until it is corrected too', async () => {
+    const s = await setup();
+    await ionValue(s.field('location-map_url'), 'http://x', 'ionInput');
+    await s.wrapper.get('[data-testid="website-save"]').trigger('click');
+    await settle();
+    expect([s.field('location-map_url').errorText, s.field('hero-tagline').errorText]).toEqual([MAP, TAGLINE]);
+
+    s.field('location-map_url').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.field('location-map_url'), 'https://maps.example/x', 'ionInput');
+    expect([s.field('location-map_url').errorText || '', s.field('hero-tagline').errorText]).toEqual(['', TAGLINE]);
+    expect(s.wrapper.find('[data-testid="website-save-error"]').exists()).toBe(false);
+  });
+});

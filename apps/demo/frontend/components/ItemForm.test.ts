@@ -76,6 +76,19 @@ describe('ItemForm', () => {
     expect(f.wrapper.findComponent(InlineFeedback).exists()).toBe(false);
   });
 
+  it('a reason goes as soon as its field changes, the others keep theirs, and no banner comes once all are corrected', async () => {
+    const error = new ApiError(422, 'invalid_payload', 'Invalid payload', { name: 'This field is required.', note: 'Too long.' });
+    const f = await mountForm({ error });
+    const typed = async (name: string) => {
+      f.field(name).element.dispatchEvent(new Event('input', { bubbles: true }));
+      await flush();
+    };
+    await typed('name');
+    expect([(f.field('name').element as Control).errorText || '', (f.field('note').element as Control).errorText]).toEqual(['', 'Too long.']);
+    await typed('note');
+    expect([(f.field('note').element as Control).errorText || '', f.wrapper.findComponent(InlineFeedback).exists()]).toEqual(['', false]);
+  });
+
   it('shows any other failure in a danger banner with the server message; a new attempt clears it', async () => {
     const f = await mountForm({ error: new ApiError(403, 'permission_denied', 'You do not have permission.') });
     const banner = f.wrapper.findComponent(InlineFeedback);

@@ -34,7 +34,7 @@ def _save_zone(zone: Zone) -> None:
         with atomic():
             zone.save()
     except IntegrityError:
-        raise Conflict(str(ZONE_NAME_TAKEN), code="table.zone_name_taken") from None
+        raise Conflict(str(ZONE_NAME_TAKEN), code="table.zone_name_taken", fields={"name": str(ZONE_NAME_TAKEN)}) from None
 
 
 def _zone_out(zone: Zone) -> dict:
@@ -66,7 +66,7 @@ def _zone_out(zone: Zone) -> dict:
 )
 def create_zone(ctx: OperationContext, data: ZoneIn) -> dict:
     if _zone_name_taken(data.name):
-        raise Conflict(str(ZONE_NAME_TAKEN), code="table.zone_name_taken")
+        raise Conflict(str(ZONE_NAME_TAKEN), code="table.zone_name_taken", fields={"name": str(ZONE_NAME_TAKEN)})
     order = data.sort_order
     if order is None:
         last = Zone.objects.filter(is_deleted=False).aggregate(last=Max("sort_order"))[
@@ -111,7 +111,7 @@ def create_zone(ctx: OperationContext, data: ZoneIn) -> dict:
 def update_zone(ctx: OperationContext, data: ZonePatchIn) -> dict:
     zone = find_zone(data.id, data.zone, lock=True)
     if data.name is not None and _zone_name_taken(data.name, except_id=zone.pk):
-        raise Conflict(str(ZONE_NAME_TAKEN), code="table.zone_name_taken")
+        raise Conflict(str(ZONE_NAME_TAKEN), code="table.zone_name_taken", fields={"name": str(ZONE_NAME_TAKEN)})
     for field in ("name", "description", "color", "sort_order", "is_active"):
         value = getattr(data, field)
         if value is not None:

@@ -144,7 +144,7 @@ describe('ExpenseList', () => {
 
   it('names a document by its file until its supplier is known', async () => {
     const s = await setup();
-    await showRows(s, [expenseRow({ status: 'reading', supplier_name: '', file_name: 'scan-0457.pdf' })]);
+    await showRows(s, [expenseRow({ status: 'reading', supplier_name: '', file_name: 'scan-0457.pdf', title: 'scan-0457.pdf' })]);
     expect(s.wrapper.get('.data-table__identity-title').text()).toBe('scan-0457.pdf');
   });
 

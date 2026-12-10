@@ -32,6 +32,7 @@ function failed(id: string, over: Partial<FailedEvent> = {}): FailedEvent {
     source_app_name: 'Sales & POS',
     target_app: 'invoice',
     target_app_name: 'Invoicing',
+    route: 'From Sales & POS to Invoicing',
     attempts: 8,
     occurred_at: '2026-10-23T18:50:00Z',
     last_error: 'Conflict: Set up the issuer first.',
@@ -286,7 +287,7 @@ describe('FailedEvents', () => {
 
   it('speaks Spanish', async () => {
     const m = await open({ locale: 'es' });
-    await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
+    await m.result(m.call, OP, { items: [failed('d1', { route: 'De Ventas para Facturación' })], total: 1 });
     expect(m.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual([
       'Cuándo',
       'Evento',
@@ -295,7 +296,7 @@ describe('FailedEvents', () => {
       'Último error',
       'Nombre interno',
     ]);
-    expect(rowCells(m.wrapper, 'd1')[2]).toBe('De Sales & POS para Invoicing');
+    expect(rowCells(m.wrapper, 'd1')[2]).toBe('De Ventas para Facturación');
     expect(m.prop<Array<{ label: string }>>('actions').map((a) => a.label)).toEqual(['Reenviar', 'Descartar']);
     expect(m.wrapper.find('[data-testid="failed-events-retry-all"]').text()).toBe('Reenviar todos');
   });

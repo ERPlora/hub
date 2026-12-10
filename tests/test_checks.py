@@ -29,12 +29,14 @@ from allow_list_base import comparison_point, git
 from test_guardrails_lint import PYTHON
 from test_guardrails_ruff import NOQA_MARKERS, family_codes
 
+from scripts import affected_tests
+
 REPO = Path(__file__).resolve().parent.parent
 #: The checkout whose submodules and image library a tree without them borrows, and whose node_modules the tree installs
 #: as its own: this one, or the one that lends them to the hook's worktree when these tests run there.
 LENDER = Path(os.environ.get("CHECKS_DEPENDENCIES_FROM") or REPO)
 COMMAND = "scripts/checks.sh"
-HELPERS = ("scripts/checks.py",)
+HELPERS = ("scripts/checks.py", "scripts/affected_tests.py", "scripts/no_database.py")
 KNOTTY = "".join(
     ["def knotty(a, b, c, d, e):\n"]
     + [f"{'    ' * (depth + 1)}if {name}:\n" for depth, name in enumerate("abcdea")]
@@ -156,11 +158,12 @@ TREE_GUARDS = (
 
 
 def without_the_other_guards(tree: Path) -> dict[str, str]:
-    """Removes every other guardrail test of the tree, and returns the complexity snapshot without the functions they
-    had frozen in it. This suite runs those tests itself, and inside each test of this file they took the CI a minute
-    each. The removal goes in the tree's commit: left as a change, it would be checked as one."""
-    others = [path.relative_to(tree).as_posix() for path in (tree / "tests").glob("test_guardrails*.py")]
-    others = [path for path in others if Path(path).name not in TREE_GUARDS]
+    """Removes every other guardrail test of the tree and those of its tests folder the command runs on a change to any
+    app, and returns the complexity snapshot without the functions they had frozen in it. This suite runs those tests
+    itself, and inside each test of this file they took the CI a minute each. The removal goes in the tree's commit:
+    left as a change, it would be checked as one."""
+    guards = {path.relative_to(tree).as_posix() for path in (tree / "tests").glob("test_guardrails*.py")}
+    others = [path for path in guards | load_helper().tests_folder_walkers(tree) if Path(path).name not in TREE_GUARDS]
     subprocess.run(["git", "rm", "-q", *others], cwd=tree, check=True)
     snapshot = json.loads((tree / "complexipy-snapshot.json").read_text(encoding="utf-8"))
     kept = [entry for entry in snapshot if entry["path"] not in others]
@@ -196,6 +199,8 @@ DATABASE_GUARD = """import pytest
 def test_needs_a_database():
     assert 1 == 1
 """
+#: The plugin that leaves out the tests that need a database.
+NO_DATABASE = "scripts.no_database"
 
 
 def test_fast_fails_on_a_change_that_breaks_any_guardrail_test_with_no_database_up(head_tree):
@@ -219,14 +224,14 @@ def test_every_guardrail_test_of_the_tests_folder_runs_with_four_workers_and_nee
     """Whoever wrote it and whatever the change touched. Many guards run on four workers, as the CI runs its shard:
     one after the other, they take minutes on every push."""
     ran = ran_on(tmp_path, monkeypatch, ["shop/orders.py"], kept=[*MANY_GUARDS, "tests/test_orders.py"])
-    assert ran[0] == [sys.executable, "-m", "pytest", "-q", "--tb=short", "-n", "4", *sorted(MANY_GUARDS), "-m", "not django_db"]
+    assert ran[0] == [sys.executable, "-m", "pytest", "-q", "--tb=short", "-n", "4", *sorted(MANY_GUARDS), "-p", NO_DATABASE]
 
 
 def test_few_guardrail_tests_run_one_after_the_other(tmp_path, monkeypatch):
     """Starting four workers takes longer than running a few guards, and every test of the command in the CI pays
     for it."""
     ran = ran_on(tmp_path, monkeypatch, ["shop/orders.py"], kept=[*FEW_GUARDS, "tests/test_orders.py"])
-    assert ran[0] == [sys.executable, "-m", "pytest", "-q", "--tb=short", *sorted(FEW_GUARDS), "-m", "not django_db"]
+    assert ran[0] == [sys.executable, "-m", "pytest", "-q", "--tb=short", *sorted(FEW_GUARDS), "-p", NO_DATABASE]
 
 
 def test_fast_passes_on_this_tree(head_tree):
@@ -640,12 +645,12 @@ def load_helper():
 
 
 def recorded(
-    tmp_path, monkeypatch, files: list[str], lender: Path | None = None, kept: list[str] | dict[str, str] = ()
+    tmp_path, monkeypatch, files: list[str], lender: Path | None = None, kept: list[str] | dict[str, str] = (), removed=()
 ) -> list[tuple[list[str], dict]]:
     """The commands the command runs on a tree whose change since HEAD is ``files``, each with the variables it is
     given, recorded instead of run, with the frontend's dependencies in place and ``lender`` lending them, if any.
-    ``kept`` are files of the tree the change leaves as they are. The tree has the repository's pytest.ini, whose test
-    folders tell the server's own files."""
+    ``kept`` are files of the tree the change leaves as they are, but the ``removed`` ones. The tree has the
+    repository's pytest.ini, whose test folders tell the server's own files."""
     helper = load_helper()
     tree = tmp_path / "tree"
     tree.mkdir()
@@ -666,6 +671,8 @@ def recorded(
     for path in files:
         (tree / path).parent.mkdir(parents=True, exist_ok=True)
         (tree / path).write_text("{}\n", encoding="utf-8")
+    for path in removed:
+        (tree / path).unlink()
     records = []
 
     def passing(command: list[str], **env: str) -> bool:
@@ -677,8 +684,8 @@ def recorded(
     return records
 
 
-def ran_on(tmp_path, monkeypatch, files: list[str], kept: list[str] | dict[str, str] = ()) -> list[list[str]]:
-    return [command for command, _ in recorded(tmp_path, monkeypatch, files, kept=kept)]
+def ran_on(tmp_path, monkeypatch, files: list[str], kept: list[str] | dict[str, str] = (), removed=()) -> list[list[str]]:
+    return [command for command, _ in recorded(tmp_path, monkeypatch, files, kept=kept, removed=removed)]
 
 
 def given_to(ran: list[list[str]], *program: str) -> set[str] | None:
@@ -840,30 +847,90 @@ def test_the_tests_of_a_project_of_its_own_run_with_uv_in_that_project(tmp_path,
     assert hub_tests == [["shop/tests/test_orders.py"]]
 
 
-#: The tests that read every WORKBOOK of the repository, whichever one changes.
-EVERY_WORKBOOK_TESTS = [
-    Path("base/tests/test_workbooks_scheduled_tasks.py"),
-    Path("tests/test_help_workbooks.py"),
-    Path("tests/test_qa_coverage.py"),
-    Path("tests/test_workbook_only_useful.py"),
-    Path("tests/test_workbook_translations.py"),
-]
-
-
 @pytest.mark.parametrize("workbook", ["shop/WORKBOOK.md", "shop/WORKBOOK.en.md"])
-def test_a_workbook_runs_the_tests_that_read_every_workbook_and_its_module_s_own(tmp_path, monkeypatch, workbook):
-    assert [test for test in EVERY_WORKBOOK_TESTS if not (REPO / test).is_file()] == []
+def test_a_workbook_runs_its_module_s_own_test(tmp_path, monkeypatch, workbook):
+    """The tests that read every WORKBOOK are the CI's to choose (``swept``)."""
     helper = load_helper()
     monkeypatch.chdir(tmp_path)
     for path in (workbook, "shop/tests/test_workbook.py"):
         (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / path).write_text("", encoding="utf-8")
 
-    assert helper.tests_of(Path(workbook)) == sorted([Path("shop/tests/test_workbook.py"), *EVERY_WORKBOOK_TESTS])
+    assert helper.tests_of(Path(workbook)) == [Path("shop/tests/test_workbook.py")]
+
+
+#: This command's own tests, which run it again.
+OWN_TESTS = "tests/test_checks.py"
+README_TEST = "tests/test_readme_operations.py"
+#: A test of the tests folder that walks every app through a helper of base's tests.
+THROUGH_BASE = "tests/test_live_translations.py"
+
+
+@pytest.mark.parametrize(
+    "files, chosen",
+    [
+        (["apps/inventory/queries.py"], {README_TEST, "tests/test_help_workbooks.py", THROUGH_BASE}),
+        (["apps/inventory/WORKBOOK.md"], {"base/tests/test_api_help.py", "tests/test_workbook_translations.py"}),
+        # The CI runs its whole suite for this one, which it cannot narrow.
+        (["frontend/generated/operations.json"], {README_TEST}),
+    ],
+    ids=["an-app-s-operations", "a-workbook", "what-the-ci-cannot-narrow"],
+)
+def test_beyond_the_apps_folders_the_command_runs_the_tests_the_ci_chooses_but_its_own(monkeypatch, files, chosen):
+    """As scripts/affected_tests.py chooses them for the CI, with no list of the command's own: those that read a file
+    the change touches, wherever they are, and those of the tests folder that walk every app, which the CI runs on a
+    change to any app. Base's that walk every app are left to the CI, and the command's own tests run it again."""
+    helper = load_helper()
+    monkeypatch.chdir(REPO)
+    swept = helper.swept(files)
+    assert chosen <= swept
+    walkers = affected_tests.every_app_tests(REPO, affected_tests.testpaths(REPO))
+    assert {test for test in walkers if test.startswith("tests/")} - {OWN_TESTS} <= swept
+    assert OWN_TESTS not in swept
+    assert "base/tests/test_assistant.py" not in swept
+    assert helper.swept(["tests/e2e/hub.spec.ts"]) == {
+        "tests/test_guardrails_lint.py", "tests/test_guardrails_size.py", "tests/test_no_internal_references.py",
+    }
+    assert helper.swept([]) == set()
+
+
+WALKER = "from live.operations import registry\n\n\ndef test_it():\n    assert registry\n"
+
+
+@pytest.mark.parametrize("removed", [[], ["shop/orders.py"]], ids=["written", "removed"])
+def test_a_change_to_an_app_runs_the_tests_of_the_tests_folder_that_walk_every_app(tmp_path, monkeypatch, removed):
+    """Without a database, beside the guardrails; also when the change removes a module of the app."""
+    kept = {"apps/shop/apps.py": "", "apps/shop/orders.py": "X = 1\n", "tests/test_walker.py": WALKER}
+    files = [] if removed else ["apps/shop/orders.py"]
+    ran = ran_on(tmp_path, monkeypatch, files, kept=kept, removed=[f"apps/{path}" for path in removed])
+    assert ran == [[sys.executable, "-m", "pytest", "-q", "--tb=short", "tests/test_walker.py", "-p", NO_DATABASE]]
+
+
+#: A query of the demo app that its README does not count yet.
+NEW_QUERY = """
+
+@operation("demo.item.probe", kind="query", permission="demo.manage", input=ItemStatsIn, output=ItemStatsOut)
+def item_probe(ctx: OperationContext, data: ItemStatsIn) -> dict:
+    return item_stats(ctx, data)
+"""
+
+
+def test_fast_fails_on_an_operation_its_app_s_readme_does_not_count(head_tree):
+    """The CI runs the tests that walk every app on a change to any app, and the command runs those that need no
+    database: here, the figures of the «Operaciones» row of each app's README."""
+    commit(head_tree, {README_TEST: (REPO / README_TEST).read_text(encoding="utf-8")})
+    queries = head_tree / "apps/demo/queries.py"
+    queries.write_text(queries.read_text(encoding="utf-8") + NEW_QUERY, encoding="utf-8")
+    done = checks(head_tree, "fast", "HEAD")
+    output = done.stdout + done.stderr
+    assert done.returncode == 1, output[-6000:]
+    assert f"FAILED {README_TEST}::test_the_operations_row_counts_what_the_app_has[demo]" in output, output[-6000:]
 
 
 def test_fast_fails_on_a_change_to_a_workbook_alone_that_its_tests_refuse(head_tree):
     """A step that names another flow by its id: the published help refuses it."""
+    help_test = "tests/test_help_workbooks.py"
+    commit(head_tree, {help_test: (REPO / help_test).read_text(encoding="utf-8")})
     workbook = head_tree / "apps/inventory/WORKBOOK.md"
     text = workbook.read_text(encoding="utf-8")
     workbook.write_text(text.replace("\nPasos:\n1. ", "\nPasos:\n1. As in INVENTORY-F14, ", 1), encoding="utf-8")

@@ -7,11 +7,12 @@
 // sent as the business's wall clock, which the server reads in the business's zone: so it cannot be saved
 // until the business says its zone, nor a time written on another clock be sent as if it were on that one.
 // When the zone cannot be read the dialog says so: a save button that stays off with no reason is a dead end.
-import { DateTimeField, FormModal } from '@erplora/ui/components';
+import { DateTimeField, FormModal, type FormModalError } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonTextarea } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
+import { judged } from '../../../../base/frontend/lib/judged';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useBusinessClock } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../composables/useT';
@@ -33,13 +34,14 @@ const t = useT();
 const locale = useLocale();
 const { run, error, pending } = useCommand('attendance.record.correct');
 const { zone, unread } = useBusinessClock();
-/** The command's refusal first; else why it cannot be saved. */
-const problem = computed(() => error.value ?? (unread.value ? { message: t('attendance.correct.zoneUnread') } : null));
+/** What the last save was refused for here, before sending. */
+const local = shallowRef<FormModalError | null>(null);
+/** That first, then the command's refusal; else why it cannot be saved. */
+const problem = computed(() => local.value ?? error.value ?? (unread.value ? { message: t('attendance.correct.zoneUnread') } : null));
 
 const clockIn = ref('');
 const clockOut = ref('');
 const reason = ref('');
-const local = ref<Record<string, string>>({});
 
 // Each opening starts from the day as it is.
 watch(
@@ -49,7 +51,7 @@ watch(
     clockIn.value = toLocalInput(props.record.clock_in_at, zone.value);
     clockOut.value = props.record.clock_out_at ? toLocalInput(props.record.clock_out_at, zone.value) : '';
     reason.value = '';
-    local.value = {};
+    local.value = null;
     error.value = null;
   },
   { immediate: true },
@@ -88,8 +90,8 @@ async function save(): Promise<void> {
   else if (end && end <= start) problems.clock_out_at = t('attendance.correct.invalidCorrection');
   const why = reason.value.trim();
   if (why.length < 3) problems.reason = t('attendance.correct.reasonRequired');
-  local.value = problems;
-  if (Object.keys(problems).length) return;
+  local.value = judged(problems);
+  if (local.value) return;
   try {
     const corrected = await run({
       record_id: day.id,
@@ -142,7 +144,7 @@ const canDismiss = useUnsavedFormOnOpen(
         testid="attendance-correct-clock_in"
         :label="$t('attendance.correct.clockIn')"
         name="clock_in_at"
-        :error-text="local.clock_in_at || fieldErrors.clock_in_at"
+        :error-text="fieldErrors.clock_in_at"
       />
       <DateTimeField
         v-model="clockOut"
@@ -150,7 +152,7 @@ const canDismiss = useUnsavedFormOnOpen(
         testid="attendance-correct-clock_out"
         :label="$t('attendance.correct.clockOut')"
         name="clock_out_at"
-        :error-text="local.clock_out_at || fieldErrors.clock_out_at"
+        :error-text="fieldErrors.clock_out_at"
       />
       <ion-textarea
         data-testid="attendance-correct-reason"
@@ -164,8 +166,8 @@ const canDismiss = useUnsavedFormOnOpen(
         counter
         :maxlength="500"
         name="reason"
-        :error-text="local.reason || fieldErrors.reason"
-        :class="invalid(local.reason || fieldErrors.reason)"
+        :error-text="fieldErrors.reason"
+        :class="invalid(fieldErrors.reason)"
         @ion-input="reason = text($event.detail.value)"
       />
     </template>
