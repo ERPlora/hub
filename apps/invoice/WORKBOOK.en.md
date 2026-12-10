@@ -866,7 +866,7 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:c2deb527be64 -->
+<!-- from WORKBOOK.md sha256:7b547ca67a01 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -893,7 +893,11 @@ their field (the number travels to VeriFactu, which only takes letters without a
 a code of another shape ("E2E-?") says what it takes, "Use only letters without accents, digits, hyphens (-) and underscores (_),
 starting with a letter or a digit.", to the assistant too, which shows no card; numbers that with
 the widest sequence would go over 60 characters, "The numbers of this series would not fit in 60 characters…"
-under the prefix or the format; a code that already exists that year, "There is already a series with
+under the prefix or the format; numbers another series already gives that year (the same prefix with the same
+format, even if the sequence has other digits), "The TIENDA series already numbers like this (F-2026-000001): choose
+another prefix or another format." under the prefix or the format, also when that series has not been born that year
+yet (TICKET, FACT and RECT are born with their code as prefix; another, with its previous year's); a code that already
+exists that year, "There is already a series with
 that code that year.". Each refused field, the invoice type too, is marked red with its message under it
 and "Check the highlighted details." shows on top; a field's message and mark go as soon as that field is
 corrected, the notice on top as soon as anything is changed, and they come back if the next try is
@@ -901,7 +905,7 @@ refused too.
 Involved: INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:b1e6ab3f0ab3 -->
+<!-- from WORKBOOK.md sha256:1f3402c63c5c -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -921,7 +925,9 @@ Out: the changed series; the numbers already issued do not change. An inactive s
 offered (and is refused) in the manual entry; sales keep numbering in TICKET, FACT and RECT.
 If it fails: with the series already used, prefix, format and next number are locked and "This series has
 already issued invoices, so its prefix, its format and its next number can no longer change: the number
-is part of the VeriFactu chain. Create a new series if you need others." says so.
+is part of the VeriFactu chain. Create a new series if you need others." says so. A prefix or a format with which
+the series would give another one's numbers is refused under its field, as when it is created. Two
+series that already shared numbers from before keep issuing and can change everything else.
 Involved: INVOICE-F23
 
 ### INVOICE-F14 Know whether the year's numbering is ready
