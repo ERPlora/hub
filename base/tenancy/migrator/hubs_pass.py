@@ -1,8 +1,7 @@
 """The hubs' pass of ``migrate_hubs``: whether a hub's database is behind the code, and bringing every one behind
-to the code's leaf, ERPlora's own first."""
+to the code's leaf, one at a time, ERPlora's own first."""
 
 import logging
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from django.db import connections
@@ -15,8 +14,6 @@ from control.models.hubs import Hub
 
 logger = logging.getLogger("base.tenancy.migrator")  # logged as the migrator, whose steps these are
 
-#: Hubs migrated at once: as many ``__ddl`` connections, within the cluster's connection budget.
-HUB_WORKERS = 4
 #: A hub's run cut by ``lock_timeout`` (a table held by its traffic) is tried this many times.
 LOCK_TIMEOUT_ATTEMPTS = 3
 #: The hubs whose database is complete: ready, or kept after leaving (a cancelled business, or one whose final copy
@@ -66,31 +63,25 @@ def hubs_with_a_database() -> list:
     )
 
 
-def migrate_hubs_behind(*, workers: int = HUB_WORKERS) -> HubsPass:
-    """``ensure_schema`` of every hub behind: ERPlora's own first, then the rest ``workers`` at a time. A hub that
-    fails is marked ``behind`` (its traceback logged) and the others go on."""
+def migrate_hubs_behind() -> HubsPass:
+    """``ensure_schema`` of every hub behind, ERPlora's own first. A hub that fails is marked ``behind`` (its traceback
+    logged) and the others go on; each is logged before it starts, so a run cut short says where it was.
+
+    One at a time: what takes long is Django rendering the models of a hub's migrations, all Python, so several threads
+    would save next to nothing and hold in memory the models of as many hubs."""
     every = hubs_with_a_database()
     code = app_sets.code_migrations()
     behind = [hub for hub in every if is_behind(hub, code)]
     result = HubsPass(up_to_date=len(every) - len(behind))
-    first = [hub for hub in behind if hub.is_platform]
-    rest = [hub for hub in behind if not hub.is_platform]
-    outcomes = [(hub, _migrate_hub(hub)) for hub in first]
-    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="migrate_hubs") as pool:
-        outcomes += zip(rest, pool.map(_migrate_hub_in_thread, rest), strict=True)
-    for hub, failure in outcomes:
+    for position, hub in enumerate(behind, start=1):
+        logger.info("migrate_hubs: hub %s (%s), %d of %d.", hub.slug, hub.db_name, position, len(behind))
+        failure = _migrate_hub(hub)
+        connections.close_all()  # a connection to control lost on this hub is never the next one's
         if failure is None:
             result.migrated.append(hub.slug)
         else:
             result.failed[hub.slug] = failure
     return result
-
-
-def _migrate_hub_in_thread(hub) -> str | None:
-    try:
-        return _migrate_hub(hub)
-    finally:
-        connections.close_all()  # this thread's own connections: control's goes back to its pool
 
 
 def _migrate_hub(hub) -> str | None:

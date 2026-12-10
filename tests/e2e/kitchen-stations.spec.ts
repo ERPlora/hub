@@ -2,9 +2,10 @@
 // Inventory app: «Add station» creates one (a name another live station has is refused inside the panel); a tap on
 // its row edits, renames and deactivates it; «Route» sends a product and a category of the catalogue to a station
 // and «Remove» takes a route away; «Delete» asks first, refuses a station with routes and deletes it once it has
-// none. The list keeps its rows on a phone and on a tablet and the panel has one main button
-//. Each screen in 390×844, 834×1112 and 1440×900 (`APP-KITCHEN-<flow>-<size>`). What a run creates —
-// stations «E2E KST <run> …», products `E2E-KST-<run>-…` and the category «E2E KST <run>» — is deleted after it.
+// none. The list keeps its rows on a phone and on a tablet and the panel has one main button. The printer of a
+// station is chosen among the business's printers of Printing; one it does not have is refused under its field.
+// Each screen in 390×844, 834×1112 and 1440×900 (`APP-KITCHEN-<flow>-<size>`). What a run creates — stations and a
+// printer «E2E KST <run> …», products `E2E-KST-<run>-…` and the category «E2E KST <run>» — is deleted after it.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -20,6 +21,8 @@ const RUN = stamp();
 const TAG = `E2E KST ${RUN}`;
 const GRILL = `${TAG} Grill`;
 const BAR = `${TAG} Bar`;
+const PASTRY = `${TAG} Pastry`;
+const PRINTER = `${TAG} Cocina`;
 const CATEGORY = `${TAG} Drinks`;
 
 let burger: Product;
@@ -34,6 +37,10 @@ function cleanRun(): void {
       `delete from kitchen_station where id in (${stations})`,
     ].join('; '),
   );
+  for (const column of ['receipt_printer_id', 'kitchen_printer_id', 'bar_printer_id', 'label_printer_id']) {
+    psql(`update printing_settings set ${column} = null where ${column} in (select id from printing_printer where name like 'E2E KST %')`);
+  }
+  psql("delete from printing_printer where name like 'E2E KST %'");
 }
 
 async function stationId(context: BrowserContext, name: string): Promise<string> {
@@ -196,6 +203,44 @@ test('KITCHEN-F04, F03: «Route» sends a product and a category to a station, �
     await expect(row(page, GRILL)).toHaveCount(0);
     // Its name is free again (KITCHEN-F01).
     expect((await api(context, A, 'POST', '/kitchen/stations', { name: GRILL })).status).toBe(201);
+  } finally {
+    await context.close();
+  }
+});
+
+
+test('KITCHEN-F01: the printer of a station is one of the business’s, chosen in the panel; one it does not have is refused', async ({ browser }) => {
+  const { context, page } = await ownerPage(browser, '/kitchen/stations', { width: 1440, height: 900 });
+  try {
+    const printer = await api(context, A, 'POST', '/printing/printers', { name: PRINTER, kind: 'network', address: '10.0.0.62', usage: 'kitchen' });
+    expect(printer.status, JSON.stringify(printer.data)).toBe(201);
+    const refused = await api<{ error: { code: string; fields: Record<string, string> } }>(context, A, 'POST', '/kitchen/stations', {
+      name: PASTRY,
+      printer_name: 'Kitchen',
+    });
+    expect(refused.status).toBe(422);
+    expect(refused.data.error.code).toBe('kitchen.station_printer_unknown');
+    expect(refused.data.error.fields.printer_name).toContain(PRINTER);
+
+    await shown(page).locator('[data-testid=kitchen-stations-primary-action]').click();
+    const form = page.locator('ion-modal[data-testid=kitchen-station-form]');
+    await form.locator('[data-testid=kitchen-station-form-name] input').fill(PASTRY);
+    const select = form.locator('[data-testid=kitchen-station-form-printer_name]');
+    await expect(select).toContainText('Printer of its function');
+    await select.click();
+    await expect(page.locator('ion-popover.select-popover ion-radio').filter({ hasText: PRINTER })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.locator('ion-popover.select-popover').waitFor({ state: 'detached' });
+    await choose(page, select, PRINTER);
+    await capture(page, 'KITCHEN-F01-printer', async () => {
+      await expect(select).toContainText(PRINTER);
+      await expect(form.locator('[data-testid=kitchen-station-form-submit]')).toBeInViewport();
+    });
+    await form.locator('[data-testid=kitchen-station-form-submit]').click();
+    await expect(form).toBeHidden();
+    await expect(row(page, PASTRY)).toContainText(PRINTER);
+    const saved = await api<{ rows: { name: string; printer_name: string }[] }>(context, A, 'GET', `/kitchen/stations?search=${encodeURIComponent(PASTRY)}&limit=10`);
+    expect(saved.data.rows.map((station) => [station.name, station.printer_name])).toEqual([[PASTRY, PRINTER]]);
   } finally {
     await context.close();
   }
