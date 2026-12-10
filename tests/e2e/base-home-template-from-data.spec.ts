@@ -6,10 +6,7 @@
 // flow: BASE-F38
 import { expect, test } from '@playwright/test';
 
-import { hubAApps, snapsAs, templateLoad, VIEWPORTS } from './base-template-helpers';
-import { emptyOfTemplateData, registerBusinessIn, registrationOf } from './business';
-import { api } from './hub-api';
-import { signedInSpanish } from './login';
+import { hubAApps, snapsAs, VIEWPORTS } from './base-template-helpers';
 import { shown, testid } from './page-on-view';
 import { A } from './stack';
 
@@ -24,20 +21,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     browser,
   }) => {
     test.setTimeout(240_000);
-    const registration = registrationOf('a');
-    const { context, page } = await signedInSpanish(browser, viewport, '/');
-    const load = templateLoad(context);
-    try {
-      await registerBusinessIn(registration, 'ES');
-      await emptyOfTemplateData(context, A);
-      await hubA.bornOff(context);
-      // A business of Spain is born with Taxes on.
-      const taxes = await api(context, A, 'POST', '/apps/enable', { app: 'tax' });
-      expect(taxes.status, JSON.stringify(taxes.data)).toBe(200);
-
-      await page.goto(`${A}/`);
-      const card = testid(page, 'blueprint-card');
-      await expect(card).toContainText('Empieza con un negocio como el tuyo');
+    await hubA.homeBornInSpain(browser, viewport, async ({ page, load, card }) => {
       const progress = testid(page, 'setup-progress');
       await expect(progress).toBeVisible();
       const before = (await progress.textContent()) ?? '';
@@ -57,11 +41,6 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await expect(testid(page, 'setup-progress')).not.toHaveText(before);
       await expect(testid(page, 'blueprint-card')).toHaveCount(0);
       await snap(page, 'home-loaded', width);
-    } finally {
-      await load.undo();
-      await hubA.everyAppOn(context);
-      await registerBusinessIn(registration, registration.country);
-      await context.close();
-    }
+    });
   });
 }
