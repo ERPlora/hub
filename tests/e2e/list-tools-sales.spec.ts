@@ -13,7 +13,6 @@ import { post } from './cart-checkout-helpers';
 import { api } from './hub-api';
 import { createProduct } from './inventory-helpers';
 import { testid } from './page-on-view';
-import { psql } from './psql';
 import { downloadFrom } from './list-tools-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
 import { localOwner } from './reports-local-auth';
@@ -108,8 +107,6 @@ test('BASE-F138 — Tips downloads its list with the status in words', async ({ 
     expect(heading).toEqual(['Fecha', 'Venta', 'Para', 'Forma de pago', 'Importe', 'Estado']);
     expect([row[1], row[4], row[5]]).toEqual([sale.number, 3, 'Activa']);
   } finally {
-    // A tip keeps its sale from being deleted: the next spec that clears the till's sales would fail on it.
-    psql('delete from tip_tip where amount = 300 and sale_id is not null');
     await context.close();
   }
 });
