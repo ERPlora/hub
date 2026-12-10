@@ -150,16 +150,6 @@ def regenerate(table, scope=A) -> str:
     return run("online_order.qr_code.regenerate", {"id": str(table.id)}, ctx_for(scope=scope)).code
 
 
-def delete_table(table_id) -> None:
-    """Deletes the table as its staff does: Tables deletes no table with an open check, so the empty one an order that
-    waits opened on it is closed first."""
-    from apps.table.models import TableSession
-
-    for session in TableSession.objects.filter(table_id=table_id, status="open"):
-        run("table.session.close", {"id": str(session.id)}, employee())
-    run("table.table.delete", {"id": str(table_id)}, ctx_for())
-
-
 @pytest.fixture
 def table_code() -> str:
     return regenerate(make_table("4", make_zone("Terrace")))

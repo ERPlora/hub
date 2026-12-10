@@ -2,10 +2,9 @@
 table decided at once.
 
 The send holds the row of the table's code until it commits, so a regeneration that has already changed the code makes
-the send wait, and the old code then opens nothing: no order is ever saved for a QR that no longer works. Two orders of
-a table without a check sent at once take the table with one check. Accepting and rejecting hold the same row and then
-the order's: two orders of a table accepted at once go into that one check, and one order decided by two people at once
-is decided once, also when its table has no code row any more.
+the send wait, and the old code then opens nothing: no order is ever saved for a QR that no longer works. Accepting and
+rejecting hold the same row and then the order's: two orders of a table without a check accepted at once open one
+check, and one order decided by two people at once is decided once, also when its table has no code row any more.
 """
 
 import pytest
@@ -47,30 +46,9 @@ def decide(name: str, order_id):
     return lambda: run(name, {"id": str(order_id)}, ctx_for("hub_employee"))
 
 
-def sent_at_once(dishes):
-    """Two orders of a new table without a check sent at once: what the second one answered."""
-    code = regenerate(make_table("4"))
-    line = {"product_id": str(dishes["cola"].id)}
-
-    def send():
-        return run("online_order.public.send", {"code": code, "lines": [line]}, visitor())
-
-    with meanwhile(writes("table_tablesession"), send) as other:
-        send()
-    return other[0]
-
-
-def test_two_orders_of_a_table_without_a_check_sent_at_once_take_it_with_one_check(dishes):
-    other = sent_at_once(dishes)
-    assert getattr(other, "status", other) == "pending"
-    assert set(Order.objects.values_list("status", flat=True)) == {"pending"}
-    [session] = TableSession.objects.all()
-    assert Check.objects.get(pk=session.order_id).lines.count() == 0
-
-
-def test_two_orders_of_a_table_accepted_at_once_go_into_its_one_check(dishes):
+def test_two_orders_of_a_table_without_a_check_accepted_at_once_open_one_check(dishes):
     first, second = waiting_orders(dishes, 2)
-    with meanwhile(writes("sale_orderline"), decide("online_order.order.accept", second)) as other:
+    with meanwhile(writes("table_tablesession"), decide("online_order.order.accept", second)) as other:
         decide("online_order.order.accept", first)()
     assert getattr(other[0], "status", other[0]) == "accepted"
     assert set(Order.objects.values_list("status", flat=True)) == {"accepted"}
@@ -99,8 +77,15 @@ def test_an_order_whose_table_code_is_gone_is_still_decided_once(dishes):
 
 def test_two_orders_of_a_table_without_a_check_sent_at_once_open_one_check_when_accepted_automatically(dishes):
     run("online_order.settings.update", {"auto_accept": True}, ctx_for())
-    other = sent_at_once(dishes)
-    assert getattr(other, "status", other) == "accepted"
+    code = regenerate(make_table("4"))
+    line = {"product_id": str(dishes["cola"].id)}
+
+    def send():
+        return run("online_order.public.send", {"code": code, "lines": [line]}, visitor())
+
+    with meanwhile(writes("table_tablesession"), send) as other:
+        send()
+    assert getattr(other[0], "status", other[0]) == "accepted"
     assert set(Order.objects.values_list("status", flat=True)) == {"accepted"}
     [session] = TableSession.objects.all()
     assert Check.objects.get(pk=session.order_id).lines.count() == 2

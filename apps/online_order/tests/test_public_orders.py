@@ -17,21 +17,7 @@ from apps.online_order.schemas import PublicOrdersIn
 from base.tenancy.context import use_hub
 from base.tests.test_public_door import door
 
-from .conftest import (
-    HUB_DB,
-    PUBLIC,
-    B,
-    ctx_for,
-    delete_table,
-    dish,
-    employee,
-    make_table,
-    make_zone,
-    regenerate,
-    run,
-    send,
-    visitor,
-)
+from .conftest import HUB_DB, PUBLIC, B, ctx_for, dish, employee, make_table, make_zone, regenerate, run, send, visitor
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
@@ -93,7 +79,7 @@ def test_a_regenerated_unknown_or_deleted_table_s_code_reads_nothing(dishes):
             orders(code, sent.id)
         assert refused.value.code == "online_order.qr_not_active"
     assert [one.id for one in orders(new, sent.id)] == [sent.id]
-    delete_table(table.id)
+    run("table.table.delete", {"id": str(table.id)})
     with pytest.raises(NotFound) as gone:
         orders(new, sent.id)
     assert gone.value.code == "online_order.qr_not_active"

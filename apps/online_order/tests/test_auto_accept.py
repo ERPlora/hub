@@ -2,10 +2,11 @@
 a table without a check too, which it opens as an online order's with no waiter, and its round goes to the kitchen.
 
 The send opens the table with no more than seating it and writing in its check; what Tables refuses writes nothing and
-the customer reads its reason (test_waiting_table.py, with the setting on and off). Turned off, the first order of a table without a check waits again.
+the customer reads its reason. Turned off, the first order of a table without a check waits again.
 """
 
 import pytest
+from live.errors import Conflict
 from live.models import OutboxEvent
 
 from apps.online_order import services
@@ -84,12 +85,20 @@ def test_it_opens_the_table_with_no_more_than_seating_it_and_writing_in_its_chec
     )
 
 
+def test_what_tables_refuses_writes_nothing_and_says_why(table_code, dishes):
+    accept_automatically()
+    run("table.table.update", {"id": str(table_of(table_code)), "blocked": True}, ctx_for())
+    with pytest.raises(Conflict) as refused:
+        send(table_code, dish(dishes["cola"]))
+    assert refused.value.code == "table.table_not_available"
+    assert (Order.objects.count(), Check.objects.count(), TableSession.objects.count()) == (0, 0, 0)
+
+
 def test_turned_off_again_the_first_order_waits(table_code, dishes):
     accept_automatically()
     accept_automatically(False)
     assert send(table_code, dish(dishes["cola"])).status == "pending"
-    # It takes its table with an empty check and waits: nothing goes into the check.
-    assert [check.lines.count() for check in Check.objects.all()] == [0]
+    assert TableSession.objects.count() == 0
 
 
 def test_another_business_accepting_automatically_leaves_this_one_waiting(table_code, dishes, hub_b):
