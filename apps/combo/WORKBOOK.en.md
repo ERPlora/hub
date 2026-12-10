@@ -718,7 +718,7 @@ choice said by its product that fits several or none draws no card, as when chan
 Involved: COMBO-F06, COMBO-F12, COMBO-F15, COMBO-F20
 
 ### COMBO-F20 Change the dishes of the menu of the day with a photo
-<!-- from WORKBOOK.md sha256:b1fbedf6cb52 -->
+<!-- from WORKBOOK.md sha256:30b66897f7e1 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Assistant
@@ -728,25 +728,33 @@ Steps:
 2. The assistant reads in the photo the products of each course (Starters, Mains, Dessert…) and shows a single card:
    for each course in the photo, what comes in, what goes out and what stays, and the new price if the photo shows
    another. The choices marked "Always on the menu" (COMBO-F19) stay, even if they are not in the photo, and so do the
-   ones that are in it and the course already offered.
+   ones that are in it and the course already offered. A product of the photo is looked up in Inventory without minding
+   capitals or accents; one that is not there comes in all the same, and the card says so: "Comes in: Ratatouille (new
+   in Inventory)".
 3. Check the card, type CONFIRM (it removes choices and may change the price, as removing a choice or changing the
    price by hand does) and tap "Run": the menu is changed at once and the builder shows it right away on every device;
    if it is published, its page shows it when reloaded (COMBO-F17).
 In: the menu, the courses in the photo with the products of each and, if the photo shows it, the closed price.
 Out: the menu changed (notifies: choice new and choice removed for each one; menu changed if the price changes). The
 new choices go last in their course, in the photo's order and without supplement; the ones that stay keep their
-place, their supplement and whether they are sold out.
-If it fails: nothing changes and the assistant says so: a product of the photo that is not in Inventory ("These dishes
-are not in Inventory: Pork chop, Ratatouille. Create them first or say what they are called there. Similar names
-there: Pork loin."): if there is one like it, because the writing on the board was misread, the assistant shows the card
-with it, and the person sees it before confirming; if not, it asks what it is called or offers to create it in Inventory
-as when the menu is built by text (COMBO-F06), and then shows the card again; a name
-that fits several products, and it asks which; a course the menu does not have (Desserts), and it asks whether to
-create it first (COMBO-F05); and a course that would pass 40 choices. With several menus, if the sentence does not say
-which, it asks which. A photo that cannot be read or without any dish it recognises: it says so and shows no card.
+place, their supplement and whether they are sold out. A dish that was not in Inventory is created there with the
+photo's name, only once even if it is in two courses, as when it is created by hand (INVENTORY-F01; notifies: product
+new): with no price of its own, because it is charged inside the menu, at the closed price; with the menu's tax rate;
+and off the web page, where it would show at 0.00. If it is also sold on its own, its price is set in Inventory.
+If it fails: nothing changes and the assistant says so: a product of the photo that is not in Inventory and is like one
+that is ("These dishes are not in Inventory: Pork chop. Create them first or say what they are called there. Similar
+names there: Pork loin."), because the writing on the board may have been misread: it is not created; the assistant
+shows the card with the one like it, and the person sees it before confirming, or it asks; if it is another dish, it
+creates it in Inventory as when the menu is built by text (COMBO-F06) and shows the card again. Whoever cannot create
+products, or a takeaway menu without a tax rate of its own, creates none: the assistant says every one that is missing
+and asks what they are called there or offers to create them first; a name that fits several products, and it asks
+which; a course the menu does not have (Desserts), and it asks whether to create it first (COMBO-F05); and a course
+that would pass 40 choices. With several menus, if the sentence does not say which, it asks which. A dish that cannot
+be read well is asked about, never made up. A photo that cannot be read or without any dish it recognises: it says so
+and shows no card.
 The courses not in the photo do not change. A product deactivated or not sold by the unit is refused as when adding it
 by hand (COMBO-F06).
-Involved: COMBO-F05, COMBO-F06, COMBO-F17, COMBO-F19, BASE-F94, BASE-F97
+Involved: COMBO-F05, COMBO-F06, COMBO-F17, COMBO-F19, INVENTORY-F01, BASE-F94, BASE-F97
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:9f76a259809f -->
@@ -803,7 +811,7 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | The QR code of the menus page, in PNG or SVG (`format`), as the file that is downloaded; it is no tool of the assistant | view | F18 | `combo.qr.get` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:85d6cd79c841 -->
+<!-- from WORKBOOK.md sha256:9ebe07686637 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -821,7 +829,7 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | Adds several choices at once | manage | F06 | `combo.option.bulk_create` |
 | Changes a choice: product, supplement, available or always on the menu (only what is sent) | manage | F06, F12, F19 | `combo.option.update` |
 | Removes a choice | manage | F06 | `combo.option.delete` |
-| Changes the dishes of a menu for those of a photo: removes the unmarked choices not in it and adds the new ones | manage | F20 | `combo.combo.renew` |
+| Changes the dishes of a menu for those of a photo: removes the unmarked choices not in it and adds the new ones, creating in Inventory those that are not there | manage | F20 | `combo.combo.renew` |
 | Orders the choices of a course, all at once | manage | F06 | `combo.option.reorder` |
 | Removes the choices of a deleted product | the platform only | F13 | `combo.option.drop_product` |
 | Sets or removes a menu's photo, from the library | manage | F14 | `combo.combo.set_image` |
