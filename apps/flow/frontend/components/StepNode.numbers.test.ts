@@ -12,7 +12,9 @@ import { ionValue, mountFlow } from '../__tests__/mount-flow';
 import StepNode from './StepNode.vue';
 
 const CATALOG = { events: [], actions: [] } as unknown as CatalogOut;
-const KINDS: readonly StepKind[] = ['command', 'query', 'condition', 'delay', 'http', 'ask', 'assistant'];
+/** Every kind of step: one added later does not compile until it is listed here, so its form is walked too. */
+const EVERY_KIND: Record<StepKind, true> = { command: true, query: true, condition: true, delay: true, http: true, ask: true, assistant: true };
+const KINDS = Object.keys(EVERY_KIND) as StepKind[];
 /** The kinds whose form asks for a number: the walk below must find their fields, or it proves nothing. */
 const WITH_NUMBERS: readonly StepKind[] = ['delay', 'http', 'ask', 'assistant'];
 /** Below the least, negative, above the most, and above it again (a field already at its most must not stay put). */
