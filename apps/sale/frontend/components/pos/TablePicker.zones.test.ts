@@ -56,6 +56,13 @@ describe('TablePicker: the zones', () => {
     expect(tiles(m)).toEqual(['pos-table-tile-t3']);
   });
 
+  it('a check seated in a zone without a tab opens on the first zone', async () => {
+    const m = await setup({ seat: tableCheck({ table_id: 't9', zone_id: 'z9' }) });
+    await m.tables(TABLES, ROOM);
+    expect(strip(m).value).toBe('z1');
+    expect(tiles(m)).toEqual(['pos-table-tile-t1', 'pos-table-tile-t2']);
+  });
+
   it('with one zone with tables there is no strip: all the tables in service are shown', async () => {
     const m = await setup();
     await m.tables([table({ id: 't1' }), table({ id: 't9', zone_id: null, zone_name: null })], [zone(), zone({ id: 'z2', table_count: 0 })]);
