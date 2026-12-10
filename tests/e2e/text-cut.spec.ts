@@ -105,6 +105,18 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, field(200, 'value="Ana"')), 'with a value, the hint does not show').toEqual([]);
   });
 
+  test('e2e-text-cut: what a field holds reads whole only where the screen must show it, in a line or over its lines', async ({ page }) => {
+    const text = '¡Feliz cumpleaños de parte de todo el equipo!';
+    const inLine = (width: number) => `<div class="value"><input class="part" value="${text}" style="width: ${width}px; font: 16px Arial"></div>`;
+    expect(await pageOf(page, inLine(120)), 'a field scrolls to its cursor: elsewhere its value is the person’s').toEqual([]);
+    expect(await pageOf(page, inLine(120), '.value')).toEqual([{ kind: 'cut', box: 'input.part', text }]);
+    expect(await pageOf(page, inLine(380), '.value')).toEqual([]);
+    const overLines = (height: number) =>
+      `<div class="value"><textarea class="part" style="width: 120px; height: ${height}px; font: 16px/20px Arial; overflow: hidden">${text}</textarea></div>`;
+    expect(await pageOf(page, overLines(20), '.value')).toEqual([{ kind: 'cut', box: 'textarea.part', text }]);
+    expect(await pageOf(page, overLines(140), '.value')).toEqual([]);
+  });
+
   test('e2e-text-cut: measured within a part of the page, only the texts inside it count; a part not there fails', async ({ page }) => {
     const cut = (id: string) => `<div data-testid="${id}" style="width: 60px; ${NOWRAP}">${LONG}</div>`;
     await pageOf(page, `<aside data-testid="panel">${cut('inside')}</aside>${cut('outside')}`);

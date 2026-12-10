@@ -110,8 +110,9 @@ row. The one I complete from its row stays in its place, as done and without act
 change tab.
 
 #### Task (sheet)
-<!-- from WORKBOOK.md sha256:a41b35b61f2c -->
-It opens over the list with: **TSK-YYYYMMDD-NNNN — Title**, its status and its priority; the description;
+<!-- from WORKBOOK.md sha256:0ccba9c5059b -->
+It opens over the list with: **TSK-YYYYMMDD-NNNN — Title**, whole over the lines it needs; its status and its
+priority; the description;
 **Due**, **Completed**, **Assigned to** ("Unassigned"), **Project**, **Created** and **Created by**.
 
 - **Status**: selector with To Do, In Progress, Blocked, Done and Cancelled; **Complete**.

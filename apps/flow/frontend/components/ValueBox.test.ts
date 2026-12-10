@@ -32,6 +32,32 @@ describe('ValueBox', () => {
     expect(s.emitted()).toEqual([10000]);
   });
 
+  // As wide as its words, over the lines they need: a line as wide as the one after the pill cut «…de parte d» with room
+  // to spare. Its width is measured in a browser (screens-text-fits.spec.ts).
+  it('each piece of text is a box of as many lines as its words need', async () => {
+    const s = await setup('Happy birthday from all of us, {{input.customer_name}}!');
+    const boxes = s.wrapper.findAll('[data-testid^="vb-text-"]');
+    expect(boxes.map((box) => box.element.tagName)).toEqual(['TEXTAREA', 'TEXTAREA']);
+    expect(boxes.map((box) => box.attributes('rows'))).toEqual(['1', '1']);
+  });
+
+  it('a value is one line of text: Enter writes no break, and a pasted one is a space', async () => {
+    const s = await setup('');
+    const box = s.find('vb-text-0');
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true, bubbles: true });
+    box.element.dispatchEvent(enter);
+    expect(enter.defaultPrevented).toBe(true);
+    (box.element as HTMLTextAreaElement).value = 'Call Ana\r\n  about the terrace\n';
+    await box.trigger('input');
+    expect(s.emitted()).toEqual(['Call Ana about the terrace ']);
+  });
+
+  it('a value that came with line breaks shows them as spaces and keeps them until it is edited', async () => {
+    const s = await setup('Hi,\n\nsee you soon');
+    expect(s.texts()).toEqual(['Hi, see you soon']);
+    expect(s.emitted()).toEqual([]);
+  });
+
   it('«Insert data» is its «+» alone, named and titled on hover (hub#2683)', async () => {
     const insert = (await setup('')).find('vb-insert');
     expect([insert.text(), insert.attributes('aria-label'), insert.attributes('title')]).toEqual(['', 'Insert data', 'Insert data']);

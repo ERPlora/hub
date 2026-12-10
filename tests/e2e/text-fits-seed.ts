@@ -1,10 +1,12 @@
 // The long Spanish texts screens-text-fits.spec.ts puts in the business before it walks the screens, through each
 // app's own API, and how it takes them away: names as long as real ones, a morning of the agenda booked with them
 // online, so that the inbox of Online bookings lists them too, two orders ahead waiting in Online orders (for delivery
-// and for pickup, at an hour of two digits), and an automation that ran, for the screens of one record.
+// and for pickup, at an hour of two digits), and an automation that ran, for the screens of one record (the sheets of a
+// record are text-fits-records.ts's).
 import { type BrowserContext, expect } from '@playwright/test';
 
 import { api } from './hub-api';
+import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { aMonday, salonCleanUpWhere } from './appointment-helpers';
@@ -15,6 +17,7 @@ import { createProduct } from './inventory-helpers';
 import { deliverTo, deliveryOrders, openTodayForPickup, pickupOrders, publicCall, sendDelivery } from './online-order-helpers';
 import { post } from './service-helpers';
 import { clock, untilMidnight, wallTime } from './table-clock';
+import type { RecordScreen } from './text-fits-records';
 
 /** The booked day: a Monday six weeks ahead, open from 09:00 to 20:00. */
 export const BOOKED_DAY = aMonday(1);
@@ -48,14 +51,15 @@ const PICKUP = { name: 'Leonor Castellanos de la Vega', phone: '600 555 666' };
 /** The hour both orders ahead are for: two digits on each side, as wide as an hour is written («12:30 PM»). */
 const AHEAD_AT = 12 * 60 + 30;
 const AUTOMATION = 'Avisar a la encargada cuando una venta grande se queda sin cobrar';
-/** Goes on only for a total of 100 € or more, then creates a task: it was granted nothing, so that step stops it. */
+/** Goes on only for a total of 100 € or more, then creates a task, its title a sentence around a datum inserted in it: it
+ *  was granted nothing, so that step stops it. */
 const AUTOMATION_STEPS = [
   { id: 'big', kind: 'condition', when: { 'input.total': { gte: 10000 } } },
-  { id: 'task', kind: 'command', operation: 'task.task.create', params: { title: 'Llamar a la mesa de la terraza' } },
+  { id: 'task', kind: 'command', operation: 'task.task.create', params: { title: 'Llamar a la mesa de la terraza por la cuenta de {{input.total}}!' } },
 ];
 
 /** The screens of one record the walk opens, with the seed's record in them: filled by `seedLongTexts`. */
-export const recordScreens: string[] = [];
+export const recordScreens: RecordScreen[] = [];
 
 /** The cash session the seed opens, so the till shows its tiles rather than the door to open one. */
 const opened = new Set<string>();
@@ -172,7 +176,16 @@ async function seedAutomation(context: BrowserContext): Promise<void> {
     expect(ran.status, JSON.stringify(ran.data)).toBe(200);
     expect(ran.data.status, `the run of a total of ${total}`).toBe(status);
   }
-  recordScreens.push(`/flow/automations/${id}`, `/flow/automations/${id}?tab=history`);
+  const editor = `/flow/automations/${id}`;
+  recordScreens.push(
+    {
+      screen: 'editor of an automation, a step open',
+      address: editor,
+      open: (page) => shown(page).locator('[data-testid=flow-step-open-task]').click(),
+      whole: '.flow-value__box',
+    },
+    { screen: 'history of an automation', address: `${editor}?tab=history` },
+  );
 }
 
 /** Puts the long texts in the business at `A`, its apps on, after taking away any a run before left. */

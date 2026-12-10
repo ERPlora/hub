@@ -23,7 +23,7 @@ const t = useT();
     <ion-header>
       <ion-toolbar>
         <ion-title :data-testid="`${testid}-title`">
-          {{ title }}
+          <span>{{ title }}</span>
         </ion-title>
         <ion-buttons slot="end">
           <ion-button
