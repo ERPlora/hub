@@ -61,6 +61,13 @@ def test_a_confirmed_expense_keeps_its_number_and_files_a_new_supplier_when_its_
     assert [name for name, _payload in outbox()] == ["expense.supplier.created", "expense.expense.updated"]
 
 
+def test_a_confirmed_invoice_whose_tax_id_is_cleared_stays_confirmed_and_files_its_supplier_by_name():
+    confirmed = run("expense.expense.confirm", {"id": str(ready_to_confirm().id)})
+    changed = update(confirmed, supplier_tax_id="", supplier_name="Acme Inc.")
+    assert (changed.status, changed.registry_number) == ("confirmed", 1)
+    assert (changed.supplier.name, changed.supplier.tax_id) == ("Acme Inc.", "")
+
+
 def test_a_confirmed_expense_never_loses_a_datum_confirming_asks_for():
     confirmed = run("expense.expense.confirm", {"id": str(ready_to_confirm().id)})
     with pytest.raises(InvalidPayload) as refused:

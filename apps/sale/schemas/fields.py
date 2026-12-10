@@ -67,6 +67,7 @@ A_TENDER = names("sale.record.get", by="payment_id")
 A_PRODUCT = names("sale.record.get", by="product_id")
 #: A product said in words is found as the write finds it; the card says the words when several fit or none does.
 A_PRODUCT_SAID = names("sale.record.get", by="product", as_said=True, unless=("product_id",))
+A_CATEGORY = names("sale.record.get", by="category_id")
 A_SERVICE = names("sale.record.get", by="service_id")
 A_MENU = names("sale.record.get", by="combo_id")
 A_DISH = names("sale.record.get", by="dish_id")
