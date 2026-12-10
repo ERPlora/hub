@@ -2,8 +2,9 @@
 // the template's retail category («Productos de venta», "Retail products") read whole in the category strip, and when
 // the strip does not fit, its hidden end fades from the first paint, before anything moves it (hub#2409). Captures
 // `HUB-2409-<language>-<width>`. The categories this file creates are deleted after it.
-// What reads whole is measured as on every screen (text-cut.ts), in one font: the box of a line is not where its
-// letters are, and the system font of each machine overflows the strip's tight lines by a different amount.
+// What reads whole is measured as on every screen (text-cut.ts), in one font: the system font of each machine
+// overflows the strip's tight lines by a different amount. In that font a name holds its letters in its box, so a name
+// past its box has lost some (the tail of a «p», an accent), which the common measure lets go up to a third of a line.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { turnOn } from './app-commands';
@@ -61,14 +62,17 @@ async function tillAt(browser: Browser, language: string, size: { width: number;
 /** The texts of the strip on view that a person cannot read whole. */
 const cutInStrip = (page: Page) => cutTexts(page, '', '.ion-page:not(.ion-page-hidden) .pos-cats');
 
-/** The strip as painted, untouched: whether it hides categories and whether it fades. */
-function strip(page: Page): Promise<{ hides: boolean; fades: boolean }> {
+/** The strip as painted, untouched: the names past their box, whether it hides categories and whether it fades. */
+function strip(page: Page): Promise<{ past: string[]; hides: boolean; fades: boolean }> {
   return shown(page)
     .locator('.pos-cats')
     .evaluate((el) => {
       const style = getComputedStyle(el);
       const mask = style.getPropertyValue('mask-image') || style.getPropertyValue('-webkit-mask-image') || 'none';
-      return { hides: el.scrollWidth - el.clientWidth > 1, fades: mask !== 'none' };
+      const past = [...el.querySelectorAll<HTMLElement>('.pos-cat__name')]
+        .filter((name) => name.scrollWidth > name.clientWidth + 1 || name.scrollHeight > name.clientHeight + 1)
+        .map((name) => name.textContent?.trim() ?? '');
+      return { past, hides: el.scrollWidth - el.clientWidth > 1, fades: mask !== 'none' };
     });
 }
 
@@ -93,6 +97,7 @@ for (const language of LANGUAGES) {
       const page = await tillAt(browser, language, size);
       const where = `${language} at ${size.width}×${size.height}`;
       await softly.poll(() => cutInStrip(page), { message: `${where}: names cut` }).toEqual([]);
+      await softly.poll(async () => (await strip(page)).past, { message: `${where}: names past their box` }).toEqual([]);
       await fadeTellsWhatHides(page, where);
       // Four categories never fit beside the check: the fade is not only right when nothing is hidden.
       if (size.width === 1280) expect((await strip(page)).hides, where).toBe(true);
