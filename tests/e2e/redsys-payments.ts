@@ -8,7 +8,7 @@ import { type BrowserContext, expect } from '@playwright/test';
 import { api } from './hub-api';
 import { psql } from './psql';
 import { A } from './stack';
-import { newTableCode, type PhoneRun, runTable } from './online-order-helpers';
+import { newTableCode, type PhoneRun, publicCall, runTable } from './online-order-helpers';
 
 // The key Redsys publishes for its test merchant, 999008881 terminal 001.
 export const TEST_MERCHANT = { merchant_code: '999008881', terminal: '001', table_payments: true };
@@ -79,6 +79,18 @@ export async function checkToPay(phoneRun: PhoneRun, number: string, quantity: s
   const line = { order_id: seated.data.order_id, product_id: run.productId, quantity };
   expect((await api(owner, A, 'POST', '/sale/orders/add_line', line)).status).toBe(200);
   return { code, checkId: seated.data.order_id };
+}
+
+/** A table of the run whose phone started paying 2 of the run's dish: the payment's id, title and order, and its check. */
+export async function unconfirmedPayment(phoneRun: PhoneRun, number: string) {
+  const made = await checkToPay(phoneRun, number, '2');
+  await phoneRun.phone.goto(`${A}/p/a/order/${made.code}`);
+  const check = await publicCall<{ version: number }>(phoneRun.phone, 'online_order.public.check', { code: made.code });
+  const pay = { code: made.code, order_id: made.checkId, version: check.body.version };
+  const started = await publicCall<{ id: string }>(phoneRun.phone, 'online_order.public.pay', pay);
+  expect(started.status, JSON.stringify(started.body)).toBe(200);
+  const read = await api<{ title: string; order_number: string }>(phoneRun.owner, A, 'GET', `/redsys/payments/detail?id=${started.body.id}`);
+  return { id: started.body.id, checkId: made.checkId, ...read.data };
 }
 
 /** The run's payments of `checkId`, their refunds and Redsys's settings, gone. */

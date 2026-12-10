@@ -16,9 +16,9 @@ import { arrivalCard, serverCounter } from './action-center';
 import { browserPrints, stubBrowserPrint } from './browser-print';
 import { confirmDialog } from './flow-helpers';
 import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
-import { endPhoneRun, publicCall, startPhoneRun } from './online-order-helpers';
+import { endPhoneRun, startPhoneRun } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
-import { checkToPay, forgetRedsys, insertRefund } from './redsys-payments';
+import { forgetRedsys, insertRefund, unconfirmedPayment } from './redsys-payments';
 import { capturedFitting, THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
 
@@ -63,18 +63,6 @@ async function rowOf(page: Page, order: string, title: string) {
   await expect(rows.filter({ hasText: title })).toHaveCount(1);
   // The one row the search leaves: on a phone its check, which names it, waits under it.
   return rows.first();
-}
-
-/** A table of the run whose phone started paying `quantity` of the run's dish: the payment's id, title and order. */
-async function unconfirmedPayment(phoneRun: Awaited<ReturnType<typeof startPhoneRun>>, number: string) {
-  const made = await checkToPay(phoneRun, number, '2');
-  await phoneRun.phone.goto(`${A}/p/a/order/${made.code}`);
-  const check = await publicCall<{ version: number }>(phoneRun.phone, 'online_order.public.check', { code: made.code });
-  const pay = { code: made.code, order_id: made.checkId, version: check.body.version };
-  const started = await publicCall<{ id: string }>(phoneRun.phone, 'online_order.public.pay', pay);
-  expect(started.status, JSON.stringify(started.body)).toBe(200);
-  const read = await api<{ title: string; order_number: string }>(phoneRun.owner, A, 'GET', `/redsys/payments/detail?id=${started.body.id}`);
-  return { id: started.body.id, checkId: made.checkId, ...read.data };
 }
 
 test('REDSYS-F08, F09, F07, F11: the owner reads, decides, prints and settles the online payments', async ({ browser }) => {

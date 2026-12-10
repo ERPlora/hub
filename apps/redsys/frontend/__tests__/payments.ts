@@ -72,6 +72,7 @@ export const RECEIPT: ReceiptOut = {
   duplicate: false,
   sale: saleOut(),
   letterhead: LETTERHEAD,
+  record: { qr_svg: 'data:image/svg+xml;base64,PHN2Zy8+', qr_url: 'https://prewww2.aeat.es/x', csv: 'A-CSV' },
 };
 
 export const pageOf = (rows: PaymentRowOut[]) => ({ rows, total: rows.length, limit: 50, offset: 0 });
