@@ -43,6 +43,40 @@ describe('SecretsBox', () => {
     expect((m.find('flow-secrets-value').element as unknown as { value: string }).value).toBe('');
   });
 
+  it('«Save secret» tapped twice in a row, or Enter twice, saves once and waits with a spinner meanwhile; pressed again later, it saves again', async () => {
+    const m = await setup([]);
+    const held: Array<(response: Response) => void> = [];
+    m.net.onApi(() => new Promise<Response>((resolve) => held.push(resolve)));
+    const saves = () => m.sent().filter((call) => call.path === '/api/flow/secrets');
+    const button = () => m.find('flow-secrets-save').element as HTMLElement & { disabled?: boolean };
+    const type = async () => {
+      await ionValue(m.find('flow-secrets-name').element, 'STRIPE_KEY', 'ionInput');
+      await ionValue(m.find('flow-secrets-value').element, 'sk_live_1', 'ionInput');
+    };
+    await type();
+    // Two taps before Vue or Ionic paint anything in between, then Enter twice in the name.
+    button().dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+    button().dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+    m.find('flow-secrets-name').element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    m.find('flow-secrets-name').element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle();
+    expect(saves()).toHaveLength(1);
+    expect(button().disabled).toBe(true);
+    expect(button().querySelector('ion-spinner[slot="start"]')).not.toBeNull();
+
+    held.shift()?.(Response.json(ROW, { status: 200 }));
+    await settle();
+    expect(button().disabled).toBe(false);
+    expect(button().querySelector('ion-spinner')).toBeNull();
+
+    await type();
+    await click(button());
+    expect(saves().map((call) => call.body)).toEqual([
+      { name: 'STRIPE_KEY', value: 'sk_live_1' },
+      { name: 'STRIPE_KEY', value: 'sk_live_1' },
+    ]);
+  });
+
   it('a refusal shows next to its field and keeps what was typed', async () => {
     const m = await setup([]);
     m.answerBy({ '/api/flow/secrets': [422, { error: { code: 'invalid_payload', message: 'Invalid payload', fields: { name: 'String should match pattern' } } }] });
