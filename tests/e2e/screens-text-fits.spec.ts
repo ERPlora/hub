@@ -348,11 +348,15 @@ const DATA_SECTIONS: RecordScreen[] = ['import', 'export', 'reset'].map((section
   open: (on) => expect(shown(on).locator(`[data-testid=data-section-${section}]`)).toHaveClass(/segment-button-checked/),
 }));
 
+/** A phone of 360 too, the commonest Android width: at 375 the walk's Arial fits «Copia de seguridad de este negocio» to
+ *  the pixel, where a phone's own font runs it 3 px past its line; at 360 no font fits it on one line. */
+const DATA_SIZES: readonly Size[] = [...NIGHT_SIZES, { label: '360', width: 360, height: 800 }];
+
 for (const language of LANGUAGES) {
-  test(`every section of Settings › Data & copies reads its texts whole, in ${language.name}, at the three sizes and beside the assistant`, async () => {
+  test(`every section of Settings › Data & copies reads its texts whole, in ${language.name}, at the three sizes, beside the assistant and at 360`, async () => {
     test.setTimeout(60_000 * (DATA_SECTIONS.length + 2));
     await speaking(language.code);
-    expect((await recordCuts(DATA_SECTIONS, NIGHT_SIZES)).map(described), 'texts cut').toEqual([]);
+    expect((await recordCuts(DATA_SECTIONS, DATA_SIZES)).map(described), 'texts cut').toEqual([]);
   });
 }
 
