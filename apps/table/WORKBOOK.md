@@ -121,8 +121,7 @@ El color de cada mesa dice cómo está:
 - **Verde**, Disponible: está libre y se puede sentar.
 - **Rellena del color principal** (azul de serie), Ocupada: hay un grupo sentado con su cuenta abierta, o un pedido
   desde el QR de la mesa espera a que lo acepten (Pedidos online).
-- **Amarilla**, Reservada: su reserva empieza dentro de una hora o ya ha empezado. Un pedido desde su QR no la cambia
-  mientras espera: solo aceptarlo la sienta.
+- **Amarilla**, Reservada: su reserva empieza dentro de una hora o ya ha empezado.
 - **Gris a rayas**, Bloqueada: está fuera de servicio y no se puede sentar.
 
 #### Detalle
