@@ -8,8 +8,12 @@ never gave the pooled connection to control back, and with a handful of them the
 - a request the server cancels while its thread is still working (Daphne does it a while after its client left)
   never gave it back at all: the pool counted it as lent for the rest of the process's life.
 
+And a request already answered stayed alive with all it received until Python's cycle collector passed: photo uploads
+one after another took the process past its memory limit.
+
 Each test drives ``config.asgi.application`` as Daphne does, with the request in a context of its own (so its sync
-parts run in a thread and with connections of their own), and reads the control pool's own count of connections lent.
+parts run in a thread and with connections of their own), and reads what the process still holds after it: the control
+pool's own count of connections lent, or the requests alive.
 """
 
 import asyncio
@@ -17,14 +21,19 @@ import base64
 import contextlib
 import contextvars
 import gc
+import io
 import json
+import os
 import threading
 import time
 
 import pytest
 from asgiref.sync import sync_to_async
 from django.db import DEFAULT_DB_ALIAS, close_old_connections, connections
+from django.http import HttpRequest
+from django.middleware.csrf import _get_new_csrf_string
 from live.executor import executor
+from PIL import Image as PILImage
 
 from base import registry
 from base.health import forget_readiness
@@ -68,23 +77,29 @@ async def signed_in(hub) -> str:
 class Request:
     """One request served by ``application`` as Daphne serves it: its own context, a client that may leave."""
 
-    def __init__(self, hub, path: str, query: bytes = b"", session: str = "") -> None:
+    def __init__(
+        self, hub, path: str, query: bytes = b"", session: str = "", method: str = "GET", body: bytes = b"", headers=()
+    ) -> None:
         self.scope = {
             "type": "http",
             "asgi": {"version": "3.0", "spec_version": "2.3"},
             "http_version": "1.1",
-            "method": "GET",
+            "method": method,
             "scheme": "http",
             "path": path,
             "raw_path": path.encode(),
             "query_string": query,
             "root_path": "",
-            "headers": [(b"host", f"{hub.slug}.localhost:8000".encode()), (b"cookie", f"sessionid={session}".encode())],
+            "headers": [
+                (b"host", f"{hub.slug}.localhost:8000".encode()),
+                (b"cookie", f"sessionid={session}".encode()),
+                *headers,
+            ],
             "client": ("127.0.0.1", 50000),
             "server": ("127.0.0.1", 8000),
         }
         self.inbox: asyncio.Queue = asyncio.Queue()
-        self.inbox.put_nowait({"type": "http.request", "body": b"", "more_body": False})
+        self.inbox.put_nowait({"type": "http.request", "body": body, "more_body": False})
         self.sent: list[dict] = []
         self.task: asyncio.Task | None = None
 
@@ -182,3 +197,44 @@ async def test_a_request_the_server_cancels_gives_its_connection_to_control_back
     gc.collect()
 
     assert lent() == before
+
+
+def photo_upload(hub, session: str, csrf: str, body: bytes) -> Request:
+    """``POST /api/website/images`` from the editor of ``hub``'s website, signed in."""
+    headers = [
+        (b"cookie", f"csrftoken={csrf}".encode()),
+        (b"x-csrftoken", csrf.encode()),
+        (b"content-type", b"application/json"),
+        (b"content-length", str(len(body)).encode()),
+    ]
+    return Request(hub, "/api/website/images", session=session, method="POST", body=body, headers=headers)
+
+
+def a_photo_of_4_mb() -> bytes:
+    """The body of a photo upload as the editor sends it, the file in base64: over Django's own 2.5 MB ceiling."""
+    buffer = io.BytesIO()
+    PILImage.frombytes("RGB", (1000, 1000), os.urandom(3_000_000)).save(buffer, format="PNG")
+    file = base64.b64encode(buffer.getvalue()).decode()
+    return json.dumps({"filename": "noise.png", "content_type": "image/png", "data_base64": file}).encode()
+
+
+def requests_alive() -> int:
+    return sum(isinstance(found, HttpRequest) for found in gc.get_objects())
+
+
+async def test_uploads_already_answered_do_not_stay_alive_waiting_for_the_cycle_collector(hub_a, hub_files):
+    session, csrf, body = await signed_in(hub_a), _get_new_csrf_string(), a_photo_of_4_mb()
+    gc.collect()
+    # Python's cycle collector runs when it counts enough new objects, not bytes: off, it frees nothing behind our back.
+    gc.disable()
+    try:
+        before = requests_alive()
+        uploads = [photo_upload(hub_a, session, csrf, body).start() for _ in range(4)]
+        for upload in uploads:
+            await asyncio.wait_for(upload.task, 30)
+        statuses = [upload.status for upload in uploads]
+        left = requests_alive() - before
+    finally:
+        gc.enable()
+
+    assert (statuses, left) == ([201] * 4, 0)

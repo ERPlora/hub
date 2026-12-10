@@ -1,4 +1,5 @@
-"""Django's ASGI handler, with the database connections of a request's thread given back however long it lasts.
+"""Django's ASGI handler, with the database connections of a request's thread given back however long it lasts, and
+each request letting go of all it holds once it is answered.
 
 Django keeps the connections a request opened in its thread until the request ends (``request_finished``), and each
 connection to control is one of its pool's few (``DATABASES["default"]["OPTIONS"]["pool"]``). Two kinds of request
@@ -11,14 +12,31 @@ kept one too long, and a handful of them left the process answering 503 «databa
   cancelling it every second. That cancels Django's own release, queued in the request's thread behind the work still
   running there, and the connection was never given back: the pool counted it as lent for the rest of the process's
   life. Whenever a request ends that way, the release is queued again in that thread, where nothing can cancel it.
+
+A request also stays in reference cycles after its answer: Django's own middleware make them (``request.user``'s lazy
+closure, ``request.auser``, the messages storage), and so does whatever keeps one of those. Only Python's cycle
+collector frees them, and it counts objects, not bytes: photo uploads one after another kept their bodies until the
+process went past its memory limit. So, as Flask does at the end of each request, the request breaks its cycles itself
+when Django closes it, once its response is sent: it drops every attribute, its body with them.
 """
 
 from asgiref.sync import SyncToAsync, sync_to_async
-from django.core.handlers.asgi import ASGIHandler
+from django.core.handlers.asgi import ASGIHandler, ASGIRequest
 from django.db import close_old_connections
 
 
+class ReleasingASGIRequest(ASGIRequest):
+    def close(self):
+        """Called by Django once the response is closed: without its attributes, no cycle keeps the request alive."""
+        try:
+            super().close()
+        finally:
+            self.__dict__.clear()
+
+
 class ConnectionReleasingASGIHandler(ASGIHandler):
+    request_class = ReleasingASGIRequest
+
     async def handle(self, scope, receive, send):
         try:
             await super().handle(scope, receive, send)

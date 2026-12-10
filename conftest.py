@@ -114,6 +114,17 @@ def every_app_on():
 
 
 @pytest.fixture
+def hub_files(settings):
+    """``storages["hub_files"]`` in memory, empty for each test."""
+    from django.core.files.storage import storages
+
+    settings.STORAGES = {**settings.STORAGES, "hub_files": {"BACKEND": "django.core.files.storage.InMemoryStorage"}}
+    storages._storages.pop("hub_files", None)
+    yield storages["hub_files"]
+    storages._storages.pop("hub_files", None)
+
+
+@pytest.fixture
 def spa_manifest(settings, tmp_path):
     """A Vite build manifest for the SPA entry, as `vite build` writes it."""
     manifest = tmp_path / "manifest.json"
