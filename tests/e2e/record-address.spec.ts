@@ -65,8 +65,19 @@ test('SERVICE-F07: a category opens in a window at its own address, comes back o
     await expect(nameIn(page)).toHaveValue(name);
     await capture(page, `RECORD-ADDRESS-category-${size.label}`);
     await copiesItsLink(page, 'service-category-form-copy-link');
+    const link = page.url();
 
-    const shared = await newTab(context, page.url(), size);
+    // Reloaded over its list, its own button goes back to the list: Forward opens the category again, which a
+    // second entry of the list put in its place would not.
+    await windowOf(page).locator('[data-testid=service-category-form-close]').click();
+    await expect(windowOf(page)).toBeHidden();
+    await expect(page).not.toHaveURL(/open=|modal=/);
+    await expect(page).toHaveURL(/[?&]search=/);
+    await page.goForward();
+    await expect(page).toHaveURL(link);
+    await expect(nameIn(page)).toHaveValue(name);
+
+    const shared = await newTab(context, link, size);
     await expect(nameIn(shared)).toHaveValue(name);
     const before = await entries(shared);
     await windowOf(shared).locator('[data-testid=service-category-form-close]').click();
