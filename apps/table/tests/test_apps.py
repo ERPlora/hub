@@ -162,6 +162,41 @@ IN_PERSON = {
     "table.session.link_order",
 }
 
+#: The reads that find what a write takes by the words a person said, by the names that write gives its data: no tool
+#: and no route, only the card's and the check's (hub#3364); and where many checks sit at once, which Sales asks. A set:
+#: a test that takes an app's operations out and puts them back leaves them in another order in the registry.
+INTERNAL_READS = {
+    "table.session.by_orders",
+    "table.table.find",
+    "table.session.destination",
+    "table.session.merge_target",
+    "table.zone.find",
+    "table.table.new_zone",
+    "table.session.customer",
+}
+#: The writes that check what they take by the words said before their card (``ai={"check": …}``), with the reads that
+#: find it as the write will: words several records fit, or none, draw no card and the model asks which one.
+CHECKED = {
+    **dict.fromkeys(("table.zone.update", "table.zone.delete"), "table.zone.get"),
+    **dict.fromkeys(("table.table.create", "table.table.bulk_create"), "table.zone.find"),
+    "table.table.update": ("table.table.get", "table.table.new_zone"),
+    "table.table.delete": "table.table.get",
+    **dict.fromkeys(
+        (
+            "table.session.close",
+            "table.session.link_order",
+            "table.session.park",
+            "table.session.set_guests",
+            "table.session.split",
+        ),
+        "table.session.get",
+    ),
+    "table.session.transfer": ("table.session.get", "table.session.destination"),
+    "table.session.merge": ("table.session.get", "table.session.merge_target"),
+    "table.session.open": ("table.table.find", "table.session.customer"),
+    **dict.fromkeys(("table.session.restore", "table.hold.place"), "table.table.find"),
+}
+
 
 def test_what_is_done_at_the_table_is_in_person_and_of_normal_risk():
     from live.operations import get
@@ -186,8 +221,8 @@ def test_every_operation_is_a_tool_of_the_assistant():
     from base.assistant.tools import is_tool
 
     operations = [op for name, op in registry.items() if name.startswith("table.")]
-    assert len(operations) == 40
-    assert [op.name for op in operations if op.ai is INTERNAL] == ["table.session.by_orders"]
+    assert len(operations) == 46
+    assert {op.name for op in operations if op.ai is INTERNAL} == INTERNAL_READS
     operations = [op for op in operations if op.ai is not INTERNAL]
     assert sum(is_tool(op) for op in operations) == 33  # positive control: the platform's 6 are left out
     for op in operations:
@@ -199,6 +234,9 @@ def test_every_operation_is_a_tool_of_the_assistant():
             expected = expected | {"asks"}
         if op.name == "table.table.create":  # its card says a table without its number (base.assistant.card_order)
             expected = expected | {"summary"}
+        if op.name in CHECKED:
+            expected = expected | {"check"}
+            assert op.ai["check"] == CHECKED[op.name], op.name
         assert set(op.ai) == expected, op.name
         assert op.ai.get("in_person", False) is (op.name in IN_PERSON), op.name
         if op.kind == "command":

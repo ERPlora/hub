@@ -10,15 +10,14 @@ from live.outbox import record_event
 
 from apps.redsys import events
 from apps.redsys.apps import VIEW_PAYMENT
-from apps.redsys.queries.listing import found, sales_reader
-from apps.redsys.queries.receipts import with_sale
+from apps.redsys.queries.listing import found
+from apps.redsys.queries.receipts import paper_reader, with_sale
 from apps.redsys.schemas.receipts import PrintIn
 from apps.sale.schemas.sales import PaperOut
 from base.operations import call
 
-#: What Sales' print reads and does besides the sale, added to that call alone: the QR of its VeriFactu record goes on
-#: the paper, and the paper goes to the printing queue.
-PRINT_PERMISSIONS = frozenset({"verifactu.view_record", "printing.print"})
+#: What Sales' print does besides reading the paper, added to that call alone: the paper goes to the printing queue.
+PRINT_PERMISSIONS = frozenset({"printing.print"})
 #: What the device printed itself: nothing went to the printing queue.
 ON_THIS_DEVICE = {"queued": False, "job_id": None, "printer": None, "waits_for_device": False}
 
@@ -54,7 +53,7 @@ def print_receipt(ctx: OperationContext, data: PrintIn) -> dict:
     printed = dict(ON_THIS_DEVICE)
     if not data.on_device:
         paper = {"sale_id": str(payment.sale_id), "duplicate": not payment.receipt_pending}
-        printer = sales_reader(ctx)
+        printer = paper_reader(ctx)
         printer = replace(printer, permissions=printer.permissions | PRINT_PERMISSIONS)
         printed = call(printer, "sale.sale.print", paper).model_dump()
     payment.receipt_pending = False

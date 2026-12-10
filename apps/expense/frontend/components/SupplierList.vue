@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { refusalWithFields } from '../../../../base/frontend/lib/refusal-fields';
 import { tablePaging, useServerPage } from '../../../../base/frontend/lib/server-page';
 import type { Supplier, SupplierSort } from '../operations/expense';
 
@@ -37,7 +38,7 @@ const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expens
 const modalError = computed(() => {
   const failure = save.error.value;
   if (!failure) return null;
-  return failure.code === 'expense.supplier_exists' ? { ...failure, fields: { tax_id: failure.message } } : failure;
+  return failure.code === 'expense.supplier_exists' ? refusalWithFields(failure, { tax_id: failure.message }) : failure;
 });
 
 function edit(row: Supplier): void {

@@ -67,6 +67,7 @@ def _hold_event(ctx: OperationContext, name: str, hold: Hold) -> None:
         "description": "Set a table aside by hand for a party («keep table 6 for Pedro from 21:00 to 23:00, 4 people»): "
         "from an hour before it shows Reserved with the name. Asking again with the same reference changes the same hold.",
         "risk": "normal",
+        "check": "table.table.find",
         "asks": {
             "en": (
                 "keep table 6 for Pedro from 9 to 11pm, 4 people",
