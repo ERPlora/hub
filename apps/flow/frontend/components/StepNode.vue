@@ -57,8 +57,7 @@ const UNITS: readonly DelayUnit[] = ['minutes', 'hours', 'days'];
 const id = computed(() => props.step.id);
 const error = (field: string): string | undefined => props.errors[`steps.${props.index}.${field}`];
 
-// ── Waits ──
-/** The unit the person chose: a 0, which the server refuses, would otherwise be said in days. */
+// ── Waits: in the unit the person chose, as a 0 (which the server refuses) is whole in every unit ──
 const chosenUnit = ref<DelayUnit>();
 const delay = computed(() => (props.step.kind === 'delay' ? delayParts(props.step.seconds, chosenUnit.value) : { amount: 1, unit: 'hours' as DelayUnit }));
 
