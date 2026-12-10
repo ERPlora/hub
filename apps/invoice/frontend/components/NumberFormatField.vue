@@ -37,7 +37,7 @@ const chosen = computed(() => (byHand.value ? OTHER : listedFormat(format.value)
 const options = computed(() => {
   const prefix = props.prefix.trim() || t('invoice.series.form.prefixSample');
   const listed = NUMBER_FORMATS.map((value) => {
-    const number = firstNumber(value, prefix, props.year);
+    const number = firstNumber(value, { prefix, year: props.year });
     return { value, label: value ? number : t('invoice.series.form.formatDefault', { number }) };
   });
   return [...listed, { value: OTHER, label: t('invoice.series.form.formatOther') }];

@@ -1044,14 +1044,15 @@ businesses in Spain."). Any other failure shows in a notice with the app's name 
 Involved: APPS-F07, VERIFACTU-F01, BASE-F19, BASE-F20
 
 ### BASE-F19 Know what else comes with an app
-<!-- from WORKBOOK.md sha256:e68d1204ea69 -->
+<!-- from WORKBOOK.md sha256:ad62e91558c7 -->
 Status: done
 Actor: administrator
 Screen: Apps
 Steps:
-  1. In "Add apps", the "Comes with" column names the apps each one needs (for instance, "Sales & POS" comes
-     with "Customers", "Invoicing" and "Taxes", and "Invoicing" with "Customers" and "Taxes", without the POS):
-     whoever has one also has the ones it brings.
+  1. In "Add apps", the "Comes with" column names the apps each one needs, a label per app (for instance, "Sales &
+     POS" comes with "Customers", "Invoicing" and "Taxes", and "Invoicing" with "Customers" and "Taxes", without the
+     POS): whoever has one also has the ones it brings. When they do not all fit, the last one says how many are missing
+     ("+2") and hovering over it reads them; under the opened row they are all there.
   2. A paid app the business has because another one it subscribed to needs it says "Included with" and the
      name of that other one under "Price".
   3. On pressing "Turn on" for an app that needs others that are off, it asks first and names them: "Turn on
@@ -1161,7 +1162,7 @@ If it fails: if another running app needs it, nothing changes; if it cannot be t
 Involved: VERIFACTU-F32, BASE-F24, BASE-F25, BASE-F26
 
 ### BASE-F24 Turn an app back on
-<!-- from WORKBOOK.md sha256:3cde5f49ed20 -->
+<!-- from WORKBOOK.md sha256:6f15b466f3ff -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1185,7 +1186,11 @@ Steps:
   6. If the assistant is asked for something of an app that is off by saying its name, even without saying "app" ("I
      want to manage reservations", "book an appointment"), or if what the assistant searches for to do it names it, it
      says which app does it, what it is for as Apps says it and that it is off, instead of saying it cannot or trying it
-     with something else. To whoever runs the business it shows the card of turning it on from step 4; with the yes, it
+     with something else. If an app that is on, or a section of its menu, has that name too, and that one's longer name
+     is not said whole ("quiero gestionar reservas" with Reservations off and Online booking (Reservas online) on; "what
+     hours do I have set?" with Schedules off, which is also Staff › Schedules), before anything it asks which one,
+     naming both with what each is for and its state; "I want to see the online bookings" goes straight to Online
+     booking. To whoever runs the business it shows the card of turning it on from step 4; with the yes, it
      goes on with what was asked in the same conversation, now with what that app does. To whoever cannot turn apps on
      it says that whoever runs the business turns it on; of a paid one not subscribed to, that it is subscribed to on
      erplora.com, without offering to turn it on; of one being set up or that could not be turned on, its state, as Apps
@@ -1350,7 +1355,7 @@ this business. Upload the file again in a minute to bring its data.".
 Involved: BASE-F22, INVENTORY-F01, INVENTORY-F12, INVENTORY-F26, INVENTORY-F36, VERIFACTU-F01, BASE-F32
 
 ### BASE-F32 Read the import report
-<!-- from WORKBOOK.md sha256:4a07e015da34 -->
+<!-- from WORKBOOK.md sha256:e05edf7562e8 -->
 Status: done
 Actor: owner, administrator
 Screen: Settings · Data and backups (Import)
@@ -1362,8 +1367,9 @@ Steps:
      to copy", "Left out", "App off", "Not in this business", "Not chosen", "Being set up" or "Could not be set up".
      "You had it already" shows only when everything the app brings was already in the business; an app it brings
      nothing of, like the ones the template only turns on, says "Nothing to copy". Below, for each part, "12 new rows
-     · 3 were already there · 2 failed" and, of what failed, its name and the reason; each figure goes in the singular
-     with a single row ("1 new row · 1 was already there · 1 failed").
+     · 3 were already there · 2 failed" and, of what failed, its name and the reason, in the language of whoever imports
+     and with the datum as its screen calls it ("Price: Enter a whole number."); each figure goes in the singular with a
+     single row ("1 new row · 1 was already there · 1 failed").
   3. What was left out on purpose shows in "Left out on purpose".
   4. "See the templates" goes back to the catalogue; "Go to Home" leads to the Home.
   5. When the app is ready, its part loads by itself and the report gets up to date without reloading, whether this
@@ -1710,7 +1716,7 @@ If it fails: "The log could not be loaded. Check the connection and try again." 
 Involved: BASE-F39
 
 ### BASE-F43 See the failed events
-<!-- from WORKBOOK.md sha256:89c6991fb49c -->
+<!-- from WORKBOOK.md sha256:5c25738a90c8 -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
@@ -1718,8 +1724,9 @@ Steps:
   1. They come from the bell's notice of the failed events or tap the "Failed events" tab.
   2. While it loads, the table says so. Each notice is a row, the most recent first, in pages: When it happened,
      Event (what happened, in their language: "A sale is charged"), Apps (from which app to which it was going, for
-     instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error and Internal
-     name; what does not fit waits under the row, which opens with its arrow. The reason of a refusal of the
+     instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error (on
+     one line; a long one ends in "…" and reads whole on hovering over it, on tapping it or under the opened row) and
+     Internal name; what does not fit waits under the row, which opens with its arrow. The reason of a refusal of the
      business (for instance, "Set up the issuer…") reads in their language; an unexpected failure shows as it is,
      with the error's name.
   3. On the row, "Resend" and "Discard". The assistant names it the same way on its card when resending or
@@ -2636,13 +2643,13 @@ If it fails: until they accept, they show as "Not in yet".
 Involved: BASE-F77, BASE-F81
 
 ### BASE-F81 Understand how each person gets in
-<!-- from WORKBOOK.md sha256:c51a7fa61b46 -->
+<!-- from WORKBOOK.md sha256:e504fe5d8903 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Staff
 Steps:
-  1. In **Employees › Staff**, a row per person (on a phone, the user and their status; the rest, when the row opens): **User** (with "You" on one's own; in a row, a
-     name that does not fit is cut and shows whole on hovering over it), **Email** (only for whoever sees the team's
+  1. In **Employees › Staff**, a row per person (on a phone, the user and their status; the rest, when the row opens): **User** (their
+     initials and their name, with "You" under it on one's own; a name that does not fit goes on to another line), **Email** (only for whoever sees the team's
      contact details: owner, administrator and manager), **Role** (the accountancy firm, the last one), **Access** and
      **Status**.
   2. **Access** says how they get in: "Account" always, and "PIN" and "Badge" if they have them (for example,
@@ -3131,7 +3138,7 @@ says "The answer could not be read aloud. Try again.".
 Involved: BASE-F24, BASE-F102, BASE-F104, BASE-F106
 
 ### BASE-F94 Attach a file or dictate by voice
-<!-- from WORKBOOK.md sha256:cba7e856bf8e -->
+<!-- from WORKBOOK.md sha256:d63672d7686f -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3168,21 +3175,26 @@ one question add up to 20 MB at most.", "menu.rar cannot be attached: images, PD
 "menu.pdf could not be read.". A file no longer in the conversation is neither loaded, kept nor attached: "There is no file
 «copia.blueprint.zip» attached to this conversation: attach it again.". With the microphone blocked, "Microphone access is blocked. Allow it in
 your browser to dictate."; no voice, "Nothing was heard. Try again closer to the
-microphone."; and if the recognition fails, "The audio could not be transcribed. Try again.".
+microphone."; if the recognition fails, "The audio could not be transcribed. Try again."; and offline, "No connection:
+dictating needs the internet.", without listening.
 Involved: BASE-F73, BASE-F93, BASE-F97, EMAIL_INBOX-F19
 
 ### BASE-F95 Read the answer: text, lists, tables and links
-<!-- from WORKBOOK.md sha256:a3d37589da50 -->
+<!-- from WORKBOOK.md sha256:ee5776b31a7a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
 Steps:
-  1. The answer is painted with its format: bold, italics, code, headings, bulleted or numbered lists and tables.
-  2. A table fits in the bubble: its cells break the text instead of widening the panel, also on a phone.
+  1. The answer is painted with its format: bold, italics, code, headings, bulleted or numbered lists, tables, quotes
+     (a warning set apart by a bar at its side) and lines that part two pieces.
+  2. A table fits in the bubble without widening the panel, also on a phone and beside a tablet's screen: the running
+     text of a cell (a note, a description) breaks over several lines, and so does a long word, with a hyphen where
+     the browser knows the language; a label (a name, an amount, a date) reads with its words whole. A table with so
+     many columns that it still does not fit scrolls sideways inside its own box; the panel, never.
   3. A link is read by its text, without brackets nor address. It can only be tapped if it leads to a screen of this
      business (BASE-F96); any other address, from outside or made up, stays as text.
-  4. What the panel does not understand (code blocks, images, quotes) stays as plain text. The person's message
-     always shows just as they wrote it.
+  4. What the panel does not understand (code blocks, images) stays as plain text. The person's message always shows
+     just as they wrote it.
 In: the assistant's text.
 Out: nothing; it is only painted. The panel never paints HTML that comes in an answer.
 If it fails: a badly written answer reads as text: it is never lost nor breaks the panel.
@@ -3627,7 +3639,7 @@ If it fails: "The report could not be sent. Try again.", and the window stays op
 Involved: ASSISTANT-F23
 
 ### BASE-F106 The assistant without a connection, with the service down or without a plan
-<!-- from WORKBOOK.md sha256:bb466d643ea3 -->
+<!-- from WORKBOOK.md sha256:2e870d92f4ab -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3646,7 +3658,9 @@ Steps:
   5. If the session ends half way through the chat, "Your session has ended. Sign in again to keep talking." with
      "Sign in again".
   6. Running out of messages or having a plan without the assistant is no breakdown: BASE-F104.
-  7. "Try again" asks the same question again: it is never lost.
+  7. "Try again" asks the same question again: it is never lost. Neither "Try again" nor the next question carries
+     what a cut answer left half done (the tools the assistant asked for without getting their result back); what it
+     did do stays, so that it does not do it again.
 In: what happened to the question.
 Out: the failure, in the bubble and kept with the conversation (BASE-F102); it does not reach the assistant as if it
 had said it.

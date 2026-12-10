@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { AssistantWriting, EmptyState, FormModal, InlineFeedback, useAssistant, useConfirm } from '@erplora/ui/components';
+import { AssistantWriting, EmptyState, FormModal, InlineFeedback, useConfirm, usePageAssistant } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton, IonChip, IonFooter, IonInput, IonSkeletonText } from '@ionic/vue';
@@ -20,6 +20,7 @@ import PeriodPicker from '../components/PeriodPicker.vue';
 import ReportBlock from '../components/ReportBlock.vue';
 import { useNotebook } from '../composables/useNotebook';
 import { useNotebookAsk } from '../composables/useNotebookAsk';
+import { useNotebookSuggestions } from '../composables/useNotebookSuggestions';
 import { useNotebookTools } from '../composables/useNotebookTools';
 import { REPORT_EXPORT_OPERATIONS, type ReportExportKind, saveReportExport } from '../lib/exports';
 import { periodText } from '../lib/periods';
@@ -32,14 +33,15 @@ const { locale } = useBaseI18n();
 const client = useLiveClient();
 const session = useSession();
 const money = useBusinessMoney();
-const shell = useAssistant();
+/** The notebook's own conversation with the assistant: not the panel's, nor another report's. */
+const chat = usePageAssistant(`reports.notebook.${props.id}`);
 const { confirm } = useConfirm();
 const notebook = useNotebook(props.id);
 const canManage = computed(() => session.can('reports.manage'));
-const asking = useNotebookAsk({ assistant: shell, offer: (id) => tools.offer(id), withdraw: () => tools.withdraw() });
+const asking = useNotebookAsk({ assistant: chat, offer: (id) => tools.offer(id), withdraw: () => tools.withdraw() });
 const { cannot, missed, pendingRequest, pendingBlockId, lastError, ask } = asking;
-/** The shell's assistant as the notebook shows it: «Retry» asks again a request that got no block. */
-const assistant = { state: shell.state, retry: asking.retry };
+/** The notebook's assistant as the notebook shows it: «Retry» asks again a request that got no block. */
+const assistant = { state: chat.state, retry: asking.retry };
 /** The person's words and the assistant's answers: an answer without words yet (its block shows the steps) is none. */
 const bubbles = computed(() => assistant.state.thread.bubbles.filter((bubble) => bubble.role === 'user' || bubble.text));
 const acting = shallowRef(false);
@@ -68,19 +70,10 @@ const title = computed({
   set: (value: string) => notebook.setTitle(value),
 });
 const pageTitle = computed(() => t('reports.title'));
-const suggestions = computed(() => {
-  const keys = new Set((notebook.report.value?.sources ?? []).map((source) => source.key));
-  const all = [
-    ['sales', 'salesMonth'],
-    ['sales', 'salesHours'],
-    ['sale_lines', 'saleLines'],
-    ['products', 'products'],
-    ['customers', 'customers'],
-    ['invoices', 'invoices'],
-    ['cash_sessions', 'cash'],
-  ] as const;
-  return all.filter(([key]) => keys.has(key)).map(([, key]) => t(`reports.suggestions.${key}`));
-});
+const suggestions = useNotebookSuggestions(
+  () => notebook.report.value?.sources,
+  () => canManage.value,
+);
 const pendingBlock = computed<BlockOut | null>(() => {
   if (!pendingRequest.value || pendingBlockId.value || tools.computing.value !== null) return null;
   return {

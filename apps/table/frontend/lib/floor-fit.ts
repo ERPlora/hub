@@ -61,13 +61,14 @@ export function paintedRatio(table: Shaped): number {
 
 /** Where a table is painted: its box spread from the corner of the painted frame, the table centred in it at its own scale. */
 export function paintBox(table: TableOut, fit: FloorFit, corner: Pick<Frame, 'x' | 'y'>): FloorBox {
-  const width = table.width * fit.box;
-  const height = table.height * fit.box * heightShare(table);
+  const width = Math.max(TOUCH_MIN, table.width * fit.box);
+  const height = Math.max(TOUCH_MIN, table.height * fit.box * heightShare(table));
   return {
     x: rounded((table.position_x - corner.x) * fit.spread + (table.width * fit.spread - width) / 2),
     y: rounded((table.position_y - corner.y) * fit.spread + (table.height * fit.spread - height) / 2),
     width: rounded(width),
     height: rounded(height),
     slot: rounded(table.width * fit.spread),
+    unit: rounded(BOX * fit.box),
   };
 }

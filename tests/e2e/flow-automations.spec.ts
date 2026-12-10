@@ -2,8 +2,8 @@
 // from the gallery opens on its Permissions and is allowed what it needs; another is built from
 // scratch — «Do something» → «Create a task» with its title —, saved, allowed, turned on and run by hand,
 // and its history says it finished well while the task is in Tasks; the list turns one off, copies one
-// and deletes the copy (asked first). «Try it», Permissions and the steps of the run say everything in words, never an
-// internal code (`expectInWords`, hub#2629). The list and the editor are captured in the three viewports.
+// and deletes the copy (asked first). «Try it», Permissions, the steps of the run and the list say everything in words,
+// never an internal code (`expectInWords`, hub#2629). The list and the editor are captured in the three viewports.
 // What it creates is removed after it by its ids (the task by its unique title).
 import { expect, type Page, test } from '@playwright/test';
 
@@ -111,6 +111,7 @@ test('an automation from the gallery and one from scratch, allowed, on, run by h
     const row = shown(page).locator('[data-testid=flow-list-row]', { hasText: name });
     await expect(row).toContainText('Only when you press Run');
     await expect(row).toContainText('Finished well');
+    await expectInWords(page, context);
     await page.screenshot({ path: shot('flow-list-desktop') });
     await shown(page).locator(`[data-testid=flow-list-toggle-${flowId}]`).click();
     await expect(row).toContainText('Paused');

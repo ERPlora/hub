@@ -301,6 +301,7 @@ const isBlocked = computed(() => blockingError(noticeError.value));
           :error="occupancy.status.value === 'error' ? $t('reservation.availability.occupancyError') : undefined"
           :labels="{ loadError: $t('reservation.availability.occupancyError'), retry: $t('reservation.retry') }"
           :empty-message="$t('reservation.availability.emptyOccupancy')"
+          route-query
           @retry="occupancy.refresh()"
         >
           <template #slot="{ row }">
@@ -356,6 +357,7 @@ const isBlocked = computed(() => blockingError(noticeError.value));
           :actions="slotActions"
           :labels="{ add: $t('reservation.availability.addSlot'), loadError: $t('reservation.availability.slotsError'), retry: $t('reservation.retry') }"
           :columns="slotColumns"
+          route-query="slots"
           @filters-change="onSlotFilters"
           @page-change="slotsTable.goToPage"
           @load-more="slotsTable.loadMore"
@@ -393,6 +395,7 @@ const isBlocked = computed(() => blockingError(noticeError.value));
           :actions="blockedActions"
           :labels="{ add: $t('reservation.availability.addBlocked'), loadError: $t('reservation.availability.blockedError'), retry: $t('reservation.retry') }"
           :columns="blockedColumns"
+          route-query="blocked"
           @filters-change="onBlockedFilters"
           @page-change="blockedTable.goToPage"
           @load-more="blockedTable.loadMore"

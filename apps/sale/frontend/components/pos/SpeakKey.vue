@@ -7,7 +7,7 @@
 // understood and sends it, and a write still asks its card. Nothing is sent by itself. A refused microphone, an empty
 // dictation and a failure are a toast. The dictation is the shared assistant's (`useDictation` of @erplora/ui: one
 // dictation per tap, two minutes, the words into the box and the panel open, the dictation thrown away on leaving); the
-// key says each reason with its own text and keeps the offline guard the dictation does not have.
+// key says each reason with its own text and greys itself offline, which the dictation does not.
 import { ASSISTANT_ICONS, browserVoice, type DictationProblem, useDictation, type VoiceEnv } from '@erplora/ui/components';
 import { toast, toastWarning, useSession } from '@erplora/ui/shell';
 import { IonButton, IonIcon } from '@ionic/vue';

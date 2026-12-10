@@ -196,3 +196,13 @@ def test_any_datum_the_reading_brings_takes_the_mark_away(datum):
     expense = make_expense(**datum)
     assert run("expense.expense.get", {"id": str(expense.id)}).no_data is False
     assert listed(no_data=True).rows == []
+
+
+def test_an_expense_says_the_bank_charge_that_paid_it():
+    from apps.expense.tests.conftest import make_charge
+
+    expense = make_expense(total=12100, paid=True)
+    make_charge(date=dt.date(2026, 10, 3), description="RECIBO IBERDROLA", amount=12100, expense=expense)
+    shown = run("expense.expense.get", {"id": str(expense.id)})
+    assert (shown.bank_charge.date, shown.bank_charge.description) == (dt.date(2026, 10, 3), "RECIBO IBERDROLA")
+    assert run("expense.expense.get", {"id": str(make_expense().id)}).bank_charge is None

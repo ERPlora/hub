@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Invoicing → Series (INVOICE-F12, F13; the old `erp-invoice-settings`): the intro, then the live
 // `invoice.series.list` in a server-side DataTable — Code («FACT · 2026», with its year), Name, Type, Prefix, Format
-// (empty reads PREFIX-YYYY-NNNNNN), Current no., Active and Default —, this year's first, search «Search code, name…».
+// (as the first number it gives), Current no., Active and Default —, this year's first, search «Search code, name…».
 // «+» opens «New numbering series» and «Edit»
 // (or the row) «Edit series <code>», for whoever keeps the series; anyone else only looks. A new series
 // starts on the business's year (`invoice.numbering.status`). Changes come back through the stream.
@@ -14,6 +14,7 @@ import PageNotices, { blockingError } from '../components/PageNotices.vue';
 import SeriesFormModal from '../components/SeriesFormModal.vue';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
+import { firstNumber } from '../lib/numberFormats';
 import type { SeriesOut } from '../operations/series';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -48,9 +49,9 @@ const columns = computed<DataTableColumn<SeriesOut>[]>(() => [
     key: 'format',
     label: t('invoice.series.columns.format'),
     priority: 7,
-    // «PREFIJO-AAAA-NNNNNN» whole.
+    // «TICKET-2026-000001» whole.
     minWidth: '12rem',
-    format: (value) => (value ? String(value) : t('invoice.series.defaultFormat')),
+    format: (_, row) => firstNumber(row.format, row),
   },
   { key: 'current_number', label: t('invoice.series.columns.number'), sortable: true, priority: 5, align: 'right', minWidth: '7.5rem' },
   { key: 'is_active', label: t('invoice.series.columns.active'), sortable: true, priority: 4, format: yesNo },
@@ -115,6 +116,7 @@ function onAction({ actionId, row }: { actionId: string; row: SeriesOut }): void
       :search-placeholder="$t('invoice.series.search')"
       :labels="{ add: $t('invoice.series.add'), loading: $t('invoice.series.loading'), loadError: $t('invoice.series.loadError'), retry: $t('invoice.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

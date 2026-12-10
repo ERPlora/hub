@@ -203,6 +203,7 @@ function onAction({ actionId, row }: { actionId: string; row: JobOut }): void {
       :search-placeholder="$t('printing.jobs.search')"
       :labels="{ loading: $t('printing.jobs.loading'), loadError: $t('printing.jobs.loadError'), retry: $t('printing.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @sort-change="table.setSort"

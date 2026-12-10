@@ -11,7 +11,13 @@ from pydantic import model_validator
 from apps.combo.schemas.fields import (
     A_PRODUCT,
     A_PRODUCT_BY_NAME,
+    D_ALWAYS,
     D_DELTA,
+    MAX_GROUPS,
+    MAX_OPTIONS,
+    SAY_WHICH_MENU,
+    Cents,
+    In,
     D_PRODUCT,
     D_PRODUCT_ID,
     NEW_PRODUCT,
@@ -22,7 +28,7 @@ from apps.combo.schemas.fields import (
     Reference,
     _named,
 )
-from apps.combo.schemas.references import OptionRefIn, _GroupOfIn
+from apps.combo.schemas.references import OptionRefIn, _ComboOfIn, _GroupOfIn
 from base.schemas import assistant
 
 
@@ -35,6 +41,7 @@ class OptionIn(_GroupOfIn):
     is_available: bool = Field(
         True, description="false: sold out today, kept but not offered."
     )
+    always_on_menu: bool = Field(False, description=D_ALWAYS)
 
     @model_validator(mode="after")
     def _named_all(self):
@@ -74,6 +81,7 @@ class OptionPatchIn(OptionRefIn):
     is_available: bool | None = Field(
         None, description="false: sold out today (not offered); true: back on offer."
     )
+    always_on_menu: bool | None = Field(None, description=D_ALWAYS)
 
 
 class OptionReorderIn(_GroupOfIn):
@@ -85,6 +93,39 @@ class OptionReorderIn(_GroupOfIn):
     @model_validator(mode="after")
     def _course_named(self):
         self._group_named()
+        return self
+
+
+class CourseDishesIn(In):
+    group: Reference = Field(
+        title=gettext_noop("Course"),
+        description="The course as the menu calls it («Starters», «Mains»), never translated.",
+    )
+    products: list[Reference] = Field(
+        min_length=1,
+        max_length=MAX_OPTIONS,
+        title=gettext_noop("Products"),
+        description="Each dish this course lists, in its order: the product's SKU or name as written, never translated "
+        "nor made up.",
+    )
+
+
+class MenuRenewIn(_ComboOfIn):
+    courses: list[CourseDishesIn] = Field(
+        min_length=1,
+        max_length=MAX_GROUPS,
+        title=gettext_noop("Courses"),
+        description="Only the courses the photo lists; the others stay as they are.",
+    )
+    price: Cents | None = Field(
+        None,
+        title=gettext_noop("New closed price"),
+        description="In cents, only when the photo shows a price other than the menu's.",
+    )
+
+    @model_validator(mode="after")
+    def _menu_named(self):
+        _named(self.combo_id, self.combo, SAY_WHICH_MENU)
         return self
 
 
@@ -108,6 +149,7 @@ class OptionOut(Schema):
     )
     price_delta: int = Field(json_schema_extra={"money": True})
     is_available: bool
+    always_on_menu: bool
     sort_order: int
     status: Literal[
         "offered", "sold_out", "product_inactive", "product_sold_out", "product_deleted", "not_by_unit", "untaxed"

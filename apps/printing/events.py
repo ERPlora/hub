@@ -74,6 +74,13 @@ UNKNOWN_EVENTS = [JOB_OUTCOME_UNKNOWN, JOB_RETRIED, JOB_CANCELLED, JOB_PRINTED, 
 REACTIONS: dict[str, str] = {}
 
 
+def choices() -> dict:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    from .models import PrintJob, Usage  # the models are not loaded yet when this module is
+
+    return {JOB_QUEUED: {"kind": PrintJob.Kind, "usage": Usage}}
+
+
 def react(scope: Scope, name: str, payload: dict[str, Any]):
     """Run this app's reaction to the event ``name`` of ``scope``; ``None``: it reacts to none."""
     operation_name = REACTIONS.get(name)

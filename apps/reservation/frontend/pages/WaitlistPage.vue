@@ -259,6 +259,7 @@ async function confirmRemove(): Promise<void> {
       :search-placeholder="$t(seesContact ? 'reservation.waitlist.search' : 'reservation.searchGuest')"
       :labels="{ add: $t('reservation.waitlist.add'), loadError: $t('reservation.waitlist.loadError'), retry: $t('reservation.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

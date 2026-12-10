@@ -35,10 +35,20 @@ class CatalogIn(In):
     )
 
 
+class EventChoiceOut(Schema):
+    value: str | int
+    label: str
+
+
 class CatalogEventOut(Schema):
     name: str
     app: str
     app_name: str
+    choices: dict[str, list[EventChoiceOut]] = Field(
+        default_factory=dict,
+        description="The data it brings that only take the values of a list, by name (`direction`), each value as it "
+        "is compared (`inbound`) with its words.",
+    )
 
 
 class FieldOut(Schema):

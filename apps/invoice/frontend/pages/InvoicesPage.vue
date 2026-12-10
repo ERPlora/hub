@@ -199,6 +199,7 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
       :search-placeholder="$t('invoice.list.search')"
       :labels="{ add: $t('invoice.list.add'), loading: $t('invoice.list.loading'), loadError: $t('invoice.list.loadError'), retry: $t('invoice.live.retry') }"
       :columns="columns"
+      route-query
       @row-click="open"
       @action="onAction"
       @add="router.push('/invoice/invoices/new')"

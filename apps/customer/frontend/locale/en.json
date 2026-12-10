@@ -253,7 +253,6 @@
       "heading": "Linked orders",
       "empty": "No linked orders.",
       "loadError": "The orders could not be loaded",
-      "order": "Order {id}",
       "columns": {
         "order": "Order",
         "linked": "Linked"

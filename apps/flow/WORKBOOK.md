@@ -284,9 +284,11 @@ Pasos:
 3. Pulsa **Usar esta** («Se crea en pausa. No pasa nada hasta que la enciendas.»).
 4. Se abre el editor de la nueva, en pausa, en la pestaña **Permisos**. Después, concede sus permisos,
    pruébala y enciéndela.
-5. Si el negocio ya la tiene, la tarjeta lleva «Activa», «En pausa» o «Sin terminar» (sin permisos) y
-   el primer botón es **Verla**; **Usar esta** sigue disponible y crea una segunda. Una tarjeta de
-   horario se reconoce por su horario y lo que hace, aunque se le haya cambiado el nombre.
+5. Si ya hay una automatización creada con esa tarjeta, la tarjeta lleva su estado, «Activa», «En pausa»
+   o «Sin terminar» (sin permisos), y el primer botón es **Verla**, que abre esa; **Usar esta** sigue
+   disponible y crea una segunda. La tarjeta solo reconoce la que se creó con ella, aunque después se le
+   cambie el nombre, el horario o lo que hace. Otra que arranca con el mismo aviso y hace lo mismo no es la
+   suya (si está encendida, la nombra el aviso del paso 2), y una copia tampoco.
 Entra: las diez tarjetas: siete de «Cualquier negocio», dos de «Peluquería y estética» y una de «Bares
 y restaurantes». Una tarjeta se esconde si falta una app de las que usa, y debajo de la galería se dice
 cuál.
@@ -403,7 +405,16 @@ Pasos:
      esa app debajo de cada uno y nunca su código, y con buscador. No salen los que solo anota la
      plataforma, que no arrancan nada: la limpieza de las impresiones antiguas y lo que devuelve una
      recuperación desde una copia aparte («se recupera una cita»). Debajo, **Solo cuando…**: condiciones
-     sobre los datos del aviso («el total es mayor que 10000»); sin ellas arranca sola con cada aviso.
+     sobre los datos del aviso («el total es mayor que 10000»); sin ellas arranca sola con cada aviso. Un dato
+     que solo toma los valores de una lista que su app declara (la dirección y el origen de un mensaje de
+     WhatsApp, el estado de una reserva, el tipo de documento y la forma de pago de una venta) se compara eligiendo
+     en esa lista por sus nombres («Del cliente», «En vivo», «Confirmada», «Factura», «Tarjeta»), uno o varios con
+     «uno de», nunca escribiendo el valor como lo guarda la app. Un valor ya guardado que no está en la lista (lo que
+     alguien escribió a mano antes de que hubiera lista) se conserva: se ve en su fila y en la línea de la condición
+     como «Tarjeta (no está en la lista)», para no confundirlo con la «Tarjeta» de la lista; nada lo cambia solo, y
+     desaparece al elegir otro o, con «uno de», al desmarcarlo. Los valores de la lista salen con esas mismas
+     palabras en «Probar», en la línea de un paso de condición, en el ejemplo de «¿Qué dato?», en el Historial y en la
+     tarjeta del asistente.
    - **Según un horario**: «Cada cuánto» (todos los días, todas las semanas, todos los meses), el día de
      la semana o del mes si toca, y la hora, en la hora del negocio. Un día del mes que no existe (el 31
      en abril) se salta ese mes.
@@ -463,15 +474,22 @@ Pasos:
    «¿Qué dato?», con los datos del aviso y un ejemplo real del
    negocio al lado (el último aviso de ese tipo; un sí o un no como «Sí» o «No», una fecha y una hora a la hora del
    negocio, un importe en la moneda que trae el aviso o, si no trae ninguna, en la del negocio, como en una pregunta o un
-   WhatsApp («Total p. ej. 1,50 €», nunca en céntimos), y un dato vacío sin ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
+   WhatsApp («Total p. ej. 1,50 €», nunca en céntimos), un valor de una lista por el nombre que le da su app («Tipo de
+   documento p. ej. Factura», «Nombre de la forma de pago p. ej. Tarjeta»), nunca como lo guarda, y un dato vacío sin
+   ejemplo), y los datos que dejan los pasos anteriores: los de primer nivel
    y también los que un paso deja dentro de otro dato, justo debajo de ese dato y con su nombre delante («1. Añadir
    algo a un carrito › Elemento › Precio unitario», «… › Carrito › Importe total», el número y el total de la
-   factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Lo que deja «Preguntar antes a
+   factura de una venta), nunca los que van dentro de una lista; se elige, no se escribe. Cada dato sale una sola vez y
+   con un nombre suyo, distinto del de los demás que deja ese paso o trae ese aviso: en un mensaje de WhatsApp, «Quién lo
+   escribió» y «Origen»; en un gasto, «Proveedor» y «Nombre del proveedor»; en un paso que deja una lista y
+   cuántos hay en ella, «Líneas» y «Número de líneas». Con ese mismo nombre sale el dato donde se enseñe después.
+   Lo que deja «Preguntar antes a
    alguien» o «Pedírselo al asistente» lleva delante el número y el tipo del paso («10. Pedírselo al asistente › Texto»),
    nunca su pregunta ni lo que se le pide, también en un «Solo sigue si…», en el «Solo si:» de un paso y en la tarjeta del
    asistente. Un dato elegido se ve como una pastilla; el resto del valor es texto. En lo que lee una
    persona —la pregunta de «Preguntar antes a alguien» y el mensaje a un cliente— cada
-   dato sale en palabras, en el idioma de quien guardó la automatización: un sí o un no como «Sí» o «No», una
+   dato sale en palabras, en el idioma de quien guardó la automatización: un sí o un no como «Sí» o «No», un valor de
+   una lista del aviso por su nombre («Factura», «Tarjeta»), una
    fecha y una hora como se escriben en ese idioma y a la hora del negocio («2 nov 2026, 10:00»), y un importe
    que deja un paso anterior (el de un pago que acaba de registrar, el total de una venta o de una factura, el
    precio de un servicio o de un menú, el total provisional de una cuenta, el importe de un bono, un movimiento
@@ -550,11 +568,11 @@ Pasos:
 2. Arriba: «Nada de esto es real. No se envía nada, no se cobra nada y no se apunta nada: esto es solo
    lo que HARÍA tu automatización.» y con qué datos prueba («Con lo que pasó de verdad la última vez
    que …») o «Esto no ha pasado en tu negocio últimamente…».
-3. Paso a paso dice qué haría y con qué valores (uno de una lista cerrada, por su nombre: «Prioridad: Alta»), y
-   señala: si ni siquiera arrancaría por su «Solo
-   cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían: …»), una condición
-   que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se puede saber
-   porque sale de un paso que no ha corrido, una espera y un paso sin permiso («Todavía no le has
+3. Paso a paso dice qué haría y con qué valores (uno de una lista cerrada, por su nombre: «Prioridad: Alta»; un sí
+   o un no, como «Sí» o «No», igual que en el editor: «Activo: Sí», nunca «true»), y señala: si ni siquiera
+   arrancaría por su «Solo cuando…», lo que saldría vacío, lo que la acción rechazaría («Se lo rechazarían:
+   …»), una condición que la pararía («Se pararía aquí, y eso es la automatización funcionando»), lo que no se
+   puede saber porque sale de un paso que no ha corrido, una espera y un paso sin permiso («Todavía no le has
    permitido …»).
 4. En un paso **Pedírselo al asistente**, debajo de «Se lo pediría al asistente: …», cada dato fijo del paso
    con el valor que tendría, dicho como lo dice la tarjeta de «Esperan tu respuesta», leído como

@@ -62,7 +62,8 @@ describe('AppsPage', () => {
     const invoice = m.wrapper.find('[data-testid="apps-row"][data-id="invoice"]');
     expect(invoice.text()).toContain('What invoice does.');
     expect(invoice.text()).toContain('Free');
-    expect(invoice.text()).toContain('Taxes');
+    expect(invoice.findAll('[data-column="requires"] .data-table__tag').map((tag) => tag.text()), 'a label per app').toEqual(['Taxes']);
+    expect(m.wrapper.find('[data-testid="apps-row"][data-id="tax"] [data-column="requires"]').text(), 'an app that comes alone').toBe('—');
     expect(invoice.find('[data-testid="apps-state"]').text()).toBe('Active');
     expect(m.wrapper.find('[data-testid="apps-row"][data-id="stock"]').text()).toContain('Needs a subscription');
   });

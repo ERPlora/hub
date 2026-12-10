@@ -29,7 +29,7 @@ const blocked = computed(() => (error.value ? 0 : (data.value?.total ?? 0)));
 const sentence = computed(() => t('sale.pos.catalogBlocked', { count: blocked.value, tax: taxName.value }));
 
 function review(): void {
-  void router.push({ path: '/inventory/products', query: { status: 'unconfigured' } });
+  void router.push({ path: '/inventory/products', query: { status: 'needs_tax_setup' } });
 }
 </script>
 

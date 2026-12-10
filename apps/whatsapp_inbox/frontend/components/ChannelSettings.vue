@@ -250,6 +250,7 @@ function onAction({ actionId, row }: { actionId: string; row: TemplateOut }): vo
         addable
         row-clickable
         :actions="actions"
+        route-query
         @page-change="table.goToPage"
         @load-more="table.loadMore"
         @page-size-change="table.setPageSize"

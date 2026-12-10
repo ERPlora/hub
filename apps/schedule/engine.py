@@ -189,32 +189,20 @@ class Verdict:
 
 
 def is_open(calendar: Calendar, moment: dt.datetime) -> Verdict:
-    """Open from an opening to the minute before its closing; yesterday's overnight tail counts."""
+    """Open from an opening to the minute before its closing; yesterday's overnight tail counts.
+
+    The verdict gives every interval of the day, not only the running one: a split day (lunch and dinner)
+    must not read as closing at the end of its first interval.
+    """
     day = moment.date()
     rule = rule_for(calendar, day)
-    for interval, (start, end) in zip(rule.intervals, spans_of(rule, day)):
-        if start <= moment < end:
-            code = "exception_hours" if rule.is_exception else "open_interval"
-            spans = (
-                [span_text(i) for i in rule.intervals]
-                if rule.is_exception
-                else [span_text(interval)]
-            )
-            return Verdict(True, code, rule.source, rule.rule_id, spans, rule.name)
-    eve = rule_for(calendar, day - dt.timedelta(days=1))
-    for interval, (start, end) in zip(
-        eve.intervals, spans_of(eve, day - dt.timedelta(days=1))
-    ):
-        if start <= moment < end:
-            return Verdict(
-                True,
-                "overnight_open",
-                eve.source,
-                eve.rule_id,
-                [span_text(interval)],
-                eve.name,
-            )
     spans = [span_text(i) for i in rule.intervals]
+    if any(start <= moment < end for start, end in spans_of(rule, day)):
+        code = "exception_hours" if rule.is_exception else "open_interval"
+        return Verdict(True, code, rule.source, rule.rule_id, spans, rule.name)
+    tail = _overnight_tail(calendar, moment)
+    if tail is not None:
+        return tail
     if rule.source == "none":
         return Verdict(False, "no_hours", "none", None, [])
     if rule.is_exception:
@@ -230,6 +218,23 @@ def is_open(calendar: Calendar, moment: dt.datetime) -> Verdict:
     if rule.is_closed:
         return Verdict(False, "closed_today", "weekly", rule.rule_id, [])
     return Verdict(False, "outside_hours", "weekly", rule.rule_id, spans)
+
+
+def _overnight_tail(calendar: Calendar, moment: dt.datetime) -> Verdict | None:
+    """Open by yesterday's interval that runs past midnight into ``moment``, or ``None``."""
+    eve_day = moment.date() - dt.timedelta(days=1)
+    eve = rule_for(calendar, eve_day)
+    for interval, (start, end) in zip(eve.intervals, spans_of(eve, eve_day)):
+        if start <= moment < end:
+            return Verdict(
+                True,
+                "overnight_open",
+                eve.source,
+                eve.rule_id,
+                [span_text(interval)],
+                eve.name,
+            )
+    return None
 
 
 def parse_when(text: str | None, zone: ZoneInfo, now: dt.datetime) -> dt.datetime:

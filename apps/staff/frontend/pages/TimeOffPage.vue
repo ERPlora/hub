@@ -294,6 +294,7 @@ function add(): void {
       :search-placeholder="$t('staff.timeOff.search')"
       :labels="{ add: $t('staff.add'), loadError: $t('staff.timeOff.loadError'), retry: $t('staff.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

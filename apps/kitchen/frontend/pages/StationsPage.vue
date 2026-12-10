@@ -173,6 +173,7 @@ async function onRouteAction({ row }: { actionId: string; row: RouteOut }): Prom
       :search-placeholder="$t('kitchen.stations.search')"
       :labels="{ loadError: $t('kitchen.stations.loadError'), retry: $t('kitchen.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
@@ -238,6 +239,7 @@ async function onRouteAction({ row }: { actionId: string; row: RouteOut }): Prom
         :search-placeholder="$t('kitchen.routing.search')"
         :labels="{ loadError: $t('kitchen.routing.loadError'), retry: $t('kitchen.live.retry') }"
         :columns="routeColumns"
+        route-query="routing"
         @page-change="routes.goToPage"
         @load-more="routes.loadMore"
         @page-size-change="routes.setPageSize"

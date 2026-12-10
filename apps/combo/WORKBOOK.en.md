@@ -84,11 +84,11 @@ Initial setup, step by step:
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Menus
-<!-- from WORKBOOK.md sha256:605d0b56768e -->
+<!-- from WORKBOOK.md sha256:40acb5ec2acc -->
 Here are your menus, with their photo, their closed price, whether they are eaten in or sold to take away and whether
 they are on sale. With **+** you create one; on its row, "Edit details" changes it and "Withdraw" takes it off sale
 with its courses. Tap a menu to open its builder: there you add its courses, in each course the choices with their
-supplement, and you mark what is sold out today. At the top of the builder, a notice says whether the menu is already
+supplement, and you mark what is sold out today and what is always on the menu. At the top of the builder, a notice says whether the menu is already
 on the till or what it lacks, and with "Publish online" the menu shows on the business's menus page, which the
 customer opens from their phone without signing in.
 
@@ -111,7 +111,7 @@ highlighted), "VAT category" (only if it is "eaten in"), "Order on the menu list
 checkbox (ticked to begin with), with "Save" and "Cancel".
 
 #### Menu builder
-<!-- from WORKBOOK.md sha256:07205c2d9b8e -->
+<!-- from WORKBOOK.md sha256:9db6fe9cc978 -->
 It opens when a menu is tapped (`/combo/menus/<id>`). The back arrow of the top bar goes back to Menus.
 At the top of the page, the name and the price of the menu (in the business's currency), and a notice with what that menu will do on the ticket: "This menu is billed as a
 single service: one line at its VAT category, whatever the components are taxed at." or "This menu is
@@ -130,7 +130,9 @@ down", "Edit details" and "Withdraw". Inside, "Choices": a row per product with 
 sign ("+€2.00" in Spain, "+zł 2.00" in Poland), a "Sold out" mark if it is not available today, "Sold out in Inventory" if its product is sold out
 for the whole business and, if the product can no longer be sold, "Deactivated in Inventory", "No
 longer in the catalogue", "Not sold by units in Inventory" or, in a menu "to take away", "No VAT
-category to take away"; per row, the handle, move up, move down, "Sold out / Available", edit and
+category to take away", and "Always on the menu", with a pin in front, if it is one that does not change from one day
+to the next (COMBO-F19); per row, the handle, move up, move down, "Sold out / Available", the "Always on the menu" pin,
+which puts it and takes it off and shows in blue while it is on, edit and
 remove. Below, the search box "Search a product…" (each product with its SKU and its price), "Supplement
 (<currency>)", "Add choice" and "Add several"
 (window with a search box and checkboxes, and the "Category" field with "Tick all of “{category}”
@@ -169,7 +171,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05); a price rewritten by itself in the business's currency is no change.
 
 ## Flows
-<!-- from WORKBOOK.md sha256:f5fec7797133 -->
+<!-- from WORKBOOK.md sha256:cc184fcde954 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -191,6 +193,8 @@ With the window as it opened, Back closes it without asking (BASE-F05); a price 
 | COMBO-F16 | Publish a menu online | done |
 | COMBO-F17 | See the published menus from a phone, without a session | done |
 | COMBO-F18 | Share the menus page: its link and its QR code | done |
+| COMBO-F19 | Mark a choice as always on the menu | done |
+| COMBO-F20 | Change the dishes of the menu of the day with a photo | done |
 
 ### COMBO-F01 Look up and search the menus
 <!-- from WORKBOOK.md sha256:539f57014097 -->
@@ -669,7 +673,7 @@ published. Another business's address shows nothing of this one.
 Involved: COMBO-F07, COMBO-F12, COMBO-F14, COMBO-F16
 
 ### COMBO-F18 Share the menus page: its link and its QR code
-<!-- from WORKBOOK.md sha256:9dff2c5ead4d -->
+<!-- from WORKBOOK.md sha256:f71b568660b3 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Menu builder
@@ -682,13 +686,67 @@ Steps:
    tables) or "Download SVG" (so it keeps its quality at any size).
 4. Close the window with the X or by tapping outside it.
 In: nothing; the address is the same for every menu of the business.
-Out: the link copied or the QR's file, "menu-qr-<business>.png" or ".svg", in the browser's downloads or, in the
+Out: the link copied or the QR's file, "menu-qr-<business>.png" or ".svg" ("qr-menus-…" in Spanish), in the
+browser's downloads or, in the
 installed app, in its Downloads, which says where it saved it.
 If it fails: if the browser does not allow copying, under the link it says how to copy it by hand; if the QR does not
 come, "The file could not be downloaded.". A menu not published has no "Share and QR". The QR opens the menus page,
 which shows only what is published and on sale. The assistant does not give the QR's file, as it does not
 give the Website's: it says the page's address when it publishes a menu and the QR is downloaded from the screen.
 Involved: COMBO-F16, COMBO-F17
+
+### COMBO-F19 Mark a choice as always on the menu
+<!-- from WORKBOOK.md sha256:eb8c3aa7a366 -->
+Status: done
+Actor: owner, administrator, manager, assistant
+Screen: Menu builder
+Steps:
+1. On the row of the choice that does not change from one day to the next (the beef steak, the salad), tap the
+   "Always on the menu" pin, between "Sold out" and the pencil (or say "the beef steak is always on the menu of the
+   day").
+2. The row is marked "Always on the menu" and the pin fills in blue; the mark stays after a reload and shows at once on
+   the other devices.
+3. To take it off, tap the pin again (or say "the steak is no longer always on the menu of the day").
+In: the choice.
+Out: the choice changed (notifies: choice changed).
+If it fails: the refusal shows inside its course, as for any choice; if it was removed meanwhile, from another device,
+the row disappears. The mark does not change what the till offers nor the menus page: a choice "Always on the menu"
+sells out and is removed like any other. It travels when the business is exported and comes back when it is
+loaded; when a choice is recovered from a separate copy it does not come back: it is put again with its pin. Without
+the right to manage the mark is seen, but not the pin, and the assistant does not offer it. Through the assistant, a
+choice said by its product that fits several or none draws no card, as when changing it.
+Involved: COMBO-F06, COMBO-F12, COMBO-F15, COMBO-F20
+
+### COMBO-F20 Change the dishes of the menu of the day with a photo
+<!-- from WORKBOOK.md sha256:b1fbedf6cb52 -->
+Status: done
+Actor: owner, administrator, manager, assistant
+Screen: Assistant
+Steps:
+1. In the assistant, attach the photo of the blackboard or of the sheet with today's menu (BASE-F94) and say "here
+   is a picture of today's board, change the dishes of the menu to match it".
+2. The assistant reads in the photo the products of each course (Starters, Mains, Dessert…) and shows a single card:
+   for each course in the photo, what comes in, what goes out and what stays, and the new price if the photo shows
+   another. The choices marked "Always on the menu" (COMBO-F19) stay, even if they are not in the photo, and so do the
+   ones that are in it and the course already offered.
+3. Check the card, type CONFIRM (it removes choices and may change the price, as removing a choice or changing the
+   price by hand does) and tap "Run": the menu is changed at once and the builder shows it right away on every device;
+   if it is published, its page shows it when reloaded (COMBO-F17).
+In: the menu, the courses in the photo with the products of each and, if the photo shows it, the closed price.
+Out: the menu changed (notifies: choice new and choice removed for each one; menu changed if the price changes). The
+new choices go last in their course, in the photo's order and without supplement; the ones that stay keep their
+place, their supplement and whether they are sold out.
+If it fails: nothing changes and the assistant says so: a product of the photo that is not in Inventory ("These dishes
+are not in Inventory: Pork chop, Ratatouille. Create them first or say what they are called there. Similar names
+there: Pork loin."): if there is one like it, because the writing on the board was misread, the assistant shows the card
+with it, and the person sees it before confirming; if not, it asks what it is called or offers to create it in Inventory
+as when the menu is built by text (COMBO-F06), and then shows the card again; a name
+that fits several products, and it asks which; a course the menu does not have (Desserts), and it asks whether to
+create it first (COMBO-F05); and a course that would pass 40 choices. With several menus, if the sentence does not say
+which, it asks which. A photo that cannot be read or without any dish it recognises: it says so and shows no card.
+The courses not in the photo do not change. A product deactivated or not sold by the unit is refused as when adding it
+by hand (COMBO-F06).
+Involved: COMBO-F05, COMBO-F06, COMBO-F17, COMBO-F19, BASE-F94, BASE-F97
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:9f76a259809f -->
@@ -727,16 +785,17 @@ menu or another course that comes beside the course's or the choice's, or beside
 to, reordered in or looked for in: the action does not use it and the card does not show it (hub#1278).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:2ab39b050dee -->
+<!-- from WORKBOOK.md sha256:0ec1a949e3a1 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The menus, with search, filters and order, in pages of up to 100 (live) | view | F01 | `combo.combo.list` |
-| A menu with its courses and its choices, whether it is on the till and why not, and the address of the menus page (live) | view | F05, F06, F12, F13, F16 | `combo.combo.get` |
-| A choice of a menu, by its id: only to name the dish on the assistant's card (SALE-F20, BASE-F97) | view | F06 | `combo.option.get` |
+| A menu with its courses and its choices, whether it is on the till and why not, and the address of the menus page (live) | view | F05, F06, F12, F13, F16, F19 | `combo.combo.get` |
+| A choice of a menu, by its id: only to name the dish on the assistant's card (SALE-F20, BASE-F97) | view | F06, F19 | `combo.option.get` |
 | A course of a menu with its choices, by its id or by its name within the menu: what the assistant's card reads to name it (BASE-F97); it is not an assistant tool and has no API route | view | F05, F06 | `combo.group.get` |
 | What a new choice names, before the assistant's card that adds it: the course, with its menu, and the Inventory product; if one does not exist or fits several, no card comes up (BASE-F97); it is not an assistant tool and has no API route | view | F06 | `combo.option.check` |
 | The same with several choices at once: the course and each product, before the card that adds them (BASE-F97); it is not an assistant tool and has no API route | view | F06 | `combo.option.bulk_check` |
+| The same with the dishes of a photo: each course of the menu and each product, before the card that changes them (BASE-F97); it is not an assistant tool and has no API route | view | F20 | `combo.combo.renew_check` |
 | The till's menu catalogue: the ones that can be sold, with their courses and their available choices (live) | view | F07 | `combo.combo.for_sale` |
 | The line of a menu with what was chosen: amount, components and tax split | view | F08, F09, F10, F11 | `combo.combo.resolve` |
 | Up to five images of the library for a menu's photo, by its name; it sets none | view | F14 | `combo.combo.suggest_image` |
@@ -744,7 +803,7 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | The QR code of the menus page, in PNG or SVG (`format`), as the file that is downloaded; it is no tool of the assistant | view | F18 | `combo.qr.get` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:c9a5af588987 -->
+<!-- from WORKBOOK.md sha256:85d6cd79c841 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -760,15 +819,16 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | Orders the courses of a menu, all at once | manage | F05 | `combo.group.reorder` |
 | Adds a choice (at the end) | manage | F06, F13, F15 | `combo.option.create` |
 | Adds several choices at once | manage | F06 | `combo.option.bulk_create` |
-| Changes a choice: product, supplement or available (only what is sent) | manage | F06, F12 | `combo.option.update` |
+| Changes a choice: product, supplement, available or always on the menu (only what is sent) | manage | F06, F12, F19 | `combo.option.update` |
 | Removes a choice | manage | F06 | `combo.option.delete` |
+| Changes the dishes of a menu for those of a photo: removes the unmarked choices not in it and adds the new ones | manage | F20 | `combo.combo.renew` |
 | Orders the choices of a course, all at once | manage | F06 | `combo.option.reorder` |
 | Removes the choices of a deleted product | the platform only | F13 | `combo.option.drop_product` |
 | Sets or removes a menu's photo, from the library | manage | F14 | `combo.combo.set_image` |
 | Uploads a menu's own photo | manage | F14 | `combo.combo.upload_image` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:00d1e17973cc -->
+<!-- from WORKBOOK.md sha256:bf7f97960bf5 -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -777,7 +837,7 @@ to, reordered in or looked for in: the action does not use it and the card does 
 | Menu withdrawn | Withdrawing | `id`, `name` | `combo.combo.deleted` |
 | Course new, changed or withdrawn | Creating (or recovering it from a separate copy), saving with changes or withdrawing a course | `id`, `combo_id` | `combo.group.created`, `.updated`, `.deleted` |
 | Courses reordered | Changing the order | `combo_id` | `combo.group.reordered` |
-| Choice new, changed or removed | Adding (one or several, or recovering it from a separate copy), saving with changes, marking sold out or removing; removing because the product was deleted carries `reason: "product_deleted"` | `id`, `group_id`, `combo_id`, `product_id` | `combo.option.created`, `.updated`, `.deleted` |
+| Choice new, changed or removed | Adding (one or several, or recovering it from a separate copy), saving with changes, marking sold out, marking always on the menu, removing or changing the dishes with a photo; removing because the product was deleted carries `reason: "product_deleted"` | `id`, `group_id`, `combo_id`, `product_id` | `combo.option.created`, `.updated`, `.deleted` |
 | Choices reordered | Changing the order | `group_id`, `combo_id` | `combo.option.reordered` |
 
 ### What it reacts to

@@ -120,6 +120,7 @@ const open = (row: Row) => router.push(`/demo/items/${row.id}`);
           { key: 'line_count', label: $t('demo.items.columns.lines'), cell: 'lines', sortable: true },
           { key: 'updated_at', label: $t('demo.items.columns.updated'), cell: 'updated', sortable: true },
         ]"
+        route-query
         @page-change="table.goToPage"
         @load-more="table.loadMore"
         @page-size-change="table.setPageSize"

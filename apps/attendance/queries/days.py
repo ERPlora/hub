@@ -131,6 +131,8 @@ def record_out(record: Record, as_of: dt.datetime, hours: int) -> dict:
         "break_count": record.break_count,
         "break_seconds": breaks,
         "worked_seconds": worked,
+        "worked_time": None if worked is None else f"{worked // 3600}:{worked // 60 % 60:02d}",
+        "break_minutes": breaks // 60,
         "break_started_at": record.break_started_at,
         "correction_count": record.correction_count,
         "as_of": as_of,

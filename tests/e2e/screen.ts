@@ -1,7 +1,7 @@
 // More of the screen on view: the taller tablet's size, Chrome's address bar over a tablet in landscape, where a
 // window sits on the page, the icons it painted, the room a list row's text leaves above the row's line, one page header
-// once a new size relays the shell out, the capture once it settled and nothing runs past its right edge, and the same
-// at each of the three sizes every screen is seen at.
+// once a new size relays the shell out, the capture once it settled and nothing runs past its right edge, nothing of an
+// open window past the sides of the screen, and the same at each of the three sizes every screen is seen at.
 import { type ElementHandle, expect, type Locator, type Page } from '@playwright/test';
 
 import { capture } from './captures';
@@ -95,6 +95,17 @@ export function expectWindowOnScreen(fit: WindowFit, onView: readonly string[], 
     expect(part.top, `the ${name} starts inside the window ${where}`).toBeGreaterThanOrEqual(fit.window.top - 0.5);
     expect(part.bottom, `the ${name} ends inside the window ${where}`).toBeLessThanOrEqual(fit.window.bottom + 0.5);
   }
+}
+
+/** How many pixels of what the open window `modal` (an `ion-modal`) holds run past the sides of the screen: 0 when all of
+ *  it is on view. `horizontalOverflow` cannot see it: a window is pinned to the screen and grows with a part that will
+ *  not shrink (a long name kept on one line) without the page ever scrolling sideways. */
+export function windowPastTheSides(modal: Locator): Promise<number> {
+  return modal.evaluate((el) => {
+    const seen = [...el.querySelectorAll('*')].filter((part) => part.checkVisibility()).map((part) => part.getBoundingClientRect());
+    const sides = seen.filter((box) => box.width > 0 && box.height > 0).flatMap((box) => [-box.left, box.right - window.innerWidth]);
+    return Math.max(0, Math.ceil(Math.max(...sides, 0) - 0.5));
+  });
 }
 
 /** At each of `sizes`, the open window (`measure`) fits the page with each part of `onView` inside it, captured as

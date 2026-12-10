@@ -126,8 +126,8 @@ watch(lines, (now) => {
 let heldWhileCharging: OrderOut | null = null;
 
 function onOrder(next: OrderOut): void {
-  // While the checkout sheet is open the charge itself says how it ended; if it did not end it (the
-  // check was closed on another device), the screen lets it go when the sheet closes.
+  // While the checkout sheet is open the charge itself says how it ended (so the cart says nothing of a check it closed);
+  // if it did not end it (the check was closed on another device), the screen lets it go when the sheet closes.
   if (charging.value && next.status !== 'open') {
     heldWhileCharging = next;
     return;
@@ -395,7 +395,7 @@ function switchTo(row: Pick<OrderRow, 'id'>): void {
 
 function resume(row: Pick<OrderRow, 'id'>): void {
   if (row.id === till.orderId.value) return;
-  if (lines.value.length) openSheet(() => (switchingTo.value = row));
+  if (lines.value.length && !seatOfCheck.value) openSheet(() => (switchingTo.value = row));
   else switchTo(row);
 }
 
@@ -604,7 +604,7 @@ onMounted(() => {
             :order="order"
             :label="order ? order.label : till.pendingLabel.value"
             :total="total"
-            :preview-error="previewError"
+            :preview-error="charging ? null : previewError"
             :ticket-discount="preview?.ticket_discount_amount ?? 0"
             :marks="marks"
             :staff-names="staffNames"

@@ -118,6 +118,7 @@ function onAction({ actionId, row }: DataTableActionEvent<DeliveryZoneOut>): voi
       :loading="list.status.value === 'loading'"
       :error="list.status.value === 'error' ? (list.error.value?.message ?? t('online_order.zones.loadError')) : undefined"
       :labels="{ add: t('online_order.zones.add'), loadError: t('online_order.zones.loadError'), retry: t('online_order.zones.retry') }"
+      route-query
       @add="openForm(null)"
       @action="onAction"
       @retry="list.refresh()"

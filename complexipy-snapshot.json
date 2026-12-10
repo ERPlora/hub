@@ -85,7 +85,7 @@
     "functions": [
       {
         "name": "PayloadReader::_passed",
-        "complexity": 19
+        "complexity": 16
       },
       {
         "name": "PayloadReader::read",
@@ -268,16 +268,6 @@
       {
         "name": "test_sales_refuses_every_problem_verifactu_can_find_on_the_route",
         "complexity": 24
-      }
-    ]
-  },
-  {
-    "path": "apps/schedule/engine.py",
-    "file_name": "engine.py",
-    "functions": [
-      {
-        "name": "is_open",
-        "complexity": 19
       }
     ]
   },
@@ -810,10 +800,6 @@
       {
         "name": "map_params",
         "complexity": 17
-      },
-      {
-        "name": "words_for",
-        "complexity": 20
       }
     ]
   },

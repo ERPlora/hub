@@ -13,9 +13,9 @@ import { computed, onMounted, ref, shallowRef } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
 import { wording } from '../lib/refusal';
-import { choiceLabel } from '../lib/choices';
+import { choiceLabel, yesNoLabel } from '../lib/choices';
 import { cleanTrigger, type FlowDocument } from '../lib/document';
-import { actionLabel, describeClause, describeDuration, describeStep, eventLabel, fieldLabel, quoted } from '../lib/phrasing';
+import { actionLabel, describeClause, describeDuration, describeStep, eventLabel, fieldLabel, type FlowWords, quoted } from '../lib/phrasing';
 import type { CatalogOut } from '../operations/catalog';
 import type { PinnedOut, TestOut, TestStepOut } from '../operations/dry_run';
 
@@ -42,6 +42,12 @@ async function run(): Promise<void> {
 }
 
 onMounted(run);
+
+/** What its lines are said with: the `input.*` of a condition are the data of the event the automation starts on. */
+const words = computed<FlowWords>(() => {
+  const trigger = props.document.trigger;
+  return { steps: props.document.steps, catalog: props.catalog, p: phrasing.value, event: trigger.kind === 'event' ? trigger.event : undefined };
+});
 
 /** Until the catalog is in, what it would do is not said: a value of a closed list would show as the action keeps it. */
 const waiting = computed(() => (loading.value && !result.value) || (!!result.value && !props.catalog));
@@ -77,7 +83,7 @@ function shownParams(step: TestStepOut): Record<string, unknown> {
 
 function outcome(step: TestStepOut): string {
   const own = stepOf(step.id);
-  const action = own?.kind === 'http' ? describeStep(own, props.document.steps, props.catalog, phrasing.value) : step.operation ? actionLabel(step.operation, props.catalog, phrasing.value) : '';
+  const action = own?.kind === 'http' ? describeStep(own, words.value) : step.operation ? actionLabel(step.operation, props.catalog, phrasing.value) : '';
   if (step.outcome === 'would_call') return phrasing.value.t('flow.test.outcomes.would_call', { host: String(step.params.host ?? '') });
   if (step.outcome === 'would_ask_assistant') return phrasing.value.t('flow.test.outcomes.would_ask_assistant', { prompt: String(step.params.prompt ?? '') });
   if (step.outcome === 'would_ask') {
@@ -92,8 +98,10 @@ function shown(value: unknown): string {
   return typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value);
 }
 
-/** A value it would send in words: one of a closed list by its name («High», never «high»), the rest as it is. */
+/** A value it would send in words: a yes or a no as Yes or No, one of a closed list by its name («High», never «high»),
+ *  the rest as it is. */
 function said(step: TestStepOut, field: string, value: unknown): string {
+  if (typeof value === 'boolean') return yesNoLabel(value, phrasing.value);
   const choices = props.catalog?.actions.find((action) => action.name === step.operation)?.fields.find((candidate) => candidate.name === field)?.choices ?? [];
   return choices.includes(String(value)) ? choiceLabel({ action: step.operation, field }, String(value), phrasing.value) : shown(value);
 }
@@ -101,7 +109,7 @@ function said(step: TestStepOut, field: string, value: unknown): string {
 /** What a step does («Create a task»), or its kind if the automation no longer has it: never its id. */
 function stepTitle(step: TestStepOut): string {
   const own = stepOf(step.id);
-  return own ? describeStep(own, props.document.steps, props.catalog, phrasing.value) : phrasing.value.t(`flow.steps.add.${step.kind}`);
+  return own ? describeStep(own, words.value) : phrasing.value.t(`flow.steps.add.${step.kind}`);
 }
 
 const names = (step: TestStepOut, fields: readonly string[]): string => fields.map((field) => fieldLabel(field, phrasing.value, step.operation)).join(', ');
@@ -161,7 +169,7 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
         data-testid="flow-test-notstart"
       >
         {{ $t('flow.test.notStart') }}
-        {{ result.trigger_failed.map((clause) => describeClause(clause, document.steps, catalog, phrasing)).join('; ') }}
+        {{ result.trigger_failed.map((clause) => describeClause(clause, words)).join('; ') }}
       </InlineFeedback>
       <div
         v-for="step in result.steps"
@@ -221,7 +229,7 @@ function unusedTools(step: TestStepOut): { tool: string; text: string }[] {
             v-for="(clause, index) in step.failed"
             :key="index"
           >
-            {{ describeClause(clause, document.steps, catalog, phrasing) }}
+            {{ describeClause(clause, words) }}
           </li>
         </ul>
       </div>

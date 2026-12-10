@@ -52,7 +52,7 @@ function sentAt(order: PublicOrderOut): string {
       :data-status="order.status"
     >
       <ion-label class="ion-text-wrap">
-        <h3>{{ orderSummary(order.lines) }}</h3>
+        <h3>{{ orderSummary(order.lines, locale) }}</h3>
         <p v-if="order.channel === 'delivery'">
           {{ deliveredAt(order) }}
         </p>

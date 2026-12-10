@@ -106,8 +106,9 @@
     overflow: auto;
   }
 
+  /* The assistant's answer takes the whole column, as in its panel, so a table in it has room; the person's own words
+     sit to the side. */
   .notebook__bubble {
-    max-width: 92%;
     margin: 0;
     padding: 0.5rem 0.75rem;
     border-radius: var(--ep-radius-md);
@@ -116,6 +117,7 @@
   }
 
   .notebook__bubble.is-user {
+    max-width: 92%;
     align-self: flex-end;
     color: var(--ion-color-primary-contrast);
     background: var(--ion-color-primary);

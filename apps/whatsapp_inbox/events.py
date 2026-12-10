@@ -12,6 +12,7 @@ delivered event to ``react``; the operations are idempotent, so a repeated deliv
 
 from typing import Any
 
+from django.db.models import TextChoices
 from live.context import Scope, system_context
 from live.operations import get
 
@@ -65,6 +66,21 @@ ALL = [
 AWAITING_REPLY_EVENTS = [MESSAGE_RECEIVED, MESSAGE_SENT, STATUS_CHANGED, FLAGGED, ERASED]
 #: What may leave a customer waiting anew (the device's notices): a message of hers, or a conversation opened again.
 NOTICE_EVENTS = [MESSAGE_RECEIVED, STATUS_CHANGED]
+
+
+
+def choices() -> dict[str, dict[str, type[TextChoices]]]:
+    """The data of this app's events that only take the values of a list, by event, each with the list that gives its
+    values their words: Automations offers them by name in «Only when…» (FLOW-F10)."""
+    # Imported here: apps.py reads this module while Django is still loading the apps, before a model can exist.
+    from apps.whatsapp_inbox.models.conversations import Conversation, Message
+
+    return {
+        MESSAGE_RECEIVED: {"direction": Message.Direction, "source": Message.Source},
+        MESSAGE_STATUS_CHANGED: {"status": Message.Status},
+        STATUS_CHANGED: {"status": Conversation.Status},
+    }
+
 
 # The Customers app's events (its WORKBOOK fixes their payload: ``{"id"}``, merged adds ``absorbed_id``).
 CUSTOMER_CREATED = "customer.customer.created"

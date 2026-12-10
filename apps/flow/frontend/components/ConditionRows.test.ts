@@ -2,9 +2,17 @@
 // Value —, every one must hold. The data are chosen from what the automation has; «present» asks
 // yes or no; «one of» takes values separated by commas; a number typed is sent as one.
 import { describe, expect, it } from 'vitest';
+import { computed } from 'vue';
 
-import { click, ionValue, mountFlow } from '../__tests__/mount-flow';
+import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from '../__tests__/internal-codes';
+import { click, ionValue, mountFlow, saleCharged, whatsappReceived } from '../__tests__/mount-flow';
+import { TRIGGER_EVENT } from '../composables/useTriggerEvent';
+import type { CatalogOut } from '../operations/catalog';
 import ConditionRows from './ConditionRows.vue';
+
+/** The WhatsApp inbox lists the values of a message's direction and source, said in the reader's language. */
+const LISTED = { off_apps: [], actions: [], events: [whatsappReceived('es')] } as CatalogOut;
+const RECEIVED = whatsappReceived().name;
 
 const CHOICES = [
   { path: 'input.total', group: 'input', example: 12500 },
@@ -121,6 +129,91 @@ describe('ConditionRows', () => {
     await ionValue(sampled.find('cond-path-0').element, 'input.by_customer');
     expect(sampled.find('cond-value-0').element.tagName).toBe('ION-SELECT');
     expect((sampled.wrapper.emitted('update:modelValue') ?? []).map(([emitted]) => emitted).at(-1)).toEqual({ 'input.by_customer': { eq: true } });
+  });
+
+  // hub#3348 (FLOW-F10): «WhatsApp → booked appointment» comes with «Direction · equal to · inbound» and «Source · equal
+  // to · live», set by the WhatsApp inbox: a datum whose event's app lists its values is chosen from them by their words,
+  // one or several, never typed nor shown as the app keeps it.
+  it('a datum whose event lists its values is chosen from them, by their words', async () => {
+    const lockedBy = { app: 'Bandeja de WhatsApp', paths: ['input.direction', 'input.source'] };
+    const m = await mountFlow(ConditionRows, {
+      locale: 'es',
+      provide: { [TRIGGER_EVENT as symbol]: computed(() => RECEIVED) },
+      props: { modelValue: { 'input.direction': { eq: 'inbound' }, 'input.source': { eq: 'live' } }, choices: [], steps: [], catalog: LISTED, testid: 'cond', lockedBy },
+    });
+    const emitted = () => (m.wrapper.emitted('update:modelValue') ?? []).map(([value]) => value);
+    const direction = m.find('cond-value-0');
+    expect(direction.element.tagName).toBe('ION-SELECT');
+    expect((direction.element as unknown as { value: string }).value).toBe('inbound');
+    expect(direction.findAll('ion-select-option').map((option) => option.text())).toEqual(['Del cliente', 'Del negocio']);
+    const held = m.wrapper.findAll('ion-input').map((field) => String((field.element as unknown as { value: unknown }).value ?? ''));
+    expect(internalCodesInValues(held, catalogNames(LISTED))).toEqual([]);
+    expect(internalCodesIn(screenText(m.wrapper), catalogNames(LISTED))).toEqual([]);
+    await ionValue(direction.element, 'outbound');
+    expect(emitted().at(-1)).toEqual({ 'input.direction': { eq: 'outbound' }, 'input.source': { eq: 'live' } });
+    await ionValue(m.find('cond-op-1').element, 'in');
+    const source = m.find('cond-value-1');
+    expect([source.element.tagName, (source.element as unknown as { multiple: boolean }).multiple]).toEqual(['ION-SELECT', true]);
+    expect(m.wrapper.find('[data-testid="cond-hint-1"]').exists()).toBe(false);
+    await ionValue(source.element, ['live', 'history']);
+    expect(emitted().at(-1)).toEqual({ 'input.direction': { eq: 'outbound' }, 'input.source': { in: ['live', 'history'] } });
+  });
+
+  describe('a value saved that is not on its list', () => {
+    const CHARGED = { off_apps: [], actions: [], events: [saleCharged('es')] } as CatalogOut;
+    type Value = string | string[];
+
+    /** A condition on the payment method of a charged sale, which keeps «Card» for the «Tarjeta» of its screens. */
+    async function paidWith(comparison: Record<string, unknown>) {
+      const m = await mountFlow(ConditionRows, {
+        locale: 'es',
+        provide: { [TRIGGER_EVENT as symbol]: computed(() => 'sale.sale.completed') },
+        props: { modelValue: { 'input.payment_method_name': comparison }, choices: [], steps: [], catalog: CHARGED, testid: 'cond' },
+      });
+      const value = () => m.find('cond-value-0');
+      return {
+        chosen: () => (value().element as unknown as { value: Value }).value,
+        offered: () => value().findAll('ion-select-option').map((option) => [(option.element as unknown as { value: string }).value, option.text()]),
+        choose: (next: Value) => ionValue(value().element, next),
+        emitted: () => (m.wrapper.emitted('update:modelValue') ?? []).map(([now]) => now),
+      };
+    }
+    const LIST = [['Cash', 'Efectivo'], ['Card', 'Tarjeta']];
+    const TYPED = ['Tarjeta', 'Tarjeta (no está en la lista)'];
+
+    it.each(['eq', 'neq'])('«%s»: is still seen in its row, marked apart from the one on the list, and goes once another is chosen', async (op) => {
+      const s = await paidWith({ [op]: 'Tarjeta' });
+      expect(s.chosen()).toBe('Tarjeta');
+      expect(s.offered()).toEqual([...LIST, TYPED]);
+      // Nothing changes by itself.
+      expect(s.emitted()).toEqual([]);
+      await s.choose('Card');
+      expect(s.emitted()).toEqual([{ 'input.payment_method_name': { [op]: 'Card' } }]);
+      expect(s.offered()).toEqual(LIST);
+    });
+
+    it('«one of»: is not lost when another is added, and goes once it is taken off', async () => {
+      const s = await paidWith({ in: ['Cash', 'Tarjeta', 'Visa'] });
+      expect(s.chosen()).toEqual(['Cash', 'Tarjeta', 'Visa']);
+      expect(s.offered()).toEqual([...LIST, TYPED, ['Visa', 'Visa (no está en la lista)']]);
+      await s.choose(['Cash', 'Tarjeta', 'Visa', 'Card']);
+      expect(s.emitted().at(-1)).toEqual({ 'input.payment_method_name': { in: ['Cash', 'Tarjeta', 'Visa', 'Card'] } });
+      expect(s.offered()).toEqual([...LIST, TYPED, ['Visa', 'Visa (no está en la lista)']]);
+      await s.choose(['Cash', 'Card', 'Visa']);
+      expect(s.offered()).toEqual([...LIST, ['Visa', 'Visa (no está en la lista)']]);
+    });
+
+    it('a row without a value yet offers the list alone', async () => {
+      expect((await paidWith({ eq: '' })).offered()).toEqual(LIST);
+    });
+  });
+
+  it('another event lists nothing for the same datum: its value is typed', async () => {
+    const m = await mountFlow(ConditionRows, {
+      provide: { [TRIGGER_EVENT as symbol]: computed(() => 'sale.sale.completed') },
+      props: { modelValue: { 'input.direction': { eq: 'north' } }, choices: [], steps: [], catalog: LISTED, testid: 'cond' },
+    });
+    expect(m.find('cond-value-0').element.tagName).toBe('ION-INPUT');
   });
 });
 

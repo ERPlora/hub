@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { StatCard, type StatCardTone, type StatCardTrend } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
+import { useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 
@@ -9,6 +10,7 @@ import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/mon
 import { ALL_DATES, type ExpensePeriodSelection } from '../lib/expensePeriod';
 import { EXPENSES_TONE, NO_DATA, REVIEW_QUEUE } from '../lib/report';
 import type { Balance } from '../operations/expense';
+import BankChargesCard from './BankChargesCard.vue';
 
 const props = defineProps<{ period: ExpensePeriodSelection; balance?: Balance; loading: boolean; failed: boolean; restricted?: boolean }>();
 const emit = defineEmits<{ retry: [] }>();
@@ -29,6 +31,8 @@ interface Card {
 const LIST = '/expense/expenses';
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
+const session = useSession();
+const seesBank = computed(() => session.can('expense.view_bank'));
 const review = useLive('expense.expense.list', REVIEW_QUEUE);
 const noData = useLive('expense.expense.list', NO_DATA);
 const queues = { review, noData };
@@ -81,7 +85,12 @@ const vatCards = computed<Card[]>(() => {
   ];
 });
 
-const second = computed(() => (props.restricted ? queueCards.value : [...queueCards.value, ...vatCards.value]));
+/** The quieter row: the queues, the bank's charges without invoice for whoever sees the bank, and the VAT. */
+const second = computed<(Card | 'bank')[]>(() => [
+  ...queueCards.value,
+  ...(seesBank.value ? ['bank' as const] : []),
+  ...(props.restricted ? [] : vatCards.value),
+]);
 
 function count(value: number | undefined): string | null {
   return value === undefined ? null : String(value);
@@ -129,23 +138,32 @@ function retry(card: Card): void {
   </div>
   <div
     class="expense-report-figures__second"
-    :class="{ 'expense-report-figures__second--alone': restricted }"
+    :class="{ 'expense-report-figures__second--alone': restricted, 'expense-report-figures__second--bank': seesBank }"
   >
-    <StatCard
+    <template
       v-for="card in second"
-      :key="card.testid"
-      :class="card.source === 'balance' ? 'expense-report-figures__vat' : 'expense-report-figures__queue'"
-      :label="card.label"
-      :icon="card.icon"
-      :tone="card.tone"
-      :value="card.value"
-      :note="card.note"
-      :to="card.to"
-      :loading="isLoading(card)"
-      :error="hasFailed(card)"
-      :testid="card.testid"
-      @retry="retry(card)"
-    />
+      :key="card === 'bank' ? card : card.testid"
+    >
+      <BankChargesCard
+        v-if="card === 'bank'"
+        class="expense-report-figures__queue"
+        :period="period"
+      />
+      <StatCard
+        v-else
+        :class="card.source === 'balance' ? 'expense-report-figures__vat' : 'expense-report-figures__queue'"
+        :label="card.label"
+        :icon="card.icon"
+        :tone="card.tone"
+        :value="card.value"
+        :note="card.note"
+        :to="card.to"
+        :loading="isLoading(card)"
+        :error="hasFailed(card)"
+        :testid="card.testid"
+        @retry="retry(card)"
+      />
+    </template>
   </div>
 </template>
 
@@ -158,9 +176,15 @@ function retry(card: Card): void {
   gap: 0.875rem;
   margin-top: 0.875rem;
 }
+.expense-report-figures__second--bank {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
 .expense-report-figures__second--alone {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 0;
+}
+.expense-report-figures__second--alone.expense-report-figures__second--bank {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 @media (max-width: 1099px) {
   .expense-report-figures__second:not(.expense-report-figures__second--alone) {
@@ -169,7 +193,8 @@ function retry(card: Card): void {
   .expense-report-figures__second:not(.expense-report-figures__second--alone) > .expense-report-figures__queue {
     grid-column: span 3;
   }
-  .expense-report-figures__second:not(.expense-report-figures__second--alone) > .expense-report-figures__vat {
+  .expense-report-figures__second:not(.expense-report-figures__second--alone) > .expense-report-figures__vat,
+  .expense-report-figures__second--bank:not(.expense-report-figures__second--alone) > .expense-report-figures__queue {
     grid-column: span 2;
   }
 }
@@ -184,8 +209,12 @@ function retry(card: Card): void {
   .expense-report-figures__second:not(.expense-report-figures__second--alone) > .expense-report-figures__vat {
     grid-column: span 1;
   }
-  .expense-report-figures__second:not(.expense-report-figures__second--alone) > .expense-report-figures__vat:last-child {
+  .expense-report-figures__second:not(.expense-report-figures__second--alone, .expense-report-figures__second--bank) > .expense-report-figures__vat:last-child,
+  .expense-report-figures__second--alone.expense-report-figures__second--bank > :last-child {
     grid-column: 1 / -1;
+  }
+  .expense-report-figures__second--alone.expense-report-figures__second--bank {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>

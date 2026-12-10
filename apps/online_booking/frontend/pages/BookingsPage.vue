@@ -232,6 +232,7 @@ async function confirmDelete(): Promise<void> {
       :search-placeholder="$t(session.can('base.view_customer_contact') ? 'online_booking.bookings.search' : 'online_booking.bookings.searchWithoutContact')"
       :labels="{ loadError: $t('online_booking.bookings.loadError'), retry: $t('online_booking.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

@@ -391,6 +391,26 @@ test('EXPENSE-F04/F10: a document with no invoice data says so, is marked in the
   }
 });
 
+test('EXPENSE-F03: a document in another currency says so and asks for its amounts in euros', async ({ browser }) => {
+  test.setTimeout(180_000);
+  const { context, page } = await signedInSpanish(browser, { width: 1280, height: 1000 }, '/expense/expenses');
+  context.setDefaultTimeout(30_000);
+  try {
+    await uploadDocument(page, context, 'hosting-invoice-usd.pdf');
+    // What a reading leaves for a document in dollars: its currency kept and no amount written.
+    psql("update expense_expense set status = 'to_review', reading_failure = '', supplier_name = 'Cloud Hosting LLC', document_currency = 'USD' where file_name = 'hosting-invoice-usd.pdf'");
+    const id = psql("select id from expense_expense where file_name = 'hosting-invoice-usd.pdf'");
+    await page.goto(`/expense/expenses/${id}`);
+    const notice = shown(page).getByTestId('expense-document-currency');
+    await expect(notice).toContainText('Este documento está en USD');
+    await expect(notice).toContainText('Escribe sus importes en EUR: los que te cobró el banco.');
+    await documentReady(page);
+    await snapAtSizes(page, 'expense-document-currency');
+  } finally {
+    await context.close();
+  }
+});
+
 /** The screen at the three sizes in `scheme`, each capture once its content is in and nothing on it is still loading. */
 async function snapLoadedAtSizes(page: Page, name: string, ready: Locator, scheme: 'light' | 'dark' = 'light'): Promise<void> {
   const original = page.viewportSize();
@@ -413,7 +433,7 @@ test('EXPENSE-F10: Expenses opens on its dashboard and its screens are the tab b
     await shown(page).getByTestId('home-my-app').filter({ hasText: 'Gastos' }).click();
     await expect(page).toHaveURL(/\/expense\/dashboard$/);
     const tabs = shown(page).locator('.section-tabbar ion-segment-button');
-    await expect(tabs).toHaveText(['Panel', 'Gastos', 'Proveedores']);
+    await expect(tabs).toHaveText(['Panel', 'Gastos', 'Proveedores', 'Extractos', 'Ajustes']);
     await expect(shown(page).getByTestId('tab-dashboard')).toHaveClass(/segment-button-checked/);
     const month = shown(page).getByTestId('expense-balance-expenses').and(shown(page).locator('[data-state="ready"]'));
     await snapLoadedAtSizes(page, 'expense-tabs-dashboard', month);
@@ -424,6 +444,8 @@ test('EXPENSE-F10: Expenses opens on its dashboard and its screens are the tab b
     const screens = [
       ['expenses', shown(page).locator('.data-table').getByText('Iberdrola Clientes').first()],
       ['suppliers', shown(page).getByTestId('expense-suppliers').getByText('Iberdrola Clientes').first()],
+      ['bank', shown(page).getByTestId('expense-bank-charges').getByText('Todavía no has subido ningún extracto')],
+      ['settings', shown(page).getByTestId('expense-settings')],
     ] as const;
     for (const [tab, ready] of screens) {
       await shown(page).getByTestId(`tab-${tab}`).click();
