@@ -523,7 +523,8 @@ también lo que deja un paso: a quién se envió un correo es «Para», como en 
 «Orden», y no un «Pedido» de Ventas.
 Sale: los pasos, al **Guardar**. Cada acción o consulta que se nombra pasa a pedir su permiso (FLOW-F12).
 Si falla: el servidor rechaza al guardar una acción o una consulta que no existe en el negocio, un dato
-de un paso que no va antes, una condición vacía o una espera fuera de rango, junto al paso. Si «¿Qué dato?» se
+de un paso que no va antes, una condición vacía o una espera fuera de rango, junto al paso; la espera, debajo de
+«Cuánto» («Una espera va de un minuto a 30 días.»), que sigue diciendo lo escrito y en su unidad. Si «¿Qué dato?» se
 abre antes de que lleguen las acciones de las apps (nada más entrar en el editor), dice «Cargando…» y, en cuanto
 llegan, enseña los datos de los pasos anteriores sin cerrarla; nunca «Todavía no hay datos que insertar aquí» con un
 paso delante. Si no se pueden leer, lo dice dentro, en rojo, con **Reintentar**. Si una ejecución llega a
@@ -933,7 +934,8 @@ con el motivo y qué hacer, y se puede reanudar o seguir con «Si falla, sigue»
 privada no se reanuda: hay que cambiar el paso y ejecutarla de nuevo. Mientras el servidor no pueda guardar
 secretos, una llamada que no usa ninguno se guarda, se prueba y sale igual; la que usa uno se
 para antes de llamar («Este servidor no puede usar secretos…»). No sigue
-redirecciones. Una ejecución cuya automatización se borra mientras llama se cancela.
+redirecciones. Una ejecución cuya automatización se borra mientras llama se cancela. Unos **Segundos de espera**
+fuera de 1 a 30 no se guardan: el motivo sale debajo del campo, que sigue diciendo lo escrito.
 Implicados: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F26
 
 ### FLOW-F28 Preguntar antes a alguien
@@ -960,8 +962,8 @@ respuesta hasta el …». Cambiar después la automatización no cambia una preg
 no abre la puerta a lo que necesita a una persona delante: los pasos de después siguen sin poder anular,
 devolver ni borrar. Para anular una reserva o una cita cuando alguien dice que sí, pídeselo al asistente con «Que me
 lo pregunte» (FLOW-F37, F38).
-Si falla: una pregunta vacía, o una espera de menos de una hora o de más de 30 días, no se guarda; una
-pregunta que nombra un secreto tampoco.
+Si falla: una pregunta vacía, o una espera de menos de una hora o de más de 30 días, no se guarda, con el
+motivo en rojo debajo de su campo, que sigue diciendo lo escrito; una pregunta que nombra un secreto tampoco.
 Implicados: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38
 
 ### FLOW-F29 Contestar lo que pregunta una automatización
@@ -1234,7 +1236,8 @@ Sale: el paso. Los pasos de después pueden insertar «Texto», lo que ha contes
 respuesta, «Aprobada», «Nota» y «Contestada por». **Probar** dice «Se lo pediría al asistente: …» con el encargo
 rellenado, sin pedírselo, y cada dato fijo con el valor que tendría, o qué no se usaría por quedar vacío
 (FLOW-F13). Cada consulta o acción que nombra pasa a pedir su permiso.
-Si falla: un encargo vacío, más de 10 vueltas, o un encargo con un secreto no se guardan; tampoco algo que el
+Si falla: un encargo vacío, unas vueltas fuera de 1 a 10 (con el motivo debajo de **Vueltas como mucho**, que sigue
+diciendo lo escrito) o un encargo con un secreto no se guardan; tampoco algo que el
 negocio no tiene, que necesita a una persona delante o que el asistente no puede usar («El asistente no puede
 usar «…».»), junto a **Qué puede usar**. Con «Anular una reserva» o «Anular una cita» puesta y «Que lo haga por su
 cuenta», tampoco:

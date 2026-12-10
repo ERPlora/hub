@@ -60,6 +60,19 @@ describe('StepNode', () => {
     ]);
   });
 
+  it('a wait keeps the amount as typed and its unit: below a minute the server refuses it next to the field (hub#3442)', async () => {
+    const s = await setup({ id: 's1', kind: 'delay', seconds: 3600 });
+    await ionValue(s.find('flow-step-amount-s1').element, '0', 'ionInput');
+    const zero = s.emitted().at(-1) as Step;
+    expect(zero).toEqual({ id: 's1', kind: 'delay', seconds: 0 });
+    await s.wrapper.setProps({ step: zero, steps: [zero] });
+    expect((s.find('flow-step-amount-s1').element as unknown as { value: number }).value).toBe(0);
+    expect((s.find('flow-step-unit-s1').element as unknown as { value: string }).value).toBe('hours');
+    expect(s.find('flow-step-open-s1').text()).toBe('Wait 0 hours');
+    await ionValue(s.find('flow-step-amount-s1').element, '2', 'ionInput');
+    expect(s.emitted().at(-1)).toEqual({ id: 's1', kind: 'delay', seconds: 7200 });
+  });
+
   it('«Only continue if…» is a chip with its comparisons', async () => {
     const s = await setup({ id: 's1', kind: 'condition', when: { 'input.total': { gt: 1 } } });
     expect(s.find('flow-step-open-s1').text()).toBe('Only continue if Total greater than 1');
