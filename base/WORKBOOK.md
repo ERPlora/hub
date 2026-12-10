@@ -5407,11 +5407,11 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   desactivada y las automatizaciones que traen las apps, hub#3394). Lo que se cuenta antes de una escritura va en la
   misma respuesta que su llamada. Lo guarda `tests/test_guardrails_assistant.py` sobre todas las herramientas del Hub,
   sin excepciones (hub#1175 arregló las nueve que quedaban en Control horario, Automatizaciones, Personal y
-  Facturación), y sobre las instrucciones enteras de los turnos que añaden cada texto: una app desactivada (a quien la
-  puede activar, con otra app que comparte su nombre y a quien no puede), una acción que su rol no le deja, las
-  herramientas de la pantalla abierta, la lista de puesta en marcha y la última ronda. Lo citado («…», `código`,
-  nombres con punto), lo negado, preguntar cuál de varios y ofrecer sin nombrar herramienta (lo que la persona quizá
-  quiera después) no cuentan.
+  Facturación), y `tests/test_guardrails_assistant_turns.py` sobre las instrucciones enteras de los turnos que añaden
+  cada texto: una app desactivada (a quien la puede activar, con otra app que comparte su nombre y a quien no
+  puede), una acción que su rol no le deja, las herramientas de la pantalla abierta, la lista de puesta en marcha y
+  la última ronda. Lo citado («…», `código`, nombres con punto), lo negado, preguntar cuál de varios y ofrecer sin
+  nombrar herramienta (lo que la persona quizá quiera después) no cuentan.
 - Operaciones del asistente, todas con `base.view_home` y `ai=` «Not an assistant tool»: `base.assistant.turn`
   (command: corre las lecturas pendientes, para en la tarjeta de una escritura hasta su `decision`; una respuesta del
   modelo puede pedir varias herramientas y es una sola ronda (`rounds` de live): sus lecturas corren seguidas en la
