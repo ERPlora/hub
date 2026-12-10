@@ -94,11 +94,14 @@ ARG APP_RELEASED_AT=""
 ENV APP_VERSION=${APP_VERSION} \
     APP_RELEASED_AT=${APP_RELEASED_AT}
 # XDG_CACHE_HOME: Fontconfig's cache (WeasyPrint) in /tmp, the only writable place.
+# MALLOC_ARENA_MAX: Django serves each request in a thread of its own, and glibc gives threads that allocate at once an
+# arena each (eight per core) that keeps what they free; capped, they share two and reuse it (tests/test_process_memory.py).
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     DJANGO_SETTINGS_MODULE=config.settings \
-    XDG_CACHE_HOME=/tmp/.cache
+    XDG_CACHE_HOME=/tmp/.cache \
+    MALLOC_ARENA_MAX=2
 USER 10001
 EXPOSE 8000
 # The ALB idle timeout is 120 s; Twisted keeps idle connections far longer, so the ALB always
