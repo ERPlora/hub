@@ -969,7 +969,7 @@ If it fails: repeating it changes nothing; a notice without an id does not touch
 Involved: CUSTOMER-F16, CUSTOMER-F13, RESERVATION-F22
 
 ### TABLE-F32 Put or remove the customer of a table
-<!-- from WORKBOOK.md sha256:b526d5d71845 -->
+<!-- from WORKBOOK.md sha256:13e40a94e7b1 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
@@ -984,7 +984,8 @@ Steps:
    separate copy, it says it again at once, also on the floor plan and the room that are open.
 In: the card, from Customers.
 Out: the check ↔ customer link, which Customers keeps (announces: `customer.order.linked`).
-If it fails: the reason of Customers; the table is seated anyway.
+If it fails: the reason of Customers; the table is seated anyway. Through the assistant, a customer that does not
+exist or that matches several brings up no card: the assistant asks which one.
 Involved: CUSTOMER-F17, CUSTOMER-F19, CUSTOMER-F33, TABLE-F10
 
 ### TABLE-F33 See how much each table has run up
@@ -1037,7 +1038,7 @@ table is not marked until it is printed again; a failure on loading the plan sho
 Involved: TABLE-F09, TABLE-F15, TABLE-F17, TABLE-F18, TABLE-F20, TABLE-F33, SALE-F21
 
 ## Tables: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:8771976cb810 -->
+<!-- from WORKBOOK.md sha256:f7df419e107d -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the person's
 own session) and the API, with the same rules and the same permissions. Designed for voice: a table is
@@ -1052,8 +1053,14 @@ title; the customer by their card; the booking by the name it paints on the tabl
 when splitting by its name. What the person cannot see (the Sales check, without permission in Sales) does
 not show.
 
+A table, a check, a zone or a customer said in words is looked up as the action will look it up, and the card
+shows what it finds, in full: "Table: 4 (Terrace)" when "table 4 on the terrace" was said, "Customer: Ana
+García" when "Ana" was said. If what was said fits several or none, no card shows: the assistant hears which
+ones fit, or that none exists, and asks which one. The "yes" is only for what the card showed: if before
+confirming another one fits what was said better, nothing is touched and the new card shows.
+
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:b392b46df350 -->
+<!-- from WORKBOOK.md sha256:c6b20589890b -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1070,6 +1077,12 @@ not show.
 | The servers who have opened checks (for the filter) | view checks | F22 | `table.waiter.list` |
 | Whether the plan is set up (tables in use and zones), for "Choose table" of the till and the "Your tables" step of the Home | view tables | F02 | `table.floor.status` |
 | The room settings | view settings | F08 | `table.settings.get` |
+| The table said when seating, seating a parked check again or holding: what the assistant's card reads to name it and what it checks before showing it; it is not a tool of the assistant and has no route in the API | view tables | F10, F24, F30 | `table.table.find` |
+| The table a check moves to, the same | view tables | F15 | `table.session.destination` |
+| The table whose check another one joins, or that check by its id, the same | view tables | F16 | `table.session.merge_target` |
+| The zone of the new tables, the same | view zones | F02, F07 | `table.zone.find` |
+| The zone a table moves to, the same | view zones | F04 | `table.table.new_zone` |
+| The customer put on when seating, the same | view checks | F32 | `table.session.customer` |
 
 The zones, the tables, the checks, the servers, the status of the plan and the settings can be followed
 live.

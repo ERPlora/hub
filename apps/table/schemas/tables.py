@@ -15,7 +15,11 @@ from apps.table.models import (
     MIN_BOX,
 )
 from apps.table.schemas.fields import (
+    A_NEW_TABLES_ZONE_SAID,
+    A_NEW_ZONE_SAID,
     A_TABLE,
+    A_TABLE_SAID,
+    A_TABLE_ZONE_SAID,
     A_ZONE,
     MOVE_TO_ZONE,
     SAY_WHICH_TABLE,
@@ -58,11 +62,12 @@ class TableRefIn(In):
     table: Said | None = Field(
         None,
         description="The table's number (or its name), when its id is not known, e.g. «4».",
-        json_schema_extra={"name_of": "id"},
+        json_schema_extra={"name_of": "id", **A_TABLE_SAID},
     )
     zone: Said | None = Field(
         None,
         description="The name of the table's zone, when the same number is in several zones.",
+        json_schema_extra=A_TABLE_ZONE_SAID,
     )
 
     @model_validator(mode="after")
@@ -108,7 +113,9 @@ class TableListIn(PageIn):
 class TableIn(In):
     zone_id: UUID | None = Field(None, description="The zone it goes in.", json_schema_extra=A_ZONE)
     zone: Said | None = Field(
-        None, description="The name of the zone it goes in, when its id is not known."
+        None,
+        description="The name of the zone it goes in, when its id is not known.",
+        json_schema_extra=A_NEW_TABLES_ZONE_SAID,
     )
     number: Number | None = Field(
         None,
@@ -134,7 +141,9 @@ class TableIn(In):
 class TableBulkIn(In):
     zone_id: UUID | None = Field(None, description="The zone they go in.", json_schema_extra=A_ZONE)
     zone: Said | None = Field(
-        None, description="The name of the zone they go in, when its id is not known."
+        None,
+        description="The name of the zone they go in, when its id is not known.",
+        json_schema_extra=A_NEW_TABLES_ZONE_SAID,
     )
     count: int = Field(
         ge=1, le=MAX_BULK, description=f"How many tables (1 to {MAX_BULK})."
@@ -171,7 +180,7 @@ class TablePatchIn(TableRefIn):
         None, title=MOVE_TO_ZONE, description="The zone it moves to.", json_schema_extra=A_ZONE
     )
     move_to_zone: Said | None = Field(
-        None, title=MOVE_TO_ZONE, description="The name of the zone it moves to."
+        None, title=MOVE_TO_ZONE, description="The name of the zone it moves to.", json_schema_extra=A_NEW_ZONE_SAID
     )
     blocked: bool | None = Field(
         None,
