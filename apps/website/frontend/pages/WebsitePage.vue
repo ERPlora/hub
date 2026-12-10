@@ -846,7 +846,9 @@ function setHoursShown(shown: boolean): void {
   font-size: 1rem;
   font-weight: 600;
 }
+/* Equal columns, none narrower than its word: in a third of a phone «Automático» does not fit. */
 .we-mode {
+  grid-auto-columns: minmax(min-content, 1fr);
   margin-block: 4px 8px;
 }
 .we-note {

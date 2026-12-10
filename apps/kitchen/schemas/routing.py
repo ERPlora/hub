@@ -10,6 +10,7 @@ from apps.kitchen.schemas.fields import (
     A_CATEGORY,
     A_PRODUCT,
     A_STATION,
+    A_STATION_SAID,
     SAY_PRODUCT_OR_CATEGORY,
     In,
     Page,
@@ -64,7 +65,7 @@ class _Target(In):
 
 class RoutingSetIn(_StationNamed, _Target):
     station_id: UUID | None = Field(None, description="The station it goes to.", json_schema_extra=A_STATION)
-    station: Said | None = Field(None, description="The station by its name.")
+    station: Said | None = Field(None, description="The station by its name.", json_schema_extra=A_STATION_SAID)
 
 
 class RoutingClearIn(_Target):

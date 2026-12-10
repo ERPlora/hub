@@ -113,7 +113,8 @@ fila. La que completo desde su fila se queda en su sitio, como hecha y sin accio
 cambio de pestaña.
 
 #### Tarea (hoja)
-Se abre sobre la lista con: **TSK-AAAAMMDD-NNNN — Título**, su estado y su prioridad; la descripción;
+Se abre sobre la lista con: **TSK-AAAAMMDD-NNNN — Título**, entero en las líneas que necesite; su estado y su
+prioridad; la descripción;
 **Vence**, **Completada**, **Asignada a** («Sin asignar»), **Proyecto**, **Creada** y **Creada por**.
 
 - **Estado**: selector con Por hacer, En curso, Bloqueada, Hecha y Cancelada; **Completar**.

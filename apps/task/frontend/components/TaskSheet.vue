@@ -191,7 +191,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
           </ion-button>
         </ion-buttons>
         <ion-title data-testid="task-sheet-title">
-          {{ task ? `${task.number} — ${task.title}` : t('task.loading') }}
+          <span>{{ task ? `${task.number} — ${task.title}` : t('task.loading') }}</span>
         </ion-title>
         <ion-buttons slot="end">
           <ion-button

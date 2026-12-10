@@ -281,7 +281,8 @@ Pasos:
    decides tú» y «Lo que te va a pedir permiso para hacer», cada permiso con su explicación.
 2. Si ya hay una automatización encendida que arranca con el mismo aviso, avisa: «Ojo: «…» ya se
    dispara con lo mismo.»
-3. Pulsa **Usar esta** («Se crea en pausa. No pasa nada hasta que la enciendas.»).
+3. Pulsa **Usar esta** («Se crea en pausa. No pasa nada hasta que la enciendas.»). Mientras se crea y hasta
+   que se abre su editor, el botón espera con una rueda y otro toque no hace nada: un doble toque crea una.
 4. Se abre el editor de la nueva, en pausa, en la pestaña **Permisos**. Después, concede sus permisos,
    pruébala y enciéndela.
 5. Si ya hay una automatización creada con esa tarjeta, la tarjeta lleva su estado, «Activa», «En pausa»
@@ -487,7 +488,8 @@ Pasos:
    Lo que deja «Preguntar antes a
    alguien» o «Pedírselo al asistente» lleva delante el número y el tipo del paso («10. Pedírselo al asistente › Texto»),
    nunca su pregunta ni lo que se le pide, también en un «Solo sigue si…», en el «Solo si:» de un paso y en la tarjeta del
-   asistente. Un dato elegido se ve como una pastilla; el resto del valor es texto. En lo que lee una
+   asistente. Un dato elegido se ve como una pastilla; el resto del valor es texto, que se lee entero en las líneas
+   que necesite, sin entrar en el campo. En lo que lee una
    persona —la pregunta de «Preguntar antes a alguien» y el mensaje a un cliente— cada
    dato sale en palabras, en el idioma de quien guardó la automatización: un sí o un no como «Sí» o «No», un valor de
    una lista del aviso por su nombre («Factura», «Tarjeta»), una
