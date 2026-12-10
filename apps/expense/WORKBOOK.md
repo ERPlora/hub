@@ -165,6 +165,7 @@ descargan: cambiar el nombre, moverlos o borrarlos se hace desde el gasto.
 | Extractos vacío | Sin extractos, «Todavía no has subido ningún extracto», con subir; con extractos y ningún cargo sin factura, «No falta ninguna factura»; con búsqueda o filtro, «Sin resultados». |
 | Lectura no hecha | El motivo, a la vista en la revisión: los mensajes del asistente del mes están gastados, el documento no se pudo leer, es demasiado grande para leerlo o el asistente no contestó. El gasto queda «Por revisar» para rellenarlo a mano. |
 | Sin datos de factura | La lectura terminó sin fallo pero no leyó ningún dato: la revisión dice «No hemos encontrado datos de una factura en este documento.» y «Puedes rellenarlo a mano.». El gasto queda «Por revisar» y en la lista lleva la marca «Sin datos de factura». |
+| Otra moneda | El documento está en una moneda que no es la del negocio: la revisión dice «Este documento está en USD» (la suya) y «Escribe sus importes en EUR: los que te cobró el banco.» (la del negocio). La lectura deja vacíos sus importes y el gasto queda «Por revisar». |
 | App inactiva | «Esta app no está activa en este negocio». |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». En el Panel, quien no ve las cifras del negocio tiene «No tienes permiso para ver las cifras del negocio» y «El balance está oculto, no vale cero.» en lugar del periodo, las cifras, el gráfico y los desgloses, nunca ceros, y sigue viendo «Por revisar», «Sin datos de factura» y los últimos por revisar. |
 
@@ -255,9 +256,11 @@ Pasos:
 3. El Hub guarda lo leído como propuesta, calcula el total con las líneas de IVA, deja el gasto «Por
    revisar» y mira si puede ser un duplicado (EXPENSE-F05). La lista y la revisión abiertas se ponen al
    día solas. El total impreso es lo que se pagó: si el documento trae una sola línea de IVA que no cuadra con
-   él (una base leída con el IVA dentro), la base de esa línea es el total menos su IVA, más la retención. Un
-   documento que no dice que está pagado no cambia el pago: un gasto ya «Pagada» (subido desde un cargo del
-   banco, por ejemplo) lo sigue estando.
+   él (una base leída con el IVA dentro), la base de esa línea es el total menos su IVA, más la retención. Si el
+   documento está en otra moneda que la del negocio, el gasto guarda esa moneda y la lectura no escribe sus importes
+   (las líneas de IVA, la retención y el total), que la persona escribe en la moneda del negocio: no se convierte
+   nada. Un documento que no dice que está pagado no cambia el pago: un gasto ya «Pagada» (subido desde un cargo
+   del banco, por ejemplo) lo sigue estando.
 Entra: el documento guardado en EXPENSE-F01; un mensaje del asistente del plan.
 Sale: el gasto «Por revisar» con los datos propuestos; Gastos avisa (`expense.expense.read`). Un dato
 que la lectura no supo leer, o que no vale (una fecha que no existe, un tipo de IVA fuera de 0 a 100,
@@ -835,9 +838,10 @@ cifras del negocio (Facturación).
 - Modelos: `Supplier` (nombre y NIF; un NIF no vacío es único), `Expense` (tipo, estado `reading`,
   `to_review` o `confirmed`, el proveedor leído o escrito y su ficha al confirmar, número, fecha, total,
   retención, categoría, pago y vencimiento, el fichero con su clave, tipo, tamaño y SHA-256, el motivo de
-  una lectura no hecha, el plazo de la lectura `resume_at` y, al confirmar, `registry_year` y
-  `registry_number`), `ExpenseTaxLine` (base, tipo y cuota) y `RegistryCounter` (uno por año). Importes
-  en céntimos y claves UUIDv7.
+  una lectura no hecha, el plazo de la lectura `resume_at`, `document_currency` (la moneda del documento si no es
+  la del negocio, vacía si lo es) y, al confirmar, `registry_year` y `registry_number`), `ExpenseTaxLine` (base,
+  tipo y cuota) y `RegistryCounter` (uno por año). Importes en céntimos, siempre en la moneda del negocio, y
+  claves UUIDv7.
 - Ajustes: `Settings`, una fila como mucho (`singleton`); sin ella valen los de fábrica (sin envío, cada
   trimestre, sin avisos, 3 días). `sending_since` guarda desde cuándo envía con la periodicidad de ahora:
   se pone al activar el envío o al cambiar la periodicidad, y solo sale un periodo que termina después.
@@ -924,7 +928,8 @@ cifras del negocio (Facturación).
 ## Lo que NO hace, a propósito
 
 - Asientos y plan contable, el detalle línea a línea de cada factura, pedidos de compra, aprobaciones,
-  recibir gastos reenviando un correo, pagar al proveedor desde la app y otras monedas.
+  recibir gastos reenviando un correo, pagar al proveedor desde la app y convertir monedas: un documento en otra
+  moneda guarda la suya y sus importes van en la del negocio, los que escribe la persona.
 - Del banco: la conexión directa con el banco, los ingresos del extracto y su comparación con las facturas
   emitidas, la Norma 43 y el `.xls` antiguo, los pagos parciales, las reglas para los cargos que se repiten y varias
   cuentas por separado.

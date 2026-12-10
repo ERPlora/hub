@@ -34,6 +34,19 @@ describe('ExpenseNotices', () => {
     expect(notice.text()).toContain('Puedes rellenarlo a mano.');
   });
 
+  it('says the document is in another currency and asks for its amounts in the business currency', async () => {
+    const mounted = await mountExpense(ExpenseNotices, { locale: 'es', props: { expense: expenseDetail({ document_currency: 'USD' }) } });
+    await mounted.live();
+    const notice = mounted.wrapper.get('[data-testid="expense-document-currency"]');
+    expect(notice.text()).toContain('Este documento está en USD');
+    expect(notice.text()).toContain('Escribe sus importes en EUR: los que te cobró el banco.');
+  });
+
+  it('says nothing about the currency of a document in the business currency', async () => {
+    const mounted = await mountExpense(ExpenseNotices, { props: { expense: expenseDetail() } });
+    expect(mounted.wrapper.find('[data-testid="expense-document-currency"]').exists()).toBe(false);
+  });
+
   it('leaves that decision to the server: empty fields alone say nothing', async () => {
     const mounted = await mountExpense(ExpenseNotices, { props: { expense: expenseDetail({ ...NOTHING_READ, no_data: false }) } });
     expect(mounted.wrapper.find('[data-testid="expense-nothing-found"]').exists()).toBe(false);

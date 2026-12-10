@@ -358,9 +358,9 @@ They are created by themselves with your first sale: create or change one only i
 another format, or to continue the numbering you brought from another system. Only whoever keeps the series sees it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:6cbf41abde47 -->
-Menu **Invoicing → Series** (only with permission to keep the series). A table with "Code" (with its year: "FACT · 2026"), "Name", "Type", "Prefix", "Format" (empty reads
-`PREFIX-YYYY-NNNNNN`), "Current no.", "Active" and "Default"; search box "Search code, name…". On a tablet, the prefix
+<!-- from WORKBOOK.md sha256:8405e0341a3c -->
+Menu **Invoicing → Series** (only with permission to keep the series). A table with "Code" (with its year: "FACT · 2026"), "Name", "Type", "Prefix", "Format" (the first number
+it gives, as in the list when it is chosen: "FACT-2026-000001"), "Current no.", "Active" and "Default"; search box "Search code, name…". On a tablet, the prefix
 and the format show when the row is opened; on a phone, also what comes after the name. **+** opens
 "New numbering series"; "Edit" (or tapping the row) opens "Edit series {code}" (INVOICE-F12,
 INVOICE-F13). Without an issuer, the same bell's notice "You cannot issue invoices yet" as in **Invoices** says
@@ -865,7 +865,7 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:a9b3e179d4c9 -->
+<!-- from WORKBOOK.md sha256:c94d21d0c2cd -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -880,7 +880,8 @@ Steps:
    years or between series. "Other format" opens a field where it is written with the placeholders shown
    under it.
 3. Tap "Create series". The window closes and the series appears with "Current no." one less than the
-   next number.
+   next number and, in "Format", the first number it gives: the one the list said or, with "Other format", its own,
+   never its placeholders.
 In: what the person types.
 Out: the series; if it was marked default, the one that was default that year stops being so. For sales
 and refunds to use it, the code has to be TICKET, FACT or RECT; with another code, it is for the manual

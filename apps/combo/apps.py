@@ -32,6 +32,18 @@ class ComboConfig(LiveAppConfig):
     # the customer who scans its QR.
     public_media = ["combo/combos/"]
     default_auto_field = "django.db.models.BigAutoField"
+    # Why the till does not offer a choice, as the menu builder says it (``combo.choices.status`` of its locale).
+    choices = {
+        "status": (
+            ("offered", _("Offered")),
+            ("sold_out", _("Sold out")),
+            ("product_inactive", _("Deactivated in Inventory")),
+            ("product_sold_out", _("Sold out in Inventory")),
+            ("product_deleted", _("No longer in the catalogue")),
+            ("not_by_unit", _("Not sold by units in Inventory")),
+            ("untaxed", _("No VAT category to take away")),
+        )
+    }
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). An «opción» or an «elección» of a course
     # is a choice (combo.option), as of a modifier group (modifier.option). live still reads «ordena» and «orden» as
     # «ordenador»'s stem, so they also name a device.
