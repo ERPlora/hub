@@ -36,7 +36,7 @@ class CatalogIn(In):
 
 
 class EventChoiceOut(Schema):
-    value: str
+    value: str | int
     label: str
 
 

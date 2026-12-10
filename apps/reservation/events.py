@@ -79,9 +79,11 @@ ALL = [
 
 
 def choices() -> dict[str, dict[str, type[TextChoices]]]:
-    """The data of this app's events that only take the values of a list, by event, each with the list that gives its
-    values their words: Automations offers them by name in «Only when…» (FLOW-F10)."""
-    return {RESERVATION_STATUS_CHANGED: {"status": Reservation.Status, "previous_status": Reservation.Status}}
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    return {
+        RESERVATION_CREATED: {"status": Reservation.Status},
+        RESERVATION_STATUS_CHANGED: {"status": Reservation.Status, "previous_status": Reservation.Status},
+    }
 
 
 # Other apps' events (their WORKBOOKs fix the payloads).

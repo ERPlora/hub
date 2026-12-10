@@ -76,6 +76,60 @@
       "steps": [{ "id": "s1", "kind": "command", "operation": "task.task.create", "params": {} }],
       "said": "Ask: Close “1. Create a task › Number” with “Secret “API_KEY””?"
     },
+    {
+      "language": "es",
+      "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.to": { "exists": true } } },
+      "steps": [{ "id": "s1", "kind": "query", "operation": "email_inbox.message.get", "params": {} }],
+      "said": "1. Leer un correo › Para está presente: sí"
+    },
+    {
+      "language": "es",
+      "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.origin": { "exists": true }, "steps.s1.source": { "exists": true } } },
+      "steps": [{ "id": "s1", "kind": "command", "operation": "whatsapp_inbox.message.notify", "params": {} }],
+      "said": "1. Enviar un WhatsApp a un cliente › Quién lo escribió está presente: sí; 1. Enviar un WhatsApp a un cliente › Origen está presente: sí"
+    },
+    {
+      "language": "en",
+      "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.origin": { "exists": true } } },
+      "steps": [{ "id": "s1", "kind": "command", "operation": "whatsapp_inbox.message.notify", "params": {} }],
+      "said": "1. Send a WhatsApp to a customer › Who wrote it present: yes"
+    },
+    {
+      "language": "es",
+      "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.skipped": { "eq": false }, "steps.s1.failed": { "eq": true }, "steps.s1.error_code": { "exists": true } } },
+      "steps": [{ "id": "s1", "kind": "command", "operation": "task.task.create", "params": {}, "run_if": { "input.total": { "gt": 1 } }, "on_error": "continue" }],
+      "said": "1. Crear una tarea › Se saltó igual a no; 1. Crear una tarea › Falló igual a sí; 1. Crear una tarea › Código del fallo está presente: sí"
+    },
+    {
+      "language": "en",
+      "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.skipped": { "eq": false }, "steps.s1.failed": { "eq": true }, "steps.s1.error_code": { "exists": true } } },
+      "steps": [{ "id": "s1", "kind": "command", "operation": "task.task.create", "params": {}, "run_if": { "input.total": { "gt": 1 } }, "on_error": "continue" }],
+      "said": "1. Create a task › Skipped equal to no; 1. Create a task › Failed equal to yes; 1. Create a task › Failure code present: yes"
+    },
+    {
+      "language": "es",
+      "step": { "id": "s2", "kind": "condition", "when": { "steps.s1.skipped": { "exists": true } } },
+      "steps": [{ "id": "s1", "kind": "command", "operation": "staff.member.bulk_create", "params": {} }],
+      "said": "1. Dar de alta a varias personas del equipo › Saltados está presente: sí"
+    },
+    {
+      "language": "es",
+      "event": { "name": "whatsapp_inbox.message.received", "choices": { "direction": [{ "value": "inbound", "label": "Del cliente" }, { "value": "outbound", "label": "Del negocio" }] } },
+      "step": { "id": "s1", "kind": "condition", "when": { "input.direction": { "in": ["inbound", "outbound"] } } },
+      "said": "Dirección uno de Del cliente, Del negocio"
+    },
+    {
+      "language": "es",
+      "event": { "name": "sale.sale.completed", "choices": { "payment_method_name": [{ "value": "Cash", "label": "Efectivo" }, { "value": "Card", "label": "Tarjeta" }] } },
+      "step": { "id": "s1", "kind": "condition", "when": { "input.payment_method_name": { "eq": "Tarjeta", "neq": "Visa", "in": ["Card", "Tarjeta"], "contains": "Tarj" } } },
+      "said": "Nombre de la forma de pago igual a Tarjeta (no está en la lista); Nombre de la forma de pago distinto de Visa (no está en la lista); Nombre de la forma de pago uno de Tarjeta, Tarjeta (no está en la lista); Nombre de la forma de pago contiene Tarj"
+    },
+    {
+      "language": "en",
+      "event": { "name": "sale.sale.completed", "choices": { "payment_method_name": [{ "value": "Cash", "label": "Cash" }, { "value": "Card", "label": "Card" }] } },
+      "step": { "id": "s1", "kind": "condition", "when": { "input.payment_method_name": { "eq": "Visa", "neq": "", "in": ["Card", "input.total"] } } },
+      "said": "Payment method name equal to Visa (not in the list); Payment method name not equal to empty; Payment method name one of Card, Total"
+    },
     { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "Close {{steps.s9.id}}?" }, "said": "Ask: Close “Id”?" },
     { "language": "en", "step": { "id": "s5", "kind": "ask", "title": "" }, "said": "Ask someone first" },
     { "language": "en", "step": { "id": "s6", "kind": "assistant", "prompt": "input.customer_name" }, "said": "Ask the assistant: “Customer name”" },
