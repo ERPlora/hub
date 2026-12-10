@@ -12,14 +12,13 @@ from apps.appointment.schemas.agenda import DateRange
 from apps.appointment.schemas.fields import (
     A_BLOCK,
     A_MEMBER,
-    A_STAFF_SAID,
     D_START,
     END_BEFORE_START,
     T_BLOCK,
     In,
     Page,
     Reason,
-    Said,
+    StaffSaid,
     _text,
 )
 from apps.appointment.schemas.series import Frequency
@@ -58,7 +57,7 @@ class BlockedTimeCreateIn(In):
     staff_id: UUID | None = Field(
         None, description="Only this professional; empty = the whole business.", json_schema_extra=A_MEMBER
     )
-    staff: Said | None = Field(None, description="Only this professional, by name.", json_schema_extra=A_STAFF_SAID)
+    staff: StaffSaid = Field(None, description="Only this professional, by name.")
     reason: Reason = Field("", description="Why (optional).")
     repeat: BlockedTimeRepeatIn | None = Field(
         None, title=REPEATS, description="Its repetition: without it, the block is one."
@@ -88,7 +87,7 @@ class BlockedTimeUpdateIn(BlockedTimeRefIn):
     staff_id: UUID | None = Field(
         None, description="Only this professional; empty = the whole business.", json_schema_extra=A_MEMBER
     )
-    staff: Said | None = Field(None, description="Only this professional, by name.", json_schema_extra=A_STAFF_SAID)
+    staff: StaffSaid = Field(None, description="Only this professional, by name.")
     reason: Reason | None = Field(None, description="Why (optional).")
     scope: Literal["one", "following"] = Field(
         "one", title=SCOPE, description="One date only, or that one and all that follow it in its repetition."

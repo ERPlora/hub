@@ -10,7 +10,6 @@ from pydantic import ValidationInfo, field_validator, model_validator
 
 from apps.appointment.schemas.fields import (
     A_MEMBER,
-    A_STAFF_SAID,
     BOOK_EVEN_IF_IT_OVERLAPS,
     D_CONFIRM_OVERLAP,
     D_DURATION,
@@ -19,8 +18,8 @@ from apps.appointment.schemas.fields import (
     MAX_BATCH,
     Minutes,
     Note,
-    Said,
     Source,
+    StaffSaid,
 )
 from apps.appointment.schemas.references import SAY_WHICH_STAFF, CustomerOf, Services, _named
 
@@ -32,9 +31,7 @@ class AppointmentCreateIn(CustomerOf):
     staff_id: UUID | None = Field(
         None, description="The professional's id (a staff member).", json_schema_extra=A_MEMBER
     )
-    staff: Said | None = Field(
-        None, validate_default=True, description="The professional's name (e.g. Ana).", json_schema_extra=A_STAFF_SAID
-    )
+    staff: StaffSaid = Field(None, validate_default=True, description="The professional's name (e.g. Ana).")
     start: dt.datetime = Field(description=D_START)
     duration_minutes: Minutes | None = Field(None, description=D_DURATION)
     notes: Note = Field(
@@ -65,9 +62,7 @@ class AppointmentCreateIn(CustomerOf):
 class BulkCreateIn(CustomerOf):
     services: Services = Field(description=D_SERVICES)
     staff_id: UUID | None = Field(None, description="The professional's id.", json_schema_extra=A_MEMBER)
-    staff: Said | None = Field(
-        None, validate_default=True, description="The professional's name.", json_schema_extra=A_STAFF_SAID
-    )
+    staff: StaffSaid = Field(None, validate_default=True, description="The professional's name.")
     starts: list[dt.datetime] = Field(
         title=gettext_noop("Dates and times"),
         min_length=1,

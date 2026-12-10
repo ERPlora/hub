@@ -63,6 +63,8 @@ def _text(max_length: int, min_length: int = 0) -> type[str]:
 
 
 Said = _text(200, 1)
+#: A professional by their name, when their id is not known: the card reads them as the write will find them.
+StaffSaid = Annotated[Said | None, Field(json_schema_extra=A_STAFF_SAID)]
 Note = _text(2000)
 Reason = _text(500)
 Minutes = Annotated[int, Field(ge=1, le=MAX_MINUTES)]
