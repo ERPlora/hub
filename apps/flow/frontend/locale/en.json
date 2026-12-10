@@ -1297,6 +1297,7 @@
       "kitchen__station__get": "Read a kitchen station",
       "kitchen__station__list": "Look for kitchen stations",
       "kitchen__station__printers": "Read the printers a kitchen station can use",
+      "kitchen__station__scope": "Read the kitchen station of some dishes",
       "kitchen__station__update": "Change a kitchen station",
       "kitchen__ticket__all_day": "Read the dishes pending today",
       "kitchen__ticket__board": "Read the kitchen board",
