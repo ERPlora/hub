@@ -2,8 +2,9 @@
 
 Its dishes go in at Sales' prices followed by the «Delivery» line: the charge the customer saw, at the delivery tax
 category, with where it goes and the customer's phone in its note for whoever delivers it, and all of it goes to the
-kitchen. Whoever accepts needs no permission to sell at an open price: the charge is the zone's. Without an address
-there is nowhere to take it, and nothing is written. What it shares with a pickup order is in ``test_ahead_accept.py``.
+kitchen. Whoever accepts needs no permission to sell at an open price: the charge is the zone's, so neither is it an
+open-price sale of theirs on the record of approvals. Without an address there is nowhere to take it, and nothing is
+written. What it shares with a pickup order is in ``test_ahead_accept.py``.
 """
 
 import pytest
@@ -12,9 +13,11 @@ from live.context import system_context
 from live.errors import Conflict
 
 from apps.customer.models import OrderLink
+from apps.flow.tests.test_api import post
 from apps.online_order.models import Order
 from apps.sale.models.orders import Order as Check
 from base.models import Hub
+from base.models.approvals import Approval
 
 from .conftest import (
     ADDRESS,
@@ -117,3 +120,32 @@ def test_without_an_address_it_is_refused_and_nothing_is_written(open_all_day, d
     )
     assert (Order.objects.get().status, Check.objects.count(), events("sale.order.fired")) == ("pending", 0, [])
     assert run("online_order.order.reject", {"id": str(sent.id)}).status == "rejected"
+
+
+def accepted_by(client, person, order_id):
+    client.force_login(person)
+    return post(client, "/online_order/orders/accept", {"id": str(order_id)})
+
+
+@pytest.mark.parametrize("role", ["hub_employee", "hub_owner"])
+def test_accepting_it_is_no_sale_at_an_open_price_on_the_record_of_approvals(
+    client, make_user, role, open_all_day, dishes, centre
+):
+    sent = deliver(dish(dishes["croquettes"], 2))
+
+    assert accepted_by(client, make_user("ana", host=A.key, role=role), sent.id).status_code == 200
+
+    assert check_lines(Check.objects.get())[-1][0] == "Delivery"
+    assert list(Approval.objects.values_list("operation", flat=True)) == []
+
+
+def test_the_employee_who_accepted_it_still_asks_a_manager_to_sell_at_an_open_price(
+    client, make_user, open_all_day, dishes, centre
+):
+    accepted_by(client, make_user("ana", host=A.key, role="hub_employee"), deliver(dish(dishes["croquettes"], 2)).id)
+    line = {"order_id": str(Check.objects.get().id), "unit_price": 250, "tax_category_key": "restaurant.food"}
+
+    refused = post(client, "/sale/orders/add_open_line", line)
+
+    assert (refused.status_code, refused.json()["error"]["code"]) == (403, "requires_elevation")
+    assert len(check_lines(Check.objects.get())) == 2
