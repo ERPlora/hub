@@ -88,6 +88,7 @@ D_GROUP_ID = "Id of the customer group whose members get it; null for nobody's g
 D_GROUP = "Name of the customer group (e.g. VIP), when its id is not known."
 D_FROM = "First day it applies (YYYY-MM-DD, included); null = since always."
 D_UNTIL = "Last day it applies (YYYY-MM-DD, included); null = with no end."
+D_VALIDITY = "The days it applies, in the reader's words («Always», «From Jul 1, 2026»)."
 D_PRODUCT_ID = "The product's id (Inventory)."
 D_PRODUCT = "The product's SKU or name, when its id is not known."
 D_SERVICE_ID = "The service's id (Services)."

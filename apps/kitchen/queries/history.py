@@ -2,6 +2,7 @@
 
 import datetime as dt
 
+from django.utils.translation import pgettext
 from live.context import OperationContext
 from live.operations import operation
 
@@ -16,6 +17,7 @@ from base.text_search import contains_text
 
 def log_row(entry: LogEntry, names: dict[str, str] | None = None) -> dict:
     """An entry of the History; ``names`` turns the username it saved into the name a person reads."""
+    name = (names or {}).get(entry.actor, entry.actor)
     return {
         "id": entry.id,
         "action": entry.action,
@@ -23,8 +25,9 @@ def log_row(entry: LogEntry, names: dict[str, str] | None = None) -> dict:
         "ticket_number": entry.ticket.number,
         "item_name": entry.item.name if entry.item else "",
         "station_name": entry.station.name if entry.station else "",
-        "actor": (names or {}).get(entry.actor, entry.actor),
+        "actor": name,
         "by_platform": by_platform(entry.actor),
+        "who": pgettext("kitchen history", "System") if by_platform(entry.actor) else name,
         "notes": entry.notes,
         "created_at": entry.created_at,
     }

@@ -147,26 +147,34 @@ describe('RuleFormModal: a rule to change', () => {
 });
 
 describe('RuleFormModal: what the server refuses', () => {
-  it('a name another rule has is said inside the window, which stays open', async () => {
+  const TAKEN = 'There is already a rule with that name.';
+  const NAME_TAKEN = { error: { code: 'tip.rule_name_taken', message: TAKEN, fields: { name: TAKEN } } };
+
+  it('a name another rule has is said under the name, in the window that stays open, until it is corrected', async () => {
     const s = await setup();
-    s.answer(409, { error: { code: 'tip.rule_name_taken', message: 'There is already a rule with that name.' } });
+    s.answer(409, NAME_TAKEN);
     await s.type('name', 'Bar');
     await s.pick('role-0', 'b');
     await s.submit();
-    expect(s.inDoc('tip-rule-form-error')?.textContent).toContain('There is already a rule with that name.');
+    const name = s.inDoc('tip-rule-form-name') as HTMLElement & { errorText?: string };
+    expect([name.errorText, s.inDoc('tip-rule-form-error')?.textContent ?? null]).toEqual([TAKEN, null]);
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
+    name.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    expect([name.errorText || '', s.inDoc('tip-rule-form-error')?.textContent ?? null]).toEqual(['', null]);
   });
 
   it('opened again, no longer says what the server refused the last time', async () => {
     const s = await setup();
-    s.answer(409, { error: { code: 'tip.rule_name_taken', message: 'There is already a rule with that name.' } });
+    s.answer(409, NAME_TAKEN);
     await s.type('name', 'Bar');
     await s.submit();
-    expect(s.inDoc('tip-rule-form-error')).not.toBeNull();
+    const said = () => (s.inDoc('tip-rule-form-name') as HTMLElement & { errorText?: string }).errorText || '';
+    expect(said()).toBe(TAKEN);
     await s.wrapper.setProps({ open: false });
     await s.wrapper.setProps({ open: true });
     await flush();
-    expect(s.inDoc('tip-rule-form-error')).toBeNull();
+    expect([said(), s.inDoc('tip-rule-form-error')?.textContent ?? null]).toEqual(['', null]);
   });
 
   it('a figure of a line is said under its field, and a list’s reason under its list', async () => {

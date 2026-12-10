@@ -1,5 +1,7 @@
 """The vouchers of the catalog: a voucher by how a person names it, its rows and its reads."""
 
+from decimal import Decimal
+from functools import partial
 from uuid import UUID
 
 from django.db.models import Case, CharField, Count, Prefetch, Value, When
@@ -11,6 +13,8 @@ from apps.service.models.packages import Package, PackageItem
 from apps.service.queries.reads import _page, _resolve
 from apps.service.schemas.fields import PackageRefIn
 from apps.service.schemas.packages import PackageListIn, PackageOut, PackagePage
+from base import operations as platform
+from base.business import money_text, percent_text
 from base.ordering import list_order_for
 from base.text_search import contains_text
 
@@ -67,7 +71,14 @@ def _packages():
     ).prefetch_related(Prefetch("items", queryset=lines))
 
 
-def _package_row(package: Package) -> dict:
+def _discount(package: Package, currency: str) -> str:
+    """The discount of a package in words: its amount or its percent; empty for none."""
+    if package.discount_type == Package.DiscountType.FIXED:
+        return money_text(package.discount_amount, currency) if package.discount_amount else ""
+    return percent_text(Decimal(package.discount_percent_bp) / 100) if package.discount_percent_bp else ""
+
+
+def _package_row(package: Package, currency: str) -> dict:
     fields = (
         "id",
         "name",
@@ -89,6 +100,7 @@ def _package_row(package: Package) -> dict:
     )
     return {
         **{field: getattr(package, field) for field in fields},
+        "discount": _discount(package, currency),
         "items": [
             {
                 "id": item.id,
@@ -103,8 +115,8 @@ def _package_row(package: Package) -> dict:
     }
 
 
-def load_package(package_id: UUID) -> dict:
-    return _package_row(_packages().get(pk=package_id))
+def load_package(ctx: OperationContext, package_id: UUID) -> dict:
+    return _package_row(_packages().get(pk=package_id), platform.business_currency(ctx.scope))
 
 
 @operation(
@@ -137,7 +149,7 @@ def list_packages(ctx: OperationContext, params: PackageListIn) -> dict:
     return _page(
         packages.order_by(*list_order_for(params.sort, "sort_order", "name", columns=PACKAGE_ORDER, nulls_last=True)),
         params,
-        _package_row,
+        partial(_package_row, currency=platform.business_currency(ctx.scope)),
     )
 
 
@@ -158,5 +170,6 @@ def list_packages(ctx: OperationContext, params: PackageListIn) -> dict:
 )
 def get_package(ctx: OperationContext, data: PackageRefIn) -> dict:
     return _package_row(
-        find_package(data.id, data.package, include_deleted=True, rows=_packages())
+        find_package(data.id, data.package, include_deleted=True, rows=_packages()),
+        platform.business_currency(ctx.scope),
     )

@@ -9,19 +9,20 @@
 // amount is in the business's currency, its country's, with its decimals; a dash (and just «Supplement»)
 // until the business answers, never a euro. «Add choice» / «Save» wait in grey until then: the supplement is read in
 // that currency (hub#946); the builder's page says it, with «Retry», if the business's money cannot be read.
-import { Combo, type ComboOption, ConfirmDialog, InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
-import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
+import { type ComboOption, ConfirmDialog, type FormModalError, InlineFeedback, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonReorder, IonReorderGroup } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
+import { judged } from '../../../../base/frontend/lib/judged';
 import { useLocale, useT } from '../composables/useT';
 import { formatDelta, useBusinessMoney } from '../lib/format';
-import { searchProducts } from '../lib/pickers';
 import { courseRule } from '../lib/rules';
 import type { GroupOut, OptionOut } from '../operations';
 import type { OptionPatchIn } from '../operations-choices';
 import BulkAddModal from './BulkAddModal.vue';
+import ChoiceForm from './ChoiceForm.vue';
 import ChoiceMarks from './ChoiceMarks.vue';
 import ChoiceToggles from './ChoiceToggles.vue';
 
@@ -37,9 +38,7 @@ const session = useSession();
 const canManage = computed(() => session.can('combo.manage'));
 const t = useT();
 const locale = useLocale();
-const client = useLiveClient();
 const money = useBusinessMoney();
-const searchArticles = computed(() => searchProducts(client, locale.value, money.value));
 
 const create = useCommand('combo.option.create');
 const update = useCommand('combo.option.update');
@@ -117,7 +116,8 @@ const editing = ref<OptionOut | null>(null);
 const article = ref<ComboOption | null>(null);
 const delta = ref('');
 const tried = ref(false);
-const reason = ref('');
+/** Why the choice cannot be sent, judged here. */
+const local = shallowRef<FormModalError | null>(null);
 const bulkOpen = ref(false);
 
 function resetForm(): void {
@@ -125,7 +125,7 @@ function resetForm(): void {
   article.value = null;
   delta.value = '';
   tried.value = false;
-  reason.value = '';
+  local.value = null;
   create.error.value = null;
   update.error.value = null;
 }
@@ -149,8 +149,6 @@ watch(money, (now, before) => {
 
 /** The refusal of the last save: of the form when it was one, of anything else in the course otherwise. */
 const formError = computed<ApiError | null>(() => (editing.value ? update.error.value : create.error.value));
-const fields = computed(() => formError.value?.fields ?? {});
-const articleError = computed(() => fields.value.product_id || fields.value.new_product_id || fields.value.product || undefined);
 const courseError = computed(() => {
   const errors = [reorder.error.value, remove.error.value && !removeOpen.value ? remove.error.value : null, formError.value, update.error.value];
   const shown = errors.find((error) => error && !Object.keys(error.fields ?? {}).length);
@@ -164,14 +162,14 @@ async function save(): Promise<void> {
   const currency = money.value;
   if (!currency) return;
   tried.value = true;
-  reason.value = '';
+  local.value = null;
   if (!article.value) {
-    reason.value = t('combo.choices.noProduct');
+    local.value = judged({ product_id: t('combo.choices.noProduct') });
     return;
   }
   const picked = article.value.id;
   if (options.value.some((o) => o.product_id === picked && o.id !== editing.value?.id)) {
-    reason.value = t('combo.choices.duplicate');
+    local.value = judged({ product_id: t('combo.choices.duplicate') });
     return;
   }
   const read = parseMoney(delta.value, { signed: true, money: currency });
@@ -373,25 +371,15 @@ async function save(): Promise<void> {
       >
         {{ $t('combo.choices.editing', { article: editing.product_name }) }}
       </p>
-      <div class="combo-course__form">
-        <Combo
-          :testid="`${prefix}-picker`"
-          :model-value="article"
-          :search="searchArticles"
-          :label="t('combo.choices.picker')"
-          :placeholder="t('combo.choices.pickerPlaceholder')"
-          :error-text="articleError"
-          @update:model-value="article = $event"
-        />
-        <MoneyInput
-          v-model="delta"
-          signed
-          :testid="`${prefix}-delta`"
-          :money="money"
-          :label="money ? t('combo.choices.deltaIn', { currency: money.currency }) : t('combo.choices.delta')"
-          :error-text="fields.price_delta"
-          :show-error="tried"
-        />
+      <ChoiceForm
+        v-model:article="article"
+        v-model:delta="delta"
+        class="combo-course__form"
+        :testid="prefix"
+        :money="money"
+        :error="local ?? formError"
+        :tried="tried"
+      >
         <div class="combo-course__form-actions">
           <ion-button
             size="small"
@@ -424,16 +412,9 @@ async function save(): Promise<void> {
             {{ $t('combo.bulk.open') }}
           </ion-button>
         </div>
-      </div>
+      </ChoiceForm>
       <p class="combo-course__muted">
         {{ $t('combo.choices.deltaHelp') }}
-      </p>
-      <p
-        v-if="reason"
-        class="combo-course__reason"
-        :data-testid="`${prefix}-reason`"
-      >
-        {{ reason }}
       </p>
     </template>
     <InlineFeedback
@@ -564,11 +545,6 @@ async function save(): Promise<void> {
   margin: 0;
   font-size: 0.85rem;
   font-weight: 500;
-}
-.combo-course__reason {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--ion-color-danger, #c5000f);
 }
 /* On a phone or a tablet each button (not only its icon) reaches 44×44, as the tables' actions. */
 @media (pointer: coarse), (max-width: 834px) {

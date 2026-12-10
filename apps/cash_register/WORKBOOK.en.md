@@ -425,7 +425,7 @@ is asked for anyway; if not, it closes with a single click.
 Involved: SALE-F17, SALE-F18, KITCHEN-F31, PRINTING-F01
 
 ### CASH_REGISTER-F09 Close the shift: expected, counted and difference
-<!-- from WORKBOOK.md sha256:3bad9b437253 -->
+<!-- from WORKBOOK.md sha256:65188d360e59 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, assistant
@@ -460,7 +460,8 @@ cash; what is charged or recorded by card, transfer or other does not count), co
 happens afterwards (a void of a sale from yesterday) goes to the open shift, never to this one.
 If it fails: "Type the counted cash to close the session." with the field empty (the screen always asks
 for it; the required count setting enforces it on the assistant and the API too); an unreadable, negative or
-ambiguous one is said under the field and closes nothing (it is read as the float when opening the session). "Close session" is grey
+ambiguous one is said under the field and closes nothing (it is read as the float when opening the session); the
+server's reason under the counted cash goes as soon as it is typed again. "Close session" is grey
 while the business has not yet said its currency, and the last closing count is not written in the field
 until then: the counted cash is written and read in it (without it, "1500" yen would be saved as 150,000
 and a count of 1500 yen would show as "15.00"). If the currency cannot be read, the window says so ("The business's currency could not be read", with the

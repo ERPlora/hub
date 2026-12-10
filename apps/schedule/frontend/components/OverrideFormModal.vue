@@ -4,11 +4,12 @@
 // editor when open — and «Add override»; a row opens «Edit · {reason}» with «Save»
 // (`schedule.override.update`). It waits for both dates and a reason. The server's refusal goes under
 // its field (another override in those dates under From, an end before the start under To).
-import { DateField, FormModal, InlineFeedback } from '@erplora/ui/components';
+import { DateField, FormModal, type FormModalError } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
+import { judged } from '../../../../base/frontend/lib/judged';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
@@ -29,7 +30,8 @@ const endDate = ref('');
 const reason = ref('');
 const closed = ref(true);
 const rows = ref<IntervalRow[]>(blankRows());
-const incomplete = ref(false);
+/** A line half filled, judged here before sending. */
+const incomplete = shallowRef<FormModalError | null>(null);
 const creation = useCommand('schedule.override.create');
 const update = useCommand('schedule.override.update');
 
@@ -51,7 +53,7 @@ watch(
     reason.value = change?.reason ?? '';
     closed.value = change?.is_closed ?? true;
     rows.value = change ? rowsOf(change.intervals) : blankRows();
-    incomplete.value = false;
+    incomplete.value = null;
     creation.error.value = null;
     update.error.value = null;
   },
@@ -64,7 +66,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
 async function save(): Promise<void> {
   if (!complete.value) return;
   const intervals = payloadOf(closed.value, rows.value);
-  incomplete.value = intervals === null;
+  incomplete.value = judged({ intervals: intervals === null ? t('schedule.intervals.incomplete') : undefined });
   if (intervals === null) return;
   const fields = { start_date: startDate.value, end_date: endDate.value, reason: reason.value.trim(), is_closed: closed.value, intervals };
   try {
@@ -92,7 +94,7 @@ const canDismiss = useUnsavedFormOnOpen(
     :submit-label="editing ? $t('schedule.save') : $t('schedule.overrides.form.submit')"
     :submit-disabled="!complete"
     :pending="pending"
-    :error="error"
+    :error="incomplete ?? error"
     @submit="save"
   >
     <template #default="{ fieldErrors }">
@@ -151,13 +153,6 @@ const canDismiss = useUnsavedFormOnOpen(
           testid="schedule-override-form-intervals"
           :error="fieldErrors.intervals"
         />
-        <InlineFeedback
-          v-if="incomplete"
-          tone="danger"
-          data-testid="schedule-override-form-incomplete"
-        >
-          {{ $t('schedule.intervals.incomplete') }}
-        </InlineFeedback>
       </div>
     </template>
   </FormModal>

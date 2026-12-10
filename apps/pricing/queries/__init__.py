@@ -4,6 +4,7 @@ resolution of the price of a line (WORKBOOK PRICING-F13).
 
 from . import (
     catalog as catalog,
+    labels as labels,
     other_apps as other_apps,
     price_lists as price_lists,
     prices as prices,

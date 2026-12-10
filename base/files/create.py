@@ -127,7 +127,7 @@ def create_folder(store: Storage, hub: uuid.UUID, parent: str, name: str) -> dic
     name = clean_name(name, max_chars=MAX_FOLDER_NAME)
     _require_folder(store, hub, parent)
     path = _join(parent, name)
-    _refuse_taken(store, hub, path)
+    _refuse_taken(store, hub, path, "name")
     try:
         with _store():
             store.save(_key(hub, f"{path}/{MARKER}"), ContentFile(b""))

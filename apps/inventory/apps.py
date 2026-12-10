@@ -1,10 +1,19 @@
 """The inventory app: the catalog of what is sold with stock, its categories and the stock ledger."""
 
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.meta import Category, Help, LiveAppConfig, Nav, SetupCheck, SetupStep, Widget
 
 from apps.inventory.events import FIGURE_EVENTS, PRODUCT_EVENTS
 from base.allergens import ALLERGENS
+
+#: A product's status, as the filter of its list names it.
+PRODUCT_STATUSES = (
+    ("active", pgettext_lazy("product status", "Active")),
+    ("inactive", pgettext_lazy("product status", "Inactive")),
+    ("needs_tax_setup", pgettext_lazy("product status", "Not configured")),
+    ("sold_out", pgettext_lazy("product status", "Sold out")),
+)
 
 VIEW = "inventory.view_product"
 #: How a quantity of goods is said in a unit: what the assistant reads as goods and as their stock.
@@ -64,8 +73,9 @@ class InventoryConfig(LiveAppConfig):
     # The products' own photos (base.images): served by /p/media/ to anyone, as the website's catalog shows them.
     public_media = ["inventory/products/"]
     default_auto_field = "django.db.models.BigAutoField"
-    # The allergens by their names: no field of the models labels them, so the assistant's card would say their codes.
-    choices = {"allergens": ALLERGENS}
+    # The allergens by their names, and the product's status as its list names it: no field of the models labels them,
+    # so the assistant's card would say their codes.
+    choices = {"allergens": ALLERGENS, "product_status": PRODUCT_STATUSES}
     # What these words mean to the Hub's assistant (base.assistant.relevance.synonyms). The «unidades» are the units of measure
     # (inventory.unit), and a «albarán», the «mercancía» or what «entran» (never «entrada»: its stem is that of «entre»)
     # is the goods inventory.stock.receive records, and so is an order told as arrived. So are «20 kilos de» or «5 cajas

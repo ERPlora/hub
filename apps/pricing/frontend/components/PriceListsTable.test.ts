@@ -16,9 +16,9 @@ import PriceListsTable from './PriceListsTable.vue';
 import { layOutPhone, layOutTables } from '../../../../frontend/testing/table-box';
 
 const OP = 'pricing.price_list.list';
-const GENERAL = priceList({ id: 'l0', code: 'GEN', name: 'General', customer_group_id: null, customer_group_name: null, is_default: true, item_count: 5 });
-const VIP = priceList({ tax_included: true, valid_from: '2026-07-01', valid_until: '2026-08-31' });
-const OLD = priceList({ id: 'l2', code: 'OLD', name: 'Old', customer_group_id: null, customer_group_name: null, is_active: false, currency: 'USD', tax_included: false, item_count: 0 });
+const GENERAL = priceList({ id: 'l0', code: 'GEN', name: 'General', customer_group_id: null, customer_group_name: null, group_label: 'Everybody', is_default: true, item_count: 5 });
+const VIP = priceList({ tax_included: true, valid_from: '2026-07-01', valid_until: '2026-08-31', validity: 'Jul 1, 2026 – Aug 31, 2026' });
+const OLD = priceList({ id: 'l2', code: 'OLD', name: 'Old', customer_group_id: null, customer_group_name: null, group_label: '', is_active: false, currency: 'USD', tax_included: false, item_count: 0 });
 
 
 /** The table live, with the hub's business answered (`null`: it has not answered yet). */
@@ -84,7 +84,7 @@ describe('PriceListsTable', () => {
 
   it('a list whose group was deleted in Customers says so, and offers no «Make general» until it is edited', async () => {
     const s = await setup();
-    const orphan = priceList({ customer_group_id: 'g9', customer_group_name: null });
+    const orphan = priceList({ customer_group_id: 'g9', customer_group_name: null, group_label: 'Deleted group' });
     await s.show(page([orphan]));
     expect(s.cells(orphan.id)[3]).toBe('Deleted group');
     expect(s.shownFor(orphan)).toEqual(['open', 'edit', 'deactivate', 'delete']);
@@ -186,7 +186,7 @@ describe('PriceListsTable', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(page([GENERAL]));
-    expect(s.cells(GENERAL.id).slice(3)).toEqual(['Todos', 'Según el negocio', 'Siempre', '5', 'Activa']);
+    expect(s.cells(GENERAL.id).slice(3)).toEqual(['Everybody', 'Según el negocio', 'Always', '5', 'Activa']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar código o nombre…');
   });
 });

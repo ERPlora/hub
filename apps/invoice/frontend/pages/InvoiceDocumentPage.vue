@@ -56,14 +56,21 @@ const loadError = computed(() => {
 const title = computed(() => (invoice.value ? t('invoice.detail.title', { number: invoice.value.number }) : t('invoice.title')));
 const duplicate = computed(() => COPIES.includes(invoice.value?.source_type ?? ''));
 
-/** VeriFactu on in this business and the right to read its records: its record is followed, from the start. */
+/** VeriFactu on in this business and the right to read its records: its record is followed from the start, beside the
+ *  invoice, and no longer once the invoice cannot be read (someone else's, to whoever sees only theirs). */
 const recordOf = computed(() =>
-  session.me.value?.apps.some((app) => app.label === 'verifactu' && app.state === 'on') && session.can('verifactu.view_record') ? props.id : null,
+  status.value !== 'error' &&
+  session.me.value?.apps.some((app) => app.label === 'verifactu' && app.state === 'on') &&
+  session.can('verifactu.view_record')
+    ? props.id
+    : null,
 );
 const fiscal = shallowRef<FiscalRecordState>({ record: undefined, error: null });
+/** Nothing is said of its record before the invoice is there, whichever answer arrives first. */
+const recordShown = computed(() => !!recordOf.value && !!invoice.value);
 /** Its record (its receipt, and the QR its A4 carries); none without VeriFactu or before VeriFactu has one. */
-const record = computed(() => (recordOf.value ? (fiscal.value.record ?? null) : null));
-const recordError = computed(() => !!recordOf.value && !!fiscal.value.error);
+const record = computed(() => (recordShown.value ? (fiscal.value.record ?? null) : null));
+const recordError = computed(() => recordShown.value && !!fiscal.value.error);
 const waitingRecord = computed(() => !!recordOf.value && fiscal.value.record === undefined && !fiscal.value.error);
 
 /** Where its A4 is framed from; none until the invoice, and its record with VeriFactu, are known. */

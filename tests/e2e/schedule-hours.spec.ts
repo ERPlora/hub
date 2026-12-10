@@ -16,6 +16,7 @@ import { A } from './stack';
 import { pickTime } from './date-time-fields';
 import { DEFAULT_WEEK, noHorizontalScroll, restoreWeek, rowTexts, snapshotWeek, VIEWPORTS, weekReady } from './schedule-helpers';
 import { openRowUnder } from './opened-row';
+import { capturedAtSizes, REVIEW_SIZES } from './service-helpers';
 
 /** What the hub had before this file: its rows as INSERT statements, read in `beforeAll`. */
 let before: string[] = [];
@@ -53,7 +54,10 @@ test('SCHEDULE-F01–F03: the default week, a split Monday, an overlap refused, 
   // Overlapping: refused under the intervals (422), the dialog stays with what was typed.
   await expect(page.locator('[data-testid=schedule-day-form-intervals-error]')).toContainText('Two intervals overlap');
   await page.screenshot({ path: shot('schedule-hours-422-1280') });
+  // Corrected, the reason goes at once, before «Save day» (hub#3322).
   await pickTime(page, time('open', 1), '17:00');
+  await expect(page.locator('[data-testid=schedule-day-form-intervals-error]')).toBeHidden();
+  await capturedAtSizes(page, 'SCHEDULE-F02-corrected', REVIEW_SIZES, () => expect(dialog).toBeVisible());
   await page.locator('[data-testid=schedule-day-form-submit]').click();
   await expect(dialog).toBeHidden();
   await expect(view.locator('[data-testid=schedule-hours-row]').first()).toContainText('10:00 AM–2:00 PM · 5:00 PM–8:00 PM');

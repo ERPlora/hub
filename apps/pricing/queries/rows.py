@@ -16,6 +16,7 @@ from live.errors import OperationError
 from apps.customer.models import CustomerGroup
 from apps.pricing.models import DiscountRule, PriceItem, PriceList
 from apps.pricing.queries import resolution
+from apps.pricing.queries.labels import group_label, rule_value, validity_label
 from apps.pricing.schemas.resolution import ResolveIn
 from base import operations as platform
 from base.business import babel_locale
@@ -47,8 +48,10 @@ def list_row(price_list: PriceList) -> dict:
         "tax_included": price_list.tax_included,
         "customer_group_id": price_list.customer_group_id,
         "customer_group_name": price_list.customer_group_name,
+        "group_label": group_label(price_list),
         "valid_from": price_list.valid_from,
         "valid_until": price_list.valid_until,
+        "validity": validity_label(price_list.valid_from, price_list.valid_until),
         "is_default": price_list.is_default,
         "is_active": price_list.is_active,
         "item_count": price_list.item_count,
@@ -142,6 +145,7 @@ def rule_row(rule: DiscountRule, currency: str) -> dict:
         "buy_quantity": rule.buy_quantity,
         "get_quantity": rule.get_quantity,
         "tiers": [{"min_quantity": Decimal(t["min_quantity"]), "percent": Decimal(t["percent"])} for t in rule.tiers],
+        "value": rule_value(rule, currency),
         "applies_to": rule.applies_to,
         "category_id": rule.category_id,
         "category_name": rule.category.name if rule.category else None,
@@ -158,6 +162,7 @@ def rule_row(rule: DiscountRule, currency: str) -> dict:
         "min_quantity": rule.min_quantity,
         "valid_from": rule.valid_from,
         "valid_until": rule.valid_until,
+        "validity": validity_label(rule.valid_from, rule.valid_until),
         "priority": rule.priority,
         "is_active": rule.is_active,
         "updated_at": rule.updated_at,

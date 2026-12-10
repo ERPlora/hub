@@ -508,7 +508,6 @@
       },
       "failed": {
         "heading": "Eventos caídos",
-        "route": "De {source} para {target}",
         "notRetryable": "Este no se puede reenviar: {app} ya no está activa en este negocio. Actívala y vuelve a reenviarlo.",
         "retry": "Reenviar",
         "discard": "Descartar",
@@ -908,11 +907,6 @@
         "role": "Rol",
         "access": "Acceso",
         "status": "Estado"
-      },
-      "ways": {
-        "account": "Cuenta",
-        "pin": "PIN",
-        "badge": "Placa"
       },
       "roles": {
         "hub_owner": "Propietario",

@@ -60,9 +60,9 @@
       "drawer": "Open the drawer"
     },
     "units": {
-      "s": "{n}\u00a0s",
-      "min": "{n}\u00a0min",
-      "h": "{n}\u00a0h"
+      "s": "{n} s",
+      "min": "{n} min",
+      "h": "{n} h"
     },
     "live": {
       "retry": "Retry",
@@ -284,10 +284,6 @@
       "noPrinter": "No printer",
       "named": "{document} {reference}",
       "namedAt": "{document} · {when}",
-      "lastError": "Last error: {error}",
-      "cancelledBy": "Cancelled by {who}",
-      "reason": "Reason: {reason}",
-      "retriedBy": "Sent again by {who}",
       "stale": "No answer from the device",
       "unknownHint": "Nobody knows whether it came out: check the printer, then try it again or cancel it.",
       "actions": {
@@ -331,13 +327,6 @@
       "loadError": "Could not load the settings.",
       "loadErrorBody": "Try again in a moment.",
       "noPermission": "You do not have permission to change these settings."
-    },
-    "deviceErrors": {
-      "unreachable": "The printer does not answer. Check that it is on and connected.",
-      "bluetoothPermission": "ERPlora is not allowed to use Bluetooth. Allow “Nearby devices” in the device's settings.",
-      "invalidAddress": "The printer's address is not valid. Correct it by editing the printer.",
-      "updateApp": "This device could not prepare the document. Update the ERPlora app.",
-      "outcomeUnknown": "The printer cut off partway through the paper: check whether it came out whole."
     },
     "host": {
       "drawerFailed": "The cash drawer did not open: check that “{printer}” is on and connected.",

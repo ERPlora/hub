@@ -10,7 +10,7 @@ import { click, ionChecked, ionValue, mountKitchen, settle } from '../__tests__/
 import type { StationOut } from '../operations/stations';
 import StationFormModal from './StationFormModal.vue';
 
-type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; disabled?: boolean; placeholder?: string };
+type Control = HTMLElement & { label?: string; value?: unknown; checked?: boolean; disabled?: boolean; placeholder?: string; errorText?: string };
 
 const PRINTERS = '/api/kitchen/stations/printers';
 /** The business's printers, as Kitchen reads them from Printing. */
@@ -96,13 +96,16 @@ describe('StationFormModal', () => {
     expect(options).toContain('Custom (#123456)');
   });
 
-  it('a taken name shows in the dialog and nothing closes', async () => {
-    const refusal = { error: { code: 'kitchen.station_name_taken', message: 'There is already a station with that name. Choose a different name.' } };
-    const f = await form(null, { ...ITS_PRINTERS, '/api/kitchen/stations': [409, refusal] });
+  it('a taken name is said under it and nothing closes; corrected, it goes', async () => {
+    const taken = 'There is already a station with that name. Choose a different name.';
+    const f = await form(null, { ...ITS_PRINTERS, '/api/kitchen/stations': [409, { error: { code: 'kitchen.station_name_taken', message: taken, fields: { name: taken } } }] });
     await ionValue(f.field('name'), 'Grill', 'ionInput');
     await click(f.field('submit'));
-    expect(f.inDoc('kitchen-station-form-error')?.textContent).toContain('There is already a station with that name.');
+    expect([f.field('name').errorText, f.inDoc('kitchen-station-form-error')?.textContent ?? null]).toEqual([taken, null]);
     expect(f.closed()).toBe(false);
+    f.field('name').dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect([f.field('name').errorText || '', f.inDoc('kitchen-station-form-error')?.textContent ?? null]).toEqual(['', null]);
   });
 
   it('speaks Spanish', async () => {

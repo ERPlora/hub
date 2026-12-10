@@ -244,7 +244,8 @@ for (const vp of VIEWPORTS) {
       await expectRowShows(page, 'attendance-records', cidDay.id, 'Needs review');
       await snap(page, 'F05', vp.label);
 
-      // F08: a manager closes it with a clock-out and a reason; a short reason is refused first.
+      // F08: a manager closes it with a clock-out and a reason; a clock-out before the clock-in and a short reason are
+      // refused first, each under its field until it is corrected.
       await rowAction(page, 'attendance-records', cidDay.id, 'correct');
       const dialog = page.locator('ion-modal[data-testid=attendance-correct]');
       await expect(dialog).toHaveClass(/show-modal/);
@@ -252,11 +253,19 @@ for (const vp of VIEWPORTS) {
       await expect(dialog.locator('[data-testid=attendance-correct-clock_in-date] input')).toHaveValue(dayAsShown(opened.slice(0, 10)));
       await expect(dialog.locator('[data-testid=attendance-correct-clock_in-time] input')).toHaveValue(timeAsShown(opened.slice(11)));
       const out = new Date(Date.parse(cidDay.clock_in_at) + 8 * 3600_000).toISOString();
-      await pickDayTime(page, dialog.locator('[data-testid=attendance-correct-clock_out]'), businessLocal(out));
-      await dialog.locator('[data-testid=attendance-correct-reason] textarea').fill('no');
+      const clockOut = dialog.locator('[data-testid=attendance-correct-clock_out]');
+      const why = dialog.locator('[data-testid=attendance-correct-reason]');
+      await pickDayTime(page, clockOut, businessLocal(new Date(Date.parse(cidDay.clock_in_at) - 3600_000).toISOString()));
+      await why.locator('textarea').fill('no');
       await dialog.locator('[data-testid=attendance-correct-submit]').click();
-      await expect(dialog.locator('[data-testid=attendance-correct-reason]')).toContainText('Write a reason of at least 3 characters.');
-      await dialog.locator('[data-testid=attendance-correct-reason] textarea').fill('Forgot to clock out');
+      await expect(clockOut).toContainText('The clock-out must be after the clock-in.');
+      await expect(why).toContainText('Write a reason of at least 3 characters.');
+      await snap(page, 'F08-refused', vp.label);
+      await pickDayTime(page, clockOut, businessLocal(out));
+      await expect(clockOut).not.toContainText('The clock-out must be after the clock-in.');
+      await expect(why).toContainText('Write a reason of at least 3 characters.');
+      await why.locator('textarea').fill('Forgot to clock out');
+      await expect(why).not.toContainText('Write a reason of at least 3 characters.');
       await snap(page, 'F08', vp.label);
       await dialog.locator('[data-testid=attendance-correct-submit]').click();
       await expect(dialog).toBeHidden();

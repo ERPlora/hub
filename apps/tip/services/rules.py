@@ -39,7 +39,7 @@ def _save(rule: Rule, **options) -> None:
     except IntegrityError as error:
         if RULE_NAME_UNIQUE not in str(error):
             raise
-        raise Conflict(str(RULE_NAME_TAKEN), code="tip.rule_name_taken") from None
+        raise Conflict(str(RULE_NAME_TAKEN), code="tip.rule_name_taken", fields={"name": str(RULE_NAME_TAKEN)}) from None
 
 
 def _write_lines(rule: Rule, roles: list[PoolRoleIn] | None, tip_outs: list[TipOutIn] | None) -> None:

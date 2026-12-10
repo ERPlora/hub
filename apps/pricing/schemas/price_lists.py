@@ -23,6 +23,7 @@ from apps.pricing.schemas.fields import (
     D_SEARCH,
     D_STATUS,
     D_UNTIL,
+    D_VALIDITY,
     PRICE_LIST,
     RANGE_BACKWARDS,
     SAY_WHICH_LIST,
@@ -136,8 +137,12 @@ class PriceListOut(Schema):
     tax_included: bool | None = Field(description=D_TAX_INCLUDED)
     customer_group_id: UUID | None = Field(description=D_GROUP_ID)
     customer_group_name: str | None = Field(description="The group's name; null without group or if it was deleted.")
+    group_label: str = Field(
+        description="Who it is for, in the reader's words: «Everybody», its group or «Deleted group»; empty for nobody's."
+    )
     valid_from: dt.date | None = Field(description=D_FROM)
     valid_until: dt.date | None = Field(description=D_UNTIL)
+    validity: str = Field(description=D_VALIDITY)
     is_default: bool = Field(description=D_DEFAULT)
     is_active: bool = Field(description="Whether it applies to new sales.")
     item_count: int = Field(description="How many prices it has.")

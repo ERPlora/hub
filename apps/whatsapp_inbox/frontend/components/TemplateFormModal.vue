@@ -77,12 +77,12 @@ const edited = ref<ReadonlySet<string>>(new Set());
 watch(refusal, () => {
   edited.value = new Set();
 });
-/** The refusal as the dialog shows it: a field changed since stops showing its error. */
+/** The refusal as the dialog shows it: a field changed since stops showing its error, and with all changed it is gone. */
 const error = computed(() => {
   const refused = refusal.value;
   if (!refused?.fields) return refused;
   const fields = Object.fromEntries(Object.entries(refused.fields).filter(([name]) => !edited.value.has(name)));
-  return { message: refused.message, code: refused.code, status: refused.status, fields };
+  return Object.keys(fields).length ? { message: refused.message, code: refused.code, status: refused.status, fields } : null;
 });
 const title = computed(() =>
   props.template ? t('whatsapp_inbox.templates.editor.titleEdit', { name: props.template.name }) : t('whatsapp_inbox.templates.editor.titleNew'),

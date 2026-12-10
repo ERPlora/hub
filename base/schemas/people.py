@@ -43,6 +43,7 @@ class PersonOut(Schema):
     )
     role: HubRole
     ways: PersonWaysOut
+    access: str = Field(description="How they get in, in the reader's words («Account + PIN»).")
     entered: bool = Field(description="False: erplora.com names them, and they have not entered this hub yet.")
     me: bool
 

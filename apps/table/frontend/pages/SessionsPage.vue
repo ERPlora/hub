@@ -111,6 +111,7 @@ const columns = computed<DataTableColumn<SessionOut>[]>(() => {
       label: t('table.sessions.columns.table'),
       sortable: true,
       format: (_, row) => (row.table_number ? t('table.tableLabel', { number: row.table_number }) : t('table.sessions.noTable')),
+      exportOptions: [{ value: '', label: t('table.sessions.noTable') }],
     },
     ...(finished ? finishedColumns() : []),
     {

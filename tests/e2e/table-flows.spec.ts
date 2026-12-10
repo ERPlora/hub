@@ -16,7 +16,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { pick } from './inventory-helpers';
 import { chargeByApi, openTillCart } from './sale-helpers';
-import { ownerPage, post, rowAction, settled } from './service-helpers';
+import { capturedAtSizes, ownerPage, post, REVIEW_SIZES, rowAction, settled } from './service-helpers';
 import { reservationTimes } from './table-booking';
 import { coffee, flowShots, floor, guests, RUN, seat, setZoneId, sheet, SKU, tableFlowsAroundTheFile, tableNo, TAG, tile, ZONE } from './table-helpers';
 
@@ -108,6 +108,17 @@ test('TABLE-F02, F03, F04, F05: tables on the plan (add, drag, edit, delete, blo
       await add.locator('[data-testid=table-add-table-submit]').click();
       await expect(add).toBeHidden();
     }
+    // A number the zone already has is refused under it, and the reason goes as soon as it is corrected.
+    const number = add.locator('[data-testid=table-add-table-number]');
+    await shown(page).locator('[data-testid=table-floor-add]').click();
+    await number.locator('input').fill('2');
+    await add.locator('[data-testid=table-add-table-submit]').click();
+    await expect(number).toContainText('There is already a table with that number in this zone.');
+    await capturedAtSizes(page, 'TABLE-F02-number-refused', REVIEW_SIZES, () => expect(number).toHaveClass(/ion-invalid/));
+    await number.locator('input').fill('');
+    await expect(number).not.toHaveClass(/ion-invalid/);
+    await add.locator('[data-testid=table-add-close]').last().click();
+    await expect(add).toBeHidden();
     const one = await tableNo(context, '1');
     const two = await tableNo(context, '2');
     await expect(tile(page, one.id)).toContainText('4 pax');

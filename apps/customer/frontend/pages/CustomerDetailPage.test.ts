@@ -289,6 +289,21 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
+  it('a reason under a field goes as soon as that field changes; the others keep theirs (CUSTOMER-F04)', async () => {
+    const s = await setup();
+    await s.show(DETAIL);
+    await s.click('customer-detail-edit');
+    const refused = { phone: 'Not a valid phone of its country.', email: 'Enter a valid email address.' };
+    s.net.onApi(() => refusal(422, 'invalid_payload', 'Check the highlighted details.', refused));
+    await s.wrapper.get('[data-testid="customer-edit-form"]').trigger('submit');
+    await flush();
+    expect(s.wrapper.findComponent(CustomerForm).props('errors')).toEqual(refused);
+
+    document.querySelector('[data-testid="customer-form-phone"]')!.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    expect(s.wrapper.findComponent(CustomerForm).props('errors')).toEqual({ email: 'Enter a valid email address.' });
+  });
+
   it('a number the browser cannot read is told under its field and nothing is sent; readable, «Save» goes', async () => {
     const s = await setup();
     const visits = { field_id: 'f4', name: 'Visits', field_type: 'number', options: [], is_required: false, sort_order: 3, value: '' } as const;

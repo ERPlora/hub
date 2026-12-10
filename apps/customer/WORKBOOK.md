@@ -311,7 +311,7 @@ dirección para la que se dio: cambiar el teléfono o el email no lo traslada (C
 Si falla: un campo obligatorio vacío («Este campo es obligatorio.»), un valor que no encaja con su
 tipo («Introduce un número.» si se escribe «tres» en un número, «Elige una de las opciones.»), un
 campo que ya no existe o un teléfono que no es de su país rechazan TODO el guardado:
-el motivo sale junto a su campo y la ficha conserva lo que tenía guardado. La casilla «Activo»
+el motivo sale junto a su campo, hasta que se corrige ese campo, y la ficha conserva lo que tenía guardado. La casilla «Activo»
 desmarcada solo cambia la cifra «Activos»: la ficha sigue saliendo en búsquedas, en el TPV y en
 WhatsApp.
 Implicados: WHATSAPP_INBOX-F04
@@ -331,8 +331,8 @@ eso no lo apunta él y que se hace en «Salud y alergias» de la ficha, con su p
 Sale: la nota, que ES su entrada de la actividad (una sola fila: no puede haber nota sin actividad),
 y el aviso de nota añadida (`customer.note.added`). Las notas no se editan ni se borran. Una
 automatización puede escribir notas por el mismo servicio.
-Si falla: una nota vacía sale debajo del campo; «Este cliente ya no está disponible.» si la ficha ya
-no existe.
+Si falla: una nota vacía sale debajo del campo; el motivo que da el servidor bajo la nota se quita en cuanto
+se vuelve a escribir; «Este cliente ya no está disponible.» si la ficha ya no existe.
 Implicados: CUSTOMER-F32
 
 ### CUSTOMER-F06 Poner grupos y etiquetas a una ficha
@@ -767,7 +767,8 @@ Entra: el nombre y, si lo das, el teléfono.
 Sale: la ficha nueva, con origen «En el local», y la cita con ella.
 Si falla: el motivo sale dentro de «Elegir cliente», junto a lo que has escrito (un teléfono que no es
 de su país, debajo de «Teléfono»), y no se pierde nada: ni el nombre y el teléfono tecleados ni los
-servicios, el profesional, el día y la hora de la cita. Corrige y vuelve a pulsar «Crear y asignar».
+servicios, el profesional, el día y la hora de la cita. El motivo de un campo se quita en cuanto se corrige
+ese campo; corrige y vuelve a pulsar «Crear y asignar».
 Quien no gestiona fichas no ve «+ Nuevo cliente».
 Implicados: APPOINTMENT-F01, CUSTOMER-F18
 

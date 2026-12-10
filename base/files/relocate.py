@@ -24,7 +24,7 @@ def rename(store: Storage, hub: uuid.UUID, path: str, name: str) -> dict:
         _refuse_program(name)
     target = _join(posixpath.dirname(path), name)
     if target != path:
-        _refuse_taken(store, hub, target)
+        _refuse_taken(store, hub, target, "name")
         _relocate(store, hub, path, target, kind)
     return {"path": target, "name": name}
 
@@ -41,7 +41,7 @@ def move(store: Storage, hub: uuid.UUID, path: str, to: str) -> dict:
     _require_folder(store, hub, to)
     name = posixpath.basename(path)
     target = _join(to, name)
-    _refuse_taken(store, hub, target)
+    _refuse_taken(store, hub, target, "to")
     _relocate(store, hub, path, target, kind)
     return {"path": target, "name": name}
 
