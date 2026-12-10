@@ -1,22 +1,34 @@
-"""Where an address's mail servers are, found as Thunderbird finds them: ``autoconfig.<domain>`` and the domain's
-``.well-known`` place first, then Mozilla's public database (ISPDB), each in Thunderbird's ``config-v1.1.xml`` format
-(https://wiki.mozilla.org/Thunderbird/Autoconfiguration). Only over HTTPS, with short waits; nothing found and the
-servers are written by hand. Nothing of what is found is checked here: the servers decide when they are tried.
+"""Where an address's mail servers are, found as Thunderbird finds them
+(https://wiki.mozilla.org/Thunderbird:Autoconfiguration): ``autoconfig.<domain>`` and the domain's ``.well-known`` place
+first, then Mozilla's public database (ISPDB) by the domain, each in Thunderbird's ``config-v1.1.xml`` format; then the
+same database by the registrable domain of each host the domain's MX records name (``ovh.net`` for
+``mx1.mail.ovh.net``); last, the usual names (``imap.``, ``mail.`` and ``smtp.`` before the domain) that answer as mail
+servers over TLS. Only over HTTPS and TLS, with short waits; nothing found and the servers are written by hand. Nothing
+of what is found is checked here: the servers decide when they are tried.
 
-Each place is asked as ``mailserver`` connects: at the public internet address its name was checked to have
-(``mailserver.server_address``), with the name as its host and for TLS, and a redirect is never followed: a place that
-is not one, or that sends elsewhere, is a place with nothing.
+Each place and each usual name is reached as ``mailserver`` connects: at the public internet address its name was
+checked to have (``mailserver.server_address``), with the name as its host and for TLS, and a redirect is never
+followed: a place that is not one, or that sends elsewhere, is a place with nothing. The MX hosts only name a provider:
+nothing connects to them.
 
-Microsoft 365 and Outlook.com no longer take a password, and are known by their domains or by the servers a
-configuration names; Gmail, by its domains or its IMAP server (it keeps its own copy of what is sent).
+Microsoft 365 and Outlook.com no longer take a password, and are known by their domains, by their MX records or by the
+servers a configuration names; Google (Gmail and Google Workspace), by its domains, its MX records or its servers (it
+keeps its own copy of what is sent).
 """
 
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from functools import cache, partial
+from itertools import compress
 
+import dns.exception
+import dns.name
+import dns.resolver
 import httpx
+from publicsuffixlist import PublicSuffixList
 
-from apps.email_inbox.mailserver import Endpoint, ServerNotAllowed, server_address
+from apps.email_inbox.mailserver import Endpoint, ServerNotAllowed, imap_answers, server_address, smtp_answers
 from apps.email_inbox.models import Security
 
 ISPDB = "https://autoconfig.thunderbird.net/v1.1/{domain}"
@@ -24,10 +36,21 @@ HTTPS_PORT = 443
 TIMEOUT = httpx.Timeout(5.0)
 #: A configuration is a few kilobytes: anything bigger is not one.
 MAX_BYTES = 256 * 1024
+#: How long the name server is waited for the MX records, and each usual name for its greeting, in seconds.
+MX_TIMEOUT = 3.0
+GREETING_TIMEOUT = 5.0
 MICROSOFT_DOMAINS = frozenset({"outlook.com", "hotmail.com", "live.com"})
 MICROSOFT_SERVERS = ("office365.com", "outlook.com")
 GMAIL_DOMAINS = frozenset({"gmail.com", "googlemail.com"})
-GMAIL_IMAP = "imap.gmail.com"
+#: Gmail's servers and Google's MX hosts (``smtp.google.com``, ``aspmx.l.google.com``, ``aspmx2.googlemail.com``).
+GOOGLE_SERVERS = ("gmail.com", "google.com", "googlemail.com")
+#: The usual names and ports of a domain's servers, the preferred first: SSL/TLS, then STARTTLS.
+USUAL_INCOMING = tuple(
+    (name, port, security) for name in ("imap", "mail") for port, security in ((993, Security.SSL), (143, Security.STARTTLS))
+)
+USUAL_OUTGOING = tuple(
+    (name, port, security) for name in ("smtp", "mail") for port, security in ((465, Security.SSL), (587, Security.STARTTLS))
+)
 SOCKETS = {"SSL": Security.SSL, "STARTTLS": Security.STARTTLS}
 #: The logins of the configuration that take the account's password (none listed means the password).
 PASSWORD_LOGINS = frozenset({"password-cleartext", "password-encrypted"})
@@ -47,15 +70,43 @@ def _host(name: str) -> str:
     return name.strip().lower().rstrip(".")
 
 
+def _under(hosts: tuple[str, ...], suffixes: tuple[str, ...]) -> bool:
+    return any(_host(host) == suffix or _host(host).endswith(f".{suffix}") for host in hosts for suffix in suffixes)
+
+
 def is_microsoft(address: str, *hosts: str) -> bool:
-    """Whether ``address`` is a Microsoft 365 or Outlook.com account, by its domain or by any of its ``hosts``."""
-    if _domain(address) in MICROSOFT_DOMAINS:
-        return True
-    return any(_host(host) == suffix or _host(host).endswith(f".{suffix}") for host in hosts for suffix in MICROSOFT_SERVERS)
+    """Whether ``address`` is a Microsoft 365 or Outlook.com account, by its domain or by any of its ``hosts`` (its
+    servers or its MX hosts)."""
+    return _domain(address) in MICROSOFT_DOMAINS or _under(hosts, MICROSOFT_SERVERS)
 
 
-def is_gmail(address: str, imap_host: str = "") -> bool:
-    return _domain(address) in GMAIL_DOMAINS or _host(imap_host) == GMAIL_IMAP
+def is_gmail(address: str, *hosts: str) -> bool:
+    """Whether the email of ``address`` is at Google (Gmail or Google Workspace), by its domain or by any of its
+    ``hosts`` (its servers or its MX hosts)."""
+    return _domain(address) in GMAIL_DOMAINS or _under(hosts, GOOGLE_SERVERS)
+
+
+def mail_hosts(address: str) -> tuple[str, ...]:
+    """The hosts the domain of ``address`` takes its email at (its MX records), the preferred first; none when the
+    name server says nothing of them, or that the domain takes no email."""
+    try:
+        records = dns.resolver.resolve(_domain(address), "MX", lifetime=MX_TIMEOUT)
+    except dns.exception.DNSException:
+        return ()
+    ordered = sorted(records, key=lambda record: record.preference)
+    return tuple(_host(record.exchange.to_text()) for record in ordered if record.exchange != dns.name.root)
+
+
+@cache
+def _suffixes() -> PublicSuffixList:
+    return PublicSuffixList()
+
+
+def _providers(domain: str, hosts: tuple[str, ...]) -> list[str]:
+    """The registrable domain of each of ``hosts`` (``ovh.net`` for ``mx1.mail.ovh.net``), once each and in their
+    order, but for ``domain`` itself."""
+    named = dict.fromkeys(_suffixes().privatesuffix(host) for host in hosts)
+    return [provider for provider in named if provider and provider != domain]
 
 
 def _user(template: str, address: str) -> str:
@@ -115,14 +166,28 @@ def _fetched(client: httpx.Client, url: str, params: dict) -> bytes | None:
         return None
 
 
-def discover(address: str) -> Found | None:
-    """The servers of ``address`` from the first place that describes both, in Thunderbird's order; ``None`` if no
-    place does."""
+def _usual(address: str) -> Found | None:
+    """The servers at the domain's usual names, the first that answers of each kind; all of them are knocked on at
+    once, so the wait is the longest greeting's, not their sum."""
+    domain = httpx.URL(f"https://{_domain(address)}").raw_host.decode()  # as the name server knows it
+    incoming = [Endpoint(f"{name}.{domain}", port, security, address) for name, port, security in USUAL_INCOMING]
+    outgoing = [Endpoint(f"{name}.{domain}", port, security, address) for name, port, security in USUAL_OUTGOING]
+    with ThreadPoolExecutor(max_workers=len(incoming) + len(outgoing)) as pool:
+        reads = pool.map(partial(imap_answers, timeout=GREETING_TIMEOUT), incoming)
+        sends = pool.map(partial(smtp_answers, timeout=GREETING_TIMEOUT), outgoing)
+        read, send = next(compress(incoming, reads), None), next(compress(outgoing, sends), None)
+    return Found(read, send) if read and send else None
+
+
+def discover(address: str, hosts: tuple[str, ...] = ()) -> Found | None:
+    """The servers of ``address`` from the first place that describes both, in Thunderbird's order, ``hosts`` being
+    its domain's MX hosts (``mail_hosts``); else the usual names that answer; ``None`` if nothing does."""
     domain = _domain(address)
     places = [
         (f"https://autoconfig.{domain}/mail/config-v1.1.xml", {"emailaddress": address}),
         (f"https://{domain}/.well-known/autoconfig/mail/config-v1.1.xml", {"emailaddress": address}),
         (ISPDB.format(domain=domain), {}),
+        *((ISPDB.format(domain=provider), {}) for provider in _providers(domain, hosts)),
     ]
     with httpx.Client(timeout=TIMEOUT, follow_redirects=False) as client:
         for url, params in places:
@@ -130,4 +195,4 @@ def discover(address: str) -> Found | None:
             found = _parsed(document, address) if document else None
             if found is not None:
                 return found
-    return None
+    return _usual(address)

@@ -186,6 +186,59 @@ def test_probe_of_an_outgoing_server_nobody_answers_on(fake_mail, mailbox):
 
 
 
+# Whether a usual name is a mail server: it answers over TLS, its certificate checked, and nobody logs in
+
+
+@pytest.mark.parametrize("security", ["ssl", "starttls"])
+def test_a_server_that_answers_over_tls_is_a_mail_server_and_nobody_logs_in(fake_mail, mailbox, security):
+    incoming, outgoing = endpoints(fake_mail, security)
+    assert mailserver.imap_answers(incoming, timeout=5) is True
+    assert mailserver.smtp_answers(outgoing, timeout=5) is True
+    assert "LOGIN" not in [command.name for command in fake_mail.commands]
+    assert fake_mail.received == []
+
+
+def test_a_server_nobody_answers_on_is_no_mail_server(fake_mail):
+    nobody = Endpoint("127.0.0.1", closed_port(), "ssl", ADDRESS)
+    assert (mailserver.imap_answers(nobody, timeout=1), mailserver.smtp_answers(nobody, timeout=1)) == (False, False)
+
+
+@pytest.mark.parametrize("security", ["ssl", "starttls"])
+def test_a_server_that_never_greets_is_no_mail_server_once_the_short_wait_is_over(settings, security):
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = ["127.0.0.1"]
+    silent = socket.socket()
+    silent.bind(("127.0.0.1", 0))
+    silent.listen()
+    try:
+        endpoint = Endpoint("127.0.0.1", silent.getsockname()[1], security, ADDRESS)
+        assert (mailserver.imap_answers(endpoint, timeout=0.5), mailserver.smtp_answers(endpoint, timeout=0.5)) == (
+            False,
+            False,
+        )
+    finally:
+        silent.close()
+
+
+def test_a_server_whose_certificate_the_hub_does_not_trust_is_no_mail_server(fake_mail, mailbox, monkeypatch):
+    monkeypatch.delenv("SSL_CERT_FILE")
+    incoming, outgoing = endpoints(fake_mail)
+    assert (mailserver.imap_answers(incoming, timeout=5), mailserver.smtp_answers(outgoing, timeout=5)) == (False, False)
+
+
+def test_a_server_that_only_talks_tls_is_no_mail_server_on_starttls(fake_mail, mailbox):
+    incoming, outgoing = endpoints(fake_mail, "ssl")
+    assert mailserver.imap_answers(replace(incoming, security="starttls"), timeout=0.5) is False
+    assert mailserver.smtp_answers(replace(outgoing, security="starttls"), timeout=0.5) is False
+
+
+@pytest.mark.parametrize("host", ["127.0.0.1", "10.0.0.5", "169.254.169.254"])
+def test_an_address_inside_is_never_knocked_on(host, settings, opened):
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = []
+    endpoint = Endpoint(host, 993, "ssl", ADDRESS)
+    assert (mailserver.imap_answers(endpoint, timeout=1), mailserver.smtp_answers(endpoint, timeout=1)) == (False, False)
+    assert opened == []
+
+
 # Only a public internet address: never the business's network, this machine nor the cloud
 
 

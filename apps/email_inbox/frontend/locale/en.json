@@ -150,13 +150,23 @@
       "title": "Connect an account",
       "address": "Email address",
       "password": "Password",
+      "appPassword": "App password",
       "showPassword": "Show the password",
       "hidePassword": "Hide the password",
       "submit": "Connect",
-      "gmail": "Gmail does not take your usual password: create an app password (two-step verification is needed) and write it here.",
-      "gmailLink": "How to create an app password",
+      "looking": "Looking for the settings…",
+      "google": {
+        "title": "Google needs an app password",
+        "steps": {
+          "verification": "Turn on 2-Step Verification in your Google account.",
+          "page": "Open the app passwords page.",
+          "create": "Create an app password.",
+          "paste": "Paste it here."
+        },
+        "open": "Create an app password"
+      },
       "microsoft": "Microsoft 365 and Outlook.com accounts cannot be connected yet.",
-      "manual": "Write the server by hand",
+      "advanced": "Advanced settings",
       "notFound": "The server of this domain was not found: write it with its port.",
       "imapHost": "Incoming server (IMAP)",
       "smtpHost": "Outgoing server (SMTP)",

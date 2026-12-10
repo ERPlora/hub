@@ -1,6 +1,7 @@
 // Finding an address's servers as it is typed (EMAIL_INBOX-F01), as Thunderbird does: once the address is complete the
-// Hub looks them up; Gmail says it needs an app password, Microsoft 365 and Outlook.com that they cannot be connected
-// yet, and an address whose servers were not found asks for them by hand. The Hub decides each of those.
+// Hub looks them up; the servers it found, to correct them; Google says it needs an app password, Microsoft 365 and
+// Outlook.com that they cannot be connected yet, and an address whose servers were not found asks for them by hand.
+// The Hub decides each of those.
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
@@ -44,10 +45,29 @@ describe('useDiscovery', () => {
     expect([s.it.gmail.value, s.it.microsoft.value, s.it.notFound.value]).toEqual([true, false, false]);
   });
 
+  it('gives the servers it found, and forgets them when the address changes', async () => {
+    const servers = {
+      imap_host: 'ssl0.ovh.net',
+      imap_port: 993,
+      imap_security: 'ssl',
+      imap_username: 'citas@salon.example',
+      smtp_host: 'ssl0.ovh.net',
+      smtp_port: 465,
+      smtp_security: 'ssl',
+      smtp_username: 'citas@salon.example',
+    };
+    const s = await setup([200, { found: true, is_gmail: false, ...servers }]);
+    expect(s.it.servers.value).toBeNull();
+    await s.type('citas@salon.example');
+    expect(s.it.servers.value).toEqual(servers);
+    await s.type('citas@salon');
+    expect(s.it.servers.value).toBeNull();
+  });
+
   it('says the servers of an address were not found', async () => {
     const s = await setup([200, { found: false, is_gmail: false }]);
     await s.type('hola@peluqueria.example');
-    expect(s.it.notFound.value).toBe(true);
+    expect([s.it.notFound.value, s.it.servers.value]).toEqual([true, null]);
   });
 
   it('says Microsoft 365 and Outlook.com cannot be connected yet, as the Hub refuses them', async () => {

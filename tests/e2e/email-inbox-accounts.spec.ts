@@ -2,9 +2,10 @@
 // The email inbox's accounts, in a hidden Chrome against the run's fake mail servers (apps/email_inbox/tests/fake_mail.py,
 // started with `--state-dir $E2E_FAKE_MAIL_DIR`; the Hub of the stack trusts their certificate through `SSL_CERT_FILE`
 // and their address through `config.settings_e2e`):
-// the inbox with no account yet; Settings › «Connect an account» with the servers written by hand (a domain whose
-// servers are not found), the server's refusal of a wrong password said in the window, and «Who sees it» in the same
-// window; «Correct» and «Disconnect». Each screen captured in the three sizes, in Spanish.
+// the inbox with no account yet; Settings › «Connect an account»: Google's app password step by step for a Gmail
+// address, then the servers written in «Advanced settings» (a domain whose servers are not found, which opens it by
+// itself), the server's refusal of a wrong password said in the window, and «Who sees it» in the same window;
+// «Correct» and «Disconnect». Each screen captured in the three sizes, in Spanish.
 import { expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -31,10 +32,27 @@ test('the inbox with no account says so, and Settings connects one with its serv
   await shown(page).locator('[data-testid=email-inbox-settings-connect-first]').click();
   const connect = dialog(page, 'email-inbox-connect');
   await expect(connect).toBeVisible();
+  // Gmail's domain is Google's on its own, whatever the lookup finds: the steps to its app password.
+  await field(page, 'email-inbox-connect-address').fill('salon@gmail.com');
+  const google = connect.locator('[data-testid=email-inbox-connect-google]');
+  await expect(google).toContainText('Google pide una contraseña de aplicación', { timeout: 30_000 });
+  await expect(google.locator('li')).toHaveText([
+    'Enciende la verificación en dos pasos de tu cuenta de Google.',
+    'Abre la página de contraseñas de aplicación.',
+    'Crea una contraseña de aplicación.',
+    'Pégala aquí.',
+  ]);
+  // Ionic's button draws its link inside its own shadow root, which the locator goes through.
+  const googlePage = connect.locator('[data-testid=email-inbox-connect-google-app-passwords] a');
+  await expect(googlePage).toHaveAttribute('href', 'https://myaccount.google.com/apppasswords');
+  await expect(googlePage).toHaveAttribute('target', '_blank');
+  await capturedAtSizes(page, 'email-inbox-connect-google', FLOW_VIEWPORTS, () => expect(google).toBeVisible());
+
   await field(page, 'email-inbox-connect-address').fill(ADDRESS);
   await field(page, 'email-inbox-connect-password').fill('mala');
-  // salon.example has no published configuration: the window asks for the servers.
+  // salon.example has no published configuration, no MX and no usual name: «Advanced settings» opens by itself.
   await expect(connect.locator('[data-testid=email-inbox-connect-not-found]')).toBeVisible({ timeout: 30_000 });
+  await expect(google).toHaveCount(0);
   await field(page, 'email-inbox-imap-host').fill(FAKE_MAIL.host);
   await field(page, 'email-inbox-imap-port').fill(String(FAKE_MAIL.imapPort));
   await field(page, 'email-inbox-smtp-host').fill(FAKE_MAIL.host);

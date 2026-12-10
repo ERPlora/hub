@@ -46,7 +46,7 @@ export interface MountOptions {
   locale?: 'en' | 'es';
   session?: SessionMe;
   stubs?: Record<string, Component | boolean>;
-  api?: (call: { url: string; init: RequestInit }) => Response;
+  api?: (call: { url: string; init: RequestInit }) => Response | Promise<Response>;
 }
 
 export async function mountInbox(component: Component, options: MountOptions = {}) {

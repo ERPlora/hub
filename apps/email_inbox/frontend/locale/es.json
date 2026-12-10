@@ -150,13 +150,23 @@
       "title": "Conectar una cuenta",
       "address": "Dirección de correo",
       "password": "Contraseña",
+      "appPassword": "Contraseña de aplicación",
       "showPassword": "Mostrar la contraseña",
       "hidePassword": "Ocultar la contraseña",
       "submit": "Conectar",
-      "gmail": "Gmail no acepta tu contraseña normal: crea una contraseña de aplicación (hace falta la verificación en dos pasos) y escríbela aquí.",
-      "gmailLink": "Cómo crear una contraseña de aplicación",
+      "looking": "Buscando la configuración…",
+      "google": {
+        "title": "Google pide una contraseña de aplicación",
+        "steps": {
+          "verification": "Enciende la verificación en dos pasos de tu cuenta de Google.",
+          "page": "Abre la página de contraseñas de aplicación.",
+          "create": "Crea una contraseña de aplicación.",
+          "paste": "Pégala aquí."
+        },
+        "open": "Crear una contraseña de aplicación"
+      },
       "microsoft": "Las cuentas de Microsoft 365 y Outlook.com todavía no se pueden conectar.",
-      "manual": "Escribir el servidor a mano",
+      "advanced": "Configuración avanzada",
       "notFound": "No hemos encontrado el servidor de este dominio: escríbelo con su puerto.",
       "imapHost": "Servidor de entrada (IMAP)",
       "smtpHost": "Servidor de salida (SMTP)",

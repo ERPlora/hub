@@ -43,7 +43,7 @@ Who uses it:
 - On the other side, whoever writes only uses their email.
 
 ## Reference adopted
-<!-- from WORKBOOK.md sha256:e8aae6592be3 -->
+<!-- from WORKBOOK.md sha256:77427cdc0725 -->
 
 | Product | How it solves it | Source |
 |---|---|---|
@@ -57,8 +57,8 @@ Who uses it:
 | Front | The assistant drafts and a person reviews before sending; imported history comes in archived | https://front.com/product/copilot-ai-assistant · https://help.front.com/en/articles/205312 |
 | Missive | Connected IMAP accounts, with a team inbox on top | https://missiveapp.com/docs/core-features/connected-accounts/email-accounts/imap |
 | Odoo | Reads the connected IMAP accounts every 5 minutes | https://www.odoo.com/forum/help-1/outlook-incoming-mail-not-fetched-automatically-by-mail-fetchmail-service-285598 |
-| Thunderbird | Sets the account up on its own with Mozilla's public database and the domain's own | https://wiki.mozilla.org/Thunderbird/ISPDB |
-| Google and Microsoft | Gmail signs in with an app password; Outlook.com no longer accepts a password | https://support.google.com/accounts/answer/185833 · https://support.microsoft.com/en-us/topic/c5d65390-9676-4763-b41f-d7986499a90d |
+| Thunderbird | Sets the account up on its own from the address: the domain's own settings, Mozilla's public database, the provider of its MX records and, last, the usual server names | https://wiki.mozilla.org/Thunderbird:Autoconfiguration |
+| Google and Microsoft | Gmail and Google Workspace sign in with an app password; Outlook.com and Microsoft 365 no longer accept a password | https://support.google.com/accounts/answer/185833 · https://support.microsoft.com/en-us/topic/c5d65390-9676-4763-b41f-d7986499a90d |
 
 **Wins:** a team inbox on top of the accounts the business already has (Missive, Front), connected with address and
 password and set up on their own as in Thunderbird; assigning, three statuses and internal notes like the WhatsApp
@@ -73,11 +73,11 @@ looking after; an open connection per account would keep the business awake even
 Google or Microsoft requires a paid security audit every year or accepts no password.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:d6abb1b301b8 -->
+<!-- from WORKBOOK.md sha256:0807af01a8d6 -->
 
 1. Turn on **Customers**: the inbox does not switch on without it (it links each conversation to its record).
-2. Have the mailbox address and password at hand. With Gmail, an **app password**: Google does not accept the normal
-   password and asks for it with 2-Step Verification turned on.
+2. Have the mailbox address and password at hand. With the email at Google (Gmail or a domain of your own on Google
+   Workspace), an **app password**: Google does not accept the normal password, and the window says how to create one.
 3. Open **Email inbox → Settings → Connect an account**, type the address and the password and choose who sees the
    account.
 4. Write to that address from another email and open the inbox: the email shows up.
@@ -167,15 +167,22 @@ account**. Row actions: **Who sees it**, **Correct** (the password or the server
 "There is no email account yet." with **Connect an account**.
 
 #### Connect an account (window)
-<!-- from WORKBOOK.md sha256:b063d7d9f9ae -->
-Fields **Email address** and **Password**; button **Connect**. With a Gmail address, an inline notice: "Gmail does not
-accept your normal password: create an app password (2-Step Verification is needed) and type it here.", with the link
-**How to create an app password** to Google's help. With a Microsoft 365 or Outlook.com one: "Microsoft 365 and
-Outlook.com accounts cannot be connected yet.", and **Connect** cannot be pressed.
+<!-- from WORKBOOK.md sha256:734b30b8e202 -->
+Fields **Email address** and **Password**; button **Connect**. As the address is typed, the Hub finds on its own where
+its email is, and while it looks the window says "Looking for the settings…".
 
-If the Hub does not find the server's settings on its own, or with **Type the server by hand**, **Incoming server
-(IMAP)**, **Outgoing server (SMTP)**, their **Port** and their **Security** (SSL/TLS or STARTTLS) and **User** (the
-address, to begin with) appear. On connecting, the window moves on to **Who sees it**.
+- **Email at Google** (Gmail or a domain of your own on Google Workspace): the field becomes **App password** and the
+  window shows, under "Google needs an app password", the steps in order: "Turn on 2-Step Verification in your Google
+  account.", "Open the app passwords page.", "Create an app password." and "Paste it here.". The button **Create an
+  app password** opens that Google page in another tab.
+- **Email at Microsoft** (Outlook.com, Hotmail, Live or a domain of your own on Microsoft 365): "Microsoft 365 and
+  Outlook.com accounts cannot be connected yet.", and **Connect** cannot be pressed.
+- **Email at a hosting provider** (OVH, IONOS…): just the address and the usual password.
+
+**Advanced settings**, folded, opens **Incoming server (IMAP)**, **Outgoing server (SMTP)**, their **Port** and their
+**Security** (SSL/TLS or STARTTLS) and **User** (the address, to begin with), with whatever the Hub already found
+written in, to correct it. If the Hub does not find the settings, it says so inline ("The server of this domain was not
+found: write it with its port.") and opens it by itself. On connecting, the window moves on to **Who sees it**.
 
 #### Who sees it (window)
 <!-- from WORKBOOK.md sha256:41de3ca1751c -->
@@ -183,7 +190,7 @@ The list of the business's team, each person by name with their checkbox. Whoeve
 cannot be unticked. Buttons **Save** and **Cancel**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:72028a920805 -->
+<!-- from WORKBOOK.md sha256:c362d0dc69fa -->
 
 | Screen | Loading | Empty | Error | No permission / app off |
 |---|---|---|---|---|
@@ -191,7 +198,7 @@ cannot be unticked. Buttons **Save** and **Cancel**.
 | Conversation (window) | "Loading…" | — | "The conversation could not be loaded" | "You have no access to this email account." |
 | Write an email (window) | **Send** busy while it saves | — | the reason under its field, or at the top the one the Hub gives | it only opens with some account that can be written in |
 | Settings | indicator | "There is no email account yet." | the reason + **Retry** | same as the inbox |
-| Connect an account (window) | **Connect** busy while it tries the server | — | the server's reason, at the top | only the owner and the administrator open it |
+| Connect an account (window) | "Looking for the settings…" while it looks; **Connect** busy while it tries the server | — | the server's reason, at the top | only the owner and the administrator open it |
 
 ## Unsaved changes on Android
 <!-- from WORKBOOK.md sha256:d6c409315285 -->
@@ -229,22 +236,30 @@ closes the window without saving it. With the window as it opened, back closes i
 | EMAIL_INBOX-F22 | Merge two records of the same customer | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
-<!-- from WORKBOOK.md sha256:d5bf85153639 -->
+<!-- from WORKBOOK.md sha256:80850c9ae893 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings
 Steps:
 1. In **Email inbox → Settings**, press **Connect an account**.
-2. Type the mailbox's address and password. With a Gmail address, the window explains that an app password is needed,
-   with the link to Google's help; with a Microsoft 365 or Outlook.com one, it says they cannot be connected yet.
-3. Press **Connect**. The Hub finds the server's settings on its own, like Thunderbird: in Mozilla's public database
-   and in the domain's own. If it does not find them, it asks for the incoming and outgoing server and port; they can
-   also be typed by hand from the start with **Type the server by hand**.
-4. The Hub tries to sign in to the mailbox and to send with that password. If the server accepts, the account is
+2. Type the mailbox's address. The Hub finds on its own where its email is, like Thunderbird, and keeps the first thing
+   it finds: the settings the domain itself publishes, Mozilla's public database by the domain, the same database by
+   the provider the domain delivers its email to (its MX records) and, last, the usual server names (`imap.`, `mail.`
+   and `smtp.` before the domain), the one that answers over an encrypted connection.
+3. Type the password:
+   - with the email at a hosting provider (OVH, IONOS…), the usual one;
+   - with the email at Google (Gmail or a domain of your own on Google Workspace, recognised by its MX records), an app
+     password: the window shows the steps to create one and the button **Create an app password** opens Google's page
+     in another tab;
+   - with the email at Microsoft (Outlook.com, Hotmail, Live or a domain of your own on Microsoft 365, recognised by
+     its MX records), the window says they cannot be connected yet and **Connect** cannot be pressed.
+4. Press **Connect**. If the Hub has not found the settings, it says so and opens **Advanced settings**, where the
+   incoming and outgoing server and port are typed; it also opens by hand to correct what was found.
+5. The Hub tries to sign in to the mailbox and to send with that password. If the server accepts, the account is
    "Connected" and the window moves on to **Who sees it**: whoever connects it always sees it, and ticks the other
    people.
-5. The account starts being read: Settings says "Reading the last 30 days…" and, within a few minutes, its emails of
+6. The account starts being read: Settings says "Reading the last 30 days…" and, within a few minutes, its emails of
    the last 30 days are in the inbox, already closed, to have the history without filling it with pending ones.
 In: the address, the password and, if needed, the incoming and outgoing server, port, security and user.
 Out: the account, with its password stored encrypted; whoever connected it, on its access list; the first reading of
@@ -253,7 +268,9 @@ or the assistant.
 If it fails: if the server refuses the sign-in or the sending, the window shows what the server says and nothing is
 connected; if it does not answer, "The server is not answering. Check the server and the port.". A server that is no
 public internet address (the internal network, this machine or the cloud) is refused without connecting: "That server
-cannot be used: it is not a public internet address.". An address already connected in this business: "This account is already connected.". If this Hub cannot store passwords safely,
+cannot be used: it is not a public internet address.". While looking, a usual name that is no public internet
+address, that does not answer or that does not answer over an encrypted connection with a valid certificate is not
+used, and the search goes on without a word. An address already connected in this business: "This account is already connected.". If this Hub cannot store passwords safely,
 connecting is refused: "Email accounts cannot be connected right now.". A demo cannot connect any account.
 Involved: EMAIL_INBOX-F02, EMAIL_INBOX-F05
 
@@ -695,11 +712,11 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.account.senders` | The accounts a person can send from: what the business's email reads to offer "Send from"; it is no tool of the assistant and has no route in the API | F20 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:1cddacd56c52 -->
+<!-- from WORKBOOK.md sha256:7e825240bebe -->
 
 | Operation | What it does | Flows |
 |---|---|---|
-| `email_inbox.account.discover` | Looks up an address's server settings in Mozilla's database and in the domain's (stores nothing; it is an action because it waits for other servers outside any transaction) | F01 |
+| `email_inbox.account.discover` | Looks up an address's server settings as Thunderbird does (the domain's own, Mozilla's database by the domain and by the provider of its MX records, and the usual names), says whether the email is at Google and refuses Microsoft's (stores nothing; it is an action because it waits for other servers outside any transaction) | F01 |
 | `email_inbox.account.connect` | Tries signing in and sending and, if the server accepts, stores the account with its encrypted password | F01 |
 | `email_inbox.account.update` | Changes the password or the server, trying them first | F03 |
 | `email_inbox.account.set_access` | Sets the list of people with access to an account | F02 |
