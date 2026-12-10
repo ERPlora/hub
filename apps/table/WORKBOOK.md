@@ -1227,7 +1227,8 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   retener; `to_*` al pasar; `into_*` al juntar; la zona de las mesas nuevas; `move_to_zone`; el cliente al sentar),
   los lee una consulta interna con esos mismos nombres (`queries/said.py`: `table.table.find`,
   `table.session.destination`, `table.session.merge_target`, `table.zone.find`, `table.table.new_zone`,
-  `table.session.customer`), sin herramienta ni ruta, con su nombre en el catálogo de Automatizaciones. Las dieciséis
+  `table.session.customer`, que busca al cliente con `said_customer` de Clientes, la misma pieza que usa Ventas al
+  cobrar), sin herramienta ni ruta, con su nombre en el catálogo de Automatizaciones. Las dieciséis
   escrituras que los toman declaran `check` con esas mismas lecturas (`CHECKED` de `tests/test_apps.py`): antes de la
   tarjeta, el turno busca lo dicho como lo hará la escritura, unas palabras que encajan con varios o con ninguno
   vuelven al modelo (`table.table_ambiguous`, `table.zone_not_found`, `customer.customer_ambiguous`…) y la huella de
