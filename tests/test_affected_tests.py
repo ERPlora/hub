@@ -121,13 +121,21 @@ SEEN_IN_THE_MERGE_QUEUE = [
     "tests/test_guardrails_api_descriptions.py",
 ]
 #: The same, of the ones that walk every app through the helpers of another module of a tests folder.
-SEEN_THROUGH_A_HELPER = ["base/tests/test_locale_quotes.py"]
+SEEN_THROUGH_A_HELPER = ["base/tests/test_locale_quotes.py", "tests/test_guardrails_validation_messages.py"]
 #: A helper of a tests folder that walks every app, as base/tests/test_locale_plurals.py walks every app's catalogue.
 #: Beside it, a function of the same helper that does not, as the fixtures of base/tenancy/tests/hubs.py beside the
 #: tables of every app.
 CATALOGUES = (
     'from pathlib import Path\n\n\ndef catalogues():\n    return sorted(Path(".").glob("apps/*/locale/*.mo"))\n\n\n'
     'def one_catalogue():\n    return Path("base/locale/django.mo")\n'
+)
+
+#: A helper beside the tests that walks every app through a constant of its module, as tests/python_sources.py does,
+#: and a function of it that reads one folder only.
+SOURCES = (
+    'from pathlib import Path\n\nSOURCE_ROOTS = ("base", "apps")\n\n\n'
+    'def production_sources():\n    return [path for root in SOURCE_ROOTS for path in Path(root).rglob("*.py")]\n\n\n'
+    'def base_sources():\n    return sorted(Path("base").rglob("*.py"))\n'
 )
 
 
@@ -450,6 +458,19 @@ def test_a_test_that_walks_every_app_through_a_function_of_a_tests_folder_runs_f
     commit(repo, "apps/website/services.py")
     chosen = {"apps/website", "base/tests/test_quotes.py", *([helper] if "test_" in helper else [])}
     assert select(repo)[0] == {"paths": " ".join(sorted(chosen)), "shards": [1]}
+
+
+@pytest.mark.parametrize("name, chosen", [("production_sources", True), ("base_sources", False)])
+def test_a_test_that_imports_from_the_helper_beside_it_a_function_walking_every_app_with_a_constant_runs(
+    tmp_path, name, chosen
+):
+    """Imported without its folder, which pytest puts on the path, as the tests of the tests folder import their
+    helpers; the apps' folder is named in a constant of the helper's module that only the walking function uses."""
+    test = f"from sources import {name}\n\n\n" + A_TEST
+    repo = build(tmp_path, {"tests/sources.py": SOURCES, "tests/test_messages.py": test})
+    commit(repo, "apps/website/services.py")
+    paths = "apps/website tests/test_messages.py" if chosen else "apps/website"
+    assert select(repo)[0] == {"paths": paths, "shards": [1]}
 
 
 @pytest.mark.parametrize(

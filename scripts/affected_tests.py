@@ -248,21 +248,40 @@ def walks_every_app(source: str, filename: str) -> bool:
     return reaches_every_app(nodes, imported_names(nodes))
 
 
+def with_its_constants(node: ast.AST, constants: dict[str, ast.AST]) -> list[ast.AST]:
+    """A definition's code, and that of the module's constants it names."""
+    own = list(ast.walk(node))
+    named = {child.id for child in own if isinstance(child, ast.Name)} & constants.keys()
+    return own + [child for name in sorted(named) for child in ast.walk(constants[name])]
+
+
 def walking_definitions(source: str, filename: str) -> set[str]:
-    """The functions and classes a module defines whose own code walks every app at once, by name."""
+    """The functions and classes a module defines whose own code, with the module's constants it names, walks every app
+    at once, by name."""
     tree = parsed(source, filename)
     names = imported_names(list(ast.walk(tree)))
+    constants = {target.id: node.value for node in tree.body if isinstance(node, ast.Assign)
+                 for target in node.targets if isinstance(target, ast.Name)}
     return {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
-            and reaches_every_app(list(ast.walk(node)), names)}
+            and reaches_every_app(with_its_constants(node, constants), names)}
+
+
+def imported_from(node: ast.ImportFrom, filename: str) -> list[Path]:
+    """Where ``from <module> import`` may find its module, by its path without .py: ``from a.b`` a/b from the root or,
+    since pytest puts a test's folder on the path, beside the importing module; ``from .b`` beside it."""
+    parts = node.module.split(".")
+    if node.level:
+        return [Path(filename).parents[node.level - 1].joinpath(*parts)]
+    return [Path(*parts), Path(filename).parent.joinpath(*parts)]
 
 
 def imports_a_walker(source: str, filename: str, walkers: dict[str, set[str]]) -> bool:
-    """Whether a module imports one of the ``walkers``, the definitions that walk every app of each module by its path:
-    ``from a.b import c`` names c of a/b.py, and ``from .b import c`` of b.py beside the module."""
+    """Whether a module imports one of the ``walkers``, the definitions that walk every app of each module by its
+    path."""
     for node in ast.walk(parsed(source, filename)):
         if isinstance(node, ast.ImportFrom) and node.module:
-            module = (Path(filename).parents[node.level - 1] if node.level else Path()).joinpath(*node.module.split("."))
-            if {alias.name for alias in node.names} & walkers.get(f"{module}.py", set()):
+            names = {alias.name for alias in node.names}
+            if any(names & walkers.get(f"{module}.py", set()) for module in imported_from(node, filename)):
                 return True
     return False
 
