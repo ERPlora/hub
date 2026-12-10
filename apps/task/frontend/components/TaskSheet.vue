@@ -401,6 +401,7 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
         </p>
         <ComposeBox
           v-model="newSubtask"
+          class="task-sheet__compose"
           testid="task-sheet-new-subtask"
           button-testid="task-sheet-add-subtask"
           :label="t('task.actions.addSubtask')"
@@ -434,6 +435,7 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
         </p>
         <ComposeBox
           v-model="newComment"
+          class="task-sheet__compose"
           testid="task-sheet-new-comment"
           button-testid="task-sheet-add-comment"
           :label="t('task.actions.comment')"
@@ -528,6 +530,16 @@ const dueClass = computed(() => (task.value ? `task-sheet__due--${dueTone(task.v
 .task-sheet__comment p {
   margin: 0;
   white-space: pre-wrap;
+}
+.task-sheet__compose {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  margin-top: 8px;
+}
+.task-sheet__compose :deep(ion-input),
+.task-sheet__compose :deep(ion-textarea) {
+  flex: 1;
 }
 h4 {
   margin: 16px 0 6px;

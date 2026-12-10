@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// The box where a task's sheet writes a new subtask or comment, and the button that adds it. Enter adds from a one-line
-// box; a comment can take several lines, so there Enter starts a new one. The sheet ignores a second add while the
-// first is on its way: props arrive a render late, too late for a double tap.
+// The box where a task's sheet writes a new subtask or comment, and the button that adds it; the sheet lays them out.
+// Enter adds from a one-line box; a comment can take several lines, so there Enter starts a new one. The sheet ignores
+// a second add while the first is on its way: props arrive a render late, too late for a double tap.
 import { IonButton, IonInput, IonSpinner, IonTextarea } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -31,7 +31,7 @@ const typed = (value: unknown): string => (value === null || value === undefined
 </script>
 
 <template>
-  <div class="compose-box">
+  <div>
     <ion-textarea
       v-if="multiline"
       :data-testid="testid"
@@ -75,16 +75,3 @@ const typed = (value: unknown): string => (value === null || value === undefined
     </ion-button>
   </div>
 </template>
-
-<style scoped>
-.compose-box {
-  display: flex;
-  gap: 12px;
-  align-items: flex-end;
-  margin-top: 8px;
-}
-.compose-box ion-input,
-.compose-box ion-textarea {
-  flex: 1;
-}
-</style>
