@@ -122,7 +122,7 @@ def create_station(ctx: OperationContext, data: StationIn) -> dict:
         "(printer_name, one of the business's printers by its name as Printing lists it, or empty for the printer of "
         "its function), position, or switch it off (new dishes then go by their category, or to no station).",
         "risk": "normal",
-        "check": "kitchen.station.printers",
+        "check": ("kitchen.station.get", "kitchen.station.printers"),
     },
 )
 def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
@@ -164,6 +164,7 @@ def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
         "description": "Delete a station (it leaves the lists; the tickets already sent keep its name). Refused while "
         "products or categories are routed to it or it has dishes to cook.",
         "risk": "high",
+        "check": "kitchen.station.get",
     },
 )
 def delete_station(ctx: OperationContext, data: StationRefIn) -> dict:

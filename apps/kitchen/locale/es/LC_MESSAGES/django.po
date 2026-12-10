@@ -744,6 +744,12 @@ msgstr "Cambiar los ajustes"
 msgid "View the history"
 msgstr "Ver el historial"
 
+msgid "No station"
+msgstr "Sin estación"
+
+msgid "All stations"
+msgstr "Todas las estaciones"
+
 #: queries/station_printers.py:20
 #, python-format
 msgid ""
