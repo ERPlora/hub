@@ -35,12 +35,14 @@ describe('AskStepPanel', () => {
     expect(managers.find('flow-ask-who-s1').text()).toBe('The managers answer it in Automations, under “Waiting for your answer”; whoever runs the business can too.');
   });
 
-  it('waits from one hour to thirty days', async () => {
-    const s = await setup();
+  it('keeps the hours as typed, also out of one hour to thirty days: the server refuses those next to the field (hub#3442)', async () => {
+    const s = await setup({ ...ASK, hours: 5 });
     await ionValue(s.find('flow-ask-hours-s1').element, '24', 'ionInput');
     expect(s.emitted().at(-1)).toMatchObject({ hours: 24 });
+    await ionValue(s.find('flow-ask-hours-s1').element, '0', 'ionInput');
+    expect(s.emitted().at(-1)).toMatchObject({ hours: 0 });
     await ionValue(s.find('flow-ask-hours-s1').element, '9999', 'ionInput');
-    expect(s.emitted().at(-1)).toMatchObject({ hours: 720 });
+    expect(s.emitted().at(-1)).toMatchObject({ hours: 9999 });
   });
 
   it('chooses what a no and silence do, and with «Carry on» says how to act on the answer', async () => {

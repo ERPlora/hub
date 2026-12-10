@@ -45,7 +45,8 @@ ORDINARY_TYPES = ("F1", "F2", "F3")
 
 
 def render_number(template: str, *, prefix: str, code: str, year: int, seq: int) -> str:
-    """The document number: ``template`` (empty = ``DEFAULT_FORMAT``) with its placeholders filled."""
+    """The document number: ``template`` (empty = ``DEFAULT_FORMAT``) with its placeholders filled. An empty
+    ``prefix`` is the ``code``: without it, two series would give the same number."""
 
     def sequence(match: re.Match) -> str:
         width = match.group(1)
@@ -55,8 +56,15 @@ def render_number(template: str, *, prefix: str, code: str, year: int, seq: int)
     return (
         text.replace("{year}", str(year))
         .replace("{code}", code)
-        .replace("{prefix}", prefix)
+        .replace("{prefix}", prefix or code)
     )
+
+
+def number_pattern(template: str, *, prefix: str, code: str, year: int) -> str:
+    """A series' numbers with the counter left out: two series with the same pattern give the same numbers, even with
+    counters of different widths (``0001`` and ``000001`` meet at ``100000``)."""
+    counter_left_out = _SEQ.sub("\x00", template or DEFAULT_FORMAT)
+    return render_number(counter_left_out, prefix=prefix, code=code, year=year, seq=0)
 
 
 def is_printable_ascii(text: str) -> bool:

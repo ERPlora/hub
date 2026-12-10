@@ -188,6 +188,7 @@ class TestRegister:
         with pytest.raises(Conflict) as refused:
             register()
         assert (refused.value.status, refused.value.code) == (409, "base.slug_taken")
+        assert refused.value.fields == {"slug": str(refused.value)}
         assert not Hub.objects.filter(pk=HUB_ID).exists()
 
     def test_renaming_onto_another_hub_s_slug_is_taken(self, django_capture_on_commit_callbacks, fake_saas):

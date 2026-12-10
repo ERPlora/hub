@@ -39,3 +39,5 @@ Para qué: dejar la carta como se vende: productos con foto y alérgenos, suplem
 25. INVENTORY-F32 — la foto de la tarta, en la ficha del TPV.
 26. COMBO-F16, COMBO-F17 — el «Menú del día», publicado; su dirección, abierta en un móvil sin sesión.
 27. COMBO-F18 — su enlace, copiado, y su código QR, descargado en PNG para la puerta y en SVG; el QR, escaneado con el móvil, abre la misma página.
+28. COMBO-F19 — el entrecot del «Menú del día», «Siempre en el menú»; la marca sigue al recargar.
+29. COMBO-F20 — la foto de la pizarra de hoy, adjunta en el asistente, con un plato que la carta no tiene (el pisto): la tarjeta deja el entrecot, cambia los demás platos por los de la pizarra y dice que el pisto es nuevo en Inventario; al confirmarla escribiendo CONFIRMAR, el constructor los enseña y el pisto sale en Inventario.

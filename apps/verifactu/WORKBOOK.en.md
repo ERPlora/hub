@@ -808,7 +808,7 @@ app, if it cannot open the page, "Could not open that page. Try again.".
 Involved: VERIFACTU-F19
 
 ### VERIFACTU-F19 Give the QR and the fiscal status to the ticket and the invoice
-<!-- from WORKBOOK.md sha256:0cff62f0e3d6 -->
+<!-- from WORKBOOK.md sha256:afa1d045e3f9 -->
 Status: done (Sales and Printing ask for it by name)
 Actor: system
 Screen: none
@@ -819,7 +819,10 @@ Steps:
 In: the invoice's id.
 Out: the record (`verifactu.record.by_invoice`); with no record, nothing (the document goes out without a QR).
 If it fails: without VeriFactu active, without the view permission or in a business outside Spain, the document
-goes out without a VeriFactu QR or receipt.
+goes out without a VeriFactu QR or receipt. An invoice the person does not see in Invoicing (someone else's, for an
+employee) gives «Invoice not found», just like one that does not exist: its record does not tell that it exists, nor
+its number, its date or its amount. The document of a sale the person can open in Sales carries its record, as its
+paper does (the receipt of an online payment printed by whoever sees the online payments).
 Involved: INVOICE-F17, INVOICE-F18
 
 ### VERIFACTU-F20 Send later what could not go out (automatic contingency)

@@ -303,6 +303,9 @@ class RecordOut(Schema):
     in_within_radius: bool | None
     out_distance_m: float | None
     out_within_radius: bool | None
+    location: str = Field(
+        description="Both marks in the reader's words («Clocked in inside the radius»); empty without a location."
+    )
     note: str
     break_count: int
     break_seconds: int = Field(
@@ -311,6 +314,10 @@ class RecordOut(Schema):
     worked_seconds: int | None = Field(
         description="Seconds worked as of `as_of`, breaks taken off; empty for a day waiting for review."
     )
+    worked_time: str | None = Field(
+        description="The same time worked as hours and minutes («7:35»); empty for a day waiting for review."
+    )
+    break_minutes: int = Field(description="Whole minutes of break as of `as_of`, the running one included.")
     break_started_at: dt.datetime | None = Field(
         description="Start of the break running now, if any."
     )

@@ -788,7 +788,10 @@ Pasos:
 Entra: el id de la factura.
 Sale: el registro (`verifactu.record.by_invoice`); sin registro, nada (el documento sale sin QR).
 Si falla: sin VeriFactu activa, sin permiso de consulta o en un negocio de fuera de España, el documento sale sin
-QR ni recibo de VeriFactu.
+QR ni recibo de VeriFactu. Una factura que la persona no ve en Facturación (la de otro, para un empleado) da «Factura
+no encontrada», igual que una que no existe: su registro no dice que existe, ni su número, su fecha o su importe. El
+documento de una venta que la persona sí puede abrir en Ventas lleva su registro, como lo lleva su papel (el tique de un
+pago online que imprime quien ve los pagos online).
 Implicados: INVOICE-F17, INVOICE-F18
 
 ### VERIFACTU-F20 Enviar después lo que no pudo salir (contingencia automática)
@@ -1211,7 +1214,7 @@ permiso `verifactu.configure`, ruta `/verifactu/config`, `refresh_on` `verifactu
 `(SPAIN,)` (`apps.py`; hub#682: un negocio de otro país no lo ve, ni su muro en producción; uno sin país cuenta como
 España por `base.business.country_or_market`, que también lee `queries.country.outside_spain`: una sola regla). **Paneles** (permiso
 `verifactu.view_record`, `refresh_on` = lo que `live.py` re-ejecuta): `pending` (kpi de
-`verifactu.stats.compliance_summary.pending_count`, de serie), `contingency` (stat de `contingency_summary`,
+`verifactu.stats.compliance_summary.not_in_aeat_count`, de serie), `contingency` (stat de `contingency_summary`,
 `queued_count` y `severity`), `by_status` (bar-list de `records_by_status`) y `events` (componente
 `RecentEventsPanel.vue`, que sigue `verifactu.stats.events_recent` con `limit` 8 y nombra el tipo con el catálogo de la
 app: gh:verifactu#139). Tests: `test_apps.py` (declaración, textos `en` + `es`, iconos, eventos),

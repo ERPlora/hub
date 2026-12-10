@@ -5,15 +5,20 @@ check, with what that check charged; filtered, sorted, found by the check of Sal
 import uuid
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone, translation
 from live.context import system_context
-from live.errors import NotFound
+from live.errors import NotFound, PermissionDenied
+
+from base.tenancy.context import current_alias
 
 from .conftest import (
     HUB_DB,
     A,
     add_line,
     charge,
+    ctx_for,
     end_order,
     make_session,
     make_table,
@@ -199,3 +204,73 @@ def test_a_line_no_table_holds_or_removed_is_not_found(product):
         with pytest.raises(NotFound) as missing:
             run("table.session.line", {"id": str(line.id)})
         assert missing.value.code == "table.line_not_found"
+
+
+# ── The tables of many checks at once (the orders a customer's card lists, CUSTOMER-F19) ──────────────────────────────
+
+
+def seated(number: str, zone=None):
+    order = open_check(f"Table {number}")
+    make_session(make_table(number, zone=zone), order_id=order.id)
+    return order
+
+
+def test_the_tables_where_many_checks_sit_now_are_read_at_once():
+    terrace = make_zone("Terrace")
+    four, ended, unseated = seated("4", terrace), seated("5", terrace), open_check("Tab")
+    end_order(ended.id)
+    ids = [str(order.id) for order in (four, ended, unseated)]
+    rows = run("table.session.by_orders", {"order_ids": ids}).rows
+    assert [(row.order_id, row.label, row.status) for row in rows] == [(four.id, "4 (Terrace)", "open")]
+
+
+def test_reading_the_tables_of_many_checks_costs_no_query_per_check():
+    terrace = make_zone("Terrace")
+    orders = [seated("1", terrace)]
+
+    def reads() -> int:
+        with CaptureQueriesContext(connections[current_alias()]) as queries:
+            run("table.session.by_orders", {"order_ids": [str(order.id) for order in orders]})
+        return len(queries)
+
+    reads()  # The first read also warms what the operation caches once.
+    one = reads()
+    orders += [seated(number, terrace) for number in ("2", "3", "4")]
+    assert reads() == one
+
+
+def test_sales_names_many_seated_checks_by_their_tables_in_as_many_queries_as_one():
+    terrace = make_zone("Terrace")
+    orders = [seated("1", terrace)]
+
+    def names() -> dict:
+        rows = run("sale.order.names", {"order_ids": [str(order.id) for order in orders]}).rows
+        return {row.order_id: row.name for row in rows}
+
+    def reads() -> int:
+        with CaptureQueriesContext(connections[current_alias()]) as queries:
+            names()
+        return len(queries)
+
+    reads()  # The first read also warms what the operation caches once.
+    one = reads()
+    orders += [seated(number, terrace) for number in ("2", "3", "4")]
+    assert reads() == one
+    assert names() == {order.id: f"{number} (Terrace)" for order, number in zip(orders, "1234", strict=True)}
+
+
+def test_who_may_not_see_table_checks_reads_no_table_of_many_checks_and_sales_names_them_by_their_titles():
+    order = seated("4", make_zone("Terrace"))
+    everything = ctx_for().permissions
+    ids = {"order_ids": [str(order.id)]}
+    with pytest.raises(PermissionDenied):
+        run("table.session.by_orders", ids, ctx_for(permissions=set(everything) - {"table.view_session"}))
+    without = ctx_for(permissions=set(everything) - {"table.view_session"})
+    assert [row.name for row in run("sale.order.names", ids).rows] == ["4 (Terrace)"]  # positive control
+    assert [row.name for row in run("sale.order.names", ids, without).rows] == ["Table 4"]
+
+
+def test_a_check_says_how_long_it_has_been_at_its_table():
+    make_session(make_table("7", zone=make_zone()), minutes_ago=70)
+    (row,) = sessions()
+    assert row["duration"] == "70 min"

@@ -31,6 +31,7 @@ export const product = (over: Partial<ProductOut> = {}): ProductOut => ({
   tracks_stock: false,
   is_active: true,
   show_on_website: true,
+  status: 'active',
   category_ids: [],
   allergens: [],
   created_at: '2026-10-01T10:00:00Z',

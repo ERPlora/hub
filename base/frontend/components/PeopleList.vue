@@ -13,7 +13,7 @@ import { browserListQuery } from '../lib/browser-list-query';
 import { type HubHome, readJsonBlock } from '../lib/embedded';
 import { useBaseI18n } from '../lib/i18n';
 import { managementOffered } from '../lib/management';
-import { accessKeys, HUB_ROLES, roleKey } from '../lib/people';
+import { HUB_ROLES, roleKey } from '../lib/people';
 import { usePlanLink } from '../lib/plan-link';
 import type { Person } from '../operations/people';
 import PlanUpgradeLink from './PlanUpgradeLink.vue';
@@ -49,10 +49,13 @@ const seatsText = computed(() => {
     : t('base.people.seats.count', { used: number(value.used), n: value.used });
 });
 
-const access = (row: Person) => accessKeys(row.ways).map((key) => t(key)).join(' + ');
-
 const columns = computed<DataTableColumn<Person>[]>(() => [
-  { key: 'name', label: t('base.people.columns.person'), cell: 'person' },
+  {
+    key: 'name',
+    label: t('base.people.columns.person'),
+    identity: { person: true, subtitle: (row) => (row.me ? t('base.people.you') : undefined), testid: 'people-you' },
+    minWidth: '9rem',
+  },
   ...(seesContact.value
     ? [{ key: 'email', label: t('base.people.columns.email'), priority: 4, minWidth: '12rem', format: (value: unknown) => (value as string) || '—' }]
     : []),
@@ -64,7 +67,7 @@ const columns = computed<DataTableColumn<Person>[]>(() => [
     exportOptions: HUB_ROLES.map((role) => ({ value: role, label: t(roleKey(role)) })),
     minWidth: '8rem',
   },
-  { key: 'access', label: t('base.people.columns.access'), priority: 3, cell: 'access', sortValue: access, minWidth: '12rem' },
+  { key: 'access', label: t('base.people.columns.access'), priority: 3, minWidth: '12rem' },
   {
     key: 'entered',
     label: t('base.people.columns.status'),
@@ -74,7 +77,7 @@ const columns = computed<DataTableColumn<Person>[]>(() => [
       { value: 'true', label: t('base.people.status.active') },
       { value: 'false', label: t('base.people.status.notEntered') },
     ],
-    minWidth: '10rem',
+    minWidth: '8.5rem',
   },
 ]);
 
@@ -144,28 +147,11 @@ function open(row: Person): void {
       :loading="data === undefined && !failed"
       :error="failed ? t('base.people.error') : undefined"
       :row-clickable="admin"
+      route-query
       @update:search="list.searched"
       @row-click="open"
       @retry="refresh()"
     >
-      <template #person="{ row }">
-        <span class="people-person">
-          <span
-            class="people-initials"
-            aria-hidden="true"
-          >{{ (row as Person).initials }}</span>
-          <span class="people-name">{{ (row as Person).name }}</span>
-          <StatusPill
-            v-if="(row as Person).me"
-            size="sm"
-            tone="neutral"
-            :label="t('base.people.you')"
-          />
-        </span>
-      </template>
-      <template #access="{ row }">
-        <span data-testid="people-access">{{ access(row as Person) }}</span>
-      </template>
       <template #status="{ row }">
         <StatusPill
           data-testid="people-status"
@@ -212,32 +198,5 @@ function open(row: Person): void {
   font-size: 0.875rem;
   font-weight: 600;
   text-decoration: none;
-}
-
-.people-person {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.people-initials {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--ion-color-primary) 14%, transparent);
-  color: var(--ion-color-primary);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.people-name {
-  min-width: 0;
-  overflow-wrap: break-word;
 }
 </style>

@@ -274,7 +274,7 @@ If it fails: the message in red at the top; the row stays as it was.
 Involved: FLOW-F12, FLOW-F14, FLOW-F22, FLOW-F23
 
 ### FLOW-F04 Create an automation from a gallery card
-<!-- from WORKBOOK.md sha256:e2b833147fbb -->
+<!-- from WORKBOOK.md sha256:d8e5a440fb41 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automations
@@ -283,12 +283,16 @@ Steps:
    decide" and "What it will ask permission to do", each permission with its explanation.
 2. If there is already an automation turned on that starts with the same notice, it warns: "Careful: "…"
    already starts with the same thing."
-3. Press **Use this one** ("It is created paused. Nothing happens until you turn it on.").
+3. Press **Use this one** ("It is created paused. Nothing happens until you turn it on."). While it is being
+   created and until its editor opens, the button waits with a spinner and another tap does nothing: a double
+   tap creates one.
 4. The editor of the new one opens, paused, on the **Permissions** tab. Then grant its permissions, try it
    and turn it on.
-5. If the business already has it, the card carries "Active", "Paused" or "Unfinished" (without permissions)
-   and the first button is **See it**; **Use this one** is still available and creates a second one. A
-   schedule card is recognised by its schedule and what it does, even if it was renamed.
+5. If there is already an automation created with that card, the card carries its state, "Active", "Paused"
+   or "Unfinished" (without permissions), and the first button is **See it**, which opens that one; **Use this
+   one** is still available and creates a second one. The card only recognises the one created with it, even
+   if its name, its schedule or what it does were changed later. Another that starts with the same notice and
+   does the same is not its own (if it is on, the warning of step 2 names it), and neither is a copy.
 In: the ten cards: seven of "Any business", two of "Hair and beauty" and one of "Bars and restaurants". A
 card hides if an app it uses is missing, and below the gallery it says which.
 Out: a new automation, **paused and without permissions**, with the card's name and values (wait a day,
@@ -328,12 +332,13 @@ this business"; a card that cannot be used here does not open.
 Involved: FLOW-F04, FLOW-F20
 
 ### FLOW-F06 Make a copy
-<!-- from WORKBOOK.md sha256:e8ff2e18925c -->
+<!-- from WORKBOOK.md sha256:bb83a809160a -->
 Status: done (server and screen)
 Actor: owner, administrator, assistant
 Screen: Automations
 Steps:
-1. In the row, press **Make a copy**.
+1. In the row, press **Make a copy**. While it is being copied, the button waits with a spinner and another tap
+   does not make another copy.
 2. "Copy of …" (or "Copy of … (2)") appears in the list, paused, and the notice "Copied, and the copy is
    paused. It has none of the original's permissions: allow what it needs before turning it on.".
 In: the automation being copied (by voice, by its name; the assistant's card names it "Automation: …", by
@@ -376,7 +381,7 @@ If it fails: it reads nothing of the business; without permission, "You do not h
 Involved: FLOW-F04, FLOW-F21
 
 ### FLOW-F09 Create an automation from scratch
-<!-- from WORKBOOK.md sha256:a7da458aa63d -->
+<!-- from WORKBOOK.md sha256:88ddf5276b95 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -393,11 +398,11 @@ Out: a new automation, paused unless the switch was turned on before saving, and
 (`flow.flow.created`). Without a name it is saved as "Untitled automation".
 If it fails: what does not fit, in red and next to the step that has it ("Choose what this step does.",
 "That does not happen in this business: «…».", "That date and time has already passed."…); nothing is
-saved.
+saved. Each reason goes as soon as it is corrected; removing or moving a step takes away those of the steps.
 Involved: FLOW-F10, FLOW-F11, FLOW-F12, FLOW-F14
 
 ### FLOW-F10 Choose when it starts
-<!-- from WORKBOOK.md sha256:382ea542155a -->
+<!-- from WORKBOOK.md sha256:822d9ba82325 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -409,7 +414,14 @@ Steps:
      name of that app under each one and never its code, and with a search box. Those only the platform
      records, which start nothing, are left out: the clean-up of old prints and what a recovery from a
      separate copy brings back ("an appointment is recovered"). Below, **Only when…**: conditions on the
-     notice's data ("the total is greater than 10000"); without them it starts on its own with every notice.
+     notice's data ("the total is greater than 10000"); without them it starts on its own with every notice. A
+     datum that only takes the values of a list its app declares (the direction and the source of a WhatsApp
+     message, the status of a reservation, the kind of document and the payment method of a sale) is compared by
+     choosing from that list by their names ("From the customer", "Live", "Confirmed", "Invoice", "Card"), one or several with "one of", never by typing the value as the app keeps
+     it. A saved value that is not in the list (what someone typed before there was a list) is kept: it shows in its
+     row and in the line of the condition as "Debit card (not in the list)", so it is not mistaken for one of the list;
+     nothing changes it on its own, and it goes when another is chosen or, with "one of", when it is unticked. "Try it", the line of a condition step, the example in "Which data?", the History and the assistant's card
+     say it with those same words.
    - **On a schedule**: "How often" (every day, every week, every month), the day of the week or of the
      month when it applies, and the time, in the business's time. A day of the month that does not exist
      (the 31st in April) is skipped that month.
@@ -428,7 +440,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:340c6bf28f96 -->
+<!-- from WORKBOOK.md sha256:fe04d6534b78 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -470,16 +482,22 @@ Steps:
    with the notice's data and a real example from the
    business beside it (the last notice of that kind; a yes or a no as "Yes" or "No", a date and a time at the
    business's hour, an amount in the currency the notice brings or, if it brings none, in the business's, as in a
-   question or a WhatsApp ("Total e.g. €1.50", never in cents), and an empty piece of data without an example), and the data the previous steps leave: the first-level
+   question or a WhatsApp ("Total e.g. €1.50", never in cents), a value of a list by the name its app gives it ("Document type
+   e.g. Invoice"), never as it keeps it, and an empty piece of data without an example), and the data the previous steps leave: the first-level
    ones and also those a step leaves inside another piece of data, right below that piece of data and with its
    name in front ("1. Add something to a cart › Item › Unit price", "… › Cart › Total amount", the number and
-   the total of a sale's invoice), never those inside a list; it is chosen, not typed. What "Ask someone first" or "Ask the
+   the total of a sale's invoice), never those inside a list; it is chosen, not typed. Each piece of data is there only
+   once and with a name of its own, different from the others that step leaves or that notice brings: in a WhatsApp
+   message, "Who wrote it" and "Source"; in an expense, "Supplier" and "Supplier name"; in a step that leaves a list and how
+   many there are in it, "Lines" and "Line count". The data goes by that same name wherever it shows afterwards.
+   What "Ask someone first" or "Ask the
    assistant" leaves has the step's number and kind in front ("10. Ask the assistant › Text"), never its question or
    what it is asked, also in an "Only continue if…", in a step's "Only if:" and in the assistant's card. A chosen piece
-   of data shows as a pill; the rest of the value is text. In what a person reads
+   of data shows as a pill; the rest of the value is text, which reads whole over the lines it needs, without
+   entering the field. In what a person reads
    —the question of "Ask someone first" and the message to a customer— each piece of
    data comes out in words, in the language of whoever saved the automation: a yes or a no as "Yes" or
-   "No", a date and a time as they are written in that language and at the business's time ("Nov 2, 2026,
+   "No", a value of one of the notice's lists by its name ("Invoice", "Card"), a date and a time as they are written in that language and at the business's time ("Nov 2, 2026,
    10:00 AM"), and an amount a previous step leaves (that of a payment it has just recorded, the total of a sale
    or of an invoice, the price of a service or of a combo, the provisional total of a check, the amount of a
    voucher, a cash movement, the price and the total of a cart's line, a price of a price list, the fixed
@@ -509,7 +527,8 @@ the email conversations and of a category or a role is "Order" (in Spanish «Ord
 Out: the steps, on **Save**. Each action or query that is named starts asking for its permission
 (FLOW-F12).
 If it fails: the server refuses on saving an action or a query that does not exist in the business, data of
-a step that does not come before, an empty condition or a wait out of range, next to the step. If "Which data?"
+a step that does not come before, an empty condition or a wait out of range, next to the step; the wait, under
+"How long" ("A wait goes from a minute to 30 days."), which still says what was typed, in its unit. If "Which data?"
 opens before the actions of the apps arrive (right after entering the editor), it says "Loading…" and, as soon as
 they arrive, shows the data of the previous steps without closing it; never "There is no data to insert here yet"
 with a step before it. If they cannot be read, it says so inside, in red, with **Retry**. If a run reaches
@@ -550,7 +569,7 @@ her rules (the minimum notice, the opening hours and never a time already past).
 Involved: FLOW-F04, FLOW-F06, FLOW-F11, FLOW-F16, FLOW-F37, APPOINTMENT-F01, APPOINTMENT-F04
 
 ### FLOW-F13 Try it without it doing anything
-<!-- from WORKBOOK.md sha256:e9c82ca5057e -->
+<!-- from WORKBOOK.md sha256:5d5cc832c5ea -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -560,11 +579,11 @@ Steps:
    is only what your automation WOULD do." and with which data it tries ("With what really happened the
    last time: …") or "This has not happened in your business lately…".
 3. Step by step it says what it would do and with which values (one of a closed list by its name: "Priority:
-   High"), and points out: if it would not even start
-   because of its "Only when…", what would come out empty, what the action would refuse ("They would refuse
-   it: …"), a condition that would stop it ("It would stop here, and that is the automation working"), what
-   cannot be known because it comes from a step that has not run, a wait and a step without permission
-   ("They would refuse it: you have not allowed it "…" yet").
+   High"; a yes or a no as "Yes" or "No", as in the editor: "Is active: Yes", never "true"), and points out: if
+   it would not even start because of its "Only when…", what would come out empty, what the action would
+   refuse ("They would refuse it: …"), a condition that would stop it ("It would stop here, and that is the
+   automation working"), what cannot be known because it comes from a step that has not run, a wait and a step
+   without permission ("They would refuse it: you have not allowed it "…" yet").
 4. In an **Ask the assistant** step, below "Would ask the assistant: …", each fixed piece of data of the step
    with the value it would have, said as the "Waiting for your answer" card says it, read as
    whoever is trying it: a card by its name ("Cancel a reservation › On behalf of the customer" · "Lucía
@@ -867,7 +886,7 @@ read…", and that run is not resumed: the step has to be corrected.
 Involved: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F24
 
 ### FLOW-F26 Keep secrets that cannot be read again
-<!-- from WORKBOOK.md sha256:d7d860add1b7 -->
+<!-- from WORKBOOK.md sha256:a413d38ba50c -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -875,7 +894,8 @@ Steps:
 1. Open a **Call another system** step. Below it is **Secrets**, the keys and passwords of other systems,
    inserted by name: once saved, nobody can read a value again, not even you.
 2. Write a **Name** (in capitals, like "STRIPE_KEY") and its **Value**, which is typed hidden, and press
-   **Save secret**. "STRIPE_KEY saved. Its value can no longer be shown." appears and both fields are
+   **Save secret** (or Enter). While it is being saved, the button waits with a spinner and another tap or Enter does
+   not send it again. "STRIPE_KEY saved. Its value can no longer be shown." appears and both fields are
    emptied. Saving the same name again changes its value.
 3. The list shows only the names. To use one, in a value of the step press **Insert data** and choose
    "Secret "STRIPE_KEY"" in **Secrets**.
@@ -888,8 +908,9 @@ Out: the secret sealed with the server's key (`flow.secret.saved`, `flow.secret.
 only opened at the moment of calling and never comes out: not in the list, nor in **Try it** (which shows
 "••••"), nor in the history, nor in a failure; whatever the other system answers with the secret inside
 also comes out hidden.
-If it fails: a name with lower case at the start, digits first or symbols is not saved, and below it asks
-for capitals, digits and underscores, starting with a letter, like STRIPE_KEY; what was written stays; without the server's encryption key, the
+If it fails: a name with lower case letters, digits first or symbols is not saved, and below it asks
+for capitals, digits and underscores, starting with a letter, like STRIPE_KEY, until the name is typed again;
+what was written stays; without the server's encryption key, the
 box says "This server cannot keep secrets yet: its encryption key is missing." as soon as it opens, instead
 of the fields, and does not let anything be saved.
 Saving a step that names a secret that does not exist: "There is no secret called "STRIPE_KEY"." next to the
@@ -899,7 +920,7 @@ do. A secret can only be inserted in **Call another system**: in any other step 
 Involved: FLOW-F11, FLOW-F13, FLOW-F16, FLOW-F27
 
 ### FLOW-F27 Call another system
-<!-- from WORKBOOK.md sha256:b771beefcfb5 -->
+<!-- from WORKBOOK.md sha256:d1b87826d45b -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -920,7 +941,8 @@ process falls over halfway, the call is repeated after 5 minutes with the **same
 the other system does not do it twice. **Try it** says "Would call … with this" with what it would send and
 the secrets hidden, without calling.
 If it fails: an address that does not start with "https" and its server, with a user or a password, or with
-data before the name, is not saved ("Write the address by hand…"); nor are the headers the system sets
+data before the name, is not saved ("Write the address by hand…", under the address until it is typed again);
+nor are the headers the system sets
 (Host, Content-Length…). When calling: a header with data that cannot be sent (an accent, an "ñ") stops the
 run with the reason and the header's name, without calling; an address of a private network, of the server
 itself or of the cloud's internal data is not called ("…is inside a private network, so it was not
@@ -929,11 +951,12 @@ or cannot be reached, the run stops with the reason and what to do, and can be r
 on with "If it fails, it carries on"; a private address is not resumed: the step has to be changed and the
 run started again. While the server cannot keep secrets, a call that uses none is saved, tried
 and goes out the same; one that uses one stops before calling ("This server cannot use secrets…"). It does
-not follow redirects. A run whose automation is deleted while it calls is cancelled.
+not follow redirects. A run whose automation is deleted while it calls is cancelled. **Seconds to wait** outside 1
+to 30 are not saved: the reason shows under the field, which still says what was typed.
 Involved: FLOW-F12, FLOW-F13, FLOW-F16, FLOW-F24, FLOW-F25, FLOW-F26
 
 ### FLOW-F28 Ask someone first
-<!-- from WORKBOOK.md sha256:33a1e1b502ab -->
+<!-- from WORKBOOK.md sha256:727b1e05fbfb -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -958,8 +981,8 @@ and wait up to … hours" with the question filled in as it will go out, without
 does not open the door to what needs a person in front: the steps after it still cannot cancel, refund or
 erase. To cancel a reservation or an appointment when someone says yes, ask the assistant for it with "Ask me first"
 (FLOW-F37, F38).
-If it fails: an empty question, or a wait of less than an hour or more than 30 days, is not saved; a
-question that names a secret is not either.
+If it fails: an empty question, or a wait of less than an hour or more than 30 days, is not saved, with the
+reason in red under its field, which still says what was typed; a question that names a secret is not either.
 Involved: FLOW-F13, FLOW-F16, FLOW-F25, FLOW-F29, FLOW-F30, FLOW-F37, FLOW-F38
 
 ### FLOW-F29 Answer what an automation asks
@@ -1209,7 +1232,7 @@ appointment"…"), as every other refusal when an automation is saved does, neve
 Involved: FLOW-F06, FLOW-F13, FLOW-F21, FLOW-F29, FLOW-F33, FLOW-F35, FLOW-F37, FLOW-F38
 
 ### FLOW-F37 "Ask the assistant" step
-<!-- from WORKBOOK.md sha256:a1885651bc2e -->
+<!-- from WORKBOOK.md sha256:b766dc7d0c48 -->
 Status: done
 Actor: owner, administrator
 Screen: Automation editor
@@ -1244,7 +1267,8 @@ Out: the step. The steps after it can insert "Text", what it answered, and, if a
 answer, "Approved", "Note" and "Answered by". **Try it** says "Would ask the assistant: …" with the request
 filled in, without asking it, and each fixed piece of data with the value it would have, or what would not be
 used because it is left empty (FLOW-F13). Each query or action it names starts asking for its permission.
-If it fails: an empty request, more than 10 turns, or a request with a secret are not saved; nor is something
+If it fails: an empty request, turns outside 1 to 10 (with the reason under **Most turns**, which still says what
+was typed) or a request with a secret are not saved; nor is something
 the business does not have, that needs a person in front or that the assistant cannot use ("The assistant
 cannot use "…"."), next to **What it may use**. With "Cancel a reservation" or "Cancel an appointment" in and "On its
 own", neither:

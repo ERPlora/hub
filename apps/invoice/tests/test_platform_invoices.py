@@ -11,6 +11,7 @@ deliveries, the environment by deployment, the QR only from a record.
 import copy
 
 import pytest
+from django.utils.html import escape
 from live.context import system_context
 from live.errors import OperationError
 
@@ -48,6 +49,10 @@ def issue(body: dict | None = None):
 
 def status(platform_ref: str = BODY["id"]):
     return run("invoice.invoice.platform_status", {"id": platform_ref}, system())
+
+
+def document(platform_ref: str = BODY["id"]):
+    return run("invoice.invoice.platform_document", {"id": platform_ref}, system())
 
 
 def code_of(call) -> str:
@@ -292,12 +297,16 @@ def test_an_invoice_without_its_record_yet_is_issuing_and_then_issued(
     monkeypatch.setattr(invoicing, "get_operation", without_verifactu)
     assert issue().status == "issuing"
     assert status().status == "issuing"
+    assert "QR tributario" not in document().html
     monkeypatch.undo()
 
     invoice = Invoice.objects.get()
     run("verifactu.record.create", {"invoice_id": str(invoice.id)}, system())
 
-    assert status().status == "issued"
+    # The SaaS mails the payer's PDF the moment it hears «issued»: by then the PDF carries the QR it answers.
+    issued = status()
+    assert issued.status == "issued"
+    assert f'alt="{escape(issued.qr)}"' in document().html
 
 
 @pytest.mark.parametrize("aeat", ["accepted", "accepted_with_errors", "rejected"])
@@ -340,23 +349,22 @@ def test_the_status_of_an_invoice_it_never_issued_is_404(platform_hub):
     assert code_of(status) == "invoice.platform_unknown"
 
 
-def test_its_document_is_the_a4_of_invoicing_with_its_qr_once_the_aeat_accepted_it(
-    platform_hub,
-):
+@pytest.mark.parametrize("record_status", ["pending", "sent", "accepted", "accepted_with_errors", "rejected"])
+def test_its_document_is_the_a4_of_invoicing_with_the_qr_its_status_answers(platform_hub, record_status):
     issue()
-    document = run("invoice.invoice.platform_document", {"id": BODY["id"]}, system())
+    Record.objects.update(status=record_status)
 
-    # In the document's language (the SaaS's ``language``), and without a QR the AEAT cannot vouch for yet.
-    assert document.number == "ERP-2026-00123"
-    assert "ERPLORA CLOUD SL" in document.html and "Factura" in document.html
-    assert "QR tributario" not in document.html
+    answer = status()
+    page = document()
 
-    Record.objects.update(status="accepted")
-    accepted = run("invoice.invoice.platform_document", {"id": BODY["id"]}, system())
-
-    assert "QR tributario" in accepted.html
-    assert "VERI*FACTU" in accepted.html
-    assert "data:image/svg+xml" in accepted.html
+    # In the document's language (the SaaS's ``language``), with its record's QR from the moment it is issued: the
+    # AEAT counts an invoice as issued once its record exists and the QR is on it, whatever the AEAT answers later.
+    assert page.number == "ERP-2026-00123"
+    assert "ERPLORA CLOUD SL" in page.html and "Factura" in page.html
+    assert "QR tributario" in page.html
+    assert "VERI*FACTU" in page.html
+    assert "data:image/svg+xml" in page.html
+    assert f'alt="{escape(answer.qr)}"' in page.html
 
 
 STRIPES_TEXT = "Tiempo restante en ERPlora Hub - Starter después del 04 Dec 2026 (a €29.99/mes)"

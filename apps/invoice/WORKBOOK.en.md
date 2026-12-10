@@ -358,9 +358,9 @@ They are created by themselves with your first sale: create or change one only i
 another format, or to continue the numbering you brought from another system. Only whoever keeps the series sees it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:6cbf41abde47 -->
-Menu **Invoicing → Series** (only with permission to keep the series). A table with "Code" (with its year: "FACT · 2026"), "Name", "Type", "Prefix", "Format" (empty reads
-`PREFIX-YYYY-NNNNNN`), "Current no.", "Active" and "Default"; search box "Search code, name…". On a tablet, the prefix
+<!-- from WORKBOOK.md sha256:8405e0341a3c -->
+Menu **Invoicing → Series** (only with permission to keep the series). A table with "Code" (with its year: "FACT · 2026"), "Name", "Type", "Prefix", "Format" (the first number
+it gives, as in the list when it is chosen: "FACT-2026-000001"), "Current no.", "Active" and "Default"; search box "Search code, name…". On a tablet, the prefix
 and the format show when the row is opened; on a phone, also what comes after the name. **+** opens
 "New numbering series"; "Edit" (or tapping the row) opens "Edit series {code}" (INVOICE-F12,
 INVOICE-F13). Without an issuer, the same bell's notice "You cannot issue invoices yet" as in **Invoices** says
@@ -842,7 +842,7 @@ original is rectified.
 Involved: SALE-F31
 
 ### INVOICE-F11 Number each document in its series and its year
-<!-- from WORKBOOK.md sha256:ffda44c4d78a -->
+<!-- from WORKBOOK.md sha256:87f39aa36111 -->
 Status: done
 Actor: system
 Screen: none
@@ -852,7 +852,8 @@ Steps:
    does not exist, it creates it at that moment with the counter at 0, inheriting name, prefix and format from the previous year's one with
    that code (or, the first time, with the code as prefix).
 2. It raises that series' counter by one and writes the number with the series' format (without format,
-   `TICKET-2026-000001`) in the same operation that saves the document.
+   `TICKET-2026-000001`) in the same operation that saves the document. A series without a prefix of its own numbers
+   with its code: a number never starts with the hyphen ("-2026-000001").
 3. On 1 January, at the business's time, the next document opens the new year's series and goes back to
    1 (or to the "Next number" set for it).
 In: the series code that applies (TICKET for tickets, FACT for full and replacing invoices, RECT for
@@ -865,7 +866,7 @@ documents of the same series cannot carry the same number ("The number {number} 
 Involved: INVOICE-F35
 
 ### INVOICE-F12 Create a numbering series
-<!-- from WORKBOOK.md sha256:a9b3e179d4c9 -->
+<!-- from WORKBOOK.md sha256:7b547ca67a01 -->
 Status: done
 Actor: manager, administrator
 Screen: Series
@@ -880,7 +881,8 @@ Steps:
    years or between series. "Other format" opens a field where it is written with the placeholders shown
    under it.
 3. Tap "Create series". The window closes and the series appears with "Current no." one less than the
-   next number.
+   next number and, in "Format", the first number it gives: the one the list said or, with "Other format", its own,
+   never its placeholders. Asked of the assistant, its card says the "Number format" the same way: "ZEV-2026-0001".
 In: what the person types.
 Out: the series; if it was marked default, the one that was default that year stops being so. For sales
 and refunds to use it, the code has to be TICKET, FACT or RECT; with another code, it is for the manual
@@ -891,7 +893,11 @@ their field (the number travels to VeriFactu, which only takes letters without a
 a code of another shape ("E2E-?") says what it takes, "Use only letters without accents, digits, hyphens (-) and underscores (_),
 starting with a letter or a digit.", to the assistant too, which shows no card; numbers that with
 the widest sequence would go over 60 characters, "The numbers of this series would not fit in 60 characters…"
-under the prefix or the format; a code that already exists that year, "There is already a series with
+under the prefix or the format; numbers another series already gives that year (the same prefix with the same
+format, even if the sequence has other digits), "The TIENDA series already numbers like this (F-2026-000001): choose
+another prefix or another format." under the prefix or the format, also when that series has not been born that year
+yet (TICKET, FACT and RECT are born with their code as prefix; another, with its previous year's); a code that already
+exists that year, "There is already a series with
 that code that year.". Each refused field, the invoice type too, is marked red with its message under it
 and "Check the highlighted details." shows on top; a field's message and mark go as soon as that field is
 corrected, the notice on top as soon as anything is changed, and they come back if the next try is
@@ -899,17 +905,18 @@ refused too.
 Involved: INVOICE-F23, INVOICE-F32
 
 ### INVOICE-F13 Change a series
-<!-- from WORKBOOK.md sha256:5a03ce7bf9a7 -->
+<!-- from WORKBOOK.md sha256:1f3402c63c5c -->
 Status: done
 Actor: manager, administrator
 Screen: Series
 Steps:
 1. In **Series**, tap "Edit" on the row (or the whole row): "Edit series FACT" opens.
-2. Change "Name", "Active", "Default series" and, while the series has issued nothing, "Prefix", "Number
-   format" and "Next number". "Code", "Invoice type" and "Year" are locked. A format of the list comes
+2. Change "Name", "Active", "Default series" and, while the series has issued nothing, "Prefix" (left
+   empty, it is the code again), "Number format" and "Next number". "Code", "Invoice type" and "Year" are locked. A format of the list comes
    chosen; any other comes in "Other format", written in its field. "Name" says the same as the list: a
    series created by itself reads in the language of whoever looks at it ("Facturas" in Spanish, "Invoices" in
-   English) and, left untouched, saving does not change it.
+   English) and, left untouched, saving does not change it. Asked of the assistant, its card says the new format by the
+   first number it gives.
 3. Look at "Next number": it is exactly the number the next document will carry, computed by the server
    without using it up.
 4. Tap "Save"; the window closes and the table updates.
@@ -918,7 +925,9 @@ Out: the changed series; the numbers already issued do not change. An inactive s
 offered (and is refused) in the manual entry; sales keep numbering in TICKET, FACT and RECT.
 If it fails: with the series already used, prefix, format and next number are locked and "This series has
 already issued invoices, so its prefix, its format and its next number can no longer change: the number
-is part of the VeriFactu chain. Create a new series if you need others." says so.
+is part of the VeriFactu chain. Create a new series if you need others." says so. A prefix or a format with which
+the series would give another one's numbers is refused under its field, as when it is created. Two
+series that already shared numbers from before keep issuing and can change everything else.
 Involved: INVOICE-F23
 
 ### INVOICE-F14 Know whether the year's numbering is ready
@@ -1135,7 +1144,7 @@ try.
 Involved: INVOICE-F18, SALE-F21, SALE-F29, BASE-F97
 
 ### INVOICE-F23 Issue ERPlora's invoices (platform hub)
-<!-- from WORKBOOK.md sha256:a230c1d057dd -->
+<!-- from WORKBOOK.md sha256:9b7a0edd91eb -->
 Status: done
 Actor: system (the ERPlora account)
 Screen: none (the account issues it; it shows in Invoices)
@@ -1154,11 +1163,13 @@ Steps:
 4. The account then asks how it is going: "issued" while the record goes to the AEAT, and "accepted",
    "accepted with errors" or "rejected" when it answers (with its code and its message).
 5. The PDF is the same A4 as in INVOICE-F18 in the payer's language, with the VeriFactu QR ("QR
-   tributario:", "VERI*FACTU") only once the AEAT has accepted it, as in the old account. The price and the date
-   Stripe writes inside a line's text come out as the document's language writes them ("1 × ERPlora Hub - Starter (a
-   29,99 €/mes)", "Tiempo restante en ERPlora Hub - Starter después del 4 de diciembre de 2026" in Spanish), although
-   the line keeps, and its VeriFactu record declares, the text as it arrived ("(a €29.99/mes)", "después del 04 Dec
-   2026").
+   tributario:", "VERI*FACTU") from the moment it is issued, the same one it answers with "issued": the AEAT counts
+   the invoice as issued once its record exists and the QR is on it, without waiting for its answer. The mail with
+   the PDF that the account sends the payer as soon as it hears "issued" already carries it. Without a record yet
+   ("issuing") there is no QR. The price and the date Stripe writes inside a line's text come out as the document's
+   language writes them ("1 × ERPlora Hub - Starter (a 29,99 €/mes)", "Tiempo restante en ERPlora Hub - Starter
+   después del 4 de diciembre de 2026" in Spanish), although the line keeps, and its VeriFactu record declares, the
+   text as it arrived ("(a €29.99/mes)", "después del 04 Dec 2026").
 6. In ERPlora's own business `ERP` and `ERPR` belong to the account alone: nobody numbers in them by hand, nor creates
    or changes them (INVOICE-F12, INVOICE-F13), and they are not offered when making an invoice (INVOICE-F03), in
    **Series** or when asking about the numbering (INVOICE-F14). Sales and invoices made by hand go in the business's
@@ -1419,7 +1430,7 @@ If it fails: one that does not exist, "Quote not found.".
 Involved: INVOICE-F28, INVOICE-F30, INVOICE-F33, INVOICE-F35, INVOICE-F36, INVOICE-F37
 
 ### INVOICE-F32 Change the numbering of the quotes
-<!-- from WORKBOOK.md sha256:85ae055717c3 -->
+<!-- from WORKBOOK.md sha256:69595bee343c -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Quotes (Quote numbering), assistant, API
@@ -1428,7 +1439,8 @@ Steps:
    quote will get, or ask it to change the prefix ("make our quotes start with OF"), or do it through the API.
 2. The prefix is PRE to begin with and the format, that of the invoice series, with PRE-2026-000001 as the first
    number. The format is chosen as a series' is, from the list that says the number it would give with the prefix,
-   or written in "Other format", with the year and the sequence: the help under the field says how.
+   or written in "Other format", with the year and the sequence: the help under the field says how. The assistant's card
+   says the format by the first number it gives, with the new prefix or the one they already have: "OF-2026-0001".
 In: the prefix, the format or both.
 Out: the numbering of the year, which the quotes made from now on use; the ones already made keep their numbers. Each
 year starts at 1 with the prefix and the format of the last one. It is apart from the invoice series: none of them
@@ -1718,7 +1730,7 @@ the administrator see "Save as template"; through the API, the others are told t
 Involved: INVOICE-F03, INVOICE-F04, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F28, INVOICE-F29, INVOICE-F33, INVOICE-F34, INVOICE-F35, INVOICE-F36, INVOICE-F38, BASE-F134
 
 ### INVOICE-F40 Ask the assistant for items and blocks for the open sheet
-<!-- from WORKBOOK.md sha256:78d3e28bff1c -->
+<!-- from WORKBOOK.md sha256:82f8b361dd28 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Invoices, assistant
@@ -1727,7 +1739,10 @@ Steps:
    switches to its narrow view, with narrow margins so that no figure is cut; on a phone, the assistant takes the whole
    screen.
 2. Ask it for what you want to add: "add a line of 4 h of training at €45", "add a maintenance section with 10 hours at
-   €45", "add a payment terms block", "put a note: hourly rate, €45".
+   €45", "add a payment terms block", "put a note: hourly rate, €45". It goes on the sheet even when it is named like a
+   service or a product of the catalogue ("add an item of keratin treatment at €45"): the assistant only creates a
+   service or a product, or adds to a sale of the POS, if you expressly ask it to ("create the keratin treatment at €45
+   in Services"), and then with its card, as always.
 3. What it proposes appears on the sheet highlighted, in its place, with "Accept" and "Undo", and the assistant says what
    it added and where. Rows go at the end of the table or of the section you name; a block, above the table, under the
    totals or, if it is an annex, at the end. What is proposed does not count in the total until it is accepted.

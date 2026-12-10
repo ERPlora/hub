@@ -538,7 +538,8 @@ cada invocación vuelve a sembrarlas. Tampoco escribe nunca en la BD compartida 
 sea `…e2e…`: se niega antes de sembrar. Cada
 sonda entra con su rol, en una conversación nueva y con su idioma, vacía antes los mensajes del mes de `a` y escribe
 `.artifacts/qa/<ejecución>/assistant-probes.md` (el informe: PASS, FAIL y N/A, la herramienta que eligió el modelo y
-los 300 primeros caracteres de la respuesta), su JSON, `.artifacts/qa/<ejecución>/<sonda>.png` y
+los 300 primeros caracteres de la respuesta; falla también una respuesta que escribe el nombre de una herramienta,
+`base__app__enable`), su JSON, `.artifacts/qa/<ejecución>/<sonda>.png` y
 `.artifacts/qa/<ejecución>/bench.json` (el registro de cada turno con el que se comparan modelos, abajo); nada de eso se
 sube.
 La carga de los ficheros está en `assistant-probes.ts`; la comprobación de cada sonda y el veredicto (`probeVerdict`),

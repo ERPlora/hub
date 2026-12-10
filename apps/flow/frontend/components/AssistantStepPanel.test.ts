@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
 import type { FixedByAppOut } from '../operations/flows';
-import { catalogNames, internalCodesIn, internalCodesInValues } from '../__tests__/internal-codes';
+import { catalogNames, internalCodesIn, internalCodesInValues, screenText } from '../__tests__/internal-codes';
 import { ionValue, mountFlow } from '../__tests__/mount-flow';
 import AssistantStepPanel from './AssistantStepPanel.vue';
 import ValueBox from './ValueBox.vue';
@@ -109,8 +109,11 @@ describe('AssistantStepPanel', () => {
     const s = await setup();
     await ionValue(s.find('flow-assistant-rounds-s1').element, '3', 'ionInput');
     expect(s.emitted().at(-1)).toMatchObject({ max_rounds: 3 });
+    // Out of 1 to 10 it is kept as typed, and the server refuses it next to the field (hub#3442).
     await ionValue(s.find('flow-assistant-rounds-s1').element, '40', 'ionInput');
-    expect(s.emitted().at(-1)).toMatchObject({ max_rounds: 10 });
+    expect(s.emitted().at(-1)).toMatchObject({ max_rounds: 40 });
+    await ionValue(s.find('flow-assistant-rounds-s1').element, '0', 'ionInput');
+    expect(s.emitted().at(-1)).toMatchObject({ max_rounds: 0 });
   });
 
   it('shows the server refusals next to their field', async () => {
@@ -268,7 +271,7 @@ describe('AssistantStepPanel fixed data', () => {
     const behalf = m.find('flow-assistant-pin-s1-appointment.appointment.cancel-on_behalf_of_customer-choice');
     expect(words('flow-assistant-pin-s1-appointment.appointment.cancel-on_behalf_of_customer-choice')).toEqual(['Sí', 'No']);
     const values = m.wrapper.findAll('input').map((input) => (input.element as HTMLInputElement).value);
-    expect([...internalCodesIn(m.wrapper.text(), catalogNames(APPOINTMENTS)), ...internalCodesInValues(values, catalogNames(APPOINTMENTS))]).toEqual([]);
+    expect([...internalCodesIn(screenText(m.wrapper), catalogNames(APPOINTMENTS)), ...internalCodesInValues(values, catalogNames(APPOINTMENTS))]).toEqual([]);
     await ionValue(behalf.element, 'false');
     expect(emitted().at(-1)).toMatchObject({ pinned: { 'appointment.appointment.cancel': { on_behalf_of_customer: false } } });
   });

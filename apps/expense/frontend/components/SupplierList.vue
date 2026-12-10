@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DataTable, EmptyState, FormModal, InlineFeedback } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn, EmptyState, FormModal, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonInput } from '@ionic/vue';
@@ -7,13 +7,14 @@ import { computed, ref } from 'vue';
 
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { useServerPage } from '../../../../base/frontend/lib/server-page';
+import { tablePaging, useServerPage } from '../../../../base/frontend/lib/server-page';
 import type { Supplier, SupplierSort } from '../operations/expense';
 
 const { t } = useBaseI18n();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage'));
 const table = useServerPage<SupplierSort>({ sort: 'name' });
+const paging = tablePaging(table);
 /** The search and the order, without the page: also the table's list query. */
 const listParams = computed(() => ({
   ...(table.words.value ? { search: table.words.value } : {}),
@@ -27,10 +28,10 @@ const open = ref(false);
 const editing = ref<Supplier>();
 const name = ref('');
 const taxId = ref('');
-const columns = computed(() => [
+const columns = computed<DataTableColumn<Supplier>[]>(() => [
   { key: 'name', label: t('expense.suppliers.name'), identity: { icon: () => 'ion:people-outline' }, sortable: true },
   { key: 'tax_id', label: t('expense.suppliers.taxId'), sortable: true },
-  { key: 'expense_count', label: t('expense.suppliers.expenseCount'), align: 'right' as const, sortable: true },
+  { key: 'expense_count', label: t('expense.suppliers.expenseCount'), align: 'right', sortable: true },
 ]);
 const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expense.suppliers.edit'), icon: 'ion:create-outline' }] : []);
 const modalError = computed(() => {
@@ -78,11 +79,7 @@ async function submit(): Promise<void> {
       searchable
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :max-window="table.max"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :columns="columns"
       :actions="actions"
       :row-clickable="canManage"
@@ -90,10 +87,7 @@ async function submit(): Promise<void> {
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('expense.suppliers.search')"
       :labels="{ loadError: $t('expense.suppliers.loadError'), retry: $t('expense.live.retry') }"
-      @page-change="table.goToPage"
-      @page-size-change="table.setPageSize"
-      @load-more="table.loadMore"
-      @sort-change="table.setSort"
+      route-query
       @row-click="edit"
       @action="edit($event.row)"
       @retry="refresh()"

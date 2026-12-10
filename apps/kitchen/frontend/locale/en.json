@@ -231,8 +231,11 @@
         "color": "Colour",
         "destination": "Destination",
         "printerUsage": "Printer function",
-        "printerName": "Printer (optional)",
-        "printerNameHint": "A printer of Printing by its name; empty: the printer of the function.",
+        "printerName": "Printer",
+        "printerOfFunction": "Printer of its function",
+        "printerMissing": "{name} (not in Printing)",
+        "printersNone": "Add a printer in Printing to choose one.",
+        "printersFailed": "The printers could not be loaded. Close and open the window again.",
         "active": "Active",
         "create": "Create station",
         "save": "Save"
@@ -273,7 +276,6 @@
       "search": "Search ticket or notes…",
       "empty": "No recent kitchen activity.",
       "loadError": "Could not load the history",
-      "system": "System",
       "entity": {
         "one": "entry",
         "many": "entries"

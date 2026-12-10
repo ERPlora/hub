@@ -14,6 +14,8 @@ instruction («get their OK beforehand») passes until it is added here; :data:`
 
 No tool is left out: the last nine that still said it (Time tracking, Automations, Staff and Invoicing, kept aside while
 pull requests edited their files) were fixed by hub#1175, and a new one fails here.
+
+The instructions of a turn are read with it in ``tests/test_guardrails_assistant_turns.py``, which needs a database.
 """
 
 import re
@@ -26,6 +28,11 @@ from base import assistant
 #: Names, never instructions: a label of the screen («Ask me first»), code (`ask_first`) and a dotted name (a tool, a
 #: domain, a number with decimals) are blanked before the sentences are read, so a description may name them.
 NAMES = re.compile(r"«[^»]*»|`[^`]*`|\b\w+(?:\.\w+)+\b")
+#: Asking which one they mean asks for a datum, never for a yes («ask which one they mean before any tool»): blanked
+#: like a name, up to the end of its clause or to what the sentence goes on to tell («…and confirm it first»).
+WHICH = re.compile(
+    r"\bask\s+(?:the\s+person\s+|them\s+)?which\b(?:(?!\s+(?:and|then|or)\b)[^,.;:])*", re.IGNORECASE
+)
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
 
 #: What makes the model stop in the chat before the card, each read within one sentence.
@@ -40,6 +47,9 @@ IN_THE_CHAT = (
     re.compile(r"\bwait\b[^.]*\b(?:yes|ok|okay|confirmation|go-ahead|answer|reply)\b", re.IGNORECASE),
     # «Read it before rectifying and tell the person this preview»: the read before a write tells it and stops there
     re.compile(r"\bbefore\b[^.]*\b(?:tell|show)\b[^.]*\b(?:the\s+person|them)\b", re.IGNORECASE),
+    # «Off: offer to turn it on with `base__app__enable`»: offered in its text, a tool named waits for a yes there; an
+    # offer that names no tool suggests something else the person may want («offer to route the products»)
+    re.compile(r"\boffer\s+to\b[^.]*·", re.IGNORECASE),
 )
 
 #: A negation right before the instruction («do not stop at the summary nor wait for a yes», «never ask them first»):
@@ -51,7 +61,7 @@ def stops_in_the_chat(description: str) -> list[str]:
     """The sentences of ``description`` that tell the model to ask, confirm or wait in the chat before the tool's
     card, as written after :data:`NAMES` is blanked; ``[]`` when none does."""
     found = []
-    for sentence in SENTENCE_END.split(NAMES.sub("·", description)):
+    for sentence in SENTENCE_END.split(WHICH.sub("·", NAMES.sub("·", description))):
         for pattern in IN_THE_CHAT:
             match = pattern.search(sentence)
             if match and not NEGATED.search(sentence[: match.start()]):
@@ -86,6 +96,14 @@ def test_the_guard_reads_the_old_texts_and_their_wordings():
         "invoice cannot be rectified it says why.",  # Invoicing
         "Changes nothing. Read it before closing and tell the person this summary; with none, no.",  # the old till
         "Before you run it, show them what it would send.",
+        # The apps off, hub#3394: the model offered it in its text, with no card. And the automations apps bring.
+        "Off: offer to turn it on with `base__app__enable`, whose card asks the person, then go on with what they asked.",
+        "If one does, offer to turn it on with `flow.recipe.enable`, with the permissions it asks for.",
+        "See whether a ready-made automation does it (`flow.recipe.list`): then offer to turn that one on with "
+        "`flow.recipe.enable`.",
+        # Asking which one excuses nothing else in its sentence.
+        "Ask which one they mean and confirm it first.",
+        "Ask which reason they give and wait for their yes.",
     ]
     assert [text for text in said if not stops_in_the_chat(text)] == []
 
@@ -107,6 +125,12 @@ def test_the_guard_lets_through_what_no_instruction_to_ask_in_the_chat_is():
         "To rectify, read it with the same reason and type and, in the same answer where you tell the person this "
         "preview, call this tool: its card is the confirmation.",
         "A role the business does not have is refused before the card: name the roles it has and let the person pick.",
+        # A question of which one, hub#2178: what they asked fits two apps.
+        "If what they ask fits both, ask which one they mean before any tool, naming both with what each is for.",
+        "Ask the person which one first.",
+        "Check that result against their request; never offer or call a write to undo it unless they ask.",
+        "So after creating one, say that nothing goes to it yet and offer to route the products or categories it "
+        "should get.",  # kitchen.station.create: what else the person may want, after the card
     ]
     assert {text: stops_in_the_chat(text) for text in fine if stops_in_the_chat(text)} == {}
 

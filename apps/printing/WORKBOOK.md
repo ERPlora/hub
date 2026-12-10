@@ -494,7 +494,10 @@ Pasos:
 2. Junto con el cobro, Ventas pide a Impresión el tique: el tique simplificado o la factura completa,
    con el QR de VeriFactu y el nombre de quien cobró («Cajero: Bea Ruiz»): el de «Mi perfil» en este
    negocio o, si no lo ha puesto, el de su cuenta. Sin nombre que poner, el papel no lleva esa línea:
-   nunca su correo ni un identificador interno, porque el tique se lo lleva el cliente.
+   nunca su correo ni un identificador interno, porque el tique se lo lleva el cliente. El tique dice cada tipo
+   de impuesto aplicado con su cuota, una línea por tipo y con el nombre del impuesto que se cobró, el mismo que
+   en pantalla: «IVA 10 % 5,48 €»; en un negocio de Canarias, «IGIC 7 % 0,10 €»; en uno de Ceuta o Melilla,
+   «IPSI 4 % 0,06 €». La factura completa lleva además su tabla de tipo, base y cuota.
 3. Si «Imprimir tique al cobrar» está encendido, el tique entra en la cola de la función Recibo
    con las copias de los ajustes y, si «Abrir cajón al cobrar» está encendido y entró efectivo, con la
    orden de abrir el cajón (PRINTING-F13); el dispositivo lo saca (PRINTING-F18). Tras cobrar, Ventas dice
@@ -676,6 +679,10 @@ Pasos:
    impresora y el dispositivo por su nombre, el trabajo como lo titula la cola (su documento y su número) y
    el documento de un trabajo nuevo con la palabra de la cola, nunca por un identificador; lo que quien
    pregunta no puede ver, o lo que ya no está (un dispositivo retirado), no sale en la tarjeta.
+   La impresora se busca entre las del negocio antes de enseñar la tarjeta: pedida por su función («la de cocina»)
+   o con un nombre que el negocio no tiene, la tarjeta sale con el nombre de la suya («ZZA-Cocina»), y nunca sale
+   para una impresora que el negocio no tiene ni, al elegir la impresora de una función, para una de otra función o
+   inactiva. Si no sabe cuál es, pregunta.
 3. Lo que deja en una cola que ningún dispositivo encendido imprime (ninguno dado de alta con esa impresora,
    o el que la tiene, apagado) no lo da por impreso: dice que queda en la cola de esa impresora y que saldrá
    cuando un dispositivo dado de alta la imprima.
@@ -791,7 +798,8 @@ Pasos:
 Entra: la impresora.
 Sale: su estado, cuántos trabajos esperan y desde cuándo, cuándo imprimió por última vez y su último
 error.
-Si falla: «No hay ninguna impresora con ese nombre.».
+Si falla: con un nombre que el negocio no tiene, dice cuáles tiene, por su nombre y su función: «No hay ninguna
+impresora llamada «Cocina». Las impresoras del negocio: «ZZA-Barra» (Recibo) y «ZZA-Cocina» (Cocina).».
 Implicados: PRINTING-F01
 
 ### PRINTING-F20 Cuánto tiempo guarda el hub los trabajos de impresión
@@ -1125,12 +1133,15 @@ Campos del documento que lee la impresora (los demás se ignoran):
 - `receipt` e `invoice`: `business_name`, `business_address`, `vat_number`, `phone`, `receipt_id`, `date`,
   `duplicate`, `rectifying`, `cashier`, `customer_name`, `customer_tax_id`, `customer_address`,
   `items` (`name`, `quantity`, `total`, `notes`, `components`, `modifiers`), `subtotal`,
-  `tax_amount`, `tax_label`, `tax_breakdown` (`rate`, `base`, `tax`), `discount`, `total`,
+  `tax_amount`, `tax_label`, `tax_breakdown` (`rate`, `base`, `tax`, `label`), `discount`, `total`,
   `payment_method`, `paid`, `added` (`label`, `amount`: lo que otra app añadió al pago, como la propina; un
   renglón cada uno entre lo pagado y el cambio, fuera del total, SALE-F39), `change`, `qr_data`, `qr_heading`,
   `qr_legend`, `receipt_header`,
   `receipt_footer`, `claim_*`, `promo_*`, `decimals`, `currency_symbol`, `locale`. Una `invoice` exige `vat_number`,
-  `receipt_id`, `customer_name`, `customer_tax_id` y `tax_breakdown` no vacío (422 si falta).
+  `receipt_id`, `customer_name`, `customer_tax_id` y `tax_breakdown` no vacío (422 si falta). `label` es el texto
+  de la fila del desglose («IGIC 7 %») y `tax_label`, el nombre de la línea única del impuesto («IGIC»): la app los
+  escribe tal cual y, sin ellos, pone «IVA». Esa línea única la llevan la cuenta, la factura completa y el tique de
+  una app que aún no imprime el desglose.
 - `prebill`: lo mismo sin número, QR ni pago, con `notice`; exige `items` no vacío. La app del dispositivo no
   pinta `vat_number` en este papel: Ventas manda el NIF como última línea de `business_address` (SALE-F21).
 - `kitchen_order`: `order_number`, `round_number`, `time`, `table`, `waiter`, `label`, `priority`, `allergy`, `items`
@@ -1178,8 +1189,9 @@ canal llama a sus operaciones con el contexto de la sesión del dispositivo:
    no retirado).
    `failed` → `printing.job.fail` con el error, `device`, `attempt` y `delivery`; solo vale para la entrega en curso. El
    error es el código de la app (`printer_unreachable`, `io_error`, `bluetooth_permission_denied`,
-   `invalid_printer_address`, `unknown_document_type`, `invalid_payload`, `print_outcome_unknown`), que `deviceError`
-   de `frontend/lib/format.ts` convierte en la frase; cualquier otro texto se enseña tal cual. `delivery` es
+   `invalid_printer_address`, `unknown_document_type`, `invalid_payload`, `print_outcome_unknown`), que el
+   servidor dice en palabras (`device_error` de `queries/words.py`, en `detail` de cada trabajo y en `last_error_text` de
+   cada impresora); cualquier otro texto se enseña tal cual. `delivery` es
    `not_sent` (de fábrica: no llegó nada a la impresora, el trabajo vuelve a la cola hasta 5 entregas) o `unknown`
    (parte ya escrita: el trabajo queda `unknown`). La app rechaza `erplora_print`, `erplora_test_print` o
    `erplora_open_drawer` con el código `print_outcome_unknown` cuando escribió parte del trabajo y después falló la

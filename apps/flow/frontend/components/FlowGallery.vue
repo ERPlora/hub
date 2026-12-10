@@ -2,16 +2,17 @@
 // The gallery (WORKBOOK FLOW-F04, F05, F08; the old module's `erp-flows-gallery`): ready-made
 // automations by sector, below the list, always. A card opens (one at a time) to say in words what it
 // will do, what the owner decides and what it will ask permission to do, and why. «Use this one»
-// creates it paused and with no permission (`flow.flow.create`) and hands it to the editor. A card the
-// business already has says how it is («Active», «Paused», «Unfinished») and offers «See it»; one whose
+// creates it paused and with no permission (`flow.flow.create`) and hands it to the editor. A card says how the
+// automation created with it is («Active», «Paused», «Unfinished») and offers «See it»; one whose
 // event another automation already starts on warns. A card whose apps are not in this business is
 // hidden and the apps are named below. A link (`?template=<id>`) opens a card and brings it into view.
 // Under its own cards, «Comes with …»: the ready-made automations the apps bring (FLOW-F33 to F35).
 import { InlineFeedback, StatusPill } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
-import { IonButton } from '@ionic/vue';
+import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, nextTick, ref, shallowRef, watch } from 'vue';
+import { useRoute } from 'vue-router';
 
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { usePhrasing } from '../composables/usePhrasing';
@@ -44,6 +45,17 @@ const create = useCommand('flow.flow.create');
 const SECTORS: readonly Sector[] = ['any', 'beauty', 'food'];
 const open = ref<string | null>(null);
 const errors = shallowRef<Record<string, ApiError>>({});
+// The card whose «Use this one» is making its automation or has handed it to its editor. Until the person is back here,
+// another tap does nothing: Ionic paints a disabled button a frame late, and the button came back before the editor.
+const using = shallowRef<string | null>(null);
+const route = useRoute();
+const here = route.path;
+watch(
+  () => route.path,
+  (path) => {
+    if (path === here) using.value = null;
+  },
+);
 
 const sectors = computed(() =>
   SECTORS.map((sector) => ({ sector, cards: props.catalog ? templatesOf(sector).filter((card) => runnable(card, props.catalog!)) : [] })).filter(
@@ -75,11 +87,14 @@ function toggle(card: FlowTemplate): void {
 }
 
 async function use(card: FlowTemplate): Promise<void> {
+  if (using.value) return;
+  using.value = card.id;
   errors.value = { ...errors.value, [card.id]: undefined as unknown as ApiError };
   try {
-    const flow = await create.run(toPayload(buildDocument(card, phrasing.value)));
+    const flow = await create.run({ ...toPayload(buildDocument(card, phrasing.value)), gallery_card: card.id });
     emit('created', flow);
   } catch (failure) {
+    using.value = null;
     errors.value = { ...errors.value, [card.id]: failure as ApiError };
   }
 }
@@ -142,8 +157,8 @@ const T = (card: FlowTemplate, key: string): string =>
               <span class="flow-gallery__summary">{{ T(card, 'summary') }}</span>
             </span>
             <StatusPill
-              v-if="existingFor(card, flows, phrasing)"
-              v-bind="statePill(existingFor(card, flows, phrasing)!, phrasing)"
+              v-if="existingFor(card, flows)"
+              v-bind="statePill(existingFor(card, flows)!, phrasing)"
             />
           </button>
           <div
@@ -186,20 +201,26 @@ const T = (card: FlowTemplate, key: string): string =>
             </InlineFeedback>
             <div class="flow-gallery__actions">
               <IonButton
-                v-if="existingFor(card, flows, phrasing)"
+                v-if="existingFor(card, flows)"
                 mode="md"
                 :data-testid="`flow-card-see-${card.id}`"
-                @click="emit('openFlow', existingFor(card, flows, phrasing)!)"
+                @click="emit('openFlow', existingFor(card, flows)!)"
               >
                 {{ $t('flow.gallery.see') }}
               </IonButton>
               <IonButton
                 mode="md"
-                :fill="existingFor(card, flows, phrasing) ? 'outline' : 'solid'"
-                :disabled="create.pending.value"
+                :fill="existingFor(card, flows) ? 'outline' : 'solid'"
+                :disabled="using !== null"
                 :data-testid="`flow-card-use-${card.id}`"
                 @click="use(card)"
               >
+                <IonSpinner
+                  v-if="using === card.id"
+                  slot="start"
+                  name="crescent"
+                  aria-hidden="true"
+                />
                 {{ $t('flow.gallery.use') }}
               </IonButton>
               <span class="flow-gallery__hint">{{ $t('flow.gallery.useHint') }}</span>
@@ -246,7 +267,7 @@ const T = (card: FlowTemplate, key: string): string =>
 .flow-gallery__card {
   border: 1px solid var(--ep-border, #d7d5cc);
   border-radius: 14px;
-  background: var(--ep-surface, var(--ion-card-background, #fff));
+  background: var(--ion-card-background);
   overflow: hidden;
 }
 .flow-gallery__card--open {
@@ -281,7 +302,7 @@ const T = (card: FlowTemplate, key: string): string =>
 .flow-gallery__summary,
 .flow-gallery__hint {
   font-size: 0.85rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-gallery__panel {
   display: flex;
@@ -298,7 +319,7 @@ const T = (card: FlowTemplate, key: string): string =>
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-gallery__actions {
   display: flex;

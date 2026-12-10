@@ -23,7 +23,7 @@ import { computed, ref } from 'vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
-import { useBusinessMoney, validityLabel } from '../lib/format';
+import { useBusinessMoney } from '../lib/format';
 import { DEFAULT_STATUS, statusColumn } from '../lib/status';
 import { appliesToLabel, ruleValueLabel } from '../lib/rules';
 import type { RuleType, Status } from '../operations/fields';
@@ -84,12 +84,7 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     format: (_, row) => appliesToLabel(row, t),
     filter: { type: 'select', options: SCOPES.map((value) => ({ value, label: t(`pricing.rules.scope.${value}`) })) },
   },
-  {
-    key: 'validity',
-    label: t('pricing.rules.columns.validity'),
-    priority: 5,
-    format: (_, row) => validityLabel(row.valid_from, row.valid_until, t, locale.value),
-  },
+  { key: 'validity', label: t('pricing.rules.columns.validity'), priority: 5 },
   { key: 'priority', label: t('pricing.rules.columns.priority'), sortable: true, align: 'right', priority: 6, format: (_, row) => String(row.priority) },
   statusColumn<RuleOut>(t('pricing.rules.columns.status'), t),
 ]);
@@ -208,6 +203,7 @@ async function onAction({ actionId, row }: { actionId: string; row: RuleOut }): 
       :search-placeholder="$t('pricing.rules.search')"
       :labels="{ add: $t('pricing.rules.new'), loadError: $t('pricing.rules.loadError'), retry: $t('pricing.live.retry') }"
       :columns="columns"
+      route-query="rules"
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

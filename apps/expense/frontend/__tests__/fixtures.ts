@@ -3,6 +3,7 @@ import type { Balance, ExpenseDetail, ExpensePage, ExpenseRow } from '../operati
 export function expenseRow(fields: Partial<ExpenseRow> = {}): ExpenseRow {
   return {
     id: 'e1',
+    title: fields.supplier_name ?? 'Iberdrola',
     status: 'to_review',
     kind: 'invoice',
     supplier_name: 'Iberdrola',
@@ -38,6 +39,8 @@ export function expenseDetail(fields: Partial<ExpenseDetail> = {}): ExpenseDetai
     duplicates: [],
     document: { name: 'december.pdf', content_type: 'application/pdf', size: 420 },
     confirmed_at: null,
+    bank_charge: null,
+    document_currency: '',
     ...fields,
   };
 }

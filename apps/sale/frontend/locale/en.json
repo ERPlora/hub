@@ -544,6 +544,7 @@
       "reason": "Reason",
       "reasonPlaceholder": "Why the money goes back",
       "total": "Refunding",
+      "breakdown": "{refund} of the sale {added}",
       "nothingToReturn": "Type how much goes back.",
       "amountInvalid": "{method}: type an amount, like 12.50.",
       "overCap": "{method}: {amount} is more than the {remaining} still refundable.",

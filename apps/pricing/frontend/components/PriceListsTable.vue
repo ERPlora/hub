@@ -22,10 +22,10 @@ import { useRouter } from 'vue-router';
 
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
-import { useLocale, useT } from '../composables/useT';
-import { useBusinessMoney, validityLabel } from '../lib/format';
+import { useT } from '../composables/useT';
+import { useBusinessMoney } from '../lib/format';
 import { DEFAULT_STATUS, statusColumn } from '../lib/status';
-import { groupName, taxBasisLabel } from '../lib/rules';
+import { taxBasisLabel } from '../lib/rules';
 import type { Status } from '../operations/fields';
 import type { PriceListListIn, PriceListOut, TaxBasis } from '../operations/price_lists';
 import ListConfirm, { type ListAction } from './ListConfirm.vue';
@@ -37,7 +37,6 @@ const BASES: readonly TaxBasis[] = ['business', 'included', 'excluded'];
 const session = useSession();
 const router = useRouter();
 const t = useT();
-const locale = useLocale();
 const money = useBusinessMoney();
 const canManage = computed(() => session.can('pricing.manage'));
 
@@ -70,11 +69,6 @@ const blocked = computed(() => blockingError(error.value));
 // The group filter offers the business's active groups (a handful).
 const { data: groups } = useLive('customer.group.list', { is_active: true, limit: 100 });
 
-function groupLabel(row: PriceListOut): string {
-  if (row.is_default) return t('pricing.lists.everybody');
-  return groupName(row.customer_group_id, row.customer_group_name, t);
-}
-
 const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
   { key: 'name', label: t('pricing.lists.columns.name'), sortable: true, cell: 'name', filter: { type: 'text' } },
   { key: 'code', label: t('pricing.lists.columns.code'), sortable: true, priority: 7, filter: { type: 'text' } },
@@ -84,7 +78,8 @@ const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
     label: t('pricing.lists.columns.group'),
     sortable: true,
     priority: 1,
-    format: (_, row) => groupLabel(row),
+    exportKey: 'group_label',
+    format: (_, row) => row.group_label || t('pricing.none'),
     filter: {
       type: 'select',
       key: 'customer_group_id',
@@ -97,14 +92,10 @@ const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
     sortable: true,
     priority: 5,
     format: (_, row) => taxBasisLabel(row.tax_included, t),
+    exportOptions: [{ value: '', label: taxBasisLabel(null, t) }, ...[true, false].map((value) => ({ value: String(value), label: taxBasisLabel(value, t) }))],
     filter: { type: 'select', key: 'tax_basis', options: BASES.map((value) => ({ value, label: t(`pricing.taxBasis.${value}`) })) },
   },
-  {
-    key: 'validity',
-    label: t('pricing.lists.columns.validity'),
-    priority: 2,
-    format: (_, row) => validityLabel(row.valid_from, row.valid_until, t, locale.value),
-  },
+  { key: 'validity', label: t('pricing.lists.columns.validity'), priority: 2 },
   { key: 'item_count', label: t('pricing.lists.columns.prices'), align: 'right', priority: 4, format: (_, row) => String(row.item_count) },
   statusColumn<PriceListOut>(t('pricing.lists.columns.status'), t),
 ]);
@@ -225,6 +216,7 @@ async function onAction({ actionId, row }: { actionId: string; row: PriceListOut
       :search-placeholder="$t('pricing.lists.search')"
       :labels="{ add: $t('pricing.lists.new'), loadError: $t('pricing.lists.loadError'), retry: $t('pricing.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

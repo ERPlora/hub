@@ -68,7 +68,9 @@ class JobCreateIn(Closed):
         None, description="The function that prints it; without it, from the document: kitchen_order → kitchen, "
         "barcode_label → label, the rest → receipt."
     )
-    printer: Name | None = Field(None, description="A given printer, by its id or its name («Kitchen»).")
+    printer: Name | None = Field(
+        None, description="A given printer, by its id or its name as the business named it; never its function (usage)."
+    )
     copies: int | None = Field(
         None,
         ge=1,
@@ -118,6 +120,10 @@ class JobOut(Schema):
     kind: JobKind = Field(description="document, test_page or drawer (open the drawer only).")
     document_type: str = Field(description="The document (empty for a test page or the drawer).")
     reference: str = Field(description="What names it: the number of its document (T-000123) or its title.")
+    label: str = Field(
+        description="How the queue titles it, in the reader's language: its document and its number («Receipt "
+        "T-000123»), or what it is when it has none («Open the drawer»)."
+    )
     format: JobFormat = Field(description="receipt or a4.")
     usage: Usage = Field(description="The function that prints it.")
     printer_id: UUID | None = Field(description="Its printer; none = the first device with a printer of its function.")
@@ -149,6 +155,10 @@ class JobOut(Schema):
     cancelled_at: datetime | None = Field(description="When it was cancelled.")
     cancelled_by: str = Field(description="Who cancelled it.")
     cancel_reason: str = Field(description="Why.")
+    detail: str = Field(
+        description="Why it is where it is, in the reader's words: who cancelled it and why, who sent it again, that "
+        "the device did not answer, or its last error; empty when there is nothing to say."
+    )
 
 
 class EncodingCandidateOut(Schema):
@@ -166,15 +176,6 @@ class PrinterTestOut(JobOut):
         description="With the lettered test, its lines in order: ask which one shows «€» right and set the printer to "
         "text with its encoding and code_table (printing.printer.update); none of them: it stays graphic. Null "
         "otherwise.",
-    )
-
-
-class JobDetailOut(JobOut):
-    """One job as the queue shows it, with its title."""
-
-    label: str = Field(
-        description="How the queue titles it, in the reader's language: its document and its number («Receipt "
-        "T-000123»), or what it is when it has none («Open the drawer»)."
     )
 
 

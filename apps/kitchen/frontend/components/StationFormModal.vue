@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // A station's dialog (WORKBOOK «Pantallas · Estaciones»; KITCHEN-F01, F02): Name («e.g. Grill»), Colour (the
 // chip of the display), Destination (screen and paper, screen only, paper only), Printer function (Kitchen,
-// Bar), Printer (optional: a printer of Printing by its name) and Active. «Create station»; editing,
-// «Save» with only what changed. A refusal shows in the dialog and what was typed stays.
+// Bar), Printer (the printer of its function, or one of the business's printers, read from Printing as it opens) and
+// Active. «Create station»; editing, «Save» with only what changed. A refusal shows in the dialog and what was typed
+// stays.
 import { FormModal } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
+import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
@@ -48,6 +49,7 @@ interface Form {
 }
 
 const t = useT();
+const client = useLiveClient();
 const creation = useCommand('kitchen.station.create');
 const update = useCommand('kitchen.station.update');
 const pending = computed(() => creation.pending.value || update.pending.value);
@@ -60,6 +62,18 @@ function fromStation(station: StationOut | null): Form {
 }
 
 const form = ref<Form>(fromStation(props.station));
+/** The business's printers; `null` until read, `'failed'` when they could not be. */
+const printers = shallowRef<string[] | 'failed' | null>(null);
+
+async function readPrinters(): Promise<void> {
+  printers.value = null;
+  try {
+    printers.value = (await client.api.call('kitchen.station.printers', {})).names;
+  } catch {
+    printers.value = 'failed';
+  }
+}
+
 watch(
   () => [open.value, props.station?.id] as const,
   ([isOpen]) => {
@@ -67,6 +81,7 @@ watch(
     form.value = fromStation(props.station);
     creation.error.value = null;
     update.error.value = null;
+    void readPrinters();
   },
   { immediate: true },
 );
@@ -75,6 +90,17 @@ const colors = computed(() => {
   const known = PALETTE.map(([hex, name]) => ({ hex, label: t(`kitchen.colors.${name}`) }));
   const current = form.value.color.toUpperCase();
   return known.some((color) => color.hex === current) ? known : [...known, { hex: form.value.color, label: t('kitchen.colors.custom', { hex: form.value.color }) }];
+});
+/** The printer of its function first, then the business's; the station's own stays offered while Printing lacks it. */
+const printerOptions = computed(() => {
+  const known = Array.isArray(printers.value) ? printers.value : [];
+  const own = props.station?.printer_name ?? '';
+  const options = [{ value: '', label: t('kitchen.stations.form.printerOfFunction') }, ...known.map((name) => ({ value: name, label: name }))];
+  return !own || known.includes(own) ? options : [...options, { value: own, label: t('kitchen.stations.form.printerMissing', { name: own }) }];
+});
+const printersHint = computed(() => {
+  if (printers.value === 'failed') return t('kitchen.stations.form.printersFailed');
+  return printers.value?.length === 0 ? t('kitchen.stations.form.printersNone') : undefined;
 });
 const title = computed(() => (props.station ? t('kitchen.stations.form.editTitle', { name: props.station.name }) : t('kitchen.stations.form.createTitle')));
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
@@ -190,20 +216,28 @@ async function save(): Promise<void> {
             {{ t(`kitchen.printerUsage.${value}`) }}
           </ion-select-option>
         </ion-select>
-        <ion-input
+        <ion-select
           data-testid="kitchen-station-form-printer_name"
           :value="form.printer_name"
           :label="t('kitchen.stations.form.printerName')"
-          :helper-text="t('kitchen.stations.form.printerNameHint')"
+          :helper-text="printersHint"
           label-placement="floating"
           fill="outline"
           mode="md"
-          :maxlength="100"
+          interface="popover"
           name="printer_name"
           :error-text="fieldErrors.printer_name"
           :class="invalid(fieldErrors.printer_name)"
-          @ion-input="set('printer_name', text($event.detail.value))"
-        />
+          @ion-change="set('printer_name', text($event.detail.value))"
+        >
+          <ion-select-option
+            v-for="printer in printerOptions"
+            :key="printer.value"
+            :value="printer.value"
+          >
+            {{ printer.label }}
+          </ion-select-option>
+        </ion-select>
         <ion-toggle
           data-testid="kitchen-station-form-is_active"
           label-placement="end"

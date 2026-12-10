@@ -17,8 +17,10 @@ import json
 import struct
 import zipfile
 
+import pydantic
 import pytest
 from django.contrib.auth import get_user_model
+from django.utils import translation
 from django.utils.translation import gettext_lazy
 from live import operations
 from live.context import OperationContext
@@ -401,6 +403,34 @@ def test_a_refusal_said_in_a_translatable_text_is_told_as_text():
     refused = InvalidPayload(said, code="invalid_field", fields={"customer_group": said})
 
     assert blueprint.calls.reason(refused) == "This group no longer exists."
+
+
+def test_a_datum_an_app_refuses_on_its_own_is_said_in_the_person_s_language():
+    with pytest.raises(pydantic.ValidationError) as caught:
+        get("demo.item.add_line").input(called="Mesa 4", text="Caña", qty="abc")
+
+    with translation.override("es"):
+        assert blueprint.calls.reason(caught.value) == "Introduce un número."
+
+
+def test_a_row_refused_says_why_in_the_person_s_language_naming_the_datum_as_its_screen_does(ctx):
+    """A file of one's own with a service whose price is not a number: the report says why in the person's language
+    and names the price as Services' screens do, never pydantic's English message nor the datum's code."""
+    bundle = blueprint.archive.Bundle(
+        manifest=manifest(apps=["service"], vertical="salon"),
+        data={
+            "service.service": [
+                {"name": "Corte", "price": 1500, "tax_category_key": "service.generic"},
+                {"name": "ZZB-IMP Fila mal escrita", "price": "abc", "duration_minutes": -5, "tax_category_key": "service.generic"},
+            ],
+        },
+    )
+
+    result = blueprint.loading.apply(ctx, bundle, apps=None)
+
+    services = next(dataset for app in result.report["apps"] for dataset in app["datasets"] if dataset["key"] == "service.service")
+    assert (services["created"], services["failed"]) == (1, 1)
+    assert services["problems"] == ["«ZZB-IMP Fila mal escrita»: Precio: Introduce un número entero."]
 
 
 def test_a_product_whose_category_is_not_there_is_created_and_the_missing_link_is_told(ctx):

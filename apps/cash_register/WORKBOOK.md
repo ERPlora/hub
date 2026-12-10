@@ -137,8 +137,9 @@ Encima de la tabla pueden salir dos avisos:
   «Detalle».
 
 #### Detalle de la sesión
-Desde **Caja**, «Detalle» o tocar una fila: se abre como página, con su flecha de volver. Título
-«Detalle de la sesión · S-…». Un resumen
+Desde **Caja**, «Detalle» o tocar una fila: se abre como página, con su flecha de volver y su propia
+dirección, que vuelve al recargar y se abre por su enlace, también en otra pestaña; arriba, **Copiar enlace**
+(solo el icono) la copia y avisa «Enlace copiado». Título «Detalle de la sesión · S-…». Un resumen
 en dos columnas: Estado, Cajón, Abierta (cuándo y quién), Cerrada (cuándo y quién, o «Cerrada sola»),
 Movimientos (cuántos), Fondo de apertura, Ventas (todas las formas de pago) y, debajo, Ventas en
 efectivo, Ventas con tarjeta y Ventas con otras formas de pago (esta solo si hubo), Devoluciones,
@@ -443,7 +444,8 @@ diferencia (contado − esperado: positiva sobra, negativa falta), a nombre de q
 pase después (una anulación de ayer) va al turno abierto, nunca a este.
 Si falla: «Escribe el efectivo contado para cerrar la sesión.» con el campo vacío (la pantalla siempre
 lo pide; el ajuste de recuento obligatorio lo hace cumplir también al asistente y a la API); uno ilegible, negativo
-o ambiguo se dice debajo del campo y no cierra nada (se lee como el fondo al abrir la sesión). «Cerrar sesión» está en gris mientras el negocio no haya dicho todavía su moneda, y el último arqueo de cierre
+o ambiguo se dice debajo del campo y no cierra nada (se lee como el fondo al abrir la sesión); el motivo que da el
+servidor debajo del contado se quita en cuanto se vuelve a escribir. «Cerrar sesión» está en gris mientras el negocio no haya dicho todavía su moneda, y el último arqueo de cierre
 no se escribe en el campo hasta entonces: el contado se escribe y se lee en ella (sin ella, «1500» yenes
 se guardaría como 150 000 y el arqueo de 1500 yenes saldría como «15.00»). Si la moneda no se puede leer, la ventana lo dice («No se ha podido leer la moneda del negocio», con el
 motivo) y ofrece «Reintentar», que la vuelve a pedir; en cuanto llega, «Cerrar sesión» se enciende. Si otro
@@ -498,7 +500,8 @@ Pasos:
 3. Repasa Movimientos: cada venta se nombra por su documento («Tique …», «Factura …»), una devolución
    «Devolución de …» y una anulación «Anulación de …»; un movimiento a mano enseña su concepto. Y repasa
    Arqueos.
-4. Pulsa «Volver».
+4. Para mandársela a otra persona, pulsa **Copiar enlace**: quien abre ese enlace ve la misma sesión.
+5. Pulsa «Volver»: vuelve a la lista como estaba o, si se abrió por un enlace, a la lista.
 Entra: la sesión elegida; el número y el documento de cada venta, de Ventas.
 Sale: nada; es de solo lectura.
 Si falla: «No se pudo cargar el detalle de la sesión» o el error de cada tabla con «Reintentar». La sesión

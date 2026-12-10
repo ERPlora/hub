@@ -18,7 +18,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useSentOrders } from '../composables/useSentOrders';
 import { type AheadDetails, aheadBlock, aheadWays, NO_DETAILS, turnedOffBy, type Way } from '../lib/ahead';
-import { addLine, type BasketLine, basketTotal, setQuantity, toSend } from '../lib/basket';
+import { addLine, basketCount, type BasketLine, basketTotal, PORTION, setQuantity, toSend } from '../lib/basket';
 import type { MenuComboOut, MenuItemOut, PublicMenuOut } from '../operations';
 import BasketSheet from './BasketSheet.vue';
 import type { PickGroup } from './ChoicePicker.vue';
@@ -72,7 +72,7 @@ async function load(): Promise<void> {
 }
 
 const sheetOpen = ref(false);
-const opened = ref<OpenedDish>({ name: '', description: '', price: 0, image_url: '', allergens: [] });
+const opened = ref<OpenedDish>({ name: '', description: '', price: 0, image_url: '', allergens: [], ...PORTION });
 const groups = ref<PickGroup[]>([]);
 /** What the open sheet adds: a dish or a set menu, by its id. */
 let adding: Pick<BasketLine, 'kind' | 'ref'> = { kind: 'dish', ref: '' };
@@ -105,7 +105,7 @@ function openDish(dish: MenuItemOut): void {
 }
 
 function openCombo(combo: MenuComboOut): void {
-  opened.value = { ...combo, description: '', allergens: [] };
+  opened.value = { ...combo, description: '', allergens: [], ...PORTION };
   groups.value = combo.courses.map((course) => ({ ...course, options: course.choices }));
   openedDish = '';
   adding = { kind: 'menu', ref: combo.id };
@@ -127,12 +127,12 @@ watch(ways, (offered) => {
 const basketOpen = ref(false);
 const sending = ref(false);
 const sendError = ref<FormModalError | null>(null);
-const units = computed(() => lines.value.reduce((sum, line) => sum + line.quantity, 0));
+const units = computed(() => basketCount(lines.value));
 const total = computed(() => formatMoney(basketTotal(lines.value), locale.value, props.money));
 
 function add(added: Added): void {
-  const { name, price } = opened.value;
-  lines.value = addLine(lines.value, { ...adding, name, price, ...added });
+  const { name, price, unit, price_ratio: ratio } = opened.value;
+  lines.value = addLine(lines.value, { ...adding, name, price, unit, ratio, ...added });
   sheetOpen.value = false;
 }
 
@@ -300,6 +300,8 @@ onMounted(load);
                   :name="dish.name"
                   :detail="dish.description"
                   :price="dish.price"
+                  :price-quantity="dish.price_quantity"
+                  :pricing-unit="dish.pricing_unit"
                   :image-url="dish.image_url"
                   :allergens="dish.allergens"
                   :money="money"

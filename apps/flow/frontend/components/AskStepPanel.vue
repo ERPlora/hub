@@ -36,12 +36,6 @@ const carriesOn = computed(() => props.step.on_no === 'continue' || props.step.o
 function change(patch: Partial<AskStep>): void {
   emit('update:step', { ...props.step, ...patch });
 }
-
-function setHours(text: string | null | undefined): void {
-  const hours = Math.round(Number(text));
-  if (!Number.isFinite(hours) || hours < 1) return;
-  change({ hours: Math.min(MAX_HOURS, hours) });
-}
 </script>
 
 <template>
@@ -104,7 +98,7 @@ function setHours(text: string | null | undefined): void {
       mode="md"
       :error-text="error('hours')"
       :class="{ 'ion-invalid ion-touched': !!error('hours') }"
-      @ion-input="setHours($event.detail.value)"
+      @ion-input="change({ hours: Number($event.detail.value) })"
     />
     <div class="flow-ask__pair">
       <IonSelect

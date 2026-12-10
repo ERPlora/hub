@@ -15,7 +15,7 @@ from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.expense.documents import shown_name
-from apps.expense.models import Expense, ExpenseTaxLine
+from apps.expense.models import BankCharge, Expense, ExpenseTaxLine
 from apps.expense.schemas import ExpenseFileIn, ExpenseFileOut, ExpenseListIn, ExpenseOut, ExpensePage, ExpenseRefIn
 from base.files.names import served
 from base.ordering import list_order
@@ -164,6 +164,7 @@ def detail(expense: Expense) -> dict:
     lines = list(expense.tax_lines.all())
     return {
         **{field.attname: getattr(expense, field.attname) for field in Expense._meta.concrete_fields},
+        "title": expense.title,
         "registry": expense.registry,
         "base": sum(line.base for line in lines),
         "vat": sum(line.tax for line in lines),
@@ -173,6 +174,7 @@ def detail(expense: Expense) -> dict:
         "possible_duplicate": bool(duplicates),
         "no_data": _with_no_data(Expense.objects.filter(pk=expense.pk)).values_list("no_data", flat=True).get(),
         "document": document_of(expense),
+        "bank_charge": BankCharge.objects.filter(expense=expense).values("date", "description").first(),
     }
 
 

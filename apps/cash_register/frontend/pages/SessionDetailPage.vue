@@ -6,8 +6,8 @@
 // receipt printer's queue (Printing's PRINTING-F17), or on the device when no receipt printer takes it
 // (the browser's dialog; inside the installed app, its print screen, hub#455; a refusal says why). A blind count
 // hides «Print» on an open session from whoever may not see the expected cash. Read-only; everything re-runs by
-// itself (a sale, a movement, a count, the close).
-import { InlineFeedback } from '@erplora/ui/components';
+// itself (a sale, a movement, a count, the close). The session is at its own address, which «Copy link» copies.
+import { CopyLinkButton, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -77,6 +77,12 @@ async function printReport(): Promise<void> {
     :tabs="tabs"
     :tabs-label="$t('cash_register.tabs.label')"
   >
+    <template
+      v-if="session"
+      #actions
+    >
+      <CopyLinkButton data-testid="cash-register-detail-copy-link" />
+    </template>
     <InlineFeedback
       v-if="status === 'reconnecting'"
       tone="warning"
@@ -150,6 +156,7 @@ async function printReport(): Promise<void> {
         :query="{ session_id: session.id }"
         testid="cash-register-session-movements"
         :empty-message="$t('cash_register.detail.noMovements')"
+        route-query
       />
       <h3>{{ $t('cash_register.detail.counts') }}</h3>
       <SessionCounts :session-id="session.id" />

@@ -254,6 +254,7 @@ const blocked = computed(() => blockingError(error.value));
           :error="listError"
           :labels="{ loadError: $t('staff.commissions.loadError'), retry: $t('staff.live.retry') }"
           :columns="columns"
+          route-query
           @retry="refresh()"
         >
           <template #name="{ row }">
@@ -312,7 +313,7 @@ const blocked = computed(() => blockingError(error.value));
 
 .staff-commissions__days {
   margin: 0;
-  color: var(--ep-medium, var(--ion-color-medium, #92949c));
+  color: var(--ep-text-muted);
   font-size: 0.875rem;
 }
 
@@ -330,9 +331,9 @@ const blocked = computed(() => blockingError(error.value));
   flex-direction: column;
   gap: 0.375rem;
   padding: 1rem 1.125rem;
-  background: var(--ep-card-background, var(--ion-card-background, var(--ion-background-color, #fff)));
+  background: var(--ion-card-background);
   color: var(--ion-text-color, #1f2933);
-  border: 1px solid var(--ep-border-color, var(--ion-border-color, rgba(0, 0, 0, 0.08)));
+  border: 1px solid var(--ep-border);
   border-radius: var(--ep-radius, 12px);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
 }
@@ -343,7 +344,7 @@ const blocked = computed(() => blockingError(error.value));
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--ep-medium, var(--ion-color-medium, #92949c));
+  color: var(--ep-text-muted);
 }
 
 .staff-commissions__total-value {

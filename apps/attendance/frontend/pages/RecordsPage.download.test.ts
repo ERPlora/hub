@@ -42,6 +42,13 @@ describe('RecordsPage: the query of the list', () => {
     expect(request.columns.find((column) => column.key === 'status')?.options).toEqual({ open: 'Open', closed: 'Closed', needs_review: 'Needs review' });
   });
 
+  it('downloads the worked time, the breaks and the location from the fields that say them as the list does', async () => {
+    const s = await setup();
+    const request = await downloadList(s.wrapper, 'xlsx');
+    const keys = Object.fromEntries(request.columns.map((column) => [column.label, column.key]));
+    expect(keys).toMatchObject({ 'Breaks (min)': 'break_minutes', Worked: 'worked_time', Location: 'location' });
+  });
+
   it('has no export button of its own: the CSV is the table’s', async () => {
     const s = await setup();
     expect(s.wrapper.find('[data-testid="attendance-export-csv"]').exists()).toBe(false);

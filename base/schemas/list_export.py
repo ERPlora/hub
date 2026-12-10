@@ -3,6 +3,7 @@ columns travel in the query, each as JSON."""
 
 from typing import Annotated, Any, Literal
 
+from live.ninja import field_message
 from ninja import Field, Schema
 from pydantic import PrivateAttr, TypeAdapter, ValidationError, model_validator
 from pydantic_core import InitErrorDetails, PydanticCustomError
@@ -19,7 +20,8 @@ class ListColumnIn(Schema):
     label: str = Field(max_length=120, description="Its header, as the table shows it.")
     options: dict[str, str] = Field(
         default_factory=dict,
-        description="The words the table shows for each value the column holds, by value («paid» → «Paid»).",
+        description="The words the table shows for each value the column holds, by value («paid» → «Paid»); those of an "
+        "empty one, by an empty text.",
     )
 
 
@@ -57,7 +59,7 @@ class ListExportIn(Schema):
             try:
                 setattr(self, f"_{name}", adapter.validate_json(getattr(self, name)))
             except ValidationError as invalid:
-                reason = invalid.errors()[0]["msg"]
+                reason = field_message(invalid.errors()[0])
                 errors.append({"type": PydanticCustomError("invalid_json", reason), "loc": (name,), "input": getattr(self, name)})
         if errors:
             raise ValidationError.from_exception_data("ListExportIn", errors)

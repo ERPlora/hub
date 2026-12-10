@@ -122,9 +122,10 @@ def _new_job(ctx: OperationContext, **values) -> PrintJob:
         },
         "description": "Print a document: put it in the print queue, where the device next to its printer prints it. "
         "The document is structured (a receipt: business_name, receipt_id, items [{name, quantity, total}], totals, "
-        "payment; a barcode label: product_name, barcode, price) and goes to the printer of its function, or to a "
-        "printer named («print it on Kitchen»). The same job_key twice is one job.",
+        "payment; a barcode label: product_name, barcode, price) and goes to the printer of its function (the "
+        "kitchen's, the bar's), or to a printer named by its name. The same job_key twice is one job.",
         "risk": "normal",
+        "check": "printing.printer.check",
     },
 )
 def create_job(ctx: OperationContext, data: JobCreateIn) -> dict:
@@ -225,7 +226,8 @@ def _copies(data: JobCreateIn, settings) -> int:
                 "manda una hoja de prueba a la impresora de la barra",
             ),
         },
-        "description": "Print a test page on a printer, named by its name or id («test the kitchen printer»): the device "
+        "description": "Print a test page on a printer, named by its name or id («test the kitchen printer»: the one "
+        "of that function, by its name): the device "
         "next to it prints the sheet with the printer's address and the time, or an A4 page on the system printer. When "
         "the answer says no device that prints that printer is on, say the page stays in that printer's queue until a "
         "device set up in Printing › Devices prints it, never that it printed. Printers print as an image; only when "
@@ -233,6 +235,7 @@ def _copies(data: JobCreateIn, settings) -> int:
         "E) and the answer lists the lines: ask which one shows «€» right and set the printer to text with that "
         "line's values (printing.printer.update); none of them, it stays graphic.",
         "risk": "normal",
+        "check": "printing.printer.check",
     },
 )
 def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
@@ -301,6 +304,7 @@ def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
         "printer, which has no drawer. When the answer says no device that prints that printer is on, say the drawer "
         "opens once a device set up in Printing › Devices takes it, never that it opened.",
         "risk": "normal",
+        "check": "printing.printer.check",
     },
 )
 def test_drawer(ctx: OperationContext, data: PrinterRefIn) -> dict:

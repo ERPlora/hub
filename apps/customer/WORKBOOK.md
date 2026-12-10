@@ -122,7 +122,9 @@ Etapa, Origen, Canal preferido, Compras, Gastado, Última compra, Activo, notas 
 aniversario y campos personalizados); «Grupos» y «Etiquetas» con casillas; «Consentimiento de
 marketing» con una línea por canal y «Todo lo que se decidió»; «Añadir nota»; «Actividad»;
 «Compras», una tabla con la fecha, el importe y el estado de cada venta; «Pedidos enlazados», una tabla con cada
-pedido y cuándo se enlazó; y al final los bloques de otras apps (hoy, el
+pedido como lo nombra Ventas (mientras está abierto, su mesa, su título o su importe y la hora a la que se abrió;
+ya cobrado, su título y el número de su venta, el que se busca en Ventas; «—» si quien mira no puede ver ventas,
+nunca un identificador) y cuándo se enlazó; y al final los bloques de otras apps (hoy, el
 «Historial de visitas» de Citas). Quien no ve el contacto de los clientes tiene la ficha sin «Email» ni «Teléfono»
 y el consentimiento sin la dirección para la que se dio.
 
@@ -309,7 +311,7 @@ dirección para la que se dio: cambiar el teléfono o el email no lo traslada (C
 Si falla: un campo obligatorio vacío («Este campo es obligatorio.»), un valor que no encaja con su
 tipo («Introduce un número.» si se escribe «tres» en un número, «Elige una de las opciones.»), un
 campo que ya no existe o un teléfono que no es de su país rechazan TODO el guardado:
-el motivo sale junto a su campo y la ficha conserva lo que tenía guardado. La casilla «Activo»
+el motivo sale junto a su campo, hasta que se corrige ese campo, y la ficha conserva lo que tenía guardado. La casilla «Activo»
 desmarcada solo cambia la cifra «Activos»: la ficha sigue saliendo en búsquedas, en el TPV y en
 WhatsApp.
 Implicados: WHATSAPP_INBOX-F04
@@ -329,8 +331,8 @@ eso no lo apunta él y que se hace en «Salud y alergias» de la ficha, con su p
 Sale: la nota, que ES su entrada de la actividad (una sola fila: no puede haber nota sin actividad),
 y el aviso de nota añadida (`customer.note.added`). Las notas no se editan ni se borran. Una
 automatización puede escribir notas por el mismo servicio.
-Si falla: una nota vacía sale debajo del campo; «Este cliente ya no está disponible.» si la ficha ya
-no existe.
+Si falla: una nota vacía sale debajo del campo; el motivo que da el servidor bajo la nota se quita en cuanto
+se vuelve a escribir; «Este cliente ya no está disponible.» si la ficha ya no existe.
 Implicados: CUSTOMER-F32
 
 ### CUSTOMER-F06 Poner grupos y etiquetas a una ficha
@@ -417,9 +419,10 @@ Pantalla: Clientes
 Pasos:
 1. Con la búsqueda y los filtros que se quieran, pulsa **Descargar** en la barra de la tabla y elige **CSV** (Excel y
    PDF son los de toda lista).
-2. El navegador descarga el fichero «customers.csv» con TODAS las fichas que cumplen la búsqueda, no solo la
+2. El navegador descarga el fichero «clientes.csv» («customers.csv» en inglés) con TODAS las fichas que cumplen la
+   búsqueda, no solo la
    página que se ve.
-3. Pedido al asistente («Sácame todos los clientes en un CSV»), bajo su respuesta sale «Descargar customers.csv», el
+3. Pedido al asistente («Sácame todos los clientes en un CSV»), bajo su respuesta sale «Descargar clientes.csv», el
    mismo fichero que da **Descargar**; el asistente no pega las fichas en el chat.
 Entra: la búsqueda y los filtros de la tabla.
 Sale: un fichero con las columnas `name`, `email`, `phone`, `tax_id`, `company_name`, `address`,
@@ -764,7 +767,8 @@ Entra: el nombre y, si lo das, el teléfono.
 Sale: la ficha nueva, con origen «En el local», y la cita con ella.
 Si falla: el motivo sale dentro de «Elegir cliente», junto a lo que has escrito (un teléfono que no es
 de su país, debajo de «Teléfono»), y no se pierde nada: ni el nombre y el teléfono tecleados ni los
-servicios, el profesional, el día y la hora de la cita. Corrige y vuelve a pulsar «Crear y asignar».
+servicios, el profesional, el día y la hora de la cita. El motivo de un campo se quita en cuanto se corrige
+ese campo; corrige y vuelve a pulsar «Crear y asignar».
 Quien no gestiona fichas no ve «+ Nuevo cliente».
 Implicados: APPOINTMENT-F01, CUSTOMER-F18
 
@@ -1057,7 +1061,7 @@ nada y sale la tarjeta nueva.
 | El consentimiento en vigor de una ficha, por finalidad y canal (también para las API keys) | ver | F14, F15 | sí | `customer.consent.state` |
 | Todo lo que se decidió sobre el consentimiento de una ficha | ver | F14, F15 | sí | `customer.consent.history` |
 | Qué cliente tiene un pedido | ver | F17, F19 | sí | `customer.order.customer` |
-| Los pedidos de una ficha (también para las API keys) | ver | F19 | sí | `customer.order.list` |
+| Los pedidos de una ficha (también para las API keys), cada uno con el nombre que le da Venta, leído para toda la página en una sola lectura (`sale.order.names`); vacío si quien mira no puede ver ventas | ver | F19 | sí | `customer.order.list` |
 | Los datos de salud de una ficha y su permiso (solo en pantalla) | ver | F32 | sí | `customer.health.detail` |
 | Un grupo por su id o por su nombre, también uno no activo: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97) | ver | F06, F27 | no | `customer.group.detail` |
 | Una etiqueta por su id o por su nombre, también una no activa: lo que lee la tarjeta del asistente (BASE-F97) | ver | F06, F28 | no | `customer.tag.detail` |

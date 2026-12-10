@@ -50,22 +50,22 @@ content and the design are kept apart.
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Website
-<!-- from WORKBOOK.md sha256:d7dd8fb349c5 -->
+<!-- from WORKBOOK.md sha256:0494820c87db -->
 Here you prepare and publish the business's website. At the top you see whether it is online and at what address,
 with **Save**, **Publish**, **Take offline** and **Share and QR**. Below, the editor (design, colours, background and
-each section) and the preview as your customers will see it; on a tablet or a phone, the **Edit / Preview** tab
-switches between the two. What you change is kept in a draft, and your customers do not see it until you tap
+each section) and the preview as your customers will see it; when the screen has no room for both (on a tablet, on a
+phone or with the assistant open beside it), the **Edit / Preview** tab switches between the two. What you change is kept in a draft, and your customers do not see it until you tap
 **Publish**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:3a05247ae6bd -->
+<!-- from WORKBOOK.md sha256:2cbb4d7c7180 -->
 At the top, the status: «Your website is not online yet…» (never published), «Your website is offline…» (taken
 offline) or «Your website is online at …» (with the address), and «You have changes that are not published yet.»
 when the draft has changed since the last publication. Next to it, **Save**, **Publish**, **Take offline** (only when
 online) and **Share and QR**, and whether everything is saved or not.
 
-Below, the editor and the preview. On a computer, side by side; on a tablet or a phone, an **Edit / Preview** tab
-switches between the two.
+Below, the editor and the preview. On a computer, side by side; when the screen has no room for both (on a tablet, on
+a phone or with the assistant open beside it), an **Edit / Preview** tab switches between the two.
 
 - **Design**: four cards with a drawing of each template in the palette's colours: **Classic** (centred and warm: the
   cover across the whole header under a veil, a serif title over a rule in the second colour and each section
@@ -189,7 +189,7 @@ what the owner writes, as written.
 | WEBSITE-F13 | Read the dishes in the visitor's language | not done — the catalog shows the products as they were written (hub#2312) |
 
 ### WEBSITE-F01 Fill in and save the draft
-<!-- from WORKBOOK.md sha256:281d13b37d73 -->
+<!-- from WORKBOOK.md sha256:01df7a73b800 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -202,7 +202,8 @@ In: the template, the colours and the whole content of the nine sections. Images
 (WEBSITE-F04); where they are served is written by the server.
 Out: the saved draft; customers see nothing until it is published (WEBSITE-F07). Notice `website.site.updated`
 (only if something changed).
-If it fails: «The website could not be saved» and the reason under each field, without losing what was typed: texts
+If it fails: «The website could not be saved» and the reason under each field, until that field is corrected, without
+losing what was typed: texts
 too long, a link that does not start with https, «Enter a phone number: digits, spaces and an optional + in front.»,
 «Enter a valid email address.», «The opening and the closing time cannot be the same.», «Each day can only appear
 once.», «Paste the link of your business on Google Maps, or its Place ID.» or «This image was not uploaded to this
@@ -265,7 +266,7 @@ anyway.
 Involved: WEBSITE-F01, WEBSITE-F11
 
 ### WEBSITE-F05 Show the catalog
-<!-- from WORKBOOK.md sha256:6a1e20387b01 -->
+<!-- from WORKBOOK.md sha256:29bf0b919f91 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -282,9 +283,10 @@ category, last), up to 200 items, with pills to jump between categories when the
 carries its photo (its own or the image library's; without a photo, a gradient with its initial), its description and
 its allergens by name, in the visitor's language («Allergens: Gluten, Milk»); each service, its duration. Prices, in the
 business's currency (its country's) with its decimals; for a business in Spain: «€15.00», «From €40.00», «€20.00 /
-hour» or «Free»; a variable price is not shown. Publishing keeps a copy, and the page refreshes it on opening with the
-products or services of that moment; if the business's country changes, the page and the preview come out in the new
-currency at once, without publishing again. Notice `website.site.updated`.
+hour» or «Free»; a variable price is not shown. A product sold by weight or by measure says what its price is for, as
+the tables' QR menu does: «€32.00 / kg», «€6.50 / 100 g». Publishing keeps a copy, and the page refreshes it on
+opening with the products or services of that moment; if the business's country changes, the page and the preview come
+out in the new currency at once, without publishing again. Notice `website.site.updated`.
 If it fails: without Inventory or Services on, the note «Turn on Inventory or Services to show your products or
 services here.»; if the saved source is an app that was turned off, «Inventory is not on in this business: your page
 shows no catalog until you turn it on or choose another source.» (or Services) and the page has no catalog, never an
@@ -292,13 +294,13 @@ error; if the categories cannot be read, «The categories could not be loaded» 
 Involved: INVENTORY-F27, INVENTORY-F36, SERVICE-F10, WEBSITE-F07, WEBSITE-F10, WEBSITE-F13
 
 ### WEBSITE-F06 See the preview
-<!-- from WORKBOOK.md sha256:d7153d07ee3b -->
+<!-- from WORKBOOK.md sha256:bab5a70919ae -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator
 Screen: Website
 Steps:
-1. On a computer the preview is beside the editor; on a tablet or a phone, tap the **Preview** tab (**Edit** goes
-   back to the editor).
+1. On a computer the preview is beside the editor; on a tablet, on a phone or with the assistant open beside it, tap
+   the **Preview** tab (**Edit** goes back to the editor).
 2. **Computer** or **Phone** changes its width and **Reload the preview** asks for it again; it reloads on its own
    after each save.
 In: the saved draft.

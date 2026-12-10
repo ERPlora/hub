@@ -348,8 +348,8 @@ por el que va. Se crean solas con tu primera venta: crea o cambia una solo si qu
 seguir la numeración que traías de otro sistema. Solo la ve quien lleva las series.
 
 #### Detalle
-Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con «Código» (con su año: «FACT · 2026»), «Nombre», «Tipo», «Prefijo», «Formato» (vacío se lee
-`PREFIJO-AAAA-NNNNNN`), «Nº actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». En una tableta, el
+Menú **Facturación → Series** (solo con permiso de llevar las series). Una tabla con «Código» (con su año: «FACT · 2026»), «Nombre», «Tipo», «Prefijo», «Formato» (el primer número
+que da, como en la lista al elegirlo: «FACT-2026-000001»), «Nº actual», «Activa» y «Predet.»; buscador «Buscar código, nombre…». En una tableta, el
 prefijo y el formato se ven al abrir la fila; en el teléfono, también lo que va después del nombre. **+** abre «Nueva serie de numeración»; «Editar» (o pulsar la fila) abre «Editar serie
 {código}» (INVOICE-F12, INVOICE-F13). Sin emisor, lo dice el mismo aviso «Todavía no puedes facturar» de la
 campana que en **Facturas**, una sola vez, y ninguno en la pantalla.
@@ -821,7 +821,8 @@ Pasos:
    si no existe, la crea en ese momento con el contador a 0, heredando nombre, prefijo y formato de la del año anterior con ese código (o, la
    primera vez, con el código como prefijo).
 2. Sube el contador de esa serie en uno y escribe el número con el formato de la serie (sin formato,
-   `TICKET-2026-000001`) en la misma operación que guarda el documento.
+   `TICKET-2026-000001`) en la misma operación que guarda el documento. Una serie sin prefijo propio numera con su
+   código: un número nunca empieza por el guion («-2026-000001»).
 3. El 1 de enero, a la hora del negocio, el siguiente documento abre la serie del año nuevo y vuelve a 1
    (o al «Siguiente número» que se le haya fijado).
 Entra: el código de serie que toca (TICKET para los tiques, FACT para las facturas completas y las
@@ -847,7 +848,8 @@ Pasos:
    o «FACT20260001». Todos llevan el año y el prefijo, para que no se repitan números entre años ni entre
    series. «Otro formato» abre un campo donde se escribe con los marcadores que salen debajo.
 3. Pulsa «Crear serie». La ventana se cierra y la serie aparece con «Nº actual» uno menos que el
-   siguiente número.
+   siguiente número y, en «Formato», el primer número que da: el que decía la lista o, con «Otro formato», el suyo,
+   nunca sus marcadores. Si se le pide al asistente, su tarjeta dice el «Formato del número» igual: «ZEV-2026-0001».
 Entra: lo que escribe la persona.
 Sale: la serie; si se marcó predeterminada, la que lo era ese año deja de serlo. Para que la usen las
 ventas y las devoluciones, el código tiene que ser TICKET, FACT o RECT; con otro código, sirve para el
@@ -858,7 +860,10 @@ viaja a VeriFactu, que solo admite letras sin tilde, cifras y signos sencillos);
 dice qué admite, «Usa solo letras sin tilde, números, guiones (-) y guiones bajos (_), empezando por una letra o un
 número.», también al asistente, que no saca tarjeta; unos números que con la secuencia más ancha
 pasarían de 60 caracteres, «Los números de esta serie no cabrían en 60 caracteres…» bajo el prefijo o el
-formato; un código que ya existe ese año, «Ya hay una serie con ese código ese año.». Cada campo
+formato; unos números que ya da otra serie ese año (el mismo prefijo con el mismo formato, aunque la secuencia lleve
+otras cifras), «La serie TIENDA ya numera así (F-2026-000001): elige otro prefijo u otro formato.» bajo el prefijo o el
+formato, también si esa serie aún no ha nacido ese año (TICKET, FACT y RECT nacen con su código de prefijo; otra, con
+el de su año anterior); un código que ya existe ese año, «Ya hay una serie con ese código ese año.». Cada campo
 rechazado, también el tipo de factura, se marca en rojo con su mensaje debajo y arriba sale «Revisa los
 datos marcados.»; el mensaje y la marca de un campo se van en cuanto se corrige ese campo, el aviso de
 arriba en cuanto se cambia algo, y vuelven si el siguiente intento también se rechaza.
@@ -871,10 +876,11 @@ Pantalla: Series
 Pasos:
 1. En **Series**, pulsa «Editar» en la fila (o la fila entera): se abre «Editar serie FACT».
 2. Cambia «Nombre», «Activa», «Serie predeterminada» y, mientras la serie no haya emitido nada,
-   «Prefijo», «Formato del número» y «Siguiente número». «Código», «Tipo de factura» y «Año» están
-   bloqueados. Un formato de la lista sale elegido; otro sale en «Otro formato», escrito en su campo. «Nombre»
+   «Prefijo» (si se deja vacío, vuelve a ser el código), «Formato del número» y «Siguiente número». «Código», «Tipo de
+   factura» y «Año» están bloqueados. Un formato de la lista sale elegido; otro sale en «Otro formato», escrito en su campo. «Nombre»
    dice lo mismo que la lista: una serie creada sola sale en el idioma de quien la mira («Facturas» en español,
-   «Invoices» en inglés) y, si no se toca, guardar no lo cambia.
+   «Invoices» en inglés) y, si no se toca, guardar no lo cambia. Si se le pide al asistente, su tarjeta dice el formato
+   nuevo por el primer número que da.
 3. Mira «Siguiente número»: es exactamente el número que llevará el próximo documento, calculado por el
    servidor sin gastarlo.
 4. Pulsa «Guardar»; la ventana se cierra y la tabla se pone al día.
@@ -883,7 +889,9 @@ Sale: la serie cambiada; los números ya emitidos no cambian. Una serie inactiva
 rechaza) en el alta manual; las ventas siguen numerando en TICKET, FACT y RECT.
 Si falla: con la serie ya usada, prefijo, formato y siguiente número están bloqueados y lo dice «Esta
 serie ya ha emitido facturas, así que su prefijo, su formato y su siguiente número ya no se pueden
-cambiar: el número forma parte de la cadena de VeriFactu. Crea una serie nueva si necesitas otros.».
+cambiar: el número forma parte de la cadena de VeriFactu. Crea una serie nueva si necesitas otros.». Un prefijo o un
+formato con los que la serie daría los números de otra se rechazan bajo su campo, como al crearla. Dos
+series que ya compartían números de antes siguen emitiendo y se pueden cambiar en lo demás.
 Implicados: INVOICE-F23
 
 ### INVOICE-F14 Saber si la numeración del año está preparada
@@ -1109,11 +1117,13 @@ Pasos:
 4. La cuenta pregunta después cómo va: «emitida» mientras el registro va a la AEAT, y «aceptada»,
    «aceptada con errores» o «rechazada» cuando contesta (con su código y su mensaje).
 5. El PDF es el mismo A4 de INVOICE-F18 en el idioma del pagador, con el QR de VeriFactu («QR
-   tributario:», «VERI*FACTU») solo cuando la AEAT ya lo aceptó, como en la cuenta antigua. El precio y la fecha que
-   Stripe escribe dentro del texto de una línea salen como los escribe el idioma del documento («1 × ERPlora Hub -
-   Starter (a 29,99 €/mes)», «Tiempo restante en ERPlora Hub - Starter después del 4 de diciembre de 2026» en
-   español), aunque la línea guarda, y su registro de VeriFactu declara, el texto tal como llegó («(a €29.99/mes)»,
-   «después del 04 Dec 2026»).
+   tributario:», «VERI*FACTU») desde que se emite, el mismo que contesta con «emitida»: la AEAT da la factura por
+   emitida cuando existe su registro y lleva el QR, sin esperar a su respuesta. El correo con el PDF que la cuenta
+   manda al pagador en cuanto la oye «emitida» ya lo lleva. Sin registro todavía («emitiéndose») no hay QR. El
+   precio y la fecha que Stripe escribe dentro del texto de una línea salen como los escribe el idioma del documento
+   («1 × ERPlora Hub - Starter (a 29,99 €/mes)», «Tiempo restante en ERPlora Hub - Starter después del 4 de
+   diciembre de 2026» en español), aunque la línea guarda, y su registro de VeriFactu declara, el texto tal como
+   llegó («(a €29.99/mes)», «después del 04 Dec 2026»).
 6. En el negocio de ERPlora, `ERP` y `ERPR` son solo de la cuenta: nadie numera en ellas a mano, las crea ni las
    cambia (INVOICE-F12, INVOICE-F13), y no salen al hacer una factura (INVOICE-F03), en **Series** ni al preguntar
    por la numeración (INVOICE-F14). Las ventas y las facturas hechas a mano van en las series del negocio («TICKET»,
@@ -1371,7 +1381,8 @@ Pasos:
    hazlo por la API.
 2. El prefijo es PRE de entrada y el formato, el de las series de facturas, con PRE-2026-000001 de primer número. El
    formato se elige como el de una serie, de la lista que dice el número que saldría con el prefijo, o se escribe en
-   «Otro formato», con el año y la secuencia: la ayuda bajo el campo dice cómo.
+   «Otro formato», con el año y la secuencia: la ayuda bajo el campo dice cómo. La tarjeta del asistente dice el formato
+   por el primer número que da, con el prefijo nuevo o el que ya tienen: «OF-2026-0001».
 Entra: el prefijo, el formato o los dos.
 Sale: la numeración del año, que usan los presupuestos que se hagan desde ahora; los ya hechos conservan su número. Cada
 año empieza en 1 con el prefijo y el formato del último. Es aparte de las series de facturas: no cambia ninguna.
@@ -1663,7 +1674,10 @@ Pasos:
    pasa a su vista estrecha, con márgenes estrechos para que ninguna cifra se corte; en el teléfono, el asistente ocupa la
    pantalla.
 2. Pídele lo que quieres añadir: «añade una línea de 4 h de formación a 45 €», «añade una sección de mantenimiento con 10
-   horas a 45 €», «añade un bloque de condiciones de pago», «pon una nota: precio por hora, 45 €».
+   horas a 45 €», «añade un bloque de condiciones de pago», «pon una nota: precio por hora, 45 €». Va a la hoja aunque se
+   llame como un servicio o un producto del catálogo («añade una partida de tratamiento de keratina de 45 €»): el
+   asistente solo da de alta un servicio o un producto, o añade a una venta del TPV, si se lo pides de forma expresa («da
+   de alta en Servicios el tratamiento de keratina a 45 €»), y entonces con su tarjeta, como siempre.
 3. Lo que propone sale en la hoja resaltado, en su sitio, con «Aceptar» y «Deshacer», y el asistente dice qué ha añadido y
    dónde. Las filas van al final de la tabla o de la sección que digas; un bloque, encima de la tabla, bajo los totales o,
    si es un anexo, al final. Lo propuesto no cuenta en el total hasta aceptarlo.
@@ -2512,7 +2526,8 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
   RECT-2026-000001, FACT, Oficina) o sin el hueco.
 - Los marcadores del formato de una serie (`{prefix}`, `{code}`, `{year}`, `{seq}` y `{seq:01d}`…`{seq:09d}`; vacío,
   `PREFIJO-AAAA-NNNNNN`) los enseña la ventana bajo el campo de «Otro formato»; la lista de formatos habituales, con
-  el año y el prefijo en todos, está en `frontend/lib/numberFormats.ts`; el número es el `NumSerieFactura` de
+  el año y el prefijo en todos, está en `frontend/lib/numberFormats.ts`; las tarjetas del asistente dicen el formato por
+  su primer número en `numbering_cards.py`, con `fiscal.render_number`; el número es el `NumSerieFactura` de
   VeriFactu, solo ASCII imprimible, y el código rechazado sin tarjeta del asistente es hub#872 (INVOICE-F12).
 - En INVOICE-F03, la categoría fiscal se nombra por su nombre y nunca por su clave (`product.generic`, hub#1149) y el
   botón se enciende al llegar la moneda (hub#938); el filtro de total lee el importe como el resto del Hub
@@ -2543,8 +2558,9 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
    la serie que el alta manual propone.
 9. **El empleado emite a mano y marca pagada**.
 10. **«Rectificar», no «Devolución»**: en Facturación no se devuelve dinero; eso es Ventas.
-11. **Prefijo vacío al crear = el código**, y el prefijo se congela con el primer número, como el formato
-    (cambiarlo cambiaría la forma de los números siguientes).
+11. **Prefijo vacío = el código**, al crear la serie y al cambiarla, y el prefijo se congela con el primer número, como
+    el formato (cambiarlo cambiaría la forma de los números siguientes). Una serie que una versión anterior guardó sin
+    prefijo numera con su código desde el documento siguiente; los que ya emitió conservan su número.
 12. **Dos rectificaciones a la vez** de la misma factura: la segunda espera al bloqueo de la original y
     se rechaza sin gastar número (test con dos sesiones reales).
 13. **Una devolución o anulación que llega antes que la factura** se rechaza para que se reintente; Ventas pide antes el documento que

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // One value composed of text the owner types and data they pick (WORKBOOK FLOW-F11; the old module's
 // `erp-flows-value`). A picked datum is a pill with the words it was chosen by — the path that makes it
-// work exists only in the value —; every piece of text is its own box, so a typo in the middle of a
-// sentence is fixed without rebuilding the line; there is no expression mode. «Insert data» asks the
+// work exists only in the value —; every piece of text is its own box, as wide as its words and over as many lines as
+// they need, so a typo in the middle of a sentence is fixed without rebuilding the line and the whole sentence reads
+// without entering it; there is no expression mode. «Insert data» asks the
 // editor's one picker (`pick`) and adds what it answers at the end. A datum that takes a closed list (a task's
 // priority, `options`) is chosen by the words of its values instead, or is one datum inserted in its place; a long
 // one (the countries) is searched by name; a yes or a no is chosen as Yes or No and kept as one.
@@ -72,6 +73,9 @@ const textIndex = computed(() => {
   return segments.value.map((part) => (part.kind === 'text' ? n++ : -1));
 });
 
+/** The text of a value is one line: a line break, pasted or that came with the value, is a space. */
+const oneLine = (text: string): string => text.replace(/\s*[\r\n]+\s*/g, ' ');
+
 function send(parts: ValuePart[]): void {
   const kept: ValuePart[] = [];
   for (const part of parts) {
@@ -83,7 +87,7 @@ function send(parts: ValuePart[]): void {
 }
 
 function type(index: number, text: string): void {
-  send(segments.value.map((part, i) => (i === index ? { kind: 'text', text } : part)));
+  send(segments.value.map((part, i) => (i === index ? { kind: 'text', text: oneLine(text) } : part)));
 }
 
 function unpill(index: number): void {
@@ -146,20 +150,21 @@ async function insert(): Promise<void> {
         v-for="(part, index) in choosing ? [] : segments"
         :key="index"
       >
-        <input
+        <textarea
           v-if="part.kind === 'text'"
           class="flow-value__text"
-          type="text"
+          rows="1"
           :aria-label="label"
           :data-testid="`${testid}-text-${textIndex[index]}`"
-          :value="part.text"
-          @input="type(index, ($event.target as HTMLInputElement).value)"
-        >
+          :value="oneLine(part.text)"
+          @input="type(index, ($event.target as HTMLTextAreaElement).value)"
+          @keydown.enter.prevent
+        />
         <span
           v-else
           class="flow-value__pill"
         >
-          <span :data-testid="`${testid}-pill-${index}`">{{ pathLabel(part.path, steps, catalog, phrasing) }}</span>
+          <span :data-testid="`${testid}-pill-${index}`">{{ pathLabel(part.path, { steps, catalog, p: phrasing }) }}</span>
           <button
             type="button"
             class="flow-value__unpill"
@@ -200,7 +205,7 @@ async function insert(): Promise<void> {
 }
 .flow-value__label {
   font-size: 0.78rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-value__required {
   font-style: italic;
@@ -214,7 +219,7 @@ async function insert(): Promise<void> {
   padding: 0.3rem 0.45rem;
   border: 1px solid var(--ep-border, var(--ion-border-color, #d7d5cc));
   border-radius: 10px;
-  background: var(--ep-surface, var(--ion-card-background, #fff));
+  background: var(--ion-card-background);
 }
 .flow-value__box:focus-within {
   border-color: var(--ion-color-primary);
@@ -227,15 +232,32 @@ async function insert(): Promise<void> {
   min-width: 6rem;
   min-height: 2rem;
 }
+/* As wide as its words, so the sentence runs on into the pill after it, and over the lines they need once they fill the
+   box. The last one takes the room left over: a press on the empty end of the box writes there. */
 .flow-value__text {
-  flex: 1 1 10rem;
+  flex: 0 1 auto;
+  field-sizing: content;
   min-width: 6rem;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  resize: none;
   border: 0;
   outline: none;
   background: transparent;
   font: inherit;
   color: inherit;
   padding: 0.25rem 0;
+}
+.flow-value__text:last-child {
+  flex-grow: 1;
+}
+/* Without field-sizing (before Chrome 123, Safari 26.2 and Firefox 152) it keeps one line, the whole width of the box. */
+@supports not (field-sizing: content) {
+  .flow-value__text {
+    flex-basis: 100%;
+    overflow: auto;
+  }
 }
 .flow-value__pill {
   display: inline-flex;
@@ -273,7 +295,7 @@ async function insert(): Promise<void> {
 }
 .flow-value__helper {
   font-size: 0.78rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-value__error {
   font-size: 0.78rem;

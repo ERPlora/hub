@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { DraftLine } from '../components/lines';
-import { sheetFigures } from './sheetFigures';
+import { rateOf, sheetFigures, taxAt } from './sheetFigures';
 
 const EUR = { currency: 'EUR', decimals: 2 };
 const item = (uid: number, quantity: string, price: string, taxRate = '21'): DraftLine => ({ uid, kind: 'item', description: `Item ${uid}`, quantity, price, taxRate });
@@ -45,5 +45,19 @@ describe('sheetFigures', () => {
 
   it('reads prices in the business money, with its own decimals', () => {
     expect(sheetFigures([item(1, '3', '1200', '10')], { currency: 'JPY', decimals: 0 })).toMatchObject({ base: 3600, tax: 360, total: 3960 });
+  });
+});
+
+describe('the tax of a base at a rate', () => {
+  it('reads a rate as typed, in hundredths of a percent', () => {
+    expect(['21', '21.00', '5,5', '0'].map(rateOf)).toEqual([2100, 2100, 550, 0]);
+    expect(['', 'abc', '-1', '10.555'].map(rateOf)).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it('rounds the tax half up, as the server closes it', () => {
+    expect(taxAt(967, 2100)).toBe(203);
+    expect(taxAt(50, 2100)).toBe(11);
+    expect(taxAt(1000, 550)).toBe(55);
+    expect(taxAt(967, 0)).toBe(0);
   });
 });

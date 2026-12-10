@@ -137,9 +137,10 @@ Two notices may show above the table:
   in its row.
 
 #### Session detail
-<!-- from WORKBOOK.md sha256:a8c2c37016cb -->
-From **Cash register**, "Detail" or tapping a row: it opens as a page, with its back arrow. Title
-"Session detail · S-…". A summary
+<!-- from WORKBOOK.md sha256:566fd597e6bc -->
+From **Cash register**, "Detail" or tapping a row: it opens as a page, with its back arrow and its own
+address, which comes back on a reload and opens from its link, also in another tab; at the top, **Copy link**
+(the icon alone) copies it and says "Link copied". Title "Session detail · S-…". A summary
 in two columns: Status, Drawer, Opened (when and by whom), Closed (when and by whom, or "Closed by
 itself"), Movements (how many), Opening float, Sales (all payment methods) and, below, Cash sales, Card
 sales and Sales with other payment methods (this one only if there were any), Refunds, Cash in, Cash out,
@@ -424,7 +425,7 @@ is asked for anyway; if not, it closes with a single click.
 Involved: SALE-F17, SALE-F18, KITCHEN-F31, PRINTING-F01
 
 ### CASH_REGISTER-F09 Close the shift: expected, counted and difference
-<!-- from WORKBOOK.md sha256:3bad9b437253 -->
+<!-- from WORKBOOK.md sha256:65188d360e59 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, assistant
@@ -459,7 +460,8 @@ cash; what is charged or recorded by card, transfer or other does not count), co
 happens afterwards (a void of a sale from yesterday) goes to the open shift, never to this one.
 If it fails: "Type the counted cash to close the session." with the field empty (the screen always asks
 for it; the required count setting enforces it on the assistant and the API too); an unreadable, negative or
-ambiguous one is said under the field and closes nothing (it is read as the float when opening the session). "Close session" is grey
+ambiguous one is said under the field and closes nothing (it is read as the float when opening the session); the
+server's reason under the counted cash goes as soon as it is typed again. "Close session" is grey
 while the business has not yet said its currency, and the last closing count is not written in the field
 until then: the counted cash is written and read in it (without it, "1500" yen would be saved as 150,000
 and a count of 1500 yen would show as "15.00"). If the currency cannot be read, the window says so ("The business's currency could not be read", with the
@@ -500,7 +502,7 @@ close: "Session S-… was due to close by itself at 04:00: open a new session (t
 Involved: CASH_REGISTER-F17
 
 ### CASH_REGISTER-F11 Look up a session and review a discrepancy
-<!-- from WORKBOOK.md sha256:31675ba8f059 -->
+<!-- from WORKBOOK.md sha256:25fabae2af33 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, employee
@@ -517,7 +519,8 @@ Steps:
    earlier sessions.
 3. Go over Movements: each sale is named by its document ("Ticket …", "Invoice …"), a refund "Refund of …"
    and a void "Void of …"; a movement recorded by hand shows its concept. And go over Counts.
-4. Tap "Back".
+4. To send it to someone else, tap **Copy link**: whoever opens that link sees the same session.
+5. Tap "Back": it goes back to the list as it was or, when it was opened from a link, to the list.
 In: the chosen session; the number and the document of each sale, from Sales.
 Out: nothing; it is read-only.
 If it fails: "Could not load the session detail" or the error of each table with "Retry". Another employee's

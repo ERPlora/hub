@@ -18,10 +18,12 @@ from django.db.models import (
     Value,
     When,
 )
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.models.sales import Sale
@@ -31,6 +33,7 @@ from .lookups import find_session
 from .paging import _page
 from apps.table.schemas.sessions import (
     ByOrderIn,
+    ByOrdersIn,
     LineOut,
     LineRefIn,
     SessionListIn,
@@ -119,6 +122,12 @@ def sessions_now():
     )
 
 
+def duration_text(opened_at: dt.datetime, closed_at: dt.datetime | None) -> str:
+    """How long a check has been at its table, until it ended or now: «70 min»."""
+    minutes = max(0, int(((closed_at or timezone.now()) - opened_at).total_seconds() // 60))
+    return pgettext("duration", "%(minutes)s min") % {"minutes": minutes}
+
+
 def session_rows(sessions: list[TableSession]) -> list[dict]:
     customers = _customers([s.order_id for s in sessions])
     out = []
@@ -141,6 +150,7 @@ def session_rows(sessions: list[TableSession]) -> list[dict]:
                 "waiter_name": session.waiter_name,
                 "opened_at": session.opened_at,
                 "closed_at": session.closed_now,
+                "duration": duration_text(session.opened_at, session.closed_now),
                 "notes": session.notes,
                 "split_from_id": session.split_from_id,
                 "transferred_from_id": session.transferred_from_id,
@@ -271,6 +281,25 @@ def sessions_by_order(ctx: OperationContext, params: ByOrderIn) -> dict:
         sessions_now()
         .filter(order_id=params.order_id)
         .order_by("-opened_at", "-id")[:100]
+    )
+    return {"rows": session_rows(list(rows))}
+
+
+# Not an assistant tool: where many checks of Sales sit now, in one read, for what names a page of checks (Sales's
+# ``sale.order.names``).
+@operation(
+    "table.session.by_orders",
+    kind="query",
+    permission="table.view_session",
+    input=ByOrdersIn,
+    output=SessionsOut,
+    ai=INTERNAL,
+)
+def sessions_by_orders(ctx: OperationContext, params: ByOrdersIn) -> dict:
+    rows = (
+        sessions_now()
+        .filter(order_id__in=params.order_ids, status_now__in=LIVE_STATUSES)
+        .order_by("-opened_at", "-id")
     )
     return {"rows": session_rows(list(rows))}
 

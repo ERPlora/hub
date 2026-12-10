@@ -116,16 +116,8 @@
     }
   },
   "apps/flow/frontend/lib/document.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-params": {
       "count": 1
-    }
-  },
-  "apps/flow/frontend/lib/phrasing.ts": {
-    "max-params": {
-      "count": 3
     }
   },
   "apps/flow/frontend/lib/templates.ts": {
@@ -219,11 +211,6 @@
   },
   "apps/pricing/frontend/composables/useServerTable.ts": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "apps/pricing/frontend/lib/format.ts": {
-    "max-params": {
       "count": 1
     }
   },
@@ -618,7 +605,7 @@
   },
   "tests/e2e/assistant-probes-verdict.ts": {
     "complexity": {
-      "count": 2
+      "count": 1
     }
   },
   "tests/e2e/fix-ui-datatable-range-filter-labels.spec.ts": {

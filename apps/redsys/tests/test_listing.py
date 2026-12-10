@@ -3,6 +3,7 @@ status filter and its pages; one payment with what was paid, its sale and its re
 to print. Everyone who sees the online payments sees all of them, the employee too: a sale opens in Sales only for
 whoever Sales lets see it."""
 
+import uuid
 from datetime import timedelta
 
 import pytest
@@ -109,7 +110,16 @@ def test_a_row_says_what_its_screen_shows():
         "status": "partly_refunded",
         "sale_id": None,
         "receipt_pending": True,
+        "receipt": None,
     }
+
+
+def test_a_row_says_its_receipt_as_the_screen_does_and_none_before_it_has_a_sale():
+    make_payment("261200000001", status=Payment.Status.PAID, sale_id=uuid.uuid7(), receipt_pending=True)
+    make_payment("261200000002", status=Payment.Status.PAID, sale_id=uuid.uuid7(), receipt_pending=False)
+    make_payment("261200000003", status=Payment.Status.UNCONFIRMED)
+    rows = run("redsys.payment.list", {"sort": "order_number", "dir": "asc"}).rows
+    assert [row.receipt for row in rows] == ["pending", "printed", None]
 
 
 def test_one_payment_has_what_was_paid_its_refunds_and_who_decided_it(now):

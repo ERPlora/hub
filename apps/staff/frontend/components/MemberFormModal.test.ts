@@ -161,14 +161,19 @@ describe('MemberFormModal: New (STAFF-F01)', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).not.toEqual([false]);
   });
 
-  it('a Hub user already linked (409) is said on top, naming who holds it', async () => {
+  it('a Hub user already linked (409) is said under it, naming who holds it, until another is chosen', async () => {
     const message = 'That Hub user is already linked to Ana López. A Hub user can belong to one team member only.';
-    const s = await setup(null, { routes: { '/api/staff/members': [409, { error: { code: 'staff.user_already_linked', message } }] } });
+    const refused = { error: { code: 'staff.user_already_linked', message, fields: { user_id: message } } };
+    const s = await setup(null, { routes: { '/api/staff/members': [409, refused] } });
     await ionValue(s.field('first_name'), 'Bea', 'ionInput');
     await ionValue(s.field('last_name'), 'Ruiz', 'ionInput');
     await s.choose('user_id', '4');
     await click(s.save());
-    expect(s.inDoc('staff-member-form-error')?.textContent).toContain(message);
+    const said = () => [s.field('user_id').errorText || '', s.inDoc('staff-member-form-error')?.textContent ?? null];
+    expect(said()).toEqual([message, null]);
+    s.field('user_id').dispatchEvent(new Event('input', { bubbles: true }));
+    await s.choose('user_id', '');
+    expect(said()).toEqual(['', null]);
   });
 
   it('without the pay permission there are no pay fields and no pay is sent', async () => {

@@ -90,6 +90,7 @@ const columns = computed<DataTableColumn<BookingRow>[]>(() => [
     cell: 'customer',
     // The cell paints the customer with her phone; this text names the booking for its row actions.
     format: (_, row) => `${row.number} · ${customer(row)}`,
+    exportOptions: [{ value: '', label: t('online_booking.bookings.erasedCustomer') }],
     filter: { type: 'text' },
   },
   { key: 'number', label: t('online_booking.bookings.columns.number'), sortable: true, priority: 7, minWidth: '11rem', filter: { type: 'text' } },
@@ -100,6 +101,7 @@ const columns = computed<DataTableColumn<BookingRow>[]>(() => [
     sortable: true,
     priority: 6,
     format: (_, row) => (row.staff_id ? row.staff_name : t('online_booking.bookings.unassigned')),
+    exportOptions: [{ value: '', label: t('online_booking.bookings.unassigned') }],
     filter: { type: 'text' },
   },
   {
@@ -232,6 +234,7 @@ async function confirmDelete(): Promise<void> {
       :search-placeholder="$t(session.can('base.view_customer_contact') ? 'online_booking.bookings.search' : 'online_booking.bookings.searchWithoutContact')"
       :labels="{ loadError: $t('online_booking.bookings.loadError'), retry: $t('online_booking.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

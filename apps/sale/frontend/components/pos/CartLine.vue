@@ -14,7 +14,7 @@ import { computed } from 'vue';
 
 import type { OrderLineOut } from '../../operations/orders';
 import { useLocale, useT } from '../../composables/useT';
-import { formatMoney, formatPercent, formatQuantity, quantityWithUnit, useBusinessMoney } from '../../lib/format';
+import { formatMoney, formatPercent, formatQuantity, perUnitPrice, useBusinessMoney } from '../../lib/format';
 import CartLineDetails from './CartLineDetails.vue';
 
 const props = defineProps<{
@@ -48,12 +48,9 @@ const discounted = computed(() => Number(props.line.discount_percent) > 0);
 const editable = computed(() => !fired.value && !covered.value);
 
 /** «1,50 €», or «12,00 € / kg» (and «/ 100 g») when it is not priced by the unit. */
-const price = computed(() => {
-  const money = formatMoney(props.line.unit_price, locale.value, business.value);
-  if (props.line.pricing_unit === 'ud') return money;
-  const per = Number(props.line.price_quantity) === 1 ? props.line.pricing_unit : quantityWithUnit(props.line.price_quantity, props.line.pricing_unit, locale.value);
-  return `${money} / ${per}`;
-});
+const price = computed(() =>
+  perUnitPrice(formatMoney(props.line.unit_price, locale.value, business.value), props.line, locale.value),
+);
 const quantity = computed(() => formatQuantity(props.line.quantity, locale.value));
 const staffLabel = computed(() => props.staffName ?? t('sale.pos.staffAssigned'));
 

@@ -32,6 +32,7 @@ function failed(id: string, over: Partial<FailedEvent> = {}): FailedEvent {
     source_app_name: 'Sales & POS',
     target_app: 'invoice',
     target_app_name: 'Invoicing',
+    route: 'From Sales & POS to Invoicing',
     attempts: 8,
     occurred_at: '2026-10-23T18:50:00Z',
     last_error: 'Conflict: Set up the issuer first.',
@@ -132,12 +133,33 @@ describe('FailedEvents', () => {
     expect(m.wrapper.text()).not.toContain('Fix the cause');
   });
 
+  it('a long error keeps one line in the row, whole in its title, and shows whole when the row opens', async () => {
+    const error = `Conflict: ${'the issuer is not set up yet, '.repeat(12)}try again`;
+    const text = (m: Awaited<ReturnType<typeof open>>) => m.wrapper.get('tbody :is([data-column="last_error"], [data-field="last_error"])').get('.data-table__text');
+    const desk = await open();
+    await desk.result(desk.call, OP, { items: [failed('d1', { last_error: error })], total: 1 });
+    expect([text(desk).attributes('title'), text(desk).classes('data-table__text--unfolded')]).toEqual([error, false]);
+    layOutPhone();
+    const phone = await open();
+    await phone.result(phone.call, OP, { items: [failed('d1', { last_error: error })], total: 1 });
+    expect(await openRow(phone.wrapper, 'd1')).toMatchObject({ 'Last error': error });
+    expect(text(phone).classes('data-table__text--unfolded')).toBe(true);
+  });
+
   it('on a phone, when and the event; the rest waits under the row', async () => {
     layOutPhone();
     const m = await open();
     await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
     expect(columnHeaders(m.wrapper)).toEqual(['When', 'Event']);
     expect(await openRow(m.wrapper, 'd1')).toMatchObject({ Apps: 'From Sales & POS to Invoicing', Attempts: '8' });
+  });
+
+  it('on a tablet the last error keeps room to be read, and the internal name waits under the row', async () => {
+    layOutBox(754, 820);
+    onTestFinished(clearLayout);
+    const m = await open();
+    await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
+    expect(columnHeaders(m.wrapper)).toEqual(['When', 'Event', 'Apps', 'Attempts', 'Last error']);
   });
 
   it('on a desk, where it went and its attempts too', async () => {
@@ -265,7 +287,7 @@ describe('FailedEvents', () => {
 
   it('speaks Spanish', async () => {
     const m = await open({ locale: 'es' });
-    await m.result(m.call, OP, { items: [failed('d1')], total: 1 });
+    await m.result(m.call, OP, { items: [failed('d1', { route: 'De Ventas para Facturación' })], total: 1 });
     expect(m.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual([
       'Cuándo',
       'Evento',
@@ -274,7 +296,7 @@ describe('FailedEvents', () => {
       'Último error',
       'Nombre interno',
     ]);
-    expect(rowCells(m.wrapper, 'd1')[2]).toBe('De Sales & POS para Invoicing');
+    expect(rowCells(m.wrapper, 'd1')[2]).toBe('De Ventas para Facturación');
     expect(m.prop<Array<{ label: string }>>('actions').map((a) => a.label)).toEqual(['Reenviar', 'Descartar']);
     expect(m.wrapper.find('[data-testid="failed-events-retry-all"]').text()).toBe('Reenviar todos');
   });

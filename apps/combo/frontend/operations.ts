@@ -4,6 +4,7 @@
 // no path parameters, ids travel in the input. Money is in cents; moments are ISO date-times.
 import type { CatalogImage } from '../../../base/frontend/operations/catalog_images';
 import type { Page } from '../../../frontend/sdk-types';
+import type { OptionBulkIn, OptionIn, OptionPatchIn, OptionRefIn, OptionReorderIn } from './operations-choices';
 import type { ComboViewOut } from './operations-public';
 
 export type SupplyKind = 'service' | 'goods';
@@ -76,14 +77,9 @@ export interface ComboPatchIn extends ComboRefIn {
   is_active?: boolean;
 }
 
-interface ComboOfIn {
+export interface ComboOfIn {
   combo_id?: string | null;
   combo?: string | null;
-}
-
-interface GroupOfIn extends ComboOfIn {
-  group_id?: string | null;
-  group?: string | null;
 }
 
 export interface GroupRefIn extends ComboOfIn {
@@ -107,33 +103,6 @@ export interface GroupPatchIn extends GroupRefIn {
 
 export interface GroupReorderIn extends ComboRefIn {
   group_ids: string[];
-}
-
-export interface OptionRefIn extends GroupOfIn {
-  id?: string | null;
-  product?: string | null;
-}
-
-export interface OptionIn extends GroupOfIn {
-  product_id?: string | null;
-  product?: string | null;
-  price_delta?: number;
-  is_available?: boolean;
-}
-
-export interface OptionBulkIn extends GroupOfIn {
-  product_ids: string[];
-}
-
-export interface OptionPatchIn extends OptionRefIn {
-  new_product_id?: string | null;
-  new_product?: string | null;
-  price_delta?: number;
-  is_available?: boolean;
-}
-
-export interface OptionReorderIn extends GroupOfIn {
-  option_ids: string[];
 }
 
 export interface ForSaleIn extends PageIn {
@@ -165,6 +134,7 @@ export interface OptionOut {
   catalog_price: number;
   price_delta: number;
   is_available: boolean;
+  always_on_menu: boolean;
   sort_order: number;
   status: OptionStatus;
 }

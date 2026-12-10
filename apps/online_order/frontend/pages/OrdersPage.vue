@@ -58,7 +58,7 @@ function customerOf(row: WaitingOrderOut): string {
 
 /** What it orders, and for delivery its charge last. */
 function summaryOf(row: WaitingOrderOut): string {
-  const lines = orderSummary(row.lines);
+  const lines = orderSummary(row.lines, locale.value);
   if (row.channel !== 'delivery') return lines;
   const fee = row.delivery_fee ?? 0;
   const charge = fee
@@ -188,6 +188,7 @@ function onAction({ actionId, row }: DataTableActionEvent<WaitingOrderOut>): voi
       :loading="list.status.value === 'loading'"
       :error="list.status.value === 'error' ? (list.error.value?.message ?? $t('online_order.orders.loadError')) : undefined"
       :labels="{ loadError: $t('online_order.orders.loadError'), retry: $t('online_order.orders.retry') }"
+      route-query
       @action="onAction"
       @retry="list.refresh()"
     >

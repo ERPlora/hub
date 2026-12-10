@@ -218,7 +218,7 @@ like a business without hours.
 Involved: none
 
 ### SCHEDULE-F02 Set a day's hours
-<!-- from WORKBOOK.md sha256:973a199da7fa -->
+<!-- from WORKBOOK.md sha256:c7583ddbf403 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Hours
@@ -236,8 +236,9 @@ Out: the day's intervals, which **replace** the previous ones (they do not pile 
 If it fails: under the intervals and without saving anything: "An open day needs at least one opening
 interval.", "An interval cannot open and close at the same time; 00:00–00:00 is open 24 hours.", "Two
 intervals overlap (or one runs past midnight into another); adjust the times so they do not clash.", "At
-most 12 intervals a day.". A half-filled line is not sent: "Enter opening and closing times, or mark it as
-closed".
+most 12 intervals a day.". The reason goes as soon as a time of the intervals changes or a line is added or
+removed, without tapping "Save day" again, and comes back if the next try is refused too. A half-filled line is
+not sent: "Enter opening and closing times, or mark it as closed".
 Involved: Appointments and Reservations (they read the hours on the next booking)
 
 ### SCHEDULE-F03 Confirm the default week
@@ -386,7 +387,7 @@ If it fails: nothing to fail; the zone always comes from the server.
 Involved: none
 
 ### SCHEDULE-F10 Ask whether the business is open at a moment
-<!-- from WORKBOOK.md sha256:05aa662a2725 -->
+<!-- from WORKBOOK.md sha256:e8deaef56cf7 -->
 Status: done (assistant and API)
 Actor: assistant, API
 Screen: none
@@ -399,8 +400,10 @@ Steps:
 In: only the moment; the hours are read by this business's server, never sent by whoever asks.
 Out: nothing saved. `is_open`, `code` (`exception_closed`, `exception_hours`, `open_interval`,
 `closed_today`, `overnight_open`, `outside_hours` or `no_hours`), `source` (`special_day`, `override`,
-`weekly` or `none`), `rule_id`, the intervals that explain it, `timezone`, `today`, `current_time` and, if
-there is one, `reason` (the name of the special day or the reason of the change that won). Order: special
+`weekly` or `none`), `rule_id`, every interval of that day under the rule that decided, not only the one
+running now (a day of 13:00–16:30 and 20:00–23:30 closes at 23:30; with `overnight_open`, the interval of
+the day before that is still running), `timezone`, `today`, `current_time` and, if there is one, `reason`
+(the name of the special day or the reason of the change that won). Order: special
 day of the exact date, yearly special day of the same day and month, temporary change covering the date,
 week, nothing. It is open from the opening and stops being so right at the closing (at 18:00 sharp it is
 already closed). The early hours of an interval that ran past midnight the day before count as open

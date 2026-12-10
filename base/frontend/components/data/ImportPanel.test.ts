@@ -5,7 +5,9 @@ import { accessibleName, EMPLOYEE, flush, mountBase } from '../../__tests__/moun
 import type { ImportRow } from '../../operations/blueprints';
 import { SESSION_CHANGED } from '../../lib/access';
 import { BLUEPRINT_FILE } from '../../lib/data';
+import BlueprintReview from './BlueprintReview.vue';
 import ImportPanel from './ImportPanel.vue';
+import ImportReport from './ImportReport.vue';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -226,6 +228,42 @@ describe('ImportPanel', () => {
 
     expect(m.wrapper.get('[data-testid="report-status"]').text()).toContain('Everything went in.');
     expect(m.wrapper.find('[data-testid="templates-row"]').exists()).toBe(false);
+  });
+
+  it('«Import» tapped twice in a row imports once and shows the report of that one load', async () => {
+    let answer: (response: Response) => void = () => undefined;
+    const m = await panel({
+      '/api/settings/data/blueprints/inspect': () => Response.json(summary()),
+      '/api/settings/data/blueprints/import': () => new Promise<Response>((resolve) => (answer = resolve)) as unknown as Response,
+    });
+    const imports = () => m.calls.filter((call) => call.url === '/api/settings/data/blueprints/import');
+    await press(m, 'templates-row-restaurant.es-use');
+    // Two taps before Vue or Ionic paint anything in between, the second one straight to the panel.
+    const button = m.wrapper.get('[data-testid="review-import"]').element;
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+    m.wrapper.findComponent(BlueprintReview).vm.$emit('import', ['table']);
+    await settle();
+    expect(imports()).toHaveLength(1);
+    answer(Response.json(load({ id: 'first' })));
+    await settle();
+    expect(m.wrapper.get('[data-testid="report-status"]').text()).toContain('Everything went in.');
+  });
+
+  it('«Retry» tapped twice in a row retries once', async () => {
+    let answer: (response: Response) => void = () => undefined;
+    const m = await panel(
+      { '/api/settings/data/blueprints/import': () => new Promise<Response>((resolve) => (answer = resolve)) as unknown as Response },
+      { imports: [UNFINISHED], unfinished: UNFINISHED },
+    );
+    const retries = () => m.calls.filter((call) => call.url === '/api/settings/data/blueprints/import');
+    const button = m.wrapper.get('[data-testid="report-retry"]').element;
+    button.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+    m.wrapper.findComponent(ImportReport).vm.$emit('retry');
+    await settle();
+    expect(retries()).toHaveLength(1);
+    answer(Response.json(load({ id: 'again' })));
+    await settle();
+    expect(m.wrapper.get('[data-testid="report-status"]').text()).toContain('Everything went in.');
   });
 
   it('opens with the last import that did not go in whole, retries it and goes on to the catalogue', async () => {

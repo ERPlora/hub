@@ -1,5 +1,8 @@
 """The document of an online payment's sale, for the device to print it when no receipt printer takes it: whoever sees
-the online payments gives the customer at the till their receipt, also when the sale is not theirs."""
+the online payments gives the customer at the till their receipt, also when the sale is not theirs. It carries the QR
+of its VeriFactu record, read as the receipt printer's paper reads it, or it is not printed at all."""
+
+from dataclasses import replace
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
@@ -11,9 +14,17 @@ from apps.redsys.models import Payment
 from apps.redsys.queries.listing import found, sales_reader
 from apps.redsys.schemas.listing import PaymentRefIn
 from apps.redsys.schemas.receipts import ReceiptOut
+from apps.sale.queries.paper_record import paper_record
 from base.operations import call
 
 NO_SALE = _("This payment has no sale, so it has no receipt.")
+#: What reading the paper adds besides the sale, to those calls alone: the QR of its VeriFactu record goes on it.
+READ_RECORD = frozenset({"verifactu.view_record"})
+
+
+def paper_reader(ctx: OperationContext) -> OperationContext:
+    reader = sales_reader(ctx)
+    return replace(reader, permissions=reader.permissions | READ_RECORD)
 
 
 def with_sale(payment: Payment) -> Payment:
@@ -34,10 +45,12 @@ def with_sale(payment: Payment) -> Payment:
 )
 def receipt(ctx: OperationContext, data: PaymentRefIn) -> dict:
     payment = with_sale(found(data.id))
-    reader, sale = sales_reader(ctx), {"sale_id": str(payment.sale_id)}
+    reader, ref = paper_reader(ctx), {"sale_id": str(payment.sale_id)}
+    sale = call(reader, "sale.sale.get", ref)
     return {
         "id": payment.id,
         "duplicate": not payment.receipt_pending,
-        "sale": call(reader, "sale.sale.get", sale),
-        "letterhead": call(reader, "sale.letterhead.get", sale),
+        "sale": sale,
+        "letterhead": call(reader, "sale.letterhead.get", ref),
+        "record": paper_record(reader, sale),
     }

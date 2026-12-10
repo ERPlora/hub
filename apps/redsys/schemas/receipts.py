@@ -10,11 +10,21 @@ from apps.redsys.schemas.payments import In
 from apps.sale.schemas.sales import LetterheadOut, SaleOut
 
 
+class ReceiptRecordOut(Schema):
+    qr_url: str = Field(description="The AEAT's link to check the ticket, which its QR holds.")
+    qr_svg: str = Field(description="Its QR as an SVG data URI.")
+    csv: str = Field(description="The AEAT's CSV once it accepted the record; empty before.")
+
+
 class ReceiptOut(Schema):
     id: UUID = Field(description="The online payment.")
     duplicate: bool = Field(description="Whether it prints as «DUPLICATE»: once its receipt came out, never before.")
     sale: SaleOut = Field(description="The sale that charged it, as its paper prints it.")
     letterhead: LetterheadOut = Field(description="The business on its paper.")
+    record: ReceiptRecordOut | None = Field(
+        description="VeriFactu's record of its fiscal document, whose QR the paper carries; none without VeriFactu or "
+        "before VeriFactu sealed it."
+    )
 
 
 class PrintIn(In):

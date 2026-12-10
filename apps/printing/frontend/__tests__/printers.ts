@@ -23,6 +23,7 @@ export const printer = (id: string, more: Partial<PrinterOut> = {}): PrinterOut 
   last_printed_at: null,
   last_failed_at: null,
   last_error: '',
+  last_error_text: '',
   created_at: '2026-10-14T08:00:00Z',
   ...more,
 });

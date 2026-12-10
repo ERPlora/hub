@@ -187,6 +187,11 @@ UNSCOPED_READS: dict[tuple[str, str], tuple[str, str]] = {
         PUBLIC_BY_CODE,
         "The ticket that code opens and, once issued, its full invoice, shown on that same page.",
     ),
+    ("apps/verifactu/queries/records.py", "readable_invoice"): (
+        REACHED_THROUGH,
+        "The document of a sale, whose VeriFactu record is read only once Sales opens that sale to the caller with "
+        "their own rights: its paper carries the QR.",
+    ),
     ("apps/verifactu/queries/records.py", "find_invoice"): (
         OTHER_APPS_WRITE,
         "VeriFactu seals or corrects the record of the document it is given (and of its test invoice); who may is "

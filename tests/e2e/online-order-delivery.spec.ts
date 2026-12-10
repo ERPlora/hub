@@ -105,8 +105,18 @@ test('ONLINE_ORDER-F14, F16: a customer orders for delivery with their zone’s 
   await expect(sheet.locator('[data-testid=oo-delivery-postal-code]')).toContainText('We do not deliver to that postal code.');
   expect(psql(`select count(*) from (${ORDERS}) sent`)).toBe('0');
 
-  // Three dishes reach the minimum: the order goes, with the charge in its total.
+  // Corrected, the reason goes at once; closing the sheet to add something and opening it again keeps it gone (hub#3322).
+  const refused = 'We do not deliver to that postal code.';
   await sheet.locator('[data-testid=oo-delivery-postal-code] input').fill(POSTAL_CODE);
+  await expect(sheet.locator('[data-testid=oo-delivery-postal-code]')).not.toContainText(refused);
+  await sheet.locator('[data-testid=oo-order-sheet-close]').click();
+  await expect(sheet).toBeHidden();
+  await phone.locator('[data-testid=oo-order-view]').click();
+  await expect(sheet.locator('[data-testid=oo-order-delivery]')).toBeVisible();
+  await expect(sheet.locator('[data-testid=oo-delivery-postal-code]')).not.toContainText(refused);
+  await capturedFitting(phone, 'ONLINE-ORDER-DELIVERY-REOPENED-390', '390');
+
+  // Three dishes reach the minimum: the order goes, with the charge in its total.
   await sheet.locator('[data-testid$=-plus][data-testid^=oo-order-qty-]').click();
   await sheet.locator('[data-testid$=-plus][data-testid^=oo-order-qty-]').click();
   await expect(sheet.locator('[data-testid=oo-order-minimum]')).toHaveCount(0);

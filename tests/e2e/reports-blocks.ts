@@ -31,13 +31,11 @@ export function answerBlock(reportId: string) {
 export async function newNotebook(page: Page): Promise<string> {
   // The list first: the empty one offers «New report» itself, and the table's «+» only comes with reports.
   await expect(testid(page, 'reports-empty').or(testid(page, 'reports-list-row').first())).toBeVisible();
-  if (await testid(page, 'reports-empty-new').isVisible()) await testid(page, 'reports-empty-new').click();
-  else await testid(page, 'reports-list-add').click();
-  await page.locator('[data-testid="report-source-select"]:visible').click();
-  await page.getByRole('radio', { name: /^sales$/i }).click();
   // The notebook offers the assistant its tools once it has read them: a request asked before goes without them.
   const tools = page.waitForResponse((response) => new URL(response.url()).pathname === '/api/reports/tools');
-  await page.locator('[data-testid="report-source-picker-submit"]:visible').click();
+  if (await testid(page, 'reports-empty-new').isVisible()) await testid(page, 'reports-empty-new').click();
+  else await testid(page, 'reports-list-add').click();
+  // «New report» opens the empty notebook at once: no data is chosen first.
   await expect(page).toHaveURL(/\/reports\/reports\/[0-9a-f-]+$/);
   await tools;
   return page.url().split('/').at(-1)!;

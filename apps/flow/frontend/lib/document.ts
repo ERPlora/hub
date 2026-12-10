@@ -215,9 +215,11 @@ export function missingGrants(steps: readonly Step[], grants: readonly string[])
 
 // ── Waits ──────────────────────────────────────────────────────────────────────────────────────
 
-export function delayParts(seconds: number): { amount: number; unit: DelayUnit } {
-  for (const unit of ['days', 'hours'] as const) {
-    if (seconds % UNIT_SECONDS[unit] === 0) return { amount: seconds / UNIT_SECONDS[unit], unit };
+/** `seconds` in the largest unit it is whole in, or in `unit` when it is whole in it: a 0 is whole in every unit. */
+export function delayParts(seconds: number, unit?: DelayUnit): { amount: number; unit: DelayUnit } {
+  if (unit && seconds % UNIT_SECONDS[unit] === 0) return { amount: seconds / UNIT_SECONDS[unit], unit };
+  for (const whole of ['days', 'hours'] as const) {
+    if (seconds % UNIT_SECONDS[whole] === 0) return { amount: seconds / UNIT_SECONDS[whole], unit: whole };
   }
   return { amount: Math.max(1, Math.round(seconds / 60)), unit: 'minutes' };
 }
@@ -285,12 +287,10 @@ export function dataChoices(steps: readonly Step[], index: number, sample: Recor
           : step.kind === 'assistant'
             ? ['text', 'approved', 'note', 'answered_by']
             : (catalog?.actions.find((candidate) => candidate.name === step.operation)?.outputs ?? []);
-    for (const field of outputs) out.push({ path: `steps.${step.id}.${field}`, group: step.id, example: undefined });
-    // FLOW-F25: whether it was skipped, or failed and carried on.
-    if (step.run_if) out.push({ path: `steps.${step.id}.skipped`, group: step.id, example: undefined });
-    if (step.kind !== 'ask' && step.on_error === 'continue') {
-      for (const field of ['failed', 'error_code']) out.push({ path: `steps.${step.id}.${field}`, group: step.id, example: undefined });
-    }
+    // FLOW-F25: whether it was skipped, or failed and carried on. An action may leave one of these too (a WhatsApp
+    // message, its error code): it is one datum, offered once.
+    const ofOptions = [...(step.run_if ? ['skipped'] : []), ...(step.kind !== 'ask' && step.on_error === 'continue' ? ['failed', 'error_code'] : [])];
+    for (const field of new Set([...outputs, ...ofOptions])) out.push({ path: `steps.${step.id}.${field}`, group: step.id, example: undefined });
   }
   return out;
 }

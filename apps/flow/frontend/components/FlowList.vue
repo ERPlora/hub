@@ -84,6 +84,8 @@ const selected = ref<string[]>([]);
 const error = shallowRef<ApiError | null>(null);
 const switching = useCommand('flow.flow.set_enabled');
 const duplicating = useCommand('flow.flow.duplicate');
+/** The automation being copied: its button waits with a spinner, and a second tap on any copy is ignored. */
+const copying = ref('');
 const deleting = useCommand('flow.flow.delete');
 
 async function attempt(work: () => Promise<void>): Promise<void> {
@@ -116,10 +118,13 @@ async function bulk(enabled: boolean): Promise<void> {
 async function onAction({ actionId, row }: { actionId: string; row: FlowOut }): Promise<void> {
   const t = phrasing.value.t;
   if (actionId === 'duplicate') {
+    if (copying.value) return;
+    copying.value = row.id;
     await attempt(async () => {
       await duplicating.run({ id: row.id });
       toastSuccess(t('flow.list.copied'));
     });
+    copying.value = '';
     return;
   }
   const yes = await confirm({
@@ -148,7 +153,14 @@ function when(iso: string): string {
 const STATES: readonly FlowState[] = ['active', 'paused', 'unfinished'];
 const columns = computed<DataTableColumn<FlowOut>[]>(() => [
   { key: 'name', label: phrasing.value.t('flow.list.columns.name'), cell: 'name', minWidth: '12rem' },
-  { key: 'last_run', exportKey: 'last_run.started_at', label: phrasing.value.t('flow.list.columns.lastRun'), cell: 'lastRun', priority: 3 },
+  {
+    key: 'last_run',
+    exportKey: 'last_run.started_at',
+    exportOptions: [{ value: '', label: phrasing.value.t('flow.list.neverRan') }],
+    label: phrasing.value.t('flow.list.columns.lastRun'),
+    cell: 'lastRun',
+    priority: 3,
+  },
   {
     key: 'enabled',
     label: phrasing.value.t('flow.list.columns.state'),
@@ -162,7 +174,7 @@ const columns = computed<DataTableColumn<FlowOut>[]>(() => [
 ]);
 
 const actions = computed<DataTableAction<FlowOut>[]>(() => [
-  { id: 'duplicate', label: phrasing.value.t('flow.list.duplicate'), icon: 'ion:copy-outline' },
+  { id: 'duplicate', label: phrasing.value.t('flow.list.duplicate'), icon: 'ion:copy-outline', loading: (row) => row.id === copying.value },
   { id: 'delete', label: phrasing.value.t('flow.list.delete'), icon: 'ion:trash-outline', color: 'danger' },
 ]);
 
@@ -212,6 +224,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       :labels="{ loadError: $t('flow.list.loadError'), retry: $t('flow.live.retry') }"
       :columns="columns"
       :actions="actions"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
@@ -337,7 +350,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
 .flow-list__count,
 .flow-list__when {
   font-size: 0.82rem;
-  color: var(--ep-muted, var(--ion-color-medium));
+  color: var(--ep-text-muted);
 }
 .flow-list__bulk {
   display: flex;

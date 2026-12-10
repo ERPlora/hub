@@ -114,6 +114,8 @@ class ExpenseFields(Schema):
 class Proposal(ExpenseFields):
     """What a reading proposes, already checked: a datum it could not read is left out."""
 
+    currency: str | None = Field(None, pattern=r"^[A-Z]{3}$", description="The ISO 4217 code of the document's currency.")
+
 
 class ExpensePatchIn(ExpenseRefIn, ExpenseFields):
     """The expense by its id; only the data sent change, and a date or a rate sent empty is cleared."""
@@ -155,6 +157,7 @@ class DocumentOut(Schema):
 
 class ExpenseRowOut(Schema):
     id: UUID
+    title: str = Field(description="How its list names it: its supplier, else the document's file.")
     status: Status
     kind: Kind
     supplier_name: str
@@ -178,6 +181,11 @@ class ExpenseRowOut(Schema):
     updated_at: dt.datetime
 
 
+class PaidInBankOut(Schema):
+    date: dt.date
+    description: str
+
+
 class ExpenseOut(ExpenseRowOut):
     supplier: SupplierRefOut | None
     vat_breakdown: list[TaxLineOut]
@@ -186,6 +194,10 @@ class ExpenseOut(ExpenseRowOut):
     duplicates: list[DuplicateOut]
     document: DocumentOut
     confirmed_at: dt.datetime | None
+    bank_charge: PaidInBankOut | None = Field(None, description="The charge of the bank statement it goes with, if any.")
+    document_currency: str = Field(
+        description="The document's currency when it is not the business's: its amounts are written in the business's."
+    )
 
 
 ExpensePage = Page[ExpenseRowOut]

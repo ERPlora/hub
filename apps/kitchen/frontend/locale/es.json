@@ -231,8 +231,11 @@
         "color": "Color",
         "destination": "Destino",
         "printerUsage": "Función de impresora",
-        "printerName": "Impresora (opcional)",
-        "printerNameHint": "Una impresora de Impresión por su nombre; vacío: la de la función.",
+        "printerName": "Impresora",
+        "printerOfFunction": "La impresora de su función",
+        "printerMissing": "{name} (no está en Impresión)",
+        "printersNone": "Añade una impresora en Impresión para elegirla.",
+        "printersFailed": "No se han podido cargar las impresoras. Cierra y vuelve a abrir la ventana.",
         "active": "Activa",
         "create": "Crear estación",
         "save": "Guardar"
@@ -273,7 +276,6 @@
       "search": "Buscar comanda o notas…",
       "empty": "Sin actividad reciente en cocina.",
       "loadError": "No se pudo cargar el historial",
-      "system": "Sistema",
       "entity": {
         "one": "entrada",
         "many": "entradas"

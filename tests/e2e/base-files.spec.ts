@@ -314,6 +314,9 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await expect(renameDialog.locator('[data-testid="files-rename-dialog-error"]')).toContainText(
         'There is already a file or folder with that name here.',
       );
+      // Another name takes the reason away at once, before «Save».
+      await renameDialog.locator('[data-testid="files-rename-name"] input').fill('Invoices 2');
+      await expect(renameDialog.locator('[data-testid="files-rename-dialog-error"]')).toHaveCount(0);
       // «Cancel» with what was typed asks first, and the person discards it.
       await discardChanges(page, () => renameDialog.locator('[data-testid="files-rename-dialog-cancel"]').click());
 

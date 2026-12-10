@@ -117,9 +117,11 @@ def _require(store: Storage, hub: uuid.UUID, path: str) -> Literal["file", "fold
     return kind
 
 
-def _refuse_taken(store: Storage, hub: uuid.UUID, path: str) -> None:
+def _refuse_taken(store: Storage, hub: uuid.UUID, path: str, field: str) -> None:
+    """``path`` is free; else the refusal names ``field``, the one the person changes to try again."""
     if _kind(store, hub, path) is not None:
-        raise Conflict(gettext("There is already a file or folder with that name here."), code="base.file_exists")
+        message = gettext("There is already a file or folder with that name here.")
+        raise Conflict(message, code="base.file_exists", fields={field: message})
 
 
 def _keep_folder(store: Storage, hub: uuid.UUID, folder: str) -> None:

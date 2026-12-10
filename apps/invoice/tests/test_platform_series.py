@@ -273,10 +273,13 @@ def test_no_series_prints_the_numbers_of_erplora_com(platform_hub, numbering, fi
 
 
 @HUB_DB
-def test_nor_one_left_without_a_prefix(platform_hub, today):
+def test_an_emptied_prefix_prints_the_code_and_so_never_theirs(platform_hub, today):
+    """An empty prefix is the series' code: «{prefix}ERP» cannot be left as erplora.com's «ERP-2026-00001»."""
     web = run("invoice.series.create", {"code": "WEB", "invoice_type": "F1", "year": today.year})
     numbering = {"prefix": "", "format": "{prefix}ERP-{year}-{seq:05d}"}
-    assert code_of(lambda: run("invoice.series.update", {"series_id": str(web.id), **numbering})) == CLOSED
+    changed = run("invoice.series.update", {"series_id": str(web.id), **numbering})
+    assert (changed.prefix, changed.next_number) == ("WEB", f"WEBERP-{today.year}-00001")
+    assert manual(series_code="WEB").number == f"WEBERP-{today.year}-00001"
 
 
 @HUB_DB

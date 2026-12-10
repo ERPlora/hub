@@ -14,6 +14,7 @@ each delivered event to ``react``; the operation is idempotent.
 
 from typing import Any
 
+from live.assistant.fields import model_fields
 from live.context import Scope, system_context
 from live.operations import get
 
@@ -105,6 +106,25 @@ REACTIONS = {
     CUSTOMER_MERGED: "sale.customer.reassign",
     INVOICE_ISSUED: "sale.sale.record_invoice",
 }
+
+
+def choices() -> dict:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    from .models.payment_methods import PaymentMethod  # the models are not loaded yet when this module is
+    from .models.sales import ForeignIdType
+    from .models.settings import Settings
+    from .queries.payment_methods import method_names
+
+    document = {"document_type": Settings.DocumentType}
+    # The kitchen's words, as ``sale.order.fire`` takes them: only its models' metadata is read.
+    [channel], [priority] = model_fields("kitchen", "ticket", "order_type"), model_fields("kitchen", "ticket", "priority")
+    return {
+        SALE_COMPLETED: {**document, "customer_id_type": ForeignIdType, "payment_method_name": method_names},
+        SALE_VOIDED: document,
+        SALE_REFUNDED: document,
+        ORDER_FIRED: {"channel": channel.flatchoices, "priority": priority.flatchoices},
+        PAYMENT_METHOD_CREATED: {"type": PaymentMethod.Type},
+    }
 
 
 def react(scope: Scope, name: str, payload: dict[str, Any]):

@@ -5,6 +5,8 @@ export interface OrderRow {
   order_id: string;
   customer_id: string;
   linked_at: string;
+  /** As Sales names it; null when the reader may not read it there. */
+  name: string | null;
 }
 
 declare module '@erplora/ui/sdk' {

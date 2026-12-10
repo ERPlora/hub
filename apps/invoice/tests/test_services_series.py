@@ -221,6 +221,94 @@ def test_a_code_is_unique_in_its_year(db):
     run("invoice.series.create", {"code": "SHOP", "invoice_type": "F1", "year": 2027})
 
 
+SAME_NUMBERS = {
+    "en": "The {code} series already numbers like this ({number}): choose another prefix or another format.",
+    "es": "La serie {code} ya numera así ({number}): elige otro prefijo u otro formato.",
+}
+
+
+def refused_as_shared(name: str, data: dict, *, language: str = "en") -> Conflict:
+    with translation.override(language), pytest.raises(Conflict) as refused:
+        run(name, data, ctx_for(language=language))
+    assert refused.value.code == "invoice.series_numbers_taken"
+    return refused.value
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_a_series_is_not_created_with_the_numbers_another_series_of_its_year_gives(db, language):
+    """hub#3432: «TIENDA» and «TALLER» both with the prefix «F» gave two invoices the number «F-2026-000001»."""
+    run("invoice.series.create", {"code": "TIENDA", "invoice_type": "F1", "year": 2026, "prefix": "F"})
+    refused = refused_as_shared(
+        "invoice.series.create", {"code": "TALLER", "invoice_type": "F1", "year": 2026, "prefix": "F"}, language=language
+    )
+    said = SAME_NUMBERS[language].format(code="TIENDA", number="F-2026-000001")
+    assert (refused.message, refused.fields) == (said, {"prefix": said})
+    assert not InvoiceSeries.objects.filter(code="TALLER").exists()
+
+
+def test_numbers_that_differ_only_in_the_width_of_the_counter_are_the_same_numbers(db):
+    """«F-2026-0001» and «F-2026-000001» part ways only until the counter outgrows the narrower width."""
+    run("invoice.series.create", {"code": "TIENDA", "invoice_type": "F1", "year": 2026, "prefix": "F"})
+    refused = refused_as_shared(
+        "invoice.series.create",
+        {"code": "TALLER", "invoice_type": "F1", "year": 2026, "prefix": "F", "format": "{prefix}-{year}-{seq:04d}"},
+    )
+    assert set(refused.fields) == {"format"}
+    taller = run(
+        "invoice.series.create",
+        {"code": "TALLER", "invoice_type": "F1", "year": 2026, "prefix": "F", "format": "{prefix}/{year}/{seq:04d}"},
+    )
+    assert taller.next_number == "F/2026/0001"
+
+
+def test_a_series_is_not_changed_to_the_numbers_another_series_of_its_year_gives(issuer, today):
+    year = today.year
+    run("invoice.series.create", {"code": "TIENDA", "invoice_type": "F1", "year": year, "prefix": "F"})
+    taller = str(run("invoice.series.create", {"code": "TALLER", "invoice_type": "F1", "year": year, "prefix": "T"}).id)
+    assert set(refused_as_shared("invoice.series.update", {"series_id": taller, "prefix": "F"}).fields) == {"prefix"}
+    run("invoice.series.update", {"series_id": taller, "prefix": "F", "format": "{prefix}/{year}/{seq:06d}"})
+    refused = refused_as_shared("invoice.series.update", {"series_id": taller, "format": "{prefix}-{year}-{seq:06d}"})
+    assert set(refused.fields) == {"format"}
+    assert manual("TALLER").number == f"F/{year}/000001"
+
+
+def test_a_series_that_will_be_born_that_year_numbers_like_it_already(db):
+    """The till's series are born with their code as prefix on their first sale; a series of the business continues in
+    the next year with what it had: their numbers are taken before they are born."""
+    run("invoice.series.create", {"code": "OBRAS", "invoice_type": "F1", "year": 2026, "prefix": "O"})
+    for code, prefix, number in (("FACT", "FACT", "FACT-2027-000001"), ("OBRAS", "O", "O-2027-000001")):
+        refused = refused_as_shared(
+            "invoice.series.create", {"code": "EVENTOS", "invoice_type": "F1", "year": 2027, "prefix": prefix}
+        )
+        assert refused.message == SAME_NUMBERS["en"].format(code=code, number=number)
+    # A year before OBRAS existed, «O» numbers nothing yet.
+    run("invoice.series.create", {"code": "EVENTOS", "invoice_type": "F1", "year": 2025, "prefix": "O"})
+
+
+def test_a_series_numbers_with_what_it_has_that_year_not_with_what_it_had_before(db):
+    """A code with another prefix each year takes, that year, only the numbers of that year's prefix."""
+    run("invoice.series.create", {"code": "OBRAS", "invoice_type": "F1", "year": 2025, "prefix": "A"})
+    run("invoice.series.create", {"code": "OBRAS", "invoice_type": "F1", "year": 2026, "prefix": "O"})
+    refused = refused_as_shared(
+        "invoice.series.create", {"code": "EVENTOS", "invoice_type": "F1", "year": 2026, "prefix": "O"}
+    )
+    assert refused.message == SAME_NUMBERS["en"].format(code="OBRAS", number="O-2026-000001")
+    eventos = run("invoice.series.create", {"code": "EVENTOS", "invoice_type": "F1", "year": 2026, "prefix": "A"})
+    assert eventos.next_number == "A-2026-000001"
+
+
+def test_series_that_already_share_their_numbers_still_issue_and_change_the_rest(issuer, today):
+    """Series kept before this was refused are left as they are: what they issued keeps its number."""
+    for code in ("TIENDA", "TALLER"):
+        InvoiceSeries.objects.create(code=code, invoice_type="F1", year=today.year, prefix="F")
+    assert manual("TIENDA").number == f"F-{today.year}-000001"
+    taller = InvoiceSeries.objects.get(code="TALLER")
+    renamed = run("invoice.series.update", {"series_id": str(taller.id), "name": "Workshop", "prefix": "F"})
+    assert (renamed.name, renamed.prefix) == ("Workshop", "F")
+    run("invoice.series.update", {"series_id": str(taller.id), "prefix": "W"})
+    assert manual("TALLER").number == f"W-{today.year}-000001"
+
+
 def test_marking_a_series_default_demotes_the_one_of_its_year(db):
     first = run(
         "invoice.series.create",
@@ -310,6 +398,64 @@ def test_prefix_format_and_next_number_freeze_with_the_first_number(issuer, toda
         "is_active",
         "name",
     ]
+
+
+def test_an_emptied_prefix_is_the_code_again_and_two_series_never_share_a_number(issuer, today):
+    """hub#3423: «Prefix» emptied while editing is the code, as the window says and as when the series is made. Two
+    series left without one gave their invoices the same number, «-2026-000001»."""
+    for code, prefix in (("TIENDA", "X"), ("TALLER", "Y")):
+        series = run("invoice.series.create", {"code": code, "invoice_type": "F1", "year": today.year, "prefix": prefix})
+        changed = run("invoice.series.update", {"series_id": str(series.id), "prefix": " "})
+        assert (changed.prefix, changed.next_number) == (code, f"{code}-{today.year}-000001")
+        assert InvoiceSeries.objects.get(pk=series.id).prefix == code
+    assert events("invoice.series.updated")[-1].payload["fields"] == ["prefix"]
+    assert [manual(code).number for code in ("TIENDA", "TALLER")] == [
+        f"TIENDA-{today.year}-000001",
+        f"TALLER-{today.year}-000001",
+    ]
+
+
+def saved_without_prefix(code: str, year: int) -> InvoiceSeries:
+    """A series as an earlier version left it when its prefix was emptied, with the invoice it issued then."""
+    series = InvoiceSeries.objects.create(code=code, invoice_type="F1", year=year, prefix="")
+    Invoice.objects.filter(pk=manual(code).id).update(number=f"-{year}-000001")
+    series.refresh_from_db()
+    return series
+
+
+def test_a_series_saved_without_a_prefix_numbers_with_its_code_from_now_on(issuer, today):
+    """hub#3423: its next numbers carry the code; the invoices it issued keep theirs."""
+    for code in ("TIENDA", "TALLER"):
+        saved_without_prefix(code, today.year)
+        row = run("invoice.series.list", {"code": code}).rows[0]
+        assert (row.prefix, row.next_number) == (code, f"{code}-{today.year}-000002")
+    assert [manual(code).number for code in ("TIENDA", "TALLER")] == [
+        f"TIENDA-{today.year}-000002",
+        f"TALLER-{today.year}-000002",
+    ]
+    for code in ("TIENDA", "TALLER"):
+        assert list(Invoice.objects.filter(series_code=code).order_by("sequence").values_list("number", flat=True)) == [
+            f"-{today.year}-000001",
+            f"{code}-{today.year}-000002",
+        ]
+
+
+def test_a_series_saved_without_a_prefix_is_still_kept_and_its_next_year_numbers_with_the_code(
+    issuer, today, monkeypatch
+):
+    series = saved_without_prefix("TIENDA", today.year)
+    # Sending back the prefix the list shows, or none, changes nothing: the series has issued and stays editable.
+    for prefix in ("TIENDA", ""):
+        renamed = run("invoice.series.update", {"series_id": str(series.id), "prefix": prefix, "name": f"Shop{prefix}"})
+        assert (renamed.name, renamed.prefix) == (f"Shop{prefix}", "TIENDA")
+        assert events("invoice.series.updated")[-1].payload["fields"] == ["name"]
+    with pytest.raises(Conflict) as refused:
+        run("invoice.series.update", {"series_id": str(series.id), "prefix": "OTHER"})
+    assert refused.value.code == "invoice.series_locked"
+
+    InvoiceSeries.objects.filter(pk=series.id).update(prefix="")
+    at(monkeypatch, dt.datetime(today.year + 1, 1, 15, 10, 0, tzinfo=MADRID))
+    assert manual("TIENDA").number == f"TIENDA-{today.year + 1}-000001"
 
 
 def test_an_employee_cannot_keep_the_series(db):

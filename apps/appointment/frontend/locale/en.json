@@ -292,8 +292,6 @@
         "ends": "Ends",
         "active": "Active"
       },
-      "noEnd": "No end",
-      "endsAfter": "After {n} appointment | After {n} appointments",
       "noStaff": "Nobody: edit it",
       "yes": "Yes",
       "no": "No",

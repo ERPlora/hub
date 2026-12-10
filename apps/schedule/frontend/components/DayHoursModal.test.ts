@@ -100,13 +100,16 @@ describe('DayHoursModal (SCHEDULE-F02)', () => {
     expect(s.sent().at(-1)?.body).toEqual({ weekday: 0, is_closed: true, intervals: [] });
   });
 
-  it('a line half filled is said in the form and nothing is sent', async () => {
+  it('a line half filled is said under the intervals until a time is picked, and nothing is sent', async () => {
     const s = await setup(UNSET);
     await click(s.inDoc('schedule-day-form-intervals-add'));
     await pick(s.inDoc('schedule-day-form-intervals-open-1'), '19:00');
     await click(s.submit());
     expect(s.sent()).toEqual([]);
-    expect(s.inDoc('schedule-day-form-incomplete')?.textContent?.trim()).toBe('Enter opening and closing times, or mark it as closed');
+    const said = () => s.inDoc('schedule-day-form-intervals-error')?.textContent?.trim();
+    expect([said(), s.inDoc('schedule-day-form-error')?.textContent ?? null]).toEqual(['Enter opening and closing times, or mark it as closed', null]);
+    await pick(s.inDoc('schedule-day-form-intervals-close-1'), '21:00');
+    expect(said()).toBeUndefined();
   });
 
   it('the server’s refusal goes under the intervals, the dialog stays open with what was typed', async () => {
@@ -118,6 +121,26 @@ describe('DayHoursModal (SCHEDULE-F02)', () => {
     expect(s.inDoc('schedule-day-form-intervals-error')?.textContent?.trim()).toBe(overlap);
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
     expect(picked(s.inDoc('schedule-day-form-intervals-open-1'))).toBe('13:00');
+  });
+
+  it('the server’s refusal of the intervals goes as soon as one of their times changes, or a line is removed', async () => {
+    const s = await setup();
+    const same = 'An interval cannot start and end at the same time; 00:00–00:00 is open 24 hours.';
+    const refused = () => s.answer(422, { error: { code: 'invalid_payload', message: 'Invalid payload', fields: { intervals: same } } });
+    const reason = () => s.inDoc('schedule-day-form-intervals-error')?.textContent?.trim();
+    refused();
+    await click(s.submit());
+    expect(reason()).toBe(same);
+    await ionValue(s.control('weekday'), 3);
+    expect(reason()).toBe(same);
+    await pick(s.inDoc('schedule-day-form-intervals-close-1'), '21:00');
+    expect(reason()).toBeUndefined();
+
+    refused();
+    await click(s.submit());
+    expect(reason()).toBe(same);
+    await click(s.inDoc('schedule-day-form-intervals-remove-1'));
+    expect(reason()).toBeUndefined();
   });
 
   it('speaks Spanish', async () => {

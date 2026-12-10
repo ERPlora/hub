@@ -48,7 +48,7 @@ def shown_series_name() -> Case:
 
 
 def series_row(series: InvoiceSeries) -> dict:
-    """A ``SeriesOut``: the series and the number its next document will carry."""
+    """A ``SeriesOut``: the series, with the prefix its numbers carry, and the number its next document will have."""
     return {
         "id": series.id,
         "code": series.code,
@@ -56,7 +56,7 @@ def series_row(series: InvoiceSeries) -> dict:
         "display_name": series.display_name,
         "invoice_type": series.invoice_type,
         "year": series.year,
-        "prefix": series.prefix,
+        "prefix": series.prefix or series.code,
         "format": series.format,
         "current_number": series.current_number,
         "next_number": fiscal.render_number(
@@ -220,6 +220,17 @@ def born_series_values(code: str, year: int) -> dict:
             "prefix": code,
         }
     raise NotFound(str(SERIES_NOT_FOUND), code="invoice.series_not_found")
+
+
+def numbering_in(year: int) -> list[InvoiceSeries]:
+    """The series each code numbers with in ``year``: its own of that year, or the one it will be born from on its
+    first use (the latest earlier year's, or a factory one with its code as prefix)."""
+    latest = {
+        series.code: series
+        for series in InvoiceSeries.objects.filter(year__lte=year).order_by("code", "-year").distinct("code")
+    }
+    factory = (InvoiceSeries(code=code, prefix=code, year=year) for code in FACTORY_TYPES if code not in latest)
+    return [*latest.values(), *factory]
 
 
 def next_number_of(code: str, year: int) -> str:

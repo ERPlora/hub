@@ -2,8 +2,12 @@
 open drawer as Tips' own line (CASH_REGISTER-F18); a cash tip with the drawer on and closed is refused, and the same
 attempt never records it twice."""
 
+import base64
 import dataclasses
+import io
+import json
 
+import openpyxl
 import pytest
 from live.errors import Conflict, PermissionDenied
 from live.models import OutboxEvent
@@ -277,3 +281,20 @@ def test_two_active_tips_of_a_sale_are_named_by_their_id(coffee):
     with pytest.raises(Conflict) as refused:
         run("tip.tip.void", {"sale": sale.number, "reason": "which one?"})
     assert refused.value.code == "tip.tip_ambiguous"
+
+
+def test_the_downloaded_list_says_to_the_pool_and_unassigned_as_its_table(coffee):
+    """Downloading Tips left «Sale» and «For» empty for the jar's tips and for those of nobody."""
+    open_session()
+    bea = member("Bea")
+    sale = charge(payments=CARD, staff_id=str(bea.id))
+    add_tip(150, "card", sale_id=str(sale.id))
+    run("tip.tip.add", {"amount": 1200, "pool": True})
+    columns = [
+        {"key": "sale_number", "label": "Venta", "options": {"": "Al bote"}},
+        {"key": "member_name", "label": "Para", "options": {"": "Sin asignar"}},
+    ]
+    asked = {"operation": "tip.tip.list", "format": "xlsx", "title": "Propinas", "columns": json.dumps(columns)}
+    file = run("base.list.export", {**asked, "params": json.dumps({"sort": "amount", "dir": "asc"})})
+    sheet = openpyxl.load_workbook(io.BytesIO(base64.b64decode(file.content_base64))).active
+    assert list(sheet.values) == [("Venta", "Para"), (sale.number, "Bea Ruiz"), ("Al bote", "Sin asignar")]

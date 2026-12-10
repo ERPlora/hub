@@ -1,32 +1,19 @@
-// A course in the menu's builder (WORKBOOK «Constructor del menú»; COMBO-F05, F06, F12): its name and
+// A course in the menu's builder (WORKBOOK «Constructor del menú»; COMBO-F05, F06, F12, F19): its name and
 // rule («Compulsory · pick 1 · up to 1 · no repeats»), and with the right to manage the handle, «Move
 // up», «Move down», «Edit details» and «Withdraw» (the page acts on them). Inside, «Choices»: a row per
-// product with its supplement and why it is not offered, and per row the handle, up, down, «Sold out» /
-// «Available», edit and remove (after its confirmation); below, the product picker, «Supplement», «Add
+// product with its supplement, why it is not offered and «Always on the menu», and per row the handle, up, down,
+// «Sold out» / «Available», the «Always on the menu» pin, edit and remove (after its confirmation); below, the product picker, «Supplement», «Add
 // choice» and «Add several». A refusal is said inside the course. Every amount is the business's currency: the
 // supplement on the row, the field («Supplement (PLN)») and the price in the picker; a dash until it answers.
 import { Combo, ConfirmDialog, StatusPill } from '@erplora/ui/components';
 import { describe, expect, it, vi } from 'vitest';
 
 import { expectAmountLeftWaitsForMoney, expectSaveWaitsForMoney } from '../../../../base/frontend/__tests__/save-waits-for-money';
+import { choice as option } from '../__tests__/menu-view';
 import { business, click, EMPLOYEE, ionValue, JAPANESE, type MountOptions, mountCombo, page, POLISH, settle } from '../__tests__/mount-combo';
-import type { GroupOut, OptionOut } from '../operations';
+import type { GroupOut } from '../operations';
 import BulkAddModal from './BulkAddModal.vue';
 import CourseCard from './CourseCard.vue';
-
-const option = (fields: Partial<OptionOut>): OptionOut => ({
-  id: 'o1',
-  group_id: 'g1',
-  product_id: 'p1',
-  product_name: 'Hake',
-  sku: 'HAK',
-  catalog_price: 1400,
-  price_delta: 0,
-  is_available: true,
-  sort_order: 0,
-  status: 'offered',
-  ...fields,
-});
 
 const COURSE: GroupOut = {
   id: 'g1',
@@ -114,6 +101,33 @@ describe('CourseCard: its choices', () => {
     expect(s.el('combo-choice-o2-availability').textContent).toContain('Available');
   });
 
+  it('COMBO-F19: the pin marks a choice always on the menu on the server, and takes the mark off', async () => {
+    const s = await setup({ ...COURSE, options: [COURSE.options[0], option({ id: 'o5', product_id: 'p5', product_name: 'Salad', always_on_menu: true })] });
+    expect(s.el('combo-choice-o5-always').textContent?.trim()).toBe('Always on the menu');
+    expect(s.inDoc('combo-choice-o1-always')).toBeNull();
+    s.answer(200, option({}));
+    await click(s.el('combo-choice-o1-always-toggle'));
+    await click(s.el('combo-choice-o5-always-toggle'));
+    expect(s.posts().map((call) => [call.path, call.body])).toEqual([
+      ['/api/combo/options/update', { id: 'o1', always_on_menu: true }],
+      ['/api/combo/options/update', { id: 'o5', always_on_menu: false }],
+    ]);
+  });
+
+  it('COMBO-F19: a refused mark is said inside the course', async () => {
+    const s = await setup();
+    const message = 'This choice does not exist in this menu.';
+    s.answer(404, { error: { code: 'combo.option_not_found', message } });
+    await click(s.el('combo-choice-o1-always-toggle'));
+    expect(s.el('combo-course-g1-error').textContent).toContain(message);
+  });
+
+  it('COMBO-F19: an employee reads «Always on the menu» but has no pin', async () => {
+    const s = await setup({ ...COURSE, options: [option({ id: 'o5', always_on_menu: true })] }, { session: EMPLOYEE });
+    expect(s.el('combo-choice-o5-always').textContent?.trim()).toBe('Always on the menu');
+    expect(s.inDoc('combo-choice-o5-always-toggle')).toBeNull();
+  });
+
   it('up and down save the whole new order at once', async () => {
     const s = await setup();
     s.answer(200, COURSE);
@@ -171,13 +185,25 @@ describe('CourseCard: adding and editing a choice', () => {
     expect(s.posts()[0].body).toEqual({ group_id: 'g1', product_id: 'p9', price_delta: -50 });
   });
 
-  it('answers why before sending: no product picked, or one the course already offers', async () => {
+  it('answers why before sending, under the product until another is picked: none picked, or one the course already offers', async () => {
     const s = await setup();
-    await click(s.el('combo-course-g1-save'));
-    expect(s.el('combo-course-g1-reason').textContent).toContain('Pick a catalogue product first.');
-    s.picker().vm.$emit('update:modelValue', { id: 'p1', label: 'Hake' });
-    await click(s.el('combo-course-g1-save'));
-    expect(s.el('combo-course-g1-reason').textContent).toContain('This course already offers that product.');
+    const said = () => s.picker().props('errorText') || '';
+    const saidOnSaving = async () => {
+      await click(s.el('combo-course-g1-save'));
+      return said();
+    };
+    const pickHake = async () => {
+      s.picker().element.dispatchEvent(new Event('input', { bubbles: true }));
+      s.picker().vm.$emit('update:modelValue', { id: 'p1', label: 'Hake' });
+      await settle();
+    };
+    expect(await saidOnSaving()).toBe('Pick a catalogue product first.');
+    // Refused, picked again and refused the same way: it is said again.
+    for (let tries = 0; tries < 2; tries++) {
+      await pickHake();
+      expect(said()).toBe('');
+      expect(await saidOnSaving()).toContain('This course already offers that product.');
+    }
     expect(s.posts()).toEqual([]);
   });
 
@@ -188,6 +214,21 @@ describe('CourseCard: adding and editing a choice', () => {
     s.picker().vm.$emit('update:modelValue', { id: 'p9', label: 'Sole' });
     await click(s.el('combo-course-g1-save'));
     expect(s.picker().props('errorText')).toBe(message);
+  });
+
+  it('the server’s reason under the supplement goes as soon as it is typed again; the product keeps its own (COMBO-F06)', async () => {
+    const s = await setup();
+    const product = '“Sole” is deactivated in Inventory: activate it before putting it in a menu.';
+    const supplement = 'Enter an amount.';
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { product_id: product, price_delta: supplement } } });
+    s.picker().vm.$emit('update:modelValue', { id: 'p9', label: 'Sole' });
+    await ionValue(s.el('combo-course-g1-delta'), '1,50', 'ionInput');
+    await click(s.el('combo-course-g1-save'));
+    expect([s.picker().props('errorText'), s.el('combo-course-g1-delta').errorText]).toEqual([product, supplement]);
+
+    s.el('combo-course-g1-delta').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.el('combo-course-g1-delta'), '2', 'ionInput');
+    expect([s.picker().props('errorText'), s.el('combo-course-g1-delta').errorText || '']).toEqual([product, '']);
   });
 
   it('editing a choice keeps its place and sends only what changed', async () => {

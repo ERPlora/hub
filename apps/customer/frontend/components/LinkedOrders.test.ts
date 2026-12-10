@@ -1,6 +1,6 @@
-// «Linked orders» on the card (CUSTOMER-F19): a server-side table of the open orders the till linked to this customer,
-// the latest first, a page at a time: the Order by its short id (the whole one in its title) and when it was Linked;
-// live.
+// «Linked orders» on the card (CUSTOMER-F19): a server-side table of the orders the till linked to this customer, the
+// latest first, a page at a time: the Order as Sales names it (never by its id, not even in a tooltip) and when it was
+// Linked; live.
 import { DataTable, EmptyState, formatDateTime } from '@erplora/ui/components';
 import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
@@ -13,7 +13,13 @@ import LinkedOrders from './LinkedOrders.vue';
 
 const LIST = 'customer.order.list';
 const ID = '0192aaaa-bbbb-7ccc-8ddd-eeeeffff0001';
-const order = { order_id: ID, customer_id: 'c1', linked_at: '2026-10-03T09:00:00Z' };
+const order = { order_id: ID, customer_id: 'c1', linked_at: '2026-10-03T09:00:00Z', name: 'Table 4 · 20261003-0001' };
+
+/** What a person reads of the table, its tooltips and spoken labels included. */
+function readable(table: { text(): string; findAll(selector: string): Array<{ attributes(name: string): string | undefined }> }): string {
+  const said = table.findAll('[title], [aria-label]').flatMap((e) => [e.attributes('title') ?? '', e.attributes('aria-label') ?? '']);
+  return [table.text(), ...said].join('\n');
+}
 
 async function setup(options: MountOptions = {}) {
   const m = await mountCustomer(LinkedOrders, { props: { customerId: 'c1' }, ...options });
@@ -36,12 +42,19 @@ describe('LinkedOrders', () => {
     expect(s.params(LIST)).toEqual([{ customer_id: 'c1', limit: 50, offset: 50 }]);
   });
 
-  it('paints each order by its short id, the whole one in its title, and when it was linked', async () => {
+  it('paints each order as Sales names it and when it was linked, its id nowhere on the table', async () => {
     const s = await setup();
     await s.result(s.call, LIST, pageOf([order]));
     expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Order', 'Linked']);
-    expect(rowCells(s.wrapper, ID)).toEqual(['Order ffff0001', formatDateTime('2026-10-03T09:00:00Z', 'en')]);
-    expect(s.find(`customer-orders-row-${ID}-order`).attributes('title')).toBe(ID);
+    expect(rowCells(s.wrapper, ID)).toEqual(['Table 4 · 20261003-0001', formatDateTime('2026-10-03T09:00:00Z', 'en')]);
+    expect(readable(s.table())).not.toMatch(/ffff0001|eeeeffff/);
+  });
+
+  it('an order the reader may not read in Sales says «—», never its id', async () => {
+    const s = await setup();
+    await s.result(s.call, LIST, pageOf([{ ...order, name: null }]));
+    expect(rowCells(s.wrapper, ID)[0]).toBe('—');
+    expect(readable(s.table())).not.toMatch(/ffff0001|eeeeffff/);
   });
 
   it('on a phone both columns stay in the row', async () => {
@@ -81,6 +94,6 @@ describe('LinkedOrders', () => {
     await s.result(s.call, LIST, pageOf([order]));
     expect(s.prop('title')).toBe('Pedidos enlazados');
     expect(s.prop<Array<{ label: string }>>('columns').map((c) => c.label)).toEqual(['Pedido', 'Enlazado']);
-    expect(rowCells(s.wrapper, ID)[0]).toBe('Pedido ffff0001');
+    expect(rowCells(s.wrapper, ID)[0]).toBe('Table 4 · 20261003-0001');
   });
 });

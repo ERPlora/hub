@@ -26,6 +26,10 @@ from apps.printing.schemas.fields import (
 )
 
 SAY_WHICH_PRINTER = _("Say which printer: its id or its name.")
+NAMED_PRINTER = (
+    "Its name as the business named it, when the id is not known; never its function: a printer said by its function "
+    "(«the kitchen one») is the one of that function in printing.printer.list."
+)
 NOTHING_TO_CHANGE = _("Say what changes in the printer.")
 
 #: What a change may change; ``code_table`` changes to null too (no table selected).
@@ -82,7 +86,7 @@ class PrinterIn(Closed):
 
 class PrinterRefIn(Closed):
     printer_id: UUID | None = Field(None, description="The printer's id.", json_schema_extra=A_PRINTER)
-    printer: Name | None = Field(None, description="Its name, when the id is not known («Kitchen»).")
+    printer: Name | None = Field(None, description=NAMED_PRINTER)
 
     @model_validator(mode="after")
     def _named(self):
@@ -158,6 +162,7 @@ class PrinterOut(Schema):
     last_printed_at: datetime | None = Field(description="When it last printed.")
     last_failed_at: datetime | None = Field(description="When it last failed.")
     last_error: str = Field(description="Its last error, as the device said it.")
+    last_error_text: str = Field(description="The same error in the reader's words.")
     created_at: datetime = Field(description="When it was added.")
 
 
@@ -172,3 +177,12 @@ class PrinterStatusOut(Schema):
         description="Its unknown jobs: nobody knows whether they printed (the printer cut off halfway, or the "
         "device did not answer in time); they wait for a person to print them again or cancel them."
     )
+
+
+class PrinterNameIn(Closed):
+    printer: Name | None = Field(None, description=NAMED_PRINTER)
+
+
+class PrinterNameOut(Schema):
+    id: UUID | None = Field(description="The printer's id; null when none was named.")
+    name: str | None = Field(description="Its name.")

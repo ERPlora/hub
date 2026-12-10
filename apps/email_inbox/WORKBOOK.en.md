@@ -94,7 +94,7 @@ who is waiting for a reply or from which day they were received. When you open o
 change its status or leave an internal note. With "Write an email" you start a new one from one of your accounts.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:51dea5024ec2 -->
+<!-- from WORKBOOK.md sha256:e75e7e6da0f1 -->
 Menu **Email inbox → Inbox** (title "Email inbox"). Every role sees it, each person with the accounts they have access
 to. On desktop and tablet, two columns:
 
@@ -105,7 +105,7 @@ to. On desktop and tablet, two columns:
   of their Customers record, the sender's name or their address), the **subject** with the start of the text, the
   **account** (only in "All"), **Assigned to**, the **status** (Open, Pending, Closed), whether anything is **unread**
   or has **attachments** and the time of the **last email** (the time if it is today, "Yesterday", or the date, on the
-  business's clock). Search box "Search contact, subject or text…"; **Filters**, next to the search box (on the phone,
+  business's clock). Search box "Search contact or text…"; **Filters**, next to the search box (on the phone,
   in a sheet over the list), with **Status**, **Assigned to** (To me, Unassigned, a person), **Unread**, **Customer**,
   **Waiting for a reply** and **Received since** (a day), and **Apply**; the order, **Newest first** or **Oldest
   first**; 50 per page. Tapping the row (or **Open**) opens the conversation.

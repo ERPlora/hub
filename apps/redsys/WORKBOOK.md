@@ -84,7 +84,8 @@ resolver, el centro de avisos lo dice y te trae aquí.
 
 #### Detalle
 Menú **Redsys → Pagos online**. Lista: Cuándo (hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio), Cuenta
-(el título de la cuenta de Ventas, «Mesa 4»), Importe (con «Devuelto 5,00 €» debajo si se ha devuelto una parte),
+(el título de la cuenta de Ventas, «Mesa 4»), Importe (con «Devuelto 5,00 €» debajo si se ha devuelto una parte; si su columna es estrecha, eso es lo que sale y se
+lee al pasar por encima o en el detalle),
 Pedido (el número con el que el pago sale en el portal de Redsys), Estado y Tique («Impreso», «Por imprimir» o «—» sin
 venta); si no cabe, lo que sale espera al abrir la fila: primero el pedido y el tique, y lo último, el importe y el estado.
 Los estados:
@@ -97,7 +98,7 @@ Los estados:
 - **Devuelto** y **Devuelto en parte**: Redsys ha devuelto el dinero, todo o una parte.
 - **Pago de prueba**: se hizo con el TPV virtual de pruebas y no cobró nada.
 
-Buscador «Buscar cuenta o pedido…» y filtro de **Estado**; 50 por página. Por fila, según su estado: **Imprimir tique**
+Buscador «Buscar cuenta o pedido…» y filtro de **Estado**; 50 por página; en la barra de la tabla, **Descargar** (BASE-F138). Por fila, según su estado: **Imprimir tique**
 (el icono del tique) en un pago con venta; **Dar por pagado** (el de la marca) y **Dar por no pagado** (el de la
 equis) en uno sin confirmar; **Reintentar** y **Dar por devuelta** (el de la marca) en uno con una devolución pendiente
 (con más de una por resolver, abren su detalle para elegirla). Quien no puede decidir pagos solo ve **Imprimir tique**. Se actualiza sola. En un negocio con Pedidos online apagada, un aviso
@@ -310,14 +311,17 @@ Pasos:
    **Pagos online**.
 3. En su fila, pulsa **Imprimir tique**: sale por la impresora de tiques, y el pago deja de contar en el aviso. Como el
    cobro no lo había impreso, sale como original; las veces siguientes, como «DUPLICADO».
-4. Sin una impresora de tiques, sale por el diálogo de impresión del dispositivo, como el documento de una venta.
+4. Sin una impresora de tiques, sale por el diálogo de impresión del dispositivo, como el documento de una venta: con
+   VeriFactu, con su «QR tributario», «VERI*FACTU» y su CSV cuando la AEAT ya lo aceptó, igual que por la impresora.
 Entra: el pago cobrado, con su venta de Ventas, y lo que dijo el cobro sobre su tique.
 Sale: el papel y el pago con su tique impreso; aviso `redsys.payment.receipt_printed`. Lo puede imprimir quien ve los
-pagos online, aunque la venta no sea suya. No crea venta ni documento fiscal.
+pagos online, aunque la venta no sea suya ni pueda ver sus facturas ni los registros de VeriFactu: su papel lleva igual el
+QR. No crea venta ni documento fiscal.
 Si falla: no se imprime nada, el pago sigue por imprimir y el aviso dice el motivo. Con el documento fiscal de la venta
-todavía pendiente, «Su documento fiscal sigue pendiente: abre la venta para emitirlo.»; si el dispositivo no imprime, «No
-se pudo imprimir».
-Implicados: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING-F22, INVOICE-F06
+todavía pendiente, «Su documento fiscal sigue pendiente: abre la venta para emitirlo.»; si no se puede leer su registro de
+VeriFactu, «No se pudo leer su registro de VeriFactu, y su papel nunca se imprime sin su QR.»; si el dispositivo no
+imprime, «No se pudo imprimir».
+Implicados: REDSYS-F05, REDSYS-F08, SALE-F29, PRINTING-F07, PRINTING-F08, PRINTING-F22, INVOICE-F06, VERIFACTU-F19
 
 ### REDSYS-F08 Consultar los pagos online
 Estado: hecho
@@ -519,8 +523,12 @@ manda el aviso, que no vale nada sin la firma del negocio.
   la misma transacción. Cualquier rechazo de Ventas es devolución, también el de un negocio que declara de verdad y hoy no
   tiene cómo llegar a la AEAT.
 - **Los permisos del cobro se añaden al contexto del aviso**, y solo para esa llamada: cobrar, emitir el documento,
-  imprimir, mandar a cocina y leer lo que el cobro lee. Sin el de emitir, el documento quedaría pendiente en todos los
-  pagos.
+  imprimir, mandar a cocina, gastar la sesión del bono que paga una línea y leer la cuenta como la lee su página. Sin el
+  de emitir, el documento quedaría pendiente en todos los pagos.
+- **La cuenta se lee con ver las ventas y ver los menús**, añadidos al visitante de la página de la mesa solo para leerla
+  y para empezar el pago, y también al cobro: Ventas vuelve a poner precio con Menús a cada menú de la cuenta al
+  valorarla. Lo que el TPV mete en una cuenta (un menú, un suplemento, un precio libre, un servicio o una línea que paga
+  un bono) se ofrece y se cobra igual que un plato.
 - **«Pago online» no es un medio del TPV.** Ventas gana en `PaymentMethod` una marca de que no se ofrece en la hoja de
   cobro: queda fuera de `sale.payment_method.list`, de los medios a los que se puede devolver otra venta, del cobro por
   cualquier otro camino y de la cuenta que hace aceptar todos los medios cuando los ajustes los apagan todos. Sigue

@@ -9,10 +9,13 @@ Cases from the current module's ``list_filters``, ``record_detail_fields``, ``ev
 import datetime as dt
 
 import pytest
+from django.apps import apps
 from django.db import connections
+from django.db.models import Count
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone, translation
 from live.context import system_context
+from live.operations import registry
 from pydantic import ValidationError
 
 from apps.verifactu import certificates, queries
@@ -350,6 +353,14 @@ def test_an_invoices_record_for_its_documents(issuer, invoice_does_not_seal):
     )
 
 
+def test_an_invoice_that_does_not_exist_is_not_found_as_in_invoicing(issuer):
+    from live.errors import NotFound
+
+    with pytest.raises(NotFound) as unknown:
+        run("verifactu.record.by_invoice", {"invoice_id": "01a25eca-0000-7000-8000-000000000000"})
+    assert unknown.value.code == "invoice.not_found"
+
+
 # The queue (VERIFACTU-F20–F22)
 
 
@@ -423,17 +434,52 @@ def test_a_row_the_catalogue_cannot_read_stays_listed(issuer):
 # Summaries (VERIFACTU-F31, F32)
 
 
-def test_the_compliance_summary_counts_what_is_not_in_the_aeat(three):
-    Record.objects.filter(pk=three[0].id).update(status="accepted")
-    Record.objects.filter(pk=three[1].id).update(status="rejected")
+@pytest.fixture
+def one_per_status(three):
+    """A record in each status: pending, sent without an answer, accepted, accepted with errors and rejected."""
+    records = [*three, ticket(4000), ticket(5000)]
+    for record, status in zip(records, Record.Status.values, strict=True):
+        Record.objects.filter(pk=record.id).update(status=status)
+    return records
+
+
+def test_the_compliance_summary_counts_each_record_once(one_per_status):
     summary = run("verifactu.stats.compliance_summary")
     assert (
-        summary.unsent_count,
-        summary.pending_count,
+        summary.not_in_aeat_count,
+        summary.queued_count,
         summary.rejected_count,
-        summary.accepted_count,
+        summary.in_aeat_count,
         summary.total,
-    ) == (1, 2, 1, 1, 3)
+    ) == (3, 2, 1, 2, 5)
+
+
+def test_no_figure_of_the_compliance_summary_is_named_after_a_status_it_does_not_count(one_per_status):
+    """The assistant reads the summary by its names: what is not in the AEAT yet, called «pending», was told as the
+    pending records and the rejected were added to it a second time."""
+    answer = run("verifactu.stats.compliance_summary").model_dump()
+    named_after = {f"{status}_count": status for status in Record.Status.values}
+    in_status = dict(Record.objects.values_list("status").annotate(total=Count("id")))
+    assert "rejected_count" in answer  # positive control: a figure that counts exactly its status keeps its name
+    assert {name: answer[name] for name in answer if name in named_after} == {
+        name: in_status[named_after[name]] for name in answer if name in named_after
+    }
+
+
+def test_the_homes_panel_shows_what_waits_in_the_queue_plus_what_was_rejected(one_per_status):
+    """The «VeriFactu pending» panel and the assistant read the same figure, whose parts add up to it once."""
+    (panel,) = [widget for widget in apps.get_app_config("verifactu").widgets if widget.key == "pending"]
+    answer = run(panel.operation).model_dump()
+    assert answer[panel.map["value"]] == answer["queued_count"] + answer["rejected_count"] == 3
+
+
+def test_the_assistant_is_told_which_figure_answers_what_is_not_in_the_aeat():
+    assert registry["verifactu.stats.compliance_summary"].ai_spec().description == (
+        "How many VeriFactu records of invoices are not in the AEAT yet (not_in_aeat_count, the figure of the Home's "
+        "panel of what VeriFactu has pending) and its two parts, which already add up to it: the ones in the queue, "
+        "waiting to go out or for the AEAT's answer (queued_count), and the ones the AEAT rejected (rejected_count). "
+        "Also how many are in the AEAT (in_aeat_count) and in total: whether every invoice reached the AEAT."
+    )
 
 
 def test_records_by_status_has_every_status(three):

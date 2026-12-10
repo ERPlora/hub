@@ -85,3 +85,9 @@ def test_tied_groups_follow_the_list_s_direction():
             ["Alpha", "Beta", "Gamma"],
             ["Gamma", "Beta", "Alpha"],
         )
+
+
+def test_a_group_says_what_its_kitchen_ticket_reads():
+    group("Doneness", kitchen_name="POINT")
+    group("Sauces")
+    assert [row.ticket_name for row in run("modifier.group.list", {}).rows] == ["POINT", "Sauces"]

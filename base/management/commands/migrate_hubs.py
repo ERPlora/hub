@@ -4,8 +4,8 @@
 2. The templates, as canaries, on every server the hubs live on (``clusters_to_migrate``: ``CREATE DATABASE …
    TEMPLATE`` clones only within one): ``hub_template`` and one ``hub_template_<vertical>`` per vertical, created if
    missing and brought up to date, never rebuilt. One that fails stops the run before any hub.
-3. Every hub behind (``Hub.schema_apps``), through its own server: ERPlora's own first, then at most
-   ``migrator.hubs_pass.HUB_WORKERS`` at once. One that fails is marked ``behind`` and the others go on.
+3. Every hub behind (``Hub.schema_apps``), through its own server: ERPlora's own first, then the others, one at a
+   time. One that fails is marked ``behind`` and the others go on.
 
 Any failure is logged with its traceback and exits non-zero, which the infra's ``task_failed`` rule reports.
 

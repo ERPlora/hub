@@ -177,6 +177,11 @@
         },
         "empty": "No hay propinas por pagar.",
         "emptyMessage": "Aquí se suma lo que se debe al equipo de propinas: las suyas mientras no hay reparto y lo que le dejó cada día aprobado."
+      },
+      "file": {
+        "person": "propinas-por-persona",
+        "shift": "propinas-por-turno",
+        "due": "propinas-por-pagar"
       }
     },
     "declare": {

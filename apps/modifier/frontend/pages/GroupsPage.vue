@@ -26,12 +26,14 @@ import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
 import { choiceRule } from '../lib/format';
 import type { GroupListIn, GroupOut, GroupSort } from '../operations';
+import { tablePaging } from '../../../../base/frontend/lib/server-page';
 
 const session = useSession();
 const t = useT();
 const canManage = computed(() => session.can('modifier.manage'));
 
 const table = useServerTable({ sort: 'sort_order' });
+const paging = tablePaging(table);
 const filters = ref<DataTableFilters>({});
 
 /** The table's filters as the query takes them. */
@@ -55,7 +57,7 @@ const blocked = computed(() => blockingError(error.value));
 
 const columns = computed<DataTableColumn<GroupOut>[]>(() => [
   { key: 'name', label: t('modifier.groups.columns.name'), sortable: true, filter: { type: 'text' } },
-  { key: 'kitchen_name', label: t('modifier.groups.columns.kitchen'), priority: 4, minWidth: '11rem', format: (_, row) => row.kitchen_name || row.name },
+  { key: 'kitchen_name', label: t('modifier.groups.columns.kitchen'), priority: 4, minWidth: '11rem', exportKey: 'ticket_name', format: (_, row) => row.ticket_name },
   {
     key: 'min_choices',
     label: t('modifier.groups.columns.choice'),
@@ -166,10 +168,7 @@ function onAction({ actionId, row }: { actionId: string; row: GroupOut }): void 
       :filters="filters"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :entity-label="{ one: $t('modifier.groups.entity.one'), many: $t('modifier.groups.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('modifier.groups.loadError') : undefined"
@@ -178,11 +177,8 @@ function onAction({ actionId, row }: { actionId: string; row: GroupOut }): void 
       :search-placeholder="$t('modifier.groups.search')"
       :labels="{ add: $t('modifier.groups.new'), loadError: $t('modifier.groups.loadError'), retry: $t('modifier.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
-      @page-change="table.goToPage"
-      @load-more="table.loadMore"
-      @page-size-change="table.setPageSize"
-      @sort-change="table.setSort"
       @row-click="openSheet"
       @add="openForm(null)"
       @action="onAction"

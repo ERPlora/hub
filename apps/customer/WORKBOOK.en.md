@@ -113,13 +113,15 @@ CSV or an Excel) for whoever may manage cards, and **Download** (Excel, PDF or C
 row opens the card.
 
 #### Customer card
-<!-- from WORKBOOK.md sha256:0f1c6f95ca84 -->
+<!-- from WORKBOOK.md sha256:da757bd23a87 -->
 The name and the buttons the profile allows: **Edit**, **Delete**, **Merge with…** and **Erase personal
 data** (the employee sees **Merge with…**, which they do with a manager's PIN). Blocks: the details (Email, Phone, Tax ID, Company, Address, Stage, Source, Preferred channel,
 Purchases, Spent, Last purchase, Active, internal notes, birthday, anniversary and custom fields);
 "Groups" and "Tags" with checkboxes; "Marketing consent" with one line per channel and "Everything that
 was decided"; "Add note"; "Activity"; "Purchases", a table with the date, the amount and the status of each sale; "Linked orders", a
-table with each order and when it was linked; and at the
+table with each order as Sales names it (while open, its table, its title or its amount and the hour it was
+opened; once charged, its title and the number of its sale, the one to look it up by in Sales; "—" if whoever
+looks cannot see sales, never an identifier) and when it was linked; and at the
 end the blocks of other apps (today, the "Visit history" of Appointments). Whoever does not see the customers'
 contact details gets the card without "Email" or "Phone" and the consent without the address it was given for.
 
@@ -302,7 +304,7 @@ was erased.
 Involved: CUSTOMER-F24, BASE-F119
 
 ### CUSTOMER-F04 Edit the card and its custom fields
-<!-- from WORKBOOK.md sha256:013920c85fca -->
+<!-- from WORKBOOK.md sha256:1da5e03c9376 -->
 Status: done
 Actor: everyone who manages cards (owner, administrator, manager, employee)
 Screen: Customer card
@@ -322,13 +324,13 @@ corrected. Saving without changing anything notifies nobody. The consent stays r
 it was given for: changing the phone or the email does not carry it over (CUSTOMER-F14).
 If it fails: an empty required field ("This field is required."), a value that does not fit its type
 ("Enter a number." if "three" is written in a number, "Choose one of the options."), a field that no longer
-exists or a phone that is not of its country reject the WHOLE save: the reason shows next to its field
-and the card keeps what it had saved. The "Active" checkbox unticked only changes the "Active" figure:
+exists or a phone that is not of its country reject the WHOLE save: the reason shows next to its field,
+until that field is corrected, and the card keeps what it had saved. The "Active" checkbox unticked only changes the "Active" figure:
 the card still shows in searches, at the till and on WhatsApp.
 Involved: WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F05 Add a note to the card
-<!-- from WORKBOOK.md sha256:f1a5565fec8c -->
+<!-- from WORKBOOK.md sha256:4c165cadac16 -->
 Status: done
 Actor: everyone who manages cards
 Screen: Customer card
@@ -343,8 +345,8 @@ that itself and that it is done in "Health and allergies" on the card, with thei
 Out: the note, which IS its entry in the activity (a single row: there can be no note without activity),
 and the note-added notice (`customer.note.added`). Notes are neither edited nor deleted. An automation can
 write notes through the same service.
-If it fails: an empty note shows under the field; "This customer is no longer available." if the card no
-longer exists.
+If it fails: an empty note shows under the field; the server's reason under the note goes as soon as it is
+typed again; "This customer is no longer available." if the card no longer exists.
 Involved: CUSTOMER-F32
 
 ### CUSTOMER-F06 Put groups and tags on a card
@@ -427,14 +429,15 @@ the three to change for it to be created (a mother and her daughter may share a 
 Involved: WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F09 Download the cards in CSV to import them back
-<!-- from WORKBOOK.md sha256:3d8cbfb41c99 -->
+<!-- from WORKBOOK.md sha256:2e2ad05d56d3 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Customers
 Steps:
 1. With the search and the filters wanted, tap **Download** on the table's toolbar and choose **CSV** (Excel and PDF
    are those of every list).
-2. The browser downloads the file "customers.csv" with ALL the cards that match the search, not only the page
+2. The browser downloads the file "customers.csv" ("clientes.csv" in Spanish) with ALL the cards that match the
+   search, not only the page
    that is seen.
 3. Asked of the assistant ("Give me all the customers in a CSV"), "Download customers.csv" comes under its answer,
    the same file **Download** gives; the assistant does not paste the cards into the chat.
@@ -787,7 +790,7 @@ of the card goes on.
 Involved: APPOINTMENT-F20
 
 ### CUSTOMER-F25 Create the client without leaving the agenda
-<!-- from WORKBOOK.md sha256:c922f93fa69e -->
+<!-- from WORKBOOK.md sha256:5610b0671aea -->
 Status: done
 Actor: everyone who manages cards
 Screen: Appointments: Agenda
@@ -806,8 +809,8 @@ In: the name and, if you give it, the phone.
 Out: the new card, with source "Walk-in", and the appointment with it.
 If it fails: the reason shows inside "Choose customer", next to what you have written (a phone that is
 not of its country, under "Phone"), and nothing is lost: neither the typed name and phone nor the
-services, the professional, the day and the time of the appointment. Correct it and tap "Create and
-assign" again. Whoever does not manage cards does not see "+ New customer".
+services, the professional, the day and the time of the appointment. A field's reason goes as soon as that
+field is corrected; correct it and tap "Create and assign" again. Whoever does not manage cards does not see "+ New customer".
 Involved: APPOINTMENT-F01, CUSTOMER-F18
 
 ### CUSTOMER-F26 Create the card of whoever asks for an appointment on WhatsApp
@@ -1093,7 +1096,7 @@ another one (another card with that email, an active group with that name), noth
 confirmation card is shown.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:3930d31aab9e -->
+<!-- from WORKBOOK.md sha256:f1304b35a14f -->
 
 | What it gives | Who may | Flows | Live | Service |
 |---|---|---|---|---|
@@ -1111,7 +1114,7 @@ confirmation card is shown.
 | A card's consent in force, by purpose and channel (also for API keys) | view | F14, F15 | yes | `customer.consent.state` |
 | Everything that was decided about a card's consent | view | F14, F15 | yes | `customer.consent.history` |
 | Which customer an order has | view | F17, F19 | yes | `customer.order.customer` |
-| A card's orders (also for API keys) | view | F19 | yes | `customer.order.list` |
+| A card's orders (also for API keys), each with the name Sales gives it, read for the whole page in a single read (`sale.order.names`); empty if whoever looks cannot see sales | view | F19 | yes | `customer.order.list` |
 | A card's health data and its permission (on screen only) | view | F32 | yes | `customer.health.detail` |
 | A group by its id or by its name, also an inactive one: what the assistant's card reads to name it (BASE-F97) | view | F06, F27 | no | `customer.group.detail` |
 | A tag by its id or by its name, also an inactive one: what the assistant's card reads (BASE-F97) | view | F06, F28 | no | `customer.tag.detail` |

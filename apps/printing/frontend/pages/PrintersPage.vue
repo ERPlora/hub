@@ -22,7 +22,7 @@ import { useNow } from '../composables/useNow';
 import { useT } from '../composables/useT';
 import type { PrinterDraft } from '../lib/discovery';
 import type { SetupBrand } from '../lib/setup';
-import { deviceError, printerAddress, printerPaper, printerState, STATE_TONE } from '../lib/format';
+import { printerAddress, printerPaper, printerState, STATE_TONE } from '../lib/format';
 import { refusal } from '../lib/refusal';
 import type { PrinterOut } from '../operations/printers';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -238,6 +238,7 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
           :entity-label="{ one: $t('printing.printers.entity.one'), many: $t('printing.printers.entity.many') }"
           :labels="{ add: $t('printing.printers.add'), loading: $t('printing.printers.loading'), retry: $t('printing.live.retry') }"
           :columns="columns"
+          route-query
           @add="add()"
           @action="onAction"
           @retry="list.refresh()"
@@ -253,7 +254,7 @@ function onAction({ actionId, row }: { actionId: string; row: PrinterOut }): voi
                 :label="t(`printing.state.${printerState(row as PrinterOut, now)}`)"
               />
               <small v-if="row.last_error && printerState(row as PrinterOut, now) === 'failing'">{{
-                t('printing.printers.lastError', { error: deviceError(row.last_error, t) })
+                t('printing.printers.lastError', { error: row.last_error_text })
               }}</small>
             </span>
           </template>

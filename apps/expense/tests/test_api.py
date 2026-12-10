@@ -35,6 +35,18 @@ ROUTES = {
     ("GET", "/expense/balance", "expense.balance.summary"),
     ("GET", "/expense/balance/breakdown", "expense.balance.breakdown"),
     ("GET", "/expense/folder", "expense.folder.list"),
+    ("GET", "/expense/bank/charges", "expense.charge.list"),
+    ("GET", "/expense/bank/statements", "expense.statement.list"),
+    ("POST", "/expense/bank/statements/import", "expense.statement.import"),
+    ("POST", "/expense/bank/statements/delete", "expense.statement.delete"),
+    ("POST", "/expense/bank/statements/upload", "expense.statement.upload"),
+    ("POST", "/expense/bank/charges/upload_invoice", "expense.charge.upload_invoice"),
+    ("POST", "/expense/bank/charges/mark_not_needed", "expense.charge.mark_not_needed"),
+    ("POST", "/expense/bank/charges/mark_needed", "expense.charge.mark_needed"),
+    ("POST", "/expense/bank/charges/unmatch", "expense.charge.unmatch"),
+    ("GET", "/expense/bank/charges/candidates", "expense.charge.candidates"),
+    ("GET", "/expense/bank/charges/summary", "expense.charge.summary"),
+    ("POST", "/expense/bank/charges/link", "expense.charge.link"),
     ("GET", "/expense/settings", "expense.settings.get"),
     ("POST", "/expense/settings/update", "expense.settings.update"),
 }
@@ -132,6 +144,20 @@ def test_the_document_is_streamed_or_described(client):
     assert streamed["Content-Disposition"].startswith("inline; filename*=UTF-8''2026-03-14%20Iberdrola%20F-2026-12.pdf")
     described = get(client, "/expense/expenses/file", headers={"Accept": "application/json"}, id=str(expense.id))
     assert described.json()["name"] == "2026-03-14 Iberdrola F-2026-12.pdf"
+
+
+@HUB_DB
+def test_a_manager_never_reads_the_bank_over_http(client):
+    answer = get(logged_in(client, "hub_manager"), "/expense/bank/charges")
+    assert answer.status_code == 403
+
+
+@HUB_DB
+def test_a_statement_is_imported_over_http(client):
+    rows = [{"date": "2026-10-03", "description": "CAFE", "amount": 150}]
+    answer = post(logged_in(client, "hub_owner"), "/expense/bank/statements/import", {"name": "october.csv", "rows": rows})
+    assert answer.status_code == 200, answer.content
+    assert (answer.json()["added"], answer.json()["statement"]["file_name"]) == (1, "october.csv")
 
 
 @HUB_DB

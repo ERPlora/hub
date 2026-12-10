@@ -151,6 +151,7 @@ function onAction({ actionId, row }: { actionId: string; row: ZoneOut }): void {
       :search-placeholder="$t('table.zones.search')"
       :labels="{ add: $t('table.zones.new'), loadError: $t('table.zones.loadError'), retry: $t('table.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

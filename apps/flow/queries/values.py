@@ -3,10 +3,9 @@
 import datetime as dt
 import functools
 import re
-from collections.abc import Collection
+from collections.abc import Callable, Collection
 from typing import Any
 
-import pydantic
 from django.utils import translation
 from babel.dates import format_date, format_time, get_datetime_format
 from django.utils.translation import pgettext_lazy
@@ -20,7 +19,7 @@ from base.business import babel_locale, money_text
 from base.home.device_notices import ISO_HOUR, moment
 from base.operations import business_currency
 
-from .catalog import event_amounts, step_data
+from .catalog import event_amounts, event_choices, step_data
 
 #: The data of an action a person reads, by action: a message to a customer (FLOW-F31), its text and its template's
 #: values. Each datum inserted in them is said in words (``words_for``); every other action's data go to a machine.
@@ -96,6 +95,20 @@ def _answered_currency(data: dict, datum: str) -> str | None:
     return currency if isinstance(currency, str) and currency else None
 
 
+def _first_currency(data: dict, sources: tuple[str | None, ...], business: Callable[[], str | None]) -> str | None:
+    """The currency the first of ``sources`` that has one gives in ``data``; ``None`` among them, the business's."""
+    for datum in sources:
+        if code := (business() if datum is None else _answered_currency(data, datum)):
+            return code
+    return None
+
+
+def _listed_words(event: str, language: str) -> dict[tuple[str, Any], str]:
+    """The words in ``language`` of each value the app of ``event`` lists for what it brings, by path and value."""
+    with translation.override(language):
+        return {(f"input.{datum}", one["value"]): one["label"] for datum, values in event_choices(event).items() for one in values}
+
+
 #: The hour JSON gives (``21:30:00``); one without its seconds (``21:00``) is how an app writes it for a person.
 _JSON_HOUR = re.compile(r"\d{2}:\d{2}:\d{2}(\.\d+)?")
 
@@ -129,23 +142,21 @@ def words_for(
     on its answer or inside an object of it — in the currency the object that holds it answers in ``data``, else its
     step, else the business (``_currency_data``) — one in a currency of its own (``CURRENCY_IN``), only in the one its
     datum gives —, or one the app of the ``event`` that started the run declares, in the currency it brings, else the
-    business's; anything else as it is. A number nobody declares an amount is never guessed as money."""
+    business's, and one of the values that app lists for what the event brings («Factura», never ``invoice``) by its
+    words; anything else as it is. A number nobody declares an amount is never guessed as money."""
     money = {**_money_currencies(steps), **_event_currencies(event)}
     business = functools.cache(lambda: _currency(scope))
-
-    def currency(path: str) -> str | None:
-        for datum in money[path]:
-            if code := (business() if datum is None else _answered_currency(data or {}, datum)):
-                return code
-        return None
+    listed = functools.cache(lambda: _listed_words(event, language))
 
     def say(path: str, value: Any) -> str:
         if isinstance(value, bool):
             with translation.override(language):
                 return str(YES if value else NO)
+        if path.startswith("input.") and isinstance(value, str | int) and (path, value) in listed():
+            return listed()[path, value]
         if isinstance(value, str):
             return _moment_words(value, language) or value
-        if isinstance(value, int) and path in money and (code := currency(path)):
+        if isinstance(value, int) and path in money and (code := _first_currency(data or {}, money[path], business)):
             return money_text(value, code, language=language)
         return str(value)
 
@@ -228,10 +239,3 @@ def prepared(op: Operation, step_kind: str, result: str, values: dict) -> dict:
     ):
         return {**values, "limit": 1}
     return values
-
-
-def validation_fields(error: pydantic.ValidationError) -> dict[str, str]:
-    return {
-        ".".join(map(str, item["loc"])) or "__all__": item["msg"]
-        for item in error.errors()
-    }

@@ -339,7 +339,7 @@ def test_the_homes_panels_are_the_old_modules_four():
                 True,
                 "verifactu.view_record",
                 {},
-                {"value": "pending_count"},
+                {"value": "not_in_aeat_count"},
                 {"format": "number"},
             ),
             (

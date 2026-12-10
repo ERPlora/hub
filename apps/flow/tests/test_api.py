@@ -13,6 +13,7 @@ from live.ninja import ensure_api_parity
 
 from apps.flow.api import router
 from apps.flow.models import Flow
+from apps.flow.services.flow_document import refresh_search_text
 from apps.task.models import Task
 from base.tenancy.context import use_hub
 from base.tests.routes import spa_routes
@@ -186,6 +187,15 @@ def test_a_step_that_names_what_is_not_here_is_a_422_by_field(owner_client):
 
 
 @HUB_DB
+@pytest.mark.parametrize("seconds", [0, 59, 30 * 24 * 3600 + 1])
+def test_a_wait_out_of_its_range_is_refused_next_to_it_in_the_words_of_its_field(owner_client, seconds):
+    # The field asks for minutes, hours or days: a refusal in seconds («at least 60») would read as another number.
+    response = post(owner_client, "/flow/flows", {"steps": [{"id": "s1", "kind": "delay", "seconds": seconds}]})
+    assert response.status_code == 422
+    assert response.json()["error"]["fields"] == {"steps.0.delay.seconds": "A wait goes from a minute to 30 days."}
+
+
+@HUB_DB
 def test_try_reads_its_document_as_json_text(owner_client):
     OutboxEvent.objects.create(
         scope_kind="host",
@@ -208,6 +218,21 @@ def test_try_reads_its_document_as_json_text(owner_client):
         "not_allowed",
     )
     assert Task.objects.count() == 0
+
+
+@HUB_DB
+def test_the_list_finds_by_the_words_the_screen_says_in_the_readers_language(owner_client):
+    flow = make_flow("Booking", trigger_event="whatsapp_inbox.message.received", steps=[], grants=[])
+    refresh_search_text(flow)
+    flow.save(update_fields=["search_text"])
+
+    def total(search: str, language: str) -> int:
+        page = owner_client.get("/api/flow/flows", {"search": search}, HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE=language)
+        assert page.status_code == 200, page.content
+        return page.json()["total"]
+
+    assert (total("entra un mensaje", "es"), total("message", "es")) == (1, 0)
+    assert (total("a WhatsApp message comes in", "en"), total("mensaje", "en")) == (1, 0)
 
 
 @HUB_DB

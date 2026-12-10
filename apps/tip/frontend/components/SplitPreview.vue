@@ -147,6 +147,7 @@ const figures = computed(() =>
       :error="tableError"
       :labels="{ loading: $t('tip.split.preview.loading'), loadError: $t('tip.split.preview.loadError'), retry: $t('sale.live.retry') }"
       :columns="columns"
+      route-query="preview"
       @retry="retry()"
     >
       <template #toolbar>

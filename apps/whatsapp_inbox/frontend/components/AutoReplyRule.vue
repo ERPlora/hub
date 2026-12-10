@@ -106,7 +106,7 @@ async function choose(value: Choice): Promise<void> {
 <style scoped>
 .wa-rule {
   display: grid;
-  gap: var(--ep-space-2, 8px);
+  gap: 8px;
 }
 
 .wa-rule__list {

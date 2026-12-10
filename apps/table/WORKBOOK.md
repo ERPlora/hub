@@ -134,7 +134,7 @@ En tableta y ordenador, «Servicio» encuadra las mesas de la zona, de la primer
 de la esquina del plano, y ajusta solo su sitio y su tamaño para enseñarlas todas sin desplazar, con la
 tableta en horizontal y en vertical. Si con la etiqueta debajo de cada mesa no caben a un tamaño que se lea
 (una zona de muchas filas en la tableta en horizontal), las mesas pasan a compactas: sin la etiqueta de
-debajo, con su número y, en la que es lo bastante grande para leerlo, el dato de dentro; el color, las sillas
+debajo, con su número y, mientras se lea al tamaño del plano, el dato de dentro; el color, las sillas
 y el arco del tiempo siguen diciendo su estado, y lo demás lo dice su ventana al tocarla. Una mesa nunca se
 pinta más pequeña que un dedo. «Editar plano» enseña el plano desde su esquina, para poder colocar una mesa en
 cualquier sitio, y siempre con las etiquetas a un tamaño que se lea. Si aun así no cabe, el plano se desplaza
@@ -358,8 +358,8 @@ Sale: la mesa (avisa: `table.table.created`). Con una mesa en uso, «Elegir mesa
 todas (TABLE-F04), el paso vuelve a pendiente solo. Una zona sin mesas no lo da por hecho.
 Si falla: número repetido en la zona (sin distinguir mayúsculas ni espacios), se añada desde donde se
 añada: «Ya hay una mesa con ese número en esta zona.». Zona borrada mientras tanto: «Esa zona no existe
-en este negocio.». En la ventana de **Mesas**, el motivo de un campo sale debajo de él y se quita en
-cuanto se corrige ese campo.
+en este negocio.». En la ventana de **Mesas** y en el «+» del plano, el motivo de un campo sale debajo de él
+y se quita en cuanto se corrige ese campo.
 Implicados: TABLE-F03, TABLE-F04, TABLE-F07, BASE-F01
 
 ### TABLE-F03 Colocar las mesas en el plano
@@ -487,7 +487,8 @@ Pasos:
    cabe sin pintar una mesa más pequeña que un dedo. En una pantalla estrecha (el teléfono, o la tableta con el
    panel del asistente abierto), «Servicio» las muestra en tarjetas a dos columnas. Cada mesa dice su estado
    con forma, sillas y color y, mientras cabe a un tamaño que se lea, escrito y con icono: Disponible,
-   Ocupada, Reservada o Bloqueada.
+   Ocupada, Reservada o Bloqueada. El número y el estado se leen al mismo tamaño en todas las mesas, también
+   en una ancha, una alta o una grande, y siempre dentro de la suya: solo encogen donde no caben.
 3. Una mesa ocupada enseña el tiempo («0:35») y los comensales («3/4 pax»); una compacta, el arco del tiempo
    y, si cabe, el tiempo. El tiempo avanza solo y, al pasar los avisos de los Ajustes, solo cambian de color el
    tiempo y su arco. Una mesa con reserva hoy dice
@@ -536,7 +537,8 @@ Actor: empleado, responsable
 Pantalla: Plano de sala (Servicio)
 Pasos:
 1. En **Plano de sala → Servicio**, toca una mesa Ocupada: se abre su cuenta en **Ventas → Vender**, sin
-   ventanas por medio; allí se añaden rondas y se cobra.
+   ventanas por medio, también con la cuenta de otra mesa en el TPV, que sigue en su mesa; allí se añaden
+   rondas y se cobra.
 2. Con dos cuentas en la mesa (dividida), se elige primero la cuenta («Cuenta 1», «Cuenta 2») y se abre
    esa.
 3. Los datos de la mesa (comensales, desde cuándo, camarero y cliente) y sus acciones (transferir,
@@ -997,6 +999,7 @@ por su nombre. Lo que la persona no puede ver (la cuenta de Ventas, sin permiso 
 | Las cuentas de la sala (abiertas, cerradas, todas), con cobrado, filtros y páginas | ver cuentas | F18–F20, F22 | `table.session.list` |
 | Una cuenta de mesa y dónde está: su mesa con la zona, o «Aparcada» | ver cuentas | F21, F22 | `table.session.get` |
 | Las cuentas de mesa de una cuenta de Ventas (para el TPV: la mesa de la cuenta en pantalla) | ver cuentas | F12, F13, F24 | `table.session.by_order` |
+| Las cuentas de mesa abiertas o aparcadas de varias cuentas de Ventas a la vez, hasta 100 (para Ventas: nombrar por su mesa una página de cuentas, la de los pedidos enlazados de una ficha de Clientes) | ver cuentas | F24 | `table.session.by_orders` |
 | Una línea de la cuenta de Ventas de una mesa, con su nombre y su cantidad, como las lista «Dividir cuenta» | ver cuentas | F17 | `table.session.line` |
 | La retención que una reserva tiene en su mesa, mientras la retiene, con el nombre que pinta | ver mesas | F10, F28 | `table.hold.by_reservation` |
 | Los camareros que han abierto cuentas (para el filtro) | ver cuentas | F22 | `table.waiter.list` |
@@ -1089,7 +1092,7 @@ Lo que Reservas manda al llamar (los mismos nombres que sus avisos `status_chang
 
 | App | Para qué | Servicio |
 |---|---|---|
-| Ventas | «Elegir mesa» del TPV (SALE-F19): las mesas y su estado, sentar o volver a sentar la cuenta de pantalla, quitarle la mesa y seguir la mesa de una cuenta; la tarjeta del asistente dice la cuenta de una mesa por su mesa | `table.table.list`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order` |
+| Ventas | «Elegir mesa» del TPV (SALE-F19): las mesas y su estado, sentar o volver a sentar la cuenta de pantalla, quitarle la mesa y seguir la mesa de una cuenta; la tarjeta del asistente dice la cuenta de una mesa por su mesa, y los pedidos enlazados de una ficha de Clientes, por su mesa | `table.table.list`, `table.floor.status`, `table.session.open`, `table.session.restore`, `table.session.park`, `table.session.by_order`, `table.session.by_orders` |
 | Reservas | Retener, mover y soltar la mesa de una reserva y sentarla, dentro de su operación | `table.hold.sync_reservation`, `table.hold.move_reservation`, `table.hold.release`, `table.session.open` |
 | Plataforma (Inicio) | El paso «Tus mesas» de «Termina de configurar tu negocio» (TABLE-F02) | `table.floor.status` |
 | Pedidos online | Lee las mesas y su cuenta abierta, y sienta la mesa de un pedido aceptado con una cuenta de origen «Pedido online» (ONLINE_ORDER-F05, ONLINE_ORDER-F08) | `table.table.list`, `table.table.get`, `table.session.open` |

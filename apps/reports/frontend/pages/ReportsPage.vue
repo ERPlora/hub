@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Reports (REPORTS-F07): the saved reports in a server-side table, the most recently changed first, searched by title.
-// A row opens its notebook; Rename, Duplicate and Delete are its actions for whoever manages; «+» starts a new one.
+// A row opens its notebook; Rename, Duplicate and Delete are its actions for whoever manages; «+» opens a new, empty one.
 import {
   DataTable,
   type DataTableAction,
@@ -20,8 +20,7 @@ import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page'
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { PAGE_MAX, usePageWindow } from '../../../../base/frontend/lib/page-window';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
-import type { ReportRowOut, ReportSort, SourceInfoOut, SourceIn } from '../operations';
-import SourcePicker from '../components/SourcePicker.vue';
+import type { ReportRowOut, ReportSort } from '../operations';
 
 const t = useT();
 const locale = useLocale();
@@ -54,8 +53,6 @@ const query = computed(() => ({
 }));
 const { data, status, error, refresh } = useLive('reports.report.list', () => ({ ...query.value, ...list.window.value }));
 stepBackWhenEmptied(data, list.pageSize, list.goToPage);
-const sources = shallowRef<SourceInfoOut[]>([]);
-const pickerOpen = shallowRef(false);
 const renaming = shallowRef<ReportRowOut | null>(null);
 const renameOpen = shallowRef(false);
 const renameTitle = shallowRef('');
@@ -80,20 +77,10 @@ async function run(action: () => Promise<void>): Promise<void> {
   }
 }
 
+// A new report starts empty: the data comes with each question, and only «Analyze» on a list brings some from the start.
 async function newReport(): Promise<void> {
-  pickerOpen.value = true;
-  try {
-    sources.value = (await client.api.call('reports.source.list', {})).sources;
-  } catch (failure) {
-    pickerOpen.value = false;
-    toastError(t('reports.actionFailed', { reason: reason(failure) }));
-  }
-}
-
-async function create(source: SourceIn): Promise<void> {
   await run(async () => {
-    const created = await client.api.call('reports.report.create', { sources: [source] });
-    pickerOpen.value = false;
+    const created = await client.api.call('reports.report.create', {});
     await router.push(`/reports/reports/${created.id}`);
   });
 }
@@ -148,6 +135,7 @@ const columns = computed<DataTableColumn<ReportRowOut>[]>(() => [
     label: t('reports.list.columns.calculated'),
     priority: 4,
     format: (_, row) => (row.calculated_at ? moment(row.calculated_at) : t('reports.list.neverCalculated')),
+    exportOptions: [{ value: '', label: t('reports.list.neverCalculated') }],
   },
 ]);
 
@@ -206,6 +194,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
       :actions="actions"
       :labels="{ add: $t('reports.new'), loadError: $t('reports.loadError'), retry: $t('reports.retry') }"
       :columns="columns"
+      route-query
       @page-change="list.goToPage"
       @load-more="list.loadMore"
       @page-size-change="list.setPageSize"
@@ -236,12 +225,6 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
         </EmptyState>
       </template>
     </DataTable>
-    <SourcePicker
-      v-model:open="pickerOpen"
-      :sources="sources"
-      :pending="pending"
-      @submit="create"
-    />
     <FormModal
       v-model:open="renameOpen"
       :title="$t('reports.rename.title')"

@@ -9,10 +9,10 @@ from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import operation
 from live.outbox import record_event
 
-from apps.invoice import events, fiscal
+from apps.invoice import events, fiscal, numbering_cards
 from apps.invoice.models import InvoiceSeries
 from apps.invoice.platform_series import refuse_platform_number, refuse_platform_series
-from apps.invoice.queries.series import series_row, series_started
+from apps.invoice.queries.series import numbering_in, series_row, series_started
 from apps.invoice.schemas.series import SeriesCreateIn, SeriesOut, SeriesUpdateIn
 from apps.invoice.services.numbering import SERIES_NOT_FOUND
 from apps.invoice.services.writes import actor
@@ -32,14 +32,33 @@ NUMBER_TOO_LONG = _(
 )
 
 
+SAME_NUMBERS = _(
+    "The %(code)s series already numbers like this (%(number)s): choose another prefix or another format."
+)
+
+
 def _check_number(scope: Scope, series: InvoiceSeries, *, blame: str) -> None:
     """Every number of the series must be a VeriFactu ``NumSerieFactura`` (60 printable ASCII
-    characters at most, with its widest sequence) and none of erplora.com's; refused under the field the request changed."""
+    characters at most, with its widest sequence), none of erplora.com's and none another series gives that year;
+    refused under the field the request changed."""
     shape = {"code": series.code, "year": series.year}
-    if not fiscal.number_fits(series.format, prefix=series.prefix or series.code, **shape):
+    if not fiscal.number_fits(series.format, prefix=series.prefix, **shape):
         raise InvalidPayload(str(NUMBER_TOO_LONG), fields={blame: str(NUMBER_TOO_LONG)})
     first = fiscal.render_number(series.format, prefix=series.prefix, seq=1, **shape)
     refuse_platform_number(scope, first, field=blame)
+    _refuse_same_numbers(series, blame=blame)
+
+
+def _refuse_same_numbers(series: InvoiceSeries, *, blame: str) -> None:
+    """The series is what tells two invoices apart: its numbers may not be another series' that year, nor those of one
+    that will be born that year. Series that already share them are left as they are."""
+    year = series.year
+    pattern = fiscal.number_pattern(series.format, prefix=series.prefix, code=series.code, year=year)
+    for other in numbering_in(year):
+        shape = {"prefix": other.prefix, "code": other.code, "year": year}
+        if other.code != series.code and fiscal.number_pattern(other.format, **shape) == pattern:
+            message = str(SAME_NUMBERS) % {"code": other.code, "number": fiscal.render_number(other.format, seq=1, **shape)}
+            raise Conflict(message, code="invoice.series_numbers_taken", fields={blame: message})
 
 
 def _asked_as(field: str) -> str:
@@ -86,6 +105,7 @@ def _demote_defaults(year: int, keep: UUID | None = None) -> None:
         "optional number format and the number its first document takes. Sales number in TICKET, FACT and RECT; "
         "another code serves manual invoices. Marking it default demotes the default series of its year.",
         "risk": "normal",
+        "summary": numbering_cards.new_series,
     },
 )
 def create_series(ctx: OperationContext, data: SeriesCreateIn) -> dict:
@@ -142,6 +162,7 @@ def create_series(ctx: OperationContext, data: SeriesCreateIn) -> dict:
         "description": "Change a numbering series (by its id): name, active, default and, only while it has numbered "
         "nothing, its prefix, its format and its next number. Code, type, year and the counter never change.",
         "risk": "normal",
+        "summary": numbering_cards.changed_series,
     },
 )
 def update_series(ctx: OperationContext, data: SeriesUpdateIn) -> dict:
@@ -149,9 +170,11 @@ def update_series(ctx: OperationContext, data: SeriesUpdateIn) -> dict:
     if series is None:
         raise NotFound(str(SERIES_NOT_FOUND), code="invoice.series_not_found")
     refuse_platform_series(ctx.scope, series.code)
+    # Earlier versions saved an emptied prefix as it came: such a series numbers with its code and is put right here.
+    series.prefix = series.prefix or series.code
     wanted = {
         "name": data.name,
-        "prefix": data.prefix,
+        "prefix": series.code if data.prefix == "" else data.prefix,
         "format": data.format,
         "is_active": data.is_active,
         "is_default": data.is_default,

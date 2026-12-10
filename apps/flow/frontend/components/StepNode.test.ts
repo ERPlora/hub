@@ -3,11 +3,13 @@
 // if…» is a dashed chip; «Wait» is a label on the line. Each has its handle and its ×.
 import { Combo } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
+import { computed } from 'vue';
 
+import { TRIGGER_EVENT } from '../composables/useTriggerEvent';
 import type { CatalogOut } from '../operations/catalog';
 import type { Step } from '../operations/document';
-import { catalogNames, internalCodesIn } from '../__tests__/internal-codes';
-import { click, ionValue, mountFlow } from '../__tests__/mount-flow';
+import { catalogNames, internalCodesIn, screenText } from '../__tests__/internal-codes';
+import { click, ionValue, mountFlow, whatsappReceived } from '../__tests__/mount-flow';
 import ConditionRows from './ConditionRows.vue';
 import AskStepPanel from './AskStepPanel.vue';
 import AssistantStepPanel from './AssistantStepPanel.vue';
@@ -58,11 +60,38 @@ describe('StepNode', () => {
     ]);
   });
 
+  it('a wait keeps the amount as typed and its unit: below a minute the server refuses it next to the field (hub#3442)', async () => {
+    const s = await setup({ id: 's1', kind: 'delay', seconds: 3600 });
+    await ionValue(s.find('flow-step-amount-s1').element, '0', 'ionInput');
+    const zero = s.emitted().at(-1) as Step;
+    expect(zero).toEqual({ id: 's1', kind: 'delay', seconds: 0 });
+    await s.wrapper.setProps({ step: zero, steps: [zero] });
+    expect((s.find('flow-step-amount-s1').element as unknown as { value: number }).value).toBe(0);
+    expect((s.find('flow-step-unit-s1').element as unknown as { value: string }).value).toBe('hours');
+    expect(s.find('flow-step-open-s1').text()).toBe('Wait 0 hours');
+    await ionValue(s.find('flow-step-amount-s1').element, '2', 'ionInput');
+    expect(s.emitted().at(-1)).toEqual({ id: 's1', kind: 'delay', seconds: 7200 });
+  });
+
   it('«Only continue if…» is a chip with its comparisons', async () => {
     const s = await setup({ id: 's1', kind: 'condition', when: { 'input.total': { gt: 1 } } });
     expect(s.find('flow-step-open-s1').text()).toBe('Only continue if Total greater than 1');
     s.wrapper.findComponent(ConditionRows).vm.$emit('update:modelValue', { 'input.total': { gt: 2 } });
     expect(s.emitted()).toEqual([{ id: 's1', kind: 'condition', when: { 'input.total': { gt: 2 } } }]);
+  });
+
+  // hub#3348 (FLOW-F10, F11): a condition on a datum of the event whose app lists its values says the words of the
+  // value, in its chip and in the «Only if» of a closed step, never the value as the app keeps it.
+  it('a value the event lists is said by its words, in the chip and in the «Only if» of a closed step', async () => {
+    const received = whatsappReceived();
+    const catalog = { ...CATALOG, events: [received] } as unknown as CatalogOut;
+    const provide = { [TRIGGER_EVENT as symbol]: computed(() => received.name) };
+    const mount = (step: Step, open: boolean) => mountFlow(StepNode, { provide, props: { step, index: 0, steps: [step], catalog, open, errors: {}, choices: [], pick: async () => null } });
+    const chip = await mount({ id: 's1', kind: 'condition', when: { 'input.direction': { eq: 'inbound' } } }, false);
+    expect(chip.find('flow-step-open-s1').text()).toBe('Only continue if Direction equal to From the customer');
+    const closed = await mount({ id: 's1', kind: 'command', operation: 'task.task.create', params: {}, run_if: { 'input.direction': { neq: 'outbound' } } }, false);
+    expect(closed.find('flow-step-summary-s1').text()).toBe('Only if: Direction not equal to From the business');
+    expect(internalCodesIn(screenText(closed.wrapper), catalogNames(catalog))).toEqual([]);
   });
 
   it('«Do something» chooses the action from this business’s, in words with its app', async () => {
@@ -145,7 +174,7 @@ describe('StepNode', () => {
       { value: 'urgent', label: 'Urgent' },
     ]);
     expect(priority.props('helper')).toBe('Priority.');
-    expect(internalCodesIn(s.wrapper.text(), catalogNames(CATALOG))).toEqual([]);
+    expect(internalCodesIn(screenText(s.wrapper), catalogNames(CATALOG))).toEqual([]);
     await click(s.find('flow-step-unparam-s1-priority').element);
     expect(s.emitted().at(-1)).toEqual({ id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Hi' } });
   });

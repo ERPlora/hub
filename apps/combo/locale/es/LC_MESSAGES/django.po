@@ -22,6 +22,10 @@ msgstr ""
 msgid "Menus and combos"
 msgstr "Menús y combos"
 
+#: events.py
+msgid "Its product was deleted"
+msgstr "Se borró su producto"
+
 #: apps.py:19
 msgid ""
 "Set menus and combos at a closed price, with courses, supplements and the "
@@ -141,6 +145,10 @@ msgstr "suplemento"
 #: models.py:147
 msgid "available"
 msgstr "disponible"
+
+#: models.py:162
+msgid "always on the menu"
+msgstr "siempre en el menú"
 
 #: models.py:153
 msgid "choice"
@@ -433,3 +441,79 @@ msgstr "publicado en internet"
 
 msgid "This page does not exist."
 msgstr "Esta página no existe."
+
+#: apps/combo/schemas/choices.py
+msgid "New closed price"
+msgstr "Precio cerrado nuevo"
+
+#: apps/combo/queries/renewal.py
+#, python-format
+msgid ""
+"These dishes are not in Inventory: %(names)s. Create them first or say what "
+"they are called there."
+msgstr ""
+"Estos platos no están en Inventario: %(names)s. Dalos de alta antes o di cómo "
+"se llaman allí."
+
+#: apps/combo/queries/renewal.py
+#, python-format
+msgid "Comes in: %(name)s"
+msgstr "Entra: %(name)s"
+
+#: apps/combo/queries/renewal.py
+#, python-format
+msgid "Comes in: %(name)s (new in Inventory)"
+msgstr "Entra: %(name)s (nuevo en Inventario)"
+
+#: apps/combo/queries/renewal.py
+#, python-format
+msgid "Goes out: %(name)s"
+msgstr "Sale: %(name)s"
+
+#: apps/combo/queries/renewal.py
+#, python-format
+msgid "Stays: %(name)s"
+msgstr "Se queda: %(name)s"
+
+#: apps/combo/queries/renewal.py
+#, python-format
+msgid "Stays: %(name)s (always on the menu)"
+msgstr "Se queda: %(name)s (siempre en el menú)"
+
+#: apps/combo/apps.py
+msgid "Offered"
+msgstr "Se ofrece"
+
+#: apps/combo/apps.py
+msgid "Sold out"
+msgstr "Agotado"
+
+#: apps/combo/apps.py
+msgid "Deactivated in Inventory"
+msgstr "Desactivado en Inventario"
+
+#: apps/combo/apps.py
+msgid "Sold out in Inventory"
+msgstr "Agotado en Inventario"
+
+#: apps/combo/apps.py
+msgid "No longer in the catalogue"
+msgstr "Ya no está en el catálogo"
+
+#: apps/combo/apps.py
+msgid "Not sold by units in Inventory"
+msgstr "No se vende por unidades en Inventario"
+
+#: apps/combo/apps.py
+msgid "No VAT category to take away"
+msgstr "Sin tipo de IVA para llevar"
+
+#: apps/combo/queries/renewal.py
+#, python-format
+msgid "Similar names there: %(names)s."
+msgstr "Nombres parecidos allí: %(names)s."
+
+#: queries/qr.py
+msgctxt "file name"
+msgid "menu-qr"
+msgstr "qr-menus"
