@@ -2,7 +2,7 @@
 
 /** A value a datum of an event takes, as it is compared (`inbound`), with its words in the reader's language. */
 export interface EventChoiceOut {
-  value: string;
+  value: string | number;
   label: string;
 }
 

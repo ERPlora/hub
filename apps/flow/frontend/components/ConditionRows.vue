@@ -7,7 +7,8 @@
 // editor's picker and shown as a pill in words. What a step leaves as yes or no («Failed», «Skipped»,
 // «Approved», «Expired», «Found»; FLOW-F25, F28) and a datum of the event that is a yes or a no (its value, or a real
 // event's example, says so) are compared with Yes / No chosen: a «yes» typed is text. A datum of the event whose app lists
-// its values (a WhatsApp message's direction) is compared with one of them, or several for «one of», chosen by its words.
+// its values (a WhatsApp message's direction) is compared with one of them, or several for «one of», chosen by its words;
+// a value saved that is not among them («Tarjeta» typed, where a sale keeps «Card») stays as one option more, marked.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -17,7 +18,7 @@ import { useTriggerEvent } from '../composables/useTriggerEvent';
 import { yesNoOptions } from '../lib/choices';
 import { type ConditionRow, conditionRows, type DataChoice, OPERATORS, partsToValue, rowsToCondition } from '../lib/document';
 import { isPath } from '../lib/paths';
-import { eventChoices, pathLabel } from '../lib/phrasing';
+import { listedValues, pathLabel } from '../lib/phrasing';
 import type { CatalogOut, EventChoiceOut } from '../operations/catalog';
 import type { Condition, Operator, Step } from '../operations/document';
 import InsertButton from './InsertButton.vue';
@@ -38,8 +39,9 @@ const props = defineProps<{
 const emit = defineEmits<{ 'update:modelValue': [value: Condition] }>();
 const phrasing = usePhrasing();
 const event = useTriggerEvent();
-/** «Data»'s list: its names («1. Read an appointment › Start date, as text») wrap instead of being cut. */
-const DATA_LIST = { cssClass: 'flow-conditions__data-list' };
+/** The list of «Data» and the one of «Value»: a long name («1. Read an appointment › Start date, as text», «Debit
+ *  card (not in the list)») wraps instead of being cut. */
+const WRAPPED_LIST = { cssClass: 'flow-conditions__wrapped-list' };
 
 const rows = ref<ConditionRow[]>(conditionRows(props.modelValue));
 watch(
@@ -68,11 +70,9 @@ function asksYesNo(row: ConditionRow): boolean {
   return row.op === 'exists' || ((row.op === 'eq' || row.op === 'neq') && (isYesNo(row.path) || typeof row.value === 'boolean'));
 }
 
-/** The values row `row` is compared with when its event lists them: equal, not equal or one of them. */
-function listed(row: ConditionRow): readonly EventChoiceOut[] | undefined {
-  const comparesValues = row.op === 'eq' || row.op === 'neq' || row.op === 'in';
-  return comparesValues ? eventChoices(row.path, { catalog: props.catalog, event: event.value }) : undefined;
-}
+/** The values row `row` is chosen from when its event lists them, with the one it already has if it is not among them. */
+const listed = (row: ConditionRow): readonly EventChoiceOut[] | undefined =>
+  listedValues(row, { catalog: props.catalog, event: event.value, p: phrasing.value });
 
 /** A new datum for row `index`: one of yes or no starts at Yes; another datum drops a Yes / No. */
 function setPath(index: number, path: string): void {
@@ -155,7 +155,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
         fill="outline"
         mode="md"
         interface="popover"
-        :interface-options="DATA_LIST"
+        :interface-options="WRAPPED_LIST"
         :disabled="locked(row)"
         @ion-change="setPath(index, String($event.detail.value))"
       >
@@ -231,6 +231,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
           fill="outline"
           mode="md"
           interface="popover"
+          :interface-options="WRAPPED_LIST"
           @ion-change="patch(index, { value: $event.detail.value })"
         >
           <IonSelectOption
@@ -364,9 +365,10 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
 </style>
 
 <style>
-/* «Data»'s list is a popover outside this component: a long name wraps, never cut with «…» (two
+/* These lists are popovers outside this component: a long name wraps, never cut with «…» (two
    «1. Read an appointment › Customer n…» could not be told apart). */
-ion-popover.flow-conditions__data-list ion-radio::part(label) {
+ion-popover.flow-conditions__wrapped-list ion-radio::part(label),
+ion-popover.flow-conditions__wrapped-list ion-checkbox::part(label) {
   white-space: normal;
   overflow-wrap: anywhere;
 }

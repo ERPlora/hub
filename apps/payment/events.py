@@ -28,3 +28,10 @@ ALL = PAYMENT_EVENTS + METHOD_EVENTS
 #: The amount a payment's events bring, in cents of its currency (beside it): an automation says it as money in
 #: what a person reads.
 AMOUNTS = frozenset({"amount"})
+
+
+def choices() -> dict:
+    """The data of its events that only take the values of a list, by event, with the words of each (FLOW-F10)."""
+    from .models import PaymentStatus  # the models are not loaded yet when this module is
+
+    return {event: {"status": PaymentStatus} for event in PAYMENT_EVENTS}
