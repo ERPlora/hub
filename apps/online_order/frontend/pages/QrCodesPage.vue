@@ -182,6 +182,7 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
       :loading="list.status.value === 'loading'"
       :error="list.status.value === 'error' ? (list.error.value?.message ?? $t('online_order.qrCodes.loadError')) : undefined"
       :labels="{ loadError: $t('online_order.qrCodes.loadError'), retry: $t('online_order.qrCodes.retry') }"
+      route-query
       @action="onAction"
       @retry="list.refresh()"
     >

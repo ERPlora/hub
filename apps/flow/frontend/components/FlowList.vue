@@ -219,6 +219,7 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       :labels="{ loadError: $t('flow.list.loadError'), retry: $t('flow.live.retry') }"
       :columns="columns"
       :actions="actions"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

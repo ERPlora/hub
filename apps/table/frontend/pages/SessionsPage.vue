@@ -270,6 +270,7 @@ async function confirmDelete(): Promise<void> {
       :search-placeholder="$t('table.sessions.search')"
       :labels="{ loadError: $t('table.sessions.loadError'), retry: $t('table.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

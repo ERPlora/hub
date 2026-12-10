@@ -1,6 +1,6 @@
 import { applySurface } from '@erplora/ui/shell';
-import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { clearLayout, columnHeaders, layOutBox, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
   ADMIN,
@@ -76,8 +76,10 @@ describe('PeopleList', () => {
     await m.result(m.call, 'base.person.list', { people: PEOPLE, seats: SEATS });
     const rows = m.wrapper.findAll('[data-testid="people-row"]');
     expect(rows).toHaveLength(3);
-    expect(rows[0].text()).toContain('Olga Ruiz');
-    expect(rows[0].text()).toContain('Tú');
+    expect(rows[0].find('.user-avatar').text()).toBe('OR');
+    expect(rows[0].find('.data-table__identity-title').text()).toBe('Olga Ruiz');
+    expect(rows[0].find('[data-testid="people-you"]').text()).toBe('Tú');
+    expect(rows[1].find('[data-testid="people-you"]').exists()).toBe(false);
     expect(rows[0].text()).toContain('Propietario');
     expect(rows[1].text()).toContain('Account + PIN + Badge');
     expect(rows[1].find('[data-testid="people-status"]').text()).toBe('Activo');
@@ -91,6 +93,14 @@ describe('PeopleList', () => {
     await m.result(m.call, 'base.person.list', { people: PEOPLE, seats: SEATS });
     expect(columnHeaders(m.wrapper)).toEqual(['User', 'Status']);
     expect(await openRow(m.wrapper, 'saas:3')).toEqual({ Role: 'Employee', Access: 'Account + PIN + Badge' });
+  });
+
+  it('also on the narrowest phones (360 px wide), whose list has a box of 326 px', async () => {
+    layOutBox(326, 360);
+    onTestFinished(clearLayout);
+    const m = await open();
+    await m.result(m.call, 'base.person.list', { people: PEOPLE, seats: SEATS });
+    expect(columnHeaders(m.wrapper)).toEqual(['User', 'Status']);
   });
 
   it('the places taken against the plan’s limit', async () => {

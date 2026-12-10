@@ -121,7 +121,7 @@ test('ui-shell-ion-chip-icon-margin — the «Not configured» chip keeps its ic
   try {
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
-      await page.goto(`${A}/inventory/products?status=unconfigured`);
+      await page.goto(`${A}/inventory/products?status=needs_tax_setup`);
       await productsReady(page);
       // The session, for ui-clip-sweep.sh over this same page.
       if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });

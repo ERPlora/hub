@@ -13,14 +13,13 @@ import {
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastError, toastSuccess, useSession } from '@erplora/ui/shell';
-import { computed, ref, useTemplateRef, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { computed, ref, useTemplateRef } from 'vue';
 
 import { bytesToBase64 } from '../../../../base/frontend/lib/data';
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
-import { useServerPage } from '../../../../base/frontend/lib/server-page';
+import { tablePaging, useServerPage } from '../../../../base/frontend/lib/server-page';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { BankCharge, ChargeSort, ChargeStatus } from '../operations/bank';
 import BankChargeLinkModal from './BankChargeLinkModal.vue';
@@ -42,27 +41,23 @@ const PILL: Record<ChargeStatus, { label: string; tone: StatusPillTone; icon: st
   matched: { label: 'matched', tone: 'success', icon: 'ion:checkmark-circle-outline' },
   not_needed: { label: 'notNeeded', tone: 'neutral', icon: 'ion:ban-outline' },
 };
-const FILTER_KEYS = ['status', 'statement_id', 'date_from', 'date_to'];
 
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage_bank'));
-const route = useRoute();
-const router = useRouter();
 const table = useServerPage<ChargeSort>({ sort: 'date', dir: 'desc' });
-const query = (name: string): string => (typeof route.query[name] === 'string' ? route.query[name] : '');
-/** The filters the address names: without a state, the charges without invoice; `all`, every state. */
-const filters = computed<DataTableFilters>(() => {
-  const status = query('status') === 'all' ? '' : query('status') || 'missing';
-  return Object.fromEntries(FILTER_KEYS.map((key) => [key, key === 'status' ? status : query(key)]).filter(([, value]) => value));
-});
-const search = computed({ get: () => query('search'), set: (value: string) => void changeQuery({ ...filters.value, search: value.trim() }) });
-watch(() => route.query, () => table.goToPage(0));
+const paging = tablePaging(table);
+// It opens on the charges without invoice. The table keeps the search and the filters in the address.
+table.filters.value = { status: 'missing' };
+/** The filters the table applied; a link with `status=all` (the charges of a statement) asks for every state. */
+function setFilters({ status, ...rest }: DataTableFilters): void {
+  table.setFilters(status && status !== 'all' ? { ...rest, status } : rest);
+}
 /** The search, the filters and the order, without the page: also the table's list query. */
 const listParams = computed(() => ({
-  ...(query('search').trim() ? { search: query('search').trim() } : {}),
-  ...filters.value,
+  ...(table.words.value ? { search: table.words.value } : {}),
+  ...table.filters.value,
   sort: table.sort.value,
   dir: table.dir.value,
 }));
@@ -93,7 +88,7 @@ const columns = computed<DataTableColumn<BankCharge>[]>(() => [
   { key: 'statement_name', label: t('expense.bank.statement'), priority: 5, minWidth: '7rem' },
 ]);
 const filterFields = computed<DataTableFilterField[]>(() =>
-  props.statements.length ? [{ key: 'statement_id', label: t('expense.bank.statement'), type: 'select', options: props.statements }] : [],
+  props.noStatements ? [] : [{ key: 'statement_id', label: t('expense.bank.statement'), type: 'select', options: props.statements }],
 );
 const actions = computed<DataTableAction<BankCharge>[]>(() => (canManage.value ? [
   {
@@ -105,12 +100,12 @@ const actions = computed<DataTableAction<BankCharge>[]>(() => (canManage.value ?
   { id: 'unmatch', label: t('expense.bank.unmatch'), icon: 'lucide:unlink', hidden: (row) => row.status !== 'matched' },
   { id: 'needed', label: t('expense.bank.markNeeded'), icon: 'ion:arrow-undo-outline', hidden: (row) => row.status !== 'not_needed' },
 ] : []));
-const filteredBeyondStart = computed(() => Boolean(query('search').trim())
-  || Object.entries(filters.value).some(([key, value]) => value && key !== 'status' && key !== 'statement_id'));
+const filteredBeyondStart = computed(() => Boolean(table.words.value)
+  || Object.entries(table.filters.value).some(([key, value]) => value && key !== 'status' && key !== 'statement_id'));
 const emptyHeading = computed(() => {
   if (props.noStatements) return t('expense.bank.noStatements');
   if (filteredBeyondStart.value) return t('expense.list.noResultsHeading');
-  return filters.value.status === 'missing' ? t('expense.bank.noneMissing') : t('expense.bank.noCharges');
+  return table.filters.value.status === 'missing' ? t('expense.bank.noneMissing') : t('expense.bank.noCharges');
 });
 
 const amount = (value: number) => formatMoney(value, locale.value, money.value);
@@ -120,14 +115,6 @@ const expenseName = (row: BankCharge) => {
 };
 /** What the charge and its expense's total are apart, for a pair linked by hand with another amount. */
 const difference = (row: BankCharge) => (row.expense && row.expense.total !== row.amount ? row.amount - row.expense.total : 0);
-
-/** Writes the search and the filters in the address, a cleared state filter as `all`. */
-async function changeQuery(values: DataTableFilters): Promise<void> {
-  const next = { ...route.query };
-  for (const key of ['search', ...FILTER_KEYS]) delete next[key];
-  const named = Object.fromEntries(Object.entries(values).filter(([, value]) => value));
-  await router.replace({ query: { ...next, ...named, status: values.status || 'all' } });
-}
 
 async function act(event: DataTableActionEvent<BankCharge>): Promise<void> {
   if (event.actionId === 'upload_invoice') {
@@ -185,32 +172,25 @@ async function picked(event: Event): Promise<void> {
     </InlineFeedback>
     <DataTable
       v-else
-      v-model:search="search"
+      v-model:search="table.search.value"
       testid="expense-bank-charges-table"
       server-side
       :list-query="{ operation: 'expense.charge.list', params: listParams }"
       searchable
       :rows="data?.rows ?? []"
       :total="data?.total ?? 0"
-      :page="table.page.value"
-      :page-size="table.pageSize.value"
-      :max-window="table.max"
-      :sort="table.sort.value"
-      :sort-dir="table.dir.value"
+      v-bind="paging"
       :columns="columns"
       :actions="actions"
-      :filters="filters"
+      :filters="table.filters.value"
       :filter-fields="filterFields"
       :file-drop="canManage"
       :loading="!data && status === 'loading'"
       :error="status === 'error' ? error?.message : undefined"
       :search-placeholder="$t('expense.bank.search')"
       :labels="{ loadError: $t('expense.bank.chargesError'), retry: $t('expense.live.retry'), fileDrop: $t('expense.bank.drop'), fileDropHint: $t('expense.bank.formats') }"
-      @page-change="table.goToPage"
-      @page-size-change="table.setPageSize"
-      @load-more="table.loadMore"
-      @sort-change="table.setSort"
-      @filters-change="changeQuery"
+      route-query
+      @filters-change="setFilters"
       @files-drop="emit('files', $event)"
       @action="act"
       @retry="refresh()"

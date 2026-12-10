@@ -267,6 +267,7 @@ function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
       :error="list.status.value === 'error' ? $t('appointment.series.loadError') : undefined"
       :addable="canAdd"
       :labels="{ add: $t('appointment.series.add'), loadError: $t('appointment.series.loadError'), retry: $t('appointment.retry') }"
+      route-query="series"
       @action="onAction"
       @add="openNew"
       @page-change="table.goToPage"

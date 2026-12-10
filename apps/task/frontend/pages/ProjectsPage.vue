@@ -133,6 +133,7 @@ const swatch = (row: unknown) => (row as ProjectOut).color;
       :search-placeholder="$t('task.projects.search')"
       :labels="{ add: $t('task.projects.new'), loadError: $t('task.projects.loadError'), retry: $t('task.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

@@ -109,6 +109,7 @@ const columns = computed<DataTableColumn<AliasOut>[]>(() => [
       :search-placeholder="$t('tax.aliases.search')"
       :labels="{ add: $t('tax.add'), loadError: $t('tax.aliases.loadError'), retry: $t('tax.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

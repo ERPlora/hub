@@ -106,6 +106,7 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
     :actions="actions"
     :labels="{ add: $t('tip.split.rules.add'), loading: $t('tip.split.rules.loading'), loadError: $t('tip.split.rules.loadError'), retry: $t('sale.live.retry') }"
     :columns="columns"
+    route-query
     @add="edit(null)"
     @action="onAction"
     @retry="refresh()"

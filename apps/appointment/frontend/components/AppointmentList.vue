@@ -34,8 +34,11 @@ const props = withDefaults(
     emptyMessage?: string;
     /** The read of the rows (the agenda's range and status): the table's «Download» reads it with the search typed. */
     listQuery?: DataTableListQuery;
+    /** The table's state in the address, as `DataTable` takes it: the agenda's list and the bookings to confirm each
+     *  under their own names. */
+    routeQuery?: boolean | string;
   }>(),
-  { loading: false, error: undefined, withDay: false, withDate: false, emptyMessage: undefined, listQuery: undefined },
+  { loading: false, error: undefined, withDay: false, withDate: false, emptyMessage: undefined, listQuery: undefined, routeQuery: undefined },
 );
 
 const emit = defineEmits<{ action: [event: { actionId: string; row: AppointmentRow }]; add: []; retry: [] }>();
@@ -124,6 +127,7 @@ const actions = computed<DataTableAction<AppointmentRow>[]>(() =>
     :error="error"
     :addable="canAdd"
     :labels="{ add: $t('appointment.toolbar.add'), loadError: $t('appointment.list.loadError'), retry: $t('appointment.retry') }"
+    :route-query="routeQuery"
     @update:search="search = $event"
     @action="emit('action', $event)"
     @add="emit('add')"

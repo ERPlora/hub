@@ -237,6 +237,7 @@ async function onAction({ actionId, row }: { actionId: string; row: OrderOut }):
         loading: $t('cart_checkout.loading'),
       }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

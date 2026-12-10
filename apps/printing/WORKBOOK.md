@@ -679,6 +679,10 @@ Pasos:
    impresora y el dispositivo por su nombre, el trabajo como lo titula la cola (su documento y su número) y
    el documento de un trabajo nuevo con la palabra de la cola, nunca por un identificador; lo que quien
    pregunta no puede ver, o lo que ya no está (un dispositivo retirado), no sale en la tarjeta.
+   La impresora se busca entre las del negocio antes de enseñar la tarjeta: pedida por su función («la de cocina»)
+   o con un nombre que el negocio no tiene, la tarjeta sale con el nombre de la suya («ZZA-Cocina»), y nunca sale
+   para una impresora que el negocio no tiene ni, al elegir la impresora de una función, para una de otra función o
+   inactiva. Si no sabe cuál es, pregunta.
 3. Lo que deja en una cola que ningún dispositivo encendido imprime (ninguno dado de alta con esa impresora,
    o el que la tiene, apagado) no lo da por impreso: dice que queda en la cola de esa impresora y que saldrá
    cuando un dispositivo dado de alta la imprima.
@@ -794,7 +798,8 @@ Pasos:
 Entra: la impresora.
 Sale: su estado, cuántos trabajos esperan y desde cuándo, cuándo imprimió por última vez y su último
 error.
-Si falla: «No hay ninguna impresora con ese nombre.».
+Si falla: con un nombre que el negocio no tiene, dice cuáles tiene, por su nombre y su función: «No hay ninguna
+impresora llamada «Cocina». Las impresoras del negocio: «ZZA-Barra» (Recibo) y «ZZA-Cocina» (Cocina).».
 Implicados: PRINTING-F01
 
 ### PRINTING-F20 Cuánto tiempo guarda el hub los trabajos de impresión

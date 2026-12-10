@@ -128,6 +128,7 @@ const columns = computed<DataTableColumn<LogOut>[]>(() => [
       :search-placeholder="$t('kitchen.history.search')"
       :labels="{ loadError: $t('kitchen.history.loadError'), retry: $t('kitchen.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

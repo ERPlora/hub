@@ -261,6 +261,7 @@ function onCreated(): void {
       }"
       :columns="columns"
       :filter-fields="filterFields"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

@@ -123,6 +123,7 @@ async function confirmWeek(): Promise<void> {
       :actions="actions"
       :labels="{ loadError: $t('schedule.hours.loadError'), retry: $t('schedule.live.retry') }"
       :columns="columns"
+      route-query
       @action="({ row }) => edit(row)"
       @row-click="edit"
       @retry="refresh()"

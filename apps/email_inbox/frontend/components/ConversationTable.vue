@@ -142,6 +142,7 @@ function chooseOrder(value: unknown): void {
     :actions="actions"
     :columns="columns"
     :primary-action="primaryAction"
+    route-query
     @update:search="(value: string) => emit('update:search', value)"
     @filters-change="(applied: DataTableFilters) => emit('filtersChange', applied)"
     @page-change="(page: number) => emit('pageChange', page)"

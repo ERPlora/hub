@@ -172,6 +172,7 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       :search-placeholder="$t('table.tables.search')"
       :labels="{ add: $t('table.tables.new'), loadError: $t('table.tables.loadError'), retry: $t('table.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

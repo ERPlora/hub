@@ -196,6 +196,7 @@ function onRowClick(row: MethodOut): void {
       :search-placeholder="$t('payment.methods.search')"
       :labels="{ add: $t('payment.methods.new'), loadError: $t('payment.methods.loadError'), retry: $t('payment.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

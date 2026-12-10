@@ -131,6 +131,7 @@ async function remove(): Promise<void> {
     :actions="actions"
     :labels="{ add: $t('staff.add'), loadError: $t('staff.schedules.loadError'), retry: $t('staff.live.retry') }"
     :columns="columns"
+    route-query
     @action="onAction"
     @row-click="openForm"
     @add="openForm(null)"

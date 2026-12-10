@@ -190,6 +190,7 @@ function onAction({ actionId, row }: { actionId: string; row: TipOut }): void {
       :search-placeholder="$t('tip.list.search')"
       :labels="{ add: $t('tip.list.add'), loading: $t('tip.list.loading'), loadError: $t('tip.list.loadError'), retry: $t('sale.live.retry') }"
       :columns="columns"
+      route-query
       @update:filters="filters = $event"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

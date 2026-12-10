@@ -134,6 +134,7 @@ function onAction({ actionId, row }: { actionId: string; row: QuoteRowOut }): vo
       :search-placeholder="$t('invoice.quotes.list.search')"
       :labels="{ add: $t('invoice.quotes.list.add'), loading: $t('invoice.quotes.list.loading'), loadError: $t('invoice.quotes.list.loadError'), retry: $t('invoice.live.retry') }"
       :columns="columns"
+      route-query
       @row-click="open"
       @action="onAction"
       @add="router.push('/invoice/quotes/new')"
