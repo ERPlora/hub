@@ -290,7 +290,8 @@ tiene nombre en su perfil, las caras de la caja y la tarjeta del menú de usuari
 (BASE-F55). No cambia ningún permiso ni la comisión: una venta cuenta para quien se eligió al cobrarla (STAFF-F21).
 Dar de baja la ficha libera la cuenta.
 Si falla: «Ese usuario del Hub ya está vinculado a Ana García. Un usuario del Hub solo puede
-pertenecer a un miembro del equipo: desvincúlalo allí primero o elige otro usuario.», también si dos personas lo vinculan a la vez; «Ese usuario del Hub no
+pertenecer a un miembro del equipo: desvincúlalo allí primero o elige otro usuario.», debajo de «Usuario del Hub» hasta que se elige otro, también si dos
+personas lo vinculan a la vez; «Ese usuario del Hub no
 tiene acceso a este negocio.».
 Implicados: ATTENDANCE-F01, TASK-F03, BASE-F55
 
@@ -307,8 +308,8 @@ Entra: lo tecleado.
 Sale: el rol (`staff.role.created` o `staff.role.updated`). Un rol retirado deja de ofrecerse en las
 fichas; las que ya lo llevan lo conservan. «Miembros» cuenta solo personas **Activas**. Un rol no
 concede permisos.
-Si falla: «Ya existe un rol con ese nombre.» (sin distinguir mayúsculas);
-«Ese rol no existe en este negocio.».
+Si falla: «Ya existe un rol con ese nombre.» (sin distinguir mayúsculas), debajo del nombre, que se quita en
+cuanto se corrige el nombre y vuelve si el siguiente intento también se rechaza; «Ese rol no existe en este negocio.».
 Implicados: TIP-F08
 
 ### STAFF-F05 Desactivar a un profesional

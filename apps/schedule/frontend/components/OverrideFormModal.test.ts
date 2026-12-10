@@ -84,6 +84,18 @@ describe('OverrideFormModal (SCHEDULE-F05, F13)', () => {
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
   });
 
+  it('open with a line half filled: said under the intervals until its time is picked, and nothing is sent', async () => {
+    const s = await setup();
+    await s.fill({ start_date: '2026-08-01', end_date: '2026-08-15', reason: 'Holidays' });
+    await ionValue(s.field('status'), 'open');
+    await pick(s.field('intervals-open-0'), '10:00');
+    await click(s.submit());
+    const said = () => s.inDoc('schedule-override-form-intervals-error')?.textContent?.trim();
+    expect([said(), s.sent()]).toEqual(['Enter opening and closing times, or mark it as closed', []]);
+    await pick(s.field('intervals-close-0'), '14:00');
+    expect(said()).toBeUndefined();
+  });
+
   it('a row opens «Edit · {reason}» with its hours, and «Save» sends schedule.override.update', async () => {
     const s = await setup(SUMMER);
     expect(s.inDoc('schedule-override-form')?.getAttribute('aria-label')).toBe('Edit · Summer hours');

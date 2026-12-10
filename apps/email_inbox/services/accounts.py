@@ -157,7 +157,7 @@ def _connector(ctx: OperationContext) -> HubUser | None:
 
 
 def _exists() -> Conflict:
-    return Conflict(str(EXISTS), code="email_inbox.account_exists")
+    return Conflict(str(EXISTS), code="email_inbox.account_exists", fields={"address": str(EXISTS)})
 
 
 def _kept(ctx: OperationContext, address: str, servers: tuple[Endpoint, Endpoint], sealed: str) -> Account:

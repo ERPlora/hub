@@ -156,6 +156,7 @@ def test_a_name_and_language_already_taken_is_refused_and_nothing_is_kept():
     with pytest.raises(Conflict) as excinfo:
         create()
     assert excinfo.value.code == "whatsapp_inbox.template_exists"
+    assert excinfo.value.fields == {"name": str(excinfo.value)}
     assert route.call_count == 0
     assert Template.objects.count() == 1
 

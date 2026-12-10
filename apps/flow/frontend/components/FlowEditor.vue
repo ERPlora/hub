@@ -9,11 +9,11 @@
 // what the earlier steps leave, derived from what the editor knows: the catalog or the secrets that come in while it
 // is open show at once, and until the catalog is in it says «Loading…» (hub#969). The page holds the route: this
 // component says when it is dirty.
-import { InlineFeedback, StatusPill, useConfirm } from '@erplora/ui/components';
+import { InlineFeedback, StatusPill, useConfirm, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonReorderGroup, IonSegment, IonSegmentButton, IonToggle } from '@ionic/vue';
-import { computed, effectScope, type EffectScope, onScopeDispose, ref, shallowRef, watch } from 'vue';
+import { computed, effectScope, type EffectScope, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useCatalog } from '../composables/useCatalog';
 import { useEventSample } from '../composables/useEventSample';
@@ -109,7 +109,10 @@ watch(tab, (now) => {
   if (now === 'test') tested.value = true;
 });
 const openStep = ref<string | null>(null);
-const errors = ref<Record<string, string>>({});
+/** The last save's refusal: a step's reason goes as soon as its field is typed again, as in a form window. */
+const refused = shallowRef<ApiError | null>(null);
+const refusal = useFormRefusal(useTemplateRef('editor'), refused);
+const errors = computed(() => fieldErrors(refusal.fieldErrors.value));
 /** The refusal or failure said above the tab. */
 const problem = ref('');
 /** The run «Run now» left stopped by an error, while `problem` speaks of it. */
@@ -202,8 +205,14 @@ function updateStep(index: number, step: Step): void {
   doc.value = patchStep(doc.value, index, step);
 }
 
+/** A step's reasons name it by its place: once another step takes that place they speak of none on screen. */
+function forgetReasons(about: RegExp): void {
+  for (const key of Object.keys(refusal.fieldErrors.value)) if (about.test(key)) refusal.changed(key);
+}
+
 function remove(index: number): void {
   doc.value = removeStep(doc.value, index);
+  forgetReasons(/^steps(\.|$)/);
 }
 
 function toggleStep(id: string): void {
@@ -212,6 +221,7 @@ function toggleStep(id: string): void {
 
 function onReorder(event: CustomEvent<{ from: number; to: number; complete: (data?: boolean) => void }>): void {
   doc.value = moveStep(doc.value, event.detail.from, event.detail.to);
+  forgetReasons(/^steps\./);
   // The list is drawn from the document: Ionic puts its items back and Vue moves them.
   event.detail.complete(false);
 }
@@ -238,7 +248,7 @@ function openFirstError(fields: Record<string, string>): void {
 
 async function save(): Promise<void> {
   say('');
-  errors.value = {};
+  refused.value = null;
   notice.value = '';
   const payload = toPayload(doc.value);
   const enabled = doc.value.enabled;
@@ -252,9 +262,8 @@ async function save(): Promise<void> {
     notice.value = phrasing.value.t('flow.editor.saved');
     emit('saved', flow);
   } catch (failure) {
-    const refused = failure as ApiError;
-    say(wording(refused, phrasing.value.t('flow.errors.action')));
-    errors.value = fieldErrors(refused.fields);
+    refused.value = failure as ApiError;
+    say(wording(refused.value, phrasing.value.t('flow.errors.action')));
     openFirstError(errors.value);
   }
 }
@@ -291,7 +300,10 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
 </script>
 
 <template>
-  <div class="flow-editor">
+  <div
+    ref="editor"
+    class="flow-editor"
+  >
     <div class="flow-editor__head">
       <IonInput
         class="flow-editor__name"

@@ -294,7 +294,7 @@ what was said, nothing is withdrawn and the new card comes up.
 Involved: SALE-F12, COMBO-F15
 
 ### COMBO-F05 Set up the courses of a menu
-<!-- from WORKBOOK.md sha256:2e45972c1c6e -->
+<!-- from WORKBOOK.md sha256:7bd12dfb8061 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -312,7 +312,8 @@ Steps:
 In: name, minimum, maximum and repetition.
 Out: the course (announces: course new, changed, reordered or withdrawn).
 If it fails: next to the field: "The course needs a name.", "The maximum (1) is below the
-minimum (2): nobody could ever satisfy this course." and "That menu already has a course “Starters”.".
+minimum (2): nobody could ever satisfy this course." and "That menu already has a course “Starters”.", each
+until its field is corrected.
 A minimum or a maximum above 50 is refused, and so are more than 20 courses in a menu ("A menu
 holds 20 courses at most."). If the server refuses, the form says so and does not lose what was written. Through the
 assistant, when changing or withdrawing a course said by its name, a name that fits several courses or none brings up
@@ -322,7 +323,7 @@ the menu the card showed.
 Involved: COMBO-F15
 
 ### COMBO-F06 Choose the products of each course and their supplement
-<!-- from WORKBOOK.md sha256:cc8c2bcc1915 -->
+<!-- from WORKBOOK.md sha256:eb9c08ac3d77 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -348,7 +349,8 @@ If it fails: "Pick a catalogue product first.", "This course already offers that
 be picked twice, switch on «the same option may be picked more than once».", "“Flan” is
 deactivated in Inventory: activate it before putting it in a menu.", "Only a product sold and priced
 by the unit can be a menu choice; “Cured cheese” is sold by kg.", "A course holds
-40 choices at most." and the amount warnings ("This is not an amount. Type a figure, for example 1.50, or -0.50 for a
+40 choices at most." (the reason of the product or of the supplement goes as soon as that field changes) and the
+amount warnings ("This is not an amount. Type a figure, for example 1.50, or -0.50 for a
 discount." and the one about the two readings of "1.250"). "Add choice" (and "Save" when editing) is off while the
 business has not yet said its currency: the supplement is read in it, and without it "1500" yen would be
 saved as 150,000; until then, leaving the supplement keeps it as typed, without inventing decimals for it or judging it: "¥150" or "-0,50 zł" are not marked red as "This is not an amount", and as soon as the currency arrives they are read in it. If the currency cannot be read, the builder says so once, above the courses ("The

@@ -32,6 +32,7 @@ import { useRoute, useRouter } from 'vue-router';
 import FilePreview from '../components/FilePreview.vue';
 import FileTree from '../components/FileTree.vue';
 import { saveFile } from '../lib/download';
+import { refusedWith } from '../lib/file-refusal';
 import { useFileUploads } from '../lib/file-uploads';
 import {
   afterDelete,
@@ -199,9 +200,7 @@ const dragging = ref<string | null>(null);
 // ── New folder ──
 const folderOpen = ref(false);
 const folderName = ref('');
-const folderError = computed(() =>
-  createFolder.error.value ? { message: reasonOf(createFolder.error.value, folderName.value) } : null,
-);
+const folderError = computed(() => refusedWith(createFolder.error.value, reasonOf(createFolder.error.value, folderName.value)));
 
 function askFolder(): void {
   folderName.value = '';
@@ -266,9 +265,7 @@ const renameOpen = ref(false);
 const renameName = ref('');
 const canDismissNewFolder = useUnsavedFormOnOpen('files-new-folder-dialog', folderName, folderOpen);
 const canDismissRename = useUnsavedFormOnOpen('files-rename-dialog', renameName, renameOpen);
-const renameError = computed(() =>
-  rename.error.value ? { message: reasonOf(rename.error.value, renameName.value) } : null,
-);
+const renameError = computed(() => refusedWith(rename.error.value, reasonOf(rename.error.value, renameName.value)));
 
 function askRename(entry: Entry): void {
   renaming.value = entry;
@@ -293,7 +290,9 @@ async function doRename(): Promise<void> {
 const moving = ref<Entry | null>(null);
 const moveOpen = ref(false);
 const moveTo = ref('');
-const moveError = computed(() => (move.error.value ? { message: reasonOf(move.error.value) } : null));
+const moveError = computed(() => refusedWith(move.error.value, reasonOf(move.error.value)));
+/** Choosing another folder says no change to the window, as a typed field does: the refusal goes with it. */
+watch(moveTo, () => (move.error.value = null));
 /** Where `moving` may go: the top and every folder, but never a folder inside itself. */
 const destinations = computed(() => {
   const from = moving.value;

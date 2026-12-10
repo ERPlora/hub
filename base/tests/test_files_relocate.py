@@ -2,6 +2,8 @@
 
 import pytest
 
+from live.errors import OperationError
+
 from base import files
 from base.tests.test_files import A, code_of, names, put, store, tree
 
@@ -99,3 +101,16 @@ def test_moving_never_overwrites_in_the_destination(store):
 def test_moving_into_a_folder_that_is_not_there_is_refused(store):
     put(store, A, "a.pdf")
     assert code_of(files.relocate.move, store, A, "a.pdf", "Nadie") == "base.file_folder_missing"
+
+
+def test_a_name_or_a_folder_already_taken_says_which_field_to_change(store):
+    put(store, A, "a.pdf", b"a")
+    put(store, A, "b.pdf", b"b")
+    put(store, A, "Facturas/a.pdf", b"c")
+    with pytest.raises(OperationError) as renamed:
+        files.relocate.rename(store, A, "a.pdf", "b.pdf")
+    with pytest.raises(OperationError) as moved:
+        files.relocate.move(store, A, "a.pdf", "Facturas")
+    with pytest.raises(OperationError) as made:
+        files.create.create_folder(store, A, "", "Facturas")
+    assert [list(refused.value.fields) for refused in (renamed, moved, made)] == [["name"], ["to"], ["name"]]

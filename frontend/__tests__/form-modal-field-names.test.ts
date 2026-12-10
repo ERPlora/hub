@@ -123,8 +123,8 @@ describe('guardrail: every field of a FormModal window that paints its refusal c
     const fields = '<p v-if="errorsByDay[day]">{{ errorsByDay[day] }}</p>';
     const source = windowWith(fields, script).replace('<FormModal ', '<FormModal :error="error" ');
     expect(scanOf({ 'apps/x/frontend/components/XFormModal.vue': source })).toEqual([
-      'apps/x/frontend/components/XFormModal.vue:3: reads error.value?.fields raw: FormModal never takes away what is painted from it, paint fieldErrors of its slot',
-      'apps/x/frontend/components/XFormModal.vue:4: reads creation.error.value?.fields raw: FormModal never takes away what is painted from it, paint fieldErrors of its slot',
+      'apps/x/frontend/components/XFormModal.vue:3: reads error.value?.fields raw: nothing takes away what is painted from it once corrected, paint fieldErrors of FormModal or of useFormRefusal',
+      'apps/x/frontend/components/XFormModal.vue:4: reads creation.error.value?.fields raw: nothing takes away what is painted from it once corrected, paint fieldErrors of FormModal or of useFormRefusal',
     ]);
   });
 
@@ -142,8 +142,8 @@ describe('guardrail: every field of a FormModal window that paints its refusal c
     ].join('\n');
     const bare = `<script setup lang="ts">\n${script}\n</script>\n<template>\n  <FormModal :error="error" title="T">\n    <ion-input :error-text="nameError" />\n  </FormModal>\n</template>\n`;
     expect(scanOf({ 'apps/x/frontend/components/XModal.vue': bare }, 'apps/x/frontend/components/XModal.vue')).toEqual([
-      'apps/x/frontend/components/XModal.vue:2: reads error.value?.fields raw: FormModal never takes away what is painted from it, paint fieldErrors of its slot',
-      'apps/x/frontend/components/XModal.vue:3: reads command.error.value?.fields raw: FormModal never takes away what is painted from it, paint fieldErrors of its slot',
+      'apps/x/frontend/components/XModal.vue:2: reads error.value?.fields raw: nothing takes away what is painted from it once corrected, paint fieldErrors of FormModal or of useFormRefusal',
+      'apps/x/frontend/components/XModal.vue:3: reads command.error.value?.fields raw: nothing takes away what is painted from it once corrected, paint fieldErrors of FormModal or of useFormRefusal',
     ]);
   });
 
@@ -159,8 +159,8 @@ describe('guardrail: every field of a FormModal window that paints its refusal c
       'apps/x/frontend/lib/errors.ts': 'export function errorFields(error: unknown) {\n  return error instanceof ApiError ? { ...error.fields } : {};\n}\n',
     };
     expect(scanOf(files)).toEqual([
-      'apps/x/frontend/components/XFormModal.vue:4: hands error.value to errorFields, which reads its fields raw: FormModal never takes away what is painted from it, paint fieldErrors of its slot',
-      'apps/x/frontend/components/XFormModal.vue:5: hands error to fieldsOf, which reads its fields raw: FormModal never takes away what is painted from it, paint fieldErrors of its slot',
+      'apps/x/frontend/components/XFormModal.vue:4: hands error.value to errorFields, which reads its fields raw: nothing takes away what is painted from it once corrected, paint fieldErrors of FormModal or of useFormRefusal',
+      'apps/x/frontend/components/XFormModal.vue:5: hands error to fieldsOf, which reads its fields raw: nothing takes away what is painted from it once corrected, paint fieldErrors of FormModal or of useFormRefusal',
     ]);
   });
 
@@ -185,7 +185,7 @@ describe('guardrail: every field of a FormModal window that paints its refusal c
   /** A window without the slot's fieldErrors: `script`, and `field` inside FormModal, which takes `error`. */
   const bareWindow = (script: string, error: string, field: string): string =>
     `<script setup lang="ts">\n${script}\n</script>\n<template>\n  <FormModal :error="${error}" title="T">\n    ${field}\n  </FormModal>\n</template>\n`;
-  const RAW = 'which reads its fields raw: FormModal never takes away what is painted from it, paint fieldErrors of its slot';
+  const RAW = 'which reads its fields raw: nothing takes away what is painted from it once corrected, paint fieldErrors of FormModal or of useFormRefusal';
 
   it('follows a derived refusal to its origin: a window that hands FormModal `failure` and paints its fields from the error it came from (hub#3322)', () => {
     const script = [
@@ -271,7 +271,7 @@ describe('guardrail: every field of a FormModal window that paints its refusal c
     ].join('\n');
     const files = { 'apps/x/frontend/components/XFormModal.vue': windowWith('<ion-input name="name" :error-text="fieldErrors.name" />', script).replace('<FormModal ', '<FormModal :error="error" ') };
     expect(scanOf(files)).toEqual([
-      'apps/x/frontend/components/XFormModal.vue:8: reads refusal.value?.fields raw: FormModal never takes away what is painted from it, paint fieldErrors of its slot',
+      'apps/x/frontend/components/XFormModal.vue:8: reads refusal.value?.fields raw: nothing takes away what is painted from it once corrected, paint fieldErrors of FormModal or of useFormRefusal',
     ]);
   });
 

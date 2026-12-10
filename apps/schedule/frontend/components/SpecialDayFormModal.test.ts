@@ -96,7 +96,7 @@ describe('SpecialDayFormModal (SCHEDULE-F04, F13)', () => {
     await ionValue(s.field('status'), 'open');
     await click(s.submit());
     expect(s.sent()).toEqual([]);
-    expect(s.inDoc('schedule-special-day-form-incomplete')?.textContent?.trim()).toBe('Enter opening and closing times, or mark it as closed');
+    expect(s.inDoc('schedule-special-day-form-intervals-error')?.textContent?.trim()).toBe('Enter opening and closing times, or mark it as closed');
   });
 
   it('a taken date (409) is said under Date, the dialog stays open', async () => {

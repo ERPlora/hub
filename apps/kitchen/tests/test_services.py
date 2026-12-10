@@ -828,6 +828,7 @@ def test_a_station_name_is_unique_among_the_live_ones():
     with pytest.raises(Conflict) as refused:
         run("kitchen.station.create", {"name": "grill"})
     assert refused.value.code == "kitchen.station_name_taken"
+    assert refused.value.fields == {"name": str(refused.value)}
     other = run("kitchen.station.create", {"name": "Bar"})
     with pytest.raises(Conflict):
         run("kitchen.station.update", {"station_id": str(other.id), "name": "GRILL"})

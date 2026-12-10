@@ -1,0 +1,91 @@
+// A refused save of the editor: the reason under a step's field goes as soon as that field is typed again, before
+// «Save» (FLOW-F19, the address of «Call another system»; hub#3322).
+import { describe, expect, it } from 'vitest';
+
+import type { FlowOut } from '../operations/flows';
+import { click, mountFlow, settle } from '../__tests__/mount-flow';
+import { fromFlow } from '../lib/document';
+import FlowEditor from './FlowEditor.vue';
+import StepNode from './StepNode.vue';
+
+const REASON = 'Write the address by hand, starting with https:// and the name of its server, with no user or password.';
+
+const CALL_FLOW: FlowOut = {
+  id: 'f2',
+  name: 'Ping',
+  enabled: false,
+  trigger: { kind: 'manual' },
+  steps: [{ id: 's1', kind: 'http', method: 'GET', url: 'http://pre.erplora.com/readyz', headers: {}, body: '', timeout: 10 }],
+  grants: [],
+  required_grants: [],
+  missing_grants: [],
+  state: 'paused',
+  version: 1,
+  next_fire_at: null,
+  created_at: '2026-12-09T10:00:00+01:00',
+  updated_at: '2026-12-09T10:00:00+01:00',
+  created_by: '',
+  updated_by: '',
+  gallery_card: '',
+  last_run: null,
+};
+
+/** The editor over `flow` after a «Save» refused with `fields`. */
+async function refused(flow: FlowOut, fields: Record<string, string>) {
+  const m = await mountFlow(FlowEditor, {
+    props: { tab: 'steps', draft: null, flow, initial: fromFlow(flow) },
+    answers: {
+      '/api/flow/catalog': [200, { off_apps: [], events: [], actions: [] }],
+      '/api/flow/flows/update': [422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields } }],
+    },
+  });
+  await settle();
+  await click(m.find('flow-editor-save').element);
+  await settle();
+  /** What the editor still says, as it hands it to its steps: those of a closed one included. */
+  const said = () => m.wrapper.findComponent(StepNode).props('errors');
+  return { ...m, said };
+}
+
+describe('FlowEditor: a refused save', () => {
+  it('takes the reason under a call’s address away as soon as the address is typed again', async () => {
+    const m = await refused(CALL_FLOW, { 'steps.0.http.url': REASON });
+    const reason = () => m.wrapper.find('.flow-value__error');
+    expect(reason().text()).toBe(REASON);
+
+    m.find('flow-http-url-s1-text-0').element.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect(reason().exists()).toBe(false);
+  });
+
+  const call = (id: string, url: string) => ({ ...CALL_FLOW.steps[0], id, url });
+  const TWO_CALLS: FlowOut = { ...CALL_FLOW, steps: [call('s1', 'https://one.example.com'), call('s2', 'http://two.example.com')] };
+  const TOO_MANY = 'An automation has at most 30 steps.';
+
+  it('removing a step takes away what was said of the list and of the steps: the reasons name each by its place', async () => {
+    const m = await refused(TWO_CALLS, { steps: TOO_MANY, 'steps.0.http.url': REASON });
+    expect(m.said()).toEqual({ steps: TOO_MANY, 'steps.0.url': REASON });
+    await click(m.find('flow-step-remove-s1').element);
+    await settle();
+    expect(m.said()).toEqual({});
+  });
+
+  it('moving a step takes away the reasons of the steps, not the one of the list', async () => {
+    const m = await refused(TWO_CALLS, { steps: TOO_MANY, 'steps.0.http.url': REASON });
+    const group = m.find('flow-editor-steps').element;
+    group.dispatchEvent(new CustomEvent('ionItemReorder', { detail: { from: 0, to: 1, complete: () => undefined } }));
+    await settle();
+    expect(m.said()).toEqual({ steps: TOO_MANY });
+  });
+
+  it('the event it starts with, refused with the words of another field, goes by its name', async () => {
+    const flow: FlowOut = { ...CALL_FLOW, trigger: { kind: 'event', event: 'spa.sauna.heated', filter: [] } as unknown as FlowOut['trigger'] };
+    const m = await refused(flow, { 'trigger.event': REASON, 'steps.0.http.url': REASON });
+    const event = m.find('flow-trigger-event').element as HTMLElement & { errorText?: string };
+    expect(event.errorText).toBe(REASON);
+    event.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+    expect(event.errorText ?? '').toBe('');
+    expect(m.said()).toEqual({ 'steps.0.url': REASON });
+  });
+});
