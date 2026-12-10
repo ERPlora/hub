@@ -1117,11 +1117,13 @@ Pasos:
 4. La cuenta pregunta después cómo va: «emitida» mientras el registro va a la AEAT, y «aceptada»,
    «aceptada con errores» o «rechazada» cuando contesta (con su código y su mensaje).
 5. El PDF es el mismo A4 de INVOICE-F18 en el idioma del pagador, con el QR de VeriFactu («QR
-   tributario:», «VERI*FACTU») solo cuando la AEAT ya lo aceptó, como en la cuenta antigua. El precio y la fecha que
-   Stripe escribe dentro del texto de una línea salen como los escribe el idioma del documento («1 × ERPlora Hub -
-   Starter (a 29,99 €/mes)», «Tiempo restante en ERPlora Hub - Starter después del 4 de diciembre de 2026» en
-   español), aunque la línea guarda, y su registro de VeriFactu declara, el texto tal como llegó («(a €29.99/mes)»,
-   «después del 04 Dec 2026»).
+   tributario:», «VERI*FACTU») desde que se emite, el mismo que contesta con «emitida»: la AEAT da la factura por
+   emitida cuando existe su registro y lleva el QR, sin esperar a su respuesta. El correo con el PDF que la cuenta
+   manda al pagador en cuanto la oye «emitida» ya lo lleva. Sin registro todavía («emitiéndose») no hay QR. El
+   precio y la fecha que Stripe escribe dentro del texto de una línea salen como los escribe el idioma del documento
+   («1 × ERPlora Hub - Starter (a 29,99 €/mes)», «Tiempo restante en ERPlora Hub - Starter después del 4 de
+   diciembre de 2026» en español), aunque la línea guarda, y su registro de VeriFactu declara, el texto tal como
+   llegó («(a €29.99/mes)», «después del 04 Dec 2026»).
 6. En el negocio de ERPlora, `ERP` y `ERPR` son solo de la cuenta: nadie numera en ellas a mano, las crea ni las
    cambia (INVOICE-F12, INVOICE-F13), y no salen al hacer una factura (INVOICE-F03), en **Series** ni al preguntar
    por la numeración (INVOICE-F14). Las ventas y las facturas hechas a mano van en las series del negocio («TICKET»,
