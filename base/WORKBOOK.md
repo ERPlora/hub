@@ -1838,8 +1838,8 @@ Pasos:
      horaria.
 Entra: el idioma que guardó erplora.com.
 Sale: nada guardado en el negocio: lo recibe de erplora.com (`base.hub.registered`). Quien no ha elegido un idioma
-propio en «Mi perfil» y entra con su PIN ve el hub en el del negocio, no en el de su navegador; con su cuenta, en el
-de su cuenta de erplora.com (BASE-F64).
+propio en «Mi perfil» ve el hub en el del negocio, entre con su PIN, su placa o su cuenta, no en el de su navegador
+ni en el de su cuenta de erplora.com; cuando el negocio lo cambia, en el nuevo al recargar (BASE-F64).
 Si falla: si el negocio no responde, erplora.com se queda con el cambio y se lo vuelve a mandar;
 mientras tanto, «Negocio» sigue con el anterior. Quien no administra el negocio no ve el botón: «Solo el
 propietario o un administrador los cambian, en erplora.com.». En una demo, «Esta demo no tiene un negocio en
@@ -2125,8 +2125,7 @@ Pasos:
      los textos que manda el servidor (el menú lateral, «Mis apps», el checklist, los paneles de Inicio y la campana),
      sin recargar ni volver a Inicio, y lo mismo en sus otros dispositivos con la sesión abierta, al momento y al
      recargar, aunque allí se eligiera otro idioma la última vez. Con «Usar el idioma del negocio», el dispositivo donde
-     lo elige pasa al del negocio; en los demás manda el idioma con el que se entró en ellos o el último que se eligió
-     allí.
+     lo elige pasa al del negocio, y los demás, al recargar.
   5. Si se lo pide al asistente («ponme el idioma en inglés»), la tarjeta dice solo lo que ha pedido, con el nombre de
      su dato («Idioma: English», «Tamaño de la interfaz: 110%»; lo que vuelve a ser del negocio, por su nombre: «El
      idioma del negocio»). Al confirmarla cambia solo eso, y el tema, la
@@ -2138,8 +2137,8 @@ Entra: el perfil de quien tiene la sesión.
 Sale: su nombre en este negocio (el que sale en el menú lateral, en las caras y en «Dispositivos»; sin él, el menú
 lateral y las caras dicen el de su ficha de Personal vinculada, STAFF-F03), su foto, su idioma
 y su apariencia, incluido el tamaño de interfaz, que le siguen en cualquier dispositivo en el que entre, con su PIN,
-su placa o su cuenta, o en el que ya tenga la sesión abierta. Con «Usar el idioma del negocio», entra con PIN en el
-del negocio y con su cuenta en el de su cuenta de erplora.com (BASE-F51). El correo es solo de contacto: no cambia la cuenta de erplora.com.
+su placa o su cuenta, o en el que ya tenga la sesión abierta. Con «Usar el idioma del negocio», el del negocio, entre
+como entre, también cuando el negocio lo cambia (BASE-F51). El correo es solo de contacto: no cambia la cuenta de erplora.com.
 Si falla: si el perfil no se pudo leer, «No se pudo cargar el perfil» — «Tus datos siguen igual. Comprueba la
 conexión y vuelve a intentarlo.» con «Reintentar». Al guardar: «No se pudo guardar el perfil»; foto rechazada:
 «No se pudo guardar la foto. Usa JPG, PNG o WebP de hasta 2 MB.»; preferencias: «No se pudieron guardar tus

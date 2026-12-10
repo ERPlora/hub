@@ -16,11 +16,16 @@ class ReceiptRecordOut(Schema):
     csv: str = Field(description="The AEAT's CSV once it accepted the record; empty before.")
 
 
+class ReceiptSettingsOut(Schema):
+    receipt_footer: str = Field(description="The footer the business wrote in Sales' settings, printed at its end.")
+
+
 class ReceiptOut(Schema):
     id: UUID = Field(description="The online payment.")
     duplicate: bool = Field(description="Whether it prints as «DUPLICATE»: once its receipt came out, never before.")
     sale: SaleOut = Field(description="The sale that charged it, as its paper prints it.")
     letterhead: LetterheadOut = Field(description="The business on its paper.")
+    settings: ReceiptSettingsOut = Field(description="What Sales' settings print on it.")
     record: ReceiptRecordOut | None = Field(
         description="VeriFactu's record of its fiscal document, whose QR the paper carries; none without VeriFactu or "
         "before VeriFactu sealed it."

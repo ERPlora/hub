@@ -11,6 +11,7 @@ describe('AssistantStepTitle', () => {
     const excerpt = m.wrapper.find('[data-testid=flow-step-prompt]');
     expect(excerpt.text()).toBe('Resume «Cliente › Nombre»');
     expect(excerpt.classes()).toContain('flow-card__excerpt');
+    expect(excerpt.attributes('title'), 'cut at two lines, it gives the whole of what it asks (hub#3453)').toBe('Resume «Cliente › Nombre»');
   });
 
   it('without anything asked yet, only its kind', async () => {

@@ -140,8 +140,8 @@ def auth_callback(request: HttpRequest) -> HttpResponse:
 
 def account_landing(request: HttpRequest, user: auth.RedeemedUser, slug: str, next_path: str) -> tuple[str, str]:
     """Where an entry with the account lands (:func:`_choose_a_pin_first`) and in which language: the one chosen in
-    «My profile», else the account's on erplora.com."""
-    return _choose_a_pin_first(request, next_path, slug), queries.profile.chosen_language(request.user) or user.locale
+    «My profile», else the business's, else the account's on erplora.com."""
+    return _choose_a_pin_first(request, next_path, slug), queries.profile.language_of(request.user, slug) or user.locale
 
 
 def _open_session(request: HttpRequest, user: auth.RedeemedUser, slug: str, next_path: str) -> HttpResponse | None:

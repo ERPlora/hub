@@ -297,7 +297,10 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
 </template>
 
 <style scoped>
+/* The row's columns go by the width of the rows' own box, not the window's: beside the docked assistant a tablet leaves
+   the step a phone's width, and four columns there split «mayor» over two lines. */
 .flow-conditions {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -314,7 +317,7 @@ const locked = (row: ConditionRow): boolean => !!row.path && !!props.lockedBy?.p
   padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--ep-border);
 }
-@media (min-width: 560px) {
+@container (min-width: 560px) {
   .flow-conditions__row {
     grid-template-columns: 1.2fr 0.9fr 1.2fr auto;
   }
