@@ -18,6 +18,8 @@ const WITH_NUMBERS: readonly StepKind[] = ['delay', 'http', 'ask', 'assistant'];
 /** Below the least, negative, above the most, and above it again (a field already at its most must not stay put). */
 const TYPED = ['0', '-2', '100000', '200000'];
 
+type NumberField = Element & { type?: string; value?: unknown };
+
 async function opened(step: Step) {
   const m = await mountFlow(StepNode, {
     props: { step, index: 0, steps: [step], catalog: CATALOG, open: true, errors: {}, choices: [], pick: async () => null },
@@ -26,7 +28,7 @@ async function opened(step: Step) {
   const fields = () =>
     m.wrapper
       .findAll('ion-input')
-      .map((field) => field.element as HTMLElement & { type?: string; value?: unknown })
+      .map((field) => field.element as unknown as NumberField)
       .filter((field) => field.type === 'number');
   return { ...m, fields };
 }

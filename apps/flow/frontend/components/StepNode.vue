@@ -59,11 +59,11 @@ const error = (field: string): string | undefined => props.errors[`steps.${props
 
 // ── Waits ──
 /** The unit the person chose: a 0, which the server refuses, would otherwise be said in days. */
-const unit = ref<DelayUnit>();
-const delay = computed(() => (props.step.kind === 'delay' ? delayParts(props.step.seconds, unit.value) : { amount: 1, unit: 'hours' as DelayUnit }));
+const chosenUnit = ref<DelayUnit>();
+const delay = computed(() => (props.step.kind === 'delay' ? delayParts(props.step.seconds, chosenUnit.value) : { amount: 1, unit: 'hours' as DelayUnit }));
 
 function setDelay(amount: number, chosen: DelayUnit): void {
-  unit.value = chosen;
+  chosenUnit.value = chosen;
   if (props.step.kind === 'delay') emit('update:step', { ...props.step, seconds: secondsOf(amount, chosen) });
 }
 
@@ -158,7 +158,7 @@ function fieldProps(field: FieldOut) {
 const event = useTriggerEvent();
 /** What its lines are said with: the `input.*` of a condition are the data of the event the automation starts on. */
 const words = computed<FlowWords>(() => ({ steps: props.steps, catalog: props.catalog, p: phrasing.value, event: event.value }));
-const title = computed(() => (props.step.kind === 'delay' ? describeDelay(props.step.seconds, phrasing.value, unit.value) : describeStep(props.step, words.value)));
+const title = computed(() => (props.step.kind === 'delay' ? describeDelay(props.step.seconds, phrasing.value, chosenUnit.value) : describeStep(props.step, words.value)));
 /** What a closed «Ask the assistant» asks, beneath its kind (hub#2850): open, its form says it whole. */
 const prompt = computed(() => (props.step.kind === 'assistant' && !props.open ? inWords(props.step.prompt, (path) => pathLabel(path, words.value), phrasing.value) : ''));
 /** «Send a message» (FLOW-F31): the narrow send has its own form, not the list of actions. */
