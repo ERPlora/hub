@@ -41,7 +41,7 @@ cambio (los WORKBOOK, los specs del e2e, `.file-size-allow`) y, cuando toca una 
 de la carpeta `tests/` que recorren todas las apps (la fila «Operaciones» de cada README, la ayuda publicada, las
 traducciones de los WORKBOOK…). Las de `base/` que recorren todas las apps, las del asistente y la tenencia, quedan para
 la CI: tardan más que el resto del comando. Ninguna prueba que necesite una base de datos corre aquí
-(`scripts/no_database.py` las deja fuera, por su marca o porque una fixture la abre): sin ella se paran en un error en
+(`scripts/no_database.py` las salta antes de montar sus fixtures, por su marca o porque una fixture la abre, y el resumen dice cuántas): sin ella se paran en un error en
 vez de en lo que comprueban, y las corre la CI. Después comprueba lo que toca el cambio: lo que difiere de donde la rama salió de `origin/main` (en `origin/main`, del commit
 anterior) o del commit que se le pase (`scripts/checks.sh fast <commit>`), con lo no commiteado y los ficheros nuevos.
 

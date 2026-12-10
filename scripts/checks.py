@@ -5,7 +5,7 @@ commit, in a temporary worktree.
    read the repository as text, so no test is related to the change. Beside them, the tests the CI chooses for the
    change beyond the apps' folders (scripts/affected_tests.py, ``swept``): those that read a file it touches and, on a
    change to an app or to anything the CI cannot narrow, those of the tests folder that walk every app. They run without
-   a network or a database, on four workers when they are many: the ones that need a database are left out
+   a network or a database, on four workers when they are many: the ones that need a database are skipped
    (scripts/no_database.py), and the CI runs them.
 2. What the change touches: what differs from <since>, uncommitted and untracked files included; by default, where HEAD
    left origin/main, or HEAD's parent on origin/main itself (the point the guardrails' exception lists compare with).
@@ -272,7 +272,7 @@ def hub_tests_failed(tests: list[Path], lent: dict[str, str]) -> bool:
 
 
 def repository_failed(chosen: set[str], lent: dict[str, str]) -> bool:
-    """Every guardrail test of the tests folder and the ``chosen`` ones. The ones that need a database are left out:
+    """Every guardrail test of the tests folder and the ``chosen`` ones. The ones that need a database are skipped:
     without one they stop on an error instead of on what they check, and the CI runs them."""
     tests = sorted({*(path.as_posix() for path in Path(TESTS).glob("test_guardrails*.py")), *chosen})
     if not tests:
