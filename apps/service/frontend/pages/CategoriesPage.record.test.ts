@@ -8,27 +8,13 @@ import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import type { CategoryOut } from '../operations/categories';
 import { EMPLOYEE, flush, type MountOptions, mountService, page } from '../__tests__/mount-service';
+import { category } from '../__tests__/category';
 import CategoryFormModal from '../components/CategoryFormModal.vue';
 import CategoriesPage from './CategoriesPage.vue';
 
 const OP = 'service.category.list';
 const DETAIL = '/api/service/categories/detail';
-const category = (id: string, over: Partial<CategoryOut> = {}): CategoryOut => ({
-  id,
-  name: 'Hair',
-  description: '',
-  parent_id: null,
-  parent_name: null,
-  icon: '',
-  color: '',
-  sort_order: 1,
-  service_count: 3,
-  created_at: '2026-10-01T10:00:00Z',
-  updated_at: '2026-10-01T10:00:00Z',
-  ...over,
-});
 const ROWS = [category('c1'), category('c2', { name: 'Colour', sort_order: 2 })];
 const NAILS = category('c9', { name: 'Nails', sort_order: 9 });
 

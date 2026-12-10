@@ -1,6 +1,6 @@
 // A record opened from a list has an address of its own, as in Odoo, Shopify or Linear. Services → Categories opens a
 // category in a window over the list (`open=<id>&modal=record`, kept by the list's DataTable) and Cash register opens a
-// session as its own page (`/cash_register/sessions/<id>`). At 1280, 820 and 390 each one comes back after a reload,
+// session as its own page (`/cash_register/sessions/<id>`). At 390, 834 and 1440 each one comes back after a reload,
 // opens from its link in a new tab, closes with Back and copies its link with «Copy link», which says so in a toast.
 // Opened from a link with no list behind it, closing it puts the list in its place instead of adding an entry.
 // flow: SERVICE-F07
@@ -10,16 +10,11 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { capture } from './captures';
 import { forgetSessions, freshSession } from './cash-session-helpers';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { shown, THREE_SIZES } from './page-on-view';
 import { cleanUp, named, post } from './service-helpers';
 import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 
-const SIZES = [
-  { label: '1280', width: 1280, height: 860 },
-  { label: '820', width: 820, height: 1180 },
-  { label: '390', width: 390, height: 844 },
-];
 const COPIED = /^(Link copied|Enlace copiado)$/;
 const opened = new Set<string>();
 
@@ -58,7 +53,7 @@ test('SERVICE-F07: a category opens in a window at its own address, comes back o
   const windowOf = (tab: Page) => tab.locator('ion-modal[data-testid=service-category-form]');
   const nameIn = (tab: Page) => windowOf(tab).locator('[data-testid=service-category-form-name] input');
   const row = (tab: Page) => shown(tab).locator(`[data-testid=service-categories-row][data-id="${category.id}"]`);
-  for (const size of SIZES) {
+  for (const size of THREE_SIZES) {
     await page.setViewportSize(size);
     await page.goto(`${A}/service/categories?search=${encodeURIComponent(name)}`);
     await row(page).click();
@@ -94,7 +89,7 @@ test('CASH_REGISTER-F11: a session opens as its own page, comes back on a reload
   const session = await freshSession(context, opened);
   const title = (tab: Page) => shown(tab).locator('[data-testid=cash-register-detail-title]');
   const list = (tab: Page) => shown(tab).locator(`[data-testid=cash-register-sessions-row][data-id="${session}"]`);
-  for (const size of SIZES) {
+  for (const size of THREE_SIZES) {
     await page.setViewportSize(size);
     await page.goto(`${A}/cash_register/sessions`);
     await list(page).click();
