@@ -150,6 +150,15 @@ describe('useTillLayout', () => {
       window.dispatchEvent(new Event('resize'));
       expect(phone.value).toBe(true);
     });
+
+    it('a window as low as a phone, made taller while typing, lays the till out in two columns again', async () => {
+      const { media } = stubWindow(true);
+      const { phone } = await setup();
+      expect(phone.value).toBe(true);
+      focusField();
+      media.cross(false);
+      expect(phone.value).toBe(false);
+    });
   });
 
   it('a till narrower than 700px is laid out as on a phone; from 700px up, in two columns', async () => {
