@@ -1044,14 +1044,15 @@ businesses in Spain."). Any other failure shows in a notice with the app's name 
 Involved: APPS-F07, VERIFACTU-F01, BASE-F19, BASE-F20
 
 ### BASE-F19 Know what else comes with an app
-<!-- from WORKBOOK.md sha256:e68d1204ea69 -->
+<!-- from WORKBOOK.md sha256:ad62e91558c7 -->
 Status: done
 Actor: administrator
 Screen: Apps
 Steps:
-  1. In "Add apps", the "Comes with" column names the apps each one needs (for instance, "Sales & POS" comes
-     with "Customers", "Invoicing" and "Taxes", and "Invoicing" with "Customers" and "Taxes", without the POS):
-     whoever has one also has the ones it brings.
+  1. In "Add apps", the "Comes with" column names the apps each one needs, a label per app (for instance, "Sales &
+     POS" comes with "Customers", "Invoicing" and "Taxes", and "Invoicing" with "Customers" and "Taxes", without the
+     POS): whoever has one also has the ones it brings. When they do not all fit, the last one says how many are missing
+     ("+2") and hovering over it reads them; under the opened row they are all there.
   2. A paid app the business has because another one it subscribed to needs it says "Included with" and the
      name of that other one under "Price".
   3. On pressing "Turn on" for an app that needs others that are off, it asks first and names them: "Turn on
@@ -1715,7 +1716,7 @@ If it fails: "The log could not be loaded. Check the connection and try again." 
 Involved: BASE-F39
 
 ### BASE-F43 See the failed events
-<!-- from WORKBOOK.md sha256:89c6991fb49c -->
+<!-- from WORKBOOK.md sha256:5c25738a90c8 -->
 Status: done
 Actor: owner, administrator
 Screen: System · Failed events
@@ -1723,8 +1724,9 @@ Steps:
   1. They come from the bell's notice of the failed events or tap the "Failed events" tab.
   2. While it loads, the table says so. Each notice is a row, the most recent first, in pages: When it happened,
      Event (what happened, in their language: "A sale is charged"), Apps (from which app to which it was going, for
-     instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error and Internal
-     name; what does not fit waits under the row, which opens with its arrow. The reason of a refusal of the
+     instance, from "Sales & POS" to "Invoicing"; the Hub itself, "ERPlora"), Attempts, Last error (on
+     one line; a long one ends in "…" and reads whole on hovering over it, on tapping it or under the opened row) and
+     Internal name; what does not fit waits under the row, which opens with its arrow. The reason of a refusal of the
      business (for instance, "Set up the issuer…") reads in their language; an unexpected failure shows as it is,
      with the error's name.
   3. On the row, "Resend" and "Discard". The assistant names it the same way on its card when resending or
@@ -2642,13 +2644,13 @@ If it fails: until they accept, they show as "Not in yet".
 Involved: BASE-F77, BASE-F81
 
 ### BASE-F81 Understand how each person gets in
-<!-- from WORKBOOK.md sha256:c51a7fa61b46 -->
+<!-- from WORKBOOK.md sha256:e504fe5d8903 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Staff
 Steps:
-  1. In **Employees › Staff**, a row per person (on a phone, the user and their status; the rest, when the row opens): **User** (with "You" on one's own; in a row, a
-     name that does not fit is cut and shows whole on hovering over it), **Email** (only for whoever sees the team's
+  1. In **Employees › Staff**, a row per person (on a phone, the user and their status; the rest, when the row opens): **User** (their
+     initials and their name, with "You" under it on one's own; a name that does not fit goes on to another line), **Email** (only for whoever sees the team's
      contact details: owner, administrator and manager), **Role** (the accountancy firm, the last one), **Access** and
      **Status**.
   2. **Access** says how they get in: "Account" always, and "PIN" and "Badge" if they have them (for example,

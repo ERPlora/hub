@@ -340,6 +340,7 @@ function beginRefund(row: SaleRow): void {
       :search-placeholder="$t('sale.sales.search')"
       :labels="{ loading: $t('sale.sales.loading'), loadError: $t('sale.sales.loadError'), retry: $t('sale.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @sort-change="table.setSort"

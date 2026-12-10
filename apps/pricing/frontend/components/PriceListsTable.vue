@@ -225,6 +225,7 @@ async function onAction({ actionId, row }: { actionId: string; row: PriceListOut
       :search-placeholder="$t('pricing.lists.search')"
       :labels="{ add: $t('pricing.lists.new'), loadError: $t('pricing.lists.loadError'), retry: $t('pricing.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

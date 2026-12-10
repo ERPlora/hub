@@ -93,6 +93,7 @@ function onAction({ actionId, row }: { actionId: string; row: RegisterOut }): vo
       :entity-label="{ one: $t('cash_register.registers.entity.one'), many: $t('cash_register.registers.entity.many') }"
       :labels="{ add: $t('cash_register.registers.add'), retry: $t('cash_register.live.retry') }"
       :columns="columns"
+      route-query
       @add="add"
       @action="onAction"
       @retry="list.refresh()"

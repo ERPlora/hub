@@ -69,3 +69,33 @@ export function useServerPage<Sort extends string>(options: ServerPageOptions<So
 
   return { search, words, filters, page, pageSize, sort, dir, max, filtered, window, goToPage, setFilters, setSort, setPageSize, loadMore };
 }
+
+/** The paging state of a server-side list: this one, or an app's own with the same names. */
+export interface PagingState {
+  page: Readonly<Ref<number>>;
+  pageSize: Readonly<Ref<number>>;
+  sort: Readonly<Ref<string>>;
+  dir: Readonly<Ref<DataTableSortDir>>;
+  /** The server's longest page, when the list's state knows it: the table's `maxWindow`. */
+  max?: number;
+  goToPage: (n: number) => void;
+  loadMore: () => void;
+  setPageSize: (size: number) => void;
+  setSort: (next: DataTableSort) => void;
+}
+
+/** What a server-side DataTable takes from its paging state, spread with `v-bind`: its page, page size, sort and longest
+ *  window, and the handlers of its paging and sorting events. */
+export function tablePaging(state: PagingState) {
+  return computed(() => ({
+    page: state.page.value,
+    pageSize: state.pageSize.value,
+    sort: state.sort.value,
+    sortDir: state.dir.value,
+    maxWindow: state.max,
+    onPageChange: state.goToPage,
+    onLoadMore: state.loadMore,
+    onPageSizeChange: state.setPageSize,
+    onSortChange: state.setSort,
+  }));
+}

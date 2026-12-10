@@ -212,6 +212,7 @@ function onRowClick(row: PackageOut): void {
       :search-placeholder="$t('service.packages.search')"
       :labels="{ add: $t('service.packages.new'), loadError: $t('service.packages.loadError'), retry: $t('service.live.retry') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

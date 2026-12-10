@@ -208,6 +208,7 @@ async function onAction({ actionId, row }: { actionId: string; row: RuleOut }): 
       :search-placeholder="$t('pricing.rules.search')"
       :labels="{ add: $t('pricing.rules.new'), loadError: $t('pricing.rules.loadError'), retry: $t('pricing.live.retry') }"
       :columns="columns"
+      route-query="rules"
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"

@@ -91,6 +91,8 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys():
     # and the count of the bell's «Check the paper of “…”» (printing.job.count_unknown; printing.job.summary says it), and
     # whether the device asking may print the bill and the receipt, which only the screens of Sales ask with their device's
     # id to hide their print buttons (printing.device.can_print_receipts; printing.job.create refuses the paper anyway).
+    # And what the assistant reads before the card of a write that names a printer by its name, which the write itself
+    # refuses anyway (printing.printer.check, printing.settings.check).
     platform = {
         "printing.job.prune",
         "printing.job.next_prune",
@@ -99,6 +101,8 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys():
         "printing.device.duties",
         "printing.job.count_unknown",
         "printing.device.can_print_receipts",
+        "printing.printer.check",
+        "printing.settings.check",
     }
     assert platform <= ops
     assert all(not registry[name].expose_api and not registry[name].ai for name in platform)

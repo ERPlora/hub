@@ -39,6 +39,7 @@ const columns = computed<DataTableColumn<OrderRow>[]>(() => [
     :error="live.status.value === 'error' ? live.error.value?.message || t('customer.orders.loadError') : undefined"
     :labels="{ loadError: t('customer.orders.loadError'), retry: t('customer.live.retry') }"
     :columns="columns"
+    route-query="orders"
     @page-change="list.goToPage"
     @load-more="list.loadMore"
     @page-size-change="list.setPageSize"

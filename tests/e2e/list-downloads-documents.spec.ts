@@ -10,12 +10,12 @@ import { expect, type Page, test } from '@playwright/test';
 import readXlsxFile from 'read-excel-file/node';
 
 import { capture } from './captures';
+import { forgetExpenses, insertExpense } from './expense-helpers';
 import { api } from './hub-api';
 import { deleteQuotes } from './invoice-helpers';
 import { DESK, downloadFrom, type ListFormat, LIST_FILES as SHOTS, LIST_SIZES as SIZES } from './list-tools-helpers';
 import { appsOnForTheFile } from './local-owner-apps';
 import { testid } from './page-on-view';
-import { psql } from './psql';
 import { localOwner } from './reports-local-auth';
 import { stamp } from './sale-helpers';
 import { A } from './stack';
@@ -82,21 +82,14 @@ test('BASE-F138 — an expired quote downloads as expired', async ({ browser }) 
 test('BASE-F138 — Expenses found by number download with their register entry and status in words', async ({ browser }) => {
   const { context, page } = await localOwner(browser, DESK, { language: 'es' });
   const run = stamp();
-  const sha = `e2e-download-${run}`.padEnd(64, '0').slice(0, 64);
-  psql(
-    'insert into expense_expense (id, kind, status, supplier_name, supplier_tax_id, number, issue_date, total, ' +
-      'withholding_amount, category, paid, file_key, file_name, file_type, file_size, file_sha256, reading_failure, ' +
-      'reading_attempts, registry_year, registry_number, confirmed_at, created_at, updated_at) values (gen_random_uuid(), ' +
-      `'invoice', 'confirmed', 'Luz E2E', 'A95758389', 'F-${run}', current_date, 12100, 0, 'supplies', false, ` +
-      `'e2e/${run}.pdf', 'e2e-${run}.pdf', 'application/pdf', 100, '${sha}', '', 1, 1990, 7, now(), now(), now())`,
-  );
+  insertExpense(run, `F-${run}`);
   try {
     await page.goto(`${A}/expense/expenses`);
     const rows = await downloaded(page, 'expense-table', `F-${run}`, 'gastos');
     expect(rows[0]).toEqual(['Proveedor', 'Registro', 'Número', 'Fecha', 'Base', 'IVA', 'Total', 'Estado', 'Pagada']);
     expect([rows[1][1], rows[1][2], rows[1][6], rows[1][7], rows[1][8]]).toEqual(['1990-7', `F-${run}`, 121, 'Confirmado', 'No']);
   } finally {
-    psql(`delete from expense_expense where file_sha256 = '${sha}'`);
+    forgetExpenses([run]);
     await context.close();
   }
 });

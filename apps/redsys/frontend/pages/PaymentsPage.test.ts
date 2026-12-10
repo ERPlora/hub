@@ -73,6 +73,15 @@ describe('PaymentsPage: the live list', () => {
     }
   });
 
+  it('what was given back goes under the amount, as the second figure of its cell, and only where there is some', async () => {
+    const s = await setup();
+    await s.show([PAID, { ...PAID, id: 'p4', refunded: 550, status: 'partly_refunded' }]);
+    const amountOf = (id: string) => s.wrapper.get(`[data-testid="redsys-payments-row"][data-id="${id}"] [data-column="amount"]`);
+    expect(amountOf('p4').get('.data-table__secondary').text()).toBe('Refunded €5.50');
+    expect(amountOf('p4').get('.data-table__text').attributes('title')).toBe('€25.50 · Refunded €5.50');
+    expect(amountOf(PAID.id).find('.data-table__secondary').exists()).toBe(false);
+  });
+
   it('on a phone keeps when and the status; the check, the amount, the receipt and the order wait under the row', async () => {
     layOutPhone();
     const s = await setup();

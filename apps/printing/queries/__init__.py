@@ -5,6 +5,7 @@ from . import (
     health as health,
     settings as settings,
     printers as printers,
+    function_printer as function_printer,
     jobs as jobs,
     summary as summary,
     devices as devices,

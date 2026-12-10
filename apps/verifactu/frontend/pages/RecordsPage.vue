@@ -191,6 +191,7 @@ function onAction({ actionId, row }: { actionId: string; row: RecordRowOut }): v
       :search-placeholder="$t('verifactu.records.search')"
       :labels="{ loading: $t('verifactu.records.loading'), loadError: $t('verifactu.records.loadError'), retry: $t('verifactu.live.retry') }"
       :columns="columns"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

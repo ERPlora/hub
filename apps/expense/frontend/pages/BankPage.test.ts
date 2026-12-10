@@ -36,7 +36,7 @@ describe('BankPage', () => {
     statements?.vm.$emit('rowClick', STATEMENT);
     await flush();
     expect(s.params('expense.charge.list')).toContainEqual({ statement_id: 's1', sort: 'date', dir: 'desc', limit: 50, offset: 0 });
-    expect(s.router.currentRoute.value.query).toEqual({ statement_id: 's1', status: 'all' });
+    expect(s.router.currentRoute.value.query).toEqual({ statement_id: 's1', status: '' });
   });
 
   it('reads a statement picked and asks to check its columns', async () => {

@@ -220,6 +220,7 @@ function onCorrected(): void {
       :search-placeholder="$t('attendance.records.search')"
       :labels="{ loadError: $t('attendance.records.loadError'), retry: $t('attendance.live.retry'), loading: $t('attendance.records.loading') }"
       :columns="columns"
+      route-query
       @filters-change="onFilters"
       @page-change="table.goToPage"
       @load-more="table.loadMore"
