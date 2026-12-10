@@ -37,6 +37,7 @@ ROUTES = {
     ("POST", "/kitchen/items/bump", "kitchen.item.bump"),
     ("POST", "/kitchen/items/recall", "kitchen.item.recall"),
     ("GET", "/kitchen/stations", "kitchen.station.list"),
+    ("GET", "/kitchen/stations/printers", "kitchen.station.printers"),
     ("POST", "/kitchen/stations", "kitchen.station.create"),
     ("POST", "/kitchen/stations/update", "kitchen.station.update"),
     ("POST", "/kitchen/stations/delete", "kitchen.station.delete"),
