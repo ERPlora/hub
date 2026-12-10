@@ -62,6 +62,11 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
       `<label class="field" style="display: block; width: ${width}px; font: 16px Arial"><div style="${floated}"><div class="label-text" style="${NOWRAP}; text-overflow: ellipsis">${text}</div></div></label>`;
     expect(await pageOf(page, field(300))).toEqual([{ kind: 'ellipsis', box: 'div.label-text', text }]);
     expect(await pageOf(page, field(460))).toEqual([]);
+    // Downwards too: a line of 20 px is painted 15 px tall, 6 px past a box of 12 px painted 9 px tall, and whole in one of 20.
+    const low = (height: number) =>
+      `<div class="small" style="transform: scale(0.75); transform-origin: left top; width: 300px; height: ${height}px; overflow: hidden; font: 16px/20px Arial">Horas</div>`;
+    expect(await pageOf(page, low(12))).toEqual([{ kind: 'cut', box: 'div.small', text: 'Horas' }]);
+    expect(await pageOf(page, low(20))).toEqual([]);
   });
 
   test('e2e-text-cut: lines past a line clamp are cut short, unless a title gives them', async ({ page }) => {
