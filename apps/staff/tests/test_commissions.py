@@ -20,7 +20,7 @@ from live.operations import get
 from base import assistant
 from base.operations import HubContextBuilder
 
-from .conftest import HOST, HUB_DB, charge, ctx_for, make_member
+from .conftest import HOST, HUB_DB, LATE_EVENING_UTC, charge, ctx_for, make_member
 
 pytestmark = HUB_DB
 
@@ -34,9 +34,14 @@ BEA = ("Bea López", 121, "10.00", 12)
 
 
 @pytest.fixture
-def team(make_user, catalog):
+def team(make_user, catalog, frozen_now):
     """Ana and Bea, two stylists with their own accounts, and Marta, the manager. An administrator charged a sale
-    attributed to Bea whose cut Ana did, and Bea's shampoo."""
+    attributed to Bea whose cut Ana did, and Bea's shampoo.
+
+    The clock stands still, past midnight in the business and still the day before in UTC: a run crossing midnight
+    between the charges and the reading would count the sales on the day before the report's, and every reading
+    proves it counts the business's day."""
+    frozen_now(LATE_EVENING_UTC)
     users = {
         name: make_user(name, role=role)
         for name, role in (("ana", "hub_employee"), ("bea", "hub_employee"), ("marta", "hub_manager"))
