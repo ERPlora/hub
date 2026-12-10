@@ -749,6 +749,12 @@ msgctxt "kitchen history"
 msgid "System"
 msgstr "Sistema"
 
+msgid "No station"
+msgstr "Sin estación"
+
+msgid "All stations"
+msgstr "Todas las estaciones"
+
 #: queries/station_printers.py:20
 #, python-format
 msgid ""

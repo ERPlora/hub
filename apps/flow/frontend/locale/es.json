@@ -1297,6 +1297,7 @@
       "kitchen__station__get": "Leer un puesto de cocina",
       "kitchen__station__list": "Buscar puestos de cocina",
       "kitchen__station__printers": "Leer las impresoras que puede usar un puesto de cocina",
+      "kitchen__station__scope": "Leer el puesto de cocina de unos platos",
       "kitchen__station__update": "Cambiar un puesto de cocina",
       "kitchen__ticket__all_day": "Leer los platos pendientes de hoy",
       "kitchen__ticket__board": "Leer el tablero de cocina",

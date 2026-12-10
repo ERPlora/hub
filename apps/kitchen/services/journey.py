@@ -59,6 +59,7 @@ PRINT_FAILED = _("The ticket could not be printed: %(reason)s")
         },
         "description": "Start cooking a ticket («fire table 4»): it and its dishes go to preparing.",
         "risk": "normal",
+        "check": "kitchen.ticket.get",
     },
 )
 def start_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
@@ -94,6 +95,7 @@ def start_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
         },
         "description": "Mark a whole ticket ready, every dish of it («table 4 is ready»): it goes to the pass.",
         "risk": "normal",
+        "check": "kitchen.ticket.get",
     },
 )
 def ready_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
@@ -130,6 +132,7 @@ def ready_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
         },
         "description": "Mark a ready ticket served («table 4 is out»): it leaves the pass.",
         "risk": "normal",
+        "check": "kitchen.ticket.get",
     },
 )
 def serve_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
@@ -165,6 +168,7 @@ def serve_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
         },
         "description": "Recall a ticket marked ready by mistake: it goes back to preparing with its ready dishes.",
         "risk": "normal",
+        "check": "kitchen.ticket.get",
         "does": ("withdraw",),  # Recalling takes the ticket off the pass.
     },
 )
@@ -203,6 +207,7 @@ def recall_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
         "description": "Cancel a kitchen ticket that is still on the line, with an optional reason: it leaves the "
         "kitchen display and a void slip prints. The check in the till does not change.",
         "risk": "high",
+        "check": "kitchen.ticket.get",
     },
 )
 def cancel_ticket(ctx: OperationContext, data: TicketCancelIn) -> dict:
@@ -257,6 +262,7 @@ def cancel_ticket(ctx: OperationContext, data: TicketCancelIn) -> dict:
         "description": "Delete a kitchen ticket made by hand that is to prepare or cancelled (one from a check is "
         "cancelled instead).",
         "risk": "high",
+        "check": "kitchen.ticket.get",
     },
 )
 def delete_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
@@ -300,6 +306,7 @@ def delete_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
         "description": "Rush a ticket that is being cooked («table 4 is in a hurry»), or take the rush away: a rush "
         "jumps to the front of every display and prints a short notice where its dishes are still to do.",
         "risk": "normal",
+        "check": "kitchen.ticket.get",
     },
 )
 def set_rush(ctx: OperationContext, data: TicketRushIn) -> dict:
@@ -352,6 +359,7 @@ def set_rush(ctx: OperationContext, data: TicketRushIn) -> dict:
         },
         "description": "Print a kitchen ticket again, as a copy, on its stations' printers.",
         "risk": "normal",
+        "check": "kitchen.ticket.get",
     },
 )
 def reprint_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:

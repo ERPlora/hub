@@ -57,6 +57,7 @@ def _targets(ticket: Ticket, data: ItemBumpIn, statuses) -> list[TicketItem]:
         "are ready», «grill is done with ticket 12»). The first one starts the ticket; with nothing left to do it "
         "goes to the pass. A dish already ready stays as it is.",
         "risk": "normal",
+        "check": ("kitchen.ticket.get", "kitchen.station.scope"),
     },
 )
 def bump_items(ctx: OperationContext, data: ItemBumpIn) -> dict:
@@ -126,6 +127,7 @@ def bump_items(ctx: OperationContext, data: ItemBumpIn) -> dict:
         "description": "Bring back dishes marked ready by mistake (some, or all of a ticket on one station); a ticket "
         "at the pass goes back to preparing. A dish still to do stays as it is.",
         "risk": "normal",
+        "check": ("kitchen.ticket.get", "kitchen.station.scope"),
     },
 )
 def recall_items(ctx: OperationContext, data: ItemRecallIn) -> dict:

@@ -274,7 +274,7 @@ If it fails: the message in red at the top; the row stays as it was.
 Involved: FLOW-F12, FLOW-F14, FLOW-F22, FLOW-F23
 
 ### FLOW-F04 Create an automation from a gallery card
-<!-- from WORKBOOK.md sha256:09072e47a683 -->
+<!-- from WORKBOOK.md sha256:d8e5a440fb41 -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automations
@@ -283,7 +283,9 @@ Steps:
    decide" and "What it will ask permission to do", each permission with its explanation.
 2. If there is already an automation turned on that starts with the same notice, it warns: "Careful: "…"
    already starts with the same thing."
-3. Press **Use this one** ("It is created paused. Nothing happens until you turn it on.").
+3. Press **Use this one** ("It is created paused. Nothing happens until you turn it on."). While it is being
+   created and until its editor opens, the button waits with a spinner and another tap does nothing: a double
+   tap creates one.
 4. The editor of the new one opens, paused, on the **Permissions** tab. Then grant its permissions, try it
    and turn it on.
 5. If there is already an automation created with that card, the card carries its state, "Active", "Paused"
@@ -437,7 +439,7 @@ that same reason, never with "does not exist".
 Involved: FLOW-F21, FLOW-F22, FLOW-F15
 
 ### FLOW-F11 Add, order and fill in the steps
-<!-- from WORKBOOK.md sha256:bcd7a2565efc -->
+<!-- from WORKBOOK.md sha256:d2c7b165422c -->
 Status: done (server and screen)
 Actor: owner, administrator
 Screen: Automation editor
@@ -490,7 +492,8 @@ Steps:
    What "Ask someone first" or "Ask the
    assistant" leaves has the step's number and kind in front ("10. Ask the assistant › Text"), never its question or
    what it is asked, also in an "Only continue if…", in a step's "Only if:" and in the assistant's card. A chosen piece
-   of data shows as a pill; the rest of the value is text. In what a person reads
+   of data shows as a pill; the rest of the value is text, which reads whole over the lines it needs, without
+   entering the field. In what a person reads
    —the question of "Ask someone first" and the message to a customer— each piece of
    data comes out in words, in the language of whoever saved the automation: a yes or a no as "Yes" or
    "No", a value of one of the notice's lists by its name ("Invoice", "Card"), a date and a time as they are written in that language and at the business's time ("Nov 2, 2026,
