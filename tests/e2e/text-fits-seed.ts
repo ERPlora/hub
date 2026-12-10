@@ -3,7 +3,7 @@
 // online, so that the inbox of Online bookings lists them too, two orders ahead waiting in Online orders (for delivery
 // and for pickup, at an hour of two digits), and an automation that ran, for the screens of one record (the sheets of a
 // record are text-fits-records.ts's).
-import { type BrowserContext, expect } from '@playwright/test';
+import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { api } from './hub-api';
 import { shown } from './page-on-view';
@@ -52,11 +52,34 @@ const PICKUP = { name: 'Leonor Castellanos de la Vega', phone: '600 555 666' };
 const AHEAD_AT = 12 * 60 + 30;
 const AUTOMATION = 'Avisar a la encargada cuando una venta grande se queda sin cobrar';
 /** Goes on only for a total of 100 € or more, then creates a task, its title a sentence around a datum inserted in it: it
- *  was granted nothing, so that step stops it. */
+ *  was granted nothing, so that step stops it. The steps after it never run: one of each other kind, so that the walk
+ *  opens the form of every kind of step, with its «More options». */
 const AUTOMATION_STEPS = [
   { id: 'big', kind: 'condition', when: { 'input.total': { gte: 10000 } } },
   { id: 'task', kind: 'command', operation: 'task.task.create', params: { title: 'Llamar a la mesa de la terraza por la cuenta de {{input.total}}!' } },
+  { id: 'count', kind: 'query', operation: 'customer.customer.list', params: { search: 'Terraza del patio' }, result: 'count' },
+  { id: 'pause', kind: 'delay', seconds: 2 * 3600 },
+  { id: 'call', kind: 'http', method: 'POST', url: 'https://reservas.example.com/avisos/venta-grande', headers: {}, body: '', timeout: 10 },
+  {
+    id: 'ask',
+    kind: 'ask',
+    title: '¿Llamamos a la mesa de la terraza por la cuenta de {{input.total}}?',
+    details: '',
+    role: '',
+    hours: 24,
+    on_no: 'stop',
+    on_timeout: 'no',
+  },
+  { id: 'helper', kind: 'assistant', prompt: 'Busca quién atendió la mesa de la terraza y apúntale la cuenta pendiente', tools: [], mode: 'ask', max_rounds: 6 },
+  { id: 'notify', kind: 'command', operation: 'whatsapp_inbox.message.notify', params: { phone: 'input.phone', text: 'Tu cuenta de {{input.total}} sigue abierta' } },
 ];
+/** The steps whose form the walk opens, each in a screen of its own: the editor shows one open at a time. A condition
+ *  says its rows in its own form, with no «More options»; it and a wait hold no text with data inserted in it. */
+const OPENED_STEPS = ['big', 'task', 'count', 'pause', 'call', 'ask', 'helper', 'notify'];
+const WITHOUT_OPTIONS = new Set(['big']);
+const WITHOUT_TEXTS = new Set(['big', 'pause']);
+/** The apps the automation's steps need on, beside those of the journeys: the message's form reads the inbox. */
+export const SEED_APPS = ['flow', 'task', 'customer', 'whatsapp_inbox'];
 
 /** The screens of one record the walk opens, with the seed's record in them: filled by `seedLongTexts`. */
 export const recordScreens: RecordScreen[] = [];
@@ -178,15 +201,23 @@ async function seedAutomation(context: BrowserContext): Promise<void> {
   }
   const editor = `/flow/automations/${id}`;
   recordScreens.push(
-    {
-      screen: 'editor of an automation, a step open',
+    ...OPENED_STEPS.map((step) => ({
+      screen: `editor of an automation, the step ${step} open`,
       address: editor,
-      open: (page) => shown(page).locator('[data-testid=flow-step-open-task]').click(),
-      whole: '.flow-value__box',
-    },
+      open: openStep(step),
+      whole: WITHOUT_TEXTS.has(step) ? undefined : '.flow-value__box',
+    })),
     { screen: 'history of an automation', address: `${editor}?tab=history` },
   );
 }
+
+/** Opens the step `id` in the editor and, but for a condition, its «More options»: their labels are measured too. */
+const openStep =
+  (id: string) =>
+  async (page: Page): Promise<void> => {
+    await shown(page).locator(`[data-testid=flow-step-open-${id}]`).click();
+    if (!WITHOUT_OPTIONS.has(id)) await shown(page).locator(`[data-testid=flow-step-options-toggle-${id}]`).click();
+  };
 
 /** Puts the long texts in the business at `A`, its apps on, after taking away any a run before left. */
 export async function seedLongTexts(context: BrowserContext): Promise<void> {

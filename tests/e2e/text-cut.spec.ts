@@ -54,6 +54,21 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, twoLines(22))).toEqual([{ kind: 'cut', box: 'button.tab', text: 'Lista de espera' }]);
   });
 
+  test('e2e-text-cut: a field’s label drawn smaller, as a field with a value floats it, is cut short at the edge it is painted to', async ({ page }) => {
+    const text = 'Cuánto esperar la respuesta (horas, hasta 720)';
+    const floated = 'transform: translateY(-32%) scale(0.75); transform-origin: left top; max-width: calc(100% / 0.75)';
+    // 336 px wide in Arial, 252 px once drawn smaller: past the 225 px a box of 300 is painted to, short of its 300 px.
+    const field = (width: number) =>
+      `<label class="field" style="display: block; width: ${width}px; font: 16px Arial"><div style="${floated}"><div class="label-text" style="${NOWRAP}; text-overflow: ellipsis">${text}</div></div></label>`;
+    expect(await pageOf(page, field(300))).toEqual([{ kind: 'ellipsis', box: 'div.label-text', text }]);
+    expect(await pageOf(page, field(460))).toEqual([]);
+    // Downwards too: a line of 20 px is painted 15 px tall, 6 px past a box of 12 px painted 9 px tall, and whole in one of 20.
+    const low = (height: number) =>
+      `<div class="small" style="transform: scale(0.75); transform-origin: left top; width: 300px; height: ${height}px; overflow: hidden; font: 16px/20px Arial">Horas</div>`;
+    expect(await pageOf(page, low(12))).toEqual([{ kind: 'cut', box: 'div.small', text: 'Horas' }]);
+    expect(await pageOf(page, low(20))).toEqual([]);
+  });
+
   test('e2e-text-cut: lines past a line clamp are cut short, unless a title gives them', async ({ page }) => {
     const clamp = 'display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; width: 140px';
     const text = 'Corte de mujer con lavado, peinado y tratamiento de brillo';

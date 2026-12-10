@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The line of a closed «Ask the assistant» (FLOW-F37): the step by its kind, as the other steps are named, and beneath
-// it the start of what it asks, cut at two lines by the card; the whole of it is read and changed with the step open.
+// it the start of what it asks, cut at two lines by the card, whole on hover; it is read and changed whole with the step open.
 import { HubIcon } from '@erplora/ui/shell';
 
 defineProps<{
@@ -15,6 +15,7 @@ defineProps<{
     v-if="prompt"
     class="flow-card__hint flow-card__excerpt"
     data-testid="flow-step-prompt"
+    :title="prompt"
   >{{ prompt }}</span>
 </template>
 
