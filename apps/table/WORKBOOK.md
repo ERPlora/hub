@@ -1200,7 +1200,8 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   dos primeros guardados de los ajustes a la vez acaban los dos en la única fila. Nunca un 500.
 - **Cliente al sentar** (TABLE-F32): si Clientes no puede poner la ficha (no existe, varias casan, sin
   permiso), la mesa se sienta igual y la respuesta lleva `customer_id` vacío; la ventana lo dice. Por el
-  asistente no llega a pasar: `table.session.open` comprueba antes de su tarjeta el cliente dicho.
+  asistente no llega a pasar: `table.session.open` comprueba antes de su tarjeta el cliente dicho, y a quien no
+  puede poner un cliente en una cuenta (el permiso de `customer.order.link`) se le dice, sin tarjeta.
 - **Fusionar** conserva en la cuenta de mesa fusionada su cuenta de Ventas (anulada) cuando las dos
   tenían una: lo que ya había cobrado sigue en su «Cobrado».
 - **Con Ventas, en la misma transacción**: sentar abre la cuenta de Ventas (`sale.order.open`, título

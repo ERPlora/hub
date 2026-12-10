@@ -136,6 +136,17 @@ def test_with_no_customer_said_a_party_is_seated_with_its_card():
     assert plan["confirm"]["operation"] == "table.session.open"
 
 
+def test_a_customer_said_draws_no_card_for_whoever_may_not_put_one_on_a_check():
+    """The yes would seat the party without the customer (seating leaves one Customers refuses out): no card names a
+    customer, and the turn says it was refused for the permission."""
+    make_table("2", zone=make_zone("Dining room"))
+    make_customer("Luis Gómez")
+    held = {held for held in ctx_for(role="hub_employee").permissions if not held.startswith("customer.")}
+    plan = turn_as(ctx_for(language="es", permissions=held), call("table.session.open", {"table": "2", "customer": "Luis"}))
+    assert (plan["confirm"], plan["pending"]) == (None, [])
+    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("refused", "permission_denied")]
+
+
 def test_the_yes_deletes_nothing_when_another_zone_fits_the_words_better_before_it():
     """«Garden» showed «Garden room»; before the yes somebody makes a zone called «Garden» (the same name wins over one
     that holds it): the yes deletes neither, and the card it shows now names the new one."""

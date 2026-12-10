@@ -4,9 +4,9 @@ another joins and the customer put on a check. One found, several or none; a dat
 when it is (hub#3364)."""
 
 import pytest
-from live.errors import Conflict, NotFound
+from live.errors import Conflict, NotFound, PermissionDenied
 
-from apps.table.tests.conftest import HUB_DB, make_customer, make_session, make_table, make_zone, run
+from apps.table.tests.conftest import HUB_DB, ctx_for, make_customer, make_session, make_table, make_zone, run
 
 pytestmark = HUB_DB
 
@@ -111,3 +111,16 @@ def test_the_customer_said_is_found_as_seating_finds_it_and_none_said_finds_noth
     with pytest.raises(NotFound) as none:
         run("table.session.customer", {"customer": "Marta"})
     assert (several.value.code, none.value.code) == ("customer.customer_ambiguous", "customer.customer_unavailable")
+
+
+def test_whoever_may_not_put_a_customer_on_a_check_hears_so_before_one_is_found():
+    """Seating seats without the customer when Customers refuses to put it: the read refuses first, so no card names a
+    customer its yes would leave out, nor one whoever asks may not see. With none said there is nothing to refuse."""
+    make_customer("Luis Gómez")
+    waiter = ctx_for(role="hub_employee")
+    no_customers = ctx_for(permissions={held for held in waiter.permissions if not held.startswith("customer.")})
+    assert run("table.session.customer", {"customer": "Luis"}, waiter).name == "Luis Gómez"  # positive control
+    with pytest.raises(PermissionDenied) as refused:
+        run("table.session.customer", {"customer": "Luis"}, no_customers)
+    assert refused.value.permission == "customer.manage"
+    assert run("table.session.customer", {}, no_customers).id is None
