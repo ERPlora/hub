@@ -322,13 +322,14 @@ If it fails: the same refusals as when creating.
 Involved: none
 
 ### TASK-F09 Add a subtask
-<!-- from WORKBOOK.md sha256:389657c7da87 -->
+<!-- from WORKBOOK.md sha256:f712e47df7bf -->
 Status: done (server and screen)
 Actor: whoever can create tasks and sees the parent
 Screen: Task
 Steps:
 1. Open the task, type the title in "New subtask…" and tap **Add subtask**: it shows in the
-   list at once, with its number, in the parent's project.
+   list at once, with its number, in the parent's project. While it is being added, the button waits with a
+   spinner and another tap does not add another one.
 2. **Open** on the subtask goes into it, with the path of numbers at the top; **Back** goes out to the parent.
 In: the title and the parent.
 Out: the subtask (`task.task.created`).
@@ -336,14 +337,15 @@ If it fails: the reason inside the sheet; the typed title stays.
 Involved: BASE-F05
 
 ### TASK-F10 Comment on a task
-<!-- from WORKBOOK.md sha256:f781ed1aa492 -->
+<!-- from WORKBOOK.md sha256:04798d2fdfc7 -->
 Status: done (server and screen)
 Actor: whoever can change it
 Screen: Task
 Steps:
 1. Open the task and type in "Add comment…".
 2. Tap **Comment**: the comment goes in at the top of the thread with my name and the time; the box empties
-   (what I typed while it was being sent stays).
+   (what I typed while it was being sent stays). While it is being sent, the button waits with a spinner and
+   another tap does not send another one.
 In: the task and the text (required, up to 5000). The author always comes from the session, and the thread
 names them as it names the task's creator (TASK-F02).
 Out: the comment (`task.comment.added`). The thread is a record: it is neither edited nor deleted.
