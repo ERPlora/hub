@@ -112,7 +112,7 @@ def test_a_write_without_a_preview_reads_nothing_and_its_card_is_as_before():
     # A write with neither a preview nor a check (``demo.item.delete`` checks its item since hub#1162).
     assert assistant.cards.preview(ctx(), get("demo.item.create"), {"name": "x"}) == (None, None)
     assert set(assistant.cards.card(get("demo.item.delete"), {"id": "x"}, "es")) == {
-        "operation", "app", "app_name", "action", "risk", "fields", "count", "confirm_word", "blocked",
+        "operation", "app", "app_name", "action", "risk", "fields", "count", "confirm_word", "blocked", "settings",
     }
 
 

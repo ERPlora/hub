@@ -35,6 +35,9 @@ def test_a_change_that_names_no_record_of_its_own_changes_settings(write):
         "flow.flow.update",
         # A role said by its name, which base's read of roles finds.
         "base.role.update",
+        # Records no read of their own names: only their id says them, also under another name (``account_id``).
+        "sale.department.update",
+        "email_inbox.account.update",
         # What makes a record, or acts on one, is no change of settings.
         "service.service.create",
         "base.file.rename",
