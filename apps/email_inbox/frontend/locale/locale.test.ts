@@ -35,7 +35,7 @@ describe('email_inbox catalogues (en source + es)', () => {
     expect(ES.get('email_inbox.connect.google.title')).toBe('Google pide una contraseña de aplicación');
     expect(['verification', 'page', 'create', 'paste'].map((step) => ES.get(`email_inbox.connect.google.steps.${step}`))).toEqual([
       'Enciende la verificación en dos pasos de tu cuenta de Google.',
-      'Abre la página de contraseñas de aplicación.',
+      'Abre la página de contraseñas de aplicación con la cuenta de Google de este buzón.',
       'Crea una contraseña de aplicación.',
       'Pégala aquí.',
     ]);

@@ -4,6 +4,8 @@ fail, each with what the server said. Always against the fake servers of ``fake_
 
 import datetime as dt
 import socket
+import threading
+from contextlib import contextmanager, suppress
 from dataclasses import replace
 
 import pytest
@@ -229,6 +231,47 @@ def test_a_server_that_only_talks_tls_is_no_mail_server_on_starttls(fake_mail, m
     incoming, outgoing = endpoints(fake_mail, "ssl")
     assert mailserver.imap_answers(replace(incoming, security="starttls"), timeout=0.5) is False
     assert mailserver.smtp_answers(replace(outgoing, security="starttls"), timeout=0.5) is False
+
+
+def imap_without_starttls(line: bytes) -> bytes:
+    tag, _, command = line.partition(b" ")
+    if command.upper().startswith(b"CAPABILITY"):
+        return b"* CAPABILITY IMAP4rev1\r\n" + tag + b" OK CAPABILITY completed\r\n"
+    return tag + b" BAD Unknown command\r\n"
+
+
+def smtp_without_starttls(line: bytes) -> bytes:
+    return b"250-smtp.example\r\n250 SIZE 1000\r\n" if line.upper().startswith(b"EHLO") else b"250 OK\r\n"
+
+
+@contextmanager
+def plain_server(greeting: bytes, answer):
+    """A server on this machine that greets in plain text and answers each line it gets with ``answer(line)``, never
+    over TLS; its port."""
+    listening = socket.create_server(("127.0.0.1", 0))
+
+    def serve():
+        with suppress(OSError):
+            while True:
+                conn, _ = listening.accept()
+                with conn, conn.makefile("rb") as lines:
+                    conn.sendall(greeting)
+                    for line in lines:
+                        conn.sendall(answer(line.strip()))
+
+    threading.Thread(target=serve, daemon=True).start()
+    try:
+        yield listening.getsockname()[1]
+    finally:
+        listening.close()
+
+
+def test_a_server_that_greets_in_plain_text_without_starttls_is_no_mail_server(settings):
+    settings.EMAIL_INBOX_TRUSTED_ADDRESSES = ["127.0.0.1"]
+    with plain_server(b"* OK IMAP4rev1 ready\r\n", imap_without_starttls) as port:
+        assert mailserver.imap_answers(Endpoint("127.0.0.1", port, "starttls", ADDRESS), timeout=2) is False
+    with plain_server(b"220 smtp.example ESMTP\r\n", smtp_without_starttls) as port:
+        assert mailserver.smtp_answers(Endpoint("127.0.0.1", port, "starttls", ADDRESS), timeout=2) is False
 
 
 @pytest.mark.parametrize("host", ["127.0.0.1", "10.0.0.5", "169.254.169.254"])

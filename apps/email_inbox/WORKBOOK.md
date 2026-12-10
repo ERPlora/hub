@@ -171,9 +171,9 @@ está su correo, y mientras busca la ventana dice «Buscando la configuración�
 
 - **Correo en Google** (Gmail o un dominio propio en Google Workspace): el campo pasa a llamarse **Contraseña de
   aplicación** y la ventana enseña, bajo «Google pide una contraseña de aplicación», los pasos en orden: «Enciende la
-  verificación en dos pasos de tu cuenta de Google.», «Abre la página de contraseñas de aplicación.», «Crea una
-  contraseña de aplicación.» y «Pégala aquí.». El botón **Crear una contraseña de aplicación** abre esa página de
-  Google en otra pestaña.
+  verificación en dos pasos de tu cuenta de Google.», «Abre la página de contraseñas de aplicación con la cuenta de
+  Google de este buzón.», «Crea una contraseña de aplicación.» y «Pégala aquí.». El botón **Crear una contraseña de
+  aplicación** abre esa página de Google en otra pestaña.
 - **Correo en Microsoft** (Outlook.com, Hotmail, Live o un dominio propio en Microsoft 365): «Las cuentas de Microsoft
   365 y Outlook.com todavía no se pueden conectar.», y **Conectar** no se puede pulsar.
 - **Correo en un alojamiento** (OVH, IONOS…): solo la dirección y la contraseña de siempre.
@@ -181,7 +181,8 @@ está su correo, y mientras busca la ventana dice «Buscando la configuración�
 **Configuración avanzada**, plegada, abre **Servidor de entrada (IMAP)**, **Servidor de salida (SMTP)**, sus
 **Puerto** y su **Seguridad** (SSL/TLS o STARTTLS) y **Usuario** (la dirección, de entrada), con lo que el Hub haya
 encontrado ya escrito para corregirlo. Si el Hub no encuentra la configuración, lo dice en línea («No hemos encontrado
-el servidor de este dominio: escríbelo con su puerto.») y la abre sola. Al conectar, la ventana pasa a **Quién la ve**.
+el servidor de este dominio: escríbelo con su puerto.») y la abre sola; también se abre sola cuando, al conectar, el
+servidor encontrado no contesta o no se puede usar. Al conectar, la ventana pasa a **Quién la ve**.
 
 #### Quién la ve (ventana)
 La lista del equipo del negocio, cada persona por su nombre con su casilla. Quien conectó la cuenta va marcado y no se
@@ -267,6 +268,11 @@ contesta o que no lo hace con conexión cifrada y un certificado válido no se u
 Una dirección ya conectada en este negocio:
 «Esta cuenta ya está conectada.». Si este Hub no puede guardar contraseñas de forma segura, conectar se rechaza: «No se
 pueden conectar cuentas de correo en este momento.». Una demo no puede conectar ninguna cuenta.
+Con el correo en Google, si su página no deja crear una contraseña de aplicación, es porque falta encender la
+verificación en dos pasos, la cuenta solo entra con llaves de seguridad, tiene la Protección Avanzada o su organización
+de Google Workspace no lo permite (lo cambia quien la administra). La contraseña de aplicación se crea con la cuenta de
+Google del buzón que se conecta, no con otra. Google borra las contraseñas de aplicación al cambiar la contraseña de la
+cuenta: la cuenta conectada pasa a «Revisa la contraseña» y se corrige con una nueva (EMAIL_INBOX-F03).
 Implicados: EMAIL_INBOX-F02, EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F02 Elegir quién ve una cuenta
@@ -293,9 +299,10 @@ Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes, Bandeja de entrada
 Pasos:
-1. Si el servidor deja de aceptar la contraseña (se ha cambiado en el buzón o se ha borrado la contraseña de
-   aplicación), la cuenta pasa a «Revisa la contraseña»: no se vuelve a intentar hasta que se corrija, y la bandeja lo
-   avisa a quien tiene acceso, con **Ir a Ajustes** para quien puede configurar.
+1. Si el servidor deja de aceptar la contraseña (se ha cambiado en el buzón, o se ha borrado la contraseña de
+   aplicación, que Google borra también al cambiar la contraseña de la cuenta), la cuenta pasa a «Revisa la
+   contraseña»: no se vuelve a intentar hasta que se corrija, y la bandeja lo avisa a quien tiene acceso, con **Ir a
+   Ajustes** para quien puede configurar.
 2. En **Ajustes**, pulsa **Corregir** en la fila de la cuenta y escribe la contraseña nueva (o el servidor y el puerto)
    y pulsa **Guardar**. Corregir pide la contraseña también al cambiar solo el servidor: con ella se prueba antes de
    guardar.
@@ -844,11 +851,15 @@ papel tiene.
   envío. Solo se conecta a direcciones públicas de internet (`base/outbound_address.py`, la misma pieza que «Llamar a
   otro sistema»): el nombre se resuelve una vez, se comprueban todas sus direcciones y se conecta a la comprobada, al
   buscar, al conectar, al corregir y en cada lectura, envío y adjunto; una redirección del descubrimiento no se sigue.
-  Los MX solo se usan para elegir: el Hub nunca conecta con ellos.
-  Microsoft 365 y Outlook.com se reconocen por el dominio (`outlook.com`, `hotmail.com`, `live.com`), por sus MX
-  (`*.mail.protection.outlook.com`) o por el servidor que da la configuración, y se rechazan antes de probar. Google
-  (Gmail y Google Workspace), por el dominio, por sus MX (que acaban en `google.com` o `googlemail.com`) o por su
-  servidor IMAP; con sus MX, la ISPDB da los servidores de Gmail.
+  Los MX solo se usan para elegir dónde preguntar: el Hub nunca conecta con ellos. La primera configuración que nombra
+  un servidor es la que vale, como en Thunderbird, aunque ninguno de sus servidores admita contraseña: sus servidores
+  siguen diciendo quién es el proveedor. Microsoft 365 y Outlook.com se reconocen por el dominio (`outlook.com`,
+  `hotmail.com`, `live.com`) o por los servidores que da la configuración, también la que da la ISPDB por el proveedor
+  de sus MX (`outlook.com` para `*.mail.protection.outlook.com` y `*.olc.protection.outlook.com`, `mx.microsoft` para
+  `*.mx.microsoft`, que solo admiten OAuth), y se rechazan antes de probar. Google (Gmail y Google Workspace), por el
+  dominio o por su servidor IMAP, que la ISPDB da por el proveedor de sus MX (`google.com`). No se mantiene ninguna
+  lista propia de proveedores: los que no están en la ISPDB (hoy, IONOS España, Hostinger, Arsys, Dinahosting, cdmon o
+  Nominalia) se encuentran por `autoconfig.<dominio>`, que publican cPanel y Plesk, o por los nombres habituales.
 - **El HTML**, saneado con `nh3` al guardarlo, sin imágenes de fuera (solo `cid:` de los adjuntos) ni nada activo. El
   texto citado y el paso de HTML a texto, con `quotequail` e `inscriptis`, las mismas bibliotecas y versiones que el
   chat de soporte de erplora.com; IMAP con `imapclient`.

@@ -167,14 +167,14 @@ account**. Row actions: **Who sees it**, **Correct** (the password or the server
 "There is no email account yet." with **Connect an account**.
 
 #### Connect an account (window)
-<!-- from WORKBOOK.md sha256:734b30b8e202 -->
+<!-- from WORKBOOK.md sha256:c5bbee45a81b -->
 Fields **Email address** and **Password**; button **Connect**. As the address is typed, the Hub finds on its own where
 its email is, and while it looks the window says "Looking for the settings…".
 
 - **Email at Google** (Gmail or a domain of your own on Google Workspace): the field becomes **App password** and the
   window shows, under "Google needs an app password", the steps in order: "Turn on 2-Step Verification in your Google
-  account.", "Open the app passwords page.", "Create an app password." and "Paste it here.". The button **Create an
-  app password** opens that Google page in another tab.
+  account.", "Open the app passwords page signed in with this mailbox's Google account.", "Create an app password."
+  and "Paste it here.". The button **Create an app password** opens that Google page in another tab.
 - **Email at Microsoft** (Outlook.com, Hotmail, Live or a domain of your own on Microsoft 365): "Microsoft 365 and
   Outlook.com accounts cannot be connected yet.", and **Connect** cannot be pressed.
 - **Email at a hosting provider** (OVH, IONOS…): just the address and the usual password.
@@ -182,7 +182,8 @@ its email is, and while it looks the window says "Looking for the settings…".
 **Advanced settings**, folded, opens **Incoming server (IMAP)**, **Outgoing server (SMTP)**, their **Port** and their
 **Security** (SSL/TLS or STARTTLS) and **User** (the address, to begin with), with whatever the Hub already found
 written in, to correct it. If the Hub does not find the settings, it says so inline ("The server of this domain was not
-found: write it with its port.") and opens it by itself. On connecting, the window moves on to **Who sees it**.
+found: write it with its port.") and opens it by itself; it also opens by itself when, on connecting, the server found
+does not answer or cannot be used. On connecting, the window moves on to **Who sees it**.
 
 #### Who sees it (window)
 <!-- from WORKBOOK.md sha256:41de3ca1751c -->
@@ -236,7 +237,7 @@ closes the window without saving it. With the window as it opened, back closes i
 | EMAIL_INBOX-F22 | Merge two records of the same customer | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
-<!-- from WORKBOOK.md sha256:80850c9ae893 -->
+<!-- from WORKBOOK.md sha256:31ad4c003389 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -270,8 +271,13 @@ connected; if it does not answer, "The server is not answering. Check the server
 public internet address (the internal network, this machine or the cloud) is refused without connecting: "That server
 cannot be used: it is not a public internet address.". While looking, a usual name that is no public internet
 address, that does not answer or that does not answer over an encrypted connection with a valid certificate is not
-used, and the search goes on without a word. An address already connected in this business: "This account is already connected.". If this Hub cannot store passwords safely,
-connecting is refused: "Email accounts cannot be connected right now.". A demo cannot connect any account.
+used, and the search goes on without a word. An address already connected in this business: "This account is already
+connected.". If this Hub cannot store passwords safely, connecting is refused: "Email accounts cannot be connected right now.". A demo cannot connect any account.
+With the email at Google, if its page does not let you create an app password, it is because 2-Step Verification is
+not turned on, the account only signs in with security keys, it has Advanced Protection or its Google Workspace
+organisation does not allow it (whoever manages it changes that). The app password is created with the Google account
+of the mailbox being connected, not another one. Google deletes app passwords when the account's password is changed:
+the connected account moves to "Check the password" and is corrected with a new one (EMAIL_INBOX-F03).
 Involved: EMAIL_INBOX-F02, EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F02 Choose who sees an account
@@ -293,15 +299,16 @@ exist.
 Involved: the business's team
 
 ### EMAIL_INBOX-F03 Correct an account's password or server
-<!-- from WORKBOOK.md sha256:103d9bb0a34c -->
+<!-- from WORKBOOK.md sha256:cf155a982142 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
 Screen: Settings, Inbox
 Steps:
-1. If the server stops accepting the password (it was changed in the mailbox or the app password was deleted), the
-   account moves to "Check the password": it is not tried again until it is corrected, and the inbox warns whoever has
-   access, with **Go to Settings** for whoever can configure.
+1. If the server stops accepting the password (it was changed in the mailbox, or the app password was deleted, which
+   Google also does when the account's password is changed), the account moves to "Check the password": it is not
+   tried again until it is corrected, and the inbox warns whoever has access, with **Go to Settings** for whoever can
+   configure.
 2. In **Settings**, press **Correct** on the account's row, type the new password (or the server and the port) and
    press **Save**. Correcting asks for the password also when only the server changes: the Hub tries it before saving.
 3. The Hub tries the server again; if it accepts, the account goes back to "Connected" and what arrived in the meantime

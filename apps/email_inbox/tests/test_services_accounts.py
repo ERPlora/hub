@@ -253,16 +253,22 @@ def test_only_who_configures_connects(fake_mail, mailbox, make_user):
 # Finding the servers before connecting
 
 
-def config(imap_host: str, smtp_host: str, imap_port: int = 993, smtp_port: int = 465) -> str:
-    """A configuration in Thunderbird's format: both servers over SSL/TLS, the address as their user."""
+def config(imap_host: str, smtp_host: str, imap_port: int = 993, smtp_port: int = 465, login: str = "") -> str:
+    """A configuration in Thunderbird's format: both servers over SSL/TLS, the address as their user, and ``login``
+    the only way they take (none said: the password)."""
+    auth = f"<authentication>{login}</authentication>" if login else ""
     return (
         '<clientConfig version="1.1"><emailProvider id="provider.example">'
         f'<incomingServer type="imap"><hostname>{imap_host}</hostname><port>{imap_port}</port>'
-        "<socketType>SSL</socketType><username>%EMAILADDRESS%</username></incomingServer>"
+        f"<socketType>SSL</socketType><username>%EMAILADDRESS%</username>{auth}</incomingServer>"
         f'<outgoingServer type="smtp"><hostname>{smtp_host}</hostname><port>{smtp_port}</port>'
-        "<socketType>SSL</socketType><username>%EMAILADDRESS%</username></outgoingServer>"
+        f"<socketType>SSL</socketType><username>%EMAILADDRESS%</username>{auth}</outgoingServer>"
         "</emailProvider></clientConfig>"
     )
+
+
+#: What Mozilla's database gives for Microsoft's providers (``outlook.com``, ``mx.microsoft``): its servers, OAuth only.
+MICROSOFT_CONFIG = config("outlook.office365.com", "smtp.office365.com", login="OAuth2")
 
 
 def nowhere_else() -> None:
@@ -339,14 +345,6 @@ def test_discover_says_a_domain_of_its_own_at_google_takes_an_app_password(owner
 
 
 @respx.mock
-def test_discover_knows_google_by_the_mx_even_with_no_server_found(owner, mail_dns):
-    respx.get(url__startswith="https://").respond(404)
-    mail_dns.mx["salon.example"] = ["1 aspmx.l.google.com.", "5 alt1.aspmx.l.google.com."]
-    out = run("email_inbox.account.discover", {"address": ADDRESS}, as_person(owner, "hub_owner"))
-    assert (out.found, out.is_gmail, out.imap_host) == (False, True, None)
-
-
-@respx.mock
 def test_discover_finds_the_usual_names_last(owner, mail_dns):
     respx.get(url__startswith="https://").respond(404)
     mail_dns.answering |= {("mail.salon.example", 993), ("mail.salon.example", 465)}
@@ -357,18 +355,29 @@ def test_discover_finds_the_usual_names_last(owner, mail_dns):
 
 
 @respx.mock
-def test_discover_refuses_microsoft_365_by_the_mx_without_asking_anyone_else(owner, mail_dns):
-    asked = respx.get(url__startswith="https://")
-    mail_dns.mx["salon.example"] = ["0 salon-example.mail.protection.outlook.com."]
+@pytest.mark.parametrize(
+    ("mx", "provider"),
+    [
+        ("0 salon-example.mail.protection.outlook.com.", "outlook.com"),
+        ("0 salon-example.l-v1.mx.microsoft.", "mx.microsoft"),
+        ("5 hotmail-com.olc.protection.outlook.com.", "outlook.com"),
+    ],
+)
+def test_discover_refuses_microsoft_by_the_provider_of_its_mx(owner, public_names, mail_dns, mx, provider):
+    requested(f"https://autoconfig.thunderbird.net/v1.1/{provider}").respond(200, text=MICROSOFT_CONFIG)
+    nowhere_else()
+    mail_dns.mx["salon.example"] = [mx]
     with pytest.raises(OperationError) as refused:
         run("email_inbox.account.discover", {"address": ADDRESS}, as_person(owner, "hub_owner"))
     assert refused.value.code == "email_inbox.microsoft_unsupported"
-    assert (asked.called, mail_dns.tried) == (False, [])
+    assert mail_dns.tried == []
 
 
 @respx.mock
-def test_connecting_microsoft_365_found_by_the_mx_is_refused_before_trying(owner, mail_dns, opened):
-    mail_dns.mx["salon.example"] = ["0 salon-example.mail.protection.outlook.com."]
+def test_connecting_microsoft_365_found_by_the_mx_is_refused_before_trying(owner, public_names, mail_dns, opened):
+    requested("https://autoconfig.thunderbird.net/v1.1/mx.microsoft").respond(200, text=MICROSOFT_CONFIG)
+    nowhere_else()
+    mail_dns.mx["salon.example"] = ["0 salon-example.l-v1.mx.microsoft."]
     with pytest.raises(OperationError) as refused:
         run("email_inbox.account.connect", {"address": ADDRESS, "password": PASSWORD}, as_person(owner, "hub_owner"))
     assert (refused.value.code, refused.value.fields) == (

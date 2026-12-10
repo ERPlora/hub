@@ -22,17 +22,19 @@ describe('GoogleAppPassword', () => {
     expect(s.find('email-inbox-connect-google').text()).toContain('Google needs an app password');
     expect(s.steps()).toEqual([
       'Turn on 2-Step Verification in your Google account.',
-      'Open the app passwords page.',
+      "Open the app passwords page signed in with this mailbox's Google account.",
       'Create an app password.',
       'Paste it here.',
     ]);
   });
 
-  it('opens Google’s app passwords page in another tab', async () => {
+  it('opens Google’s app passwords page in another tab, from a button that says so', async () => {
     const s = await setup();
     const { href, target, rel } = s.button();
     expect([href, target, rel]).toEqual([PAGE, '_blank', 'noopener noreferrer']);
     expect(s.button().textContent?.trim()).toBe('Create an app password');
+    // Its words say what it does: no icon beside them, which would only repeat them.
+    expect(s.button().querySelector('[slot]')).toBeNull();
   });
 
   it('speaks Spanish', async () => {
@@ -40,7 +42,7 @@ describe('GoogleAppPassword', () => {
     expect(s.find('email-inbox-connect-google').text()).toContain('Google pide una contraseña de aplicación');
     expect(s.steps()).toEqual([
       'Enciende la verificación en dos pasos de tu cuenta de Google.',
-      'Abre la página de contraseñas de aplicación.',
+      'Abre la página de contraseñas de aplicación con la cuenta de Google de este buzón.',
       'Crea una contraseña de aplicación.',
       'Pégala aquí.',
     ]);

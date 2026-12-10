@@ -182,9 +182,14 @@ describe('ConnectAccountModal', () => {
     expect(m.unfolded()).toBe(false);
   });
 
-  it('opens «Advanced settings» when «Connect» finds no settings', async () => {
+  it.each([
+    ['finds no settings', 422, 'email_inbox.server_not_found', undefined],
+    ['finds a server that is no public internet address', 422, 'email_inbox.server_not_allowed', { smtp_host: 'No.' }],
+    ['finds a server that does not answer', 503, 'email_inbox.server_unreachable', undefined],
+  ])('opens «Advanced settings» when «Connect» %s, to correct it', async (_case, status, code, fields) => {
     const m = await mountConnect({
-      '/api/email_inbox/accounts/connect': [422, { error: { code: 'email_inbox.server_not_found', message: 'Not found.' } }],
+      [DISCOVER]: [200, FOUND],
+      '/api/email_inbox/accounts/connect': [status, { error: { code, message: 'No.', fields } }],
     });
     await m.fill('email-inbox-connect-address', 'reservas@salon.example');
     await m.fill('email-inbox-connect-password', 'secret');
@@ -192,16 +197,7 @@ describe('ConnectAccountModal', () => {
     expect(m.unfolded()).toBe(true);
   });
 
-  it('opens «Advanced settings» when the server refuses one of its fields', async () => {
-    const refused = { code: 'email_inbox.server_not_allowed', message: 'No.', fields: { smtp_host: 'That server cannot be used.' } };
-    const m = await mountConnect({ [DISCOVER]: [200, FOUND], '/api/email_inbox/accounts/connect': [422, { error: refused }] });
-    await m.fill('email-inbox-connect-address', 'reservas@salon.example');
-    await m.fill('email-inbox-connect-password', 'secret');
-    await m.submit();
-    expect(m.unfolded()).toBe(true);
-  });
-
-  it('keeps «Advanced settings» folded when the server refuses something else', async () => {
+  it('keeps «Advanced settings» folded when the server refuses the password', async () => {
     const m = await mountConnect({
       [DISCOVER]: [200, FOUND],
       '/api/email_inbox/accounts/connect': [409, { error: { code: 'email_inbox.password_rejected', message: 'No.' } }],

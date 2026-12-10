@@ -196,16 +196,18 @@ def opened(monkeypatch) -> list[tuple]:
 class MailDns:
     """The name server and the servers at a domain's usual names, as the tests see them: no domain has MX records and
     no usual name answers until a test says so. ``mx`` holds a domain's records (``"10 mx1.mail.ovh.net."``) or the
-    error its lookup raises; ``answering``, the ``(host, port)`` that answer as a mail server; ``tried``, each one
-    knocked on."""
+    error its lookup raises, and ``asked`` each domain looked up; ``answering``, the ``(host, port)`` that answer as a
+    mail server, and ``tried`` each one knocked on."""
 
     def __init__(self):
         self.mx: dict[str, list[str] | Exception] = {}
+        self.asked: list[str] = []
         self.answering: set[tuple[str, int]] = set()
         self.tried: list[tuple[str, int]] = []
 
     def resolve(self, name, kind, *args, **kwargs):
         assert kind == "MX"
+        self.asked.append(str(name))
         records = self.mx.get(str(name).lower().rstrip("."))
         if records is None:
             raise dns.resolver.NXDOMAIN

@@ -159,7 +159,7 @@
         "title": "Google pide una contraseña de aplicación",
         "steps": {
           "verification": "Enciende la verificación en dos pasos de tu cuenta de Google.",
-          "page": "Abre la página de contraseñas de aplicación.",
+          "page": "Abre la página de contraseñas de aplicación con la cuenta de Google de este buzón.",
           "create": "Crea una contraseña de aplicación.",
           "paste": "Pégala aquí."
         },

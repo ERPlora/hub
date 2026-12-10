@@ -38,7 +38,7 @@ test('the inbox with no account says so, and Settings connects one with its serv
   await expect(google).toContainText('Google pide una contraseña de aplicación', { timeout: 30_000 });
   await expect(google.locator('li')).toHaveText([
     'Enciende la verificación en dos pasos de tu cuenta de Google.',
-    'Abre la página de contraseñas de aplicación.',
+    'Abre la página de contraseñas de aplicación con la cuenta de Google de este buzón.',
     'Crea una contraseña de aplicación.',
     'Pégala aquí.',
   ]);

@@ -21,7 +21,8 @@ import ServerFields from './ServerFields.vue';
 const TESTID = 'email-inbox-connect';
 /** Ionic's accordion group names the open accordion by its value: this one is «advanced». */
 const ADVANCED = 'advanced';
-const SERVER_FIELDS = Object.keys(emptyServers(''));
+/** The refusals of «Connect» about the servers themselves: «Advanced settings» opens to correct them. */
+const ABOUT_THE_SERVERS = new Set(['email_inbox.server_not_found', 'email_inbox.server_not_allowed', 'email_inbox.server_unreachable']);
 
 const props = defineProps<{ isOpen: boolean }>();
 const emit = defineEmits<{ connected: [account: { id: string; address: string }]; close: [] }>();
@@ -94,17 +95,13 @@ async function saveAccess(): Promise<void> {
   emit('close');
 }
 
-function serverRefused(error: ApiError): boolean {
-  return error.code === 'email_inbox.server_not_found' || SERVER_FIELDS.some((field) => error.fields?.[field]);
-}
-
 async function submit(): Promise<void> {
   failure.value = null;
   try {
     await (connected.value ? saveAccess() : tryAccount());
   } catch (error) {
     failure.value = error as ApiError;
-    if (serverRefused(failure.value)) advanced.value = true;
+    if (ABOUT_THE_SERVERS.has(failure.value.code)) advanced.value = true;
   }
 }
 </script>

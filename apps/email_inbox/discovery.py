@@ -11,12 +11,15 @@ checked to have (``mailserver.server_address``), with the name as its host and f
 followed: a place that is not one, or that sends elsewhere, is a place with nothing. The MX hosts only name a provider:
 nothing connects to them.
 
-Microsoft 365 and Outlook.com no longer take a password, and are known by their domains, by their MX records or by the
-servers a configuration names; Google (Gmail and Google Workspace), by its domains, its MX records or its servers (it
-keeps its own copy of what is sent).
+The first configuration that names any server is the one, as in Thunderbird, even if none of its servers takes a
+password: its servers still tell the provider. Microsoft 365 and Outlook.com no longer take a password, and are known by
+their domains or by the servers a configuration names (Mozilla's database has them by the providers of their MX
+records: ``outlook.com`` and ``mx.microsoft``); Google (Gmail and Google Workspace), by its domains or its IMAP server
+(it keeps its own copy of what is sent).
 """
 
 import xml.etree.ElementTree as ET
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from functools import cache, partial
@@ -42,8 +45,7 @@ GREETING_TIMEOUT = 5.0
 MICROSOFT_DOMAINS = frozenset({"outlook.com", "hotmail.com", "live.com"})
 MICROSOFT_SERVERS = ("office365.com", "outlook.com")
 GMAIL_DOMAINS = frozenset({"gmail.com", "googlemail.com"})
-#: Gmail's servers and Google's MX hosts (``smtp.google.com``, ``aspmx.l.google.com``, ``aspmx2.googlemail.com``).
-GOOGLE_SERVERS = ("gmail.com", "google.com", "googlemail.com")
+GMAIL_IMAP = "imap.gmail.com"
 #: The usual names and ports of a domain's servers, the preferred first: SSL/TLS, then STARTTLS.
 USUAL_INCOMING = tuple(
     (name, port, security) for name in ("imap", "mail") for port, security in ((993, Security.SSL), (143, Security.STARTTLS))
@@ -62,6 +64,15 @@ class Found:
     outgoing: Endpoint
 
 
+@dataclass(frozen=True)
+class Lookup:
+    """What looking for an address's servers gave: the ones that take its password, if found, and the hosts that tell
+    its provider (every server the configuration found names, or else the ones found at the usual names)."""
+
+    found: Found | None
+    hosts: tuple[str, ...] = ()
+
+
 def _domain(address: str) -> str:
     return address.rpartition("@")[2].strip().lower().rstrip(".")
 
@@ -70,20 +81,16 @@ def _host(name: str) -> str:
     return name.strip().lower().rstrip(".")
 
 
-def _under(hosts: tuple[str, ...], suffixes: tuple[str, ...]) -> bool:
-    return any(_host(host) == suffix or _host(host).endswith(f".{suffix}") for host in hosts for suffix in suffixes)
-
-
 def is_microsoft(address: str, *hosts: str) -> bool:
-    """Whether ``address`` is a Microsoft 365 or Outlook.com account, by its domain or by any of its ``hosts`` (its
-    servers or its MX hosts)."""
-    return _domain(address) in MICROSOFT_DOMAINS or _under(hosts, MICROSOFT_SERVERS)
+    """Whether ``address`` is a Microsoft 365 or Outlook.com account, by its domain or by any of its servers."""
+    if _domain(address) in MICROSOFT_DOMAINS:
+        return True
+    return any(_host(host) == suffix or _host(host).endswith(f".{suffix}") for host in hosts for suffix in MICROSOFT_SERVERS)
 
 
 def is_gmail(address: str, *hosts: str) -> bool:
-    """Whether the email of ``address`` is at Google (Gmail or Google Workspace), by its domain or by any of its
-    ``hosts`` (its servers or its MX hosts)."""
-    return _domain(address) in GMAIL_DOMAINS or _under(hosts, GOOGLE_SERVERS)
+    """Whether the email of ``address`` is at Google (Gmail or Google Workspace), by its domain or its IMAP server."""
+    return _domain(address) in GMAIL_DOMAINS or any(_host(host) == GMAIL_IMAP for host in hosts)
 
 
 def mail_hosts(address: str) -> tuple[str, ...]:
@@ -132,13 +139,21 @@ def _first(provider: ET.Element, element: str, kind: str, address: str) -> Endpo
     return None
 
 
-def _parsed(document: bytes, address: str) -> Found | None:
+def _named(provider: ET.Element) -> tuple[str, ...]:
+    servers = [*provider.findall("incomingServer"), *provider.findall("outgoingServer")]
+    return tuple(host for server in servers if (host := _host(server.findtext("hostname") or "")))
+
+
+def _provider(document: bytes) -> ET.Element | None:
+    """The provider a configuration describes, if it names any server."""
     try:
         provider = ET.fromstring(document).find("emailProvider")
     except ET.ParseError:
         return None
-    if provider is None:
-        return None
+    return provider if provider is not None and _named(provider) else None
+
+
+def _servers(provider: ET.Element, address: str) -> Found | None:
     incoming = _first(provider, "incomingServer", "imap", address)
     outgoing = _first(provider, "outgoingServer", "smtp", address)
     return Found(incoming, outgoing) if incoming and outgoing else None
@@ -179,20 +194,24 @@ def _usual(address: str) -> Found | None:
     return Found(read, send) if read and send else None
 
 
-def discover(address: str, hosts: tuple[str, ...] = ()) -> Found | None:
-    """The servers of ``address`` from the first place that describes both, in Thunderbird's order, ``hosts`` being
-    its domain's MX hosts (``mail_hosts``); else the usual names that answer; ``None`` if nothing does."""
+def _places(address: str) -> Iterator[tuple[str, dict]]:
+    """Where a configuration is asked for, in Thunderbird's order; the MX records only once the others had none."""
     domain = _domain(address)
-    places = [
-        (f"https://autoconfig.{domain}/mail/config-v1.1.xml", {"emailaddress": address}),
-        (f"https://{domain}/.well-known/autoconfig/mail/config-v1.1.xml", {"emailaddress": address}),
-        (ISPDB.format(domain=domain), {}),
-        *((ISPDB.format(domain=provider), {}) for provider in _providers(domain, hosts)),
-    ]
+    yield f"https://autoconfig.{domain}/mail/config-v1.1.xml", {"emailaddress": address}
+    yield f"https://{domain}/.well-known/autoconfig/mail/config-v1.1.xml", {"emailaddress": address}
+    yield ISPDB.format(domain=domain), {}
+    for provider in _providers(domain, mail_hosts(address)):
+        yield ISPDB.format(domain=provider), {}
+
+
+def discover(address: str) -> Lookup:
+    """The servers of ``address`` from the first configuration found, in Thunderbird's order, or else at the usual names
+    that answer."""
     with httpx.Client(timeout=TIMEOUT, follow_redirects=False) as client:
-        for url, params in places:
+        for url, params in _places(address):
             document = _fetched(client, url, params)
-            found = _parsed(document, address) if document else None
-            if found is not None:
-                return found
-    return _usual(address)
+            provider = _provider(document) if document else None
+            if provider is not None:
+                return Lookup(_servers(provider, address), _named(provider))
+    found = _usual(address)
+    return Lookup(found, (found.incoming.host, found.outgoing.host) if found else ())

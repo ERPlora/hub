@@ -2,7 +2,7 @@
 // Google takes no usual password from another program: the steps to create an app password, in their order, and the
 // button that opens Google's page where it is created (in another tab, or the system browser in the app).
 import { InlineFeedback } from '@erplora/ui/components';
-import { HubIcon, openExternalLink } from '@erplora/ui/shell';
+import { openExternalLink } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 
 import { useT } from '../../../../base/frontend/lib/translate';
@@ -36,10 +36,6 @@ const t = useT();
         data-testid="email-inbox-connect-google-app-passwords"
         @click="openExternalLink(APP_PASSWORDS, $event)"
       >
-        <HubIcon
-          slot="start"
-          name="ion:open-outline"
-        />
         {{ t('email_inbox.connect.google.open') }}
       </ion-button>
     </template>

@@ -159,7 +159,7 @@
         "title": "Google needs an app password",
         "steps": {
           "verification": "Turn on 2-Step Verification in your Google account.",
-          "page": "Open the app passwords page.",
+          "page": "Open the app passwords page signed in with this mailbox's Google account.",
           "create": "Create an app password.",
           "paste": "Paste it here."
         },
