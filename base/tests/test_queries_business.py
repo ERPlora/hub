@@ -194,5 +194,6 @@ def test_its_route(client, make_user, hubs):
     client.force_login(make_user("eva", host=A.key, role="hub_employee"))
     response = client.get("/api/business", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="en")
     assert response.status_code == 200
-    assert (response.json()["name"], response.json()["country_name"]) == ("Peluquería Ana", "Spain")
+    # Eva chose no language of her own: she works in the business's, whatever her browser asks for.
+    assert (response.json()["name"], response.json()["country_name"]) == ("Peluquería Ana", "España")
     assert client.get("/api/business", HTTP_HOST=f"{B.key}.localhost").status_code in (401, 403)

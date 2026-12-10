@@ -480,11 +480,14 @@ HIGHLIGHTS = {
 def test_the_library_titles_its_images_in_the_language_the_person_chose(
     client, make_user, settings, tmp_path, person, business, title
 ):
-    # The language the person chose in «My profile» travels in Django's language cookie, as for every other screen.
+    # The language the person chose in «My profile» rules every screen, over the business's and the browser's cookie.
+    from base.models.profile import Profile
+
     settings.CATALOG_DIR = str(write_library(tmp_path / "img", [*IMAGES, HIGHLIGHTS]))
     speaks(business)
     client.force_login(make_user("ana", host=A.key, role="hub_admin"))
-    client.cookies[settings.LANGUAGE_COOKIE_NAME] = person
+    Profile.objects.create(username="ana", language=person)
+    client.cookies[settings.LANGUAGE_COOKIE_NAME] = business
 
     response = client.get("/api/catalog/images?query=Mechas", HTTP_HOST=ON_A)
 
