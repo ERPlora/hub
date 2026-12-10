@@ -27,6 +27,30 @@ export async function expectTextClearOfLabel(text: Locator, field: Locator, wher
   await expect.poll(() => roomOverLabel(text, field), { message: `${where}: the text and the label under it` }).toBeCloseTo(8.2, 0);
 }
 
+/** The outlined fields of `form` whose raised label has under `least` px of room below what sits right above it (the
+ *  field, text or notice before the field, or before the block the field opens, such as a date), each as
+ *  `<testid>: <room>`; under 0, that thing covers the label. Something beside the field, in a grid's row, is not above it. */
+export async function labelsWithoutRoom(form: Locator, least = 8): Promise<string[]> {
+  return form.locator('.input-fill-outline, .select-fill-outline, .textarea-fill-outline').evaluateAll(
+    (fields, least) =>
+      fields.flatMap((field) => {
+        const label = field.shadowRoot?.querySelector('.label-text') ?? field.querySelector('.label-text');
+        let block: Element = field;
+        while (block.parentElement?.firstElementChild === block && !block.parentElement.matches('form, .ep-form-modal__body')) {
+          block = block.parentElement;
+        }
+        let above = block.previousElementSibling;
+        while (above && above.getBoundingClientRect().height === 0) above = above.previousElementSibling;
+        if (!label || !above) return [];
+        const top = block.getBoundingClientRect().top;
+        if (above.getBoundingClientRect().top >= top) return [];
+        const room = Math.round(label.getBoundingClientRect().top - above.getBoundingClientRect().bottom);
+        return room < least ? [`${field.getAttribute('data-testid') ?? field.tagName}: ${room}`] : [];
+      }),
+    least,
+  );
+}
+
 /** The raised label of `field` is at least as far from `above` as that, or as the label of `next` is from `field`. */
 export async function expectRoomOverLabel(above: Locator, field: Locator, next: Locator | null, where: string): Promise<void> {
   const least = next ? await roomOverLabel(field, next) : 8;
