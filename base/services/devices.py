@@ -93,9 +93,8 @@ def pin_set(ctx: OperationContext, data: PinSetIn) -> dict:
             gettext("That is not your current PIN. Type it right to set a new one."), code="base.pin_current_wrong"
         )
     if any(check_password(data.pin, other.pin_hash) for other, _ in queries.access.pin_people(ctx.scope.key, exclude=username)):
-        raise Conflict(
-            gettext("Another active person already has that PIN: choose a different one."), code="base.pin_taken"
-        )
+        message = gettext("Another active person already has that PIN: choose a different one.")
+        raise Conflict(message, code="base.pin_taken", fields={"pin": message})
     if credential is None:
         credential = Credential(username=username)
     credential.pin_hash, credential.pin_set_at = make_password(data.pin, hasher=PIN_HASHER), timezone.now()

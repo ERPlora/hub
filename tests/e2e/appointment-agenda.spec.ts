@@ -19,7 +19,7 @@ import { aMonday, salonCleanUp } from './appointment-helpers';
 import { cardDeletes, pickCustomer } from './customer-helpers';
 import { dayAsShown, pickDay, pickTime } from './date-time-fields';
 import { expectTextClearOfLabel } from './field-labels';
-import { ownerPage, pick, post, rowAction, VIEWPORTS } from './service-helpers';
+import { capturedAtSizes, ownerPage, pick, post, REVIEW_SIZES, rowAction, VIEWPORTS } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 
 const TAG = 'E2E Apt';
@@ -321,8 +321,16 @@ test('CUSTOMER-F25: a new customer from «New appointment» without leaving the 
     // Name (what was typed) and phone; «Create and assign» leaves her chosen in the appointment.
     await quickAdd.click();
     await expect(search.locator('[data-testid=customer-search-quick-name] input')).toHaveValue(name);
+    // A phone that is not one of its country is refused under it, and the reason goes once it is corrected (hub#3322).
+    const phoneField = search.locator('[data-testid=customer-search-quick-phone]');
+    await phoneField.locator('input').fill('123');
+    await search.locator('[data-testid=customer-search-quick-submit]').click();
+    await expect(phoneField).toHaveClass(/ion-invalid/);
+    await capturedAtSizes(page, 'CUSTOMER-F25-phone-refused', REVIEW_SIZES, () => expect(phoneField).toHaveClass(/ion-invalid/));
     const phone = aPhone();
-    await search.locator('[data-testid=customer-search-quick-phone] input').fill(phone);
+    await phoneField.locator('input').fill(phone);
+    await expect(phoneField).not.toHaveClass(/ion-invalid/);
+    await capturedAtSizes(page, 'CUSTOMER-F25-phone-corrected', REVIEW_SIZES, () => expect(phoneField).not.toHaveClass(/ion-invalid/));
     await search.locator('[data-testid=customer-search-quick-submit]').click();
     await expect(search).toBeHidden();
     await expect(form.locator('[data-testid=customer-search-trigger]')).toHaveText(name);

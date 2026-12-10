@@ -339,8 +339,9 @@ def _holder_of(user_id: UUID, exclude: UUID | None = None) -> Member | None:
 
 
 def _already_linked(name: str) -> Conflict:
+    message = str(USER_ALREADY_LINKED) % {"name": name}
     return Conflict(
-        str(USER_ALREADY_LINKED) % {"name": name}, code="staff.user_already_linked"
+        message, code="staff.user_already_linked", fields={"user_id": message}
     )
 
 

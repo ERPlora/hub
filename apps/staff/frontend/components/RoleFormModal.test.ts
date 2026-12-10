@@ -1,8 +1,8 @@
 // STAFF-F04 «Crear, editar y retirar un rol»: «+» opens «New» (Role name, Description, Color — the old
 // create panel); a row opens «Edit · {name}», which also has Order and Active (off = retired: it is
 // no longer offered in the records, the ones holding it keep it). New sends `staff.role.create`; Edit
-// sends only what changed with `staff.role.update`. A name already taken (409) is said on top; a 422
-// goes under its field; the dialog keeps what was typed.
+// sends only what changed with `staff.role.update`. A name already taken (409) and a 422 go under their field,
+// until that field is corrected; the dialog keeps what was typed.
 import { describe, expect, it } from 'vitest';
 
 import type { RoleOut } from '../operations/roles';
@@ -48,16 +48,20 @@ describe('RoleFormModal: New', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
-  it('a name already taken (409) is said on top; a bad colour (422) under its field', async () => {
+  it('a name already taken (409) is said under the name, and goes as soon as the name is corrected; a bad colour (422) under its field', async () => {
     const s = await setup();
-    s.answer(409, { error: { code: 'staff.role_name_taken', message: 'A role with that name already exists.' } });
+    const taken = 'A role with that name already exists.';
+    s.answer(409, { error: { code: 'staff.role_name_taken', message: taken, fields: { name: taken } } });
     await ionValue(s.field('name'), 'stylist', 'ionInput');
     await click(s.save());
-    expect(s.inDoc('staff-role-form-error')?.textContent).toContain('A role with that name already exists.');
+    expect([s.field('name').errorText, s.inDoc('staff-role-form-error')?.textContent ?? null]).toEqual([taken, null]);
+    s.field('name').dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.field('name'), 'Senior stylist', 'ionInput');
+    expect(s.field('name').errorText || '').toBe('');
     s.answer(422, { error: { code: 'invalid_payload', message: 'Check the fields.', fields: { color: 'Enter a valid value.' } } });
     await click(s.save());
     expect(s.field('color').errorText).toBe('Enter a valid value.');
-    expect(s.field('name').value).toBe('stylist');
+    expect(s.field('name').value).toBe('Senior stylist');
   });
 });
 

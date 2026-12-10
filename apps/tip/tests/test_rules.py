@@ -118,6 +118,7 @@ def test_two_rules_never_share_a_name(roles):
     with pytest.raises(Conflict) as taken:
         create(name="floor POOL", roles=[{"role": "Bar"}])
     assert (taken.value.code, str(taken.value)) == ("tip.rule_name_taken", "There is already a rule with that name.")
+    assert taken.value.fields == {"name": "There is already a rule with that name."}
 
 
 def test_a_rule_changes_its_name_its_split_and_its_roles_or_tip_outs_whole(roles):

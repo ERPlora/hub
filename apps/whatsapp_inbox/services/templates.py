@@ -112,7 +112,8 @@ def create_template(ctx: OperationContext, data: TemplateCreateIn) -> dict:
         return template_out(already)
     _no_template_without_a_number(ctx)
     _header_file(ctx, data)
-    exists = Conflict(str(TEMPLATE_EXISTS % {"name": data.name}), code="whatsapp_inbox.template_exists")
+    message = str(TEMPLATE_EXISTS % {"name": data.name})
+    exists = Conflict(message, code="whatsapp_inbox.template_exists", fields={"name": message})
     if live_templates(ctx.scope).filter(name=data.name, language=data.language).exists():
         raise exists
     row = Template(name=data.name, language=data.language, status=Template.Status.DRAFT)

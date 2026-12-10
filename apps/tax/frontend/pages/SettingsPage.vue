@@ -6,11 +6,11 @@
 // rule of that region, never the national VAT. Live: untouched, the form follows the server; once
 // changed, a new result never overwrites what is being chosen. A failed load says so with «Retry» and shows
 // no region as the business's. Whoever only views taxes reads it, locked, and is told why.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton, IonNote, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { countryLabel, countryName } from '../lib/countries';
@@ -58,7 +58,9 @@ const regions = computed(() =>
     label: REGION_KEYS[code] ? t(`tax.settings.regions.${REGION_KEYS[code]}`) : code,
   })),
 );
-const regionError = computed(() => saveError.value?.fields?.region_code);
+/** The region's reason, and the notice above, go as soon as another region is chosen. */
+const { fieldErrors, showsError } = useFormRefusal(useTemplateRef('settingsForm'), saveError);
+const regionError = computed(() => fieldErrors.value.region_code);
 // Only Spain has territories with taxes of their own: elsewhere the help says there are none (hub#996).
 const regionHelp = computed(() =>
   regions.value.length || !settings.value
@@ -118,6 +120,7 @@ async function save(): Promise<void> {
 
       <form
         v-if="chosen !== undefined"
+        ref="settingsForm"
         class="tax-settings__form"
         data-testid="tax-settings-form"
         novalidate
@@ -132,7 +135,7 @@ async function save(): Promise<void> {
           {{ $t('tax.settings.readOnly') }}
         </InlineFeedback>
         <InlineFeedback
-          v-if="saveError"
+          v-if="saveError && showsError"
           tone="danger"
           data-testid="tax-settings-save-error"
           :heading="$t('tax.settings.saveError')"
@@ -154,6 +157,7 @@ async function save(): Promise<void> {
         <div class="tax-settings__field">
           <ion-select
             data-testid="tax-settings-region"
+            name="region_code"
             :model-value="chosen"
             :label="$t('tax.settings.region')"
             label-placement="floating"

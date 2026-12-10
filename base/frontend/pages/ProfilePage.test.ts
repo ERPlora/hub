@@ -246,6 +246,8 @@ describe('ProfilePage — my PIN', () => {
     expect(wrapper.get('[data-testid="profile-pin-error"]').text()).toBe(
       'That is not your current PIN. Type it right to set a new one.',
     );
+    await type('profile-pin-current', '1111');
+    expect(wrapper.find('[data-testid="profile-pin-error"]').exists()).toBe(false);
   });
 });
 

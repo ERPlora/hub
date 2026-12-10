@@ -379,6 +379,7 @@ class TestChoosingMyPin:
             with_pin(bea, "9071")
         taken = set_pin(client, "9071")
         assert (taken.status_code, code(taken)) == (409, "base.pin_taken")
+        assert list(taken.json()["error"]["fields"]) == ["pin"]
         bruno = make_user("saas:7", host=B)
         with use_hub(hub_a):
             # A person of another business only, with a PIN left in this one's database.

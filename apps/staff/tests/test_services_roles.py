@@ -46,6 +46,7 @@ def test_a_role_name_is_not_repeated():
     with pytest.raises(Conflict) as excinfo:
         run("staff.role.create", RoleIn(name="STYLIST"))
     assert excinfo.value.code == "staff.role_name_taken"
+    assert excinfo.value.fields == {"name": "A role with that name already exists."}
     assert Role.objects.count() == 1 and outbox() == []
 
 
