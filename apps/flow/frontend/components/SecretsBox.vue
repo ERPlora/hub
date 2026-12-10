@@ -30,18 +30,18 @@ const { fieldErrors, sayItAllAgain } = useFormRefusal(useTemplateRef('secretForm
 /** Each try is refused anew, though it says the same as the last one. */
 watch(refusedSecret, sayItAllAgain);
 const shown = computed(() => problem.value || fieldErrors.value.name || fieldErrors.value.value || '');
-const busy = ref(false);
 const loadError = computed(() => (secrets.error.value ? wording(secrets.error.value, t('flow.secrets.loadError')) : ''));
 const rows = computed(() => secrets.data.value?.rows ?? []);
 const available = computed(() => secrets.data.value?.available ?? false);
 
 async function submit(): Promise<void> {
+  // A second tap or Enter while the first is on its way: the button is painted off a render late.
+  if (save.pending.value) return;
   const chosen = name.value.trim();
   const missing = t('flow.secrets.fillBoth');
   problem.value = '';
   refusedSecret.value = judged({ name: chosen ? undefined : missing, value: value.value ? undefined : missing });
   if (refusedSecret.value) return;
-  busy.value = true;
   try {
     await save.run({ name: chosen, value: value.value });
     name.value = '';
@@ -51,8 +51,6 @@ async function submit(): Promise<void> {
     const refused = failure as ApiError;
     if (refused.fields?.name) refusedSecret.value = judged({ name: t('flow.secrets.badName') });
     else problem.value = wording(refused, t('flow.errors.action'));
-  } finally {
-    busy.value = false;
   }
 }
 
@@ -168,10 +166,16 @@ async function forget(secret: string): Promise<void> {
         />
         <IonButton
           size="small"
-          :disabled="busy"
+          :disabled="save.pending.value"
           :data-testid="`${testid}-save`"
           @click="submit"
         >
+          <IonSpinner
+            v-if="save.pending.value"
+            slot="start"
+            name="crescent"
+            aria-hidden="true"
+          />
           {{ $t('flow.secrets.save') }}
         </IonButton>
       </div>

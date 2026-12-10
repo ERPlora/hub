@@ -105,7 +105,8 @@ async function onFile(event: Event): Promise<void> {
 }
 
 async function load(apps: string[]): Promise<void> {
-  if (step.value.kind !== 'review') return;
+  // A second tap while the first load is on its way: the button is painted off a render late.
+  if (step.value.kind !== 'review' || importer.pending.value) return;
   importError.value = '';
   try {
     const done = await importer.run({ ...step.value.source, apps });
@@ -119,6 +120,7 @@ async function load(apps: string[]): Promise<void> {
 }
 
 async function retry(of: ImportRow): Promise<void> {
+  if (importer.pending.value) return;
   retryError.value = '';
   try {
     const done = await importer.run({ retry_of: of.id });

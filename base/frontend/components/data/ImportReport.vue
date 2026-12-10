@@ -4,7 +4,7 @@
 // missing» is offered only when the server says it can; what waits for an app being set up comes in by itself, so
 // there is nothing to press for it.
 import { InlineFeedback, StatusPill } from '@erplora/ui/components';
-import { IonButton } from '@ionic/vue';
+import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -186,6 +186,12 @@ function counts(dataset: DatasetLoad): string {
         :disabled="!load.retry || retrying"
         @click="emit('retry')"
       >
+        <ion-spinner
+          v-if="retrying"
+          slot="start"
+          name="crescent"
+          aria-hidden="true"
+        />
         {{ retrying ? t('base.data.report.retrying') : t('base.data.report.retry') }}
       </ion-button>
       <ion-button

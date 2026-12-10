@@ -168,7 +168,9 @@ describe('ImportReport', () => {
     const button = m.wrapper.get('[data-testid="report-retry"]');
     expect(button.text()).toBe('Retrying…');
     expect((button.element as HTMLElement & { disabled?: boolean }).disabled).toBe(true);
+    expect(button.find('ion-spinner[slot="start"]').exists()).toBe(true);
     await m.wrapper.setProps({ retrying: false, retryError: 'The catalogue is gone.' });
+    expect(m.wrapper.get('[data-testid="report-retry"]').find('ion-spinner').exists()).toBe(false);
     expect(m.wrapper.get('[data-testid="report-retry-error"]').text()).toContain('The retry failed: The catalogue is gone.');
   });
 

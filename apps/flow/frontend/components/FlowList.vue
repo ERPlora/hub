@@ -84,6 +84,8 @@ const selected = ref<string[]>([]);
 const error = shallowRef<ApiError | null>(null);
 const switching = useCommand('flow.flow.set_enabled');
 const duplicating = useCommand('flow.flow.duplicate');
+/** The automation being copied: its button waits with a spinner, and a second tap on any copy is ignored. */
+const copying = ref('');
 const deleting = useCommand('flow.flow.delete');
 
 async function attempt(work: () => Promise<void>): Promise<void> {
@@ -116,10 +118,13 @@ async function bulk(enabled: boolean): Promise<void> {
 async function onAction({ actionId, row }: { actionId: string; row: FlowOut }): Promise<void> {
   const t = phrasing.value.t;
   if (actionId === 'duplicate') {
+    if (copying.value) return;
+    copying.value = row.id;
     await attempt(async () => {
       await duplicating.run({ id: row.id });
       toastSuccess(t('flow.list.copied'));
     });
+    copying.value = '';
     return;
   }
   const yes = await confirm({
@@ -169,7 +174,7 @@ const columns = computed<DataTableColumn<FlowOut>[]>(() => [
 ]);
 
 const actions = computed<DataTableAction<FlowOut>[]>(() => [
-  { id: 'duplicate', label: phrasing.value.t('flow.list.duplicate'), icon: 'ion:copy-outline' },
+  { id: 'duplicate', label: phrasing.value.t('flow.list.duplicate'), icon: 'ion:copy-outline', loading: (row) => row.id === copying.value },
   { id: 'delete', label: phrasing.value.t('flow.list.delete'), icon: 'ion:trash-outline', color: 'danger' },
 ]);
 
