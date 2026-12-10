@@ -84,6 +84,74 @@ describe('useTillLayout', () => {
     expect(phone.value).toBe(true);
   });
 
+  describe('with the on-screen keyboard up', () => {
+    function focusField(html = '<input inputmode="decimal">') {
+      const holder = document.createElement('div');
+      holder.innerHTML = html;
+      document.body.append(holder);
+      const field = holder.firstElementChild as HTMLElement;
+      field.focus();
+      return field;
+    }
+
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    it('a window lowered under a text field, its width the same, keeps the till in two columns', async () => {
+      const { media } = stubWindow(false);
+      const { phone } = await setup();
+      focusField();
+      media.cross(true);
+      expect(phone.value).toBe(false);
+      window.dispatchEvent(new Event('resize'));
+      expect(phone.value).toBe(false);
+      media.cross(false);
+      expect(phone.value).toBe(false);
+    });
+
+    /** Whether the till goes over to a phone's layout when the window is lowered with `html` in focus. */
+    async function loweredWith(html: string) {
+      vi.unstubAllGlobals();
+      const { media } = stubWindow(false);
+      const { phone } = await setup();
+      focusField(html);
+      media.cross(true);
+      document.body.innerHTML = '';
+      return phone.value;
+    }
+
+    it('every field the keyboard comes up for keeps the till in two columns', async () => {
+      const fields = [
+        '<textarea></textarea>',
+        '<div contenteditable="true" tabindex="0"></div>',
+        '<input>',
+        ...['text', 'search', 'email', 'tel', 'url', 'number', 'password'].map((type) => `<input type="${type}">`),
+      ];
+      for (const html of fields) expect(await loweredWith(html), html).toBe(false);
+    });
+
+    it('a window lowered with anything else in focus is laid out as on a phone: no keyboard comes up for it', async () => {
+      const others = [
+        '<button type="button">+</button>',
+        '<input type="checkbox">',
+        '<input type="date">',
+        '<div contenteditable="false" tabindex="0"></div>',
+      ];
+      for (const html of others) expect(await loweredWith(html), html).toBe(true);
+    });
+
+    it('turned while typing (the window changes width), the till follows the window', async () => {
+      const { media } = stubWindow(false);
+      const { phone } = await setup();
+      focusField();
+      media.cross(true);
+      vi.stubGlobal('innerWidth', window.innerWidth - 300);
+      window.dispatchEvent(new Event('resize'));
+      expect(phone.value).toBe(true);
+    });
+  });
+
   it('a till narrower than 700px is laid out as on a phone; from 700px up, in two columns', async () => {
     stubWindow(false);
     const till = stubResizeObserver();
@@ -124,13 +192,19 @@ describe('useTillLayout', () => {
   it('gone from the screen, it stops following the window and lets go of the till', async () => {
     const { media } = stubWindow(false);
     const till = stubResizeObserver();
+    const added = vi.spyOn(window, 'addEventListener');
+    const removed = vi.spyOn(window, 'removeEventListener');
     const { wrapper } = await setup();
     expect(media.listening).toBe(1);
     expect(till.observed()).toHaveLength(1);
+    const onResize = added.mock.calls.find(([type]) => type === 'resize')?.[1];
+    expect(onResize).toBeTypeOf('function');
     wrapper.unmount();
     wrappers.splice(0);
     expect(media.listening).toBe(0);
     expect(till.observed()).toEqual([]);
+    expect(removed).toHaveBeenCalledWith('resize', onResize);
+    vi.restoreAllMocks();
   });
 
   it('a browser without media queries nor resize readings keeps the till in two columns', async () => {
