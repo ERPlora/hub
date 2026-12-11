@@ -113,17 +113,18 @@ export async function expectTakes(button: Locator, takes: boolean): Promise<void
   else await expect(native).toHaveAttribute('aria-disabled', 'true');
 }
 
-/** A tile of the till's grid, a child of it: `PosItemTile.vue`, an Ionic button for products, services and menus alike. */
-export const TILL_TILE = ':scope > ion-button.pos-tile';
+/** A tile of the till's grid, `PosItemTile.vue`, for products, services and menus alike: in wrappers inside the grid,
+ *  where what another chip shows stays, hidden. */
+export const TILL_TILE = 'ion-button.pos-tile';
 
-/** The till's grid on screen. «Services» keeps its own grid in the page, hidden while a category of articles is chosen. */
+/** The till's grid on screen. */
 export const tillGrid = (page: Page): Locator => shown(page).locator('.pos-grid').filter({ visible: true });
 
-/** That one grid of the till is on screen and its first tile is `testid`'s (COMBO-F07, SALE-F12: the menus go first). */
+/** That one grid of the till is on screen and its first tile on screen is `testid`'s (COMBO-F07, SALE-F12). */
 export async function expectFirstTile(page: Page, testid: string | RegExp): Promise<void> {
   const grid = tillGrid(page);
   await expect(grid, 'one grid of the till on screen').toHaveCount(1);
-  await expect(grid.locator(TILL_TILE).first()).toHaveAttribute('data-testid', testid);
+  await expect(grid.locator(TILL_TILE).filter({ visible: true }).first()).toHaveAttribute('data-testid', testid);
 }
 
 /**
