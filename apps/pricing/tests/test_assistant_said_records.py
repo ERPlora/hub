@@ -145,6 +145,14 @@ def test_what_is_said_by_words_is_shown_as_what_the_write_finds(shop):
             assert {name: said.get(name) for name in expected} == expected, (write, arguments, language)
 
 
+def test_a_price_removed_from_a_quantity_is_read_with_that_quantity():
+    """«Wholesale» prices the shampoo only from 10: the card of removing that price names its list and its product,
+    read with the quantity said, as the removal finds it."""
+    make_item(make_list("MAYOR", "Wholesale"), make_product("Shampoo", "SH-1"), price=1000, min_quantity="10")
+    said = shown("pricing.price_item.remove", {"price_list": "whole", "product": "sham", "min_quantity": "10"}, "es")
+    assert (said["price_list"], said["product"]) == ("Wholesale", "Shampoo")
+
+
 @pytest.mark.parametrize(("write", "arguments", "code"), SEVERAL, ids=[f"{w}-{c}" for w, _, c in SEVERAL])
 def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(shop, write, arguments, code):
     make_list("SUM-A", "Summer prices")
