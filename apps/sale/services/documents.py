@@ -6,7 +6,7 @@ from django.db import DatabaseError
 from django.utils import translation
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, OperationError
-from live.operations import AI, operation
+from live.operations import operation
 
 from apps.sale.models.sales import FiscalStatus, Sale
 from apps.sale.models.settings import Settings
@@ -136,14 +136,15 @@ def _issue_waiting_document(ctx: OperationContext, sale: Sale, *, strict: bool =
     permission="sale.take_payment",
     input=SaleRefIn,
     output=SaleOut,
-    ai=AI(
-        description="Issue now the fiscal documents of a sale (by its id or number) that wait because Invoicing could "
+    ai={
+        "description": "Issue now the fiscal documents of a sale (by its id or number) that wait because Invoicing could "
         "not issue them in the charge, the void or a refund (no issuer yet, no permission…): its ticket or invoice, "
         "the rectifying invoice of its void and those of its refunds. If no number was given, find the sale with "
         "sale.sale.list; do not charge it again and never ask for its internal id. A refusal says why and changes "
         "nothing; with nothing waiting, nothing happens.",
-        risk="high",
-        asks={
+        "risk": "high",
+        "check": "sale.sale.get",
+        "asks": {
             "en": (
                 "issue the invoice that got stuck for sale 12",
                 "issue the fiscal document that is still pending for that ticket",
@@ -153,7 +154,7 @@ def _issue_waiting_document(ctx: OperationContext, sale: Sale, *, strict: bool =
                 "saca el tique fiscal que se quedó colgado",
             ),
         },
-    ),
+    },
 )
 def issue_documents(ctx: OperationContext, data: SaleRefIn) -> dict:
     """«Issue now» (the relay gives up after its last attempt): every document of the sale that waits, in
