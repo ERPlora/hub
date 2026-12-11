@@ -59,7 +59,7 @@ test('an Outlook.com mailbox signs in with Microsoft, is read and answered, and 
   await expect(connect.locator('[data-testid=email-inbox-connect-password]')).toHaveCount(0);
   await expect(connect.locator('[data-testid=email-inbox-microsoft-sign-in]')).toHaveText('Iniciar sesión con Microsoft');
   await capturedAtSizes(page, 'email-inbox-microsoft-personal', FLOW_VIEWPORTS, () =>
-    expect(connect.locator('[data-testid=email-inbox-microsoft]')).toContainText('cuenta personal de Microsoft'),
+    expect(connect.locator('[data-testid=email-inbox-microsoft]')).toHaveText('Iniciar sesión con Microsoft'),
   );
 
   const release = await holdTheReturn(page);
