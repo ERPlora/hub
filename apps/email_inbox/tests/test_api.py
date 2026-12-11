@@ -17,6 +17,8 @@ ROUTES = {
     ("POST", "/email_inbox/accounts/discover", "email_inbox.account.discover"),
     ("POST", "/email_inbox/accounts/connect", "email_inbox.account.connect"),
     ("POST", "/email_inbox/accounts/update", "email_inbox.account.update"),
+    ("POST", "/email_inbox/accounts/microsoft/sign-in", "email_inbox.account.microsoft_sign_in"),
+    ("POST", "/email_inbox/accounts/microsoft/connect", "email_inbox.account.microsoft_connect"),
     ("POST", "/email_inbox/accounts/access", "email_inbox.account.set_access"),
     ("POST", "/email_inbox/accounts/disconnect", "email_inbox.account.disconnect"),
     ("POST", "/email_inbox/accounts/refresh", "email_inbox.account.refresh"),

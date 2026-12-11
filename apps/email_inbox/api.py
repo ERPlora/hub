@@ -28,6 +28,7 @@ from apps.email_inbox.schemas.conversations import (
     SetStatusIn,
 )
 from apps.email_inbox.schemas.messages import MessageListIn
+from apps.email_inbox.schemas.microsoft import MicrosoftConnectIn, MicrosoftSignInIn
 from apps.email_inbox.schemas.notes import NoteAddIn, NoteListIn, NoteRefIn
 from apps.email_inbox.schemas.sending import MAX_SEND_BODY, RetryIn, SendIn
 from base.request_body import accept_body_up_to
@@ -57,6 +58,16 @@ async def account_connect(request, data: EmailAccountConnectIn):
 @bind(router, "email_inbox.account.update", "/email_inbox/accounts/update")
 async def account_update(request, data: EmailAccountUpdateIn):
     return await run_operation(request, services.accounts.update, data)
+
+
+@bind(router, "email_inbox.account.microsoft_sign_in", "/email_inbox/accounts/microsoft/sign-in")
+async def account_microsoft_sign_in(request, data: MicrosoftSignInIn):
+    return await run_operation(request, services.microsoft.microsoft_sign_in, data)
+
+
+@bind(router, "email_inbox.account.microsoft_connect", "/email_inbox/accounts/microsoft/connect")
+async def account_microsoft_connect(request, data: MicrosoftConnectIn):
+    return await run_operation(request, services.microsoft.microsoft_connect, data)
 
 
 @bind(router, "email_inbox.account.set_access", "/email_inbox/accounts/access")

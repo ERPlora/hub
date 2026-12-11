@@ -1,5 +1,6 @@
-"""ERPlora's application at Microsoft: the access tokens with which a Microsoft mailbox is read and sent from through
-Graph (``graph``), and what Microsoft's refusals mean for its account.
+"""ERPlora's application at Microsoft: the sign-in (OAuth's authorization code with PKCE, as msal runs it for a web
+app), the access tokens with which a mailbox is read and sent from through Graph (``graph``), and what Microsoft's
+refusals mean for its account.
 
 The grant a sign-in leaves is msal's token cache, serialized: its refresh token and the access token it last gave.
 ``token`` gives the access token while it lasts and renews it with the refresh token when it runs out (or when Graph
@@ -16,6 +17,11 @@ treats a mail server's:
 """
 
 import logging
+import re
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from urllib.parse import urlencode
 
 import httpx
 import msal
@@ -29,6 +35,16 @@ logger = logging.getLogger(__name__)
 #: What a renewed access token asks for. It carries every permission the account's grant has, the shared mailboxes'
 #: included: these two are the ones every grant has.
 SCOPES = ("https://graph.microsoft.com/Mail.ReadWrite", "https://graph.microsoft.com/Mail.Send")
+#: What a work account's sign-in asks for besides: the shared mailboxes its person may open. msal adds ``openid``,
+#: ``profile`` and ``offline_access`` to every sign-in.
+SHARED_SCOPES = ("https://graph.microsoft.com/Mail.ReadWrite.Shared", "https://graph.microsoft.com/Mail.Send.Shared")
+#: The tenant of every personal account of Microsoft (Outlook.com, Hotmail, Live).
+PERSONAL_TENANT = "9188040d-6c67-4c5b-b112-36a304b66dad"
+WORK, PERSONAL = "work", "personal"
+#: Why Microsoft gave no grant: permission not given, an administrator's approval needed, the sign-in expired.
+DENIED, ADMIN_APPROVAL, EXPIRED = "denied", "admin_approval", "expired"
+_ADMIN_APPROVAL = re.compile(r"\bAADSTS(65001|90094|90099|650056)\b")
+_MICROSOFT_BUSY = frozenset({"temporarily_unavailable", "server_error"})
 #: Seconds Microsoft has to answer, as the mail servers have.
 TIMEOUT = 30
 #: msal's cache of Microsoft's answers that do not change: its sign-in addresses are read once per process.
@@ -46,17 +62,123 @@ class ApplicationRefused(mailserver.MailServerError):
         super().__init__(str(NOT_SET_UP))
 
 
+class SignInRefused(mailserver.MailServerError):
+    """Microsoft gave no grant: ``reason`` is ``DENIED``, ``ADMIN_APPROVAL`` or ``EXPIRED``; the message, its words."""
+
+    def __init__(self, reason: str, said: str = "") -> None:
+        super().__init__(said)
+        self.reason = reason
+
+
+@dataclass(frozen=True)
+class Grant:
+    """What a sign-in left: the grant (msal's token cache, serialized), who signed in and whether with a personal
+    account."""
+
+    cache: str = field(repr=False)
+    signed_in_as: str
+    personal: bool
+
+
 def configured() -> bool:
     """Whether this Hub has ERPlora's application at Microsoft."""
     return bool(settings.MICROSOFT_CLIENT_ID and settings.MICROSOFT_CLIENT_SECRET)
 
 
-def token(grant: str, *, force: bool = False) -> tuple[str, str | None]:
-    """An access token for Graph from ``grant``, renewed when it runs out or ``force`` asks; and the grant renewed,
-    when Microsoft renewed it (else ``None``)."""
+def _require_application() -> None:
     if not configured():
         logger.error("The Microsoft application is not set up: MICROSOFT_CLIENT_ID or MICROSOFT_CLIENT_SECRET is empty.")
         raise ApplicationRefused()
+
+
+def _application(client: httpx.Client, cache: msal.SerializableTokenCache | None = None):
+    return msal.ConfidentialClientApplication(
+        settings.MICROSOFT_CLIENT_ID,
+        client_credential=settings.MICROSOFT_CLIENT_SECRET,
+        authority=settings.MICROSOFT_AUTHORITY,
+        token_cache=cache,
+        http_client=client,
+        http_cache=HTTP_CACHE,
+        instance_discovery=False,
+    )
+
+
+def _first_line(text: str) -> str:
+    return next(iter(text.splitlines()), "")
+
+
+@contextmanager
+def _asking() -> Iterator[httpx.Client]:
+    """A connection to Microsoft: silent, failing (a 5xx) or answering what OAuth does not answer (no JSON, no sign-in
+    addresses), it is a server that does not answer."""
+    try:
+        with httpx.Client(timeout=TIMEOUT) as client:
+            yield client
+    except httpx.HTTPError as error:
+        raise mailserver.Unreachable(str(error) or type(error).__name__) from error
+    except (msal.exceptions.MsalServiceError, ValueError) as error:
+        raise mailserver.Unreachable(str(error)) from error
+
+
+def begin(redirect_uri: str, state: str, kind: str, login_hint: str) -> dict:
+    """The flow of a sign-in of a ``kind`` account (``WORK`` or ``PERSONAL``) that returns to ``redirect_uri`` with
+    ``state``: ``auth_uri``, Microsoft's page, where whoever signs in chooses their account (``login_hint`` already
+    written, if any); the rest is kept for ``redeem``, never shown."""
+    _require_application()
+    scopes = [*SCOPES, *SHARED_SCOPES] if kind == WORK else list(SCOPES)
+    with _asking() as client:
+        return _application(client).initiate_auth_code_flow(
+            scopes, redirect_uri=redirect_uri, state=state, prompt="select_account", login_hint=login_hint or None
+        )
+
+
+def redeem(flow: dict, returned: dict) -> Grant:
+    """The grant of the sign-in ``flow`` from what Microsoft's page ``returned`` (its code, or its refusal, and the
+    flow's state)."""
+    _require_application()
+    if not flow.get("state") or returned.get("state") != flow["state"]:
+        raise SignInRefused(EXPIRED)
+    if not returned.get("code") and not returned.get("error"):
+        raise SignInRefused(EXPIRED)
+    cache = msal.SerializableTokenCache()
+    with _asking() as client:
+        result = _application(client, cache).acquire_token_by_auth_code_flow(flow, returned)
+    if "access_token" not in result:
+        raise _sign_in_refusal(result)
+    claims = result.get("id_token_claims") or {}
+    return Grant(cache.serialize(), claims.get("preferred_username", ""), claims.get("tid") == PERSONAL_TENANT)
+
+
+def _sign_in_refusal(result: dict) -> mailserver.MailServerError:
+    error = result.get("error") or ""
+    said = _first_line(result.get("error_description") or error)
+    if _ADMIN_APPROVAL.search(result.get("error_description") or ""):
+        return SignInRefused(ADMIN_APPROVAL, said)
+    if error == "access_denied":
+        return SignInRefused(DENIED, said)
+    if error == "invalid_grant":
+        return SignInRefused(EXPIRED, said)
+    if error in _MICROSOFT_BUSY or not said:
+        return mailserver.Unreachable(said)
+    if error in _APPLICATION_REFUSED:
+        logger.error("Microsoft refused ERPlora's application (%s): %s", error, said)
+        return ApplicationRefused()
+    return mailserver.Refused(said)
+
+
+def admin_consent_url(redirect_uri: str) -> str:
+    """Microsoft's page where an administrator approves, for their whole organization, what a work account's sign-in
+    asks for; it comes back to ``redirect_uri``."""
+    origin = settings.MICROSOFT_AUTHORITY.rstrip("/").rsplit("/", 1)[0]
+    scopes = " ".join([*SCOPES, *SHARED_SCOPES, "openid", "profile", "offline_access"])
+    query = urlencode({"client_id": settings.MICROSOFT_CLIENT_ID, "scope": scopes, "redirect_uri": redirect_uri})
+    return f"{origin}/organizations/v2.0/adminconsent?{query}"
+
+
+def token(grant: str, *, force: bool = False) -> tuple[str, str | None]:
+    """An access token for Graph from ``grant``, renewed when it runs out or ``force`` asks; and the grant renewed,
+    when Microsoft renewed it (else ``None``)."""
+    _require_application()
     cache = msal.SerializableTokenCache()
     try:
         cache.deserialize(grant)
@@ -72,31 +194,17 @@ def token(grant: str, *, force: bool = False) -> tuple[str, str | None]:
 
 def _acquired(cache: msal.SerializableTokenCache, force: bool) -> dict | None:
     """What msal answers for the account of ``cache``; ``None`` when it has none to renew."""
-    try:
-        with httpx.Client(timeout=TIMEOUT) as client:
-            application = msal.ConfidentialClientApplication(
-                settings.MICROSOFT_CLIENT_ID,
-                client_credential=settings.MICROSOFT_CLIENT_SECRET,
-                authority=settings.MICROSOFT_AUTHORITY,
-                token_cache=cache,
-                http_client=client,
-                http_cache=HTTP_CACHE,
-                instance_discovery=False,
-            )
-            accounts = application.get_accounts()
-            if not accounts:
-                return None
-            return application.acquire_token_silent_with_error(list(SCOPES), accounts[0], force_refresh=force)
-    except httpx.HTTPError as error:
-        raise mailserver.Unreachable(str(error) or type(error).__name__) from error
-    except (msal.exceptions.MsalServiceError, ValueError) as error:
-        # Microsoft failed (a 5xx), or what it answered is not what OAuth answers (no JSON, no sign-in addresses).
-        raise mailserver.Unreachable(str(error)) from error
+    with _asking() as client:
+        application = _application(client, cache)
+        accounts = application.get_accounts()
+        if not accounts:
+            return None
+        return application.acquire_token_silent_with_error(list(SCOPES), accounts[0], force_refresh=force)
 
 
 def _refusal(result: dict) -> mailserver.MailServerError:
     error = result.get("error") or ""
-    said = next(iter((result.get("error_description") or error).splitlines()), "")
+    said = _first_line(result.get("error_description") or error)
     if error in _GRANT_REFUSED:
         return mailserver.PasswordRejected(said)
     if error in _APPLICATION_REFUSED:

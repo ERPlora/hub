@@ -27,6 +27,7 @@ from base.internal_platform import (
 from base.internal_support import support_message
 from base.internal_whatsapp import whatsapp_channel, whatsapp_inbound, whatsapp_status
 from base.media import media
+from base.microsoft_return import microsoft_callback
 from base.public_door import call, open_page
 from base.public_notices import notify
 from base.spa import spa, spa_route
@@ -62,6 +63,7 @@ urlpatterns = [
     path("auth/pin", auth_pin, name="auth-pin"),
     path("auth/badge", auth_badge, name="auth-badge"),
     path("auth/entry", auth_entry, name="auth-entry"),
+    path("auth/microsoft/callback", microsoft_callback, name="auth-microsoft-callback"),
     path("internal/demos", demos, name="internal-demos"),
     path("internal/demos/<str:slug>/codes", demo_codes, name="internal-demo-codes"),
     path("internal/hubs/<uuid:hub_id>", hub, name="internal-hub"),

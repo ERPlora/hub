@@ -877,7 +877,10 @@ CI=1 pnpm e2e tests/e2e/whatsapp-inbox.spec.ts
 
 Las specs de la bandeja y las del chat hablan con los servidores de correo de mentira de la propia app
 (`apps/email_inbox/tests/fake_mail.py`: IMAP y SMTP en `127.0.0.1`, con su propia autoridad de certificados), nunca con
-una cuenta de verdad. El Hub solo conecta a una dirección pública de internet, así que el de la pila arranca con dos
+una cuenta de verdad. Con `--microsoft-port` sirven también un Microsoft de mentira
+(`apps/email_inbox/tests/fake_microsoft_server.py`: su inicio de sesión y su Graph, con el mismo certificado), al que
+el Hub de `config.settings_e2e` llama en lugar de Microsoft; `email-inbox-microsoft.spec.ts` le dice quién entra en su
+página, le deja correos y le retira los permisos. El Hub solo conecta a una dirección pública de internet, así que el de la pila arranca con dos
 cosas más:
 
 - `DJANGO_SETTINGS_MODULE=config.settings_e2e`, que deja pasar la dirección de esta máquina
@@ -892,17 +895,18 @@ comparte terminal con el SaaS: un `SSL_CERT_FILE` que aún no existe tumba todas
 
 ```bash
 # 1. Los servidores de mentira, desde <hub-wt>, antes de las specs (escriben `ready` cuando escuchan):
-uv run python -m apps.email_inbox.tests.fake_mail --imap-port 1993 --smtp-port 1465 --state-dir /tmp/fake-mail \
-  --user citas@salon.example:secreto --user info@salon.example:secreto
+uv run python -m apps.email_inbox.tests.fake_mail --imap-port 1993 --smtp-port 1465 --microsoft-port 1444 \
+  --state-dir /tmp/fake-mail --user citas@salon.example:secreto --user info@salon.example:secreto
 # 2. En la terminal del Hub y de las specs (el paso 3 de «Varias ejecuciones a la vez»), antes del runserver:
 export DJANGO_SETTINGS_MODULE=config.settings_e2e SSL_CERT_FILE=/tmp/fake-mail/ca-bundle.pem
 uv run python manage.py runserver 127.0.0.1:8030
-# 3. Las specs (E2E_FAKE_MAIL_DIR, E2E_FAKE_IMAP_PORT y E2E_FAKE_SMTP_PORT si no son los de arriba):
+# 3. Las specs (E2E_FAKE_MAIL_DIR, E2E_FAKE_IMAP_PORT, E2E_FAKE_SMTP_PORT y E2E_FAKE_MICROSOFT_PORT, este también en
+#    la terminal del Hub, si no son los de arriba):
 CI=1 pnpm e2e tests/e2e/email-inbox-accounts.spec.ts
 ```
 
 La pila de la pasada (`scripts/nightly_e2e.py`, arriba) hace estos tres pasos sola, con los servidores en los puertos +3 y
-+4 de su Hub y su carpeta dentro del worktree de la pasada.
++4 de su Hub, el Microsoft de mentira en el +7 y su carpeta dentro del worktree de la pasada.
 
 ## La QA maestra (`base-qa-master.spec.ts`)
 

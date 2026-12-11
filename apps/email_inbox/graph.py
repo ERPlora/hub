@@ -13,7 +13,8 @@ its Message-ID: taken out if it is still a draft, or nothing sent again if it le
 An access token Graph no longer takes is renewed once (``microsoft.token``), and a grant Microsoft renews goes to
 ``keep`` at once. What Graph refuses is ``mailserver``'s error, with Microsoft's words: a grant refused,
 ``PasswordRejected``; Graph busy or silent (408, 429, 5xx, no answer, an answer that cannot be read), ``Unreachable``;
-anything else, ``Refused``; a link of a reading Microsoft no longer has, ``SyncGone``. Only a ``patient`` mailbox, the
+the mailbox refused to whoever signed in, ``NoAccess``; anything else, ``Refused``; a link of a reading Microsoft no
+longer has, ``SyncGone``. Only a ``patient`` mailbox, the
 background reading's, waits for a short wait Graph asks for and asks again, and only what reads: a request that writes
 may have been done, and what a person waits for does not wait.
 """
@@ -52,6 +53,11 @@ _IMMUTABLE = 'IdType="ImmutableId"'
 
 class SyncGone(Refused):
     """Microsoft no longer has the link where the reading of a folder was left: it starts again."""
+
+
+class NoAccess(Refused):
+    """Graph refused the mailbox to whoever signed in: they have no access to it (a shared mailbox without full
+    access), or there is none of that address. A mailbox without Microsoft's email is not this one: Microsoft says so."""
 
 
 @dataclass(frozen=True)
@@ -275,6 +281,8 @@ def _failure(response: httpx.Response) -> MailServerError:
         return SyncGone(said)
     if status == 401:
         return PasswordRejected(said)
+    if status in (403, 404) and code != "MailboxNotEnabledForRESTAPI":
+        return NoAccess(said)
     if status in (408, 429) or status >= 500:
         return Unreachable(said)
     return Refused(said)

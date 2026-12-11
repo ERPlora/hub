@@ -88,6 +88,8 @@ def test_an_email_microsoft_refuses_fails_with_its_reason(fake_microsoft, reply)
 
     assert (message.status, message.error_code, message.error_message) == ("failed", "email_inbox.refused", said)
     assert len(events(names.MESSAGE_FAILED)) == 1
+    # A mailbox refused to whoever signed in fails that email for good, and the account goes on sending.
+    assert message.account.status == "connected"
 
 
 def test_microsoft_silent_tries_the_same_email_again(fake_microsoft, reply):
