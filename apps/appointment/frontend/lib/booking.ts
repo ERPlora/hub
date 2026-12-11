@@ -1,6 +1,8 @@
 // What the booking panel sends to the server, and where the server's refusals go back in it.
+import type { FormModalError } from '@erplora/ui/components';
 import type { ApiError } from '@erplora/ui/sdk';
 
+import { refusalWithFields } from '../../../../base/frontend/lib/refusal-fields';
 import type { AppointmentOut } from '../operations/appointments';
 import type { AppointmentCreateIn } from '../operations/booking';
 import type { UpdateIn } from '../operations/changes';
@@ -70,8 +72,8 @@ export function seriesChange(booked: AppointmentOut, chosen: Chosen): RecurringU
 const FIELD_OF: Record<string, string> = { duration_minutes: 'minutes', staff_id: 'staff', customer_id: 'customer' };
 
 /** The refusal with each reason under the panel's own field (`services.0` under the services). */
-export function refusedFields(error: ApiError | null): ApiError | null {
+export function refusedFields(error: ApiError | null): FormModalError | null {
   if (!error?.fields) return error;
   const fields = Object.fromEntries(Object.entries(error.fields).map(([key, message]) => [FIELD_OF[key] ?? key.split('.')[0], message]));
-  return { ...error, fields } as ApiError;
+  return refusalWithFields(error, fields);
 }

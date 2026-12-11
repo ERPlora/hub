@@ -6,6 +6,7 @@ Every test with the database runs as production does: inside business A's own da
 """
 
 import base64
+import csv
 import datetime as dt
 import io
 
@@ -17,8 +18,9 @@ from live.operations import get
 
 from PIL import Image
 
-from apps.reports import exporting
+from apps.reports import exporting, sources
 from apps.reports.models import Report
+from apps.reports.schemas import SourceIn
 from apps.sale.tests.conftest import make_user
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, factory_data, in_business_a
 
@@ -38,6 +40,25 @@ def run(name: str, data: dict, ctx: OperationContext | None = None):
     """The operation ``name`` run with ``data`` as its input takes it, by default as an administrator of business A."""
     op = get(name)
     return op(ctx or ctx_for(), op.input.model_validate(data))
+
+
+#: A report of all time: no period sets the dates of a source.
+WHOLE_TIME = (None, None)
+
+
+def ctx_with(*permissions: str) -> OperationContext:
+    """Somebody of business A with exactly ``permissions``."""
+    return OperationContext(scope=A, actor="tester", permissions=frozenset(permissions), language="en")
+
+
+def read(key: str, ctx: OperationContext | None = None, period=WHOLE_TIME, **params) -> sources.SourceData:
+    """The source ``key`` read with ``params``, by default as an administrator of business A and for all time."""
+    return sources.read(ctx or ctx_for("hub_admin"), SourceIn(key=key, params=params), period)
+
+
+def table(data: sources.SourceData) -> list[dict]:
+    """The rows of a source's CSV, by their columns."""
+    return list(csv.DictReader(io.StringIO(data.content)))
 
 
 def outbox() -> list[str]:
