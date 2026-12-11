@@ -83,7 +83,7 @@ for (const size of [
       await untilStill(page);
       expect(await titleCut(dialog.locator('.ep-form-modal__title')), 'the question is cut').toBe(false);
       const clear = await dialog.evaluate((element) => {
-        const text = element.querySelector('.ep-form-modal__title-text')!.getBoundingClientRect();
+        const text = element.querySelector('.ep-form-modal__title > span')!.getBoundingClientRect();
         const close = element.querySelector('.ep-form-modal__close')!.getBoundingClientRect();
         return text.right <= close.left + 0.5 || text.bottom <= close.top || text.top >= close.bottom;
       });
