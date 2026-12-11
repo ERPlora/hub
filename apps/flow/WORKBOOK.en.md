@@ -1374,7 +1374,7 @@ spending anything of the business's searches.
 Involved: FLOW-F37, FLOW-F38
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:8925c38a6914 -->
+<!-- from WORKBOOK.md sha256:c2685f993ae6 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of
 whoever speaks) and the API, with the same rules and the same permissions, except saving a secret, which the
@@ -1388,8 +1388,16 @@ run, by its automation and when it started, as History does ("Welcome · 15 Oct 
 what it asks. A record the person confirming cannot see (a run, for whoever only answers questions; a
 question asked of another role) does not show on the card.
 
+An automation said in words is looked up as the action will look it up, and the card shows the one it finds, by its
+whole name: "Automation: Birthday greeting" when "the birthday one" was said. If what was said fits several or none,
+no card shows: the assistant hears which ones fit, or that none exists, and asks which one. With one of those other
+apps bring, turning it on names it as its card in **Comes with …** does; pausing it, restoring it or repairing it
+names the automation built from it, as **Your automations** does, and if this business has not turned it on no card
+shows. The "yes" is only for what the card showed: if before confirming another one fits what was said better,
+nothing is touched and the new card shows.
+
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:08383c8a217e -->
+<!-- from WORKBOOK.md sha256:21716e10b51c -->
 
 | What it gives | Who may | Flows | Service |
 |---|---|---|---|
@@ -1407,6 +1415,7 @@ question asked of another role) does not show on the card.
 | The questions this person is waiting to answer, those that expire first at the top, up to 100, and of each change by the assistant its action and its data in words, read as that person and in their language (live) | answer | F01, F29, F38 | `flow.question.list` |
 | A question waiting for an answer, as it shows in "Waiting for your answer", only for whoever can answer it | answer (their role) | F29 | `flow.question.get` |
 | The ready-made automations the active apps bring, with what they do, their permissions and why, and the one set up from each (on, "New version", what it would repair); and those the business cannot use, with their reason (live; the assistant reads on with `offset` where an answer too long to be told at once was cut) | see | F01, F33–F36 | `flow.recipe.list` |
+| The automation built from one another app brings: what the assistant's card reads to name it when pausing it, restoring it or repairing it, and what those actions check before showing it; it is not a tool of the assistant and has no route in the API | see | F34–F36 | `flow.recipe.automation` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:fc67ed817046 -->

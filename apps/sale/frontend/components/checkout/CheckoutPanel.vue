@@ -49,8 +49,13 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** The sale, and the lines it charged (none = the whole check). */
   charged: [sale: SaleOut, lineIds: readonly string[]];
+  /** Its ✕: closing it would throw away the payments it holds, if any. */
   close: [];
+  /** Off to another screen: the sheet closes at once. */
+  leave: [];
   busy: [busy: boolean];
+  /** Payments taken in a split and not yet charged: closing the sheet now would lose them. */
+  holding: [holding: boolean];
 }>();
 
 // Frozen on purpose: this opening charges what it showed, whatever the till's live check does next. Only
@@ -218,6 +223,8 @@ function onSplit(newLines: readonly string[]): void {
   if (partial.value) lineIds.value = [...lineIds.value, ...newLines];
 }
 watch(busy, (now) => emit('busy', now));
+const holding = computed(() => tender.legs.value.length > 0 && !chargeOpen.value);
+watch(holding, (now) => emit('holding', now));
 
 function pick(method: PaymentMethodOut): void {
   if (!tender.pick(method)) toastWarning(t('sale.checkout.cashLimitReason', { amount: money(cashLimit.value) }));
@@ -260,7 +267,7 @@ function confirm(): void {
 
 function checkSales(): void {
   void router.push(SALES_PATH);
-  emit('close');
+  emit('leave');
 }
 
 /** Cash register is on in this business and this person may open its session. */
@@ -274,7 +281,7 @@ const drawerOpen = shallowRef(false);
 /** That window could not load: to Cash register to open it there; the check stays on the till. */
 function goToDrawer(): void {
   void router.push(DRAWER_PATH);
-  emit('close');
+  emit('leave');
 }
 </script>
 

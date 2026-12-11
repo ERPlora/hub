@@ -1,5 +1,5 @@
 // The assistant's card of Tips' settings (TIP-F01, BASE-F97): each payment method that changes, by its name and its
-// three suggestions as Tips › Settings shows them, never «Métodos: 1 elemento». End to end with the stack's SaaS gateway
+// three suggestions as Tips › Settings shows them and under the name it gives them, never «Métodos: 1 elemento». End to end with the stack's SaaS gateway
 // and the e2e's provider (assistant-provider.ts, `E2E-ASK <tool> <JSON>`): the SaaS must be seeded with it (README of
 // this folder, «El asistente»). The owner asks in Spanish and in English and cancels: the settings stay as they were.
 // The apps it turns on are turned off again.
@@ -22,8 +22,8 @@ type Settings = { methods: { method_id: string; method_type: string; suggestions
 cardSpec(NEEDED, () => {});
 
 const SAID = [
-  ['es', /Cambiar en Propinas: Tarjeta: 5\s%, 10\s%, 2,00\s€/],
-  ['en', /Change in Tips: Card: 5%, 10%, €2\.00/],
+  ['es', /Cambiar en Propinas: Sugerencias por forma de pago: Tarjeta: 5\s%, 10\s%, 2,00\s€/],
+  ['en', /Change in Tips: Suggestions by payment method: Card: 5%, 10%, €2\.00/],
 ] as const;
 
 for (const [language, line] of SAID) {

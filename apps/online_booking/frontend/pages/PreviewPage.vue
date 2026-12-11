@@ -409,6 +409,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
               v-model:website="website"
               :business-name="info.business_name"
               :privacy-policy-url="info.privacy_policy_url"
+              :recaptcha-site-key="door.recaptchaSiteKey"
               :ready="ready"
               :pending="booking"
               @submit="book"

@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { click, mountOnlineBooking } from '../__tests__/mount-online-booking';
 import PublicBookingSubmit from './PublicBookingSubmit.vue';
 
-async function setup(locale: 'en' | 'es' = 'en', businessName = 'Salón Lucía') {
+async function setup(locale: 'en' | 'es' = 'en', businessName = 'Salón Lucía', recaptchaSiteKey = '') {
   return mountOnlineBooking(PublicBookingSubmit, {
     props: {
       businessName,
@@ -11,6 +11,7 @@ async function setup(locale: 'en' | 'es' = 'en', businessName = 'Salón Lucía')
       ready: true,
       pending: false,
       website: '',
+      recaptchaSiteKey,
     },
     locale,
   });
@@ -24,6 +25,16 @@ describe('PublicBookingSubmit', () => {
     expect(s.inDoc('ob-preview-privacy')?.querySelector('a')?.getAttribute('href')).toBe('https://erplora.com/legal/privacy/');
     await click(s.inDoc('ob-preview-book'));
     expect(s.wrapper.emitted('submit')).toEqual([[]]);
+  });
+
+  it('shows Google’s notice under the button while reCAPTCHA checks the booking, and none while it is off', async () => {
+    // Google's script, already on the page: the notice loads it.
+    vi.stubGlobal('grecaptcha', { enterprise: { ready: (done: () => void) => done(), execute: async () => 'tok' } });
+    const on = await setup('es', 'Salón Lucía', 'site-key');
+    expect(on.inDoc('recaptcha-notice')?.textContent).toContain('Este sitio está protegido por reCAPTCHA');
+    const off = await setup();
+    expect(off.wrapper.find('[data-testid="recaptcha-notice"]').exists()).toBe(false);
+    vi.unstubAllGlobals();
   });
 
   it('keeps the trap off screen and away from keyboard and assistive technology', async () => {
