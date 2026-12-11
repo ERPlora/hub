@@ -2201,7 +2201,10 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
   cobro tomado guarda lo que añadió cada paso, que este graba después con su posición.
 - **SALE-F01**: con el móvil tumbado o una ventana de hasta 500 px de alto, el catálogo se desplaza con la página,
   con el botón flotante a la vista, y la cuenta tapa la barra de pestañas (hub#800); en un móvil de
-  320×568 el importe del cobro sube junto al título (hub#630). El cobro pide el tique a la cola de Impresión en su
+  320×568 el importe del cobro sube junto al título (hub#630). No cuenta la ventana que baja el teclado del sistema
+  (la app de Android encoge la ventana para él) con el mismo ancho y un campo de texto con el foco: en una tableta en
+  horizontal la cuenta sigue en su columna mientras se escribe una cantidad (SALE-F10) o su título (hub#3499;
+  `useTillLayout.ts`). El cobro pide el tique a la cola de Impresión en su
   misma transacción, y la orden de abrir el cajón si entró efectivo (PRINTING-F07, PRINTING-F13). Sin moneda no se
   pinta ninguna cifra porque no se sabe cuántos decimales tiene (en yenes, «Cobrar · 15,00» para 1.500 ¥, y
   «1500» entregados se cobrarían como 150 000; hub#936). El motivo de una cuenta sin valorar nombra la categoría
