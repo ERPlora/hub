@@ -134,17 +134,15 @@ class MemberOfIn(Schema):
     _named = _said_by("member_id")
 
 
+# The person a write acts on, by id or by name: the name read as the write finds them.
 class MemberRefIn(MemberDetailIn):
-    """The person a write acts on, by id or by name: the name read as the write finds them."""
-
     member: MemberName | None = Field(
         None, validate_default=True, description=D_MEMBER, json_schema_extra={**A_MEMBER_SAID, "name_of": "id"}
     )
 
 
+# The person a new record is for, by id or by name: the name read as the write finds them.
 class SaidMemberOfIn(MemberOfIn):
-    """The person a new record is for, by id or by name: the name read as the write finds them."""
-
     member: MemberName | None = Field(
         None, validate_default=True, description=D_MEMBER, json_schema_extra=A_MEMBER_OF_SAID
     )
