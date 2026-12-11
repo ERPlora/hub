@@ -238,8 +238,9 @@ Pasos:
 3. Elige cuál sale marcada al abrir el cobro (de fábrica, «Sin propina») y si se permite «Otra cantidad».
 4. Pulsa «Guardar». Sale «Ajustes guardados.».
 5. Pedido al asistente, su tarjeta dice la que sale marcada como esta pantalla («Sugerencia marcada: Sugerencia 1»,
-   «Sin propina»), nunca su posición, y cada forma de pago que cambia por su nombre y sus tres sugerencias
-   («Tarjeta: 5 %, 10 %, 2,00 €»), nunca cuántas formas de pago cambian.
+   «Sin propina»), nunca su posición, y cada forma de pago que cambia por su nombre y sus tres sugerencias, bajo el
+   nombre que les da esta pantalla («Sugerencias por forma de pago: Tarjeta: 5 %, 10 %, 2,00 €»), nunca cuántas
+   formas de pago cambian.
 Entra: las formas de pago de Ventas.
 Sale: los ajustes; el siguiente cobro ya los usa. El porcentaje se calcula sobre el total de la cuenta antes de
 descuentos, como en Toast, y se redondea a la unidad de la moneda.

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-// «Connect an account», the window Settings, the inbox and the business's chat open: the address and the password (the
-// servers found by the Hub, or written by hand), tried by «Connect»; once the server takes the account it says so
-// (`connected`) and the same window goes on with «Who sees it». It says `close` whenever it closes.
+// «Connect an account», the window Settings, the inbox and the business's chat open: the address and the password,
+// with the servers the Hub found (or written by hand) in «Advanced settings», tried by «Connect»; once the server takes
+// the account it says so (`connected`) and the same window goes on with «Who sees it». It says `close` whenever it
+// closes.
 import { FormModal, InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
-import { openExternalLink, useSession } from '@erplora/ui/shell';
-import { IonButton, IonInput, IonInputPasswordToggle } from '@ionic/vue';
+import { useSession } from '@erplora/ui/shell';
+import { IonAccordion, IonAccordionGroup, IonGrid, IonInput, IonInputPasswordToggle, IonItem, IonLabel, IonNote, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
@@ -14,10 +15,14 @@ import { useT } from '../../../../base/frontend/lib/translate';
 import { emptyServers } from '../lib/servers';
 import type { AccountServers } from '../operations/accounts';
 import AccessPicker from './AccessPicker.vue';
+import GoogleAppPassword from './GoogleAppPassword.vue';
 import ServerFields from './ServerFields.vue';
 
 const TESTID = 'email-inbox-connect';
-const GMAIL_HELP = 'https://support.google.com/accounts/answer/185833';
+/** Ionic's accordion group names the open accordion by its value: this one is «advanced». */
+const ADVANCED = 'advanced';
+/** The refusals of «Connect» about the servers themselves: «Advanced settings» opens to correct them. */
+const ABOUT_THE_SERVERS = new Set(['email_inbox.server_not_found', 'email_inbox.server_not_allowed', 'email_inbox.server_unreachable']);
 
 const props = defineProps<{ isOpen: boolean }>();
 const emit = defineEmits<{ connected: [account: { id: string; address: string }]; close: [] }>();
@@ -29,7 +34,7 @@ const setAccess = useCommand('email_inbox.account.set_access');
 
 const address = ref('');
 const password = ref('');
-const byHand = ref(false);
+const advanced = ref(false);
 const servers = ref<AccountServers>(emptyServers(''));
 const connected = ref<{ id: string; address: string } | null>(null);
 const people = ref<string[]>([]);
@@ -40,7 +45,7 @@ const found = useDiscovery(() => address.value);
 function reset(): void {
   address.value = '';
   password.value = '';
-  byHand.value = false;
+  advanced.value = false;
   servers.value = emptyServers('');
   connected.value = null;
   people.value = me.value ? [me.value] : [];
@@ -56,7 +61,22 @@ watch(address, (now, before) => {
     smtp_username: users.smtp_username === before ? now : users.smtp_username,
   };
 });
-const manual = computed(() => byHand.value || found.notFound.value);
+// What the Hub found is written in «Advanced settings», to correct it, and goes when the address changes unless it was
+// corrected; nothing found, it opens by itself.
+watch(found.servers, (now, before) => {
+  if (now) servers.value = { ...now };
+  else if (before && servers.value.imap_host === before.imap_host && servers.value.smtp_host === before.smtp_host) {
+    servers.value = { ...emptyServers(''), imap_username: servers.value.imap_username, smtp_username: servers.value.smtp_username };
+  }
+});
+watch(found.notFound, (now) => {
+  if (now) advanced.value = true;
+});
+
+/** The group's own change: a field inside it speaks with an `ionChange` too, which bubbles up to it. */
+function fold(event: CustomEvent<{ value: unknown }>): void {
+  if (event.target === event.currentTarget) advanced.value = event.detail.value === ADVANCED;
+}
 
 const open = computed({ get: () => props.isOpen, set: (now: boolean) => !now && emit('close') });
 const holding = computed(() => !connected.value && (address.value !== '' || password.value !== ''));
@@ -64,7 +84,7 @@ const canDismiss = useUnsavedChanges(TESTID, holding);
 
 async function tryAccount(): Promise<void> {
   const typed = { address: address.value.trim(), password: password.value };
-  const account = await connect.run(manual.value ? { ...typed, ...servers.value } : typed);
+  const account = await connect.run(advanced.value ? { ...typed, ...servers.value } : typed);
   connected.value = { id: account.id, address: account.address };
   emit('connected', connected.value);
 }
@@ -81,7 +101,7 @@ async function submit(): Promise<void> {
     await (connected.value ? saveAccess() : tryAccount());
   } catch (error) {
     failure.value = error as ApiError;
-    if (failure.value.code === 'email_inbox.server_not_found') byHand.value = true;
+    if (ABOUT_THE_SERVERS.has(failure.value.code)) advanced.value = true;
   }
 }
 </script>
@@ -124,6 +144,19 @@ async function submit(): Promise<void> {
           :error-text="fieldErrors.address"
           :class="{ 'ion-invalid ion-touched': fieldErrors.address }"
         />
+        <ion-note
+          v-if="found.looking.value"
+          role="status"
+          class="ei-connect__looking"
+          data-testid="email-inbox-connect-looking"
+        >
+          <ion-spinner
+            name="crescent"
+            aria-hidden="true"
+          />
+          <span>{{ t('email_inbox.connect.looking') }}</span>
+        </ion-note>
+        <GoogleAppPassword v-if="found.gmail.value" />
         <ion-input
           v-model="password"
           mode="md"
@@ -133,7 +166,7 @@ async function submit(): Promise<void> {
           autocomplete="current-password"
           name="password"
           data-testid="email-inbox-connect-password"
-          :label="t('email_inbox.connect.password')"
+          :label="found.gmail.value ? t('email_inbox.connect.appPassword') : t('email_inbox.connect.password')"
         >
           <ion-input-password-toggle
             slot="end"
@@ -141,23 +174,6 @@ async function submit(): Promise<void> {
             :hide-label="t('email_inbox.connect.hidePassword')"
           />
         </ion-input>
-        <InlineFeedback
-          v-if="found.gmail.value"
-          tone="info"
-          data-testid="email-inbox-connect-gmail"
-        >
-          {{ t('email_inbox.connect.gmail') }}
-          <template #actions>
-            <a
-              class="ei-connect__link"
-              data-testid="email-inbox-connect-gmail-help"
-              :href="GMAIL_HELP"
-              target="_blank"
-              rel="noopener noreferrer"
-              @click="openExternalLink(GMAIL_HELP, $event)"
-            >{{ t('email_inbox.connect.gmailLink') }}</a>
-          </template>
-        </InlineFeedback>
         <InlineFeedback
           v-if="found.microsoft.value"
           tone="warning"
@@ -172,21 +188,31 @@ async function submit(): Promise<void> {
         >
           {{ t('email_inbox.connect.notFound') }}
         </InlineFeedback>
-        <ServerFields
-          v-if="manual"
-          v-model="servers"
-          :errors="fieldErrors"
-        />
-        <ion-button
-          v-else
-          fill="clear"
-          size="small"
-          class="ei-connect__manual"
-          data-testid="email-inbox-connect-manual"
-          @click="byHand = true"
+        <ion-accordion-group
+          data-testid="email-inbox-connect-advanced"
+          :value="advanced ? ADVANCED : undefined"
+          @ion-change="fold"
         >
-          {{ t('email_inbox.connect.manual') }}
-        </ion-button>
+          <ion-accordion :value="ADVANCED">
+            <ion-item
+              slot="header"
+              lines="none"
+              class="ei-connect__advanced"
+              data-testid="email-inbox-connect-advanced-toggle"
+            >
+              <ion-label>{{ t('email_inbox.connect.advanced') }}</ion-label>
+            </ion-item>
+            <ion-grid
+              slot="content"
+              class="ion-no-padding ei-connect__servers"
+            >
+              <ServerFields
+                v-model="servers"
+                :errors="fieldErrors"
+              />
+            </ion-grid>
+          </ion-accordion>
+        </ion-accordion-group>
       </div>
     </template>
   </FormModal>
@@ -198,13 +224,22 @@ async function submit(): Promise<void> {
   flex-direction: column;
   gap: 14px;
 }
-.ei-connect__link {
-  color: var(--ion-color-primary);
-  font-weight: 600;
+.ei-connect__looking {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.ei-connect__manual {
-  align-self: flex-start;
-  min-height: var(--ep-touch-min);
-  margin: 0;
+.ei-connect__looking ion-spinner {
+  width: 18px;
+  height: 18px;
+}
+.ei-connect__advanced {
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  --background: transparent;
+  --min-height: var(--ep-touch-min);
+}
+.ei-connect__servers {
+  padding-top: 8px;
 }
 </style>
