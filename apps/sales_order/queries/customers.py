@@ -3,6 +3,7 @@ still owes, as Invoicing says (none for whoever does not see invoices), and the 
 
 from django.db.models import Max
 from live.context import OperationContext
+from live.errors import NotFound
 from live.operations import operation
 
 from apps.sales_order.models import SalesOrder
@@ -33,10 +34,30 @@ def _debt(owed: dict | None, customer_id) -> dict:
     return {field: getattr(row, field) for field in DEBT} if row else dict.fromkeys(DEBT, 0)
 
 
-def _recent() -> list[dict]:
+def _recent_ids() -> list:
     """The customers of the newest orders, three at most, each once."""
-    newest = _live_orders().values("customer_id", "customer_name").annotate(last=Max("created_at")).order_by("-last")
-    return [{"id": row["customer_id"], "name": row["customer_name"]} for row in newest[:RECENT]]
+    newest = _live_orders().values("customer_id").annotate(last=Max("created_at")).order_by("-last")
+    return [row["customer_id"] for row in newest[:RECENT]]
+
+
+def _card(ctx: OperationContext, customer_id):
+    try:
+        return call(ctx, "customer.customer.detail", {"id": str(customer_id)})
+    except NotFound:
+        return None
+
+
+def _rows(ctx: OperationContext, cards: list) -> list[dict]:
+    """Each card as the list shows it: its town, its last order here and what it owes."""
+    ids = [card.id for card in cards]
+    newest = _live_orders().filter(customer_id__in=ids).values("customer_id").annotate(last=Max("created_at"))
+    last = {row["customer_id"]: row["last"] for row in newest}
+    owed = _owed(ctx, ids)
+    return [
+        {"id": card.id, "name": card.name, "tax_id": card.tax_id, "city": card.city, "last_order_at": last.get(card.id)}
+        | _debt(owed, card.id)
+        for card in cards
+    ]
 
 
 @operation(
@@ -58,13 +79,11 @@ def _recent() -> list[dict]:
 def customers(ctx: OperationContext, params: CustomersIn) -> dict:
     asked = {"search": params.search, "sort": "name", "limit": params.limit, "offset": params.offset}
     page = call(ctx, "customer.customer.list", {key: value for key, value in asked.items() if value is not None})
-    ids = [row.id for row in page.rows]
-    newest = _live_orders().filter(customer_id__in=ids).values("customer_id").annotate(last=Max("created_at"))
-    last = {row["customer_id"]: row["last"] for row in newest}
-    owed = _owed(ctx, ids)
-    rows = [
-        {"id": row.id, "name": row.name, "tax_id": row.tax_id, "city": row.city, "last_order_at": last.get(row.id)}
-        | _debt(owed, row.id)
-        for row in page.rows
-    ]
-    return {"rows": rows, "total": page.total, "limit": page.limit, "offset": page.offset, "recent": _recent()}
+    recent = [card for card in (_card(ctx, pk) for pk in _recent_ids()) if card is not None]
+    return {
+        "rows": _rows(ctx, list(page.rows)),
+        "total": page.total,
+        "limit": page.limit,
+        "offset": page.offset,
+        "recent": _rows(ctx, recent),
+    }

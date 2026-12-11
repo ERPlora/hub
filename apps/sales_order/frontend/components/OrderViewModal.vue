@@ -1,0 +1,208 @@
+<script setup lang="ts">
+// One order (SALES_ORDER-F09): its number and its state; its customer, days and sales rep and, once invoiced, its
+// invoice and how it is paid; its note; its lines (sold by weight, with their kilos) and what it adds up to. A pending
+// one is delivered and invoiced from here.
+import { formatDateTime, formatMoney, formatQuantity, FormModal, StatusPill } from '@erplora/ui/components';
+import { IonButton } from '@ionic/vue';
+import { computed } from 'vue';
+
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { statusTone } from '../lib/status';
+import type { LineOut, OrderOut } from '../operations';
+import OrderBreakdown from './OrderBreakdown.vue';
+
+const props = defineProps<{ order: OrderOut | null }>();
+const open = defineModel<boolean>('open', { default: false });
+defineEmits<{ deliver: [] }>();
+
+const { t, locale } = useBaseI18n();
+const money = useBusinessMoney();
+const price = (cents: number) => formatMoney(cents, locale.value, money.value);
+const day = (iso: string) => formatDateTime(iso, locale.value, { only: 'day' });
+const longDay = (iso: string) => new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+
+function payment(order: OrderOut): string {
+  if (order.payment !== 'credit') return t('sales_order.view.paid');
+  return order.due_date ? t('sales_order.view.dueOn', { date: longDay(order.due_date) }) : '';
+}
+
+const meta = computed(() => {
+  const order = props.order;
+  if (!order) return [];
+  const rows: [string, string][] = [
+    [t('sales_order.view.customer'), order.customer_name || t('sales_order.deletedCustomer')],
+    [t('sales_order.view.date'), day(order.created_at)],
+    [t('sales_order.view.delivery'), day(order.delivery_date)],
+    [t('sales_order.view.rep'), order.taken_by_name],
+  ];
+  if (order.invoice_number) rows.push([t('sales_order.view.invoice'), order.invoice_number], [t('sales_order.view.payment'), payment(order)]);
+  if (order.note) rows.push([t('sales_order.view.note'), order.note]);
+  return rows;
+});
+
+function weight(line: LineOut): string {
+  const kilos = line.kilos ?? String(line.boxes * Number(line.box_weight ?? 1));
+  return `${line.kilos ? '' : '≈ '}${formatQuantity(kilos, locale.value)} kg · ${price(line.unit_price)}/kg`;
+}
+
+const figures = computed(() => {
+  const order = props.order;
+  if (!order) return null;
+  const rates = order.rates.map((rate) => ({ rate: rate.rate, base: rate.base, tax: rate.tax, estimated: rate.estimated }));
+  return { rates, base: order.base_amount, tax: order.tax_amount, total: order.total_amount, estimated: order.estimated, toWeigh: order.to_weigh };
+});
+</script>
+
+<template>
+  <FormModal
+    v-model:open="open"
+    testid="sales-order-view"
+    :title="order?.number ?? ''"
+    size="lg"
+    readonly
+  >
+    <div
+      v-if="order && figures"
+      class="order-view"
+    >
+      <StatusPill
+        :label="$t(`sales_order.status.${order.status}`)"
+        :tone="statusTone(order.status)"
+      />
+      <dl
+        data-testid="sales-order-view-meta"
+        class="order-view__meta"
+      >
+        <div
+          v-for="[label, value] in meta"
+          :key="label"
+        >
+          <dt>{{ label }}</dt>
+          <dd>{{ value }}</dd>
+        </div>
+      </dl>
+      <table class="order-view__lines">
+        <caption class="order-view__caption">
+          {{ $t('sales_order.view.lines') }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">
+              {{ $t('sales_order.view.product') }}
+            </th>
+            <th scope="col">
+              {{ $t('sales_order.view.boxes') }}
+            </th>
+            <th scope="col">
+              {{ $t('sales_order.view.amount') }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            v-for="line in order.lines"
+            :key="line.id"
+            data-testid="sales-order-view-line"
+          >
+            <th scope="row">
+              {{ line.name }}
+              <span
+                v-if="line.weighed"
+                class="order-view__weight"
+              >{{ weight(line) }}</span>
+            </th>
+            <td>{{ line.boxes }}</td>
+            <td>{{ line.weighed && !line.kilos ? '≈ ' : '' }}{{ price(line.amount) }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <OrderBreakdown :figures="figures" />
+    </div>
+    <template
+      v-if="order?.status === 'pending'"
+      #footer
+    >
+      <ion-button
+        data-testid="sales-order-view-deliver"
+        @click="$emit('deliver')"
+      >
+        {{ $t('sales_order.panel.deliver') }}
+      </ion-button>
+    </template>
+  </FormModal>
+</template>
+
+<style scoped>
+.order-view {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.order-view > * {
+  justify-self: stretch;
+}
+
+.order-view > :first-child {
+  justify-self: start;
+}
+
+.order-view__meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.order-view__meta dt {
+  font-size: 0.75rem;
+  color: var(--ep-text-muted, #5f6b7a);
+}
+
+.order-view__meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-view__lines {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.order-view__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.order-view__lines th,
+.order-view__lines td {
+  padding: 8px 4px;
+  border-block-end: 1px solid var(--ep-border, #d9dde3);
+  text-align: start;
+  vertical-align: top;
+}
+
+.order-view__lines td {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.order-view__lines thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ep-text-muted, #5f6b7a);
+}
+
+.order-view__weight {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ep-text-muted, #5f6b7a);
+}
+</style>

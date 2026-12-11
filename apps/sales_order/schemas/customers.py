@@ -33,14 +33,9 @@ class CustomerRow(Schema):
     overdue_count: int | None = Field(description="How many of their invoices are past their due date; null as owed.")
 
 
-class RecentCustomer(Schema):
-    id: UUID
-    name: str
-
-
 class CustomersOut(Schema):
     rows: list[CustomerRow]
     total: int
     limit: int
     offset: int
-    recent: list[RecentCustomer] = Field(description="The three customers with the most recent orders.")
+    recent: list[CustomerRow] = Field(description="The three customers with the most recent orders.")

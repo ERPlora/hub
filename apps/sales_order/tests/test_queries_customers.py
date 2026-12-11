@@ -61,6 +61,8 @@ def test_the_recent_ones_are_the_three_with_the_newest_orders(shop):
     recent = run("sales_order.order.customers", {}).recent
 
     assert [row.name for row in recent] == ["Taberna El Faro", "Bar Los Arcos", "Cervecería El Puerto"]
+    # Each as the list shows it, so it is chosen with what the order's header says of it.
+    assert (recent[1].city, recent[1].tax_id, recent[1].owed) == ("Torrent", "B46778890", 0)
 
 
 def test_whoever_does_not_see_invoices_gets_the_customers_without_what_they_owe(shop):

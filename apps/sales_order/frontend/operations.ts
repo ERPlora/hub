@@ -138,7 +138,7 @@ export interface CustomersOut {
   total: number;
   limit: number;
   offset: number;
-  recent: { id: string; name: string }[];
+  recent: CustomerRow[];
 }
 
 export interface ProductRow {
