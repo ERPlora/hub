@@ -4,10 +4,10 @@ and the assistant's contract of every operation (``ai`` and described input fiel
 import pytest
 from django.apps import apps
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
-from live.operations import AI, MIN_ASKS, registry
+from live.operations import AI, INTERNAL, MIN_ASKS, registry
 
 from apps.task import queries, services  # noqa: F401  (importing them registers the operations)
-from apps.task.tests.test_assistant_yes_for_its_card import CHECKS
+from apps.task.tests.test_assistant_yes_for_its_card import DECLARED_CHECKS
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
 
@@ -28,6 +28,18 @@ QUERIES = {
     "task.comment.list",
     "task.project.list",
     "task.project.detail",
+}
+#: The reads that find what a write takes by the words a person said, by the names that write gives its data: no tool
+#: and no route, only the card's and the check's.
+INTERNAL_READS = {
+    "task.comment.task",
+    "task.task.project",
+    "task.task.new_project",
+    "task.task.parent",
+    "task.task.assignee",
+    "task.task.member",
+    "task.project.owner",
+    "task.project.new_owner",
 }
 COMMANDS = {
     "task.task.create",
@@ -127,12 +139,15 @@ def test_navigation_is_the_two_tabs_of_the_old_module_with_registered_icons():
 
 def test_the_operations_of_the_app():
     operations = task_operations()
-    assert {name for name, op in operations.items() if op.kind == "query"} == QUERIES
+    assert {name for name, op in operations.items() if op.kind == "query"} == QUERIES | INTERNAL_READS
+    assert {name for name, op in operations.items() if op.ai is INTERNAL} == INTERNAL_READS
     assert {name for name, op in operations.items() if op.kind == "command"} == COMMANDS
 
 
 def test_every_operation_tells_the_assistant_what_it_does():
     for name, op in task_operations().items():
+        if name in INTERNAL_READS:
+            continue
         assert isinstance(op.ai, dict), name
         assert str(op.ai.get("description", "")).strip(), name
         expected = {"description", "risk"} if op.kind == "command" else {"description"}
@@ -142,8 +157,9 @@ def test_every_operation_tells_the_assistant_what_it_does():
                 "en": True,
                 "es": True,
             }, name
-        if name in CHECKS:  # the writes that take their record by its name check it before its card (hub#1219)
+        if name in DECLARED_CHECKS:  # what a write takes by the words said, it checks before its card
             expected |= {"check"}
+            assert op.ai["check"] == DECLARED_CHECKS[name], name
         assert set(op.ai) == expected, name
         if op.kind == "command":
             assert op.ai["risk"] in {"normal", "high"}, name
@@ -151,7 +167,7 @@ def test_every_operation_tells_the_assistant_what_it_does():
 
 def test_the_high_risk_commands():
     assert {
-        name for name, op in task_operations().items() if op.ai.get("risk") == "high"
+        name for name, op in task_operations().items() if (op.ai or {}).get("risk") == "high"
     } == HIGH_RISK
 
 
