@@ -95,7 +95,7 @@ While Chat is on without an account, closed to customers, the owner's and the ad
 chat is closed to your customers", with **Go to Settings**.
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:3a575c4fcc16 -->
+<!-- from WORKBOOK.md sha256:39fa195b5a2f -->
 Page `/p/<business>/chat` on the business's address, for anyone, without signing in or seeing anything of the team. At
 the top, the business's logo and name and "Chat". In the browser's language (English or Spanish).
 
@@ -106,7 +106,9 @@ the top, the business's logo and name and "Chat". In the browser's language (Eng
    customer's messages on the right and the business's on the left, with the name of whoever answers on the first of
    each run, the time on each one and a separator per day ("Today", "Yesterday" or the date). Photos are seen in place;
    other files are a link with their name and size. At the bottom, "Write a message…" with **Attach** and **Send**, only
-   with their icon. Up to 5 files and 20 MB per message.
+   with their icon. Up to 5 files and 20 MB per message. With the reCAPTCHA check switched on, under the box and in small
+   print: "This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply", with the two
+   links to Google.
 3. With the page open, what the team answers appears on its own, within a few seconds.
 
 On a mobile it fills the whole screen; on a computer, a centred reading column.
@@ -244,7 +246,7 @@ published.
 Involved: WEBSITE-F10
 
 ### CHAT-F06 Start chatting
-<!-- from WORKBOOK.md sha256:8e35d948312f -->
+<!-- from WORKBOOK.md sha256:c482d783fa5c -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -265,7 +267,9 @@ Out: the conversation in the inbox, with its first message; the same email in th
 the key of their conversation; notice `chat.conversation.started`.
 If it fails: an empty name or an email that is not an address shows under its field, with what was written kept. If the
 message does not go out, above the box "The message could not be sent. What you wrote is still here: try again.", with
-the text and the files kept; repeating does not duplicate it. Too many messages: CHAT-F12. Chat closed: CHAT-F13.
+the text and the files kept; repeating does not duplicate it. If the invisible reCAPTCHA check does not see a person,
+above the box "We could not check that you are a person. Try again.", with what was written kept; if Google does not
+answer, the message goes out anyway. Too many messages: CHAT-F12. Chat closed: CHAT-F13.
 Involved: EMAIL_INBOX-F05, EMAIL_INBOX-F06, EMAIL_INBOX-F08, CHAT-F12, CHAT-F13
 
 ### CHAT-F07 Write and send photos or files

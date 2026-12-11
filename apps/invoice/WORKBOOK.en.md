@@ -1572,7 +1572,7 @@ issue invoices does not see the button. Nothing is issued, no number is spent an
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F30, INVOICE-F31, INVOICE-F11, INVOICE-F36, INVOICE-F38, INVOICE-F39, INVOICE-F47
 
 ### INVOICE-F36 Write a quote on its sheet
-<!-- from WORKBOOK.md sha256:80ff17eef0e4 -->
+<!-- from WORKBOOK.md sha256:f0781523dd2e -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quotes, Quote sheet, assistant, API
@@ -1603,8 +1603,8 @@ Steps:
    PDF, and it can no longer be changed; an accepted or partially invoiced one has "Convert into invoice", which opens
    the sheet of its invoice with what is left to invoice of the quote, where everything changes before it is issued.
 8. On a narrow screen (a phone, or a tablet with the assistant's panel open), the sheet takes the full width, each item
-   reads in three lines, the bar's actions go to its "⋮", the total and "Save" stay at the bottom and menus come up from
-   the bottom.
+   reads in three lines, the bar's actions go to its "⋮", the total and "Save" stay at the bottom, with no notice covering
+   them (the one of a removed row comes up above them), and menus come up from the bottom.
 In: the customer or their card, "Attention of", the rows in their order (through the API, each one says whether it is an
 item, a section or a note; a section or a note carries only its text) and the free blocks in their order, each with its
 title and its text.

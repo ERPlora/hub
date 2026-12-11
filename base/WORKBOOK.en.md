@@ -3228,7 +3228,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:dddad1568c7f -->
+<!-- from WORKBOOK.md sha256:8d045b237482 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3243,8 +3243,11 @@ Steps:
      Restaurant — food · 10% · Categories: Postres". The first, what the action touches (its record or its name), shows
      by its value alone when it reads on its own (a name, a record, a date or records by their names); when creating,
      it is the name of the new one, never another record of its kind, which would read as the new one: "Create in
-     Employees: Cashier · Based on: Employee". Each datum after it, and a figure, an amount, a yes or a no or a value of a closed list in
-     first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
+     Employees: Cashier · Based on: Employee". An action that touches no record, like changing the settings of an app
+     or those of My profile, has no such first datum: every datum it sends carries the name of its datum in front, the
+     first one too and a text too ("Change in Sales & POS: Receipt footer: ¡Gracias por su visita!", never a bare
+     "¡Gracias por su visita!", which reads as if something called that were changed). Each datum after it, and a
+     figure, an amount, a yes or a no or a value of a closed list in first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
      it is: "Change in Services: Highlights · Minimum price: €65.00", never "Highlights · €65.00", which reads the same
      as its price; "Change in My profile: Interface size: 110%" and "Change in Time clock: Allowed radius (m): 50 m",
      never a bare "110%" or "50 m", which do not say what changes; "Create in Sales & POS: Misc · Tax category: Product — generic · 21% · Position: 0"; "Open in Tables: Table: 4 ·
@@ -3589,7 +3592,7 @@ nobody is left without a way out.
 Involved: BASE-F01, BASE-F12, BASE-F97
 
 ### BASE-F104 See the assistant's plan, the usage limit and extend it
-<!-- from WORKBOOK.md sha256:5f167b2f3314 -->
+<!-- from WORKBOOK.md sha256:6fd1ed332353 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3604,9 +3607,10 @@ Steps:
      "You have used all 300 messages of this month." with "They renew on November 1."; also when the panel opens
      with the month already spent.
   5. The owner sees, in the browser, "Upgrade plan", which opens the plan's page on erplora.com in another tab,
-     already signed in with their account (BASE-F11); in the app installed from the store it does not show. Whoever is
-     not the owner sees "Ask the business's owner to upgrade the plan.". There are no message packs: it is extended by
-     upgrading the plan. In ERPlora's own business, which has no plan, nobody sees "Upgrade plan" nor whom to ask for
+     already signed in with their account (BASE-F11); in the app installed from the store it does not show, nor on a
+     device they entered with their PIN, and then they see only the numbers and the day they renew: the owner is never
+     told to ask the owner. Whoever is not the owner sees "Ask the business's owner to upgrade the plan.", in the app
+     too. There are no message packs: it is extended by upgrading the plan. In ERPlora's own business, which has no plan, nobody sees "Upgrade plan" nor whom to ask for
      it: the answer says "This is ERPlora's own business: it has no plan.".
   6. With a plan without the assistant, the foot says "Your plan does not include the assistant.", with "Upgrade
      plan" for the owner; the panel opens anyway.

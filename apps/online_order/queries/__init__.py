@@ -55,6 +55,7 @@ from base.operations import business_name, call
 from base.qr import public_url
 from . import delivery_zones as delivery_zones
 from . import table_payment as table_payment
+from . import waiting_tables as waiting_tables
 from .ordering_ahead import ahead_offer, ahead_time, current_settings, delivered_to, refuse_while_both_off
 
 PUBLIC = "online_order.public"

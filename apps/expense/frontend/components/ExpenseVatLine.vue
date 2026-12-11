@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // The fields of one VAT line, laid out by the form's row around them.
-import { MoneyInput } from '@erplora/ui/components';
+import { DecimalInput, MoneyInput } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
-import { IonButton, IonInput } from '@ionic/vue';
+import { IonButton } from '@ionic/vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
@@ -33,23 +33,15 @@ function refusal(field: keyof TaxLineDraft): string | undefined {
     :error-text="refusal('base')"
     @update:model-value="set('base', $event)"
   />
-  <ion-input
-    :data-testid="`expense-vat-rate-${index}`"
+  <DecimalInput
+    :testid="`expense-vat-rate-${index}`"
     :name="`vat_breakdown.${index}.rate`"
-    mode="md"
-    fill="outline"
-    label-placement="stacked"
-    type="number"
-    min="0"
-    max="100"
-    step="0.01"
+    :model-value="line.rate"
     :label="$t('expense.form.rate')"
-    :value="line.rate"
-    :readonly="readonly"
+    :disabled="readonly"
     :error-text="refusal('rate')"
     :aria-invalid="refusal('rate') ? 'true' : 'false'"
-    :class="{ 'ion-invalid ion-touched': refusal('rate') }"
-    @ion-input="set('rate', String($event.detail.value ?? ''))"
+    @update:model-value="set('rate', $event)"
   />
   <MoneyInput
     :testid="`expense-vat-tax-${index}`"

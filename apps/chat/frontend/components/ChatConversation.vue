@@ -2,7 +2,7 @@
 // The open chat page's own part: on a first visit, the step that asks for the name and the email; then the conversation,
 // in the same window as ERPlora's support chat with the business's words. A key that opens nothing sends the customer
 // back to the first step, which says so.
-import { SupportChat, type SupportChatDraft } from '@erplora/ui/components';
+import { RecaptchaNotice, SupportChat, type SupportChatDraft } from '@erplora/ui/components';
 import { type ApiClient, ApiError, type FieldErrors } from '@erplora/ui/sdk';
 import { shallowRef, watch } from 'vue';
 
@@ -18,6 +18,8 @@ const props = defineProps<{
   /** The business's name, or the words for it when it has none. */
   businessName: string;
   privacyPolicyUrl: string;
+  /** reCAPTCHA's site key: Google's notice goes under the conversation; empty while it is off. */
+  recaptchaSiteKey: string;
 }>();
 
 const { t } = useBaseI18n();
@@ -66,30 +68,47 @@ function started(details: Contact): void {
     :refused="refused"
     @start="started"
   />
-  <SupportChat
-    v-else
-    class="chat-conversation"
-    :messages="shown"
-    :loading="loading"
-    :failed="failed"
-    :has-more="thread.hasMore"
-    support-email=""
-    :label="$t('chat.door.conversation', { business: businessName })"
-    :empty-heading="$t('chat.door.emptyHeading')"
-    empty-message=""
-    :agent-name="businessName"
-    :attachment-url="attachmentUrl"
-    :send="sendMessage"
-    @retry="retry"
-    @load-more="loadEarlier"
-    @open-attachment="open"
-  />
+  <template v-else>
+    <SupportChat
+      :class="['chat-conversation', { 'chat-conversation--noticed': recaptchaSiteKey }]"
+      :messages="shown"
+      :loading="loading"
+      :failed="failed"
+      :has-more="thread.hasMore"
+      support-email=""
+      :label="$t('chat.door.conversation', { business: businessName })"
+      :empty-heading="$t('chat.door.emptyHeading')"
+      empty-message=""
+      :agent-name="businessName"
+      :attachment-url="attachmentUrl"
+      :send="sendMessage"
+      @retry="retry"
+      @load-more="loadEarlier"
+      @open-attachment="open"
+    />
+    <div
+      v-if="recaptchaSiteKey"
+      class="chat-conversation__notice"
+    >
+      <RecaptchaNotice :site-key="recaptchaSiteKey" />
+    </div>
+  </template>
 </template>
 
 <style scoped>
 /* The chat's frame has no padding of its own: the messages and the box keep off its edges, and off a phone's bar. */
 .chat-conversation {
   box-sizing: border-box;
+  padding: 0 12px max(12px, env(safe-area-inset-bottom));
+}
+
+/* Google's notice goes under the box, and it is the notice that keeps off a phone's bar. */
+.chat-conversation--noticed {
+  padding-bottom: 0;
+}
+
+.chat-conversation__notice {
+  flex: 0 0 auto;
   padding: 0 12px max(12px, env(safe-area-inset-bottom));
 }
 </style>

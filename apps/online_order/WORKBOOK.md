@@ -25,6 +25,9 @@ cliente ve en su móvil cómo queda. Se paga en el TPV o, con Redsys, la mesa pa
 - **Si la mesa ya tiene la cuenta abierta**, el pedido entra en ella y va a cocina. Si no, el primer pedido espera a
   que un empleado lo acepte o lo rechace desde el centro de avisos, salvo que el negocio encienda «Aceptar los pedidos
   automáticamente»: entonces todo pedido entra solo y abre la cuenta de la mesa si no la hay.
+- **La mesa del pedido que espera sale «Ocupada»** en el plano de sala y en «Elegir mesa» del TPV en cuanto llega,
+  sin recargar, también si estaba Reservada, y sin abrir ninguna cuenta ni tocar su reserva. Rechazado el pedido, la
+  mesa vuelve a como estaba.
 - **Si el negocio lo enciende, solo se pide dentro de su horario**, el de Horarios: fuera de él, la página de la mesa
   enseña la carta, pero no deja enviar el pedido.
 - **Encargar para recoger**, si el negocio enciende **Encargos para recoger** en los ajustes y comparte su dirección o
@@ -300,7 +303,8 @@ Pasos:
    cantidad en su unidad, como en el TPV (0,5 kg), y **Añadir** dice lo que cuesta esa cantidad.
 2. Pulsa **Ver pedido**: revisa cada línea y el total, cambia cuántos o quita alguna.
 3. Pulsa **Enviar pedido**: el pedido queda guardado en el local y sale en **Tus pedidos**. Si la mesa tiene la cuenta
-   abierta, o el negocio acepta los pedidos automáticamente, entra en ella; si no, espera a que lo acepten.
+   abierta, o el negocio acepta los pedidos automáticamente, entra en ella; si no, espera a que lo acepten, con la mesa
+   «Ocupada» mientras tanto.
 Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús) y la mesa (Mesas).
 Sale: el pedido de la mesa, cada plato con sus suplementos y cada menú con sus platos al precio de la carta, y su
 aviso. Un producto al peso va con su cantidad en su unidad y cuesta lo que cobraría su línea en el TPV (el precio por esa
@@ -316,18 +320,21 @@ unidad no se guarda («La cantidad no encaja con el escalón del producto (1 g).
 Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10
 
 ### ONLINE_ORDER-F05 Aceptar o rechazar el primer pedido de una mesa
-Estado: hecho
+Estado: hecho (sin decidir el pedido desde la propia mesa en el TPV: ver «Lo que queda fuera»)
 Actor: empleado, responsable, administrador o propietario; el asistente, con la sesión de quien habla
 Pantalla: Pedidos
 Pasos:
 1. Si la mesa ya tiene la cuenta abierta, el pedido entra en ella sin esperar y se manda a cocina con todo lo que la
    cuenta tenía sin mandar, también lo que el camarero había apuntado en el TPV.
-2. Si no la tiene, el pedido espera: el centro de avisos dice «1 pedido por aceptar» y lleva a **Pedidos**, con cada
+2. Si no la tiene, el pedido espera. Mientras espera, su mesa sale «Ocupada» en el plano de sala y en «Elegir mesa» del
+   TPV, al momento y sin recargar, también si estaba Reservada; no se abre ninguna cuenta ni se toca la reserva. El
+   centro de avisos dice «1 pedido por aceptar» y lleva a **Pedidos**, con cada
    pedido pendiente: la mesa, lo que pide, su total y cuándo llegó. Con «Aceptar los pedidos automáticamente» encendido
    no espera: abre la cuenta de la mesa él solo, como al aceptarlo, sin camarero.
 3. Pulsa **Aceptar**: se abre la cuenta de la mesa, como al sentar a alguien en Mesas, entran las líneas con los
    precios de Ventas y se mandan a cocina; el pedido sale de la lista.
-4. O pulsa **Rechazar** y confirma: el pedido sale de la lista y la cuenta de la mesa no cambia.
+4. O pulsa **Rechazar** y confirma: el pedido sale de la lista, la cuenta de la mesa no cambia y la mesa vuelve a como
+   estaba (Disponible o Reservada), si no espera otro pedido suyo.
 5. Cobrada o anulada la cuenta, el siguiente pedido de esa mesa vuelve a esperar.
 Entra: el pedido pendiente.
 Sale: la cuenta de la mesa con sus líneas y la comanda, o el pedido rechazado, con quién lo decidió y cuándo, y su aviso.
@@ -335,10 +342,10 @@ Si falla: no cambia nada, el pedido sigue esperando y el aviso dice el motivo. O
 pedido ya está decidido.»); Mesas o Ventas no lo dejan entrar (la mesa está fuera de servicio o se ha borrado, un plato
 ya no se vende: su motivo), y entonces se rechaza; quien no puede aceptar pedidos o abrir la cuenta de una mesa («No
 tienes permiso»).
-Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, TABLE-F10, TABLE-F18, SALE-F20, KITCHEN-F05
+Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, TABLE-F09, TABLE-F10, TABLE-F18, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 El cliente ve si su pedido se ha aceptado
-Estado: hecho
+Estado: hecho (sin enseñar toda la cuenta de la mesa: ver «Lo que queda fuera»)
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
 Pasos:
@@ -362,7 +369,7 @@ Pantalla: Ajustes
 Pasos:
 1. Abre **Pedidos online → Ajustes**.
 2. Enciende o apaga **Aceptar los pedidos automáticamente** (apagado de fábrica). Apagado, el primer pedido de una mesa
-   sin cuenta abierta espera a que lo acepte un empleado. Encendido, todo pedido entra solo en la
+   sin cuenta abierta espera a que lo acepte un empleado, con la mesa «Ocupada» mientras tanto. Encendido, todo pedido entra solo en la
    cuenta de la mesa y va a cocina; si la mesa no tiene cuenta, la abre con el origen «Pedido online» y sin camarero.
 3. Enciende o apaga **Pedir solo dentro del horario** (apagado de fábrica). Encendido, fuera del horario de Horarios la
    página de la mesa sigue enseñando la carta, pero dice «Ahora no se aceptan pedidos» y no deja enviarlos; dentro del
@@ -642,6 +649,7 @@ zona.
 | Los pedidos que ha enviado un móvil desde la mesa de un código, o sin código los encargos para recoger y a domicilio, por sus ids y del más nuevo al más antiguo, cada uno con lo que pide, su total (con el envío), cuándo llegó, su hora de recogida o de entrega y su estado (pendiente, aceptado o rechazado), sin el nombre, el teléfono ni la dirección de nadie; los de otra mesa no salen | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F06, F11, F16 | `online_order.public.orders` |
 | Los pedidos que esperan, del más antiguo al más nuevo, cada uno con su mesa (o, si es un encargo, el nombre y el teléfono del cliente y la hora de recogida o de entrega; a domicilio, también la dirección, el código postal y el envío), sus líneas, su total (con el envío) y cuándo llegó, en páginas (hasta 100) | ver los pedidos de las mesas | F05, F10, F14, F15 | `online_order.order.list` |
 | Cuántos pedidos esperan (el aviso del centro de avisos) | ver los pedidos de las mesas | F05 | `online_order.order.count_pending` |
+| Las mesas con un pedido desde su QR que espera, cada una una vez: Mesas las pinta «Ocupadas» | ver los pedidos de las mesas (Mesas la lee como el negocio) | F05 | `online_order.order.waiting_tables` |
 | Un pedido por su id, esté como esté, con su mesa como la nombra el plano de sala («Mesa borrada» si ya no existe) | ver los pedidos de las mesas | F05 | `online_order.order.get` |
 | Los ajustes: si los pedidos entran solos, si solo se pide dentro del horario, si se aceptan encargos para recoger, la dirección para encargar, si se aceptan encargos a domicilio y si la semana de Horarios está confirmada | cambiar los ajustes | F07, F12, F13 | `online_order.settings.get` |
 | Las zonas de reparto, por su nombre, cada una con sus códigos postales, su pedido mínimo y su envío, en páginas (hasta 100) | cambiar los ajustes | F13 | `online_order.delivery_zone.list` |
@@ -788,6 +796,12 @@ más.
   (días especiales, cambios temporales y la semana; un día sin nada es `no_hours`, cerrado), también la semana de
   fábrica sin confirmar: por eso el ajuste viene apagado, como hace Reservas con esa semana. La carta lo dice con
   `ordering_open`, y el envío lo vuelve a comprobar y, si está cerrado, da el 409 `online_order.closed` sin guardar nada.
+- **La mesa del pedido que espera** la pinta Mesas, que no requiere esta app: al calcular el estado de cada mesa (al
+  leer, sin guardar nada), mientras Pedidos online está activa en el negocio, lee `online_order.order.waiting_tables`
+  por su nombre y como el negocio (lo mismo para quien mire), y da «Ocupada» la mesa con un pedido desde su QR que espera,
+  sea cual sea su estado; el pedido no abre ninguna cuenta ni gasta la reserva, y cuando deja de esperar la mesa vuelve a
+  lo que diga Mesas. El plano, las zonas y «Elegir mesa» se vuelven a leer en vivo con `online_order.order.sent`,
+  `.accepted` y `.rejected`. En el plano, tocar una mesa así, sin cuenta, deja sentar a su grupo como una libre.
 - Con «Aceptar los pedidos automáticamente» encendido, el envío mete el pedido en la cuenta de la mesa por el mismo
   `into_check`, y si no la hay la abre `table.session.open` con `order_caller(ctx)` más `table.add_session` y
   `sale.add_sale`. La mesa se abre sin camarero (`actor` vacío solo para abrirla): nadie del personal la ha sentado, y
@@ -910,6 +924,12 @@ más.
   móvil, con Redsys (`apps/redsys/WORKBOOK.md`).
 - La verificación del teléfono por SMS, la rotación automática del QR y su caducidad por tiempo.
 - La carta solo para mirar, con un QR para todo el local, es la de la Página web del negocio.
+- **Pendiente (hub#3501), cuando cambie «Elegir mesa» de Ventas**: la mesa con un pedido que espera parpadea en
+  «Elegir mesa», y el botón de mesa de la barra de la cuenta en Vender lleva la misma señal, hasta que alguien la toca;
+  al tocarla se ve el pedido y se acepta o se rechaza ahí mismo; el pedido de una mesa deja de contar en el centro de
+  avisos; y con la cuenta de la mesa abierta, su página enseña la cuenta entera (lo de cada móvil y lo que añade el
+  camarero, con su total) y se pone al día sola. Hoy la mesa sale «Ocupada» al momento, el pedido se decide en
+  **Pedidos** desde el centro de avisos y cada móvil ve solo sus pedidos.
 
 ## Decisiones de mercado (2026-11-25)
 
@@ -989,3 +1009,11 @@ domicilio (10 % en España), y el negocio cambia su tipo allí. El envío gratis
 Toast, Odoo) y «lo antes posible» con la hora del local (Toast, Uber Eats) se añaden cuando un negocio los pida; hasta
 entonces, una zona con envío 0 y la hora que elige el cliente, como al recoger. Avisar por SMS o por correo (Toast,
 Square) pide un proveedor de SMS o el correo del cliente: su página se pone al día sola, como al recoger.
+
+**La mesa del pedido que espera (2026-12-10).** Square enseña cada pedido del QR como una cuenta abierta en el plano de
+sala del TPV (https://squareup.com/help/us/en/article/8690-set-up-open-tabs-for-your-online-selling-profile), Odoo añade
+el pedido a la lista de pedidos del TPV en cuanto se hace
+(https://www.odoo.com/documentation/18.0/applications/sales/point_of_sale/self_order.html) y Lightspeed lo pasa al TPV
+nada más hacerlo (https://k-series-support.lightspeedhq.com/hc/articles/23267765915547): ninguno deja la mesa libre
+mientras su pedido espera. Aquí, la mesa sale «Ocupada» mientras su pedido espera, calculado al leer y sin abrir ninguna
+cuenta, y la aceptación sigue siendo lo que manda los platos a la cuenta y a cocina.

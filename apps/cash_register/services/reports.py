@@ -104,6 +104,7 @@ def _report(ctx: OperationContext, session: Session, report: str) -> dict:
         "says why: nothing printed. A blind count keeps an open session's report from whoever may not see the "
         "expected cash.",
         "risk": "normal",
+        "check": "cash_register.session.get",
     },
 )
 def print_session(ctx: OperationContext, data: SessionGetIn) -> dict:

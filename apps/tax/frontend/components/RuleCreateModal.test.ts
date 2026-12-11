@@ -21,6 +21,7 @@ type Control = HTMLElement & {
   placeholder?: string;
   fill?: string;
   type?: string;
+  inputmode?: string;
   readonly?: boolean;
   required?: boolean;
   errorText?: string;
@@ -117,7 +118,9 @@ describe('RuleCreateModal: the fields of the old panel', () => {
     for (const n of names) expect([n, s.control(n).fill, s.control(n).getAttribute('mode')]).toEqual([n, 'outline', 'md']);
     // The days are the app's own calendar (never the device's), and either can stay empty.
     const days = [s.control('valid_from'), s.control('valid_to')];
-    expect([...days.map((day) => [day.readonly, day.required]), s.control('rate_pct').type]).toEqual([[true, false], [true, false], 'number']);
+    expect(days.map((day) => [day.readonly, day.required])).toEqual([[true, false], [true, false]]);
+    // The % is a text field with the decimal keyboard: a number field drops the Spanish comma on a device in English.
+    expect([s.control('rate_pct').type, s.control('rate_pct').inputmode]).toEqual(['text', 'decimal']);
     expect(s.control('region_code').placeholder).toBe('Optional — ISO 3166-2, e.g. ES-CN');
     expect(s.inDoc('tax-rule-form-hint')?.textContent).toContain('equivalence surcharge');
     expect(s.add().textContent?.trim()).toBe('Add');
@@ -203,6 +206,18 @@ describe('RuleCreateModal: sending the rule', () => {
       },
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('in Spanish, a rate typed with a comma («5,2») is a rule at 5.2 %, never at 52 %', async () => {
+    const s = await setup('es');
+    s.answer(201, rule({ id: 'new' }));
+    await s.choose('country_code', 'ES');
+    await s.choose('tax_category_key', 'restaurant.food');
+    await s.type('rate_pct', '5,2');
+    await s.live();
+    expect(s.params('tax.rule.parent_candidates').at(-1)).toMatchObject({ rate_pct: '5.2' });
+    await click(s.add());
+    expect(s.sent()[0].body).toMatchObject({ rate_pct: '5.2' });
   });
 
   it('an overlap (409) is said under «Valid from»; everything typed stays to change only the date', async () => {

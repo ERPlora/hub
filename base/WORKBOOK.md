@@ -3114,8 +3114,11 @@ Pasos:
      fiscal: Restauración — comida · 10 % · Categorías: Postres». El primero, lo que la acción toca (su registro o su
      nombre), sale solo por su valor cuando se entiende solo (un nombre, un registro, una fecha o unos registros por su
      nombre); en un alta es el nombre de lo nuevo, nunca otro registro de su clase, que se leería como el nuevo: «Crear
-     en Empleados: Cajero · A partir de: Empleado». Cada dato detrás, y una cifra, un importe, un sí o un no o un valor de una
-     lista cerrada en primer lugar, lleva delante el nombre de su dato, el mismo que en su pantalla, porque suelto no
+     en Empleados: Cajero · A partir de: Empleado». Una acción que no toca ningún registro, como cambiar los ajustes de
+     una app o los de Mi perfil, no tiene ese primero: todos sus datos llevan delante el nombre de su dato, también el
+     primero y también un texto («Cambiar en Ventas / TPV: Pie del recibo: ¡Gracias por su visita!», nunca «¡Gracias por
+     su visita!» suelto, que se lee como si se cambiara algo que se llama así). Cada dato detrás, y una cifra, un
+     importe, un sí o un no o un valor de una lista cerrada en primer lugar, lleva delante el nombre de su dato, el mismo que en su pantalla, porque suelto no
      dice qué es: «Cambiar en Servicios: Mechas · Precio mínimo: 65,00 €», nunca «Mechas · 65,00 €», que se lee igual
      que su precio; «Cambiar en Mi perfil: Tamaño de la interfaz: 110%» y «Cambiar en Control horario: Radio permitido
      (m): 50 m», nunca «110%» ni «50 m» sueltos, que no dicen qué cambia; «Crear en
@@ -3469,9 +3472,10 @@ Pasos:
      «Has usado los 300 mensajes de este mes.» con «Se renuevan el 1 de noviembre.»; también al abrir el panel con
      el mes ya gastado.
   5. El propietario ve, en el navegador, «Mejorar plan», que abre en otra pestaña la página del plan en
-     erplora.com, ya dentro con su cuenta (BASE-F11); en la app instalada desde la tienda no sale. Quien no es el
-     propietario ve «Pídele al propietario del negocio que mejore el plan.». No hay paquetes de mensajes: se amplía
-     mejorando de plan. En el negocio de ERPlora, que no tiene plan, nadie ve «Mejorar plan» ni a quién pedírselo:
+     erplora.com, ya dentro con su cuenta (BASE-F11); en la app instalada desde la tienda no sale, ni tampoco en un
+     dispositivo en el que entró con su PIN, y entonces ve solo las cifras y el día en que se renuevan: al propietario
+     nunca se le dice que se lo pida al propietario. Quien no es el propietario ve «Pídele al propietario del negocio
+     que mejore el plan.», también en la app. No hay paquetes de mensajes: se amplía mejorando de plan. En el negocio de ERPlora, que no tiene plan, nadie ve «Mejorar plan» ni a quién pedírselo:
      la respuesta dice «Este es el negocio de ERPlora: no tiene plan.».
   6. Con un plan sin asistente, el pie dice «Tu plan no incluye el asistente.», con «Mejorar plan» para el
      propietario; el panel se abre igual.

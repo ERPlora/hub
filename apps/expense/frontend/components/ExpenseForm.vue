@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DateField, InlineFeedback, MoneyInput, useFormRefusal, type FormModalError } from '@erplora/ui/components';
+import { DateField, DecimalInput, InlineFeedback, MoneyInput, useFormRefusal, type FormModalError } from '@erplora/ui/components';
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
 import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { HubIcon } from '@erplora/ui/shell';
@@ -203,23 +203,15 @@ function removeVat(index: number): void {
           />
         </div>
       </FieldGroup>
-      <ion-input
-        data-testid="expense-form-withholding-rate"
+      <DecimalInput
+        testid="expense-form-withholding-rate"
         name="withholding_rate"
-        mode="md"
-        fill="outline"
-        label-placement="stacked"
-        type="number"
-        min="0"
-        max="100"
-        step="0.01"
+        :model-value="model.withholding_rate"
         :label="$t('expense.form.withholdingRate')"
-        :value="model.withholding_rate"
-        :readonly="readonly"
+        :disabled="readonly"
         :error-text="errors.withholding_rate"
         :aria-invalid="errors.withholding_rate ? 'true' : 'false'"
-        :class="{ 'ion-invalid ion-touched': errors.withholding_rate }"
-        @ion-input="input('withholding_rate', $event)"
+        @update:model-value="change('withholding_rate', $event)"
       />
       <MoneyInput
         testid="expense-form-withholding-amount"
