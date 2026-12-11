@@ -7,12 +7,13 @@ from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
 from apps.staff.models import Member, TimeOff
-from apps.staff.schemas.fields import MemberRefIn
+from apps.staff.schemas.fields import MemberDetailIn, MemberOfIn
 from apps.staff.schemas.members import (
     CompensationListIn,
     CompensationPage,
     CurrentMemberIn,
     CurrentMemberOut,
+    CurrentMemberRecordOut,
     MemberDetailOut,
     MemberListIn,
     MemberPage,
@@ -25,7 +26,7 @@ from base.ordering import list_order_for
 from base.sensitive import VIEW_TEAM_CONTACT
 from base.text_search import contains_text
 
-from .reads import _page, business_today, live_members, own_member, resolve_member
+from .reads import _page, business_today, live_members, own_member, require_any, resolve_member
 from .time_off_reads import _away_on, live_time_off
 
 # The model columns behind each sort key of the schemas.
@@ -107,7 +108,7 @@ def filter_members(members: QuerySet[Member], params: MemberListIn, *, contact: 
     "staff.member.detail",
     kind="query",
     permission="staff.view",
-    input=MemberRefIn,
+    input=MemberDetailIn,
     output=MemberDetailOut,
     expose_api=True,
     ai={
@@ -126,8 +127,44 @@ def filter_members(members: QuerySet[Member], params: MemberListIn, *, contact: 
         "description": "Returns the record of one staff member, by id or by name; never their pay."
     },
 )
-def member_detail(ctx: OperationContext, data: MemberRefIn) -> Member:
+def member_detail(ctx: OperationContext, data: MemberDetailIn) -> Member:
     return resolve_member(data.id, data.member)
+
+
+#: Who changes, deactivates or ends a record, and who creates a person's schedule or time off: what the reads of the
+#: person each of those writes takes ask for, no more.
+RECORD_PERMISSIONS = ("staff.change_member", "staff.delete_member")
+HOLDER_PERMISSIONS = ("staff.manage_settings", "staff.manage_time_off")
+
+
+# Not assistant tools: the person a write takes by their id or by what was said of them, found as the write finds them;
+# its card names the one found, and the write checks it with the same read before the card.
+@operation(
+    "staff.member.find",
+    kind="query",
+    permission=None,  # either of RECORD_PERMISSIONS, checked below
+    input=MemberDetailIn,
+    output=CurrentMemberRecordOut,
+    ai=INTERNAL,
+)
+def find_member(ctx: OperationContext, data: MemberDetailIn) -> Member:
+    """The person a change, a deactivation or a leaving acts on."""
+    require_any(ctx, RECORD_PERMISSIONS)
+    return resolve_member(data.id, data.member)
+
+
+@operation(
+    "staff.member.holder",
+    kind="query",
+    permission=None,  # either of HOLDER_PERMISSIONS, checked below
+    input=MemberOfIn,
+    output=CurrentMemberRecordOut,
+    ai=INTERNAL,
+)
+def find_holder(ctx: OperationContext, data: MemberOfIn) -> Member:
+    """The person a new schedule or a new time off is for."""
+    require_any(ctx, HOLDER_PERMISSIONS)
+    return resolve_member(data.member_id, data.member)
 
 
 @operation(

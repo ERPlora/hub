@@ -108,3 +108,39 @@ def test_only_who_may_add_a_member_resolves_its_role():
     with pytest.raises(PermissionDenied):
         resolve(as_role="hub_employee", role="Cajero")
     assert resolve(as_role="hub_manager", role="Cajero").name == "Cajero"
+
+
+# staff.role.find (STAFF-F02, hub#3364): the role a change of a record gives by its name, checked before the assistant's
+# card. A role's name is unique in any case, so its words never fit several.
+
+
+def find(as_role="hub_admin", **data):
+    op = get("staff.role.find")
+    return op(ctx_for(as_role), op.input.model_validate(data))
+
+
+def test_the_role_a_change_gives_is_the_active_one_its_name_says_in_any_case():
+    stylist = make_role("Stylist")
+    make_role("Manager")
+    assert find(role="STYLIST").model_dump() == {"id": stylist.id, "name": "Stylist"}
+
+
+def test_a_change_that_says_no_role_by_its_name_finds_none():
+    make_role("Stylist")
+    assert find().model_dump() == {"id": None, "name": None}
+
+
+@pytest.mark.parametrize("said", ["Plumber", "Retired"], ids=["a-name-it-does-not-have", "a-retired-name"])
+def test_a_role_name_the_business_does_not_have_is_refused_on_its_datum(said):
+    """The refusal the change itself gives (``InvalidPayload`` on ``role``), with the screen's words."""
+    make_role("Retired", is_active=False)
+    with pytest.raises(InvalidPayload) as refused:
+        find(role=said)
+    assert refused.value.fields == {"role": str(ROLE_UNAVAILABLE)}
+
+
+def test_only_who_may_change_a_member_finds_the_role_a_change_gives():
+    make_role("Cajero")
+    with pytest.raises(PermissionDenied):
+        find(as_role="hub_employee", role="Cajero")
+    assert find(as_role="hub_manager", role="Cajero").name == "Cajero"

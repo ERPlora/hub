@@ -4,7 +4,8 @@ import datetime as dt
 from decimal import Decimal
 
 import pytest
-from live.errors import PermissionDenied
+from live.errors import Conflict, NotFound, PermissionDenied
+from live.operations import get
 
 from apps.staff.models import Member, TimeOff
 from apps.staff.queries.members import list_members
@@ -181,6 +182,57 @@ def test_detail():
         "Ten years",
     )
     assert "booking_buffer" not in detail.model_dump()
+
+
+# staff.member.find (STAFF-F02, STAFF-F05, STAFF-F06) and staff.member.holder (STAFF-F13, STAFF-F17), hub#3364: the person
+# a change, a deactivation or a leaving acts on, and the person a new schedule or time off is for, checked before the
+# assistant's card as those writes find them, asking no more than the writes they check ask for.
+
+#: Each read, the datum it takes a person's id by, and the permissions of the writes it checks.
+FINDS = [
+    ("staff.member.find", "id", ("staff.change_member", "staff.delete_member")),
+    ("staff.member.holder", "member_id", ("staff.manage_settings", "staff.manage_time_off")),
+]
+
+
+def find(read: str, permissions: set[str] | None = None, **data):
+    op = get(read)
+    return op(ctx_for(permissions=permissions), op.input.model_validate(data))
+
+
+@pytest.mark.parametrize(("read", "by_id", "_"), FINDS)
+def test_the_person_said_by_words_or_by_id_is_found_by_their_whole_name(read, by_id, _):
+    luis = make_member("Luis", "Gómez")
+    make_member("Ana", "López")
+    expected = {"id": luis.id, "full_name": "Luis Gómez"}
+    assert find(read, member="luis").model_dump() == expected
+    assert find(read, **{by_id: str(luis.id)}).model_dump() == expected
+
+
+@pytest.mark.parametrize(("read", "_", "__"), FINDS)
+def test_words_several_people_fit_are_refused_naming_them(read, _, __):
+    make_member("Ana", "López")
+    make_member("Ana", "Ruiz")
+    with pytest.raises(Conflict) as refused:
+        find(read, member="ana")
+    assert refused.value.code == "staff.ambiguous_member"
+    assert "Ana López, Ana Ruiz" in str(refused.value)
+
+
+@pytest.mark.parametrize(("read", "_", "__"), FINDS)
+def test_words_nobody_live_fits_are_not_found(read, _, __):
+    make_member("Marta", "Gil", status=TERMINATED)
+    with pytest.raises(NotFound):
+        find(read, member="marta")
+
+
+@pytest.mark.parametrize(("read", "_", "permissions"), FINDS)
+def test_whoever_may_run_a_write_it_checks_finds_the_person_without_seeing_the_team(read, _, permissions):
+    make_member("Luis", "Gómez")
+    for permission in permissions:
+        assert find(read, {"base.view_home", permission}, member="luis").full_name == "Luis Gómez"
+    with pytest.raises(PermissionDenied):
+        find(read, {"base.view_home", "staff.view"}, member="luis")
 
 
 # staff.member.mine (STAFF-F08)

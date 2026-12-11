@@ -9,7 +9,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import StringConstraints, ValidationInfo, field_validator
 
-from base.schemas.assistant import colour, names
+from base.schemas.assistant import colour, names, unless_given
 
 T = TypeVar("T")
 
@@ -61,6 +61,14 @@ D_ROLE = "Name of the role, when its id is not known (an active role of this bus
 # may have a «Regular schedule», and one person can ask for several absences.
 A_MEMBER = names("staff.member.detail", name=("full_name",))
 A_ROLE = names("staff.role.detail")
+# What a person says of the person or the role a write takes, read as that write finds them (``resolve_member``,
+# ``role_for``): the card names the one found, and words several fit, or none, draw no card.
+A_MEMBER_SAID = names("staff.member.find", by="member", name=("full_name",), as_said=True, unless=("id",))
+A_MEMBER_OF_SAID = names("staff.member.holder", by="member", name=("full_name",), as_said=True, unless=("member_id",))
+A_ROLE_SAID = names("staff.role.resolve", by="role", as_said=True, unless=("role_id",))
+# A change of a record takes the role said by its name over the one sent by its id: beside it, the id goes unread.
+A_NEW_ROLE_SAID = names("staff.role.find", by="role", as_said=True)
+A_ROLE_UNLESS_SAID = unless_given(A_ROLE, "role")
 # What the card calls the record a write acts on.
 MEMBER = gettext_noop("Staff member")
 ROLE = gettext_noop("Role")
@@ -110,7 +118,7 @@ class DeletedOut(Schema):
 # A staff member, by id or by name
 
 
-class MemberRefIn(Schema):
+class MemberDetailIn(Schema):
     id: MemberId = None
     member: MemberName | None = Field(
         None, validate_default=True, description=D_MEMBER, json_schema_extra={"name_of": "id"}
@@ -124,3 +132,19 @@ class MemberOfIn(Schema):
     member: MemberName | None = Field(None, validate_default=True, description=D_MEMBER)
 
     _named = _said_by("member_id")
+
+
+class MemberRefIn(MemberDetailIn):
+    """The person a write acts on, by id or by name: the name read as the write finds them."""
+
+    member: MemberName | None = Field(
+        None, validate_default=True, description=D_MEMBER, json_schema_extra={**A_MEMBER_SAID, "name_of": "id"}
+    )
+
+
+class SaidMemberOfIn(MemberOfIn):
+    """The person a new record is for, by id or by name: the name read as the write finds them."""
+
+    member: MemberName | None = Field(
+        None, validate_default=True, description=D_MEMBER, json_schema_extra=A_MEMBER_OF_SAID
+    )

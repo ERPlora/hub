@@ -1567,6 +1567,7 @@
       "staff__role__list": "Look for staff roles",
       "staff__role__update": "Change a staff role",
       "staff__role__resolve": "Work out the role a new team member would get",
+      "staff__role__find": "Find the role a change of a team member gives by its name",
       "staff__schedule__create": "Create a work schedule",
       "staff__schedule__detail": "Read a work schedule",
       "staff__schedule__list": "Look for work schedules",

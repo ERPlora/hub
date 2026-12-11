@@ -11,7 +11,7 @@ from apps.staff import queries, services
 from apps.staff.schemas.accounts import AccountListIn
 from apps.staff.schemas.availability import AvailabilityIn
 from apps.staff.schemas.commissions import CommissionReportIn, CommissionSummaryIn
-from apps.staff.schemas.fields import ByIdIn, MemberRefIn
+from apps.staff.schemas.fields import ByIdIn, MemberDetailIn, MemberRefIn
 from apps.staff.schemas.members import (
     BulkCreateIn,
     CompensationListIn,
@@ -37,7 +37,7 @@ async def member_list(request, params: Query[MemberListIn]):
 
 
 @bind(router, "staff.member.detail", "/staff/members/detail")
-async def member_detail(request, params: Query[MemberRefIn]):
+async def member_detail(request, params: Query[MemberDetailIn]):
     return await run_operation(request, queries.members.member_detail, params)
 
 

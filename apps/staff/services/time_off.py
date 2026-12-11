@@ -75,6 +75,7 @@ TRANSITIONS = {
         "for a staff member, by id or by name; it starts pending.",
         "risk": "normal",
         "summary": time_off_card.summary,
+        "check": "staff.member.holder",
     },
 )
 def create_time_off(ctx: OperationContext, data: TimeOffIn) -> TimeOff | None:

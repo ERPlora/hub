@@ -185,8 +185,9 @@ def _bulk_row(row: Any) -> tuple[str | None, dict]:
         "description": "Changes the details of a staff member, named by id or by name (only what is sent; "
         "it can change their pay, role and linked user).",
         "risk": "high",
-        # An account without access to the business is told to the model before the card, which could not name it.
-        "check": "staff.account.check",
+        # The person and the role said by their names, as the change finds them, and an account without access to the
+        # business are told to the model before the card, which names what it found.
+        "check": ("staff.member.find", "staff.role.find", "staff.account.check"),
     },
 )
 def update_member(ctx: OperationContext, data: MemberPatchIn) -> Member | None:
@@ -241,6 +242,7 @@ def update_member(ctx: OperationContext, data: MemberPatchIn) -> Member | None:
         "description": "Deactivates a staff member (named by id or by name) without deleting anything: "
         "they stop being bookable. For a stretch away from the business, never a break within their working day.",
         "risk": "high",
+        "check": "staff.member.find",
     },
 )
 def deactivate_member(ctx: OperationContext, data: MemberRefIn) -> Member | None:
@@ -278,6 +280,7 @@ def deactivate_member(ctx: OperationContext, data: MemberRefIn) -> Member | None
         "description": "Terminates a staff member (named by id or by name) for good: stamps the last day "
         "(today by default) and the reason, frees their user and removes them from the team.",
         "risk": "high",
+        "check": "staff.member.find",
     },
 )
 def terminate_member(ctx: OperationContext, data: TerminateIn) -> dict:
