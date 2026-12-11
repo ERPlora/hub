@@ -49,6 +49,8 @@ export interface ProductIn {
   unit?: UnitCode;
   price_quantity?: DecimalIn;
   pricing_unit?: UnitCode | null;
+  /** Kilos a box weighs, more or less, of a product measured by weight; `null`: none. */
+  box_weight?: DecimalIn | null;
   /** `null` follows the business's setting. */
   track_stock?: boolean | null;
   category_ids?: string[];
@@ -71,6 +73,8 @@ export interface ProductPatchIn extends ProductRefIn {
   unit?: UnitCode;
   price_quantity?: DecimalIn;
   pricing_unit?: UnitCode;
+  /** `'0'` removes it. */
+  box_weight?: DecimalIn;
   track_stock?: boolean;
   /** All of its categories: replaces the ones it had. */
   category_ids?: string[];
@@ -106,6 +110,9 @@ export interface ProductOut extends SaleProductOut {
   ean13: string | null;
   stock: string;
   low_stock_threshold: string;
+  /** Kilos a box weighs, more or less; `null`: none. The server always sends it; optional only so that the products
+   *  other apps' tests typed before it still compile. */
+  box_weight?: string | null;
   /** Its own decision; `null` follows the business. */
   track_stock: boolean | null;
   is_active: boolean;

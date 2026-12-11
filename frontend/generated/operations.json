@@ -3810,5 +3810,41 @@
   "expense.settings.update": {
     "method": "post",
     "path": "/api/expense/settings/update"
+  },
+  "sales_order.order.list": {
+    "method": "get",
+    "path": "/api/sales_order/orders"
+  },
+  "sales_order.order.get": {
+    "method": "get",
+    "path": "/api/sales_order/orders/detail"
+  },
+  "sales_order.order.customers": {
+    "method": "get",
+    "path": "/api/sales_order/customers"
+  },
+  "sales_order.order.usual": {
+    "method": "get",
+    "path": "/api/sales_order/usual"
+  },
+  "sales_order.order.catalog": {
+    "method": "get",
+    "path": "/api/sales_order/catalog"
+  },
+  "sales_order.order.create": {
+    "method": "post",
+    "path": "/api/sales_order/orders"
+  },
+  "sales_order.order.update": {
+    "method": "post",
+    "path": "/api/sales_order/orders/update"
+  },
+  "sales_order.order.cancel": {
+    "method": "post",
+    "path": "/api/sales_order/orders/cancel"
+  },
+  "sales_order.order.deliver": {
+    "method": "post",
+    "path": "/api/sales_order/orders/deliver"
   }
 }

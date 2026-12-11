@@ -1,0 +1,176 @@
+{
+  "sales_order": {
+    "title": "Pedidos de venta",
+    "tabs": {
+      "label": "Secciones de Pedidos de venta"
+    },
+    "reconnecting": "Reconectando…",
+    "appInactive": "Esta app no está activa en este negocio",
+    "retry": "Reintentar",
+    "deletedCustomer": "Cliente borrado",
+    "status": {
+      "pending": "Pendiente de entrega",
+      "invoiced": "Facturado",
+      "cancelled": "Cancelado"
+    },
+    "new": {
+      "editTitle": "Cambiar {number}",
+      "back": "Atrás"
+    },
+    "customers": {
+      "search": "Buscar cliente o NIF…",
+      "recent": "Recientes",
+      "all": "Clientes",
+      "columns": {
+        "customer": "Cliente",
+        "lastOrder": "Último pedido",
+        "owed": "Pendiente"
+      },
+      "overdue": "Vencido {amount}",
+      "noResults": "Ningún cliente coincide con «{query}»",
+      "empty": "Todavía no hay clientes",
+      "emptyMessage": "Da de alta tus clientes en Clientes.",
+      "loadError": "No se pudieron cargar los clientes",
+      "entity": {
+        "one": "cliente",
+        "many": "clientes"
+      }
+    },
+    "header": {
+      "changeCustomer": "Cambiar de cliente",
+      "owed": "Pendiente {amount}",
+      "overdue": "{count} factura vencida · {amount} | {count} facturas vencidas · {amount}"
+    },
+    "products": {
+      "label": "Productos",
+      "usual": "Habitual",
+      "catalog": "Catálogo",
+      "searchAll": "Buscar en todo",
+      "search": "Buscar producto…",
+      "repeat": "Repetir el último pedido",
+      "repeatMeta": "{date} · {count} línea | {date} · {count} líneas",
+      "lastTime": "Última vez: {boxes}",
+      "left": "Quedan {stock}",
+      "outOfStock": "Sin stock",
+      "perKilo": "≈ {kilos} kg/caja · {price}/kg",
+      "noUsual": "Aún no ha pedido nada",
+      "seeCatalog": "Ver el catálogo",
+      "nothingFound": "Nada coincide con «{query}»",
+      "clearSearch": "Borrar la búsqueda",
+      "all": "Todo",
+      "categories": "Categorías",
+      "empty": "No hay productos a la venta",
+      "loadError": "No se pudieron cargar los productos",
+      "repeated": "Líneas del {date}, con los precios de hoy",
+      "repeatedOrder": "Líneas de {number}, con los precios de hoy",
+      "quantity": "Cantidad de {name}",
+      "less": "Una caja menos: {name}",
+      "more": "Una caja más: {name}",
+      "showMore": "Ver más"
+    },
+    "panel": {
+      "title": "Pedido",
+      "close": "Cerrar el pedido",
+      "empty": "Sin líneas todavía",
+      "discount": "Descuento: {name}",
+      "discountField": "Descuento (%)",
+      "discountInvalid": "Escribe un descuento de 0 a 100",
+      "remove": "Quitar: {name}",
+      "delivery": "Entrega",
+      "note": "Nota del pedido",
+      "save": "Guardar pedido",
+      "deliver": "Entregar y facturar",
+      "saveFailed": "No se pudo guardar el pedido",
+      "saved": "Pedido {number} guardado",
+      "updated": "Pedido {number} actualizado",
+      "review": "Revisar pedido",
+      "lines": "{count} línea | {count} líneas",
+      "toWeigh": "{count} sin pesar | {count} sin pesar",
+      "withoutVat": "sin IVA",
+      "estimated": "sin IVA, estimado"
+    },
+    "breakdown": {
+      "base": "Base imponible {rate} %",
+      "subtotal": "Total sin IVA",
+      "vat": "IVA {rate} %",
+      "total": "Total",
+      "estimate": "Estimado: {count} línea sin pesar | Estimado: {count} líneas sin pesar"
+    },
+    "deliver": {
+      "weighTitle": "Pesar",
+      "kilos": "Kilos reales",
+      "kilosLabel": "Kilos reales: {name}",
+      "approx": "Aprox. {kilos} kg",
+      "kilosMissing": "Escribe los kilos",
+      "missing": "Falta pesar {count} línea | Falta pesar {count} líneas",
+      "rest": "Resto del pedido · {count} línea | Resto del pedido · {count} líneas",
+      "boxesAt": "{count} caja · {price}/kg | {count} cajas · {price}/kg",
+      "cancel": "Cancelar",
+      "continue": "Continuar",
+      "title": "Entregar y facturar",
+      "how": "¿Cómo se cobra?",
+      "credit": "A crédito",
+      "cash": "Efectivo",
+      "transfer": "Transferencia",
+      "terms": "Vencimiento",
+      "days": "{count} día | {count} días",
+      "dueOn": "Vence el {date}",
+      "issue": "Emitir factura",
+      "backToWeigh": "Volver a pesar",
+      "issued": "Factura {number} emitida"
+    },
+    "orders": {
+      "search": "Buscar pedido o cliente…",
+      "statusFilter": "Estado",
+      "allStatuses": "Todos los estados",
+      "columns": {
+        "number": "Número",
+        "date": "Fecha",
+        "customer": "Cliente",
+        "rep": "Comercial",
+        "delivery": "Entrega",
+        "total": "Total",
+        "status": "Estado"
+      },
+      "actions": {
+        "view": "Ver",
+        "deliver": "Entregar y facturar",
+        "repeat": "Repetir",
+        "change": "Cambiar",
+        "cancel": "Cancelar"
+      },
+      "empty": "Todavía no hay pedidos",
+      "emptyMessage": "Toma el primero en Nuevo pedido.",
+      "noResults": "Ningún pedido coincide",
+      "loadError": "No se pudieron cargar los pedidos",
+      "entity": {
+        "one": "pedido",
+        "many": "pedidos"
+      },
+      "estimated": "Estimado: alguna línea sin pesar"
+    },
+    "cancel": {
+      "title": "¿Cancelar {number}?",
+      "back": "Volver",
+      "confirm": "Cancelar pedido",
+      "done": "Pedido {number} cancelado"
+    },
+    "view": {
+      "customer": "Cliente",
+      "date": "Fecha",
+      "delivery": "Entrega",
+      "rep": "Comercial",
+      "invoice": "Factura",
+      "payment": "Cobro",
+      "paid": "Cobrada",
+      "dueOn": "Vence el {date}",
+      "note": "Nota",
+      "lines": "Líneas del pedido",
+      "product": "Producto",
+      "boxes": "Cajas",
+      "amount": "Importe",
+      "close": "Cerrar",
+      "loadError": "No se pudo cargar el pedido"
+    }
+  }
+}

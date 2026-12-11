@@ -77,7 +77,7 @@ def test_inventory_is_in_the_store_and_in_the_restaurant_template():
     config = inventory()
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
-    assert config.verticals == ["restaurant"]
+    assert config.verticals == ["distribution", "restaurant"]
     assert config.listed is True
 
 
@@ -217,8 +217,9 @@ def test_every_operation_is_a_tool_of_the_assistant():
     # 31 + the product's image (INVENTORY-F30, F31): set_image, upload_image, suggest_image; + the category the
     # assistant's card names; + the restore of a deleted product, the recovery of a deleted category and of a product
     # no longer held, the platform's alone (INVENTORY-F34, INVENTORY-F07, BASE-F114); + the four checks of what a
-    # write names (hub#2295); + the reorder of the till's strip (INVENTORY-F37).
-    assert len(operations) == 43
+    # write names (hub#2295); + the reorder of the till's strip (INVENTORY-F37); + the stock a delivered sales order
+    # takes (INVENTORY-F39).
+    assert len(operations) == 44
     for op in operations:
         _assert_tool_declaration(op)
 

@@ -66,11 +66,11 @@ def test_invoice_is_a_free_module_of_the_sales_group():
     assert config.icon == "ion:receipt-outline"
 
 
-def test_invoice_is_in_the_store_and_in_its_three_verticals():
+def test_invoice_is_in_the_store_and_in_its_four_verticals():
     config = invoice()
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
-    assert config.verticals == ["hair_salon", "invoicing", "restaurant"]
+    assert config.verticals == ["distribution", "hair_salon", "invoicing", "restaurant"]
     assert config.listed is True
 
 
@@ -140,6 +140,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.invoice.export",
         "invoice.invoice.revenue",
         "invoice.invoice.revenue_breakdown",
+        "invoice.invoice.owed",
         "invoice.invoice.get",
         "invoice.invoice.by_source",
         "invoice.invoice.document",
@@ -227,7 +228,8 @@ def test_every_operation_is_described_for_the_assistant():
     }
     # The ticket's public page's read and the A4 the screens frame are the screens' own, never assistant tools; a
     # template's logo is the image file the person picks in its window, as the business's logo is (base.business.logo_set);
-    # the name of a line's product or service and what a manual invoice will be are the assistant's card's own.
+    # the name of a line's product or service and what a manual invoice will be are the assistant's card's own; what each
+    # customer owes is a read of Sales orders' screen.
     for internal in (
         "invoice.record.get",
         "invoice.invoice.create_preview",
@@ -236,6 +238,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.quote.page",
         "invoice.template.logo_set",
         "invoice.template.logo_remove",
+        "invoice.invoice.owed",
     ):
         assert ops.pop(internal).ai is INTERNAL, internal
     for name, op in ops.items():

@@ -1,0 +1,88 @@
+"""What an order adds up to, the way Invoicing closes the invoice it becomes: each line is its quantity by its price
+after the discount, rounded to the cent, and the VAT is closed once per rate on that rate's base. A line sold by weight
+counts its real kilos, or its boxes by their approximate weight until it is weighed; then the order is an estimate."""
+
+from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
+
+HUNDRED = Decimal(100)
+THOUSANDTH = Decimal("0.001")
+#: How many of each unit of weight a kilo is.
+KILO_IN = {"kg": Decimal(1), "g": Decimal(1000), "t": Decimal("0.001")}
+
+
+@dataclass(frozen=True)
+class Line:
+    boxes: int
+    #: Without VAT, per box, or per kilo of a line sold by weight, before the discount.
+    unit_price: int
+    tax_rate: Decimal
+    discount: Decimal = Decimal(0)
+    weighed: bool = False
+    #: The kilos a box weighs, more or less; none counts a box as a kilo.
+    box_weight: Decimal | None = None
+    kilos: Decimal | None = None
+
+
+@dataclass(frozen=True)
+class Rate:
+    rate: Decimal
+    base: int
+    tax: int
+    estimated: bool
+
+
+@dataclass(frozen=True)
+class Totals:
+    rates: list[Rate]
+    base: int
+    tax: int
+    total: int
+    estimated: bool
+    #: Lines sold by weight still without their real kilos.
+    to_weigh: int
+
+
+def half_up(value: Decimal) -> int:
+    return int(value.quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
+
+def net_price(unit_price: int, discount: Decimal) -> int:
+    return half_up(Decimal(unit_price) * (HUNDRED - discount) / HUNDRED)
+
+
+def unweighed(line: Line) -> bool:
+    return line.weighed and line.kilos is None
+
+
+def line_quantity(line: Line) -> Decimal:
+    """Boxes; the kilos of a line sold by weight, the real ones or its boxes by the weight of a box."""
+    if not line.weighed:
+        return Decimal(line.boxes)
+    if line.kilos is not None:
+        return line.kilos
+    return line.boxes * (line.box_weight or Decimal(1))
+
+
+def line_amount(line: Line) -> int:
+    return half_up(line_quantity(line) * net_price(line.unit_price, line.discount))
+
+
+def delivered_quantity(line: Line, unit: str) -> Decimal:
+    """What a line delivers in the unit of its product: its boxes, or its kilos in its unit of weight."""
+    if not line.weighed:
+        return Decimal(line.boxes)
+    return (line_quantity(line) * KILO_IN[unit]).quantize(THOUSANDTH)
+
+
+def totals(lines: list[Line]) -> Totals:
+    rates = []
+    for rate in sorted({line.tax_rate for line in lines}, reverse=True):
+        own = [line for line in lines if line.tax_rate == rate]
+        base = sum(line_amount(line) for line in own)
+        tax = half_up(base * rate / HUNDRED)
+        rates.append(Rate(rate=rate, base=base, tax=tax, estimated=any(unweighed(line) for line in own)))
+    base = sum(rate.base for rate in rates)
+    tax = sum(rate.tax for rate in rates)
+    to_weigh = sum(1 for line in lines if unweighed(line))
+    return Totals(rates=rates, base=base, tax=tax, total=base + tax, estimated=to_weigh > 0, to_weigh=to_weigh)

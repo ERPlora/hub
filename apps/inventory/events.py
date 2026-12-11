@@ -3,10 +3,11 @@
 services/ records them in the outbox, in the command's transaction; live.py names the ones that
 re-run each live query. Each event carries only what the WORKBOOK's «Lo que avisa» lists.
 
-Reactions: a paid sale lowers the stock, a voided one restores it and a refund puts its returned units back, each
-through an operation of this app run as the system, in its own transaction. The worker's outbox relay
-(``base/relay.py``) hands each delivered event to ``react``; the operations are idempotent per sale (per refund for a
-refund), so a repeated delivery changes nothing. ``sale`` does not require ``inventory``: this is the only link.
+Reactions: a paid sale and a delivered sales order lower the stock, a voided sale restores it and a refund puts its
+returned units back, each through an operation of this app run as the system, in its own transaction. The worker's
+outbox relay (``base/relay.py``) hands each delivered event to ``react``; the operations are idempotent per sale (per
+refund for a refund), so a repeated delivery changes nothing. Neither ``sale`` nor ``sales_order`` requires ``inventory``: this is
+the only link.
 """
 
 from typing import Any
@@ -69,11 +70,15 @@ SALE_VOIDED = "sale.sale.voided"
 # INVENTORY-F24: the units a refund returns go back to the stock.
 SALE_REFUNDED = "sale.sale.refunded"
 
+# Sales orders' event (its WORKBOOK fixes the payload): what an order delivered leaves the stock (INVENTORY-F39).
+ORDER_DELIVERED = "sales_order.order.delivered"
+
 #: Event of another app → the operation of this app that reacts to it.
 REACTIONS = {
     SALE_COMPLETED: "inventory.stock.apply_sale",
     SALE_VOIDED: "inventory.stock.restore_sale",
     SALE_REFUNDED: "inventory.stock.restore_refund",
+    ORDER_DELIVERED: "inventory.stock.apply_delivery",
 }
 
 

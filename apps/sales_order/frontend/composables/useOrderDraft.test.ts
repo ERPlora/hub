@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+
+import { COLA, customerRow, LOIN, orderOut, productRow, lineOut } from '../__tests__/mount-sales-order';
+import { nextWeekday, useOrderDraft } from './useOrderDraft';
+
+const BEER = productRow();
+
+describe('the order on screen (SALES_ORDER-F02, F04)', () => {
+  it('adds a product with its boxes, changes them and drops it at zero, in the order they were added', () => {
+    const draft = useOrderDraft();
+    draft.setBoxes(BEER, 10);
+    draft.setBoxes(COLA, 4);
+    draft.setBoxes(BEER, 12);
+    expect(draft.items.value.map((item) => [item.name, item.boxes])).toEqual([
+      ['Cerveza rubia caja 24 × 33 cl', 12],
+      ['Refresco de cola caja 24 × 33 cl', 4],
+    ]);
+    expect(draft.boxesOf('p1')).toBe(12);
+    draft.setBoxes(BEER, 0);
+    expect(draft.items.value.map((item) => item.productId)).toEqual(['p5']);
+    expect(draft.boxesOf('p1')).toBe(0);
+  });
+
+  it('adds up without VAT, with each line’s discount, and estimates the lines sold by weight', () => {
+    const draft = useOrderDraft();
+    draft.setBoxes(BEER, 10);
+    draft.setBoxes(LOIN, 2);
+    expect(draft.setDiscount('p1', '5')).toBe(true);
+    expect([draft.figures.value.base, draft.figures.value.estimated, draft.figures.value.toWeigh]).toEqual([15160 + 8100, true, 1]);
+    draft.setKilos('p17', '10.35');
+    expect([draft.figures.value.base, draft.figures.value.estimated]).toEqual([15160 + 8384, false]);
+  });
+
+  it('refuses a discount that is not from 0 to 100 with two decimals at most, and reads a comma', () => {
+    const draft = useOrderDraft();
+    draft.setBoxes(BEER, 1);
+    expect([draft.setDiscount('p1', '101'), draft.setDiscount('p1', '5,555'), draft.setDiscount('p1', 'mucho')]).toEqual([false, false, false]);
+    expect(draft.setDiscount('p1', '7,5')).toBe(true);
+    expect(draft.linesIn()).toEqual([{ product_id: 'p1', boxes: 1, discount: '7.5' }]);
+    expect(draft.setDiscount('p1', '')).toBe(true);
+    expect(draft.linesIn()).toEqual([{ product_id: 'p1', boxes: 1, discount: '0' }]);
+  });
+
+  it('repeats an order’s boxes at today’s prices, without its discounts, leaving out what is no longer sold', () => {
+    const draft = useOrderDraft();
+    draft.setBoxes(BEER, 1);
+    draft.setDiscount('p1', '10');
+    draft.repeat([{ product_id: 'p1', boxes: 10 }, { product_id: 'gone', boxes: 3 }, { product_id: 'p5', boxes: 4 }], [BEER, COLA]);
+    expect(draft.linesIn()).toEqual([
+      { product_id: 'p1', boxes: 10, discount: '0' },
+      { product_id: 'p5', boxes: 4, discount: '0' },
+    ]);
+  });
+
+  it('takes a pending order to change it, with its discounts, its delivery and its note', () => {
+    const draft = useOrderDraft();
+    const order = orderOut({ note: 'Por la tarde', delivery_date: '2026-12-14', lines: [lineOut({ discount: '5.00' })] });
+    draft.load(order, customerRow());
+    expect([draft.editing.value?.number, draft.delivery.value, draft.note.value, draft.customer.value?.name]).toEqual([
+      'P-2026-0142',
+      '2026-12-14',
+      'Por la tarde',
+      'Bar La Plaza',
+    ]);
+    expect(draft.linesIn()).toEqual([{ product_id: 'p1', boxes: 10, discount: '5' }]);
+    draft.reset();
+    expect([draft.items.value, draft.editing.value, draft.note.value, draft.customer.value]).toEqual([[], null, '', null]);
+  });
+
+  it('sends the real kilos of the lines sold by weight only', () => {
+    const draft = useOrderDraft();
+    draft.setBoxes(BEER, 1);
+    draft.setBoxes(LOIN, 2);
+    draft.setKilos('p17', '10.35');
+    expect(draft.weightsIn()).toEqual([{ product_id: 'p17', kilos: '10.35' }]);
+  });
+
+  it('is delivered the next weekday unless another day is chosen', () => {
+    expect([nextWeekday('2026-12-10'), nextWeekday('2026-12-11'), nextWeekday('2026-12-12')]).toEqual(['2026-12-11', '2026-12-14', '2026-12-14']);
+  });
+});

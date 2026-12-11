@@ -49,6 +49,8 @@ from base.tenancy.context import HUB_SCOPE_KIND, HubContextMissing, current_hub,
 from base.tenancy.identity import HubIdentityMismatch
 from base.validation_messages import refused_datum, refused_fields
 
+#: Sales' settings, which say whether the business's prices carry the tax.
+SALE_SETTINGS = "sale.settings.get"
 #: Whether the operation running is one an app asked of another (:func:`call`), not one somebody asked for.
 _on_the_way: ContextVar[bool] = ContextVar("base_on_the_way", default=False)
 
@@ -207,6 +209,15 @@ def answer_if_on(ctx: OperationContext, name: str, data: dict) -> Any:
         return call(ctx, name, data)
     except (UnknownOperation, AppInactive, PermissionDenied):
         return None
+
+
+def prices_carry_tax(ctx: OperationContext) -> bool:
+    """Whether the business's prices carry the tax: Sales' «Prices include VAT», read as the platform (whoever asks
+    needs not manage the till to be priced as it), or yes without Sales, as at any till."""
+    settings_read = get_operation(SALE_SETTINGS)
+    as_platform = dataclasses.replace(ctx, permissions=ctx.permissions | {settings_read.permission})
+    settings = answer_if_on(as_platform, SALE_SETTINGS, {})
+    return settings is None or settings.default_tax_included
 
 
 def _host_name(request: HttpRequest) -> str:

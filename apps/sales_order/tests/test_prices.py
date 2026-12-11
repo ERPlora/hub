@@ -1,0 +1,92 @@
+"""What a customer pays for each product, without VAT: their group's price list or the catalog's price, as Price lists
+resolves it, with the VAT taken out when that price carries it; per box, or per kilo of a product sold by weight."""
+
+from decimal import Decimal
+
+from apps.sales_order.prices import Pricer, weighed
+
+from .conftest import HUB_DB, ctx_for, customer, prices_with_tax, product, run
+
+pytestmark = HUB_DB
+
+
+def hospitality(tax_included: bool | None = False):
+    """The group «Hostelería» and its price list, which prices the beer at 15,96 € the box."""
+    group = run("customer.group.create", {"name": "Hostelería"})
+    listed = run(
+        "pricing.price_list.create",
+        {"code": "HOST", "name": "Tarifa Hostelería", "customer_group_id": str(group.id), "tax_included": tax_included},
+    )
+    return group, listed
+
+
+def in_group(card, group):
+    run("customer.customer.set_groups", {"id": str(card.id), "group_ids": [str(group.id)]})
+
+
+def test_a_customer_without_a_price_list_pays_the_catalog_without_its_vat():
+    prices_with_tax(True)
+    beer = product("Cerveza rubia caja 24 × 33 cl", "CER-01", 2033)  # 16,80 € + 21 %
+    bar = customer("Bar Los Arcos")
+
+    [priced] = Pricer(ctx_for(), bar.id).priced([beer])
+
+    assert (priced.price, priced.tax_rate, priced.price_list) == (1680, Decimal("21.00"), None)
+
+
+def test_a_catalog_without_vat_is_taken_as_it_is():
+    prices_with_tax(False)
+    beer = product("Cerveza rubia caja 24 × 33 cl", "CER-01", 1680)
+
+    [priced] = Pricer(ctx_for(), customer("Bar Los Arcos").id).priced([beer])
+
+    assert (priced.price, priced.tax_rate) == (1680, Decimal("21.00"))
+
+
+def test_a_customer_of_a_group_pays_its_price_list():
+    prices_with_tax(True)
+    beer = product("Cerveza rubia caja 24 × 33 cl", "CER-01", 2033)
+    group, listed = hospitality(tax_included=False)
+    run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "CER-01", "price": 1596})
+    plaza = customer("Bar La Plaza")
+    in_group(plaza, group)
+
+    [priced] = Pricer(ctx_for(), plaza.id).priced([beer])
+
+    assert (priced.price, priced.price_list) == (1596, "Tarifa Hostelería")
+
+
+def test_a_price_list_with_vat_has_it_taken_out():
+    prices_with_tax(False)
+    beer = product("Cerveza rubia caja 24 × 33 cl", "CER-01", 1680)
+    group, listed = hospitality(tax_included=None)
+    run("pricing.price_item.add", {"price_list_id": str(listed.id), "product": "CER-01", "price": 1931})
+    plaza = customer("Bar La Plaza")
+    in_group(plaza, group)
+    prices_with_tax(True)
+
+    [priced] = Pricer(ctx_for(), plaza.id).priced([beer])
+
+    assert priced.price == 1596  # 19,31 € with 21 % of VAT
+
+
+def test_a_product_sold_by_weight_is_priced_per_kilo_whatever_its_unit_of_weight():
+    prices_with_tax(False)
+    loin = product("Lomo de cerdo caja", "LOM-01", 810, unit="kg", box_weight="5")
+    ham = product("Jamón loncheado", "JAM-01", 250, unit="g", price_quantity="100", pricing_unit="g")
+    beer = product("Cerveza rubia caja 24 × 33 cl", "CER-01", 1680)
+
+    assert [weighed(each) for each in (loin, ham, beer)] == [True, True, False]
+    priced = Pricer(ctx_for(), customer("Restaurante La Huerta").id).priced([loin, ham])
+    assert [each.price for each in priced] == [810, 2500]
+
+
+def test_a_product_whose_vat_cannot_be_resolved_is_left_out():
+    prices_with_tax(False)
+    beer = product("Cerveza rubia caja 24 × 33 cl", "CER-01", 1680)
+    run("tax.category.create", {"key": "shop.own", "name": "Propia"})
+    loose = product("Sin tipo", "SIN-01", 100, tax="shop.own")
+
+    priced = Pricer(ctx_for(), customer("Bar Los Arcos").id).priced([loose, beer])
+
+    assert [each.product_id for each in priced] == [beer.id]

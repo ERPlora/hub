@@ -181,8 +181,8 @@ fila abre la ficha. Si la fila no tiene sitio, salen columnas de la tabla, nunca
 El **+** y «Editar» abren el panel lateral del formulario: Nombre, SKU (al crear, con la nota «Déjalo vacío
 para numerarlo solo (10000, 10001…).»; bloqueado al editar: «El SKU es la identidad del producto: no se edita»), Precio, «Coste (<moneda>)», «Stock inicial» (solo al
 crear), «Umbral stock bajo», «EAN-13», «Descripción», «Tipo» («Físico» o «Servicio», solo al
-crear), la casilla «Controlar stock de este artículo» con su nota, «Unidad de medida», «Categoría
-fiscal» («Elige una categoría fiscal»), «Categorías» (si hay alguna) y la casilla «Mostrar en la página web»
+crear), la casilla «Controlar stock de este artículo» con su nota, «Unidad de medida», «Peso aproximado
+por caja (kg)» (solo con una unidad de peso), «Categoría fiscal» («Elige una categoría fiscal»), «Categorías» (si hay alguna) y la casilla «Mostrar en la página web»
 (marcada en un alta), y «Guardar» / «Guardar cambios» («Guardando…»). Mientras falta el nombre o la categoría
 fiscal, el botón está apagado y encima de los botones sale qué falta, una cosa cada vez.
 
@@ -319,6 +319,7 @@ Escape y tocar fuera del panel (hub#1023).
 | INVENTORY-F36 | Mostrar u ocultar un producto en la página web | hecho |
 | INVENTORY-F37 | Ordenar las categorías del TPV | hecho |
 | INVENTORY-F38 | Traducir un producto o una categoría para la carta pública | no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312) |
+| INVENTORY-F39 | Bajar el stock al entregar un pedido de venta | hecho |
 | | **Importar y exportar** | |
 | INVENTORY-F09 | Importar productos desde un CSV o un Excel | hecho |
 | INVENTORY-F10 | Importar categorías desde un CSV o un Excel | hecho |
@@ -1016,16 +1017,21 @@ Pasos:
    escalón.
 4. En el TPV el artículo se vende tecleando la cantidad (0,532 kg) y la venta baja esa cantidad
    exacta, sin redondear.
+5. Con una unidad de peso («Kilogramo (kg)», «Gramo (g)» o «Tonelada (t)»), el artículo se vende al peso y el
+   formulario pide además el «Peso aproximado por caja (kg)», opcional: lo que pesa más o menos una caja de ese
+   artículo (una caja de lomo, unos 5 kg). Al pasar a otra unidad, el campo se vacía. Pedidos de venta lo pide por
+   cajas, enseña el importe estimado con ese peso y lo factura por los kilos reales al entregarlo.
 Entra: las unidades del negocio, que llegan al activar Inventario.
-Sale: el producto con su unidad. Ventas la lee para la línea; el precio es por 1 de la unidad.
+Sale: el producto con su unidad y, si se vende al peso, su peso aproximado por caja. Ventas la lee para la línea;
+el precio es por 1 de la unidad.
 Por el asistente o la API, el precio se puede referir a otra cantidad (por 100 g, o por kilo con
 el stock en gramos). Una copia de seguridad o una plantilla de «Datos y copias» (BASE-F35) guarda a qué cantidad y
 unidad se refiere, y el producto que entra al cargarla (BASE-F31) se cobra al mismo precio.
 Si falla: «La cantidad no respeta el incremento permitido para esta unidad» en pantalla; «La
 cantidad no respeta el incremento permitido para esta unidad: usa múltiplos de …» por el asistente o la
 API. La unidad de un producto
-con stock no se cambia.
-Implicados: SALE-F10, INVENTORY-F09, BASE-F31, BASE-F35
+con stock no se cambia. Un peso por caja de cero o con más de tres decimales sale debajo de su campo y no se guarda.
+Implicados: SALE-F10, INVENTORY-F09, BASE-F31, BASE-F35, SALES_ORDER-F02, SALES_ORDER-F07
 
 ### INVENTORY-F27 Entregar el catálogo al TPV, a Cocina y a Menús
 Estado: hecho
@@ -1372,6 +1378,25 @@ dentro del panel con su motivo, y no se guarda nada. Quien solo puede ver produc
 tiene el formulario.
 Implicados: INVENTORY-F02, INVENTORY-F06, WEBSITE-F13, ONLINE_ORDER-F18
 
+### INVENTORY-F39 Bajar el stock al entregar un pedido de venta
+Estado: hecho
+Actor: sistema
+Pantalla: ninguna
+Pasos:
+1. Pedidos de venta entrega y factura un pedido (SALES_ORDER-F06). En Inventario no se hace nada a mano.
+2. Por cada línea, Inventario baja lo entregado: las cajas de un producto por unidades o los kilos reales de uno que se
+   vende al peso, en la unidad del producto.
+3. Se comprueba en **Movimientos**: una línea «Venta» por línea del pedido, con el número del pedido y el de su factura
+   como referencia, y el saldo que quedó.
+Entra: el pedido entregado, de Pedidos de venta: su número, el de su factura y cada línea con su producto y la cantidad
+entregada.
+Sale: el stock baja y queda el movimiento «Venta», como en una venta del TPV (INVENTORY-F21): sin control de stock no
+mueve nada, un servicio tampoco, y con «Permitir vender sin stock» apagado un artículo que no alcanza no baja. Inventario
+avisa de que el stock cambió y, si cruza el mínimo, del cruce (INVENTORY-F18).
+Si falla: el pedido ya está facturado. Si Inventario no puede aplicarlo en ese momento, se reintenta solo; el mismo
+pedido entregado dos veces baja una sola vez.
+Implicados: SALES_ORDER-F06, SALES_ORDER-F07
+
 ## Qué comparten los verticales
 
 El restaurante usa Inventario para la carta y la peluquería para los productos de venta, con las
@@ -1483,6 +1508,7 @@ datos de quien lo provocó.
 | Ventas: venta cobrada | Baja el stock de cada línea y de los componentes de los menús | F21, F22 | `sale.sale.completed` |
 | Ventas: venta anulada | Repone exactamente lo que esa venta bajó | F23 | `sale.sale.voided` |
 | Ventas: venta devuelta | Repone las unidades de las líneas que vuelven, una vez por devolución | F24 | `sale.sale.refunded` |
+| Pedidos de venta: pedido entregado | Baja el stock de lo que entregó, por las cajas o por los kilos reales | F39 | `sales_order.order.delivered` |
 
 ### Lo que necesita de otras apps
 
@@ -1630,7 +1656,10 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
 - **Cantidades**: `Decimal` exacto con tres decimales (el escalón más fino, el gramo en el kilo). Las
   ocho unidades son un registro en código (`models.UNIT_SPECS`: tipo, factor como fracción exacta y
   escalón), no una tabla: el negocio nunca crea unidades. Una cantidad fuera del escalón es 409
-  `inventory.off_grid_quantity` con su campo; nunca se redondea. Dinero en céntimos enteros.
+  `inventory.off_grid_quantity` con su campo; nunca se redondea. Dinero en céntimos enteros. El peso aproximado
+  por caja (`box_weight`, en kilos, opcional y mayor que cero) es un dato del producto que solo leen los Pedidos de
+  venta: Inventario no lo usa para nada y no viaja en el CSV, como el precio por otra cantidad; una copia o una
+  plantilla de «Datos y copias» sí lo lleva.
 - **Millares**: los importes agrupan los millares también con cuatro cifras («1.234,56 €»; `formatMoney` de
   `@erplora/ui/components`, con `useGrouping: 'always'`, porque el CLDR del español espera a cinco: hub#525).
 - **Campos de importe** (precio, coste, coste unitario; F01, F02, F13): se escriben y se leen con los decimales de

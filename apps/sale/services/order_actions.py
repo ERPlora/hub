@@ -286,8 +286,8 @@ def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
                 "cancela la cuenta de la mesa 5, que se fueron sin pedir",
             ),
         },
-        # The till calls it deleting the check («Delete check»), as people do.
-        "does": ("delete",),
+        # The till calls it deleting the check («Delete check»), as people do; they also say they cancel it.
+        "does": ("delete", "cancel"),
     },
 )
 def void_order(ctx: OperationContext, data: OrderRefIn) -> dict:

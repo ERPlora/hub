@@ -173,6 +173,12 @@ def test_a_price_quantity_is_positive():
     )
 
 
+def test_a_box_weight_is_positive_and_optional():
+    assert make().box_weight is None
+    assert make("LOM-1", "Pork loin", unit="kg", box_weight=Decimal("5")).box_weight == Decimal("5")
+    rejected("inventory_product_box_weight_positive", lambda: make("LOM-2", "Pork loin", box_weight=0))
+
+
 def test_a_threshold_is_never_negative():
     rejected(
         "inventory_product_threshold_not_negative", lambda: make(low_stock_threshold=-1)

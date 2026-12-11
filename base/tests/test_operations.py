@@ -8,11 +8,14 @@ from django.contrib.auth.models import AnonymousUser
 from django.http import Http404
 from django.test import RequestFactory
 from django.utils import translation
-from live.context import OperationContext, Scope, get_builder
+from live.context import OperationContext, Scope, get_builder, system_context
 from live.errors import NotFound
 
+from base import activation
 from base.models import Membership
 from base.operations import (
+    call,
+    prices_carry_tax,
     HostScopeResolver,
     HubContextBuilder,
     hub_id,
@@ -408,3 +411,23 @@ def test_the_privacy_policy_of_a_public_page_is_erploras_on_erplora_com(settings
 
     settings.SAAS_URL = "https://erplora.com/"
     assert privacy_policy_url() == "https://erplora.com/legal/privacy/"
+
+
+# Whether the business's prices carry the tax: Sales' «Prices include VAT», or yes without Sales, as at any till
+
+
+def _seller(*permissions: str) -> OperationContext:
+    return OperationContext(scope=A, actor="seller", permissions=frozenset(permissions), language="en")
+
+
+@HUB_DB
+@pytest.mark.parametrize("included", [True, False])
+def test_the_prices_carry_the_tax_as_sales_says_whoever_asks(included, in_a):
+    call(system_context(A), "sale.settings.update", {"default_tax_included": included})
+    assert prices_carry_tax(_seller()) is included
+
+
+@HUB_DB
+def test_without_sales_the_prices_carry_the_tax_as_at_any_till(monkeypatch, in_a):
+    monkeypatch.setattr(activation, "off_apps", lambda scope: frozenset({"sale"}))
+    assert prices_carry_tax(_seller()) is True

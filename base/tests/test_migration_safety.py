@@ -54,6 +54,8 @@ ACCEPTED = {
     ("invoice", "0014_document_rows_and_blocks", "AddConstraint", "quoteline.invoice_quote_line_figures_only_on_items"),
     # The list of block types only grows (lunch and meeting): the code of before writes no type the new one refuses.
     ("appointment", "0008_blocked_series_and_types", "AddConstraint", "blockedtime.appointment_block_type"),
+    # The column comes in the same migration, empty: the code of before never writes it, and the check takes an empty one.
+    ("inventory", "0009_box_weight", "AddConstraint", "product.inventory_product_box_weight_positive"),
     ("payment", "0002_payment_trail", "AddField", "payment.approved_by"),
     ("payment", "0002_payment_trail", "AddField", "payment.cancelled_by"),
     ("sale", "0004_voucher_lines", "AddField", "orderline.voucher_name"),

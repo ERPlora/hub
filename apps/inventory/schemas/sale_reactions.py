@@ -74,3 +74,19 @@ class RefundStockOut(Schema):
         description="False: it had been applied already, nothing was done this time."
     )
     movements: int = Field(description="Movements written this time.")
+
+
+class DeliveredLineIn(Schema):
+    product_id: UUID = Field(description="The line's product.")
+    quantity: Quantity = Field(description="What was delivered of it, in the product's unit: boxes, or its real weight.")
+
+
+class OrderDeliveredIn(Schema):
+    """What inventory reads of Sales orders' ``sales_order.order.delivered``; the rest of the payload is ignored."""
+
+    id: UUID = Field(description="The order delivered: each one lowers the stock once.")
+    number: str = Field("", description="Its number (P-2026-0142), for the ledger's reference.")
+    invoice_number: str = Field("", description="The number of its invoice.")
+    lines: list[DeliveredLineIn] = Field(
+        default_factory=list, title=gettext_noop("Delivered lines"), description="What it delivered."
+    )
