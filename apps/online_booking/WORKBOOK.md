@@ -308,8 +308,9 @@ Pantalla: Reservas
 Pasos:
 1. Abre **Reservas**: las citas con origen «Reserva online», las más recientes primero.
 2. Busca por número, nombre, teléfono, email, servicio o profesional; filtra por columna desde el botón de
-   filtros de la barra; ordena. Un nombre largo acaba en «…» dentro de su columna. Quien no ve el contacto de
-   los clientes busca y filtra sin el teléfono ni el email: no le encuentran a nadie.
+   filtros de la barra; ordena. Un nombre largo acaba en «…» dentro de su columna; el día de la cita y cuándo se
+   reservó se leen enteros, y si no caben sale antes la columna menos importante, que se lee al abrir la fila.
+   Quien no ve el contacto de los clientes busca y filtra sin el teléfono ni el email: no le encuentran a nadie.
 3. Una reserva concreta la da el asistente o la API por su número, o por la clienta y el día (por su teléfono
    o su email, solo a quien ve el contacto de los clientes).
 Entra: las citas de Citas con origen «Reserva online» que la persona puede ver.

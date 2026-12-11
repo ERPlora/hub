@@ -316,15 +316,17 @@ too. A refusal that names no field stays until the next try.
 Involved: APPOINTMENT-F19, SERVICE-F02, BASE-F134, ONLINE_BOOKING-F13
 
 ### ONLINE_BOOKING-F08 See and search the bookings
-<!-- from WORKBOOK.md sha256:391a267e4eff -->
+<!-- from WORKBOOK.md sha256:7a1d507b2492 -->
 Status: done
 Actor: employee (those of their diary), manager, owner, administrator, assistant
 Screen: Bookings
 Steps:
 1. Open **Bookings**: the appointments with origin "Online booking", most recent first.
 2. Search by number, name, phone, email, service or professional; filter by column from the filter button
-   of the bar; sort. A long name ends in "…" inside its column. Whoever does not see the customers' contact
-   details searches and filters without the phone or the email: they find nobody.
+   of the bar; sort. A long name ends in "…" inside its column; the day of the appointment and when it was booked
+   read whole, and if they do not fit the least important column goes first, read when the row opens. Whoever
+   does not see the customers' contact details searches and filters without the phone or the email: they find
+   nobody.
 3. A specific booking is given by the assistant or the API by its number, or by the customer and the day (by her
    phone or her email, only to whoever sees the customers' contact details).
 In: the appointments of Appointments with origin "Online booking" that the person can see.

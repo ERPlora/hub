@@ -34,7 +34,8 @@ async function painted(table: Locator): Promise<Painted> {
         const cell = row.querySelectorAll<HTMLElement>(`:scope > th, :scope > td.data-table__cell${data}`)[index];
         const box = cell.getBoundingClientRect();
         drift = Math.max(drift, Math.abs(box.left - own.left), Math.abs(box.right - own.right));
-        for (const span of cell.querySelectorAll<HTMLElement>(':scope > span')) {
+        // The cell paints its text inside its content box (DataTableCell), never straight in the <td>.
+        for (const span of cell.querySelectorAll<HTMLElement>(':scope > .data-table__cell-content > span')) {
           if (span.scrollWidth > span.clientWidth) cut.push(span.textContent?.trim() ?? '');
           const style = getComputedStyle(cell);
           const inside = cell.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
