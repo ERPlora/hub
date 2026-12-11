@@ -54,8 +54,9 @@ class _Keeper:
             self.sealed = sealed
 
 
-def mailbox_of(scope: Scope, account: Account, *, apart: bool = False) -> graph.Mailbox:
+def mailbox_of(scope: Scope, account: Account, *, apart: bool = False, patient: bool = False) -> graph.Mailbox:
     """The mailbox of the Microsoft account ``account`` of ``scope``, opened with ``with``; its grant unsealed now
-    (``email_inbox.credentials_unavailable`` when it cannot be)."""
+    (``email_inbox.credentials_unavailable`` when it cannot be). ``patient``: the background reading's."""
     keeper = _Keeper(scope, account.id, account.grant_token, apart=apart)
-    return graph.Mailbox(account.address, account.signed_in_as, credentials.unseal(account.grant_token), keeper)
+    grant = credentials.unseal(account.grant_token)
+    return graph.Mailbox(account.address, account.signed_in_as, grant, keeper, patient=patient)

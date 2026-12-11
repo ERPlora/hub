@@ -6,11 +6,13 @@ longer valid waits to be signed in again, Microsoft's refusal is said with its w
 Against the fake Microsoft of ``fake_microsoft``."""
 
 import datetime as dt
+import logging
 
+import httpx
 import pytest
 from django.utils import timezone
 
-from apps.email_inbox import credentials
+from apps.email_inbox import credentials, graph
 from apps.email_inbox import events as names
 from apps.email_inbox.models import Account, Conversation, Folder, Message
 from apps.email_inbox.services.reading import read
@@ -241,3 +243,48 @@ def test_microsoft_silent_is_tried_again_and_its_silence_noted(fake_microsoft, a
     assert (account.status, account.status_message) == ("unreachable", "Try later.")
     assert account.unreachable_since is not None
     assert account.sync_claimed_until is None
+
+
+@pytest.mark.parametrize("refusal", ["refused", "not set up"])
+def test_erploras_own_application_refused_leaves_the_account_as_it_was_and_reads_it_later(
+    fake_microsoft, account, settings, caplog, refusal
+):
+    fake_microsoft.expire_access_tokens()
+    if refusal == "refused":
+        fake_microsoft.answer_token(token_error("invalid_client", "AADSTS7000215: Invalid client secret provided."))
+    else:
+        settings.MICROSOFT_CLIENT_SECRET = ""
+
+    with caplog.at_level(logging.ERROR):
+        account = read_again(account)
+
+    assert (account.status, account.status_message, account.unreachable_since, account.failed_at) == (
+        "importing",
+        "",
+        None,
+        None,
+    )
+    assert account.sync_claimed_until is None
+    assert account.sync_due_at > timezone.now() + dt.timedelta(minutes=4)
+    assert [record.levelno for record in caplog.records if record.name.startswith("apps.email_inbox")] == [logging.ERROR]
+
+
+def test_an_answer_microsoft_sent_that_cannot_be_read_is_noted_and_the_account_let_go(fake_microsoft, account):
+    fake_microsoft.answer_graph("messages/delta", httpx.Response(200, text="<html>maintenance</html>"))
+
+    account = read_again(account)
+
+    assert (account.status, account.status_message) == ("unreachable", "Microsoft's answer could not be read.")
+    assert account.sync_claimed_until is None
+
+
+def test_the_reading_waits_a_short_wait_microsoft_asks_for(fake_microsoft, box, account, monkeypatch):
+    waited: list[float] = []
+    monkeypatch.setattr(graph.time, "sleep", waited.append)
+    box.add("inbox", an_email(1), days_ago(1))
+    fake_microsoft.answer_graph("messages/delta", graph_error(429, "ApplicationThrottled", "Slow down.", {"Retry-After": "1"}))
+
+    account = read_again(account)
+
+    assert waited == [1]
+    assert (account.status, Message.objects.count()) == ("connected", 1)

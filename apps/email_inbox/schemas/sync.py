@@ -16,8 +16,9 @@ class SyncOut(Schema):
 
 class RecordSyncIn(Schema):
     account_id: UUID = Field(description="The account read.")
-    outcome: Literal["read", "password_rejected", "unreachable"] = Field(
-        description="How the reading went: read, the server refused the password, or it did not answer."
+    outcome: Literal["read", "password_rejected", "unreachable", "application_refused"] = Field(
+        description="How the reading went: read, the server refused the password, it did not answer, or the "
+        "platform's own application at the provider was refused (the account stays as it was)."
     )
     message: str = Field("", max_length=500, description="What the server said, as it said it.")
 

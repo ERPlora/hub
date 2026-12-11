@@ -9,8 +9,9 @@ treats a mail server's:
 
 - the grant no longer valid (withdrawn, the password changed, a consent or a second step to give): ``PasswordRejected``,
   and the account waits to be signed in again;
-- ERPlora's own application refused (its secret wrong or expired), or not set up on this Hub: ``Unreachable``, logged
-  as an error to the platform; never a state of the account, which did nothing wrong;
+- ERPlora's own application refused (its secret wrong or expired), or not set up on this Hub: ``ApplicationRefused``,
+  said with the Hub's own words and logged as an error with Microsoft's; never a state of the account, which did nothing
+  wrong;
 - Microsoft silent or busy: ``Unreachable``, tried again at the next reading.
 """
 
@@ -37,6 +38,14 @@ _GRANT_REFUSED = frozenset({"invalid_grant", "interaction_required"})
 _APPLICATION_REFUSED = frozenset({"invalid_client", "unauthorized_client"})
 
 
+class ApplicationRefused(mailserver.MailServerError):
+    """ERPlora's own application at Microsoft was refused, or this Hub does not have it: the platform's fault, which
+    leaves the account as it was."""
+
+    def __init__(self) -> None:
+        super().__init__(str(NOT_SET_UP))
+
+
 def configured() -> bool:
     """Whether this Hub has ERPlora's application at Microsoft."""
     return bool(settings.MICROSOFT_CLIENT_ID and settings.MICROSOFT_CLIENT_SECRET)
@@ -47,7 +56,7 @@ def token(grant: str, *, force: bool = False) -> tuple[str, str | None]:
     when Microsoft renewed it (else ``None``)."""
     if not configured():
         logger.error("The Microsoft application is not set up: MICROSOFT_CLIENT_ID or MICROSOFT_CLIENT_SECRET is empty.")
-        raise mailserver.Unreachable(str(NOT_SET_UP))
+        raise ApplicationRefused()
     cache = msal.SerializableTokenCache()
     try:
         cache.deserialize(grant)
@@ -86,10 +95,11 @@ def _acquired(cache: msal.SerializableTokenCache, force: bool) -> dict | None:
 
 
 def _refusal(result: dict) -> mailserver.MailServerError:
-    error = result.get("error", "")
-    said = (result.get("error_description") or error).splitlines()[0]
+    error = result.get("error") or ""
+    said = next(iter((result.get("error_description") or error).splitlines()), "")
     if error in _GRANT_REFUSED:
         return mailserver.PasswordRejected(said)
     if error in _APPLICATION_REFUSED:
         logger.error("Microsoft refused ERPlora's application (%s): %s", error, said)
+        return ApplicationRefused()
     return mailserver.Unreachable(said)

@@ -92,6 +92,19 @@ def test_a_reply_too_large_for_one_request_goes_as_a_draft_with_its_files(fake_m
     assert fake_microsoft.mailbox(ADDRESS).messages("drafts") == []
 
 
+def test_an_email_whose_request_would_reach_3_mb_goes_as_a_draft_though_the_email_itself_is_smaller(
+    fake_microsoft, reply
+):
+    photo = bytes(range(256)) * (1800 * 4)  # 1.8 MB: the email is about 2.5 MB, its request about 3.3 MB
+
+    message = reply(attachments=[{"name": "foto.jpg", "content_type": "image/jpeg", "data": b64(photo)}])
+
+    assert message.status == "sent"
+    assert "/v1.0/me/sendMail" not in [request.url.path for request in fake_microsoft.graph_requests()]
+    [(_sender, raw)] = fake_microsoft.sent
+    assert [part.get_content() for part in message_from_bytes(raw, policy=policy.default).iter_attachments()] == [photo]
+
+
 def test_an_email_microsoft_refuses_fails_with_its_reason(fake_microsoft, reply):
     said = "The user account which was used to submit this request does not have the right to send mail."
     fake_microsoft.answer_graph("sendMail", graph_error(403, "ErrorSendAsDenied", said))
@@ -143,3 +156,18 @@ def test_a_chats_message_has_no_copy_in_a_microsoft_inbox_and_keeps_its_files_in
     assert (message.next_attempt_at, message.claimed_until) == (None, None)
     assert OutgoingFile.objects.filter(message=message).count() == 1
     assert fake_microsoft.graph_requests() == []
+
+
+def test_erploras_own_application_refused_tries_the_email_again_and_leaves_the_account_as_it_was(
+    fake_microsoft, citas, reply
+):
+    fake_microsoft.expire_access_tokens()
+    fake_microsoft.answer_token(token_error("invalid_client", "AADSTS7000215: Invalid client secret provided."))
+
+    message = reply()
+
+    citas.refresh_from_db()
+    assert (citas.status, citas.status_message, citas.unreachable_since, citas.failed_at) == ("connected", "", None, None)
+    assert (message.status, message.error_code) == ("sending", "email_inbox.no_answer")
+    assert message.error_message == "This Hub cannot reach Microsoft mailboxes right now."
+    assert message.next_attempt_at is not None

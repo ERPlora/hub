@@ -5,39 +5,47 @@ The mailbox is the signed-in person's own (``me``) or a shared one they have acc
 request asks for immutable ids (``Prefer: IdType="ImmutableId"``): an email keeps its id when it moves. A folder is
 read by its changes (``messages/delta``): the first time, what it received since a day; then, from the link the last
 reading ended with, what came and what left. An email comes whole in MIME (``$value``) and leaves in MIME: in one
-``sendMail`` up to ``ONE_REQUEST_MAX``, larger as a draft whose files are uploaded (an upload session past
-``ONE_REQUEST_MAX``) and then sent. Microsoft keeps in Sent Items what leaves both ways.
+``sendMail`` while its request fits ``ONE_REQUEST_MAX``, larger as a draft whose files are uploaded (an upload session
+for one too large for a request) and then sent. Microsoft keeps in Sent Items what leaves both ways. A draft that
+could not be sent is taken out; one whose sending got no answer stays, and the next try of the same email finds it by
+its Message-ID: taken out if it is still a draft, or nothing sent again if it left.
 
 An access token Graph no longer takes is renewed once (``microsoft.token``), and a grant Microsoft renews goes to
 ``keep`` at once. What Graph refuses is ``mailserver``'s error, with Microsoft's words: a grant refused,
-``PasswordRejected``; Graph busy or silent (408, 429, 5xx, no answer), ``Unreachable``, after waiting once more what
-it asks when that is short; anything else, ``Refused``; a link of a reading Microsoft no longer has, ``SyncGone``.
+``PasswordRejected``; Graph busy or silent (408, 429, 5xx, no answer, an answer that cannot be read), ``Unreachable``;
+anything else, ``Refused``; a link of a reading Microsoft no longer has, ``SyncGone``. Only a ``patient`` mailbox, the
+background reading's, waits for a short wait Graph asks for and asks again, and only what reads: a request that writes
+may have been done, and what a person waits for does not wait.
 """
 
 import base64
 import datetime as dt
+import json
 import logging
 import time
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
+from urllib.parse import quote
 
 import httpx
 from django.conf import settings
+from django.utils.translation import gettext_lazy as _
 
 from apps.email_inbox import composing, microsoft
 from apps.email_inbox.mailserver import MailServerError, PasswordRejected, Refused, Unreachable
 
 logger = logging.getLogger(__name__)
 
-#: The largest email, or file, one request carries: Graph takes 4 MB a request, and base64 makes 3 MB four.
-ONE_REQUEST_MAX = 3 * 1024 * 1024
-#: Each part of a file uploaded in a session: a multiple of 320 KiB, as Microsoft asks, under a request's 4 MB.
-UPLOAD_CHUNK = 10 * 320 * 1024
+#: The largest body one request carries, in bytes: under the 3 MB Microsoft documents for one request, with room.
+ONE_REQUEST_MAX = 3_000_000
+#: Each part of a file uploaded in a session: a multiple of 320 KiB, as Microsoft asks, under ``ONE_REQUEST_MAX``.
+UPLOAD_CHUNK = 9 * 320 * 1024
 #: Emails a page of a folder's changes brings.
 PAGE = 50
-#: The longest wait Graph may ask for that is waited for before asking again, in seconds; and how many times it is.
+#: The longest wait Graph may ask for that the reading waits for before asking again, in seconds; and how many times.
 WAIT_MOST = 30
 TRIES = 3
+UNREADABLE = _("Microsoft's answer could not be read.")
 _BUSY = frozenset({429, 503, 504})
 _IMMUTABLE = 'IdType="ImmutableId"'
 
@@ -58,16 +66,22 @@ class Page:
 
 def mailbox_path(address: str, signed_in_as: str) -> str:
     """Where Graph has the mailbox ``address`` for whoever signed in as ``signed_in_as``."""
-    return "me" if address.casefold() == signed_in_as.casefold() else f"users/{address}"
+    return "me" if address.casefold() == signed_in_as.casefold() else f"users/{quote(address, safe='@')}"
+
+
+def fits_one_request(raw: bytes) -> bool:
+    """Whether the email ``raw`` leaves in one request: what is sent is its base64."""
+    return 4 * -(-len(raw) // 3) <= ONE_REQUEST_MAX
 
 
 class Mailbox:
     """The mailbox ``address``, reached with the grant ``grant`` left by the sign-in of ``signed_in_as``; a grant
-    Microsoft renews goes to ``keep``. Used inside ``with``, which holds its connection to Graph."""
+    Microsoft renews goes to ``keep``. ``patient``: the background reading's, which waits for a short wait Graph asks
+    for. Used inside ``with``, which holds its connection to Graph."""
 
-    def __init__(self, address: str, signed_in_as: str, grant: str, keep: Callable[[str], None]):
+    def __init__(self, address: str, signed_in_as: str, grant: str, keep: Callable[[str], None], *, patient=False):
         self.path = mailbox_path(address, signed_in_as)
-        self._grant, self._keep = grant, keep
+        self._grant, self._keep, self._patient = grant, keep, patient
         self._access = ""
         self._client: httpx.Client | None = None
 
@@ -90,11 +104,8 @@ class Mailbox:
             moment = since.astimezone(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
             params = {"$select": "receivedDateTime", "$filter": f"receivedDateTime ge {moment}"}
         while url:
-            body = self._call("GET", url, params=params, prefer=f"odata.maxpagesize={PAGE}").json()
-            entries = body.get("value", [])
-            added = [(entry["id"], _moment(entry)) for entry in entries if "@removed" not in entry]
-            removed = [entry["id"] for entry in entries if "@removed" in entry]
-            yield Page(added, removed, body.get("@odata.deltaLink", ""))
+            body = _json(self._call("GET", url, params=params, prefer=f"odata.maxpagesize={PAGE}"))
+            yield _page(body)
             url, params = body.get("@odata.nextLink", ""), None
 
     def mime(self, message_id: str) -> bytes | None:
@@ -103,31 +114,54 @@ class Mailbox:
         return None if response is None else response.content
 
     def send_mime(self, raw: bytes) -> None:
-        """Send the email ``raw`` (``ONE_REQUEST_MAX`` at most) as it was written."""
+        """Send the email ``raw`` (one that ``fits_one_request``) as it was written."""
         self._call("POST", f"{self.path}/sendMail", **_mime(raw))
 
-    def send_draft(self, raw: bytes, files: Sequence[composing.File]) -> None:
-        """Send the email ``raw`` with ``files`` attached: a draft, its files and its sending. A draft whose files
-        could not be uploaded is taken out again."""
-        draft = self._call("POST", f"{self.path}/messages", **_mime(raw)).json()["id"]
+    def send_draft(self, raw: bytes, files: Sequence[composing.File], *, message_id: str) -> None:
+        """Send the email ``raw``, whose Message-ID is ``message_id``, with ``files`` attached: a draft, its files and
+        its sending. Nothing more when an earlier try already sent it; the drafts an earlier try left, taken out."""
+        if self._went_out_before(message_id):
+            return
+        draft = _field(_json(self._call("POST", f"{self.path}/messages", **_mime(raw))), "id")
         try:
             for file in files:
                 self._attach(draft, file)
+        except Exception:
+            self._discard(draft)
+            raise
+        try:
+            self._call("POST", f"{self.path}/messages/{draft}/send")
+        except Unreachable:
+            raise  # whether it left is not known: the draft stays, and the next try finds it by its Message-ID
         except MailServerError:
             self._discard(draft)
             raise
-        self._call("POST", f"{self.path}/messages/{draft}/send")
+
+    def _went_out_before(self, message_id: str) -> bool:
+        wanted = f"<{message_id}>".replace("'", "''")
+        params = {"$filter": f"internetMessageId eq '{wanted}'", "$select": "id,isDraft"}
+        found = _field(_json(self._call("GET", f"{self.path}/messages", params=params)), "value")
+        try:
+            earlier = [(entry["id"], entry["isDraft"]) for entry in found]
+        except (KeyError, TypeError):
+            raise Unreachable(str(UNREADABLE)) from None
+        if any(not is_draft for _id, is_draft in earlier):
+            return True
+        for draft, _is_draft in earlier:
+            self._discard(draft)
+        return False
 
     def _attach(self, draft: str, file: composing.File) -> None:
         attachments = f"{self.path}/messages/{draft}/attachments"
-        if len(file.content) <= ONE_REQUEST_MAX:
-            content = base64.b64encode(file.content).decode()
-            attached = {"name": file.name, "contentType": file.content_type, "contentBytes": content}
-            self._call("POST", attachments, json={"@odata.type": "#microsoft.graph.fileAttachment", **attached})
+        content = base64.b64encode(file.content).decode()
+        attached = {"name": file.name, "contentType": file.content_type, "contentBytes": content}
+        body = json.dumps({"@odata.type": "#microsoft.graph.fileAttachment", **attached}).encode()
+        if len(body) <= ONE_REQUEST_MAX:
+            self._call("POST", attachments, content=body, headers={"Content-Type": "application/json"})
             return
         item = {"attachmentType": "file", "name": file.name, "size": len(file.content), "contentType": file.content_type}
-        session = self._call("POST", f"{attachments}/createUploadSession", json={"AttachmentItem": item}).json()
-        self._upload(session["uploadUrl"], file.content)
+        session = _json(self._call("POST", f"{attachments}/createUploadSession", json={"AttachmentItem": item}))
+        self._upload(_field(session, "uploadUrl"), file.content)
 
     def _upload(self, url: str, content: bytes) -> None:
         """Upload ``content`` to the session at ``url``, part by part; the session's address is its own credential,
@@ -143,8 +177,8 @@ class Mailbox:
         try:
             self._call("DELETE", f"{self.path}/messages/{draft}")
         except MailServerError as failure:
-            # The upload's failure is the one the email reports; this one only tells the platform.
-            logger.warning("A draft whose files could not be uploaded stayed in its mailbox: %s", failure.message)
+            # The email reports the failure that stopped it; this one only tells the platform.
+            logger.warning("A draft that could not be sent stayed in its mailbox: %s", failure.message)
 
     def _call(self, method: str, url: str, *, missing: bool = False, **kwargs) -> httpx.Response | None:
         response = self._send(method, url, self._access or self._renewed(force=False), **kwargs)
@@ -164,11 +198,12 @@ class Mailbox:
         return self._access
 
     def _send(self, method: str, url: str, access: str, *, prefer: str = "", **kwargs) -> httpx.Response:
-        """One request, asked again after a short wait Graph asks for, at most ``TRIES`` times."""
+        """One request; a patient mailbox's read is asked again after a short wait Graph asks for, at most ``TRIES``
+        times."""
         headers = {**kwargs.pop("headers", {}), "Prefer": ", ".join(filter(None, (_IMMUTABLE, prefer)))}
         if access:
             headers["Authorization"] = f"Bearer {access}"
-        for _attempt in range(TRIES - 1):
+        for _attempt in range(TRIES - 1 if self._patient and method == "GET" else 0):
             response = self._request(method, url, headers, kwargs)
             wait = _wait_asked(response)
             if wait is None:
@@ -187,8 +222,31 @@ def _mime(raw: bytes) -> dict:
     return {"content": base64.b64encode(raw), "headers": {"Content-Type": "text/plain"}}
 
 
-def _moment(entry: dict) -> dt.datetime:
-    return dt.datetime.fromisoformat(entry["receivedDateTime"])
+def _json(response: httpx.Response) -> dict:
+    """What Graph answered, read: a server that does not answer when it cannot be."""
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict):
+        raise Unreachable(str(UNREADABLE))
+    return body
+
+
+def _field(body: dict, name: str):
+    if name not in body:
+        raise Unreachable(str(UNREADABLE))
+    return body[name]
+
+
+def _page(body: dict) -> Page:
+    try:
+        entries = body.get("value", [])
+        added = [(entry["id"], dt.datetime.fromisoformat(entry["receivedDateTime"])) for entry in entries if "@removed" not in entry]
+        removed = [entry["id"] for entry in entries if "@removed" in entry]
+        return Page(added, removed, body.get("@odata.deltaLink", ""))
+    except (KeyError, TypeError, ValueError):
+        raise Unreachable(str(UNREADABLE)) from None
 
 
 def _wait_asked(response: httpx.Response) -> int | None:

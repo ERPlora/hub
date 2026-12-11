@@ -17,7 +17,7 @@ from django.utils import timezone
 from live.context import OperationContext, Scope, system_context
 from live.operations import get
 
-from apps.email_inbox import folders, mailserver, parsing
+from apps.email_inbox import folders, mailserver, microsoft, parsing
 from apps.email_inbox.models import Account, Folder
 from apps.email_inbox.queries.sync import account_to_read, uids_held
 from apps.email_inbox.schemas.storing import RemoveGoneIn, StoreIn
@@ -39,6 +39,8 @@ def read(scope: Scope, account_id: UUID) -> None:
     outcome, said = "read", ""
     try:
         _read_mailbox(system, account)
+    except microsoft.ApplicationRefused:
+        outcome = "application_refused"  # the platform's fault, logged where it happened: the account stays as it was
     except mailserver.PasswordRejected as failure:
         outcome, said = "password_rejected", failure.message
     except mailserver.MailServerError as failure:

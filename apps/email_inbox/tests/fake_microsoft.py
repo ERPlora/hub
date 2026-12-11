@@ -8,8 +8,9 @@ the test.
   ``answer_token`` makes its next answer whatever a test needs (a refusal, a 503).
 - Graph serves each mailbox's inbox and sent items (``messages/delta`` and ``$value``) with immutable ids, sends
   (``sendMail``, and a draft with its attachments and upload sessions) and refuses a mailbox to whoever has no access
-  to it; ``answer_graph`` makes the next answer of a path whatever a test needs. A request over 4 MB is refused, as
-  Graph refuses it.
+  to it; ``answer_graph`` makes the next answer of a path whatever a test needs, before or after doing what it asks. A
+  request of 3 MB or more is refused, as Graph documents it, and one without ``Prefer: IdType="ImmutableId"`` fails the
+  test.
 - Every request is in ``requests``.
 """
 
@@ -20,7 +21,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from email import message_from_bytes, policy
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import httpx
 import msal
@@ -40,8 +41,8 @@ SCOPES = [
     f"https://graph.microsoft.com/{scope}"
     for scope in ("Mail.ReadWrite", "Mail.ReadWrite.Shared", "Mail.Send", "Mail.Send.Shared")
 ]
-#: The largest request Graph takes.
-REQUEST_MAX = 4 * 1024 * 1024
+#: The largest request Graph takes in one go, as Microsoft documents it: under 3 MB.
+REQUEST_MAX = 3 * 1024 * 1024
 IMMUTABLE = 'IdType="ImmutableId"'
 FOLDERS = ("inbox", "sentitems", "drafts")
 DENIED = "Access is denied. Check credentials and try again."
@@ -126,7 +127,7 @@ class FakeMicrosoft:
         self._refresh_tokens: dict[str, tuple[str, str]] = {}
         self._codes: dict[str, tuple[str, str]] = {}
         self._token_answers: list[httpx.Response | Exception] = []
-        self._graph_answers: list[tuple[str, httpx.Response | Exception]] = []
+        self._graph_answers: list[tuple[str, httpx.Response | Exception, bool]] = []
         self._listings: dict[str, tuple[list[dict], str]] = {}
         self._uploads: dict[str, dict] = {}
         router.get(f"{AUTHORITY}/v2.0/.well-known/openid-configuration").mock(side_effect=self._discovery)
@@ -166,10 +167,13 @@ class FakeMicrosoft:
         """The token endpoint's next answer to a renewal; an exception, a request that never got one."""
         self._token_answers.append(answer)
 
-    def answer_graph(self, path: str, answer: httpx.Response | Exception, *, method: str = "") -> None:
+    def answer_graph(
+        self, path: str, answer: httpx.Response | Exception, *, method: str = "", done: bool = False
+    ) -> None:
         """The next answer of Graph to a request whose path holds ``path`` (and of ``method``, if given); an
-        exception, a request that never got one."""
-        self._graph_answers.append((f"{method} {path}" if method else path, answer))
+        exception, a request that never got one. ``done``: Graph does what it asks all the same, and only its answer
+        is lost."""
+        self._graph_answers.append((f"{method} {path}" if method else path, answer, done))
 
     def expire_access_tokens(self) -> None:
         """Every access token given so far stops working, as one revoked or past its time."""
@@ -244,13 +248,27 @@ class FakeMicrosoft:
 
     def _graph(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
+        assert IMMUTABLE in request.headers.get("prefer", ""), f"{request.method} {request.url} asks for no immutable ids"
         path = urlsplit(str(request.url)).path.removeprefix("/v1.0/")
-        for index, (fragment, answer) in enumerate(self._graph_answers):
-            if fragment in path or fragment.startswith(f"{request.method} ") and fragment.split(" ", 1)[1] in path:
+        injected = self._injected(request.method, path)
+        if injected is None:
+            return self._answered(request, path)
+        answer, done = injected
+        if done:
+            self._answered(request, path)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    def _injected(self, method: str, path: str) -> tuple[httpx.Response | Exception, bool] | None:
+        for index, (fragment, answer, done) in enumerate(self._graph_answers):
+            wanted, _, rest = fragment.partition(" ")
+            if fragment in path or (rest and wanted == method and rest in path):
                 del self._graph_answers[index]
-                if isinstance(answer, Exception):
-                    raise answer
-                return answer
+                return answer, done
+        return None
+
+    def _answered(self, request: httpx.Request, path: str) -> httpx.Response:
         user = self._access_tokens.get(request.headers.get("authorization", "").removeprefix("Bearer "))
         if user is None:
             return graph_error(401, "InvalidAuthenticationToken", EXPIRED)
@@ -271,7 +289,7 @@ class FakeMicrosoft:
         for method, pattern, handler in self._ROUTES:
             match = re.fullmatch(pattern, rest)
             if match and method == request.method:
-                if len(request.content) > REQUEST_MAX:
+                if len(request.content) >= REQUEST_MAX:
                     return graph_error(413, "ErrorRequestEntityTooLarge", "The request is too large.")
                 return handler(self, _Call(request, mailbox, match))
         return graph_error(400, "BadRequest", f"Unsupported request {request.method} {rest}")
@@ -342,6 +360,17 @@ class FakeMicrosoft:
         self.sent.append((call.mailbox.address, raw))
         return httpx.Response(202)
 
+    def _search(self, call: _Call) -> httpx.Response:
+        query = parse_qs(call.request.url.query.decode())
+        wanted = re.fullmatch(r"internetMessageId eq '(.*)'", query["$filter"][0]).group(1).replace("''", "'")
+        found = [
+            {"id": item.id, "isDraft": folder == "drafts"}
+            for folder, items in call.mailbox.folders.items()
+            for item in items.values()
+            if message_from_bytes(item.raw, policy=policy.default)["Message-ID"] == wanted
+        ]
+        return httpx.Response(200, json={"value": found})
+
     def _delete(self, call: _Call) -> httpx.Response:
         found = call.mailbox.find(call.match["id"])
         if found is not None:
@@ -353,6 +382,7 @@ class FakeMicrosoft:
         ("GET", r"mailFolders/(?P<folder>\w+)/messages/delta", _delta),
         ("GET", r"messages/(?P<id>[^/]+)/\$value", _value),
         ("POST", r"sendMail", _send_mail),
+        ("GET", r"messages", _search),
         ("POST", r"messages", _draft),
         ("POST", r"messages/(?P<id>[^/]+)/attachments", _attach),
         ("POST", r"messages/(?P<id>[^/]+)/attachments/createUploadSession", _upload_session),
@@ -366,7 +396,7 @@ class FakeMicrosoft:
             return graph_error(401, "InvalidAuthenticationToken", "An upload URL takes no Authorization header.")
         session = self._uploads[urlsplit(str(request.url)).path.rsplit("/", 1)[-1]]
         first, last, total = map(int, re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", request.headers["content-range"]).groups())
-        if first != len(session["data"]) or last - first + 1 != len(request.content) or len(request.content) > REQUEST_MAX:
+        if first != len(session["data"]) or last - first + 1 != len(request.content) or len(request.content) >= REQUEST_MAX:
             return graph_error(416, "InvalidRange", "The range is not the one expected.")
         session["data"] += request.content
         if len(session["data"]) < total:
@@ -381,7 +411,7 @@ def _owner_and_rest(path: str, user: str) -> tuple[str, str]:
     if path.startswith("me/"):
         return user, path.removeprefix("me/")
     _users, owner, rest = path.split("/", 2)
-    return owner, rest
+    return unquote(owner), rest
 
 
 def _entry(item: Item) -> dict:

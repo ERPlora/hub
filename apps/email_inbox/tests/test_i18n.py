@@ -5,7 +5,7 @@ from pathlib import Path
 from django.apps import apps
 from django.utils.translation import override
 
-from apps.email_inbox import microsoft, queries, schemas, services
+from apps.email_inbox import graph, microsoft, queries, schemas, services
 from apps.email_inbox.models.accounts import Account, AccountAccess, Folder, SenderRule, View
 from apps.email_inbox.models.conversations import Conversation, Message, Note, OutgoingFile
 from base.tests.po import (
@@ -30,7 +30,7 @@ def visible_texts() -> set:
         *config_texts(config),
         *(text for counter in config.bell for text in (counter.label, counter.title, counter.body, counter.action_label)),
         *config.permissions.values(),
-        *module_texts(schemas, queries, services, microsoft),
+        *module_texts(schemas, queries, services, microsoft, graph),
     ]
     lazies += model_texts((Account, Folder, AccountAccess, SenderRule, Conversation, Message, OutgoingFile, Note))
     # ``Security`` is left out: its labels are the protocols' own names, the same in every language.

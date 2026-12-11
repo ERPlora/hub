@@ -1,9 +1,10 @@
 """Sending an email from a Microsoft account through Graph (EMAIL_INBOX-F12, F13, F23), for ``services.deliveries``:
-the email composed as for any account, in MIME, handed over after the claim's COMMIT with no connection held. Up to
-``graph.ONE_REQUEST_MAX`` it leaves in one ``sendMail``; larger, as a draft without its files, the files uploaded to it
-and the draft sent. Microsoft keeps it in Sent Items both ways."""
+the email composed as for any account, in MIME, handed over after the claim's COMMIT with no connection held. While
+its request fits one (``graph.fits_one_request``) it leaves in one ``sendMail``; larger, as a draft without its files,
+the files uploaded to it and the draft sent. Microsoft keeps it in Sent Items both ways. Graph is not asked again at
+once: an email whose sending got no answer is tried again as any other, with its same Message-ID."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable
 from dataclasses import replace
 from functools import partial
 
@@ -23,15 +24,17 @@ def sending(scope: Scope, account: Account, outgoing: composing.Outgoing) -> Cal
     except CredentialsUnavailable as unavailable:
         return partial(transmit.Outcome, transmit.NO_ANSWER, unavailable.message)
     raw = composing.compose(outgoing).message().as_bytes()
-    if len(raw) <= graph.ONE_REQUEST_MAX or not outgoing.files:
-        return partial(transmit.carried, partial(_send, mailbox, raw, ()))
+    if graph.fits_one_request(raw) or not outgoing.files:
+        return partial(transmit.carried, partial(_send_mime, mailbox, raw))
     bare = composing.compose(replace(outgoing, files=())).message().as_bytes()
-    return partial(transmit.carried, partial(_send, mailbox, bare, outgoing.files))
+    return partial(transmit.carried, partial(_send_draft, mailbox, bare, outgoing))
 
 
-def _send(mailbox: graph.Mailbox, raw: bytes, files: Sequence[composing.File]) -> None:
+def _send_mime(mailbox: graph.Mailbox, raw: bytes) -> None:
     with mailbox:
-        if files:
-            mailbox.send_draft(raw, files)
-        else:
-            mailbox.send_mime(raw)
+        mailbox.send_mime(raw)
+
+
+def _send_draft(mailbox: graph.Mailbox, bare: bytes, outgoing: composing.Outgoing) -> None:
+    with mailbox:
+        mailbox.send_draft(bare, outgoing.files, message_id=outgoing.message_id)

@@ -82,18 +82,20 @@ def test_a_grant_with_nothing_to_renew_is_a_refused_password(fake_microsoft, gra
 
 
 @pytest.mark.parametrize("error", ["invalid_client", "unauthorized_client"])
-def test_erploras_own_application_refused_is_a_server_that_does_not_answer_and_is_logged(
+def test_erploras_own_application_refused_is_the_platforms_fault_said_in_its_own_words_and_logged(
     fake_microsoft, caplog, error
 ):
     grant = fake_microsoft.grant(USER)
     fake_microsoft.answer_token(token_error(error, "AADSTS7000222: The provided client secret keys are expired."))
 
-    with caplog.at_level(logging.ERROR, logger=microsoft.__name__), pytest.raises(mailserver.Unreachable) as failed:
+    with caplog.at_level(logging.ERROR, logger=microsoft.__name__), pytest.raises(microsoft.ApplicationRefused) as failed:
         microsoft.token(grant, force=True)
 
-    assert not isinstance(failed.value, mailserver.PasswordRejected)
-    assert failed.value.message == "AADSTS7000222: The provided client secret keys are expired."
-    assert [record.levelno for record in caplog.records if record.name == microsoft.__name__] == [logging.ERROR]
+    assert not isinstance(failed.value, (mailserver.PasswordRejected, mailserver.Unreachable))
+    assert failed.value.message == "This Hub cannot reach Microsoft mailboxes right now."
+    [record] = [record for record in caplog.records if record.name == microsoft.__name__]
+    assert record.levelno == logging.ERROR
+    assert "AADSTS7000222" in record.getMessage()
     assert grant not in caplog.text
 
 
@@ -116,11 +118,22 @@ def test_microsoft_silent_or_busy_is_a_server_that_does_not_answer(fake_microsof
     assert failed.value.message
 
 
+@pytest.mark.parametrize("answer", [{"error": ""}, {"error": "", "error_description": ""}])
+def test_a_refusal_that_says_nothing_is_a_server_that_does_not_answer(fake_microsoft, answer):
+    grant = fake_microsoft.grant(USER)
+    fake_microsoft.answer_token(httpx.Response(400, json=answer))
+
+    with pytest.raises(mailserver.Unreachable) as failed:
+        microsoft.token(grant, force=True)
+
+    assert not isinstance(failed.value, mailserver.PasswordRejected)
+
+
 def test_without_erploras_application_nothing_is_asked_and_it_is_logged(fake_microsoft, settings, caplog):
     grant = fake_microsoft.grant(USER)
     settings.MICROSOFT_CLIENT_SECRET = ""
 
-    with caplog.at_level(logging.ERROR, logger=microsoft.__name__), pytest.raises(mailserver.Unreachable):
+    with caplog.at_level(logging.ERROR, logger=microsoft.__name__), pytest.raises(microsoft.ApplicationRefused):
         microsoft.token(grant)
 
     assert not microsoft.configured()

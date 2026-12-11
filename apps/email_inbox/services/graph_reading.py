@@ -31,7 +31,7 @@ def read_mailbox(system: OperationContext, account: Account, since: dt.datetime)
     """Read the Microsoft account ``account``; a folder never read, or forgotten, since ``since``."""
     held = {folder.role: folder for folder in account.folders.all()}
     outbound.release()  # Microsoft is waited for with no connection held
-    with mailbox_of(system.scope, account) as mailbox:
+    with mailbox_of(system.scope, account, patient=True) as mailbox:
         for role, name in FOLDERS:
             _Folder(system, account, mailbox, role, name).read(held.get(role), since)
 

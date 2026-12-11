@@ -44,9 +44,36 @@ def mailbox(fake_microsoft, kept):
         yield opened
 
 
+@pytest.fixture
+def patient(fake_microsoft):
+    """The mailbox as the background reading opens it: it waits for what Graph asks before asking again."""
+    with graph.Mailbox(OWNER, OWNER, fake_microsoft.grant(OWNER), lambda renewed: None, patient=True) as opened:
+        yield opened
+
+
+@pytest.fixture
+def waited(monkeypatch) -> list[float]:
+    seconds: list[float] = []
+    monkeypatch.setattr(graph.time, "sleep", seconds.append)
+    return seconds
+
+
 def test_the_signed_in_persons_own_mailbox_is_me_and_any_other_is_a_shared_one():
     assert graph.mailbox_path("Ana@Salon.example", "ana@salon.example") == "me"
     assert graph.mailbox_path(SHARED, OWNER) == f"users/{SHARED}"
+
+
+def test_a_shared_mailbox_whose_address_has_a_url_s_own_characters_is_reached_by_that_address(fake_microsoft):
+    odd = "re/servas?x#y%z@salon.example"
+    fake_microsoft.mailbox(odd).add("inbox", an_email(1))
+    grant = fake_microsoft.grant(OWNER, access=(odd,))
+
+    with graph.Mailbox(odd, OWNER, grant, lambda renewed: None) as shared:
+        shared.probe()
+
+    assert graph.mailbox_path(odd, OWNER) == "users/re%2Fservas%3Fx%23y%25z@salon.example"
+    [request] = fake_microsoft.graph_requests()
+    assert request.url.raw_path.startswith(b"/v1.0/users/re%2Fservas%3Fx%23y%25z@salon.example/mailFolders/inbox")
 
 
 def test_every_request_carries_the_access_token_and_asks_for_immutable_ids(now, fake_microsoft, mailbox):
@@ -175,14 +202,52 @@ def test_an_access_token_refused_again_after_its_renewal_is_a_refused_password(f
 # ── When Graph fails ──────────────────────────────────────────────────────────────────────────────────────────────
 
 
-def test_a_short_wait_graph_asks_for_is_waited_and_the_request_asked_again(fake_microsoft, mailbox, monkeypatch):
-    waited: list[float] = []
-    monkeypatch.setattr(graph.time, "sleep", waited.append)
+def test_the_reading_waits_a_short_wait_graph_asks_for_and_asks_again(fake_microsoft, patient, waited):
     fake_microsoft.answer_graph("mailFolders", graph_error(429, "ApplicationThrottled", "Slow down.", {"Retry-After": "2"}))
 
-    mailbox.probe()
+    patient.probe()
 
     assert waited == [2]
+
+
+def test_what_waits_for_a_person_never_waits_on_graph(fake_microsoft, mailbox, waited):
+    fake_microsoft.answer_graph("$value", graph_error(429, "ApplicationThrottled", "Slow down.", {"Retry-After": "2"}))
+
+    with pytest.raises(mailserver.Unreachable):
+        mailbox.mime("AAkALg1-imm")
+
+    assert waited == []
+
+
+@pytest.mark.parametrize("path", ["sendMail", "POST me/messages"])
+def test_a_request_that_may_have_been_done_is_never_asked_again_at_once(fake_microsoft, patient, waited, path):
+    method, _, fragment = path.rpartition(" ")
+    fake_microsoft.answer_graph(fragment, graph_error(503, "ServiceUnavailable", "Later.", {"Retry-After": "1"}), method=method)
+
+    with pytest.raises(mailserver.Unreachable):
+        if fragment == "sendMail":
+            patient.send_mime(an_email(1))
+        else:
+            patient.send_draft(an_email(1), files(), message_id="m1@cliente.example")
+
+    assert waited == []
+    assert [request.method for request in fake_microsoft.graph_requests()].count("POST") == 1
+
+
+def test_an_answer_that_is_not_json_is_a_server_that_does_not_answer(fake_microsoft, now, mailbox):
+    fake_microsoft.answer_graph("messages/delta", httpx.Response(200, text="<html>maintenance</html>"))
+
+    with pytest.raises(mailserver.Unreachable) as failed:
+        list(mailbox.changes("inbox", "", now))
+
+    assert failed.value.message == "Microsoft's answer could not be read."
+
+
+def test_a_page_of_changes_without_what_it_should_carry_is_a_server_that_does_not_answer(fake_microsoft, now, mailbox):
+    fake_microsoft.answer_graph("messages/delta", httpx.Response(200, json={"value": [{"receivedDateTime": "soon"}]}))
+
+    with pytest.raises(mailserver.Unreachable):
+        list(mailbox.changes("inbox", "", now))
 
 
 @pytest.mark.parametrize(
@@ -195,14 +260,12 @@ def test_a_short_wait_graph_asks_for_is_waited_and_the_request_asked_again(fake_
     ],
 )
 def test_graph_busy_or_silent_is_a_server_that_does_not_answer_and_nothing_long_is_waited(
-    fake_microsoft, mailbox, monkeypatch, answer
+    fake_microsoft, patient, waited, answer
 ):
-    waited: list[float] = []
-    monkeypatch.setattr(graph.time, "sleep", waited.append)
     fake_microsoft.answer_graph("mailFolders", answer)
 
     with pytest.raises(mailserver.Unreachable) as failed:
-        mailbox.probe()
+        patient.probe()
 
     assert not isinstance(failed.value, mailserver.PasswordRejected)
     assert failed.value.message
@@ -244,6 +307,23 @@ def test_an_email_graph_refuses_fails_with_microsofts_reason(fake_microsoft, mai
     assert fake_microsoft.sent == []
 
 
+def test_an_email_is_sent_in_one_request_while_its_request_stays_under_the_3_mb_graph_documents(fake_microsoft, mailbox):
+    fits = b"x" * (graph.ONE_REQUEST_MAX // 4 * 3)
+    over = fits + b"x"
+
+    mailbox.send_mime(fits)
+
+    assert graph.ONE_REQUEST_MAX < REQUEST_MAX
+    assert (graph.fits_one_request(fits), graph.fits_one_request(over)) == (True, False)
+    assert len(fake_microsoft.graph_requests()[-1].content) == graph.ONE_REQUEST_MAX
+    assert fake_microsoft.sent == [(OWNER, fits)]
+
+
+def test_graph_refuses_a_request_of_3_mb(fake_microsoft, mailbox):
+    with pytest.raises(mailserver.Refused):
+        mailbox.send_mime(b"x" * (REQUEST_MAX // 4 * 3))
+
+
 def files() -> list[composing.File]:
     small = composing.File("lista.pdf", "application/pdf", b"%PDF small")
     large = composing.File("fotos.zip", "application/zip", bytes(range(256)) * (5 * 1024 * 4))  # 5 MB
@@ -253,7 +333,7 @@ def files() -> list[composing.File]:
 def test_an_email_too_large_for_one_request_goes_as_a_draft_with_its_files_uploaded(fake_microsoft, mailbox):
     bare = an_email(1)
 
-    mailbox.send_draft(bare, files())
+    mailbox.send_draft(bare, files(), message_id="m1@cliente.example")
 
     [(sender, raw)] = fake_microsoft.sent
     sent = message_from_bytes(raw, policy=policy.default)
@@ -265,17 +345,67 @@ def test_an_email_too_large_for_one_request_goes_as_a_draft_with_its_files_uploa
     uploads = [request for request in fake_microsoft.requests if str(request.url).startswith(UPLOADS)]
     assert len(uploads) > 1
     assert all("authorization" not in request.headers for request in uploads)
-    assert all(len(request.content) <= REQUEST_MAX for request in fake_microsoft.requests)
+    assert all(len(request.content) < REQUEST_MAX for request in fake_microsoft.requests)
 
 
 def test_a_draft_whose_files_could_not_be_uploaded_is_taken_out_and_the_failure_said(fake_microsoft, mailbox):
     fake_microsoft.answer_graph("createUploadSession", graph_error(503, "ServiceUnavailable", "Try later."))
 
     with pytest.raises(mailserver.Unreachable):
-        mailbox.send_draft(an_email(1), files())
+        mailbox.send_draft(an_email(1), files(), message_id="m1@cliente.example")
 
     assert fake_microsoft.mailbox(OWNER).messages("drafts") == []
     assert fake_microsoft.sent == []
+
+
+@pytest.mark.parametrize(
+    ("path", "answer"),
+    [
+        ("createUploadSession", httpx.Response(201, json={"nextExpectedRanges": ["0-"]})),
+        ("createUploadSession", httpx.Response(201, text="not json")),
+    ],
+)
+def test_a_draft_whose_files_got_an_answer_that_cannot_be_read_is_taken_out(fake_microsoft, mailbox, path, answer):
+    fake_microsoft.answer_graph(path, answer)
+
+    with pytest.raises(mailserver.Unreachable):
+        mailbox.send_draft(an_email(1), files(), message_id="m1@cliente.example")
+
+    assert fake_microsoft.mailbox(OWNER).messages("drafts") == []
+    assert fake_microsoft.sent == []
+
+
+def test_a_draft_microsoft_refuses_to_send_is_taken_out_and_the_refusal_said(fake_microsoft, mailbox):
+    fake_microsoft.answer_graph("/send", graph_error(403, "ErrorSendAsDenied", "Not as this mailbox."))
+
+    with pytest.raises(mailserver.Refused) as refused:
+        mailbox.send_draft(an_email(1), files(), message_id="m1@cliente.example")
+
+    assert refused.value.message == "Not as this mailbox."
+    assert fake_microsoft.mailbox(OWNER).messages("drafts") == []
+
+
+def test_a_draft_whose_sending_got_no_answer_stays_and_the_next_try_takes_its_place(fake_microsoft, mailbox):
+    fake_microsoft.answer_graph("/send", graph_error(504, "GatewayTimeout", "No answer."))
+    with pytest.raises(mailserver.Unreachable):
+        mailbox.send_draft(an_email(1), files(), message_id="m1@cliente.example")
+    assert len(fake_microsoft.mailbox(OWNER).messages("drafts")) == 1
+
+    mailbox.send_draft(an_email(1), files(), message_id="m1@cliente.example")
+
+    assert fake_microsoft.mailbox(OWNER).messages("drafts") == []
+    assert len(fake_microsoft.sent) == 1
+
+
+def test_a_draft_that_left_although_its_answer_was_lost_is_not_sent_again(fake_microsoft, mailbox):
+    fake_microsoft.answer_graph("/send", httpx.ReadTimeout("timed out"), done=True)
+    with pytest.raises(mailserver.Unreachable):
+        mailbox.send_draft(an_email(1), files(), message_id="m1@cliente.example")
+
+    mailbox.send_draft(an_email(1), files(), message_id="m1@cliente.example")
+
+    assert len(fake_microsoft.sent) == 1
+    assert fake_microsoft.mailbox(OWNER).messages("drafts") == []
 
 
 def test_a_draft_that_cannot_be_taken_out_either_leaves_the_uploads_failure_said_and_the_platform_told(
@@ -285,9 +415,9 @@ def test_a_draft_that_cannot_be_taken_out_either_leaves_the_uploads_failure_said
     fake_microsoft.answer_graph("messages/", graph_error(503, "ServiceUnavailable", "Not now either."), method="DELETE")
 
     with caplog.at_level(logging.WARNING, logger=graph.__name__), pytest.raises(mailserver.Unreachable) as failed:
-        mailbox.send_draft(an_email(1), files())
+        mailbox.send_draft(an_email(1), files(), message_id="m1@cliente.example")
 
     assert failed.value.message == "Try later."
     assert [record.getMessage() for record in caplog.records if record.name == graph.__name__] == [
-        "A draft whose files could not be uploaded stayed in its mailbox: Not now either."
+        "A draft that could not be sent stayed in its mailbox: Not now either."
     ]
