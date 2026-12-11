@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { totals } from '../lib/totals';
+import { type DraftLine, totals } from '../lib/totals';
 import { flush, mountSalesOrder } from '../__tests__/mount-sales-order';
 import OrderBreakdown from './OrderBreakdown.vue';
 
-const beer = { boxes: 10, price: 1596, taxRate: '21.00', discount: '0', weighed: false, boxWeight: null, kilos: null };
-const loin = { boxes: 2, price: 810, taxRate: '10.00', discount: '0', weighed: true, boxWeight: '5.000', kilos: null };
+const beer: DraftLine = { boxes: 10, price: 1596, taxRate: '21.00', discount: '0', weighed: false, boxWeight: null, kilos: null };
+const loin: DraftLine = { boxes: 2, price: 810, taxRate: '10.00', discount: '0', weighed: true, boxWeight: '5.000', kilos: null };
 
 async function setup(lines = [beer], locale: 'en' | 'es' = 'es') {
   const m = await mountSalesOrder(OrderBreakdown, { props: { figures: totals(lines) }, locale });

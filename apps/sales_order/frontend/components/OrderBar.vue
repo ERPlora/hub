@@ -2,7 +2,7 @@
 // The bar under the products on a tablet or a phone (SALES_ORDER-F02): how many lines, how many still to weigh and what
 // they add up to without VAT («≈» while estimated), and «Review order», which opens the order.
 import { formatMoney } from '@erplora/ui/components';
-import { IonButton, IonIcon } from '@ionic/vue';
+import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -43,11 +43,6 @@ const total = computed(() => `${figures.value.estimated ? '≈ ' : ''}${formatMo
       @click="$emit('review')"
     >
       {{ $t('sales_order.panel.review') }}
-      <ion-icon
-        slot="end"
-        name="chevron-forward"
-        aria-hidden="true"
-      />
     </ion-button>
   </footer>
 </template>

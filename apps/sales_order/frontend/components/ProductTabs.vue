@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // What the customer can order (SALES_ORDER-F02, F03): «Usual» (what they have ordered, with «Repeat the last order»),
 // «Catalog» (by category) and the magnifier (a search over everything), each a list of products with their boxes.
-import { EmptyState, InlineFeedback } from '@erplora/ui/components';
+import { EmptyState, InlineFeedback, syncSearchbarInputName } from '@erplora/ui/components';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonIcon, IonLabel, IonSearchbar, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import type { OrderDraft } from '../composables/useOrderDraft';
@@ -17,6 +17,13 @@ const { t, locale } = useBaseI18n();
 const tab = ref<'usual' | 'catalog' | 'search'>('usual');
 const category = ref('');
 const search = ref('');
+const bar = useTemplateRef<{ $el: Element }>('bar');
+const searchHint = () => t('sales_order.products.search');
+
+// Ionic names the input of a searchbar «search text», in English, whatever its hint says.
+watch([bar, searchHint], ([searchbar]) => syncSearchbarInputName(searchbar?.$el.parentElement, searchHint), {
+  flush: 'post',
+});
 
 const usual = computed(() => props.products.usual.value);
 const catalog = computed(() => props.products.catalog.value);
@@ -130,11 +137,6 @@ function clearSearch(): void {
             fill="outline"
             @click="repeat"
           >
-            <ion-icon
-              slot="start"
-              name="refresh-outline"
-              aria-hidden="true"
-            />
             {{ $t('sales_order.products.repeat') }}
           </ion-button>
           <span
@@ -170,11 +172,11 @@ function clearSearch(): void {
       </div>
       <ion-searchbar
         v-else
+        ref="bar"
         data-testid="sales-order-product-search"
         :value="search"
         :debounce="300"
-        :placeholder="$t('sales_order.products.search')"
-        :aria-label="$t('sales_order.products.searchAll')"
+        :placeholder="searchHint()"
         @ion-input="find($event.detail.value)"
       />
       <EmptyState

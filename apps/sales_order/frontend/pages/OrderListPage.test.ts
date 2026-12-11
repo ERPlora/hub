@@ -1,5 +1,6 @@
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Component } from 'vue';
 
 import DeliverModal from '../components/DeliverModal.vue';
 import OrderViewModal from '../components/OrderViewModal.vue';
@@ -18,19 +19,20 @@ async function setup(options: Record<string, unknown> = {}) {
   const m = await mountSalesOrder(OrderListPage, { path: '/sales_order/orders', locale: 'es', ...options });
   await m.live();
   await m.result('sales_order.order.list', page([PENDING, INVOICED, ESTIMATED]));
-  const table = () => m.wrapper.findComponent(DataTable);
+  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
+  const prop = (name: string) => (table().props() as Record<string, unknown>)[name];
   const act = async (actionId: string, row = PENDING) => {
     table().vm.$emit('action', { actionId, row });
     await flush();
   };
-  return { ...m, table, act };
+  return { ...m, table, prop, act };
 }
 
 describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
   it('lists the orders newest first with their state, live, and downloads them as they are', async () => {
     const s = await setup();
     expect(s.params('sales_order.order.list')).toEqual([{ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
-    expect(s.table().props('listQuery')).toEqual({ operation: 'sales_order.order.list', params: { sort: 'created_at', dir: 'desc' } });
+    expect(s.prop('listQuery')).toEqual({ operation: 'sales_order.order.list', params: { sort: 'created_at', dir: 'desc' } });
     const cells = s.wrapper.findAll('[data-testid="sales-order-order-total"]').map((cell) => cell.text().replace(/\s+/g, ' '));
     expect(cells).toEqual(['193,12 €', '555,20 €', '≈ 340,40 €']);
     expect(s.wrapper.findAll('[data-testid="sales-order-order-customer"]').map((cell) => cell.text())).toEqual(['Bar La Plaza', 'Bar La Plaza', 'Cliente borrado']);
@@ -38,7 +40,7 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
 
   it('offers to deliver, change and cancel only what is pending', async () => {
     const s = await setup();
-    const actions = s.table().props('actions') as { id: string; hidden?: (row: unknown) => boolean }[];
+    const actions = s.prop('actions') as { id: string; hidden?: (row: unknown) => boolean }[];
     const shown = (row: unknown) => actions.filter((action) => !action.hidden?.(row)).map((action) => action.id);
     expect(shown(PENDING)).toEqual(['view', 'deliver', 'repeat', 'change', 'cancel']);
     expect(shown(INVOICED)).toEqual(['view', 'repeat']);
@@ -90,6 +92,6 @@ describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
     const s = await setup({ session: VIEWER });
     await s.result('sales_order.order.list', page([]));
     expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('Todavía no hay pedidos');
-    expect((s.table().props('actions') as { id: string }[]).map((action) => action.id)).toEqual(['view']);
+    expect((s.prop('actions') as { id: string }[]).map((action) => action.id)).toEqual(['view']);
   });
 });

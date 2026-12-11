@@ -80,7 +80,7 @@ const overdue = computed(() => props.customer.overdue_count ?? 0);
   gap: 8px;
   padding: 12px;
   border-block-end: 1px solid var(--ep-border, #d9dde3);
-  background: var(--ep-surface, #fff);
+  background: var(--ion-background-color, #fff);
 }
 
 .customer-header__row {

@@ -53,7 +53,7 @@
     grid-row: 1 / span 2;
     width: 380px;
     border-inline-start: 1px solid var(--ep-border, #d9dde3);
-    background: var(--ep-surface, #fff);
+    background: var(--ion-background-color, #fff);
   }
 
   .take-layout__bar {

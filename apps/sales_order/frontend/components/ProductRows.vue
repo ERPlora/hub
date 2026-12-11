@@ -106,11 +106,10 @@ function change(row: ProductRow, typed: string): void {
 .product-rows__item {
   --padding-start: 12px;
   --inner-padding-end: 12px;
-  --background: var(--ep-surface, #fff);
 }
 
 .product-rows__item--in {
-  --background: var(--ep-surface-selected, rgb(var(--ion-color-primary-rgb, 56 128 255) / 0.08));
+  --background: var(--ep-primary-tint);
 }
 
 .product-rows__row {
