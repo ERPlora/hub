@@ -22,12 +22,14 @@ from apps.payment.schemas import (
     MethodPage,
     MethodRefIn,
     MethodToPayFromIn,
+    PaymentFoundOut,
     PaymentListIn,
     PaymentOut,
     PaymentPage,
     PaymentRefIn,
 )
 from base.business import currency_decimals
+from base.permissions import require_any
 from base.ordering import list_order_for
 from base.text_search import contains_text
 
@@ -40,6 +42,9 @@ METHOD_INACTIVE = _("That payment method is deactivated: pick an active one.")
 
 #: How many names an ambiguous reference lists.
 MAX_CANDIDATES = 5
+#: What approving and cancelling, and sending and completing, ask for: the read of the payment they take by its
+#: reference asks for any of them, no more.
+PAYMENT_STEPS = ("payment.approve_payment", "payment.add_payment")
 
 PAYMENT_ORDER = {
     "reference": ("reference",),
@@ -387,3 +392,19 @@ def keeps_fiscal_documents() -> bool:
 def check_method_to_pay_from(ctx: OperationContext, data: MethodToPayFromIn) -> dict:
     """The method a new payment leaves from, as recording the payment finds it, checked before the assistant's card."""
     return method_row(method_to_pay_from(data))
+
+
+@operation(
+    "payment.payment.find",
+    kind="query",
+    permission=None,  # any of PAYMENT_STEPS, checked below
+    input=PaymentRefIn,
+    output=PaymentFoundOut,
+    ai=INTERNAL,
+)
+def find_said_payment(ctx: OperationContext, data: PaymentRefIn) -> dict:
+    """The payment approving, sending, completing or cancelling takes, as the step finds it, checked before the
+    assistant's card."""
+    require_any(ctx, PAYMENT_STEPS)
+    payment = find_payment(data.id, data.reference)
+    return {"id": payment.pk, "reference": payment.reference}
