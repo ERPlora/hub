@@ -35,6 +35,7 @@ PAGES = {
     "database-cut": ("base/database_cut.html", {"message": "ERPlora will be back in a moment."}),
     "microsoft-expired": ("base/microsoft_expired.html", {}),
     "microsoft-approved": ("base/microsoft_approved.html", {}),
+    "microsoft-declined": ("base/microsoft_declined.html", {}),
 }
 #: The one layout every gate page wears: its head, its stylesheet and ERPlora's mark are written once.
 LAYOUT = "base/gate.html"

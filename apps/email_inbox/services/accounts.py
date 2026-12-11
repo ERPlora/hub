@@ -36,7 +36,6 @@ from apps.email_inbox.schemas.accounts import (
     EmailAccountRefOut,
     EmailAccountUpdateIn,
 )
-from base import microsoft_return
 from base.api_keys import KeyCaller
 from base.models import HubUser
 from base.operations import is_demo_hub
@@ -58,6 +57,8 @@ NOT_IN_TEAM = _("Only people of the business can see an account.")
 #: What a server written by hand needs; the users default to the address.
 NEEDED = ("imap_host", "imap_port", "imap_security", "smtp_host", "smtp_port", "smtp_security")
 NOT_A_TOOL = "Not an assistant tool: a mailbox's password is typed in Settings, never told to the assistant."
+#: What finding the servers of a Microsoft mailbox answers: it signs in with Microsoft.
+MICROSOFT_MAILBOX = {"found": False, "is_gmail": False, "microsoft": True}
 
 
 # Trying the servers
@@ -158,27 +159,16 @@ def _fields(incoming: Endpoint, outgoing: Endpoint) -> dict:
 def discover(ctx: OperationContext, data: EmailAccountDiscoverIn) -> dict:
     if not microsoft.configured():
         lookup = _looked_up(data.address)
+    elif discovery.is_microsoft(data.address):
+        return MICROSOFT_MAILBOX
     else:
-        offered = _microsoft_of(ctx, data.address)
-        if offered is None:
-            lookup = discovery.discover(data.address)
-            offered = _microsoft_of(ctx, data.address, *lookup.hosts)
-        if offered is not None:
-            return {"found": False, "is_gmail": False, "microsoft": offered}
+        lookup = discovery.discover(data.address)
+        if discovery.is_microsoft(data.address, *lookup.hosts):
+            return MICROSOFT_MAILBOX
     gmail = discovery.is_gmail(data.address, *lookup.hosts)
     if lookup.found is None:
         return {"found": False, "is_gmail": gmail}
     return {"found": True, "is_gmail": gmail, **_fields(lookup.found.incoming, lookup.found.outgoing)}
-
-
-def _microsoft_of(ctx: OperationContext, address: str, *hosts: str) -> dict | None:
-    """Signing in with Microsoft, for an address whose email is there; a work account's, with the page where its
-    administrator approves ERPlora."""
-    kind = discovery.microsoft_kind(address, *hosts)
-    if kind is None:
-        return None
-    consent = microsoft.admin_consent_url(microsoft_return.redirect_uri(ctx.request)) if kind == microsoft.WORK else None
-    return {"kind": kind, "admin_consent_url": consent}
 
 
 # Connecting and correcting
@@ -271,10 +261,11 @@ def update(ctx: OperationContext, data: EmailAccountUpdateIn) -> dict:
         Endpoint(data.imap_host, data.imap_port, data.imap_security, data.imap_username),
         Endpoint(data.smtp_host, data.smtp_port, data.smtp_security, data.smtp_username),
     )
+    # A plain read, before the servers are tried: the row is locked only once they have answered.
+    if Account.objects.filter(pk=data.account_id, transport=Account.Transport.GRAPH).exists():
+        raise _microsoft_refusal()
     _try(*servers, password)
     account = _locked(data.account_id)
-    if account.transport == Account.Transport.GRAPH:
-        raise _microsoft_refusal()
     for field, value in _fields(*servers).items():
         setattr(account, field, value)
     account.password_token = sealed

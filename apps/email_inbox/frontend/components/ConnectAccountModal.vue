@@ -2,8 +2,7 @@
 // «Connect an account», the window Settings, the inbox and the business's chat open: the address and the password,
 // with the servers the Hub found (or written by hand) in «Advanced settings», tried by «Connect»; once the server takes
 // the account it says so (`connected`) and the same window goes on with «Who sees it». An address whose email is at
-// Microsoft signs in with Microsoft instead; back from Microsoft's page (`returned`), it says it is connecting, then
-// goes on with «Who sees it», or comes back to the address with why it failed. It says `close` whenever it closes.
+// Microsoft signs in with Microsoft instead (`returned`: back from Microsoft's page). It says `close` whenever it closes.
 import { FormModal, InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
@@ -37,6 +36,8 @@ const TESTID = 'email-inbox-connect';
 const ADVANCED = 'advanced';
 /** The refusals of «Connect» about the servers themselves: «Advanced settings» opens to correct them. */
 const ABOUT_THE_SERVERS = new Set(['email_inbox.server_not_found', 'email_inbox.server_not_allowed', 'email_inbox.server_unreachable']);
+/** Said beside the Microsoft button, with the link for the administrator, not at the top. */
+const ADMIN_APPROVAL = 'email_inbox.microsoft_admin_approval';
 
 const props = withDefaults(defineProps<{ isOpen: boolean; returned?: MicrosoftReturn | null }>(), { returned: null });
 const emit = defineEmits<{ connected: [account: { id: string; address: string }]; close: [] }>();
@@ -56,9 +57,13 @@ const failure = ref<ApiError | null>(null);
 const me = computed(() => session.user.value?.id ?? '');
 const found = useDiscovery(() => address.value);
 const connecting = computed(() => props.returned?.state === 'connecting');
+const attempt = computed(() => props.returned?.attempt ?? null);
 /** The account a failed sign-in with Microsoft was signing in again. */
-const signingInAgain = computed(() => props.returned?.attempt?.accountId);
-const withMicrosoft = computed(() => !connected.value && (connecting.value || found.signIn.value !== null));
+const signingInAgain = computed(() => attempt.value?.accountId);
+// A sign-in that came back for this very address says it is Microsoft's, whatever a new lookup answers.
+const atMicrosoft = computed(() => found.signIn.value || (!!attempt.value && address.value.trim() === attempt.value.address));
+const withMicrosoft = computed(() => !connected.value && (connecting.value || atMicrosoft.value));
+const approvalMessage = computed(() => (failure.value?.code === ADMIN_APPROVAL ? failure.value.message : ''));
 
 function reset(): void {
   address.value = '';
@@ -131,6 +136,7 @@ async function saveAccess(): Promise<void> {
 }
 
 async function submit(): Promise<void> {
+  if (withMicrosoft.value) return;
   failure.value = null;
   try {
     await (connected.value ? saveAccess() : tryAccount());
@@ -151,7 +157,7 @@ async function submit(): Promise<void> {
     :submit-label="connected ? t('email_inbox.save') : t('email_inbox.connect.submit')"
     :submit-disabled="!connected && found.microsoft.value"
     :pending="connect.pending.value || setAccess.pending.value"
-    :error="failure"
+    :error="approvalMessage ? null : failure"
     :can-dismiss="canDismiss"
     @submit="submit"
   >
@@ -206,14 +212,14 @@ async function submit(): Promise<void> {
         </ion-note>
         <GoogleAppPassword v-if="found.gmail.value" />
         <MicrosoftSignIn
-          v-if="found.signIn.value"
+          v-if="atMicrosoft"
           :address="address.trim()"
-          :kind="found.signIn.value.kind"
-          :admin-consent-url="found.signIn.value.admin_consent_url"
           :account-id="signingInAgain"
+          :approval-message="approvalMessage"
+          :admin-consent-url="attempt?.adminConsentUrl"
         />
         <ion-input
-          v-if="!found.signIn.value"
+          v-if="!atMicrosoft"
           v-model="password"
           mode="md"
           fill="outline"
@@ -245,7 +251,7 @@ async function submit(): Promise<void> {
           {{ t('email_inbox.connect.notFound') }}
         </InlineFeedback>
         <ion-accordion-group
-          v-if="!found.signIn.value"
+          v-if="!atMicrosoft"
           data-testid="email-inbox-connect-advanced"
           :value="advanced ? ADVANCED : undefined"
           @ion-change="fold"

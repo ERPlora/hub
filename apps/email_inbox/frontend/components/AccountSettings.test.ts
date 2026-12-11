@@ -1,14 +1,12 @@
 // Settings › the email accounts (EMAIL_INBOX-F01–F04; «Ajustes»): every account with its state, who sees it and its last
 // reading (on the business clock); «Connect an account»; per row «Who sees it», «Correct» and «Disconnect», asked first
-// and then «Account disconnected.»; loading, empty and error states. A Microsoft account whose permission stopped
-// working says to sign in with Microsoft again, which its row does in place of «Correct» (EMAIL_INBOX-F03), and Settings
-// takes Microsoft's answer back (EMAIL_INBOX-F23).
+// and then «Account disconnected.»; loading, empty and error states; Microsoft accounts (EMAIL_INBOX-F03, F23).
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
 import { toastError, toastSuccess } from '@erplora/ui/shell';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { offeredRowActions } from '@erplora/ui/testing/data-table';
+import { clearLayout, layOutBox, offeredRowActions, openRow } from '@erplora/ui/testing/data-table';
 import { account, click, flush, leaving as leaveTo, mountInbox, words, prop } from '../__tests__/mount-inbox';
 import AccessModal from './AccessModal.vue';
 import AccountSettings from './AccountSettings.vue';
@@ -120,14 +118,26 @@ describe('AccountSettings', () => {
     expect(prop(m.wrapper.findComponent(ConnectAccountModal), 'isOpen')).toBe(true);
   });
 
-  it('offers a Microsoft account «Sign in with Microsoft again» in place of «Correct», and says so in its state', async () => {
+  it('offers a Microsoft account «Sign in with Microsoft again» in place of «Correct», and its chip says it is signed out', async () => {
     const m = await mountSettings();
     await m.result('email_inbox.account.list', { rows: [ROWS[0], GRAPH] });
     expect(offeredRowActions(m.wrapper, 'a3')).toEqual(['access', 'signInAgain', 'disconnect']);
-    const states = m.wrapper.findAll('[data-testid="email-inbox-settings-status"]').map((el) => el.text().trim());
-    expect(states).toEqual(['Connected', 'Sign in with Microsoft again']);
+    const chips = m.wrapper.findAll('[data-testid="email-inbox-settings-status"]');
+    expect(chips.map((el) => el.text().trim())).toEqual(['Connected', 'Signed out']);
+    expect([chips[1].attributes('title'), chips[1].attributes('aria-label')]).toEqual([
+      'Sign in with Microsoft again',
+      'Sign in with Microsoft again',
+    ]);
     const status = prop<Column[]>(m.table(), 'columns').find((c: { key: string }) => c.key === 'status')!;
     expect(status.format(GRAPH.status, GRAPH)).toBe('Sign in with Microsoft again');
+  });
+
+  it('says the whole sentence when the state opens under the row', async () => {
+    layOutBox(220, 390);
+    onTestFinished(clearLayout);
+    const m = await mountSettings();
+    await m.result('email_inbox.account.list', { rows: [GRAPH] });
+    expect(await openRow(m.wrapper, 'a3')).toMatchObject({ Status: 'Sign in with Microsoft again' });
   });
 
   it('leaves for Microsoft’s page to sign the account in again', async () => {

@@ -4,9 +4,7 @@
 // found written in, opened by itself when nothing was found or the server refuses one of them, and sent only while
 // open; «Connect» tries them and says the server's reason; once the server takes the account it says so (`connected`,
 // with its id and address) and the same window goes on with «Who sees it», saved with «Save»; it says `close` whenever
-// it closes. An address whose email is at Microsoft signs in with Microsoft instead of the password (EMAIL_INBOX-F23):
-// back from Microsoft's page, the window says it is connecting, then goes on with «Who sees it», or comes back to the
-// address with why it failed and the button again.
+// it closes. An address whose email is at Microsoft signs in with Microsoft instead (EMAIL_INBOX-F23).
 import { FormModal } from '@erplora/ui/components';
 import type { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
@@ -69,8 +67,12 @@ async function mountConnect(answers: Answers = {}, returned: MicrosoftReturn | n
 }
 
 const CONNECTED = { id: 'acc1', address: 'reservas@salon.example', status: 'importing' };
-const WORK = { kind: 'work', admin_consent_url: 'https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=hub' };
-const AT_MICROSOFT: Answers = { [DISCOVER]: [200, { found: false, is_gmail: false, microsoft: WORK }] };
+const CONSENT = 'https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=hub';
+const AT_MICROSOFT: Answers = { [DISCOVER]: [200, { found: false, is_gmail: false, microsoft: true }] };
+const LOOKUP_FAILS: Answers = { [DISCOVER]: [503, { error: { code: 'email_inbox.server_unreachable', message: 'No.' } }] };
+const apiError = (status: number, code: string, message: string) =>
+  Object.assign(new Error(message), { status, code, details: {} }) as ApiError;
+const APPROVAL = apiError(409, 'email_inbox.microsoft_admin_approval', 'Your organization asks an administrator to approve ERPlora.');
 const DENIED = Object.assign(new Error('Permission was not given to ERPlora at Microsoft.'), {
   status: 409,
   code: 'email_inbox.microsoft_denied',
@@ -260,7 +262,7 @@ describe('ConnectAccountModal', () => {
     const m = await mountConnect(AT_MICROSOFT);
     await m.fill('email-inbox-connect-address', 'citas@salon.example');
     const signIn = m.wrapper.findComponent(MicrosoftSignIn as unknown as Component);
-    expect(signIn.props()).toMatchObject({ address: 'citas@salon.example', kind: 'work', adminConsentUrl: WORK.admin_consent_url });
+    expect(signIn.props()).toMatchObject({ address: 'citas@salon.example', accountId: undefined, approvalMessage: '' });
     expect(m.find('email-inbox-connect-password').exists()).toBe(false);
     expect(m.find('email-inbox-connect-advanced').exists()).toBe(false);
     expect(m.find('email-inbox-connect-submit').exists()).toBe(false);
@@ -301,5 +303,32 @@ describe('ConnectAccountModal', () => {
     expect(prop(m.modal(), 'title')).toBe('Sign in with Microsoft again');
     expect(prop(m.wrapper.findComponent(MicrosoftSignIn as unknown as Component), 'accountId')).toBe('acc1');
     expect((m.find('email-inbox-connect-address').element as HTMLElement & { readonly?: boolean }).readonly).toBe(true);
+  });
+
+  it('sends nothing when Enter is pressed in the address of a Microsoft mailbox', async () => {
+    const m = await mountConnect(AT_MICROSOFT);
+    await m.fill('email-inbox-connect-address', 'citas@salon.example');
+    await m.submit();
+    expect(m.sent().map((call) => call.path)).toEqual([DISCOVER]);
+    expect(prop(m.modal(), 'error')).toBeNull();
+  });
+
+  it('once Microsoft asks for an administrator, says so beside the button, with the link the sign-in remembered', async () => {
+    const attempt = { address: 'citas@salon.example', adminConsentUrl: CONSENT };
+    const m = await mountConnect(LOOKUP_FAILS, { state: 'failed', attempt, account: null, failure: APPROVAL });
+    await flush();
+    expect(prop(m.modal(), 'error')).toBeNull();
+    const signIn = m.wrapper.findComponent(MicrosoftSignIn as unknown as Component);
+    expect(signIn.props()).toMatchObject({ approvalMessage: APPROVAL.message, adminConsentUrl: CONSENT });
+  });
+
+  it('signs an account in again with Microsoft even when looking its address up fails', async () => {
+    const attempt = { address: 'citas@salon.example', accountId: 'acc1' };
+    const m = await mountConnect(LOOKUP_FAILS, { state: 'failed', attempt, account: null, failure: DENIED });
+    await new Promise((resolve) => setTimeout(resolve, 650));
+    await flush();
+    await flush();
+    expect(prop(m.wrapper.findComponent(MicrosoftSignIn as unknown as Component), 'accountId')).toBe('acc1');
+    expect(m.find('email-inbox-connect-password').exists()).toBe(false);
   });
 });

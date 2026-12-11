@@ -166,8 +166,9 @@ ve cada una, corriges su contraseña cuando el servidor deja de aceptarla y las 
 
 #### Detalle
 Menú **Bandeja de correo → Ajustes** (título «Cuentas de correo»), solo propietario y administrador. Tabla con
-**Cuenta** (la dirección), **Estado** («Conectada», «Leyendo los últimos 30 días…», «Revisa la contraseña», «Vuelve a
-iniciar sesión con Microsoft» o «El servidor no contesta»), **Quién la ve** (las personas con acceso, por su nombre) y
+**Cuenta** (la dirección), **Estado** («Conectada», «Leyendo los últimos 30 días…», «Revisa la contraseña», «Sin
+sesión» o «El servidor no contesta»; «Sin sesión» es una cuenta de Microsoft cuyo permiso ha dejado de valer, y al
+abrir la fila dice «Vuelve a iniciar sesión con Microsoft»), **Quién la ve** (las personas con acceso, por su nombre) y
 **Última lectura** (en el reloj del negocio). Botón **Conectar una cuenta**. Acciones de fila: **Quién la ve**,
 **Corregir** (la contraseña o el servidor; en una cuenta de Microsoft, **Volver a iniciar sesión con Microsoft**, que
 abre la página de Microsoft) y **Desconectar**. Sin cuentas: «Todavía no hay ninguna cuenta de correo.» con
@@ -184,14 +185,14 @@ está su correo, y mientras busca la ventana dice «Buscando la configuración�
   Google de este buzón.», «Crea una contraseña de aplicación.» y «Pégala aquí.». El botón **Crear una contraseña de
   aplicación** abre esa página de Google en otra pestaña.
 - **Correo en Microsoft** (Outlook.com, Hotmail, Live o un dominio propio en Microsoft 365): no hay contraseña ni
-  **Configuración avanzada**. La ventana dice «Vale una cuenta profesional o educativa o una cuenta personal de
-  Microsoft.» y enseña el botón **Iniciar sesión con Microsoft**, con el logotipo de Microsoft; en lugar de **Conectar**,
-  solo **Cancelar**. Con un dominio propio (cuenta de trabajo), además, «Tu organización puede pedir que un
-  administrador apruebe ERPlora», con el enlace de aprobación y **Copiar enlace**, y «Para un buzón compartido (citas@,
-  info@), entra con la cuenta de una persona que tenga «Acceso total» y «Enviar como» sobre él.». Al volver de la
-  página de Microsoft, la ventana dice «Conectando con Microsoft…» y pasa a **Quién la ve**, o vuelve a la dirección con
-  el motivo arriba y el botón otra vez. Si este Hub no tiene configurado el inicio de sesión con Microsoft: «Las cuentas
-  de Microsoft 365 y Outlook.com todavía no se pueden conectar.», y **Conectar** no se puede pulsar.
+  **Configuración avanzada**, solo el botón **Iniciar sesión con Microsoft**, con el logotipo de Microsoft, y en lugar
+  de **Conectar**, **Cancelar**. Vale una cuenta profesional o educativa o una cuenta personal de Microsoft; para un
+  buzón compartido (citas@, info@), se entra con la cuenta de una persona que tenga «Acceso total» y «Enviar como»
+  sobre él. Al volver de la página de Microsoft, la ventana dice «Conectando con Microsoft…» y pasa a **Quién la ve**,
+  o vuelve a la dirección con el motivo arriba y el botón otra vez. Si Microsoft pide la aprobación de un
+  administrador, el motivo va junto al botón, con **Copiar enlace para el administrador**. Si este Hub no tiene
+  configurado el inicio de sesión con Microsoft: «Las cuentas de Microsoft 365 y Outlook.com todavía no se pueden
+  conectar.», y **Conectar** no se puede pulsar.
 - **Correo en un alojamiento** (OVH, IONOS…): solo la dirección y la contraseña de siempre.
 
 **Configuración avanzada**, plegada, abre **Servidor de entrada (IMAP)**, **Servidor de salida (SMTP)**, sus
@@ -696,7 +697,7 @@ Pasos:
 1. En **Bandeja de correo → Ajustes**, pulsa **Conectar una cuenta** y escribe la dirección del buzón. Si su correo
    está en Microsoft (Outlook.com, Hotmail, Live o un dominio propio en Microsoft 365, que se reconoce como en
    EMAIL_INBOX-F01), la ventana no pide contraseña: enseña el botón **Iniciar sesión con Microsoft**, con el logotipo
-   de Microsoft, y dice que vale una cuenta profesional o educativa o una cuenta personal de Microsoft.
+   de Microsoft. Vale una cuenta profesional o educativa o una cuenta personal de Microsoft.
 2. Pulsa **Iniciar sesión con Microsoft**: se abre la página de Microsoft, donde se entra con la contraseña de siempre
    (y el segundo paso, si la cuenta lo tiene) y se da permiso a ERPlora para leer y enviar el correo de ese buzón. El
    Hub nunca ve la contraseña.
@@ -704,9 +705,10 @@ Pasos:
    - **de trabajo, y quien entra administra el Microsoft 365 del negocio** (lo habitual en un negocio pequeño que lo
      contrató él mismo): Microsoft le deja aprobar el permiso para toda su organización en la misma página;
    - **de trabajo, y quien entra no lo administra**: Microsoft dice que hace falta la aprobación de un administrador
-     (o deja pedirla, si la organización lo tiene encendido) y vuelve al Hub, que explica qué pasa y da el enlace de
-     aprobación, con **Copiar enlace**, para enviárselo a quien administra su Microsoft 365; aprobado, se pulsa otra
-     vez **Iniciar sesión con Microsoft**;
+     (o deja pedirla, si la organización lo tiene encendido) y vuelve al Hub, que explica qué pasa junto al botón, con
+     **Copiar enlace para el administrador**, que copia el enlace de aprobación para enviárselo a quien administra su
+     Microsoft 365. Al aprobarlo, Microsoft le enseña «ERPlora ya está aprobada» (o «ERPlora no se ha aprobado», si no
+     lo aprueba); aprobado, se pulsa otra vez **Iniciar sesión con Microsoft**;
    - **un buzón compartido** (citas@ o info@ sin contraseña propia, lo normal en Microsoft 365): se escribe la
      dirección compartida y se entra con la cuenta de una persona que tiene «Acceso total» y «Enviar como» sobre ese
      buzón; el Hub lee y envía en nombre del buzón compartido;
@@ -774,10 +776,10 @@ conversación nueva, que no dice nada de nadie.
 
 | Operación | Qué hace | Flujos |
 |---|---|---|
-| `email_inbox.account.discover` | Busca la configuración del servidor de una dirección como Thunderbird (la del dominio, la base de Mozilla por el dominio y por el proveedor de sus MX, y los nombres habituales), dice si el correo está en Google y si está en Microsoft (cuenta de trabajo o personal, con el enlace de aprobación del administrador para una de trabajo), o lo rechaza si este Hub no tiene configurado el inicio de sesión con Microsoft (no guarda nada; es acción porque espera a otros servidores fuera de toda transacción) | F01, F23 |
+| `email_inbox.account.discover` | Busca la configuración del servidor de una dirección como Thunderbird (la del dominio, la base de Mozilla por el dominio y por el proveedor de sus MX, y los nombres habituales), dice si el correo está en Google o en Microsoft, o rechaza el de Microsoft si este Hub no tiene configurado el inicio de sesión con Microsoft (no guarda nada; es acción porque espera a otros servidores fuera de toda transacción) | F01, F23 |
 | `email_inbox.account.connect` | Prueba la entrada y el envío y, si el servidor acepta, guarda la cuenta con su contraseña cifrada | F01 |
 | `email_inbox.account.update` | Cambia la contraseña o el servidor, probándolos antes; una cuenta de Microsoft no se corrige así | F03 |
-| `email_inbox.account.microsoft_sign_in` | Da la página de Microsoft para conectar una dirección o volver a iniciar sesión en una cuenta, y guarda el intento en la sesión del navegador; no es herramienta del asistente | F03, F23 |
+| `email_inbox.account.microsoft_sign_in` | Da la página de Microsoft para conectar una dirección o volver a iniciar sesión en una cuenta, con el enlace de aprobación del administrador, y guarda el intento en la sesión del navegador; no es herramienta del asistente | F03, F23 |
 | `email_inbox.account.microsoft_connect` | Con lo que devolvió la página de Microsoft, comprueba que el intento es de esta sesión y de este negocio, canjea el código, prueba el buzón y guarda la cuenta con su permiso cifrado (o renueva el de la cuenta en la que se vuelve a iniciar sesión); no es herramienta del asistente | F03, F23 |
 | `email_inbox.account.set_access` | Pone la lista de personas con acceso a una cuenta | F02 |
 | `email_inbox.account.disconnect` | Desconecta la cuenta y borra su copia en el Hub (irreversible) | F04 |
@@ -967,7 +969,9 @@ papel tiene.
   diez minutos y una sola vez, como guardan el suyo las aplicaciones web de `msal`, y el código solo se canjea de vuelta
   en esa sesión y ese negocio. El permiso (el token de renovación) se
   guarda sellado con `FLOW_SECRETS_KEY`, como la contraseña, y ningún esquema de salida lo lleva. Sin
-  `MICROSOFT_CLIENT_ID` el botón no sale. El mensaje del chat no se copia en la bandeja de entrada del buzón: Graph
+  `MICROSOFT_CLIENT_ID` el botón no sale. Una cuenta personal (Outlook.com, Hotmail o Live de cualquier país) no pide
+  los permisos `.Shared`, que Microsoft no le da: se reconoce por el MX que Microsoft publica para su correo de
+  consumo, `*.olc.protection.outlook.com`, sin ninguna lista propia de dominios. El mensaje del chat no se copia en la bandeja de entrada del buzón: Graph
   solo crea ahí borradores.
 
 ### Facturación: «Enviar desde»

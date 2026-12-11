@@ -1,10 +1,6 @@
 // flow: EMAIL_INBOX-F23 EMAIL_INBOX-F03
-// A Microsoft mailbox in the email inbox, in a hidden Chrome against the run's fake Microsoft (served by the fake mail
-// servers, email-inbox-helpers.ts): an Outlook.com address signs in with Microsoft instead of a password, comes back
-// through the platform's return to Settings, «Connecting with Microsoft…», then «Who sees it»; an email to it arrives
-// and is answered from the inbox; once the permission is withdrawn the account asks to sign in with Microsoft again,
-// and its row does. A work account is told an administrator may have to approve ERPlora, and comes back with that
-// refusal and the link to send. Each screen captured in the three sizes, in Spanish.
+// A Microsoft mailbox in the email inbox, against the run's fake Microsoft (email-inbox-helpers.ts), in the three
+// sizes and in Spanish.
 import { expect, type Page, type Route, test } from '@playwright/test';
 
 import {
@@ -19,10 +15,10 @@ import {
 } from './email-inbox-helpers';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { capturedAtSizes, rowAction } from './service-helpers';
+import { A } from './stack';
 
 const PERSONAL = 'reservas@outlook.com';
 const WORK = 'citas@salon.example';
-const CONSENT = 'https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=hub-application';
 
 const dialog = (page: Page, testid: string) => page.locator(`ion-modal[data-testid=${testid}]`);
 const field = (page: Page, testid: string) => page.locator(`[data-testid=${testid}] input`);
@@ -109,37 +105,44 @@ test('an Outlook.com mailbox signs in with Microsoft, is read and answered, and 
   );
   await page.goto('/email_inbox/settings');
   const status = shown(page).locator('[data-testid=email-inbox-settings-status]').first();
-  await capturedAtSizes(page, 'email-inbox-microsoft-signed-out', FLOW_VIEWPORTS, () => expect(status).toHaveText('Vuelve a iniciar sesión con Microsoft'));
+  await expect(status).toHaveAttribute('title', 'Vuelve a iniciar sesión con Microsoft');
+  await capturedAtSizes(page, 'email-inbox-microsoft-signed-out', FLOW_VIEWPORTS, () => expect(status).toHaveText('Sin sesión'));
 
   await rowAction(page, 'email-inbox-settings', account.id, 'signInAgain');
   await page.waitForURL(/\/email_inbox\/settings/);
   await expect(page.getByText(`${PERSONAL} vuelve a estar conectada.`)).toBeVisible({ timeout: 30_000 });
-  await expect(status).not.toHaveText('Vuelve a iniciar sesión con Microsoft');
+  await expect(status).not.toHaveText('Sin sesión');
 });
 
-test('a work account is told about the administrator’s approval, and comes back refused with the link to send', async ({ browser }) => {
+test('a work account comes back asking for its administrator, with the link to copy for them', async ({ browser }) => {
   const { context, page } = await ownerAt(browser, '/email_inbox/settings');
   await throughTheFakeMicrosoft(context);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: A });
   // This machine resolves no MX for salon.example: the Hub's lookup is answered as for a domain on Microsoft 365.
   await page.route('**/api/email_inbox/accounts/discover', (route) =>
-    route.fulfill({ json: { found: false, is_gmail: false, microsoft: { kind: 'work', admin_consent_url: CONSENT } } }),
+    route.fulfill({ json: { found: false, is_gmail: false, microsoft: true } }),
   );
   await FAKE_MICROSOFT.tell('/_fake/sign-in', { user: WORK, refuse: 'admin_approval' });
 
   const connect = await connectWindow(page, WORK);
-  await expect(connect.locator('[data-testid=email-inbox-microsoft-approval]')).toContainText('apruebe ERPlora');
-  await expect(connect.locator('[data-testid=email-inbox-microsoft-shared]')).toContainText('«Acceso total» y «Enviar como»');
+  await expect(connect.locator('[data-testid=email-inbox-microsoft]')).toHaveText('Iniciar sesión con Microsoft');
   await capturedAtSizes(page, 'email-inbox-microsoft-work', FLOW_VIEWPORTS, () =>
-    expect(connect.locator('[data-testid=email-inbox-microsoft-consent-copy]')).toBeVisible(),
+    expect(connect.locator('[data-testid=email-inbox-microsoft-sign-in]')).toBeVisible(),
   );
 
   await connect.locator('[data-testid=email-inbox-microsoft-sign-in]').click();
   await page.waitForURL(/\/email_inbox\/settings/);
   const back = dialog(page, 'email-inbox-connect');
-  await expect(back.locator('[data-testid=email-inbox-connect-error]')).toContainText('Tu organización pide que un administrador', { timeout: 30_000 });
+  const approval = back.locator('[data-testid=email-inbox-microsoft-approval]');
+  await expect(approval).toContainText('Tu organización pide que un administrador', { timeout: 30_000 });
+  await expect(approval).not.toContainText('adminconsent');
+  await expect(back.locator('[data-testid=email-inbox-connect-error]')).toHaveCount(0);
   await expect(field(page, 'email-inbox-connect-address')).toHaveValue(WORK);
   await capturedAtSizes(page, 'email-inbox-microsoft-approval-needed', FLOW_VIEWPORTS, () =>
-    expect(back.locator('[data-testid=email-inbox-microsoft-sign-in]')).toBeVisible(),
+    expect(approval.locator('[data-testid=email-inbox-microsoft-copy-consent]')).toHaveText('Copiar enlace para el administrador'),
   );
+  await approval.locator('[data-testid=email-inbox-microsoft-copy-consent]').click();
+  await expect(page.getByText('Enlace copiado.')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('/organizations/v2.0/adminconsent?');
   expect((await emailAccounts(context)).map((account) => account.address)).not.toContain(WORK);
 });

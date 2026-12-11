@@ -1,12 +1,6 @@
-"""Microsoft for the browser tests: the fake of ``fake_microsoft`` served over HTTPS on this machine with the fake mail
-servers' certificate (``fake_mail --microsoft-port``), so the e2e stack's Hub, given its addresses by
-``config.settings_e2e``, signs in, reads and sends through it as it would through Microsoft. Never a real account.
-
-Its page of sign-in answers at once, as the person a spec chose (``POST /_fake/sign-in``): back to the Hub with a code,
-or with the refusal of an organization that asks for an administrator's approval. A spec also drops an email into a
-mailbox (``POST /_fake/deliver``), withdraws every permission given (``POST /_fake/revoke``) and reads what was sent
-(``GET /_fake/sent``).
-"""
+"""The fake Microsoft of ``fake_microsoft`` over HTTPS on this machine, for the browser tests (``fake_mail
+--microsoft-port``). A spec tells it, under ``/_fake/``, who signs in on its page, an email to deliver, to withdraw
+every permission, and asks what was sent."""
 
 import json
 import ssl

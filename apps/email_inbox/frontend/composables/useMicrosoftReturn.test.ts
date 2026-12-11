@@ -1,6 +1,4 @@
-// Coming back from Microsoft's page to Settings (EMAIL_INBOX-F23, F03): Microsoft's answer arrives in `microsoft_*`
-// parameters, which leave the address at once; it is handed to the Hub once, with what the page remembered before
-// leaving (the address, the account signed in again); then the account, or why it was refused.
+// Coming back from Microsoft's page to Settings (EMAIL_INBOX-F23, F03).
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 

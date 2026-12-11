@@ -1,6 +1,4 @@
-"""The fake Microsoft of the browser tests (``fake_microsoft_server``): over HTTPS on this machine, with the fake mail
-servers' certificate, the Hub's own sign-in, reading and sending go through it as they would through Microsoft, and a
-spec chooses who signs in, drops an email in a mailbox, withdraws the permissions and reads what was sent."""
+"""The fake Microsoft of the browser tests, as the Hub meets it over HTTPS."""
 
 import datetime as dt
 from email.message import EmailMessage

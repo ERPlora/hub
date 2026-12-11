@@ -1,7 +1,4 @@
-"""Connecting a Microsoft mailbox by signing in with Microsoft (EMAIL_INBOX-F23) and signing in again to an account whose
-permission stopped working (EMAIL_INBOX-F03), against the fake Microsoft: the attempt kept in the browser's session that
-started it, its code redeemed once and only back in that session and business, the mailbox tried before anything is
-kept, the grant sealed and shown nowhere, and every refusal said in the Hub's words."""
+"""Signing in with Microsoft and signing in again, against the fake Microsoft."""
 
 import datetime as dt
 import json
@@ -81,10 +78,12 @@ def refusal(call) -> OperationError:
 def test_signing_in_gives_microsofts_page_and_keeps_the_attempt_in_this_browser(fake_microsoft, owner):
     ctx = browser(owner)
 
-    url = sign_in(ctx)
+    out = run("email_inbox.account.microsoft_sign_in", {"address": ADDRESS}, ctx)
 
+    url = out.url
     query = asked(url)
     assert url.startswith(f"{AUTHORITY}/oauth2/v2.0/authorize?")
+    assert asked(out.admin_consent_url)["redirect_uri"] == "http://hubs.localhost/auth/microsoft/callback"
     assert query["redirect_uri"] == "http://hubs.localhost/auth/microsoft/callback"
     assert "https://graph.microsoft.com/Mail.Send.Shared" in query["scope"].split()
     state = microsoft_return.read_state(query["state"])
@@ -111,11 +110,24 @@ def test_a_browser_keeps_its_attempts_ten_minutes(fake_microsoft, owner, monkeyp
     assert sorted(attempt["address"] for attempt in kept) == ["info@salon.example", "pedidos@salon.example"]
 
 
-def test_a_personal_account_signs_in_for_its_own_address_without_shared_mailboxes(fake_microsoft, owner):
-    query = asked(sign_in(browser(owner), address="ana@outlook.com"))
+def test_a_personal_account_of_any_country_signs_in_for_its_own_address_without_shared_mailboxes(
+    fake_microsoft, owner, mail_dns
+):
+    mail_dns.mx["hotmail.es"] = ["10 eur.olc.protection.outlook.com."]
 
-    assert query["login_hint"] == "ana@outlook.com"
+    query = asked(sign_in(browser(owner), address="ana@hotmail.es"))
+
+    assert query["login_hint"] == "ana@hotmail.es"
     assert "https://graph.microsoft.com/Mail.Send.Shared" not in query["scope"].split()
+
+
+def test_a_work_account_signs_in_for_the_address_written_with_its_shared_mailboxes(fake_microsoft, owner, mail_dns):
+    mail_dns.mx["salon.example"] = ["0 salon-example.mail.protection.outlook.com."]
+
+    query = asked(sign_in(browser(owner), address=ADDRESS))
+
+    assert query["login_hint"] == ADDRESS
+    assert "https://graph.microsoft.com/Mail.Send.Shared" in query["scope"].split()
 
 
 def test_only_a_browser_signs_in(fake_microsoft, owner):
@@ -452,20 +464,21 @@ def test_an_account_disconnected_meanwhile_is_not_signed_in_again(fake_microsoft
 # Finding where an address's email is, and connecting with a password
 
 
-def test_discover_offers_a_personal_account_signing_in_without_looking_anything_up(fake_microsoft, owner):
+def test_discover_offers_signing_in_to_an_outlook_com_address_without_looking_anything_up(fake_microsoft, owner):
     out = run("email_inbox.account.discover", {"address": "ana@hotmail.com"}, browser(owner))
 
-    assert (out.found, out.is_gmail, out.microsoft.kind, out.microsoft.admin_consent_url) == (False, False, "personal", None)
+    assert (out.found, out.is_gmail, out.microsoft) == (False, False, True)
 
 
-def test_discover_offers_a_work_account_signing_in_and_the_administrators_link(fake_microsoft, owner, monkeypatch):
+@pytest.mark.parametrize("address", ["ana@hotmail.es", ADDRESS])
+def test_discover_offers_signing_in_to_any_address_whose_servers_are_microsofts(
+    fake_microsoft, owner, monkeypatch, address
+):
     monkeypatch.setattr(discovery, "discover", lambda address: discovery.Lookup(None, ("outlook.office365.com",)))
 
-    out = run("email_inbox.account.discover", {"address": ADDRESS}, browser(owner))
+    out = run("email_inbox.account.discover", {"address": address}, browser(owner))
 
-    assert out.microsoft.kind == "work"
-    consent = asked(out.microsoft.admin_consent_url)
-    assert consent["redirect_uri"] == "http://hubs.localhost/auth/microsoft/callback"
+    assert (out.found, out.microsoft) == (False, True)
 
 
 def test_discover_of_an_address_elsewhere_offers_no_microsoft(fake_microsoft, owner, monkeypatch):
@@ -473,7 +486,7 @@ def test_discover_of_an_address_elsewhere_offers_no_microsoft(fake_microsoft, ow
 
     out = run("email_inbox.account.discover", {"address": ADDRESS}, browser(owner))
 
-    assert (out.found, out.microsoft) == (False, None)
+    assert (out.found, out.microsoft) == (False, False)
 
 
 def test_a_password_connects_no_microsoft_account_once_signing_in_is_offered(fake_microsoft, owner):
@@ -485,13 +498,13 @@ def test_a_password_connects_no_microsoft_account_once_signing_in_is_offered(fak
     assert refused.fields == {"address": "Microsoft accounts are connected and corrected by signing in with Microsoft."}
 
 
-def test_a_microsoft_account_is_not_corrected_with_a_password(fake_microsoft, fake_mail, owner):
-    fake_mail.add_user(ADDRESS, "app-password")
+def test_a_microsoft_account_is_not_corrected_with_a_password_nor_any_server_tried(fake_microsoft, fake_mail, owner):
     account = make_microsoft_account(fake_microsoft.grant(ADDRESS))
     payload = {"account_id": str(account.pk), "password": "app-password", **fake_mail.account_fields(ADDRESS)}
 
     refused = refusal(lambda: run("email_inbox.account.update", payload, browser(owner)))
 
     account.refresh_from_db()
-    assert refused.code == "email_inbox.microsoft_sign_in_needed"
+    assert (refused.code, refused.status) == ("email_inbox.microsoft_sign_in_needed", 422)
+    assert fake_mail.commands == []
     assert (account.transport, account.imap_host, account.password_token) == ("graph", "", "")

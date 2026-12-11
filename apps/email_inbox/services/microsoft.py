@@ -1,14 +1,6 @@
-"""Connecting a Microsoft mailbox by signing in with Microsoft (EMAIL_INBOX-F23), and signing in again to an account
-whose permission stopped working (EMAIL_INBOX-F03).
-
-It starts in the browser of whoever configures: ``microsoft_sign_in`` signs a state for this business
-(``base.microsoft_return``) and keeps the attempt (msal's flow with its PKCE code verifier, the address, and the account
-to sign in again) in that browser's session under the state's reference, as msal's web apps keep it: ten minutes, one
-use. Microsoft's page comes back through the platform's return to this business's Settings, which hands what it
-answered to ``microsoft_connect``: the state has to be signed for this business and name an attempt of this session.
-Microsoft is asked (the code redeemed, the mailbox tried through Graph) before the first statement of the operation; the
-grant is sealed as the passwords are, and no output, event nor log carries it.
-"""
+"""Connecting a Microsoft mailbox by signing in with Microsoft, and signing in again to one whose permission stopped
+working. The attempt (msal's flow with its PKCE code verifier) is kept in the session of the browser that started it,
+as msal's web apps keep it, so only that browser, in this business, can redeem Microsoft's code."""
 
 import logging
 import time
@@ -92,8 +84,7 @@ def _target(ctx: OperationContext, data: MicrosoftSignInIn) -> tuple[str, str | 
     if data.account_id is None:
         if Account.objects.filter(address__iexact=data.address).exists():
             raise exists()
-        personal = discovery.microsoft_kind(data.address) == microsoft.PERSONAL
-        return data.address, None, data.address if personal else ""
+        return data.address, None, data.address
     account = Account.objects.filter(pk=data.account_id, transport=Account.Transport.GRAPH).first()
     if account is None:
         raise NotFound(str(NO_ACCESS), code=NO_ACCESS_CODE)
@@ -123,14 +114,16 @@ def microsoft_sign_in(ctx: OperationContext, data: MicrosoftSignInIn) -> dict:
     if not microsoft.configured():
         raise Conflict(str(MICROSOFT), code="email_inbox.microsoft_unsupported")
     address, account_id, expected = outbound.apart(_target, ctx, data)
-    kind = discovery.microsoft_kind(address) or microsoft.WORK
+    # A personal account has no shared mailboxes: asked for them, Microsoft refuses its sign-in.
+    kind = microsoft.PERSONAL if discovery.is_personal_microsoft(address) else microsoft.WORK
     state, reference = microsoft_return.sign_state(ctx.scope.key)
+    redirect_uri = microsoft_return.redirect_uri(ctx.request)
     try:
-        flow = microsoft.begin(microsoft_return.redirect_uri(ctx.request), state, kind, expected)
+        flow = microsoft.begin(redirect_uri, state, kind, expected)
     except mailserver.MailServerError as error:
         raise _failure(error) from None
     _keep(session, reference, {"flow": flow, "address": address, "account_id": account_id})
-    return {"url": flow["auth_uri"]}
+    return {"url": flow["auth_uri"], "admin_consent_url": microsoft.admin_consent_url(redirect_uri)}
 
 
 # Coming back from Microsoft

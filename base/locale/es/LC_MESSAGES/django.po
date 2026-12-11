@@ -3270,3 +3270,15 @@ msgid ""
 msgstr ""
 "Las personas de tu organización ya pueden iniciar sesión con Microsoft en el "
 "Hub para conectar su buzón."
+
+#: templates/base/microsoft_declined.html
+msgid "ERPlora was not approved"
+msgstr "ERPlora no se ha aprobado"
+
+#: templates/base/microsoft_declined.html
+msgid ""
+"The people of your organization cannot connect their mailbox with Microsoft "
+"in the Hub yet. If it was a mistake, open the approval link again."
+msgstr ""
+"Las personas de tu organización todavía no pueden conectar su buzón con "
+"Microsoft en el Hub. Si fue un error, vuelve a abrir el enlace de aprobación."

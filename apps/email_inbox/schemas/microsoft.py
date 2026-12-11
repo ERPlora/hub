@@ -26,6 +26,10 @@ class MicrosoftSignInIn(Schema):
 
 class MicrosoftSignInOut(Schema):
     url: str = Field(description="Microsoft's page, where the person signs in and gives permission.")
+    admin_consent_url: str = Field(
+        description="Microsoft's page where an administrator approves ERPlora for their organization, to send them "
+        "when Microsoft asks for it."
+    )
 
 
 class MicrosoftConnectIn(Schema):

@@ -1,6 +1,4 @@
-// Leaving for Microsoft's page (EMAIL_INBOX-F23, F03): the Hub gives the page for an address to connect, or for an
-// account to sign in again; what it started for is remembered in this tab and the page leaves; busy from the press
-// until it has left. A refusal is thrown to whoever pressed.
+// Leaving for Microsoft's page (EMAIL_INBOX-F23, F03).
 import { beforeEach, describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
@@ -8,6 +6,8 @@ import { flush, leaving as leaveTo, mountInbox } from '../__tests__/mount-inbox'
 import { useMicrosoftSignIn } from './useMicrosoftSignIn';
 
 const PAGE = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?state=s1';
+const CONSENT = 'https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=hub';
+const ANSWER = { url: PAGE, admin_consent_url: CONSENT };
 let captured: ReturnType<typeof useMicrosoftSignIn> | undefined;
 
 const Host = defineComponent({
@@ -31,22 +31,26 @@ describe('useMicrosoftSignIn', () => {
   });
 
   it('asks for the page of an address, remembers it and leaves', async () => {
-    const s = await setup([200, { url: PAGE }]);
+    const s = await setup([200, ANSWER]);
     await s.it.start({ address: 'citas@salon.example' });
     expect(s.sent().map((call) => [call.path, call.body])).toEqual([
       ['/api/email_inbox/accounts/microsoft/sign-in', { address: 'citas@salon.example' }],
     ]);
-    expect(JSON.parse(sessionStorage.getItem('email_inbox.microsoft') ?? 'null')).toEqual({ address: 'citas@salon.example' });
+    expect(JSON.parse(sessionStorage.getItem('email_inbox.microsoft') ?? 'null')).toEqual({
+      address: 'citas@salon.example',
+      adminConsentUrl: CONSENT,
+    });
     expect(leaveTo).toHaveBeenCalledWith(PAGE);
   });
 
   it('asks for the page of an account by its id, and remembers both', async () => {
-    const s = await setup([200, { url: PAGE }]);
+    const s = await setup([200, ANSWER]);
     await s.it.start({ address: 'citas@salon.example', accountId: 'acc1' });
     expect(s.sent().map((call) => call.body)).toEqual([{ account_id: 'acc1' }]);
     expect(JSON.parse(sessionStorage.getItem('email_inbox.microsoft') ?? 'null')).toEqual({
       address: 'citas@salon.example',
       accountId: 'acc1',
+      adminConsentUrl: CONSENT,
     });
   });
 
@@ -56,7 +60,7 @@ describe('useMicrosoftSignIn', () => {
     const started = s.it.start({ address: 'ana@outlook.com' });
     await flush();
     expect(s.it.busy.value).toBe(true);
-    answer(Response.json({ url: PAGE }));
+    answer(Response.json(ANSWER));
     await started;
     expect(s.it.busy.value).toBe(true);
   });

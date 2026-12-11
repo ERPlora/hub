@@ -1,7 +1,4 @@
-// Coming back from Microsoft's page (EMAIL_INBOX-F23, F03): the platform's return sends the person to Settings with
-// Microsoft's answer in `microsoft_*` parameters. They leave the address at once, and the answer goes to the Hub
-// (`email_inbox.account.microsoft_connect`) once, with what the page remembered in this tab before leaving for
-// Microsoft (`rememberAttempt`: the address, and the account signed in again).
+// Microsoft's code leaves the address bar at once: it is single use, and a reload must not send it twice.
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { ref } from 'vue';
 import { type LocationQuery, useRoute, useRouter } from 'vue-router';
@@ -14,6 +11,7 @@ const PREFIX = 'microsoft_';
 export interface MicrosoftAttempt {
   address: string;
   accountId?: string;
+  adminConsentUrl?: string;
 }
 
 export interface MicrosoftReturn {
@@ -23,7 +21,6 @@ export interface MicrosoftReturn {
   failure: ApiError | null;
 }
 
-/** Remembers in this tab what a sign-in started for, to say it again when Microsoft's page comes back. */
 export function rememberAttempt(attempt: MicrosoftAttempt, storage: Storage = sessionStorage): void {
   try {
     storage.setItem(ATTEMPT_KEY, JSON.stringify(attempt));

@@ -155,18 +155,11 @@ class EmailAccountDiscoverIn(Schema):
     address: Address = Field(description="The email address whose servers to find.")
 
 
-class MicrosoftOut(Schema):
-    kind: Literal["work", "personal"] = Field(description="work: Microsoft 365; personal: Outlook.com, Hotmail or Live.")
-    admin_consent_url: str | None = Field(
-        description="Work accounts: Microsoft's page where an administrator approves ERPlora for the organization."
-    )
-
-
 class EmailAccountDiscoverOut(Schema):
     found: bool = Field(description="Whether its servers were found; if not, they are written by hand.")
     is_gmail: bool = Field(description="Email at Google (Gmail or Google Workspace): it needs an app password.")
-    microsoft: MicrosoftOut | None = Field(
-        None, description="Email at Microsoft: it is connected by signing in with Microsoft, never with a password."
+    microsoft: bool = Field(
+        False, description="Email at Microsoft: it is connected by signing in with Microsoft, never with a password."
     )
     imap_host: str | None = Field(None, description="The incoming (IMAP) server found.")
     imap_port: int | None = Field(None, description="Its port.")

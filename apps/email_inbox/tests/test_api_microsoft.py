@@ -1,5 +1,4 @@
-"""Signing in with Microsoft through the Hub's routes and the platform's return, as a browser does it: the attempt kept
-in that browser's session between the two routes, and Microsoft's answer handed back to the business's Settings."""
+"""Signing in with Microsoft through the routes and the platform's return, as a browser does."""
 
 from urllib.parse import parse_qs, urlsplit
 

@@ -1,12 +1,6 @@
-"""ERPlora's application at Microsoft: the sign-in that connects a Microsoft mailbox, the access tokens with which it is
-read and sent from through Graph (``graph``), and what Microsoft's refusals mean for its account.
-
-The sign-in is OAuth's authorization code with PKCE, as msal runs it for a web app: ``begin`` gives the flow (the
-address of Microsoft's page, and the code verifier the business keeps for the attempt), and ``redeem`` takes Microsoft's
-answer, with that flow, to the grant and who signed in. A work account is asked for its shared mailboxes too; a
-personal one has none to give. A refusal on Microsoft's page says why (``SignInRefused``): permission not given, an
-administrator's approval needed (``admin_consent_url`` is the address to send that administrator), or the sign-in
-expired.
+"""ERPlora's application at Microsoft: the sign-in (OAuth's authorization code with PKCE, as msal runs it for a web
+app), the access tokens with which a mailbox is read and sent from through Graph (``graph``), and what Microsoft's
+refusals mean for its account.
 
 The grant a sign-in leaves is msal's token cache, serialized: its refresh token and the access token it last gave.
 ``token`` gives the access token while it lasts and renews it with the refresh token when it runs out (or when Graph

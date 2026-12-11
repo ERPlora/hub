@@ -1,6 +1,4 @@
-"""The one return of the sign-in with Microsoft (``base.microsoft_return``): ``/auth/microsoft/callback`` on the platform
-host, the address every environment registers at Microsoft. It only checks the ``state`` the business signed, and sends
-Microsoft's answer on to that business's own host, built from its registered slug: never anywhere a request says."""
+"""The platform's return of the sign-in with Microsoft: it goes on only to the business that signed the state."""
 
 import time
 import types
@@ -46,19 +44,20 @@ def test_a_state_says_which_business_started_it_and_a_fresh_reference_each_time(
     assert A not in nonce
 
 
-@pytest.mark.parametrize(
-    "state",
-    [
-        "",
-        "not-a-state",
-        signing.dumps({"hub": A, "nonce": "n"}, salt="erplora.hub-pass.v1"),
-        signing.dumps({"hub": A, "nonce": "n"}, salt=microsoft_return.STATE_SALT, key="another-secret"),
-        signing.dumps({"hub": A}, salt=microsoft_return.STATE_SALT),
-        signing.dumps(["tenant-a", "n"], salt=microsoft_return.STATE_SALT),
-    ],
-)
-def test_a_state_not_signed_here_for_the_sign_in_is_no_state(state):
-    assert microsoft_return.read_state(state) is None
+STATES = {
+    "empty": lambda: "",
+    "not signed": lambda: "not-a-state",
+    "another salt": lambda: signing.dumps({"hub": A, "nonce": "n"}, salt="erplora.hub-pass.v1"),
+    "another key": lambda: signing.dumps({"hub": A, "nonce": "n"}, salt=microsoft_return.STATE_SALT, key="another"),
+    "no reference": lambda: signing.dumps({"hub": A}, salt=microsoft_return.STATE_SALT),
+    "not an object": lambda: signing.dumps(["tenant-a", "n"], salt=microsoft_return.STATE_SALT),
+}
+
+
+# Named, not valued: a signed value carries the second it was made, and parallel workers must collect the same tests.
+@pytest.mark.parametrize("kind", STATES)
+def test_a_state_not_signed_here_for_the_sign_in_is_no_state(kind):
+    assert microsoft_return.read_state(STATES[kind]()) is None
 
 
 def test_a_state_tampered_with_is_no_state():
@@ -182,6 +181,37 @@ class TestTheReturn:
         page = response.content.decode()
         assert "ERPlora is approved" in page
         assert "<script" not in page
+
+    @pytest.mark.parametrize(
+        "declined",
+        [
+            # As Microsoft documents its admin consent endpoint: the refusal still says it is that flow.
+            {"admin_consent": "True", "error": "consent_required", "error_description": "AADSTS65004: The resource owner or authorization server denied the request."},
+            {"error": "access_denied", "error_description": "AADSTS65004: User declined to consent to access the app."},
+        ],
+    )
+    def test_an_administrator_who_declines_comes_back_to_a_page_that_says_ERPlora_was_not_approved(self, client, declined):
+        response = returned(client, **declined)
+
+        assert response.status_code == 200
+        assert not response.has_header("Location")
+        page = response.content.decode()
+        assert "ERPlora was not approved" in page
+        assert "is approved" not in page and "expired" not in page
+        assert "<script" not in page
+        assert response["Referrer-Policy"] == "no-referrer"
+
+    def test_the_declined_page_speaks_spanish_to_a_spanish_browser(self, client):
+        response = client.get(CALLBACK, {"error": "access_denied"}, HTTP_HOST=PLATFORM, HTTP_ACCEPT_LANGUAGE="es")
+
+        assert "ERPlora no se ha aprobado" in response.content.decode()
+
+    def test_a_refusal_of_a_sign_in_of_this_hub_goes_on_to_its_business(self, client):
+        state, _ = microsoft_return.sign_state(A)
+
+        response = returned(client, error="access_denied", state=state)
+
+        assert set(query_of(response)) == {"microsoft_state", "microsoft_error"}
 
     def test_the_administrators_approval_page_speaks_spanish_to_a_spanish_browser(self, client):
         response = client.get(CALLBACK, {"admin_consent": "True"}, HTTP_HOST=PLATFORM, HTTP_ACCEPT_LANGUAGE="es")

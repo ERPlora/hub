@@ -77,11 +77,10 @@ describe('useDiscovery', () => {
   });
 
   it('offers signing in with Microsoft when the Hub says the email is there, and forgets it when the address changes', async () => {
-    const microsoft = { kind: 'work', admin_consent_url: 'https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=x' };
-    const s = await setup([200, { found: false, is_gmail: false, microsoft }]);
+    const s = await setup([200, { found: false, is_gmail: false, microsoft: true }]);
     await s.type('citas@salon.example');
-    expect([s.it.signIn.value, s.it.microsoft.value, s.it.notFound.value]).toEqual([microsoft, false, false]);
+    expect([s.it.signIn.value, s.it.microsoft.value, s.it.notFound.value]).toEqual([true, false, false]);
     await s.type('citas@salon');
-    expect(s.it.signIn.value).toBeNull();
+    expect(s.it.signIn.value).toBe(false);
   });
 });

@@ -198,7 +198,8 @@
         "importing": "Leyendo los últimos 30 días…",
         "password_rejected": "Revisa la contraseña",
         "unreachable": "El servidor no contesta",
-        "signed_out": "Vuelve a iniciar sesión con Microsoft"
+        "signed_out": "Vuelve a iniciar sesión con Microsoft",
+        "signedOutShort": "Sin sesión"
       },
       "actions": {
         "access": "Quién la ve",
@@ -218,15 +219,12 @@
     },
     "microsoft": {
       "signIn": "Iniciar sesión con Microsoft",
-      "accounts": "Vale una cuenta profesional o educativa o una cuenta personal de Microsoft.",
-      "approval": {
-        "heading": "Tu organización puede pedir que un administrador apruebe ERPlora",
-        "text": "Si no administras el Microsoft 365 de tu organización, envía este enlace a quien lo administra y vuelve a iniciar sesión cuando apruebe ERPlora."
-      },
-      "shared": "Para un buzón compartido (citas{'@'}, info{'@'}), entra con la cuenta de una persona que tenga «Acceso total» y «Enviar como» sobre él.",
       "connecting": "Conectando con Microsoft…",
       "signInAgain": "Vuelve a iniciar sesión con Microsoft",
-      "reconnected": "{address} vuelve a estar conectada."
+      "reconnected": "{address} vuelve a estar conectada.",
+      "copyConsent": "Copiar enlace para el administrador",
+      "linkCopied": "Enlace copiado.",
+      "linkNotCopied": "No se pudo copiar el enlace."
     }
   }
 }

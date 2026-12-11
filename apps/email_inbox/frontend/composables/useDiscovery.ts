@@ -5,7 +5,7 @@
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { onScopeDispose, ref, watch } from 'vue';
 
-import type { AccountServers, DiscoverOut, MicrosoftOut } from '../operations/accounts';
+import type { AccountServers, DiscoverOut } from '../operations/accounts';
 
 const COMPLETE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PAUSE_MS = 600;
@@ -29,7 +29,7 @@ export function useDiscovery(address: () => string, pauseMs = PAUSE_MS) {
   const discover = useCommand('email_inbox.account.discover');
   const gmail = ref(false);
   const microsoft = ref(false);
-  const signIn = ref<MicrosoftOut | null>(null);
+  const signIn = ref(false);
   const notFound = ref(false);
   const servers = ref<AccountServers | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -41,7 +41,7 @@ export function useDiscovery(address: () => string, pauseMs = PAUSE_MS) {
       const found = await discover.run({ address: typed });
       if (asked !== typed) return;
       gmail.value = found.is_gmail;
-      signIn.value = found.microsoft ?? null;
+      signIn.value = found.microsoft === true;
       notFound.value = !found.found && !signIn.value;
       servers.value = serversOf(found);
     } catch (error) {
@@ -54,7 +54,7 @@ export function useDiscovery(address: () => string, pauseMs = PAUSE_MS) {
     clearTimeout(timer);
     gmail.value = false;
     microsoft.value = false;
-    signIn.value = null;
+    signIn.value = false;
     notFound.value = false;
     servers.value = null;
     asked = '';

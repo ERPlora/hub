@@ -166,19 +166,23 @@ def test_microsoft_is_known_by_its_domains_and_by_its_servers(address, hosts, mi
 
 
 @pytest.mark.parametrize(
-    ("address", "hosts", "kind"),
+    ("address", "mx", "personal"),
     [
-        ("ana@outlook.com", (), "personal"),
-        ("ana@Hotmail.com", ("outlook.office365.com",), "personal"),
-        ("ana@live.com", (), "personal"),
-        ("info@salon.example", ("outlook.office365.com",), "work"),
-        ("info@salon.example", ("salon-example.mail.protection.outlook.com",), "work"),
-        ("info@salon.example", ("imap.salon.example",), None),
-        ("ana@gmail.com", (), None),
+        ("ana@hotmail.es", ["10 eur.olc.protection.outlook.com."], True),
+        ("ana@live.com.mx", ["10 nam.olc.protection.outlook.com."], True),
+        ("ana@outlook.com", ["5 outlook-com.olc.protection.outlook.com."], True),
+        ("info@salon.example", ["0 salon-example.mail.protection.outlook.com."], False),
+        ("info@salon.example", ["0 salon-example.l-v1.mx.microsoft."], False),
+        ("info@salon.example", None, False),
     ],
 )
-def test_an_account_of_outlook_com_is_personal_and_any_other_of_microsoft_is_of_work(address, hosts, kind):
-    assert discovery.microsoft_kind(address, *hosts) == kind
+def test_a_personal_microsoft_mailbox_is_known_by_the_mx_microsoft_publishes_for_its_consumer_mail(
+    mail_dns, address, mx, personal
+):
+    if mx is not None:
+        mail_dns.mx[address.partition("@")[2]] = mx
+
+    assert discovery.is_personal_microsoft(address) is personal
 
 
 @pytest.mark.parametrize(

@@ -1,14 +1,6 @@
-"""The one return of the sign-in with Microsoft: ``/auth/microsoft/callback`` on the platform host, the single address
-every environment registers at Microsoft (it takes no wildcards, and at most 100 fixed addresses).
-
-The business that starts a sign-in signs a ``state`` (:func:`sign_state`): its slug and a fresh reference of the
-attempt, for ten minutes, with a salt of its own. The return only checks that signature and its age, looks the slug up
-in the registry and sends Microsoft's answer on to that business's own host, built from the registered slug and the
-domain setting, to a fixed path, with only Microsoft's parameters, renamed and cut to their length: nothing of the
-request decides where it goes, so it is no open redirect. A state not signed here goes nowhere: a page says the sign-in
-expired. The administrator's approval (Microsoft's ``adminconsent``, which brings back no state of ours) comes back
-to a page that says the business's people can sign in now. Neither page needs the request's database nor runs a script.
-"""
+"""The one return of the sign-in with Microsoft, on the platform host: Microsoft takes no wildcard return address, so
+every business shares this one and the signed ``state`` says which business started the sign-in. The business's host
+is built from its registered slug, never from the request: no open redirect."""
 
 import secrets
 from urllib.parse import urlencode
@@ -31,6 +23,7 @@ RETURN_PATH = "/email_inbox/settings"
 LIMITS = {"state": 1024, "code": 4096, "error": 128, "error_description": 2048}
 EXPIRED_TEMPLATE = "base/microsoft_expired.html"
 APPROVED_TEMPLATE = "base/microsoft_approved.html"
+DECLINED_TEMPLATE = "base/microsoft_declined.html"
 
 
 def _port(request: HttpRequest) -> str:
@@ -83,7 +76,11 @@ def _forward(request: HttpRequest, slug: str) -> HttpResponseRedirect:
 def microsoft_callback(request: HttpRequest) -> HttpResponse:
     if not getattr(request, "platform_host", False):
         raise Http404("The sign-in with Microsoft returns only to the platform host.")
-    if request.GET.get("admin_consent", "").lower() == "true":
+    approval = request.GET.get("admin_consent", "").lower() == "true"
+    # The administrator's approval is asked with no state of ours: a refusal without one comes from it too.
+    if request.GET.get("error") and (approval or not request.GET.get("state")):
+        return _page(DECLINED_TEMPLATE)
+    if approval:
         return _page(APPROVED_TEMPLATE)
     payload = read_state(request.GET.get("state", ""))
     hub = registry.hub_by_slug(payload["hub"]) if payload else None

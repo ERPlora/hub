@@ -198,7 +198,8 @@
         "importing": "Reading the last 30 days…",
         "password_rejected": "Check the password",
         "unreachable": "The server does not answer",
-        "signed_out": "Sign in with Microsoft again"
+        "signed_out": "Sign in with Microsoft again",
+        "signedOutShort": "Signed out"
       },
       "actions": {
         "access": "Who sees it",
@@ -218,15 +219,12 @@
     },
     "microsoft": {
       "signIn": "Sign in with Microsoft",
-      "accounts": "A work or school account or a personal Microsoft account will do.",
-      "approval": {
-        "heading": "Your organization may ask an administrator to approve ERPlora",
-        "text": "If you do not manage your organization's Microsoft 365, send this link to whoever manages it and sign in again once they approve ERPlora."
-      },
-      "shared": "For a shared mailbox (citas{'@'}, info{'@'}), sign in with the account of a person who has “Full access” and “Send as” on it.",
       "connecting": "Connecting with Microsoft…",
       "signInAgain": "Sign in with Microsoft again",
-      "reconnected": "{address} is connected again."
+      "reconnected": "{address} is connected again.",
+      "copyConsent": "Copy link for the administrator",
+      "linkCopied": "Link copied.",
+      "linkNotCopied": "The link could not be copied."
     }
   }
 }

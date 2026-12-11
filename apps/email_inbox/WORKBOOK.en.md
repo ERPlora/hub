@@ -165,17 +165,18 @@ Only for the owner and the administrator. Here you connect the business's email 
 each one, correct its password when the server stops accepting it and disconnect them.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:243477f17ccb -->
+<!-- from WORKBOOK.md sha256:b16bc6a1ed7f -->
 Menu **Email inbox → Settings** (title "Email accounts"), owner and administrator only. Table with **Account** (the
-address), **Status** ("Connected", "Reading the last 30 days…", "Check the password", "Sign in with Microsoft again" or
-"The server is not answering"), **Who sees it** (the people with access, by name) and **Last read** (on the business's
+address), **Status** ("Connected", "Reading the last 30 days…", "Check the password", "Signed out" or "The server is
+not answering"; "Signed out" is a Microsoft account whose permission has stopped being valid, and the opened row says
+"Sign in with Microsoft again"), **Who sees it** (the people with access, by name) and **Last read** (on the business's
 clock). Button **Connect an account**. Row actions: **Who sees it**, **Correct** (the password or the server; on a
 Microsoft account, **Sign in with Microsoft again**, which opens Microsoft's page) and **Disconnect**. With no
 accounts: "There is no email account yet." with **Connect an account**. Back from Microsoft's page, an account signed
 in again says so with "citas@… is connected again.".
 
 #### Connect an account (window)
-<!-- from WORKBOOK.md sha256:f9d6ef268dd0 -->
+<!-- from WORKBOOK.md sha256:d8668b6b0363 -->
 Fields **Email address** and **Password**; button **Connect**. As the address is typed, the Hub finds on its own where
 its email is, and while it looks the window says "Looking for the settings…".
 
@@ -184,14 +185,13 @@ its email is, and while it looks the window says "Looking for the settings…".
   account.", "Open the app passwords page signed in with this mailbox's Google account.", "Create an app password."
   and "Paste it here.". The button **Create an app password** opens that Google page in another tab.
 - **Email at Microsoft** (Outlook.com, Hotmail, Live or a domain of your own on Microsoft 365): there is no password
-  nor **Advanced settings**. The window says "A work or school account or a personal Microsoft account will do." and
-  shows the button **Sign in with Microsoft**, with Microsoft's logo; instead of **Connect**, only **Cancel**. With a
-  domain of your own (a work account), also "Your organization may ask an administrator to approve ERPlora", with the
-  approval link and **Copy link**, and "For a shared mailbox (citas@, info@), sign in with the account of a person who
-  has “Full access” and “Send as” on it.". Back from Microsoft's page, the window says "Connecting with Microsoft…" and
-  goes on to **Who sees it**, or comes back to the address with the reason at the top and the button again. If this
-  Hub has no sign-in with Microsoft set up: "Microsoft 365 and Outlook.com accounts cannot be connected yet.", and
-  **Connect** cannot be pressed.
+  nor **Advanced settings**, only the button **Sign in with Microsoft**, with Microsoft's logo, and instead of
+  **Connect**, **Cancel**. A work or school account or a personal Microsoft account will do; for a shared mailbox
+  (citas@, info@), you sign in with the account of a person who has "Full access" and "Send as" on it. Back from
+  Microsoft's page, the window says "Connecting with Microsoft…" and goes on to **Who sees it**, or comes back to the
+  address with the reason at the top and the button again. If Microsoft asks for an administrator's approval, the
+  reason goes beside the button, with **Copy link for the administrator**. If this Hub has no sign-in with Microsoft
+  set up: "Microsoft 365 and Outlook.com accounts cannot be connected yet.", and **Connect** cannot be pressed.
 - **Email at a hosting provider** (OVH, IONOS…): just the address and the usual password.
 
 **Advanced settings**, folded, opens **Incoming server (IMAP)**, **Outgoing server (SMTP)**, their **Port** and their
@@ -713,7 +713,7 @@ If it fails: the notice is retried; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### EMAIL_INBOX-F23 Connect a Microsoft mailbox
-<!-- from WORKBOOK.md sha256:758367478445 -->
+<!-- from WORKBOOK.md sha256:7cffb3db3abd -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -721,8 +721,8 @@ Screen: Settings
 Steps:
 1. In **Email inbox → Settings**, press **Connect an account** and type the mailbox's address. If its email is at
    Microsoft (Outlook.com, Hotmail, Live or a domain of your own on Microsoft 365, recognised as in EMAIL_INBOX-F01),
-   the window asks for no password: it shows the button **Sign in with Microsoft**, with the Microsoft logo, and says
-   that a work or school account or a personal Microsoft account will do.
+   the window asks for no password: it shows the button **Sign in with Microsoft**, with the Microsoft logo. A work or
+   school account or a personal Microsoft account will do.
 2. Press **Sign in with Microsoft**: Microsoft's page opens, where you sign in with your usual password (and the second
    step, if the account has one) and give ERPlora permission to read and send the email of that mailbox. The Hub never
    sees the password.
@@ -731,8 +731,9 @@ Steps:
      it out itself): Microsoft lets them approve the permission for their whole organisation on the same page;
    - **work, and whoever signs in does not manage it**: Microsoft says an administrator's approval is needed (or lets
      them request it, if the organisation has that turned on) and goes back to the Hub, which explains what is going
-     on and gives the approval link, with **Copy link**, to send to whoever manages their Microsoft 365; once approved,
-     **Sign in with Microsoft** is pressed again;
+     on beside the button, with **Copy link for the administrator**, which copies the approval link to send to whoever
+     manages their Microsoft 365. Approving it, Microsoft shows "ERPlora is approved" (or "ERPlora was not approved",
+     if they decline); once approved, **Sign in with Microsoft** is pressed again;
    - **a shared mailbox** (citas@ or info@ without a password of its own, the normal case on Microsoft 365): the shared
      address is typed and you sign in with the account of a person who has "Full Access" and "Send As" on that
      mailbox; the Hub reads and sends on behalf of the shared mailbox;
@@ -799,14 +800,14 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.account.senders` | The accounts a person can send from: what the business's email reads to offer "Send from"; it is no tool of the assistant and has no route in the API | F20 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:e9e6fff8b5bb -->
+<!-- from WORKBOOK.md sha256:dfcf3556dcfc -->
 
 | Operation | What it does | Flows |
 |---|---|---|
-| `email_inbox.account.discover` | Looks up an address's server settings as Thunderbird does (the domain's own, Mozilla's database by the domain and by the provider of its MX records, and the usual names), says whether the email is at Google and whether it is at Microsoft (a work or a personal account, with the administrator's approval link for a work one), or refuses it if this Hub has no sign-in with Microsoft set up (stores nothing; it is an action because it waits for other servers outside any transaction) | F01, F23 |
+| `email_inbox.account.discover` | Looks up an address's server settings as Thunderbird does (the domain's own, Mozilla's database by the domain and by the provider of its MX records, and the usual names), says whether the email is at Google or at Microsoft, or refuses Microsoft's if this Hub has no sign-in with Microsoft set up (stores nothing; it is an action because it waits for other servers outside any transaction) | F01, F23 |
 | `email_inbox.account.connect` | Tries signing in and sending and, if the server accepts, stores the account with its encrypted password | F01 |
 | `email_inbox.account.update` | Changes the password or the server, trying them first; a Microsoft account is not corrected this way | F03 |
-| `email_inbox.account.microsoft_sign_in` | Gives Microsoft's page to connect an address or to sign in again to an account, and keeps the attempt in the browser's session; it is no tool of the assistant | F03, F23 |
+| `email_inbox.account.microsoft_sign_in` | Gives Microsoft's page to connect an address or to sign in again to an account, with the administrator's approval link, and keeps the attempt in the browser's session; it is no tool of the assistant | F03, F23 |
 | `email_inbox.account.microsoft_connect` | With what Microsoft's page gave back, checks that the attempt is this session's and this business's, redeems the code, tries the mailbox and keeps the account with its encrypted permission (or renews the permission of the account signed in again); it is no tool of the assistant | F03, F23 |
 | `email_inbox.account.set_access` | Sets the list of people with access to an account | F02 |
 | `email_inbox.account.disconnect` | Disconnects the account and erases its copy in the Hub (irreversible) | F04 |

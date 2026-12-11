@@ -1,9 +1,7 @@
 <script setup lang="ts">
 // Settings › the email accounts: every account with its state, who sees it and its last reading on the business clock;
 // «+» connects one; per row «Who sees it», «Correct» and «Disconnect» (asked first: the Hub's copy goes, the mailbox
-// stays). A Microsoft account signs in with Microsoft again in place of «Correct», and Settings takes Microsoft's answer
-// back from its page (`useMicrosoftReturn`): an account signed in again says so, any other goes on in «Connect an
-// account».
+// stays). Microsoft's page comes back here (`useMicrosoftReturn`).
 import {
   type DataTableAction,
   type DataTableColumn,
@@ -71,6 +69,12 @@ watch(
   { immediate: true },
 );
 
+
+/** In the table, a signed-out Microsoft account's chip says it in two words; under the opened row, in full. */
+function chipLabel(row: AccountOut, detail: boolean): string {
+  const key = statusKey(row);
+  return t(`email_inbox.settings.status.${key === 'signed_out' && !detail ? 'signedOutShort' : key}`);
+}
 
 const actions = computed<DataTableAction<AccountOut>[]>(() => [
   { id: 'access', label: t('email_inbox.settings.actions.access'), icon: 'ion:people-outline' },
@@ -167,13 +171,15 @@ async function confirmDisconnect(): Promise<void> {
         >{{ t('email_inbox.accounts.chat') }}</span>
       </span>
     </template>
-    <template #status="{ row }">
+    <template #status="{ row, detail }">
       <StatusPill
         size="sm"
         data-testid="email-inbox-settings-status"
         :tone="TONES[row.status as AccountStatus]"
         :busy="row.status === 'importing'"
-        :label="t(`email_inbox.settings.status.${statusKey(row as AccountOut)}`)"
+        :label="chipLabel(row as AccountOut, detail)"
+        :title="t(`email_inbox.settings.status.${statusKey(row as AccountOut)}`)"
+        :aria-label="t(`email_inbox.settings.status.${statusKey(row as AccountOut)}`)"
       />
     </template>
     <template #empty>

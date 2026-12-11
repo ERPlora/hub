@@ -75,17 +75,11 @@ export interface DiscoverIn {
   address: string;
 }
 
-/** Email at Microsoft: work (Microsoft 365) or personal (Outlook.com, Hotmail, Live). */
-export interface MicrosoftOut {
-  kind: 'work' | 'personal';
-  /** Work accounts: Microsoft's page where an administrator approves ERPlora for the organization. */
-  admin_consent_url: string | null;
-}
-
 export interface DiscoverOut extends Partial<AccountServers> {
   found: boolean;
   is_gmail: boolean;
-  microsoft?: MicrosoftOut | null;
+  /** Email at Microsoft: it is connected by signing in with Microsoft. */
+  microsoft?: boolean;
 }
 
 export interface ConnectIn extends Partial<AccountServers> {
@@ -147,7 +141,7 @@ declare module '@erplora/ui/sdk' {
     'email_inbox.account.discover': { input: DiscoverIn; output: DiscoverOut };
     'email_inbox.account.connect': { input: ConnectIn; output: ConnectOut };
     'email_inbox.account.update': { input: UpdateIn; output: ConnectOut };
-    'email_inbox.account.microsoft_sign_in': { input: MicrosoftSignInIn; output: { url: string } };
+    'email_inbox.account.microsoft_sign_in': { input: MicrosoftSignInIn; output: { url: string; admin_consent_url: string } };
     'email_inbox.account.microsoft_connect': { input: MicrosoftConnectIn; output: MicrosoftConnectOut };
     'email_inbox.account.set_access': { input: AccessIn; output: AccessOut };
     'email_inbox.account.disconnect': { input: AccountRefIn; output: { id: string } };
