@@ -493,6 +493,18 @@ def test_removing_a_pin_and_adding_to_the_waitlist_say_what_is_done_in_the_words
     }
 
 
+def test_marking_an_expense_paid_says_a_payment_not_a_charge():
+    """hub#3421: marking an expense paid said «Registrar el cobro en Gastos», but the business pays an expense, it
+    does not charge it. It says what the button of Expenses says; an issued invoice and an order are still charged."""
+    verbs = named_actions()
+    names = ("expense.expense.mark_paid", "invoice.invoice.mark_paid", "cart_checkout.order.mark_paid")
+    assert {name: (verb(get(name), verbs["es"], "es"), verb(get(name), verbs["en"])) for name in names} == {
+        "expense.expense.mark_paid": ("Marcar como pagada", "Mark as paid"),
+        "invoice.invoice.mark_paid": ("Registrar el cobro", "Record the payment"),
+        "cart_checkout.order.mark_paid": ("Registrar el cobro", "Record the payment"),
+    }
+
+
 def test_each_verb_of_its_own_names_a_write_the_assistant_may_call_in_english_and_spanish():
     assert misnamed(named_operations()) == []
 

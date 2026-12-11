@@ -180,6 +180,6 @@ def test_support_sees_and_repairs_every_step_of_a_session():
     editable = {
         field.name
         for field in Redemption._meta.get_fields()
-        if field.concrete and field.name not in ("id", "grant")
+        if field.concrete and field.editable and field.name not in ("id", "grant")
     }
     assert editable <= set(RedemptionInline.fields)

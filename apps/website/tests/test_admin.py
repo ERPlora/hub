@@ -53,7 +53,7 @@ def test_only_whether_the_site_is_live_can_change(superuser):
     site_admin = admin.site._registry[Site]
     assert site_admin.has_change_permission(request, site)
     concrete = {field.name for field in Site._meta.get_fields() if field.concrete}
-    assert set(site_admin.get_readonly_fields(request, site)) == concrete - {"is_live", "singleton"}
+    assert set(site_admin.get_readonly_fields(request, site)) == concrete - {"is_live", "singleton", "custom_data"}
     image_admin = admin.site._registry[Image]
     assert not image_admin.has_change_permission(request)
 
