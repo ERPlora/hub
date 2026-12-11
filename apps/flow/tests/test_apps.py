@@ -32,6 +32,7 @@ QUERIES = {
     "flow.question.get",
     "flow.recipe.list",
     "flow.recipe.get",
+    "flow.recipe.automation",
     "flow.flow.check",
     "flow.schedule.next_fire",
     "flow.run.next_resume",
@@ -105,8 +106,9 @@ SYSTEM = {
     "flow.run.next_prune",
 }
 # Only the assistant's card reads them, a grant's for its permissions, a create's or a change's to check its calls
-# first and a ready-made automation's to name it and say what it does and may do: no route, API key or assistant tool.
-CARD_ONLY = {"flow.operation.get", "flow.flow.check", "flow.recipe.get"}
+# first, a ready-made automation's to name it and say what it does and may do, and the automation built from one, which
+# turning it off, restoring it and repairing it act on: no route, API key or assistant tool.
+CARD_ONLY = {"flow.operation.get", "flow.flow.check", "flow.recipe.get", "flow.recipe.automation"}
 
 
 def flow_app():
@@ -222,8 +224,22 @@ def test_the_scheduled_tasks_run_as_the_platform_on_demand():
 SAID_IN_WORDS = {"flow.draft.propose", "flow.flow.create", "flow.flow.update"}
 #: The writes whose card says each step they send as the editor does (``ai={"items": …}``).
 STEPS_SAID = {"flow.flow.create", "flow.flow.update"}
-#: The writes whose calls are checked before the assistant's card: a key told in the chat is never written in a step.
-CHECKED_FIRST = {"flow.flow.create", "flow.flow.update"}
+#: What each write checks before the assistant's card, in order: the automation or the ready-made one said in words, as
+#: the write will find it (several fit, or none, and the model asks which one), and the calls of the steps it sends (a
+#: key told in the chat is never written in a step).
+CHECKED = {
+    "flow.flow.create": "flow.flow.check",
+    "flow.flow.update": ("flow.flow.detail", "flow.flow.check"),
+    "flow.flow.set_enabled": "flow.flow.detail",
+    "flow.flow.duplicate": "flow.flow.detail",
+    "flow.flow.delete": "flow.flow.detail",
+    "flow.flow.grant": "flow.flow.detail",
+    "flow.flow.run": "flow.flow.detail",
+    "flow.recipe.enable": "flow.recipe.get",
+    "flow.recipe.disable": "flow.recipe.automation",
+    "flow.recipe.restore": ("flow.recipe.get", "flow.recipe.automation"),
+    "flow.recipe.repair": ("flow.recipe.get", "flow.recipe.automation"),
+}
 #: The write whose card says what it will do (its ``preview``) and that does what its name does not say (``does``):
 #: turning a ready-made automation on builds it the first time.
 TURNING_A_RECIPE_ON = "flow.recipe.enable"
@@ -248,9 +264,9 @@ def declared_for_the_assistant(name: str, op) -> set[str]:
     if name in STEPS_SAID:
         expected |= {"items"}
         assert op.ai["items"] == {"steps": assistant_card.steps}, name
-    if name in CHECKED_FIRST:
+    if name in CHECKED:
         expected |= {"check"}
-        assert op.ai["check"] == "flow.flow.check", name
+        assert op.ai["check"] == CHECKED[name], name
     if name == TURNING_A_RECIPE_ON:
         expected |= {"preview", "does"}
         assert op.ai["preview"]["operation"] == "flow.recipe.get", name

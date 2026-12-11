@@ -15,7 +15,7 @@ from apps.flow.schemas.drafts import DraftListIn, DraftProposeIn, DraftRefIn
 from apps.flow.schemas.dry_run import SampleIn, TestIn
 from apps.flow.schemas.flows import CreateIn, EnabledIn, FlowListIn, FlowRefIn, GrantIn, StatusIn, UpdateIn
 from apps.flow.schemas.questions import AnswerIn, QuestionRefIn
-from apps.flow.schemas.recipe_flows import RecipeListIn, RecipeRefIn
+from apps.flow.schemas.recipe_flows import BuiltRecipeIn, RecipeListIn, RecipeRefIn
 from apps.flow.schemas.runs import RunIn, RunListIn, RunRefIn
 from apps.flow.schemas.stored_secrets import SecretRefIn, SecretSetIn
 
@@ -181,15 +181,15 @@ async def recipe_enable(request, data: RecipeRefIn):
 
 
 @bind(router, "flow.recipe.disable", "/flow/recipes/disable")
-async def recipe_disable(request, data: RecipeRefIn):
+async def recipe_disable(request, data: BuiltRecipeIn):
     return await run_operation(request, services.recipe_flows.disable_recipe, data)
 
 
 @bind(router, "flow.recipe.restore", "/flow/recipes/restore")
-async def recipe_restore(request, data: RecipeRefIn):
+async def recipe_restore(request, data: BuiltRecipeIn):
     return await run_operation(request, services.recipe_flows.restore_recipe, data)
 
 
 @bind(router, "flow.recipe.repair", "/flow/recipes/repair")
-async def recipe_repair(request, data: RecipeRefIn):
+async def recipe_repair(request, data: BuiltRecipeIn):
     return await run_operation(request, services.recipe_flows.repair_recipe, data)
