@@ -4,7 +4,9 @@
 // check's own zone first), or found in every zone by the search; each tile also names its zone, as numbers
 // repeat across zones. The tiles draw each table as the floor plan does, in its colours —
 // available green, occupied blue, reserved yellow, blocked grey — with the number, the zone, the seats,
-// the status and the reservation's name and time. Only a free or reserved table can be tapped. A tap
+// the status and the reservation's name and time. Only a free or reserved table can be tapped, or one where an order
+// from its QR waits (ONLINE_ORDER-F05, with Online orders on): its QR mark blinks until it is tapped here, and the tap
+// opens that order to accept or reject it, without leaving the till. Any other tap
 // seats the check on screen there (`table.session.open` with its `order_id`, TABLE-F12); with no check
 // yet, Tables opens one titled with the table (TABLE-F10) and the page puts it on the till; a check whose
 // table was taken away is seated again (`table.session.restore`, TABLE-F24). The guests are not asked:
@@ -21,8 +23,11 @@ import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { useSearchbarName } from '../../composables/useSearchbarName';
 import { useLocale, useT } from '../../composables/useT';
 import { refusal } from '../../lib/refusal';
+import { useWaitingOrders } from '../../composables/pos/useWaitingOrders';
 import PosSheet from './PosSheet.vue';
+import TableOrderSheet from './TableOrderSheet.vue';
 import { shortTime } from './till';
+import WaitingMark from './WaitingMark.vue';
 
 type TableRow = OutputOf<'table.table.list'>['rows'][number];
 type TableCheck = OutputOf<'table.session.by_order'>['rows'][number];
@@ -102,7 +107,13 @@ function pickZone(id: string): void {
   query.value = '';
 }
 
-const tappable = (row: TableRow) => row.status === 'available' || row.status === 'reserved';
+const waiting = useWaitingOrders();
+const ordersAt = (row: TableRow) => waiting.ofTable(row.id);
+/** The table whose waiting orders are open on the till, followed live. */
+const decidingAt = shallowRef<string | null>(null);
+const deciding = computed(() => (decidingAt.value ? waiting.ofTable(decidingAt.value) : []));
+const decidingOpen = shallowRef(false);
+const tappable = (row: TableRow) => row.status === 'available' || row.status === 'reserved' || ordersAt(row).length > 0;
 const isCurrent = (row: TableRow) => props.seat?.table_id === row.id;
 
 /** The table as the floor plan draws it; the till shows no timer, so its arc stays at rest. */
@@ -123,6 +134,7 @@ function holdTime(row: TableRow): string {
 
 /** Why a table cannot be tapped, or the reservation in full («Marta (4) · 21:00»). */
 function titleOf(row: TableRow): string | undefined {
+  if (ordersAt(row).length) return t('sale.pos.table.waitingHint');
   if (isCurrent(row)) return t('sale.pos.table.currentHint');
   if (row.status === 'occupied') return t('sale.pos.table.occupiedHint');
   if (row.status === 'blocked') return t('sale.pos.table.blockedHint');
@@ -147,6 +159,15 @@ async function write(run: () => Promise<unknown>, fallbackKey: string): Promise<
   } finally {
     pending.value = false;
   }
+}
+
+/** The table's waiting orders open on the till; with none, the check is seated there. */
+function tap(row: TableRow): void {
+  const orders = ordersAt(row);
+  if (!orders.length) return seatAt(row);
+  waiting.see(orders);
+  decidingAt.value = row.id;
+  decidingOpen.value = true;
 }
 
 function seatAt(row: TableRow): void {
@@ -241,17 +262,20 @@ function remove(): void {
           :disabled="!tappable(row) || pending"
           :aria-pressed="isCurrent(row) ? 'true' : 'false'"
           :title="titleOf(row)"
-          @click="seatAt(row)"
+          @click="tap(row)"
         >
-          <span
+          <WaitingMark
             class="pos-table-tile__glyph"
             :data-shape="row.shape"
+            :blink="waiting.blinks(row.id)"
+            :waiting="ordersAt(row).length > 0"
+            :label="$t('sale.pos.table.waiting')"
           >
             <TableGlyph
               :table="glyphOf(row)"
               variant="mini"
             />
-          </span>
+          </WaitingMark>
           <span class="pos-table-tile__number">{{ row.number }}</span>
           <span
             v-if="row.zone_name"
@@ -299,6 +323,10 @@ function remove(): void {
       </div>
     </template>
   </PosSheet>
+  <TableOrderSheet
+    v-model:open="decidingOpen"
+    :orders="deciding"
+  />
 </template>
 
 <style>
