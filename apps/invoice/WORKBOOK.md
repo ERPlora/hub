@@ -1542,8 +1542,8 @@ Pasos:
    PDF, y ya no se cambia; uno aceptado o facturado en parte lleva «Convertir en factura», que abre la hoja de su factura
    con lo del presupuesto que queda por facturar, donde todo se cambia antes de emitirla.
 8. En una pantalla estrecha (el teléfono, o la tableta con el panel del asistente abierto), la hoja ocupa el ancho, cada
-   partida se lee en tres líneas, las acciones de la barra van a su «⋮», el total y «Guardar» quedan abajo y los menús
-   salen desde abajo.
+   partida se lee en tres líneas, las acciones de la barra van a su «⋮», el total y «Guardar» quedan abajo, sin que los
+   tape ningún aviso (el de una fila quitada sale encima de ellos), y los menús salen desde abajo.
 Entra: el cliente o su ficha, «A la atención de», las filas en su orden (por la API, cada una dice si es una partida, una
 sección o una nota; una sección o una nota lleva solo su texto) y los bloques libres en su orden, cada uno con su título y
 su texto.
