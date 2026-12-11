@@ -150,6 +150,25 @@ def test_with_no_table_said_a_booking_has_its_card(book):
     assert plan["confirm"]["operation"] == "reservation.reservation.create"
 
 
+@pytest.mark.parametrize(
+    ("write", "arguments", "found"),
+    [
+        ("reservation.reservation.confirm", {"guest": "Ana"}, ("guest", ANA["es"])),
+        ("reservation.reservation.delete", {"guest": "Ana"}, ("guest", ANA["es"])),
+        ("reservation.reservation.update", {"guest": "Ana", "table": "7"}, ("table", "7 (Terrace)")),
+        ("reservation.reservation.create", {**BOOKING, "table": "7"}, ("table", "7 (Terrace)")),
+        ("reservation.waitlist.convert", {"guest": "Luis"}, ("guest", LUIS["es"])),
+    ],
+)
+def test_whoever_may_write_the_book_but_not_see_it_gets_the_card_of_what_the_words_name(book, write, arguments, found):
+    """A role of its own with every permission but the ones to see the book: each check asks only for what its write
+    asks for, so the card is drawn and names what it found."""
+    held = set(ctx_for().permissions) - {"reservation.view_reservation", "reservation.view_waitlistentry"}
+    plan = turn_as(ctx_for(language="es", permissions=held), call(write, arguments))
+    assert plan["confirm"]["operation"] == write
+    assert found in [(field["name"], field["value"]) for field in plan["confirm"]["fields"]]
+
+
 # ── On the guest's own behalf (a WhatsApp conversation), only her reservation ─────────────────────────────────────────
 
 

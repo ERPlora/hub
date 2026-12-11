@@ -721,7 +721,7 @@ reason.
 Involved: RESERVATION-F06, TABLE-F25
 
 ## Reservations: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:4cc6752c4ba7 -->
+<!-- from WORKBOOK.md sha256:7152c1ec35e1 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the person's
 own session) and the API, with the same rules and the same permissions. Designed for voice: a reservation
@@ -751,15 +751,16 @@ what it is: "Reservation", "Time slot", "Blocked date" or "Waitlist entry", neve
 whoever confirms cannot see (for example, the card of a customer, without permission to see customers)
 does not show on the card.
 
-A reservation, a waitlist entry or a table said with words is looked up as the action will look it up, and
-the card shows what it finds, whole: "Ana García · 15 Oct 2026 · 21:00" when "Ana's reservation" was said,
-"Table: 5 (Terrace)" when "the 5 on the terrace" was said. If what was said fits several or none, no card
-shows: the assistant hears which ones fit, or that it does not exist, and asks which one. The "yes" holds only
+A reservation, a waitlist entry, a customer's card or a table said with words is looked up as the action will
+look it up, and the card shows what it finds, whole: "Ana García · 15 Oct 2026 · 21:00" when "Ana's reservation"
+was said, "Ana García" when "Ana" is put on the waitlist, "Table: 5 (Terrace)" when "the 5 on the terrace" was
+said. If what was said fits several or none, no card shows: the assistant hears which ones fit, or that it does
+not exist, and asks which one. The "yes" holds only
 for what the card showed: if the reservation changes its time before confirming, nothing is touched and the new
 card shows. On behalf of the customer themselves (F18), the reservation said is looked up only among theirs.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:a06445b4b926 -->
+<!-- from WORKBOOK.md sha256:f51f9460dabe -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -775,13 +776,18 @@ card shows. On behalf of the customer themselves (F18), the reservation said is 
 | A waitlist entry, by its id or by its customer, with the words it is named with | view waitlist | F14–F16 | `reservation.waitlist.get` |
 | The rules (with the business's time zone) | view settings | F03, F04 | `reservation.settings.get` |
 | Whom a reservation is for before its card is shown: the card chosen or the one of the phone given alone; it refuses it when there is none | add reservations | F06 | `reservation.reservation.check` |
-| The reservation being changed or cancelled, said with words: what the assistant's card reads to name it and what it checks before showing it; on behalf of the customer, only among theirs | view reservations | F08, F09, F18 | `reservation.reservation.find` |
-| The table of a reservation being noted down or changed, said by its number and its zone, the same | view reservations | F06, F08 | `reservation.reservation.table` |
+| The reservation being confirmed, seated, completed, marked as a no-show or deleted, said with words: what the assistant's card reads to name it and what it checks before showing it | change reservations or delete them | F07, F10–F12, F20 | `reservation.reservation.named` |
+| The reservation being changed or cancelled, the same; on behalf of the customer, only among theirs | change reservations | F08, F09, F18 | `reservation.reservation.find` |
+| The waitlist entry being marked, changed, converted or removed, the same | change the waitlist | F15, F16 | `reservation.waitlist.find` |
+| The table of a reservation being noted down, said by its number and its zone, the same | add reservations | F06 | `reservation.reservation.table` |
+| The table a reservation being changed moves to, the same | change reservations | F08 | `reservation.reservation.new_table` |
+| The customer's card of a reservation being noted down, said by its name, its phone or its email, the same | add reservations | F06 | `reservation.reservation.customer` |
+| The customer's card of whoever is put on the waitlist, the same | change the waitlist | F14 | `reservation.waitlist.customer` |
 
 All of them can be followed live except a single slot, a single blocked date and a single waitlist
-entry, which only the assistant's card and the API read. Whom a reservation is for, and the reservation being
-changed or cancelled and the table said with words, are read only by the assistant's card: they have no route in
-the API and are no tools.
+entry, which only the assistant's card and the API read. Whom a reservation is for, and what an action takes by
+the words said, are read only by the assistant's card: they have no route in the API and are no tools, and each one
+asks for the permission of the actions it checks, not the one to view.
 
 Each reservation they give (the list, a reservation and the one each action returns) brings, besides its
 date and its time, the day and the time ready to say in the language of whoever asks for it ("martes, 5

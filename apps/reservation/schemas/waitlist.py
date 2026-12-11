@@ -14,6 +14,7 @@ from apps.customer.schemas.contact import EMAIL, PHONE
 from apps.reservation.schemas.fields import (
     A_CUSTOMER,
     AN_ENTRY,
+    AN_ENTRY_CUSTOMER_SAID,
     AN_ENTRY_SAID,
     D_GUEST_NAME,
     D_GUEST_PHONE,
@@ -86,7 +87,7 @@ class WaitlistIn(In):
         json_schema_extra=A_CUSTOMER,
     )
     customer: Said | None = Field(
-        None, description="The guest's customer card by name, phone or email."
+        None, description="The guest's customer card by name, phone or email.", json_schema_extra=AN_ENTRY_CUSTOMER_SAID
     )
     guest_name: GuestName = Field("", description=D_GUEST_NAME)
     guest_phone: Phone = Field("", description=D_GUEST_PHONE)

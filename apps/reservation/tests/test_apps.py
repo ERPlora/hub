@@ -73,26 +73,43 @@ OPERATIONS = {
     "reservation.customer.reassign",
     "reservation.customer.erase",
     "reservation.reservation.check",
+    "reservation.reservation.named",
     "reservation.reservation.find",
+    "reservation.waitlist.find",
     "reservation.reservation.table",
+    "reservation.reservation.new_table",
+    "reservation.reservation.customer",
+    "reservation.waitlist.customer",
     "reservation.reservation.next_release",
 }
 #: What only the assistant's card reads before it is shown: no tool, no route (``ai=INTERNAL``).
-INTERNAL_READS = {"reservation.reservation.check", "reservation.reservation.find", "reservation.reservation.table"}
+INTERNAL_READS = {
+    "reservation.reservation.check",
+    "reservation.reservation.named",
+    "reservation.reservation.find",
+    "reservation.waitlist.find",
+    "reservation.reservation.table",
+    "reservation.reservation.new_table",
+    "reservation.reservation.customer",
+    "reservation.waitlist.customer",
+}
 #: The writes the assistant's card checks first by a read of the app (``ai["check"]``): what they take by the words a
 #: person said, found as they will find it.
 CHECKED = {
-    "reservation.reservation.create": ("reservation.reservation.check", "reservation.reservation.table"),
-    "reservation.reservation.update": ("reservation.reservation.find", "reservation.reservation.table"),
-    "reservation.reservation.confirm": "reservation.reservation.get",
-    "reservation.reservation.seat": "reservation.reservation.get",
-    "reservation.reservation.complete": "reservation.reservation.get",
+    "reservation.reservation.create": (
+        "reservation.reservation.check", "reservation.reservation.customer", "reservation.reservation.table"
+    ),
+    "reservation.reservation.update": ("reservation.reservation.find", "reservation.reservation.new_table"),
+    "reservation.reservation.confirm": "reservation.reservation.named",
+    "reservation.reservation.seat": "reservation.reservation.named",
+    "reservation.reservation.complete": "reservation.reservation.named",
     "reservation.reservation.cancel": "reservation.reservation.find",
-    "reservation.reservation.no_show": "reservation.reservation.get",
-    "reservation.reservation.delete": "reservation.reservation.get",
-    "reservation.waitlist.update": "reservation.waitlist.get",
-    "reservation.waitlist.convert": "reservation.waitlist.get",
-    "reservation.waitlist.delete": "reservation.waitlist.get",
+    "reservation.reservation.no_show": "reservation.reservation.named",
+    "reservation.reservation.delete": "reservation.reservation.named",
+    "reservation.waitlist.create": "reservation.waitlist.customer",
+    "reservation.waitlist.update": "reservation.waitlist.find",
+    "reservation.waitlist.convert": "reservation.waitlist.find",
+    "reservation.waitlist.delete": "reservation.waitlist.find",
 }
 
 

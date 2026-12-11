@@ -11,10 +11,12 @@ from ninja import Field, Schema
 from pydantic import model_validator
 
 from apps.customer.schemas.contact import EMAIL, PHONE
-from apps.customer.schemas.fields import A_CUSTOMER_SAID
 from apps.reservation.schemas.fields import (
+    A_BOOKING_CUSTOMER_SAID,
     A_CUSTOMER,
     A_HER_RESERVATION_SAID,
+    A_NEW_TABLE_SAID,
+    A_NEW_TABLE_ZONE_SAID,
     A_RESERVATION,
     A_RESERVATION_SAID,
     A_TABLE,
@@ -39,7 +41,6 @@ from apps.reservation.schemas.fields import (
     Said,
     _text,
 )
-from base.schemas.assistant import unless_given
 from base.sensitive import CUSTOMER_CONTACT
 
 #: The sources where the guest books herself (engine.GUEST_SOURCES): without a name, her phone names her.
@@ -171,7 +172,7 @@ class ReservationIn(In):
     customer: Said | None = Field(
         None,
         description="The guest's customer card by name, phone or email, when its id is not known.",
-        json_schema_extra=unless_given(A_CUSTOMER_SAID, "customer_id"),
+        json_schema_extra=A_BOOKING_CUSTOMER_SAID,
     )
     guest_name: GuestName = Field("", description=D_GUEST_NAME)
     guest_phone: Phone = Field("", description=D_BOOKING_PHONE)
@@ -222,8 +223,8 @@ class ReservationPatchIn(ReservationRefIn):
     table_id: UUID | None = Field(
         None, description="The new table (an id of Tables).", json_schema_extra=A_TABLE
     )
-    table: Said | None = Field(None, description="The new table's number, e.g. «5».", json_schema_extra=A_TABLE_SAID)
-    zone: Said | None = Field(None, title=ZONE, description=D_ZONE, json_schema_extra=A_TABLE_ZONE_SAID)
+    table: Said | None = Field(None, description="The new table's number, e.g. «5».", json_schema_extra=A_NEW_TABLE_SAID)
+    zone: Said | None = Field(None, title=ZONE, description=D_ZONE, json_schema_extra=A_NEW_TABLE_ZONE_SAID)
     no_table: bool = Field(
         False,
         title=gettext_noop("No table"),

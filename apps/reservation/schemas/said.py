@@ -22,9 +22,19 @@ class BookedTableIn(In):
     zone: Said | None = Field(None, title=ZONE, description=D_ZONE)
 
 
-class FoundReservationOut(Schema):
-    id: UUID = Field(description="The reservation's id.")
+class CustomerSaidIn(In):
+    customer_id: UUID | None = Field(None, description="The guest's customer card (an id of Customers).")
+    customer: Said | None = Field(None, description="The guest's customer card by name, phone or email.")
+
+
+class FoundOut(Schema):
+    id: UUID = Field(description="The id of the reservation or of the place on the waiting list.")
     label: str = Field(description="Its guest, its day and its time, in the reader's language.")
+
+
+class FoundCustomerOut(Schema):
+    id: UUID | None = Field(description="The customer card's id; none when no card was said.")
+    name: str = Field(description="The name on the card; empty without one.")
 
 
 class BookedTableOut(Schema):

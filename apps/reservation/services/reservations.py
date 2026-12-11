@@ -106,7 +106,9 @@ def _whom_by_phone(ctx: OperationContext, arguments: dict) -> dict | None:
         "when the book confirms by itself, which holds its table. Somebody already on the waitlist is booked with "
         "reservation.waitlist.convert, which marks their entry converted.",
         "risk": "normal",
-        "check": ("reservation.reservation.check", "reservation.reservation.table"),
+        "check": (
+            "reservation.reservation.check", "reservation.reservation.customer", "reservation.reservation.table"
+        ),
         "summary": _booking_summary,
     },
 )
@@ -205,7 +207,7 @@ CONTACT_FIELDS = ("guest_name", "guest_phone", "guest_email")
         "changes; the change passes the same gate as booking. A confirmed reservation moves its hold on the floor plan. "
         "Once seated, completed, cancelled or not shown, only its notes change.",
         "risk": "normal",
-        "check": ("reservation.reservation.find", "reservation.reservation.table"),
+        "check": ("reservation.reservation.find", "reservation.reservation.new_table"),
     },
 )
 def update_reservation(ctx: OperationContext, data: ReservationPatchIn) -> dict:  # noqa: C901

@@ -132,8 +132,6 @@
   "printing.printer.test_drawer": ["printer"],
   "printing.printer.update": ["printer"],
   "printing.settings.update": ["receipt_printer", "kitchen_printer", "bar_printer", "label_printer"],
-  "reservation.reservation.create": ["customer"],
-  "reservation.waitlist.create": ["customer"],
   "sale.order.add_combo_line": ["choices[].product"],
   "sale.order.open": ["combo_lines[].choices[].product"],
   "sale.sale.complete": ["combo_lines[].choices[].product"],
