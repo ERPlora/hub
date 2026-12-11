@@ -1657,8 +1657,8 @@ tampoco. El tique de la impresora de tiques no cambia.
 Si falla: si el fichero del logo no se puede leer, el A4 sale sin logo, con todo lo demás. Sin nombre, «Este campo es
 obligatorio.» en el «Nombre»; otro modelo con el mismo nombre, aunque cambien las mayúsculas, «Ya hay un modelo con ese nombre.» (cambiar solo las mayúsculas del suyo se guarda); un color que no lo es,
 «Ese color no es válido.» (en la ventana, «Escribe el color como #RRGGBB, por ejemplo #1A73E8.», y no guarda); un logo que
-no es una imagen o es demasiado grande, el mismo aviso que el logo de Ajustes: en la ventana, cada uno bajo su campo, y
-lo escrito se queda. Un modelo que no existe, «Ese modelo no existe.», sin hacer el documento ni gastar número; en la
+no es una imagen o es demasiado grande, el mismo aviso que el logo de Ajustes: en la ventana, cada uno bajo su campo, que
+se quita en cuanto se corrige ese campo y no vuelve al pulsar «Guardar» con otro campo mal, y lo escrito se queda. Un modelo que no existe, «Ese modelo no existe.», sin hacer el documento ni gastar número; en la
 ventana, bajo «Guardar en». Si no se pueden leer los modelos, la hoja nueva dice «No se pudieron leer los modelos», por
 qué, y ofrece «Reintentar», en vez de abrirse sin sus textos. Un empleado elige el
 modelo de su documento, pero «Guardar como modelo» solo lo ven el responsable, el propietario y el administrador; por la
