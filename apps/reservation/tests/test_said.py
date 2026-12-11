@@ -36,6 +36,11 @@ def test_a_guest_with_several_reservations_asks_which_one(cards):
     assert refused.value.code == "reservation.reservation_ambiguous"
 
 
+def test_among_her_reservations_the_open_one_is_found_before_one_already_cancelled(cards):
+    make_reservation(time="20:00", guest_name="Ana García", status="cancelled")
+    assert run(FIND, {"guest": "Ana"}).id == cards["booking"].pk
+
+
 def test_a_guest_with_no_reservation_is_not_found(cards):
     with pytest.raises(NotFound) as refused:
         run(FIND, {"guest": "Marta"})

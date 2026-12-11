@@ -5,6 +5,8 @@ checks them with that same read before any card: words several fit, or none, dra
 one; and the yes holds only for what the card showed (hub#3364, RESERVATION-F07 to F12, F15, F16, F18, F20, BASE-F97).
 """
 
+import datetime as dt
+
 import pytest
 from live.operations import get
 
@@ -123,6 +125,23 @@ def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(book, wri
 def test_words_no_record_fits_draw_no_card(book, write, arguments, code):
     plan = turn_as(ctx_for(language="es"), call(write, arguments))
     no_card_but_the_model_hears(plan, code)
+
+
+@pytest.mark.parametrize(
+    ("write", "guest", "make"),
+    [
+        ("reservation.reservation.confirm", "Ana García", make_reservation),
+        ("reservation.reservation.cancel", "Ana García", make_reservation),
+        ("reservation.waitlist.delete", "Luis Pérez", make_entry),
+    ],
+)
+def test_the_day_said_tells_apart_two_of_the_same_guest(book, write, guest, make):
+    """Her reservations (or places on the waiting list) on Thursday and on Friday: «Friday's» is Friday's."""
+    make(date=TOMORROW + dt.timedelta(days=1))
+    friday = {language: when.replace("15", "16") for language, when in WHEN.items()}
+    for language in ("es", "en"):
+        said = shown(write, {"guest": guest.split()[0], "day": "2026-10-16"}, language)
+        assert said["guest"] == f"{guest} · {friday[language]}", language
 
 
 def test_with_no_table_said_a_booking_has_its_card(book):
