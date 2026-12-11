@@ -5,7 +5,7 @@ tables' QR codes and see the tables, as regenerating asks (hub#3364)."""
 import pytest
 from live.errors import Conflict, NotFound, PermissionDenied
 
-from .conftest import HUB_DB, ctx_for, make_table, make_zone, run
+from .conftest import HUB_DB, ctx_for, run
 
 pytestmark = HUB_DB
 
@@ -14,30 +14,23 @@ FIND = "online_order.qr_code.table"
 REGENERATES = {"online_order.change_qr_code", "table.view_table"}
 
 
-@pytest.fixture
-def room():
-    """Table 4 in the Terrace and in the Dining room, table 7 only in the Terrace."""
-    terrace, dining = make_zone("Terrace"), make_zone("Dining room")
-    return {"t4": make_table("4", terrace), "d4": make_table("4", dining), "t7": make_table("7", terrace)}
-
-
-def test_a_table_said_by_its_number_and_zone_is_found_with_its_number_and_zone(room):
+def test_a_table_said_by_its_number_and_zone_is_found_with_its_number_and_zone(two_tables_4):
     found = run(FIND, {"table": "4", "zone": "Terr"})
-    assert (found.id, found.label, found.zone_name) == (room["t4"].pk, "4 (Terrace)", "Terrace")
-    assert run(FIND, {"table": "7"}).id == room["t7"].pk
+    assert (found.id, found.label, found.zone_name) == (two_tables_4["t4"].pk, "4 (Terrace)", "Terrace")
+    assert run(FIND, {"table": "7"}).id == two_tables_4["t7"].pk
 
 
-def test_beside_its_id_the_table_is_the_id_s_whatever_the_words_say(room):
-    assert run(FIND, {"id": str(room["d4"].pk), "table": "7", "zone": "Terr"}).id == room["d4"].pk
+def test_beside_its_id_the_table_is_the_id_s_whatever_the_words_say(two_tables_4):
+    assert run(FIND, {"id": str(two_tables_4["d4"].pk), "table": "7", "zone": "Terr"}).id == two_tables_4["d4"].pk
 
 
-def test_a_number_several_tables_have_asks_which_one(room):
+def test_a_number_several_tables_have_asks_which_one(two_tables_4):
     with pytest.raises(Conflict) as refused:
         run(FIND, {"table": "4"})
     assert refused.value.code == "table.table_ambiguous"
 
 
-def test_a_number_or_a_zone_no_table_has_is_not_found(room):
+def test_a_number_or_a_zone_no_table_has_is_not_found(two_tables_4):
     with pytest.raises(NotFound) as no_table:
         run(FIND, {"table": "9"})
     with pytest.raises(NotFound) as no_zone:
@@ -45,20 +38,20 @@ def test_a_number_or_a_zone_no_table_has_is_not_found(room):
     assert (no_table.value.code, no_zone.value.code) == ("table.table_not_found", "table.zone_not_found")
 
 
-def test_whoever_may_regenerate_the_codes_finds_the_table_without_seeing_the_codes(room):
+def test_whoever_may_regenerate_the_codes_finds_the_table_without_seeing_the_codes(two_tables_4):
     """Regenerating asks no right to see the codes: neither does the read its card is checked with."""
     found = run(FIND, {"table": "7"}, ctx_for(permissions=REGENERATES))
     assert found.label == "7 (Terrace)"
 
 
-def test_whoever_may_not_regenerate_the_codes_hears_so_even_holding_every_other_right_of_online_orders(room):
+def test_whoever_may_not_regenerate_the_codes_hears_so_even_holding_every_other_right_of_online_orders(two_tables_4):
     everything_else = {held for held in ctx_for().permissions if held != "online_order.change_qr_code"}
     with pytest.raises(PermissionDenied) as refused:
         run(FIND, {"table": "7"}, ctx_for(permissions=everything_else))
     assert refused.value.permission == "online_order.change_qr_code"
 
 
-def test_whoever_may_not_see_the_tables_hears_so_as_regenerating_would_tell_them(room):
+def test_whoever_may_not_see_the_tables_hears_so_as_regenerating_would_tell_them(two_tables_4):
     """Regenerating reads the table in Tables with the permission of whoever asks: the read does the same, so no card
     names a table to whoever may not see it."""
     no_tables = {held for held in ctx_for().permissions if not held.startswith("table.")}
@@ -70,6 +63,6 @@ def test_whoever_may_not_see_the_tables_hears_so_as_regenerating_would_tell_them
 
 
 @pytest.mark.parametrize("role", ["hub_employee", "hub_accountant"])
-def test_whoever_serves_the_tables_or_keeps_the_books_finds_no_table_to_regenerate(room, role):
+def test_whoever_serves_the_tables_or_keeps_the_books_finds_no_table_to_regenerate(two_tables_4, role):
     with pytest.raises(PermissionDenied):
         run(FIND, {"table": "7"}, ctx_for(role))
