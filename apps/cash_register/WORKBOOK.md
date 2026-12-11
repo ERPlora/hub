@@ -686,6 +686,14 @@ igual: la sesión que cuenta, apunta, cierra o imprime, por su número, y el caj
 su nombre, nunca por su código interno; los lee con los permisos de quien lo pide, así que a quien no
 puede ver las sesiones no le nombra ninguna.
 
+Por el asistente, la sesión y el cajón dichos con palabras se buscan como los buscará la acción, y la tarjeta enseña
+lo que encuentra: «Cajón: Barra» cuando se dijo «barra». Un número que no es de ninguna sesión, o solo una parte del
+de varias, una sesión ya cerrada para contar, apuntar o cerrar, y un nombre que no es el de ningún cajón (o solo una
+parte del de varios, o el de uno desactivado al abrir) no sacan tarjeta: el asistente oye que no existe y pregunta
+cuál. Lo mismo al contar, apuntar o cerrar sin decir la sesión cuando no hay ninguna abierta. El «sí» vale solo para
+lo que enseñó la tarjeta: si antes de confirmar el cajón cambió de nombre y otro tomó el dicho, o el turno abierto ya
+es otro, no se toca nada y sale la tarjeta nueva.
+
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
 | Qué da | Quién puede | Flujos | Servicio |
@@ -700,6 +708,9 @@ puede ver las sesiones no le nombra ninguna.
 | Los arqueos de una sesión, con páginas | ver arqueos | F06, F09, F11 | `cash_register.count.list` |
 | El resumen del cierre de una sesión (la abierta si no se dice) con el efectivo contado: su número, el contado y, si quien pregunta puede verlo, el esperado y la diferencia, y lo que la revisión del turno encuentra abierto; no cierra nada | cerrar | F08, F09 | `cash_register.session.closing_summary` |
 | La moneda del negocio, sus decimales y sus billetes y monedas | ver sesiones | F06, F12 | `cash_register.currency.get` |
+| La sesión a la que va un recuento, una entrada o salida o un cierre, tal como la busca la acción: la dicha o, si no se dice, la abierta, siempre abierta y sin pasar su corte; lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | ver sesiones | F05, F06, F09 | `cash_register.session.find` |
+| El cajón en el que se abre un turno, igual: el dicho, entre los activos, o el único activo si no se dice; ninguno si hay varios y no se dice | ver sesiones | F03 | `cash_register.session.drawer` |
+| El cajón que se cambia, igual: por su id o su nombre, también uno desactivado | ver sesiones | F02 | `cash_register.register.find` |
 
 Todas se pueden seguir en vivo.
 
@@ -956,6 +967,18 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   lectura no se puede hacer (recuento obligatorio sin contado: 409) no sale la tarjeta. Cada dato se
   nombra por el `title` de `ClosingSummaryOut` («Sesión», «Cajón», «Esperado en el cajón»; la diferencia,
   por el `verbose_name` del modelo) y los importes, que dicen «in cents», salen como dinero.
+- **Lo dicho con palabras, como lo encontrará la escritura** (hub#3364, BASE-F97): el número de una sesión
+  (`session`) y el nombre de un cajón (`register_name`) llevan la marca que los lee como los buscará la escritura
+  (los `A_*_SAID` de `schemas/fields.py`): la sesión de un recuento, una entrada o salida y un cierre, con
+  `cash_register.session.find` (`session_to_close`); la de un informe, con `cash_register.session.get`
+  (`find_session`); el cajón de una apertura, con `cash_register.session.drawer` (`register_to_open`), y el de un
+  cambio, con `cash_register.register.find` (`find_register`). Las tres de `queries/said.py` son consultas
+  internas, sin herramienta ni ruta, con su nombre en el catálogo de Automatizaciones. Cada escritura declara
+  `check` con esa misma lectura: antes de la tarjeta, el turno busca lo dicho como lo hará la escritura, lo que
+  no encuentra vuelve al modelo y la huella de la tarjeta lleva el id encontrado, también el del turno abierto
+  cuando no se dice la sesión (`tests/test_assistant_said_records.py`). Junto al id por el que la escritura toma su
+  registro, la tarjeta no lee ni enseña las palabras (`unless`). Los dos buscadores son exactos (el número entero;
+  el nombre entero, sin distinguir mayúsculas) y nunca hay dos iguales, así que unas palabras no valen para varios.
 
 ### Lo que la ventana de ayuda no enseña
 
