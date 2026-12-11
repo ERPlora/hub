@@ -10,7 +10,7 @@ import type { Component } from 'vue';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, POLISH, rule } from '../__tests__/fixtures';
 import { click, EMPLOYEE, flush, mountPricing, type MountOptions, page, settle } from '../__tests__/mount-pricing';
-import { itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
+import { itActivatesOnce, itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
 import RuleFormModal from './RuleFormModal.vue';
 import RulesTable from './RulesTable.vue';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
@@ -94,6 +94,7 @@ describe('RulesTable', () => {
 
   itRetriesAFailedLoad(setup, OP, 'The discount rules could not be loaded.', page([TEN]));
   itKeepsDeleteInTheRowMenu(setup, page([TEN]));
+  itActivatesOnce(setup, page([TEN, OFF]), OFF, '/api/pricing/rules/activate', 'pricing-rules-row-error');
 
   it('no rule at all says «No discount rules.»', async () => {
     const s = await setup();

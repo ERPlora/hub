@@ -1,8 +1,9 @@
 // What the tests of Pricing's two tables, price lists and discount rules, check alike: they open on the active rows,
-// a load that fails says so with «Retry», and «Delete» waits in a row's «⋮». Each table's test passes its own setup.
+// a load that fails says so with «Retry», «Activate» goes once however often it is tapped, and «Delete» waits in a
+// row's «⋮». Each table's test passes its own setup.
 import { DataTable } from '@erplora/ui/components';
 import type { OpName } from '@erplora/ui/sdk';
-import { rowCells } from '@erplora/ui/testing/data-table';
+import { pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -16,7 +17,7 @@ export type PricingTable = Awaited<ReturnType<typeof mountPricing>> & {
 };
 
 type Mounted = Awaited<ReturnType<typeof mountPricing>>;
-type RowAction = { id: string; hidden?: (row: unknown) => boolean };
+type RowAction = { id: string; hidden?: (row: unknown) => boolean; loading?: (row: unknown) => boolean };
 
 /** What a test reads of the mounted table `testid` of a Pricing screen: its DataTable and its props, its rows and their
  *  cells, the actions a row offers, and how it shows a page of `op`. */
@@ -71,6 +72,40 @@ export function itRetriesAFailedLoad(setup: () => Promise<PricingTable>, op: OpN
     await s.show(firstPage);
     expect(s.prop('error')).toBeUndefined();
     expect(s.prop('loading')).toBe(false);
+  });
+}
+
+/** «Activate» of the inactive `row` on a table that shows `firstPage` and posts to `path`. A tablet often repeats a
+ *  tap: while the first one is on its way the button waits, so the second sends nothing and leaves no error behind;
+ *  a refusal still says why above the table (`errorTestid`). */
+export function itActivatesOnce(
+  setup: () => Promise<PricingTable>,
+  firstPage: unknown,
+  row: { id: string },
+  path: string,
+  errorTestid: string,
+): void {
+  it('a double tap on «Activate» sends it once and leaves no error; a refusal says why', async () => {
+    const s = await setup();
+    await s.show(firstPage);
+    const activate = () => s.prop<RowAction[]>('actions').find((a) => a.id === 'activate')!;
+    let reply: (answer: Response) => void = () => {};
+    s.net.onApi(() => new Promise<Response>((resolve) => (reply = resolve)));
+    await pressRowAction(s.wrapper, row.id, 'activate');
+    await pressRowAction(s.wrapper, row.id, 'activate');
+    await flush();
+    expect(s.sent().map((call) => call.path)).toEqual([path]);
+    expect(activate().loading?.(row)).toBe(true);
+    reply(Response.json({ ...row, is_active: true }));
+    await flush();
+    expect(activate().loading?.(row)).toBe(false);
+    expect(s.find(errorTestid).exists()).toBe(false);
+
+    s.answer(409, { error: { code: 'pricing.refused', message: 'Its customer group no longer exists.' } });
+    await pressRowAction(s.wrapper, row.id, 'activate');
+    await flush();
+    expect(s.find(errorTestid).text()).toContain('Its customer group no longer exists.');
+    expect(activate().loading?.(row)).toBe(false);
   });
 }
 

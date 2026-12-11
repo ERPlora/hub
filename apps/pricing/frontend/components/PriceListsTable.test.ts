@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { business, POLISH, priceList } from '../__tests__/fixtures';
 import { EMPLOYEE, flush, mountPricing, type MountOptions, page } from '../__tests__/mount-pricing';
-import { itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
+import { itActivatesOnce, itKeepsDeleteInTheRowMenu, itRetriesAFailedLoad, itStartsOnTheActiveOnes, tableOf } from '../__tests__/table-checks';
 import ListConfirm from './ListConfirm.vue';
 import PriceListFormModal from './PriceListFormModal.vue';
 import PriceListsTable from './PriceListsTable.vue';
@@ -115,6 +115,7 @@ describe('PriceListsTable', () => {
 
   itRetriesAFailedLoad(setup, OP, 'The price lists could not be loaded.', page([VIP]));
   itKeepsDeleteInTheRowMenu(setup, page([VIP]));
+  itActivatesOnce(setup, page([VIP, OLD]), OLD, '/api/pricing/price_lists/activate', 'pricing-lists-row-error');
 
   it('no list at all says «No price lists.»', async () => {
     const s = await setup();
