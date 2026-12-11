@@ -9,6 +9,7 @@ from ninja import Field, Schema
 from pydantic import field_validator, model_validator
 
 from apps.service.schemas.fields import (
+    A_PERFORMED_SERVICE_SAID,
     A_SERVICE,
     SAY_WHICH_SERVICE,
     Cents,
@@ -59,7 +60,9 @@ class PackageListIn(PageIn):
 
 class PackageLineIn(In):
     service_id: UUID | None = Field(None, description="The service, by id.", json_schema_extra=A_SERVICE)
-    service: Said | None = Field(None, description="The service, by name.", json_schema_extra={"name_of": "service_id"})
+    service: Said | None = Field(
+        None, description="The service, by name.", json_schema_extra={"name_of": "service_id", **A_PERFORMED_SERVICE_SAID}
+    )
     sessions: int = Field(
         1, ge=1, le=1000, description="Sessions of this service the voucher includes."
     )

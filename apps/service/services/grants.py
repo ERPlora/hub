@@ -5,7 +5,7 @@ voucher's row first and reading its balance again afterwards.
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, NotFound
+from live.errors import Conflict
 from live.operations import operation
 from live.outbox import record_event
 
@@ -17,7 +17,7 @@ from apps.service.models.grants import Grant, GrantAdjustment, Redemption
 from apps.service.queries.catalog import find_service
 from apps.service.queries.grant_checks import redeem_refusal, void_refusal
 from apps.service.queries.grants import balance, find_grant, load_grant, lock_grant, session_value
-from apps.service.queries.packages import PACKAGE_NOT_FOUND, find_package
+from apps.service.queries.packages import find_package_on_sale
 from apps.service.schemas.grants import AdjustIn, GrantIn, GrantOut, RedeemIn, RedemptionOut, VoidIn
 from apps.service.services.grant_sales import charged_on, tell_sales
 from apps.service.services.writes import _actor
@@ -74,6 +74,7 @@ def _grant_payload(grant: Grant) -> dict:
         "and its expiry counts from the purchase. If it was charged at the till, say the sale: without it, its "
         "sessions count for nobody's commission.",
         "risk": "normal",
+        "check": "service.grant.package",
         "summary": grant_card.summary,
         "asks": {
             "en": ("sell Inés the five-massage voucher", "Pilar has bought the laser pack, give it to her"),
@@ -82,9 +83,7 @@ def _grant_payload(grant: Grant) -> dict:
     },
 )
 def create_grant(ctx: OperationContext, data: GrantIn) -> dict:
-    package = find_package(data.package_id, data.package, hold=True)
-    if not package.is_active:
-        raise NotFound(str(PACKAGE_NOT_FOUND), code="service.package_not_found")
+    package = find_package_on_sale(data.package_id, data.package, hold=True)
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)
     # A voucher given away charged nothing: no line has anything to leave out.
     sold_on = (
@@ -218,6 +217,7 @@ def adjust_grant(ctx: OperationContext, data: AdjustIn) -> dict:
         "counts for nobody), and linked to an appointment or a sale. Refused when voided, expired or without sessions "
         "left. The voucher's id comes from service.grant.list (by its owner's name or phone, or its package).",
         "risk": "normal",
+        "check": ("service.service.find", "service.member.find"),
         "asks": {
             "en": ("use one session of Inés's massage voucher", "mark a session of Pilar's voucher as spent"),
             "es": (

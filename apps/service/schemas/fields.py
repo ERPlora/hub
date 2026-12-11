@@ -53,6 +53,21 @@ A_SALE_LINE = assistant.names("service.record.get", by="sale_line_id")
 AN_APPOINTMENT = assistant.names("service.record.get", by="appointment_id")
 A_CHECK_LINE = assistant.names("service.record.get", by="order_line_id")
 A_RETURN = assistant.names("service.record.get", by="reference")
+# Said by words, a service, a category, a package and a professional are read as the write will find them, so the card
+# names the one found («Haircut (short)» when «haircut» was said), never only the words: a service by its name among
+# the offered ones (the archived ones, to bring one back), a voucher sold among the ones still on sale. Beside the id the
+# write takes its record by, the card neither reads nor shows them (``unless``).
+A_SERVICE_SAID = assistant.names("service.service.get", by="service", as_said=True, unless=("id",))
+AN_ARCHIVED_SERVICE_SAID = assistant.names("service.service.archived", by="service", as_said=True, unless=("id",))
+A_PERFORMED_SERVICE_SAID = assistant.names("service.service.find", by="service", as_said=True, unless=("service_id",))
+A_CATEGORY_SAID = assistant.names("service.category.get", by="category", as_said=True, unless=("id",))
+A_SERVICE_CATEGORY_SAID = assistant.names(
+    "service.category.find", by="category", as_said=True, unless=("category_id",)
+)
+A_PARENT_SAID = assistant.names("service.category.parent", by="parent", as_said=True, unless=("parent_id",))
+A_PACKAGE_SAID = assistant.names("service.package.get", by="package", as_said=True, unless=("id",))
+A_PACKAGE_SOLD_SAID = assistant.names("service.grant.package", by="package", as_said=True, unless=("package_id",))
+A_MEMBER_SAID = assistant.names("service.member.find", by="member", as_said=True, unless=("member_id",))
 ONE_RECORD = _("Say one record, by its id.")
 
 
@@ -121,7 +136,7 @@ class ServiceRefIn(In):
     service: Said | None = Field(
         None,
         description="The service's name, when its id is not known (e.g. said aloud).",
-        json_schema_extra={"name_of": "id"},
+        json_schema_extra={"name_of": "id", **A_SERVICE_SAID},
     )
 
     @model_validator(mode="after")
@@ -130,10 +145,22 @@ class ServiceRefIn(In):
         return self
 
 
+class ArchivedServiceRefIn(ServiceRefIn):
+    """An archived service, to bring it back: by its name it is found among the archived ones."""
+
+    service: Said | None = Field(
+        None,
+        description="The service's name, when its id is not known (e.g. said aloud).",
+        json_schema_extra={"name_of": "id", **AN_ARCHIVED_SERVICE_SAID},
+    )
+
+
 class CategoryRefIn(In):
     id: UUID | None = Field(None, title=CATEGORY, description="The category's id.", json_schema_extra=A_CATEGORY)
     category: Said | None = Field(
-        None, description="The category's name, when its id is not known.", json_schema_extra={"name_of": "id"}
+        None,
+        description="The category's name, when its id is not known.",
+        json_schema_extra={"name_of": "id", **A_CATEGORY_SAID},
     )
 
     @model_validator(mode="after")
@@ -145,7 +172,9 @@ class CategoryRefIn(In):
 class PackageRefIn(In):
     id: UUID | None = Field(None, title=PACKAGE, description="The package's id.", json_schema_extra=A_PACKAGE)
     package: Said | None = Field(
-        None, description="The package's name, when its id is not known.", json_schema_extra={"name_of": "id"}
+        None,
+        description="The package's name, when its id is not known.",
+        json_schema_extra={"name_of": "id", **A_PACKAGE_SAID},
     )
 
     @model_validator(mode="after")

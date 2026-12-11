@@ -13,7 +13,7 @@ from apps.service import queries, services
 from apps.service.schemas.assignments import AssignIn, AssignmentListIn, AssignmentPatchIn, AssignmentRefIn, EligibleIn
 from apps.service.schemas.catalog import ServiceBulkIn, ServiceForSaleIn, ServiceIn, ServiceListIn, ServicePatchIn
 from apps.service.schemas.categories import CategoryIn, CategoryListIn, CategoryPatchIn
-from apps.service.schemas.fields import ByIdIn, CategoryRefIn, PackageRefIn, PageIn, ServiceRefIn
+from apps.service.schemas.fields import ArchivedServiceRefIn, ByIdIn, CategoryRefIn, PackageRefIn, PageIn, ServiceRefIn
 from apps.service.schemas.grant_checks import RedeemCheckIn
 from apps.service.schemas.grants import AdjustIn, GrantIn, GrantListIn, RedeemIn, VoidIn
 from apps.service.schemas.movements import MovementListIn
@@ -73,7 +73,7 @@ async def service_archive(request, data: ServiceRefIn):
 
 
 @bind(router, "service.service.restore", "/service/services/restore")
-async def service_restore(request, data: ServiceRefIn):
+async def service_restore(request, data: ArchivedServiceRefIn):
     return await run_operation(request, services.catalog.restore_service, data)
 
 

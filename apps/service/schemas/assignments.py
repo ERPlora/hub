@@ -10,6 +10,8 @@ from apps.service.schemas.fields import (
     AN_ASSIGNMENT,
     ASSIGNMENT,
     A_MEMBER,
+    A_MEMBER_SAID,
+    A_PERFORMED_SERVICE_SAID,
     A_SERVICE,
     SAY_WHICH_SERVICE,
     ByIdIn,
@@ -58,9 +60,9 @@ class AssignIn(In):
     """Assigning someone who already has the service changes their own duration and price."""
 
     service_id: UUID | None = Field(None, description="The service, by id.", json_schema_extra=A_SERVICE)
-    service: Said | None = Field(None, description="The service, by name.")
+    service: Said | None = Field(None, description="The service, by name.", json_schema_extra=A_PERFORMED_SERVICE_SAID)
     member_id: UUID | None = Field(None, description="The professional (Staff), by id.", json_schema_extra=A_MEMBER)
-    member: Said | None = Field(None, description="The professional (Staff), by name.")
+    member: Said | None = Field(None, description="The professional (Staff), by name.", json_schema_extra=A_MEMBER_SAID)
     custom_duration: Minutes | None = Field(
         None, description="Their own duration in minutes; none = the service's."
     )

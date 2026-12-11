@@ -54,6 +54,7 @@ def _assignment_payload(assignment: Assignment) -> dict:
         "description": "Assign a professional of Staff (by name) to a service (by name), with their own duration and "
         "price if they have them; assigning them again changes those.",
         "risk": "normal",
+        "check": ("service.service.find", "service.member.find"),
         "asks": {
             "en": ("Sonia does manicures too now, at her own price", "give Raquel the colour, 40 minutes at 50 euros"),
             "es": (

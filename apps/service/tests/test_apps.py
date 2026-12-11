@@ -136,6 +136,24 @@ NO_TOOL = {
     "service.service.return_to_category",
     "service.category.return_to_parent",
     "service.service.standing_for",
+    *("service.service.find", "service.service.archived", "service.service.categories", "service.category.find"),
+    *("service.category.parent", "service.member.find", "service.grant.package", "service.package.services"),
+}
+#: The writes that check what they take by the words said before their card (``ai={"check": …}``), with the reads that
+#: find it as the write will: words several records fit, or none, draw no card and the model asks which one (hub#3364).
+CHECKED = {
+    "service.service.create": "service.category.find",
+    "service.service.bulk_create": "service.service.categories",
+    "service.service.update": ("service.service.get", "service.category.find"),
+    **dict.fromkeys(("service.service.archive", "service.service.set_image"), "service.service.get"),
+    "service.service.restore": "service.service.archived",
+    "service.category.create": "service.category.parent",
+    "service.category.update": ("service.category.get", "service.category.parent"),
+    "service.category.delete": "service.category.get",
+    "service.package.create": "service.package.services",
+    **dict.fromkeys(("service.package.update", "service.package.delete"), "service.package.get"),
+    **dict.fromkeys(("service.assignment.assign", "service.grant.redeem"), ("service.service.find", "service.member.find")),
+    "service.grant.create": "service.grant.package",
 }
 
 
@@ -155,8 +173,9 @@ def test_every_operation_is_a_tool_of_the_assistant():
     # + and what the business kept put back into it: service.return_to_category, category.return_to_parent, neither,
     # + and which service stands for one of the copy's, which Price Lists asks: service.standing_for, no tool either,
     # + and saying later which sale charged a voucher granted without it: grant.link,
-    # + and when the expiry of the holds has work, which only the scheduler reads: session.next_expiry.
-    assert len(operations) == 59
+    # + and when the expiry of the holds has work, which only the scheduler reads: session.next_expiry
+    # + and what a write takes by the words said, which only its card and its check read: the eight of queries/said.py.
+    assert len(operations) == 67
     for op in operations:
         if op.name in NO_TOOL:
             assert op.ai is INTERNAL, op.name
@@ -171,6 +190,9 @@ def test_every_operation_is_a_tool_of_the_assistant():
         # how long it lasts; several services, each by its name.
         if op.name in {"service.grant.create", "service.service.create", "service.service.bulk_create"}:
             expected |= {"summary"}
+        if op.name in CHECKED:
+            expected |= {"check"}
+            assert op.ai["check"] == CHECKED[op.name], op.name
         assert set(op.ai) == expected, op.name
         if op.kind == "command":
             assert op.ai["risk"] in {"normal", "high"}, op.name

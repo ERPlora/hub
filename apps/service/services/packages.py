@@ -85,6 +85,7 @@ def _line_services(data: PackageIn) -> list[Service]:
         "uses in all (none = unlimited), its validity in days from the purchase (none = never expires), its "
         "discount and its closed price.",
         "risk": "normal",
+        "check": "service.package.services",
         "asks": {
             "en": ("create a voucher of five massages for 200 euros", "add a ten-session laser pack valid for a year"),
             "es": (
@@ -139,6 +140,7 @@ def create_package(ctx: OperationContext, data: PackageIn) -> dict:
         "null removes its closed price, validity or uses limit. Its lines never change, and the vouchers already "
         "sold keep their terms.",
         "risk": "normal",
+        "check": "service.package.get",
         "asks": {
             "en": ("raise the massage voucher to 220 euros", "make the laser pack valid for 18 months"),
             "es": ("sube el bono de masajes a 220 €", "cambia la validez del bono de láser a 400 días"),
@@ -184,6 +186,7 @@ def update_package(ctx: OperationContext, data: PackagePatchIn) -> dict:
         "description": "Delete a voucher from the catalog: it can no longer be sold; the ones already sold are still "
         "spent, adjusted and voided as before.",
         "risk": "high",
+        "check": "service.package.get",
         "asks": {
             "en": ("stop selling the massage voucher", "delete the manicure pack"),
             "es": ("deja de vender el bono de masajes", "elimina el bono de manicuras"),
