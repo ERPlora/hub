@@ -83,9 +83,9 @@ def shop() -> Shop:
         {"code": "HOST", "name": "Tarifa Hostelería", "customer_group_id": str(group.id), "tax_included": False},
     )
     run("pricing.price_item.add", {"price_list_id": str(price_list.id), "product": "CER-01", "price": 1596})
-    plaza = customer("Bar La Plaza", tax_id="B46123456", address="Plaza Mayor 1", city="Valencia")
+    plaza = customer("Bar La Plaza", tax_id="B46123451", address="Plaza Mayor 1", city="Valencia")
     run("customer.customer.set_groups", {"id": str(plaza.id), "group_ids": [str(group.id)]})
-    arcos = customer("Bar Los Arcos", tax_id="B46778899", address="Calle Arcos 3", city="Torrent")
+    arcos = customer("Bar Los Arcos", tax_id="B46778890", address="Calle Arcos 3", city="Torrent")
     return Shop(beer, cola, water, loin, plaza, arcos, group, price_list)
 
 

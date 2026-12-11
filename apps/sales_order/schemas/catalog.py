@@ -69,6 +69,7 @@ class CategoryRow(Schema):
 
 
 class CatalogOut(Schema):
+    price_list: str | None = Field(description="The name of the price list that prices this customer, if any.")
     rows: list[ProductRow]
     total: int
     limit: int

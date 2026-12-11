@@ -13,9 +13,17 @@ def test_the_events():
         "ORDER_UPDATED": "sales_order.order.updated",
         "ORDER_CANCELLED": "sales_order.order.cancelled",
         "ORDER_DELIVERED": "sales_order.order.delivered",
-        # Customers', the ones this app reacts to.
+        # Customers', the cards an order is taken for; it reacts to a merge and an erasure.
+        "CUSTOMER_CREATED": "customer.customer.created",
+        "CUSTOMER_UPDATED": "customer.customer.updated",
+        "CUSTOMER_DELETED": "customer.customer.deleted",
         "CUSTOMER_MERGED": "customer.customer.merged",
         "CUSTOMER_ERASED": "customer.customer.erased",
+        "CUSTOMER_RESTORED": "customer.customer.restored",
+        # Invoicing's, which change what a customer owes.
+        "INVOICE_ISSUED": "invoice.invoice.issued",
+        "INVOICE_RECTIFIED": "invoice.invoice.rectified",
+        "INVOICE_PAID": "invoice.invoice.paid",
     }
 
 

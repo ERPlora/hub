@@ -1,0 +1,134 @@
+"""Deliver and invoice an order (SALES_ORDER-F06, F07): in one transaction, the order on screen is saved (or a pending
+one changed to it), its lines sold by weight take their real kilos, Invoicing issues the invoice by its own operation
+(on credit with its due date, or paid on the spot), the order keeps it and the event of the delivery, with what it
+delivered of each product, goes to the outbox; Inventory lowers the stock with it. Anything refused leaves nothing."""
+
+import datetime as dt
+
+from django.utils import timezone, translation
+from django.utils.translation import gettext, ngettext_lazy
+from live.context import OperationContext
+from live.errors import Conflict
+from live.operations import operation
+from live.outbox import record_event
+
+from apps.sales_order import events
+from apps.sales_order.models import SalesOrder, SalesOrderLine
+from apps.sales_order.queries.orders import as_line, find_order, load_order
+from apps.sales_order.schemas.orders import DeliverIn, OrderIn, OrderOut, OrderPatchIn
+from apps.sales_order.services.orders import changed_order, new_order, refresh_totals, today
+from apps.sales_order.totals import delivered_quantity, line_amount, line_quantity, net_price
+from base.operations import call
+
+UNWEIGHED = ngettext_lazy("%(count)d line still to weigh.", "%(count)d lines still to weigh.", "count")
+
+
+def _order(ctx: OperationContext, data: DeliverIn) -> SalesOrder:
+    """The order to deliver: a pending one (changed to what is on screen, if sent) or a new one, saved now."""
+    if data.id is None and data.number is None:
+        fields = {"customer_id": data.customer_id, "lines": data.lines, "delivery_date": data.delivery_date}
+        return new_order(ctx, OrderIn(**fields, note=data.note or ""))
+    order = find_order(data.id, data.number, lock=True)
+    change = OrderPatchIn(id=order.id, lines=data.lines, delivery_date=data.delivery_date, note=data.note)
+    changed_order(ctx, order, change)
+    return order
+
+
+def _weigh(order: SalesOrder, data: DeliverIn) -> list[SalesOrderLine]:
+    """The order's lines, those sold by weight with their real kilos; refused while one has none."""
+    kilos = {weight.product_id: weight.kilos for weight in data.weights}
+    lines = list(order.lines.all())
+    missing = [line for line in lines if line.weighed and line.product_id not in kilos]
+    if missing:
+        message = str(UNWEIGHED % {"count": len(missing)})
+        fields = {f"weights.{line.product_id}": message for line in missing}
+        raise Conflict(message, code="sales_order.unweighed", fields=fields)
+    weighed = [line for line in lines if line.weighed]
+    for line in weighed:
+        line.kilos = kilos[line.product_id]
+        line.amount = line_amount(as_line(line))
+    SalesOrderLine.objects.bulk_update(weighed, ["kilos", "amount"])
+    return lines
+
+
+def _terms(ctx: OperationContext, data: DeliverIn) -> dict:
+    """What the invoice says of its payment: on credit, its due date; in cash, that it is paid in cash."""
+    if data.payment == SalesOrder.Payment.CREDIT:
+        return {"due_date": (today() + dt.timedelta(days=data.days)).isoformat()}
+    if data.payment == SalesOrder.Payment.CASH:
+        with translation.override(ctx.language):
+            return {"payment_method": gettext("Cash")}
+    return {}
+
+
+def _invoice(ctx: OperationContext, order: SalesOrder, lines: list[SalesOrderLine], data: DeliverIn):
+    """The invoice of the delivered order, issued by Invoicing, and paid now unless it is on credit: one line per line
+    of the order, by its boxes or its kilos, at its price after its discount."""
+    rows = [
+        {
+            "description": line.name,
+            "quantity": str(line_quantity(as_line(line))),
+            "unit_price": net_price(line.unit_price, line.discount),
+            "tax_category_key": line.tax_category_key,
+            "product_id": str(line.product_id),
+        }
+        for line in lines
+    ]
+    invoice = call(ctx, "invoice.invoice.create", {"customer_id": str(order.customer_id), "lines": rows, **_terms(ctx, data)})
+    if data.payment != SalesOrder.Payment.CREDIT:
+        invoice = call(ctx, "invoice.invoice.mark_paid", {"invoice_id": str(invoice.id)})
+    return invoice
+
+
+def _delivered(ctx: OperationContext, order: SalesOrder, lines: list[SalesOrderLine]) -> None:
+    record_event(
+        ctx,
+        events.ORDER_DELIVERED,
+        {
+            "id": str(order.id),
+            "number": order.number,
+            "invoice_id": str(order.invoice_id),
+            "invoice_number": order.invoice_number,
+            "customer_id": str(order.customer_id),
+            "total": order.total_amount,
+            "lines": [
+                {"product_id": str(line.product_id), "quantity": str(delivered_quantity(as_line(line), line.unit))}
+                for line in lines
+            ],
+        },
+    )
+
+
+@operation(
+    "sales_order.order.deliver",
+    kind="command",
+    permission="sales_order.manage",
+    input=DeliverIn,
+    output=OrderOut,
+    expose_api=True,
+    ai={
+        "description": "Deliver and invoice a sales order in one step: a pending one by its number, or a new one by "
+        "its customer and lines. Invoicing issues its invoice: on credit (payment credit) it falls due in 15, 30 or "
+        "60 days (days) and stays unpaid; paid on the spot (cash or transfer) it is marked paid. Every line sold by "
+        "weight needs its real kilos (weights). Inventory then lowers the stock. An issued invoice is never edited.",
+        "risk": "high",
+        "check": "sales_order.order.get",
+        "asks": {
+            "en": ("deliver and invoice order P-2026-0142 at 30 days", "Bar La Plaza paid order P-2026-0140 in cash"),
+            "es": ("entrega y factura el pedido P-2026-0142 a 30 días", "el pedido P-2026-0140 se ha cobrado en efectivo"),
+        },
+    },
+)
+def deliver_order(ctx: OperationContext, data: DeliverIn) -> dict:
+    order = _order(ctx, data)
+    lines = _weigh(order, data)
+    refresh_totals(order, lines)
+    invoice = _invoice(ctx, order, lines, data)
+    order.status = SalesOrder.Status.INVOICED
+    order.invoice_id, order.invoice_number = invoice.id, invoice.number
+    order.payment, order.due_date = data.payment, invoice.due_date
+    order.base_amount, order.tax_amount, order.total_amount = invoice.base_amount, invoice.tax_amount, invoice.total_amount
+    order.delivered_at = timezone.now()
+    order.save()
+    _delivered(ctx, order, lines)
+    return load_order(order)

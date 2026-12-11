@@ -22,9 +22,20 @@ ALL = [ORDER_CREATED, ORDER_UPDATED, ORDER_CANCELLED, ORDER_DELIVERED]
 #: The amounts its events bring, in the business's minor unit: an automation says them as money.
 AMOUNTS = frozenset({"total"})
 
-# Customers' events (its WORKBOOK fixes the payloads).
+# Customers' events (its WORKBOOK fixes the payloads): the cards an order is taken for.
+CUSTOMER_CREATED = "customer.customer.created"
+CUSTOMER_UPDATED = "customer.customer.updated"
+CUSTOMER_DELETED = "customer.customer.deleted"
 CUSTOMER_MERGED = "customer.customer.merged"
 CUSTOMER_ERASED = "customer.customer.erased"
+CUSTOMER_RESTORED = "customer.customer.restored"
+CARD_EVENTS = [CUSTOMER_CREATED, CUSTOMER_UPDATED, CUSTOMER_DELETED, CUSTOMER_MERGED, CUSTOMER_ERASED, CUSTOMER_RESTORED]
+
+# Invoicing's events: what a customer owes changes with them.
+INVOICE_ISSUED = "invoice.invoice.issued"
+INVOICE_RECTIFIED = "invoice.invoice.rectified"
+INVOICE_PAID = "invoice.invoice.paid"
+INVOICE_EVENTS = [INVOICE_ISSUED, INVOICE_RECTIFIED, INVOICE_PAID]
 
 #: Event of another app → the operation of this app that reacts to it.
 REACTIONS = {

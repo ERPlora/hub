@@ -163,7 +163,7 @@ Pasos:
    rojo como «Vencido».
 4. Toca el cliente: empieza su pedido, con su tarifa, lo que debe y, si tiene facturas vencidas, el aviso de cuántas y
    cuánto suman.
-Entra: las fichas activas de Clientes; de Facturación, la suma de las facturas emitidas sin cobrar de cada cliente y de
+Entra: las fichas de Clientes; de Facturación, la suma de las facturas emitidas sin cobrar de cada cliente y de
 las vencidas; de los propios pedidos, el último de cada cliente.
 Sale: el cliente elegido. No se guarda nada hasta guardar el pedido.
 Si falla: «No se pudieron cargar los clientes» con «Reintentar». Quien no ve facturas ve los clientes sin lo que deben.
@@ -362,8 +362,8 @@ Actor: sistema
 Pantalla: ninguna
 Pasos:
 1. En Clientes se borran los datos personales de una ficha.
-2. Sus pedidos dejan de decir su nombre y dicen el que le queda a la ficha. Las líneas, las fechas, los importes y el
-   estado se conservan; la factura conserva su copia, que es un documento fiscal.
+2. Sus pedidos dejan de guardar su nombre: la lista y el pedido dicen «Cliente borrado». Las líneas, las fechas, los
+   importes y el estado se conservan; la factura conserva su copia, que es un documento fiscal.
 Entra: el aviso de datos borrados de Clientes.
 Sale: los pedidos de esa ficha sin su nombre. Repetido, no cambia nada.
 Si falla: no aplica; lo hace el sistema solo, y un aviso que no se atiende se vuelve a intentar.
@@ -404,7 +404,7 @@ Implicados: CUSTOMER-F16
 | Aviso | De | Qué hace | Flujos | Servicio |
 |---|---|---|---|---|
 | Fichas unidas (`customer.customer.merged`) | Clientes | Pasa los pedidos de la ficha unida a la que queda | F13 | `sales_order.order.reassign` |
-| Datos borrados (`customer.customer.erased`) | Clientes | Cambia el nombre de los pedidos de la ficha por el que le queda | F14 | `sales_order.order.forget_customer` |
+| Datos borrados (`customer.customer.erased`) | Clientes | Borra el nombre copiado en los pedidos de la ficha | F14 | `sales_order.order.forget_customer` |
 
 ### Lo que necesita de otras apps
 

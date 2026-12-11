@@ -206,3 +206,7 @@ class OrderOut(OrderRow):
 
 
 OrderPage = Page[OrderRow]
+
+
+class ReactionOut(Schema):
+    changed: int = Field(description="How many orders the reaction changed.")

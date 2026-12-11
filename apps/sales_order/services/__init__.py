@@ -3,4 +3,8 @@
 Importing a module registers its operations.
 """
 
-from . import orders as orders
+from . import (
+    delivery as delivery,
+    orders as orders,
+    reactions as reactions,
+)

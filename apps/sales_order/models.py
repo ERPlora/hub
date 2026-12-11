@@ -9,6 +9,7 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 QUANTITY = {"max_digits": 15, "decimal_places": 3}
@@ -17,9 +18,10 @@ PERCENT = {"max_digits": 5, "decimal_places": 2}
 
 class SalesOrder(UUIDModel):
     class Status(models.TextChoices):
-        PENDING = "pending", _("Pending delivery")
-        INVOICED = "invoiced", _("Invoiced")
-        CANCELLED = "cancelled", _("Cancelled")
+        # With their own context: other apps translate the same words for other things («Cancelada»).
+        PENDING = "pending", pgettext_lazy("sales order status", "Pending delivery")
+        INVOICED = "invoiced", pgettext_lazy("sales order status", "Invoiced")
+        CANCELLED = "cancelled", pgettext_lazy("sales order status", "Cancelled")
 
     class Payment(models.TextChoices):
         CREDIT = "credit", _("On credit")

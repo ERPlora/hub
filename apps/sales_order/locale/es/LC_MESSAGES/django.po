@@ -1,0 +1,309 @@
+# Spanish translation of the sales order app of hub-next (English is the source).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: hub-next sales_order\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 14:45+0100\n"
+"PO-Revision-Date: 2026-12-11 12:00+0100\n"
+"Last-Translator: ERPlora\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? "
+"1 : 2;\n"
+
+#: apps.py:13
+msgid "Sales orders"
+msgstr "Pedidos de venta"
+
+#: apps.py:17
+msgid ""
+"Take your customers' orders by the box, at their price, and deliver and "
+"invoice them."
+msgstr ""
+"Toma los pedidos de tus clientes por cajas, a su precio, y entrégalos y "
+"factúralos."
+
+#: apps.py:19
+msgid ""
+"Sales orders is for businesses that sell to other businesses through sales "
+"reps, such as a drinks or food distributor. The rep picks the customer, "
+"starts from what they usually order or repeats their last order with today's "
+"prices, and sets the boxes of each product: each customer gets the price of "
+"their group's price list and sees what they still owe. The order is saved to "
+"be delivered later, or delivered and invoiced on the spot, on credit with "
+"its due date or paid in cash or by transfer: the invoice is Invoicing's own, "
+"and Inventory lowers the stock when it is delivered. Products sold by weight "
+"are ordered by the box with an estimated amount and invoiced by the real "
+"kilos."
+msgstr ""
+"Pedidos de venta es para los negocios que venden a otros negocios con "
+"comerciales, como un distribuidor de bebidas o de alimentación. El comercial "
+"elige el cliente, parte de lo que suele pedir o repite su último pedido con "
+"los precios de hoy, y pone las cajas de cada producto: cada cliente tiene el "
+"precio de la tarifa de su grupo y ve lo que aún debe. El pedido se guarda "
+"para entregarlo después, o se entrega y se factura en el momento, a crédito "
+"con su vencimiento o cobrado en efectivo o por transferencia: la factura es "
+"la de Facturación, e Inventario baja el stock al entregarlo. Los productos "
+"que se venden al peso se piden por cajas con un importe estimado y se "
+"facturan por los kilos reales."
+
+#: apps.py:31
+msgid "See the sales orders"
+msgstr "Ver los pedidos de venta"
+
+#: apps.py:32
+msgid "Take, change, cancel, deliver and invoice sales orders"
+msgstr "Tomar, cambiar, cancelar, entregar y facturar pedidos de venta"
+
+#: apps.py:41
+msgid "New order"
+msgstr "Nuevo pedido"
+
+#: apps.py:42
+msgid "Orders"
+msgstr "Pedidos"
+
+#: models.py:22
+msgctxt "sales order status"
+msgid "Pending delivery"
+msgstr "Pendiente de entrega"
+
+#: models.py:23
+msgctxt "sales order status"
+msgid "Invoiced"
+msgstr "Facturado"
+
+#: models.py:24
+msgctxt "sales order status"
+msgid "Cancelled"
+msgstr "Cancelado"
+
+#: models.py:27
+msgid "On credit"
+msgstr "A crédito"
+
+#: models.py:28 services/delivery.py:60 tests/test_i18n.py:67
+msgid "Cash"
+msgstr "Efectivo"
+
+#: models.py:29
+msgid "Bank transfer"
+msgstr "Transferencia"
+
+#: models.py:31
+msgid "number"
+msgstr "número"
+
+#: models.py:33
+msgid "customer"
+msgstr "cliente"
+
+#: models.py:34
+msgid "customer name"
+msgstr "nombre del cliente"
+
+#: models.py:35
+msgid "status"
+msgstr "estado"
+
+#: models.py:36
+msgid "delivery"
+msgstr "entrega"
+
+#: models.py:37
+msgid "note"
+msgstr "nota"
+
+#: models.py:39
+msgid "taken by"
+msgstr "tomado por"
+
+#: models.py:40
+msgid "sales rep"
+msgstr "comercial"
+
+#: models.py:41
+msgid "total without VAT"
+msgstr "total sin IVA"
+
+#: models.py:42 models.py:86
+msgid "VAT"
+msgstr "IVA"
+
+#: models.py:43
+msgid "total"
+msgstr "total"
+
+#: models.py:45
+msgid "estimated"
+msgstr "estimado"
+
+#: models.py:47
+msgid "invoice"
+msgstr "factura"
+
+#: models.py:48
+msgid "invoice number"
+msgstr "número de factura"
+
+#: models.py:49
+msgid "payment"
+msgstr "cobro"
+
+#: models.py:50
+msgid "due date"
+msgstr "vencimiento"
+
+#: models.py:51
+msgid "delivered at"
+msgstr "entregado el"
+
+#: models.py:52
+msgid "date"
+msgstr "fecha"
+
+#: models.py:53
+msgid "updated at"
+msgstr "actualizado el"
+
+#: models.py:56
+msgid "sales order"
+msgstr "pedido de venta"
+
+#: models.py:57
+msgid "sales orders"
+msgstr "pedidos de venta"
+
+#: models.py:70
+msgid "order"
+msgstr "pedido"
+
+#: models.py:71
+msgid "position"
+msgstr "posición"
+
+#: models.py:73
+msgid "product"
+msgstr "producto"
+
+#: models.py:74
+msgid "product name"
+msgstr "nombre del producto"
+
+#: models.py:75
+msgid "SKU"
+msgstr "SKU"
+
+#: models.py:76
+msgid "unit"
+msgstr "unidad"
+
+#: models.py:77
+msgid "boxes"
+msgstr "cajas"
+
+#: models.py:79
+msgid "sold by weight"
+msgstr "se vende al peso"
+
+#: models.py:80
+msgid "approximate weight per box"
+msgstr "peso aproximado por caja"
+
+#: models.py:81
+msgid "real kilos"
+msgstr "kilos reales"
+
+#: models.py:83
+msgid "price"
+msgstr "precio"
+
+#: models.py:84
+msgid "discount"
+msgstr "descuento"
+
+#: models.py:85
+msgid "tax category"
+msgstr "categoría fiscal"
+
+#: models.py:88
+msgid "amount"
+msgstr "importe"
+
+#: models.py:91
+msgid "line"
+msgstr "línea"
+
+#: models.py:92
+msgid "lines"
+msgstr "líneas"
+
+#: models.py:110
+msgid "year"
+msgstr "año"
+
+#: models.py:111
+msgid "last number"
+msgstr "último número"
+
+#: models.py:114
+msgid "order counter"
+msgstr "contador de pedidos"
+
+#: models.py:115
+msgid "order counters"
+msgstr "contadores de pedidos"
+
+#: queries/orders.py:16
+msgid "This order no longer exists."
+msgstr "Este pedido ya no existe."
+
+#: schemas/orders.py:23
+msgid "Order"
+msgstr "Pedido"
+
+#: schemas/orders.py:24
+msgid "Say which order: its number."
+msgstr "Di qué pedido: su número."
+
+#: schemas/orders.py:25
+msgid ""
+"Each product goes on one line: add its boxes to the line it already has."
+msgstr "Cada producto va en una línea: suma sus cajas a la línea que ya tiene."
+
+#: schemas/orders.py:26
+msgid "Say the lines of the order."
+msgstr "Di las líneas del pedido."
+
+#: services/delivery.py:23
+#, python-format
+msgid "%(count)d line still to weigh."
+msgid_plural "%(count)d lines still to weigh."
+msgstr[0] "Falta por pesar %(count)d línea."
+msgstr[1] "Faltan por pesar %(count)d líneas."
+msgstr[2] "Faltan por pesar %(count)d líneas."
+
+#: services/orders.py:25
+msgid "This order is no longer pending delivery."
+msgstr "Este pedido ya no está pendiente de entrega."
+
+#: services/orders.py:26
+#, python-format
+msgid "«%(name)s» is no longer sold: take it out of the order."
+msgstr "«%(name)s» ya no se vende: quítalo del pedido."
+
+#: services/orders.py:27
+msgid "A product of the order is no longer sold: take it out of the order."
+msgstr "Un producto del pedido ya no se vende: quítalo del pedido."
+
+#: services/orders.py:28
+msgid "That customer is not in this business."
+msgstr "Ese cliente no está en este negocio."
+
+#: services/orders.py:29
+msgid "The delivery cannot be before today."
+msgstr "La entrega no puede ser antes de hoy."
