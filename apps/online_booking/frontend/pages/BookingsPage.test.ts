@@ -87,6 +87,13 @@ describe('BookingsPage', () => {
     expect(s.cells(1)[0]).toBe('Deleted customer');
   });
 
+  it('never cuts the day of the booking nor when it was booked with «…»: the table keeps them whole, as it keeps an amount', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    const whole = (key: string) => s.rows()[0].find(`[data-column="${key}"]`).classes().includes('data-table__cell--whole');
+    expect([whole('start'), whole('booked_at'), whole('service_names')]).toEqual([true, true, false]);
+  });
+
   it('names a booking by its number and its customer: «Confirm: APT-20300305-0001 · Lucía Pérez»', async () => {
     const s = await setup();
     await s.show(page(ROWS));
