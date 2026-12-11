@@ -600,3 +600,29 @@ msgstr "archivos para enviar"
 
 msgid "attached by"
 msgstr "adjuntado por"
+
+msgctxt "email account"
+msgid "IMAP and SMTP"
+msgstr "IMAP y SMTP"
+
+msgctxt "email account"
+msgid "Microsoft"
+msgstr "Microsoft"
+
+msgid "reached through"
+msgstr "conectada por"
+
+msgid "sealed Microsoft grant"
+msgstr "permiso de Microsoft sellado"
+
+msgid "signed in as"
+msgstr "sesión iniciada como"
+
+msgid "link of its changes"
+msgstr "enlace de sus cambios"
+
+msgid "id at Microsoft"
+msgstr "id en Microsoft"
+
+msgid "This Hub cannot reach Microsoft mailboxes right now."
+msgstr "Este Hub no puede llegar ahora a los buzones de Microsoft."

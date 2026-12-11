@@ -73,7 +73,8 @@ def _settings(account: Account, people: dict[UUID, list[dict]]) -> dict:
     return {
         "people": people.get(account.pk, []),
         "connected_by": {"id": connector.pk, "name": team_name(connector)} if connector else None,
-        **{field: getattr(account, field) for field in SERVER_FIELDS},
+        # A Microsoft account has no servers: its fields are empty.
+        **{field: getattr(account, field) or None for field in SERVER_FIELDS},
     }
 
 

@@ -24,7 +24,7 @@ from live.meta import all_live_app_configs, permissions_for_role
 from live.models import OutboxEvent
 from live.operations import atomic, get
 
-from apps.email_inbox import discovery
+from apps.email_inbox import credentials, discovery
 from apps.email_inbox.models import Account, AccountAccess, Conversation, Message
 from base.models import HubUser, Membership
 from base.services.sessions import ensure_hub_user
@@ -93,6 +93,20 @@ def make_account(address: str = "citas@salon.example", *, people: tuple[HubUser,
         **fields,
     }
     account = Account.objects.create(address=address, **values)
+    for person in people:
+        AccountAccess.objects.create(account=account, person=person)
+    return account
+
+
+def make_microsoft_account(
+    grant: str, address: str = "citas@salon.example", *, people: tuple[HubUser, ...] = (), **fields
+) -> Account:
+    """An account of Microsoft as its sign-in leaves it: no servers, the grant ``grant`` sealed, signed in with the
+    mailbox's own address unless ``signed_in_as`` says otherwise; ``people`` given access."""
+    values = {"signed_in_as": address, "status": Account.Status.CONNECTED, "password_token": "", **fields}
+    account = Account.objects.create(
+        address=address, transport=Account.Transport.GRAPH, grant_token=credentials.seal(grant), **values
+    )
     for person in people:
         AccountAccess.objects.create(account=account, person=person)
     return account
