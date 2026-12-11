@@ -58,6 +58,7 @@ def _number(day) -> int:
         "customer's email (else the cart's), addresses, shipping and payment methods and notes. It is not the "
         "till: it charges nothing and creates no sale or invoice.",
         "risk": "normal",
+        "check": "cart_checkout.cart.find",
     },
 )
 def initiate_checkout(ctx: OperationContext, data: CheckoutIn) -> dict:
@@ -152,6 +153,7 @@ def _refuse(refusal, order: Order) -> Conflict:
         "some other way. It records a mark: it is not the till, charges nothing and creates no sale, invoice or "
         "cash movement. Never use it to charge a customer at the counter.",
         "risk": "high",
+        "check": "cart_checkout.order.find",
     },
 )
 def mark_paid(ctx: OperationContext, data: OrderRefIn) -> dict:
@@ -183,6 +185,7 @@ def mark_paid(ctx: OperationContext, data: OrderRefIn) -> dict:
         "description": "Record that the payment of an initiated or paid order failed (named by its number or its "
         "id), with the mandatory reason, which stays on the order. A paid order that fails leaves no refund.",
         "risk": "high",
+        "check": "cart_checkout.order.find",
     },
 )
 def fail_order(ctx: OperationContext, data: FailIn) -> dict:
@@ -221,6 +224,7 @@ def fail_order(ctx: OperationContext, data: FailIn) -> dict:
         "description": "Complete a paid order (named by its number or its id): it becomes completed and its cart "
         "converted, in one step. Nothing fiscal or of stock happens.",
         "risk": "normal",
+        "check": "cart_checkout.order.find",
     },
 )
 def complete_order(ctx: OperationContext, data: OrderRefIn) -> dict:

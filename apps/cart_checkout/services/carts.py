@@ -139,6 +139,7 @@ def create_cart(ctx: OperationContext, data: CartIn) -> dict:
         "description": "Mark an active shopping cart as abandoned, when the customer did not finish (named by its "
         "session code, its customer or its id), with an optional reason. It keeps its lines.",
         "risk": "normal",
+        "check": "cart_checkout.cart.find",
     },
 )
 def mark_abandoned(ctx: OperationContext, data: AbandonIn) -> dict:
@@ -174,6 +175,7 @@ def mark_abandoned(ctx: OperationContext, data: AbandonIn) -> dict:
         "description": "Delete a shopping cart in any status (named by its session code, its customer or its id). "
         "Its orders stay; its session code becomes free for another cart. It cannot be undone.",
         "risk": "high",
+        "check": "cart_checkout.cart.find",
     },
 )
 def delete_cart(ctx: OperationContext, data: CartRefIn) -> dict:
@@ -209,6 +211,7 @@ def delete_cart(ctx: OperationContext, data: CartRefIn) -> dict:
         "description": "Empty an active shopping cart (named by its session code, its customer or its id): every "
         "line goes and its totals go back to zero; the cart stays active.",
         "risk": "normal",
+        "check": "cart_checkout.cart.find",
     },
 )
 def clear_cart(ctx: OperationContext, data: CartRefIn) -> dict:

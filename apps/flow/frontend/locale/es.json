@@ -1117,6 +1117,7 @@
       "cart_checkout__item__remove": "Quitar algo de un carrito",
       "cart_checkout__item__update": "Cambiar algo de un carrito",
       "cart_checkout__order__complete": "Completar un pedido",
+      "cart_checkout__order__find": "Buscar un pedido por su número",
       "cart_checkout__order__get": "Leer un pedido",
       "cart_checkout__order__list": "Buscar pedidos",
       "cash_register__count__list": "Buscar recuentos de caja",

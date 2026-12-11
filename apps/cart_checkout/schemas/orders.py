@@ -12,6 +12,7 @@ from apps.cart_checkout.models import METHOD_MAX_LENGTH, REASON_MAX_LENGTH
 from apps.cart_checkout.schemas.carts import CartRefIn
 from apps.cart_checkout.schemas.fields import (
     AN_ORDER,
+    AN_ORDER_BY_NUMBER,
     NOTES_MAX_LENGTH,
     REASON_REQUIRED,
     SAY_WHICH_ORDER,
@@ -34,7 +35,7 @@ class OrderRefIn(In):
     order_number: Said | None = Field(
         None,
         description="The order's number (e.g. OS-20261014-0003), when its id is not known.",
-        json_schema_extra={"name_of": "order_id"},
+        json_schema_extra={"name_of": "order_id", **AN_ORDER_BY_NUMBER},
     )
 
     @field_validator("order_number")

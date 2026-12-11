@@ -13,6 +13,8 @@ from pydantic import field_validator, model_validator
 from apps.cart_checkout.models import NAME_MAX_LENGTH, REASON_MAX_LENGTH
 from apps.cart_checkout.schemas.fields import (
     A_CART,
+    A_CART_BY_CODE,
+    A_CART_BY_CUSTOMER,
     EXPIRY_PASSED,
     SAY_WHICH_CART,
     CartSort,
@@ -36,14 +38,18 @@ class CartRefIn(In):
     session_token: SessionCode | None = Field(
         None,
         description="The cart's session code (e.g. sess_a1b2c3), when its id is not known.",
-        json_schema_extra={**in_currency_of("cart_checkout.cart.get", by="session_token"), "name_of": "cart_id"},
+        json_schema_extra={
+            **in_currency_of("cart_checkout.cart.get", by="session_token"),
+            "name_of": "cart_id",
+            **A_CART_BY_CODE,
+        },
     )
     customer: Said | None = Field(
         None,
         title=gettext_noop("Customer"),
         description="The cart's customer, when neither its id nor its code is known: their exact email "
         "or part of their name (e.g. said aloud).",
-        json_schema_extra=in_currency_of("cart_checkout.cart.get", by="customer"),
+        json_schema_extra={**in_currency_of("cart_checkout.cart.get", by="customer"), **A_CART_BY_CUSTOMER},
     )
 
     @model_validator(mode="after")

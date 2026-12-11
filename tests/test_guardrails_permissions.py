@@ -121,6 +121,11 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         PLATFORM,
         "The SaaS's collect_hub_usage reads what each business used on a day, measured that night (/internal/usage).",
     ),
+    "cart_checkout.cart.find": (
+        CHECKED_INSIDE,
+        "cart_checkout.manage_cart or cart_checkout.checkout, what the writes it checks before the assistant's card "
+        "ask for (CART_CHECKOUT-F02, F04, F05, F06, F08); no route and no assistant tool.",
+    ),
     "control.cluster.close": (
         PLATFORM,
         "The Hub admin's «Close to new hubs» on a database cluster, for the platform's admins (staff and superuser).",

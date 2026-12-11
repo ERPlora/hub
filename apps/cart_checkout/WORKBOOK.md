@@ -157,6 +157,15 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 | CART_CHECKOUT-F13 | Avisar a otras apps de lo que ocurre | hecho |
 | CART_CHECKOUT-F14 | Borrar los datos personales de un cliente | hecho |
 
+Por el asistente, el carrito y el pedido dichos con palabras se buscan como los buscará la acción y la tarjeta enseña
+el que encuentra: el carrito por su sesión, o por su cliente con el nombre completo que tiene el carrito («Cliente:
+Ana García» cuando se dijo «ana»), y el pedido por su número. Al añadir una línea, vaciar, abandonar, borrar o iniciar
+el pedido de un carrito, y al marcar un pedido pagado, fallido o completado, unas palabras que valen para varios
+carritos o para ninguno, o un número que no es de ningún pedido, no sacan tarjeta: el asistente oye cuáles encajan, o
+que no existe, y pregunta cuál. El cliente dicho junto a la sesión no sale en la tarjeta, porque la acción toma el
+carrito por su sesión. El «sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar lo dicho pasa a ser de
+otro carrito o de varios, no se toca nada.
+
 ### CART_CHECKOUT-F01 Crear un carrito
 Estado: hecho
 Actor: responsable, administrador, propietario, asistente
@@ -185,10 +194,10 @@ Pasos:
 1. Pide al asistente añadir un producto a un carrito, diciendo el carrito (su sesión, o el email o el
    nombre del cliente), la referencia y el nombre del producto, la cantidad y el precio por unidad.
 2. Confirma la tarjeta del asistente, que dice el carrito por su sesión (por ejemplo, sess_a1b2c3) o por
-   el cliente dicho, nunca por su código interno; después, la línea (el producto, la cantidad como se
-   escribe en el idioma de la persona y el precio por unidad en la moneda del carrito) y la referencia
-   («Pedro · Bravas (ración) · 4 · 6,00 € · BRAVAS»). Si el carrito no se encuentra o lo dicho vale para
-   varios, la tarjeta no da el precio en ninguna moneda: la acción lo rechaza al confirmar.
+   su cliente con su nombre completo, nunca por su código interno; después, la línea (el producto, la
+   cantidad como se escribe en el idioma de la persona y el precio por unidad en la moneda del carrito) y
+   la referencia («Pedro García · Bravas (ración) · 4 · 6,00 € · BRAVAS»). Si lo dicho no es ningún carrito
+   o vale para varios, no sale tarjeta: el asistente pregunta cuál.
 3. La línea queda guardada y los totales del carrito (ítems e importe) se recalculan.
 Entra: el carrito; referencia y nombre del producto (texto libre: no se comprueban contra el
 catálogo), SKU y atributos de variante (talla, color…) opcionales, cantidad mayor que cero y como mucho
@@ -228,8 +237,8 @@ Actor: responsable, administrador, propietario, asistente
 Pantalla: asistente
 Pasos:
 1. Pide al asistente vaciar un carrito.
-2. Confirma la tarjeta, que dice el carrito por su sesión (por ejemplo, sess_a1b2c3), nunca por su
-   código interno.
+2. Confirma la tarjeta, que dice el carrito por su sesión (por ejemplo, sess_a1b2c3) o por su cliente con
+   su nombre completo, nunca por su código interno.
 3. Se quitan todas sus líneas y los totales vuelven a cero; el carrito sigue **Activo**.
 Entra: el carrito.
 Sale: el carrito sin líneas, totales a cero (`cart_checkout.cart.cleared`). Vaciar uno que ya estaba
@@ -259,7 +268,7 @@ Pasos:
 1. En **Carritos**, en la fila, pulsa **Borrar**.
 2. Confirma «¿Borrar el carrito sess_a1b2c3?» con **Borrar**; **Cancelar** lo deja como estaba.
 3. El carrito desaparece de la lista. El asistente pide confirmación reforzada (acción peligrosa)
-   y dice el carrito por su sesión.
+   y dice el carrito por su sesión o por su cliente con su nombre completo.
 Entra: el carrito.
 Sale: el carrito borrado en cualquier estado, también Convertido (`cart_checkout.cart.deleted`). Sus
 pedidos siguen existiendo y su sesión queda libre para otro carrito.
@@ -293,8 +302,8 @@ Pantalla: asistente
 Pasos:
 1. Pide al asistente iniciar el pedido de un carrito y, si quieres, el email del cliente, las
    direcciones de envío y de facturación, el método de envío, el método de pago y unas notas.
-2. Confirma la tarjeta, que dice el carrito por su sesión (por ejemplo, sess_a1b2c3), nunca por su
-   código interno.
+2. Confirma la tarjeta, que dice el carrito por su sesión (por ejemplo, sess_a1b2c3) o por su cliente con
+   su nombre completo, nunca por su código interno.
 3. Aparece en **Pedidos** un pedido **Iniciado** con número `OS-AAAAMMDD-NNNN` (correlativo por día
    del negocio, sin huecos) y el total del carrito copiado en ese momento, en su moneda.
 Entra: el carrito; el email del cliente (sin él, el del carrito); direcciones (si falta la de
@@ -421,6 +430,8 @@ Implicados: ninguno
 | `cart_checkout.item.get` | Una línea por su id. | F12 |
 | `cart_checkout.order.list` | Pedidos, con búsqueda, filtros, orden y páginas de hasta 100. | F12 |
 | `cart_checkout.order.get` | Un pedido con todo (direcciones, métodos, fechas, notas), por id o número. | F12 |
+| `cart_checkout.cart.find` | El carrito que una acción toma por lo dicho (id, sesión o cliente), como lo busca ella: lo que lee la tarjeta del asistente para nombrarlo y lo que comprueba antes de sacarla. Pide gestionar carritos o cobrar; no es herramienta del asistente ni tiene ruta en la API. | F02, F04, F05, F06, F08 |
+| `cart_checkout.order.find` | El pedido que una acción toma por su número, igual. Pide cobrar. | F09, F10, F11 |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -520,6 +531,17 @@ sin vínculo con Inventario, y el cliente es un email y un nombre sin vínculo c
   mayúsculas, o mismo nombre completo sin mayúsculas ni espacios de más) y solo uno está activo, es ese;
   si son de clientes distintos («ana» es un trozo de «Mariana») o hay varios activos, 409
   `cart_checkout.cart_ambiguous` con sus sesiones, aunque solo uno esté activo. Un pedido, por su número.
+- Lo dicho con palabras, como lo encontrará la escritura (hub#3364, BASE-F97): la sesión y el cliente de
+  `CartRefIn` y el número de `OrderRefIn` llevan la marca que los lee con `cart_checkout.cart.find` y
+  `cart_checkout.order.find` (`queries/said.py`, sin herramienta ni ruta), que buscan con `find_cart` y
+  `find_order`, los mismos que la escritura; el cliente, con `unless` de `cart_id` y `session_token`, porque la
+  escritura no lo mira si llega uno de ellos. Las ocho escrituras que toman un carrito o un pedido declaran `check`
+  con esa lectura: unas palabras que encajan con varios o con ninguno vuelven al modelo y la huella de la tarjeta
+  lleva el id encontrado. Cada lectura pide lo que piden sus escrituras, nunca «ver carritos»: la del carrito,
+  gestionar carritos o cobrar (dentro de la propia lectura, entre las abiertas de
+  `tests/test_guardrails_permissions.py`), y la del pedido, cobrar. Devuelven solo con qué se nombra lo encontrado
+  (`schemas/said.py`). El carrito y el cliente no se cruzan con Clientes: aquí el cliente es el email y el nombre
+  que guarda el carrito.
 - Topes: una línea lleva como mucho 1 000 000 unidades (422 en el esquema) y ni su total ni el del
   carrito pasan de `MAX_AMOUNT` (9 999 999 999 999 unidades menores, 99 999 999 999,99 con dos decimales;
   422 bajo `quantity` antes de escribir): un producto
