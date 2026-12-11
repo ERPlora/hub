@@ -66,11 +66,11 @@ def test_invoice_is_a_free_module_of_the_sales_group():
     assert config.icon == "ion:receipt-outline"
 
 
-def test_invoice_is_in_the_store_and_in_its_three_verticals():
+def test_invoice_is_in_the_store_and_in_its_four_verticals():
     config = invoice()
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
-    assert config.verticals == ["hair_salon", "invoicing", "restaurant"]
+    assert config.verticals == ["distribution", "hair_salon", "invoicing", "restaurant"]
     assert config.listed is True
 
 
@@ -140,6 +140,7 @@ def test_every_operation_is_described_for_the_assistant():
         "invoice.invoice.export",
         "invoice.invoice.revenue",
         "invoice.invoice.revenue_breakdown",
+        "invoice.invoice.owed",
         "invoice.invoice.get",
         "invoice.invoice.by_source",
         "invoice.invoice.document",

@@ -114,7 +114,7 @@ def test_pricing_has_the_store_metadata_and_belongs_to_both_verticals():
     assert 0 < len(str(config.summary)) <= 120
     assert "\n" not in str(config.summary)
     assert str(config.description)
-    assert config.verticals == ["hair_salon", "restaurant"]
+    assert config.verticals == ["distribution", "hair_salon", "restaurant"]
     assert config.listed is True
 
 

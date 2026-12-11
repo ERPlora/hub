@@ -1,0 +1,451 @@
+{
+  "name": "Distribution",
+  "description": "A sample catalog by the case —beers, soft drinks, frozen food, fresh produce sold by weight and disposables— with its VAT, a distributor's customer groups and a hospitality price list for its group. Swap the products, prices and groups for yours.",
+  "language": "en",
+  "country": "ES",
+  "vertical": "distribution",
+  "version": "1",
+  "data": {
+    "customer.group": [
+      {
+        "name": "Hospitality",
+        "description": "Bars, cafés and restaurants.",
+        "color": "primary",
+        "sort_order": 1
+      },
+      {
+        "name": "Key accounts",
+        "description": "Customers with terms of their own.",
+        "color": "secondary",
+        "sort_order": 2
+      },
+      {
+        "name": "General",
+        "description": "Every other customer.",
+        "color": "medium",
+        "sort_order": 3
+      }
+    ],
+    "inventory.category": [
+      {
+        "name": "Beers",
+        "tax_category_key": "product.generic",
+        "description": "",
+        "icon": "ion:wine-outline",
+        "color": "#e0a800",
+        "order": 1
+      },
+      {
+        "name": "Soft drinks and water",
+        "tax_category_key": "product.generic",
+        "description": "",
+        "icon": "ion:water-outline",
+        "color": "#3880ff",
+        "order": 2
+      },
+      {
+        "name": "Frozen",
+        "tax_category_key": "product.reduced",
+        "description": "",
+        "icon": "ion:snow-outline",
+        "color": "#5bc0de",
+        "order": 3
+      },
+      {
+        "name": "Fresh",
+        "tax_category_key": "product.reduced",
+        "description": "",
+        "icon": "ion:leaf-outline",
+        "color": "#2dd36f",
+        "order": 4
+      },
+      {
+        "name": "Disposables",
+        "tax_category_key": "product.generic",
+        "description": "",
+        "icon": "ion:cube-outline",
+        "color": "#92949c",
+        "order": 5
+      }
+    ],
+    "inventory.product": [
+      {
+        "name": "Lager case 24 × 33 cl",
+        "sku": "CER-01",
+        "price": 2033,
+        "cost": 0,
+        "stock": "140",
+        "low_stock_threshold": "10",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Beers"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:retail/cerveza_pack"
+      },
+      {
+        "name": "Amber beer case 24 × 33 cl",
+        "sku": "CER-02",
+        "price": 2226,
+        "cost": 0,
+        "stock": "64",
+        "low_stock_threshold": "10",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Beers"
+        ],
+        "track_stock": true,
+        "is_active": true
+      },
+      {
+        "name": "Alcohol-free beer case 24 × 25 cl",
+        "sku": "CER-03",
+        "price": 1646,
+        "cost": 0,
+        "stock": "38",
+        "low_stock_threshold": "10",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Beers"
+        ],
+        "track_stock": true,
+        "is_active": true
+      },
+      {
+        "name": "Cola case 24 × 33 cl",
+        "sku": "REF-01",
+        "price": 1742,
+        "cost": 0,
+        "stock": "90",
+        "low_stock_threshold": "10",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Soft drinks and water"
+        ],
+        "track_stock": true,
+        "is_active": true
+      },
+      {
+        "name": "Orange soda case 24 × 33 cl",
+        "sku": "REF-02",
+        "price": 1597,
+        "cost": 0,
+        "stock": "52",
+        "low_stock_threshold": "10",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Soft drinks and water"
+        ],
+        "track_stock": true,
+        "is_active": true
+      },
+      {
+        "name": "Tonic water case 24 × 20 cl",
+        "sku": "REF-03",
+        "price": 1888,
+        "cost": 0,
+        "stock": "4",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Soft drinks and water"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/tonica"
+      },
+      {
+        "name": "Mineral water case 24 × 50 cl",
+        "sku": "AGU-01",
+        "price": 759,
+        "cost": 0,
+        "stock": "210",
+        "low_stock_threshold": "20",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Soft drinks and water"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:retail/agua_pack"
+      },
+      {
+        "name": "Beef burger case 40 × 120 g",
+        "sku": "CON-01",
+        "price": 4235,
+        "cost": 0,
+        "stock": "26",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Frozen"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/hamburguesa_clasica"
+      },
+      {
+        "name": "French fries case 4 × 2.5 kg",
+        "sku": "CON-02",
+        "price": 2398,
+        "cost": 0,
+        "stock": "45",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Frozen"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/patatas_fritas_cucurucho"
+      },
+      {
+        "name": "Ham croquettes case 2 × 1 kg",
+        "sku": "CON-03",
+        "price": 2189,
+        "cost": 0,
+        "stock": "18",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Frozen"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/croquetas_jamon"
+      },
+      {
+        "name": "Fried calamari case 6 × 1 kg",
+        "sku": "CON-04",
+        "price": 5082,
+        "cost": 0,
+        "stock": "0",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Frozen"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/calamares_romana"
+      },
+      {
+        "name": "Paper cups 25 cl case of 1,000",
+        "sku": "DES-01",
+        "price": 5082,
+        "cost": 0,
+        "stock": "33",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Disposables"
+        ],
+        "track_stock": true,
+        "is_active": true
+      },
+      {
+        "name": "Napkins 30 × 30 case of 3,600",
+        "sku": "DES-02",
+        "price": 2965,
+        "cost": 0,
+        "stock": "27",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Disposables"
+        ],
+        "track_stock": true,
+        "is_active": true
+      },
+      {
+        "name": "Pork loin case",
+        "sku": "FRE-01",
+        "price": 891,
+        "cost": 0,
+        "stock": "160",
+        "low_stock_threshold": "25",
+        "unit": "kg",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Fresh"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "box_weight": "5",
+        "image": "catalog:retail/chuletas_cerdo"
+      },
+      {
+        "name": "Fresh hake case",
+        "sku": "FRE-02",
+        "price": 1375,
+        "cost": 0,
+        "stock": "84",
+        "low_stock_threshold": "18",
+        "unit": "kg",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Fresh"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "box_weight": "6"
+      },
+      {
+        "name": "Plum tomato case",
+        "sku": "FRE-03",
+        "price": 218,
+        "cost": 0,
+        "stock": "320",
+        "low_stock_threshold": "40",
+        "unit": "kg",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.super_reduced",
+        "categories": [
+          "Fresh"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "box_weight": "8"
+      }
+    ],
+    "pricing.price_list": [
+      {
+        "code": "HOSPITALITY",
+        "name": "Hospitality price list",
+        "currency": "EUR",
+        "tax_included": false,
+        "customer_group": "Hospitality",
+        "valid_from": "",
+        "valid_until": "",
+        "is_default": false,
+        "prices": [
+          {
+            "product": "CER-01",
+            "min_quantity": "1",
+            "price": 1596
+          },
+          {
+            "product": "CER-02",
+            "min_quantity": "1",
+            "price": 1748
+          },
+          {
+            "product": "CER-03",
+            "min_quantity": "1",
+            "price": 1292
+          },
+          {
+            "product": "REF-01",
+            "min_quantity": "1",
+            "price": 1368
+          },
+          {
+            "product": "REF-02",
+            "min_quantity": "1",
+            "price": 1254
+          },
+          {
+            "product": "REF-03",
+            "min_quantity": "1",
+            "price": 1482
+          },
+          {
+            "product": "AGU-01",
+            "min_quantity": "1",
+            "price": 656
+          },
+          {
+            "product": "CON-01",
+            "min_quantity": "1",
+            "price": 3658
+          },
+          {
+            "product": "CON-02",
+            "min_quantity": "1",
+            "price": 2071
+          },
+          {
+            "product": "CON-03",
+            "min_quantity": "1",
+            "price": 1891
+          },
+          {
+            "product": "CON-04",
+            "min_quantity": "1",
+            "price": 4389
+          },
+          {
+            "product": "DES-01",
+            "min_quantity": "1",
+            "price": 3990
+          },
+          {
+            "product": "DES-02",
+            "min_quantity": "1",
+            "price": 2328
+          },
+          {
+            "product": "FRE-01",
+            "min_quantity": "1",
+            "price": 770
+          },
+          {
+            "product": "FRE-02",
+            "min_quantity": "1",
+            "price": 1188
+          },
+          {
+            "product": "FRE-03",
+            "min_quantity": "1",
+            "price": 200
+          }
+        ]
+      }
+    ]
+  }
+}

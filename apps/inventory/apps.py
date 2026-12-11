@@ -62,7 +62,7 @@ class InventoryConfig(LiveAppConfig):
     )
     # The restaurant's menu is this catalog. The hair salon's template brings a few retail products and turns the
     # app on when it is loaded (base/seeds, INVENTORY-F12).
-    verticals = ["restaurant"]
+    verticals = ["distribution", "restaurant"]
     # Each product and category points at a tax category (tax.TaxCategory).
     requires = ["tax"]
     # The CSV of Products and of Categories is the one their import reads back (base.list.export).
