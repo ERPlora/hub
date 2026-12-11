@@ -82,8 +82,15 @@ def test_the_workbook_has_the_user_part_and_the_maintainers_part():
         assert section in workbook
 
 
-#: What only the recovery from a separate copy runs (a group made again with its options): no tool (``INTERNAL``).
-NO_TOOL = {"modifier.group.recover", "modifier.option.recover"}
+#: What only the recovery from a separate copy runs (a group made again with its options), and what a write's card and
+#: its check read to find what a person said by words: no tool (``INTERNAL``).
+NO_TOOL = {
+    "modifier.group.recover",
+    "modifier.option.recover",
+    "modifier.group.find",
+    "modifier.link.product",
+    "modifier.link.category",
+}
 
 
 def test_every_operation_is_described_for_the_assistant():
@@ -101,6 +108,9 @@ def test_every_operation_is_described_for_the_assistant():
             "modifier.link.get",
             "modifier.category.get",
             "modifier.selection.resolve",
+            "modifier.group.find",
+            "modifier.link.product",
+            "modifier.link.category",
             "modifier.group.create",
             "modifier.group.update",
             "modifier.group.delete",

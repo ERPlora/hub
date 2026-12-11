@@ -21,11 +21,13 @@ import { computed, ref } from 'vue';
 
 import { orderSummary } from '../lib/order-summary';
 import type { WaitingOrderOut } from '../operations';
+import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 
+const tabs = useAppTabs('online_order');
 const { t, locale } = useBaseI18n();
 const session = useSession();
 const zone = useBusinessZone();
@@ -167,7 +169,9 @@ function onAction({ actionId, row }: DataTableActionEvent<WaitingOrderOut>): voi
 
 <template>
   <AppPage
-    :title="$t('online_order.orders.title')"
+    :title="$t('online_order.title')"
+    :tabs="tabs"
+    :tabs-label="$t('online_order.tabs.label')"
     content-layout="fill"
   >
     <InlineFeedback

@@ -17,6 +17,7 @@ from base.list_search import matching
 from base.models.access import Credential
 from base.models import Hub, HubUser, Membership
 from base.models.profile import Profile
+from base.models.roles import BusinessRole
 from base.permissions import ADMINISTER_HUB, INVITATION_ALONE, MANAGE_ROLES, VIEW_HOME, is_a_person
 from base.schemas.people import PersonDetailOut, PersonIn, PersonListIn, PersonListOut
 from base.schemas.sessions import HubUserGetIn, HubUserOut
@@ -35,8 +36,10 @@ SEARCHED = ("name", "email")
 def people_of(slug: str) -> list[dict[str, Any]]:
     """The people of the business of ``slug``, owner first: those who entered (their ``Membership``, control's) and
     those the SaaS's last photo names that have not entered yet (``members``: erplora.com's accepted ones), each once,
-    with what the hub keeps of their way in (``Credential``) and their name in it (``Profile``). Two reads per side,
-    never a join: who is a member is control's and the ways in are the hub's."""
+    with what the hub keeps of their way in (``Credential``), their name in it (``Profile``) and the role of the business
+    that rules them (``business_role``; ``None``: their invitation's does, as it always does for the owner and the
+    accountancy firm, ``INVITATION_ALONE``). Reads per side, never a join: who is a member is control's and the ways
+    in and the roles are the hub's."""
     found: dict[str, dict[str, Any]] = {}
     memberships = Membership.objects.team(slug).select_related("user")
     for membership in memberships:
@@ -60,6 +63,7 @@ def people_of(slug: str) -> list[dict[str, Any]]:
             }
     credentials = {row.username: row for row in Credential.objects.filter(username__in=list(found))}
     profiles = {row.username: row for row in Profile.objects.filter(username__in=list(found))}
+    held = _roles_held([username for username, person in found.items() if person["role"] not in INVITATION_ALONE])
     people = []
     for username, person in found.items():
         credential = credentials.get(username)
@@ -73,12 +77,19 @@ def people_of(slug: str) -> list[dict[str, Any]]:
                 "name": name,
                 "initials": access.initials(name),
                 "credential": credential,
+                "business_role": held.get(username),
                 "ways": people_rules.ways(
                     pin=bool(credential and credential.pin_hash), badge=bool(credential and credential.badge_digest)
                 ),
             }
         )
     return sorted(people, key=lambda person: (people_rules.role_rank(person["role"]), person["name"].casefold()))
+
+
+def _roles_held(usernames: list[str]) -> dict[str, BusinessRole]:
+    """The role of the business each of ``usernames`` holds, for those who hold one."""
+    holders = HubUser.objects.filter(username__in=usernames, business_role__isnull=False).select_related("business_role")
+    return {holder.username: holder.business_role for holder in holders}
 
 
 #: The roles the photo's ``members`` may carry: erplora.com's.
@@ -122,11 +133,19 @@ def person_out(ctx: OperationContext, person: dict[str, Any]) -> dict[str, Any]:
         "initials": person["initials"],
         "email": person["email"],
         "role": person["role"],
+        "role_name": role_name(person),
         "ways": person["ways"],
         "access": _access(person["ways"]),
         "entered": person["entered"],
         "me": signed_in_username(ctx) == person["id"],
     }
+
+
+def role_name(person: dict[str, Any]) -> str:
+    """The role that rules what ``person`` may do here, in words: the business's own by the name it gave it, else the
+    one of their invitation in the reader's language."""
+    own = person["business_role"]
+    return own.name if own is not None else str(Membership.Role(person["role"]).label)
 
 
 def hub_user_of(ctx: OperationContext) -> HubUser | None:
@@ -196,18 +215,10 @@ def person_detail_out(ctx: OperationContext, person: dict[str, Any]) -> dict[str
         **person_out(ctx, person),
         "pin_set_at": credential.pin_set_at if credential and credential.pin_hash else None,
         "badge_set_at": credential.badge_set_at if credential and credential.badge_digest else None,
-        "business_role": _business_role_of(person),
+        "business_role": str(person["business_role"].pk) if person["business_role"] else None,
         "role_refusal": refused or None,
         "may": {"remove_pin": may(False), "set_badge": may(True), "give_role": manages and not refused},
     }
-
-
-def _business_role_of(person: dict[str, Any]) -> str | None:
-    """The id of the role of the business that rules what ``person`` may do; ``None`` when their invitation's does."""
-    if person["role"] in INVITATION_ALONE:
-        return None
-    held = HubUser.objects.filter(username=person["id"]).values_list("business_role_id", flat=True).first()
-    return str(held) if held else None
 
 
 @operation(
@@ -218,9 +229,11 @@ def _business_role_of(person: dict[str, Any]) -> str | None:
     output=PersonListOut,
     ai=AI(
         description=(
-            "Lists the people of this business: name, role (owner, admin, manager, employee), how each one gets in "
-            "(their erplora.com account, and a PIN or a badge at the shared tills) and whether they entered yet; and "
-            "the places of the plan taken. Inviting, changing a role or removing someone is done on erplora.com."
+            "Lists the people of this business: name, role (their invitation's: owner, admin, manager, employee; "
+            "role_name, the one that rules them here: the business's own by its name when they hold one), how each one "
+            "gets in (their erplora.com account, and a PIN or a badge at the shared tills) and whether they entered "
+            "yet; and the places of the plan taken. Inviting, changing the role of an invitation or removing someone is "
+            "done on erplora.com; a role of the business is given with base.role.assign."
         ),
         asks={
             "en": ("who has access to the business?", "list everyone and their role", "who still hasn't signed in?"),

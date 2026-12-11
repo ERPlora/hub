@@ -121,6 +121,12 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         PLATFORM,
         "The SaaS's collect_hub_usage reads what each business used on a day, measured that night (/internal/usage).",
     ),
+    "cash_register.session.find": (
+        CHECKED_INSIDE,
+        "cash_register.add_count, cash_register.add_movement or cash_register.close_session, what the three writes it "
+        "checks before the assistant's card ask for (CASH_REGISTER-F05, CASH_REGISTER-F06, CASH_REGISTER-F09); no route "
+        "and no assistant tool.",
+    ),
     "control.cluster.close": (
         PLATFORM,
         "The Hub admin's «Close to new hubs» on a database cluster, for the platform's admins (staff and superuser).",
@@ -173,10 +179,25 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "The Hub admin's «Restore to a separate copy…», for the platform's admins (staff and superuser); the worker "
         "makes the copy next to the business, which is never closed nor changed.",
     ),
+    "reservation.reservation.named": (
+        CHECKED_INSIDE,
+        "reservation.change_reservation or reservation.delete_reservation, what the writes it checks before the "
+        "assistant's card ask for (RESERVATION-F07, F10 to F12, F20); no route and no assistant tool.",
+    ),
     "staff.account.check": (
         CHECKED_INSIDE,
         "staff.add_member or staff.change_member, what the two writes it checks before the assistant's card ask for "
         "(STAFF-F01, STAFF-F03); no route and no assistant tool.",
+    ),
+    "staff.member.find": (
+        CHECKED_INSIDE,
+        "staff.change_member or staff.delete_member, what the writes it checks before the assistant's card ask for "
+        "(STAFF-F02, STAFF-F05, STAFF-F06); no route and no assistant tool.",
+    ),
+    "staff.member.holder": (
+        CHECKED_INSIDE,
+        "staff.manage_settings or staff.manage_time_off, what the writes it checks before the assistant's card ask for "
+        "(STAFF-F13, STAFF-F17); no route and no assistant tool.",
     ),
     "staff.member.current": (
         OWN_SESSION,

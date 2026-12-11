@@ -4,7 +4,7 @@
 // types) or the dish written by hand, its quantity and a note — with «Add dish» and «Remove dish».
 // «Create ticket» only with a dish; each dish goes to its station on the server. A refusal shows here, each
 // reason under its field (hub#833).
-import { Combo, type ComboOption, FormModal } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, serverDecimal } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
@@ -92,7 +92,7 @@ function remove(index: number, event: Event): void {
 
 function item(entry: Dish): ManualItemIn {
   const what = entry.product ? { product_id: entry.product.id } : { name: entry.name.trim() };
-  return { ...what, quantity: entry.quantity.trim() || '1', notes: entry.notes.trim() };
+  return { ...what, quantity: serverDecimal(entry.quantity) ?? '1', notes: entry.notes.trim() };
 }
 
 async function save(): Promise<void> {
@@ -206,18 +206,12 @@ async function save(): Promise<void> {
             @ion-input="update(index, { name: text($event.detail.value) })"
           />
           <div class="kitchen-ticket-form__row">
-            <ion-input
-              :data-testid="`kitchen-ticket-form-dish-${index}-quantity`"
-              :value="entry.quantity"
-              type="number"
-              inputmode="decimal"
-              min="0"
+            <DecimalInput
+              :testid="`kitchen-ticket-form-dish-${index}-quantity`"
+              :model-value="entry.quantity"
               :label="t('kitchen.form.quantity')"
-              label-placement="floating"
-              fill="outline"
-              mode="md"
               v-bind="refused(fieldErrors, dishField(entry, 'quantity'))"
-              @ion-input="update(index, { quantity: text($event.detail.value) })"
+              @update:model-value="update(index, { quantity: $event })"
             />
             <ion-input
               :data-testid="`kitchen-ticket-form-dish-${index}-notes`"

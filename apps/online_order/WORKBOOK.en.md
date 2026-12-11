@@ -251,7 +251,7 @@ under the business's name, with no menu or order; the orders that phone already 
 | ONLINE_ORDER-F18 | The customer reads the menu in their language | not done — the menu shows the dishes as they were written (hub#2312) |
 
 ### ONLINE_ORDER-F01 Generate or regenerate a table's QR
-<!-- from WORKBOOK.md sha256:93ae516cefa9 -->
+<!-- from WORKBOOK.md sha256:723eea631929 -->
 Status: done
 Actor: owner, administrator or manager; the assistant, with the session of whoever speaks
 Screen: QR codes
@@ -259,7 +259,11 @@ Steps:
 1. Choose the table in **QR codes** or, talking to the assistant, by its number and, if the number repeats, by
    its zone ("table 4 on the terrace").
 2. Press **Regenerate QR**: the confirmation names the table and warns that the printed QR stops working at that
-   moment. The assistant shows the same on its card.
+   moment. The assistant shows the same on its card: it looks for the table said as the regeneration will look for it
+   and names the one it finds, with its number and its zone ("4 (Terrace)" when "table 4 on the terr" was said). If
+   what was said fits several tables or none, no card comes up and the assistant asks which one. The "yes" holds only
+   for the table the card showed: if another one fits what was said better before confirming, nothing is regenerated
+   and the new card comes up.
 3. On confirming, the table gets a new code: the previous one stops opening the table's page at that moment, and a
    notice asks to print the new one (**Print QR**).
 4. A table that has no code yet gets its first one with **Generate QR**, without confirmation, because nothing printed
@@ -683,7 +687,7 @@ whoever speaks), with the same rules and permissions. A table is named by its id
 and, if it repeats, its zone.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:1a1ead6949dc -->
+<!-- from WORKBOOK.md sha256:0d6e06db2fdf -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -697,6 +701,7 @@ and, if it repeats, its zone.
 | How many orders are waiting (the notice of the notification centre) | see the tables' orders | F05 | `online_order.order.count_pending` |
 | The tables with an order from their QR that waits, each one once: Tables paints them «Occupied» | see the tables' orders (Tables reads it as the business) | F05 | `online_order.order.waiting_tables` |
 | One order by its id, whatever its state, with its table as the floor plan names it ("Deleted table" if it no longer exists) | see the tables' orders | F05 | `online_order.order.get` |
+| The table said when regenerating its QR, as the regeneration finds it: what the assistant's card reads to name it and what it checks before showing it; words that fit several tables or none bring no card | regenerate the tables' QR codes (+ see tables) | F01 | `online_order.qr_code.table` |
 | The settings: whether orders go in on their own, whether ordering is only within opening hours, whether orders ahead for pickup are taken, the order-ahead address, whether delivery orders are taken and whether the Schedules week is confirmed | change the settings | F07, F12, F13 | `online_order.settings.get` |
 | The delivery zones, by name, each with its postal codes, its minimum order and its delivery charge, in pages (up to 100) | change the settings | F13 | `online_order.delivery_zone.list` |
 | One delivery zone by its id, with the same as the list | change the settings | F13 | `online_order.delivery_zone.get` |
@@ -704,7 +709,8 @@ and, if it repeats, its zone.
 The two of the menu, the one of the orders sent, the sending of the order and the three of the card payment belong to the table's page: its phone calls them through the Hub's
 public door, with the code in the call's body, and they are not tools of the assistant. Neither are the count of
 orders, which is the notification centre's, nor the read of one order, with which the assistant's card names the order
-it accepts or rejects; the orders waiting are given by the list. The same with the delivery zones: the read of one zone
+it accepts or rejects; the orders waiting are given by the list. Nor is the one of the table whose QR is regenerated,
+which only names it on that card. The same with the delivery zones: the read of one zone
 only names it on the card of what changes or deletes it, and the zones are given by the list.
 
 ### What it offers: actions

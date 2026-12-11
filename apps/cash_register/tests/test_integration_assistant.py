@@ -548,8 +548,9 @@ def test_whoever_may_run_a_write_reads_the_record_its_card_names():
                     checked += 1
                     if not mine.has(registry[marked["read"]].permission):
                         unread.append((role, name))
-    # Positive control: the employee and the manager run five of the six writes, the admin and the owner all six.
-    assert checked == 5 + 5 + 6 + 6
+    # Positive control: the employee and the manager run five of the six writes, the admin and the owner all six; each
+    # names its record by its id and by the words said.
+    assert checked == 2 * (5 + 5 + 6 + 6)
     assert unread == []
 
 
