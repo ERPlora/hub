@@ -3,7 +3,7 @@
 // «Catalog» (by category) and the magnifier (a search over everything), each a list of products with their boxes.
 import { EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { toastSuccess } from '@erplora/ui/shell';
-import { IonButton, IonChip, IonIcon, IonLabel, IonSearchbar, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
+import { IonButton, IonIcon, IonLabel, IonSearchbar, IonSegment, IonSegmentButton, IonSkeletonText } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -156,19 +156,17 @@ function clearSearch(): void {
         role="group"
         :aria-label="$t('sales_order.products.categories')"
       >
-        <ion-chip
+        <ion-button
           v-for="option in [{ id: '', name: $t('sales_order.products.all') }, ...(catalog?.categories ?? [])]"
           :key="option.id"
           :data-testid="`sales-order-category-${option.id || 'all'}`"
-          role="button"
-          tabindex="0"
+          size="small"
+          :fill="category === option.id ? 'solid' : 'outline'"
           :aria-pressed="category === option.id"
-          :color="category === option.id ? 'primary' : undefined"
           @click="chooseCategory(option.id)"
-          @keydown.enter="chooseCategory(option.id)"
         >
-          <ion-label>{{ option.name }}</ion-label>
-        </ion-chip>
+          {{ option.name }}
+        </ion-button>
       </div>
       <ion-searchbar
         v-else

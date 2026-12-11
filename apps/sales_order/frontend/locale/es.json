@@ -39,7 +39,6 @@
     },
     "header": {
       "changeCustomer": "Cambiar de cliente",
-      "priceList": "Tarifa {name}",
       "owed": "Pendiente {amount}",
       "overdue": "{count} factura vencida · {amount} | {count} facturas vencidas · {amount}"
     },
@@ -87,7 +86,7 @@
       "updated": "Pedido {number} actualizado",
       "review": "Revisar pedido",
       "lines": "{count} línea | {count} líneas",
-      "toWeigh": "{count} sin pesar",
+      "toWeigh": "{count} sin pesar | {count} sin pesar",
       "withoutVat": "sin IVA",
       "estimated": "sin IVA, estimado"
     },

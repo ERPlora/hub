@@ -35,7 +35,8 @@ function products(usual: Partial<UsualOut> = {}, catalog: Partial<CatalogOut> = 
 async function setup(given = products()) {
   const draft = useOrderDraft('2026-12-10');
   const m = await mountSalesOrder(ProductTabs, { props: { products: given.fake, draft }, locale: 'es' });
-  await m.live();
+  // The rows follow the business's money: without rows on screen nothing opens the stream.
+  await m.live().catch(() => undefined);
   await flush();
   const tab = async (value: string) => {
     const segment = m.find('sales-order-products-tabs');

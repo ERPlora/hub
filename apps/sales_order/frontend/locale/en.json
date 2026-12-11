@@ -39,7 +39,6 @@
     },
     "header": {
       "changeCustomer": "Change customer",
-      "priceList": "Price list {name}",
       "owed": "Pending {amount}",
       "overdue": "{count} overdue invoice · {amount} | {count} overdue invoices · {amount}"
     },
@@ -87,7 +86,7 @@
       "updated": "Order {number} updated",
       "review": "Review order",
       "lines": "{count} line | {count} lines",
-      "toWeigh": "{count} to weigh",
+      "toWeigh": "{count} to weigh | {count} to weigh",
       "withoutVat": "without VAT",
       "estimated": "without VAT, estimated"
     },
