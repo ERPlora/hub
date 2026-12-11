@@ -1,6 +1,7 @@
 """Who a shared inbox's conversation goes to, as the WhatsApp and the email inboxes both assign: the person a request
 names among the business's team, and whether the caller may give it to them."""
 
+from collections.abc import Callable
 from typing import Any
 from uuid import UUID
 
@@ -20,15 +21,17 @@ SEVERAL_CALLED = _("Several people match “%(reference)s”: choose one from th
 NOT_IN_BUSINESS = _("That person does not work in this business.")
 NOT_A_PERSON = _("Only a person can be assigned a conversation.")
 
+#: How «me» is found: the caller's own person in the business's database, or ``None`` when there is no person.
+Caller = Callable[[OperationContext], HubUser | None]
+
 
 def _refused(message: Any) -> InvalidPayload:
     text = str(message)
     return InvalidPayload(text, fields={"assignee": text})
 
 
-def _me(ctx: OperationContext, people: QuerySet[HubUser]) -> HubUser:
-    # Whoever takes it is a person of the business's database: made if their session came before it.
-    me = acting_hub_user(ctx)
+def _me(ctx: OperationContext, people: QuerySet[HubUser], caller: Caller) -> HubUser:
+    me = caller(ctx)
     if me is None:
         raise _refused(NOT_A_PERSON)
     person = people.filter(pk=me.pk).first()
@@ -58,10 +61,17 @@ def _named(people: QuerySet[HubUser], reference: str) -> HubUser:
 
 
 def assignee(
-    ctx: OperationContext, *, assignee_id: UUID | None, reference: str | None, unassign: bool
+    ctx: OperationContext,
+    *,
+    assignee_id: UUID | None,
+    reference: str | None,
+    unassign: bool,
+    caller: Caller = acting_hub_user,
 ) -> HubUser | None:
     """The person of the business's team a request names (by id, «me» or as a colleague calls them), or ``None`` to
-    unassign; ``InvalidPayload`` on ``assignee`` when it names nobody of the team, or several people."""
+    unassign; ``InvalidPayload`` on ``assignee`` when it names nobody of the team, or several people. ``caller`` finds
+    «me»: a write makes the caller's row when their session came before it (``acting_hub_user``); a read, which runs
+    READ ONLY, passes ``hub_user_of``, which makes nobody."""
     if unassign:
         return None
     people = by_shown_name(team(ctx))
@@ -72,7 +82,7 @@ def assignee(
         return person
     text = (reference or "").strip()
     if text.lower() == "me":
-        return _me(ctx, people)
+        return _me(ctx, people, caller)
     return _named(people, text)
 
 

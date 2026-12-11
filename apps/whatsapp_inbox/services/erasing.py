@@ -145,6 +145,7 @@ def record_erasure(ctx: OperationContext, data: RecordErasureIn) -> dict:
         "every text, attachment and note of the conversation, here and at erplora.com. Irreversible; if they "
         "write again, a new conversation starts.",
         "risk": "high",
+        "check": "whatsapp_inbox.conversation.find",
     },
 )
 def erase(ctx: OperationContext, data: ConversationRefIn) -> dict:

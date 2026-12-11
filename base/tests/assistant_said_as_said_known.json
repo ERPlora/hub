@@ -191,13 +191,5 @@
   "verifactu.record.correct": ["invoice_number"],
   "verifactu.record.create": ["number"],
   "verifactu.record.reconcile": ["invoice_number"],
-  "verifactu.record.transmit": ["invoice_number"],
-  "whatsapp_inbox.conversation.assign": ["conversation", "assignee"],
-  "whatsapp_inbox.conversation.erase": ["conversation"],
-  "whatsapp_inbox.conversation.flag": ["conversation"],
-  "whatsapp_inbox.conversation.link_customer": ["conversation", "customer"],
-  "whatsapp_inbox.conversation.mark_read": ["conversation"],
-  "whatsapp_inbox.conversation.set_status": ["conversation"],
-  "whatsapp_inbox.message.send": ["conversation"],
-  "whatsapp_inbox.note.add": ["conversation"]
+  "verifactu.record.transmit": ["invoice_number"]
 }

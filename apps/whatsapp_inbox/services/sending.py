@@ -185,6 +185,7 @@ def _sent_message(key: UUID) -> Message | None:
         "template with its variables; marketing templates only to customers who consented. Give a new "
         "client_message_id per message (the same one if you retry it): it really goes out, once.",
         "risk": "high",
+        "check": "whatsapp_inbox.conversation.find",
     },
 )
 def send_message(ctx: OperationContext, data: SendIn) -> dict:

@@ -186,6 +186,12 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
     "website.public.catalog": (PUBLIC, "The published website's catalogue, for its visitors."),
     "website.public.reviews": (PUBLIC, "The published website's reviews, for its visitors."),
     "website.public.site": (PUBLIC, "The published website, for its visitors."),
+    "whatsapp_inbox.conversation.find": (
+        CHECKED_INSIDE,
+        "whatsapp_inbox.view, whatsapp_inbox.reply or whatsapp_inbox.erase, what the writes on a conversation it checks "
+        "before the assistant's card ask for (WHATSAPP_INBOX-F05, F07, F10, F20, F32, F35, F36, F37); no route and no "
+        "assistant tool.",
+    ),
 }
 
 KINDS = frozenset({PUBLIC, OWN_SESSION, DEVICE_DOOR, PLATFORM, CHECKED_INSIDE})

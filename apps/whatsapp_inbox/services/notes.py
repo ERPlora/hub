@@ -41,6 +41,7 @@ NOTE_NOT_YOURS = _("You may only delete your own notes.")
         },
         "description": "Leaves an internal note on a WhatsApp conversation for the team; the customer never sees it.",
         "risk": "normal",
+        "check": "whatsapp_inbox.conversation.find",
     },
 )
 def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:
