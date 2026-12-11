@@ -104,6 +104,16 @@ def test_a_professional_several_fit_or_none_does_is_refused(catalog):
     assert refused_code("service.member.find", {"member": "Marta"}) == "not_found"
 
 
+def test_whoever_may_not_see_the_services_does_not_reach_a_professional_of_staff(catalog):
+    """The professional is a record of Staff, read here as assigning one or spending a session takes them: whoever sees
+    the services and who performs them (the employee who spends a session) reaches them; the accounting firm, with no
+    permission of Services, does not."""
+    assert run("service.member.find", {"member": "raquel"}, role="hub_employee").name == "Raquel Gómez"
+    with pytest.raises(PermissionDenied) as refused:
+        run("service.member.find", {"member": "raquel"}, role="hub_accountant")
+    assert refused.value.permission == "service.view_service"
+
+
 # ── The voucher sold ─────────────────────────────────────────────────────────────────────────────────────────────────
 
 
