@@ -1,6 +1,7 @@
 // The table an order from its QR waits at, end to end in a browser: with «Accept orders automatically» off, the phone
 // at a free table sends its order from the table's page while «Choose table» is open on the till, and the till shows
-// that table Occupied without reloading, with no check opened and nothing sent to the kitchen. On the floor plan the
+// that table Occupied without reloading, with no check opened and nothing sent to the kitchen, and still tappable with
+// the QR mark, to decide the order from the till. On the floor plan the
 // same table is Occupied too, and a tap offers to seat its party, as a free table does. Rejected, the table is free
 // again in the same sheet. A reserved table whose order waits is Occupied as well, and Reserved again once its order
 // is rejected. The run's tables, zone, dish and checks are removed after it.
@@ -98,7 +99,8 @@ test('ONLINE_ORDER-F05: an order from the table’s QR takes the table on the ti
 
   // The till, untouched, shows the table taken: nothing reloaded, no check opened, nothing in the kitchen.
   await expect(tile).toContainText('Occupied');
-  await expect(tile).toBeDisabled();
+  await expect(tile).toBeEnabled();
+  await expect(tile.locator('[data-testid=pos-waiting-mark]')).toBeVisible();
   expect(psql(`select status from online_order_order where table_id = '${tableId}'`)).toBe('pending');
   expect(psql(`select count(*) from table_tablesession where table_id = '${tableId}'`)).toBe('0');
   await atEachSize(page, 'online-order-table-taken-till', async () => {
@@ -124,6 +126,7 @@ test('ONLINE_ORDER-F05: an order from the table’s QR takes the table on the ti
   await reject(tableId);
   await expect(tile).toContainText('Available');
   await expect(tile).toBeEnabled();
+  await expect(tile.locator('[data-testid=pos-waiting-mark]')).toHaveCount(0);
 });
 
 test('ONLINE_ORDER-F05: a reserved table whose order waits is Occupied, and Reserved again once the order is rejected', async () => {
