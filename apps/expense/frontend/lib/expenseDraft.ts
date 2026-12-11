@@ -99,7 +99,7 @@ export function totalMismatch(draft: ExpenseDraft, money?: Money): boolean {
 }
 
 /** The fields the form shows a refusal beside, besides the due date (only while unpaid) and the lines' own. */
-const SHOWN_FIELDS = new Set(['kind', 'supplier_name', 'supplier_tax_id', 'number', 'issue_date', 'category', 'vat_breakdown', 'withholding_rate', 'withholding_amount', 'total', 'paid']);
+const SHOWN_FIELDS = new Set(['supplier_name', 'supplier_tax_id', 'number', 'issue_date', 'category', 'vat_breakdown', 'withholding_rate', 'withholding_amount', 'total']);
 const LINE_FIELD = /^vat_breakdown\.(\d+)\.(?:base|rate|tax)$/;
 
 function shownBeside(field: string, draft: ExpenseDraft): boolean {

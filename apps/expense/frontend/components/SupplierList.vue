@@ -7,7 +7,6 @@ import { computed, ref } from 'vue';
 
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { refusalWithFields } from '../../../../base/frontend/lib/refusal-fields';
 import { tablePaging, useServerPage } from '../../../../base/frontend/lib/server-page';
 import type { Supplier, SupplierSort } from '../operations/expense';
 
@@ -35,11 +34,6 @@ const columns = computed<DataTableColumn<Supplier>[]>(() => [
   { key: 'expense_count', label: t('expense.suppliers.expenseCount'), align: 'right', sortable: true },
 ]);
 const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expense.suppliers.edit'), icon: 'ion:create-outline' }] : []);
-const modalError = computed(() => {
-  const failure = save.error.value;
-  if (!failure) return null;
-  return failure.code === 'expense.supplier_exists' ? refusalWithFields(failure, { tax_id: failure.message }) : failure;
-});
 
 function edit(row: Supplier): void {
   if (!canManage.value) return;
@@ -107,7 +101,7 @@ async function submit(): Promise<void> {
       :title="$t('expense.suppliers.edit')"
       :submit-label="$t('expense.suppliers.save')"
       :pending="save.pending.value"
-      :error="modalError"
+      :error="save.error.value"
       @submit="submit"
     >
       <template #default="{ fieldErrors }">

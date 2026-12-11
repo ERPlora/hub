@@ -14,6 +14,7 @@ import { HUB_DIR } from './paths';
 import { createItem, listReady, row } from './demo-items';
 import { healthy, waitFor } from './dev-server';
 import { A, STACK } from './stack';
+import { isLiveStream } from './live-subscriptions';
 
 const VUE = join(HUB_DIR, 'apps/demo/frontend/pages/ItemListPage.vue');
 const PY = join(HUB_DIR, 'apps/demo/queries.py');
@@ -34,10 +35,10 @@ type LiveLog = { at: number; status?: number }[];
 function trackLive(page: Page): LiveLog {
   const log: LiveLog = [];
   page.on('request', (req) => {
-    if (req.url().includes('/api/live')) log.push({ at: Date.now() });
+    if (isLiveStream(req.url())) log.push({ at: Date.now() });
   });
   page.on('response', (res) => {
-    if (!res.url().includes('/api/live')) return;
+    if (!isLiveStream(res.url())) return;
     const entry = log.findLast((r) => r.status === undefined);
     if (entry) entry.status = res.status();
   });
