@@ -14,7 +14,6 @@
       "cancelled": "Cancelled"
     },
     "new": {
-      "title": "New order",
       "editTitle": "Change {number}",
       "back": "Back"
     },
@@ -121,7 +120,6 @@
       "issued": "Invoice {number} issued"
     },
     "orders": {
-      "title": "Orders",
       "search": "Search order or customer…",
       "statusFilter": "Status",
       "allStatuses": "All statuses",

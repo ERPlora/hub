@@ -17,7 +17,6 @@ describe('sales_order catalogues (en source + es)', () => {
   it('say what the WORKBOOK’s screens say', () => {
     expectWords(CATALOGUES, [
       ['sales_order.title', 'Sales orders', 'Pedidos de venta'],
-      ['sales_order.new.title', 'New order', 'Nuevo pedido'],
       ['sales_order.customers.search', 'Search customer or tax ID…', 'Buscar cliente o NIF…'],
       ['sales_order.products.usual', 'Usual', 'Habitual'],
       ['sales_order.products.repeat', 'Repeat the last order', 'Repetir el último pedido'],

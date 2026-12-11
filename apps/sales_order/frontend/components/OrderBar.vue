@@ -80,7 +80,9 @@ const total = computed(() => `${figures.value.estimated ? '≈ ' : ''}${formatMo
 }
 
 .order-bar ion-button {
+  flex-shrink: 0;
   margin: 0;
   min-height: var(--ep-touch-min, 48px);
+  white-space: nowrap;
 }
 </style>

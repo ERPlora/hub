@@ -127,7 +127,7 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
 
 <template>
   <AppPage
-    :title="$t('sales_order.orders.title')"
+    :title="$t('sales_order.title')"
     :tabs="tabs"
     :tabs-label="$t('sales_order.tabs.label')"
     content-layout="fill"
@@ -193,13 +193,6 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
         />
       </template>
     </DataTable>
-    <OrderViewModal
-      v-if="viewing"
-      :key="viewing"
-      v-model:open="viewOpen"
-      :order-id="viewing"
-      @deliver="openDelivery"
-    />
     <DeliverModal
       v-model:open="deliverOpen"
       :draft="draft"
@@ -209,6 +202,15 @@ function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
       :pending="deliverCommand.pending.value"
       :error="deliverCommand.error.value"
       @confirm="deliver"
+    />
+    <!-- The order's window comes and goes last: Ionic moves a presented window out of the page, and what is added
+         must not be placed beside it. -->
+    <OrderViewModal
+      v-if="viewing"
+      :key="viewing"
+      v-model:open="viewOpen"
+      :order-id="viewing"
+      @deliver="openDelivery"
     />
   </AppPage>
 </template>

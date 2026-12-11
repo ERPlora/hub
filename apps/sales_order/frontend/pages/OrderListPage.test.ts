@@ -1,4 +1,5 @@
 import { DataTable, EmptyState } from '@erplora/ui/components';
+import { AppPage } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
@@ -31,6 +32,7 @@ async function setup(options: Record<string, unknown> = {}) {
 describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
   it('lists the orders newest first with their state, live, and downloads them as they are', async () => {
     const s = await setup();
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Pedidos de venta');
     expect(s.params('sales_order.order.list')).toEqual([{ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
     expect(s.prop('listQuery')).toEqual({ operation: 'sales_order.order.list', params: { sort: 'created_at', dir: 'desc' } });
     const cells = s.wrapper.findAll('[data-testid="sales-order-order-total"]').map((cell) => cell.text().replace(/\s+/g, ' '));

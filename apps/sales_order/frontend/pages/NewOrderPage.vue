@@ -37,7 +37,9 @@ const products = useProducts(chosen);
 const panelOpen = ref(false);
 const deliverOpen = ref(false);
 
-const title = computed(() => (draft.editing.value ? t('sales_order.new.editTitle', { number: draft.editing.value.number }) : t('sales_order.new.title')));
+const panelTitle = computed(() =>
+  draft.editing.value ? t('sales_order.new.editTitle', { number: draft.editing.value.number }) : t('sales_order.panel.title'),
+);
 const customerName = computed(() => draft.customer.value?.name ?? '');
 
 function choose(customer: CustomerRow): void {
@@ -84,12 +86,41 @@ watch(
 
 <template>
   <AppPage
-    :title="title"
+    :title="$t('sales_order.title')"
     :tabs="tabs"
     :tabs-label="$t('sales_order.tabs.label')"
     :before-back="beforeBack"
     content-layout="fill"
   >
+    <!-- The windows go first: Ionic moves a window out of the page once it is presented, and what comes and goes
+         below must not be placed beside it. -->
+    <FormModal
+      v-model:open="panelOpen"
+      testid="sales-order-panel-window"
+      :title="panelTitle"
+      phone-layout="fullscreen"
+      readonly
+    >
+      <OrderPanel
+        :draft="draft"
+        :customer-name="customerName"
+        :today="today"
+        :saving="take.saving.value"
+        :failure="take.failure.value"
+        @save="save"
+        @deliver="deliverOpen = true"
+      />
+    </FormModal>
+    <DeliverModal
+      v-model:open="deliverOpen"
+      :draft="draft"
+      :customer-name="customerName"
+      :number="draft.editing.value?.number ?? ''"
+      :today="today"
+      :pending="take.delivering.value"
+      :error="take.refusal.value"
+      @confirm="deliver"
+    />
     <CustomerPicker
       v-if="!draft.customer.value"
       @choose="choose"
@@ -123,32 +154,5 @@ watch(
         />
       </template>
     </TakeLayout>
-    <FormModal
-      v-model:open="panelOpen"
-      testid="sales-order-panel-window"
-      :title="title === $t('sales_order.new.title') ? $t('sales_order.panel.title') : title"
-      phone-layout="fullscreen"
-      readonly
-    >
-      <OrderPanel
-        :draft="draft"
-        :customer-name="customerName"
-        :today="today"
-        :saving="take.saving.value"
-        :failure="take.failure.value"
-        @save="save"
-        @deliver="deliverOpen = true"
-      />
-    </FormModal>
-    <DeliverModal
-      v-model:open="deliverOpen"
-      :draft="draft"
-      :customer-name="customerName"
-      :number="draft.editing.value?.number ?? ''"
-      :today="today"
-      :pending="take.delivering.value"
-      :error="take.refusal.value"
-      @confirm="deliver"
-    />
   </AppPage>
 </template>

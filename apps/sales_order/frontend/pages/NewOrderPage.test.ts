@@ -31,7 +31,8 @@ async function setup(path = '/sales_order/new', answers = ANSWERS) {
 describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
   it('starts by choosing the customer, then takes their order', async () => {
     const s = await setup();
-    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Nuevo pedido');
+    // The bar says the app, and the tab on screen adds «Nuevo pedido» after it.
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Pedidos de venta');
     expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
     await s.choose();
     expect(s.wrapper.findComponent(CustomerHeader).props()).toMatchObject({ customer: PLAZA, priceList: 'Tarifa Hostelería' });
@@ -85,7 +86,8 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
   it('opens a pending order to change it', async () => {
     const s = await setup('/sales_order/new?change=o142', { ...ANSWERS, '/api/sales_order/orders/detail': [200, orderOut()] });
     await flush();
-    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Cambiar P-2026-0142');
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Pedidos de venta');
+    expect(s.find('sales-order-panel-title').text()).toBe('Cambiar P-2026-0142');
     expect(s.find('sales-order-line-p1').exists()).toBe(true);
   });
 });

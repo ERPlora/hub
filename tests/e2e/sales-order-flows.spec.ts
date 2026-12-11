@@ -10,7 +10,7 @@ import { type BrowserContext, expect, type Locator, type Page, test } from '@pla
 import { capture } from './captures';
 import { api } from './hub-api';
 import { cleanInvoices, readyToInvoice } from './invoice-helpers';
-import { hostPage } from './login';
+import { signedInSpanish } from './login';
 import { horizontalOverflow, shown, THREE_SIZES } from './page-on-view';
 import { cleanSalesOrders, type Shop, shopFor } from './sales-order-helpers';
 import { rowAction } from './service-helpers';
@@ -123,8 +123,9 @@ async function workTheList(page: Page, context: BrowserContext, shop: Shop, widt
   await expect(view).toBeHidden();
 
   await rowAction(page, 'sales-order-orders', pending!.id, 'change');
-  await expect(shown(page).locator('ion-title')).toContainText(`Cambiar ${pending!.number}`);
+  await expect(hook(page, `sales-order-line-${shop.beer.id}-quantity-plus`).first()).toBeAttached();
   const panel = await orderPanel(page);
+  await expect(panel).toContainText(`Cambiar ${pending!.number}`);
   await hook(panel, `sales-order-line-${shop.beer.id}-quantity-plus`).click();
   await hook(panel, 'sales-order-save').click();
   await expect(toastSaying(page, `Pedido ${pending!.number} actualizado`)).toBeVisible();
@@ -145,7 +146,7 @@ async function workTheList(page: Page, context: BrowserContext, shop: Shop, widt
 for (const { label: width, ...viewport } of THREE_SIZES) {
   test(`a sales rep takes, delivers, invoices and works the orders at ${width}`, async ({ browser }) => {
     test.setTimeout(360_000);
-    const { context, page } = await hostPage(browser, A, { viewport, next: '/sales_order/new' });
+    const { context, page } = await signedInSpanish(browser, { ...viewport }, '/sales_order/new');
     const shop = await shopFor(context, `${width}-${Date.now().toString(36)}`);
     await test.step('take an order and save it for later', () => takeAndSave(page, shop, width));
     await test.step('repeat the last order, weigh it and invoice it in cash', () => repeatAndInvoice(page, shop, width));
