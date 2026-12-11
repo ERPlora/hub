@@ -2796,7 +2796,9 @@ Pasos:
      un descuento por encima del máximo, el propietario, quien lo tiene «Permitido» en su rol propio y lo
      mismo pedido al asistente, con quien dijo que sí. Dicen «Su rol» en «Con» y dejan vacío «Autorizado
      por». Una fila por acción: no sale la que se rechazó o falló, ni el reintento de una que ya se hizo, ni la que no
-     cambió nada, ni lo que hace el sistema o una automatización.
+     cambió nada, ni lo que hace el sistema o una automatización, ni lo que una app hace por el camino de otra acción:
+     el envío que Pedidos online pone en la cuenta de un encargo a domicilio al aceptarlo no es una venta a precio
+     libre de quien lo acepta.
   4. Busca con «Buscar persona o acción…» (también por sus cifras) y, en «Filtros» (el embudo), filtra por
      «Acción» (las que hay en el registro, cada una una vez y sin cifras), «Cuándo» (un día o unos días seguidos),
      «Con» y «Estado».
@@ -2809,7 +2811,8 @@ acción.
 Si falla: «No se pudo cargar el registro de aprobaciones.» con «Reintentar»; sin ninguna, «Todavía no hay ninguna acción
 de este tipo en este negocio.» (y el archivo descargado trae solo la cabecera). Si no se puede descargar, «No se pudo
 descargar la lista.» y no se descarga nada.
-Implicados: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F112 (dentro de la app)
+Implicados: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F112 (dentro de la app),
+ONLINE_ORDER-F15
 
 ### BASE-F86 Crear una llave de API y copiar su token
 Estado: hecho
@@ -3111,8 +3114,11 @@ Pasos:
      fiscal: Restauración — comida · 10 % · Categorías: Postres». El primero, lo que la acción toca (su registro o su
      nombre), sale solo por su valor cuando se entiende solo (un nombre, un registro, una fecha o unos registros por su
      nombre); en un alta es el nombre de lo nuevo, nunca otro registro de su clase, que se leería como el nuevo: «Crear
-     en Empleados: Cajero · A partir de: Empleado». Cada dato detrás, y una cifra, un importe, un sí o un no o un valor de una
-     lista cerrada en primer lugar, lleva delante el nombre de su dato, el mismo que en su pantalla, porque suelto no
+     en Empleados: Cajero · A partir de: Empleado». Una acción que no toca ningún registro, como cambiar los ajustes de
+     una app o los de Mi perfil, no tiene ese primero: todos sus datos llevan delante el nombre de su dato, también el
+     primero y también un texto («Cambiar en Ventas / TPV: Pie del recibo: ¡Gracias por su visita!», nunca «¡Gracias por
+     su visita!» suelto, que se lee como si se cambiara algo que se llama así). Cada dato detrás, y una cifra, un
+     importe, un sí o un no o un valor de una lista cerrada en primer lugar, lleva delante el nombre de su dato, el mismo que en su pantalla, porque suelto no
      dice qué es: «Cambiar en Servicios: Mechas · Precio mínimo: 65,00 €», nunca «Mechas · 65,00 €», que se lee igual
      que su precio; «Cambiar en Mi perfil: Tamaño de la interfaz: 110%» y «Cambiar en Control horario: Radio permitido
      (m): 50 m», nunca «110%» ni «50 m» sueltos, que no dicen qué cambia; «Crear en

@@ -12,6 +12,8 @@ from pydantic import model_validator
 from apps.sale.schemas.fields import (
     A_DEPARTMENT,
     A_QUICK_NOTE,
+    A_QUICK_NOTE_SAID,
+    A_SECTION_SAID,
     SAY_WHICH_DEPARTMENT_ROW,
     SAY_WHICH_QUICK_NOTE,
     Closed,
@@ -230,7 +232,7 @@ class DepartmentRefIn(Closed):
         None, title=gettext_noop("Section"), description="The department's id.", json_schema_extra=A_DEPARTMENT
     )
     department: _text(60, 1) | None = Field(
-        None, description="Its name, when its id is not known.", json_schema_extra={"name_of": "id"}
+        None, description="Its name, when its id is not known.", json_schema_extra=A_SECTION_SAID
     )
 
     @model_validator(mode="after")
@@ -280,7 +282,7 @@ class QuickNoteRefIn(Closed):
         None,
         title=gettext_noop("Quick note"),
         description="Its text, when its id is not known.",
-        json_schema_extra={"name_of": "id"},
+        json_schema_extra=A_QUICK_NOTE_SAID,
     )
 
     @model_validator(mode="after")
