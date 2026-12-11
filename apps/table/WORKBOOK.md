@@ -119,7 +119,8 @@ y mesas.
 El color de cada mesa dice cómo está:
 
 - **Verde**, Disponible: está libre y se puede sentar.
-- **Rellena del color principal** (azul de serie), Ocupada: hay un grupo sentado con su cuenta abierta.
+- **Rellena del color principal** (azul de serie), Ocupada: hay un grupo sentado con su cuenta abierta, o un pedido
+  desde su QR espera a que lo acepten (Pedidos online).
 - **Amarilla**, Reservada: su reserva empieza dentro de una hora o ya ha empezado.
 - **Gris a rayas**, Bloqueada: está fuera de servicio y no se puede sentar.
 
@@ -157,7 +158,10 @@ El color de cada mesa dice su estado:
 
 - **Verde**, Disponible: fondo verde suave y borde verde. Está libre y se puede sentar.
 - **Rellena de color**, Ocupada: la mesa entera del color principal de la «Paleta de tema» (azul con la
-  paleta ERPlora). Hay un grupo sentado con su cuenta abierta.
+  paleta ERPlora). Hay un grupo sentado con su cuenta abierta, o un pedido desde el QR de la mesa espera a que lo
+  acepten (ONLINE_ORDER-F05), también si la mesa estaba Reservada: no se abre ninguna cuenta ni se toca la reserva, y
+  cuando el pedido deja de esperar la mesa vuelve a su estado. Tocar una mesa así, sin cuenta, deja sentar a su grupo
+  como una libre.
 - **Amarilla**, Reservada: fondo amarillo suave y borde amarillo discontinuo. Su reserva empieza dentro de
   una hora o ya ha empezado.
 - **Gris a rayas**, Bloqueada: está fuera de servicio y no se puede sentar hasta que se desbloquee.
@@ -495,21 +499,23 @@ Pasos:
    el nombre y la hora. Quién la atiende se ve en su ventana: quien atiende su cuenta en Ventas (el chip
    «Atiende» del TPV) o, si nadie lo ha cambiado, quien la sentó, por su nombre o, si no tiene ninguno,
    por lo que va antes de la @ de su correo, nunca el correo entero.
-4. El plano cambia solo cuando alguien sienta, traslada, junta, divide, cobra o anula: no hay que salir y
-   volver, y la ventana que tengas abierta (dividir, comensales, cerrar, «Editar mesa») sigue en el paso en
+4. El plano cambia solo cuando alguien sienta, traslada, junta, divide, cobra o anula, y cuando llega o se decide
+   un pedido desde el QR de una mesa: no hay que salir y volver, y la ventana que tengas abierta (dividir, comensales, cerrar, «Editar mesa») sigue en el paso en
    que estabas, con lo que hayas escrito. Y con el reloj: una mesa pasa a Reservada una hora antes de su
    reserva y vuelve a Disponible cuando la reserva acaba, sin que nadie toque nada.
-Entra: las mesas, sus cuentas abiertas, sus retenciones y el estado de sus cuentas en Ventas.
+Entra: las mesas, sus cuentas abiertas, sus retenciones, el estado de sus cuentas en Ventas y, con Pedidos online
+encendida, las mesas con un pedido desde su QR que espera.
 Sale: nada.
 Si falla: un fallo al cargar sale con «Reintentar».
-Implicados: TABLE-F10, TABLE-F25, TABLE-F29, TABLE-F33, TABLE-F34, SALE-F16, SALE-F19, BASE-F119
+Implicados: TABLE-F10, TABLE-F25, TABLE-F29, TABLE-F33, TABLE-F34, SALE-F16, SALE-F19, BASE-F119, ONLINE_ORDER-F05
 
 ### TABLE-F10 Sentar a un grupo en una mesa libre o reservada
 Estado: hecho
 Actor: empleado, responsable, asistente
 Pantalla: Plano de sala (Servicio); asistente
 Pasos:
-1. En **Plano de sala → Servicio**, toca una mesa Disponible o Reservada. Se pregunta «Comensales en
+1. En **Plano de sala → Servicio**, toca una mesa Disponible o Reservada (o una Ocupada solo por un pedido desde su
+   QR que espera, sin cuenta). Se pregunta «Comensales en
    la mesa N», con el aforo (o los comensales de la reserva) ya puesto.
 2. Toca un atajo del 1 al 8 (sienta de un toque) o ajusta con «−» y «+» y pulsa «Sentar N». Más que el
    aforo avisa «Supera el aforo de la mesa (4)» y deja sentar. Con el ajuste de comensales apagado,
@@ -1165,7 +1171,9 @@ Ventas (`sale.add_sale`), que tienen todos los papeles menos la gestoría.
   la migración `0003`, en la base de datos de cada negocio: así el plano, el detalle, el filtro por camarero (su
   nombre, su búsqueda y su orden), lo vivo y el asistente leen el nombre sin tapar nada al leer.
 - **El estado de una mesa no se guarda: se calcula al leer** — Ocupada si tiene una cuenta viva
-  (abierta y con su cuenta de Ventas abierta, o sin cuenta de Ventas); si no, Bloqueada si lo está;
+  (abierta y con su cuenta de Ventas abierta, o sin cuenta de Ventas) o un pedido desde su QR que espera: mientras
+  Pedidos online está activa, Mesas lee `online_order.order.waiting_tables` por su nombre y como el negocio
+  (`queries/waiting_orders.py`), sin requerir esa app, y repinta con sus avisos; si no, Bloqueada si lo está;
   si no, Reservada si tiene una retención viva que ya entró en su ventana (60 minutos antes de
   `held_from`, hasta `held_until`); si no, Disponible. Lo único que se guarda es `blocked`. Así no
   hay «liberar si no le queda otra cuenta» ni repaso que repinte, y una reserva vencida deja de pintar

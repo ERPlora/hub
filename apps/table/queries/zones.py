@@ -7,7 +7,7 @@ import datetime as dt
 from django.db.models import Count, IntegerField, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from django.utils import timezone
-from live.context import OperationContext
+from live.context import OperationContext, Scope
 from live.operations import operation
 
 from apps.table.models import Zone
@@ -44,10 +44,10 @@ def zone_rows(zones: list[Zone]) -> list[dict]:
     ]
 
 
-def zones_now(now: dt.datetime):
-    """The live zones with their tables in use and, of them, the free ones right now."""
+def zones_now(now: dt.datetime, scope: Scope):
+    """The live zones of ``scope``'s business with their tables in use and, of them, the free ones right now."""
     in_use = (
-        tables_now(now)
+        tables_now(now, scope)
         .filter(zone=OuterRef("pk"), is_active=True)
         .order_by()
         .values("zone")
@@ -83,7 +83,7 @@ def zones_now(now: dt.datetime):
     },
 )
 def list_zones(ctx: OperationContext, params: ZoneListIn) -> dict:
-    zones = zones_now(timezone.now())
+    zones = zones_now(timezone.now(), ctx.scope)
     for text in (params.search, params.name):
         if text and text.strip():
             zones = zones.filter(contains_text(text.strip(), "name"))
@@ -116,4 +116,4 @@ def list_zones(ctx: OperationContext, params: ZoneListIn) -> dict:
     },
 )
 def get_zone(ctx: OperationContext, params: ZoneRefIn) -> dict:
-    return zone_rows([find_zone(params.id, params.zone, rows=zones_now(timezone.now()))])[0]
+    return zone_rows([find_zone(params.id, params.zone, rows=zones_now(timezone.now(), ctx.scope))])[0]

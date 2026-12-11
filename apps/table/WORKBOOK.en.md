@@ -109,7 +109,7 @@ The **Tables** menu has five tabs: **Floor plan**, **Zones**, **Tables**, **Sess
 can change it; the buttons the profile cannot use do not show.
 
 ### Floor plan
-<!-- from WORKBOOK.md sha256:d7ebffba514e -->
+<!-- from WORKBOOK.md sha256:8f435ea16ee7 -->
 Here you see at a glance how the room is doing: each table in its place, with its colour and, when it is
 occupied, how long the party has been seated. In **Service** you tap a free table to seat a party and an
 occupied one to open its check, order more or charge it; pressing and holding a table, you move the check
@@ -119,12 +119,13 @@ and add zones and tables.
 The colour of each table says how it is:
 
 - **Green**, Available: it is free and can be seated.
-- **Filled with the main colour** (blue by default), Occupied: a party is seated with its check open.
+- **Filled with the main colour** (blue by default), Occupied: a party is seated with its check open, or an order
+  from its QR waits to be accepted (Online orders).
 - **Yellow**, Reserved: its booking starts within an hour or has already started.
 - **Grey stripes**, Blocked: it is out of service and cannot be seated.
 
 #### Details
-<!-- from WORKBOOK.md sha256:0d59f69154cf -->
+<!-- from WORKBOOK.md sha256:d9eb996d1ff5 -->
 Menu **Tables → Floor plan**. At the top are the strip of zones (it slides sideways on the phone and
 fades at an edge with more zones behind it), the **Service / Edit plan** switch (only for whoever can draw
 the plan) and, in "Edit plan", a "+" ("Add zone or table") and a pencil ("Edit zone"). Each tab has a dot
@@ -156,7 +157,10 @@ The colour of each table says its status:
 
 - **Green**, Available: soft green background and green border. It is free and can be seated.
 - **Filled with colour**, Occupied: the whole table in the main colour of the "Theme palette" (blue with
-  the ERPlora palette). A party is seated with its check open.
+  the ERPlora palette). A party is seated with its check open, or an order from the table's QR waits to be accepted
+  (ONLINE_ORDER-F05), also if the table was Reserved: no check is opened and the booking is not touched, and once the
+  order no longer waits the table is back to its status. Tapping such a table, with no check, seats its party as a
+  free one does.
 - **Yellow**, Reserved: soft yellow background and dashed yellow border. Its booking starts within an hour
   or has already started.
 - **Grey stripes**, Blocked: it is out of service and cannot be seated until it is unblocked.
@@ -499,7 +503,7 @@ notice that belongs to no field stays until it is saved again.
 Involved: TABLE-F10, TABLE-F22
 
 ### TABLE-F09 See how the room is
-<!-- from WORKBOOK.md sha256:3282cc086178 -->
+<!-- from WORKBOOK.md sha256:5ae2dd978afb -->
 Status: done
 Actor: manager, employee
 Screen: Floor plan
@@ -521,22 +525,24 @@ Steps:
    its name and time. Who serves it is seen in its window: whoever serves its check in Sales (the till's
    "Served by" chip) or, if nobody changed it, whoever seated it, by their name or, if they have
    none, by what goes before the @ of their e-mail, never the whole e-mail.
-4. The plan changes by itself when somebody seats, transfers, joins, splits, charges or voids: there is no
-   need to leave and come back, and the window you have open (split, guests, close, "Edit table") stays at
+4. The plan changes by itself when somebody seats, transfers, joins, splits, charges or voids, and when an order
+   from a table's QR arrives or is decided: there is no need to leave and come back, and the window you have open (split, guests, close, "Edit table") stays at
    the step you were at, with whatever you typed. And with the clock: a table turns Reserved an hour before
    its booking and goes back to Available when the booking ends, without anybody touching anything.
-In: the tables, their open checks, their holds and the status of their checks in Sales.
+In: the tables, their open checks, their holds, the status of their checks in Sales and, with Online orders on, the
+tables with an order from their QR that waits.
 Out: nothing.
 If it fails: a failure on loading shows with "Retry".
-Involved: TABLE-F10, TABLE-F25, TABLE-F29, TABLE-F33, TABLE-F34, SALE-F16, SALE-F19, BASE-F119
+Involved: TABLE-F10, TABLE-F25, TABLE-F29, TABLE-F33, TABLE-F34, SALE-F16, SALE-F19, BASE-F119, ONLINE_ORDER-F05
 
 ### TABLE-F10 Seat a party at a free or reserved table
-<!-- from WORKBOOK.md sha256:028dda7730b5 -->
+<!-- from WORKBOOK.md sha256:f7cf63c301f4 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
 Steps:
-1. In **Floor plan → Service**, tap an Available or Reserved table. "Guests at table N" is asked, with
+1. In **Floor plan → Service**, tap an Available or Reserved table (or one Occupied only by an order from its QR that
+   waits, with no check). "Guests at table N" is asked, with
    the capacity (or the booking's guests) already set.
 2. Tap a shortcut from 1 to 8 (it seats in one tap) or adjust with "−" and "+" and tap "Seat N". More
    than the capacity warns "Above the table capacity (4)" and lets you seat. With the guests setting

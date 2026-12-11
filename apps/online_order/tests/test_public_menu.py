@@ -293,6 +293,8 @@ def test_the_page_reads_its_table_and_the_menu_and_nothing_else(spy_operations, 
         "online_order.public.menu",
         "online_order.public.options",
         "table.table.get",
+        # Tables, reading the table, asks which tables have an order that waits: it paints them Occupied.
+        "online_order.order.waiting_tables",
         "inventory.product.list_for_sale",
         "inventory.unit.list",
         "inventory.category.list",

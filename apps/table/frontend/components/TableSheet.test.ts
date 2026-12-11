@@ -1,6 +1,7 @@
 // The window of a table in «Service» (WORKBOOK «Plano de sala»; TABLE-F10 to F17, F21, F32):
-// - free or reserved: the guests prompt (or «Seat» with the prompt off) and the customer; seating opens its
-//   check; a table another device just took says so and stays to pick another;
+// - free or reserved, or Occupied only by an order from its QR that waits (no check yet): the guests prompt (or «Seat»
+//   with the prompt off) and the customer; seating opens its check; a table another device just took says so and
+//   stays to pick another;
 // - blocked: why it cannot be seated;
 // - occupied: guests, since when, who serves, the customer, Transfer, Merge (pick the destination on the
 //   plan), Split check, Guests, Remove table and Close table; with two checks, which one first. Opened to
@@ -87,6 +88,13 @@ describe('TableSheet · a free or reserved table', () => {
     expect(s.sent().map((call) => call.body)).toEqual([{ table_id: 't1', guests_count: 2, customer_id: 'c1' }]);
     expect(s.el('warning')?.textContent).toContain('The table is seated, but the customer could not be put on its check.');
     expect(s.closed()).toBe(false);
+  });
+
+  it('a table Occupied only by an order from its QR that waits has no check yet: it seats a party as a free one', async () => {
+    const s = await sheet(tableRow({ status: 'occupied', checks: [] }), { answers: { '/api/table/sessions/open': [201, SESSION] } });
+    expect(s.guest('value').textContent?.trim()).toBe('4');
+    await click(s.guest('quick-2'));
+    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/table/sessions/open', query: {}, body: { table_id: 't1', guests_count: 2 } }]);
   });
 
   it('a blocked table says why it cannot be seated, with nothing to press', async () => {
