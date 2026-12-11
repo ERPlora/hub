@@ -33,14 +33,15 @@ from apps.email_inbox.tests.conftest import (
     make_microsoft_account,
     run,
 )
+from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
 from apps.email_inbox.tests.fake_microsoft import AUTHORITY, fake_microsoft
 from base import microsoft_return
 from base.api_keys import KeyCaller
 from base.models import Hub
 from base.tenancy.tests.business import A, B
 
-#: The fixture this module takes from the fake Microsoft.
-__all__ = ["fake_microsoft"]
+#: The fixtures this module takes from the fake Microsoft and the fake mail servers.
+__all__ = ["fake_mail", "fake_mail_certificate", "fake_microsoft"]
 
 # The sign-in reads the business apart (base.outbound.apart), on a connection of its own: it sees what was committed.
 pytestmark = HUB_DB_COMMITTED
@@ -467,3 +468,15 @@ def test_a_password_connects_no_microsoft_account_once_signing_in_is_offered(fak
 
     assert (refused.code, refused.status) == ("email_inbox.microsoft_sign_in_needed", 422)
     assert refused.fields == {"address": "Microsoft accounts are connected and corrected by signing in with Microsoft."}
+
+
+def test_a_microsoft_account_is_not_corrected_with_a_password(fake_microsoft, fake_mail, owner):
+    fake_mail.add_user(ADDRESS, "app-password")
+    account = make_microsoft_account(fake_microsoft.grant(ADDRESS))
+    payload = {"account_id": str(account.pk), "password": "app-password", **fake_mail.account_fields(ADDRESS)}
+
+    refused = refusal(lambda: run("email_inbox.account.update", payload, browser(owner)))
+
+    account.refresh_from_db()
+    assert refused.code == "email_inbox.microsoft_sign_in_needed"
+    assert (account.transport, account.imap_host, account.password_token) == ("graph", "", "")

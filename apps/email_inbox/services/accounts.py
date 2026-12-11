@@ -36,9 +36,9 @@ from apps.email_inbox.schemas.accounts import (
     EmailAccountRefOut,
     EmailAccountUpdateIn,
 )
+from base import microsoft_return
 from base.api_keys import KeyCaller
 from base.models import HubUser
-from base import microsoft_return
 from base.operations import is_demo_hub
 from base.services.sessions import acting_hub_user
 
