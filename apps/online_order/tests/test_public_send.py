@@ -30,6 +30,8 @@ from .conftest import HOST, HUB_DB, A, B, dish, make_table, regenerate, run, sen
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
 SEND = "online_order.public.send"
+#: What Tables asks, as the business, while it reads a table: the tables with an order that waits.
+WAITING = "online_order.order.waiting_tables"
 
 
 
@@ -269,6 +271,8 @@ def test_the_send_reads_the_menu_and_writes_nothing_else(monkeypatch, table_code
     assert {name for name, _kind, _held in called} == {
         SEND,
         "table.table.get",
+        # Tables' own read as the business, while it reads the table: which tables have an order that waits.
+        WAITING,
         "inventory.product.list_for_sale",
         "inventory.unit.list",
         "modifier.selection.resolve",
@@ -276,6 +280,7 @@ def test_the_send_reads_the_menu_and_writes_nothing_else(monkeypatch, table_code
         "combo.combo.resolve",
     }
     assert [name for name, kind, _held in called if kind == "command"] == [SEND]
-    assert {held for name, _kind, held in called if name != SEND} == {
+    assert {held for name, _kind, held in called if name not in (SEND, WAITING)} == {
         frozenset({"online_order.public"} | services.ORDER_READS)
     }
+    assert {held for name, _kind, held in called if name == WAITING} == {frozenset({"*"})}

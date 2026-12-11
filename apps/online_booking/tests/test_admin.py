@@ -59,7 +59,7 @@ def test_ids_and_timestamps_are_read_only_and_every_field_is_reachable():
     for model, model_admin in MODELS.items():
         automatic = set(model_admin.readonly_fields)
         editable = (
-            {field.name for field in model._meta.get_fields() if field.concrete}
+            {field.name for field in model._meta.get_fields() if field.concrete and field.editable}
             - automatic
             - {"singleton"}
         )

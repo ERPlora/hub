@@ -2906,7 +2906,7 @@ with a PIN. Somebody who may do it can swipe their badge.". "Cancel" hands the a
 Involved: BASE-F85, BASE-F55, BASE-F56, BASE-F100, BASE-F128, BASE-F130, SALE-F30, SALE-F31
 
 ### BASE-F85 Look up who approved what
-<!-- from WORKBOOK.md sha256:0fe12cf1392e -->
+<!-- from WORKBOOK.md sha256:7231f0cb185e -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Approvals
@@ -2923,7 +2923,9 @@ Steps:
      discount above the maximum, the owner, whoever has it "Allowed" in a role of the business's own, and the same
      asked of the assistant, with whoever said yes. They say "Their role" in "With" and leave "Approved by"
      empty. A row per action: one that was refused or failed does not show, nor the retry of one already done, nor one
-     that changed nothing, nor what the system or an automation does.
+     that changed nothing, nor what the system or an automation does, nor what an app does on the way of another
+     action: the delivery charge Online orders puts on the check of a delivery order when it is accepted is not an
+     open-price sale of whoever accepts it.
   4. They search with "Search person or action…" (by its figures too) and, in "Filters" (the funnel), filter by
      "Action" (the ones on the record, each once and without figures), "When" (a day or a few days in a row), "With"
      and "State".
@@ -2935,7 +2937,8 @@ action.
 If it fails: "Could not load the record of approvals." with "Retry"; with none, "There is no action of this kind in this
 business yet." (and the downloaded file brings its header alone). If it cannot be downloaded, "The list could not be
 downloaded." and nothing is downloaded.
-Involved: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F112 (inside the app)
+Involved: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F112 (inside the app),
+ONLINE_ORDER-F15
 
 ### BASE-F86 Create an API key and copy its token
 <!-- from WORKBOOK.md sha256:cec11afe25f2 -->
@@ -3225,7 +3228,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:dddad1568c7f -->
+<!-- from WORKBOOK.md sha256:8d045b237482 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3240,8 +3243,11 @@ Steps:
      Restaurant — food · 10% · Categories: Postres". The first, what the action touches (its record or its name), shows
      by its value alone when it reads on its own (a name, a record, a date or records by their names); when creating,
      it is the name of the new one, never another record of its kind, which would read as the new one: "Create in
-     Employees: Cashier · Based on: Employee". Each datum after it, and a figure, an amount, a yes or a no or a value of a closed list in
-     first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
+     Employees: Cashier · Based on: Employee". An action that touches no record, like changing the settings of an app
+     or those of My profile, has no such first datum: every datum it sends carries the name of its datum in front, the
+     first one too and a text too ("Change in Sales & POS: Receipt footer: ¡Gracias por su visita!", never a bare
+     "¡Gracias por su visita!", which reads as if something called that were changed). Each datum after it, and a
+     figure, an amount, a yes or a no or a value of a closed list in first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
      it is: "Change in Services: Highlights · Minimum price: €65.00", never "Highlights · €65.00", which reads the same
      as its price; "Change in My profile: Interface size: 110%" and "Change in Time clock: Allowed radius (m): 50 m",
      never a bare "110%" or "50 m", which do not say what changes; "Create in Sales & POS: Misc · Tax category: Product — generic · 21% · Position: 0"; "Open in Tables: Table: 4 ·

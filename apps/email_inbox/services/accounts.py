@@ -100,10 +100,19 @@ def _written(data, address: str) -> tuple[Endpoint, Endpoint]:
     )
 
 
+def _looked_up(address: str) -> discovery.Lookup:
+    """The servers of ``address`` found as Thunderbird finds them; Microsoft's accounts are refused as soon as their
+    domain or the servers of their provider say so, before anything is tried."""
+    _refuse_microsoft(address)
+    lookup = discovery.discover(address)
+    _refuse_microsoft(address, *lookup.hosts)
+    return lookup
+
+
 def _servers(data: EmailAccountConnectIn) -> tuple[Endpoint, Endpoint]:
     """The servers written by hand, all of them, or else the ones found as Thunderbird finds them."""
     if all(getattr(data, field) is None for field in (*NEEDED, "imap_username", "smtp_username")):
-        found = discovery.discover(data.address)
+        found = _looked_up(data.address).found
         if found is None:
             raise InvalidPayload(str(SERVER_NOT_FOUND), code="email_inbox.server_not_found")
         return found.incoming, found.outgoing
@@ -137,13 +146,11 @@ def _fields(incoming: Endpoint, outgoing: Endpoint) -> dict:
     database=False,
 )
 def discover(ctx: OperationContext, data: EmailAccountDiscoverIn) -> dict:
-    _refuse_microsoft(data.address)
-    found = discovery.discover(data.address)
-    if found is None:
-        return {"found": False, "is_gmail": discovery.is_gmail(data.address)}
-    _refuse_microsoft(data.address, found.incoming.host, found.outgoing.host)
-    gmail = discovery.is_gmail(data.address, found.incoming.host)
-    return {"found": True, "is_gmail": gmail, **_fields(found.incoming, found.outgoing)}
+    lookup = _looked_up(data.address)
+    gmail = discovery.is_gmail(data.address, *lookup.hosts)
+    if lookup.found is None:
+        return {"found": False, "is_gmail": gmail}
+    return {"found": True, "is_gmail": gmail, **_fields(lookup.found.incoming, lookup.found.outgoing)}
 
 
 # Connecting and correcting

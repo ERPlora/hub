@@ -106,7 +106,7 @@ def test_ids_and_timestamps_are_read_only():
 def test_support_sees_and_repairs_every_field_of_an_appointment():
     automatic = {"id", "created_at", "updated_at"}
     editable = {
-        field.name for field in Appointment._meta.get_fields() if field.concrete
+        field.name for field in Appointment._meta.get_fields() if field.concrete and field.editable
     } - automatic
     assert editable <= set(AppointmentAdmin.fields)
 

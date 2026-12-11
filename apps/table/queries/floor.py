@@ -18,10 +18,12 @@ from django.db.models import (
 )
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from live.context import Scope
 
 from apps.customer.models import OrderLink
 from apps.sale.models.orders import Order
 from apps.table.models import Hold, Table, TableSession
+from apps.table.queries.waiting_orders import waiting_tables
 from base.business import business_zone
 
 #: A reservation paints its table Reserved this long before it starts (WORKBOOK «Referencia adoptada»).
@@ -64,13 +66,14 @@ def reserving_holds(now: dt.datetime):
     )
 
 
-def tables_now(now: dt.datetime):
-    """The tables in use or not (never the deleted ones), each with its status right now."""
+def tables_now(now: dt.datetime, scope: Scope):
+    """The tables in use or not (never the deleted ones), each with its status right now: Occupied also while an order
+    from its QR waits to be accepted (Online orders), whatever it was; once the order is decided, what Tables says."""
     return Table.objects.filter(is_deleted=False).annotate(
         occupied=Exists(live_sessions().filter(table=OuterRef("pk"))),
         reserving=Exists(reserving_holds(now).filter(table=OuterRef("pk"))),
         status_now=Case(
-            When(occupied=True, then=Value("occupied")),
+            When(Q(occupied=True) | Q(pk__in=waiting_tables(scope)), then=Value("occupied")),
             When(blocked=True, then=Value("blocked")),
             When(reserving=True, then=Value("reserved")),
             default=Value("available"),
@@ -209,8 +212,8 @@ def _hold_row(hold: Hold, now: dt.datetime) -> dict:
     }
 
 
-def table_out(table: Table) -> dict:
-    """One table as ``table.table.list`` paints it, read again now (also after a write)."""
+def table_out(table: Table, scope: Scope) -> dict:
+    """One table of ``scope``'s business as ``table.table.list`` paints it, read again now (also after a write)."""
     now = timezone.now()
-    row = tables_now(now).select_related("zone").get(pk=table.pk)
+    row = tables_now(now, scope).select_related("zone").get(pk=table.pk)
     return table_rows([row], now)[0]
