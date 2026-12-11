@@ -7,7 +7,7 @@ from pydantic import model_validator
 
 from apps.inventory.schemas.fields import (
     A_CATEGORY,
-    A_CATEGORY_SAID,
+    A_CATEGORY_CHECKED,
     SAY_WHICH_CATEGORY,
     Page,
     PageIn,
@@ -31,12 +31,14 @@ class ProductCategoryListIn(PageIn):
     )
 
 
-class ProductCategoryIn(_ProductLineRef):
+class CategoryLinkRefIn(Schema):
+    """The category a product is put in or taken out of: by ``category_id``, or by its name or slug (``category``)."""
+
     category_id: UUID | None = Field(None, description="The category's id.", json_schema_extra=A_CATEGORY)
     category: Said | None = Field(
         None,
         description="The category's name or slug, when its id is not known.",
-        json_schema_extra=assistant.unless_given(A_CATEGORY_SAID, "category_id"),
+        json_schema_extra=assistant.unless_given(A_CATEGORY_CHECKED, "category_id"),
     )
 
     @model_validator(mode="after")
@@ -44,6 +46,10 @@ class ProductCategoryIn(_ProductLineRef):
         if self.category_id is None and self.category is None:
             raise ValueError(str(SAY_WHICH_CATEGORY))
         return self
+
+
+class ProductCategoryIn(CategoryLinkRefIn, _ProductLineRef):
+    pass
 
 
 class ProductCategoryOut(Schema):

@@ -32,7 +32,7 @@ def load_category(category_id: UUID) -> dict | None:
     return None if category is None else _category_row(category)
 
 
-def _category_of(ref: CategoryRefIn) -> dict:
+def category_of(ref: CategoryRefIn) -> dict:
     row = load_category(find_category(ref.id, ref.category).pk)
     if row is None:  # deleted between the two reads
         raise NotFound(str(CATEGORY_NOT_FOUND))
@@ -118,7 +118,7 @@ def list_categories(ctx: OperationContext, params: CategoryListIn) -> dict:
     ai=INTERNAL,
 )
 def get_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
-    return _category_of(data)
+    return category_of(data)
 
 
 # Not an assistant tool either: it checks every category a reorder names before its card, as ``category.get`` does for
@@ -132,7 +132,7 @@ def get_category(ctx: OperationContext, data: CategoryRefIn) -> dict:
     ai=INTERNAL,
 )
 def check_categories(ctx: OperationContext, data: CategoryReorderIn) -> dict:
-    return {"categories": [_category_of(item) for item in data.categories]}
+    return {"categories": [category_of(item) for item in data.categories]}
 
 
 def _filter_categories(categories, params: CategoryFiltersIn):

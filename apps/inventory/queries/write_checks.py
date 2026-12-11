@@ -9,9 +9,11 @@ from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
 from live.operations import INTERNAL, get, operation
 
-from apps.inventory.queries.reads import PRODUCT_NOT_FOUND, find_category, find_product
-from apps.inventory.schemas.fields import _ProductLineRef
-from apps.inventory.schemas.product_categories import ProductCategoryIn
+from apps.inventory.queries.categories import category_of
+from apps.inventory.queries.reads import PRODUCT_NOT_FOUND, find_product
+from apps.inventory.schemas.categories import CategoryOut
+from apps.inventory.schemas.fields import CategoryRefIn, _ProductLineRef
+from apps.inventory.schemas.product_categories import CategoryLinkRefIn
 from apps.inventory.schemas.products import ProductOut, ProductsOut
 from apps.inventory.schemas.stock import ReceiveIn, ReceiveLineIn
 
@@ -67,15 +69,14 @@ def check_products(ctx: OperationContext, data: ReceiveIn) -> dict:
 
 
 @operation(
-    "inventory.product_category.check",
+    "inventory.category.check",
     kind="query",
     permission="inventory.view_product",
-    input=ProductCategoryIn,
-    output=ProductOut,
+    input=CategoryLinkRefIn,
+    output=CategoryOut,
     ai=INTERNAL,
 )
-def check_product_category(ctx: OperationContext, data: ProductCategoryIn) -> dict:
-    """The product a write puts in a category or takes out of it, once that category is there too."""
-    product = _product(ctx, data.product_id, data.product)
-    find_category(data.category_id, data.category)
-    return product
+def check_category(ctx: OperationContext, data: CategoryLinkRefIn) -> dict:
+    """The category a write puts a product in or takes it out of. Like the product's check it asks to see products, not
+    categories: whoever may put a product in a category hears which one without the categories' screen."""
+    return category_of(CategoryRefIn(id=data.category_id, category=data.category))

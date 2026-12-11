@@ -1460,7 +1460,7 @@ name that matches several, draws no card: before asking for the yes, Inventory l
 assistant says which one is not there (in a goods receipt, on which line) or asks which one it is.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:7a66b54910a8 -->
+<!-- from WORKBOOK.md sha256:0d2f8446bf19 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1471,9 +1471,9 @@ assistant says which one is not there (in a goods receipt, on which line) or ask
 | Which categories each active product has | view products | F08, F27 | `inventory.product_category.list` |
 | The categories, with how many active products each one has (sold-out ones included, what the till shows) | view categories | F06, F27 | `inventory.category.list` |
 | One category by its id or its name: what the assistant's card reads to name it (BASE-F97); it is not an assistant tool and has no API route | view categories | F06, F07, F08 | `inventory.category.get` |
-| The product a stock count or a write-off names, as the action will find it: what the assistant checks before its card; it is not an assistant tool and has no API route | view products | F14, F15 | `inventory.product.check` |
+| The product a stock count, a write-off or putting a product in a category or taking it out names, as the action will find it: what the assistant checks before its card and what the card says; it is not an assistant tool and has no API route | view products | F08, F14, F15 | `inventory.product.check` |
 | The products of each line of a goods receipt, all of them or none: what the assistant checks before its card; it is not an assistant tool and has no API route | view products | F13 | `inventory.product.bulk_check` |
-| The product and the category that putting a product in a category or taking it out names: what the assistant checks before its card; it is not an assistant tool and has no API route | view products | F08 | `inventory.product_category.check` |
+| The category a product is put in or taken out of, as the action will find it: what the assistant checks before its card and what the card says; it is not an assistant tool and has no API route | view products | F08 | `inventory.category.check` |
 | The ledger of movements: date, product, type, quantity, balance, reason, reference and who made it | view stock | F16 | `inventory.movement.list` |
 | The dashboard's figures: tracked products, in stock, sold out, in low stock, value at cost (empty for whoever does not see the costs) and number of active products | view products | F17, F28 | `inventory.stock.get_summary` |
 | The units of measure with their step | view products | F26 | `inventory.unit.list` |
