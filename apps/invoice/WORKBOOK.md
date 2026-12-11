@@ -1888,6 +1888,7 @@ entera.
 | Las facturas que deja la búsqueda y los filtros de la lista, en un Excel (una fila por factura y tipo de impuesto) | ver las de todos | F24 | `invoice.invoice.export` |
 | Los ingresos de un periodo: base, IVA y total, facturas y tiques, documentos y su media, pendiente de cobro, el acumulado por día y la comparación con el periodo anterior | ver las de todos | F44, F45, F46 | `invoice.invoice.revenue` |
 | El desglose de los ingresos de un periodo: los últimos 12 meses, la base por tipo de IVA y los cinco mejores clientes | ver las de todos | F45, F46 | `invoice.invoice.revenue_breakdown` |
+| Lo que debe cada cliente: la suma de sus facturas emitidas sin cobrar (menos lo que retiene y lo que restaron sus rectificativas) y lo vencido de ella, de todas sus facturas sea quien sea quien las emitió | ver | SALES_ORDER-F01 | `invoice.invoice.owed` |
 | El tique que abre su código (número, fecha y total) y, si ya la tiene, su factura completa con su QR de VeriFactu | la página pública | F04 | `invoice.public.ticket` |
 | La factura vigente de una venta | ver | F20 | `invoice.invoice.by_source` |
 | El documento imprimible (HTML A4) de una factura | ver | F18 | `invoice.invoice.document` |

@@ -1957,7 +1957,7 @@ not a person, reach all the ones their permission opens. The numbering (its gaps
 whole series'.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:11c27445eb28 -->
+<!-- from WORKBOOK.md sha256:a6037c4217c7 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1966,6 +1966,7 @@ whole series'.
 | The invoices the list's search and filters keep, in an Excel (a row per invoice and tax rate) | view everyone's | F24 | `invoice.invoice.export` |
 | The income of a period: base, VAT and total, invoices and tickets, documents and their average, still to collect, the running total by day and the change against the period before | view everyone's | F44, F45, F46 | `invoice.invoice.revenue` |
 | The breakdown of the income of a period: the last 12 months, the base by VAT rate and the five best customers | view everyone's | F45, F46 | `invoice.invoice.revenue_breakdown` |
+| What each customer owes: the sum of their issued unpaid invoices (less what they withhold and what their rectifying invoices took off) and the overdue part of it, of all their invoices whoever issued them | view | SALES_ORDER-F01 | `invoice.invoice.owed` |
 | The ticket its code opens (number, date and total) and, if it has one, its full invoice with its VeriFactu QR | the public page | F04 | `invoice.public.ticket` |
 | The current invoice of a sale | view | F20 | `invoice.invoice.by_source` |
 | The printable document (A4 HTML) of an invoice | view | F18 | `invoice.invoice.document` |

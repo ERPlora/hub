@@ -319,6 +319,7 @@ Escape y tocar fuera del panel (hub#1023).
 | INVENTORY-F36 | Mostrar u ocultar un producto en la página web | hecho |
 | INVENTORY-F37 | Ordenar las categorías del TPV | hecho |
 | INVENTORY-F38 | Traducir un producto o una categoría para la carta pública | no hecho — el nombre y la descripción se guardan en un solo idioma (hub#2312) |
+| INVENTORY-F39 | Bajar el stock al entregar un pedido de venta | hecho |
 | | **Importar y exportar** | |
 | INVENTORY-F09 | Importar productos desde un CSV o un Excel | hecho |
 | INVENTORY-F10 | Importar categorías desde un CSV o un Excel | hecho |
@@ -1030,7 +1031,7 @@ Si falla: «La cantidad no respeta el incremento permitido para esta unidad» en
 cantidad no respeta el incremento permitido para esta unidad: usa múltiplos de …» por el asistente o la
 API. La unidad de un producto
 con stock no se cambia. Un peso por caja de cero o con más de tres decimales sale debajo de su campo y no se guarda.
-Implicados: SALE-F10, INVENTORY-F09, BASE-F31, BASE-F35
+Implicados: SALE-F10, INVENTORY-F09, BASE-F31, BASE-F35, SALES_ORDER-F02, SALES_ORDER-F07
 
 ### INVENTORY-F27 Entregar el catálogo al TPV, a Cocina y a Menús
 Estado: hecho
@@ -1377,6 +1378,25 @@ dentro del panel con su motivo, y no se guarda nada. Quien solo puede ver produc
 tiene el formulario.
 Implicados: INVENTORY-F02, INVENTORY-F06, WEBSITE-F13, ONLINE_ORDER-F18
 
+### INVENTORY-F39 Bajar el stock al entregar un pedido de venta
+Estado: hecho
+Actor: sistema
+Pantalla: ninguna
+Pasos:
+1. Pedidos de venta entrega y factura un pedido (SALES_ORDER-F06). En Inventario no se hace nada a mano.
+2. Por cada línea, Inventario baja lo entregado: las cajas de un producto por unidades o los kilos reales de uno que se
+   vende al peso, en la unidad del producto.
+3. Se comprueba en **Movimientos**: una línea «Venta» por línea del pedido, con el número del pedido y el de su factura
+   como referencia, y el saldo que quedó.
+Entra: el pedido entregado, de Pedidos de venta: su número, el de su factura y cada línea con su producto y la cantidad
+entregada.
+Sale: el stock baja y queda el movimiento «Venta», como en una venta del TPV (INVENTORY-F21): sin control de stock no
+mueve nada, un servicio tampoco, y con «Permitir vender sin stock» apagado un artículo que no alcanza no baja. Inventario
+avisa de que el stock cambió y, si cruza el mínimo, del cruce (INVENTORY-F18).
+Si falla: el pedido ya está facturado. Si Inventario no puede aplicarlo en ese momento, se reintenta solo; el mismo
+pedido entregado dos veces baja una sola vez.
+Implicados: SALES_ORDER-F06, SALES_ORDER-F07
+
 ## Qué comparten los verticales
 
 El restaurante usa Inventario para la carta y la peluquería para los productos de venta, con las
@@ -1488,6 +1508,7 @@ datos de quien lo provocó.
 | Ventas: venta cobrada | Baja el stock de cada línea y de los componentes de los menús | F21, F22 | `sale.sale.completed` |
 | Ventas: venta anulada | Repone exactamente lo que esa venta bajó | F23 | `sale.sale.voided` |
 | Ventas: venta devuelta | Repone las unidades de las líneas que vuelven, una vez por devolución | F24 | `sale.sale.refunded` |
+| Pedidos de venta: pedido entregado | Baja el stock de lo que entregó, por las cajas o por los kilos reales | F39 | `sales_order.order.delivered` |
 
 ### Lo que necesita de otras apps
 
