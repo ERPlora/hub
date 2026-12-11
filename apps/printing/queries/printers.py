@@ -231,9 +231,9 @@ def get_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
     ai=INTERNAL,
 )
 def check_printer(ctx: OperationContext, params: PrinterNameIn) -> dict:
-    if params.printer is None:
+    if params.printer_id is None and params.printer is None:
         return {"id": None, "name": None}
-    found = find_printer(None, params.printer)
+    found = find_printer(params.printer_id, params.printer)
     return {"id": found.id, "name": found.name}
 
 

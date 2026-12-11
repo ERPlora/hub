@@ -9,7 +9,7 @@ from live.context import OperationContext
 from live.operations import get
 
 from apps.printing.models import PrintJob
-from apps.printing.tests.conftest import HUB_DB, RECEIPT, A, age, ctx_for, enqueue, printer
+from apps.printing.tests.conftest import HUB_DB, RECEIPT, A, age, ctx_for, enqueue, printer, run
 from base import assistant
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
@@ -100,6 +100,26 @@ def test_beside_its_id_the_words_are_neither_read_nor_shown(shop):
         said = shown(write, arguments, "en")
         words = "printer" if "printer_id" in arguments else "reference"
         assert ({name: said.get(name) for name in expected}, words in said) == (expected, False), write
+
+
+def test_beside_its_id_the_yes_holds_whatever_the_words_fit_meanwhile(shop):
+    """The words are not read beside the id, so they bind the yes to nothing: a newer job of that number, or the printer
+    they named renamed, before the yes, still lets it act on the record of the id."""
+    cases = [
+        (
+            "printing.job.retry",
+            {"job_id": str(shop["failed"].id), "reference": "T-000123"},
+            lambda: enqueue(source_ref="T-000123"),
+        ),
+        (
+            "printing.printer.test",
+            {"printer_id": str(shop["till"].id), "printer": "zza-cocina"},
+            lambda: run("printing.printer.update", {"printer": "ZZA-Cocina", "name": "ZZA-Cocina 2"}),
+        ),
+    ]
+    for write, arguments, meanwhile in cases:
+        done = yes_to_its_card(ctx_for(language="es"), write, arguments, meanwhile=meanwhile)
+        assert [row["outcome"] for row in done["executed"]] == ["ok"], write
 
 
 @pytest.mark.parametrize(("write", "arguments", "code"), NONE, ids=[w for w, _, _ in NONE])

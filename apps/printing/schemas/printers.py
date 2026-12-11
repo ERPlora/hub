@@ -183,6 +183,7 @@ class PrinterStatusOut(Schema):
 
 
 class PrinterNameIn(Closed):
+    printer_id: UUID | None = Field(None, description="The printer's id; the words beside it are not looked for.")
     printer: Name | None = Field(None, description=NAMED_PRINTER)
 
 
