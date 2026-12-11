@@ -345,7 +345,8 @@ def test_an_appointment_by_a_number_that_is_not_theirs_or_not_there_is_left_out_
 
 def test_every_write_that_takes_an_appointment_by_its_number_says_it_as_the_agenda_tells_it():
     """Any app's write whose datum names an appointment by its number when the id is not known (Appointments' own,
-    Online booking's) reads it by that number as the Agenda tells it, never shows the number as sent."""
+    Online booking's) reads it by that number as the Agenda tells it, never shows the number as sent: Appointments' own
+    with the read they check it with before their card (hub#3364), Online booking's with the Agenda's."""
     by_number = {}
     for name, op in sorted(registry.items()):
         props = op.input.model_json_schema().get("properties", {}) if op.kind == "command" else {}
@@ -354,8 +355,11 @@ def test_every_write_that_takes_an_appointment_by_its_number_says_it_as_the_agen
             if record.get("read") == "appointment.appointment.get":
                 by_number[f"{name}:{datum}"] = prop.get("refers")
     assert len(by_number) >= len(ON_AN_APPOINTMENT) + 5
-    mark = {"read": "appointment.appointment.get", "by": "number", "name": ["label"], "unless": ["id"]}
-    assert by_number == dict.fromkeys(by_number, mark)
+    mark = {"by": "number", "name": ["label"], "unless": ["id"]}
+    reads = {key: "appointment.appointment.find" if key.startswith("appointment.") else "appointment.appointment.get"
+             for key in by_number}
+    assert by_number == {key: {"read": read, **mark} for key, read in reads.items()}
+    assert set(reads.values()) == {"appointment.appointment.find", "appointment.appointment.get"}
 
 
 @HUB_DB

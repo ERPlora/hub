@@ -201,7 +201,7 @@ def _move(  # noqa: C901, PLR0913
         "hers and keep the notice.",
         "risk": "normal",
         "check": (
-            "appointment.appointment.get",
+            "appointment.appointment.find",
             "appointment.customer.asking",
             "appointment.staff.find",
             "appointment.service.find_all",
@@ -249,7 +249,7 @@ def reschedule(ctx: OperationContext, data: RescheduleIn) -> dict:
         "formula, in any state), the customer's phone (saved as +34…) or email on it, and, judged like a move, its "
         "time, length, professional or services.",
         "risk": "normal",
-        "check": ("appointment.appointment.get", "appointment.staff.find", "appointment.service.find_all"),
+        "check": ("appointment.appointment.find", "appointment.staff.find", "appointment.service.find_all"),
     },
 )
 def update_appointment(ctx: OperationContext, data: UpdateIn) -> dict:

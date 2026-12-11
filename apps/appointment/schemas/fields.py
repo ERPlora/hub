@@ -25,6 +25,8 @@ AN_APPOINTMENT = names("appointment.appointment.get", name=("label",))
 #: An appointment sent by its number when its id is not known: the card says it as by its id, and leaves it to the id
 #: when both come.
 BY_ITS_NUMBER = {"name_of": "id", **names("appointment.appointment.get", by="number", name=("label",), unless=("id",))}
+#: The same, on the writes of Appointments: read as they find it, and as they check it before their card.
+NUMBER_SAID = {"name_of": "id", **names("appointment.appointment.find", by="number", name=("label",), unless=("id",))}
 A_SERIES = names("appointment.recurring.get", name=("label",))
 A_BLOCK = names("appointment.blocked_time.get", name=("label",))
 A_CUSTOMER = names("customer.customer.detail")

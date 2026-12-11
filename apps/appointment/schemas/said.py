@@ -32,6 +32,13 @@ class FoundOut(Schema):
     name: str = Field(description="Its name; empty when nothing was said.")
 
 
+class AppointmentFoundOut(Schema):
+    id: UUID = Field(description="The appointment's id.")
+    label: str = Field(
+        description="How a card names it, in the caller's language: its customer, day, hour and professional."
+    )
+
+
 class ServicesFoundOut(Schema):
     ids: list[UUID] = Field(description="The services' ids, in the order they were said.")
     names: list[str] = Field(description="Their names, in that order.")

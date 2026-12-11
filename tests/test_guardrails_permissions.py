@@ -55,6 +55,29 @@ CHECKED_INSIDE = "checked inside"
 #: Every operation of the Hub without a permission, with its reason: ``name → (kind, why)``. Closed on purpose: a new
 #: one is either given its permission or added here with a reason a reviewer can weigh.
 OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
+    "appointment.appointment.find": (
+        CHECKED_INSIDE,
+        "appointment.change_own_appointment or appointment.delete_appointment, what the writes on one appointment it "
+        "checks before the assistant's card ask for (APPOINTMENT-F03 to F05, F07 to F09, F11, F17, F22); no route and no "
+        "assistant tool.",
+    ),
+    "appointment.service.find": (
+        CHECKED_INSIDE,
+        "appointment.add_own_appointment or appointment.change_own_appointment, what booking and changing "
+        "appointments ask for: the assistant's card names each service of theirs by it (APPOINTMENT-F01, F04, F12, F14, "
+        "F21); no route and no assistant tool.",
+    ),
+    "appointment.service.find_all": (
+        CHECKED_INSIDE,
+        "appointment.add_own_appointment or appointment.change_own_appointment, what the bookings and changes it checks "
+        "before the assistant's card ask for (APPOINTMENT-F01, F04, F12, F14, F21); no route and no assistant tool.",
+    ),
+    "appointment.staff.find": (
+        CHECKED_INSIDE,
+        "appointment.add_own_appointment, appointment.change_own_appointment or appointment.manage_schedule, what the "
+        "bookings, changes and blocked periods it checks before the assistant's card ask for (APPOINTMENT-F01, F04, F12, "
+        "F14, F16, F21); no route and no assistant tool.",
+    ),
     "base.access.door": (
         DEVICE_DOOR,
         "The PIN pad of a trusted shared device, before anyone signs in: names and initials of who may "

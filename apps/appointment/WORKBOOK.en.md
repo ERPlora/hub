@@ -1001,7 +1001,7 @@ in the automation's history (WHATSAPP_INBOX-F39), never in the Agenda.
 Involved: APPOINTMENT-F03, APPOINTMENT-F06, WHATSAPP_INBOX-F23, WHATSAPP_INBOX-F38, WHATSAPP_INBOX-F39, FLOW-F33
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:f0d8a8fc62b3 -->
+<!-- from WORKBOOK.md sha256:011ff419d66e -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of
 whoever is speaking) and the API, with the same rules and the same permissions. An appointment is named by
@@ -1010,15 +1010,17 @@ email, only by whoever sees the customers' contact details); a service and a pro
 name; a time, as the business's wall-clock date and time ("2026-10-15 10:00"). If a name matches several, it says
 which ones and asks to choose.
 
-Through the assistant, an appointment said by its number and a professional or a service said in words are looked
-up as the action will look them up, and the card shows what it finds, in full: "Professional: Bea Ruiz" when "Bea"
-was said, "Haircut" when "cut" was said, and the appointment by its customer, its day, its time and its
-professional. If what was said matches several or none, no card comes up: the assistant hears which ones match, or
-that it does not exist, and asks which one. The "yes" holds only for what the card showed: if before confirming
-another one matches what was said better, nothing is touched and the new card comes up.
+Through the assistant, an appointment said by its number and a professional, a service or a customer said in words are
+looked up as the action will look them up, and the card shows what it finds, in full: "Professional: Bea Ruiz" when
+"Bea" was said, "Haircut" when "cut" was said, "Customer: Lucía Pérez" when "Lucía" was said, and the appointment by
+its customer, its day, its time and its professional. When an appointment is cancelled or moved, the customer said only
+counts if she asks herself; if the team cancels it, the card does not name her. If what was said matches several or
+none, no card comes up: the assistant hears which ones match, or that it does not exist, and asks which one. The "yes"
+holds only for what the card showed: if before confirming another one matches what was said better, nothing is touched
+and the new card comes up. That lookup asks for the same permission as the action, never the one to see the agenda.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:dec62953e284 -->
+<!-- from WORKBOOK.md sha256:54104e4d65ac -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1036,9 +1038,12 @@ another one matches what was said better, nothing is touched and the new card co
 | The series, with search and filters | see appointments | F12–F15 | `appointment.recurring.list` |
 | A series with what a change from a date reaches | see appointments | F14 | `appointment.recurring.get` |
 | The settings | see appointments | F19 | `appointment.settings.get` |
-| The professional said when booking, moving an appointment, in a series or in a block: what the assistant's card reads to name them and what it checks before showing it; it is not a tool of the assistant and has no route in the API | see appointments | F01, F04, F12, F14, F16, F21 | `appointment.staff.find` |
-| A service said of an appointment or of a series: what the card reads to name it, likewise | see appointments | F01, F04, F12, F14, F21 | `appointment.service.find` |
-| The services said of an appointment or of a series: what it checks before showing the card, likewise | see appointments | F01, F04, F12, F14, F21 | `appointment.service.find_all` |
+| The appointment said by its number when changing, charging or deleting it: what the assistant's card reads to name it and what it checks before showing it; it is not a tool of the assistant and has no route in the API | change appointments or delete appointments | F03–F05, F07–F09, F11, F17, F22 | `appointment.appointment.find` |
+| The professional said when booking, moving an appointment, in a series or in a block, likewise | book, change appointments or manage blocks | F01, F04, F12, F14, F16, F21 | `appointment.staff.find` |
+| A service said of an appointment or of a series: what the card reads to name it, likewise | book or change appointments | F01, F04, F12, F14, F21 | `appointment.service.find` |
+| The services said of an appointment or of a series: what it checks before showing the card, likewise | book or change appointments | F01, F04, F12, F14, F21 | `appointment.service.find_all` |
+| The customer said when booking an appointment, several or a series, likewise | book | F01, F12, F21 | `appointment.customer.find` |
+| The customer who asks herself to cancel or move her appointment, likewise (none if the team does it) | change appointments | F06 | `appointment.customer.asking` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:2b2e0d697119 -->
