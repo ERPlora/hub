@@ -1,10 +1,11 @@
-// Printing → Printers in Chrome (PRINTING-F01, F02, F03, F04, F05, F19, F23, F25; apps/printing/WORKBOOK.md): the owner
+// Printing → Printers in Chrome (PRINTING-F01, F02, F03, F04, F05, F19, F23, F25, F27; apps/printing/WORKBOOK.md): the owner
 // adds a network printer through its window, sends it a test page (it waits in the queue, and the summary says
 // so and names the printer each role prints on), the device fails it (the printer shows «With errors» and its
 // last error), the owner changes its role and deactivates it; «Search printers» says a browser cannot look,
 // and inside the app (its bridge answered by the test: no network scan here) opens «New printer» filled in with
 // what the device found, and from it sets up a network printer at its factory address, which comes back at a new one and
-// opens «New printer» filled in; the employee sees the printers and tests, without adding or editing. The owner tests the
+// opens «New printer» filled in, and gives a WiFi printer the business's WiFi, which the window tells step by step
+// before «New printer» opens filled in; the employee sees the printers and tests, without adding or editing. The owner tests the
 // cash drawer from the printer's row, and from its window's folded «Advanced» prints the lettered test and picks the
 // line that shows € right. Screenshots of every flow in the three viewports. The printers and jobs made here are
 // deleted after it.
@@ -33,6 +34,9 @@ const FOUND = `e2e Found ${RUN}`;
 const FOUND_ADDRESS = '192.168.77.21';
 const SET_UP = `e2e Iggual ${RUN}`;
 const SET_UP_ADDRESS = '192.168.77.174';
+const ON_WIFI = `e2e Iggual WiFi ${RUN}`;
+const ON_WIFI_ADDRESS = '192.168.77.175';
+const WIFI_PASSWORD = `e2e key ${RUN}`;
 /** The device the API plays (PRINTING-F18): the owner's first claim from it sets it up. */
 const DEVICE = `e2e printers device ${RUN}`;
 
@@ -44,6 +48,9 @@ interface Printer {
   target: string;
   last_error: string;
 }
+
+/** The app answered by the WiFi set-up test: what it was asked, and the step and the end the test gives it. */
+type WithWifiApp = { e2eWifiApp: { asked: unknown[]; step: (step: string) => void; done: () => void } };
 
 interface Usage {
   usage: string;
@@ -274,6 +281,90 @@ test('PRINTING-F25: inside the app a new network printer is switched to automati
   await form.locator('[data-testid=printing-printer-submit]').click();
   await expect(form).toBeHidden();
   await expect.poll(async () => (await byName(context, SET_UP))?.target).toBe(`network:${SET_UP_ADDRESS}:9100`);
+});
+
+test('PRINTING-F27: inside the app a WiFi printer out of the box takes the business’s WiFi and opens «New printer» filled in', async ({ page, context }) => {
+  // The app's WiFi set-up (ERPlora/app `discovery::setup`), answered here: the first try does not reach the
+  // printer; the second tells its steps on the channel when the test says so, and finds the printer on the
+  // business's WiFi. What the app was asked is kept on the window to check the password went there.
+  await context.addInitScript((address) => {
+    class Channel {
+      onmessage: (message: unknown) => void = () => {};
+    }
+    const answers: Record<string, unknown> = {
+      erplora_discover_printers: { status: 'scanned', printers: [] },
+      erplora_printer_setup_brands: [
+        { id: 'iggual', name: 'Iggual' },
+        { id: 'iggual_wifi', name: 'Iggual WiFi' },
+      ],
+      erplora_find_printers_to_set_up: [],
+      erplora_current_wifi: { ssid: 'e2e Bar WiFi' },
+    };
+    const app: { asked: unknown[]; step: (step: string) => void; done: () => void } = { asked: [], step: () => {}, done: () => {} };
+    const setUpWifi = (args: { onStep: Channel }) => {
+      if (app.asked.push({ ...args, onStep: undefined }) === 1) return Promise.reject('printer_network_unavailable');
+      app.step = (step) => args.onStep.onmessage(step);
+      app.step('connecting');
+      const printer = { id: `network:${address}:9100`, name: `Iggual WiFi (${address})`, type: 'network', paper_width: 80 };
+      return new Promise((resolve) => (app.done = () => resolve(printer)));
+    };
+    const invoke = (command: string, args: { onStep: Channel }) => {
+      if (command === 'erplora_set_up_wifi_printer') return setUpWifi(args);
+      return command in answers ? Promise.resolve(answers[command]) : Promise.reject('unknown_command');
+    };
+    Object.assign(window, { __TAURI__: { core: { invoke, Channel } }, e2eWifiApp: app });
+  }, ON_WIFI_ADDRESS);
+  const sent: string[] = [];
+  page.on('request', (request) => sent.push(`${request.url()} ${request.postData() ?? ''}`));
+
+  await login(page, A, '/printing/printers');
+  await printersReady(page);
+  await shown(page).locator('[data-testid=printing-printers-discover]').click();
+  await dialog(page, 'printing-discover').locator('[data-testid=printing-discover-set-up]').click();
+  const setup = dialog(page, 'printing-setup');
+  await pick(page, setup.locator('[data-testid=printing-setup-brand]'), 'Iggual WiFi');
+  await expect(setup.locator('[data-testid=printing-setup-ssid] input')).toHaveValue('e2e Bar WiFi');
+  await expect(setup.locator('[data-testid=printing-setup-row]')).toHaveCount(0);
+  await expect(setup.locator('[data-testid=printing-setup-submit]')).toBeDisabled();
+  await fill(setup, 'printing-setup-password', WIFI_PASSWORD);
+  await fleetShots(page, 'APP-PRINTING-F27-form', async () => {
+    await expect(setup.locator('[data-testid=printing-setup-submit]')).toBeEnabled();
+  });
+
+  await setup.locator('[data-testid=printing-setup-submit]').click();
+  const unavailable = setup.locator('[data-testid=printing-setup-network-unavailable]');
+  await expect(unavailable).toContainText(/The tablet could not connect to the printer|La tableta no se ha podido conectar a la impresora/);
+  await expect(unavailable.locator('ol > li')).toHaveCount(5);
+  await expect(unavailable).toContainText('FEED');
+  await fleetShots(page, 'APP-PRINTING-F27-unreachable', async () => {
+    await expect(setup.locator('[data-testid=printing-setup-submit]')).toBeEnabled();
+  });
+
+  await setup.locator('[data-testid=printing-setup-submit]').click();
+  const working = setup.locator('[data-testid=printing-setup-working]');
+  await expect(working).toHaveText(/Connecting to the printer|Conectando con la impresora/);
+  await fleetShots(page, 'APP-PRINTING-F27-connecting', async () => {
+    await expect(working).toBeVisible();
+  });
+  await page.evaluate(() => (window as unknown as WithWifiApp).e2eWifiApp.step('searching'));
+  await expect(working).toHaveText(/Waiting for the printer on the business's WiFi|Esperando a la impresora en la WiFi del negocio/);
+  expect(await page.evaluate(() => (window as unknown as WithWifiApp).e2eWifiApp.asked)).toEqual([
+    { brand: 'iggual_wifi', ssid: 'e2e Bar WiFi', password: WIFI_PASSWORD },
+    { brand: 'iggual_wifi', ssid: 'e2e Bar WiFi', password: WIFI_PASSWORD },
+  ]);
+  await page.evaluate(() => (window as unknown as WithWifiApp).e2eWifiApp.done());
+
+  await expect(toastSaying(page, new RegExp(`(Printer ready at|Impresora lista en) ${ON_WIFI_ADDRESS}`))).toBeVisible();
+  const form = dialog(page, 'printing-printer');
+  await expect(form.locator('[data-testid=printing-printer-name] input')).toHaveValue(`Iggual WiFi (${ON_WIFI_ADDRESS})`);
+  await expect(form.locator('[data-testid=printing-printer-address] input')).toHaveValue(ON_WIFI_ADDRESS);
+  await fill(form, 'printing-printer-name', ON_WIFI);
+  await form.locator('[data-testid=printing-printer-submit]').click();
+  await expect(form).toBeHidden();
+  await expect.poll(async () => (await byName(context, ON_WIFI))?.target).toBe(`network:${ON_WIFI_ADDRESS}:9100`);
+  // The password only went to the app: never to the server, nor kept in the browser.
+  expect(sent.join('\n')).not.toContain(WIFI_PASSWORD);
+  expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]))).not.toContain(WIFI_PASSWORD);
 });
 
 test('PRINTING-F03: the employee does not open the printers: «No access» by their address, with no add', async ({ page }) => {
