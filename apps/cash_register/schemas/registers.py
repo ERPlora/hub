@@ -7,6 +7,7 @@ from pydantic import model_validator
 
 from apps.cash_register.schemas.fields import (
     A_DRAWER,
+    A_DRAWER_SAID,
     DRAWER,
     NOTHING_TO_CHANGE,
     SAY_WHICH_DRAWER,
@@ -45,7 +46,7 @@ class RegisterGetIn(Closed):
 class RegisterUpdateIn(Closed):
     register_id: UUID | None = Field(None, description="The drawer's id.", json_schema_extra=A_DRAWER)
     register_name: Name | None = Field(
-        None, title=DRAWER, description="Its name, when the id is not known.", json_schema_extra={"name_of": "register_id"}
+        None, title=DRAWER, description="Its name, when the id is not known.", json_schema_extra={"name_of": "register_id", **A_DRAWER_SAID}
     )
     name: Name | None = Field(None, description="Its new name.")
     is_active: bool | None = Field(
