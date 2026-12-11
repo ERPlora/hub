@@ -3005,6 +3005,7 @@
       "total_spent": "Total spent",
       "track_stock": "Track stock",
       "tracks_stock": "Tracks stock",
+      "box_weight": "Approximate weight per box",
       "transferred_from_id": "Transferred from",
       "transmission_id": "Transmission",
       "transmitted_at": "Transmitted at",
