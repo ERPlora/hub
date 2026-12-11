@@ -125,6 +125,15 @@ for (const language of ['es', 'en'] as const) {
     await seenAtEachSize(page, literally(label), 'FIX-HUB-2654-CARD-RECORD-NAMES', `booking-${language}`);
     await expect(answers(page).last()).toContainText(NOT_DONE[language]);
 
+    // «Confirma la reserva de lucía del lunes»: named by the customer's words, the card says the booking the write will
+    // find, as the diary says it, never the words said (hub#3364), in every size.
+    const herWords = 'tarjeta reserva lucía';
+    const byCustomer = await datumOf(page, 'online_booking__booking__confirm', { customer: herWords, date: DAY }, 'customer');
+    expect(byCustomer.value).toBe(label);
+    await expect(card(page)).not.toContainText(herWords);
+    await seenAtEachSize(page, literally(label), 'FIX-HUB-3364-BOOKING-SAID', `customer-${language}`);
+    await expect(answers(page).last()).toContainText(NOT_DONE[language]);
+
     // A booking of the page: each service and the professional by their names, under the words of the booking page.
     const booked = await fieldsOf(page, 'online_booking__public__book', {
       service_ids: [service.id],

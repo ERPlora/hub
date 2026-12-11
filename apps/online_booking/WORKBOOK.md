@@ -435,7 +435,11 @@ API, con las mismas reglas y permisos. Una reserva se nombra por su id, su núme
 una persona**: la clienta (nombre, teléfono o email; el teléfono y el email, solo quien ve el contacto de los
 clientes) y el día («la de Ana de mañana»); sin día, su próxima
 reserva online. Si vale para varias, se dicen cuáles y se pide el número. Por voz, las de la página se piden
-como «la reserva de internet de Olga» o «lo que tengo en la bandeja».
+como «la reserva de internet de Olga» o «lo que tengo en la bandeja». Dicha con palabras, la tarjeta del asistente
+enseña la reserva que encuentra, como la nombra la agenda («Lucía Pérez · martes, 5 de marzo de 2030 · 10:00 · Ana
+López»), nunca las palabras dichas; si lo dicho vale para varias o para ninguna, no sale tarjeta y el asistente pregunta
+cuál. El «sí» vale solo para la reserva que enseñó la tarjeta: si antes de confirmar las palabras pasan a nombrar otra,
+no se toca ninguna y sale la tarjeta nueva.
 
 ### Lo que ofrece: consultas
 
@@ -443,6 +447,7 @@ como «la reserva de internet de Olga» o «lo que tengo en la bandeja».
 |---|---|---|---|
 | Las reservas online, con búsqueda, filtros y orden, en páginas (hasta 100) | ver reservas | F08 | `online_booking.booking.list` |
 | Una reserva (el teléfono y el email de la clienta, solo a quien ve el contacto de los clientes) | ver reservas | F08 | `online_booking.booking.get` |
+| La reserva que se confirma, se completa, se marca no presentada, se cancela o se borra, dicha por su número o por la clienta y el día: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla (no es herramienta del asistente) | confirmar, cambiar o borrar reservas | F02–F06 | `online_booking.booking.find` |
 | La configuración de la página y las reglas de reserva | ver reservas | F07 | `online_booking.settings.get` |
 | Página, servicios, horas libres y reserva por enlace (públicas) | `online_booking.public` | F01, F10 | `online_booking.public.page`, `.services`, `.slots`, `.booking` |
 
@@ -558,11 +563,21 @@ del equipo con su sesión abierta.
   por su id con las marcas `refers` de Citas (`AN_APPOINTMENT`, `A_SERVICE`, `A_MEMBER` de
   `apps/appointment/schemas/fields.py`), leídas como quien pregunta: la reserva (el `id` de `BookingRefIn`, en
   confirmar, completar, no presentada, cancelar y borrar) por su `label` con `appointment.appointment.get`,
-  titulada «Reserva» como la lista, también cuando el modelo la nombra por su número (`number`, con
-  `BY_ITS_NUMBER` de Citas, que no la repite si llega con el id); cada servicio de `service_ids` por su nombre con `service.service.get`, y
+  titulada «Reserva» como la lista; cada servicio de `service_ids` por su nombre con `service.service.get`, y
   el profesional (`staff_id`) por su nombre completo con `staff.member.detail`, en `public.book`. Sin el
   permiso de ver la agenda, o con la reserva borrada o de otro negocio, la tarjeta la deja fuera. Ninguna
   escritura lleva listas cerradas.
+- **La reserva dicha con palabras, como la encontrará la escritura** (hub#3364, BASE-F97): el número (`number`) y la
+  clienta (`customer`, con su día `date`) de `BookingRefIn` llevan la marca que los lee con
+  `online_booking.booking.find` (`queries/said.py`, sin herramienta ni ruta), que busca con `find_booking`, la misma
+  función de las cinco escrituras, y nombra la reserva con la etiqueta de la agenda (`appointment_label` de Citas). Las
+  cinco escrituras la declaran como `check`: unas palabras que valen para varias reservas o para ninguna vuelven al
+  modelo (`online_booking.booking_ambiguous`, `online_booking.booking_not_found`) sin tarjeta, y la huella de la tarjeta
+  lleva el id encontrado. La lectura pide uno de los permisos de las escrituras que comprueba (confirmar, cambiar o
+  borrar reservas) y no el de ver la bandeja, comprobado dentro (`OPEN_OPERATIONS` de
+  `tests/test_guardrails_permissions.py`); quien solo ve su agenda en Citas no encuentra la de otro profesional. Junto
+  al id no se leen ni se enseñan las palabras, ni la clienta junto al número, porque la escritura toma la reserva por
+  ellos (`unless`). Pruebas: `tests/test_said.py` y `tests/test_assistant_said_records.py`.
 
 ### Contrato con la página pública (para `base`)
 

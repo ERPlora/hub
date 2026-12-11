@@ -93,8 +93,9 @@ def test_the_card_names_each_booking_rule_as_the_settings_screen(rule):
 
 def test_the_card_names_a_booking_by_its_customer_as_the_bookings_list():
     """Its day (``date``) the card's screen names itself, as every app's. Its number is no column of the card: it is
-    read as the diary says the booking (``test_assistant_card_records``), and with nobody at hand it says nothing."""
-    arguments = {"number": "APT-20300305-0001", "customer": "Ana"}
+    read as the diary says the booking (``test_assistant_card_records``), and with nobody at hand it says nothing; beside
+    it the customer is not shown, since the write takes the booking by the number (``test_assistant_said_records``)."""
+    arguments = {"customer": "Ana"}
     columns = [SCREENS["bookings"]["columns"]["customer"]]
     columns_en = [SCREENS_EN["bookings"]["columns"]["customer"]]
     for name in BY_BOOKING:
