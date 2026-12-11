@@ -261,7 +261,7 @@ Pasos:
    cambia dentro del país, la Región (por ejemplo ES-CN, que tiene que ser de ese país); vacía vale para
    todo el país.
 3. Escribe parte del nombre de la Categoría, elígela de la lista y escribe el %, entre 0 y 100 (hasta
-   dos decimales).
+   dos decimales, con coma o con punto: «5,2» es el 5,2 %).
 4. Elige el Tipo («IVA» de entrada; «IGIC (Canarias)», «IPSI (Ceuta/Melilla)»…) y, si quieres, Vigente
    desde y Vigente hasta (vacío = desde siempre / para siempre). Por el asistente o la API, una regla sin
    Tipo lleva el de su territorio: IGIC en ES-CN, IPSI en ES-CE y ES-ML, IVA en el resto.
