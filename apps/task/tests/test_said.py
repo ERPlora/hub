@@ -58,15 +58,17 @@ def test_a_title_two_tasks_fit_asks_which_one_and_one_none_has_is_not_found(read
     assert (several.value.code, none.value.message) == ("task.ambiguous_task", "That task does not exist in this business.")
 
 
-def test_the_task_a_comment_goes_on_is_one_its_writer_sees(make_user):
-    """An employee comments only on the tasks they see (theirs): another person's is not there for them."""
+@pytest.mark.parametrize(("read", "by_id", "said"), TASK_READS)
+def test_a_task_is_one_its_writer_sees(make_user, read, by_id, said):
+    """An employee comments on, or hangs a subtask from, only the tasks they see (theirs): another person's is not there
+    for them, as for the write."""
     bea = make_user("bea", role="hub_employee", first_name="Bea", last_name="Ruiz")
     mine = make_task("Llamar al proveedor", assigned_to=make_member("Bea", "Ruiz", user=bea.person))
     make_task("Llamar al gestor", assigned_to=make_member("Ana", "López"))
     employee = ctx_for("hub_employee", actor=bea)
-    assert found("task.comment.task", {"task": "llamar"}, employee) == (mine.id, "Llamar al proveedor")
+    assert found(read, {said: "llamar"}, employee) == (mine.id, "Llamar al proveedor")
     with pytest.raises(NotFound):
-        run("task.comment.task", {"task": "gestor"}, employee)
+        run(read, {said: "gestor"}, employee)
 
 
 def test_the_task_a_comment_goes_on_has_to_be_said():
