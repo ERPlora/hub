@@ -104,8 +104,8 @@ def _keep(session, reference: str, attempt: dict) -> None:
     """Keep ``attempt`` in ``session`` under ``reference``, and let go of the ones past their ten minutes."""
     now = time.time()
     attempts = session.get(ATTEMPTS) or {}
-    kept = {key: kept for key, kept in attempts.items() if now - kept["at"] < microsoft_return.STATE_MAX_AGE}
-    session[ATTEMPTS] = {**kept, reference: {**attempt, "at": now}}
+    live = {key: started for key, started in attempts.items() if now - started["at"] < microsoft_return.STATE_MAX_AGE}
+    session[ATTEMPTS] = {**live, reference: {**attempt, "at": now}}
 
 
 @operation(

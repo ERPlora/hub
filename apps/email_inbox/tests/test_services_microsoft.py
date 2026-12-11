@@ -96,6 +96,21 @@ def test_signing_in_gives_microsofts_page_and_keeps_the_attempt_in_this_browser(
     assert Account.objects.count() == 0
 
 
+def test_a_browser_keeps_its_attempts_ten_minutes(fake_microsoft, owner, monkeypatch):
+    ctx = browser(owner)
+    started = signing_in.time.time()
+    monkeypatch.setattr(signing_in.time, "time", lambda: started - 601)
+    sign_in(ctx)
+    monkeypatch.setattr(signing_in.time, "time", lambda: started - 590)
+    sign_in(ctx, address="info@salon.example")
+    monkeypatch.setattr(signing_in.time, "time", lambda: started)
+
+    sign_in(ctx, address="pedidos@salon.example")
+
+    kept = ctx.request.session[signing_in.ATTEMPTS].values()
+    assert sorted(attempt["address"] for attempt in kept) == ["info@salon.example", "pedidos@salon.example"]
+
+
 def test_a_personal_account_signs_in_for_its_own_address_without_shared_mailboxes(fake_microsoft, owner):
     query = asked(sign_in(browser(owner), address="ana@outlook.com"))
 
