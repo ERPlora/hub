@@ -1010,51 +1010,47 @@ Involved: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10, 
 SALE-F21, SALE-F29
 
 ### PRINTING-F27 Set up a WiFi printer straight out of the box
-<!-- from WORKBOOK.md sha256:d1edb8939f4c -->
-Status: not done — the ERPlora app for Android has yet to offer the printer the network it looks for from the
-factory, give it the business's WiFi and find it on it afterwards; and the "Set up my network printer" window has yet
-to carry the "Iggual WiFi" brand with its form (ERPlora/app#123)
+<!-- from WORKBOOK.md sha256:08717b25d812 -->
+Status: not done — the ERPlora app for Android has yet to join for a moment the network the printer gives out, give
+it the business's WiFi, restart it and find it on that WiFi afterwards; and the "Set up my network printer" window has
+yet to carry the "Iggual WiFi" brand with its form. How the factory reset is confirmed in the menu the printer prints
+is also still to be written down, which is why the notice points to that paper (ERPlora/app#123)
 Actor: administrator, manager
 Screen: Printers ("Search printers" and "Set up my network printer" windows; only inside the ERPlora app for
-Android)
+Android 10 or later)
 Steps:
-1. Switch on the new printer near the tablet. It leaves the factory without the business's WiFi, looking for a
-   network with a fixed name that the shop does not have, and that is why "Search printers" does not see it.
+1. Switch on the new printer near the tablet. From the factory it gives out its own WiFi network, "Printer", and does
+   not know the business's, and that is why "Search printers" does not see it.
 2. In **Printing → Printers**, tap "Search printers" and, in the window, "Set up my network printer".
 3. Choose "Iggual WiFi" in "Brand". The option only shows if the installed app can set it up.
 4. "WiFi network" comes already filled in with the network the tablet is connected to. Type its password in "WiFi
    password" and tap "Set up". The password only travels to the printer: it is not kept in the Hub or in any log.
-5. The tablet offers the printer the network it looks for from the factory, and meanwhile the window says "Waiting
-   for the printer to connect to the tablet…":
-   - with Android 16 or later, the app creates that network by itself; the first time, Android asks for a permission;
-   - with an earlier Android, the app shows "Turn on the tablet's hotspot with this name and password. The app
-     carries on by itself as soon as the printer connects.", with the "Name" and the "Password" of that network, and
-     "Open settings", which opens the tablet's hotspot setting. On coming back there is nothing to tap: the app
-     carries on by itself as soon as the printer connects.
-6. As soon as the printer connects, the app gives it the business's WiFi with the address on automatic ("Sending the
-   WiFi to the printer…") and asks "Turn the printer off and on: it does not switch network until it restarts."; with
-   an earlier Android it adds "You can turn off the tablet's hotspot now.". With Android 16 or later, the app closes
-   the network it had created by itself. Then it waits for the printer: "Waiting for the printer on the business's
-   WiFi…".
+5. Android asks whether the tablet may connect to the printer's network: accept it. The window says "Connecting to
+   the printer…".
+6. The tablet joins the printer's network for a moment, gives it the business's WiFi with the address on automatic
+   ("Sending the WiFi to the printer…"), restarts it and goes back to its own network by itself. Then it waits for the
+   printer: "Waiting for the printer on the business's WiFi…". There is no need to touch the printer.
 7. The printer shows up on the business's WiFi and "New printer" opens with its name ("Iggual WiFi
    (192.168.100.175)"), its address and port 9100 already filled in, and "Printer ready at 192.168.100.175: give it
    its role and save it." shows. Choose its "Role" and tap "Save", as when adding a printer by its address.
-8. While the app waits, the window does not close by itself; "Cancel" stops it and, if the app had created the
-   network, closes it.
+8. While the app waits, the window does not close by itself; "Cancel" stops it and, if the tablet was still on the
+   printer's network, it goes back to its own.
 In: the brand, the tablet's WiFi and the password you type, which only passes on its way to the printer.
 Out: the printer on the business's WiFi, with the address the router gives it, and added to the business as in
-PRINTING-F03. The WiFi password is not kept in the Hub.
-If it fails: if the printer does not connect to the tablet's network, "The printer did not connect to the tablet." and
-"If it is not new, reset it to factory settings: hold FEED down while you switch it on, for about 20 seconds, until
-it beeps. Then tap “Set up” again.". If it connects but the app cannot give it the WiFi, "This device could not talk
-to the printer.". If it then does not show up on the business's WiFi, "The printer did not show up on the business's
-WiFi." and "Check the password and that the network is not WPA3 only, and tap “Set up” again.". If the app cannot
-create the network, "This device could not create the network the printer looks for." and "If Android asked you for
-a permission, give it in the device's settings and tap “Set up” again.". Without permission for the local network,
-with the app not linked to the business or if the search fails, the same notices as in "Search printers".
+PRINTING-F03; the tablet, back on its WiFi. The WiFi password is not kept in the Hub.
+If it fails: if the tablet does not reach the printer's network, because it does not see it or because Android's
+question was not accepted, "The tablet could not connect to the printer." and "Tap “Set up” again and accept the
+connection Android asks for. If the printer is not new or is not as it left the factory, reset it to factory
+settings: hold FEED down while you switch it on until it prints its menu, choose “Factory reset” with short presses
+and confirm it as the paper says.". If the tablet reaches its network but cannot give it the WiFi or restart it,
+"This device could not talk to the printer.". If the printer then does not show up on the business's WiFi, "The
+printer did not show up on the business's WiFi." and "Check the password and that the network is not WPA3 only, and
+tap “Set up” again. The printer may no longer give out its own network: if the tablet does not find it, reset it to
+factory settings.". Without permission for the local network, with the app not linked to the business or if the
+search fails, the same notices as in "Search printers".
 If the business already had a printer at its new address: "The printer is ready: the business already had it at
 192.168.100.175.", without opening "New printer". In a browser "Set up my network printer" does not show; with an app
-that cannot set up this brand, "Iggual WiFi" does not show in "Brand".
+that cannot set up this brand, or on an Android earlier than 10, "Iggual WiFi" does not show in "Brand".
 Involved: PRINTING-F03, PRINTING-F25, HUB_APP-F36 (ERPlora/app)
 
 ## Services: what goes in and what comes out
