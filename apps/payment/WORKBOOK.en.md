@@ -227,14 +227,18 @@ payment.") and nothing is saved.
 Involved: FLOW-F11, FLOW-F21
 
 ### PAYMENT-F03 Approve a payment
-<!-- from WORKBOOK.md sha256:83714b991020 -->
+<!-- from WORKBOOK.md sha256:72442ea65245 -->
 Status: done
 Actor: manager, administrator, owner, assistant
 Screen: Payments
 Steps:
 1. In the row of a payment in **Draft**, tap **Approve**.
 2. The row moves to **Approved**.
-In: the payment (through the assistant, by its reference).
+In: the payment (through the assistant, by its reference). Through the assistant, the card says the whole reference of
+the payment it finds, searched as the action searches it ("PAY-20261014-0002" when "pay-20261014-0002" was said); a
+reference that is no payment's, or only a piece of one ("0002"), draws no card: the assistant hears it and asks which
+one. The "yes" holds only for the payment the card showed. Whoever approves payments without being able to see them gets
+the card too.
 Out: the status, who approved it and when (the row shows it: "Approved by …"); the notice
 `payment.payment.approved`.
 If it fails: whoever only records payments (without the approve permission) does not see the action and
@@ -243,14 +247,15 @@ why ("Only a draft payment can be approved; this one is Approved."), above the t
 Involved: FLOW-F21
 
 ### PAYMENT-F04 Mark a payment as sent and as completed
-<!-- from WORKBOOK.md sha256:358ca239f900 -->
+<!-- from WORKBOOK.md sha256:ea1dd0598f91 -->
 Status: done
 Actor: manager, administrator, owner, assistant
 Screen: Payments
 Steps:
 1. In the row of an **Approved** payment, tap **Mark as sent**: it moves to **Sent**.
 2. When the bank or the supplier has received it, tap **Mark as completed**: it moves to **Completed**.
-In: the payment.
+In: the payment (through the assistant, by its reference: the card names it as in PAYMENT-F03, also for whoever records
+payments without being able to see them).
 Out: the status; the notices `payment.payment.sent` and `payment.payment.completed`. No money is moved
 and no bank is talked to.
 If it fails: each step requires the previous one; skipping one changes nothing, announces nothing and
@@ -259,7 +264,7 @@ be marked as completed; …"). A completed or cancelled payment offers no more a
 Involved: FLOW-F21
 
 ### PAYMENT-F05 Cancel a payment
-<!-- from WORKBOOK.md sha256:28073fcd61e0 -->
+<!-- from WORKBOOK.md sha256:d8c7b8ffee4b -->
 Status: done
 Actor: manager, administrator, owner, assistant
 Screen: Payments
@@ -267,7 +272,8 @@ Steps:
 1. In the row of a payment that is neither completed nor cancelled, tap **Cancel payment**.
 2. Type the **Cancellation reason** in the form that opens and tap **Cancel payment**.
 3. The row moves to **Cancelled** and shows the reason under the status.
-In: the payment and the reason (required).
+In: the payment and the reason (required). Through the assistant, the payment goes by its reference and the card names it
+as in PAYMENT-F03.
 Out: the cancelled status and the reason kept on the payment (nothing is deleted); the notice
 `payment.payment.cancelled`.
 If it fails: without a reason (or with only spaces) it cannot be tapped; through the assistant, an empty
@@ -348,7 +354,7 @@ Involved: FLOW-F11, FLOW-F21
 <!-- from WORKBOOK.md sha256:f11d80912911 -->
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:ee0811f25d12 -->
+<!-- from WORKBOOK.md sha256:f7122761baa6 -->
 
 | Operation | What it gives | Permission | Flows |
 |---|---|---|---|
@@ -357,6 +363,7 @@ Involved: FLOW-F11, FLOW-F21
 | `payment.method.list` | The methods, paginated, with search (name or account), type, status and sorting | `payment.view_payment` | F01, F02, F08 |
 | `payment.method.get` | A method, by its id or its name, with its full account | `payment.view_payment` | F08 |
 | `payment.payment.check` | The active method a new payment leaves from, as recording it finds it: what the assistant checks before its card; not a tool of the assistant and with no route in the API | `payment.add_payment` | F02 |
+| `payment.payment.find` | The payment that is approved, sent, completed or cancelled, by its id or its reference, as that action finds it: what the assistant checks before its card; not a tool of the assistant and with no route in the API | `payment.approve_payment` or `payment.add_payment` | F03, F04, F05 |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:f9ffa3c46821 -->
