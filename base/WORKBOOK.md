@@ -2519,7 +2519,7 @@ Pasos:
 Entra: la persona.
 Sale: la persona sin placa. Evento `base.person.badge_removed`.
 Si falla: «No se pudo retirar la placa.»; a quien no tiene placa, «Esta persona no tiene placa que quitar.». Al
-asistente, si lo dicho vale para varias personas o para ninguna, no sale tarjeta y pregunta cuál, como en BASE-F78.
+asistente, si lo dicho vale para varias personas o para ninguna, no sale tarjeta y pregunta cuál.
 Implicados: BASE-F79, BASE-F81
 
 ### BASE-F80 Reincorporar a una persona que salió del negocio
@@ -2680,7 +2680,7 @@ Pasos:
   2. «¿Borrar el rol Cajero? No se puede deshacer.»: al confirmarlo, «Rol Cajero borrado», y desaparece de la lista.
   3. También se pide al asistente: «borra el rol Cajero». La tarjeta dice el rol que encuentra por lo dicho y, bajo «Lo
      que va a pasar», cuántas personas lo tienen, y pide escribir CONFIRMAR. Si lo dicho vale para varios roles o para
-     ninguno, no sale tarjeta y el asistente pregunta cuál, como en BASE-F128.
+     ninguno, no sale tarjeta y el asistente pregunta cuál.
   4. Quien salió del negocio con ese rol, si vuelve, entra con el de su invitación.
 Entra: el rol.
 Sale: el rol borrado. Evento `base.role.deleted`.
@@ -2709,7 +2709,7 @@ Pasos:
   6. También se pide al asistente: «dale a Luis el rol Cajero» o «quítale a Luis el rol Cajero». La tarjeta dice la
      persona y el rol que encuentra por lo dicho, por sus nombres («Persona: Luis Gómez» · «Rol: Cajero») y, bajo «Lo
      que va a pasar», cuántas personas tienen ese rol, y pide escribir CONFIRMAR. Si lo dicho de la persona o del rol
-     vale para varios o para ninguno, no sale tarjeta y el asistente pregunta cuál, como en BASE-F78 y BASE-F128.
+     vale para varios o para ninguno, no sale tarjeta y el asistente pregunta cuál.
   7. El asistente de esa persona sabe con qué rol habla: el propio, por el nombre que le puso el negocio.
 Entra: la persona y el rol, uno propio del negocio o el de su invitación.
 Sale: la persona con ese rol. Evento `base.role.assigned`. erplora.com no lo sabe: allí sigue con el de su invitación.

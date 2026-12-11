@@ -2617,7 +2617,7 @@ ask another administrator.".
 Involved: BASE-F56, BASE-F81, BASE-F137
 
 ### BASE-F137 Take a person's badge away
-<!-- from WORKBOOK.md sha256:c6e79f0fb570 -->
+<!-- from WORKBOOK.md sha256:00233284951b -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: A person's page; assistant
@@ -2629,7 +2629,7 @@ Steps:
 In: the person.
 Out: the person without a badge. Event `base.person.badge_removed`.
 If it fails: "The badge could not be removed."; for somebody without a badge, "This person has no badge to remove.". To
-the assistant, if what was said fits several people or none, no card shows and it asks which one, as in BASE-F78.
+the assistant, if what was said fits several people or none, no card shows and it asks which one.
 Involved: BASE-F79, BASE-F81
 
 ### BASE-F80 Bring back a person who left the business
@@ -2793,7 +2793,7 @@ the assistant and the API answer the same and change nothing; another person who
 Involved: BASE-F13, BASE-F82, BASE-F84, BASE-F97, BASE-F98, BASE-F127, BASE-F130, BASE-F131
 
 ### BASE-F129 Delete a role of your own
-<!-- from WORKBOOK.md sha256:e4b4151644af -->
+<!-- from WORKBOOK.md sha256:010aec4695b5 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles; Assistant
@@ -2802,7 +2802,7 @@ Steps:
   2. "Delete the role Cashier? This cannot be undone.": once confirmed, "Role Cashier deleted", and it leaves the list.
   3. It is also asked of the assistant: "delete the Cashier role". The card says the role it finds by what was said and,
      under "What will happen", how many people have it, and asks to type CONFIRM. If what was said fits several roles or
-     none, no card shows and the assistant asks which one, as in BASE-F128.
+     none, no card shows and the assistant asks which one.
   4. Whoever left the business with that role, if they come back, enters with the one of their invitation.
 In: the role.
 Out: the role deleted. Event `base.role.deleted`.
@@ -2812,7 +2812,7 @@ answered "This is one of erplora.com's roles. Duplicate it and change the copy."
 Involved: BASE-F82, BASE-F97, BASE-F98, BASE-F127, BASE-F130
 
 ### BASE-F130 Give a person a role of your own
-<!-- from WORKBOOK.md sha256:de7fee5d3dc1 -->
+<!-- from WORKBOOK.md sha256:0a1393aa9a52 -->
 Status: done
 Actor: owner, administrator
 Screen: A person's page; Assistant
@@ -2832,8 +2832,7 @@ Steps:
   6. It is also asked of the assistant: "give Luis the Cashier role" or "take the Cashier role away from Luis". The card
      says the person and the role it finds by what was said, by their names ("Person: Luis Gómez" · "Role: Cashier")
      and, under "What will happen", how many people have that role, and it asks to type CONFIRM. If what was said of the
-     person or of the role fits several or none, no card shows and the assistant asks which one, as in BASE-F78 and
-     BASE-F128.
+     person or of the role fits several or none, no card shows and the assistant asks which one.
   7. That person's assistant knows the role it talks to: the role of your own, by the name the business gave it.
 In: the person and the role, one of the business's own or the one of their invitation.
 Out: the person with that role. Event `base.role.assigned`. erplora.com does not know: there they keep the one of their
