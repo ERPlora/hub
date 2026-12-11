@@ -175,10 +175,11 @@ def test_the_yes_to_a_merge_by_ids_merges_those_two_cards_whatever_names_come_be
 
 #: How the card reads a card, a group, a tag or a custom field said in words: by the read its write checks them with,
 #: with those words, and as said when it cannot read them. A card a write takes by its own ``id`` is read as that write
-#: finds it (``customer.customer.find``), one something hangs from by ``customer_id``, by its own read.
+#: finds it (``customer.customer.find``), one something hangs from by ``customer_id``, by its own
+#: (``customer.customer.said``).
 SAID = {
     "customer": names("customer.customer.find", by="customer", as_said=True),
-    "customer_of": names("customer.customer.detail", by="customer", as_said=True),
+    "customer_of": names("customer.customer.said", by="customer", as_said=True),
     "group": names("customer.group.detail", by="group", as_said=True),
     "tag": names("customer.tag.detail", by="tag", as_said=True),
     "field": names("customer.field.detail", by="field", as_said=True),

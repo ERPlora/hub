@@ -1,7 +1,7 @@
 """A note on a card, and the entries other apps record in its activity (CUSTOMER-F05)."""
 
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer import events
@@ -19,10 +19,11 @@ from apps.customer.services.writes import _actor
     permission="customer.manage",
     input=NoteIn,
     output=ActivityRow,
-    ai=AI(
-        "Adds a note to a customer's card, by its id or name, phone or email; the note shows at the top of its "
-        f"activity with who wrote it and when. {NOT_FOR_HEALTH_DATA}",
-        asks={
+    ai={
+        "description": "Adds a note to a customer's card, by its id or name, phone or email; the note shows at the "
+        f"top of its activity with who wrote it and when. {NOT_FOR_HEALTH_DATA}",
+        "check": "customer.customer.said",
+        "asks": {
             "en": (
                 "add a note to Luis",
                 "note that Marta likes her coffee black",
@@ -34,7 +35,7 @@ from apps.customer.services.writes import _actor
                 "apunta que Luis viene siempre con su perro",
             ),
         },
-    ),
+    },
 )
 def add_note(ctx: OperationContext, data: NoteIn) -> Activity:
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)
@@ -60,10 +61,11 @@ def add_note(ctx: OperationContext, data: NoteIn) -> Activity:
     permission="customer.record_activity",
     input=ActivityIn,
     output=ActivityRow,
-    ai=AI(
-        "Records an entry of another app in a customer's activity history (a visit, a booking), with that app's own "
-        "key, title and data.",
-        asks={
+    ai={
+        "description": "Records an entry of another app in a customer's activity history (a visit, a booking), with "
+        "that app's own key, title and data.",
+        "check": "customer.customer.said",
+        "asks": {
             "en": (
                 "log Ana's visit to the tasting in her history",
                 "put on Luis's timeline that he came to the workshop",
@@ -73,7 +75,7 @@ def add_note(ctx: OperationContext, data: NoteIn) -> Activity:
                 "apunta en el historial de Ana que vino a la cata",
             ),
         },
-    ),
+    },
 )
 def add_activity(ctx: OperationContext, data: ActivityIn) -> Activity:
     customer = find_customer(ctx, data.customer_id, data.customer, lock=True)

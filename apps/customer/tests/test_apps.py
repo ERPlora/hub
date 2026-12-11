@@ -47,6 +47,7 @@ OPERATIONS = {
     "customer.group.detail": "customer.view",
     "customer.customer.find": "customer.view",
     "customer.customer.duplicate": "customer.view",
+    "customer.customer.said": "customer.view",
     "customer.tag.detail": "customer.view",
     "customer.field.detail": "customer.view",
     "customer.order.get": "customer.view",
@@ -118,6 +119,7 @@ SYSTEM_ONLY = {
 CARD_ONLY = {
     "customer.customer.find",
     "customer.customer.duplicate",
+    "customer.customer.said",
     "customer.group.detail",
     "customer.tag.detail",
     "customer.field.detail",
@@ -143,6 +145,11 @@ CHECKED = {
     "customer.tag.delete": "customer.tag.detail",
     "customer.field.update": "customer.field.detail",
     "customer.field.delete": "customer.field.detail",
+    "customer.note.add": "customer.customer.said",
+    "customer.activity.add": "customer.customer.said",
+    "customer.consent.grant": "customer.customer.said",
+    "customer.consent.withdraw": "customer.customer.said",
+    "customer.order.link": "customer.customer.said",
 }
 
 

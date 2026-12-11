@@ -34,9 +34,16 @@ def test_the_reads_take_a_group_a_tag_or_a_field_by_its_id_whatever_name_comes_b
 # ── A card said by a write that takes it by its id or by words ────────────────────────────────────────────────────────
 # ``customer.customer.find`` finds the card of a change, a deletion, an erasure or a card's groups and tags as those
 # writes find it, so the assistant's card names it and the write checks it before the card; ``customer.customer
-# .duplicate``, the duplicate a merge absorbs.
+# .duplicate``, the duplicate a merge absorbs; ``customer.customer.said``, the card a note, an activity or a consent
+# hangs from, or the one put on an order.
 
-READS_OF_A_CARD = {"customer.customer.find": ("id", "customer"), "customer.customer.duplicate": ("absorbed_id", "absorbed")}
+READS_OF_A_CARD = {
+    "customer.customer.find": ("id", "customer"),
+    "customer.customer.duplicate": ("absorbed_id", "absorbed"),
+    "customer.customer.said": ("customer_id", "customer"),
+}
+#: The reads of a card that must be said, by its id or by words.
+SAID_OR_REFUSED = ("customer.customer.find", "customer.customer.duplicate")
 
 
 @HUB_DB
@@ -84,10 +91,18 @@ def test_a_card_already_deleted_is_found_by_its_id_as_deleting_or_erasing_it_aga
         read("customer.customer.duplicate", {"absorbed_id": str(gone.id)})
 
 
-@pytest.mark.parametrize(("name", "data"), READS_OF_A_CARD.items())
-def test_a_card_is_said_by_its_id_or_by_words(name, data):
+@pytest.mark.parametrize("name", SAID_OR_REFUSED)
+def test_a_card_is_said_by_its_id_or_by_words(name):
     with pytest.raises(ValidationError):
         get(name).input.model_validate({})
+
+
+@HUB_DB
+def test_the_card_something_hangs_from_said_by_nothing_is_nobody():
+    """Putting nobody on an order takes the customer off it: nothing to find."""
+    card("Luis Gómez")
+    assert read("customer.customer.said", {}).model_dump() == {"id": None, "name": ""}
+    assert read("customer.customer.said", {"customer": ""}).model_dump() == {"id": None, "name": ""}
 
 
 @HUB_DB

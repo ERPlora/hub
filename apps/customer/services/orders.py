@@ -2,7 +2,7 @@
 
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import AI, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer import events
@@ -18,11 +18,12 @@ from apps.customer.schemas.orders import OrderCustomerOut, OrderLinkIn
     permission="customer.manage",
     input=OrderLinkIn,
     output=OrderCustomerOut,
-    ai=AI(
-        "Links a customer to an open order, such as a table's check, as assigning one on the till does: the order "
-        "is then in the customer's name (at most one per order; a new one replaces the old). With no customer given it "
-        "takes the customer off.",
-        asks={
+    ai={
+        "description": "Links a customer to an open order, such as a table's check, as assigning one on the till does: "
+        "the order is then in the customer's name (at most one per order; a new one replaces the old). With no customer "
+        "given it takes the customer off.",
+        "check": "customer.customer.said",
+        "asks": {
             "en": ("put this order on Ana", "this tab is Luis's", "take the customer off this order"),
             "es": (
                 "Ana es la clienta de este pedido",
@@ -30,7 +31,7 @@ from apps.customer.schemas.orders import OrderCustomerOut, OrderLinkIn
                 "enlaza a Marta con esta cuenta",
             ),
         },
-    ),
+    },
 )
 def link_order(ctx: OperationContext, data: OrderLinkIn) -> dict:
     unlinking = data.customer_id is None and not (data.customer or "").strip()

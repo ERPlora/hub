@@ -1052,6 +1052,7 @@
       "customer__customer__detail": "Read a customer",
       "customer__customer__duplicate": "Find the duplicate card of a merge",
       "customer__customer__find": "Find a customer card",
+      "customer__customer__said": "Find the customer of a note, a consent or an order",
       "customer__customer__list": "Look for customers",
       "inventory__product__list_low_stock": "Products low on stock",
       "inventory__product__get": "Read a product",

@@ -59,7 +59,7 @@ A_ORDER = names("customer.order.get", by="order_id")
 # looks at the words, and the card neither reads nor shows them (``unless_given``). Each write checks them with that same
 # read before its card, so words that fit none or several draw no card.
 A_CUSTOMER_SAID = names("customer.customer.find", by="customer", as_said=True)
-A_CUSTOMER_OF_SAID = names("customer.customer.detail", by="customer", as_said=True)
+A_CUSTOMER_OF_SAID = names("customer.customer.said", by="customer", as_said=True)
 A_GROUP_SAID = names("customer.group.detail", by="group", as_said=True)
 A_TAG_SAID = names("customer.tag.detail", by="tag", as_said=True)
 A_FIELD_SAID = names("customer.field.detail", by="field", as_said=True)
@@ -229,6 +229,14 @@ class CustomerOfIn(Schema):
     _named = field_validator("customer")(_named_unless("customer_id", CUSTOMER_REF_MISSING))
 
 
+class CustomerSaidIn(Schema):
+    """The card something hangs from or is put on, as its write takes it: ``customer_id``, its name (or a part of it),
+    phone or email, or neither (a customer taken off an order)."""
+
+    customer_id: UUID | None = Field(None, description="The customer's id.")
+    customer: Reference | None = Field(None, description=CUSTOMER_REFERENCE)
+
+
 class GroupRefIn(Schema):
     id: UUID | None = Field(None, title=GROUP, description="The group's id.", json_schema_extra=A_GROUP)
     group: Reference | None = Field(
@@ -272,8 +280,8 @@ class DeletedOut(Schema):
 
 
 class CardFoundOut(Schema):
-    id: UUID = Field(description="The card's id.")
-    name: str = Field(description="The card's name, as the screens show it.")
+    id: UUID | None = Field(description="The card's id; none when no card was said.")
+    name: str = Field(description="The card's name, as the screens show it; empty when no card was said.")
 
 
 def _decimals(currency: object) -> int | None:
