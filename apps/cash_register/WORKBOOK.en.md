@@ -725,7 +725,7 @@ when none is open. The "yes" only holds for what the card showed: if before conf
 another took the one said, or the open shift is already another one, nothing is touched and the new card comes up.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:ed17f788b388 -->
+<!-- from WORKBOOK.md sha256:7b0e5e91398f -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -739,9 +739,9 @@ another took the one said, or the open shift is already another one, nothing is 
 | The counts of a session, with pages | view counts | F06, F09, F11 | `cash_register.count.list` |
 | The close's summary of a session (the open one if none is said) with the counted cash: its number, the counted cash and, if whoever asks may see it, the expected cash and the difference, and what the shift review finds open; it closes nothing | close | F08, F09 | `cash_register.session.closing_summary` |
 | The business's currency, its decimals and its notes and coins | view sessions | F06, F12 | `cash_register.currency.get` |
-| The session a count, a cash in or out or a close goes to, as the action looks for it: the one said or, if none is said, the open one, always open and not past its cut-off; what the assistant's card reads to name it and what it checks before showing it; it is no tool of the assistant and has no route in the API | view sessions | F05, F06, F09 | `cash_register.session.find` |
-| The drawer a shift opens at, the same way: the one said, among the active ones, or the only active one if none is said; none if there are several and none is said | view sessions | F03 | `cash_register.session.drawer` |
-| The drawer that is changed, the same way: by its id or its name, also a deactivated one | view sessions | F02 | `cash_register.register.find` |
+| The session a count, a cash in or out or a close goes to, as the action looks for it: the one said or, if none is said, the open one, always open and not past its cut-off; what the assistant's card reads to name it and what it checks before showing it; it is no tool of the assistant and has no route in the API; it asks for what those actions ask for, any of their three permissions | count, record or close | F05, F06, F09 | `cash_register.session.find` |
+| The drawer a shift opens at, the same way: the one said, among the active ones, or the only active one if none is said; none if there are several and none is said | open | F03 | `cash_register.session.drawer` |
+| The drawer that is changed, the same way: by its id or its name, also a deactivated one | settings | F02 | `cash_register.register.find` |
 
 All of them can be followed live.
 

@@ -708,9 +708,9 @@ es otro, no se toca nada y sale la tarjeta nueva.
 | Los arqueos de una sesión, con páginas | ver arqueos | F06, F09, F11 | `cash_register.count.list` |
 | El resumen del cierre de una sesión (la abierta si no se dice) con el efectivo contado: su número, el contado y, si quien pregunta puede verlo, el esperado y la diferencia, y lo que la revisión del turno encuentra abierto; no cierra nada | cerrar | F08, F09 | `cash_register.session.closing_summary` |
 | La moneda del negocio, sus decimales y sus billetes y monedas | ver sesiones | F06, F12 | `cash_register.currency.get` |
-| La sesión a la que va un recuento, una entrada o salida o un cierre, tal como la busca la acción: la dicha o, si no se dice, la abierta, siempre abierta y sin pasar su corte; lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | ver sesiones | F05, F06, F09 | `cash_register.session.find` |
-| El cajón en el que se abre un turno, igual: el dicho, entre los activos, o el único activo si no se dice; ninguno si hay varios y no se dice | ver sesiones | F03 | `cash_register.session.drawer` |
-| El cajón que se cambia, igual: por su id o su nombre, también uno desactivado | ver sesiones | F02 | `cash_register.register.find` |
+| La sesión a la que va un recuento, una entrada o salida o un cierre, tal como la busca la acción: la dicha o, si no se dice, la abierta, siempre abierta y sin pasar su corte; lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API; pide lo mismo que esas acciones, cualquiera de sus tres permisos | contar, apuntar o cerrar | F05, F06, F09 | `cash_register.session.find` |
+| El cajón en el que se abre un turno, igual: el dicho, entre los activos, o el único activo si no se dice; ninguno si hay varios y no se dice | abrir | F03 | `cash_register.session.drawer` |
+| El cajón que se cambia, igual: por su id o su nombre, también uno desactivado | ajustes | F02 | `cash_register.register.find` |
 
 Todas se pueden seguir en vivo.
 

@@ -3,6 +3,7 @@ session a count, a cash in or out or a close goes to, the drawer a session opens
 turns on or off. One found, several or none; nothing said finds what the write takes then (hub#3364)."""
 
 import pytest
+from django.apps import apps
 from live.context import OperationContext
 from live.errors import Conflict, NotFound, PermissionDenied
 
@@ -110,10 +111,39 @@ def test_a_name_several_drawers_hold_or_none_has_is_not_found(drawers):
 
 # ── Who may read them ─────────────────────────────────────────────────────────────────────────────────────────────────
 
+#: What each read asks for: what the writes it checks before their card ask for, no more — counting, recording cash
+#: and closing; opening; changing a drawer.
+WRITES_ASK = {
+    "cash_register.session.find": (
+        "cash_register.add_count",
+        "cash_register.add_movement",
+        "cash_register.close_session",
+    ),
+    "cash_register.session.drawer": ("cash_register.add_session",),
+    "cash_register.register.find": ("cash_register.manage_settings",),
+}
 
-@pytest.mark.parametrize("read", READS)
-def test_whoever_may_not_see_the_sessions_finds_nothing(shifts, read):
-    """A key that only counts reads no session nor drawer by the words said: refused before anything is found."""
-    counter = OperationContext(scope=A, actor="tester", permissions=frozenset({"cash_register.add_count"}), language="es")
+
+def only(*permissions: str) -> OperationContext:
+    return OperationContext(scope=A, actor="tester", permissions=frozenset(permissions), language="es")
+
+
+def every_permission_of_the_cash_register() -> frozenset[str]:
+    return frozenset(apps.get_app_config("cash_register").permissions)
+
+
+@pytest.mark.parametrize(("read", "permission"), [(read, one) for read, asks in WRITES_ASK.items() for one in asks])
+def test_whoever_may_run_one_of_its_writes_finds_with_that_permission_alone(shifts, read, permission):
+    """A role of the business that only counts, only records cash, only closes, only opens or only changes the drawers
+    gets the card of that write: its read asks for nothing the write does not."""
+    assert run(read, READS[read], only(permission)).id is not None
+
+
+@pytest.mark.parametrize("read", WRITES_ASK)
+def test_every_other_permission_of_the_cash_register_finds_nothing(shifts, read):
+    """All the cash register's permissions but those of the read's writes, seeing every session among them: refused
+    before anything is found."""
+    others = every_permission_of_the_cash_register() - set(WRITES_ASK[read])
+    assert "cash_register.view_session" in others  # positive control: seeing the sessions is not enough
     with pytest.raises(PermissionDenied):
-        run(read, READS[read], counter)
+        run(read, READS[read], only(*others))

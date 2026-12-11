@@ -36,7 +36,7 @@ def find_said_session(ctx: OperationContext, data: SessionRefIn) -> dict:
 @operation(
     "cash_register.session.drawer",
     kind="query",
-    permission="cash_register.view_session",
+    permission="cash_register.add_session",
     input=RegisterSaidIn,
     output=DrawerFoundOut,
     ai=INTERNAL,
@@ -49,7 +49,7 @@ def find_drawer_to_open(ctx: OperationContext, data: RegisterSaidIn) -> dict:
 @operation(
     "cash_register.register.find",
     kind="query",
-    permission="cash_register.view_session",
+    permission="cash_register.manage_settings",
     input=RegisterSaidIn,
     output=DrawerFoundOut,
     ai=INTERNAL,

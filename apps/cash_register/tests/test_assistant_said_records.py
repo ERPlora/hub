@@ -6,6 +6,7 @@ card showed (hub#3364, CASH_REGISTER-F02, CASH_REGISTER-F03, CASH_REGISTER-F05, 
 CASH_REGISTER-F16, BASE-F97)."""
 
 import pytest
+from live.context import OperationContext
 from live.operations import get
 
 from apps.cash_register.models import Register, Session
@@ -98,6 +99,30 @@ def test_the_cashier_gets_the_card_of_what_they_said(till):
     for write, arguments, _ in found_cases(till["open"], till["closed"]):
         if cashier.has(get(write).permission):
             assert turn_as(cashier, call(write, arguments))["confirm"]["operation"] == write
+
+
+def with_only_of_the_cash_register(permission: str) -> OperationContext:
+    """A person whose role of the business gives, of the cash register, only ``permission``: everything else of the Hub
+    an administrator has, so the turn and the card stand as for anybody."""
+    everything = ctx_for(language="es")
+    kept = {held for held in everything.permissions if not held.startswith("cash_register.")}
+    return OperationContext(scope=everything.scope, actor="tester", permissions=frozenset({*kept, permission}), language="es")
+
+
+def test_whoever_may_run_only_the_write_gets_its_card(till):
+    """A role that only counts, only records cash, only closes, only opens or only changes the drawers, without seeing
+    the sessions: the write would run for them, and its check asks for nothing more, so its card comes."""
+    shift = till["open"]
+    cases = [(write, {"session": shift, **besides}) for write, besides in ON_A_SESSION.items()]
+    cases += [
+        ("cash_register.register.update", {"register_name": "barra", "name": "Patio"}),
+        ("cash_register.session.open", {"register_name": "barra", "opening_balance": 10000}),
+    ]
+    for write, arguments in cases:
+        person = with_only_of_the_cash_register(get(write).permission)
+        assert not person.has("cash_register.view_session")  # positive control: they do not see the sessions
+        plan = turn_as(person, call(write, arguments))
+        assert (plan["confirm"] or {}).get("operation") == write, (write, plan["executed"])
 
 
 def test_words_no_record_fits_draw_no_card_and_the_model_hears_it(till):
