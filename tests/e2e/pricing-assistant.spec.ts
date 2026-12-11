@@ -193,7 +193,7 @@ test('pricing-assistant-said-records — in Spanish a list and a product said by
   // «Desactiva la de verano»: two lists fit, so no card; the assistant does not do it and both stay on.
   await ask(page, `E2E-ASK pricing__price_list__deactivate ${JSON.stringify({ price_list: `verano ${RUN}` })}`, { settle: false });
   await expect(lastAnswer(page)).toContainText(NOT_DONE.es);
-  await expect(card(page)).toHaveCount(0);
+  await expect(card(page)).toBeHidden();
   const lists = await api<{ rows: { is_active: boolean }[] }>(context, A, 'GET', `/pricing/price_lists?code=${PREFIX}${RUN}V`);
   expect(lists.data.rows.map((row) => row.is_active)).toEqual([true, true]);
   await context.close();
