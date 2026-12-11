@@ -61,6 +61,11 @@ def ctx_for(
     )
 
 
+def ctx_with(*permissions: str, actor: str = "tester", language: str = "en") -> OperationContext:
+    """Somebody of business A holding exactly ``permissions``, as a role of the business's own may."""
+    return OperationContext(scope=A, actor=actor, permissions=frozenset(permissions), language=language)
+
+
 def fields(error: ValidationError) -> set[str]:
     return {".".join(str(part) for part in item["loc"]) for item in error.errors()}
 

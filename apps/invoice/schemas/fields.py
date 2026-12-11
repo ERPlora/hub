@@ -49,6 +49,15 @@ A_SERIES = names("invoice.series.get", by="series_id", name=("label",))
 A_SALE = names("invoice.invoice.by_source", by="sale_id", name=("sale_number",))
 A_REFUND = names("invoice.refund.get", by="refund_id", name=("label",))
 A_CUSTOMER = names("customer.customer.detail")
+# Said in words, an invoice by its number, the sale it is issued from and the customer it is made out to are read as the
+# write will find them (queries/said.py), so the card names the one found, never only the words; beside the id the write
+# takes the record by, the card neither reads nor shows them (``unless``).
+AN_INVOICE_SAID = {
+    "name_of": "invoice_id",
+    **names("invoice.invoice.find", by="number", as_said=True, unless=("invoice_id",)),
+}
+A_SALE_SAID = names("invoice.invoice.sale", by="sale", as_said=True, unless=("sale_id",))
+A_CUSTOMER_SAID = names("invoice.invoice.customer", by="customer", as_said=True, unless=("customer_id",))
 
 Direction = Literal["asc", "desc"]
 InvoiceTypeCode = Literal[*InvoiceType.values]
@@ -166,7 +175,7 @@ class InvoiceRefIn(Schema):
 
     invoice_id: UUID | None = Field(None, description=INVOICE_ID, json_schema_extra=AN_INVOICE)
     number: Annotated[_text(60) | None, BeforeValidator(_blank_to_none)] = Field(
-        None, description=INVOICE_NUMBER, json_schema_extra={"name_of": "invoice_id"}
+        None, description=INVOICE_NUMBER, json_schema_extra=AN_INVOICE_SAID
     )
 
     @model_validator(mode="after")
@@ -183,6 +192,7 @@ class SaleRefIn(Schema):
     sale: Annotated[_text(24) | None, BeforeValidator(_blank_to_none)] = Field(
         None,
         description="Number of the sale as printed on its ticket, such as 20261014-0003. Either this or sale_id.",
+        json_schema_extra=A_SALE_SAID,
     )
 
     @model_validator(mode="after")
@@ -240,5 +250,5 @@ class RecipientIn(RecipientFieldsIn):
 
     customer_id: UUID | None = Field(None, description=CUSTOMER_ID, json_schema_extra=A_CUSTOMER)
     customer: Annotated[_text(200) | None, BeforeValidator(_blank_to_none)] = Field(
-        None, description=CUSTOMER_REF
+        None, description=CUSTOMER_REF, json_schema_extra=A_CUSTOMER_SAID
     )
