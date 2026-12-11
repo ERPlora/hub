@@ -158,7 +158,7 @@ test('EXPENSE-F04 — the date of an expense is long or in figures, the same in 
     await at(page, SIZES[0]);
     await rows.first().locator('ion-button button').first().focus();
     await page.keyboard.press('Enter');
-    await expect(rows.first().locator('[data-column="paid"]')).toContainText('Sí');
+    await expect(rows.first().locator('[data-column="paid"]')).toContainText('Pagada');
     await expect(page, 'Enter on the button paid it and opened nothing').toHaveURL(/\/expense\/expenses\?/);
   } finally {
     await close();

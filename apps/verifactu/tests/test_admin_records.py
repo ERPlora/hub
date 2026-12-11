@@ -112,7 +112,8 @@ def test_a_record_page_in_spanish_says_the_aeats_words(client, staff, issuer):
 def test_the_record_page_shows_every_field_once_and_why_it_waits(request_of):
     fields = flatten_fieldsets(model_admin(RecordAdmin, Record).get_fieldsets(request_of()))
     assert sorted(fields) == sorted(
-        [field.name for field in Record._meta.concrete_fields] + ["why_waiting"]
+        [field.name for field in Record._meta.concrete_fields if field.name != "custom_data"]
+        + ["why_waiting"]
     )
 
 

@@ -357,6 +357,7 @@ def _complete(ctx: OperationContext, data: CompleteIn, *, over_limit: bool) -> d
         "or on request an invoice with the customer's name, tax ID and address (ask for them). Send the same "
         "idempotency_key on a retry: it never charges twice.",
         "risk": "high",
+        "check": "sale.sale.customer",
         "asks": {
             "en": (
                 "charge table 4",
@@ -391,6 +392,7 @@ def complete(ctx: OperationContext, data: CompleteIn) -> dict:
         "do not stop at sale.order.set_discount_over_limit or ask the person for order_id. Never use it to dodge the "
         "cap when the discount fits under it.",
         "risk": "high",
+        "check": "sale.sale.customer",
         "asks": {
             "en": (
                 "charge it with 50% off, I'm authorising the discount",

@@ -67,6 +67,7 @@ def test_the_first_migration_depends_on_invoicing():
         "0006_own_certificate_issuer_check.py",
         "0007_own_certificate_aeat_proof.py",
         "0008_own_certificate_without_trusted_list.py",
+        "0009_custom_data.py",
     ]
 
 

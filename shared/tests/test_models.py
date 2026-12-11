@@ -82,6 +82,7 @@ def test_the_columns_are_the_saas_s_one_by_one():
     ]
     assert columns(AppDoc) == [
         ("id", "UUIDField", 32, False),
+        ("custom_data", "JSONField", None, False),
         ("app_id", "ForeignKey", None, False),
         ("lang", "CharField", 8, False),
         ("markdown", "TextField", None, False),

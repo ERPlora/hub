@@ -2796,7 +2796,9 @@ Pasos:
      un descuento por encima del máximo, el propietario, quien lo tiene «Permitido» en su rol propio y lo
      mismo pedido al asistente, con quien dijo que sí. Dicen «Su rol» en «Con» y dejan vacío «Autorizado
      por». Una fila por acción: no sale la que se rechazó o falló, ni el reintento de una que ya se hizo, ni la que no
-     cambió nada, ni lo que hace el sistema o una automatización.
+     cambió nada, ni lo que hace el sistema o una automatización, ni lo que una app hace por el camino de otra acción:
+     el envío que Pedidos online pone en la cuenta de un encargo a domicilio al aceptarlo no es una venta a precio
+     libre de quien lo acepta.
   4. Busca con «Buscar persona o acción…» (también por sus cifras) y, en «Filtros» (el embudo), filtra por
      «Acción» (las que hay en el registro, cada una una vez y sin cifras), «Cuándo» (un día o unos días seguidos),
      «Con» y «Estado».
@@ -2809,7 +2811,8 @@ acción.
 Si falla: «No se pudo cargar el registro de aprobaciones.» con «Reintentar»; sin ninguna, «Todavía no hay ninguna acción
 de este tipo en este negocio.» (y el archivo descargado trae solo la cabecera). Si no se puede descargar, «No se pudo
 descargar la lista.» y no se descarga nada.
-Implicados: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F112 (dentro de la app)
+Implicados: BASE-F84, BASE-F100, BASE-F128, BASE-F138, SALE-F30, SALE-F31, BASE-F112 (dentro de la app),
+ONLINE_ORDER-F15
 
 ### BASE-F86 Crear una llave de API y copiar su token
 Estado: hecho

@@ -194,10 +194,11 @@ async function download(): Promise<void> {
   }
 }
 
+// Like a form's own submit on Enter: only from a text field, and never when a control already used the key
+// (a choice picks its option, the date field opens its picker).
 function onEnter(event: KeyboardEvent): void {
-  if (event.key !== 'Enter' || event.isComposing || readonly.value || pending.value) return;
-  const tag = (event.target as HTMLElement).tagName;
-  if (['BUTTON', 'ION-BUTTON', 'ION-SELECT', 'TEXTAREA', 'ION-TEXTAREA'].includes(tag)) return;
+  if (event.key !== 'Enter' || event.isComposing || event.defaultPrevented || readonly.value || pending.value) return;
+  if (!['INPUT', 'ION-INPUT'].includes((event.target as HTMLElement).tagName)) return;
   event.preventDefault();
   void confirmCurrent();
 }

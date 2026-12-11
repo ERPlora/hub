@@ -19,19 +19,19 @@ pytestmark = HUB_DB
 #: Every column, so that one more (a name, a phone, a card) cannot come in unseen.
 COLUMNS = {
     Settings: {
-        "id", "singleton", "merchant_code", "terminal", "key_token", "environment", "table_payments", "updated_at",
-        "updated_by",
+        "id", "custom_data", "singleton", "merchant_code", "terminal", "key_token", "environment", "table_payments",
+        "updated_at", "updated_by",
     },
     Payment: {
-        "id", "order_id", "title", "lines", "amount", "order_number", "environment", "merchant_code", "terminal",
-        "status", "response_code", "authorization_code", "answered_at", "sale_id", "receipt_pending", "decided_by",
-        "decided_at", "created_at",
+        "id", "custom_data", "order_id", "title", "lines", "amount", "order_number", "environment", "merchant_code",
+        "terminal", "status", "response_code", "authorization_code", "answered_at", "sale_id", "receipt_pending",
+        "decided_by", "decided_at", "created_at",
     },
     Refund: {
-        "id", "payment_id", "amount", "reason", "sale_refund_id", "status", "response_code", "created_at", "sent_at",
-        "resolved_by", "resolved_at",
+        "id", "custom_data", "payment_id", "amount", "reason", "sale_refund_id", "status", "response_code",
+        "created_at", "sent_at", "resolved_by", "resolved_at",
     },
-    OrderCounter: {"id", "singleton", "last"},
+    OrderCounter: {"id", "custom_data", "singleton", "last"},
 }  # fmt: skip
 
 

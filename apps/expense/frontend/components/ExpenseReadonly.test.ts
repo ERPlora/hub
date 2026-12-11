@@ -20,6 +20,15 @@ describe('ExpenseReadonly', () => {
     expect(s.wrapper.get('[data-testid="expense-readonly-payment"]').text()).toContain('Pending');
   });
 
+  it('reads the payment as «Pagada» or «Pendiente», never as «Sí»', async () => {
+    const paid = await mountExpense(ExpenseReadonly, { locale: 'es', props: { expense: expenseDetail({ status: 'confirmed', paid: true }) } });
+    await paid.live();
+    expect(paid.wrapper.get('[data-testid="expense-readonly-payment"]').text()).toBe('Pagada');
+    const pending = await mountExpense(ExpenseReadonly, { locale: 'es', props: { expense: expenseDetail({ status: 'confirmed', paid: false }) } });
+    await pending.live();
+    expect(pending.wrapper.get('[data-testid="expense-readonly-payment"]').text()).toBe('Pendiente');
+  });
+
   it('paints every value as loading while the document is being read, never as dashes or zeros', async () => {
     const reading = expenseDetail({ status: 'reading', supplier_name: '', supplier_tax_id: '', number: '', issue_date: null, total: 0, vat_breakdown: [] });
     const s = await mountExpense(ExpenseReadonly, { props: { expense: reading } });

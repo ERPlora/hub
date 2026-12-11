@@ -63,9 +63,7 @@
       "noData": "No invoice data",
       "invoice": "Invoice",
       "receipt": "Receipt",
-      "all": "All",
-      "yes": "Yes",
-      "no": "No"
+      "all": "All"
     },
     "categories": {
       "goods": "Goods and materials",

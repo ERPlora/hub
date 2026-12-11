@@ -5,6 +5,7 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
+import { paymentLabel } from '../lib/payment';
 import type { ExpenseDetail } from '../operations/expense';
 
 const props = defineProps<{ expense: ExpenseDetail }>();
@@ -41,7 +42,7 @@ const fields = computed(() => {
     },
     { key: 'withholding', label: t('expense.form.withholding'), values: [`${percent(expense.withholding_rate)} · ${amount(expense.withholding_amount)}`] },
     { key: 'total', label: t('expense.form.total'), values: [amount(expense.total)] },
-    { key: 'payment', label: t('expense.form.payment'), values: [t(expense.paid ? 'expense.list.yes' : 'expense.list.pending')] },
+    { key: 'payment', label: t('expense.form.payment'), values: [paymentLabel(t, expense.paid)] },
     { key: 'due-date', label: t('expense.form.dueDate'), values: [expense.paid ? '—' : formatDate(expense.due_date, locale.value)] },
   ];
 });

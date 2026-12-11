@@ -86,8 +86,8 @@ test('BASE-F138 — Expenses found by number download with their register entry 
   try {
     await page.goto(`${A}/expense/expenses`);
     const rows = await downloaded(page, 'expense-table', `F-${run}`, 'gastos');
-    expect(rows[0]).toEqual(['Proveedor', 'Registro', 'Número', 'Fecha', 'Base', 'IVA', 'Total', 'Estado', 'Pagada']);
-    expect([rows[1][1], rows[1][2], rows[1][6], rows[1][7], rows[1][8]]).toEqual(['1990-7', `F-${run}`, 121, 'Confirmado', 'No']);
+    expect(rows[0]).toEqual(['Proveedor', 'Registro', 'Número', 'Fecha', 'Base', 'IVA', 'Total', 'Estado', 'Pago']);
+    expect([rows[1][1], rows[1][2], rows[1][6], rows[1][7], rows[1][8]]).toEqual(['1990-7', `F-${run}`, 121, 'Confirmado', 'Pendiente']);
   } finally {
     forgetExpenses([run]);
     await context.close();

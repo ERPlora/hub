@@ -110,7 +110,8 @@ test('BASE-F112 — the month’s clock-ins asked in a file come to download und
   await openPanelAtTheDesk(page);
 
   await ask(page, `E2E-ASK attendance__record__export ${JSON.stringify(range)}`);
-  const name = `attendance-${month}.csv`;
+  // The file is named in the language of whoever exports, as Records names it.
+  const name = `control-horario-${month}.csv`;
   await expect(fileUnder(page)).toHaveText(name);
   await expect(fileUnder(page)).toHaveAccessibleName(`Descargar ${name}`);
   const days = await downloaded(page);

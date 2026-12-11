@@ -16,6 +16,7 @@ from pathlib import Path
 from babel.messages.catalog import Message
 from babel.messages.pofile import read_po
 from django.utils.functional import Promise
+from live.models import UUIDModel
 from live.operations import registry
 
 
@@ -135,16 +136,24 @@ def operation_titles(label: str) -> set[str]:
     return titles
 
 
+#: The fields every model of ours inherits from live's ``UUIDModel``: their names are translated once, in live.
+LIVE_BASE_FIELDS = frozenset(field.name for field in UUIDModel._meta.get_fields())
+
+
 def model_texts(models: Iterable) -> list:
     """The names each model shows (singular and plural) and those of the fields it declares: what the admin and the
-    assistant's card say. The primary key and the relations Django adds on its own are not among them."""
+    assistant's card say. The primary key, the relations Django adds on its own and the fields of ``UUIDModel`` are not
+    among them."""
     texts = []
     for model in models:
         texts += [model._meta.verbose_name, model._meta.verbose_name_plural]
         texts += [
             field.verbose_name
             for field in model._meta.get_fields()
-            if hasattr(field, "verbose_name") and not field.auto_created and not field.primary_key
+            if hasattr(field, "verbose_name")
+            and not field.auto_created
+            and not field.primary_key
+            and field.name not in LIVE_BASE_FIELDS
         ]
     return texts
 

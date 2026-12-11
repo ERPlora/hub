@@ -581,7 +581,7 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F13
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F15 Accept or reject a delivery order
-<!-- from WORKBOOK.md sha256:ee97f7956899 -->
+<!-- from WORKBOOK.md sha256:bdeef815ecce -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
@@ -595,7 +595,9 @@ Steps:
    charge the customer saw, at the "Restaurant — delivery" tax of Taxes and with the address, the postal code and the
    phone in its note ("Calle Mayor 3, 2.º B · 28001 · +34600111222"). It all goes to the kitchen as a delivery order
    ("Delivery"). The order leaves the list and the customer sees it accepted. Whoever accepts does
-   not need the permission to sell at an open price: the delivery charge is the zone's, nobody types it.
+   not need the permission to sell at an open price: the delivery charge is the zone's, nobody types it. That is also
+   why it does not show in **Employees › Approvals** as an open-price sale of theirs, and selling at an open
+   price at the till still takes what their role says.
 3. Or taps **Reject** and confirms ("Reject Ana García's delivery order?"): it leaves the list and the customer sees it
    rejected.
 4. Whoever delivers takes the printed check (the bill), with the address and the phone in the delivery line's note, and
@@ -611,7 +613,7 @@ If it fails: nothing changes, the order keeps waiting and the notice says why. A
 customer's data was erased and there is nowhere to take it ("This order no longer has a delivery
 address: reject it."); whoever cannot accept orders or write in a check of Sales ("You do not have permission").
 Involved: ONLINE_ORDER-F10, ONLINE_ORDER-F14, ONLINE_ORDER-F16, ONLINE_ORDER-F17, SALE-F20, SALE-F21, KITCHEN-F05,
-CUSTOMER-F13, TAX-F16
+CUSTOMER-F13, TAX-F16, BASE-F85
 
 ### ONLINE_ORDER-F16 The customer sees whether their delivery order was accepted
 <!-- from WORKBOOK.md sha256:cf53cad3e9a7 -->

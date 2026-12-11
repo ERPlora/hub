@@ -5,10 +5,10 @@ import { describe, expect, it } from 'vitest';
 
 import { click, mountSale } from '../../__tests__/mount-sale';
 import { category, page, product, service } from './__tests__/fixtures';
+import { shownById, tilesOnScreen } from './__tests__/on-screen';
 import CategoryStrip from './CategoryStrip.vue';
 import PosCatalog from './PosCatalog.vue';
 import ProductGrid from './ProductGrid.vue';
-import ServiceGrid from './ServiceGrid.vue';
 
 const PRODUCTS = 'inventory.product.list';
 const SERVICES = 'service.service.list_for_sale';
@@ -22,7 +22,7 @@ async function setup(props: Record<string, unknown> = {}) {
   const allCount = () => m.wrapper.findComponent(CategoryStrip).props('allCount');
   /** What «All» paints: the grid of articles, with what goes before them. */
   const all = () => m.wrapper.findComponent(ProductGrid);
-  const tiles = () => all().findAll('.pos-grid > ion-button.pos-tile').map((tile) => tile.attributes('data-testid'));
+  const tiles = () => tilesOnScreen(all());
   const inAll = (testid: string) => (all().exists() ? all().findAll(`[data-testid="${testid}"]`) : []);
   return { ...m, allCount, tiles, inAll };
 }
@@ -64,9 +64,8 @@ describe('PosCatalog: «All» with the services of Services', () => {
     await s.result(CATEGORIES, page([category({ id: 'c1' })]));
     s.wrapper.findComponent(CategoryStrip).vm.$emit('update:modelValue', 'c1');
     await s.reopen();
-    expect(s.inAll('pos-service-sv1')).toHaveLength(0);
-    // The «Services» grid is mounted for the count only: it never shows beside the articles of a category.
-    expect(s.wrapper.findComponent(ServiceGrid).attributes('style')).toContain('display: none');
+    // Its tile stays mounted, hidden, so that its count keeps following them.
+    expect(shownById(s.wrapper, 'pos-service-sv1')).toBe(false);
     await s.result(SERVICES, page([service({ id: 'sv1' }), service({ id: 'sv2' })], 2), {}, 2);
     expect(s.allCount()).toBe(7);
   });
