@@ -71,6 +71,18 @@ def test_a_cart_said_by_its_customer_or_its_code_is_shown_as_the_one_found(shop,
     assert card_of(write, {"session_token": "sess_ana"}, language)["session_token"] == "sess_ana"
 
 
+def test_with_nobody_at_hand_the_card_says_the_words_as_said(shop):
+    """An automation's card has nobody to read the cart or the order as: it says what was said, never leaves it out."""
+    said = {
+        "cart_checkout.cart.clear": {"session_token": "sess_ana"},
+        "cart_checkout.cart.delete": {"customer": "garcía"},
+        "cart_checkout.order.complete": {"order_number": NUMBER},
+    }
+    for write, words in said.items():
+        card = assistant.cards.card(get(write), words, "es")
+        assert {field["name"]: field["value"] for field in card["fields"]} == words, write
+
+
 @pytest.mark.parametrize("beside", ["cart_id", "session_token"])
 def test_a_customer_said_beside_the_cart_s_id_or_code_is_not_read(shop, beside):
     """The write takes the cart by its id or its code and never reads the customer said beside it: the card says the
