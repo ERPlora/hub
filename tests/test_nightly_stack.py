@@ -89,7 +89,8 @@ def test_mail_servers_ready_after_the_servers_answer_never_make_the_night_ask_th
 
 
 def test_the_fake_mail_servers_run_before_the_specs_with_the_mailboxes_the_specs_sign_in_to(red):
-    assert red.calls(f"fake-mail hub --imap-port 9773 --smtp-port 9774 --state-dir {red.nightly}/hub/.fake-mail"
+    assert red.calls(f"fake-mail hub --imap-port 9773 --smtp-port 9774 --microsoft-port 9777"
+                     f" --state-dir {red.nightly}/hub/.fake-mail"
                      " --user citas@salon.example:secreto --user info@salon.example:secreto") == 1
     assert red.first("fake-mail hub") < red.first("e2e hub")
 
@@ -100,7 +101,7 @@ def test_the_hub_and_the_specs_trust_the_fake_mail_servers_and_the_saas_never_do
     assert red.calls_re(f"^runserver hub .* {re.escape(trust)} CATALOG_DIR=") == 1
     assert red.calls_re(r"^runserver saas .* DJANGO_SETTINGS_MODULE= SSL_CERT_FILE= CATALOG_DIR=") == 1
     assert red.calls(f"E2E_FAKE_MAIL_DIR={mail} E2E_FAKE_IMAP_PORT=9773 E2E_FAKE_SMTP_PORT=9774"
-                     f" E2E_FAKE_MAIL_PASSWORD=secreto {trust} QA_REAL_PROVIDER=") == 1
+                     f" E2E_FAKE_MAIL_PASSWORD=secreto E2E_FAKE_MICROSOFT_PORT=9777 {trust} QA_REAL_PROVIDER=") == 1
 
 
 def test_the_night_fetches_both_repositories_and_makes_worktrees_of_its_own(red):
@@ -197,10 +198,13 @@ def test_the_fake_mail_servers_log_beside_the_other_servers(world):
 
 def test_the_mail_settings_of_the_shell_that_starts_the_night_never_reach_its_stack(world):
     world.green(DJANGO_SETTINGS_MODULE="config.settings_e2e", SSL_CERT_FILE="/elsewhere/ca-bundle.pem",
-                E2E_FAKE_MAIL_DIR="/elsewhere", E2E_FAKE_IMAP_PORT="1993", E2E_FAKE_MAIL_PASSWORD="other")
+                E2E_FAKE_MAIL_DIR="/elsewhere", E2E_FAKE_IMAP_PORT="1993", E2E_FAKE_MAIL_PASSWORD="other",
+                E2E_FAKE_MICROSOFT_PORT="1444")
     assert world.calls_re(r"^runserver saas .* DJANGO_SETTINGS_MODULE= SSL_CERT_FILE= CATALOG_DIR=") == 1
     assert world.calls("/elsewhere") == 0
-    assert world.calls("E2E_FAKE_IMAP_PORT=9773 E2E_FAKE_SMTP_PORT=9774 E2E_FAKE_MAIL_PASSWORD=secreto") == 1
+    assert world.calls("E2E_FAKE_IMAP_PORT=9773 E2E_FAKE_SMTP_PORT=9774 E2E_FAKE_MAIL_PASSWORD=secreto"
+                       " E2E_FAKE_MICROSOFT_PORT=9777") == 1
+    assert world.calls("E2E_FAKE_MICROSOFT_PORT=1444") == 0
 
 
 def test_a_night_that_cannot_fetch_main_is_red(world):
@@ -290,8 +294,8 @@ def test_nightly_hub_port_moves_the_stack_and_spec_runs_only_that_spec(world):
     assert world.calls_re(r"^runserver saas 127\.0\.0\.1:28771 DB_NAME=saas_e2e_28771 VITE_DEV_PORT=28776 ") == 1
     assert world.calls_re(r"^e2e hub args=--global-timeout=[0-9]+ tests/e2e/sale-sales\.spec\.ts HEAD=") == 1
     assert world.calls_re(r"^lsof -nP -t -sTCP:LISTEN -iTCP:28770 -iTCP:28771 -iTCP:28772 -iTCP:28773 -iTCP:28774"
-                          r" -iTCP:28775 -iTCP:28776 -iTCP:28779$") > 0
-    assert world.calls_re(r"^fake-mail hub --imap-port 28773 --smtp-port 28774 ") == 1
+                          r" -iTCP:28775 -iTCP:28776 -iTCP:28777 -iTCP:28779$") > 0
+    assert world.calls_re(r"^fake-mail hub --imap-port 28773 --smtp-port 28774 --microsoft-port 28777 ") == 1
 
 
 def test_grep_and_a_commit_not_pushed_run_only_those_tests_on_that_commit(world):

@@ -34,7 +34,8 @@
       "checkPassword": "Check the password",
       "loading": "Loading…",
       "unread": "{count} unread",
-      "connect": "Connect an account"
+      "connect": "Connect an account",
+      "signInAgain": "Sign in with Microsoft again"
     },
     "inbox": {
       "search": "Search contact or text…",
@@ -82,7 +83,8 @@
         "no": "No",
         "clear": "Clear filters",
         "remove": "Remove the filter {filter}"
-      }
+      },
+      "signedOut": "The account {address} lost its permission at Microsoft: until someone signs in with Microsoft again, its email does not arrive and nothing is sent from it."
     },
     "conversation": {
       "loading": "Loading…",
@@ -195,12 +197,14 @@
         "connected": "Connected",
         "importing": "Reading the last 30 days…",
         "password_rejected": "Check the password",
-        "unreachable": "The server does not answer"
+        "unreachable": "The server does not answer",
+        "signed_out": "Sign in with Microsoft again"
       },
       "actions": {
         "access": "Who sees it",
         "fix": "Correct",
-        "disconnect": "Disconnect"
+        "disconnect": "Disconnect",
+        "signInAgain": "Sign in with Microsoft again"
       },
       "entity": {
         "one": "account",
@@ -211,6 +215,18 @@
       "disconnectMessage": "Its conversations and its notes are deleted from the Hub. The emails stay in the mailbox.",
       "disconnected": "Account disconnected.",
       "disconnectError": "The account could not be disconnected"
+    },
+    "microsoft": {
+      "signIn": "Sign in with Microsoft",
+      "accounts": "A work or school account or a personal Microsoft account will do.",
+      "approval": {
+        "heading": "Your organization may ask an administrator to approve ERPlora",
+        "text": "If you do not manage your organization's Microsoft 365, send this link to whoever manages it and sign in again once they approve ERPlora."
+      },
+      "shared": "For a shared mailbox (citas{'@'}, info{'@'}), sign in with the account of a person who has “Full access” and “Send as” on it.",
+      "connecting": "Connecting with Microsoft…",
+      "signInAgain": "Sign in with Microsoft again",
+      "reconnected": "{address} is connected again."
     }
   }
 }

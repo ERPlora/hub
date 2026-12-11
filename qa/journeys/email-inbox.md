@@ -10,6 +10,8 @@ Para qué: conectar las direcciones de correo del negocio y llevar sus conversac
 
 - Un negocio con Clientes y la Bandeja de correo, una clienta con ficha y su correo, y una empleada en el equipo.
 - Dos buzones de pruebas (citas@ y pedidos@) y otro correo desde el que escribir como clienta; nunca una cuenta real.
+- Un buzón de pruebas de Microsoft 365 (info@) y, en ese Microsoft 365, una persona que no lo administra, para el paso de
+  la aprobación del administrador.
 
 ## Recorrido
 
@@ -32,3 +34,7 @@ Para qué: conectar las direcciones de correo del negocio y llevar sus conversac
 17. EMAIL_INBOX-F13 — el propietario escribe un pedido a un proveedor desde pedidos@.
 18. EMAIL_INBOX-F03 — la contraseña de pedidos@ cambia en el buzón: la bandeja lo avisa y el propietario la corrige.
 19. EMAIL_INBOX-F04 — pedidos@, desconectada.
+20. EMAIL_INBOX-F23 — la persona que no administra el Microsoft 365 intenta conectar info@: copia el enlace de aprobación y se lo envía al propietario.
+21. EMAIL_INBOX-F23, EMAIL_INBOX-F02 — aprobado, el propietario conecta info@ iniciando sesión con Microsoft; solo la ve él.
+22. EMAIL_INBOX-F05, EMAIL_INBOX-F12 — una clienta escribe a info@ y el propietario le contesta desde la bandeja.
+23. EMAIL_INBOX-F03 — se retira el permiso de ERPlora en Microsoft: la bandeja lo avisa y el propietario vuelve a iniciar sesión con Microsoft.

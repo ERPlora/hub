@@ -115,7 +115,7 @@ function choose(id: unknown): void {
               v-if="row.status === 'password_rejected'"
               class="ei-accounts__warning"
               data-testid="email-inbox-account-check-password"
-            >{{ $t('email_inbox.accounts.checkPassword') }}</small>
+            >{{ row.transport === 'graph' ? $t('email_inbox.accounts.signInAgain') : $t('email_inbox.accounts.checkPassword') }}</small>
           </span>
           <span
             v-if="row.unread > 0"

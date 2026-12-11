@@ -1,21 +1,35 @@
 <script setup lang="ts">
 // «Connect an account», the window Settings, the inbox and the business's chat open: the address and the password,
 // with the servers the Hub found (or written by hand) in «Advanced settings», tried by «Connect»; once the server takes
-// the account it says so (`connected`) and the same window goes on with «Who sees it». It says `close` whenever it
-// closes.
+// the account it says so (`connected`) and the same window goes on with «Who sees it». An address whose email is at
+// Microsoft signs in with Microsoft instead; back from Microsoft's page (`returned`), it says it is connecting, then
+// goes on with «Who sees it», or comes back to the address with why it failed. It says `close` whenever it closes.
 import { FormModal, InlineFeedback } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
-import { IonAccordion, IonAccordionGroup, IonGrid, IonInput, IonInputPasswordToggle, IonItem, IonLabel, IonNote, IonSpinner } from '@ionic/vue';
+import {
+  IonAccordion,
+  IonAccordionGroup,
+  IonButton,
+  IonGrid,
+  IonInput,
+  IonInputPasswordToggle,
+  IonItem,
+  IonLabel,
+  IonNote,
+  IonSpinner,
+} from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
 import { useDiscovery } from '../composables/useDiscovery';
+import type { MicrosoftReturn } from '../composables/useMicrosoftReturn';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { emptyServers } from '../lib/servers';
 import type { AccountServers } from '../operations/accounts';
 import AccessPicker from './AccessPicker.vue';
 import GoogleAppPassword from './GoogleAppPassword.vue';
+import MicrosoftSignIn from './MicrosoftSignIn.vue';
 import ServerFields from './ServerFields.vue';
 
 const TESTID = 'email-inbox-connect';
@@ -24,7 +38,7 @@ const ADVANCED = 'advanced';
 /** The refusals of «Connect» about the servers themselves: «Advanced settings» opens to correct them. */
 const ABOUT_THE_SERVERS = new Set(['email_inbox.server_not_found', 'email_inbox.server_not_allowed', 'email_inbox.server_unreachable']);
 
-const props = defineProps<{ isOpen: boolean }>();
+const props = withDefaults(defineProps<{ isOpen: boolean; returned?: MicrosoftReturn | null }>(), { returned: null });
 const emit = defineEmits<{ connected: [account: { id: string; address: string }]; close: [] }>();
 
 const t = useT();
@@ -41,6 +55,10 @@ const people = ref<string[]>([]);
 const failure = ref<ApiError | null>(null);
 const me = computed(() => session.user.value?.id ?? '');
 const found = useDiscovery(() => address.value);
+const connecting = computed(() => props.returned?.state === 'connecting');
+/** The account a failed sign-in with Microsoft was signing in again. */
+const signingInAgain = computed(() => props.returned?.attempt?.accountId);
+const withMicrosoft = computed(() => !connected.value && (connecting.value || found.signIn.value !== null));
 
 function reset(): void {
   address.value = '';
@@ -52,6 +70,19 @@ function reset(): void {
   failure.value = null;
 }
 watch(() => props.isOpen, (now) => now && reset(), { immediate: true });
+// Back from Microsoft's page: the account connected goes on with «Who sees it»; a refusal comes back to its address.
+watch(
+  () => props.returned,
+  (back) => {
+    if (back?.attempt) address.value = back.attempt.address;
+    if (back?.state === 'failed') failure.value = back.failure;
+    if (back?.state === 'connected' && back.account && !back.account.reconnected) {
+      connected.value = { id: back.account.id, address: back.account.address };
+      emit('connected', connected.value);
+    }
+  },
+  { immediate: true },
+);
 watch(address, (now, before) => {
   // The users of a server written by hand follow the address until they are changed.
   const users = { imap_username: servers.value.imap_username, smtp_username: servers.value.smtp_username };
@@ -79,7 +110,11 @@ function fold(event: CustomEvent<{ value: unknown }>): void {
 }
 
 const open = computed({ get: () => props.isOpen, set: (now: boolean) => !now && emit('close') });
-const holding = computed(() => !connected.value && (address.value !== '' || password.value !== ''));
+const holding = computed(() => !connected.value && !connecting.value && (address.value !== '' || password.value !== ''));
+const title = computed(() => {
+  if (connected.value) return t('email_inbox.access.title');
+  return signingInAgain.value ? t('email_inbox.microsoft.signInAgain') : t('email_inbox.connect.title');
+});
 const canDismiss = useUnsavedChanges(TESTID, holding);
 
 async function tryAccount(): Promise<void> {
@@ -112,7 +147,7 @@ async function submit(): Promise<void> {
     size="md"
     phone-layout="fullscreen"
     :testid="TESTID"
-    :title="connected ? t('email_inbox.access.title') : t('email_inbox.connect.title')"
+    :title="title"
     :submit-label="connected ? t('email_inbox.save') : t('email_inbox.connect.submit')"
     :submit-disabled="!connected && found.microsoft.value"
     :pending="connect.pending.value || setAccess.pending.value"
@@ -126,6 +161,18 @@ async function submit(): Promise<void> {
         v-model="people"
         :fixed="me"
       />
+      <ion-note
+        v-else-if="connecting"
+        role="status"
+        class="ei-connect__looking"
+        data-testid="email-inbox-connect-microsoft-connecting"
+      >
+        <ion-spinner
+          name="crescent"
+          aria-hidden="true"
+        />
+        <span>{{ t('email_inbox.microsoft.connecting') }}</span>
+      </ion-note>
       <div
         v-else
         class="ei-connect"
@@ -140,6 +187,7 @@ async function submit(): Promise<void> {
           autocomplete="email"
           name="address"
           data-testid="email-inbox-connect-address"
+          :readonly="Boolean(signingInAgain)"
           :label="t('email_inbox.connect.address')"
           :error-text="fieldErrors.address"
           :class="{ 'ion-invalid ion-touched': fieldErrors.address }"
@@ -157,7 +205,15 @@ async function submit(): Promise<void> {
           <span>{{ t('email_inbox.connect.looking') }}</span>
         </ion-note>
         <GoogleAppPassword v-if="found.gmail.value" />
+        <MicrosoftSignIn
+          v-if="found.signIn.value"
+          :address="address.trim()"
+          :kind="found.signIn.value.kind"
+          :admin-consent-url="found.signIn.value.admin_consent_url"
+          :account-id="signingInAgain"
+        />
         <ion-input
+          v-if="!found.signIn.value"
           v-model="password"
           mode="md"
           fill="outline"
@@ -189,6 +245,7 @@ async function submit(): Promise<void> {
           {{ t('email_inbox.connect.notFound') }}
         </InlineFeedback>
         <ion-accordion-group
+          v-if="!found.signIn.value"
           data-testid="email-inbox-connect-advanced"
           :value="advanced ? ADVANCED : undefined"
           @ion-change="fold"
@@ -214,6 +271,18 @@ async function submit(): Promise<void> {
           </ion-accordion>
         </ion-accordion-group>
       </div>
+    </template>
+    <template
+      v-if="withMicrosoft"
+      #footer="{ cancel }"
+    >
+      <ion-button
+        fill="clear"
+        data-testid="email-inbox-connect-cancel"
+        @click="cancel"
+      >
+        {{ t('email_inbox.cancel') }}
+      </ion-button>
     </template>
   </FormModal>
 </template>

@@ -18,7 +18,7 @@ from live.errors import Conflict, InvalidPayload, NotFound, OperationError
 from live.operations import atomic, operation
 from live.outbox import record_event
 
-from apps.email_inbox import credentials, discovery, events, mailserver
+from apps.email_inbox import credentials, discovery, events, mailserver, microsoft
 from apps.email_inbox.mailserver import Endpoint, MailServerError, PasswordRejected, Refused, ServerNotAllowed
 from apps.email_inbox.models import Account, AccountAccess
 from apps.email_inbox.queries.access import NO_ACCESS, NO_ACCESS_CODE
@@ -38,6 +38,7 @@ from apps.email_inbox.schemas.accounts import (
 )
 from base.api_keys import KeyCaller
 from base.models import HubUser
+from base import microsoft_return
 from base.operations import is_demo_hub
 from base.services.sessions import acting_hub_user
 
@@ -47,6 +48,7 @@ SERVER_UNREACHABLE = _("The server does not answer. Check the server and the por
 PASSWORD_REJECTED = _("The server does not take the password: %(reason)s")
 SERVER_REFUSED = _("The server refuses: %(reason)s")
 MICROSOFT = _("Microsoft 365 and Outlook.com accounts cannot be connected yet.")
+SIGN_IN_WITH_MICROSOFT = _("Microsoft accounts are connected and corrected by signing in with Microsoft.")
 SERVER_NOT_FOUND = _("The server's settings were not found: write them by hand.")
 SERVER_INCOMPLETE = _("Write the incoming and the outgoing server.")
 EXISTS = _("This account is already connected.")
@@ -61,10 +63,18 @@ NOT_A_TOOL = "Not an assistant tool: a mailbox's password is typed in Settings, 
 # Trying the servers
 
 
+def _microsoft_refusal() -> InvalidPayload:
+    """A Microsoft account takes no password: it signs in with Microsoft, where this Hub has ERPlora's application."""
+    if microsoft.configured():
+        message, code = str(SIGN_IN_WITH_MICROSOFT), "email_inbox.microsoft_sign_in_needed"
+    else:
+        message, code = str(MICROSOFT), "email_inbox.microsoft_unsupported"
+    return InvalidPayload(message, code=code, fields={"address": message})
+
+
 def _refuse_microsoft(address: str, *hosts: str) -> None:
     if discovery.is_microsoft(address, *hosts):
-        message = str(MICROSOFT)
-        raise InvalidPayload(message, code="email_inbox.microsoft_unsupported", fields={"address": message})
+        raise _microsoft_refusal()
 
 
 def _failure(error: MailServerError) -> OperationError:
@@ -146,11 +156,29 @@ def _fields(incoming: Endpoint, outgoing: Endpoint) -> dict:
     database=False,
 )
 def discover(ctx: OperationContext, data: EmailAccountDiscoverIn) -> dict:
-    lookup = _looked_up(data.address)
+    if not microsoft.configured():
+        lookup = _looked_up(data.address)
+    else:
+        offered = _microsoft_of(ctx, data.address)
+        if offered is None:
+            lookup = discovery.discover(data.address)
+            offered = _microsoft_of(ctx, data.address, *lookup.hosts)
+        if offered is not None:
+            return {"found": False, "is_gmail": False, "microsoft": offered}
     gmail = discovery.is_gmail(data.address, *lookup.hosts)
     if lookup.found is None:
         return {"found": False, "is_gmail": gmail}
     return {"found": True, "is_gmail": gmail, **_fields(lookup.found.incoming, lookup.found.outgoing)}
+
+
+def _microsoft_of(ctx: OperationContext, address: str, *hosts: str) -> dict | None:
+    """Signing in with Microsoft, for an address whose email is there; a work account's, with the page where its
+    administrator approves ERPlora."""
+    kind = discovery.microsoft_kind(address, *hosts)
+    if kind is None:
+        return None
+    consent = microsoft.admin_consent_url(microsoft_return.redirect_uri(ctx.request)) if kind == microsoft.WORK else None
+    return {"kind": kind, "admin_consent_url": consent}
 
 
 # Connecting and correcting
@@ -163,27 +191,27 @@ def _connector(ctx: OperationContext) -> HubUser | None:
     return acting_hub_user(ctx)
 
 
-def _exists() -> Conflict:
+def exists() -> Conflict:
+    """The refusal of an address already connected in this business."""
     return Conflict(str(EXISTS), code="email_inbox.account_exists", fields={"address": str(EXISTS)})
 
 
-def _kept(ctx: OperationContext, address: str, servers: tuple[Endpoint, Endpoint], sealed: str) -> Account:
+def keep_account(ctx: OperationContext, address: str, **fields) -> Account:
+    """The account ``address`` kept with ``fields``, to read its last 30 days now; whoever connects it sees it."""
     if Account.objects.filter(address__iexact=address).exists():
-        raise _exists()
+        raise exists()
     connector = _connector(ctx)
     try:
         with atomic():
             account = Account.objects.create(
                 address=address,
-                **_fields(*servers),
-                password_token=sealed,
                 status=Account.Status.IMPORTING,
-                is_gmail=discovery.is_gmail(address, servers[0].host),
                 connected_by=connector,
                 sync_due_at=timezone.now(),
+                **fields,
             )
     except IntegrityError:
-        raise _exists() from None
+        raise exists() from None
     if connector is not None:
         AccountAccess.objects.create(account=account, person=connector)
     return account
@@ -205,9 +233,20 @@ def connect(ctx: OperationContext, data: EmailAccountConnectIn) -> dict:
     _refuse_microsoft(data.address)
     servers = _servers(data)
     _try(*servers, password)
-    account = _kept(ctx, data.address, servers, sealed)
+    account = keep_account(
+        ctx, data.address, **_fields(*servers), password_token=sealed, is_gmail=discovery.is_gmail(data.address, servers[0].host)
+    )
     record_event(ctx, events.ACCOUNT_CONNECTED, {"id": str(account.pk)})
     return {"id": account.pk, "address": account.address, "status": account.status}
+
+
+def reopen(account: Account) -> None:
+    """Save ``account`` corrected: connected again and read in the minute; one never read yet still reads its last 30
+    days first."""
+    account.status = Account.Status.IMPORTING if account.synced_at is None else Account.Status.CONNECTED
+    account.status_message = ""
+    account.unreachable_since, account.sync_due_at = None, timezone.now()
+    account.save()
 
 
 def _locked(account_id) -> Account:
@@ -234,15 +273,13 @@ def update(ctx: OperationContext, data: EmailAccountUpdateIn) -> dict:
     )
     _try(*servers, password)
     account = _locked(data.account_id)
+    if account.transport == Account.Transport.GRAPH:
+        raise _microsoft_refusal()
     for field, value in _fields(*servers).items():
         setattr(account, field, value)
     account.password_token = sealed
     account.is_gmail = discovery.is_gmail(account.address, servers[0].host)
-    # One never read yet still reads its last 30 days first.
-    account.status = Account.Status.IMPORTING if account.synced_at is None else Account.Status.CONNECTED
-    account.status_message = ""
-    account.unreachable_since, account.sync_due_at = None, timezone.now()
-    account.save()
+    reopen(account)
     record_event(ctx, events.ACCOUNT_UPDATED, {"id": str(account.pk)})
     return {"id": account.pk, "address": account.address, "status": account.status}
 

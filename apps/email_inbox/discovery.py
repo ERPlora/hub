@@ -32,6 +32,7 @@ import httpx
 from publicsuffixlist import PublicSuffixList
 
 from apps.email_inbox.mailserver import Endpoint, ServerNotAllowed, imap_answers, server_address, smtp_answers
+from apps.email_inbox.microsoft import PERSONAL, WORK
 from apps.email_inbox.models import Security
 
 ISPDB = "https://autoconfig.thunderbird.net/v1.1/{domain}"
@@ -86,6 +87,14 @@ def is_microsoft(address: str, *hosts: str) -> bool:
     if _domain(address) in MICROSOFT_DOMAINS:
         return True
     return any(_host(host) == suffix or _host(host).endswith(f".{suffix}") for host in hosts for suffix in MICROSOFT_SERVERS)
+
+
+def microsoft_kind(address: str, *hosts: str) -> str | None:
+    """``"personal"`` for an account of Outlook.com (its own domains), ``"work"`` for any other of Microsoft 365, and
+    ``None`` for an address whose email is not at Microsoft."""
+    if _domain(address) in MICROSOFT_DOMAINS:
+        return PERSONAL
+    return WORK if is_microsoft(address, *hosts) else None
 
 
 def is_gmail(address: str, *hosts: str) -> bool:

@@ -166,6 +166,22 @@ def test_microsoft_is_known_by_its_domains_and_by_its_servers(address, hosts, mi
 
 
 @pytest.mark.parametrize(
+    ("address", "hosts", "kind"),
+    [
+        ("ana@outlook.com", (), "personal"),
+        ("ana@Hotmail.com", ("outlook.office365.com",), "personal"),
+        ("ana@live.com", (), "personal"),
+        ("info@salon.example", ("outlook.office365.com",), "work"),
+        ("info@salon.example", ("salon-example.mail.protection.outlook.com",), "work"),
+        ("info@salon.example", ("imap.salon.example",), None),
+        ("ana@gmail.com", (), None),
+    ],
+)
+def test_an_account_of_outlook_com_is_personal_and_any_other_of_microsoft_is_of_work(address, hosts, kind):
+    assert discovery.microsoft_kind(address, *hosts) == kind
+
+
+@pytest.mark.parametrize(
     ("address", "imap_host", "gmail"),
     [
         ("ana@gmail.com", "", True),

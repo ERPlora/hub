@@ -63,6 +63,7 @@ export const account = (over: Partial<AccountOut> = {}): AccountOut => ({
   address: 'citas@salon.example',
   status: 'connected',
   status_message: '',
+  transport: 'imap',
   is_chat: false,
   unread: 2,
   connected_at: '2026-11-01T09:00:00Z',

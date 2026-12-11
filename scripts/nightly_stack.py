@@ -185,7 +185,7 @@ class Night:
         port = settings.port
         self.settings, self.folder, self.specs, self.shard = settings, folder, specs, shard
         self.hub_port, self.saas_port, self.provider_port = port, port + 1, port + 2
-        self.ports = (port, port + 1, port + 2, port + 3, port + 4, port + 5, port + 6, port + 9)
+        self.ports = (port, port + 1, port + 2, port + 3, port + 4, port + 5, port + 6, port + 7, port + 9)
         self.hub_db, self.saas_db = f"hub_e2e_{port}", f"saas_e2e_{port + 1}"
         self.hub_wt, self.saas_wt = f"{settings.nightly_dir}/hub", f"{settings.nightly_dir}/saas"
         mail = f"{self.saas_wt}/.mail-{self.saas_port}"
@@ -199,11 +199,12 @@ class Night:
                          "HUB_CALLBACK_TEMPLATE": f"http://{{slug}}.localhost:{port}/auth/callback",
                          "HUB_ADMIN_CALLBACK_URL": f"http://hubs.localhost:{port}/auth/callback",
                          "OPENAI_API_KEY": "sk-e2e-0000000000000000000000000000e2e1"}
-        # The inbox's fake mail servers (tests/e2e/README.md, «La Bandeja de correo»): the Hub and the specs trust their
-        # certificate and connect to this machine, where they listen; the SaaS never.
+        # The inbox's fake mail servers and fake Microsoft (tests/e2e/README.md, «La Bandeja de correo»): the Hub and the
+        # specs trust their certificate and connect to this machine, where they listen; the SaaS never.
         self.fake_mail = f"{self.hub_wt}/.fake-mail"
         self.mail_env = {"E2E_FAKE_MAIL_DIR": self.fake_mail, "E2E_FAKE_IMAP_PORT": str(port + 3),
                          "E2E_FAKE_SMTP_PORT": str(port + 4), "E2E_FAKE_MAIL_PASSWORD": FAKE_MAIL_PASSWORD,
+                         "E2E_FAKE_MICROSOFT_PORT": str(port + 7),
                          "DJANGO_SETTINGS_MODULE": "config.settings_e2e",
                          "SSL_CERT_FILE": f"{self.fake_mail}/ca-bundle.pem"}
         self.own_group = os.getpgrp()
@@ -275,7 +276,8 @@ class Night:
         """The servers write their certificate and then `ready` into their folder once they listen."""
         command = ["uv", "run", "python", "-m", "apps.email_inbox.tests.fake_mail",
                    "--imap-port", self.mail_env["E2E_FAKE_IMAP_PORT"],
-                   "--smtp-port", self.mail_env["E2E_FAKE_SMTP_PORT"], "--state-dir", self.fake_mail]
+                   "--smtp-port", self.mail_env["E2E_FAKE_SMTP_PORT"],
+                   "--microsoft-port", self.mail_env["E2E_FAKE_MICROSOFT_PORT"], "--state-dir", self.fake_mail]
         for address in FAKE_MAILBOXES:
             command += ["--user", f"{address}:{FAKE_MAIL_PASSWORD}"]
         with open(f"{self.folder}/fake-mail.log", "ab") as out:

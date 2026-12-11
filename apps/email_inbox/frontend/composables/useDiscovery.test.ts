@@ -1,7 +1,7 @@
 // Finding an address's servers as it is typed (EMAIL_INBOX-F01), as Thunderbird does: once the address is complete the
 // Hub looks them up; the servers it found, to correct them; Google says it needs an app password, Microsoft 365 and
-// Outlook.com that they cannot be connected yet, and an address whose servers were not found asks for them by hand.
-// The Hub decides each of those.
+// Outlook.com that they cannot be connected yet (or, once the Hub can, that they sign in with Microsoft), and an address
+// whose servers were not found asks for them by hand. The Hub decides each of those.
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h, ref } from 'vue';
 
@@ -74,5 +74,14 @@ describe('useDiscovery', () => {
     const s = await setup([422, { error: { code: 'email_inbox.microsoft_unsupported', message: 'No.' } }]);
     await s.type('salon@outlook.com');
     expect(s.it.microsoft.value).toBe(true);
+  });
+
+  it('offers signing in with Microsoft when the Hub says the email is there, and forgets it when the address changes', async () => {
+    const microsoft = { kind: 'work', admin_consent_url: 'https://login.microsoftonline.com/organizations/v2.0/adminconsent?client_id=x' };
+    const s = await setup([200, { found: false, is_gmail: false, microsoft }]);
+    await s.type('citas@salon.example');
+    expect([s.it.signIn.value, s.it.microsoft.value, s.it.notFound.value]).toEqual([microsoft, false, false]);
+    await s.type('citas@salon');
+    expect(s.it.signIn.value).toBeNull();
   });
 });

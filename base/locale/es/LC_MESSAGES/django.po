@@ -3246,3 +3246,27 @@ msgstr "PIN"
 msgctxt "access"
 msgid "Badge"
 msgstr "Placa"
+
+#: templates/base/microsoft_expired.html
+msgid "Sign in with Microsoft again"
+msgstr "Vuelve a iniciar sesión con Microsoft"
+
+#: templates/base/microsoft_expired.html
+msgid "The sign-in with Microsoft expired"
+msgstr "El inicio de sesión con Microsoft ha caducado"
+
+#: templates/base/microsoft_expired.html
+msgid "Go back to the Hub and sign in with Microsoft again."
+msgstr "Vuelve al Hub e inicia sesión con Microsoft otra vez."
+
+#: templates/base/microsoft_approved.html
+msgid "ERPlora is approved"
+msgstr "ERPlora ya está aprobada"
+
+#: templates/base/microsoft_approved.html
+msgid ""
+"The people of your organization can now sign in with Microsoft in the Hub to "
+"connect their mailbox."
+msgstr ""
+"Las personas de tu organización ya pueden iniciar sesión con Microsoft en el "
+"Hub para conectar su buzón."

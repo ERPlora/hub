@@ -34,7 +34,8 @@
       "checkPassword": "Revisa la contraseña",
       "loading": "Cargando…",
       "unread": "{count} sin leer",
-      "connect": "Conectar una cuenta"
+      "connect": "Conectar una cuenta",
+      "signInAgain": "Vuelve a iniciar sesión con Microsoft"
     },
     "inbox": {
       "search": "Buscar contacto o texto…",
@@ -82,7 +83,8 @@
         "no": "No",
         "clear": "Quitar filtros",
         "remove": "Quitar el filtro {filter}"
-      }
+      },
+      "signedOut": "La cuenta {address} ha perdido el permiso de Microsoft: hasta que se vuelva a iniciar sesión con Microsoft no llega su correo ni sale nada desde ella."
     },
     "conversation": {
       "loading": "Cargando…",
@@ -195,12 +197,14 @@
         "connected": "Conectada",
         "importing": "Leyendo los últimos 30 días…",
         "password_rejected": "Revisa la contraseña",
-        "unreachable": "El servidor no contesta"
+        "unreachable": "El servidor no contesta",
+        "signed_out": "Vuelve a iniciar sesión con Microsoft"
       },
       "actions": {
         "access": "Quién la ve",
         "fix": "Corregir",
-        "disconnect": "Desconectar"
+        "disconnect": "Desconectar",
+        "signInAgain": "Volver a iniciar sesión con Microsoft"
       },
       "entity": {
         "one": "cuenta",
@@ -211,6 +215,18 @@
       "disconnectMessage": "Se borran del Hub sus conversaciones y sus notas. Los correos siguen en el buzón.",
       "disconnected": "Cuenta desconectada.",
       "disconnectError": "No se pudo desconectar la cuenta"
+    },
+    "microsoft": {
+      "signIn": "Iniciar sesión con Microsoft",
+      "accounts": "Vale una cuenta profesional o educativa o una cuenta personal de Microsoft.",
+      "approval": {
+        "heading": "Tu organización puede pedir que un administrador apruebe ERPlora",
+        "text": "Si no administras el Microsoft 365 de tu organización, envía este enlace a quien lo administra y vuelve a iniciar sesión cuando apruebe ERPlora."
+      },
+      "shared": "Para un buzón compartido (citas{'@'}, info{'@'}), entra con la cuenta de una persona que tenga «Acceso total» y «Enviar como» sobre él.",
+      "connecting": "Conectando con Microsoft…",
+      "signInAgain": "Vuelve a iniciar sesión con Microsoft",
+      "reconnected": "{address} vuelve a estar conectada."
     }
   }
 }
