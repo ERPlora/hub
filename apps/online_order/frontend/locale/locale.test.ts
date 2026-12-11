@@ -14,7 +14,8 @@ describe('online_order catalogues (en source + es)', () => {
   itChecksAppCatalogues(CATALOGUES, { placeholders: 'only' });
 
   it('say what the WORKBOOK’s screen says', () => {
-    expect(ES.get('online_order.qrCodes.title')).toBe('Códigos QR');
+    expect(ES.get('online_order.title')).toBe('Pedidos online');
+    expect(ES.get('online_order.tabs.label')).toBe('Secciones de Pedidos online');
     expect(ES.get('online_order.qrCodes.print')).toBe('Imprimir hoja');
     expect(ES.get('online_order.qrCodes.actions.regenerate')).toBe('Regenerar QR');
     expect(ES.get('online_order.qrCodes.actions.generate')).toBe('Generar QR');
@@ -24,7 +25,6 @@ describe('online_order catalogues (en source + es)', () => {
     expect(ES.get('online_order.qrCodes.goToTables')).toBe('Ir a Mesas');
     expect(ES.get('online_order.qrCodes.printFailed')).toBe('No se ha podido imprimir la hoja.');
     expect(ES.get('online_order.sheet.scan')).toBe('Escanea para pedir');
-    expect(ES.get('online_order.orders.title')).toBe('Pedidos');
     expect(ES.get('online_order.orders.reject.titleDeletedTable')).toBe('¿Rechazar el pedido de una mesa borrada?');
     expect(ES.get('online_order.orders.actions.accept')).toBe('Aceptar');
     expect(ES.get('online_order.orders.actions.reject')).toBe('Rechazar');

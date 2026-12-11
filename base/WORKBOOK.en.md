@@ -2645,23 +2645,25 @@ If it fails: until they accept, they show as "Not in yet".
 Involved: BASE-F77, BASE-F81
 
 ### BASE-F81 Understand how each person gets in
-<!-- from WORKBOOK.md sha256:e504fe5d8903 -->
+<!-- from WORKBOOK.md sha256:b6602e0579f5 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Staff
 Steps:
   1. In **Employees › Staff**, a row per person (on a phone, the user and their status; the rest, when the row opens): **User** (their
      initials and their name, with "You" under it on one's own; a name that does not fit goes on to another line), **Email** (only for whoever sees the team's
-     contact details: owner, administrator and manager), **Role** (the accountancy firm, the last one), **Access** and
-     **Status**.
+     contact details: owner, administrator and manager), **Role** (the one that rules in this business: the business's
+     own, by its name, if they have been given one, and otherwise the one of their invitation; the accountancy firm, the
+     last one), **Access** and **Status**.
   2. **Access** says how they get in: "Account" always, and "PIN" and "Badge" if they have them (for example,
      "Account + PIN + Badge").
   3. **Status** says "Active" or, if erplora.com already invited them and they have not come in yet, "Not in yet".
   4. They search with "Search person…". Whoever runs the business taps a row to open the person's page.
 In: the people of the business.
-Out: nothing saved. It updates by itself when somebody chooses or loses their PIN or their badge.
+Out: nothing saved. It updates by itself when somebody chooses or loses their PIN or their badge, or is given another
+role of the business.
 If it fails: "The people of this business could not be loaded." with "Retry".
-Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F137
+Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F130, BASE-F137
 
 ### BASE-F82 See the business's roles and what each one allows
 <!-- from WORKBOOK.md sha256:3357e1cc9a59 -->
@@ -2671,7 +2673,7 @@ Screen: Employees · Roles; Employees · Roles · What it allows
 Steps:
   1. In **Employees › Roles**, the roles of this business. Each person gets one when invited on erplora.com, and
      it is changed there.
-  2. A row per role (on a phone, the role and how many people have it; the rest, when the row opens): "Owner", "Administrator", "Manager", "Employee" and "Accountant", with
+  2. A row per role (on a phone, the role and how many people have it; the rest, when the row opens): "Owner", "Admin", "Manager", "Employee" and "Accountant", with
      "Basic", how many people have it and how many permissions it gives. They are erplora.com's basic roles:
      each app brings what it gives each basic role in it, and an app may bring a basic role of its own when its
      features call for it. Below them, by their name, the business's own roles, with "Custom": whoever
@@ -2805,7 +2807,7 @@ answered "This is one of erplora.com's roles. Duplicate it and change the copy."
 Involved: BASE-F82, BASE-F97, BASE-F98, BASE-F127, BASE-F130
 
 ### BASE-F130 Give a person a role of your own
-<!-- from WORKBOOK.md sha256:06debc1804a7 -->
+<!-- from WORKBOOK.md sha256:0b414e1de961 -->
 Status: done
 Actor: owner, administrator
 Screen: A person's page; Assistant
@@ -2842,7 +2844,7 @@ of the business, "That person is not in this business.". If somebody deletes the
 deleted or given, never both: one hears "This role does not exist in this business." or "2 people have this role. Give
 them another before deleting it.". On the page, what is refused on choosing is said under "Role", which goes back to the
 role they had; if the roles cannot be loaded, "The roles could not be loaded." with "Retry".
-Involved: BASE-F13, BASE-F82, BASE-F84, BASE-F97, BASE-F98, BASE-F100, BASE-F127, BASE-F128, BASE-F129
+Involved: BASE-F13, BASE-F81, BASE-F82, BASE-F84, BASE-F97, BASE-F98, BASE-F100, BASE-F127, BASE-F128, BASE-F129
 
 ### BASE-F131 See in the bell the roles to review
 <!-- from WORKBOOK.md sha256:a1822b65cbe1 -->
@@ -3592,7 +3594,7 @@ nobody is left without a way out.
 Involved: BASE-F01, BASE-F12, BASE-F97
 
 ### BASE-F104 See the assistant's plan, the usage limit and extend it
-<!-- from WORKBOOK.md sha256:5f167b2f3314 -->
+<!-- from WORKBOOK.md sha256:6fd1ed332353 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3607,9 +3609,10 @@ Steps:
      "You have used all 300 messages of this month." with "They renew on November 1."; also when the panel opens
      with the month already spent.
   5. The owner sees, in the browser, "Upgrade plan", which opens the plan's page on erplora.com in another tab,
-     already signed in with their account (BASE-F11); in the app installed from the store it does not show. Whoever is
-     not the owner sees "Ask the business's owner to upgrade the plan.". There are no message packs: it is extended by
-     upgrading the plan. In ERPlora's own business, which has no plan, nobody sees "Upgrade plan" nor whom to ask for
+     already signed in with their account (BASE-F11); in the app installed from the store it does not show, nor on a
+     device they entered with their PIN, and then they see only the numbers and the day they renew: the owner is never
+     told to ask the owner. Whoever is not the owner sees "Ask the business's owner to upgrade the plan.", in the app
+     too. There are no message packs: it is extended by upgrading the plan. In ERPlora's own business, which has no plan, nobody sees "Upgrade plan" nor whom to ask for
      it: the answer says "This is ERPlora's own business: it has no plan.".
   6. With a plan without the assistant, the foot says "Your plan does not include the assistant.", with "Upgrade
      plan" for the owner; the panel opens anyway.
