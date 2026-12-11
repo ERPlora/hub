@@ -257,7 +257,7 @@ changes?" when something typed or chosen has not been saved: "Keep editing" keep
 the window without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:4d7b89e7407d -->
+<!-- from WORKBOOK.md sha256:e6f48ee017d1 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -287,6 +287,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F24 | The business's logo comes out on the receipt, the bill and the invoice | common | done |
 | PRINTING-F25 | Switch to automatic a network printer straight out of the box | common | done |
 | PRINTING-F26 | Leave the bill and the receipt to the main till | common | done |
+| PRINTING-F27 | Set up a WiFi printer straight out of the box | common | not done — missing in the ERPlora app for Android and in the "Set up my network printer" window |
 
 ### PRINTING-F01 See how printing is going
 <!-- from WORKBOOK.md sha256:caf09a5741ae -->
@@ -952,7 +953,7 @@ text mode, the paper comes out without a logo.
 Involved: BASE-F134, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, INVOICE-F18
 
 ### PRINTING-F25 Switch to automatic a network printer straight out of the box
-<!-- from WORKBOOK.md sha256:3342be241fb6 -->
+<!-- from WORKBOOK.md sha256:4cb8b230ef5a -->
 Status: done
 Actor: administrator, manager
 Screen: Printers ("Search printers" and "Set up my network printer" windows; only inside the ERPlora app)
@@ -960,8 +961,8 @@ Steps:
 1. Plug the new printer into the router. It leaves the factory with a fixed address (the Iggual, 192.168.1.100) that
    is almost never the one of the shop's network, and that is why "Search printers" does not see it.
 2. In **Printing → Printers**, tap "Search printers" and, in the window, "Set up my network printer".
-3. Choose the brand in "Brand" (today, only Iggual). The app asks the printers of that brand and lists the ones that
-   answer, even on another network: the new one is the one with "Fixed address".
+3. Choose the brand of your cable printer in "Brand" (today, "Iggual"). The app asks the printers of that brand and
+   lists the ones that answer, even on another network: the new one is the one with "Fixed address".
 4. Tap "Set up" on yours. The app switches it to automatic, the printer restarts and a few seconds later it comes back
    with the address the router gives it.
 5. "New printer" opens with its name ("Iggual (192.168.100.174)"), its address and port 9100 already filled in, and
@@ -978,7 +979,7 @@ the app not linked to the business or if the search fails, the same notices as i
 If the business already had a printer at its new address: "The printer is ready: the business already had it at 192.168.100.174.", without
 opening "New printer". In a browser, or with an app that cannot set up any brand yet, "Set up my network printer" does
 not show.
-Involved: PRINTING-F02, PRINTING-F03, PRINTING-F04, HUB_APP-F34 (ERPlora/app)
+Involved: PRINTING-F02, PRINTING-F03, PRINTING-F04, PRINTING-F27, HUB_APP-F34 (ERPlora/app)
 
 ### PRINTING-F26 Leave the bill and the receipt to the main till
 <!-- from WORKBOOK.md sha256:38e79d325692 -->
@@ -1008,6 +1009,52 @@ receipt: it is switched on again or the main till is set up from it.
 Involved: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10, PRINTING-F18, PRINTING-F22,
 SALE-F21, SALE-F29
 
+### PRINTING-F27 Set up a WiFi printer straight out of the box
+<!-- from WORKBOOK.md sha256:ec98ac2e4cd4 -->
+Status: not done — the ERPlora app for Android has yet to reach the printer in the two states it can be in (offer it
+the network it looks for as it comes out of the box, or join the one it gives out after a factory reset), give it the
+business's WiFi and find it on that WiFi afterwards; and the "Set up my network printer" window has yet to carry the
+"Iggual WiFi" brand with its form. How the factory reset is confirmed in the menu the printer prints is also still to
+be written down, which is why the notice points to that paper (ERPlora/app#123)
+Actor: administrator, manager
+Screen: Printers ("Search printers" and "Set up my network printer" windows; only inside the ERPlora app for
+Android 10 or later)
+Steps:
+1. Switch on the new printer near the tablet. It does not know the business's WiFi, and that is why "Search printers"
+   does not see it. As it comes out of the box it looks for a WiFi network with a fixed name, and after a factory
+   reset it gives out its own, "Printer": the app tries both ways by itself and there is nothing to choose.
+2. In **Printing → Printers**, tap "Search printers" and, in the window, "Set up my network printer".
+3. Choose "Iggual WiFi" in "Brand". The option only shows if the installed app can set it up.
+4. "WiFi network" comes already filled in with the network the tablet is connected to. Type its password in "WiFi
+   password" and tap "Set up". The password only travels to the printer: it is not kept in the Hub or in any log.
+5. Accept whatever Android asks: the first time, the nearby devices permission; and, if the printer gives out its
+   network, connecting to it. Meanwhile the window says "Connecting to the printer…".
+6. As soon as it reaches the printer, the app gives it the business's WiFi with the address on automatic ("Sending
+   the WiFi to the printer…"). When the app cannot restart it by itself, it asks "Turn the printer off and on: it does
+   not switch network until it restarts."; otherwise it restarts it and there is no need to touch the printer. Then it
+   waits for the printer: "Waiting for the printer on the business's WiFi…".
+7. The printer shows up on the business's WiFi and "New printer" opens with its name ("Iggual WiFi
+   (192.168.100.175)"), its address and port 9100 already filled in, and "Printer ready at 192.168.100.175: give it
+   its role and save it." shows. Choose its "Role" and tap "Save", as when adding a printer by its address.
+8. While the app waits, the window does not close by itself; "Cancel" stops it and the tablet drops the connection
+   with the printer.
+In: the brand, the tablet's WiFi and the password you type, which only passes on its way to the printer.
+Out: the printer on the business's WiFi, with the address the router gives it, and added to the business as in
+PRINTING-F03. The WiFi password is not kept in the Hub.
+If it fails: if the tablet does not reach the printer either way, "The tablet could not connect to the printer." and
+"Check that it is switched on and near the tablet, tap “Set up” again and accept whatever Android asks. If it still
+does not find it, reset it to factory settings: hold FEED down while you switch it on until it prints its menu,
+choose “Factory reset” with short presses and confirm it as the paper says.". If the tablet reaches it but cannot
+give it the WiFi, "This device could not talk to the printer.". If the printer then does not show up on the
+business's WiFi, "The printer did not show up on the business's WiFi." and "Check the password and that the network
+is not WPA3 only, and tap “Set up” again. If on trying again the tablet no longer finds the printer, reset it to
+factory settings.". Without permission for the local network, with the app not linked to the business or if the
+search fails, the same notices as in "Search printers".
+If the business already had a printer at its new address: "The printer is ready: the business already had it at
+192.168.100.175.", without opening "New printer". In a browser "Set up my network printer" does not show; with an app
+that cannot set up this brand, or on an Android earlier than 10, "Iggual WiFi" does not show in "Brand".
+Involved: PRINTING-F03, PRINTING-F25, HUB_APP-F36 (ERPlora/app)
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:79fbdbb33ea2 -->
 
@@ -1033,12 +1080,12 @@ The other apps and the assistant use Printing through these operations, by their
 | Whether a role's station answers right now: ready (a set-up device that prints it gave signs in the last 90 s), not connected (set up, but silent) or not set up (none); for the Home's health row and the "Your printer" card | view | F21 | `printing.device.health` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:d2885f689535 -->
+<!-- from WORKBOOK.md sha256:01adddb3967d -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
 | Saves the settings (only what is sent) | settings | F06 | `printing.settings.update` |
-| Adds a printer | settings | F03, F25 | `printing.printer.create` |
+| Adds a printer | settings | F03, F25, F27 | `printing.printer.create` |
 | Changes a printer, or deactivates and activates it | settings | F04 | `printing.printer.update` |
 | Queues a printer's test page, or its lettered test | print | F05 | `printing.printer.test` |
 | Queues a printer's drawer test: it opens the drawer and prints nothing | print | F23 | `printing.printer.test_drawer` |
