@@ -8,7 +8,7 @@ from django.db import IntegrityError
 from django.utils import translation
 from django.utils.translation import gettext, gettext_lazy as _, ngettext
 from live.context import OperationContext
-from live.errors import Conflict, InvalidPayload, OperationError, PermissionDenied
+from live.errors import Conflict, InvalidPayload, PermissionDenied
 from live.meta import all_live_app_configs
 from live.operations import AI, atomic, on_commit, operation
 from live.outbox import record_event
@@ -111,7 +111,9 @@ def _update_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) 
             "in base.role.detail). Whoever has the role notices at once."
         ),
         "risk": "high",
-        "preview": {"operation": "base.role.detail", "fields": ["members"]},
+        # The role said in words, found as the write finds it: several or none draw no card.
+        "check": "base.role.find",
+        "preview": {"operation": "base.role.find", "fields": ["members"]},
         "summary": _update_summary,
         "asks": {
             "en": (
@@ -132,7 +134,7 @@ def role_update(ctx: OperationContext, data: RoleUpdateIn) -> dict:
     sent = data.model_dump(exclude_none=True, exclude={"role"})
     if not sent:
         raise InvalidPayload(gettext("Nothing to change."), code="base.nothing_to_change")
-    role = _own_role(data.role)
+    role = _own_role(ctx, data.role)
     _not_their_own(ctx, role)
     if data.name is not None:
         role.name = _named(data.name)
@@ -172,22 +174,23 @@ def _changed_states(ctx: OperationContext, role: BusinessRole, changes: dict[str
     permission=MANAGE_ROLES,
     input=RoleIn,
     output=RoleDeleteOut,
-    ai=AI(
-        description=(
+    ai={
+        "description": (
             "Deletes a role the business made, for good; never a basic one. Refused while somebody of the business has "
             "it."
         ),
-        risk="high",
-        preview={"operation": "base.role.detail", "fields": ["members"]},
-        asks={
+        "risk": "high",
+        "check": "base.role.find",
+        "preview": {"operation": "base.role.find", "fields": ["members"]},
+        "asks": {
             "en": ("delete the Cashier role", "we don't use the Shift lead role any more, remove it"),
             "es": ("borra el rol Cajero", "ya no usamos el rol Jefe de turno, elimínalo"),
         },
-    ),
+    },
 )
 def role_delete(ctx: OperationContext, data: RoleIn) -> dict:
     """«Delete»: while nobody of the business holds it; whoever left with it, or it never ruled, keeps none."""
-    role = _own_role(data.role)
+    role = _own_role(ctx, data.role)
     key = str(role.pk)
     members = queries.roles.members_by_role(ctx.scope)[key]
     if members:
@@ -206,19 +209,6 @@ def role_delete(ctx: OperationContext, data: RoleIn) -> dict:
     return {"key": key}
 
 
-def _assign_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) -> list[dict]:
-    """The person by their name also for whoever manages roles and may not open their page, which names them on every
-    other card."""
-    if any(field["name"] == "person" for field in fields):
-        return fields
-    try:
-        person = queries.people.person_of(ctx, str(arguments.get("person")))
-    except OperationError:
-        return fields
-    label = gettext(str(RoleAssignIn.model_fields["person"].title))
-    return [{"name": "person", "label": label, "kind": "text", "value": person["name"]}, *fields]
-
-
 @operation(
     "base.role.assign",
     kind="command",
@@ -233,8 +223,9 @@ def _assign_summary(ctx: OperationContext, arguments: dict, fields: list[dict]) 
             "may do. It takes effect at once. Another basic one is given on erplora.com."
         ),
         "risk": "high",
-        "preview": {"operation": "base.role.detail", "fields": ["members"]},
-        "summary": _assign_summary,
+        # The person and the role said in words, found as the write finds them: several or none draw no card.
+        "check": ("base.role.person", "base.role.find"),
+        "preview": {"operation": "base.role.find", "fields": ["members"]},
         "asks": {
             "en": (
                 "give Luis the Cashier role",
@@ -261,7 +252,7 @@ def role_assign(ctx: OperationContext, data: RoleAssignIn) -> dict:
     if why is not None:
         message = str(people_rules.ROLE_REFUSALS[why])
         raise PermissionDenied(message, code=why, fields={"person": message})
-    held = RoleHeld(person["role"], _role_to_give(data.role, person))
+    held = RoleHeld(person["role"], _role_to_give(ctx, data.role, person))
     _held_by_who_asks(ctx, _does(held), field="role")
     HubUser.objects.update_or_create(
         username=person["id"],
@@ -285,9 +276,10 @@ def role_assign(ctx: OperationContext, data: RoleAssignIn) -> dict:
         }
 
 
-def _role_to_give(key: str, person: dict) -> BusinessRole | None:
-    """The role of the business ``key`` names, held until the COMMIT so nobody deletes it meanwhile; ``None`` for the
-    role of the person's invitation."""
+def _role_to_give(ctx: OperationContext, said: str, person: dict) -> BusinessRole | None:
+    """The role of the business ``said`` names (``role_key``), held until the COMMIT so nobody deletes it meanwhile;
+    ``None`` for the role of the person's invitation."""
+    key = queries.roles.role_key(ctx, said)
     basic = queries.roles.basic_role(key)
     if basic is None:
         return queries.roles.business_role(key, for_update=True)
@@ -297,7 +289,9 @@ def _role_to_give(key: str, person: dict) -> BusinessRole | None:
     return None
 
 
-def _own_role(key: str) -> BusinessRole:
+def _own_role(ctx: OperationContext, said: str) -> BusinessRole:
+    """The role of the business ``said`` names (``role_key``), held until the COMMIT; never a basic one."""
+    key = queries.roles.role_key(ctx, said)
     if queries.roles.basic_role(key) is not None:
         raise Conflict(
             gettext("This is one of erplora.com's roles. Duplicate it and change the copy."), code="base.role_basic"
