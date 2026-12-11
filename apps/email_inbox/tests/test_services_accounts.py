@@ -101,14 +101,12 @@ def last_statements(monkeypatch):
         yield seen
 
 
-def test_nothing_of_the_business_is_locked_while_the_servers_answer(fake_mail, mailbox, owner, last_statements):
+def test_nothing_of_the_business_is_read_while_the_servers_answer(fake_mail, mailbox, owner, last_statements):
     # In a test the operation's transaction opens as a SAVEPOINT; in production it opens with its first statement.
     connect(fake_mail, as_person(owner, "hub_owner"))
     update(fake_mail, as_person(owner, "hub_owner"), Account.objects.get())
-    connected, corrected = last_statements
-    assert connected.startswith("SAVEPOINT")
-    # Correcting only asks first, unlocked, whether the account is a Microsoft one, which takes no password.
-    assert corrected.startswith("SELECT") and '"transport"' in corrected and "FOR UPDATE" not in corrected
+    assert len(last_statements) == 2
+    assert all(statement.startswith("SAVEPOINT") for statement in last_statements)
 
 
 def test_a_refused_password_says_what_the_server_said_and_connects_nothing(fake_mail, mailbox, owner):

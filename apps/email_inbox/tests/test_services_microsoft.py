@@ -498,7 +498,8 @@ def test_a_password_connects_no_microsoft_account_once_signing_in_is_offered(fak
     assert refused.fields == {"address": "Microsoft accounts are connected and corrected by signing in with Microsoft."}
 
 
-def test_a_microsoft_account_is_not_corrected_with_a_password_nor_any_server_tried(fake_microsoft, fake_mail, owner):
+def test_a_microsoft_account_is_not_corrected_with_a_password(fake_microsoft, fake_mail, owner):
+    fake_mail.add_user(ADDRESS, "app-password")
     account = make_microsoft_account(fake_microsoft.grant(ADDRESS))
     payload = {"account_id": str(account.pk), "password": "app-password", **fake_mail.account_fields(ADDRESS)}
 
@@ -506,5 +507,4 @@ def test_a_microsoft_account_is_not_corrected_with_a_password_nor_any_server_tri
 
     account.refresh_from_db()
     assert (refused.code, refused.status) == ("email_inbox.microsoft_sign_in_needed", 422)
-    assert fake_mail.commands == []
     assert (account.transport, account.imap_host, account.password_token) == ("graph", "", "")

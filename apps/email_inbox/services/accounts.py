@@ -261,11 +261,10 @@ def update(ctx: OperationContext, data: EmailAccountUpdateIn) -> dict:
         Endpoint(data.imap_host, data.imap_port, data.imap_security, data.imap_username),
         Endpoint(data.smtp_host, data.smtp_port, data.smtp_security, data.smtp_username),
     )
-    # A plain read, before the servers are tried: the row is locked only once they have answered.
-    if Account.objects.filter(pk=data.account_id, transport=Account.Transport.GRAPH).exists():
-        raise _microsoft_refusal()
     _try(*servers, password)
     account = _locked(data.account_id)
+    if account.transport == Account.Transport.GRAPH:
+        raise _microsoft_refusal()
     for field, value in _fields(*servers).items():
         setattr(account, field, value)
     account.password_token = sealed
