@@ -302,7 +302,11 @@ una línea, y no se confirma nada; lo que no tiene un campo en el formulario sal
 siempre el proveedor, la fecha y el total (o las líneas de IVA); en una factura, además, el número y al
 menos una línea de IVA: sin ninguna, bajo «Tipos de IVA» sale «Añade al menos una línea de IVA. Si la
 factura no lleva IVA, pon 0 %.». El NIF del proveedor no hace falta: la factura de un proveedor
-extranjero puede no traer ninguno. Si puede ser un duplicado, sale el aviso de EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
+extranjero puede no traer ninguno. El motivo de un campo se quita en cuanto se corrige ese campo; al
+pasar de «Factura» a «Tique» se quitan los del número y de las líneas de IVA, y al pasar a «Factura», el
+del total; al añadir una línea de IVA se quita «Añade al menos una línea de IVA», y al quitar una línea,
+los motivos de esa línea y de las que vienen detrás. Volver a pulsar «Confirmar» vuelve a decir lo que
+siga faltando. Si puede ser un duplicado, sale el aviso de EXPENSE-F05. Un gasto que aún se está leyendo: «Este gasto aún se está leyendo».
 Implicados: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decidir sobre un posible duplicado
@@ -362,7 +366,7 @@ Entra: el gasto confirmado.
 Sale: el gasto corregido; Gastos avisa (`expense.expense.updated`). Si el proveedor corregido no tiene
 ficha (por su NIF; sin NIF, por su nombre), se da de alta (`expense.supplier.created`). Guardar sin cambiar nada no avisa.
 Si falla: un gasto confirmado no puede quedarse sin un dato que hace falta para confirmar (EXPENSE-F04):
-sale debajo de su campo y no se guarda nada.
+sale debajo de su campo, se quita en cuanto se corrige y no se guarda nada.
 Implicados: EXPENSE-F04, EXPENSE-F14
 
 ### EXPENSE-F09 Marcar un gasto como pagado
@@ -409,8 +413,8 @@ Pasos:
 Entra: el proveedor.
 Sale: el proveedor cambiado; Gastos avisa (`expense.supplier.updated`). Los gastos ya registrados
 conservan el nombre y el NIF de su documento.
-Si falla: un NIF que ya tiene otro proveedor, «Ya hay un proveedor con ese NIF»; un nombre vacío sale
-debajo de su campo.
+Si falla: un NIF que ya tiene otro proveedor, «Ya hay un proveedor con ese NIF.», debajo del NIF; un
+nombre vacío sale debajo de su campo. Cada motivo se quita en cuanto se corrige su campo.
 Implicados: EXPENSE-F04
 
 ### EXPENSE-F12 Ver el balance de ingresos y gastos
