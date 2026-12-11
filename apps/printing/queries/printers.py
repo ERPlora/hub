@@ -14,6 +14,7 @@ from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
+from live.permissions import refusal
 
 from apps.printing.models import Printer, PrintJob
 from apps.printing.queries.words import device_error
@@ -220,8 +221,13 @@ def get_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
     return printer_row(find_printer(params.printer_id, params.printer, rows=_with_queue(Printer.objects.all())))
 
 
-# Not an assistant tool: what the assistant reads before the card of a write that names its printer by its name (its
-# ``check``). It asks only to print, as those writes do: whoever prints may not see the printers' settings.
+#: What the writes that take a printer by its id or its name ask for: testing it, or changing it.
+FIND_PERMISSIONS = ("printing.print", "printing.manage_settings")
+
+
+# Not assistant tools: what the assistant reads before the card of a write that names its printer by its name (its
+# ``check``): a new job's printer, and the printer of a test or a change, by its id first. They ask no more than those
+# writes do: whoever prints, or sets the printers up, may not see the printers' settings.
 @operation(
     "printing.printer.check",
     kind="query",
@@ -231,8 +237,23 @@ def get_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
     ai=INTERNAL,
 )
 def check_printer(ctx: OperationContext, params: PrinterNameIn) -> dict:
-    if params.printer_id is None and params.printer is None:
+    if params.printer is None:
         return {"id": None, "name": None}
+    found = find_printer(None, params.printer)
+    return {"id": found.id, "name": found.name}
+
+
+@operation(
+    "printing.printer.find",
+    kind="query",
+    permission=None,  # either of FIND_PERMISSIONS, checked below
+    input=PrinterRefIn,
+    output=PrinterNameOut,
+    ai=INTERNAL,
+)
+def find_named_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
+    if not any(ctx.has(permission) for permission in FIND_PERMISSIONS):
+        raise refusal(FIND_PERMISSIONS[0])
     found = find_printer(params.printer_id, params.printer)
     return {"id": found.id, "name": found.name}
 

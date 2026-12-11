@@ -135,6 +135,16 @@ def test_whoever_may_retry_and_cancel_jobs_is_not_refused_their_card(shop):
         assert assistant.cards.preview(jobs_only, get(write), {"reference": "T-000123"}) == (None, None), write
 
 
+def test_whoever_may_do_each_write_without_seeing_printing_gets_its_card_with_what_it_found(shop):
+    """Each check asks the permission of its own write, never to see the printers, the settings or the queue."""
+    unseeing = frozenset(ctx_for().permissions) - {"printing.view_settings"}
+    person = OperationContext(scope=A, actor="supervisor", permissions=unseeing, language="es")
+    for write, arguments, expected in found_cases(shop, "es"):
+        assert assistant.cards.preview(person, get(write), arguments) == (None, None), write
+        said = shown(write, arguments, "es", person)
+        assert {name: said.get(name) for name in expected} == expected, write
+
+
 def test_the_card_names_no_job_to_whoever_may_not_retry_or_cancel_it(shop):
     """What the person may not read is never said by its title: the words stay as said."""
     assert shown("printing.job.retry", {"reference": "t-000123"}, "es", ctx_for("hub_employee", language="es")) == {

@@ -28,8 +28,7 @@ A_DEVICE = names("printing.device.detail", by="device_id")
 A_JOB = names("printing.job.get", by="job_id", name=("label",))
 # A printer or a job said by words is read as the write will find it, so the card names the one found («ZZA-Cocina» for
 # «zza-cocina», a job as the queue titles it), never only the words; beside its id, the write takes it by the id.
-A_PRINTER_SAID = names("printing.printer.check", by="printer", as_said=True, unless=("printer_id",))
-A_PRINTER_SAID_TO_CHANGE = names("printing.printer.get", by="printer", as_said=True, unless=("printer_id",))
+A_PRINTER_SAID = names("printing.printer.find", by="printer", as_said=True, unless=("printer_id",))
 A_JOB_PRINTER_SAID = names("printing.printer.check", by="printer", as_said=True)
 A_JOB_SAID = names("printing.job.check", by="reference", name=("label",), as_said=True, unless=("job_id",))
 #: A printer of a list of them, by its id (a device's printers).

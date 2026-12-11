@@ -92,7 +92,7 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys():
     # whether the device asking may print the bill and the receipt, which only the screens of Sales ask with their device's
     # id to hide their print buttons (printing.device.can_print_receipts; printing.job.create refuses the paper anyway).
     # And what the assistant reads before the card of a write that names a printer or a job by its words, which the write
-    # itself refuses anyway (printing.printer.check, printing.settings.check, printing.job.check).
+    # itself refuses anyway (printing.printer.check, printing.printer.find, printing.settings.check, printing.job.check).
     platform = {
         "printing.job.prune",
         "printing.job.next_prune",
@@ -103,6 +103,7 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys():
         "printing.device.can_print_receipts",
         "printing.printer.check",
         "printing.settings.check",
+        "printing.printer.find",
         "printing.job.check",
     }
     assert platform <= ops
