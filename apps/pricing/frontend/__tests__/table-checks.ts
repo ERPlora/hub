@@ -75,16 +75,12 @@ export function itRetriesAFailedLoad(setup: () => Promise<PricingTable>, op: OpN
   });
 }
 
-/** «Activate» of the inactive `row` on a table that shows `firstPage` and posts to `path`. A tablet often repeats a
- *  tap: while the first one is on its way the button waits, so the second sends nothing and leaves no error behind;
- *  a refusal still says why above the table (`errorTestid`). */
-export function itActivatesOnce(
-  setup: () => Promise<PricingTable>,
-  firstPage: unknown,
-  row: { id: string },
-  path: string,
-  errorTestid: string,
-): void {
+/** A table's «Activate»: the inactive `row` of `firstPage`, posted to `path`, a refusal said in `errorTestid`. */
+type Activation = { firstPage: unknown; row: { id: string }; path: string; errorTestid: string };
+
+/** A tablet often repeats a tap: while the first «Activate» is on its way the button waits, so the second sends
+ *  nothing and leaves no error behind; a refusal still says why above the table. */
+export function itActivatesOnce(setup: () => Promise<PricingTable>, { firstPage, row, path, errorTestid }: Activation): void {
   it('a double tap on «Activate» sends it once and leaves no error; a refusal says why', async () => {
     const s = await setup();
     await s.show(firstPage);

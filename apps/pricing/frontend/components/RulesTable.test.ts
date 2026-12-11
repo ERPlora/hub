@@ -94,7 +94,7 @@ describe('RulesTable', () => {
 
   itRetriesAFailedLoad(setup, OP, 'The discount rules could not be loaded.', page([TEN]));
   itKeepsDeleteInTheRowMenu(setup, page([TEN]));
-  itActivatesOnce(setup, page([TEN, OFF]), OFF, '/api/pricing/rules/activate', 'pricing-rules-row-error');
+  itActivatesOnce(setup, { firstPage: page([TEN, OFF]), row: OFF, path: '/api/pricing/rules/activate', errorTestid: 'pricing-rules-row-error' });
 
   it('no rule at all says «No discount rules.»', async () => {
     const s = await setup();

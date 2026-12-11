@@ -115,7 +115,7 @@ describe('PriceListsTable', () => {
 
   itRetriesAFailedLoad(setup, OP, 'The price lists could not be loaded.', page([VIP]));
   itKeepsDeleteInTheRowMenu(setup, page([VIP]));
-  itActivatesOnce(setup, page([VIP, OLD]), OLD, '/api/pricing/price_lists/activate', 'pricing-lists-row-error');
+  itActivatesOnce(setup, { firstPage: page([VIP, OLD]), row: OLD, path: '/api/pricing/price_lists/activate', errorTestid: 'pricing-lists-row-error' });
 
   it('no list at all says «No price lists.»', async () => {
     const s = await setup();
