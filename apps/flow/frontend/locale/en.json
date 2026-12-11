@@ -1692,6 +1692,8 @@
       "whatsapp_inbox__channel__health": "Check whether the WhatsApp number is connected",
       "whatsapp_inbox__channel__prepare": "Check whether the WhatsApp number can be connected",
       "whatsapp_inbox__conversation__assign": "Assign a WhatsApp conversation",
+      "whatsapp_inbox__conversation__assignee": "Find who a WhatsApp conversation goes to",
+      "whatsapp_inbox__conversation__customer": "Find the customer card a WhatsApp conversation is joined to",
       "whatsapp_inbox__conversation__by_phone": "Find a WhatsApp conversation by phone",
       "whatsapp_inbox__conversation__detail": "Read a WhatsApp conversation",
       "whatsapp_inbox__conversation__link_customer": "Link a WhatsApp conversation to a customer",

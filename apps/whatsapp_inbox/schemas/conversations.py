@@ -10,7 +10,17 @@ from ninja import Field, Schema
 from pydantic import ValidationInfo, field_validator
 
 from apps.customer.schemas.contact import PHONE
-from apps.whatsapp_inbox.schemas.fields import A_CUSTOMER, ConversationRefIn, Page, PageIn, Reference, _blank, _text
+from apps.whatsapp_inbox.schemas.fields import (
+    A_ASSIGNEE_SAID,
+    A_CUSTOMER,
+    A_CUSTOMER_SAID,
+    ConversationRefIn,
+    Page,
+    PageIn,
+    Reference,
+    _blank,
+    _text,
+)
 from base.schemas.assistant import names
 from base.sensitive import CUSTOMER_CONTACT
 
@@ -210,6 +220,7 @@ class AssignIn(ConversationRefIn):
         validate_default=True,
         title=gettext_noop("Assigned to"),
         description="The person's name, username or email, or «me» for the caller, when the id is not known.",
+        json_schema_extra=A_ASSIGNEE_SAID,
     )
     only_if_unassigned: bool = Field(
         False,
@@ -252,6 +263,7 @@ class LinkCustomerIn(ConversationRefIn):
         None,
         validate_default=True,
         description="The card's name (or a part of it), phone or email, when its id is not known.",
+        json_schema_extra=A_CUSTOMER_SAID,
     )
 
     @field_validator("customer")
