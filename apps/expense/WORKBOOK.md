@@ -289,8 +289,9 @@ Pasos:
    un solo documento se abre sola (EXPENSE-F01), y el formulario se rellena en cuanto termina la lectura.
 2. Comprueba lo propuesto contra el documento y corrige lo que haga falta. En una línea de IVA, el IVA
    se calcula solo con la base y el tipo (al 0 %, 0) mientras no se escriba a mano.
-3. Pulsa «Confirmar». El gasto recibe su número de registro, el siguiente del año, y cuenta desde ese
-   momento en el balance.
+3. Pulsa «Confirmar», o Intro en un campo de texto. El gasto recibe su número de registro, el siguiente
+   del año, y cuenta desde ese momento en el balance. En «Tipo de documento» y «Pago», Intro solo elige la
+   opción, y en la fecha abre el calendario.
 4. Si el proveedor no tenía ficha (por su NIF; sin NIF, por su nombre), se da de alta.
 Entra: el gasto «Por revisar».
 Sale: el gasto confirmado, con su año y su número de registro; Gastos avisa

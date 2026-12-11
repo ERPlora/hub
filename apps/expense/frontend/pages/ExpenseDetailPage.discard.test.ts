@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { expenseDetail, expensePage } from '../__tests__/fixtures';
-import { flush, mountExpense } from '../__tests__/mount-expense';
-import ExpenseDetailPage from './ExpenseDetailPage.vue';
+import { expenseDetail } from '../__tests__/fixtures';
+import { flush } from '../__tests__/mount-expense';
+import { openReview } from '../__tests__/review-page';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn(async () => true) }));
 vi.mock('@erplora/ui/components', async (importOriginal) =>
@@ -12,12 +12,7 @@ vi.mock('@erplora/ui/components', async (importOriginal) =>
 describe('ExpenseDetailPage discard', () => {
   it('goes back to the list of expenses once the expense is discarded', async () => {
     const detail = expenseDetail();
-    const mounted = await mountExpense(ExpenseDetailPage, {
-      path: `/expense/expenses/${detail.id}`, props: { id: detail.id }, stubs: { ExpenseDocument: true },
-    });
-    await mounted.live();
-    await mounted.result('expense.expense.get', detail, { id: detail.id });
-    await mounted.result('expense.expense.list', expensePage({ rows: [], total: 0 }), { status: 'to_review', limit: 100, offset: 0 });
+    const mounted = await openReview(detail, []);
     mounted.answerBy({ '/api/expense/expenses/discard': [200, { id: detail.id }] });
     await mounted.wrapper.get('[data-testid="expense-discard"]').trigger('click');
     await flush();

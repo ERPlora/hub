@@ -49,6 +49,9 @@ from base.tenancy.context import HUB_SCOPE_KIND, HubContextMissing, current_hub,
 from base.tenancy.identity import HubIdentityMismatch
 from base.validation_messages import refused_datum, refused_fields
 
+#: Whether the operation running is one an app asked of another (:func:`call`), not one somebody asked for.
+_on_the_way: ContextVar[bool] = ContextVar("base_on_the_way", default=False)
+
 
 class HostScopeResolver:
     def resolve(self, request: HttpRequest) -> Scope:
@@ -180,12 +183,21 @@ def call(ctx: OperationContext, name: str, data: dict, *, unavailable: Operation
         payload = op.input.model_validate(data)
     except pydantic.ValidationError as invalid:
         raise InvalidPayload(refused_datum(op, invalid), code="invalid_payload", fields=refused_fields(invalid)) from None
+    on_the_way = _on_the_way.set(True)
     try:
         return op(reading_on_the_way(consequence_context(ctx, op), op), payload)
     except AppInactive:
         if unavailable is not None:
             raise unavailable from None
         raise
+    finally:
+        _on_the_way.reset(on_the_way)
+
+
+def asked_on_the_way() -> bool:
+    """Whether the operation running is part of another one, asked by its app (:func:`call`), rather than something a
+    person or the assistant asked for themselves."""
+    return _on_the_way.get()
 
 
 def answer_if_on(ctx: OperationContext, name: str, data: dict) -> Any:
