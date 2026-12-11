@@ -1,7 +1,7 @@
 // A sales rep's day with Sales orders in the three viewports (390, 834 and 1440 wide), as the owner of `a`, in Spanish:
 // the customer chosen with what they owe, an order from the catalog with a line sold by weight and a discount, saved for
 // later; the next one repeating the last order, weighed and invoiced in cash; then the list: an order seen, changed,
-// repeated and cancelled. Each flow leaves its capture, `APP-SALES-ORDER-<flow>-<width>`, after checking that nothing
+// repeated and cancelled. Each flow leaves its capture, named after the flow and the width, after checking that nothing
 // scrolls sideways. Every row carries the run's tag; the orders and the invoices go away after the file.
 // flow: SALES_ORDER-F01 SALES_ORDER-F02 SALES_ORDER-F03 SALES_ORDER-F04 SALES_ORDER-F05 SALES_ORDER-F06 SALES_ORDER-F07
 // flow: SALES_ORDER-F08 SALES_ORDER-F09 SALES_ORDER-F10 SALES_ORDER-F11 SALES_ORDER-F12
