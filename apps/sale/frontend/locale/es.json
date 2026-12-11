@@ -280,6 +280,7 @@
     "checkout": {
       "title": "Cobrar",
       "close": "Cerrar",
+      "discardPayments": "Los cobros tomados no se guardan y la cuenta sigue sin cobrar.",
       "loadingTotal": "Calculando el total…",
       "loadingMethods": "Cargando las formas de pago…",
       "noMethods": "Este negocio no tiene ninguna forma de pago con la que cobrar.",

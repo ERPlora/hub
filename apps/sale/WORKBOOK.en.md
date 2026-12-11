@@ -423,7 +423,7 @@ assistant or the API is refused the same way.
 Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
-<!-- from WORKBOOK.md sha256:c0ac34247ad5 -->
+<!-- from WORKBOOK.md sha256:d61e4011a682 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -437,6 +437,9 @@ Steps:
    change it.
 4. When the remainder reaches 0, the sheet keeps only the payments taken and, if cash gave change, the "Change": the
    payment methods and the keypad come back as soon as you remove or change a payment. Press "Charge €18.50".
+5. With payments taken, closing the sheet without charging (the ✕, a tap outside, Esc or the phone's back button)
+   first asks "Discard changes?" with "The payments taken are not saved and the check stays unpaid.": "Keep editing"
+   leaves it as it was, with its payments, and "Discard changes" closes it without charging anything.
 In: the payment methods and what the customer hands over.
 Out: one sale with one row per method; the change always comes out of the cash and is never split.
 If it fails: while money is missing, the button says "€5.00 still to cover"; if the payments do not

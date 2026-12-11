@@ -417,6 +417,9 @@ Pasos:
 3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno y, al tocar uno, vuelve al teclado para cambiarlo.
 4. Cuando el restante llega a 0, la hoja deja solo los cobros tomados y, si el efectivo dio cambio, el «Cambio»: los
    medios de pago y el teclado vuelven en cuanto quitas o cambias un cobro. Pulsa «Cobrar 18,50 €».
+5. Con cobros tomados, cerrar la hoja sin cobrar (la ✕, tocar fuera, Esc o el botón atrás del móvil) pregunta antes
+   «¿Descartar los cambios?» con «Los cobros tomados no se guardan y la cuenta sigue sin cobrar.»: «Seguir editando»
+   la deja como estaba, con sus cobros, y «Descartar cambios» la cierra sin cobrar nada.
 Entra: los medios de pago y lo que entrega el cliente.
 Sale: una venta con una fila por medio; el cambio sale siempre del efectivo y nunca se reparte.
 Si falla: mientras falte dinero, el botón dice «Faltan 5,00 €»; si los cobros no suman el total, no

@@ -34,14 +34,19 @@ function elementOf(inside: Inside, instance: ReturnType<typeof getCurrentInstanc
 }
 
 /** Called from `setup()`: the question belongs to the app of the window that asks it. Resolves `true` when the window
- *  may close (nothing typed, or «Discard changes»): its FormModal's `canDismiss`. */
-export function useUnsavedChanges(inside: Inside, dirty: MaybeRefOrGetter<boolean>): () => Promise<boolean> {
+ *  may close (nothing typed, or «Discard changes»): its FormModal's `canDismiss`. A window that would lose something
+ *  else than what was typed says what in `message`, under the same question. */
+export function useUnsavedChanges(
+  inside: Inside,
+  dirty: MaybeRefOrGetter<boolean>,
+  message?: MaybeRefOrGetter<string>,
+): () => Promise<boolean> {
   const { t } = useBaseI18n();
   const { confirm } = useConfirm();
   const confirmDiscard = () =>
     confirm({
       title: t('base.unsavedChanges.title'),
-      message: t('base.unsavedChanges.message'),
+      message: message === undefined ? t('base.unsavedChanges.message') : toValue(message),
       tone: 'danger',
       confirmLabel: t('base.unsavedChanges.discard'),
       cancelLabel: t('base.unsavedChanges.keep'),
