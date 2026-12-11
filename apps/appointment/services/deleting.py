@@ -8,6 +8,7 @@ from live.operations import operation
 
 from apps.appointment import events
 from apps.appointment.models.appointments import Appointment
+from apps.appointment.queries.access import DELETE
 from apps.appointment.queries.booking import margin_of, resolve_services
 from apps.appointment.queries.reads import APPOINTMENT_NOT_FOUND, MOVABLE, find_appointment, load_detail
 from apps.appointment.schemas.appointments import AppointmentIdIn, AppointmentOut, AppointmentRefIn
@@ -29,8 +30,6 @@ from apps.appointment.services.writes import (
     lock_series,
 )
 from apps.customer.queries.reads import find_customer
-
-DELETE = "appointment.delete_appointment"
 OCCURRENCE_BOOKED = _("Its repeating appointment has booked that date again since.")
 
 

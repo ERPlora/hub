@@ -1,17 +1,42 @@
-"""The reads that find what a write of Appointments takes by the words a person said, as that write finds it: the
-professional of a booking, a move, a series or a blocked period, and the services of a booking. One record fits: its id
-and its name; several: the refusal that names them; none: the refusal the write gives (hub#3364, BASE-F97)."""
+"""The reads that find what a write of Appointments takes by the words a person said, as that write finds it: an
+appointment by its number, the professional of a booking, a move, a series or a blocked period, the services of a
+booking, the customer a booking is for and the one who asks herself to cancel or move hers. One record fits: its id and
+its name; several: the refusal that names them; none: the refusal the write gives. Each one asks for what the writes it
+checks ask for, any of them, and never for a permission to see that they do not ask for (hub#3364, BASE-F97)."""
 
 import pytest
-from live.errors import Conflict, NotFound
-from live.operations import INTERNAL, registry
+from django.apps import apps
+from live.errors import Conflict, NotFound, PermissionDenied
+from live.operations import INTERNAL, get, registry
 from pydantic import ValidationError
 
-from .conftest import HUB_DB, make_member, make_service, run
+from apps.schedule.queries.outputs import day_label
+
+from .conftest import HUB_DB, MONDAY, at, ctx_for, make_appointment, make_customer, make_member, make_service, run
 
 pytestmark = HUB_DB
 
-READS = ("appointment.staff.find", "appointment.service.find", "appointment.service.find_all")
+ADD = "appointment.add_own_appointment"
+CHANGE = "appointment.change_own_appointment"
+#: What each read asks for: what the writes it checks ask for, any of them.
+ASKED = {
+    "appointment.appointment.find": (CHANGE, "appointment.delete_appointment"),
+    "appointment.staff.find": (ADD, CHANGE, "appointment.manage_schedule"),
+    "appointment.service.find": (ADD, CHANGE),
+    "appointment.service.find_all": (ADD, CHANGE),
+    "appointment.customer.find": (ADD,),
+    "appointment.customer.asking": (CHANGE,),
+}
+READS = tuple(ASKED)
+#: What each read is asked to find by somebody who may run it: nothing it finds here.
+ASKING = {
+    "appointment.appointment.find": {"number": "APT-TEST-9999"},
+    "appointment.staff.find": {"staff": "Luis"},
+    "appointment.service.find": {"service": "Pedicure"},
+    "appointment.service.find_all": {"services": [{"service": "Pedicure"}]},
+    "appointment.customer.find": {"customer": "Marta"},
+    "appointment.customer.asking": {"on_behalf_of_customer": True, "customer": "Marta"},
+}
 
 
 def found(read: str, data: dict) -> tuple:
@@ -29,6 +54,43 @@ def refused(read: str, data: dict) -> str:
 def test_each_read_is_no_tool_of_the_assistant_nor_a_route(read):
     op = registry[read]
     assert (op.kind, op.ai, op.expose_api) == ("query", INTERNAL, False)
+
+
+def as_holding(read: str, permissions: set[str]):
+    op = get(read)
+    return op(ctx_for(permissions={"base.view_home", *permissions}), op.input.model_validate(ASKING[read]))
+
+
+@pytest.mark.parametrize(("read", "permission"), [(read, held) for read, asked in ASKED.items() for held in asked])
+def test_whoever_may_run_one_of_the_writes_it_checks_may_run_it_without_seeing_the_diary(read, permission):
+    """One of the permissions of the writes it checks is enough, with none to see: it reaches its search (which finds
+    nothing here), as the write itself does."""
+    with pytest.raises((NotFound, Conflict)):
+        as_holding(read, {permission})
+
+
+@pytest.mark.parametrize("read", READS)
+def test_every_other_permission_of_appointments_together_does_not_run_it(read):
+    """Whoever sees the whole diary and may do everything else but the writes it checks hears nothing from it."""
+    others = set(apps.get_app_config("appointment").permissions) - set(ASKED[read])
+    assert "appointment.view_appointment" in others
+    with pytest.raises(PermissionDenied):
+        as_holding(read, others)
+
+
+@pytest.mark.parametrize("read", READS)
+def test_the_accountant_hears_nothing_from_any_of_them(read):
+    op = get(read)
+    with pytest.raises(PermissionDenied):
+        op(ctx_for("hub_accountant"), op.input.model_validate(ASKING[read]))
+
+
+def test_an_appointment_is_found_by_its_number_or_its_id_as_a_card_names_it(salon):
+    made = make_appointment(salon.lucia, salon.ana, [salon.cut], at(MONDAY, "10:00"), number="APT-TEST-0001")
+    answer = run("appointment.appointment.find", {"number": "apt-test-0001"})
+    assert (answer.id, answer.label) == (made.id, f"Lucía Pérez · {day_label(MONDAY, 'en')} · 10:00 · Ana López")
+    assert run("appointment.appointment.find", {"id": str(made.id)}).id == made.id
+    assert refused("appointment.appointment.find", {"number": "APT-TEST-9999"}) == "appointment.appointment_not_found"
 
 
 @pytest.fixture
@@ -93,3 +155,28 @@ def test_no_services_said_finds_none(catalog):
     """A move that keeps its services names none: nothing to find."""
     answer = run("appointment.service.find_all", {})
     assert (answer.ids, answer.names) == ([], [])
+
+
+@pytest.fixture
+def customers():
+    made = [make_customer(name, phone=phone) for name, phone in
+            (("Luis Gómez", "+34600000001"), ("Ana García", "+34600000002"), ("Ana Pérez", "+34600000003"))]
+    return {customer.name: str(customer.id) for customer in made}
+
+
+def test_the_customer_of_a_booking_is_found_by_her_name_or_her_id(customers):
+    read = "appointment.customer.find"
+    assert found(read, {"customer": "Luis"}) == (customers["Luis Gómez"], "Luis Gómez")
+    assert found(read, {"customer_id": customers["Ana Pérez"]}) == (customers["Ana Pérez"], "Ana Pérez")
+    assert refused(read, {"customer": "Ana"}) == "customer.customer_ambiguous"
+    assert refused(read, {"customer": "Marta"}) == "customer.customer_unavailable"
+    assert found(read, {}) == (None, "")
+
+
+def test_the_customer_who_asks_is_found_only_when_she_asks_herself(customers):
+    """The team cancels or moves an appointment without her: the write takes no customer then, whatever is said."""
+    read = "appointment.customer.asking"
+    assert found(read, {"customer": "Ana"}) == (None, "")
+    assert found(read, {"on_behalf_of_customer": True, "customer": "Luis"}) == (customers["Luis Gómez"], "Luis Gómez")
+    assert refused(read, {"on_behalf_of_customer": True, "customer": "Ana"}) == "customer.customer_ambiguous"
+    assert refused(read, {"on_behalf_of_customer": True, "customer": "Marta"}) == "customer.customer_unavailable"

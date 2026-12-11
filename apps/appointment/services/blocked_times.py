@@ -10,6 +10,7 @@ from live.outbox import record_event
 from apps.appointment import assistant_cards
 from apps.appointment import engine, events
 from apps.appointment.models.blocked_times import BlockedTime, BlockedTimeSeries
+from apps.appointment.queries.access import MANAGE_SCHEDULE
 from apps.appointment.queries.blocked_times import BLOCK_NOT_FOUND, blocked_out
 from apps.appointment.queries.business import read_moment
 from apps.appointment.schemas.blocked_times import (
@@ -26,7 +27,6 @@ from apps.appointment.services.writes import _actor
 from apps.staff.queries.reads import resolve_member
 from base.business import business_zone
 
-MANAGE_SCHEDULE = "appointment.manage_schedule"
 WEEKLY = ("weekly", "biweekly")
 
 DELETE_ASKS = {

@@ -9,7 +9,16 @@ from django.utils.translation import gettext_noop
 from ninja import Field
 from pydantic import ValidationInfo, field_validator
 
-from apps.appointment.schemas.fields import A_CUSTOMER, A_SERVICE, A_SERVICE_SAID, MAX_SERVICES, In, Said
+from apps.appointment.schemas.fields import (
+    A_CUSTOMER,
+    A_CUSTOMER_ASKING,
+    A_CUSTOMER_SAID,
+    A_SERVICE,
+    A_SERVICE_SAID,
+    MAX_SERVICES,
+    In,
+    Said,
+)
 
 SAY_WHICH_CUSTOMER = _("Say which customer: her id, or her name, phone or email.")
 SAY_WHICH_STAFF = _("Say which professional: their id, or their name.")
@@ -44,6 +53,7 @@ class CustomerOf(In):
         None,
         validate_default=True,
         description="The customer as a person says it: her name or a part of it, her phone or her email.",
+        json_schema_extra=A_CUSTOMER_SAID,
     )
 
     @field_validator("customer")
@@ -91,6 +101,7 @@ class ForCustomer(In):
         None,
         validate_default=True,
         description="The customer asking, by name, phone or email.",
+        json_schema_extra=A_CUSTOMER_ASKING,
     )
 
     @field_validator("customer")

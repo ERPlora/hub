@@ -35,6 +35,12 @@ A_MEMBER = names("staff.member.detail", name=("full_name",))
 #: nor shows them (``unless``).
 A_STAFF_SAID = names("appointment.staff.find", by="staff", as_said=True, unless=("staff_id",))
 A_SERVICE_SAID = names("appointment.service.find", by="service", as_said=True, unless=("service_id",))
+A_CUSTOMER_SAID = names("appointment.customer.find", by="customer", as_said=True, unless=("customer_id",))
+#: The customer who asks herself to cancel or move her appointment: the write takes her only then, so the card neither
+#: names nor says anybody when the team does it.
+A_CUSTOMER_ASKING = names(
+    "appointment.customer.asking", by="customer", within=("on_behalf_of_customer",), unless=("customer_id",)
+)
 #: An appointment's status in an answer of an app that requires this one, named as these screens name it.
 OF_STATUS = {"choices_of": "appointment.status"}
 #: What the card calls them, as their lists call one (or many): «Cita», «Citas», «Cita periódica»; a blocked period,

@@ -1,9 +1,4 @@
 {
-  "appointment.appointment.bulk_create": ["customer"],
-  "appointment.appointment.cancel": ["customer"],
-  "appointment.appointment.create": ["customer"],
-  "appointment.appointment.reschedule": ["customer"],
-  "appointment.recurring.create": ["customer"],
   "base.person.badge_remove": ["person"],
   "base.person.pin_remove": ["person"],
   "base.role.assign": ["person", "role"],

@@ -244,7 +244,7 @@ def mark_no_show(ctx: OperationContext, data: AppointmentRefIn) -> dict:
         "reason; its time becomes free. on_behalf_of_customer=true (with the customer) when she cancels herself: it "
         "must be hers and the business's cancellation policy applies.",
         "risk": "high",
-        "check": "appointment.appointment.get",
+        "check": ("appointment.appointment.get", "appointment.customer.asking"),
         # An automation cancels anybody's (``is_own``), so a yes to it is only of someone who may too (FLOW-F28).
         "yes_permission": CHANGE_ALL,
     },

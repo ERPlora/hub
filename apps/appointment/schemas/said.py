@@ -14,6 +14,15 @@ class StaffSaidIn(In):
     staff: Said | None = Field(None, description="The professional's name, when the id is not known.")
 
 
+class CustomerSaidIn(In):
+    customer_id: UUID | None = Field(None, description="The customer's card id.")
+    customer: Said | None = Field(None, description="The customer as a person says it: her name, phone or email.")
+
+
+class CustomerAskingIn(CustomerSaidIn):
+    on_behalf_of_customer: bool = Field(False, description="True when the customer herself asks.")
+
+
 class ServicesSaidIn(In):
     services: OptionalServices = Field(None, description="The services, in order, each by its id or its name.")
 
