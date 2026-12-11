@@ -433,8 +433,16 @@ test('PRICING-F12: «Deactivate» asks first; the rule waits under Inactive unti
 
   await filterStatus(page, RULES, 'Inactive');
   await expect(row(page, RULES, rule.code)).toContainText('Inactive');
-  await rowAction(page, RULES, rule.id, 'activate');
+  // A tablet often repeats a tap: the second one, while the first is on its way, sends nothing and says no error.
+  const answers: Array<Promise<unknown>> = [];
+  page.on('request', (sent) => {
+    if (sent.method() === 'POST' && sent.url().endsWith('/api/pricing/rules/activate')) answers.push(sent.response());
+  });
+  await page.locator(`[data-testid=${RULES}-row-${rule.id}-activate]`).dblclick();
   await expect(row(page, RULES, rule.code)).toHaveCount(0);
+  await Promise.all(answers);
+  expect(answers).toHaveLength(1);
+  await expect(page.locator(`[data-testid=${RULES}-row-error]`)).toHaveCount(0);
   await filterStatus(page, RULES, 'Active');
   await expect(row(page, RULES, rule.code)).toContainText('Active');
   expect(psql(`select is_active from pricing_discountrule where id = '${rule.id}'`)).toBe('t');
