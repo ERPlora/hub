@@ -399,6 +399,19 @@ def test_the_yes_makes_no_ticket_when_another_product_fits_a_dish_better_before_
     assert not Ticket.objects.filter(label="Personal").exists()
 
 
+def test_the_yes_beside_the_id_of_a_dish_makes_the_ticket_though_the_words_beside_it_come_to_fit_another(
+    catalogue, product
+):
+    """Beside a dish's product id its words are never read: another product that comes to fit them better before the
+    yes («Tost» for «tost», over «Tostada») changes nothing."""
+    dish = {"product_id": str(catalogue["product"].id), "product": "tost"}
+    done = yes_to_its_card(
+        ctx_for(language="es"), "kitchen.ticket.create", {"label": "Personal", "items": [dish]},
+        meanwhile=lambda: product("Tost", "TST"),
+    )
+    assert [row["outcome"] for row in done["executed"]] == ["ok"]
+
+
 def test_the_yes_makes_the_ticket_with_the_dish_its_card_showed(catalogue):
     """Positive control: nothing changed between the card and the yes."""
     asked = {"label": "Personal", "items": [{"product": "leche"}]}
