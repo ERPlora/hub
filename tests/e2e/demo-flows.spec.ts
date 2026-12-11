@@ -8,6 +8,7 @@
 // flow: DEMO-F01 DEMO-F02 DEMO-F03 DEMO-F04 DEMO-F05 DEMO-F06
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { arrivalSettles, bellSays, bellTotal, serverCounter } from './action-center';
 import { uniqueName } from './business';
 import { capture } from './captures';
 import { api } from './hub-api';
@@ -72,6 +73,19 @@ async function expectBar(page: Page, width: string, title: string): Promise<void
 }
 const errorUnder = (scope: Locator, testid: string) => field(scope, testid).locator('.error-text');
 
+/** The bell's counter of open items, and the card its notice comes as when the first item opens. */
+const OPEN_ITEMS = 'demo.open_items';
+const FIRST_OPEN = '1 open demo item';
+
+/**
+ * Whether leaving an item open now brings the card «1 open demo item»: only when no other item is open. The bell on
+ * screen is first brought level with the server, or an item it has not yet seen closed would make the opening no news.
+ */
+async function openingBringsACard(context: BrowserContext, page: Page): Promise<boolean> {
+  await bellSays(page, await bellTotal(context));
+  return (await serverCounter(context, OPEN_ITEMS)) === undefined;
+}
+
 for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
   test(`DEMO-F01 to DEMO-F06, every screen of Demo at ${width} wide`, async ({ browser }) => {
     // Short enough for a phone's title: «F390 mvhcvsqr 2».
@@ -98,10 +112,12 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await field(form, 'demo-form-name').locator('input').fill(name);
         await field(form, 'demo-form-note').locator('textarea').fill('Written when it was created');
         await snap(page, 'DEMO-F01', width);
+        const cardComes = await openingBringsACard(context, page);
         const created = page.waitForResponse((r) => r.url().endsWith('/api/demo/items') && r.request().method() === 'POST');
         await field(form, 'demo-form-save').click();
         id = ((await (await created).json()) as Envelope).id;
         await page.waitForURL(/\/demo\/items$/);
+        if (cardComes) await arrivalSettles(page, FIRST_OPEN);
         await expect(rowOf(page, id)).toBeVisible();
         expect((await rowNames(page))[0]).toBe(name);
         await expect(rowOf(page, id).locator('[data-testid=demo-item-lines]')).toHaveText('no lines');
@@ -134,9 +150,12 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         const detail = shown(page);
         await expect(detail.locator('[data-testid=demo-detail-status]')).toHaveText('Done');
         await expect(detail.getByText(edited, { exact: true }).first()).toBeVisible();
-        // On the detail itself: «Reopen» and the note, without opening the form.
+        // On the detail itself: «Reopen» and the note, without opening the form. When it is the only open item, the card
+        // of its notice lies over «Save note» on a phone until it settles in the bell.
+        const cardComes = await openingBringsACard(context, page);
         await pressBarAction(page, 'demo-detail-toggle');
         await expect(detail.locator('[data-testid=demo-detail-status]')).toHaveText('Open');
+        if (cardComes) await arrivalSettles(page, FIRST_OPEN);
         await detail.locator('[data-testid=demo-note] textarea').fill('Changed on the detail');
         await detail.locator('[data-testid=demo-note-save]').click();
         await expect(detail.locator('[data-testid=demo-note-save]')).toHaveJSProperty('disabled', true);
@@ -171,8 +190,10 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await expect(toastSaying(page, 'This item is closed: open it to add lines.')).toBeVisible();
         await dismissToasts(page);
         await expect(detail.locator('[data-testid=demo-line-text]')).toHaveText(['Two boxes']);
+        const cardComes = await openingBringsACard(context, page);
         await pressBarAction(page, 'demo-detail-toggle');
         await expect(detail.locator('[data-testid=demo-detail-status]')).toHaveText('Open');
+        if (cardComes) await arrivalSettles(page, FIRST_OPEN);
       });
 
       await test.step('DEMO-F05 see the change on another tablet', async () => {
