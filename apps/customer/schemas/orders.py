@@ -6,7 +6,7 @@ from uuid import UUID
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 
-from apps.customer.schemas.fields import A_CUSTOMER, A_CUSTOMER_SAID, A_ORDER, CustomerOfIn, Page, PageIn, Reference
+from apps.customer.schemas.fields import A_CUSTOMER, A_CUSTOMER_OF_SAID, A_ORDER, CustomerOfIn, Page, PageIn, Reference
 from base.schemas.assistant import unless_given
 
 
@@ -20,7 +20,7 @@ class OrderLinkIn(Schema):
     customer: Reference | None = Field(
         None,
         description="The customer's name (or a part of it), phone or email.",
-        json_schema_extra=unless_given(A_CUSTOMER_SAID, "customer_id"),
+        json_schema_extra=unless_given(A_CUSTOMER_OF_SAID, "customer_id"),
     )
 
 

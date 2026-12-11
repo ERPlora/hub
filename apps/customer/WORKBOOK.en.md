@@ -1069,7 +1069,7 @@ What is **not** shared: the visit history on the card (Appointments only, F24) a
 (F25).
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:f00b1cc354c9 -->
+<!-- from WORKBOOK.md sha256:247634456c79 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of
 whoever uses it) and the API, with the same rules and the same permissions. Lists come in pages of up to
@@ -1088,15 +1088,17 @@ shows that name, which the merge does not use: it says only the two cards being 
 everything else (changing, deleting or erasing the data of a card, giving it groups or tags, adding a note, an
 activity or a consent to it, withdrawing one, putting it on an order, and changing or deleting a group, a tag or a
 field): if the id of the card, group, tag or field comes beside another one's name, the confirmation card says only
-the one of the id, which is the one touched (hub#1280). Said only by its name, its phone or its email, the
-confirmation card says the card, group, tag or field the action is going to touch ("Customer: Ana García" for
-"ana@ejemplo.com"); if it fits none or fits several, it says it as it was said and the action answers that it cannot
-find it or that there are several. If between the confirmation card and the "yes" that name comes to belong to
-another one (another card with that email, an active group with that name), nothing is touched and the new
-confirmation card is shown.
+the one of the id, which is the one touched (hub#1280). Said only by its name (whole or a part), its phone or its
+email, the confirmation card says the card, group, tag or field the action is going to touch, by its whole name
+("Customer: Ana García" for "ana" or for "ana@ejemplo.com"). If what was said fits none or fits several, no
+confirmation card is shown: the assistant hears which ones fit, or that none exists, and asks which one. Whoever may
+not see the customers hears no name: the assistant tells them they lack the permission, also in what a manager
+approves (merging cards and changing groups, tags or fields). If between the confirmation card and the "yes" that name
+comes to belong to another one (another card with that email, an active group with that name), nothing is touched and
+the new confirmation card is shown.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:f1304b35a14f -->
+<!-- from WORKBOOK.md sha256:0afc182d8e73 -->
 
 | What it gives | Who may | Flows | Live | Service |
 |---|---|---|---|---|
@@ -1120,6 +1122,9 @@ confirmation card is shown.
 | A tag by its id or by its name, also an inactive one: what the assistant's card reads (BASE-F97) | view | F06, F28 | no | `customer.tag.detail` |
 | A custom field by its id or by its name: what the assistant's card reads (BASE-F97) | view | F04, F29 | no | `customer.field.detail` |
 | The name of an open order, as Sales names it: what the assistant's card reads (BASE-F97) | view (and view sales, in Sales) | F19 | no | `customer.order.get` |
+| The card an action takes by its id or by what is said of it (changing it, deleting it, erasing its data, giving it groups or tags); by its id, also one already deleted: what the assistant's card reads to name it and what the action checks before showing it (BASE-F97). It is no tool of the assistant and has no route in the API | view | F04, F06, F07, F16 | no | `customer.customer.find` |
+| The duplicate card of a merge, likewise | view | F13 | no | `customer.customer.duplicate` |
+| The card a note, an activity or a consent hangs from, or the one put on an order (with none said, none), likewise | view | F05, F14, F15, F19, F24 | no | `customer.customer.said` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:0f4967e2b658 -->
