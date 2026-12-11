@@ -5,7 +5,6 @@ no longer there, or Microsoft silent, says so; a grant Microsoft renews meanwhil
 
 import base64
 import datetime as dt
-from email.message import EmailMessage
 
 import pytest
 from django.utils import timezone
@@ -15,6 +14,7 @@ from apps.email_inbox import credentials
 from apps.email_inbox.models import Account, Message
 from apps.email_inbox.services.reading import read
 from apps.email_inbox.tests.fake_microsoft import fake_microsoft, graph_error
+from apps.email_inbox.tests.mailbox_samples import PHOTO, with_a_photo
 from base.tenancy.tests.business import A
 
 from .conftest import HUB_DB_COMMITTED, make_microsoft_account, run
@@ -25,18 +25,6 @@ __all__ = ["fake_microsoft"]
 pytestmark = HUB_DB_COMMITTED
 
 ADDRESS = "citas@salon.example"
-PHOTO = b"\x89PNG the photo"
-
-
-def with_a_photo() -> bytes:
-    message = EmailMessage()
-    message["From"] = "Ana <ana@cliente.example>"
-    message["To"] = ADDRESS
-    message["Subject"] = "La foto"
-    message["Message-ID"] = "<foto@cliente.example>"
-    message.set_content("Te mando la foto.")
-    message.add_attachment(PHOTO, maintype="image", subtype="png", filename="foto.png")
-    return message.as_bytes()
 
 
 @pytest.fixture

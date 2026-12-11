@@ -15,9 +15,8 @@ from django.utils import timezone
 from apps.email_inbox import credentials, graph
 from apps.email_inbox import events as names
 from apps.email_inbox.models import Account, Conversation, Folder, Message
-from apps.email_inbox.services.reading import read
 from apps.email_inbox.tests.fake_microsoft import fake_microsoft, graph_error, token_error
-from base.tenancy.tests.business import A
+from apps.email_inbox.tests.mailbox_samples import an_email, assert_the_answer_reopened_its_thread, days_ago, read_again
 
 from .conftest import HUB_DB, events, make_conversation, make_message, make_microsoft_account
 
@@ -27,17 +26,6 @@ __all__ = ["fake_microsoft"]
 pytestmark = HUB_DB
 
 ADDRESS = "citas@salon.example"
-
-
-def an_email(number: int, *, sender: str = "ana@cliente.example", to: str = ADDRESS, extra: str = "") -> bytes:
-    return (
-        f"From: Ana <{sender}>\r\nTo: {to}\r\nSubject: Hola {number}\r\nMessage-ID: <m{number}@cliente.example>\r\n"
-        f"Date: Wed, 14 Oct 2026 09:{number:02d}:00 +0000\r\n{extra}\r\nTexto {number}\r\n"
-    ).encode()
-
-
-def days_ago(days: float) -> dt.datetime:
-    return timezone.now().replace(microsecond=0) - dt.timedelta(days=days)
 
 
 @pytest.fixture
@@ -53,12 +41,6 @@ def account(fake_microsoft, box):
         sync_due_at=timezone.now(),
         sync_claimed_until=timezone.now() + dt.timedelta(minutes=10),
     )
-
-
-def read_again(account: Account) -> Account:
-    read(A, account.id)
-    account.refresh_from_db()
-    return account
 
 
 def fetched(fake_microsoft) -> list[str]:
@@ -110,14 +92,7 @@ def test_the_next_reading_brings_what_came_since_as_new_and_fetches_nothing_twic
 
     read_again(account)
 
-    conversation = Conversation.objects.get()
-    assert conversation.messages.count() == 3
-    assert (conversation.status, conversation.unread_count, conversation.last_message_direction) == (
-        "open",
-        1,
-        "outbound",
-    )
-    assert len(events(names.MESSAGE_RECEIVED)) == 2
+    assert_the_answer_reopened_its_thread()
     assert len(fetched(fake_microsoft)) == 3
 
 

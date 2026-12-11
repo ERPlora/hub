@@ -152,23 +152,24 @@ def test_a_shared_mailbox_is_read_through_its_own_path(now, fake_microsoft):
     }
 
 
-def test_a_shared_mailbox_without_access_is_refused_with_microsofts_words(fake_microsoft):
-    fake_microsoft.mailbox(SHARED)
+@pytest.mark.parametrize(
+    ("exists", "said"),
+    [
+        (True, "Access is denied. Check credentials and try again."),
+        (False, "The mailbox is either inactive, soft-deleted, or is hosted on-premise."),
+    ],
+)
+def test_a_shared_mailbox_without_access_or_out_of_graphs_reach_is_refused_with_microsofts_words(
+    fake_microsoft, exists, said
+):
+    if exists:
+        fake_microsoft.mailbox(SHARED)
     grant = fake_microsoft.grant(OWNER)
 
     with graph.Mailbox(SHARED, OWNER, grant, lambda renewed: None) as shared, pytest.raises(mailserver.Refused) as refused:
         shared.probe()
 
-    assert refused.value.message == "Access is denied. Check credentials and try again."
-
-
-def test_a_mailbox_graph_cannot_reach_is_refused_with_microsofts_words(fake_microsoft):
-    grant = fake_microsoft.grant(OWNER)
-
-    with graph.Mailbox(SHARED, OWNER, grant, lambda renewed: None) as shared, pytest.raises(mailserver.Refused) as refused:
-        shared.probe()
-
-    assert refused.value.message == "The mailbox is either inactive, soft-deleted, or is hosted on-premise."
+    assert refused.value.message == said
 
 
 # ── Tokens ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -348,25 +349,16 @@ def test_an_email_too_large_for_one_request_goes_as_a_draft_with_its_files_uploa
     assert all(len(request.content) < REQUEST_MAX for request in fake_microsoft.requests)
 
 
-def test_a_draft_whose_files_could_not_be_uploaded_is_taken_out_and_the_failure_said(fake_microsoft, mailbox):
-    fake_microsoft.answer_graph("createUploadSession", graph_error(503, "ServiceUnavailable", "Try later."))
-
-    with pytest.raises(mailserver.Unreachable):
-        mailbox.send_draft(an_email(1), files(), message_id="m1@cliente.example")
-
-    assert fake_microsoft.mailbox(OWNER).messages("drafts") == []
-    assert fake_microsoft.sent == []
-
-
 @pytest.mark.parametrize(
-    ("path", "answer"),
+    "answer",
     [
-        ("createUploadSession", httpx.Response(201, json={"nextExpectedRanges": ["0-"]})),
-        ("createUploadSession", httpx.Response(201, text="not json")),
+        graph_error(503, "ServiceUnavailable", "Try later."),
+        httpx.Response(201, json={"nextExpectedRanges": ["0-"]}),
+        httpx.Response(201, text="not json"),
     ],
 )
-def test_a_draft_whose_files_got_an_answer_that_cannot_be_read_is_taken_out(fake_microsoft, mailbox, path, answer):
-    fake_microsoft.answer_graph(path, answer)
+def test_a_draft_whose_files_could_not_be_uploaded_is_taken_out(fake_microsoft, mailbox, answer):
+    fake_microsoft.answer_graph("createUploadSession", answer)
 
     with pytest.raises(mailserver.Unreachable):
         mailbox.send_draft(an_email(1), files(), message_id="m1@cliente.example")
