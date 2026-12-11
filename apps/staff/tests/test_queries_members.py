@@ -4,6 +4,7 @@ import datetime as dt
 from decimal import Decimal
 
 import pytest
+from django.apps import apps
 from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import get
 
@@ -233,6 +234,17 @@ def test_whoever_may_run_a_write_it_checks_finds_the_person_without_seeing_the_t
         assert find(read, {"base.view_home", permission}, member="luis").full_name == "Luis Gómez"
     with pytest.raises(PermissionDenied):
         find(read, {"base.view_home", "staff.view"}, member="luis")
+
+
+@pytest.mark.parametrize(("read", "_", "permissions"), FINDS)
+def test_every_other_permission_of_staff_together_finds_nobody(read, _, permissions):
+    """Open to the writes it checks and to no other: whoever adds people, sees the team and its pay or asks for their
+    own time off hears nobody's name from it."""
+    make_member("Luis", "Gómez")
+    others = set(apps.get_app_config("staff").permissions) - set(permissions)
+    assert {"staff.view", "staff.add_member", "staff.request_time_off"} <= others
+    with pytest.raises(PermissionDenied):
+        find(read, {"base.view_home", *others}, member="luis")
 
 
 # staff.member.mine (STAFF-F08)
