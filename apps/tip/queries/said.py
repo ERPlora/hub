@@ -7,11 +7,12 @@ from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict
+from live.errors import Conflict, NotFound
 from live.operations import INTERNAL, operation
 
 from apps.sale.models.sales import Sale
 from apps.sale.queries.payment_methods import find_method
+from apps.sale.queries.sales import find_sale
 from apps.tip.schemas.said import FoundOut, MethodSaidIn, SaleSaidIn
 
 SALE_NOT_FOUND = _("That sale does not exist.")
@@ -24,10 +25,12 @@ RECORD_A_TIP = "tip.add_tip"
 
 
 def tipped_sale(sale_id: UUID | None, number: str | None) -> Sale:
-    """The sale a tip goes on, by its id or its number: one charged and neither voided nor refunded whole."""
-    sale = (Sale.objects.filter(pk=sale_id) if sale_id else Sale.objects.filter(number=number)).first()
-    if sale is None:
-        raise Conflict(str(SALE_NOT_FOUND), code="tip.sale_not_found")
+    """The sale a tip goes on, by its id or its number, among every sale of the business: one charged and neither voided
+    nor refunded whole."""
+    try:
+        sale = find_sale(sale_id, number)
+    except NotFound:
+        raise Conflict(str(SALE_NOT_FOUND), code="tip.sale_not_found") from None
     if sale.status != Sale.Status.COMPLETED:
         raise Conflict(str(SALE_VOIDED), code="tip.sale_voided")
     return sale

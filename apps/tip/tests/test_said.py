@@ -9,7 +9,7 @@ import pytest
 from django.utils import translation
 from live.errors import Conflict, NotFound, PermissionDenied
 
-from .conftest import CARD, HUB_DB, add_tip, charge, ctx_for, run, void
+from .conftest import CARD, HUB_DB, add_tip, as_user, charge, ctx_for, run, void
 
 pytestmark = HUB_DB
 
@@ -37,6 +37,16 @@ def test_a_sale_said_by_its_number_or_its_id_is_found_with_its_number(coffee):
     sale = charge(payments=CARD)
     assert found(SALE, {"sale": sale.number}) == (sale.id, sale.number)
     assert found(SALE, {"sale_id": str(sale.id), "sale": "20991231-0042"}) == (sale.id, sale.number)
+
+
+def test_an_employee_finds_the_sale_someone_else_charged_as_the_tip_takes_it(coffee, make_user):
+    """The card tip a customer adds on the terminal after paying is recorded by whoever is at hand, also on a sale they
+    did not charge and cannot see in Sales."""
+    sale = charge(payments=CARD)
+    employee = as_user(make_user("bea", role="hub_employee"))
+    with pytest.raises(NotFound):
+        run("sale.sale.get", {"sale": sale.number}, employee)
+    assert found(SALE, {"sale": sale.number}, employee) == (sale.id, sale.number)
 
 
 def test_no_sale_said_finds_none_as_a_tip_to_the_pool_has_none():

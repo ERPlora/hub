@@ -41,8 +41,9 @@ ONLY_THE_SYSTEM = "only the system"
 UNSCOPED_READS: dict[tuple[str, str], tuple[str, str]] = {
     ("apps/sale/queries/sales.py", "find_sale"): (
         OTHER_APPS_WRITE,
-        "Invoicing issues and rectifies the documents of the sale a charge, a void or a refund gives it, and Services "
-        "names the sale that paid for a voucher; Sales' own reads and commands look a sale up with visible_sale.",
+        "Invoicing issues and rectifies the documents of the sale a charge, a void or a refund gives it, Services "
+        "names the sale that paid for a voucher and Tips the sale a tip goes on; Sales' own reads and commands look a "
+        "sale up with visible_sale.",
     ),
     ("apps/sale/queries/sales.py", "keeps_fiscal_documents"): (
         NO_ROW_READ,
