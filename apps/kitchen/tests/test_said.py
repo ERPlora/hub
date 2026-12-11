@@ -6,6 +6,7 @@ asks for the permission of the write that uses it, never only to see the kitchen
 BASE-F97)."""
 
 import dataclasses
+import uuid
 
 import pytest
 from live.context import Scope, system_context
@@ -140,6 +141,16 @@ def test_the_dishes_name_their_products_in_order_and_a_free_text_dish_names_none
     said = dishes({"product": "fri"}, {"name": "Staff omelette"}, {"product_id": str(burger.id), "product": "fri"})
     assert said == ([fries.id, burger.id], ["Fries", "Burger"])
     assert dishes({"name": "Staff omelette"}) == ([], [])
+
+
+def test_a_dish_taken_by_its_id_alone_is_checked_too(product):
+    """No words beside the id: the write still looks the product up, so one that is not in the catalogue draws no
+    card."""
+    burger = product("Burger", "BUR")
+    assert dishes({"product_id": str(burger.id)}) == ([burger.id], ["Burger"])
+    assert refused("kitchen.ticket.products", {"items": [{"product_id": str(uuid.uuid7())}]}) == (
+        "kitchen.product_not_found"
+    )
 
 
 def test_a_dish_whose_product_several_fit_or_none_does_is_refused_as_the_write_refuses_it(product):
