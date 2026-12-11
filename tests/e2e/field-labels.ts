@@ -1,6 +1,8 @@
 // The labels of a form's fields: which of them do not fit their box, and the room the raised ones have over them.
 import { expect, type Locator } from '@playwright/test';
 
+import { untilStill } from './still';
+
 /** The fields of `form` whose label does not fit and is cut with «…» (none should be). */
 export async function cutLabels(form: Locator): Promise<string[]> {
   return form.locator('ion-input, ion-select, ion-textarea').evaluateAll((fields) =>
@@ -57,15 +59,25 @@ export async function labelsWithoutRoom(form: Locator, least = 8): Promise<Label
   return { measured: rooms.length, short: rooms.filter(({ room }) => room < least).map(({ field, room }) => `${field}: ${room}`) };
 }
 
-/** `form` raises at least one label under something, and every raised label has its room (see `labelsWithoutRoom`). */
+/** `form` raises at least one label under something, and every raised label has its room (see `labelsWithoutRoom`).
+ *  A label rises a frame or more after its field takes a value: the room is measured once one has risen and stopped. */
 export async function expectLabelsClear(form: Locator, where: string): Promise<void> {
-  const { measured, short } = await labelsWithoutRoom(form);
-  expect.soft(measured, `${where}: raised labels under something, measured`).toBeGreaterThan(0);
-  expect.soft(short, `${where}: labels without room`).toEqual([]);
+  const soft = expect.configure({ soft: true });
+  await soft
+    .poll(async () => (await labelsWithoutRoom(form)).measured, { message: `${where}: raised labels under something, measured` })
+    .toBeGreaterThan(0);
+  await untilStill(form.page());
+  soft((await labelsWithoutRoom(form)).short, `${where}: labels without room`).toEqual([]);
 }
+
+/** Chrome lays a page out in 64ths of a px and a raised label is scaled, so two rooms laid out alike can read a few
+ *  millionths of a px apart: within half of that, they are the same room. */
+const SAME_ROOM_PX = 1 / 128;
 
 /** The raised label of `field` is at least as far from `above` as that, or as the label of `next` is from `field`. */
 export async function expectRoomOverLabel(above: Locator, field: Locator, next: Locator | null, where: string): Promise<void> {
   const least = next ? await roomOverLabel(field, next) : 8;
-  await expect.poll(() => roomOverLabel(above, field), { message: `${where}: the label and what is over it` }).toBeGreaterThanOrEqual(least);
+  await expect
+    .poll(() => roomOverLabel(above, field), { message: `${where}: the label and what is over it` })
+    .toBeGreaterThanOrEqual(least - SAME_ROOM_PX);
 }

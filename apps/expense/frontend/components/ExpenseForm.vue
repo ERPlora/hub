@@ -8,6 +8,7 @@ import { computed } from 'vue';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { expectedTotal, totalMismatch, type ExpenseDraft, type TaxLineDraft } from '../lib/expenseDraft';
+import { paymentOptions } from '../lib/payment';
 import type { ExpenseCategory } from '../operations/expense';
 import ExpenseChoiceSegment from './ExpenseChoiceSegment.vue';
 import ExpenseVatLine from './ExpenseVatLine.vue';
@@ -21,7 +22,7 @@ const mismatch = computed(() => totalMismatch(model.value, money.value));
 const expected = computed(() => formatMoney(expectedTotal(model.value, money.value), locale.value, money.value));
 const numberLabel = computed(() => t(model.value.kind === 'receipt' ? 'expense.form.numberOptional' : 'expense.form.number'));
 const kindOptions = computed(() => ['invoice', 'receipt'].map((value) => ({ value, label: t(`expense.list.${value}`) })));
-const paidOptions = computed(() => [true, false].map((value) => ({ value: String(value), label: t(value ? 'expense.list.yes' : 'expense.list.pending') })));
+const paidOptions = computed(() => paymentOptions(t));
 
 function change<K extends keyof ExpenseDraft>(field: K, value: ExpenseDraft[K]): void {
   model.value = { ...model.value, [field]: value };

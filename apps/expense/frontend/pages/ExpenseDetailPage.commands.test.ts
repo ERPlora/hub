@@ -1,23 +1,11 @@
 import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
-import type { Router } from 'vue-router';
 
-import { expenseDetail, expensePage, expenseRow } from '../__tests__/fixtures';
-import { flush, mountExpense } from '../__tests__/mount-expense';
-import ExpenseDetailPage from './ExpenseDetailPage.vue';
+import { expenseDetail, expenseRow } from '../__tests__/fixtures';
+import { flush } from '../__tests__/mount-expense';
+import { openReview } from '../__tests__/review-page';
 
-async function setup(detail = expenseDetail(), queue = [expenseRow()], router?: Router) {
-  const mounted = await mountExpense(ExpenseDetailPage, {
-    path: `/expense/expenses/${detail.id}`,
-    props: { id: detail.id },
-    stubs: { ExpenseDocument: true },
-    router,
-  });
-  await mounted.live();
-  await mounted.result('expense.expense.get', detail, { id: detail.id });
-  await mounted.result('expense.expense.list', expensePage({ rows: queue, total: queue.length }), { status: 'to_review', limit: 100, offset: 0 });
-  return mounted;
-}
+const setup = openReview;
 
 function refused(fields: Record<string, string>): [number, unknown] {
   return [422, { error: { code: 'invalid_payload', message: 'Check the marked data.', fields } }];

@@ -21,6 +21,7 @@ import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/mon
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import { useExpenseUploads } from '../composables/useExpenseUploads';
 import { ALL_DATES, readExpensePeriod, type ExpensePeriodSelection } from '../lib/expensePeriod';
+import { paymentLabel, paymentOptions } from '../lib/payment';
 import type { ExpenseCategory, ExpenseKind, ExpenseRow, ExpenseSort, ExpenseStatus } from '../operations/expense';
 import ExpensePeriodPicker from './ExpensePeriodPicker.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
@@ -119,7 +120,7 @@ const columns = computed<DataTableColumn<ExpenseRow>[]>(() => [
     key: 'status', label: t('expense.list.status'), cell: 'status', priority: 2, minWidth: '6.5rem', sortable: true,
     filter: { type: 'select', options: ['reading', 'to_review', 'confirmed'].map((value) => ({ value, label: t(`expense.list.${value === 'to_review' ? 'toReview' : value}`) })) },
   },
-  { key: 'paid', label: t('expense.list.paid'), cell: 'paid', filter: { type: 'boolean' }, priority: 4, minWidth: '6rem', sortable: true },
+  { key: 'paid', label: t('expense.list.payment'), cell: 'paid', filter: { type: 'select', options: paymentOptions(t) }, priority: 4, minWidth: '6rem', sortable: true },
 ]);
 
 const filterFields = computed<DataTableFilterField[]>(() => [
@@ -316,7 +317,7 @@ async function send(files: File[]): Promise<void> {
         <template #paid="{ row }">
           <StatusPill
             v-if="row.status !== 'reading'"
-            :label="row.paid ? $t('expense.list.yes') : $t('expense.list.pending')"
+            :label="paymentLabel(t, row.paid)"
             :tone="row.paid ? 'success' : 'warning'"
             :icon="row.paid ? 'ion:card-outline' : 'ion:time-outline'"
           />

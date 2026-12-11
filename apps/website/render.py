@@ -418,11 +418,13 @@ def _contact(section, today: str | None = None) -> dict | None:
         for key in ("instagram", "facebook", "tiktok", "x")
         if getattr(section.socials, key)
     }
-    if not (section.phone or section.whatsapp or section.email or socials or section.hours):
+    reach = bool(section.phone or section.whatsapp or section.email or socials)
+    if not (reach or section.hours):
         return None
     days = _day_names()
     return {
         "title": section.title or pgettext("website", "Contact"),
+        "reach": reach,
         "phone": section.phone,
         "phone_href": "tel:" + _dialable(section.phone) if section.phone else "",
         "whatsapp": section.whatsapp,

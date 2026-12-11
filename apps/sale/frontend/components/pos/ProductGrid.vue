@@ -4,9 +4,11 @@
 // approval when the line is added), «Load more» while the server has more rows than the windows asked, «No products.» (or the
 // reason the page passes) when there is nothing, and a spinner until the first answer. The grid
 // scrolls inside its column, so the cart's footer never leaves the screen. The `lead` slot goes first in the
-// grid (the menus of Menus in «All», SALE-F12).
+// grid (the menus and the services in «All», SALE-F12 and F38); `leadOnly` shows only them («Services»). With a
+// `category`, the tiles of the other categories stay mounted, hidden: going back to them paints nothing again.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
+import { computed } from 'vue';
 
 import type { ProductOut } from '../../../../inventory/frontend/operations/products';
 import { useLocale } from '../../composables/useT';
@@ -14,8 +16,12 @@ import { currencySign, useBusinessMoney } from '../../lib/format';
 import PosItemTile from './PosItemTile.vue';
 import ProductTile from './ProductTile.vue';
 
-defineProps<{
+const props = defineProps<{
   products: readonly ProductOut[];
+  /** The category in use; none: every product. */
+  category?: string;
+  /** Only the `lead` slot: the products, their states, «Open price» and «Load more» stay hidden. */
+  leadOnly?: boolean;
   loading?: boolean;
   hasMore?: boolean;
   /** Why there is no grid (Inventory not active, the catalogue did not load); «No products.» by default. */
@@ -25,26 +31,34 @@ const emit = defineEmits<{ pick: [product: ProductOut]; openPrice: []; loadMore:
 
 const locale = useLocale();
 const business = useBusinessMoney();
+
+const inCategory = (product: ProductOut) => !props.category || product.category_ids.includes(props.category);
+const none = computed(() => !props.leadOnly && !props.products.some(inCategory));
 </script>
 
 <template>
   <div class="pos-grid">
     <slot name="lead" />
-    <ProductTile
-      v-for="item in products"
-      :key="item.id"
-      :product="item"
-      @pick="emit('pick', $event)"
-    />
     <div
-      v-if="loading && !products.length"
+      v-for="item in products"
+      v-show="!leadOnly && inCategory(item)"
+      :key="item.id"
+      class="pos-grid__cell"
+    >
+      <ProductTile
+        :product="item"
+        @pick="emit('pick', $event)"
+      />
+    </div>
+    <div
+      v-if="loading && none"
       class="pos-grid__state"
       data-testid="pos-grid-loading"
     >
       <ion-spinner />
     </div>
     <p
-      v-else-if="!products.length"
+      v-else-if="none"
       class="pos-grid__state"
       role="status"
       data-testid="pos-grid-empty"
@@ -52,6 +66,7 @@ const business = useBusinessMoney();
       {{ emptyText ?? $t('sale.pos.noProducts') }}
     </p>
     <PosItemTile
+      v-show="!leadOnly"
       testid="pos-open-price-tile"
       :name="$t('sale.pos.openPrice')"
       :price="$t('sale.pos.openPriceTag', { sign: currencySign(locale, business) || '¤' })"
@@ -59,7 +74,7 @@ const business = useBusinessMoney();
       @pick="emit('openPrice')"
     />
     <ion-button
-      v-if="hasMore"
+      v-if="hasMore && !leadOnly"
       fill="outline"
       class="pos-grid__more"
       data-testid="pos-grid-more"
@@ -84,6 +99,10 @@ const business = useBusinessMoney();
   min-height: 0;
   padding-bottom: 0.3rem;
   overflow: auto;
+}
+/* The tile is the grid's own: the wrapper only hides it while another category is in use, without painting it again. */
+.pos-grid__cell {
+  display: contents;
 }
 .pos-grid__state {
   grid-column: 1 / -1;

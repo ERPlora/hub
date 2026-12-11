@@ -114,7 +114,7 @@ describe('the till’s grid in the e2e', () => {
   it('expectFirstTile looks for the tile the till paints: PosItemTile.vue’s root', () => {
     const root = /<template>\s*<([\w-]+)\b[^>]*?\sclass="([\w-]+)"/.exec(read(POS_ITEM_TILE));
     expect(root?.slice(1)).toEqual(['ion-button', 'pos-tile']);
-    expect(read(join(E2E_DIR, 'sale-helpers.ts'))).toContain(`const TILL_TILE = ':scope > ${root?.[1]}.${root?.[2]}';`);
+    expect(read(join(E2E_DIR, 'sale-helpers.ts'))).toContain(`const TILL_TILE = '${root?.[1]}.${root?.[2]}';`);
   });
 });
 

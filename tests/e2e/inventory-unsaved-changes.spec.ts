@@ -135,6 +135,9 @@ test('INVENTORY-F02 390: Back on «Editing product» closes it as opened; with a
   await productsInsideTheApp(page);
   const tea = await createProduct(context, { name: 'E2E Back tea', sku, price: 250 });
   await searchProducts(page, sku);
+  // The list keeps its search in its address: closing the window comes back to the list as it was, search and all.
+  await expect(page).toHaveURL(new URL(`/inventory/products?search=${sku}`, A).href);
+  const list = page.url();
 
   const form = await presented(page, () => rowAction(page, 'inventory-products', tea.id, 'edit'));
   await expect(form).toContainText(/(Editing product|Editando producto) — E2E Back tea/);
@@ -151,7 +154,7 @@ test('INVENTORY-F02 390: Back on «Editing product» closes it as opened; with a
   await capture(page, 'INVENTORY-F02-back-asks-390');
   await asked.locator('.ep-form-modal__submit').click();
   await expect(form).toBeHidden();
-  await expect(page).toHaveURL(`${A}/inventory/products`);
+  await expect(page).toHaveURL(list);
   expect((await productBySku(context, sku)).name).toBe('E2E Back tea');
 });
 

@@ -14,6 +14,9 @@ import { onSaas } from './problems';
 import { A } from './stack';
 import { chooseColumn, createItem, listReady, openRow, rowOf } from './demo-items';
 
+/** Back on the list of items, whatever state of the table its address keeps (page size, the row opened). */
+const onTheList = (url: URL): boolean => url.pathname === '/demo/items';
+
 test('CSP header with nonce, strict-dynamic, Trusted Types and connect-src ipc:; zero violations on every demo screen', async ({ page, context }) => {
   const cspConsole: string[] = [];
   const consoleErrors: string[] = [];
@@ -76,12 +79,12 @@ test('CSP header with nonce, strict-dynamic, Trusted Types and connect-src ipc:;
   await page.locator('ion-alert button', { hasText: 'Cancel' }).click();
   await expect(page.locator('ion-alert')).toBeHidden();
   await shown(page).locator('[data-testid=topbar-back]').click();
-  await expect(page).toHaveURL(/\/demo\/items$/);
+  await expect(page).toHaveURL(onTheList);
   await shown(page).locator('[data-testid=demo-items-add]').click();
   await expect(shown(page).locator('[data-testid=demo-form]')).toBeVisible();
   await page.screenshot({ path: shot('csp--create-page') });
   await shown(page).locator('[data-testid=topbar-back]').click();
-  await expect(page).toHaveURL(/\/demo\/items$/);
+  await expect(page).toHaveURL(onTheList);
   visited.push('detail', 'edit 422', 'delete alert', 'create');
   await page.waitForTimeout(1500); // late violations (lazy chunks, icons, styles)
 
