@@ -129,6 +129,10 @@ describe('ExpenseDetailPage: a refused field’s reason goes once corrected', ()
     await s.wrapper.get('[data-testid="expense-vat-remove-0"]').trigger('click');
     await flush();
     expect(reasonOf(s, 'expense-vat-base-0')).toBeUndefined();
+    // Nor does a line added afterwards in the second place say what the second line was refused for.
+    await s.wrapper.get('[data-testid="expense-vat-add"]').trigger('click');
+    await flush();
+    expect(reasonOf(s, 'expense-vat-base-1')).toBeUndefined();
   });
 
   it('the same refusal answered again says a corrected reason again: nobody judged it right', async () => {
