@@ -13,6 +13,12 @@ from apps.cash_register.queries.registers import find_register, register_to_open
 from apps.cash_register.queries.sessions import session_to_close
 from apps.cash_register.schemas.said import DrawerFoundOut, RegisterSaidIn, SessionFoundOut
 from apps.cash_register.schemas.sessions import SessionRefIn
+from base.permissions import require_any
+
+
+#: What counting, recording cash in or out and closing ask for: the read of the session they go to asks for any of them,
+#: no more. Each read here asks for what the writes it checks ask for.
+SESSION_WRITES = ("cash_register.add_count", "cash_register.add_movement", "cash_register.close_session")
 
 
 def _drawer(register: Register | None) -> dict:
@@ -22,13 +28,14 @@ def _drawer(register: Register | None) -> dict:
 @operation(
     "cash_register.session.find",
     kind="query",
-    permission="cash_register.view_session",
+    permission=None,  # any of SESSION_WRITES, checked below
     input=SessionRefIn,
     output=SessionFoundOut,
     ai=INTERNAL,
 )
 def find_said_session(ctx: OperationContext, data: SessionRefIn) -> dict:
     """The session a count, a cash in or out or a close goes to: the one said, else the open one; still open."""
+    require_any(ctx, SESSION_WRITES)
     session = session_to_close(ctx, data.session_id, data.session)
     return {"id": session.pk, "number": session.number}
 
