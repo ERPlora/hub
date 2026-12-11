@@ -1,5 +1,6 @@
 // What the booking panel sends (APPOINTMENT-F01, F04, F14): a new appointment whole; an edit only what changed, the
 // series from its date when «This and all following»; and the server's refusal under the panel's own fields.
+import { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 
 import { BOOKED } from '../__tests__/appointment-form';
@@ -65,5 +66,15 @@ describe('refusedFields', () => {
     const error = { code: 'invalid_payload', message: 'x', status: 422, fields: { duration_minutes: 'a', staff_id: 'b', customer_id: 'c', 'services.0': 'd', notes: 'e' } };
     expect(refusedFields(error as never)?.fields).toEqual({ minutes: 'a', staff: 'b', customer: 'c', services: 'd', notes: 'e' });
     expect(refusedFields(null)).toBeNull();
+  });
+
+  it('keeps what the refusal says on top, so the panel never shows an empty notice', () => {
+    const error = new ApiError(422, 'invalid_payload', 'Check the marked fields.', { staff_id: 'Pick a professional.' });
+    expect(refusedFields(error)).toEqual({
+      message: 'Check the marked fields.',
+      code: 'invalid_payload',
+      status: 422,
+      fields: { staff: 'Pick a professional.' },
+    });
   });
 });

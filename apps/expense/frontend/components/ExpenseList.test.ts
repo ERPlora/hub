@@ -1,4 +1,4 @@
-import { DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
+import { DataTable, type DataTableColumn, EmptyState, StatusPill } from '@erplora/ui/components';
 import { columnHeaders, openRow, resize } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -9,8 +9,8 @@ import { ACCOUNTANT, errorFrame, flush, mountExpense, subId } from '../__tests__
 import ExpenseList from './ExpenseList.vue';
 import ExpenseUpload from './ExpenseUpload.vue';
 
-async function setup(options: { path?: string; session?: typeof ACCOUNTANT } = {}) {
-  const mounted = await mountExpense(ExpenseList, { path: options.path ?? '/expense/expenses', session: options.session });
+async function setup(options: { path?: string; session?: typeof ACCOUNTANT; locale?: 'en' | 'es' } = {}) {
+  const mounted = await mountExpense(ExpenseList, { path: options.path ?? '/expense/expenses', session: options.session, locale: options.locale });
   await mounted.live();
   const table = () => mounted.wrapper.findComponent(DataTable as unknown as Component);
   const props = () => table().props() as Record<string, unknown>;
@@ -65,7 +65,7 @@ describe('ExpenseList', () => {
     const s = await setup();
     await showRows(s);
     expect(columnHeaders(s.wrapper)).toEqual(['Supplier', 'Total']);
-    expect(Object.keys(await openRow(s.wrapper, expenseRow().id))).toEqual(['Register', 'Number', 'Date', 'Base', 'VAT', 'Status', 'Paid']);
+    expect(Object.keys(await openRow(s.wrapper, expenseRow().id))).toEqual(['Register', 'Number', 'Date', 'Base', 'VAT', 'Status', 'Payment']);
     await resize(PHONE_BOX_PX + 120);
     expect(columnHeaders(s.wrapper), 'one column more: the status').toEqual(['Supplier', 'Total', 'Status']);
   });
@@ -77,6 +77,19 @@ describe('ExpenseList', () => {
     const file = 'IMG_20261209_204133_ticket.jpg';
     await showRows(s, [expenseRow(), expenseRow({ id: 'e2', supplier_name: '', title: file, file_name: file })]);
     expect(columnHeaders(s.wrapper)).toEqual(['Supplier', 'Total']);
+  });
+
+  it('reads the payment as «Pagada» or «Pendiente» under a «Pago» column, and filters by those two states', async () => {
+    const s = await setup({ locale: 'es' });
+    await showRows(s, [
+      expenseRow({ id: 'e1', status: 'confirmed', paid: true }),
+      expenseRow({ id: 'e2', status: 'confirmed', paid: false }),
+    ]);
+    const payment = s.prop<DataTableColumn[]>('columns').find((column) => column.key === 'paid');
+    expect(payment?.label).toBe('Pago');
+    expect(payment?.filter).toEqual({ type: 'select', options: [{ value: 'true', label: 'Pagada' }, { value: 'false', label: 'Pendiente' }] });
+    const cells = s.wrapper.findAll('[data-testid="expense-table-row"] [data-column="paid"]');
+    expect(cells.map((cell) => cell.findComponent(StatusPill).props('label'))).toEqual(['Pagada', 'Pendiente']);
   });
 
   it('opens a row and marks an unpaid expense as paid', async () => {

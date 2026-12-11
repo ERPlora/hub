@@ -2155,8 +2155,12 @@ primer `####`; lo que cuelga de un `####` es detalle y no se publica) y, de cada
 título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, tamaños ni ids de flujo
 (`tests/test_help_workbooks.py`). Lo que esas partes no dicen, y quien mantiene Ventas necesita:
 
-- **Vender**: la rejilla pide los artículos de 100 en 100 por categoría, y el buscador de productos y el de mesas
-  buscan en el servidor; el total de la cuenta y el importe del cobro son los que calcula el servidor. El cajón del
+- **Vender**: «Todos» pide los artículos de 100 en 100. Mientras los tiene todos, una categoría los filtra en el
+  dispositivo, sin preguntar al servidor ni volver a pintar las baldosas: cada pregunta nueva reabre el flujo vivo de
+  la pestaña y el servidor vuelve a correr todas las consultas de la pantalla, y en una tableta lenta eran segundos
+  (hub#3487). Con más artículos de los que tiene, una categoría pide los suyos, también de 100 en 100. Lo que enseña
+  otra pestaña de la tira (los menús y los servicios de «Todos», «Servicios») se queda en la misma rejilla, oculto.
+  El buscador de productos y el de mesas buscan en el servidor; el total de la cuenta y el importe del cobro son los que calcula el servidor. El cajón del
   móvil deja la barra y el pie a la vista también en un teléfono de 320×568, y el botón de cliente se queda en su
   icono en uno de 320 px (hub#630). La tecla «Hablar» confirma lo pedido como BASE-F94 y BASE-F97.
 - **Cobro**: la fila de «Entregado» tiene alto fijo y las teclas no se mueven bajo el dedo (hub#456). La fila que

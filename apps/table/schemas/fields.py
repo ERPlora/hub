@@ -38,6 +38,46 @@ A_CUSTOMER = names("customer.customer.detail")
 A_RESERVATION = names("table.hold.by_reservation", by="reservation_id", name=("label",))
 A_LINE = names("table.session.line")
 
+# Said by words, a check, a table, a zone and a customer are read as the write will find them, so the card names the
+# one found («4 (Terrace)» when «4» was said), never only the words; the zone beside a table, as that table's zone.
+# Beside the id the write takes its record by, the card neither reads nor shows them (``unless``).
+A_CHECK_SAID = names(
+    "table.session.get", by="table", within=("zone",), name=("label",), as_said=True, unless=("id",)
+)
+A_CHECK_ZONE_SAID = names(
+    "table.session.get", by="zone", within=("table",), name=("zone_name",), as_said=True, unless=("id",)
+)
+A_TABLE_SAID = names("table.table.get", by="table", within=("zone",), name=("label",), as_said=True, unless=("id",))
+A_TABLE_ZONE_SAID = names(
+    "table.table.get", by="zone", within=("table",), name=("zone_name",), as_said=True, unless=("id",)
+)
+A_ZONE_SAID = names("table.zone.get", by="zone", as_said=True, unless=("id",))
+A_SEAT_SAID = names(
+    "table.table.find", by="table", within=("zone",), name=("label",), as_said=True, unless=("table_id",)
+)
+A_SEAT_ZONE_SAID = names(
+    "table.table.find", by="zone", within=("table",), name=("zone_name",), as_said=True, unless=("table_id",)
+)
+A_NEW_TABLES_ZONE_SAID = names("table.zone.find", by="zone", as_said=True, unless=("zone_id",))
+A_NEW_ZONE_SAID = names("table.table.new_zone", by="move_to_zone", as_said=True, unless=("move_to_zone_id",))
+A_DESTINATION_SAID = names(
+    "table.session.destination", by="to_table", within=("to_zone",), name=("label",), as_said=True,
+    unless=("to_table_id",),
+)
+A_DESTINATION_ZONE_SAID = names(
+    "table.session.destination", by="to_zone", within=("to_table",), name=("zone_name",), as_said=True,
+    unless=("to_table_id",),
+)
+A_MERGE_TARGET_SAID = names(
+    "table.session.merge_target", by="into_table", within=("into_zone",), name=("label",), as_said=True,
+    unless=("into_session_id", "into_table_id"),
+)
+A_MERGE_TARGET_ZONE_SAID = names(
+    "table.session.merge_target", by="into_zone", within=("into_table",), name=("zone_name",), as_said=True,
+    unless=("into_session_id", "into_table_id"),
+)
+A_CUSTOMER_SAID = names("table.session.customer", by="customer", as_said=True, unless=("customer_id",))
+
 Shape = Literal["square", "round", "rectangle"]
 TableStatus = Literal["available", "occupied", "reserved", "blocked"]
 
