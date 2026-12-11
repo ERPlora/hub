@@ -583,7 +583,8 @@ Pasos:
    reserva espera en **Automatizaciones**, en «Esperan tu respuesta», nombrada por su cliente, su día y
    su hora; una anulación solo la aprueba quien puede cancelar reservas.
 3. Con «Aprobar», se comprueba que la reserva es de quien escribe (su ficha); si no, se rechaza sin
-   contar nada de ella, ni siquiera si existe. Se cambia con las reglas del cliente que reserva solo; la
+   contar nada de ella, ni siquiera si existe. Nombrada con palabras, se busca solo entre las suyas, y la tarjeta
+   de «Esperan tu respuesta» la nombra solo si es suya. Se cambia con las reglas del cliente que reserva solo; la
    mesa, las notas internas y reservar igualmente siguen siendo cosa del restaurante.
 4. En **Reservas** la reserva sale a su nueva hora, o «Cancelada»; la mesa retenida se mueve o se suelta,
    como al cambiar o cancelar a mano, y el cliente recibe por WhatsApp lo que ha pasado.
@@ -707,6 +708,13 @@ En una acción peligrosa, la etiqueta dice qué es:
 que quien confirma no puede ver (por ejemplo, la ficha de un cliente sin permiso para ver clientes) no
 sale en la tarjeta.
 
+Una reserva, una entrada de la lista de espera o una mesa dichas con palabras se buscan como las buscará la
+acción, y la tarjeta enseña lo que encuentra, entero: «Ana García · 15 oct 2026 · 21:00» cuando se dijo «la
+reserva de Ana», «Mesa: 5 (Terraza)» cuando se dijo «la 5 de la terraza». Si lo dicho vale para varias o para
+ninguna, no sale ninguna tarjeta: el asistente oye cuáles encajan, o que no existe, y pregunta cuál. El «sí»
+vale solo para lo que enseñó la tarjeta: si antes de confirmar la reserva cambia de hora, no se toca nada y sale
+la tarjeta nueva. En nombre del propio cliente (F18), la reserva dicha se busca solo entre las suyas.
+
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
 | Qué da | Quién puede | Flujos | Servicio |
@@ -723,10 +731,12 @@ sale en la tarjeta.
 | Una entrada de la lista de espera, por su id o por su cliente, con las palabras con que se nombra | ver lista de espera | F14–F16 | `reservation.waitlist.get` |
 | Las reglas (con la zona horaria del negocio) | ver ajustes | F03, F04 | `reservation.settings.get` |
 | Para quién es una reserva antes de enseñar su tarjeta: la ficha elegida o la del teléfono que se dio solo; la rechaza si no hay ninguna | apuntar reservas | F06 | `reservation.reservation.check` |
+| La reserva que se cambia o se anula, dicha con palabras: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; en nombre del cliente, solo entre las suyas | ver reservas | F08, F09, F18 | `reservation.reservation.find` |
+| La mesa de una reserva que se apunta o se cambia, dicha por su número y su zona, igual | ver reservas | F06, F08 | `reservation.reservation.table` |
 
 Se siguen en vivo todas menos una franja, una fecha bloqueada y una entrada de espera sueltas, que solo
-leen la tarjeta del asistente y la API. Para quién es una reserva solo lo lee la tarjeta del asistente: no
-tiene ruta en la API ni es una herramienta.
+leen la tarjeta del asistente y la API. Para quién es una reserva, la reserva que se cambia o se anula y la mesa
+dichas con palabras solo las lee la tarjeta del asistente: no tienen ruta en la API ni son herramientas.
 
 Cada reserva que dan (la lista, una reserva y la que devuelve cada acción) trae, además de su fecha y su
 hora, el día y la hora listos para decir en el idioma de quien la pide («martes, 5 de marzo de 2030» o
@@ -934,6 +944,20 @@ la que solo se le autorizó reservar.
   español en `locale/`: la tarjeta peligrosa lo nombra por lo que es, nunca «Registro». El trinquete de
   `base/tests/test_assistant_card_values_references.py` no deja entrar uno sin marca ni una escritura peligrosa de la
   plataforma o Reservas sin título.
+- **Lo dicho con palabras, como lo encontrará la escritura** (hub#3364, BASE-F97): la reserva, la entrada de la lista
+  de espera y la mesa que una escritura toma por palabras llevan la marca que las lee como las buscará esa escritura
+  (los `*_SAID` de `schemas/fields.py`): la reserva al confirmar, sentar, completar, marcar no presentada y borrar, con
+  `reservation.reservation.get`; la entrada, con `reservation.waitlist.get`; la reserva al cambiar y al anular, con
+  `reservation.reservation.find`, que lleva `on_behalf_of` y en nombre del cliente busca solo entre las suyas (la misma
+  `find_reservation` de la escritura); la mesa y su zona al apuntar y al cambiar, con `reservation.reservation.table`
+  (`queries/said.py`: `choose_table`, la misma de la escritura, y `found_table` de Mesas, sin pedir el permiso de
+  Mesas, que la escritura no pide). Esas dos consultas internas no tienen herramienta ni ruta y llevan su nombre en el
+  catálogo de Automatizaciones. Las once escrituras declaran `check` con esas mismas lecturas (`CHECKED` de
+  `tests/test_apps.py`): unas palabras que encajan con varias o con ninguna vuelven al modelo
+  (`reservation.reservation_ambiguous`, `reservation.entry_not_found`, `table.table_ambiguous`…) sin tarjeta, y la
+  huella de la tarjeta lleva el id encontrado (`tests/test_assistant_said_records.py`). Junto al id por el que la
+  escritura toma su registro, la tarjeta no lee ni enseña las palabras (`unless`). El cliente dicho al apuntar una
+  reserva o una entrada de espera aún se dice tal cual (`base/tests/assistant_said_as_said_known.json`).
 - **Administrador de Django con CRUD completo** (PLAN §17): ajustes, franjas, bloqueos,
   reservas y lista de espera; ids y fechas en solo lectura. Lo que guarda no pasa por las operaciones
   ni deja aviso.

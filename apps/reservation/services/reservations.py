@@ -5,7 +5,7 @@ from typing import Any
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, NotFound
+from live.errors import Conflict
 from live.assistant import label
 from live.operations import get, operation
 from live.outbox import record_event
@@ -15,8 +15,9 @@ from apps.reservation import engine, events
 from apps.reservation.models import Reservation
 from apps.reservation.queries.guests import card_of_phone, phone_names
 from apps.reservation.queries.reservations import find_reservation, reservation_out
+from apps.reservation.queries.said import choose_table
 from apps.reservation.schemas.reservations import ReservationIn, ReservationOut, ReservationPatchIn, ReservationRefIn
-from apps.reservation.services.gate import choose_table, judge, lock_book
+from apps.reservation.services.gate import judge, lock_book
 from apps.reservation.services.guests import _guest_contact, booking_card, typed_phone
 from apps.reservation.services.other_apps import drop_hold, status_changed, sync_hold
 from apps.reservation.services.writes import S, _stamp
@@ -25,9 +26,6 @@ from base.assistant import card_order
 #: What a reservation may still change once seated, completed, cancelled or not shown.
 NOTES_ONLY = {"notes", "internal_notes"}
 NOT_EDITABLE = _("This reservation can no longer change: only its notes.")
-CUSTOMER_MISMATCH = _(
-    "That reservation belongs to a different guest, so it cannot be managed on their behalf."
-)
 STAFF_ONLY = _(
     "The table and the restaurant's internal notes are set by the restaurant: they cannot be changed from the "
     "guest's own booking."
@@ -108,7 +106,7 @@ def _whom_by_phone(ctx: OperationContext, arguments: dict) -> dict | None:
         "when the book confirms by itself, which holds its table. Somebody already on the waitlist is booked with "
         "reservation.waitlist.convert, which marks their entry converted.",
         "risk": "normal",
-        "check": "reservation.reservation.check",
+        "check": ("reservation.reservation.check", "reservation.reservation.table"),
         "summary": _booking_summary,
     },
 )
@@ -207,6 +205,7 @@ CONTACT_FIELDS = ("guest_name", "guest_phone", "guest_email")
         "changes; the change passes the same gate as booking. A confirmed reservation moves its hold on the floor plan. "
         "Once seated, completed, cancelled or not shown, only its notes change.",
         "risk": "normal",
+        "check": ("reservation.reservation.find", "reservation.reservation.table"),
     },
 )
 def update_reservation(ctx: OperationContext, data: ReservationPatchIn) -> dict:  # noqa: C901
@@ -284,19 +283,8 @@ def update_reservation(ctx: OperationContext, data: ReservationPatchIn) -> dict:
 
 
 def _named(ctx: OperationContext, data: ReservationRefIn) -> Reservation:
-    """The reservation the input names, locked. On the guest's behalf (``on_behalf_of``), only hers: any other —
-    somebody else's, a walk-in without a card, a deleted or a missing one — is the same refusal, asked before its
-    status, so a channel learns nothing about a booking that is not the guest's."""
-    guest = getattr(data, "on_behalf_of", None)
-    if guest is None:
-        return find_reservation(ctx, data.id, data.guest, data.day, lock=True)
-    try:
-        reservation = find_reservation(ctx, data.id, data.guest, data.day, lock=True)
-    except NotFound:
-        reservation = None
-    if reservation is None or reservation.customer_id != guest:
-        raise Conflict(str(CUSTOMER_MISMATCH), code="reservation.customer_mismatch")
-    return reservation
+    """The reservation the input names, locked; on the guest's behalf, only hers (``find_reservation``)."""
+    return find_reservation(ctx, data, lock=True)
 
 
 def judged_as(reservation: Reservation, data: ReservationPatchIn) -> str:

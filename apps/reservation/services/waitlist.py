@@ -104,6 +104,7 @@ def create_entry(ctx: OperationContext, data: WaitlistIn) -> dict:
         },
         "description": "Marks a waitlist entry as contacted (or not) and changes its notes (by id, or by its guest).",
         "risk": "normal",
+        "check": "reservation.waitlist.get",
     },
 )
 def update_entry(ctx: OperationContext, data: WaitlistPatchIn) -> dict:
@@ -142,6 +143,7 @@ def update_entry(ctx: OperationContext, data: WaitlistPatchIn) -> dict:
         "data (guest, day, preferred time, guests, notes) and the default duration. It only checks the blocked days, "
         "the opening hours and a slot with room; the entry is marked converted.",
         "risk": "normal",
+        "check": "reservation.waitlist.get",
     },
 )
 def convert_entry(ctx: OperationContext, data: WaitlistConvertIn) -> dict:
@@ -210,6 +212,7 @@ def convert_entry(ctx: OperationContext, data: WaitlistConvertIn) -> dict:
         },
         "description": "Takes somebody off the waitlist (by id, or by their name or phone).",
         "risk": "high",
+        "check": "reservation.waitlist.get",
     },
 )
 def delete_entry(ctx: OperationContext, data: WaitlistRefIn) -> dict:

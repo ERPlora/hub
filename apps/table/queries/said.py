@@ -27,7 +27,8 @@ from .sessions import check_label
 NOTHING_SAID = {"id": None, "name": ""}
 
 
-def _table(table: Table) -> dict:
+def found_table(table: Table) -> dict:
+    """A table found by the words said: its id, its name with its zone («4 (Terrace)») and its zone's name."""
     return {"id": table.pk, "label": table_label(table), "zone_name": table.zone.name if table.zone_id else None}
 
 
@@ -45,7 +46,7 @@ def _zone(zone: Zone | None) -> dict:
 )
 def find_said_table(ctx: OperationContext, data: TableSaidIn) -> dict:
     """The table a party is seated at, a parked check sits at again or a hold holds."""
-    return _table(find_table(data.table_id, data.table, data.zone))
+    return found_table(find_table(data.table_id, data.table, data.zone))
 
 
 @operation(
@@ -58,7 +59,7 @@ def find_said_table(ctx: OperationContext, data: TableSaidIn) -> dict:
 )
 def find_destination(ctx: OperationContext, data: DestinationSaidIn) -> dict:
     """The table a check moves to."""
-    return _table(find_table(data.to_table_id, data.to_table, data.to_zone))
+    return found_table(find_table(data.to_table_id, data.to_table, data.to_zone))
 
 
 @operation(
@@ -75,7 +76,7 @@ def find_merge_target(ctx: OperationContext, data: MergeTargetSaidIn) -> dict:
         session = find_session(data.into_session_id, None)
         zone = session.table.zone if session.table_id and session.table.zone_id else None
         return {"id": session.pk, "label": check_label(session), "zone_name": zone.name if zone else None}
-    return _table(find_table(data.into_table_id, data.into_table, data.into_zone))
+    return found_table(find_table(data.into_table_id, data.into_table, data.into_zone))
 
 
 @operation(

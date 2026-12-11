@@ -115,6 +115,7 @@ def held_table(reservation: Reservation) -> None:
         "description": "Confirms a pending reservation (by id, or by its guest and day). With a table, the floor plan "
         "shows it Reserved from an hour before.",
         "risk": "normal",
+        "check": "reservation.reservation.get",
     },
 )
 def confirm_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
@@ -151,6 +152,7 @@ def confirm_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
         "check opens in Sales. A table that is taken is refused (free it or move the reservation first), unless "
         "this party was already seated at it from the floor plan: then only the reservation is marked.",
         "risk": "normal",
+        "check": "reservation.reservation.get",
         # Done at the door by whoever receives the party, never by an automation (FLOW-F12).
         "in_person": True,
     },
@@ -186,6 +188,7 @@ def seat_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
         },
         "description": "Completes a seated reservation when the party leaves (by id, or by its guest and day).",
         "risk": "normal",
+        "check": "reservation.reservation.get",
     },
 )
 def complete_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
@@ -218,6 +221,7 @@ def complete_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
         "description": "Cancels a pending or confirmed reservation (by id, or by its guest and day), with an optional "
         "reason: its place and its table are freed.",
         "risk": "high",
+        "check": "reservation.reservation.find",
     },
 )
 def cancel_reservation(ctx: OperationContext, data: CancelIn) -> dict:
@@ -252,6 +256,7 @@ def cancel_reservation(ctx: OperationContext, data: CancelIn) -> dict:
         "description": "Marks a pending or confirmed reservation as a no-show (by id, or by its guest and day): its "
         "place and its table are freed.",
         "risk": "high",
+        "check": "reservation.reservation.get",
     },
 )
 def no_show_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
@@ -285,6 +290,7 @@ def no_show_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
         "description": "Deletes a reservation from the book for good (by id, or by its guest and day); its table is "
         "freed. When the person asks to delete or erase it; to call it off and keep it with its reason is to cancel it.",
         "risk": "high",
+        "check": "reservation.reservation.get",
     },
 )
 def delete_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:

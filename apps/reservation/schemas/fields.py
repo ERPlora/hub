@@ -54,6 +54,24 @@ A_BLOCK = names("reservation.blocked_date.get", name=("label",))
 A_CUSTOMER = names("customer.customer.detail")
 #: A table with its zone («5 (Terraza)»), as Tables names it: its number repeats across zones (hub#550).
 A_TABLE = names("table.table.get", name=("label",))
+# Said by words, a reservation, a waiting-list entry and a table are read as the write will find them, so the card
+# names the one found («Ana García · 15 oct 2026 · 21:00», «5 (Terrace)»), never only the words; the zone beside a
+# table, as that table's zone. On the guest's behalf, a change or a cancellation finds only her reservation.
+A_RESERVATION_SAID = names(
+    "reservation.reservation.get", by="guest", within=("day",), name=("label",), as_said=True, unless=("id",)
+)
+A_HER_RESERVATION_SAID = names(
+    "reservation.reservation.find", by="guest", within=("day", "on_behalf_of"), name=("label",), as_said=True,
+    unless=("id",),
+)
+AN_ENTRY_SAID = names("reservation.waitlist.get", by="guest", within=("day",), name=("label",), as_said=True, unless=("id",))
+A_TABLE_SAID = names(
+    "reservation.reservation.table", by="table", within=("zone",), name=("label",), as_said=True, unless=("table_id",)
+)
+A_TABLE_ZONE_SAID = names(
+    "reservation.reservation.table", by="zone", within=("table",), name=("zone_name",), as_said=True,
+    unless=("table_id",),
+)
 D_LABEL = "The words it is named by, in the caller's language, as the book's screens say it: «{example}»."
 
 
