@@ -46,8 +46,10 @@ class SalesOrder(UUIDModel):
     # The invoice Invoicing issued when it was delivered, by its id and its number.
     invoice_id = models.UUIDField(_("invoice"), null=True, blank=True)
     invoice_number = models.CharField(_("invoice number"), max_length=40, blank=True, default="")
-    payment = models.CharField(_("payment"), max_length=10, choices=Payment.choices, blank=True, default="")
-    due_date = models.DateField(_("due date"), null=True, blank=True)
+    payment = models.CharField(
+        pgettext_lazy("sales order", "payment"), max_length=10, choices=Payment.choices, blank=True, default=""
+    )
+    due_date = models.DateField(pgettext_lazy("sales order", "due date"), null=True, blank=True)
     delivered_at = models.DateTimeField(_("delivered at"), null=True, blank=True)
     created_at = models.DateTimeField(_("date"), default=timezone.now)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
@@ -67,7 +69,9 @@ class SalesOrder(UUIDModel):
 
 
 class SalesOrderLine(UUIDModel):
-    order = models.ForeignKey(SalesOrder, on_delete=models.CASCADE, related_name="lines", verbose_name=_("order"))
+    order = models.ForeignKey(
+        SalesOrder, on_delete=models.CASCADE, related_name="lines", verbose_name=pgettext_lazy("sales order", "order")
+    )
     position = models.PositiveIntegerField(_("position"))
     # The product of Inventory, by its id, with what the order shows of it copied when it was taken.
     product_id = models.UUIDField(_("product"))

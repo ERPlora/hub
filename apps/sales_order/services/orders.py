@@ -23,7 +23,7 @@ from base.operations import call
 from base.queries.people import actor_name
 
 NOT_PENDING = _("This order is no longer pending delivery.")
-PRODUCT_GONE = _("«%(name)s» is no longer sold: take it out of the order.")
+PRODUCT_GONE = _("“%(name)s” is no longer sold: take it out of the order.")
 PRODUCT_UNKNOWN = _("A product of the order is no longer sold: take it out of the order.")
 CUSTOMER_GONE = _("That customer is not in this business.")
 DELIVERY_PAST = _("The delivery cannot be before today.")
@@ -216,6 +216,7 @@ def create_order(ctx: OperationContext, data: OrderIn) -> dict:
     "sales_order.order.update",
     kind="command",
     permission="sales_order.manage",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     input=OrderPatchIn,
     output=OrderOut,
     expose_api=True,
@@ -240,6 +241,7 @@ def update_order(ctx: OperationContext, data: OrderPatchIn) -> dict:
     "sales_order.order.cancel",
     kind="command",
     permission="sales_order.manage",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again.
     input=OrderRefIn,
     output=OrderOut,
     expose_api=True,

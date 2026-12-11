@@ -8,7 +8,7 @@ from uuid import UUID
 
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.sales_order.models import SalesOrder, SalesOrderLine
 from apps.sales_order.prices import Pricer, Priced, weighed
@@ -86,15 +86,7 @@ def _priced_rows(ctx: OperationContext, customer_id: UUID, products: list) -> tu
     permission="sales_order.view",
     input=CatalogIn,
     output=CatalogOut,
-    ai={
-        "description": "The products a customer can order, by name, with a search and a category of Inventory: each "
-        "with this customer's price without VAT (per box, or per kilo of what is sold by weight, with the kilos of a "
-        "box), its VAT, its stock and the boxes the customer ordered last time; and the categories.",
-        "asks": {
-            "en": ("what beers can I offer Bar La Plaza and at what price?", "how much is the tonic for Cervecería El Puerto?"),
-            "es": ("¿qué cervezas le puedo ofrecer al Bar La Plaza y a qué precio?", "¿a cuánto le sale la tónica a la Cervecería El Puerto?"),
-        },
-    },
+    ai=INTERNAL,
 )
 def catalog(ctx: OperationContext, params: CatalogIn) -> dict:
     asked = {"search": params.search, "category_id": str(params.category_id) if params.category_id else None}
@@ -137,14 +129,7 @@ def _last_order(customer_id: UUID) -> dict | None:
     permission="sales_order.view",
     input=UsualIn,
     output=UsualOut,
-    ai={
-        "description": "What a customer usually orders: the products of their orders, the most ordered first, each "
-        "with the boxes of the last time and today's price for them; and their last order, to repeat it.",
-        "asks": {
-            "en": ("what does Bar La Plaza usually order?", "repeat Cervecería El Puerto's last order"),
-            "es": ("¿qué suele pedir el Bar La Plaza?", "¿qué pidió la última vez la Cervecería El Puerto?"),
-        },
-    },
+    ai=INTERNAL,
 )
 def usual(ctx: OperationContext, params: UsualIn) -> dict:
     times = Counter(_lines_of(params.customer_id).values_list("product_id", flat=True))

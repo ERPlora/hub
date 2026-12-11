@@ -5,7 +5,7 @@ its rectifications took off are taken away. The revenue's pending figure and wha
 from django.db.models import Count, F, OuterRef, Q, QuerySet, Subquery, Sum
 from django.db.models.functions import Coalesce
 from live.context import OperationContext
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.invoice.models import RECTIFYING_TYPES, Invoice
 from apps.invoice.queries.overdue import overdue
@@ -28,16 +28,7 @@ def still_owed(own: QuerySet[Invoice]) -> QuerySet[Invoice]:
     permission="invoice.view_invoice",
     input=OwedIn,
     output=OwedOut,
-    ai={
-        "asks": {
-            "en": ("how much does Bar La Plaza owe us?", "which of these customers have overdue invoices?"),
-            "es": ("¿cuánto nos debe el Bar La Plaza?", "¿qué clientes tienen facturas vencidas sin pagar?"),
-        },
-        "description": "What each of the customers asked still owes: the sum of their invoices issued and not paid "
-        "(less what they withhold and what their rectifications took off), and how much of it and how many of those "
-        "invoices are past their due date. Customers who owe nothing are left out. Find the customer's id with "
-        "customer.customer.list.",
-    },
+    ai=INTERNAL,
 )
 def owed(ctx: OperationContext, params: OwedIn) -> dict:
     """Of every invoice of each customer, whoever issued it: what a customer owes is the business's, not a document."""

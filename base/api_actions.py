@@ -22,7 +22,7 @@ UPDATE_VERBS = frozenset(
     {
         "accept", "activate", "add_combo_line", "add_service_line", "adjust", "apply_voucher", "approve", "archive",
         "assign", "auto_close", "bump", "cancel", "charge", "claim", "cleanup_expired", "clear", "clock_in",
-        "clock_out", "close", "complete", "confirm", "convert", "correct", "count", "deactivate", "end", "fail", "flag",
+        "clock_out", "close", "complete", "confirm", "convert", "correct", "count", "deactivate", "deliver", "end", "fail", "flag",
         "initiate", "link", "link_customer", "link_order", "mark_abandoned", "mark_completed", "mark_done",
         "mark_needed", "mark_no_show", "mark_not_needed", "mark_not_paid", "mark_paid", "mark_read", "mark_sent",
         "materialize", "merge", "move",

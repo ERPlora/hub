@@ -85,7 +85,7 @@
         ],
         "track_stock": true,
         "is_active": true,
-        "image": "catalog:retail/cerveza_pack"
+        "image": "catalog:hospitality/cerveza_botella"
       },
       {
         "name": "Cerveza tostada caja 24 × 33 cl",
@@ -102,7 +102,8 @@
           "Cervezas"
         ],
         "track_stock": true,
-        "is_active": true
+        "is_active": true,
+        "image": "catalog:hospitality/cerveza_botella"
       },
       {
         "name": "Cerveza sin alcohol caja 24 × 25 cl",
@@ -189,7 +190,7 @@
         ],
         "track_stock": true,
         "is_active": true,
-        "image": "catalog:retail/agua_pack"
+        "image": "catalog:hospitality/agua_mineral"
       },
       {
         "name": "Hamburguesa de ternera caja 40 × 120 g",
@@ -313,8 +314,7 @@
         ],
         "track_stock": true,
         "is_active": true,
-        "box_weight": "5",
-        "image": "catalog:retail/chuletas_cerdo"
+        "box_weight": "5"
       },
       {
         "name": "Merluza fresca caja",

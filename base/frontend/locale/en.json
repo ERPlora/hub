@@ -1593,6 +1593,11 @@
           "other": "Do this"
         },
         "operations": {
+          "sales_order": {
+            "order": {
+              "deliver": "Deliver and invoice"
+            }
+          },
           "attendance": {
             "break": {
               "end": "End the break",

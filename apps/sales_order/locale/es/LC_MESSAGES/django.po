@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: hub-next sales_order\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 14:45+0100\n"
+"POT-Creation-Date: 2026-12-11 17:23+0100\n"
 "PO-Revision-Date: 2026-12-11 12:00+0100\n"
 "Last-Translator: ERPlora\n"
 "Language-Team: Spanish\n"
@@ -130,7 +130,7 @@ msgstr "comercial"
 msgid "total without VAT"
 msgstr "total sin IVA"
 
-#: models.py:42 models.py:86
+#: models.py:42 models.py:90
 msgid "VAT"
 msgstr "IVA"
 
@@ -150,111 +150,114 @@ msgstr "factura"
 msgid "invoice number"
 msgstr "número de factura"
 
-#: models.py:49
+#: models.py:50
+msgctxt "sales order"
 msgid "payment"
 msgstr "cobro"
 
-#: models.py:50
+#: models.py:52
+msgctxt "sales order"
 msgid "due date"
 msgstr "vencimiento"
 
-#: models.py:51
+#: models.py:53
 msgid "delivered at"
 msgstr "entregado el"
 
-#: models.py:52
+#: models.py:54
 msgid "date"
 msgstr "fecha"
 
-#: models.py:53
+#: models.py:55
 msgid "updated at"
 msgstr "actualizado el"
 
-#: models.py:56
+#: models.py:58
 msgid "sales order"
 msgstr "pedido de venta"
 
-#: models.py:57
+#: models.py:59
 msgid "sales orders"
 msgstr "pedidos de venta"
 
-#: models.py:70
+#: models.py:73
+msgctxt "sales order"
 msgid "order"
 msgstr "pedido"
 
-#: models.py:71
+#: models.py:75
 msgid "position"
 msgstr "posición"
 
-#: models.py:73
+#: models.py:77
 msgid "product"
 msgstr "producto"
 
-#: models.py:74
+#: models.py:78
 msgid "product name"
 msgstr "nombre del producto"
 
-#: models.py:75
+#: models.py:79
 msgid "SKU"
 msgstr "SKU"
 
-#: models.py:76
+#: models.py:80
 msgid "unit"
 msgstr "unidad"
 
-#: models.py:77
+#: models.py:81
 msgid "boxes"
 msgstr "cajas"
 
-#: models.py:79
+#: models.py:83
 msgid "sold by weight"
 msgstr "se vende al peso"
 
-#: models.py:80
+#: models.py:84
 msgid "approximate weight per box"
 msgstr "peso aproximado por caja"
 
-#: models.py:81
+#: models.py:85
 msgid "real kilos"
 msgstr "kilos reales"
 
-#: models.py:83
+#: models.py:87
 msgid "price"
 msgstr "precio"
 
-#: models.py:84
+#: models.py:88
 msgid "discount"
 msgstr "descuento"
 
-#: models.py:85
+#: models.py:89
 msgid "tax category"
 msgstr "categoría fiscal"
 
-#: models.py:88
+#: models.py:92
 msgid "amount"
 msgstr "importe"
 
-#: models.py:91
+#: models.py:95
 msgid "line"
 msgstr "línea"
 
-#: models.py:92
+#: models.py:96
 msgid "lines"
 msgstr "líneas"
 
-#: models.py:110
+#: models.py:114
 msgid "year"
 msgstr "año"
 
-#: models.py:111
+#: models.py:115
 msgid "last number"
 msgstr "último número"
 
-#: models.py:114
+#: models.py:118
 msgid "order counter"
 msgstr "contador de pedidos"
 
-#: models.py:115
+#: models.py:119
 msgid "order counters"
 msgstr "contadores de pedidos"
 
@@ -262,20 +265,28 @@ msgstr "contadores de pedidos"
 msgid "This order no longer exists."
 msgstr "Este pedido ya no existe."
 
-#: schemas/orders.py:23
+#: schemas/orders.py:25
 msgid "Order"
 msgstr "Pedido"
 
-#: schemas/orders.py:24
+#: schemas/orders.py:26
+msgid "Real kilos"
+msgstr "Kilos reales"
+
+#: schemas/orders.py:27
+msgid "Days to pay"
+msgstr "Días para pagar"
+
+#: schemas/orders.py:28
 msgid "Say which order: its number."
 msgstr "Di qué pedido: su número."
 
-#: schemas/orders.py:25
+#: schemas/orders.py:29
 msgid ""
 "Each product goes on one line: add its boxes to the line it already has."
 msgstr "Cada producto va en una línea: suma sus cajas a la línea que ya tiene."
 
-#: schemas/orders.py:26
+#: schemas/orders.py:30
 msgid "Say the lines of the order."
 msgstr "Di las líneas del pedido."
 
@@ -293,7 +304,7 @@ msgstr "Este pedido ya no está pendiente de entrega."
 
 #: services/orders.py:26
 #, python-format
-msgid "«%(name)s» is no longer sold: take it out of the order."
+msgid "“%(name)s” is no longer sold: take it out of the order."
 msgstr "«%(name)s» ya no se vende: quítalo del pedido."
 
 #: services/orders.py:27

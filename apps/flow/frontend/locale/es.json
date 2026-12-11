@@ -765,6 +765,10 @@
       "invoice__email__requested": "se pide enviar una factura por correo",
       "invoice__email__sent": "se envía una factura por correo",
       "invoice__invoice__paid": "se paga una factura",
+      "sales_order__order__created": "se guarda un pedido de venta",
+      "sales_order__order__updated": "se cambia un pedido de venta",
+      "sales_order__order__cancelled": "se cancela un pedido de venta",
+      "sales_order__order__delivered": "se entrega y factura un pedido de venta",
       "invoice__invoice__rectified": "se rectifica una factura",
       "invoice__issuer__updated": "cambian los datos del emisor de las facturas",
       "invoice__series__created": "se crea una serie de facturas",
@@ -1253,6 +1257,14 @@
       "invoice__invoice__line_defaults": "Leer lo de por defecto de una línea de factura",
       "invoice__catalog_item__search": "Buscar en el catálogo para un documento",
       "invoice__invoice__list": "Buscar facturas",
+      "invoice__invoice__owed": "Leer lo que deben los clientes",
+      "sales_order__order__catalog": "Leer el catálogo de un cliente con sus precios",
+      "sales_order__order__create": "Guardar un pedido de venta",
+      "sales_order__order__customers": "Buscar clientes a los que tomar un pedido",
+      "sales_order__order__get": "Leer un pedido de venta",
+      "sales_order__order__list": "Buscar pedidos de venta",
+      "sales_order__order__update": "Cambiar un pedido de venta",
+      "sales_order__order__usual": "Leer lo que suele pedir un cliente",
       "invoice__invoice__mark_paid": "Marcar una factura como pagada",
       "invoice__invoice__print": "Imprimir una factura",
       "invoice__invoice__rectification_preview": "Ver la rectificativa de una factura antes de emitirla",
@@ -3919,6 +3931,11 @@
       }
     },
     "statuses": {
+      "sales_order__order": {
+        "cancelled": "Cancelado",
+        "invoiced": "Facturado",
+        "pending": "Pendiente de entrega"
+      },
       "appointment__appointment": {
         "cancelled": "Cancelada",
         "completed": "Completada",
