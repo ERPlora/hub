@@ -50,21 +50,21 @@ async function copyConsent(): Promise<void> {
       role="alert"
       data-testid="email-inbox-microsoft-approval"
     >
-      {{ approvalMessage }}
-      <template #actions>
-        <ion-button
-          fill="outline"
-          size="small"
-          data-testid="email-inbox-microsoft-copy-consent"
-          @click="copyConsent"
-        >
-          <HubIcon
-            slot="start"
-            name="ion:copy-outline"
-          />
-          {{ t('email_inbox.microsoft.copyConsent') }}
-        </ion-button>
-      </template>
+      <p>{{ approvalMessage }}</p>
+      <!-- Under the words, not in the notice's actions: beside them, a wide window squeezes the words into a column. -->
+      <ion-button
+        class="ion-margin-top"
+        fill="outline"
+        size="small"
+        data-testid="email-inbox-microsoft-copy-consent"
+        @click="copyConsent"
+      >
+        <HubIcon
+          slot="start"
+          name="ion:copy-outline"
+        />
+        {{ t('email_inbox.microsoft.copyConsent') }}
+      </ion-button>
     </InlineFeedback>
     <ion-button
       expand="block"
