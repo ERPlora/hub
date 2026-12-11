@@ -24,7 +24,7 @@ from apps.service.schemas.catalog import (
     ServicePatchIn,
     ServicesOut,
 )
-from apps.service.schemas.fields import CATEGORY, TAX_CATEGORY, ServiceRefIn
+from apps.service.schemas.fields import CATEGORY, TAX_CATEGORY, ArchivedServiceRefIn, ServiceRefIn
 from apps.service.services.writes import TAX_UNKNOWN, _actor, _apply, _changes, _refuse, _tax_category
 from apps.tax.queries.categories import held_categories
 from base.assistant import file_rows
@@ -150,6 +150,7 @@ def _announce_created(ctx: OperationContext, service: Service) -> None:
         "description": "Create a service of the catalog at its price; its duration, buffer after, online booking and tax "
         "category, when not said, are the settings'.",
         "risk": "normal",
+        "check": "service.category.find",
         "summary": service_card.summary,
         "asks": {
             "en": ("add a new service: men's haircut, 30 minutes, 15 euros", "create a keratin treatment at 90 euros"),
@@ -188,8 +189,9 @@ def create_service(ctx: OperationContext, data: ServiceIn) -> dict:
             ),
             "es": ("da de alta de golpe corte, tinte y peinado", "crea de una vez todos estos servicios de estética"),
         },
+        "check": "service.service.categories",
         "summary": file_rows.rows_named_by(
-            "services", "name", beside={"category_id": CATEGORY, "tax_category_key": TAX_CATEGORY}
+            "services", "name", beside={"category_id": CATEGORY, "category": CATEGORY, "tax_category_key": TAX_CATEGORY}
         ),
     },
 )
@@ -230,6 +232,7 @@ def bulk_create_services(ctx: OperationContext, data: ServiceBulkIn) -> dict:
         "description": "Change a service (named by its id or its name): only the fields sent change; null empties "
         "its category or its minimum and maximum prices. Its tax category can be changed, never emptied.",
         "risk": "normal",
+        "check": ("service.service.get", "service.category.find"),
         "asks": {
             "en": ("raise the colour service to 45 euros", "the manicure now lasts 50 minutes"),
             "es": ("sube el tinte a 45 €", "cambia la duración de la manicura a 50 minutos"),
@@ -285,6 +288,7 @@ def update_service(ctx: OperationContext, data: ServicePatchIn) -> dict:
         "description": "Archive a service: it is no longer offered nor bookable; its history, the appointments "
         "already booked and the vouchers that include it are kept. Archiving it again changes nothing.",
         "risk": "high",
+        "check": "service.service.get",
         "asks": {
             "en": ("we no longer do perms, archive them", "stop offering the beard trim"),
             "es": ("ya no hacemos permanentes, archívalo", "deja de ofrecer el arreglo de barba"),
@@ -305,12 +309,13 @@ def archive_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="service.change_service",
-    input=ServiceRefIn,
+    input=ArchivedServiceRefIn,
     output=ServiceOut,
     expose_api=True,
     ai={
         "description": "Restore an archived service (named by its id or its name): it is offered and bookable again.",
         "risk": "normal",
+        "check": "service.service.archived",
         "asks": {
             "en": ("bring back the perm service", "restore the archived beard trim"),
             "es": (
@@ -320,7 +325,7 @@ def archive_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
         },
     },
 )
-def restore_service(ctx: OperationContext, data: ServiceRefIn) -> dict:
+def restore_service(ctx: OperationContext, data: ArchivedServiceRefIn) -> dict:
     service = find_service(data.id, data.service, lock=True, archived=True)
     if not service.is_active:
         _apply(service, {"is_active": True, "archived_at": None}, ctx)
