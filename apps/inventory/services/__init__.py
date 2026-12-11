@@ -12,6 +12,7 @@ from . import (
     imports as imports,
     labels as labels,
     movements as movements,
+    order_reactions as order_reactions,
     product_categories as product_categories,
     product_images as product_images,
     products as products,

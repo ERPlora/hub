@@ -38,6 +38,7 @@ def test_by_name_a_to_z_with_its_columns():
         phone="+34600111222",
         total_spent=1250,
         total_purchases=2,
+        city="Valencia",
     )
     card("Ana")
     page = listed()
@@ -50,6 +51,7 @@ def test_by_name_a_to_z_with_its_columns():
         "phone": "+34600111222",
         "tax_id": "",
         "company_name": "",
+        "city": "Valencia",
         "lifecycle_stage": "lead",
         "source": "walk_in",
         "is_active": True,
