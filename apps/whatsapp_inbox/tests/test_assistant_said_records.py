@@ -30,6 +30,7 @@ ON_A_CONVERSATION = [
     ("whatsapp_inbox.message.send", {"text": "See you tomorrow", "client_message_id": key()}),
 ]
 WRITES = [write for write, _ in ON_A_CONVERSATION]
+LINK = "whatsapp_inbox.conversation.link_customer"
 EVERY_INBOX_PERMISSION = {
     "whatsapp_inbox.view",
     "whatsapp_inbox.reply",
@@ -74,7 +75,9 @@ def test_the_person_and_the_card_said_by_words_are_shown_as_found(inbox, languag
     """«luis» is «Luis Gómez», and «martín» the card «Elena Martín»."""
     assigned = card_of("whatsapp_inbox.conversation.assign", {"conversation": "Jorge", "assignee": "luis"}, language)
     assert (assigned["conversation"], assigned["assignee"]) == ("Jorge", "Luis Gómez")
-    joined = card_of("whatsapp_inbox.conversation.link_customer", {"conversation": "Jorge", "customer": "martín"}, language)
+    joined = card_of(
+        "whatsapp_inbox.conversation.link_customer", {"conversation": "Jorge", "customer": "martín"}, language
+    )
     assert (joined["conversation"], joined["customer"]) == ("Jorge", "Elena Martín")
 
 
@@ -96,13 +99,29 @@ def test_words_no_conversation_fits_draw_no_card(inbox, write, extra):
     [
         ("whatsapp_inbox.conversation.assign", {"conversation": "Jorge", "assignee": "Marta"}, "invalid_payload"),
         ("whatsapp_inbox.conversation.assign", {"conversation": "Jorge", "assignee": "Nadia"}, "invalid_payload"),
-        ("whatsapp_inbox.conversation.link_customer", {"conversation": "Jorge", "customer": "Elena"}, "customer.customer_ambiguous"),
-        ("whatsapp_inbox.conversation.link_customer", {"conversation": "Jorge", "customer": "Raúl"}, "customer.customer_unavailable"),
+        (LINK, {"conversation": "Jorge", "customer": "Elena"}, "customer.customer_ambiguous"),
+        (LINK, {"conversation": "Jorge", "customer": "Raúl"}, "customer.customer_unavailable"),
     ],
 )
 def test_a_person_or_a_card_several_fit_or_none_does_draws_no_card(inbox, write, arguments, code):
     plan = turn_as(ctx_for(language="es"), call(write, arguments))
     no_card_but_the_model_hears(plan, code)
+
+
+def test_a_card_several_fit_is_asked_about_before_the_conversation_as_joining_finds_it_first(inbox):
+    """Joining looks the card up before the conversation: with both said loosely, the model asks about the card."""
+    receive("wamid.3", "34600777666", contact_name="Jorge")
+    arguments = {"conversation": "Jorge", "customer": "Elena"}
+    plan = turn_as(ctx_for(language="es"), call("whatsapp_inbox.conversation.link_customer", arguments))
+    no_card_but_the_model_hears(plan, "customer.customer_ambiguous")
+
+
+def test_with_nobody_at_hand_the_card_says_the_words_as_said(inbox):
+    """An automation's card has no person to read as: it says what was said rather than leaving it out."""
+    drawn = assistant.cards.card(
+        get("whatsapp_inbox.conversation.assign"), {"conversation": "Jorge", "assignee": "luis"}, "en"
+    )
+    assert {field["name"]: field["value"] for field in drawn["fields"]} == {"conversation": "Jorge", "assignee": "luis"}
 
 
 def test_a_template_to_a_number_never_written_to_draws_its_card():

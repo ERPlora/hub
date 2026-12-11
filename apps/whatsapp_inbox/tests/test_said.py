@@ -12,6 +12,7 @@ from live.operations import get
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.tests.conftest import NOW, card, ctx_for, receive, run
 from base import assistant
+from base.models import HubUser
 from base.tenancy.tests.business import HUB_DB
 
 pytestmark = HUB_DB
@@ -115,6 +116,17 @@ def test_the_person_is_found_as_a_colleague_calls_them_or_as_me(make_user):
     assert read(ASSIGNEE, {"assignee_id": str(marta.person.id)}).name == "Marta Ruiz"
 
 
+def test_me_is_the_caller_s_own_row_and_the_read_makes_none(make_user):
+    """The read runs READ ONLY: a person whose row the business's database does not have yet is nobody it can name,
+    and it makes none (assigning makes it)."""
+    newcomer = make_user("nadia", first_name="Nadia")
+    HubUser.objects.filter(username="nadia").delete()
+    with pytest.raises(InvalidPayload) as nobody:
+        read(ASSIGNEE, {"assignee": "me"}, ctx_for("hub_manager", actor=newcomer))
+    assert set(nobody.value.fields) == {"assignee"}
+    assert not HubUser.objects.filter(username="nadia").exists()
+
+
 def test_a_name_of_several_people_or_of_nobody_is_refused_as_assigning_refuses_it(make_user):
     make_user("marta", first_name="Marta", last_name="Ruiz")
     make_user("marta.gil", first_name="Marta", last_name="Gil")
@@ -146,6 +158,7 @@ def test_the_card_is_found_by_its_name_phone_or_email():
     for said in ("Ana López", "600 999 888", "ana@example.com"):
         found = read(CUSTOMER, {"customer": said})
         assert (found.id, found.name) == (lopez.id, "Ana López"), said
+    assert read(CUSTOMER, {"customer_id": str(lopez.id)}).name == "Ana López"
 
 
 def test_a_card_several_fit_or_none_does_is_refused_as_joining_refuses_it():

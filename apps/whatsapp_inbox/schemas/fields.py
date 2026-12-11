@@ -48,11 +48,14 @@ A_MESSAGE = names("whatsapp_inbox.message.get", name=("body", "media_caption", "
 A_NOTE = names("whatsapp_inbox.note.get", name=("text",))
 A_TEMPLATE = names("whatsapp_inbox.template.get", name=("label",))
 A_CUSTOMER = names("customer.customer.detail")
-# What a write takes by the words a person said, read as that write finds it, with the read it checks them with before
-# its card (queries/said.py): the conversation as the inbox calls it, the person it goes to and the card it is joined to.
+# What a write takes by the words a person said, read as that write finds it, with the read it checks them with
+# before its card (queries/said.py): the conversation as the inbox calls it, the person it goes to and the card it is
+# joined to.
 A_CONVERSATION_SAID = {
     "name_of": "id",
-    **names("whatsapp_inbox.conversation.find", by="conversation", name=("display_name",), as_said=True, unless=("id",)),
+    **names(
+        "whatsapp_inbox.conversation.find", by="conversation", name=("display_name",), as_said=True, unless=("id",)
+    ),
 }
 A_ASSIGNEE_SAID = names("whatsapp_inbox.conversation.assignee", by="assignee", as_said=True, unless=("assignee_id",))
 A_CUSTOMER_SAID = names("whatsapp_inbox.conversation.customer", by="customer", as_said=True, unless=("customer_id",))
