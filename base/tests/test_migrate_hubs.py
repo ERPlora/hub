@@ -133,7 +133,7 @@ def test_migrates_the_control_database_and_a_second_run_applies_nothing(small, d
     finally:
         call_command("migrate", database="default", verbosity=0)
 
-    assert "migrate_hubs: control database migrated, 1 migration(s) applied." in first
+    assert "migrate_hubs: control database migrated, 2 migration(s) applied." in first
     assert "migrate_hubs: control database migrated, 0 migration(s) applied." in second
     assert second.splitlines()[-4:] == [
         f"migrate_hubs: template {small[0].db_name} up to date.",
@@ -377,6 +377,7 @@ def test_check_lists_the_pending_migrations_exits_1_and_applies_nothing(small, d
     assert out.splitlines() == [
         "migrate_hubs: unapplied migrations in the control database:",
         "demo.0001_initial",
+        "demo.0002_custom_data",
     ]
     assert after == before
 
