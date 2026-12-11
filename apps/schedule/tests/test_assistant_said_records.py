@@ -111,6 +111,16 @@ def test_whoever_may_correct_and_delete_without_seeing_the_hours_gets_the_card(c
     assert plan["executed"] == []
 
 
+@pytest.mark.parametrize("write", WRITES)
+def test_whoever_only_sees_the_hours_hears_the_write_is_not_theirs_and_nothing_is_named(calendar, write):
+    """Schedules asks for no approvals: the employee, who only sees the hours, never reaches the check, and no card
+    names a special day or a temporary change for them."""
+    said = {"special_day": "navidad"} if ".special_day." in write else {"override": "verano"}
+    plan = turn_as(person(permissions=permissions_for_role(all_live_app_configs(), "hub_employee")), call(write, said))
+    assert (plan["confirm"], plan["pending"]) == (None, [])
+    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("refused", "not_available")]
+
+
 @pytest.mark.parametrize(
     ("write", "found", "meanwhile"),
     [
