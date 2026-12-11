@@ -543,6 +543,8 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
         "combo.combo.upload_image",
         "email_inbox.account.connect",
         "email_inbox.account.discover",
+        "email_inbox.account.microsoft_connect",
+        "email_inbox.account.microsoft_sign_in",
         "email_inbox.account.update",
         "email_inbox.attachment.fetch",
         "email_inbox.message.retry",
