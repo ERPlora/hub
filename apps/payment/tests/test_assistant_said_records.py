@@ -13,8 +13,16 @@ from live.operations import get
 
 from apps.payment.models import Payment
 from apps.payment.tests.conftest import HUB_DB, B, ctx_for, make_method, make_payment
+from base import assistant
 from base.tenancy.context import use_hub
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, said, turn_as, yes_to_its_card
+from apps.payment.schemas import A_METHOD_TO_PAY_FROM_SAID, A_PAYMENT_SAID
+from base.tests.test_assistant_yes_for_its_card import (
+    no_card_but_the_model_hears,
+    said,
+    turn_as,
+    unless_marked,
+    yes_to_its_card,
+)
 from base.tests.test_services_assistant import call
 
 pytestmark = HUB_DB
@@ -79,6 +87,24 @@ def test_beside_the_id_the_write_takes_the_card_names_the_payment_once(books, wr
     """The write takes the payment by its id and leaves the reference aside: the card names it by the id only."""
     shown = card(write, {"id": str(books["rent"].id), "reference": "PAY-20261014-0002", **ON_A_PAYMENT[write]})
     assert (shown["id"], "reference" in shown) == ("PAY-20261014-0001", False)
+
+
+def test_with_nobody_behind_the_request_the_reference_is_said_as_said(books):
+    """Nothing is read without a person at hand, and the card still says which payment the words name, never nothing."""
+    drawn = assistant.cards.card(get("payment.payment.cancel"), {"reference": "PAY-20261014-0002", "reason": "Duplicado"}, "es")
+    assert {field["name"]: field["value"] for field in drawn["fields"]} == {
+        "reference": "PAY-20261014-0002",
+        "reason": "Duplicado",
+    }
+
+
+def test_the_words_of_a_payment_or_a_method_are_left_unread_beside_the_id_the_write_takes_it_by():
+    """The table of ``unless``: beside its id, the card neither reads nor shows the reference or the method's name."""
+    writes = [get(write) for write in (*ON_A_PAYMENT, "payment.payment.create")]
+    assert {**unless_marked(writes, A_PAYMENT_SAID), **unless_marked(writes, A_METHOD_TO_PAY_FROM_SAID)} == {
+        **{(write, "reference"): {"id"} for write in ON_A_PAYMENT},
+        ("payment.payment.create", "method"): {"method_id"},
+    }
 
 
 # ── No card: the model asks which one ─────────────────────────────────────────────────────────────────────────────────
