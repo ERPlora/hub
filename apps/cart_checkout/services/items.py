@@ -82,6 +82,7 @@ def _line_and_cart(item_id) -> tuple[CartItem, Cart]:
         "unit price in minor units of the cart's currency (its currency_decimals: 12.50 is 1250 with two, ¥1,250 is "
         "1250). The cart's totals are recomputed.",
         "risk": "normal",
+        "check": "cart_checkout.cart.find",
         "summary": item_card.summary,
     },
 )

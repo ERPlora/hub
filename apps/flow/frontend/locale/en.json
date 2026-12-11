@@ -1117,6 +1117,7 @@
       "cart_checkout__item__remove": "Take something out of a cart",
       "cart_checkout__item__update": "Change something in a cart",
       "cart_checkout__order__complete": "Complete an order",
+      "cart_checkout__order__find": "Find an order by its number",
       "cart_checkout__order__get": "Read an order",
       "cart_checkout__order__list": "Look for orders",
       "cash_register__count__list": "Look for till counts",
