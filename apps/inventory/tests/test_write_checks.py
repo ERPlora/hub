@@ -7,6 +7,8 @@ category checks it before its card, as the writes of Menus do: one the business 
 draws no card, and the model hears which one to look it up or ask (INVENTORY-F02, BASE-F97).
 """
 
+import json
+
 import pytest
 from live.errors import Conflict, NotFound
 from live.operations import INTERNAL, get, registry
@@ -176,3 +178,12 @@ def test_whoever_may_put_products_in_categories_hears_the_category_without_seein
     plan = turn_as(putter, call("inventory.product_category.remove", {"product": "croquettes", "category": "start"}))
     shown = {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
     assert (shown["product"], shown["category"]) == ("Home-made croquettes", "Starters")
+
+
+def test_whoever_may_only_see_products_hears_no_category_named_by_a_write_they_may_not_make(catalogue):
+    """An employee sees products and categories but may not change them: the write is not theirs, so nothing is checked
+    nor named for them."""
+    plan = turn_as(ctx_for("hub_employee"), call("inventory.product_category.add", {"product": "croquettes", "category": "start"}))
+    assert (plan["confirm"], plan["pending"]) == (None, [])
+    assert the_model_hears(plan)["code"] == "not_available"
+    assert "Starters" not in json.dumps(plan)
