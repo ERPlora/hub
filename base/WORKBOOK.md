@@ -3466,9 +3466,10 @@ Pasos:
      «Has usado los 300 mensajes de este mes.» con «Se renuevan el 1 de noviembre.»; también al abrir el panel con
      el mes ya gastado.
   5. El propietario ve, en el navegador, «Mejorar plan», que abre en otra pestaña la página del plan en
-     erplora.com, ya dentro con su cuenta (BASE-F11); en la app instalada desde la tienda no sale. Quien no es el
-     propietario ve «Pídele al propietario del negocio que mejore el plan.». No hay paquetes de mensajes: se amplía
-     mejorando de plan. En el negocio de ERPlora, que no tiene plan, nadie ve «Mejorar plan» ni a quién pedírselo:
+     erplora.com, ya dentro con su cuenta (BASE-F11); en la app instalada desde la tienda no sale, ni tampoco en un
+     dispositivo en el que entró con su PIN, y entonces ve solo las cifras y el día en que se renuevan: al propietario
+     nunca se le dice que se lo pida al propietario. Quien no es el propietario ve «Pídele al propietario del negocio
+     que mejore el plan.», también en la app. No hay paquetes de mensajes: se amplía mejorando de plan. En el negocio de ERPlora, que no tiene plan, nadie ve «Mejorar plan» ni a quién pedírselo:
      la respuesta dice «Este es el negocio de ERPlora: no tiene plan.».
   6. Con un plan sin asistente, el pie dice «Tu plan no incluye el asistente.», con «Mejorar plan» para el
      propietario; el panel se abre igual.

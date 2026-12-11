@@ -126,9 +126,11 @@ export const HUB_ASSISTANT: AssistantConfig = {
   screenKey: platformScreenKey,
 };
 
-/** The Hub's configuration for the page `doc`: `HUB_ASSISTANT`; in ERPlora's own business (`hub-home.platform`), whose
- *  page gives no plan to offer, a spent month says it has no plan instead of asking the owner to upgrade one. */
+/** The Hub's configuration for the page `doc`: `HUB_ASSISTANT`; in ERPlora's own business (`hub-home.platform`), which
+ *  has no plan, nobody may upgrade one and a spent month says it has no plan, to the owner too. */
 export function hubAssistant(doc: Document = document): AssistantConfig {
   const home = readJsonBlock<HubHome>('hub-home', doc);
-  return home?.platform === true ? { ...HUB_ASSISTANT, spentNoteKey: 'base.system.usage.platform' } : HUB_ASSISTANT;
+  return home?.platform === true
+    ? { ...HUB_ASSISTANT, canUpgrade: () => false, spentNoteKey: 'base.system.usage.platform' }
+    : HUB_ASSISTANT;
 }
