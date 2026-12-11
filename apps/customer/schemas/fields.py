@@ -57,9 +57,12 @@ A_ORDER = names("customer.order.get", by="order_id")
 # A card, a group, a tag or a custom field said in words in every other write: read as the write finds it, and said as
 # said when the words fit none or several, as the merge does not (hub#1280). Beside its own record's id the write never
 # looks at the words, and the card neither reads nor shows them (``unless_given``). Each write checks them with that same
-# read before its card, so words that fit none or several draw no card.
-A_CUSTOMER_SAID = names("customer.customer.find", by="customer", as_said=True)
+# read before its card, so words that fit none or several draw no card: a card by ``id`` or by words with
+# ``customer.customer.find``, the one something hangs from by ``customer_id`` or by words with ``customer.customer.said``.
+A_CARD_SAID = names("customer.customer.find", by="customer", as_said=True)
 A_CUSTOMER_OF_SAID = names("customer.customer.said", by="customer", as_said=True)
+#: A customer said in words, named on the card of a write of another app by Customers' own card.
+A_CUSTOMER_SAID = names("customer.customer.detail", by="customer", as_said=True)
 A_GROUP_SAID = names("customer.group.detail", by="group", as_said=True)
 A_TAG_SAID = names("customer.tag.detail", by="tag", as_said=True)
 A_FIELD_SAID = names("customer.field.detail", by="field", as_said=True)
@@ -209,7 +212,7 @@ class CustomerRefIn(Schema):
         None,
         validate_default=True,
         description=CUSTOMER_REFERENCE,
-        json_schema_extra={"name_of": "id", **unless_given(A_CUSTOMER_SAID, "id")},
+        json_schema_extra={"name_of": "id", **unless_given(A_CARD_SAID, "id")},
     )
 
     _named = field_validator("customer")(_named_unless("id", CUSTOMER_REF_MISSING))

@@ -67,7 +67,7 @@ def field_detail(ctx: OperationContext, data: FieldRefIn) -> CustomField:
 
 
 # Not assistant tools either: the card a write takes by its id or by the words a person said, as that write finds it
-# (``schemas.A_CUSTOMER_SAID``, ``schemas.A_CUSTOMER_OF_SAID``, ``schemas.merging.A_DUPLICATE``), which the write
+# (``schemas.A_CARD_SAID``, ``schemas.A_CUSTOMER_OF_SAID``, ``schemas.merging.A_DUPLICATE``), which the write
 # checks before its card.
 @operation(
     "customer.customer.find",

@@ -1287,7 +1287,7 @@ asistente.
   ficha, lo lee.
 - En las demás escrituras, la ficha, el grupo, la etiqueta o el campo dichos con palabras llevan una marca que los lee
   como los buscará la escritura: `customer` de `CustomerRefIn` (cambiar, eliminar y borrar los datos de una ficha, y
-  ponerle grupos o etiquetas) lleva `A_CUSTOMER_SAID`, que lee con `customer.customer.find`; `customer` de
+  ponerle grupos o etiquetas) lleva `A_CARD_SAID`, que lee con `customer.customer.find`; `customer` de
   `CustomerOfIn` y `OrderLinkIn` (nota, actividad, consentimiento y pedido), `A_CUSTOMER_OF_SAID`, con
   `customer.customer.said`, que usa `said_customer` (sin decir ninguna, ninguna: quitar el cliente de un pedido); y
   `group`, `tag` y `field`, `A_GROUP_SAID`, `A_TAG_SAID` y `A_FIELD_SAID`, con `customer.group.detail`,
