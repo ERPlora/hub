@@ -1352,6 +1352,14 @@ una ejecución, por su automatización y cuándo empezó, como el Historial («B
 pregunta, por lo que pregunta. Un registro que quien confirma no puede ver (una ejecución, para quien solo contesta
 preguntas; una pregunta hecha a otro rol) no sale en la tarjeta.
 
+Una automatización dicha con palabras se busca como la buscará la acción, y la tarjeta dice la que encuentra, con
+su nombre entero: «Automatización: Felicitar el cumpleaños» cuando se dijo «la del cumpleaños». Si lo dicho vale para
+varias o para ninguna, no sale tarjeta: el asistente oye cuáles encajan, o que no existe, y pregunta cuál. Con una de
+las que traen otras apps, encenderla la nombra como su tarjeta de **Viene con …**; pausarla, restaurarla o repararla
+nombran la automatización que se montó desde ella, como **Tus automatizaciones**, y si este negocio no la ha
+encendido no sale tarjeta. El sí vale solo para lo que enseñó la tarjeta: si antes de confirmar otra encaja mejor con
+lo dicho, no se toca nada y sale la tarjeta nueva.
+
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
 | Qué da | Quién puede | Flujos | Servicio |
@@ -1370,6 +1378,7 @@ preguntas; una pregunta hecha a otro rol) no sale en la tarjeta.
 | Las preguntas que espera contestar esta persona, las que caducan antes primero, hasta 100, y de cada cambio del asistente su acción y sus datos en palabras, leídos como esa persona y en su idioma (en vivo) | contestar | F01, F29, F38 | `flow.question.list` |
 | Una pregunta que espera respuesta, como sale en «Esperan tu respuesta», solo para quien puede contestarla | contestar (su rol) | F29 | `flow.question.get` |
 | Las automatizaciones hechas que traen las apps activas, con lo que hacen, sus permisos y por qué, y la que se montó de cada una (encendida, «Versión nueva», qué repararía); y las que el negocio no puede usar, con su motivo (en vivo; el asistente sigue leyendo con `offset` donde se cortó una respuesta que no le cabía de una vez) | ver | F01, F33–F36 | `flow.recipe.list` |
+| La automatización que se montó desde una que trae otra app: lo que lee la tarjeta del asistente para nombrarla al pausarla, restaurarla o repararla, y lo que esas acciones comprueban antes de enseñarla; no es una herramienta del asistente ni tiene ruta en la API | ver | F34–F36 | `flow.recipe.automation` |
 
 ### Lo que ofrece: acciones (cambian datos)
 

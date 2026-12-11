@@ -117,6 +117,7 @@ def _default_changed(ctx: OperationContext, price_list: PriceList, previous: Pri
         "and last day, and whether it is the general list for everybody. It starts with no prices: add them with "
         "pricing.price_item.add.",
         "risk": "normal",
+        "check": "pricing.catalog.group",
     },
 )
 def create_price_list(ctx: OperationContext, data: PriceListIn) -> dict:
@@ -174,6 +175,7 @@ def create_price_list(ctx: OperationContext, data: PriceListIn) -> dict:
         "currency, tax, customer group, first and last day). null takes the group, the tax or a day off. The "
         "general list cannot get a group.",
         "risk": "normal",
+        "check": ("pricing.price_list.get", "pricing.catalog.group"),
     },
 )
 def update_price_list(ctx: OperationContext, data: PriceListPatchIn) -> dict:
@@ -234,6 +236,7 @@ def update_price_list(ctx: OperationContext, data: PriceListPatchIn) -> dict:
         "that was general stops being so. With is_default false, take the mark off it (no general list). Only an "
         "active list without customer group can be general.",
         "risk": "high",
+        "check": "pricing.price_list.get",
     },
 )
 def set_default_price_list(ctx: OperationContext, data: PriceListDefaultIn) -> dict:
@@ -300,6 +303,7 @@ def _switch_list(ctx: OperationContext, data: PriceListRefIn, active: bool) -> d
         "description": "Deactivate a price list (by its id, code or name) so it no longer prices new sales; its "
         "prices are kept and pricing.price_list.activate brings it back. Not the general list.",
         "risk": "high",
+        "check": "pricing.price_list.get",
     },
 )
 def deactivate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
@@ -328,6 +332,7 @@ def deactivate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
         },
         "description": "Bring a deactivated price list (by its id, code or name) back, so it prices new sales again.",
         "risk": "high",
+        "check": "pricing.price_list.get",
     },
 )
 def activate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
@@ -358,6 +363,7 @@ def activate_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:
         "again for a new one and sales already made do not change. Not the general list. To stop applying a list and "
         "keep it, deactivate it instead (pricing.price_list.deactivate).",
         "risk": "high",
+        "check": "pricing.price_list.get",
     },
 )
 def delete_price_list(ctx: OperationContext, data: PriceListRefIn) -> dict:

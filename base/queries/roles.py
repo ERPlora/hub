@@ -21,11 +21,10 @@ from base import people as people_rules
 from base.apps_on import active_apps
 from base.list_search import matching
 from base.approvals import approvable_permissions
-from base.models import HubUser, Membership
+from base.models import Membership
 from base.models.roles import BusinessRole
 from base.permissions import (
-    INVITATION_ALONE, RoleHeld, VIEW_HOME, grantable, permissions_of_business_role, permissions_of_role, role_held,
-    states_of_business_role,
+    RoleHeld, VIEW_HOME, grantable, permissions_of_business_role, permissions_of_role, role_held, states_of_business_role,
 )
 from base.roles import APPROVAL, basic_state, to_review
 from base.schemas.roles import RoleDetailIn, RoleDetailOut, RoleListIn, RoleListOut
@@ -173,14 +172,11 @@ def configs_on(scope: Scope) -> list[LiveAppConfig]:
 
 
 def members_by_role(scope: Scope) -> Counter[str]:
-    """How many people of the business have each role, by its key. Whoever holds a role of the business counts in it and
-    not in the role of their invitation, save the owner and the accountancy firm, whom it never rules
-    (``base.permissions.INVITATION_ALONE``)."""
-    invited = {person["id"]: person["role"] for person in people_of(scope.key)}
-    ruled = [username for username, role in invited.items() if role not in INVITATION_ALONE]
-    holders = HubUser.objects.filter(username__in=ruled, business_role__isnull=False)
-    own = {username: str(role) for username, role in holders.values_list("username", "business_role_id")}
-    return Counter((invited | own).values())
+    """How many people of the business have each role, by its key: whoever holds a role of the business counts in it and
+    not in the role of their invitation (``people_of``)."""
+    return Counter(
+        str(person["business_role"].pk) if person["business_role"] else person["role"] for person in people_of(scope.key)
+    )
 
 
 def role_row(ctx: OperationContext, role: BusinessRole) -> dict[str, Any]:

@@ -11,8 +11,11 @@ from pydantic import model_validator
 
 from apps.cash_register.schemas.app_lines import AppLine
 from apps.cash_register.schemas.fields import (
+    A_ANY_SESSION_SAID,
     A_DRAWER,
+    A_DRAWER_TO_OPEN_SAID,
     A_SESSION,
+    A_SESSION_SAID,
     DRAWER,
     SAY_WHICH_SESSION,
     Cents,
@@ -35,14 +38,14 @@ class SessionRefIn(Closed):
         None, description="The session's id; empty = the open one.", json_schema_extra=A_SESSION
     )
     session: SessionNumber | None = Field(
-        None, description="Its number, e.g. S-261014-0001; empty = the open one."
+        None, description="Its number, e.g. S-261014-0001; empty = the open one.", json_schema_extra=A_SESSION_SAID
     )
 
 
 class SessionGetIn(Closed):
     session_id: UUID | None = Field(None, description="The session's id.", json_schema_extra=A_SESSION)
     session: SessionNumber | None = Field(
-        None, description="Its number, e.g. S-261014-0001, when the id is not known."
+        None, description="Its number, e.g. S-261014-0001, when the id is not known.", json_schema_extra=A_ANY_SESSION_SAID
     )
 
     @model_validator(mode="after")
@@ -209,6 +212,7 @@ class SessionOpenIn(Closed):
         None,
         title=DRAWER,
         description="The drawer's name; with a single active drawer it is chosen alone.",
+        json_schema_extra=A_DRAWER_TO_OPEN_SAID,
     )
     opening_balance: Cents | None = Field(
         None, description="The cash in the drawer at the start, in cents; empty = 0."

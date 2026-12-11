@@ -107,8 +107,9 @@ live("base.profile.get", on=sorted({events.PROFILE_UPDATED, events.PIN_SET, even
 
 # ── People and permissions ─────────────────────────────────────────────────────────────────────────────────────────
 # Employees › Personal and a person's page follow the ways in (a PIN chosen or taken away, a badge), the names of «My
-# profile» and the photo (erplora.com's people and roles, and the plan's places).
-_PEOPLE = sorted({events.PIN_SET, events.PROFILE_UPDATED, HUB_STATE_APPLIED, *events.PERSON_EVENTS})
+# profile», the photo (erplora.com's people and roles, and the plan's places) and the business's own roles (one given to
+# a person, or renamed).
+_PEOPLE = sorted({events.PIN_SET, events.PROFILE_UPDATED, HUB_STATE_APPLIED, *events.PERSON_EVENTS, *events.ROLE_EVENTS})
 live("base.person.list", on=_PEOPLE)
 live("base.person.detail", on=_PEOPLE)
 # The roles and what each allows: the photo brings the basic ones and their people, the business makes its own, and an

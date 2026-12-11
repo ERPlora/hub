@@ -15,12 +15,13 @@ import {
   InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
+import { useLive } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useLiveList } from '../composables/useLiveList';
+import { useRowActivation } from '../composables/useRowActivation';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
@@ -100,6 +101,8 @@ const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
   statusColumn<PriceListOut>(t('pricing.lists.columns.status'), t),
 ]);
 
+const activation = useRowActivation('pricing.price_list.activate');
+const rowError = activation.error;
 const actions = computed<DataTableAction<PriceListOut>[]>(() => [
   { id: 'open', label: t('pricing.lists.actions.open'), icon: 'chevron-forward-outline', color: 'primary', pinned: true },
   ...(canManage.value
@@ -127,6 +130,7 @@ const actions = computed<DataTableAction<PriceListOut>[]>(() => [
           icon: 'arrow-undo-outline',
           color: 'success',
           hidden: (row: PriceListOut) => row.is_active,
+          loading: activation.busy,
         },
         {
           id: 'delete',
@@ -145,8 +149,6 @@ const editing = ref<PriceListOut | null>(null);
 const formOpen = ref(false);
 const confirming = ref<PriceListOut | null>(null);
 const confirmAction = ref<ListAction | null>(null);
-const activate = useCommand('pricing.price_list.activate');
-const rowError = ref<ApiError | null>(null);
 
 function openList(row: PriceListOut): void {
   void router.push(`/pricing/lists/${row.id}`);
@@ -157,7 +159,7 @@ function openForm(row: PriceListOut | null): void {
   formOpen.value = true;
 }
 
-async function onAction({ actionId, row }: { actionId: string; row: PriceListOut }): Promise<void> {
+function onAction({ actionId, row }: { actionId: string; row: PriceListOut }): void {
   rowError.value = null;
   if (actionId === 'open') openList(row);
   if (actionId === 'edit') openForm(row);
@@ -165,13 +167,7 @@ async function onAction({ actionId, row }: { actionId: string; row: PriceListOut
     confirming.value = row;
     confirmAction.value = actionId === 'makeDefault' ? 'default' : actionId;
   }
-  if (actionId === 'activate') {
-    try {
-      await activate.run({ id: row.id });
-    } catch {
-      rowError.value = activate.error.value;
-    }
-  }
+  if (actionId === 'activate') void activation.activate(row);
 }
 </script>
 

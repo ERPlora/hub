@@ -14,7 +14,6 @@ from apps.reservation.models import Settings
 from apps.reservation.queries.business import business_now, rules_of
 from apps.reservation.queries.gate import blocks_of, engine_blocks, hours_of, slots_of, table_facts
 from apps.table.models import Table
-from apps.table.queries.lookups import find_table
 from base.business import business_zone
 
 #: The gate's refusals, by code: their message and the field of the form they belong to.
@@ -110,9 +109,3 @@ def judge(
     )
     if verdict is not None:
         raise refuse(verdict)
-
-
-def choose_table(table_id, said: str | None, zone: str | None) -> Table | None:
-    if table_id is None and not said:
-        return None
-    return find_table(table_id, said, zone)

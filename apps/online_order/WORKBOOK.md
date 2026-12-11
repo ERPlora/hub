@@ -242,7 +242,10 @@ Pasos:
 1. Elige la mesa en **Códigos QR** o, hablando con el asistente, por su número y, si el número se repite, por
    su zona («la 4 de la terraza»).
 2. Pulsa **Regenerar QR**: la confirmación nombra la mesa y avisa de que el QR impreso deja de valer en ese momento.
-   El asistente enseña lo mismo en su tarjeta.
+   El asistente enseña lo mismo en su tarjeta: busca la mesa dicha como la buscará la regeneración y nombra la que
+   encuentra, con su número y su zona («4 (Terraza)» cuando se dijo «la 4 de la terr»). Si lo dicho vale para varias
+   mesas o para ninguna, no sale tarjeta y el asistente pregunta cuál. El «sí» vale solo para la mesa que enseñó la
+   tarjeta: si antes de confirmar otra encaja mejor con lo dicho, no se regenera nada y sale la tarjeta nueva.
 3. Al confirmar, la mesa recibe un código nuevo: el anterior deja de abrir la página de la mesa en ese momento, y un
    aviso pide imprimir el nuevo (**Imprimir QR**).
 4. Una mesa que aún no tiene código recibe el primero con **Generar QR**, sin confirmación, porque no hay nada impreso
@@ -651,6 +654,7 @@ zona.
 | Cuántos pedidos esperan (el aviso del centro de avisos) | ver los pedidos de las mesas | F05 | `online_order.order.count_pending` |
 | Las mesas con un pedido desde su QR que espera, cada una una vez: Mesas las pinta «Ocupadas» | ver los pedidos de las mesas (Mesas la lee como el negocio) | F05 | `online_order.order.waiting_tables` |
 | Un pedido por su id, esté como esté, con su mesa como la nombra el plano de sala («Mesa borrada» si ya no existe) | ver los pedidos de las mesas | F05 | `online_order.order.get` |
+| La mesa dicha al regenerar su QR, tal como la encuentra la regeneración: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; unas palabras que valen para varias mesas o para ninguna no sacan tarjeta | regenerar los QR de las mesas (+ ver mesas) | F01 | `online_order.qr_code.table` |
 | Los ajustes: si los pedidos entran solos, si solo se pide dentro del horario, si se aceptan encargos para recoger, la dirección para encargar, si se aceptan encargos a domicilio y si la semana de Horarios está confirmada | cambiar los ajustes | F07, F12, F13 | `online_order.settings.get` |
 | Las zonas de reparto, por su nombre, cada una con sus códigos postales, su pedido mínimo y su envío, en páginas (hasta 100) | cambiar los ajustes | F13 | `online_order.delivery_zone.list` |
 | Una zona de reparto por su id, con lo mismo que la lista | cambiar los ajustes | F13 | `online_order.delivery_zone.get` |
@@ -658,7 +662,8 @@ zona.
 Las dos de la carta, la de los pedidos enviados, el envío del pedido y las tres del pago con tarjeta son de la página de la mesa: las llama su móvil por la puerta pública del Hub,
 con el código en el cuerpo de la llamada, y no son herramientas del asistente. Tampoco lo son la cuenta de pedidos, que
 es la del centro de avisos, ni la lectura de un pedido, con la que la tarjeta del asistente nombra el pedido que acepta o
-rechaza; los pedidos que esperan los da la lista. Igual con las zonas de reparto: la lectura de una zona solo la nombra
+rechaza; los pedidos que esperan los da la lista. Tampoco la de la mesa cuyo QR se regenera, que solo la nombra en esa
+tarjeta. Igual con las zonas de reparto: la lectura de una zona solo la nombra
 en la tarjeta de lo que la cambia o la elimina, y las zonas las da la lista.
 
 ### Lo que ofrece: acciones

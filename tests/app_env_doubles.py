@@ -30,6 +30,7 @@ PROD = {
         "PLATFORM_HUB_SLUG": "erp",
         "VERIFACTU_PRODUCTION_ENABLED": "true",
         "VERIFACTU_ERPLORA_ROUTE_ENABLED": "false",
+        "RECAPTCHA_ENABLED": "true",
     },
     "worker": {
         "PLATFORM_HUB_SLUG": "erp",
@@ -42,6 +43,7 @@ PRE = {
         "PLATFORM_HUB_SLUG": "erp",
         "VERIFACTU_PRODUCTION_ENABLED": "false",
         "VERIFACTU_ERPLORA_ROUTE_ENABLED": "false",
+        "RECAPTCHA_ENABLED": "true",
     },
     "worker": {
         "PLATFORM_HUB_SLUG": "erp",
