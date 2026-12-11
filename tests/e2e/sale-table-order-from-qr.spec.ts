@@ -77,12 +77,14 @@ test('SALE-F19: the table where an order from its QR waits blinks on the till, a
   await login(page, A, '/sale/pos');
   await tillReady(page);
   const trigger = shown(page).locator('[data-testid=pos-table-trigger]');
-  await expect(trigger).toHaveAttribute('aria-label', 'Assign table');
+  await expect(trigger).toHaveAttribute('title', 'Assign table');
 
   const { tableId, orderId } = await tableWithAnOrder(number);
 
   // The till, untouched, carries the signal on its table button, and the picker on the table.
-  await expect(trigger).toHaveAttribute('aria-label', 'Assign table · Order to accept');
+  // Ionic hands the name to its inner button; the title stays on the element.
+  await expect(trigger).toHaveAttribute('title', 'Assign table · Order to accept');
+  await expect(trigger.getByRole('button', { name: 'Assign table · Order to accept' })).toBeAttached();
   await expect(shown(page).locator('.pos-waiting--blink [data-testid=pos-table-trigger]')).toBeVisible();
   const tile = await pickerOn(page, number, tableId);
   await expect(tile).toContainText('Occupied');
@@ -118,7 +120,7 @@ test('SALE-F19: the table where an order from its QR waits blinks on the till, a
   await expect(tile).toBeDisabled();
   await expect(tile.locator('[data-testid=pos-waiting-mark]')).toHaveCount(0);
   await page.locator('ion-modal[data-testid=pos-table] [data-testid=pos-table-close]').click();
-  await expect(trigger).toHaveAttribute('aria-label', 'Assign table');
+  await expect(trigger).toHaveAttribute('title', 'Assign table');
 });
 
 test('SALE-F19: with reduced motion the mark stays fixed, and the order is rejected from its table once confirmed', async () => {
