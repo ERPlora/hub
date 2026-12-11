@@ -11,6 +11,7 @@ from pydantic import ConfigDict, ValidationInfo, field_validator
 from apps.schedule.engine import MAX_INTERVALS
 from apps.schedule.schemas.fields import (
     A_OVERRIDE,
+    A_OVERRIDE_SAID,
     D_DIRECTION,
     D_INTERVALS,
     D_IS_CLOSED,
@@ -64,15 +65,13 @@ class OverrideIn(_CheckedIntervals, Schema):
     _end_date = field_validator("end_date")(_not_before("start_date"))
 
 
-class OverrideRefIn(Schema):
+# A temporary change by its id, or by its reason or a date it covers: what finds it (``queries/said.py``) takes it as
+# its writes do.
+class OverrideSaidIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
-    id: UUID | None = Field(
-        None, title=T_OVERRIDE, description=D_OVERRIDE_ID, json_schema_extra=A_OVERRIDE
-    )
-    override: Reference | None = Field(
-        None, validate_default=True, description=D_OVERRIDE_REF, json_schema_extra={"name_of": "id"}
-    )
+    id: UUID | None = Field(None, description=D_OVERRIDE_ID)
+    override: Reference | None = Field(None, validate_default=True, description=D_OVERRIDE_REF)
 
     @field_validator("override")
     @classmethod
@@ -80,6 +79,15 @@ class OverrideRefIn(Schema):
         if value is None and "id" in info.data and info.data["id"] is None:
             raise ValueError(str(WHICH_OVERRIDE))
         return value
+
+
+class OverrideRefIn(OverrideSaidIn):
+    id: UUID | None = Field(
+        None, title=T_OVERRIDE, description=D_OVERRIDE_ID, json_schema_extra=A_OVERRIDE
+    )
+    override: Reference | None = Field(
+        None, validate_default=True, description=D_OVERRIDE_REF, json_schema_extra={"name_of": "id", **A_OVERRIDE_SAID}
+    )
 
 
 class OverridePatchIn(OverrideRefIn):

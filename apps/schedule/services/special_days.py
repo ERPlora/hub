@@ -179,6 +179,7 @@ def bulk_create_special_days(ctx: OperationContext, data: BulkSpecialDayIn) -> d
         "description": "Corrects a special day (by id, name or date): its date, name, closed or hours, yearly or "
         "notes; only what is sent changes, and sent intervals replace them all.",
         "risk": "normal",
+        "check": "schedule.special_day.find",
         "asks": {
             "en": (
                 "on the Epiphany holiday we will open in the morning after all",
@@ -225,6 +226,7 @@ def update_special_day(ctx: OperationContext, data: SpecialDayPatchIn) -> dict:
         "description": "Deletes a special day (by id, name or date) and its hours; its date is free again. Cannot be "
         "undone.",
         "risk": "high",
+        "check": "schedule.special_day.find",
         "asks": {
             "en": (
                 "remove the local holiday, we open as usual after all",

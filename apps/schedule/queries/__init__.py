@@ -7,12 +7,13 @@ the Hub's (``base.business.business_zone``).
 """
 
 # Importing a module registers its operations: the modules with operations come first, in the order the registry
-# lists them (the week, the lists, the reads by id, the settings, «is it open?» and the hours of a range), and the
-# helpers follow.
+# lists them (the week, the lists, the reads by id, what the words a write takes find, the settings, «is it open?» and
+# the hours of a range), and the helpers follow.
 from . import (
     week as week,
     lists as lists,
     references as references,
+    said as said,
     settings as settings,
     is_open as is_open,
     hours as hours,
