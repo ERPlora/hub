@@ -33,6 +33,7 @@ dependencies = [
     "pypdfium2>=5.15.2",
     "dnspython>=2.8",
     "publicsuffixlist>=1.0",
+    "msal>=1.40",
 ]
 
 [dependency-groups]

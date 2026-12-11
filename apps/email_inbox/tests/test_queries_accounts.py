@@ -9,7 +9,15 @@ from live.context import OperationContext, system_context
 from live.errors import NotFound, PermissionDenied
 
 from apps.email_inbox.models import Account, View
-from apps.email_inbox.tests.conftest import HUB_DB, as_person, ctx_for, make_account, make_conversation, run
+from apps.email_inbox.tests.conftest import (
+    HUB_DB,
+    as_person,
+    ctx_for,
+    make_account,
+    make_conversation,
+    make_microsoft_account,
+    run,
+)
 from base.tenancy.tests.business import A
 
 pytestmark = HUB_DB
@@ -73,6 +81,19 @@ def test_no_output_carries_the_password(owner):
     out = run("email_inbox.account.list", {"settings": True}, as_person(owner, "hub_owner"))
     assert "sealed-secret" not in out.model_dump_json()
     assert "password" not in out.model_dump_json()
+
+
+def test_settings_show_a_microsoft_account_with_no_servers_and_never_its_grant(owner):
+    make_microsoft_account("the grant", "ana@salon.example", people=(owner.person,), connected_by=owner.person)
+
+    out = run("email_inbox.account.list", {"settings": True}, as_person(owner, "hub_owner"))
+
+    [row] = out.rows
+    assert (row.address, row.imap_host, row.imap_port, row.imap_security, row.smtp_port) == (
+        "ana@salon.example", None, None, None, None
+    )
+    assert Account.objects.get().grant_token not in out.model_dump_json()
+    assert "grant" not in out.model_dump_json()
 
 
 def test_settings_are_for_who_configures(luis):

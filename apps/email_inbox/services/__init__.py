@@ -11,6 +11,9 @@ from . import chat_messages as chat_messages
 from . import conversations as conversations
 from . import customer_reactions as customer_reactions
 from . import deliveries as deliveries
+from . import grants as grants
+from . import graph_deliveries as graph_deliveries
+from . import graph_reading as graph_reading
 from . import notes as notes
 from . import reading as reading
 from . import sending as sending

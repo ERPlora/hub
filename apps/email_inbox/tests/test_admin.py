@@ -8,7 +8,7 @@ from django.test import RequestFactory
 
 from apps.email_inbox.admin import AccountAccessInline, AccountAdmin, FolderInline
 from apps.email_inbox.models import Account
-from apps.email_inbox.tests.conftest import HUB_DB, make_account
+from apps.email_inbox.tests.conftest import HUB_DB, make_account, make_microsoft_account
 
 
 @pytest.fixture
@@ -49,3 +49,17 @@ def test_the_password_shows_nowhere(superuser):
         *account_admin.get_search_fields(request),
     }
     assert "password_token" not in shown
+
+
+@HUB_DB
+def test_a_microsoft_account_shows_how_it_is_reached_and_who_signed_in_but_never_its_grant(superuser):
+    account = make_microsoft_account("the grant", signed_in_as="ana@salon.example")
+    account_admin = admin.site._registry[Account]
+    request = request_by(superuser)
+    shown = {
+        *account_admin.get_fields(request, account),
+        *account_admin.get_list_display(request),
+        *account_admin.get_search_fields(request),
+    }
+    assert {"transport", "signed_in_as"} <= shown
+    assert "grant_token" not in shown

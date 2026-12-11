@@ -22,6 +22,14 @@ FISCAL_CERTIFICATE_KEY = config("FISCAL_CERTIFICATE_KEY", default="")
 # of the mailboxes of the email inbox (apps/email_inbox/credentials.py). Empty: the Hub starts, and keeping or using
 # one is refused visibly (flow.secrets_key_missing, email_inbox.credentials_unavailable).
 FLOW_SECRETS_KEY = config("FLOW_SECRETS_KEY", default="")
+# ERPlora's application at Microsoft Entra (Secrets Manager in AWS, one per environment), with which the email inbox
+# reads and sends a Microsoft mailbox through Graph (apps/email_inbox/microsoft.py). Empty: no Microsoft mailbox can
+# be reached.
+MICROSOFT_CLIENT_ID = config("MICROSOFT_CLIENT_ID", default="")
+MICROSOFT_CLIENT_SECRET = config("MICROSOFT_CLIENT_SECRET", default="")
+# Work, school and personal Microsoft accounts alike sign in here.
+MICROSOFT_AUTHORITY = "https://login.microsoftonline.com/common"
+MICROSOFT_GRAPH_URL = "https://graph.microsoft.com/v1.0"
 # The Fernet key (32 bytes, URL-safe base64; Secrets Manager in AWS) that seals the key a business signs its Redsys
 # payments with (apps/redsys/signing_key.py). Empty: the Hub starts, and saving a key is refused visibly
 # (redsys.key_storage_unavailable).

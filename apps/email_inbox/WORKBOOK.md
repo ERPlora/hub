@@ -836,12 +836,17 @@ papel tiene.
 
 ### Modelo
 
-- `Account` (de cada negocio, en su BD): la dirección (única entre las conectadas, sin distinguir mayúsculas), la
-  configuración de entrada y de salida (servidor, puerto, seguridad `ssl` o `starttls`, usuario), la contraseña cifrada
-  (`password_token`, Fernet), el estado (`connected`, `importing`, `password_rejected`, `unreachable`), quién la conectó
-  (`connected_by`), la hora de la última lectura buena y de la última fallida, el estado de cada carpeta leída
-  (`INBOX` y la de enviados: su nombre en el servidor, `UIDVALIDITY` y el último UID leído) y si el servidor es Gmail
-  (no se copia en «Enviados» lo que Gmail ya guarda).
+- `Account` (de cada negocio, en su BD): la dirección (única entre las conectadas, sin distinguir mayúsculas), por dónde
+  se llega a ella (`transport`: `imap`, IMAP y SMTP, o `graph`, Microsoft Graph), la configuración de entrada y de
+  salida (servidor, puerto, seguridad `ssl` o `starttls`, usuario; vacía en una cuenta de Microsoft), la contraseña
+  cifrada (`password_token`, Fernet), en una cuenta de Microsoft su permiso cifrado igual (`grant_token`: la caché de
+  tokens de `msal`, con el token de renovación, que se guarda renovada cada vez que Microsoft la renueva, nunca encima
+  de la de un inicio de sesión posterior) y quién inició sesión (`signed_in_as`: si no es la dirección de la cuenta, el
+  buzón es uno compartido al que esa persona tiene acceso), el estado (`connected`, `importing`, `password_rejected`,
+  `unreachable`; un permiso de Microsoft que deja de valer es `password_rejected`), quién la conectó (`connected_by`),
+  la hora de la última lectura buena y de la última fallida, el estado de cada carpeta leída (`INBOX` y la de enviados:
+  su nombre en el servidor, `UIDVALIDITY` y el último UID leído; por Graph, el enlace de sus cambios, `delta_link`) y si
+  el servidor es Gmail (no se copia en «Enviados» lo que Gmail ya guarda, ni lo que guarda Microsoft).
 - `AccountAccess`: una fila por cuenta y persona con acceso. Quien conectó la cuenta tiene la suya y no se puede quitar.
 - `SenderRule`: por cuenta y dirección del remitente, la vista que se pidió para siempre (F07).
 - `Conversation`: la cuenta, la dirección y el nombre del otro lado (los de `Reply-To` si el correo que la empieza lo
@@ -851,7 +856,7 @@ papel tiene.
   decide «esperan respuesta»).
 - `Message`: la conversación, dirección (`inbound`, `outbound`), procedencia (`hub`, `mailbox` para lo leído de
   «Enviados» que no salió del Hub), `Message-ID` (único por cuenta), `In-Reply-To` y `References`, carpeta y UID en el
-  servidor, de, para, cc, `Reply-To`, asunto, hora, texto (sin lo citado, que se guarda aparte para plegarlo), el HTML
+  servidor (por Graph, su id inmutable en Microsoft, `remote_id`), de, para, cc, `Reply-To`, asunto, hora, texto (sin lo citado, que se guarda aparte para plegarlo), el HTML
   saneado, los datos de los adjuntos (nombre, tipo, tamaño y su parte en el correo, nunca el contenido), las cabeceras
   que decidieron su vista, y para los enviados desde el Hub: quién lo envió, la clave del envío (única), el estado
   (`queued`, `sending`, `sent`, `failed`), el código y el motivo del servidor y si ya tiene su copia en «Enviados».
