@@ -54,6 +54,7 @@ DEFAULT_SCHEDULE_NAME = _("Regular schedule")
         "hours and break of each working day.",
         "risk": "normal",
         "summary": schedule_card.created,
+        "check": "staff.member.holder",
     },
 )
 def create_schedule(ctx: OperationContext, data: ScheduleIn) -> Schedule | None:

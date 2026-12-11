@@ -9,8 +9,9 @@ from collections.abc import Collection, Iterable
 from typing import Any, NamedTuple
 
 from django.contrib.auth import get_user_model
-from live.context import Scope
+from live.context import OperationContext, Scope
 from live.meta import LiveAppConfig, all_live_app_configs, permissions_for_role
+from live.permissions import refusal
 
 from base import roles
 from base.models import Membership
@@ -100,6 +101,13 @@ def permissions_of_business_role(role: BusinessRole) -> frozenset[str]:
     """What a role of the business allows, of every app of this deployment."""
     allowed = states_of_business_role(role, all_live_app_configs())
     return frozenset(permission for permission, state in allowed.items() if state == roles.ON)
+
+
+def require_any(ctx: OperationContext, permissions: tuple[str, ...]) -> None:
+    """Refuse whoever holds none of ``permissions``: a read that checks several writes before the assistant's card asks
+    for what any of those writes asks for, no more."""
+    if not any(ctx.has(permission) for permission in permissions):
+        raise refusal(permissions[0])
 
 
 def refused_outright(user: Any, scope: Scope, approvable: Collection[str]) -> frozenset[str]:

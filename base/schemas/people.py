@@ -41,7 +41,13 @@ class PersonOut(Schema):
         description="Their erplora.com address; null for whoever does not see the team's contact details.",
         json_schema_extra=TEAM_CONTACT,
     )
-    role: HubRole
+    role: HubRole = Field(description="The role of their invitation, erplora.com's.")
+    role_name: str = Field(
+        description=(
+            "The role that rules what they may do here, in the reader's words: the business's own by its name, else "
+            "the one of their invitation."
+        )
+    )
     ways: PersonWaysOut
     access: str = Field(description="How they get in, in the reader's words («Account + PIN»).")
     entered: bool = Field(description="False: erplora.com names them, and they have not entered this hub yet.")

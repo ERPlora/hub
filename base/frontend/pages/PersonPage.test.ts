@@ -13,6 +13,7 @@ function detail(fields: Partial<PersonDetail> = {}): PersonDetail {
     initials: 'EG',
     email: 'eva@example.com',
     role: 'hub_employee',
+    role_name: 'Empleado',
     ways: { account: true, pin: true, badge: false },
     access: 'Cuenta + PIN',
     entered: true,

@@ -639,13 +639,14 @@ Variables del repo: `AWS_REGION`, `ALB_DNS_NAME`, `AWS_DEPLOY_ROLE_ARN` (prod, c
 
 Los ajustes del Hub que no son secretos y cambian de un entorno a otro viajan con el código, en
 `deploy/app-env.json`: `PLATFORM_HUB_SLUG`, `VERIFACTU_PRODUCTION_ENABLED` y `VERIFACTU_ERPLORA_ROUTE_ENABLED`,
-por entorno (`prod`, `pre`) y familia de tareas (`hub` y `worker`; `hub-migrate` no lleva ninguno). Cambiar uno es
+por entorno (`prod`, `pre`) y familia de tareas (`hub` y `worker`; `hub-migrate` no lleva ninguno), y
+`RECAPTCHA_ENABLED`, solo en `hub`, la familia que sirve las páginas públicas cuyos envíos comprueba. Cambiar uno es
 editar el fichero y desplegar. Los secretos y el resto de variables siguen en Terraform (ERPlora/aws, «Ajustes de la
 app»), porque el repo es público.
 
 - El despliegue lee el fichero **del commit que despliega**: volver a una release es volver también a sus ajustes.
   Una release anterior al fichero conserva los ajustes vigentes.
-- Antes de registrar nada, `deploy/app_env.py` comprueba que solo lleva esas variables, en `hub` y `worker`, con
+- Antes de registrar nada, `deploy/app_env.py` comprueba que solo lleva esas variables, cada una en sus familias, con
   valores de texto (`true`/`false`; el slug, en minúsculas), nada con forma de secreto ni ninguna que Terraform dé
   como secreto a esa familia (un solo dueño por variable: fuera de los secretos, Terraform no fija ninguno de estos
   ajustes, solo pasa a sus revisiones los del `app_env` vigente); que `VERIFACTU_PRODUCTION_ENABLED` es igual en `hub`

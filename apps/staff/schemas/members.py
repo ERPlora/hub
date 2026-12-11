@@ -13,7 +13,10 @@ from ninja import Field, Schema
 from pydantic import AfterValidator, StringConstraints
 
 from apps.staff.schemas.fields import (
+    A_NEW_ROLE_SAID,
     A_ROLE,
+    A_ROLE_SAID,
+    A_ROLE_UNLESS_SAID,
     D_ROLE,
     D_ROLE_ID,
     ROLE,
@@ -168,7 +171,7 @@ class MemberIn(Schema):
     phone: Phone = Field("", description=D_PHONE)
     employee_number: EmployeeNumber = Field("", description=D_EMPLOYEE_NUMBER)
     role_id: UUID | None = Field(None, title=ROLE, description=D_ROLE_ID, json_schema_extra=A_ROLE)
-    role: Text100 | None = Field(None, description=D_ROLE)
+    role: Text100 | None = Field(None, description=D_ROLE, json_schema_extra=A_ROLE_SAID)
     user_id: UUID | None = Field(None, description=D_USER_ID, json_schema_extra=A_PERSON)
     hire_date: dt.date | None = Field(None, description=D_HIRE_DATE)
     status: MemberStatus = Field(
@@ -193,9 +196,12 @@ class MemberPatchIn(MemberRefIn):
     phone: Phone | None = Field(None, description=D_PHONE)
     employee_number: EmployeeNumber | None = Field(None, description=D_EMPLOYEE_NUMBER)
     role_id: UUID | None = Field(
-        None, title=ROLE, description=D_ROLE_ID + " Send null to remove the role.", json_schema_extra=A_ROLE
+        None,
+        title=ROLE,
+        description=D_ROLE_ID + " Send null to remove the role.",
+        json_schema_extra=A_ROLE_UNLESS_SAID,
     )
-    role: Text100 | None = Field(None, description=D_ROLE)
+    role: Text100 | None = Field(None, description=D_ROLE, json_schema_extra=A_NEW_ROLE_SAID)
     user_id: UUID | None = Field(
         None, description=D_USER_ID + " Send null to unlink it.", json_schema_extra=A_PERSON
     )
@@ -235,7 +241,7 @@ class BulkMemberIn(Schema):
     email: _text(254) = Field("", description=D_EMAIL)
     phone: Phone = Field("", description=D_PHONE)
     role_id: UUID | None = Field(None, title=ROLE, description=D_ROLE_ID, json_schema_extra=A_ROLE)
-    role: Text100 | None = Field(None, description=D_ROLE)
+    role: Text100 | None = Field(None, description=D_ROLE, json_schema_extra=A_ROLE_SAID)
     # Any text up to 100: a date that does not parse skips its row (invalid_hire_date), not the batch.
     hire_date: _text(100) | None = Field(None, description=D_HIRE_DATE)
     hourly_rate: int = Field(0, le=99_999_999, description=D_HOURLY_RATE, json_schema_extra={"money": True})

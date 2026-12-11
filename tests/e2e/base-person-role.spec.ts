@@ -1,14 +1,16 @@
-// flow: BASE-F130 and BASE-F128 (base/WORKBOOK.md)
+// flow: BASE-F130, BASE-F128 and BASE-F81 (base/WORKBOOK.md)
 // «Role in this business» on a person's page: the owner gives the employee a role of the business by choosing it, and the
-// employee's open screen follows it without a reload; back to the one of their invitation, it closes again. On the owner's
-// own page there is nothing to choose, and it says why. In the three sizes, in Spanish and in English, nothing cut and the
-// choice reached by keyboard. Every role is the run's own, deleted after it, and the employee ends with their invitation's.
+// employee's open screen follows it without a reload; back to the one of their invitation, it closes again. Back in
+// Staff, the employee's «Role» says the role given, by its name. On the owner's own page there is nothing to choose, and
+// it says why. In the three sizes, in Spanish and in English, nothing cut and the choice reached by keyboard. Every role
+// is the run's own, deleted after it, and the employee ends with their invitation's.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { uniqueName } from './business';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { hostPage } from './login';
+import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { horizontalOverflow, shown, testid } from './page-on-view';
 import { collectProblems } from './problems';
 import { psql } from './psql';
@@ -16,7 +18,7 @@ import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { cutLabels } from './field-labels';
 import { spanishPerson } from './home-helpers';
-import { toastSaying } from './toast-helpers';
+import { dismissToasts, toastSaying } from './toast-helpers';
 
 const SIZES = [
   { width: 375, height: 667 },
@@ -81,6 +83,42 @@ test('BASE-F130: the owner gives the employee a role on their page, and the empl
   } finally {
     await owner.context.close();
     await employee.context.close();
+  }
+});
+
+test('BASE-F81: back in Staff, the person given a role of the business has it by its name in «Role», at every size', async ({ browser }) => {
+  const signedIn = await hostPage(browser, A, { credentials: EMPLOYEE });
+  await signedIn.context.close();
+  const owner = await spanishPerson(browser, SIZES[2]);
+  const problems = await collectProblems(owner.page);
+  const name = uniqueName('Cajero');
+  try {
+    await withRole(owner.context, name, async () => {
+      await owner.page.goto(`${A}/employees`);
+      const row = shown(owner.page).locator(`[data-testid="people-row"][data-id="${employeeId()}"]`);
+      await expect(row).toContainText('Empleado');
+      await row.click();
+      await choose(owner.page, name);
+      await expect(toastSaying(owner.page, new RegExp(`tiene ahora el rol ${name}\\.`))).toBeVisible();
+
+      await owner.page.goBack();
+      await expect(owner.page).toHaveURL(/\/employees$/);
+      await dismissToasts(owner.page);
+      for (const size of SIZES) {
+        await owner.page.setViewportSize(size);
+        await expectInOpenedRow(owner.page, row, async (opened) => {
+          await expect(opened.getByText(name, { exact: true })).toBeVisible(ONE_LOOK);
+          await expect(opened.getByText('Empleado', { exact: true })).toHaveCount(0, ONE_LOOK);
+        });
+        await owner.page.mouse.move(0, 0);
+        await shown(owner.page).getByText(name, { exact: true }).first().scrollIntoViewIfNeeded();
+        expect(await horizontalOverflow(owner.page), `${size.width}: no sideways scroll`).toBeLessThanOrEqual(0);
+        await capture(owner.page, `BASE-F81-people-own-role-${size.width}`);
+      }
+    });
+    expect((await problems()).console).toEqual([]);
+  } finally {
+    await owner.context.close();
   }
 });
 

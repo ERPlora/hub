@@ -586,7 +586,7 @@ exist.". The refusal shows inside the confirmation.
 Involved: none
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:4917ebf7a5bc -->
+<!-- from WORKBOOK.md sha256:929c0100cac4 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of whoever speaks)
 and the API, with the same rules and the same permissions. A price list is named by its id, its code or its
@@ -595,8 +595,15 @@ or its name; a service by its id or its name; a group by its id or its name ("VI
 by their id, their name, their phone or their email. If a name fits several, it says which ones
 (`pricing.ambiguous_price_list`, `pricing.ambiguous_rule` or the owning app's).
 
+A price list, a price, a rule, a product, a service, a category or a customer group said in words is looked up as
+the action will look it up, and the assistant's card shows what it finds, in full: "Price list: Hotels" when "the
+hotels one" was said, "Product: Anti-dandruff shampoo" when "the anti-dandruff" was said. If what was said fits
+several or none, no card shows: the assistant hears which ones fit, or that none exists, and asks which one. The
+"yes" is only for what the card showed: if before confirming another one fits what was said better, nothing is
+touched and the new card shows.
+
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:524f6a414507 -->
+<!-- from WORKBOOK.md sha256:9ff6e18cfcec -->
 
 | What it gives | Who can | Flows | Service | Live |
 |---|---|---|---|---|
@@ -608,6 +615,12 @@ by their id, their name, their phone or their email. If a name fits several, it 
 | A rule, active or not, by its id, its code or its name | view | F11, F12 | `pricing.rule.get` | no |
 | The price of a line (price list, rule, discount and total) | view | F13 | `pricing.price.resolve` | no |
 | The name of the service, the category or the customer group a price list, a price or a rule points at, by its id (a service's, with the Services permission of whoever asks) | view | F02, F03, F07, F08, F10, F11 | `pricing.catalog.get` | no |
+| The price list said when putting a price: what the assistant's card reads to name it and what it checks before showing it; it is not a tool of the assistant and has no route in the API | view | F07 | `pricing.price_list.find` | no |
+| The price said when removing it, by its price list, its article and its minimum quantity, the same | view | F08 | `pricing.price_item.find` | no |
+| The product of a price or of a rule, the same | view | F07, F10, F11 | `pricing.catalog.product` | no |
+| The service of a price or of a rule, with the Services permission of whoever asks, the same | view | F07, F10, F11 | `pricing.catalog.service` | no |
+| The category of a rule, the same | view | F10, F11 | `pricing.catalog.category` | no |
+| The customer group of a price list or of a rule, the same | view | F02, F03, F10, F11 | `pricing.catalog.group` | no |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:ab4d010df40f -->
