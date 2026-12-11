@@ -5,6 +5,8 @@ approved it. What was refused, what was undone, what changed nothing, what a pas
 already) and what the platform does by itself are not written.
 """
 
+import dataclasses
+
 import pytest
 from django.apps import apps
 from django.contrib.auth import get_user_model
@@ -18,6 +20,7 @@ from base.api_keys import KeyCaller
 from base.models import Membership
 from base.models.access import AccessSettings
 from base.models.approvals import Approval
+from base.operations import call
 from base.permissions import ADMINISTER_HUB, VIEW_HOME, access_for
 from base.roles import APPROVAL, OFF, ON
 from base.tenancy.context import use_hub
@@ -172,6 +175,25 @@ class TestWhatIsNotDone:
 
         assert not Approval.objects.exists()
 
+    def test_what_it_asks_of_another_app_on_the_way_is_not_on_it_apart(self, client, adam, monkeypatch):
+        an_item_on_the_way(monkeypatch)
+        client.force_login(adam)
+
+        assert post(client, SETTINGS, CHANGE).status_code == 200
+
+        assert list(Approval.objects.values_list("operation", flat=True)) == [APPROVABLE]
+
+    def test_a_permission_an_app_lends_on_the_way_is_never_put_down_to_the_role(self, client, eva, monkeypatch):
+        """Accepting an order for delivery puts its zone's charge on the check at Sales' open price, lent for that one
+        line: the employee who accepts it did not sell at an open price, which their role leaves to a manager."""
+        an_item_on_the_way(monkeypatch, lent=frozenset({"demo.manage"}))
+        given(eva, ON)
+
+        assert post(client, SETTINGS, CHANGE).status_code == 200
+
+        row = Approval.objects.get()
+        assert (row.operation, row.requested_by_name, row.way) == (APPROVABLE, "Eva", "role")
+
     def test_a_command_no_app_names_and_a_read_leave_nothing(self, client, adam):
         client.force_login(adam)
         assert post(client, "/demo/items", {"name": "Mesa 4"}).status_code == 201
@@ -196,22 +218,26 @@ class TestWhatAPassLetsThrough:
         assert Approval.objects.get().way == "pin"
 
     def test_what_it_asks_of_another_app_on_the_way_is_not_on_it_apart(self, client, adam, eva, monkeypatch):
-        from base.operations import call
-
-        monkeypatch.setattr(apps.get_app_config("demo"), "approvals", {"demo.item.create": "Make an item"}, raising=False)
-        op = get_operation(APPROVABLE)
-        own = op.fn
-
-        def and_an_item(ctx, data):
-            result = own(ctx, data)
-            call(ctx, "demo.item.create", {"name": "Given back"})
-            return result
-
-        monkeypatch.setattr(op, "fn", and_an_item)
+        an_item_on_the_way(monkeypatch)
 
         assert post(client, SETTINGS, CHANGE, **with_pass(granted(client))).status_code == 200
 
         assert Approval.objects.get().operation == APPROVABLE
+
+
+def an_item_on_the_way(monkeypatch, lent: frozenset[str] = frozenset()) -> None:
+    """The approvable command also asks demo for an item on the way, a command demo names approvable too, lending the
+    caller ``lent`` for that one call, as an app lends what its own step needs."""
+    monkeypatch.setattr(apps.get_app_config("demo"), "approvals", {"demo.item.create": "Make an item"}, raising=False)
+    op = get_operation(APPROVABLE)
+    own = op.fn
+
+    def and_an_item(ctx, data):
+        result = own(ctx, data)
+        call(dataclasses.replace(ctx, permissions=ctx.permissions | lent), "demo.item.create", {"name": "Given back"})
+        return result
+
+    monkeypatch.setattr(op, "fn", and_an_item)
 
 
 def run(ctx: OperationContext) -> None:

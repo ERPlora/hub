@@ -9,11 +9,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { click, errorFrame, flush, mountSale, taxSettings } from '../../__tests__/mount-sale';
 import { category, page, product, service } from './__tests__/fixtures';
+import { shownById, tilesOnScreen } from './__tests__/on-screen';
 import CategoryStrip from './CategoryStrip.vue';
 import PosCatalog from './PosCatalog.vue';
 import ProductGrid from './ProductGrid.vue';
 import ProductSearch from './ProductSearch.vue';
-import ServiceGrid from './ServiceGrid.vue';
+import ServiceTiles from './ServiceTiles.vue';
 import SpeakKey from './SpeakKey.vue';
 
 vi.mock('@erplora/ui/shell', async (importOriginal) => ({
@@ -66,17 +67,21 @@ describe('PosCatalog: what it asks', () => {
     );
   });
 
-  it('a category asks its own articles; «Load more» asks the next 100 as one more subscription', async () => {
+  it('a category of a catalogue bigger than the windows open asks its own articles; «Load more» asks the next 100 as one more subscription', async () => {
     const s = await setup();
+    await s.result(PRODUCTS, page([product()], 250), GRID);
     await s.result(CATEGORIES, page([category({ id: 'c1' })]));
     s.wrapper.findComponent(CategoryStrip).vm.$emit('update:modelValue', 'c1');
     await s.reopen();
-    expect(s.gridParams()).toEqual([{ ...GRID, category_id: 'c1', limit: 100, offset: 0 }]);
+    // «All»'s articles stay followed, ready for going back.
+    const all = { ...GRID, limit: 100, offset: 0 };
+    expect(s.gridParams()).toEqual([all, { ...GRID, category_id: 'c1', limit: 100, offset: 0 }]);
     await s.result(PRODUCTS, page([product()], 250), { category_id: 'c1' });
     expect(s.grid().props('hasMore')).toBe(true);
     s.grid().vm.$emit('loadMore');
     await s.reopen();
     expect(s.gridParams()).toEqual([
+      all,
       { ...GRID, category_id: 'c1', limit: 100, offset: 0 },
       { ...GRID, category_id: 'c1', limit: 100, offset: 100 },
     ]);
@@ -302,32 +307,26 @@ describe('PosCatalog: states', () => {
 
 describe('PosCatalog: the services of Services (SALE-F38)', () => {
   const SERVICES = 'service.service.list_for_sale';
-  /** `v-show`: outside «All» the services' grid stays mounted (its count feeds the chips) and hides with display:none. */
-  const shownGrid = (s: Awaited<ReturnType<typeof setup>>) => {
-    const grid = s.wrapper.findComponent(ServiceGrid);
-    return grid.exists() && !(grid.attributes('style') ?? '').includes('display: none');
-  };
 
   it('without services nothing of Services is asked nor shown', async () => {
     const s = await setup();
     expect(s.params(SERVICES)).toEqual([]);
     expect(s.find('pos-category-services').exists()).toBe(false);
-    expect(s.wrapper.findComponent(ServiceGrid).exists()).toBe(false);
+    expect(s.wrapper.findComponent(ServiceTiles).exists()).toBe(false);
   });
 
-  it('with services, the «Services» chip carries their count and shows their grid instead of the products', async () => {
+  it('with services, the «Services» chip carries their count and shows them alone, without the products', async () => {
     const s = await setup({ showServices: true });
     expect(s.params(SERVICES)).toEqual([{ limit: 100, offset: 0 }]);
     await s.result(SERVICES, page([service({ id: 'sv1' }), service({ id: 'sv2', name: 'Color' })], 2));
+    await s.result(PRODUCTS, page([product({ id: 'p1' })]), GRID);
     const strip = s.wrapper.findComponent(CategoryStrip);
     expect(strip.props()).toMatchObject({ withServices: true, servicesCount: 2 });
-    expect(shownGrid(s)).toBe(false);
-    expect(s.grid().exists()).toBe(true);
+    expect(tilesOnScreen(s.wrapper)).toEqual(['pos-service-sv1', 'pos-service-sv2', 'pos-product-p1', 'pos-open-price-tile']);
     strip.vm.$emit('update:modelValue', 'services');
     await s.reopen();
-    expect(shownGrid(s)).toBe(true);
-    expect(s.grid().exists()).toBe(false);
-    expect(s.find('pos-service-sv2').exists()).toBe(true);
+    expect(tilesOnScreen(s.wrapper)).toEqual(['pos-service-sv1', 'pos-service-sv2']);
+    expect(s.wrapper.findComponent(ServiceTiles).props('alone')).toBe(true);
   });
 
   it('a sellable service is handed up; one without VAT says why and adds nothing', async () => {
@@ -430,11 +429,11 @@ describe('PosCatalog: the services of Services (SALE-F38)', () => {
   it('with products hidden, the services come first and «All» keeps the open price', async () => {
     const s = await setup({ showProducts: false, showServices: true });
     await s.result(SERVICES, page([service()]));
-    expect(shownGrid(s)).toBe(true);
+    expect(tilesOnScreen(s.wrapper)).toEqual(['pos-service-sv1']);
     expect(s.find('pos-search-trigger').exists()).toBe(false);
     s.wrapper.findComponent(CategoryStrip).vm.$emit('update:modelValue', '');
     await s.reopen();
-    expect(s.find('pos-open-price-tile').exists()).toBe(true);
+    expect(tilesOnScreen(s.wrapper)).toEqual(['pos-service-sv1', 'pos-open-price-tile']);
   });
 
   it('the search looks for services too, and a service found is handed up', async () => {
@@ -461,8 +460,7 @@ describe('PosCatalog: the menus of Menus (SALE-F12)', () => {
     const s = await setup({ showCombos: true });
     await s.result(MENUS, page([MENU]));
     await s.result(PRODUCTS, page([product()]), GRID);
-    const tiles = s.wrapper.findAll('.pos-grid > ion-button').map((tile) => tile.attributes('data-testid'));
-    expect(tiles.slice(0, 2)).toEqual(['pos-menu-m1', 'pos-product-p1']);
+    expect(tilesOnScreen(s.wrapper).slice(0, 2)).toEqual(['pos-menu-m1', 'pos-product-p1']);
   });
 
   it('a category of products leaves the menus out; a menu tapped is handed up', async () => {
@@ -473,7 +471,7 @@ describe('PosCatalog: the menus of Menus (SALE-F12)', () => {
     await s.result(CATEGORIES, page([category({ id: 'c1' })]));
     s.wrapper.findComponent(CategoryStrip).vm.$emit('update:modelValue', 'c1');
     await s.reopen();
-    expect(s.find('pos-menu-m1').exists()).toBe(false);
+    expect(shownById(s.wrapper, 'pos-menu-m1')).toBe(false);
   });
 });
 
