@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // The till's catalogue column (WORKBOOK «Vender»; SALE-F01 step 1, F07): the category strip with the magnifier, the
 // «Speak» key (the assistant by voice) and the ⋮ screen menu, the notices, and the grid. Everything comes from
-// Inventory's own operations: the categories in the position the business gave them, the count of «All», and the articles of the category in use in
-// windows of 100 (one subscription each; «Load more» opens the next). The search asks the server too. The grid and the
+// Inventory's own operations: the categories in the position the business gave them, the count of «All», and «All»'s
+// articles in windows of 100 (one subscription each; «Load more» opens the next). While those are every article, a
+// category filters them on the device; a bigger catalogue asks the category's own. The search asks the server too. The grid and the
 // search show what is sold out in Inventory too, greyed (SALE-F07), and the counts count what the grid shows
 // (INVENTORY-F27). A sellable tap goes up (`add`); a blocked or sold-out one says why, above the grid and in a toast,
 // and adds nothing. That notice follows the refused product or service live and goes, with its toast, the moment the
@@ -34,7 +35,6 @@ import LiveFollower from './LiveFollower.vue';
 import ProductGrid from './ProductGrid.vue';
 import ProductSearch from './ProductSearch.vue';
 import ScreenMenu from './ScreenMenu.vue';
-import ServiceGrid from './ServiceGrid.vue';
 import ServiceTiles from './ServiceTiles.vue';
 import SpeakKey from './SpeakKey.vue';
 import { SERVICES } from './till';
@@ -101,21 +101,25 @@ const allCount = computed(() => {
   const services = props.showServices ? servicesCount.value : 0;
   return articles === undefined || services === undefined ? undefined : articles + services;
 });
-const products = useLiveWindows<'inventory.product.list', ProductOut>(
+const ARTICLES = { is_active: true, include_sold_out: true, sort: 'name' } as const;
+/** «All»'s articles. While they are every article, a category filters them on the device: a query of its own would
+ *  reopen the tab's live stream (the server runs every query of the screen again) and paint the grid again. */
+const everything = useLiveWindows<'inventory.product.list', ProductOut>('inventory.product.list', () => ARTICLES, 100);
+const onDevice = computed(() => everything.total.value !== undefined && !everything.hasMore.value);
+/** The category that asks its own articles: one of a catalogue bigger than the windows open. Otherwise its query is
+ *  «All»'s, which shares that subscription. */
+const asked = computed(() => (onDevice.value ? '' : productCategory.value));
+const ofCategory = useLiveWindows<'inventory.product.list', ProductOut>(
   'inventory.product.list',
-  () => ({
-    is_active: true,
-    include_sold_out: true,
-    sort: 'name',
-    ...(productCategory.value ? { category_id: productCategory.value } : {}),
-  }),
+  () => ({ ...ARTICLES, ...(asked.value ? { category_id: asked.value } : {}) }),
   100,
 );
+const products = computed(() => (asked.value ? ofCategory : everything));
 
-const shown = computed(() => (props.showProducts ? products.rows.value : []));
-const inactive = computed(() => products.error.value?.code === 'app_inactive');
+const shown = computed(() => (props.showProducts ? products.value.rows.value : []));
+const inactive = computed(() => products.value.error.value?.code === 'app_inactive');
 const failure = computed(() => {
-  const error = products.error.value;
+  const error = products.value.error.value;
   if (!props.showProducts || !error || inactive.value) return null;
   return error.code === 'permission_denied' ? t('sale.live.noPermission') : t('sale.pos.catalogLoadFailed');
 });
@@ -256,15 +260,11 @@ watch(
         </ion-button>
       </template>
     </InlineFeedback>
-    <ServiceGrid
-      v-if="showServices && !inAll"
-      v-show="servicesMode"
-      @pick="pickService"
-      @total="servicesCount = $event"
-    />
+    <!-- One grid for every chip: what another chip shows stays mounted, hidden, and is never painted again. -->
     <ProductGrid
-      v-if="!servicesMode"
       :products="shown"
+      :category="productCategory"
+      :lead-only="servicesMode"
       :loading="showProducts && products.status.value === 'loading'"
       :has-more="showProducts && products.hasMore.value"
       :empty-text="emptyText"
@@ -272,19 +272,25 @@ watch(
       @open-price="emit('openPrice')"
       @load-more="products.loadMore()"
     >
-      <template
-        v-if="inAll"
-        #lead
-      >
-        <ComboTiles
+      <template #lead>
+        <div
           v-if="showCombos"
-          @pick="emit('combo', $event)"
-        />
-        <ServiceTiles
+          v-show="inAll"
+          class="pos-catalog__lead"
+        >
+          <ComboTiles @pick="emit('combo', $event)" />
+        </div>
+        <div
           v-if="showServices"
-          @pick="pickService"
-          @total="servicesCount = $event"
-        />
+          v-show="inAll || servicesMode"
+          class="pos-catalog__lead"
+        >
+          <ServiceTiles
+            :alone="servicesMode"
+            @pick="pickService"
+            @total="servicesCount = $event"
+          />
+        </div>
       </template>
     </ProductGrid>
     <slot />
@@ -309,6 +315,10 @@ watch(
 }
 .pos-catalog__spacer {
   flex: 1;
+}
+/* Its tiles are the grid's own: the wrapper only hides them while another chip is in use. */
+.pos-catalog__lead {
+  display: contents;
 }
 .pos-catalog__search {
   flex: none;
