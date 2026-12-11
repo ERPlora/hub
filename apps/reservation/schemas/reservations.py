@@ -10,7 +10,7 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import model_validator
 
-from apps.customer.schemas.contact import EMAIL, PHONE
+from apps.customer.schemas import contact
 from apps.reservation.schemas.fields import (
     A_BOOKING_CUSTOMER_SAID,
     A_CUSTOMER,
@@ -260,8 +260,8 @@ class ReservationOut(Schema):
     guest_name: str = Field(
         description="The guest's name; empty once the customer's data was erased."
     )
-    guest_phone: str | None = PHONE
-    guest_email: str | None = EMAIL
+    guest_phone: str | None = contact.PHONE
+    guest_email: str | None = contact.EMAIL
     date: dt.date = Field(description="The day.")
     time: dt.time = Field(description="The time, on the business's clock.")
     end_time: dt.time = Field(
