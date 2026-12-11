@@ -85,13 +85,15 @@ def on_the_website(ctx):
 NOT_ITS_OWN_DATA = {
     "id", "is_sold_out", "is_deleted", "deleted_at", "created_at", "updated_at", "created_by", "updated_by",
 }  # fmt: skip
+#: The business's own fields on a record: no operation writes them yet, so no export carries them yet.
+NOT_EXPORTED_YET = {"custom_data"}
 
 
 def own_data(product):
     return {
         field.name: getattr(product, field.attname)
         for field in Product._meta.concrete_fields
-        if field.name not in NOT_ITS_OWN_DATA
+        if field.name not in NOT_ITS_OWN_DATA | NOT_EXPORTED_YET
     }
 
 

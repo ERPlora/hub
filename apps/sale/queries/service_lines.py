@@ -150,23 +150,26 @@ def own_price(ctx: OperationContext, service_id: UUID, staff_id: UUID | None) ->
     )
 
 
+def offered_service(ctx: OperationContext, service_id: UUID | None, said: str | None):
+    """The service a line names, by its id or its name, as Services finds it for ``ctx``: one archived or not there
+    is no longer offered."""
+    try:
+        service = call_services(ctx, "service.service.get", {"id": service_id, "service": said})
+    except NotFound:
+        raise Conflict(str(SERVICE_NOT_AVAILABLE), code="sale.service_not_available") from None
+    if not service.is_active:
+        raise Conflict(str(SERVICE_NOT_AVAILABLE), code="sale.service_not_available")
+    return service
+
+
 def freeze_service_line(
     ctx: OperationContext, data: ServiceLineFields, booking: Booking | None = None
 ) -> OrderLine:
     """An unsaved row for a service of Services: its name, price and tax category frozen from it. The
     price: the one the appointment booked (``booked_price``, checked); else, of a fixed-price service,
     the professional's own or the service's; else the amount typed, within the service's range."""
-    try:
-        # The line keeps the cost even when whoever sells does not see it (base.view_costs): it values the comps.
-        service = call_services(
-            recording_costs(ctx), "service.service.get", {"id": data.service_id, "service": data.service}
-        )
-    except NotFound:
-        raise Conflict(
-            str(SERVICE_NOT_AVAILABLE), code="sale.service_not_available"
-        ) from None
-    if not service.is_active:
-        raise Conflict(str(SERVICE_NOT_AVAILABLE), code="sale.service_not_available")
+    # The line keeps the cost even when whoever sells does not see it (base.view_costs): it values the comps.
+    service = offered_service(recording_costs(ctx), data.service_id, data.service)
     if service.needs_tax_setup or not service.tax_category_key:
         raise Conflict(
             missing_tax(service.name),
