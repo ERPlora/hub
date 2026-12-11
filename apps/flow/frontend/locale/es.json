@@ -1128,7 +1128,6 @@
       "cash_register__register__find": "Buscar una caja",
       "cash_register__register__get": "Leer una caja",
       "cash_register__session__current": "Leer la caja abierta",
-      "cash_register__session__find": "Buscar el turno de caja abierto al que va un recuento, un movimiento o un cierre",
       "cash_register__session__get": "Leer un turno de caja",
       "cash_register__session__list": "Buscar turnos de caja",
       "cash_register__session__drawer": "Buscar la caja en la que se abre un turno",

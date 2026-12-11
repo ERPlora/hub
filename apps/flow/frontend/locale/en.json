@@ -1128,7 +1128,6 @@
       "cash_register__register__find": "Find a till",
       "cash_register__register__get": "Read a till",
       "cash_register__session__current": "Read the open till",
-      "cash_register__session__find": "Find the open till session a count, a cash movement or a close goes to",
       "cash_register__session__get": "Read a till session",
       "cash_register__session__list": "Look for till sessions",
       "cash_register__session__drawer": "Find the till a session opens at",

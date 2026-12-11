@@ -973,10 +973,11 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `cash_register.session.find` (`session_to_close`); la de un informe, con `cash_register.session.get`
   (`find_session`); el cajón de una apertura, con `cash_register.session.drawer` (`register_to_open`), y el de un
   cambio, con `cash_register.register.find` (`find_register`). Las tres de `queries/said.py` son consultas
-  internas, sin herramienta ni ruta, con su nombre en el catálogo de Automatizaciones, y cada una pide lo que piden
-  las escrituras que comprueba, nunca «ver sesiones», que esas escrituras no piden: `session.find`, cualquiera de
-  contar, apuntar o cerrar (`require_any` de `base/permissions.py`); `session.drawer`, abrir, y `register.find`,
-  ajustes (`tests/test_said.py`). Cada escritura declara
+  internas, sin herramienta ni ruta, y cada una pide lo que piden las escrituras que comprueba, nunca «ver
+  sesiones», que esas escrituras no piden: `session.find`, cualquiera de contar, apuntar o cerrar (`require_any` de
+  `base/permissions.py`, comprobado dentro: sin un permiso fijo no sale en el catálogo de Automatizaciones);
+  `session.drawer`, abrir, y `register.find`, ajustes, con su nombre en ese catálogo (`tests/test_said.py`). Cada
+  escritura declara
   `check` con esa misma lectura: antes de la tarjeta, el turno busca lo dicho como lo hará la escritura, lo que
   no encuentra vuelve al modelo y la huella de la tarjeta lleva el id encontrado, también el del turno abierto
   cuando no se dice la sesión (`tests/test_assistant_said_records.py`). Junto al id por el que la escritura toma su
