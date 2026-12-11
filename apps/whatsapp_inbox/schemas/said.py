@@ -16,7 +16,6 @@ class ConversationSaidIn(Schema):
 
 class AssigneeSaidIn(Schema):
     assignee_id: UUID | None = Field(None, description="The id of the person it goes to.")
-    unassign: bool = Field(False, description="True: it goes to nobody.")
     assignee: Reference | None = Field(
         None, description="The person's name, username or email, or «me» for the caller, when the id is not known."
     )

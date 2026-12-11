@@ -54,8 +54,8 @@ def find_said_conversation(ctx: OperationContext, data: ConversationSaidIn) -> d
 )
 def find_said_assignee(ctx: OperationContext, data: AssigneeSaidIn) -> dict:
     """The person of the team a conversation goes to, as assigning finds them: by id, as a colleague calls them, or
-    «me» by the caller's own row, which a read never makes; nobody to unassign or when nobody is said."""
-    if data.unassign or (data.assignee_id is None and not data.assignee):
+    «me» by the caller's own row, which a read never makes; nobody when nobody is said (to unassign it)."""
+    if data.assignee_id is None and not data.assignee:
         return NOTHING_SAID
     person = assignee(ctx, assignee_id=data.assignee_id, reference=data.assignee, unassign=False, caller=hub_user_of)
     return {"id": person.pk, "name": team_name(person, person.own_name)}
