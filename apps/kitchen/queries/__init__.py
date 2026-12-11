@@ -18,7 +18,8 @@ else a number or an exact name, else the only one that contains it; several → 
 """
 
 # Importing a module registers its operations: the modules with operations come first, in the order the registry
-# lists them (the board, the tickets, the stations and the routing, the printers a station may name, the settings, the history), and the helpers follow.
+# lists them (the board, the tickets, the stations and the routing, the printers a station may name, the settings, the
+# history, what a write takes by the words said), and the helpers follow.
 from . import (
     board as board,
     tickets as tickets,
@@ -26,8 +27,10 @@ from . import (
     station_printers as station_printers,
     settings as settings,
     history as history,
+    said as said,
     outputs as outputs,
     reads as reads,
+    catalog as catalog,
     rounds as rounds,
     routing as routing,
     scope as scope,

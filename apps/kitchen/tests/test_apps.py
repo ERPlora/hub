@@ -117,10 +117,19 @@ def test_every_new_ticket_has_a_device_notice_that_opens_the_kitchen_display():
 
 
 #: The reads that are no assistant tool: what names a station and a dish on the assistant's card (hub#671), the
-#: model reads the stations from their list and the dishes with their ticket; and the printers a station may name,
+#: model reads the stations from their list and the dishes with their ticket; the printers a station may name,
 #: which the station's dialog offers and which check the station's writes before their card (the model reads the
-#: printers from Printing).
-INTERNAL_READS = {"kitchen.station.get", "kitchen.station.scope", "kitchen.item.get", "kitchen.station.printers"}
+#: printers from Printing); and the product or the category of Inventory a route or a dish takes by the words said,
+#: found as the write finds it (the model reads them from Inventory).
+INTERNAL_READS = {
+    "kitchen.station.get",
+    "kitchen.station.scope",
+    "kitchen.item.get",
+    "kitchen.station.printers",
+    "kitchen.product.find",
+    "kitchen.category.find",
+    "kitchen.product.find_all",
+}
 #: The internal reads a screen calls.
 SCREEN_READS = {"kitchen.station.printers"}
 #: The writes whose card orders its data (``ai={"summary": …}``): a ticket by hand says its dishes after where it goes.
@@ -128,8 +137,9 @@ SUMMARIZED = {"kitchen.ticket.create"}
 #: The tools that do what their name does not say (``ai={"does": …}``): recalling a ticket takes it off the pass.
 DOES = {"kitchen.ticket.recall": ("withdraw",)}
 #: The writes that check their data before their card (``ai={"check": …}``), and with which reads: a ticket or a station
-#: taken by its id or by the words said, which a name several fit, or none, draws no card for (hub#3355); and a
-#: station's printer, one the business has.
+#: taken by its id or by the words said, which a name several fit, or none, draws no card for (hub#3355); the product or
+#: the category of a route and the products of a ticket's dishes, the same (hub#3364); and a station's printer, one the
+#: business has.
 CHECKED = {
     **dict.fromkeys(("kitchen.item.bump", "kitchen.item.recall"), ("kitchen.ticket.get", "kitchen.station.scope")),
     **dict.fromkeys(
@@ -145,7 +155,10 @@ CHECKED = {
         ),
         "kitchen.ticket.get",
     ),
-    **dict.fromkeys(("kitchen.routing.set", "kitchen.station.delete"), "kitchen.station.get"),
+    "kitchen.routing.set": ("kitchen.station.get", "kitchen.product.find", "kitchen.category.find"),
+    "kitchen.routing.clear": ("kitchen.product.find", "kitchen.category.find"),
+    "kitchen.ticket.create": "kitchen.product.find_all",
+    "kitchen.station.delete": "kitchen.station.get",
     "kitchen.station.create": "kitchen.station.printers",
     "kitchen.station.update": ("kitchen.station.get", "kitchen.station.printers"),
 }
@@ -167,7 +180,7 @@ def test_every_operation_is_a_tool_of_the_assistant():
     from live.operations import AI, INTERNAL, MIN_ASKS, registry
 
     operations = [op for name, op in registry.items() if name.startswith("kitchen.")]
-    assert len(operations) == 34
+    assert len(operations) == 37
     assert {op.name for op in operations if op.ai is INTERNAL} == INTERNAL_READS
     for op in operations:
         if op.name in INTERNAL_READS:
