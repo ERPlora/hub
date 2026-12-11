@@ -93,3 +93,10 @@ def test_words_beside_the_products_id_are_neither_read_nor_shown(desserts):
     cheesecake, _ = desserts
     shown = card_of("inventory.product.set_sold_out", {"id": str(cheesecake.id), "product": "tarta de queso", "sold_out": True})
     assert (shown["id"], "product" in shown) == ("Cheesecake", False)
+
+
+def test_words_beside_the_categorys_id_are_neither_read_nor_shown(desserts):
+    """Putting a product in a category by its id: the card names that category, never the one the words would find."""
+    cakes = Category.objects.create(name="Tartas", slug="tartas")
+    shown = card_of("inventory.product_category.add", {"product": "Cheesecake", "category_id": str(cakes.id), "category": "postres"})
+    assert (shown["category_id"], "category" in shown) == ("Tartas", False)
