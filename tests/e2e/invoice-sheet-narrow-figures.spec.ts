@@ -25,13 +25,15 @@ const SHEETS = [
   { name: 'quote', address: '/invoice/quotes/new', paper: 'quote-sheet-paper' },
   { name: 'manual invoice', address: '/invoice/invoices/new', paper: 'invoice-sheet-paper' },
 ] as const;
+// The seven-figure price is written in the widest figure of a Mac's system letter, where figures differ in width: a
+// cell that only fits narrower ones, like 1234567.89, cuts it there.
 const ENGLISH: Item[] = [
   { description: 'Kitchen refit', quantity: '12.5', price: '1245.5', amount: /15,568\.75/ },
-  { description: 'Façade', quantity: '3', price: '1234567.89', amount: /3,703,703\.67/ },
+  { description: 'Façade', quantity: '1', price: '4444444.44', amount: /4,444,444\.44/ },
 ];
 const SPANISH: Item[] = [
   { description: 'Reforma de cocina', quantity: '12,5', price: '1245,5', amount: /15\.568,75/ },
-  { description: 'Fachada', quantity: '3', price: '1234567,89', amount: /3\.703\.703,67/ },
+  { description: 'Fachada', quantity: '1', price: '4444444,44', amount: /4\.444\.444,44/ },
 ];
 
 const paperOf = (page: Page, testid: string): Locator => shown(page).locator(`[data-testid=${testid}]`);
