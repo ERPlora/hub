@@ -1,65 +1,66 @@
-// `useRowActivation`: «Activate» of a row in one of Pricing's tables, which runs at once without asking. The row is
-// busy while its activation is on its way (each row on its own), and a refusal stays in `error` until the next one.
+// `useRowActivation`: «Activate» of a row in one of Pricing's tables, which runs at once without asking. The tap marks
+// the row as being activated in the live list, and the mark stays until the server lists the row anew, also after it
+// answered; a refusal takes it away and stays in `error` until the next activation.
+import { useLive } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import { flush, mountPricing } from '../__tests__/mount-pricing';
+import { rule } from '../__tests__/fixtures';
+import { flush, mountPricing, page } from '../__tests__/mount-pricing';
 import { type RowActivation, useRowActivation } from './useRowActivation';
 
-let captured: RowActivation | undefined;
+const OP = 'pricing.rule.list';
+const A = rule({ id: 'r1', is_active: false });
+const B = rule({ id: 'r2', code: 'B', is_active: false });
+
+let captured: { activation: RowActivation; list: ReturnType<typeof useLive<typeof OP>> } | undefined;
 
 const Host = defineComponent({
   setup() {
-    captured = useRowActivation('pricing.rule.activate');
+    captured = { activation: useRowActivation('pricing.rule.activate'), list: useLive(OP, { status: 'all' }) };
     return () => h('div');
   },
 });
 
 async function setup() {
   const m = await mountPricing(Host);
+  await m.live();
+  await m.result(OP, page([A, B]));
   const replies: Array<(answer: Response) => void> = [];
   m.net.onApi(() => new Promise<Response>((resolve) => replies.push(resolve)));
-  return { ...m, rows: captured!, replies };
+  const { activation, list } = captured!;
+  /** Whether each row, as the list shows it now, is being activated. */
+  const busy = () => (list.data.value?.rows ?? []).map((row) => activation.busy(row));
+  return { ...m, activation, busy, replies };
 }
 
-const A = { id: 'r1' };
-const B = { id: 'r2' };
-
 describe('useRowActivation', () => {
-  it('a row is busy while its activation is on its way, each row on its own', async () => {
+  it('marks only the tapped row, from the tap until the server lists it anew, also after it answered', async () => {
     const s = await setup();
-    const first = s.rows.activate(A);
-    const second = s.rows.activate(B);
+    const done = s.activation.activate(A);
     await flush();
-    expect(s.sent().map((call) => [call.path, call.body])).toEqual([
-      ['/api/pricing/rules/activate', { id: 'r1' }],
-      ['/api/pricing/rules/activate', { id: 'r2' }],
-    ]);
-    expect([s.rows.busy(A), s.rows.busy(B)]).toEqual([true, true]);
+    expect([s.sent().map((call) => [call.path, call.body]), s.busy()]).toEqual([[['/api/pricing/rules/activate', { id: 'r1' }]], [true, false]]);
     s.replies[0](Response.json({ ...A, is_active: true }));
-    await first;
-    expect([s.rows.busy(A), s.rows.busy(B)]).toEqual([false, true]);
-    s.replies[1](Response.json({ ...B, is_active: true }));
-    await second;
-    expect([s.rows.busy(B), s.rows.error.value]).toEqual([false, null]);
+    await done;
+    await flush();
+    expect(s.busy()).toEqual([true, false]);
+    await s.result(OP, page([{ ...A, is_active: true }, B]), {}, 2);
+    expect([s.busy(), s.activation.error.value]).toEqual([[false, false], null]);
   });
 
-  it('keeps the refusal, in the server’s words, until the next activation', async () => {
+  it('a refusal takes the mark away and keeps the server’s words until the next activation', async () => {
     const s = await setup();
-    const refused = s.rows.activate(A);
+    const refused = s.activation.activate(A);
     await flush();
     s.replies[0](Response.json({ error: { code: 'pricing.rule_already_active', message: 'That discount rule is already active.' } }, { status: 409 }));
     await refused;
-    expect([s.rows.busy(A), s.rows.error.value?.code, s.rows.error.value?.message]).toEqual([
-      false,
+    await flush();
+    expect([s.busy(), s.activation.error.value?.code, s.activation.error.value?.message]).toEqual([
+      [false, false],
       'pricing.rule_already_active',
       'That discount rule is already active.',
     ]);
-    const again = s.rows.activate(A);
-    expect(s.rows.error.value).toBeNull();
-    await flush();
-    s.replies[1](Response.json({ ...A, is_active: true }));
-    await again;
-    expect(s.rows.error.value).toBeNull();
+    void s.activation.activate(A);
+    expect(s.activation.error.value).toBeNull();
   });
 });
