@@ -177,8 +177,8 @@ test.beforeAll(async ({ browser }) => {
     await post(context, '/combo/groups', { combo: PACK, name: course });
     await post(context, '/combo/options', { combo: PACK, group: course, product: `${SKU}-${code}` });
   }
-  // A service on sale, as any business with Services has (and as other specs leave): «Services» keeps its own grid
-  // in the till, hidden while «All» is chosen, and the menus still go first in «All» (COMBO-F07).
+  // A service on sale, as any business with Services has (and as other specs leave): in «All» the menus still go first,
+  // before the services and the products (COMBO-F07).
   await post(context, '/service/services', { name: SERVICE, price: 1500, duration_minutes: 30, tax_category_key: 'service.generic' });
   const methods = await api<{ rows: { id: string; type: string }[] }>(context, A, 'GET', '/sale/payment_methods');
   card = methods.data.rows.find((row) => row.type === 'card')?.id ?? '';
@@ -204,7 +204,7 @@ test('COMBO-F07, COMBO-F08: the menu goes first in «All», its sheet asks every
   const grid = tillGrid(page);
   // Once this run's products are on screen, none of the grid's products goes before this run's menu.
   await expect(grid.locator(`[data-testid=pos-product-${products.LEN.id}]`)).toBeVisible();
-  await expect(grid.locator(`xpath=./*[starts-with(@data-testid, 'pos-product-')][following-sibling::*[@data-testid='pos-menu-${menuId}']]`)).toHaveCount(0);
+  await expect(grid.locator(`xpath=.//*[starts-with(@data-testid, 'pos-product-')][following::*[@data-testid='pos-menu-${menuId}']]`)).toHaveCount(0);
   const picks = await offer(context, menuId);
   // The sold-out flan is not offered, and its optional course, with nothing left on offer, is not either.
   expect(Object.keys(picks).sort()).toEqual(['COF', 'HAK', 'LEN', 'SAL', 'STK']);

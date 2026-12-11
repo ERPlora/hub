@@ -103,6 +103,7 @@ def _save_unique(row) -> None:
         "description": "Add a table to a zone (by the zone's id or name). Without a number it takes the first free "
         "one of the zone; without a position, the first free spot of the plan. Square, for 4, unless told.",
         "risk": "normal",
+        "check": "table.zone.find",
         "asks": {
             "en": (
                 "add table 15 to the terrace",
@@ -153,6 +154,7 @@ def create_table(ctx: OperationContext, data: TableIn) -> dict:
         "description": "Create many tables of a zone at once (1 to 100), numbered with a prefix from a first number "
         "(T1…T12), with their seats and shape, in the first free spots of the plan. If a number is taken, none is made.",
         "risk": "normal",
+        "check": "table.zone.find",
         "asks": {
             "en": (
                 "create 10 tables on the terrace, T1 to T10",
@@ -208,6 +210,7 @@ def bulk_create_tables(ctx: OperationContext, data: TableBulkIn) -> dict:
         "description": "Change a table (by its id or number): its number, name, seats, shape, zone, whether it is out "
         "of service (blocked) or in use. Only what is sent changes.",
         "risk": "normal",
+        "check": ("table.table.get", "table.table.new_zone"),
         "asks": {
             "en": (
                 "table 6 now seats six",
@@ -291,6 +294,7 @@ def move_table(ctx: OperationContext, data: TableMoveIn) -> dict:
         "description": "Delete a table (by its id or number): it leaves the plan and the lists, its history of checks "
         "stays. A table with an open check is refused.",
         "risk": "high",
+        "check": "table.table.get",
         "asks": {
             "en": (
                 "delete table 12, we got rid of it",

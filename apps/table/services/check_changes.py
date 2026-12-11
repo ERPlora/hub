@@ -56,6 +56,7 @@ SESSION_STILL_OPEN = _("That check is still open: close it before deleting it.")
         "description": "Correct how many guests sit at a table's open check (e.g. one more joined). The table goes by "
         "its number (and zone); at a table with two checks, the check's id comes from table.table.get.",
         "risk": "normal",
+        "check": "table.session.get",
         "asks": {
             "en": (
                 "one more joined table 4, make it five",
@@ -91,6 +92,7 @@ def set_guests(ctx: OperationContext, data: SessionGuestsIn) -> dict:
         "description": "Take the table away from a check without closing it (park it): the table frees, the check "
         "stays open in Sales with its guests, waiter and time, and can be seated again later.",
         "risk": "normal",
+        "check": "table.session.get",
         "asks": {
             "en": (
                 "park table 4's check, they moved to the bar",
@@ -132,6 +134,7 @@ def park_session(ctx: OperationContext, data: SessionRefIn) -> dict:
         "check of Sales takes the table's title. The parked check goes by its id: find it with "
         "table.session.list(status=parked), never ask the person for it.",
         "risk": "normal",
+        "check": "table.table.find",
         # Seating the party again, by the waiter, never by an automation (TABLE-F24).
         "in_person": True,
         "asks": {
@@ -170,6 +173,7 @@ def restore_session(ctx: OperationContext, data: SessionRestoreIn) -> dict:
         "sale.order.list(search=...) and, at a table with two checks, the table's check with table.table.get; never "
         "ask the person for an id. A party at a free table with a check of the till is seated with table.session.open.",
         "risk": "normal",
+        "check": "table.session.get",
         # Bringing the party's check to its table, by the waiter, never by an automation (TABLE-F12).
         "in_person": True,
         "asks": {

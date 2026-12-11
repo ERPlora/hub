@@ -289,7 +289,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:18f2180b2b6e -->
+<!-- from WORKBOOK.md sha256:21a91ea48a75 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -299,30 +299,31 @@ Steps:
    reading ends.
 2. Check what was proposed against the document and correct what is needed. In a VAT row, the VAT is
    worked out from the base and the rate (at 0 %, 0) as long as it is not typed by hand.
-3. Tap "Confirm". The expense gets its register number, the next of the year, and counts in the
-   balance from that moment.
-4. If the supplier had no card (by its tax ID; a receipt without tax ID, by its name), it is created.
+3. Tap "Confirm", or Enter in a text field. The expense gets its register number, the next of the
+   year, and counts in the balance from that moment. In "Document type" and "Payment", Enter only picks
+   the option, and in the date it opens the calendar.
+4. If the supplier had no card (by its tax ID; without tax ID, by its name), it is created.
 In: the expense "To review".
 Out: the confirmed expense, with its year and its register number; Expenses announces it
 (`expense.expense.confirmed` and, with a new supplier, `expense.supplier.created`). Confirming again an
 expense already confirmed changes nothing.
 If it fails: a datum that is missing or does not hold shows under its field, also the base, the rate or
 the VAT of a row, and nothing is confirmed; what has no field in the form shows in a notice. The
-supplier, the date and the total (or the VAT rows) are always needed; for an invoice, also the
-supplier's tax ID, the number and at least one VAT row: with none, under "VAT rates" it says "Add at
-least one VAT line. If the invoice has no VAT, use 0%.". If it may be a duplicate, the warning of
-EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
+supplier, the date and the total (or the VAT rows) are always needed; for an invoice, also the number
+and at least one VAT row: with none, under "VAT rates" it says "Add at least one VAT line. If the
+invoice has no VAT, use 0%.". The supplier's tax ID is not needed: the invoice of a foreign supplier may
+carry none. If it may be a duplicate, the warning of EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decide on a possible duplicate
-<!-- from WORKBOOK.md sha256:ea1da37e40ca -->
+<!-- from WORKBOOK.md sha256:b1c094aee679 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
-1. An invoice with the same supplier tax ID, the same number and the same year as another expense, or a
-   receipt without number with the same supplier, date and total, shows with the warning "Possible
-   duplicate" and the expenses it matches.
+1. An invoice from the same supplier (by its tax ID; without tax ID, by its name), with the same number
+   and of the same year as another expense, or a receipt without number with the same supplier, date
+   and total, shows with the warning "Possible duplicate" and the expenses it matches.
 2. The person picks "Discard" (EXPENSE-F07) or "It's another invoice", which confirms the expense all
    the same.
 In: the expense and those that match it, confirmed or to review.
@@ -364,7 +365,7 @@ exists, "This expense no longer exists".
 Involved: EXPENSE-F05
 
 ### EXPENSE-F08 Correct a confirmed expense
-<!-- from WORKBOOK.md sha256:4ca47f2b449a -->
+<!-- from WORKBOOK.md sha256:5b529f8b890f -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -372,8 +373,8 @@ Steps:
 1. Open a confirmed expense and change what is needed.
 2. Tap "Save". The expense keeps its register number; the balance, Files and the supplier update.
 In: the confirmed expense.
-Out: the corrected expense; Expenses announces it (`expense.expense.updated`). If the corrected tax ID
-has no card, the supplier is created (`expense.supplier.created`). Saving without changing anything
+Out: the corrected expense; Expenses announces it (`expense.expense.updated`). If the corrected supplier
+has no card (by its tax ID; without tax ID, by its name), it is created (`expense.supplier.created`). Saving without changing anything
 announces nothing.
 If it fails: a confirmed expense cannot be left without a datum confirming needs (EXPENSE-F04): it
 shows under its field and nothing is saved.
@@ -832,7 +833,7 @@ Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 | Matches the charges without invoice with the expenses | the system | F22 | `expense.charge.match` |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:02d9bddb5881 -->
+<!-- from WORKBOOK.md sha256:fb81d04aa67d -->
 
 | Notice | When | What it carries | Service |
 |---|---|---|---|
@@ -842,7 +843,7 @@ Involved: EXPENSE-F12, EXPENSE-F21, EXPENSE-F28
 | Expense confirmed | Confirming | The expense (`id`) | `expense.expense.confirmed` |
 | Expense deleted unconfirmed | Discarding | The expense (`id`) | `expense.expense.discarded` |
 | Expense paid | Marking it as paid | The expense (`id`) | `expense.expense.paid` |
-| New supplier | Confirming or correcting an expense with a tax ID that has no card | The supplier (`id`) | `expense.supplier.created` |
+| New supplier | Confirming or correcting an expense of a supplier that has no card | The supplier (`id`) | `expense.supplier.created` |
 | Supplier changed | Changing its name or its tax ID | The supplier (`id`) | `expense.supplier.updated` |
 | Settings changed | Saving the settings | The fields changed (`fields`) | `expense.settings.updated` |
 | Sending to the accountant made | A period's email goes | The sending (`id`) | `expense.period_email.sent` |

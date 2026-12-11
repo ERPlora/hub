@@ -1688,7 +1688,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Las devoluciones de una venta, con el estado y el número de su rectificativa | ver ventas | F31 | `sale.refund.list` |
 | La devolución grabada con una clave | ver ventas | F31 | `sale.refund.by_idempotency_key` |
 | El producto de una línea nueva tal como lo encuentra la acción que la añade, para comprobarlo antes de la tarjeta del asistente; unas palabras que no son ningún producto, o que valen para varios, no sacan tarjeta | montar la cuenta | F20 | `sale.order_line.check` |
-| El nombre de un registro que una escritura de Ventas toca, por su id, y el de una devolución, por su venta («Devolución de la venta 20261014-0007»), con el que Servicios nombra la que devuelve sesiones (SERVICE-F26); una cuenta ya cobrada, por su título y el número de su venta («Mesa 4 · 20261014-0007»; sin título, solo el número): solo para la tarjeta del asistente; lo que no existe o quien pregunta no puede leer no se nombra | ver ventas | F20, F32, F35 | `sale.record.get` |
+| El nombre de un registro que una escritura de Ventas toca, por su id, y el de una devolución, por su venta («Devolución de la venta 20261014-0007»), con el que Servicios nombra la que devuelve sesiones (SERVICE-F26); una cuenta ya cobrada, por su título y el número de su venta («Mesa 4 · 20261014-0007»; sin título, solo el número), y la categoría de Inventario de una línea vendida, con la que Informes agrupa las líneas por el nombre de su categoría (REPORTS-F01): solo para la tarjeta del asistente y los datos de un informe; lo que no existe o quien pregunta no puede leer no se nombra | ver ventas | F20, F32, F35 | `sale.record.get` |
 | El nombre de varias cuentas a la vez, por sus ids (hasta 100), como las nombra `sale.record.get`, en las mismas consultas para una que para cien y con una sola pregunta a Mesas: con él Clientes nombra la página de pedidos enlazados de una ficha (CUSTOMER-F19); una cuenta que Ventas no tiene no sale | ver ventas | F20 | `sale.order.names` |
 | La venta cuyo tique lleva un código, tecleado como lo escribe el cliente, y si el código ha caducado: con ella abre la página pública de Facturación la factura completa (INVOICE-F04); un código que no abre nada no da ninguna | solo el sistema | F29 | `sale.receipt_code.resolve` |
 | Una devolución por su id, con la venta que devuelve, lo devuelto y el número de su rectificativa: con ella nombra Facturación la devolución que rectifica (INVOICE-F09, INVOICE-F10); no bloquea nada, y una que no existe no se encuentra | solo el sistema | F31 | `sale.refund.get` |
@@ -2155,8 +2155,12 @@ primer `####`; lo que cuelga de un `####` es detalle y no se publica) y, de cada
 título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, tamaños ni ids de flujo
 (`tests/test_help_workbooks.py`). Lo que esas partes no dicen, y quien mantiene Ventas necesita:
 
-- **Vender**: la rejilla pide los artículos de 100 en 100 por categoría, y el buscador de productos y el de mesas
-  buscan en el servidor; el total de la cuenta y el importe del cobro son los que calcula el servidor. El cajón del
+- **Vender**: «Todos» pide los artículos de 100 en 100. Mientras los tiene todos, una categoría los filtra en el
+  dispositivo, sin preguntar al servidor ni volver a pintar las baldosas: cada pregunta nueva reabre el flujo vivo de
+  la pestaña y el servidor vuelve a correr todas las consultas de la pantalla, y en una tableta lenta eran segundos
+  (hub#3487). Con más artículos de los que tiene, una categoría pide los suyos, también de 100 en 100. Lo que enseña
+  otra pestaña de la tira (los menús y los servicios de «Todos», «Servicios») se queda en la misma rejilla, oculto.
+  El buscador de productos y el de mesas buscan en el servidor; el total de la cuenta y el importe del cobro son los que calcula el servidor. El cajón del
   móvil deja la barra y el pie a la vista también en un teléfono de 320×568, y el botón de cliente se queda en su
   icono en uno de 320 px (hub#630). La tecla «Hablar» confirma lo pedido como BASE-F94 y BASE-F97.
 - **Cobro**: la fila de «Entregado» tiene alto fijo y las teclas no se mueven bajo el dedo (hub#456). La fila que
