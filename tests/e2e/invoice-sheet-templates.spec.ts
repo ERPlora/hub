@@ -1,7 +1,8 @@
 // The business's templates on the sheets of a quote and a manual invoice (INVOICE-F39), in Chrome at the three sizes: a
 // sheet written without any template is saved as one, with its name, its logo and its colour, and takes it; the next quote
 // and the next invoice start with its texts and show its look; another one is chosen in the bar on a desktop and in «⋮» on
-// a tablet and a phone, and only the look changes; the PDF prints it; and what the server refuses is said under its field.
+// a tablet and a phone, and only the look changes; the PDF prints it; what the server refuses is said under its field, and a
+// reason already corrected stays gone when Save stops on a colour that is none.
 // What the run makes is deleted.
 // flow: INVOICE-F39, INVOICE-F36, INVOICE-F38, INVOICE-F33
 import { readFileSync } from 'node:fs';
@@ -188,6 +189,31 @@ for (const size of THREE_SIZES) {
     sheet = await newSheet(page, 'quote');
     await expect(sheet.locator('[data-testid=sheet-footnote]')).toHaveCount(0);
     expect((await api(page.context(), A, 'POST', '/invoice/templates/delete', { template_id: (await templatesOf(page.context()))[0].id })).status).toBe(200);
+  });
+}
+
+for (const size of THREE_SIZES) {
+  test(`INVOICE-F39 at ${size.label}: a name already corrected stays without its reason when Save stops on a colour that is none`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await login(page, A, '/invoice/quotes');
+    await newSheet(page, 'quote');
+    const dialog = await saveAsTemplate(page);
+    const name = dialog.locator('[data-testid=invoice-template-name]');
+    const banner = dialog.locator('[data-testid=invoice-template-form-error]');
+    const submit = dialog.locator('[data-testid=invoice-template-form-submit]');
+    await submit.click();
+    await expect(name).toContainText('This field is required.');
+    await expect(banner).toBeVisible();
+    await name.locator('input').pressSequentially(WEDDINGS);
+    await expect(name).not.toContainText('This field is required.');
+    await expect(banner).toBeHidden();
+    await dialog.locator('[data-testid=invoice-template-color] input').fill('#12');
+    await submit.click();
+    await expect(dialog.locator('[data-testid=invoice-template-color]')).toContainText('#1A73E8');
+    await expect(name).not.toContainText('This field is required.');
+    await expect(name).not.toHaveClass(/ion-invalid/);
+    await expect(banner).toBeHidden();
+    await fitting(page, `window-colour-stopped-${size.label}`);
   });
 }
 

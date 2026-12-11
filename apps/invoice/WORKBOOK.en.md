@@ -1675,7 +1675,7 @@ Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F47
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:4112868c3e71 -->
+<!-- from WORKBOOK.md sha256:da9864b7fa6e -->
 Status: done
 Actor: employee, manager, owner, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1723,7 +1723,8 @@ If it fails: if the logo's file cannot be read, the A4 comes out without a logo 
 "This field is required." on the "Name"; another template with the same name, even in other capitals, "There is already a template with that name." (changing only the capitals of its own is saved); a colour that
 is not one, "That colour is not valid." (in the window, "Write the colour as #RRGGBB, for example #1A73E8.", and it does not
 save); a logo that is not an image or is too large, the same notice as the logo in Settings: in the window, each under
-its field, and what was written stays. A template that does not exist, "This template does not exist.", without making
+its field, which goes as soon as that field is corrected and does not come back when "Save" is pressed with another
+field wrong, and what was written stays. A template that does not exist, "This template does not exist.", without making
 the document or spending a number; in the window, under "Save to". If the templates cannot be read, the new sheet says
 "The templates could not be read", why, and offers "Retry", instead of opening without its texts. An employee chooses the template of their document, but only the manager, the owner and
 the administrator see "Save as template"; through the API, the others are told they have no permission.
