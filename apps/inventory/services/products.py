@@ -112,6 +112,7 @@ def create_product(ctx: OperationContext, data: ProductIn) -> dict:
         unit=data.unit,
         price_quantity=data.price_quantity,
         pricing_unit=pricing_unit,
+        box_weight=data.box_weight,
         tax_category=tax_category,
         track_stock=None if data.product_type == Product.Type.SERVICE else data.track_stock,
         is_active=data.is_active,
@@ -165,8 +166,7 @@ def update_product(ctx: OperationContext, data: ProductPatchIn) -> dict:
     sent = data.model_dump(exclude_unset=True, exclude_none=True, exclude={"id", "product", "category_ids"})
     if "tax_category_key" in sent:
         sent["tax_category"] = _tax_category(sent.pop("tax_category_key"))
-    if "ean13" in sent:
-        sent["ean13"] = sent["ean13"] or None
+    sent.update(_emptied(sent))
     unit = sent.get("unit", product.unit)
     if unit != product.unit and product.stock != 0:
         raise Conflict(str(UNIT_HAS_STOCK), code="inventory.unit_has_stock", fields={"unit": str(UNIT_HAS_STOCK)})
@@ -341,6 +341,11 @@ def _live_categories(category_ids: list[UUID]) -> list[Category]:
     if len(categories) != len(wanted):
         raise InvalidPayload(str(CATEGORY_UNKNOWN), code="invalid_field", fields={"category_ids": str(CATEGORY_UNKNOWN)})
     return [categories[category_id] for category_id in wanted]
+
+
+def _emptied(sent: dict) -> dict:
+    """What an edit empties: an empty EAN-13 and a weight per box of zero are none."""
+    return {field: sent[field] or None for field in ("ean13", "box_weight") if field in sent}
 
 
 def _check_pricing_unit(unit: str, pricing_unit: str) -> None:

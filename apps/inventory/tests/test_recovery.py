@@ -97,6 +97,7 @@ def test_the_copy_gives_each_live_product_with_what_its_create_takes(general):
         image="catalog:drinks/coffee",
         allergens=["gluten", "milk"],
         show_on_website=False,
+        box_weight=Decimal("5"),
     )
     ProductCategory.objects.create(product=coffee, category=drinks)
     ProductCategory.objects.create(product=coffee, category=gone)
@@ -127,6 +128,7 @@ def test_the_copy_gives_each_live_product_with_what_its_create_takes(general):
         "image": "catalog:drinks/coffee",
         "allergens": ["gluten", "milk"],
         "show_on_website": False,
+        "box_weight": Decimal("5.000"),
     }
 
 
