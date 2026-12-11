@@ -679,10 +679,14 @@ Pasos:
    impresora y el dispositivo por su nombre, el trabajo como lo titula la cola (su documento y su número) y
    el documento de un trabajo nuevo con la palabra de la cola, nunca por un identificador; lo que quien
    pregunta no puede ver, o lo que ya no está (un dispositivo retirado), no sale en la tarjeta.
-   La impresora se busca entre las del negocio antes de enseñar la tarjeta: pedida por su función («la de cocina»)
-   o con un nombre que el negocio no tiene, la tarjeta sale con el nombre de la suya («ZZA-Cocina»), y nunca sale
-   para una impresora que el negocio no tiene ni, al elegir la impresora de una función, para una de otra función o
-   inactiva. Si no sabe cuál es, pregunta.
+   La impresora y el trabajo dichos con palabras se buscan antes de enseñar la tarjeta, como los buscará la acción,
+   y la tarjeta dice el que ha encontrado, nunca las palabras dichas: «prueba la zza-cocina» dice «ZZA-Cocina», y
+   «reintenta el t-000123», el trabajo como lo titula la cola («Recibo T-000123»; de varios trabajos de ese número,
+   el más reciente, que es el que toca la acción). Pedida por su función («la de cocina») o con un nombre que el
+   negocio no tiene, la tarjeta sale con el nombre de la suya («ZZA-Cocina»), y nunca sale para una impresora o un
+   trabajo que el negocio no tiene ni, al elegir la impresora de una función, para una de otra función o inactiva.
+   Si no sabe cuál es, pregunta. El «sí» vale solo para lo que enseñó la tarjeta: si antes llega otro trabajo de
+   ese número, no reintenta ni cancela ninguno y enseña la tarjeta de nuevo.
 3. Lo que deja en una cola que ningún dispositivo encendido imprime (ninguno dado de alta con esa impresora,
    o el que la tiene, apagado) no lo da por impreso: dice que queda en la cola de esa impresora y que saldrá
    cuando un dispositivo dado de alta la imprima.
