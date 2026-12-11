@@ -58,6 +58,11 @@ ENV_KEYS = (
     "METER_ENABLED",
     "PGBOUNCER_MAX_DB_CONNECTIONS",
     "DB_CUT_WAIT_SECONDS",
+    "RECAPTCHA_ENABLED",
+    "RECAPTCHA_SITE_KEY",
+    "RECAPTCHA_API_KEY",
+    "RECAPTCHA_PROJECT",
+    "RECAPTCHA_MIN_SCORE",
 )
 # Local development opts in with DEBUG=True (the .env of a checkout); nothing else turns it on.
 DEVELOPMENT_ENV = {"DEBUG": "True"}
