@@ -1,7 +1,9 @@
 """Handing an email to an account's own servers, outside any transaction: sending it by its SMTP server, and keeping a
-copy in a folder of its mailbox by IMAP (``APPEND``, the one write the Hub makes in a mailbox). What the server answered
-comes back as an ``Outcome``, never raised: whoever calls it records it in a transaction of its own."""
+copy in a folder of its mailbox by IMAP (``APPEND``, the one write the Hub makes in a mailbox); or another way of
+handing it over (``carried``: Microsoft Graph). What the server answered comes back as an ``Outcome``, never raised:
+whoever calls it records it in a transaction of its own."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from django.core.mail import EmailMessage
@@ -40,7 +42,17 @@ class Outcome:
 
 
 def _failed(failure: MailServerError) -> Outcome:
-    return Outcome(_KINDS.get(type(failure), NO_ANSWER), failure.message[:500])
+    kind = next((kind for error, kind in _KINDS.items() if isinstance(failure, error)), NO_ANSWER)
+    return Outcome(kind, failure.message[:500])
+
+
+def carried(hand: Callable[[], None]) -> Outcome:
+    """What ``hand``, another way of handing an email over (Microsoft Graph), answered."""
+    try:
+        hand()
+    except MailServerError as failure:
+        return _failed(failure)
+    return Outcome(DONE)
 
 
 def send(endpoint: Endpoint, password: str, message: EmailMessage) -> Outcome:

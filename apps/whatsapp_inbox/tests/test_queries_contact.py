@@ -15,7 +15,7 @@ import respx
 from django.apps import apps
 from django.test import RequestFactory
 from live.assistant.running import run_tool
-from live.executor import Stream, Subscription, executor
+from live.executor import Stream, Subscription
 from live.operations import get as operation
 
 from apps.flow.tests.test_api import get, post
@@ -23,6 +23,7 @@ from apps.whatsapp_inbox.models.conversations import Conversation, Message
 from base.operations import HubContextBuilder
 from base.sensitive import VIEW_CUSTOMER_CONTACT
 from base.tenancy.context import current_alias
+from base.tests.live_frames import live_frame
 
 from .conftest import HOST, HUB_DB, A, card, connect, receive
 
@@ -136,14 +137,12 @@ def test_the_assistant_gives_the_conversation_without_the_number_to_whoever_lack
 
 
 def test_the_live_list_answers_without_the_number_to_whoever_lacks_it(chats, make_user, monkeypatch):
-    # The executor's own run of one subscription, as an open stream does it; the test's transaction must stay open.
-    monkeypatch.setattr("live.executor.close_old_connections", lambda: None)
     employee = make_user("eva", host=A.key, role="hub_employee")
     op = operation("whatsapp_inbox.conversation.list")
 
     def rows() -> set[tuple]:
         sub = Subscription(id="inbox", op=op, params=op.input.model_validate({}))
-        frame = executor._run_one(Stream(context_of(employee)), sub).decode()
+        frame = live_frame(Stream(context_of(employee)), sub)
         return told(json.loads(frame.split("data: ", 1)[1])["data"]["rows"])
 
     assert rows() == {("Ana", ANA), (NAMELESS, NAMELESS)}

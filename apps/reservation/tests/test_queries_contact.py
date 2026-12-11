@@ -12,13 +12,14 @@ import pytest
 from django.apps import apps
 from django.test import RequestFactory
 from live.assistant.running import run_tool
-from live.executor import Stream, Subscription, executor
+from live.executor import Stream, Subscription
 from live.operations import get as operation
 
 from apps.flow.tests.test_api import get, post
 from apps.reservation.models import Reservation
 from base.operations import HubContextBuilder
 from base.sensitive import VIEW_CUSTOMER_CONTACT
+from base.tests.live_frames import live_frame
 
 from .conftest import HOST, HUB_DB, TOMORROW, A, make_entry, make_reservation, open_week
 
@@ -135,14 +136,12 @@ def test_the_assistant_gives_the_reservation_without_contact_to_whoever_lacks_it
 
 @pytest.mark.parametrize("name", ["reservation.reservation.list", "reservation.waitlist.list"])
 def test_the_live_lists_answer_without_contact_to_whoever_lacks_it(ana, luis, make_user, monkeypatch, name):
-    # The executor's own run of one subscription, as an open stream does it; the test's transaction must stay open.
-    monkeypatch.setattr("live.executor.close_old_connections", lambda: None)
     employee = make_user("eva", host=A.key, role="hub_employee")
     op = operation(name)
 
     def rows() -> list[tuple]:
         sub = Subscription(id="book", op=op, params=op.input.model_validate({}))
-        frame = executor._run_one(Stream(context_of(employee)), sub).decode()
+        frame = live_frame(Stream(context_of(employee)), sub)
         return [phone for _, phone, _ in contact(json.loads(frame.split("data: ", 1)[1])["data"]["rows"])]
 
     assert rows() != [None]

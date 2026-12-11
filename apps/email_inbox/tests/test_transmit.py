@@ -8,7 +8,7 @@ from email import policy
 
 from imapclient import SEEN
 
-from apps.email_inbox import transmit
+from apps.email_inbox import mailserver, transmit
 from apps.email_inbox.composing import Outgoing, compose
 from apps.email_inbox.mailserver import Endpoint
 from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
@@ -156,3 +156,18 @@ def test_a_server_inside_is_taken_as_not_answering_and_never_connected_to(fake_m
     assert transmit.send(outgoing, PASSWORD, reply()) == transmit.Outcome(transmit.NO_ANSWER, why)
     assert transmit.keep(incoming, PASSWORD, b"x", "INBOX") == transmit.Outcome(transmit.NO_ANSWER, why)
     assert (fake_mail.commands, fake_mail.received) == ([], [])
+
+
+def test_what_another_way_of_handing_over_answered_comes_back_as_an_outcome():
+    def failing(failure):
+        def hand():
+            raise failure
+
+        return hand
+
+    assert transmit.carried(lambda: None) == transmit.Outcome(transmit.DONE)
+    assert transmit.carried(failing(mailserver.Refused("No."))) == transmit.Outcome(transmit.REFUSED, "No.")
+    assert transmit.carried(failing(mailserver.Unreachable("Later."))) == transmit.Outcome(transmit.NO_ANSWER, "Later.")
+    assert transmit.carried(failing(mailserver.PasswordRejected("Again."))) == transmit.Outcome(
+        transmit.PASSWORD_REJECTED, "Again."
+    )

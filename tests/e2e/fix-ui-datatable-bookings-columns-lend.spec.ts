@@ -1,6 +1,7 @@
 // flow: ONLINE_BOOKING-F08 — at 1280×720 the inbox of Online bookings cut the professional's header («PROFESION…») and
 // the service («Corte de mu…») while «No.» and «Time» had room to spare: «Time» kept a fixed width three times its
-// text, so the list had nothing to lend to the columns about to be cut.
+// text, so the list had nothing to lend to the columns about to be cut. And «Booked» cut its day and time in both
+// languages («Nov 27, 202…», «27 nov 2026…»): a date with its time is never cut, and the list has room for it whole.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
@@ -21,6 +22,8 @@ const SIZE = { width: 1280, height: 720 };
 const INBOX = '/online_booking/bookings';
 const CUSTOMERS = ['Rosa Campos', 'Marta Díaz'];
 const DAY = aMonday(2);
+/** When the run's bookings came in: an hour of two figures, the widest a day and its time get in English. */
+const BOOKED_AT = '2026-11-27 22:39:00 Europe/Madrid';
 const turnedOn: string[] = [];
 
 function cleanUp(): void {
@@ -43,6 +46,7 @@ test.beforeAll(async ({ browser }) => {
         source: 'online',
       });
     }
+    psql(`update appointment_appointment set created_at = '${BOOKED_AT}' where customer_id in (select id from customer_customer where name like '${TAG}%')`);
   } finally {
     await context.close();
   }
@@ -70,7 +74,7 @@ for (const lang of ['en', 'es'] as const) {
     try {
       const seen = await steady(await inbox(page));
       record(`${KEY}-${lang}`, seen);
-      expectWhole(seen, [lang === 'en' ? 'Professional' : 'Profesional']);
+      expectWhole(seen, lang === 'en' ? ['Professional', 'Booked'] : ['Profesional', 'Reservada']);
       await capture(page, `${KEY}-${lang}`);
     } finally {
       await context.close();

@@ -4,6 +4,8 @@ import type { PageIn } from './fields';
 
 export type Security = 'ssl' | 'starttls';
 export type AccountStatus = 'connected' | 'importing' | 'password_rejected' | 'unreachable';
+/** imap: its own servers and its password; graph: a Microsoft mailbox, reached by signing in with Microsoft. */
+export type Transport = 'imap' | 'graph';
 
 export interface AccountListIn {
   /** Settings' list: every account, with who sees it and its servers (only for who configures). */
@@ -32,6 +34,7 @@ export interface AccountOut {
   address: string;
   status: AccountStatus;
   status_message: string;
+  transport: Transport;
   is_chat: boolean;
   /** Its conversations with unread emails, in «Important». */
   unread: number;
@@ -40,6 +43,8 @@ export interface AccountOut {
   unreachable_since: string | null;
   people?: AccountPersonOut[] | null;
   connected_by?: AccountPersonOut | null;
+  /** Settings: the Microsoft account it was signed in with. */
+  signed_in_as?: string | null;
   imap_host?: string | null;
   imap_port?: number | null;
   imap_security?: Security | null;
@@ -73,6 +78,8 @@ export interface DiscoverIn {
 export interface DiscoverOut extends Partial<AccountServers> {
   found: boolean;
   is_gmail: boolean;
+  /** Email at Microsoft: it is connected by signing in with Microsoft. */
+  microsoft?: boolean;
 }
 
 export interface ConnectIn extends Partial<AccountServers> {
@@ -84,6 +91,25 @@ export interface ConnectOut {
   id: string;
   address: string;
   status: AccountStatus;
+}
+
+/** The address to connect, or the Microsoft account to sign in again. */
+export interface MicrosoftSignInIn {
+  address?: string;
+  account_id?: string;
+}
+
+/** Microsoft's answer, as its page sent it back to Settings. */
+export interface MicrosoftConnectIn {
+  state: string;
+  code?: string;
+  error?: string;
+  error_description?: string;
+}
+
+export interface MicrosoftConnectOut extends ConnectOut {
+  /** An account already connected, signed in again. */
+  reconnected: boolean;
 }
 
 export interface UpdateIn extends AccountServers {
@@ -115,6 +141,8 @@ declare module '@erplora/ui/sdk' {
     'email_inbox.account.discover': { input: DiscoverIn; output: DiscoverOut };
     'email_inbox.account.connect': { input: ConnectIn; output: ConnectOut };
     'email_inbox.account.update': { input: UpdateIn; output: ConnectOut };
+    'email_inbox.account.microsoft_sign_in': { input: MicrosoftSignInIn; output: { url: string; admin_consent_url: string } };
+    'email_inbox.account.microsoft_connect': { input: MicrosoftConnectIn; output: MicrosoftConnectOut };
     'email_inbox.account.set_access': { input: AccessIn; output: AccessOut };
     'email_inbox.account.disconnect': { input: AccountRefIn; output: { id: string } };
     'email_inbox.account.refresh': { input: Record<string, never>; output: RefreshOut };

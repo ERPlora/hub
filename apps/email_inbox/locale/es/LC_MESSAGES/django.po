@@ -600,3 +600,89 @@ msgstr "archivos para enviar"
 
 msgid "attached by"
 msgstr "adjuntado por"
+
+msgctxt "email account"
+msgid "IMAP and SMTP"
+msgstr "IMAP y SMTP"
+
+msgctxt "email account"
+msgid "Microsoft"
+msgstr "Microsoft"
+
+msgid "reached through"
+msgstr "conectada por"
+
+msgid "sealed Microsoft grant"
+msgstr "permiso de Microsoft sellado"
+
+msgid "signed in as"
+msgstr "sesión iniciada como"
+
+msgid "link of its changes"
+msgstr "enlace de sus cambios"
+
+msgid "id at Microsoft"
+msgstr "id en Microsoft"
+
+msgid "This Hub cannot reach Microsoft mailboxes right now."
+msgstr "Este Hub no puede llegar ahora a los buzones de Microsoft."
+
+msgid "Microsoft's answer could not be read."
+msgstr "No se ha podido leer la respuesta de Microsoft."
+
+msgid "Microsoft accounts are connected and corrected by signing in with Microsoft."
+msgstr "Las cuentas de Microsoft se conectan y se corrigen iniciando sesión con Microsoft."
+
+msgid "Sign in with Microsoft from the Hub, in a browser."
+msgstr "Inicia sesión con Microsoft desde el Hub, en un navegador."
+
+msgid "The sign-in expired. Try again."
+msgstr "El inicio de sesión ha caducado. Vuelve a intentarlo."
+
+msgid "Permission was not given to ERPlora at Microsoft."
+msgstr "No se ha dado permiso a ERPlora en Microsoft."
+
+msgid ""
+"Your organization asks an administrator of its Microsoft 365 to approve ERPlora. Send them the approval link and, "
+"once they approve it, sign in with Microsoft again."
+msgstr ""
+"Tu organización pide que un administrador de su Microsoft 365 apruebe ERPlora. Envíale el enlace de aprobación y, "
+"cuando lo apruebe, vuelve a iniciar sesión con Microsoft."
+
+msgid "You signed in with another Microsoft account. Sign in with %(address)s on Microsoft's page."
+msgstr "Has entrado con otra cuenta de Microsoft. Entra con %(address)s en la página de Microsoft."
+
+msgid ""
+"Your Microsoft account has no access to %(address)s. Ask whoever manages your Microsoft 365 for full access to "
+"that mailbox and permission to send as it."
+msgstr ""
+"Tu cuenta de Microsoft no tiene acceso a %(address)s. Pide a quien administra tu Microsoft 365 acceso total a ese "
+"buzón y permiso para enviar como él."
+
+msgid "Microsoft refuses: %(reason)s"
+msgstr "Microsoft lo rechaza: %(reason)s"
+
+msgid "Microsoft does not answer. Try again in a few minutes."
+msgstr "Microsoft no contesta. Vuelve a intentarlo en unos minutos."
+
+msgid "Give the address to connect or the account to sign in again."
+msgstr "Indica la dirección que se conecta o la cuenta en la que se vuelve a iniciar sesión."
+
+msgid "Microsoft email accounts to sign in again"
+msgstr "Cuentas de correo de Microsoft en las que volver a iniciar sesión"
+
+msgid "%(count)d Microsoft email account asks to sign in with Microsoft again"
+msgid_plural "%(count)d Microsoft email accounts ask to sign in with Microsoft again"
+msgstr[0] "%(count)d cuenta de correo de Microsoft pide volver a iniciar sesión con Microsoft"
+msgstr[1] "%(count)d cuentas de correo de Microsoft piden volver a iniciar sesión con Microsoft"
+msgstr[2] "%(count)d cuentas de correo de Microsoft piden volver a iniciar sesión con Microsoft"
+
+msgid "Until someone signs in again, its email does not arrive and nothing is sent from it."
+msgstr "Hasta que se vuelva a iniciar sesión, no llega su correo ni sale nada desde ella."
+
+msgid ""
+"The account %(address)s lost its permission at Microsoft: until someone signs in with Microsoft again, no email "
+"arrives or leaves from it."
+msgstr ""
+"La cuenta %(address)s ha perdido el permiso de Microsoft: hasta que se vuelva a iniciar sesión con Microsoft no "
+"llega su correo ni sale nada desde ella."

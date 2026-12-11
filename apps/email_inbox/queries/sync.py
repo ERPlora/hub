@@ -66,3 +66,9 @@ def uids_held(account_id: UUID, folder: str, uidvalidity: int) -> set[int]:
     """The UIDs of the emails of ``folder`` the Hub keeps, read with ``uidvalidity``."""
     rows = Message.objects.filter(account_id=account_id, folder=folder, uidvalidity=uidvalidity, uid__isnull=False)
     return set(rows.values_list("uid", flat=True))
+
+
+def remote_ids_held(account_id: UUID, folder: str) -> set[str]:
+    """The ids at Microsoft of the emails of ``folder`` the Hub keeps."""
+    rows = Message.objects.filter(account_id=account_id, folder=folder).exclude(remote_id="")
+    return set(rows.values_list("remote_id", flat=True))

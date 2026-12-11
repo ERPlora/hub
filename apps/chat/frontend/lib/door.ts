@@ -1,5 +1,5 @@
 // The chat page's way in through base's public door (`base/frontend/lib/public-door.ts`): its operations posted to
-// `/p/<slug>/api/<operation>`, the conversation's key in the body, and reCAPTCHA's site key for the page's notice.
+// `/p/<slug>/api/<operation>`, the conversation's key in the body, and reCAPTCHA's site key for the page's form.
 import type { ApiClient, SpaConfig } from '@erplora/ui/sdk';
 
 import { type DoorDeps, openPublicDoor } from '../../../../base/frontend/lib/public-door';

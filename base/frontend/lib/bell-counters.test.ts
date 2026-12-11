@@ -82,6 +82,7 @@ describe('useBellCounters does not poll', () => {
       await flush();
       expect(fetchSpy).not.toHaveBeenCalled();
       expect(s.net.api).toEqual([]);
+      expect(s.net.changes).toEqual([]);
       expect(s.net.streams.length).toBe(streams);
       expect(s.client.stream.subscriptions('base.bell.counters')).toHaveLength(1);
     } finally {
@@ -91,49 +92,65 @@ describe('useBellCounters does not poll', () => {
   });
 });
 
-describe('useBellCounters reads again by the clock when a counter asks', () => {
+describe('useBellCounters runs again by the clock when a counter asks', () => {
   // A counter whose figure moves as time passes (a job waiting a minute with no device alive) has no event to re-run
-  // the live query; `refresh_every` says how often `base.bell.counters` is read again. The fake timers are the test's
-  // only: real ones come back in `finally`.
-  const BELL = '/api/home/bell';
+  // the live query; `refresh_every` says how often `base.bell.counters` runs again on the server, through the open
+  // stream: the live result is the only one the bell shows, so an event that brings the figure back is never hidden
+  // behind a reading of its own. The fake timers are the test's only.
+  const OP = 'base.bell.counters';
 
-  async function clocked(answer: (call: number) => Response | Promise<Response>) {
+  async function clocked(answer: (run: number) => unknown) {
     const s = await setup();
-    return { ...s, ...clockReads(s.net, BELL, answer) };
+    return { ...s, ...clockReads(s.net, OP, (run) => s.result(s.call, OP, answer(run), run + 1)) };
   }
 
   it(
-    'every refresh_every seconds it reads the counters again and gives them without a reload',
+    'every refresh_every seconds it runs the counters again on the open stream, alone, and shows its result',
     withFakeTimers(async () => {
-      const s = await clocked(() =>
-        Response.json({ counters: [counter('printing.stalled_kitchen', 2, '/printing/printers')], refresh_every: 30 }),
-      );
-      await s.result(s.call, 'base.bell.counters', { counters: [], refresh_every: 30 });
+      const s = await clocked(() => ({ counters: [counter('printing.stalled_kitchen', 2, '/printing/printers')], refresh_every: 30 }));
+      await s.result(s.call, OP, { counters: [], refresh_every: 30 });
       expect(counts()).toEqual([]);
+      const streams = s.net.streams.length;
 
       await s.tick(29_000);
       expect(s.reads()).toBe(0);
       await s.tick(1_000);
       expect(s.reads()).toBe(1);
+      expect(s.net.changes.at(-1)?.add.map((sub) => sub.op)).toEqual([OP]);
       expect(counts()).toEqual([2]);
       await s.tick(30_000);
       expect(s.reads()).toBe(2);
+      expect(s.net.streams.length).toBe(streams);
+      expect(s.net.api.filter((call) => call.url.startsWith('/api/home/bell'))).toEqual([]);
     }),
   );
 
   it(
-    'stops reading when no counter asks any more, and when it is gone',
+    'a figure the clock raised goes back down with the next live result, whatever the clock read',
     withFakeTimers(async () => {
-      const s = await clocked(() => Response.json({ counters: [], refresh_every: 30 }));
-      await s.result(s.call, 'base.bell.counters', { counters: [], refresh_every: 30 });
+      const s = await clocked(() => ({ counters: [counter('printing.stalled_receipt', 1, '/printing/printers')], refresh_every: 30 }));
+      await s.result(s.call, OP, { counters: [], refresh_every: 30 });
+      await s.tick(30_000);
+      expect(counts()).toEqual([1]);
+
+      await s.result(s.call, OP, { counters: [], refresh_every: null }, 9);
+      expect(counts()).toEqual([]);
+    }),
+  );
+
+  it(
+    'stops running again when no counter asks any more, and when it is gone',
+    withFakeTimers(async () => {
+      const s = await clocked(() => ({ counters: [], refresh_every: 30 }));
+      await s.result(s.call, OP, { counters: [], refresh_every: 30 });
       await s.tick(30_000);
       expect(s.reads()).toBe(1);
 
-      await s.result(s.call, 'base.bell.counters', { counters: [], refresh_every: null }, 2);
+      await s.result(s.call, OP, { counters: [], refresh_every: null }, 5);
       await s.tick(5 * 60_000);
       expect(s.reads()).toBe(1);
 
-      await s.result(s.call, 'base.bell.counters', { counters: [], refresh_every: 30 }, 3);
+      await s.result(s.call, OP, { counters: [], refresh_every: 30 }, 6);
       s.wrapper.unmount();
       await s.tick(5 * 60_000);
       expect(s.reads()).toBe(1);
@@ -141,32 +158,10 @@ describe('useBellCounters reads again by the clock when a counter asks', () => {
   );
 
   it(
-    'a reading that fails keeps the last counters, and one older than a live result does not undo it',
+    'runs nothing again while the page is hidden',
     withFakeTimers(async () => {
-      let release: (response: Response) => void = () => undefined;
-      const s = await clocked((call) =>
-        call === 1 ? new Response('{}', { status: 500 }) : new Promise<Response>((resolve) => (release = resolve)),
-      );
-      await s.result(s.call, 'base.bell.counters', { counters: [counter('demo.open_items', 3)], refresh_every: 30 });
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-      await s.tick(30_000);
-      expect(counts()).toEqual([3]);
-      expect(warn).toHaveBeenCalled();
-      warn.mockRestore();
-
-      await s.tick(30_000); // the second reading is on its way…
-      await s.result(s.call, 'base.bell.counters', { counters: [counter('demo.open_items', 5)], refresh_every: 30 }, 2);
-      release(Response.json({ counters: [counter('demo.open_items', 4)], refresh_every: 30 }));
-      await flush();
-      expect(counts()).toEqual([5]);
-    }),
-  );
-
-  it(
-    'reads nothing while the page is hidden',
-    withFakeTimers(async () => {
-      const s = await clocked(() => Response.json({ counters: [], refresh_every: 30 }));
-      await s.result(s.call, 'base.bell.counters', { counters: [], refresh_every: 30 });
+      const s = await clocked(() => ({ counters: [], refresh_every: 30 }));
+      await s.result(s.call, OP, { counters: [], refresh_every: 30 });
       const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
       try {
         await s.tick(60_000);

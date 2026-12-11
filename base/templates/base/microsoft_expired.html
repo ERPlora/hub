@@ -1,0 +1,9 @@
+{% extends "base/gate.html" %}{% load i18n %}
+{% comment %}
+400 of /auth/microsoft/callback when its state was not signed here in the last ten minutes (base.microsoft_return).
+{% endcomment %}
+{% block title %}{% translate "Sign in with Microsoft again" %}{% endblock %}
+{% block content %}
+    <h1>{% translate "The sign-in with Microsoft expired" %}</h1>
+    <p>{% translate "Go back to the Hub and sign in with Microsoft again." %}</p>
+{% endblock %}

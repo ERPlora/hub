@@ -1,6 +1,6 @@
 """Opening a file of an email (EMAIL_INBOX-F10): brought from the mailbox when it is opened, never kept in the Hub;
 nothing changes, neither here nor in the mailbox. A file of an email the mailbox does not have yet is served from the
-Hub's copy.
+Hub's copy. The email of a Microsoft account is brought whole through Graph by its id at Microsoft.
 
 The operation waits on the mailbox with no database of its own (``database=False``): where the file is, and the
 account to ask, are read apart (``base.outbound.apart``) before the wait, with the access of whoever asks."""
@@ -8,7 +8,7 @@ account to ask, are read apart (``base.outbound.apart``) before the wait, with t
 import base64
 
 from django.utils.translation import gettext_lazy as _
-from live.context import OperationContext
+from live.context import OperationContext, Scope
 from live.errors import OperationError
 from live.operations import operation
 
@@ -17,6 +17,8 @@ from apps.email_inbox.models import Account
 from apps.email_inbox.queries.attachments import gone, locate
 from apps.email_inbox.schemas.attachments import AttachmentFetchIn, AttachmentOut, LocatedOut
 from base import outbound
+
+from .grants import mailbox_of
 
 UNREACHABLE_CODE = "email_inbox.mailbox_unreachable"
 UNREACHABLE = _("The attachment could not be brought from the mailbox. Try again in a few minutes.")
@@ -39,7 +41,7 @@ def fetch(ctx: OperationContext, data: AttachmentFetchIn) -> dict:
     found, account = outbound.apart(_where_it_is, ctx, data)
     content = found.content_base64
     if content is None:
-        content = base64.b64encode(_from_the_mailbox(found, account)).decode()
+        content = base64.b64encode(_from_the_mailbox(ctx.scope, found, account)).decode()
     return {"filename": found.name, "content_type": found.content_type, "content_base64": content}
 
 
@@ -54,12 +56,10 @@ def _where_it_is(ctx: OperationContext, data: AttachmentFetchIn) -> tuple[Locate
     return found, account
 
 
-def _from_the_mailbox(found: LocatedOut, account: Account) -> bytes:
+def _from_the_mailbox(scope: Scope, found: LocatedOut, account: Account) -> bytes:
     """The file's content, from the mailbox's copy of its email (opened read-only, fetched without marking it read)."""
     try:
-        with mailserver.imap(mailserver.incoming(account), mailserver.password_of(account)) as client:
-            opened = folders.open_folder(client, found.folder)
-            raw = folders.fetch_whole(client, found.uid) if opened.uidvalidity == found.uidvalidity else None
+        raw = _whole_email(scope, found, account)
     except mailserver.Refused:
         raise gone() from None
     except mailserver.MailServerError:
@@ -68,3 +68,13 @@ def _from_the_mailbox(found: LocatedOut, account: Account) -> bytes:
     if file is None:
         raise gone()
     return file[2]
+
+
+def _whole_email(scope: Scope, found: LocatedOut, account: Account) -> bytes | None:
+    """The mailbox's copy of the email, whole; ``None`` when it is no longer where it was read."""
+    if found.remote_id:
+        with mailbox_of(scope, account, apart=True) as mailbox:
+            return mailbox.mime(found.remote_id)
+    with mailserver.imap(mailserver.incoming(account), mailserver.password_of(account)) as client:
+        opened = folders.open_folder(client, found.folder)
+        return folders.fetch_whole(client, found.uid) if opened.uidvalidity == found.uidvalidity else None

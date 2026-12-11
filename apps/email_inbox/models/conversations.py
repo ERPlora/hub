@@ -144,6 +144,8 @@ class Message(UUIDModel):
     folder = models.CharField(_("folder"), max_length=10, blank=True)
     uidvalidity = models.BigIntegerField(_("UIDVALIDITY"), null=True, blank=True)
     uid = models.BigIntegerField(_("UID"), null=True, blank=True)
+    # Its id at Microsoft (immutable), for one read through Graph.
+    remote_id = models.CharField(_("id at Microsoft"), max_length=500, blank=True, default="", db_default="")
     from_address = models.CharField(pgettext_lazy("email", "from"), max_length=254, blank=True)
     from_name = models.CharField(_("from (name)"), max_length=200, blank=True)
     # Lists of {"address", "name"}.
@@ -200,6 +202,7 @@ class Message(UUIDModel):
         indexes = [
             models.Index(fields=["conversation", "-sent_at"], name="email_msg_conv_idx"),
             models.Index(fields=["status", "next_attempt_at"], name="email_msg_delivery_idx"),
+            models.Index(fields=["account", "remote_id"], condition=~Q(remote_id=""), name="email_msg_remote_idx"),
         ]
 
     def __str__(self) -> str:

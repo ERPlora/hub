@@ -5,12 +5,14 @@
 // the Hub of the stack started with `SSL_CERT_FILE=$E2E_FAKE_MAIL_DIR/ca-bundle.pem`, which makes it trust them as it
 // trusts any server, and with `DJANGO_SETTINGS_MODULE=config.settings_e2e`, which lets it connect to this machine's
 // address, where they listen (the Hub only connects to a public internet address). A mail dropped into
-// `seed/<address>/<folder>/` arrives in that mailbox; what their SMTP server takes lands in `received/`.
+// `seed/<address>/<folder>/` arrives in that mailbox; what their SMTP server takes lands in `received/`. Started with
+// `--microsoft-port $E2E_FAKE_MICROSOFT_PORT`, they serve the fake Microsoft too (`fake_microsoft_server.py`), whose
+// addresses the Hub takes from `config.settings_e2e`.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Page, request, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { api } from './hub-api';
@@ -39,6 +41,41 @@ export const FAKE_MAIL = {
     smtp_username: address,
   }),
 };
+
+const MICROSOFT_PORT = Number(process.env.E2E_FAKE_MICROSOFT_PORT ?? 1444);
+
+/** The fake Microsoft: its address, and what a spec tells it (`/_fake/…`): who signs in on its page, an email for a
+ *  mailbox, every permission withdrawn, or what was sent. Its certificate is the fake mail servers' own. */
+export const FAKE_MICROSOFT = {
+  base: `https://127.0.0.1:${MICROSOFT_PORT}`,
+  async tell(path: string, data?: object): Promise<unknown> {
+    const fake = await request.newContext({ baseURL: FAKE_MICROSOFT.base, ignoreHTTPSErrors: true });
+    try {
+      const answer = data === undefined ? await fake.get(path) : await fake.post(path, { data });
+      expect(answer.ok(), `${path} ${answer.status()}`).toBe(true);
+      return answer.status() === 204 ? null : await answer.json();
+    } finally {
+      await fake.dispose();
+    }
+  },
+};
+
+/** The fake Microsoft is listening, or the run says how to start it. */
+export function fakeMicrosoftUp(): void {
+  const ready = existsSync(join(DIR, 'ready')) ? (JSON.parse(readFileSync(join(DIR, 'ready'), 'utf8')) as { microsoft?: number }) : {};
+  expect(ready.microsoft, `the fake Microsoft is not listening on ${DIR}: start the fake mail servers with --microsoft-port ${MICROSOFT_PORT}`).toBe(
+    MICROSOFT_PORT,
+  );
+}
+
+/** The browser reaches the fake Microsoft's page through the spec: it never has to trust the fake's certificate. */
+export async function throughTheFakeMicrosoft(context: BrowserContext): Promise<void> {
+  const fake = await request.newContext({ ignoreHTTPSErrors: true });
+  await context.route(`${FAKE_MICROSOFT.base}/**`, async (route) => {
+    const answer = await fake.get(route.request().url(), { maxRedirects: 0 });
+    await route.fulfill({ status: answer.status(), headers: answer.headers(), body: await answer.body() });
+  });
+}
 
 /** The fake servers are listening, or the run says how to start them. */
 export function fakeMailUp(): void {

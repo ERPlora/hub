@@ -116,15 +116,15 @@ Title "Booking page settings". Three blocks and a **Save** button:
 On saving: "Settings saved."; a refusal shows under its field ("Could not save").
 
 #### Booking page (the customer, no session)
-<!-- from WORKBOOK.md sha256:d9b4a9d6554a -->
+<!-- from WORKBOOK.md sha256:e78bec7f9f2b -->
 Page `/p/<business>/book` at the business's address: anyone opens it, without signing in or seeing anything of the
 team's (no menu of theirs). At the top, the business's name, its logo (the business's, uploaded in Settings › Business, served
 from the business's own address; without a logo, only the name) and its colour. Also "Book online" and "Choose your
 services, a day and a free time, then leave your name and mobile."; below, the title and welcome message of the
 Settings and the flow: services with their price (with how it is priced, as on the till: "From €65.00") and length,
 professional or "No preference", day, free times, name, mobile, email, note and **Book**. Beside **Book**, the notice of who uses her details and the link to the privacy
-policy. With the reCAPTCHA check switched on, under **Book** and in small print: "This site is protected by reCAPTCHA
-and the Google Privacy Policy and Terms of Service apply", with the two links to Google. With nothing to book online, only that notice shows, without the invitation or the form. Once booked, the
+policy. With the reCAPTCHA check switched on, Google's badge shows in the bottom right corner while **Book** is on
+screen, with no text of ours. With nothing to book online, only that notice shows, without the invitation or the form. Once booked, the
 appointment number, the confirmation message, **See my booking**, **Cancel the booking** and **Book another**. With
 another business's address, or this one's at another's, there is no page. The confirmation gives a clickable link to
 the full address of her booking, including the business's origin (`https://<business>.erplora.com/p/<business>/book/<link>`). Opening it shows the business's header—its name and its logo if it has one—and only her booking: number, services, day, time,
@@ -319,15 +319,17 @@ too. A refusal that names no field stays until the next try.
 Involved: APPOINTMENT-F19, SERVICE-F02, BASE-F134, ONLINE_BOOKING-F13
 
 ### ONLINE_BOOKING-F08 See and search the bookings
-<!-- from WORKBOOK.md sha256:391a267e4eff -->
+<!-- from WORKBOOK.md sha256:7a1d507b2492 -->
 Status: done
 Actor: employee (those of their diary), manager, owner, administrator, assistant
 Screen: Bookings
 Steps:
 1. Open **Bookings**: the appointments with origin "Online booking", most recent first.
 2. Search by number, name, phone, email, service or professional; filter by column from the filter button
-   of the bar; sort. A long name ends in "…" inside its column. Whoever does not see the customers' contact
-   details searches and filters without the phone or the email: they find nobody.
+   of the bar; sort. A long name ends in "…" inside its column; the day of the appointment and when it was booked
+   read whole, and if they do not fit the least important column goes first, read when the row opens. Whoever
+   does not see the customers' contact details searches and filters without the phone or the email: they find
+   nobody.
 3. A specific booking is given by the assistant or the API by its number, or by the customer and the day (by her
    phone or her email, only to whoever sees the customers' contact details).
 In: the appointments of Appointments with origin "Online booking" that the person can see.

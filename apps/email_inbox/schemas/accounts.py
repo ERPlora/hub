@@ -16,6 +16,7 @@ from base.schemas.people import HubRole
 
 Security = Literal["ssl", "starttls"]
 AccountStatus = Literal["connected", "importing", "password_rejected", "unreachable"]
+Transport = Literal["imap", "graph"]
 #: The server fields of an account, incoming then outgoing.
 SERVER_FIELDS = (
     "imap_host",
@@ -72,6 +73,10 @@ class EmailAccountOut(Schema):
         "the password: nothing arrives or leaves until it is corrected); unreachable (its server does not answer)."
     )
     status_message: str = Field(description="What its server said at the last failure, as it said it.")
+    transport: Transport = Field(
+        description="imap: read and sent through its own servers with its password; graph: a Microsoft mailbox, "
+        "reached by signing in with Microsoft (password_rejected then means its permission must be given again)."
+    )
     is_chat: bool = Field(description="Whether the business's chat uses it (it goes first).")
     unread: int = Field(description="Its conversations with unread emails, in «Important».")
     connected_at: datetime = Field(description="When it was connected.")
@@ -79,6 +84,7 @@ class EmailAccountOut(Schema):
     unreachable_since: datetime | None = Field(description="Since when its server has not answered.")
     people: list[EmailAccountPersonOut] | None = Field(None, description="Settings: who sees it.")
     connected_by: EmailAccountPersonOut | None = Field(None, description="Settings: who connected it.")
+    signed_in_as: str | None = Field(None, description="Settings: the Microsoft account it was signed in with.")
     imap_host: str | None = Field(None, description="Settings: its incoming (IMAP) server.")
     imap_port: int | None = Field(None, description="Settings: the incoming server's port.")
     imap_security: Security | None = Field(None, description="Settings: the incoming server's security.")
@@ -152,6 +158,9 @@ class EmailAccountDiscoverIn(Schema):
 class EmailAccountDiscoverOut(Schema):
     found: bool = Field(description="Whether its servers were found; if not, they are written by hand.")
     is_gmail: bool = Field(description="Email at Google (Gmail or Google Workspace): it needs an app password.")
+    microsoft: bool = Field(
+        False, description="Email at Microsoft: it is connected by signing in with Microsoft, never with a password."
+    )
     imap_host: str | None = Field(None, description="The incoming (IMAP) server found.")
     imap_port: int | None = Field(None, description="Its port.")
     imap_security: Security | None = Field(None, description="Its security.")
