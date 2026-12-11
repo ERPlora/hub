@@ -5,6 +5,7 @@
 // flow: INVOICE-F36, INVOICE-F38
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
 import { api } from './hub-api';
 import { deleteQuotes, pickInMenu } from './invoice-helpers';
 import { login, saveSessionForTheSweep } from './login';
@@ -34,10 +35,10 @@ async function writeItem(sheet: Locator, uid: number, description: string, price
   await sheet.locator(`[data-testid=sheet-row-${uid}-price]`).fill(price);
 }
 
-/** Removes the row `uid` with its «⋮ › Remove» and waits for the notice that says so to stop coming in. */
-async function removeRow(page: Page, sheet: Locator, uid: number): Promise<Locator> {
-  await pickInMenu(page, sheet.locator(`[data-testid=sheet-row-${uid}-more]`), `sheet-row-${uid}-menu`, 'remove');
-  await expect(sheet.locator(`[data-testid=sheet-row-${uid}]`)).toHaveCount(0);
+/** Removes the second row with its «⋮ › Remove» and waits for the notice that says so to stop coming in. */
+async function removeSecondRow(page: Page, sheet: Locator): Promise<Locator> {
+  await pickInMenu(page, sheet.locator('[data-testid=sheet-row-2-more]'), 'sheet-row-2-menu', 'remove');
+  await expect(sheet.locator('[data-testid=sheet-row-2]')).toHaveCount(0);
   const notice = toastSaying(page, 'Row removed');
   await expect(notice).toBeVisible();
   await expect.poll(() => toastAnimationsRunning(page), { message: 'the notice has come in' }).toBe(0);
@@ -53,11 +54,6 @@ async function expectAboveFoot(sheet: Locator, notice: Locator): Promise<void> {
     const bar = (await foot.boundingBox())!;
     expect(pill.y + pill.height, 'the notice ends above the sheet’s foot').toBeLessThanOrEqual(bar.y);
   }).toPass({ intervals: [100, 250], timeout: 2_000 });
-}
-
-/** What the screen shows now, kept with the test's results: the notice lives 3 s, too short to wait for stillness. */
-async function keep(page: Page, name: string): Promise<void> {
-  await page.screenshot({ path: test.info().outputPath(`${name}.png`) });
 }
 
 /** A tap at the middle of `target`, as a finger does it: on whatever is painted there. */
@@ -78,10 +74,8 @@ for (const { label, name, size, panel } of NARROW) {
     if (panel) await openAssistant(page);
     await expect(sheet.locator('[data-testid=quote-sheet-foot-total]')).toContainText(/181[.,]50/);
 
-    const notice = await removeRow(page, sheet, 2);
+    const notice = await removeSecondRow(page, sheet);
     await expectAboveFoot(sheet, notice);
-    await keep(page, `INVOICE-F36-removed-row-notice-${name}`);
-
     await tap(page, sheet.locator('[data-testid=quote-sheet-save]'));
     await page.waitForURL(/\/invoice\/quotes\/[0-9a-f-]{36}$/);
     const id = page.url().split('/').at(-1) ?? '';
@@ -101,7 +95,7 @@ test('INVOICE-F38 on a phone: the notice of a row removed from a manual invoice 
   await writeItem(sheet, 2, 'Transport', '50');
   await expect(sheet.locator('[data-testid=invoice-sheet-foot-total]')).toContainText(/181[.,]50/);
 
-  const notice = await removeRow(page, sheet, 2);
+  const notice = await removeSecondRow(page, sheet);
   await expectAboveFoot(sheet, notice);
-  await keep(page, 'INVOICE-F38-removed-row-notice-phone');
+  await capture(page, 'INVOICE-F38-removed-row-notice-phone');
 });
