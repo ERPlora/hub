@@ -3,7 +3,7 @@
 // and only the organization's administrator needs it.
 import { InlineFeedback } from '@erplora/ui/components';
 import type { ApiError } from '@erplora/ui/sdk';
-import { HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
+import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { ref } from 'vue';
 
@@ -59,10 +59,6 @@ async function copyConsent(): Promise<void> {
         data-testid="email-inbox-microsoft-copy-consent"
         @click="copyConsent"
       >
-        <HubIcon
-          slot="start"
-          name="ion:copy-outline"
-        />
         {{ t('email_inbox.microsoft.copyConsent') }}
       </ion-button>
     </InlineFeedback>
