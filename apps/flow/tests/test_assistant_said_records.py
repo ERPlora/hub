@@ -71,6 +71,12 @@ def test_a_ready_made_automation_is_shown_by_its_name_or_by_the_automation_built
         assert shown(write, {"recipe": REF}, language)["recipe"] == "Our cancelled slots", write
 
 
+def test_with_its_id_beside_the_words_the_card_names_the_automation_once():
+    """The write takes it by its id and leaves the words aside: the card names it once, by the id."""
+    flow = make_flow("Birthday greeting")
+    assert shown("flow.flow.delete", {"id": str(flow.pk), "flow": "birthday"}, "es") == {"id": "Birthday greeting"}
+
+
 @pytest.mark.parametrize(("write", "data"), FLOW_WRITES, ids=[write for write, _ in FLOW_WRITES])
 def test_words_several_automations_fit_draw_no_card_and_the_model_hears_it(automations, write, data):
     plan = turn_as(ctx_for(language="es"), call(write, {"flow": "welcome", **data}))
@@ -160,3 +166,13 @@ def test_one_whose_ready_made_one_no_app_brings_any_more_is_still_turned_off():
     done = yes_to_its_card(ctx_for(language="es"), "flow.recipe.disable", said)
     assert [row["outcome"] for row in done["executed"]] == ["ok"]
     assert Flow.objects.get(pk=gone.pk).enabled is False
+
+
+def test_whoever_may_not_manage_automations_hears_no_automation_named_by_their_words():
+    """The accountant may not change automations: the tool is not at hand for them, so the refusal comes before any read
+    of what was said, and nothing names the automation the words fit."""
+    make_flow("Birthday greeting")
+    plan = turn_as(ctx_for("hub_accountant", language="es"), call("flow.flow.delete", {"flow": "birthday"}))
+    assert (plan["confirm"], plan["pending"]) == (None, [])
+    assert [(row["outcome"], row["code"]) for row in plan["executed"]] == [("refused", "not_available")]
+    assert "Birthday greeting" not in str(plan)
