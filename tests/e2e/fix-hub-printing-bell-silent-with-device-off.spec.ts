@@ -1,17 +1,17 @@
 // flow: PRINTING-F01 PRINTING-F18
 // The bell with the device off: a device set up for the receipt printer that gave no news for 90 s is off, and a
 // receipt that has waited a minute on it rings «Nadie está imprimiendo «Recibo»: N trabajos esperando» for the owner of
-// hub `a`, in Spanish, with no event and no reload: the bell reads its counters again by the clock
+// hub `a`, in Spanish, with no event and no reload: the bell runs its counters again on the open stream by the clock
 // (`bell_refresh_every`, 30 s). Its notice leads with «Ver las impresoras» to Printing → Printers, whose receipts' card
 // says «Dispositivo apagado» and what to do. With Printers open, the device comes back (its hello on /ws/print, the
 // presence Printing declares): the bell quiets and the card says «Listo» by themselves; it goes quiet again and both
-// say so again, with no event and no reload (the card reads the summary every 30 s while something waits). The minute
+// say so again, with no event and no reload (the card runs the summary again every 30 s while something waits). The minute
 // and the 90 s are not waited for: `psql()` moves the receipt and the device's last news back. In each of the three
 // sizes, leaving a capture with the action center open. What it makes is «e2e Off …», deleted before and after.
 import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
-import { isLiveStream } from './live-subscriptions';
+import { asksFor, isLiveStream } from './live-subscriptions';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -28,10 +28,10 @@ const KEY = 'FIX-HUB-PRINTING-BELL-SILENT-WITH-DEVICE-OFF';
 const ROW = 'printing.stalled_receipt';
 const TAG = 'e2e Off';
 const RUN = stamp();
-/** The bell's own reading of its counters, which Printing's clock makes it do. */
-const READ_AGAIN = '/api/home/bell';
-/** The receipts' card's own reading of the summary by the clock, while something waits. */
-const CARD_READ = '/api/printing/jobs/summary';
+/** The bell's counters, run again on the stream: what Printing's clock makes it do. */
+const READ_AGAIN = 'base.bell.counters';
+/** The receipts' card's summary, run again on the stream by the clock while something waits. */
+const CARD_READ = 'printing.job.summary';
 /** Longer than the bell's period (30 s) and a read: what the bell takes to notice by itself. */
 const BY_THE_CLOCK = { timeout: 45_000 };
 
@@ -108,10 +108,10 @@ async function spanishOwner(browser: Browser, viewport: { width: number; height:
   const cardReads: number[] = [];
   page.on('load', () => loads.push(Date.now()));
   page.on('request', (request) => {
-    const path = new URL(request.url()).pathname;
     if (isLiveStream(request.url())) streams.push(Date.now());
-    if (path === READ_AGAIN) reads.push(Date.now());
-    if (path === CARD_READ) cardReads.push(Date.now());
+    // Run again by the clock on the open stream: a change that adds the query it already follows.
+    if (request.method() === 'POST' && asksFor(request, (sub) => sub.op === READ_AGAIN)) reads.push(Date.now());
+    if (request.method() === 'POST' && asksFor(request, (sub) => sub.op === CARD_READ)) cardReads.push(Date.now());
   });
   await page.goto(`${A}/`);
   await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
