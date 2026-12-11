@@ -115,6 +115,7 @@ def test_its_words_are_translated():
         assert str(Location._meta.verbose_name_plural) == "ubicaciones"
         labels = {field.name: str(field.verbose_name) for field in Location._meta.fields if field.name != "id"}
     assert labels == {
+        "custom_data": "datos personalizados",
         "name": "nombre",
         "is_default": "por defecto",
         "is_active": "activa",
