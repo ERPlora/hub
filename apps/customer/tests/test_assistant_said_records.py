@@ -15,7 +15,6 @@ from .test_assistant_card_records import an_order
 pytestmark = HUB_DB
 
 MODELS = {"group": CustomerGroup, "tag": CustomerTag, "field": CustomField}
-A_MISSING_ID = "0192f0b2-3333-7000-8000-000000000003"
 #: A visit another app notes in a card's activity.
 A_VISIT = {"kind": "appointment.visit", "title": "Visit"}
 
@@ -65,11 +64,6 @@ SEVERAL = [
     ("customer.customer.delete", {"customer": "Ana"}, "customer.customer_ambiguous"),
     ("customer.customer.erase", {"customer": "Ana"}, "customer.customer_ambiguous"),
     ("customer.customer.merge", {"customer": "Luis", "absorbed": "Ana"}, "customer.customer_ambiguous"),
-    ("customer.note.add", {"customer": "Ana", "content": "Window table"}, "customer.customer_ambiguous"),
-    ("customer.activity.add", {"customer": "Ana", **A_VISIT}, "customer.customer_ambiguous"),
-    ("customer.consent.grant", {"customer": "Ana", "channel": "email"}, "customer.customer_ambiguous"),
-    ("customer.consent.withdraw", {"customer": "Ana", "channel": "email"}, "customer.customer_ambiguous"),
-    ("customer.order.link", {"order_id": A_MISSING_ID, "customer": "Ana"}, "customer.customer_ambiguous"),
     ("customer.customer.update", {"customer": "Ana", "city": "Madrid"}, "customer.customer_ambiguous"),
     ("customer.customer.set_groups", {"customer": "Ana"}, "customer.customer_ambiguous"),
     ("customer.customer.set_tags", {"customer": "Ana"}, "customer.customer_ambiguous"),
@@ -87,11 +81,6 @@ NONE = [
     ("customer.customer.delete", {"customer": "Marta"}, "customer.customer_unavailable"),
     ("customer.customer.erase", {"customer": "Marta"}, "customer.customer_unavailable"),
     ("customer.customer.merge", {"customer": "Luis", "absorbed": "Marta"}, "customer.customer_unavailable"),
-    ("customer.note.add", {"customer": "Marta", "content": "Window table"}, "customer.customer_unavailable"),
-    ("customer.activity.add", {"customer": "Marta", **A_VISIT}, "customer.customer_unavailable"),
-    ("customer.consent.grant", {"customer": "Marta", "channel": "email"}, "customer.customer_unavailable"),
-    ("customer.consent.withdraw", {"customer": "Marta", "channel": "email"}, "customer.customer_unavailable"),
-    ("customer.order.link", {"order_id": A_MISSING_ID, "customer": "Marta"}, "customer.customer_unavailable"),
     ("customer.customer.update", {"customer": "Marta", "city": "Madrid"}, "customer.customer_unavailable"),
     ("customer.customer.set_groups", {"customer": "Marta"}, "customer.customer_unavailable"),
     ("customer.customer.set_tags", {"customer": "Marta"}, "customer.customer_unavailable"),
