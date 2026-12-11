@@ -71,7 +71,7 @@ def _set_members(
     ai={
         "description": "Sets a customer's groups, by id or by name, replacing the previous selection; an empty "
         "selection takes them all off.",
-        "check": "customer.customer.detail",
+        "check": "customer.customer.find",
         "asks": {
             "en": ("put Ana in the VIP group", "take Luis out of all groups"),
             "es": ("mete a Ana en el grupo VIP", "saca a Luis de los grupos", "pon a Marta en Empresas"),
@@ -101,7 +101,7 @@ def set_groups(ctx: OperationContext, data: SetGroupsIn) -> dict:
     ai={
         "description": "Sets a customer's tags, by id or by name, replacing the previous selection; an empty selection "
         "takes them all off.",
-        "check": "customer.customer.detail",
+        "check": "customer.customer.find",
         "asks": {
             "en": ("tag Javier as a regular", "remove all tags from Sara"),
             "es": ("ponle la etiqueta habitual a Javier", "quítale las etiquetas a Sara"),

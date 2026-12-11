@@ -56,8 +56,10 @@ A_FIELD = names("customer.field.detail")
 A_ORDER = names("customer.order.get", by="order_id")
 # A card, a group, a tag or a custom field said in words in every other write: read as the write finds it, and said as
 # said when the words fit none or several, as the merge does not (hub#1280). Beside its own record's id the write never
-# looks at the words, and the card neither reads nor shows them (``unless_given``).
-A_CUSTOMER_SAID = names("customer.customer.detail", by="customer", as_said=True)
+# looks at the words, and the card neither reads nor shows them (``unless_given``). Each write checks them with that same
+# read before its card, so words that fit none or several draw no card.
+A_CUSTOMER_SAID = names("customer.customer.find", by="customer", as_said=True)
+A_CUSTOMER_OF_SAID = names("customer.customer.detail", by="customer", as_said=True)
 A_GROUP_SAID = names("customer.group.detail", by="group", as_said=True)
 A_TAG_SAID = names("customer.tag.detail", by="tag", as_said=True)
 A_FIELD_SAID = names("customer.field.detail", by="field", as_said=True)
@@ -207,7 +209,7 @@ class CustomerRefIn(Schema):
         None,
         validate_default=True,
         description=CUSTOMER_REFERENCE,
-        json_schema_extra=unless_given(A_CUSTOMER_SAID, "id"),
+        json_schema_extra={"name_of": "id", **unless_given(A_CUSTOMER_SAID, "id")},
     )
 
     _named = field_validator("customer")(_named_unless("id", CUSTOMER_REF_MISSING))
@@ -221,7 +223,7 @@ class CustomerOfIn(Schema):
         None,
         validate_default=True,
         description=CUSTOMER_REFERENCE,
-        json_schema_extra=unless_given(A_CUSTOMER_SAID, "customer_id"),
+        json_schema_extra=unless_given(A_CUSTOMER_OF_SAID, "customer_id"),
     )
 
     _named = field_validator("customer")(_named_unless("customer_id", CUSTOMER_REF_MISSING))
@@ -267,6 +269,11 @@ class FieldRefIn(Schema):
 
 class DeletedOut(Schema):
     id: UUID = Field(description="The id of what was deleted.")
+
+
+class CardFoundOut(Schema):
+    id: UUID = Field(description="The card's id.")
+    name: str = Field(description="The card's name, as the screens show it.")
 
 
 def _decimals(currency: object) -> int | None:

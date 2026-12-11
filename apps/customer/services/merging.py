@@ -57,7 +57,7 @@ MERGE_FILLED = (
         "are appended and figures summed; activity, custom values, groups, tags, purchases, orders and consent move to "
         "it, and the duplicate is retired. Cannot be undone.",
         "risk": "high",
-        "check": "customer.customer.detail",
+        "check": ("customer.customer.detail", "customer.customer.duplicate"),
         "asks": {
             "en": (
                 "merge the two Marta cards",

@@ -3,16 +3,21 @@ before any card, with the read its card names them by: words several records fit
 asks which one, and the card it draws names the one found in full, «Luis» as «Luis Gómez» (BASE-F97)."""
 
 import pytest
+from django.utils import timezone
 
 from apps.customer.models import Customer, CustomerGroup, CustomerTag, CustomField
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
 
 from .conftest import HUB_DB, card, ctx_for
+from .test_assistant_card_records import an_order
 
 pytestmark = HUB_DB
 
 MODELS = {"group": CustomerGroup, "tag": CustomerTag, "field": CustomField}
+A_MISSING_ID = "0192f0b2-3333-7000-8000-000000000003"
+#: A visit another app notes in a card's activity.
+A_VISIT = {"kind": "appointment.visit", "title": "Visit"}
 
 
 @pytest.fixture
@@ -27,12 +32,20 @@ def records() -> dict:
         MODELS[kind].objects.create(name=name)
         for _ in range(2):
             MODELS[kind].objects.create(name="Old", is_active=False)
-    return {"luis": str(luis.id), "pedro": str(card("Pedro Ruiz").id)}
+    return {"luis": str(luis.id), "pedro": str(card("Pedro Ruiz").id), "order": str(an_order().id)}
 
 
-def found_cases(pedro: str) -> list[tuple[str, dict, dict]]:
+def found_cases(luis: str, pedro: str, order: str) -> list[tuple[str, dict, dict]]:
     """Each write with what a person says of its record, and what its card says of it: the one it finds."""
     return [
+        ("customer.customer.delete", {"customer": "luis"}, {"customer": "Luis Gómez"}),
+        ("customer.customer.erase", {"customer": "luis"}, {"customer": "Luis Gómez"}),
+        ("customer.customer.merge", {"id": luis, "absorbed": "pedro"}, {"absorbed": "Pedro Ruiz"}),
+        ("customer.note.add", {"customer": "luis", "content": "Window table"}, {"customer": "Luis Gómez"}),
+        ("customer.activity.add", {"customer": "luis", **A_VISIT}, {"customer": "Luis Gómez"}),
+        ("customer.consent.grant", {"customer": "luis", "channel": "email"}, {"customer": "Luis Gómez"}),
+        ("customer.consent.withdraw", {"customer": "luis", "channel": "email"}, {"customer": "Luis Gómez"}),
+        ("customer.order.link", {"order_id": order, "customer": "luis"}, {"customer": "Luis Gómez"}),
         ("customer.customer.update", {"customer": "luis", "city": "Madrid"}, {"customer": "Luis Gómez"}),
         ("customer.customer.set_groups", {"customer": "luis"}, {"customer": "Luis Gómez"}),
         ("customer.customer.set_tags", {"customer": "luis"}, {"customer": "Luis Gómez"}),
@@ -49,6 +62,14 @@ def found_cases(pedro: str) -> list[tuple[str, dict, dict]]:
 #: What a person says of each write's record that several fit (two cards called Ana, two groups, tags or fields called
 #: «Old» no longer active), and the refusal the model hears instead of a card.
 SEVERAL = [
+    ("customer.customer.delete", {"customer": "Ana"}, "customer.customer_ambiguous"),
+    ("customer.customer.erase", {"customer": "Ana"}, "customer.customer_ambiguous"),
+    ("customer.customer.merge", {"customer": "Luis", "absorbed": "Ana"}, "customer.customer_ambiguous"),
+    ("customer.note.add", {"customer": "Ana", "content": "Window table"}, "customer.customer_ambiguous"),
+    ("customer.activity.add", {"customer": "Ana", **A_VISIT}, "customer.customer_ambiguous"),
+    ("customer.consent.grant", {"customer": "Ana", "channel": "email"}, "customer.customer_ambiguous"),
+    ("customer.consent.withdraw", {"customer": "Ana", "channel": "email"}, "customer.customer_ambiguous"),
+    ("customer.order.link", {"order_id": A_MISSING_ID, "customer": "Ana"}, "customer.customer_ambiguous"),
     ("customer.customer.update", {"customer": "Ana", "city": "Madrid"}, "customer.customer_ambiguous"),
     ("customer.customer.set_groups", {"customer": "Ana"}, "customer.customer_ambiguous"),
     ("customer.customer.set_tags", {"customer": "Ana"}, "customer.customer_ambiguous"),
@@ -63,6 +84,14 @@ SEVERAL = [
 
 #: What a person says of each write's record that none fits, and the refusal the model hears.
 NONE = [
+    ("customer.customer.delete", {"customer": "Marta"}, "customer.customer_unavailable"),
+    ("customer.customer.erase", {"customer": "Marta"}, "customer.customer_unavailable"),
+    ("customer.customer.merge", {"customer": "Luis", "absorbed": "Marta"}, "customer.customer_unavailable"),
+    ("customer.note.add", {"customer": "Marta", "content": "Window table"}, "customer.customer_unavailable"),
+    ("customer.activity.add", {"customer": "Marta", **A_VISIT}, "customer.customer_unavailable"),
+    ("customer.consent.grant", {"customer": "Marta", "channel": "email"}, "customer.customer_unavailable"),
+    ("customer.consent.withdraw", {"customer": "Marta", "channel": "email"}, "customer.customer_unavailable"),
+    ("customer.order.link", {"order_id": A_MISSING_ID, "customer": "Marta"}, "customer.customer_unavailable"),
     ("customer.customer.update", {"customer": "Marta", "city": "Madrid"}, "customer.customer_unavailable"),
     ("customer.customer.set_groups", {"customer": "Marta"}, "customer.customer_unavailable"),
     ("customer.customer.set_tags", {"customer": "Marta"}, "customer.customer_unavailable"),
@@ -93,7 +122,7 @@ def confirmed(plan: dict) -> dict:
 
 @pytest.mark.parametrize("language", ["es", "en"])
 def test_the_card_of_words_one_record_fits_names_the_one_found(records, language):
-    for write, arguments, expected in found_cases(records["pedro"]):
+    for write, arguments, expected in found_cases(records["luis"], records["pedro"], records["order"]):
         plan = turn_as(ctx_for(language=language), call(write, arguments))
         assert plan["confirm"] is not None, (write, plan["executed"])
         said = confirmed(plan)
@@ -147,3 +176,17 @@ def test_the_yes_changes_no_card_when_the_words_fit_another_one_better_before_it
     )
     assert done["executed"] == []
     assert list(Customer.objects.filter(name__startswith="Luis").values_list("city", flat=True)) == ["", ""]
+
+
+@pytest.mark.parametrize("write", ["customer.customer.delete", "customer.customer.erase"])
+def test_a_card_already_deleted_by_its_id_still_draws_the_card_of_deleting_or_erasing_it(write):
+    """Repeating either on a card already gone answers well, so its id is no refusal before the card."""
+    gone = card("Luis Gómez", deleted_at=timezone.now())
+    plan = turn_as(ctx_for(language="es"), call(write, {"id": str(gone.id)}))
+    assert plan["confirm"]["operation"] == write, plan["executed"]
+
+
+def test_putting_nobody_on_an_order_draws_its_card(records):
+    """No customer said takes the customer off the order: nothing to find."""
+    plan = turn_as(ctx_for(language="es"), call("customer.order.link", {"order_id": records["order"]}))
+    assert plan["confirm"]["operation"] == "customer.order.link", plan["executed"]

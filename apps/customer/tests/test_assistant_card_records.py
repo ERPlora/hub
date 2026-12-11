@@ -15,6 +15,7 @@ from pydantic import ValidationError
 
 from apps.customer.models import Activity, Customer, CustomerGroup, CustomerTag, CustomField
 from apps.customer.schemas.fields import A_CUSTOMER_REFERENCE
+from apps.customer.schemas.merging import A_DUPLICATE
 from base import assistant
 from base.schemas.assistant import names
 from base.tenancy.context import use_hub
@@ -120,7 +121,8 @@ UNLESS = {
 
 
 def test_a_name_is_left_unread_beside_the_id_its_write_takes_the_card_by_instead():
-    assert unless_marked(customer_writes(), A_CUSTOMER_REFERENCE) == UNLESS
+    marked = [unless_marked(customer_writes(), mark) for mark in (A_CUSTOMER_REFERENCE, A_DUPLICATE)]
+    assert {key: value for table in marked for key, value in table.items()} == UNLESS
 
 
 def by_their_ids_beside_other_names() -> tuple[dict, Customer]:
@@ -171,10 +173,12 @@ def test_the_yes_to_a_merge_by_ids_merges_those_two_cards_whatever_names_come_be
 # them (a card by its email says the card's name) and, when they fit none, they are said as said, as before; what they
 # found goes in the fingerprint of the yes (BASE-F97).
 
-#: How the card reads a card, a group, a tag or a custom field said in words: by the read that names it, with those
-#: words, and as said when it cannot read them.
+#: How the card reads a card, a group, a tag or a custom field said in words: by the read its write checks them with,
+#: with those words, and as said when it cannot read them. A card a write takes by its own ``id`` is read as that write
+#: finds it (``customer.customer.find``), one something hangs from by ``customer_id``, by its own read.
 SAID = {
-    "customer": names("customer.customer.detail", by="customer", as_said=True),
+    "customer": names("customer.customer.find", by="customer", as_said=True),
+    "customer_of": names("customer.customer.detail", by="customer", as_said=True),
     "group": names("customer.group.detail", by="group", as_said=True),
     "tag": names("customer.tag.detail", by="tag", as_said=True),
     "field": names("customer.field.detail", by="field", as_said=True),

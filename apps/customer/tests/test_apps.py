@@ -45,6 +45,8 @@ OPERATIONS = {
     "customer.order.list": "customer.view",
     # what names a record on the assistant's card (hub#513)
     "customer.group.detail": "customer.view",
+    "customer.customer.find": "customer.view",
+    "customer.customer.duplicate": "customer.view",
     "customer.tag.detail": "customer.view",
     "customer.field.detail": "customer.view",
     "customer.order.get": "customer.view",
@@ -111,9 +113,11 @@ SYSTEM_ONLY = {
     "customer.customer.restore",
     "customer.customer.recover",
 }
-#: What names a group, a tag, a custom field or an open order on the card of a write (hub#513): only the card reads
-#: them, the model finds those records in their lists.
+#: What names a card, a group, a tag, a custom field or an open order on the card of a write (hub#513), and what that
+#: write checks before its card: only the card and its check read them, the model finds those records in their lists.
 CARD_ONLY = {
+    "customer.customer.find",
+    "customer.customer.duplicate",
     "customer.group.detail",
     "customer.tag.detail",
     "customer.field.detail",
@@ -127,10 +131,12 @@ CARD_SUMMARY = {"customer.customer.import", "customer.customer.update", "custome
 #: The writes that check the record a person names in words, before their card, with the read that card names it by
 #: (BASE-F97): a dict, since ``AI`` holds no check.
 CHECKED = {
-    "customer.customer.update": "customer.customer.detail",
-    "customer.customer.set_groups": "customer.customer.detail",
-    "customer.customer.set_tags": "customer.customer.detail",
-    "customer.customer.merge": "customer.customer.detail",
+    "customer.customer.update": "customer.customer.find",
+    "customer.customer.set_groups": "customer.customer.find",
+    "customer.customer.set_tags": "customer.customer.find",
+    "customer.customer.delete": "customer.customer.find",
+    "customer.customer.erase": "customer.customer.find",
+    "customer.customer.merge": ("customer.customer.detail", "customer.customer.duplicate"),
     "customer.group.update": "customer.group.detail",
     "customer.group.delete": "customer.group.detail",
     "customer.tag.update": "customer.tag.detail",
