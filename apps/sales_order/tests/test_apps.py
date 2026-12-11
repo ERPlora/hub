@@ -25,10 +25,10 @@ def test_it_is_a_sales_module_that_requires_customers_inventory_price_lists_and_
     assert config.listed is True
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
-    assert config.icon == "ion:clipboard-outline"
+    assert config.icon == "ion:document-text-outline"
     assert [(nav.id, str(nav.label), nav.icon, nav.path, nav.permission) for nav in config.navigation] == [
-        ("new", "New order", "ion:add-circle-outline", "/sales_order/new", "sales_order.manage"),
-        ("orders", "Orders", "ion:clipboard-outline", "/sales_order/orders", "sales_order.view"),
+        ("new", "New order", "ion:create-outline", "/sales_order/new", "sales_order.manage"),
+        ("orders", "Orders", "ion:document-text-outline", "/sales_order/orders", "sales_order.view"),
     ]
 
 

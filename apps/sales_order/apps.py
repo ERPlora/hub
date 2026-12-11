@@ -11,7 +11,7 @@ class SalesOrderConfig(LiveAppConfig):
     blueprint_stays = {"SalesOrder": "history", "SalesOrderLine": "history", "OrderCounter": "internal"}
     kind = "app"
     verbose_name = _("Sales orders")
-    icon = "ion:clipboard-outline"
+    icon = "ion:document-text-outline"
     category = Category.SALES
     premium = False
     summary = _("Take your customers' orders by the box, at their price, and deliver and invoice them.")
@@ -38,7 +38,7 @@ class SalesOrderConfig(LiveAppConfig):
         "hub_employee": ["sales_order.view", "sales_order.manage"],
     }
     navigation = [
-        Nav("new", _("New order"), "ion:add-circle-outline", "/sales_order/new", permission="sales_order.manage"),
-        Nav("orders", _("Orders"), "ion:clipboard-outline", "/sales_order/orders", permission="sales_order.view"),
+        Nav("new", _("New order"), "ion:create-outline", "/sales_order/new", permission="sales_order.manage"),
+        Nav("orders", _("Orders"), "ion:document-text-outline", "/sales_order/orders", permission="sales_order.view"),
     ]
     help = Help()

@@ -67,55 +67,47 @@ por el peso real.
 Pedidos de venta tiene su enlace en la barra lateral y dos pestañas, **Nuevo pedido** y **Pedidos**.
 
 ### Nuevo pedido
+Se elige el cliente y se toma su pedido: lo habitual o el catálogo, las cajas de cada producto y el pedido con su
+desglose, que se guarda o se entrega y factura.
 
-**Elegir el cliente.** Arriba, el buscador «Buscar cliente o NIF…». Debajo, «Recientes»: los tres clientes con el
-pedido más reciente, de un toque. Después, «Clientes»: una tabla con Cliente (su nombre y su población), «Último
-pedido» y «Pendiente» (lo que debe; si tiene facturas vencidas, «Vencido» con su importe, en rojo). Tocar un cliente
-empieza su pedido.
+#### Elegir el cliente
+Arriba, el buscador «Buscar cliente o NIF…». Debajo, «Recientes»: los tres clientes con el pedido más reciente, de un
+toque. Después, «Clientes»: una tabla con Cliente (su nombre y su población), «Último pedido» y «Pendiente» (lo que
+debe; si tiene facturas vencidas, «Vencido» con su importe, en rojo). Tocar un cliente empieza su pedido.
 
-**La toma del pedido.** La cabecera dice el cliente, su NIF, «Tarifa <nombre de la tarifa>» si tiene una y «Pendiente»
-con lo que debe; si tiene facturas vencidas, un aviso rojo dice cuántas y cuánto suman. El botón de las dos flechas
-(«Cambiar de cliente») vuelve a elegirlo y conserva lo apuntado. Debajo, tres pestañas:
+#### Tomar el pedido
+La cabecera dice el cliente, su NIF, su tarifa («Tarifa Hostelería») si tiene una y «Pendiente» con lo que debe; si
+tiene facturas vencidas, un aviso rojo dice cuántas y cuánto suman. El botón de las dos flechas («Cambiar de cliente»)
+vuelve a elegirlo y conserva lo apuntado. Debajo, «Habitual» («Repetir el último pedido», con la fecha y las líneas de
+ese pedido, y lo que el cliente ha pedido, lo más pedido primero, con «Última vez: N»), «Catálogo» (las categorías de
+Inventario) y la lupa («Buscar en todo»). Cada fila dice el producto, su precio sin IVA para ese cliente (en uno al
+peso, «≈ 5 kg/caja · 8,10 €/kg»), «Quedan N» si está en su mínimo o por debajo, «Sin stock» si no queda, y la cantidad
+con − y + (se puede teclear) con el importe de la línea. Un producto sin stock se puede pedir.
 
-- **Habitual**: «Repetir el último pedido», con la fecha y las líneas de ese pedido, y los productos que el cliente ha
-  pedido, los más pedidos primero, cada uno con «Última vez: N».
-- **Catálogo**: las categorías («Todo» y las de Inventario) y los productos de cada una.
-- La **lupa** («Buscar en todo»): «Buscar producto…» por nombre o código.
+#### El pedido
+En el escritorio queda a la derecha; en la tableta y el teléfono, la barra de abajo dice cuántas líneas lleva (y
+cuántas sin pesar) y cuánto suma sin IVA, y «Revisar pedido» lo abre. Cada línea lleva su cantidad, la etiqueta
+(«Descuento») que abre «Descuento (%)» y la papelera («Quitar»). Debajo, «Entrega» (el siguiente día laborable de
+entrada) y «Nota del pedido»; abajo, el desglose por tipo de IVA y el total, «Guardar pedido» y «Entregar y facturar».
 
-Cada fila dice el producto, su precio para ese cliente sin IVA (en uno al peso, «≈ 5 kg/caja · 8,10 €/kg»), «Quedan N»
-si está en su mínimo o por debajo, «Sin stock» si no queda, y a la derecha la cantidad con − y + (se puede teclear) y
-el importe de la línea. Un producto sin stock se puede pedir.
-
-**El pedido.** En el escritorio queda a la derecha, siempre a la vista. En la tableta y el teléfono, la barra de abajo
-dice cuántas líneas lleva (y cuántas sin pesar) y cuánto suma sin IVA, y «Revisar pedido» lo abre. Cada línea lleva su
-cantidad, el botón de la etiqueta («Descuento») que abre «Descuento (%)» y la papelera («Quitar»). Debajo, «Entrega»
-(el siguiente día laborable de entrada) y «Nota del pedido»; abajo, el desglose («Base imponible» por tipo, «Total sin
-IVA», el IVA de cada tipo y «Total»), «Guardar pedido» y «Entregar y facturar».
-
-### Entregar y facturar
-
-Ventana con dos pasos:
-
-1. **Pesar**, solo si el pedido lleva productos al peso: cada uno con sus cajas, su precio por kilo y el campo «Kilos
-   reales» (acepta coma, con el teclado de números y la ayuda «Aprox. 10 kg»), el importe de la línea, «Resto del
-   pedido» con las demás líneas, el desglose y «Cancelar» / «Continuar».
-2. **Cobro**: el cliente y el total, «¿Cómo se cobra?» con «A crédito», «Efectivo» y «Transferencia»; a crédito,
-   «Vencimiento» con «15 días», «30 días» y «60 días» y «Vence el <día>». «Cancelar» y «Emitir factura». Con productos
-   al peso, la flecha «Volver a pesar» vuelve al paso anterior.
+#### Entregar y facturar
+Primero, solo si el pedido lleva productos al peso, «Pesar»: cada uno con sus cajas, su precio por kilo y «Kilos
+reales» (acepta coma, con el teclado de números y la ayuda «Aprox. 10 kg»), «Resto del pedido», el desglose y
+«Continuar». Después, el cobro: el cliente y el total, «¿Cómo se cobra?» con «A crédito», «Efectivo» y «Transferencia»
+y, a crédito, «Vencimiento» con «15 días», «30 días» y «60 días» y «Vence el …»; «Emitir factura». Con productos al
+peso, «Volver a pesar» vuelve al paso anterior.
 
 ### Pedidos
+Una tabla en los tres tamaños, con «Buscar pedido o cliente…» y el filtro «Estado» («Pendiente de entrega»,
+«Facturado», «Cancelado»). Columnas: Número, Fecha, Cliente, Comercial, Entrega, Total y Estado; las que no caben se ven
+al abrir la fila con su flecha. Un pedido pendiente con líneas sin pesar enseña su total con «≈». Por fila, el ojo
+(«Ver»), el recibo («Entregar y facturar», en uno pendiente) y el «⋮» con «Repetir», «Cambiar» y «Cancelar» (estos dos,
+solo en uno pendiente). La lista se descarga en Excel, PDF o CSV tal como está filtrada.
 
-Una tabla en los tres tamaños, con «Buscar pedido o cliente…» y el filtro «Estado» («Todos los estados», «Pendiente de
-entrega», «Facturado», «Cancelado»). Columnas: Número, Fecha, Cliente, Comercial, Entrega, Total y Estado; las que no
-caben se ven al abrir la fila con su flecha. Un pedido pendiente con líneas sin pesar enseña su total con «≈». Por fila,
-el ojo («Ver»), el recibo («Entregar y facturar», en uno pendiente) y el «⋮» con «Repetir», «Cambiar» y «Cancelar»
-(estos dos, solo en uno pendiente). La lista se descarga en Excel, PDF o CSV tal como está filtrada.
-
-### Pedido (ventana)
-
-El número y su estado; Cliente, Fecha, Entrega, Comercial y, si está facturado, Factura y Cobro («Cobrada» o «Vence el
-<día>»), y la Nota si la tiene. Las líneas (Producto, Cajas e Importe; en uno al peso, sus kilos y el precio por kilo)
-y el desglose. En uno pendiente, «Entregar y facturar».
+#### Pedido
+La ventana de un pedido: su número y su estado; Cliente, Fecha, Entrega, Comercial y, si está facturado, Factura y
+Cobro («Cobrada» o «Vence el …»), y la Nota si la tiene. Las líneas (Producto, Cajas e Importe; en uno al peso, sus
+kilos y el precio por kilo) y el desglose. En uno pendiente, «Entregar y facturar».
 
 ## Estados de cada pantalla
 
@@ -206,6 +198,7 @@ Implicados: SALES_ORDER-F02
 Estado: hecho
 Actor: empleado, responsable, administrador
 Pantalla: Nuevo pedido
+Operaciones: ninguna
 Pasos:
 1. En el pedido, cambia la cantidad de una línea o quítala con la papelera.
 2. La etiqueta abre «Descuento (%)» de esa línea: la línea baja y la etiqueta se rellena.
@@ -240,7 +233,7 @@ Pantalla: Nuevo pedido
 Pasos:
 1. En el pedido, pulsa «Entregar y facturar»; en **Pedidos**, el recibo de un pedido pendiente o «Entregar y facturar»
    en su ventana.
-2. Si lleva productos al peso, primero se pesan (SALES_ORDER-F07).
+2. Si lleva productos al peso, primero se pesan.
 3. Elige cómo se cobra: «A crédito», con el vencimiento a 15, 30 (de entrada) o 60 días, que dice «Vence el …», o
    «Efectivo» o «Transferencia», cobrada en el momento.
 4. Pulsa «Emitir factura». Sale «Factura FACT-2026-000871 emitida» y el pedido queda **facturado**.
@@ -294,7 +287,7 @@ Pasos:
 1. En **Pedidos**, pulsa el ojo («Ver») de un pedido.
 2. La ventana dice su número, su estado, el cliente, las fechas, el comercial, la factura y su cobro si está
    facturado, la nota, las líneas y el desglose.
-3. En uno pendiente, «Entregar y facturar» lo factura desde ahí (SALES_ORDER-F06).
+3. En uno pendiente, «Entregar y facturar» lo factura desde ahí.
 Entra: el pedido.
 Sale: nada cambia.
 Si falla: «Este pedido ya no existe» si se borró la app o el pedido no es de este negocio.

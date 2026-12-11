@@ -1,0 +1,179 @@
+{
+  "sales_order": {
+    "title": "Sales orders",
+    "tabs": {
+      "label": "Sections of Sales orders"
+    },
+    "reconnecting": "Reconnecting…",
+    "appInactive": "This app is not active in this business",
+    "retry": "Retry",
+    "deletedCustomer": "Deleted customer",
+    "status": {
+      "pending": "Pending delivery",
+      "invoiced": "Invoiced",
+      "cancelled": "Cancelled"
+    },
+    "new": {
+      "title": "New order",
+      "editTitle": "Change {number}",
+      "back": "Back"
+    },
+    "customers": {
+      "search": "Search customer or tax ID…",
+      "recent": "Recent",
+      "all": "Customers",
+      "columns": {
+        "customer": "Customer",
+        "lastOrder": "Last order",
+        "owed": "Pending"
+      },
+      "overdue": "Overdue {amount}",
+      "noResults": "No customer matches “{query}”",
+      "empty": "There are no customers yet",
+      "emptyMessage": "Add your customers in Customers.",
+      "loadError": "The customers could not be loaded",
+      "entity": {
+        "one": "customer",
+        "many": "customers"
+      }
+    },
+    "header": {
+      "changeCustomer": "Change customer",
+      "priceList": "Price list {name}",
+      "owed": "Pending {amount}",
+      "overdue": "{count} overdue invoice · {amount} | {count} overdue invoices · {amount}"
+    },
+    "products": {
+      "label": "Products",
+      "usual": "Usual",
+      "catalog": "Catalog",
+      "searchAll": "Search everything",
+      "search": "Search product…",
+      "repeat": "Repeat the last order",
+      "repeatMeta": "{date} · {count} line | {date} · {count} lines",
+      "lastTime": "Last time: {boxes}",
+      "left": "{stock} left",
+      "outOfStock": "Out of stock",
+      "perKilo": "≈ {kilos} kg/box · {price}/kg",
+      "noUsual": "Nothing ordered yet",
+      "seeCatalog": "See the catalog",
+      "nothingFound": "Nothing matches “{query}”",
+      "clearSearch": "Clear the search",
+      "all": "All",
+      "categories": "Categories",
+      "empty": "There are no products on sale",
+      "loadError": "The products could not be loaded",
+      "repeated": "Lines of {date}, at today's prices",
+      "repeatedOrder": "Lines of {number}, at today's prices",
+      "quantity": "Quantity of {name}",
+      "less": "One box less: {name}",
+      "more": "One box more: {name}",
+      "showMore": "Show more"
+    },
+    "panel": {
+      "title": "Order",
+      "close": "Close the order",
+      "empty": "No lines yet",
+      "discount": "Discount: {name}",
+      "discountField": "Discount (%)",
+      "discountInvalid": "Write a discount from 0 to 100",
+      "remove": "Remove: {name}",
+      "delivery": "Delivery",
+      "note": "Order note",
+      "save": "Save order",
+      "deliver": "Deliver and invoice",
+      "saveFailed": "The order could not be saved",
+      "saved": "Order {number} saved",
+      "updated": "Order {number} updated",
+      "review": "Review order",
+      "lines": "{count} line | {count} lines",
+      "toWeigh": "{count} to weigh",
+      "withoutVat": "without VAT",
+      "estimated": "without VAT, estimated"
+    },
+    "breakdown": {
+      "base": "Taxable base {rate} %",
+      "subtotal": "Total without VAT",
+      "vat": "VAT {rate} %",
+      "total": "Total",
+      "estimate": "Estimated: {count} line to weigh | Estimated: {count} lines to weigh"
+    },
+    "deliver": {
+      "weighTitle": "Weigh",
+      "kilos": "Real kilos",
+      "kilosLabel": "Real kilos: {name}",
+      "approx": "Approx. {kilos} kg",
+      "kilosMissing": "Write the kilos",
+      "missing": "{count} line still to weigh | {count} lines still to weigh",
+      "rest": "Rest of the order · {count} line | Rest of the order · {count} lines",
+      "boxesAt": "{count} box · {price}/kg | {count} boxes · {price}/kg",
+      "cancel": "Cancel",
+      "continue": "Continue",
+      "title": "Deliver and invoice",
+      "how": "How is it paid?",
+      "credit": "On credit",
+      "cash": "Cash",
+      "transfer": "Transfer",
+      "terms": "Due date",
+      "days": "{count} day | {count} days",
+      "dueOn": "Due on {date}",
+      "issue": "Issue invoice",
+      "backToWeigh": "Back to weighing",
+      "issued": "Invoice {number} issued"
+    },
+    "orders": {
+      "title": "Orders",
+      "search": "Search order or customer…",
+      "statusFilter": "Status",
+      "allStatuses": "All statuses",
+      "columns": {
+        "number": "Number",
+        "date": "Date",
+        "customer": "Customer",
+        "rep": "Sales rep",
+        "delivery": "Delivery",
+        "total": "Total",
+        "status": "Status"
+      },
+      "actions": {
+        "view": "View",
+        "deliver": "Deliver and invoice",
+        "repeat": "Repeat",
+        "change": "Change",
+        "cancel": "Cancel"
+      },
+      "empty": "There are no orders yet",
+      "emptyMessage": "Take the first one in New order.",
+      "noResults": "No order matches",
+      "loadError": "The orders could not be loaded",
+      "entity": {
+        "one": "order",
+        "many": "orders"
+      },
+      "estimated": "Estimated: some line still to weigh"
+    },
+    "cancel": {
+      "title": "Cancel {number}?",
+      "back": "Back",
+      "confirm": "Cancel order",
+      "done": "Order {number} cancelled"
+    },
+    "view": {
+      "customer": "Customer",
+      "date": "Date",
+      "delivery": "Delivery",
+      "rep": "Sales rep",
+      "invoice": "Invoice",
+      "payment": "Payment",
+      "paid": "Paid",
+      "dueOn": "Due on {date}",
+      "note": "Note",
+      "lines": "Order lines",
+      "product": "Product",
+      "boxes": "Boxes",
+      "amount": "Amount",
+      "close": "Close",
+      "loadError": "The order could not be loaded"
+    }
+  }
+}
