@@ -23,7 +23,7 @@ import { readJsonBlock } from './embedded';
 export interface PublicDoorClient {
   api: ApiClient;
   money: ComputedRef<Money | undefined>;
-  /** reCAPTCHA's site key, for the notice under the page's form; empty while it is off or the page only reads. */
+  /** reCAPTCHA's site key, for the page's form; empty while it is off or the page only reads. */
   recaptchaSiteKey: string;
 }
 

@@ -119,7 +119,7 @@ Página `/p/<negocio>/book` en la dirección del negocio: la abre cualquiera, si
 dirección del propio negocio; sin logo, solo el nombre) y su color. También «Reserva online» y «Elige tus servicios, un día y una hora
 libre, y deja tu nombre y tu móvil.»; debajo, el título y el mensaje de bienvenida de los Ajustes y el recorrido:
 servicios con su precio (con su tarifa, como en el TPV: «Desde 65,00 €») y su duración, profesional o «Sin
-preferencia», día, horas libres, nombre, móvil, email, nota y **Reservar**. Junto a **Reservar**, el aviso de quién usa sus datos y el enlace a la política de privacidad. Con la comprobación de reCAPTCHA encendida, debajo de **Reservar** y en letra pequeña: «Este sitio está protegido por reCAPTCHA y se aplican la Política de Privacidad y las Condiciones del Servicio de Google», con los dos enlaces a Google.
+preferencia», día, horas libres, nombre, móvil, email, nota y **Reservar**. Junto a **Reservar**, el aviso de quién usa sus datos y el enlace a la política de privacidad. Con la comprobación de reCAPTCHA encendida, abajo a la derecha se ve la insignia de Google mientras está **Reservar**, sin ningún texto nuestro.
 Si no hay nada que reservar online, solo sale el aviso, sin la invitación ni el formulario. Al reservar, el número
 de la cita, el mensaje de confirmación, **Ver mi reserva**, **Cancelar la reserva** y **Reservar otra**. Con la
 dirección de otro negocio, o la de este en la de otro, no hay página. La confirmación da como enlace la dirección
