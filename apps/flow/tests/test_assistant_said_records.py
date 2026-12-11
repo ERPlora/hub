@@ -1,8 +1,8 @@
 """A write of Automations that takes an automation or a ready-made one by the words a person said shows on its card the
 one it found, never only those words: «delete the birthday one» says «Birthday greeting». The card reads each of them as
 the write will find it, and the write checks it with that same read before any card: words several automations fit, or
-none, draw no card and the model asks which one; and the yes holds only for what the card showed (hub#3364, FLOW-F05,
-FLOW-F06, FLOW-F07, FLOW-F08, FLOW-F12, FLOW-F33 to FLOW-F36, BASE-F97)."""
+none, draw no card and the model asks which one; and the yes holds only for what the card showed (hub#3364, FLOW-F03,
+FLOW-F06, FLOW-F07, FLOW-F12, FLOW-F14, FLOW-F15, FLOW-F33 to FLOW-F36, BASE-F97)."""
 
 import pytest
 from django.utils import timezone
