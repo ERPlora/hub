@@ -388,7 +388,8 @@ Sale: los servicios, todos o ninguno, cada uno con su aviso (`service.service.cr
 línea no dice toma los Ajustes, como el alta suelta.
 Si falla: una línea mal formada, con una categoría o una categoría fiscal que no existen, rechaza el
 lote entero antes de crear nada, con el motivo de cada línea en su campo (por ejemplo, el precio
-de la cuarta línea).
+de la cuarta línea). Por el asistente, una categoría dicha con palabras que no existe o que casa con varias no saca
+la tarjeta: el asistente pregunta cuál.
 Implicados: SERVICE-F01, SERVICE-F11
 
 ### SERVICE-F07 Crear y editar categorías
@@ -1060,6 +1061,13 @@ verlo, ese dato no sale, nunca su id. El coste interno de un servicio llega solo
 propietario, el administrador y el encargado); a los demás les llega vacío. El TPV lo guarda igual en
 la línea que vende, aunque quien cobra no lo vea.
 
+Un servicio, una categoría, un bono o un profesional dichos con palabras se buscan como los buscará la acción, y la
+tarjeta enseña lo que encuentra, entero: «Servicio: Corte de caballero» cuando se dijo «el corte», «Profesional:
+Raquel Gómez» cuando se dijo «Raquel». El servicio que se restaura se busca entre los archivados, y el bono que se
+vende, entre los que siguen a la venta. Si lo dicho vale para varios o para ninguno, no sale ninguna tarjeta: el
+asistente oye cuáles encajan, o que no existe, y pregunta cuál. El «sí» vale solo para lo que enseñó la tarjeta: si
+antes de confirmar otro encaja mejor con lo dicho, no se toca nada y sale la tarjeta nueva.
+
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
 | Qué da | Quién puede | Flujos | Servicio |
@@ -1087,6 +1095,14 @@ la línea que vende, aunque quien cobra no lo vea.
 | Los bonos de una clienta que pueden pagar un servicio, el que se gasta primero y por qué | gastar sesiones | F22 | `service.grant.tender_options` |
 | Los movimientos de un bono | ver saldos de bonos | F19 | `service.movement.list` |
 | Hasta cinco imágenes de la librería para la foto de un servicio, por su nombre y tituladas en el idioma de quien pregunta; no pone ninguna | ver servicios | F34 | `service.service.suggest_image` |
+| El servicio dicho al asignar un profesional o al gastar una sesión: lo que lee la tarjeta del asistente para nombrarlo y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | ver servicios | F21, F31 | `service.service.find` |
+| Los servicios de las líneas de un bono nuevo, igual | ver servicios | F12 | `service.package.services` |
+| El servicio archivado que se restaura, entre los archivados, igual | ver servicios | F05 | `service.service.archived` |
+| La categoría de un servicio que se da de alta o se cambia, igual | ver categorías | F01, F02 | `service.category.find` |
+| Las categorías de los servicios que se dan de alta de golpe, igual | ver categorías | F06 | `service.service.categories` |
+| La categoría dentro de la que va otra, igual | ver categorías | F07 | `service.category.parent` |
+| El profesional dicho al asignarlo a un servicio o al gastar una sesión, igual | ver servicios | F21, F31 | `service.member.find` |
+| El bono que se vende, entre los que siguen a la venta, igual | conceder bonos | F14 | `service.grant.package` |
 
 Todas, menos las comprobaciones, las imágenes propuestas y las lecturas de una asignación, un bono vendido o una
 sesión, se pueden seguir en vivo.
@@ -1419,6 +1435,22 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   «Línea de la cuenta») y el de la escritura («Devolución o anulación»). La lectura de Ventas o de Citas corre como
   quien pregunta: sin «Ver ventas», o una cita que no es suya para quien solo ve las suyas, el dato queda fuera
   (`tests/test_integration_assistant.py`, hub#756).
+- **Lo dicho con palabras, como lo encontrará la escritura** (hub#3364, BASE-F97): el servicio, la categoría, el bono
+  y el profesional que una escritura toma por palabras llevan la marca que los lee como los buscará esa escritura (los
+  `A_*_SAID` de `schemas/fields.py`: junto al `id` de la escritura, con `service.service.get`, `service.category.get` y
+  `service.package.get`). Donde los datos se llaman de otra forma o se buscan de otra forma (el servicio y el
+  profesional de una asignación, de una sesión gastada y de las líneas de un bono nuevo; el servicio archivado que se
+  restaura; la categoría de un servicio y las del alta de golpe; la categoría padre; el bono que se vende, solo entre
+  los que siguen a la venta), los lee una consulta interna con esos mismos nombres (`queries/said.py`), sin
+  herramienta ni ruta, con su nombre en el catálogo de Automatizaciones. Las quince escrituras que los toman declaran
+  `check` con esas mismas lecturas (`CHECKED` de `tests/test_apps.py`): antes de la tarjeta, el turno busca lo dicho
+  como lo hará la escritura, unas palabras que encajan con varios o con ninguno vuelven al modelo
+  (`service.service_ambiguous`, `service.category_not_found`, `staff.ambiguous_member`…) y la huella de la tarjeta
+  lleva el id encontrado, así que el «sí» vale solo para él (`tests/test_assistant_said_records.py`). Restaurar toma
+  `ArchivedServiceRefIn`, los mismos datos que `ServiceRefIn` con la marca que busca entre los archivados. La tarjeta
+  del alta de golpe dice, debajo de los servicios, las categorías dichas con palabras como las encontró, igual que
+  las dichas por su id. El profesional, de Personal, lo busca `resolve_member` como la escritura, sin más permiso que
+  el de la lectura; el bono que se vende lo lee solo quien puede conceder bonos.
 - El admin de Django del Hub tiene **CRUD completo** sobre todos los modelos (PLAN §17);
   una escritura cruda del admin no pasa por las reglas ni deja aviso, salvo la del árbol de categorías.
 - Tenencia: el ámbito es la primera parte del Host y cada negocio tiene su propia BD: los datos de `a` no se ven en `b`.
