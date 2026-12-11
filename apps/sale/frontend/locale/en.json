@@ -201,6 +201,7 @@
         "chip": "Table {number}",
         "choose": "Choose table",
         "search": "Search a table…",
+        "zones": "Zones",
         "loading": "Loading tables…",
         "loadFailed": "The tables could not be loaded.",
         "unset": "There are no tables yet. Set them up in Tables → Floor plan.",
