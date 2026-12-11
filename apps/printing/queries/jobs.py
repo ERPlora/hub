@@ -14,12 +14,12 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.printing.models import PrintJob
 from apps.printing.queries.words import job_detail
 from apps.printing.schemas.fields import Page
-from apps.printing.schemas.jobs import JobListIn, JobOut, JobRefIn
+from apps.printing.schemas.jobs import JobListIn, JobNameOut, JobOut, JobRefIn
 from base.ordering import list_order
 from base.queries.people import actor_name
 from base.text_search import contains_text
@@ -197,3 +197,19 @@ def job_label(job: PrintJob) -> str:
 def get_job(ctx: OperationContext, params: JobRefIn) -> dict:
     with translation.override(ctx.language):
         return job_row(find_job(params.job_id, params.reference))
+
+
+# Not an assistant tool: what the assistant reads before the card of a retry or a cancel (their ``check``). It asks only
+# for the permission those writes ask for: whoever manages the queue may not see the printers' settings.
+@operation(
+    "printing.job.check",
+    kind="query",
+    permission="printing.manage_jobs",
+    input=JobRefIn,
+    output=JobNameOut,
+    ai=INTERNAL,
+)
+def check_job(ctx: OperationContext, params: JobRefIn) -> dict:
+    job = find_job(params.job_id, params.reference)
+    with translation.override(ctx.language):
+        return {"id": job.id, "label": job_label(job)}

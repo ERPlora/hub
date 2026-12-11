@@ -683,7 +683,7 @@ If it fails: with Sales switched off, the note shows without the link.
 Involved: SALE-F02
 
 ### PRINTING-F16 Send to print from the assistant
-<!-- from WORKBOOK.md sha256:00f194e4fd53 -->
+<!-- from WORKBOOK.md sha256:6ab45ad1b04e -->
 Status: done
 Actor: administrator, manager, employee
 Screen: Assistant
@@ -696,10 +696,14 @@ Steps:
    printer and the device by their name, the job as the queue titles it (its document and its number) and
    the document of a new job with the queue's word, never by an identifier; what whoever
    asks cannot see, or what is no longer there (a retired device), does not show on the card.
-   The printer is looked for among the business's before the card is shown: asked for by its function ("the kitchen
-   one") or by a name the business does not have, the card comes with the name of its own ("ZZA-Cocina"), and it
-   never comes for a printer the business does not have nor, when choosing the printer of a function, for one of
-   another function or an inactive one. If it does not know which one it is, it asks.
+   The printer and the job said in words are looked for before the card is shown, as the action will look for them,
+   and the card says the one it found, never the words said: "test the zza-cocina" says "ZZA-Cocina", and "retry
+   t-000123", the job as the queue titles it ("Receipt T-000123"; of several jobs with that number, the newest,
+   which is the one the action takes). Asked for by its function ("the kitchen one") or by a name the business does
+   not have, the card comes with the name of its own ("ZZA-Cocina"), and it never comes for a printer or a job the
+   business does not have nor, when choosing the printer of a function, for one of another function or an inactive
+   one. If it does not know which one it is, it asks. The "yes" holds only for what the card showed: if another job
+   with that number arrives first, it retries or cancels none and shows the card again.
 3. What it leaves in a queue no device that is on prints (none set up with that printer, or the one
    that has it, off) it does not call printed: it says it waits in that printer's queue and will come
    out when a device set up to print it does.
