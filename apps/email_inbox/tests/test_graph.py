@@ -19,7 +19,6 @@ __all__ = ["fake_microsoft"]
 
 OWNER = "ana@salon.example"
 SHARED = "citas@salon.example"
-NOW = dt.datetime.now(dt.UTC).replace(microsecond=0)
 
 
 def an_email(number: int) -> bytes:
@@ -27,6 +26,11 @@ def an_email(number: int) -> bytes:
         f"From: Luis <luis@cliente.example>\r\nTo: {OWNER}\r\nSubject: Hola {number}\r\n"
         f"Message-ID: <m{number}@cliente.example>\r\n\r\nTexto {number}\r\n"
     ).encode()
+
+
+@pytest.fixture
+def now() -> dt.datetime:
+    return dt.datetime.now(dt.UTC).replace(microsecond=0)
 
 
 @pytest.fixture
@@ -45,10 +49,10 @@ def test_the_signed_in_persons_own_mailbox_is_me_and_any_other_is_a_shared_one()
     assert graph.mailbox_path(SHARED, OWNER) == f"users/{SHARED}"
 
 
-def test_every_request_carries_the_access_token_and_asks_for_immutable_ids(fake_microsoft, mailbox):
+def test_every_request_carries_the_access_token_and_asks_for_immutable_ids(now, fake_microsoft, mailbox):
     fake_microsoft.mailbox(OWNER).add("inbox", an_email(1))
 
-    list(mailbox.changes("inbox", "", NOW - dt.timedelta(days=30)))
+    list(mailbox.changes("inbox", "", now - dt.timedelta(days=30)))
     mailbox.probe()
 
     sent = fake_microsoft.graph_requests()
@@ -61,43 +65,43 @@ def test_every_request_carries_the_access_token_and_asks_for_immutable_ids(fake_
 
 
 def test_a_first_reading_lists_the_folder_since_a_day_page_by_page_and_ends_with_where_it_was_left(
-    fake_microsoft, mailbox, monkeypatch
+    now, fake_microsoft, mailbox, monkeypatch
 ):
     monkeypatch.setattr(graph, "PAGE", 2)
     box = fake_microsoft.mailbox(OWNER)
-    old = box.add("inbox", an_email(1), NOW - dt.timedelta(days=45))
-    recent = [box.add("inbox", an_email(number), NOW - dt.timedelta(days=number)) for number in (2, 3, 4)]
+    old = box.add("inbox", an_email(1), now - dt.timedelta(days=45))
+    recent = [box.add("inbox", an_email(number), now - dt.timedelta(days=number)) for number in (2, 3, 4)]
 
-    pages = list(mailbox.changes("inbox", "", NOW - dt.timedelta(days=30)))
+    pages = list(mailbox.changes("inbox", "", now - dt.timedelta(days=30)))
 
     assert [received for page in pages for _id, received in page.added] == [
-        NOW - dt.timedelta(days=number) for number in (2, 3, 4)
+        now - dt.timedelta(days=number) for number in (2, 3, 4)
     ]
     assert [item_id for page in pages for item_id, _received in page.added] == recent
     assert old not in {item_id for page in pages for item_id, _received in page.added}
     assert [bool(page.delta_link) for page in pages] == [False, True]
 
 
-def test_the_next_reading_brings_what_came_and_what_left_since(fake_microsoft, mailbox):
+def test_the_next_reading_brings_what_came_and_what_left_since(now, fake_microsoft, mailbox):
     box = fake_microsoft.mailbox(OWNER)
     first = box.add("inbox", an_email(1))
-    link = [page for page in mailbox.changes("inbox", "", NOW - dt.timedelta(days=30))][-1].delta_link
+    link = [page for page in mailbox.changes("inbox", "", now - dt.timedelta(days=30))][-1].delta_link
     second = box.add("inbox", an_email(2))
     box.remove("inbox", first)
 
-    pages = list(mailbox.changes("inbox", link, NOW))
+    pages = list(mailbox.changes("inbox", link, now))
 
     assert [item_id for page in pages for item_id, _received in page.added] == [second]
     assert [item_id for page in pages for item_id in page.removed] == [first]
     assert pages[-1].delta_link.startswith(f"{GRAPH}/me/mailFolders/inbox/messages/delta?")
 
 
-def test_a_link_microsoft_no_longer_has_says_the_reading_starts_again(fake_microsoft, mailbox):
-    link = list(mailbox.changes("inbox", "", NOW))[-1].delta_link
+def test_a_link_microsoft_no_longer_has_says_the_reading_starts_again(now, fake_microsoft, mailbox):
+    link = list(mailbox.changes("inbox", "", now))[-1].delta_link
     fake_microsoft.forget_changes(OWNER, "inbox")
 
     with pytest.raises(graph.SyncGone):
-        list(mailbox.changes("inbox", link, NOW))
+        list(mailbox.changes("inbox", link, now))
 
 
 def test_an_email_comes_whole_in_mime_and_one_gone_is_none(fake_microsoft, mailbox):
@@ -107,13 +111,13 @@ def test_an_email_comes_whole_in_mime_and_one_gone_is_none(fake_microsoft, mailb
     assert mailbox.mime("AAkALg-gone") is None
 
 
-def test_a_shared_mailbox_is_read_through_its_own_path(fake_microsoft):
+def test_a_shared_mailbox_is_read_through_its_own_path(now, fake_microsoft):
     fake_microsoft.mailbox(SHARED).add("inbox", an_email(1))
     grant = fake_microsoft.grant(OWNER, access=(SHARED,))
 
     with graph.Mailbox(SHARED, OWNER, grant, lambda renewed: None) as shared:
         shared.probe()
-        pages = list(shared.changes("inbox", "", NOW - dt.timedelta(days=1)))
+        pages = list(shared.changes("inbox", "", now - dt.timedelta(days=1)))
 
     assert len(pages[0].added) == 1
     assert {request.url.path.split("/")[2:4] == ["users", SHARED] for request in fake_microsoft.graph_requests()} == {
