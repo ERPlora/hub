@@ -12,7 +12,6 @@ from types import SimpleNamespace
 from uuid import uuid7
 
 import pytest
-from django.utils import timezone
 from live.context import system_context
 from live.live_registry import live_registry
 from live.operations import get, registry
@@ -37,14 +36,11 @@ def report(role="hub_admin", **params):
     return run("staff.commission.report", params, role)
 
 
-@pytest.fixture
-def frozen_now(monkeypatch):
-    """Freeze ``timezone.now`` (and so the business day of a sale and of the report) at an instant."""
-
-    def freeze(instant):
-        monkeypatch.setattr(timezone, "now", lambda: instant)
-
-    return freeze
+@pytest.fixture(autouse=True)
+def still_clock(frozen_now):
+    """Every sale and report here reads one instant, unless a test freezes its own: a run crossing midnight between
+    a charge and the reading would count the sale on the day before the report's."""
+    frozen_now(WEDNESDAY)
 
 
 def give_back(sale, amount):
