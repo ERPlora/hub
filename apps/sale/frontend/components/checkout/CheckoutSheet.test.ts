@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
 import { business, click, flush, ionValue, MANAGER, type MountOptions, mountSale, resultFrame } from '../../__tests__/mount-sale';
+import { RECOVERY_DELAY_MS } from '../../composables/checkout/useCheckout';
 import type { CompleteIn, PreviewOut } from '../../operations/checkout';
 import type { SaleOut } from '../../operations/sales';
 import type { PaymentMethodOut } from '../../operations/settings';
@@ -217,6 +218,7 @@ describe('CheckoutSheet: payments taken in a split are not thrown away without a
     const asked = document.querySelector<HTMLElement>('[data-stub="ion-modal"][aria-label="Discard changes?"]');
     return asked?.querySelector(':scope > .ion-delegate-host') ? asked : null;
   };
+  const asking = () => question() !== null;
   const legs = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.findAll('[data-testid="sale-checkout-leg"]').length;
   const posts = (s: Awaited<ReturnType<typeof setup>>) => s.sent().filter((c) => c.method === 'POST');
 
@@ -244,7 +246,7 @@ describe('CheckoutSheet: payments taken in a split are not thrown away without a
       await flush();
       expect(question()?.querySelector('.ep-confirm-dialog__message')?.textContent?.trim(), way).toBe(NOT_SAVED);
       await answerUnsavedQuestion('keep');
-      expect([question(), s.panel().exists(), legs(s), s.wrapper.emitted('update:open')], way).toEqual([null, true, 2, undefined]);
+      expect([asking(), s.panel().exists(), legs(s), s.wrapper.emitted('update:open')], way).toEqual([false, true, 2, undefined]);
     }
   });
 
@@ -257,16 +259,17 @@ describe('CheckoutSheet: payments taken in a split are not thrown away without a
     await answerUnsavedQuestion('discard');
     expect([s.wrapper.emitted('update:open')?.at(-1), s.panel().exists(), posts(s)]).toEqual([[false], false, []]);
     await s.openReady();
-    expect(legs(s)).toBe(0);
+    expect([legs(s), await ionModalStubOf(s.modal().element).tapBackdrop(), asking()]).toEqual([0, true, false]);
   });
 
-  it('Android’s Back holds it while payments are taken, and only then', async () => {
+  it('Android’s Back holds it from the first payment taken, and only then', async () => {
     const s = await setup();
     await s.openReady();
     await click(s.find('sale-checkout-split').element);
     expect(unsavedChangesIn(s.modal().element)).toBeUndefined();
-    await takeAll(s);
-    expect(unsavedChangesIn(s.modal().element)).toBeDefined();
+    await click(s.find('sale-checkout-keypad-2').element);
+    await click(s.find('sale-checkout-add-leg').element);
+    expect([legs(s), !!unsavedChangesIn(s.modal().element)]).toEqual([1, true]);
   });
 
   it('with the split started but nothing taken, or every payment removed, a tap outside closes at once', async () => {
@@ -277,7 +280,21 @@ describe('CheckoutSheet: payments taken in a split are not thrown away without a
     await s.openReady();
     await takeAll(s);
     while (legs(s)) await click(s.find('sale-checkout-leg-remove').element);
-    expect([legs(s), await ionModalStubOf(s.modal().element).tapBackdrop(), question()]).toEqual([0, true, null]);
+    expect([legs(s), await ionModalStubOf(s.modal().element).tapBackdrop(), asking()]).toEqual([0, true, false]);
+  });
+
+  it('once nobody knows whether the charge went through, a tap outside closes it without saying the payments are lost', async () => {
+    const s = await setup();
+    await s.openReady();
+    await takeAll(s);
+    s.net.onApi(() => {
+      throw new TypeError('Failed to fetch');
+    });
+    await s.confirm();
+    await s.clock.advance(RECOVERY_DELAY_MS);
+    await flush();
+    expect(s.find('sale-checkout-check-sales').exists()).toBe(true);
+    expect([await ionModalStubOf(s.modal().element).tapBackdrop(), asking()]).toEqual([true, false]);
   });
 
   it('a split that is charged closes without asking', async () => {
@@ -286,7 +303,7 @@ describe('CheckoutSheet: payments taken in a split are not thrown away without a
     await takeAll(s);
     s.answer(200, SALE);
     await s.confirm();
-    expect([s.outcome(), question()]).toEqual([[[[SALE, []]], [false]], null]);
+    expect([s.outcome(), asking()]).toEqual([[[[SALE, []]], [false]], false]);
   });
 
   it('going to Cash register because its window cannot load closes it without asking', async () => {
@@ -296,6 +313,6 @@ describe('CheckoutSheet: payments taken in a split are not thrown away without a
     await takeAll(s);
     s.wrapper.findComponent(CashSessionWindow).vm.$emit('unavailable');
     await flush();
-    expect([s.router.currentRoute.value.path, s.wrapper.emitted('update:open')?.at(-1), question()]).toEqual(['/cash_register/sessions', [false], null]);
+    expect([s.router.currentRoute.value.path, s.wrapper.emitted('update:open')?.at(-1), asking()]).toEqual(['/cash_register/sessions', [false], false]);
   });
 });
