@@ -1001,34 +1001,33 @@ Pasos:
 5. Android pregunta si la tableta se conecta a la red de la impresora, «Printer»: acéptalo. La ventana dice
    «Conectando con la impresora…», que puede durar hasta un minuto: la app espera ese tiempo a que aparezca la red de
    la impresora antes de decir que no ha podido conectarse.
-6. La tableta se une un momento a la red de la impresora, le pasa la WiFi del negocio con la dirección en automático
-   («Pasando la WiFi a la impresora…»), la reinicia y vuelve sola a su red. Después espera a la impresora: «Esperando a
-   la impresora en la WiFi del negocio…». No hay que tocar la impresora.
+6. La tableta se une un momento a la red de la impresora, le pasa la WiFi del negocio con la dirección en automático,
+   la reinicia y vuelve sola a su red. Después espera a la impresora: «Esperando a la impresora en la WiFi del
+   negocio…». No hay que tocar la impresora.
 7. La impresora aparece en la WiFi del negocio y se abre «Nueva impresora» con su nombre («Iggual WiFi
    (192.168.100.175)»), su dirección y el puerto 9100 ya puestos, y sale «Impresora lista en 192.168.100.175: dale su
    función y guárdala.». Elige su «Función» y pulsa «Guardar», como al añadir una impresora por su dirección.
-8. Mientras la app espera, la ventana no se cierra sola; «Cancelar» lo deja y, si la tableta seguía en la red de la
-   impresora, vuelve a la suya.
+8. Mientras la app trabaja, la ventana no se cierra hasta que acaba, como al configurar una impresora de cable:
+   «Cancelar» solo la cierra antes de empezar o cuando ya hay un resultado.
 Entra: la marca, la WiFi de la tableta y la clave que escribes, que solo pasa de camino a la impresora.
 Sale: la impresora en la WiFi del negocio, con la dirección que le da el router, y dada de alta en el negocio como en
 PRINTING-F03. La clave de la WiFi no queda guardada en el Hub.
 Si falla:
 - si la tableta no llega a la red de la impresora, porque no la ve (lo normal con una impresora tal como sale de la
   caja, que busca una WiFi en vez de emitir la suya) o porque no se aceptó la pregunta de Android, «La tableta no se ha
-  podido conectar a la impresora.» y, junto a la imagen del botón de la impresora, «Acepta la conexión que pide
-  Android. Si no encuentra la impresora, haz que emita su red:» y estos pasos:
+  podido conectar a la impresora.» y «Acepta la conexión que pide Android. Si no encuentra la impresora, haz que emita
+  su red:», con estos pasos:
   1. «Apaga la impresora.»
   2. «Enciéndela con FEED pulsado y suéltalo cuando imprima un papel.»
   3. «Pulsa FEED una vez y espera a que salga otro papel. Está en chino: no hace falta leerlo.»
   4. «Pulsa FEED una vez más.»
   5. «Cuando imprima la hoja, pulsa «Configurar» en la tableta.»
-- si la tableta llega a su red pero no puede pasarle la WiFi ni reiniciarla, «Este dispositivo no ha podido hablar con
-  la impresora.»;
 - si después la impresora no aparece en la WiFi del negocio, «La impresora no ha aparecido en la WiFi del negocio.» y
   «Revisa la clave y que la red no sea solo WPA3, y vuelve a pulsar «Configurar». Puede que la impresora ya no emita
   su red: si la tableta no la encuentra, repite los pasos del botón.»;
-- sin permiso para la red local, con la app sin vincular al negocio o si la búsqueda falla, los mismos avisos que en
-  «Buscar impresoras».
+- sin permiso para la red local o con la app sin vincular al negocio, los mismos avisos que en «Buscar impresoras»;
+- cualquier otro fallo de la app, también si la tableta llega a la red de la impresora pero no puede pasarle la WiFi
+  ni reiniciarla, «Este dispositivo no ha podido hablar con la impresora.», como al configurar una impresora de cable.
 Si el negocio ya tenía una impresora en su dirección nueva: «La impresora está lista: el negocio ya la tenía en
 192.168.100.175.», sin abrir «Nueva impresora». En un navegador no sale «Configurar mi impresora de red»; con una app
 que no sabe configurar esta marca, o en un Android anterior al 10, «Iggual WiFi» no sale en «Marca».
@@ -1451,9 +1450,9 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
 - **Poner en marcha una impresora WiFi (PRINTING-F27)**: falta la variante de la app de ERPlora para Android
   (HUB_APP-F36 de `ERPlora/app`: unirse a la red que emite la impresora, pasarle la WiFi del negocio, reiniciarla y
   encontrarla en la WiFi del negocio con su dirección y su MAC) y, en la ventana «Configurar mi impresora de red», la
-  marca «Iggual WiFi» con «Red WiFi», «Clave de la WiFi», los mensajes de espera y la ayuda del botón de la impresora
-  con su imagen. La clave va de la ventana a la app y de la app a la impresora: no la recibe ninguna
-  operación del Hub ni se escribe en un registro (ERPlora/app#123).
+  marca «Iggual WiFi» con «Red WiFi», «Clave de la WiFi», los mensajes de espera y los pasos del botón de la impresora.
+  La clave va de la ventana a la app y de la app a la impresora: no la recibe ninguna operación del Hub ni se escribe
+  en un registro (ERPlora/app#123).
 - **El icono de Impresión**: `ion:print-outline` no está registrado en `@erplora/ui`; lo sustituye
   `lucide:receipt` (`UI-REQUESTS.md`, «Iconos»).
 
