@@ -2539,16 +2539,17 @@ Pantalla: Empleados · Personal
 Pasos:
   1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (sus iniciales y
      su nombre, con «Tú» debajo en la suya; un nombre que no cabe sigue en otra línea), **Email** (solo para quien ve el
-     contacto del equipo: propietario, administrador y encargado), **Rol** (la gestoría, la última), **Acceso** y
+     contacto del equipo: propietario, administrador y encargado), **Rol** (el que manda en este negocio: el propio del
+     negocio, por su nombre, si se le ha dado uno, y si no el de su invitación; la gestoría, la última), **Acceso** y
      **Estado**.
   2. **Acceso** dice cómo entra: «Cuenta» siempre, y «PIN» y «Placa» si los tiene (por ejemplo, «Cuenta + PIN +
      Placa»).
   3. **Estado** dice «Activo» o, si erplora.com ya la invitó y aún no ha entrado, «Aún no ha entrado».
   4. Busca con «Buscar persona…». Quien administra toca una fila para abrir su ficha.
 Entra: las personas del negocio.
-Sale: nada guardado. Se pone al día sola cuando alguien elige o pierde su PIN o su placa.
+Sale: nada guardado. Se pone al día sola cuando alguien elige o pierde su PIN o su placa, o recibe otro rol del negocio.
 Si falla: «No se pudo cargar el personal de este negocio.» con «Reintentar».
-Implicados: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F137
+Implicados: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F130, BASE-F137
 
 ### BASE-F82 Ver los roles del negocio y lo que permite cada uno
 Estado: hecho
@@ -2717,7 +2718,7 @@ este negocio.»; una persona que no es del negocio, «Esa persona no está en es
 vez, o se borra o se da, nunca las dos cosas: se oye el «Este rol no existe en este negocio.» o el «2 personas tienen
 este rol. Dales otro antes de borrarlo.». En la ficha, lo que se rechaza al elegir se dice bajo «Rol», que vuelve al
 rol que tenía; si no se pueden cargar los roles, «No se pudieron cargar los roles.» con «Reintentar».
-Implicados: BASE-F13, BASE-F82, BASE-F84, BASE-F97, BASE-F98, BASE-F100, BASE-F127, BASE-F128, BASE-F129
+Implicados: BASE-F13, BASE-F81, BASE-F82, BASE-F84, BASE-F97, BASE-F98, BASE-F100, BASE-F127, BASE-F128, BASE-F129
 
 ### BASE-F131 Ver en la campana los roles por revisar
 Estado: hecho
