@@ -11,7 +11,7 @@ from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 
 from apps.sale.models.orders import OrderLine
 from apps.sale.queries.business import actor, missing_tax
-from apps.sale.queries.departments import _department_refused, find_department, find_tax_category
+from apps.sale.queries.departments import find_tax_category, line_department
 from apps.sale.queries.line_parts import GRID_FALLBACK, WHOLE, check_grid, provisional_total
 from apps.sale.queries.other_apps import call_app
 from apps.sale.schemas.lines import ComboLineFields, LineFields, OpenLineFields, ProductLineIn
@@ -281,15 +281,8 @@ def freeze_open_line(ctx: OperationContext, data: OpenLineFields) -> OrderLine:
     """An unsaved open-price row: the amount typed, the department's (or a category's) VAT."""
     if not ctx.has("sale.sell_open_price"):
         raise PermissionDenied(str(OPEN_PRICE_PERMISSION))
-    department = None
-    if data.department_id is not None or data.department is not None:
-        try:
-            department = find_department(data.department_id, data.department)
-        except NotFound as missing:
-            raise _department_refused(data, missing.message) from None
-        category = department.tax_category
-    else:
-        category = find_tax_category(data.tax_category_key)
+    department = line_department(data)
+    category = department.tax_category if department else find_tax_category(data.tax_category_key)
     with translation.override(ctx.language):
         name = data.name or (department.name if department else category.display_name)
     check_grid(data.quantity, GRID_FALLBACK, "ud")

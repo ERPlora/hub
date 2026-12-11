@@ -558,7 +558,8 @@ Pasos:
    dirección, el código postal y el teléfono en su nota («Calle Mayor 3, 2.º B · 28001 · +34600111222»). Todo va a
    cocina como un pedido a domicilio («A domicilio»). El encargo sale de la lista y el cliente lo ve aceptado.
    Quien acepta no necesita el permiso de vender a precio libre: el envío es el de la zona, no lo
-   escribe nadie.
+   escribe nadie. Por eso tampoco sale en **Empleados › Aprobaciones** como una venta a precio libre suya,
+   y para vender a precio libre en el TPV le sigue haciendo falta lo que diga su rol.
 3. O pulsa **Rechazar** y confirma («¿Rechazar el encargo de Ana García?»): sale de la lista y el cliente lo ve
    rechazado.
 4. Quien reparte se lleva la cuenta impresa (la precuenta), con la dirección y el teléfono en la nota del envío, y se
@@ -574,7 +575,7 @@ pedido ya está decidido.»); Ventas no lo deja entrar (un plato ya no se vende:
 cliente y ya no hay adónde llevarlo («Este encargo ya no tiene dirección de entrega: recházalo.»);
 quien no puede aceptar pedidos o apuntar en una cuenta de Ventas («No tienes permiso»).
 Implicados: ONLINE_ORDER-F10, ONLINE_ORDER-F14, ONLINE_ORDER-F16, ONLINE_ORDER-F17, SALE-F20, SALE-F21, KITCHEN-F05,
-CUSTOMER-F13, TAX-F16
+CUSTOMER-F13, TAX-F16, BASE-F85
 
 ### ONLINE_ORDER-F16 El cliente ve si su encargo a domicilio se ha aceptado
 Estado: hecho
