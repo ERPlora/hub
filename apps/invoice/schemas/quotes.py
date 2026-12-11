@@ -57,6 +57,9 @@ from base.schemas.assistant import IN_OWN_WORDS, names
 NAME_REQUIRED = _("Enter the customer's name or choose their card.")
 WHICH_QUOTE = _("Say which quote: its id or its number.")
 A_QUOTE = names("invoice.quote.get", by="quote_id", name=("number",))
+#: A quote said by its number and the customer a quote is made out to, read as the write will find them.
+A_QUOTE_SAID = {"name_of": "quote_id", **names("invoice.quote.find", by="number", as_said=True, unless=("quote_id",))}
+A_QUOTE_CUSTOMER_SAID = names("invoice.quote.customer", by="customer", as_said=True, unless=("customer_id",))
 #: The days a quote and its counter may be dated in (a counter numbers one year, 2000 to 2999).
 FIRST_DAY, LAST_DAY = dt.date(2000, 1, 1), dt.date(2999, 12, 31)
 Status = Literal[*Quote.Status.values]
@@ -102,7 +105,7 @@ class QuoteRefIn(Schema):
     number: Annotated[_text(NUMBER_MAX_LENGTH) | None, BeforeValidator(_blank_to_none)] = Field(
         None,
         description="Number of the quote as printed, such as PRE-2026-000001. Either this or quote_id.",
-        json_schema_extra={"name_of": "quote_id"},
+        json_schema_extra=A_QUOTE_SAID,
     )
 
     @model_validator(mode="after")
@@ -114,7 +117,9 @@ class QuoteRefIn(Schema):
 
 class QuoteCustomerIn(Schema):
     customer_id: UUID | None = Field(None, description=CUSTOMER_ID, json_schema_extra=A_CUSTOMER)
-    customer: Annotated[_text(200) | None, BeforeValidator(_blank_to_none)] = Field(None, description=CUSTOMER_REF)
+    customer: Annotated[_text(200) | None, BeforeValidator(_blank_to_none)] = Field(
+        None, description=CUSTOMER_REF, json_schema_extra=A_QUOTE_CUSTOMER_SAID
+    )
 
 
 class QuoteCreateIn(QuoteCustomerIn):

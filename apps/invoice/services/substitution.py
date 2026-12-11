@@ -42,6 +42,7 @@ TICKET_RECTIFIED = _(
     input=SubstituteIn,
     output=IssueOut,
     ai={
+        "check": ("invoice.invoice.find", "invoice.invoice.customer"),
         "asks": {
             "en": (
                 "turn the ticket of sale 20261103-0012 into a full invoice for Carpintería Lema",

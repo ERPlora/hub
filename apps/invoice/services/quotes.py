@@ -120,6 +120,7 @@ def _same_lines(quote: Quote, lines: list[QuoteLine]) -> bool:
     input=QuoteCreateIn,
     output=QuoteOut,
     ai={
+        "check": "invoice.quote.customer",
         "asks": {
             "en": (
                 "prepare a quote for Reformas Lema for 20 hours of work at 40 €",
@@ -208,6 +209,7 @@ def _changes(ctx: OperationContext, quote: Quote, data: QuoteUpdateIn) -> list[s
     input=QuoteUpdateIn,
     output=QuoteOut,
     ai={
+        "check": ("invoice.quote.find", "invoice.quote.customer"),
         "asks": {
             "en": (
                 "change the validity of quote PRE-2026-000001 to 31 December",
@@ -266,6 +268,7 @@ def _answer(ctx: OperationContext, data: QuoteDecisionIn, status: str, event: st
     input=QuoteDecisionIn,
     output=QuoteOut,
     ai={
+        "check": "invoice.quote.find",
         "asks": {
             "en": (
                 "Reformas Lema accepted quote PRE-2026-000001",
@@ -294,6 +297,7 @@ def accept_quote(ctx: OperationContext, data: QuoteDecisionIn) -> dict:
     input=QuoteDecisionIn,
     output=QuoteOut,
     ai={
+        "check": "invoice.quote.find",
         "asks": {
             "en": (
                 "mark quote PRE-2026-000002 as rejected",
@@ -332,6 +336,7 @@ def mark_draft_sent(ctx: OperationContext, quote: Quote) -> bool:
     input=QuoteDecisionIn,
     output=QuoteOut,
     ai={
+        "check": "invoice.quote.find",
         "asks": {
             "en": (
                 "I already handed quote PRE-2026-000003 to Reformas Lema",

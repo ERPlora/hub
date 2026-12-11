@@ -27,6 +27,7 @@ CANNOT_MARK_PAID = _(
     input=MarkPaidIn,
     output=InvoiceOut,
     ai={
+        "check": "invoice.invoice.find",
         "asks": {
             "en": (
                 "mark invoice FACT-2025-000317 as paid",

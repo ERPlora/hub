@@ -155,6 +155,7 @@ def _queue(ctx: OperationContext, data: EmailRequestIn, **document) -> dict:
     output=InvoiceEmailOut,
     expose_api=True,
     ai={
+        "check": "invoice.invoice.find",
         "asks": {
             "en": (
                 "email Carpintería Lema theirs",
@@ -185,6 +186,7 @@ def send_email(ctx: OperationContext, data: SendEmailIn) -> dict:
     output=InvoiceEmailOut,
     expose_api=True,
     ai={
+        "check": "invoice.quote.find",
         "asks": {
             "en": (
                 "email quote PRE-2026-000001 to Reformas Lema",
