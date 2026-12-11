@@ -1,0 +1,91 @@
+import { AppPage } from '@erplora/ui/shell';
+import { describe, expect, it } from 'vitest';
+
+import CustomerHeader from '../components/CustomerHeader.vue';
+import CustomerPicker from '../components/CustomerPicker.vue';
+import DeliverModal from '../components/DeliverModal.vue';
+import { customerRow, flush, LOIN, mountSalesOrder, orderOut, page, productRow } from '../__tests__/mount-sales-order';
+import NewOrderPage from './NewOrderPage.vue';
+
+const PLAZA = customerRow();
+const USUAL = { price_list: 'Tarifa Hostelería', last_order: null, rows: [productRow({ last_boxes: 10 }), LOIN] };
+const CATALOG = { price_list: 'Tarifa Hostelería', rows: [productRow(), LOIN], total: 2, limit: 100, offset: 0, categories: [] };
+const ANSWERS: Record<string, [number, unknown]> = {
+  '/api/sales_order/usual': [200, USUAL],
+  '/api/sales_order/catalog': [200, CATALOG],
+  '/api/sales_order/customers': [200, { ...page([PLAZA]), recent: [] }],
+};
+
+async function setup(path = '/sales_order/new', answers = ANSWERS) {
+  const m = await mountSalesOrder(NewOrderPage, { path, answers, locale: 'es' });
+  await m.live();
+  await flush();
+  const choose = async () => {
+    m.wrapper.findComponent(CustomerPicker).vm.$emit('choose', PLAZA);
+    await flush();
+    await flush();
+  };
+  return { ...m, choose };
+}
+
+describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
+  it('starts by choosing the customer, then takes their order', async () => {
+    const s = await setup();
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Nuevo pedido');
+    expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
+    await s.choose();
+    expect(s.wrapper.findComponent(CustomerHeader).props()).toMatchObject({ customer: PLAZA, priceList: 'Tarifa Hostelería' });
+    expect(s.find('sales-order-product-p1').exists()).toBe(true);
+  });
+
+  it('goes back to choosing the customer, keeping what was put down', async () => {
+    const s = await setup();
+    await s.choose();
+    s.find('sales-order-product-p1-quantity-plus').trigger('click');
+    await flush();
+    s.wrapper.findComponent(CustomerHeader).vm.$emit('change');
+    await flush();
+    expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
+    await s.choose();
+    expect(s.find('sales-order-line-p1').exists()).toBe(true);
+  });
+
+  it('saves the order and is ready for the next customer', async () => {
+    const s = await setup('/sales_order/new', { ...ANSWERS, '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })] });
+    await s.choose();
+    await s.find('sales-order-product-p1-quantity-plus').trigger('click');
+    await flush();
+    await s.find('sales-order-save').trigger('click');
+    await flush();
+    expect(s.sent().find((call) => call.path === '/api/sales_order/orders' && call.method === 'POST')?.body).toMatchObject({ customer_id: 'c1' });
+    expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
+  });
+
+  it('delivers and invoices the order on screen, after weighing what is sold by weight', async () => {
+    const done = orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000871' });
+    const s = await setup('/sales_order/new', { ...ANSWERS, '/api/sales_order/orders/deliver': [200, done] });
+    await s.choose();
+    await s.find('sales-order-product-p17-quantity-plus').trigger('click');
+    await flush();
+    await s.find('sales-order-deliver').trigger('click');
+    await flush();
+    const modal = s.wrapper.findComponent(DeliverModal);
+    expect(modal.props('open')).toBe(true);
+    modal.props('draft').setKilos('p17', '5,2');
+    modal.vm.$emit('confirm', { payment: 'cash', days: 30 });
+    await flush();
+    expect(s.sent().find((call) => call.path === '/api/sales_order/orders/deliver')?.body).toMatchObject({
+      customer_id: 'c1',
+      weights: [{ product_id: 'p17', kilos: '5.2' }],
+      payment: 'cash',
+    });
+    expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
+  });
+
+  it('opens a pending order to change it', async () => {
+    const s = await setup('/sales_order/new?change=o142', { ...ANSWERS, '/api/sales_order/orders/detail': [200, orderOut()] });
+    await flush();
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Cambiar P-2026-0142');
+    expect(s.find('sales-order-line-p1').exists()).toBe(true);
+  });
+});

@@ -1,7 +1,7 @@
 // The order on screen (SALES_ORDER-F02 to F04, F10, F12): its customer, its lines in the order they were added (one per
 // product), the delivery day and the note, and what it adds up to with `lib/totals`. Nothing is saved here: the page
 // sends `linesIn()` and `weightsIn()` with its operations.
-import { computed, ref } from 'vue';
+import { computed, type Ref, ref } from 'vue';
 
 import { type DraftLine, readKilos, totals } from '../lib/totals';
 import type { CustomerRow, LineIn, OrderOut, ProductRow, WeightIn } from '../operations';
@@ -61,29 +61,31 @@ const lineOf = (item: DraftItem): DraftLine => ({
 /** A percent written with a comma or a point, without its trailing zeros. */
 const plainPercent = (value: string) => String(Number(value));
 
-export function useOrderDraft(today = new Date().toISOString().slice(0, 10)) {
-  const customer = ref<CustomerRow | null>(null);
-  const items = ref<DraftItem[]>([]);
-  const delivery = ref(nextWeekday(today));
-  const note = ref('');
-  const editing = ref<{ id: string; number: string } | null>(null);
-  const figures = computed(() => totals(items.value.map(lineOf)));
+interface DraftState {
+  customer: Ref<CustomerRow | null>;
+  items: Ref<DraftItem[]>;
+  delivery: Ref<string>;
+  note: Ref<string>;
+  editing: Ref<{ id: string; number: string } | null>;
+}
 
+/** What changes the lines of the order on screen. */
+function lineActions({ items }: DraftState) {
   const find = (productId: string) => items.value.find((item) => item.productId === productId);
-  const boxesOf = (productId: string) => find(productId)?.boxes ?? 0;
+  const drop = (productId: string) => (items.value = items.value.filter((item) => item.productId !== productId));
 
   function setBoxes(row: ProductRow, boxes: number): void {
     const kept = find(row.product_id);
-    if (boxes <= 0) items.value = items.value.filter((item) => item.productId !== row.product_id);
+    if (boxes <= 0) drop(row.product_id);
     else if (kept) kept.boxes = boxes;
     else items.value = [...items.value, itemOf(row, boxes)];
   }
 
-  /** Changes the boxes of a line already in the order. */
+  /** Changes the boxes of a line already in the order; none takes it out. */
   function setLineBoxes(productId: string, boxes: number): void {
     const kept = find(productId);
     if (kept && boxes > 0) kept.boxes = boxes;
-    else items.value = items.value.filter((item) => item.productId !== productId);
+    else drop(productId);
   }
 
   /** Sets a line's discount from what was typed (empty is none); `false` when it is no discount. */
@@ -111,40 +113,64 @@ export function useOrderDraft(today = new Date().toISOString().slice(0, 10)) {
     }
   }
 
-  /** A pending order to change, as it was saved. */
-  function load(order: OrderOut, owner: CustomerRow): void {
-    customer.value = owner;
-    editing.value = { id: order.id, number: order.number };
-    delivery.value = order.delivery_date;
-    note.value = order.note;
-    items.value = order.lines.map((line) => ({
-      productId: line.product_id,
-      name: line.name,
-      unit: line.unit,
-      price: line.unit_price,
-      taxRate: line.tax_rate,
-      weighed: line.weighed,
-      boxWeight: line.box_weight,
-      boxes: line.boxes,
-      discount: plainPercent(line.discount),
-      kilos: line.kilos,
-      outOfStock: false,
-    }));
-  }
+  return { boxesOf: (productId: string) => find(productId)?.boxes ?? 0, setBoxes, setLineBoxes, setDiscount, setKilos, repeat };
+}
+
+/** A pending order to change, as it was saved. */
+function loadOrder(state: DraftState, order: OrderOut, owner: CustomerRow): void {
+  state.customer.value = owner;
+  state.editing.value = { id: order.id, number: order.number };
+  state.delivery.value = order.delivery_date;
+  state.note.value = order.note;
+  state.items.value = order.lines.map((line) => ({
+    productId: line.product_id,
+    name: line.name,
+    unit: line.unit,
+    price: line.unit_price,
+    taxRate: line.tax_rate,
+    weighed: line.weighed,
+    boxWeight: line.box_weight,
+    boxes: line.boxes,
+    discount: plainPercent(line.discount),
+    kilos: line.kilos,
+    outOfStock: false,
+  }));
+}
+
+export function useOrderDraft(today = new Date().toISOString().slice(0, 10)) {
+  const state: DraftState = {
+    customer: ref<CustomerRow | null>(null),
+    items: ref<DraftItem[]>([]),
+    delivery: ref(nextWeekday(today)),
+    note: ref(''),
+    editing: ref<{ id: string; number: string } | null>(null),
+  };
+  const { items } = state;
+  const figures = computed(() => totals(items.value.map(lineOf)));
 
   function reset(): void {
-    customer.value = null;
+    state.customer.value = null;
     items.value = [];
-    editing.value = null;
-    note.value = '';
-    delivery.value = nextWeekday(today);
+    state.editing.value = null;
+    state.note.value = '';
+    state.delivery.value = nextWeekday(today);
   }
 
   const linesIn = (): LineIn[] => items.value.map((item) => ({ product_id: item.productId, boxes: item.boxes, discount: item.discount }));
   const weightsIn = (): WeightIn[] =>
     items.value.filter((item) => item.weighed && item.kilos !== null).map((item) => ({ product_id: item.productId, kilos: item.kilos as string }));
 
-  return { customer, items, delivery, note, editing, figures, boxesOf, setBoxes, setLineBoxes, setDiscount, setKilos, repeat, load, reset, linesIn, weightsIn };
+  return {
+    ...state,
+    figures,
+    ...lineActions(state),
+    setDelivery: (day: string) => (state.delivery.value = day),
+    setNote: (text: string) => (state.note.value = text),
+    load: (order: OrderOut, owner: CustomerRow) => loadOrder(state, order, owner),
+    reset,
+    linesIn,
+    weightsIn,
+  };
 }
 
 export type OrderDraft = ReturnType<typeof useOrderDraft>;

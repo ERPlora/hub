@@ -73,15 +73,16 @@ const empty = computed(() => props.draft.items.value.length === 0);
       <template v-else>
         <OrderLines :draft="draft" />
         <DateField
-          v-model="draft.delivery.value"
+          :model-value="draft.delivery.value"
           testid="sales-order-delivery"
           name="delivery_date"
           :label="$t('sales_order.panel.delivery')"
           :min="today"
           required
+          @update:model-value="draft.setDelivery($event)"
         />
         <ion-textarea
-          v-model="draft.note.value"
+          :model-value="draft.note.value"
           data-testid="sales-order-note"
           :label="$t('sales_order.panel.note')"
           label-placement="floating"
@@ -90,6 +91,7 @@ const empty = computed(() => props.draft.items.value.length === 0);
           :auto-grow="true"
           :rows="2"
           :maxlength="2000"
+          @update:model-value="draft.setNote(String($event ?? ''))"
         />
       </template>
     </div>

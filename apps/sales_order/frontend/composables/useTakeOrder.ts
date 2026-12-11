@@ -1,0 +1,94 @@
+// What the new order's screen sends (SALES_ORDER-F05, F06, F10, F12): it saves the order on screen (a new one, or the
+// pending one being changed), delivers and invoices it in one step, and takes a pending order to change it or an order
+// to repeat it. A refusal keeps the order on screen and says why.
+import type { FormModalError } from '@erplora/ui/components';
+import { ApiError, type LiveClient, useCommand, useLiveClient } from '@erplora/ui/sdk';
+import { ref, shallowRef } from 'vue';
+
+import type { CustomerRow, Payment, Terms } from '../operations';
+import type { OrderDraft } from './useOrderDraft';
+
+const said = (failure: unknown) => (failure instanceof Error && failure.message ? failure.message : String(failure));
+
+function refusalOf(error: unknown): FormModalError {
+  return error instanceof ApiError ? { code: error.code, message: error.message, status: error.status } : { code: 'client_error', message: said(error), status: 0 };
+}
+
+/** What takes an existing order to the screen: a pending one to change it, any one to repeat it. */
+function orderLoaders(client: LiveClient, draft: OrderDraft) {
+  async function customerOf(id: string): Promise<CustomerRow | null> {
+    const found = await client.api.call('sales_order.order.customers', { customer_id: id });
+    return found.rows[0] ?? null;
+  }
+
+  /** Takes a pending order to change it. */
+  async function change(id: string): Promise<void> {
+    const order = await client.api.call('sales_order.order.get', { id });
+    const customer = await customerOf(order.customer_id);
+    if (customer) draft.load(order, customer);
+  }
+
+  /** Takes an order's boxes for its customer at today's prices; its number. */
+  async function repeat(id: string): Promise<string | null> {
+    const order = await client.api.call('sales_order.order.get', { id });
+    const customer = await customerOf(order.customer_id);
+    if (!customer) return null;
+    draft.reset();
+    draft.customer.value = customer;
+    const usual = await client.api.call('sales_order.order.usual', { customer_id: customer.id });
+    draft.repeat(order.lines.map((line) => ({ product_id: line.product_id, boxes: line.boxes })), usual.rows);
+    return order.number;
+  }
+
+  return { change, repeat };
+}
+
+export function useTakeOrder(draft: OrderDraft) {
+  const create = useCommand('sales_order.order.create');
+  const update = useCommand('sales_order.order.update');
+  const delivery = useCommand('sales_order.order.deliver');
+  const saving = ref(false);
+  const failure = ref<string | null>(null);
+  const refusal = shallowRef<FormModalError | null>(null);
+  const content = () => ({ lines: draft.linesIn(), delivery_date: draft.delivery.value, note: draft.note.value });
+
+  /** Saves the order on screen; its number, or `null` when it was refused. */
+  async function save(): Promise<string | null> {
+    const customer = draft.customer.value;
+    const editing = draft.editing.value;
+    if (!customer) return null;
+    saving.value = true;
+    failure.value = null;
+    try {
+      const saved = editing ? await update.run({ id: editing.id, ...content() }) : await create.run({ customer_id: customer.id, ...content() });
+      draft.reset();
+      return saved.number;
+    } catch (error) {
+      failure.value = said(error);
+      return null;
+    } finally {
+      saving.value = false;
+    }
+  }
+
+  /** Delivers and invoices the order on screen; its invoice's number, or `null` when it was refused. */
+  async function deliver(choice: { payment: Payment; days: Terms }): Promise<string | null> {
+    const customer = draft.customer.value;
+    const editing = draft.editing.value;
+    if (!customer) return null;
+    refusal.value = null;
+    const order = editing ? { id: editing.id } : { customer_id: customer.id };
+    try {
+      const done = await delivery.run({ ...order, ...content(), weights: draft.weightsIn(), ...choice });
+      draft.reset();
+      return done.invoice_number;
+    } catch (error) {
+      refusal.value = refusalOf(error);
+      return null;
+    }
+  }
+
+  return { saving, failure, refusal, delivering: delivery.pending, save, deliver, ...orderLoaders(useLiveClient(), draft) };
+}
+
+export type TakeOrder = ReturnType<typeof useTakeOrder>;

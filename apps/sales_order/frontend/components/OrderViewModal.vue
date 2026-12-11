@@ -3,6 +3,7 @@
 // invoice and how it is paid; its note; its lines (sold by weight, with their kilos) and what it adds up to. A pending
 // one is delivered and invoiced from here.
 import { formatDateTime, formatMoney, formatQuantity, FormModal, StatusPill } from '@erplora/ui/components';
+import { useLive } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -12,9 +13,13 @@ import { statusTone } from '../lib/status';
 import type { LineOut, OrderOut } from '../operations';
 import OrderBreakdown from './OrderBreakdown.vue';
 
-const props = defineProps<{ order: OrderOut | null }>();
+const props = withDefaults(defineProps<{ order?: OrderOut | null; orderId?: string }>(), { order: null, orderId: '' });
 const open = defineModel<boolean>('open', { default: false });
-defineEmits<{ deliver: [] }>();
+defineEmits<{ deliver: [order: OrderOut] }>();
+
+// Opened by its id, it follows the order live: what is delivered or cancelled elsewhere shows at once.
+const live = props.orderId ? useLive('sales_order.order.get', () => ({ id: props.orderId })) : null;
+const shown = computed(() => props.order ?? live?.data.value ?? null);
 
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
@@ -28,7 +33,7 @@ function payment(order: OrderOut): string {
 }
 
 const meta = computed(() => {
-  const order = props.order;
+  const order = shown.value;
   if (!order) return [];
   const rows: [string, string][] = [
     [t('sales_order.view.customer'), order.customer_name || t('sales_order.deletedCustomer')],
@@ -47,7 +52,7 @@ function weight(line: LineOut): string {
 }
 
 const figures = computed(() => {
-  const order = props.order;
+  const order = shown.value;
   if (!order) return null;
   const rates = order.rates.map((rate) => ({ rate: rate.rate, base: rate.base, tax: rate.tax, estimated: rate.estimated }));
   return { rates, base: order.base_amount, tax: order.tax_amount, total: order.total_amount, estimated: order.estimated, toWeigh: order.to_weigh };
@@ -58,17 +63,17 @@ const figures = computed(() => {
   <FormModal
     v-model:open="open"
     testid="sales-order-view"
-    :title="order?.number ?? ''"
+    :title="shown?.number ?? ''"
     size="lg"
     readonly
   >
     <div
-      v-if="order && figures"
+      v-if="shown && figures"
       class="order-view"
     >
       <StatusPill
-        :label="$t(`sales_order.status.${order.status}`)"
-        :tone="statusTone(order.status)"
+        :label="$t(`sales_order.status.${shown.status}`)"
+        :tone="statusTone(shown.status)"
       />
       <dl
         data-testid="sales-order-view-meta"
@@ -101,7 +106,7 @@ const figures = computed(() => {
         </thead>
         <tbody>
           <tr
-            v-for="line in order.lines"
+            v-for="line in shown.lines"
             :key="line.id"
             data-testid="sales-order-view-line"
           >
@@ -120,12 +125,12 @@ const figures = computed(() => {
       <OrderBreakdown :figures="figures" />
     </div>
     <template
-      v-if="order?.status === 'pending'"
+      v-if="shown?.status === 'pending'"
       #footer
     >
       <ion-button
         data-testid="sales-order-view-deliver"
-        @click="$emit('deliver')"
+        @click="$emit('deliver', shown)"
       >
         {{ $t('sales_order.panel.deliver') }}
       </ion-button>

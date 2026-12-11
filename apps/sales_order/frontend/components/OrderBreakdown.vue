@@ -16,7 +16,15 @@ const money = useBusinessMoney();
 const amount = (cents: number, estimated: boolean) => `${estimated ? '≈ ' : ''}${formatMoney(cents, locale.value, money.value)}`;
 const percent = (rate: string) => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }).format(Number(rate));
 
-const rows = computed(() => {
+interface Row {
+  key: string;
+  label: string;
+  value: string;
+  strong?: boolean;
+  total?: boolean;
+}
+
+const rows = computed((): Row[] => {
   const { rates, base, total, estimated } = props.figures;
   return [
     ...rates.map((rate) => ({ key: `base-${rate.rate}`, label: t('sales_order.breakdown.base', { rate: percent(rate.rate) }), value: amount(rate.base, rate.estimated) })),

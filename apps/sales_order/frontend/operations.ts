@@ -117,6 +117,7 @@ export interface OrderPage {
 
 export interface CustomersIn {
   search?: string;
+  customer_id?: string;
   limit?: number;
   offset?: number;
 }

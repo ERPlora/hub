@@ -71,3 +71,8 @@ def test_whoever_does_not_see_invoices_gets_the_customers_without_what_they_owe(
 
     seller = OperationContext(scope=ctx_for().scope, actor="rep", permissions=frozenset({"sales_order.view", "customer.view"}))
     assert {row.owed for row in run("sales_order.order.customers", {}, seller).rows} == {None}
+
+
+def test_one_customer_is_read_by_their_id_to_change_or_repeat_one_of_their_orders(shop):
+    found = run("sales_order.order.customers", {"customer_id": str(shop.arcos.id)})
+    assert ([row.name for row in found.rows], found.total) == (["Bar Los Arcos"], 1)

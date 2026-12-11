@@ -14,6 +14,7 @@ Search = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)
 
 class CustomersIn(PageIn):
     search: Search | None = Field(None, description="Part of the customer's name, tax ID or company.")
+    customer_id: UUID | None = Field(None, description="Only this customer card.")
 
 
 class CustomerRow(Schema):

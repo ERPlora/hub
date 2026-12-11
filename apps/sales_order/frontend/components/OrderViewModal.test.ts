@@ -22,7 +22,7 @@ describe('OrderViewModal (SALES_ORDER-F09)', () => {
     expect(s.meta()).toEqual(['Cliente: Bar La Plaza', 'Fecha: 10 dic 2026', 'Entrega: 11 dic 2026', 'Comercial: Marta Ferrer']);
     expect(s.line()).toBe('Cerveza rubia caja 24 × 33 cl | 10 | 159,60 €');
     await s.find('sales-order-view-deliver').trigger('click');
-    expect(s.wrapper.emitted('deliver')).toHaveLength(1);
+    expect(s.wrapper.emitted('deliver')).toEqual([[orderOut()]]);
   });
 
   it('says an invoiced order’s invoice and when it falls due, and offers nothing more', async () => {

@@ -13,6 +13,11 @@ export interface CatalogQuery {
   search?: string;
 }
 
+function inputOf(customer: string, query: CatalogQuery, offset: number): CatalogIn {
+  const { category, search } = query;
+  return { customer_id: customer, ...(category ? { category_id: category } : {}), ...(search ? { search } : {}), limit: PAGE, offset };
+}
+
 export function useProducts(customerId: Ref<string | null>) {
   const client = useLiveClient();
   const usual = shallowRef<UsualOut | null>(null);
@@ -21,55 +26,40 @@ export function useProducts(customerId: Ref<string | null>) {
   const error = shallowRef<ApiError | null>(null);
   const query = ref<CatalogQuery>({});
 
-  function catalogInput(customer: string, offset: number): CatalogIn {
-    const { category, search } = query.value;
-    return { customer_id: customer, ...(category ? { category_id: category } : {}), ...(search ? { search } : {}), limit: PAGE, offset };
-  }
-
+  /** What `reading` answers, or `null` once it failed and said why. */
   async function read<T>(reading: () => Promise<T>): Promise<T | null> {
-    try {
-      return await reading();
-    } catch (failure) {
+    return reading().catch((failure: unknown) => {
       error.value = failure instanceof ApiError ? failure : new ApiError(0, 'client_error', String(failure));
       status.value = 'error';
       return null;
-    }
+    });
   }
+  const page = (customer: string, offset: number) => read(() => client.api.call('sales_order.order.catalog', inputOf(customer, query.value, offset)));
 
   async function load(): Promise<void> {
     const customer = customerId.value;
     usual.value = null;
     catalog.value = null;
-    if (!customer) {
-      status.value = 'idle';
-      return;
-    }
-    status.value = 'loading';
+    status.value = customer ? 'loading' : 'idle';
     error.value = null;
+    if (!customer) return;
     const found = await read(() => client.api.call('sales_order.order.usual', { customer_id: customer }));
-    const page = found && (await read(() => client.api.call('sales_order.order.catalog', catalogInput(customer, 0))));
-    if (customer !== customerId.value || !found || !page) return;
+    const first = found && (await page(customer, 0));
+    if (customer !== customerId.value || !found || !first) return;
     usual.value = found;
-    catalog.value = page;
+    catalog.value = first;
     status.value = 'ready';
   }
 
-  /** The catalog of a category or a search, from its first page. */
-  async function find(next: CatalogQuery): Promise<void> {
-    const customer = customerId.value;
-    query.value = next;
-    if (!customer) return;
-    const page = await read(() => client.api.call('sales_order.order.catalog', catalogInput(customer, 0)));
-    if (page && customer === customerId.value) catalog.value = page;
-  }
-
-  /** The next page of the catalog, after the rows shown. */
-  async function more(): Promise<void> {
+  /** The catalog of a category or a search, from its first page; with `more`, the next page after the rows shown. */
+  async function find(next: CatalogQuery, more = false): Promise<void> {
     const customer = customerId.value;
     const shown = catalog.value;
-    if (!customer || !shown) return;
-    const page = await read(() => client.api.call('sales_order.order.catalog', catalogInput(customer, shown.rows.length)));
-    if (page && customer === customerId.value) catalog.value = { ...page, rows: [...shown.rows, ...page.rows] };
+    if (!more) query.value = next;
+    if (!customer || (more && !shown)) return;
+    const found = await page(customer, more && shown ? shown.rows.length : 0);
+    if (!found || customer !== customerId.value) return;
+    catalog.value = more && shown ? { ...found, rows: [...shown.rows, ...found.rows] } : found;
   }
 
   watch(customerId, () => void load(), { immediate: true });
@@ -77,7 +67,7 @@ export function useProducts(customerId: Ref<string | null>) {
   const priceList = computed(() => usual.value?.price_list ?? catalog.value?.price_list ?? null);
   const hasMore = computed(() => !!catalog.value && catalog.value.rows.length < catalog.value.total);
 
-  return { usual, catalog, status, error, query, priceList, hasMore, find, more, retry: load };
+  return { usual, catalog, status, error, query, priceList, hasMore, find, more: () => find(query.value, true), retry: load };
 }
 
 export type Products = ReturnType<typeof useProducts>;

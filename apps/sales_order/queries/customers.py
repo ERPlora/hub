@@ -78,6 +78,9 @@ def _rows(ctx: OperationContext, cards: list) -> list[dict]:
 )
 def customers(ctx: OperationContext, params: CustomersIn) -> dict:
     asked = {"search": params.search, "sort": "name", "limit": params.limit, "offset": params.offset}
+    if params.customer_id:
+        cards = [card for card in [_card(ctx, params.customer_id)] if card is not None]
+        return {"rows": _rows(ctx, cards), "total": len(cards), "limit": params.limit, "offset": 0, "recent": []}
     page = call(ctx, "customer.customer.list", {key: value for key, value in asked.items() if value is not None})
     recent = [card for card in (_card(ctx, pk) for pk in _recent_ids()) if card is not None]
     return {
