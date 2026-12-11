@@ -15,7 +15,6 @@ from live.outbox import record_event
 from apps.cash_register import events
 from apps.cash_register.models import (
     Movement,
-    Register,
     Session,
     SessionCounter,
     Settings,
@@ -24,7 +23,7 @@ from apps.cash_register.models import (
 from apps.cash_register.queries.auto_close import last_cut_off
 from apps.cash_register.queries.lines import sale_lines, stored_line
 from apps.cash_register.queries.people import actor
-from apps.cash_register.queries.registers import find_register
+from apps.cash_register.queries.registers import register_to_open
 from apps.cash_register.queries.sessions import require_count, session_row, session_to_close
 from apps.cash_register.queries.settings import current_settings
 from apps.cash_register.schemas.fields import EmptyIn
@@ -134,14 +133,6 @@ def _close_due(
     ]
 
 
-def _register_to_open(data: SessionOpenIn) -> Register | None:
-    """The drawer named (active), or the only active one when none is named and there is just one."""
-    if data.register_id is not None or data.register_name is not None:
-        return find_register(data.register_id, data.register_name, active=True)
-    active = list(Register.objects.filter(is_active=True)[:2])
-    return active[0] if len(active) == 1 else None
-
-
 def _already_open() -> Conflict:
     return Conflict(
         str(SESSION_ALREADY_OPEN), code="cash_register.session_already_open"
@@ -170,6 +161,7 @@ def _already_open() -> Conflict:
         "has several drawers, the drawer by its name. One session open at a time; the system numbers it "
         "(S-AAMMDD-NNNN). A session forgotten past the daily cut-off is closed by itself first.",
         "risk": "high",
+        "check": "cash_register.session.drawer",
     },
 )
 def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
@@ -183,7 +175,7 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
             code="cash_register.opening_balance_required",
             fields={"opening_balance": str(OPENING_BALANCE_REQUIRED)},
         )
-    register = _register_to_open(data)
+    register = register_to_open(data.register_id, data.register_name)
     day = timezone.localdate(now, business_zone())
     sequence = _number(day)
     try:
@@ -240,6 +232,7 @@ def open_session(ctx: OperationContext, data: SessionOpenIn) -> dict:
         "the person its summary, call this tool naming the session by the number it gave: do not stop at the summary "
         "nor wait for a yes in the chat, its card is where the person confirms.",
         "risk": "high",
+        "check": "cash_register.session.find",
         # Its card shows what closing gives, not only the session and the count it sends; a blind count's expected
         # stays hidden from whoever may not see it (BASE-F98).
         "preview": {

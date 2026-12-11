@@ -132,10 +132,18 @@ def test_the_daily_auto_close_is_a_scheduled_task_of_the_app():
     ]
 
 
+#: What finds a session or a drawer by the words a person said, as the write that takes it finds it, for the assistant's
+#: card and its check (hub#3364): no tool of the assistant.
+INTERNAL_READS = {"cash_register.session.find", "cash_register.session.drawer", "cash_register.register.find"}
+
+
 def test_every_operation_is_described_for_the_assistant():
-    from live.operations import registry
+    from live.operations import INTERNAL, registry
 
     ops = {n: op for n, op in registry.items() if n.startswith("cash_register.")}
+    assert {name for name, op in ops.items() if op.ai is INTERNAL} == INTERNAL_READS
+    assert all(ops[name].kind == "query" for name in INTERNAL_READS)
+    ops = {name: op for name, op in ops.items() if name not in INTERNAL_READS}
     assert ops
     for name, op in ops.items():
         assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), (
@@ -153,7 +161,7 @@ def test_opening_closing_moving_and_counting_cash_are_high_risk():
     high = {
         name
         for name, op in registry.items()
-        if name.startswith("cash_register.") and op.ai.get("risk") == "high"
+        if name.startswith("cash_register.") and (op.ai or {}).get("risk") == "high"
     }
     assert high == {
         "cash_register.session.open",
