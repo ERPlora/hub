@@ -52,8 +52,9 @@ def test_the_table_said_is_shown_as_regenerating_finds_it(two_tables_4, language
         ({"table": "4"}, "table.table_ambiguous"),
         ({"table": "9"}, "table.table_not_found"),
         ({"table": "4", "zone": "Bar"}, "table.zone_not_found"),
+        ({"id": "019b0000-0000-7000-8000-000000000000"}, "table.table_not_found"),
     ],
-    ids=["several", "no-table", "no-zone"],
+    ids=["several", "no-table", "no-zone", "no-id"],
 )
 def test_words_several_tables_fit_or_none_draw_no_card_and_the_model_hears_it(two_tables_4, arguments, code):
     plan = turn_as(person(), call(REGENERATE, arguments))
@@ -88,6 +89,12 @@ def test_the_yes_regenerates_the_table_its_card_showed(two_tables_4):
     done = yes_to_its_card(person(), REGENERATE, {"table": "4", "zone": "Terr"})
     assert [row["outcome"] for row in done["executed"]] == ["ok"]
     assert regenerated() == {two_tables_4["t4"].pk}
+
+
+def test_the_yes_regenerates_the_table_of_the_id_given_alone(two_tables_4):
+    done = yes_to_its_card(person(), REGENERATE, {"id": str(two_tables_4["t7"].pk)})
+    assert [row["outcome"] for row in done["executed"]] == ["ok"]
+    assert regenerated() == {two_tables_4["t7"].pk}
 
 
 def test_the_yes_regenerates_nothing_when_another_table_fits_the_words_better_before_it(two_tables_4):

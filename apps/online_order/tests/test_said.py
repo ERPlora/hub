@@ -12,6 +12,7 @@ pytestmark = HUB_DB
 FIND = "online_order.qr_code.table"
 #: What regenerating a table's QR asks of whoever does it: regenerating the codes, and seeing the tables it reads.
 REGENERATES = {"online_order.change_qr_code", "table.view_table"}
+UNKNOWN_ID = "019b0000-0000-7000-8000-000000000000"
 
 
 def test_a_table_said_by_its_number_and_zone_is_found_with_its_number_and_zone(two_tables_4):
@@ -22,6 +23,13 @@ def test_a_table_said_by_its_number_and_zone_is_found_with_its_number_and_zone(t
 
 def test_beside_its_id_the_table_is_the_id_s_whatever_the_words_say(two_tables_4):
     assert run(FIND, {"id": str(two_tables_4["d4"].pk), "table": "7", "zone": "Terr"}).id == two_tables_4["d4"].pk
+
+
+def test_a_table_given_only_by_its_id_is_found_and_an_id_no_table_has_is_not(two_tables_4):
+    assert run(FIND, {"id": str(two_tables_4["d4"].pk)}).label == "4 (Dining room)"
+    with pytest.raises(NotFound) as unknown:
+        run(FIND, {"id": UNKNOWN_ID})
+    assert unknown.value.code == "table.table_not_found"
 
 
 def test_a_number_several_tables_have_asks_which_one(two_tables_4):
