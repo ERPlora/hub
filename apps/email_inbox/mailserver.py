@@ -1,5 +1,6 @@
-"""How the Hub talks to an account's own mail servers: IMAP to read, SMTP to send, and the try of both before an
-account is connected or corrected.
+"""How the Hub talks to an account's own mail servers: IMAP to read, SMTP to send, the try of both before an account is
+connected or corrected, and whether a server answers as one at all (a domain's usual names, while its settings are
+looked for).
 
 Every connection verifies the server's certificate (``ssl.create_default_context()``), and nothing here runs inside a
 transaction: whoever calls it does so before the first statement of its operation, or after the COMMIT. A business
@@ -272,6 +273,36 @@ def smtp_errors() -> Iterator[None]:
         raise Refused(str(error)) from error
     except OSError as error:
         raise Unreachable(_reason(error)) from error
+
+
+def imap_answers(endpoint: Endpoint, *, timeout: float) -> bool:
+    """Whether ``endpoint`` greets as an IMAP server over TLS, its certificate checked by its name; nobody logs in."""
+    try:
+        with _imap_errors():
+            client = _CheckedIMAPClient(endpoint, timeout)
+            try:
+                if endpoint.security == Security.STARTTLS:
+                    client.starttls(ssl.create_default_context())
+            finally:
+                with suppress(OSError):
+                    client.shutdown()
+    except MailServerError:
+        return False
+    return True
+
+
+def smtp_answers(endpoint: Endpoint, *, timeout: float) -> bool:
+    """Whether ``endpoint`` greets as an SMTP server over TLS, its certificate checked by its name; nobody logs in."""
+    backend = smtp_backend(endpoint, "", timeout=timeout)
+    try:
+        with smtp_errors():
+            try:
+                backend.open()
+            finally:
+                backend.close()
+    except MailServerError:
+        return False
+    return True
 
 
 def probe(incoming: Endpoint, outgoing: Endpoint, password: str) -> None:
