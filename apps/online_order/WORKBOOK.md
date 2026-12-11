@@ -23,8 +23,9 @@ cliente ve en su móvil cómo queda. Se paga en el TPV o, con Redsys, la mesa pa
 - **El cliente pide sin cuenta ni app instalada**: abre la página de su mesa con la cámara del móvil, ve la carta
   (fotos, descripción, alérgenos, suplementos y menús) y manda su pedido.
 - **Si la mesa ya tiene la cuenta abierta**, el pedido entra en ella y va a cocina. Si no, el primer pedido espera a
-  que un empleado lo acepte o lo rechace desde el centro de avisos, salvo que el negocio encienda «Aceptar los pedidos
-  automáticamente»: entonces todo pedido entra solo y abre la cuenta de la mesa si no la hay.
+  que un empleado lo acepte o lo rechace en **Pedidos**, salvo que el negocio encienda «Aceptar los pedidos
+  automáticamente»: entonces todo pedido entra solo y abre la cuenta de la mesa si no la hay. El centro de avisos no lo
+  cuenta: cuenta solo los encargos para recoger y a domicilio.
 - **La mesa del pedido que espera sale «Ocupada»** en el plano de sala y en «Elegir mesa» del TPV en cuanto llega,
   sin recargar, también si estaba Reservada, y sin abrir ninguna cuenta ni tocar su reserva. Rechazado el pedido, la
   mesa vuelve a como estaba.
@@ -130,8 +131,8 @@ más antiguo al más nuevo. Desde aquí aceptas cada uno, y entra en la cuenta d
 y va a cocina, o lo rechazas.
 
 #### Detalle
-Menú **Pedidos online → Pedidos**, o el aviso «2 pedidos por aceptar» del centro de avisos, que lleva aquí
-mientras quede alguno. Lista: Dónde («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger · 13:30» en
+Menú **Pedidos online → Pedidos**, o el aviso «2 pedidos por aceptar» del centro de avisos, que cuenta los encargos
+para recoger y a domicilio (no los pedidos de las mesas) y lleva aquí mientras quede alguno. Lista: Dónde («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger · 13:30» en
 un encargo para recoger y «A domicilio · 21:30» en uno a domicilio: la hora sola, porque es para el día en que se
 envió, el de «Llegó»), Cliente (el nombre y el teléfono de
 quien encarga, o «Cliente borrado» si su ficha ya no existe, y en uno a domicilio también su dirección y su código
@@ -330,9 +331,9 @@ Pasos:
 1. Si la mesa ya tiene la cuenta abierta, el pedido entra en ella sin esperar y se manda a cocina con todo lo que la
    cuenta tenía sin mandar, también lo que el camarero había apuntado en el TPV.
 2. Si no la tiene, el pedido espera. Mientras espera, su mesa sale «Ocupada» en el plano de sala y en «Elegir mesa» del
-   TPV, al momento y sin recargar, también si estaba Reservada; no se abre ninguna cuenta ni se toca la reserva. El
-   centro de avisos dice «1 pedido por aceptar» y lleva a **Pedidos**, con cada
-   pedido pendiente: la mesa, lo que pide, su total y cuándo llegó. Con «Aceptar los pedidos automáticamente» encendido
+   TPV, al momento y sin recargar, también si estaba Reservada; no se abre ninguna cuenta ni se toca la reserva. Espera
+   en **Pedidos**, con cada pedido pendiente: la mesa, lo que pide, su total y cuándo llegó. El centro de avisos no lo
+   cuenta (su aviso «1 pedido por aceptar» es de los encargos). Con «Aceptar los pedidos automáticamente» encendido
    no espera: abre la cuenta de la mesa él solo, como al aceptarlo, sin camarero.
 3. Pulsa **Aceptar**: se abre la cuenta de la mesa, como al sentar a alguien en Mesas, entran las líneas con los
    precios de Ventas y se mandan a cocina; el pedido sale de la lista.
@@ -438,7 +439,8 @@ Actor: empleado, responsable, administrador o propietario; el asistente, con la 
 Pantalla: Pedidos
 Pasos:
 1. El encargo espera en **Pedidos** con «Para recoger · 13:30», el nombre y el teléfono del cliente, lo que pide y
-   su total; el centro de avisos lo cuenta con los de las mesas. Siempre espera: «Aceptar los pedidos automáticamente»
+   su total; el centro de avisos lo cuenta con los demás encargos («1 pedido por aceptar», que lleva a **Pedidos**), no
+   con los pedidos de las mesas. Siempre espera: «Aceptar los pedidos automáticamente»
    es de las mesas.
 2. Pulsa **Aceptar**: se abre una cuenta de Ventas para llevar titulada con el nombre del cliente y la hora de recogida
    («Ana García · 13:30»), con el origen «Pedido online» y el cliente de la ficha; entran las líneas con los precios de
@@ -561,7 +563,7 @@ Pasos:
 1. El encargo espera en **Pedidos** con «A domicilio · 21:30», el nombre y el teléfono del cliente con su
    dirección («Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001»), lo que pide, que acaba en el envío
    («Envío 2,50 €»; «Envío gratis» si su zona no lo cobra), y su total con el envío; el centro de avisos lo cuenta con
-   los demás. Siempre espera, como el de recoger.
+   los demás encargos. Siempre espera, como el de recoger.
 2. Pulsa **Aceptar**: se abre una cuenta de Ventas titulada como la de un encargo para recoger («Ana García · 21:30»),
    con el origen «Pedido online» y el cliente de la ficha. Entran las líneas con los precios de Ventas y la línea
    **Envío**, con el envío que vio el cliente, al impuesto «Restauración — reparto a domicilio» de Impuestos y con la
@@ -651,7 +653,7 @@ zona.
 | Los grupos de suplementos de un plato de esa carta, con sus opciones; sin código y con los encargos para recoger y los de a domicilio apagados, nada (409 `online_order.pickup_off`) | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F03, F09, F12, F14 | `online_order.public.options` |
 | Los pedidos que ha enviado un móvil desde la mesa de un código, o sin código los encargos para recoger y a domicilio, por sus ids y del más nuevo al más antiguo, cada uno con lo que pide, su total (con el envío), cuándo llegó, su hora de recogida o de entrega y su estado (pendiente, aceptado o rechazado), sin el nombre, el teléfono ni la dirección de nadie; los de otra mesa no salen | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F06, F11, F16 | `online_order.public.orders` |
 | Los pedidos que esperan, del más antiguo al más nuevo, cada uno con su mesa (o, si es un encargo, el nombre y el teléfono del cliente y la hora de recogida o de entrega; a domicilio, también la dirección, el código postal y el envío), sus líneas, su total (con el envío) y cuándo llegó, en páginas (hasta 100) | ver los pedidos de las mesas | F05, F10, F14, F15 | `online_order.order.list` |
-| Cuántos pedidos esperan (el aviso del centro de avisos) | ver los pedidos de las mesas | F05 | `online_order.order.count_pending` |
+| Cuántos encargos para recoger y a domicilio esperan, sin los pedidos de las mesas (el aviso del centro de avisos) | ver los pedidos de las mesas | F10, F15 | `online_order.order.count_pending` |
 | Las mesas con un pedido desde su QR que espera, cada una una vez: Mesas las pinta «Ocupadas» | ver los pedidos de las mesas (Mesas la lee como el negocio) | F05 | `online_order.order.waiting_tables` |
 | Un pedido por su id, esté como esté, con su mesa como la nombra el plano de sala («Mesa borrada» si ya no existe) | ver los pedidos de las mesas | F05 | `online_order.order.get` |
 | La mesa dicha al regenerar su QR, tal como la encuentra la regeneración: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; unas palabras que valen para varias mesas o para ninguna no sacan tarjeta | regenerar los QR de las mesas (+ ver mesas) | F01 | `online_order.qr_code.table` |
@@ -906,7 +908,7 @@ más.
 - **Pedidos** lee la lista entera en ventanas de 100, como la de los QR, y se actualiza con los avisos del
   pedido y con los de Mesas (el número o la zona de una mesa). Una mesa borrada sale como «Mesa borrada», para poder
   rechazar su pedido. El aviso del centro de avisos (`BellCounter` de `apps.py`) es `online_order.order.count_pending`,
-  para quien puede ver los pedidos.
+  para quien puede ver los pedidos, y cuenta solo los encargos: el pedido de una mesa lo enseña su mesa en el TPV.
 - La pestaña se llama **Pedidos** y no «Pedidos por aceptar», y las palabras de la lista no dicen «pedido» ni «order»:
   el menú de una app y lo que dicen sus herramientas la nombran para el asistente, y «aceptar» o «pedido» traían estas
   herramientas antes que las de Citas («acepta lo que pidió Lola»), Ventas («¿aceptamos el cheque gourmet?», «cuentas
@@ -931,10 +933,9 @@ más.
 - La carta solo para mirar, con un QR para todo el local, es la de la Página web del negocio.
 - **Pendiente (hub#3501), cuando cambie «Elegir mesa» de Ventas**: la mesa con un pedido que espera parpadea en
   «Elegir mesa», y el botón de mesa de la barra de la cuenta en Vender lleva la misma señal, hasta que alguien la toca;
-  al tocarla se ve el pedido y se acepta o se rechaza ahí mismo; el pedido de una mesa deja de contar en el centro de
-  avisos; y con la cuenta de la mesa abierta, su página enseña la cuenta entera (lo de cada móvil y lo que añade el
-  camarero, con su total) y se pone al día sola. Hoy la mesa sale «Ocupada» al momento, el pedido se decide en
-  **Pedidos** desde el centro de avisos y cada móvil ve solo sus pedidos.
+  al tocarla se ve el pedido y se acepta o se rechaza ahí mismo; y con la cuenta de la mesa abierta, su página enseña
+  la cuenta entera (lo de cada móvil y lo que añade el camarero, con su total) y se pone al día sola. Hoy la mesa sale
+  «Ocupada» al momento, el pedido se decide en **Pedidos** y cada móvil ve solo sus pedidos.
 
 ## Decisiones de mercado (2026-11-25)
 

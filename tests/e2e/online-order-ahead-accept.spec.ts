@@ -1,14 +1,16 @@
 // Accepting an order ahead end to end in a browser. A customer without a session orders from the business's order-ahead
 // address on their phone: for pickup, through the page; for delivery, to a postal code of the run's own delivery zone,
-// through the page's public door. In Orders the staff accepts it without being asked, and a check of Sales of its own
-// opens titled with the customer's name and the time, as an online order and with the customer on it; its round reaches
-// the kitchen as what it is ordered for, and the till shows the check with its origin and its customer at each size.
+// through the page's public door. The bell counts the pickup one and leads to Orders, where the staff accepts it
+// without being asked, and a check of Sales of its own opens titled with the customer's name and the time, as an online
+// order and with the customer on it; its round reaches the kitchen as what it is ordered for, and the till shows the
+// check with its origin and its customer at each size.
 // The pickup one's phone sees it accepted by itself; the delivery one's check ends in the delivery line, with where it
 // goes and the phone in its note. The business is open all day today for the run (a special day of Schedules), undone
 // after it; the run's checks are voided, and its orders, cards, dish, table zone and delivery zone removed.
 // flow: ONLINE_ORDER-F10, ONLINE_ORDER-F11, ONLINE_ORDER-F15
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { expectTheServersWords, featureNotice, noticeButton, serverCounter } from './action-center';
 import { capture } from './captures';
 import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
@@ -108,6 +110,16 @@ test('ONLINE_ORDER-F10, F11: a pickup order accepted opens its takeaway check wi
   await phone.goto(`${A}/p/a/order`);
   await sendPickup(phone, await addDishAndOpenTheOrder(phone, run.productId), PICKUP_NAME, later);
   const sent = await sentAs(phone, 'pending');
+
+  // The bell counts it, in the server's words, and leads to Orders.
+  await page.goto(`${A}/`);
+  const counter = await serverCounter(started.owner, 'online_order.to_accept');
+  expect([counter?.count, counter?.title]).toEqual([1, '1 order to accept']);
+  expect(counter?.body).toBe('An order for pickup or delivery is waiting: accept it or reject it.');
+  const featured = await featureNotice(page, '1 order to accept');
+  await expectTheServersWords(featured, counter!);
+  await noticeButton(featured, 'See the orders').click();
+  await expect(page).toHaveURL(/\/online_order\/orders$/);
 
   // Orders offers Accept on the pickup order too.
   const { orderId, row } = await waitingRow(page, PICKUP_NAME, PICKUP_NAME);
