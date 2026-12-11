@@ -7,7 +7,7 @@ dishes out among **stations** (grill, bar, desserts…), lets each station mark 
 pass **serve** them, and keeps a **history** of what was done.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:08ba37d9f262 -->
+<!-- from WORKBOOK.md sha256:929cace3fd11 -->
 
 - The kitchen or floor **employee** (cook, waiter): marks dishes ready, recalls them, serves, marks a
   round rush and sends rounds from the till. Only changes states.
@@ -25,11 +25,12 @@ screens name it, never by its identifier: the ticket as the board titles its car
 its short number ("Ticket: Table 4 · #0012"), the dishes one by one by their name ("Dishes: Hamburguesa, Tortilla"), the station by its name ("Station: Plancha"), the product and the
 category by their name, the till's check by its title ("Check: Terraza 2") and each line of the round by its dish; the
 ticket type and its priority, in their words ("Takeaway", "Rush"). What whoever asks may not see, or what no longer
-exists, does not show. A ticket or a station said in words is looked up as the action will look it up, and the card
-shows the one it finds, in full ("Ticket: Barra a mano · #0023" when "Barra" was said; "Station: Barra y cafés" when
-"barra" was said). If what was said fits several or none, no card comes up: the assistant hears which ones fit, or
-that it does not exist, and asks which one. The "yes" counts only for the one the card showed: if, before confirming,
-another fits better what was said, nothing is touched and the new card comes up.
+exists, does not show. A ticket, a station, a product or a category said in words (also the product of each dish of a
+ticket made by hand) is looked up as the action will look it up, and the card shows what it finds, in full ("Ticket:
+Barra a mano · #0023" when "Barra" was said; "Station: Barra y cafés" when "barra" was said; "Product: Café con leche"
+when "leche" was said). If what was said fits several or none, no card comes up: the assistant hears which ones fit,
+or that it does not exist, and asks which one. The "yes" counts only for what the card showed: if, before confirming,
+another one fits better what was said, nothing is touched and the new card comes up.
 
 ## Adopted reference
 <!-- from WORKBOOK.md sha256:8cf070913be7 -->
@@ -351,7 +352,7 @@ them to another station first.", inside the dialog.
 Involved: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10
 
 ### KITCHEN-F04 Send products and categories to a station (and remove them)
-<!-- from WORKBOOK.md sha256:45f875049c32 -->
+<!-- from WORKBOOK.md sha256:cc85b5fca296 -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
@@ -370,7 +371,8 @@ ticket is "Dine in", never "Takeaway".
 If it fails: routing to an inactive station is rejected ("That station is switched off: switch it on or
 choose another one."); a product, a category or a station that does not exist, too. If someone deletes it
 at that same moment, the routing is rejected all the same or saved before the deletion: it never gives an
-error.
+error. Asked of the assistant, a product, a category or a station said in words that fits several or none brings
+up no card: the assistant asks which one.
 Involved: KITCHEN-F01, KITCHEN-F05, KITCHEN-F08, INVENTORY-F04, INVENTORY-F06, INVENTORY-F07, INVENTORY-F27
 
 ### KITCHEN-F05 Receive the round the till sends
@@ -744,7 +746,7 @@ If it fails: a Served or Cancelled ticket is not cancelled. One that never came 
 Involved: KITCHEN-F21, KITCHEN-F25, KITCHEN-F28, KITCHEN-F29, PRINTING-F10
 
 ### KITCHEN-F23 Create a ticket by hand
-<!-- from WORKBOOK.md sha256:348802b60a9e -->
+<!-- from WORKBOOK.md sha256:d861e4153d02 -->
 Status: done
 Actor: employee, manager
 Screen: Tickets
@@ -755,8 +757,9 @@ Steps:
    another page, the list goes back to the first) and on the display.
 In: the type, the destination, the notes and the dishes. Through the assistant, each dish goes by a product of the
 catalogue, by its name or by what is cooked, and its card says on its line the destination and the dishes, each by
-what was said, its note and how many ("Create in Kitchen: Staff · Dishes: Espresso · 2, Latte · 1"); the type and
-the notes come after.
+the product it finds (as the ticket will look it up) or by what is cooked, its note and how many ("Create in Kitchen:
+Staff · Dishes: Double espresso · 2, Latte · 1" when "espresso" was said); the type and the notes come after. If the
+product of a dish said in words fits several or none, no card comes up and the assistant asks which one.
 Out: a ticket To prepare, round 1, without a check, with the name of whoever creates it (announces: ticket
 created; History "Created"); its dishes go to their station like those of a round.
 If it fails: inside the panel, and what was typed stays. A ticket without dishes is rejected ("Add at least

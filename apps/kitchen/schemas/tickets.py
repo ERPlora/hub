@@ -12,6 +12,7 @@ from pydantic import field_validator, model_validator
 
 from apps.kitchen.schemas.fields import (
     A_DISH,
+    A_DISH_PRODUCT_SAID,
     A_PRODUCT,
     ADD_A_DISH,
     DISHES,
@@ -201,7 +202,7 @@ class NoticesOut(Schema):
 class ManualItemIn(In):
     product_id: UUID | None = Field(None, description="A product of the catalogue.", json_schema_extra=A_PRODUCT)
     product: Said | None = Field(
-        None, description="A product of the catalogue by its name.", json_schema_extra={"name_of": "product_id"}
+        None, description="A product of the catalogue by its name.", json_schema_extra=A_DISH_PRODUCT_SAID
     )
     name: _text(200) = Field(
         "", description="What to cook, when it is not a product of the catalogue.", json_schema_extra=IN_OWN_WORDS

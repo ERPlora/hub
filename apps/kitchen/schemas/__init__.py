@@ -17,6 +17,7 @@ from . import (
     history as history,
     rounds as rounds,
     routing as routing,
+    said as said,
     settings as settings,
     stations as stations,
     tickets as tickets,
