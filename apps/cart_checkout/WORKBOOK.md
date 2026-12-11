@@ -538,8 +538,8 @@ sin vínculo con Inventario, y el cliente es un email y un nombre sin vínculo c
   escritura no lo mira si llega uno de ellos. Las ocho escrituras que toman un carrito o un pedido declaran `check`
   con esa lectura: unas palabras que encajan con varios o con ninguno vuelven al modelo y la huella de la tarjeta
   lleva el id encontrado. Cada lectura pide lo que piden sus escrituras, nunca «ver carritos»: la del carrito,
-  gestionar carritos o cobrar (dentro de la propia lectura, entre las abiertas de
-  `tests/test_guardrails_permissions.py`), y la del pedido, cobrar. Devuelven solo con qué se nombra lo encontrado
+  gestionar carritos o cobrar (con `require_any` de `base/permissions.py`, dentro de la propia lectura, entre las
+  abiertas de `tests/test_guardrails_permissions.py`), y la del pedido, cobrar. Devuelven solo con qué se nombra lo encontrado
   (`schemas/said.py`). El carrito y el cliente no se cruzan con Clientes: aquí el cliente es el email y el nombre
   que guarda el carrito.
 - Topes: una línea lleva como mucho 1 000 000 unidades (422 en el esquema) y ni su total ni el del

@@ -4,12 +4,12 @@ fit several carts, or none, draw no card and the model asks which one. No tool a
 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
-from live.permissions import refusal
 
 from apps.cart_checkout.queries.reads import find_cart, find_order
 from apps.cart_checkout.schemas.carts import CartRefIn
 from apps.cart_checkout.schemas.orders import OrderRefIn
 from apps.cart_checkout.schemas.said import FoundCartOut, FoundOrderOut
+from base.permissions import require_any
 
 #: The writes that take a cart change carts or start an order from one: the read asks either, as they do.
 CART_WRITES = ("cart_checkout.manage_cart", "cart_checkout.checkout")
@@ -25,8 +25,7 @@ CART_WRITES = ("cart_checkout.manage_cart", "cart_checkout.checkout")
 )
 def find_said_cart(ctx: OperationContext, data: CartRefIn) -> dict:
     """The cart a write takes: by its id, its session code or its customer, as the write finds it."""
-    if not any(ctx.has(permission) for permission in CART_WRITES):
-        raise refusal(CART_WRITES[0])
+    require_any(ctx, CART_WRITES)
     cart = find_cart(data.cart_id, data.session_token, data.customer)
     return {"id": cart.pk, "session_token": cart.session_token, "customer": cart.customer_name or cart.customer_email}
 
