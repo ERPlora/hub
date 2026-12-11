@@ -85,7 +85,6 @@
   "online_booking.booking.confirm": ["number", "customer"],
   "online_booking.booking.delete": ["number", "customer"],
   "online_booking.booking.no_show": ["number", "customer"],
-  "online_order.qr_code.regenerate": ["table", "zone"],
   "payment.payment.approve": ["reference"],
   "payment.payment.cancel": ["reference"],
   "payment.payment.create": ["method"],
