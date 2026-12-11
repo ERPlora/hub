@@ -12,16 +12,12 @@ import { cleanInventory, createProduct, presentedDialog, type Product } from './
 import { login } from './login';
 import { shown } from './page-on-view';
 import { cleanSales, newestSaleOf, openTillCart, stamp, tillReady } from './sale-helpers';
+import { THREE_SIZES } from './screen';
 import { A } from './stack';
 import { askedQuestion, discardChanges, noQuestion } from './unsaved-back-helpers';
 
 const KEY = 'FIX-HUB-3519-SPLIT-KEPT';
 const RUN = stamp();
-const SIZES = [
-  { label: '1440x900', width: 1440, height: 900 },
-  { label: '820x1180', width: 820, height: 1180 },
-  { label: '375x667', width: 375, height: 667 },
-] as const;
 const NOT_SAVED = /The payments taken are not saved and the check stays unpaid\.|Los cobros tomados no se guardan y la cuenta sigue sin cobrar\./;
 
 let product: Product;
@@ -65,12 +61,13 @@ async function splitAndCover(page: Page): Promise<Locator> {
   return sheet;
 }
 
-for (const size of SIZES) {
-  test(`SALE-F03 at ${size.label}: a tap outside with payments taken asks first; «Keep editing» keeps them, «Discard changes» charges nothing`, async ({
+for (const size of THREE_SIZES) {
+  const label = `${size.width}x${size.height}`;
+  test(`SALE-F03 at ${label}: a tap outside with payments taken asks first; «Keep editing» keeps them, «Discard changes» charges nothing`, async ({
     page,
     context,
   }) => {
-    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.setViewportSize(size);
     await login(page, A, '/sale/pos');
     await tillReady(page);
     await shown(page).locator(`[data-testid=pos-product-${product.id}]`).click();
@@ -78,7 +75,7 @@ for (const size of SIZES) {
 
     const question = await askedQuestion(page, () => tapOutside(page), 'a tap outside');
     await expect(question).toContainText(NOT_SAVED);
-    await capture(page, `${KEY}-question-${size.label}`);
+    await capture(page, `${KEY}-question-${label}`);
     await question.locator('.ep-form-modal__cancel').click();
     await expect(question).toBeHidden();
     await expect(sheet.locator('[data-testid=sale-checkout-leg]')).toHaveCount(2);

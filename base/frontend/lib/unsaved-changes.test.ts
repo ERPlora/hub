@@ -80,15 +80,13 @@ describe('hub#1015 — useUnsavedChanges: a window with something typed holds th
 
   it('a window that loses something else than what was typed says what with its own message, under the same question', async () => {
     const s = await setup({ message: () => 'The payments taken are not saved.' });
-
-    const answer = unsavedChangesIn(s.overlay)!.confirmDiscard();
+    const answer = s.canDismiss();
     await flush();
-    expect(question('Discard changes?')?.querySelector('.ep-confirm-dialog__message')?.textContent?.trim()).toBe(
-      'The payments taken are not saved.',
-    );
-    expect(button('Discard changes?', 'cancel')?.textContent?.trim()).toBe('Keep editing');
-    button('Discard changes?', 'cancel')!.click();
-    await expect(answer).resolves.toBe(false);
+
+    const message = question('Discard changes?')?.querySelector('.ep-confirm-dialog__message');
+    expect(message?.textContent?.trim()).toBe('The payments taken are not saved.');
+    button('Discard changes?', 'submit')!.click();
+    await expect(answer).resolves.toBe(true);
   });
 
   it('with nothing typed it holds nothing: Back closes the window as before', async () => {
