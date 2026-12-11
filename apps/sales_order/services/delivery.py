@@ -109,7 +109,7 @@ def _delivered(ctx: OperationContext, order: SalesOrder, lines: list[SalesOrderL
     ai={
         "description": "Deliver and invoice a sales order in one step: a pending one by its number, or a new one by "
         "its customer and lines. Invoicing issues its invoice: on credit (payment credit) it falls due in 15, 30 or "
-        "60 days (days) and stays unpaid; paid on the spot (cash or transfer) it is marked paid. Every line sold by "
+        "60 days (days) and stays unpaid; paid on the spot (either other payment) it is marked paid. Every line sold by "
         "weight needs its real kilos (weights). Inventory then lowers the stock. An issued invoice is never edited.",
         "risk": "high",
         "check": "sales_order.order.get",

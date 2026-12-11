@@ -6,7 +6,7 @@ from django.db.models import F, QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.sales_order.models import SalesOrder, SalesOrderLine
 from apps.sales_order.schemas.orders import OrderListIn, OrderOut, OrderPage, OrderRefIn
@@ -76,14 +76,7 @@ def _filtered(params: OrderListIn) -> QuerySet[SalesOrder]:
     input=OrderListIn,
     output=OrderPage,
     expose_api=True,
-    ai={
-        "description": "List the sales orders, newest first: number, customer, sales rep, delivery day, total and "
-        "status (pending delivery, invoiced or cancelled), with a search by number or customer and a status filter.",
-        "asks": {
-            "en": ("which orders are still to be delivered?", "show me Bar La Plaza's orders"),
-            "es": ("¿qué pedidos quedan por entregar?", "enséñame los pedidos del Bar La Plaza"),
-        },
-    },
+    ai=INTERNAL,
 )
 def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     column = F(params.sort).desc() if params.dir == "desc" else F(params.sort).asc()
@@ -104,12 +97,12 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     output=OrderOut,
     expose_api=True,
     ai={
-        "description": "One sales order by its number (P-2026-0142) or id: its customer, days, sales rep, note, its "
+        "description": "One sales order by its number or id: its customer, days, sales rep, note, its "
         "lines (boxes, kilos of what is sold by weight, price without VAT, discount, amount), its VAT by rate, its "
         "total and, once invoiced, its invoice and how it is paid.",
         "asks": {
-            "en": ("what does order P-2026-0142 have?", "show me the last order of Cervecería El Puerto"),
-            "es": ("¿qué lleva el pedido P-2026-0142?", "¿qué se apuntó en el pedido 142?"),
+            "en": ("what is in order 142?", "show me the last order of Cervecería El Puerto"),
+            "es": ("¿qué lleva el pedido 142?", "enséñame el último pedido de la Cervecería El Puerto"),
         },
     },
 )

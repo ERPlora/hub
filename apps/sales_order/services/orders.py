@@ -9,7 +9,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, NotFound
-from live.operations import operation
+from live.operations import INTERNAL, operation
 from live.outbox import record_event
 
 from apps.sales_order import events
@@ -184,10 +184,10 @@ def changed_order(ctx: OperationContext, order: SalesOrder, data: OrderPatchIn) 
 ORDER_ASKS = {
     "en": (
         "put down 10 boxes of lager for Bar La Plaza",
-        "new order for Cervecería El Puerto: 15 boxes of beer and 2 of tonic for Thursday",
+        "Cervecería El Puerto wants 15 boxes of beer and 2 of tonic for Thursday",
     ),
     "es": (
-        "apúntale al Bar La Plaza 10 cajas de cerveza rubia",
+        "apúntale al Bar La Plaza 10 cajas de cerveza rubia para el jueves",
         "pedido para la Cervecería El Puerto: 15 cajas de cerveza y 2 de tónica para el jueves",
     ),
 }
@@ -201,8 +201,8 @@ ORDER_ASKS = {
     output=OrderOut,
     expose_api=True,
     ai={
-        "description": "Save a sales order for a customer, pending delivery: each line a product and its boxes (and "
-        "a discount %, if any), priced at the customer's price list of today, without VAT. It is delivered the next "
+        "description": "Save a sales order, pending delivery: each line a product and its boxes (and "
+        "a discount %, if any), priced at its price list of today, without VAT. It is delivered the next "
         "weekday unless delivery_date says another day. It issues no invoice: sales_order.order.deliver does.",
         "risk": "normal",
         "asks": ORDER_ASKS,
@@ -220,16 +220,7 @@ def create_order(ctx: OperationContext, data: OrderIn) -> dict:
     input=OrderPatchIn,
     output=OrderOut,
     expose_api=True,
-    ai={
-        "description": "Change a pending sales order, by its number, only in what is sent: its lines (all of them, at "
-        "today's prices), its delivery day or its note.",
-        "risk": "normal",
-        "check": "sales_order.order.get",
-        "asks": {
-            "en": ("make it 12 boxes of beer in order P-2026-0142", "move order P-2026-0141 to Monday"),
-            "es": ("pon 12 cajas de cerveza en el pedido P-2026-0142", "pasa el pedido P-2026-0141 al lunes"),
-        },
-    },
+    ai=INTERNAL,
 )
 def update_order(ctx: OperationContext, data: OrderPatchIn) -> dict:
     order = find_order(data.id, data.number, lock=True)

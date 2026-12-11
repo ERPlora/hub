@@ -38,10 +38,10 @@ emite Facturación, la de siempre, con su numeración y su envío a VeriFactu, y
   está pendiente, y lo entregan y facturan.
 - Lo que debe un cliente lo ve quien ve facturas en Facturación; quien no, toma el pedido igual, sin esa cifra.
 - Facturar pide además el permiso de crear facturas de Facturación, que el empleado ya tiene.
-- El **asistente** (por voz o por texto, con la sesión de quien habla) hace lo mismo: «apúntale a Bar La Plaza 10
-  cajas de cerveza rubia para el jueves», «¿qué pedidos quedan por entregar?», «entrega y factura el pedido
-  P-2026-0142 a 30 días», «cancela el pedido P-2026-0141». Antes de guardar, facturar o cancelar pide confirmar con
-  su tarjeta.
+- El **asistente** (por voz o por texto, con la sesión de quien habla) toma un pedido, dice lo que lleva, lo entrega y
+  factura o lo cancela: «apúntale a Bar La Plaza 10 cajas de cerveza rubia para el jueves», «¿qué lleva el pedido
+  142?», «entrega y factura el pedido P-2026-0142 a 30 días», «cancela el pedido P-2026-0141». Antes de guardar,
+  facturar o cancelar pide confirmar con su tarjeta. La lista de pedidos y cambiar uno se hacen en la pantalla.
 
 ## Referencia adoptada
 

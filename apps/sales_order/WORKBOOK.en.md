@@ -27,17 +27,17 @@ Inventory on delivery.
   viewed, delivered and invoiced, changed, repeated or cancelled.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:b9dcfd8729c2 -->
+<!-- from WORKBOOK.md sha256:76978b41a8fa -->
 
 - Everyone, also the **employee** (the sales rep), sees the orders, takes a new one, changes or cancels it while it is
   pending, and delivers and invoices it.
 - What a customer owes is seen by whoever sees invoices in Invoicing; whoever does not still takes the order, without
   that figure.
 - Invoicing also needs the permission to create invoices of Invoicing, which the employee already has.
-- The **assistant** (by voice or by text, with the session of whoever speaks) does the same: "put down 10 boxes of
-  lager for Bar La Plaza for Thursday", "which orders are still to be delivered?", "deliver and invoice order
-  P-2026-0142 at 30 days", "cancel order P-2026-0141". Before saving, invoicing or cancelling it asks to confirm with
-  its card.
+- The **assistant** (by voice or by text, with the session of whoever speaks) takes an order, says what one has,
+  delivers and invoices it or cancels it: "put down 10 boxes of lager for Bar La Plaza for Thursday", "what is in order
+  142?", "deliver and invoice order P-2026-0142 at 30 days", "cancel order P-2026-0141". Before saving, invoicing or
+  cancelling it asks to confirm with its card. The list of orders and changing one are done on the screen.
 
 ## Adopted reference
 <!-- from WORKBOOK.md sha256:51eb04631416 -->

@@ -607,7 +607,7 @@ TITLED_IN_SPANISH = {
     )},
     **{f"sale.department.{action}:id": "Sección" for action in ("delete", "update")},
     **{f"sale.quick_note.{action}:id": "Nota rápida" for action in ("delete", "update")},
-    **{f"sales_order.order.{action}:id": "Pedido" for action in ("cancel", "deliver", "update")},
+    **{f"sales_order.order.{action}:id": "Pedido" for action in ("cancel", "deliver")},
     **{f"schedule.override.{action}:id": "Cambio temporal" for action in ("delete", "update")},
     **{f"schedule.special_day.{action}:id": "Día especial" for action in ("delete", "update")},
     **{f"service.assignment.{action}:id": "Profesional del servicio" for action in ("remove", "update")},

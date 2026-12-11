@@ -410,7 +410,6 @@ NOT_DRAWN = {
     "sales_order.order.create:lines",
     "sales_order.order.deliver:lines",
     "sales_order.order.deliver:weights",
-    "sales_order.order.update:lines",
     "schedule.week.set_day:intervals",
     "schedule.week.set_days:days",
     "staff.schedule.create:days",
