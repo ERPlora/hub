@@ -10,6 +10,10 @@ import ipaddress
 import socket
 from urllib.parse import urlsplit
 
+import dns.rdata
+import dns.rdataclass
+import dns.rdatatype
+import dns.resolver
 import pytest
 import respx
 from django.contrib.auth import get_user_model
@@ -20,6 +24,7 @@ from live.meta import all_live_app_configs, permissions_for_role
 from live.models import OutboxEvent
 from live.operations import atomic, get
 
+from apps.email_inbox import discovery
 from apps.email_inbox.models import Account, AccountAccess, Conversation, Message
 from base.models import HubUser, Membership
 from base.services.sessions import ensure_hub_user
@@ -186,3 +191,40 @@ def opened(monkeypatch) -> list[tuple]:
 
     monkeypatch.setattr(socket, "create_connection", create_connection)
     return made
+
+
+class MailDns:
+    """The name server and the servers at a domain's usual names, as the tests see them: no domain has MX records and
+    no usual name answers until a test says so. ``mx`` holds a domain's records (``"10 mx1.mail.ovh.net."``) or the
+    error its lookup raises, and ``asked`` each domain looked up; ``answering``, the ``(host, port)`` that answer as a
+    mail server, and ``tried`` each one knocked on."""
+
+    def __init__(self):
+        self.mx: dict[str, list[str] | Exception] = {}
+        self.asked: list[str] = []
+        self.answering: set[tuple[str, int]] = set()
+        self.tried: list[tuple[str, int]] = []
+
+    def resolve(self, name, kind, *args, **kwargs):
+        assert kind == "MX"
+        self.asked.append(str(name))
+        records = self.mx.get(str(name).lower().rstrip("."))
+        if records is None:
+            raise dns.resolver.NXDOMAIN
+        if isinstance(records, Exception):
+            raise records
+        return [dns.rdata.from_text(dns.rdataclass.IN, dns.rdatatype.MX, record) for record in records]
+
+    def answers(self, endpoint, *, timeout: float) -> bool:
+        self.tried.append((endpoint.host, endpoint.port))
+        return (endpoint.host, endpoint.port) in self.answering
+
+
+@pytest.fixture(autouse=True)
+def mail_dns(monkeypatch) -> MailDns:
+    """No test of the inbox asks a real name server for MX records nor knocks on a usual name's server."""
+    world = MailDns()
+    monkeypatch.setattr(dns.resolver, "resolve", world.resolve)
+    monkeypatch.setattr(discovery, "imap_answers", world.answers)
+    monkeypatch.setattr(discovery, "smtp_answers", world.answers)
+    return world

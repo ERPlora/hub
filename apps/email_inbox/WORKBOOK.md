@@ -66,8 +66,8 @@ Quién la usa:
 | Front | El asistente redacta y una persona revisa antes de enviar; el historial importado entra archivado | https://front.com/product/copilot-ai-assistant · https://help.front.com/en/articles/205312 |
 | Missive | Cuentas IMAP conectadas, con una bandeja de equipo encima | https://missiveapp.com/docs/core-features/connected-accounts/email-accounts/imap |
 | Odoo | Lee las cuentas IMAP conectadas cada 5 minutos | https://www.odoo.com/forum/help-1/outlook-incoming-mail-not-fetched-automatically-by-mail-fetchmail-service-285598 |
-| Thunderbird | Configura la cuenta sola con la base pública de Mozilla y la del propio dominio | https://wiki.mozilla.org/Thunderbird/ISPDB |
-| Google y Microsoft | Gmail entra con contraseña de aplicación; Outlook.com ya no acepta contraseña | https://support.google.com/accounts/answer/185833 · https://support.microsoft.com/en-us/topic/c5d65390-9676-4763-b41f-d7986499a90d |
+| Thunderbird | Configura la cuenta sola con la dirección: la configuración del propio dominio, la base pública de Mozilla, el proveedor de sus MX y, por último, los nombres habituales del servidor | https://wiki.mozilla.org/Thunderbird:Autoconfiguration |
+| Google y Microsoft | Gmail y Google Workspace entran con contraseña de aplicación; Outlook.com y Microsoft 365 ya no aceptan contraseña | https://support.google.com/accounts/answer/185833 · https://support.microsoft.com/en-us/topic/c5d65390-9676-4763-b41f-d7986499a90d |
 
 **Gana:** una bandeja de equipo encima de las cuentas que ya tiene el negocio (Missive, Front), conectadas con
 dirección y contraseña y configuradas solas como en Thunderbird; asignar, tres estados y notas internas como la Bandeja
@@ -84,8 +84,8 @@ con Google o con Microsoft exige una auditoría de seguridad de pago cada año o
 ## Antes de empezar
 
 1. Activar **Clientes**: la bandeja no se enciende sin ella (une cada conversación a su ficha).
-2. Tener a mano la dirección y la contraseña del buzón. Con Gmail, una **contraseña de aplicación**: Google no acepta la
-   contraseña normal y la pide con la verificación en dos pasos encendida.
+2. Tener a mano la dirección y la contraseña del buzón. Con el correo en Google (Gmail o un dominio propio en Google
+   Workspace), una **contraseña de aplicación**: Google no acepta la contraseña normal, y la ventana dice cómo crearla.
 3. Abrir **Bandeja de correo → Ajustes → Conectar una cuenta**, escribir la dirección y la contraseña y elegir quién ve
    la cuenta.
 4. Escribir a esa dirección desde otro correo y abrir la bandeja: el correo aparece.
@@ -166,15 +166,23 @@ negocio). Botón **Conectar una cuenta**. Acciones de fila: **Quién la ve**, **
 servidor) y **Desconectar**. Sin cuentas: «Todavía no hay ninguna cuenta de correo.» con **Conectar una cuenta**.
 
 #### Conectar una cuenta (ventana)
-Campos **Dirección de correo** y **Contraseña**; botón **Conectar**. Con una dirección de Gmail, un aviso en línea:
-«Gmail no acepta tu contraseña normal: crea una contraseña de aplicación (hace falta la verificación en dos pasos) y
-escríbela aquí.», con el enlace **Cómo crear una contraseña de aplicación** a la ayuda de Google. Con una de Microsoft
-365 u Outlook.com: «Las cuentas de Microsoft 365 y Outlook.com todavía no se pueden conectar.», y **Conectar** no se
-puede pulsar.
+Campos **Dirección de correo** y **Contraseña**; botón **Conectar**. Al escribir la dirección, el Hub busca solo dónde
+está su correo, y mientras busca la ventana dice «Buscando la configuración…».
 
-Si el Hub no encuentra solo la configuración del servidor, o con **Escribir el servidor a mano**, aparecen **Servidor
-de entrada (IMAP)**, **Servidor de salida (SMTP)**, sus **Puerto** y su **Seguridad** (SSL/TLS o STARTTLS) y
-**Usuario** (la dirección, de entrada). Al conectar, la ventana pasa a **Quién la ve**.
+- **Correo en Google** (Gmail o un dominio propio en Google Workspace): el campo pasa a llamarse **Contraseña de
+  aplicación** y la ventana enseña, bajo «Google pide una contraseña de aplicación», los pasos en orden: «Enciende la
+  verificación en dos pasos de tu cuenta de Google.», «Abre la página de contraseñas de aplicación con la cuenta de
+  Google de este buzón.», «Crea una contraseña de aplicación.» y «Pégala aquí.». El botón **Crear una contraseña de
+  aplicación** abre esa página de Google en otra pestaña.
+- **Correo en Microsoft** (Outlook.com, Hotmail, Live o un dominio propio en Microsoft 365): «Las cuentas de Microsoft
+  365 y Outlook.com todavía no se pueden conectar.», y **Conectar** no se puede pulsar.
+- **Correo en un alojamiento** (OVH, IONOS…): solo la dirección y la contraseña de siempre.
+
+**Configuración avanzada**, plegada, abre **Servidor de entrada (IMAP)**, **Servidor de salida (SMTP)**, sus
+**Puerto** y su **Seguridad** (SSL/TLS o STARTTLS) y **Usuario** (la dirección, de entrada), con lo que el Hub haya
+encontrado ya escrito para corregirlo. Si el Hub no encuentra la configuración, lo dice en línea («No hemos encontrado
+el servidor de este dominio: escríbelo con su puerto.») y la abre sola; también se abre sola cuando, al conectar, el
+servidor encontrado no contesta o no se puede usar. Al conectar, la ventana pasa a **Quién la ve**.
 
 #### Quién la ve (ventana)
 La lista del equipo del negocio, cada persona por su nombre con su casilla. Quien conectó la cuenta va marcado y no se
@@ -188,7 +196,7 @@ puede desmarcar. Botones **Guardar** y **Cancelar**.
 | Conversación (ventana) | «Cargando…» | — | «No se pudo cargar la conversación» | «No tienes acceso a esta cuenta de correo.» |
 | Escribir un correo (ventana) | **Enviar** ocupado mientras guarda | — | el motivo debajo de su campo, o arriba el que da el Hub | solo se abre con alguna cuenta en la que se pueda escribir |
 | Ajustes | indicador | «Todavía no hay ninguna cuenta de correo.» | el motivo + **Reintentar** | igual que la bandeja |
-| Conectar una cuenta (ventana) | **Conectar** ocupado mientras prueba con el servidor | — | el motivo del servidor, arriba | solo propietario y administrador la abren |
+| Conectar una cuenta (ventana) | «Buscando la configuración…» mientras busca; **Conectar** ocupado mientras prueba con el servidor | — | el motivo del servidor, arriba | solo propietario y administrador la abren |
 
 ## Cambios sin guardar en Android
 
@@ -230,15 +238,22 @@ Actor: propietario, administrador
 Pantalla: Ajustes
 Pasos:
 1. En **Bandeja de correo → Ajustes**, pulsa **Conectar una cuenta**.
-2. Escribe la dirección y la contraseña del buzón. Con una dirección de Gmail, la ventana explica que hace falta una
-   contraseña de aplicación, con el enlace a la ayuda de Google; con una de Microsoft 365 u Outlook.com, dice que
-   todavía no se pueden conectar.
-3. Pulsa **Conectar**. El Hub busca solo la configuración del servidor, como Thunderbird: en la base pública de Mozilla
-   y en la del propio dominio. Si no la encuentra, pide el servidor y el puerto de entrada y de salida; también se
-   pueden escribir a mano desde el principio con **Escribir el servidor a mano**.
-4. El Hub prueba a entrar en el buzón y a enviar con esa contraseña. Si el servidor acepta, la cuenta queda
+2. Escribe la dirección del buzón. El Hub busca solo dónde está su correo, como Thunderbird, y se queda con lo primero
+   que encuentra: la configuración que publica el propio dominio, la base pública de Mozilla por el dominio, la misma
+   base por el proveedor al que el dominio entrega su correo (su registro MX preferido) y, por último, los nombres
+   habituales del servidor (`imap.`, `mail.` y `smtp.` delante del dominio), el que contesta con conexión cifrada.
+3. Escribe la contraseña:
+   - con el correo en un alojamiento (OVH, IONOS…), la de siempre;
+   - con el correo en Google (Gmail o un dominio propio en Google Workspace, que se reconoce por sus MX), una
+     contraseña de aplicación: la ventana enseña los pasos para crearla y el botón **Crear una contraseña de
+     aplicación** abre la página de Google en otra pestaña;
+   - con el correo en Microsoft (Outlook.com, Hotmail, Live o un dominio propio en Microsoft 365, que se reconoce por
+     sus MX), la ventana dice que todavía no se pueden conectar y **Conectar** no se puede pulsar.
+4. Pulsa **Conectar**. Si el Hub no ha encontrado la configuración, lo dice y abre **Configuración avanzada**, donde se
+   escriben el servidor y el puerto de entrada y de salida; también se abre a mano para corregir lo encontrado.
+5. El Hub prueba a entrar en el buzón y a enviar con esa contraseña. Si el servidor acepta, la cuenta queda
    «Conectada» y la ventana pasa a **Quién la ve**: quien la conecta la ve siempre, y marca a las demás personas.
-5. La cuenta empieza a leerse: en Ajustes dice «Leyendo los últimos 30 días…» y, en unos minutos, sus correos de los
+6. La cuenta empieza a leerse: en Ajustes dice «Leyendo los últimos 30 días…» y, en unos minutos, sus correos de los
    últimos 30 días están en la bandeja, ya cerrados, para tener el historial sin llenarla de pendientes.
 Entra: la dirección, la contraseña y, si hace falta, el servidor, el puerto, la seguridad y el usuario de entrada y de
 salida.
@@ -248,9 +263,16 @@ un registro, ni el asistente.
 Si falla: si el servidor rechaza la entrada o el envío, la ventana enseña lo que dice el servidor y no se conecta nada;
 si no contesta, «El servidor no contesta. Revisa el servidor y el puerto.». Un servidor que no es una dirección pública
 de internet (la red interna, esta máquina o la nube) se rechaza sin conectar: «Ese servidor no se puede usar: no es una
-dirección pública de internet.». Una dirección ya conectada en este negocio:
+dirección pública de internet.». Al buscar, un nombre habitual que no es una dirección pública de internet, que no
+contesta o que no lo hace con conexión cifrada y un certificado válido no se usa, y la búsqueda sigue sin decir nada.
+Una dirección ya conectada en este negocio:
 «Esta cuenta ya está conectada.». Si este Hub no puede guardar contraseñas de forma segura, conectar se rechaza: «No se
 pueden conectar cuentas de correo en este momento.». Una demo no puede conectar ninguna cuenta.
+Con el correo en Google, si su página no deja crear una contraseña de aplicación, es porque falta encender la
+verificación en dos pasos, la cuenta solo entra con llaves de seguridad, tiene la Protección Avanzada o su organización
+de Google Workspace no lo permite (lo cambia quien la administra). La contraseña de aplicación se crea con la cuenta de
+Google del buzón que se conecta, no con otra. Google borra las contraseñas de aplicación al cambiar la contraseña de la
+cuenta: la cuenta conectada pasa a «Revisa la contraseña» y se corrige con una nueva (EMAIL_INBOX-F03).
 Implicados: EMAIL_INBOX-F02, EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F02 Elegir quién ve una cuenta
@@ -277,9 +299,10 @@ Vertical: común
 Actor: propietario, administrador
 Pantalla: Ajustes, Bandeja de entrada
 Pasos:
-1. Si el servidor deja de aceptar la contraseña (se ha cambiado en el buzón o se ha borrado la contraseña de
-   aplicación), la cuenta pasa a «Revisa la contraseña»: no se vuelve a intentar hasta que se corrija, y la bandeja lo
-   avisa a quien tiene acceso, con **Ir a Ajustes** para quien puede configurar.
+1. Si el servidor deja de aceptar la contraseña (se ha cambiado en el buzón, o se ha borrado la contraseña de
+   aplicación, que Google borra también al cambiar la contraseña de la cuenta), la cuenta pasa a «Revisa la
+   contraseña»: no se vuelve a intentar hasta que se corrija, y la bandeja lo avisa a quien tiene acceso, con **Ir a
+   Ajustes** para quien puede configurar.
 2. En **Ajustes**, pulsa **Corregir** en la fila de la cuenta y escribe la contraseña nueva (o el servidor y el puerto)
    y pulsa **Guardar**. Corregir pide la contraseña también al cambiar solo el servidor: con ella se prueba antes de
    guardar.
@@ -671,7 +694,7 @@ conversación nueva, que no dice nada de nadie.
 
 | Operación | Qué hace | Flujos |
 |---|---|---|
-| `email_inbox.account.discover` | Busca la configuración del servidor de una dirección en la base de Mozilla y en la del dominio (no guarda nada; es acción porque espera a otros servidores fuera de toda transacción) | F01 |
+| `email_inbox.account.discover` | Busca la configuración del servidor de una dirección como Thunderbird (la del dominio, la base de Mozilla por el dominio y por el proveedor de sus MX, y los nombres habituales), dice si el correo está en Google y rechaza el de Microsoft (no guarda nada; es acción porque espera a otros servidores fuera de toda transacción) | F01 |
 | `email_inbox.account.connect` | Prueba la entrada y el envío y, si el servidor acepta, guarda la cuenta con su contraseña cifrada | F01 |
 | `email_inbox.account.update` | Cambia la contraseña o el servidor, probándolos antes | F03 |
 | `email_inbox.account.set_access` | Pone la lista de personas con acceso a una cuenta | F02 |
@@ -818,14 +841,26 @@ papel tiene.
 - **Nada espera al buzón con la base abierta.** Abrir un adjunto (`attachment.fetch`, sin base de datos) lee lo que
   necesita en una transacción propia de otro hilo (`base.outbound.apart`) y después habla con el servidor; conectar y
   corregir una cuenta hablan con el servidor antes de su primera sentencia.
-- **La configuración del servidor**, como Thunderbird: primero `autoconfig.<dominio>` y
-  `<dominio>/.well-known/autoconfig/mail/config-v1.1.xml`, después la base de Mozilla (ISPDB); si no aparece, se
-  escriben a mano. No se valida nada por cuenta propia: decide el servidor al probar la entrada y el envío. Solo se
-  conecta a direcciones públicas de internet (`base/outbound_address.py`, la misma pieza que «Llamar a otro sistema»):
-  el nombre se resuelve una vez, se comprueban todas sus direcciones y se conecta a la comprobada, al conectar, al
-  corregir y en cada lectura, envío y adjunto; una redirección del descubrimiento no se sigue.
-  Microsoft 365 y Outlook.com se reconocen por el dominio (`outlook.com`, `hotmail.com`, `live.com`) o por el servidor
-  que da la configuración, y se rechazan antes de probar.
+- **La configuración del servidor**, en el orden de Thunderbird: primero `autoconfig.<dominio>` y
+  `<dominio>/.well-known/autoconfig/mail/config-v1.1.xml`, después la base de Mozilla (ISPDB) por el dominio; después
+  los MX del dominio (`dnspython`) y la ISPDB por el dominio registrable del preferido, el de menor preferencia, como
+  Thunderbird (`ovh.net` para `mx1.mail.ovh.net`, con la lista pública de sufijos de `publicsuffixlist`); por último,
+  los nombres habituales (`imap.` y `mail.` en los puertos 993 y 143 para leer, `smtp.` y `mail.` en el 465 y el 587
+  para enviar), probados a la vez, solo con TLS o STARTTLS, el certificado comprobado y sin entrar, quedándose con el
+  primero que contesta. Si nada aparece, se escriben a mano. No se valida nada por cuenta propia: decide el servidor al
+  probar la entrada y el envío. Solo se conecta a direcciones públicas de internet (`base/outbound_address.py`, la misma
+  pieza que «Llamar a otro sistema»): el nombre se resuelve una vez, se comprueban todas sus direcciones y se conecta a
+  la comprobada, al buscar, al conectar, al corregir y en cada lectura, envío y adjunto; una redirección del
+  descubrimiento no se sigue.
+  Los MX solo se usan para elegir dónde preguntar: el Hub nunca conecta con ellos. La primera configuración que nombra
+  un servidor es la que vale, como en Thunderbird, aunque ninguno de sus servidores admita contraseña: sus servidores
+  siguen diciendo quién es el proveedor. Microsoft 365 y Outlook.com se reconocen por el dominio (`outlook.com`,
+  `hotmail.com`, `live.com`) o por los servidores que da la configuración, también la que da la ISPDB por el proveedor
+  de sus MX (`outlook.com` para `*.mail.protection.outlook.com` y `*.olc.protection.outlook.com`, `mx.microsoft` para
+  `*.mx.microsoft`, que solo admiten OAuth), y se rechazan antes de probar. Google (Gmail y Google Workspace), por el
+  dominio o por su servidor IMAP, que la ISPDB da por el proveedor de sus MX (`google.com`). No se mantiene ninguna
+  lista propia de proveedores: los que no están en la ISPDB (hoy, IONOS España, Hostinger, Arsys, Dinahosting, cdmon o
+  Nominalia) se encuentran por `autoconfig.<dominio>`, que publican cPanel y Plesk, o por los nombres habituales.
 - **El HTML**, saneado con `nh3` al guardarlo, sin imágenes de fuera (solo `cid:` de los adjuntos) ni nada activo. El
   texto citado y el paso de HTML a texto, con `quotequail` e `inscriptis`, las mismas bibliotecas y versiones que el
   chat de soporte de erplora.com; IMAP con `imapclient`.
