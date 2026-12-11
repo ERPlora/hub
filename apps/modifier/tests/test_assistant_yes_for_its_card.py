@@ -2,16 +2,16 @@
 
 The platform holds a yes to what its card read (``base/tests/test_assistant_yes_for_its_card.py``). In Modifiers a group
 is always found by its name alone (``find_group``: it belongs to nothing), so a write that takes it by its name reads it
-on its card by that name, as the write will find it (``names("modifier.group.get", by="group")``), and checks its record
-before any card (``check``): the group's own read when the group is the record, the option's or the link's when the
-group said by its name finds them. The card says the group it found («Salsas picantes» when the person said «salsa»),
-a name two groups fit or none has draws no card, and a yes after another group fits the name better runs nothing and
-shows the new card, as Demo (hub#1206) and Menus (hub#1217) do (MODIFIER-F03, MODIFIER-F04, MODIFIER-F05,
-BASE-F97). Adding an option to a group or applying it, which cannot check it, reads it the same way and says it as said
-when two fit; an option said by its name is read with its group (hub#1245). A record that comes by its id names no other
+on its card by that name, as the write will find it, and checks it with that same read before any card (``check``):
+the group's own read when the group is the record; the option's or the link's when the group said by its name finds
+them, which say its name; Modifiers' read of a group said by its name when an option is added to it or it is applied
+(``modifier.group.find``). The card says the group it found («Salsas picantes» when the person said «salsa»), a name
+two groups fit or none has draws no card, and a yes after another group fits the name better runs nothing and shows
+the new card, as Demo (hub#1206) and Menus (hub#1217) do (MODIFIER-F03, MODIFIER-F04, MODIFIER-F05, BASE-F97,
+hub#3364). An option said by its name is read with its group (hub#1245). A record that comes by its id names no other
 group said beside it (hub#1250), nor another group, product or category whose id comes beside a link's (hub#1278). A
-product or a category said by its name, when a group is applied or let go, is read as the write finds it, and left
-unread beside the id the write takes its record by instead (hub#1291).
+product or a category said by its name, when a group is applied or let go, is read and checked as the write finds it,
+and left unread beside the id the write takes its record by instead (hub#1291, hub#3364).
 """
 
 
@@ -40,23 +40,44 @@ pytestmark = HUB_DB
 
 BY_ITS_NAME = ("modifier.group.delete", {"group": "salsa"})
 
-#: The writes of Modifiers that take a group by its name, and the read each one checks its record with before its
+#: The writes of Modifiers that take a group by its name, and the reads each one checks its records with before its
 #: card: the group's own when the group is the record; the option's or the link's, which find theirs in that group
-#: (their ``id`` is the option or the link: ``modifier.group.get`` would read it as a group's).
+#: (their ``id`` is the option or the link: ``modifier.group.get`` would read it as a group's); adding an option or
+#: applying a group, Modifiers' read of a group by ``group_id`` or ``group`` and, applying it, those of the product
+#: and the category it is applied to.
 CHECKS = {
     "modifier.group.delete": "modifier.group.get",
     "modifier.group.update": "modifier.group.get",
+    "modifier.link.attach": ("modifier.group.find", "modifier.link.product", "modifier.link.category"),
     "modifier.link.detach": "modifier.link.get",
+    "modifier.option.create": "modifier.group.find",
     "modifier.option.delete": "modifier.option.get",
     "modifier.option.update": "modifier.option.get",
 }
 WRITES = sorted(CHECKS)
-#: The writes that take a group by its name with no read whose input fits theirs to check it with (``base.E012``:
-#: ``modifier.group.get`` takes an ``id``, which adding an option or applying a group has not): their card reads the
-#: group by its name all the same, so the yes holds to it, and says it as said when two fit (hub#1245).
-UNCHECKED = ("modifier.link.attach", "modifier.option.create")
-#: How the card reads a group and an option said by their names: an option inside its group, when it is told.
-A_GROUP_SAID = names("modifier.group.get", by="group", as_said=True)
+#: The data of a link that find it beside the group, the product or the category said by its name.
+OF_A_LINK = ("group_id", "group", "product_id", "product", "category_id", "category")
+
+
+def as_the_links(said: str) -> dict:
+    """How letting a group go reads ``said``: as the link's, found with the other data of the link beside it."""
+    within = tuple(datum for datum in OF_A_LINK if datum not in (said, f"{said}_id"))
+    return names("modifier.link.get", by=said, within=within, name=(f"{said}_name",), as_said=True)
+
+
+#: How the card reads the group said by its name on each write: with the read its check finds it with, the group's own
+#: or Modifiers' read of a group said; as its option's group, with the option, also by its id; as its link's group.
+GROUP_SAID = {
+    **{name: names("modifier.group.get", by="group", as_said=True) for name in CHECKS if name.startswith("modifier.group.")},
+    "modifier.link.attach": names("modifier.group.find", by="group", as_said=True),
+    "modifier.option.create": names("modifier.group.find", by="group", as_said=True),
+    **{
+        name: names("modifier.option.get", by="group", within=("id", "option"), name=("group_name",), as_said=True)
+        for name in ("modifier.option.delete", "modifier.option.update")
+    },
+    "modifier.link.detach": as_the_links("group"),
+}
+#: How the card reads an option said by its name: inside its group, when it is told.
 AN_OPTION_SAID = names("modifier.option.get", by="option", within=("group_id", "group"), name=("label",), as_said=True)
 
 
@@ -199,65 +220,38 @@ def test_a_name_no_group_has_draws_no_card(write):
 
 
 def test_every_write_of_modifiers_that_takes_a_group_by_its_name_is_here():
-    """No assistant write that takes a group by its name (``group``) escapes these cases: it checks it, or it is one of
-    those that cannot yet (hub#1245)."""
+    """No assistant write that takes a group by its name (``group``) escapes these cases: each one checks it."""
     taking = {op.name for op in modifier_writes() if "group" in op.input.model_fields}
-    assert taking == set(CHECKS) | set(UNCHECKED)
+    assert taking == set(CHECKS)
     assert set(by_its_name("salsa")) == taking
 
 
-def test_only_the_writes_that_take_a_group_by_its_name_check_their_record():
-    """Ratchet: a check is a read before the card, which a write that takes no group by its name does not need (and
-    whose refusal would hide its card): exactly these, each with the read of its own record."""
+def test_only_the_writes_that_take_a_record_by_its_name_check_their_records():
+    """Ratchet: a check is a read before the card, which a write that takes no record by its name does not need (and
+    whose refusal would hide its card): exactly these, each with the reads of its own records."""
     declared = {op.name: assistant.cards.check_of(op) for op in registry.values() if op.app_label == "modifier"}
     assert {name: read for name, read in declared.items() if read is not None} == CHECKS
 
 
 def test_every_write_that_takes_a_group_or_an_option_by_its_name_reads_it_and_says_it_as_said_when_it_cannot():
-    """With or without a check before it, a group said by its name is read on its card, and stays on it as said when it
-    cannot be read (two fit): never off it. An option, with its group."""
-    marks = {
-        (op.name, datum): read_as(op.input.model_fields[datum].json_schema_extra)
+    """A group said by its name is read on its card as its check finds it, and stays on it as said when it cannot be
+    read (two fit): never off it. An option, with its group."""
+    groups = {
+        op.name: read_as(op.input.model_fields["group"].json_schema_extra)
         for op in modifier_writes()
-        for datum in ("group", "option")
-        if datum in op.input.model_fields
+        if "group" in op.input.model_fields
     }
-    assert {key for key, mark in marks.items() if key[1] == "group" and mark == A_GROUP_SAID} == {
-        (name, "group") for name in [*CHECKS, *UNCHECKED]
+    options = {
+        op.name: read_as(op.input.model_fields["option"].json_schema_extra)
+        for op in modifier_writes()
+        if "option" in op.input.model_fields
     }
-    assert {key for key, mark in marks.items() if key[1] == "option" and mark == AN_OPTION_SAID} == {
-        ("modifier.option.delete", "option"),
-        ("modifier.option.update", "option"),
-    }
-    assert {key for key, mark in marks.items() if mark not in (A_GROUP_SAID, AN_OPTION_SAID)} == set()
+    assert groups == GROUP_SAID
+    assert options == {"modifier.option.delete": AN_OPTION_SAID, "modifier.option.update": AN_OPTION_SAID}
 
 
-@pytest.mark.parametrize("write", UNCHECKED)
-def test_a_group_two_fit_stays_on_the_card_of_a_write_that_cannot_check_it(write):
-    """Adding an option or applying a group: «salsas» fits two groups and the card still says «salsas», as said."""
-    a_group("Salsas picantes")
-    a_group("Salsas dulces")
-    assert fields_of(write, by_its_name("salsas")[write], "es")["group"]["value"] == "salsas"
-
-
-# ── A group added to or applied by its name, and an option said by its name (hub#1245) ───────────────────────────────
-# Adding an option to a group or applying a group, said by its name, has no read whose input fits to check it with: its
-# card reads the group by its name all the same, so the group it found goes in its fingerprint and the yes holds to it.
+# ── An option said by its name (hub#1245) ─────────────────────────────────────────────────────────────────────────────
 # An option said by its name is read with its group (``within``), as the write finds it.
-
-
-@pytest.mark.parametrize("write", UNCHECKED)
-def test_the_yes_to_adding_or_applying_touches_only_the_group_its_card_showed(write):
-    """«salsa» shows «salsa»; somebody creates «Salsa» before the yes: the yes adds or applies nothing."""
-    done, before = yes_after_salsa_comes(write)
-    assert done["executed"] == []
-    assert state() == before
-
-
-@pytest.mark.parametrize("write", UNCHECKED)
-def test_a_write_that_cannot_check_it_says_the_group_it_finds(write):
-    a_group("Salsas picantes")
-    assert fields_of(write, by_its_name("salsa")[write], "es")["group"]["value"] == "Salsas picantes"
 
 
 @pytest.mark.parametrize("write", ["modifier.option.delete", "modifier.option.update"])
@@ -283,6 +277,15 @@ def test_an_option_two_groups_have_stays_on_the_card_as_said(write):
     a_group("Salsas dulces")
     arguments = {key: value for key, value in by_its_name("salsa")[write].items() if key != "group"}
     assert fields_of(write, {**arguments, "option": "ali"}, "es")["option"]["value"] == "ali"
+
+
+@pytest.mark.parametrize("write", ["modifier.option.delete", "modifier.option.update"])
+def test_an_option_two_groups_have_draws_no_card_and_the_model_hears_it(write):
+    """The turn checks the option before the card: «ali» with no group fits both «Alioli», and no card is drawn."""
+    a_group("Salsas picantes")
+    a_group("Salsas dulces")
+    arguments = {key: value for key, value in by_its_name("salsa")[write].items() if key != "group"}
+    no_card_but_the_model_hears(turn_as(as_admin(), call(write, {**arguments, "option": "ali"})), "modifier.option_ambiguous")
 
 
 # ── A link to something Inventory deleted, until MODIFIER-F09 lets it go ─────────────────────────────────────────────
@@ -426,17 +429,21 @@ def test_the_yes_to_a_link_that_comes_by_its_id_lets_only_it_go_whatever_id_come
     assert state()[2] == [("Salsas picantes", "Hamburguesa", None)]
 
 
-# ── A product or a category said by its name, when a group is applied or let go (hub#1291) ───────────────────────────
+# ── A product or a category said by its name, when a group is applied or let go (hub#1291, hub#3364) ─────────────────
 # Applying a group or letting it go finds a product by its id, else by its SKU or its name, and a category by its id,
 # else by its name (``services.links._target``): the card reads them by what was said, as the write will find them, and
-# says them as said when it cannot. Beside the id the write takes its record by instead (the product's or the
-# category's or, letting a group go, the link's), the card neither reads nor shows the name, which the write does not
-# use.
+# the write checks them with that same read before any card, so words two fit, or none, draw no card. Beside the id the
+# write takes its record by instead (the product's or the category's or, letting a group go, the link's), the card
+# neither reads nor shows the name, which the write does not use.
 
-#: How the card reads a product and a category said by their names: as Inventory's detail and Modifiers' own read of a
-#: category find them, the same finders the write uses.
-A_PRODUCT_SAID = names("inventory.product.get", by="product", as_said=True)
-A_CATEGORY_SAID = names("modifier.category.get", by="category", as_said=True)
+#: How the card reads a product and a category said by their names: applying a group, with Modifiers' reads of a
+#: product and a category said, the finders the write uses; letting it go, as the link's, as the link's read finds it.
+TARGET_SAID = {
+    ("modifier.link.attach", "product"): names("modifier.link.product", by="product", as_said=True),
+    ("modifier.link.attach", "category"): names("modifier.link.category", by="category", as_said=True),
+    ("modifier.link.detach", "product"): as_the_links("product"),
+    ("modifier.link.detach", "category"): as_the_links("category"),
+}
 #: Beside which data each write of Modifiers takes its product or its category by them and not by its name.
 UNLESS_OF_A_TARGET = {
     ("modifier.link.attach", "product"): {"product_id"},
@@ -450,10 +457,17 @@ def test_a_product_or_a_category_said_by_its_name_is_read_as_its_write_finds_it_
     """Found by the mark, not by the datum's name (``unless_marked``): every write that takes a product or a category
     by its name reads it as the write finds it, and leaves it unread beside each id it takes its record by instead."""
     writes = modifier_writes()
-    marked = {**unless_marked(writes, A_PRODUCT_SAID), **unless_marked(writes, A_CATEGORY_SAID)}
+    marked = {}
+    for mark in TARGET_SAID.values():
+        marked.update(unless_marked(writes, mark))
     assert marked == UNLESS_OF_A_TARGET
-    taking = {(op.name, datum) for op in writes for datum in ("product", "category") if datum in op.input.model_fields}
-    assert taking == set(UNLESS_OF_A_TARGET)
+    taking = {
+        (op.name, datum): read_as(op.input.model_fields[datum].json_schema_extra)
+        for op in writes
+        for datum in ("product", "category")
+        if datum in op.input.model_fields
+    }
+    assert taking == TARGET_SAID
 
 
 def extras_everywhere() -> dict:
@@ -558,15 +572,34 @@ def test_a_product_or_a_category_said_by_its_name_is_on_the_card_as_the_write_fi
     assert (field["value"], field["label"]) == (found, TITLES[language][case[1]])
 
 
-@pytest.mark.parametrize("kind", ["product", "category"])
-def test_a_product_or_a_category_two_fit_stays_on_the_card_of_applying_a_group_as_said(kind):
-    """«pizz» fits «Pizza» and «Pizza grande»; «postr», «Postres» and «Postres caseros»: applying a group, which cannot
-    check it, still says it as said, and the write asks which."""
+@pytest.mark.parametrize("case", sorted(SAID_IN_PART))
+def test_a_product_or_a_category_two_fit_draws_no_card_and_the_model_hears_it(case):
+    """«pizz» fits «Pizza» and «Pizza grande»; «postr», «Postres» and «Postres caseros»: no card that would apply the
+    group to, or let it go from, either; the model hears which ones and asks the person."""
     extras_everywhere()
     make_product("Pizza grande", "PIG")
     make_category("Postres caseros")
-    arguments = SAID_IN_PART[("modifier.link.attach", kind)][0]
-    assert fields_of("modifier.link.attach", arguments, "es")[kind]["value"] == arguments[kind]
+    before = links()
+    plan = turn_as(as_admin(), call(case[0], SAID_IN_PART[case][0]))
+    no_card_but_the_model_hears(plan, f"inventory.{case[1]}_ambiguous")
+    assert links() == before
+
+
+@pytest.mark.parametrize("kind", ["product", "category"])
+def test_a_product_or_a_category_nobody_has_draws_no_card_when_a_group_is_applied(kind):
+    extras_everywhere()
+    arguments = {"group": "salsas", kind: "Lasaña"}
+    no_card_but_the_model_hears(turn_as(as_admin(), call("modifier.link.attach", arguments)), "not_found")
+
+
+@pytest.mark.parametrize("kind", ["product", "category"])
+def test_applying_a_group_to_a_product_or_a_category_said_in_part_has_its_card_and_its_yes(kind):
+    """Positive control of the two above: one fits, the card names it, and the yes applies the group to it."""
+    extras_everywhere()
+    arguments, found = SAID_IN_PART[("modifier.link.attach", kind)]
+    done = yes_to_its_card(as_admin(), "modifier.link.attach", arguments)
+    assert [row["outcome"] for row in done["executed"]] == ["ok"]
+    assert ("Salsas", *(found if kind == name else None for name in ("product", "category"))) in links()
 
 
 #: What somebody creates before the yes that fits better what was said (the same name wins over one that holds it).

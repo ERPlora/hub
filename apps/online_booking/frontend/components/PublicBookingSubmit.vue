@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { IonButton, IonSpinner } from '@ionic/vue';
+import { RecaptchaNotice } from '@erplora/ui/components';
 import { openExternalLink } from '@erplora/ui/shell';
 import { computed, useId } from 'vue';
 
@@ -10,6 +11,8 @@ const props = defineProps<{
   privacyPolicyUrl: string;
   ready: boolean;
   pending: boolean;
+  /** reCAPTCHA's site key: Google's notice goes under the button; empty while it is off. */
+  recaptchaSiteKey: string;
 }>();
 const emit = defineEmits<{ submit: [] }>();
 const website = defineModel<string>('website', { required: true });
@@ -67,6 +70,7 @@ function typed(event: Event): void {
       />
       {{ $t('online_booking.preview.book') }}
     </ion-button>
+    <RecaptchaNotice :site-key="recaptchaSiteKey" />
   </div>
 </template>
 

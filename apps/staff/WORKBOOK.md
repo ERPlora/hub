@@ -663,6 +663,13 @@ cada registro como lo nombran las pantallas, nunca por su id: una persona y un r
 quién es y cómo se llama («Ana López · Horario habitual») y una ausencia por de quién es, su tipo y sus días («Ana
 López · Vacaciones · 2 nov 2026 – 5 nov 2026»). Lo que quien pregunta no puede ver no sale.
 
+Una persona o un rol dichos con palabras se buscan como los buscará la acción, y la tarjeta enseña lo que encuentra,
+entero: «Miembro del personal: Luis Gómez» cuando se dijo «Luis», «Rol: Estilista» cuando se dijo «estilista». Si lo
+dicho vale para varias personas o para ninguna, o el rol no existe, no sale ninguna tarjeta: el asistente oye cuáles
+encajan, o que no existe, y pregunta cuál. El «sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar otra
+persona encaja mejor con lo dicho, no se toca nada y sale la tarjeta nueva. Al cambiar una ficha, un rol dicho por su
+nombre manda sobre el que llega por su id, y la tarjeta enseña ese.
+
 ### Lo que ofrece: consultas (leen, no cambian nada; todas menos las cuentas y la ficha de la sesión se pueden seguir en vivo)
 
 | Qué da | Quién puede | Flujos | Servicio |
@@ -688,6 +695,9 @@ López · Vacaciones · 2 nov 2026 – 5 nov 2026»). Lo que quien pregunta no p
 | Los ajustes | ver | F22 | `staff.settings.get` |
 | Las cuentas activas con acceso al negocio, para «Usuario del Hub» y para el asistente (id y nombre, con búsqueda o por usuario: la cuenta de una ficha que ya no tiene acceso no sale y la pantalla dice «Sin acceso a este negocio») | ver el equipo y dar de alta o editar | F03 | `staff.account.list` |
 | La cuenta que el asistente va a vincular a una ficha, comprobada antes de su tarjeta como la comprueba la ficha al guardarse (no es herramienta del asistente) | dar de alta o editar | F01, F03 | `staff.account.check` |
+| La persona que el asistente va a cambiar, desactivar o dar de baja, por su id o por lo dicho, buscada como la busca la acción y comprobada antes de su tarjeta (no es herramienta del asistente) | editar, o desactivar y dar de baja | F02, F05, F06 | `staff.member.find` |
+| La persona de un horario o de una ausencia nuevos, por su id o por lo dicho, buscada igual (no es herramienta del asistente) | gestionar horarios, o ausencias | F13, F17 | `staff.member.holder` |
+| El rol que da un cambio de ficha dicho por su nombre, comprobado antes de su tarjeta (no es herramienta del asistente) | editar | F02 | `staff.role.find` |
 
 ### Lo que ofrece: acciones (cambian datos)
 

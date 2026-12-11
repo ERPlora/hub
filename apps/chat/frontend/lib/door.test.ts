@@ -8,7 +8,7 @@ import { openDoor, PUBLIC_OPERATIONS } from './door';
 describe('the public door of the chat page', () => {
   it('posts every public operation of the page to its address under the business’s slug', async () => {
     const d = deps(json(200, {}));
-    const api = openDoor(CONFIG, 'salon-aurora', d);
+    const { api } = openDoor(CONFIG, 'salon-aurora', d);
     for (const op of PUBLIC_OPERATIONS) await api.call(op, {} as never);
     expect(d.fetchImpl.mock.calls.map(([url]) => url)).toEqual([
       '/p/salon-aurora/api/chat.public.page',
@@ -20,7 +20,7 @@ describe('the public door of the chat page', () => {
 
   it('sends the conversation’s key in the JSON body, never in the address', async () => {
     const d = deps(json(200, { messages: [], has_more: false }));
-    await openDoor(CONFIG, 'salon-aurora', d).call('chat.public.messages', { key: 'k'.repeat(43) });
+    await openDoor(CONFIG, 'salon-aurora', d).api.call('chat.public.messages', { key: 'k'.repeat(43) });
     const [url, init] = d.fetchImpl.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('/p/salon-aurora/api/chat.public.messages');
     expect(init.method).toBe('POST');

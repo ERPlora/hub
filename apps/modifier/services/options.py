@@ -34,6 +34,7 @@ TAX_CATEGORY_UNKNOWN = _("This tax category does not exist in Taxes.")
         "(negative is a discount, 0 is free); a tax category of its own only when it taxes differently from the "
         "dish; optionally chosen by default, and the allergens it adds to the dish.",
         "risk": "normal",
+        "check": "modifier.group.find",
         "asks": {
             "en": (
                 "add barbecue sauce to the Sauces group for 50 cents",

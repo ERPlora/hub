@@ -137,9 +137,10 @@
   white-space: pre-line;
 }
 
-/* The table: description, quantity, price, rate and amount; the handle and «⋮» take the row's own ends. */
+/* The table: description, quantity, price, rate and amount; the handle and «⋮» take the row's own ends. The price's
+   cell fits a seven-figure price in the widest system letter, a Mac's, whose figures are wider than Linux's or Android's. */
 .sheet-lines {
-  --sheet-columns: minmax(0, 1fr) 64px 92px 56px 96px;
+  --sheet-columns: minmax(0, 1fr) 64px 100px 56px 96px;
 }
 .sheet-row {
   position: relative;

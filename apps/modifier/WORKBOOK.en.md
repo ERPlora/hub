@@ -227,7 +227,7 @@ card comes up.
 Involved: SALE-F11, BASE-F97
 
 ### MODIFIER-F04 Add, change or remove the options of a group
-<!-- from WORKBOOK.md sha256:0d8c6814598e -->
+<!-- from WORKBOOK.md sha256:7ba1434773c8 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Modifiers (group sheet)
@@ -260,13 +260,13 @@ field; the one of the name, the kitchen ticket name, the supplement, the tax cat
 that field is corrected, even if another one says the same, and the one of "Chosen by default" as soon as
 that switch is changed, without saving again. An option with its own tax category is charged on a separate line, which cannot be worth zero or
 less: "An option with its own tax category is billed on a line of its own: its supplement must be more
-than zero.". A group holds up to 100 options. Through the assistant, when changing or removing an option, a group
-said by its name that fits several or none brings up no card, and if before the "yes" another group fits better what
+than zero.". A group holds up to 100 options. Through the assistant, when adding, changing or removing an option, a
+group said by its name that fits several or none brings up no card, and if before the "yes" another group fits better what
 was said, nothing is touched and the new card comes up.
 Involved: SALE-F11, BASE-F97
 
 ### MODIFIER-F05 Link a group to products or categories, and unlink it
-<!-- from WORKBOOK.md sha256:88d38e692693 -->
+<!-- from WORKBOOK.md sha256:6f3840157304 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Modifiers (group sheet)
@@ -282,8 +282,9 @@ Out: the link (announces: link made or removed). At the till, the item asks for 
 **all** its categories, each group only once.
 If it fails: a product or a category that does not exist or is deleted, "This product does not exist in
 this hub." or "This category no longer exists."; a link that already exists, "This group already
-applies there.". Through the assistant, unlinking a group said by its name that fits several or none brings up no
-card, and if before the "yes" another group fits better what was said, nothing is unlinked and the new card comes up.
+applies there.". Through the assistant, when linking or unlinking a group, a group, a product or a category said by
+its name that fits several or none brings up no card, and if before the "yes" another one fits better what was said,
+nothing is linked or unlinked and the new card comes up.
 A link to a product or a category already deleted brings up no card either ("This group does not apply there."): it is
 removed by itself a few seconds after the deletion.
 Involved: INVENTORY-F01, INVENTORY-F06, MODIFIER-F09, BASE-F97
@@ -506,7 +507,7 @@ is allergic, their allergy is marked on the line.
 Involved: MODIFIER-F06, MODIFIER-F07, MODIFIER-F11, SALE-F11, SALE-F40, SALE-F41, KITCHEN-F32
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:0362fe6c68c9 -->
+<!-- from WORKBOOK.md sha256:a31233621fd7 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the person's
 own session) and the API, with the same rules and the same permissions. Designed for voice: a group is
@@ -514,31 +515,28 @@ named by its id or its name ("group Sauces"), an option by its id or its name an
 onion of Extras"), a product by its id, its SKU or its name and a category by its id or its name. If a
 name fits several, it is refused saying which ones (409 `*_ambiguous`). Before changing anything, the assistant asks
 for confirmation with its card (BASE-F97), which names each record as the screens name it, never by its id. A group
-said by its name when changing or deleting it, when changing or removing one of its options or when unlinking it from a
-product or a category is looked up as the action will look it up (the same name before one that contains it), and the
+said by its name when changing or deleting it, when adding, changing or removing one of its options or when applying it
+to a product or a category or unlinking it from them is looked up as the action will look it up (the same name before one that contains it), and the
 card shows the group that will be touched, with its full name ("Group: Spicy sauces" when "sauce" was said). If what
 was said fits several groups or none, no card comes up: the assistant hears "«sauces» names several groups: Spicy
 sauces, Sweet sauces. Say which one." and asks which one, or "This group does not exist.". The "yes" counts only for
 what the card showed: if, before confirming, someone creates a group that fits better what was said ("Sauce" when the
-card said "Spicy sauces"), nothing is touched and the new card comes up. When adding an option to a group or applying
-it said by its name, the card shows the group it found all the same and the "yes" counts only for it; if what was said
-fits several groups, the card shows it as it was said and the action asks which one. An option said by its name comes
-up as it is found, with its group ("Option: Aioli (Spicy sauces)" when "aio" was said), or as it was said if it fits
-several (hub#1245). If the group, the option or the link comes by its identifier beside another group's name, the
+card said "Spicy sauces"), nothing is touched and the new card comes up. An option said by its name comes up as it is
+found, with its group ("Option: Aioli (Spicy sauces)" when "aio" was said), and if it fits several or none, no card
+comes up and the assistant asks which one (hub#1245). If the group, the option or the link comes by its identifier beside another group's name, the
 card neither reads nor shows that name, which the action does not use: it says the record of the identifier (hub#1250).
 An option by its identifier is looked for inside the group said beside it, so that group does come up. When letting
 a group go by the link's identifier, the card does not show either the group, the product or the category whose
 identifier comes beside it, which the action does not look at (hub#1278). When applying or letting go a group, a
 product said by its SKU or its name and a category said by its name are looked up as the action will look them up,
-and the card shows the one that will be touched ("Product: Pizza" when "pizz" was said); when applying it, if what was
-said fits several, the card shows it as it was said and the action asks which one, and the "yes" counts only for what
-it showed: if, before confirming, someone creates one that fits better what was said, nothing is applied and the new
-card comes up. If the product, the category or the link comes by its identifier beside the name of another product or
+and the card shows the one that will be touched ("Product: Pizza" when "pizz" was said); if what was said fits several
+or none, no card comes up and the assistant asks which one, and the "yes" counts only for what it showed: if, before
+confirming, someone creates one that fits better what was said, nothing is applied or let go and the new card comes up. If the product, the category or the link comes by its identifier beside the name of another product or
 another category, the card does not show that name, which the action does not use: it says the one of the identifier
 (hub#1291).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:53d03be57be0 -->
+<!-- from WORKBOOK.md sha256:49fa87ccc5ba -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -549,6 +547,9 @@ another category, the card does not show that name, which the action does not us
 | The links, of a group, of a product or of a category, with pages | view | F05 | `modifier.link.list` |
 | A link by its id, or by its group and its product or category, with its `label`: "Sauces · Burger" | view | F05 | `modifier.link.get` |
 | An Inventory category by its id or its name, as the list of links names it | view | F05 | `modifier.category.get` |
+| The group said when adding an option to it or applying it: what the assistant's card reads to name it and what it checks before showing it; it is not a tool of the assistant and has no route in the API | view | F04, F05 | `modifier.group.find` |
+| The product said when applying a group, the same | view | F05 | `modifier.link.product` |
+| The category said when applying a group, the same | view | F05 | `modifier.link.category` |
 | The groups with their options of a product (its own and those of all its categories, once each), each option with its allergens | view | F06, F11 | `modifier.group.for_target` |
 | The check and pricing of some chosen options for a product: price, names, tax category, allergens, total to add and kitchen text | view | F07, F08, F12 | `modifier.selection.resolve` |
 

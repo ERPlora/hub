@@ -36,6 +36,7 @@ interface Check {
 interface TableRow {
   id: string;
   number: string;
+  zone_id: string;
   status: string;
   position_y: number;
   checks: Check[];

@@ -11,11 +11,10 @@ from live.operations import atomic, operation
 from live.outbox import record_event
 
 from apps.inventory.models import fits_unit, increment_of
-from apps.inventory.queries.reads import find_product
 from apps.pricing import events
 from apps.pricing.models import PriceItem
 from apps.pricing.queries.other_apps import call_service
-from apps.pricing.queries.reads import ITEM_NOT_FOUND, find_list, live_items
+from apps.pricing.queries.reads import ITEM_NOT_FOUND, find_item, find_list, live_items
 from apps.pricing.queries.rows import item_row, load_item, removed_row
 from apps.pricing.schemas.prices import PriceItemIn, PriceItemOut, PriceItemPatchIn, PriceItemRefIn
 from apps.pricing.schemas.price_removed import PriceRemovedOut
@@ -78,6 +77,7 @@ def _save_item(item: PriceItem) -> None:
         "or a service (by its name), in cents, from a minimum quantity on (1 by default). Repeat the product with "
         "another minimum quantity for volume prices.",
         "risk": "normal",
+        "check": ("pricing.price_list.find", "pricing.catalog.product", "pricing.catalog.service"),
     },
 )
 def add_price_item(ctx: OperationContext, data: PriceItemIn) -> dict:
@@ -116,25 +116,6 @@ def _locked_item(item_id: UUID) -> PriceItem:
     if item is None:
         raise NotFound(str(ITEM_NOT_FOUND), code="pricing.price_item_not_found")
     return item
-
-
-def _named_item(ctx: OperationContext, data: PriceItemRefIn) -> PriceItem:
-    """A price by its id, or by its list, its article and its from quantity."""
-    if data.id is not None:
-        return _locked_item(data.id)
-    price_list = find_list(data.price_list_id, data.price_list)
-    rows = live_items().filter(price_list=price_list, min_quantity=data.min_quantity)
-    if data.product_id is not None or data.product is not None:
-        rows = rows.filter(product=find_product(data.product_id, data.product))
-    elif data.service_id is not None:
-        rows = rows.filter(service_id=data.service_id)
-    else:
-        # The copy of its name: a price of a service is removed even with Services off.
-        rows = rows.filter(service_name__iexact=data.service)
-    found = rows.order_by("id").first()
-    if found is None:
-        raise NotFound(str(ITEM_NOT_FOUND), code="pricing.price_item_not_found")
-    return _locked_item(found.pk)
 
 
 @operation(
@@ -208,10 +189,11 @@ def update_price_item(ctx: OperationContext, data: PriceItemPatchIn) -> dict:
         "(SKU or name) or the service (name) and its from quantity (1 if not said). It answers what the article costs on that list now, read after removing it: "
         "price_now in cents, from the list price_now_list or, when that is null, the catalog's (price_now null: not known). Tell that price, never the price just removed.",
         "risk": "high",
+        "check": "pricing.price_item.find",
     },
 )
 def remove_price_item(ctx: OperationContext, data: PriceItemRefIn) -> dict:
-    item = _named_item(ctx, data)
+    item = _locked_item(find_item(data).pk)
     item_id, list_id = item.id, item.price_list_id
     item.delete()
     record_event(ctx, events.PRICE_ITEM_REMOVED, {"id": str(item_id), "price_list_id": str(list_id)})

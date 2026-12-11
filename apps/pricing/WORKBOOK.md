@@ -570,6 +570,13 @@ o su nombre; un servicio por su id o su nombre; un grupo por su id o su nombre (
 por su id, su nombre, su teléfono o su correo. Si un nombre vale para varios, se dice cuáles
 (`pricing.ambiguous_price_list`, `pricing.ambiguous_rule` o el de la app dueña).
 
+Una tarifa, un precio, una regla, un producto, un servicio, una categoría o un grupo de clientes dichos con
+palabras se buscan como los buscará la acción, y la tarjeta del asistente enseña lo que encuentra, entero:
+«Tarifa: Hoteles» cuando se dijo «la de hoteles», «Producto: Champú anticaspa» cuando se dijo «el anticaspa». Si
+lo dicho vale para varios o para ninguno, no sale ninguna tarjeta: el asistente oye cuáles encajan, o que no
+existe, y pregunta cuál. El «sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar otro encaja mejor
+con lo dicho, no se toca nada y sale la tarjeta nueva.
+
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
 | Qué da | Quién puede | Flujos | Servicio | En vivo |
@@ -582,6 +589,12 @@ por su id, su nombre, su teléfono o su correo. Si un nombre vale para varios, s
 | Una regla, activa o no, por su id, su código o su nombre | ver | F11, F12 | `pricing.rule.get` | no |
 | El precio de una línea (tarifa, regla, descuento y total) | ver | F13 | `pricing.price.resolve` | no |
 | El nombre del servicio, la categoría o el grupo de clientes al que apunta una tarifa, un precio o una regla, por su id (el de un servicio, con el permiso en Servicios de quien pregunta) | ver | F02, F03, F07, F08, F10, F11 | `pricing.catalog.get` | no |
+| La tarifa dicha al poner un precio: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | ver | F07 | `pricing.price_list.find` | no |
+| El precio dicho al quitarlo, por su tarifa, su artículo y su cantidad mínima, igual | ver | F08 | `pricing.price_item.find` | no |
+| El producto de un precio o de una regla, igual | ver | F07, F10, F11 | `pricing.catalog.product` | no |
+| El servicio de un precio o de una regla, con el permiso en Servicios de quien pregunta, igual | ver | F07, F10, F11 | `pricing.catalog.service` | no |
+| La categoría de una regla, igual | ver | F10, F11 | `pricing.catalog.category` | no |
+| El grupo de clientes de una tarifa o de una regla, igual | ver | F02, F03, F10, F11 | `pricing.catalog.group` | no |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -770,7 +783,12 @@ Ventas **no** requiere Tarifas y Tarifas no toca Ventas. Lo que se pide a Ventas
   `pricing.catalog.get` (Servicios no es requisito: su nombre, por `call_service`; apagada o ausente, la tarjeta lo
   deja fuera). El id de una tarifa, un precio o una regla lleva su título («Tarifa», «Precio», «Regla de
   descuento»), nunca «Registro». Sin persona detrás, sin permiso o con un id de otro negocio, el registro queda
-  fuera, nunca su id.
+  fuera, nunca su id. Lo dicho con palabras lleva su marca `*_SAID` (o `*_OF_A_PRICE`, al quitar un precio), que lo
+  lee con la lectura que lo busca como la escritura (`pricing.price_list.get`, `pricing.rule.get` o las de
+  `queries/said.py`), y cada escritura lo comprueba con esas mismas lecturas antes de la tarjeta (`check`): varios o
+  ninguno, sin tarjeta. Esas lecturas piden ver tarifas, como las demás consultas: ninguna escritura de Tarifas
+  espera una aprobación, así que su tarjeta solo la ve quien puede cambiar precios, y el servicio se lee por
+  Servicios como quien pregunta, igual que lo toma la escritura.
 - El admin de Django del Hub tiene **CRUD completo** sobre los tres modelos (PLAN §17); una
   escritura cruda del admin no deja aviso ni comprueba reglas, salvo los tramos de una regla, que lee
   como la API (`schemas.Tier`, hasta 10, cantidad creciente) porque el precio de una línea los lee así.

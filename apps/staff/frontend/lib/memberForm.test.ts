@@ -139,7 +139,7 @@ describe('formFromRecord (Edit · {name})', () => {
       specialties: 'Colour',
       bio: 'Ten years.',
       hourly_rate: '12,50',
-      commission_rate: '12.5',
+      commission_rate: '12,5',
       notes: 'Prefers mornings.',
     });
   });
