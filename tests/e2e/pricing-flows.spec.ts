@@ -433,12 +433,18 @@ test('PRICING-F12: «Deactivate» asks first; the rule waits under Inactive unti
 
   await filterStatus(page, RULES, 'Inactive');
   await expect(row(page, RULES, rule.code)).toContainText('Inactive');
-  // A tablet often repeats a tap: the second one, while the first is on its way, sends nothing and says no error.
+  // A tablet often repeats a tap. One more on the same spot once the server answered, before the live list shows the
+  // rule active, sends nothing and says no error.
+  const activation = (url: string) => url.endsWith('/api/pricing/rules/activate');
   const answers: Array<Promise<unknown>> = [];
   page.on('request', (sent) => {
-    if (sent.method() === 'POST' && sent.url().endsWith('/api/pricing/rules/activate')) answers.push(sent.response());
+    if (sent.method() === 'POST' && activation(sent.url())) answers.push(sent.response());
   });
-  await page.locator(`[data-testid=${RULES}-row-${rule.id}-activate]`).dblclick();
+  const box = (await page.locator(`[data-testid=${RULES}-row-${rule.id}-activate]`).boundingBox())!;
+  const answered = page.waitForResponse((answer) => answer.request().method() === 'POST' && activation(answer.url()));
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await answered;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(row(page, RULES, rule.code)).toHaveCount(0);
   await Promise.all(answers);
   expect(answers).toHaveLength(1);
