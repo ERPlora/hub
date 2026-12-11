@@ -2,7 +2,7 @@
 
 from django.apps import apps
 from live.meta import Category, Help, LiveAppConfig, module_configs, permissions_for_role
-from live.operations import registry
+from live.operations import INTERNAL, registry
 
 PERMISSIONS = [
     "online_order.view_qr_code",
@@ -65,6 +65,7 @@ def test_the_operations_of_the_app():
     assert {name: (op.kind, op.permission) for name, op in operations.items()} == {
         "online_order.qr_code.list": ("query", "online_order.view_qr_code"),
         "online_order.qr_code.regenerate": ("command", "online_order.change_qr_code"),
+        "online_order.qr_code.table": ("query", "online_order.change_qr_code"),
         "online_order.public.menu": ("query", "online_order.public"),
         "online_order.public.options": ("query", "online_order.public"),
         "online_order.public.send": ("command", "online_order.public"),
@@ -91,6 +92,8 @@ def test_the_operations_of_the_app():
     # Both are assistant tools; regenerating cannot be undone, so its card asks to type the confirmation.
     assert operations["online_order.qr_code.list"].ai_spec().risk == "normal"
     assert operations["online_order.qr_code.regenerate"].ai_spec().risk == "high"
+    # The read of the table said, as regenerating finds it, only names it on the card and checks it before the card.
+    assert operations["online_order.qr_code.table"].ai is INTERNAL
     # The table's page reads, its order and the orders it sent are the customer's, not the team's assistant's tools.
     assert not any(operations[f"online_order.public.{name}"].ai for name in ("menu", "options", "send", "orders", "check", "pay", "payment"))
     # The staff reads and decides on the orders with the assistant too; the count is the bell's, and the read of one

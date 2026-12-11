@@ -1359,6 +1359,7 @@
       "online_order__public__payment": "Leer cómo va un pago con tarjeta que un móvil ha empezado desde su mesa",
       "online_order__public__send": "Enviar un pedido online",
       "online_order__qr_code__list": "Buscar los códigos QR de las mesas",
+      "online_order__qr_code__table": "Buscar la mesa cuyo código QR se regenera",
       "online_order__settings__get": "Leer los ajustes de Pedidos online",
       "online_order__settings__update": "Cambiar los ajustes de Pedidos online",
       "payment__method__activate": "Activar un método de pago",

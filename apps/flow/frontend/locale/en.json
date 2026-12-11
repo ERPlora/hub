@@ -1359,6 +1359,7 @@
       "online_order__public__payment": "Read how a card payment a phone started from its table is going",
       "online_order__public__send": "Send an online order",
       "online_order__qr_code__list": "Look for the tables' QR codes",
+      "online_order__qr_code__table": "Find the table whose QR code is regenerated",
       "online_order__settings__get": "Read the online orders settings",
       "online_order__settings__update": "Change the online orders settings",
       "payment__method__activate": "Turn on a payment method",
