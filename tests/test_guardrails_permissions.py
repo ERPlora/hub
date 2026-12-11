@@ -178,6 +178,16 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "staff.add_member or staff.change_member, what the two writes it checks before the assistant's card ask for "
         "(STAFF-F01, STAFF-F03); no route and no assistant tool.",
     ),
+    "staff.member.find": (
+        CHECKED_INSIDE,
+        "staff.change_member or staff.delete_member, what the writes it checks before the assistant's card ask for "
+        "(STAFF-F02, STAFF-F05, STAFF-F06); no route and no assistant tool.",
+    ),
+    "staff.member.holder": (
+        CHECKED_INSIDE,
+        "staff.manage_settings or staff.manage_time_off, what the writes it checks before the assistant's card ask for "
+        "(STAFF-F13, STAFF-F17); no route and no assistant tool.",
+    ),
     "staff.member.current": (
         OWN_SESSION,
         "The caller's own staff record, its id and name only, never the pay: a cashier who does not see the team "

@@ -13,7 +13,8 @@ from base.models import HubUser, Membership
 from base.queries.people import by_shown_name, team_name
 from base.text_search import contains_text
 
-from .reads import _page, require_any
+from .access import require_any
+from .reads import _page
 
 #: Who may read the accounts: whoever adds or edits a record (the «Hub user» selector of the form). The list asks for
 #: the team's view to reach it, since an operation names one permission and an assistant tool needs one.

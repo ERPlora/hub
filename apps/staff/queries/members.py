@@ -26,7 +26,8 @@ from base.ordering import list_order_for
 from base.sensitive import VIEW_TEAM_CONTACT
 from base.text_search import contains_text
 
-from .reads import _page, business_today, live_members, own_member, require_any, resolve_member
+from .access import require_any
+from .reads import _page, business_today, live_members, own_member, resolve_member
 from .time_off_reads import _away_on, live_time_off
 
 # The model columns behind each sort key of the schemas.

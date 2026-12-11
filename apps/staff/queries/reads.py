@@ -10,7 +10,6 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.permissions import refusal
 
 from apps.staff.models import Member
 from apps.staff.schemas.fields import PageIn
@@ -68,13 +67,6 @@ def resolve_member(
     if member is None:
         raise NotFound(str(MEMBER_NOT_FOUND))
     return member
-
-
-def require_any(ctx: OperationContext, permissions: tuple[str, ...]) -> None:
-    """Refuse whoever has none of ``permissions``: a read that checks several writes before their card asks for no more
-    than any of them asks for."""
-    if not any(ctx.has(permission) for permission in permissions):
-        raise refusal(permissions[0])
 
 
 def actor_user_id(ctx: OperationContext) -> UUID | None:
