@@ -84,7 +84,9 @@ class SettingsPatchIn(Closed):
     allow_custom: bool | None = Field(None, description="Allow another amount besides the suggestions.")
     preselected: Chosen | None = Field(None, description="Which suggestion comes chosen, 1 to 3; 0: «No tip».")
     methods: list[MethodSuggestionsIn] | None = Field(
-        None, description="The suggestions of each payment method sent; the others keep theirs."
+        None,
+        title=gettext_noop("Suggestions by payment method"),
+        description="The suggestions of each payment method sent; the others keep theirs.",
     )
 
 
