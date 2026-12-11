@@ -108,10 +108,21 @@ describe('ExpenseDetailPage: a refused field’s reason goes once corrected', ()
   it('a field of a VAT line is told apart by its name, even with the same words as another', async () => {
     const s = await openReview();
     const same = 'Enter a whole number.';
-    await confirmRefused(s, { 'vat_breakdown.0.base': same, 'vat_breakdown.0.tax': same });
-    await type(s, 'expense-vat-base-0', '100.00');
-    expect(reasonOf(s, 'expense-vat-base-0')).toBeUndefined();
-    expect(reasonOf(s, 'expense-vat-tax-0')).toBe(same);
+    const line = ['expense-vat-base-0', 'expense-vat-rate-0', 'expense-vat-tax-0'];
+    for (const typed of line) {
+      await confirmRefused(s, { 'vat_breakdown.0.base': same, 'vat_breakdown.0.rate': same, 'vat_breakdown.0.tax': same });
+      await type(s, typed, '10');
+      expect(line.map((each) => reasonOf(s, each))).toEqual(line.map((each) => each === typed ? undefined : same));
+    }
+  });
+
+  it('the withholding rate and its amount are told apart by their names too', async () => {
+    const s = await openReview();
+    const same = 'Enter a whole number.';
+    await confirmRefused(s, { withholding_rate: same, withholding_amount: same });
+    await type(s, 'expense-form-withholding-rate', '15');
+    expect(reasonOf(s, 'expense-form-withholding-rate')).toBeUndefined();
+    expect(reasonOf(s, 'expense-form-withholding-amount')).toBe(same);
   });
 
   it('removing a VAT line takes away its reasons and those of the lines that move up into its place', async () => {
@@ -154,5 +165,23 @@ describe('ExpenseDetailPage: a refused field’s reason goes once corrected', ()
     expect(reasonOf(s, 'expense-form-supplier')).toBe(TO_FILL);
     await type(s, 'expense-form-supplier', 'Iberdrola');
     expect(reasonOf(s, 'expense-form-supplier')).toBeUndefined();
+  });
+
+  it('a save refused after a refused confirmation leaves only its own reasons, and the old ones do not come back', async () => {
+    const s = await openEmpty();
+    await confirmRefused(s, { supplier_name: TO_FILL, number: TO_FILL });
+    await type(s, 'expense-form-supplier', 'Figma');
+    s.answerBy({ '/api/expense/expenses/update': refused({ withholding_rate: 'Enter a number.' }) });
+    await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
+    await flush();
+    expect(reasonOf(s, 'expense-form-withholding-rate')).toBe('Enter a number.');
+    expect(reasonOf(s, 'expense-form-number')).toBeUndefined();
+
+    await type(s, 'expense-form-withholding-rate', '15');
+    s.answerBy({ '/api/expense/expenses/update': [200, expenseDetail({ ...EMPTY, vat_breakdown: [], supplier_name: 'Figma' })] });
+    await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
+    await flush();
+    expect(reasonOf(s, 'expense-form-supplier')).toBeUndefined();
+    expect(reasonOf(s, 'expense-form-number')).toBeUndefined();
   });
 });

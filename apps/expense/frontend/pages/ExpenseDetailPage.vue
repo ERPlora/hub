@@ -77,6 +77,10 @@ function cancelEdit(): void {
 watch(current, (expense) => {
   if (expense && (expense.id !== draft.value?.id || !dirty.value)) take(expense);
 }, { immediate: true });
+// A refused save is the last try: what an earlier «Confirm» said would come back once that save goes through.
+watch(() => update.error.value, (refused) => {
+  if (refused) confirmCommand.error.value = null;
+});
 watch(() => live.data.value, () => {
   locallySaved.value = undefined;
 });
