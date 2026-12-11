@@ -1,0 +1,50 @@
+"""Schemas of signing in with Microsoft: starting it for an address (or for an account to sign in again), and coming
+back from Microsoft's page with what it answered. No output carries the grant."""
+
+from typing import Annotated, Self
+from uuid import UUID
+
+from django.utils.translation import gettext_lazy as _
+from ninja import Field, Schema
+from pydantic import StringConstraints, model_validator
+
+from apps.email_inbox.schemas.accounts import AccountStatus, Address
+
+ONE_OF_THEM = _("Give the address to connect or the account to sign in again.")
+
+
+class MicrosoftSignInIn(Schema):
+    address: Address | None = Field(None, description="The mailbox to connect; none to sign in again to account_id.")
+    account_id: UUID | None = Field(None, description="The Microsoft account to sign in again; none to connect address.")
+
+    @model_validator(mode="after")
+    def _one_of_them(self) -> Self:
+        if (self.address is None) == (self.account_id is None):
+            raise ValueError(str(ONE_OF_THEM))
+        return self
+
+
+class MicrosoftSignInOut(Schema):
+    url: str = Field(description="Microsoft's page, where the person signs in and gives permission.")
+    admin_consent_url: str = Field(
+        description="Microsoft's page where an administrator approves ERPlora for their organization, to send them "
+        "when Microsoft asks for it."
+    )
+
+
+class MicrosoftConnectIn(Schema):
+    state: Annotated[str, StringConstraints(min_length=1, max_length=1024)] = Field(
+        description="The state the sign-in left, as Microsoft gave it back."
+    )
+    code: Annotated[str, StringConstraints(max_length=4096)] | None = Field(None, description="Microsoft's code.")
+    error: Annotated[str, StringConstraints(max_length=128)] | None = Field(None, description="Microsoft's refusal.")
+    error_description: Annotated[str, StringConstraints(max_length=2048)] | None = Field(
+        None, description="Microsoft's words for its refusal."
+    )
+
+
+class MicrosoftConnectOut(Schema):
+    id: UUID = Field(description="The account's id.")
+    address: str = Field(description="Its email address.")
+    status: AccountStatus = Field(description="importing: its last 30 days are being read.")
+    reconnected: bool = Field(description="Whether it was an account already connected, signed in again.")

@@ -21,6 +21,7 @@ On its own::
         --user dir@domain.example:password --state-dir /tmp/fake-mail
 
 It serves IMAP and SMTP over SSL/TLS (``--imap-starttls-port`` and ``--smtp-starttls-port`` give their STARTTLS ones),
+and with ``--microsoft-port`` the fake Microsoft too (``fake_microsoft_server``), with the same certificate; it
 writes ``ready`` once it listens, takes each ``seed/<address>/<folder>/*.eml`` dropped into the state folder as a new
 message of that folder (and deletes the file), and writes what its SMTP server takes into ``received/``.
 
@@ -51,6 +52,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID
 
 from apps.email_inbox.tests.fake_imap import HOST, Command, FakeImap, Mailbox, MailStore
+from apps.email_inbox.tests.fake_microsoft_server import FakeMicrosoftServer
 
 
 # The certificate
@@ -338,6 +340,7 @@ def _arguments(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--imap-starttls-port", type=int, default=0)
     parser.add_argument("--smtp-starttls-port", type=int, default=0)
     parser.add_argument("--user", action="append", default=[], help="address:password, once per mailbox")
+    parser.add_argument("--microsoft-port", type=int, default=None, help="also serve the fake Microsoft there")
     parser.add_argument("--state-dir", type=Path, required=True)
     return parser.parse_args(argv)
 
@@ -367,11 +370,16 @@ def main(argv: list[str] | None = None) -> None:
         folder.mkdir(parents=True, exist_ok=True)
     ports = {"imap_port": arguments.imap_port, "smtp_port": arguments.smtp_port}
     ports |= {"imap_starttls_port": arguments.imap_starttls_port, "smtp_starttls_port": arguments.smtp_starttls_port}
-    mail = FakeMail(make_certificate(state), **ports).start()
+    certificate = make_certificate(state)
+    mail = FakeMail(certificate, **ports).start()
     for user in arguments.user:
         address, _, password = user.partition(":")
         mail.add_user(address, password)
     listening = dict(zip(("imap", "imap_starttls", "smtp", "smtp_starttls"), (s.port for s in mail.servers), strict=True))
+    microsoft = None
+    if arguments.microsoft_port is not None:
+        microsoft = FakeMicrosoftServer(certificate.server_context(), arguments.microsoft_port).start()
+        listening["microsoft"] = microsoft.port
     (state / "ready.tmp").write_text(json.dumps(listening))
     (state / "ready.tmp").rename(state / "ready")
     print(f"Fake mail listening on {listening}; SSL_CERT_FILE={state / 'ca-bundle.pem'}", flush=True)
@@ -386,6 +394,8 @@ def main(argv: list[str] | None = None) -> None:
         pass
     finally:
         mail.stop()
+        if microsoft is not None:
+            microsoft.stop()
 
 
 if __name__ == "__main__":

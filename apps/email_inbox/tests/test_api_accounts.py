@@ -1,33 +1,14 @@
 """The accounts' routes answer as their operations do: the same rows, the same refusals in the error envelope, and the
 same permissions, for business A's host."""
 
-import json
-
-import pytest
-
 from apps.email_inbox.models import Account
-from apps.email_inbox.tests.conftest import HOST, HUB_DB, make_account
+from apps.email_inbox.tests.conftest import HOST, HUB_DB, make_account, post
 
 pytestmark = HUB_DB
 
 
 def get(client, path, **params):
     return client.get(f"/api{path}", params, HTTP_HOST=HOST)
-
-
-def post(client, path, data):
-    return client.post(f"/api{path}", json.dumps(data), content_type="application/json", HTTP_HOST=HOST)
-
-
-@pytest.fixture
-def owner(make_user):
-    return make_user("marta", role="hub_owner", first_name="Marta")
-
-
-@pytest.fixture
-def owner_client(client, owner):
-    client.force_login(owner)
-    return client
 
 
 def test_settings_list_every_account_with_who_sees_it(owner_client, owner):

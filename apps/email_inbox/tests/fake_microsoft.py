@@ -2,10 +2,13 @@
 mailboxes kept in memory. Never a real account, and nothing reaches the network: a request nothing here answers fails
 the test.
 
-- ``grant(user)`` signs ``user`` in as the sign-in does (an authorization code redeemed with msal) and gives the grant
-  it leaves: msal's token cache, serialized. ``access`` names the shared mailboxes that person may open.
-- The token endpoint renews an access token with a refresh token it gave, and gives a new refresh token each time;
-  ``answer_token`` makes its next answer whatever a test needs (a refusal, a 503).
+- ``authorize(page, user)`` plays Microsoft's page at the address a sign-in opened: ``user`` signs in (``personal``,
+  with an account of Outlook.com), and the page comes back with a code for it and the sign-in's state. ``access`` names the
+  shared mailboxes that person may open. ``grant(user)`` does the whole sign-in and gives the grant it leaves: msal's
+  token cache, serialized.
+- The token endpoint redeems each code once, renews an access token with a refresh token it gave, and gives a new
+  refresh token each time; ``answer_code`` and ``answer_token`` make its next answer to a code or to a renewal whatever a
+  test needs (a refusal, a 503).
 - Graph serves each mailbox's inbox and sent items (``messages/delta`` and ``$value``) with immutable ids, sends
   (``sendMail``, and a draft with its attachments and upload sessions) and refuses a mailbox to whoever has no access
   to it; ``answer_graph`` makes the next answer of a path whatever a test needs, before or after doing what it asks. A
@@ -28,8 +31,6 @@ import msal
 import pytest
 import respx
 
-from apps.email_inbox import microsoft
-
 CLIENT_ID = "hub-application"
 CLIENT_SECRET = "hub-application-secret"
 AUTHORITY = "https://login.microsoftonline.com/common"
@@ -48,6 +49,8 @@ FOLDERS = ("inbox", "sentitems", "drafts")
 DENIED = "Access is denied. Check credentials and try again."
 NOT_ENABLED = "The mailbox is either inactive, soft-deleted, or is hosted on-premise."
 EXPIRED = "Access token has expired or is not yet valid."
+#: The tenant of every personal account of Microsoft (Outlook.com, Hotmail, Live).
+PERSONAL_TENANT = "9188040d-6c67-4c5b-b112-36a304b66dad"
 
 
 def _b64(data: dict) -> str:
@@ -109,7 +112,11 @@ class _Call:
 
 
 class FakeMicrosoft:
-    def __init__(self, router: respx.Router):
+    """Microsoft at ``authority`` (its sign-in) and ``graph`` (its mail), the upload sessions at ``uploads``: Microsoft's
+    own addresses in pytest, this machine's for the browser tests (``fake_microsoft_server``)."""
+
+    def __init__(self, router: respx.Router, *, authority=AUTHORITY, graph=GRAPH, uploads=UPLOADS):
+        self.authority, self.graph, self.uploads = authority, graph, uploads
         self.mailboxes: dict[str, FakeMailbox] = {}
         self.access: dict[str, set[str]] = {}
         self.requests: list[httpx.Request] = []
@@ -124,44 +131,60 @@ class FakeMicrosoft:
         self._change = itertools.count(1)
         self.change = 0
         self._access_tokens: dict[str, str] = {}
-        self._refresh_tokens: dict[str, tuple[str, str]] = {}
-        self._codes: dict[str, tuple[str, str]] = {}
+        self._refresh_tokens: dict[str, tuple[str, str, str]] = {}
+        self._codes: dict[str, tuple[str, str, str]] = {}
+        self._code_answers: list[httpx.Response | Exception] = []
+        self._discovery_answers: list[httpx.Response | Exception] = []
         self._token_answers: list[httpx.Response | Exception] = []
         self._graph_answers: list[tuple[str, httpx.Response | Exception, bool]] = []
         self._listings: dict[str, tuple[list[dict], str]] = {}
         self._uploads: dict[str, dict] = {}
-        router.get(f"{AUTHORITY}/v2.0/.well-known/openid-configuration").mock(side_effect=self._discovery)
-        router.post(f"{AUTHORITY}/oauth2/v2.0/token").mock(side_effect=self._token)
-        router.route(url__startswith=GRAPH).mock(side_effect=self._graph)
-        router.put(url__startswith=UPLOADS).mock(side_effect=self._upload)
+        router.get(f"{authority}/v2.0/.well-known/openid-configuration").mock(side_effect=self._discovery)
+        router.post(f"{authority}/oauth2/v2.0/token").mock(side_effect=self._token)
+        router.route(url__startswith=graph).mock(side_effect=self._graph)
+        router.put(url__startswith=uploads).mock(side_effect=self._upload)
 
     # What a test sets up
 
     def mailbox(self, address: str) -> FakeMailbox:
         return self.mailboxes.setdefault(address.casefold(), FakeMailbox(self, address))
 
-    def grant(self, user: str, *, access: tuple[str, ...] = ()) -> str:
-        """``user`` signed in, with access to the shared mailboxes ``access``: the grant msal leaves, serialized."""
+    def authorize(self, page: str, user: str, *, access: tuple[str, ...] = (), personal: bool = False) -> dict:
+        """Microsoft's page at the address ``page`` a sign-in opened: ``user`` signs in, with access to the shared
+        mailboxes ``access``, and it comes back with a code and the sign-in's state."""
         self.mailbox(user)
         self.access[user.casefold()] = {address.casefold() for address in access}
         code = f"code-{next(self.ids)}"
+        asked = {key: values[0] for key, values in parse_qs(urlsplit(page).query).items()}
+        # The page puts in the id token the nonce it was sent (msal sends its hash).
+        self._codes[code] = (user, asked["nonce"], PERSONAL_TENANT if personal else "tenant")
+        return {"code": code, "state": asked["state"]}
+
+    def grant(self, user: str, *, access: tuple[str, ...] = ()) -> str:
+        """``user`` signed in, with access to the shared mailboxes ``access``: the grant msal leaves, serialized."""
         cache, start = msal.SerializableTokenCache(), len(self.requests)
         with httpx.Client() as client:
             app = msal.ConfidentialClientApplication(
                 CLIENT_ID,
                 client_credential=CLIENT_SECRET,
-                authority=AUTHORITY,
+                authority=self.authority,
                 token_cache=cache,
                 http_client=client,
                 instance_discovery=False,
             )
             flow = app.initiate_auth_code_flow(SCOPES, redirect_uri=REDIRECT, response_mode="form_post")
-            # The authorization page puts in the id token the nonce it was sent (msal sends its hash).
-            self._codes[code] = (user, parse_qs(urlsplit(flow["auth_uri"]).query)["nonce"][0])
-            answer = {"code": code, "state": flow["state"]}
+            answer = self.authorize(flow["auth_uri"], user, access=access)
             assert "access_token" in app.acquire_token_by_auth_code_flow(flow, answer)
         del self.requests[start:]
         return cache.serialize()
+
+    def answer_discovery(self, answer: httpx.Response | Exception) -> None:
+        """The next answer to the sign-in addresses being asked for; an exception, a request that never got one."""
+        self._discovery_answers.append(answer)
+
+    def answer_code(self, answer: httpx.Response | Exception) -> None:
+        """The token endpoint's next answer to a code; an exception, a request that never got one."""
+        self._code_answers.append(answer)
 
     def answer_token(self, answer: httpx.Response | Exception) -> None:
         """The token endpoint's next answer to a renewal; an exception, a request that never got one."""
@@ -179,12 +202,17 @@ class FakeMicrosoft:
         """Every access token given so far stops working, as one revoked or past its time."""
         self._access_tokens.clear()
 
+    def revoke(self) -> None:
+        """Every permission given so far is withdrawn: its access tokens and its refresh tokens stop working."""
+        self._access_tokens.clear()
+        self._refresh_tokens.clear()
+
     def forget_changes(self, address: str, folder: str) -> None:
         """The delta links of ``folder`` given so far stop working (``SyncStateNotFound``)."""
         self.mailbox(address).forgotten.add(folder)
 
     def graph_requests(self) -> list[httpx.Request]:
-        return [request for request in self.requests if str(request.url).startswith(GRAPH)]
+        return [request for request in self.requests if str(request.url).startswith(self.graph)]
 
     def next_change(self) -> int:
         self.change = next(self._change)
@@ -194,11 +222,13 @@ class FakeMicrosoft:
 
     def _discovery(self, request: httpx.Request) -> httpx.Response:
         self.discoveries += 1
+        if self._discovery_answers:
+            return _given(self._discovery_answers.pop(0))
         return httpx.Response(
             200,
             json={
-                "authorization_endpoint": f"{AUTHORITY}/oauth2/v2.0/authorize",
-                "token_endpoint": f"{AUTHORITY}/oauth2/v2.0/token",
+                "authorization_endpoint": f"{self.authority}/oauth2/v2.0/authorize",
+                "token_endpoint": f"{self.authority}/oauth2/v2.0/token",
                 "issuer": "https://login.microsoftonline.com/{tenantid}/v2.0",
             },
         )
@@ -209,26 +239,31 @@ class FakeMicrosoft:
         if form.get("client_secret") != CLIENT_SECRET:
             return token_error("invalid_client", "AADSTS7000215: Invalid client secret provided.", status=401)
         if form["grant_type"] == "authorization_code":
-            user, nonce = self._codes.pop(form["code"])
-            return self._issued(user, form["scope"], nonce=nonce)
+            return self._redeemed(form)
         self.refreshes += 1
         if self._token_answers:
-            answer = self._token_answers.pop(0)
-            if isinstance(answer, Exception):
-                raise answer
-            return answer
+            return _given(self._token_answers.pop(0))
         given = self._refresh_tokens.get(form["refresh_token"])
         if given is None:
             return token_error("invalid_grant", "AADSTS9002313: Invalid request.\r\nTrace ID: 1", suberror="bad_token")
         # An access token carries every permission given, whatever the renewal asked for.
-        return self._issued(*given)
+        user, scope, tenant = given
+        return self._issued(user, scope, tenant=tenant)
 
-    def _issued(self, user: str, scope: str, *, nonce: str = "") -> httpx.Response:
+    def _redeemed(self, form: dict) -> httpx.Response:
+        if self._code_answers:
+            return _given(self._code_answers.pop(0))
+        if form["code"] not in self._codes:
+            return token_error("invalid_grant", "AADSTS54005: OAuth2 Authorization code was already redeemed.")
+        user, nonce, tenant = self._codes.pop(form["code"])
+        return self._issued(user, form["scope"], nonce=nonce, tenant=tenant)
+
+    def _issued(self, user: str, scope: str, *, nonce: str = "", tenant: str = "tenant") -> httpx.Response:
         number = next(self.ids)
         access, refresh = f"access-{number}", f"refresh-{number}"
-        self._access_tokens[access], self._refresh_tokens[refresh] = user, (user, scope)
+        self._access_tokens[access], self._refresh_tokens[refresh] = user, (user, scope, tenant)
         now = int(dt.datetime.now(dt.UTC).timestamp())
-        claims = {"aud": CLIENT_ID, "iss": "https://login.microsoftonline.com/tenant/v2.0", "tid": "tenant"}
+        claims = {"aud": CLIENT_ID, "iss": f"https://login.microsoftonline.com/{tenant}/v2.0", "tid": tenant}
         claims |= {"oid": f"oid-{user}", "preferred_username": user, "iat": now, "nbf": now, "exp": now + 3600}
         claims |= {"nonce": nonce} if nonce else {}
         return httpx.Response(
@@ -240,7 +275,7 @@ class FakeMicrosoft:
                 "access_token": access,
                 "refresh_token": refresh,
                 "id_token": f"{_b64({'alg': 'none'})}.{_b64(claims)}.",
-                "client_info": _b64({"uid": f"oid-{user}", "utid": "tenant"}),
+                "client_info": _b64({"uid": f"oid-{user}", "utid": tenant}),
             },
         )
 
@@ -347,7 +382,7 @@ class FakeMicrosoft:
         item = json.loads(call.request.content)["AttachmentItem"]
         session = f"session-{next(self.ids)}"
         self._uploads[session] = {"mailbox": call.mailbox, "draft": call.match["id"], "item": item, "data": b""}
-        return httpx.Response(201, json={"uploadUrl": f"{UPLOADS}/{session}", "nextExpectedRanges": ["0-"]})
+        return httpx.Response(201, json={"uploadUrl": f"{self.uploads}/{session}", "nextExpectedRanges": ["0-"]})
 
     def _send_draft(self, call: _Call) -> httpx.Response:
         draft = call.mailbox.folders["drafts"].pop(call.match["id"])
@@ -407,6 +442,13 @@ class FakeMicrosoft:
         return httpx.Response(201)
 
 
+def _given(answer: httpx.Response | Exception) -> httpx.Response:
+    """An answer a test gave: the response, or the exception of a request that never got one."""
+    if isinstance(answer, Exception):
+        raise answer
+    return answer
+
+
 def _owner_and_rest(path: str, user: str) -> tuple[str, str]:
     if path.startswith("me/"):
         return user, path.removeprefix("me/")
@@ -437,6 +479,9 @@ def _mime_of(request: httpx.Request) -> bytes:
 @pytest.fixture
 def fake_microsoft(settings):
     """Microsoft for the test, and ERPlora's application at it."""
+    # Imported here: the browser tests' fake Microsoft (fake_microsoft_server) loads this module without Django.
+    from apps.email_inbox import microsoft
+
     settings.MICROSOFT_CLIENT_ID, settings.MICROSOFT_CLIENT_SECRET = CLIENT_ID, CLIENT_SECRET
     microsoft.HTTP_CACHE.clear()
     with respx.mock(assert_all_called=False) as router:

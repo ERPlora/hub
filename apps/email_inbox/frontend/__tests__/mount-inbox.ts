@@ -1,6 +1,7 @@
 // Test helper of the email inbox's pages and components: `mountInShell` with the inbox's words over Customers' (its
 // CustomerSearch) and base's, its people and the rows its tests share.
 import type { SessionMe } from '@erplora/ui/shell';
+import { vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
@@ -12,6 +13,15 @@ import es from '../locale/es.json';
 import type { AccountOut } from '../operations/accounts';
 import type { ConversationOut, ConversationPage } from '../operations/conversations';
 import type { MessageOut } from '../operations/messages';
+
+// A test never leaves the page for Microsoft's: `leaveTo` hands the address to `leaving`, which the test reads.
+vi.mock('../../../../base/frontend/lib/access', async (original) => ({
+  ...(await original<typeof import('../../../../base/frontend/lib/access')>()),
+  leaveTo: (url: string) => leaving(url),
+}));
+
+/** Where the page would have left for (`leaveTo`). */
+export const leaving = vi.fn<(url: string) => void>();
 
 /** An administrator: every permission of the inbox (apps.py `role_permissions`), and Customers'. */
 export const ADMIN: SessionMe = withMenu('email_inbox', {
@@ -63,6 +73,7 @@ export const account = (over: Partial<AccountOut> = {}): AccountOut => ({
   address: 'citas@salon.example',
   status: 'connected',
   status_message: '',
+  transport: 'imap',
   is_chat: false,
   unread: 2,
   connected_at: '2026-11-01T09:00:00Z',

@@ -150,6 +150,20 @@ def test_an_account_whose_password_was_rejected_keeps_nothing_and_says_why(luis,
     assert not Message.objects.filter(direction="outbound").exists()
 
 
+def test_a_microsoft_account_whose_permission_stopped_says_to_sign_in_with_microsoft_again(luis, citas, thread):
+    citas.status, citas.transport = "password_rejected", "graph"
+    citas.save()
+
+    with pytest.raises(Conflict) as refused:
+        send({"conversation_id": str(thread.id), "text": "Hola", "send_key": key()}, luis)
+
+    assert refused.value.code == "email_inbox.password_rejected"
+    assert refused.value.message == (
+        "The account citas@salon.example lost its permission at Microsoft: until someone signs in with Microsoft "
+        "again, no email arrives or leaves from it."
+    )
+
+
 def test_an_account_out_of_reach_is_as_if_it_did_not_exist(make_user, thread, citas):
     eva = make_user("eva")
 

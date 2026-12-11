@@ -1,6 +1,7 @@
 // The inbox's accounts (EMAIL_INBOX-F09): «All» first and then each account the person has access to, the chat's one
 // first with «Business chat» under its address, each with its unread conversations and «Check the password» when its
-// server refused it; the «+» to connect one only for whoever configures; on a phone the same choice in a selector.
+// server refused it («Sign in with Microsoft again» for a Microsoft account whose permission stopped working); the «+»
+// to connect one only for whoever configures; on a phone the same choice in a selector.
 import { describe, expect, it } from 'vitest';
 
 import { account, click, EMPLOYEE, ionValue, mountInbox, words } from '../__tests__/mount-inbox';
@@ -29,6 +30,12 @@ describe('AccountColumn', () => {
     const { item } = await mountColumn();
     expect(item('info').find('[data-testid="email-inbox-account-check-password"]').text()).toBe('Check the password');
     expect(item('chat').find('[data-testid="email-inbox-account-check-password"]').exists()).toBe(false);
+  });
+
+  it('asks to sign in with Microsoft again on a Microsoft account whose permission stopped working', async () => {
+    const graph = account({ id: 'ana', address: 'ana@outlook.com', transport: 'graph', status: 'password_rejected' });
+    const { item } = await mountColumn({ accounts: [graph] });
+    expect(item('ana').find('[data-testid="email-inbox-account-check-password"]').text()).toBe('Sign in with Microsoft again');
   });
 
   it('says which account is chosen and asks for another when one is tapped', async () => {

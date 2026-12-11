@@ -42,7 +42,8 @@ class Outcome:
 
 
 def _failed(failure: MailServerError) -> Outcome:
-    return Outcome(_KINDS.get(type(failure), NO_ANSWER), failure.message[:500])
+    kind = next((kind for error, kind in _KINDS.items() if isinstance(failure, error)), NO_ANSWER)
+    return Outcome(kind, failure.message[:500])
 
 
 def carried(hand: Callable[[], None]) -> Outcome:
