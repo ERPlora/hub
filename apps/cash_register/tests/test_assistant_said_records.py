@@ -74,6 +74,24 @@ def test_what_is_said_by_words_is_shown_as_what_the_write_finds(till):
             assert {name: said.get(name) for name in expected} == expected, (write, language)
 
 
+def test_beside_the_id_the_write_takes_the_card_names_the_record_once(till):
+    """The write takes the session or the drawer by its id and leaves the words aside: the card names it by the id
+    only, never the words beside it."""
+    bar, shift = Register.objects.get(name="Barra"), Session.objects.get(number=till["open"])
+    for write, arguments in (
+        ("cash_register.session.open", {"register_id": str(bar.id), "register_name": "Patio"}),
+        ("cash_register.register.update", {"register_id": str(bar.id), "register_name": "Patio", "name": "Terraza"}),
+        ("cash_register.count.add", {"session_id": str(shift.id), "session": "S-991231-0042", "total": 12000}),
+        ("cash_register.session.print", {"session_id": str(shift.id), "session": "S-991231-0042"}),
+    ):
+        said = card_of(write, arguments, "es")
+        named = "register" if "register_id" in arguments else "session"
+        assert (said.get(f"{named}_id"), f"{named}_name" in said or named in said) == (
+            "Barra" if named == "register" else shift.number,
+            False,
+        ), write
+
+
 def test_the_cashier_gets_the_card_of_what_they_said(till):
     """The employee, the least of the till roles, finds what they say and gets the card of every write they may run."""
     cashier = ctx_for("hub_employee", language="es")
