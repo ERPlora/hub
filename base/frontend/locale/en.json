@@ -819,7 +819,7 @@
       },
       "roles": {
         "hub_owner": "Owner",
-        "hub_admin": "Administrator",
+        "hub_admin": "Admin",
         "hub_manager": "Manager",
         "hub_employee": "Employee",
         "hub_accountant": "Accountant"
@@ -910,7 +910,7 @@
       },
       "roles": {
         "hub_owner": "Owner",
-        "hub_admin": "Administrator",
+        "hub_admin": "Admin",
         "hub_manager": "Manager",
         "hub_employee": "Employee",
         "hub_accountant": "Accountant"

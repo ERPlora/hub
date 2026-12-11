@@ -2673,7 +2673,7 @@ Screen: Employees · Roles; Employees · Roles · What it allows
 Steps:
   1. In **Employees › Roles**, the roles of this business. Each person gets one when invited on erplora.com, and
      it is changed there.
-  2. A row per role (on a phone, the role and how many people have it; the rest, when the row opens): "Owner", "Administrator", "Manager", "Employee" and "Accountant", with
+  2. A row per role (on a phone, the role and how many people have it; the rest, when the row opens): "Owner", "Admin", "Manager", "Employee" and "Accountant", with
      "Basic", how many people have it and how many permissions it gives. They are erplora.com's basic roles:
      each app brings what it gives each basic role in it, and an app may bring a basic role of its own when its
      features call for it. Below them, by their name, the business's own roles, with "Custom": whoever

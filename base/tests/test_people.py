@@ -10,11 +10,13 @@ of them. The roles are erplora.com's, with how many people and permissions each 
 import base64
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 from django.contrib.auth.hashers import make_password
 from django.core.cache import cache
 from django.utils import timezone
+from django.utils.translation import override
 from live.assistant import description
 from live.context import OperationContext
 from live.errors import OperationError
@@ -444,6 +446,16 @@ class TestTheRoles:
         assert roles["hub_admin"]["permissions"] > roles["hub_manager"]["permissions"] > roles["hub_employee"]["permissions"] > 0
         assert all(role["origin"] == "basic" for role in roles.values())
         assert roles["hub_manager"]["label"] == "Manager"
+
+    @pytest.mark.parametrize("language", ["en", "es"])
+    def test_a_role_has_one_name_whether_the_server_or_the_screen_says_it(self, language):
+        # «Role» of Staff is said by the server; the Roles tab, a person's page and «My profile» say it from the
+        # screen's catalogue.
+        catalogue = json.loads((Path(__file__).parents[1] / "frontend" / "locale" / f"{language}.json").read_text())
+        with override(language):
+            server = {role.value: str(role.label) for role in Membership.Role}
+        assert catalogue["base"]["people"]["roles"] == server
+        assert catalogue["base"]["profile"]["roles"] == server
 
 
 class TestPermissions:
