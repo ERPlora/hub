@@ -48,7 +48,7 @@ def test_0001_goes_back_and_the_business_s_migrator_brings_it_again(database):
     assert tables(database) == TABLES
     MigrationExecutor(database).migrate([("redsys", None)])
     assert tables(database) == set()
-    assert schema.migrate_apps(database.alias, ["redsys"]) == ["redsys.0001_initial"]
+    assert schema.migrate_apps(database.alias, ["redsys"]) == ["redsys.0001_initial", "redsys.0002_custom_data"]
     assert tables(database) == TABLES
     assert schema.migrate_apps(database.alias, ["redsys"]) == []
 
