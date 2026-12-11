@@ -13,10 +13,12 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { createViaPage, listReady, row, rowNames } from './demo-items';
 import { healthy, listeningPids, startRunserver, viteReady, waitFor } from './dev-server';
-import { decodeSubs } from './live-streams';
+import { decodeSubs, isLiveStream, type LiveSub, trackLiveSubscriptions } from './live-subscriptions';
 import { A, STACK } from './stack';
 
 const DOWN_MS = 10_000;
+
+const byId = (subs: LiveSub[]) => [...subs].sort((a, b) => a.id.localeCompare(b.id));
 
 test('runserver down 10 s → «Reconnecting…», one reconnection, same subscriptions, new item shows', async ({ context }) => {
   await context.routeWebSocket(new RegExp(`localhost:${STACK.vitePort}`), (ws) => {
@@ -26,9 +28,11 @@ test('runserver down 10 s → «Reconnecting…», one reconnection, same subscr
     });
   });
   const page = await context.newPage();
+  // Every open of the stream; a change of the open one (a POST to `/api/live`) is no reconnection.
   const liveRequests: { at: number; url: string; status?: number; failed?: string }[] = [];
+  const followed = trackLiveSubscriptions(page);
   page.on('request', (req) => {
-    if (req.url().includes('/api/live')) liveRequests.push({ at: Date.now(), url: req.url() });
+    if (isLiveStream(req.url())) liveRequests.push({ at: Date.now(), url: req.url() });
   });
   page.on('response', (res) => {
     const entry = liveRequests.findLast((r) => r.url === res.url() && r.status === undefined);
@@ -43,7 +47,7 @@ test('runserver down 10 s → «Reconnecting…», one reconnection, same subscr
   await page.evaluate(() => ((window as unknown as { __doc: string }).__doc = 'original'));
   const openBefore = liveRequests.filter((r) => r.status === 200);
   expect(openBefore.length).toBeGreaterThan(0);
-  const subsBefore = openBefore.at(-1)!.url;
+  const subsBefore = followed.current();
   const firstAfterKill = liveRequests.length;
 
   // Kill the process listening on runserver's port (the autoreloader's child); its parent exits and
@@ -91,7 +95,7 @@ test('runserver down 10 s → «Reconnecting…», one reconnection, same subscr
     attemptsWhileDown: requestsBeforeHealthy,
     liveRequests: afterKill.map((r) => ({ t: r.at - killedAt, status: r.status ?? null, failed: r.failed ?? null })),
     successfulReconnections: ok.length,
-    subscriptionsBefore: decodeSubs(subsBefore),
+    subscriptionsBefore: subsBefore,
     subscriptionsAfter: ok.map((r) => decodeSubs(r.url)),
     duplicateRows: names.length - new Set(names).size,
     newItemRows: names.filter((n) => n === name).length,
@@ -100,7 +104,7 @@ test('runserver down 10 s → «Reconnecting…», one reconnection, same subscr
 
   expect(sameDocument).toBe(true);
   expect(ok).toHaveLength(1);
-  expect(decodeSubs(ok[0].url)).toEqual(decodeSubs(subsBefore));
+  expect(byId(decodeSubs(ok[0].url) as LiveSub[])).toEqual(byId(subsBefore));
   expect(names.filter((n) => n === name)).toHaveLength(1);
   expect(names.length).toBe(new Set(names).size);
 });
