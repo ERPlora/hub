@@ -84,9 +84,9 @@ describe('the refusals of a draft', () => {
 
   it('leaves to the form every refusal it shows beside a field', () => {
     const shown = {
-      kind: 'k', supplier_name: 'a', supplier_tax_id: 'b', number: 'c', issue_date: 'd', category: 'e', vat_breakdown: 'f',
+      supplier_name: 'a', supplier_tax_id: 'b', number: 'c', issue_date: 'd', category: 'e', vat_breakdown: 'f',
       'vat_breakdown.0.base': 'g', 'vat_breakdown.0.rate': 'h', 'vat_breakdown.0.tax': 'i', withholding_rate: 'j',
-      withholding_amount: 'l', total: 'm', paid: 'n', due_date: 'o',
+      withholding_amount: 'l', total: 'm', due_date: 'o',
     };
     expect(unplacedErrors(shown, draft)).toEqual([]);
   });
@@ -95,5 +95,9 @@ describe('the refusals of a draft', () => {
     const refused = { supplier_name: 'Fill this in', 'vat_breakdown.3.tax': 'Enter a whole number.', __all__: 'Something else' };
     expect(unplacedErrors(refused, draft)).toEqual(['Enter a whole number.', 'Something else']);
     expect(unplacedErrors({ due_date: 'Invalid date' }, { ...draft, paid: true })).toEqual(['Invalid date']);
+  });
+
+  it('gives back the refusal of the document type or the payment: a choice has no field to say it under', () => {
+    expect(unplacedErrors({ kind: 'Choose a document type', paid: 'Choose a payment state' }, draft)).toEqual(['Choose a document type', 'Choose a payment state']);
   });
 });

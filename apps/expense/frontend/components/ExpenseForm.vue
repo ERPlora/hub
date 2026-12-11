@@ -1,20 +1,24 @@
 <script setup lang="ts">
-import { DateField, InlineFeedback, MoneyInput } from '@erplora/ui/components';
+import { DateField, InlineFeedback, MoneyInput, useFormRefusal, type FormModalError } from '@erplora/ui/components';
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { expectedTotal, totalMismatch, type ExpenseDraft, type TaxLineDraft } from '../lib/expenseDraft';
 import { paymentOptions } from '../lib/payment';
-import type { ExpenseCategory } from '../operations/expense';
+import type { ExpenseCategory, ExpenseKind } from '../operations/expense';
 import ExpenseChoiceSegment from './ExpenseChoiceSegment.vue';
 import ExpenseVatLine from './ExpenseVatLine.vue';
 
-defineProps<{ errors: Record<string, string>; readonly: boolean }>();
+const props = defineProps<{ error?: FormModalError | null; readonly: boolean }>();
 const model = defineModel<ExpenseDraft>({ required: true });
+/** A refused field's reason goes as soon as the person changes that field. */
+const { fieldErrors: errors, changed } = useFormRefusal(useTemplateRef('expenseForm'), () => props.error);
+const vatLinesChanged = useGroupChange('vatGroup');
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const categories: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
@@ -32,21 +36,38 @@ function input(field: keyof ExpenseDraft, event: CustomEvent): void {
   change(field, String(event.detail.value ?? '') as never);
 }
 
-function setVat(index: number, changed: TaxLineDraft): void {
-  change('vat_breakdown', model.value.vat_breakdown.map((line, position) => position === index ? changed : line));
+/** What confirming asks of one kind of document only: switching to the other kind takes their reasons away. */
+const ASKED_ONLY_OF: Record<ExpenseKind, readonly string[]> = { invoice: ['number', 'vat_breakdown'], receipt: ['total'] };
+const LINE_FIELD = /^vat_breakdown\.(\d+)\./;
+
+function setKind(kind: string): void {
+  if (kind === model.value.kind) return;
+  for (const field of ASKED_ONLY_OF[model.value.kind]) changed(field);
+  change('kind', kind as ExpenseKind);
+}
+
+function setVat(index: number, line: TaxLineDraft): void {
+  change('vat_breakdown', model.value.vat_breakdown.map((current, position) => position === index ? line : current));
 }
 
 function addVat(): void {
+  vatLinesChanged();
   change('vat_breakdown', [...model.value.vat_breakdown, { base: '', rate: '21', tax: '' }]);
 }
 
+/** A removed line takes its reasons away, and so do the lines after it: they move up into another line's place. */
 function removeVat(index: number): void {
+  for (const field of Object.keys(errors.value)) {
+    const line = LINE_FIELD.exec(field);
+    if (line && Number(line[1]) >= index) changed(field);
+  }
   change('vat_breakdown', model.value.vat_breakdown.filter((_, position) => position !== index));
 }
 </script>
 
 <template>
   <form
+    ref="expenseForm"
     class="expense-form"
     data-testid="expense-form"
     :aria-label="$t('expense.form.label')"
@@ -54,21 +75,14 @@ function removeVat(index: number): void {
   >
     <div class="expense-form__grid">
       <ExpenseChoiceSegment
-        v-model="model.kind"
+        :model-value="model.kind"
         class="expense-form__full"
         testid="expense-form-kind"
         :label="$t('expense.form.type')"
         :options="kindOptions"
         :readonly="readonly"
+        @update:model-value="setKind"
       />
-      <InlineFeedback
-        v-if="errors.kind"
-        class="expense-form__full"
-        tone="danger"
-        role="alert"
-      >
-        {{ errors.kind }}
-      </InlineFeedback>
       <ion-input
         class="expense-form__full"
         data-testid="expense-form-supplier"
@@ -149,7 +163,11 @@ function removeVat(index: number): void {
           {{ $t(`expense.categories.${category}`) }}
         </ion-select-option>
       </ion-select>
-      <FieldGroup class="expense-form__vat expense-form__full">
+      <FieldGroup
+        ref="vatGroup"
+        class="expense-form__vat expense-form__full"
+        name="vat_breakdown"
+      >
         <legend>{{ $t('expense.form.vatLines') }}</legend>
         <ion-button
           v-if="!readonly"
@@ -205,6 +223,7 @@ function removeVat(index: number): void {
       />
       <MoneyInput
         testid="expense-form-withholding-amount"
+        name="withholding_amount"
         :model-value="model.withholding_amount"
         :label="$t('expense.form.withholdingAmount')"
         :money="money"
@@ -215,6 +234,7 @@ function removeVat(index: number): void {
       <MoneyInput
         class="expense-form__full"
         testid="expense-form-total"
+        name="total"
         :model-value="model.total"
         :label="$t('expense.form.total')"
         :money="money"
@@ -240,14 +260,6 @@ function removeVat(index: number): void {
         :readonly="readonly"
         @update:model-value="change('paid', $event === 'true')"
       />
-      <InlineFeedback
-        v-if="errors.paid"
-        class="expense-form__full"
-        tone="danger"
-        role="alert"
-      >
-        {{ errors.paid }}
-      </InlineFeedback>
       <DateField
         v-if="!model.paid"
         v-model="model.due_date"
