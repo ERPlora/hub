@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { expenseDetail } from '../__tests__/fixtures';
 import { draftOf, type ExpenseDraft } from '../lib/expenseDraft';
 import { flush, mountExpense } from '../__tests__/mount-expense';
+import ExpenseChoiceSegment from './ExpenseChoiceSegment.vue';
 import ExpenseForm from './ExpenseForm.vue';
 
 async function setup(fields: Parameters<typeof expenseDetail>[0] = {}, errors = {}, locale: 'en' | 'es' = 'en') {
@@ -131,6 +132,13 @@ describe('ExpenseForm', () => {
     await s.wrapper.setProps({ readonly: true });
     expect((s.wrapper.get('[data-testid="expense-form-supplier"]').element as HTMLElement & { readonly?: boolean }).readonly).toBe(true);
     expect(s.wrapper.find('[data-testid="expense-vat-add"]').exists()).toBe(false);
+  });
+
+  it('offers the payment as «Pagada» or «Pendiente», never as «Sí»', async () => {
+    const s = await setup({}, {}, 'es');
+    const payment = s.wrapper.findAllComponents(ExpenseChoiceSegment).find((segment) => segment.props('testid') === 'expense-form-paid');
+    expect(payment?.props('label')).toBe('Pago');
+    expect(payment?.props('options')).toEqual([{ value: 'true', label: 'Pagada' }, { value: 'false', label: 'Pendiente' }]);
   });
 
   it('marks the selected kind and payment with a check, not only with colour', async () => {

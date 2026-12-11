@@ -243,6 +243,9 @@ describe("the verb of a write (base's catalogue)", () => {
     // VeriFactu's live test, as the buttons of its Settings say it, never «Ejecutar» or «Crear» (hub#2183).
     expect(verb('verifactu.diagnostic.run')).toEqual(['Probar la conexión', 'Test the connection']);
     expect(verb('verifactu.test_invoice.create')).toEqual(['Crear factura de prueba', 'Create test invoice']);
+    // An expense is paid, not charged (hub#3421): as the button of Expenses says it. An issued invoice is charged.
+    expect(verb('expense.expense.mark_paid')).toEqual(['Marcar como pagada', 'Mark as paid']);
+    expect(verb('invoice.invoice.mark_paid')).toEqual(['Registrar el cobro', 'Record the payment']);
   });
 
   it('an operation the catalogue does not name goes by its action, a word of JavaScript’s included', () => {

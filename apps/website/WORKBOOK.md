@@ -142,9 +142,10 @@ estrellas (redondeadas a la media estrella) y «128 reseñas en Google», los bo
 reseña** (se abren en Google) y hasta cinco tarjetas con la inicial y el nombre del autor (enlazado a su perfil),
 cuándo la escribió (enlazado a la reseña), sus estrellas y su texto tal cual lo escribió (cortado a 280 caracteres,
 entero al pasar el ratón), y debajo «Valoración y reseñas de Google Maps. Las más relevantes primero, como las ordena
-Google.»; el contacto en fichas con icono (teléfono, correo), WhatsApp como botón y las redes como píldoras; el horario
-en una lista con **hoy** resaltado (el día del negocio, en la zona horaria del hub; sin zona, la del despliegue); la
-dirección en una tarjeta con **Abrir el mapa**. Pie en columnas: nombre y la línea del pie, enlaces a las secciones y
+Google.»; el contacto en fichas con icono (teléfono, correo), WhatsApp como botón y las redes como píldoras, y el
+horario en una lista con **hoy** resaltado (el día del negocio, en la zona horaria del hub; sin zona, la del
+despliegue), los dos uno al lado del otro en un ordenador y, si solo hay uno de los dos, bajo el título: centrado si
+el título va centrado y al inicio si va a la izquierda (una ficha sola ocupa todo su ancho); la dirección en una tarjeta con **Abrir el mapa**. Pie en columnas: nombre y la línea del pie, enlaces a las secciones y
 **Entrar**, y al final la firma «© <año> ERPlora» (se abre aparte). Con el **Chat** del negocio abierto y su botón
 visible (CHAT-F05), abajo a la derecha flota un botón redondo con el icono del chat, sin texto («Escribir a <negocio>»
 como etiqueta y título; sin nombre, «Escríbenos»), que abre la página del chat del negocio; el pie deja sitio debajo
