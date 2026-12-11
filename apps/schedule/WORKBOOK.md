@@ -320,8 +320,9 @@ el festivo de Navidad».
 Sale: la fila y sus tramos borrados en la misma operación (`schedule.special_day.deleted`,
 `schedule.override.deleted`). Su fecha queda libre.
 Si falla: si otra persona ya lo borró, «Ese día especial no existe en este negocio.» o «Ese cambio temporal no
-existe en este negocio.», sin borrar nada más. Si se lo pides al asistente con un nombre que vale para varios, te
-dice cuáles son y te pide que elijas uno; si no dices cuál, te pregunta su nombre o su fecha.
+existe en este negocio.», sin borrar nada más. Si se lo pides al asistente con un nombre o una fecha que valen para
+varios, no sale la tarjeta: te dice cuáles son y te pide que elijas uno; con uno que no vale para ninguno, te dice que no
+existe; si no dices cuál, te pregunta su nombre o su fecha.
 Implicados: Citas, Reservas
 
 ### SCHEDULE-F07 Cargar varios días especiales de golpe
@@ -446,7 +447,8 @@ Sale: el día o el cambio corregido (`schedule.special_day.updated`, `schedule.o
 Guardar sin cambiar nada no avisa.
 Si falla: los mismos rechazos que al crearlo (la fecha de otro día especial, el rango de otro cambio) y, si
 otra persona lo borró mientras tanto, «Ese día especial no existe en este negocio.» o «Ese cambio temporal no
-existe en este negocio.».
+existe en este negocio.». Por el asistente, un nombre o una fecha que valen para varios o para ninguno no sacan la
+tarjeta: te dice cuáles encajan, o que no existe, y te pregunta cuál.
 Implicados: Citas, Reservas
 
 ### SCHEDULE-F14 Fijar el horario de varios días a la vez
@@ -479,9 +481,14 @@ temporal, por su id, su motivo o una fecha que cubra. Si un nombre vale para var
 pide que elija (`schedule.ambiguous_reference`). Antes de corregir o borrar un día especial o un cambio temporal, el
 asistente pide confirmar con su tarjeta (BASE-F97), que nombra el registro como lo nombran las pantallas, nunca por su
 id: el día especial por su nombre («Día especial: Navidad») y el cambio temporal por su motivo («Cambio temporal: Horario
-de verano»). Lo que quien pregunta no puede ver no sale.
+de verano»). Lo que quien pregunta no puede ver no sale. Dicho con palabras (su nombre, su motivo o una fecha), se busca
+como lo buscará la acción y la tarjeta enseña el que encuentra, entero: «Día especial: Navidad» cuando se dijo «el 25 de
+diciembre», «Cambio temporal: Horario de verano» cuando se dijo «el de verano». Si lo dicho vale para varios o para
+ninguno, no sale ninguna tarjeta: el asistente oye cuáles encajan, o que no existe, y pregunta cuál. El «sí» vale solo
+para lo que enseñó la tarjeta: si antes de confirmar otro encaja mejor con lo dicho, no se toca nada y sale la tarjeta
+nueva.
 
-### Lo que ofrece: consultas (leen, no cambian nada; todas, salvo las dos de la tarjeta del asistente, se pueden seguir en vivo)
+### Lo que ofrece: consultas (leen, no cambian nada; todas, salvo las cuatro de la tarjeta del asistente, se pueden seguir en vivo)
 
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
@@ -493,6 +500,8 @@ de verano»). Lo que quien pregunta no puede ver no sale.
 | El horario de cada día de un rango | ver | F11 | `schedule.hours.for_range` |
 | Un día especial por su id, con sus tramos: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F06, F13 | `schedule.special_day.get` |
 | Un cambio temporal por su id, con sus tramos: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F06, F13 | `schedule.override.get` |
+| El día especial dicho con palabras (su nombre o su fecha) al corregirlo o borrarlo: lo que lee la tarjeta del asistente para nombrarlo y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | cambiar el horario o borrar | F06, F13 | `schedule.special_day.find` |
+| El cambio temporal dicho con palabras (su motivo o una fecha que cubra), igual | cambiar el horario o borrar | F06, F13 | `schedule.override.find` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -628,6 +637,18 @@ horario» de «Termina de configurar tu negocio» (SCHEDULE-F03).
   (`tests/test_assistant_card_records.py`); el trinquete `UNNAMED_REFERENCES` de
   `base/tests/test_assistant_card_values_references.py` impide que entre un dato sin marca. Horarios no tiene listas cerradas en
   sus escrituras.
+- **Lo dicho con palabras, como lo encontrará la escritura** (hub#3364, BASE-F97): el `special_day` y el `override` de
+  `SpecialDayRefIn` y `OverrideRefIn` llevan la marca que los lee como los buscará la escritura (`A_SPECIAL_DAY_SAID` y
+  `A_OVERRIDE_SAID` de `schemas/fields.py`), con las consultas internas `schedule.special_day.find` y
+  `schedule.override.find` (`queries/said.py`): la misma `resolve_special_day` y `resolve_override` que corregir y
+  borrar, el id primero cuando llega. Corregir y borrar declaran `check` con ellas (`CHECKED` de `tests/test_apps.py`):
+  antes de la tarjeta, el turno busca lo dicho, unas palabras que encajan con varios o con ninguno vuelven al modelo
+  (`schedule.ambiguous_reference`, `not_found`) y la huella de la tarjeta lleva el id encontrado, así que el «sí» vale
+  solo para él (`tests/test_assistant_said_records.py`). Junto al `id`, la tarjeta no lee ni enseña las palabras
+  (`unless`). Las dos consultas piden lo que piden esas escrituras, cambiar el horario o borrar, cualquiera de los dos,
+  y lo comprueban dentro (`permission=None`, en `OPEN_OPERATIONS` de `tests/test_guardrails_permissions.py`): quien
+  corrige o borra sin ver el horario recibe su tarjeta, y sin permiso fijo no salen en el catálogo de Automatizaciones
+  (`tests/test_said.py`).
 - El admin de Django del Hub tiene **CRUD completo** sobre todos los modelos (PLAN §17), con
   los tramos como líneas de su día; ids y fechas de auditoría, de solo lectura. Una escritura cruda del
   admin no deja aviso.

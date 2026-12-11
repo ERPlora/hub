@@ -45,6 +45,10 @@ D_DIRECTION = "Sort direction: asc or desc."
 # dialog says them.
 A_SPECIAL_DAY = names("schedule.special_day.get")
 A_OVERRIDE = names("schedule.override.get", name=("reason",))
+# Said by words (a name, a reason or a date), they are read as the write will find them, so the card names the one
+# found («Navidad» when «the 25th of December» was said), never only the words; beside its id, neither read nor shown.
+A_SPECIAL_DAY_SAID = names("schedule.special_day.find", by="special_day", as_said=True, unless=("id",))
+A_OVERRIDE_SAID = names("schedule.override.find", by="override", name=("reason",), as_said=True, unless=("id",))
 Name = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)
 ]
