@@ -1,7 +1,8 @@
 """The reads that find what a write of Tasks takes by the words a person said, as that write finds it: the task a comment
 goes on, a new task's project, parent task and assignee, the project a task moves to, whom a task is assigned to and a
 project's owner. One found, several or none; a datum that may be left out finds nothing when it is; a person who may
-not take tasks is refused as the write refuses them; and each read asks for the permission its write asks for."""
+not take tasks is refused as the write refuses them; and each read asks for the permission its write asks for, never
+for the one of seeing the tasks."""
 
 import dataclasses
 
@@ -154,15 +155,31 @@ def test_a_datum_its_write_may_leave_out_finds_nothing_when_it_is_left_out(read)
 # ── Who may run them ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 
-@pytest.mark.parametrize(("read", "by_id", "said", "permission"), PERSON_READS)
-def test_a_person_is_found_only_for_whoever_may_take_them_as_the_write_does(read, by_id, said, permission):
-    """Every other permission of Tasks together does not let one find a person of the team: only the write's own."""
+#: Each read, the words its write says the record by, and the permission that write asks for.
+EVERY_READ = [
+    ("task.comment.task", "task", "task.change"),
+    ("task.task.parent", "parent", "task.add"),
+    ("task.task.project", "project", "task.add"),
+    ("task.task.new_project", "project", "task.change"),
+    *[(read, said, permission) for read, _, said, permission in PERSON_READS],
+]
+WORDS = {"task": "llamar", "parent": "llamar", "project": "apertura"}
+
+
+@pytest.mark.parametrize(("read", "said", "permission"), EVERY_READ)
+def test_a_record_is_found_by_whoever_may_run_its_write_and_only_by_them(read, said, permission):
+    """The permission of its write, not that of seeing the tasks: a role of the business's own that may create or change
+    tasks without «View their own tasks» finds what it says; every other permission of Tasks together does not."""
+    make_task("Llamar al proveedor")
+    make_project("p-open", "Apertura del local")
     make_member("Ana", "López")
+    words = {said: WORDS.get(said, "ana")}
     admin = ctx_for()
-    assert found(read, {said: "ana"}, admin)[1] == "Ana López"  # positive control
+    no_view = dataclasses.replace(admin, permissions=frozenset(admin.permissions) - {"task.view"})
+    assert found(read, words, no_view)[1] in {"Llamar al proveedor", "Apertura del local", "Ana López"}
     without = dataclasses.replace(admin, permissions=frozenset(admin.permissions) - {permission})
     with pytest.raises(PermissionDenied) as refused:
-        run(read, {said: "ana"}, without)
+        run(read, words, without)
     assert refused.value.permission == permission
 
 

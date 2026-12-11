@@ -118,6 +118,20 @@ def test_a_person_who_may_not_take_tasks_draws_no_card(office):
             no_card_but_the_model_hears(turn_as(as_admin(), call(write, arguments)), "invalid_field")
 
 
+def test_whoever_may_run_a_write_without_seeing_the_tasks_still_gets_its_card(office):
+    """A role of the business's own with every permission of Tasks but «View their own tasks»: commenting, creating a
+    task and creating a project with what they say by words draw their cards, as the writes would run for them."""
+    admin = as_admin()
+    no_view = dataclasses.replace(admin, permissions=frozenset(admin.permissions) - {"task.view"})
+    mine = {"task.comment.add", "task.task.create", "task.project.create"}
+    for write, arguments, expected in found_cases(office):
+        if write in mine:
+            plan = turn_as(no_view, call(write, arguments))
+            assert plan["confirm"] is not None, (write, plan["executed"])
+            said = {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
+            assert {name: said.get(name) for name in expected} == expected, write
+
+
 def test_with_nothing_said_but_the_new_task_the_card_is_drawn():
     """Positive control of the optional data: no project, parent task or person said, nothing to find."""
     plan = turn_as(as_admin(), call("task.task.create", {"title": "Pedir sillas"}))

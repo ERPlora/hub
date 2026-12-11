@@ -2,8 +2,8 @@
 goes on, a new task's project, parent task and assignee, the project a task moves to, whom a task is assigned to and a
 project's owner. The assistant's card names what each one finds, and the write checks them with the same read before
 its card: words several records fit, or none, draw no card and the model asks which one. No tool and no route: each
-read takes its data by the names its write gives them. A person of the team is Staff's, so each read of one asks for
-the permission its write takes them with."""
+read takes its data by the names its write gives them, and asks for the permission that write asks for, so whoever may
+run the write gets its card without the one of seeing the tasks."""
 
 from uuid import UUID
 
@@ -46,28 +46,28 @@ def _person(member_id: UUID | None, said: str | None) -> dict:
 
 
 @operation(
-    "task.comment.task", kind="query", permission="task.view", input=CommentTaskSaidIn, output=FoundOut, ai=INTERNAL
+    "task.comment.task", kind="query", permission="task.change", input=CommentTaskSaidIn, output=FoundOut, ai=INTERNAL
 )
 def find_comment_task(ctx: OperationContext, data: CommentTaskSaidIn) -> dict:
     """The task a comment goes on, one its writer sees."""
     return _task(resolve_task(Caller(ctx), data.task_id, data.task))
 
 
-@operation("task.task.project", kind="query", permission="task.view", input=ProjectSaidIn, output=FoundOut, ai=INTERNAL)
+@operation("task.task.project", kind="query", permission="task.add", input=ProjectSaidIn, output=FoundOut, ai=INTERNAL)
 def find_task_project(ctx: OperationContext, data: ProjectSaidIn) -> dict:
     """A new task's project: the one of its id, else the one said; none said, none."""
     return _project(data.project_id, data.project)
 
 
 @operation(
-    "task.task.new_project", kind="query", permission="task.view", input=NewProjectSaidIn, output=FoundOut, ai=INTERNAL
+    "task.task.new_project", kind="query", permission="task.change", input=NewProjectSaidIn, output=FoundOut, ai=INTERNAL
 )
 def find_new_project(ctx: OperationContext, data: NewProjectSaidIn) -> dict:
     """The project a task moves to, said by its name; none said, none (the task keeps its own)."""
     return _project(None, data.project)
 
 
-@operation("task.task.parent", kind="query", permission="task.view", input=ParentSaidIn, output=FoundOut, ai=INTERNAL)
+@operation("task.task.parent", kind="query", permission="task.add", input=ParentSaidIn, output=FoundOut, ai=INTERNAL)
 def find_parent(ctx: OperationContext, data: ParentSaidIn) -> dict:
     """The task a new one is a subtask of, one the caller sees; none said, none."""
     if data.parent_id is None and data.parent is None:

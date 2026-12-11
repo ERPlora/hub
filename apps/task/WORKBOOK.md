@@ -567,8 +567,8 @@ cliente o a un compañero).
   tarea nueva), `task.task.new_project` (el proyecto al que se pasa una tarea), `task.task.member` (a quién se asigna)
   y `task.project.owner` y `task.project.new_owner` (el dueño de un proyecto nuevo y el de uno que cambia). Las de una
   persona usan `active_member` de `queries/reads.py`, la misma que la escritura (una ficha viva y no inactiva de
-  Personal), y piden el permiso con el que su escritura la toma (`task.add`, `task.change`, `task.manage_project`);
-  las de una tarea o un proyecto, `task.view`, como sus lecturas por id. El trinquete de los `check` está en
+  Personal). Cada una pide el permiso de su escritura (`task.add`, `task.change`, `task.manage_project`), nunca el de
+  ver las tareas: un rol propio que puede hacer la escritura sin `task.view` tiene su tarjeta. El trinquete de los `check` está en
   `tests/test_assistant_yes_for_its_card.py` (`DECLARED_CHECKS`, que `tests/test_apps.py` exige) y la tabla de qué lee
   cada dato, en `tests/test_marks.py`. Junto al id con que la escritura toma su registro en su lugar, la tarjeta deja
   sin leer el nombre (`unless`, hub#1250), y al pasar una tarea a otro proyecto o dar un proyecto a otro dueño, al
