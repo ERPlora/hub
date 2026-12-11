@@ -7,6 +7,7 @@ Every test with the database runs as production does: inside business A's own da
 
 import datetime as dt
 import ipaddress
+import json
 import socket
 from urllib.parse import urlsplit
 
@@ -139,6 +140,24 @@ def make_user(db):
         return user
 
     return make
+
+
+@pytest.fixture
+def owner(make_user):
+    """Marta, the owner of business A."""
+    return make_user("marta", role="hub_owner", first_name="Marta")
+
+
+@pytest.fixture
+def owner_client(client, owner):
+    """A browser where the owner of business A is signed in."""
+    client.force_login(owner)
+    return client
+
+
+def post(client, path: str, data: dict):
+    """A JSON POST to the API route ``path`` of business A's host."""
+    return client.post(f"/api{path}", json.dumps(data), content_type="application/json", HTTP_HOST=HOST)
 
 
 def as_person(user, role: str = "hub_employee", scope: Scope = A, language: str = "en") -> OperationContext:

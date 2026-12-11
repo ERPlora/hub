@@ -42,19 +42,16 @@ async function connectWindow(page: Page, address: string) {
   return connect;
 }
 
-/** The answer of Microsoft held at Settings until `release`: the window says it is connecting meanwhile. */
-async function holdTheReturn(page: Page): Promise<() => Promise<void>> {
+/** The answer of Microsoft held at Settings until `release`: the window says it is connecting meanwhile. Released,
+ *  every later answer goes straight through. */
+async function holdTheReturn(page: Page): Promise<() => void> {
   let release: () => void = () => undefined;
   const held = new Promise<void>((resolve) => (release = resolve));
-  const hold = async (route: Route) => {
+  await page.route('**/api/email_inbox/accounts/microsoft/connect', async (route: Route) => {
     await held;
     await route.continue();
-  };
-  await page.route('**/api/email_inbox/accounts/microsoft/connect', hold);
-  return async () => {
-    release();
-    await page.unroute('**/api/email_inbox/accounts/microsoft/connect', hold);
-  };
+  });
+  return release;
 }
 
 test('an Outlook.com mailbox signs in with Microsoft, is read and answered, and signs in again once withdrawn', async ({ browser }) => {
@@ -75,7 +72,7 @@ test('an Outlook.com mailbox signs in with Microsoft, is read and answered, and 
   const back = dialog(page, 'email-inbox-connect');
   const connecting = back.locator('[data-testid=email-inbox-connect-microsoft-connecting]');
   await capturedAtSizes(page, 'email-inbox-microsoft-connecting', FLOW_VIEWPORTS, () => expect(connecting).toHaveText('Conectando con Microsoft…'));
-  await release();
+  release();
   await expect(back.locator('[data-testid=email-inbox-access]')).toBeVisible({ timeout: 30_000 });
   expect(page.url()).not.toContain('microsoft_');
   await back.locator('[data-testid=email-inbox-connect-submit]').click();

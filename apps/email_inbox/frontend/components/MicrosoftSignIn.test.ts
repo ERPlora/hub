@@ -3,17 +3,12 @@
 // with the link to send them, and how a shared mailbox signs in. Pressed, it asks the Hub for Microsoft's page, busy
 // meanwhile, remembers what it started for and leaves for that page; a refusal stays in the window.
 import { CopyField } from '@erplora/ui/components';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import { flush, mountInbox, prop } from '../__tests__/mount-inbox';
+import { flush, leaving as leaveTo, mountInbox, prop } from '../__tests__/mount-inbox';
 import MicrosoftSignIn from './MicrosoftSignIn.vue';
 
-const leaveTo = vi.hoisted(() => vi.fn());
-vi.mock('../../../../base/frontend/lib/access', async (original) => ({
-  ...(await original<typeof import('../../../../base/frontend/lib/access')>()),
-  leaveTo,
-}));
 
 const SIGN_IN = '/api/email_inbox/accounts/microsoft/sign-in';
 const PAGE = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?state=s1';
@@ -79,24 +74,13 @@ describe('MicrosoftSignIn', () => {
   it('signs an account in again by its id', async () => {
     const s = await setup({ address: 'citas@salon.example', accountId: 'acc1', kind: 'work', adminConsentUrl: CONSENT });
     await s.press();
-    expect(s.sent().map((call) => call.body)).toEqual([{ account_id: 'acc1' }]);
-    expect(JSON.parse(sessionStorage.getItem('email_inbox.microsoft') ?? 'null')).toEqual({
-      address: 'citas@salon.example',
-      accountId: 'acc1',
-    });
+    expect([s.sent()[0]?.body, leaveTo.mock.calls]).toEqual([{ account_id: 'acc1' }, [[PAGE]]]);
   });
 
-  it('is busy while the Hub answers, and stays so while the page leaves', async () => {
-    let answer: (response: Response) => void = () => undefined;
-    const s = await setup({ address: 'ana@outlook.com', kind: 'personal' }, () => new Promise((resolve) => (answer = resolve)));
+  it('is off, with a spinner in place of the logo, while the Hub answers', async () => {
+    const s = await setup({ address: 'ana@outlook.com', kind: 'personal' }, () => new Promise<Response>(() => undefined));
     await s.press();
-    expect(s.disabled()).toBe(true);
-    expect(s.button().find('ion-spinner').exists()).toBe(true);
-    answer(Response.json({ url: PAGE }));
-    await flush();
-    await flush();
-    expect(s.disabled()).toBe(true);
-    expect(leaveTo).toHaveBeenCalledOnce();
+    expect([s.disabled(), s.button().find('ion-spinner').exists(), s.button().find('img').exists()]).toEqual([true, true, false]);
   });
 
   it('says why the Hub refused, and lets it be pressed again', async () => {

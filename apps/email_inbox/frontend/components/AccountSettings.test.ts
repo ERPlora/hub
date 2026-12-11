@@ -9,17 +9,12 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
 import { offeredRowActions } from '@erplora/ui/testing/data-table';
-import { account, click, flush, mountInbox, words, prop } from '../__tests__/mount-inbox';
+import { account, click, flush, leaving as leaveTo, mountInbox, words, prop } from '../__tests__/mount-inbox';
 import AccessModal from './AccessModal.vue';
 import AccountSettings from './AccountSettings.vue';
 import ConnectAccountModal from './ConnectAccountModal.vue';
 import FixAccountModal from './FixAccountModal.vue';
 
-const leaveTo = vi.hoisted(() => vi.fn());
-vi.mock('../../../../base/frontend/lib/access', async (original) => ({
-  ...(await original<typeof import('../../../../base/frontend/lib/access')>()),
-  leaveTo,
-}));
 
 type Column = { key: string; format: (value: unknown, row: unknown) => string };
 
@@ -36,6 +31,16 @@ async function mountSettings(answer: [number, unknown] = [200, { id: 'a2' }], pa
   await m.result('base.business.get', { timezone: 'Europe/Madrid' });
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   return { ...m, table };
+}
+
+/** Settings with the Microsoft account `GRAPH`, whose row signs it in again, the Hub answering `answer`. */
+async function signingInAgain(answer: [number, unknown]) {
+  const m = await mountSettings(answer);
+  await m.result('email_inbox.account.list', { rows: [GRAPH] });
+  m.table().vm.$emit('action', { actionId: 'signInAgain', row: GRAPH });
+  await flush();
+  await flush();
+  return m;
 }
 
 describe('AccountSettings', () => {
@@ -127,21 +132,13 @@ describe('AccountSettings', () => {
 
   it('leaves for Microsoft’s page to sign the account in again', async () => {
     leaveTo.mockReset();
-    const m = await mountSettings([200, { url: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?state=s1' }]);
-    await m.result('email_inbox.account.list', { rows: [GRAPH] });
-    m.table().vm.$emit('action', { actionId: 'signInAgain', row: GRAPH });
-    await flush();
-    await flush();
+    const m = await signingInAgain([200, { url: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?state=s1' }]);
     expect(m.sent().map((call) => [call.path, call.body])).toEqual([['/api/email_inbox/accounts/microsoft/sign-in', { account_id: 'a3' }]]);
     expect(leaveTo).toHaveBeenCalledOnce();
   });
 
   it('says why signing in again could not start', async () => {
-    const m = await mountSettings([409, { error: { code: 'email_inbox.demo', message: 'A demo connects no email account.' } }]);
-    await m.result('email_inbox.account.list', { rows: [GRAPH] });
-    m.table().vm.$emit('action', { actionId: 'signInAgain', row: GRAPH });
-    await flush();
-    await flush();
+    await signingInAgain([409, { error: { code: 'email_inbox.demo', message: 'A demo connects no email account.' } }]);
     expect(vi.mocked(toastError)).toHaveBeenCalledWith('A demo connects no email account.');
   });
 

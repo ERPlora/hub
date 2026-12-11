@@ -49,11 +49,6 @@ ADDRESS = "citas@salon.example"
 PERSON = "ana@salon.example"
 
 
-@pytest.fixture
-def owner(make_user):
-    return make_user("marta", role="hub_owner", first_name="Marta")
-
-
 def browser(user, role: str = "hub_owner", language: str = "en"):
     """The context of ``user`` signed in at business A in a browser, with a session of its own."""
     request = RequestFactory().post("/api/email_inbox/accounts/microsoft/sign-in", HTTP_HOST=HOST)

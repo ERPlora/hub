@@ -24,6 +24,8 @@ treats a mail server's:
 
 import logging
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from urllib.parse import urlencode
 
@@ -111,21 +113,29 @@ def _first_line(text: str) -> str:
     return next(iter(text.splitlines()), "")
 
 
+@contextmanager
+def _asking() -> Iterator[httpx.Client]:
+    """A connection to Microsoft: silent, failing (a 5xx) or answering what OAuth does not answer (no JSON, no sign-in
+    addresses), it is a server that does not answer."""
+    try:
+        with httpx.Client(timeout=TIMEOUT) as client:
+            yield client
+    except httpx.HTTPError as error:
+        raise mailserver.Unreachable(str(error) or type(error).__name__) from error
+    except (msal.exceptions.MsalServiceError, ValueError) as error:
+        raise mailserver.Unreachable(str(error)) from error
+
+
 def begin(redirect_uri: str, state: str, kind: str, login_hint: str) -> dict:
     """The flow of a sign-in of a ``kind`` account (``WORK`` or ``PERSONAL``) that returns to ``redirect_uri`` with
     ``state``: ``auth_uri``, Microsoft's page, where whoever signs in chooses their account (``login_hint`` already
     written, if any); the rest is kept for ``redeem``, never shown."""
     _require_application()
     scopes = [*SCOPES, *SHARED_SCOPES] if kind == WORK else list(SCOPES)
-    try:
-        with httpx.Client(timeout=TIMEOUT) as client:
-            return _application(client).initiate_auth_code_flow(
-                scopes, redirect_uri=redirect_uri, state=state, prompt="select_account", login_hint=login_hint or None
-            )
-    except httpx.HTTPError as error:
-        raise mailserver.Unreachable(str(error) or type(error).__name__) from error
-    except (msal.exceptions.MsalServiceError, ValueError) as error:
-        raise mailserver.Unreachable(str(error)) from error
+    with _asking() as client:
+        return _application(client).initiate_auth_code_flow(
+            scopes, redirect_uri=redirect_uri, state=state, prompt="select_account", login_hint=login_hint or None
+        )
 
 
 def redeem(flow: dict, returned: dict) -> Grant:
@@ -137,13 +147,8 @@ def redeem(flow: dict, returned: dict) -> Grant:
     if not returned.get("code") and not returned.get("error"):
         raise SignInRefused(EXPIRED)
     cache = msal.SerializableTokenCache()
-    try:
-        with httpx.Client(timeout=TIMEOUT) as client:
-            result = _application(client, cache).acquire_token_by_auth_code_flow(flow, returned)
-    except httpx.HTTPError as error:
-        raise mailserver.Unreachable(str(error) or type(error).__name__) from error
-    except (msal.exceptions.MsalServiceError, ValueError) as error:
-        raise mailserver.Unreachable(str(error)) from error
+    with _asking() as client:
+        result = _application(client, cache).acquire_token_by_auth_code_flow(flow, returned)
     if "access_token" not in result:
         raise _sign_in_refusal(result)
     claims = result.get("id_token_claims") or {}
@@ -195,18 +200,12 @@ def token(grant: str, *, force: bool = False) -> tuple[str, str | None]:
 
 def _acquired(cache: msal.SerializableTokenCache, force: bool) -> dict | None:
     """What msal answers for the account of ``cache``; ``None`` when it has none to renew."""
-    try:
-        with httpx.Client(timeout=TIMEOUT) as client:
-            application = _application(client, cache)
-            accounts = application.get_accounts()
-            if not accounts:
-                return None
-            return application.acquire_token_silent_with_error(list(SCOPES), accounts[0], force_refresh=force)
-    except httpx.HTTPError as error:
-        raise mailserver.Unreachable(str(error) or type(error).__name__) from error
-    except (msal.exceptions.MsalServiceError, ValueError) as error:
-        # Microsoft failed (a 5xx), or what it answered is not what OAuth answers (no JSON, no sign-in addresses).
-        raise mailserver.Unreachable(str(error)) from error
+    with _asking() as client:
+        application = _application(client, cache)
+        accounts = application.get_accounts()
+        if not accounts:
+            return None
+        return application.acquire_token_silent_with_error(list(SCOPES), accounts[0], force_refresh=force)
 
 
 def _refusal(result: dict) -> mailserver.MailServerError:

@@ -1,14 +1,12 @@
 """Signing in with Microsoft through the Hub's routes and the platform's return, as a browser does it: the attempt kept
 in that browser's session between the two routes, and Microsoft's answer handed back to the business's Settings."""
 
-import json
 from urllib.parse import parse_qs, urlsplit
 
-import pytest
 from django.test import Client
 
 from apps.email_inbox.models import Account
-from apps.email_inbox.tests.conftest import HOST, HUB_DB_COMMITTED
+from apps.email_inbox.tests.conftest import HOST, HUB_DB_COMMITTED, post
 from apps.email_inbox.tests.fake_microsoft import fake_microsoft
 
 #: The fixture this module takes from the fake Microsoft.
@@ -19,21 +17,6 @@ pytestmark = HUB_DB_COMMITTED
 
 ADDRESS = "citas@salon.example"
 PLATFORM = "hubs.localhost"
-
-
-def post(client, path, data):
-    return client.post(f"/api{path}", json.dumps(data), content_type="application/json", HTTP_HOST=HOST)
-
-
-@pytest.fixture
-def owner(make_user):
-    return make_user("marta", role="hub_owner", first_name="Marta")
-
-
-@pytest.fixture
-def owner_client(client, owner):
-    client.force_login(owner)
-    return client
 
 
 def test_signing_in_and_coming_back_keeps_the_attempt_in_the_browsers_session(owner_client, fake_microsoft):

@@ -1,17 +1,11 @@
 // Leaving for Microsoft's page (EMAIL_INBOX-F23, F03): the Hub gives the page for an address to connect, or for an
 // account to sign in again; what it started for is remembered in this tab and the page leaves; busy from the press
 // until it has left. A refusal is thrown to whoever pressed.
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
-import { flush, mountInbox } from '../__tests__/mount-inbox';
+import { flush, leaving as leaveTo, mountInbox } from '../__tests__/mount-inbox';
 import { useMicrosoftSignIn } from './useMicrosoftSignIn';
-
-const leaveTo = vi.hoisted(() => vi.fn());
-vi.mock('../../../../base/frontend/lib/access', async (original) => ({
-  ...(await original<typeof import('../../../../base/frontend/lib/access')>()),
-  leaveTo,
-}));
 
 const PAGE = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?state=s1';
 let captured: ReturnType<typeof useMicrosoftSignIn> | undefined;
