@@ -61,6 +61,7 @@ def _merge_target(data: SessionMergeIn, source: TableSession) -> TableSession:
         "table): its lines move to that check in Sales, and its table frees if nothing else sits there. Tables go by "
         "their number (and zone); the two checks of a split table, by the ids table.table.get lists.",
         "risk": "high",
+        "check": ("table.session.get", "table.session.merge_target"),
         "asks": {
             "en": (
                 "join tables 4 and 5 into one check",
@@ -141,6 +142,7 @@ def merge_session(ctx: OperationContext, data: SessionMergeIn) -> dict:
         "zone); at a table with two checks already, the check's id comes from table.table.get, and the lines to move "
         "from sale.order.get.",
         "risk": "normal",
+        "check": "table.session.get",
         # Done at the table with the party, never by an automation (TABLE-F17).
         "in_person": True,
         "asks": {

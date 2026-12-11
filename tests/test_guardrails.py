@@ -52,10 +52,11 @@ ADMIN_PART = re.compile(r"admin_\w+\.py")
 #: ``Membership.Role``, an enum), ``auth_views.py`` (opens the session through ``services``),
 #: ``middleware.py`` (only ``request.user``, loaded by Django), ``management/commands/`` (all by
 #: API: a command calls an operation).
-#: ``/readyz`` is the deploy gate: it must reach the database without an operation.
-READYZ_REASON = (
+#: ``/readyz`` is the deploy gate: it must reach the database without an operation; ``/healthz`` reads its pool.
+HEALTH_REASON = (
     "/readyz reads django_migrations on the control database (connections[DEFAULT_DB_ALIAS], "
-    "MigrationExecutor): a platform probe that never reads a hub's data."
+    "MigrationExecutor) and /healthz the figures of its pool, never the database: platform probes that never "
+    "read a hub's data."
 )
 #: The registry of the Hub's modules in the SaaS's ``shared`` schema.
 SHARED_CATALOG_REASON = (
@@ -100,7 +101,7 @@ ORM_EXCEPTIONS: dict[str, str] = {
         "The context builder reads Membership, the role the business gave the person and a fresh copy of the user "
         "before any operation runs, so it cannot go through one; read only."
     ),
-    "base/health.py": READYZ_REASON,
+    "base/health.py": HEALTH_REASON,
     "base/registry.py": (
         "The host gate reads the registry's row of the Host's slug (404, 410, 503) before any operation runs, "
         "so it cannot go through one; read only, one indexed lookup; its writes are base.services' operations."
@@ -178,7 +179,7 @@ ORM_SHORTCUTS = frozenset(
 
 #: Files that may choose an alias by hand, each with its reason.
 ALIAS_EXCEPTIONS: dict[str, str] = {
-    "base/health.py": READYZ_REASON,
+    "base/health.py": HEALTH_REASON,
     "base/registry.py": (
         "The host gate reads the registry's row of the Host's slug (404, 410, 503) before any operation runs, "
         "so it cannot go through one; read only, one indexed lookup; its writes are base.services' operations."

@@ -56,13 +56,14 @@ def test_the_assistant_seats_a_parked_check_at_a_free_table_as_seat_again_does(p
 
 
 def test_the_card_of_seating_a_parked_check_names_the_table_and_the_check(parked_beers):
-    """What the person confirms, in Spanish: the table it sits at and the check of Sales by its title."""
+    """What the person confirms, in Spanish: the table it sits at, as the floor names the one found, and the check of
+    Sales by its title."""
     arguments = {"table": "3", "order_id": str(parked_beers["order"].id)}
 
     shown = assistant.cards.card(get("table.session.open"), arguments, "es", ctx=ctx_for(MANAGER, language="es"))
 
     assert [(field["label"], field["value"]) for field in shown["fields"]] == [
-        ("Mesa", "3"),
+        ("Mesa", "3 (Sala)"),
         ("Cuenta de Ventas", "Mesa 9"),
     ]
 

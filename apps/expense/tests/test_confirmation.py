@@ -70,7 +70,26 @@ def test_an_invoice_needs_the_data_of_the_register():
     expense = make_expense(kind="invoice")
     with pytest.raises(InvalidPayload) as refused:
         confirm(expense)
-    assert set(refused.value.fields) == {"supplier_name", "supplier_tax_id", "number", "issue_date", "vat_breakdown"}
+    assert set(refused.value.fields) == {"supplier_name", "number", "issue_date", "vat_breakdown"}
+
+
+def test_an_invoice_whose_supplier_prints_no_tax_id_is_confirmed_and_files_its_supplier_by_name():
+    from apps.expense.models import Supplier
+
+    abroad = {"supplier_tax_id": "", "lines": [(1085, "0", 0)], "total": 1085}
+    first = confirm(ready_to_confirm(**abroad, supplier_name="Acme Inc.", number="INV-1"))
+    second = confirm(ready_to_confirm(**abroad, supplier_name="ACME INC.", number="INV-2"))
+    assert (first.status, first.registry_number, second.registry_number) == ("confirmed", 1, 2)
+    assert list(Supplier.objects.values_list("name", "tax_id")) == [("Acme Inc.", "")]
+    assert first.supplier.id == second.supplier.id
+
+
+def test_an_invoice_without_tax_id_is_a_possible_duplicate_of_another_of_its_supplier_with_its_number():
+    abroad = {"supplier_tax_id": "", "supplier_name": "Acme Inc.", "number": "INV-1"}
+    confirm(ready_to_confirm(**abroad))
+    with pytest.raises(Conflict) as warned:
+        confirm(ready_to_confirm(**abroad))
+    assert warned.value.code == "expense.possible_duplicate"
 
 
 @pytest.mark.parametrize(

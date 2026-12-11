@@ -25,6 +25,7 @@ class RecordRefIn(Closed):
     refund_id: UUID | None = Field(None, description="A refund of a sale.")
     product_id: UUID | None = Field(None, description="A product of Inventory.")
     product: Said | None = Field(None, description="A product of Inventory by its SKU or name, as a person says it.")
+    category_id: UUID | None = Field(None, description="A category of Inventory.")
     service_id: UUID | None = Field(None, description="A service of Services.")
     combo_id: UUID | None = Field(None, description="A menu of Menus.")
     dish_id: UUID | None = Field(None, description="A choice of a menu of Menus.")

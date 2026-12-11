@@ -53,6 +53,8 @@ ProductCost = Annotated[
     int | None,
     Field(description="Cost in cents; null for whoever does not see the costs.", json_schema_extra={"money": True, **COSTS}),
 ]
+#: One of a product's categories, which the assistant's card and a report name by the category's name.
+CategoryId = Annotated[UUID, Field(json_schema_extra=A_CATEGORY)]
 SHOW_ON_WEBSITE = gettext_noop("Show on website")
 SHOWN_ON_WEBSITE = "Whether the website's catalog shows it; off, the till still sells it."
 #: A price is for its quantity of its pricing unit, else of the product's unit; a cost, for the product's unit.
@@ -191,7 +193,7 @@ class ProductIn(AllergensIn):
         None,
         description="Whether its stock is tracked; null follows the business's setting.",
     )
-    category_ids: list[Annotated[UUID, Field(json_schema_extra=A_CATEGORY)]] = Field(
+    category_ids: list[CategoryId] = Field(
         default_factory=list,
         max_length=MAX_BATCH,
         title=CATEGORIES,
@@ -247,7 +249,7 @@ class ProductPatchIn(ProductRefIn, AllergensPatchIn):
         None, description="Track (true) or stop tracking (false) its stock."
     )
     show_on_website: bool | None = Field(None, title=SHOW_ON_WEBSITE, description=SHOWN_ON_WEBSITE)
-    category_ids: list[Annotated[UUID, Field(json_schema_extra=A_CATEGORY)]] | None = Field(
+    category_ids: list[CategoryId] | None = Field(
         None,
         max_length=MAX_BATCH,
         title=CATEGORIES,
@@ -289,7 +291,7 @@ class ProductOut(AllergensOut):
         json_schema_extra={"choices_of": "product_status"},
     )
     show_on_website: bool = Field(description=SHOWN_ON_WEBSITE)
-    category_ids: list[UUID] = Field(description="Its categories.")
+    category_ids: list[CategoryId] = Field(description="Its categories.")
     image: str = Field(
         description="Its image: catalog:<folder>/<name> of the shared library, file:<name> of a photo of its own, "
         "or empty."

@@ -213,6 +213,14 @@ describe('AppointmentFormModal: New appointment', () => {
     expect(s.kept('time')).toBe('10:00');
   });
 
+  it('a refusal by fields keeps its words on top: the notice is never an empty box', async () => {
+    const s = await setup();
+    await fillNew(s);
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the fields.', fields: { staff_id: 'Pick a professional.' } } });
+    await click(s.submit());
+    expect(s.inDoc('appointment-form-error')?.textContent?.trim()).toBe('Check the fields.');
+  });
+
   // The customer is chosen in Customers' own search, in a window of its own: no field of the form is typed in, and its
   // refusal is a line under the chooser. Choosing another customer takes that line away at once, and only it (hub#1448).
   it('a refused customer’s line goes when another customer is chosen, before booking again; another field’s stays', async () => {
