@@ -13,10 +13,15 @@ from pydantic import ValidationInfo, field_validator
 from apps.pricing.models import DEFAULT_PRIORITY, DiscountRule
 from apps.pricing.schemas.fields import (
     A_CATEGORY,
+    A_CATEGORY_SAID,
     A_GROUP,
+    A_GROUP_SAID,
     A_PRODUCT,
+    A_PRODUCT_SAID,
     A_RULE,
+    A_RULE_SAID,
     A_SERVICE,
+    A_SERVICE_SAID,
     CUSTOMER_GROUP,
     D_CODE,
     D_DIR,
@@ -91,7 +96,7 @@ class RuleListIn(PageIn):
 class RuleRefIn(In):
     id: UUID | None = Field(None, title=DISCOUNT_RULE, description=D_RULE_ID, json_schema_extra=A_RULE)
     rule: Said | None = Field(
-        None, validate_default=True, title=DISCOUNT_RULE, description=D_RULE, json_schema_extra={"name_of": "id"}
+        None, validate_default=True, title=DISCOUNT_RULE, description=D_RULE, json_schema_extra=A_RULE_SAID
     )
 
     @field_validator("rule")
@@ -127,15 +132,22 @@ class RuleIn(In):
     category_id: UUID | None = Field(
         None, description="category: the category's id (Inventory).", json_schema_extra=A_CATEGORY
     )
-    category: Said | None = Field(None, description="category: the category's name, when its id is not known.")
+    category: Said | None = Field(
+        None, description="category: the category's name, when its id is not known.", json_schema_extra=A_CATEGORY_SAID
+    )
     product_id: UUID | None = Field(None, description="product: " + D_PRODUCT_ID, json_schema_extra=A_PRODUCT)
-    product: Said | None = Field(None, description="product: " + D_PRODUCT)
+    product: Said | None = Field(None, description="product: " + D_PRODUCT, json_schema_extra=A_PRODUCT_SAID)
     service_id: UUID | None = Field(None, description="service: " + D_SERVICE_ID, json_schema_extra=A_SERVICE)
-    service: Said | None = Field(None, description="service: " + D_SERVICE)
+    service: Said | None = Field(None, description="service: " + D_SERVICE, json_schema_extra=A_SERVICE_SAID)
     customer_group_id: UUID | None = Field(
         None, description="Only for the members of this group. " + D_GROUP_ID, json_schema_extra=A_GROUP
     )
-    customer_group: Said | None = Field(None, title=CUSTOMER_GROUP, description="Only for the members of this group. " + D_GROUP)
+    customer_group: Said | None = Field(
+        None,
+        title=CUSTOMER_GROUP,
+        description="Only for the members of this group. " + D_GROUP,
+        json_schema_extra=A_GROUP_SAID,
+    )
     min_quantity: Quantity | None = Field(None, description="Only from this quantity of the line on, in the unit of its price (kg of an article priced per kg).")
     valid_from: dt.date | None = Field(None, description=D_FROM)
     valid_until: dt.date | None = Field(None, description=D_UNTIL)
@@ -157,15 +169,22 @@ class RulePatchIn(RuleRefIn):
     category_id: UUID | None = Field(
         None, description="category: the category's id (Inventory).", json_schema_extra=A_CATEGORY
     )
-    category: Said | None = Field(None, description="category: the category's name, when its id is not known.")
+    category: Said | None = Field(
+        None, description="category: the category's name, when its id is not known.", json_schema_extra=A_CATEGORY_SAID
+    )
     product_id: UUID | None = Field(None, description="product: " + D_PRODUCT_ID, json_schema_extra=A_PRODUCT)
-    product: Said | None = Field(None, description="product: " + D_PRODUCT)
+    product: Said | None = Field(None, description="product: " + D_PRODUCT, json_schema_extra=A_PRODUCT_SAID)
     service_id: UUID | None = Field(None, description="service: " + D_SERVICE_ID, json_schema_extra=A_SERVICE)
-    service: Said | None = Field(None, description="service: " + D_SERVICE)
+    service: Said | None = Field(None, description="service: " + D_SERVICE, json_schema_extra=A_SERVICE_SAID)
     customer_group_id: UUID | None = Field(
         None, description="Only for the members of this group. " + D_GROUP_ID, json_schema_extra=A_GROUP
     )
-    customer_group: Said | None = Field(None, title=CUSTOMER_GROUP, description="Only for the members of this group. " + D_GROUP)
+    customer_group: Said | None = Field(
+        None,
+        title=CUSTOMER_GROUP,
+        description="Only for the members of this group. " + D_GROUP,
+        json_schema_extra=A_GROUP_SAID,
+    )
     min_quantity: Quantity | None = Field(None, description="Only from this quantity of the line on, in the unit of its price (kg of an article priced per kg).")
     valid_from: dt.date | None = Field(None, description=D_FROM)
     valid_until: dt.date | None = Field(None, description=D_UNTIL)

@@ -7,7 +7,7 @@ from live.errors import NotFound
 from live.operations import operation
 
 from apps.pricing.queries.reads import ITEM_NOT_FOUND, _page, find_list, live_items
-from apps.pricing.queries.rows import item_label, item_row
+from apps.pricing.queries.rows import item_detail, item_row
 from apps.pricing.schemas.fields import Page
 from apps.pricing.schemas.prices import PriceItemDetailOut, PriceItemIdIn, PriceItemListIn, PriceItemOut
 from base.ordering import list_order
@@ -85,5 +85,4 @@ def get_price_item(ctx: OperationContext, data: PriceItemIdIn) -> dict:
     item = live_items().select_related("price_list", "product").filter(pk=data.id).first()
     if item is None:
         raise NotFound(str(ITEM_NOT_FOUND), code="pricing.price_item_not_found")
-    row = item_row(item)
-    return {**row, "label": item_label(row, ctx.language)}
+    return item_detail(item, ctx.language)

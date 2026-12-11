@@ -1,5 +1,5 @@
-"""What the reads of the pricing app share, and services/ too: how a person names a price list or a discount
-rule, the prices that count and how a list pages.
+"""What the reads of the pricing app share, and services/ too: how a person names a price list, a discount rule or
+a price, the prices that count and how a list pages.
 """
 
 from uuid import UUID
@@ -9,6 +9,7 @@ from django.db.models.functions import Lower
 from django.utils.translation import gettext_lazy as _
 from live.errors import Conflict, NotFound
 
+from apps.inventory.queries.reads import find_product
 from apps.pricing.models import DiscountRule, PriceItem, PriceList
 from base.text_search import contains_text
 
@@ -86,3 +87,24 @@ def find_rule(rule_id: UUID | None, said: str | None, *, lock: bool = False) -> 
 def live_items() -> QuerySet:
     """The prices that count: of a service, or of a product Inventory has not deleted."""
     return PriceItem.objects.filter(Q(product__isnull=True) | Q(product__is_deleted=False))
+
+
+def find_item(data) -> PriceItem:
+    """A price that counts (``live_items``), by its id, or by its list, its article and its from quantity
+    (``PriceItemRefIn``): the product as Inventory finds it, the service by the copy of its name the price keeps, so a
+    price of a service is found even with Services off."""
+    rows = live_items().select_related("price_list", "product")
+    if data.id is not None:
+        rows = rows.filter(pk=data.id)
+    else:
+        rows = rows.filter(price_list=find_list(data.price_list_id, data.price_list), min_quantity=data.min_quantity)
+        if data.product_id is not None or data.product is not None:
+            rows = rows.filter(product=find_product(data.product_id, data.product))
+        elif data.service_id is not None:
+            rows = rows.filter(service_id=data.service_id)
+        else:
+            rows = rows.filter(service_name__iexact=data.service)
+    item = rows.order_by("id").first()
+    if item is None:
+        raise NotFound(str(ITEM_NOT_FOUND), code="pricing.price_item_not_found")
+    return item

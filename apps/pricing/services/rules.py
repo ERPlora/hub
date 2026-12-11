@@ -118,6 +118,9 @@ def _save_rule(rule: DiscountRule) -> None:
         "wanted a customer group, a minimum quantity, first and last day and a priority. A line gets only the rule that "
         "takes the most off, so a lower discount for what a rule already covers is a change of that rule.",
         "risk": "normal",
+        "check": (
+            "pricing.catalog.category", "pricing.catalog.product", "pricing.catalog.service", "pricing.catalog.group",
+        ),
         "items": {"tiers": assistant_card.tiers},
     },
 )
@@ -187,6 +190,13 @@ _COMPARED = (
         "coffee discount), named by its id, code or name: only the fields sent. A new type asks for its value; a new "
         "target, for what it applies to. null takes the group, the minimum quantity or a day off.",
         "risk": "normal",
+        "check": (
+            "pricing.rule.get",
+            "pricing.catalog.category",
+            "pricing.catalog.product",
+            "pricing.catalog.service",
+            "pricing.catalog.group",
+        ),
         "items": {"tiers": assistant_card.tiers},
     },
 )
@@ -262,6 +272,7 @@ def _switch_rule(ctx: OperationContext, data: RuleRefIn, active: bool) -> dict:
         "description": "Deactivate a discount rule (by its id, code or name) so it no longer takes anything off new "
         "sales; pricing.rule.activate brings it back. Sales already made do not change.",
         "risk": "high",
+        "check": "pricing.rule.get",
     },
 )
 def deactivate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
@@ -290,6 +301,7 @@ def deactivate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
         },
         "description": "Bring a deactivated discount rule (by its id, code or name) back, so it applies to new sales.",
         "risk": "normal",
+        "check": "pricing.rule.get",
     },
 )
 def activate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
@@ -320,6 +332,7 @@ def activate_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
         "sales and its code is free again for a new one; sales already made do not change. To stop it for a while "
         "and keep it, deactivate it instead (pricing.rule.deactivate).",
         "risk": "high",
+        "check": "pricing.rule.get",
     },
 )
 def delete_rule(ctx: OperationContext, data: RuleRefIn) -> dict:

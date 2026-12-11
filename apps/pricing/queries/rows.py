@@ -114,6 +114,12 @@ def removed_row(ctx: OperationContext, item: PriceItem, item_id: UUID) -> dict:
     return {**row, "price_now": found.price, "price_now_list": source.name, "currency": source.currency}
 
 
+def item_detail(item: PriceItem, language: str) -> dict:
+    """A ``PriceItemDetailOut``: ``item`` as its list shows it, and how it is named outside its list in ``language``."""
+    row = item_row(item)
+    return {**row, "label": item_label(row, language)}
+
+
 def item_label(row: dict, language: str) -> str:
     """How a price is named outside its list, in ``language``: its article and its list and, from a quantity on, that
     quantity, as the list's dialogs say it («Shampoo · VIP prices · from 10»)."""

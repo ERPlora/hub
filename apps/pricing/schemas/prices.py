@@ -10,9 +10,15 @@ from pydantic import ValidationInfo, field_validator
 
 from apps.pricing.schemas.fields import (
     A_LIST,
+    A_LIST_OF_A_PRICE,
     A_PRICE,
+    A_PRICE_LIST_SAID,
     A_PRODUCT,
+    A_PRODUCT_OF_A_PRICE,
+    A_PRODUCT_SAID,
     A_SERVICE,
+    A_SERVICE_OF_A_PRICE,
+    A_SERVICE_SAID,
     D_DIR,
     D_LIST,
     D_LIST_ID,
@@ -56,11 +62,17 @@ class PriceItemListIn(PageIn):
 
 
 class PriceItemIn(_ArticleFields):
+    # The article's own fields, in the order and with the check of ``_ArticleFields``, marked for the card.
+    service: Said | None = Field(None, description=D_SERVICE, json_schema_extra=A_SERVICE_SAID)
+    product: Said | None = Field(None, validate_default=True, description=D_PRODUCT, json_schema_extra=A_PRODUCT_SAID)
     price_list_id: UUID | None = Field(
         None, description=D_LIST_ID, json_schema_extra={**in_currency_of("pricing.price_list.get"), **A_LIST}
     )
     price_list: Said | None = Field(
-        None, validate_default=True, description=D_LIST, json_schema_extra=in_currency_of("pricing.price_list.get", by="price_list")
+        None,
+        validate_default=True,
+        description=D_LIST,
+        json_schema_extra={**in_currency_of("pricing.price_list.get", by="price_list"), **A_PRICE_LIST_SAID},
     )
     price: Cents = Field(description=D_PRICE)
     min_quantity: Quantity = Field(Decimal("1"), description=D_MIN_QUANTITY)
@@ -92,11 +104,11 @@ class PriceItemRefIn(In):
 
     id: UUID | None = Field(None, title=PRICE, description="The price's id.", json_schema_extra=A_PRICE)
     price_list_id: UUID | None = Field(None, description=D_LIST_ID, json_schema_extra=A_LIST)
-    price_list: Said | None = Field(None, validate_default=True, description=D_LIST)
+    price_list: Said | None = Field(None, validate_default=True, description=D_LIST, json_schema_extra=A_LIST_OF_A_PRICE)
     service_id: UUID | None = Field(None, description=D_SERVICE_ID, json_schema_extra=A_SERVICE)
-    service: Said | None = Field(None, description=D_SERVICE)
+    service: Said | None = Field(None, description=D_SERVICE, json_schema_extra=A_SERVICE_OF_A_PRICE)
     product_id: UUID | None = Field(None, description=D_PRODUCT_ID, json_schema_extra=A_PRODUCT)
-    product: Said | None = Field(None, validate_default=True, description=D_PRODUCT)
+    product: Said | None = Field(None, validate_default=True, description=D_PRODUCT, json_schema_extra=A_PRODUCT_OF_A_PRICE)
     min_quantity: Quantity = Field(Decimal("1"), description=D_MIN_QUANTITY)
 
     @field_validator("price_list")

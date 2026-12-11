@@ -9,9 +9,12 @@
 // The card names every record the write touches, as the Price lists screens show it and read as the person, never by
 // its id: «pon el gel a 15 en la lista de dólares» or «desactiva la regla de verano» say the list, the product and the
 // rule, also the ids its schema does not mark (hub#416).
+// A list or a product said in words is read as the write will find it: the card says the one found, whole («la de
+// hoteles» is «E2E Pricing hoteles …»), and words two lists fit draw no card (hub#3364).
 // flow: pricing-assistant-price-currency
 // flow: pricing-assistant-card-references
-// flow: PRICING-F07 PRICING-F08 PRICING-F12 BASE-F97
+// flow: pricing-assistant-said-records
+// flow: PRICING-F05 PRICING-F07 PRICING-F08 PRICING-F12 BASE-F97
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
@@ -22,12 +25,14 @@ import { THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { untilStill } from './still';
-import { AN_ID, cardSpec } from './assistant-card-helpers';
-import { askForACard, askForAPriceInDollars, cancelAtComputerSize, cancelInSpanish, card, openPanelAtTheDesk, sentCard } from './assistant-panel';
+import { AN_ID, cardSpec, seenUnder } from './assistant-card-helpers';
+import { ask, askForACard, askForAPriceInDollars, cancelAtComputerSize, cancelInSpanish, card, lastAnswer, openPanelAtTheDesk, sentCard } from './assistant-panel';
+import { NOT_DONE } from './assistant-provider';
 import { createProduct, post, stamp } from './pricing-helpers';
 
 const KEY = 'FIX-HUB-PRICING-PRICE-UPDATE-CARD-IN-THE-BUSINESS-CURRENCY';
 const REFERENCES_KEY = 'FIX-HUB-PRICING-ASSISTANT-CARD-LEAVES-OUT-ITS-RECORDS';
+const seenAtEachSize = seenUnder('FIX-HUB-PRICING-ASSISTANT-CARD-SAYS-THE-WORDS-SAID');
 /** The apps the price needs: a business is born with every app off. */
 const NEEDED = ['inventory', 'customer', 'pricing'];
 const PREFIX = 'E2EPAS';
@@ -158,5 +163,38 @@ test('pricing-assistant-card-references — in Spanish adding a price names its 
   const read = await api<{ is_active: boolean }>(context, A, 'GET', `/pricing/rules/detail?id=${rule.id}`);
   expect(read.status, JSON.stringify(read.data)).toBe(200);
   expect(read.data.is_active).toBe(true);
+  await context.close();
+});
+
+
+test('pricing-assistant-said-records — in Spanish a list and a product said by part of their names show the ones found, whole; words two lists fit draw no card', async ({ browser }) => {
+  const [context, page] = await ownerWithAPriceInDollars(browser);
+  const hotels = `E2E Pricing hoteles ${RUN}`;
+  const gel = `E2E Pricing gel ducha ${RUN}`;
+  await post(context, '/pricing/price_lists', { code: `${PREFIX}${RUN}H`, name: hotels });
+  for (const half of ['A', 'B']) {
+    await post(context, '/pricing/price_lists', { code: `${PREFIX}${RUN}V${half}`, name: `E2E Pricing verano ${RUN} ${half}` });
+  }
+  await createProduct(context, gel, `${PREFIX}-${RUN}-D`, 900);
+  await openPanelAtTheDesk(page);
+
+  // «Pon el gel de ducha a 15 en la de hoteles»: the list and the product it found, never the words said.
+  const sent = sentCard(page);
+  await askForACard(
+    page,
+    `E2E-ASK pricing__price_item__add ${JSON.stringify({ price_list: `hoteles ${RUN}`, product: `ducha ${RUN}`, price: 1500 })}`,
+  );
+  expect(Object.fromEntries((await sent).fields.map((field) => [field.name, field.value]))).toMatchObject({
+    price_list: hotels,
+    product: gel,
+  });
+  await seenAtEachSize(page, new RegExp(`Producto: ${gel} · Tarifa: ${hotels} · Precio`), 'price-added');
+
+  // «Desactiva la de verano»: two lists fit, so no card; the assistant does not do it and both stay on.
+  await ask(page, `E2E-ASK pricing__price_list__deactivate ${JSON.stringify({ price_list: `verano ${RUN}` })}`, { settle: false });
+  await expect(lastAnswer(page)).toContainText(NOT_DONE.es);
+  await expect(card(page)).toHaveCount(0);
+  const lists = await api<{ rows: { is_active: boolean }[] }>(context, A, 'GET', `/pricing/price_lists?code=${PREFIX}${RUN}V`);
+  expect(lists.data.rows.map((row) => row.is_active)).toEqual([true, true]);
   await context.close();
 });
