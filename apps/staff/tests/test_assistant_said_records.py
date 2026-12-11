@@ -5,11 +5,18 @@ model asks which one; and the yes holds only for what the card showed (hub#3364,
 STAFF-F06, STAFF-F13, STAFF-F17, BASE-F97)."""
 
 import pytest
-from live.operations import get
+from live.operations import get, registry
 
 from apps.staff.models import Member
+from apps.staff.schemas.fields import A_MEMBER_OF_SAID, A_MEMBER_SAID, A_NEW_ROLE_SAID, A_ROLE_SAID
 from base import assistant
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
+from base.tests.test_assistant_yes_for_its_card import (
+    no_card_but_the_model_hears,
+    turn_as,
+    unless_by_id,
+    unless_marked,
+    yes_to_its_card,
+)
 from base.tests.test_services_assistant import call
 
 from .conftest import HUB_DB, ctx_for, make_member, make_role
@@ -144,3 +151,32 @@ def test_a_role_that_may_run_the_write_without_seeing_the_team_gets_the_card_nam
     shown = {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
     assert shown["member"] == "Luis Gómez"
     assert shown.get("role", "Stylist") == "Stylist"
+
+
+# ── What was said beside the id a write takes its record by instead (hub#1250) ─────────────────────────────────────────
+# A write takes a person by their id when it comes and a new record's role by its id (``resolve_member``, ``role_for``):
+# the card neither reads nor shows the words said beside it. A change of a record takes the role said by its name over
+# the one sent by its id: there the id goes unread.
+
+#: Beside which data each write of Staff takes its person or its role by them and not by the words said beside them.
+UNLESS = {
+    ("staff.member.update", "member"): {"id"},
+    ("staff.member.deactivate", "member"): {"id"},
+    ("staff.member.terminate", "member"): {"id"},
+    ("staff.schedule.create", "member"): {"member_id"},
+    ("staff.time_off.create", "member"): {"member_id"},
+    ("staff.member.create", "role"): {"role_id"},
+    ("staff.member.update", "role"): set(),
+}
+
+
+def staff_writes():
+    return [op for name, op in registry.items() if name.startswith("staff.") and op.kind == "command"]
+
+
+def test_what_was_said_is_left_unread_beside_the_id_its_write_takes_the_record_by_instead():
+    marks = (A_MEMBER_SAID, A_MEMBER_OF_SAID, A_ROLE_SAID, A_NEW_ROLE_SAID)
+    assert {key: value for mark in marks for key, value in unless_marked(staff_writes(), mark).items()} == UNLESS
+    assert {key: value for key, value in unless_by_id(staff_writes()).items() if value} == {
+        ("staff.member.update", "role_id"): {"role"}
+    }
