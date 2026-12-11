@@ -15,7 +15,7 @@ Para qué: conectar las direcciones de correo del negocio y llevar sus conversac
 
 1. EMAIL_INBOX-F01 — el propietario conecta citas@.
 2. EMAIL_INBOX-F02 — en la misma ventana, la empleada también la ve.
-3. EMAIL_INBOX-F01, EMAIL_INBOX-F02 — pedidos@, conectada escribiendo el servidor a mano; solo la ve el propietario.
+3. EMAIL_INBOX-F01, EMAIL_INBOX-F02 — pedidos@, conectada escribiendo el servidor en «Configuración avanzada»; solo la ve el propietario.
 4. EMAIL_INBOX-F05, EMAIL_INBOX-F08 — la clienta con ficha escribe a citas@ pidiendo cambiar su cita, con un PDF adjunto.
 5. EMAIL_INBOX-F06 — a la vez llega un boletín a citas@.
 6. EMAIL_INBOX-F07 — la empleada pasa el boletín a «Importantes» solo esta vez.
