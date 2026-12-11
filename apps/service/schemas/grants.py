@@ -11,6 +11,7 @@ from pydantic import field_validator, model_validator
 from apps.service.schemas.fields import (
     AN_APPOINTMENT,
     A_CUSTOMER,
+    A_CUSTOMER_SAID,
     A_GRANT,
     A_MEMBER,
     A_MEMBER_SAID,
@@ -84,7 +85,7 @@ class GrantIn(In):
         None, description="The customer who owns it (Customers), by id.", json_schema_extra=A_CUSTOMER
     )
     customer: Said | None = Field(
-        None, description="The customer who owns it, by name, phone or email."
+        None, description="The customer who owns it, by name, phone or email.", json_schema_extra=A_CUSTOMER_SAID
     )
     amount: Cents = Field(0, description="Amount paid for it, VAT included, in cents (minor units of the business's currency).")
     net_amount: Cents = Field(0, description="Taxable base of that amount, in cents (minor units of the business's currency).")

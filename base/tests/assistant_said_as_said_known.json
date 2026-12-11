@@ -152,7 +152,6 @@
   "schedule.override.update": ["override"],
   "schedule.special_day.delete": ["special_day"],
   "schedule.special_day.update": ["special_day"],
-  "service.grant.create": ["customer"],
   "staff.member.bulk_create": ["members[].role"],
   "staff.member.create": ["role"],
   "staff.member.deactivate": ["member"],

@@ -41,6 +41,11 @@ class PackageSaidIn(In):
         return self
 
 
+class CustomerSaidIn(In):
+    customer_id: UUID | None = Field(None, description="The customer's id (Customers).")
+    customer: Said | None = Field(None, description="The customer's name, phone or email, when the id is not known.")
+
+
 class PackageServicesIn(In):
     items: list[PackageLineIn] = Field(
         max_length=MAX_LINES, description="The lines of a new voucher: the services it covers."

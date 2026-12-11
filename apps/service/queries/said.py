@@ -1,7 +1,7 @@
 """What a write of Services takes by the words a person said, found as that write finds it (BASE-F97): the service a
 professional is assigned to, a session is spent on or a new voucher covers, the archived service brought back, the
 category a service or several new ones go in, the category another goes inside, the professional who performs a service or did a session
-and the voucher sold. The assistant's card names what each one finds, and the write checks them with the same read
+and the voucher sold and its owner. The assistant's card names what each one finds, and the write checks them with the same read
 before its card: words several records fit, or none, draw no card and the model asks which one. No tool and no route:
 each read takes its data by the names its writes give them."""
 
@@ -10,12 +10,14 @@ from uuid import UUID
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
+from apps.customer.queries.said import said_customer
 from apps.service.queries.catalog import find_service
 from apps.service.queries.categories import find_category
 from apps.service.queries.packages import find_package_on_sale
 from apps.service.schemas.fields import ArchivedServiceRefIn
 from apps.service.schemas.said import (
     CategorySaidIn,
+    CustomerSaidIn,
     FoundAllOut,
     FoundOut,
     MemberSaidIn,
@@ -57,7 +59,7 @@ def find_said_service(ctx: OperationContext, data: ServiceSaidIn) -> dict:
 @operation(
     "service.service.archived",
     kind="query",
-    permission="service.view_service",
+    permission="service.change_service",
     input=ArchivedServiceRefIn,
     output=FoundOut,
     ai=INTERNAL,
@@ -84,7 +86,7 @@ def find_said_category(ctx: OperationContext, data: CategorySaidIn) -> dict:
 @operation(
     "service.service.categories",
     kind="query",
-    permission="service.view_category",
+    permission="service.change_service",
     input=ServicesCategoriesIn,
     output=FoundAllOut,
     ai=INTERNAL,
@@ -140,9 +142,22 @@ def find_package_sold(ctx: OperationContext, data: PackageSaidIn) -> dict:
 
 
 @operation(
+    "service.grant.customer",
+    kind="query",
+    permission="service.grant_package",
+    input=CustomerSaidIn,
+    output=FoundOut,
+    ai=INTERNAL,
+)
+def find_voucher_owner(ctx: OperationContext, data: CustomerSaidIn) -> dict:
+    """The customer a voucher is sold to, as selling it finds them: by their name, phone or email."""
+    return said_customer(ctx, data.customer_id, data.customer)
+
+
+@operation(
     "service.package.services",
     kind="query",
-    permission="service.view_service",
+    permission="service.add_package",
     input=PackageServicesIn,
     output=FoundAllOut,
     ai=INTERNAL,

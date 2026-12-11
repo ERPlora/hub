@@ -138,6 +138,7 @@ NO_TOOL = {
     "service.service.standing_for",
     *("service.service.find", "service.service.archived", "service.service.categories", "service.category.find"),
     *("service.category.parent", "service.member.find", "service.grant.package", "service.package.services"),
+    "service.grant.customer",
 }
 #: The writes that check what they take by the words said before their card (``ai={"check": …}``), with the reads that
 #: find it as the write will: words several records fit, or none, draw no card and the model asks which one (hub#3364).
@@ -153,7 +154,7 @@ CHECKED = {
     "service.package.create": "service.package.services",
     **dict.fromkeys(("service.package.update", "service.package.delete"), "service.package.get"),
     **dict.fromkeys(("service.assignment.assign", "service.grant.redeem"), ("service.service.find", "service.member.find")),
-    "service.grant.create": "service.grant.package",
+    "service.grant.create": ("service.grant.package", "service.grant.customer"),
 }
 
 
@@ -174,8 +175,8 @@ def test_every_operation_is_a_tool_of_the_assistant():
     # + and which service stands for one of the copy's, which Price Lists asks: service.standing_for, no tool either,
     # + and saying later which sale charged a voucher granted without it: grant.link,
     # + and when the expiry of the holds has work, which only the scheduler reads: session.next_expiry
-    # + and what a write takes by the words said, which only its card and its check read: the eight of queries/said.py.
-    assert len(operations) == 67
+    # + and what a write takes by the words said, which only its card and its check read: the nine of queries/said.py.
+    assert len(operations) == 68
     for op in operations:
         if op.name in NO_TOOL:
             assert op.ai is INTERNAL, op.name

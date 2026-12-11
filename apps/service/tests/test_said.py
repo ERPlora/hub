@@ -1,13 +1,16 @@
 """The reads that find what a write of Services takes by the words a person said, as that write finds it: the service a
 professional is assigned to, a session is spent on or a voucher covers, an archived service brought back, the category
-a service goes in, the parent a category goes inside, the professional who performs or did a service and the voucher
-sold, and the categories of several new services. One found, several or none; a datum that may be left out finds nothing when it is (hub#3364)."""
+a service goes in, the parent a category goes inside, the professional who performs or did a service, the voucher sold
+and its owner, and the categories of several new services. One found, several or none; a datum that may be left out
+finds nothing when it is; and a read only one write checks with asks what that write asks, never a «view» it does not
+(hub#3364)."""
 
 import pytest
 from live.errors import Conflict, NotFound, PermissionDenied
+from live.meta import all_live_app_configs, permissions_for_role
 
 from apps.service.tests.conftest import (
-    HUB_DB, make_category, make_member, make_package, make_service, run,
+    HUB_DB, make_category, make_customer, make_member, make_package, make_service, run,
 )
 
 pytestmark = HUB_DB
@@ -172,3 +175,58 @@ def test_a_category_of_a_new_service_several_fit_or_none_does_is_refused(catalog
     assert refused_code("service.service.categories", {"services": [{**nails, "category": "Make-up"}]}) == (
         "service.category_not_found"
     )
+
+
+# ── The owner of a voucher sold ──────────────────────────────────────────────────────────────────────────────────────
+
+
+def test_the_owner_of_a_voucher_sold_is_found_as_selling_finds_them():
+    lucia = make_customer("Lucía Pérez")
+    make_customer("Ana García")
+    make_customer("Ana Pérez")
+    assert found("service.grant.customer", {"customer": "lucía"}) == (lucia.pk, "Lucía Pérez")
+    assert found("service.grant.customer", {"customer_id": str(lucia.pk)}) == (lucia.pk, "Lucía Pérez")
+    assert refused_code("service.grant.customer", {"customer": "Ana"}) == "customer.customer_ambiguous"
+    assert refused_code("service.grant.customer", {"customer": "Marta"}) == "customer.customer_unavailable"
+
+
+def test_the_accounting_firm_does_not_hear_who_a_voucher_would_be_sold_to():
+    """Selling a voucher takes its owner with no permission of Customers: only whoever may sell one hears who the words
+    name. The employee sells vouchers; the accounting firm, with no permission of Services, does not."""
+    make_customer("Lucía Pérez")
+    assert run("service.grant.customer", {"customer": "lucía"}, role="hub_employee").name == "Lucía Pérez"
+    with pytest.raises(PermissionDenied) as refused:
+        run("service.grant.customer", {"customer": "lucía"}, role="hub_accountant")
+    assert refused.value.permission == "service.grant_package"
+
+
+# ── What each read asks: what the one write that checks with it asks ────────────────────────────────────────────────
+
+#: Each read only one write checks with, what it reads and the permission of that write.
+OWN_WRITE = [
+    ("service.service.archived", {"service": "perm"}, "service.change_service"),
+    (
+        "service.service.categories",
+        {"services": [{"name": "Gel nails", "price": 2000, "category": "nails"}]},
+        "service.change_service",
+    ),
+    ("service.package.services", {"items": [{"service": "haircut"}]}, "service.add_package"),
+    ("service.grant.package", {"package": "masajes"}, "service.grant_package"),
+    ("service.grant.customer", {}, "service.grant_package"),
+]
+
+
+def every_permission_but(*left_out: str) -> set[str]:
+    """Every permission of the Hub but each of Services' «view» ones and ``left_out``."""
+    held = permissions_for_role(all_live_app_configs(), "hub_admin")
+    return {permission for permission in held if permission not in left_out and not permission.startswith("service.view_")}
+
+
+@pytest.mark.parametrize(("read", "data", "permission"), OWN_WRITE, ids=[read for read, _, _ in OWN_WRITE])
+def test_a_read_only_one_write_checks_with_asks_what_that_write_asks(catalog, read, data, permission):
+    """Whoever may run the write reaches its check without seeing the services, categories or vouchers; whoever may
+    not hears that permission, never a «view» the write does not ask."""
+    run(read, data, permissions=every_permission_but())
+    with pytest.raises(PermissionDenied) as refused:
+        run(read, data, permissions=every_permission_but(permission))
+    assert refused.value.permission == permission

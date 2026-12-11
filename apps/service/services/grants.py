@@ -74,7 +74,7 @@ def _grant_payload(grant: Grant) -> dict:
         "and its expiry counts from the purchase. If it was charged at the till, say the sale: without it, its "
         "sessions count for nobody's commission.",
         "risk": "normal",
-        "check": "service.grant.package",
+        "check": ("service.grant.package", "service.grant.customer"),
         "summary": grant_card.summary,
         "asks": {
             "en": ("sell Inés the five-massage voucher", "Pilar has bought the laser pack, give it to her"),

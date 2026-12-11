@@ -1560,6 +1560,7 @@
       "service__record__get": "Leer el nombre de un registro al que se refiere un bono",
       "service__category__find": "Buscar la categoría de un servicio",
       "service__category__parent": "Buscar la categoría donde va otra",
+      "service__grant__customer": "Buscar el cliente al que se vende un bono",
       "service__grant__package": "Buscar el bono que se da a un cliente",
       "service__member__find": "Buscar el profesional de un servicio",
       "service__package__services": "Buscar los servicios de un bono nuevo",

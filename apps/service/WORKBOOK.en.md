@@ -1105,7 +1105,7 @@ whoever cannot charge cannot say it. Nothing changes.
 Involved: SERVICE-F14, SERVICE-F17, SERVICE-F24, SALE-F28, STAFF-F21
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:ec87a3e134e6 -->
+<!-- from WORKBOOK.md sha256:17b99712b5fa -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of
 whoever speaks) and the API, with the same rules and the same permissions. A service, a category or a
@@ -1121,15 +1121,15 @@ that datum does not show, never its id. A service's internal cost reaches only w
 the administrator and the manager); the others get it empty. The till keeps it all the same in the line
 it sells, even if whoever charges does not see it.
 
-A service, a category, a voucher or a professional said in words is looked up as the action will look it up, and the
-card shows what it finds, in full: "Service: Men's haircut" when "the haircut" was said, "Professional: Raquel Gómez"
-when "Raquel" was said. The service being restored is looked up among the archived ones, and the voucher being sold,
+A service, a category, a voucher, a professional or the customer a voucher is sold to said in words is looked up as the
+action will look it up, and the card shows what it finds, in full: "Service: Men's haircut" when "the haircut" was
+said, "Professional: Raquel Gómez" when "Raquel" was said. The service being restored is looked up among the archived ones, and the voucher being sold,
 among the ones still on sale. If what was said fits several or none, no card shows: the assistant hears which ones
 fit, or that it does not exist, and asks which one. The "yes" holds only for what the card showed: if before
 confirming another one fits better what was said, nothing is touched and the new card shows.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:f212bdb76982 -->
+<!-- from WORKBOOK.md sha256:b69d3a99527a -->
 
 | What it gives | Who may | Flows | Service |
 |---|---|---|---|
@@ -1157,13 +1157,14 @@ confirming another one fits better what was said, nothing is touched and the new
 | A voucher's movements | view voucher balances | F19 | `service.movement.list` |
 | Up to five images of the library for a service's photo, by its name and titled in the language of whoever asks; it sets none | view services | F34 | `service.service.suggest_image` |
 | The service said when assigning a professional or spending a session: what the assistant's card reads to name it and what it checks before showing it; it is not a tool of the assistant nor has a route in the API | view services | F21, F31 | `service.service.find` |
-| The services of the lines of a new voucher, the same | view services | F12 | `service.package.services` |
-| The archived service being restored, among the archived ones, the same | view services | F05 | `service.service.archived` |
+| The services of the lines of a new voucher, the same | create vouchers | F12 | `service.package.services` |
+| The archived service being restored, among the archived ones, the same | edit services | F05 | `service.service.archived` |
 | The category of a service being added or changed, the same | view categories | F01, F02 | `service.category.find` |
-| The categories of the services added in one go, the same | view categories | F06 | `service.service.categories` |
+| The categories of the services added in one go, the same | edit services | F06 | `service.service.categories` |
 | The category another one goes inside, the same | view categories | F07 | `service.category.parent` |
 | The professional said when assigning them to a service or when spending a session, the same | view services | F21, F31 | `service.member.find` |
 | The voucher being sold, among the ones still on sale, the same | grant vouchers | F14 | `service.grant.package` |
+| The customer a voucher is sold to, by her name, her phone or her email, the same | grant vouchers | F14 | `service.grant.customer` |
 
 All of them, except the checks, the images proposed and the reads of an assignment, a sold voucher or a session, can
 be followed live.

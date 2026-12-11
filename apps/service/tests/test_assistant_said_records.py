@@ -5,6 +5,7 @@ any card: words several fit, or none, draw no card and the model asks which one;
 card showed (hub#3364, SERVICE-F02 to F08, F12, F13, F14, F21, F31, F34, BASE-F97)."""
 
 import pytest
+from live.meta import all_live_app_configs, permissions_for_role
 from live.operations import get
 
 from apps.service.models.catalog import Category
@@ -21,7 +22,7 @@ pytestmark = HUB_DB
 @pytest.fixture
 def salon():
     """Two colour services and a short haircut on offer, an archived perm; the Nails category and two of hair; Raquel and
-    two Sonias; a massage voucher, one no longer sold and two of manicures; a voucher Lucía bought."""
+    two Sonias; a massage voucher, one no longer sold and two of manicures; a voucher Lucía bought; two Anas."""
     cut = make_service("Haircut (short)")
     make_service("Colour roots")
     make_service("Colour full head")
@@ -36,6 +37,8 @@ def salon():
     make_package("Bono láser", is_active=False)
     make_package("Bono 5 manicuras")
     make_package("Bono 10 manicuras")
+    make_customer("Ana García")
+    make_customer("Ana Pérez")
     return {"grant": make_grant(massage, make_customer("Lucía Pérez"))}
 
 
@@ -66,7 +69,11 @@ def found_cases(grant) -> list[tuple[str, dict, dict]]:
             {"id": str(grant.pk), "service": "haircut", "member": "raquel"},
             {"service": "Haircut (short)", "member": "Raquel Gómez"},
         ),
-        ("service.grant.create", {"package": "masajes", "customer_id": str(grant.customer_id)}, {"package": "Bono 5 masajes"}),
+        (
+            "service.grant.create",
+            {"package": "masajes", "customer": "lucía"},
+            {"package": "Bono 5 masajes", "customer": "Lucía Pérez"},
+        ),
         (
             "service.service.bulk_create",
             {"services": [{"name": "Gel nails", "price": 2000, "category": "nail"}, {"name": "Updo", "price": 3000}]},
@@ -102,6 +109,7 @@ SEVERAL = [
     ("service.assignment.assign", {"service": "colour", "member": "raquel"}, "service.service_ambiguous"),
     ("service.assignment.assign", {"service": "haircut", "member": "sonia"}, "staff.ambiguous_member"),
     ("service.grant.create", {"package": "manicuras", "customer": "Lucía"}, "service.package_ambiguous"),
+    ("service.grant.create", {"package": "masajes", "customer": "Ana"}, "customer.customer_ambiguous"),
 ]
 
 #: What a person says of each write's records that none of them fits, and the refusal the model hears.
@@ -120,6 +128,7 @@ NONE = [
     ),
     ("service.assignment.assign", {"service": "haircut", "member": "Marta"}, "not_found"),
     ("service.grant.create", {"package": "láser", "customer": "Lucía"}, "service.package_not_found"),
+    ("service.grant.create", {"package": "masajes", "customer": "Marta"}, "customer.customer_unavailable"),
 ]
 
 
@@ -190,3 +199,25 @@ def test_the_yes_deletes_the_category_its_card_showed():
     done = yes_to_its_card(ctx_for(language="es"), "service.category.delete", {"category": "Nail"})
     assert [row["outcome"] for row in done["executed"]] == ["ok"]
     assert Category.objects.get(pk=category.pk).is_deleted
+
+
+#: Writes whose check asks only the permission the write asks: whoever holds it, and no other of Services nor any of
+#: Customers, gets the card.
+BY_THEIR_OWN_PERMISSION = [
+    ("service.service.restore", {"service": "perm"}, "service.change_service"),
+    ("service.service.bulk_create", {"services": [{"name": "Gel nails", "price": 2000, "category": "nail"}]}, (
+        "service.change_service"
+    )),
+    ("service.package.create", {"name": "Bono cortes", "items": [{"service": "haircut"}]}, "service.add_package"),
+    ("service.grant.create", {"package": "masajes", "customer": "lucía"}, "service.grant_package"),
+]
+
+
+@pytest.mark.parametrize(
+    ("write", "arguments", "permission"), BY_THEIR_OWN_PERMISSION, ids=[w for w, _, _ in BY_THEIR_OWN_PERMISSION]
+)
+def test_whoever_may_run_the_write_without_seeing_the_catalog_gets_its_card(salon, write, arguments, permission):
+    employee = permissions_for_role(all_live_app_configs(), "hub_employee")
+    held = {name for name in employee if not name.startswith(("service.", "customer."))} | {permission}
+    plan = turn_as(ctx_for(language="es", permissions=held), call(write, arguments))
+    assert plan["confirm"]["operation"] == write, plan["executed"]

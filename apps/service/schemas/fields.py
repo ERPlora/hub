@@ -53,7 +53,7 @@ A_SALE_LINE = assistant.names("service.record.get", by="sale_line_id")
 AN_APPOINTMENT = assistant.names("service.record.get", by="appointment_id")
 A_CHECK_LINE = assistant.names("service.record.get", by="order_line_id")
 A_RETURN = assistant.names("service.record.get", by="reference")
-# Said by words, a service, a category, a package and a professional are read as the write will find them, so the card
+# Said by words, a service, a category, a package, a professional and a customer are read as the write will find them, so the card
 # names the one found («Haircut (short)» when «haircut» was said), never only the words: a service by its name among
 # the offered ones (the archived ones, to bring one back), a voucher sold among the ones still on sale. Beside the id the
 # write takes its record by, the card neither reads nor shows them (``unless``).
@@ -68,6 +68,7 @@ A_PARENT_SAID = assistant.names("service.category.parent", by="parent", as_said=
 A_PACKAGE_SAID = assistant.names("service.package.get", by="package", as_said=True, unless=("id",))
 A_PACKAGE_SOLD_SAID = assistant.names("service.grant.package", by="package", as_said=True, unless=("package_id",))
 A_MEMBER_SAID = assistant.names("service.member.find", by="member", as_said=True, unless=("member_id",))
+A_CUSTOMER_SAID = assistant.names("service.grant.customer", by="customer", as_said=True, unless=("customer_id",))
 ONE_RECORD = _("Say one record, by its id.")
 
 

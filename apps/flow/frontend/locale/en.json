@@ -1560,6 +1560,7 @@
       "service__record__get": "Read the name of a record a voucher refers to",
       "service__category__find": "Find a service's category",
       "service__category__parent": "Find the category another goes inside",
+      "service__grant__customer": "Find the customer a voucher is sold to",
       "service__grant__package": "Find the voucher a customer gets",
       "service__member__find": "Find the professional of a service",
       "service__package__services": "Find the services of a new voucher",
