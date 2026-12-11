@@ -3305,6 +3305,8 @@
       "quoted": "Quoted text",
       "settings": "As in Settings",
       "status_message": "Server's answer",
+      "transport": "Reached through",
+      "signed_in_as": "Signed in as",
       "is_chat": "Used by the chat",
       "connected_at": "Connected on",
       "connected_by": "Connected by",
