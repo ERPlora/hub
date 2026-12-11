@@ -12,6 +12,7 @@ from live.operations import get
 
 from base import queries
 from base.models import Membership
+from base.models.access import Credential
 from base.permissions import ADMINISTER_HUB, MANAGE_ROLES, VIEW_HOME
 from base.roles import ON
 from base.tenancy.tests.business import A, HUB_DB, in_business_a
@@ -38,8 +39,8 @@ def roles(make_user):
     return cashier
 
 
-def asking(*permissions: str, language: str = "es") -> OperationContext:
-    return OperationContext(scope=A, actor="tester", permissions=frozenset(permissions), language=language)
+def asking(*permissions: str, language: str = "es", actor="tester") -> OperationContext:
+    return OperationContext(scope=A, actor=actor, permissions=frozenset(permissions), language=language)
 
 
 def run(name: str, ctx: OperationContext, **data):
@@ -91,6 +92,13 @@ def test_a_persons_page_is_read_by_their_name_too(team):
     assert refusal("base.person.detail", ctx, person="marta") == (NotFound, "base.person_not_found")
 
 
+def test_a_badge_goes_to_the_person_said_by_their_name(team):
+    """The way in of the person found changes, never a person whose id would be the words."""
+    run("base.person.badge_set", asking(ADMINISTER_HUB, actor=team), person="luis gomez", badge="CARD-0006")
+
+    assert list(Credential.objects.exclude(badge_digest="").values_list("username", flat=True)) == ["saas:6"]
+
+
 def test_the_person_a_role_is_given_to_is_found_for_whoever_manages_roles(team):
     ctx = asking(VIEW_HOME, MANAGE_ROLES)
 
@@ -125,8 +133,9 @@ def test_a_basic_role_is_found_by_its_key_or_by_its_name_in_the_readers_language
     assert found["key"] == "hub_employee"
 
 
-def test_a_role_of_the_business_is_found_by_its_id(roles):
-    assert run("base.role.find", asking(VIEW_HOME, MANAGE_ROLES), role=str(roles.pk))["label"] == "Cajero"
+@pytest.mark.parametrize("written", [str, lambda key: str(key).upper()])
+def test_a_role_of_the_business_is_found_by_its_id_however_it_is_written(roles, written):
+    assert run("base.role.find", asking(VIEW_HOME, MANAGE_ROLES), role=written(roles.pk))["label"] == "Cajero"
 
 
 def test_words_that_fit_several_roles_are_refused_naming_them(roles):
