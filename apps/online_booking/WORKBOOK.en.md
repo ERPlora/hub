@@ -116,15 +116,15 @@ Title "Booking page settings". Three blocks and a **Save** button:
 On saving: "Settings saved."; a refusal shows under its field ("Could not save").
 
 #### Booking page (the customer, no session)
-<!-- from WORKBOOK.md sha256:d9b4a9d6554a -->
+<!-- from WORKBOOK.md sha256:e78bec7f9f2b -->
 Page `/p/<business>/book` at the business's address: anyone opens it, without signing in or seeing anything of the
 team's (no menu of theirs). At the top, the business's name, its logo (the business's, uploaded in Settings › Business, served
 from the business's own address; without a logo, only the name) and its colour. Also "Book online" and "Choose your
 services, a day and a free time, then leave your name and mobile."; below, the title and welcome message of the
 Settings and the flow: services with their price (with how it is priced, as on the till: "From €65.00") and length,
 professional or "No preference", day, free times, name, mobile, email, note and **Book**. Beside **Book**, the notice of who uses her details and the link to the privacy
-policy. With the reCAPTCHA check switched on, under **Book** and in small print: "This site is protected by reCAPTCHA
-and the Google Privacy Policy and Terms of Service apply", with the two links to Google. With nothing to book online, only that notice shows, without the invitation or the form. Once booked, the
+policy. With the reCAPTCHA check switched on, Google's badge shows in the bottom right corner while **Book** is on
+screen, with no text of ours. With nothing to book online, only that notice shows, without the invitation or the form. Once booked, the
 appointment number, the confirmation message, **See my booking**, **Cancel the booking** and **Book another**. With
 another business's address, or this one's at another's, there is no page. The confirmation gives a clickable link to
 the full address of her booking, including the business's origin (`https://<business>.erplora.com/p/<business>/book/<link>`). Opening it shows the business's header—its name and its logo if it has one—and only her booking: number, services, day, time,

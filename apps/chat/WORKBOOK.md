@@ -106,9 +106,8 @@ Arriba, el logo y el nombre del negocio y «Chat». En el idioma del navegador (
    ayudarte?». Los mensajes del cliente a la derecha y los del negocio a la izquierda, con el nombre de quien contesta en
    el primero de cada tanda, la hora en cada uno y un separador por día («Hoy», «Ayer» o la fecha). Las fotos se ven en
    su sitio; los demás archivos son un enlace con su nombre y su tamaño. Abajo, «Escribe un mensaje…» con **Adjuntar** y
-   **Enviar**, solo con su icono. Hasta 5 archivos y 20 MB por mensaje. Con la comprobación de reCAPTCHA encendida, debajo
-   del cuadro y en letra pequeña: «Este sitio está protegido por reCAPTCHA y se aplican la Política de Privacidad y las
-   Condiciones del Servicio de Google», con los dos enlaces a Google.
+   **Enviar**, solo con su icono. Hasta 5 archivos y 20 MB por mensaje. Con la comprobación de reCAPTCHA encendida, abajo
+   a la derecha se ve la insignia de Google mientras está la conversación, sin ningún texto nuestro.
 3. Con la página abierta, lo que contesta el equipo aparece solo, en unos segundos.
 
 En el móvil ocupa la pantalla entera; en el ordenador, una columna de lectura centrada.
