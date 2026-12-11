@@ -1,5 +1,5 @@
 import { applySurface } from '@erplora/ui/shell';
-import { clearLayout, columnHeaders, layOutBox, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
+import { clearLayout, columnHeaders, layOutBox, listQueryOf, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
@@ -31,6 +31,7 @@ function person(fields: Partial<Person> = {}): Person {
     initials: 'OR',
     email: 'olga@example.com',
     role: 'hub_owner',
+    role_name: 'Owner',
     ways: { account: true, pin: false, badge: false },
     access: 'Account',
     entered: true,
@@ -41,8 +42,8 @@ function person(fields: Partial<Person> = {}): Person {
 
 const PEOPLE: Person[] = [
   person({ me: true }),
-  person({ id: 'saas:3', name: 'Eva Gil', initials: 'EG', email: 'eva@example.com', role: 'hub_employee', ways: { account: true, pin: true, badge: true }, access: 'Account + PIN + Badge' }),
-  person({ id: 'saas:5', name: 'Nuria', initials: 'N', email: 'nuria@example.com', role: 'hub_manager', entered: false }),
+  person({ id: 'saas:3', name: 'Eva Gil', initials: 'EG', email: 'eva@example.com', role: 'hub_employee', role_name: 'Employee', ways: { account: true, pin: true, badge: true }, access: 'Account + PIN + Badge' }),
+  person({ id: 'saas:5', name: 'Nuria', initials: 'N', email: 'nuria@example.com', role: 'hub_manager', role_name: 'Manager', entered: false }),
 ];
 const SEATS: Seats = { known: true, used: 3, limit: 5, full: false };
 
@@ -73,7 +74,10 @@ describe('PeopleList', () => {
 
   it('a row per person: name (with «You»), email, role, how they get in and whether they entered', async () => {
     const m = await open({ locale: 'es' });
-    await m.result(m.call, 'base.person.list', { people: PEOPLE, seats: SEATS });
+    // The server names each role in the reader's language.
+    const spoken: Record<string, string> = { 'saas:1': 'Propietario', 'saas:3': 'Empleado', 'saas:5': 'Encargado' };
+    const people = PEOPLE.map((one) => ({ ...one, role_name: spoken[one.id] }));
+    await m.result(m.call, 'base.person.list', { people, seats: SEATS });
     const rows = m.wrapper.findAll('[data-testid="people-row"]');
     expect(rows).toHaveLength(3);
     expect(rows[0].find('.user-avatar').text()).toBe('OR');
@@ -85,6 +89,14 @@ describe('PeopleList', () => {
     expect(rows[1].find('[data-testid="people-status"]').text()).toBe('Activo');
     expect(rows[2].find('[data-testid="people-status"]').text()).toBe('Aún no ha entrado');
     expect(rows[2].text()).toContain('Encargado');
+  });
+
+  it('«Role» is the one that rules them here: the business’s own by its name, not their invitation’s (BASE-F130)', async () => {
+    const m = await open();
+    const cashier = person({ id: 'saas:3', name: 'Eva Gil', initials: 'EG', role: 'hub_employee', role_name: 'Cashier' });
+    await m.result(m.call, 'base.person.list', { people: [PEOPLE[0], cashier], seats: SEATS });
+    expect(rowCells(m.wrapper, 'saas:3')).toContain('Cashier');
+    expect(rowCells(m.wrapper, 'saas:3')).not.toContain('Employee');
   });
 
   it('on a phone keeps each person and whether they entered; role and access open under the row', async () => {
@@ -289,15 +301,11 @@ describe('PeopleList: the query of the list', () => {
 describe('PeopleList: what «Download» writes', () => {
   it('each role and whether they entered in words, as the list says them', async () => {
     const m = await open();
-    const columns = m.wrapper.findComponent({ name: 'DataTable' }).props('columns') as { key: string; exportOptions?: { value: string; label: string }[] }[];
-    expect(columns.find((column) => column.key === 'role')?.exportOptions?.map((option) => option.value)).toEqual([
-      'hub_owner',
-      'hub_admin',
-      'hub_manager',
-      'hub_employee',
-      'hub_accountant',
-    ]);
-    expect(columns.find((column) => column.key === 'role')?.exportOptions?.[0].label).toBe('Owner');
+    const columns = m.wrapper.findComponent({ name: 'DataTable' }).props('columns') as { key: string; label: string; exportKey?: string; exportOptions?: { value: string; label: string }[] }[];
+    // The role the row shows is already in words: the server's, the business's own by its name.
+    const role = columns.find((column) => column.label === 'Role');
+    expect(role?.exportKey ?? role?.key).toBe('role_name');
+    expect(role?.exportOptions).toBeUndefined();
     expect(columns.find((column) => column.key === 'entered')?.exportOptions).toEqual([
       { value: 'true', label: 'Active' },
       { value: 'false', label: 'Not in yet' },
