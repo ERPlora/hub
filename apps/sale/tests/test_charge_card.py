@@ -177,17 +177,18 @@ def test_a_method_the_business_does_not_have_is_said_as_said(espresso):
 
 
 def test_what_cannot_be_valued_is_left_as_its_data_say_it_and_the_charge_refuses_it():
-    """Nothing to charge (no check, no lines): no total is made up, and the card keeps its data as sent."""
+    """Nothing to charge (no check, no lines): no total is made up, and the card keeps its data, the method said as the
+    one the charge will find."""
     shown = card_fields({"payments": [{"method": "cash"}]})
     assert "total" not in shown
-    assert shown["payments"]["value"] == [{"method": "cash"}]
+    assert shown["payments"]["value"] == [{"method": "Efectivo"}]
 
 
 def test_a_check_that_is_not_there_is_not_valued(check):
     """A check this person cannot read, or no longer there: no total is made up; the charge refuses it on its own."""
     shown = card_fields({"order_id": "01a20000-0000-7000-8000-000000000000", "payments": [{"method": "cash"}]})
     assert "total" not in shown
-    assert shown["payments"]["value"] == [{"method": "cash"}]
+    assert shown["payments"]["value"] == [{"method": "Efectivo"}]
 
 
 def test_the_yes_is_for_that_total(check, espresso):

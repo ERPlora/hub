@@ -14,6 +14,7 @@ from apps.sale.schemas.fields import (
     A_CATEGORY,
     A_MEMBER,
     A_SALE,
+    A_SALE_SAID,
     SAY_WHICH_SALE,
     Cents,
     Closed,
@@ -225,7 +226,7 @@ class ReceiptCodeOut(Schema):
 class SaleRefIn(Closed):
     sale_id: UUID | None = Field(None, description="The sale's id.", json_schema_extra=A_SALE)
     sale: _text(24, 1) | None = Field(
-        None, description="Its number, e.g. 20261014-0007, when the id is not known."
+        None, description="Its number, e.g. 20261014-0007, when the id is not known.", json_schema_extra=A_SALE_SAID
     )
 
     @model_validator(mode="after")

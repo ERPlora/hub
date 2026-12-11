@@ -5,10 +5,9 @@ the same read before its card: words several records fit, or none, draw no card 
 and no route: each read takes its data by the names its writes give them."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, get, operation
-from live.permissions import refusal
+from live.operations import INTERNAL, operation
 
-from apps.customer.queries.reads import find_customer
+from apps.customer.queries.said import said_customer
 from apps.table.models import Table, Zone
 from apps.table.schemas.said import (
     CustomerSaidIn,
@@ -116,12 +115,6 @@ def find_new_zone(ctx: OperationContext, data: NewZoneSaidIn) -> dict:
 )
 def find_said_customer(ctx: OperationContext, data: CustomerSaidIn) -> dict:
     """The customer put on a check as it is seated; none said, none."""
-    if data.customer_id is None and not data.customer:
-        return NOTHING_SAID
     # Seating leaves out a customer Customers refuses to put on the check, and seats: whoever may not put one hears it
     # here, before any card names a customer.
-    may_put = get("customer.order.link").permission
-    if not ctx.has(may_put):
-        raise refusal(may_put)
-    customer = find_customer(ctx, data.customer_id, data.customer)
-    return {"id": customer.pk, "name": customer.name}
+    return said_customer(ctx, data.customer_id, data.customer, put_by="customer.order.link")

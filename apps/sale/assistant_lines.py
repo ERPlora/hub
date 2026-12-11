@@ -13,6 +13,7 @@ from live.context import OperationContext
 from live.operations import get
 
 from apps.sale.queries.business import business_currency, money_text
+from apps.sale.schemas.fields import A_LINE_SECTION_SAID, A_MENU_SAID, A_PRODUCT_SAID, A_SERVICE_SAID
 from apps.sale.schemas.lines import ComboChoiceIn, ComboLineIn, LineFields, OpenLineIn, ProductLineIn, ServiceLineIn
 from base.business import quantity_text
 
@@ -38,6 +39,13 @@ def _found(ctx: OperationContext, read: str, by: str, words: str, name: str = "n
     none or several (the write refuses them)."""
     failure, said = shared.run(ctx, get(read), {by: words})
     return words if failure is not None else getattr(said, name)
+
+
+def _said(ctx: OperationContext, mark: dict, words: str) -> str:
+    """What ``words`` name, read as the mark of the datum that says them reads it (``names``): the record the write
+    will find, or the words as said."""
+    refers = mark["refers"]
+    return _found(ctx, refers["read"], refers["by"], words, refers["name"][0])
 
 
 def _with_modifiers(ctx: OperationContext, name: str, option_ids: list[UUID]) -> str:
@@ -66,7 +74,7 @@ def _product(ctx: OperationContext, line: ProductLineIn) -> str:
     if line.product_id is not None:
         name = _name(ctx, "product_id", line.product_id)
     else:
-        name = _found(ctx, RECORD, "product", line.product)
+        name = _said(ctx, A_PRODUCT_SAID, line.product)
     return _line(ctx, _with_modifiers(ctx, name, line.option_ids), line)
 
 
@@ -75,7 +83,7 @@ def _section(ctx: OperationContext, line: OpenLineIn) -> str:
     if line.department_id is not None:
         return _name(ctx, "department_id", line.department_id)
     if line.department:
-        return line.department
+        return _said(ctx, A_LINE_SECTION_SAID, line.department)
     return _found(ctx, CATEGORY, "key", line.tax_category_key, "display_name")
 
 
@@ -84,7 +92,10 @@ def _open(ctx: OperationContext, line: OpenLineIn) -> str:
 
 
 def _service(ctx: OperationContext, line: ServiceLineIn) -> str:
-    name = _name(ctx, "service_id", line.service_id) if line.service_id is not None else line.service
+    if line.service_id is not None:
+        name = _name(ctx, "service_id", line.service_id)
+    else:
+        name = _said(ctx, A_SERVICE_SAID, line.service)
     prices = [price for price in (line.unit_price, line.booked_price) if price is not None]
     return _line(ctx, name, line, *prices)
 
@@ -97,7 +108,7 @@ def _dish(ctx: OperationContext, choice: ComboChoiceIn) -> str:
 
 
 def _menu(ctx: OperationContext, line: ComboLineIn) -> str:
-    name = _name(ctx, "combo_id", line.combo_id) if line.combo_id is not None else line.combo
+    name = _name(ctx, "combo_id", line.combo_id) if line.combo_id is not None else _said(ctx, A_MENU_SAID, line.combo)
     dishes = ", ".join(_dish(ctx, choice) for choice in line.choices)
     return _line(ctx, f"{name} · {dishes}" if dishes else name, line)
 

@@ -1656,6 +1656,16 @@ nombre: 404 `customer.customer_unavailable`, BASE-F119); una venta por su id o s
 o una nota rápida por su id o su nombre; un medio de pago por su id, su nombre o su tipo («efectivo»,
 «tarjeta»). Si un nombre casa con varios, se rechaza diciendo cuáles (409 `*_ambiguous`).
 
+Por el asistente, lo dicho con palabras se busca como lo buscará la acción y la tarjeta enseña lo que encuentra,
+entero: «Sección: Bollería» cuando se dijo «boll», «Servicio: Corte de pelo» cuando se dijo «corte», «Cliente: Luis
+Gómez» cuando se dijo «Luis», el menú, la nota rápida y el medio de pago por su nombre, y la venta por su número. Al
+cambiar o borrar una sección o una nota rápida, al añadir a una cuenta una línea a precio libre, un servicio o un menú,
+al cobrar para un cliente dicho y al reimprimir, anular, devolver o emitir los documentos de una venta, unas palabras que valen para varios o para ninguno no sacan tarjeta: el
+asistente oye cuáles encajan, o que no existe, y pregunta cuál. El «sí» vale solo para lo que enseñó la tarjeta: si
+antes de confirmar otro encaja mejor con lo dicho, no se toca nada y sale la tarjeta nueva. Dentro de las líneas de
+una cuenta nueva o de un cobro, una línea cuyas palabras valen para varios o para ninguno se dice con esas palabras,
+y la acción la rechaza al confirmar.
+
 Lo que lee o toca una venta ya cobrada (la lista, la venta, su documento y su papel, «Emitir ahora», anular y
 devolver) solo alcanza las ventas que la persona ve: sin «Ver todas las ventas», las que cobró y las que se le
 atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
@@ -1688,6 +1698,13 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | Las devoluciones de una venta, con el estado y el número de su rectificativa | ver ventas | F31 | `sale.refund.list` |
 | La devolución grabada con una clave | ver ventas | F31 | `sale.refund.by_idempotency_key` |
 | El producto de una línea nueva tal como lo encuentra la acción que la añade, para comprobarlo antes de la tarjeta del asistente; unas palabras que no son ningún producto, o que valen para varios, no sacan tarjeta | montar la cuenta | F20 | `sale.order_line.check` |
+| La sección dicha al cambiarla o borrarla: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | ver ventas | F35 | `sale.department.find` |
+| La nota rápida dicha al cambiarla o borrarla, igual | ver ventas | F36 | `sale.quick_note.find` |
+| La sección de una línea a precio libre, igual; ninguna si la línea va a una categoría de IVA | ver ventas | F09 | `sale.order_line.department` |
+| El servicio de una línea, entre los que se ofrecen, igual | ver ventas | F38 | `sale.order_line.service` |
+| El menú de una línea, como lo busca Menús y combos, igual | ver ventas | F12 | `sale.order_line.menu` |
+| El medio de pago de un cobro, por su nombre o su tipo, igual | ver ventas | F01, F02, F03 | `sale.payment_method.find` |
+| El cliente de un cobro, por su nombre, su teléfono o su email, como lo busca Clientes, igual; ninguno si no se dice (la cuenta se cobra con el suyo); para decir uno hace falta además poder cobrar | ver ventas | F04, F05 | `sale.sale.customer` |
 | El nombre de un registro que una escritura de Ventas toca, por su id, y el de una devolución, por su venta («Devolución de la venta 20261014-0007»), con el que Servicios nombra la que devuelve sesiones (SERVICE-F26); una cuenta ya cobrada, por su título y el número de su venta («Mesa 4 · 20261014-0007»; sin título, solo el número), y la categoría de Inventario de una línea vendida, con la que Informes agrupa las líneas por el nombre de su categoría (REPORTS-F01): solo para la tarjeta del asistente y los datos de un informe; lo que no existe o quien pregunta no puede leer no se nombra | ver ventas | F20, F32, F35 | `sale.record.get` |
 | El nombre de varias cuentas a la vez, por sus ids (hasta 100), como las nombra `sale.record.get`, en las mismas consultas para una que para cien y con una sola pregunta a Mesas: con él Clientes nombra la página de pedidos enlazados de una ficha (CUSTOMER-F19); una cuenta que Ventas no tiene no sale | ver ventas | F20 | `sale.order.names` |
 | La venta cuyo tique lleva un código, tecleado como lo escribe el cliente, y si el código ha caducado: con ella abre la página pública de Facturación la factura completa (INVOICE-F04); un código que no abre nada no da ninguna | solo el sistema | F29 | `sale.receipt_code.resolve` |
@@ -2120,6 +2137,21 @@ es una línea.
   las diez primeras a quien prepara la caja. Va solo tras «para»: «quiero marcarla rápido como pagada» es una
   factura, y «un aviso rápido» o «rápido» sueltos son también un mensaje a un cliente o cobrar deprisa;
   `tests/test_assistant_synonyms.py` falla si el grupo los nombra.
+- **Lo dicho con palabras, como lo encontrará la escritura** (hub#3364, BASE-F97): la sección, la nota rápida, el
+  producto, el servicio y el menú de una línea, el medio de pago y el cliente de un cobro y la venta que una escritura toma por
+  palabras llevan la marca que los lee como los buscará esa escritura (los `A_*_SAID` de `schemas/fields.py`): la
+  venta, con `sale.sale.get`; el producto, con `sale.order_line.check`; el resto, con una consulta interna con los
+  nombres de los datos de la escritura (`queries/said.py`: `sale.department.find`, `sale.quick_note.find`,
+  `sale.order_line.department`, `sale.order_line.service`, `sale.order_line.menu`, `sale.payment_method.find`,
+  `sale.sale.customer`), sin
+  herramienta ni ruta, con su nombre en el catálogo de Automatizaciones. Cada una usa el mismo buscador que la
+  escritura (`find_department`, `line_department`, `find_quick_note`, `offered_service`, `combo.combo.get`,
+  `find_method` y, del cliente, `said_customer` de Clientes, la misma pieza que usa Mesas). Las escrituras que toman uno como dato propio declaran `check` con esa misma lectura: antes de la
+  tarjeta, el turno busca lo dicho como lo hará la escritura, unas palabras que encajan con varios o con ninguno
+  vuelven al modelo y la huella de la tarjeta lleva el id encontrado (`tests/test_assistant_said_records.py`). Las
+  líneas de una cuenta nueva, de un cobro o de un menú las dice `assistant_lines.py` con la lectura de la marca de
+  cada dato. Junto al id por el que la escritura toma su registro, la tarjeta no lee ni enseña las palabras
+  (`unless`).
 - **La tecla «Hablar»** (`frontend/components/pos/SpeakKey.vue`; PLAN §30 punto 4,
   PLAN-HUB §8): sin operación propia ni dictado propio; usa el del asistente de la plataforma,
   `useDictation` del chat compartido de `@erplora/ui/components` (PLAN-HUB §18): el reconocimiento de
@@ -2353,6 +2385,9 @@ título, sus pasos y «Si falla»: ahí no van nombres de código, incidencias, 
 
 ### Lo que queda fuera
 
+- **El plato de un menú dicho con palabras** (F12, hub#3364): la tarjeta lo dice con las palabras dichas («LEN»),
+  no con el plato que encontrará Menús y combos, porque se busca dentro de su menú y la tarjeta aún no lee un dato
+  con los de la línea que lo lleva. Un plato que no está en el menú, o que casa con varios, se rechaza al confirmar.
 - **Marcar una cuenta «para llevar» en el TPV** (F12): la cuenta no tiene canal; un menú se cobra según
   su propio ajuste en Menús y combos («en el local» o «para llevar», COMBO-F09). Un menú «en el local»
   que el cliente se lleva no se parte por plato.
