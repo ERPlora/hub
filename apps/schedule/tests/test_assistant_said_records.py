@@ -101,14 +101,27 @@ def test_words_no_record_fits_draw_no_card(calendar, write, arguments):
     no_card_but_the_model_hears(turn_as(person(), call(write, arguments)), "not_found")
 
 
+#: What each write asks for, beside entering the business: a role a business may make with only that.
+ONLY_ITS_OWN = {
+    "schedule.special_day.delete": "schedule.delete",
+    "schedule.special_day.update": "schedule.change",
+    "schedule.override.delete": "schedule.delete",
+    "schedule.override.update": "schedule.change",
+}
+
+
 @pytest.mark.parametrize("write", WRITES)
-def test_whoever_may_correct_and_delete_without_seeing_the_hours_gets_the_card(calendar, write):
-    """The check asks what the write asks: a role with every permission but seeing the hours is shown the card, as the
-    write would run for it."""
+@pytest.mark.parametrize("held", ["all but seeing the hours", "only its own"])
+def test_whoever_may_do_the_write_without_seeing_the_hours_is_shown_the_record_it_finds(calendar, write, held):
+    """The check and the card's name ask what the write asks: every permission but seeing the hours, or only the
+    write's own, shows the card with the record found, as the write would run for that person."""
+    permissions = all_but_seeing_the_hours() if held == "all but seeing the hours" else {"base.view_home", ONLY_ITS_OWN[write]}
     said = {"special_day": "navidad"} if ".special_day." in write else {"override": "verano"}
-    plan = turn_as(person(permissions=all_but_seeing_the_hours()), call(write, said))
-    assert plan["confirm"]["operation"] == write
-    assert plan["executed"] == []
+    plan = turn_as(person(permissions=permissions), call(write, said))
+    assert (plan["confirm"]["operation"], plan["executed"]) == (write, [])
+    assert [field["value"] for field in plan["confirm"]["fields"]] == (
+        ["Navidad"] if ".special_day." in write else ["Horario de verano"]
+    )
 
 
 @pytest.mark.parametrize("write", WRITES)
@@ -142,6 +155,25 @@ def test_the_yes_deletes_nothing_when_another_record_fits_the_words_better_befor
     assert [field["value"] for field in done["confirm"]["fields"]] == [list(said.values())[0].capitalize()]
     model = SpecialDay if ".special_day." in write else Override
     assert model.objects.filter(pk__in=[first.pk, made[0].pk]).count() == 2
+
+
+@pytest.mark.parametrize(
+    ("write", "found", "said", "meanwhile"),
+    [
+        ("schedule.special_day.delete", lambda: make_special_day("2026-12-20", "Cena de Navidad"),
+         {"special_day": "Navidad"}, lambda: make_special_day("2026-12-25", "Navidad")),
+        ("schedule.override.delete", lambda: make_override("2026-07-01", "2026-08-31", "Horario de verano"),
+         {"override": "Verano"}, lambda: make_override("2026-10-01", "2026-10-15", "Verano")),
+    ],
+    ids=["special_day", "override"],
+)
+def test_beside_its_id_the_yes_holds_whatever_the_words_fit_meanwhile(write, found, said, meanwhile):
+    """The write takes its record by the id and leaves the words beside it aside: the card neither reads them nor ties
+    the yes to them, so a record that comes to fit them better before the yes changes nothing."""
+    record = found()
+    done = yes_to_its_card(person(), write, {"id": str(record.pk), **said}, meanwhile=meanwhile)
+    assert [row["outcome"] for row in done["executed"]] == ["ok"]
+    assert not type(record).objects.filter(pk=record.pk).exists()
 
 
 @pytest.mark.parametrize("write", ["schedule.special_day.delete", "schedule.override.delete"])
