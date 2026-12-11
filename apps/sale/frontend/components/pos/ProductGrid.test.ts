@@ -7,6 +7,7 @@ import { HubIcon } from '@erplora/ui/shell';
 
 import { click, mountSale } from '../../__tests__/mount-sale';
 import { product } from './__tests__/fixtures';
+import { shownById, tilesOnScreen } from './__tests__/on-screen';
 import ProductGrid from './ProductGrid.vue';
 
 const PRODUCTS = [product({ id: 'p1', name: 'Coffee' }), product({ id: 'p2', name: 'Tea' })];
@@ -23,8 +24,7 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
 describe('ProductGrid', () => {
   it('paints a tile per product and the «Open price» tile last', async () => {
     const m = await setup();
-    const tiles = m.wrapper.findAll('.pos-grid > [data-testid]').map((tile) => tile.attributes('data-testid'));
-    expect(tiles).toEqual(['pos-product-p1', 'pos-product-p2', 'pos-open-price-tile']);
+    expect(tilesOnScreen(m.wrapper)).toEqual(['pos-product-p1', 'pos-product-p2', 'pos-open-price-tile']);
     const open = m.find('pos-open-price-tile');
     expect(open.find('.pos-tile__name').text()).toBe('Open price');
     expect(open.find('.pos-tile__price').text()).toBe('+ €');
@@ -65,6 +65,25 @@ describe('ProductGrid', () => {
     expect(empty.find('pos-open-price-tile').exists()).toBe(true);
     const reason = await setup({ products: [], emptyText: 'Inventory is not active.' });
     expect(reason.find('pos-grid-empty').text()).toBe('Inventory is not active.');
+  });
+
+  it('with a category, the tiles of the others stay mounted, hidden; none of it says «No products.»', async () => {
+    const products = [product({ id: 'p1', category_ids: ['drinks'] }), product({ id: 'p2', category_ids: ['food'] })];
+    const m = await setup({ products, category: 'food' });
+    expect(tilesOnScreen(m.wrapper)).toEqual(['pos-product-p2', 'pos-open-price-tile']);
+    expect(m.find('pos-product-p1').exists()).toBe(true);
+    expect(m.find('pos-grid-empty').exists()).toBe(false);
+    await m.wrapper.setProps({ category: 'desserts' });
+    expect(tilesOnScreen(m.wrapper)).toEqual(['pos-open-price-tile']);
+    expect(m.find('pos-grid-empty').text()).toBe('No products.');
+  });
+
+  it('only the lead («Services»): the products, their states, «Open price» and «Load more» stay hidden', async () => {
+    const m = await setup({ hasMore: true, leadOnly: true });
+    expect(tilesOnScreen(m.wrapper)).toEqual([]);
+    expect(shownById(m.wrapper, 'pos-product-p1')).toBe(false);
+    expect(m.find('pos-grid-more').exists()).toBe(false);
+    expect((await setup({ products: [], leadOnly: true })).find('pos-grid-empty').exists()).toBe(false);
   });
 
   it('shows a spinner until the first answer, not «No products.»', async () => {

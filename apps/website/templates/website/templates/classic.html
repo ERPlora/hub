@@ -33,7 +33,7 @@ apps/website/frontend/public/site.css.{% endcomment %}
         <h2 class="display-6 mb-0 ws-display">{{ section.data.title }}</h2>
         <hr class="border-secondary border-2 opacity-100 mx-auto mt-4 mb-0 ws-rule">
       </div>
-      {% include section.partial with data=section.data %}
+      {% include section.partial with data=section.data centred=True %}
     </div>
   </section>
   {% endfor %}
