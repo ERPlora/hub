@@ -6,9 +6,9 @@ from typing import Any
 
 from django.db.models import CharField, OuterRef, QuerySet, Subquery, Value
 from django.db.models.functions import Coalesce, Concat, NullIf, Trim
-from django.utils.translation import gettext, pgettext
+from django.utils.translation import gettext, gettext_lazy, pgettext
 from live.context import OperationContext, Scope, system_context
-from live.errors import AppInactive, NotFound
+from live.errors import AppInactive, Conflict, NotFound
 from live.operations import AI, INTERNAL, operation
 
 from base import access, people as people_rules
@@ -20,6 +20,7 @@ from base.models.profile import Profile
 from base.permissions import ADMINISTER_HUB, INVITATION_ALONE, MANAGE_ROLES, VIEW_HOME, is_a_person
 from base.schemas.people import PersonDetailOut, PersonIn, PersonListIn, PersonListOut
 from base.schemas.sessions import HubUserGetIn, HubUserOut
+from base.text_search import named_as
 
 from .usage import _is_count
 
@@ -152,12 +153,22 @@ def signed_in_username(ctx: OperationContext) -> str:
     return ctx.actor.get_username() if hasattr(ctx.actor, "get_username") else ""
 
 
-def person_of(ctx: OperationContext, person_id: str) -> dict[str, Any]:
-    """The person ``person_id`` of this business; ``NotFound`` for anyone else (another business's, nobody)."""
-    for person in people_of(ctx.scope.key):
-        if person["id"] == person_id:
-            return person
-    raise NotFound(gettext("That person is not in this business."), code="base.person_not_found")
+#: What a person says that fits several people of the business (``person_of``).
+PERSON_AMBIGUOUS = gettext_lazy("“%(said)s” matches several people: %(names)s. Say which one.")
+
+
+def person_of(ctx: OperationContext, said: str) -> dict[str, Any]:
+    """The person of this business ``said`` names: their id, else their name as a person says it (``named_as``).
+    ``NotFound`` for anyone else (another business's, nobody) and ``Conflict`` naming them when several fit: the
+    assistant asks which one."""
+    people = people_of(ctx.scope.key)
+    found = [person for person in people if person["id"] == said] or named_as(people, said, lambda person: person["name"])
+    if not found:
+        raise NotFound(gettext("That person is not in this business."), code="base.person_not_found")
+    if len(found) > 1:
+        names = ", ".join(person["name"] for person in found)
+        raise Conflict(str(PERSON_AMBIGUOUS) % {"said": said.strip(), "names": names}, code="base.person_ambiguous")
+    return found[0]
 
 
 def signed_in_role(ctx: OperationContext) -> str:

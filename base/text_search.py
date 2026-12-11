@@ -5,7 +5,7 @@ the column and the term, as stores, tills and search engines do.
 """
 
 import unicodedata
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from functools import reduce
 from operator import or_
 
@@ -30,6 +30,18 @@ def plain_text(text: str) -> str:
     «Crustáceos» and «crustaceos » are the same words, as ``contains_text`` finds them."""
     decomposed = unicodedata.normalize("NFD", text.casefold())
     return " ".join("".join(char for char in decomposed if not unicodedata.combining(char)).split())
+
+
+def named_as[T](rows: Iterable[T], said: str, name: Callable[[T], str]) -> list[T]:
+    """The ``rows`` a person names by saying ``said``, as ``plain_text`` compares them: the ones whose ``name`` it is
+    whole, else every one whose ``name`` holds it, so a caller tells one from several; none when nothing is said."""
+    wanted = plain_text(said)
+    if not wanted:
+        return []
+    rows = list(rows)
+    return [row for row in rows if plain_text(name(row)) == wanted] or [
+        row for row in rows if wanted in plain_text(name(row))
+    ]
 
 
 def shown_text(column: str, shown: Iterable[tuple[Q, object]]) -> Case:

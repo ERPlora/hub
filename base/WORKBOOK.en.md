@@ -2573,7 +2573,7 @@ yet.".
 Involved: BASE-F81, BASE-F83
 
 ### BASE-F78 Remove a person's PIN
-<!-- from WORKBOOK.md sha256:b7b8e40c190b -->
+<!-- from WORKBOOK.md sha256:223b30431f9d -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: A person's page
@@ -2585,13 +2585,15 @@ Steps:
   4. "PIN removed." shows and the page says "No PIN: the person chooses it in “My profile” or the first time they
      enter a till.".
   5. Through the assistant ("take Ana's PIN away, she forgot it"): the card says what is removed, in the button's
-     words, and names the person only once, with their email under "What will happen" ("Remove the PIN in
-     Employees. Check each detail before you continue." · "Email: ana@…" · "Person: Ana"). It is confirmed by typing
-     CONFIRM.
+     words, and names the person only once, the one it finds by what was said and by their full name, with their email
+     under "What will happen" ("Remove the PIN in Employees. Check each detail before you continue." · "Email:
+     ana@…" · "Person: Ana García"). It is confirmed by typing CONFIRM.
 In: the person.
 Out: the person without a PIN: they leave the faces of the tills at once. Event `base.person.pin_removed`.
 If it fails: "The PIN could not be removed."; only the owner changes the owner's way in: "Only the owner changes
-the owner's way in.".
+the owner's way in.". To the assistant, if what was said fits several people ("Ana" matches several people: Ana
+García, Ana Pérez. Say which one.) or none ("That person is not in this business."), no card shows and it asks which
+one.
 Involved: BASE-F81, BASE-F55
 
 ### BASE-F79 Give a person a badge
@@ -2615,17 +2617,19 @@ ask another administrator.".
 Involved: BASE-F56, BASE-F81, BASE-F137
 
 ### BASE-F137 Take a person's badge away
-<!-- from WORKBOOK.md sha256:2fcf87d07c68 -->
+<!-- from WORKBOOK.md sha256:c6e79f0fb570 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: A person's page; assistant
 Steps:
   1. On the page of a person with a badge, "Remove the badge": "Badge removed." and "No badge.". That card no longer
      opens the till; their PIN and their account stay as they were.
-  2. With the assistant: "Luis lost his card, take his badge away".
+  2. With the assistant: "Luis lost his card, take his badge away". The card names the person it finds by what was
+     said, by their full name ("Person: Luis Gómez").
 In: the person.
 Out: the person without a badge. Event `base.person.badge_removed`.
-If it fails: "The badge could not be removed."; for somebody without a badge, "This person has no badge to remove.".
+If it fails: "The badge could not be removed."; for somebody without a badge, "This person has no badge to remove.". To
+the assistant, if what was said fits several people or none, no card shows and it asks which one, as in BASE-F78.
 Involved: BASE-F79, BASE-F81
 
 ### BASE-F80 Bring back a person who left the business
@@ -2749,7 +2753,7 @@ it is not made. What is refused is said in the window itself, which stays open. 
 Involved: BASE-F82, BASE-F97, BASE-F128, BASE-F129, BASE-F130
 
 ### BASE-F128 Adjust what a role of your own allows
-<!-- from WORKBOOK.md sha256:bead86ecf3b0 -->
+<!-- from WORKBOOK.md sha256:592c994da3f0 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles · What it allows; Assistant
@@ -2763,9 +2767,11 @@ Steps:
   4. It is also asked of the assistant: "the Cashier role can't take payments or void sales", "call the Cashier role
      Evening till". Before proposing the change it reads everything the role allows, also with many apps on, so it
      takes away just what was asked: "Take payments" and "Void a sale", and nothing else of Sales & POS.
-     The card says the role, each permission with the same phrase as "What it allows" and what it becomes ("Allowed",
-     "With approval" or "No"), and, under "What will happen", how many people have that role. It asks to type CONFIRM,
-     and once accepted only what was asked for changes.
+     The card says the role it finds by what was said, by its name, each permission with the same phrase as "What it
+     allows" and what it becomes ("Allowed", "With approval" or "No"), and, under "What will happen", how many people
+     have that role. If what was said fits several roles ("Caj" matches several roles: Cashier, Evening cashier. Say
+     which one.) or none ("This role does not exist in this business."), no card shows and the assistant asks which
+     one. It asks to type CONFIRM, and once accepted only what was asked for changes.
   5. If somebody has the role, what they see and what they may do change at once on their devices, without ending their
      session.
   6. An app turned on after the role was saved gives what it gives the basic role it came from; a permission an app adds
@@ -2787,15 +2793,16 @@ the assistant and the API answer the same and change nothing; another person who
 Involved: BASE-F13, BASE-F82, BASE-F84, BASE-F97, BASE-F98, BASE-F127, BASE-F130, BASE-F131
 
 ### BASE-F129 Delete a role of your own
-<!-- from WORKBOOK.md sha256:b4f8224d9655 -->
+<!-- from WORKBOOK.md sha256:e4b4151644af -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles; Assistant
 Steps:
   1. In **Employees › Roles**, "Delete" in the "⋮" of a role of your own.
   2. "Delete the role Cashier? This cannot be undone.": once confirmed, "Role Cashier deleted", and it leaves the list.
-  3. It is also asked of the assistant: "delete the Cashier role". The card says the role and, under "What will happen",
-     how many people have it, and asks to type CONFIRM.
+  3. It is also asked of the assistant: "delete the Cashier role". The card says the role it finds by what was said and,
+     under "What will happen", how many people have it, and asks to type CONFIRM. If what was said fits several roles or
+     none, no card shows and the assistant asks which one, as in BASE-F128.
   4. Whoever left the business with that role, if they come back, enters with the one of their invitation.
 In: the role.
 Out: the role deleted. Event `base.role.deleted`.
@@ -2805,7 +2812,7 @@ answered "This is one of erplora.com's roles. Duplicate it and change the copy."
 Involved: BASE-F82, BASE-F97, BASE-F98, BASE-F127, BASE-F130
 
 ### BASE-F130 Give a person a role of your own
-<!-- from WORKBOOK.md sha256:06debc1804a7 -->
+<!-- from WORKBOOK.md sha256:de7fee5d3dc1 -->
 Status: done
 Actor: owner, administrator
 Screen: A person's page; Assistant
@@ -2823,8 +2830,10 @@ Steps:
   5. If that person cannot be given a role, their page shows the one they have and why, with nothing to choose. Whoever
      does not manage the roles only sees the one they have.
   6. It is also asked of the assistant: "give Luis the Cashier role" or "take the Cashier role away from Luis". The card
-     says the person and the role by their names and, under "What will happen", how many people have that role, and it
-     asks to type CONFIRM.
+     says the person and the role it finds by what was said, by their names ("Person: Luis Gómez" · "Role: Cashier")
+     and, under "What will happen", how many people have that role, and it asks to type CONFIRM. If what was said of the
+     person or of the role fits several or none, no card shows and the assistant asks which one, as in BASE-F78 and
+     BASE-F128.
   7. That person's assistant knows the role it talks to: the role of your own, by the name the business gave it.
 In: the person and the role, one of the business's own or the one of their invitation.
 Out: the person with that role. Event `base.role.assigned`. erplora.com does not know: there they keep the one of their

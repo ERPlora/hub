@@ -9,7 +9,7 @@ from django.utils import translation
 
 from base.models.locations import DEFAULT_LOCATION_LABEL, Location
 from base.tenancy.tests.business import HUB_DB, in_business_a
-from base.text_search import contains_text, plain_text, shown_text
+from base.text_search import contains_text, named_as, plain_text, shown_text
 
 __all__ = ["in_business_a"]
 
@@ -79,6 +79,22 @@ def test_a_plain_text_is_compared_as_the_database_searches_it():
     assert plain_text("  Crustáceos ") == "crustaceos"
     assert plain_text("Se CONFIRMA  una cita") == plain_text("se confirmá una cita") == "se confirma una cita"
     assert plain_text("Ñandú") == "nandu"
+
+
+NAMES = ("Ana", "Ana María Pérez", "José Luis Gómez", "Luisa Ortiz")
+
+
+def named(said):
+    return named_as(NAMES, said, lambda name: name)
+
+
+def test_what_a_person_says_names_the_one_called_so_before_those_holding_it():
+    """Case and accents aside, the one whose whole name it is wins over the ones holding it; else every one holding it,
+    so a caller tells one from several; nothing said names none."""
+    assert named(" ANA ") == ["Ana"]
+    assert named("jose luis") == ["José Luis Gómez"]
+    assert named("luis") == ["José Luis Gómez", "Luisa Ortiz"]
+    assert (named("marta"), named("  ")) == ([], [])
 
 
 def test_no_substring_search_of_the_hub_distinguishes_accents():

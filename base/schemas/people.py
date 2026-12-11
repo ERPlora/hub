@@ -1,7 +1,7 @@
 """Schemas of the business's people (``base.person.*``)."""
 
 import datetime as dt
-from typing import Literal
+from typing import Annotated, Literal
 
 from django.utils.translation import gettext_noop
 from ninja import Schema
@@ -62,14 +62,25 @@ class PersonListOut(Schema):
     seats: SeatsOut
 
 
-class PersonIn(Schema):
-    person: str = Field(
+#: A person of the business, as a write on them takes them.
+PersonId = Annotated[
+    str,
+    Field(
         min_length=1,
         max_length=150,
         title=gettext_noop("Person"),
         description="The ``id`` of a person of ``base.person.list``.",
-        json_schema_extra=names("base.person.detail", by="person"),
-    )
+    ),
+]
+
+
+class PersonIn(Schema):
+    person: PersonId = Field(json_schema_extra=names("base.person.detail", by="person"))
+
+
+class PersonFoundOut(Schema):
+    id: str = Field(description="The person in this hub: their account's local name (``saas:<id>``).")
+    name: str
 
 
 class PersonMayOut(Schema):
