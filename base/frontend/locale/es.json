@@ -1617,6 +1617,11 @@
               "add": "Registrar movimiento"
             }
           },
+          "expense": {
+            "expense": {
+              "mark_paid": "Marcar como pagada"
+            }
+          },
           "reservation": {
             "waitlist": {
               "create": "Añadir a la lista de espera"
