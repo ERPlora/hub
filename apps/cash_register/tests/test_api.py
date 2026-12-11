@@ -67,11 +67,17 @@ def test_the_spas_route_map_names_every_cash_register_route():
     assert spa_routes("cash_register.") == ROUTES
 
 
-#: The read only the scheduler asks, when the daily auto-close has something to do: no route and no API key.
-SYSTEM_ONLY = {"cash_register.session.next_auto_close"}
+#: The read only the scheduler asks, when the daily auto-close has something to do, and those that find what a write
+#: takes by the words a person said, for the assistant's card and its check: no route and no API key.
+SYSTEM_ONLY = {
+    "cash_register.session.next_auto_close",
+    "cash_register.session.find",
+    "cash_register.session.drawer",
+    "cash_register.register.find",
+}
 
 
-def test_every_operation_but_the_scheduler_s_read_has_a_route_and_is_open_to_api_keys():
+def test_every_operation_but_the_internal_reads_has_a_route_and_is_open_to_api_keys():
     from live.operations import registry
 
     ops = {name for name in registry if name.startswith("cash_register.")}

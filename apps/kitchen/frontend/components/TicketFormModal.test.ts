@@ -29,6 +29,16 @@ async function form(props: Record<string, unknown> = {}, answers: Record<string,
 }
 
 describe('TicketFormModal', () => {
+  it('takes a dish’s quantity in a text field with the decimal keyboard: «0,5» typed in Spanish is half, never 5', async () => {
+    const f = await form({}, { '/api/kitchen/tickets': [201, ticket('t9')] }, 'es');
+    const quantity = f.field('dish-0-quantity') as Control & { type?: string; inputmode?: string };
+    expect([quantity.type, quantity.inputmode]).toEqual(['text', 'decimal']);
+    await ionValue(f.field('dish-0-name'), 'Paella', 'ionInput');
+    await ionValue(quantity, '0,5', 'ionInput');
+    await click(f.field('submit'));
+    expect(f.sent().at(-1)?.body).toMatchObject({ items: [{ name: 'Paella', quantity: '0.5' }] });
+  });
+
   it('makes a ticket by hand with a product and a written dish', async () => {
     const made = ticket('t9');
     const f = await form({}, { '/api/kitchen/tickets': [201, made] });

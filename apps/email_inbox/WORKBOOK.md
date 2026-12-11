@@ -68,18 +68,21 @@ Quién la usa:
 | Odoo | Lee las cuentas IMAP conectadas cada 5 minutos | https://www.odoo.com/forum/help-1/outlook-incoming-mail-not-fetched-automatically-by-mail-fetchmail-service-285598 |
 | Thunderbird | Configura la cuenta sola con la dirección: la configuración del propio dominio, la base pública de Mozilla, el proveedor de sus MX y, por último, los nombres habituales del servidor | https://wiki.mozilla.org/Thunderbird:Autoconfiguration |
 | Google y Microsoft | Gmail y Google Workspace entran con contraseña de aplicación; Outlook.com y Microsoft 365 ya no aceptan contraseña | https://support.google.com/accounts/answer/185833 · https://support.microsoft.com/en-us/topic/c5d65390-9676-4763-b41f-d7986499a90d |
+| Missive y Zammad (Microsoft 365) | Conectan el buzón iniciando sesión con Microsoft y lo leen y lo envían por Microsoft Graph; un buzón compartido, entrando con una persona que tiene acceso a él | https://missiveapp.com/docs/core-features/connected-accounts/email-accounts/outlook-office-365/faq · https://admin-docs.zammad.org/en/latest/channels/microsoft365-graph/accounts.html |
 
 **Gana:** una bandeja de equipo encima de las cuentas que ya tiene el negocio (Missive, Front), conectadas con
-dirección y contraseña y configuradas solas como en Thunderbird; asignar, tres estados y notas internas como la Bandeja
-de WhatsApp (HubSpot, Help Scout); «Importantes» y «Otros» por las cabeceras que pone quien envía en masa (Outlook,
-Gmail, las normas de Google), con un gesto para recuperar un correo y sin apartar lo que una máquina envía en nombre de
-una persona (lo que Zendesk y Jira tuvieron que arreglar); leer cada 5 minutos (Odoo); el historial de 30 días ya
-cerrado (Front); contestar con el nombre de quien contesta (Help Scout); y un asistente que redacta y deja enviar a la
-persona (Front).
-**Por qué las demás no:** reenviar el correo a otra bandeja obliga a tocar el servidor del negocio y deja el
-original fuera de la conversación; un clasificador propio o una lista de remitentes que mantener a mano se equivocan y
-hay que cuidarlos; una conexión abierta por cuenta obligaría a tener el negocio despierto aunque nadie lo use; entrar
-con Google o con Microsoft exige una auditoría de seguridad de pago cada año o no admite contraseña.
+dirección y contraseña y configuradas solas como en Thunderbird o, con el correo en Microsoft, iniciando sesión con
+Microsoft y leyendo y enviando por Microsoft Graph (Missive, Zammad); asignar, tres estados y notas internas como la
+Bandeja de WhatsApp (HubSpot, Help Scout); «Importantes» y «Otros» por las cabeceras que pone quien envía en masa
+(Outlook, Gmail, las normas de Google), con un gesto para recuperar un correo y sin apartar lo que una máquina envía en
+nombre de una persona (lo que Zendesk y Jira tuvieron que arreglar); leer cada 5 minutos (Odoo); el historial de 30
+días ya cerrado (Front); contestar con el nombre de quien contesta (Help Scout); y un asistente que redacta y deja
+enviar a la persona (Front).
+**Por qué las demás no:** reenviar el correo a otra bandeja obliga a tocar el servidor del negocio y deja el original
+fuera de la conversación; un clasificador propio o una lista de remitentes que mantener a mano se equivocan y hay que
+cuidarlos; una conexión abierta por cuenta obligaría a tener el negocio despierto aunque nadie lo use; entrar con
+Google exige una auditoría de seguridad de pago cada año; y un buzón de Microsoft leído y enviado por IMAP y SMTP no
+puede enviar en muchas organizaciones, que traen apagado el envío autenticado y solo un administrador lo enciende.
 
 ## Antes de empezar
 
@@ -230,6 +233,7 @@ En «Escribir un correo», en la pestaña **Responder** y en «Conectar una cuen
 | EMAIL_INBOX-F20 | Enviar un presupuesto o una factura desde una cuenta del negocio | hecho | común |
 | EMAIL_INBOX-F21 | Borrar las conversaciones de un cliente desde su ficha | hecho | común |
 | EMAIL_INBOX-F22 | Unir dos fichas del mismo cliente | hecho | común |
+| EMAIL_INBOX-F23 | Conectar un buzón de Microsoft | no hecho — falta iniciar sesión con Microsoft y leer y enviar por Microsoft Graph (hub#3512) | común |
 
 ### EMAIL_INBOX-F01 Conectar una cuenta de correo
 Estado: hecho
@@ -248,7 +252,8 @@ Pasos:
      contraseña de aplicación: la ventana enseña los pasos para crearla y el botón **Crear una contraseña de
      aplicación** abre la página de Google en otra pestaña;
    - con el correo en Microsoft (Outlook.com, Hotmail, Live o un dominio propio en Microsoft 365, que se reconoce por
-     sus MX), la ventana dice que todavía no se pueden conectar y **Conectar** no se puede pulsar.
+     sus MX), la ventana dice que todavía no se pueden conectar y **Conectar** no se puede pulsar; conectarlo
+     iniciando sesión con Microsoft es EMAIL_INBOX-F23, todavía no hecho.
 4. Pulsa **Conectar**. Si el Hub no ha encontrado la configuración, lo dice y abre **Configuración avanzada**, donde se
    escriben el servidor y el puerto de entrada y de salida; también se abre a mano para corregir lo encontrado.
 5. El Hub prueba a entrar en el buzón y a enviar con esa contraseña. Si el servidor acepta, la cuenta queda
@@ -273,7 +278,7 @@ verificación en dos pasos, la cuenta solo entra con llaves de seguridad, tiene 
 de Google Workspace no lo permite (lo cambia quien la administra). La contraseña de aplicación se crea con la cuenta de
 Google del buzón que se conecta, no con otra. Google borra las contraseñas de aplicación al cambiar la contraseña de la
 cuenta: la cuenta conectada pasa a «Revisa la contraseña» y se corrige con una nueva (EMAIL_INBOX-F03).
-Implicados: EMAIL_INBOX-F02, EMAIL_INBOX-F05
+Implicados: EMAIL_INBOX-F02, EMAIL_INBOX-F05, EMAIL_INBOX-F23
 
 ### EMAIL_INBOX-F02 Elegir quién ve una cuenta
 Estado: hecho
@@ -308,12 +313,18 @@ Pasos:
    guardar.
 3. El Hub vuelve a probar con el servidor; si acepta, la cuenta vuelve a «Conectada» y se lee en el minuto lo que llegó
    mientras tanto.
-Entra: la contraseña nueva o la configuración del servidor.
-Sale: la cuenta con su nueva contraseña cifrada; aviso `email_inbox.account.updated`.
+4. Una cuenta de Microsoft (EMAIL_INBOX-F23, todavía no hecho) no tiene contraseña en el Hub: cuando su permiso deja de
+   valer (quien entró lo retira, cambia su contraseña o su organización lo revoca), pasa a «Vuelve a iniciar sesión con
+   Microsoft», en el mismo sitio y con los mismos avisos que «Revisa la contraseña», y no se vuelve a intentar hasta
+   entonces. **Corregir** abre la página de Microsoft para entrar otra vez, con una persona que tenga acceso al buzón;
+   al volver, la cuenta vuelve a «Conectada» y se lee en el minuto lo que llegó mientras tanto.
+Entra: la contraseña nueva o la configuración del servidor; en una cuenta de Microsoft, el nuevo inicio de sesión.
+Sale: la cuenta con su nueva contraseña cifrada (o su nuevo permiso de Microsoft, cifrado igual); aviso
+`email_inbox.account.updated`.
 Si falla: lo que dice el servidor, en la ventana, y la cuenta sigue como estaba; un servidor que no es una dirección
-pública de internet se rechaza sin conectar, como al conectar. Mientras la cuenta pide revisar la contraseña, contestar y
-escribir desde ella dicen por qué no sale nada.
-Implicados: EMAIL_INBOX-F05
+pública de internet se rechaza sin conectar, como al conectar. Mientras la cuenta pide revisar la contraseña, o volver a
+iniciar sesión con Microsoft, contestar y escribir desde ella dicen por qué no sale nada.
+Implicados: EMAIL_INBOX-F05, EMAIL_INBOX-F23
 
 ### EMAIL_INBOX-F04 Desconectar una cuenta
 Estado: hecho
@@ -354,7 +365,7 @@ Si falla: si el servidor no contesta, se intenta otra vez en la lectura siguient
 bandeja lo avisa; si rechaza la contraseña, la cuenta pasa a «Revisa la contraseña» y no se vuelve a intentar hasta que
 se corrija en Ajustes. Un correo que no se puede leer entero se guarda con lo que se pudo leer y su conversación
 no se pierde.
-Implicados: EMAIL_INBOX-F06, EMAIL_INBOX-F08, EMAIL_INBOX-F14
+Implicados: EMAIL_INBOX-F06, EMAIL_INBOX-F08, EMAIL_INBOX-F14, EMAIL_INBOX-F23
 
 ### EMAIL_INBOX-F06 Separar lo importante de boletines y avisos
 Estado: hecho
@@ -662,6 +673,57 @@ Sale: las conversaciones, en la ficha que queda.
 Si falla: el aviso se reintenta; repetirlo no cambia nada.
 Implicados: CUSTOMER-F13
 
+### EMAIL_INBOX-F23 Conectar un buzón de Microsoft
+Estado: no hecho — falta iniciar sesión con Microsoft y leer y enviar por Microsoft Graph (hub#3512)
+Vertical: común
+Actor: propietario, administrador
+Pantalla: Ajustes
+Pasos:
+1. En **Bandeja de correo → Ajustes**, pulsa **Conectar una cuenta** y escribe la dirección del buzón. Si su correo
+   está en Microsoft (Outlook.com, Hotmail, Live o un dominio propio en Microsoft 365, que se reconoce como en
+   EMAIL_INBOX-F01), la ventana no pide contraseña: enseña el botón **Iniciar sesión con Microsoft**, con el logotipo
+   de Microsoft, y dice que vale una cuenta profesional o educativa o una cuenta personal de Microsoft.
+2. Pulsa **Iniciar sesión con Microsoft**: se abre la página de Microsoft, donde se entra con la contraseña de siempre
+   (y el segundo paso, si la cuenta lo tiene) y se da permiso a ERPlora para leer y enviar el correo de ese buzón. El
+   Hub nunca ve la contraseña.
+3. Según la cuenta:
+   - **de trabajo, y quien entra administra el Microsoft 365 del negocio** (lo habitual en un negocio pequeño que lo
+     contrató él mismo): Microsoft le deja aprobar el permiso para toda su organización en la misma página;
+   - **de trabajo, y quien entra no lo administra**: Microsoft dice que hace falta la aprobación de un administrador
+     (o deja pedirla, si la organización lo tiene encendido) y vuelve al Hub, que explica qué pasa y da el enlace de
+     aprobación, con **Copiar enlace**, para enviárselo a quien administra su Microsoft 365; aprobado, se pulsa otra
+     vez **Iniciar sesión con Microsoft**;
+   - **un buzón compartido** (citas@ o info@ sin contraseña propia, lo normal en Microsoft 365): se escribe la
+     dirección compartida y se entra con la cuenta de una persona que tiene «Acceso total» y «Enviar como» sobre ese
+     buzón; el Hub lee y envía en nombre del buzón compartido;
+   - **personal** (Outlook.com, Hotmail, Live): la aprueba la propia persona, que entra con la misma dirección que
+     escribió.
+4. De vuelta en el Hub, la cuenta queda «Conectada» y la ventana pasa a **Quién la ve**, como en EMAIL_INBOX-F01.
+5. La cuenta se lee como las demás: primero los últimos 30 días, ya cerrados, y después el correo nuevo al mismo ritmo
+   (EMAIL_INBOX-F05). Contestar y escribir desde ella funcionan igual, y lo que se envía queda en «Enviados» del buzón,
+   que guarda Microsoft.
+6. Si el permiso deja de valer más adelante, la cuenta pide volver a iniciar sesión con Microsoft (EMAIL_INBOX-F03).
+Entra: la dirección y el inicio de sesión en la página de Microsoft; la contraseña se escribe allí, nunca en el Hub.
+Sale: la cuenta, con el permiso de Microsoft guardado cifrado como las contraseñas: nada lo devuelve, ni la pantalla,
+ni la API, ni un registro, ni el asistente; quien la conectó, en su lista de acceso; la primera lectura de los últimos
+30 días; aviso `email_inbox.account.connected`. Con una cuenta de Microsoft, lo que escribe un cliente por el chat del
+negocio queda solo en el Hub, sin copia en la bandeja de entrada del buzón (Microsoft no deja crear ahí un correo
+recibido): se contesta desde la bandeja (CHAT-F08), no desde el programa de correo de siempre (CHAT-F09).
+Si falla: si la persona cancela o no da permiso en la página de Microsoft, la ventana vuelve a la dirección sin
+conectar nada: «No se ha dado permiso a ERPlora en Microsoft.». Si su organización pide la aprobación de un
+administrador, la explicación y el enlace de aprobación del paso 3, y nada se conecta hasta aprobarlo. Si quien entra
+no tiene acceso al buzón compartido, «Tu cuenta de Microsoft no tiene acceso a citas@…. Pide a quien administra tu
+Microsoft 365 acceso total a ese buzón y permiso para enviar como él.» y nada se conecta. Un buzón sin correo de
+Microsoft 365 (sin licencia de Exchange Online, o en un servidor Exchange propio) no se puede conectar así: la ventana
+enseña lo que dice Microsoft. Si el inicio de sesión vuelve pasados 10 minutos, o no lo empezó este negocio, «El inicio
+de sesión ha caducado. Vuelve a intentarlo.» y nada se conecta. En una cuenta personal, entrar con una cuenta de
+Microsoft distinta de la escrita: «Has entrado con otra cuenta de Microsoft. Entra con citas@… en la página de
+Microsoft.» y nada se conecta. Una dirección ya conectada en este negocio: «Esta cuenta ya está conectada.»; si este
+Hub no puede guardar el permiso de forma segura, «No se pueden conectar cuentas de correo en este momento.»; una demo
+no puede conectar ninguna cuenta. Si este Hub no tiene configurado el inicio de sesión con Microsoft, la ventana sigue
+diciendo «Las cuentas de Microsoft 365 y Outlook.com todavía no se pueden conectar.» y **Conectar** no se puede pulsar.
+Implicados: EMAIL_INBOX-F01, EMAIL_INBOX-F03, EMAIL_INBOX-F05
+
 ## Servicios: lo que entra y lo que sale
 
 Todo se puede pedir por las pantallas, el asistente y la API, con las mismas reglas y los mismos permisos. Además del
@@ -866,6 +928,19 @@ papel tiene.
   chat de soporte de erplora.com; IMAP con `imapclient`.
 - **Lo idéntico a la Bandeja de WhatsApp se comparte.** Asignar, el estado, las notas y la hoja de filtros son la misma
   pieza de `@erplora/ui`, con su entrada en el catálogo, para las dos bandejas.
+- **Las cuentas de Microsoft** (F23, no hecho) se leen y se envían por Microsoft Graph, nunca por IMAP y SMTP, con el
+  mismo análisis y la misma escritura de correos en MIME: la bandeja de entrada y Enviados con `messages/delta`, que
+  hace el papel del UID y dice lo que ya no está; cada correo entero con `$value`; el envío con `sendMail` en MIME, que
+  Microsoft guarda solo en Enviados (sin el paso de la copia, como Gmail), y un correo de más de 3 MB por un borrador
+  al que se suben sus adjuntos (los de más de 3 MB, por una sesión de subida) y su envío. Los permisos delegados son
+  `Mail.ReadWrite`, `Mail.ReadWrite.Shared`, `Mail.Send`, `Mail.Send.Shared`, `offline_access`, `openid` y `profile`
+  (los `.Shared`, solo en cuentas de trabajo): la escritura solo sirve para esos borradores, y el buzón sigue sin
+  tocarse. La página de Microsoft vuelve a una sola dirección fija del host de la plataforma,
+  `/auth/microsoft/callback`, pública y sin sesión, que solo comprueba un `state` firmado de 10 minutos y reenvía al
+  negocio que lo empezó, con el host hecho solo del slug registrado; con PKCE. El permiso (el token de renovación) se
+  guarda sellado con `FLOW_SECRETS_KEY`, como la contraseña, y ningún esquema de salida lo lleva. Sin
+  `MICROSOFT_CLIENT_ID` el botón no sale. El mensaje del chat no se copia en la bandeja de entrada del buzón: Graph
+  solo crea ahí borradores.
 
 ### Facturación: «Enviar desde»
 
@@ -882,8 +957,9 @@ Desconectar una cuenta borra su copia entera en el Hub (F04); borrar los datos d
 
 ### Lo que queda fuera
 
-- **Entrar con Google o con Microsoft.** Las cuentas de Microsoft 365 y Outlook.com no aceptan contraseña; el botón de
-  Google exige una auditoría de seguridad de pago cada año.
+- **Entrar con Google.** Gmail y Google Workspace se conectan con una contraseña de aplicación, y el inicio de sesión de
+  Google exige una auditoría de seguridad de pago cada año, hecha por un tercero. Las cuentas de Microsoft, que no
+  aceptan contraseña, se conectan iniciando sesión con Microsoft (EMAIL_INBOX-F23).
 - **Gestionar el buzón**: carpetas (solo se leen la bandeja de entrada y la de enviados), mover, borrar o marcar en el
   servidor, y las reglas del servidor.
 - **Responder a todos y la firma**: la respuesta va a la dirección de respuesta del correo, y a los demás se les añade

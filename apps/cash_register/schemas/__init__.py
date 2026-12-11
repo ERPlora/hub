@@ -14,6 +14,7 @@ from . import (
     fields as fields,
     movements as movements,
     registers as registers,
+    said as said,
     sessions as sessions,
     settings as settings,
 )
