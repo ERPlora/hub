@@ -8,6 +8,7 @@ import uuid
 
 import pytest
 from live.context import Scope
+from pydantic import ValidationError
 from live.errors import AppInactive, Conflict, NotFound, PermissionDenied
 from live.operations import INTERNAL, get, registry
 
@@ -80,6 +81,12 @@ def test_a_list_is_found_by_its_code_its_name_or_part_of_it():
     assert found("pricing.price_list.find", {"price_list_id": str(hotels.pk)}) == (hotels.pk, "Hotels")
     assert refused("pricing.price_list.find", {"price_list": "summer"}) == "pricing.ambiguous_price_list"
     assert refused("pricing.price_list.find", {"price_list": "Winter"}) == "pricing.price_list_not_found"
+
+
+def test_a_list_is_always_said_as_the_price_it_goes_in_needs_one():
+    with pytest.raises(ValidationError) as missing:
+        get("pricing.price_list.find").input.model_validate({})
+    assert [error["loc"] for error in missing.value.errors()] == [("price_list",)]
 
 
 def test_a_list_of_another_business_is_nobody_in_this_one(hub_a, hub_b):

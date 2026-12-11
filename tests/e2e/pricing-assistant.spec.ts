@@ -188,7 +188,7 @@ test('pricing-assistant-said-records — in Spanish a list and a product said by
     price_list: hotels,
     product: gel,
   });
-  await seenAtEachSize(page, new RegExp(`Producto: ${gel} · Tarifa: ${hotels} · Precio`), 'price-added');
+  await seenAtEachSize(page, new RegExp(`Añadir en Tarifas: ${gel} · Tarifa: ${hotels} · Precio`), 'price-added');
 
   // «Desactiva la de verano»: two lists fit, so no card; the assistant does not do it and both stay on.
   await ask(page, `E2E-ASK pricing__price_list__deactivate ${JSON.stringify({ price_list: `verano ${RUN}` })}`, { settle: false });
