@@ -151,7 +151,7 @@ class EmailAccountDiscoverIn(Schema):
 
 class EmailAccountDiscoverOut(Schema):
     found: bool = Field(description="Whether its servers were found; if not, they are written by hand.")
-    is_gmail: bool = Field(description="A Gmail account: it needs an app password, not the usual one.")
+    is_gmail: bool = Field(description="Email at Google (Gmail or Google Workspace): it needs an app password.")
     imap_host: str | None = Field(None, description="The incoming (IMAP) server found.")
     imap_port: int | None = Field(None, description="Its port.")
     imap_security: Security | None = Field(None, description="Its security.")

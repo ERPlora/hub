@@ -567,3 +567,41 @@ def test_every_list_of_what_a_write_will_do_is_said_item_by_item():
     """Turning on a ready-made automation said «Lo que podrá hacer, y por qué: 4 elementos»: what it was allowed to do
     was not on the card that asked for the yes."""
     assert [found for op in writes() for found in counted_in_its_preview(op)] == []
+
+
+# ── A change of settings, every datum by its name ────────────────────────────────────────────────────────────────────
+
+
+def named_settings(op: Operation) -> bool:
+    """Whether ``op``'s name says it changes settings: its entity is an app's settings, or its action changes them."""
+    _, entity, action = op.name.split(".")
+    return entity == "settings" or action == "settings_update"
+
+
+def unmarked_settings(op: Operation) -> list[str]:
+    """``op`` when its name says it changes settings and its card does not say so."""
+    if not named_settings(op):
+        return []
+    props, defs = schema_of(op)
+    card = card_of(op, {name: sample(prop, defs) for name, prop in props.items()})
+    return [] if card["settings"] is True else [op.name]
+
+
+@HUB_DB
+def test_every_write_of_settings_says_so_on_its_card():
+    """«Cambiar en Ventas / TPV: ¡Gracias por su visita!» did not say which setting changed: a write of settings touches
+    no record, so its card says so and its line names every datum, the first too («Pie del recibo: …»)."""
+    assert len([op for op in writes() if named_settings(op)]) > 15  # positive control: the apps' settings are tools
+    assert [found for op in writes() for found in unmarked_settings(op)] == []
+
+
+@HUB_DB
+def test_the_text_of_a_setting_is_on_a_card_of_settings():
+    card = card_of(registry["sale.settings.update"], {"receipt_footer": "¡Gracias por su visita!"})
+    assert card["settings"] is True
+    assert [(field["label"], field["value"]) for field in card["fields"]] == [("Pie del recibo", "¡Gracias por su visita!")]
+
+
+@HUB_DB
+def test_a_change_of_a_record_is_no_card_of_settings():
+    assert card_of(registry["service.service.update"], {"id": AN_ID, "min_price": 6500})["settings"] is False
