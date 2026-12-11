@@ -661,6 +661,15 @@ s3 = [
 ]
 
 [[package]]
+name = "dnspython"
+version = "2.9.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/76/49/900383b471c645a3c397f47b3211d1fcecb3a540c98f683494cdf86b33de/dnspython-2.9.2.tar.gz", hash = "sha256:8d4d39a513e649d634004ce4d39ade2352efcea472a0247535a5c2d18a9d7ba9", size = 455484, upload-time = "2026-11-03T23:56:53.601Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1e/0c/5346358b3a20275d256978c35203ddc2c8617f78c1b23795b79ba22ced6d/dnspython-2.9.2-py3-none-any.whl", hash = "sha256:af15f7d385a6ae2fb35a796fde2138004c8c42c7389090e2addc83e3b3340fd8", size = 360455, upload-time = "2026-11-03T23:56:52.088Z" },
+]
+
+[[package]]
 name = "docstring-parser"
 version = "0.18.0"
 source = { registry = "https://pypi.org/simple" }
@@ -975,6 +984,7 @@ dependencies = [
     { name = "django" },
     { name = "django-ses" },
     { name = "django-storages", extra = ["s3"] },
+    { name = "dnspython" },
     { name = "erplora-live" },
     { name = "geopy" },
     { name = "httpx" },
@@ -983,6 +993,7 @@ dependencies = [
     { name = "phonenumbers" },
     { name = "pillow" },
     { name = "psycopg", extra = ["binary", "pool"] },
+    { name = "publicsuffixlist" },
     { name = "pycountry" },
     { name = "pypdfium2" },
     { name = "python-dateutil" },
@@ -1027,6 +1038,7 @@ requires-dist = [
     { name = "django", specifier = ">=6.1" },
     { name = "django-ses", specifier = ">=4.8.2" },
     { name = "django-storages", extras = ["s3"], specifier = ">=1.14.6" },
+    { name = "dnspython", specifier = ">=2.8" },
     { name = "erplora-live", editable = "packages/live" },
     { name = "geopy", specifier = ">=2.5" },
     { name = "httpx", specifier = ">=0.28" },
@@ -1035,6 +1047,7 @@ requires-dist = [
     { name = "phonenumbers", specifier = ">=9.0.41" },
     { name = "pillow", specifier = ">=12.3.0" },
     { name = "psycopg", extras = ["binary", "pool"], specifier = ">=3.3" },
+    { name = "publicsuffixlist", specifier = ">=1.0" },
     { name = "pycountry", specifier = ">=26.2.16" },
     { name = "pypdfium2", specifier = ">=5.15.2" },
     { name = "python-dateutil", specifier = ">=2.9" },
@@ -1682,6 +1695,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/74/5e/c0664b968b102ff68b811d999c728546c48d5c1eec03e3bbaf88c0cb4472/psycopg_pool-3.3.3.tar.gz", hash = "sha256:df87b5d9d0ad7db37f6cdad4fa8ce113d250f5997f6db38e9a99192fb67f9e1d", size = 32006, upload-time = "2026-09-22T15:53:24.947Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/5d/b4/452c6607a0f479465cd8a9b0d9956919fcb150050c1f83f9f11e6b8ee8dc/psycopg_pool-3.3.3-py3-none-any.whl", hash = "sha256:9b9cd6a4fcec47a410f7e82d408540e7f77b478509e91b44c1a5457a13e5ff37", size = 40304, upload-time = "2026-09-22T15:53:23.712Z" },
+]
+
+[[package]]
+name = "publicsuffixlist"
+version = "1.1.2.20261209"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/47/3e/099f3cb85f77b3ef543275b88d630357739a032614f148ef7f84f73a921e/publicsuffixlist-1.1.2.20261209.tar.gz", hash = "sha256:77139508ebf8f30289850ef1113f454b6ea37c770c2dd39eaab0b0a978394fe9", size = 110322, upload-time = "2026-12-09T16:24:38.281Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e1/fa/3941d2fc58fbba53e86e2c92ebee12f1971addd4e45ba66ce3af148f6f67/publicsuffixlist-1.1.2.20261209-py3-none-any.whl", hash = "sha256:36ce3ea5ff84db1c604aaa8c0d749d464fc93bb629904f80e280725fb7c91b7c", size = 113205, upload-time = "2026-12-09T16:24:36.935Z" },
 ]
 
 [[package]]
