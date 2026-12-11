@@ -14,6 +14,7 @@ the public context and the visitor's fingerprint.
 # Not alphabetical: the ones that register operations go first, in the order they register in.
 from . import (
     bookings as bookings,
+    said as said,
     settings as settings,
     page as page,
     offer as offer,
