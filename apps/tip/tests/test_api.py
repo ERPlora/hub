@@ -47,8 +47,9 @@ ROUTES = {
 #: Run by the platform only, with no route: its reactions to Sales' events and what goes back with a sale refunded whole,
 #: which Sales reads for its refund window.
 REACTIONS = {"tip.sale.void", "tip.sale.refund", "tip.sale.returned"}
-#: What the assistant's card and the check of a new tip read to find its sale and its payment method by the words said.
-SAID = {"tip.tip.sale", "tip.tip.method"}
+#: What the assistant's cards and the checks of the writes read to find the sale and the payment method of a new tip, and
+#: the tip an adjustment or a void takes, by the words said.
+SAID = {"tip.tip.sale", "tip.tip.method", "tip.tip.find"}
 
 
 @pytest.fixture

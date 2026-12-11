@@ -1,21 +1,22 @@
-"""The reads that find what a new tip takes by the words a person said, as the write finds them: the sale it is recorded
-on and the payment method it was paid with. One found, several or none; left out, nothing (a tip to the pool has no
-sale and is in cash); and only whoever may record a tip hears what the words find (hub#3364). A sale's number belongs to
-one sale, so words fit one sale or none."""
+"""The reads that find what a write of Tips takes by the words a person said, as the write finds it: the sale a new tip
+is recorded on and the payment method it was paid with, and the tip an adjustment or a void takes by its sale's number.
+One found, several or none; left out, nothing (a tip to the pool has no sale and is in cash); and only whoever may do the
+write hears what the words find (hub#3364). A sale's number belongs to one sale, so words fit one sale or none."""
 
 import dataclasses
 
 import pytest
 from django.utils import translation
-from live.errors import Conflict, PermissionDenied
+from live.errors import Conflict, NotFound, PermissionDenied
 
-from .conftest import CARD, HUB_DB, charge, ctx_for, run, void
+from .conftest import CARD, HUB_DB, add_tip, charge, ctx_for, run, void
 
 pytestmark = HUB_DB
 
 NOTHING = (None, "")
 SALE = "tip.tip.sale"
 METHOD = "tip.tip.method"
+TIP = "tip.tip.find"
 
 
 def found(read: str, data: dict, ctx=None) -> tuple:
@@ -93,3 +94,39 @@ def test_only_whoever_may_record_a_tip_hears_what_the_words_of_one_find(coffee):
             with pytest.raises(PermissionDenied):
                 run(read, data, ctx)
         assert run(read, data, ctx_for("hub_employee")).id is not None
+
+
+# ── The tip an adjustment or a void takes by its sale's number ───────────────────────────────────────────────────────
+
+
+def test_the_tip_of_a_sale_said_by_its_number_is_its_one_active_tip(coffee):
+    sale = charge(payments=CARD)
+    tip = add_tip(200, sale_id=str(sale.id))
+    found_tip = run(TIP, {"sale": sale.number})
+    assert (found_tip.id, found_tip.sale_number) == (tip.id, sale.number)
+    assert run(TIP, {"id": str(tip.id), "sale": "20991231-0042"}).id == tip.id
+
+
+def test_a_sale_with_two_active_tips_asks_which_one(coffee):
+    sale = charge(payments=CARD)
+    for amount in (100, 200):
+        add_tip(amount, sale_id=str(sale.id))
+    assert refused(TIP, {"sale": sale.number}) == "tip.tip_ambiguous"
+
+
+def test_a_sale_with_no_tip_is_not_found(coffee):
+    sale = charge(payments=CARD)
+    with pytest.raises(NotFound) as refusal:
+        run(TIP, {"sale": sale.number})
+    assert refusal.value.code == "tip.tip_not_found"
+
+
+def test_only_whoever_may_adjust_or_void_a_tip_hears_which_tip_the_words_find(coffee):
+    """Whoever only views or records tips, as an employee does, hears nothing; whoever manages them, with no other
+    permission of Tips, does."""
+    sale = charge(payments=CARD)
+    add_tip(200, sale_id=str(sale.id))
+    with pytest.raises(PermissionDenied):
+        run(TIP, {"sale": sale.number}, ctx_for("hub_employee"))
+    managing = dataclasses.replace(ctx_for(), permissions=frozenset({"tip.manage"}))
+    assert run(TIP, {"sale": sale.number}, managing).sale_number == sale.number

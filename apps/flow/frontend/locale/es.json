@@ -1713,6 +1713,7 @@
       "tip__tip__get": "Consultar una propina",
       "tip__tip__sale": "Buscar la venta de una propina",
       "tip__tip__method": "Buscar la forma de pago de una propina",
+      "tip__tip__find": "Buscar la propina de una venta",
       "tip__suggestion__get": "Consultar las propinas que sugiere un cobro",
       "tip__report__get": "Consultar el informe de propinas",
       "tip__report__mine": "Consultar mis propinas",

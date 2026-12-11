@@ -148,7 +148,7 @@ def _figures(tip: Tip) -> dict:
         "belongs to. The difference enters or leaves the open drawer in its payment method; a closed session is never "
         "touched. A voided tip does not change.",
         "risk": "normal",
-        "check": "tip.tip.get",
+        "check": "tip.tip.find",
     },
 )
 def update_tip(ctx: OperationContext, data: TipPatchIn) -> dict:
@@ -219,7 +219,7 @@ def void_one(ctx: OperationContext, tip: Tip, by: str, reason: str, *, with_its_
         "description": "Void a tip, by its id or its sale's number, with the reason. What it put in a drawer goes out of "
         "the open one in its payment method; a closed session is never touched. It cannot be undone.",
         "risk": "high",
-        "check": "tip.tip.get",
+        "check": "tip.tip.find",
     },
 )
 def void_tip(ctx: OperationContext, data: TipVoidIn) -> dict:

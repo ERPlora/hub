@@ -4,6 +4,8 @@ The card reads each of them as the write will find it, and the write checks it w
 words several fit, or none, draw no card and the model asks which one; and the yes holds only for what the card showed
 (hub#3364, TIP-F03, TIP-F04, TIP-F06, TIP-F08, BASE-F97)."""
 
+import dataclasses
+
 import pytest
 from live.operations import get, registry
 
@@ -127,6 +129,25 @@ def test_whoever_may_not_record_a_tip_hears_nothing_its_words_find(floor):
     plan = turn_as(ctx_for("hub_accountant", language="es"), call("tip.tip.add", arguments))
     assert (plan["confirm"], plan["pending"], the_model_hears(plan)["code"]) == (None, [], "not_available")
     assert "Tarjeta" not in str(plan)
+
+
+#: Each write with what a person says of its records and the one permission of Tips the write asks for.
+ITS_OWN_PERMISSION = [
+    ("tip.tip.add", {"sale": "{sale}", "method": "card", "amount": 150}, "tip.add_tip"),
+    ("tip.tip.update", {"sale": "{sale}", "amount": 300, "reason": "It was 3 €"}, "tip.manage"),
+    ("tip.tip.void", {"sale": "{sale}", "reason": "Wrong sale"}, "tip.manage"),
+    ("tip.rule.update", {"rule": "floor pool", "split_by": "equal"}, "tip.manage"),
+    ("tip.rule.delete", {"rule": "floor pool"}, "tip.manage"),
+]
+
+
+@pytest.mark.parametrize(("write", "arguments", "permission"), ITS_OWN_PERMISSION, ids=[w for w, _, _ in ITS_OWN_PERMISSION])
+def test_whoever_has_only_the_permission_of_the_write_gets_its_card_with_what_it_finds(floor, write, arguments, permission):
+    """A role of the business's own with the write's permission and no other of Tips (not even viewing tips) is asked
+    as anyone else: what checks its words asks for no more than the write does."""
+    person = dataclasses.replace(ctx_for(language="es"), permissions=frozenset({"base.view_home", permission}))
+    plan = turn_as(person, call(write, said_of(floor, arguments)))
+    assert (plan["confirm"] or {}).get("operation") == write, plan["executed"]
 
 
 def test_the_words_beside_the_id_a_write_takes_its_record_by_are_neither_read_nor_shown():

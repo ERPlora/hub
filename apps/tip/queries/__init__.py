@@ -11,7 +11,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.sale.models.payment_methods import PaymentMethod
 from apps.sale.queries.payment_methods import method_display_name, offered_methods
@@ -215,6 +215,20 @@ def get_tip(ctx: OperationContext, params: TipRefIn) -> dict:
         only_theirs()
         raise NotFound(str(TIP_NOT_FOUND), code="tip.tip_not_found")
     return tip_row(tip)
+
+
+# Not an assistant tool: the tip an adjustment or a void takes by its sale's number, found as they find it and asked for
+# with the permission they ask for; checked before their card, which names it.
+@operation(
+    "tip.tip.find",
+    kind="query",
+    permission="tip.manage",
+    input=TipRefIn,
+    output=TipOut,
+    ai=INTERNAL,
+)
+def find_said_tip(ctx: OperationContext, params: TipRefIn) -> dict:
+    return tip_row(find_tip(params))
 
 
 def own_member_id(ctx: OperationContext) -> UUID | None:

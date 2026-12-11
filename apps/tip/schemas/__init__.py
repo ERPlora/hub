@@ -39,7 +39,7 @@ A_TIP = names("tip.tip.get", name=("sale_number",))
 # by, the card neither reads nor shows them.
 A_SALE_SAID = names("tip.tip.sale", by="sale", as_said=True, unless=("sale_id",))
 A_METHOD_SAID = names("tip.tip.method", by="method", as_said=True, unless=("method_id",))
-A_TIP_SAID = {"name_of": "id", **names("tip.tip.get", by="sale", name=("sale_number",), as_said=True, unless=("id",))}
+A_TIP_SAID = {"name_of": "id", **names("tip.tip.find", by="sale", name=("sale_number",), as_said=True, unless=("id",))}
 
 SaleNumber = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=24)]
 Reason = Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)]

@@ -547,6 +547,7 @@ propina, no se toca nada.
 | Una propina, por su id o por el número de su venta (la activa) | ver propinas | F06 | `tip.tip.get` |
 | La venta dicha al anotar una propina: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | anotar | F03, F04 | `tip.tip.sale` |
 | La forma de pago dicha al anotar una propina, igual | anotar | F03, F04 | `tip.tip.method` |
+| La propina dicha por el número de su venta al ajustarla o anularla, igual | gestionar | F06 | `tip.tip.find` |
 | Las reglas del reparto | gestionar | F08, F09 | `tip.policy.get` |
 | Una regla del reparto, por su id o su nombre | gestionar | F08, F09 | `tip.rule.get` |
 | La vista previa del reparto de un día | gestionar | F10 | `tip.policy.preview` |

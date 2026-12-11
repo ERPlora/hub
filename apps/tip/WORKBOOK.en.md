@@ -568,7 +568,7 @@ no card comes up: the assistant hears which ones fit, or that it does not exist,
 only for what the card showed: if the sale gets another tip before confirming, nothing is touched.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:db5bb57b87ce -->
+<!-- from WORKBOOK.md sha256:109ffa949ee3 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -578,6 +578,7 @@ only for what the card showed: if the sale gets another tip before confirming, n
 | One tip, by its id or by its sale's number (the active one) | view tips | F06 | `tip.tip.get` |
 | The sale said when recording a tip: what the assistant's card reads to name it and what it checks before showing it; it is not an assistant tool and has no API route | record | F03, F04 | `tip.tip.sale` |
 | The payment method said when recording a tip, likewise | record | F03, F04 | `tip.tip.method` |
+| The tip said by its sale's number when adjusting or voiding it, likewise | manage | F06 | `tip.tip.find` |
 | The distribution rules | manage | F08, F09 | `tip.policy.get` |
 | A distribution rule, by its id or its name | manage | F08, F09 | `tip.rule.get` |
 | The distribution preview of a day | manage | F10 | `tip.policy.preview` |

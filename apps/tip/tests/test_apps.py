@@ -95,6 +95,7 @@ def test_its_operations_are_the_ones_of_this_layer():
         "tip.settings.update",
         "tip.suggestion.get",
         "tip.tip.add",
+        "tip.tip.find",
         "tip.tip.get",
         "tip.tip.list",
         "tip.tip.method",
@@ -120,9 +121,9 @@ def test_it_adds_its_step_to_the_charge_for_whoever_records_tips_where_the_setti
     ]
 
 
-#: What the assistant's card and the check of a new tip read to find its sale and its payment method by the words said:
-#: no tool of the assistant.
-INTERNAL_READS = {"tip.tip.method", "tip.tip.sale"}
+#: What the assistant's cards and the checks of the writes read to find the sale and the payment method of a new tip, and
+#: the tip an adjustment or a void takes, by the words said: no tool of the assistant.
+INTERNAL_READS = {"tip.tip.find", "tip.tip.method", "tip.tip.sale"}
 
 
 def test_every_operation_but_the_reads_of_what_was_said_is_described_for_the_assistant():

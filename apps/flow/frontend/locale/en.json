@@ -1713,6 +1713,7 @@
       "tip__tip__get": "Look at a tip",
       "tip__tip__sale": "Find the sale of a tip",
       "tip__tip__method": "Find the payment method of a tip",
+      "tip__tip__find": "Find the tip of a sale",
       "tip__suggestion__get": "Read the tips a charge suggests",
       "tip__report__get": "Read the tips report",
       "tip__report__mine": "Read my tips",
