@@ -33,11 +33,8 @@ const STILL_UNNAMED: Record<string, number> = {};
 const STILL_READ_RAW: Record<string, number> = {};
 
 /** What is left of the fields of a form, a window or not, that paint a command's refusal read raw, by file: it only goes
- *  down, and nothing is left, so a field painted so fails. Expenses is changed by others at the same time: its review
- *  of an expense waits for the next change there. */
-const STILL_PAINTED_RAW: Record<string, number> = {
-  'apps/expense/frontend/pages/ExpenseDetailPage.vue': 1,
-};
+ *  down, and nothing is left, so a field painted so fails. */
+const STILL_PAINTED_RAW: Record<string, number> = {};
 
 /** Windows that take away themselves a refusal they paint apart, once the person changes what it is about, rather than
  *  through FormModal hearing a control of its name: by file, those keys. This guard cannot see that; the window's own

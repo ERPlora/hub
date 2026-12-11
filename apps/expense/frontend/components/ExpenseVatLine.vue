@@ -25,6 +25,7 @@ function refusal(field: keyof TaxLineDraft): string | undefined {
 <template>
   <MoneyInput
     :testid="`expense-vat-base-${index}`"
+    :name="`vat_breakdown.${index}.base`"
     :model-value="line.base"
     :label="$t('expense.list.base')"
     :money="money"
@@ -34,6 +35,7 @@ function refusal(field: keyof TaxLineDraft): string | undefined {
   />
   <DecimalInput
     :testid="`expense-vat-rate-${index}`"
+    :name="`vat_breakdown.${index}.rate`"
     :model-value="line.rate"
     :label="$t('expense.form.rate')"
     :disabled="readonly"
@@ -43,6 +45,7 @@ function refusal(field: keyof TaxLineDraft): string | undefined {
   />
   <MoneyInput
     :testid="`expense-vat-tax-${index}`"
+    :name="`vat_breakdown.${index}.tax`"
     :model-value="line.tax"
     :label="$t('expense.list.vat')"
     :money="money"

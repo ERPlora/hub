@@ -289,7 +289,7 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:c4d420afcdbb -->
+<!-- from WORKBOOK.md sha256:e88c44129aae -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -314,7 +314,10 @@ the VAT of a row, and nothing is confirmed; what has no field in the form shows 
 supplier, the date and the total (or the VAT rows) are always needed; for an invoice, also the number
 and at least one VAT row: with none, under "VAT rates" it says "Add at least one VAT line. If the
 invoice has no VAT, use 0%.". The supplier's tax ID is not needed: the invoice of a foreign supplier may
-carry none. If it may be a duplicate, the warning of EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
+carry none. A field's reason goes as soon as that field is corrected; going from "Invoice" to "Receipt"
+takes away those of the number and of the VAT rows, and going to "Invoice", the total's; adding a VAT row
+takes away "Add at least one VAT line", and removing a row, the reasons of that row and of the ones after
+it. Tapping "Confirm" again says again what is still missing. If it may be a duplicate, the warning of EXPENSE-F05 shows. An expense still being read: "This expense is still being read".
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F11, EXPENSE-F12
 
 ### EXPENSE-F05 Decide on a possible duplicate
@@ -367,7 +370,7 @@ exists, "This expense no longer exists".
 Involved: EXPENSE-F05
 
 ### EXPENSE-F08 Correct a confirmed expense
-<!-- from WORKBOOK.md sha256:5b529f8b890f -->
+<!-- from WORKBOOK.md sha256:8d9ba69c5068 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
@@ -379,7 +382,7 @@ Out: the corrected expense; Expenses announces it (`expense.expense.updated`). I
 has no card (by its tax ID; without tax ID, by its name), it is created (`expense.supplier.created`). Saving without changing anything
 announces nothing.
 If it fails: a confirmed expense cannot be left without a datum confirming needs (EXPENSE-F04): it
-shows under its field and nothing is saved.
+shows under its field, goes as soon as it is corrected and nothing is saved.
 Involved: EXPENSE-F04, EXPENSE-F14
 
 ### EXPENSE-F09 Mark an expense as paid
@@ -417,7 +420,7 @@ If it fails: "The expenses could not be loaded" with the reason and "Retry".
 Involved: EXPENSE-F04
 
 ### EXPENSE-F11 See and correct a supplier
-<!-- from WORKBOOK.md sha256:ec11af9f7a2f -->
+<!-- from WORKBOOK.md sha256:f179447692e8 -->
 Status: done
 Actor: owner, administrator, manager; the accountant only sees it
 Screen: Suppliers
@@ -427,8 +430,9 @@ Steps:
 In: the supplier.
 Out: the changed supplier; Expenses announces it (`expense.supplier.updated`). The expenses already
 registered keep the name and tax ID of their document.
-If it fails: a tax ID another supplier already has, "There is already a supplier with that tax ID"; an
-empty name shows under its field.
+If it fails: a tax ID another supplier already has, "There is already a supplier with that tax ID.",
+under the tax ID; an empty name shows under its field. Each reason goes as soon as its field is
+corrected.
 Involved: EXPENSE-F04
 
 ### EXPENSE-F12 See the balance of income and expenses
