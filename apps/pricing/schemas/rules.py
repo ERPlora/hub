@@ -132,9 +132,7 @@ class RuleIn(In):
     category_id: UUID | None = Field(
         None, description="category: the category's id (Inventory).", json_schema_extra=A_CATEGORY
     )
-    category: Said | None = Field(
-        None, description="category: the category's name, when its id is not known.", json_schema_extra=A_CATEGORY_SAID
-    )
+    category: Said | None = Field(None, description="category: the category's name, when its id is not known.", json_schema_extra=A_CATEGORY_SAID)
     product_id: UUID | None = Field(None, description="product: " + D_PRODUCT_ID, json_schema_extra=A_PRODUCT)
     product: Said | None = Field(None, description="product: " + D_PRODUCT, json_schema_extra=A_PRODUCT_SAID)
     service_id: UUID | None = Field(None, description="service: " + D_SERVICE_ID, json_schema_extra=A_SERVICE)
@@ -142,12 +140,7 @@ class RuleIn(In):
     customer_group_id: UUID | None = Field(
         None, description="Only for the members of this group. " + D_GROUP_ID, json_schema_extra=A_GROUP
     )
-    customer_group: Said | None = Field(
-        None,
-        title=CUSTOMER_GROUP,
-        description="Only for the members of this group. " + D_GROUP,
-        json_schema_extra=A_GROUP_SAID,
-    )
+    customer_group: Said | None = Field(None, title=CUSTOMER_GROUP, description="Only for the members of this group. " + D_GROUP, json_schema_extra=A_GROUP_SAID)
     min_quantity: Quantity | None = Field(None, description="Only from this quantity of the line on, in the unit of its price (kg of an article priced per kg).")
     valid_from: dt.date | None = Field(None, description=D_FROM)
     valid_until: dt.date | None = Field(None, description=D_UNTIL)
@@ -169,9 +162,7 @@ class RulePatchIn(RuleRefIn):
     category_id: UUID | None = Field(
         None, description="category: the category's id (Inventory).", json_schema_extra=A_CATEGORY
     )
-    category: Said | None = Field(
-        None, description="category: the category's name, when its id is not known.", json_schema_extra=A_CATEGORY_SAID
-    )
+    category: Said | None = Field(None, description="category: the category's name, when its id is not known.", json_schema_extra=A_CATEGORY_SAID)
     product_id: UUID | None = Field(None, description="product: " + D_PRODUCT_ID, json_schema_extra=A_PRODUCT)
     product: Said | None = Field(None, description="product: " + D_PRODUCT, json_schema_extra=A_PRODUCT_SAID)
     service_id: UUID | None = Field(None, description="service: " + D_SERVICE_ID, json_schema_extra=A_SERVICE)
@@ -179,12 +170,7 @@ class RulePatchIn(RuleRefIn):
     customer_group_id: UUID | None = Field(
         None, description="Only for the members of this group. " + D_GROUP_ID, json_schema_extra=A_GROUP
     )
-    customer_group: Said | None = Field(
-        None,
-        title=CUSTOMER_GROUP,
-        description="Only for the members of this group. " + D_GROUP,
-        json_schema_extra=A_GROUP_SAID,
-    )
+    customer_group: Said | None = Field(None, title=CUSTOMER_GROUP, description="Only for the members of this group. " + D_GROUP, json_schema_extra=A_GROUP_SAID)
     min_quantity: Quantity | None = Field(None, description="Only from this quantity of the line on, in the unit of its price (kg of an article priced per kg).")
     valid_from: dt.date | None = Field(None, description=D_FROM)
     valid_until: dt.date | None = Field(None, description=D_UNTIL)
