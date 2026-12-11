@@ -44,13 +44,14 @@ def create_tag(ctx: OperationContext, data: TagIn) -> dict:
     permission="customer.configure",
     input=TagPatchIn,
     output=TagRow,
-    ai=AI(
-        "Updates a customer tag, by its id or current name: name, color and whether it is active.",
-        asks={
+    ai={
+        "description": "Updates a customer tag, by its id or current name: name, color and whether it is active.",
+        "check": "customer.tag.detail",
+        "asks": {
             "en": ("rename the vegan tag to vegetarian", "make the VIP tag green"),
             "es": ("cambia la etiqueta vegano a vegetariano", "ponle color verde a la etiqueta VIP"),
         },
-    ),
+    },
 )
 def update_tag(ctx: OperationContext, data: TagPatchIn) -> dict:
     tag = find_tag(data.id, data.tag, lock=True)
@@ -67,14 +68,15 @@ def update_tag(ctx: OperationContext, data: TagPatchIn) -> dict:
     permission="customer.delete",
     input=TagRefIn,
     output=DeletedOut,
-    ai=AI(
-        "Deletes a customer tag, by its id or name; the customers that had it lose it.",
-        risk="high",
-        asks={
+    ai={
+        "description": "Deletes a customer tag, by its id or name; the customers that had it lose it.",
+        "risk": "high",
+        "check": "customer.tag.detail",
+        "asks": {
             "en": ("delete the vegan tag", "get rid of the regular tag"),
             "es": ("borra la etiqueta vegano", "quita la etiqueta de habitual, ya no la usamos"),
         },
-    ),
+    },
 )
 def delete_tag(ctx: OperationContext, data: TagRefIn) -> dict:
     tag = find_tag(data.id, data.tag, lock=True)

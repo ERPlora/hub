@@ -4,7 +4,7 @@ from uuid import UUID
 
 from live.context import OperationContext
 from live.errors import InvalidPayload
-from live.operations import AI, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer import events
@@ -68,14 +68,15 @@ def _set_members(
     permission="customer.manage",
     input=SetGroupsIn,
     output=CustomerDetailOut,
-    ai=AI(
-        "Sets a customer's groups, by id or by name, replacing the previous selection; an empty selection takes them "
-        "all off.",
-        asks={
+    ai={
+        "description": "Sets a customer's groups, by id or by name, replacing the previous selection; an empty "
+        "selection takes them all off.",
+        "check": "customer.customer.detail",
+        "asks": {
             "en": ("put Ana in the VIP group", "take Luis out of all groups"),
             "es": ("mete a Ana en el grupo VIP", "saca a Luis de los grupos", "pon a Marta en Empresas"),
         },
-    ),
+    },
 )
 def set_groups(ctx: OperationContext, data: SetGroupsIn) -> dict:
     customer = find_customer(ctx, data.id, data.customer, lock=True)
@@ -97,14 +98,15 @@ def set_groups(ctx: OperationContext, data: SetGroupsIn) -> dict:
     permission="customer.manage",
     input=SetTagsIn,
     output=CustomerDetailOut,
-    ai=AI(
-        "Sets a customer's tags, by id or by name, replacing the previous selection; an empty selection takes them "
-        "all off.",
-        asks={
+    ai={
+        "description": "Sets a customer's tags, by id or by name, replacing the previous selection; an empty selection "
+        "takes them all off.",
+        "check": "customer.customer.detail",
+        "asks": {
             "en": ("tag Javier as a regular", "remove all tags from Sara"),
             "es": ("ponle la etiqueta habitual a Javier", "quítale las etiquetas a Sara"),
         },
-    ),
+    },
 )
 def set_tags(ctx: OperationContext, data: SetTagsIn) -> dict:
     customer = find_customer(ctx, data.id, data.customer, lock=True)

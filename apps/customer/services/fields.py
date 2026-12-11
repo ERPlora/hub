@@ -52,10 +52,11 @@ def create_field(ctx: OperationContext, data: FieldIn) -> CustomField:
     permission="customer.configure",
     input=FieldPatchIn,
     output=FieldRow,
-    ai=AI(
-        "Updates a custom field, by its id or current name; its type cannot change once cards have values, and a "
-        "select keeps at least one option.",
-        asks={
+    ai={
+        "description": "Updates a custom field, by its id or current name; its type cannot change once cards have "
+        "values, and a select keeps at least one option.",
+        "check": "customer.field.detail",
+        "asks": {
             "en": ("make the shoe size field required", "let the size field also take XL"),
             "es": (
                 "haz obligatorio el campo talla",
@@ -63,7 +64,7 @@ def create_field(ctx: OperationContext, data: FieldIn) -> CustomField:
                 "cambia el nombre del campo mascota",
             ),
         },
-    ),
+    },
 )
 def update_field(ctx: OperationContext, data: FieldPatchIn) -> CustomField:
     field = find_field(data.id, data.field, lock=True)
@@ -99,14 +100,15 @@ def update_field(ctx: OperationContext, data: FieldPatchIn) -> CustomField:
     permission="customer.configure",
     input=FieldRefIn,
     output=DeletedOut,
-    ai=AI(
-        "Deletes a custom field, by its id or name, and the values every card had in it.",
-        risk="high",
-        asks={
+    ai={
+        "description": "Deletes a custom field, by its id or name, and the values every card had in it.",
+        "risk": "high",
+        "check": "customer.field.detail",
+        "asks": {
             "en": ("delete the shoe size field", "remove the pet field from the cards"),
             "es": ("borra el campo talla", "quita el campo de mascota de las fichas"),
         },
-    ),
+    },
 )
 def delete_field(ctx: OperationContext, data: FieldRefIn) -> dict:
     field = find_field(data.id, data.field, lock=True)

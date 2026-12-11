@@ -44,14 +44,15 @@ def create_group(ctx: OperationContext, data: GroupIn) -> dict:
     permission="customer.configure",
     input=GroupPatchIn,
     output=GroupRow,
-    ai=AI(
-        "Updates a customer group, by its id or current name: name, description, color, order, and whether it is "
-        "active.",
-        asks={
+    ai={
+        "description": "Updates a customer group, by its id or current name: name, description, color, order, and "
+        "whether it is active.",
+        "check": "customer.group.detail",
+        "asks": {
             "en": ("rename the VIP group to Gold", "make the Corporate group red"),
             "es": ("cambia el nombre del grupo VIP a Oro", "ponle color rojo al grupo Empresas"),
         },
-    ),
+    },
 )
 def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
     group = find_group(data.id, data.group, lock=True)
@@ -68,14 +69,15 @@ def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
     permission="customer.delete",
     input=GroupRefIn,
     output=DeletedOut,
-    ai=AI(
-        "Deletes a customer group, by its id or name; the customers in it lose it.",
-        risk="high",
-        asks={
+    ai={
+        "description": "Deletes a customer group, by its id or name; the customers in it lose it.",
+        "risk": "high",
+        "check": "customer.group.detail",
+        "asks": {
             "en": ("delete the summer group", "get rid of the Corporate group"),
             "es": ("borra el grupo de verano", "ya no quiero el grupo Empresas, quítalo"),
         },
-    ),
+    },
 )
 def delete_group(ctx: OperationContext, data: GroupRefIn) -> dict:
     group = find_group(data.id, data.group, lock=True)

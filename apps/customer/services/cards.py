@@ -62,6 +62,7 @@ def create_customer(ctx: OperationContext, data: CustomerIn) -> dict:
         "description": "Updates a customer's card, by its id or its name, phone or email: only the fields sent change, "
         "and with field_values its custom fields too, in one write: required fields must end up filled and values must "
         "match their type, or nothing is saved.",
+        "check": "customer.customer.detail",
         "asks": {
             "en": ("change Marta's email", "Luis has a new number: 611 222 333", "update Carmen's address"),
             "es": (

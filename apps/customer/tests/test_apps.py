@@ -7,6 +7,7 @@ from django.utils import translation
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
 from live.operations import AI, INTERNAL, registry
 
+from base.assistant.cards import check_of
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
 
@@ -123,6 +124,20 @@ FILE_ONLY = {"customer.field_value.list"}
 #: The writes whose card says their data by a summary of their own (the rows of a file by their names, the custom
 #: fields by their values, the words a consent stores): a dict, since ``AI`` holds no summary.
 CARD_SUMMARY = {"customer.customer.import", "customer.customer.update", "customer.consent.grant"}
+#: The writes that check the record a person names in words, before their card, with the read that card names it by
+#: (BASE-F97): a dict, since ``AI`` holds no check.
+CHECKED = {
+    "customer.customer.update": "customer.customer.detail",
+    "customer.customer.set_groups": "customer.customer.detail",
+    "customer.customer.set_tags": "customer.customer.detail",
+    "customer.customer.merge": "customer.customer.detail",
+    "customer.group.update": "customer.group.detail",
+    "customer.group.delete": "customer.group.detail",
+    "customer.tag.update": "customer.tag.detail",
+    "customer.tag.delete": "customer.tag.detail",
+    "customer.field.update": "customer.field.detail",
+    "customer.field.delete": "customer.field.detail",
+}
 
 
 def customer():
@@ -237,17 +252,18 @@ def test_the_system_only_permission_is_declared_by_no_app():
 
 
 def test_every_operation_tells_the_assistant_what_it_does():
-    """Typed (``AI``), or a dict with its card's summary, with what it does and how people ask for it in English and
-    Spanish (test_assistant_asks.py); the screen's health data, the sale's reactions and what names a record on the card
-    are no tool (``INTERNAL``)."""
+    """Typed (``AI``), or a dict with its card's summary or its check, with what it does and how people ask for it in
+    English and Spanish (test_assistant_asks.py); the screen's health data, the sale's reactions and what names a record
+    on the card are no tool (``INTERNAL``)."""
     for name, op in customer_operations().items():
         if name in SCREEN_ONLY | SYSTEM_ONLY | CARD_ONLY | FILE_ONLY:
             assert op.ai is INTERNAL, name
             continue
         if name in CARD_SUMMARY:
             assert isinstance(op.ai, dict) and callable(op.ai["summary"]), name
-        else:
+        elif name not in CHECKED:
             assert isinstance(op.ai, AI), name
+        assert check_of(op) == CHECKED.get(name), name
         spec = op.ai_spec()
         assert isinstance(spec, AI), name
         assert len(spec.description) > 20, name
