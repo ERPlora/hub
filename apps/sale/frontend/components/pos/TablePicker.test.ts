@@ -5,114 +5,24 @@
 // check is seated again (`table.session.restore`). «Remove from table» parks the check's seat. Refusals
 // stay in the sheet in the server's words. Sales talks to Tables only through operation names.
 import { TableGlyph } from '@erplora/ui/components';
-import type { SessionMe } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
-import { h, ref } from 'vue';
 
-import { click, errorFrame, ionValue, MANAGER, mountSale, settle } from '../../__tests__/mount-sale';
+import { click, errorFrame, ionValue } from '../../__tests__/mount-sale';
 import { namesGiven } from '../../__tests__/searchbar-name';
+import { FLOOR, FLOOR_SET, HOLD, LIST, page, setup, table, tableCheck, WAITER, ZONES } from './__tests__/table-picker';
 import { shortTime } from './till';
-import TablePicker from './TablePicker.vue';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@erplora/ui/components')>()),
   syncSearchbarInputName: (await import('../../__tests__/searchbar-name')).recordSearchbarName,
 }));
 
-const LIST = 'table.table.list';
-const FLOOR = 'table.floor.status';
-
-/** Tables is on and the person sees the tables, seats and changes the table checks. */
-const WAITER: SessionMe = {
-  ...MANAGER,
-  permissions: [...MANAGER.permissions, 'table.view_table', 'table.add_session', 'table.view_session', 'table.change_session'],
-  apps: [{ label: 'table', state: 'on' }],
-};
-
-const HOLD = {
-  label: 'Marta',
-  erased: false,
-  held_from: '2026-10-15T21:00:00+02:00',
-  held_until: '2026-10-15T23:00:00+02:00',
-  party_size: 4,
-  reserving: true,
-};
-
-const table = (over: Record<string, unknown> = {}) => ({
-  id: 't1',
-  number: '4',
-  name: '',
-  capacity: 4,
-  shape: 'square',
-  status: 'available',
-  blocked: false,
-  is_active: true,
-  zone_id: 'z1',
-  zone_name: 'Terrace',
-  in_service: true,
-  position_x: 0,
-  position_y: 0,
-  width: 80,
-  height: 80,
-  guests: null,
-  since: null,
-  waiter_name: '',
-  checks: [],
-  hold: null,
-  ...over,
-});
-
-const tableCheck = (over: Record<string, unknown> = {}) => ({
-  id: 's1',
-  table_id: 't1',
-  table_number: '4',
-  zone_id: 'z1',
-  zone_name: 'Terrace',
-  order_id: 'o1',
-  guests_count: 4,
-  status: 'open',
-  waiter_id: 'u1',
-  waiter_name: 'Ana',
-  opened_at: '2026-10-15T12:00:00+02:00',
-  closed_at: null,
-  notes: '',
-  split_from_id: null,
-  transferred_from_id: null,
-  merged_into_id: null,
-  paid_total: null,
-  customer_id: null,
-  customer_name: null,
-  ...over,
-});
-
-const page = <T>(rows: T[]) => ({ rows, total: rows.length, limit: 40, offset: 0 });
-const FLOOR_SET = { usable_tables: 6, zones: 2 };
-
-async function setup(props: Record<string, unknown> = {}, options: { locale?: 'en' | 'es'; session?: SessionMe } = {}) {
-  const open = ref(true);
-  const m = await mountSale(
-    {
-      setup: () => () =>
-        h(TablePicker, { open: open.value, 'onUpdate:open': (v: boolean) => (open.value = v), orderId: 'o1', seat: null, parked: null, ...props }),
-    },
-    { locale: options.locale, session: options.session ?? WAITER },
-  );
-  await settle();
-  await m.live();
-  const posts = () => m.sent().filter((c) => c.method === 'POST').map((c) => [c.path, c.body]);
-  /** The floor is set up and the tables are these. */
-  async function tables(rows: unknown[]) {
-    await m.result(FLOOR, FLOOR_SET);
-    await m.result(LIST, page(rows));
-  }
-  return { ...m, open, posts, tables, picker: () => m.wrapper.findComponent(TablePicker) };
-}
-
 describe('TablePicker: the tables', () => {
-  it('asks the server for the tables in service in number order, and whether the floor is set up', async () => {
+  it('asks the server for the tables in service in number order, the zones in service in their order, and whether the floor is set up', async () => {
     const m = await setup({}, { locale: 'es' });
     expect(m.find('pos-table-title').text()).toBe('Elegir mesa');
-    expect(m.params(LIST)).toEqual([{ search: '', in_service: true, sort: 'number', limit: 40, offset: 0 }]);
+    expect(m.params(LIST)).toEqual([{ search: '', in_service: true, sort: 'number', limit: 100, offset: 0 }]);
+    expect(m.params(ZONES)).toEqual([{ is_active: true, sort: 'sort_order', limit: 100, offset: 0 }]);
     expect(m.params(FLOOR)).toEqual([{}]);
     expect(m.find('pos-table-loading').text()).toBe('Cargando mesas…');
   });
@@ -217,6 +127,7 @@ describe('TablePicker: the tables', () => {
   it('usable tables without any zone are a floor set up: the tables are offered, not the notice', async () => {
     const m = await setup();
     await m.result(FLOOR, { usable_tables: 1, zones: 0 });
+    await m.result(ZONES, page([]));
     await m.result(LIST, page([table({ zone_id: null, zone_name: null })]));
     expect(m.find('pos-table-unset').exists()).toBe(false);
     expect(m.find('pos-table-tile-t1').exists()).toBe(true);

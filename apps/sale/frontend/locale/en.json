@@ -201,6 +201,7 @@
         "chip": "Table {number}",
         "choose": "Choose table",
         "search": "Search a table…",
+        "zones": "Zones",
         "loading": "Loading tables…",
         "loadFailed": "The tables could not be loaded.",
         "unset": "There are no tables yet. Set them up in Tables → Floor plan.",
@@ -280,6 +281,7 @@
     "checkout": {
       "title": "Charge",
       "close": "Close",
+      "discardPayments": "The payments taken are not saved and the check stays unpaid.",
       "loadingTotal": "Working out the total…",
       "loadingMethods": "Loading the payment methods…",
       "noMethods": "This business has no payment method to charge with.",

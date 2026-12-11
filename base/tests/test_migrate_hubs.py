@@ -133,7 +133,7 @@ def test_migrates_the_control_database_and_a_second_run_applies_nothing(small, d
     finally:
         call_command("migrate", database="default", verbosity=0)
 
-    assert "migrate_hubs: control database migrated, 1 migration(s) applied." in first
+    assert "migrate_hubs: control database migrated, 2 migration(s) applied." in first
     assert "migrate_hubs: control database migrated, 0 migration(s) applied." in second
     assert second.splitlines()[-4:] == [
         f"migrate_hubs: template {small[0].db_name} up to date.",
@@ -377,6 +377,7 @@ def test_check_lists_the_pending_migrations_exits_1_and_applies_nothing(small, d
     assert out.splitlines() == [
         "migrate_hubs: unapplied migrations in the control database:",
         "demo.0001_initial",
+        "demo.0002_custom_data",
     ]
     assert after == before
 
@@ -539,3 +540,45 @@ def test_check_still_says_what_a_run_would_apply_while_frozen(small, switch, mak
     assert out.splitlines() == [
         "migrate_hubs: the control database, 2 template(s) and 1 hub(s) are up to date.",
     ]
+
+
+# ── A deploy over an older control database ──────────────────────────────────────────────────────────────────────────
+
+#: The control migration that made the freeze switch's table. A deploy may find control there: without any column a
+#: later migration adds to a control model, while the switch is read before control is migrated.
+SWITCH_BORN = "0010_freeze"
+
+
+@pytest.fixture
+def control_where_the_switch_was_born(db):
+    """The control database as the deploy that made the switch left it; back at the code's leaf, not frozen, after."""
+    call_command("migrate", "control", SWITCH_BORN, database="default", verbosity=0)
+    try:
+        yield
+    finally:
+        with connection.cursor() as cursor:
+            cursor.execute("""UPDATE control_freeze SET frozen = false, reason = '', since = NULL, "by" = ''""")
+        call_command("migrate", database="default", verbosity=0)
+
+
+def test_a_deploy_over_an_older_control_database_reads_the_switch_and_migrates_it(
+    small, control_where_the_switch_was_born
+):
+    out = migrate_hubs()
+
+    assert "migrate_hubs: control database migrated," in out
+    assert ("control", leaves()["control"]) in applied()
+
+
+def test_frozen_on_an_older_control_database_it_still_refuses_and_migrates_nothing(control_where_the_switch_was_born):
+    with connection.cursor() as cursor:
+        cursor.execute(
+            """UPDATE control_freeze SET frozen = true, reason = %s, since = now(), "by" = %s""",
+            ["Aurora upgrade with Blue/Green", "Ana Root"],
+        )
+
+    with pytest.raises(CommandError, match="frozen") as raised:
+        migrate_hubs()
+
+    assert "Aurora upgrade with Blue/Green" in str(raised.value) and "Ana Root" in str(raised.value)
+    assert ("control", "0011_hub_restore") not in applied()
