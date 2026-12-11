@@ -20,11 +20,10 @@ from apps.tip.models import Tip
 from apps.tip.queries import find_tip, tip_row
 from apps.tip.queries.days import business_today, day_of
 from apps.tip.queries.pools import TO_ADD, TO_CHANGE, refuse_on_settled
+from apps.tip.queries.said import tipped_sale
 from apps.tip.schemas import TipAddIn, TipOut, TipPatchIn, TipVoidIn
 from apps.tip.services import drawer
 
-SALE_NOT_FOUND = _("That sale does not exist.")
-SALE_VOIDED = _("That sale is voided: it takes no tip.")
 MEMBER_NOT_FOUND = _("That person is not on the team: choose someone from Staff.")
 ATTEMPT_KEY_REUSED = _("That attempt already recorded another tip.")
 ATTEMPT_IN_PROGRESS = _("That tip is being recorded right now: try again in a moment.")
@@ -32,14 +31,7 @@ TIP_VOIDED = _("That tip is voided: it no longer changes.")
 
 
 def _sale(data: TipAddIn) -> Sale | None:
-    if data.pool:
-        return None
-    sale = (Sale.objects.filter(pk=data.sale_id) if data.sale_id else Sale.objects.filter(number=data.sale)).first()
-    if sale is None:
-        raise Conflict(str(SALE_NOT_FOUND), code="tip.sale_not_found")
-    if sale.status != Sale.Status.COMPLETED:
-        raise Conflict(str(SALE_VOIDED), code="tip.sale_voided")
-    return sale
+    return None if data.pool else tipped_sale(data.sale_id, data.sale)
 
 
 def _member(named, sale: Sale | None) -> Member | None:
@@ -95,6 +87,7 @@ def _still_active(tip: Tip) -> None:
         "A tip enters the open drawer as its own line (in cash it raises the expected cash); in cash with the drawer on "
         "and closed it is refused. A voided or wholly refunded sale takes no tip.",
         "risk": "normal",
+        "check": ("tip.tip.sale", "tip.tip.method"),
     },
 )
 def add_tip(ctx: OperationContext, data: TipAddIn) -> dict:
@@ -155,6 +148,7 @@ def _figures(tip: Tip) -> dict:
         "belongs to. The difference enters or leaves the open drawer in its payment method; a closed session is never "
         "touched. A voided tip does not change.",
         "risk": "normal",
+        "check": "tip.tip.get",
     },
 )
 def update_tip(ctx: OperationContext, data: TipPatchIn) -> dict:
@@ -225,6 +219,7 @@ def void_one(ctx: OperationContext, tip: Tip, by: str, reason: str, *, with_its_
         "description": "Void a tip, by its id or its sale's number, with the reason. What it put in a drawer goes out of "
         "the open one in its payment method; a closed session is never touched. It cannot be undone.",
         "risk": "high",
+        "check": "tip.tip.get",
     },
 )
 def void_tip(ctx: OperationContext, data: TipVoidIn) -> dict:

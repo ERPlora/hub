@@ -47,6 +47,8 @@ ROUTES = {
 #: Run by the platform only, with no route: its reactions to Sales' events and what goes back with a sale refunded whole,
 #: which Sales reads for its refund window.
 REACTIONS = {"tip.sale.void", "tip.sale.refund", "tip.sale.returned"}
+#: What the assistant's card and the check of a new tip read to find its sale and its payment method by the words said.
+SAID = {"tip.tip.sale", "tip.tip.method"}
 
 
 @pytest.fixture
@@ -75,11 +77,11 @@ def test_the_spas_route_map_names_every_tips_route():
     assert spa_routes("tip.") == ROUTES
 
 
-def test_every_operation_but_the_reactions_has_a_route_and_is_open_to_api_keys():
+def test_every_operation_but_the_reactions_and_the_reads_of_what_was_said_has_a_route_and_is_open_to_api_keys():
     ops = {name for name in registry if name.startswith("tip.")}
-    assert ops - REACTIONS == {operation for _m, _p, operation in ROUTES}
-    assert all(registry[name].expose_api for name in ops - REACTIONS)
-    assert not any(registry[name].expose_api for name in REACTIONS)
+    assert ops - REACTIONS - SAID == {operation for _m, _p, operation in ROUTES}
+    assert all(registry[name].expose_api for name in ops - REACTIONS - SAID)
+    assert not any(registry[name].expose_api for name in REACTIONS | SAID)
 
 
 @HUB_DB

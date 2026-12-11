@@ -28,6 +28,9 @@ T_RECEIVES = gettext_noop("Role that receives")
 T_TIP_OUTS = gettext_noop("Tip-outs to another role")
 T_POOL = gettext_noop("Roles of the pool")
 A_RULE = names("tip.rule.get")
+# A rule said by its name is read as the write will find it: the card names it as it is written; beside its id, the card
+# neither reads nor shows the words.
+A_RULE_SAID = {"name_of": "id", **names("tip.rule.get", by="rule", as_said=True, unless=("id",))}
 
 RuleName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 RoleName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -127,7 +130,7 @@ class RuleRefIn(Closed):
 
     id: UUID | None = Field(None, title=T_RULE, json_schema_extra=A_RULE)
     rule: RuleName | None = Field(
-        None, title=T_RULE, description="Its name, when its id is not known.", json_schema_extra={"name_of": "id"}
+        None, title=T_RULE, description="Its name, when its id is not known.", json_schema_extra=A_RULE_SAID
     )
 
     @model_validator(mode="after")

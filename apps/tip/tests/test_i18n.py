@@ -12,7 +12,6 @@ from apps.tip.queries import policy
 from apps.tip.queries import pools as pool_reads
 from apps.tip.schemas import split
 from apps.tip.services import declarations, drawer, payouts, pools, rules
-from apps.tip.services import tips as tip_services
 from base.tests.po import (
     catalogue_key,
     compiled_differences,
@@ -62,7 +61,7 @@ def test_spanish_texts():
         assert str(drawer.CASH_REGISTER_CLOSED) == (
             "La caja está cerrada: abre una sesión de caja para anotar una propina en efectivo."
         )
-        assert str(tip_services.SALE_VOIDED) == "Esa venta está anulada: no admite propina."
+        assert str(queries.said.SALE_VOIDED) == "Esa venta está anulada: no admite propina."
         assert str(schemas.SAY_REASON) == "Escribe el motivo."
         assert str(schemas.SAME_SUGGESTION) == "Esa sugerencia ya está."
         assert str(queries.MEMBER_NOT_LINKED) == (

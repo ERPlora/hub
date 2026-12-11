@@ -38,7 +38,8 @@ from base.ordering import list_order
 from base.only_theirs import only_theirs
 from base.text_search import contains_text
 
-from . import days as days, payouts as payouts, policy as policy, pools as pools, returned as returned, split as split
+from . import days as days, payouts as payouts, policy as policy, pools as pools, returned as returned
+from . import said as said, split as split
 
 
 TIP_NOT_FOUND = _("That tip no longer exists.")

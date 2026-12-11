@@ -34,6 +34,12 @@ T_POOL = gettext_noop("To the pool")
 A_MEMBER = names("staff.member.detail", name=("full_name",))
 # The card names a tip by its sale's number, as the person does («the tip of 20261114-0007»).
 A_TIP = names("tip.tip.get", name=("sale_number",))
+# Said by words, the sale and the payment method of a new tip and a tip by its sale's number are read as the write will
+# find them, so the card names the one found («Tarjeta» when «card» was said); beside the id the write takes the record
+# by, the card neither reads nor shows them.
+A_SALE_SAID = names("tip.tip.sale", by="sale", as_said=True, unless=("sale_id",))
+A_METHOD_SAID = names("tip.tip.method", by="method", as_said=True, unless=("method_id",))
+A_TIP_SAID = {"name_of": "id", **names("tip.tip.get", by="sale", name=("sale_number",), as_said=True, unless=("id",))}
 
 SaleNumber = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=24)]
 Reason = Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)]
@@ -135,10 +141,14 @@ class TipAddIn(Closed):
     """A tip of a sale, by its id or its number, with its payment method; or, with ``pool``, cash to the pool."""
 
     sale_id: UUID | None = Field(None, title=T_SALE, json_schema_extra=A_SALE)
-    sale: SaleNumber | None = Field(None, title=T_SALE, description="The sale's number, when its id is not known.")
+    sale: SaleNumber | None = Field(
+        None, title=T_SALE, description="The sale's number, when its id is not known.", json_schema_extra=A_SALE_SAID
+    )
     pool: bool = Field(False, title=T_POOL, description="Cash to the pool, of no sale nor person (counted from the jar).")
     method_id: UUID | None = Field(None, description="Sales' payment method of the tip.", json_schema_extra=A_METHOD)
-    method: Said | None = Field(None, description="Its name or its type (cash, card…), when its id is not known.")
+    method: Said | None = Field(
+        None, description="Its name or its type (cash, card…), when its id is not known.", json_schema_extra=A_METHOD_SAID
+    )
     amount: PositiveCents = Field(description="The tip, in cents.")
     member_id: UUID | None = Field(
         None,
@@ -168,7 +178,7 @@ class TipRefIn(Closed):
 
     id: UUID | None = Field(None, title=T_TIP, json_schema_extra=A_TIP)
     sale: SaleNumber | None = Field(
-        None, title=T_SALE, description="Its sale's number, when its id is not known.", json_schema_extra={"name_of": "id"}
+        None, title=T_SALE, description="Its sale's number, when its id is not known.", json_schema_extra=A_TIP_SAID
     )
 
     @model_validator(mode="after")

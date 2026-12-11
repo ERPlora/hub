@@ -5,7 +5,7 @@ from django.conf import settings
 from django.utils import translation
 from live.assistant.fields import choice_label
 from live.meta import Category, CheckoutStep, Help, LiveAppConfig, SetupCheck, module_configs, permissions_for_role
-from live.operations import registry
+from live.operations import INTERNAL, registry
 
 from base.queries import app_help
 from base.tests.shell_icons import shell_icon_registry
@@ -97,6 +97,8 @@ def test_its_operations_are_the_ones_of_this_layer():
         "tip.tip.add",
         "tip.tip.get",
         "tip.tip.list",
+        "tip.tip.method",
+        "tip.tip.sale",
         "tip.tip.update",
         "tip.tip.void",
     ]
@@ -118,9 +120,16 @@ def test_it_adds_its_step_to_the_charge_for_whoever_records_tips_where_the_setti
     ]
 
 
-def test_every_operation_is_described_for_the_assistant():
-    for name, op in registry.items():
-        if name.startswith("tip."):
+#: What the assistant's card and the check of a new tip read to find its sale and its payment method by the words said:
+#: no tool of the assistant.
+INTERNAL_READS = {"tip.tip.method", "tip.tip.sale"}
+
+
+def test_every_operation_but_the_reads_of_what_was_said_is_described_for_the_assistant():
+    tips = {name: op for name, op in registry.items() if name.startswith("tip.")}
+    assert {name for name, op in tips.items() if op.ai is INTERNAL} == INTERNAL_READS
+    for name, op in tips.items():
+        if name not in INTERNAL_READS:
             assert isinstance(op.ai, dict) and str(op.ai.get("description", "")).strip(), name
 
 
