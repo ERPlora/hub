@@ -317,6 +317,10 @@ test('TABLE-F12: the till brings its open check to a table («Choose table»)', 
       );
       await till.locator('[data-testid=pos-table-trigger]').filter({ visible: true }).click();
       await presented;
+      // With other zones with tables, the sheet opens on the first one: the run's table is under its zone's tab.
+      await expect(picker.locator('[data-testid^=pos-table-tile-]').first()).toBeVisible();
+      const zones = picker.locator('[data-testid=pos-table-zones]');
+      if (await zones.isVisible()) await zones.locator(`[data-testid=pos-table-zone-${two.zone_id}]`).click();
       await expect(option).toContainText('Available');
       // The shot shows the sheet in place, not on its way up: read now, not retried, its table lies inside the window.
       const inside = await option.evaluate((el) => {

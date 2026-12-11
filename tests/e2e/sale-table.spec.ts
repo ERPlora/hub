@@ -4,13 +4,15 @@
 // takes the table off the check: the table frees and the check stays on the till. The sheet in three
 // viewports, also with an occupied table, drawn in the floor plan's blue. And «Merge» from Tables (TABLE-F16, SALE-F24) with the till still behind it (hub#459): the
 // till's check is the one absorbed, and the till says it was joined and shows the one that stays, never
-// «closed on another device». What a run creates — its zone «E2E Tbl <stamp> Till», its tables, the table
+// «closed on another device». Last, with a second zone of the run, «Choose table» shows one zone at a time from
+// its tabs, and its search looks in every zone. What a run creates — its zone «E2E Tbl <stamp> Till», its tables, the table
 // checks and their moves, its checks and lines, its product — is deleted after it.
 import { expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
-import { login } from './login';
-import { shown } from './page-on-view';
+import { login, saveSessionForTheSweep } from './login';
+import { capture } from './captures';
+import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
@@ -209,4 +211,51 @@ test('TABLE-F16, SALE-F24: merging the table of the till check from Tables says 
   expect(joined.data.status).toBe('open');
   expect(joined.data.lines.filter((line) => line.sku === SKU)).toHaveLength(2);
   await expect(toasts(page).filter({ hasText: 'closed on another device' })).toHaveCount(0);
+});
+
+/** The sizes the fleet checks a screen at: desk, tall tablet and low phone. */
+const SIZES = [
+  { width: 1440, height: 900 },
+  { width: 820, height: 1180 },
+  { width: 375, height: 667 },
+];
+
+// Last: its second zone's table would answer the searches of the run's number above.
+test('SALE-F19: «Choose table» shows one zone at a time from its tabs, and its search looks in every zone', async ({ page, context }) => {
+  await coffeeOnACheck(page);
+  await saveSessionForTheSweep(context);
+  const second = await zoneWithTable(context, `E2E Tbl ${RUN}B Till`, `${NUMBER}Z`);
+
+  await shown(page).locator('[data-testid=pos-table-trigger]').click();
+  const sheet = page.locator('ion-modal[data-testid=pos-table]');
+  const tiles = sheet.locator('[data-testid^=pos-table-tile-]');
+  const zones = sheet.locator('[data-testid=pos-table-zones]');
+  await expect(zones).toBeVisible();
+
+  await sheet.locator(`[data-testid=pos-table-zone-${zoneId}]`).click();
+  await expect(sheet.locator(`[data-testid=pos-table-tile-${tableId}]`)).toBeVisible();
+  await expect(sheet.locator(`[data-testid=pos-table-tile-${second.tableId}]`)).toHaveCount(0);
+  await expect(tiles.filter({ hasNotText: ZONE })).toHaveCount(0);
+
+  await sheet.locator(`[data-testid=pos-table-zone-${second.zoneId}]`).click();
+  await expect(tiles).toHaveCount(1);
+  await expect(sheet.locator(`[data-testid=pos-table-tile-${second.tableId}]`)).toBeVisible();
+
+  // The search finds the run's tables of both zones, with no tab chosen; a tab clears it.
+  const search = sheet.locator('ion-searchbar input');
+  await search.fill(NUMBER);
+  await expect(sheet.locator(`[data-testid=pos-table-tile-${tableId}]`)).toBeVisible();
+  await expect(sheet.locator(`[data-testid=pos-table-tile-${second.tableId}]`)).toBeVisible();
+  await expect(zones.locator('ion-segment-button.segment-button-checked')).toHaveCount(0);
+  await sheet.locator(`[data-testid=pos-table-zone-${zoneId}]`).click();
+  await expect(search).toHaveValue('');
+  await expect(sheet.locator(`[data-testid=pos-table-tile-${second.tableId}]`)).toHaveCount(0);
+  await expect(zones.locator(`[data-testid=pos-table-zone-${zoneId}]`)).toHaveClass(/segment-button-checked/);
+
+  for (const size of SIZES) {
+    await page.setViewportSize(size);
+    await expect(sheet.locator(`[data-testid=pos-table-tile-${tableId}]`)).toBeVisible();
+    expect(await horizontalOverflow(page), `${size.width}x${size.height}`).toBe(0);
+    await capture(page, `sale-table-picker-zones-${size.width}x${size.height}`);
+  }
 });
