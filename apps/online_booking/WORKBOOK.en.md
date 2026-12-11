@@ -116,14 +116,15 @@ Title "Booking page settings". Three blocks and a **Save** button:
 On saving: "Settings saved."; a refusal shows under its field ("Could not save").
 
 #### Booking page (the customer, no session)
-<!-- from WORKBOOK.md sha256:8f346b6d16b2 -->
+<!-- from WORKBOOK.md sha256:d9b4a9d6554a -->
 Page `/p/<business>/book` at the business's address: anyone opens it, without signing in or seeing anything of the
 team's (no menu of theirs). At the top, the business's name, its logo (the business's, uploaded in Settings › Business, served
 from the business's own address; without a logo, only the name) and its colour. Also "Book online" and "Choose your
 services, a day and a free time, then leave your name and mobile."; below, the title and welcome message of the
 Settings and the flow: services with their price (with how it is priced, as on the till: "From €65.00") and length,
 professional or "No preference", day, free times, name, mobile, email, note and **Book**. Beside **Book**, the notice of who uses her details and the link to the privacy
-policy. With nothing to book online, only that notice shows, without the invitation or the form. Once booked, the
+policy. With the reCAPTCHA check switched on, under **Book** and in small print: "This site is protected by reCAPTCHA
+and the Google Privacy Policy and Terms of Service apply", with the two links to Google. With nothing to book online, only that notice shows, without the invitation or the form. Once booked, the
 appointment number, the confirmation message, **See my booking**, **Cancel the booking** and **Book another**. With
 another business's address, or this one's at another's, there is no page. The confirmation gives a clickable link to
 the full address of her booking, including the business's origin (`https://<business>.erplora.com/p/<business>/book/<link>`). Opening it shows the business's header—its name and its logo if it has one—and only her booking: number, services, day, time,
@@ -176,7 +177,7 @@ Dates and times show on the business's clock and in the format of the language o
 | ONLINE_BOOKING-F14 | The customer changes the time of her booking with her link | not done — the link's public gate and the page's "Change the time" block are missing (hub#2867) |
 
 ### ONLINE_BOOKING-F01 The customer books from the booking page
-<!-- from WORKBOOK.md sha256:a2fc9763cd4e -->
+<!-- from WORKBOOK.md sha256:9aeeaaf923f6 -->
 Status: done
 Actor: customer (no session); owner or administrator, with the preview or with the assistant
 Screen: Booking page (`/p/<business>/book`; in development, the preview too)
@@ -217,7 +218,9 @@ from the same device ("…Try again later, or call the business.") or more than 
 business ("…Try again in a few minutes."), or more
 upcoming online bookings with the same mobile than the Settings allow (3 out of the box: "This mobile already
 has upcoming bookings…", without saying how many); the form's hidden field filled in, which only a robot fills
-("We could not take this booking. Try again, or call the business.", without saying why). Two customers who book the same time of the same
+("We could not take this booking. Try again, or call the business.", without saying why); the invisible reCAPTCHA
+check, which does not see a person ("We could not check that you are a person. Try again."; if Google does not answer,
+the booking goes in anyway). Two customers who book the same time of the same
 professional at once: one gets in and the other gets "That time is no longer free".
 Involved: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13
 

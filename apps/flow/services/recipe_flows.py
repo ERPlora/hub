@@ -5,9 +5,8 @@ import datetime as dt
 
 from django.db import IntegrityError
 from django.utils import timezone
-from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import NotFound, PermissionDenied
+from live.errors import PermissionDenied
 from live.operations import atomic, operation
 from live.outbox import record_event
 
@@ -16,16 +15,13 @@ from apps.flow.models import Flow
 from apps.flow.queries.catalog import grantable_operations
 from apps.flow.queries.flows import flow_row
 from apps.flow.queries.reads import MANAGE
-from apps.flow.queries.recipe_flows import recipe_flow
+from apps.flow.queries.recipe_flows import built_flow, recipe_flow
 from apps.flow.schemas.flows import CreateIn, FlowOut
-from apps.flow.schemas.recipe_flows import RecipeEnabledOut, RecipeRefIn
+from apps.flow.schemas.recipe_flows import BuiltRecipeIn, RecipeEnabledOut, RecipeRefIn
 
 from .flow_document import _apply_trigger, _next_fire, refresh_search_text
 from .flows import _switch
 from .writes import _actor, beyond_caller
-
-RECIPE_NOT_ON = _("This business has not turned that automation on: there is nothing to change.")
-
 
 def _recipe_grants(ctx: OperationContext, recipe: recipes.Recipe) -> list[str]:
     """The recipe's permissions, which whoever turns it on or restores it must hold themselves (FLOW-F12's
@@ -36,13 +32,6 @@ def _recipe_grants(ctx: OperationContext, recipe: recipes.Recipe) -> list[str]:
         if not ctx.has(offered[name].permission):
             raise PermissionDenied(beyond_caller(name))
     return wanted
-
-
-def _recipe_flow(ref: str) -> Flow:
-    flow = recipe_flow(ref, lock=True)
-    if flow is None:
-        raise NotFound(str(RECIPE_NOT_ON), code="flow.recipe_not_on")
-    return flow
 
 
 def _apply_recipe(ctx: OperationContext, flow: Flow, recipe: recipes.Recipe, now: dt.datetime) -> bool:
@@ -87,6 +76,7 @@ def _apply_recipe(ctx: OperationContext, flow: Flow, recipe: recipes.Recipe, now
         # The first time, turning it on builds it: asked to create an automation, it is offered beside creating one.
         "does": ("create",),
         "preview": {"operation": "flow.recipe.get", "fields": ["summary", "grants"]},
+        "check": "flow.recipe.get",
     },
 )
 def enable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
@@ -102,7 +92,7 @@ def enable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
                 flow.save()
         except IntegrityError:
             # Turned on at the same time by someone else: theirs is the one (the unique recipe per business).
-            flow = _recipe_flow(recipe.ref)
+            flow = built_flow(recipe.ref, lock=True)
         else:
             for name in (events.FLOW_CREATED, events.FLOW_GRANTED, events.FLOW_ENABLED):
                 record_event(ctx, name, {"id": str(flow.id)})
@@ -122,7 +112,7 @@ def enable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=MANAGE,
-    input=RecipeRefIn,
+    input=BuiltRecipeIn,
     output=FlowOut,
     ai={
         "asks": {
@@ -138,10 +128,11 @@ def enable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
         "description": "Turn off a ready-made automation an app brings: it is paused, never deleted; its permissions "
         "and its history stay, and turning it on again leaves it as it was.",
         "risk": "high",
+        "check": "flow.recipe.automation",
     },
 )
-def disable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
-    flow = _recipe_flow(data.recipe)
+def disable_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
+    flow = built_flow(data.recipe, lock=True)
     _switch(ctx, flow, False)
     return flow_row(flow)
 
@@ -151,7 +142,7 @@ def disable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=MANAGE,
-    input=RecipeRefIn,
+    input=BuiltRecipeIn,
     output=FlowOut,
     ai={
         "asks": {
@@ -168,12 +159,13 @@ def disable_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
         "and exactly the recipe's permissions replace the owner's changes; it stays on or paused as it is and keeps "
         "its history. What the owner changed is lost.",
         "risk": "high",
+        "check": ("flow.recipe.get", "flow.recipe.automation"),
     },
 )
-def restore_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
+def restore_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
     recipe = recipes.find(ctx.scope, data.recipe)
     wanted = _recipe_grants(ctx, recipe)
-    flow = _recipe_flow(recipe.ref)
+    flow = built_flow(recipe.ref, lock=True)
     if _apply_recipe(ctx, flow, recipe, timezone.now()):
         flow.version += 1
     granted = flow.grants != wanted
@@ -190,7 +182,7 @@ def restore_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission=MANAGE,
-    input=RecipeRefIn,
+    input=BuiltRecipeIn,
     output=FlowOut,
     ai={
         "asks": {
@@ -207,11 +199,12 @@ def restore_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
         "its app meant: only the conditions on when it starts that its app added since are added; its name, steps, "
         "permissions and switch stay. Nothing changes when there is nothing to repair.",
         "risk": "normal",
+        "check": ("flow.recipe.get", "flow.recipe.automation"),
     },
 )
-def repair_recipe(ctx: OperationContext, data: RecipeRefIn) -> dict:
+def repair_recipe(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
     recipe = recipes.find(ctx.scope, data.recipe)
-    flow = _recipe_flow(recipe.ref)
+    flow = built_flow(recipe.ref, lock=True)
     missing = recipes.missing_clauses(recipe, flow)
     steps = recipes.fixed_data(flow, flow.steps)
     if missing or steps != flow.steps:

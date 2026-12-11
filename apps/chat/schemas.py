@@ -12,6 +12,7 @@ from pydantic import AfterValidator, StringConstraints, model_validator
 from pydantic.json_schema import SkipJsonSchema
 
 from apps.email_inbox.schemas.chat_messages import ReceiveIn
+from base.public_recaptcha import RecaptchaIn
 
 INVALID_EMAIL = _("That email is not a valid address.")
 EMPTY_MESSAGE = _("Write a message or attach a file.")
@@ -93,7 +94,7 @@ class PublicMessagesOut(Schema):
     has_more: bool = Field(description="Whether there are earlier messages.")
 
 
-class PublicSendIn(Schema):
+class PublicSendIn(RecaptchaIn):
     key: str = Field("", max_length=KEY_LENGTH, description="The conversation's key; empty for the first message.")
     name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)] = Field(
         "", description="The customer's name, with the first message."

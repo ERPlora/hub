@@ -41,6 +41,15 @@ def find_register(
     return register
 
 
+def register_to_open(register_id: UUID | None, name: str | None) -> Register | None:
+    """The drawer a session opens at: the one named (active), or the only active one when none is named and there is
+    just one."""
+    if register_id is not None or name is not None:
+        return find_register(register_id, name, active=True)
+    active = list(Register.objects.filter(is_active=True)[:2])
+    return active[0] if len(active) == 1 else None
+
+
 @operation(
     "cash_register.register.list",
     kind="query",
