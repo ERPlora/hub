@@ -181,7 +181,7 @@ CARD_ONLY = {
     "inventory.category.bulk_check",
     "inventory.product.check",
     "inventory.product.bulk_check",
-    "inventory.product_category.check",
+    "inventory.category.check",
 }
 #: The read each write checks the product or the category it names with, before its card (hub#2295).
 CHECKS = {
@@ -198,7 +198,8 @@ CHECKS = {
     **dict.fromkeys(("inventory.stock.count", "inventory.stock.write_off"), "inventory.product.check"),
     "inventory.stock.receive": "inventory.product.bulk_check",
     **dict.fromkeys(
-        ("inventory.product_category.add", "inventory.product_category.remove"), "inventory.product_category.check"
+        ("inventory.product_category.add", "inventory.product_category.remove"),
+        ("inventory.product.check", "inventory.category.check"),
     ),
     **dict.fromkeys(("inventory.category.update", "inventory.category.delete"), "inventory.category.get"),
     "inventory.category.reorder": "inventory.category.bulk_check",

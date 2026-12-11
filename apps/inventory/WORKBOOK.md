@@ -1421,9 +1421,9 @@ el asistente dice cuál no está (en una recepción, en qué línea) o pregunta 
 | Qué categorías tiene cada producto activo | ver productos | F08, F27 | `inventory.product_category.list` |
 | Las categorías, con cuántos productos activos tiene cada una (agotados incluidos, lo que enseña el TPV) | ver categorías | F06, F27 | `inventory.category.list` |
 | Una categoría por su id o su nombre: lo que lee la tarjeta del asistente para nombrarla (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver categorías | F06, F07, F08 | `inventory.category.get` |
-| El producto que nombra un recuento o una baja de stock, como lo encontrará la acción: lo que el asistente comprueba antes de su tarjeta; no es herramienta del asistente ni tiene ruta en la API | ver productos | F14, F15 | `inventory.product.check` |
+| El producto que nombra un recuento, una baja de stock o poner o quitar un producto de una categoría, como lo encontrará la acción: lo que el asistente comprueba antes de su tarjeta y lo que la tarjeta dice; no es herramienta del asistente ni tiene ruta en la API | ver productos | F08, F14, F15 | `inventory.product.check` |
 | Los productos de cada línea de una recepción, todas o ninguna: lo que el asistente comprueba antes de su tarjeta; no es herramienta del asistente ni tiene ruta en la API | ver productos | F13 | `inventory.product.bulk_check` |
-| El producto y la categoría que nombra poner o quitar un producto de una categoría: lo que el asistente comprueba antes de su tarjeta; no es herramienta del asistente ni tiene ruta en la API | ver productos | F08 | `inventory.product_category.check` |
+| La categoría en la que se pone o de la que se quita un producto, como la encontrará la acción: lo que el asistente comprueba antes de su tarjeta y lo que la tarjeta dice; no es herramienta del asistente ni tiene ruta en la API | ver productos | F08 | `inventory.category.check` |
 | El libro de movimientos: fecha, producto, tipo, cantidad, saldo, motivo, referencia y quién lo hizo | ver stock | F16 | `inventory.movement.list` |
 | Las cifras del panel: productos seguidos, en stock, agotados, en stock bajo, valor a coste (vacío para quien no ve los costes) y número de productos activos | ver productos | F17, F28 | `inventory.stock.get_summary` |
 | Las unidades de medida con su escalón | ver productos | F26 | `inventory.unit.list` |
@@ -1609,8 +1609,12 @@ Lo que sigue es para quien cambia la app; quien la usa puede parar aquí.
   la tarjeta del asistente; el modelo encuentra las categorías en su lista. Toda escritura que el asistente ofrece y
   nombra un producto o una categoría declara su comprobación previa (`ai={"check": …}`, base.E012): `inventory.product.get`
   o `inventory.category.get` si la nombra como su `id`, y si no una de las lecturas internas de `queries/write_checks.py`
-  (`inventory.product.check`, `inventory.product.bulk_check` e `inventory.product_category.check`), que buscan como la
-  acción; la recepción y su comprobación comparten `line_products` (`tests/test_write_checks.py`).
+  (`inventory.product.check`, `inventory.product.bulk_check` e `inventory.category.check`), que buscan como la
+  acción; la recepción y su comprobación comparten `line_products` (`tests/test_write_checks.py`). Poner o quitar un
+  producto de una categoría comprueba las dos, el producto y la categoría, y el «sí» queda atado a los dos.
+  El producto o la categoría dichos con palabras junto a `product_id` o `category_id` (`_ProductLineRef`,
+  `CategoryLinkRefIn`) los lee la tarjeta con esa misma comprobación (`A_PRODUCT_CHECKED`, `A_CATEGORY_CHECKED`): dice
+  el que encontró, y unas palabras que valen para varios o para ninguno no sacan tarjeta.
 - **Tarjeta de confirmación del asistente** (BASE-F97, hub#526): nombra el registro que una escritura señala por su
   id con las marcas `refers` de `schemas/fields.py`, leídas como quien pregunta: el producto por su `name` con
   `inventory.product.get` (`A_PRODUCT`: el `id` de `ProductRefIn` y el `product_id` de `_ProductLineRef`, también en

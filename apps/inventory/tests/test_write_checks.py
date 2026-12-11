@@ -8,10 +8,11 @@ draws no card, and the model hears which one to look it up or ask (INVENTORY-F02
 """
 
 import pytest
-from live.operations import INTERNAL, registry
+from live.errors import Conflict, NotFound
+from live.operations import INTERNAL, get, registry
 
 from apps.inventory.models import Category, Product, ProductCategory, StockMovement
-from apps.inventory.tests.conftest import HUB_DB, ctx_for
+from apps.inventory.tests.conftest import HUB_DB, ctx_for, ctx_with
 from base import assistant
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, the_model_hears, turn_as
 from base.tests.test_services_assistant import call
@@ -130,7 +131,48 @@ def test_every_write_the_assistant_offers_on_a_product_or_a_category_checks_it_b
     assert {name for name in naming if not assistant.cards.check_of(registry[name])} == set()
 
 
-@pytest.mark.parametrize("read", ["inventory.product.check", "inventory.product.bulk_check", "inventory.product_category.check", "inventory.category.bulk_check"])
+@pytest.mark.parametrize("read", ["inventory.product.check", "inventory.product.bulk_check", "inventory.category.check", "inventory.category.bulk_check"])
 def test_the_checks_are_no_tool_of_the_assistant_nor_a_route(read):
     op = registry[read]
     assert (op.kind, op.ai, op.expose_api) == ("query", INTERNAL, False)
+
+
+# ── The category a product is put in or taken out of, found as the write finds it ──────────────────────────────────────
+
+
+def category_check(data: dict, ctx=None):
+    read = get("inventory.category.check")
+    return read(ctx or ctx_for("hub_admin"), read.input.model_validate(data))
+
+
+def test_the_category_a_product_is_put_in_is_found_by_the_words_said(catalogue):
+    """By its name or the start of it, as putting a product in a category finds it; its id wins over the words."""
+    _, starters = catalogue
+    found = category_check({"category": "start"})
+    assert (found.id, found.name) == (starters.id, "Starters")
+    other = Category.objects.create(name="Desserts", slug="desserts")
+    assert category_check({"category_id": str(other.id), "category": "start"}).id == other.id
+
+
+def test_words_several_categories_fit_ask_which_one(catalogue):
+    Category.objects.create(name="Starters to share", slug="starters-to-share")
+    with pytest.raises(Conflict) as refused:
+        category_check({"category": "start"})
+    assert refused.value.code == "inventory.category_ambiguous"
+    assert all(name in str(refused.value) for name in ("Starters", "Starters to share"))
+
+
+def test_words_no_category_fits_are_not_found(catalogue):
+    with pytest.raises(NotFound) as refused:
+        category_check({"category": "Desserts"})
+    assert str(refused.value) == NO_SUCH_CATEGORY
+
+
+def test_whoever_may_put_products_in_categories_hears_the_category_without_seeing_the_category_screen(catalogue):
+    """Putting a product in a category asks to change products; a role with that and the products but not the
+    categories' screen still gets the card, naming the category the write will use."""
+    putter = ctx_with("base.view_home", "inventory.view_product", "inventory.change_product")
+    assert category_check({"category": "start"}, putter).name == "Starters"
+    plan = turn_as(putter, call("inventory.product_category.remove", {"product": "croquettes", "category": "start"}))
+    shown = {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
+    assert (shown["product"], shown["category"]) == ("Home-made croquettes", "Starters")

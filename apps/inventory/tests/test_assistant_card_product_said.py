@@ -33,6 +33,7 @@ ON_A_CATEGORY_SAID = {
     "inventory.category.update": {"category": "postres", "name": "Dulces"},
     "inventory.category.delete": {"category": "postres"},
     "inventory.product_category.add": {"product": "Cheesecake", "category": "postres"},
+    "inventory.product_category.remove": {"product": "Cheesecake", "category": "postres"},
 }
 
 
