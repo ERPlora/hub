@@ -17,6 +17,10 @@ function type(s: Awaited<ReturnType<typeof setup>>, testid: string, value: strin
   field.dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
 }
 
+function reasonUnder(s: Awaited<ReturnType<typeof setup>>, testid: string): string | undefined {
+  return (s.wrapper.get(`[data-testid="${testid}"]`).element as HTMLElement & { errorText?: string }).errorText;
+}
+
 function updates(s: Awaited<ReturnType<typeof setup>>) {
   return s.sent().filter((call) => call.path === '/api/expense/expenses/update').map((call) => call.body as Record<string, unknown>);
 }
@@ -175,7 +179,7 @@ describe('ExpenseDetailPage commands', () => {
     await s.wrapper.get('[data-testid="expense-confirm"]').trigger('click');
     await flush();
     expect(toastError).toHaveBeenCalledExactlyOnceWith('Enter a whole number.');
-    expect(s.wrapper.getComponent({ name: 'ExpenseForm' }).props('errors')).toMatchObject({ supplier_name: 'Fill this in' });
+    expect(reasonUnder(s, 'expense-form-supplier')).toBe('Fill this in');
   });
 
   it('keeps the payment as the person left it after a refused save, also when the expense arrives changed', async () => {
@@ -200,7 +204,7 @@ describe('ExpenseDetailPage commands', () => {
     await s.wrapper.get('[data-testid="expense-edit"]').trigger('click');
     await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
     await flush();
-    expect(s.wrapper.getComponent({ name: 'ExpenseForm' }).props('errors')).toMatchObject({ supplier_name: 'Fill this in' });
+    expect(reasonUnder(s, 'expense-form-supplier')).toBe('Fill this in');
   });
 
   it('puts the refusal of an emptied number under that field of a confirmed expense', async () => {
@@ -223,6 +227,6 @@ describe('ExpenseDetailPage commands', () => {
     });
     await s.wrapper.get('[data-testid="expense-save"]').trigger('click');
     await flush();
-    expect(s.wrapper.getComponent({ name: 'ExpenseForm' }).props('errors')).toMatchObject({ supplier_name: 'Fill this in' });
+    expect(reasonUnder(s, 'expense-form-supplier')).toBe('Fill this in');
   });
 });

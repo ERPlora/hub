@@ -49,7 +49,8 @@ const current = computed(() => locallySaved.value?.id === props.id ? locallySave
 const dirty = computed(() => draft.value !== undefined && JSON.stringify(draft.value) !== synced.value);
 const readonly = computed(() => !canManage.value || (current.value?.status !== 'to_review' && !editing.value));
 const pending = computed(() => update.pending.value || confirmCommand.pending.value || paidCommand.pending.value || discardCommand.pending.value || readCommand.pending.value);
-const errors = computed(() => ({ ...fieldErrors(update.error.value), ...fieldErrors(confirmCommand.error.value) }));
+/** The refusal of the last try, saving or confirming: the form takes each reason away once its field is corrected. */
+const refusal = computed(() => update.error.value ?? confirmCommand.error.value);
 const queueRows = computed(() => queue.data.value?.rows ?? []);
 const queueIndex = computed(() => queueRows.value.findIndex((row) => row.id === props.id));
 const previousId = computed(() => queueIndex.value > 0 ? queueRows.value[queueIndex.value - 1].id : undefined);
@@ -76,6 +77,10 @@ function cancelEdit(): void {
 watch(current, (expense) => {
   if (expense && (expense.id !== draft.value?.id || !dirty.value)) take(expense);
 }, { immediate: true });
+// A refused save is the last try: what an earlier «Confirm» said would come back once that save goes through.
+watch(() => update.error.value, (refused) => {
+  if (refused) confirmCommand.error.value = null;
+});
 watch(() => live.data.value, () => {
   locallySaved.value = undefined;
 });
@@ -313,7 +318,7 @@ function onEnter(event: KeyboardEvent): void {
           <ExpenseForm
             v-else
             v-model="draft"
-            :errors="errors"
+            :error="refusal"
             :readonly="false"
           />
           <p

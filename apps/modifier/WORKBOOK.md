@@ -248,9 +248,9 @@ el nombre de comanda, el suplemento, la categoría fiscal o el orden se quita en
 otro diga lo mismo, y el de «Elegida por defecto», en cuanto se cambia ese interruptor, sin volver a guardar. Una
 opción con categoría fiscal propia se cobra en una línea aparte, que no puede valer cero ni menos: «Una
 opción con su propia categoría fiscal se cobra en una línea aparte: su suplemento tiene que ser mayor
-que cero.». Un grupo admite hasta 100 opciones. Por el asistente, al cambiar o quitar una opción, un grupo dicho por
-su nombre que vale para varios o para ninguno no saca tarjeta, y si antes del «sí» otro grupo encaja mejor con lo dicho
-no se toca nada y sale la tarjeta nueva.
+que cero.». Un grupo admite hasta 100 opciones. Por el asistente, al añadir, cambiar o quitar una opción, un grupo
+dicho por su nombre que vale para varios o para ninguno no saca tarjeta, y si antes del «sí» otro grupo encaja mejor con
+lo dicho no se toca nada y sale la tarjeta nueva.
 Implicados: SALE-F11, BASE-F97
 
 ### MODIFIER-F05 Enganchar un grupo a productos o categorías, y soltarlo
@@ -269,8 +269,9 @@ Sale: el enganche (avisa: enganche hecho o soltado). En el TPV, el artículo pre
 de **todas** sus categorías, cada grupo una sola vez.
 Si falla: un producto o una categoría que no existe o está borrado, «Este producto no existe en este
 hub.» o «Esta categoría ya no existe.»; un enganche que ya existe, «Este grupo ya se aplica ahí.». Por el
-asistente, al soltar un grupo dicho por su nombre que vale para varios o para ninguno no sale tarjeta, y si antes del
-«sí» otro grupo encaja mejor con lo dicho no se suelta nada y sale la tarjeta nueva. Un enganche a un producto o una
+asistente, al aplicar o soltar un grupo, un grupo, un producto o una categoría dichos por su nombre que valen para
+varios o para ninguno no sacan tarjeta, y si antes del «sí» otro encaja mejor con lo dicho no se aplica ni se suelta
+nada y sale la tarjeta nueva. Un enganche a un producto o una
 categoría ya borrados tampoco saca tarjeta («Este grupo no se aplica ahí.»): se suelta solo a los pocos segundos de
 borrarse.
 Implicados: INVENTORY-F01, INVENTORY-F06, MODIFIER-F09, BASE-F97
@@ -488,25 +489,23 @@ por su id o su nombre («grupo Salsas»), una opción por su id o su nombre y su
 de Extras»), un producto por su id, su SKU o su nombre y una categoría por su id o su nombre. Si un
 nombre casa con varios, se rechaza diciendo cuáles (409 `*_ambiguous`). Antes de cambiar nada, el asistente pide
 confirmar con su tarjeta (BASE-F97), que nombra cada registro como lo nombran las pantallas, nunca por su id. Un grupo
-dicho por su nombre al cambiarlo o borrarlo, al cambiar o quitar una de sus opciones o al soltarlo de un producto o una
-categoría se busca como lo buscará la acción (el mismo nombre antes que uno que lo contenga), y la tarjeta enseña el
+dicho por su nombre al cambiarlo o borrarlo, al añadir, cambiar o quitar una de sus opciones o al aplicarlo a un
+producto o una categoría o soltarlo de ellos se busca como lo buscará la acción (el mismo nombre antes que uno que lo contenga), y la tarjeta enseña el
 grupo que se va a tocar, con su nombre entero («Grupo: Salsas picantes» cuando se dijo «salsa»). Si lo dicho vale para
 varios grupos o para ninguno, no sale ninguna tarjeta: el asistente oye ««salsas» nombra varios grupos: Salsas dulces,
 Salsas picantes. Di cuál.» y pregunta cuál, o «Este grupo no existe.». El «sí» vale solo para lo que enseñó la
 tarjeta: si antes de confirmar alguien crea un grupo que encaja mejor con lo dicho («Salsa» cuando la tarjeta decía
-«Salsas picantes»), no se toca nada y sale la tarjeta nueva. Al añadir una opción a un grupo o al aplicarlo dicho por
-su nombre, la tarjeta enseña igual el grupo que encontró y el «sí» vale solo para él; si lo dicho vale para varios
-grupos, la tarjeta lo enseña tal como se dijo y la acción pregunta cuál. Una opción dicha por su nombre sale como la
-encuentra, con su grupo («Opción: Alioli (Salsas picantes)» cuando se dijo «ali»), o tal como se dijo si vale para
-varias (hub#1245). Si el grupo, la opción o el enganche llegan por su identificador junto al nombre de otro grupo,
+«Salsas picantes»), no se toca nada y sale la tarjeta nueva. Una opción dicha por su nombre sale como la encuentra,
+con su grupo («Opción: Alioli (Salsas picantes)» cuando se dijo «ali»), y si vale para varias o para ninguna, no sale
+tarjeta y el asistente pregunta cuál (hub#1245). Si el grupo, la opción o el enganche llegan por su identificador junto al nombre de otro grupo,
 la tarjeta no lee ni enseña ese nombre, que la acción no usa: dice el registro del identificador (hub#1250). Una
 opción por su identificador se busca dentro del grupo que se diga a su lado, así que ese grupo sí sale. Al soltar un
 grupo por el identificador del enganche, la tarjeta tampoco enseña el grupo, el producto ni la categoría cuyo
 identificador llegue a su lado, que la acción no mira (hub#1278). Al aplicar o soltar un grupo, un producto dicho por
 su SKU o su nombre y una categoría dicha por su nombre se buscan como los buscará la acción, y la tarjeta enseña el que
-se va a tocar («Producto: Pizza» cuando se dijo «pizz»); al aplicarlo, si lo dicho vale para varios, la tarjeta lo
-enseña tal como se dijo y la acción pregunta cuál, y el «sí» vale solo para lo que enseñó: si antes de confirmar alguien
-crea uno que encaja mejor con lo dicho, no se aplica nada y sale la tarjeta nueva. Si el producto, la categoría o el
+se va a tocar («Producto: Pizza» cuando se dijo «pizz»); si lo dicho vale para varios o para ninguno, no sale tarjeta
+y el asistente pregunta cuál, y el «sí» vale solo para lo que enseñó: si antes de confirmar alguien crea uno que encaja
+mejor con lo dicho, no se aplica ni se suelta nada y sale la tarjeta nueva. Si el producto, la categoría o el
 enganche llegan por su identificador junto al nombre de otro producto o de otra categoría, la tarjeta no enseña ese
 nombre, que la acción no usa: dice el del identificador (hub#1291).
 
@@ -521,6 +520,9 @@ nombre, que la acción no usa: dice el del identificador (hub#1291).
 | Los enganches, de un grupo, de un producto o de una categoría, con páginas | ver | F05 | `modifier.link.list` |
 | Un enganche por su id, o por su grupo y su producto o categoría, con su `label`: «Salsas · Hamburguesa» | ver | F05 | `modifier.link.get` |
 | Una categoría de Inventario por su id o su nombre, como la nombra la lista de enganches | ver | F05 | `modifier.category.get` |
+| El grupo dicho al añadirle una opción o al aplicarlo: lo que lee la tarjeta del asistente para nombrarlo y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | ver | F04, F05 | `modifier.group.find` |
+| El producto dicho al aplicar un grupo, igual | ver | F05 | `modifier.link.product` |
+| La categoría dicha al aplicar un grupo, igual | ver | F05 | `modifier.link.category` |
 | Los grupos con sus opciones de un producto (los suyos y los de todas sus categorías, una vez cada uno), cada opción con sus alérgenos | ver | F06, F11 | `modifier.group.for_target` |
 | La comprobación y valoración de unas opciones elegidas para un producto: precio, nombres, categoría fiscal, alérgenos, total a sumar y texto de cocina | ver | F07, F08, F12 | `modifier.selection.resolve` |
 
@@ -698,20 +700,29 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   pregunta: el grupo, el producto y la categoría por su nombre, la opción por su nombre y su grupo, porque dos grupos
   pueden tener una opción con el mismo nombre, y el enganche por su grupo y lo que engancha. El id lleva su título
   («Grupo», «Opción», «Se aplica a»), nunca «Registro». Sin persona detrás, sin permiso, con un id de otro negocio o
-  con un enganche a algo borrado, el registro queda fuera, nunca su id (hub#672). Dicho por su nombre, el `group` de
-  `GroupRefIn`, `OptionRefIn` y `LinkRefIn` lleva la misma marca leída por ese nombre (`A_GROUP_BY_NAME`, un grupo no
-  pertenece a nada: se busca solo por su nombre), y las cinco escrituras cuya entrada es una de ellas declaran su
-  `check` (`base.assistant.cards.checked`): `modifier.group.update` y `modifier.group.delete`, `modifier.group.get`;
+  con un enganche a algo borrado, el registro queda fuera, nunca su id (hub#672). Dicho por su nombre, el `group` se
+  lee con la misma lectura con que lo comprueba su escritura: el de `GroupRefIn`, con `modifier.group.get`
+  (`A_GROUP_BY_NAME`, un grupo no pertenece a nada: se busca solo por su nombre); el de `_OwningGroup` y `LinkIn`, con
+  `modifier.group.find` (`A_GROUP_SAID`); el de `OptionRefIn`, como el grupo de su opción, con `modifier.option.get`
+  (`A_GROUP_OF_AN_OPTION`, `within` `id` y `option`), y el de `LinkRefIn`, como el de su enganche, con
+  `modifier.link.get` (`of_a_link`). Las siete escrituras que toman un grupo por su nombre declaran su `check`
+  (`base.assistant.cards.checked`): `modifier.group.update` y `modifier.group.delete`, `modifier.group.get`;
   `modifier.option.update` y `modifier.option.delete`, `modifier.option.get`; `modifier.link.detach`,
-  `modifier.link.get` (su `id` es la opción o el enganche: `modifier.group.get` lo leería como el de un grupo). Antes
-  de dibujar la tarjeta, el turno busca el registro como lo hará la escritura, un nombre que encaja con varios grupos o
-  con ninguno vuelve al modelo, y la huella de la tarjeta lleva el id de lo encontrado, así que el «sí» vale solo para
-  ello (hub#1208, hub#1218; `tests/test_assistant_yes_for_its_card.py`, con el trinquete de las escrituras que
-  comprueban y las que leen el grupo o la opción por su nombre). La marca lleva `as_said` (`base.schemas.assistant.names`,
-  hub#1245): lo que no se puede leer (vale para varios, para ninguno, sin persona) sale como se dijo, así que el
-  `group` de `_OwningGroup` y de `LinkIn` (`modifier.option.create`, `modifier.link.attach`, sin lectura cuya entrada
-  quepa en la suya, `base.E012`) también la lleva: su huella lleva el grupo encontrado y el «sí» vale solo para él. El
-  `option` dicho por su nombre se lee con su grupo (`AN_OPTION_BY_NAME`, `within` `group_id` y `group`). Con ese
+  `modifier.link.get` (su `id` es la opción o el enganche: `modifier.group.get` lo leería como el de un grupo);
+  `modifier.option.create`, `modifier.group.find`, y `modifier.link.attach`, `modifier.group.find`,
+  `modifier.link.product` y `modifier.link.category` (hub#3364). Esas tres son consultas internas de
+  `queries/said.py` (`INTERNAL`, sin herramienta ni ruta) que toman sus datos con los nombres de las escrituras
+  (`group_id` y `group`, `product_id` y `product`, `category_id` y `category`: `base.E012` solo deja comprobar con
+  lecturas de la app cuya entrada quepa en la de la escritura) y buscan con los mismos `find_group`, `find_product` y
+  `find_category`; un producto o una categoría que no se dicen no buscan nada, porque se aplica a uno de los dos. Piden
+  ver Suplementos: ninguna escritura de la app espera una aprobación, así que su tarjeta solo la ve quien puede
+  cambiarlos, y quien ve Suplementos ya ve a qué se aplica cada grupo (`modifier.link.list`). Antes de dibujar la
+  tarjeta, el turno busca cada registro como lo hará la escritura, un nombre que encaja con varios o con ninguno vuelve
+  al modelo, y la huella de la tarjeta lleva el id de lo encontrado, así que el «sí» vale solo para ello (hub#1208,
+  hub#1218; `tests/test_assistant_yes_for_its_card.py`, con el trinquete de las escrituras que comprueban y las que
+  leen el grupo o la opción por su nombre). La marca lleva `as_said` (`base.schemas.assistant.names`, hub#1245): lo que
+  la tarjeta no puede leer (sin persona, otro negocio) sale como se dijo. El `option` dicho por su nombre se lee con su
+  grupo (`AN_OPTION_BY_NAME`, `within` `group_id` y `group`). Con ese
   `check`, `modifier.link.detach` por el asistente rechaza antes de la tarjeta un
   enganche a algo borrado (`modifier.link.get` solo lee `LIVE_LINK`); la operación lo sigue soltando por su id. Junto
   al id con que la escritura toma su registro en su lugar (el del grupo, la opción o el enganche, o `group_id`), la
@@ -719,11 +730,11 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   `group_id`, porque la opción por su id se busca en ese grupo (`UNLESS` de `tests/test_assistant_yes_for_its_card.py`).
   Junto al `id` del enganche, `modifier.link.detach` deja sin leer también `group_id`, `product_id` y `category_id`, que
   `detach_link` no mira (hub#1278; `UNLESS_BY_ID`, que recorre todo dato leído por id). El `product` y la `category` de
-  `_Target` se leen por sus palabras como los busca `services.links._target`, con `as_said`: `A_PRODUCT_BY_NAME` con
-  `inventory.product.get`, que busca entre los mismos productos vivos que `find_product` (sus `rows` solo dan la fila
-  final por su id), y `A_CATEGORY_BY_NAME` con `modifier.category.get`, el mismo `find_category`. Se dejan sin leer
-  junto a `product_id` o `category_id` y, al soltar, también junto al `id` del enganche (hub#1291;
-  `UNLESS_OF_A_TARGET`, por la marca con `unless_marked`).
+  `LinkIn` se leen por sus palabras con `modifier.link.product` y `modifier.link.category` (`A_PRODUCT_SAID`,
+  `A_CATEGORY_SAID`), los mismos `find_product` y `find_category` de `services.links._target`; los de `LinkRefIn`, como
+  los de su enganche (`of_a_link`, con `name_of` hacia su propio id, para que Automatizaciones los junte con él y no con
+  el `id` del enganche, que lee la misma consulta). Se dejan sin leer junto a `product_id` o `category_id` y, al
+  soltar, también junto al `id` del enganche (hub#1291; `UNLESS_OF_A_TARGET`, por la marca con `unless_marked`).
 - **Administrador de Django con CRUD completo** (PLAN §17), solo en `hubs.erplora.com` y para
   el staff: lo que guarda no pasa por las operaciones ni deja aviso, y no aplica sus reglas propias (las
   opciones por defecto dentro del máximo, las 100 opciones por grupo); la base de datos sí le rechaza

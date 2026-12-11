@@ -8,16 +8,33 @@ const MONEY = { currency: 'EUR', decimals: 2 };
 describe('expense drafts', () => {
   it('reads server cents as editable localized amounts', () => {
     const draft = draftOf(expenseDetail({ withholding_amount: 500, withholding_rate: '5.00' }), 'es', MONEY);
-    expect(draft.vat_breakdown[0]).toEqual({ base: '100,00', rate: '21.00', tax: '21,00' });
+    expect(draft.vat_breakdown[0]).toEqual({ base: '100,00', rate: '21', tax: '21,00' });
     expect(draft.total).toBe('121,00');
     expect(draft.withholding_amount).toBe('5,00');
+    expect(draft.withholding_rate).toBe('5');
+  });
+
+  it('writes a stored rate as a person types it in the page language, never with the point of English', () => {
+    const detail = expenseDetail({ vat_breakdown: [{ base: 10000, rate: '5.20', tax: 520 }], withholding_rate: '7.50' });
+    const es = draftOf(detail, 'es', MONEY);
+    expect([es.vat_breakdown[0].rate, es.withholding_rate]).toEqual(['5,2', '7,5']);
+    const en = draftOf(detail, 'en', MONEY);
+    expect([en.vat_breakdown[0].rate, en.withholding_rate]).toEqual(['5.2', '7.5']);
+    expect(draftOf(expenseDetail({ withholding_rate: null }), 'es', MONEY).withholding_rate).toBe('');
+  });
+
+  it('sends a rate and a withholding typed with a comma as the server reads them («5,2» is 5.2, never 52)', () => {
+    const draft = draftOf(expenseDetail({ vat_breakdown: [] }), 'es', MONEY);
+    draft.vat_breakdown = [{ base: '100', rate: '5,2', tax: '' }];
+    draft.withholding_rate = '7,5';
+    expect(inputOf(draft, MONEY)).toMatchObject({ vat_breakdown: [{ base: 10000, rate: '5.2', tax: 520 }], withholding_rate: '7.5' });
   });
 
   it('writes cents and nullable fields in the existing update shape', () => {
     const input = inputOf(draftOf(expenseDetail(), 'en', MONEY));
     expect(input).toMatchObject({
       id: 'e1', kind: 'invoice', supplier_name: 'Iberdrola', supplier_tax_id: 'A95758389', number: 'F-2026-12',
-      issue_date: '2026-12-03', vat_breakdown: [{ base: 10000, rate: '21.00', tax: 2100 }], total: 12100,
+      issue_date: '2026-12-03', vat_breakdown: [{ base: 10000, rate: '21', tax: 2100 }], total: 12100,
       category: 'supplies', paid: false, due_date: '2026-12-20',
     });
   });
@@ -84,9 +101,9 @@ describe('the refusals of a draft', () => {
 
   it('leaves to the form every refusal it shows beside a field', () => {
     const shown = {
-      kind: 'k', supplier_name: 'a', supplier_tax_id: 'b', number: 'c', issue_date: 'd', category: 'e', vat_breakdown: 'f',
+      supplier_name: 'a', supplier_tax_id: 'b', number: 'c', issue_date: 'd', category: 'e', vat_breakdown: 'f',
       'vat_breakdown.0.base': 'g', 'vat_breakdown.0.rate': 'h', 'vat_breakdown.0.tax': 'i', withholding_rate: 'j',
-      withholding_amount: 'l', total: 'm', paid: 'n', due_date: 'o',
+      withholding_amount: 'l', total: 'm', due_date: 'o',
     };
     expect(unplacedErrors(shown, draft)).toEqual([]);
   });
@@ -95,5 +112,9 @@ describe('the refusals of a draft', () => {
     const refused = { supplier_name: 'Fill this in', 'vat_breakdown.3.tax': 'Enter a whole number.', __all__: 'Something else' };
     expect(unplacedErrors(refused, draft)).toEqual(['Enter a whole number.', 'Something else']);
     expect(unplacedErrors({ due_date: 'Invalid date' }, { ...draft, paid: true })).toEqual(['Invalid date']);
+  });
+
+  it('gives back the refusal of the document type or the payment: a choice has no field to say it under', () => {
+    expect(unplacedErrors({ kind: 'Choose a document type', paid: 'Choose a payment state' }, draft)).toEqual(['Choose a document type', 'Choose a payment state']);
   });
 });

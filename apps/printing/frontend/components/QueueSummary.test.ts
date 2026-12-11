@@ -132,8 +132,6 @@ describe('QueueSummary by the clock', () => {
     vi.setSystemTime(new Date('2026-10-15T08:00:00Z'));
     const s = await setup();
     const waiting = summary(usage('label', { pending: 1, oldest_pending_at: '2026-10-15T07:59:30Z' }));
-    // The card's own reading by the clock (below) answers what the server has: the same.
-    s.net.onApi(() => Response.json(waiting));
     await s.result(OP, waiting);
     expect(s.find('printing-summary-alert-label').exists()).toBe(false);
     expect(words(s.find('printing-summary-card-label').element)).toContain('the oldest has waited 30 s');
@@ -206,25 +204,24 @@ describe('QueueSummary by the clock', () => {
   });
 });
 
-describe('QueueSummary reads the summary again by the clock', () => {
+describe('QueueSummary runs the summary again by the clock', () => {
   // «Device off» moves as time passes (a job reaching its minute, a device going quiet for 90 s) with no event to
-  // re-run the live query. While something waits and the page is in sight, the card reads `printing.job.summary` once
-  // every 30 s, the bell’s pace (base/frontend/lib/bell-counters.ts): a reading older than a live result that came meanwhile is dropped, one
-  // that fails keeps the last. The fake timers are the test's only.
-  const SUMMARY = '/api/printing/jobs/summary';
+  // re-run the live query. While something waits and the page is in sight, `printing.job.summary` runs again on the
+  // server every 30 s, the bell’s pace (base/frontend/lib/bell-counters.ts), through the open stream: the live result
+  // is the only one the card shows. The fake timers are the test's only.
   const waitingOn = (more: Partial<UsageSummary> = {}) =>
     summary(usage('receipt', { printers: 1, prints_on: 'Till', pending: 1, oldest_pending_at: ago(2), ...more }));
 
-  async function clocked(answer: (call: number) => Response | Promise<Response>) {
+  async function clocked(answer: (run: number) => JobSummaryOut) {
     const s = await setup();
     const state = () => words(s.find('printing-summary-card-receipt').element);
-    return { ...s, ...clockReads(s.net, SUMMARY, answer), state };
+    return { ...s, ...clockReads(s.net, OP, (run) => s.result(OP, answer(run), {}, run + 1)), state };
   }
 
   it(
     'with something waiting, the card turns «Device off» by itself, with no event and no new stream',
     withFakeTimers(async () => {
-      const s = await clocked(() => Response.json(waitingOn({ stalled: 1 })));
+      const s = await clocked(() => waitingOn({ stalled: 1 }));
       await s.result(OP, waitingOn());
       expect(s.state()).toMatch(/^Receipt Ready /);
       const streams = s.net.streams.length;
@@ -236,6 +233,7 @@ describe('QueueSummary reads the summary again by the clock', () => {
       expect(s.state()).toMatch(/^Receipt Device off /);
       expect(s.find('printing-summary-device-off-receipt').exists()).toBe(true);
       expect(s.net.streams.length).toBe(streams);
+      expect(s.net.api.filter((call) => call.url.includes('/printing/jobs/summary'))).toEqual([]);
       await s.tick(30_000);
       expect(s.reads()).toBe(2);
     }),
@@ -244,7 +242,7 @@ describe('QueueSummary reads the summary again by the clock', () => {
   it(
     'and back to «Ready» when the device is there again',
     withFakeTimers(async () => {
-      const s = await clocked(() => Response.json(waitingOn()));
+      const s = await clocked(() => waitingOn());
       await s.result(OP, waitingOn({ stalled: 1 }));
       expect(s.state()).toMatch(/^Receipt Device off /);
       await s.tick(30_000);
@@ -253,9 +251,22 @@ describe('QueueSummary reads the summary again by the clock', () => {
   );
 
   it(
-    'with nothing waiting nothing can change by the clock: it reads nothing',
+    'a state the clock reached goes away with the next live result, whatever the clock read',
     withFakeTimers(async () => {
-      const s = await clocked(() => Response.json(summary()));
+      const s = await clocked(() => waitingOn({ stalled: 1 }));
+      await s.result(OP, waitingOn());
+      await s.tick(30_000);
+      expect(s.state()).toMatch(/^Receipt Device off /);
+
+      await s.result(OP, waitingOn(), {}, 9);
+      expect(s.state()).toMatch(/^Receipt Ready /);
+    }),
+  );
+
+  it(
+    'with nothing waiting nothing can change by the clock: it runs nothing again',
+    withFakeTimers(async () => {
+      const s = await clocked(() => summary());
       await s.result(OP, summary(usage('receipt', { printers: 1, prints_on: 'Till' })));
       await s.tick(5 * 60_000);
       expect(s.reads()).toBe(0);
@@ -263,32 +274,9 @@ describe('QueueSummary reads the summary again by the clock', () => {
   );
 
   it(
-    'a reading that fails keeps the last summary, and one older than a live result does not undo it',
+    'runs nothing again while the page is hidden, nor once it is gone',
     withFakeTimers(async () => {
-      let release: (response: Response) => void = () => undefined;
-      const s = await clocked((call) =>
-        call === 1 ? new Response('{}', { status: 500 }) : new Promise<Response>((resolve) => (release = resolve)),
-      );
-      await s.result(OP, waitingOn({ stalled: 1 }));
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-      await s.tick(30_000);
-      expect(s.state()).toMatch(/^Receipt Device off /);
-      expect(s.find('printing-summary-error').exists()).toBe(false);
-      expect(warn).toHaveBeenCalled();
-      warn.mockRestore();
-
-      await s.tick(30_000); // the second reading is on its way…
-      await s.result(OP, waitingOn({ failed: 1 }), {}, 2);
-      release(Response.json(waitingOn({ stalled: 1 })));
-      await flush();
-      expect(s.state()).toMatch(/^Receipt With errors /);
-    }),
-  );
-
-  it(
-    'reads nothing while the page is hidden, nor once it is gone',
-    withFakeTimers(async () => {
-      const s = await clocked(() => Response.json(waitingOn()));
+      const s = await clocked(() => waitingOn());
       await s.result(OP, waitingOn());
       const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
       try {

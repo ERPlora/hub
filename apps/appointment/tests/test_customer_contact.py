@@ -14,13 +14,14 @@ import pytest
 from django.apps import apps
 from django.test import RequestFactory
 from live.assistant.running import run_tool
-from live.executor import Stream, Subscription, executor
+from live.executor import Stream, Subscription
 from live.operations import get as operation
 
 from apps.appointment.models.appointments import Appointment
 from apps.flow.tests.test_api import get, post
 from base.operations import HubContextBuilder
 from base.sensitive import VIEW_CUSTOMER_CONTACT
+from base.tests.live_frames import live_frame
 
 from .conftest import HOST, HUB_DB, MONDAY, A, at, make_appointment, wall
 
@@ -138,8 +139,6 @@ def test_the_assistant_gives_the_appointment_without_contact_to_whoever_lacks_it
 def test_the_live_agenda_answers_the_appointment_without_contact_to_whoever_lacks_it(
     beas, make_user, salon, monkeypatch
 ):
-    # The executor's own run of one subscription, as an open stream does it; the test's transaction must stay open.
-    monkeypatch.setattr("live.executor.close_old_connections", lambda: None)
     employee = make_user("eva", host=A.key, role="hub_employee")
     salon.bea.user = employee.person
     salon.bea.save(update_fields=["user"])
@@ -147,7 +146,7 @@ def test_the_live_agenda_answers_the_appointment_without_contact_to_whoever_lack
     def read() -> tuple:
         op = operation("appointment.appointment.get")
         sub = Subscription(id="appointment", op=op, params=op.input.model_validate({"id": str(beas.id)}))
-        frame = executor._run_one(Stream(context_of(employee)), sub).decode()
+        frame = live_frame(Stream(context_of(employee)), sub)
         return contact(json.loads(frame.split("data: ", 1)[1])["data"])
 
     assert read() == SEEN

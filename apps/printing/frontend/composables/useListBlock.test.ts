@@ -12,6 +12,7 @@ function list(status: 'loading' | 'live' | 'error', code?: string): UseLive<unkn
     status: shallowRef(status),
     error: shallowRef(code ? ({ code } as UseLive<unknown>['error']['value']) : null),
     refresh: () => undefined,
+    rerun: () => undefined,
   };
 }
 

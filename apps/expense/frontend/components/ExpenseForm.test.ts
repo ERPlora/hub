@@ -1,4 +1,4 @@
-import { DateField, InlineFeedback, MoneyInput } from '@erplora/ui/components';
+import { DateField, InlineFeedback, MoneyInput, type FormModalError } from '@erplora/ui/components';
 import type { DOMWrapper } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
@@ -8,12 +8,13 @@ import { flush, mountExpense } from '../__tests__/mount-expense';
 import ExpenseChoiceSegment from './ExpenseChoiceSegment.vue';
 import ExpenseForm from './ExpenseForm.vue';
 
-async function setup(fields: Parameters<typeof expenseDetail>[0] = {}, errors = {}, locale: 'en' | 'es' = 'en') {
+async function setup(fields: Parameters<typeof expenseDetail>[0] = {}, errors: Record<string, string> = {}, locale: 'en' | 'es' = 'en') {
+  const error: FormModalError | null = Object.keys(errors).length ? { message: 'Check the marked data.', code: 'invalid_payload', fields: errors } : null;
   const mounted = await mountExpense(ExpenseForm, {
     locale,
     props: {
       modelValue: draftOf(expenseDetail(fields), locale, { currency: 'EUR', decimals: 2 }),
-      errors,
+      error,
       readonly: false,
     },
   });
@@ -49,6 +50,15 @@ describe('ExpenseForm', () => {
     expect(s.wrapper.findAllComponents({ name: 'IonInput' }).some((input) => input.props('label') === '% retención')).toBe(true);
   });
 
+  it('takes the withholding % in a text field with the decimal keyboard, as typed with a comma', async () => {
+    const s = await setup({}, {}, 'es');
+    const rate = s.wrapper.get('[data-testid="expense-form-withholding-rate"]');
+    expect([(rate.element as HTMLElement & { type?: string }).type, (rate.element as HTMLElement & { inputmode?: string }).inputmode]).toEqual(['text', 'decimal']);
+    type(rate, '7,5');
+    await flush();
+    expect(latestDraft(s)).toMatchObject({ withholding_rate: '7,5' });
+  });
+
   it('adds and removes VAT lines', async () => {
     const s = await setup();
     await s.wrapper.get('[data-testid="expense-vat-add"]').trigger('click');
@@ -70,7 +80,7 @@ describe('ExpenseForm', () => {
     const errors = {
       supplier_name: 'Required', supplier_tax_id: 'Invalid tax ID', number: 'Required',
       issue_date: 'Invalid date', vat_breakdown: 'Add a VAT line', withholding_rate: 'Invalid rate',
-      kind: 'Choose a document type', category: 'Choose a category', paid: 'Choose a payment state',
+      category: 'Choose a category', kind: 'Choose a document type', paid: 'Choose a payment state',
     };
     const s = await setup({}, errors);
     for (const [testid, message] of [
@@ -83,9 +93,9 @@ describe('ExpenseForm', () => {
       expect(field.classes()).toEqual(expect.arrayContaining(['ion-invalid', 'ion-touched']));
       expect(field.attributes('aria-invalid')).toBe('true');
     }
-    for (const message of ['Add a VAT line', 'Choose a document type', 'Choose a payment state']) {
-      expect(s.wrapper.text()).toContain(message);
-    }
+    expect(s.wrapper.text()).toContain('Add a VAT line');
+    // A choice has no field to say its reason under: the page says it in a toast.
+    for (const message of ['Choose a document type', 'Choose a payment state']) expect(s.wrapper.text()).not.toContain(message);
   });
 
   it('puts the refusal of a VAT line beside its base, its rate and its VAT', async () => {

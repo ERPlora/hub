@@ -45,6 +45,7 @@ NEGATIVE_BALANCE = _(
         "cents, always positive, and why. Cash by default; card, transfer or other do not count for the drawer. A "
         "cash-out that leaves the drawer below zero is refused unless the settings allow it.",
         "risk": "high",
+        "check": "cash_register.session.find",
     },
 )
 def add_movement(ctx: OperationContext, data: MovementAddIn) -> dict:

@@ -88,14 +88,17 @@ describe('SupplierList', () => {
     s.table().vm.$emit('rowClick', SUPPLIER);
     await flush();
     s.answerBy({
-      '/api/expense/suppliers/update': [409, { error: { code: 'expense.supplier_exists', message: 'There is already a supplier with that tax ID.' } }],
+      '/api/expense/suppliers/update': [409, { error: {
+        code: 'expense.supplier_exists', message: 'There is already a supplier with that tax ID.',
+        fields: { tax_id: 'There is already a supplier with that tax ID.' },
+      } }],
     });
     await s.wrapper.getComponent(FormModal).vm.$emit('submit');
     await flush();
     const tax = s.wrapper.get('[data-testid="expense-supplier-tax-id"]');
     expect((tax.element as HTMLElement & { errorText?: string }).errorText).toBe('There is already a supplier with that tax ID.');
     expect(s.wrapper.getComponent(FormModal).props('open')).toBe(true);
-    expect(s.wrapper.getComponent(FormModal).props('error')).toEqual({
+    expect(s.wrapper.getComponent(FormModal).props('error')).toMatchObject({
       message: 'There is already a supplier with that tax ID.',
       code: 'expense.supplier_exists',
       status: 409,
