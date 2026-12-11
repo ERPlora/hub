@@ -237,6 +237,23 @@ def test_by_default_the_price_is_per_one_unit_of_the_product():
     assert (created.price_quantity, created.pricing_unit) == (Decimal("1"), "kg")
 
 
+def test_a_product_sold_by_the_kilo_keeps_its_approximate_weight_per_box():
+    loin = create("Pork loin", unit="kg", box_weight="5")
+    assert (loin.unit, loin.box_weight) == ("kg", Decimal("5.000"))
+    assert create("Water").box_weight is None
+
+
+def test_the_weight_per_box_changes_alone_and_zero_removes_it():
+    loin = create("Pork loin", unit="kg", box_weight="5")
+    clear_outbox()
+
+    assert update(loin.id, box_weight="6.5").box_weight == Decimal("6.500")
+    assert [name for name, _payload in outbox()] == [events.PRODUCT_UPDATED]
+    assert update(loin.id, name="Loin").box_weight == Decimal("6.500")
+    assert update(loin.id, box_weight="0").box_weight is None
+    assert Product.objects.get().box_weight is None
+
+
 def test_the_price_cannot_refer_to_a_unit_of_another_kind():
     error = refused(InvalidPayload, lambda: create(unit="kg", pricing_unit="l"))
     assert list(error.fields) == ["pricing_unit"]

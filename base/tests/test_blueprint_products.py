@@ -35,6 +35,8 @@ STAFF_MEAL = {**BURGER, "name": "Comida del personal", "sku": "STAFF-01", "show_
 DELIVERY = {**BURGER, "name": "Reparto", "sku": "REP-01", "price": 300, "product_type": "service"}
 #: Sold by weight: 2,50 € per 100 g, and 40,00 € per kilo of a product kept in grams.
 HAM = {**BURGER, "name": "Jamón", "sku": "JAM-01", "price": 250, "unit": "g", "price_quantity": 100, "pricing_unit": "g"}
+#: Sold by the kilo in boxes of about five and a half kilos.
+LOIN = {**BURGER, "name": "Lomo de cerdo", "sku": "LOM-01", "price": 810, "unit": "kg", "box_weight": "5.5"}
 SAFFRON = {**BURGER, "name": "Azafrán", "sku": "AZA-01", "price": 4000, "unit": "g", "pricing_unit": "kg"}
 #: A product's row as a file made before products had allergens, or could be hidden from the website, writes it.
 OLD_ROW = {
@@ -114,6 +116,7 @@ def test_every_datum_of_a_product_comes_back_as_it_was(ctx):
     marked = {
         "ean13": "8412345678905", "description": "De bellota", "allergens": ["milk"], "cost": 130, "initial_stock": 5000,
         "low_stock_threshold": 500, "track_stock": True, "is_active": False, "show_on_website": False,
+        "box_weight": "5",
     }  # fmt: skip
     call(ctx, "inventory.product.create", **{**HAM, **marked, "pricing_unit": "kg", "price_quantity": "0.1"})
     call(ctx, "inventory.product.create", **DELIVERY)
@@ -143,6 +146,23 @@ def test_a_backup_and_a_template_say_which_products_are_services_and_what_their_
             "JAM-01": {"price_quantity": "100"},
             "AZA-01": {"pricing_unit": "kg"},
         }, purpose
+
+
+def test_a_backup_and_a_template_carry_the_weight_per_box_of_a_product_sold_by_the_kilo(ctx):
+    call(ctx, "inventory.product.create", **LOIN)
+    call(ctx, "inventory.product.create", **BURGER)
+    for purpose in ("backup", "template"):
+        rows = {row["sku"]: row for row in exported_products(ctx, purpose)}
+        assert {sku: row.get("box_weight") for sku, row in rows.items()} == {"LOM-01": "5.5", "HAM-01": None}, purpose
+
+
+def test_the_weight_per_box_comes_back_in_another_business(ctx, hub_b):
+    call(ctx, "inventory.product.create", **LOIN)
+    exported = exported_products(ctx, "template")
+
+    with use_hub(hub_b):
+        assert products_report(load(owner_of_b(), exported, "template"))["status"] == "applied"
+        assert Product.objects.get().box_weight == Decimal("5.5")
 
 
 def test_services_and_prices_by_another_quantity_come_back_so_in_another_business(ctx, hub_b):
@@ -418,6 +438,9 @@ def test_a_mark_inventory_refuses_is_told_and_the_rest_loads(ctx, monkeypatch):
         ({"track_stock": False}, {"track_stock": False}),
         ({"is_active": False}, {"is_active": False}),
         ({"show_on_website": False}, {"show_on_website": False}),
+        ({"box_weight": "5.5"}, {"box_weight": "5.5"}),
+        ({"box_weight": ""}, {}),
+        ({"box_weight": None}, {}),
     ],
 )
 def test_the_marks_of_a_row_are_the_ones_that_change_a_product_just_created(row, marks):

@@ -2,7 +2,8 @@
 // The product form (WORKBOOK «Productos», INVENTORY-F01/F02/F05/F08/F20/F26), the old table's side
 // panel as a dialog (FormModal; UI-REQUESTS.md asks for DataTable's side panel). New: Name, SKU (left empty, numbered),
 // Price, «Cost (<currency>)», «Initial stock», «Low stock threshold» (empty = 10), EAN-13, Description, «Allergens», «Type»,
-// «Track stock for this item» (physical only; follows the hub until touched), «Unit of measure»,
+// «Track stock for this item» (physical only; follows the hub until touched), «Unit of measure» (with, for a
+// unit of weight, «Approximate weight per box (kg)»),
 // «Tax category» (required, none chosen in advance), «Categories» (when there are any; both search
 // the server, TaxCategorySelect and ProductCategoriesField) and «Show on website» (INVENTORY-F36), saved in one go. While
 // a name or a tax category is missing, «Save» is off and says which. «Save» also waits in grey until the business
@@ -32,6 +33,7 @@ import type { Unit } from '../composables/useUnits';
 import { type Money, useBusinessMoney } from '../lib/format';
 import { readQuantity } from '../lib/quantity';
 import ProductCategoriesField from './ProductCategoriesField.vue';
+import ProductUnitFields from './ProductUnitFields.vue';
 import QuantityInput from './QuantityInput.vue';
 import TaxCategorySelect from './TaxCategorySelect.vue';
 
@@ -51,6 +53,7 @@ interface Fields {
   /** The item's own decision; `null` follows the hub. */
   track: boolean | null;
   unit: UnitCode;
+  boxWeight: string;
   tax: string;
   categories: string[];
   allergens: AllergenCode[];
@@ -102,6 +105,7 @@ const NEW_PRODUCT: Readonly<Fields> = {
   type: 'physical',
   track: null,
   unit: 'ud',
+  boxWeight: '',
   tax: '',
   categories: [],
   allergens: [],
@@ -122,6 +126,7 @@ function fieldsOf(product: Product | null): Fields {
     type: product.product_type,
     track: product.track_stock,
     unit: product.unit,
+    boxWeight: product.box_weight ? quantityText(product.box_weight) : '',
     tax: product.tax_category_key ?? '',
     categories: [...product.category_ids],
     allergens: [...product.allergens],
@@ -180,10 +185,6 @@ const needs = computed(() => {
 });
 const tracksNow = computed(() => form.value.track ?? (props.product ? props.product.tracks_stock : props.hubTracksStock));
 const step = computed(() => props.units.find((unit) => unit.code === form.value.unit)?.increment);
-/** Each unit by the name the API gives it, which already carries its code («Unit (ud)»). */
-const unitOptions = computed(() =>
-  props.units.length ? props.units.map((unit) => ({ code: unit.code, label: unit.name })) : [{ code: form.value.unit, label: form.value.unit }],
-);
 
 /** Something typed or chosen, the photo included, that is not saved: every way out (Cancel, ×, Escape, a tap outside,
  *  Android's Back) asks before it throws that away (hub#1015, hub#1023); as it opened, they close it. Read against what
@@ -209,21 +210,32 @@ function read(money: Money) {
   const cost = parseMoney(form.value.cost, { money });
   const initial = readQuantity(form.value.initialStock);
   const threshold = readQuantity(form.value.threshold);
-  if (!price.ok || !cost.ok || !initial.ok || !threshold.ok) return null;
-  return { price: price.cents ?? 0, cost: cost.cents ?? 0, initial: initial.value ?? '0', threshold: threshold.value ?? DEFAULT_THRESHOLD };
+  const box = readQuantity(form.value.boxWeight);
+  if (!price.ok || !cost.ok || !initial.ok || !threshold.ok || !box.ok) return null;
+  return { price: price.cents ?? 0, cost: cost.cents ?? 0, initial: initial.value ?? '0', threshold: threshold.value ?? DEFAULT_THRESHOLD, box: box.value ?? null };
+}
+
+type Read = NonNullable<ReturnType<typeof read>>;
+
+/** The figures of an edit of `product` that changed: they are compared as the API reads them. */
+function figuresChanged(product: Product, values: Read): Partial<InputOf<'inventory.product.update'>> {
+  const now = form.value;
+  return {
+    ...(values.price !== product.price ? { price: values.price } : {}),
+    ...(values.cost !== product.cost ? { cost: values.cost } : {}),
+    ...(values.threshold !== quantityText(product.low_stock_threshold) ? { low_stock_threshold: values.threshold } : {}),
+    ...(now.boxWeight !== original.value.boxWeight ? { box_weight: values.box ?? '0' } : {}),
+  };
 }
 
 /** What an edit of `product` sends: only what changed. */
-function patchOf(product: Product, values: NonNullable<ReturnType<typeof read>>): InputOf<'inventory.product.update'> {
+function patchOf(product: Product, values: Read): InputOf<'inventory.product.update'> {
   const now = form.value;
   const was = original.value;
-  const wasRead = { price: product.price, cost: product.cost, threshold: quantityText(product.low_stock_threshold) };
   return {
     id: product.id,
     ...(now.name.trim() !== was.name ? { name: now.name.trim() } : {}),
-    ...(values.price !== wasRead.price ? { price: values.price } : {}),
-    ...(values.cost !== wasRead.cost ? { cost: values.cost } : {}),
-    ...(values.threshold !== wasRead.threshold ? { low_stock_threshold: values.threshold } : {}),
+    ...figuresChanged(product, values),
     ...(now.ean13.trim() !== was.ean13 ? { ean13: now.ean13.trim() } : {}),
     ...(now.description !== was.description ? { description: now.description } : {}),
     ...(now.tax !== was.tax ? { tax_category_key: now.tax } : {}),
@@ -266,6 +278,7 @@ async function save(): Promise<void> {
         description: now.description,
         product_type: now.type,
         unit: now.unit,
+        box_weight: values.box,
         track_stock: now.type === 'service' ? null : now.track,
         category_ids: now.categories,
         allergens: now.allergens,
@@ -465,27 +478,13 @@ function retryPhoto(): void {
             {{ form.track === null ? $t('inventory.form.trackInherit') : $t('inventory.form.trackOff') }}
           </ion-note>
         </div>
-        <ion-select
-          data-testid="inventory-product-unit"
-          :model-value="form.unit"
-          :label="$t('inventory.form.unit')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          interface="popover"
-          name="unit"
-          :error-text="fieldErrors.unit"
-          :class="invalid(fieldErrors.unit)"
-          @update:model-value="set('unit', (text($event) || 'ud') as UnitCode)"
-        >
-          <ion-select-option
-            v-for="option in unitOptions"
-            :key="option.code"
-            :value="option.code"
-          >
-            {{ option.label }}
-          </ion-select-option>
-        </ion-select>
+        <ProductUnitFields
+          v-model:unit="form.unit"
+          v-model:box-weight="form.boxWeight"
+          :units="units"
+          :field-errors="fieldErrors"
+          :show-error="tried"
+        />
         <TaxCategorySelect
           testid="inventory-product-tax"
           :model-value="form.tax"
