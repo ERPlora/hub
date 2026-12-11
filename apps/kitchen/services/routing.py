@@ -95,7 +95,7 @@ def _route_event(ctx: OperationContext, station: Station, product, category) -> 
         "description": "Send a product or a category of the catalogue to a station («drinks go to the bar»), "
         "replacing where it went before. Only the rounds sent from now on follow it.",
         "risk": "normal",
-        "check": ("kitchen.station.get", "kitchen.product.find", "kitchen.category.find"),
+        "check": ("kitchen.station.get", "kitchen.routing.product", "kitchen.routing.category"),
     },
 )
 def set_route(ctx: OperationContext, data: RoutingSetIn) -> dict:
@@ -148,7 +148,7 @@ def set_route(ctx: OperationContext, data: RoutingSetIn) -> dict:
         "description": "Take away where a product or a category goes: from now on it goes by its category, or to no "
         "station.",
         "risk": "normal",
-        "check": ("kitchen.product.find", "kitchen.category.find"),
+        "check": ("kitchen.routing.product", "kitchen.routing.category"),
     },
 )
 def clear_route(ctx: OperationContext, data: RoutingClearIn) -> dict:

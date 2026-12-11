@@ -126,9 +126,10 @@ INTERNAL_READS = {
     "kitchen.station.scope",
     "kitchen.item.get",
     "kitchen.station.printers",
-    "kitchen.product.find",
-    "kitchen.category.find",
-    "kitchen.product.find_all",
+    "kitchen.routing.product",
+    "kitchen.routing.category",
+    "kitchen.item.product",
+    "kitchen.ticket.products",
 }
 #: The internal reads a screen calls.
 SCREEN_READS = {"kitchen.station.printers"}
@@ -155,9 +156,9 @@ CHECKED = {
         ),
         "kitchen.ticket.get",
     ),
-    "kitchen.routing.set": ("kitchen.station.get", "kitchen.product.find", "kitchen.category.find"),
-    "kitchen.routing.clear": ("kitchen.product.find", "kitchen.category.find"),
-    "kitchen.ticket.create": "kitchen.product.find_all",
+    "kitchen.routing.set": ("kitchen.station.get", "kitchen.routing.product", "kitchen.routing.category"),
+    "kitchen.routing.clear": ("kitchen.routing.product", "kitchen.routing.category"),
+    "kitchen.ticket.create": "kitchen.ticket.products",
     "kitchen.station.delete": "kitchen.station.get",
     "kitchen.station.create": "kitchen.station.printers",
     "kitchen.station.update": ("kitchen.station.get", "kitchen.station.printers"),
@@ -180,7 +181,7 @@ def test_every_operation_is_a_tool_of_the_assistant():
     from live.operations import AI, INTERNAL, MIN_ASKS, registry
 
     operations = [op for name, op in registry.items() if name.startswith("kitchen.")]
-    assert len(operations) == 37
+    assert len(operations) == 38
     assert {op.name for op in operations if op.ai is INTERNAL} == INTERNAL_READS
     for op in operations:
         if op.name in INTERNAL_READS:

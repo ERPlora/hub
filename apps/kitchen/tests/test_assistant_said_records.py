@@ -8,8 +8,10 @@ KITCHEN-F14, KITCHEN-F21 to KITCHEN-F24, BASE-F97).
 
 hub#3364: the same for the product or the category of Inventory a route sends to a station or takes away, and for the
 product of each dish of a ticket made by hand: «send the coffee to the bar» names «Café con leche», as the route will
-find it (``kitchen.product.find``, ``kitchen.category.find``; the dishes, all of them, ``kitchen.product.find_all``).
+find it (``kitchen.routing.product``, ``kitchen.routing.category``, ``kitchen.item.product``; the dishes, all of them,
+``kitchen.ticket.products``), each read asking for the permission of its write.
 """
+import dataclasses
 import json
 
 import pytest
@@ -273,7 +275,7 @@ def on_a_target(write: str, datum: str, said: str) -> dict:
 
 def test_every_write_that_takes_a_product_or_a_category_by_words_checks_them():
     assert {write: CHECKED[write][-2:] for write in ON_A_TARGET} == dict.fromkeys(
-        ON_A_TARGET, ("kitchen.product.find", "kitchen.category.find")
+        ON_A_TARGET, ("kitchen.routing.product", "kitchen.routing.category")
     )
 
 
@@ -404,6 +406,19 @@ def test_the_yes_makes_the_ticket_with_the_dish_its_card_showed(catalogue):
     assert [row["outcome"] for row in done["executed"]] == ["ok"]
     ticket = Ticket.objects.get(label="Personal")
     assert list(ticket.items.values_list("product_id", "name")) == [(catalogue["product"].id, "Café con leche")]
+
+
+def test_whoever_may_route_or_make_tickets_by_hand_without_seeing_the_kitchen_has_the_card(catalogue):
+    """A role of the business's own with every permission of the kitchen but seeing it: taking a route away and a ticket
+    by hand still name the product found, since each read asks what its write asks."""
+    ctx = ctx_for(language="es")
+    blind = dataclasses.replace(ctx, permissions=frozenset(ctx.permissions - {"kitchen.view_ticket"}))
+    cleared = turn_as(blind, call("kitchen.routing.clear", {"product": "leche"}))
+    assert [(field["name"], field["value"]) for field in cleared["confirm"]["fields"]] == [("product", "Café con leche")]
+    made = turn_as(blind, call("kitchen.ticket.create", {"items": [{"product": "leche"}]}))
+    assert dict((field["name"], field["value"]) for field in made["confirm"]["fields"])["items"] == [
+        {"product": "Café con leche"}
+    ]
 
 
 # ── Who may ask ───────────────────────────────────────────────────────────────────────────────────────────────────────

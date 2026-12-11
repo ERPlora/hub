@@ -43,7 +43,7 @@ from base.queries.people import actor_name
         "where it goes, notes and its dishes (products of the catalogue by name, or free text), each to its station.",
         "risk": "normal",
         "summary": card_order.said_first("label", "items"),
-        "check": "kitchen.product.find_all",
+        "check": "kitchen.ticket.products",
     },
 )
 def create_ticket(ctx: OperationContext, data: TicketCreateIn) -> dict:

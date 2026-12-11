@@ -911,9 +911,10 @@ Implicados: SALE-F20, SALE-F40, SALE-F41, INVENTORY-F35, KITCHEN-F05, KITCHEN-F0
 | Una estación por su id o su nombre: lo que lee la tarjeta del asistente para nombrarla (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F02, F03, F04 | `kitchen.station.get` |
 | La estación de los platos dicha en un solo texto (su id, su nombre o «none»): lo que lee la tarjeta del asistente al marcar o recuperar platos, «Sin estación» para los que no tienen (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F11, F12 | `kitchen.station.scope` |
 | Un plato de una comanda por su id, guardada o recién enviada: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F11, F12 | `kitchen.item.get` |
-| El producto de un enrutado o de un plato por su id, su nombre o su SKU, como lo busca la acción: lo que lee la tarjeta del asistente y con lo que la acción lo comprueba antes (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F04, F23 | `kitchen.product.find` |
-| La categoría de un enrutado por su id o su nombre, como la busca la acción: lo que lee la tarjeta del asistente y con lo que la acción la comprueba antes (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F04 | `kitchen.category.find` |
-| Los productos de todos los platos de una comanda a mano, como los busca la acción: con lo que la acción los comprueba antes de su tarjeta (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F23 | `kitchen.product.find_all` |
+| El producto de un enrutado por su id, su nombre o su SKU, como lo busca la acción: lo que lee la tarjeta del asistente y con lo que la acción lo comprueba antes (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar estaciones | F04 | `kitchen.routing.product` |
+| La categoría de un enrutado por su id o su nombre, como la busca la acción: lo que lee la tarjeta del asistente y con lo que la acción la comprueba antes (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar estaciones | F04 | `kitchen.routing.category` |
+| El producto de un plato de una comanda a mano por su id, su nombre o su SKU, como lo busca la acción: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | enviar | F23 | `kitchen.item.product` |
+| Los productos de todos los platos de una comanda a mano, como los busca la acción: con lo que la acción los comprueba antes de su tarjeta (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | enviar | F23 | `kitchen.ticket.products` |
 | El enrutado de productos y categorías | ver comandas | F04 | `kitchen.routing.list` |
 | Los ajustes (los de fábrica si nunca se guardaron) | ver comandas | F26 | `kitchen.settings.get` |
 | El historial | ver el historial | F25 | `kitchen.log.list` |
@@ -1157,14 +1158,17 @@ que no tiene ningún papel: solo el sistema (`*`).
   escritura, un nombre que encaja con varias o con ninguna vuelve al modelo (`kitchen.ticket_ambiguous`,
   `kitchen.station_not_found`…) y la huella de la tarjeta lleva el id encontrado, así que el «sí» vale solo para ella
   (hub#3355, `tests/test_assistant_said_records.py`). El producto y la categoría de `routing.set` y `routing.clear` y
-  el producto de cada plato de `ticket.create` dichos por su nombre se leen igual, con `kitchen.product.find` y
-  `kitchen.category.find` (`A_PRODUCT_SAID`, `A_CATEGORY_SAID`; junto a su id no se leen ni se enseñan), y esas
-  escrituras los comprueban antes de la tarjeta con las mismas lecturas (los platos, todos a la vez, con
-  `kitchen.product.find_all`), que buscan con `find_product` y `find_category` de `queries/catalog.py`, los mismos que
-  la escritura: un nombre que vale para varios o para ninguno vuelve al modelo (`kitchen.product_ambiguous`,
-  `kitchen.category_not_found`…), sin tarjeta (hub#3364, `tests/test_said.py` y
-  `tests/test_assistant_said_records.py`). Las tres piden ver comandas: ninguna escritura de Cocina espera una
-  aprobación, así que su tarjeta solo la ve quien puede hacerla.
+  el producto de cada plato de `ticket.create` dichos por su nombre se leen igual, con `kitchen.routing.product`,
+  `kitchen.routing.category` y `kitchen.item.product` (`A_ROUTE_PRODUCT_SAID`, `A_ROUTE_CATEGORY_SAID`,
+  `A_DISH_PRODUCT_SAID`; junto a su id no se leen ni se enseñan), y esas escrituras los comprueban antes de la tarjeta
+  con las mismas lecturas (los platos, todos a la vez, con `kitchen.ticket.products`), que buscan con `find_product` y
+  `find_category` de `queries/catalog.py`, los mismos que la escritura: un nombre que vale para varios o para ninguno
+  vuelve al modelo (`kitchen.product_ambiguous`, `kitchen.category_not_found`…), sin tarjeta (hub#3364,
+  `tests/test_said.py` y `tests/test_assistant_said_records.py`). Cada una pide el permiso de la escritura que la usa
+  (gestionar estaciones, enviar), no el de ver comandas: un rol propio que puede enrutar o crear comandas sin
+  verlas tiene su tarjeta. Ninguna escritura de Cocina espera una aprobación, así que esa tarjeta solo la ve quien
+  puede hacerla. `kitchen.station.get` y `kitchen.ticket.get`, con las que se comprueban la estación y la comanda, aún
+  piden ver comandas.
 - **Zona horaria**: la del hub (`base.business.business_zone`): día del número y horas del Historial.
 - **Millares**: los importes agrupan los millares también con cuatro cifras («1.234,56 €»; `formatMoney` de
   `@erplora/ui/components`, con `useGrouping: 'always'`, porque el CLDR del español espera a cinco: hub#655).

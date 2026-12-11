@@ -8,9 +8,9 @@ from pydantic import model_validator
 
 from apps.kitchen.schemas.fields import (
     A_CATEGORY,
-    A_CATEGORY_SAID,
     A_PRODUCT,
-    A_PRODUCT_SAID,
+    A_ROUTE_CATEGORY_SAID,
+    A_ROUTE_PRODUCT_SAID,
     A_STATION,
     A_STATION_SAID,
     SAY_PRODUCT_OR_CATEGORY,
@@ -49,11 +49,11 @@ RoutingPage = Page[RouteOut]
 class _Target(In):
     product_id: UUID | None = Field(None, description="A product of Inventory.", json_schema_extra=A_PRODUCT)
     product: Said | None = Field(
-        None, description="A product of Inventory by its name.", json_schema_extra=A_PRODUCT_SAID
+        None, description="A product of Inventory by its name.", json_schema_extra=A_ROUTE_PRODUCT_SAID
     )
     category_id: UUID | None = Field(None, description="A category of Inventory.", json_schema_extra=A_CATEGORY)
     category: Said | None = Field(
-        None, description="A category of Inventory by its name.", json_schema_extra=A_CATEGORY_SAID
+        None, description="A category of Inventory by its name.", json_schema_extra=A_ROUTE_CATEGORY_SAID
     )
 
     @model_validator(mode="after")

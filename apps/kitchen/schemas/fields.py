@@ -46,11 +46,12 @@ A_STATION_SAID = names("kitchen.station.get", by="station")
 A_SCOPE_SAID = names("kitchen.station.scope", by="station")
 A_PRODUCT = names("inventory.product.get")
 A_CATEGORY = names("inventory.category.get")
-# Said by words, a product of a route or of a dish and a category of a route are read as the write will find them, so
-# the card names the one found («Café con leche» when «leche» was said); beside their id they are neither read nor shown.
-# The product is the name of its id (``name_of``): a dish's line beside that id is said by it alone.
-A_PRODUCT_SAID = {"name_of": "product_id", **names("kitchen.product.find", by="product", unless=("product_id",))}
-A_CATEGORY_SAID = names("kitchen.category.find", by="category", unless=("category_id",))
+# Said by words, the product or the category of a route and the product of a dish are read as the write will find
+# them, so the card names the one found («Café con leche» when «leche» was said); beside their id they are neither read
+# nor shown. A dish's product is the name of its id (``name_of``): its line beside that id is said by the id alone.
+A_ROUTE_PRODUCT_SAID = names("kitchen.routing.product", by="product", unless=("product_id",))
+A_ROUTE_CATEGORY_SAID = names("kitchen.routing.category", by="category", unless=("category_id",))
+A_DISH_PRODUCT_SAID = {"name_of": "product_id", **names("kitchen.item.product", by="product", unless=("product_id",))}
 A_CHECK = names("sale.record.get", by="order_id")
 A_CHECK_LINE = names("sale.record.get", by="line_id")
 #: The type of a round is the ticket's: the card says it by its label («Para llevar»), never by its code.
