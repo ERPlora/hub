@@ -73,6 +73,7 @@ def _set_status(ctx: OperationContext, task: Task, status: str) -> None:
         "description": "Create a task for the team («clean the store room tomorrow, assign it to Ana»), "
         "optionally inside a project or as a subtask of another task. It is born to do, numbered TSK-…",
         "risk": "normal",
+        "check": ("task.task.assignee", "task.task.project", "task.task.parent"),
         "asks": {
             "en": (
                 "create a task to clean the store room tomorrow",
@@ -130,7 +131,7 @@ def create_task(ctx: OperationContext, data: TaskIn) -> dict:
         "description": "Change a task's title, description, priority, due date, project or tags; only the "
         "fields sent change (null clears the due date or the project).",
         "risk": "normal",
-        "check": "task.task.detail",
+        "check": ("task.task.detail", "task.task.new_project"),
         "asks": {
             "en": (
                 "move the due date of the task order ice to Friday",
@@ -249,7 +250,7 @@ def complete_task(ctx: OperationContext, data: TaskRefIn) -> dict:
         "description": "Assign a task to a person of the team (by id or name, or to the caller with "
         "to_me), or unassign it when no person is given.",
         "risk": "normal",
-        "check": "task.task.detail",
+        "check": ("task.task.detail", "task.task.member"),
         "asks": {
             "en": (
                 "assign the task restock the napkins to Ana",

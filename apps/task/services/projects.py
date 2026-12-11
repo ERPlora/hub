@@ -36,6 +36,7 @@ def _project_exists() -> Conflict:
         "description": "Create a project to group related tasks, with a unique code, a name and an "
         "optional colour and owner.",
         "risk": "normal",
+        "check": "task.project.owner",
         "asks": {
             "en": (
                 "create a project called Refit with the code REF",
@@ -73,7 +74,7 @@ def create_project(ctx: OperationContext, data: ProjectIn) -> dict:
         "description": "Change a project's name, colour or owner, or take it out of use (is_active false) "
         "and back; only the fields sent change. The code never changes.",
         "risk": "normal",
-        "check": "task.project.detail",
+        "check": ("task.project.detail", "task.project.new_owner"),
         "asks": {
             "en": (
                 "rename the Opening project to Summer opening",

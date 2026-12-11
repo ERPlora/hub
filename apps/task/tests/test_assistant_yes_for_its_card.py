@@ -6,7 +6,9 @@ found by its number or its title alone (``resolve_task``) and a project by its c
 (``names(…, by="task")``, ``names(…, by="project")``), and checks it before any card (``check``). The card says the task
 or the project it found («Llamar al proveedor» when the person said «llamar»), a name two fit or none has draws no
 card, and a yes after another one fits the name better runs nothing and shows the new card, as Demo (hub#1206), Menus
-(hub#1217) and Modifiers (hub#1218) do (TASK-F05 to TASK-F08, TASK-F11, TASK-F13, TASK-F14, BASE-F97).
+(hub#1217) and Modifiers (hub#1218) do (TASK-F05 to TASK-F08, TASK-F10, TASK-F11, TASK-F13, TASK-F14, BASE-F97). The
+other records a write takes by the words said, a person of the team too, are checked the same way
+(``tests/test_assistant_said_records.py``).
 """
 
 import dataclasses
@@ -18,12 +20,9 @@ from apps.task.models import Comment, Project, Task
 from apps.task.tests.conftest import HUB_DB, ctx_for, make_member, make_project, make_task
 from apps.task.tests.test_integration_assistant import SCREENS, SCREENS_EN, task_writes
 from base import assistant
-from base.schemas.assistant import names
 from base.tests.test_assistant_yes_for_its_card import (
     no_card_but_the_model_hears,
-    read_as,
     turn_as,
-    unless_of,
     yes_to_its_card,
 )
 from base.tests.test_services_assistant import call
@@ -40,11 +39,21 @@ CHECKS = {
     **dict.fromkeys(ON_A_TASK, "task.task.detail"),
     **dict.fromkeys(ON_A_PROJECT, "task.project.detail"),
 }
-#: Each write that takes a task or a project by its name with no read whose input fits theirs to check it with
-#: (``base.E012``: the task's and the project's reads take an ``id`` that is the write's own record or none): their
-#: card reads them by that name all the same, so the yes holds to what it found, and says them as said when two fit
-#: (hub#1245). The data: a task commented on, a new task's project and parent task, and the project a task is moved to.
-UNCHECKED = {
+#: What each write checks before its card: its own task or project said by its name and then, in the order the write
+#: finds them, the other records it takes by the words said (``queries/said.py``): the task commented on, a new task's
+#: assignee, project and parent task, the project a task moves to, whom it is assigned to and a project's owner.
+DECLARED_CHECKS = {
+    **CHECKS,
+    "task.comment.add": "task.comment.task",
+    "task.task.create": ("task.task.assignee", "task.task.project", "task.task.parent"),
+    "task.task.update": ("task.task.detail", "task.task.new_project"),
+    "task.task.assign": ("task.task.detail", "task.task.member"),
+    "task.project.create": "task.project.owner",
+    "task.project.update": ("task.project.detail", "task.project.new_owner"),
+}
+#: Each write that takes a task or a project by its name beside the record it acts on, each checked with its own read
+#: (``queries/said.py``): a task commented on, a new task's project and parent task, and the project a task moves to.
+BESIDE = {
     "task.comment.add": ("task",),
     "task.task.create": ("parent", "project"),
     "task.task.update": ("project",),
@@ -198,51 +207,29 @@ def test_a_name_none_has_draws_no_card(write):
 
 
 def test_every_write_of_tasks_that_takes_a_task_or_a_project_by_its_name_is_here():
-    """No assistant write that takes a task or a project by its name escapes these cases: it checks it, or it is one of
-    those that cannot (hub#1245)."""
+    """No assistant write that takes a task or a project by its name escapes these cases: it checks it as its own
+    record, or beside it."""
     taking: dict[str, set[str]] = {}
     for op in task_writes():
         for datum in ("task", "project", "parent"):
             if datum in op.input.model_fields:
                 taking.setdefault(op.name, set()).add(datum)
     expected = {write: {"task"} for write in ON_A_TASK} | {write: {"project"} for write in ON_A_PROJECT}
-    for write, data in UNCHECKED.items():
+    for write, data in BESIDE.items():
         expected.setdefault(write, set()).update(data)
     assert taking == expected
     assert set(by_its_name("x")) == set(CHECKS)
 
 
-def test_only_the_writes_that_take_their_record_by_its_name_check_it():
+def test_only_the_writes_that_take_a_record_by_its_name_check_it():
     """Ratchet: a check is a read before the card, which a write that takes no record by its name does not need (and
-    whose refusal would hide its card): exactly these, each with the read of its own record."""
+    whose refusal would hide its card): exactly these, each with the reads of what it takes by words."""
     declared = {op.name: assistant.cards.check_of(op) for op in registry.values() if op.app_label == "task"}
-    assert {name: read for name, read in declared.items() if read is not None} == CHECKS
+    assert {name: read for name, read in declared.items() if read is not None} == DECLARED_CHECKS
 
 
-def test_every_write_that_takes_a_task_or_a_project_by_its_name_reads_it_and_says_it_as_said_when_it_cannot():
-    """With or without a check before it, a task or a project said by its name is read on its card, and stays on it as
-    said when it cannot be read (two fit): never off it (``names(…, as_said=True)``, hub#1245)."""
-    marks = {
-        "task": names("task.task.detail", by="task", name=("title",), as_said=True),
-        "project": names("task.project.detail", by="project", as_said=True),
-        # The parent task is a task: the task's read takes it as its ``task``.
-        "parent": names("task.task.detail", by="task", name=("title",), as_said=True),
-    }
-    reading = {
-        (op.name, datum)
-        for op in task_writes()
-        for datum, mark in marks.items()
-        if datum in op.input.model_fields and read_as(op.input.model_fields[datum].json_schema_extra) == mark
-    }
-    assert reading == (
-        {(write, "task") for write in ON_A_TASK}
-        | {(write, "project") for write in ON_A_PROJECT}
-        | {(write, datum) for write, data in UNCHECKED.items() for datum in data}
-    )
-
-
-def unchecked(write: str, datum: str, said_as: str) -> dict:
-    """The data of a write of ``UNCHECKED`` with its ``datum`` said as ``said_as``."""
+def beside(write: str, datum: str, said_as: str) -> dict:
+    """The data of a write of ``BESIDE`` with its ``datum`` said as ``said_as``."""
     if write == "task.comment.add":
         return {"task": said_as, "text": "Hecho"}
     if write == "task.task.create":
@@ -250,37 +237,14 @@ def unchecked(write: str, datum: str, said_as: str) -> dict:
     return {"id": str(Task.objects.get(title="Llamar al proveedor").id), "project": said_as}
 
 
-UNCHECKED_CASES = sorted((write, datum) for write, data in UNCHECKED.items() for datum in data)
+BESIDE_CASES = sorted((write, datum) for write, data in BESIDE.items() for datum in data)
 
 
-@pytest.mark.parametrize(("write", "datum"), UNCHECKED_CASES)
-def test_a_name_two_fit_stays_on_the_card_of_a_write_that_cannot_check_it(write, datum):
-    """A comment, a new task or a task moved to a project: «llamar» fits two tasks (or «apertura» two projects) and the
-    card still says it as said."""
-    make_task("Llamar al proveedor")
-    make_task("Llamar al gestor")
-    make_project("p-open", "Apertura del local")
-    make_project("p-terrace", "Apertura de la terraza")
-    word = "apertura" if datum == "project" else "llamar"
-    assert fields_of(write, unchecked(write, datum, word))[datum]["value"] == word
+# ── A task or a project a write takes by its name beside the record it acts on ──────────────────────────────────────
 
 
-# ── A task or a project said by its name with no read to check it with (hub#1245) ───────────────────────────────────
-# Commenting on a task, creating a task in a project or under a parent task, or moving a task to a project, said by
-# its name, has no read whose input fits to check it with: its card reads it by that name all the same, so what it
-# found goes in its fingerprint and the yes holds to it.
-
-
-@pytest.mark.parametrize(("write", "datum"), UNCHECKED_CASES)
-def test_a_write_that_cannot_check_it_says_the_task_or_the_project_it_finds(write, datum):
-    make_task("Llamar al proveedor")
-    make_project("p-open", "Apertura del local")
-    word, found = ("apertura", "Apertura del local") if datum == "project" else ("llamar", "Llamar al proveedor")
-    assert fields_of(write, unchecked(write, datum, word))[datum]["value"] == found
-
-
-@pytest.mark.parametrize(("write", "datum"), UNCHECKED_CASES)
-def test_the_yes_to_a_write_that_cannot_check_it_touches_only_what_its_card_showed(write, datum):
+@pytest.mark.parametrize(("write", "datum"), BESIDE_CASES)
+def test_the_yes_to_a_task_or_a_project_said_beside_touches_only_what_its_card_showed(write, datum):
     """«llamar» (or «apertura») shows the one that fits; somebody creates «Llamar» (or «Apertura») before the yes:
     nothing is commented, created or moved."""
     make_task("Llamar al proveedor")
@@ -295,7 +259,7 @@ def test_the_yes_to_a_write_that_cannot_check_it_touches_only_what_its_card_show
         before["state"] = state()
 
     word = "apertura" if datum == "project" else "llamar"
-    done = yes_to_its_card(as_admin(), write, unchecked(write, datum, word), meanwhile=meanwhile)
+    done = yes_to_its_card(as_admin(), write, beside(write, datum, word), meanwhile=meanwhile)
 
     assert done["executed"] == []
     assert state() == before["state"]
@@ -303,30 +267,8 @@ def test_the_yes_to_a_write_that_cannot_check_it_touches_only_what_its_card_show
 
 # ── A record that comes by its id with the name of another one beside it (hub#1250) ──────────────────────────────────
 # The write takes the task or the project by its id and never looks at the name beside it: the card neither reads nor
-# shows it (``unless``), never «Tarea: Pedir hielo» beside «Tarea: Llamar al proveedor». Moving a task to a project is
-# the other way round: the project said by its name wins over ``project_id``, so the card leaves the id unread.
-
-#: Beside which data each write of Tasks takes its record by them and not by the datum.
-UNLESS = {
-    **{(name, "task"): {"id"} for name in ON_A_TASK},
-    **{(name, "project"): {"id"} for name in ON_A_PROJECT},
-    ("task.comment.add", "task"): {"task_id"},
-    ("task.task.create", "parent"): {"parent_id"},
-    ("task.task.create", "project"): {"project_id"},
-    ("task.task.update", "project"): set(),
-    ("task.task.update", "project_id"): {"project"},
-}
-
-
-def test_a_datum_is_left_unread_beside_each_datum_its_write_takes_its_record_by_instead():
-    marked = {
-        (op.name, datum): unless_of(op.input.model_fields[datum].json_schema_extra)
-        for op in task_writes()
-        for datum in ("task", "project", "parent", "project_id")
-        if datum in op.input.model_fields and (op.input.model_fields[datum].json_schema_extra or {}).get("refers")
-        and (datum != "project_id" or op.name == "task.task.update")
-    }
-    assert marked == UNLESS
+# shows it (``unless``, ``tests/test_marks.py``). Moving a task to a project is the other way round: the project said
+# by its name wins over ``project_id``, so the card leaves the id unread.
 
 
 def test_moving_a_task_names_only_the_project_said_by_its_name_whatever_id_comes_beside_it():

@@ -27,7 +27,11 @@ from pydantic import (
 
 from apps.task.models import TEXT_MAX_LENGTH, TITLE_MAX_LENGTH, Task
 from base.business import business_zone
-from base.schemas.assistant import IN_OWN_WORDS, colour, names, unless_given
+from apps.task.schemas.marks import (
+    A_ASSIGNEE, A_COMMENTED_TASK, A_MEMBER, A_MEMBER_ASSIGNED, A_NEW_OWNER, A_NEW_TASKS_PROJECT, A_OWNER, A_PARENT_TASK,
+    A_PROJECT, A_PROJECT_BY_NAME, A_PROJECT_MOVED_TO, A_TASK, A_TASK_BY_NAME, T_PROJECT, T_TASK,
+)
+from base.schemas.assistant import IN_OWN_WORDS, colour, unless_given
 
 T = TypeVar("T")
 
@@ -142,26 +146,6 @@ D_PRIORITY = "Priority: low, medium, high or urgent."
 D_DUE_DATE = "The day it is due (YYYY-MM-DD); a date and time counts as its day in the business's time zone."
 D_TAGS = "Free labels of the task (at most 20, each up to 50 characters)."
 D_COLOR = "Colour of the project, as #RRGGBB; empty for none."
-
-# What the assistant's card calls the record a write acts on (its Spanish in this app's catalog), as its list calls one.
-T_TASK = gettext_noop("Task")
-T_PROJECT = gettext_noop("Project")
-# The assistant's card names the record a write acts on by these reads (base/assistant/cards.py ``REFERS``), run as whoever
-# asks, never by its id: a task by its title (what the person says of it: «complete the task clean the store room»), a
-# project by its name, as the screens' «Delete» dialog says it, and a person of the team by their full name, as Staff
-# names them.
-A_TASK = names("task.task.detail", name=("title",))
-A_PROJECT = names("task.project.detail")
-# A task or a project said by its name, when its id is not known: a task is found by its number or its title alone and
-# a project by its code or its name alone, so the card reads it by what was said, as the write will find it, and shows
-# the one the write acts on («Llamar al proveedor» when the person said «llamar», hub#1219), not only the words said;
-# words it cannot read (two fit, none does) it says as said, never off the card, so the writes that cannot check it (a
-# comment's task, a new task's project and parent task, the project a task is moved to) read it too (hub#1245). Beside
-# the id the write takes it by instead, the card neither reads nor shows it (``unless_given``, hub#1250); moving a task
-# is the other way round: the project said by its name wins over ``project_id``, which is then left unread.
-A_TASK_BY_NAME = names("task.task.detail", by="task", name=("title",), as_said=True)
-A_PROJECT_BY_NAME = names("task.project.detail", by="project", as_said=True)
-A_MEMBER = names("staff.member.detail", name=("full_name",))
 
 
 def _named(value: str | None, info: ValidationInfo, id_field: str, message) -> str | None:
@@ -293,7 +277,7 @@ class TaskIn(In):
     due_date: DueDate = Field(None, description=D_DUE_DATE)
     project_id: UUID | None = Field(None, description=D_PROJECT_ID, json_schema_extra=A_PROJECT)
     project: Reference | None = Field(
-        None, description=D_PROJECT, json_schema_extra=unless_given(A_PROJECT_BY_NAME, "project_id")
+        None, description=D_PROJECT, json_schema_extra=A_NEW_TASKS_PROJECT
     )
     parent_id: UUID | None = Field(
         None,
@@ -303,7 +287,7 @@ class TaskIn(In):
     parent: Reference | None = Field(
         None,
         description="Number or title of the task this one is a subtask of, when its id is not known.",
-        json_schema_extra=unless_given(A_TASK_BY_NAME, "parent_id"),
+        json_schema_extra=A_PARENT_TASK,
     )
     assigned_to_id: UUID | None = Field(
         None, description="Id of the staff member who will do it.", json_schema_extra=A_MEMBER
@@ -312,7 +296,7 @@ class TaskIn(In):
         None,
         title=gettext_noop("Assigned to"),
         description="Name of the staff member who will do it, when the id is not known.",
-        json_schema_extra={"name_of": "assigned_to_id"},
+        json_schema_extra=A_ASSIGNEE,
     )
     tags: Tags = Field(default_factory=list, description=D_TAGS)
 
@@ -329,7 +313,7 @@ class TaskPatchIn(TaskRefIn):
         description=D_PROJECT_ID + " Send null to take it out.",
         json_schema_extra=unless_given(A_PROJECT, "project"),
     )
-    project: Reference | None = Field(None, description=D_PROJECT, json_schema_extra=A_PROJECT_BY_NAME)
+    project: Reference | None = Field(None, description=D_PROJECT, json_schema_extra=A_PROJECT_MOVED_TO)
     tags: Tags | None = Field(None, description=D_TAGS + " Replaces the list.")
 
 
@@ -345,7 +329,9 @@ class AssignIn(TaskRefIn):
     member_id: UUID | None = Field(
         None, title=gettext_noop("Assigned to"), description=D_MEMBER_ID, json_schema_extra=A_MEMBER
     )
-    member: MemberName | None = Field(None, title=gettext_noop("Assigned to"), description=D_MEMBER)
+    member: MemberName | None = Field(
+        None, title=gettext_noop("Assigned to"), description=D_MEMBER, json_schema_extra=A_MEMBER_ASSIGNED
+    )
     to_me: bool = Field(
         False, title=gettext_noop("Assign to me"), description="true: assign it to the caller's own staff record."
     )
@@ -378,7 +364,7 @@ class CommentListIn(PageIn):
 class CommentIn(In):
     task_id: UUID | None = Field(None, description=D_TASK_ID, json_schema_extra=A_TASK)
     task: Reference | None = Field(
-        None, validate_default=True, description=D_TASK, json_schema_extra=unless_given(A_TASK_BY_NAME, "task_id")
+        None, validate_default=True, description=D_TASK, json_schema_extra=A_COMMENTED_TASK
     )
     text: CommentText = Field(description="The comment (up to 5000 characters).")
 
@@ -410,7 +396,9 @@ class ProjectIn(In):
         None, description="Id of the staff member who owns the project.", json_schema_extra=A_MEMBER
     )
     owner: MemberName | None = Field(
-        None, description="Name of the staff member who owns the project, when the id is not known."
+        None,
+        description="Name of the staff member who owns the project, when the id is not known.",
+        json_schema_extra=A_OWNER,
     )
 
 
@@ -425,9 +413,11 @@ class ProjectPatchIn(ProjectRefIn):
     owner_id: UUID | None = Field(
         None,
         description="Id of the staff member who owns the project. Send null to clear it.",
-        json_schema_extra=A_MEMBER,
+        json_schema_extra=unless_given(A_MEMBER, "owner"),
     )
-    owner: MemberName | None = Field(None, description="Name of the owner, when the id is not known.")
+    owner: MemberName | None = Field(
+        None, description="Name of the owner, when the id is not known.", json_schema_extra=A_NEW_OWNER
+    )
 
 
 # Outputs

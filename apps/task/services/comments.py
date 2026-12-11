@@ -23,6 +23,7 @@ from base.services.sessions import acting_hub_user
     ai={
         "description": "Add a comment to a task's thread, signed by the caller.",
         "risk": "normal",
+        "check": "task.comment.task",
         "asks": {
             "en": (
                 "comment on the boiler task that the technician comes on Monday",

@@ -42,7 +42,7 @@ def _person(member_id: UUID | None, said: str | None) -> dict:
     if member_id is None and said is None:
         return NOTHING_SAID
     member = active_member(member_id, said)
-    return {"id": member.pk, "name": f"{member.first_name} {member.last_name}".strip()}
+    return {"id": member.pk, "name": member.full_name}
 
 
 @operation(
