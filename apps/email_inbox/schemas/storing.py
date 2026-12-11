@@ -1,4 +1,5 @@
-"""Schemas of what a reading of a mailbox keeps: a batch of the emails of one folder, and those no longer there."""
+"""Schemas of what a reading of a mailbox keeps: a batch of the emails of one folder, and those no longer there. Over
+IMAP an email is known by its UID in the folder; through Graph, by its id at Microsoft."""
 
 import datetime as dt
 from typing import Literal
@@ -24,7 +25,8 @@ class FileIn(Schema):
 
 
 class ReadEmailIn(Schema):
-    uid: int = Field(ge=1, description="Its UID in the folder.")
+    uid: int | None = Field(None, ge=1, description="Its UID in the folder (IMAP).")
+    remote_id: str = Field("", max_length=500, description="Its id at Microsoft (Graph).")
     message_id: str = Field(max_length=500, description="Its Message-ID, without angle brackets.")
     in_reply_to: str = Field("", max_length=500, description="The email it answers.")
     references: str = Field("", description="The ids of its thread, separated by a space.")
@@ -47,12 +49,15 @@ class StoreIn(Schema):
     account_id: UUID = Field(description="The account read.")
     folder: FolderRole = Field(description="The folder read: the inbox or the sent folder.")
     name: str = Field(max_length=255, description="The folder's name on the server.")
-    uidvalidity: int = Field(description="The folder's UIDVALIDITY.")
+    uidvalidity: int | None = Field(None, description="The folder's UIDVALIDITY (IMAP).")
     last_uid: int | None = Field(
         None, description="Where the folder's reading is left after this batch; none while a full reading goes on."
     )
+    delta_link: str | None = Field(
+        None, description="Through Graph, the link the folder's reading is left at; none until its last page."
+    )
     history: bool = Field(False, description="The last 30 days of a full reading: kept closed and without notices.")
-    emails: list[ReadEmailIn] = Field(default_factory=list, max_length=100, description="The emails read, by UID.")
+    emails: list[ReadEmailIn] = Field(default_factory=list, max_length=100, description="The emails read.")
 
 
 class StoreOut(Schema):
@@ -64,8 +69,9 @@ class StoreOut(Schema):
 class RemoveGoneIn(Schema):
     account_id: UUID = Field(description="The account read.")
     folder: FolderRole = Field(description="The folder read.")
-    uidvalidity: int = Field(description="The folder's UIDVALIDITY the UIDs belong to.")
-    uids: list[int] = Field(description="The UIDs no longer in the folder.")
+    uidvalidity: int | None = Field(None, description="The folder's UIDVALIDITY the UIDs belong to.")
+    uids: list[int] = Field(default_factory=list, description="The UIDs no longer in the folder (IMAP).")
+    remote_ids: list[str] = Field(default_factory=list, description="The ids at Microsoft no longer in it (Graph).")
 
 
 class RemoveGoneOut(Schema):

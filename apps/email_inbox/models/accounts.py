@@ -23,7 +23,12 @@ class View(models.TextChoices):
 
 
 class Account(UUIDModel):
-    """One mailbox of the business, read over IMAP and sent from over SMTP."""
+    """One mailbox of the business: read over IMAP and sent from over SMTP, or, a Microsoft one, both through Microsoft
+    Graph with the grant its sign-in left."""
+
+    class Transport(models.TextChoices):
+        IMAP = "imap", pgettext_lazy("email account", "IMAP and SMTP")
+        GRAPH = "graph", pgettext_lazy("email account", "Microsoft")
 
     class Status(models.TextChoices):
         CONNECTED = "connected", pgettext_lazy("email account", "Connected")
@@ -32,16 +37,24 @@ class Account(UUIDModel):
         UNREACHABLE = "unreachable", pgettext_lazy("email account", "The server does not answer")
 
     address = models.EmailField(_("address"), max_length=254)
-    imap_host = models.CharField(_("incoming server"), max_length=255)
-    imap_port = models.PositiveIntegerField(_("incoming port"))
-    imap_security = models.CharField(_("incoming security"), max_length=10, choices=Security.choices)
-    imap_username = models.CharField(_("incoming user"), max_length=254)
-    smtp_host = models.CharField(_("outgoing server"), max_length=255)
-    smtp_port = models.PositiveIntegerField(_("outgoing port"))
-    smtp_security = models.CharField(_("outgoing security"), max_length=10, choices=Security.choices)
-    smtp_username = models.CharField(_("outgoing user"), max_length=254)
+    transport = models.CharField(
+        _("reached through"), max_length=10, choices=Transport.choices, default=Transport.IMAP, db_default=Transport.IMAP
+    )
+    # The server fields are empty in a Microsoft account.
+    imap_host = models.CharField(_("incoming server"), max_length=255, blank=True)
+    imap_port = models.PositiveIntegerField(_("incoming port"), null=True, blank=True)
+    imap_security = models.CharField(_("incoming security"), max_length=10, choices=Security.choices, blank=True)
+    imap_username = models.CharField(_("incoming user"), max_length=254, blank=True)
+    smtp_host = models.CharField(_("outgoing server"), max_length=255, blank=True)
+    smtp_port = models.PositiveIntegerField(_("outgoing port"), null=True, blank=True)
+    smtp_security = models.CharField(_("outgoing security"), max_length=10, choices=Security.choices, blank=True)
+    smtp_username = models.CharField(_("outgoing user"), max_length=254, blank=True)
     # The password sealed with Fernet (FLOW_SECRETS_KEY): no output, event, log nor admin page shows it.
     password_token = models.TextField(_("sealed password"), editable=False)
+    # A Microsoft account's grant (msal's token cache, serialized), sealed like the password and as unseen.
+    grant_token = models.TextField(_("sealed Microsoft grant"), editable=False, blank=True, default="", db_default="")
+    # Who signed in with Microsoft: the mailbox is theirs, or a shared one they have access to.
+    signed_in_as = models.CharField(_("signed in as"), max_length=254, blank=True, default="", db_default="")
     status = models.CharField(_("status"), max_length=20, choices=Status.choices, default=Status.IMPORTING)
     # What the server said at the last failure, as it said it.
     status_message = models.CharField(_("server's answer"), max_length=500, blank=True)
@@ -88,7 +101,7 @@ class Account(UUIDModel):
 
 class Folder(UUIDModel):
     """Where the reading of one folder of an account was left: its name on the server, its UIDVALIDITY and the last
-    UID read."""
+    UID read; through Graph, the link of its changes."""
 
     class Role(models.TextChoices):
         INBOX = "inbox", pgettext_lazy("email folder", "Inbox")
@@ -99,6 +112,7 @@ class Folder(UUIDModel):
     name = models.CharField(_("name on the server"), max_length=255)
     uidvalidity = models.BigIntegerField(_("UIDVALIDITY"), null=True, blank=True)
     last_uid = models.BigIntegerField(_("last UID read"), default=0)
+    delta_link = models.TextField(_("link of its changes"), blank=True, default="", db_default="")
 
     class Meta:
         verbose_name = _("folder")
