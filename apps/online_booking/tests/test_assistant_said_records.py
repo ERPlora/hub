@@ -10,10 +10,16 @@ import pytest
 from live.operations import get
 
 from apps.appointment.models.appointments import Appointment
+from apps.online_booking.schemas.bookings import BY_ITS_CUSTOMER, BY_ITS_NUMBER
 from apps.online_booking.tests.conftest import HUB_DB, TUESDAY, at, ctx_for, make_appointment, make_customer
 from apps.online_booking.tests.test_assistant_card_records import LUCIAS, PABLOS, WEDNESDAY, make_salon
 from base import assistant
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
+from base.tests.test_assistant_yes_for_its_card import (
+    no_card_but_the_model_hears,
+    turn_as,
+    unless_marked,
+    yes_to_its_card,
+)
 from base.tests.test_services_assistant import call
 
 pytestmark = HUB_DB
@@ -72,6 +78,22 @@ def test_a_booking_said_by_its_customer_is_shown_as_the_one_the_write_finds(writ
 def test_a_booking_said_by_its_number_is_shown_as_the_one_the_write_finds(write):
     make_salon()
     assert shown(write, {"number": "apt-0002"})["number"] == PABLOS["en"]
+
+
+def test_the_day_said_tells_apart_two_bookings_of_the_same_customer():
+    """Lucía's bookings on Tuesday and on Wednesday: «Lucía's of Wednesday» is Wednesday's, never her next one."""
+    salon = make_salon()
+    make_appointment(salon.lucias.customer, salon.bea, [salon.cut], at(WEDNESDAY, "12:00"), number="APT-0005")
+    said = shown("online_booking.booking.confirm", {"customer": "Lucía", "date": WEDNESDAY.isoformat()})
+    assert said["customer"] == "Lucía Pérez · Wednesday, March 6, 2030 · 12:00 · Bea Ruiz"
+    assert shown("online_booking.booking.confirm", {"customer": "Lucía"})["customer"] == LUCIAS["en"]
+
+
+def test_each_write_leaves_the_words_unread_beside_what_it_takes_the_booking_by():
+    """The card's table of ``unless``: the number beside the id; the customer beside the id or the number."""
+    writes = [get(write) for write in WRITES]
+    assert unless_marked(writes, BY_ITS_NUMBER) == {(write, "number"): {"id"} for write in WRITES}
+    assert unless_marked(writes, BY_ITS_CUSTOMER) == {(write, "customer"): {"id", "number"} for write in WRITES}
 
 
 def test_beside_its_number_or_its_id_the_customer_said_is_neither_read_nor_shown():
