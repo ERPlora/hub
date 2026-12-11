@@ -15,11 +15,12 @@ const t = useT();
 
 <template>
   <InlineFeedback
+    class="ep-prose"
     tone="info"
     :heading="t('email_inbox.connect.google.title')"
     data-testid="email-inbox-connect-google"
   >
-    <ol class="ei-google__steps">
+    <ol>
       <li
         v-for="step in STEPS"
         :key="step"
@@ -29,9 +30,8 @@ const t = useT();
     </ol>
     <!-- Under the steps, not in the notice's actions: beside them, a narrow window squeezes the steps into a column. -->
     <ion-button
-      class="ei-google__open"
+      class="ion-margin-top"
       fill="outline"
-      size="small"
       :href="APP_PASSWORDS"
       target="_blank"
       rel="noopener noreferrer"
@@ -42,19 +42,3 @@ const t = useT();
     </ion-button>
   </InlineFeedback>
 </template>
-
-<style scoped>
-.ei-google__steps {
-  margin: 4px 0 0;
-  padding-inline-start: 1.25rem;
-  list-style: decimal;
-}
-.ei-google__steps li + li {
-  margin-top: 4px;
-}
-.ei-google__open {
-  min-height: var(--ep-touch-min);
-  margin: 8px 0 0;
-  white-space: normal;
-}
-</style>

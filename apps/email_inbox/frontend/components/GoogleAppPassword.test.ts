@@ -28,6 +28,13 @@ describe('GoogleAppPassword', () => {
     ]);
   });
 
+  it('reads as a numbered list with its button under it, with the theme’s look and none of its own', async () => {
+    const s = await setup();
+    const notice = s.find('email-inbox-connect-google');
+    expect(notice.classes()).toContain('ep-prose');
+    expect(notice.find('ol + ion-button').attributes('data-testid')).toBe('email-inbox-connect-google-app-passwords');
+  });
+
   it('opens Google’s app passwords page in another tab, from a button that says so', async () => {
     const s = await setup();
     const { href, target, rel } = s.button();
