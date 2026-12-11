@@ -150,6 +150,21 @@ def test_whoever_holds_every_permission_of_payments_but_seeing_them_gets_every_c
         assert card(write, {"reference": "PAY-20261014-0001", **besides}, person)["reference"] == "PAY-20261014-0001"
 
 
+@pytest.mark.parametrize("role", ["hub_employee", "hub_accountant"])
+def test_whoever_may_not_run_the_write_gets_no_card_and_hears_no_record_named(books, role):
+    """Payments asks no approval of a manager: who only sees the payments, or does not, is refused the write before its
+    check, so nothing is looked for and no payment nor method is named to them."""
+    person = dataclasses.replace(ctx_for(role), language="es")
+    cases = [*((write, {"reference": "pay-20261014-0002", **besides}) for write, besides in ON_A_PAYMENT.items()),
+             ("payment.payment.create", {"method": "cuenta bbva", **A_NEW_PAYMENT})]
+    for write, arguments in cases:
+        plan = turn_as(person, call(write, arguments))
+        refused = [(done["outcome"], done["code"]) for done in plan["executed"]]
+        assert (plan["confirm"], refused) == (None, [("refused", "not_available")]), (role, write)
+        heard = str(plan["append"])
+        assert "PAY-20261014-0002" not in heard and "Cuenta BBVA 4821" not in heard, (role, write)
+
+
 # ── The yes ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 
