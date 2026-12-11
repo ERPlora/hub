@@ -15,8 +15,8 @@ WORKBOOK_TRANSLATION_MODEL = config(
     "WORKBOOK_TRANSLATION_MODEL", default="claude-haiku-5-5"
 )
 
-# reCAPTCHA Enterprise, score-based and invisible, on the sends of the public pages: the chat's message and file and
-# the online booking (base.public_recaptcha). Off by default; switched on, it takes both of erplora.com's keys or the
+# reCAPTCHA Enterprise, score-based and invisible, on the sends of the public pages: the chat's message and the online
+# booking (base.public_recaptcha). Off by default; switched on, it takes both of erplora.com's keys or the
 # process does not start. Google unreachable lets those sends through: the trap field and the limits still hold.
 RECAPTCHA_ENABLED = config("RECAPTCHA_ENABLED", default=False, cast=bool)
 RECAPTCHA_SITE_KEY = config("RECAPTCHA_SITE_KEY", default="")
@@ -96,7 +96,7 @@ LIVE = {
         "api_key": RECAPTCHA_API_KEY,
         "min_score": RECAPTCHA_MIN_SCORE,
         # The action of each send (its operation's name, base.public_recaptcha.action).
-        "fail_open_on_unavailable": {"chat_public_send", "chat_public_attachment", "online_booking_public_book"},
+        "fail_open_on_unavailable": {"chat_public_send", "online_booking_public_book"},
     },
 }
 

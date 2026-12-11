@@ -125,7 +125,7 @@ class PublicSentOut(Schema):
     message: PublicMessageOut = Field(description="The message as the chat shows it.")
 
 
-class PublicAttachmentIn(RecaptchaIn):
+class PublicAttachmentIn(Schema):
     key: Key = Field(description="The conversation's key.")
     attachment_id: str = Field(max_length=64, description="The file's id, as the messages list it.")
 

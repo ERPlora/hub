@@ -273,7 +273,7 @@ answer, the message goes out anyway. Too many messages: CHAT-F12. Chat closed: C
 Involved: EMAIL_INBOX-F05, EMAIL_INBOX-F06, EMAIL_INBOX-F08, CHAT-F12, CHAT-F13
 
 ### CHAT-F07 Write and send photos or files
-<!-- from WORKBOOK.md sha256:ac61e66c186e -->
+<!-- from WORKBOOK.md sha256:dc665a0b9539 -->
 Status: done
 Vertical: common
 Actor: customer (without an account)
@@ -289,9 +289,7 @@ Steps:
 In: the text and the files; the key of their conversation.
 Out: the message in the inbox's conversation and in the mailbox.
 If it fails: more than 5 files or 20 MB is said on choosing them. If the message does not go out, as in CHAT-F06. A
-file no longer in the mailbox: "This file is no longer available.". Bringing a photo or a file goes through the same
-reCAPTCHA check as the message: if it does not pass, the photo shows as a file and, on pressing it, "We could not check
-that you are a person. Try again.".
+file no longer in the mailbox: "This file is no longer available.".
 Involved: CHAT-F06, EMAIL_INBOX-F05, EMAIL_INBOX-F10
 
 ### CHAT-F08 Answer from the Email inbox

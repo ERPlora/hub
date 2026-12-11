@@ -276,9 +276,7 @@ Pasos:
 Entra: el texto y los archivos; la llave de su conversación.
 Sale: el mensaje en la conversación de la bandeja y en el buzón.
 Si falla: más de 5 archivos o de 20 MB lo dice al elegirlos. Si el mensaje no sale, como en CHAT-F06. Un archivo que ya
-no está en el buzón: «Este archivo ya no está disponible.». Traer una foto o un archivo pasa la misma comprobación de
-reCAPTCHA que el mensaje: si no la pasa, la foto sale como un archivo y, al pulsarlo, «No hemos podido comprobar que eres
-una persona. Vuelve a intentarlo.».
+no está en el buzón: «Este archivo ya no está disponible.».
 Implicados: CHAT-F06, EMAIL_INBOX-F05, EMAIL_INBOX-F10
 
 ### CHAT-F08 Contestar desde la Bandeja de correo
@@ -452,10 +450,11 @@ administrador.
   Los archivos viajan en base64 dentro del JSON, como en el chat de soporte: la puerta acepta en esas llamadas un cuerpo
   de hasta 28 MB (20 MB de archivos en base64). La entrada del primer mensaje lleva el campo trampa de Reservas online.
 - **reCAPTCHA Enterprise**, invisible y por puntuación, con las claves de erplora.com (`RECAPTCHA_*`, apagado de
-  fábrica): `chat.public.send` y `chat.public.attachment` son envíos (`base.public_recaptcha.RecaptchaIn`), y la página
-  manda con cada uno el token de Google de su acción (`chat_public_send`, `chat_public_attachment`) en
-  `recaptcha_token`, fuera del OpenAPI y de lo que recibe la operación. La puerta lo evalúa antes de ejecutarla; las
-  lecturas (`chat.public.page`, `chat.public.messages`, cada 10 segundos) no. Si Google no contesta, el envío pasa y
+  fábrica): `chat.public.send` es un envío (`base.public_recaptcha.RecaptchaIn`), y la página manda con él el token
+  de Google de su acción (`chat_public_send`) en `recaptcha_token`, fuera del OpenAPI y de lo que recibe la operación;
+  los archivos del cliente viajan dentro del mensaje. La puerta lo evalúa antes de ejecutarla; las lecturas
+  (`chat.public.page`, `chat.public.messages`, cada 10 segundos, y `chat.public.attachment`, que trae cada foto en
+  cuanto sale en pantalla) no. Si Google no contesta, el envío pasa y
   siguen protegiendo el campo trampa y los límites. Encendido, la página recibe la clave de sitio en su bloque
   `public-door` y su política de contenido admite los scripts de Google; apagado, nada de Google.
 - **La llave.** `secrets.token_urlsafe` al empezar; el navegador la guarda por negocio en su almacenamiento local. El

@@ -1,4 +1,4 @@
-"""reCAPTCHA Enterprise on the sends of the public pages (the chat's message and file, the booking): off by default,
+"""reCAPTCHA Enterprise on the sends of the public pages (the chat's message, the booking): off by default,
 and switched on only with both keys, the same as erplora.com's."""
 
 import pytest
@@ -8,7 +8,7 @@ from config.tests.settings_env import DEVELOPMENT_ENV, PRODUCTION_ENV
 
 KEYS = {"RECAPTCHA_SITE_KEY": "site-key-of-the-page", "RECAPTCHA_API_KEY": "api-key-of-the-server"}
 #: The sends of the public door, let through when Google cannot be asked.
-SENDS = {"chat_public_send", "chat_public_attachment", "online_booking_public_book"}
+SENDS = {"chat_public_send", "online_booking_public_book"}
 
 
 @pytest.mark.parametrize("env", [DEVELOPMENT_ENV, PRODUCTION_ENV])

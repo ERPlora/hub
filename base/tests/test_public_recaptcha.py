@@ -1,4 +1,4 @@
-"""reCAPTCHA Enterprise at the public door: a send of a public page (the chat's message and file, the online booking)
+"""reCAPTCHA Enterprise at the public door: a send of a public page (the chat's message, the online booking)
 carries Google's token of its action, and the door has Google assess it before running the operation. Reads never ask
 Google, and the same operation reached any other way (the assistant) is not checked. Off, nothing changes."""
 
@@ -24,7 +24,7 @@ from base.tests.test_spa import csp_directives, json_block
 #: Fixtures of Online booking's tests: business A entered, its clock stood still, and the hours of its diary open.
 __all__ = ["anytime", "clock", "in_business_a"]
 
-SENDS = {"chat.public.send", "chat.public.attachment", "online_booking.public.book"}
+SENDS = {"chat.public.send", "online_booking.public.book"}
 GOOGLE_SCRIPTS = ["https://www.google.com/recaptcha/", "https://www.gstatic.com/recaptcha/"]
 
 
@@ -78,16 +78,12 @@ def google(monkeypatch):
 # Which operations
 
 
-def test_the_sends_checked_are_the_chat_s_message_and_file_and_the_booking():
+def test_the_sends_checked_are_the_chat_s_message_and_the_booking():
     assert {name for name, op in registry.items() if issubclass(op.input, RecaptchaIn)} == SENDS
 
 
 def test_each_send_s_action_is_its_name_as_google_takes_them():
-    assert {action(registry[name]) for name in SENDS} == {
-        "chat_public_send",
-        "chat_public_attachment",
-        "online_booking_public_book",
-    }
+    assert {action(registry[name]) for name in SENDS} == {"chat_public_send", "online_booking_public_book"}
 
 
 def test_every_send_goes_through_when_google_cannot_be_asked():
@@ -193,16 +189,20 @@ class TestTheDoorAsksGoogle:
         assert slots.status_code == 200
         assert google.asked == []
 
-    def test_a_chat_message_or_file_without_a_token_is_refused_before_the_mailbox(self, client, google):
+    def test_a_chat_message_without_a_token_is_refused_before_the_mailbox(self, client, google):
         cache.clear()
         ChatSettings.objects.create(account=make_account())
         sent = door(client, "chat.public.send", first_message())
-        file = door(client, "chat.public.attachment", {"key": "k" * 43, "attachment_id": "1"})
-        assert [(answer.status_code, answer.json()["error"]["code"]) for answer in (sent, file)] == [
-            (400, "recaptcha_failed"),
-            (400, "recaptcha_failed"),
-        ]
+        assert (sent.status_code, sent.json()["error"]["code"]) == (400, "recaptcha_failed")
         assert (InboxConversation.objects.count(), google.asked) == (0, [])
+
+    def test_bringing_a_file_of_the_conversation_is_a_read_and_never_asks_google(self, client, google):
+        # The photos are brought as soon as their message is on screen; what the visitor sends goes in the message.
+        cache.clear()
+        ChatSettings.objects.create(account=make_account())
+        file = door(client, "chat.public.attachment", {"key": "k" * 43, "attachment_id": "1"})
+        assert file.json()["error"]["code"] != "recaptcha_failed"
+        assert google.asked == []
 
     def test_a_person_s_chat_message_goes_and_reading_the_conversation_never_asks(self, client, google):
         cache.clear()
@@ -232,12 +232,9 @@ class TestThePage:
             "actions": {"online_booking.public.book": "online_booking_public_book"},
         }
 
-    def test_switched_on_the_chat_page_gets_the_actions_of_its_message_and_its_file(self, client, recaptcha_on):
+    def test_switched_on_the_chat_page_gets_the_action_of_its_message_alone(self, client, recaptcha_on):
         _, block = json_block(client.get(f"/p/{A.key}/chat", HTTP_HOST=HOST), "public-door")
-        assert block["recaptcha"]["actions"] == {
-            "chat.public.send": "chat_public_send",
-            "chat.public.attachment": "chat_public_attachment",
-        }
+        assert block["recaptcha"]["actions"] == {"chat.public.send": "chat_public_send"}
 
     def test_switched_on_only_the_pages_that_send_admit_google(self, client, recaptcha_on):
         page = csp_directives(client.get(f"/p/{A.key}/book", HTTP_HOST=HOST))

@@ -1,11 +1,11 @@
 """reCAPTCHA Enterprise at the public door: is the one who sends from a business's public page a person?
 
-An operation whose input is ``RecaptchaIn`` (the chat's message and file, the online booking) is a send: its page's
+An operation whose input is ``RecaptchaIn`` (the chat's message, the online booking) is a send: its page's
 script asks Google's ``enterprise.js`` for a token of the send's action and posts it in ``recaptcha_token``, and the
 door has Google assess it before running the operation (``live.recaptcha.verify_or_raise``: 400 ``recaptcha_failed``
 when Google says no; through when Google cannot be asked, ``LIVE["recaptcha"]["fail_open_on_unavailable"]``). Only at
 the door: the assistant reaches the same operation without a page, and the reads are never checked (the chat page reads
-its conversation every 10 seconds). The page of a send gets the site key and the actions in its ``public-door`` block,
+its conversation every 10 seconds and brings each photo as soon as it is on screen). The page of a send gets the site key and the actions in its ``public-door`` block,
 and a policy that admits Google's scripts; every other page, and everything while reCAPTCHA is off, nothing of Google.
 """
 
