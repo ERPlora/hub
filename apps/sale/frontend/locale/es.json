@@ -201,6 +201,7 @@
         "chip": "Mesa {number}",
         "choose": "Elegir mesa",
         "search": "Buscar mesa…",
+        "zones": "Zonas",
         "loading": "Cargando mesas…",
         "loadFailed": "No se pudieron cargar las mesas.",
         "unset": "Aún no hay mesas. Créalas en Mesas → Plano de sala.",

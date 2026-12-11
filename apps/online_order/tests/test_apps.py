@@ -75,6 +75,7 @@ def test_the_operations_of_the_app():
         "online_order.order.list": ("query", "online_order.view_order"),
         "online_order.order.get": ("query", "online_order.view_order"),
         "online_order.order.count_pending": ("query", "online_order.view_order"),
+        "online_order.order.waiting_tables": ("query", "online_order.view_order"),
         "online_order.order.accept": ("command", "online_order.change_order"),
         "online_order.order.reject": ("command", "online_order.change_order"),
         "online_order.settings.get": ("query", "online_order.manage_settings"),
