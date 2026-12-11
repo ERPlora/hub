@@ -34,6 +34,9 @@ RESERVATION_NOT_FOUND = _("That reservation does not exist in this business.")
 RESERVATION_AMBIGUOUS = _(
     "“%(said)s” has several reservations: %(matches)s. Say which day."
 )
+CUSTOMER_MISMATCH = _(
+    "That reservation belongs to a different guest, so it cannot be managed on their behalf."
+)
 
 
 def unconfirmed() -> QuerySet[Reservation]:
@@ -114,47 +117,36 @@ def _hhmm(field: str) -> Func:
     return Func(F(field), Value("HH24:MI"), function="to_char", output_field=CharField())
 
 
-def find_reservation(
-    ctx: OperationContext,
-    reservation_id: UUID | None,
-    guest: str | None,
-    day: dt.date | None,
-    *,
-    lock: bool = False,
-) -> Reservation:
+def find_reservation(ctx: OperationContext, said: ReservationRefIn, *, lock: bool = False) -> Reservation:
     """A live reservation by id or, as a person says it, by its guest's name or phone (``_guest_matches``) and its
-    day (the coming ones when no day is said; among several, the open ones)."""
-    rows = reservations()
-    if reservation_id is None:
-        named = rows.filter(_guest_matches(ctx, guest or ""))
-        named = (
-            named.filter(date=day)
-            if day
-            else named.filter(date__gte=business_now().date())
-        )
-        candidates = list(named.order_by("date", "time", "id")[: MAX_CANDIDATES * 4])
-        open_ones = [item for item in candidates if item.status in OPEN]
-        candidates = open_ones or candidates
-        if len(candidates) > 1:
-            matches = ", ".join(
-                f"{item.guest_name} · {_when(item.date, item.time)}"
-                for item in candidates[:MAX_CANDIDATES]
-            )
-            raise Conflict(
-                str(RESERVATION_AMBIGUOUS) % {"said": guest, "matches": matches},
-                code="reservation.reservation_ambiguous",
-            )
-        reservation_id = candidates[0].pk if candidates else None
+    day (the coming ones when no day is said; among several, the open ones). On the guest's behalf
+    (``on_behalf_of``), only among hers: any other, somebody else's or a missing one, is the same refusal, asked
+    before its status, so a channel learns nothing about a booking that is not the guest's."""
+    guest_card = getattr(said, "on_behalf_of", None)
+    rows = reservations() if guest_card is None else reservations().filter(customer_id=guest_card)
+    reservation_id = said.id if said.id is not None else _named_by_guest(ctx, rows, said.guest or "", said.day)
     if reservation_id is not None and lock:
         rows = rows.select_for_update(of=("self",))
-    found = (
-        rows.filter(pk=reservation_id).first() if reservation_id is not None else None
-    )
-    if found is None:
-        raise NotFound(
-            str(RESERVATION_NOT_FOUND), code="reservation.reservation_not_found"
+    found = rows.filter(pk=reservation_id).first() if reservation_id is not None else None
+    if found is not None:
+        return found
+    if guest_card is not None:
+        raise Conflict(str(CUSTOMER_MISMATCH), code="reservation.customer_mismatch")
+    raise NotFound(str(RESERVATION_NOT_FOUND), code="reservation.reservation_not_found")
+
+
+def _named_by_guest(ctx: OperationContext, rows: QuerySet[Reservation], guest: str, day: dt.date | None) -> UUID | None:
+    named = rows.filter(_guest_matches(ctx, guest))
+    named = named.filter(date=day) if day else named.filter(date__gte=business_now().date())
+    candidates = list(named.order_by("date", "time", "id")[: MAX_CANDIDATES * 4])
+    candidates = [item for item in candidates if item.status in OPEN] or candidates
+    if len(candidates) > 1:
+        matches = ", ".join(f"{item.guest_name} · {_when(item.date, item.time)}" for item in candidates[:MAX_CANDIDATES])
+        raise Conflict(
+            str(RESERVATION_AMBIGUOUS) % {"said": guest, "matches": matches},
+            code="reservation.reservation_ambiguous",
         )
-    return found
+    return candidates[0].pk if candidates else None
 
 
 #: The list's filters that narrow by one column as they come: the input's field → its lookup.
@@ -247,5 +239,5 @@ def list_reservations(ctx: OperationContext, params: ReservationListIn) -> dict:
     },
 )
 def get_reservation(ctx: OperationContext, params: ReservationRefIn) -> dict:
-    found = find_reservation(ctx, params.id, params.guest, params.day)
+    found = find_reservation(ctx, params)
     return {**reservation_out(ctx, found), "label": reservation_label(ctx, found)}

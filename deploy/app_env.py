@@ -47,6 +47,8 @@ SETTINGS = {
     "PLATFORM_HUB_SLUG": Setting(SLUG, SERVING, "erp"),
     LOCK: Setting(BOOLEAN, SERVING, "false"),
     "VERIFACTU_ERPLORA_ROUTE_ENABLED": Setting(BOOLEAN, SERVING, "true"),
+    # Only the web service serves the public pages whose sends it checks.
+    "RECAPTCHA_ENABLED": Setting(BOOLEAN, ("hub",), "false"),
 }
 
 SECRET_NAME = re.compile(r"SECRET|PASSWORD|PASSWD|TOKEN|CREDENTIAL|PRIVATE|DSN|(?:^|_)KEY(?:$|_)", re.IGNORECASE)

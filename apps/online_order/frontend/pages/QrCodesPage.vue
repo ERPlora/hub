@@ -21,6 +21,7 @@ import { useRouter } from 'vue-router';
 
 import type { TableCodeOut } from '../operations';
 import QrSheet from '../../../../base/frontend/components/QrSheet.vue';
+import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useLiveAllRows } from '../../../../base/frontend/lib/live-all-rows';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
@@ -31,6 +32,7 @@ import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 /** Where the tables of the room are added. */
 const TABLES = '/table/tables';
 
+const tabs = useAppTabs('online_order');
 const { t, locale } = useBaseI18n();
 const router = useRouter();
 const session = useSession();
@@ -132,7 +134,9 @@ function onAction({ actionId, row }: DataTableActionEvent<TableCodeOut>): void {
 
 <template>
   <AppPage
-    :title="$t('online_order.qrCodes.title')"
+    :title="$t('online_order.title')"
+    :tabs="tabs"
+    :tabs-label="$t('online_order.tabs.label')"
     content-layout="fill"
   >
     <template #actions>

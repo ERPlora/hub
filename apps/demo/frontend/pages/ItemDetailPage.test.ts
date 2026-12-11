@@ -201,6 +201,15 @@ describe('ItemDetailPage: «Add line» at once, undone on a 409', () => {
     await flush();
   }
 
+  it('takes the quantity in a text field with the decimal keyboard: «0,5» typed in Spanish is half, never 5', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show(ITEM);
+    expect([s.input('demo-line-input-qty').props('type'), s.input('demo-line-input-qty').props('inputmode')]).toEqual(['text', 'decimal']);
+    s.net.onApi(() => deferred().promise);
+    await typeLine(s, 'Pan', '0,5');
+    expect(s.body()).toMatchObject({ text: 'Pan', qty: '0.5' });
+  });
+
   it('paints the line provisional before the server answers, counts it in the list, then takes the server line', async () => {
     const s = await setup({ withList: true });
     await s.show(ITEM);

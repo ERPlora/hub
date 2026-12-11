@@ -27,6 +27,7 @@ function eva(fields: Partial<PersonDetail> = {}): PersonDetail {
     initials: 'EG',
     email: 'eva@example.com',
     role: 'hub_employee',
+    role_name: 'Cajero',
     ways: { account: true, pin: false, badge: false },
     access: 'Cuenta',
     entered: true,
