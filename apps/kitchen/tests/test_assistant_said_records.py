@@ -299,6 +299,19 @@ def test_words_beside_the_id_of_their_product_or_category_are_neither_read_nor_s
 
 
 @pytest.mark.parametrize("datum", sorted(TARGETS))
+def test_the_yes_beside_the_id_routes_its_record_though_the_words_beside_it_come_to_fit_another(
+    catalogue, product, category, datum
+):
+    """Beside the id the words are never read, so nothing the route ignores holds the yes: another record that comes to
+    fit those words better before it («Tost» for «tost», over «Tostada») changes nothing."""
+    beside = {"product": "tost", "category": "post"}[datum]
+    another = {"product": lambda: product("Tost", "TST"), "category": lambda: category("Post")}[datum]
+    arguments = {f"{datum}_id": str(catalogue[datum].id), datum: beside, "station": "Plancha"}
+    done = yes_to_its_card(ctx_for(language="es"), "kitchen.routing.set", arguments, meanwhile=another)
+    assert [row["outcome"] for row in done["executed"]] == ["ok"]
+
+
+@pytest.mark.parametrize("datum", sorted(TARGETS))
 @pytest.mark.parametrize("write", sorted(ON_A_TARGET))
 def test_words_several_products_or_categories_fit_draw_no_card_and_the_model_hears_it(
     catalogue, product, category, write, datum
