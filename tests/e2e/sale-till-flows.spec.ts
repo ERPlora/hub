@@ -97,6 +97,23 @@ async function freshTill(page: Page): Promise<void> {
   await expect(shown(page).locator('[data-testid=pos-cart-empty]')).toBeVisible();
 }
 
+/** Parks the check on screen as `label`, which leaves the till empty. */
+async function park(page: Page, label: string): Promise<void> {
+  await shown(page).locator('ion-button[data-testid=pos-park]').click();
+  await page.locator('input[data-testid=pos-park-name]:visible').fill(label);
+  await page.locator('[data-testid=pos-park-confirm]:visible').click();
+  await expect(toastSaying(page, `Parked as “${label}”`)).toBeVisible();
+}
+
+/** «Open checks» open, at whatever size the page is now. */
+async function openChecks(page: Page): Promise<Locator> {
+  await cartReady(page);
+  const open = shown(page).locator('[data-testid=pos-checks]');
+  if (!(await open.isVisible())) await shown(page).locator('[data-testid=pos-open-checks]').click();
+  await open.waitFor({ state: 'visible' });
+  return open;
+}
+
 async function methodIds(context: BrowserContext): Promise<Record<string, string>> {
   const methods = await api<{ rows: { id: string; type: string }[] }>(context, A, 'GET', '/sale/payment_methods');
   return Object.fromEntries(methods.data.rows.map((row) => [row.type, row.id]));
@@ -255,7 +272,7 @@ test('SALE-F14, F15, F16, F21: a line discounted, one on the house, one sold by 
   await expect(prebill).toBeHidden();
 });
 
-test('SALE-F14, F21 (hub#457): 10 % off the whole check says what it takes off, in the foot and on the bill', async ({ page }) => {
+test('SALE-F14, F17, F21 (hub#457, hub#3573): 10 % off the whole check says what it takes off, in the foot, on the bill and in «Open checks»', async ({ page, context }) => {
   await freshTill(page);
   await add(page, coffee);
   await add(page, coffee);
@@ -290,6 +307,15 @@ test('SALE-F14, F21 (hub#457): 10 % off the whole check says what it takes off, 
   });
   await page.locator('[data-testid=pos-prebill-close]:visible').click();
   await expect(prebill).toBeHidden();
+
+  // F17 (hub#3573): parked, «Open checks» lists it at the total it charges, 6.30, never its lines' 7.00.
+  const label = `e2e Discounted ${RUN}`;
+  await park(page, label);
+  const parked = await checkOf(context, label);
+  await shots(page, 'APP-SALE-SALE-F17-DISCOUNTED', async (p) => {
+    const open = await openChecks(p);
+    await expect(open.locator(`[data-testid=pos-parked-${parked?.id}] .pos-checks__meta`)).toContainText('€6.30');
+  });
 });
 
 test('SALE-F03: a check charged part by card and the rest in cash, with its change', async ({ page, context }) => {
@@ -359,11 +385,7 @@ test('SALE-F17, F18: a check parked and taken back from «Open checks», another
     [kept, coffee],
   ] as const) {
     await add(page, product);
-    await shown(page).locator('ion-button[data-testid=pos-park]').click();
-    const name = page.locator('input[data-testid=pos-park-name]:visible');
-    await name.fill(label);
-    await page.locator('[data-testid=pos-park-confirm]:visible').click();
-    await expect(toastSaying(page, `Parked as “${label}”`)).toBeVisible();
+    await park(page, label);
     await expect(shown(page).locator('[data-testid=pos-cart-empty]')).toBeVisible();
   }
   const keptCheck = await checkOf(context, kept);
@@ -378,10 +400,7 @@ test('SALE-F17, F18: a check parked and taken back from «Open checks», another
     page,
     'APP-SALE-SALE-F17-F18',
     async (p) => {
-      await cartReady(p);
-      const open = shown(p).locator('[data-testid=pos-checks]');
-      if (!(await open.isVisible())) await shown(p).locator('[data-testid=pos-open-checks]').click();
-      await open.waitFor({ state: 'visible' });
+      await openChecks(p);
     },
     { width: 1440, height: 900 },
   );
@@ -395,10 +414,7 @@ test('SALE-F17, F18: a check parked and taken back from «Open checks», another
     page,
     'APP-SALE-SALE-F18-armed',
     async (p) => {
-      await cartReady(p);
-      const open = shown(p).locator('[data-testid=pos-checks]');
-      if (!(await open.isVisible())) await shown(p).locator('[data-testid=pos-open-checks]').click();
-      await open.waitFor({ state: 'visible' });
+      const open = await openChecks(p);
       const hint = open.locator(`[data-testid=pos-parked-${droppedCheck?.id}-confirm]`);
       // Disarmed first, so this tap arms the bin instead of deleting the check.
       await hint.waitFor({ state: 'hidden' });
