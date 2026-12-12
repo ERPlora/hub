@@ -146,3 +146,20 @@ describe('SupplierList', () => {
     expect(request.columns.map((column) => column.key)).toEqual(['name', 'tax_id', 'expense_count']);
   });
 });
+
+describe('SupplierList: closing a supplier form with a change not saved (BASE-F05)', () => {
+  it('as opened closes; a change asks «Discard changes?»; back as opened closes again', async () => {
+    const s = await setup();
+    await s.result('expense.supplier.list', PAGE);
+    s.table().vm.$emit('rowClick', SUPPLIER);
+    await flush();
+    const name = () => s.wrapper.get('[data-testid="expense-supplier-name"]').element;
+    const type = (value: string) => name().dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('expense-supplier-form'),
+      change: () => type('Iberdrola Clientes'),
+      restore: () => type(SUPPLIER.name),
+    });
+  });
+});
