@@ -10,7 +10,7 @@ import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
 import { cleanUp, createCard, e2eName } from './customer-helpers';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
-import { hostPage, login } from './login';
+import { hostPage, login, saveSessionForTheSweep } from './login';
 import { FLEET_SIZES, shown } from './page-on-view';
 import { A } from './stack';
 
@@ -130,6 +130,7 @@ test('BASE-F05: the side menu asks too, and Back with nothing changed leaves at 
 
   await page.goto(`${A}/reservation/settings`);
   await shown(page).locator('form').first().waitFor({ state: 'visible' });
+  await saveSessionForTheSweep(page.context());
   await pressBack(page);
   await expect.poll(() => new URL(page.url()).pathname).not.toBe('/reservation/settings');
   await expect(question(page)).toBeHidden();
