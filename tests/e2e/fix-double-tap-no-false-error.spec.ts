@@ -3,20 +3,20 @@
 // there is nothing left to do. The action is done once and no screen says it failed. Each case taps, waits for the
 // server's answer and taps again on the same spot before the live list shows the change, as a tablet does.
 // Reservations «Confirm», Kitchen → Tickets «Fire», Kitchen → Display «Served», a quote's «Mark as sent» and, a place of
-// the same kind nobody had listed, Appointments «Confirm».
-// flow: RESERVATION-F07 KITCHEN-F21 KITCHEN-F13 INVOICE-F37 APPOINTMENT-F03
+// the same kind nobody had listed, Tasks «Complete».
+// flow: RESERVATION-F07 KITCHEN-F21 KITCHEN-F13 INVOICE-F37 TASK-F06
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { cleanSalonAndCards, openForACut } from './appointment-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { deleteQuotes } from './invoice-helpers';
 import { bookingOn, cleanUpTagged, guestRowInTheBook, madridDay, reservationStatus } from './reservation-helpers';
 import { cleanSales, stamp } from './sale-helpers';
 import { ownerPage, post, settled } from './service-helpers';
+import { cleanUp as cleanTasks, TAG as TASK } from './task-helpers';
 import { toasts } from './toast-helpers';
 
 const RUN = stamp();
@@ -45,7 +45,7 @@ function cleanUp(): void {
   cleanSales();
   cleanInventory();
   deleteQuotes(`select id from invoice_quote where customer_name like '${TAG}%'`);
-  cleanSalonAndCards(TAG);
+  cleanTasks();
 }
 
 test.beforeAll(async ({ browser }) => {
@@ -171,28 +171,21 @@ test('INVOICE-F37: a double tap on «Mark as sent» of a draft quote marks it on
   }
 });
 
-test('APPOINTMENT-F03: a double tap on «Confirm» of a booking that waits confirms it once and says no error', async ({ browser }) => {
-  const { context, page } = await ownerPage(browser, '/appointment/agenda', { width: 1440, height: 900 });
+test('TASK-F06: a double tap on «Complete» of a task in progress completes it once, says so once and says no error', async ({ browser }) => {
+  const { context, page } = await ownerPage(browser, '/task/tasks', { width: 1440, height: 900 });
   try {
-    const day = madridDay(3).date;
-    const { service, member } = await openForACut(context, TAG, day);
-    const customer = await post<{ id: string }>(context, '/customer/customers', { name: `${TAG} Lucía`, phone: `6${String(Date.now()).slice(-8)}` });
-    const online = await post<{ id: string; status: string }>(context, '/appointment/appointments', {
-      customer_id: customer.id,
-      services: [{ service_id: service.id }],
-      staff_id: member.id,
-      start: `${day}T10:00`,
-      source: 'online',
-    });
-    expect(online.status).toBe('pending');
+    const title = `${TASK} tap2 ${RUN}`;
+    const task = await post<{ id: string }>(context, '/task/tasks', { title });
+    await post(context, '/task/tasks/set_status', { id: task.id, status: 'in_progress' }, 200);
     await page.reload();
-    await shown(page).locator('[data-testid=appointment-toolbar-to-confirm]').click();
-    const row = shown(page).locator(`[data-testid=appointment-list-row][data-id="${online.id}"]`);
-    await expect(row).toBeVisible();
-    const statuses = await tapTwice(page, row.locator(`[data-testid=appointment-list-row-${online.id}-confirm]`), '/appointment/appointments/confirm');
+    await shown(page).locator('[data-testid=task-tasks-search] input').fill(title);
+    const row = shown(page).locator(`[data-testid=task-tasks-row][data-id="${task.id}"]`);
+    await expect(row).toContainText('In Progress');
+    const statuses = await tapTwice(page, row.locator(`[data-testid=task-tasks-row-${task.id}-complete]`), '/task/tasks/complete');
     expect(statuses[0]).toBe(200);
-    await expect.poll(() => psql(`select status from appointment_appointment where id = '${online.id}'`)).toBe('confirmed');
-    await noFailureShown(page, /can no longer be confirmed/);
+    await expect.poll(() => psql(`select status from task_task where id = '${task.id}'`)).toBe('done');
+    await expect(toasts(page).filter({ hasText: 'Task completed' })).toHaveCount(1);
+    await noFailureShown(page, /already closed/);
   } finally {
     await context.close();
   }
