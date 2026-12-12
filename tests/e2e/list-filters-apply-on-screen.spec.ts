@@ -3,12 +3,14 @@
 // the page where it was. From 834 px wide the panel sits beside the list, as tall as the table: on a long list its
 // footer fell below the screen, and a filter chosen there never reached the list. Seen on Automations (in four sizes,
 // the tablet in landscape among them) and on System › Logs, another list that grows with its rows.
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { choose, deleteFlowsNamed, manualFlow, signedIn } from './flow-helpers';
-import { signedInSpanish } from './login';
+import { login } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
+import { A } from './stack';
 import { untilStill } from './still';
 
 const TAG = 'E2E FiltersOnScreen';
@@ -29,6 +31,18 @@ test.beforeAll(async ({ browser }) => {
   }
 });
 test.afterAll(() => deleteFlowsNamed(TAG));
+
+/** The owner in Spanish on `path`: signed in on Home, then `path` opened again while the business says it is busy
+ *  (Automations reads its whole catalog as it opens, and a loaded machine keeps the one transaction of the plan). */
+async function spanishOn(browser: Browser, viewport: { width: number; height: number }, path: string): Promise<{ context: BrowserContext; page: Page }> {
+  const context = await browser.newContext({ baseURL: A, viewport, locale: 'es-ES' });
+  const page = await context.newPage();
+  await login(page, A, '/');
+  await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
+  await openWhenFree(page, `${A}${path}`);
+  await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
+  return { context, page };
+}
 
 /** How far the page on view has scrolled. */
 function scrolled(page: Page): Promise<number> {
@@ -64,7 +78,7 @@ async function openedOnScreen(page: Page, table: string): Promise<Locator> {
 for (const viewport of [LANDSCAPE, ...THREE_SIZES]) {
   test(`FLOW-F02 a long list of automations shows «Aplicar» of its filters, and «El reloj» narrows it, at ${viewport.label}`, async ({ browser }) => {
     test.setTimeout(150_000);
-    const { context, page } = await signedInSpanish(browser, viewport, '/flow/automations');
+    const { context, page } = await spanishOn(browser, viewport, '/flow/automations');
     try {
       const ours = shown(page).locator('[data-testid=flow-list-row]').filter({ hasText: TAG });
       await expect(ours).toHaveCount(MANY);
@@ -83,7 +97,7 @@ for (const viewport of [LANDSCAPE, ...THREE_SIZES]) {
 
 test(`BASE-F42 the system log shows «Aplicar» of its filters, and «Error» narrows it, at ${LANDSCAPE.label}`, async ({ browser }) => {
   test.setTimeout(150_000);
-  const { context, page } = await signedInSpanish(browser, LANDSCAPE, '/system#logs');
+  const { context, page } = await spanishOn(browser, LANDSCAPE, '/system#logs');
   try {
     const info = shown(page).locator('[data-testid=system-log-level]').filter({ hasText: 'Información' });
     await expect(info.first()).toBeVisible();
