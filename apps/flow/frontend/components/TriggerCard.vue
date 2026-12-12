@@ -224,6 +224,7 @@ const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['
             v-if="trigger.every === 'month'"
             whole
             testid="flow-trigger-day"
+            name="trigger.day"
             :model-value="String(trigger.day ?? 1)"
             :label="$t('flow.trigger.monthDay')"
             :helper-text="$t('flow.trigger.monthDayHint')"
