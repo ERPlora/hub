@@ -115,7 +115,8 @@ test('CUSTOMER-F03: a row opens the whole card and Back returns', async ({ page,
   await expect(facts).toContainText('Prefers mornings');
   await threeShots(page, 'CUSTOMER-F03', () => shown(page).locator('[data-testid=customer-facts]'));
   await shown(page).locator('[data-testid=topbar-back]').click();
-  await page.waitForURL(/\/customer\/customers$/);
+  // The list keeps its search in its address.
+  await page.waitForURL(/\/customer\/customers(\?|$)/);
 });
 
 // flow: CUSTOMER-F04

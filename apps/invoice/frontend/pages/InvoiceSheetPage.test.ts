@@ -21,7 +21,7 @@ import SheetParties from '../components/SheetParties.vue';
 import type { QuoteOut } from '../operations/quotes';
 import WithholdingSelect from '../components/WithholdingSelect.vue';
 
-/** What «Discard the changes?» answers. */
+/** What a question of the sheet answers. */
 const asked = vi.hoisted(() => vi.fn());
 vi.mock('@erplora/ui/components', async (importOriginal) =>
   (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(importOriginal, asked),
