@@ -2,9 +2,9 @@
 // card — the repeated tap can reach the server once the first has already done the action, which then refuses it:
 // there is nothing left to do. The action is done once and no screen says it failed. Each case taps, waits for the
 // server's answer and taps again on the same spot before the live list shows the change, as a tablet does.
-// Reservations «Confirm», Kitchen → Tickets «Fire», Kitchen → Display «Served», a quote's «Mark as sent» and, a place of
-// the same kind nobody had listed, Tasks «Complete».
-// flow: RESERVATION-F07 KITCHEN-F21 KITCHEN-F13 INVOICE-F37 TASK-F06
+// Reservations «Confirm», «Seat» and «Complete», Kitchen → Tickets «Fire», Kitchen → Display «Served», a quote's
+// «Mark as sent» and, a place of the same kind nobody had listed, Tasks «Complete».
+// flow: RESERVATION-F07 RESERVATION-F11 RESERVATION-F12 KITCHEN-F21 KITCHEN-F13 INVOICE-F37 TASK-F06
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -95,17 +95,25 @@ async function ticketFor(context: BrowserContext, n: number): Promise<string> {
 const ticketStatus = async (context: BrowserContext, id: string): Promise<string> =>
   (await api<{ status: string }>(context, A, 'GET', `/kitchen/tickets/detail?ticket_id=${id}`)).data.status;
 
-test('RESERVATION-F07: a double tap on «Confirm» of a pending reservation confirms it once and says no error', async ({ browser }) => {
+test('RESERVATION-F07, F11, F12: a double tap on «Confirm», «Seat» and «Complete» does each step once and says no error', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/reservation/reservations');
   try {
     const id = await booked(context, `${TAG} Ana`);
     const row = await guestRowInTheBook(page, { ahead: 2, day: BOOK.day }, `${TAG} Ana`);
     await expect(row).toContainText('Pending');
-    const statuses = await tapTwice(page, row.locator(`[data-testid=reservation-list-row-${id}-confirm]`), '/reservation/reservations/confirm');
-    expect(statuses[0]).toBe(200);
-    expect(await reservationStatus(context, id)).toBe('confirmed');
-    await expect(row).toContainText('Confirmed');
-    await noFailureShown(page, /cannot be confirmed|could not change the reservation/i);
+    const refusal = /cannot be (confirmed|seated)|can no longer change|could not change the reservation/i;
+    const steps = [
+      ['confirm', 'confirmed', 'Confirmed'],
+      ['seat', 'seated', 'Seated'],
+      ['complete', 'completed', 'Completed'],
+    ] as const;
+    for (const [step, status, shownAs] of steps) {
+      const statuses = await tapTwice(page, row.locator(`[data-testid=reservation-list-row-${id}-${step}]`), `/reservation/reservations/${step}`);
+      expect(statuses[0], step).toBe(200);
+      expect(await reservationStatus(context, id)).toBe(status);
+      await expect(row).toContainText(shownAs);
+      await noFailureShown(page, refusal);
+    }
   } finally {
     await context.close();
   }
