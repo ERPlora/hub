@@ -545,7 +545,7 @@ Pasos:
 1. Con «Activar caja» encendido en Caja y sin sesión de caja abierta, cobra en efectivo (también un
    cobro repartido con una parte en efectivo).
 2. La hoja **Cobro** no cobra nada y dice «La caja está cerrada: abre una sesión de caja para cobrar en
-   efectivo.»; a quien puede abrirla le ofrece «Abrir sesión de caja», que abre encima del cobro la
+   efectivo.», que se quita en cuanto se elige otra forma de pago; a quien puede abrirla le ofrece «Abrir sesión de caja», que abre encima del cobro la
    ventana de apertura de **Caja**, con «Cajón», «Fondo de apertura» y «Notas». La pantalla **Vender**
    no cambia: la cuenta sigue ahí.
 3. Pulsa «Abrir sesión»: la ventana se cierra, sale «Sesión abierta» y el cobro sigue como estaba, ya

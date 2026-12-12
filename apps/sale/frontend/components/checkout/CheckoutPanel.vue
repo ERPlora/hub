@@ -8,7 +8,7 @@
 // What decides is the server's: the total, the cash limit and the ticket limit (preview), the methods
 // that may charge (`allowed`), the default document (`sale.pos_settings.get`); the client only adds up
 // what the person types, and the server re-checks it all when charging.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { HubIcon, toastWarning, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -186,6 +186,10 @@ const steps = useTemplateRef<InstanceType<typeof CheckoutSteps>>('steps');
 const charged = shallowRef<SaleOut | null>(null);
 const handed = shallowRef(false);
 const checkout = useCheckout({ onCharged: afterCharge });
+/** The last refusal as a form says it: one about how the sale is paid goes once the way to pay changes (SALE-F08). */
+const said = useRefusal(() => (checkout.failure.value?.kind === 'refused' ? checkout.failure.value : null));
+watch([tender.method, tender.legs], () => said.changed('payments'));
+const failure = computed(() => (checkout.failure.value?.kind === 'refused' && !said.showsError.value ? null : checkout.failure.value));
 const busy = computed(() => checkout.busy.value || (charged.value !== null && !handed.value));
 const chargeOpen = computed(() => busy.value || handed.value || checkout.failure.value?.kind === 'unknown');
 /** What the steps are mounted with, once the methods are there, for a sale that charges something: the payment being
@@ -461,7 +465,7 @@ function goToDrawer(): void {
       :block="block"
       :busy="checkout.busy.value"
       :ready="ready"
-      :failure="checkout.failure.value"
+      :failure="failure"
       :can-open-drawer="canOpenDrawer"
       @confirm="confirm"
       @blocked="onBlocked"
