@@ -254,10 +254,6 @@
         "label": "Sections of the automation"
       },
       "notTested": "You have not tried it yet: open Try it to see what it would do.",
-      "leaveTitle": "Leave without saving?",
-      "leaveMessage": "The changes you made will be lost.",
-      "leaveYes": "Leave",
-      "leaveNo": "Stay",
       "runTitle": "Run it now?",
       "runMessage": "It will really do what its steps say.",
       "runYes": "Yes, run it",

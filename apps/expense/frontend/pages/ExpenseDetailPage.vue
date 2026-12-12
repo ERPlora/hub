@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { fieldErrors, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, TopbarButton, toastError, toastInfo, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, HubIcon, TopbarButton, toastError, toastInfo, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -47,6 +47,7 @@ const summary = ref<ReviewSummary>(carried ?? { count: 0, total: 0, vat: 0 });
 const canManage = computed(() => session.can('expense.manage'));
 const current = computed(() => locallySaved.value?.id === props.id ? locallySaved.value : live.data.value?.id === props.id ? live.data.value : undefined);
 const dirty = computed(() => draft.value !== undefined && JSON.stringify(draft.value) !== synced.value);
+useUnsavedScreen(dirty);
 const readonly = computed(() => !canManage.value || (current.value?.status !== 'to_review' && !editing.value));
 const pending = computed(() => update.pending.value || confirmCommand.pending.value || paidCommand.pending.value || discardCommand.pending.value || readCommand.pending.value);
 /** The refusal of the last try, saving or confirming: the form takes each reason away once its field is corrected. */
