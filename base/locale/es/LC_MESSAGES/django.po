@@ -2016,6 +2016,16 @@ msgstr "Ninguna app tiene ese nombre o identificador."
 msgid "“%(said)s” matches several apps: %(names)s. Say which one."
 msgstr "«%(said)s» coincide con varias apps: %(names)s. Di cuál."
 
+#: base/queries/people.py
+#, python-format
+msgid "“%(said)s” matches several people: %(names)s. Say which one."
+msgstr "«%(said)s» coincide con varias personas: %(names)s. Di cuál."
+
+#: base/queries/roles.py
+#, python-format
+msgid "“%(said)s” matches several roles: %(names)s. Say which one."
+msgstr "«%(said)s» coincide con varios roles: %(names)s. Di cuál."
+
 #: base/services.py
 #, python-format
 msgid "Turn off %(apps)s first."
