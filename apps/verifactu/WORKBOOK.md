@@ -970,7 +970,8 @@ Pasos:
    tipo «Anulación».
 Entra: el registro de alta (o el número de su factura).
 Sale: el registro de anulación (avisa `verifactu.record.created`).
-Si falla: un alta rechazada no se anula (no está en la AEAT); una ya anulada, tampoco: «Este registro no se
+Si falla: sin motivo, «Escribe por qué la factura se emitió por error.» bajo el motivo, que se quita en cuanto se
+escribe y vuelve si se pulsa otra vez sin él. Un alta rechazada no se anula (no está en la AEAT); una ya anulada, tampoco: «Este registro no se
 puede anular: solo se anula un alta que está (o estará) en la AEAT y no tiene anulación.». Si la AEAT rechazó la
 anulación, se puede volver a anular: la nueva le dice a la AEAT que la anterior se rechazó.
 Implicados: INVOICE-F07

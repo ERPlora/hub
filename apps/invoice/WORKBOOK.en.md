@@ -746,7 +746,7 @@ cannot, the void goes ahead and both stay "pending", in sight, until "Issue now"
 Involved: SALE-F30
 
 ### INVOICE-F08 Rectify an invoice by hand
-<!-- from WORKBOOK.md sha256:0acb64ac6615 -->
+<!-- from WORKBOOK.md sha256:5690733b4112 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Rectify
@@ -785,7 +785,8 @@ collected); the original becomes "Cancelled" (announces `invoice.invoice.issued`
 by differences (partial refunds), this one rectifies exactly what is left, with one line per tax key at
 its own rate. If the original came from a quote (or is the F3 that replaced a ticket that came from one), what it
 invoiced of each item is left to invoice again in it (INVOICE-F35).
-If it fails: inside the window, translated. A date that is not today's (API or assistant): "A rectifying
+If it fails: inside the window, translated. Without a reason, "Write the reason of the rectification." under the
+reason, which goes as soon as one is typed and comes back if it is pressed again without one. A date that is not today's (API or assistant): "A rectifying
 invoice is dated the day it is issued…" and nothing is issued. On a rectifying invoice or a cancelled
 one, the window only says why. On a replaced ticket, "This ticket was already replaced by a full invoice:
 rectify the full invoice.". Two rectifications of the same invoice at once: the second waits for the

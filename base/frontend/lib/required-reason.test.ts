@@ -37,6 +37,7 @@ describe('useRequiredReason', () => {
     asked.reason.value = 'x';
     await nextTick();
     asked.reason.value = '';
+    await nextTick();
     asked.take();
     asked.reset();
     await nextTick();

@@ -1247,7 +1247,8 @@ Con Facturación, la rectificativa del tique entero (R5, serie «RECT») en la m
 (INVOICE-F07); si el tique había quedado pendiente, se emite antes, en la misma anulación. Si Facturación
 sigue sin poder, la anulación sigue adelante y los dos documentos quedan pendientes, a la vista
 (SALE-F29, «Emitir ahora»). Inventario repone el stock (INVENTORY-F23) y Clientes resta la compra (CUSTOMER-F21).
-Si falla: sin motivo, «Hace falta un motivo para anular una venta»; una venta que la persona no ve (la de
+Si falla: sin motivo, «Hace falta un motivo para anular una venta» bajo el motivo, que se quita en cuanto se escribe y
+vuelve si se pulsa «Anular» otra vez sin él; una venta que la persona no ve (la de
 otro, para un empleado), «Esa venta no existe.»; si se cobró como factura
 completa, «Esta venta lleva factura completa: emite una factura rectificativa en vez de anularla.»;
 con devoluciones, «Esta venta ya tiene devoluciones: devuelve el importe que queda en vez de
