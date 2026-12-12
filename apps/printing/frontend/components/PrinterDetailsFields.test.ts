@@ -59,11 +59,16 @@ describe('PrinterDetailsFields', () => {
     expect(s.lastDetails()).toEqual({ ...FACTORY_DETAILS, address: '192.168.4.1' });
   });
 
-  it('«Fill in from a photo» takes a photo of the sheet, and an icon picks one already taken', async () => {
+  it('«Fill in from a photo» takes a photo of the sheet, and another icon picks one already taken', async () => {
     const s = await setup({ locale: 'es' });
-    expect(s.find('printing-setup-photo').text()).toBe('Rellenar con una foto');
-    const pick = s.find('printing-setup-photo-pick');
-    expect([pick.text(), pick.attributes('aria-label'), pick.attributes('title')]).toEqual(['', 'Elegir una foto ya hecha', 'Elegir una foto ya hecha']);
+    for (const [testid, label] of [
+      ['printing-setup-photo', 'Rellenar con una foto'],
+      ['printing-setup-photo-pick', 'Elegir una foto ya hecha'],
+    ]) {
+      const button = s.find(testid);
+      expect([button.text(), button.attributes('aria-label'), button.attributes('title')], testid).toEqual(['', label, label]);
+      expect(button.find('[slot="icon-only"]').exists(), testid).toBe(true);
+    }
     const camera = s.find('printing-setup-photo-camera-input');
     const picker = s.find('printing-setup-photo-input');
     expect([camera.attributes('accept'), camera.attributes('capture')]).toEqual(['image/*', 'environment']);

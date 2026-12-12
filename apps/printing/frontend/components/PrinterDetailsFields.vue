@@ -125,23 +125,24 @@ onMounted(() => {
     class="printing-details__photo"
   >
     <ion-button
-      fill="outline"
+      fill="clear"
       data-testid="printing-setup-photo"
+      :aria-label="t('printing.setUp.wifi.photo')"
+      :title="t('printing.setUp.wifi.photo')"
       :disabled="disabled || busy"
       @click="camera?.click()"
     >
       <ion-spinner
         v-if="busy"
-        slot="start"
+        slot="icon-only"
         name="crescent"
         aria-hidden="true"
       />
       <HubIcon
         v-else
-        slot="start"
+        slot="icon-only"
         name="lucide:camera"
       />
-      {{ t('printing.setUp.wifi.photo') }}
     </ion-button>
     <ion-button
       fill="clear"
