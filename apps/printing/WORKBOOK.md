@@ -1014,8 +1014,8 @@ Pasos:
 9. Si la app no consigue conectar sola («La tableta no se ha podido conectar a la impresora.», abajo), junto a ese
    aviso y a los pasos del botón sale «Poner los datos de mi impresora». Abre tres campos ya rellenos con los valores
    de fábrica: «Red de la impresora» (Printer), «Clave de esa red» (vacía: no tiene) y «Dirección de la impresora»
-   (10.10.100.254), con «Corrígelos con lo que dice la hoja de configuración de tu impresora: se imprime manteniendo
-   pulsado el botón de avance de papel al encenderla.».
+   (10.10.100.254), con «Corrígelos con lo que dice la hoja de configuración de tu impresora. Para imprimirla, enciende
+   la impresora con FEED pulsado y suéltalo en cuanto empiece a imprimir: sale solo la hoja larga.».
 10. En vez de escribirlos, «Rellenar con una foto»: haz una foto de la hoja de configuración o elige una ya hecha. El
     asistente lee de ella el modo, la red, su clave y la dirección, con la misma lectura de fotos que Gastos y el menú
     del día, y deja los campos rellenos para que los revises; no se manda nada a la impresora hasta que pulsas
@@ -1035,8 +1035,9 @@ Si falla:
   podido conectar a la impresora.» y «Acepta la conexión que pide Android. Si no encuentra la impresora, haz que emita
   su red:», con estos pasos y «Poner los datos de mi impresora» (paso 9):
   1. «Apaga la impresora.»
-  2. «Enciéndela con FEED pulsado y suéltalo cuando imprima un papel.»
-  3. «Pulsa FEED una vez y espera a que salga otro papel. Está en chino: no hace falta leerlo.»
+  2. «Enciéndela con FEED pulsado y no lo sueltes: imprime una hoja larga y, justo después, un papel corto. Suéltalo
+     cuando salga el corto.»
+  3. «Pulsa FEED una vez y espera otro papel corto. Está en chino: no hace falta leerlo.»
   4. «Pulsa FEED una vez más.»
   5. «Cuando imprima la hoja, pulsa «Configurar» en la tableta.»
 - si la hoja de la foto dice que la impresora está en modo cliente («Run mode: STA»: busca una WiFi en vez de emitir

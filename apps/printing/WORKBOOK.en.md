@@ -1010,7 +1010,7 @@ Involved: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10, 
 SALE-F21, SALE-F29
 
 ### PRINTING-F27 Set up a WiFi printer straight out of the box
-<!-- from WORKBOOK.md sha256:10417f1af1d3 -->
+<!-- from WORKBOOK.md sha256:642c83b32f6a -->
 Status: not done — the ERPlora app for Android has yet to join for a moment the network the printer gives out, give
 it the business's WiFi, restart it and find it on that WiFi afterwards; and the "Set up my network printer" window has
 yet to carry the "Iggual WiFi" brand with its form and the help for the printer's button (ERPlora/app#123). The
@@ -1040,8 +1040,8 @@ Steps:
 9. If the app cannot connect by itself ("The tablet could not connect to the printer.", below), next to that notice
    and the button steps "Enter my printer's details" shows. It opens three fields already filled in with the factory
    values: "Printer's network" (Printer), "Password of that network" (empty: it has none) and "Printer's address"
-   (10.10.100.254), with "Correct them with what your printer's configuration sheet says: it prints when you switch
-   the printer on holding the feed button.".
+   (10.10.100.254), with "Correct them with what your printer's configuration sheet says. To print it, switch the
+   printer on holding FEED down and let go as soon as it starts printing: only the long sheet comes out.".
 10. Instead of typing them, "Fill in from a photo": take a photo of the configuration sheet or pick one already taken.
     The assistant reads from it the mode, the network, its password and the address, with the same photo reading as
     Expenses and the daily menu, and leaves the fields filled in for you to check; nothing is sent to the printer until
@@ -1062,8 +1062,9 @@ If it fails:
   find the printer, make the printer give out its network:", with these steps and "Enter my printer's details" (step
   9):
   1. "Switch the printer off."
-  2. "Switch it on holding FEED down and let go when it prints a paper."
-  3. "Press FEED once and wait for another paper to come out. It is in Chinese: there is no need to read it."
+  2. "Switch it on holding FEED down and keep holding: it prints a long sheet and, right after, a short paper. Let go
+     when the short one comes out."
+  3. "Press FEED once and wait for another short paper. It is in Chinese: there is no need to read it."
   4. "Press FEED once more."
   5. "When it prints the sheet, tap “Set up” on the tablet."
 - if the sheet in the photo says the printer is in client mode ("Run mode: STA": it looks for a WiFi instead of giving
