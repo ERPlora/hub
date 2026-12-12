@@ -13,9 +13,9 @@ from uuid import UUID
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext, Scope
-from live.errors import NotFound
+from live.errors import Conflict, NotFound
 from live.meta import LiveAppConfig, all_live_app_configs
-from live.operations import AI, operation
+from live.operations import AI, INTERNAL, operation
 
 from base import people as people_rules
 from base.apps_on import active_apps
@@ -24,13 +24,16 @@ from base.approvals import approvable_permissions
 from base.models import Membership
 from base.models.roles import BusinessRole
 from base.permissions import (
-    RoleHeld, VIEW_HOME, grantable, permissions_of_business_role, permissions_of_role, role_held, states_of_business_role,
+    MANAGE_ROLES, RoleHeld, VIEW_HOME, grantable, permissions_of_business_role, permissions_of_role, role_held,
+    states_of_business_role,
 )
 from base.roles import APPROVAL, basic_state, to_review
-from base.schemas.roles import RoleDetailIn, RoleDetailOut, RoleListIn, RoleListOut
+from base.schemas.people import PersonFoundOut, PersonIn
+from base.schemas.roles import RoleDetailIn, RoleDetailOut, RoleIn, RoleListIn, RoleListOut, RoleOut
 from base.sensitive import DATA_PERMISSIONS
+from base.text_search import named_as
 
-from .people import people_of
+from .people import people_of, person_of
 
 BUSINESS = _("The business")
 SENSITIVE_DATA = _("Sensitive data")
@@ -154,6 +157,58 @@ def roles_to_review(scope: Scope) -> int:
 def basic_role(key: str) -> Membership.Role | None:
     """The basic role ``key`` names, as erplora.com does; ``None`` for anything else."""
     return next((role for role in people_rules.ROLE_ORDER if role.value == key), None)
+
+
+#: What a person says that fits several roles of the business (``role_key``).
+ROLE_AMBIGUOUS = _("“%(said)s” matches several roles: %(names)s. Say which one.")
+
+
+def role_key(ctx: OperationContext, said: str) -> str:
+    """The key of the role ``said`` names, as ``base.role.list`` names it: its key or its id, else its name as the reader
+    reads it in the list (``named_as``). ``NotFound`` for none and ``Conflict`` naming them when several fit: the
+    assistant asks which one."""
+    with translation.override(ctx.language):
+        roles = [(role.value, str(role.label)) for role in people_rules.ROLE_ORDER]
+        roles += [(str(role.pk), role.name) for role in BusinessRole.objects.order_by("name")]
+        found = [role for role in roles if role[0] in {said.strip(), _as_id(said)}] or named_as(
+            roles, said, lambda role: role[1]
+        )
+        if not found:
+            raise NotFound(str(ROLE_NOT_FOUND), code="base.role_not_found")
+        if len(found) > 1:
+            names = ", ".join(label for _, label in found)
+            raise Conflict(str(ROLE_AMBIGUOUS) % {"said": said.strip(), "names": names}, code="base.role_ambiguous")
+    return found[0][0]
+
+
+def _as_id(said: str) -> str:
+    """``said`` as the list writes the id of a role of the business, when it is one."""
+    try:
+        return str(UUID(said))
+    except ValueError:
+        return ""
+
+
+# Not assistant tools: the role and the person a write on roles takes, found as that write finds them; its card names
+# them, and the write checks them with the same reads before the card. Whoever manages roles, as the writes ask.
+@operation("base.role.find", kind="query", permission=MANAGE_ROLES, input=RoleIn, output=RoleOut, ai=INTERNAL)
+def role_find(ctx: OperationContext, data: RoleIn) -> dict:
+    """The role a change, a deletion or a giving acts on, with how many people have it."""
+    key = role_key(ctx, data.role)
+    members, basic = members_by_role(ctx.scope), basic_role(key)
+    with translation.override(ctx.language):
+        if basic is not None:
+            found = _basic_out(basic, members)
+        else:
+            found = _own_out(business_role(key), members, configs_on(ctx.scope))
+    return {**found, "mine": key == ruling_key(ctx)}
+
+
+@operation("base.role.person", kind="query", permission=MANAGE_ROLES, input=PersonIn, output=PersonFoundOut, ai=INTERNAL)
+def role_person(ctx: OperationContext, data: PersonIn) -> dict:
+    """The person a role is given to."""
+    person = person_of(ctx, data.person)
+    return {"id": person["id"], "name": person["name"]}
 
 
 def business_role(key: str, *, for_update: bool = False) -> BusinessRole:
