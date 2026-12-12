@@ -664,7 +664,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:052a85e49a7c -->
+<!-- from WORKBOOK.md sha256:edf6ad8d66cf -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -687,9 +687,11 @@ Steps:
      always at the left end of the bar and only as its icon (its name, "Back", on hover and for the screen reader); on
      a tablet and a phone the menu's hamburger sits beside it. It goes back to the screen the person came down from;
      reached any other way (a link, a reload, the side menu or "My apps"), it goes to the screen it hangs from: from a
-     record, to its list, and from the main screen of an app, to the Home. On a screen with unsaved changes that asks
-     about them (the Automations editor), the arrow asks before leaving. "My apps" in the bar also leads out: the
-     sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
+     record, to its list, and from the main screen of an app, to the Home. On a screen with unsaved changes (settings,
+     a record or an editor whose "Save" has not been pressed), the arrow first asks "Discard changes?" ("What you
+     changed on this screen has not been saved."): "Keep editing" stays with what was changed and "Discard changes"
+     leaves. Any other way out of that screen (the side menu, "My apps", a link) asks the same; with no changes, it
+     leaves at once. "My apps" in the bar also leads out: the sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
      there even while the list loads, when it is empty or when it could not be read. The sheet always fits the
      page, with its title and its "×" in view, also in Chrome on a tablet or a phone with the address bar shown and
      with the interface size at 120 %; the apps that do not fit scroll inside the sheet.
@@ -698,8 +700,8 @@ Steps:
      and not saved, asks first "Discard changes?": "Keep editing", or back again, leaves it as it was, and "Discard
      changes" closes it. Those same windows ask the same question when "Cancel", "Close", the "×" or Escape is pressed
      and on a tap outside, on the phone and on the computer, and with nothing typed they close without asking. With
-     nothing open, it does the same as the bar's back arrow (on the main screen of an app it goes back to the Home, also
-     when that screen was reached through a link), and on the Home it sends the app to the background.
+     nothing open, it does the same as the bar's back arrow, its question on a screen with unsaved changes too (on the
+     main screen of an app it goes back to the Home, also when that screen was reached through a link), and on the Home it sends the app to the background.
 In: the apps of the person's menu (the same as the bar's "My apps" button).
 Out: how many times each app is opened in this browser (only to order them).
 If it fails: while loading, grey tiles and "Loading your apps…" for the screen reader. Without apps:
@@ -3634,7 +3636,7 @@ answering is what counts. If the pass of "Upgrade plan" does not arrive, the usu
 Involved: BASE-F11, BASE-F40, BASE-F106
 
 ### BASE-F105 Report a bad answer
-<!-- from WORKBOOK.md sha256:273686eb94da -->
+<!-- from WORKBOOK.md sha256:e894ab5a1b39 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3647,7 +3649,8 @@ Steps:
   3. "Report" sends it with the question that led to it and with whether its turn brought pages of the web: the Hub
      says so when it closes each round of the turn (also the one that stops at the card of a change or after too many
      steps, which brings none), and the chat keeps it with the answer; one round that brought them is enough. "Cancel"
-     sends nothing.
+     sends nothing; with a reason chosen or a comment written, closing it without reporting ("Cancel", the "×",
+     Escape, a tap outside or the system Back) first asks "Discard changes?".
   4. "Thank you, we have received your report." shows and it closes.
 In: the answer, the question, the reason, the comment and whether its turn brought pages of the web (when the chat
 does not know, an answer from before the mark or a round stopped while writing, it does not say).
