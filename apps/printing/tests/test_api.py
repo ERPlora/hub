@@ -10,6 +10,8 @@ from live.ninja import ensure_api_parity
 
 from apps.printing.api import router
 from apps.printing.tests.conftest import HOST, HUB_DB, RECEIPT, A
+from apps.printing.tests.test_sheet import ON_ITS_OWN, photo, wants
+from base.assistant import once
 from base.tests.routes import spa_routes
 from config.api import api
 
@@ -23,6 +25,7 @@ ROUTES = {
     ("POST", "/printing/printers/update", "printing.printer.update"),
     ("POST", "/printing/printers/test", "printing.printer.test"),
     ("POST", "/printing/printers/test_drawer", "printing.printer.test_drawer"),
+    ("POST", "/printing/printers/read_sheet", "printing.printer.read_sheet"),
     ("GET", "/printing/jobs", "printing.job.list"),
     ("GET", "/printing/jobs/summary", "printing.job.summary"),
     ("GET", "/printing/jobs/detail", "printing.job.get"),
@@ -242,3 +245,19 @@ def test_a_manager_retires_a_device_and_it_takes_nothing_more(make_user):
     assert get(manager, "/printing/devices").json()["rows"] == []
     refused = post(manager, "/printing/jobs/claim", {"printers": [till["id"]], "device": DEVICE})
     assert (refused.status_code, refused.json()["error"]["code"]) == (403, "printing.device_not_registered")
+
+
+@HUB_DB
+def test_the_owner_reads_a_printers_sheet_from_its_photo(admin_client, gateway, no_pauses):
+    gateway.reply(once.PATH, json=wants(ON_ITS_OWN))
+    read = post(admin_client, "/printing/printers/read_sheet", {"content_base64": photo()})
+    assert (read.status_code, read.json()) == (
+        200,
+        {"mode": "ap", "ssid": "Printer_8C21", "password": "12345678", "address": "10.10.100.254", "failure": ""},
+    )
+
+
+@HUB_DB
+def test_the_employee_does_not_read_a_printers_sheet(employee_client, gateway):
+    refused = post(employee_client, "/printing/printers/read_sheet", {"content_base64": photo()})
+    assert (refused.status_code, gateway.sent(once.PATH)) == (403, [])

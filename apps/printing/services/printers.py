@@ -13,14 +13,15 @@ from live.errors import Conflict, InvalidPayload
 from live.operations import atomic, operation
 from live.outbox import record_event
 
-from apps.printing import events
+from apps.printing import events, sheet
 from apps.printing.models import GENERIC_CODE_TABLES, MAX_CODE_TABLE, Printer, PrintJob, Settings
 from apps.printing.queries.job_printer import job_printer
 from apps.printing.queries.jobs import actor
 from apps.printing.queries.printers import find_printer, printer_row
 from apps.printing.queries.settings import DEFAULT_FIELDS, current_settings
-from apps.printing.schemas.printers import PrinterIn, PrinterOut, PrinterUpdateIn
+from apps.printing.schemas.printers import PrinterIn, PrinterOut, PrinterSheetIn, PrinterSheetOut, PrinterUpdateIn
 from apps.printing.services.writes import _queued
+from base.files.create import decoded
 
 DEFAULT_PORT = 9100
 #: The fields a change may set to null: a port that goes with the network, a code table that selects none.
@@ -235,6 +236,26 @@ def update_printer(ctx: OperationContext, data: PrinterUpdateIn) -> dict:
     record_event(ctx, events.PRINTER_UPDATED, {"id": str(printer.id), "fields": sorted(changes)})
     return printer_row(printer)
 
+
+
+@operation(
+    "printing.printer.read_sheet",
+    kind="command",
+    permission="printing.manage_settings",
+    input=PrinterSheetIn,
+    output=PrinterSheetOut,
+    expose_api=True,
+    ai={
+        "description": "Not an assistant tool: «Set up my network printer» reads the photo of a WiFi printer's "
+        "configuration sheet with it (PRINTING-F27).",
+        "risk": "normal",
+    },
+    database=False,
+)
+def read_sheet(ctx: OperationContext, data: PrinterSheetIn) -> dict:
+    """The network, key and address a WiFi printer's sheet says, read from its photo while the person waits: with no
+    database open, and nothing of it kept."""
+    return sheet.read(ctx.scope.key, decoded(data.content_base64))
 
 def _release_queue(ctx: OperationContext, printer: Printer, *, usage_changed: bool) -> None:
     """Its queued jobs it can no longer print go to the printer of their function now, or wait for one."""

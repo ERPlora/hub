@@ -42,7 +42,7 @@ def attachment(raw: bytes, content_type: str, name: str) -> dict:
     if content_type == "application/pdf":
         return _pdf(raw, name)
     if content_type.startswith("image/"):
-        return _photo(raw)
+        return photo(raw)
     raise NotRead("unsupported")
 
 
@@ -65,7 +65,8 @@ def _pdf(raw: bytes, name: str) -> dict:
     return {"type": "input_file", "filename": name, "mime_type": "application/pdf", "data": data}
 
 
-def _photo(raw: bytes) -> dict:
+def photo(raw: bytes) -> dict:
+    """The part of a turn that sends the photo ``raw`` as a smaller WebP; ``NotRead`` when it is no image or too large."""
     try:
         with Image.open(io.BytesIO(raw)) as image:
             if image.width * image.height > images.MAX_PIXELS:
