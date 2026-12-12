@@ -508,7 +508,7 @@ If it fails: without a connection, "Reconnecting…" and what is painted stays u
 Involved: ONLINE_ORDER-F06, ONLINE_ORDER-F09, ONLINE_ORDER-F10, ONLINE_ORDER-F16
 
 ### ONLINE_ORDER-F12 Turn on pickup orders and share their address
-<!-- from WORKBOOK.md sha256:883c811b6213 -->
+<!-- from WORKBOOK.md sha256:2f516cd7fa28 -->
 Status: done
 Actor: owner or administrator; the assistant, with the session of who speaks
 Screen: Settings
@@ -521,6 +521,8 @@ Steps:
 3. Below, in **Order-ahead address**, **Copy link** copies the address ("Link copied") to put it on the business's website or
    social media; **Print QR** prints its QR on a card for the shop window or the counter, and **Download QR** downloads
    the image. It is a single one for the business, different from the tables', and it neither expires nor changes.
+   The "Link copied" notice shows above **Print QR** and **Download QR**, without covering them: they can be tapped
+   right away.
 In: the app's settings and the business's hours (Schedules), which says whether its week is confirmed.
 Out: the saved settings, with who and when, and their notice; the order-ahead address and its QR.
 If it fails: nothing is saved and the notice says why. Whoever cannot change the settings does not see the tab ("You do

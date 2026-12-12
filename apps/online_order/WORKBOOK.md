@@ -484,6 +484,8 @@ Pasos:
 3. Debajo, en **Dirección para encargar**, **Copiar** copia la dirección («Enlace copiado») para ponerla en la web del
    negocio o en las redes; **Imprimir QR** imprime su QR en una tarjeta para el escaparate o el mostrador, y
    **Descargar QR** baja la imagen. Es una sola para el negocio, distinta de las de las mesas, y no caduca ni cambia.
+   El aviso «Enlace copiado» sale por encima de **Imprimir QR** y **Descargar QR**, sin taparlos: se pueden pulsar
+   enseguida.
 Entra: los ajustes de la app y el horario del negocio (Horarios), que dice si su semana está confirmada.
 Sale: los ajustes guardados, con quién y cuándo, y su aviso; la dirección para encargar y su QR.
 Si falla: no se guarda nada y el aviso dice el motivo. Quien no puede cambiar los ajustes no ve la pestaña («No tienes
