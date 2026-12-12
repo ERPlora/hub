@@ -53,10 +53,11 @@ describe('SettingsPage (STAFF-F22)', () => {
       ['Working day ends (HH:MM)', '18:00', true, true, 'After the start: a schedule’s day does not cross midnight.'],
     ]);
     const pause = s.field('default_break_duration');
+    // A text box with the number keyboard: a number box drops the comma a person types in Spanish.
     expect([pause.label, pause.value, pause.type, pause.helperText]).toEqual([
       'Break duration (minutes)',
       '60',
-      'number',
+      'text',
       'From 0 (no break) to 480 minutes, shorter than the working day.',
     ]);
     for (const name of RETIRED) expect(s.find(`staff-settings-${name}`).exists(), name).toBe(false);

@@ -5,9 +5,9 @@
 // changes («On behalf of the customer» = their card); whether a change waits for a yes in «Waiting for your answer»
 // («Ask me first», the default) or it makes it on its own; and its most turns, one to ten. What it only looks up
 // never waits.
-import { Combo, type ComboOption } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, serverWhole } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
-import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, nextTick, ref } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
@@ -21,8 +21,6 @@ import type { FixedByAppOut } from '../operations/flows';
 import LoadingNote from './LoadingNote.vue';
 import ValueBox from './ValueBox.vue';
 
-/** The server's limits (apps/flow/schemas.py `AssistantStep`). */
-const MAX_ROUNDS = 10;
 const MODES: readonly AssistantStep['mode'][] = ['ask', 'auto'];
 
 const props = defineProps<{
@@ -312,19 +310,13 @@ async function addTool(option: ComboOption | null): Promise<void> {
           {{ $t(`flow.assistant.modes.${mode}`) }}
         </IonSelectOption>
       </IonSelect>
-      <IonInput
-        :data-testid="`flow-assistant-rounds-${id}`"
-        type="number"
-        :min="1"
-        :max="MAX_ROUNDS"
-        :value="step.max_rounds"
+      <DecimalInput
+        whole
+        :testid="`flow-assistant-rounds-${id}`"
+        :model-value="String(step.max_rounds ?? '')"
         :label="$t('flow.assistant.rounds')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
         :error-text="error('max_rounds')"
-        :class="{ 'ion-invalid ion-touched': !!error('max_rounds') }"
-        @ion-input="change({ max_rounds: Number($event.detail.value) })"
+        @update:model-value="change({ max_rounds: serverWhole($event) as number })"
       />
     </div>
     <span
