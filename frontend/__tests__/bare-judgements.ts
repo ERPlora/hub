@@ -26,6 +26,19 @@ function bareNotices(text: string): { at: number; literal: string }[] {
 /** The message's translation key (`sale.void.reasonRequired`), or the literal when it says none. */
 const keyOf = (literal: string): string => /\bt\(\s*['"`]([\w.]+)['"`]/.exec(literal)?.[1] ?? literal.replace(/\s+/g, ' ');
 
+/** Where the statement at `from` ends: its `;` outside any bracket, the bracket that closes the block it is in, or
+ *  the end of the script. */
+function statementEnd(script: string, from: number): number {
+  let depth = 0;
+  for (let at = from; at < script.length; at++) {
+    const char = script[at];
+    if ('([{'.includes(char)) depth++;
+    else if (')]}'.includes(char) && --depth < 0) return at;
+    else if (char === ';' && depth === 0) return at;
+  }
+  return script.length;
+}
+
 /** The spans of `script` the refusal handed to FormModal comes from: the computed values on its way, and what the
  *  script writes into the refs it reads (`own.value = { … }`), up to the end of that statement. */
 function spansOf(error: string, script: string): [number, number][] {
@@ -38,8 +51,7 @@ function spansOf(error: string, script: string): [number, number][] {
   for (const origin of origins) {
     const name = origin.replace(/[.$]/g, '\\$&');
     for (const write of script.matchAll(new RegExp(`(?<![\\w$.])${name}\\.value\\s*=(?!=)`, 'g'))) {
-      const end = script.indexOf('\n', write.index);
-      spans.push([write.index, end === -1 ? script.length : end]);
+      spans.push([write.index, statementEnd(script, write.index)]);
     }
   }
   return spans;

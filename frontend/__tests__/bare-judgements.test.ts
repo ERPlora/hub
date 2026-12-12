@@ -25,6 +25,13 @@ describe('bareJudgements: a reason a window judges by itself, handed to FormModa
     expect([scanOf(written), scanOf(inline), scanOf(chained)].map((found) => found.length)).toEqual([1, 1, 1]);
   });
 
+  it('sees it written into a ref on a later line of the same statement, and nothing of the statement after it', () => {
+    const own = 'const own = shallowRef<FormModalError | null>(null);\nfunction confirm() {\n';
+    const later = windowOf(`${own}  own.value = name.value.trim()\n    ? null\n    : { message: t('x.nameRequired') };\n}`, 'own');
+    const next = windowOf(`${own}  own.value = null;\n  toast({ message: t('x.done') });\n}`, 'own');
+    expect([scanOf(later).length, scanOf(next).length]).toEqual([1, 0]);
+  });
+
   it('lets through a reason that names its field, a refusal with its fields and a notice the window does not hand FormModal', () => {
     const judged = windowOf("const error = computed(() => judged({ reason: missing.value ? t('x.required') : undefined }) ?? refusal(command.error.value, t('x.failed')));");
     const fields = windowOf("const error = computed(() => (bad.value ? { message: t('x.bad'), fields: { name: t('x.bad') } } : null));");
