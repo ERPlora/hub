@@ -1,16 +1,28 @@
 <script setup lang="ts">
-// «Set up my network printer» (PRINTING-F25), opened from «Search printers» inside the app. It asks the device
-// which printers of the brand answer, a new one at its factory address too, and switches the one the person
-// picks to take its address from the router (lib/setup.ts). A printer set up goes to the page as the draft of
-// «New printer»; one the business already had there is said so. Closing waits while a printer is being set up:
-// it is restarting, and its answer is what tells the page where it is.
+// «Set up my network printer» (PRINTING-F25, F27), opened from «Search printers» inside the app. For a brand plugged
+// into the router it asks the device which printers answer, a new one at its factory address too, and switches the
+// one the person picks to take its address from the router. A WiFi brand is not searched for: the person gives the
+// business's WiFi and the app hands it to the printer and finds it there (lib/setup.ts). Either way a printer set
+// up goes to the page as the draft of «New printer»; one the business already had there is said so. Closing waits
+// while a printer is being set up: it is restarting, and its answer is what tells the page where it is.
 import { EmptyState, FormModal, InlineFeedback } from '@erplora/ui/components';
-import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
+import { IonButton, IonInput, IonInputPasswordToggle, IonItem, IonLabel, IonList, IonNote, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useT } from '../composables/useT';
-import { nativeInvoke, type PrinterDraft } from '../lib/discovery';
-import { findPrintersToSetUp, type PrinterToSetUp, type SetupBrand, type SetupOutcome, type SetupSearch, setUpNetworkPrinter } from '../lib/setup';
+import { type Invoke, nativeInvoke, type PrinterDraft } from '../lib/discovery';
+import {
+  currentWifi,
+  findPrintersToSetUp,
+  type PrinterToSetUp,
+  type SetupBrand,
+  type SetupOutcome,
+  type SetupSearch,
+  setUpNetworkPrinter,
+  setUpWifiPrinter,
+  takesWifi,
+  type WifiStep,
+} from '../lib/setup';
 
 const props = defineProps<{ brands: readonly SetupBrand[]; known: readonly string[] }>();
 const open = defineModel<boolean>('open', { required: true });
@@ -22,35 +34,74 @@ const searching = shallowRef(false);
 const search = shallowRef<SetupSearch | null>(null);
 const working = shallowRef(false);
 const outcome = shallowRef<SetupOutcome | null>(null);
+const ssid = shallowRef('');
+// Only travels in the call to the app: it is never kept, and it is forgotten as the window closes.
+const password = shallowRef('');
+const step = shallowRef<WifiStep>('connecting');
 
+const wifi = computed(() => takesWifi(brand.value));
 const brandName = computed(() => props.brands.find((option) => option.id === brand.value)?.name ?? '');
 const printers = computed(() => (search.value?.kind === 'found' ? search.value.printers : []));
 
-type Notice = 'already' | 'unreachable' | 'setUpFailed' | 'denied' | 'unlinked' | 'failed';
+type Notice = 'already' | 'unreachable' | 'wifiUnreachable' | 'networkUnavailable' | 'setUpFailed' | 'denied' | 'unlinked' | 'failed';
 type View = Notice | 'searching' | 'working' | 'empty' | 'list';
+type Tone = 'success' | 'warning' | 'danger';
 
-const NOTICES: Record<Notice, { tone: 'success' | 'warning' | 'danger'; icon: string; testid: string; text: string }> = {
+/** What the person does on the printer for it to give out its own network, in order. */
+const BUTTON_STEPS = ['off', 'on', 'once', 'again', 'setUp'].map((key) => `printing.setUp.wifi.buttonSteps.${key}`);
+
+const NOTICES: Record<Notice, { tone: Tone; icon: string; testid: string; text: string; heading?: string; steps?: string[] }> = {
   already: { tone: 'success', icon: 'checkmark-circle-outline', testid: 'already', text: 'printing.setUp.already' },
   unreachable: { tone: 'warning', icon: 'warning-outline', testid: 'unreachable', text: 'printing.setUp.unreachable' },
+  wifiUnreachable: {
+    tone: 'warning',
+    icon: 'warning-outline',
+    testid: 'unreachable',
+    heading: 'printing.setUp.wifi.unreachable',
+    text: 'printing.setUp.wifi.unreachableHint',
+  },
+  networkUnavailable: {
+    tone: 'warning',
+    icon: 'warning-outline',
+    testid: 'network-unavailable',
+    heading: 'printing.setUp.wifi.networkUnavailable',
+    text: 'printing.setUp.wifi.networkUnavailableHint',
+    steps: BUTTON_STEPS,
+  },
   setUpFailed: { tone: 'danger', icon: 'cloud-offline-outline', testid: 'set-up-failed', text: 'printing.setUp.failed' },
   denied: { tone: 'warning', icon: 'warning-outline', testid: 'denied', text: 'printing.discover.denied' },
   unlinked: { tone: 'warning', icon: 'warning-outline', testid: 'unlinked', text: 'printing.discover.unlinked' },
   failed: { tone: 'danger', icon: 'cloud-offline-outline', testid: 'failed', text: 'printing.discover.failed' },
 };
-const OUTCOME_VIEW = { ready: 'already', unreachable: 'unreachable', unlinked: 'unlinked', failed: 'setUpFailed' } as const;
+const OUTCOME_VIEW = {
+  ready: 'already',
+  unreachable: 'unreachable',
+  networkUnavailable: 'networkUnavailable',
+  denied: 'denied',
+  unlinked: 'unlinked',
+  failed: 'setUpFailed',
+} as const;
+const STEP_TEXT: Record<WifiStep, string> = { connecting: 'printing.setUp.wifi.connecting', searching: 'printing.setUp.wifi.searching' };
 
 /** What the window shows: what is running, then how the set-up went, then what the search found. */
 const view = computed<View | null>(() => {
   if (searching.value) return 'searching';
   if (working.value) return 'working';
-  if (outcome.value) return OUTCOME_VIEW[outcome.value.kind];
+  if (outcome.value) {
+    const said = OUTCOME_VIEW[outcome.value.kind];
+    return said === 'unreachable' && wifi.value ? 'wifiUnreachable' : said;
+  }
   const found = search.value;
-  if (!found) return null;
+  if (wifi.value || !found) return null;
   if (found.kind !== 'found') return found.kind;
   return found.printers.length > 0 ? 'list' : 'empty';
 });
 const notice = computed(() => (view.value && view.value in NOTICES ? NOTICES[view.value as Notice] : null));
 const address = computed(() => (outcome.value?.kind === 'ready' ? outcome.value.draft.address : ''));
+const progress = computed(() => {
+  if (view.value === 'searching') return t('printing.setUp.searching', { brand: brandName.value });
+  return t(wifi.value ? STEP_TEXT[step.value] : 'printing.setUp.working');
+});
 
 async function find(): Promise<void> {
   const invoke = nativeInvoke();
@@ -63,12 +114,14 @@ async function find(): Promise<void> {
   }
 }
 
-async function setUp(printer: PrinterToSetUp): Promise<void> {
+/** Runs a set-up, the window held open meanwhile, and hands its printer to the page or says how it went. */
+async function settle(setting: (invoke: Invoke) => Promise<SetupOutcome>): Promise<void> {
   const invoke = nativeInvoke();
   let done: SetupOutcome = { kind: 'failed' };
+  outcome.value = null;
   working.value = true;
   try {
-    if (invoke) done = await setUpNetworkPrinter(invoke, { brand: brand.value, mac: printer.mac }, props.known);
+    if (invoke) done = await setting(invoke);
   } finally {
     working.value = false;
   }
@@ -76,19 +129,49 @@ async function setUp(printer: PrinterToSetUp): Promise<void> {
   else outcome.value = done;
 }
 
+function setUp(printer: PrinterToSetUp): Promise<void> {
+  return settle((invoke) => setUpNetworkPrinter(invoke, { brand: brand.value, mac: printer.mac }, props.known));
+}
+
+function setUpOnWifi(): Promise<void> {
+  const onStep = (now: WifiStep) => (step.value = now);
+  step.value = 'connecting';
+  return settle((invoke) => setUpWifiPrinter(invoke, { brand: brand.value, ssid: ssid.value, password: password.value, onStep }, props.known));
+}
+
+async function fillNetwork(): Promise<void> {
+  const invoke = nativeInvoke();
+  const current = invoke ? await currentWifi(invoke) : '';
+  if (!ssid.value) ssid.value = current;
+}
+
+/** A brand plugged into the router is searched for; a WiFi one asks for the business's WiFi. */
+function start(): void {
+  if (!wifi.value) return void find();
+  outcome.value = null;
+  void fillNetwork();
+}
+
+function submit(): void {
+  void (wifi.value ? setUpOnWifi() : find());
+}
+
 function chooseBrand(id: string): void {
   if (id === brand.value) return;
   brand.value = id;
-  void find();
+  password.value = '';
+  start();
 }
 
 watch(
   open,
   (now) => {
+    password.value = '';
     if (!now) return;
     brand.value = props.brands[0]?.id ?? '';
     search.value = null;
-    void find();
+    ssid.value = '';
+    start();
   },
   { immediate: true },
 );
@@ -99,11 +182,11 @@ watch(
     v-model:open="open"
     testid="printing-setup"
     :title="$t('printing.setUp.title')"
-    :submit-label="$t('printing.discover.again')"
-    :cancel-label="$t('printing.discover.close')"
-    :submit-disabled="searching || working"
+    :submit-label="wifi ? $t('printing.setUp.setUp') : $t('printing.discover.again')"
+    :cancel-label="wifi ? $t('printing.setUp.wifi.cancel') : $t('printing.discover.close')"
+    :submit-disabled="searching || working || (wifi && !(ssid && password))"
     :can-dismiss="() => !working"
-    @submit="find()"
+    @submit="submit()"
   >
     <ion-select
       data-testid="printing-setup-brand"
@@ -125,6 +208,38 @@ watch(
         {{ option.name }}
       </ion-select-option>
     </ion-select>
+    <template v-if="wifi">
+      <ion-input
+        v-model="ssid"
+        data-testid="printing-setup-ssid"
+        name="ssid"
+        :label="$t('printing.setUp.wifi.network')"
+        label-placement="stacked"
+        fill="outline"
+        mode="md"
+        autocapitalize="off"
+        :spellcheck="false"
+        :disabled="working"
+      />
+      <ion-input
+        v-model="password"
+        data-testid="printing-setup-password"
+        name="password"
+        type="password"
+        autocomplete="off"
+        :label="$t('printing.setUp.wifi.password')"
+        label-placement="stacked"
+        fill="outline"
+        mode="md"
+        :disabled="working"
+      >
+        <ion-input-password-toggle
+          slot="end"
+          :show-label="$t('printing.setUp.wifi.showPassword')"
+          :hide-label="$t('printing.setUp.wifi.hidePassword')"
+        />
+      </ion-input>
+    </template>
     <ion-item
       v-if="view === 'searching' || view === 'working'"
       lines="none"
@@ -135,18 +250,31 @@ watch(
         aria-hidden="true"
       />
       <ion-label class="ion-text-wrap">
-        <span :data-testid="`printing-setup-${view}`">
-          {{ view === 'searching' ? t('printing.setUp.searching', { brand: brandName }) : t('printing.setUp.working') }}
+        <span
+          :data-testid="`printing-setup-${view}`"
+          role="status"
+        >
+          {{ progress }}
         </span>
       </ion-label>
     </ion-item>
     <InlineFeedback
       v-else-if="notice"
+      class="ep-prose"
       :tone="notice.tone"
       :icon="notice.icon"
+      :heading="notice.heading && t(notice.heading)"
       :data-testid="`printing-setup-${notice.testid}`"
     >
       {{ t(notice.text, { address }) }}
+      <ol v-if="notice.steps">
+        <li
+          v-for="line in notice.steps"
+          :key="line"
+        >
+          {{ t(line) }}
+        </li>
+      </ol>
     </InlineFeedback>
     <EmptyState
       v-else-if="view === 'empty'"

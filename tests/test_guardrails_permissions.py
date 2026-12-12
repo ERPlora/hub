@@ -121,6 +121,11 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         PLATFORM,
         "The SaaS's collect_hub_usage reads what each business used on a day, measured that night (/internal/usage).",
     ),
+    "cart_checkout.cart.find": (
+        CHECKED_INSIDE,
+        "cart_checkout.manage_cart or cart_checkout.checkout, what the writes it checks before the assistant's card "
+        "ask for (CART_CHECKOUT-F02, F04, F05, F06, F08); no route and no assistant tool.",
+    ),
     "cash_register.session.find": (
         CHECKED_INSIDE,
         "cash_register.add_count, cash_register.add_movement or cash_register.close_session, what the three writes it "
@@ -178,6 +183,12 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         PLATFORM,
         "The Hub admin's «Restore to a separate copy…», for the platform's admins (staff and superuser); the worker "
         "makes the copy next to the business, which is never closed nor changed.",
+    ),
+    "invoice.invoice.find": (
+        CHECKED_INSIDE,
+        "invoice.add_invoice, invoice.view_invoice or invoice.rectify_invoice, what the writes that take an invoice by "
+        "its number ask before the assistant's card (emailing, marking paid, replacing, printing, rectifying); no route "
+        "and no assistant tool.",
     ),
     "reservation.reservation.named": (
         CHECKED_INSIDE,
