@@ -8,7 +8,7 @@ import { FormModal, type FormModalError } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonTextarea } from '@ionic/vue';
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 
 import { useRequiredReason } from '../../../../base/frontend/lib/required-reason';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
@@ -21,18 +21,8 @@ const open = defineModel<boolean>('open', { required: true });
 
 const t = useT();
 const command = useCommand('verifactu.record.cancel');
-const { reason, judgement, take, reset } = useRequiredReason(() => t('verifactu.detail.reasonRequired'));
+const { reason, judgement, take } = useRequiredReason(() => t('verifactu.detail.reasonRequired'), { open, command });
 const canDismiss = useUnsavedFormOnOpen('verifactu-cancel', reason, open);
-
-watch(
-  open,
-  (now) => {
-    if (!now) return;
-    reset();
-    command.error.value = null;
-  },
-  { immediate: true },
-);
 
 const error = computed<FormModalError | null>(() => judgement.value ?? refusal(command.error.value, t('verifactu.detail.actionFailed')));
 

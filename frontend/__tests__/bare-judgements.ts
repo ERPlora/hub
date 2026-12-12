@@ -3,7 +3,7 @@
 // without `fields`). FormModal keeps a notice of no field until the next try, so whoever has already typed the reason
 // still reads that it is missing; `judged({ reason: … })` names the field it is about, and FormModal takes it away as
 // soon as that field changes.
-import { bound, derivedValues, hubFile, originOf, read, type Reader, SOURCES, walk } from './form-modal-field-names';
+import { bound, derivedValues, hubFile, originOf, readWhole, type Reader, SOURCES, walk } from './form-modal-field-names';
 
 const WHY = 'it stays until the next try, judged({ <field>: … }) names the field it is about';
 
@@ -47,10 +47,9 @@ function spansOf(error: string, script: string): [number, number][] {
 
 /** Each reason the window at `path` judges by itself and hands FormModal as a notice of no field, as `<file>:<line>: …`. */
 export function bareJudgements(path: string, readFile: Reader): string[] {
-  const source = readFile(path);
-  const template = source ? read(source) : undefined;
-  if (!template) return [];
-  const script = template.scripts.map((block) => block.content).join('\n');
+  const whole = readWhole(path, readFile);
+  if (!whole) return [];
+  const { template, script } = whole;
   // Where each block starts in `script`, to tell the line of what is found in it.
   const starts = template.scripts.map((_, at) => template.scripts.slice(0, at).reduce((length, block) => length + block.content.length + 1, 0));
   const lineAt = (at: number): number => {

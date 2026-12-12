@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextTick } from 'vue';
+import { nextTick, shallowRef } from 'vue';
 
 import { useRequiredReason } from './required-reason';
 
@@ -32,15 +32,21 @@ describe('useRequiredReason', () => {
     expect(asked.judgement.value?.fields).toEqual({ reason: REQUIRED });
   });
 
-  it('starts afresh: no reason and nothing judged', async () => {
-    const asked = useRequiredReason(() => REQUIRED);
+  it('each opening of its window starts with no reason, nothing judged and no refusal of its command', async () => {
+    const open = shallowRef(true);
+    const command = { error: shallowRef<unknown>({ message: 'Already voided.' }) };
+    const asked = useRequiredReason(() => REQUIRED, { open, command });
+    expect(command.error.value).toBeNull();
     asked.reason.value = 'x';
     await nextTick();
     asked.reason.value = '';
     await nextTick();
     asked.take();
-    asked.reset();
+    command.error.value = { message: 'Already voided.' };
+    open.value = false;
     await nextTick();
-    expect([asked.reason.value, asked.judgement.value]).toEqual(['', null]);
+    open.value = true;
+    await nextTick();
+    expect([asked.reason.value, asked.judgement.value, command.error.value]).toEqual(['', null, null]);
   });
 });

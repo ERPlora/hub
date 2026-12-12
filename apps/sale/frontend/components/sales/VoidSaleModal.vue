@@ -10,7 +10,7 @@ import { FormModal, type FormModalError } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonTextarea } from '@ionic/vue';
-import { computed, watch } from 'vue';
+import { computed } from 'vue';
 
 import { useRequiredReason } from '../../../../../base/frontend/lib/required-reason';
 import { useUnsavedFormOnOpen } from '../../../../../base/frontend/lib/unsaved-changes';
@@ -28,17 +28,7 @@ const emit = defineEmits<{ voided: [] }>();
 
 const t = useT();
 const command = useCommand('sale.sale.void');
-const { reason, judgement, take, reset } = useRequiredReason(() => t('sale.void.reasonRequired'));
-
-watch(
-  open,
-  (now) => {
-    if (!now) return;
-    reset();
-    command.error.value = null;
-  },
-  { immediate: true },
-);
+const { reason, judgement, take } = useRequiredReason(() => t('sale.void.reasonRequired'), { open, command });
 
 const error = computed<FormModalError | null>(() => judgement.value ?? refusal(command.error.value, t('sale.void.failed')));
 

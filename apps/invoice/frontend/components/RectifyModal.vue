@@ -28,7 +28,7 @@ const TYPES: readonly RectificationType[] = ['R1', 'R2', 'R3', 'R4'];
 
 const t = useT();
 const command = useCommand('invoice.invoice.rectify');
-const { reason, judgement, take, reset } = useRequiredReason(() => t('invoice.rectify.reasonRequired'));
+const { reason, judgement, take } = useRequiredReason(() => t('invoice.rectify.reasonRequired'), { open, command });
 const type = shallowRef<RectificationType>('R1');
 /** The rectifying invoice issued: the window shows the result until it is closed. */
 const done = shallowRef<InvoiceOut | null>(null);
@@ -37,10 +37,8 @@ watch(
   open,
   (now) => {
     if (!now) return;
-    reset();
     type.value = 'R1';
     done.value = null;
-    command.error.value = null;
   },
   { immediate: true },
 );
