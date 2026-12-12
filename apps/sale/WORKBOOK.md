@@ -194,8 +194,9 @@ sesión de caja».
 #### Cuentas abiertas
 Desplegable del icono de tique de la cuenta: «Aparcar esta cuenta» con su explicación, «Cuentas
 abiertas» y «Toca una cuenta para retomarla.», y una fila por cuenta abierta del negocio (título o
-importe, hora e importe) con su papelera. Vacía: «No hay cuentas abiertas». Un fallo se pinta encima
-de las filas. Se cierra tocando fuera, con Esc o con el botón atrás del móvil.
+importe, hora e importe) con su papelera. El importe es el «Total» que enseña la cuenta al abrirla, ya con
+su descuento del tique. Vacía: «No hay cuentas abiertas». Un fallo se pinta encima de las filas. Se cierra
+tocando fuera, con Esc o con el botón atrás del móvil.
 
 #### Cuenta (precuenta)
 Ventana «Cuenta» que abre la impresora del pie («Imprimir cuenta»): el papel que se lleva a la mesa, con el aviso «Cuenta
