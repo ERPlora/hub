@@ -242,15 +242,14 @@ function onBlocked(reason: ChargeBlock, message: string): void {
   if (RECIPIENT_BLOCKS.has(reason.kind)) sideOpen.value = true;
 }
 
-/** The recipient as it was sent when the server refused it: its field errors last until it is edited. */
-const refusedRecipient = shallowRef('');
-watch(checkout.failure, () => (refusedRecipient.value = JSON.stringify(recipient.value)));
-/** What the server refused on a field of the recipient (SALE-F04), said under that field. */
+/** What the server refused on a field of the recipient (SALE-F04), said under that field until the recipient is edited. */
+watch(
+  () => JSON.stringify(recipient.value),
+  () => ['customer_tax_id', 'customer_id_type'].forEach((field) => said.changed(field)),
+);
 const recipientErrors = computed(() => {
-  const failure = checkout.failure.value;
-  const fields = failure?.kind === 'refused' ? failure.fields : undefined;
-  if (!fields || JSON.stringify(recipient.value) !== refusedRecipient.value) return undefined;
-  return { taxId: fields.customer_tax_id, idType: fields.customer_id_type };
+  const { customer_tax_id: taxId, customer_id_type: idType } = said.fieldErrors.value;
+  return taxId || idType ? { taxId, idType } : undefined;
 });
 watch(recipientErrors, (errors) => errors && (sideOpen.value = true));
 

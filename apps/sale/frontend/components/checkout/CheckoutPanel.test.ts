@@ -20,6 +20,7 @@ import {
 } from '../../__tests__/mount-sale';
 import { RECOVERY_DELAY_MS } from '../../composables/checkout/useCheckout';
 import CheckoutFoot from './CheckoutFoot.vue';
+import CheckoutSide from './CheckoutSide.vue';
 import {
   BLANK_RECIPIENT,
   METHODS_OP,
@@ -232,6 +233,7 @@ describe('CheckoutPanel: cash with the drawer closed (SALE-F08)', () => {
     await s.type('5', '0');
     await click(s.confirm());
     expect([s.text('sale-checkout-error'), s.find('sale-checkout-open-drawer').exists()]).toEqual([reason, true]);
+    expect(s.wrapper.findComponent(CheckoutSide).props('open')).toBe(false);
     await click(s.find('sale-checkout-method-m-card').element);
     expect([s.find('sale-checkout-error').exists(), s.find('sale-checkout-open-drawer').exists(), s.charges().length]).toEqual([false, false, 1]);
   });
