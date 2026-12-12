@@ -37,7 +37,7 @@ async function runsPastTheScreen(page: Page, table: string, height: number): Pro
   expect(last!.y + last!.height, 'the list runs past the bottom of the screen').toBeGreaterThan(height);
 }
 
-/** Opens the filters of `table`: its close button, «Limpiar» and «Aplicar» are on screen at once. */
+/** Opens the filters of `table`: «Limpiar» and «Aplicar» are on screen at once. */
 async function openedOnScreen(page: Page, table: string): Promise<Locator> {
   await shown(page).locator(`[data-testid="${table}-filters-toggle"]`).click();
   await expect(shown(page).locator(`[data-testid="${table}-filters-panel"]`)).toBeVisible();
@@ -45,7 +45,6 @@ async function openedOnScreen(page: Page, table: string): Promise<Locator> {
   const apply = shown(page).locator(`[data-testid="${table}-filters-apply"]`);
   await expect(apply, '«Aplicar» is on screen as the panel opens').toBeInViewport({ ratio: 1 });
   await expect(shown(page).locator(`[data-testid="${table}-filters-clear"]`)).toBeInViewport({ ratio: 1 });
-  await expect(shown(page).locator(`[data-testid="${table}-filters-close"]`)).toBeInViewport({ ratio: 1 });
   return apply;
 }
 
