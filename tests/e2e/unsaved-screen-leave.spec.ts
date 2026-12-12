@@ -7,11 +7,11 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
-import { shot } from './captures';
+import { capture } from './captures';
 import { cleanUp, createCard, e2eName } from './customer-helpers';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { hostPage, login } from './login';
-import { shown } from './page-on-view';
+import { FLEET_SIZES, shown } from './page-on-view';
 import { A } from './stack';
 
 /** The settings screens the QA left without being asked, by their app. */
@@ -28,12 +28,6 @@ const SCREENS = [
 ] as const;
 
 const FLOW_TAG = 'e2e unsaved ';
-
-const SIZES = [
-  { width: 1440, height: 900 },
-  { width: 820, height: 1180 },
-  { width: 375, height: 667 },
-] as const;
 
 const turnedOn: string[] = [];
 
@@ -143,13 +137,13 @@ test('BASE-F05: the side menu asks too, and Back with nothing changed leaves at 
 
 test('BASE-F05: the question in the three sizes', async ({ page }) => {
   await login(page, A, '/reservation/settings');
-  for (const size of SIZES) {
+  for (const size of FLEET_SIZES) {
     await page.setViewportSize(size);
     await page.goto(`${A}/reservation/settings`);
     await changeSomething(page);
     await pressBack(page);
     await expect(question(page)).toBeVisible();
-    await page.screenshot({ path: shot(`unsaved-screen-question-${size.width}x${size.height}`) });
+    await capture(page, `unsaved-screen-question-${size.width}x${size.height}`);
     await answer(page, 'keep');
   }
 });
