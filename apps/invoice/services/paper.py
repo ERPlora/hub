@@ -69,6 +69,7 @@ def _queued_job(ctx: OperationContext, request: dict):
     output=PaperOut,
     expose_api=True,
     ai={
+        "check": "invoice.invoice.find",
         "asks": {
             "en": (
                 "print FACT-2025-000317",
