@@ -8,7 +8,7 @@
 // - New: Number (empty = the first free number of the zone), Capacity, Width and Height (empty = the
 //   standard box) and Zone (`table.table.create`; the server puts it on the first free spot of the plan).
 // A number is required when editing; refusals (a number taken, a table with an open check) stay here.
-import { ConfirmDialog, DecimalInput, FormModal } from '@erplora/ui/components';
+import { ConfirmDialog, DecimalInput, FormModal, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -103,7 +103,7 @@ const numberMissing = computed(() => editing.value && !form.value.number.trim())
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 /** A whole number as the server takes it; anything else as typed, for the server to refuse. */
-const whole = (value: string): number => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : (value.trim() as unknown as number));
+const whole = (value: string): number => (serverWhole(value) ?? value.trim()) as number;
 
 function set<K extends keyof Form>(field: K, value: Form[K]): void {
   form.value = { ...form.value, [field]: value };

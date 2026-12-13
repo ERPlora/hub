@@ -3,7 +3,7 @@
 // Color; «Edit · {name}» adds Order and Active (off retires the role: no longer offered in the records,
 // which keep it). New sends `staff.role.create`; Edit only what changed with `staff.role.update`. The
 // server judges (a name already taken is its 409); its refusals stay in the dialog.
-import { DecimalInput, FormModal } from '@erplora/ui/components';
+import { DecimalInput, FormModal, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonText, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -59,7 +59,7 @@ const text = (value: unknown): string => (value === null || value === undefined 
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
 /** A whole number as the server takes it; anything else as typed, for the server to refuse. */
-const whole = (value: string): number => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : (value.trim() as unknown as number));
+const whole = (value: string): number => (serverWhole(value) ?? value.trim()) as number;
 
 function patch(role: RoleOut): RolePatchIn {
   const f = form.value;

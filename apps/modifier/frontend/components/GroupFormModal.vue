@@ -4,7 +4,7 @@
 // an option can repeat and the Order; Edit opens «Editing group — {name}» and sends only what changed
 // with `modifier.group.update`. The rules (a maximum below the minimum, a taken name) are the server's:
 // its refusal stays in the dialog, under its field, and what was typed stays.
-import { DecimalInput, FormModal } from '@erplora/ui/components';
+import { DecimalInput, FormModal, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -66,7 +66,7 @@ watch(
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 /** A whole number as the server takes it; anything else as typed, for the server to refuse. */
-const whole = (value: string): number => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : (value.trim() as unknown as number));
+const whole = (value: string): number => (serverWhole(value) ?? value.trim()) as number;
 
 function fields(): Required<GroupIn> {
   const f = form.value;

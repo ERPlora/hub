@@ -8,7 +8,7 @@
 // (hub#938). «Editing package — {name}» changes
 // everything but the lines (shown, fixed) and sends only what changed; an emptied closed price,
 // validity or uses removes it (null). Refusals stay in the dialog, under their field.
-import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, moneyFieldText, MoneyInput, parseMoney } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -132,11 +132,7 @@ const percentError = computed(() =>
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 /** A whole number as the server takes it, or null when empty; anything else as typed, for the server to refuse. */
-const wholeOrNull = (value: string): number | null => {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  return /^\d+$/.test(trimmed) ? Number(trimmed) : (trimmed as unknown as number);
-};
+const wholeOrNull = (value: string): number | null => serverWhole(value) as number | null;
 /** Minor units of a money field (empty = none); `undefined` when it is not an amount (the field says why). */
 const minor = (value: string, currency: Money): number | null | undefined => {
   const read = parseMoney(value, { money: currency });

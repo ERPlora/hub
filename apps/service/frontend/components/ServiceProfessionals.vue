@@ -10,7 +10,7 @@
 // loading; a list that cannot be read says so, with the reason and «Retry». «Assign» and a row's «Save» wait in grey
 // until the business answers its money, the one an own price is read in (hub#946); «Editing service» says it, with
 // «Retry», if that read fails.
-import { Combo, type ComboOption, DecimalInput, InlineFeedback, moneyFieldText, MoneyInput, parseMoney } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonToggle } from '@ionic/vue';
@@ -91,11 +91,7 @@ function changed(row: AssignmentOut): boolean {
 }
 
 /** Whole minutes as the server takes them (empty = none); anything else as typed, for the server to refuse. */
-const minutes = (value: string): number | null => {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  return /^\d+$/.test(trimmed) ? Number(trimmed) : (trimmed as unknown as number);
-};
+const minutes = (value: string): number | null => serverWhole(value) as number | null;
 
 async function act(run: () => Promise<unknown>, error: () => ApiError | null): Promise<boolean> {
   failure.value = null;

@@ -8,7 +8,7 @@
 // like an item's): a library image or a photo of its own, sent once the menu is saved (`set_image`, `upload_image`,
 // «Uploading photo…»); if the menu saved and the photo did not, the dialog says so with «Retry» (only the photo goes
 // again) and the menu keeps the photo it had.
-import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, moneyFieldText, MoneyInput, parseMoney } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -102,9 +102,7 @@ const taxMissing = computed(() => (tried.value && eatenIn.value && !form.value.t
 
 /** A whole number as the server takes it; anything else as typed, for the server to refuse. */
 function whole(value: string): number {
-  const trimmed = value.trim();
-  if (!trimmed) return 0;
-  return /^\d+$/.test(trimmed) ? Number(trimmed) : (trimmed as unknown as number);
+  return (serverWhole(value) ?? 0) as number;
 }
 
 function body(price: number): ComboIn {

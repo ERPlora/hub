@@ -7,17 +7,7 @@
 // dish's again). «Create» / «Save» wait in grey until the business has answered its money (the supplement is read in
 // it; hub#918). A supplement that is not an amount is never sent; the server's refusals (a taken name, too many
 // defaults, an own line worth nothing, an allergen off the list) stay under their field.
-import {
-  AllergenSelect,
-  type AllergenCode,
-  Combo,
-  type ComboOption,
-  FormModal,
-  MoneyInput,
-  moneyFieldText,
-  parseMoney,
-  DecimalInput,
-} from '@erplora/ui/components';
+import { type AllergenCode, AllergenSelect, Combo, type ComboOption, DecimalInput, FormModal, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -110,7 +100,7 @@ watch(money, (now, before) => {
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 /** A whole number as the server takes it; anything else as typed, for the server to refuse. */
-const whole = (value: string): number => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : (value.trim() as unknown as number));
+const whole = (value: string): number => (serverWhole(value) ?? value.trim()) as number;
 
 function fields(cents: number): Required<Omit<OptionIn, 'group' | 'group_id'>> {
   const f = form.value;

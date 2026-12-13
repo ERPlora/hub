@@ -9,7 +9,7 @@
 // the business's currency (its country's; a dash until it answers, and then an untouched amount takes its
 // decimals). «Create» and «Save» wait in grey until the business has answered its money (the amount is read in it;
 // hub#921); if that read fails, the dialog says so with «Retry» (hub#938).
-import { Combo, type ComboOption, DateField, DecimalInput, FormModal, moneyFieldText, MoneyInput, parseMoney } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, DecimalInput, FormModal, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -157,7 +157,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
 /** A decimal as the server reads it; as typed when unreadable (the server says why under its field). */
 const decimal = (value: string, places: number): string => readDecimal(value, places) ?? value.trim();
 /** A whole number as the server reads it; as typed when it is not one (the server says why). */
-const whole = (value: string): number => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : (value.trim() as unknown as number));
+const whole = (value: string): number => (serverWhole(value) ?? value.trim()) as number;
 const day = (value: string): string | null => value.trim() || null;
 /** Minor units of an amount in the business's `currency`; `null` when it is not one (the field says why). */
 const cents = (value: string, currency: Money): number | null => {

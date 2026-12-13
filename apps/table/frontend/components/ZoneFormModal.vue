@@ -6,7 +6,7 @@
 // - `plan` (the plan's pencil): «Edit zone» with Name and Description, «Delete zone» and «Save».
 // «Delete zone» (whoever may) asks first, and with tables in the zone it is off and says why. A created or
 // saved zone comes back in `saved` (the plan chooses a new one).
-import { DecimalInput, FormModal } from '@erplora/ui/components';
+import { DecimalInput, FormModal, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -71,7 +71,7 @@ watch(
 
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
-const whole = (value: string): number => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : (value.trim() as unknown as number));
+const whole = (value: string): number => (serverWhole(value) ?? value.trim()) as number;
 const title = computed(() => (props.zone ? t('table.zoneForm.titleEdit') : t('table.zoneForm.titleNew')));
 const submitLabel = computed(() => {
   if (!props.zone) return t('table.zoneForm.create');

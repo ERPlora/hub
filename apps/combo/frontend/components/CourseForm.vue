@@ -5,7 +5,7 @@
 // (the server places it). With a `course` it is «Course · {name}», keeps its place and sends only what
 // changed; «Cancel» or a save ends the edit (`done`). A missing name or a ceiling below the floor is
 // said before sending, under its field as the server's refusals.
-import { DecimalInput, type FormModalError, InlineFeedback, useFormRefusal } from '@erplora/ui/components';
+import { DecimalInput, type FormModalError, InlineFeedback, serverWhole, useFormRefusal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonCheckbox, IonInput } from '@ionic/vue';
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
@@ -58,10 +58,7 @@ watch(
 );
 
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
-const count = (value: string): number => {
-  const trimmed = value.trim();
-  return /^\d+$/.test(trimmed) ? Number(trimmed) : (trimmed as unknown as number);
-};
+const count = (value: string): number => (serverWhole(value) ?? value.trim()) as number;
 
 async function save(): Promise<void> {
   const name = form.value.name.trim();
