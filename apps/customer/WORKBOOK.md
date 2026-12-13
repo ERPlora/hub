@@ -1040,9 +1040,10 @@ id de la ficha, el grupo, la etiqueta o el campo junto al nombre de otro, la tar
 que se toca (hub#1280). Dicho solo por su nombre (entero o una parte), su teléfono o su email, la tarjeta dice la ficha,
 el grupo, la etiqueta o el campo que va a tocar la acción, con su nombre entero («Cliente: Ana García» para «ana» o para
 «ana@ejemplo.com»). Si lo dicho no encaja con ninguno o encaja con varios, no sale ninguna tarjeta: el asistente oye
-cuáles encajan, o que no existe, y pregunta cuál. Quien no puede ver los clientes no oye ningún nombre: el asistente le
-dice que no tiene permiso, también en lo que aprueba un encargado (unir fichas y cambiar grupos, etiquetas o campos).
-Si entre la tarjeta y el «sí» ese nombre pasa a ser de otro (otra ficha con ese email, un grupo activo con ese nombre),
+cuáles encajan, o que no existe, y pregunta cuál. La tarjeta sale para quien puede hacer la acción, aunque no pueda ver
+la lista de clientes. En lo que aprueba un encargado (unir fichas y cambiar grupos, etiquetas o campos), la tarjeta que
+espera su aprobación nombra el registro a quien ve los clientes; quien ni los ve ni puede hacer la acción no oye ningún
+nombre: el asistente le dice que no tiene permiso. Si entre la tarjeta y el «sí» ese nombre pasa a ser de otro (otra ficha con ese email, un grupo activo con ese nombre),
 no se toca nada y sale la tarjeta nueva.
 
 ### Lo que ofrece: consultas (leen, no cambian nada)
@@ -1069,9 +1070,13 @@ no se toca nada y sale la tarjeta nueva.
 | Una etiqueta por su id o por su nombre, también una no activa: lo que lee la tarjeta del asistente (BASE-F97) | ver | F06, F28 | no | `customer.tag.detail` |
 | Un campo personalizado por su id o por su nombre: lo que lee la tarjeta del asistente (BASE-F97) | ver | F04, F29 | no | `customer.field.detail` |
 | El nombre de un pedido abierto, como lo nombra Venta: lo que lee la tarjeta del asistente (BASE-F97) | ver (y ver las ventas, en Venta) | F19 | no | `customer.order.get` |
-| La ficha que una acción toma por su id o por lo dicho de ella (cambiarla, eliminarla, borrar sus datos, ponerle grupos o etiquetas); por su id, también una ya eliminada: lo que lee la tarjeta del asistente para nombrarla y lo que la acción comprueba antes de sacarla (BASE-F97). No es herramienta del asistente ni tiene ruta en la API | ver | F04, F06, F07, F16 | no | `customer.customer.find` |
-| La ficha duplicada de una unión, igual | ver | F13 | no | `customer.customer.duplicate` |
-| La ficha de la que cuelga una nota, una actividad o un consentimiento, o la que se pone en un pedido (sin decir ninguna, ninguna), igual | ver | F05, F14, F15, F19, F24 | no | `customer.customer.said` |
+| La ficha que una acción toma por su id o por lo dicho de ella (cambiarla, eliminarla, borrar sus datos, ponerle grupos o etiquetas); por su id, también una ya eliminada: lo que lee la tarjeta del asistente para nombrarla y lo que la acción comprueba antes de sacarla (BASE-F97). No es herramienta del asistente, no tiene ruta en la API ni sale en Automatizaciones | gestionar, eliminar o borrar datos | F04, F06, F07, F16 | no | `customer.customer.find` |
+| La ficha que se queda en una unión, igual | unir, o ver (quien pide la aprobación) | F13 | no | `customer.customer.merge_target` |
+| La ficha duplicada de una unión, igual | unir, o ver (quien pide la aprobación) | F13 | no | `customer.customer.duplicate` |
+| La ficha de la que cuelga una nota, una actividad o un consentimiento, o la que se pone en un pedido (sin decir ninguna, ninguna), igual | gestionar o anotar actividad | F05, F14, F15, F19, F24 | no | `customer.customer.said` |
+| El grupo que se cambia o se elimina, por su id o por su nombre, igual | configurar, eliminar, o ver (quien pide la aprobación de un cambio) | F27 | no | `customer.group.find` |
+| La etiqueta que se cambia o se elimina, igual | configurar, eliminar, o ver (quien pide la aprobación de un cambio) | F28 | no | `customer.tag.find` |
+| El campo personalizado que se cambia o se elimina, igual | configurar, o ver (quien pide la aprobación) | F29 | no | `customer.field.find` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -1272,9 +1277,9 @@ asistente.
   detrás, sin permiso, con un id de otro negocio o de algo que ya no está, el registro queda fuera, nunca su id:
   `tests/test_assistant_card_records.py`, y el trinquete `UNNAMED_REFERENCES` de
   `base/tests/test_assistant_card_values_references.py` impide que entre un dato sin marca.
-- En la fusión (F13), la referencia escrita `customer` de `MergeIn` lleva `A_CUSTOMER_REFERENCE` (`customer.customer.detail`
-  por `customer`) y `absorbed` lleva `A_DUPLICATE` (`customer.customer.duplicate` por `absorbed`, en
-  `schemas/merging.py`), las únicas marcas de una referencia escrita sin `as_said`. Así, «junta la ficha del
+- En la fusión (F13), la referencia escrita `customer` de `MergeIn` lleva `A_MERGE_TARGET` (`customer.customer.merge_target`
+  por `customer`) y `absorbed` lleva `A_DUPLICATE` (`customer.customer.duplicate` por `absorbed`), las dos en
+  `schemas/merging.py` y las únicas marcas de una referencia escrita sin `as_said`. Así, «junta la ficha del
   611 222 444 dentro de la del 611 222 333» sale en la tarjeta como «Cliente: Ana QA» y «Ficha duplicada: Ana QA
   copia», no como los dos teléfonos: se ve quién se queda antes de algo que no se deshace. La fusión comprueba las dos
   con esas mismas lecturas antes de su tarjeta (`check`): si una referencia no encaja con una sola ficha viva, no sale
@@ -1290,16 +1295,22 @@ asistente.
   ponerle grupos o etiquetas) lleva `A_CARD_SAID`, que lee con `customer.customer.find`; `customer` de
   `CustomerOfIn` y `OrderLinkIn` (nota, actividad, consentimiento y pedido), `A_CUSTOMER_OF_SAID`, con
   `customer.customer.said`, que usa `said_customer` (sin decir ninguna, ninguna: quitar el cliente de un pedido); y
-  `group`, `tag` y `field`, `A_GROUP_SAID`, `A_TAG_SAID` y `A_FIELD_SAID`, con `customer.group.detail`,
-  `customer.tag.detail` y `customer.field.detail`. Todas buscan con el mismo `find_customer`, `find_group`,
+  `group`, `tag` y `field`, `A_GROUP_SAID`, `A_TAG_SAID` y `A_FIELD_SAID`, con `customer.group.find`,
+  `customer.tag.find` y `customer.field.find` (las `*.detail` siguen nombrando por su id). Todas buscan con el mismo `find_customer`, `find_group`,
   `find_tag` y `find_field` que la escritura (`customer.customer.find`, por su id, también una ficha ya eliminada,
   como eliminarla o borrar sus datos otra vez; el grupo, la etiqueta o el campo activo antes que uno que ya no lo
   está). Cada escritura comprueba esos datos con la misma lectura antes de su tarjeta (`check`, que pide declarar `ai`
   como diccionario): si las palabras no encajan con uno solo, no sale tarjeta y el asistente oye el aviso de la
-  lectura y pregunta cuál; lo encontrado va en la huella del «sí» (BASE-F97). Las lecturas piden ver clientes, así que
-  quien no los ve oye que no tiene permiso, también en lo que aprueba un encargado. `customer` de `CustomerRefIn` lleva
-  además `name_of: "id"`, porque su marca no lee con la misma lectura que `id` y Automatizaciones los ofrece como un
-  solo dato. Con `as_said`, si no hay persona detrás, la tarjeta dice las palabras tal como llegan. Lo vigilan
+  lectura y pregunta cuál; lo encontrado va en la huella del «sí» (BASE-F97). Cada una de esas lecturas pide lo que
+  piden las escrituras que comprueba, ni más ni otro distinto: se declara sin permiso (`permission=None`) y dentro llama
+  a `base.permissions.require_any` con los de sus escrituras (`CARD_WRITES`, `HUNG_FROM_A_CARD`, `MERGE`,
+  `GROUP_OR_TAG_WRITES` y `FIELD_WRITES` de `queries/records.py`; cada una, en `OPEN_OPERATIONS` de
+  `tests/test_guardrails_permissions.py`). Unir fichas y cambiar grupos, etiquetas y campos los aprueba un encargado a
+  quien no tiene su permiso, así que sus lecturas dejan pasar también a quien ve los clientes: el empleado que pide la
+  aprobación recibe la tarjeta con el registro nombrado, y quien no ve los clientes (la gestoría) oye que no tiene
+  permiso, sin ningún nombre. Sin permiso fijo, estas lecturas no salen en Automatizaciones. Las palabras junto a un
+  `id` (`customer` de `CustomerRefIn` y de `MergeIn`, `group`, `tag` y `field`) llevan además `name_of: "id"`,
+  porque su marca no lee con la misma lectura que `id` y Automatizaciones los ofrece como un solo dato. Con `as_said`, si no hay persona detrás, la tarjeta dice las palabras tal como llegan. Lo vigilan
   `tests/test_assistant_said_records.py` y la prueba de la clase, `base/tests/test_assistant_card_said_records.py`.
   Junto al id de su propio registro (`id` o `customer_id`, el que la escritura usa sin mirar el nombre), la
   tarjeta no las lee ni las enseña (`unless_given`, hub#1280; `UNLESS_SAID` de `tests/test_assistant_card_records.py`,

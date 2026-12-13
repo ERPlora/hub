@@ -1069,7 +1069,7 @@ What is **not** shared: the visit history on the card (Appointments only, F24) a
 (F25).
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:247634456c79 -->
+<!-- from WORKBOOK.md sha256:9128e3041c91 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of
 whoever uses it) and the API, with the same rules and the same permissions. Lists come in pages of up to
@@ -1091,14 +1091,16 @@ field): if the id of the card, group, tag or field comes beside another one's na
 the one of the id, which is the one touched (hub#1280). Said only by its name (whole or a part), its phone or its
 email, the confirmation card says the card, group, tag or field the action is going to touch, by its whole name
 ("Customer: Ana García" for "ana" or for "ana@ejemplo.com"). If what was said fits none or fits several, no
-confirmation card is shown: the assistant hears which ones fit, or that none exists, and asks which one. Whoever may
-not see the customers hears no name: the assistant tells them they lack the permission, also in what a manager
-approves (merging cards and changing groups, tags or fields). If between the confirmation card and the "yes" that name
+confirmation card is shown: the assistant hears which ones fit, or that none exists, and asks which one. The
+confirmation card is shown to whoever may do the action, even if they cannot see the customer list. In what a manager
+approves (merging cards and changing groups, tags or fields), the confirmation card that waits for that approval names
+the record to whoever sees the customers; whoever neither sees them nor may do the action hears no name: the assistant
+tells them they lack the permission. If between the confirmation card and the "yes" that name
 comes to belong to another one (another card with that email, an active group with that name), nothing is touched and
 the new confirmation card is shown.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:0afc182d8e73 -->
+<!-- from WORKBOOK.md sha256:a980118b45cd -->
 
 | What it gives | Who may | Flows | Live | Service |
 |---|---|---|---|---|
@@ -1122,9 +1124,13 @@ the new confirmation card is shown.
 | A tag by its id or by its name, also an inactive one: what the assistant's card reads (BASE-F97) | view | F06, F28 | no | `customer.tag.detail` |
 | A custom field by its id or by its name: what the assistant's card reads (BASE-F97) | view | F04, F29 | no | `customer.field.detail` |
 | The name of an open order, as Sales names it: what the assistant's card reads (BASE-F97) | view (and view sales, in Sales) | F19 | no | `customer.order.get` |
-| The card an action takes by its id or by what is said of it (changing it, deleting it, erasing its data, giving it groups or tags); by its id, also one already deleted: what the assistant's card reads to name it and what the action checks before showing it (BASE-F97). It is no tool of the assistant and has no route in the API | view | F04, F06, F07, F16 | no | `customer.customer.find` |
-| The duplicate card of a merge, likewise | view | F13 | no | `customer.customer.duplicate` |
-| The card a note, an activity or a consent hangs from, or the one put on an order (with none said, none), likewise | view | F05, F14, F15, F19, F24 | no | `customer.customer.said` |
+| The card an action takes by its id or by what is said of it (changing it, deleting it, erasing its data, giving it groups or tags); by its id, also one already deleted: what the assistant's card reads to name it and what the action checks before showing it (BASE-F97). It is no tool of the assistant, has no route in the API and does not show in Automations | manage, delete or erase data | F04, F06, F07, F16 | no | `customer.customer.find` |
+| The card that stays in a merge, likewise | merge, or view (whoever asks for the approval) | F13 | no | `customer.customer.merge_target` |
+| The duplicate card of a merge, likewise | merge, or view (whoever asks for the approval) | F13 | no | `customer.customer.duplicate` |
+| The card a note, an activity or a consent hangs from, or the one put on an order (with none said, none), likewise | manage or note activity | F05, F14, F15, F19, F24 | no | `customer.customer.said` |
+| The group being changed or deleted, by its id or its name, likewise | configure, delete, or view (whoever asks for the approval of a change) | F27 | no | `customer.group.find` |
+| The tag being changed or deleted, likewise | configure, delete, or view (whoever asks for the approval of a change) | F28 | no | `customer.tag.find` |
+| The custom field being changed or deleted, likewise | configure, or view (whoever asks for the approval) | F29 | no | `customer.field.find` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:0f4967e2b658 -->
