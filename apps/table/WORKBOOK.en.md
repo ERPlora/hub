@@ -698,7 +698,7 @@ same table without another check.
 Involved: TABLE-F14, TABLE-F17, SALE-F24, KITCHEN-F05
 
 ### TABLE-F17 Split the check of a table
-<!-- from WORKBOOK.md sha256:79bf69b2d7ec -->
+<!-- from WORKBOOK.md sha256:5b153315f391 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -706,8 +706,8 @@ Steps:
 1. On the plan, press and hold the occupied table and, in its window, tap "Split check".
 2. Mark the lines that go to the new check (those of its check in Sales, each with its amount in the
    business's currency) and tap "Split". With nothing marked, the new one is born empty.
-3. Tables opens a second check at the same table (1 guest) and Sales moves the marked lines to it with
-   their discount, in the same operation. Charging one closes only that one: the table stays Occupied with the other. It
+3. Tables opens a second check at the same table (1 guest), with the same ticket discount, and Sales
+   moves the marked lines to it, in the same operation. Charging one closes only that one: the table stays Occupied with the other. It
    can be split even if the table is blocked or deactivated: nobody new is seated.
 4. With the assistant: "split table 4's check, they're paying separately" (naming no lines, the new one
    is born empty).

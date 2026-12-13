@@ -1057,7 +1057,7 @@ no longer exists does not stay on screen.
 Involved: TABLE-F33
 
 ### SALE-F23 Split a table's check
-<!-- from WORKBOOK.md sha256:9b77ab393f90 -->
+<!-- from WORKBOOK.md sha256:ea683f565dc8 -->
 Status: done — the "Split check" button belongs to Tables' table control (TABLE-F17)
 Vertical: restaurant
 Actor: employee, manager
@@ -1068,9 +1068,9 @@ Steps:
    lines, the new check is born empty.
 In: the check and the lines that move.
 Out: two open checks that add up to the same as the original to the cent (announces: check opened). The
-percent of the "Ticket discount" goes with the lines that move, on top of whatever each line already had,
-and a fixed amount is shared between the two in proportion to what each one holds; what a manager
-authorised is not asked again when charging.
+new one is born with the same "Ticket discount" percent as the original, also when it is born empty, and
+the lines move with the discount they already had; a fixed amount is shared between the two in
+proportion to what each one holds. What a manager authorised is not asked again when charging.
 If it fails: if another device is charging that check, the split waits and, if it charged it, is refused
 ("The check changed…") without moving anything.
 Involved: TABLE-F17

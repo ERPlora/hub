@@ -43,18 +43,17 @@ def keep_discounts_when_joining(source: Order, target: Order, moving: list[Order
 
 
 def keep_discounts_when_splitting(order: Order, new_order: Order, moving: list[OrderLine]) -> None:
-    """Splitting a check changes nothing that is owed: its ticket percent goes with the lines that move, and its fixed
-    amount is shared in proportion to what each check keeps, with who approved it. ``moving`` is changed in memory:
-    whoever moves those lines saves them."""
+    """Splitting a check changes nothing that is owed: the new check is born with the same ticket percent and who
+    approved it, its lines move as they were, and the fixed amount is shared in proportion to what each check keeps."""
     moved = {line.pk for line in moving}
     kept = sum(line.line_total for line in order.lines.live().unpaid() if line.pk not in moved)
     order.discount_amount, new_order.discount_amount = pricing.allocate(
         order.discount_amount, [kept, sum(line.line_total for line in moving)]
     )
+    new_order.discount_percent = order.discount_percent
     new_order.discount_approved_by = order.discount_approved_by
     order.save(update_fields=["discount_amount", "updated_at"])
-    new_order.save(update_fields=["discount_amount", "discount_approved_by", "updated_at"])
-    _with_ticket_percent(moving, order)
+    new_order.save(update_fields=["discount_percent", "discount_amount", "discount_approved_by", "updated_at"])
 
 
 def _with_ticket_percent(lines: list[OrderLine], order: Order) -> list[OrderLine]:
