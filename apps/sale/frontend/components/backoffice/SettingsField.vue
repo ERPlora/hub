@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // One row of the till settings (SALE-F34), as the old generated settings screen painted it: an `ion-item`
 // with the setting's name and explanation and its control — a switch or the document choice at the end
-// of the row; a number, a text or a multi-line text (the receipt header: name, then address) in an
-// outlined md box under the name. Blocked, nothing can be changed. A refusal of the server for this field
+// of the row; a whole number (a text box with the number keyboard, which keeps a comma for the server to refuse), a
+// text or a multi-line text (the receipt header: name, then address) in an outlined md box under the name. Blocked, nothing can be changed. A refusal of the server for this field
 // is said at it. The value travels as the form keeps it: a boolean for a switch, text for the rest.
+import { DecimalInput } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonInput, IonItem, IonLabel, IonSelect, IonSelectOption, IonTextarea, IonToggle } from '@ionic/vue';
 import { computed } from 'vue';
@@ -65,23 +66,16 @@ const text = (value: unknown): string => (value === null || value === undefined 
           {{ error }}
         </p>
       </ion-label>
-      <ion-input
+      <DecimalInput
         v-if="field.control === 'number'"
+        whole
         class="sale-setting__input sale-setting__input--number"
-        :data-testid="testid"
-        :value="text(value)"
-        type="number"
-        inputmode="numeric"
-        :min="field.min"
-        :max="field.max"
-        step="1"
-        fill="outline"
-        mode="md"
+        :testid="testid"
+        :model-value="text(value)"
         :aria-label="label"
         :disabled="disabled"
         :error-text="error"
-        :class="invalid"
-        @ion-input="emit('update:value', text($event.detail.value))"
+        @update:model-value="emit('update:value', $event)"
       />
       <ion-input
         v-else-if="field.control === 'text'"
