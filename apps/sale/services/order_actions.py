@@ -29,6 +29,7 @@ from apps.sale.schemas.orders import (
     OrderSplitIn,
     OrderSplitOut,
 )
+from apps.sale.services.discounts import keep_discounts_when_joining
 from apps.sale.services.line_vouchers import _release_vouchers
 from apps.sale.services.orders import (
     ORDER_UNAVAILABLE,
@@ -203,7 +204,8 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
     output=OrderOut,
     ai=AI(
         description="Join two open checks: every unpaid line of the first moves to the second (what was sent to the kitchen "
-        "keeps its round) and the first ends voided. Repeating it changes nothing.",
+        "keeps its round) and the first ends voided. The joined check comes to what both did: each check's discount "
+        "stays with its own lines. Repeating it changes nothing.",
         risk="normal",
         asks={
             "en": (
@@ -238,11 +240,14 @@ def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
     if source.status != Order.Status.OPEN:
         raise Conflict(str(ORDER_CHANGED), code="sale.order_changed")
     moving = list(source.lines.live().unpaid().order_by("position", "id"))
+    keep_discounts_when_joining(source, target, moving)
     position = _next_position(target)
     for offset, line in enumerate(moving):
         line.order = target
         line.position = position + offset
-    OrderLine.objects.bulk_update(moving, ["order", "position"])
+    OrderLine.objects.bulk_update(
+        moving, ["order", "position", "discount_percent", "discount_approved_by", "line_total"]
+    )
     source.status = Order.Status.VOIDED
     source.voided_by = actor(ctx)
     source.closed_at = timezone.now()
