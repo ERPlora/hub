@@ -128,7 +128,7 @@ describe('PrintersPage', () => {
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/printing/printers/test', query: {}, body: { printer_id: 'p1' } }]);
     expect(toastSuccess).toHaveBeenCalledWith('Test page sent to the queue of Till.');
     s.answer(409, { error: { code: 'printing.printer_inactive', message: 'That printer is inactive: activate it to test it.' } });
-    s.table().vm.$emit('action', { actionId: 'test', row: TILL });
+    s.table().vm.$emit('action', { actionId: 'test', row: KITCHEN });
     await flush();
     expect(toastError).toHaveBeenCalledWith('That printer is inactive: activate it to test it.');
   });
@@ -144,7 +144,7 @@ describe('PrintersPage', () => {
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/printing/printers/test_drawer', query: {}, body: { printer_id: 'p1' } }]);
     expect(toastSuccess).toHaveBeenCalledWith('Drawer test sent to the queue of Till.');
     s.answer(409, { error: { code: 'printing.printer_inactive', message: 'That printer is inactive: activate it to test it.' } });
-    s.table().vm.$emit('action', { actionId: 'testDrawer', row: TILL });
+    s.table().vm.$emit('action', { actionId: 'testDrawer', row: KITCHEN });
     await flush();
     expect(toastError).toHaveBeenCalledWith('That printer is inactive: activate it to test it.');
     s.answer(500, { error: { code: 'internal_error', message: 'boom' } });
