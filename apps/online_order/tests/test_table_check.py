@@ -66,6 +66,16 @@ def test_whatever_the_till_put_in_it_is_shown_without_redsys(hub_a, table, code,
     assert shown(check(code)) == [(name, 1, amount) for name, amount in expected]
 
 
+def test_the_check_s_discount_is_shown_and_taken_off_its_total_without_redsys(hub_a, table, code, dishes):
+    turn_off(hub_a, "redsys")
+    check_id = seat(table)
+    rung_up(check_id, dishes["croquettes"])
+    rung_up(check_id, dishes["cola"])
+    run("sale.order.set_discount", {"order_id": check_id, "discount_percent": "10"}, ctx_for("hub_manager"))
+    said = check(code)
+    assert (said.discount, said.total) == (100, 900)
+
+
 def test_a_check_split_in_two_at_the_table_is_shown_whole(hub_a, table, code, dishes):
     turn_off(hub_a, "redsys")
     first = seat(table)
