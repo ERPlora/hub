@@ -71,12 +71,17 @@ def test_two_checks_with_the_same_ticket_discount_keep_it_on_the_whole_check(bar
     assert merged.discount_percent == 10
 
 
-def test_a_line_discount_compounds_with_its_checks_ticket_discount(bar):
+def beer_with_both_discounts_joined():
+    """Table 9's beer at 10 % off its line and 10 % off its check, joined to table 10's water."""
     table_9, table_10 = open_check("BEE"), open_check("WAT")
     [beer] = table_9.lines
     run("sale.order.set_line_discount", {**ref(table_9), "line_id": str(beer.id), "discount_percent": "10"})
     discount(table_9, "10")
-    merged = merge(table_9, table_10)
+    return merge(table_9, table_10)
+
+
+def test_a_line_discount_compounds_with_its_checks_ticket_discount(bar):
+    merged = beer_with_both_discounts_joined()
     # 2,20 € less 10 % and 10 % again is 1,78 €: the line carries 19 %.
     assert (merged.provisional_total, till_total(merged)) == (178 + 200, 378)
     assert percents(merged)["Beer"] == 19
@@ -120,11 +125,7 @@ def test_an_amount_a_manager_approved_is_not_asked_again_after_joining(bar):
 
 def test_a_line_left_above_the_maximum_by_both_discounts_asks_a_manager_at_the_charge(bar):
     run("sale.settings.update", {"max_discount_percent": 10})
-    table_9, table_10 = open_check("BEE"), open_check("WAT")
-    [beer] = table_9.lines
-    run("sale.order.set_line_discount", {**ref(table_9), "line_id": str(beer.id), "discount_percent": "10"})
-    discount(table_9, "10")
-    merged = merge(table_9, table_10)
+    merged = beer_with_both_discounts_joined()
     # Nobody approved the 19 % the beer's line now carries, and the maximum is 10 %.
     with pytest.raises(Conflict) as refusal:
         charge_as_an_employee(merged)
