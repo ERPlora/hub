@@ -1033,7 +1033,8 @@ se envía otra vez. Juntar no cambia lo que se debe: la que queda suma lo que de
 tenían el mismo «Descuento del tique», sigue en el pie de la que queda; si no, el porcentaje de cada una
 pasa a sus propias líneas, sumado al que ya tuviera la línea (un 10 % sobre una línea con −10 % la deja
 en −19 %), y el de una nunca rebaja las líneas de la otra. Los importes fijos se suman, y lo que
-autorizó un responsable no se vuelve a pedir al cobrar. La absorbida queda anulada y dice con cuál se juntó: el TPV que la tenía en
+autorizó un responsable no se vuelve a pedir al cobrar. Una línea que así queda con más descuento que el
+máximo del negocio sin que nadie lo autorizara pide la aprobación de un responsable al cobrar. La absorbida queda anulada y dice con cuál se juntó: el TPV que la tenía en
 pantalla, en este dispositivo o en otro, pasa a la que queda con el aviso «Esa cuenta se ha juntado
 con otra: la pantalla muestra la cuenta juntada.», nunca «se ha cerrado en otro dispositivo»; si en
 ese momento guardaba un cambio en ella, primero termina ese cambio. Repetirlo no cambia nada (avisa:

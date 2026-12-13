@@ -1073,7 +1073,7 @@ If it fails: if another device is charging that check, the split waits and, if i
 Involved: TABLE-F17
 
 ### SALE-F24 Merge the checks of two tables
-<!-- from WORKBOOK.md sha256:def05b1aad70 -->
+<!-- from WORKBOOK.md sha256:9aa685151e50 -->
 Status: done — the "Merge" button belongs to Tables' table control (TABLE-F16)
 Vertical: restaurant
 Actor: employee, manager
@@ -1087,7 +1087,8 @@ kitchen is not sent again. Merging does not change what is owed: the one that st
 owed. If both had the same "Ticket discount", it stays in the footer of the one that stays; if not, each
 one's percent moves to its own lines, on top of whatever the line already had (10 % on a line at −10 %
 leaves it at −19 %), and one's never lowers the other's lines. Fixed amounts add up, and what a manager
-authorised is not asked again when charging. The absorbed one is left voided and says which one it was merged with: the
+authorised is not asked again when charging. A line left this way with more discount than the business's
+maximum, with nobody having authorised it, asks for a manager's approval when charging. The absorbed one is left voided and says which one it was merged with: the
 POS that had it on screen, on this device or another, moves to the one that stays with the notice "That
 check was joined with another one: the screen shows the joined check.", never "closed on another
 device"; if at that moment it was saving a change on it, it first finishes that change. Repeating it
