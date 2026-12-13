@@ -14,20 +14,22 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { capture } from './captures';
-import { endPhoneRun, newTableCode, type PhoneRun, runTable, sendFromTable, startPhoneRun } from './online-order-helpers';
 import { stamp, tillReady } from './sale-helpers';
 import { toastSaying } from './toast-helpers';
+import {
+  atEachSize,
+  endPhoneRun,
+  newTableCode,
+  type PhoneRun,
+  runTable,
+  sendFromTable,
+  startPhoneRun,
+  TILL_SIZES,
+} from './online-order-helpers';
 
 const RUN = stamp();
 const ZONE = `e2e Patio ${RUN}`;
 const DISH = `e2e Croquettes ${RUN}`;
-const SIZES = [
-  { width: 1440, height: 900 },
-  { width: 820, height: 1180 },
-  { width: 375, height: 667 },
-];
-
 let started: PhoneRun;
 
 test.beforeAll(async ({ browser }) => {
@@ -37,17 +39,6 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(async () => {
   await endPhoneRun(started);
 });
-
-/** `page` at each size, once `ready` holds there, kept with the test's results as `<name>-<width>x<height>`. */
-async function atEachSize(page: Page, name: string, ready: () => Promise<void>): Promise<void> {
-  for (const size of SIZES) {
-    await page.setViewportSize(size);
-    await ready();
-    const body = await capture(page, `${name}-${size.width}x${size.height}`);
-    await test.info().attach(`${name}-${size.width}x${size.height}`, { body, contentType: 'image/png' });
-  }
-  await page.setViewportSize(SIZES[0]);
-}
 
 const orderOf = (tableId: string) => psql(`select id from online_order_order where table_id = '${tableId}'`);
 const statusOf = (orderId: string) => psql(`select status from online_order_order where id = '${orderId}'`);
@@ -73,7 +64,7 @@ async function pickerOn(page: Page, number: string, tableId: string): Promise<Lo
 test('SALE-F19: the table where an order from its QR waits blinks on the till, and its order is accepted from it', async () => {
   const { page } = started;
   const number = RUN;
-  await page.setViewportSize(SIZES[0]);
+  await page.setViewportSize(TILL_SIZES[0]);
   await login(page, A, '/sale/pos');
   await tillReady(page);
   const trigger = shown(page).locator('[data-testid=pos-table-trigger]');

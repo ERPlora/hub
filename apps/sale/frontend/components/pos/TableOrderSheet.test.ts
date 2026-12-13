@@ -5,10 +5,11 @@
 import { toastSuccess } from '@erplora/ui/shell';
 import type { SessionMe } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { h, ref } from 'vue';
+import { ref } from 'vue';
 
-import { business, click, mountSale, settle } from '../../__tests__/mount-sale';
+import { business, click, settle } from '../../__tests__/mount-sale';
 import type { WaitingOrder } from '../../composables/pos/useWaitingOrders';
+import { mountOpenSheet } from './__tests__/open-sheet';
 import { DECIDER, waitingOrder } from './__tests__/waiting-orders';
 import TableOrderSheet from './TableOrderSheet.vue';
 
@@ -24,19 +25,13 @@ beforeEach(() => {
 });
 
 async function setup(orders: WaitingOrder[], options: { session?: SessionMe; locale?: 'en' | 'es'; timezone?: string } = {}) {
-  const open = ref(true);
   const shown = ref(orders);
-  const m = await mountSale(
-    {
-      setup: () => () =>
-        h(TableOrderSheet, { open: open.value, 'onUpdate:open': (v: boolean) => (open.value = v), orders: shown.value }),
-    },
-    { locale: options.locale ?? 'es', session: options.session ?? DECIDER, business: business({ timezone: options.timezone ?? 'Europe/Madrid' }) },
-  );
-  await settle();
-  await m.live();
-  const posts = () => m.sent().filter((c) => c.method === 'POST').map((c) => [c.path, c.body]);
-  return { ...m, open, shown, posts };
+  const m = await mountOpenSheet(TableOrderSheet, () => ({ orders: shown.value }), {
+    locale: options.locale ?? 'es',
+    session: options.session ?? DECIDER,
+    business: business({ timezone: options.timezone ?? 'Europe/Madrid' }),
+  });
+  return { ...m, shown };
 }
 
 describe('TableOrderSheet: the order', () => {
