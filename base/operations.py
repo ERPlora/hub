@@ -22,7 +22,8 @@ and says with :func:`allow_idle_wait` that its transaction waits for an answer f
 import dataclasses
 import ipaddress
 import uuid
-from contextlib import AbstractContextManager, nullcontext
+from collections.abc import Iterator
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from contextvars import ContextVar
 from typing import Any
 
@@ -48,6 +49,8 @@ from base.tenancy.context import HUB_SCOPE_KIND, HubContextMissing, current_hub,
 from base.tenancy.identity import HubIdentityMismatch
 from base.validation_messages import refused_datum, refused_fields
 
+#: Sales' settings, which say whether the business's prices carry the tax.
+SALE_SETTINGS = "sale.settings.get"
 #: Whether the operation running is one an app asked of another (:func:`call`), not one somebody asked for.
 _on_the_way: ContextVar[bool] = ContextVar("base_on_the_way", default=False)
 
@@ -208,6 +211,15 @@ def answer_if_on(ctx: OperationContext, name: str, data: dict) -> Any:
         return None
 
 
+def prices_carry_tax(ctx: OperationContext) -> bool:
+    """Whether the business's prices carry the tax: Sales' «Prices include VAT», read as the platform (whoever asks
+    needs not manage the till to be priced as it), or yes without Sales, as at any till."""
+    settings_read = get_operation(SALE_SETTINGS)
+    as_platform = dataclasses.replace(ctx, permissions=ctx.permissions | {settings_read.permission})
+    settings = answer_if_on(as_platform, SALE_SETTINGS, {})
+    return settings is None or settings.default_tax_included
+
+
 def _host_name(request: HttpRequest) -> str:
     return request.get_host().split(":", 1)[0].lower()
 
@@ -315,17 +327,33 @@ class HubContextBuilder:
                 # Not its own (an alarm on the request's side) or unreachable now: the stream ends and reconnects.
                 refusal = registry.unavailable()
                 raise HostClosed(refusal.message, code=refusal.code, status=refusal.status) from None
-        return use_hub(hub)
+        return _entered(hub, ctx.scope.key)
 
     def refresh(self, ctx: OperationContext) -> OperationContext:
         """Re-read the session, the registry, the user and its Membership, so a session that ended
         (``/internal/sessions/revoke``, a logout: ``SessionEnded``), a revocation, or a hub that stopped serving the
-        app (suspended, gone, being prepared: ``HostClosed``), reaches the next live re-run."""
+        app (suspended, gone, being prepared: ``HostClosed``), reaches the next live re-run. Inside the :meth:`enter`
+        of the same business the registry was read a moment ago, and is not read again."""
         if ctx.actor is None:
             return ctx
         if _session_ended(ctx.request):
             raise SessionEnded(gettext("Your session ended: sign in again."), code="base.session_ended")
-        refusal = registry.refusal(registry.hub_by_slug(ctx.scope.key))
-        if refusal is not None:
-            raise HostClosed(refusal.message, code=refusal.code, status=refusal.status)
+        if _entered_business.get() != ctx.scope.key:
+            refusal = registry.refusal(registry.hub_by_slug(ctx.scope.key))
+            if refusal is not None:
+                raise HostClosed(refusal.message, code=refusal.code, status=refusal.status)
         return dataclasses.replace(ctx, permissions=access_for(reload_user(ctx.actor), ctx.scope))
+
+
+#: The business whose registry row :meth:`HubContextBuilder.enter` read for what runs inside it (a live batch).
+_entered_business: ContextVar[str | None] = ContextVar("entered_business", default=None)
+
+
+@contextmanager
+def _entered(hub, key: str) -> Iterator[None]:
+    token = _entered_business.set(key)
+    try:
+        with use_hub(hub):
+            yield
+    finally:
+        _entered_business.reset(token)

@@ -109,6 +109,7 @@ const columns = computed<DataTableColumn<BookingRow>[]>(() => [
     label: t('online_booking.bookings.columns.date'),
     sortable: true,
     priority: 2,
+    cellType: 'dateTime',
     format: (_, row) => day(row.start),
     filter: { type: 'date', key: 'date' },
   },
@@ -119,7 +120,6 @@ const columns = computed<DataTableColumn<BookingRow>[]>(() => [
     sortable: true,
     priority: 4,
     cell: 'status',
-    minWidth: '9rem',
     format: (_, row) => t(`online_booking.bookings.status.${row.status}`),
     filter: { type: 'select', options: STATUSES.map((value) => ({ value, label: t(`online_booking.bookings.status.${value}`) })) },
   },
@@ -128,6 +128,7 @@ const columns = computed<DataTableColumn<BookingRow>[]>(() => [
     label: t('online_booking.bookings.columns.bookedAt'),
     sortable: true,
     priority: 8,
+    cellType: 'dateTime',
     format: (_, row) => `${day(row.booked_at)} · ${time(row.booked_at)}`,
   },
 ]);

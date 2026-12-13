@@ -53,20 +53,26 @@ def store(ctx: OperationContext, data: StoreIn) -> dict:
         )
     }
     stored = matched = 0
-    for item in sorted(data.emails, key=lambda item: item.uid):
+    for item in sorted(data.emails, key=lambda item: (item.uid or 0, item.sent_at)):
         if item.message_id in known:
             _found_in_the_mailbox(known[item.message_id], item, data)
             matched += 1
         else:
             known[item.message_id] = _keep(ctx, account, item, data, cards)
             stored += 1
-    if data.last_uid is not None:
-        Folder.objects.update_or_create(
-            account=account,
-            role=data.folder,
-            defaults={"name": data.name, "uidvalidity": data.uidvalidity, "last_uid": data.last_uid},
-        )
+    _leave_folder(account, data)
     return {"found": True, "stored": stored, "matched": matched}
+
+
+def _leave_folder(account: Account, data: StoreIn) -> None:
+    """Where the folder's reading is left, once this batch says so: its last UID over IMAP, its link through Graph."""
+    if data.last_uid is not None:
+        left = {"uidvalidity": data.uidvalidity, "last_uid": data.last_uid}
+    elif data.delta_link is not None:
+        left = {"delta_link": data.delta_link}
+    else:
+        return
+    Folder.objects.update_or_create(account=account, role=data.folder, defaults={"name": data.name, **left})
 
 
 @operation(
@@ -82,11 +88,10 @@ def store(ctx: OperationContext, data: StoreIn) -> dict:
     },
 )
 def remove_gone(ctx: OperationContext, data: RemoveGoneIn) -> dict:
-    if not data.uids or not Account.objects.select_for_update().filter(pk=data.account_id).exists():
+    if not (data.uids or data.remote_ids) or not Account.objects.select_for_update().filter(pk=data.account_id).exists():
         return {"removed": 0}
-    rows = Message.objects.filter(
-        account_id=data.account_id, folder=data.folder, uidvalidity=data.uidvalidity, uid__in=data.uids
-    )
+    gone = Q(remote_id__in=data.remote_ids) if data.remote_ids else Q(uidvalidity=data.uidvalidity, uid__in=data.uids)
+    rows = Message.objects.filter(gone, account_id=data.account_id, folder=data.folder)
     touched = set(rows.values_list("conversation_id", flat=True))
     conversations = list(Conversation.objects.select_for_update().filter(pk__in=touched).order_by("id"))
     removed = rows.count()
@@ -242,9 +247,10 @@ def _found_in_the_mailbox(message: Message, item: ReadEmailIn, data: StoreIn) ->
     if message.folder not in ("", data.folder):
         return
     message.folder, message.uidvalidity, message.uid = data.folder, data.uidvalidity, item.uid
+    message.remote_id = item.remote_id
     message.attachments, placed = _with_parts(message.attachments, item.attachments)
     message.in_sent_folder = message.in_sent_folder or data.folder == SENT
-    message.save(update_fields=["folder", "uidvalidity", "uid", "attachments", "in_sent_folder"])
+    message.save(update_fields=["folder", "uidvalidity", "uid", "remote_id", "attachments", "in_sent_folder"])
     OutgoingFile.objects.filter(message=message, name__in=placed).delete()
 
 

@@ -198,9 +198,9 @@ test('base-assistant-money-mark — in Spanish a payment in another currency say
 
 // flow: base-assistant-money-mark (BASE-F97)
 // The same PR: a price set on a price list in dollars said «15,00 €»: the write names the list, not its currency. The
-// card reads the list as the person and says the price in its currency (a list is always in one with two decimals), as
-// Shopify shows a price of a market. Cancelled: no price is set. What it creates carries the pricing specs' code and
-// goes away.
+// card reads the list as the person, names the one it found by its name, and says the price in its currency (a list is
+// always in one with two decimals), as Shopify shows a price of a market. Cancelled: no price is set. What it creates
+// carries the pricing specs' code and goes away.
 test('base-assistant-money-mark — in Spanish a price set on a list in another currency says it in that currency', async ({ browser }) => {
   const KEY = 'FIX-HUB-BASE-ASSISTANT-MONEY-KNOWN-ONLY-BY-DESCRIPTION-WORDS-LIST-USD';
   const NEEDED = ['inventory', 'customer', 'pricing'];
@@ -216,14 +216,14 @@ test('base-assistant-money-mark — in Spanish a price set on a list in another 
   await askForAPriceInDollars(page, 'pricing__price_item__add', price);
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await expect(card(page)).toContainText(new RegExp(`Tarifa: ${PRICING_CODE}USD · Precio: 15,00\\s\\$`));
+    await expect(card(page)).toContainText(new RegExp(`Tarifa: ${PRICING_TAG} USD · Precio: 15,00\\s\\$`));
     await expect(card(page)).not.toContainText('€');
     await captureStill(page, `${KEY}-${vp.label}`);
   }
   await cancelAtComputerSize(page);
   // In zlotys, the list's, never the business's euros.
   await ask(page, `E2E-ASK pricing__price_item__add ${JSON.stringify({ ...price, price_list: `${PRICING_CODE}PLN` })}`, { settle: false });
-  await expect(card(page)).toContainText(new RegExp(`Tarifa: ${PRICING_CODE}PLN · Precio: 15,00\\szł`));
+  await expect(card(page)).toContainText(new RegExp(`Tarifa: ${PRICING_TAG} PLN · Precio: 15,00\\szł`));
   await decide(page, 'cancel');
   await expect(lastAnswer(page)).toContainText('No lo he hecho.');
   cleanPricing();

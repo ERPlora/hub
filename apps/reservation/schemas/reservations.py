@@ -10,12 +10,18 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import model_validator
 
-from apps.customer.schemas.contact import EMAIL, PHONE
-from apps.customer.schemas.fields import A_CUSTOMER_SAID
+from apps.customer.schemas import contact
 from apps.reservation.schemas.fields import (
+    A_BOOKING_CUSTOMER_SAID,
     A_CUSTOMER,
+    A_HER_RESERVATION_SAID,
+    A_NEW_TABLE_SAID,
+    A_NEW_TABLE_ZONE_SAID,
     A_RESERVATION,
+    A_RESERVATION_SAID,
     A_TABLE,
+    A_TABLE_SAID,
+    A_TABLE_ZONE_SAID,
     BOOK_ANYWAY,
     D_GUEST_NAME,
     D_LABEL,
@@ -35,7 +41,6 @@ from apps.reservation.schemas.fields import (
     Said,
     _text,
 )
-from base.schemas.assistant import unless_given
 from base.sensitive import CUSTOMER_CONTACT
 
 #: The sources where the guest books herself (engine.GUEST_SOURCES): without a name, her phone names her.
@@ -77,10 +82,15 @@ ReservationSort = Literal[
 D_TABLE_ID = "The table to book (an id of Tables)."
 D_TABLE = "The table's number, e.g. «5», when its id is not known."
 D_ZONE = "The table's zone, when the same number is in several zones."
+D_GUEST_SAID = "The guest's name (or phone, for whoever sees it), when the id is not known («Ana», «600 111 222»)."
 D_OVERBOOK = (
     "True books a slot already full, knowingly: after a reservation.no_capacity refusal of a booking by phone or "
     "in person, ask and send it again with this. Never for online or WhatsApp bookings."
 )
+
+
+def guest_said(mark: dict):
+    return Field(None, title=GUEST, description=D_GUEST_SAID, json_schema_extra={"name_of": "id", **mark})
 
 
 class ReservationListIn(PageIn):
@@ -139,12 +149,7 @@ class ReservationRefIn(In):
         description="The reservation's id.",
         json_schema_extra=A_RESERVATION,
     )
-    guest: Said | None = Field(
-        None,
-        title=GUEST,
-        description="The guest's name (or phone, for whoever sees it), when the id is not known («Ana», «600 111 222»).",
-        json_schema_extra={"name_of": "id"},
-    )
+    guest: Said | None = guest_said(A_RESERVATION_SAID)
     day: dt.date | None = Field(
         None,
         title=gettext_noop("Reservation date"),
@@ -167,7 +172,7 @@ class ReservationIn(In):
     customer: Said | None = Field(
         None,
         description="The guest's customer card by name, phone or email, when its id is not known.",
-        json_schema_extra=unless_given(A_CUSTOMER_SAID, "customer_id"),
+        json_schema_extra=A_BOOKING_CUSTOMER_SAID,
     )
     guest_name: GuestName = Field("", description=D_GUEST_NAME)
     guest_phone: Phone = Field("", description=D_BOOKING_PHONE)
@@ -182,8 +187,8 @@ class ReservationIn(In):
     table_id: UUID | None = Field(
         None, description=D_TABLE_ID, json_schema_extra=A_TABLE
     )
-    table: Said | None = Field(None, description=D_TABLE)
-    zone: Said | None = Field(None, title=ZONE, description=D_ZONE)
+    table: Said | None = Field(None, description=D_TABLE, json_schema_extra=A_TABLE_SAID)
+    zone: Said | None = Field(None, title=ZONE, description=D_ZONE, json_schema_extra=A_TABLE_ZONE_SAID)
     source: BookingSource = Field(
         "phone",
         description="How it was booked: phone, in_person, whatsapp or online (the last two keep the minimum notice).",
@@ -205,6 +210,7 @@ class ReservationIn(In):
 
 
 class ReservationPatchIn(ReservationRefIn):
+    guest: Said | None = guest_said(A_HER_RESERVATION_SAID)
     guest_name: GuestName | None = Field(None, description="The guest's new name.")
     guest_phone: Phone | None = Field(None, description="The guest's new phone.")
     guest_email: Email | None = Field(None, description="The guest's new email.")
@@ -217,8 +223,8 @@ class ReservationPatchIn(ReservationRefIn):
     table_id: UUID | None = Field(
         None, description="The new table (an id of Tables).", json_schema_extra=A_TABLE
     )
-    table: Said | None = Field(None, description="The new table's number, e.g. «5».")
-    zone: Said | None = Field(None, title=ZONE, description=D_ZONE)
+    table: Said | None = Field(None, description="The new table's number, e.g. «5».", json_schema_extra=A_NEW_TABLE_SAID)
+    zone: Said | None = Field(None, title=ZONE, description=D_ZONE, json_schema_extra=A_NEW_TABLE_ZONE_SAID)
     no_table: bool = Field(
         False,
         title=gettext_noop("No table"),
@@ -238,6 +244,7 @@ class ReservationPatchIn(ReservationRefIn):
 
 
 class CancelIn(ReservationRefIn):
+    guest: Said | None = guest_said(A_HER_RESERVATION_SAID)
     reason: _text(500) = Field("", description="Why it is cancelled (optional).")
     on_behalf_of: UUID | None = Field(
         None,
@@ -253,8 +260,8 @@ class ReservationOut(Schema):
     guest_name: str = Field(
         description="The guest's name; empty once the customer's data was erased."
     )
-    guest_phone: str | None = PHONE
-    guest_email: str | None = EMAIL
+    guest_phone: str | None = contact.PHONE
+    guest_email: str | None = contact.EMAIL
     date: dt.date = Field(description="The day.")
     time: dt.time = Field(description="The time, on the business's clock.")
     end_time: dt.time = Field(

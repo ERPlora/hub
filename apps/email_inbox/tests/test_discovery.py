@@ -166,6 +166,26 @@ def test_microsoft_is_known_by_its_domains_and_by_its_servers(address, hosts, mi
 
 
 @pytest.mark.parametrize(
+    ("address", "mx", "personal"),
+    [
+        ("ana@hotmail.es", ["10 eur.olc.protection.outlook.com."], True),
+        ("ana@live.com.mx", ["10 nam.olc.protection.outlook.com."], True),
+        ("ana@outlook.com", ["5 outlook-com.olc.protection.outlook.com."], True),
+        ("info@salon.example", ["0 salon-example.mail.protection.outlook.com."], False),
+        ("info@salon.example", ["0 salon-example.l-v1.mx.microsoft."], False),
+        ("info@salon.example", None, False),
+    ],
+)
+def test_a_personal_microsoft_mailbox_is_known_by_the_mx_microsoft_publishes_for_its_consumer_mail(
+    mail_dns, address, mx, personal
+):
+    if mx is not None:
+        mail_dns.mx[address.partition("@")[2]] = mx
+
+    assert discovery.is_personal_microsoft(address) is personal
+
+
+@pytest.mark.parametrize(
     ("address", "imap_host", "gmail"),
     [
         ("ana@gmail.com", "", True),

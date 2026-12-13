@@ -27,10 +27,11 @@ import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, dialog, fill, type Product } from './inventory-helpers';
 import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
-import { FLOW_VIEWPORTS, forgetDevices } from './printing-helpers';
+import { FLOW_VIEWPORTS, forgetDevices, printerJobs } from './printing-helpers';
 import { cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
 import { rowAction } from './service-helpers';
 import { dismissToasts, toastSaying } from './toast-helpers';
+import { appPage as openAsApp, calls, setMode } from './fake-print-app';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -44,15 +45,6 @@ const DEVICE_NAME = `e2e WSC Counter ${RUN}`;
 const KEY = 'FIX-HUB-PRINTING-WS-PRINT-CLIENT-IN-PACKAGES-UI';
 /** The device's own id, the same in every test (each one opens a new browser context): the app keeps it across starts. */
 const DEVICE = randomUUID();
-
-// Filled in by the fake app's script in the page (`fakeAppScript`).
-declare const ADDRESS_IN_PAGE: string;
-declare const DEVICE_IN_PAGE: string;
-
-interface Call {
-  command: string;
-  args: Record<string, unknown> | undefined;
-}
 
 interface Job {
   id: string;
@@ -68,60 +60,10 @@ let printer: string;
 let coffee: Product;
 let settingsBefore: { open_drawer_on_sale: boolean; print_receipt_on_sale: boolean } | undefined;
 
-/**
- * The installed app, faked on the hub's own pages only (the SaaS's login stays a browser's): the device's own id, which
- * the app keeps across starts, and Tauri's global bridge with an `invoke` that keeps each command and answers as the
- * tab's `e2e-print-mode` says (it outlives a reload, as the printer's state does) — `ok`, `fail` (every print refused,
- * as a printer switched off), `drawer` (the paper prints, the drawer does not answer) or `cut` (every print cut off
- * with part of it written: the app's bare code, as it rejects).
- */
-function fakeApp(): void {
-  if (!window.location.hostname.startsWith('a.')) return;
-  window.localStorage.setItem('erplora.device_id', DEVICE_IN_PAGE);
-  const state = {
-    get mode() {
-      return window.sessionStorage.getItem('e2e-print-mode') ?? 'ok';
-    },
-    calls: [] as { command: string; args: unknown }[],
-  };
-  Object.assign(window, { __e2ePrint: state });
-  const prints = new Set(['erplora_print', 'erplora_test_print', 'erplora_open_drawer', 'print_document']);
-  Object.assign(window, {
-    __TAURI__: {
-      core: {
-        invoke: async (command: string, args?: unknown) => {
-          if (!prints.has(command)) return null;
-          state.calls.push({ command, args });
-          if (state.mode === 'fail') throw `printer_unreachable: ${ADDRESS_IN_PAGE} did not answer`;
-          if (state.mode === 'drawer' && command === 'erplora_open_drawer') throw `printer_unreachable: ${ADDRESS_IN_PAGE}`;
-          if (state.mode === 'cut' && command !== 'erplora_open_drawer') throw 'print_outcome_unknown';
-          return null;
-        },
-      },
-    },
-  });
-}
+/** This spec's printer and device, inside the app. */
+const appPage = (page: Page, next: string): Promise<void> => openAsApp(page, next, ADDRESS, DEVICE);
 
-/** The fake app with its address and device id (addInitScript serialises the function, not its scope). */
-const fakeAppScript = `const ADDRESS_IN_PAGE = '${ADDRESS}';\nconst DEVICE_IN_PAGE = '${DEVICE}';\n(${fakeApp.toString()})();`;
-
-async function appPage(page: Page, next: string): Promise<void> {
-  await page.addInitScript({ content: fakeAppScript });
-  await login(page, A, next);
-}
-
-const calls = (page: Page): Promise<Call[]> =>
-  page.evaluate(() => (window as unknown as { __e2ePrint: { calls: Call[] } }).__e2ePrint.calls);
-
-async function setMode(page: Page, mode: 'ok' | 'fail' | 'drawer' | 'cut'): Promise<void> {
-  await page.evaluate((m) => window.sessionStorage.setItem('e2e-print-mode', m), mode);
-}
-
-async function jobsOf(context: BrowserContext): Promise<Job[]> {
-  const res = await api<{ rows: Job[] }>(context, A, 'GET', `/printing/jobs?printer_id=${printer}&limit=100`);
-  expect(res.status).toBe(200);
-  return res.data.rows;
-}
+const jobsOf = (context: BrowserContext): Promise<Job[]> => printerJobs<Job>(context, printer);
 
 async function newestJob(context: BrowserContext): Promise<Job> {
   return (await jobsOf(context))[0];

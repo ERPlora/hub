@@ -429,11 +429,13 @@ que se llaman «llamar»: …», con el número y el título de cada una, y preg
 negocio.». El «sí» vale solo para
 lo que enseñó la tarjeta: si antes de confirmar alguien crea una tarea que encaja mejor con lo dicho («Llamar» cuando la
 tarjeta decía «Llamar al proveedor»), no se toca nada y sale la tarjeta nueva. La tarea de un comentario, la tarea
-madre y el proyecto de una tarea nueva, y el proyecto al que se pasa una tarea, dichos por su nombre, salen también
-como los encuentra la acción, y el «sí» vale solo para ellos; si lo dicho vale para varios, la tarjeta lo dice tal como
-se dijo (hub#1245). Si la tarea o el proyecto llegan por su identificador junto al nombre de otra u otro, la tarjeta no
-lee ni enseña ese nombre, que la acción no usa; y al pasar una tarea a un proyecto dicho por su nombre, que gana a un
-identificador que llegue a su lado, la tarjeta solo enseña ese proyecto (hub#1250).
+madre, el proyecto y el responsable de una tarea nueva, el proyecto al que se pasa una tarea, la persona a la que se
+asigna y el dueño de un proyecto, dichos con palabras, se buscan igual, como los buscará la acción, y la tarjeta enseña
+lo que encontró, entero («Asignada a: Ana López» cuando se dijo «Ana»); si lo dicho vale para varios o para ninguno, o
+la persona no está activa en el equipo, no sale tarjeta y el asistente pregunta cuál. Si la tarea o el proyecto llegan
+por su identificador junto al nombre de otra u otro, la tarjeta no lee ni enseña ese nombre, que la acción no usa; y al
+pasar una tarea a un proyecto dicho por su nombre, o al dar un proyecto a un dueño dicho por su nombre, que ganan a un
+identificador que llegue a su lado, la tarjeta solo enseña ese proyecto o esa persona (hub#1250).
 
 ### Lo que ofrece: consultas (leen, no cambian nada; todas se pueden seguir en vivo)
 
@@ -507,7 +509,7 @@ cliente o a un compañero).
 
 ## Para quien lo mantiene
 
-- Anatomía completa de una app: `apps.py`, `models.py`, `schemas.py`, `queries/`, `services/`,
+- Anatomía completa de una app: `apps.py`, `models.py`, `schemas/`, `queries/`, `services/`,
   `events.py`, `live.py`, `api.py`, `admin.py`, `locale/`, `frontend/` y un `tests/test_<fichero>.py`
   por fichero, más `tests/test_integration_staff.py` con Personal de verdad y `tests/test_relay.py`, la baja
   en Personal entregada por el relay real del worker (TASK-F15, con dos negocios).
@@ -545,7 +547,7 @@ cliente o a un compañero).
   frases reales de la QA del asistente (`tests/e2e/qa/probes/owner-es-task-2026-11-08.json`) quedan entre las
   15 herramientas que ofrece el turno (`tests/test_assistant_asks.py`).
 - La tarjeta de confirmación del asistente (BASE-F97, hub#677) nombra el registro que una escritura señala por su id
-  con las marcas `refers` de `schemas.py`, leídas como quien pregunta con las lecturas por id que ya existen: la
+  con las marcas `refers` de `schemas/marks.py`, leídas como quien pregunta con las lecturas por id que ya existen: la
   tarea por su `title` con `task.task.detail` (`A_TASK`: el `id` de `TaskRefIn`, `parent_id` y el `task_id` de un
   comentario), el proyecto por su `name` con `task.project.detail` (`A_PROJECT`: el `id` de `ProjectRefIn` y
   `project_id`) y la persona por su `full_name` con `staff.member.detail` de Personal, que es de sus `requires`
@@ -553,21 +555,24 @@ cliente o a un compañero).
   con la palabra de su lista («Tarea», «Proyecto»), nunca «Registro». Sin persona detrás, sin `task.view` (o sin
   `staff.view` para una persona), una tarea que el empleado no ve, un id de otro negocio o algo que ya no está: el
   registro queda fuera, nunca su id (`tests/test_assistant_card_records.py`); el trinquete `UNNAMED_REFERENCES` de
-  `base/tests/test_assistant_card_values_references.py` impide que entre un dato sin marca. Dicho por su nombre, el `task` de
-  `TaskRefIn` y el `project` de `ProjectRefIn` llevan la misma marca leída por ese nombre (`A_TASK_BY_NAME`,
-  `A_PROJECT_BY_NAME`: una tarea se busca sola por su número o su título y un proyecto solo por su código o su nombre),
-  y las siete escrituras cuya entrada es una de ellas declaran su `check` (`base.assistant.cards.checked`):
-  `task.task.update`, `set_status`, `complete`, `assign` y `delete`, `task.task.detail`; `task.project.update` y
-  `delete`, `task.project.detail`. Antes de dibujar la tarjeta, el turno busca el registro como lo hará la escritura,
-  un nombre que encaja con varios o con ninguno vuelve al modelo, y la huella de la tarjeta lleva el id de lo
-  encontrado, así que el «sí» vale solo para ello (hub#1208, hub#1219; `tests/test_assistant_yes_for_its_card.py`,
-  con el trinquete de las escrituras que comprueban y las que leen por su nombre; `tests/test_apps.py` admite `check`
-  solo en ellas). El `task` de `CommentIn`, el `parent` y el `project` de `TaskIn` y el `project` de `TaskPatchIn` no
-  tienen lectura cuya entrada quepa en la suya (`base.E012`), así que van sin `check`, pero con la misma marca
-  `names(…, as_said=True)`: la tarjeta los lee por su nombre, su id va en la huella y un nombre que vale para varios
-  sale tal como se dijo, nunca fuera de la tarjeta (hub#1245). Junto al id con que la escritura toma su registro en
-  su lugar, la tarjeta deja sin leer el nombre (`base.schemas.assistant.unless_given`, hub#1250), y en `TaskPatchIn` al revés:
-  el `project_id` junto a un `project` (`UNLESS` de `tests/test_assistant_yes_for_its_card.py`).
+  `base/tests/test_assistant_card_values_references.py` impide que entre un dato sin marca. Dicho con palabras, cada
+  dato lleva la marca de la lectura que lo busca como lo buscará su escritura, y la escritura declara esa misma
+  lectura en su `check` (`base.assistant.cards.checked`): antes de dibujar la tarjeta, el turno lo busca, un nombre que
+  encaja con varios o con ninguno vuelve al modelo, y la huella de la tarjeta lleva el id de lo encontrado, así que el
+  «sí» vale solo para ello (hub#1208, hub#1219, hub#3364). El `task` de `TaskRefIn` y el `project` de `ProjectRefIn`
+  se buscan con `task.task.detail` y `task.project.detail`; lo demás, con las ocho lecturas internas de
+  `queries/said.py`, sin herramienta ni ruta, que toman sus datos con los nombres que les da su escritura (`base.E012`
+  solo deja comprobar con lecturas de la propia app): `task.comment.task` (la tarea de un comentario),
+  `task.task.project`, `task.task.parent` y `task.task.assignee` (el proyecto, la tarea madre y el responsable de una
+  tarea nueva), `task.task.new_project` (el proyecto al que se pasa una tarea), `task.task.member` (a quién se asigna)
+  y `task.project.owner` y `task.project.new_owner` (el dueño de un proyecto nuevo y el de uno que cambia). Las de una
+  persona usan `active_member` de `queries/reads.py`, la misma que la escritura (una ficha viva y no inactiva de
+  Personal). Cada una pide el permiso de su escritura (`task.add`, `task.change`, `task.manage_project`), nunca el de
+  ver las tareas: un rol propio que puede hacer la escritura sin `task.view` tiene su tarjeta. El trinquete de los `check` está en
+  `tests/test_assistant_yes_for_its_card.py` (`DECLARED_CHECKS`, que `tests/test_apps.py` exige) y la tabla de qué lee
+  cada dato, en `tests/test_marks.py`. Junto al id con que la escritura toma su registro en su lugar, la tarjeta deja
+  sin leer el nombre (`unless`, hub#1250), y al pasar una tarea a otro proyecto o dar un proyecto a otro dueño, al
+  revés: el `project_id` junto a un `project` y el `owner_id` junto a un `owner`.
   Tareas no tiene listas cerradas sin etiqueta en sus escrituras: el estado y la prioridad salen con las de sus
   modelos.
 - El admin de Django del Hub tiene **CRUD completo** sobre los cuatro modelos (PLAN §17); una

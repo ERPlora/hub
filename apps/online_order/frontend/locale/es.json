@@ -1,7 +1,10 @@
 {
   "online_order": {
+    "title": "Pedidos online",
+    "tabs": {
+      "label": "Secciones de Pedidos online"
+    },
     "qrCodes": {
-      "title": "Códigos QR",
       "columns": {
         "number": "Mesa",
         "zone": "Zona",
@@ -100,7 +103,6 @@
       "rejectedMessage": "El local no lo ha aceptado. Pide ayuda al personal."
     },
     "orders": {
-      "title": "Pedidos",
       "columns": {
         "table": "Dónde",
         "customer": "Cliente",
@@ -153,7 +155,6 @@
       "acceptedDeliveryDeletedCustomer": "El encargo de un cliente borrado va a cocina."
     },
     "settings": {
-      "title": "Ajustes",
       "loading": "Cargando…",
       "loadError": "No se han podido cargar los ajustes.",
       "forbidden": "No tienes permiso para cambiar estos ajustes.",

@@ -10,7 +10,8 @@ import { psql } from './psql';
 import { A } from './stack';
 import { cardDeletes } from './customer-helpers';
 import { openTheBook } from './reservation-helpers';
-import { checkAtEachSize, stamp, zoneWithTable } from './sale-helpers';
+import { checkAtEachSize, stamp } from './sale-helpers';
+import { zoneWithTable } from './table-zone';
 import { ownerPage, post } from './service-helpers';
 import { reservationTimes } from './table-booking';
 

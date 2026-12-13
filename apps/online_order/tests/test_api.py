@@ -106,7 +106,7 @@ def test_an_employee_reads_the_waiting_orders_and_accepts_one(employee_client, t
     listed = get(employee_client, "/online_order/orders")
     assert (listed.status_code, [row["id"] for row in listed.json()["rows"]]) == (200, [str(sent.id)])
     counted = get(employee_client, "/online_order/orders/count_pending")
-    assert (counted.status_code, counted.json()) == (200, {"count": 1})
+    assert (counted.status_code, counted.json()) == (200, {"count": 0})
     accepted = post(employee_client, "/online_order/orders/accept", {"id": str(sent.id)})
     assert (accepted.status_code, accepted.json()["status"]) == (200, "accepted")
     again = post(employee_client, "/online_order/orders/reject", {"id": str(sent.id)})

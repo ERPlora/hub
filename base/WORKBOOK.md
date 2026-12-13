@@ -71,6 +71,8 @@ llenarse.
   declara los suyos, no aparece nada suyo en la lista ni en el tablero.
 - La app de ejemplo (Demo) sale en el menú, en «Mis apps» y con un paso, un panel y un contador de ejemplo
   en el Inicio solo en desarrollo, en las pruebas y en un negocio de demostración: nunca en el de un cliente.
+- Un doble toque en un botón o en una acción de una fila (en una tableta un toque se repite a menudo) hace la acción
+  una sola vez y no enseña ningún aviso de error; si la acción avisa de que salió bien, lo avisa una vez.
 
 ## Pantallas
 
@@ -2477,13 +2479,15 @@ Pasos:
   4. Sale «PIN retirado.» y la ficha dice «Sin PIN: lo elige la propia persona en «Mi perfil» o la primera vez que
      entra en una caja.».
   5. Por el asistente («quítale el PIN a Ana, que se le ha olvidado»): la tarjeta dice lo que se retira, con las
-     palabras del botón, y nombra a la persona una sola vez, con su correo en «Lo que va a pasar» («Retirar el PIN en
-     Empleados. Revisa cada dato antes de seguir.» · «Correo: ana@…» · «Persona: Ana»). Se confirma escribiendo
-     CONFIRMAR.
+     palabras del botón, y nombra a la persona una sola vez, la que encuentra por lo dicho y con su nombre completo, con
+     su correo en «Lo que va a pasar» («Retirar el PIN en Empleados. Revisa cada dato antes de seguir.» · «Correo:
+     ana@…» · «Persona: Ana García»). Se confirma escribiendo CONFIRMAR.
 Entra: la persona.
 Sale: la persona sin PIN: desaparece de las caras de las cajas al momento. Evento `base.person.pin_removed`.
 Si falla: «No se pudo retirar el PIN.»; el acceso del propietario solo lo cambia el propietario: «Solo el
-propietario cambia el acceso del propietario.».
+propietario cambia el acceso del propietario.». Al asistente, si lo dicho vale para varias personas («Ana» coincide
+con varias personas: Ana García, Ana Pérez. Di cuál.) o para ninguna («Esa persona no está en este negocio.»), no
+sale tarjeta y pregunta cuál.
 Implicados: BASE-F81, BASE-F55
 
 ### BASE-F79 Dar de alta la placa de una persona
@@ -2512,10 +2516,12 @@ Pantalla: Ficha de una persona; asistente
 Pasos:
   1. En la ficha de una persona con placa, «Retirar la placa»: «Placa retirada.» y «Sin placa.». Esa tarjeta ya no abre
      la caja; su PIN y su cuenta siguen como estaban.
-  2. Con el asistente: «Luis ha perdido la tarjeta, quítale la placa».
+  2. Con el asistente: «Luis ha perdido la tarjeta, quítale la placa». La tarjeta nombra a la persona que encuentra por
+     lo dicho, con su nombre completo («Persona: Luis Gómez»).
 Entra: la persona.
 Sale: la persona sin placa. Evento `base.person.badge_removed`.
-Si falla: «No se pudo retirar la placa.»; a quien no tiene placa, «Esta persona no tiene placa que quitar.».
+Si falla: «No se pudo retirar la placa.»; a quien no tiene placa, «Esta persona no tiene placa que quitar.». Al
+asistente, si lo dicho vale para varias personas o para ninguna, no sale tarjeta y pregunta cuál.
 Implicados: BASE-F79, BASE-F81
 
 ### BASE-F80 Reincorporar a una persona que salió del negocio
@@ -2539,16 +2545,17 @@ Pantalla: Empleados · Personal
 Pasos:
   1. En **Empleados › Personal**, una fila por persona (en el móvil, el usuario y su estado; lo demás, al abrir la fila): **Usuario** (sus iniciales y
      su nombre, con «Tú» debajo en la suya; un nombre que no cabe sigue en otra línea), **Email** (solo para quien ve el
-     contacto del equipo: propietario, administrador y encargado), **Rol** (la gestoría, la última), **Acceso** y
+     contacto del equipo: propietario, administrador y encargado), **Rol** (el que manda en este negocio: el propio del
+     negocio, por su nombre, si se le ha dado uno, y si no el de su invitación; la gestoría, la última), **Acceso** y
      **Estado**.
   2. **Acceso** dice cómo entra: «Cuenta» siempre, y «PIN» y «Placa» si los tiene (por ejemplo, «Cuenta + PIN +
      Placa»).
   3. **Estado** dice «Activo» o, si erplora.com ya la invitó y aún no ha entrado, «Aún no ha entrado».
   4. Busca con «Buscar persona…». Quien administra toca una fila para abrir su ficha.
 Entra: las personas del negocio.
-Sale: nada guardado. Se pone al día sola cuando alguien elige o pierde su PIN o su placa.
+Sale: nada guardado. Se pone al día sola cuando alguien elige o pierde su PIN o su placa, o recibe otro rol del negocio.
 Si falla: «No se pudo cargar el personal de este negocio.» con «Reintentar».
-Implicados: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F137
+Implicados: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F130, BASE-F137
 
 ### BASE-F82 Ver los roles del negocio y lo que permite cada uno
 Estado: hecho
@@ -2642,9 +2649,11 @@ Pasos:
   4. También se pide al asistente: «que el rol Cajero no pueda cobrar ni anular ventas», «llama Caja de tarde al rol
      Cajero». Antes de proponer el cambio lee todo lo que permite el rol, también con muchas apps encendidas, así que
      quita justo lo que se le pide: «Cobrar» y «Anular una venta», y nada más de Ventas / TPV.
-     La tarjeta dice el rol, cada permiso con la misma frase de «Qué permite» y lo que pasará a hacer («Permitido»,
-     «Con aprobación» o «No»), y, bajo «Lo que va a pasar», cuántas personas tienen ese rol. Pide escribir CONFIRMAR,
-     y al aceptarla solo cambia lo que se pidió.
+     La tarjeta dice el rol que encuentra por lo dicho, por su nombre, cada permiso con la misma frase de «Qué
+     permite» y lo que pasará a hacer («Permitido», «Con aprobación» o «No»), y, bajo «Lo que va a pasar», cuántas
+     personas tienen ese rol. Si lo dicho vale para varios roles («Caj» coincide con varios roles: Cajero, Cajero de
+     tarde. Di cuál.) o para ninguno («Este rol no existe en este negocio.»), no sale tarjeta y el asistente pregunta
+     cuál. Pide escribir CONFIRMAR, y al aceptarla solo cambia lo que se pidió.
   5. Si alguien tiene el rol, lo que ve y lo que puede hacer cambian al momento en sus dispositivos, sin cerrar su
      sesión.
   6. Una app que se enciende después de guardar el rol da lo que da al rol básico del que salió; un permiso que una app
@@ -2672,8 +2681,9 @@ Pantalla: Empleados · Roles; Asistente
 Pasos:
   1. En **Empleados › Roles**, «Borrar» en el «⋮» de un rol propio.
   2. «¿Borrar el rol Cajero? No se puede deshacer.»: al confirmarlo, «Rol Cajero borrado», y desaparece de la lista.
-  3. También se pide al asistente: «borra el rol Cajero». La tarjeta dice el rol y, bajo «Lo que va a pasar», cuántas
-     personas lo tienen, y pide escribir CONFIRMAR.
+  3. También se pide al asistente: «borra el rol Cajero». La tarjeta dice el rol que encuentra por lo dicho y, bajo «Lo
+     que va a pasar», cuántas personas lo tienen, y pide escribir CONFIRMAR. Si lo dicho vale para varios roles o para
+     ninguno, no sale tarjeta y el asistente pregunta cuál.
   4. Quien salió del negocio con ese rol, si vuelve, entra con el de su invitación.
 Entra: el rol.
 Sale: el rol borrado. Evento `base.role.deleted`.
@@ -2700,8 +2710,9 @@ Pasos:
   5. Si a esa persona no se le puede dar un rol, su ficha enseña el que tiene y por qué, sin nada que elegir. Quien no
      gestiona los roles solo ve el que tiene.
   6. También se pide al asistente: «dale a Luis el rol Cajero» o «quítale a Luis el rol Cajero». La tarjeta dice la
-     persona y el rol por sus nombres y, bajo «Lo que va a pasar», cuántas personas tienen ese rol, y pide escribir
-     CONFIRMAR.
+     persona y el rol que encuentra por lo dicho, por sus nombres («Persona: Luis Gómez» · «Rol: Cajero») y, bajo «Lo
+     que va a pasar», cuántas personas tienen ese rol, y pide escribir CONFIRMAR. Si lo dicho de la persona o del rol
+     vale para varios o para ninguno, no sale tarjeta y el asistente pregunta cuál.
   7. El asistente de esa persona sabe con qué rol habla: el propio, por el nombre que le puso el negocio.
 Entra: la persona y el rol, uno propio del negocio o el de su invitación.
 Sale: la persona con ese rol. Evento `base.role.assigned`. erplora.com no lo sabe: allí sigue con el de su invitación.
@@ -2717,7 +2728,7 @@ este negocio.»; una persona que no es del negocio, «Esa persona no está en es
 vez, o se borra o se da, nunca las dos cosas: se oye el «Este rol no existe en este negocio.» o el «2 personas tienen
 este rol. Dales otro antes de borrarlo.». En la ficha, lo que se rechaza al elegir se dice bajo «Rol», que vuelve al
 rol que tenía; si no se pueden cargar los roles, «No se pudieron cargar los roles.» con «Reintentar».
-Implicados: BASE-F13, BASE-F82, BASE-F84, BASE-F97, BASE-F98, BASE-F100, BASE-F127, BASE-F128, BASE-F129
+Implicados: BASE-F13, BASE-F81, BASE-F82, BASE-F84, BASE-F97, BASE-F98, BASE-F100, BASE-F127, BASE-F128, BASE-F129
 
 ### BASE-F131 Ver en la campana los roles por revisar
 Estado: hecho
@@ -3472,9 +3483,10 @@ Pasos:
      «Has usado los 300 mensajes de este mes.» con «Se renuevan el 1 de noviembre.»; también al abrir el panel con
      el mes ya gastado.
   5. El propietario ve, en el navegador, «Mejorar plan», que abre en otra pestaña la página del plan en
-     erplora.com, ya dentro con su cuenta (BASE-F11); en la app instalada desde la tienda no sale. Quien no es el
-     propietario ve «Pídele al propietario del negocio que mejore el plan.». No hay paquetes de mensajes: se amplía
-     mejorando de plan. En el negocio de ERPlora, que no tiene plan, nadie ve «Mejorar plan» ni a quién pedírselo:
+     erplora.com, ya dentro con su cuenta (BASE-F11); en la app instalada desde la tienda no sale, ni tampoco en un
+     dispositivo en el que entró con su PIN, y entonces ve solo las cifras y el día en que se renuevan: al propietario
+     nunca se le dice que se lo pida al propietario. Quien no es el propietario ve «Pídele al propietario del negocio
+     que mejore el plan.», también en la app. No hay paquetes de mensajes: se amplía mejorando de plan. En el negocio de ERPlora, que no tiene plan, nadie ve «Mejorar plan» ni a quién pedírselo:
      la respuesta dice «Este es el negocio de ERPlora: no tiene plan.».
   6. Con un plan sin asistente, el pie dice «Tu plan no incluye el asistente.», con «Mejorar plan» para el
      propietario; el panel se abre igual.
@@ -5619,7 +5631,13 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   el hub enlaza a «Miembros» (`members_url` de `hub-home`). Reglas puras en `base/people.py`; operaciones
   `base.person.{list,detail,pin_remove,badge_set,badge_remove}` y `base.role.{list,detail,create,update,delete,assign}`
   (rutas `/api/people…`, `/api/roles`, `/api/roles/{detail,update,delete,assign}`). El PIN y la placa son los de Acceso
-  (`Credential`): mismo hash, mismos frenos.
+  (`Credential`): mismo hash, mismos frenos. Una persona se toma por su id o por su nombre (`queries.people.person_of`:
+  el nombre entero, sin mayúsculas ni acentos, y si no, la única cuyo nombre lo contiene; varias, 409
+  `base.person_ambiguous` que las nombra) y un rol por su clave, su id o su nombre tal como lo lee la lista
+  (`queries.roles.role_key`, 409 `base.role_ambiguous`), las dos con `base.text_search.named_as`. Antes de la tarjeta del
+  asistente, quitar el PIN o la placa comprueba la persona con `base.person.detail`, y cambiar, borrar o dar un rol
+  comprueban el rol con `base.role.find` y la persona con `base.role.person`: lecturas internas sin ruta, con el
+  permiso de su escritura (`base.manage_roles`), que la tarjeta lee para nombrar lo que encuentran.
 - Roles propios (`base.models.roles.BusinessRole`, en la BD del negocio): `base/roles.py` dice sin ORM lo que permite
   uno hoy y lo que queda por revisar; `base.permissions.permissions_of_business_role` es el único cálculo, el mismo de
   quien lo tiene (`access_for`), y `base/services/roles.py` mide la escalada con `queries.roles.states_of`: solo lo que
@@ -6064,6 +6082,7 @@ usa ningún flujo del Hub dicen quién las llama.
 | `base.role.update` | F128, F131 |
 | `base.role.delete` | F129 |
 | `base.role.assign` | F130 |
+| `base.role.find`, `base.role.person` | F128, F129, F130 |
 | `base.approval.approvers`, `base.approval.approve`, `base.approval.spend` | F84 |
 | `base.approval.list`, `base.approval.export` | F85 |
 | `base.list.export` | F138 |

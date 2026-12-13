@@ -191,11 +191,12 @@ Footer: the reason if it cannot be charged (those of the amount tendered go abov
 "Open a cash session".
 
 #### Open checks
-<!-- from WORKBOOK.md sha256:c8b86b18ea91 -->
+<!-- from WORKBOOK.md sha256:38819fffdb34 -->
 Drop-down of the check's ticket icon: "Park this check" with its explanation, "Open checks" and "Tap a
 check to resume it.", and a row per open check of the business (title or amount, time and amount) with
-its bin. Empty: "No open checks". A failure is painted above the rows. It closes by tapping outside, with
-Esc or with the phone's back button.
+its bin. The amount is the "Total" the check shows when opened, with its ticket discount already taken off.
+Empty: "No open checks". A failure is painted above the rows. It closes by tapping outside, with Esc or
+with the phone's back button.
 
 #### Bill (pre-bill)
 <!-- from WORKBOOK.md sha256:a4ed89147faf -->
@@ -423,7 +424,7 @@ assistant or the API is refused the same way.
 Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
-<!-- from WORKBOOK.md sha256:c0ac34247ad5 -->
+<!-- from WORKBOOK.md sha256:d61e4011a682 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -437,6 +438,9 @@ Steps:
    change it.
 4. When the remainder reaches 0, the sheet keeps only the payments taken and, if cash gave change, the "Change": the
    payment methods and the keypad come back as soon as you remove or change a payment. Press "Charge €18.50".
+5. With payments taken, closing the sheet without charging (the ✕, a tap outside, Esc or the phone's back button)
+   first asks "Discard changes?" with "The payments taken are not saved and the check stays unpaid.": "Keep editing"
+   leaves it as it was, with its payments, and "Discard changes" closes it without charging anything.
 In: the payment methods and what the customer hands over.
 Out: one sale with one row per method; the change always comes out of the cash and is never split.
 If it fails: while money is missing, the button says "€5.00 still to cover"; if the payments do not
@@ -560,7 +564,7 @@ it, it does not go into the check and the same "«…» is sold out." shows.
 Involved: INVENTORY-F04, INVENTORY-F29, VERIFACTU-F08
 
 ### SALE-F08 Charge without the cash register open
-<!-- from WORKBOOK.md sha256:f089ed9cb87b -->
+<!-- from WORKBOOK.md sha256:521f02166301 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -569,7 +573,7 @@ Steps:
 1. With "Turn on the cash register" on in Cash register and no open cash session, charge in cash (also
    a split payment with a part in cash).
 2. The **Charge** sheet charges nothing and says "The cash register is closed: open a cash session to
-   charge in cash."; to whoever can open it, it offers "Open a cash session", which opens **Cash
+   charge in cash.", which goes as soon as another way to pay is chosen; to whoever can open it, it offers "Open a cash session", which opens **Cash
    register**'s opening window over the charge, with "Drawer", "Opening float" and "Notes".
    The **Sell** screen does not change: the check is still there.
 3. Tap "Open session": the window closes, "Session opened" shows and the charge goes on as it was, now
@@ -875,35 +879,61 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:6c55f84a4c61 -->
+<!-- from WORKBOOK.md sha256:b4e3c1dfdd4f -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
 Screen: Sell
 Steps:
 1. With Tables active and the permission to seat, the check's bar has, before the customer, the table
-   button (grid, "Assign table"). Tap it: "Choose table" opens, with a search ("Search a table…") and
-   the tables in service as tiles that draw each table as the floor plan does, with its shape, its
-   chairs and the floor plan's colours (Available green, Occupied blue, Reserved yellow, Blocked grey),
-   with the number, the area, the seats ("4 pax"), the state and, if it has one, today's reservation
-   ("Marta · 21:00"). With no tables: "There are no tables yet. Set them
-   up in Tables → Floor plan.".
+   button (grid, "Assign table"). Tap it: "Choose table" opens. With two or more zones with tables in
+   service, the zones' tabs go on top, in their order and with the dot of their colour, and below only
+   the tables of the chosen zone: on opening, the zone of the check's table or, if it has none, the
+   first; another tab shows its tables at once. With a single zone, or without the permission to see the
+   zones, there are no tabs and all of them show. Below, a search ("Search a table…") that looks in every
+   zone: while it searches no tab is marked, and tapping one clears the search. The tables are tiles that
+   draw each table as the floor plan does, with its shape, its chairs and the floor plan's colours
+   (Available green, Occupied blue, Reserved yellow, Blocked grey), with the number, the zone, the seats
+   ("4 pax"), the state and, if it has one, today's reservation ("Marta · 21:00"). With no tables:
+   "There are no tables yet. Set them up in Tables → Floor plan.". With Online orders active and the
+   permission to see its orders, the table where an order a customer sent from its QR waits carries the
+   QR mark at the corner of its drawing ("Order to accept"), and the drawing blinks until someone taps it
+   on that device; the table button of the check's bar carries the same signal while any blinks, and its
+   name says so ("Assign table · Order to accept"). With the device's reduced motion nothing blinks: the
+   mark stays, fixed.
 2. Tap an Available or Reserved table: the check on screen sits there and takes its name as its title
    ("Table 4"); with no check yet, Tables opens one with that title and the POS puts it on screen. A
    check whose table was taken off sits again the same way. The Occupied and Blocked ones cannot be
-   tapped (their title says why).
-3. The check's header shows its table ("Table 4") and the button is painted in colour. The check that the order a
+   tapped (their title says why), except the one with an order from its QR that waits.
+3. Tap a table with an order from its QR that waits: it stops blinking and, without leaving Sell, a
+   window opens with the table and its zone ("Table 4 · Terrace") and each order that waits, as an order
+   ticket: its total, when it arrived ("Arrived at 9:05 PM") and its dishes with their options and their
+   note. With the permission to accept or reject the tables' orders, **Accept** opens the table's check
+   and sends the dishes to the kitchen, and **Reject** asks first, as it cannot be undone; once done,
+   "Table 4's order accepted." (or rejected) and the window closes. If another device decides it first,
+   the window closes on its own. Nothing is seated by tapping it.
+4. The check's header shows its table ("Table 4") and the button is painted in colour. The check that the order a
    customer sent from their phone opened also carries "Online order".
-4. "Remove from table", in the same window, releases the table without charging: the table is left free
+5. "Remove from table", in the same window, releases the table without charging: the table is left free
    and the check stays open in **Open checks**.
-In: the tables, their state and the check's table, from Tables (`table.table.list`,
-`table.floor.status`, `table.session.by_order`), followed live.
+In: the tables, their state, the zones and the check's table, from Tables (`table.table.list`,
+`table.zone.list`, `table.floor.status`, `table.session.by_order`), and the tables' orders that wait,
+from Online orders (`online_order.order.list`, by its name: Sales does not require Online orders),
+followed live.
 Out: nothing of its own; Tables seats (`table.session.open` with the check, `.restore`) or releases
-(`table.session.park`) with the session of whoever serves, and retitles the check (`sale.order.set_label`).
+(`table.session.park`) with the session of whoever serves, and retitles the check (`sale.order.set_label`);
+Online orders accepts or rejects the order (`online_order.order.accept`, `.reject`), also with the
+session of whoever serves.
 If it fails: Tables' refusal inside the window, in its words ("Another device has just taken that
-table…", "That check is already at table N."…). Without Tables active, or without the permission to see
-its tables and seat, there is no button and Tables is not asked anything.
-Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F08
+table…", "That check is already at table N."…), and Online orders' in the order's window ("This order
+has already been decided.", the table out of service, a dish no longer sold); a failure with no words
+says "The order could not be decided.". If the tables or the zones cannot be read, "The tables
+could not be loaded." with "Retry". Without Tables active, or without the permission to see its tables
+and seat, there is no button and Tables is not asked anything. Without Online orders active, or without
+the permission to see its orders, there is no signal and it is not asked anything, and an Occupied table
+cannot be tapped; without the permission to accept or reject, the window shows the order without its
+buttons.
+Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F05, ONLINE_ORDER-F08
 
 ### SALE-F20 Send the order to the kitchen and void a sent line
 <!-- from WORKBOOK.md sha256:13df91c98a1a -->
@@ -1277,7 +1307,7 @@ print it does, never that it has reprinted it.
 Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, PRINTING-F26, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Void a charged sale
-<!-- from WORKBOOK.md sha256:1007229282e0 -->
+<!-- from WORKBOOK.md sha256:30bfea9045b8 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1298,7 +1328,8 @@ With Invoicing, the corrective invoice of the whole ticket (R5, "RECT" series) i
 (INVOICE-F07); if the ticket had been left pending, it is issued first, in the same void. If Invoicing
 still cannot, the void goes ahead and both documents are left pending, in sight (SALE-F29, "Issue now").
 Inventory puts back the stock (INVENTORY-F23) and Customers takes off the purchase (CUSTOMER-F21).
-If it fails: without a reason, "A reason is required to void a sale"; a sale the person does not see
+If it fails: without a reason, "A reason is required to void a sale" under the reason, which goes as soon as one is
+typed and comes back if "Void" is pressed again without one; a sale the person does not see
 (someone else's, for an employee), "That sale does not exist."; if it was charged as a full
 invoice, "This sale carries a full invoice: issue a credit note instead of voiding it."; with refunds,
 "This sale already has refunds: refund what is left instead of voiding it."; voided from another device

@@ -129,6 +129,11 @@ UNSCOPED_READS: dict[tuple[str, str], tuple[str, str]] = {
         "The online booking the caller has just confirmed, completed, marked as not shown or cancelled, answered back "
         "to them.",
     ),
+    ("apps/invoice/queries/owed.py", "owed"): (
+        NO_ROW_READ,
+        "What each customer owes the business, a sum of every unpaid invoice of theirs whoever issued it: a sales rep "
+        "taking an order sees what the customer owes, never an invoice.",
+    ),
     ("apps/invoice/queries/rows.py", "with_links"): (
         NO_ROW_READ,
         "Whether each document of a list the caller sees was replaced by a full invoice.",

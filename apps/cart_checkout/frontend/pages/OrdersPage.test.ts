@@ -201,7 +201,7 @@ describe('OrdersPage', () => {
     ]);
     const message = 'Only an initiated order can be marked as paid; this one is Paid.';
     s.answer(409, { error: { code: 'cart_checkout.invalid_transition', message } });
-    s.table().vm.$emit('action', { actionId: 'pay', row: INITIATED });
+    s.table().vm.$emit('action', { actionId: 'pay', row: PAID });
     await flush();
     const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'cart-checkout-orders-row-error');
     expect([banner?.props('heading'), banner?.text()]).toEqual(['Could not complete the action', expect.stringContaining(message)]);

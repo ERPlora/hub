@@ -7,7 +7,7 @@ from live.operations import get
 from apps.staff.schemas.accounts import AccountListIn, AccountPage
 from apps.staff.schemas.availability import AvailabilityIn, AvailabilityOut
 from apps.staff.schemas.commissions import CommissionPage, CommissionSummaryIn
-from apps.staff.schemas.fields import ByIdIn, MemberRefIn
+from apps.staff.schemas.fields import ByIdIn, MemberDetailIn
 from apps.staff.schemas.members import (
     CompensationListIn,
     CompensationPage,
@@ -48,7 +48,7 @@ pytestmark = HUB_DB
     ("name", "permission", "input", "output", "expose_api"),
     [
         ("staff.member.list", "staff.view", MemberListIn, MemberPage, True),
-        ("staff.member.detail", "staff.view", MemberRefIn, MemberDetailOut, True),
+        ("staff.member.detail", "staff.view", MemberDetailIn, MemberDetailOut, True),
         ("staff.member.mine", "staff.view", MineIn, MineOut, True),
         # Whoever holds the session, with no Staff permission: Sales attributes «Me» with it (SALE-F16).
         ("staff.member.current", None, CurrentMemberIn, CurrentMemberOut, False),
