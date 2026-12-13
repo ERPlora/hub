@@ -10,7 +10,7 @@ import type { ApiError } from '@erplora/ui/sdk';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import { flush, ionChecked, ionValue, mountInbox, prop } from '../__tests__/mount-inbox';
+import { flush, ionChecked, ionValue, marked, mountInbox, prop } from '../__tests__/mount-inbox';
 import type { MicrosoftReturn } from '../composables/useMicrosoftReturn';
 import ConnectAccountModal from './ConnectAccountModal.vue';
 import MicrosoftSignIn from './MicrosoftSignIn.vue';
@@ -232,12 +232,8 @@ describe('ConnectAccountModal', () => {
     });
     await m.fill('email-inbox-connect-address', 'reservas@salon.example');
     await m.submit();
-    const marked = (testid: string) => {
-      const field = m.find(testid);
-      return [(field.element as HTMLElement & { errorText?: string }).errorText, field.classes('ion-invalid')];
-    };
-    expect(marked('email-inbox-connect-password')).toEqual(['This field is required.', true]);
-    expect(marked('email-inbox-connect-address')).toEqual(['Enter a valid email address.', true]);
+    expect(marked(m.find('email-inbox-connect-password'))).toEqual(['This field is required.', true]);
+    expect(marked(m.find('email-inbox-connect-address'))).toEqual(['Enter a valid email address.', true]);
     expect(m.find('email-inbox-connect-error').text()).toBe('Check the highlighted details.');
   });
 

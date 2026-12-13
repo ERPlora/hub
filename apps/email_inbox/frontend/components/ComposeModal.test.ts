@@ -5,7 +5,7 @@ import { configureAssistant, createAssistant, FormModal, installAssistant, useAs
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import { account, click, flush, ionValue, mountInbox } from '../__tests__/mount-inbox';
+import { account, click, flush, ionValue, marked, mountInbox } from '../__tests__/mount-inbox';
 import ComposeModal from './ComposeModal.vue';
 
 const SENT = { id: 'm1', conversation_id: 'c9', account_id: 'a2', status: 'queued', error_code: '', error_message: '' };
@@ -90,12 +90,8 @@ describe('ComposeModal', () => {
     await m.fill('email-inbox-compose-subject', 'Hola');
     await click(m.find('email-inbox-compose-send').element);
     await flush();
-    const marked = (testid: string) => {
-      const field = m.find(testid);
-      return [(field.element as HTMLElement & { errorText?: string }).errorText, field.classes('ion-invalid')];
-    };
-    expect(marked('email-inbox-compose-from')).toEqual(['Choose the account it leaves from.', true]);
-    expect(marked('email-inbox-compose-text')).toEqual(['Write the message.', true]);
+    expect(marked(m.find('email-inbox-compose-from'))).toEqual(['Choose the account it leaves from.', true]);
+    expect(marked(m.find('email-inbox-compose-text'))).toEqual(['Write the message.', true]);
   });
 
   it('says a refused address under its field, and sends again with the same key', async () => {
