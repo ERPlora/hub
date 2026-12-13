@@ -625,6 +625,14 @@ ON_A_STATION = {
         lambda station: {"station_id": str(station.id)},
         lambda station: Station.objects.get(pk=station.pk).is_deleted,
     ),
+    "routing.replace": (
+        lambda station: {
+            "station_id": str(station.id),
+            "category_ids": [str(Category.objects.get(name="Mains").pk)],
+            "product_ids": [],
+        },
+        lambda station: CategoryRoute.objects.filter(station=station).exists(),
+    ),
 }
 
 

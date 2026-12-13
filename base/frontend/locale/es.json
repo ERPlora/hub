@@ -1614,6 +1614,11 @@
               "renew": "Cambiar los platos"
             }
           },
+          "kitchen": {
+            "routing": {
+              "replace": "Fijar lo que recibe"
+            }
+          },
           "cash_register": {
             "count": {
               "add": "Registrar arqueo"

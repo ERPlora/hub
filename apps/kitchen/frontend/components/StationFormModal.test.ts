@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
+import { unsavedChangesIn } from '../../../../base/frontend/lib/system-back';
 import { station } from '../__tests__/kitchen';
 import { click, ionChecked, ionValue, mountKitchen, settle } from '../__tests__/mount-kitchen';
 import type { StationOut } from '../operations/stations';
@@ -28,7 +29,9 @@ const CATALOGUE = {
   products: [{ id: 'p-burger', name: 'Burger', sku: 'BUR', station_id: null, station_name: null }],
 };
 const ITS: Record<string, [number, unknown]> = { ...ITS_PRINTERS, [CATALOG]: [200, CATALOGUE] };
-const INACTIVE = { error: { code: 'kitchen.station_inactive', message: 'That station is switched off: switch it on or choose another one.' } };
+const INACTIVE_TEXT = 'That station is switched off: switch it on or choose another one.';
+const GONE = { error: { code: 'kitchen.product_not_found', message: 'That product does not exist in the catalogue.' } };
+const SAVED_NOT_RECEIVING = 'The station was saved; what it receives was not:';
 
 async function form(current: StationOut | null, answers: Record<string, [number, unknown]> = ITS, locale: 'en' | 'es' = 'en') {
   const m = await mountKitchen(StationFormModal, { props: { open: false, station: current }, answers, locale });
@@ -195,35 +198,54 @@ describe('StationFormModal: what the station receives (KITCHEN-F04)', () => {
     expect(f.closed()).toBe(true);
   });
 
-  it('refused after creating, the window edits the new station and says why inside', async () => {
-    const created = station('st-9', { name: 'Bar', color: '#F97316', is_active: false });
-    const f = await form(null, { ...ITS, '/api/kitchen/stations': [201, created], [REPLACE]: [409, INACTIVE] });
+  it('refused after creating, the window edits the new station and says it was saved but what it receives was not', async () => {
+    const f = await form(null, { ...ITS, '/api/kitchen/stations': [201, station('st-9', { name: 'Bar', color: '#F97316' })], [REPLACE]: [404, GONE] });
     await ionValue(f.field('name'), 'Bar', 'ionInput');
-    await ionChecked(f.field('is_active'), false);
     await ionValue(f.field('categories'), ['c-drinks']);
     await click(f.field('submit'));
     expect(f.closed()).toBe(false);
     expect(f.inDoc('kitchen-station-form')?.getAttribute('aria-label')).toBe('Edit station · Bar');
     expect(f.field('submit').textContent?.trim()).toBe('Save');
-    expect(f.inDoc('kitchen-station-form-error')?.textContent).toContain('That station is switched off');
-    await ionChecked(f.field('is_active'), true);
-    f.answerBy({ ...ITS, '/api/kitchen/stations/update': [200, station('st-9', { name: 'Bar' })], [REPLACE]: [200, station('st-9')] });
+    expect(f.inDoc('kitchen-station-form-error')?.textContent).toContain(`${SAVED_NOT_RECEIVING} ${GONE.error.message}`);
+    f.answerBy({ ...ITS, [REPLACE]: [200, station('st-9')] });
     await click(f.field('submit'));
     expect(f.posted().map((call) => [call.path, call.body])).toEqual([
-      ['/api/kitchen/stations', expect.objectContaining({ name: 'Bar', is_active: false })],
+      ['/api/kitchen/stations', expect.objectContaining({ name: 'Bar' })],
       [REPLACE, { station_id: 'st-9', category_ids: ['c-drinks'], product_ids: [] }],
-      ['/api/kitchen/stations/update', { station_id: 'st-9', is_active: true }],
       [REPLACE, { station_id: 'st-9', category_ids: ['c-drinks'], product_ids: [] }],
     ]);
     expect(f.closed()).toBe(true);
   });
 
-  it('a station switched off says inside the window why it takes nothing new, and the selections stay on', async () => {
-    const f = await form(station('st-1', { name: 'Grill', is_active: false }), { ...ITS, [REPLACE]: [409, INACTIVE] });
+  it('refused after editing, it says the station was saved and starts again from the station as saved', async () => {
+    const f = await form(station('st-1', { name: 'Grill' }), { ...ITS, '/api/kitchen/stations/update': [200, station('st-1', { name: 'Plancha' })], [REPLACE]: [404, GONE] });
+    await ionValue(f.field('name'), 'Plancha', 'ionInput');
     await ionValue(f.field('categories'), ['c-mains', 'c-drinks']);
     await click(f.field('submit'));
-    expect(f.inDoc('kitchen-station-form-error')?.textContent).toContain('That station is switched off');
+    expect(f.inDoc('kitchen-station-form-error')?.textContent).toContain(SAVED_NOT_RECEIVING);
+    expect(f.inDoc('kitchen-station-form')?.getAttribute('aria-label')).toBe('Edit station · Plancha');
+    const overlay = f.inDoc('kitchen-station-form')!;
+    expect(unsavedChangesIn(overlay), 'what it receives is still unsaved').toBeDefined();
+    await ionValue(f.field('categories'), ['c-mains']);
+    expect(unsavedChangesIn(overlay), 'the new name is saved: nothing is left to lose').toBeUndefined();
+  });
+
+  it('a station switched off in the window takes nothing new: refused there, before saving anything', async () => {
+    const f = await form(station('st-1', { name: 'Grill' }), ITS);
+    await ionChecked(f.field('is_active'), false);
+    await ionValue(f.field('categories'), ['c-mains', 'c-drinks']);
+    await click(f.field('submit'));
+    expect(f.posted()).toEqual([]);
+    expect(f.inDoc('kitchen-station-form-error')?.textContent).toContain(INACTIVE_TEXT);
     expect([f.field('categories').disabled, f.field('products').disabled, f.closed()]).toEqual([false, false, false]);
+  });
+
+  it('a station already switched off may still give away what it receives', async () => {
+    const f = await form(station('st-1', { name: 'Grill', is_active: false }), { ...ITS, [REPLACE]: [200, station('st-1')] });
+    await ionValue(f.field('categories'), []);
+    await click(f.field('submit'));
+    expect(f.posted().map((call) => [call.path, call.body])).toEqual([[REPLACE, { station_id: 'st-1', category_ids: [], product_ids: [] }]]);
+    expect(f.closed()).toBe(true);
   });
 
   it('a change of what it receives asks before closing; restored, it closes again', async () => {

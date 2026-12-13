@@ -110,6 +110,8 @@ export function useStationRouting(station: () => string | null) {
   }
 
   const changed = computed(() => KINDS.some((kind) => !sameIds(picked.value[kind], original.value[kind])));
+  /** Whether the ticks add something the station does not receive yet: a station switched off takes nothing new. */
+  const adds = computed(() => KINDS.some((kind) => picked.value[kind].some((id) => !original.value[kind].includes(id))));
   /** What the person changed, for the window's unsaved-changes check; `null` while it is as it was read. */
   const edits = computed<Picked | null>(() => (changed.value ? picked.value : null));
   const options = computed(() => ({ categories: optionsOf('categories', routing.value, t), products: optionsOf('products', routing.value, t) }));
@@ -124,5 +126,5 @@ export function useStationRouting(station: () => string | null) {
     return replace.run({ station_id: stationId, category_ids: picked.value.categories, product_ids: picked.value.products });
   }
 
-  return { state, picked, options, notices, changed, edits, read, pick, save, pending: replace.pending, error: replace.error };
+  return { state, picked, options, notices, changed, adds, edits, read, pick, save, pending: replace.pending, error: replace.error };
 }

@@ -77,6 +77,13 @@ def test_what_went_to_another_station_moves_to_this_one(product, category):
     route_product(beer.id, bar)
     replace(grill, [drinks], [beer])
     assert routed() == {"Drinks": "Grill", "Beer": "Grill"}
+    # The station that loses each one is told too: its «Receives» and its board change.
+    assert changes() == [
+        {"station_id": str(grill.id), "product_id": None, "category_id": str(drinks.id)},
+        {"station_id": str(bar.id), "product_id": None, "category_id": str(drinks.id)},
+        {"station_id": str(grill.id), "product_id": str(beer.id), "category_id": None},
+        {"station_id": str(bar.id), "product_id": str(beer.id), "category_id": None},
+    ]
     [bar_row] = [row for row in run("kitchen.station.list", {}).rows if row.name == "Bar"]
     assert (bar_row.category_names, bar_row.product_count) == ([], 0)
 
@@ -147,3 +154,13 @@ def test_taking_away_leaves_alone_what_went_to_another_station_by_then(product):
         writes._take_away(ctx_for(), grill, writes.PRODUCT, burger.id)
     assert routed() == {"Burger": "Bar"}
     assert changes() == []
+
+
+def test_routing_one_product_alone_also_tells_the_station_that_loses_it(product):
+    grill, bar = make_station("Grill"), make_station("Bar")
+    beer = product("Beer")
+    route_product(beer.id, bar)
+    run("kitchen.routing.set", {"station_id": str(grill.id), "product_id": str(beer.id)})
+    assert [change["station_id"] for change in changes()] == [str(grill.id), str(bar.id)]
+    run("kitchen.routing.set", {"station_id": str(grill.id), "product_id": str(beer.id)})
+    assert [change["station_id"] for change in changes()][2:] == [str(grill.id)]

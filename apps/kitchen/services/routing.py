@@ -80,10 +80,11 @@ def _route_event(ctx: OperationContext, station: Station, product_id, category_i
 
 
 def _route_to(ctx: OperationContext, station: Station, product: Product | None, category: Category | None):
-    """``product`` or ``category``, as found, goes to ``station`` from now on, wherever it went before. The route it
-    replaces is locked before its product or category is held: the Hub admin's «Delete» of a product or a category
-    takes its route first and the row last, so neither waits for the other in a circle. Gives them back held."""
-    _route_of(product, category)
+    """``product`` or ``category``, as found, goes to ``station`` from now on, wherever it went before, and both stations
+    are told. The route it replaces is locked before its product or category is held: the Hub admin's «Delete» of a
+    product or a category takes its route first and the row last, so neither waits for the other in a circle. Gives
+    them back held."""
+    before = _route_of(product, category)
     who = actor(ctx)
     if product is not None:
         product = _held(Product, product, PRODUCT_NOT_FOUND, "product")
@@ -91,7 +92,10 @@ def _route_to(ctx: OperationContext, station: Station, product: Product | None, 
     else:
         category = _held(Category, category, CATEGORY_NOT_FOUND, "category")
         CategoryRoute.objects.update_or_create(category=category, defaults={"station": station, "updated_by": who})
-    _route_event(ctx, station, product.id if product else None, category.id if category else None)
+    ids = (product.id if product else None, category.id if category else None)
+    _route_event(ctx, station, *ids)
+    if before is not None and before.station_id != station.id:
+        _route_event(ctx, before.station, *ids)
     return product, category
 
 

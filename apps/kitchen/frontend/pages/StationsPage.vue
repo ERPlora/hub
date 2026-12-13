@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Kitchen → Stations (WORKBOOK «Pantallas · Estaciones»; KITCHEN-F01 to F04), live (`kitchen.station.list`): a
-// single table of the stations — Station (with its colour), Destination, Printer (the function and, if chosen, the
-// printer), In progress (its dishes to cook), Active and Receives (its categories by name and how many single
-// products) —, «Search station…», «Add station»; per row Edit (also a tap on the row; its window chooses what the
+// single table of the stations — Station (with its colour), Receives (its categories by name and how many single
+// products), Destination, Printer (the function and, if chosen, the printer), In progress (its dishes to cook) and
+// Active —, «Search station…», «Add station»; per row Edit (also a tap on the row; its window chooses what the
 // station receives) and Delete (asks first; a refusal shows in the dialog). The actions only for whoever runs the
 // stations (`kitchen.manage_station`).
 import { ConfirmDialog, DataTable, type DataTableAction, type DataTableColumn, EmptyState } from '@erplora/ui/components';
@@ -40,6 +40,8 @@ function receives(station: StationOut): string {
 
 const columns = computed<DataTableColumn<StationOut>[]>(() => [
   { key: 'name', label: t('kitchen.stations.columns.name'), sortable: true, cell: 'name' },
+  // Beside the name, as the list reads, but the first column to hide when it does not fit.
+  { key: 'receives', label: t('kitchen.stations.columns.receives'), priority: 5, format: (_, s) => receives(s) },
   { key: 'destination', label: t('kitchen.stations.columns.destination'), priority: 3, format: (_, s) => t(`kitchen.destination.${s.destination}`) },
   {
     key: 'printer_usage',
@@ -49,7 +51,6 @@ const columns = computed<DataTableColumn<StationOut>[]>(() => [
   },
   { key: 'in_progress', label: t('kitchen.stations.columns.inProgress'), sortable: true, align: 'right', priority: 1 },
   { key: 'is_active', label: t('kitchen.stations.columns.active'), priority: 2, format: (_, s) => (s.is_active ? t('kitchen.yes') : t('kitchen.no')) },
-  { key: 'receives', label: t('kitchen.stations.columns.receives'), priority: 5, format: (_, s) => receives(s) },
 ]);
 
 const stationActions = computed<DataTableAction<StationOut>[]>(() =>

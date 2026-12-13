@@ -181,12 +181,12 @@ delete it. In each station's window you choose the categories and the products t
 station shows under "No station" and prints on the kitchen printer.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:89e84b2aabdb -->
-Menu **Kitchen → Stations**. A single table, which fills the screen: Station (with its colour), Destination
-("Screen and paper", "Screen only", "Paper only"), Printer (the function —"Kitchen", "Bar"— and, if one was
-chosen, the specific printer), In progress (dishes to cook at that station), Active ("Yes"/"No") and Receives (the
+<!-- from WORKBOOK.md sha256:8a3391449d9f -->
+Menu **Kitchen → Stations**. A single table, which fills the screen: Station (with its colour), Receives (the
 categories that go to it, by their name, and how many single products: "Drinks, Coffees and 2 products"; "—" if it
-receives nothing), which is the first column to hide when it does not fit; search box "Search station…". "Add
+receives nothing; it is the first column to hide when it does not fit), Destination ("Screen and paper", "Screen
+only", "Paper only"), Printer (the function —"Kitchen", "Bar"— and, if one was chosen, the specific printer), In
+progress (dishes to cook at that station) and Active ("Yes"/"No"); search box "Search station…". "Add
 station" opens the panel with Name ("e.g. Grill"), Colour, Destination, Printer function, Printer ("Printer of its
 function" or one of the active printers of Printing; the one the station already had and Printing does not have
 shows as "<name> (not in Printing)"), "Categories it receives", "Single products" and Active. With no printers to
@@ -355,7 +355,7 @@ them to another station first.", inside the dialog.
 Involved: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10
 
 ### KITCHEN-F04 Send products and categories to a station (and remove them)
-<!-- from WORKBOOK.md sha256:2ebe4753b864 -->
+<!-- from WORKBOOK.md sha256:8628e60aae6e -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
@@ -369,8 +369,8 @@ Steps:
    its category or to "No station".
 4. Press "Save" (or "Create station"): the window closes and the Receives column shows it.
 In: the station and Inventory's products and categories.
-Out: what the station receives, exactly as it was left in the window (announces: routing changed, once for each
-product or category that changes). A category or a product goes to a single station: ticking it in another one
+Out: what the station receives, exactly as it was left in the window (announces: routing changed, for each product
+or category that changes, to the station that gets it and to the one that loses it). A category or a product goes to a single station: ticking it in another one
 takes it from the one it had. "Save" saves the station first and then what it receives. It only affects what is
 sent afterwards. On sending, each
 dish goes to the station of its product; if it has none, to the one of its category (the one the line
@@ -378,10 +378,10 @@ brings from Sales); if not, "No station", which shows on the display and prints 
 drink routed to a bar station prints on the bar's printer; if its check has no title or channel, the
 ticket is "Dine in", never "Takeaway".
 If it fails: ticking something new on an inactive station (also if it is switched off in the same window) is
-rejected inside the form ("That station is switched off: switch it on or choose another one."), with the rest of
-the station already saved; taking away what it receives is allowed. If on creating a station what it receives is
-rejected, the station stays created and the window goes on to edit it ("Edit station · Grill") with the rejection
-inside. A product, a category or a station that does not exist is rejected too. If someone deletes it
+rejected inside the form before anything is saved ("That station is switched off: switch it on or choose another
+one."); taking away what it receives is allowed. If the station is saved and what it receives is rejected, the form
+says so ("The station was saved; what it receives was not: …") and only what it receives is left to save; on
+creating it, the window goes on to edit it ("Edit station · Grill"). A product, a category or a station that does not exist is rejected too. If someone deletes it
 at that same moment, the routing is rejected all the same or saved before the deletion: it never gives an
 error. Asked of the assistant, a product, a category or a station said in words that fits several or none brings
 up no card: the assistant asks which one.

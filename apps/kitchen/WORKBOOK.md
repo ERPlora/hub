@@ -179,11 +179,11 @@ eliminas. En la ventana de cada estación eliges las categorías y los productos
 estación sale en «Sin estación» y por la impresora de cocina.
 
 #### Detalle
-Menú **Cocina → Estaciones**. Una sola tabla, que llena la pantalla: Estación (con su color), Destino
-(«Pantalla y papel», «Solo pantalla», «Solo papel»), Impresora (la función —«Cocina», «Barra»— y, si se eligió,
-la impresora concreta), En curso (platos por hacer de esa estación), Activa («Sí»/«No») y Recibe (las categorías
-que van a ella, por su nombre, y cuántos productos sueltos: «Bebidas, Cafés y 2 productos»; «—» si no recibe
-nada), que es la primera columna que se esconde cuando no cabe; buscador «Buscar estación…». «Añadir estación»
+Menú **Cocina → Estaciones**. Una sola tabla, que llena la pantalla: Estación (con su color), Recibe (las
+categorías que van a ella, por su nombre, y cuántos productos sueltos: «Bebidas, Cafés y 2 productos»; «—» si no
+recibe nada; es la primera columna que se esconde cuando no cabe), Destino («Pantalla y papel», «Solo pantalla»,
+«Solo papel»), Impresora (la función —«Cocina», «Barra»— y, si se eligió, la impresora concreta), En curso (platos
+por hacer de esa estación) y Activa («Sí»/«No»); buscador «Buscar estación…». «Añadir estación»
 abre el panel con Nombre («p. ej. Plancha»), Color, Destino, Función de impresora, Impresora («La impresora de su
 función» o una de las impresoras activas de Impresión; la que la estación ya tenía y Impresión no tiene sale como
 «<nombre> (no está en Impresión)»), «Categorías que recibe», «Productos sueltos» y Activa. Sin impresoras para
@@ -354,17 +354,18 @@ Pasos:
    irá por su categoría o a «Sin estación».
 4. Pulsa «Guardar» (o «Crear estación»): la ventana se cierra y la columna Recibe lo enseña.
 Entra: la estación y los productos y categorías de Inventario.
-Sale: lo que recibe la estación, exactamente como quedó en la ventana (avisa: enrutado cambiado, una vez por cada
-producto o categoría que cambia). Una categoría o un producto va a una sola estación: marcarlo en otra lo quita de
+Sale: lo que recibe la estación, exactamente como quedó en la ventana (avisa: enrutado cambiado, por cada producto
+o categoría que cambia, a la estación que lo recibe y a la que lo pierde). Una categoría o un producto va a una sola estación: marcarlo en otra lo quita de
 la que tenía. «Guardar» guarda primero la estación y después lo que recibe. Solo afecta a lo que se envíe después. Al enviar, cada
 plato va a la estación de su producto; si no tiene, a la de su categoría (la que la línea trae de
 Ventas); si no, «Sin estación», que se ve en la pantalla y sale por la impresora de cocina. Una bebida
 enrutada a una estación de barra sale por la impresora de la barra; si su cuenta no tiene título ni
 canal, la comanda es «En sala», nunca «Para llevar».
 Si falla: marcar algo nuevo en una estación inactiva (también si se desactiva en la misma ventana) se rechaza
-dentro del formulario («Esa estación está desactivada: actívala o elige otra.»), con lo demás de la estación ya
-guardado; quitarle lo que recibe sí se puede. Si al crear una estación se rechaza lo que recibe, la estación queda
-creada y la ventana pasa a editarla («Editar estación · Plancha») con el rechazo dentro. Un producto, una categoría o una
+dentro del formulario antes de guardar nada («Esa estación está desactivada: actívala o elige otra.»); quitarle lo
+que recibe sí se puede. Si la estación se guarda y lo que recibe se rechaza, el formulario lo dice («La estación se
+ha guardado; lo que recibe, no: …») y lo que queda por guardar es solo lo que recibe; al crearla, la ventana pasa a
+editarla («Editar estación · Plancha»). Un producto, una categoría o una
 estación que no existe también se rechaza. Si alguien lo borra en ese mismo
 momento, el enrutado se rechaza igual o se guarda antes del borrado: nunca da error. Pedido al asistente, un
 producto, una categoría o una estación dichos con palabras que valen para varios o para ninguno no sacan tarjeta:

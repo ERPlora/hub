@@ -63,7 +63,7 @@ describe('StationsPage', () => {
       const s = await setup();
       await s.show([GRILL]);
       expect(columnHeaders(s.stations())).toEqual(['Station', 'In progress']);
-      expect(Object.keys(await openRow(s.stations(), 'st-grill'))).toEqual(['Destination', 'Printer', 'Active', 'Receives']);
+      expect(Object.keys(await openRow(s.stations(), 'st-grill'))).toEqual(['Receives', 'Destination', 'Printer', 'Active']);
     });
 
     it('whoever only reads the stations sees how many are in progress and whether each is active', async () => {
@@ -71,18 +71,19 @@ describe('StationsPage', () => {
       const s = await setup({ session: EMPLOYEE });
       await s.show([GRILL]);
       expect(columnHeaders(s.stations())).toEqual(['Station', 'In progress', 'Active']);
-      expect(Object.keys(await openRow(s.stations(), 'st-grill'))).toEqual(['Destination', 'Printer', 'Receives']);
+      expect(Object.keys(await openRow(s.stations(), 'st-grill'))).toEqual(['Receives', 'Destination', 'Printer']);
     });
   });
 
-  it('lists the stations with what each receives, the last column to show and none to sort by', async () => {
+  it('lists the stations with what each receives beside its name, the first column to hide and none to sort by', async () => {
     const s = await setup();
     await s.show([GRILL, BAR]);
     const columns = prop(s.stations(), 'columns') as Array<{ key: string; label: string; priority?: number; sortable?: boolean }>;
-    expect(columns.map((c) => c.label)).toEqual(['Station', 'Destination', 'Printer', 'In progress', 'Active', 'Receives']);
-    const receives = columns.at(-1)!;
+    expect(columns.map((c) => c.label)).toEqual(['Station', 'Receives', 'Destination', 'Printer', 'In progress', 'Active']);
+    const receives = columns[1];
     expect(receives.sortable).toBeFalsy();
-    expect(receives.priority).toBeGreaterThan(Math.max(...columns.slice(0, -1).map((c) => c.priority ?? 0)));
+    const others = columns.filter((c) => c !== receives).map((c) => c.priority ?? 0);
+    expect(receives.priority).toBeGreaterThan(Math.max(...others));
     const text = s.wrapper.text();
     for (const words of ['Grill', 'Screen and paper', 'Kitchen', 'Bar printer', 'Paper only', 'Yes', 'No', 'Fish, Burgers, and 1 product', '—']) {
       expect(text, words).toContain(words);

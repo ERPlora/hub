@@ -7,11 +7,11 @@
 // off in the same window refuses what is new. A refusal shows in the dialog and what was typed stays; one of what a
 // new station receives leaves the window editing the station just created.
 import { FormModal } from '@erplora/ui/components';
-import { useCommand, useLiveClient } from '@erplora/ui/sdk';
+import { ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
-import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useStationRouting } from '../composables/useStationRouting';
 import { useT } from '../composables/useT';
@@ -26,7 +26,10 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-const canDismiss = useUnsavedFormOnOpen('kitchen-station-form', () => ({ form: form.value, routing: routing.edits.value }), open);
+/** The fields as opened, or as last saved: what is left to lose is what differs from them and what it receives. */
+const savedForm = ref('');
+const dirty = computed(() => open.value && (JSON.stringify(form.value) !== savedForm.value || routing.edits.value !== null));
+const canDismiss = useUnsavedChanges('kitchen-station-form', dirty);
 const emit = defineEmits<{ saved: [station: StationOut] }>();
 
 /** The palette of the old module's chips; the first is the factory colour. */
@@ -60,7 +63,16 @@ const update = useCommand('kitchen.station.update');
 const current = ref<StationOut | null>(props.station);
 const routing = useStationRouting(() => current.value?.id ?? null);
 const pending = computed(() => creation.pending.value || update.pending.value || routing.pending.value);
-const error = computed(() => routing.error.value ?? (current.value ? update.error.value : creation.error.value));
+/** Whether this save already saved the station: a refusal of what it receives then says so. */
+const stationSaved = ref(false);
+/** What the window refuses itself, before any call: something new for a station switched off. */
+const refusal = shallowRef<ApiError | null>(null);
+const routingRefusal = computed(() => {
+  const refused = routing.error.value;
+  if (!refused || !stationSaved.value) return refused;
+  return new ApiError(refused.status, refused.code, t('kitchen.stations.form.savedNotReceiving', { reason: refused.message }), refused.fields);
+});
+const error = computed(() => refusal.value ?? routingRefusal.value ?? (current.value ? update.error.value : creation.error.value));
 
 function fromStation(station: StationOut | null): Form {
   if (!station) return { name: '', color: PALETTE[0][0], destination: 'both', printer_usage: 'kitchen', printer_name: '', is_active: true };
@@ -87,6 +99,8 @@ watch(
     if (!isOpen) return;
     current.value = props.station;
     form.value = fromStation(props.station);
+    savedForm.value = JSON.stringify(form.value);
+    refusal.value = null;
     creation.error.value = null;
     update.error.value = null;
     routing.error.value = null;
@@ -129,19 +143,29 @@ function patch(station: StationOut): StationPatchIn {
   return out;
 }
 
-/** Creates or changes the station; one whose fields are as they were is left alone when only what it receives changed. */
-function saveStation(station: StationOut | null): Promise<StationOut> {
-  if (!station) return creation.run({ ...form.value, name: form.value.name.trim(), printer_name: form.value.printer_name.trim() });
-  const changes = patch(station);
-  return Object.keys(changes).length === 1 && routing.changed.value ? Promise.resolve(station) : update.run(changes);
+const unchanged = (station: StationOut): boolean => Object.keys(patch(station)).length === 1;
+const created = () => ({ ...form.value, name: form.value.name.trim(), printer_name: form.value.printer_name.trim() });
+
+/** Creates or changes the station and starts again from it as saved; one whose fields are as they were is left alone
+ *  when only what it receives changed. */
+async function saveStation(station: StationOut | null): Promise<StationOut> {
+  if (station && unchanged(station) && routing.changed.value) return station;
+  const saved = station ? await update.run(patch(station)) : await creation.run(created());
+  current.value = saved;
+  savedForm.value = JSON.stringify(form.value);
+  stationSaved.value = true;
+  return saved;
 }
 
 async function save(): Promise<void> {
-  let saved: StationOut;
+  stationSaved.value = false;
   routing.error.value = null;
+  // The server refuses it too; said here, nothing is saved halfway.
+  refusal.value = !form.value.is_active && routing.adds.value ? new ApiError(409, 'kitchen.station_inactive', t('kitchen.stations.form.inactive')) : null;
+  if (refusal.value) return;
+  let saved: StationOut;
   try {
     saved = await saveStation(current.value);
-    current.value = saved;
     if (routing.changed.value) saved = await routing.save(saved.id);
   } catch {
     return; // The dialog paints the error; what was typed stays.

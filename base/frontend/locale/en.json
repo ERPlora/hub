@@ -1614,6 +1614,11 @@
               "renew": "Change the dishes"
             }
           },
+          "kitchen": {
+            "routing": {
+              "replace": "Set what it receives"
+            }
+          },
           "cash_register": {
             "count": {
               "add": "Register count"

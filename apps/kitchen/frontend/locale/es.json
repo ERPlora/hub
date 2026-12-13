@@ -246,7 +246,9 @@
         "moves": "{names} deja de ir a {station} | {names} dejan de ir a {station}",
         "categoriesLeave": "{names} pasa a «Sin estación» | {names} pasan a «Sin estación»",
         "productsLeave": "{names} irá por su categoría o a «Sin estación» | {names} irán por su categoría o a «Sin estación»",
-        "catalogFailed": "No se ha podido cargar el catálogo. Cierra y vuelve a abrir la ventana."
+        "catalogFailed": "No se ha podido cargar el catálogo. Cierra y vuelve a abrir la ventana.",
+        "inactive": "Esa estación está desactivada: actívala o elige otra.",
+        "savedNotReceiving": "La estación se ha guardado; lo que recibe, no: {reason}"
       },
       "receivesProducts": "{n} producto | {n} productos"
     },
