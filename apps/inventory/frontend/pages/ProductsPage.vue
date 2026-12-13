@@ -18,7 +18,7 @@ import {
   useConfirm,
 } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useCommand, useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonBadge, IonButton, IonChip, IonLabel, IonProgressBar, IonToggle } from '@ionic/vue';
 import { HubIcon } from '@erplora/ui/shell';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -154,8 +154,7 @@ const actions = computed<DataTableAction<Product>[]>(() => [
 ]);
 
 // ── Dialogs ───────────────────────────────────────────────────────────────────────────────────────
-const pageError = ref('');
-const flags = useFlagActions(pageError);
+const flags = useFlagActions();
 const formOpen = ref(false);
 const editing = ref<Product | null>(null);
 const detailOpen = ref(false);
@@ -196,11 +195,10 @@ const remove = useCommand('inventory.product.delete');
 const switchRevision = ref<Record<string, number>>({});
 
 async function setActive(row: Product, active: boolean): Promise<void> {
-  pageError.value = '';
   try {
     await update.run({ id: row.id, is_active: active });
   } catch (failure) {
-    pageError.value = failure instanceof Error ? failure.message : t('inventory.products.updateError');
+    toastError(failure instanceof Error ? failure.message : t('inventory.products.updateError'));
     // The switch flipped under the finger; the product did not change: put it back where it was.
     switchRevision.value = { ...switchRevision.value, [row.id]: (switchRevision.value[row.id] ?? 0) + 1 };
   }
@@ -214,11 +212,10 @@ async function askDelete(row: Product): Promise<void> {
     tone: 'danger',
   });
   if (!yes) return;
-  pageError.value = '';
   try {
     await remove.run({ id: row.id });
   } catch (failure) {
-    pageError.value = failure instanceof Error ? failure.message : t('inventory.products.deleteError');
+    toastError(failure instanceof Error ? failure.message : t('inventory.products.deleteError'));
   }
 }
 
@@ -248,13 +245,12 @@ watch(importer.phase, (phase) => {
   if (phase === 'done') reportOpen.value = true;
 });
 watch(importer.error, (message) => {
-  if (message) pageError.value = message;
+  if (message) toastError(message);
 });
 const previewOpen = computed({ get: () => importer.phase.value === 'preview', set: (open) => !open && importer.cancel() });
 const taxOpen = computed({ get: () => importer.phase.value === 'tax', set: (open) => !open && importer.cancel() });
 
 async function importFile(file: File): Promise<void> {
-  pageError.value = '';
   await importer.start(file);
 }
 </script>
@@ -272,13 +268,6 @@ async function importFile(file: File): Promise<void> {
       data-testid="inventory-products-reconnecting"
     >
       {{ $t('inventory.live.reconnecting') }}
-    </InlineFeedback>
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      data-testid="inventory-products-page-error"
-    >
-      {{ pageError }}
     </InlineFeedback>
     <InlineFeedback
       v-if="importer.progress.value"

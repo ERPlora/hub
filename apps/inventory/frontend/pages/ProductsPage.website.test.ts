@@ -1,3 +1,4 @@
+import { toastError } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { EMPLOYEE, ok, page, product, refusal } from '../__tests__/mount-inventory';
@@ -22,7 +23,7 @@ describe('ProductsPage: show on website (INVENTORY-F36)', () => {
     ]);
   });
 
-  it('changes it from the list without opening the product, and a refusal is said above the table', async () => {
+  it('changes it from the list without opening the product, and a refusal is said in a toast', async () => {
     const s = await setup({}, () => ok(HIDDEN));
     await s.show(page([SHOWN], 1));
 
@@ -32,7 +33,8 @@ describe('ProductsPage: show on website (INVENTORY-F36)', () => {
     expect(s.body(s.calls('/api/inventory/products/update')[1])).toEqual({ id: 'p1', show_on_website: true });
     s.net.onApi(api(() => refusal(403, 'permission_denied', 'You do not have permission.')));
     await s.act('hide_from_website', SHOWN);
-    expect(s.testid('inventory-products-page-error').text()).toContain('You do not have permission.');
+    expect(toastError).toHaveBeenLastCalledWith('You do not have permission.');
+    expect(s.wrapper.find('[data-testid="inventory-products-page-error"]').exists()).toBe(false);
   });
 
   it('is not offered to whoever cannot change products', async () => {
