@@ -123,13 +123,6 @@ const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
       text: 'Fecha de la factura',
       issue: 'https://github.com/ERPlora/hub/issues/3107',
     },
-    {
-      screen: '/appointment/settings',
-      size: '375',
-      kind: 'ellipsis',
-      text: 'Reservar como máximo con esta antelación (días; 0 = sin límite)',
-      issue: 'https://github.com/ERPlora/hub/issues/3602',
-    },
   ],
 };
 
@@ -343,7 +336,7 @@ for (const language of LANGUAGES) {
   });
 }
 
-test('the sheet of a record says whose it is, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes', async () => {
+test('the sheet of a record says whose it is, the review of a receipt its fields, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes', async () => {
   test.setTimeout(240_000);
   await speaking('es');
   await turnOnMissing(context, A, RECORD_APPS, turnedOn);

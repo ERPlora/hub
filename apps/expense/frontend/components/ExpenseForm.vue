@@ -24,7 +24,8 @@ const money = useBusinessMoney();
 const categories: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
 const mismatch = computed(() => totalMismatch(model.value, money.value));
 const expected = computed(() => formatMoney(expectedTotal(model.value, money.value), locale.value, money.value));
-const numberLabel = computed(() => t(model.value.kind === 'receipt' ? 'expense.form.numberOptional' : 'expense.form.number'));
+/** A receipt need not carry a number: it says so under the field, so that the label fits half a row on a tablet. */
+const numberHelp = computed(() => (model.value.kind === 'receipt' ? t('expense.form.numberHelp') : undefined));
 const kindOptions = computed(() => ['invoice', 'receipt'].map((value) => ({ value, label: t(`expense.list.${value}`) })));
 const paidOptions = computed(() => paymentOptions(t));
 
@@ -122,7 +123,8 @@ function removeVat(index: number): void {
         label-placement="stacked"
         autocapitalize="characters"
         :spellcheck="false"
-        :label="numberLabel"
+        :label="$t('expense.form.number')"
+        :helper-text="numberHelp"
         :value="model.number"
         :readonly="readonly"
         :error-text="errors.number"
