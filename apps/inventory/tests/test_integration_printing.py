@@ -14,8 +14,8 @@ from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import get
 
 from apps.inventory.models import Product
-from apps.printing.models import PrintJob
-from apps.printing.tests.conftest import reaches
+from apps.printing.models import PrintDevice, PrintJob
+from apps.printing.tests.conftest import from_the_app, reaches
 
 from .conftest import HUB_DB, ctx_for, ctx_with
 
@@ -88,6 +88,14 @@ def test_inventory_f25_a_label_no_device_prints_waits_and_one_a_device_on_prints
     assert run("inventory.product.print_label", {"id": str(shampoo.id)}).waits_for_device is True
     reaches(labels)
     assert run("inventory.product.print_label", {"id": str(shampoo.id)}).waits_for_device is False
+
+
+def test_inventory_f25_printed_from_a_new_device_in_the_app_that_device_is_set_up_and_the_label_does_not_wait(shampoo):
+    """PRINTING-F18: whoever sets up the printers prints from the app on a device the business does not know yet."""
+    label_printer()
+    out = run("inventory.product.print_label", {"id": str(shampoo.id)}, from_the_app(ctx_for("hub_admin"), "tablet-1"))
+    device = PrintDevice.objects.get(key=PrintDevice.key_of("tablet-1"))
+    assert ([printer.name for printer in device.printers.all()], out.waits_for_device) == (["Labels"], False)
 
 
 def test_inventory_f25_whoever_sees_products_prints_it_the_employee_included(shampoo):

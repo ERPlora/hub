@@ -3,8 +3,9 @@
 // Missing tax category»), and, with the permission to move stock and on a physical product, «Receive
 // stock», «Count stock» and «Write off stock». For whoever can change products, «Mark sold out» or «Put
 // back on sale» (INVENTORY-F29), whose refusal is said inside the sheet. The SKU's barcode on its white
-// plate and «Print barcode» (INVENTORY-F25): the label goes to Printing's queue; without the queue, the
-// device's print dialog (the browser's; inside the installed app, its print screen, hub#455).
+// plate and «Print barcode» (INVENTORY-F25): the label goes to Printing's queue and the sheet names its printer, or
+// says that it waits there while no device prints that printer; without the queue, the device's print dialog (the
+// browser's; inside the installed app, its print screen, hub#455).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EMPLOYEE, flush, mountInventory, ok, product, refusal } from '../__tests__/mount-inventory';
@@ -130,18 +131,30 @@ describe('ProductDetailModal', () => {
   });
 
   it('INVENTORY-F25: «Print barcode» sends one label per press and says which printer takes it', async () => {
-    const s = await setup({}, { api: () => ok({ job_id: 'j1', printer_name: 'Labels' }) });
+    const s = await setup({}, { api: () => ok({ job_id: 'j1', printer_name: 'Labels', waits_for_device: false }) });
     s.el('inventory-product-detail-print-label')!.click();
     await flush();
     s.el('inventory-product-detail-print-label')!.click();
     await flush();
     expect(s.calls('/api/inventory/products/print_label').map((call) => s.body(call))).toEqual([{ id: 'p1' }, { id: 'p1' }]);
-    expect(s.el('inventory-product-detail-label')?.textContent?.trim()).toBe('The label went to the printer “Labels”.');
+    const notice = s.el('inventory-product-detail-label');
+    expect([notice?.getAttribute('data-tone'), notice?.textContent?.trim()]).toEqual(['success', 'Sent to Labels.']);
     expect(device.printLabel).not.toHaveBeenCalled();
   });
 
+  it('INVENTORY-F25: with no device printing the «Label» printer now, the sheet says the label waits in its queue', async () => {
+    const s = await setup({}, { api: () => ok({ job_id: 'j1', printer_name: 'Labels', waits_for_device: true }) });
+    s.el('inventory-product-detail-print-label')!.click();
+    await flush();
+    const notice = s.el('inventory-product-detail-label');
+    expect([notice?.getAttribute('data-tone'), notice?.textContent?.trim()]).toEqual([
+      'warning',
+      "In Labels's queue, but no device is printing now: it comes out once the one next to that printer is on and set up in Printing › Devices.",
+    ]);
+  });
+
   it('INVENTORY-F25: with no «Label» printer the label waits in the queue, and the sheet says what to do', async () => {
-    const s = await setup({}, { api: () => ok({ job_id: 'j1', printer_name: null }) });
+    const s = await setup({}, { api: () => ok({ job_id: 'j1', printer_name: null, waits_for_device: true }) });
     s.el('inventory-product-detail-print-label')!.click();
     await flush();
     expect(s.el('inventory-product-detail-label')?.textContent?.trim()).toBe(

@@ -95,7 +95,6 @@
       },
       "actionError": "No se ha podido completar la acción.",
       "printFailed": "No se pudo imprimir",
-      "queued": "Enviado a {printer}.",
       "authorization": "Autorización",
       "sale": "Venta",
       "decidedBy": "Decidido por",

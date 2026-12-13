@@ -19,6 +19,10 @@ import { dropPlanFromPhoto, restorePhotoFrom } from './business';
 import { dialog } from './inventory-helpers';
 import { rowAction } from './service-helpers';
 
+/** What a screen says of a paper that waits in `printer`'s queue because no device prints that printer now. */
+export const waitsIn = (printer: string): string =>
+  `In ${printer}'s queue, but no device is printing now: it comes out once the one next to that printer is on and set up in Printing › Devices.`;
+
 /** Printing → Printers is painted: its printers, or its empty list. */
 export async function printersReady(page: Page): Promise<void> {
   await shown(page).locator('[data-testid=printing-printers-row], [data-testid=printing-printers-empty]').first().waitFor({ state: 'visible' });

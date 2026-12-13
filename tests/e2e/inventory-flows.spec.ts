@@ -10,11 +10,12 @@
 //     as soon as it is corrected (hub#871);
 //   - INVENTORY-F20: an article set to «catalog only» shows «—» as its stock;
 //   - INVENTORY-F25: the sheet shows the SKU's barcode; «Print barcode» queues one label per press and says
-//     where it goes (no «Label» printer yet, then one; the ones the database already has are switched off
-//     for it, so it never skips);
+//     where it goes (no «Label» printer yet, then one that no device prints, then a device next to it; the ones
+//     the database already has are switched off for it, so it never skips);
 //   - INVENTORY-F26: a quantity off the unit's step is refused under its field; by the kilo, grams are fine;
 //   - on a phone: a refused save is said where it can be read and «Save» is reachable.
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 
 import { type BrowserContext, expect, test } from '@playwright/test';
 
@@ -38,6 +39,7 @@ import {
   shootFlow,
   stamp,
 } from './inventory-helpers';
+import { forgetDevices, setUpFromItself, waitsIn } from './printing-helpers';
 import { chargeByApi, cleanSales } from './sale-helpers';
 import { rowAction } from './service-helpers';
 
@@ -278,6 +280,7 @@ async function switchOffLabelPrinters(context: BrowserContext): Promise<() => vo
 test('INVENTORY-F25: the sheet shows the barcode and each press queues one label, said where it goes', async ({ page, context }) => {
   // flow: INVENTORY-F25
   const sku = `E2E-LABEL-${stamp()}`;
+  const labelDevice = randomUUID();
   await login(page, A, '/inventory/products');
   const switchBackOn = await switchOffLabelPrinters(context);
   try {
@@ -293,20 +296,30 @@ test('INVENTORY-F25: the sheet shows the barcode and each press queues one label
     // No printer has the «Label» function yet: the label waits in the queue and the sheet says what to do.
     await sheet.locator('[data-testid=inventory-product-detail-print-label]').click();
     await expect(sheet.locator('[data-testid=inventory-product-detail-label]')).toContainText(/(waiting in the print queue|espera en la cola)/);
+    const labels = `E2E Labels ${stamp()}`;
     const created = await api<{ id: string }>(context, A, 'POST', '/printing/printers', {
-      name: `E2E Labels ${stamp()}`,
+      name: labels,
       kind: 'network',
       address: '192.168.1.250',
       usage: 'label',
     });
     expect(created.status).toBe(201);
     printers.push(created.data.id);
+    // A «Label» printer that no device prints yet: the label waits in its queue, never «Sent to».
+    const notice = sheet.locator('[data-testid=inventory-product-detail-label]');
     await sheet.locator('[data-testid=inventory-product-detail-print-label]').click();
-    await expect(sheet.locator('[data-testid=inventory-product-detail-label]')).toContainText(/E2E Labels/);
+    await expect(notice).toHaveText(waitsIn(labels));
+    await expect(notice).toHaveAttribute('data-tone', 'warning');
+    // With a device next to it, the sheet names the printer.
+    await setUpFromItself(context, labelDevice, `E2E Label device ${stamp()}`, created.data.id);
+    await sheet.locator('[data-testid=inventory-product-detail-print-label]').click();
+    await expect(notice).toHaveText(`Sent to ${labels}.`);
+    await expect(notice).toHaveAttribute('data-tone', 'success');
     await shootFlow(page, 'INVENTORY-F25');
-    expect(psql(`select count(*) from printing_printjob where document_type = 'barcode_label' and reference = '${sku}'`)).toBe('2');
+    expect(psql(`select count(*) from printing_printjob where document_type = 'barcode_label' and reference = '${sku}'`)).toBe('3');
     expect(psql(`select document->>'price' from printing_printjob where reference = '${sku}' order by created_at desc limit 1`)).toBe('12.1');
   } finally {
+    forgetDevices('E2E Labels %', { ids: [labelDevice] });
     switchBackOn();
   }
 });

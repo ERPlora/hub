@@ -724,12 +724,12 @@ Pasos:
    Dispositivos**, pulsa «Imprimir desde este dispositivo», le pone nombre («Caja del mostrador») y marca las
    impresoras a las que llega. Desde ese momento ese dispositivo imprime con la sesión de cualquiera: la lista lo
    marca «Este dispositivo» y la nota dice «Este dispositivo imprime para: …». Si quien gestiona las impresoras
-   manda imprimir desde la app de ERPlora en un dispositivo nuevo (la cuenta o el tique en el TPV, una prueba de
-   impresión) en una impresora activa que ningún dispositivo dado de alta imprime, ese dispositivo también queda dado
-   de alta solo, como «Dispositivo 1» (o el número que le toque), con esa impresora, y saca el papel en el acto, sin
-   pasar por Dispositivos. Solo se da de alta dentro de la app de ERPlora: en un navegador no se ofrece
-   «Imprimir desde este dispositivo», porque desde él no se llega a ninguna impresora, y la nota dice qué hacer y
-   ofrece descargar la app.
+   manda imprimir desde la app de ERPlora en un dispositivo nuevo (la cuenta o el tique en el TPV, una factura en A4,
+   la etiqueta de un producto, el tique de un pago online, una prueba de impresión) en una impresora activa que
+   ningún dispositivo dado de alta imprime, ese dispositivo también queda dado de alta solo, como «Dispositivo 1» (o
+   el número que le toque), con esa impresora, y saca el papel en el acto, sin pasar por Dispositivos. Solo se da de
+   alta dentro de la app de ERPlora: en un navegador no se ofrece «Imprimir desde este dispositivo», porque desde él
+   no se llega a ninguna impresora, y la nota dice qué hacer y ofrece descargar la app.
 2. Con la app de ERPlora abierta en ese dispositivo —en cualquier pantalla y con la sesión de cualquiera—, la app
    se conecta a Impresión para imprimir: dice qué dispositivo es y cuáles son las impresoras de su alta, y desde ahí
    saca sola el papel de sus impresoras activas en cuanto llega a la cola, sin que nadie toque nada. En un navegador

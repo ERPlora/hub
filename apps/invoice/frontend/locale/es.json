@@ -106,7 +106,6 @@
       "loadError": "No se pudo cargar el detalle",
       "print": "Imprimir / PDF",
       "printFailed": "No se pudo imprimir la factura",
-      "queued": "Enviado a {printer}.",
       "pdf": {
         "button": "Descargar PDF",
         "pending": "Preparando…",
