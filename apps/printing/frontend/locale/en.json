@@ -250,13 +250,27 @@
         "networkUnavailableHint": "Accept the connection Android asks for. If it does not find the printer, make the printer give out its network:",
         "buttonSteps": {
           "off": "Switch the printer off.",
-          "on": "Switch it on holding FEED down and let go when it prints a paper.",
-          "once": "Press FEED once and wait for another paper to come out. It is in Chinese: there is no need to read it.",
+          "on": "Switch it on holding FEED down and keep holding: it prints a long sheet and, right after, a short paper. Let go when the short one comes out.",
+          "once": "Press FEED once and wait for another short paper. It is in Chinese: there is no need to read it.",
           "again": "Press FEED once more.",
           "setUp": "When it prints the sheet, tap “Set up” on the tablet."
         },
         "unreachable": "The printer did not show up on the business's WiFi.",
-        "unreachableHint": "Check the password and that the network is not WPA3 only, and tap “Set up” again. The printer may no longer give out its network: if the tablet does not find it, repeat the button steps."
+        "unreachableHint": "Check the password and that the network is not WPA3 only, and tap “Set up” again. The printer may no longer give out its network: if the tablet does not find it, repeat the button steps.",
+        "details": "Enter my printer's details",
+        "printerNetwork": "Printer's network",
+        "printerPassword": "Password of that network",
+        "printerAddress": "Printer's address",
+        "detailsHint": "Correct them with what your printer's configuration sheet says: it prints when you switch the printer on holding the feed button.",
+        "photo": "Fill in from a photo",
+        "pickPhoto": "Choose a photo already taken",
+        "clientMode": "Your printer is looking for a WiFi instead of giving out its own. Make it give out its network:",
+        "noDetails": "We have not found the printer's details in this photo.",
+        "byHand": "You can type them in by hand.",
+        "quota": "No AI readings left this month",
+        "unavailable": "The assistant did not answer",
+        "notSupported": "This printer is not one the app can set up.",
+        "notSupportedHint": "Give it the WiFi with its maker's program and then find it with “Search printers”."
       }
     },
     "summary": {

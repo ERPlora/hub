@@ -75,9 +75,9 @@ def test_spanish_texts():
         assert str(config.permissions["online_order.manage_settings"]) == "Cambiar los ajustes de Pedidos online"
         assert [str(nav.label) for nav in config.navigation] == ["Códigos QR", "Pedidos", "Ajustes"]
         assert config.bell[0].title % {"count": 2} == "2 pedidos por aceptar"
-        waiting = "Espera un pedido de una mesa sin cuenta abierta, o un encargo: acéptalo o recházalo."
+        waiting = "Espera un encargo para recoger o a domicilio: acéptalo o recházalo."
         assert config.bell[0].body % {"count": 1} == waiting
-        waiting = "Esperan pedidos de mesas sin cuenta abierta, o encargos: acéptalos o recházalos."
+        waiting = "Esperan encargos para recoger o a domicilio: acéptalos o recházalos."
         assert config.bell[0].body % {"count": 2} == waiting
         assert str(services.DECIDED) == "Este pedido ya está decidido."
         assert str(services.CLOSED) == "Ahora no se aceptan pedidos. Pregunta al personal."

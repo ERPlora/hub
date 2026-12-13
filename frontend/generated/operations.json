@@ -2875,6 +2875,10 @@
     "method": "post",
     "path": "/api/printing/printers/test_drawer"
   },
+  "printing.printer.read_sheet": {
+    "method": "post",
+    "path": "/api/printing/printers/read_sheet"
+  },
   "printing.job.list": {
     "method": "get",
     "path": "/api/printing/jobs"
