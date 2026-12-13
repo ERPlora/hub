@@ -10,6 +10,7 @@ import { hostPage } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { settled } from './still';
 
 const DESKTOP = THREE_SIZES[2];
 const CARD = 'bigSaleNote';
@@ -39,12 +40,14 @@ function creations(page: Page): { sent: number; ids: string[] } {
   return seen;
 }
 
-/** The owner of `a` on the gallery, in Spanish: opened again while the business answers it is busy. */
+/** The owner of `a` on the gallery, in Spanish: opened again while the business answers it is busy, and loaded, with
+ *  the list of automations above it in place (while it loads, it pushes the gallery down when it arrives). */
 async function onTheGallery(browser: Browser) {
   const { context, page } = await hostPage(browser, A, { viewport: DESKTOP });
   await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
   await openWhenFree(page, `${A}/flow/automations`);
   await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
+  await expect(shown(page).locator('[data-testid=flow-page-loading]')).toHaveCount(0);
   return { context, page };
 }
 
@@ -56,6 +59,7 @@ async function cardOpened(page: Page): Promise<{ x: number; y: number }> {
   if ((await open.getAttribute('aria-expanded')) !== 'true') await open.click();
   await useButton(page).scrollIntoViewIfNeeded();
   await expect(useButton(page)).toBeEnabled();
+  await settled(page);
   const box = (await useButton(page).boundingBox())!;
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }

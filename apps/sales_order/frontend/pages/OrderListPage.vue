@@ -1,0 +1,216 @@
+<script setup lang="ts">
+// Sales orders → Orders (SALES_ORDER-F08 to F12): the orders, newest first and live, searched by number or customer and
+// filtered by state, each with its total («≈» while a line waits for its weight). «View» opens it; a pending one is
+// delivered and invoiced from its row, changed or cancelled (asking first); any one is repeated on a new order.
+import {
+  DataTable,
+  type DataTableAction,
+  type DataTableActionEvent,
+  EmptyState,
+  formatDateTime,
+  formatMoney,
+  StatusPill,
+  useConfirm,
+} from '@erplora/ui/components';
+import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+
+import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useServerPage } from '../../../../base/frontend/lib/server-page';
+import { todayIn, useBusinessZone } from '../../../../base/frontend/lib/zone';
+import DeliverModal from '../components/DeliverModal.vue';
+import OrderViewModal from '../components/OrderViewModal.vue';
+import { useOrderColumns } from '../composables/useOrderColumns';
+import { useOrderDraft } from '../composables/useOrderDraft';
+import { statusIcon, statusTone } from '../lib/status';
+import type { OrderListIn, OrderOut, OrderRow, OrderStatus, Payment, Terms } from '../operations';
+
+type Sort = NonNullable<OrderListIn['sort']>;
+
+const tabs = useAppTabs('sales_order');
+const { t, locale } = useBaseI18n();
+const session = useSession();
+const router = useRouter();
+const money = useBusinessMoney();
+const zone = useBusinessZone();
+const { confirm } = useConfirm();
+const client = useLiveClient();
+const canManage = computed(() => session.can('sales_order.manage'));
+
+const table = useServerPage<Sort>({ sort: 'created_at', dir: 'desc' });
+const statusFilter = computed(() => {
+  const chosen = table.filters.value.status;
+  return chosen === 'pending' || chosen === 'invoiced' || chosen === 'cancelled' ? (chosen as OrderStatus) : undefined;
+});
+const query = computed(() => ({
+  ...(table.words.value ? { search: table.words.value } : {}),
+  ...(statusFilter.value ? { status: statusFilter.value } : {}),
+  sort: table.sort.value,
+  dir: table.dir.value,
+}));
+const { data, status, error, refresh } = useLive('sales_order.order.list', () => ({ ...query.value, ...table.window.value }));
+const columns = useOrderColumns();
+
+const viewing = ref<string | null>(null);
+const viewOpen = computed({ get: () => viewing.value !== null, set: (open) => (viewing.value = open ? viewing.value : null) });
+
+const draft = useOrderDraft(todayIn(zone.value));
+const delivering = ref<OrderRow | OrderOut | null>(null);
+const deliverOpen = computed({ get: () => delivering.value !== null, set: (open) => (delivering.value = open ? delivering.value : null) });
+const deliverCommand = useCommand('sales_order.order.deliver');
+const cancelCommand = useCommand('sales_order.order.cancel');
+
+const pending = (row: OrderRow) => row.status !== 'pending';
+const actions = computed<DataTableAction<OrderRow>[]>(() => [
+  { id: 'view', label: t('sales_order.orders.actions.view'), icon: 'ion:eye', ariaLabel: (row) => `${t('sales_order.orders.actions.view')}: ${row.number}` },
+  ...(canManage.value
+    ? [
+        { id: 'deliver', label: t('sales_order.orders.actions.deliver'), icon: 'ion:receipt-outline', pinned: true, hidden: pending },
+        { id: 'repeat', label: t('sales_order.orders.actions.repeat'), icon: 'ion:refresh-outline', menuOnly: true },
+        { id: 'change', label: t('sales_order.orders.actions.change'), icon: 'ion:create-outline', menuOnly: true, hidden: pending },
+        { id: 'cancel', label: t('sales_order.orders.actions.cancel'), icon: 'ion:close-circle-outline', color: 'danger', menuOnly: true, hidden: pending },
+      ]
+    : []),
+]);
+
+const amount = (row: OrderRow) => `${row.estimated ? '≈ ' : ''}${formatMoney(row.total_amount, locale.value, money.value)}`;
+
+async function openDelivery(row: OrderRow | OrderOut): Promise<void> {
+  viewing.value = null;
+  draft.reset();
+  const order = await client.api.call('sales_order.order.get', { id: row.id });
+  draft.load(order, { id: order.customer_id, name: order.customer_name, tax_id: '', city: '', last_order_at: null, owed: null, overdue: null, overdue_count: null });
+  delivering.value = row;
+}
+
+async function deliver(choice: { payment: Payment; days: Terms }): Promise<void> {
+  const row = delivering.value;
+  if (!row) return;
+  try {
+    const done = await deliverCommand.run({ id: row.id, weights: draft.weightsIn(), ...choice });
+    delivering.value = null;
+    toastSuccess(t('sales_order.deliver.issued', { number: done.invoice_number }));
+  } catch {
+    // The window says why (its `error`) and stays open.
+  }
+}
+
+async function cancel(row: OrderRow): Promise<void> {
+  const yes = await confirm({
+    title: t('sales_order.cancel.title', { number: row.number }),
+    message: `${row.customer_name || t('sales_order.deletedCustomer')} · ${amount(row)}`,
+    confirmLabel: t('sales_order.cancel.confirm'),
+    cancelLabel: t('sales_order.cancel.back'),
+    tone: 'danger',
+  });
+  if (!yes) return;
+  try {
+    await cancelCommand.run({ id: row.id });
+    toastSuccess(t('sales_order.cancel.done', { number: row.number }));
+  } catch (failure) {
+    toastError(failure instanceof Error ? failure.message : String(failure));
+  }
+}
+
+function onAction({ actionId, row }: DataTableActionEvent<OrderRow>): void {
+  if (actionId === 'view') viewing.value = row.id;
+  else if (actionId === 'deliver') void openDelivery(row);
+  else if (actionId === 'repeat') void router.push(`/sales_order/new?repeat=${row.id}`);
+  else if (actionId === 'change') void router.push(`/sales_order/new?change=${row.id}`);
+  else if (actionId === 'cancel') void cancel(row);
+}
+</script>
+
+<template>
+  <AppPage
+    :title="$t('sales_order.title')"
+    :tabs="tabs"
+    :tabs-label="$t('sales_order.tabs.label')"
+    content-layout="fill"
+  >
+    <DataTable
+      v-model:search="table.search.value"
+      testid="sales-order-orders"
+      server-side
+      searchable
+      fill
+      route-query
+      :list-query="{ operation: 'sales_order.order.list', params: query }"
+      :filters="statusFilter ? { status: statusFilter } : {}"
+      :rows="data?.rows ?? []"
+      :total="data?.total ?? 0"
+      :page="table.page.value"
+      :page-size="table.pageSize.value"
+      :max-window="table.max"
+      :sort="table.sort.value"
+      :sort-dir="table.dir.value"
+      :loading="status === 'loading'"
+      :error="status === 'error' ? error?.message : undefined"
+      :search-placeholder="$t('sales_order.orders.search')"
+      :entity-label="{ one: $t('sales_order.orders.entity.one'), many: $t('sales_order.orders.entity.many') }"
+      :labels="{ loadError: $t('sales_order.orders.loadError'), retry: $t('sales_order.retry') }"
+      :columns="columns"
+      :actions="actions"
+      @page-change="table.goToPage"
+      @load-more="table.loadMore"
+      @sort-change="table.setSort"
+      @filters-change="table.setFilters"
+      @action="onAction"
+      @retry="refresh()"
+    >
+      <template #customer="{ row }">
+        <span data-testid="sales-order-order-customer">{{ row.customer_name || $t('sales_order.deletedCustomer') }}</span>
+      </template>
+      <template #date="{ row }">
+        {{ formatDateTime(row.created_at, locale, { only: 'day' }) }}
+      </template>
+      <template #delivery="{ row }">
+        {{ formatDateTime(row.delivery_date, locale, { only: 'day' }) }}
+      </template>
+      <template #total="{ row }">
+        <span
+          data-testid="sales-order-order-total"
+          :title="row.estimated ? $t('sales_order.orders.estimated') : undefined"
+        >{{ amount(row) }}</span>
+      </template>
+      <template #status="{ row }">
+        <StatusPill
+          size="sm"
+          :label="$t(`sales_order.status.${row.status}`)"
+          :tone="statusTone(row.status)"
+          :icon="statusIcon(row.status)"
+        />
+      </template>
+      <template #empty>
+        <EmptyState
+          icon="document-text-outline"
+          :heading="table.words.value || statusFilter ? $t('sales_order.orders.noResults') : $t('sales_order.orders.empty')"
+          :message="table.words.value || statusFilter || !canManage ? undefined : $t('sales_order.orders.emptyMessage')"
+        />
+      </template>
+    </DataTable>
+    <DeliverModal
+      v-model:open="deliverOpen"
+      :draft="draft"
+      :customer-name="delivering?.customer_name ?? ''"
+      :number="delivering?.number ?? ''"
+      :today="todayIn(zone)"
+      :pending="deliverCommand.pending.value"
+      :error="deliverCommand.error.value"
+      @confirm="deliver"
+    />
+    <!-- The order's window comes and goes last: Ionic moves a presented window out of the page, and what is added
+         must not be placed beside it. -->
+    <OrderViewModal
+      v-if="viewing"
+      :key="viewing"
+      v-model:open="viewOpen"
+      :order-id="viewing"
+      @deliver="openDelivery"
+    />
+  </AppPage>
+</template>

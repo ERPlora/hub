@@ -104,6 +104,13 @@ const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
       text: 'Invoice number',
       issue: 'https://github.com/ERPlora/hub/issues/3107',
     },
+    {
+      screen: '/verifactu/recovery',
+      size: '820-assistant',
+      kind: 'ellipsis',
+      text: 'Invoice date',
+      issue: 'https://github.com/ERPlora/hub/issues/3107',
+    },
   ],
   es: [
     {
@@ -119,6 +126,13 @@ const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
       kind: 'ellipsis',
       text: 'Fecha de la factura',
       issue: 'https://github.com/ERPlora/hub/issues/3107',
+    },
+    {
+      screen: '/appointment/settings',
+      size: '375',
+      kind: 'ellipsis',
+      text: 'Reservar como máximo con esta antelación (días; 0 = sin límite)',
+      issue: 'https://github.com/ERPlora/hub/issues/3602',
     },
   ],
 };
@@ -352,12 +366,17 @@ const DATA_SECTIONS: RecordScreen[] = ['import', 'export', 'reset'].map((section
   open: (on) => expect(shown(on).locator(`[data-testid=data-section-${section}]`)).toHaveClass(/segment-button-checked/),
 }));
 
-/** A phone of 360 too, the commonest Android width: at 375 the walk's Arial fits «Copia de seguridad de este negocio» to
- *  the pixel, where a phone's own font runs it 3 px past its line; at 360 no font fits it on one line. */
-const DATA_SIZES: readonly Size[] = [...NIGHT_SIZES, { label: '360', width: 360, height: 800 }];
+/** Phones of 360, 340 and 320 too. 360 is the commonest Android width: at 375 the walk's Arial fits «Copia de seguridad
+ *  de este negocio» to the pixel, where a phone's own font runs it 3 px past its line; at 360 no font fits it on one
+ *  line. 340 and 320 are a 360 phone with Android's display size turned up, where Ionic's equal share of each tab is
+ *  narrower than «Restablecer». */
+const DATA_SIZES: readonly Size[] = [
+  ...NIGHT_SIZES,
+  ...[360, 340, 320].map((width) => ({ label: String(width), width, height: 800 })),
+];
 
 for (const language of LANGUAGES) {
-  test(`every section of Settings › Data & copies reads its texts whole, in ${language.name}, at the three sizes, beside the assistant and at 360`, async () => {
+  test(`every section of Settings › Data & copies reads its texts whole, in ${language.name}, at the three sizes, beside the assistant and on phones down to 320`, async () => {
     test.setTimeout(60_000 * (DATA_SECTIONS.length + 2));
     await speaking(language.code);
     expect((await recordCuts(DATA_SECTIONS, DATA_SIZES)).map(described), 'texts cut').toEqual([]);

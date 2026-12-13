@@ -1,0 +1,451 @@
+{
+  "name": "Distribución",
+  "description": "Un catálogo de ejemplo por cajas —cervezas, refrescos, congelados, frescos al peso y desechables— con su IVA, los grupos de clientes de un distribuidor y una tarifa de hostelería para su grupo. Cambia los productos, los precios y los grupos por los tuyos.",
+  "language": "es",
+  "country": "ES",
+  "vertical": "distribution",
+  "version": "1",
+  "data": {
+    "customer.group": [
+      {
+        "name": "Hostelería",
+        "description": "Bares, cafeterías y restaurantes.",
+        "color": "primary",
+        "sort_order": 1
+      },
+      {
+        "name": "Grandes cuentas",
+        "description": "Clientes con condiciones propias.",
+        "color": "secondary",
+        "sort_order": 2
+      },
+      {
+        "name": "General",
+        "description": "El resto de los clientes.",
+        "color": "medium",
+        "sort_order": 3
+      }
+    ],
+    "inventory.category": [
+      {
+        "name": "Cervezas",
+        "tax_category_key": "product.generic",
+        "description": "",
+        "icon": "ion:wine-outline",
+        "color": "#e0a800",
+        "order": 1
+      },
+      {
+        "name": "Refrescos y agua",
+        "tax_category_key": "product.generic",
+        "description": "",
+        "icon": "ion:water-outline",
+        "color": "#3880ff",
+        "order": 2
+      },
+      {
+        "name": "Congelados",
+        "tax_category_key": "product.reduced",
+        "description": "",
+        "icon": "ion:snow-outline",
+        "color": "#5bc0de",
+        "order": 3
+      },
+      {
+        "name": "Frescos",
+        "tax_category_key": "product.reduced",
+        "description": "",
+        "icon": "ion:leaf-outline",
+        "color": "#2dd36f",
+        "order": 4
+      },
+      {
+        "name": "Desechables",
+        "tax_category_key": "product.generic",
+        "description": "",
+        "icon": "ion:cube-outline",
+        "color": "#92949c",
+        "order": 5
+      }
+    ],
+    "inventory.product": [
+      {
+        "name": "Cerveza rubia caja 24 × 33 cl",
+        "sku": "CER-01",
+        "price": 2033,
+        "cost": 0,
+        "stock": "140",
+        "low_stock_threshold": "10",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Cervezas"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/cerveza_botella"
+      },
+      {
+        "name": "Cerveza tostada caja 24 × 33 cl",
+        "sku": "CER-02",
+        "price": 2226,
+        "cost": 0,
+        "stock": "64",
+        "low_stock_threshold": "10",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Cervezas"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/cerveza_botella"
+      },
+      {
+        "name": "Cerveza sin alcohol caja 24 × 25 cl",
+        "sku": "CER-03",
+        "price": 1646,
+        "cost": 0,
+        "stock": "38",
+        "low_stock_threshold": "10",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Cervezas"
+        ],
+        "track_stock": true,
+        "is_active": true
+      },
+      {
+        "name": "Refresco de cola caja 24 × 33 cl",
+        "sku": "REF-01",
+        "price": 1742,
+        "cost": 0,
+        "stock": "90",
+        "low_stock_threshold": "10",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Refrescos y agua"
+        ],
+        "track_stock": true,
+        "is_active": true
+      },
+      {
+        "name": "Refresco de naranja caja 24 × 33 cl",
+        "sku": "REF-02",
+        "price": 1597,
+        "cost": 0,
+        "stock": "52",
+        "low_stock_threshold": "10",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Refrescos y agua"
+        ],
+        "track_stock": true,
+        "is_active": true
+      },
+      {
+        "name": "Tónica caja 24 × 20 cl",
+        "sku": "REF-03",
+        "price": 1888,
+        "cost": 0,
+        "stock": "4",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Refrescos y agua"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/tonica"
+      },
+      {
+        "name": "Agua mineral caja 24 × 50 cl",
+        "sku": "AGU-01",
+        "price": 759,
+        "cost": 0,
+        "stock": "210",
+        "low_stock_threshold": "20",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Refrescos y agua"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/agua_mineral"
+      },
+      {
+        "name": "Hamburguesa de ternera caja 40 × 120 g",
+        "sku": "CON-01",
+        "price": 4235,
+        "cost": 0,
+        "stock": "26",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Congelados"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/hamburguesa_clasica"
+      },
+      {
+        "name": "Patatas fritas caja 4 × 2,5 kg",
+        "sku": "CON-02",
+        "price": 2398,
+        "cost": 0,
+        "stock": "45",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Congelados"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/patatas_fritas_cucurucho"
+      },
+      {
+        "name": "Croquetas de jamón caja 2 × 1 kg",
+        "sku": "CON-03",
+        "price": 2189,
+        "cost": 0,
+        "stock": "18",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Congelados"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/croquetas_jamon"
+      },
+      {
+        "name": "Calamares a la romana caja 6 × 1 kg",
+        "sku": "CON-04",
+        "price": 5082,
+        "cost": 0,
+        "stock": "0",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Congelados"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "image": "catalog:hospitality/calamares_romana"
+      },
+      {
+        "name": "Vasos de cartón 25 cl caja 1.000",
+        "sku": "DES-01",
+        "price": 5082,
+        "cost": 0,
+        "stock": "33",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Desechables"
+        ],
+        "track_stock": true,
+        "is_active": true
+      },
+      {
+        "name": "Servilletas 30 × 30 caja 3.600",
+        "sku": "DES-02",
+        "price": 2965,
+        "cost": 0,
+        "stock": "27",
+        "low_stock_threshold": "5",
+        "unit": "ud",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.generic",
+        "categories": [
+          "Desechables"
+        ],
+        "track_stock": true,
+        "is_active": true
+      },
+      {
+        "name": "Lomo de cerdo caja",
+        "sku": "FRE-01",
+        "price": 891,
+        "cost": 0,
+        "stock": "160",
+        "low_stock_threshold": "25",
+        "unit": "kg",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Frescos"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "box_weight": "5"
+      },
+      {
+        "name": "Merluza fresca caja",
+        "sku": "FRE-02",
+        "price": 1375,
+        "cost": 0,
+        "stock": "84",
+        "low_stock_threshold": "18",
+        "unit": "kg",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.reduced",
+        "categories": [
+          "Frescos"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "box_weight": "6"
+      },
+      {
+        "name": "Tomate pera caja",
+        "sku": "FRE-03",
+        "price": 218,
+        "cost": 0,
+        "stock": "320",
+        "low_stock_threshold": "40",
+        "unit": "kg",
+        "ean13": "",
+        "description": "",
+        "tax_category_key": "product.super_reduced",
+        "categories": [
+          "Frescos"
+        ],
+        "track_stock": true,
+        "is_active": true,
+        "box_weight": "8"
+      }
+    ],
+    "pricing.price_list": [
+      {
+        "code": "HOSTELERIA",
+        "name": "Tarifa Hostelería",
+        "currency": "EUR",
+        "tax_included": false,
+        "customer_group": "Hostelería",
+        "valid_from": "",
+        "valid_until": "",
+        "is_default": false,
+        "prices": [
+          {
+            "product": "CER-01",
+            "min_quantity": "1",
+            "price": 1596
+          },
+          {
+            "product": "CER-02",
+            "min_quantity": "1",
+            "price": 1748
+          },
+          {
+            "product": "CER-03",
+            "min_quantity": "1",
+            "price": 1292
+          },
+          {
+            "product": "REF-01",
+            "min_quantity": "1",
+            "price": 1368
+          },
+          {
+            "product": "REF-02",
+            "min_quantity": "1",
+            "price": 1254
+          },
+          {
+            "product": "REF-03",
+            "min_quantity": "1",
+            "price": 1482
+          },
+          {
+            "product": "AGU-01",
+            "min_quantity": "1",
+            "price": 656
+          },
+          {
+            "product": "CON-01",
+            "min_quantity": "1",
+            "price": 3658
+          },
+          {
+            "product": "CON-02",
+            "min_quantity": "1",
+            "price": 2071
+          },
+          {
+            "product": "CON-03",
+            "min_quantity": "1",
+            "price": 1891
+          },
+          {
+            "product": "CON-04",
+            "min_quantity": "1",
+            "price": 4389
+          },
+          {
+            "product": "DES-01",
+            "min_quantity": "1",
+            "price": 3990
+          },
+          {
+            "product": "DES-02",
+            "min_quantity": "1",
+            "price": 2328
+          },
+          {
+            "product": "FRE-01",
+            "min_quantity": "1",
+            "price": 770
+          },
+          {
+            "product": "FRE-02",
+            "min_quantity": "1",
+            "price": 1188
+          },
+          {
+            "product": "FRE-03",
+            "min_quantity": "1",
+            "price": 200
+          }
+        ]
+      }
+    ]
+  }
+}

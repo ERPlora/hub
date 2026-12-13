@@ -5,19 +5,23 @@ them."""
 from uuid import UUID
 
 from django.utils.translation import gettext
-from django.utils.translation import gettext_lazy as _
 from live.errors import InvalidPayload, NotFound, PermissionDenied
 
 from apps.staff.models import Member
-from apps.staff.queries.reads import resolve_member
 from apps.task.models import Project, Task
-from apps.task.queries.reads import PROJECT_NOT_FOUND, TASK_NOT_FOUND, Caller, resolve_project, resolve_task
+from apps.task.queries.reads import (
+    PROJECT_NOT_FOUND,
+    TASK_NOT_FOUND,
+    Caller,
+    active_member,
+    resolve_project,
+    resolve_task,
+)
 
-MEMBER_INACTIVE = _("That person is not active in the team.")
 
-
-def _field_refusal(error: NotFound, field: str) -> InvalidPayload:
-    """A reference of a write that does not exist is a 422 on its field, not a 404 of the write."""
+def _field_refusal(error: NotFound | InvalidPayload, field: str) -> InvalidPayload:
+    """A reference of a write that does not exist, or a person who may not take tasks, is a 422 on its field, not a 404
+    of the write."""
     return InvalidPayload(error.message, code="invalid_field", fields={field: error.message})
 
 
@@ -48,14 +52,10 @@ def _member(member_id: UUID | None, name: str | None, *, id_field: str, name_fie
     or the project is locked: the deletion of a person holds them and then waits for those rows."""
     if member_id is None and name is None:
         return None
-    field = id_field if member_id else name_field
     try:
-        member = resolve_member(member_id, name, lock=True)
-    except NotFound as error:
-        raise _field_refusal(error, field) from None
-    if member.status == Member.Status.INACTIVE:
-        raise InvalidPayload(str(MEMBER_INACTIVE), code="invalid_field", fields={field: str(MEMBER_INACTIVE)})
-    return member
+        return active_member(member_id, name, lock=True)
+    except (NotFound, InvalidPayload) as error:
+        raise _field_refusal(error, id_field if member_id else name_field) from None
 
 
 def _locked(caller: Caller, task_id: UUID | None, text: str | None) -> Task:

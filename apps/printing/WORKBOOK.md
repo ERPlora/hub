@@ -502,7 +502,9 @@ Pasos:
 3. Si «Imprimir tique al cobrar» está encendido, el tique entra en la cola de la función Recibo
    con las copias de los ajustes y, si «Abrir cajón al cobrar» está encendido y entró efectivo, con la
    orden de abrir el cajón (PRINTING-F13); el dispositivo lo saca (PRINTING-F18). Tras cobrar, Ventas dice
-   a qué impresora fue.
+   a qué impresora fue y, si ahora ningún dispositivo imprime esa impresora, que espera en su cola hasta que el que
+   está junto a ella esté encendido y dado de alta en Impresión → Dispositivos: «En la cola de Caja, pero ahora ningún
+   dispositivo está imprimiendo: …».
 4. Sin Impresión encendida, sin una impresora de tiques activa o con el documento fiscal aún pendiente,
    no se encola nada: el tique sale por el diálogo del dispositivo. Repetir el mismo cobro
    no saca otro tique.
@@ -524,7 +526,8 @@ Pasos:
 2. Ventas pide a Impresión el tique (o la factura completa) marcado como copia («DUPLICADO»), con el
    cajero de la venta, no el de quien reimprime; Facturación
    pide la página A4 de la factura, en el idioma de quien imprime y con su QR de VeriFactu, para la
-   impresora del sistema. La pantalla dice a qué impresora fue.
+   impresora del sistema. La pantalla dice a qué impresora fue; en Ventas, como en F07, también que espera en su cola
+   si ahora ningún dispositivo la imprime.
 3. Sin Impresión encendida, sin una impresora que lo acepte (de tiques para el tique; del sistema para la
    página A4) o con el documento fiscal aún pendiente, no se encola nada: sale por el diálogo del
    dispositivo; en Facturas, con el A4 de la ficha, el mismo de su PDF.
@@ -543,8 +546,8 @@ Pantalla: Vender (de Ventas)
 Pasos:
 1. Con la cuenta abierta, pulsa «Imprimir cuenta».
 2. Ventas pide la cuenta (sin número, sin QR, sin pago y con el aviso de que no es factura) y la pantalla
-   dice a qué impresora fue; sin Impresión encendida o sin una impresora de tiques activa, sale por el
-   diálogo del dispositivo.
+   dice a qué impresora fue y, como en F07, si espera en su cola porque ahora ningún dispositivo la imprime; sin
+   Impresión encendida o sin una impresora de tiques activa, sale por el diálogo del dispositivo.
 Entra: la cuenta con sus líneas.
 Sale: un trabajo en la cola de Recibo. Cada pulsación saca una cuenta.
 Si falla: «Una cuenta lleva líneas que cobrar: esta no tiene ninguna.». Con «Los dispositivos sin impresora propia pueden imprimir la cuenta y el tique»
@@ -721,8 +724,10 @@ Pasos:
    Dispositivos**, pulsa «Imprimir desde este dispositivo», le pone nombre («Caja del mostrador») y marca las
    impresoras a las que llega. Desde ese momento ese dispositivo imprime con la sesión de cualquiera: la lista lo
    marca «Este dispositivo» y la nota dice «Este dispositivo imprime para: …». Si quien gestiona las impresoras
-   imprime desde un dispositivo nuevo en alguna impresora activa, también queda dado de alta, como «Dispositivo 1»,
-   con las impresoras activas que usa. Solo se da de alta dentro de la app de ERPlora: en un navegador no se ofrece
+   manda imprimir desde la app de ERPlora en un dispositivo nuevo (la cuenta o el tique en el TPV, una prueba de
+   impresión) en una impresora activa que ningún dispositivo dado de alta imprime, ese dispositivo también queda dado
+   de alta solo, como «Dispositivo 1» (o el número que le toque), con esa impresora, y saca el papel en el acto, sin
+   pasar por Dispositivos. Solo se da de alta dentro de la app de ERPlora: en un navegador no se ofrece
    «Imprimir desde este dispositivo», porque desde él no se llega a ninguna impresora, y la nota dice qué hacer y
    ofrece descargar la app.
 2. Con la app de ERPlora abierta en ese dispositivo —en cualquier pantalla y con la sesión de cualquiera—, la app
@@ -773,7 +778,9 @@ Sale: el dispositivo dado de alta, cambiado o retirado (avisa: `printing.device.
 Si falla: un dispositivo que nadie dio de alta, o retirado, no recoge nada aunque la sesión pueda imprimir: «Este
 dispositivo no está dado de alta para imprimir aquí: quien gestiona las impresoras lo da de alta en Impresión →
 Dispositivos.», y la cola no cambia; imprimir desde un dispositivo retirado no lo vuelve a dar de alta, ni
-desde uno nuevo solo en impresoras inactivas lo da de alta. Pedir
+desde uno nuevo solo en impresoras inactivas lo da de alta, ni desde un navegador, ni con la sesión de quien no gestiona
+las impresoras, ni en una impresora que ya imprime otro dispositivo dado de alta, aunque esté apagado: el papel espera en
+la cola y Ventas lo dice. Pedir
 trabajos de una impresora que el dispositivo no tiene se rechaza («Este dispositivo no imprime para «Cocina»…»).
 Confirmar dos veces es una confirmación. Una confirmación tardía del mismo dispositivo (una impresora lenta con
 copias pasa de los 90 s y el trabajo ya había quedado «Desconocido», o alguien ya lo había devuelto a la cola) se
@@ -1291,6 +1298,13 @@ canal llama a sus operaciones con el contexto de la sesión del dispositivo:
    impresoras del dispositivo con `printing.device.get` y rechaza el que no tiene alta (`base`, hub#135) y el
    retirado (`retired: true`), este con cualquier sesión, también la de quien gestiona las impresoras, que solo
    empareja un dispositivo nuevo; un `beat` del retirado contesta `refreshed: 0`.
+   El cliente del canal solo se conecta con el alta hecha (punto 7), así que el alta al imprimir la hace la cola:
+   `pair_asking_device` de `services/devices.py`, tras encolar en `printing.job.create`, `printing.printer.test` y
+   `printing.printer.test_drawer`, da de alta el `X-Device-Id` de la petición como «Dispositivo N» con la impresora del
+   trabajo si es nuevo (ni dado de alta ni retirado), la sesión tiene `printing.manage_settings`, la petición viene de la
+   app (cabecera `X-Native-App: 1`, que `@erplora/ui` pone dentro de la app; `in_the_app` de `queries/device_reads.py`)
+   y ningún dispositivo dado de alta llega a esa impresora. Lo deja visto en ese momento, así que `waits_for_device` de
+   la respuesta ya es `false`. Tests: `tests/test_services_devices.py`.
 6. **Presencia**:
    `PrintingConfig.print_presence = "printing.device.seen"` (`base.E006`). `/ws/print` la ejecuta en el `hello` y en
    cada `beat` de un dispositivo que imprime para alguna impresora, como mucho una vez cada `PRESENCE_SECONDS` (15 s),
