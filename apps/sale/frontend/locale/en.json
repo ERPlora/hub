@@ -409,6 +409,7 @@
       "print": "Print",
       "printFailed": "Could not print",
       "queued": "Sent to {printer}.",
+      "waitsForDevice": "In {printer}'s queue, but no device is printing now: it comes out once the one next to that printer is on and set up in Printing › Devices.",
       "printElsewhere": "This device does not print the bill or the receipt: they are printed at the main till.",
       "receipt": "Receipt",
       "invoice": "Invoice",
