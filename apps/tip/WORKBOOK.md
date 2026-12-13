@@ -531,11 +531,11 @@ Implicados: STAFF-F03, TIP-F12
 Todo se puede pedir por las pantallas, el asistente (por voz o por texto) y la API, con las mismas reglas y
 permisos. Una propina se nombra por su venta («la propina de la 20261114-0007») y una persona, por su nombre.
 
-Una regla, una venta, una forma de pago o una propina dichas con palabras se buscan como las buscará la acción, y
-la tarjeta del asistente enseña lo que encuentra: «Bote de sala» cuando se dijo «bote de sala», «Tarjeta» cuando se
-dijo «card». Si lo dicho vale para varias o para ninguna (una venta que no existe o está anulada, dos formas de pago
-del tipo dicho, una venta con dos propinas), no sale ninguna tarjeta: el asistente oye cuáles encajan, o que no
-existe, y pregunta cuál. El «sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar la venta recibe otra
+Una regla, una venta, una forma de pago, una propina o un puesto dichos con palabras se buscan como los buscará la
+acción, y la tarjeta del asistente enseña lo que encuentra: «Bote de sala» cuando se dijo «bote de sala», «Tarjeta»
+cuando se dijo «card», «Camarero» cuando se dijo «camareros». Si lo dicho vale para varios o para ninguno (una venta que
+no existe o está anulada, dos formas de pago del tipo dicho, una venta con dos propinas, un puesto que el negocio no
+tiene o ha retirado), no sale ninguna tarjeta: el asistente oye cuáles encajan, o que no existe, y pregunta cuál. El «sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar la venta recibe otra
 propina, no se toca nada.
 
 ### Lo que ofrece: consultas (leen, no cambian nada)
@@ -549,6 +549,8 @@ propina, no se toca nada.
 | La venta dicha al anotar una propina: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | anotar | F03, F04 | `tip.tip.sale` |
 | La forma de pago dicha al anotar una propina, igual | anotar | F03, F04 | `tip.tip.method` |
 | La propina dicha por el número de su venta al ajustarla o anularla, igual | gestionar | F06 | `tip.tip.find` |
+| Un puesto dicho en una línea de una regla (del bote, o el que da o recibe en un reparto a otro puesto), igual | gestionar | F08, F09 | `tip.rule.role` |
+| Todos los puestos de las líneas de una regla, que se comprueban antes de sacar la tarjeta de crearla o cambiarla; no es herramienta del asistente ni tiene ruta en la API | gestionar | F08, F09 | `tip.rule.roles` |
 | Las reglas del reparto | gestionar | F08, F09 | `tip.policy.get` |
 | Una regla del reparto, por su id o su nombre | gestionar | F08, F09 | `tip.rule.get` |
 | La vista previa del reparto de un día | gestionar | F10 | `tip.policy.preview` |

@@ -31,6 +31,11 @@ A_RULE = names("tip.rule.get")
 # A rule said by its name is read as the write will find it: the card names it as it is written; beside its id, the card
 # neither reads nor shows the words.
 A_RULE_SAID = {"name_of": "id", **names("tip.rule.get", by="rule", as_said=True, unless=("id",))}
+# A role said by its name on a line of the pool or of a tip-out is read as the rule will find it, the role of Staff;
+# beside its id, the card neither reads nor shows the words.
+A_POOL_ROLE_SAID = {"name_of": "role_id", **names("tip.rule.role", by="role", as_said=True, unless=("role_id",))}
+A_GIVER_SAID = {"name_of": "from_role_id", **names("tip.rule.role", by="from_role", as_said=True, unless=("from_role_id",))}
+A_RECEIVER_SAID = {"name_of": "to_role_id", **names("tip.rule.role", by="to_role", as_said=True, unless=("to_role_id",))}
 
 RuleName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 RoleName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -71,7 +76,7 @@ class DeclarationOut(Schema):
 class PoolRoleIn(Closed):
     role_id: UUID | None = Field(None, title=T_ROLE, json_schema_extra=A_ROLE)
     role: RoleName | None = Field(
-        None, title=T_ROLE, description="The role's name, when its id is not known.", json_schema_extra={"name_of": "role_id"}
+        None, title=T_ROLE, description="The role's name, when its id is not known.", json_schema_extra=A_POOL_ROLE_SAID
     )
     points: Points = Field(Decimal(1), description="Its points; 0 puts its people's tips in and gives them nothing.")
 
@@ -84,11 +89,11 @@ class PoolRoleIn(Closed):
 class TipOutIn(Closed):
     from_role_id: UUID | None = Field(None, title=T_GIVES, json_schema_extra=A_ROLE)
     from_role: RoleName | None = Field(
-        None, title=T_GIVES, description="Its name, when its id is not known.", json_schema_extra={"name_of": "from_role_id"}
+        None, title=T_GIVES, description="Its name, when its id is not known.", json_schema_extra=A_GIVER_SAID
     )
     to_role_id: UUID | None = Field(None, title=T_RECEIVES, json_schema_extra=A_ROLE)
     to_role: RoleName | None = Field(
-        None, title=T_RECEIVES, description="Its name, when its id is not known.", json_schema_extra={"name_of": "to_role_id"}
+        None, title=T_RECEIVES, description="Its name, when its id is not known.", json_schema_extra=A_RECEIVER_SAID
     )
     percent: Percent = Field(description="The percentage each person of the role that gives hands over.")
     base: TipOutBase = Field("sales", description="sales: of their day's sales without VAT; tips: of their day's tips.")

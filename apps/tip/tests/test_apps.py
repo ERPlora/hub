@@ -87,6 +87,8 @@ def test_its_operations_are_the_ones_of_this_layer():
         "tip.rule.create",
         "tip.rule.delete",
         "tip.rule.get",
+        "tip.rule.role",
+        "tip.rule.roles",
         "tip.rule.update",
         "tip.sale.refund",
         "tip.sale.returned",
@@ -121,9 +123,9 @@ def test_it_adds_its_step_to_the_charge_for_whoever_records_tips_where_the_setti
     ]
 
 
-#: What the assistant's cards and the checks of the writes read to find the sale and the payment method of a new tip, and
-#: the tip an adjustment or a void takes, by the words said: no tool of the assistant.
-INTERNAL_READS = {"tip.tip.find", "tip.tip.method", "tip.tip.sale"}
+#: What the assistant's cards and the checks of the writes read to find the sale and the payment method of a new tip, the
+#: tip an adjustment or a void takes and the roles of a rule's lines, by the words said: no tool of the assistant.
+INTERNAL_READS = {"tip.rule.role", "tip.rule.roles", "tip.tip.find", "tip.tip.method", "tip.tip.sale"}
 
 
 def test_every_operation_but_the_reads_of_what_was_said_is_described_for_the_assistant():

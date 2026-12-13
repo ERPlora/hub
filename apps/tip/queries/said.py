@@ -1,7 +1,8 @@
-"""What a new tip takes by the words a person said, found as its write finds it (BASE-F97): the sale it is recorded on
-and the payment method it was paid with. The assistant's card names what each one finds, and the write checks them with
-the same read before its card: words no record fits, or several payment methods do, draw no card and the model asks
-which one. No tool and no route: each read takes its data by the names the write gives them."""
+"""What a write of Tips takes by the words a person said, found as the write finds it (BASE-F97): the sale a new tip is
+recorded on and the payment method it was paid with, and the roles of Staff the lines of a rule of the split take. The
+assistant's card names what each one finds, and the write checks them with the same read before its card: words no
+record fits, or several payment methods do, draw no card and the model asks which one. No tool and no route: each read
+takes its data by the names the write gives them."""
 
 from uuid import UUID
 
@@ -13,7 +14,8 @@ from live.operations import INTERNAL, operation
 from apps.sale.models.sales import Sale
 from apps.sale.queries.payment_methods import find_method
 from apps.sale.queries.sales import find_sale
-from apps.tip.schemas.said import FoundOut, MethodSaidIn, SaleSaidIn
+from apps.staff.queries.roles import role_for
+from apps.tip.schemas.said import FoundAllOut, FoundOut, MethodSaidIn, RoleSaidIn, RuleLinesIn, SaleSaidIn
 
 SALE_NOT_FOUND = _("That sale does not exist.")
 SALE_VOIDED = _("That sale is voided: it takes no tip.")
@@ -22,6 +24,8 @@ NOTHING_SAID = {"id": None, "name": ""}
 # A tip takes the sale and the payment method a person says with no permission of Sales: only whoever may record one
 # hears what the words find.
 RECORD_A_TIP = "tip.add_tip"
+# A rule takes the roles of Staff with no permission of Staff: only whoever may change the split hears which ones.
+CHANGE_THE_SPLIT = "tip.manage"
 
 
 def tipped_sale(sale_id: UUID | None, number: str | None) -> Sale:
@@ -66,3 +70,34 @@ def find_said_method(ctx: OperationContext, data: MethodSaidIn) -> dict:
         return NOTHING_SAID
     method = find_method(data.method_id, data.method)
     return {"id": method.pk, "name": method.display_name}
+
+
+@operation(
+    "tip.rule.role",
+    kind="query",
+    permission=CHANGE_THE_SPLIT,
+    input=RoleSaidIn,
+    output=FoundOut,
+    ai=INTERNAL,
+)
+def find_said_role(ctx: OperationContext, data: RoleSaidIn) -> dict:
+    """A role a line of a rule names: one of its pool, or the role that gives or receives in a tip-out."""
+    role = role_for(None, data.role or data.from_role or data.to_role)
+    return NOTHING_SAID if role is None else {"id": role.pk, "name": role.name}
+
+
+@operation(
+    "tip.rule.roles",
+    kind="query",
+    permission=CHANGE_THE_SPLIT,
+    input=RuleLinesIn,
+    output=FoundAllOut,
+    ai=INTERNAL,
+)
+def find_rule_roles(ctx: OperationContext, data: RuleLinesIn) -> dict:
+    """Every role the lines of a rule take, as the rule takes them: the pool's, then each tip-out's giver and receiver."""
+    said = [(line.role_id, line.role) for line in data.roles or ()]
+    for line in data.tip_outs or ():
+        said += [(line.from_role_id, line.from_role), (line.to_role_id, line.to_role)]
+    found = [role_for(role_id, name) for role_id, name in said]
+    return {"ids": [role.pk for role in found], "names": [role.name for role in found]}

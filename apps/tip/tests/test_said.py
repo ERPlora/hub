@@ -1,13 +1,14 @@
 """The reads that find what a write of Tips takes by the words a person said, as the write finds it: the sale a new tip
-is recorded on and the payment method it was paid with, and the tip an adjustment or a void takes by its sale's number.
-One found, several or none; left out, nothing (a tip to the pool has no sale and is in cash); and only whoever may do the
-write hears what the words find (hub#3364). A sale's number belongs to one sale, so words fit one sale or none."""
+is recorded on and the payment method it was paid with, the tip an adjustment or a void takes by its sale's number, and
+the roles of Staff a rule of the split pools or hands tips between. One found, several or none; left out, nothing (a tip
+to the pool has no sale and is in cash); and only whoever may do the write hears what the words find (hub#3364). A sale's
+number belongs to one sale and a role's name to one role, so words fit one or none."""
 
 import dataclasses
 
 import pytest
 from django.utils import translation
-from live.errors import Conflict, NotFound, PermissionDenied
+from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 
 from .conftest import CARD, HUB_DB, add_tip, as_user, charge, ctx_for, run, void
 
@@ -17,6 +18,8 @@ NOTHING = (None, "")
 SALE = "tip.tip.sale"
 METHOD = "tip.tip.method"
 TIP = "tip.tip.find"
+ROLE = "tip.rule.role"
+ROLES = "tip.rule.roles"
 
 
 def found(read: str, data: dict, ctx=None) -> tuple:
@@ -140,3 +143,73 @@ def test_only_whoever_may_adjust_or_void_a_tip_hears_which_tip_the_words_find(co
         run(TIP, {"sale": sale.number}, ctx_for("hub_employee"))
     managing = dataclasses.replace(ctx_for(), permissions=frozenset({"tip.manage"}))
     assert run(TIP, {"sale": sale.number}, managing).sale_number == sale.number
+
+
+# ── The roles of a rule of the split ─────────────────────────────────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def roles() -> dict:
+    """Three roles of Staff («Waiter», «Bar», «Kitchen») and a retired one («Runner»)."""
+    made = {name: run("staff.role.create", {"name": name}) for name in ("Waiter", "Bar", "Kitchen", "Runner")}
+    run("staff.role.update", {"id": str(made["Runner"].id), "is_active": False})
+    return made
+
+
+@pytest.mark.parametrize("said", ["role", "from_role", "to_role"])
+def test_a_role_said_by_its_name_in_any_case_is_found_by_its_name(roles, said):
+    assert found(ROLE, {said: "waiter"}) == (roles["Waiter"].id, "Waiter")
+
+
+@pytest.mark.parametrize("name", ["Chef", "Runner"])
+def test_a_role_the_business_does_not_have_or_retired_is_refused(roles, name):
+    with pytest.raises(InvalidPayload):
+        run(ROLE, {"to_role": name})
+
+
+def test_every_role_of_a_rule_is_found_line_by_line_by_its_id_its_name_or_both(roles):
+    """The pool's lines and then each tip-out's giver and receiver, in their order; a role given by its id wins over the
+    words beside it, as the rule takes it."""
+    waiter, bar, kitchen = (str(roles[name].id) for name in ("Waiter", "Bar", "Kitchen"))
+    answer = run(
+        ROLES,
+        {
+            "roles": [{"role": "waiter"}, {"role_id": bar}, {"role_id": kitchen, "role": "waiter", "points": "0.5"}],
+            "tip_outs": [{"from_role_id": waiter, "to_role": "KITCHEN", "percent": "2"}],
+        },
+    )
+    assert answer.names == ["Waiter", "Bar", "Kitchen", "Waiter", "Kitchen"]
+    assert [str(found_id) for found_id in answer.ids] == [waiter, bar, kitchen, waiter, kitchen]
+
+
+def test_nothing_sent_finds_nothing_as_a_change_that_keeps_the_rule_s_lines(roles):
+    answer = run(ROLES, {})
+    assert (answer.ids, answer.names) == ([], [])
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [
+        {"roles": [{"role": "Chef"}]},
+        {"roles": [{"role_id": "0190f0f0-0000-7000-8000-000000000000"}]},
+        {"tip_outs": [{"from_role": "Waiter", "to_role": "Runner", "percent": "2"}]},
+        {"tip_outs": [{"from_role_id": "0190f0f0-0000-7000-8000-000000000000", "to_role": "Bar", "percent": "2"}]},
+    ],
+    ids=["pool-by-name", "pool-by-id", "receiver-retired", "giver-by-id"],
+)
+def test_a_line_whose_role_the_business_does_not_have_is_refused_however_it_is_given(roles, lines):
+    with pytest.raises(InvalidPayload):
+        run(ROLES, lines)
+
+
+def test_only_whoever_may_change_the_split_hears_which_roles_the_words_find(roles):
+    """Every other permission of Tips together hears nothing; whoever manages tips, with no other permission of Tips nor
+    of Staff, hears the roles."""
+    others = dataclasses.replace(
+        ctx_for(), permissions=frozenset({"tip.view_tip", "tip.add_tip", "tip.manage_settings", "staff.view"})
+    )
+    managing = dataclasses.replace(ctx_for(), permissions=frozenset({"tip.manage"}))
+    for read, data in ((ROLE, {"role": "waiter"}), (ROLES, {"roles": [{"role": "waiter"}]})):
+        with pytest.raises(PermissionDenied):
+            run(read, data, others)
+        assert run(read, data, managing) is not None

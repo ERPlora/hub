@@ -556,20 +556,21 @@ in Staff.". Without tips this week, "You have no tips this week yet.". The loadi
 Involved: STAFF-F03, TIP-F12
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:bc74b9cf995e -->
+<!-- from WORKBOOK.md sha256:211ae3a1f183 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text) and the API, with the same
 rules and the same permissions. A tip is named by its sale ("the tip of 20261114-0007") and a person, by their
 name.
 
-A rule, a sale, a payment method or a tip said in words is found as the action will find it, and the assistant's card
-shows what it finds: "Floor pool" when "floor pool" was said, "Card" when "card" was said. If what was said fits
-several or none (a sale that does not exist or is voided, two payment methods of the type said, a sale with two tips),
-no card comes up: the assistant hears which ones fit, or that it does not exist, and asks which one. The "yes" holds
+A rule, a sale, a payment method, a tip or a role said in words is found as the action will find it, and the
+assistant's card shows what it finds: "Floor pool" when "floor pool" was said, "Card" when "card" was said, "Waiter"
+when "waiters" was said. If what was said fits several or none (a sale that does not exist or is voided, two payment
+methods of the type said, a sale with two tips, a role the business does not have or has retired), no card comes up:
+the assistant hears which ones fit, or that it does not exist, and asks which one. The "yes" holds
 only for what the card showed: if the sale gets another tip before confirming, nothing is touched.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:109ffa949ee3 -->
+<!-- from WORKBOOK.md sha256:709958ea9e29 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -580,6 +581,8 @@ only for what the card showed: if the sale gets another tip before confirming, n
 | The sale said when recording a tip: what the assistant's card reads to name it and what it checks before showing it; it is not an assistant tool and has no API route | record | F03, F04 | `tip.tip.sale` |
 | The payment method said when recording a tip, likewise | record | F03, F04 | `tip.tip.method` |
 | The tip said by its sale's number when adjusting or voiding it, likewise | manage | F06 | `tip.tip.find` |
+| A role said on a line of a rule (of the pool, or the one that gives or receives in a tip-out), likewise | manage | F08, F09 | `tip.rule.role` |
+| Every role of the lines of a rule, checked before showing the card to create or change it; it is not an assistant tool and has no API route | manage | F08, F09 | `tip.rule.roles` |
 | The distribution rules | manage | F08, F09 | `tip.policy.get` |
 | A distribution rule, by its id or its name | manage | F08, F09 | `tip.rule.get` |
 | The distribution preview of a day | manage | F10 | `tip.policy.preview` |

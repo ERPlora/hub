@@ -2,7 +2,7 @@
 one it found, never only those words: «borra la regla bote de sala» says «Bote de sala», «con tarjeta» says «Tarjeta».
 The card reads each of them as the write will find it, and the write checks it with that same read before any card:
 words several fit, or none, draw no card and the model asks which one; and the yes holds only for what the card showed
-(hub#3364, TIP-F03, TIP-F04, TIP-F06, TIP-F08, BASE-F97)."""
+(hub#3364, TIP-F03, TIP-F04, TIP-F06, TIP-F08, TIP-F09, BASE-F97)."""
 
 import dataclasses
 
@@ -10,6 +10,7 @@ import pytest
 from live.operations import get, registry
 
 from apps.tip.models import Tip
+from apps.tip.schemas.split import PoolRoleIn, TipOutIn
 from base import assistant
 from base.tests.test_assistant_yes_for_its_card import (
     no_card_but_the_model_hears,
@@ -28,9 +29,10 @@ NOBODY_S_SALE = "20991231-0042"
 
 @pytest.fixture
 def floor(coffee):
-    """The rule «Floor pool» of the waiters, two sales charged by card with a 2 € tip each, a third one whose tip was
-    recorded twice, a voided sale, and two payment methods of another type («Bizum», «PayPal»)."""
+    """The rule «Floor pool» of the waiters, the role «Kitchen», two sales charged by card with a 2 € tip each, a third
+    one whose tip was recorded twice, a voided sale, and two payment methods of another type («Bizum», «PayPal»)."""
     waiter = run("staff.role.create", {"name": "Waiter"})
+    run("staff.role.create", {"name": "Kitchen"})
     rule = run("tip.rule.create", {"name": "Floor pool", "roles": [{"role_id": str(waiter.id)}]})
     first, second, twice, voided = (charge(payments=CARD) for _ in range(4))
     tips = {sale.number: add_tip(200, sale_id=str(sale.id)) for sale in (first, second)}
@@ -96,6 +98,12 @@ NONE = [
     ("tip.tip.add", {"sale": "{sale}", "method": "bitcoin", "amount": 150}, "sale.payment_method_not_available"),
     ("tip.tip.update", {"sale": NOBODY_S_SALE, "amount": 300, "reason": "It was 3 €"}, "tip.tip_not_found"),
     ("tip.tip.void", {"sale": NOBODY_S_SALE, "reason": "Wrong sale"}, "tip.tip_not_found"),
+    ("tip.rule.create", {"name": "Bar pool", "roles": [{"role": "Chef"}]}, "invalid_payload"),
+    (
+        "tip.rule.update",
+        {"rule": "Floor pool", "tip_outs": [{"from_role": "Waiter", "to_role": "Chef", "percent": "2"}]},
+        "invalid_payload",
+    ),
 ]
 
 
@@ -138,6 +146,12 @@ ITS_OWN_PERMISSION = [
     ("tip.tip.void", {"sale": "{sale}", "reason": "Wrong sale"}, "tip.manage"),
     ("tip.rule.update", {"rule": "floor pool", "split_by": "equal"}, "tip.manage"),
     ("tip.rule.delete", {"rule": "floor pool"}, "tip.manage"),
+    ("tip.rule.create", {"name": "Bar pool", "roles": [{"role": "waiter"}]}, "tip.manage"),
+    (
+        "tip.rule.update",
+        {"rule": "floor pool", "tip_outs": [{"from_role": "waiter", "to_role": "kitchen", "percent": "2"}]},
+        "tip.manage",
+    ),
 ]
 
 
@@ -168,6 +182,38 @@ def test_the_words_beside_the_id_a_write_takes_its_record_by_are_neither_read_no
         ("tip.tip.update", "sale"): {"id"},
         ("tip.tip.void", "sale"): {"id"},
     }
+
+
+def test_the_roles_beside_their_id_on_the_lines_of_a_rule_are_neither_read_nor_shown():
+    """A role's name beside its id, on a line of the pool or of a tip-out: the rule takes the id, and the card leaves the
+    words unread."""
+    marked = {
+        (line.__name__, datum): set(field.json_schema_extra["refers"].get("unless", ()))
+        for line in (PoolRoleIn, TipOutIn)
+        for datum, field in line.model_fields.items()
+        if isinstance(field.json_schema_extra, dict) and field.json_schema_extra.get("refers", {}).get("as_said")
+    }
+    assert marked == {
+        ("PoolRoleIn", "role"): {"role_id"},
+        ("TipOutIn", "from_role"): {"from_role_id"},
+        ("TipOutIn", "to_role"): {"to_role_id"},
+    }
+
+
+#: The lines of a rule as a person says them: the waiters in the pool, and 2 % of what they sell to the kitchen.
+LINES = {
+    "roles": [{"role": "waiter", "points": "1"}],
+    "tip_outs": [{"from_role": "WAITER", "to_role": "kitchen", "percent": "2"}],
+}
+
+
+@pytest.mark.parametrize(("write", "rule"), [("tip.rule.create", {"name": "Bar pool"}), ("tip.rule.update", {"rule": "Floor pool"})])
+def test_the_roles_of_the_lines_of_a_rule_are_said_as_the_rule_finds_them(floor, write, rule):
+    """«waiter» is «Waiter» and «kitchen» is «Kitchen», in the pool and in the tip-out, never the words said."""
+    said = card_of(write, {**rule, **LINES}, "en")
+    pool, tip_outs = str(said["roles"]), str(said["tip_outs"])
+    assert ("Waiter" in pool, "Waiter" in tip_outs, "Kitchen" in tip_outs) == (True, True, True), (pool, tip_outs)
+    assert not any(word in pool + tip_outs for word in ("waiter", "WAITER", "kitchen")), (pool, tip_outs)
 
 
 def test_the_yes_adjusts_nothing_when_a_second_tip_lands_on_the_sale_before_it(floor):
