@@ -227,7 +227,10 @@ Pantalla: Pagos
 Pasos:
 1. En la fila de un pago en **Borrador**, pulsa **Aprobar**.
 2. La fila pasa a **Aprobado**.
-Entra: el pago (por el asistente, por su referencia).
+Entra: el pago (por el asistente, por su referencia). Por el asistente, la tarjeta dice la referencia entera del pago
+que encuentra, buscada como la busca la acción («PAY-20261014-0002» cuando se dijo «pay-20261014-0002»); una referencia
+que no es la de ningún pago, o solo un trozo de ella («0002»), no saca tarjeta: el asistente lo oye y pregunta cuál. El
+«sí» vale solo para el pago que enseñó la tarjeta. Quien aprueba pagos sin poder verlos también recibe la tarjeta.
 Sale: el estado, quién lo aprobó y cuándo (la fila lo enseña: «Aprobado por …»); el aviso
 `payment.payment.approved`.
 Si falla: quien solo registra pagos (sin permiso de aprobar) no ve la acción y la app lo rechaza.
@@ -243,7 +246,8 @@ Pasos:
 1. En la fila de un pago **Aprobado**, pulsa **Marcar como enviado**: pasa a **Enviado**.
 2. Cuando el banco o el proveedor ya lo ha recibido, pulsa **Marcar como completado**: pasa a
    **Completado**.
-Entra: el pago.
+Entra: el pago (por el asistente, por su referencia: la tarjeta lo nombra como en PAYMENT-F03, también para quien
+registra pagos sin poder verlos).
 Sale: el estado; los avisos `payment.payment.sent` y `payment.payment.completed`. No se mueve dinero
 ni se habla con ningún banco.
 Si falla: cada paso exige el anterior; saltarse uno no cambia nada, no avisa y dice por qué («Solo se
@@ -259,7 +263,8 @@ Pasos:
 1. En la fila de un pago que no está completado ni cancelado, pulsa **Cancelar pago**.
 2. Escribe el **Motivo de cancelación** en el formulario que sale y pulsa **Cancelar pago**.
 3. La fila pasa a **Cancelado** y enseña el motivo debajo del estado.
-Entra: el pago y el motivo (obligatorio).
+Entra: el pago y el motivo (obligatorio). Por el asistente, el pago va por su referencia y la tarjeta lo nombra como
+en PAYMENT-F03.
 Sale: el estado cancelado y el motivo guardados en el pago (no se borra nada); el aviso
 `payment.payment.cancelled`.
 Si falla: sin motivo (o con solo espacios) no se puede pulsar; por el asistente, un motivo vacío se
@@ -343,6 +348,7 @@ Implicados: FLOW-F11, FLOW-F21
 | `payment.method.list` | Los métodos, paginados, con búsqueda (nombre o cuenta), tipo, estado y orden | `payment.view_payment` | F01, F02, F08 |
 | `payment.method.get` | Un método, por su id o su nombre, con su cuenta completa | `payment.view_payment` | F08 |
 | `payment.payment.check` | El método activo del que sale un pago nuevo, tal como lo encuentra al registrarlo: lo que el asistente comprueba antes de su tarjeta; no es herramienta del asistente ni tiene ruta en la API | `payment.add_payment` | F02 |
+| `payment.payment.find` | El pago que se aprueba, se envía, se completa o se cancela, por su id o su referencia, tal como lo encuentra esa acción: lo que el asistente comprueba antes de su tarjeta; no es herramienta del asistente ni tiene ruta en la API | `payment.approve_payment` o `payment.add_payment` | F03, F04, F05 |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -498,6 +504,14 @@ pago» y ata Pagos a Ventas sin motivo.
   `payment.payment.get`. El id se titula con la palabra de su lista («Método», «Pago»). Sin ese permiso, o
   con el registro inexistente o de otro negocio, la tarjeta lo deja fuera. La única lista cerrada de una
   escritura, el tipo de método, sale con la etiqueta del formulario en cada idioma («Transferencia»).
+- **Lo dicho con palabras, como lo encontrará la escritura** (hub#3364, BASE-F97): el pago dicho por su referencia al
+  aprobar, enviar, completar y cancelar lleva la marca `A_PAYMENT_SAID`, que lo lee con `payment.payment.find` (la
+  búsqueda de esas acciones, `find_payment`), y las cuatro lo comprueban con ella antes de la tarjeta; el método de un
+  pago nuevo dicho por su nombre lleva `A_METHOD_TO_PAY_FROM_SAID`, que lo lee con `payment.payment.check`, la
+  comprobación que ya hacía el alta. Las dos consultas piden lo que piden sus acciones, nunca ver pagos:
+  `payment.payment.find`, aprobar o registrar pagos (`require_any` de `base.permissions`). Junto al id, la tarjeta no
+  lee ni enseña la referencia (`unless`), y la referencia lleva `name_of: id` para que Automatizaciones la ofrezca
+  como un solo dato con su id (`tests/test_said.py`, `tests/test_assistant_said_records.py`).
 - **La fecha del pago es un día** (`AAAA-MM-DD`): la API no acepta una hora.
 - **Fuera de las plantillas**: ni la peluquería ni el restaurante la traen al darse de alta
   (`verticals = []`); está en la tienda (`listed`), desde donde la enciende quien la quiera.

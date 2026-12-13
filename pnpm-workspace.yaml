@@ -2,9 +2,10 @@
 # never inside packages/ui.
 packages:
   - packages/ui
-# The @ionic/core patch lives in the library, which sets the interface size it fixes and tests it there.
+# The @ionic/core and @ionic/vue-router patches live in the library, which tests what they fix there.
 patchedDependencies:
   '@ionic/core@8.8.9': packages/ui/patches/@ionic__core@8.8.9.patch
+  '@ionic/vue-router@8.8.9': packages/ui/patches/@ionic__vue-router@8.8.9.patch
   '@ionic/vue@8.8.9': patches/@ionic__vue@8.8.9.patch
 onlyBuiltDependencies:
   - esbuild
