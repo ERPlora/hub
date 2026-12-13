@@ -25,7 +25,8 @@ async function escapeWhileOpening(page: Page, door: Locator): Promise<void> {
   await page.exposeBinding('e2eMenuShows', () => shows());
   await page.evaluate(() => {
     const watch = new MutationObserver(() => {
-      if (!document.querySelector('ion-popover:not(.overlay-hidden)')) return;
+      // Just mounted, before Stencil hydrates it, a menu has no `overlay-hidden` yet: it is not opening.
+      if (!document.querySelector('ion-popover.hydrated:not(.overlay-hidden)')) return;
       watch.disconnect();
       requestAnimationFrame(() => void (window as unknown as { e2eMenuShows: () => Promise<void> }).e2eMenuShows());
     });
