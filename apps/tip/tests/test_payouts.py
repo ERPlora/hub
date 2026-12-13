@@ -107,6 +107,8 @@ def test_in_cash_with_no_open_drawer_nothing_is_paid(team):
         "tip.cash_register_closed",
         "The cash register is closed: open a cash session to pay in cash.",
     )
+    # It is about how the tips are paid: the window says it there and takes it away once another way is chosen.
+    assert refused.value.fields == {"way": "The cash register is closed: open a cash session to pay in cash."}
     assert Payout.objects.count() == 0
     assert pay(team["ana"], way="other").amount == 360
 

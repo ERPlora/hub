@@ -14,11 +14,18 @@ CHECK = "printing.settings.check"
 
 
 def test_the_chosen_printers_are_read_as_the_settings_will_take_them():
+    """Each by its id and its full name, which the assistant's card says of a printer said by its words."""
     kitchen, till = printer("Cocina", usage="kitchen"), printer("Caja")
     out = run(CHECK, {"kitchen_printer": "cocina", "receipt_printer": str(till.id), "label_printer": None})
     assert (out.kitchen_printer_id, out.receipt_printer_id, out.label_printer_id, out.bar_printer_id) == (
         kitchen.id,
         till.id,
+        None,
+        None,
+    )
+    assert (out.kitchen_printer_name, out.receipt_printer_name, out.label_printer_name, out.bar_printer_name) == (
+        "Cocina",
+        "Caja",
         None,
         None,
     )

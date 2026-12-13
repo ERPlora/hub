@@ -3,7 +3,7 @@
 // the reasons of its fields (`:errors`, `:field-errors`), followed through the computed
 // values it is derived from to the `<command>.error` it reads. Painted so, the reason stays after the person corrects the
 // field, until the next try; what `useFormRefusal` hands back (or FormModal's slot) is taken away at once.
-import { bound, derivedValues, hubFile, originOf, read, type Reader, SOURCES, walk } from './form-modal-field-names';
+import { bound, derivedValues, hubFile, originOf, readWhole, type Reader, SOURCES, walk } from './form-modal-field-names';
 
 const WHY = 'nothing takes it away once corrected, paint fieldErrors of useFormRefusal';
 /** What paints a refusal: a field's reason under it, or a form component handed the reasons of its fields. */
@@ -11,10 +11,9 @@ const PAINTS = ['error-text', 'errors', 'field-errors'];
 
 /** Every field of the file at `path` that paints a command's refusal read raw, as `<file>:<line>: …`. */
 export function paintedRaw(path: string, readFile: Reader): string[] {
-  const source = readFile(path);
-  const template = source ? read(source) : undefined;
-  if (!template) return [];
-  const script = template.scripts.map((block) => block.content).join('\n');
+  const whole = readWhole(path, readFile);
+  if (!whole) return [];
+  const { template, script } = whole;
   // A command's error taken apart from it (`const { error: noteError } = useCommand(…)`) is its refusal too.
   const taken = new Set([...script.matchAll(/\{[^}]*\berror\s*:\s*([\w$]+)[^}]*\}\s*=\s*useCommand\b/g)].map(([, name]) => name));
   const found: string[] = [];
