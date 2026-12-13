@@ -12,11 +12,10 @@ import {
   type DataTableFilters,
   DataTable,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -148,7 +147,6 @@ const columns = computed<DataTableColumn<TimeOffOut>[]>(() => [
 ]);
 
 // ── Row actions ────────────────────────────────────────────────────────────────────────────────
-const pageError = ref('');
 const busy = ref<string | null>(null);
 
 /** Cancel: a manager any pending or approved request; anyone else only their own pending one. */
@@ -195,14 +193,13 @@ async function decide(row: TimeOffOut, command: typeof approval | typeof rejecti
   try {
     await command.run({ id: row.id });
   } catch (failure) {
-    pageError.value = failed(failure);
+    toastError(failed(failure));
   } finally {
     busy.value = null;
   }
 }
 
 function onAction({ actionId, row }: { actionId: string; row: TimeOffOut }): void {
-  pageError.value = '';
   if (actionId === 'approve' && canManage.value && row.status === 'pending') void decide(row, approval);
   else if (actionId === 'reject' && canManage.value && row.status === 'pending') void decide(row, rejection);
   else if (actionId === 'cancel' && cancellable(row)) {
@@ -217,7 +214,7 @@ async function cancel(): Promise<void> {
   try {
     await cancellation.run({ id: row.id });
   } catch (failure) {
-    pageError.value = failed(failure);
+    toastError(failed(failure));
   } finally {
     cancelOpen.value = false;
   }
@@ -244,7 +241,6 @@ function openRequest(row: TimeOffOut): void {
 // ── «+» ────────────────────────────────────────────────────────────────────────────────────────
 const formOpen = ref(false);
 function add(): void {
-  pageError.value = '';
   formOpen.value = true;
 }
 </script>
@@ -261,13 +257,6 @@ function add(): void {
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      data-testid="staff-time-off-error"
-    >
-      {{ pageError }}
-    </InlineFeedback>
     <AwayToday v-if="!blocked" />
     <DataTable
       v-if="!blocked"

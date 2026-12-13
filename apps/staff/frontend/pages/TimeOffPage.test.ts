@@ -6,6 +6,7 @@
 // only their own pending request. «+» registers anyone's (managers) or asks for one's own (employee).
 // Whoever has a linked record switches to «My time off» (`staff.time_off.mine`, with the reason).
 import { ConfirmDialog, DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
+import { toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -171,7 +172,8 @@ describe('TimeOffPage: approve, reject and cancel (STAFF-F18, F19)', () => {
     s.answer(409, { error: { code: 'staff.overlapping_time_off', message } });
     await s.action('t1', 'reject');
     expect(s.sent().at(-1)?.path).toBe('/api/staff/time_off/reject');
-    expect(s.find('staff-time-off-error').text()).toContain(message);
+    expect(toastError).toHaveBeenCalledWith(message);
+    expect(s.wrapper.find('[data-testid="staff-time-off-error"]').exists()).toBe(false);
   });
 
   it('«Cancel» asks first, naming the person and the dates, and sends staff.time_off.cancel', async () => {

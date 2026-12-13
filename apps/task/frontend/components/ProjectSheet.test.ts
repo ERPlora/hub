@@ -4,6 +4,7 @@
 // a page at a time, and «Add task», which creates it inside the project. A refusal stays inside the sheet. An employee
 // only reads it.
 import { ConfirmDialog, DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
+import { toastError } from '@erplora/ui/shell';
 import { clearLayout, columnHeaders, layOutBox, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Component } from 'vue';
@@ -148,12 +149,13 @@ describe('ProjectSheet', () => {
     expect(inactive.text('task-project-sheet-toggle')).toBe('Activate');
   });
 
-  it('a refusal is painted inside the sheet, which stays open', async () => {
+  it('a refusal is said in a toast and the sheet stays open, its list where it is', async () => {
     const s = await setup();
     s.answer(404, { error: { code: 'not_found', message: 'That project does not exist in this business.' } });
     await ionValue(s.el('task-project-sheet-name'), 'New name', 'ionInput');
     await click(s.el('task-project-sheet-save'));
-    expect(s.text('task-project-sheet-error')).toContain('That project does not exist in this business.');
+    expect(toastError).toHaveBeenCalledWith('That project does not exist in this business.');
+    expect(s.wrapper.find('[data-testid="task-project-sheet-error"]').exists()).toBe(false);
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
   });
 
