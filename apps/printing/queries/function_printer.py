@@ -42,5 +42,6 @@ def chosen_printer(field: str, ref: str | None, usage: str, *, hold: bool = Fals
     ai=INTERNAL,
 )
 def check_chosen_printers(ctx: OperationContext, params: SettingsPatchIn) -> dict:
-    chosen = {usage: chosen_printer(field, getattr(params, field), usage) for usage, field in DEFAULT_FIELDS.items()}
-    return {f"{DEFAULT_FIELDS[usage]}_id": found.id if found else None for usage, found in chosen.items()}
+    chosen = {field: chosen_printer(field, getattr(params, field), usage) for usage, field in DEFAULT_FIELDS.items()}
+    ids = {f"{field}_id": found.id if found else None for field, found in chosen.items()}
+    return {**ids, **{f"{field}_name": found.name if found else None for field, found in chosen.items()}}

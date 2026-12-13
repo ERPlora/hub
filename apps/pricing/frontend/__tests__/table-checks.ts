@@ -114,12 +114,16 @@ export function itActivatesOnce(setup: () => Promise<PricingTable>, { firstPage,
     expect([waiting(), shown().is_active, activate().hidden?.(shown())]).toEqual([false, true, true]);
     expect(s.find(errorTestid).exists()).toBe(false);
 
-    await s.show(listedAs(firstPage, row.id, false), 3);
-    s.answer(409, { error: { code: 'pricing.refused', message: 'Its customer group no longer exists.' } });
-    await pressRowAction(s.wrapper, row.id, 'activate');
+    // The refusal reaches another screen: on this one, the same activation right after it went well is the tap repeated.
+    const other = await setup();
+    await other.show(firstPage);
+    other.answer(409, { error: { code: 'pricing.refused', message: 'Its customer group no longer exists.' } });
+    await pressRowAction(other.wrapper, row.id, 'activate');
     await flush();
-    expect(s.find(errorTestid).text()).toContain('Its customer group no longer exists.');
-    expect([s.sent().map((call) => call.path), waiting()]).toEqual([[path, path], false]);
+    expect(other.find(errorTestid).text()).toContain('Its customer group no longer exists.');
+    const refused = other.prop<RowAction[]>('actions').find((a) => a.id === 'activate')!;
+    const stillInactive = other.prop<Row[]>('rows').find((each) => each.id === row.id)!;
+    expect([other.sent().map((call) => call.path), refused.loading?.(stillInactive) === true]).toEqual([[path], false]);
   });
 }
 
