@@ -14,8 +14,7 @@ from live.operations import get, registry
 from pydantic import ValidationError
 
 from apps.customer.models import Activity, Customer, CustomerGroup, CustomerTag, CustomField
-from apps.customer.schemas.fields import A_CUSTOMER_REFERENCE
-from apps.customer.schemas.merging import A_DUPLICATE
+from apps.customer.schemas.merging import A_DUPLICATE, A_MERGE_TARGET
 from base import assistant
 from base.schemas.assistant import names
 from base.tenancy.context import use_hub
@@ -121,7 +120,7 @@ UNLESS = {
 
 
 def test_a_name_is_left_unread_beside_the_id_its_write_takes_the_card_by_instead():
-    marked = [unless_marked(customer_writes(), mark) for mark in (A_CUSTOMER_REFERENCE, A_DUPLICATE)]
+    marked = [unless_marked(customer_writes(), mark) for mark in (A_MERGE_TARGET, A_DUPLICATE)]
     assert {key: value for table in marked for key, value in table.items()} == UNLESS
 
 
@@ -180,9 +179,9 @@ def test_the_yes_to_a_merge_by_ids_merges_those_two_cards_whatever_names_come_be
 SAID = {
     "customer": names("customer.customer.find", by="customer", as_said=True),
     "customer_of": names("customer.customer.said", by="customer", as_said=True),
-    "group": names("customer.group.detail", by="group", as_said=True),
-    "tag": names("customer.tag.detail", by="tag", as_said=True),
-    "field": names("customer.field.detail", by="field", as_said=True),
+    "group": names("customer.group.find", by="group", as_said=True),
+    "tag": names("customer.tag.find", by="tag", as_said=True),
+    "field": names("customer.field.find", by="field", as_said=True),
 }
 ON_A_CARD = ("delete", "erase", "set_groups", "set_tags", "update")
 OF_A_CARD = (

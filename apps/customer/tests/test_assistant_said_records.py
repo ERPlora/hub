@@ -4,6 +4,7 @@ asks which one, and the card it draws names the one found in full, «Luis» as �
 
 import pytest
 from django.utils import timezone
+from live.operations import get
 
 from apps.customer.models import Customer, CustomerGroup, CustomerTag, CustomField
 from base.permissions import permissions_of_role
@@ -198,6 +199,17 @@ def test_whoever_may_do_a_write_but_not_see_the_customers_still_gets_its_card(re
     gets the card of each write it may do, naming what was found."""
     held = set(permissions_of_role("hub_admin")) - {"customer.view"}
     for write, arguments, expected in found_cases(records["luis"], records["pedro"], records["order"]):
+        plan = turn_as(ctx_for(permissions=held, language="es"), call(write, arguments))
+        assert plan["confirm"] is not None, (write, plan["executed"])
+        said = confirmed(plan)
+        assert {name: said.get(name) for name in expected} == expected, write
+
+
+def test_whoever_holds_only_the_permission_of_a_write_gets_its_card_naming_what_was_found(records):
+    """The check and the card read the record with what the write asks for: a role that holds only that permission (and
+    the Home every person has) gets the card, and it names the record found, never the words said."""
+    for write, arguments, expected in found_cases(records["luis"], records["pedro"], records["order"]):
+        held = {get(write).permission, "base.view_home"}
         plan = turn_as(ctx_for(permissions=held, language="es"), call(write, arguments))
         assert plan["confirm"] is not None, (write, plan["executed"])
         said = confirmed(plan)

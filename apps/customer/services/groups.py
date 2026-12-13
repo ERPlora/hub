@@ -47,7 +47,7 @@ def create_group(ctx: OperationContext, data: GroupIn) -> dict:
     ai={
         "description": "Updates a customer group, by its id or current name: name, description, color, order, and "
         "whether it is active.",
-        "check": "customer.group.detail",
+        "check": "customer.group.find",
         "asks": {
             "en": ("rename the VIP group to Gold", "make the Corporate group red"),
             "es": ("cambia el nombre del grupo VIP a Oro", "ponle color rojo al grupo Empresas"),
@@ -72,7 +72,7 @@ def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
     ai={
         "description": "Deletes a customer group, by its id or name; the customers in it lose it.",
         "risk": "high",
-        "check": "customer.group.detail",
+        "check": "customer.group.find",
         "asks": {
             "en": ("delete the summer group", "get rid of the Corporate group"),
             "es": ("borra el grupo de verano", "ya no quiero el grupo Empresas, quítalo"),

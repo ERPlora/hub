@@ -8,7 +8,6 @@ from pydantic import field_validator
 from apps.customer.schemas.fields import (
     ABSORBED_REF_MISSING,
     A_CUSTOMER,
-    A_CUSTOMER_REFERENCE,
     CUSTOMER,
     DUPLICATE_CUSTOMER,
     CustomerRefIn,
@@ -17,7 +16,10 @@ from apps.customer.schemas.fields import (
 )
 from base.schemas.assistant import names, unless_given
 
-#: The duplicate said in words, read as the merge finds it; beside its own id, left unread.
+#: The card that stays and the duplicate said in words, each read as the merge finds it; beside its own id, left unread.
+#: Unlike the words of every other write, they are never said as said: a merge cannot be undone, so the card names the two
+#: cards it joins or leaves the datum out.
+A_MERGE_TARGET = {"name_of": "id", **unless_given(names("customer.customer.merge_target", by="customer"), "id")}
 A_DUPLICATE = unless_given(names("customer.customer.duplicate", by="absorbed"), "absorbed_id")
 DUPLICATE_REFERENCE = "The duplicate's name (or a part of it), phone or email, when its id is not known."
 
@@ -35,7 +37,7 @@ class MergeIn(CustomerRefIn):
         None,
         validate_default=True,
         description="The card that stays: its name (or a part of it), phone or email, when its id is not known.",
-        json_schema_extra=unless_given(A_CUSTOMER_REFERENCE, "id"),
+        json_schema_extra=A_MERGE_TARGET,
     )
     absorbed_id: UUID | None = Field(
         None,

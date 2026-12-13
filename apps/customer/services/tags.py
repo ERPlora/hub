@@ -46,7 +46,7 @@ def create_tag(ctx: OperationContext, data: TagIn) -> dict:
     output=TagRow,
     ai={
         "description": "Updates a customer tag, by its id or current name: name, color and whether it is active.",
-        "check": "customer.tag.detail",
+        "check": "customer.tag.find",
         "asks": {
             "en": ("rename the vegan tag to vegetarian", "make the VIP tag green"),
             "es": ("cambia la etiqueta vegano a vegetariano", "ponle color verde a la etiqueta VIP"),
@@ -71,7 +71,7 @@ def update_tag(ctx: OperationContext, data: TagPatchIn) -> dict:
     ai={
         "description": "Deletes a customer tag, by its id or name; the customers that had it lose it.",
         "risk": "high",
-        "check": "customer.tag.detail",
+        "check": "customer.tag.find",
         "asks": {
             "en": ("delete the vegan tag", "get rid of the regular tag"),
             "es": ("borra la etiqueta vegano", "quita la etiqueta de habitual, ya no la usamos"),

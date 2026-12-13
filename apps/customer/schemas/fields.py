@@ -49,7 +49,6 @@ CUSTOM_FIELD = gettext_noop("Custom field")
 # for its name, and without Sales the card leaves it out. A card said by its name beside its own card's id is neither
 # read nor shown: the write takes the card by the id and never looks at the name (``unless_given``, hub#1272).
 A_CUSTOMER = names("customer.customer.detail")
-A_CUSTOMER_REFERENCE = names("customer.customer.detail", by="customer")
 A_GROUP = names("customer.group.detail")
 A_TAG = names("customer.tag.detail")
 A_FIELD = names("customer.field.detail")
@@ -58,14 +57,16 @@ A_ORDER = names("customer.order.get", by="order_id")
 # said when the words fit none or several, as the merge does not (hub#1280). Beside its own record's id the write never
 # looks at the words, and the card neither reads nor shows them (``unless_given``). Each write checks them with that same
 # read before its card, so words that fit none or several draw no card: a card by ``id`` or by words with
-# ``customer.customer.find``, the one something hangs from by ``customer_id`` or by words with ``customer.customer.said``.
+# ``customer.customer.find``, the one something hangs from by ``customer_id`` or by words with ``customer.customer.said``,
+# a group, a tag or a field with ``customer.group.find`` and its neighbours. Their marks read with another read than the
+# id beside them, so each also says which id it is the name of (``name_of``): Automations offers the two as one datum.
 A_CARD_SAID = names("customer.customer.find", by="customer", as_said=True)
 A_CUSTOMER_OF_SAID = names("customer.customer.said", by="customer", as_said=True)
+A_GROUP_SAID = names("customer.group.find", by="group", as_said=True)
+A_TAG_SAID = names("customer.tag.find", by="tag", as_said=True)
+A_FIELD_SAID = names("customer.field.find", by="field", as_said=True)
 #: A customer said in words, named on the card of a write of another app by Customers' own card.
 A_CUSTOMER_SAID = names("customer.customer.detail", by="customer", as_said=True)
-A_GROUP_SAID = names("customer.group.detail", by="group", as_said=True)
-A_TAG_SAID = names("customer.tag.detail", by="tag", as_said=True)
-A_FIELD_SAID = names("customer.field.detail", by="field", as_said=True)
 #: A group or a tag of the card by its id, each named on the card.
 GroupId = Annotated[UUID, Field(json_schema_extra=A_GROUP)]
 TagId = Annotated[UUID, Field(json_schema_extra=A_TAG)]
@@ -247,7 +248,7 @@ class GroupRefIn(Schema):
         validate_default=True,
         title=GROUP,
         description="The group's current name, when the id is not known.",
-        json_schema_extra=unless_given(A_GROUP_SAID, "id"),
+        json_schema_extra={"name_of": "id", **unless_given(A_GROUP_SAID, "id")},
     )
 
     _named = field_validator("group")(_named_unless("id", GROUP_REF_MISSING))
@@ -260,7 +261,7 @@ class TagRefIn(Schema):
         validate_default=True,
         title=TAG,
         description="The tag's current name, when the id is not known.",
-        json_schema_extra=unless_given(A_TAG_SAID, "id"),
+        json_schema_extra={"name_of": "id", **unless_given(A_TAG_SAID, "id")},
     )
 
     _named = field_validator("tag")(_named_unless("id", TAG_REF_MISSING))
@@ -272,7 +273,7 @@ class FieldRefIn(Schema):
         None,
         validate_default=True,
         description="The custom field's current name, when the id is not known.",
-        json_schema_extra=unless_given(A_FIELD_SAID, "id"),
+        json_schema_extra={"name_of": "id", **unless_given(A_FIELD_SAID, "id")},
     )
 
     _named = field_validator("field")(_named_unless("id", FIELD_REF_MISSING))

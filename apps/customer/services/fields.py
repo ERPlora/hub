@@ -55,7 +55,7 @@ def create_field(ctx: OperationContext, data: FieldIn) -> CustomField:
     ai={
         "description": "Updates a custom field, by its id or current name; its type cannot change once cards have "
         "values, and a select keeps at least one option.",
-        "check": "customer.field.detail",
+        "check": "customer.field.find",
         "asks": {
             "en": ("make the shoe size field required", "let the size field also take XL"),
             "es": (
@@ -103,7 +103,7 @@ def update_field(ctx: OperationContext, data: FieldPatchIn) -> CustomField:
     ai={
         "description": "Deletes a custom field, by its id or name, and the values every card had in it.",
         "risk": "high",
-        "check": "customer.field.detail",
+        "check": "customer.field.find",
         "asks": {
             "en": ("delete the shoe size field", "remove the pet field from the cards"),
             "es": ("borra el campo talla", "quita el campo de mascota de las fichas"),
