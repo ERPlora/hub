@@ -25,6 +25,7 @@ from apps.printing.schemas.fields import (
     Usage,
     _text,
 )
+from base.schemas.files import FILE_UPLOAD_BASE64_MAX
 
 SAY_WHICH_PRINTER = _("Say which printer: its id or its name.")
 NAMED_PRINTER = (
@@ -187,3 +188,24 @@ class PrinterNameIn(Closed):
 class PrinterNameOut(Schema):
     id: UUID | None = Field(description="The printer's id; null when none was named.")
     name: str | None = Field(description="Its name.")
+
+
+class PrinterSheetIn(Closed):
+    content_base64: str = Field(
+        min_length=1,
+        max_length=FILE_UPLOAD_BASE64_MAX,
+        description="The photo of the printer's configuration sheet, as the device took it, in base64.",
+    )
+
+
+class PrinterSheetOut(Schema):
+    mode: Literal["ap", "sta", ""] = Field(
+        description="`ap`: the printer gives out its own network; `sta`: it joins a router's WiFi; empty: not said."
+    )
+    ssid: str = Field(description="The network the printer gives out; empty when the sheet does not say it.")
+    password: str = Field(description="That network's key; empty when it has none or the sheet hides it.")
+    address: str = Field(description="The printer's address on its own network; empty when the sheet does not say it.")
+    failure: Literal["", "quota", "unavailable", "unreadable", "too_large"] = Field(
+        description="Why the sheet was not read: the month's messages are used up, the assistant did not answer, "
+        "nothing of a printer's sheet was found, or the photo is too large; empty when it was read."
+    )
