@@ -48,6 +48,16 @@ describe('WaitlistFormModal', () => {
 
   // The date and the preferred time are the app's own calendar and time wheel, never the device's; both are needed,
   // so neither offers «Clear».
+  it('a party typed with a comma («1,5») is sent as typed, for the server to refuse under it, never as 0', async () => {
+    const s = await setup();
+    await ionValue(s.field('guest_name'), 'Luis', 'ionInput');
+    await pick(s.field('preferred_time'), '21:00');
+    await ionValue(s.field('party_size'), '1,5', 'ionInput');
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { party_size: 'Enter a whole number.' } } });
+    await click(s.submit());
+    expect(s.sent().at(-1)?.body).toMatchObject({ party_size: '1,5' });
+  });
+
   it('the date and the preferred time are the app’s pickers, shown as read', async () => {
     const s = await setup();
     await pick(s.field('date'), '2026-10-16');

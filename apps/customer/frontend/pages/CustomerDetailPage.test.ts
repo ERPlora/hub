@@ -304,26 +304,29 @@ describe('CustomerDetailPage: «Edit» (F04)', () => {
     expect(s.wrapper.findComponent(CustomerForm).props('errors')).toEqual({ email: 'Enter a valid email address.' });
   });
 
-  it('a number the browser cannot read is told under its field and nothing is sent; readable, «Save» goes', async () => {
+  it('a number field holding no number is told under it and nothing is sent; «1,5» goes as the server reads it, «1.5»', async () => {
     const s = await setup();
     const visits = { field_id: 'f4', name: 'Visits', field_type: 'number', options: [], is_required: false, sort_order: 3, value: '' } as const;
     await s.show({ ...DETAIL, custom_fields: [...DETAIL.custom_fields, visits] });
     await s.click('customer-detail-edit');
-    // What a browser does with «tres» typed in a number input: the page reads "" and the input says it could not.
-    const host = document.querySelector('ion-input[data-testid="customer-form-field-f4"]')!;
-    const native = host.querySelector('input') ?? host.appendChild(document.createElement('input'));
-    Object.defineProperty(native, 'validity', { value: { badInput: true }, configurable: true });
+    const host = document.querySelector('ion-input[data-testid="customer-form-field-f4"]') as HTMLElement & { errorText?: string; value?: string };
+    host.value = 'tres';
+    host.dispatchEvent(new CustomEvent('ionInput', { detail: { value: 'tres' } }));
+    await flush();
     await s.wrapper.get('[data-testid="customer-edit-form"]').trigger('submit');
     await flush();
     expect(s.net.api).toHaveLength(0);
-    expect((host as HTMLElement & { errorText?: string }).errorText).toBe('Enter a number.');
-    expect(s.wrapper.findComponent(CustomerForm).exists()).toBe(true);
+    expect(host.errorText).toBe('Enter a number.');
     expect(toastSuccess).not.toHaveBeenCalled();
-    Object.defineProperty(native, 'validity', { value: { badInput: false } });
+    host.value = '1,5';
+    host.dispatchEvent(new CustomEvent('ionInput', { detail: { value: '1,5' } }));
+    await flush();
     s.net.onApi(() => json(DETAIL));
     await s.wrapper.get('[data-testid="customer-edit-form"]').trigger('submit');
     await flush();
     expect(s.net.api).toHaveLength(1);
+    const sent = JSON.parse(String(s.net.api[0].init.body)) as { field_values: { field_id: string; value: string }[] };
+    expect(sent.field_values.find((f) => f.field_id === 'f4')?.value).toBe('1.5');
     expect(toastSuccess).toHaveBeenCalledWith('Customer updated');
   });
 

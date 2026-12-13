@@ -15,8 +15,7 @@ type Control = HTMLElement & {
   value?: unknown;
   fill?: string;
   type?: string;
-  min?: string;
-  step?: string;
+  inputmode?: string;
   maxlength?: number;
   labelPlacement?: string;
   errorText?: string;
@@ -45,13 +44,12 @@ describe('QuickNoteFormModal: «New quick note»', () => {
     const text = s.field('text');
     expect([text.label, text.fill, text.getAttribute('mode'), text.labelPlacement, text.maxlength, text.value]).toEqual(['Note', 'outline', 'md', 'floating', 80, '']);
     const order = s.field('order');
-    expect([order.label, order.fill, order.getAttribute('mode'), order.type, String(order.min), String(order.step), order.value]).toEqual([
+    expect([order.label, order.fill, order.getAttribute('mode'), order.type, order.inputmode, order.value]).toEqual([
       'Position',
       'outline',
       'md',
-      'number',
-      '0',
-      '1',
+      'text',
+      'numeric',
       '0',
     ]);
     expect(s.submit().textContent?.trim()).toBe('Add');
@@ -77,6 +75,15 @@ describe('QuickNoteFormModal: «New quick note»', () => {
     await s.wrapper.setProps({ open: true });
     await settle();
     expect([s.field('text').value, s.field('order').value]).toEqual(['', '0']);
+  });
+
+  it('a note’s Position typed with a comma («1,5») goes as typed, for the server to say under it that it is no whole number', async () => {
+    const s = await setup();
+    await s.type('text', 'no ice');
+    await s.type('order', '1,5');
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { sort_order: 'Enter a whole number.' } } });
+    await click(s.submit());
+    expect(s.sent().at(-1)?.body).toEqual({ text: 'no ice', sort_order: '1,5' });
   });
 
   it('a Position left blank goes as 0, the server’s first place', async () => {

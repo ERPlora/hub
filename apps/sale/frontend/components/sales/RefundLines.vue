@@ -6,8 +6,9 @@
 // cannot be marked. What is left of each line is the server's (`sale.refund.options`). A line a voucher
 // paid (SALE-F32) says «Already paid · <voucher>» instead of its amount and, marked, that its session goes
 // back to that voucher.
-import { IonCheckbox, IonInput } from '@ionic/vue';
-import { computed } from 'vue';
+import { DecimalInput, serverWhole } from '@erplora/ui/components';
+import { IonCheckbox } from '@ionic/vue';
+import { computed, ref } from 'vue';
 
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, formatQuantity, type Money } from '../../lib/format';
@@ -19,6 +20,8 @@ const props = defineProps<{ lines: readonly LineOption[]; money?: Money }>();
 
 /** Units marked per line, in thousandths of a unit. */
 const picked = defineModel<Picked>('picked', { required: true });
+/** Some box of «Units that go back» holds no whole number: the refund waits until it does. */
+const held = defineModel<boolean>('held', { default: false });
 
 const locale = useLocale();
 const t = useT();
@@ -42,17 +45,28 @@ const rows = computed(() =>
   }),
 );
 
+/** Lines whose units, as typed, are no whole number: their box says so, and the line keeps the units it had. */
+const notWhole = ref<Record<string, boolean>>({});
+
+function sayNotWhole(line: LineOption, is: boolean): void {
+  notWhole.value = { ...notWhole.value, [line.line_id]: is };
+  held.value = Object.values(notWhole.value).some(Boolean);
+}
+
 function mark(line: LineOption, on: boolean): void {
   const next: Record<string, number> = { ...picked.value };
   if (on && milli(line.left) > 0) next[line.line_id] = milli(line.left);
   else delete next[line.line_id];
   picked.value = next;
+  // Its units box starts again with all that is left, or is gone: what was typed in it holds the refund no more.
+  sayNotWhole(line, false);
 }
 
-function setUnits(line: LineOption, typed: unknown): void {
+function setUnits(line: LineOption, typed: string): void {
   const most = wholeLeft(line);
-  const units = Math.round(Number(typed));
-  if (!picked.value[line.line_id] || most < 1 || !Number.isFinite(units) || typed === '' || typed === null) return;
+  const units = serverWhole(typed);
+  sayNotWhole(line, typeof units === 'string');
+  if (!picked.value[line.line_id] || most < 1 || typeof units !== 'number') return;
   picked.value = { ...picked.value, [line.line_id]: Math.min(Math.max(1, units), most) * 1000 };
 }
 </script>
@@ -107,21 +121,15 @@ function setUnits(line: LineOption, typed: unknown): void {
           class="sale-refund-lines__done"
           :data-testid="`refund-line-partly-${row.line.line_id}`"
         >{{ $t('sale.refund.linePartlyReturned', { returned: row.returned, total: row.total }) }}</span>
-        <ion-input
+        <DecimalInput
           v-if="row.marked && row.whole >= 2"
+          whole
           class="sale-refund-lines__units"
-          :data-testid="`refund-line-units-${row.line.line_id}`"
+          :testid="`refund-line-units-${row.line.line_id}`"
           :label="$t('sale.refund.lineUnits')"
-          label-placement="stacked"
-          fill="outline"
-          mode="md"
-          type="number"
-          inputmode="numeric"
-          :min="1"
-          :max="row.whole"
-          :step="'1'"
-          :value="row.units"
-          @ion-input="setUnits(row.line, $event.detail.value)"
+          :model-value="row.units"
+          :error-text="notWhole[row.line.line_id] ? $t('sale.refund.wholeUnits') : undefined"
+          @update:model-value="setUnits(row.line, $event)"
         />
       </li>
     </ul>

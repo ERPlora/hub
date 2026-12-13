@@ -14,8 +14,9 @@ export interface Chosen {
   day: string;
   /** `HH:MM`. */
   time: string;
-  /** The minutes the person set; `null` while the services decide the length. */
-  minutes: number | null;
+  /** The minutes the person set (what was typed, when it is no whole number, for the server to refuse); `null` while
+   *  the services decide the length. */
+  minutes: number | string | null;
   staffId: string | null;
   serviceIds: string[];
   notes: string;
@@ -30,7 +31,7 @@ export function newBooking(chosen: Chosen, customerId: string | null, confirmOve
     services: refs(chosen.serviceIds),
     staff_id: chosen.staffId,
     start: wallInput(chosen.day, chosen.time),
-    ...(chosen.minutes ? { duration_minutes: chosen.minutes } : {}),
+    ...(chosen.minutes ? { duration_minutes: chosen.minutes as number } : {}),
     notes: chosen.notes,
     internal_notes: chosen.internalNotes,
     confirm_overlap: confirmOverlap,
@@ -42,7 +43,7 @@ export function slotChanges(booked: AppointmentOut, chosen: Chosen): Partial<Upd
   const out: Partial<UpdateIn> = {};
   const start = wallInput(chosen.day, chosen.time);
   if (start !== booked.start.slice(0, 16)) out.start = start;
-  if (chosen.minutes && chosen.minutes !== booked.duration_minutes) out.duration_minutes = chosen.minutes;
+  if (chosen.minutes && chosen.minutes !== booked.duration_minutes) out.duration_minutes = chosen.minutes as number;
   if (chosen.staffId && chosen.staffId !== booked.staff_id) out.staff_id = chosen.staffId;
   if (chosen.serviceIds.join() !== booked.services.map((line) => line.service_id).join()) out.services = refs(chosen.serviceIds);
   return out;

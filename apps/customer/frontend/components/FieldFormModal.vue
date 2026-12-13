@@ -4,7 +4,7 @@
 // editing adds «Active» (an inactive field leaves the cards and is not required; its values stay).
 // The server's refusals go under their field until that field is corrected: a name taken, a select without options,
 // a type that cannot change once cards have values.
-import { FormModal } from '@erplora/ui/components';
+import { DecimalInput, FormModal, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -32,7 +32,7 @@ const error = computed(() => create.error.value ?? update.error.value);
 const name = ref('');
 const fieldType = ref<CustomFieldType>('text');
 const options = ref('');
-const order = ref<string | number>('0');
+const order = ref('0');
 const required = ref(false);
 const active = ref(true);
 
@@ -67,7 +67,7 @@ async function save(): Promise<void> {
             .filter(Boolean)
         : [],
     is_required: required.value,
-    sort_order: Number(order.value) || 0,
+    sort_order: (serverWhole(order.value) ?? 0) as number,
   };
   try {
     // A manager's PIN lets an employee create or change it (BASE-F84, `apps.py` `approvals`).
@@ -141,19 +141,13 @@ const canDismiss = useUnsavedFormOnOpen('customer-field-form', () => ({ name: na
           :error-text="fieldErrors.options"
           :class="invalid(fieldErrors.options)"
         />
-        <ion-input
+        <DecimalInput
           v-model="order"
-          data-testid="customer-field-form-order"
-          type="number"
-          inputmode="numeric"
-          min="0"
+          whole
+          testid="customer-field-form-order"
           :label="$t('customer.fields.order')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           name="sort_order"
           :error-text="fieldErrors.sort_order"
-          :class="invalid(fieldErrors.sort_order)"
         />
         <ion-checkbox
           data-testid="customer-field-form-required"

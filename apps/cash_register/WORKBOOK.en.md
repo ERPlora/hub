@@ -137,7 +137,7 @@ Two notices may show above the table:
   in its row.
 
 #### Session detail
-<!-- from WORKBOOK.md sha256:566fd597e6bc -->
+<!-- from WORKBOOK.md sha256:25ede40810f8 -->
 From **Cash register**, "Detail" or tapping a row: it opens as a page, with its back arrow and its own
 address, which comes back on a reload and opens from its link, also in another tab; at the top, **Copy link**
 (the icon alone) copies it and says "Link copied". Title "Session detail · S-…". A summary
@@ -147,12 +147,14 @@ sales and Sales with other payment methods (this one only if there were any), Re
 Comps, Expected, Counted and Difference, and the opening and closing notes. Comps go at their cost: whoever does not
 see the costs sees them as "—". With the Tips app turned on, also
 "Tips in cash", "Tips by card" and "Tips paid out", just before Expected (CASH_REGISTER-F18). In an open session Counted
-and Difference show "—". Below, two tables, from the most recent to the oldest, 50 per page; when they do not fit,
-the time and the amount stay and the rest waits under the opened row: **Movements** (When, Type, Amount with its sign, Method, Concept; the Type of a line another app
-records is the name of that app, "Tips") and **Counts** (When,
-Count type, Total counted, Notes). Empty: "No movements in this session." and "No counts in this
-session.". The "Print" button prints the report on paper: "Partial report (X)" if the session is open,
-"Cash closing (Z)" if it is closed (CASH_REGISTER-F16).
+and Difference show "—". The summary goes in its card, "Summary", and beside it on a computer (below it on a tablet
+and a phone) the **Counts** card: the session's counts, from the first to the last, with no search and no pages, each
+with its icon, its type ("Opening" or "Closing"), when and its notes, and the total counted at the end of the row.
+Empty: "No counts in this session.". Below, a single table, **Movements**, from the most recent to the oldest, 50 per
+page, which scrolls with the page; when they do not fit, the time and the amount stay and the rest waits under the
+opened row: When, Type, Amount with its sign, Method and Concept (the Type of a line another app records is the name of
+that app, "Tips"). Empty: "No movements in this session.". The "Print" button prints the report on paper: "Partial
+report (X)" if the session is open, "Cash closing (Z)" if it is closed (CASH_REGISTER-F16).
 
 ### Settings
 <!-- from WORKBOOK.md sha256:90e166ccb6b7 -->
@@ -352,7 +354,7 @@ that says why.
 Involved: CASH_REGISTER-F01, TIP-F12
 
 ### CASH_REGISTER-F06 Count the drawer by notes and coins
-<!-- from WORKBOOK.md sha256:13e5d7417494 -->
+<!-- from WORKBOOK.md sha256:bc76bff0ce95 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator
@@ -372,7 +374,8 @@ system with the currency's decimals; a total typed by hand (or sent through the 
 and prevails over the breakdown.
 If it fails: a closed session, "That cash session is closed: a closed session takes no new movements."; a
 note or coin that is not of the business's currency, under the breakdown; with neither breakdown nor
-total, "Count the drawer: give its notes and coins or its total."; a total typed by hand that is not an amount says
+total, "Count the drawer: give its notes and coins or its total."; pieces that are no whole number ("1,5"),
+"Enter a whole number of pieces." under their box, and the count is not registered; a total typed by hand that is not an amount says
 so under the field on leaving it (it is read as the float when opening the session) and "Register count" stays
 grey.
 Involved: CASH_REGISTER-F09
