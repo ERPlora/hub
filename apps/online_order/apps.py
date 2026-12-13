@@ -79,7 +79,7 @@ class OnlineOrderConfig(LiveAppConfig):
         ),
     ]
     help = Help()
-    # The bell counts the orders waiting for the staff, leading to them.
+    # The bell counts the orders ahead waiting for the staff, leading to them; a table's order shows on its table.
     bell = [
         BellCounter(
             key="to_accept",
@@ -92,8 +92,8 @@ class OnlineOrderConfig(LiveAppConfig):
             severity="warning",
             title=ngettext_lazy("%(count)d order to accept", "%(count)d orders to accept", "count"),
             body=ngettext_lazy(
-                "An order from a table without an open check, or ordered ahead, is waiting: accept it or reject it.",
-                "Orders from tables without an open check, or ordered ahead, are waiting: accept them or reject them.",
+                "An order for pickup or delivery is waiting: accept it or reject it.",
+                "Orders for pickup or delivery are waiting: accept them or reject them.",
                 "count",
             ),
             action_label=_("See the orders"),

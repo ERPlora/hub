@@ -60,7 +60,7 @@ def test_a_special_day_patch_changes_only_what_is_sent():
 
 def test_the_bulk_takes_one_to_366_days():
     assert errors(BulkSpecialDayIn, special_days=[]) == {
-        "special_days": "Ensure this value has at least 1 item."
+        "special_days": "This field is required."
     }
     day = {"date": "2026-01-01", "name": "New Year"}
     assert "special_days" in errors(BulkSpecialDayIn, special_days=[day] * 367)

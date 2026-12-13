@@ -586,6 +586,7 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
         "kitchen.ticket.start",
         "online_booking.public.book",
         "payment.payment.create",
+        "printing.printer.read_sheet",
         "redsys.payment.mark_paid",
         "redsys.payment.print_receipt",
         "redsys.refund.retry",

@@ -1,11 +1,11 @@
 """What a product's row of a backup or a template carries only when the product has it: its image, its allergens,
-being hidden from the website, being a service and a price that is not for one of its unit.
+being hidden from the website, being a service, a price that is not for one of its unit and the weight of a box.
 
 ``base.blueprint`` reads each product with ``inventory.product.list`` and loads it with
 ``inventory.product.bulk_create``. The allergens travel by their codes, which that import reads as it reads their
 names; a file made before products had allergens has no such key and loads its products without any. The type and what
-the price refers to enter with that import too, so a product is never there at another price. The categories and the
-marks, which that import does not take, load with ``inventory.product.update``.
+the price refers to enter with that import too, so a product is never there at another price. The categories, the marks
+and the weight of a box, which that import does not take, load with ``inventory.product.update``.
 """
 
 from typing import Any
@@ -29,6 +29,8 @@ def optional_fields(product: Any) -> dict:
         fields["price_quantity"] = f"{product.price_quantity.normalize():f}"
     if product.pricing_unit != product.unit:
         fields["pricing_unit"] = product.pricing_unit
+    if product.box_weight is not None:
+        fields["box_weight"] = f"{product.box_weight.normalize():f}"
     return fields
 
 
@@ -56,4 +58,6 @@ def marks(row: dict) -> dict:
     changes = {mark: False for mark in ("is_active", "show_on_website") if row.get(mark) is False}
     if isinstance(row.get("track_stock"), bool):
         changes["track_stock"] = row["track_stock"]
+    if row.get("box_weight") not in (None, ""):
+        changes["box_weight"] = row["box_weight"]
     return changes

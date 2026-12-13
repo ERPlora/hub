@@ -15,10 +15,10 @@ from uuid import UUID
 from live.context import Scope, system_context
 from live.operations import get
 
-from apps.expense import documents, reader
+from apps.expense import documents
 from apps.expense.schemas.bank import StatementRecordIn
 from base import outbound
-from base.assistant import once
+from base.assistant import once, reading
 from base.assistant.once import Answer
 
 NAME = "record_bank_movements"
@@ -87,8 +87,8 @@ def _movement(item: Any) -> dict | None:
 
 def read_statement(scope: Scope, statement_id: UUID, key: str, content_type: str, name: str) -> None:
     try:
-        part = documents.attachment(documents.read(scope, key), content_type, name)
-    except documents.NotRead as not_read:
+        part = reading.attachment(documents.read(scope, key), content_type, name)
+    except reading.NotRead as not_read:
         _record(scope, statement_id, failure=not_read.failure)
         return
     except FileNotFoundError:
@@ -96,10 +96,10 @@ def read_statement(scope: Scope, statement_id: UUID, key: str, content_type: str
         return
     outbound.release()
     try:
-        answer = once.fill(scope.key, messages=reader.messages(name, part), tool=TOOL, instructions=INSTRUCTIONS)
+        answer = once.fill(scope.key, messages=reading.messages(name, part), tool=TOOL, instructions=INSTRUCTIONS)
         found = movements_of(answer)
     except once.Failed as failed:
-        _record(scope, statement_id, failure=reader.failure_of(failed.code), retriable=failed.retriable)
+        _record(scope, statement_id, failure=reading.failure_of(failed.code), retriable=failed.retriable)
         return
     except Cut:
         _record(scope, statement_id, failure="cut")
