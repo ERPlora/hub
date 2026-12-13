@@ -190,6 +190,11 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "its number ask before the assistant's card (emailing, marking paid, replacing, printing, rectifying); no route "
         "and no assistant tool.",
     ),
+    "printing.printer.find": (
+        CHECKED_INSIDE,
+        "printing.print or printing.manage_settings, what the writes it checks before the assistant's card ask for "
+        "(PRINTING-F16): testing a printer or its drawer, and changing it; no route and no assistant tool.",
+    ),
     "reservation.reservation.named": (
         CHECKED_INSIDE,
         "reservation.change_reservation or reservation.delete_reservation, what the writes it checks before the "

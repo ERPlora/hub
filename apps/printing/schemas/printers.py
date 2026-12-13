@@ -11,6 +11,7 @@ from pydantic import model_validator
 
 from apps.printing.schemas.fields import (
     A_PRINTER,
+    A_PRINTER_SAID,
     Closed,
     Encoding,
     GraphicCommand,
@@ -86,7 +87,7 @@ class PrinterIn(Closed):
 
 class PrinterRefIn(Closed):
     printer_id: UUID | None = Field(None, description="The printer's id.", json_schema_extra=A_PRINTER)
-    printer: Name | None = Field(None, description=NAMED_PRINTER)
+    printer: Name | None = Field(None, description=NAMED_PRINTER, json_schema_extra=A_PRINTER_SAID)
 
     @model_validator(mode="after")
     def _named(self):

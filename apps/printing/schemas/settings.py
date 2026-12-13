@@ -6,6 +6,13 @@ from uuid import UUID
 from ninja import Field, Schema
 
 from apps.printing.schemas.fields import Closed
+from base.schemas.assistant import names
+
+
+def _chosen_said(field: str) -> dict:
+    """The mark of the printer of a function said by words: the card names the one the change will choose."""
+    return names("printing.settings.check", by=field, name=(f"{field}_name",), as_said=True)
+
 
 class SettingsOut(Schema):
     print_receipt_on_sale: bool = Field(description="The receipt prints by itself when a sale is charged.")
@@ -38,16 +45,28 @@ class SettingsPatchIn(Closed):
     )
     receipt_copies: int | None = Field(None, ge=1, le=3, description="Copies of each receipt, 1 to 3.")
     receipt_printer: str | None = Field(
-        None, max_length=100, description="The receipts' printer by its id or name; null = the first active one."
+        None,
+        max_length=100,
+        description="The receipts' printer by its id or name; null = the first active one.",
+        json_schema_extra=_chosen_said("receipt_printer"),
     )
     kitchen_printer: str | None = Field(
-        None, max_length=100, description="The kitchen's printer by its id or name; null = the first active one."
+        None,
+        max_length=100,
+        description="The kitchen's printer by its id or name; null = the first active one.",
+        json_schema_extra=_chosen_said("kitchen_printer"),
     )
     bar_printer: str | None = Field(
-        None, max_length=100, description="The bar's printer by its id or name; null = the first active one."
+        None,
+        max_length=100,
+        description="The bar's printer by its id or name; null = the first active one.",
+        json_schema_extra=_chosen_said("bar_printer"),
     )
     label_printer: str | None = Field(
-        None, max_length=100, description="The labels' printer by its id or name; null = the first active one."
+        None,
+        max_length=100,
+        description="The labels' printer by its id or name; null = the first active one.",
+        json_schema_extra=_chosen_said("label_printer"),
     )
 
 
@@ -56,3 +75,7 @@ class ChosenPrintersOut(Schema):
     kitchen_printer_id: UUID | None = Field(description="The kitchen's printer it would choose; none = not chosen.")
     bar_printer_id: UUID | None = Field(description="The bar's printer it would choose; none = not chosen.")
     label_printer_id: UUID | None = Field(description="The labels' printer it would choose; none = not chosen.")
+    receipt_printer_name: str | None = Field(description="The receipts' printer's name; none = not chosen.")
+    kitchen_printer_name: str | None = Field(description="The kitchen's printer's name; none = not chosen.")
+    bar_printer_name: str | None = Field(description="The bar's printer's name; none = not chosen.")
+    label_printer_name: str | None = Field(description="The labels' printer's name; none = not chosen.")
