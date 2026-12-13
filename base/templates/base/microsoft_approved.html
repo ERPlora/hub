@@ -1,0 +1,9 @@
+{% extends "base/gate.html" %}{% load i18n %}
+{% comment %}
+Where Microsoft sends an administrator who approved ERPlora for their organization (base.microsoft_return).
+{% endcomment %}
+{% block title %}{% translate "ERPlora is approved" %}{% endblock %}
+{% block content %}
+    <h1>{% translate "ERPlora is approved" %}</h1>
+    <p>{% translate "The people of your organization can now sign in with Microsoft in the Hub to connect their mailbox." %}</p>
+{% endblock %}

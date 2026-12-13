@@ -9,7 +9,7 @@
 // converts the quote; Back returns to the quote. To whoever issues invoices, the page offers the assistant its tool, and
 // what the assistant proposes waits on the sheet for the person to accept or undo it (INVOICE-F40).
 import { InlineFeedback, useAssistantPageTools } from '@erplora/ui/components';
-import { AppPage, useNarrowPage, useSession } from '@erplora/ui/shell';
+import { AppPage, useNarrowPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -30,7 +30,6 @@ import SheetTemplateWindows from '../components/SheetTemplateWindows.vue';
 import WithholdingSelect from '../components/WithholdingSelect.vue';
 import '../components/quote-sheet.css';
 import { useInvoiceSheet } from '../composables/useInvoiceSheet';
-import { useSheetLeave } from '../composables/useSheetChanges';
 import { useLocale, useT } from '../composables/useT';
 import { useTemplateMenu } from '../composables/useTemplateMenu';
 import { formatMoney } from '../lib/format';
@@ -57,7 +56,7 @@ const backHref = props.quoteId ? `/invoice/quotes/${props.quoteId}` : '/invoice/
 const disabled = computed(() => issue.busy.value || !lines.money.value || !ready.value);
 const total = computed(() => formatMoney(figures.value.total, locale.value, lines.money.value));
 
-const { mayLeave } = useSheetLeave(() => !issue.issued.value && draft.dirty.value, 'invoice.sheet.unsaved.invoiceMessage');
+useUnsavedScreen(() => !issue.issued.value && draft.dirty.value);
 const proposing = computed(() => ready.value && !issue.issued.value && session.can('invoice.add_invoice'));
 useAssistantPageTools(() => (proposing.value ? [proposals.tool] : []));
 </script>
@@ -66,7 +65,6 @@ useAssistantPageTools(() => (proposing.value ? [proposals.tool] : []));
   <AppPage
     :title="title"
     :back-href="backHref"
-    :before-back="mayLeave"
   >
     <template #actions>
       <template v-if="ready">

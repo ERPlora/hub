@@ -31,6 +31,9 @@ CUSTOMER = [
     "customer.customer.merged",
     "customer.customer.restored",
 ]
+#: An order from a table's QR that arrives or is decided changes whether the table is Occupied (Online orders, read by
+#: name: Tables does not require it).
+ONLINE_ORDER = ["online_order.order.sent", "online_order.order.accepted", "online_order.order.rejected"]
 FLOOR = [
     *events.TABLE_EVENTS,
     *events.ZONE_EVENTS,
@@ -39,6 +42,7 @@ FLOOR = [
     *SALE,
     *BILL,
     *CUSTOMER,
+    *ONLINE_ORDER,
 ]
 CHECKS = [
     *events.SESSION_EVENTS,
@@ -69,6 +73,7 @@ def test_each_live_query_and_its_events():
             *events.HOLD_EVENTS,
             *events.SESSION_EVENTS,
             *SALE,
+            *ONLINE_ORDER,
         ],
         "table.zone.get": [
             *events.ZONE_EVENTS,
@@ -76,6 +81,7 @@ def test_each_live_query_and_its_events():
             *events.HOLD_EVENTS,
             *events.SESSION_EVENTS,
             *SALE,
+            *ONLINE_ORDER,
         ],
         "table.table.list": FLOOR,
         "table.table.get": FLOOR,

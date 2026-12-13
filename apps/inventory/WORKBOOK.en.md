@@ -154,7 +154,7 @@ lost, mark it sold out or delete it. Tapping the row opens its card, with the ba
 The table's toolbar imports the catalog from a CSV or an Excel and downloads it in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:36545d475cde -->
+<!-- from WORKBOOK.md sha256:80ab63b89837 -->
 Table with Name, SKU, Price, Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
 Missing tax category", with its icon and "Not configured" always in sight and the reason ending in "…", with the
@@ -179,7 +179,8 @@ The **+** and "Edit" open the form's side panel: Name, SKU (when creating, with 
 number it automatically (10000, 10001…)."; locked when editing: "The SKU is the product's identity: it is not
 edited"), Price, "Cost (<currency>)", "Initial stock" (only when
 creating), "Low stock threshold", "EAN-13", "Description", "Type" ("Physical" or "Service", only when
-creating), the "Track stock for this item" box with its note, "Unit of measure", "Tax category"
+creating), the "Track stock for this item" box with its note, "Unit of measure", "Approximate weight per box
+(kg)" (only with a unit of weight), "Tax category"
 ("Pick a tax category"), "Categories" (if there are any) and the "Show on website" box (ticked when
 creating), and "Save" / "Save changes" ("Saving…"). While the name or the tax category is missing, the button
 is off and what is missing shows above the buttons, one thing at a time.
@@ -311,7 +312,7 @@ When creating and editing a product, "Cancel" ("Cancel editing"), the panel's "�
 same, in the browser too (hub#1023).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:6bb7bfcd44c8 -->
+<!-- from WORKBOOK.md sha256:c1bde1809003 -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -330,6 +331,7 @@ same, in the browser too (hub#1023).
 | INVENTORY-F36 | Show or hide a product on the website | done |
 | INVENTORY-F37 | Order the till's categories | done |
 | INVENTORY-F38 | Translate a product or a category for the public menu | not done — the name and the description are kept in a single language (hub#2312) |
+| INVENTORY-F39 | Lower the stock when a sales order is delivered | done |
 | | **Import and export** | |
 | INVENTORY-F09 | Import products from a CSV or an Excel | done |
 | INVENTORY-F10 | Import categories from a CSV or an Excel | done |
@@ -1037,7 +1039,7 @@ barcode: use letters without accents, digits and signs.". Any other refusal show
 Involved: PRINTING-F04, PRINTING-F12
 
 ### INVENTORY-F26 Sell by weight or by measure: units and step
-<!-- from WORKBOOK.md sha256:f3e0ff751be0 -->
+<!-- from WORKBOOK.md sha256:d9459c666932 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -1050,15 +1052,21 @@ Steps:
    of that step.
 4. On the till the item is sold by typing the quantity (0.532 kg) and the sale lowers that exact
    quantity, without rounding.
+5. With a unit of weight ("Kilogram (kg)", "Gram (g)" or "Tonne (t)"), the item is sold by weight and the form
+   also asks for the "Approximate weight per box (kg)", optional: what a box of that item weighs, more or less (a box
+   of pork loin, about 5 kg). On changing to another unit, the field is emptied. Sales orders takes it by the box,
+   shows the estimated amount with that weight and invoices it by the real kilos when it is delivered.
 In: the business's units, which arrive when Inventory is turned on.
-Out: the product with its unit. Sales reads it for the line; the price is per 1 of the unit. Through the
+Out: the product with its unit and, if it is sold by weight, its approximate weight per box. Sales reads it for the
+line; the price is per 1 of the unit. Through the
 assistant or the API, the price can refer to another quantity (per 100 g, or per kilo with the stock in
 grams). A backup or a template of "Data and backups" (BASE-F35) keeps which quantity and unit it refers to, and the
 product that comes in when it is loaded (BASE-F31) is charged at the same price.
 If it fails: "The quantity does not respect the step allowed for this unit" on screen; "The quantity
 does not respect the step allowed for this unit: use multiples of …" through the assistant or the API.
-The unit of a product with stock is not changed.
-Involved: SALE-F10, INVENTORY-F09, BASE-F31, BASE-F35
+The unit of a product with stock is not changed. A weight per box of zero or with more than three decimals shows
+under its field and is not saved.
+Involved: SALE-F10, INVENTORY-F09, BASE-F31, BASE-F35, SALES_ORDER-F02, SALES_ORDER-F07
 
 ### INVENTORY-F27 Hand the catalog to the till, to Kitchen and to Menus
 <!-- from WORKBOOK.md sha256:ae694f7c538d -->
@@ -1419,6 +1427,26 @@ the panel with its reason, and nothing is saved. Whoever can only see products r
 have the form.
 Involved: INVENTORY-F02, INVENTORY-F06, WEBSITE-F13, ONLINE_ORDER-F18
 
+### INVENTORY-F39 Lower the stock when a sales order is delivered
+<!-- from WORKBOOK.md sha256:2df271f27d59 -->
+Status: done
+Actor: system
+Screen: none
+Steps:
+1. Sales orders delivers and invoices an order (SALES_ORDER-F06). Nothing is done by hand in Inventory.
+2. For each line, Inventory lowers what was delivered: the boxes of a product by units or the real kilos of one sold by
+   weight, in the product's unit.
+3. It is checked in **Movements**: one "Sale" line per line of the order, with the order's number and its invoice's as
+   the reference, and the balance left.
+In: the delivered order, from Sales orders: its number, its invoice's and each line with its product and the quantity
+delivered.
+Out: the stock goes down and the "Sale" movement stays, as with a sale of the till (INVENTORY-F21): without stock
+control nothing moves, nor with a service, and with "Allow selling without stock" off an item that does not reach is not
+lowered. Inventory tells that the stock changed and, if it crosses the threshold, of the crossing (INVENTORY-F18).
+If it fails: the order is already invoiced. If Inventory cannot apply it at that moment, it is retried alone; the same
+order delivered twice lowers once.
+Involved: SALES_ORDER-F06, SALES_ORDER-F07
+
 ## What the verticals share
 <!-- from WORKBOOK.md sha256:ddaf4af257f8 -->
 
@@ -1529,13 +1557,14 @@ The notices carry only what the "What it carries" column says: neither the busin
 data of whoever caused it.
 
 ### What it reacts to
-<!-- from WORKBOOK.md sha256:77c4b5dd9b21 -->
+<!-- from WORKBOOK.md sha256:3cbf3f3ef168 -->
 
 | Notice from | What Inventory does | Flows | Service that listens |
 |---|---|---|---|
 | Sales: sale paid | Lowers the stock of each line and of the menus' components | F21, F22 | `sale.sale.completed` |
 | Sales: sale voided | Puts back exactly what that sale lowered | F23 | `sale.sale.voided` |
 | Sales: sale refunded | Puts back the units of the lines that come back, once per refund | F24 | `sale.sale.refunded` |
+| Sales orders: order delivered | Lowers the stock of what it delivered, by the boxes or by the real kilos | F39 | `sales_order.order.delivered` |
 
 ### What it needs from other apps
 <!-- from WORKBOOK.md sha256:33e66e21905e -->

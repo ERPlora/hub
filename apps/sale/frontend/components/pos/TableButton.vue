@@ -2,39 +2,51 @@
 // The table button of the check's bar (SALE-F19), before the customer's: an icon-only grid that opens
 // «Choose table». With a table on the check it turns the primary colour and names it («Assign table:
 // Table 4»). The product's filled `grid` is not a registered icon, so both states paint `grid-outline`
-// and the colour tells them apart. The page mounts it only while Tables is on and the person may seat.
+// and the colour tells them apart. The page mounts it only while Tables is on and the person may seat. While a table's
+// order from its QR waits unseen here (ONLINE_ORDER-F05) it blinks with that table's signal, and its name says so.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
 
+import { useWaitingOrders } from '../../composables/pos/useWaitingOrders';
 import { useT } from '../../composables/useT';
+import WaitingMark from './WaitingMark.vue';
 
 const props = defineProps<{ tableNumber: string | null }>();
 const emit = defineEmits<{ open: [] }>();
 
 const t = useT();
-const label = computed(() =>
+const { anyBlinks } = useWaitingOrders();
+const assign = computed(() =>
   props.tableNumber
     ? t('sale.pos.table.assignedTo', { table: t('sale.pos.table.chip', { number: props.tableNumber }) })
     : t('sale.pos.table.assign'),
 );
+const label = computed(() =>
+  anyBlinks.value ? t('sale.pos.table.withWaiting', { label: assign.value }) : assign.value,
+);
 </script>
 
 <template>
-  <ion-button
-    fill="clear"
-    class="pos-table-trigger"
-    :class="{ 'pos-table-trigger--assigned': !!tableNumber }"
-    data-testid="pos-table-trigger"
-    :title="label"
-    :aria-label="label"
-    @click="emit('open')"
+  <WaitingMark
+    :blink="anyBlinks"
+    :waiting="anyBlinks"
   >
-    <HubIcon
-      slot="icon-only"
-      name="ion:grid-outline"
-    />
-  </ion-button>
+    <ion-button
+      fill="clear"
+      class="pos-table-trigger"
+      :class="{ 'pos-table-trigger--assigned': !!tableNumber }"
+      data-testid="pos-table-trigger"
+      :title="label"
+      :aria-label="label"
+      @click="emit('open')"
+    >
+      <HubIcon
+        slot="icon-only"
+        name="ion:grid-outline"
+      />
+    </ion-button>
+  </WaitingMark>
 </template>
 
 <style scoped>

@@ -2,22 +2,35 @@
 business built from each."""
 
 from django.utils import translation
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
+from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.flow import document, recipes
 from apps.flow.models import Flow
 from apps.flow.phrasing import action_words, current
-from apps.flow.schemas.recipe_flows import RecipeCardOut, RecipeListIn, RecipeListOut, RecipeRefIn
+from apps.flow.schemas.flows import FlowOut
+from apps.flow.schemas.recipe_flows import BuiltRecipeIn, RecipeCardOut, RecipeListIn, RecipeListOut, RecipeRefIn
 
-from .flows import live_flows
+from .flows import flow_row, live_flows
 from .reads import VIEW
+
+RECIPE_NOT_ON = _("This business has not turned that automation on: there is nothing to change.")
 
 
 def recipe_flow(ref: str, *, lock: bool = False) -> Flow | None:
     """The automation (not deleted) this business built from the recipe ``ref``, if any."""
     found = live_flows().filter(recipe=ref)
     return (found.select_for_update() if lock else found).first()
+
+
+def built_flow(ref: str, *, lock: bool = False) -> Flow:
+    """The automation this business built from the recipe ``ref``; ``NotFound`` when it never turned it on."""
+    flow = recipe_flow(ref, lock=lock)
+    if flow is None:
+        raise NotFound(str(RECIPE_NOT_ON), code="flow.recipe_not_on")
+    return flow
 
 
 @operation(
@@ -115,3 +128,17 @@ def recipe_card(ctx: OperationContext, data: RecipeRefIn) -> dict:
         words = current()
         grants = [f"{action_words(name, words)} — {reasons[name].removesuffix('.')}" for name in recipes.grants(recipe)]
     return {"name": said["name"], "summary": said["summary"], "grants": grants}
+
+
+@operation(
+    "flow.recipe.automation",
+    kind="query",
+    permission=VIEW,
+    input=BuiltRecipeIn,
+    output=FlowOut,
+    ai=INTERNAL,
+)
+def recipe_automation(ctx: OperationContext, data: BuiltRecipeIn) -> dict:
+    """The automation this business built from a ready-made one, as the list names it: the one turning it off,
+    restoring it and repairing it act on, and what the assistant's card names; no route and no assistant tool."""
+    return flow_row(built_flow(data.recipe))

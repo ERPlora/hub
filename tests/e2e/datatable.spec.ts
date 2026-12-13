@@ -1,5 +1,5 @@
 // The demo list as a server-side DataTable (DEMO-F01/F05 screen, second pass): the search, the page
-// and the page size are the server's (the live subscription is reopened with them, never filtered
+// and the page size are the server's (the live subscription changes with them, never filtered
 // in the browser); the columns, the page-size selector and the column chooser are there by default; a column
 // the person sends under the row waits there behind the row's arrow; on a phone the same table keeps the name and
 // what fits, and the end of the page brings the next rows.
@@ -11,7 +11,7 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { chooseColumn, columnHeaders, createItem, listReady, openRow, rowNames } from './demo-items';
-import { decodeSubs } from './live-streams';
+import { trackLiveSubscriptions } from './live-subscriptions';
 import { loadsMore, scrollToEnd } from './infinite-scroll-helpers';
 
 const COUNT = 12;
@@ -19,18 +19,8 @@ const COUNT = 12;
 // too, without the rows other specs leave behind.
 const OUTSIDE = 2;
 
-type Sub = { op: string; params: Record<string, unknown> };
-
-/** Every `/api/live` the page opens, with its subscriptions decoded. */
-function trackSubscriptions(page: Page): Sub[][] {
-  const opened: Sub[][] = [];
-  page.on('request', (req) => {
-    if (req.url().includes('/api/live')) opened.push(decodeSubs(req.url()) as Sub[]);
-  });
-  return opened;
-}
-
-const listParams = (opened: Sub[][]) => opened.at(-1)?.find((s) => s.op === 'demo.item.list')?.params;
+/** The params the page follows the demo list with now: the stream it opened, and every change of it since. */
+const listParams = (tracked: ReturnType<typeof trackLiveSubscriptions>) => tracked.params('demo.item.list');
 
 async function seed(context: BrowserContext, prefix: string, count = COUNT): Promise<string[]> {
   const names: string[] = [];
@@ -56,7 +46,7 @@ test('server-side search, page size 10 with prev/next, a column sent under the r
   try {
     await seed(context, outside, OUTSIDE);
     const names = await seed(context, prefix);
-    const opened = trackSubscriptions(page);
+    const opened = trackLiveSubscriptions(page);
     await page.goto('/demo/items');
     await listReady(page);
     const table = shown(page).locator('.data-table');
@@ -70,7 +60,7 @@ test('server-side search, page size 10 with prev/next, a column sent under the r
     const defaultPageSize = await pageSizeSelect.evaluate((el) => (el as HTMLElement & { value?: unknown }).value);
     const totalAll = (await api<{ total: number }>(context, A, 'GET', '/demo/items?limit=1')).data.total;
 
-    // Search: the subscription is reopened with `search`; only the seeded rows come back.
+    // Search: the subscription changes to one with `search`; only the seeded rows come back.
     await shown(page).locator('[data-testid=demo-items-search] input').fill(prefix);
     await expect.poll(() => listParams(opened)?.search).toBe(prefix);
     await expect(rows(page)).toHaveCount(COUNT);
@@ -109,7 +99,7 @@ test('server-side search, page size 10 with prev/next, a column sent under the r
       defaultPageSize,
       totalAll,
       searchedCount: searched.length,
-      subscriptions: opened.map((subs) => subs.map((s) => s.params)),
+      subscriptions: opened.sets.map((subs) => subs.map((s) => s.params)),
       page1,
       page2,
       pagerInfo,
@@ -135,7 +125,7 @@ test('phone: the same table keeps the name and what fits, and the end of the pag
   const prefix = `DM${Date.now().toString(36)}`;
   const names = await seed(context, prefix);
   try {
-    const opened = trackSubscriptions(page);
+    const opened = trackLiveSubscriptions(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/demo/items');
     await listReady(page);

@@ -6,6 +6,7 @@ from django.apps import apps
 from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
 from live.operations import INTERNAL
 
+from base.assistant.cards import check_of
 from base.queries import app_help
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
@@ -42,6 +43,21 @@ QUERIES = {
 #: The read that tells the scheduler when the expiry of overdue carts has work: only the platform runs it, no tool and
 #: no route.
 SYSTEM = {"cart_checkout.cart.next_expiry"}
+#: The reads that find a cart or an order by the words a person said, as the writes find them, for the assistant's card
+#: and the check before it: no tool and no route, each with the permission of the writes it checks (a cart is checked
+#: for changing carts or for starting orders, either of them, inside the read).
+SAID = {"cart_checkout.cart.find": None, "cart_checkout.order.find": "cart_checkout.checkout"}
+#: The read each write that takes a cart or an order by words checks it with before its card.
+CHECKED = {
+    "cart_checkout.cart.mark_abandoned": "cart_checkout.cart.find",
+    "cart_checkout.cart.delete": "cart_checkout.cart.find",
+    "cart_checkout.cart.clear": "cart_checkout.cart.find",
+    "cart_checkout.item.add": "cart_checkout.cart.find",
+    "cart_checkout.checkout.initiate": "cart_checkout.cart.find",
+    "cart_checkout.order.mark_paid": "cart_checkout.order.find",
+    "cart_checkout.order.fail": "cart_checkout.order.find",
+    "cart_checkout.order.complete": "cart_checkout.order.find",
+}
 #: Marking paid, failing, deleting and erasing a customer's data: the assistant asks for a reinforced
 #: confirmation first.
 HIGH_RISK = {
@@ -175,15 +191,25 @@ def test_every_operation_is_a_tool_of_the_assistant():
     # The assistant uses the app by voice and text with the user's own session: every operation
     # says what it does, its risk and what a person types to ask for it (``asks``, hub#1100:
     # cart_checkout is listed in LIVE_ASSISTANT_ASKS_REQUIRED).
-    ops = {name: op for name, op in operations().items() if name not in SYSTEM}
+    ops = {name: op for name, op in operations().items() if name not in SYSTEM | SAID.keys()}
     assert set(ops) == COMMANDS | QUERIES
     for name, op in ops.items():
         assert op.kind == ("command" if name in COMMANDS else "query"), name
         assert op.permission == PERMISSION_OF[name], name
-        assert set(op.ai) == {"description", "asks", "risk", *(("summary",) if name == "cart_checkout.item.add" else ())}, name
+        own = {"description", "asks", "risk", *(("summary",) if name == "cart_checkout.item.add" else ())}
+        assert set(op.ai) == own | ({"check"} if name in CHECKED else set()), name
+        assert check_of(op) == CHECKED.get(name), name
         assert op.ai["description"], name
         assert op.ai["risk"] == ("high" if name in HIGH_RISK else "normal"), name
         assert op.expose_api is True, name
+
+
+def test_what_finds_a_cart_or_an_order_by_words_is_no_tool_and_asks_what_its_writes_ask():
+    for name, permission in SAID.items():
+        op = operations()[name]
+        assert op.kind == "query", name
+        assert op.permission == permission, name
+        assert op.ai_spec() is INTERNAL and op.expose_api is False, name
 
 
 def test_the_assistant_hears_it_is_not_the_till():

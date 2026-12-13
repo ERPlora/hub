@@ -14,7 +14,7 @@ from apps.online_order.schemas import (
     SettingsIn,
     TableCodeListIn,
 )
-from apps.table.schemas.tables import TableRefIn
+from apps.online_order.schemas.said import QrTableRefIn
 
 router = Router(tags=["online_order"])
 
@@ -25,7 +25,7 @@ async def qr_code_list(request, params: Query[TableCodeListIn]):
 
 
 @bind(router, "online_order.qr_code.regenerate", "/online_order/qr_codes/regenerate")
-async def qr_code_regenerate(request, data: TableRefIn):
+async def qr_code_regenerate(request, data: QrTableRefIn):
     return await run_operation(request, services.regenerate_qr_code, data)
 
 

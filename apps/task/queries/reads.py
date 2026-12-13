@@ -1,6 +1,6 @@
 """What the task reads share, and services/ reuses: who the caller is and which tasks they see and may change, the
-business's «today», how a task or a project is found by what the caller calls it, how a row names a person, and a
-page of a list."""
+business's «today», how a task, a project or a person who may take tasks is found by what the caller calls them, how a
+row names a person, and a page of a list."""
 
 import datetime as dt
 from typing import Any
@@ -11,9 +11,10 @@ from django.db.models.functions import Concat
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, NotFound
+from live.errors import Conflict, InvalidPayload, NotFound
 
-from apps.staff.queries.reads import actor_user_id, own_member
+from apps.staff.models import Member
+from apps.staff.queries.reads import actor_user_id, own_member, resolve_member
 from base.business import business_zone
 from base.only_theirs import only_theirs
 from base.queries.people import team_name_at
@@ -26,6 +27,7 @@ TASK_NOT_FOUND = _("That task does not exist in this business.")
 PROJECT_NOT_FOUND = _("That project does not exist in this business.")
 AMBIGUOUS_TASK = _("There are several tasks called “%(text)s”: %(matches)s. Say which one.")
 AMBIGUOUS_PROJECT = _("There are several projects called “%(text)s”: %(matches)s. Say which one.")
+MEMBER_INACTIVE = _("That person is not active in the team.")
 
 VIEW_ALL = "task.view_all"
 CHANGE = "task.change"
@@ -161,6 +163,14 @@ def resolve_project(
     if project is None:
         raise NotFound(str(PROJECT_NOT_FOUND))
     return project
+
+
+def active_member(member_id: UUID | None, name: str | None, *, lock: bool = False) -> Member:
+    """A staff record that may take tasks, by id or by name: live (``resolve_member``) and not inactive."""
+    member = resolve_member(member_id, name, lock=lock)
+    if member.status == Member.Status.INACTIVE:
+        raise InvalidPayload(str(MEMBER_INACTIVE), code="invalid_field")
+    return member
 
 
 def _page(rows: QuerySet[Any], params: PageIn, row) -> dict:

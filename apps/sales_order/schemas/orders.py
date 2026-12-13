@@ -1,0 +1,236 @@
+"""Schemas of the orders: their lines, an order to save, change or deliver, how it is paid, and how an order reads."""
+
+import datetime as dt
+from decimal import Decimal
+from typing import Annotated, Generic, Literal, TypeVar
+from uuid import UUID
+
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop
+from ninja import Field, Schema
+from pydantic import StringConstraints, ValidationInfo, field_validator
+
+from base.schemas.assistant import names
+
+T = TypeVar("T")
+
+Status = Literal["pending", "invoiced", "cancelled"]
+Payment = Literal["credit", "cash", "transfer"]
+#: The days an invoice on credit falls due in.
+Terms = Literal[15, 30, 60]
+Number = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=20)]
+Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)]
+Kilos = Annotated[Decimal, Field(gt=0, max_digits=15, decimal_places=3)]
+
+T_ORDER = gettext_noop("Order")
+T_KILOS = gettext_noop("Real kilos")
+T_DAYS = gettext_noop("Days to pay")
+NO_ORDER = _("Say which order: its number.")
+SAME_PRODUCT = _("Each product goes on one line: add its boxes to the line it already has.")
+NO_LINES = _("Say the lines of the order.")
+CUSTOMER_ID = "The customer's card id (Customers): customer.customer.list finds it by name or tax ID."
+# The assistant's card names each record a write takes by these reads, never by its id.
+AN_ORDER = names("sales_order.order.get", by="id", name=("number",))
+A_CUSTOMER = names("customer.customer.detail")
+A_PRODUCT = names("inventory.product.get")
+# Taxes names a tax category by its key; the order keeps the key its line was priced with.
+ITS_TAX_CATEGORY = names("tax.category.get", by="key", name=("display_name",))
+BY_ITS_NUMBER = {"name_of": "id", **names("sales_order.order.get", by="number", name=("number",), unless=("id",))}
+LINES = (
+    "The lines, 1 to 100, each a product (its id in Inventory: inventory.product.list finds it) and its boxes; a "
+    "product goes on one line."
+)
+DELIVERY = "The day it is delivered (YYYY-MM-DD), today or later; left out, the next weekday."
+
+
+class PageIn(Schema):
+    limit: int = Field(50, ge=1, le=100)
+    offset: int = Field(0, ge=0)
+
+
+class Page(Schema, Generic[T]):
+    rows: list[T]
+    total: int
+    limit: int
+    offset: int
+
+
+class LineIn(Schema):
+    product_id: UUID = Field(description="The product's id in Inventory.", json_schema_extra=A_PRODUCT)
+    boxes: int = Field(ge=1, le=9999, description="How many boxes: the product is the box.")
+    discount: Decimal = Field(
+        Decimal(0), ge=0, le=100, max_digits=5, decimal_places=2, description="Discount of the line, % (0 to 100)."
+    )
+
+
+def one_line_per_product(lines: list[LineIn] | None) -> list[LineIn] | None:
+    if lines is not None and len({line.product_id for line in lines}) != len(lines):
+        raise ValueError(str(SAME_PRODUCT))
+    return lines
+
+
+Lines = Annotated[list[LineIn], Field(min_length=1, max_length=100, description=LINES)]
+
+
+class OrderIn(Schema):
+    customer_id: UUID = Field(description=CUSTOMER_ID, json_schema_extra=A_CUSTOMER)
+    lines: Lines
+    delivery_date: dt.date | None = Field(None, description=DELIVERY)
+    note: Note = Field("", description="A note for the delivery.")
+
+    @field_validator("lines")
+    @classmethod
+    def _one_line_per_product(cls, lines: list[LineIn]) -> list[LineIn]:
+        return one_line_per_product(lines)
+
+
+class OrderRefIn(Schema):
+    """An order, by its id or by its number (P-2026-0142), as a person says it; the id wins."""
+
+    id: UUID | None = Field(None, title=T_ORDER, description="The order's id.", json_schema_extra=AN_ORDER)
+    number: Number | None = Field(
+        None,
+        validate_default=True,
+        title=T_ORDER,
+        description="The order's number (P-2026-0142), when its id is not known.",
+        json_schema_extra=BY_ITS_NUMBER,
+    )
+
+    @field_validator("number")
+    @classmethod
+    def _said(cls, value: str | None, info: ValidationInfo) -> str | None:
+        if value is None and "id" in info.data and info.data["id"] is None:
+            raise ValueError(str(NO_ORDER))
+        return value
+
+
+class OrderPatchIn(OrderRefIn):
+    """Only what is sent changes; the lines sent replace all of them."""
+
+    lines: Lines | None = None
+    delivery_date: dt.date | None = Field(None, description=DELIVERY)
+    note: Note | None = Field(None, description="A note for the delivery; empty removes it.")
+
+    @field_validator("lines")
+    @classmethod
+    def _one_line_per_product(cls, lines: list[LineIn] | None) -> list[LineIn] | None:
+        return one_line_per_product(lines)
+
+
+class WeightIn(Schema):
+    product_id: UUID = Field(description="The product of a line sold by weight.", json_schema_extra=A_PRODUCT)
+    kilos: Kilos = Field(description="Its real kilos, as weighed.")
+
+
+class DeliverIn(Schema):
+    """A pending order (its id or number), or a new one (its customer and lines), saved in the same step; with its
+    lines too, a pending order is changed to them first."""
+
+    id: UUID | None = Field(None, title=T_ORDER, description="A pending order's id.", json_schema_extra=AN_ORDER)
+    customer_id: UUID | None = Field(None, description="For a new order: " + CUSTOMER_ID, json_schema_extra=A_CUSTOMER)
+    number: Number | None = Field(
+        None,
+        validate_default=True,
+        title=T_ORDER,
+        description="A pending order's number (P-2026-0142).",
+        json_schema_extra=BY_ITS_NUMBER,
+    )
+    lines: Lines | None = Field(None, validate_default=True)
+    delivery_date: dt.date | None = Field(None, description=DELIVERY)
+    note: Note | None = Field(None, description="A note for the delivery.")
+    weights: list[WeightIn] = Field(
+        default_factory=list, max_length=100, title=T_KILOS, description="The real kilos of every line sold by weight."
+    )
+    payment: Payment = Field(
+        description="How it is paid: credit (the invoice falls due in «days»), cash or transfer (paid now)."
+    )
+    days: Terms = Field(30, title=T_DAYS, description="On credit, the days the invoice falls due in: 15, 30 or 60.")
+
+    @field_validator("number")
+    @classmethod
+    def _said(cls, value: str | None, info: ValidationInfo) -> str | None:
+        """A pending order by its id or number, or a new one by its customer."""
+        if value is None and info.data.get("id") is None and info.data.get("customer_id") is None:
+            raise ValueError(str(NO_ORDER))
+        return value
+
+    @field_validator("lines")
+    @classmethod
+    def _lines_of_a_new_order(cls, lines: list[LineIn] | None, info: ValidationInfo) -> list[LineIn] | None:
+        named = info.data.get("id") is not None or info.data.get("number") is not None
+        if lines is None and not named and info.data.get("customer_id") is not None:
+            raise ValueError(str(NO_LINES))
+        return one_line_per_product(lines)
+
+
+class OrderListIn(PageIn):
+    search: str | None = Field(None, max_length=120, description="Part of the order's number or of its customer's name.")
+    status: Status | None = Field(None, description="Only those in this status: pending, invoiced or cancelled.")
+    customer_id: UUID | None = Field(None, description="Only those of this customer card.")
+    sort: Literal["created_at", "number", "customer_name", "delivery_date", "total_amount", "status"] = Field(
+        "created_at", description="Column to sort by."
+    )
+    dir: Literal["asc", "desc"] = Field("desc", description="Sort direction.")
+
+
+class LineOut(Schema):
+    id: UUID
+    product_id: UUID
+    name: str
+    sku: str
+    unit: str = Field(description="The product's unit of measure.")
+    boxes: int
+    weighed: bool = Field(description="Sold by weight: its price is per kilo.")
+    box_weight: Decimal | None = Field(description="Of a line sold by weight, the kilos of a box, more or less.")
+    kilos: Decimal | None = Field(description="Of a line sold by weight, its real kilos once weighed.")
+    unit_price: int = Field(
+        description="Without VAT, per box or per kilo, before the discount, in cents.", json_schema_extra={"money": True}
+    )
+    discount: Decimal
+    tax_rate: Decimal
+    tax_category_key: str = Field(json_schema_extra=ITS_TAX_CATEGORY)
+    amount: int = Field(
+        description="Without VAT, after the discount, in cents; estimated while it waits to be weighed.",
+        json_schema_extra={"money": True},
+    )
+
+
+class RateOut(Schema):
+    rate: Decimal
+    base: int = Field(description="The base without VAT at this rate, in cents.", json_schema_extra={"money": True})
+    tax: int = Field(description="The VAT at this rate, in cents.", json_schema_extra={"money": True})
+    estimated: bool
+
+
+class OrderRow(Schema):
+    id: UUID
+    number: str
+    status: Status
+    customer_id: UUID
+    customer_name: str
+    taken_by_name: str = Field(description="The sales rep who took it.")
+    created_at: dt.datetime
+    delivery_date: dt.date
+    total_amount: int = Field(description="With VAT, in cents.", json_schema_extra={"money": True})
+    estimated: bool = Field(description="Some line still waits for its real kilos: the total is an estimate.")
+    invoice_number: str
+
+
+class OrderOut(OrderRow):
+    note: str
+    base_amount: int = Field(json_schema_extra={"money": True})
+    tax_amount: int = Field(json_schema_extra={"money": True})
+    to_weigh: int = Field(description="Lines sold by weight still without their real kilos.")
+    invoice_id: UUID | None
+    payment: Payment | Literal[""]
+    due_date: dt.date | None
+    updated_at: dt.datetime
+    lines: list[LineOut]
+    rates: list[RateOut]
+
+
+OrderPage = Page[OrderRow]
+
+
+class ReactionOut(Schema):
+    changed: int = Field(description="How many orders the reaction changed.")

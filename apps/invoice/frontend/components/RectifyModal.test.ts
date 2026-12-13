@@ -43,12 +43,22 @@ describe('RectifyModal', () => {
     expect(s.inDoc('invoice-rectify-simplified')?.textContent).toContain('R5');
   });
 
-  it('without a reason it says so and sends nothing', async () => {
+  it('without a reason it says so under «Reason», sends nothing, and the words go as soon as one is typed (hub#3322)', async () => {
     const s = await setup();
     await ionValue(s.reason(), '   ', 'ionInput');
     await s.submit();
     expect(s.sent()).toEqual([]);
-    expect(s.inDoc('invoice-rectify-error')?.textContent).toContain('Write the reason of the rectification.');
+    expect([prop(s.reason(), 'errorText'), s.reason()?.classList.contains('ion-invalid'), !!s.inDoc('invoice-rectify-error')]).toEqual([
+      'Write the reason of the rectification.',
+      true,
+      false,
+    ]);
+    s.reason()?.dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.reason(), 'Wrong price', 'ionInput');
+    expect([prop(s.reason(), 'errorText') ?? '', s.reason()?.classList.contains('ion-invalid'), !!s.inDoc('invoice-rectify-error')]).toEqual(['', false, false]);
+    await ionValue(s.reason(), '', 'ionInput');
+    await s.submit();
+    expect([prop(s.reason(), 'errorText'), s.sent()]).toEqual(['Write the reason of the rectification.', []]);
   });
 
   it('issues the rectifying invoice with the reason and the type, and shows the result in the window', async () => {
@@ -97,6 +107,8 @@ describe('RectifyModal', () => {
     expect(s.inDoc('invoice-rectify')?.getAttribute('aria-label')).toBe('Rectificar FACT-2026-000001');
     expect(prop(s.reason(), 'label')).toBe('Motivo');
     expect(s.inDoc('invoice-rectify-submit')?.textContent?.trim()).toBe('Emitir rectificativa');
+    await s.submit();
+    expect(prop(s.reason(), 'errorText')).toBe('Escribe el motivo de la rectificación.');
   });
 });
 

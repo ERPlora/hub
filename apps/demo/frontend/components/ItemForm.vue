@@ -16,11 +16,14 @@ export function changedFields(from: ItemFields, now: ItemFields): Partial<ItemFi
 // its message in a banner. The page owns the model (`v-model`) and runs the command on `submit`.
 import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
 import type { ApiError } from '@erplora/ui/sdk';
+import { useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, useTemplateRef } from 'vue';
 
 const form = defineModel<ItemFields>({ required: true });
-const props = defineProps<{ error: ApiError | null; pending: boolean }>();
+/** `saved`: the item as saved (a blank one while creating), which leaving with changes is asked against. */
+const props = defineProps<{ error: ApiError | null; pending: boolean; saved: ItemFields }>();
+useUnsavedScreen(() => Object.keys(changedFields(props.saved, form.value)).length > 0);
 const emit = defineEmits<{ submit: [] }>();
 
 /** A field's reason goes as soon as that field changes; the others keep theirs until the next save. */

@@ -110,7 +110,7 @@ def create_flow(ctx: OperationContext, data: CreateIn) -> dict:
         "risk": "normal",
         "summary": assistant_card.change,
         "items": {"steps": assistant_card.steps},
-        "check": "flow.flow.check",
+        "check": ("flow.flow.detail", "flow.flow.check"),
     },
 )
 def update_flow(ctx: OperationContext, data: UpdateIn) -> dict:
@@ -183,6 +183,7 @@ def update_flow(ctx: OperationContext, data: UpdateIn) -> dict:
         "automation», «pause the cash close one»). A schedule turned on counts from now. Turning on one that "
         "lacks permissions leaves it doing nothing until they are granted: say so.",
         "risk": "high",
+        "check": "flow.flow.detail",
     },
 )
 def set_enabled(ctx: OperationContext, data: EnabledIn) -> dict:
@@ -224,6 +225,7 @@ def _switch(ctx: OperationContext, flow: Flow, enabled: bool) -> None:
         "description": "Copy an automation: «Copy of …», paused, with the same trigger and steps and none of its "
         "permissions or history.",
         "risk": "normal",
+        "check": "flow.flow.detail",
     },
 )
 def duplicate_flow(ctx: OperationContext, data: FlowRefIn) -> dict:
@@ -276,6 +278,7 @@ def duplicate_flow(ctx: OperationContext, data: FlowRefIn) -> dict:
         "description": "Delete an automation, by its id or its name: it stops at once, what was waiting is "
         "cancelled and its history stays. Cannot be undone.",
         "risk": "high",
+        "check": "flow.flow.detail",
     },
 )
 def delete_flow(ctx: OperationContext, data: FlowRefIn) -> dict:
@@ -329,6 +332,7 @@ def delete_flow(ctx: OperationContext, data: FlowRefIn) -> dict:
         "the list is withdrawn. A list that names something this business does not have is refused whole. "
         "An automation does nothing it was not allowed.",
         "risk": "high",
+        "check": "flow.flow.detail",
     },
 )
 def grant(ctx: OperationContext, data: GrantIn) -> dict:

@@ -8,7 +8,7 @@
 // written, the page offers the assistant its tool, and what the assistant proposes waits on the sheet for the person to
 // accept or undo it (INVOICE-F40).
 import { InlineFeedback, StatusPill, useAssistantPageTools } from '@erplora/ui/components';
-import { AppPage, TopbarButton, useNarrowPage, useSession } from '@erplora/ui/shell';
+import { AppPage, TopbarButton, useNarrowPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
@@ -31,7 +31,6 @@ import SheetTemplateWindows from '../components/SheetTemplateWindows.vue';
 import '../components/quote-sheet.css';
 import { useDocumentEmails } from '../composables/useDocumentEmails';
 import { useQuoteSheet } from '../composables/useQuoteSheet';
-import { useSheetLeave } from '../composables/useSheetChanges';
 import { useLocale, useT } from '../composables/useT';
 import { useTemplateMenu } from '../composables/useTemplateMenu';
 import { formatDate, formatMoney } from '../lib/format';
@@ -83,7 +82,7 @@ const answered = computed(() => {
   return { tone: doc.status === 'accepted' ? ('success' as const) : ('neutral' as const), heading: t(`invoice.sheet.answered.${doc.status}`, { date }) };
 });
 
-const { mayLeave } = useSheetLeave(() => editable.value && draft.dirty.value, 'invoice.sheet.unsaved.message');
+useUnsavedScreen(() => editable.value && draft.dirty.value);
 useAssistantPageTools(() => (editable.value && ready.value ? [proposals.tool] : []));
 
 const emailing = shallowRef(false);
@@ -101,7 +100,6 @@ function invoiceIt(): void {
   <AppPage
     :title="title"
     back-href="/invoice/quotes"
-    :before-back="mayLeave"
   >
     <template #actions>
       <SheetTemplatePicker

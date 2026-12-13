@@ -1,5 +1,5 @@
-// What a sheet has that it did not open with. Back asking before losing it (`useSheetLeave`) is walked by the pages of
-// the two sheets, the quote's and the invoice's.
+// What a sheet has that it did not open with. Leaving while it holds something is walked by the pages of the two
+// sheets, the quote's and the invoice's.
 import { describe, expect, it } from 'vitest';
 import { nextTick, shallowRef } from 'vue';
 

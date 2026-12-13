@@ -10,7 +10,7 @@ from live.operations import INTERNAL, operation
 
 from apps.staff.models import Member, Role
 from apps.staff.schemas.fields import ByIdIn
-from apps.staff.schemas.roles import RoleListIn, RoleOut, RolePage, RoleResolveIn, RoleResolveOut
+from apps.staff.schemas.roles import RoleListIn, RoleOut, RolePage, RoleResolveIn, RoleResolveOut, RoleSaidIn
 from base.ordering import list_order_for
 from base.text_search import contains_text
 
@@ -63,7 +63,24 @@ def role_for(role_id: UUID | None, name: str | None) -> Role | None:
 )
 def resolve_role(ctx: OperationContext, params: RoleResolveIn) -> dict:
     """STAFF-F01 (hub#538): the role a new member would take, refused as staff.member.create refuses it."""
-    role = role_for(params.role_id, params.role)
+    return _found(role_for(params.role_id, params.role))
+
+
+# Not an assistant tool: the role a change of a record gives by its name, which it takes over the one sent by its id;
+# checked before the card, which names it.
+@operation(
+    "staff.role.find",
+    kind="query",
+    permission="staff.change_member",
+    input=RoleSaidIn,
+    output=RoleResolveOut,
+    ai=INTERNAL,
+)
+def find_role(ctx: OperationContext, params: RoleSaidIn) -> dict:
+    return _found(role_for(None, params.role))
+
+
+def _found(role: Role | None) -> dict:
     return {"id": role.id if role else None, "name": role.name if role else None}
 
 

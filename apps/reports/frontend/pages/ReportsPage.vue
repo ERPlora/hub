@@ -17,6 +17,7 @@ import { computed, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
+import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { formatMoment } from '../../../../base/frontend/lib/home-dates';
 import { PAGE_MAX, usePageWindow } from '../../../../base/frontend/lib/page-window';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
@@ -56,6 +57,7 @@ stepBackWhenEmptied(data, list.pageSize, list.goToPage);
 const renaming = shallowRef<ReportRowOut | null>(null);
 const renameOpen = shallowRef(false);
 const renameTitle = shallowRef('');
+const mayCloseRename = useUnsavedFormOnOpen('report-rename-modal', renameTitle, renameOpen);
 const pending = shallowRef(false);
 const filtered = computed(() => text.value.trim() !== '');
 const inactive = computed(() => error.value?.code === 'app_inactive');
@@ -232,6 +234,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReportRowOut }): v
       :submit-disabled="!renameTitle.trim()"
       :pending="pending"
       testid="report-rename-modal"
+      :can-dismiss="mayCloseRename"
       @submit="rename"
     >
       <ion-input

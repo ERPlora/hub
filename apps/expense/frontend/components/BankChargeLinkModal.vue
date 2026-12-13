@@ -5,6 +5,7 @@ import { toastSuccess } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { formatDate } from '../../../invoice/frontend/lib/format';
 import type { BankCharge, LinkCandidate } from '../operations/bank';
@@ -17,6 +18,7 @@ const money = useBusinessMoney();
 const client = useLiveClient();
 const linking = useCommand('expense.charge.link');
 const chosen = ref<ComboOption | null>(null);
+const mayClose = useUnsavedFormOnOpen('bank-link', () => chosen.value?.id ?? null, true);
 
 const amount = (cents: number) => formatMoney(cents, locale.value, money.value);
 const summary = computed(() =>
@@ -56,6 +58,7 @@ async function link(): Promise<void> {
   <FormModal
     :open="true"
     testid="bank-link"
+    :can-dismiss="mayClose"
     :title="$t('expense.bank.linkExpense')"
     :submit-label="$t('expense.bank.linkSubmit')"
     :pending="linking.pending.value"

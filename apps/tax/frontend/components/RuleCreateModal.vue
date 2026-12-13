@@ -5,7 +5,7 @@
 // Regime, Valid from, Valid to, «Root rule (component of)» (the roots the server says the component
 // may hang from: ParentRuleSelect) and «Component label». A class that charges no tax pins the rate to
 // 0 % (the server refuses any other). The server decides; its refusals stay here under their field.
-import { Combo, type ComboOption, DateField, FormModal } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, DecimalInput, FormModal, serverDecimal } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref } from 'vue';
@@ -64,6 +64,8 @@ const searchCategories = categoryCombo(useLiveClient());
 const countries = computed<ComboOption[]>(() => countryOptions(locale.value).map((option) => ({ id: option.value, label: option.label })));
 
 const noTax = computed(() => chargesNoTax(form.value.operation_class));
+/** The rate as the server reads it, typed with a comma or a point («5,2» → «5.2»). */
+const rate = computed(() => (noTax.value ? '0' : (serverDecimal(form.value.rate_pct) ?? '')));
 const complete = computed(() => form.value.country_code !== '' && form.value.tax_category_key !== '' && form.value.rate_pct.trim() !== '');
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
@@ -103,7 +105,7 @@ function payload(): RuleIn {
   const body: RuleIn = {
     country_code: f.country_code,
     tax_category_key: f.tax_category_key,
-    rate_pct: noTax.value ? '0' : f.rate_pct.trim(),
+    rate_pct: rate.value,
     tax_type: f.tax_type,
     operation_class: f.operation_class,
   };
@@ -188,25 +190,16 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-form', form, open);
           :error-text="fieldErrors.tax_category_key"
           @update:model-value="chooseCategory"
         />
-        <ion-input
-          data-testid="tax-rule-form-rate_pct"
+        <DecimalInput
+          testid="tax-rule-form-rate_pct"
           name="rate_pct"
-          type="number"
-          inputmode="decimal"
-          step="0.01"
-          min="0"
-          max="100"
-          :value="form.rate_pct"
+          :model-value="form.rate_pct"
           :label="$t('tax.rules.columns.rate')"
           :placeholder="$t('tax.rules.form.ratePlaceholder')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :disabled="noTax"
           :helper-text="noTax ? $t('tax.rules.form.rateNoTax') : undefined"
           :error-text="fieldErrors.rate_pct"
-          :class="invalid(fieldErrors.rate_pct)"
-          @ion-input="set('rate_pct', $event.detail.value)"
+          @update:model-value="set('rate_pct', $event)"
         />
         <ion-select
           data-testid="tax-rule-form-tax_type"
@@ -303,7 +296,7 @@ const canDismiss = useUnsavedFormOnOpen('tax-rule-form', form, open);
           :country="form.country_code"
           :region="form.region_code"
           :category="form.tax_category_key"
-          :rate="noTax ? '0' : form.rate_pct"
+          :rate="rate"
           :error-text="fieldErrors.parent_id"
           @update:model-value="set('parent_id', $event)"
         />

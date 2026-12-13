@@ -93,6 +93,15 @@ def test_after_charging_part_of_the_check_it_carries_what_is_left(coffee, cake):
     assert amount(session.table_id) == 420
 
 
+def test_a_ticket_discount_comes_off_the_bill_as_the_till_charges_it(coffee, cake):
+    session = seat("4")
+    add_line(session.order_id, coffee, quantity="2")
+    add_line(session.order_id, cake)
+    run("sale.order.set_discount", {"order_id": str(session.order_id), "discount_percent": "10", "discount_amount": 0})
+    charges = run("sale.checkout.preview", {"order_id": str(session.order_id)}).total
+    assert amount(session.table_id) == charges == 648
+
+
 def test_removing_a_line_takes_it_off_the_bill(coffee, cake):
     session = seat("4")
     add_line(session.order_id, coffee)

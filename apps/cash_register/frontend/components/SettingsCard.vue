@@ -8,7 +8,7 @@
 // Whoever may not change them sees them blocked, with the reason, and no «Save».
 import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { HubIcon, toastSuccess } from '@erplora/ui/shell';
+import { HubIcon, toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonCard, IonCardContent, IonItem, IonLabel, IonList, IonSelect, IonSelectOption, IonSpinner, IonToggle } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
@@ -67,6 +67,7 @@ const changes = computed<SettingsPatchIn>(() => {
     Object.entries(edits.value).filter(([key, value]) => value !== current[key as keyof SettingsFields]),
   ) as SettingsPatchIn;
 });
+useUnsavedScreen(() => Object.keys(changes.value).length > 0);
 /** Never saved: the factory values apply, and saving them as they come is the business's decision («Your cash drawer»). */
 const neverSaved = computed(() => server.value?.updated_at === null);
 const canSave = computed(

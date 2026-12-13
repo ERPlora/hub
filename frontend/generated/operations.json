@@ -2451,6 +2451,14 @@
     "method": "post",
     "path": "/api/email_inbox/accounts/update"
   },
+  "email_inbox.account.microsoft_sign_in": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/microsoft/sign-in"
+  },
+  "email_inbox.account.microsoft_connect": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/microsoft/connect"
+  },
   "email_inbox.account.set_access": {
     "method": "post",
     "path": "/api/email_inbox/accounts/access"
@@ -2866,6 +2874,10 @@
   "printing.printer.test_drawer": {
     "method": "post",
     "path": "/api/printing/printers/test_drawer"
+  },
+  "printing.printer.read_sheet": {
+    "method": "post",
+    "path": "/api/printing/printers/read_sheet"
   },
   "printing.job.list": {
     "method": "get",
@@ -3810,5 +3822,41 @@
   "expense.settings.update": {
     "method": "post",
     "path": "/api/expense/settings/update"
+  },
+  "sales_order.order.list": {
+    "method": "get",
+    "path": "/api/sales_order/orders"
+  },
+  "sales_order.order.get": {
+    "method": "get",
+    "path": "/api/sales_order/orders/detail"
+  },
+  "sales_order.order.customers": {
+    "method": "get",
+    "path": "/api/sales_order/customers"
+  },
+  "sales_order.order.usual": {
+    "method": "get",
+    "path": "/api/sales_order/usual"
+  },
+  "sales_order.order.catalog": {
+    "method": "get",
+    "path": "/api/sales_order/catalog"
+  },
+  "sales_order.order.create": {
+    "method": "post",
+    "path": "/api/sales_order/orders"
+  },
+  "sales_order.order.update": {
+    "method": "post",
+    "path": "/api/sales_order/orders/update"
+  },
+  "sales_order.order.cancel": {
+    "method": "post",
+    "path": "/api/sales_order/orders/cancel"
+  },
+  "sales_order.order.deliver": {
+    "method": "post",
+    "path": "/api/sales_order/orders/deliver"
   }
 }

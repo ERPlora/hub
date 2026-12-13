@@ -14,7 +14,7 @@ from django.contrib.auth import get_user_model
 from django.test import Client, RequestFactory
 from live.assistant.running import run_tool
 from live.context import system_context
-from live.executor import Stream, Subscription, executor
+from live.executor import Stream, Subscription
 from live.operations import get as operation
 
 from apps.flow.tests.test_api import get, post
@@ -23,6 +23,7 @@ from base.models import Membership
 from base.operations import HubContextBuilder
 from base.schemas.home import NoticeListIn
 from base.services.sessions import ensure_hub_user
+from base.tests.live_frames import live_frame
 
 from .conftest import HOST, HUB_DB, A, run
 
@@ -152,12 +153,11 @@ def test_it_is_read_without_the_address_by_the_route(saved_with_an_address, role
     assert (detail, board, by_order(client, order_id)) == (SHOWN, [SHOWN], [SHOWN])
 
 
-def test_on_the_live_display_and_by_the_assistant(saved_with_an_address, ana, monkeypatch):
-    monkeypatch.setattr("live.executor.close_old_connections", lambda: None)
+def test_on_the_live_display_and_by_the_assistant(saved_with_an_address, ana):
     order_id, _ = saved_with_an_address
     op = operation("kitchen.ticket.by_order")
     sub = Subscription(id="kitchen", op=op, params=op.input.model_validate({"order_id": order_id}))
-    frame = executor._run_one(Stream(context_of(ana[0])), sub).decode()
+    frame = live_frame(Stream(context_of(ana[0])), sub)
     live = [ticket["waiter"] for ticket in json.loads(frame.split("data: ", 1)[1])["data"]["tickets"]]
     outcome = run_tool(context_of(ana[0]), op, json.dumps({"order_id": order_id}))
     assert outcome.outcome == "ok", outcome.content

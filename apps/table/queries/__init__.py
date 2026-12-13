@@ -2,7 +2,8 @@
 the waiters, the setup status and the settings.
 
 A table's status is computed here, never stored: **occupied** when it has a live check (open, with its
-check of Sales still open or without one), else **blocked** when it is out of service, else
+check of Sales still open or without one) or an order from its QR that waits (Online orders, asked by name while it is
+on: ``waiting_orders``), else **blocked** when it is out of service, else
 **reserved** when a live hold is already within its window (from ``RESERVED_LEAD`` before it starts
 until it ends), else **available**. A check of Sales charged in full or voided is read here, so the plan
 and the list of checks are right on every read, before the relay delivers what Sales did (WORKBOOK
@@ -28,4 +29,5 @@ from . import (
     floor as floor,
     lookups as lookups,
     paging as paging,
+    waiting_orders as waiting_orders,
 )

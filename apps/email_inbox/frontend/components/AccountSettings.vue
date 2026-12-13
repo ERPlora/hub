@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Settings › the email accounts: every account with its state, who sees it and its last reading on the business clock;
 // «+» connects one; per row «Who sees it», «Correct» and «Disconnect» (asked first: the Hub's copy goes, the mailbox
-// stays).
+// stays). Microsoft's page comes back here (`useMicrosoftReturn`).
 import {
   type DataTableAction,
   type DataTableColumn,
@@ -12,12 +12,14 @@ import {
   StatusPill,
 } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { toastSuccess } from '@erplora/ui/shell';
+import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useBusinessZone } from '../../../../base/frontend/lib/zone';
 import { useLocale, useT } from '../../../../base/frontend/lib/translate';
+import { useMicrosoftReturn } from '../composables/useMicrosoftReturn';
+import { useMicrosoftSignIn } from '../composables/useMicrosoftSignIn';
 import type { AccountOut, AccountStatus } from '../operations/accounts';
 import AccessModal from './AccessModal.vue';
 import ConnectAccountModal from './ConnectAccountModal.vue';
@@ -29,6 +31,11 @@ const TONES: Record<AccountStatus, 'success' | 'info' | 'danger' | 'warning'> = 
   password_rejected: 'danger',
   unreachable: 'warning',
 };
+type Dialog = 'access' | 'fix' | 'disconnect';
+
+const isMicrosoft = (row: AccountOut) => row.transport === 'graph';
+/** A Microsoft account whose permission stopped working is signed in again, not given a password. */
+const statusKey = (row: AccountOut) => (isMicrosoft(row) && row.status === 'password_rejected' ? 'signed_out' : row.status);
 
 const t = useT();
 const locale = useLocale();
@@ -38,18 +45,53 @@ const disconnect = useCommand('email_inbox.account.disconnect');
 
 const connecting = ref(false);
 const chosen = ref<AccountOut | null>(null);
-const dialog = ref<'access' | 'fix' | 'disconnect' | null>(null);
+const dialog = ref<Dialog | null>(null);
 const failure = ref<ApiError | null>(null);
+const signIn = useMicrosoftSignIn();
+const signingIn = ref<string | null>(null);
+const { back, done } = useMicrosoftReturn();
+
+function closeConnect(): void {
+  connecting.value = false;
+  done();
+}
+
+// Back from Microsoft's page, «Connect an account» says it is connecting: an account signed in again then says so and
+// closes it; anything else goes on there.
+watch(
+  back,
+  (now) => {
+    if (now?.state === 'connected' && now.account?.reconnected) {
+      toastSuccess(t('email_inbox.microsoft.reconnected', { address: now.account.address }));
+      closeConnect();
+    } else if (now) connecting.value = true;
+  },
+  { immediate: true },
+);
+
+
+/** In the table, a signed-out Microsoft account's chip says it in two words; under the opened row, in full. */
+function chipLabel(row: AccountOut, detail: boolean): string {
+  const key = statusKey(row);
+  return t(`email_inbox.settings.status.${key === 'signed_out' && !detail ? 'signedOutShort' : key}`);
+}
 
 const actions = computed<DataTableAction<AccountOut>[]>(() => [
   { id: 'access', label: t('email_inbox.settings.actions.access'), icon: 'ion:people-outline' },
-  { id: 'fix', label: t('email_inbox.settings.actions.fix'), icon: 'ion:key-outline' },
+  { id: 'fix', label: t('email_inbox.settings.actions.fix'), icon: 'ion:key-outline', hidden: isMicrosoft },
+  {
+    id: 'signInAgain',
+    label: t('email_inbox.settings.actions.signInAgain'),
+    icon: 'ion:log-in-outline',
+    hidden: (row) => !isMicrosoft(row),
+    loading: (row) => signingIn.value === row.id,
+  },
   { id: 'disconnect', label: t('email_inbox.settings.actions.disconnect'), icon: 'ion:trash-outline', color: 'danger', menuOnly: true },
 ]);
 
 const columns = computed<DataTableColumn<AccountOut>[]>(() => [
   { key: 'address', label: t('email_inbox.settings.columns.account'), cell: 'account' },
-  { key: 'status', label: t('email_inbox.settings.columns.status'), priority: 2, cell: 'status', format: (v) => t(`email_inbox.settings.status.${String(v)}`) },
+  { key: 'status', label: t('email_inbox.settings.columns.status'), priority: 2, cell: 'status', format: (_, row) => t(`email_inbox.settings.status.${statusKey(row)}`) },
   { key: 'people', label: t('email_inbox.settings.columns.people'), priority: 3, format: (_, row) => (row.people ?? []).map((person) => person.name).join(', ') },
   {
     key: 'synced_at',
@@ -59,13 +101,27 @@ const columns = computed<DataTableColumn<AccountOut>[]>(() => [
   },
 ]);
 
-function onAction(event: { actionId: string; row: AccountOut }): void {
-  chosen.value = event.row;
-  failure.value = null;
-  dialog.value = event.actionId as 'access' | 'fix' | 'disconnect';
+async function signInAgain(row: AccountOut): Promise<void> {
+  signingIn.value = row.id;
+  try {
+    await signIn.start({ address: row.address, accountId: row.id });
+  } catch (refused) {
+    signingIn.value = null;
+    toastError((refused as ApiError).message);
+  }
 }
 
-const dialogOpen = (name: 'access' | 'fix' | 'disconnect') =>
+function onAction(event: { actionId: string; row: AccountOut }): void {
+  if (event.actionId === 'signInAgain') {
+    void signInAgain(event.row);
+    return;
+  }
+  chosen.value = event.row;
+  failure.value = null;
+  dialog.value = event.actionId as Dialog;
+}
+
+const dialogOpen = (name: Dialog) =>
   computed({ get: () => dialog.value === name, set: (now: boolean) => (dialog.value = now ? name : null) });
 const accessOpen = dialogOpen('access');
 const fixOpen = dialogOpen('fix');
@@ -115,13 +171,15 @@ async function confirmDisconnect(): Promise<void> {
         >{{ t('email_inbox.accounts.chat') }}</span>
       </span>
     </template>
-    <template #status="{ row }">
+    <template #status="{ row, detail }">
       <StatusPill
         size="sm"
         data-testid="email-inbox-settings-status"
         :tone="TONES[row.status as AccountStatus]"
         :busy="row.status === 'importing'"
-        :label="t(`email_inbox.settings.status.${row.status}`)"
+        :label="chipLabel(row as AccountOut, detail)"
+        :title="t(`email_inbox.settings.status.${statusKey(row as AccountOut)}`)"
+        :aria-label="t(`email_inbox.settings.status.${statusKey(row as AccountOut)}`)"
       />
     </template>
     <template #empty>
@@ -142,7 +200,8 @@ async function confirmDisconnect(): Promise<void> {
   </DataTable>
   <ConnectAccountModal
     :is-open="connecting"
-    @close="connecting = false"
+    :returned="back"
+    @close="closeConnect"
   />
   <AccessModal
     v-model:open="accessOpen"

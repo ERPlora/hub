@@ -2,13 +2,13 @@
 // «Correct» an account: its password and its servers, as Settings knows them, tried with the server by «Save».
 import { FormModal } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
-import { IonInput, IonInputPasswordToggle } from '@ionic/vue';
 import { ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { emptyServers, serversOf } from '../lib/servers';
 import type { AccountOut, AccountServers } from '../operations/accounts';
+import PasswordField from './PasswordField.vue';
 import ServerFields from './ServerFields.vue';
 
 const TESTID = 'email-inbox-fix';
@@ -61,25 +61,13 @@ async function save(): Promise<void> {
   >
     <template #default="{ fieldErrors }">
       <div class="ei-fix">
-        <ion-input
+        <PasswordField
           v-model="password"
-          mode="md"
-          fill="outline"
-          label-placement="floating"
-          type="password"
           autocomplete="new-password"
-          name="password"
           data-testid="email-inbox-fix-password"
           :label="t('email_inbox.fix.password')"
-          :error-text="fieldErrors.password"
-          :class="{ 'ion-invalid ion-touched': fieldErrors.password }"
-        >
-          <ion-input-password-toggle
-            slot="end"
-            :show-label="t('email_inbox.connect.showPassword')"
-            :hide-label="t('email_inbox.connect.hidePassword')"
-          />
-        </ion-input>
+          :error="fieldErrors.password"
+        />
         <ServerFields
           v-model="servers"
           :errors="fieldErrors"

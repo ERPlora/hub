@@ -746,7 +746,7 @@ cannot, the void goes ahead and both stay "pending", in sight, until "Issue now"
 Involved: SALE-F30
 
 ### INVOICE-F08 Rectify an invoice by hand
-<!-- from WORKBOOK.md sha256:0acb64ac6615 -->
+<!-- from WORKBOOK.md sha256:5690733b4112 -->
 Status: done
 Actor: manager, administrator, assistant
 Screen: Rectify
@@ -785,7 +785,8 @@ collected); the original becomes "Cancelled" (announces `invoice.invoice.issued`
 by differences (partial refunds), this one rectifies exactly what is left, with one line per tax key at
 its own rate. If the original came from a quote (or is the F3 that replaced a ticket that came from one), what it
 invoiced of each item is left to invoice again in it (INVOICE-F35).
-If it fails: inside the window, translated. A date that is not today's (API or assistant): "A rectifying
+If it fails: inside the window, translated. Without a reason, "Write the reason of the rectification." under the
+reason, which goes as soon as one is typed and comes back if it is pressed again without one. A date that is not today's (API or assistant): "A rectifying
 invoice is dated the day it is issued…" and nothing is issued. On a rectifying invoice or a cancelled
 one, the window only says why. On a replaced ticket, "This ticket was already replaced by a full invoice:
 rectify the full invoice.". Two rectifications of the same invoice at once: the second waits for the
@@ -1675,7 +1676,7 @@ Nothing is issued, no number is spent and what was written stays on the sheet.
 Involved: INVOICE-F03, INVOICE-F08, INVOICE-F17, INVOICE-F18, INVOICE-F25, INVOICE-F26, INVOICE-F35, INVOICE-F36, INVOICE-F39, INVOICE-F40, INVOICE-F47
 
 ### INVOICE-F39 Save and choose the template of quotes and invoices
-<!-- from WORKBOOK.md sha256:4112868c3e71 -->
+<!-- from WORKBOOK.md sha256:da9864b7fa6e -->
 Status: done
 Actor: employee, manager, owner, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1723,7 +1724,8 @@ If it fails: if the logo's file cannot be read, the A4 comes out without a logo 
 "This field is required." on the "Name"; another template with the same name, even in other capitals, "There is already a template with that name." (changing only the capitals of its own is saved); a colour that
 is not one, "That colour is not valid." (in the window, "Write the colour as #RRGGBB, for example #1A73E8.", and it does not
 save); a logo that is not an image or is too large, the same notice as the logo in Settings: in the window, each under
-its field, and what was written stays. A template that does not exist, "This template does not exist.", without making
+its field, which goes as soon as that field is corrected and does not come back when "Save" is pressed with another
+field wrong, and what was written stays. A template that does not exist, "This template does not exist.", without making
 the document or spending a number; in the window, under "Save to". If the templates cannot be read, the new sheet says
 "The templates could not be read", why, and offers "Retry", instead of opening without its texts. An employee chooses the template of their document, but only the manager, the owner and
 the administrator see "Save as template"; through the API, the others are told they have no permission.
@@ -1941,7 +1943,7 @@ deleted or archived, the item stays in the quote and the invoice as it was saved
 Involved: INVOICE-F35, INVOICE-F36, INVOICE-F38, INVENTORY-F27, SERVICE-F10
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:8fb8b9e9c251 -->
+<!-- from WORKBOOK.md sha256:1328e586eb58 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the person's own
 session) and the API, with the same rules and the same permissions. Designed for voice: an invoice is named
@@ -1956,8 +1958,17 @@ they do not see does not exist for them
 not a person, reach all the ones their permission opens. The numbering (its gaps and the book of numbers) is the
 whole series'.
 
+Through the assistant, what is said in words is looked up as the action will look it up, and the card shows what it
+finds, in full: "Customer: Luis Gómez" when "Luis" was said, a quote with its number as it is numbered even when said
+in small letters, and the invoice and the sale by their number. When emailing, marking paid, printing, rectifying or
+turning into a full invoice an invoice, when issuing one by hand or the one of a sale, and when making, changing,
+accepting, rejecting, marking as sent, emailing or turning into an invoice a quote, words that fit several customers,
+or a number or words that fit none, draw no card: the assistant hears which ones fit, or that it does not exist, and
+asks which one. The "yes" holds only for what the card showed: if before confirming another one fits what was said
+better, nothing is touched and the new card comes up.
+
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:11c27445eb28 -->
+<!-- from WORKBOOK.md sha256:e259ebfdf968 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1966,6 +1977,7 @@ whole series'.
 | The invoices the list's search and filters keep, in an Excel (a row per invoice and tax rate) | view everyone's | F24 | `invoice.invoice.export` |
 | The income of a period: base, VAT and total, invoices and tickets, documents and their average, still to collect, the running total by day and the change against the period before | view everyone's | F44, F45, F46 | `invoice.invoice.revenue` |
 | The breakdown of the income of a period: the last 12 months, the base by VAT rate and the five best customers | view everyone's | F45, F46 | `invoice.invoice.revenue_breakdown` |
+| What each customer owes: the sum of their issued unpaid invoices (less what they withhold and what their rectifying invoices took off) and the overdue part of it, of all their invoices whoever issued them | view | SALES_ORDER-F01 | `invoice.invoice.owed` |
 | The ticket its code opens (number, date and total) and, if it has one, its full invoice with its VeriFactu QR | the public page | F04 | `invoice.public.ticket` |
 | The current invoice of a sale | view | F20 | `invoice.invoice.by_source` |
 | The printable document (A4 HTML) of an invoice | view | F18 | `invoice.invoice.document` |
@@ -1981,6 +1993,11 @@ whole series'.
 | A series, by its id or its code, and how it is named outside its screen: its code, its year and its name | view | F13 | `invoice.series.get` |
 | A refund from Sales, by its id: the sale it refunds, what was refunded and the number of its rectifying invoice | view | F09, F10 | `invoice.refund.get` |
 | The name of the product or the service of an item, by its id, as Inventory or Services name it to whoever writes: only for the assistant's card; what does not exist, an app turned off or what that person cannot read is not named | view | F47 | `invoice.record.get` |
+| The invoice an action takes by its number said, among the ones the person sees: what the assistant's card reads to name it and what it checks before showing it; it is no assistant tool and has no API route | issue, view or rectify | F05, F08, F18, F19, F26 | `invoice.invoice.find` |
+| The quote an action takes by its number said, likewise | make quotes | F29, F30, F34, F35, F37 | `invoice.quote.find` |
+| The sale an invoice is issued from, by its number of the day, as Sales gives it to issue its document (also one another person charged), likewise | issue | F06 | `invoice.invoice.sale` |
+| The customer an invoice is made out to, by their name, phone or email, as Customers looks them up, likewise; none when none is said | issue | F03, F05, F35 | `invoice.invoice.customer` |
+| The customer of a quote, likewise; none when none is said or when its card is unlinked | make quotes | F28, F29 | `invoice.quote.customer` |
 | Whether the year's numbering is ready | view | F14 | `invoice.numbering.status` |
 | The gaps of the numbering | view | F15 | `invoice.numbering.gaps` |
 | The book of numbers given | view | F15 | `invoice.numbering.allocations` |

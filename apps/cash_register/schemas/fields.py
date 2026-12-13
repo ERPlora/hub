@@ -34,6 +34,14 @@ DRAWER = gettext_noop("Drawer")
 # S-…»); a drawer by its name, as «Open session» and the drawers of the settings. Every till role reads both.
 A_SESSION = names("cash_register.session.get", by="session_id", name=("number",))
 A_DRAWER = names("cash_register.register.get", by="register_id", name=("name",))
+# Said by words, a session and a drawer are read as the write will find them, so the card names the one found
+# («Barra» when «barra» was said), never only the words: a count, a cash in or out and a close go to an open session,
+# a report prints any session the person sees, a session opens at an active drawer and a change takes any drawer.
+# Beside the id the write takes the record by, the card neither reads nor shows them (``unless``).
+A_SESSION_SAID = names("cash_register.session.find", by="session", name=("number",), as_said=True, unless=("session_id",))
+A_ANY_SESSION_SAID = names("cash_register.session.get", by="session", name=("number",), as_said=True, unless=("session_id",))
+A_DRAWER_TO_OPEN_SAID = names("cash_register.session.drawer", by="register_name", as_said=True, unless=("register_id",))
+A_DRAWER_SAID = names("cash_register.register.find", by="register_name", as_said=True, unless=("register_id",))
 
 
 def _text(max_length: int, min_length: int = 0) -> type[str]:
