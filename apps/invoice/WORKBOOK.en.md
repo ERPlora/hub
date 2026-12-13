@@ -1263,7 +1263,7 @@ Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BAS
 INVOICE-F43
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:001de25aaf72 -->
+<!-- from WORKBOOK.md sha256:8a27ba42ab64 -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
@@ -1297,8 +1297,10 @@ most 50 emails an hour, because every business shares ERPlora's sending mailbox;
 business has sent all the emails it can send in an hour. Try again later.". Someone else's, for an employee, is not
 sent: "Invoice not found.". The accountancy firm sees the emails and sends none. An account of the inbox that has stopped
 accepting its password does not send: "The address it was going to be sent from has stopped accepting its password.
-Correct it in the Email inbox's Settings and send it again."; an address it can no longer be sent from shows under its
-field: "You cannot send from that address.". What goes out from one of the business's accounts does not count in the 50
+Correct it in the Email inbox's Settings and send it again."; nor does a Microsoft account, which has no password in the
+Hub, that has lost its permission: "The address it was to be sent from lost its permission at Microsoft. Sign in with
+Microsoft again in the email inbox's Settings and send it again."; an address it can no longer be sent from shows under
+its field: "You cannot send from that address.". What goes out from one of the business's accounts does not count in the 50
 an hour nor needs the owner's email.
 Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39,
 EMAIL_INBOX-F20, INVOICE-F43

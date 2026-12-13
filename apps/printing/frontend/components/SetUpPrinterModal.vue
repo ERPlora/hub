@@ -3,20 +3,24 @@
 // into the router it asks the device which printers answer, a new one at its factory address too, and switches the
 // one the person picks to take its address from the router. A WiFi brand is not searched for: the person gives the
 // business's WiFi and the app hands it to the printer and finds it there (lib/setup.ts); when it cannot reach the
-// printer, the person can give the printer's own details (PrinterDetailsFields). Either way a printer set up goes to
+// printer, the person can give the printer's own details (PrinterDetailsFields), and a brand that needs the printer's
+// password asks for it from the start. A brand's own help texts, when the catalogue has them, replace the words for
+// every brand (lib/setup.ts `brandKey`). Either way a printer set up goes to
 // the page as the draft of «New printer»; one the business already had there is said so. Closing waits while a
 // printer is being set up: it is restarting, and its answer is what tells the page where it is.
 import { EmptyState, FormModal, InlineFeedback } from '@erplora/ui/components';
 import { IonButton, IonInput, IonInputPasswordToggle, IonItem, IonLabel, IonList, IonNote, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
-import { useT } from '../composables/useT';
+import { useT, useTe } from '../composables/useT';
 import { type Invoke, nativeInvoke, type PrinterDraft } from '../lib/discovery';
 import {
+  brandKey,
   changedDetails,
   currentWifi,
-  FACTORY_DETAILS,
+  factoryDetails,
   findPrintersToSetUp,
+  needsPrinterPassword,
   type PrinterDetails,
   type PrinterToSetUp,
   type SetupBrand,
@@ -35,6 +39,7 @@ const open = defineModel<boolean>('open', { required: true });
 const emit = defineEmits<{ ready: [draft: PrinterDraft] }>();
 
 const t = useT();
+const te = useTe();
 const brand = shallowRef('');
 const searching = shallowRef(false);
 const search = shallowRef<SetupSearch | null>(null);
@@ -46,10 +51,18 @@ const password = shallowRef('');
 const step = shallowRef<WifiStep>('connecting');
 // The printer's own details, once the app could not reach it by itself: forgotten with the password.
 const manual = shallowRef(false);
-const details = shallowRef<PrinterDetails>({ ...FACTORY_DETAILS });
+const details = shallowRef<PrinterDetails>(factoryDetails(''));
 
-const wifi = computed(() => takesWifi(brand.value));
-const brandName = computed(() => props.brands.find((option) => option.id === brand.value)?.name ?? '');
+const chosen = computed(() => props.brands.find((option) => option.id === brand.value));
+const wifi = computed(() => takesWifi(chosen.value));
+const needsKey = computed(() => needsPrinterPassword(chosen.value));
+const brandName = computed(() => chosen.value?.name ?? '');
+// The printer's own password, asked from the start by a brand that needs it: one of its details.
+const printerKey = computed({
+  get: () => details.value.password,
+  set: (value: string) => (details.value = { ...details.value, password: value ?? '' }),
+});
+const missing = computed(() => !(ssid.value && password.value && (!needsKey.value || details.value.password)));
 const printers = computed(() => (search.value?.kind === 'found' ? search.value.printers : []));
 
 type Notice =
@@ -120,6 +133,9 @@ const view = computed<View | null>(() => {
   return found.printers.length > 0 ? 'list' : 'empty';
 });
 const notice = computed(() => (view.value && view.value in NOTICES ? NOTICES[view.value as Notice] : null));
+const noticeText = computed(() => (notice.value ? brandKey(notice.value.text, brand.value, te) : ''));
+// The button steps follow the words for every brand; a brand with its own words says its own way.
+const buttonSteps = computed(() => notice.value?.steps === true && noticeText.value === notice.value.text);
 const address = computed(() => (outcome.value?.kind === 'ready' ? outcome.value.draft.address : ''));
 const progress = computed(() => {
   if (view.value === 'searching') return t('printing.setUp.searching', { brand: brandName.value });
@@ -159,7 +175,7 @@ function setUp(printer: PrinterToSetUp): Promise<void> {
 function setUpOnWifi(): Promise<void> {
   const onStep = (now: WifiStep) => (step.value = now);
   step.value = 'connecting';
-  const printer = manual.value ? changedDetails(details.value) : undefined;
+  const printer = changedDetails(details.value, factoryDetails(brand.value));
   return settle((invoke) =>
     setUpWifiPrinter(invoke, { brand: brand.value, ssid: ssid.value, password: password.value, onStep, printer }, props.known),
   );
@@ -186,7 +202,7 @@ function submit(): void {
 function forgetKeys(): void {
   password.value = '';
   manual.value = false;
-  details.value = { ...FACTORY_DETAILS };
+  details.value = factoryDetails(brand.value);
 }
 
 function chooseBrand(id: string): void {
@@ -199,9 +215,9 @@ function chooseBrand(id: string): void {
 watch(
   open,
   (now) => {
+    if (now) brand.value = props.brands[0]?.id ?? '';
     forgetKeys();
     if (!now) return;
-    brand.value = props.brands[0]?.id ?? '';
     search.value = null;
     ssid.value = '';
     start();
@@ -217,7 +233,7 @@ watch(
     :title="$t('printing.setUp.title')"
     :submit-label="wifi ? $t('printing.setUp.setUp') : $t('printing.discover.again')"
     :cancel-label="wifi ? $t('printing.setUp.wifi.cancel') : $t('printing.discover.close')"
-    :submit-disabled="searching || working || (wifi && !(ssid && password))"
+    :submit-disabled="searching || working || (wifi && missing)"
     :can-dismiss="() => !working"
     @submit="submit()"
   >
@@ -272,9 +288,32 @@ watch(
           :hide-label="$t('printing.setUp.wifi.hidePassword')"
         />
       </ion-input>
+      <ion-input
+        v-if="needsKey"
+        v-model="printerKey"
+        data-testid="printing-setup-printer-key"
+        name="printer_key"
+        type="password"
+        autocomplete="off"
+        :label="$t('printing.setUp.wifi.printerKey')"
+        :helper-text="$t('printing.setUp.wifi.printerKeyHint')"
+        label-placement="stacked"
+        fill="outline"
+        mode="md"
+        :disabled="working"
+      >
+        <ion-input-password-toggle
+          slot="end"
+          :show-label="$t('printing.setUp.wifi.showPassword')"
+          :hide-label="$t('printing.setUp.wifi.hidePassword')"
+        />
+      </ion-input>
       <PrinterDetailsFields
         v-if="manual"
         v-model:details="details"
+        :brand="brand"
+        :with-password="!needsKey"
+        :photo="!needsKey"
         :disabled="working"
       />
     </template>
@@ -303,9 +342,9 @@ watch(
       :heading="notice.heading && t(notice.heading)"
       :data-testid="`printing-setup-${notice.testid}`"
     >
-      {{ t(notice.text, { address }) }}
+      {{ t(noticeText, { address }) }}
       <template v-if="notice.steps">
-        <PrinterButtonSteps />
+        <PrinterButtonSteps v-if="buttonSteps" />
         <!-- Under the steps, not in the notice's actions: beside them, a narrow window squeezes the steps. -->
         <ion-button
           v-if="!manual"
