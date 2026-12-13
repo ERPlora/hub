@@ -7,7 +7,7 @@
 // profile and the lettered test (none of them for the system printer). «Save» adds it or saves it and says so; a
 // refusal is said at its field in the server's words (an address no printer can have, a taken name) until the person
 // changes that field.
-import { FormModal, type FormModalError } from '@erplora/ui/components';
+import { DecimalInput, FormModal, type FormModalError, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonItem, IonLabel, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
@@ -103,12 +103,12 @@ const nameError = (fieldErrors: Readonly<Record<string, string>>): string | unde
   missing.value ? t('printing.modal.required') : fieldErrors.name;
 
 function body() {
-  const typedPort = Number.parseInt(port.value, 10);
   return {
     name: name.value.trim(),
     kind: kind.value,
     address: isSystem.value ? '' : address.value.trim(),
-    port: isNetwork.value ? (Number.isNaN(typedPort) ? null : typedPort) : null,
+    // A whole number, or what is typed («91,5») for the server to refuse at the field.
+    port: isNetwork.value ? (serverWhole(port.value) as number | null) : null,
     paper_width: paper.value,
     usage: usage.value,
     is_active: active.value,
@@ -217,23 +217,16 @@ const canDismiss = useUnsavedFormOnOpen(
             :class="{ 'ion-invalid': !!fieldErrors.address, 'ion-touched': !!fieldErrors.address }"
             @ion-input="address = String($event.detail.value ?? '')"
           />
-          <ion-input
+          <DecimalInput
             v-if="isNetwork"
-            data-testid="printing-printer-port"
+            whole
+            testid="printing-printer-port"
             name="port"
             class="printing-printer__port"
-            type="number"
-            inputmode="numeric"
             :label="$t('printing.modal.port')"
-            label-placement="stacked"
-            fill="outline"
-            mode="md"
-            :min="1"
-            :max="65535"
-            :value="port"
+            :model-value="port"
             :error-text="fieldErrors.port"
-            :class="{ 'ion-invalid': !!fieldErrors.port, 'ion-touched': !!fieldErrors.port }"
-            @ion-input="port = String($event.detail.value ?? '')"
+            @update:model-value="port = $event"
           />
         </div>
         <ion-select

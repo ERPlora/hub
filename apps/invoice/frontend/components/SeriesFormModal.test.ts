@@ -85,6 +85,18 @@ describe('SeriesFormModal: creating', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
+  it('a year or a next number typed with a comma («2026,5», «120,5») is sent as typed, for the server to refuse under it, never as 2026 or 120', async () => {
+    const s = await setup();
+    await ionValue(s.field('code'), 'shop', 'ionInput');
+    await ionValue(s.field('name'), 'Shop', 'ionInput');
+    await ionValue(s.field('year'), '2026,5', 'ionInput');
+    await ionValue(s.field('next-number'), '120,5', 'ionInput');
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { next_number: 'Enter a whole number.' } } });
+    await s.submit();
+    expect(s.sent().at(-1)?.body).toMatchObject({ year: '2026,5', next_number: '120,5' });
+    expect([prop(s.field('year'), 'type'), prop(s.field('next-number'), 'inputmode')]).toEqual(['text', 'numeric']);
+  });
+
   it('the number formats are said with the prefix, the code while there is no prefix, and the year', async () => {
     const s = await setup();
     const option = (index: number) => s.field('format')?.querySelectorAll('ion-select-option')[index]?.textContent?.trim();
