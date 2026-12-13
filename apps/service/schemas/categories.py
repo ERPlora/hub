@@ -8,6 +8,7 @@ from ninja import Field, Schema
 
 from apps.service.schemas.fields import (
     A_CATEGORY,
+    A_PARENT_SAID,
     CategoryRefIn,
     Color,
     Icon,
@@ -52,7 +53,7 @@ class CategoryIn(In):
         None, description="The category it goes inside, by id; none = a root category.", json_schema_extra=A_CATEGORY
     )
     parent: Said | None = Field(
-        None, description="The category it goes inside, by name."
+        None, description="The category it goes inside, by name.", json_schema_extra=A_PARENT_SAID
     )
     icon: Icon = Field(
         "", description="An Iconify icon name (ion:cut-outline), or empty."
@@ -69,7 +70,7 @@ class CategoryPatchIn(CategoryRefIn):
     parent_id: UUID | None = Field(
         None, description="New parent by id; null makes it a root category.", json_schema_extra=A_CATEGORY
     )
-    parent: Said | None = Field(None, description="New parent by name.")
+    parent: Said | None = Field(None, description="New parent by name.", json_schema_extra=A_PARENT_SAID)
     icon: Icon | None = Field(None, description="New icon.")
     color: Color | None = Field(None, description="New colour.")
     sort_order: Order | None = Field(None, description="New order.")
