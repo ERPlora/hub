@@ -10,6 +10,8 @@ from live.ninja import ensure_api_parity
 
 from apps.printing.api import router
 from apps.printing.tests.conftest import HOST, HUB_DB, RECEIPT, A
+from apps.printing.tests.test_sheet import ON_ITS_OWN, photo, wants
+from base.assistant import once
 from base.tests.routes import spa_routes
 from config.api import api
 
@@ -23,6 +25,7 @@ ROUTES = {
     ("POST", "/printing/printers/update", "printing.printer.update"),
     ("POST", "/printing/printers/test", "printing.printer.test"),
     ("POST", "/printing/printers/test_drawer", "printing.printer.test_drawer"),
+    ("POST", "/printing/printers/read_sheet", "printing.printer.read_sheet"),
     ("GET", "/printing/jobs", "printing.job.list"),
     ("GET", "/printing/jobs/summary", "printing.job.summary"),
     ("GET", "/printing/jobs/detail", "printing.job.get"),
@@ -80,7 +83,7 @@ def test_the_api_keeps_parity():
     assert ensure_api_parity(api) == []
 
 
-def test_every_operation_has_a_route_and_is_open_to_api_keys():
+def test_every_operation_has_a_route_and_is_open_to_api_keys_but_the_windows_own():
     from live.operations import registry
 
     ops = {name for name in registry if name.startswith("printing.")}
@@ -110,7 +113,11 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys():
     assert all(not registry[name].expose_api and not registry[name].ai for name in platform)
     ops -= platform
     assert ops == {operation for _m, _p, operation in ROUTES}
-    assert all(registry[name].expose_api for name in ops)
+    # The reading of a WiFi printer's sheet is the set-up window's own: it spends the business's assistant messages and
+    # changes nothing, so no API key opens it (base.api_actions opens a command by what it creates, changes or deletes).
+    window = {"printing.printer.read_sheet"}
+    assert not any(registry[name].expose_api for name in window)
+    assert all(registry[name].expose_api for name in ops - window)
     assert all(registry[name].ai and registry[name].ai["description"] for name in ops)
 
 
@@ -244,3 +251,19 @@ def test_a_manager_retires_a_device_and_it_takes_nothing_more(make_user):
     assert get(manager, "/printing/devices").json()["rows"] == []
     refused = post(manager, "/printing/jobs/claim", {"printers": [till["id"]], "device": DEVICE})
     assert (refused.status_code, refused.json()["error"]["code"]) == (403, "printing.device_not_registered")
+
+
+@HUB_DB
+def test_the_owner_reads_a_printers_sheet_from_its_photo(admin_client, gateway, no_pauses):
+    gateway.reply(once.PATH, json=wants(ON_ITS_OWN))
+    read = post(admin_client, "/printing/printers/read_sheet", {"content_base64": photo()})
+    assert (read.status_code, read.json()) == (
+        200,
+        {"mode": "ap", "ssid": "Printer_8C21", "password": "12345678", "address": "10.10.100.254", "failure": ""},
+    )
+
+
+@HUB_DB
+def test_the_employee_does_not_read_a_printers_sheet(employee_client, gateway):
+    refused = post(employee_client, "/printing/printers/read_sheet", {"content_base64": photo()})
+    assert (refused.status_code, gateway.sent(once.PATH)) == (403, [])

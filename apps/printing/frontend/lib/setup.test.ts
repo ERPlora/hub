@@ -7,7 +7,17 @@
 // its channel, and answers it the same way. A refusal is a bare string key, said to the person in words.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { currentWifi, findPrintersToSetUp, setupBrands, setUpNetworkPrinter, setUpWifiPrinter, takesWifi, type WifiStep } from './setup';
+import {
+  changedDetails,
+  currentWifi,
+  FACTORY_DETAILS,
+  findPrintersToSetUp,
+  setupBrands,
+  setUpNetworkPrinter,
+  setUpWifiPrinter,
+  takesWifi,
+  type WifiStep,
+} from './setup';
 
 const IGGUAL = { id: 'iggual', name: 'Iggual' };
 const FACTORY = { mac: '00:52:2C:AA:32:C5', ip: '192.168.1.100', automatic: false };
@@ -154,6 +164,8 @@ describe('setUpWifiPrinter', () => {
       ['printer_network_unavailable', 'networkUnavailable'],
       ['printer_unreachable', 'unreachable'],
       ['printer_settings_not_saved', 'failed'],
+      ['printer_not_supported', 'notSupported'],
+      ['invalid_payload', 'failed'],
       ['local_network_permission_denied', 'denied'],
       ['not_the_linked_hub', 'unlinked'],
       ['io_error', 'failed'],
@@ -169,5 +181,27 @@ describe('setUpWifiPrinter', () => {
     const invoke = answering(WIFI);
     expect(await setUpWifiPrinter(invoke, request(), [])).toEqual({ kind: 'failed' });
     expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it('passes the printer’s own details the person changed, and none when nothing changed', async () => {
+    const invoke = vi.fn<(command: string, args?: Record<string, unknown>) => Promise<unknown>>(async () => WIFI);
+    await setUpWifiPrinter(invoke, { ...request(), printer: { ssid: 'HF-A11', address: '10.10.100.254' } }, []);
+    await setUpWifiPrinter(invoke, { ...request(), printer: {} }, []);
+    const sent = invoke.mock.calls.map(([, args]) => args ?? {});
+    expect(sent[0].printer).toEqual({ ssid: 'HF-A11', address: '10.10.100.254' });
+    expect(sent[1]).not.toHaveProperty('printer');
+  });
+});
+
+describe('changedDetails', () => {
+  it('starts from the factory values of the printer’s own network', () => {
+    expect(FACTORY_DETAILS).toEqual({ ssid: 'Printer', password: '', address: '10.10.100.254' });
+  });
+
+  it('keeps only what the person changed, so the app still finds the rest by itself', () => {
+    expect(changedDetails(FACTORY_DETAILS)).toEqual({});
+    expect(changedDetails({ ssid: 'HF-A11', password: 'clave 2', address: '10.10.100.254' })).toEqual({ ssid: 'HF-A11', password: 'clave 2' });
+    expect(changedDetails({ ssid: 'Printer', password: '', address: '192.168.4.1' })).toEqual({ address: '192.168.4.1' });
+    expect(changedDetails({ ssid: '', password: '', address: '' })).toEqual({});
   });
 });
