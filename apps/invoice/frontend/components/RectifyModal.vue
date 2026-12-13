@@ -2,7 +2,7 @@
 // «Rectify» an invoice (INVOICE-F08; the old «Devolución» dialog, renamed: no money moves here): «Rectify
 // <number>», the note of what will happen, the «Type of rectifying invoice» (R1 by default, R2–R4 to choose;
 // a ticket is always R5 and says so), «Reason» (required) and «Issue rectifying invoice». Without a reason it
-// says so and sends nothing; with one it runs `invoice.invoice.rectify` (no date: the server dates it today)
+// says so under it and sends nothing; with one it runs `invoice.invoice.rectify` (no date: the server dates it today)
 // and shows the result in the same window with «Close». A rectifying or cancelled invoice only says why. A
 // refusal is read inside the window, in the server's words.
 import { FormModal, type FormModalError, InlineFeedback } from '@erplora/ui/components';
@@ -10,11 +10,12 @@ import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
+import { useRequiredReason } from '../../../../base/frontend/lib/required-reason';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useT } from '../composables/useT';
 import { isSimplified } from '../lib/invoice';
-import { refusal } from '../lib/refusal';
+import { invalidMarks, refusal } from '../lib/refusal';
 import type { InvoiceOut, InvoiceRowOut } from '../operations/invoices';
 import type { RectificationType } from '../operations/rectifying';
 
@@ -27,10 +28,8 @@ const TYPES: readonly RectificationType[] = ['R1', 'R2', 'R3', 'R4'];
 
 const t = useT();
 const command = useCommand('invoice.invoice.rectify');
-const reason = shallowRef('');
+const { reason, judgement, take } = useRequiredReason(() => t('invoice.rectify.reasonRequired'), { open, command });
 const type = shallowRef<RectificationType>('R1');
-/** The window's own refusal (no reason), before anything is sent. */
-const missing = shallowRef(false);
 /** The rectifying invoice issued: the window shows the result until it is closed. */
 const done = shallowRef<InvoiceOut | null>(null);
 
@@ -38,11 +37,8 @@ watch(
   open,
   (now) => {
     if (!now) return;
-    reason.value = '';
     type.value = 'R1';
-    missing.value = false;
     done.value = null;
-    command.error.value = null;
   },
   { immediate: true },
 );
@@ -55,9 +51,7 @@ const blocked = computed(() => {
   if (props.invoice.status === 'cancelled') return t('invoice.rectify.cancelled');
   return '';
 });
-const error = computed<FormModalError | null>(() =>
-  missing.value ? { message: t('invoice.rectify.reasonRequired') } : refusal(command.error.value, t('invoice.rectify.failed')),
-);
+const error = computed<FormModalError | null>(() => judgement.value ?? refusal(command.error.value, t('invoice.rectify.failed')));
 const result = computed(() => {
   const rect = done.value;
   if (!rect) return '';
@@ -70,8 +64,7 @@ const result = computed(() => {
 async function issue(): Promise<void> {
   const invoice = props.invoice;
   if (!invoice || blocked.value || done.value || command.pending.value) return;
-  const text = reason.value.trim();
-  missing.value = !text;
+  const text = take();
   if (!text) return;
   let answer;
   try {
@@ -107,69 +100,74 @@ const canDismiss = useUnsavedFormOnOpen('invoice-rectify', () => ({ reason: reas
     :error="done || blocked ? null : error"
     @submit="issue"
   >
-    <InlineFeedback
-      v-if="done"
-      tone="success"
-      data-testid="invoice-rectify-done"
-    >
-      {{ result }}
-    </InlineFeedback>
-    <InlineFeedback
-      v-else-if="blocked"
-      tone="warning"
-      data-testid="invoice-rectify-blocked"
-    >
-      {{ blocked }}
-    </InlineFeedback>
-    <div
-      v-else
-      class="invoice-rectify__fields"
-    >
-      <p
-        class="invoice-rectify__note"
-        data-testid="invoice-rectify-note"
+    <template #default="{ fieldErrors }">
+      <InlineFeedback
+        v-if="done"
+        tone="success"
+        data-testid="invoice-rectify-done"
       >
-        {{ $t('invoice.rectify.note') }}
-      </p>
-      <p
-        v-if="simplified"
-        class="invoice-rectify__note"
-        data-testid="invoice-rectify-simplified"
+        {{ result }}
+      </InlineFeedback>
+      <InlineFeedback
+        v-else-if="blocked"
+        tone="warning"
+        data-testid="invoice-rectify-blocked"
       >
-        {{ $t('invoice.rectify.simplified') }}
-      </p>
-      <ion-select
+        {{ blocked }}
+      </InlineFeedback>
+      <div
         v-else
-        data-testid="invoice-rectify-type"
-        :label="$t('invoice.rectify.type')"
-        label-placement="stacked"
-        fill="outline"
-        mode="md"
-        interface="popover"
-        :value="type"
-        @ion-change="type = $event.detail.value as RectificationType"
+        class="invoice-rectify__fields"
       >
-        <ion-select-option
-          v-for="code in TYPES"
-          :key="code"
-          :value="code"
+        <p
+          class="invoice-rectify__note"
+          data-testid="invoice-rectify-note"
         >
-          {{ $t(`invoice.rectify.types.${code}`) }}
-        </ion-select-option>
-      </ion-select>
-      <ion-textarea
-        data-testid="invoice-rectify-reason"
-        :label="$t('invoice.rectify.reason')"
-        :placeholder="$t('invoice.rectify.reasonPlaceholder')"
-        label-placement="stacked"
-        fill="outline"
-        mode="md"
-        :maxlength="500"
-        :auto-grow="true"
-        :value="reason"
-        @ion-input="reason = String($event.detail.value ?? '')"
-      />
-    </div>
+          {{ $t('invoice.rectify.note') }}
+        </p>
+        <p
+          v-if="simplified"
+          class="invoice-rectify__note"
+          data-testid="invoice-rectify-simplified"
+        >
+          {{ $t('invoice.rectify.simplified') }}
+        </p>
+        <ion-select
+          v-else
+          data-testid="invoice-rectify-type"
+          :label="$t('invoice.rectify.type')"
+          label-placement="stacked"
+          fill="outline"
+          mode="md"
+          interface="popover"
+          :value="type"
+          @ion-change="type = $event.detail.value as RectificationType"
+        >
+          <ion-select-option
+            v-for="code in TYPES"
+            :key="code"
+            :value="code"
+          >
+            {{ $t(`invoice.rectify.types.${code}`) }}
+          </ion-select-option>
+        </ion-select>
+        <ion-textarea
+          data-testid="invoice-rectify-reason"
+          name="reason"
+          :label="$t('invoice.rectify.reason')"
+          :placeholder="$t('invoice.rectify.reasonPlaceholder')"
+          label-placement="stacked"
+          fill="outline"
+          mode="md"
+          :maxlength="500"
+          :auto-grow="true"
+          :value="reason"
+          :error-text="fieldErrors.reason"
+          :class="invalidMarks(fieldErrors.reason)"
+          @ion-input="reason = String($event.detail.value ?? '')"
+        />
+      </div>
+    </template>
     <template
       v-if="done || blocked"
       #footer

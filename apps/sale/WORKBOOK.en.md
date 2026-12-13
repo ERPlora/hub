@@ -1286,7 +1286,7 @@ print it does, never that it has reprinted it.
 Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, PRINTING-F26, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Void a charged sale
-<!-- from WORKBOOK.md sha256:1007229282e0 -->
+<!-- from WORKBOOK.md sha256:30bfea9045b8 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1307,7 +1307,8 @@ With Invoicing, the corrective invoice of the whole ticket (R5, "RECT" series) i
 (INVOICE-F07); if the ticket had been left pending, it is issued first, in the same void. If Invoicing
 still cannot, the void goes ahead and both documents are left pending, in sight (SALE-F29, "Issue now").
 Inventory puts back the stock (INVENTORY-F23) and Customers takes off the purchase (CUSTOMER-F21).
-If it fails: without a reason, "A reason is required to void a sale"; a sale the person does not see
+If it fails: without a reason, "A reason is required to void a sale" under the reason, which goes as soon as one is
+typed and comes back if "Void" is pressed again without one; a sale the person does not see
 (someone else's, for an employee), "That sale does not exist."; if it was charged as a full
 invoice, "This sale carries a full invoice: issue a credit note instead of voiding it."; with refunds,
 "This sale already has refunds: refund what is left instead of voiding it."; voided from another device
