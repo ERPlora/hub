@@ -1,12 +1,16 @@
-"""Printers (PRINTING-F03, F04): their connection, their name and what each one prints; a printer that leaves
-takes no queued job with it."""
+"""Printers (PRINTING-F03, F04, F27): their connection, their name and what each one prints; a printer that leaves
+takes no queued job with it; and who reads the photo of a WiFi printer's sheet, for which business."""
 
 import pytest
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
+from live.operations import registry
 
 from apps.printing.models import Printer, PrintJob, Settings
-from apps.printing.tests.conftest import HUB_DB, ctx_for, enqueue, printer, run
+from apps.printing.tests.conftest import B, HUB_DB, ctx_for, enqueue, printer, run
 from apps.printing.tests.test_services import events
+from apps.printing.tests.test_sheet import ON_ITS_OWN, READ, read, wants
+from base.assistant import once
+from base.tenancy.context import use_hub
 
 pytestmark = HUB_DB
 
@@ -244,3 +248,19 @@ def test_the_profile_is_changed_and_what_is_not_sent_stays():
     out = run("printing.printer.update", {"printer": "Till", "graphic_command": "column", "code_table": None, "auto_cut": False})
     assert profile(out) == ("text", "column", "cp850", None, False)
     assert profile(run("printing.printer.get", {"printer": "Till"})) == ("text", "column", "cp850", None, False)
+
+
+# ── PRINTING-F27 The photo of a WiFi printer's configuration sheet ───────────────────────────────
+
+
+def test_only_who_sets_printers_up_reads_a_sheet_for_the_business_that_asks(gateway, no_pauses, hub_b):
+    with pytest.raises(PermissionDenied):
+        read(ctx_for("hub_employee"))
+    gateway.reply(once.PATH, json=wants(ON_ITS_OWN))
+    gateway.reply(once.PATH, json=wants(ON_ITS_OWN))
+    assert read(ctx_for("hub_manager"))["ssid"] == "Printer_8C21"
+    with use_hub(hub_b):
+        assert read(ctx_for(scope=B))["ssid"] == "Printer_8C21"
+    assert [seen.body["hub"] for seen in gateway.sent(once.PATH)] == [ctx_for().scope.key, B.key]
+    # It waits on the assistant with no database open, and keeps nothing.
+    assert registry[READ].database is False
