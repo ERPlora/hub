@@ -244,11 +244,12 @@ def update_printer(ctx: OperationContext, data: PrinterUpdateIn) -> dict:
     permission="printing.manage_settings",
     input=PrinterSheetIn,
     output=PrinterSheetOut,
-    expose_api=True,
     ai={
         "description": "Not an assistant tool: «Set up my network printer» reads the photo of a WiFi printer's "
         "configuration sheet with it (PRINTING-F27).",
         "risk": "normal",
+        # Done with the sheet's photo in hand, in the set-up window: never by an automation, which has neither.
+        "in_person": True,
     },
     database=False,
 )

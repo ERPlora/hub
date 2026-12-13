@@ -83,7 +83,7 @@ def test_the_api_keeps_parity():
     assert ensure_api_parity(api) == []
 
 
-def test_every_operation_has_a_route_and_is_open_to_api_keys():
+def test_every_operation_has_a_route_and_is_open_to_api_keys_but_the_windows_own():
     from live.operations import registry
 
     ops = {name for name in registry if name.startswith("printing.")}
@@ -111,7 +111,11 @@ def test_every_operation_has_a_route_and_is_open_to_api_keys():
     assert all(not registry[name].expose_api and not registry[name].ai for name in platform)
     ops -= platform
     assert ops == {operation for _m, _p, operation in ROUTES}
-    assert all(registry[name].expose_api for name in ops)
+    # The reading of a WiFi printer's sheet is the set-up window's own: it spends the business's assistant messages and
+    # changes nothing, so no API key opens it (base.api_actions opens a command by what it creates, changes or deletes).
+    window = {"printing.printer.read_sheet"}
+    assert not any(registry[name].expose_api for name in window)
+    assert all(registry[name].expose_api for name in ops - window)
     assert all(registry[name].ai and registry[name].ai["description"] for name in ops)
 
 
