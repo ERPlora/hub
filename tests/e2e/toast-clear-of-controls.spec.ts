@@ -175,7 +175,7 @@ test('ONLINE_ORDER-F12: right after «Copiar enlace», «Enlace copiado» leaves
 });
 
 for (const app of journeyApps()) {
-  test(`a toast at the bottom edge takes no tap meant for a control on the screens of ${app}, nor in the sheet their «+» opens`, async () => {
+  test(`a toast, at the bottom edge or the top, takes no tap meant for a control on the screens of ${app}, nor in the sheet their «+» opens`, async () => {
     test.setTimeout(1_200_000);
     const screens = screensAmong(await registeredRoutes(page), [app]);
     expect(screens.length, `screens of ${app}`).toBeGreaterThan(0);
