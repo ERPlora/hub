@@ -1106,7 +1106,7 @@ Sale: el artículo marcado o desmarcado; Inventario avisa del cambio (`inventory
 Marcarlo dos veces no cambia nada. Desactivarlo, activarlo o editarlo no le quita la marca. Un
 artículo agotado sigue contando en su categoría, porque el TPV lo sigue enseñando en gris
 (INVENTORY-F27), y no sale en el catálogo de venta.
-Si falla: el motivo sale encima de la tabla o dentro de la ficha («No se pudo cambiar si el producto
+Si falla: el motivo sale en un aviso que flota, sin mover la tabla, o dentro de la ficha («No se pudo cambiar si el producto
 está agotado» o el que dé la app). Quien no puede cambiar productos ve la insignia, pero no las
 acciones. Un artículo que ya no existe da «Este producto no existe en este hub». Por el asistente,
 unas palabras que valen para varios artículos o para ninguno no sacan tarjeta: el asistente dice
@@ -1319,7 +1319,7 @@ que ya existían salen en la página web, como hasta ahora. Recuperar el negocio
 devuelve cada producto con su marca. Una copia de seguridad o una plantilla de «Datos y copias» (BASE-F35) dice qué
 productos están ocultos y, al cargarla (BASE-F31), los que entran siguen ocultos; el producto que el negocio ya tenía
 se queda como estaba, y un archivo que no lo dice trae sus productos visibles.
-Si falla: el motivo sale encima de la tabla o dentro del formulario («No se pudo actualizar el producto» o el que dé
+Si falla: el motivo sale en un aviso que flota, sin mover la tabla, o dentro del formulario («No se pudo actualizar el producto» o el que dé
 la app). Quien no puede cambiar productos ve la línea de la ficha, pero no las acciones ni el formulario.
 Implicados: INVENTORY-F02, INVENTORY-F27, WEBSITE-F05, WEBSITE-F10, BASE-F31, BASE-F35, BASE-F114
 

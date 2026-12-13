@@ -176,10 +176,11 @@ shows when the row is opened. The "⋮" offers "Open" and, when they apply, "Ret
 "Paid" and "Price" only show if some app is subscribed to separately; today none is: every app comes with every plan.
 
 #### The count of apps and the notices
-<!-- from WORKBOOK.md sha256:f36306390a00 -->
+<!-- from WORKBOOK.md sha256:2fcb483fa214 -->
 It counts those in "My apps", also the ones born on, like Taxes, and the ones that came along with another. With no
 limit: "27 apps turned on · Unlimited". A business just signed up: "1 app turned on · 0 of 20 in your plan" (hub#1286).
-Above the table, when it applies, the notice of the plan's limit or the one saying why an app was not changed.
+The notice of the plan's limit and the one saying why an app was not changed float over the screen, without moving the
+table; while the chosen apps fill the plan, the counter offers "Upgrade plan" to the owner in the browser.
 
 ### The screen of an app that does not open
 <!-- from WORKBOOK.md sha256:8097e7649eb4 -->
@@ -1166,7 +1167,7 @@ If it fails: if another running app needs it, nothing changes; if it cannot be t
 Involved: VERIFACTU-F32, BASE-F24, BASE-F25, BASE-F26
 
 ### BASE-F24 Turn an app back on
-<!-- from WORKBOOK.md sha256:6f15b466f3ff -->
+<!-- from WORKBOOK.md sha256:5b782aeae0e1 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1202,7 +1203,7 @@ Steps:
      makes it name none.
 In: what the app needs and what the business has subscribed to.
 Out: the app running in this business, chosen by it.
-If it fails: with the plan's limit of apps reached, the notice "Your plan’s app limit" with "Upgrade plan"; a paid app
+If it fails: with the plan's limit of apps reached, a floating notice says so and the counter offers "Upgrade plan"; a paid app
 not subscribed to cannot be turned on. Moving to a lower plan turns nothing off: with more chosen apps than the new plan
 has, all of them keep running and only no other can be turned on until it is below. From the assistant, a name that fits
 several apps ("reserva": Reservations and Online booking) shows no card and turns none on: the assistant asks which one,

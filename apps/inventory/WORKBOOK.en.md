@@ -1121,7 +1121,7 @@ reloading.
 Involved: BASE-F12
 
 ### INVENTORY-F29 Mark an item as sold out
-<!-- from WORKBOOK.md sha256:e4f8012c70e2 -->
+<!-- from WORKBOOK.md sha256:076db7e8023d -->
 Status: done
 Actor: administrator, manager
 Screen: Products; Product card
@@ -1145,7 +1145,7 @@ Out: the item marked or unmarked; Inventory tells of the change (`inventory.prod
 it twice changes nothing. Turning it off, on or editing it does not take the mark away. A sold-out item
 keeps counting in its category, because the till keeps showing it in grey (INVENTORY-F27), and it does
 not show in the sales catalog.
-If it fails: the reason shows above the table or inside the card ("Could not change whether the product
+If it fails: the reason shows in a floating notice, without moving the table, or inside the card ("Could not change whether the product
 is sold out" or the one the app gives). Whoever cannot change products sees the badge, but not the
 actions. An item that no longer exists gives "This product does not exist in this hub". Through the
 assistant, words that fit several items or none draw no card: the assistant says which ones fit and asks
@@ -1341,7 +1341,7 @@ Involved: INVENTORY-F01, INVENTORY-F02, INVENTORY-F09, INVENTORY-F11, INVENTORY-
 KITCHEN-F32
 
 ### INVENTORY-F36 Show or hide a product on the website
-<!-- from WORKBOOK.md sha256:c0d789f73141 -->
+<!-- from WORKBOOK.md sha256:e571df59deab -->
 Status: done
 Actor: administrator, manager, assistant, API
 Screen: Products, Product card
@@ -1364,7 +1364,7 @@ that already existed show on the website, as before. Recovering the business fro
 each product back with its mark. A backup or a template of "Data and backups" (BASE-F35) says which products are hidden
 and, when it is loaded (BASE-F31), the ones that come in are still hidden; a product the business already had stays as
 it was, and a file that does not say it brings its products visible.
-If it fails: the reason shows above the table or inside the form ("The product could not be updated" or the one the
+If it fails: the reason shows in a floating notice, without moving the table, or inside the form ("The product could not be updated" or the one the
 app gives). Whoever cannot change products sees the card's line, but not the actions nor the form.
 Involved: INVENTORY-F02, INVENTORY-F27, WEBSITE-F05, WEBSITE-F10, BASE-F31, BASE-F35, BASE-F114
 
