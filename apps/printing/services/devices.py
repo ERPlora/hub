@@ -1,9 +1,9 @@
-"""The devices that print (PRINTING-F18): set up from the device itself, seen while they are there, and changed or
-retired from any device."""
+"""The devices that print (PRINTING-F18): set up from the device itself or by printing from it, seen while they are
+there, and changed or retired from any device."""
 
 
 from django.db import IntegrityError
-from django.utils import timezone
+from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import InvalidPayload
@@ -11,8 +11,15 @@ from live.operations import INTERNAL, atomic, operation
 from live.outbox import record_event
 
 from apps.printing import events
-from apps.printing.models import PrintDevice, Printer
-from apps.printing.queries.device_reads import active_devices, device_row, find_device, hub_device_of, this_device_key
+from apps.printing.models import PrintDevice, Printer, PrintJob
+from apps.printing.queries.device_reads import (
+    active_devices,
+    device_row,
+    find_device,
+    hub_device_of,
+    in_the_app,
+    this_device_key,
+)
 from apps.printing.queries.jobs import actor
 from apps.printing.schemas.devices import (
     DeviceOut,
@@ -27,6 +34,7 @@ from apps.printing.services.writes import MANAGE_SETTINGS
 DEVICE_UNKNOWN = _("Set a device up from the device itself: this request does not say which device it is.")
 CHOOSE_PRINTERS = _("Choose the printers this device reaches.")
 NOT_ACTIVE_PRINTERS = _("Choose active printers of this business.")
+DEVICE_NUMBER = _("Device %(number)s")
 
 
 def _reached_printers(ids: list) -> list[Printer]:
@@ -83,6 +91,35 @@ def register_device(ctx: OperationContext, data: DeviceRegisterIn) -> dict:
     device.printers.set(printers)
     record_event(ctx, events.DEVICE_REGISTERED, {"id": str(device.id)})
     return device_row(device, key)
+
+
+def paired_device(ctx: OperationContext, key: str) -> tuple[PrintDevice, bool]:
+    """A device set up by printing from it, named «Device N» until somebody renames it; whether it is new (two of its
+    first papers at once set it up once: the second finds the first one's)."""
+    with translation.override(ctx.language):
+        name = str(DEVICE_NUMBER) % {"number": PrintDevice.objects.count() + 1}
+    try:
+        with atomic():
+            device = PrintDevice.objects.create(key=key, name=name, registered_by=actor(ctx))
+    except IntegrityError:
+        return PrintDevice.objects.select_for_update().get(key=key), False
+    record_event(ctx, events.DEVICE_REGISTERED, {"id": str(device.id)})
+    return device, True
+
+
+def pair_asking_device(ctx: OperationContext, job: PrintJob) -> None:
+    """Whoever sets up the printers asked for ``job`` from the app on a device new here, for a printer no device set up
+    here prints: that device is set up with it, there now, so it prints the paper at once. A browser reaches no printer,
+    and a retired device stays retired."""
+    key = this_device_key(ctx)
+    if key is None or job.printer_id is None or not ctx.has(MANAGE_SETTINGS) or not in_the_app(ctx):
+        return
+    if PrintDevice.objects.filter(key=key).exists() or active_devices().filter(printers=job.printer_id).exists():
+        return
+    device, _new = paired_device(ctx, key)
+    device.printers.add(job.printer_id)
+    device.last_seen_at, device.hub_device = timezone.now(), hub_device_of(ctx)
+    device.save(update_fields=["last_seen_at", "hub_device"])
 
 
 # Not an assistant tool: /ws/print's hello and beats, the device's own.

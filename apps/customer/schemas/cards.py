@@ -207,6 +207,7 @@ class CustomerRow(Schema):
     phone: str | None = PHONE
     tax_id: str = Field(description="Tax id.")
     company_name: str = Field(description="Company.")
+    city: str = Field(description="City.")
     lifecycle_stage: Stage = Field(description=STAGE)
     source: Source = Field(description=SOURCE)
     is_active: bool = Field(description="Whether the customer counts as active.")
@@ -230,7 +231,6 @@ class CustomFieldValueOut(Schema):
 
 class CustomerDetailOut(CustomerRow):
     address: str = Field(description="Street and number.")
-    city: str = Field(description="City.")
     postal_code: str = Field(description="Postal code.")
     country: str = Field(description="Country, ISO 3166 two-letter code.")
     avatar: str = Field(description="The address (URL) of their picture.")

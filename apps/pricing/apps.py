@@ -25,7 +25,7 @@ class PricingConfig(LiveAppConfig):
         "off and what is left: always the lowest price and the best single discount for the customer."
     )
     # A salon prices its VIP members, a restaurant its wholesale and happy customers.
-    verticals = ["hair_salon", "restaurant"]
+    verticals = ["distribution", "hair_salon", "restaurant"]
     # A price and a rule point at Inventory's products and categories and at Customers' groups;
     # Services is read by the name of its operations (it is no requirement: WORKBOOK).
     requires = ["inventory", "customer"]

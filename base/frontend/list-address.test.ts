@@ -8,6 +8,7 @@ import { findingsByApp, hubFrontends } from './__tests__/frontend-sources';
 /** The tables that do not keep their state in the address, by file, and why. */
 const OWN_STATE: Record<string, string> = {
   'apps/modifier/frontend/components/GroupSheet.vue': 'the options of a group, in its dialog',
+  'apps/sales_order/frontend/components/CustomerPicker.vue': 'the first step of a new order, gone once a customer is chosen',
   'apps/service/frontend/components/GrantsSheet.vue': 'the grants of a package, in its sheet',
   'apps/service/frontend/components/MovementsSheet.vue': 'the movements of a package, in its sheet',
   'apps/service/frontend/components/OrphansSheet.vue': 'the sessions left without a package, in their sheet',

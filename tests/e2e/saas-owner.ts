@@ -76,6 +76,14 @@ export async function businessOnSaas(owner: SaasOwner, business: { name: string;
   return made;
 }
 
+/** The person signed in on the business at `origin` with `context` chooses `language` as their own, as «My profile»
+ *  does: the Hub speaks it from the next page on. With a session it follows that or the business's language, never
+ *  the language cookie. */
+export async function chooseOwnLanguage(context: BrowserContext, origin: string, language: 'en' | 'es'): Promise<void> {
+  const chosen = await api(context, origin, 'POST', '/me/preferences', { language });
+  expect(chosen.status, `/me/preferences ${JSON.stringify(chosen.data)}`).toBe(200);
+}
+
 /** A restaurant of its own, as a person starts one on erplora.com: a fresh owner signs up, creates the business named
  *  `name` (with the run's time, so each run has its own) and loads the restaurant template, signed in on it in Spanish.
  *  Its `ok` calls the business's API and expects a 2xx; `stateOf` says an app's state as Apps lists it. */
@@ -92,7 +100,7 @@ export async function restaurantOnSaas(browser: Browser, prefix: string, name: s
     return (await ok<{ apps: { id: string; state: string }[] }>('GET', '/apps')).apps.find((row) => row.id === app)?.state;
   }
   await login(owner.page, origin, '/', owner.credentials);
-  await owner.context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(origin).hostname, path: '/' }]);
+  await chooseOwnLanguage(owner.context, origin, 'es');
   await ok('POST', '/settings/data/blueprints/import', { template: 'restaurant.es' });
   await expect.poll(() => stateOf('table'), { timeout: APP_SET_UP_MS }).toBe('on');
   return { owner, origin, slug: business.slug, ok, stateOf };

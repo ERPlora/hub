@@ -1,27 +1,29 @@
 // The table an order from its QR waits at, end to end in a browser: with «Accept orders automatically» off, the phone
 // at a free table sends its order from the table's page while «Choose table» is open on the till, and the till shows
-// that table Occupied without reloading, with no check opened and nothing sent to the kitchen. On the floor plan the
+// that table Occupied without reloading, with no check opened and nothing sent to the kitchen, and still tappable with
+// the QR mark, to decide the order from the till. On the floor plan the
 // same table is Occupied too, and a tap offers to seat its party, as a free table does. Rejected, the table is free
 // again in the same sheet. A reserved table whose order waits is Occupied as well, and Reserved again once its order
 // is rejected. The run's tables, zone, dish and checks are removed after it.
 // flow: ONLINE_ORDER-F05, SALE-F19, TABLE-F09
 
-import { expect, type Page, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { capture } from './captures';
 import {
   addDishAndOpenTheOrder,
+  atEachSize,
   endPhoneRun,
   newTableCode,
   type PhoneRun,
   runTable,
   sendFromTable,
   startPhoneRun,
+  TILL_SIZES,
 } from './online-order-helpers';
 import { addToTill, stamp, tillReady } from './sale-helpers';
 
@@ -30,12 +32,6 @@ const ZONE = `e2e Terrace ${RUN}`;
 /** The run's table number: unique, so the till's search finds only it. */
 const NUMBER = RUN;
 const CURRENT_CHECK_KEY = 'erplora.sale.pos.currentCheck';
-const SIZES = [
-  { width: 1440, height: 900 },
-  { width: 820, height: 1180 },
-  { width: 375, height: 667 },
-];
-
 let started: PhoneRun;
 let tillCheck: string | null = null;
 
@@ -50,16 +46,6 @@ test.afterAll(async () => {
     await endPhoneRun(started);
   }
 });
-
-/** `page` at each size, once `ready` holds there, kept with the test's results as `<name>-<width>x<height>`. */
-async function atEachSize(page: Page, name: string, ready: () => Promise<void>): Promise<void> {
-  for (const size of SIZES) {
-    await page.setViewportSize(size);
-    await ready();
-    const body = await capture(page, `${name}-${size.width}x${size.height}`);
-    await test.info().attach(`${name}-${size.width}x${size.height}`, { body, contentType: 'image/png' });
-  }
-}
 
 async function statusOf(tableId: string): Promise<string> {
   const table = await api<{ status: string }>(started.owner, A, 'GET', `/table/tables/detail?id=${tableId}`);
@@ -79,7 +65,7 @@ test('ONLINE_ORDER-F05: an order from the table’s QR takes the table on the ti
   const code = await newTableCode(owner, tableId);
 
   // The till with a check on screen and «Choose table» open on the run's free table.
-  await page.setViewportSize(SIZES[0]);
+  await page.setViewportSize(TILL_SIZES[0]);
   await login(page, A, '/sale/pos');
   await tillReady(page);
   await addToTill(page, { id: run.productId, sku: `E2E-TAKEN-${RUN}` });
@@ -98,7 +84,8 @@ test('ONLINE_ORDER-F05: an order from the table’s QR takes the table on the ti
 
   // The till, untouched, shows the table taken: nothing reloaded, no check opened, nothing in the kitchen.
   await expect(tile).toContainText('Occupied');
-  await expect(tile).toBeDisabled();
+  await expect(tile).toBeEnabled();
+  await expect(tile.locator('[data-testid=pos-waiting-mark]')).toBeVisible();
   expect(psql(`select status from online_order_order where table_id = '${tableId}'`)).toBe('pending');
   expect(psql(`select count(*) from table_tablesession where table_id = '${tableId}'`)).toBe('0');
   await atEachSize(page, 'online-order-table-taken-till', async () => {
@@ -124,6 +111,7 @@ test('ONLINE_ORDER-F05: an order from the table’s QR takes the table on the ti
   await reject(tableId);
   await expect(tile).toContainText('Available');
   await expect(tile).toBeEnabled();
+  await expect(tile.locator('[data-testid=pos-waiting-mark]')).toHaveCount(0);
 });
 
 test('ONLINE_ORDER-F05: a reserved table whose order waits is Occupied, and Reserved again once the order is rejected', async () => {

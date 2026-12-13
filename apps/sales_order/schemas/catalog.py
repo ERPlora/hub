@@ -1,0 +1,77 @@
+"""Schemas of what a customer can order: the catalog and the products they usually order, each priced for them."""
+
+import datetime as dt
+from decimal import Decimal
+from typing import Annotated
+from uuid import UUID
+
+from ninja import Field, Schema
+from pydantic import StringConstraints
+
+from apps.sales_order.schemas.orders import CUSTOMER_ID, PageIn
+
+Search = Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)]
+
+
+class UsualIn(Schema):
+    customer_id: UUID = Field(description=CUSTOMER_ID)
+
+
+class CatalogIn(PageIn):
+    customer_id: UUID = Field(description=CUSTOMER_ID)
+    search: Search | None = Field(None, description="Part of the product's name or SKU.")
+    category_id: UUID | None = Field(None, description="Only the products of this category of Inventory.")
+
+
+class ProductRow(Schema):
+    product_id: UUID
+    name: str
+    sku: str
+    category_ids: list[UUID]
+    unit: str = Field(description="The product's unit of measure.")
+    weighed: bool = Field(description="Sold by weight: ordered in boxes, priced and invoiced by the kilo.")
+    box_weight: Decimal | None = Field(description="Of one sold by weight, the kilos of a box, more or less.")
+    price: int = Field(
+        description="What this customer pays, without VAT, per box (per kilo if sold by weight), in cents.",
+        json_schema_extra={"money": True},
+    )
+    tax_rate: Decimal = Field(description="Its VAT, %.")
+    tax_category_key: str
+    tracks_stock: bool
+    stock: Decimal = Field(description="What is left: boxes, or kilos of one sold by weight.")
+    low_stock: bool = Field(description="It tracks its stock and is at its minimum or below, with some left.")
+    out_of_stock: bool = Field(description="It tracks its stock and none is left: it can be ordered all the same.")
+    last_boxes: int | None = Field(description="The boxes of it this customer ordered last time; none if never.")
+    image_url: str
+
+
+class LastOrderLine(Schema):
+    product_id: UUID
+    boxes: int
+
+
+class LastOrder(Schema):
+    id: UUID
+    number: str
+    created_at: dt.datetime
+    lines: list[LastOrderLine]
+
+
+class UsualOut(Schema):
+    price_list: str | None = Field(description="The name of the price list that prices this customer, if any.")
+    last_order: LastOrder | None = Field(description="Their last order that is not cancelled.")
+    rows: list[ProductRow] = Field(description="What they have ordered, the most ordered first, up to a hundred.")
+
+
+class CategoryRow(Schema):
+    id: UUID
+    name: str
+
+
+class CatalogOut(Schema):
+    price_list: str | None = Field(description="The name of the price list that prices this customer, if any.")
+    rows: list[ProductRow]
+    total: int
+    limit: int
+    offset: int
+    categories: list[CategoryRow] = Field(description="The categories of Inventory, in their order.")

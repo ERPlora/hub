@@ -31,7 +31,7 @@ class CustomerConfig(LiveAppConfig):
         "merged in one step, and a customer's personal data is erased on request while the sales "
         "keep their tax copy."
     )
-    verticals = ["hair_salon", "invoicing", "restaurant"]
+    verticals = ["distribution", "hair_salon", "invoicing", "restaurant"]
     # The CSV of the customers is the one their import reads back (base.list.export).
     list_exports = {"customer.customer.list": {"csv": "customer.customer.export"}}
     default_auto_field = "django.db.models.BigAutoField"

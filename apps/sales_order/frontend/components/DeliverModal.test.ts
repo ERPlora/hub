@@ -1,0 +1,86 @@
+import { ChoiceButton, DecimalInput, FormModal } from '@erplora/ui/components';
+import { describe, expect, it } from 'vitest';
+
+import { useOrderDraft } from '../composables/useOrderDraft';
+import { flush, LOIN, mountSalesOrder, productRow } from '../__tests__/mount-sales-order';
+import DeliverModal from './DeliverModal.vue';
+
+async function setup(weighed = true, props: Record<string, unknown> = {}) {
+  const draft = useOrderDraft('2026-12-10');
+  draft.setBoxes(productRow(), 10);
+  if (weighed) draft.setBoxes(LOIN, 2);
+  const m = await mountSalesOrder(DeliverModal, {
+    props: { open: true, draft, customerName: 'Restaurante La Huerta', number: 'P-2026-0142', today: '2026-12-10', ...props },
+    locale: 'es',
+  });
+  await m.live();
+  await flush();
+  const modal = () => m.wrapper.findComponent(FormModal);
+  const submit = async () => {
+    modal().vm.$emit('submit');
+    await flush();
+  };
+  const choose = async (label: string) => {
+    const button = m.wrapper.findAllComponents(ChoiceButton).find((each) => each.text() === label);
+    await button!.trigger('click');
+    await flush();
+  };
+  return { ...m, draft, modal, submit, choose };
+}
+
+describe('DeliverModal (SALES_ORDER-F06, F07)', () => {
+  it('weighs first the lines sold by weight, and waits until every one has its kilos', async () => {
+    const s = await setup();
+    expect([s.modal().props('title'), s.modal().props('submitLabel')]).toEqual(['Pesar', 'Continuar']);
+    const kilos = s.wrapper.findComponent(DecimalInput);
+    expect([kilos.props('label'), kilos.props('helperText')]).toEqual(['Kilos reales', 'Aprox. 10 kg']);
+    expect(s.find('sales-order-weigh-rest').findAll('span, strong').map((part) => part.text().replace(/\s+/g, ' '))).toEqual(['Resto del pedido · 1 línea', '159,60 €']);
+
+    await s.submit();
+    expect(s.find('sales-order-weigh-missing').text()).toContain('Falta pesar 1 línea');
+    expect(kilos.props('errorText')).toBe('Escribe los kilos');
+    expect(s.modal().props('title')).toBe('Pesar');
+
+    kilos.vm.$emit('update:modelValue', '10,35');
+    await flush();
+    expect(s.draft.weightsIn()).toEqual([{ product_id: 'p17', kilos: '10.35' }]);
+    await s.submit();
+    expect([s.modal().props('title'), s.modal().props('submitLabel')]).toEqual(['Entregar y facturar', 'Emitir factura']);
+  });
+
+  it('asks how it is paid: on credit at 30 days by default, with the day it falls due', async () => {
+    const s = await setup(false);
+    expect(s.modal().props('title')).toBe('Entregar y facturar');
+    expect(s.find('sales-order-deliver-due').text()).toBe('Vence el 9 de enero');
+    await s.choose('60 días');
+    expect(s.find('sales-order-deliver-due').text()).toBe('Vence el 8 de febrero');
+    await s.submit();
+    expect(s.wrapper.emitted('confirm')).toEqual([[{ payment: 'credit', days: 60 }]]);
+  });
+
+  it('paid on the spot, in cash or by transfer, it falls due on no day', async () => {
+    const s = await setup(false);
+    await s.choose('Efectivo');
+    expect(s.find('sales-order-deliver-due').exists()).toBe(false);
+    await s.submit();
+    await s.choose('Transferencia');
+    await s.submit();
+    expect(s.wrapper.emitted('confirm')).toEqual([[{ payment: 'cash', days: 30 }], [{ payment: 'transfer', days: 30 }]]);
+  });
+
+  it('goes back to weighing from the payment', async () => {
+    const s = await setup();
+    s.wrapper.findComponent(DecimalInput).vm.$emit('update:modelValue', '10,35');
+    await flush();
+    await s.submit();
+    await s.find('sales-order-back-to-weigh').trigger('click');
+    await flush();
+    expect(s.modal().props('title')).toBe('Pesar');
+    expect(s.wrapper.findComponent(DecimalInput).props('modelValue')).toBe('10,35');
+  });
+
+  it('says what the server refused', async () => {
+    const s = await setup(false, { error: { code: 'conflict', message: 'A full invoice needs the customer’s tax ID.', status: 409 } });
+    expect(s.modal().props('error')).toEqual({ code: 'conflict', message: 'A full invoice needs the customer’s tax ID.', status: 409 });
+  });
+});
