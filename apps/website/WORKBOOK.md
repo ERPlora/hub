@@ -537,8 +537,9 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   producto la sirve `/p/media/` a cualquiera (`public_media` de Inventario).
 - **Chat**, solo si está activo en el negocio: la página pública le pregunta por el nombre de su consulta
   `chat.public.page` (CHAT-F05), con un contexto que solo puede leerla (`chat.public`), si quiere su botón
-  (`website_button`: abierto y con el interruptor encendido), y guarda la respuesta un minuto (`chat_button`), así que
-  una visita servida de la página guardada no abre transacción. Con el Chat apagado, sin él o si no contesta, no hay
+  (`website_button`: el chat abierto a los clientes en sus ajustes, `is_open`, y el interruptor del botón encendido),
+  y guarda la respuesta un minuto (`chat_button`), así que una visita servida de la página guardada no abre
+  transacción. Con el Chat apagado, sin él o si no contesta, no hay
   botón, nunca un error. El botón lleva a `/p/<slug>/chat` en la dirección del negocio y, por su dominio propio, a la
   misma página en su dirección de erplora.com.
 - De la plataforma: el registro del hub (su id, para el almacén de ficheros; `base.operations.hub_id`), el almacén

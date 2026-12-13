@@ -347,7 +347,7 @@ with Microsoft again, answering and writing from it say why nothing goes out.
 Involved: EMAIL_INBOX-F05, EMAIL_INBOX-F23
 
 ### EMAIL_INBOX-F04 Disconnect an account
-<!-- from WORKBOOK.md sha256:f96170c421f3 -->
+<!-- from WORKBOOK.md sha256:fe8173d9a27c -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -361,7 +361,7 @@ In: the account and the confirmation.
 Out: the account, its password, its access list and the copy of its conversations, notes and pending sendings, erased
 from the Hub; the mailbox is not touched. Notice `email_inbox.account.disconnected`.
 If it fails: "The account could not be disconnected" with the reason, and the account stays connected.
-Involved: CHAT-F11, CHAT-F13
+Involved: no other app
 
 ### EMAIL_INBOX-F05 Receive email in the inbox
 <!-- from WORKBOOK.md sha256:54753c48e159 -->
@@ -471,7 +471,7 @@ access to says "You have no access to this email account.".
 Involved: Customers (the record's name), BASE-F119
 
 ### EMAIL_INBOX-F10 Open an attachment
-<!-- from WORKBOOK.md sha256:55e9812bdfe1 -->
+<!-- from WORKBOOK.md sha256:4433a97c607d -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -484,7 +484,7 @@ In: the chosen email and attachment.
 Out: nothing changes, neither in the Hub nor in the mailbox.
 If it fails: if the email is no longer in the mailbox, "This email is no longer in the mailbox."; if the server does
 not answer, "The attachment could not be fetched from the mailbox. Try again in a few minutes.".
-Involved: CHAT-F07
+Involved: no other app
 
 ### EMAIL_INBOX-F11 Search, filter and sort the conversations
 <!-- from WORKBOOK.md sha256:16cae68ebf3b -->
@@ -715,7 +715,7 @@ If it fails: the notice is retried; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### EMAIL_INBOX-F23 Connect a Microsoft mailbox
-<!-- from WORKBOOK.md sha256:7cffb3db3abd -->
+<!-- from WORKBOOK.md sha256:11e7d4d4ec24 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -749,9 +749,7 @@ Steps:
 In: the address and the sign-in on Microsoft's page; the password is typed there, never in the Hub.
 Out: the account, with the Microsoft permission stored encrypted like the passwords: nothing returns it, not the
 screen, the API, a log or the assistant; whoever connected it, on its access list; the first reading of the last 30
-days; notice `email_inbox.account.connected`. With a Microsoft account, what a customer writes through the business's
-chat stays only in the Hub, with no copy in the mailbox's inbox (Microsoft does not let a received email be created
-there): it is answered from the inbox (CHAT-F08), not from the usual email program (CHAT-F09).
+days; notice `email_inbox.account.connected`.
 If it fails: if the person cancels or does not give permission on Microsoft's page, the window goes back to the address
 without connecting anything: "ERPlora was not given permission at Microsoft.". If their organisation asks for an
 administrator's approval, the explanation and the approval link of step 3, and nothing is connected until it is
@@ -802,7 +800,7 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.account.senders` | The accounts a person can send from: what the business's email reads to offer "Send from"; it is no tool of the assistant and has no route in the API | F20 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:dfcf3556dcfc -->
+<!-- from WORKBOOK.md sha256:745afe5fb05d -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -823,13 +821,16 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.conversation.move` | To "Important" or to "Other", once or always for its sender | F07 |
 | `email_inbox.conversation.link_customer` | Links to a record, creates the record or unlinks | F18 |
 | `email_inbox.note.add` / `email_inbox.note.delete` | Internal notes | F17 |
-| `email_inbox.account.set_chat` | Marks the account the business's chat uses, which then goes first (or unmarks it); it is no tool of the assistant and has no route in the API | F01 |
 
 From the system (no public route):
 
 | Operation | Who calls it | Flows |
 |---|---|---|
 | `email_inbox.account.sync` | the worker's task that reads the accounts | F05, F06, F14 |
+| `email_inbox.account.next_sync`, `email_inbox.account.record_sync` | the task that reads the accounts: when it is due and how it went | F03, F05 |
+| `email_inbox.message.store`, `email_inbox.message.remove_gone` | the reading: stores each batch and takes out what is no longer in the mailbox | F05, F06, F08, F14 |
+| `email_inbox.attachment.locate` | opening an attachment: where it is in the mailbox, or what the Hub keeps while the mailbox does not have it | F10 |
+| `email_inbox.delivery.next_resume` | the scheduler: when there is some sending to retry | F12, F13, F20 |
 | `email_inbox.message.claim_delivery`, `email_inbox.message.record_delivery` | the sendings | F12, F13, F20 |
 | `email_inbox.delivery.resume` | the worker's task that retries the sendings | F12, F13, F20 |
 | `email_inbox.conversation.claim_for_customer`, `email_inbox.conversation.release_customer` | the reactions to Customers | F08 |

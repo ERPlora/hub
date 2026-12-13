@@ -536,7 +536,7 @@ header or the gallery. If the draft does not change, it says «No changes».
 | Image uploaded | Uploading an image | `id` | `website.image.uploaded` |
 
 ### What it reacts to and what it needs from other apps
-<!-- from WORKBOOK.md sha256:a8fd146d731a -->
+<!-- from WORKBOOK.md sha256:b60f027165d1 -->
 - It reacts to no notice of other apps and requires none (`requires = []`).
 - **Inventory** and **Services**, only if they are on in the business: the catalog reads them by the name of their
   queries (`inventory.product.list_for_sale` with `show_on_website=true`, `inventory.category.list`,
@@ -549,9 +549,9 @@ header or the gallery. If the draft does not change, it says «No changes».
   language). A copy published before the photos is painted without them until the next live read. A product's own photo
   is served to anyone by `/p/media/` (Inventory's `public_media`).
 - **Chat**, only if it is on in the business: the public page asks it by the name of its query `chat.public.page`
-  (CHAT-F05), with a context that can only read it (`chat.public`), whether it wants its button (`website_button`: open
-  and with the switch on), and keeps the answer a minute (`chat_button`), so a visit served from the kept page opens no
-  transaction. With the Chat off, without it or if it does not answer, there is no button, never an error. The button
+  (CHAT-F05), with a context that can only read it (`chat.public`), whether it wants its button (`website_button`: the
+  chat open to customers in its settings, `is_open`, and the button's switch on), and keeps the answer a minute
+  (`chat_button`), so a visit served from the kept page opens no transaction. With the Chat off, without it or if it does not answer, there is no button, never an error. The button
   leads to `/p/<slug>/chat` on the business's address and, on its own domain, to the same page on its address on
   erplora.com.
 - From the platform: the hub's registry (its id, for the file store; `base.operations.hub_id`), the store
