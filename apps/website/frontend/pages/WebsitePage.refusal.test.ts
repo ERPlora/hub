@@ -1,5 +1,6 @@
 // A refused save of the editor: each reason sits under its field and goes as soon as that field is corrected, the notice
 // above with it; what was typed stays.
+import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import { ionValue, mountWebsite, settle } from '../__tests__/mount-website';
@@ -30,5 +31,16 @@ describe('WebsitePage: a refused save', () => {
     await ionValue(s.field('location-map_url'), 'https://maps.example/x', 'ionInput');
     expect([s.field('location-map_url').errorText || '', s.field('hero-tagline').errorText]).toEqual(['', TAGLINE]);
     expect(s.wrapper.find('[data-testid="website-save-error"]').exists()).toBe(false);
+  });
+
+  it('holds its screen only with a change the server refused: one not sent yet saves itself, also on leaving', async () => {
+    const s = await setup();
+    const holds = () => unsavedOn(s.wrapper.findComponent(AppPage).element);
+    expect(holds()).toBe(false);
+    await ionValue(s.field('location-map_url'), 'http://x', 'ionInput');
+    expect(holds()).toBe(false);
+    await s.wrapper.get('[data-testid="website-save"]').trigger('click');
+    await settle();
+    expect(holds()).toBe(true);
   });
 });

@@ -63,6 +63,11 @@ function take(expense: ExpenseDetail): void {
   synced.value = JSON.stringify(draft.value);
 }
 
+/** What the form holds has nothing left to save: it was just saved, or its expense discarded. */
+function settle(): void {
+  synced.value = JSON.stringify(draft.value);
+}
+
 function editCurrent(): void {
   if (current.value) take(current.value);
   update.error.value = null;
@@ -139,6 +144,7 @@ async function confirmCurrent(): Promise<void> {
   if (!draft.value || readonly.value || pending.value) return;
   try {
     await update.run(inputOf(draft.value, money.value));
+    settle();
     finishConfirmation(await confirmCommand.run({ id: props.id }));
   } catch (error) {
     if ((error as { code?: string })?.code !== 'expense.possible_duplicate') return showFailure(error);
@@ -163,6 +169,7 @@ async function discardCurrent(): Promise<void> {
   if (!yes) return;
   try {
     await discardCommand.run({ id: props.id });
+    settle();
     toastSuccess(t('expense.review.discarded'));
     await router.replace('/expense/expenses');
   } catch (error) {

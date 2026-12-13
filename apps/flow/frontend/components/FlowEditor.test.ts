@@ -20,9 +20,10 @@ import TestPanel from './TestPanel.vue';
 import TriggerCard from './TriggerCard.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn(), toastSuccess: vi.fn(async () => undefined), useUnsavedScreen: vi.fn() }));
-vi.mock('@erplora/ui/components', async (importOriginal) =>
-  (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(importOriginal, mocks.confirm),
-);
+vi.mock('@erplora/ui/components', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@erplora/ui/components')>()),
+  useConfirm: () => ({ confirm: mocks.confirm }),
+}));
 vi.mock('@erplora/ui/shell', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@erplora/ui/shell')>()),
   toastSuccess: mocks.toastSuccess,
