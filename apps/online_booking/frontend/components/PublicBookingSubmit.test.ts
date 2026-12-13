@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { resetRecaptcha } from '@erplora/ui/sdk';
+import { describe, expect, it, vi } from 'vitest';
 
 import { click, mountOnlineBooking } from '../__tests__/mount-online-booking';
 import PublicBookingSubmit from './PublicBookingSubmit.vue';
 
-async function setup(locale: 'en' | 'es' = 'en', businessName = 'Salón Lucía') {
+async function setup(locale: 'en' | 'es' = 'en', businessName = 'Salón Lucía', recaptchaSiteKey = '') {
   return mountOnlineBooking(PublicBookingSubmit, {
     props: {
       businessName,
@@ -11,6 +12,7 @@ async function setup(locale: 'en' | 'es' = 'en', businessName = 'Salón Lucía')
       ready: true,
       pending: false,
       website: '',
+      recaptchaSiteKey,
     },
     locale,
   });
@@ -24,6 +26,29 @@ describe('PublicBookingSubmit', () => {
     expect(s.inDoc('ob-preview-privacy')?.querySelector('a')?.getAttribute('href')).toBe('https://erplora.com/legal/privacy/');
     await click(s.inDoc('ob-preview-book'));
     expect(s.wrapper.emitted('submit')).toEqual([[]]);
+  });
+
+  it('loads Google’s script while reCAPTCHA checks the booking and says nothing of it; off, it loads nothing', async () => {
+    // Google's script, already on the page: its `ready` says the form asked for it.
+    const ready = vi.fn((done: () => void) => done());
+    vi.stubGlobal('grecaptcha', { enterprise: { ready, execute: async () => 'tok' } });
+    await setup();
+    expect(ready).not.toHaveBeenCalled();
+    const on = await setup('es', 'Salón Lucía', 'site-key');
+    expect(ready).toHaveBeenCalledOnce();
+    expect(on.wrapper.text()).not.toContain('reCAPTCHA');
+    vi.unstubAllGlobals();
+    resetRecaptcha();
+  });
+
+  it('leaves room under the button for Google’s badge only while reCAPTCHA is on', async () => {
+    vi.stubGlobal('grecaptcha', { enterprise: { ready: (done: () => void) => done(), execute: async () => 'tok' } });
+    const on = await setup('en', 'Salón Lucía', 'site-key');
+    const off = await setup();
+    expect(on.wrapper.get('.ob-public-submit').classes()).toContain('ob-public-submit--protected');
+    expect(off.wrapper.get('.ob-public-submit').classes()).not.toContain('ob-public-submit--protected');
+    vi.unstubAllGlobals();
+    resetRecaptcha();
   });
 
   it('keeps the trap off screen and away from keyboard and assistive technology', async () => {

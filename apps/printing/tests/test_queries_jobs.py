@@ -4,12 +4,13 @@ import datetime as dt
 
 import pytest
 from django.utils import timezone
+from live.context import OperationContext
 from live.errors import NotFound, PermissionDenied
 
 from apps.printing.models import PrintJob
 from apps.printing.queries.jobs import get_job
 from apps.printing.schemas.jobs import JobRefIn
-from apps.printing.tests.conftest import HUB_DB, age, ctx_for, enqueue, printer, run
+from apps.printing.tests.conftest import HUB_DB, A, age, ctx_for, enqueue, printer, run
 
 pytestmark = HUB_DB
 
@@ -100,3 +101,35 @@ def test_the_queue_titles_a_job_by_its_document_also_with_no_number():
     enqueue(source_ref="T-1")
     PrintJob.objects.create(job_key="drawer-1", kind=PrintJob.Kind.DRAWER, usage="receipt", printer_id=till.id)
     assert sorted(row.label for row in run("printing.job.list").rows) == ["Open the drawer", "Receipt T-1"]
+
+
+@pytest.mark.parametrize(("language", "title"), [("es", "Recibo T-7"), ("en", "Receipt T-7")])
+def test_a_job_said_by_its_number_is_found_as_a_retry_or_a_cancel_takes_it(language, title):
+    """«printing.job.check», what the assistant reads before the card of a retry or a cancel: by its id, that job; by
+    its number, whatever its case, the newest of the jobs with it, titled as the queue titles it in the reader's
+    language."""
+    printer("Till")
+    older = enqueue(source_ref="T-7").job
+    age(older.id, 5)
+    newest = enqueue(source_ref="T-7").job
+    found = run("printing.job.check", {"reference": "t-7"}, ctx_for(language=language))
+    assert (found.id, found.label) == (newest.id, title)
+    assert run("printing.job.check", {"job_id": str(older.id)}).id == older.id
+
+
+def test_a_number_no_job_has_is_refused_as_a_retry_refuses_it():
+    printer("Till")
+    enqueue(source_ref="T-7")
+    with pytest.raises(NotFound) as missing:
+        run("printing.job.check", {"reference": "T-404"})
+    assert missing.value.code == "printing.job_not_found"
+
+
+def test_a_job_is_checked_with_the_permission_to_retry_and_cancel_it_and_no_other():
+    """A role that may retry and cancel jobs without seeing the printers' settings is not refused the check."""
+    printer("Till")
+    queued = enqueue(source_ref="T-7").job
+    with pytest.raises(PermissionDenied):
+        run("printing.job.check", {"reference": "T-7"}, ctx_for("hub_manager"))
+    jobs_only = OperationContext(scope=A, actor="supervisor", permissions=frozenset({"printing.manage_jobs"}))
+    assert run("printing.job.check", {"reference": "T-7"}, jobs_only).id == queued.id

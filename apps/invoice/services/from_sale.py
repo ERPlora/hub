@@ -137,6 +137,7 @@ def _net_price(
     input=FromSaleIn,
     output=IssueOut,
     ai={
+        "check": "invoice.invoice.sale",
         "asks": {
             "en": (
                 "issue the ticket of sale 20261103-0012 now",

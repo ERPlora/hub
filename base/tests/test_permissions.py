@@ -14,14 +14,23 @@ from types import SimpleNamespace
 
 import pytest
 from django.apps import apps
-from live.context import Scope
+from live.context import OperationContext, Scope
+from live.errors import PermissionDenied
 from live.meta import all_live_app_configs
 
 from base import permissions as permissions_module
 
 from base.models import HubUser, Membership
 from base.models.roles import BusinessRole
-from base.permissions import OWN_BUSINESS, OWNER_ONLY, access_for, grantable, permissions_of_role, reload_user
+from base.permissions import (
+    OWN_BUSINESS,
+    OWNER_ONLY,
+    access_for,
+    grantable,
+    permissions_of_role,
+    reload_user,
+    require_any,
+)
 from base.roles import APPROVAL, OFF, ON
 from base.tenancy.context import use_hub
 from base.tenancy.tests.business import in_business_a
@@ -238,3 +247,25 @@ def test_a_role_of_the_business_may_hold_every_permission_but_what_is_the_owners
         {permission for config in configs for permission in config.permissions} - OWNER_ONLY
     )
     assert set(held["demo"]) == {"demo.view", "demo.manage"}
+
+
+# ── Any of several writes ─────────────────────────────────────────────────────────────────────────────────────────────
+
+#: What three writes ask for, that one read checks before their card (the open shift a count, a cash in or out or a
+#: close goes to).
+WRITES = ("demo.count", "demo.record", "demo.close")
+
+
+def person_with(*held: str) -> OperationContext:
+    return OperationContext(scope=A, actor="tester", permissions=frozenset(held))
+
+
+@pytest.mark.parametrize("permission", WRITES)
+def test_any_one_of_the_writes_permissions_lets_the_read_that_checks_them_run(permission):
+    require_any(person_with(permission), WRITES)
+
+
+def test_whoever_holds_none_of_them_is_refused_naming_the_first():
+    with pytest.raises(PermissionDenied) as refused:
+        require_any(person_with("demo.view", "demo.manage"), WRITES)
+    assert refused.value.permission == "demo.count"

@@ -27,11 +27,9 @@ NOT_A_FIELD = {
     "base/files/create.py#base.file_exists": "an upload keeps its own name, numbered by the Hub when it is taken",
     "base/services/hub_registry.py#base.hub_copy_all_taken": "the control rows went once to another business",
 }
-#: Taken values that are a field and still name none, by ``<file>#<code>``: the list only goes down. Expenses is changed
-#: by others at the same time, so its supplier's tax ID waits for the next change there.
-STILL_UNNAMED = {
-    "apps/expense/services/suppliers.py#expense.supplier_exists",
-}
+#: Taken values that are a field and still name none, by ``<file>#<code>``: the list only goes down, and nothing is
+#: left, so a taken value without its field fails.
+STILL_UNNAMED: set[str] = set()
 
 
 def _is_conflict(call: ast.Call) -> bool:

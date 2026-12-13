@@ -18,6 +18,7 @@ from apps.email_inbox import credentials, events, mailserver
 from apps.email_inbox.models import Account, AccountAccess, Conversation
 from apps.email_inbox.tests.conftest import (
     HUB_DB,
+    PUBLIC,
     as_person,
     ctx_for,
     events as recorded,
@@ -175,7 +176,7 @@ def test_without_the_server_it_is_found_as_thunderbird_finds_it(fake_mail, mailb
 
 
 @respx.mock
-def test_nothing_found_asks_for_the_server(fake_mail, owner):
+def test_nothing_found_asks_for_the_server(fake_mail, owner, public_names):
     respx.get(url__startswith="https://").mock(side_effect=httpx.ConnectError("no such host"))
     with pytest.raises(OperationError) as missing:
         run("email_inbox.account.connect", {"address": ADDRESS, "password": PASSWORD}, as_person(owner, "hub_owner"))
@@ -252,21 +253,34 @@ def test_only_who_configures_connects(fake_mail, mailbox, make_user):
 # Finding the servers before connecting
 
 
+def config(imap_host: str, smtp_host: str, imap_port: int = 993, smtp_port: int = 465, login: str = "") -> str:
+    """A configuration in Thunderbird's format: both servers over SSL/TLS, the address as their user, and ``login``
+    the only way they take (none said: the password)."""
+    auth = f"<authentication>{login}</authentication>" if login else ""
+    return (
+        '<clientConfig version="1.1"><emailProvider id="provider.example">'
+        f'<incomingServer type="imap"><hostname>{imap_host}</hostname><port>{imap_port}</port>'
+        f"<socketType>SSL</socketType><username>%EMAILADDRESS%</username>{auth}</incomingServer>"
+        f'<outgoingServer type="smtp"><hostname>{smtp_host}</hostname><port>{smtp_port}</port>'
+        f"<socketType>SSL</socketType><username>%EMAILADDRESS%</username>{auth}</outgoingServer>"
+        "</emailProvider></clientConfig>"
+    )
+
+
+#: What Mozilla's database gives for Microsoft's providers (``outlook.com``, ``mx.microsoft``): its servers, OAuth only.
+MICROSOFT_CONFIG = config("outlook.office365.com", "smtp.office365.com", login="OAuth2")
+
+
+def nowhere_else() -> None:
+    """Every other place asked answers 404 (after the routes a test sets, which respx matches first)."""
+    respx.get(url__startswith=f"https://{PUBLIC}/").respond(404)
+
+
 @respx.mock
 def test_discover_finds_the_servers_and_keeps_nothing(owner, public_names):
     requested("https://autoconfig.gmail.com/").respond(404)
     requested("https://gmail.com/").respond(404)
-    requested("https://autoconfig.thunderbird.net/v1.1/gmail.com").respond(
-        200,
-        text=(
-            '<clientConfig version="1.1"><emailProvider id="gmail.com">'
-            '<incomingServer type="imap"><hostname>imap.gmail.com</hostname><port>993</port>'
-            "<socketType>SSL</socketType><username>%EMAILADDRESS%</username></incomingServer>"
-            '<outgoingServer type="smtp"><hostname>smtp.gmail.com</hostname><port>465</port>'
-            "<socketType>SSL</socketType><username>%EMAILADDRESS%</username></outgoingServer>"
-            "</emailProvider></clientConfig>"
-        ),
-    )
+    requested("https://autoconfig.thunderbird.net/v1.1/gmail.com").respond(200, text=config("imap.gmail.com", "smtp.gmail.com"))
     out = run("email_inbox.account.discover", {"address": "salon@gmail.com"}, as_person(owner, "hub_owner"))
     assert (out.found, out.is_gmail, out.imap_host, out.smtp_port, out.smtp_username) == (
         True, True, "imap.gmail.com", 465, "salon@gmail.com"
@@ -275,7 +289,7 @@ def test_discover_finds_the_servers_and_keeps_nothing(owner, public_names):
 
 
 @respx.mock
-def test_discover_without_a_configuration_asks_for_the_server(owner):
+def test_discover_without_a_configuration_asks_for_the_server(owner, public_names):
     respx.get(url__startswith="https://").respond(404)
     out = run("email_inbox.account.discover", {"address": ADDRESS}, as_person(owner, "hub_owner"))
     assert (out.found, out.is_gmail, out.imap_host) == (False, False, None)
@@ -306,6 +320,84 @@ def test_discover_refuses_microsoft_by_the_servers_found(owner, public_names):
     with pytest.raises(OperationError) as refused:
         run("email_inbox.account.discover", {"address": ADDRESS}, as_person(owner, "hub_owner"))
     assert refused.value.code == "email_inbox.microsoft_unsupported"
+
+
+@respx.mock
+def test_discover_finds_a_domain_of_its_own_by_the_provider_of_its_mx(owner, public_names, mail_dns):
+    requested("https://autoconfig.thunderbird.net/v1.1/ovh.net").respond(200, text=config("ssl0.ovh.net", "ssl0.ovh.net"))
+    nowhere_else()
+    mail_dns.mx["salon.example"] = ["1 mx1.mail.ovh.net.", "5 mx2.mail.ovh.net."]
+    out = run("email_inbox.account.discover", {"address": ADDRESS}, as_person(owner, "hub_owner"))
+    assert (out.found, out.is_gmail, out.imap_host, out.smtp_host, out.imap_username) == (
+        True, False, "ssl0.ovh.net", "ssl0.ovh.net", ADDRESS
+    )
+
+
+@respx.mock
+def test_discover_says_a_domain_of_its_own_at_google_takes_an_app_password(owner, public_names, mail_dns):
+    requested("https://autoconfig.thunderbird.net/v1.1/google.com").respond(
+        200, text=config("imap.gmail.com", "smtp.gmail.com")
+    )
+    nowhere_else()
+    mail_dns.mx["salon.example"] = ["1 smtp.google.com."]
+    out = run("email_inbox.account.discover", {"address": ADDRESS}, as_person(owner, "hub_owner"))
+    assert (out.found, out.is_gmail, out.imap_host, out.imap_username) == (True, True, "imap.gmail.com", ADDRESS)
+
+
+@respx.mock
+def test_discover_finds_the_usual_names_last(owner, public_names, mail_dns):
+    respx.get(url__startswith="https://").respond(404)
+    mail_dns.answering |= {("mail.salon.example", 993), ("mail.salon.example", 465)}
+    out = run("email_inbox.account.discover", {"address": ADDRESS}, as_person(owner, "hub_owner"))
+    assert (out.found, out.imap_host, out.imap_port, out.smtp_host, out.smtp_port) == (
+        True, "mail.salon.example", 993, "mail.salon.example", 465
+    )
+
+
+@respx.mock
+@pytest.mark.parametrize(
+    ("mx", "provider"),
+    [
+        ("0 salon-example.mail.protection.outlook.com.", "outlook.com"),
+        ("0 salon-example.l-v1.mx.microsoft.", "mx.microsoft"),
+        ("5 hotmail-com.olc.protection.outlook.com.", "outlook.com"),
+    ],
+)
+def test_discover_refuses_microsoft_by_the_provider_of_its_mx(owner, public_names, mail_dns, mx, provider):
+    requested(f"https://autoconfig.thunderbird.net/v1.1/{provider}").respond(200, text=MICROSOFT_CONFIG)
+    nowhere_else()
+    mail_dns.mx["salon.example"] = [mx]
+    with pytest.raises(OperationError) as refused:
+        run("email_inbox.account.discover", {"address": ADDRESS}, as_person(owner, "hub_owner"))
+    assert refused.value.code == "email_inbox.microsoft_unsupported"
+    assert mail_dns.tried == []
+
+
+@respx.mock
+def test_connecting_microsoft_365_found_by_the_mx_is_refused_before_trying(owner, public_names, mail_dns, opened):
+    requested("https://autoconfig.thunderbird.net/v1.1/mx.microsoft").respond(200, text=MICROSOFT_CONFIG)
+    nowhere_else()
+    mail_dns.mx["salon.example"] = ["0 salon-example.l-v1.mx.microsoft."]
+    with pytest.raises(OperationError) as refused:
+        run("email_inbox.account.connect", {"address": ADDRESS, "password": PASSWORD}, as_person(owner, "hub_owner"))
+    assert (refused.value.code, refused.value.fields) == (
+        "email_inbox.microsoft_unsupported",
+        {"address": "Microsoft 365 and Outlook.com accounts cannot be connected yet."},
+    )
+    assert (Account.objects.count(), opened) == (0, [])
+
+
+@respx.mock
+def test_connecting_a_domain_of_its_own_finds_its_servers_by_the_mx(fake_mail, mailbox, owner, public_names, mail_dns):
+    fields = fake_mail.account_fields(ADDRESS)
+    requested("https://autoconfig.thunderbird.net/v1.1/ovh.net").respond(
+        200, text=config(fields["imap_host"], fields["smtp_host"], fields["imap_port"], fields["smtp_port"])
+    )
+    nowhere_else()
+    mail_dns.mx["salon.example"] = ["1 mx1.mail.ovh.net."]
+    run("email_inbox.account.connect", {"address": ADDRESS, "password": PASSWORD}, as_person(owner, "hub_owner"))
+    account = Account.objects.get()
+    assert (account.imap_port, account.smtp_port, account.is_gmail) == (fields["imap_port"], fields["smtp_port"], False)
 
 
 # Correcting (F03)

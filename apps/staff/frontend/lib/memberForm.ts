@@ -3,6 +3,8 @@
 // only what changed (`null` clears the role, the Hub user or the hire date). The pay (hourly rate in the
 // business's currency → its whole minor units, commission in %, HR notes) only travels for whoever may see
 // it: the server refuses it otherwise. Nothing here judges a value: the server does, and says it under its field.
+import { decimalFieldText, serverDecimal } from '@erplora/ui/components';
+
 import type { CompensationOut, MemberDetailOut, MemberIn, MemberPatchIn, MemberStatus } from '../operations/members';
 import { centsFromText, type Money, moneyText } from './format';
 
@@ -63,8 +65,7 @@ export function blankMemberForm(): MemberForm {
 
 /** The commission as a number the server reads («7,5» → «7.5»); empty is 0. */
 function commission(text: string): string {
-  const trimmed = text.trim().replace(',', '.');
-  return trimmed === '' ? '0' : trimmed;
+  return serverDecimal(text) ?? '0';
 }
 
 /** Whole minor units of `money`, or the text as typed when it is not a figure (the server refuses it under its field). */
@@ -114,7 +115,7 @@ export function formFromRecord(record: MemberDetailOut, pay: CompensationOut | n
     specialties: record.specialties,
     bio: record.bio,
     hourly_rate: pay ? moneyText(pay.hourly_rate, locale, money) : '',
-    commission_rate: pay ? String(Number(pay.commission_rate)) : '',
+    commission_rate: pay ? decimalFieldText(pay.commission_rate, locale) : '',
     notes: pay?.notes ?? '',
   };
 }

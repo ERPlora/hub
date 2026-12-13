@@ -32,6 +32,10 @@ PASSWORD_REJECTED = _(
     "The account %(address)s no longer accepts its password: until it is corrected, no email arrives or leaves from "
     "it."
 )
+SIGNED_OUT = _(
+    "The account %(address)s lost its permission at Microsoft: until someone signs in with Microsoft again, no email "
+    "arrives or leaves from it."
+)
 NOT_RETRYABLE = _("Only an email that did not leave is sent again.")
 #: What the business's mail says of an email the account's server did not take.
 _NOT_SENT = {
@@ -43,8 +47,8 @@ _NOT_SENT = {
 
 def _refuse_stopped(account: Account) -> None:
     if account.status == Account.Status.PASSWORD_REJECTED:
-        said = str(PASSWORD_REJECTED % {"address": account.address})
-        raise Conflict(said, code=PASSWORD_REJECTED_CODE)
+        why = SIGNED_OUT if account.transport == Account.Transport.GRAPH else PASSWORD_REJECTED
+        raise Conflict(str(why % {"address": account.address}), code=PASSWORD_REJECTED_CODE)
 
 
 def _out(message: Message) -> dict:

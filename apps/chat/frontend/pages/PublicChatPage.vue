@@ -14,7 +14,7 @@ import { openDoor } from '../lib/door';
 import type { PublicPageOut } from '../operations';
 
 const slug = String(useRoute().params.slug);
-const api = openDoor(useLiveClient().config, slug);
+const { api, recaptchaSiteKey } = openDoor(useLiveClient().config, slug);
 const page = shallowRef<PublicPageOut | null>(null);
 const loadError = shallowRef<ApiError | null>(null);
 
@@ -92,6 +92,7 @@ void load();
         :slug="slug"
         :business-name="page.business_name || $t('chat.door.businessFallback')"
         :privacy-policy-url="page.privacy_policy_url"
+        :recaptcha-site-key="recaptchaSiteKey"
       />
     </ChatColumn>
   </ion-page>

@@ -21,6 +21,7 @@ from . import (
     health as health,
     recovery as recovery,
     reads as reads,
+    said as said,
     naming as naming,
     contact as contact,
 )

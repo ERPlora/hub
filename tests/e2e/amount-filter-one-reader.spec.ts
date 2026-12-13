@@ -13,6 +13,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { registerBusinessIn, registrationOf } from './business';
 import { capture } from './captures';
+import { type LiveSubscriptions, trackLiveSubscriptions } from './live-subscriptions';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
@@ -63,12 +64,10 @@ test.afterAll(async ({ browser }) => {
 const hook = (page: Page, table: string, suffix: string): Locator => shown(page).locator(`[data-testid=${table}-${suffix}]`);
 
 /** The params of the table's subscription to `op` (the one with an `offset`: the Cash register's figures read the same
- *  list apart) in the last live stream the tab opened with it (`/api/live?s=`, base64url JSON: `encodeSubscriptions`
- *  of @erplora/ui); `undefined` while none did. */
-function lastAsked(streams: string[], op: string): Record<string, unknown> | undefined {
-  for (const url of [...streams].reverse()) {
-    const list = JSON.parse(Buffer.from(new URL(url).searchParams.get('s') ?? '', 'base64url').toString() || '[]') as { op: string; params?: Record<string, unknown> }[];
-    const table = list.find((subscription) => subscription.op === op && subscription.params && 'offset' in subscription.params);
+ *  list apart) the last time the tab followed it, opening its stream or changing it; `undefined` while it never did. */
+function lastAsked(tracked: LiveSubscriptions, op: string): Record<string, unknown> | undefined {
+  for (const set of [...tracked.sets].reverse()) {
+    const table = set.find((subscription) => subscription.op === op && 'offset' in subscription.params);
     if (table) return table.params;
   }
   return undefined;
@@ -94,10 +93,7 @@ async function filterFrom(page: Page, table: string, from: string, text: string)
 for (const size of SIZES) {
   test(`hub#1196 at ${size.label}: «1.000» asks and «1.000,50» filters in every list with an amount filter`, async ({ browser }) => {
     const { context, page } = await signedIn(browser, '/', size.viewport);
-    const streams: string[] = [];
-    page.on('request', (request) => {
-      if (new URL(request.url()).pathname === '/api/live') streams.push(request.url());
-    });
+    const streams = trackLiveSubscriptions(page);
     try {
       await saveSessionForTheSweep(context);
       for (const { path, table, from, op, param } of LISTS) {

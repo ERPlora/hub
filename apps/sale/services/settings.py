@@ -202,13 +202,14 @@ def create_department(ctx: OperationContext, data: DepartmentIn) -> dict:
     permission="sale.manage_settings",
     input=DepartmentUpdateIn,
     output=DepartmentOut,
-    ai=AI(
-        description="Change the name, the tax category (the VAT its products charge: a cheaper reduced rate, the "
+    ai={
+        "description": "Change the name, the tax category (the VAT its products charge: a cheaper reduced rate, the "
         "standard one) or the position of a department of the open price. Pass its current name in department, or its "
         "id when already known; never ask the person for an internal id. What was already sold keeps the name and the "
         "VAT it was charged with.",
-        risk="normal",
-        asks={
+        "risk": "normal",
+        "check": "sale.department.find",
+        "asks": {
             "en": (
                 "move the drinks section to the standard VAT rate",
                 "rename the Misc section to Others",
@@ -222,7 +223,7 @@ def create_department(ctx: OperationContext, data: DepartmentIn) -> dict:
                 "las chuches pásalas al IVA reducido",
             ),
         },
-    ),
+    },
 )
 def update_department(ctx: OperationContext, data: DepartmentUpdateIn) -> dict:
     department = find_department(data.id, data.department, lock=True)
@@ -244,11 +245,12 @@ def update_department(ctx: OperationContext, data: DepartmentUpdateIn) -> dict:
     permission="sale.manage_settings",
     input=DepartmentRefIn,
     output=DepartmentOut,
-    ai=AI(
-        description="Retire a department of the open price (named by its id or its name). The lines already sold keep "
+    ai={
+        "description": "Retire a department of the open price (named by its id or its name). The lines already sold keep "
         "their name and VAT.",
-        risk="normal",
-        asks={
+        "risk": "normal",
+        "check": "sale.department.find",
+        "asks": {
             "en": (
                 "get rid of the bakery section",
                 "delete the Misc department",
@@ -258,7 +260,7 @@ def update_department(ctx: OperationContext, data: DepartmentUpdateIn) -> dict:
                 "borra el departamento «Varios»",
             ),
         },
-    ),
+    },
 )
 def delete_department(ctx: OperationContext, data: DepartmentRefIn) -> dict:
     department = find_department(data.id, data.department, lock=True)
@@ -309,11 +311,12 @@ def create_quick_note(ctx: OperationContext, data: QuickNoteIn) -> dict:
     permission="sale.manage_settings",
     input=QuickNoteUpdateIn,
     output=QuickNoteOut,
-    ai=AI(
-        description="Change the text or the position of a quick note of the till. Pass its current text in quick_note, "
+    ai={
+        "description": "Change the text or the position of a quick note of the till. Pass its current text in quick_note, "
         "or its id when already known; never ask the person for an internal id.",
-        risk="normal",
-        asks={
+        "risk": "normal",
+        "check": "sale.quick_note.find",
+        "asks": {
             "en": (
                 "change the 'no salt' note to 'low salt'",
                 "move 'no ice' to the top of the notes",
@@ -327,7 +330,7 @@ def create_quick_note(ctx: OperationContext, data: QuickNoteIn) -> dict:
                 "escribe «sin lactosa» en vez de «sin leche»",
             ),
         },
-    ),
+    },
 )
 def update_quick_note(ctx: OperationContext, data: QuickNoteUpdateIn) -> dict:
     note = find_quick_note(data.id, data.quick_note, lock=True)
@@ -347,10 +350,11 @@ def update_quick_note(ctx: OperationContext, data: QuickNoteUpdateIn) -> dict:
     permission="sale.manage_settings",
     input=QuickNoteRefIn,
     output=QuickNoteOut,
-    ai=AI(
-        description="Retire a quick note of the till (named by its id or its text). The notes already written keep their text.",
-        risk="normal",
-        asks={
+    ai={
+        "description": "Retire a quick note of the till (named by its id or its text). The notes already written keep their text.",
+        "risk": "normal",
+        "check": "sale.quick_note.find",
+        "asks": {
             "en": (
                 "drop the 'no ice' note",
                 "remove the 'well done' note",
@@ -360,7 +364,7 @@ def update_quick_note(ctx: OperationContext, data: QuickNoteUpdateIn) -> dict:
                 "borra lo de «muy hecho» de las notas",
             ),
         },
-    ),
+    },
 )
 def delete_quick_note(ctx: OperationContext, data: QuickNoteRefIn) -> dict:
     note = find_quick_note(data.id, data.quick_note, lock=True)

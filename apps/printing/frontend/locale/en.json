@@ -237,7 +237,27 @@
       "already": "The printer is ready: the business already had it at {address}.",
       "unreachable": "The printer did not come back with its new address. Print its settings sheet with the printer’s button and follow its manual to switch it to automatic.",
       "failed": "This device could not talk to the printer.",
-      "ready": "Printer ready at {address}: give it its role and save it."
+      "ready": "Printer ready at {address}: give it its role and save it.",
+      "wifi": {
+        "network": "WiFi network",
+        "password": "WiFi password",
+        "showPassword": "Show the password",
+        "hidePassword": "Hide the password",
+        "cancel": "Cancel",
+        "connecting": "Connecting to the printer…",
+        "searching": "Waiting for the printer on the business's WiFi…",
+        "networkUnavailable": "The tablet could not connect to the printer.",
+        "networkUnavailableHint": "Accept the connection Android asks for. If it does not find the printer, make the printer give out its network:",
+        "buttonSteps": {
+          "off": "Switch the printer off.",
+          "on": "Switch it on holding FEED down and let go when it prints a paper.",
+          "once": "Press FEED once and wait for another paper to come out. It is in Chinese: there is no need to read it.",
+          "again": "Press FEED once more.",
+          "setUp": "When it prints the sheet, tap “Set up” on the tablet."
+        },
+        "unreachable": "The printer did not show up on the business's WiFi.",
+        "unreachableHint": "Check the password and that the network is not WPA3 only, and tap “Set up” again. The printer may no longer give out its network: if the tablet does not find it, repeat the button steps."
+      }
     },
     "summary": {
       "heading": "Print queue",

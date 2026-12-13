@@ -151,6 +151,13 @@ def regenerate(table, scope=A) -> str:
 
 
 @pytest.fixture
+def two_tables_4():
+    """Table 4 in the Terrace and in the Dining room, table 7 only in the Terrace."""
+    terrace, dining = make_zone("Terrace"), make_zone("Dining room")
+    return {"t4": make_table("4", terrace), "d4": make_table("4", dining), "t7": make_table("7", terrace)}
+
+
+@pytest.fixture
 def table_code() -> str:
     return regenerate(make_table("4", make_zone("Terrace")))
 

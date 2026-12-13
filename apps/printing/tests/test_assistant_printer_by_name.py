@@ -11,7 +11,7 @@ from django.utils import translation
 from live.context import OperationContext
 from live.operations import get, registry
 
-from apps.printing.models import Usage
+from apps.printing.models import Printer, Usage
 from apps.printing.tests.conftest import HUB_DB, RECEIPT, A, ctx_for, printer
 from base import assistant
 
@@ -103,3 +103,10 @@ def test_a_printer_said_by_an_id_it_does_not_have_names_no_printer(restaurant):
         "printing.printer.update", {"printer_id": str(uuid.uuid7()), "printer": "ZZA-Cocina", "paper_width": 58}
     )
     assert json.loads(refused.content)["error"]["message"] == "There is no printer with that name."
+
+
+@pytest.mark.parametrize("name", ["printing.printer.test", "printing.printer.test_drawer", "printing.printer.update"])
+def test_a_printer_said_by_its_id_reaches_the_card_whatever_the_words_beside_it(restaurant, name):
+    """The write takes the printer by its id: words beside it that no printer has refuse nothing."""
+    till = Printer.objects.get(name="ZZA-Barra")
+    assert before_the_card(name, {"printer_id": str(till.id), "printer": "Terraza", **BY_NAME[name][1]}) == (None, None)

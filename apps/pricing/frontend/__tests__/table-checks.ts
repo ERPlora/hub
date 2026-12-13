@@ -1,8 +1,9 @@
 // What the tests of Pricing's two tables, price lists and discount rules, check alike: they open on the active rows,
-// a load that fails says so with «Retry», and «Delete» waits in a row's «⋮». Each table's test passes its own setup.
+// a load that fails says so with «Retry», «Activate» goes once however often it is tapped, and «Delete» waits in a
+// row's «⋮». Each table's test passes its own setup.
 import { DataTable } from '@erplora/ui/components';
 import type { OpName } from '@erplora/ui/sdk';
-import { rowCells } from '@erplora/ui/testing/data-table';
+import { pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -12,14 +13,14 @@ import { errorFrame, flush, type mountPricing } from './mount-pricing';
 export type PricingTable = Awaited<ReturnType<typeof mountPricing>> & {
   table: () => { vm: { $emit: (event: string, ...args: unknown[]) => void } };
   prop: <T = unknown>(name: string) => T;
-  show: (data: unknown) => Promise<void>;
+  show: (data: unknown, rev?: number) => Promise<void>;
 };
 
 type Mounted = Awaited<ReturnType<typeof mountPricing>>;
-type RowAction = { id: string; hidden?: (row: unknown) => boolean };
+type RowAction = { id: string; hidden?: (row: unknown) => boolean; loading?: (row: unknown) => boolean };
 
 /** What a test reads of the mounted table `testid` of a Pricing screen: its DataTable and its props, its rows and their
- *  cells, the actions a row offers, and how it shows a page of `op`. */
+ *  cells, the actions a row offers, and how it shows a page of `op` (a later `rev`: what the server lists after a change). */
 export function tableOf(m: Mounted, testid: string, op: OpName) {
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
@@ -27,7 +28,7 @@ export function tableOf(m: Mounted, testid: string, op: OpName) {
   /** A row's cells in the table, by its id. */
   const cells = (id: string) => rowCells(m.wrapper, id);
   const shownFor = (row: unknown) => prop<RowAction[]>('actions').filter((a) => !a.hidden?.(row)).map((a) => a.id);
-  return { ...m, table, prop, rows, cells, shownFor, show: (data: unknown) => m.result(op, data) };
+  return { ...m, table, prop, rows, cells, shownFor, show: (data: unknown, rev?: number) => m.result(op, data, {}, rev) };
 }
 
 /** The table of `op`, whose blank Status option is every `noun`. */
@@ -71,6 +72,54 @@ export function itRetriesAFailedLoad(setup: () => Promise<PricingTable>, op: OpN
     await s.show(firstPage);
     expect(s.prop('error')).toBeUndefined();
     expect(s.prop('loading')).toBe(false);
+  });
+}
+
+type Row = { id: string; is_active: boolean };
+type ListPage = { rows: Row[] };
+
+/** A table's «Activate»: the inactive `row` of `firstPage`, posted to `path`, a refusal said in `errorTestid`. */
+type Activation = { firstPage: ListPage; row: Row; path: string; errorTestid: string };
+
+/** `page` with the row `id` as the server lists it now. */
+const listedAs = (page: ListPage, id: string, isActive: boolean): ListPage => ({
+  ...page,
+  rows: page.rows.map((each) => (each.id === id ? { ...each, is_active: isActive } : each)),
+});
+
+/** A tablet often repeats a tap. «Activate» waits from the first tap until the live list shows the row active, also
+ *  after the server answered and before that list arrives: a second tap sends nothing and leaves no error behind. A
+ *  refusal undoes the wait and says why above the table. */
+export function itActivatesOnce(setup: () => Promise<PricingTable>, { firstPage, row, path, errorTestid }: Activation): void {
+  it('«Activate» tapped again before the row shows active sends nothing more; a refusal says why', async () => {
+    const s = await setup();
+    await s.show(firstPage);
+    const shown = () => s.prop<Row[]>('rows').find((each) => each.id === row.id)!;
+    const activate = () => s.prop<RowAction[]>('actions').find((a) => a.id === 'activate')!;
+    const waiting = () => activate().loading?.(shown()) === true;
+    let reply: (answer: Response) => void = () => {};
+    s.net.onApi(() => new Promise<Response>((resolve) => (reply = resolve)));
+    await pressRowAction(s.wrapper, row.id, 'activate');
+    await pressRowAction(s.wrapper, row.id, 'activate');
+    await flush();
+    expect([s.sent().map((call) => call.path), waiting()]).toEqual([[path], true]);
+
+    reply(Response.json({ ...row, is_active: true }));
+    await flush();
+    await pressRowAction(s.wrapper, row.id, 'activate');
+    await flush();
+    expect([s.sent().map((call) => call.path), waiting(), shown().is_active]).toEqual([[path], true, false]);
+
+    await s.show(listedAs(firstPage, row.id, true), 2);
+    expect([waiting(), shown().is_active, activate().hidden?.(shown())]).toEqual([false, true, true]);
+    expect(s.find(errorTestid).exists()).toBe(false);
+
+    await s.show(listedAs(firstPage, row.id, false), 3);
+    s.answer(409, { error: { code: 'pricing.refused', message: 'Its customer group no longer exists.' } });
+    await pressRowAction(s.wrapper, row.id, 'activate');
+    await flush();
+    expect(s.find(errorTestid).text()).toContain('Its customer group no longer exists.');
+    expect([s.sent().map((call) => call.path), waiting()]).toEqual([[path, path], false]);
   });
 }
 

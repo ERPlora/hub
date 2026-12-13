@@ -14,11 +14,12 @@ from apps.email_inbox import credentials
 from apps.email_inbox.models import Account, Message
 from apps.email_inbox.services import deliveries
 from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
+from apps.email_inbox.tests.mailbox_samples import luis, reply, thread
 from base.tenancy.context import current_alias
 
-from .conftest import HUB_DB, A, as_person, events, make_account, make_conversation, make_message, run, system
+from .conftest import HUB_DB, A, as_person, events, make_account, run, system
 
-__all__ = ["fake_mail", "fake_mail_certificate"]
+__all__ = ["fake_mail", "fake_mail_certificate", "luis", "reply", "thread"]
 
 pytestmark = HUB_DB
 
@@ -27,36 +28,10 @@ PASSWORD = "app-password"
 
 
 @pytest.fixture
-def luis(make_user):
-    return make_user("luis", first_name="Luis", last_name="Gil")
-
-
-@pytest.fixture
 def citas(fake_mail, mailbox, luis):
     return make_account(
         ADDRESS, people=(luis.person,), password_token=credentials.seal(PASSWORD), **fake_mail.account_fields(ADDRESS)
     )
-
-
-@pytest.fixture
-def thread(citas):
-    conversation = make_conversation(citas, "ana@cliente.example", contact_name="Ana López", subject="Cita")
-    make_message(conversation, "m1@cliente.example", from_address="ana@cliente.example", from_name="Ana López",
-                 subject="Cita", text="¿Tenéis hueco el jueves?")
-    return conversation
-
-
-@pytest.fixture
-def reply(luis, thread, django_capture_on_commit_callbacks):
-    """``reply(**more)``: a reply in ``thread``, kept and, after the COMMIT, handed to the account's servers."""
-
-    def send(**more):
-        payload = {"conversation_id": str(thread.id), "text": "El jueves a las 10.", "send_key": str(uuid.uuid4()), **more}
-        with django_capture_on_commit_callbacks(execute=True, using=current_alias()):
-            out = run("email_inbox.message.send", payload, as_person(luis))
-        return Message.objects.get(pk=out.id)
-
-    return send
 
 
 def later(monkeypatch, minutes: float) -> dt.datetime:

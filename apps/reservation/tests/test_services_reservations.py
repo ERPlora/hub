@@ -472,6 +472,17 @@ def test_the_channel_never_touches_a_booking_that_is_not_the_guests(week, action
     assert Reservation.objects.get(pk=other.id).status == "pending"
 
 
+def test_the_channel_finds_her_booking_by_her_name_among_hers_only(week):
+    """Another guest's booking under a name like hers is neither counted nor named: «Ana» is hers, and words only
+    somebody else's booking fits are the same refusal, naming nobody."""
+    hers = book(guest_name="Ana García", guest_phone="600111222")
+    book(guest_name="Ana Pérez", guest_phone="600333444", time="21:30")
+    error = refusal(lambda: on_behalf("reservation.reservation.cancel", {"guest": "Pérez"}, hers.customer_id))
+    assert (error.code, "Pérez" in error.message) == ("reservation.customer_mismatch", False)
+    cancelled = on_behalf("reservation.reservation.cancel", {"guest": "Ana"}, hers.customer_id)
+    assert (cancelled.id, cancelled.status) == (hers.id, "cancelled")
+
+
 def test_whose_booking_it_is_is_asked_before_its_status(week):
     out = book(guest_name="Bea Ruiz", guest_phone="600333444")
     Reservation.objects.filter(pk=out.id).update(status="completed")

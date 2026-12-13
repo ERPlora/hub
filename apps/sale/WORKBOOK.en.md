@@ -191,11 +191,12 @@ Footer: the reason if it cannot be charged (those of the amount tendered go abov
 "Open a cash session".
 
 #### Open checks
-<!-- from WORKBOOK.md sha256:c8b86b18ea91 -->
+<!-- from WORKBOOK.md sha256:38819fffdb34 -->
 Drop-down of the check's ticket icon: "Park this check" with its explanation, "Open checks" and "Tap a
 check to resume it.", and a row per open check of the business (title or amount, time and amount) with
-its bin. Empty: "No open checks". A failure is painted above the rows. It closes by tapping outside, with
-Esc or with the phone's back button.
+its bin. The amount is the "Total" the check shows when opened, with its ticket discount already taken off.
+Empty: "No open checks". A failure is painted above the rows. It closes by tapping outside, with Esc or
+with the phone's back button.
 
 #### Bill (pre-bill)
 <!-- from WORKBOOK.md sha256:a4ed89147faf -->
@@ -423,7 +424,7 @@ assistant or the API is refused the same way.
 Involved: REDSYS-F05
 
 ### SALE-F03 Split the payment across several payment methods
-<!-- from WORKBOOK.md sha256:c0ac34247ad5 -->
+<!-- from WORKBOOK.md sha256:d61e4011a682 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -437,6 +438,9 @@ Steps:
    change it.
 4. When the remainder reaches 0, the sheet keeps only the payments taken and, if cash gave change, the "Change": the
    payment methods and the keypad come back as soon as you remove or change a payment. Press "Charge €18.50".
+5. With payments taken, closing the sheet without charging (the ✕, a tap outside, Esc or the phone's back button)
+   first asks "Discard changes?" with "The payments taken are not saved and the check stays unpaid.": "Keep editing"
+   leaves it as it was, with its payments, and "Discard changes" closes it without charging anything.
 In: the payment methods and what the customer hands over.
 Out: one sale with one row per method; the change always comes out of the cash and is never split.
 If it fails: while money is missing, the button says "€5.00 still to cover"; if the payments do not
@@ -560,7 +564,7 @@ it, it does not go into the check and the same "«…» is sold out." shows.
 Involved: INVENTORY-F04, INVENTORY-F29, VERIFACTU-F08
 
 ### SALE-F08 Charge without the cash register open
-<!-- from WORKBOOK.md sha256:f089ed9cb87b -->
+<!-- from WORKBOOK.md sha256:521f02166301 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -569,7 +573,7 @@ Steps:
 1. With "Turn on the cash register" on in Cash register and no open cash session, charge in cash (also
    a split payment with a part in cash).
 2. The **Charge** sheet charges nothing and says "The cash register is closed: open a cash session to
-   charge in cash."; to whoever can open it, it offers "Open a cash session", which opens **Cash
+   charge in cash.", which goes as soon as another way to pay is chosen; to whoever can open it, it offers "Open a cash session", which opens **Cash
    register**'s opening window over the charge, with "Drawer", "Opening float" and "Notes".
    The **Sell** screen does not change: the check is still there.
 3. Tap "Open session": the window closes, "Session opened" shows and the charge goes on as it was, now
@@ -875,19 +879,23 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:6c55f84a4c61 -->
+<!-- from WORKBOOK.md sha256:13bec21d481c -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
 Screen: Sell
 Steps:
 1. With Tables active and the permission to seat, the check's bar has, before the customer, the table
-   button (grid, "Assign table"). Tap it: "Choose table" opens, with a search ("Search a table…") and
-   the tables in service as tiles that draw each table as the floor plan does, with its shape, its
-   chairs and the floor plan's colours (Available green, Occupied blue, Reserved yellow, Blocked grey),
-   with the number, the area, the seats ("4 pax"), the state and, if it has one, today's reservation
-   ("Marta · 21:00"). With no tables: "There are no tables yet. Set them
-   up in Tables → Floor plan.".
+   button (grid, "Assign table"). Tap it: "Choose table" opens. With two or more zones with tables in
+   service, the zones' tabs go on top, in their order and with the dot of their colour, and below only
+   the tables of the chosen zone: on opening, the zone of the check's table or, if it has none, the
+   first; another tab shows its tables at once. With a single zone, or without the permission to see the
+   zones, there are no tabs and all of them show. Below, a search ("Search a table…") that looks in every
+   zone: while it searches no tab is marked, and tapping one clears the search. The tables are tiles that
+   draw each table as the floor plan does, with its shape, its chairs and the floor plan's colours
+   (Available green, Occupied blue, Reserved yellow, Blocked grey), with the number, the zone, the seats
+   ("4 pax"), the state and, if it has one, today's reservation ("Marta · 21:00"). With no tables:
+   "There are no tables yet. Set them up in Tables → Floor plan.".
 2. Tap an Available or Reserved table: the check on screen sits there and takes its name as its title
    ("Table 4"); with no check yet, Tables opens one with that title and the POS puts it on screen. A
    check whose table was taken off sits again the same way. The Occupied and Blocked ones cannot be
@@ -896,13 +904,14 @@ Steps:
    customer sent from their phone opened also carries "Online order".
 4. "Remove from table", in the same window, releases the table without charging: the table is left free
    and the check stays open in **Open checks**.
-In: the tables, their state and the check's table, from Tables (`table.table.list`,
-`table.floor.status`, `table.session.by_order`), followed live.
+In: the tables, their state, the zones and the check's table, from Tables (`table.table.list`,
+`table.zone.list`, `table.floor.status`, `table.session.by_order`), followed live.
 Out: nothing of its own; Tables seats (`table.session.open` with the check, `.restore`) or releases
 (`table.session.park`) with the session of whoever serves, and retitles the check (`sale.order.set_label`).
 If it fails: Tables' refusal inside the window, in its words ("Another device has just taken that
-table…", "That check is already at table N."…). Without Tables active, or without the permission to see
-its tables and seat, there is no button and Tables is not asked anything.
+table…", "That check is already at table N."…). If the tables or the zones cannot be read, "The tables
+could not be loaded." with "Retry". Without Tables active, or without the permission to see its tables
+and seat, there is no button and Tables is not asked anything.
 Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F08
 
 ### SALE-F20 Send the order to the kitchen and void a sent line
@@ -1277,7 +1286,7 @@ print it does, never that it has reprinted it.
 Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, PRINTING-F26, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Void a charged sale
-<!-- from WORKBOOK.md sha256:1007229282e0 -->
+<!-- from WORKBOOK.md sha256:30bfea9045b8 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1298,7 +1307,8 @@ With Invoicing, the corrective invoice of the whole ticket (R5, "RECT" series) i
 (INVOICE-F07); if the ticket had been left pending, it is issued first, in the same void. If Invoicing
 still cannot, the void goes ahead and both documents are left pending, in sight (SALE-F29, "Issue now").
 Inventory puts back the stock (INVENTORY-F23) and Customers takes off the purchase (CUSTOMER-F21).
-If it fails: without a reason, "A reason is required to void a sale"; a sale the person does not see
+If it fails: without a reason, "A reason is required to void a sale" under the reason, which goes as soon as one is
+typed and comes back if "Void" is pressed again without one; a sale the person does not see
 (someone else's, for an employee), "That sale does not exist."; if it was charged as a full
 invoice, "This sale carries a full invoice: issue a credit note instead of voiding it."; with refunds,
 "This sale already has refunds: refund what is left instead of voiding it."; voided from another device
@@ -1722,7 +1732,7 @@ Involved: SALE-F28, REPORTS-F01
 | The POS settings: the same for both businesses | F34 and every charge flow |
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:ec70e79bef89 -->
+<!-- from WORKBOOK.md sha256:35994aaad893 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the person's
 own session) and the API, with the same rules and the same permissions. Designed for voice: a product is
@@ -1733,12 +1743,23 @@ section or a quick note by its id or its name; a payment method by its id, its n
 "card"). If a name matches several, it is refused saying which ones
 (409 `*_ambiguous`).
 
+Through the assistant, what is said in words is looked up as the action will look it up, and the card shows what it
+finds, in full: "Section: Bakery" when "bak" was said, "Service: Haircut" when "hair" was said, "Customer: Luis Gómez"
+when "Luis" was said, the menu, the quick note and the payment method by their name, and the sale by its number. When
+changing or deleting a section or a quick note, when adding an open-price line, a service or a menu to a check, when
+charging for a customer said in words and when reprinting, voiding, refunding or
+issuing the documents of a sale, words that fit several or none draw no card: the assistant hears which ones fit, or
+that it does not exist, and asks which one. The "yes" holds only for what the card showed: if before confirming
+another one fits what was said better, nothing is touched and the new card comes up. Inside the lines of a new check
+or of a charge, a line whose words fit several or none is said with those words, and the action refuses it on
+confirming.
+
 What reads or touches a charged sale (the list, the sale, its document and its paper, "Issue now", voiding
 and refunding) only reaches the sales the person sees: without "See all sales", the ones they charged and
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:7669414d5898 -->
+<!-- from WORKBOOK.md sha256:044bab4ae99d -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1766,6 +1787,13 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | A sale's refunds, with the state and the number of their corrective invoice | see sales | F31 | `sale.refund.list` |
 | The refund recorded with a key | see sales | F31 | `sale.refund.by_idempotency_key` |
 | The product of a new line as the write that adds it finds it, to check it before the assistant's card; words that are no product, or fit several, draw no card | build the check | F20 | `sale.order_line.check` |
+| The section said when changing or deleting it: what the assistant's card reads to name it and what it checks before showing it; it is no assistant tool and has no API route | see sales | F35 | `sale.department.find` |
+| The quick note said when changing or deleting it, likewise | see sales | F36 | `sale.quick_note.find` |
+| The section of an open-price line, likewise; none when the line goes at a VAT category | see sales | F09 | `sale.order_line.department` |
+| The service of a line, among those offered, likewise | see sales | F38 | `sale.order_line.service` |
+| The menu of a line, as Menus and combos looks it up, likewise | see sales | F12 | `sale.order_line.menu` |
+| The payment method of a charge, by its name or its type, likewise | see sales | F01, F02, F03 | `sale.payment_method.find` |
+| The customer of a charge, by their name, phone or email, as Customers looks them up, likewise; none when none is said (a check is charged with its own); naming one also takes the permission to take payments | see sales | F04, F05 | `sale.sale.customer` |
 | The name of a record a write of Sales touches, by its id, and that of a refund, by its sale ("Refund of sale 20261014-0007"), by which Services names the one that gives sessions back (SERVICE-F26); a check already charged, by its title and the number of its sale ("Table 4 · 20261014-0007"; with no title, the number alone), and the Inventory category of a line sold, by whose name Reports groups the lines (REPORTS-F01): only for the assistant's card and the data of a report; what does not exist or the person asking may not read goes unnamed | see sales | F20, F32, F35 | `sale.record.get` |
 | The name of several checks at once, by their ids (up to 100), as `sale.record.get` names them, in the same queries for one as for a hundred and with a single question to Tables: with it Customers names the page of linked orders of a card (CUSTOMER-F19); a check Sales does not have is left out | see sales | F20 | `sale.order.names` |
 | The sale whose ticket carries a code, typed as the customer writes it, and whether the code has expired: with it Invoicing's public page opens the full invoice (INVOICE-F04); a code that opens nothing gives none | only the system | F29 | `sale.receipt_code.resolve` |

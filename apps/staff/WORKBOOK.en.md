@@ -677,7 +677,7 @@ any staff member: ask a manager to link it.".
 Involved: none
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:399b20f641b0 -->
+<!-- from WORKBOOK.md sha256:c75de13e9609 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of
 whoever speaks) and the API, with the same rules and the same permissions. A person is named by their id or
@@ -687,8 +687,15 @@ which names each record as the screens name it, never by its id: a person and a 
 whose it is and what it is called ("Ana López · Regular schedule") and a time-off request by whose it is, its type and
 its days ("Ana López · Vacation · Nov 2, 2026 – Nov 5, 2026"). What the person asking cannot see is left out.
 
+A person or a role said in words is looked up as the action will look it up, and the card shows what it finds, in
+full: "Staff member: Luis Gómez" when "Luis" was said, "Role: Stylist" when "stylist" was said. If what was said fits
+several people or none, or the role does not exist, no card shows: the assistant hears which ones fit, or that it does
+not exist, and asks which one. The "yes" only holds for what the card showed: if before confirming another person fits
+what was said better, nothing is touched and the new card shows. When a record is changed, a role said by its name wins
+over the one that comes by its id, and the card shows that one.
+
 ### What it offers: queries (they read and change nothing; all but the accounts and the session's record can be followed live)
-<!-- from WORKBOOK.md sha256:1c2fb985ae5e -->
+<!-- from WORKBOOK.md sha256:f0405d5b0fd8 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -713,6 +720,9 @@ its days ("Ana López · Vacation · Nov 2, 2026 – Nov 5, 2026"). What the per
 | The settings | see | F22 | `staff.settings.get` |
 | The active accounts with access to the business, for "Hub user" and for the assistant (id and name, with search or by user: the account of a record that no longer has access does not show and the screen says "No access to this business") | see the team and add or edit | F03 | `staff.account.list` |
 | The account the assistant is about to link to a record, checked before its card as the record checks it when saved (not an assistant tool) | add or edit | F01, F03 | `staff.account.check` |
+| The person the assistant is about to change, deactivate or register as a leaver, by their id or by what was said, looked up as the action looks them up and checked before its card (not an assistant tool) | edit, or deactivate and register leavers | F02, F05, F06 | `staff.member.find` |
+| The person of a new schedule or a new time-off request, by their id or by what was said, looked up the same way (not an assistant tool) | manage schedules, or time off | F13, F17 | `staff.member.holder` |
+| The role a change of a record gives when said by its name, checked before its card (not an assistant tool) | edit | F02 | `staff.role.find` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:d63e8740eb72 -->
