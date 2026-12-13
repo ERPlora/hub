@@ -103,6 +103,13 @@ const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
       text: 'Invoice number',
       issue: 'https://github.com/ERPlora/hub/issues/3107',
     },
+    {
+      screen: '/verifactu/recovery',
+      size: '820-assistant',
+      kind: 'ellipsis',
+      text: 'Invoice date',
+      issue: 'https://github.com/ERPlora/hub/issues/3107',
+    },
   ],
   es: [
     {
@@ -118,6 +125,13 @@ const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
       kind: 'ellipsis',
       text: 'Fecha de la factura',
       issue: 'https://github.com/ERPlora/hub/issues/3107',
+    },
+    {
+      screen: '/appointment/settings',
+      size: '375',
+      kind: 'ellipsis',
+      text: 'Reservar como máximo con esta antelación (días; 0 = sin límite)',
+      issue: 'https://github.com/ERPlora/hub/issues/3602',
     },
   ],
 };
