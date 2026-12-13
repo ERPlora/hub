@@ -3,7 +3,7 @@
 // guest's Name and, if given, Phone (the server links the card with that phone, or makes one), the Date
 // (the day the list is on), the preferred Time, the Party and notes. No contact is required (market, duda
 // 7). A refusal goes on top, a bad field under it, and what was typed stays.
-import { DateField, FormModal, isoTime, TimeField } from '@erplora/ui/components';
+import { DateField, FormModal, isoTime, serverWhole, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -30,7 +30,8 @@ const party = ref('2');
 const notes = ref('');
 const failure = ref<ApiError | null>(null);
 
-const partySize = computed(() => (/^\d+$/.test(party.value.trim()) ? Number(party.value.trim()) : null));
+/** The party as the server takes it: a whole number, or what was typed for it to refuse. */
+const partySize = computed(() => serverWhole(party.value) as number | null);
 const ready = computed(() => (!!customer.value || !!name.value.trim()) && !!date.value && !!time.value && !!partySize.value);
 
 watch(

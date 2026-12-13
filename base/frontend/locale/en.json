@@ -1763,6 +1763,9 @@
       "logoAlt": "{business} logo",
       "businessFallback": "the business"
     },
+    "filter": {
+      "notWhole": "Enter a whole number."
+    },
     "money": {
       "unreadable": "The business's currency could not be read",
       "retry": "Retry",

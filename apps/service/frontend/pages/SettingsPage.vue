@@ -117,7 +117,6 @@ function toForm(settings: SettingsOut): Form {
           :field="field"
           :testid="`service-settings-${field}`"
           :label="t(LABELS[field])"
-          :min="field === 'default_duration' ? 1 : 0"
         />
         <Combo
           testid="service-settings-default_tax_category"

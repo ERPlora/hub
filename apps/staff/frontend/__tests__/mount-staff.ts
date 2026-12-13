@@ -3,7 +3,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import { mountInShell, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { mountInShell, type MountOptions, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -49,7 +49,7 @@ export const EMPLOYEE: SessionMe = withMenu('staff', {
 });
 
 export async function mountStaff(component: Component, options: MountOptions = {}) {
-  return mountInShell(component, options, { path: '/staff/members', session: OWNER, messages: { en, es } });
+  return mountInShell(component, options, { path: '/staff/members', session: OWNER, messages: overBase(en, es) });
 }
 
 export * from '../../../../base/frontend/__tests__/mount-in-shell';

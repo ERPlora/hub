@@ -5,7 +5,7 @@
 // Health and allergies (F32), Groups and Tags, Marketing consent, Add note and Activity, Purchases, Linked orders and, last, the
 // other apps' blocks. Everything is live: what someone else changes shows without reloading; a card
 // deleted, merged or erased meanwhile says «This customer is no longer available.».
-import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
+import { InlineFeedback, serverDecimal, useFormRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -27,6 +27,7 @@ import PurchaseHistory from '../components/PurchaseHistory.vue';
 import { refusalOutsideFields } from '../lib/apiErrors';
 import { type CustomerFields, ESSENTIAL_FIELDS, fieldsFromDetail, MORE_FIELDS, patchInput } from '../lib/customerForm';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
+import type { CustomFieldValueOut } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('customer');
@@ -93,6 +94,9 @@ function startEdit(): void {
   editing.value = true;
 }
 
+/** A custom field's value as the server takes it: a number with a comma («1,5») as it reads it («1.5»). */
+const typedValue = (field: CustomFieldValueOut, typed: string): string => (field.field_type === 'number' ? (serverDecimal(typed) ?? '') : typed);
+
 async function save(): Promise<void> {
   if (!original.value || !form.value || !customer.value || !form.value.name.trim()) return;
   // A number or a date the browser could not read would go as "" and empty its field: told under it, not sent.
@@ -102,7 +106,7 @@ async function save(): Promise<void> {
       id: props.id,
       ...patchInput(original.value, form.value),
       // Every custom field travels, the emptied ones too: clearing one is a change (F04).
-      field_values: customer.value.custom_fields.map((f) => ({ field_id: f.field_id, value: fieldValues.value[f.field_id] ?? '' })),
+      field_values: customer.value.custom_fields.map((f) => ({ field_id: f.field_id, value: typedValue(f, fieldValues.value[f.field_id] ?? '') })),
     });
   } catch {
     return; // `error` holds it: the form paints it.

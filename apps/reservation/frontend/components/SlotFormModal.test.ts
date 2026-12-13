@@ -46,6 +46,17 @@ describe('SlotFormModal', () => {
   });
 
   // From and To are the app's own time wheel, never the device's; a slot needs both, so neither offers «Clear».
+  it('a maximum typed with a comma («1,5») is sent as typed, for the server to refuse under it, never as no maximum', async () => {
+    const s = await setup();
+    await pick(s.field('start_time'), '20:00');
+    await pick(s.field('end_time'), '23:30');
+    await ionValue(s.field('max_reservations'), '1,5', 'ionInput');
+    await ionValue(s.field('max_covers'), '1,5', 'ionInput');
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { max_covers: 'Enter a whole number.' } } });
+    await click(s.submit());
+    expect(s.sent().at(-1)?.body).toMatchObject({ max_reservations: '1,5', max_covers: '1,5' });
+  });
+
   it('From and To are the app’s time pickers, shown as read', async () => {
     const s = await setup();
     await pick(s.field('start_time'), '20:00');

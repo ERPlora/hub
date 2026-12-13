@@ -368,3 +368,16 @@ describe('ServicesPage: the list fills the page', () => {
 describe('ServicesPage: its tab bar', () => {
   itPaintsTheTabsItsSessionOpens(() => setup({ session: withFirstEntries(MANAGER, 1) }), [['services', 'Services']]);
 });
+
+describe('a whole-number filter (Duration)', () => {
+  it('an end typed with decimals («2,5») is said under its box and not asked for, never dropped unseen', async () => {
+    const s = await setup();
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    s.table().vm.$emit('filtersChange', { duration_minutes_from: '2.5', duration_minutes_to: '6' });
+    await settle();
+    await settle();
+    expect(s.prop<Record<string, string> | undefined>('filterErrors')).toEqual({ duration_minutes_from: 'Enter a whole number.' });
+    const asked = s.list().at(-1) as Record<string, unknown>;
+    expect([asked['duration_min'], asked['duration_max']]).toEqual([undefined, 6]);
+  });
+});
