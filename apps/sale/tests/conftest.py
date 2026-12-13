@@ -205,6 +205,13 @@ def product(db):
 
 
 @pytest.fixture
+def beer_and_water(product):
+    """A 2,20 € beer and a 2,00 € water, both drinks: what the tests of a check's discounts order."""
+    product("Beer", "BEE", 220, "restaurant.drink")
+    product("Water", "WAT", 200, "restaurant.drink")
+
+
+@pytest.fixture
 def customer(db):
     """``customer(name, **more)``: a customer card, made by customer."""
 
