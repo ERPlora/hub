@@ -147,6 +147,8 @@ export interface PaperOut {
   queued: boolean;
   job_id: string | null;
   printer: string | null;
+  /** Queued, but no device that prints that printer is on now: it waits in the queue. */
+  waits_for_device: boolean;
 }
 
 export interface SaleByKeyIn {

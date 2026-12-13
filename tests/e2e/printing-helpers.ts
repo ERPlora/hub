@@ -74,6 +74,13 @@ export async function claim(context: BrowserContext, printerId: string, device =
   return res.data.job;
 }
 
+/** The jobs in the queue of the printer `printerId`, newest first (a page of 100). */
+export async function printerJobs<T>(context: BrowserContext, printerId: string): Promise<T[]> {
+  const res = await api<{ rows: T[] }>(context, A, 'GET', `/printing/jobs?printer_id=${printerId}&limit=100`);
+  expect(res.status).toBe(200);
+  return res.data.rows;
+}
+
 /** The device says the job did not come out, with `error`. */
 export async function fail(context: BrowserContext, job: { id: string; attempts: number }, error: string, device = 'e2e device'): Promise<void> {
   const res = await api(context, A, 'POST', '/printing/jobs/fail', { job_id: job.id, error, device, attempt: job.attempts });

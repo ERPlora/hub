@@ -2,20 +2,20 @@
 reaches, confirms it or reports its failure; a lease that runs out leaves the job unknown, for a person to decide."""
 
 
-from django.db import IntegrityError
 from django.db.models import Q
-from django.utils import timezone, translation
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import Conflict, PermissionDenied
-from live.operations import atomic, operation
+from live.operations import operation
 from live.outbox import record_event
 
 from apps.printing import events
 from apps.printing.models import PrintDevice, Printer, PrintJob
 from apps.printing.queries.device_reads import active_devices, hub_device_of
-from apps.printing.queries.jobs import LEASE, MAX_ATTEMPTS, actor, find_job, job_row
+from apps.printing.queries.jobs import LEASE, MAX_ATTEMPTS, find_job, job_row
 from apps.printing.schemas.claims import JobAckOut, JobClaimIn, JobClaimOut, JobCompleteIn, JobFailIn
+from apps.printing.services.devices import paired_device
 from apps.printing.services.writes import MANAGE_SETTINGS
 
 NOT_YOURS = _("That job is not this device's: another device or another hand-out has it now.")
@@ -26,7 +26,6 @@ DEVICE_NOT_SET_UP = _(
 PRINTER_NOT_ON_DEVICE = _(
     "This device does not print for %(printers)s: someone who manages the printers adds it to the device."
 )
-DEVICE_NUMBER = _("Device %(number)s")
 
 #: Documents whose copies after the first are duplicates, never a second original (RD 1619/2012 art. 14.4).
 FISCAL_PAPERS = ("receipt", "invoice")
@@ -60,7 +59,7 @@ def _claiming_device(ctx: OperationContext, device_id: str, printers: list[Print
         raise PermissionDenied(str(DEVICE_NOT_SET_UP), code="printing.device_not_registered")
     new = device is None
     if new:
-        device, new = _paired_device(ctx, key)
+        device, new = paired_device(ctx, key)
     reached = set(device.printers.values_list("id", flat=True))
     missing = [printer for printer in printers if printer.id not in reached]
     if missing:
@@ -73,20 +72,6 @@ def _claiming_device(ctx: OperationContext, device_id: str, printers: list[Print
     device.last_seen_at, device.hub_device = now, hub_device_of(ctx)
     device.save(update_fields=["last_seen_at", "hub_device"])
     return device
-
-
-def _paired_device(ctx: OperationContext, key: str) -> tuple[PrintDevice, bool]:
-    """A device paired by printing from it, named «Device N» until somebody renames it; whether it is new (two
-    of its first claims at once pair it once: the second finds the first one's)."""
-    with translation.override(ctx.language):
-        name = str(DEVICE_NUMBER) % {"number": PrintDevice.objects.count() + 1}
-    try:
-        with atomic():
-            device = PrintDevice.objects.create(key=key, name=name, registered_by=actor(ctx))
-    except IntegrityError:
-        return PrintDevice.objects.select_for_update().get(key=key), False
-    record_event(ctx, events.DEVICE_REGISTERED, {"id": str(device.id)})
-    return device, True
 
 
 def _holds(job: PrintJob, device_id: str) -> bool:

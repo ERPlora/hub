@@ -1,14 +1,17 @@
-"""The devices that print (PRINTING-F18): set up, renamed and retired from any device, and seen while they are there."""
+"""The devices that print (PRINTING-F18): set up from the device or by printing from it, renamed and retired from any
+device, and seen while they are there."""
 
+import dataclasses
 import json
 
 import pytest
+from django.test import RequestFactory
 from django.utils import timezone
 from live.errors import InvalidPayload, NotFound, PermissionDenied
 from live.models import OutboxEvent
 
 from apps.printing.models import PrintDevice, PrintJob
-from apps.printing.tests.conftest import HUB_DB, ctx_for, enqueue, printer, run
+from apps.printing.tests.conftest import HUB_DB, RECEIPT, ctx_for, enqueue, printer, reaches, run
 from apps.printing.tests.test_services import (
     EMPLOYEE,
     MANAGER,
@@ -195,3 +198,114 @@ def test_the_channel_tells_a_retired_device_from_one_never_set_up():
     register(till)
     back = run("printing.device.get", {"device": TILL_ID}, ctx=ctx_for(EMPLOYEE))
     assert (back.device.id, back.retired) == (device.id, False)
+
+
+# ── Set up by printing from it: whoever sets up the printers asks for a paper from the app on a device the business does
+# not know yet, and that device is set up, as «Device N», with the printer that paper goes to, unless a device set up
+# here already prints it. A browser never is: it reaches no printer.
+
+def in_the_app(device: str | None = TILL_ID, role: str = MANAGER, *, app: bool = True):
+    """The context of a person on ``device``: the SPA names it in ``X-Device-Id`` and, inside the app, says so."""
+    headers = {"HTTP_X_DEVICE_ID": device} if device is not None else {}
+    if app:
+        headers["HTTP_X_NATIVE_APP"] = "1"
+    return dataclasses.replace(ctx_for(role), request=RequestFactory().post("/api/sale/orders/print_bill", **headers))
+
+
+def print_receipt(ctx, **more):
+    return run("printing.job.create", {"document_type": "receipt", "document": RECEIPT, **more}, ctx=ctx)
+
+
+def device_of(device_id: str = TILL_ID) -> PrintDevice | None:
+    return PrintDevice.objects.filter(key=PrintDevice.key_of(device_id)).first()
+
+
+def test_whoever_sets_up_printers_sets_up_a_new_device_by_printing_from_it_in_the_app():
+    till = printer("Till")
+    queued = print_receipt(in_the_app())
+    device = device_of()
+    assert (device.name, [p.id for p in device.printers.all()], device.registered_by) == ("Device 1", [till.id], "tester")
+    assert device.retired_at is None and device.last_seen_at is not None
+    # It is there now: the paper does not wait for a device, the one in hand prints it.
+    assert queued.waits_for_device is False
+    assert events("printing.device.registered") == [{"id": str(device.id)}]
+
+
+def test_a_test_page_from_a_new_device_in_the_app_sets_it_up_too():
+    till = printer("Till")
+    tested = run("printing.printer.test", {"printer_id": str(till.id)}, ctx=in_the_app())
+    assert [p.id for p in device_of().printers.all()] == [till.id]
+    assert tested.waits_for_device is False
+
+
+def test_a_drawer_test_from_a_new_device_in_the_app_sets_it_up_too():
+    till = printer("Till")
+    tested = run("printing.printer.test_drawer", {"printer_id": str(till.id)}, ctx=in_the_app())
+    assert [p.id for p in device_of().printers.all()] == [till.id]
+    assert tested.waits_for_device is False
+
+
+def test_the_next_device_set_up_by_printing_is_the_second_one():
+    printer("Till")
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    print_receipt(in_the_app())
+    print_receipt(in_the_app(SPARE_ID), document_type="kitchen_order", document={"items": [{"name": "Soup", "quantity": 1}]})
+    assert (device_of(SPARE_ID).name, [p.id for p in device_of(SPARE_ID).printers.all()]) == ("Device 2", [kitchen.id])
+
+
+def test_printing_from_a_browser_sets_nothing_up_and_the_paper_waits_for_a_device():
+    printer("Till")
+    queued = print_receipt(in_the_app(app=False))
+    assert PrintDevice.objects.count() == 0
+    assert queued.waits_for_device is True
+    assert events("printing.device.registered") == []
+
+
+def test_somebody_who_does_not_set_up_printers_sets_nothing_up():
+    printer("Till")
+    queued = print_receipt(in_the_app(role=EMPLOYEE))
+    assert PrintDevice.objects.count() == 0
+    assert queued.waits_for_device is True
+
+
+def test_a_request_that_names_no_device_sets_nothing_up():
+    printer("Till")
+    print_receipt(in_the_app(device=None))
+    assert PrintDevice.objects.count() == 0
+
+
+def test_a_retired_device_is_not_set_up_again_by_printing_from_it():
+    till = printer("Till")
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    retired = register(till)
+    run("printing.device.retire", {"device_id": str(retired.id)})
+    print_receipt(in_the_app())
+    run("printing.printer.test", {"printer_id": str(kitchen.id)}, ctx=in_the_app())
+    assert device_of().retired_at is not None
+    assert [p.id for p in device_of().printers.all()] == [till.id]
+    assert PrintDevice.objects.count() == 1
+
+
+def test_a_device_set_up_here_printing_on_a_printer_it_does_not_reach_keeps_its_printers():
+    # Its printers change in Printing → Devices («Edit»), never by printing from it.
+    till = printer("Till")
+    kitchen = printer("Kitchen", usage="kitchen", address="10.0.0.2")
+    register(till)
+    tested = run("printing.printer.test", {"printer_id": str(kitchen.id)}, ctx=in_the_app())
+    assert [p.id for p in device_of().printers.all()] == [till.id]
+    assert tested.waits_for_device is True
+
+
+def test_a_printer_a_device_set_up_here_prints_does_not_set_up_another_one_even_with_that_device_off():
+    till = printer("Till")
+    reaches(till, name="Counter", seen=None)
+    queued = print_receipt(in_the_app())
+    assert device_of() is None
+    # It waits for the till that prints it, which is off now.
+    assert queued.waits_for_device is True
+
+
+def test_a_paper_no_printer_takes_sets_nothing_up():
+    queued = print_receipt(in_the_app())
+    assert PrintJob.objects.get(pk=queued.job.id).printer_id is None
+    assert PrintDevice.objects.count() == 0

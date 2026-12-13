@@ -1,7 +1,8 @@
 // Sales and Invoicing ask Printing for their paper, in Chrome (apps/printing/WORKBOOK.md PRINTING-F07, F08, F09,
 // F13; SALE-F01, F21, F29; INVOICE-F18): with a receipt printer and a system printer in the business,
 //   - the till's charge in cash puts its receipt in the receipt printer's queue with the order to open the
-//     drawer (a card charge, without it), and says where it went; «Print» on the sale's document queues a copy;
+//     drawer (a card charge, without it), and says it waits there, as no device prints that printer in this run;
+//     «Print» on the sale's document queues a copy;
 //   - «Reprint» on a row of Sales queues a copy of that sale's receipt;
 //   - «Print bill» of an open check queues the bill;
 //   - «Print / PDF» of an invoice queues its A4 page for the system printer.
@@ -16,7 +17,7 @@ import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { a4, cleanInvoices, ensureIssuer, issueByHand, openInvoice, snapshotSeries } from './invoice-helpers';
-import { flowShots } from './printing-helpers';
+import { flowShots, printerJobs } from './printing-helpers';
 import { chargeByApi, cleanSales, drawerOff, newestSaleOf, restoreDrawer, stamp } from './sale-helpers';
 import { rowAction } from './service-helpers';
 import { toastSaying } from './toast-helpers';
@@ -24,6 +25,8 @@ import { toastSaying } from './toast-helpers';
 const RUN = stamp();
 const TILL = `e2e Till ${RUN}`;
 const OFFICE = `e2e Office ${RUN}`;
+/** No device prints the till's printer in this run: each paper waits in its queue, and the till says so. */
+const WAITS = `In ${TILL}'s queue, but no device is printing now: it comes out once the one next to that printer is on and set up in Printing › Devices.`;
 let coffee: Product;
 let methods: Record<string, string>;
 let till: string;
@@ -86,11 +89,7 @@ test.afterAll(() => {
   }
 });
 
-async function jobsOf(context: BrowserContext, printer: string): Promise<Job[]> {
-  const res = await api<{ rows: Job[] }>(context, A, 'GET', `/printing/jobs?printer_id=${printer}&limit=100`);
-  expect(res.status).toBe(200);
-  return res.data.rows;
-}
+const jobsOf = (context: BrowserContext, printer: string): Promise<Job[]> => printerJobs<Job>(context, printer);
 
 /** The newest job of `printer` once there are `count`. */
 async function newest(context: BrowserContext, printer: string, count: number): Promise<Job> {
@@ -125,7 +124,7 @@ test('PRINTING-F07, F13, F08: the charge queues its receipt (the drawer only wit
   await expect(sheet).toBeHidden();
 
   // In the charge's own transaction: the receipt, with the order to open the drawer (cash came in).
-  await expect(toastSaying(page, `Sent to ${TILL}.`)).toBeVisible();
+  await expect(toastSaying(page, WAITS)).toBeVisible();
   const cash = await newestSaleOf(context, coffee.sku);
   const receipt = await newest(context, till, 1);
   expect([receipt.document_type, receipt.format, receipt.source_app, receipt.reference, receipt.printer_name, receipt.open_drawer]).toEqual([
@@ -163,7 +162,7 @@ test('PRINTING-F08: «Reprint» on a row of Sales queues a copy of its receipt',
   const row = shown(page).locator(`[data-testid=sales-table-row][data-id="${sale.id}"]`);
   await expect(row.first()).toBeVisible();
   await rowAction(page, 'sales-table', sale.id, 'reprint');
-  await expect(toastSaying(page, `Sent to ${TILL}.`)).toBeVisible();
+  await expect(toastSaying(page, WAITS)).toBeVisible();
   const copy = await newest(context, till, before + 1);
   expect([copy.document_type, copy.reference, copy.source_app]).toEqual(['receipt', sale.invoice_number || sale.number, 'sale']);
   await flowShots(page, 'PRINTING-F08', async (p) => {
@@ -182,7 +181,7 @@ test('PRINTING-F09: «Print bill» of an open check queues the bill, each press 
   await expect(bill).toBeVisible();
   await expect(bill.locator('[data-testid=pos-prebill-print]')).toBeEnabled();
   await bill.locator('[data-testid=pos-prebill-print]').click();
-  await expect(toastSaying(page, `Sent to ${TILL}.`)).toBeVisible();
+  await expect(toastSaying(page, WAITS)).toBeVisible();
   const queued = await newest(context, till, before + 1);
   expect([queued.document_type, queued.source_app, queued.open_drawer]).toEqual(['prebill', 'sale', false]);
   await flowShots(page, 'PRINTING-F09', async (p) => {
