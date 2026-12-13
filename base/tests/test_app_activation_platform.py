@@ -15,12 +15,14 @@ from live.meta import module_configs
 from live.operations import get
 
 from base import activation, apps_on
+from base.home.shown_modules import business_apps
 from base.models import Hub
 from base.models.activation import AppActivation
 from base.queries.apps import AppVetoed
 from base.services import hub_registry
+from base.tenancy.context import use_hub
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
-from base.tests.test_app_activation import app_list, by_id, ctx, disable, rows
+from base.tests.test_app_activation import app_list, by_id, ctx, disable, enable, rows
 
 #: Business A entered for every test with the database.
 __all__ = ["in_business_a"]
@@ -47,6 +49,14 @@ def written_from_every_app_off() -> None:
     AppActivation.objects.bulk_create(
         AppActivation(host=A.key, app=label, state=row.state, chosen=row.chosen)
         for label, row in activation.baseline(activation.module_graph()).items()
+    )
+
+
+def written_from_every_app_of_the_store_on() -> None:
+    """The rows its first change writes when it starts from every app of the store on."""
+    AppActivation.objects.bulk_create(
+        AppActivation(host=A.key, app=label, state=row.state, chosen=row.chosen)
+        for label, row in activation.template(business_apps(), activation.module_graph()).items()
     )
 
 
@@ -149,6 +159,36 @@ def test_erploras_own_hub_is_born_without_rows_so_with_every_app_of_the_store_on
     assert hub_registry.turn_on_born_apps(platform) == []
     assert rows() == {}
     assert activation.off_apps(erploras_hub) == out_of_the_store()
+
+
+@pytest.fixture
+def made_before_expenses(erploras_hub, hub_a):
+    """ERPlora's own hub whose database was made before Expenses came to the store: the migrator confirmed it without
+    Expenses' tables, and no deploy adds an app a hub never turned on."""
+    schema = {label: leaf for label, leaf in hub_a.schema_apps.items() if label != "expense"}
+    Hub.objects.filter(pk=hub_a.pk).update(schema_apps=schema)
+    activation.forget(A.key)
+    with use_hub(Hub.objects.select_related("cluster").get(pk=hub_a.pk)):
+        yield erploras_hub
+
+
+@HUB_DB
+@pytest.mark.parametrize("with_rows", [False, True], ids=["without rows", "rows written from every app on"])
+def test_an_app_of_the_store_its_database_lacks_is_off_until_its_owner_turns_it_on(made_before_expenses, with_rows):
+    """Counted on, its tasks, its deliveries and its screens would fail on every visit with «Expenses is turned off in
+    this business». Off, its owner turns it on as in any business: its tables are made first."""
+    if with_rows:
+        written_from_every_app_of_the_store_on()
+
+    assert "expense" in activation.off_apps(made_before_expenses)
+    assert "expense" not in apps_on.active_apps(made_before_expenses)
+    assert by_id(app_list())["expense"]["state"] == "off"
+    assert "invoice" in apps_on.active_apps(made_before_expenses)
+
+    answer = enable("expense")
+
+    assert (answer["state"], answer["already"]) == ("creating", False)
+    assert rows()["expense"].state == "creating"
 
 
 @HUB_DB
