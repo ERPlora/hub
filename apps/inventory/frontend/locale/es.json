@@ -86,7 +86,6 @@
       },
       "label": {
         "printing": "Imprimiendo…",
-        "sent": "La etiqueta ha ido a la impresora «{printer}».",
         "queued": "La etiqueta espera en la cola de impresión: ninguna impresora tiene la función «Etiqueta». Asígnasela a una en Impresión.",
         "error": "No se pudo imprimir la etiqueta del código de barras: {reason}"
       },
@@ -123,6 +122,7 @@
       "showOnWebsite": "Mostrar en la página web",
       "showOnWebsiteOff": "El catálogo de tu página web no lo enseña; el TPV lo sigue vendiendo.",
       "unit": "Unidad de medida",
+      "boxWeight": "Peso aproximado por caja (kg)",
       "categories": "Categorías",
       "categoriesSearch": "Busca una categoría para añadirla",
       "removeCategory": "Quitar {name}",

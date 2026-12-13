@@ -8,10 +8,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 
 import { business, click, flush, ionValue, MANAGER, type MountOptions, mountSale, resultFrame } from '../../__tests__/mount-sale';
+import { RECOVERY_DELAY_MS } from '../../composables/checkout/useCheckout';
 import type { CompleteIn, PreviewOut } from '../../operations/checkout';
 import type { SaleOut } from '../../operations/sales';
 import type { PaymentMethodOut } from '../../operations/settings';
 import { ionModalStubOf } from '../../../../../packages/ui/src/components/FormModal/__tests__/ionModalStub';
+import { answerUnsavedQuestion } from '../../../../../base/frontend/__tests__/unsaved-form';
+import { unsavedChangesIn } from '../../../../../base/frontend/lib/system-back';
 import CashSessionWindow from './CashSessionWindow.vue';
 import CheckoutPanel from './CheckoutPanel.vue';
 import CheckoutSheet from './CheckoutSheet.vue';
@@ -70,6 +73,9 @@ async function setup(session?: MountOptions['session']) {
       call.push(resultFrame(m.client.stream.subscriptions(op)[0].id, data, 1));
     }
     await flush();
+    // No steps of other apps at the charge: the tenders show once that is known.
+    call.push(resultFrame(m.client.stream.subscriptions('sale.checkout.steps')[0].id, { steps: [] }, 1));
+    await flush();
   }
   const keys = () => m.sent().filter((c) => c.method === 'POST').map((c) => (c.body as CompleteIn).idempotency_key);
   const confirm = () => click(m.find('sale-checkout-confirm').element);
@@ -123,7 +129,7 @@ describe('CheckoutSheet', () => {
     await click(s.find('sale-checkout-close').element);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
     await s.open();
-    expect(ionModalStubOf(s.modal().element).tapBackdrop()).toBe(true);
+    expect(await ionModalStubOf(s.modal().element).tapBackdrop()).toBe(true);
     await flush();
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
     expect(s.panel().exists()).toBe(false);
@@ -202,5 +208,111 @@ describe('CheckoutSheet: cash with the drawer closed (SALE-F08, CASH_REGISTER-F0
     await flush();
     expect(s.router.currentRoute.value.path).toBe('/cash_register/sessions');
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+});
+
+describe('CheckoutSheet: payments taken in a split are not thrown away without asking (SALE-F03)', () => {
+  const NOT_SAVED = 'The payments taken are not saved and the check stays unpaid.';
+  /** «Discard changes?» on screen (ConfirmDialog names its dialog by its title), or null. */
+  const question = () => {
+    const asked = document.querySelector<HTMLElement>('[data-stub="ion-modal"][aria-label="Discard changes?"]');
+    return asked?.querySelector(':scope > .ion-delegate-host') ? asked : null;
+  };
+  const asking = () => question() !== null;
+  const legs = (s: Awaited<ReturnType<typeof setup>>) => s.wrapper.findAll('[data-testid="sale-checkout-leg"]').length;
+  const posts = (s: Awaited<ReturnType<typeof setup>>) => s.sent().filter((c) => c.method === 'POST');
+
+  /** «Split the payment», €2.00 by card (the only method), then the €8.00 left: covered, the sheet keeps only the
+   *  payments taken. */
+  async function takeAll(s: Awaited<ReturnType<typeof setup>>) {
+    if (s.find('sale-checkout-split').exists()) await click(s.find('sale-checkout-split').element);
+    await click(s.find('sale-checkout-keypad-2').element);
+    await click(s.find('sale-checkout-add-leg').element);
+    await click(s.find('sale-checkout-add-leg').element);
+    expect([legs(s), s.find('sale-checkout-remaining').attributes('data-covered')]).toEqual([2, 'true']);
+  }
+
+  it('a tap outside, Escape and the ✕ ask «Discard changes?» saying the payments are not saved; «Keep editing» keeps them', async () => {
+    const s = await setup();
+    await s.openReady();
+    await takeAll(s);
+    const ways: [string, () => unknown][] = [
+      ['a tap outside', () => void ionModalStubOf(s.modal().element).tapBackdrop()],
+      ['Escape', () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))],
+      ['the ✕', () => (s.find('sale-checkout-close').element as HTMLElement).click()],
+    ];
+    for (const [way, leave] of ways) {
+      leave();
+      await flush();
+      expect(question()?.querySelector('.ep-confirm-dialog__message')?.textContent?.trim(), way).toBe(NOT_SAVED);
+      await answerUnsavedQuestion('keep');
+      expect([asking(), s.panel().exists(), legs(s), s.wrapper.emitted('update:open')], way).toEqual([false, true, 2, undefined]);
+    }
+  });
+
+  it('«Discard changes» closes it with nothing charged, and the next opening starts again', async () => {
+    const s = await setup();
+    await s.openReady();
+    await takeAll(s);
+    void ionModalStubOf(s.modal().element).tapBackdrop();
+    await flush();
+    await answerUnsavedQuestion('discard');
+    expect([s.wrapper.emitted('update:open')?.at(-1), s.panel().exists(), posts(s)]).toEqual([[false], false, []]);
+    await s.openReady();
+    expect([legs(s), await ionModalStubOf(s.modal().element).tapBackdrop(), asking()]).toEqual([0, true, false]);
+  });
+
+  it('Android’s Back holds it from the first payment taken, and only then', async () => {
+    const s = await setup();
+    await s.openReady();
+    await click(s.find('sale-checkout-split').element);
+    expect(unsavedChangesIn(s.modal().element)).toBeUndefined();
+    await click(s.find('sale-checkout-keypad-2').element);
+    await click(s.find('sale-checkout-add-leg').element);
+    expect([legs(s), !!unsavedChangesIn(s.modal().element)]).toEqual([1, true]);
+  });
+
+  it('with the split started but nothing taken, or every payment removed, a tap outside closes at once', async () => {
+    const s = await setup();
+    await s.openReady();
+    await click(s.find('sale-checkout-split').element);
+    expect(await ionModalStubOf(s.modal().element).tapBackdrop()).toBe(true);
+    await s.openReady();
+    await takeAll(s);
+    while (legs(s)) await click(s.find('sale-checkout-leg-remove').element);
+    expect([legs(s), await ionModalStubOf(s.modal().element).tapBackdrop(), asking()]).toEqual([0, true, false]);
+  });
+
+  it('once nobody knows whether the charge went through, a tap outside closes it without saying the payments are lost', async () => {
+    const s = await setup();
+    await s.openReady();
+    await takeAll(s);
+    s.net.onApi(() => {
+      throw new TypeError('Failed to fetch');
+    });
+    await s.confirm();
+    await s.clock.advance(RECOVERY_DELAY_MS);
+    await flush();
+    expect(s.find('sale-checkout-check-sales').exists()).toBe(true);
+    expect([await ionModalStubOf(s.modal().element).tapBackdrop(), asking()]).toEqual([true, false]);
+  });
+
+  it('a split that is charged closes without asking', async () => {
+    const s = await setup();
+    await s.openReady();
+    await takeAll(s);
+    s.answer(200, SALE);
+    await s.confirm();
+    expect([s.outcome(), asking()]).toEqual([[[[SALE, []]], [false]], false]);
+  });
+
+  it('going to Cash register because its window cannot load closes it without asking', async () => {
+    const DRAWER = { ...MANAGER, permissions: [...MANAGER.permissions, 'cash_register.add_session'], apps: [{ label: 'cash_register', state: 'on' as const }] };
+    const s = await setup(DRAWER);
+    await s.openReady();
+    await takeAll(s);
+    s.wrapper.findComponent(CashSessionWindow).vm.$emit('unavailable');
+    await flush();
+    expect([s.router.currentRoute.value.path, s.wrapper.emitted('update:open')?.at(-1), asking()]).toEqual(['/cash_register/sessions', [false], false]);
   });
 });

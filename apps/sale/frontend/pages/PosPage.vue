@@ -51,6 +51,7 @@ import { type OpenLine, useTill, type WriteResult } from '../composables/pos/use
 import { useTillLayout } from '../composables/pos/useTillLayout';
 import { useWordsOf } from '../composables/pos/useWordsOf';
 import { useLocale, useT } from '../composables/useT';
+import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import type { SaleComboOut } from '../../../combo/frontend/operations';
 import type { ProductOut } from '../../../inventory/frontend/operations/products';
 import type { TargetGroupOut } from '../../../modifier/frontend/operations';
@@ -486,10 +487,9 @@ async function charge(): Promise<void> {
 }
 
 /**
- * Charged: whole or partial is what the sheet charged (`lineIds`, frozen when it opened; none = the
- * whole check), never the marks now — a live update may have dropped them. Whole: the screen starts
- * afresh. Partial: the check stays with what is left. Either way the sale's document opens; a receipt the
- * charge queued for the printer is said, and the paper on screen is then a copy.
+ * Charged: whole or partial is what the sheet charged (`lineIds`, frozen when it opened; none = the whole check), never
+ * the marks now — a live update may have dropped them. Whole: the screen starts afresh. Partial: the check stays with
+ * what is left. Either way the sale's document opens; a receipt the charge queued is said, and the screen's is a copy.
  */
 function onCharged(sale: SaleOut, lineIds: readonly string[]): void {
   const whole = lineIds.length === 0 || chargingLines.every((id) => lineIds.includes(id));
@@ -500,7 +500,7 @@ function onCharged(sale: SaleOut, lineIds: readonly string[]): void {
   } else {
     marks.value = [];
   }
-  if (sale.printed?.queued) toastSuccess(t('sale.document.queued', { printer: sale.printed.printer ?? '' }));
+  if (sale.printed?.queued) sayQueued(sale.printed, t);
   shownSale.value = { saleId: sale.id, duplicate: !!sale.printed?.queued, appointmentId: whole ? sale.appointment_id : null };
   documentOpen.value = true;
 }

@@ -47,6 +47,12 @@ def due(now: dt.datetime) -> QuerySet[Message]:
     return waiting().filter(next_attempt_at__lte=now).exclude(claimed_until__gt=now)
 
 
+def keeps_its_sent(account: Account) -> bool:
+    """Whether the account's mailbox keeps by itself what is sent from it: Gmail and Microsoft do, and nothing is
+    copied into their sent folder."""
+    return account.is_gmail or account.transport == Account.Transport.GRAPH
+
+
 def step_of(message: Message) -> str | None:
     """What ``message`` has to hand over: a chat's message, its copy in the inbox; one written here, itself until it
     left and then its copy in the sent folder."""

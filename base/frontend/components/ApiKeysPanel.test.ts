@@ -212,6 +212,19 @@ describe('ApiKeysPanel', () => {
     expect(posted(m)).toEqual([['/api/keys', { name: 'Tienda', rate_per_minute: 60, scopes: { cart_checkout: ['read', 'create'] } }]]);
   });
 
+  it('«Requests per minute» is a text box with the number keyboard: «1,5» stays, marked, and no key is created with 15', async () => {
+    await newKeyForm({ onApi: () => Response.json({ key: key({ name: 'Tienda' }), token: TOKEN }) });
+    const rate = byTestId('api-key-form-rate') as HTMLElement & { type?: string; inputmode?: string; value?: string };
+    expect([rate.type, rate.inputmode]).toEqual(['text', 'numeric']);
+    await named('Tienda');
+    await tick('tax', 'read');
+    // The box holds what the person typed, as Ionic's does, then says so.
+    rate.value = '1,5';
+    type(rate, '1,5');
+    await flush();
+    expect([rate.value, rate.classList.contains('ion-invalid'), submitOff()]).toEqual(['1,5', true, true]);
+  });
+
   it('a box ticked with no name, or with a name of only spaces, is not enough for «Create key»', async () => {
     await newKeyForm();
     await tick('cart_checkout', 'read');

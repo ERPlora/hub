@@ -7,6 +7,7 @@ from uuid import UUID
 from django.db.models import Case, CharField, Count, Prefetch, Value, When
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
+from live.errors import NotFound
 from live.operations import operation
 
 from apps.service.models.packages import Package, PackageItem
@@ -55,6 +56,15 @@ def find_package(  # noqa: PLR0913
         ambiguous_code="service.package_ambiguous",
         named=packages.filter(is_deleted=False),
     )
+
+
+def find_package_on_sale(package_id: UUID | None, said: str | None, *, hold: bool = False) -> Package:
+    """A live package that is still sold, by id or by name, as a sale of a voucher takes it: one no longer sold is not
+    there to sell."""
+    package = find_package(package_id, said, hold=hold)
+    if not package.is_active:
+        raise NotFound(str(PACKAGE_NOT_FOUND), code="service.package_not_found")
+    return package
 
 
 def _packages():

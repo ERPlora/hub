@@ -49,6 +49,8 @@ export const UNDOWNLOADED_TABLES: Readonly<Record<string, string>> = {
   'apps/tip/frontend/components/SplitPreview.vue': 'The preview of a tip split before it is confirmed, not records yet.',
   'apps/tip/frontend/pages/ReportPage.vue': 'The tips report of a period, worked out from the tips; it keeps its own export.',
   'apps/online_order/frontend/pages/QrCodesPage.vue': 'The ordering QR codes, whose output is their printable sheet.',
+  'apps/sales_order/frontend/components/CustomerPicker.vue':
+    'The customers to take an order for, the first step of a new order; customers download from Customers.',
   // Waiting for its screen to change.
   'apps/combo/frontend/pages/MenusPage.vue':
     'Menus and combos: its screen changes first with the menu of the day, and its list gets its query after that.',

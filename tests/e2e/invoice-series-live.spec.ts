@@ -7,7 +7,8 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
 import { cleanInvoices, openDialog, snapshotSeries } from './invoice-helpers';
-import { decodeSubs, isLiveStream, liveStreamsSettled, watchLiveStreams } from './live-streams';
+import { liveStreamsSettled, watchLiveStreams } from './live-streams';
+import { asksFor } from './live-subscriptions';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
 import { stamp } from './sale-helpers';
 import { THREE_SIZES } from './screen';
@@ -42,9 +43,7 @@ for (const [index, size] of THREE_SIZES.entries()) {
     const prefix = `E2EL${index}${RUN}`.slice(0, 16);
     const code = `${prefix}X`;
     const streams = await openSeries(page, size);
-    const searched = page.waitForRequest(
-      (request) => isLiveStream(request.url()) && JSON.stringify(decodeSubs(request.url())).includes(prefix),
-    );
+    const searched = page.waitForRequest((request) => asksFor(request, (sub) => JSON.stringify(sub.params).includes(prefix)));
     await shown(page).locator('[data-testid=invoice-series-search] input').fill(prefix);
     await searched;
     await liveStreamsSettled(streams);

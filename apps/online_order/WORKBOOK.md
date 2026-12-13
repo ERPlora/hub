@@ -23,11 +23,13 @@ cliente ve en su móvil cómo queda. Se paga en el TPV o, con Redsys, la mesa pa
 - **El cliente pide sin cuenta ni app instalada**: abre la página de su mesa con la cámara del móvil, ve la carta
   (fotos, descripción, alérgenos, suplementos y menús) y manda su pedido.
 - **Si la mesa ya tiene la cuenta abierta**, el pedido entra en ella y va a cocina. Si no, el primer pedido espera a
-  que un empleado lo acepte o lo rechace desde el centro de avisos, salvo que el negocio encienda «Aceptar los pedidos
-  automáticamente»: entonces todo pedido entra solo y abre la cuenta de la mesa si no la hay.
+  que un empleado lo acepte o lo rechace en **Pedidos**, salvo que el negocio encienda «Aceptar los pedidos
+  automáticamente»: entonces todo pedido entra solo y abre la cuenta de la mesa si no la hay. El centro de avisos no lo
+  cuenta: cuenta solo los encargos para recoger y a domicilio.
 - **La mesa del pedido que espera sale «Ocupada»** en el plano de sala y en «Elegir mesa» del TPV en cuanto llega,
-  sin recargar, también si estaba Reservada, y sin abrir ninguna cuenta ni tocar su reserva. Rechazado el pedido, la
-  mesa vuelve a como estaba.
+  sin recargar, también si estaba Reservada, y sin abrir ninguna cuenta ni tocar su reserva. En «Elegir mesa» parpadea
+  con la marca del QR y, al tocarla, el pedido se acepta o se rechaza ahí mismo, sin salir de Vender. Rechazado el
+  pedido, la mesa vuelve a como estaba.
 - **Si el negocio lo enciende, solo se pide dentro de su horario**, el de Horarios: fuera de él, la página de la mesa
   enseña la carta, pero no deja enviar el pedido.
 - **Encargar para recoger**, si el negocio enciende **Encargos para recoger** en los ajustes y comparte su dirección o
@@ -36,7 +38,8 @@ cliente ve en su móvil cómo queda. Se paga en el TPV o, con Redsys, la mesa pa
 - **Encargar a domicilio**, si el negocio enciende **Encargos a domicilio** y crea sus zonas de reparto: en la misma
   dirección, el cliente dice además su dirección, su código postal y a qué hora se lo llevan hoy, y paga el envío de su
   zona, que puede pedir un mínimo.
-- El cliente ve en su móvil si el local lo acepta o lo rechaza, en **Tus pedidos**.
+- El cliente ve en su móvil si el local lo acepta o lo rechaza, en **Tus pedidos**, y la cuenta de su mesa, la misma que
+  el TPV.
 - La cuenta se cobra en el TPV como cualquier otra; el encargo, al recogerlo o al entregarlo. Con **Redsys**
   encendida y su pago desde la mesa, el cliente también puede pagar la cuenta de su mesa con tarjeta desde su móvil.
 
@@ -121,8 +124,11 @@ recibir el pedido. Enviado, el pedido sale arriba, en **Tus pedidos**: cada pedi
 nuevo primero, con lo que pide («2× Croquetas (Alioli) · 1× Menú del día (Lentejas, Merluza)»), su total, la hora y su
 estado: **Pendiente** («El local lo confirmará enseguida.»), **Aceptado** («Ya está en la cuenta de la mesa y va a
 cocina.») o **Rechazado** («El local no lo ha aceptado. Pide ayuda al personal.»). Se pone al día sola mientras alguno
-está pendiente, y recargar la página los conserva. Con **Redsys** encendida y su pago desde la mesa, arriba sale
-también la cuenta abierta de la mesa para pagarla con tarjeta, como la describe el manual de Redsys.
+está pendiente, y recargar la página los conserva. Con la cuenta de la mesa abierta, arriba sale **Ver la cuenta ·
+25,50 €**, con su total, que abre **Tu cuenta**: todo lo que lleva la cuenta, lo pidiera ese móvil, otro móvil de la
+mesa o el camarero en el TPV, cada línea con lo que lleva y su importe, el descuento si lo hay y el total, lo mismo que
+el TPV; se pone al día sola. Con **Redsys** encendida y su pago desde la mesa, **Tu cuenta** se paga ahí con tarjeta,
+como lo describe el manual de Redsys; si no, solo se lee, con **Cerrar**.
 
 ### Pedidos
 Aquí esperan los pedidos de las mesas que aún no tenían la cuenta abierta y los encargos para recoger y a domicilio, del
@@ -130,8 +136,9 @@ más antiguo al más nuevo. Desde aquí aceptas cada uno, y entra en la cuenta d
 y va a cocina, o lo rechazas.
 
 #### Detalle
-Menú **Pedidos online → Pedidos**, o el aviso «2 pedidos por aceptar» del centro de avisos, que lleva aquí
-mientras quede alguno. Lista: Dónde («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger · 13:30» en
+Menú **Pedidos online → Pedidos**, o el aviso «2 pedidos por aceptar» del centro de avisos, que cuenta los encargos
+para recoger y a domicilio (no los pedidos de las mesas) y lleva aquí mientras quede alguno. Lista: Dónde
+(«Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger · 13:30» en
 un encargo para recoger y «A domicilio · 21:30» en uno a domicilio: la hora sola, porque es para el día en que se
 envió, el de «Llegó»), Cliente (el nombre y el teléfono de
 quien encarga, o «Cliente borrado» si su ficha ya no existe, y en uno a domicilio también su dirección y su código
@@ -207,7 +214,7 @@ debajo del nombre del negocio, sin carta ni pedido; los encargos que ese móvil 
 | Ajustes | «Cargando…»; las zonas, en carga; mientras se guarda, **Guardar** espera; mientras se dibuja el QR, **Imprimir QR** y **Descargar QR** esperan | Los ajustes, no aplica: hasta guardarlos, los de fábrica. Sin zonas, «Aún no hay zonas de reparto» con «Añade una por cada zona a la que llevas los encargos, con sus códigos postales.»; con **Encargos a domicilio** encendido, en su lugar, «Sin zonas de reparto, nadie puede encargar a domicilio.» con **Añadir zona** | «No se han podido cargar los ajustes.»; el de guardar, en un aviso sobre **Guardar** con su motivo; «No se han podido cargar las zonas de reparto.» con «Reintentar»; el de guardar una zona, en su ventana y debajo de su campo; el de eliminarla, en un aviso efímero; «No se pudo copiar el enlace: selecciónalo y cópialo a mano.»; «No se ha podido dibujar el QR.»; «No se ha podido imprimir el QR.» con su motivo; el de descargar, en un aviso efímero |
 | Pedidos | La lista en carga; mientras se acepta o se rechaza un pedido, sus dos botones esperan | «No hay pedidos por aceptar», con «Los pedidos de las mesas sin cuenta abierta y los encargos aparecerán aquí.» | El de la lista con «Reintentar»; el de aceptar o rechazar, en un aviso efímero con su motivo |
 | Página para encargar | Los de la Página de la mesa | Los de la Página de la mesa | Los de la Página de la mesa, salvo el del QR, que aquí no hay; sin recoger ni llevar a domicilio, «Este negocio no acepta encargos para recoger ahora» (o «… a domicilio ahora», si solo llevaba a domicilio) con «Vuelve a intentarlo más tarde o llama al local.», solo con el nombre del negocio; un campo vacío del encargo, debajo del campo; un teléfono que no es válido, su motivo de Clientes; «Esa hora ya ha pasado: elige una más tarde.»; «A esa hora no se recoge: elige una hora dentro del horario de hoy.» («A esa hora no se entrega…», a domicilio); «No llevamos pedidos a ese código postal.», debajo de **Código postal**; el pedido mínimo de su zona, encima de **Enviar pedido**; si el negocio apaga una de las dos mientras se encarga, su motivo en el pedido, que se queda con la otra para enviarlo |
-| Página de la mesa | «Cargando la carta…»; en la ficha de un plato, «Cargando sus suplementos…»; mientras se envía, **Enviar pedido** espera | «Aún no hay platos en la carta», con «Pregunta al personal qué puedes pedir.»; el pedido sin nada, «Tu pedido está vacío» con «Añade platos de la carta.» | «No se ha podido cargar la carta.» con «Reintentar»; en la ficha, «No se han podido cargar sus suplementos.» con «Reintentar»; un QR que ya no vale, «Este QR ya no está activo» con «Pide ayuda al personal.», sin nada del negocio; un pedido rechazado, su motivo en el pedido, que se queda para enviarlo otra vez; sin conexión, «Sin conexión. Compruébala y vuelve a enviar el pedido.»; fuera del horario, si el negocio solo deja pedir dentro de él, «Ahora no se aceptan pedidos» con «Pregunta al personal.»; si **Tus pedidos** no se puede poner al día, «Reconectando…» y lo pintado se queda |
+| Página de la mesa | «Cargando la carta…»; en la ficha de un plato, «Cargando sus suplementos…»; mientras se envía, **Enviar pedido** espera; en **Tu cuenta**, «Cargando tu cuenta…» | «Aún no hay platos en la carta», con «Pregunta al personal qué puedes pedir.»; el pedido sin nada, «Tu pedido está vacío» con «Añade platos de la carta.» | «No se ha podido cargar la carta.» con «Reintentar»; en la ficha, «No se han podido cargar sus suplementos.» con «Reintentar»; un QR que ya no vale, «Este QR ya no está activo» con «Pide ayuda al personal.», sin nada del negocio; un pedido rechazado, su motivo en el pedido, que se queda para enviarlo otra vez; sin conexión, «Sin conexión. Compruébala y vuelve a enviar el pedido.»; fuera del horario, si el negocio solo deja pedir dentro de él, «Ahora no se aceptan pedidos» con «Pregunta al personal.»; si **Tus pedidos** o la cuenta no se pueden poner al día, «Reconectando…» y lo pintado se queda; la cuenta que no se puede leer, «No se ha podido cargar tu cuenta.» con «Reintentar» |
 
 «Reconectando…» mientras se recupera la conexión en vivo (lo pintado se queda).
 
@@ -220,7 +227,7 @@ debajo del nombre del negocio, sin carta ni pedido; los encargos que ese móvil 
 | ONLINE_ORDER-F03 | El cliente abre la carta desde el QR de su mesa | hecho |
 | ONLINE_ORDER-F04 | El cliente pide desde su mesa | hecho |
 | ONLINE_ORDER-F05 | Aceptar o rechazar el primer pedido de una mesa | hecho |
-| ONLINE_ORDER-F06 | El cliente ve si su pedido se ha aceptado | hecho |
+| ONLINE_ORDER-F06 | El cliente ve si su pedido se ha aceptado y la cuenta de su mesa | hecho |
 | ONLINE_ORDER-F07 | Configurar los pedidos desde la mesa | hecho |
 | ONLINE_ORDER-F08 | La cuenta dice que el pedido es online | hecho |
 | ONLINE_ORDER-F09 | El cliente encarga para recoger | hecho |
@@ -242,7 +249,10 @@ Pasos:
 1. Elige la mesa en **Códigos QR** o, hablando con el asistente, por su número y, si el número se repite, por
    su zona («la 4 de la terraza»).
 2. Pulsa **Regenerar QR**: la confirmación nombra la mesa y avisa de que el QR impreso deja de valer en ese momento.
-   El asistente enseña lo mismo en su tarjeta.
+   El asistente enseña lo mismo en su tarjeta: busca la mesa dicha como la buscará la regeneración y nombra la que
+   encuentra, con su número y su zona («4 (Terraza)» cuando se dijo «la 4 de la terr»). Si lo dicho vale para varias
+   mesas o para ninguna, no sale tarjeta y el asistente pregunta cuál. El «sí» vale solo para la mesa que enseñó la
+   tarjeta: si antes de confirmar otra encaja mejor con lo dicho, no se regenera nada y sale la tarjeta nueva.
 3. Al confirmar, la mesa recibe un código nuevo: el anterior deja de abrir la página de la mesa en ese momento, y un
    aviso pide imprimir el nuevo (**Imprimir QR**).
 4. Una mesa que aún no tiene código recibe el primero con **Generar QR**, sin confirmación, porque no hay nada impreso
@@ -283,10 +293,10 @@ Pasos:
    («32,00 € / kg»). Lo agotado no sale, ni lo que el negocio no muestra en la carta.
 3. Toca un plato y ve sus suplementos, cuántos se eligen de cada grupo y lo que suma cada uno; toca un menú y ve sus
    platos, curso a curso, con sus alérgenos.
-4. Con **Redsys** encendida y su pago desde la mesa, si la mesa tiene la cuenta abierta con algo por cobrar, arriba ve
-   **Ver la cuenta** con lo que queda por pagar, y la puede pagar con tarjeta.
-Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús), la mesa (Mesas) y, con Redsys encendida, la
-cuenta abierta de la mesa (Ventas).
+4. Si la mesa tiene la cuenta abierta con algo por cobrar, arriba ve **Ver la cuenta** con su total y, con **Redsys**
+   encendida y su pago desde la mesa, la puede pagar con tarjeta.
+Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús), la mesa (Mesas) y la cuenta abierta de la mesa
+(Ventas).
 Sale: nada; solo se lee. La página no enseña costes, existencias, impuestos ni nada del personal.
 Si falla: un QR que ya no vale (regenerado, o de una mesa borrada) enseña «Este QR ya no está activo» con «Pide ayuda
 al personal.», y nada del negocio; sin platos a la venta, «Aún no hay platos en la carta»; si la carta no carga, «No se
@@ -320,18 +330,20 @@ unidad no se guarda («La cantidad no encaja con el escalón del producto (1 g).
 Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10
 
 ### ONLINE_ORDER-F05 Aceptar o rechazar el primer pedido de una mesa
-Estado: hecho (sin decidir el pedido desde la propia mesa en el TPV: ver «Lo que queda fuera»)
+Estado: hecho
 Actor: empleado, responsable, administrador o propietario; el asistente, con la sesión de quien habla
-Pantalla: Pedidos
+Pantalla: Pedidos; Ventas › Vender, «Elegir mesa»
 Pasos:
 1. Si la mesa ya tiene la cuenta abierta, el pedido entra en ella sin esperar y se manda a cocina con todo lo que la
    cuenta tenía sin mandar, también lo que el camarero había apuntado en el TPV.
 2. Si no la tiene, el pedido espera. Mientras espera, su mesa sale «Ocupada» en el plano de sala y en «Elegir mesa» del
-   TPV, al momento y sin recargar, también si estaba Reservada; no se abre ninguna cuenta ni se toca la reserva. El
-   centro de avisos dice «1 pedido por aceptar» y lleva a **Pedidos**, con cada
-   pedido pendiente: la mesa, lo que pide, su total y cuándo llegó. Con «Aceptar los pedidos automáticamente» encendido
+   TPV, al momento y sin recargar, también si estaba Reservada; no se abre ninguna cuenta ni se toca la reserva. Espera
+   en **Pedidos**, con cada pedido pendiente: la mesa, lo que pide, su total y cuándo llegó. El centro de avisos no lo
+   cuenta (su aviso «1 pedido por aceptar» es de los encargos). En Ventas › Vender, esa mesa parpadea en «Elegir mesa»
+   con la marca del QR hasta que alguien la toca, el botón de mesa lleva la misma señal, y al tocarla se abre el pedido
+   sin salir de Vender, con los mismos **Aceptar** y **Rechazar**. Con «Aceptar los pedidos automáticamente» encendido
    no espera: abre la cuenta de la mesa él solo, como al aceptarlo, sin camarero.
-3. Pulsa **Aceptar**: se abre la cuenta de la mesa, como al sentar a alguien en Mesas, entran las líneas con los
+3. Pulsa **Aceptar**, en Pedidos o en la ventana de la mesa en Vender: se abre la cuenta de la mesa, como al sentar a alguien en Mesas, entran las líneas con los
    precios de Ventas y se mandan a cocina; el pedido sale de la lista.
 4. O pulsa **Rechazar** y confirma: el pedido sale de la lista, la cuenta de la mesa no cambia y la mesa vuelve a como
    estaba (Disponible o Reservada), si no espera otro pedido suyo.
@@ -342,10 +354,10 @@ Si falla: no cambia nada, el pedido sigue esperando y el aviso dice el motivo. O
 pedido ya está decidido.»); Mesas o Ventas no lo dejan entrar (la mesa está fuera de servicio o se ha borrado, un plato
 ya no se vende: su motivo), y entonces se rechaza; quien no puede aceptar pedidos o abrir la cuenta de una mesa («No
 tienes permiso»).
-Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, TABLE-F09, TABLE-F10, TABLE-F18, SALE-F20, KITCHEN-F05
+Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, TABLE-F09, TABLE-F10, TABLE-F18, SALE-F19, SALE-F20, KITCHEN-F05
 
-### ONLINE_ORDER-F06 El cliente ve si su pedido se ha aceptado
-Estado: hecho (sin enseñar toda la cuenta de la mesa: ver «Lo que queda fuera»)
+### ONLINE_ORDER-F06 El cliente ve si su pedido se ha aceptado y la cuenta de su mesa
+Estado: hecho
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
 Pasos:
@@ -356,11 +368,24 @@ Pasos:
 2. Mientras alguno está pendiente, la página se pone al día sola: cuando un empleado lo decide, su estado cambia sin
    tocar nada.
 3. Al recargar la página siguen ahí los pedidos que ha enviado ese móvil; los de otro móvil de la mesa, no.
-Entra: los pedidos que ha enviado ese móvil desde el QR de su mesa.
-Sale: nada; solo se lee. La página no dice quién lo decidió ni nada de otras mesas.
-Si falla: un QR que ya no vale (regenerado, o de una mesa borrada) deja de enseñar los pedidos y dice «Este QR ya no
-está activo» con «Pide ayuda al personal.»; sin conexión, «Reconectando…» y lo pintado se queda hasta que vuelve.
-Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F05
+4. Con la cuenta de la mesa abierta, arriba sale **Ver la cuenta · 25,50 €**, con el total de la cuenta. Abre **Tu
+   cuenta**: todo lo que lleva la cuenta de la mesa, lo pidiera ese móvil, otro móvil de la mesa o el camarero en el TPV,
+   cada línea con su cantidad, lo que lleva y su importe, el descuento si lo hay y el total: lo mismo que ve el camarero
+   en el TPV. Un pedido que aún espera no está en la cuenta: sigue en **Tus pedidos**. Con la cuenta dividida en dos en
+   el TPV, enseña las dos juntas.
+5. La cuenta se pone al día sola cada pocos segundos, también con **Tu cuenta** abierta: lo que apunta el camarero sale
+   sin tocar nada. Si la cuenta se puede pagar desde la mesa, **Tu cuenta** lleva **Pagar con tarjeta**; si no (Redsys
+   apagada o sin el pago desde la mesa, la cuenta dividida, el negocio exige un cliente en cada venta), solo se lee, con
+   **Cerrar**.
+Entra: los pedidos que ha enviado ese móvil desde el QR de su mesa y la cuenta abierta de la mesa (Ventas).
+Sale: nada; solo se lee. La página no dice quién decidió un pedido ni quién apuntó cada línea, ni nada de otras mesas,
+ni impuestos ni costes.
+Si falla: un QR que ya no vale (regenerado, o de una mesa borrada) deja de enseñar los pedidos y la cuenta y dice «Este
+QR ya no está activo» con «Pide ayuda al personal.»; sin conexión, «Reconectando…» y lo pintado se queda hasta que
+vuelve; si la cuenta no se puede leer al abrir la página o **Tu cuenta**, «No se ha podido cargar tu cuenta.» con
+«Reintentar». Una cuenta que Ventas no puede valorar (una línea a la que no se aplica ninguna regla de impuestos) no
+sale en la página: la resuelve el personal en el TPV.
+Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F05, SALE-F19, REDSYS-F03
 
 ### ONLINE_ORDER-F07 Configurar los pedidos desde la mesa
 Estado: hecho
@@ -435,7 +460,8 @@ Actor: empleado, responsable, administrador o propietario; el asistente, con la 
 Pantalla: Pedidos
 Pasos:
 1. El encargo espera en **Pedidos** con «Para recoger · 13:30», el nombre y el teléfono del cliente, lo que pide y
-   su total; el centro de avisos lo cuenta con los de las mesas. Siempre espera: «Aceptar los pedidos automáticamente»
+   su total; el centro de avisos lo cuenta con los demás encargos («1 pedido por aceptar», que lleva a **Pedidos**), no
+   con los pedidos de las mesas. Siempre espera: «Aceptar los pedidos automáticamente»
    es de las mesas.
 2. Pulsa **Aceptar**: se abre una cuenta de Ventas para llevar titulada con el nombre del cliente y la hora de recogida
    («Ana García · 13:30»), con el origen «Pedido online» y el cliente de la ficha; entran las líneas con los precios de
@@ -481,6 +507,8 @@ Pasos:
 3. Debajo, en **Dirección para encargar**, **Copiar** copia la dirección («Enlace copiado») para ponerla en la web del
    negocio o en las redes; **Imprimir QR** imprime su QR en una tarjeta para el escaparate o el mostrador, y
    **Descargar QR** baja la imagen. Es una sola para el negocio, distinta de las de las mesas, y no caduca ni cambia.
+   El aviso «Enlace copiado» sale por encima de **Imprimir QR** y **Descargar QR**, sin taparlos: se pueden pulsar
+   enseguida.
 Entra: los ajustes de la app y el horario del negocio (Horarios), que dice si su semana está confirmada.
 Sale: los ajustes guardados, con quién y cuándo, y su aviso; la dirección para encargar y su QR.
 Si falla: no se guarda nada y el aviso dice el motivo. Quien no puede cambiar los ajustes no ve la pestaña («No tienes
@@ -558,7 +586,7 @@ Pasos:
 1. El encargo espera en **Pedidos** con «A domicilio · 21:30», el nombre y el teléfono del cliente con su
    dirección («Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001»), lo que pide, que acaba en el envío
    («Envío 2,50 €»; «Envío gratis» si su zona no lo cobra), y su total con el envío; el centro de avisos lo cuenta con
-   los demás. Siempre espera, como el de recoger.
+   los demás encargos. Siempre espera, como el de recoger.
 2. Pulsa **Aceptar**: se abre una cuenta de Ventas titulada como la de un encargo para recoger («Ana García · 21:30»),
    con el origen «Pedido online» y el cliente de la ficha. Entran las líneas con los precios de Ventas y la línea
    **Envío**, con el envío que vio el cliente, al impuesto «Restauración — reparto a domicilio» de Impuestos y con la
@@ -642,15 +670,16 @@ zona.
 | Qué da | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Las mesas en el orden del plano de sala, cada una con su zona y, si ya lo tiene, su código, la dirección de su página y cuándo se generó, en páginas (hasta 100) | ver los QR de las mesas (+ ver mesas) | F02 | `online_order.qr_code.list` |
-| Lo que queda por pagar de la cuenta abierta de la mesa de un código, línea a línea, con su descuento y su total, y si se puede pagar ahora con tarjeta o por qué no: Redsys apagada o sin el pago desde la mesa, la mesa sin cuenta abierta o con la cuenta dividida, el negocio exige un cliente en cada venta o no queda nada por cobrar | cualquiera con el QR de la mesa, sin sesión, con Redsys encendida | REDSYS-F02, REDSYS-F03 | `online_order.public.check` |
+| Lo que queda por pagar de la cuenta abierta de la mesa de un código, línea a línea y lo apuntara quien lo apuntara, con su descuento y su total (las dos de una cuenta dividida, juntas), y si se puede pagar ahora con tarjeta o por qué no: Redsys apagada o sin el pago desde la mesa, la mesa sin cuenta abierta o con la cuenta dividida, el negocio exige un cliente en cada venta o no queda nada por cobrar; nada de otras mesas, ni impuestos ni costes | cualquiera con el QR de la mesa, sin sesión | F06, REDSYS-F02, REDSYS-F03 | `online_order.public.check` |
 | Cómo va un pago con tarjeta que ha empezado un móvil desde la mesa de un código, por su id: su estado, su importe y cuándo se empezó; el de otra mesa, el de otro negocio o uno que no existe no sale, igual en los tres casos | cualquiera con el QR de la mesa, sin sesión, con Redsys encendida | REDSYS-F04 | `online_order.public.payment` |
 | La carta de la mesa de un código, o sin código la de encargar: el nombre del negocio, el número y la zona de la mesa, si ahora se puede pedir, los platos a la venta que se muestran en la carta por categoría y los menús con sus platos; sin código, también si están apagados los encargos para recoger y los de a domicilio (apagados o sin zonas de reparto) y, con los de a domicilio encendidos, los códigos postales, el pedido mínimo y el envío de cada zona, sin su nombre; con los dos apagados, solo el nombre del negocio y que están apagados | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F03, F07, F09, F12, F13, F14 | `online_order.public.menu` |
 | Los grupos de suplementos de un plato de esa carta, con sus opciones; sin código y con los encargos para recoger y los de a domicilio apagados, nada (409 `online_order.pickup_off`) | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F03, F09, F12, F14 | `online_order.public.options` |
 | Los pedidos que ha enviado un móvil desde la mesa de un código, o sin código los encargos para recoger y a domicilio, por sus ids y del más nuevo al más antiguo, cada uno con lo que pide, su total (con el envío), cuándo llegó, su hora de recogida o de entrega y su estado (pendiente, aceptado o rechazado), sin el nombre, el teléfono ni la dirección de nadie; los de otra mesa no salen | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F06, F11, F16 | `online_order.public.orders` |
-| Los pedidos que esperan, del más antiguo al más nuevo, cada uno con su mesa (o, si es un encargo, el nombre y el teléfono del cliente y la hora de recogida o de entrega; a domicilio, también la dirección, el código postal y el envío), sus líneas, su total (con el envío) y cuándo llegó, en páginas (hasta 100) | ver los pedidos de las mesas | F05, F10, F14, F15 | `online_order.order.list` |
-| Cuántos pedidos esperan (el aviso del centro de avisos) | ver los pedidos de las mesas | F05 | `online_order.order.count_pending` |
+| Los pedidos que esperan, del más antiguo al más nuevo, cada uno con su mesa (o, si es un encargo, el nombre y el teléfono del cliente y la hora de recogida o de entrega; a domicilio, también la dirección, el código postal y el envío), sus líneas, su total (con el envío) y cuándo llegó, en páginas (hasta 100) | ver los pedidos de las mesas | F05, F10, F14, F15, SALE-F19 | `online_order.order.list` |
+| Cuántos encargos para recoger y a domicilio esperan, sin los pedidos de las mesas (el aviso del centro de avisos) | ver los pedidos de las mesas | F10, F15 | `online_order.order.count_pending` |
 | Las mesas con un pedido desde su QR que espera, cada una una vez: Mesas las pinta «Ocupadas» | ver los pedidos de las mesas (Mesas la lee como el negocio) | F05 | `online_order.order.waiting_tables` |
 | Un pedido por su id, esté como esté, con su mesa como la nombra el plano de sala («Mesa borrada» si ya no existe) | ver los pedidos de las mesas | F05 | `online_order.order.get` |
+| La mesa dicha al regenerar su QR, tal como la encuentra la regeneración: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; unas palabras que valen para varias mesas o para ninguna no sacan tarjeta | regenerar los QR de las mesas (+ ver mesas) | F01 | `online_order.qr_code.table` |
 | Los ajustes: si los pedidos entran solos, si solo se pide dentro del horario, si se aceptan encargos para recoger, la dirección para encargar, si se aceptan encargos a domicilio y si la semana de Horarios está confirmada | cambiar los ajustes | F07, F12, F13 | `online_order.settings.get` |
 | Las zonas de reparto, por su nombre, cada una con sus códigos postales, su pedido mínimo y su envío, en páginas (hasta 100) | cambiar los ajustes | F13 | `online_order.delivery_zone.list` |
 | Una zona de reparto por su id, con lo mismo que la lista | cambiar los ajustes | F13 | `online_order.delivery_zone.get` |
@@ -658,7 +687,8 @@ zona.
 Las dos de la carta, la de los pedidos enviados, el envío del pedido y las tres del pago con tarjeta son de la página de la mesa: las llama su móvil por la puerta pública del Hub,
 con el código en el cuerpo de la llamada, y no son herramientas del asistente. Tampoco lo son la cuenta de pedidos, que
 es la del centro de avisos, ni la lectura de un pedido, con la que la tarjeta del asistente nombra el pedido que acepta o
-rechaza; los pedidos que esperan los da la lista. Igual con las zonas de reparto: la lectura de una zona solo la nombra
+rechaza; los pedidos que esperan los da la lista. Tampoco la de la mesa cuyo QR se regenera, que solo la nombra en esa
+tarjeta. Igual con las zonas de reparto: la lectura de una zona solo la nombra
 en la tarjeta de lo que la cambia o la elimina, y las zonas las da la lista.
 
 ### Lo que ofrece: acciones
@@ -668,8 +698,8 @@ en la tarjeta de lo que la cambia o la elimina, y las zonas las da la lista.
 | Da a una mesa un código nuevo; el anterior deja de valer al momento | regenerar los QR de las mesas (+ ver mesas) | F01 | `online_order.qr_code.regenerate` |
 | Guarda el pedido de la mesa de un código: cada plato con sus suplementos y cada menú con sus platos, al precio de la carta; si la mesa tiene la cuenta abierta entra en ella y va a cocina, si el negocio acepta los pedidos automáticamente también abre la cuenta, y si no, espera; fuera del horario, si el negocio solo deja pedir dentro de él, no guarda nada. Sin código, guarda un encargo para recoger con el nombre, el teléfono y la hora de recogida, o uno a domicilio con el nombre, el teléfono, la dirección, el código postal y la hora de entrega, que siempre espera; el de a domicilio suma a su total el envío de la zona de su código postal (sin zona, 409 `online_order.no_delivery_zone`) y sus platos tienen que llegar al pedido mínimo de la zona (409 `online_order.below_minimum`); con los encargos para recoger, o los de a domicilio, apagados, no guarda nada (409 `online_order.pickup_off` o `online_order.delivery_off`) | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F04, F05, F07, F09, F12, F14 | `online_order.public.send` |
 | Empieza el pago con tarjeta de la cuenta que el cliente tenía delante, si sigue siendo la única cuenta abierta de la mesa de un código: Redsys apunta el pago y da su página y el formulario firmado, que vuelve a la página de esa mesa; con la cuenta dividida (409 `online_order.check_split`), si ya no es la cuenta abierta de la mesa (409 `online_order.check_changed`), con Redsys apagada (409 `online_order.pay_with_staff`) o tras demasiados intentos seguidos desde la mesa o en el negocio (429), no empieza nada | cualquiera con el QR de la mesa, sin sesión, con Redsys encendida | REDSYS-F03 | `online_order.public.pay` |
-| Acepta un pedido que espera: abre la cuenta de su mesa si no la tiene, le pone sus líneas y las manda a cocina; un encargo para recoger, en una cuenta para llevar nueva con su cliente y su hora de recogida; uno a domicilio, en una cuenta nueva con su cliente y su hora de entrega, con la línea «Envío» de su zona al impuesto del reparto a domicilio y la dirección, el código postal y el teléfono en su nota, y a cocina como a domicilio (sin dirección, porque se borraron los datos del cliente, 409 `online_order.no_delivery_address`) | aceptar o rechazar los pedidos de las mesas (+ abrir la cuenta de una mesa y apuntar en ella; en un encargo, apuntar en una cuenta y poner el cliente en ella) | F05, F10, F15 | `online_order.order.accept` |
-| Rechaza un pedido o un encargo que espera, sin tocar la cuenta de ninguna mesa | aceptar o rechazar los pedidos de las mesas | F05, F10, F15 | `online_order.order.reject` |
+| Acepta un pedido que espera: abre la cuenta de su mesa si no la tiene, le pone sus líneas y las manda a cocina; un encargo para recoger, en una cuenta para llevar nueva con su cliente y su hora de recogida; uno a domicilio, en una cuenta nueva con su cliente y su hora de entrega, con la línea «Envío» de su zona al impuesto del reparto a domicilio y la dirección, el código postal y el teléfono en su nota, y a cocina como a domicilio (sin dirección, porque se borraron los datos del cliente, 409 `online_order.no_delivery_address`) | aceptar o rechazar los pedidos de las mesas (+ abrir la cuenta de una mesa y apuntar en ella; en un encargo, apuntar en una cuenta y poner el cliente en ella) | F05, F10, F15, SALE-F19 | `online_order.order.accept` |
+| Rechaza un pedido o un encargo que espera, sin tocar la cuenta de ninguna mesa | aceptar o rechazar los pedidos de las mesas | F05, F10, F15, SALE-F19 | `online_order.order.reject` |
 | Cambia los ajustes: aceptar los pedidos automáticamente, pedir solo dentro del horario, aceptar encargos para recoger y aceptar encargos a domicilio; solo cambia lo que se manda | cambiar los ajustes | F07, F12, F13 | `online_order.settings.update` |
 | Crea una zona de reparto con su nombre, sus códigos postales (sin espacios y en mayúsculas; si otra zona ya tiene uno, el 409 `online_order.postal_code_taken`, que la nombra), su pedido mínimo y su envío | cambiar los ajustes | F13 | `online_order.delivery_zone.create` |
 | Cambia una zona de reparto: su nombre, sus códigos postales (todos, que sustituyen a los que tenía), su pedido mínimo o su envío; solo cambia lo que se manda | cambiar los ajustes | F13 | `online_order.delivery_zone.update` |
@@ -802,6 +832,10 @@ más.
   sea cual sea su estado; el pedido no abre ninguna cuenta ni gasta la reserva, y cuando deja de esperar la mesa vuelve a
   lo que diga Mesas. El plano, las zonas y «Elegir mesa» se vuelven a leer en vivo con `online_order.order.sent`,
   `.accepted` y `.rejected`. En el plano, tocar una mesa así, sin cuenta, deja sentar a su grupo como una libre.
+- **Decidir el pedido desde la mesa en Vender** es de Ventas, que tampoco requiere esta app: mientras está activa y la
+  persona puede ver sus pedidos, «Elegir mesa» y el botón de mesa leen `online_order.order.list` por su nombre (los de
+  canal `dine_in`), y la ventana de la mesa llama a `online_order.order.accept` y `.reject` con la sesión de quien
+  atiende. Que una mesa ya se ha tocado en ese dispositivo (deja de parpadear) vive en la pestaña, no en el servidor.
 - Con «Aceptar los pedidos automáticamente» encendido, el envío mete el pedido en la cuenta de la mesa por el mismo
   `into_check`, y si no la hay la abre `table.session.open` con `order_caller(ctx)` más `table.add_session` y
   `sale.add_sale`. La mesa se abre sin camarero (`actor` vacío solo para abrirla): nadie del personal la ha sentado, y
@@ -889,6 +923,13 @@ más.
   la dirección, que los servidores guardan en sus registros: mientras algún pedido está pendiente, los vuelve a leer
   cada 10 segundos y al volver a la pestaña, y deja de hacerlo cuando todos están decididos. Un código que ya no vale
   da el 404 `online_order.qr_not_active`, y la página deja de enseñarlos.
+- La cuenta de la mesa la da `online_order.public.check` (`queries/table_check.py`), una sola lectura para enseñarla y
+  para pagarla: las cuentas abiertas de la mesa, de Mesas, y cada una valorada por Ventas (`sale.order.get` y
+  `sale.checkout.preview`), por su nombre y con `VALUING` (`apps/sale/customer_check.py`, el mismo que usa Redsys)
+  añadido solo a esas llamadas. Con Redsys encendida, si la mesa tiene una sola cuenta y Redsys dice que se puede pagar,
+  la cuenta es su respuesta (`redsys.payment.offer`). La página la vuelve a leer cada 10 segundos mientras la mesa tiene
+  algo que leer, también sin cuenta abierta (así sale la que abre el camarero), sin decir que carga; un fallo deja lo
+  pintado y dice «Reconectando…».
 - Límite de envíos con `base.throttle.allow`, como las lecturas públicas de Página web: 10 pedidos por mesa y 120 en el
   negocio cada 10 minutos, con el 429 `base.rate_limited`. Por mesa y no por móvil, porque los móviles que usan el wifi
   del local comparten una sola dirección.
@@ -901,7 +942,7 @@ más.
 - **Pedidos** lee la lista entera en ventanas de 100, como la de los QR, y se actualiza con los avisos del
   pedido y con los de Mesas (el número o la zona de una mesa). Una mesa borrada sale como «Mesa borrada», para poder
   rechazar su pedido. El aviso del centro de avisos (`BellCounter` de `apps.py`) es `online_order.order.count_pending`,
-  para quien puede ver los pedidos.
+  para quien puede ver los pedidos, y cuenta solo los encargos: el pedido de una mesa lo enseña su mesa en el TPV.
 - La pestaña se llama **Pedidos** y no «Pedidos por aceptar», y las palabras de la lista no dicen «pedido» ni «order»:
   el menú de una app y lo que dicen sus herramientas la nombran para el asistente, y «aceptar» o «pedido» traían estas
   herramientas antes que las de Citas («acepta lo que pidió Lola»), Ventas («¿aceptamos el cheque gourmet?», «cuentas
@@ -924,12 +965,6 @@ más.
   móvil, con Redsys (`apps/redsys/WORKBOOK.md`).
 - La verificación del teléfono por SMS, la rotación automática del QR y su caducidad por tiempo.
 - La carta solo para mirar, con un QR para todo el local, es la de la Página web del negocio.
-- **Pendiente (hub#3501), cuando cambie «Elegir mesa» de Ventas**: la mesa con un pedido que espera parpadea en
-  «Elegir mesa», y el botón de mesa de la barra de la cuenta en Vender lleva la misma señal, hasta que alguien la toca;
-  al tocarla se ve el pedido y se acepta o se rechaza ahí mismo; el pedido de una mesa deja de contar en el centro de
-  avisos; y con la cuenta de la mesa abierta, su página enseña la cuenta entera (lo de cada móvil y lo que añade el
-  camarero, con su total) y se pone al día sola. Hoy la mesa sale «Ocupada» al momento, el pedido se decide en
-  **Pedidos** desde el centro de avisos y cada móvil ve solo sus pedidos.
 
 ## Decisiones de mercado (2026-11-25)
 

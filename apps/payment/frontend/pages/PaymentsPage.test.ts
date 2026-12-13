@@ -184,6 +184,9 @@ describe('PaymentsPage', () => {
       panel.get(`[data-testid="payment-payments-filter-${name}"]`).element.dispatchEvent(new CustomEvent(event, { detail: { value } }));
     set('status', 'ionChange', 'approved');
     await pick(panel.get('[data-testid="payment-payments-filter-payment_date_from"]').element, '2026-08-01');
+    // The amount's ends are text boxes with the decimal keyboard: a number box drops the comma («95,4» became 954).
+    const amountFrom = panel.get('[data-testid="payment-payments-filter-amount_from"]').element as HTMLElement & { type?: string; inputmode?: string };
+    expect([amountFrom.type, amountFrom.inputmode]).toEqual(['text', 'decimal']);
     set('amount_from', 'ionInput', '12,5');
     await flush();
     expect(s.list(), 'the panel edits a draft: nothing is asked before «Apply»').toEqual([{ sort: '-payment_date', limit: 50, offset: 0 }]);
@@ -280,11 +283,14 @@ describe('PaymentsPage', () => {
       ['/api/payment/payments/mark_sent', { id: '2' }],
       ['/api/payment/payments/mark_completed', { id: '3' }],
     ]);
+    // Another device approved it meanwhile: this screen still shows it as a draft.
+    const stale = await setup();
+    await stale.show(page(ROWS));
     const message = 'Only a draft payment can be approved; this one is Approved.';
-    s.answer(409, { error: { code: 'payment.invalid_transition', message } });
-    s.table().vm.$emit('action', { actionId: 'advance', row: DRAFT });
+    stale.answer(409, { error: { code: 'payment.invalid_transition', message } });
+    stale.table().vm.$emit('action', { actionId: 'advance', row: DRAFT });
     await flush();
-    const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'payment-payments-row-error');
+    const banner = stale.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'payment-payments-row-error');
     expect([banner?.props('heading'), banner?.text()]).toEqual(['The payment could not be changed', expect.stringContaining(message)]);
   });
 

@@ -93,8 +93,8 @@ class EmailInboxConfig(LiveAppConfig):
             permission="email_inbox.configure",
         ),
     ]
-    # The bell counts the accounts whose server no longer takes their password: nothing arrives nor leaves from them
-    # until it is corrected in Settings.
+    # The bell counts the accounts whose server no longer takes their password, and apart the Microsoft accounts whose
+    # permission stopped working: nothing arrives nor leaves from them until they are corrected in Settings.
     bell = [
         BellCounter(
             key="password_rejected",
@@ -112,13 +112,30 @@ class EmailInboxConfig(LiveAppConfig):
             ),
             body=_("Until it is corrected, its email does not arrive and nothing is sent from it."),
             action_label=_("Go to Settings"),
-        )
+        ),
+        BellCounter(
+            key="microsoft_signed_out",
+            operation="email_inbox.account.count_signed_out",
+            route="/email_inbox/settings",
+            label=_("Microsoft email accounts to sign in again"),
+            icon="ion:log-in-outline",
+            permission="email_inbox.configure",
+            refresh_on=[ACCOUNT_SYNCED, ACCOUNT_UPDATED, ACCOUNT_CONNECTED, ACCOUNT_DISCONNECTED],
+            severity="danger",
+            title=ngettext_lazy(
+                "%(count)d Microsoft email account asks to sign in with Microsoft again",
+                "%(count)d Microsoft email accounts ask to sign in with Microsoft again",
+                "count",
+            ),
+            body=_("Until someone signs in again, its email does not arrive and nothing is sent from it."),
+            action_label=_("Go to Settings"),
+        ),
     ]
 
     def mail_senders(self, ctx) -> list[tuple[str, str]]:
         """The business's mail (``base.business_mail``) asks which addresses the person behind ``ctx`` may send an invoice
         or a quote from (EMAIL_INBOX-F20): the accounts they write from, each with why nothing leaves it now (its
-        password, rejected) or empty."""
+        password, rejected; its Microsoft permission, lost) or empty."""
         from apps.email_inbox.services import sending  # the models are not loaded yet when this module is
 
         return sending.senders_of(ctx)

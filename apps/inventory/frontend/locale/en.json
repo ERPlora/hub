@@ -86,7 +86,6 @@
       },
       "label": {
         "printing": "Printing…",
-        "sent": "The label went to the printer “{printer}”.",
         "queued": "The label is waiting in the print queue: no printer has the “Label” function. Give it to one in Printing.",
         "error": "Could not print the barcode label: {reason}"
       },
@@ -123,6 +122,7 @@
       "showOnWebsite": "Show on website",
       "showOnWebsiteOff": "Your website’s catalog leaves it out; the till still sells it.",
       "unit": "Unit of measure",
+      "boxWeight": "Approximate weight per box (kg)",
       "categories": "Categories",
       "categoriesSearch": "Search a category to add",
       "removeCategory": "Remove {name}",

@@ -11,8 +11,8 @@ export function blockingError(error: ApiError | null | undefined): BlockingError
 
 <script setup lang="ts">
 // The notices above the inbox: the live connection coming back; the app off or no permission, in place of the list;
-// and, per account, a refused password (with «Go to Settings» for whoever configures) or a server that has not
-// answered for over an hour.
+// and, per account, a refused password or a Microsoft permission that stopped working (with «Go to Settings» for
+// whoever configures), or a server that has not answered for over an hour.
 import { InlineFeedback } from '@erplora/ui/components';
 import type { LiveStatus } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
@@ -64,7 +64,7 @@ const silent = computed(() => {
     tone="danger"
     :data-testid="`email-inbox-password-${row.id}`"
   >
-    {{ $t('email_inbox.inbox.passwordRejected', { address: row.address }) }}
+    {{ $t(row.transport === 'graph' ? 'email_inbox.inbox.signedOut' : 'email_inbox.inbox.passwordRejected', { address: row.address }) }}
     <template
       v-if="canConfigure"
       #actions

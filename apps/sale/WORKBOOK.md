@@ -194,8 +194,9 @@ sesión de caja».
 #### Cuentas abiertas
 Desplegable del icono de tique de la cuenta: «Aparcar esta cuenta» con su explicación, «Cuentas
 abiertas» y «Toca una cuenta para retomarla.», y una fila por cuenta abierta del negocio (título o
-importe, hora e importe) con su papelera. Vacía: «No hay cuentas abiertas». Un fallo se pinta encima
-de las filas. Se cierra tocando fuera, con Esc o con el botón atrás del móvil.
+importe, hora e importe) con su papelera. El importe es el «Total» que enseña la cuenta al abrirla, ya con
+su descuento del tique. Vacía: «No hay cuentas abiertas». Un fallo se pinta encima de las filas. Se cierra
+tocando fuera, con Esc o con el botón atrás del móvil.
 
 #### Cuenta (precuenta)
 Ventana «Cuenta» que abre la impresora del pie («Imprimir cuenta»): el papel que se lleva a la mesa, con el aviso «Cuenta
@@ -417,6 +418,9 @@ Pasos:
 3. Los cobros tomados salen en «Cobros tomados»; la ✕ quita uno y, al tocar uno, vuelve al teclado para cambiarlo.
 4. Cuando el restante llega a 0, la hoja deja solo los cobros tomados y, si el efectivo dio cambio, el «Cambio»: los
    medios de pago y el teclado vuelven en cuanto quitas o cambias un cobro. Pulsa «Cobrar 18,50 €».
+5. Con cobros tomados, cerrar la hoja sin cobrar (la ✕, tocar fuera, Esc o el botón atrás del móvil) pregunta antes
+   «¿Descartar los cambios?» con «Los cobros tomados no se guardan y la cuenta sigue sin cobrar.»: «Seguir editando»
+   la deja como estaba, con sus cobros, y «Descartar cambios» la cierra sin cobrar nada.
 Entra: los medios de pago y lo que entrega el cliente.
 Sale: una venta con una fila por medio; el cambio sale siempre del efectivo y nunca se reparte.
 Si falla: mientras falte dinero, el botón dice «Faltan 5,00 €»; si los cobros no suman el total, no
@@ -542,7 +546,7 @@ Pasos:
 1. Con «Activar caja» encendido en Caja y sin sesión de caja abierta, cobra en efectivo (también un
    cobro repartido con una parte en efectivo).
 2. La hoja **Cobro** no cobra nada y dice «La caja está cerrada: abre una sesión de caja para cobrar en
-   efectivo.»; a quien puede abrirla le ofrece «Abrir sesión de caja», que abre encima del cobro la
+   efectivo.», que se quita en cuanto se elige otra forma de pago; a quien puede abrirla le ofrece «Abrir sesión de caja», que abre encima del cobro la
    ventana de apertura de **Caja**, con «Cajón», «Fondo de apertura» y «Notas». La pantalla **Vender**
    no cambia: la cuenta sigue ahí.
 3. Pulsa «Abrir sesión»: la ventana se cierra, sale «Sesión abierta» y el cobro sigue como estaba, ya
@@ -847,24 +851,44 @@ Pasos:
    mesa como el plano de sala, con su forma, sus sillas y los colores del plano (Disponible verde,
    Ocupada azul, Reservada amarilla, Bloqueada gris), con el número, la zona, las plazas («4 pax»), el
    estado y, si la tiene, la reserva de hoy («Marta · 21:00»). Sin mesas: «Aún no hay mesas. Créalas en
-   Mesas → Plano de sala.».
+   Mesas → Plano de sala.». Con Pedidos online activa y permiso de ver sus pedidos, la mesa donde espera
+   un pedido que un cliente mandó desde su QR lleva la marca del QR en la esquina de su dibujo («Pedido
+   por aceptar»), y el dibujo parpadea hasta que alguien la toca en ese dispositivo; el botón de mesa de
+   la barra de la cuenta lleva la misma señal mientras alguna parpadee, y su nombre lo dice («Asignar
+   mesa · Pedido por aceptar»). Con el movimiento reducido del dispositivo no parpadea nada: queda la
+   marca, fija.
 2. Toca una mesa Disponible o Reservada: la cuenta en pantalla se sienta allí y toma su nombre como
    título («Mesa 4»); sin cuenta aún, Mesas abre una con ese título y el TPV la pone en pantalla. Una
    cuenta a la que se quitó la mesa se vuelve a sentar igual. Las Ocupadas y Bloqueadas no se pueden
-   tocar (su título dice por qué).
-3. La cabecera de la cuenta enseña su mesa («Mesa 4») y el botón se pinta en color. La cuenta que abrió el
+   tocar (su título dice por qué), salvo la que tiene un pedido del QR que espera.
+3. Toca una mesa con un pedido del QR que espera: deja de parpadear y se abre, sin salir de Vender, una
+   ventana con la mesa y su zona («Mesa 4 · Terraza») y cada pedido que espera, como una comanda: su
+   total, cuándo llegó («Llegó a las 21:05») y sus platos con sus opciones y su nota. Con permiso de
+   aceptar o rechazar los pedidos de las mesas, **Aceptar** abre la cuenta de la mesa y manda los platos
+   a cocina, y **Rechazar** pregunta antes, porque no se puede deshacer; hecho, «Pedido de la mesa 4
+   aceptado.» (o rechazado) y la ventana se cierra. Si otro dispositivo lo decide antes, la ventana se
+   cierra sola. Nada se sienta al tocarla.
+4. La cabecera de la cuenta enseña su mesa («Mesa 4») y el botón se pinta en color. La cuenta que abrió el
    pedido que un cliente mandó desde su móvil lleva además «Pedido online».
-4. «Quitar de la mesa», en la misma ventana, suelta la mesa sin cobrar: la mesa queda libre y la cuenta
+5. «Quitar de la mesa», en la misma ventana, suelta la mesa sin cobrar: la mesa queda libre y la cuenta
    sigue abierta en **Cuentas abiertas**.
 Entra: las mesas, su estado, las zonas y la mesa de la cuenta, de Mesas (`table.table.list`,
-`table.zone.list`, `table.floor.status`, `table.session.by_order`), seguidos en vivo.
+`table.zone.list`, `table.floor.status`, `table.session.by_order`), y los pedidos de las mesas que
+esperan, de Pedidos online (`online_order.order.list`, por su nombre: Ventas no requiere Pedidos online),
+seguidos en vivo.
 Sale: nada propio; Mesas sienta (`table.session.open` con la cuenta, `.restore`) o suelta
-(`table.session.park`) con la sesión de quien atiende, y retitula la cuenta (`sale.order.set_label`).
+(`table.session.park`) con la sesión de quien atiende, y retitula la cuenta (`sale.order.set_label`);
+Pedidos online acepta o rechaza el pedido (`online_order.order.accept`, `.reject`), también con la
+sesión de quien atiende.
 Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Otro dispositivo acaba de ocupar
-esa mesa…», «Esa cuenta ya está en la mesa N.»…). Si no se pueden leer las mesas o las zonas,
+esa mesa…», «Esa cuenta ya está en la mesa N.»…), y el de Pedidos online en la ventana del pedido
+(«Este pedido ya está decidido.», la mesa fuera de servicio, un plato que ya no se vende); un fallo sin
+palabras dice «No se pudo decidir el pedido.». Si no se pueden leer las mesas o las zonas,
 «No se pudieron cargar las mesas.» con «Reintentar». Sin Mesas activa, o sin permiso de ver sus mesas y
-sentar, no hay botón ni se pregunta nada a Mesas.
-Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F08
+sentar, no hay botón ni se pregunta nada a Mesas. Sin Pedidos online activa, o sin permiso de ver sus
+pedidos, no hay señal ni se le pregunta nada, y una mesa Ocupada no se puede tocar; sin permiso de
+aceptar o rechazar, la ventana enseña el pedido sin sus botones.
+Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F05, ONLINE_ORDER-F08
 
 ### SALE-F20 Enviar la comanda a cocina y anular una línea enviada
 Estado: hecho
@@ -1244,7 +1268,8 @@ Con Facturación, la rectificativa del tique entero (R5, serie «RECT») en la m
 (INVOICE-F07); si el tique había quedado pendiente, se emite antes, en la misma anulación. Si Facturación
 sigue sin poder, la anulación sigue adelante y los dos documentos quedan pendientes, a la vista
 (SALE-F29, «Emitir ahora»). Inventario repone el stock (INVENTORY-F23) y Clientes resta la compra (CUSTOMER-F21).
-Si falla: sin motivo, «Hace falta un motivo para anular una venta»; una venta que la persona no ve (la de
+Si falla: sin motivo, «Hace falta un motivo para anular una venta» bajo el motivo, que se quita en cuanto se escribe y
+vuelve si se pulsa «Anular» otra vez sin él; una venta que la persona no ve (la de
 otro, para un empleado), «Esa venta no existe.»; si se cobró como factura
 completa, «Esta venta lleva factura completa: emite una factura rectificativa en vez de anularla.»;
 con devoluciones, «Esta venta ya tiene devoluciones: devuelve el importe que queda en vez de

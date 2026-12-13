@@ -195,8 +195,8 @@ ofrece reservar la siguiente. Cambia lo que necesites y pulsa **Guardar**.
 
 #### Detalle
 Pestaña **Ajustes** (solo para quien puede cambiarlos): «Duración por defecto (minutos)», «Antelación
-mínima para reservar (minutos)» (solo para las reservas de la clienta), «Reservar como máximo con esta
-antelación (días; 0 = sin límite)», «Permitir citas solapadas (el mostrador recibe un aviso antes)»,
+mínima para reservar (minutos)» (solo para las reservas de la clienta), «Antelación máxima para
+reservar (días)» (debajo, «0 = sin límite»), «Permitir citas solapadas (el mostrador recibe un aviso antes)»,
 «Permitir que la clienta cancele su cita», «Antelación mínima para cancelar (horas)», «El calendario empieza a las (hora)», «El calendario
 termina a las (hora)», «Intervalo entre huecos (minutos)» y «Confirmar automáticamente las citas que
 reserva la clienta» y «Ofrecer reservar la próxima cita al cobrar una»; botón **Guardar**.

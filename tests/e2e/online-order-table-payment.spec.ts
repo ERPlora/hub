@@ -10,10 +10,10 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { cleanInvoices, ensureIssuer, snapshotSeries } from './invoice-helpers';
-import { endPhoneRun, publicCall, startPhoneRun } from './online-order-helpers';
+import { endPhoneRun, publicCall, startPhoneRun, yourCheckAtEachSize } from './online-order-helpers';
 import { relayPass } from './outbox-relay';
 import { checkToPay, forgetRedsys, paidNotice, sentToRedsys, standInForRedsys } from './redsys-payments';
-import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
+import { capturedAtEachSize, THREE_SIZES } from './screen';
 
 interface Check { payable: boolean; reason: string | null; order_id: string; version: number; total: number }
 interface Started { id: string; url: string; fields: Record<string, string> }
@@ -82,12 +82,7 @@ test("REDSYS-F03 REDSYS-F04: the customer sees the check, pays it on Redsys's te
     const lines = phone.locator('[data-testid=oo-check-lines]');
     await expect(lines).toContainText(`2× Card dish ${stamp}`);
     await expect(phone.locator('[data-testid=oo-check-total]')).toContainText('15,00 €');
-    for (const size of THREE_SIZES) {
-      const label = `${size.width}x${size.height}`;
-      await phone.setViewportSize(size);
-      await expect(phone.locator('[data-testid=oo-check-total]')).toBeVisible();
-      await capturedFitting(phone, `REDSYS-F03-your-check-${label}`, label);
-    }
+    await yourCheckAtEachSize(phone, 'REDSYS-F03-your-check');
     await phone.setViewportSize(THREE_SIZES[0]);
     const pay = phone.locator('[data-testid=oo-check-sheet-submit]').last();
     await expect(pay).toHaveText('Pagar con tarjeta · 15,00 €');

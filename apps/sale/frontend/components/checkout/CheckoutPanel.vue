@@ -8,7 +8,7 @@
 // What decides is the server's: the total, the cash limit and the ticket limit (preview), the methods
 // that may charge (`allowed`), the default document (`sale.pos_settings.get`); the client only adds up
 // what the person types, and the server re-checks it all when charging.
-import { InlineFeedback } from '@erplora/ui/components';
+import { InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { HubIcon, toastWarning, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -49,8 +49,13 @@ const props = defineProps<{
 const emit = defineEmits<{
   /** The sale, and the lines it charged (none = the whole check). */
   charged: [sale: SaleOut, lineIds: readonly string[]];
+  /** Its ✕: closing it would throw away the payments it holds, if any. */
   close: [];
+  /** Off to another screen: the sheet closes at once. */
+  leave: [];
   busy: [busy: boolean];
+  /** Payments taken in a split and not yet charged: closing the sheet now would lose them. */
+  holding: [holding: boolean];
 }>();
 
 // Frozen on purpose: this opening charges what it showed, whatever the till's live check does next. Only
@@ -181,6 +186,10 @@ const steps = useTemplateRef<InstanceType<typeof CheckoutSteps>>('steps');
 const charged = shallowRef<SaleOut | null>(null);
 const handed = shallowRef(false);
 const checkout = useCheckout({ onCharged: afterCharge });
+/** The last refusal as a form says it: one about how the sale is paid goes once the way to pay changes (SALE-F08). */
+const said = useRefusal(() => (checkout.failure.value?.kind === 'refused' ? checkout.failure.value : null));
+watch([tender.method, tender.legs], () => said.changed('payments'));
+const failure = computed(() => (checkout.failure.value?.kind === 'refused' && !said.showsError.value ? null : checkout.failure.value));
 const busy = computed(() => checkout.busy.value || (charged.value !== null && !handed.value));
 const chargeOpen = computed(() => busy.value || handed.value || checkout.failure.value?.kind === 'unknown');
 /** What the steps are mounted with, once the methods are there, for a sale that charges something: the payment being
@@ -218,6 +227,8 @@ function onSplit(newLines: readonly string[]): void {
   if (partial.value) lineIds.value = [...lineIds.value, ...newLines];
 }
 watch(busy, (now) => emit('busy', now));
+const holding = computed(() => tender.legs.value.length > 0 && !chargeOpen.value);
+watch(holding, (now) => emit('holding', now));
 
 function pick(method: PaymentMethodOut): void {
   if (!tender.pick(method)) toastWarning(t('sale.checkout.cashLimitReason', { amount: money(cashLimit.value) }));
@@ -231,15 +242,14 @@ function onBlocked(reason: ChargeBlock, message: string): void {
   if (RECIPIENT_BLOCKS.has(reason.kind)) sideOpen.value = true;
 }
 
-/** The recipient as it was sent when the server refused it: its field errors last until it is edited. */
-const refusedRecipient = shallowRef('');
-watch(checkout.failure, () => (refusedRecipient.value = JSON.stringify(recipient.value)));
-/** What the server refused on a field of the recipient (SALE-F04), said under that field. */
+/** What the server refused on a field of the recipient (SALE-F04), said under that field until the recipient is edited. */
+watch(
+  () => JSON.stringify(recipient.value),
+  () => ['customer_tax_id', 'customer_id_type'].forEach((field) => said.changed(field)),
+);
 const recipientErrors = computed(() => {
-  const failure = checkout.failure.value;
-  const fields = failure?.kind === 'refused' ? failure.fields : undefined;
-  if (!fields || JSON.stringify(recipient.value) !== refusedRecipient.value) return undefined;
-  return { taxId: fields.customer_tax_id, idType: fields.customer_id_type };
+  const { customer_tax_id: taxId, customer_id_type: idType } = said.fieldErrors.value;
+  return taxId || idType ? { taxId, idType } : undefined;
 });
 watch(recipientErrors, (errors) => errors && (sideOpen.value = true));
 
@@ -260,7 +270,7 @@ function confirm(): void {
 
 function checkSales(): void {
   void router.push(SALES_PATH);
-  emit('close');
+  emit('leave');
 }
 
 /** Cash register is on in this business and this person may open its session. */
@@ -274,7 +284,7 @@ const drawerOpen = shallowRef(false);
 /** That window could not load: to Cash register to open it there; the check stays on the till. */
 function goToDrawer(): void {
   void router.push(DRAWER_PATH);
-  emit('close');
+  emit('leave');
 }
 </script>
 
@@ -454,7 +464,7 @@ function goToDrawer(): void {
       :block="block"
       :busy="checkout.busy.value"
       :ready="ready"
-      :failure="checkout.failure.value"
+      :failure="failure"
       :can-open-drawer="canOpenDrawer"
       @confirm="confirm"
       @blocked="onBlocked"

@@ -7,6 +7,7 @@ Every test with the database runs as production does: inside business A's own da
 
 import datetime as dt
 import ipaddress
+import json
 import socket
 from urllib.parse import urlsplit
 
@@ -24,7 +25,7 @@ from live.meta import all_live_app_configs, permissions_for_role
 from live.models import OutboxEvent
 from live.operations import atomic, get
 
-from apps.email_inbox import discovery
+from apps.email_inbox import credentials, discovery
 from apps.email_inbox.models import Account, AccountAccess, Conversation, Message
 from base.models import HubUser, Membership
 from base.services.sessions import ensure_hub_user
@@ -98,6 +99,20 @@ def make_account(address: str = "citas@salon.example", *, people: tuple[HubUser,
     return account
 
 
+def make_microsoft_account(
+    grant: str, address: str = "citas@salon.example", *, people: tuple[HubUser, ...] = (), **fields
+) -> Account:
+    """An account of Microsoft as its sign-in leaves it: no servers, the grant ``grant`` sealed, signed in with the
+    mailbox's own address unless ``signed_in_as`` says otherwise; ``people`` given access."""
+    values = {"signed_in_as": address, "status": Account.Status.CONNECTED, "password_token": "", **fields}
+    account = Account.objects.create(
+        address=address, transport=Account.Transport.GRAPH, grant_token=credentials.seal(grant), **values
+    )
+    for person in people:
+        AccountAccess.objects.create(account=account, person=person)
+    return account
+
+
 def make_conversation(account: Account, contact: str = "ana@cliente.example", **fields) -> Conversation:
     return Conversation.objects.create(account=account, contact_address=contact, **fields)
 
@@ -125,6 +140,24 @@ def make_user(db):
         return user
 
     return make
+
+
+@pytest.fixture
+def owner(make_user):
+    """Marta, the owner of business A."""
+    return make_user("marta", role="hub_owner", first_name="Marta")
+
+
+@pytest.fixture
+def owner_client(client, owner):
+    """A browser where the owner of business A is signed in."""
+    client.force_login(owner)
+    return client
+
+
+def post(client, path: str, data: dict):
+    """A JSON POST to the API route ``path`` of business A's host."""
+    return client.post(f"/api{path}", json.dumps(data), content_type="application/json", HTTP_HOST=HOST)
 
 
 def as_person(user, role: str = "hub_employee", scope: Scope = A, language: str = "en") -> OperationContext:

@@ -220,7 +220,22 @@
         "erasedCustomer": "Cliente borrado",
         "remove": "Quitar de la mesa",
         "seatFailed": "No se pudo sentar la cuenta en esa mesa.",
-        "removeFailed": "No se pudo quitar la mesa de la cuenta."
+        "removeFailed": "No se pudo quitar la mesa de la cuenta.",
+        "withWaiting": "{label} · Pedido por aceptar",
+        "waiting": "Pedido por aceptar",
+        "waitingHint": "Hay un pedido del QR de esta mesa esperando: tócala para aceptarlo o rechazarlo.",
+        "chipInZone": "Mesa {number} · {zone}",
+        "order": {
+          "arrived": "Llegó a las {time}",
+          "total": "Total",
+          "accept": "Aceptar",
+          "reject": "Rechazar",
+          "rejectTitle": "¿Rechazar el pedido de la mesa {number}?",
+          "rejectMessage": "Nada de él irá a la mesa ni a cocina. No se puede deshacer.",
+          "accepted": "Pedido de la mesa {number} aceptado.",
+          "rejected": "Pedido de la mesa {number} rechazado.",
+          "failed": "No se pudo decidir el pedido."
+        }
       },
       "options": {
         "choose": "Elige {n}",
@@ -281,6 +296,7 @@
     "checkout": {
       "title": "Cobrar",
       "close": "Cerrar",
+      "discardPayments": "Los cobros tomados no se guardan y la cuenta sigue sin cobrar.",
       "loadingTotal": "Calculando el total…",
       "loadingMethods": "Cargando las formas de pago…",
       "noMethods": "Este negocio no tiene ninguna forma de pago con la que cobrar.",
@@ -392,7 +408,6 @@
       "bookNext": "Reservar la próxima cita",
       "print": "Imprimir",
       "printFailed": "No se pudo imprimir",
-      "queued": "Enviado a {printer}.",
       "printElsewhere": "Este dispositivo no imprime la cuenta ni el tique: se imprimen en la caja principal.",
       "receipt": "Tique",
       "invoice": "Factura",

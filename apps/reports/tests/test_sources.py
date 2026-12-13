@@ -3,10 +3,16 @@ page after page up to the whole filtered set, as a CSV with the columns that per
 their currency and the moments on the business's clock. Too much data is refused before anything is calculated."""
 
 import datetime as dt
+import types
+from pathlib import Path
 
 import pytest
+from django.apps import apps as installed
 from django.utils import timezone
 from live.context import system_context
+from live.meta import LiveAppConfig
+from live.operations import AI, Operation, registry
+from ninja import Schema
 
 from apps.customer.models import Customer
 from apps.inventory.models import Product
@@ -260,8 +266,95 @@ def test_a_list_of_an_app_the_person_may_not_read_is_refused_by_the_name_it_was_
     assert "Categories" in refused.value.message
 
 
-def test_the_lists_a_notebook_was_opened_with_are_offered_beside_reports_own_when_the_person_may_read_them():
+def offered_keys(ctx, opened: list[dict] = ()) -> list[str]:
+    return [source.key for source in sources.offered(ctx, list(opened))]
+
+
+def test_the_lists_a_notebook_was_opened_with_are_offered_right_after_reports_own_when_the_person_may_read_them():
     opened = [{"key": "inventory.category.list", "name": "Categories"}, {"key": "sales"}]
-    keys = [source.key for source in sources.offered(ctx_for("hub_admin"), opened)]
-    assert keys == ["sales", "sale_lines", "products", "customers", "invoices", "cash_sessions", "inventory.category.list"]
-    assert "inventory.category.list" not in [source.key for source in sources.offered(ctx_with("sale.view_sale"), opened)]
+    keys = offered_keys(ctx_for("hub_admin"), opened)
+    assert keys[:7] == ["sales", "sale_lines", "products", "customers", "invoices", "cash_sessions", "inventory.category.list"]
+    assert keys.count("inventory.category.list") == 1 and keys.count("sales") == 1
+    assert "inventory.category.list" not in offered_keys(ctx_with("sale.view_sale"), opened)
+
+
+# Every list of an app on: an app added tomorrow brings its lists without Reports naming them
+
+
+class EntryRow(Schema):
+    id: int
+    amount: int
+
+
+class EntryListIn(Schema):
+    limit: int = 100
+    offset: int = 0
+
+
+class EntryListOut(Schema):
+    rows: list[EntryRow]
+    total: int
+
+
+class LedgerConfig(LiveAppConfig):
+    label = "ledger"
+    verbose_name = "Ledger"
+    kind = "app"
+    path = str(Path(__file__).parent)
+
+
+LEDGER_LIST = Operation(
+    name="ledger.entry.list",
+    kind="query",
+    permission="ledger.view_entry",
+    input=EntryListIn,
+    output=EntryListOut,
+    expose_api=False,
+    ai=AI(description="Lists the entries of the ledger, a page at a time."),
+    fn=lambda ctx, data: {"rows": [], "total": 0},
+)
+
+
+@pytest.fixture
+def ledger(monkeypatch):
+    """A made-up app installed in the Hub and turned on in the business, with one list, which Reports knows nothing of."""
+    monkeypatch.setitem(installed.app_configs, "ledger", LedgerConfig("ledger", types.ModuleType("ledger")))
+    monkeypatch.setitem(registry, LEDGER_LIST.name, LEDGER_LIST)
+    AppActivation.objects.create(host=A.key, app="ledger", state="on", chosen=True)
+    activation.forget(A.key)
+    yield
+    activation.forget(A.key)
+
+
+def test_the_list_of_an_app_reports_does_not_know_is_offered_to_whoever_may_read_it_while_it_is_on(ledger):
+    reader = ctx_with("reports.manage", "ledger.view_entry")
+    assert offered_keys(reader) == ["ledger.entry.list"]
+    assert offered_keys(ctx_with("reports.manage")) == []
+    turn_off("ledger")
+    assert offered_keys(reader) == []
+
+
+def test_the_lists_of_expenses_are_offered_while_its_app_is_on_and_the_person_may_read_them():
+    admin = ctx_for("hub_admin")
+    assert "expense.expense.list" in offered_keys(admin)
+    assert "expense.expense.list" not in offered_keys(ctx_with("sale.view_sale"))
+    turn_off("expense")
+    assert [key for key in offered_keys(admin) if key.startswith("expense.")] == []
+
+
+def test_reports_own_sources_come_first_and_each_list_is_offered_once():
+    keys = offered_keys(ctx_for("hub_admin"))
+    assert keys[:6] == ["sales", "sale_lines", "products", "customers", "invoices", "cash_sessions"]
+    assert len(keys) == len(set(keys)) and "sale.sale.list" not in keys and "inventory.product.list" not in keys
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "base.approval.list",  # the platform's, not an app's
+        "expense.statement.list",  # a screen's own read: it tells the assistant nothing
+        "sale.sale.by_staff",  # a summary of a period, not a list read a page at a time
+    ],
+)
+def test_only_the_lists_of_an_app_that_the_assistant_reads_a_page_at_a_time_are_offered(name):
+    assert name not in offered_keys(ctx_for("hub_admin"))

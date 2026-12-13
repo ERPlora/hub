@@ -15,7 +15,7 @@ import { type Page, expect, test } from '@playwright/test';
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { capture } from './captures';
 import { login, signedInSpanish } from './login';
-import { horizontalOverflow, shown } from './page-on-view';
+import { FLEET_SIZES, horizontalOverflow, shown } from './page-on-view';
 import { A } from './stack';
 import { ownerPage } from './service-helpers';
 
@@ -50,12 +50,6 @@ const PHONE = { width: 375, height: 667 } as const;
 const VIEWPORTS = [
   { label: 'desktop', width: 1440, height: 900 },
   { label: 'phone', ...PHONE },
-] as const;
-/** The three sizes the fleet looks at. */
-const SIZES = [
-  { width: 1440, height: 900 },
-  { width: 820, height: 1180 },
-  { width: 375, height: 667 },
 ] as const;
 
 const turnedOn: string[] = [];
@@ -118,7 +112,7 @@ async function countBrowserJudgements(page: Page): Promise<() => Promise<number>
 
 test('the browser never judges a settings form on its own: «Save» or Enter with a number out of range says only the page’s reason', async ({ page }) => {
   await login(page, A, NUMBER_FIELDS[0].path);
-  for (const size of SIZES) {
+  for (const size of FLEET_SIZES) {
     await page.setViewportSize(size);
     for (const { path, hook, field } of NUMBER_FIELDS) {
       const where = `${field} at ${size.width}x${size.height}`;

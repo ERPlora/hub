@@ -237,7 +237,50 @@
       "already": "La impresora está lista: el negocio ya la tenía en {address}.",
       "unreachable": "La impresora no ha vuelto con su dirección nueva. Imprime su hoja de configuración con el botón de la impresora y sigue su manual para ponerla en automático.",
       "failed": "Este dispositivo no ha podido hablar con la impresora.",
-      "ready": "Impresora lista en {address}: dale su función y guárdala."
+      "ready": "Impresora lista en {address}: dale su función y guárdala.",
+      "wifi": {
+        "network": "Red WiFi",
+        "password": "Clave de la WiFi",
+        "showPassword": "Mostrar la clave",
+        "hidePassword": "Ocultar la clave",
+        "cancel": "Cancelar",
+        "connecting": "Conectando con la impresora…",
+        "searching": "Esperando a la impresora en la WiFi del negocio…",
+        "networkUnavailable": "La tableta no se ha podido conectar a la impresora.",
+        "networkUnavailableHint": "Acepta la conexión que pide Android. Si no encuentra la impresora, haz que emita su red:",
+        "buttonSteps": {
+          "off": "Apaga la impresora.",
+          "on": "Enciéndela con FEED pulsado y no lo sueltes: imprime una hoja larga y, justo después, un papel corto. Suéltalo cuando salga el corto.",
+          "once": "Pulsa FEED una vez y espera otro papel corto. Está en chino: no hace falta leerlo.",
+          "again": "Pulsa FEED una vez más.",
+          "setUp": "Cuando imprima la hoja, pulsa «Configurar» en la tableta."
+        },
+        "unreachable": "La impresora no ha aparecido en la WiFi del negocio.",
+        "unreachableHint": "Revisa la clave y que la red no sea solo WPA3, y vuelve a pulsar «Configurar». Puede que la impresora ya no emita su red: si la tableta no la encuentra, repite los pasos del botón.",
+        "details": "Poner los datos de mi impresora",
+        "printerNetwork": "Red de la impresora",
+        "printerPassword": "Clave de esa red",
+        "printerAddress": "Dirección de la impresora",
+        "detailsHint": "Corrígelos con lo que dice la hoja de configuración de tu impresora: se imprime manteniendo pulsado el botón de avance de papel al encenderla.",
+        "photo": "Rellenar con una foto",
+        "pickPhoto": "Elegir una foto ya hecha",
+        "clientMode": "Tu impresora está buscando una WiFi en vez de emitir la suya. Haz que emita su red:",
+        "noDetails": "No hemos encontrado los datos de la impresora en esta foto.",
+        "byHand": "Puedes escribirlos a mano.",
+        "quota": "Lecturas con IA del mes agotadas",
+        "unavailable": "El asistente no contestó",
+        "notSupported": "Esta impresora no es de las que la app sabe configurar.",
+        "notSupportedHint": "Ponle la WiFi con el programa de su fabricante y después búscala con «Buscar impresoras».",
+        "printerKey": "Contraseña de la impresora",
+        "printerKeyHint": "Viene en la hoja que imprime la impresora al encenderse y en su etiqueta.",
+        "brands": {
+          "epson_wifi": {
+            "networkUnavailableHint": "Acepta la conexión que pide Android. Si no encuentra la impresora, enciéndela sin cable de red para que emita su red.",
+            "unreachableHint": "Revisa la clave y que la red no sea solo WPA3, y vuelve a pulsar «Configurar». Si la tableta ya no encuentra la impresora, apágala y enciéndela sin cable de red.",
+            "detailsHint": "Cópialos de la hoja que imprime al encenderla sin cable de red."
+          }
+        }
+      }
     },
     "summary": {
       "heading": "Cola de impresión",

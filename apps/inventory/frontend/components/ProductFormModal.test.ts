@@ -115,6 +115,7 @@ describe('ProductFormModal: new product', () => {
       description: '',
       product_type: 'physical',
       unit: 'kg',
+      box_weight: null,
       track_stock: null,
       category_ids: ['c2'],
       allergens: [],

@@ -106,6 +106,7 @@
       "supplierTaxId": "Supplier tax ID",
       "number": "Invoice number",
       "numberOptional": "Invoice number (optional)",
+      "numberHelp": "Optional",
       "vatLines": "VAT rates",
       "rate": "VAT %",
       "addVat": "Add another VAT rate",

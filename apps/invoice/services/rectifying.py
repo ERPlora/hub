@@ -103,6 +103,7 @@ def _rectify(  # noqa: PLR0913
     input=RectifyIn,
     output=IssueOut,
     ai={
+        "check": "invoice.invoice.find",
         "asks": {
             "en": (
                 "rectify FACT-2025-000317, the amount was wrong",

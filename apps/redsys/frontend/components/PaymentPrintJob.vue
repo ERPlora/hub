@@ -1,15 +1,17 @@
 <script setup lang="ts">
-// One print of a payment's receipt: the receipt printer first; without one, its paper is read once, the sale's document
-// with the QR of its VeriFactu record, the QR to ask for the full invoice and its footer, painted out of sight and printed
-// by the device, and only then is the payment noted as printed. Any other refusal (its fiscal document pending, its
-// record unreadable) is said and nothing is printed.
+// One print of a payment's receipt: the receipt printer first, and a toast names it, or warns that it waits in its queue
+// while no device prints that printer; without one, its paper is read once, the sale's document with the QR of its
+// VeriFactu record, the QR to ask for the full invoice and its footer, painted out of sight and printed by the device,
+// and only then is the payment noted as printed. Any other refusal (its fiscal document pending, its record unreadable)
+// is said and nothing is printed.
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
-import { toastError, toastSuccess } from '@erplora/ui/shell';
+import { toastError } from '@erplora/ui/shell';
 import { nextTick, onMounted, shallowRef, useTemplateRef } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { printPaper } from '../../../../base/frontend/lib/print';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
+import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import ReceiptPaper from '../../../sale/frontend/components/document/ReceiptPaper.vue';
 import { type ReceiptClaim, receiptClaim } from '../../../sale/frontend/composables/useReceiptClaim';
 import type { ReceiptOut } from '../operations/payments';
@@ -43,7 +45,7 @@ onMounted(async () => {
   try {
     try {
       const sent = await print.run({ id: props.paymentId });
-      toastSuccess(t('redsys.payments.queued', { printer: sent.printer ?? '' }));
+      sayQueued(sent, t);
     } catch (refused) {
       if ((refused as { code?: string }).code !== 'sale.no_printer') throw refused;
       await printHere();

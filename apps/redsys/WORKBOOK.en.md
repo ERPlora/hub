@@ -122,12 +122,12 @@ paying from the table on, a notice says "You are in test: customers see the paym
 on its own if another person changes the settings.
 
 #### Table page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:de13f8dfc088 -->
+<!-- from WORKBOOK.md sha256:4913404b7d20 -->
 It is the **Table page** of Online orders, the one their table's QR opens and from which they order, in the phone's
-language (Spanish or English). With paying from the table on and the table's check open with something left to charge,
-**See the check · €25.50** shows at the top and opens **Your check**: each line with its quantity, what it comes with and
-its amount, the discount if there is one and the total, also what the waiter noted and what another phone at the table
-ordered. At the bottom, **Pay by card · €25.50**. An order that was sent and that the restaurant has not accepted yet is
+language (Spanish or English). With the table's check open with something left to charge, **See the check · €25.50**
+shows at the top and opens **Your check**: each line with its quantity, what it comes with and its amount, the discount
+if there is one and the total, also what the waiter noted and what another phone at the table ordered. With paying
+from the table on, at the bottom, **Pay by card · €25.50**. An order that was sent and that the restaurant has not accepted yet is
 not on the check. Back from the bank, at the top, **Your payment** with the amount and its status:
 
 - **We are confirming your payment**, while the confirmation arrives; it updates on its own. After two minutes, "We do
@@ -309,7 +309,7 @@ a person; it is not asked for again on its own.
 Involved: REDSYS-F04, REDSYS-F05, REDSYS-F11, SALE-F02, SALE-F22, SALE-F24
 
 ### REDSYS-F07 Give the receipt of an online payment at the till
-<!-- from WORKBOOK.md sha256:fbf3307fe56d -->
+<!-- from WORKBOOK.md sha256:39d44809e63f -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager, administrator, owner; the assistant, with the session of whoever speaks
@@ -320,8 +320,11 @@ Steps:
    Receipt says "Printed".
 2. If it did not come out, it says "To print", and the notification centre says "1 receipt of an online payment to print"
    and leads to **Online payments**.
-3. On its row, press **Print receipt**: it comes out of the receipt printer, and the payment no longer counts in the
-   notice. As the charge had not printed it, it comes out as the original; the next times, as "DUPLICATE".
+3. On its row, press **Print receipt**: it comes out of the receipt printer, "Sent to Till." reads, for example, and
+   the payment no longer counts in the notice. As the charge had not printed it, it comes out as the original; the next
+   times, as "DUPLICATE". If no device prints that printer now, the notice says the receipt waits in its queue until the
+   one next to it is on and set up in Printing → Devices ("In Till's queue, but no device is printing now: …"), never
+   "Sent to …".
 4. Without a receipt printer, it goes out through the device's print dialog, just like the sale's document in **Sales**
    and on the printer: with VeriFactu, with its "Tax QR", "VERI*FACTU" and its CSV once the AEAT accepted it; on a
    receipt, the QR to ask for the full invoice with its code under it; and the receipt footer from the Sales settings.

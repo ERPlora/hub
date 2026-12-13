@@ -88,14 +88,17 @@ describe('SupplierList', () => {
     s.table().vm.$emit('rowClick', SUPPLIER);
     await flush();
     s.answerBy({
-      '/api/expense/suppliers/update': [409, { error: { code: 'expense.supplier_exists', message: 'There is already a supplier with that tax ID.' } }],
+      '/api/expense/suppliers/update': [409, { error: {
+        code: 'expense.supplier_exists', message: 'There is already a supplier with that tax ID.',
+        fields: { tax_id: 'There is already a supplier with that tax ID.' },
+      } }],
     });
     await s.wrapper.getComponent(FormModal).vm.$emit('submit');
     await flush();
     const tax = s.wrapper.get('[data-testid="expense-supplier-tax-id"]');
     expect((tax.element as HTMLElement & { errorText?: string }).errorText).toBe('There is already a supplier with that tax ID.');
     expect(s.wrapper.getComponent(FormModal).props('open')).toBe(true);
-    expect(s.wrapper.getComponent(FormModal).props('error')).toEqual({
+    expect(s.wrapper.getComponent(FormModal).props('error')).toMatchObject({
       message: 'There is already a supplier with that tax ID.',
       code: 'expense.supplier_exists',
       status: 409,
@@ -141,5 +144,24 @@ describe('SupplierList', () => {
     const request = await downloadList(mounted.wrapper, 'csv');
     expect(exportList).toHaveBeenCalledWith(request);
     expect(request.columns.map((column) => column.key)).toEqual(['name', 'tax_id', 'expense_count']);
+  });
+});
+
+describe('SupplierList: closing a supplier form with a change not saved (BASE-F05)', () => {
+  it('as opened closes; a change asks «Discard changes?»; back as opened closes again', async () => {
+    const s = await setup();
+    await s.result('expense.supplier.list', PAGE);
+    s.table().vm.$emit('rowClick', SUPPLIER);
+    await flush();
+    const name = () => s.wrapper.get('[data-testid="expense-supplier-name"]').element;
+    const type = (value: string): void => {
+      name().dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
+    };
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('expense-supplier-form'),
+      change: () => type('Iberdrola Clientes'),
+      restore: () => type(SUPPLIER.name),
+    });
   });
 });

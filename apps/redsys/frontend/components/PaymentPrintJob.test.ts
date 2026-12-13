@@ -1,4 +1,4 @@
-import { toastError, toastSuccess } from '@erplora/ui/shell';
+import { toastError, toastSuccess, toastWarning } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { printPaper } from '../../../../base/frontend/lib/print';
@@ -42,11 +42,21 @@ beforeEach(() => {
 
 describe('PaymentPrintJob', () => {
   it('asks the queue once and, when a printer takes it, ends without reading the paper', async () => {
-    const s = await setup({ [PRINT]: [200, { queued: true, job_id: 'j1', printer: 'Till' }] });
+    const s = await setup({ [PRINT]: [200, { queued: true, job_id: 'j1', printer: 'Till', waits_for_device: false }] });
     expect(calls(s)).toEqual([['POST', PRINT, {}, { id: 'p1' }]]);
     expect(toastSuccess).toHaveBeenCalledWith('Sent to Till.');
     expect(s.wrapper.findComponent(ReceiptPaper).exists()).toBe(false);
     expect(s.wrapper.emitted('done')).toHaveLength(1);
+  });
+
+  it('queued with no device printing the receipt printer now: warns that it waits in its queue, never «Sent to»', async () => {
+    const s = await setup({ [PRINT]: [200, { queued: true, job_id: 'j1', printer: 'Till', waits_for_device: true }] });
+    expect(calls(s)).toEqual([['POST', PRINT, {}, { id: 'p1' }]]);
+    expect(toastWarning).toHaveBeenCalledExactlyOnceWith(
+      "In Till's queue, but no device is printing now: it comes out once the one next to that printer is on and set up in Printing › Devices.",
+    );
+    expect(toastSuccess).not.toHaveBeenCalled();
+    expect(s.wrapper.findComponent(ReceiptPaper).exists()).toBe(false);
   });
 
   it('without a receipt printer reads the receipt once, prints it on the device and only then notes it there', async () => {

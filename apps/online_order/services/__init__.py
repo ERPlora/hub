@@ -41,7 +41,7 @@ from apps.online_order.schemas import (
     SettingsOut,
     TableCodeOut,
 )
-from apps.table.schemas.tables import TableRefIn
+from apps.online_order.schemas.said import QrTableRefIn
 from base.apps_on import active_apps
 from base.catalog_groups import every_row
 from base.operations import call
@@ -60,7 +60,7 @@ CODE_BYTES = 16
     kind="command",
     repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
     permission="online_order.change_qr_code",
-    input=TableRefIn,
+    input=QrTableRefIn,
     output=TableCodeOut,
     expose_api=True,
     ai={
@@ -68,6 +68,7 @@ CODE_BYTES = 16
         "its ordering QR: the QR printed before stops working at once and the new one has to be printed. A table "
         "without a code gets its first one. It cannot be undone.",
         "risk": "high",
+        "check": "online_order.qr_code.table",
         "asks": {
             "en": (
                 "regenerate the QR code of table 4 on the terrace",
@@ -80,7 +81,7 @@ CODE_BYTES = 16
         },
     },
 )
-def regenerate_qr_code(ctx: OperationContext, data: TableRefIn) -> dict:
+def regenerate_qr_code(ctx: OperationContext, data: QrTableRefIn) -> dict:
     """One upsert on the table's row: two regenerations at once of a table without a code never collide."""
     table = call(ctx, "table.table.get", data.model_dump(exclude_none=True))
     code = TableCode(table_id=table.id, code=secrets.token_urlsafe(CODE_BYTES), issued_at=timezone.now())

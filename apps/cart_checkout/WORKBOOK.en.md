@@ -143,7 +143,7 @@ or chosen has not been saved: "Keep editing" keeps it and "Discard changes" clos
 With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:673221c45f92 -->
+<!-- from WORKBOOK.md sha256:5db973d694ac -->
 
 | ID | Flow | Status |
 |---|---|---|
@@ -161,6 +161,15 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | CART_CHECKOUT-F12 | Look up carts, lines and orders | done |
 | CART_CHECKOUT-F13 | Tell other apps what happens | done |
 | CART_CHECKOUT-F14 | Erase a customer's personal data | done |
+
+Through the assistant, the cart and the order said in words are looked up as the action will look them up, and the
+card shows the one it finds: the cart by its session, or by its customer with the full name the cart has ("Customer:
+Ana García" when "ana" was said), and the order by its number. When adding a line, emptying, abandoning, deleting or
+starting the order of a cart, and when marking an order paid, failed or completed, words that fit several carts or
+none, or a number that is no order's, bring up no card: the assistant hears which ones fit, or that it does not
+exist, and asks which one. The customer said next to the session does not show on the card, because the action takes
+the cart by its session. The "yes" holds only for what the card showed: if, before confirming, what was said comes to
+be another cart's or several, nothing is touched.
 
 ### CART_CHECKOUT-F01 Create a cart
 <!-- from WORKBOOK.md sha256:bf8c5cc3bc7a -->
@@ -184,18 +193,18 @@ is kept. Without permission, it is refused.
 Involved: BASE-F05
 
 ### CART_CHECKOUT-F02 Add a line to a cart
-<!-- from WORKBOOK.md sha256:75012e644f70 -->
+<!-- from WORKBOOK.md sha256:81ce5bf00de6 -->
 Status: done
 Actor: manager, administrator, owner, assistant
 Screen: assistant
 Steps:
 1. Ask the assistant to add a product to a cart, saying the cart (its session, or the customer's email or
    name), the product's reference and name, the quantity and the unit price.
-2. Confirm the assistant's card, which says the cart by its session (for example, sess_a1b2c3) or by the
-   customer said, never by its internal code; then the line (the product, the quantity as the person's
-   language writes it and the unit price in the cart's currency) and the reference («Pedro · Bravas
-   (portion) · 4 · €6.00 · BRAVAS»). If the cart is not found or what was said fits several, the card gives
-   the price in no currency: the action refuses it on confirming.
+2. Confirm the assistant's card, which says the cart by its session (for example, sess_a1b2c3) or by its
+   customer with their full name, never by its internal code; then the line (the product, the quantity as
+   the person's language writes it and the unit price in the cart's currency) and the reference («Pedro
+   García · Bravas (portion) · 4 · €6.00 · BRAVAS»). If what was said is no cart or fits several, no card
+   comes up: the assistant asks which one.
 3. The line is saved and the cart's totals (items and amount) are recalculated.
 In: the cart; the product's reference and name (free text: they are not checked against the
 catalogue), optional SKU and variant attributes (size, colour…), a quantity greater than zero and at most
@@ -231,14 +240,14 @@ total above what fits in a cart, under the quantity. Nothing changes.
 Involved: none
 
 ### CART_CHECKOUT-F04 Empty a cart
-<!-- from WORKBOOK.md sha256:3e18c5ecbb3f -->
+<!-- from WORKBOOK.md sha256:a76463300cff -->
 Status: done
 Actor: manager, administrator, owner, assistant
 Screen: assistant
 Steps:
 1. Ask the assistant to empty a cart.
-2. Confirm the card, which says the cart by its session (for example, sess_a1b2c3), never by its
-   internal code.
+2. Confirm the card, which says the cart by its session (for example, sess_a1b2c3) or by its customer
+   with their full name, never by its internal code.
 3. All its lines are removed and the totals go back to zero; the cart stays **Active**.
 In: the cart.
 Out: the cart with no lines, totals at zero (`cart_checkout.cart.cleared`). Emptying one that was already
@@ -262,7 +271,7 @@ the table, and nothing changes.
 Involved: none
 
 ### CART_CHECKOUT-F06 Delete a cart
-<!-- from WORKBOOK.md sha256:6a9c2306189a -->
+<!-- from WORKBOOK.md sha256:1154be8dc53f -->
 Status: done
 Actor: manager, administrator, owner, assistant
 Screen: Carts
@@ -270,7 +279,7 @@ Steps:
 1. In **Carts**, on the row, tap **Delete**.
 2. Confirm "Delete the cart sess_a1b2c3?" with **Delete**; **Cancel** leaves it as it was.
 3. The cart disappears from the list. The assistant asks for a stronger confirmation (a dangerous action)
-   and says the cart by its session.
+   and says the cart by its session or by its customer with their full name.
 In: the cart.
 Out: the cart deleted in any status, also Converted (`cart_checkout.cart.deleted`). Its
 orders still exist and its session is free for another cart.
@@ -299,15 +308,15 @@ is brought up to date at that moment.
 Involved: none
 
 ### CART_CHECKOUT-F08 Start the order from a cart
-<!-- from WORKBOOK.md sha256:836b364ece4a -->
+<!-- from WORKBOOK.md sha256:9ca067770c22 -->
 Status: done
 Actor: manager, administrator, owner, assistant
 Screen: assistant
 Steps:
 1. Ask the assistant to start the order of a cart and, if you want, the customer's email, the
    shipping and billing addresses, the shipping method, the payment method and some notes.
-2. Confirm the card, which says the cart by its session (for example, sess_a1b2c3), never by its
-   internal code.
+2. Confirm the card, which says the cart by its session (for example, sess_a1b2c3) or by its customer
+   with their full name, never by its internal code.
 3. An **Initiated** order shows in **Orders** with the number `OS-YYYYMMDD-NNNN` (consecutive per day
    of the business, with no gaps) and the cart's total copied at that moment, in its currency.
 In: the cart; the customer's email (without it, the cart's); addresses (if the billing one is missing the
@@ -432,7 +441,7 @@ Involved: none
 <!-- from WORKBOOK.md sha256:c9b7e8d1a54f -->
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:3e9a1dcd02fd -->
+<!-- from WORKBOOK.md sha256:9b6dede5aad1 -->
 
 | Operation | What it gives | Flows |
 |---|---|---|
@@ -442,6 +451,8 @@ Involved: none
 | `cart_checkout.item.get` | A line by its id. | F12 |
 | `cart_checkout.order.list` | Orders, with search, filters, sorting and pages of up to 100. | F12 |
 | `cart_checkout.order.get` | An order with everything (addresses, methods, dates, notes), by id or number. | F12 |
+| `cart_checkout.cart.find` | The cart an action takes by what was said (id, session or customer), as the action looks it up: what the assistant's card reads to name it and what it checks before showing it. It asks for managing carts or checking out; it is no assistant tool and has no route in the API. | F02, F04, F05, F06, F08 |
+| `cart_checkout.order.find` | The order an action takes by its number, likewise. It asks for checking out. | F09, F10, F11 |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:bb6c0bb02551 -->

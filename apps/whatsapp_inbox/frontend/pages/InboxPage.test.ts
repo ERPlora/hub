@@ -5,7 +5,7 @@
 // (also from `?conversation=`); the notices: number not connected or to reconnect (with «Go to Settings», where it
 // is connected, for whoever configures), month spent, number erased; every state of the screen.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { AppPage, applySurface } from '@erplora/ui/shell';
+import { AppPage, applySurface, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -241,12 +241,14 @@ describe('InboxPage: the conversation above the list', () => {
     expect(s.wrapper.findComponent(ConversationPanel).props('conversationId')).toBe('c2');
   });
 
-  it('after erasing a number the panel closes and the page says so', async () => {
+  it('after erasing a number the panel closes and a toast says so, which leaves the list where it is', async () => {
     const s = await setup({ path: '/whatsapp_inbox/inbox?conversation=c1' });
     s.wrapper.findComponent(ConversationPanel).vm.$emit('erased');
     await flush();
     expect(s.wrapper.findComponent(ConversationPanel).exists()).toBe(false);
-    expect(s.find('whatsapp-inbox-erased').text()).toContain('The data of this number has been erased.');
+    expect(toastSuccess).toHaveBeenCalledOnce();
+    expect(toastSuccess).toHaveBeenCalledWith('The data of this number has been erased.');
+    expect(s.find('whatsapp-inbox-erased').exists()).toBe(false);
   });
 });
 

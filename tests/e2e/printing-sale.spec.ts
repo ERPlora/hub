@@ -1,12 +1,16 @@
 // Sales and Invoicing ask Printing for their paper, in Chrome (apps/printing/WORKBOOK.md PRINTING-F07, F08, F09,
 // F13; SALE-F01, F21, F29; INVOICE-F18): with a receipt printer and a system printer in the business,
 //   - the till's charge in cash puts its receipt in the receipt printer's queue with the order to open the
-//     drawer (a card charge, without it), and says where it went; «Print» on the sale's document queues a copy;
+//     drawer (a card charge, without it), and says it waits there, as no device prints that printer in this run;
+//     «Print» on the sale's document queues a copy;
 //   - «Reprint» on a row of Sales queues a copy of that sale's receipt;
 //   - «Print bill» of an open check queues the bill;
-//   - «Print / PDF» of an invoice queues its A4 page for the system printer.
+//   - «Print / PDF» of an invoice queues its A4 page for the system printer and says it waits there while no device
+//     prints that printer, and where it went once one does.
 // Screenshots of each flow in the three viewports. What is made here is deleted, and the settings put back,
 // after it.
+import { randomUUID } from 'node:crypto';
+
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -16,14 +20,19 @@ import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { a4, cleanInvoices, ensureIssuer, issueByHand, openInvoice, snapshotSeries } from './invoice-helpers';
-import { flowShots } from './printing-helpers';
+import { fleetShots, flowShots, forgetDevices, printerJobs, setUpFromItself, waitsIn } from './printing-helpers';
 import { chargeByApi, cleanSales, drawerOff, newestSaleOf, restoreDrawer, stamp } from './sale-helpers';
 import { rowAction } from './service-helpers';
-import { toastSaying } from './toast-helpers';
+import { dismissToasts, toastSaying } from './toast-helpers';
+import { pressBarAction } from './topbar';
 
 const RUN = stamp();
 const TILL = `e2e Till ${RUN}`;
 const OFFICE = `e2e Office ${RUN}`;
+/** No device prints the till's printer in this run: each paper waits in its queue, and the till says so. */
+const WAITS = waitsIn(TILL);
+/** The device set up next to the office's printer once its first page waited. */
+const OFFICE_DEVICE = randomUUID();
 let coffee: Product;
 let methods: Record<string, string>;
 let till: string;
@@ -68,6 +77,7 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(() => {
   try {
     psql(`delete from printing_printjob where printer_id in (select id from printing_printer where name like 'e2e %')`);
+    forgetDevices('e2e %', { ids: [OFFICE_DEVICE] });
     if (settingsBefore) {
       psql(
         `update printing_settings set open_drawer_on_sale = ${settingsBefore.open_drawer_on_sale}, ` +
@@ -86,11 +96,7 @@ test.afterAll(() => {
   }
 });
 
-async function jobsOf(context: BrowserContext, printer: string): Promise<Job[]> {
-  const res = await api<{ rows: Job[] }>(context, A, 'GET', `/printing/jobs?printer_id=${printer}&limit=100`);
-  expect(res.status).toBe(200);
-  return res.data.rows;
-}
+const jobsOf = (context: BrowserContext, printer: string): Promise<Job[]> => printerJobs<Job>(context, printer);
 
 /** The newest job of `printer` once there are `count`. */
 async function newest(context: BrowserContext, printer: string, count: number): Promise<Job> {
@@ -125,7 +131,7 @@ test('PRINTING-F07, F13, F08: the charge queues its receipt (the drawer only wit
   await expect(sheet).toBeHidden();
 
   // In the charge's own transaction: the receipt, with the order to open the drawer (cash came in).
-  await expect(toastSaying(page, `Sent to ${TILL}.`)).toBeVisible();
+  await expect(toastSaying(page, WAITS)).toBeVisible();
   const cash = await newestSaleOf(context, coffee.sku);
   const receipt = await newest(context, till, 1);
   expect([receipt.document_type, receipt.format, receipt.source_app, receipt.reference, receipt.printer_name, receipt.open_drawer]).toEqual([
@@ -163,7 +169,7 @@ test('PRINTING-F08: «Reprint» on a row of Sales queues a copy of its receipt',
   const row = shown(page).locator(`[data-testid=sales-table-row][data-id="${sale.id}"]`);
   await expect(row.first()).toBeVisible();
   await rowAction(page, 'sales-table', sale.id, 'reprint');
-  await expect(toastSaying(page, `Sent to ${TILL}.`)).toBeVisible();
+  await expect(toastSaying(page, WAITS)).toBeVisible();
   const copy = await newest(context, till, before + 1);
   expect([copy.document_type, copy.reference, copy.source_app]).toEqual(['receipt', sale.invoice_number || sale.number, 'sale']);
   await flowShots(page, 'PRINTING-F08', async (p) => {
@@ -182,7 +188,7 @@ test('PRINTING-F09: «Print bill» of an open check queues the bill, each press 
   await expect(bill).toBeVisible();
   await expect(bill.locator('[data-testid=pos-prebill-print]')).toBeEnabled();
   await bill.locator('[data-testid=pos-prebill-print]').click();
-  await expect(toastSaying(page, `Sent to ${TILL}.`)).toBeVisible();
+  await expect(toastSaying(page, WAITS)).toBeVisible();
   const queued = await newest(context, till, before + 1);
   expect([queued.document_type, queued.source_app, queued.open_drawer]).toEqual(['prebill', 'sale', false]);
   await flowShots(page, 'PRINTING-F09', async (p) => {
@@ -202,10 +208,20 @@ test('INVOICE-F18 → PRINTING-F08: «Print / PDF» of an invoice queues its A4 
     lines: [{ description: 'e2e Course', quantity: '1', unit_price: 10000, tax_rate: '21' }],
   });
   await openInvoice(page, created);
-  const detail = shown(page);
-  await detail.locator('[data-testid=invoice-document-print]').click();
-  await expect(toastSaying(page, `Sent to ${OFFICE}.`)).toBeVisible();
-  const page_ = await newest(context, office, 1);
+  // No device prints the office's printer yet: at each size, a press says the page waits in its queue.
+  await fleetShots(page, 'INVOICE-F18-waits', async (p) => {
+    await dismissToasts(p);
+    await pressBarAction(p, 'invoice-document-print');
+    await expect(toastSaying(p, waitsIn(OFFICE))).toBeVisible();
+  });
+  await dismissToasts(page);
+  await setUpFromItself(context, OFFICE_DEVICE, `e2e Office device ${RUN}`, office);
+  await fleetShots(page, 'INVOICE-F18-sent', async (p) => {
+    await dismissToasts(p);
+    await pressBarAction(p, 'invoice-document-print');
+    await expect(toastSaying(p, `Sent to ${OFFICE}.`)).toBeVisible();
+  });
+  const page_ = await newest(context, office, 6);
   expect([page_.document_type, page_.format, page_.reference, page_.source_app, page_.printer_name]).toEqual([
     'invoice',
     'a4',

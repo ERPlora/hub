@@ -15,12 +15,11 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
   type StatusPillTone,
 } from '@erplora/ui/components';
 import { useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
+import { AppPage, HubIcon, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
@@ -158,7 +157,6 @@ const correcting = ref<RecordOut | null>(null);
 const correctOpen = ref(false);
 const historyOf = ref<RecordOut | null>(null);
 const historyOpen = ref(false);
-const corrected = ref(false);
 
 function onAction({ actionId, row }: { actionId: string; row: RecordOut }): void {
   if (actionId === 'correct') {
@@ -172,7 +170,7 @@ function onAction({ actionId, row }: { actionId: string; row: RecordOut }): void
 }
 
 function onCorrected(): void {
-  corrected.value = true;
+  toastSuccess(t('attendance.correct.corrected'));
 }
 </script>
 
@@ -189,15 +187,6 @@ function onCorrected(): void {
       :error="error"
     />
     <PresenceCard v-if="team && !blocked" />
-    <InlineFeedback
-      v-if="corrected"
-      tone="success"
-      dismissible
-      data-testid="attendance-records-corrected"
-      @dismiss="corrected = false"
-    >
-      {{ $t('attendance.correct.corrected') }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

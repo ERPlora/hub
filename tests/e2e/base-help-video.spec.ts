@@ -14,7 +14,7 @@ import {
 } from './help-video-helpers';
 import { THREE_SIZES_TALL_TABLET } from './screen';
 import { pressHelp } from './topbar';
-import { refusedToPlay } from './youtube-refusal';
+import { embeddable, refusedToPlay } from './youtube-refusal';
 
 const VIDEO = 'dIppfjMEKWo';
 const SRC = embed(VIDEO);
@@ -69,12 +69,20 @@ for (const size of THREE_SIZES_TALL_TABLET) {
 
 test("the player's own YouTube link opens the video in a new tab and leaves the Hub where it was", async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const refused = page.waitForResponse(refusedToPlay, { timeout: 60_000 }).then(() => true, () => false);
+  const playsElsewhere = await embeddable(context.request, VIDEO);
+  const refused = page.waitForResponse((answer) => refusedToPlay(answer, playsElsewhere), { timeout: 60_000 }).then(
+    () => true,
+    () => false,
+  );
   await playInventoryVideo();
   const link = player().locator(`a[target="_blank"][href*="watch?v=${VIDEO}"]`).first();
   // A player YouTube refuses to this network has no link to follow (youtube-refusal.ts). Elsewhere the link tells that
-  // it played: a player YouTube already gave this page is not asked for again.
-  const notPlayed = await Promise.race([refused, link.waitFor({ state: 'attached' }).then(() => false)]);
+  // it played: a player YouTube already gave this page is not asked for again. No refusal decides nothing: without the
+  // link within the minute, the test fails here.
+  const notPlayed = await Promise.race([
+    refused.then((yes) => (yes ? true : new Promise<boolean>(() => {}))),
+    link.waitFor({ state: 'attached', timeout: 60_000 }).then(() => false),
+  ]);
   test.skip(notPlayed, 'YouTube refuses to play its videos to this network');
   const { x, y, width, height } = (await frame().boundingBox())!;
   await page.mouse.move(x + width / 2, y + height / 2);
