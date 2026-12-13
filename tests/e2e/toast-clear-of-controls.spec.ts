@@ -1,21 +1,24 @@
 // flow: ONLINE_ORDER-F12, INVOICE-F36 — a toast takes no tap meant for a control of the screen or of its open sheet: at
-// the bottom edge it sits above the screen's bottom bar and then above every control it would cover, at the top edge
-// below every control, and only where the screen has no band clear of controls (a form that fills a phone) it keeps its
-// place and lets taps through. Seen first at the foot of Online orders › Settings, where «Enlace copiado» sat on
-// «Imprimir QR» and «Descargar QR»; then checked on every screen of the salon's and the restaurant's QA journeys, as it
-// opens and scrolled to its foot, and in the sheet its «+» opens, at a desk, a tablet held sideways and upright, and a
-// phone.
+// the bottom edge it sits above the screen's bottom bar and then above the controls it would cover, at the top edge below
+// them, a short stretch from its edge at most and never in the other toast's half of the window; where that stretch has
+// no band clear of controls (a form that fills a phone, a full list) it keeps its edge and lets taps through, but on its
+// own «Deshacer». Seen first at the foot of Online orders › Settings, where «Enlace copiado» sat on «Imprimir QR» and
+// «Descargar QR»; then checked with thirty products in the business on every screen of the salon's and the restaurant's
+// QA journeys, as it opens (with a toast at each edge at once) and scrolled to its foot, and in the sheet its «+» opens,
+// at a desk, a tablet held sideways and upright, and a phone; and on Inventory › Products and the point of sale full, a
+// tap on «Deshacer» undoes.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { openWhenFree } from './busy-page';
 import { capture } from './captures';
+import { cleanInventory, createProduct, stamp } from './inventory-helpers';
 import { journeyApps, registeredRoutes, screensAmong } from './journey-screens';
 import { signedInSpanish } from './login';
 import { LOADING, shown } from './page-on-view';
 import { A } from './stack';
 import { settled, untilStill } from './still';
-import { type Cover, coverOf, type Edge } from './toast-cover';
+import { type Cover, coverOf, type Pair, pairOf } from './toast-cover';
 import { dismissToasts, newestToast, shellUrl, toastWithId } from './toast-helpers';
 import { withinTime } from './within-time';
 
@@ -27,8 +30,13 @@ const SIZES = [
 ] as const;
 type Size = (typeof SIZES)[number];
 
-/** The toast the sweep shows: a confirmation with no button, on screen until the sweep closes it. */
-const NOTICE = { message: 'Enlace copiado', tone: 'success', duration: 60_000, id: 'clear-of-controls' };
+/** The toasts the sweep shows, on screen until the sweep closes them: at the bottom one with «Deshacer», at the top one
+ *  with no button, as the point of sale says a round went to the kitchen. */
+const NOTICE = { message: 'Fila quitada', tone: 'success', duration: 60_000, id: 'clear-of-controls' };
+const TOP_NOTICE = { message: 'Ronda 2 enviada a cocina', tone: 'success', duration: 60_000, id: 'clear-of-controls-top', position: 'top' };
+
+/** As many products as a small business has, so that its lists and its point of sale fill the screen. */
+const PRODUCTS = 30;
 
 const OPEN_SHEET = 'ion-modal:not(.overlay-hidden)';
 
@@ -46,10 +54,14 @@ test.beforeAll(async ({ browser }) => {
   ({ context, page } = await signedInSpanish(browser, SIZES[0], '/'));
   await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: A });
   await turnOnMissing(context, A, journeyApps().filter((app) => app !== 'base'), turnedOn);
+  cleanInventory();
+  const run = stamp();
+  for (let n = 1; n <= PRODUCTS; n++) await createProduct(context, { name: `E2E Aviso ${n}`, sku: `E2E-AVISO-${run}-${n}` });
   shell = await shellUrl(page);
 });
 
 test.afterAll(async () => {
+  cleanInventory();
   await turnOffTurnedOn(context, A, turnedOn);
   await context.close();
 });
@@ -75,34 +87,71 @@ async function toTheFoot(content: Locator): Promise<void> {
   await timed('settling at the foot', settled(page));
 }
 
-/** What is wrong with `cover`: a tap the toast takes, or a control it covers on a screen that had room clear of them. */
+/** What is wrong with `cover`: a tap the pill takes, a tap «Deshacer» takes on a screen that had room for the toast, or
+ *  a control it covers on a screen that had room clear of them. */
 function faults(where: string, cover: Cover): string[] {
   const out = cover.stolen.map((control) => `${where}: the toast takes the tap meant for ${control}`);
+  if (!cover.seeThrough) out.push(...cover.takenByButton.map((control) => `${where}: «Deshacer» takes the tap meant for ${control}`));
   if (cover.covered.length && (!cover.seeThrough || cover.room)) {
     out.push(`${where}: the toast covers ${cover.covered.join(', ')} with room clear of every control on the screen`);
   }
   return out;
 }
 
-/** What is wrong with the sweep's toast at `edge` on the screen as it is now, shown as a screen shows one and closed
- *  after; a screenshot of it, with the toast on screen, when something is. */
-async function faultsNow(where: string, edge: Edge = 'bottom'): Promise<string[]> {
-  const shown = page.evaluate(async ({ url, notice }) => {
+/** Where «Deshacer» lies on a control of a screen with no room for the toast: declared, it keeps its own tap, and kept
+ *  in the report as an annotation. */
+function declared(where: string, cover: Cover): void {
+  if (!cover.seeThrough) return;
+  for (const control of cover.takenByButton) test.info().annotations.push({ type: '«Deshacer» over a control, no room', description: `${where}: ${control}` });
+}
+
+/** What is wrong with a toast at each edge at once. */
+function pairFaults(where: string, pair: Pair): string[] {
+  const out: string[] = [];
+  if (pair.overlap) out.push(`${where}: the toast at the bottom lies on the toast at the top`);
+  if (!pair.halves) out.push(`${where}: a toast left its half of the window`);
+  if (!pair.undoReached) out.push(`${where}: a tap on «Deshacer» does not reach it`);
+  return out;
+}
+
+/** Shows the sweep's toast with «Deshacer» at the bottom, and with `withTop` the one at the top at once, as a screen
+ *  shows them; «Deshacer» marks the page (`window.undone`). */
+async function showNotices(withTop: boolean): Promise<void> {
+  const shown = page.evaluate(async ({ url, notice, top }) => {
     const ui = (await import(url)) as { toast: (options: object) => string };
-    ui.toast(notice);
-  }, { url: shell, notice: { ...NOTICE, position: edge } });
-  await timed('showing the toast', shown);
+    if (top) ui.toast(top);
+    ui.toast({ ...notice, action: { label: 'Deshacer', run: () => Object.assign(window, { undone: true }) } });
+  }, { url: shell, notice: NOTICE, top: withTop ? TOP_NOTICE : undefined });
+  await timed('showing the toasts', shown);
   await expect(toastWithId(page, NOTICE.id)).toBeVisible();
-  await timed('the toast settling', untilStill(page));
-  const found = faults(where, await timed('measuring what the toast covers', coverOf(page, edge)));
-  if (found.length) await capture(page, `TOAST-CLEAR-${where.replace(/[^a-z0-9]+/gi, '-')}`);
-  // Closed through the shell: with a sheet open, its focus trap keeps the keyboard off the toast.
-  const closed = page.evaluate(async ({ url, id }) => {
+  if (withTop) await expect(toastWithId(page, TOP_NOTICE.id)).toBeVisible();
+  await timed('the toasts settling', untilStill(page));
+}
+
+/** Closes the sweep's toasts through the shell: with a sheet open, its focus trap keeps the keyboard off them. */
+async function noticesClosed(): Promise<void> {
+  const closed = page.evaluate(async ({ url, ids }) => {
     const ui = (await import(url)) as { dismissToast: (id: string) => boolean };
-    ui.dismissToast(id);
-  }, { url: shell, id: NOTICE.id });
-  await timed('closing the toast', closed);
+    for (const id of ids) ui.dismissToast(id);
+  }, { url: shell, ids: [NOTICE.id, TOP_NOTICE.id] });
+  await timed('closing the toasts', closed);
   await expect(toastWithId(page, NOTICE.id)).toHaveCount(0);
+  await expect(toastWithId(page, TOP_NOTICE.id)).toHaveCount(0);
+}
+
+/** What is wrong with the sweep's toasts on the screen as it is now (with `withTop`, one at each edge at once), closed
+ *  after; a screenshot of them on screen when something is. */
+async function faultsNow(where: string, withTop = false): Promise<string[]> {
+  await showNotices(withTop);
+  const cover = await timed('measuring what the toast covers', coverOf(page, 'bottom'));
+  declared(where, cover);
+  const found = faults(where, cover);
+  if (withTop) {
+    found.push(...faults(`${where}, at the top edge`, await timed('measuring the toast at the top', coverOf(page, 'top'))));
+    found.push(...pairFaults(where, await timed('measuring both toasts', pairOf(page))));
+  }
+  if (found.length) await capture(page, `TOAST-CLEAR-${where.replace(/[^a-z0-9]+/gi, '-')}`);
+  await noticesClosed();
   return found;
 }
 
@@ -132,8 +181,7 @@ async function sheetClosed(address: string): Promise<void> {
 async function faultsOf(address: string, size: Size): Promise<string[]> {
   const where = `${address} at ${size.label}`;
   await sized(size);
-  const found = await faultsNow(`${where}, as it opens`);
-  found.push(...(await faultsNow(`${where}, as it opens, at the top edge`, 'top')));
+  const found = await faultsNow(`${where}, as it opens`, true);
   await toTheFoot(shown(page).locator('ion-content'));
   found.push(...(await faultsNow(`${where}, at its foot`)));
   const sheet = await sheetOfAdd(address);
@@ -172,6 +220,30 @@ test('ONLINE_ORDER-F12: right after «Copiar enlace», «Enlace copiado» leaves
       await dismissToasts(page);
     });
   }
+});
+
+// With thirty products, Inventory › Products and the point of sale fill the screen with rows and tiles: the toast at the
+// bottom went up to the bar at the top, onto the toast at the top edge, and a tap on its «Deshacer» fell on the other one.
+test('with thirty products, on Inventory › Products and the point of sale, the toast with «Deshacer» keeps to the bottom, apart from the one at the top, and a tap on «Deshacer» undoes', async () => {
+  test.setTimeout(300_000);
+  const found: string[] = [];
+  for (const address of ['/inventory/products', '/sale/pos']) {
+    await opened(address);
+    for (const size of SIZES) {
+      const where = `${address} at ${size.label}`;
+      await sized(size);
+      await showNotices(true);
+      const pair = await timed('measuring both toasts', pairOf(page));
+      found.push(...pairFaults(where, pair));
+      await capture(page, `TOAST-CLEAR-full-${address.replace(/[^a-z0-9]+/gi, '-')}-${size.label}`);
+      const undo = (await toastWithId(page, NOTICE.id).locator('.ep-toast__action').boundingBox())!;
+      await page.mouse.click(undo.x + undo.width / 2, undo.y + undo.height / 2);
+      if (!(await page.evaluate(() => (window as { undone?: boolean }).undone === true))) found.push(`${where}: «Deshacer» did not undo`);
+      await page.evaluate(() => Object.assign(window, { undone: false }));
+      await noticesClosed();
+    }
+  }
+  expect(found, 'toasts out of place, or «Deshacer» out of reach').toEqual([]);
 });
 
 for (const app of journeyApps()) {

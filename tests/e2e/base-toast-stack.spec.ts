@@ -4,6 +4,7 @@
 // beside the screen, the stack is centred on the screen it shares the window with.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { login } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
@@ -48,7 +49,7 @@ const messages = (page: Page): Promise<string[]> =>
 /** The Home, whose two sections sit in a bottom tabbar at every size, with the mouse away from the stack. */
 async function home(page: Page, size: { width: number; height: number }): Promise<Locator> {
   await page.setViewportSize(size);
-  await page.goto(`${A}/`);
+  await openWhenFree(page, `${A}/`);
   const tabbar = shown(page).locator('ion-footer.section-tabbar');
   await expect(tabbar).toBeVisible();
   await page.mouse.move(0, 0);
