@@ -8,6 +8,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { click, flush, ionValue, mountPrinting, words } from '../__tests__/mount-printing';
+import type { SetupBrand } from '../lib/setup';
 import SetUpPrinterModal from './SetUpPrinterModal.vue';
 
 type Win = { __TAURI__?: unknown };
@@ -31,7 +32,7 @@ function inApp(answers: Answers) {
   return invoke;
 }
 
-async function setup(locale: 'en' | 'es' = 'en', known: string[] = [], brands = [IGGUAL]) {
+async function setup(locale: 'en' | 'es' = 'en', known: string[] = [], brands: SetupBrand[] = [IGGUAL]) {
   const m = await mountPrinting(SetUpPrinterModal, { locale, props: { open: true, brands, known } });
   await flush();
   return m;
