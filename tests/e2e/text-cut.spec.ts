@@ -55,6 +55,19 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     const cell = (width: number) => `<div class="day" style="${NOWRAP}; text-overflow: ellipsis; width: ${width}px">${day}</div>`;
     expect(await pageOf(page, cell(Math.floor(need) - 1))).toEqual([{ kind: 'ellipsis', box: 'div.day', text: day }]);
     expect(await pageOf(page, cell(Math.ceil(need)))).toEqual([]);
+    const twoTexts = `<div class="day" style="${NOWRAP}; text-overflow: ellipsis; width: ${Math.floor(need) - 1}px"><b>1 sept</b> 2012</div>`;
+    expect(await pageOf(page, twoTexts), 'only the text that runs into the «…» is cut short').toEqual([
+      { kind: 'ellipsis', box: 'div.day', text: '2012' },
+    ]);
+  });
+
+  test('e2e-text-cut: a text clipped a few pixels past its box with no «…» is cut; one a pixel past is whole', async ({ page }) => {
+    const name = 'Lucía Gómez';
+    await pageOf(page, `<span id="need" style="white-space: nowrap">${name}</span>`);
+    const need = await page.locator('#need').evaluate((el) => el.getBoundingClientRect().width);
+    const box = (width: number) => `<div class="name" style="${NOWRAP}; width: ${width}px">${name}</div>`;
+    expect(await pageOf(page, box(Math.floor(need) - 6))).toEqual([{ kind: 'cut', box: 'div.name', text: name }]);
+    expect(await pageOf(page, box(Math.ceil(need) - 1))).toEqual([]);
   });
 
   test('e2e-text-cut: a line that pokes a pixel past its box is whole; one half hidden is cut', async ({ page }) => {
