@@ -8,7 +8,7 @@
 // elsewhere a segment switches between them. Squarespace's, Wix's and Shopify's editors, reduced to fixed sections.
 import { ImageUpload, InlineFeedback, ShareDialog, useConfirm, useFormRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, HubIcon, toastError, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import {
   IonAccordion,
   IonAccordionGroup,
@@ -84,6 +84,8 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 const dirty = computed(() => !!draft.value && !!saved.value && !sameDraft(draft.value, saved.value));
 const saving = computed(() => save.pending.value);
+// A change is saved by itself, also on leaving; what is lost on leaving is a change the server refused.
+useUnsavedScreen(() => dirty.value && !!save.error.value);
 /** A field's reason goes as soon as that field changes, and the notice of a refusal by fields with the first change. */
 const { fieldErrors: fields, showsError } = useFormRefusal(useTemplateRef('editor'), save.error);
 const state = computed(() => {

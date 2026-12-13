@@ -93,6 +93,21 @@ export interface PrinterStatusOut {
   unknown: number;
 }
 
+/** The photo of a WiFi printer's configuration sheet, in base64. */
+export interface PrinterSheetIn {
+  content_base64: string;
+}
+
+/** What the sheet says of the network the printer gives out, or why it was not read. */
+export interface PrinterSheetOut {
+  /** `ap`: it gives out its own network; `sta`: it joins a router's WiFi; empty: not said. */
+  mode: 'ap' | 'sta' | '';
+  ssid: string;
+  password: string;
+  address: string;
+  failure: '' | 'quota' | 'unavailable' | 'unreadable' | 'too_large';
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'printing.printer.list': { input: PrinterListIn; output: Page<PrinterOut> };
@@ -102,5 +117,6 @@ declare module '@erplora/ui/sdk' {
     'printing.printer.update': { input: PrinterUpdateIn; output: PrinterOut };
     'printing.printer.test': { input: PrinterTestIn; output: PrinterTestOut };
     'printing.printer.test_drawer': { input: PrinterRefIn; output: PrinterTestOut };
+    'printing.printer.read_sheet': { input: PrinterSheetIn; output: PrinterSheetOut };
   }
 }

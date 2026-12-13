@@ -10,6 +10,7 @@ from ninja import Field, Schema
 from pydantic import AfterValidator, ValidationInfo, field_validator
 
 from apps.staff.schemas.fields import (
+    A_MEMBER_OF_SAID,
     D_MEMBER,
     D_MEMBER_ID,
     TIME_ORDER,
@@ -129,7 +130,9 @@ class ScheduleIn(Schema):
     )
     days: Week = Field(title=WEEK, description=D_DAYS)
     member_id: MemberId = None
-    member: MemberName | None = Field(None, validate_default=True, description=D_MEMBER)
+    member: MemberName | None = Field(
+        None, validate_default=True, description=D_MEMBER, json_schema_extra=A_MEMBER_OF_SAID
+    )
 
     _valid_range = field_validator("effective_until")(_valid_range)
     _named = _said_by("member_id")

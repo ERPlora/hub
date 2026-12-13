@@ -8,6 +8,7 @@ import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import type { SessionOut } from '../operations/sessions';
+import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 const props = defineProps<{ session: SessionOut | null }>();
 const open = defineModel<boolean>('open', { default: false });
@@ -15,6 +16,7 @@ const open = defineModel<boolean>('open', { default: false });
 const { data } = useLive('table.table.list', { in_service: true, sort: 'number', limit: 100 });
 const free = computed(() => (data.value?.rows ?? []).filter((table) => table.status === 'available' || table.status === 'reserved'));
 const tableId = ref('');
+const mayClose = useUnsavedFormOnOpen('table-restore', tableId, open);
 const restore = useCommand('table.session.restore');
 
 watch(open, (isOpen) => {
@@ -38,6 +40,7 @@ async function seat(): Promise<void> {
   <FormModal
     v-model:open="open"
     testid="table-restore"
+    :can-dismiss="mayClose"
     size="sm"
     :title="$t('table.sessions.restore.title')"
     :submit-label="$t('table.sessions.restore.confirm')"

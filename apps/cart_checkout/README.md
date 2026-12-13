@@ -44,7 +44,7 @@ caja ni de stock. Para cobrar está Ventas.
 | `requires` | ninguno (`[]`): sin FK a Inventario ni a Clientes; nadie la requiere |
 | Usa de otras apps | nada: no lee ni llama a ninguna |
 | Pantallas | `/cart_checkout/carts`, `/cart_checkout/orders` (pestañas: las entradas del menú que la persona puede abrir) |
-| Operaciones | 7 consultas (`queries/`) y 13 acciones (`services/`), todas con `ai=` (`risk = "high"` en borrar un carrito, marcar pagado, fallar y borrar los datos de un cliente); 19 rutas en `/api/cart_checkout/…`, una por operación salvo `cart_checkout.cart.next_expiry`, solo del sistema, que dice cuándo tiene trabajo la caducidad |
+| Operaciones | 9 consultas (`queries/`) y 13 acciones (`services/`), todas con `ai=` (`risk = "high"` en borrar un carrito, marcar pagado, fallar y borrar los datos de un cliente); 19 rutas en `/api/cart_checkout/…`, una por operación salvo `cart_checkout.cart.next_expiry`, solo del sistema, que dice cuándo tiene trabajo la caducidad, y las dos de `queries/said.py` (`cart_checkout.cart.find` y `cart_checkout.order.find`), que buscan el carrito o el pedido que una acción toma por las palabras dichas para la tarjeta del asistente y su comprobación |
 | Eventos | 13, `cart_checkout.<entidad>.<hecho>` (`events.py`); sin `REACTIONS`: no escucha a nadie |
 | Consultas vivas | las 6 consultas, re-ejecutadas tras el COMMIT de sus eventos (`live.py`) |
 | Tarea programada | `expire_overdue_carts` → `cart_checkout.cart.cleanup_expired`, `*/15 * * * *`, `collapse`, por demanda (`pending`: `cart_checkout.cart.next_expiry`); la corre el worker, en cada negocio y con su ámbito |

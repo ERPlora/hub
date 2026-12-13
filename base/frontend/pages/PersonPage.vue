@@ -7,7 +7,7 @@
 // does not open, never a failure to retry.
 import { ConfirmDialog, formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, openExternalLink, toastSuccess } from '@erplora/ui/shell';
+import { AppPage, openExternalLink, toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
@@ -68,6 +68,7 @@ async function confirmRemovePin(): Promise<void> {
 
 // ── The badge ──
 const badge = ref('');
+useUnsavedScreen(() => badge.value.trim() !== '');
 const badgeError = ref('');
 
 const BADGE_ERRORS: Readonly<Record<string, string>> = Object.freeze({

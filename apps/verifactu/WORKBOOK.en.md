@@ -998,7 +998,7 @@ in the chain, "The pending records of this chain have to go out first.".
 Involved: none
 
 ### VERIFACTU-F30 Cancel a record sent by error
-<!-- from WORKBOOK.md sha256:b5217d0ca772 -->
+<!-- from WORKBOOK.md sha256:39b402f27c97 -->
 Status: done
 Actor: administrator, assistant
 Screen: Record detail
@@ -1012,7 +1012,8 @@ Steps:
    type "Cancellation".
 In: the registration record (or its invoice's number).
 Out: the cancellation record (it announces `verifactu.record.created`).
-If it fails: a rejected registration is not cancelled (it is not at the AEAT); an already cancelled one, neither:
+If it fails: without a reason, "Write why the invoice was issued by error." under the reason, which goes as soon as
+one is typed and comes back if it is pressed again without one. A rejected registration is not cancelled (it is not at the AEAT); an already cancelled one, neither:
 "This record cannot be cancelled: only a registration that reached (or will reach) the AEAT and has no
 cancellation can.". If the AEAT rejected the cancellation, it can be cancelled again: the new one tells the AEAT
 that the earlier one was rejected.

@@ -33,7 +33,7 @@ class TaxConfig(LiveAppConfig):
     )
     # Every vertical's template carries it (base.catalog.verticals.template_apps); every business is born with it on anyway
     # (below).
-    verticals = ["hair_salon", "invoicing", "restaurant"]
+    verticals = ["distribution", "hair_salon", "invoicing", "restaurant"]
     # Mandatory wherever the business is: no sale is priced without it. The Home asks whoever runs a business to turn it
     # on while it is off (base.home.mandatory_apps.mandatory_steps), and the platform turns it on by itself at sign-up
     # (base.activation.born_on, base.services.hub_registry.turn_on_born_apps): it binds the business to no authority.

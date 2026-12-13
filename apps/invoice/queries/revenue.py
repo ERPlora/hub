@@ -10,13 +10,14 @@ repeats the ticket's figures and is left out."""
 import datetime as dt
 from decimal import Decimal
 
-from django.db.models import Count, Exists, F, OuterRef, Q, QuerySet, Subquery, Sum
+from django.db.models import Count, Exists, OuterRef, Q, QuerySet, Sum
 from django.db.models.functions import Coalesce
 from live.context import OperationContext
 from live.operations import operation
 
-from apps.invoice.models import RECTIFYING_TYPES, SIMPLIFIED_TYPES, Invoice
+from apps.invoice.models import SIMPLIFIED_TYPES, Invoice
 from apps.invoice.queries.ownership import ALL_INVOICES, INVOICES
+from apps.invoice.queries.owed import still_owed
 from apps.invoice.revenue_periods import resolve
 from apps.invoice.schemas.revenue import RevenueIn, RevenueOut
 from apps.tax.queries.calculation import round_half_up
@@ -79,14 +80,7 @@ def _pending(own: QuerySet[Invoice], first: dt.date, last: dt.date) -> dict:
     """What is still to be collected of the documents issued from ``first`` to ``last``: those issued and not paid,
     rectifying ones apart and a ticket replaced by its invoice left out (what is owed is the invoice), less what the
     customer withholds and what their rectifications took off."""
-    taken = own.filter(rectifies=OuterRef("pk")).order_by().values("rectifies").annotate(total=Sum("total_amount"))
-    owed = (
-        issued(own, first, last)
-        .filter(status=Invoice.Status.ISSUED, substitutions__isnull=True)
-        .exclude(invoice_type__in=RECTIFYING_TYPES)
-        .annotate(left=F("total_amount") - F("withholding_amount") + Coalesce(Subquery(taken.values("total")), 0))
-        .aggregate(amount=Coalesce(Sum("left"), 0), count=Count("id"))
-    )
+    owed = still_owed(issued(own, first, last)).aggregate(amount=Coalesce(Sum("left"), 0), count=Count("id"))
     return {"pending_amount": owed["amount"], "pending_count": owed["count"]}
 
 

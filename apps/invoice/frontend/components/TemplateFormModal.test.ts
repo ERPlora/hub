@@ -84,6 +84,30 @@ describe('TemplateFormModal', () => {
     expect(s.field('color-refused')).toBeNull();
   });
 
+  it('a name already corrected stays without its reason when Save is pressed with a colour that is none', async () => {
+    const s = await setup({ locale: 'es' });
+    const required = 'Este campo es obligatorio.';
+    s.answerBy({ [CREATE]: [422, { error: { code: 'invalid_payload', message: 'Revisa los datos marcados.', fields: { name: required } } }] });
+    await s.submit();
+    expect(prop(s.field('name'), 'errorText')).toBe(required);
+    const native = document.createElement('input');
+    s.field('name')?.appendChild(native);
+    native.dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(s.field('name'), 'ZZA3-Prueba', 'ionInput');
+    expect(prop(s.field('name'), 'errorText') || '').toBe('');
+
+    const color = document.createElement('input');
+    s.field('color')?.appendChild(color);
+    color.value = '#12';
+    color.dispatchEvent(new Event('input', { bubbles: true }));
+    await flush();
+    await s.submit();
+
+    expect(s.sent()).toHaveLength(1);
+    expect([prop(s.field('name'), 'errorText') || '', s.field('name')?.classList.contains('ion-invalid')]).toEqual(['', false]);
+    expect(s.inDoc('invoice-template-form-error')).toBeNull();
+  });
+
   it('a text that is no colour is not saved as the colour before it', async () => {
     const s = await setup();
     const input = document.createElement('input');

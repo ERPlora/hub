@@ -238,8 +238,9 @@ Pasos:
 3. Elige cuál sale marcada al abrir el cobro (de fábrica, «Sin propina») y si se permite «Otra cantidad».
 4. Pulsa «Guardar». Sale «Ajustes guardados.».
 5. Pedido al asistente, su tarjeta dice la que sale marcada como esta pantalla («Sugerencia marcada: Sugerencia 1»,
-   «Sin propina»), nunca su posición, y cada forma de pago que cambia por su nombre y sus tres sugerencias
-   («Tarjeta: 5 %, 10 %, 2,00 €»), nunca cuántas formas de pago cambian.
+   «Sin propina»), nunca su posición, y cada forma de pago que cambia por su nombre y sus tres sugerencias, bajo el
+   nombre que les da esta pantalla («Sugerencias por forma de pago: Tarjeta: 5 %, 10 %, 2,00 €»), nunca cuántas
+   formas de pago cambian.
 Entra: las formas de pago de Ventas.
 Sale: los ajustes; el siguiente cobro ya los usa. El porcentaje se calcula sobre el total de la cuenta antes de
 descuentos, como en Toast, y se redondea a la unidad de la moneda.
@@ -471,7 +472,7 @@ Sale: el pago (avisa: `tip.payout.paid`). En efectivo, sale del cajón como «Pa
 (CASH_REGISTER-F18), para que la caja no salga descuadrada. Lo pagado y lo pendiente de cada persona salen en el
 Informe (TIP-F13) y en Mis propinas (TIP-F14).
 Si falla: en efectivo con la caja cerrada, «La caja está cerrada: abre una sesión de caja para pagar en
-efectivo.»; un pago que dejaría la caja en negativo sin permitirlo, el aviso de Caja; pagar
+efectivo.», que se quita en cuanto se elige «Por otra vía»; un pago que dejaría la caja en negativo sin permitirlo, el aviso de Caja; pagar
 más de lo pendiente, o sin nada pendiente, «No se puede pagar más de lo pendiente.»; un importe que no se puede leer o
 que no pasa de cero se dice debajo de su campo. Cada aviso sale dentro de la ventana, que se queda abierta. Sin nada
 pendiente, la línea no ofrece «Pagar».

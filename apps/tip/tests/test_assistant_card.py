@@ -63,3 +63,18 @@ def test_who_cannot_read_the_settings_sees_them_counted_never_named_by_guess():
     fields = assistant.cards.card(get("tip.settings.update"), {"methods": methods}, "es", ctx)["fields"]
     (said,) = [field for field in fields if field["name"] == "methods"]
     assert said.get("named") is not True
+
+
+#: The name Tips › Settings gives the suggestions of each payment method, above them.
+METHODS_NAMED = {"es": "Sugerencias por forma de pago", "en": "Suggestions by payment method"}
+
+
+@pytest.mark.parametrize("language", ["es", "en"])
+def test_the_suggestions_of_each_payment_method_go_by_the_name_the_settings_give_them(language):
+    """A write of settings names every datum on its line, the first too: «Métodos: Tarjeta: …» did not say what the
+    screen calls them."""
+    ctx = dataclasses.replace(ctx_for("hub_owner"), language=language)
+    methods = [{"method_id": str(card_method().id), "suggestions": DICTATED}]
+    card = assistant.cards.card(get("tip.settings.update"), {"methods": methods}, language, ctx)
+    assert card["settings"] is True
+    assert [field["label"] for field in card["fields"]] == [METHODS_NAMED[language]]

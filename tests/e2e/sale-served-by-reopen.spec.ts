@@ -14,7 +14,8 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { checkAtEachSize, cleanSales, dishForTheTill, linesOf, restoreDrawer, stamp, zoneWithTable } from './sale-helpers';
+import { checkAtEachSize, cleanSales, dishForTheTill, linesOf, restoreDrawer, stamp } from './sale-helpers';
+import { zoneWithTable } from './table-zone';
 import { toastSaying } from './toast-helpers';
 
 const RUN = stamp();

@@ -1,17 +1,16 @@
 <script setup lang="ts">
 // The page of a saved automation (`/flow/automations/:id`, `?tab=`): follows it live
 // (`flow.flow.detail`) and opens the editor on the tab of the link. One that does not exist (or was
-// deleted) says so. The bar's Back and any other way out ask first when something is unsaved.
+// deleted) says so.
 import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, shallowRef, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 import FlowEditor from '../components/FlowEditor.vue';
 import LoadingNote from '../components/LoadingNote.vue';
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useLeaveGuard } from '../composables/useLeaveGuard';
 import { provideBusinessClock } from '../composables/usePhrasing';
 import { useT } from '../composables/useT';
 import { type FlowDocument, fromFlow } from '../lib/document';
@@ -38,15 +37,12 @@ watch(
 
 const missing = computed(() => detail.error.value?.code === 'not_found');
 const blocked = computed(() => blockingError(detail.error.value));
-const dirty = ref(false);
-const { mayLeave } = useLeaveGuard(dirty);
 const title = computed(() => flow.value?.name || t('flow.unnamed'));
 </script>
 
 <template>
   <AppPage
     :title="title"
-    :before-back="mayLeave"
   >
     <PageNotices
       testid="flow-editor-page"
@@ -71,7 +67,6 @@ const title = computed(() => flow.value?.name || t('flow.unnamed'));
       :draft="null"
       :tab="tab"
       :saved-now="savedNow"
-      @dirty="dirty = $event"
     />
   </AppPage>
 </template>

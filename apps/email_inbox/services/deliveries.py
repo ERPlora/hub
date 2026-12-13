@@ -1,5 +1,7 @@
 """Handing an email to its account's servers outside any transaction: the claim, the server and its answer, each in a
-transaction of its own; and the worker's task that hands over again what a stopped worker or a silent server left."""
+transaction of its own; and the worker's task that hands over again what a stopped worker or a silent server left. A
+Microsoft account sends through Graph (``graph_deliveries``): Microsoft keeps its sent copy, and its inbox takes no copy
+of the chat's message, which keeps its files in the Hub."""
 
 from collections.abc import Callable
 from functools import partial
@@ -21,11 +23,14 @@ from apps.email_inbox.queries.deliveries import (
     RECEIVE,
     SEND,
     due,
+    keeps_its_sent,
     retry_after,
     step_of,
 )
 from apps.email_inbox.schemas.deliveries import ClaimOut, DeliveryRefIn, RecordIn, RecordOut, ResumeIn, ResumeOut
 from base import outbound
+
+from . import graph_deliveries
 
 #: How many one pass of the worker takes per business.
 RESUME_BATCH = 50
@@ -46,7 +51,7 @@ def deliver(scope: Scope, message_id: UUID) -> None:
 def carry(ctx: OperationContext, message_id: UUID, step: str, *, retry: bool = True) -> RecordOut:
     """Hand over what ``step`` says of an email already claimed, with no connection held while the server answers, and
     record its answer; once sent, its copy in the sent folder right after."""
-    handed = _handing(message_id, step)
+    handed = _handing(ctx, message_id, step)
     outbound.release()  # the server is waited for with no connection held
     outcome = handed()
     record = RecordIn(id=message_id, step=step, kind=outcome.kind, said=outcome.said, retry=retry)
@@ -96,11 +101,13 @@ def _chat_copy(message: Message) -> bytes:
     )
 
 
-def _handing(message_id: UUID, step: str) -> Callable[[], transmit.Outcome]:
+def _handing(ctx: OperationContext, message_id: UUID, step: str) -> Callable[[], transmit.Outcome]:
     """What to ask the server for ``step``, read now (after the claim's COMMIT) and asked once the connections are
     given back."""
     message = Message.objects.select_related("account", "conversation").get(pk=message_id)
     account = message.account
+    if account.transport == Account.Transport.GRAPH:
+        return _through_graph(ctx, message, step)
     try:
         password = mailserver.password_of(account)
     except CredentialsUnavailable as unavailable:
@@ -112,6 +119,14 @@ def _handing(message_id: UUID, step: str) -> Callable[[], transmit.Outcome]:
     raw = composing.compose(_outgoing(message)).message().as_bytes()
     sent = Folder.objects.filter(account=account, role=Folder.Role.SENT).values_list("name", flat=True).first()
     return partial(transmit.keep, mailserver.incoming(account), password, raw, sent or transmit.SENT_FOLDER)
+
+
+def _through_graph(ctx: OperationContext, message: Message, step: str) -> Callable[[], transmit.Outcome]:
+    """A Microsoft account only sends: its sent copy is Microsoft's, and Graph cannot put the chat's message in its
+    inbox (it only writes drafts there)."""
+    if step != SEND:
+        return partial(transmit.Outcome, transmit.NOWHERE)
+    return graph_deliveries.sending(ctx.scope, message.account, _outgoing(message))
 
 
 # Not an assistant tool: the deliveries run it, as the system.
@@ -169,7 +184,7 @@ def _sent(ctx: OperationContext, message: Message, data: RecordIn) -> bool:
         message.status = Message.Status.SENT
         message.error_code = message.error_message = ""
         message.attempts = 0
-        copy_due = not message.account.is_gmail
+        copy_due = not keeps_its_sent(message.account)
         message.next_attempt_at = timezone.now() if copy_due else None
         _tell(ctx, events.MESSAGE_DELIVERED, message)
         return copy_due

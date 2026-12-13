@@ -1,0 +1,99 @@
+import { DataTable, EmptyState } from '@erplora/ui/components';
+import { AppPage } from '@erplora/ui/shell';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Component } from 'vue';
+
+import DeliverModal from '../components/DeliverModal.vue';
+import OrderViewModal from '../components/OrderViewModal.vue';
+import { flush, mountSalesOrder, orderOut, orderRow, page, VIEWER } from '../__tests__/mount-sales-order';
+import OrderListPage from './OrderListPage.vue';
+
+const confirm = vi.hoisted(() => vi.fn());
+vi.mock('@erplora/ui/components', async (original) => (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(original, confirm));
+beforeEach(() => confirm.mockReset());
+
+const PENDING = orderRow();
+const INVOICED = orderRow({ id: 'o137', number: 'P-2026-0137', status: 'invoiced', invoice_number: 'FACT-2026-000867', total_amount: 55520 });
+const ESTIMATED = orderRow({ id: 'o141', number: 'P-2026-0141', estimated: true, total_amount: 34040, customer_name: '' });
+
+async function setup(options: Record<string, unknown> = {}) {
+  const m = await mountSalesOrder(OrderListPage, { path: '/sales_order/orders', locale: 'es', ...options });
+  await m.live();
+  await m.result('sales_order.order.list', page([PENDING, INVOICED, ESTIMATED]));
+  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
+  const prop = (name: string) => (table().props() as Record<string, unknown>)[name];
+  const act = async (actionId: string, row = PENDING) => {
+    table().vm.$emit('action', { actionId, row });
+    await flush();
+  };
+  return { ...m, table, prop, act };
+}
+
+describe('OrderListPage (SALES_ORDER-F08 to F12)', () => {
+  it('lists the orders newest first with their state, live, and downloads them as they are', async () => {
+    const s = await setup();
+    expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Pedidos de venta');
+    expect(s.params('sales_order.order.list')).toEqual([{ sort: 'created_at', dir: 'desc', limit: 50, offset: 0 }]);
+    expect(s.prop('listQuery')).toEqual({ operation: 'sales_order.order.list', params: { sort: 'created_at', dir: 'desc' } });
+    const cells = s.wrapper.findAll('[data-testid="sales-order-order-total"]').map((cell) => cell.text().replace(/\s+/g, ' '));
+    expect(cells).toEqual(['193,12 €', '555,20 €', '≈ 340,40 €']);
+    expect(s.wrapper.findAll('[data-testid="sales-order-order-customer"]').map((cell) => cell.text())).toEqual(['Bar La Plaza', 'Bar La Plaza', 'Cliente borrado']);
+  });
+
+  it('offers to deliver, change and cancel only what is pending', async () => {
+    const s = await setup();
+    const actions = s.prop('actions') as { id: string; hidden?: (row: unknown) => boolean }[];
+    const shown = (row: unknown) => actions.filter((action) => !action.hidden?.(row)).map((action) => action.id);
+    expect(shown(PENDING)).toEqual(['view', 'deliver', 'repeat', 'change', 'cancel']);
+    expect(shown(INVOICED)).toEqual(['view', 'repeat']);
+  });
+
+  it('opens an order to see it', async () => {
+    const s = await setup();
+    await s.act('view');
+    await s.reopen();
+    await s.result('sales_order.order.get', orderOut());
+    expect(s.wrapper.findComponent(OrderViewModal).props()).toMatchObject({ open: true, orderId: 'o142' });
+    expect(s.params('sales_order.order.get')).toEqual([{ id: 'o142' }]);
+  });
+
+  it('repeats an order or changes a pending one on the new order’s screen', async () => {
+    const s = await setup();
+    await s.act('repeat', INVOICED);
+    expect(s.router.currentRoute.value.fullPath).toBe('/sales_order/new?repeat=o137');
+    await s.act('change');
+    expect(s.router.currentRoute.value.fullPath).toBe('/sales_order/new?change=o142');
+  });
+
+  it('cancels a pending order after asking', async () => {
+    const s = await setup({ answers: { '/api/sales_order/orders/cancel': [200, orderOut({ status: 'cancelled' })] } });
+    confirm.mockResolvedValue(true);
+    await s.act('cancel');
+    await flush();
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ title: '¿Cancelar P-2026-0142?', confirmLabel: 'Cancelar pedido', cancelLabel: 'Volver', tone: 'danger' }));
+    expect(s.sent().find((call) => call.path === '/api/sales_order/orders/cancel')?.body).toEqual({ id: 'o142' });
+  });
+
+  it('delivers and invoices a pending order from its row', async () => {
+    const s = await setup({
+      answers: {
+        '/api/sales_order/orders/detail': [200, orderOut()],
+        '/api/sales_order/orders/deliver': [200, orderOut({ status: 'invoiced', invoice_number: 'FACT-2026-000871' })],
+      },
+    });
+    await s.act('deliver');
+    await flush();
+    const modal = s.wrapper.findComponent(DeliverModal);
+    expect(modal.props('open')).toBe(true);
+    modal.vm.$emit('confirm', { payment: 'credit', days: 15 });
+    await flush();
+    expect(s.sent().find((call) => call.path === '/api/sales_order/orders/deliver')?.body).toMatchObject({ id: 'o142', payment: 'credit', days: 15 });
+  });
+
+  it('says there are no orders yet, and offers nothing to whoever only sees them', async () => {
+    const s = await setup({ session: VIEWER });
+    await s.result('sales_order.order.list', page([]));
+    expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('Todavía no hay pedidos');
+    expect((s.prop('actions') as { id: string }[]).map((action) => action.id)).toEqual(['view']);
+  });
+});

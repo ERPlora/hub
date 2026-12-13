@@ -25,6 +25,15 @@ describe('ExpenseVatLine', () => {
     expect(s.wrapper.emitted('update:line')?.at(-1)).toEqual([{ base: '9.67', rate: '21', tax: '2.03' }]);
   });
 
+  it('takes its rate in a text field with the decimal keyboard, and «5,2» is 5.2 % for its VAT', async () => {
+    const s = await setup({ base: '100', rate: '', tax: '' });
+    const rate = s.wrapper.get('[data-testid="expense-vat-rate-1"]').element as HTMLElement & { type?: string; inputmode?: string };
+    expect([rate.type, rate.inputmode]).toEqual(['text', 'decimal']);
+    type(rate, '5,2');
+    await flush();
+    expect(s.wrapper.emitted('update:line')?.at(-1)).toEqual([{ base: '100', rate: '5,2', tax: '5.20' }]);
+  });
+
   it('marks its base, rate and VAT with their own refusal', async () => {
     const s = await setup(LINE, { 'vat_breakdown.1.base': 'Enter the base', 'vat_breakdown.1.rate': 'Enter a rate', 'vat_breakdown.0.tax': 'Not this line' });
     const shown = (testid: string) => (s.wrapper.get(`[data-testid="${testid}"]`).element as HTMLElement & { errorText?: string }).errorText;

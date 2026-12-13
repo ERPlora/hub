@@ -179,6 +179,9 @@ class Product(UUIDModel):
     pricing_unit = models.CharField(
         _("pricing unit"), max_length=8, choices=Unit.choices, default=Unit.UNIT
     )
+    # What a box of a product sold by the kilo weighs, more or less: Sales orders count it in boxes and estimate its
+    # amount with it until the real kilos are weighed. Inventory itself never reads it.
+    box_weight = models.DecimalField(_("approximate weight per box"), null=True, blank=True, **QUANTITY)
     # Without it the product cannot be sold (it needs tax setup); tax.TaxCategory is never deleted.
     tax_category = models.ForeignKey(
         "tax.TaxCategory",
@@ -246,6 +249,9 @@ class Product(UUIDModel):
             models.CheckConstraint(
                 condition=Q(low_stock_threshold__gte=0),
                 name="inventory_product_threshold_not_negative",
+            ),
+            models.CheckConstraint(
+                condition=Q(box_weight__gt=0), name="inventory_product_box_weight_positive"
             ),
         ]
 

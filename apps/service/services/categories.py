@@ -67,6 +67,7 @@ def lock_tree() -> dict:
     ai={
         "description": "Create a service category, optionally inside another one; its name is unique.",
         "risk": "normal",
+        "check": "service.category.parent",
         "asks": {
             "en": ("create a nails category for the services", "add a Colour service category"),
             "es": ("crea la categoría Uñas para los servicios", "añade una familia de servicios llamada Color"),
@@ -108,6 +109,7 @@ def create_category(ctx: OperationContext, data: CategoryIn) -> dict:
         "description": "Change a service category (named by its id or its name): only the fields sent change; "
         "parent_id null makes it a root category.",
         "risk": "normal",
+        "check": ("service.category.get", "service.category.parent"),
         "asks": {
             "en": ("rename the nails category to Hands and feet", "move the colour category inside Hair"),
             "es": (
@@ -166,6 +168,7 @@ def update_category(ctx: OperationContext, data: CategoryPatchIn) -> dict:
         "description": "Delete a service category: its services stay, without a category, and its subcategories "
         "move up to its parent; its name is free again.",
         "risk": "high",
+        "check": "service.category.get",
         "asks": {
             "en": (
                 "delete the nails category, its services can stay without one",

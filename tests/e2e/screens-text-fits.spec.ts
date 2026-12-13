@@ -1,4 +1,4 @@
-// flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11 — every screen of the apps the salon's and the restaurant's QA journeys walk
+// flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11, BASE-F30, BASE-F35, BASE-F37 — every screen of the apps the salon's and the restaurant's QA journeys walk
 // (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at the three
 // sizes, reads its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no field's hint
 // longer than its field, no short word split over two lines, and nothing past the right edge of the page. The screens
@@ -10,6 +10,7 @@
 // behind a switch of its screen. On the day, each appointment says whole who and what, there and then: a title that
 // gives it whole is not enough; nor is it for what a screen of the walk must show whole (`WHOLE`). A cut already seen that waits on its issue is declared below with it (`DECLARED`): it is
 // still measured, and the walk fails as well when a declared one no longer shows, so its line goes with its fix.
+// The sections of Settings › Data & copies, behind their tab, read whole in both languages, the options of a choice too.
 // The assistant's answer with a table as wide as a real one fits its bubble at the three sizes, in its panel (beside the
 // screen, over it on a phone) and in a report's conversation: its cells break their text over lines and nothing in it
 // scrolls sideways. The website editor and its preview's page read whole at the three sizes and on a tablet turned
@@ -103,6 +104,13 @@ const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
       text: 'Invoice number',
       issue: 'https://github.com/ERPlora/hub/issues/3107',
     },
+    {
+      screen: '/verifactu/recovery',
+      size: '820-assistant',
+      kind: 'ellipsis',
+      text: 'Invoice date',
+      issue: 'https://github.com/ERPlora/hub/issues/3107',
+    },
   ],
   es: [
     {
@@ -118,6 +126,13 @@ const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
       kind: 'ellipsis',
       text: 'Fecha de la factura',
       issue: 'https://github.com/ERPlora/hub/issues/3107',
+    },
+    {
+      screen: '/appointment/settings',
+      size: '375',
+      kind: 'ellipsis',
+      text: 'Reservar como máximo con esta antelación (días; 0 = sin límite)',
+      issue: 'https://github.com/ERPlora/hub/issues/3602',
     },
   ],
 };
@@ -342,6 +357,31 @@ test('the sheet of a record says whose it is, the email inbox its texts and an u
     await removeRecords(context);
   }
 });
+
+/** The sections of Settings › Data & copies, each behind its tab (`#data`) and its address (`?data=`): the walk of every
+ *  screen opens Settings on its first tab only. Export says with two radios what its file is for. */
+const DATA_SECTIONS: RecordScreen[] = ['import', 'export', 'reset'].map((section) => ({
+  screen: `settings · data & copies · ${section}`,
+  address: `/settings?data=${section}#data`,
+  open: (on) => expect(shown(on).locator(`[data-testid=data-section-${section}]`)).toHaveClass(/segment-button-checked/),
+}));
+
+/** Phones of 360, 340 and 320 too. 360 is the commonest Android width: at 375 the walk's Arial fits «Copia de seguridad
+ *  de este negocio» to the pixel, where a phone's own font runs it 3 px past its line; at 360 no font fits it on one
+ *  line. 340 and 320 are a 360 phone with Android's display size turned up, where Ionic's equal share of each tab is
+ *  narrower than «Restablecer». */
+const DATA_SIZES: readonly Size[] = [
+  ...NIGHT_SIZES,
+  ...[360, 340, 320].map((width) => ({ label: String(width), width, height: 800 })),
+];
+
+for (const language of LANGUAGES) {
+  test(`every section of Settings › Data & copies reads its texts whole, in ${language.name}, at the three sizes, beside the assistant and on phones down to 320`, async () => {
+    test.setTimeout(60_000 * (DATA_SECTIONS.length + 2));
+    await speaking(language.code);
+    expect((await recordCuts(DATA_SECTIONS, DATA_SIZES)).map(described), 'texts cut').toEqual([]);
+  });
+}
 
 /** The Hub in `language` from the next page it opens, as the person's choice leaves it: `address` on a page of its own. */
 async function speaking(language: Language, address = '/'): Promise<void> {

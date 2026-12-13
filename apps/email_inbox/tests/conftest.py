@@ -7,9 +7,14 @@ Every test with the database runs as production does: inside business A's own da
 
 import datetime as dt
 import ipaddress
+import json
 import socket
 from urllib.parse import urlsplit
 
+import dns.rdata
+import dns.rdataclass
+import dns.rdatatype
+import dns.resolver
 import pytest
 import respx
 from django.contrib.auth import get_user_model
@@ -20,6 +25,7 @@ from live.meta import all_live_app_configs, permissions_for_role
 from live.models import OutboxEvent
 from live.operations import atomic, get
 
+from apps.email_inbox import credentials, discovery
 from apps.email_inbox.models import Account, AccountAccess, Conversation, Message
 from base.models import HubUser, Membership
 from base.services.sessions import ensure_hub_user
@@ -93,6 +99,20 @@ def make_account(address: str = "citas@salon.example", *, people: tuple[HubUser,
     return account
 
 
+def make_microsoft_account(
+    grant: str, address: str = "citas@salon.example", *, people: tuple[HubUser, ...] = (), **fields
+) -> Account:
+    """An account of Microsoft as its sign-in leaves it: no servers, the grant ``grant`` sealed, signed in with the
+    mailbox's own address unless ``signed_in_as`` says otherwise; ``people`` given access."""
+    values = {"signed_in_as": address, "status": Account.Status.CONNECTED, "password_token": "", **fields}
+    account = Account.objects.create(
+        address=address, transport=Account.Transport.GRAPH, grant_token=credentials.seal(grant), **values
+    )
+    for person in people:
+        AccountAccess.objects.create(account=account, person=person)
+    return account
+
+
 def make_conversation(account: Account, contact: str = "ana@cliente.example", **fields) -> Conversation:
     return Conversation.objects.create(account=account, contact_address=contact, **fields)
 
@@ -120,6 +140,24 @@ def make_user(db):
         return user
 
     return make
+
+
+@pytest.fixture
+def owner(make_user):
+    """Marta, the owner of business A."""
+    return make_user("marta", role="hub_owner", first_name="Marta")
+
+
+@pytest.fixture
+def owner_client(client, owner):
+    """A browser where the owner of business A is signed in."""
+    client.force_login(owner)
+    return client
+
+
+def post(client, path: str, data: dict):
+    """A JSON POST to the API route ``path`` of business A's host."""
+    return client.post(f"/api{path}", json.dumps(data), content_type="application/json", HTTP_HOST=HOST)
 
 
 def as_person(user, role: str = "hub_employee", scope: Scope = A, language: str = "en") -> OperationContext:
@@ -186,3 +224,40 @@ def opened(monkeypatch) -> list[tuple]:
 
     monkeypatch.setattr(socket, "create_connection", create_connection)
     return made
+
+
+class MailDns:
+    """The name server and the servers at a domain's usual names, as the tests see them: no domain has MX records and
+    no usual name answers until a test says so. ``mx`` holds a domain's records (``"10 mx1.mail.ovh.net."``) or the
+    error its lookup raises, and ``asked`` each domain looked up; ``answering``, the ``(host, port)`` that answer as a
+    mail server, and ``tried`` each one knocked on."""
+
+    def __init__(self):
+        self.mx: dict[str, list[str] | Exception] = {}
+        self.asked: list[str] = []
+        self.answering: set[tuple[str, int]] = set()
+        self.tried: list[tuple[str, int]] = []
+
+    def resolve(self, name, kind, *args, **kwargs):
+        assert kind == "MX"
+        self.asked.append(str(name))
+        records = self.mx.get(str(name).lower().rstrip("."))
+        if records is None:
+            raise dns.resolver.NXDOMAIN
+        if isinstance(records, Exception):
+            raise records
+        return [dns.rdata.from_text(dns.rdataclass.IN, dns.rdatatype.MX, record) for record in records]
+
+    def answers(self, endpoint, *, timeout: float) -> bool:
+        self.tried.append((endpoint.host, endpoint.port))
+        return (endpoint.host, endpoint.port) in self.answering
+
+
+@pytest.fixture(autouse=True)
+def mail_dns(monkeypatch) -> MailDns:
+    """No test of the inbox asks a real name server for MX records nor knocks on a usual name's server."""
+    world = MailDns()
+    monkeypatch.setattr(dns.resolver, "resolve", world.resolve)
+    monkeypatch.setattr(discovery, "imap_answers", world.answers)
+    monkeypatch.setattr(discovery, "smtp_answers", world.answers)
+    return world
