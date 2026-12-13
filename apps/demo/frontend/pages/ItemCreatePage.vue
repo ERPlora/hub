@@ -42,6 +42,7 @@ async function save(): Promise<void> {
     <ItemForm
       v-if="canManage"
       v-model="form"
+      :saved="blank()"
       :error="error"
       :pending="pending"
       @submit="save"

@@ -8,7 +8,7 @@
 // no region as the business's. Whoever only views taxes reads it, locked, and is told why.
 import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonNote, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
@@ -39,6 +39,7 @@ const { run: update, pending, error: saveError } = useCommand('tax.settings.upda
 const chosen = ref<string>();
 const synced = ref<string>();
 const dirty = computed(() => chosen.value !== undefined && chosen.value !== synced.value);
+useUnsavedScreen(dirty);
 
 watch(
   settings,

@@ -7,6 +7,7 @@ import { computed, ref } from 'vue';
 
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { tablePaging, useServerPage } from '../../../../base/frontend/lib/server-page';
 import type { Supplier, SupplierSort } from '../operations/expense';
 
@@ -28,6 +29,7 @@ const open = ref(false);
 const editing = ref<Supplier>();
 const name = ref('');
 const taxId = ref('');
+const mayClose = useUnsavedFormOnOpen('expense-supplier-form', () => [name.value, taxId.value], open);
 const columns = computed<DataTableColumn<Supplier>[]>(() => [
   { key: 'name', label: t('expense.suppliers.name'), identity: { icon: () => 'ion:people-outline' }, sortable: true },
   { key: 'tax_id', label: t('expense.suppliers.taxId'), sortable: true },
@@ -98,6 +100,7 @@ async function submit(): Promise<void> {
     <FormModal
       v-model:open="open"
       testid="expense-supplier-form"
+      :can-dismiss="mayClose"
       :title="$t('expense.suppliers.edit')"
       :submit-label="$t('expense.suppliers.save')"
       :pending="save.pending.value"

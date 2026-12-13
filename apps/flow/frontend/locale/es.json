@@ -254,10 +254,6 @@
         "label": "Secciones de la automatización"
       },
       "notTested": "Todavía no la has probado: abre Probar para ver qué haría.",
-      "leaveTitle": "¿Salir sin guardar?",
-      "leaveMessage": "Se perderán los cambios que has hecho.",
-      "leaveYes": "Salir",
-      "leaveNo": "Quedarme",
       "runTitle": "¿Ejecutarla ahora?",
       "runMessage": "Hará de verdad lo que dicen sus pasos.",
       "runYes": "Sí, ejecútala",
