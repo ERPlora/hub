@@ -6,10 +6,11 @@
 // test's own: a card names a record it finds, and draws nothing for one that does not exist.
 import { expect, test } from '@playwright/test';
 
-import { askedFor, literally, seenUnder, tableInItsZone } from './assistant-card-helpers';
+import { askedFor, literally, seenUnder } from './assistant-card-helpers';
 import { card, leave, openPanelInSpanish, signedInWith } from './assistant-panel';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { panelSpec } from './provider-helpers';
+import { zoneWithTable } from './table-zone';
 
 panelSpec();
 
@@ -19,7 +20,7 @@ test('BASE-F97 SCHEDULE-F08 TIP-F01 STAFF-F02 TABLE-F30 FLOW-F17 — in Spanish 
   const { context, page, turnedOn } = await signedInWith(browser, ['schedule', 'sale', 'cash_register', 'tip', 'staff', 'table', 'task', 'flow']);
   const stamp = String(Date.now() % 100_000_000).padStart(8, '0');
   const zone = `E2E Sala ${stamp}`;
-  const table = await tableInItsZone(context, zone, '12');
+  const table = await zoneWithTable(context, zone, '12');
   const birthdays = `E2E Felicitar cumpleaños ${stamp}`;
   await manualFlow(context, birthdays, [{ id: 's1', kind: 'command', operation: 'task.task.create', params: { title: 'Felicitar' } }], []);
   await openPanelInSpanish(page);

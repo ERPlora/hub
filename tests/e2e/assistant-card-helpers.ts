@@ -138,21 +138,3 @@ export async function thisDeviceNamed(context: BrowserContext, name: string): Pr
   };
   return { device, stays };
 }
-
-/** A table `number` in a zone of its own named `zone`, made in `a` for a card to name it; `gone` deletes both. */
-export async function tableInItsZone(context: BrowserContext, zone: string, number: string): Promise<{ id: string; gone: () => Promise<void> }> {
-  const made = async (path: string, body: unknown): Promise<string> => {
-    const answer = await api<{ id: string }>(context, A, 'POST', path, body);
-    expect(answer.status, `${path}: ${JSON.stringify(answer.data)}`).toBe(201);
-    return answer.data.id;
-  };
-  const zoneId = await made('/table/zones', { name: zone });
-  const id = await made('/table/tables', { zone_id: zoneId, number, capacity: 4 });
-  const gone = async (): Promise<void> => {
-    for (const [path, record] of [['/table/tables/delete', id], ['/table/zones/delete', zoneId]]) {
-      const answer = await api(context, A, 'POST', path, { id: record });
-      expect(answer.status, `${path}: ${JSON.stringify(answer.data)}`).toBe(200);
-    }
-  };
-  return { id, gone };
-}
