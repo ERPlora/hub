@@ -238,8 +238,8 @@ def list_routing(ctx: OperationContext, params: RoutingListIn) -> dict:
 
 def _entries(rows, stations: dict) -> list[dict]:
     entries = [
-        {"id": row.id, "name": row.name, "station_id": None, "station_name": None}
-        | ({"station_id": stations[row.id].id, "station_name": stations[row.id].name} if row.id in stations else {})
+        {**row, "station_id": None, "station_name": None}
+        | ({"station_id": stations[row["id"]].id, "station_name": stations[row["id"]].name} if row["id"] in stations else {})
         for row in rows
     ]
     return sorted(entries, key=lambda entry: (entry["name"].casefold(), str(entry["id"])))
@@ -261,6 +261,6 @@ def routing_catalog(ctx: OperationContext, params: NoIn) -> dict:
     categories = {route.category_id: route.station for route in category_routes(**live).select_related("station")}
     products = {route.product_id: route.station for route in product_routes(**live).select_related("station")}
     return {
-        "categories": _entries(Category.objects.filter(is_deleted=False).only("id", "name"), categories),
-        "products": _entries(Product.objects.filter(is_deleted=False).only("id", "name"), products),
+        "categories": _entries(Category.objects.filter(is_deleted=False).values("id", "name"), categories),
+        "products": _entries(Product.objects.filter(is_deleted=False).values("id", "name", "sku"), products),
     }

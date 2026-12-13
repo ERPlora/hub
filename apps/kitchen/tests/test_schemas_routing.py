@@ -58,8 +58,11 @@ def test_the_catalogue_says_where_each_category_and_product_goes():
     catalogue = RoutingCatalogOut.model_validate(
         {
             "categories": [{"id": str(uuid.uuid7()), "name": "Drinks", "station_id": station, "station_name": "Bar"}],
-            "products": [{"id": str(uuid.uuid7()), "name": "Burger", "station_id": None, "station_name": None}],
+            "products": [
+                {"id": str(uuid.uuid7()), "name": "Burger", "sku": "BUR", "station_id": None, "station_name": None}
+            ],
         }
     )
     assert [(c.name, c.station_name) for c in catalogue.categories] == [("Drinks", "Bar")]
-    assert [(p.name, p.station_id) for p in catalogue.products] == [("Burger", None)]
+    assert [(p.name, p.sku, p.station_id) for p in catalogue.products] == [("Burger", "BUR", None)]
+    assert "sku" not in catalogue.categories[0].model_dump()

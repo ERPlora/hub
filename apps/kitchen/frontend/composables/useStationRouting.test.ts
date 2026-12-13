@@ -21,7 +21,12 @@ const BAR: [string, string] = ['st-bar', 'Bar'];
 const GRILL: [string, string] = ['st-grill', 'Grill'];
 const CATALOGUE: RoutingCatalogOut = {
   categories: [entry('c-coffees', 'Coffees', BAR), entry('c-drinks', 'Drinks', BAR), entry('c-mains', 'Mains', GRILL), entry('c-salads', 'Salads')],
-  products: [entry('p-burger', 'Burger', GRILL), entry('p-cake', 'Cake'), entry('p-steak', 'Steak', GRILL), entry('p-water', 'Water', BAR)],
+  products: [
+    { ...entry('p-burger', 'Burger', GRILL), sku: 'BUR' },
+    { ...entry('p-cake', 'Cake'), sku: 'CAKE' },
+    { ...entry('p-steak', 'Steak', GRILL), sku: 'STK' },
+    { ...entry('p-water', 'Water', BAR), sku: 'WAT' },
+  ],
 };
 
 async function setup(stationId: string | null = 'st-grill', answers: Record<string, [number, unknown]> = { [CATALOG]: [200, CATALOGUE] }, locale: 'en' | 'es' = 'en') {
@@ -52,10 +57,10 @@ describe('useStationRouting', () => {
     expect([s.routing.changed.value, s.routing.edits.value, s.routing.notices.value]).toEqual([false, null, []]);
   });
 
-  it('an option that goes to another station says where; one of this station or of none, its name alone', async () => {
+  it('an option that goes to another station says where; a product says its SKU, which two of the same name never share', async () => {
     const s = await setup();
     expect(s.routing.options.value.categories.map((o) => o.label)).toEqual(['Coffees · at Bar', 'Drinks · at Bar', 'Mains', 'Salads']);
-    expect(s.routing.options.value.products.map((o) => o.label)).toEqual(['Burger', 'Cake', 'Steak', 'Water · at Bar']);
+    expect(s.routing.options.value.products.map((o) => o.label)).toEqual(['Burger (BUR)', 'Cake (CAKE)', 'Steak (STK)', 'Water (WAT) · at Bar']);
   });
 
   it('for a new station everything that goes somewhere is somewhere else, and nothing is ticked', async () => {
@@ -70,7 +75,7 @@ describe('useStationRouting', () => {
     expect(s.routing.notices.value).toEqual(['Drinks stops going to Bar']);
     s.routing.pick('categories', ['c-mains', 'c-drinks', 'c-coffees']);
     s.routing.pick('products', ['p-burger', 'p-steak', 'p-water']);
-    expect(s.routing.notices.value).toEqual(['Coffees, Drinks, and Water stop going to Bar']);
+    expect(s.routing.notices.value).toEqual(['Coffees, Drinks, and Water (WAT) stop going to Bar']);
   });
 
   it('unticking a category leaves it with no station; unticking a product sends it by its category', async () => {
@@ -79,10 +84,10 @@ describe('useStationRouting', () => {
     s.routing.pick('products', []);
     expect(s.routing.notices.value).toEqual([
       'Mains goes to “No station”',
-      'Burger and Steak will go by their category or to “No station”',
+      'Burger (BUR) and Steak (STK) will go by their category or to “No station”',
     ]);
     s.routing.pick('products', ['p-steak']);
-    expect(s.routing.notices.value.at(-1)).toBe('Burger will go by its category or to “No station”');
+    expect(s.routing.notices.value.at(-1)).toBe('Burger (BUR) will go by its category or to “No station”');
   });
 
   it('says it in Spanish', async () => {
@@ -93,7 +98,7 @@ describe('useStationRouting', () => {
     expect(s.routing.notices.value).toEqual([
       'Coffees y Drinks dejan de ir a Bar',
       'Mains pasa a «Sin estación»',
-      'Steak irá por su categoría o a «Sin estación»',
+      'Steak (STK) irá por su categoría o a «Sin estación»',
     ]);
   });
 

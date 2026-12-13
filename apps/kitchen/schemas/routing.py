@@ -101,6 +101,10 @@ class CatalogEntry(Schema):
     station_name: str | None = Field(description="That station's name.")
 
 
+class CatalogProduct(CatalogEntry):
+    sku: str = Field(description="Its SKU: two products may share a name, never a SKU.")
+
+
 class RoutingCatalogOut(Schema):
     categories: list[CatalogEntry] = Field(description="Every live category of Inventory, A to Z.")
-    products: list[CatalogEntry] = Field(description="Every live product of Inventory, A to Z.")
+    products: list[CatalogProduct] = Field(description="Every live product of Inventory, A to Z.")

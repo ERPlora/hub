@@ -189,8 +189,8 @@ función» o una de las impresoras activas de Impresión; la que la estación ya
 «<nombre> (no está en Impresión)»), «Categorías que recibe», «Productos sueltos» y Activa. Sin impresoras para
 elegir, debajo de Impresora sale «Añade una impresora en Impresión para elegirla.», y si no se han podido leer,
 «No se han podido cargar las impresoras. Cierra y vuelve a abrir la ventana.». Las dos selecciones son múltiples
-y ofrecen las categorías y los productos del catálogo de Inventario; la opción que hoy va a otra estación lo dice
-(«Bebidas · en Barra»). Mientras el catálogo carga, esperan; si no se ha podido leer, debajo sale «No se ha podido
+y ofrecen las categorías y los productos del catálogo de Inventario, cada producto con su SKU («Hamburguesa (HAM-01)»),
+porque dos productos pueden llamarse igual; la opción que hoy va a otra estación lo dice («Bebidas · en Barra»). Mientras el catálogo carga, esperan; si no se ha podido leer, debajo sale «No se ha podido
 cargar el catálogo. Cierra y vuelve a abrir la ventana.». Por fila: «Editar» (también tocando la fila) y
 «Eliminar», que pregunta «¿Eliminar «<nombre>»?». Vacía: «Sin estaciones.». Cargando: el esqueleto.
 Error: el de la tabla con reintento; cada rechazo dentro de su formulario o de su diálogo. Las

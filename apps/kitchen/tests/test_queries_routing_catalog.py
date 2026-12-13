@@ -34,11 +34,12 @@ def test_every_live_category_and_product_says_the_station_it_goes_to_by_name(pro
         (drinks.id, "Drinks", grill.id, "Grill"),
         (mains.id, "mains", None, None),
     ]
-    # An inactive station still holds what is routed to it: the window says where it goes today.
-    assert [(p.name, p.station_id, p.station_name) for p in answer.products] == [
-        ("Burger", grill.id, "Grill"),
-        ("cake", oven.id, "Oven"),
-        ("Water", None, None),
+    # An inactive station still holds what is routed to it: the window says where it goes today. A product's name is
+    # not unique in Inventory: its SKU tells two apart.
+    assert [(p.name, p.sku, p.station_id, p.station_name) for p in answer.products] == [
+        ("Burger", "BURGER", grill.id, "Grill"),
+        ("cake", "CAKE", oven.id, "Oven"),
+        ("Water", "WATER", None, None),
     ]
 
 

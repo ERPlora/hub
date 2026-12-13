@@ -25,7 +25,7 @@ const CATALOGUE = {
     { id: 'c-drinks', name: 'Drinks', station_id: 'st-bar', station_name: 'Bar' },
     { id: 'c-mains', name: 'Mains', station_id: 'st-1', station_name: 'Grill' },
   ],
-  products: [{ id: 'p-burger', name: 'Burger', station_id: null, station_name: null }],
+  products: [{ id: 'p-burger', name: 'Burger', sku: 'BUR', station_id: null, station_name: null }],
 };
 const ITS: Record<string, [number, unknown]> = { ...ITS_PRINTERS, [CATALOG]: [200, CATALOGUE] };
 const INACTIVE = { error: { code: 'kitchen.station_inactive', message: 'That station is switched off: switch it on or choose another one.' } };

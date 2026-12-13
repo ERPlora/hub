@@ -182,6 +182,7 @@ test('KITCHEN-F04, F03: a station\'s window ticks what it receives, a switched-o
     await tick(page, categories, CATEGORY);
     await tick(page, products, burger.name);
     await expect(categories).toContainText(CATEGORY);
+    await expect(products).toContainText(`${burger.name} (${burger.sku})`);
     await captureThenSave(page, form, 'KITCHEN-F04');
     await expect(row(page, GRILL)).toContainText(`${CATEGORY} and 1 product`);
 
@@ -219,7 +220,8 @@ test('KITCHEN-F04, F03: a station\'s window ticks what it receives, a switched-o
     await tick(page, categories, CATEGORY);
     await tick(page, products, burger.name);
     await expect(notice).toContainText(`${CATEGORY} goes to “No station”`);
-    await expect(notice).toContainText(`${burger.name} will go by its category or to “No station”`);
+    // A product is named with its SKU: two products may share a name.
+    await expect(notice).toContainText(`${burger.name} (${burger.sku}) will go by its category or to “No station”`);
     await form.locator('[data-testid=kitchen-station-form-submit]').click();
     await expect(form).toBeHidden();
     await expect(row(page, GRILL)).toContainText('—');

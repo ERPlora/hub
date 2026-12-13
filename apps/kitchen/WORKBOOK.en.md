@@ -181,7 +181,7 @@ delete it. In each station's window you choose the categories and the products t
 station shows under "No station" and prints on the kitchen printer.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:69d04c6b0138 -->
+<!-- from WORKBOOK.md sha256:89e84b2aabdb -->
 Menu **Kitchen → Stations**. A single table, which fills the screen: Station (with its colour), Destination
 ("Screen and paper", "Screen only", "Paper only"), Printer (the function —"Kitchen", "Bar"— and, if one was
 chosen, the specific printer), In progress (dishes to cook at that station), Active ("Yes"/"No") and Receives (the
@@ -192,8 +192,8 @@ function" or one of the active printers of Printing; the one the station already
 shows as "<name> (not in Printing)"), "Categories it receives", "Single products" and Active. With no printers to
 choose, "Add a printer in Printing to choose one." shows under Printer, and if they could not be read, "The
 printers could not be loaded. Close and open the window again.". Both selections are multiple and offer the
-categories and the products of Inventory's catalogue; the option that goes to another station today says so
-("Drinks · at Bar"). While the catalogue loads, they wait; if it could not be read, "The catalogue could not be
+categories and the products of Inventory's catalogue, each product with its SKU ("Burger (BUR-01)"), since two
+products may share a name; the option that goes to another station today says so ("Drinks · at Bar"). While the catalogue loads, they wait; if it could not be read, "The catalogue could not be
 loaded. Close and open the window again." shows under them. Per row: "Edit" (also by tapping the row) and
 "Delete", which asks "Delete «<name>»?". Empty: "No stations.". Loading: the skeleton.
 Error: the table's, with retry; each rejection inside its form or its dialog. The actions only show to whoever

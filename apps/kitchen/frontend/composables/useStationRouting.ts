@@ -7,7 +7,7 @@ import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { computed, ref, shallowRef } from 'vue';
 
 import { joinList } from '../lib/format';
-import type { RoutingCatalogOut } from '../operations/routing';
+import type { CatalogEntry, CatalogProduct, RoutingCatalogOut } from '../operations/routing';
 import type { StationOut } from '../operations/stations';
 import { type Translate, useLocale, useT } from './useT';
 
@@ -34,11 +34,16 @@ interface Routing {
   station: string | null;
 }
 
+/** How an entry is named: a product with its SKU («Burger (BUR)»), since two products may share a name. */
+function shownName(entry: CatalogEntry | CatalogProduct): string {
+  return 'sku' in entry && entry.sku ? `${entry.name} (${entry.sku})` : entry.name;
+}
+
 /** An option of a selection: the entry's name, and where it goes when that is another station. */
 function optionsOf(kind: RoutingKind, routing: Routing, t: Translate): RoutingOption[] {
   return routing.catalog[kind].map((entry) => ({
     value: entry.id,
-    label: entry.station_id && entry.station_id !== routing.station ? t('kitchen.stations.form.elsewhere', { name: entry.name, station: entry.station_name }) : entry.name,
+    label: entry.station_id && entry.station_id !== routing.station ? t('kitchen.stations.form.elsewhere', { name: shownName(entry), station: entry.station_name }) : shownName(entry),
   }));
 }
 
@@ -49,7 +54,7 @@ function movedByStation(routing: Routing): Map<string, string[]> {
     for (const entry of routing.catalog[kind]) {
       if (!routing.picked[kind].includes(entry.id) || !entry.station_id || entry.station_id === routing.station) continue;
       const where = entry.station_name ?? '';
-      moved.set(where, [...(moved.get(where) ?? []), entry.name]);
+      moved.set(where, [...(moved.get(where) ?? []), shownName(entry)]);
     }
   }
   return moved;
@@ -61,7 +66,7 @@ function noticesOf(routing: Routing, t: Translate, locale: string): string[] {
     t('kitchen.stations.form.moves', { names: joinList(names, locale), station, n: names.length }),
   );
   const left = (kind: RoutingKind) =>
-    routing.catalog[kind].filter((e) => routing.original[kind].includes(e.id) && !routing.picked[kind].includes(e.id)).map((e) => e.name);
+    routing.catalog[kind].filter((e) => routing.original[kind].includes(e.id) && !routing.picked[kind].includes(e.id)).map(shownName);
   const categories = left('categories');
   const products = left('products');
   return [

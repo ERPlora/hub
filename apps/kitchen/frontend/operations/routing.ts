@@ -48,9 +48,14 @@ export interface CatalogEntry {
   station_name: string | null;
 }
 
+/** A product also says its SKU: two products may share a name, never a SKU. */
+export interface CatalogProduct extends CatalogEntry {
+  sku: string;
+}
+
 export interface RoutingCatalogOut {
   categories: CatalogEntry[];
-  products: CatalogEntry[];
+  products: CatalogProduct[];
 }
 
 declare module '@erplora/ui/sdk' {
