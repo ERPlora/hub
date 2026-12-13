@@ -3,12 +3,16 @@ business's mail, which hands it to the inbox; it leaves by the account's own ser
 conversation gets the customer's reply, and Invoicing tells how it ended as with any email. Against the fake mail
 servers and the real Invoicing."""
 
+import uuid
+
 import pytest
 from django.apps import apps as django_apps
 
 from apps.email_inbox import credentials
 from apps.email_inbox.models import Conversation, Message
+from apps.email_inbox.services import sending
 from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
+from apps.email_inbox.tests.fake_microsoft import fake_microsoft
 from apps.invoice.models import InvoiceEmail
 from apps.invoice.tests.conftest import ISSUER
 from apps.invoice.tests.manual import manual
@@ -16,9 +20,9 @@ from base import business_mail
 from base.models import Membership
 from base.tenancy.context import current_alias
 
-from .conftest import HUB_DB, as_person, make_account, run
+from .conftest import HUB_DB, as_person, make_account, make_microsoft_account, run
 
-__all__ = ["fake_mail", "fake_mail_certificate"]
+__all__ = ["fake_mail", "fake_mail_certificate", "fake_microsoft"]
 
 pytestmark = HUB_DB
 
@@ -105,14 +109,40 @@ def test_a_password_the_server_no_longer_accepts(citas, emailed, fake_mail):
     assert citas.status == "password_rejected"
 
 
+def test_a_microsoft_account_that_lost_its_permission_asks_to_sign_in_with_microsoft_again(fake_microsoft, luis, emailed):
+    make_microsoft_account(fake_microsoft.grant(ADDRESS), people=(luis.person,))
+    fake_microsoft.revoke()
+
+    email = emailed(send_from=ADDRESS)
+
+    assert (email.status, email.error_code) == ("failed", "invoice.email_signed_out")
+    listed = run("invoice.email.list", {"invoice_id": str(email.invoice_id)}, as_person(luis, "hub_admin", language="es"))
+    assert listed.emails[0].reason == (
+        "La dirección desde la que se iba a enviar ha perdido el permiso de Microsoft. Vuelve a iniciar sesión con "
+        "Microsoft en los Ajustes de la Bandeja de correo y vuelve a enviarlo."
+    )
+
+
+def test_a_letter_handed_to_a_microsoft_account_already_signed_out_asks_to_sign_in_again(luis):
+    make_microsoft_account("grant", people=(luis.person,), status="password_rejected")
+    letter = business_mail.Letter(ANA, "", "Factura", "Hola", uuid.uuid7(), "factura.pdf", b"%PDF-1.7", "application/pdf")
+
+    with pytest.raises(business_mail.NotSent) as refused:
+        sending.send_letter(as_person(luis, "hub_admin"), ADDRESS, letter)
+
+    assert refused.value.code == business_mail.SIGNED_OUT
+
+
 def test_the_business_mail_offers_the_accounts_with_why_one_does_not_send(make_user):
     reader = make_user("eva")
     make_account("citas@salon.example", people=(reader.person,))
     make_account("info@salon.example", people=(reader.person,), status="password_rejected")
+    make_microsoft_account("grant", "reservas@salon.example", people=(reader.person,), status="password_rejected")
     inbox = django_apps.get_app_config("email_inbox")
 
     assert inbox.mail_senders(as_person(reader)) == [
         ("citas@salon.example", ""),
         ("info@salon.example", business_mail.PASSWORD_REJECTED),
+        ("reservas@salon.example", business_mail.SIGNED_OUT),
     ]
     assert inbox.mail_senders(as_person(reader, role="hub_accountant")) == []
