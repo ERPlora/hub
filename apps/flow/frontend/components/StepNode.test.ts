@@ -51,7 +51,7 @@ describe('StepNode', () => {
   it('a wait is a label on the line; it opens to say how long', async () => {
     const s = await setup({ id: 's1', kind: 'delay', seconds: 7200 });
     expect(s.find('flow-step-open-s1').text()).toBe('Wait 2 hours');
-    expect((s.find('flow-step-amount-s1').element as unknown as { value: number }).value).toBe(2);
+    expect((s.find('flow-step-amount-s1').element as unknown as { value: string }).value).toBe('2');
     await ionValue(s.find('flow-step-unit-s1').element, 'days');
     await ionValue(s.find('flow-step-amount-s1').element, '3', 'ionInput');
     expect(s.emitted()).toEqual([
@@ -66,7 +66,7 @@ describe('StepNode', () => {
     const zero = s.emitted().at(-1) as Step;
     expect(zero).toEqual({ id: 's1', kind: 'delay', seconds: 0 });
     await s.wrapper.setProps({ step: zero, steps: [zero] });
-    expect((s.find('flow-step-amount-s1').element as unknown as { value: number }).value).toBe(0);
+    expect((s.find('flow-step-amount-s1').element as unknown as { value: string }).value).toBe('0');
     expect((s.find('flow-step-unit-s1').element as unknown as { value: string }).value).toBe('hours');
     expect(s.find('flow-step-open-s1').text()).toBe('Wait 0 hours');
     await ionValue(s.find('flow-step-amount-s1').element, '2', 'ionInput');

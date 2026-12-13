@@ -4,6 +4,7 @@
 // what it sends and how long it waits. Every value is text with data, secrets or the call's no-repeat key
 // inserted (`{{…}}`); a datum alone is inserted as text too, since a call only sends text. Below, the
 // business's «Secrets» (FLOW-F26). The server's refusals show by field.
+import { DecimalInput, serverWhole } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
@@ -17,7 +18,6 @@ import ValueBox from './ValueBox.vue';
 const METHODS: readonly HttpStep['method'][] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 /** The server's limits (apps/flow/schemas.py `HttpStep`). */
 const MAX_HEADERS = 20;
-const MAX_TIMEOUT = 30;
 
 const props = defineProps<{
   step: HttpStep;
@@ -178,19 +178,13 @@ function addHeader(): void {
       class="flow-card__hint"
       :data-testid="`flow-http-keyhint-${id}`"
     >{{ $t('flow.http.keyHint') }}</span>
-    <IonInput
-      :data-testid="`flow-http-timeout-${id}`"
-      type="number"
-      :min="1"
-      :max="MAX_TIMEOUT"
-      :value="step.timeout"
+    <DecimalInput
+      whole
+      :testid="`flow-http-timeout-${id}`"
+      :model-value="String(step.timeout ?? '')"
       :label="$t('flow.http.timeout')"
-      label-placement="floating"
-      fill="outline"
-      mode="md"
       :error-text="error('timeout')"
-      :class="{ 'ion-invalid ion-touched': !!error('timeout') }"
-      @ion-input="change({ timeout: Number($event.detail.value) })"
+      @update:model-value="change({ timeout: serverWhole($event) as number })"
     />
     <SecretsBox :testid="`flow-http-secrets-${id}`" />
   </div>

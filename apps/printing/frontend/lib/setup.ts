@@ -7,10 +7,14 @@
 // refusals are bare string keys.
 import { draftOf, type FoundPrinter, type Invoke, isAdded, NOT_THE_LINKED_HUB, type PrinterDraft } from './discovery';
 
-/** A brand whose printers the app can set up (`BrandInfo`). */
+/** A brand whose printers the app can set up (`BrandInfo`); each flag comes only when it is true. */
 export interface SetupBrand {
   id: string;
   name: string;
+  /** Its printers come out of the box on a WiFi of their own, which the app gives the business's. */
+  wifi?: boolean;
+  /** The app needs the printer's own password, from its label or the sheet it prints, to reach it. */
+  needs_printer_password?: boolean;
 }
 
 /** A printer that answered the search (`PrinterToSetUp`), and whether the business has it at that address. */
@@ -47,13 +51,17 @@ export interface WifiSetUp {
   printer?: Partial<PrinterDetails>;
 }
 
-/** The details of the printer as it comes out of the factory, which the app knows by itself. */
-export const FACTORY_DETAILS: Readonly<PrinterDetails> = { ssid: 'Printer', password: '', address: '10.10.100.254' };
+/** The details of each brand's printer as it comes out of the factory, which the app knows by itself; a brand not
+ *  here starts blank, which leaves the app to find them. */
+const FACTORY_DETAILS: Readonly<Record<string, Readonly<PrinterDetails>>> = {
+  iggual_wifi: { ssid: 'Printer', password: '', address: '10.10.100.254' },
+};
+const NO_DETAILS: Readonly<PrinterDetails> = { ssid: '', password: '', address: '' };
 
 /** The port an ESC/POS network printer listens on: the one a printer set up is reached at. */
 const ESCPOS_PORT = 9100;
 
-/** The brands whose printers come out of the box on a WiFi of their own. */
+/** The WiFi brands an app older than the `wifi` flag sends without it. */
 const WIFI_BRANDS = new Set(['iggual_wifi']);
 const WIFI_STEPS = new Set<unknown>(['connecting', 'searching'] satisfies WifiStep[]);
 
@@ -127,8 +135,25 @@ export function setUpNetworkPrinter(invoke: Invoke, printer: { brand: string; ma
 }
 
 /** Whether the printers of `brand` are given the business's WiFi instead of being searched for. */
-export function takesWifi(brand: string): boolean {
-  return WIFI_BRANDS.has(brand);
+export function takesWifi(brand: SetupBrand | undefined): boolean {
+  return brand?.wifi === true || WIFI_BRANDS.has(brand?.id ?? '');
+}
+
+/** Whether the app needs the printer's own password to set up the printers of `brand`. */
+export function needsPrinterPassword(brand: SetupBrand | undefined): boolean {
+  return brand?.needs_printer_password === true;
+}
+
+/** The details `brand`'s printer comes out of the factory with, as far as the window knows them. */
+export function factoryDetails(brand: string): PrinterDetails {
+  return { ...(FACTORY_DETAILS[brand] ?? NO_DETAILS) };
+}
+
+/** The key of `brand`'s own words for the text of `key` (`printing.setUp.wifi.brands.<brand>.<last part>`) when the
+ *  catalogue has them (`has`), else `key`, the words for every brand. */
+export function brandKey(key: string, brand: string, has: (key: string) => boolean): string {
+  const own = `printing.setUp.wifi.brands.${brand}.${key.slice(key.lastIndexOf('.') + 1)}`;
+  return has(own) ? own : key;
 }
 
 /** The name of the WiFi the device is on, or empty when it does not say. */
@@ -143,9 +168,9 @@ export async function currentWifi(invoke: Invoke): Promise<string> {
 
 /** What the person changed of the factory details: a field left as it came, or emptied, lets the app find it itself
  *  (it matches the network by the start of its name and reads the printer's address from that network). */
-export function changedDetails(details: PrinterDetails): Partial<PrinterDetails> {
-  const fields = Object.keys(FACTORY_DETAILS) as (keyof PrinterDetails)[];
-  return Object.fromEntries(fields.filter((field) => details[field] && details[field] !== FACTORY_DETAILS[field]).map((field) => [field, details[field]]));
+export function changedDetails(details: PrinterDetails, factory: PrinterDetails): Partial<PrinterDetails> {
+  const fields = Object.keys(NO_DETAILS) as (keyof PrinterDetails)[];
+  return Object.fromEntries(fields.filter((field) => details[field] && details[field] !== factory[field]).map((field) => [field, details[field]]));
 }
 
 /** Gives the printer the business's WiFi and answers the draft of «New printer» where it shows up on it. */
