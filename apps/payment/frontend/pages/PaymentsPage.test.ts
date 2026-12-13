@@ -280,11 +280,14 @@ describe('PaymentsPage', () => {
       ['/api/payment/payments/mark_sent', { id: '2' }],
       ['/api/payment/payments/mark_completed', { id: '3' }],
     ]);
+    // Another device approved it meanwhile: this screen still shows it as a draft.
+    const stale = await setup();
+    await stale.show(page(ROWS));
     const message = 'Only a draft payment can be approved; this one is Approved.';
-    s.answer(409, { error: { code: 'payment.invalid_transition', message } });
-    s.table().vm.$emit('action', { actionId: 'advance', row: DRAFT });
+    stale.answer(409, { error: { code: 'payment.invalid_transition', message } });
+    stale.table().vm.$emit('action', { actionId: 'advance', row: DRAFT });
     await flush();
-    const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'payment-payments-row-error');
+    const banner = stale.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'payment-payments-row-error');
     expect([banner?.props('heading'), banner?.text()]).toEqual(['The payment could not be changed', expect.stringContaining(message)]);
   });
 
