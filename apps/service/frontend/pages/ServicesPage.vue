@@ -250,7 +250,6 @@ function onRowClick(row: ServiceOut): void {
       server-side
       searchable
       :filters="filters"
-      :filter-errors="filterErrors"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
@@ -260,6 +259,7 @@ function onRowClick(row: ServiceOut): void {
       :entity-label="{ one: $t('service.services.entity.one'), many: $t('service.services.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('service.services.loadError') : undefined"
+      :filter-errors="filterErrors"
       :addable="canAdd"
       :row-clickable="canChange && !archivedView"
       :actions="actions"

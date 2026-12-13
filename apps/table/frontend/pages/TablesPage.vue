@@ -159,7 +159,6 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       :list-query="{ operation: 'table.table.list', params: listParams }"
       searchable
       :filters="filters"
-      :filter-errors="filterErrors"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
@@ -169,6 +168,7 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       :entity-label="{ one: $t('table.tables.entity.one'), many: $t('table.tables.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('table.tables.loadError') : undefined"
+      :filter-errors="filterErrors"
       :addable="canAdd"
       :row-clickable="canChange"
       :actions="actions"

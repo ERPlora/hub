@@ -258,7 +258,6 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       searchable
       fill
       :filters="filters"
-      :filter-errors="filterErrors"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
@@ -268,6 +267,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       :entity-label="{ one: $t('reservation.list.entity.one'), many: $t('reservation.list.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('reservation.list.loadError') : undefined"
+      :filter-errors="filterErrors"
       :addable="canAdd"
       :row-clickable="canChange"
       :actions="actions"
