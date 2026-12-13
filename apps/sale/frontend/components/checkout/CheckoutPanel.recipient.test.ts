@@ -16,6 +16,8 @@ describe('CheckoutPanel: the recipient’s tax ID (SALE-F04)', () => {
     await click(s.confirm());
     expect(s.text('sale-checkout-recipient-tax-id-error')).toBe(message);
     expect(s.wrapper.emitted('charged')).toBeUndefined();
+    await ionValue(s.inDoc('sale-checkout-recipient-tax-id'), 'FR40303265045', 'ionInput');
+    expect(s.find('sale-checkout-recipient-tax-id-error').exists()).toBe(false);
   });
 });
 
