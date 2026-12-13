@@ -39,7 +39,7 @@ import {
   shootFlow,
   stamp,
 } from './inventory-helpers';
-import { forgetDevices, setUpFromItself, waitsIn } from './printing-helpers';
+import { fleetShots, forgetDevices, setUpFromItself, waitsIn } from './printing-helpers';
 import { chargeByApi, cleanSales } from './sale-helpers';
 import { rowAction } from './service-helpers';
 
@@ -310,11 +310,13 @@ test('INVENTORY-F25: the sheet shows the barcode and each press queues one label
     await sheet.locator('[data-testid=inventory-product-detail-print-label]').click();
     await expect(notice).toHaveText(waitsIn(labels));
     await expect(notice).toHaveAttribute('data-tone', 'warning');
+    await fleetShots(page, 'INVENTORY-F25-waits', (p) => expect(dialog(p, 'inventory-product-detail').locator('[data-testid=inventory-product-detail-label]')).toBeVisible());
     // With a device next to it, the sheet names the printer.
     await setUpFromItself(context, labelDevice, `E2E Label device ${stamp()}`, created.data.id);
     await sheet.locator('[data-testid=inventory-product-detail-print-label]').click();
     await expect(notice).toHaveText(`Sent to ${labels}.`);
     await expect(notice).toHaveAttribute('data-tone', 'success');
+    await fleetShots(page, 'INVENTORY-F25-sent', (p) => expect(dialog(p, 'inventory-product-detail').locator('[data-testid=inventory-product-detail-label]')).toBeVisible());
     await shootFlow(page, 'INVENTORY-F25');
     expect(psql(`select count(*) from printing_printjob where document_type = 'barcode_label' and reference = '${sku}'`)).toBe('3');
     expect(psql(`select document->>'price' from printing_printjob where reference = '${sku}' order by created_at desc limit 1`)).toBe('12.1');

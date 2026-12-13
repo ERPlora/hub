@@ -222,4 +222,18 @@ describe('ProductDetailModal', () => {
     expect(sold.el('inventory-product-detail-back-on-sale')?.textContent?.trim()).toBe('Volver a poner a la venta');
     expect(sold.el('inventory-product-detail-print-label')?.textContent?.trim()).toBe('Imprimir código de barras');
   });
+
+  it('says in Spanish where the label went, or that it waits for a device', async () => {
+    let waits = false;
+    const s = await setup({}, { locale: 'es', api: () => ok({ job_id: 'j1', printer_name: 'Mostrador', waits_for_device: waits }) });
+    s.el('inventory-product-detail-print-label')!.click();
+    await flush();
+    expect(s.el('inventory-product-detail-label')?.textContent?.trim()).toBe('Enviado a Mostrador.');
+    waits = true;
+    s.el('inventory-product-detail-print-label')!.click();
+    await flush();
+    expect(s.el('inventory-product-detail-label')?.textContent?.trim()).toBe(
+      'En la cola de Mostrador, pero ahora ningún dispositivo está imprimiendo: saldrá cuando el que está junto a esa impresora esté encendido y dado de alta en Impresión › Dispositivos.',
+    );
+  });
 });
