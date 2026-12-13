@@ -1032,14 +1032,16 @@ or replaces one of theirs is theirs, so its links open.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F25, VERIFACTU-F19, INVOICE-F38
 
 ### INVOICE-F18 Print or save an invoice as PDF
-<!-- from WORKBOOK.md sha256:78570ec4a0a8 -->
+<!-- from WORKBOOK.md sha256:f3b70a61d804 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
 Steps:
 1. On the detail, tap "Print / PDF".
 2. With **Printing** and an active system printer with the Receipt function, the A4 invoice goes to that
-   printer, with the VeriFactu QR if it has its record, and, for example, "Sent to Office." reads.
+   printer, with the VeriFactu QR if it has its record, and, for example, "Sent to Office." reads. If no device prints
+   that printer now, the notice says the invoice waits in its queue until the one next to it is on and set up in
+   Printing → Devices: "In Office's queue, but no device is printing now: …", never "Sent to …".
 3. If not (without Printing turned on, without a system printer, or if its VeriFactu record could not be
    read for that printer), the device prints the A4 of the detail, the one the server makes, the same as its PDF: the
    device's print dialog opens (the browser's or, in the installed app, its print screen: the system's dialog, with the

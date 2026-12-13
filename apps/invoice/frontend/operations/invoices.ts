@@ -154,6 +154,8 @@ export interface DocumentOut {
 export interface PaperOut {
   job_id: string;
   printer: string;
+  /** Queued, but no device that prints that printer is on now: it waits in the queue. */
+  waits_for_device: boolean;
 }
 
 /** What a line of a manual invoice starts with when its rate is typed (INVOICE-F03, TAX-F11). */

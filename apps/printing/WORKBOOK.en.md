@@ -734,7 +734,7 @@ If it fails: as in F07.
 Involved: CASH_REGISTER-F16, PRINTING-F22
 
 ### PRINTING-F18 Take the paper out: the device picks up and confirms the jobs
-<!-- from WORKBOOK.md sha256:62d8b77102ae -->
+<!-- from WORKBOOK.md sha256:b270dcf5a7c1 -->
 Status: done
 Actor: the owner, the administrator or the manager (they set up the device) and the device's app
 (it picks up)
@@ -744,12 +744,12 @@ Steps:
    Devices**, presses "Print from this device", gives it a name ("Counter till") and ticks the
    printers it reaches. From that moment that device prints with anybody's session: the list
    marks it "This device" and the note says "This device prints for: …". If whoever manages the printers
-   prints from the ERPlora app on a new device (the bill or the receipt at the till, a test page) on an active printer
-   that no device set up here prints, that device is also set up by itself, as "Device 1" (or whatever number comes
-   next), with that printer, and takes the paper out at once, without going through Devices. It is only set up inside
-   the ERPlora app: in a browser "Print from this device"
-   is not offered, because no printer can be reached from it, and the note says what to do and offers to download the
-   app.
+   prints from the ERPlora app on a new device (the bill or the receipt at the till, an A4 invoice, a product's label,
+   the receipt of an online payment, a test page) on an active printer that no device set up here prints, that device
+   is also set up by itself, as "Device 1" (or whatever number comes next), with that printer, and takes the paper out
+   at once, without going through Devices. It is only set up inside the ERPlora app: in a browser "Print from this
+   device" is not offered, because no printer can be reached from it, and the note says what to do and offers to
+   download the app.
 2. With the ERPlora app open on that device —on any screen and with anybody's session—, the app
    connects to Printing to print: it says which device it is and which are the printers of its setup, and from there on
    it takes out on its own the paper of its active printers as soon as it reaches the queue, without anybody touching anything. In a browser

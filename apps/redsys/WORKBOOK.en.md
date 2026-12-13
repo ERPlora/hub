@@ -309,7 +309,7 @@ a person; it is not asked for again on its own.
 Involved: REDSYS-F04, REDSYS-F05, REDSYS-F11, SALE-F02, SALE-F22, SALE-F24
 
 ### REDSYS-F07 Give the receipt of an online payment at the till
-<!-- from WORKBOOK.md sha256:fbf3307fe56d -->
+<!-- from WORKBOOK.md sha256:39d44809e63f -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager, administrator, owner; the assistant, with the session of whoever speaks
@@ -320,8 +320,11 @@ Steps:
    Receipt says "Printed".
 2. If it did not come out, it says "To print", and the notification centre says "1 receipt of an online payment to print"
    and leads to **Online payments**.
-3. On its row, press **Print receipt**: it comes out of the receipt printer, and the payment no longer counts in the
-   notice. As the charge had not printed it, it comes out as the original; the next times, as "DUPLICATE".
+3. On its row, press **Print receipt**: it comes out of the receipt printer, "Sent to Till." reads, for example, and
+   the payment no longer counts in the notice. As the charge had not printed it, it comes out as the original; the next
+   times, as "DUPLICATE". If no device prints that printer now, the notice says the receipt waits in its queue until the
+   one next to it is on and set up in Printing → Devices ("In Till's queue, but no device is printing now: …"), never
+   "Sent to …".
 4. Without a receipt printer, it goes out through the device's print dialog, just like the sale's document in **Sales**
    and on the printer: with VeriFactu, with its "Tax QR", "VERI*FACTU" and its CSV once the AEAT accepted it; on a
    receipt, the QR to ask for the full invoice with its code under it; and the receipt footer from the Sales settings.
