@@ -88,12 +88,21 @@ describe('RefundLines', () => {
     await ionValue(units.element, '9', 'ionInput');
     expect(s.emitted().at(-1)).toEqual({ b: 2000, d: 532 });
     // Units with decimals («1,5», «1.5») are neither rounded nor dropped unseen: the box says they must be whole.
+    // and the refund is held while it says so (`held`).
     for (const typed of ['1,5', '1.5']) {
       await ionValue(units.element, typed, 'ionInput');
-      expect([s.emitted().at(-1), prop(units.element, 'errorText')]).toEqual([{ b: 2000, d: 532 }, 'Enter a whole number of units.']);
+      expect([s.emitted().at(-1), prop(units.element, 'errorText'), s.wrapper.emitted('update:held')?.at(-1)]).toEqual([
+        { b: 2000, d: 532 },
+        'Enter a whole number of units.',
+        [true],
+      ]);
     }
     await ionValue(units.element, '1', 'ionInput');
-    expect([s.emitted().at(-1), prop(units.element, 'errorText') || undefined]).toEqual([{ b: 1000, d: 532 }, undefined]);
+    expect([s.emitted().at(-1), prop(units.element, 'errorText') || undefined, s.wrapper.emitted('update:held')?.at(-1)]).toEqual([
+      { b: 1000, d: 532 },
+      undefined,
+      [false],
+    ]);
     // A weighed line, or one with a single unit left, goes back whole.
     expect(s.find('refund-line-units-d').exists()).toBe(false);
     expect(s.find('refund-line-units-a').exists()).toBe(false);

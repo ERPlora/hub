@@ -20,6 +20,8 @@ const props = defineProps<{ lines: readonly LineOption[]; money?: Money }>();
 
 /** Units marked per line, in thousandths of a unit. */
 const picked = defineModel<Picked>('picked', { required: true });
+/** Some box of «Units that go back» holds no whole number: the refund waits until it does. */
+const held = defineModel<boolean>('held', { default: false });
 
 const locale = useLocale();
 const t = useT();
@@ -57,6 +59,7 @@ function setUnits(line: LineOption, typed: string): void {
   const most = wholeLeft(line);
   const units = serverWhole(typed);
   notWhole.value = { ...notWhole.value, [line.line_id]: typeof units === 'string' };
+  held.value = Object.values(notWhole.value).some(Boolean);
   if (!picked.value[line.line_id] || most < 1 || typeof units !== 'number') return;
   picked.value = { ...picked.value, [line.line_id]: Math.min(Math.max(1, units), most) * 1000 };
 }
