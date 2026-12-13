@@ -113,6 +113,7 @@
       "totalInput": "Total contado",
       "noBreakdown": "No hay desglose de billetes y monedas para {currency}: cuenta la caja y escribe el total.",
       "submit": "Registrar arqueo",
+      "wholePieces": "Escribe un número entero de piezas.",
       "cancel": "Cancelar",
       "done": "Arqueo registrado · total contado {total}",
       "failed": "No se pudo registrar el arqueo",

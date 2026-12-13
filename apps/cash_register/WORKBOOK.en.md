@@ -352,7 +352,7 @@ that says why.
 Involved: CASH_REGISTER-F01, TIP-F12
 
 ### CASH_REGISTER-F06 Count the drawer by notes and coins
-<!-- from WORKBOOK.md sha256:13e5d7417494 -->
+<!-- from WORKBOOK.md sha256:bc76bff0ce95 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator
@@ -372,7 +372,8 @@ system with the currency's decimals; a total typed by hand (or sent through the 
 and prevails over the breakdown.
 If it fails: a closed session, "That cash session is closed: a closed session takes no new movements."; a
 note or coin that is not of the business's currency, under the breakdown; with neither breakdown nor
-total, "Count the drawer: give its notes and coins or its total."; a total typed by hand that is not an amount says
+total, "Count the drawer: give its notes and coins or its total."; pieces that are no whole number ("1,5"),
+"Enter a whole number of pieces." under their box, and the count is not registered; a total typed by hand that is not an amount says
 so under the field on leaving it (it is read as the float when opening the session) and "Register count" stays
 grey.
 Involved: CASH_REGISTER-F09

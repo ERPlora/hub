@@ -6,7 +6,7 @@
 // is typed by hand, in the platform's money field (`MoneyInput`), read with its `parseMoney` as every amount of the Hub
 // (hub#1160). Nothing counted in the boxes is said under them, not sent. A count closes nothing: a closing one
 // tells the page (`counted`), which opens the close.
-import { FormModal, type FormModalError, InlineFeedback, MoneyInput, parseMoney } from '@erplora/ui/components';
+import { DecimalInput, FormModal, type FormModalError, InlineFeedback, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -68,6 +68,8 @@ const total = computed<number | null>(() => {
 });
 
 const nothingCounted = computed(() => hasTable.value && total.value === 0);
+/** The boxes whose pieces are no whole number: each says so under it, and the count is not sent. */
+const notWhole = computed(() => Object.keys(boxes.value).filter((face) => typeof serverWhole(boxes.value[face] ?? '') === 'string'));
 
 function counted(kind: 'bills' | 'coins'): Record<string, number> {
   const out: Record<string, number> = {};
@@ -82,7 +84,7 @@ const error = computed<FormModalError | null>(() => refusal(command.error.value,
 
 async function confirm(): Promise<void> {
   const session = props.session;
-  if (!session || !table.value || total.value === null) return;
+  if (!session || !table.value || total.value === null || notWhole.value.length) return;
   if (nothingCounted.value) {
     tried.value = true;
     await nextTick();
@@ -181,20 +183,15 @@ const canDismiss = useUnsavedFormOnOpen(
             class="cash-count__grid"
             :data-testid="`cash-register-count-${kind}`"
           >
-            <ion-input
+            <DecimalInput
               v-for="face in table[kind]"
               :key="face"
-              :data-testid="`cash-register-count-denom-${face}`"
+              whole
+              :testid="`cash-register-count-denom-${face}`"
               :label="faceLabel(face)"
-              label-placement="stacked"
-              fill="outline"
-              mode="md"
-              type="number"
-              inputmode="numeric"
-              min="0"
-              step="1"
-              :value="boxes[face] ?? ''"
-              @ion-input="boxes = { ...boxes, [face]: String($event.detail.value ?? '') }"
+              :model-value="boxes[face] ?? ''"
+              :error-text="notWhole.includes(face) ? $t('cash_register.count.wholePieces') : undefined"
+              @update:model-value="boxes = { ...boxes, [face]: $event }"
             />
           </div>
         </template>

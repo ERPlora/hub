@@ -11,8 +11,7 @@ type Control = HTMLElement & {
   label?: string;
   value?: unknown;
   type?: string;
-  min?: unknown;
-  step?: unknown;
+  inputmode?: string;
   fill?: string;
   labelPlacement?: string;
   errorText?: string;
@@ -26,7 +25,7 @@ async function setup(props: Record<string, unknown> = {}) {
 }
 
 describe('PositionField', () => {
-  it('is an outlined md number box from 0 in steps of 1, under its host’s label, with the hook and name its host gives', async () => {
+  it('is an outlined md text box with the number keyboard, never a number box, under its host’s label, with the hook and name its host gives', async () => {
     const field = (await setup()).field();
     expect([
       field.tagName,
@@ -35,12 +34,11 @@ describe('PositionField', () => {
       field.getAttribute('mode'),
       field.labelPlacement,
       field.type,
-      String(field.min),
-      String(field.step),
+      field.inputmode,
       field.value,
       field.name,
       field.dataset.testid,
-    ]).toEqual(['ION-INPUT', 'Position', 'outline', 'md', 'floating', 'number', '0', '1', '3', 'sort_order', 'order']);
+    ]).toEqual(['ION-INPUT', 'Position', 'outline', 'md', 'floating', 'text', 'numeric', '3', 'sort_order', 'order']);
   });
 
   it('hands what is typed back to its host as text', async () => {

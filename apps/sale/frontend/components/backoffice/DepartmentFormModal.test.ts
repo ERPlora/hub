@@ -71,7 +71,7 @@ describe('DepartmentFormModal: «New section»', () => {
     expect([name.label, name.placeholder, name.fill, name.getAttribute('mode'), name.maxlength]).toEqual(['Name', 'e.g. Fruit and veg', 'outline', 'md', 60]);
     expect([s.field('tax').label, s.field('tax').fill, s.field('tax').getAttribute('mode')]).toEqual(['VAT charged', 'outline', 'md']);
     const order = s.field('order');
-    expect([order.label, order.type, order.fill, order.getAttribute('mode'), order.value]).toEqual(['Position', 'number', 'outline', 'md', '0']);
+    expect([order.label, order.type, order.fill, order.getAttribute('mode'), order.value]).toEqual(['Position', 'text', 'outline', 'md', '0']);
     expect(s.submit().textContent?.trim()).toBe('Add');
   });
 
@@ -101,6 +101,16 @@ describe('DepartmentFormModal: «New section»', () => {
     expect(s.closed()).toBe(false);
     await s.chooseTax('general');
     expect(s.field('tax').errorText).toBeFalsy();
+  });
+
+  it('a Position typed with a comma («1,5») is sent as typed, for the server to refuse under it, never as no position', async () => {
+    const s = await setup();
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { sort_order: 'Enter a whole number.' } } });
+    await s.type('name', 'Butchery');
+    await s.chooseTax('general');
+    await s.type('order', '1,5');
+    await click(s.submit());
+    expect(s.sent().at(-1)?.body).toMatchObject({ sort_order: '1,5' });
   });
 
   it('sends sale.department.create with the name trimmed, the category’s key and the position, then closes', async () => {

@@ -145,3 +145,16 @@ describe('RolesPage: the list fills the page', () => {
     expect(listFillProblems(s.wrapper)).toEqual([]);
   });
 });
+
+describe('a whole-number filter (Members)', () => {
+  it('an end typed with decimals («2,5») is said under its box and not asked for, never dropped unseen', async () => {
+    const s = await setup();
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    s.table().vm.$emit('update:filters', { member_count_min: '2.5', member_count_max: '6' });
+    await settle();
+    await settle();
+    expect(s.prop<Record<string, string> | undefined>('filterErrors')).toEqual({ member_count_min: 'Enter a whole number.' });
+    const asked = s.list().at(-1) as Record<string, unknown>;
+    expect([asked['member_count_min'], asked['member_count_max']]).toEqual([undefined, 6]);
+  });
+});

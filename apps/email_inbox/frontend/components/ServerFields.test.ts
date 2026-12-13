@@ -35,6 +35,12 @@ describe('ServerFields', () => {
     expect(m.servers.value).toMatchObject({ smtp_host: 'smtp.salon.example', smtp_port: 587, smtp_security: 'starttls' });
   });
 
+  it('a port typed with a comma («99,3») is handed up as typed, for the server to refuse under it, never as 99', async () => {
+    const m = await mountFields();
+    await ionValue(m.find('email-inbox-imap-port').element, '99,3', 'ionInput');
+    expect(m.servers.value.imap_port).toBe('99,3');
+  });
+
   it('says why a field was refused, under it', async () => {
     const m = await mountFields({ imap_host: 'This field is required.' });
     expect(m.prop('email-inbox-imap-host', 'errorText')).toBe('This field is required.');
