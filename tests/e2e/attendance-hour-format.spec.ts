@@ -16,6 +16,7 @@ import { pickDayTime, timeAsShown } from './date-time-fields';
 import { expectRowShows, openedRow } from './opened-row';
 import { THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
+import { toastSaying } from './toast-helpers';
 
 type Day = { id: string; clock_in_at: string };
 
@@ -82,7 +83,7 @@ for (const size of THREE_SIZES) {
       await pickDayTime(page, dialog.locator('[data-testid=attendance-correct-clock_in]'), earlier);
       await dialog.locator('[data-testid=attendance-correct-reason] textarea').fill('Arrived earlier, forgot to clock in');
       await dialog.locator('[data-testid=attendance-correct-submit]').click();
-      await expect(shown(page).locator('[data-testid=attendance-records-corrected]')).toContainText('Working day corrected.');
+      await expect(toastSaying(page, 'Working day corrected.')).toBeVisible();
       await expectRowShows(page, 'attendance-records', day.id, whole(timeAsShown(earlier.slice(11))));
       await capture(page, `attendance-hour-records-${size.width}x${size.height}`);
 

@@ -486,7 +486,7 @@ Check the kitchen printer in Printing." (KITCHEN-F18).
 Involved: KITCHEN-F05, KITCHEN-F06, KITCHEN-F07, KITCHEN-F09, KITCHEN-F18, SALE-F20, PRINTING-F04, PRINTING-F10, PRINTING-F18
 
 ### KITCHEN-F09 Reprint a ticket
-<!-- from WORKBOOK.md sha256:940b11ff065b -->
+<!-- from WORKBOOK.md sha256:5892d22b223d -->
 Status: done
 Actor: employee, manager
 Screen: Tickets
@@ -494,6 +494,8 @@ Steps:
 1. In the row, "⋮ → Reprint".
 2. Another sheet comes out for each printer of its dishes, marked as a copy. A ticket that never came out
    on paper comes out as its first sheet, without "copy".
+3. A notice that floats and leaves on its own says so, without moving the table: "Ticket 20261014-0012 sent
+   to the printer again.".
 In: the ticket.
 Out: new jobs in Printing's queue (each reprint is a different job).
 If it fails: "The ticket could not be printed:", followed by the reason Printing gives; without Printing, or

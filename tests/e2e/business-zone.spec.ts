@@ -18,6 +18,7 @@ import { openedRow } from './opened-row';
 import { rowAction } from './service-helpers';
 import { VIEWPORTS } from './schedule-helpers';
 import { cleanUp as cleanInbox, e2ePhone, keepPhoto, PREFIX, receive, restorePhoto } from './whatsapp-helpers';
+import { toastSaying } from './toast-helpers';
 
 const ZONE = 'Atlantic/Canary';
 const DEVICE = 'Asia/Tokyo';
@@ -168,7 +169,7 @@ test("a correction is shown and read on the business's clock, and the CSV says i
     await pickDayTime(page, clockIn, wall(earlier, 'T'));
     await dialog.locator('[data-testid=attendance-correct-reason] textarea').fill('Arrived earlier, forgot to clock in');
     await dialog.locator('[data-testid=attendance-correct-submit]').click();
-    await expect(shown(page).locator('[data-testid=attendance-records-corrected]')).toContainText('Working day corrected.');
+    await expect(toastSaying(page, 'Working day corrected.')).toBeVisible();
     const stored = psql(`select to_char(clock_in_at at time zone '${ZONE}', 'YYYY-MM-DD HH24:MI') from attendance_record where id = '${day.id}'`);
     expect(stored).toBe(wall(earlier, ' '));
 
