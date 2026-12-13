@@ -336,8 +336,27 @@ def test_a_shared_mailbox_without_access_says_what_to_ask_for(fake_microsoft, ow
 
     assert refused.code == "email_inbox.microsoft_no_access"
     assert refused.message == (
-        "Your Microsoft account has no access to citas@salon.example. Ask whoever manages your Microsoft 365 for full "
-        "access to that mailbox and permission to send as it."
+        "You signed in to Microsoft as ana@salon.example, which cannot open citas@salon.example. Sign in with that "
+        "mailbox's account, or with one that has full access to it and permission to send as it."
+    )
+    assert Account.objects.count() == 0
+
+
+def test_an_account_of_another_organization_is_told_to_sign_in_with_one_that_can_open_the_mailbox(fake_microsoft, owner):
+    fake_microsoft.mailbox(ADDRESS)
+    # Graph refuses a mailbox of another organization with a bare 401, also once the access token is renewed.
+    for _ in range(2):
+        fake_microsoft.answer_graph("mailFolders/inbox", httpx.Response(401))
+    ctx = browser(owner, language="es")
+    returned = fake_microsoft.authorize(sign_in(ctx), "pepe@otra.example")
+
+    with translation.override("es"):
+        refused = refusal(lambda: come_back(ctx, returned))
+
+    assert refused.code == "email_inbox.microsoft_no_access"
+    assert refused.message == (
+        "Has entrado en Microsoft con pepe@otra.example, que no puede abrir citas@salon.example. Entra con la cuenta "
+        "de ese buzón o con una que tenga acceso total a él y permiso para enviar como él."
     )
     assert Account.objects.count() == 0
 

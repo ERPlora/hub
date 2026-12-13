@@ -41,8 +41,8 @@ ADMIN_APPROVAL = _(
 )
 OTHER_ACCOUNT = _("You signed in with another Microsoft account. Sign in with %(address)s on Microsoft's page.")
 NO_MAILBOX_ACCESS = _(
-    "Your Microsoft account has no access to %(address)s. Ask whoever manages your Microsoft 365 for full access to "
-    "that mailbox and permission to send as it."
+    "You signed in to Microsoft as %(signed_in)s, which cannot open %(address)s. Sign in with that mailbox's account, "
+    "or with one that has full access to it and permission to send as it."
 )
 REFUSED = _("Microsoft refuses: %(reason)s")
 UNREACHABLE = _("Microsoft does not answer. Try again in a few minutes.")
@@ -144,15 +144,26 @@ def _signed_in(attempt: dict, data: MicrosoftConnectIn) -> microsoft.Grant:
     """The grant Microsoft gave for ``attempt``, once Graph lets it into the mailbox."""
     address = attempt["address"]
     returned = {"state": data.state, "code": data.code, "error": data.error, "error_description": data.error_description}
-    renewed: list[str] = []
     try:
         grant = microsoft.redeem(attempt["flow"], {key: value for key, value in returned.items() if value})
-        if grant.personal and grant.signed_in_as.casefold() != address.casefold():
-            raise Conflict(str(OTHER_ACCOUNT) % {"address": address}, code="email_inbox.microsoft_other_account")
+    except mailserver.MailServerError as error:
+        raise _failure(error) from None
+    if grant.personal and grant.signed_in_as.casefold() != address.casefold():
+        raise Conflict(str(OTHER_ACCOUNT) % {"address": address}, code="email_inbox.microsoft_other_account")
+    return _opened(address, grant)
+
+
+def _opened(address: str, grant: microsoft.Grant) -> microsoft.Grant:
+    """``grant`` once Graph lets it into the mailbox ``address``, with the renewal Microsoft gave meanwhile, if any."""
+    renewed: list[str] = []
+    try:
         with graph.Mailbox(address, grant.signed_in_as, grant.cache, renewed.append) as mailbox:
             mailbox.probe()
-    except graph.NoAccess:
-        raise Conflict(str(NO_MAILBOX_ACCESS) % {"address": address}, code="email_inbox.microsoft_no_access") from None
+    # Graph refuses the mailbox to whoever cannot open it with a 403 or a 404, and one of another organization with a
+    # 401 that a grant just given still gets once renewed.
+    except (graph.NoAccess, mailserver.PasswordRejected):
+        refused = str(NO_MAILBOX_ACCESS) % {"signed_in": grant.signed_in_as, "address": address}
+        raise Conflict(refused, code="email_inbox.microsoft_no_access") from None
     except mailserver.MailServerError as error:
         raise _failure(error) from None
     return replace(grant, cache=renewed[-1]) if renewed else grant

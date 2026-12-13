@@ -146,3 +146,27 @@ test('a work account comes back asking for its administrator, with the link to c
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('/organizations/v2.0/adminconsent?');
   expect((await emailAccounts(context)).map((account) => account.address)).not.toContain(WORK);
 });
+
+test('a work mailbox signed in with an account of another organization says which account to sign in with', async ({ browser }) => {
+  const { context, page } = await ownerAt(browser, '/email_inbox/settings');
+  await throughTheFakeMicrosoft(context);
+  await page.route('**/api/email_inbox/accounts/discover', (route) =>
+    route.fulfill({ json: { found: false, is_gmail: false, microsoft: true } }),
+  );
+  await FAKE_MICROSOFT.tell('/_fake/sign-in', { user: 'pepe@otra.example' });
+  // Graph refuses a mailbox of another organization with a bare 401, also once the access token is renewed.
+  await FAKE_MICROSOFT.tell('/_fake/answer-graph', { path: 'mailFolders/inbox', status: 401, times: 2 });
+
+  const connect = await connectWindow(page, WORK);
+  await connect.locator('[data-testid=email-inbox-microsoft-sign-in]').click();
+  await page.waitForURL(/\/email_inbox\/settings/);
+  const back = dialog(page, 'email-inbox-connect');
+  const error = back.locator('[data-testid=email-inbox-connect-error]');
+  const said =
+    `Has entrado en Microsoft con pepe@otra.example, que no puede abrir ${WORK}. ` +
+    'Entra con la cuenta de ese buzón o con una que tenga acceso total a él y permiso para enviar como él.';
+  await expect(error).toContainText(said, { timeout: 30_000 });
+  await expect(field(page, 'email-inbox-connect-address')).toHaveValue(WORK);
+  await capturedAtSizes(page, 'email-inbox-microsoft-other-organization', FLOW_VIEWPORTS, () => expect(error).toContainText(said));
+  expect((await emailAccounts(context)).map((account) => account.address)).not.toContain(WORK);
+});
