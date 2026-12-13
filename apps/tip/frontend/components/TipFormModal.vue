@@ -112,6 +112,8 @@ const canDismiss = useUnsavedFormOnOpen('tip-form', () => `${form.value.sale}${f
           mode="md"
           interface="popover"
           :value="form.methodId"
+          :error-text="fieldErrors.method_id"
+          :class="{ 'ion-invalid': !!fieldErrors.method_id, 'ion-touched': !!fieldErrors.method_id }"
           @ion-change="set('methodId', String($event.detail.value ?? ''))"
         >
           <ion-select-option

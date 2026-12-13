@@ -54,7 +54,14 @@ T_PAYMENT = gettext_noop("Payment")
 A_METHOD = names("payment.method.get")
 #: A method said in the person's words: the card names the one the write's own search finds.
 A_METHOD_SAID = names("payment.method.get", by="method", as_said=True)
+#: The method a new payment leaves from, said in words: found as recording the payment finds it, active.
+A_METHOD_TO_PAY_FROM_SAID = names("payment.payment.check", by="method", as_said=True)
 A_PAYMENT = names("payment.payment.get", name=("reference",))
+#: A payment said by its reference, found as a step of the payment finds it; beside its id, neither read nor shown.
+A_PAYMENT_SAID = {
+    "name_of": "id",
+    **names("payment.payment.find", by="reference", name=("reference",), as_said=True, unless=("id",)),
+}
 
 MethodType = Literal["cash", "transfer", "card", "sepa", "check", "other"]
 PaymentStatus = Literal["draft", "approved", "sent", "completed", "cancelled"]
@@ -229,7 +236,7 @@ class PaymentRefIn(In):
     reference: Said | None = Field(
         None,
         description="The payment's reference (e.g. PAY-20261014-0003), when its id is not known.",
-        json_schema_extra={"name_of": "id"},
+        json_schema_extra=A_PAYMENT_SAID,
     )
 
     @field_validator("reference")
@@ -326,7 +333,7 @@ class MethodToPayFromIn(In):
     method: Said | None = Field(
         None,
         description="The name of the active payment method, when its id is not known (e.g. «Cash drawer»).",
-        json_schema_extra=unless_given(A_METHOD_SAID, "method_id"),
+        json_schema_extra=unless_given(A_METHOD_TO_PAY_FROM_SAID, "method_id"),
     )
 
     @model_validator(mode="after")
@@ -436,3 +443,10 @@ class PaymentOut(Schema):
 
 class PaymentPage(Page[PaymentOut]):
     pass
+
+
+class PaymentFoundOut(Schema):
+    """The payment a step takes, as the step finds it: what the assistant's card names it by."""
+
+    id: UUID = Field(description="The payment's id.")
+    reference: str = Field(description="Its reference, PAY-YYYYMMDD-NNNN.")

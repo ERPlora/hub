@@ -69,6 +69,7 @@ def test_a_row_has_everything_the_screen_and_the_form_show(general):
         "unit": "ud",
         "price_quantity": Decimal("1.000"),
         "pricing_unit": "ud",
+        "box_weight": None,
         "tax_category_id": general.id,
         "tax_category_key": "product.general",
         "needs_tax_setup": False,

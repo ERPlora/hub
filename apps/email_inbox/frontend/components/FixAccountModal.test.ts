@@ -4,7 +4,7 @@ import { FormModal } from '@erplora/ui/components';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import { account, flush, ionValue, mountInbox, prop } from '../__tests__/mount-inbox';
+import { account, flush, ionValue, marked, mountInbox, prop } from '../__tests__/mount-inbox';
 import FixAccountModal from './FixAccountModal.vue';
 
 const ROW = account({
@@ -64,5 +64,12 @@ describe('FixAccountModal', () => {
     await flush();
     expect(prop(m.modal(), 'error')).toMatchObject({ message: 'The server does not take the password: no' });
     expect(m.wrapper.emitted('update:open')).toBeUndefined();
+  });
+
+  it('says the server’s reason for the password under it, marked', async () => {
+    const m = await mountFix([422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { password: 'This field is required.' } } }]);
+    m.modal().vm.$emit('submit');
+    await flush();
+    expect(marked(m.find('email-inbox-fix-password'))).toEqual(['This field is required.', true]);
   });
 });

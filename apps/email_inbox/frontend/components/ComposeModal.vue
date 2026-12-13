@@ -103,6 +103,8 @@ async function submit(): Promise<void> {
           name="account_id"
           data-testid="email-inbox-compose-from"
           :label="t('email_inbox.compose.from')"
+          :error-text="fieldErrors.account_id"
+          :class="{ 'ion-invalid ion-touched': fieldErrors.account_id }"
         >
           <ion-select-option
             v-for="row in accounts"
@@ -158,6 +160,8 @@ async function submit(): Promise<void> {
           name="text"
           data-testid="email-inbox-compose-text"
           :label="t('email_inbox.compose.text')"
+          :error-text="fieldErrors.text"
+          :class="{ 'ion-invalid ion-touched': fieldErrors.text }"
         />
         <PickedFiles
           :testid="TESTID"

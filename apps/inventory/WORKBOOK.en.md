@@ -154,7 +154,7 @@ lost, mark it sold out or delete it. Tapping the row opens its card, with the ba
 The table's toolbar imports the catalog from a CSV or an Excel and downloads it in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:36545d475cde -->
+<!-- from WORKBOOK.md sha256:80ab63b89837 -->
 Table with Name, SKU, Price, Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
 Missing tax category", with its icon and "Not configured" always in sight and the reason ending in "…", with the
@@ -179,7 +179,8 @@ The **+** and "Edit" open the form's side panel: Name, SKU (when creating, with 
 number it automatically (10000, 10001…)."; locked when editing: "The SKU is the product's identity: it is not
 edited"), Price, "Cost (<currency>)", "Initial stock" (only when
 creating), "Low stock threshold", "EAN-13", "Description", "Type" ("Physical" or "Service", only when
-creating), the "Track stock for this item" box with its note, "Unit of measure", "Tax category"
+creating), the "Track stock for this item" box with its note, "Unit of measure", "Approximate weight per box
+(kg)" (only with a unit of weight), "Tax category"
 ("Pick a tax category"), "Categories" (if there are any) and the "Show on website" box (ticked when
 creating), and "Save" / "Save changes" ("Saving…"). While the name or the tax category is missing, the button
 is off and what is missing shows above the buttons, one thing at a time.
@@ -1037,7 +1038,7 @@ barcode: use letters without accents, digits and signs.". Any other refusal show
 Involved: PRINTING-F04, PRINTING-F12
 
 ### INVENTORY-F26 Sell by weight or by measure: units and step
-<!-- from WORKBOOK.md sha256:f3e0ff751be0 -->
+<!-- from WORKBOOK.md sha256:832595ebc3a6 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -1050,14 +1051,20 @@ Steps:
    of that step.
 4. On the till the item is sold by typing the quantity (0.532 kg) and the sale lowers that exact
    quantity, without rounding.
+5. With a unit of weight ("Kilogram (kg)", "Gram (g)" or "Tonne (t)"), the item is sold by weight and the form
+   also asks for the "Approximate weight per box (kg)", optional: what a box of that item weighs, more or less (a box
+   of pork loin, about 5 kg). On changing to another unit, the field is emptied. Sales orders takes it by the box,
+   shows the estimated amount with that weight and invoices it by the real kilos when it is delivered.
 In: the business's units, which arrive when Inventory is turned on.
-Out: the product with its unit. Sales reads it for the line; the price is per 1 of the unit. Through the
+Out: the product with its unit and, if it is sold by weight, its approximate weight per box. Sales reads it for the
+line; the price is per 1 of the unit. Through the
 assistant or the API, the price can refer to another quantity (per 100 g, or per kilo with the stock in
 grams). A backup or a template of "Data and backups" (BASE-F35) keeps which quantity and unit it refers to, and the
 product that comes in when it is loaded (BASE-F31) is charged at the same price.
 If it fails: "The quantity does not respect the step allowed for this unit" on screen; "The quantity
 does not respect the step allowed for this unit: use multiples of …" through the assistant or the API.
-The unit of a product with stock is not changed.
+The unit of a product with stock is not changed. A weight per box of zero or with more than three decimals shows
+under its field and is not saved.
 Involved: SALE-F10, INVENTORY-F09, BASE-F31, BASE-F35
 
 ### INVENTORY-F27 Hand the catalog to the till, to Kitchen and to Menus

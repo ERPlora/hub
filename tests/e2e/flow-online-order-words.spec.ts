@@ -1,9 +1,10 @@
 // flow: FLOW-F10 FLOW-F11 ONLINE_ORDER-F17 REDSYS-F03 REDSYS-F04
 // Automations calls the online orders what they are, whether a table sends them or somebody orders ahead for pickup or
 // delivery: what starts it («an online order arrives», «the delivery addresses of a customer's online orders are
-// erased»), what a step looks up, and the data it leaves (where a delivery goes, a time that is of a pickup or of a
-// delivery, the order-ahead address), in English and in Spanish, at the three sizes. Paying a table's check by card
-// from its page too: its two reads, its action and whether the check can be paid. Nothing is saved.
+// erased»), what a step looks up (also how many orders ahead wait, the bell's count), and the data it leaves (where a
+// delivery goes, a time that is of a pickup or of a delivery, the order-ahead address), in English and in Spanish, at
+// the three sizes. Paying a table's check by card from its page too: its two reads, its action and whether the check
+// can be paid. Nothing is saved.
 import { expect, test } from '@playwright/test';
 
 import { capture } from './captures';
@@ -22,6 +23,7 @@ const LANGUAGES = [
       'online_order.customer.erased': "the delivery addresses of a customer's online orders are erased",
     },
     waiting: 'Look for the online orders to accept',
+    count: 'Count the orders for pickup or delivery to accept',
     settings: 'Read the online orders settings',
     data: { pickup_at: 'Pickup or delivery time', address: 'Address', postal_code: 'Postal code' },
     link: 'Order-ahead address',
@@ -42,6 +44,7 @@ const LANGUAGES = [
       'online_order.customer.erased': 'se borran las direcciones de entrega de los pedidos online de un cliente',
     },
     waiting: 'Buscar los pedidos online por aceptar',
+    count: 'Contar los encargos para recoger o a domicilio por aceptar',
     settings: 'Leer los ajustes de Pedidos online',
     data: { pickup_at: 'Hora de recogida o de entrega', address: 'Dirección', postal_code: 'Código postal' },
     link: 'Dirección para encargar',
@@ -70,7 +73,11 @@ for (const language of LANGUAGES) {
 
         await lookUp(editor, 's1', { operation: 'online_order.order.list', said: `${language.waiting} ${language.app}` });
         await lookUp(editor, 's2', { operation: 'online_order.settings.get', said: `${language.settings} ${language.app}` });
-        await whichDataOfATask(editor, 's3');
+        await lookUp(editor, 's3', { operation: 'online_order.order.count_pending', said: `${language.count} ${language.app}` });
+        await editor.locator('[data-testid=flow-step-action-s3]').scrollIntoViewIfNeeded();
+        expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+        await capture(page, `FLOW-ONLINE-ORDER-count-${language.code}-${at}`);
+        await whichDataOfATask(editor, 's4');
         for (const [datum, words] of Object.entries(language.data)) {
           await expect(page.locator(`[data-testid^="flow-picker-steps.s1."][data-testid$=".${datum}"]`).first()).toContainText(words);
         }

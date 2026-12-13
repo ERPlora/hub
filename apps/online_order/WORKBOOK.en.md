@@ -8,7 +8,7 @@ rejects each order. The customer sees on their phone how it turns out. They pay 
 at the table.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:217ca6346ee5 -->
+<!-- from WORKBOOK.md sha256:7459cafd84e2 -->
 
 - **Every table has its own QR**, with a code nobody can guess. The QR is printed once and left on the table; it does
   not expire or change on its own.
@@ -18,8 +18,9 @@ at the table.
 - **The customer orders without an account or an installed app**: they open their table's page with the phone's
   camera, see the menu (photos, description, allergens, modifiers and menus) and send their order.
 - **If the table already has an open check**, the order goes into it and on to the kitchen. If not, the first order
-  waits for an employee to accept or reject it from the notification centre, unless the business turns on «Accept
-  orders automatically»: then every order goes in on its own and opens the table's check if there is none.
+  waits for an employee to accept or reject it in **Orders**, unless the business turns on «Accept orders
+  automatically»: then every order goes in on its own and opens the table's check if there is none. The notification
+  centre does not count it: it counts only the pickup and delivery orders.
 - **The table of the order that waits shows «Occupied»** on the floor plan and in «Choose table» at the POS as soon as
   it arrives, without reloading, also if it was Reserved, and without opening any check or touching its booking. Once
   the order is rejected, the table is back to what it was.
@@ -138,9 +139,10 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:732aead2ad8c -->
-Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which leads
-here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
+<!-- from WORKBOOK.md sha256:7d89dca2cb52 -->
+Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which counts the
+pickup and delivery orders (not the tables' orders) and leads here while any is left. List: Where ("Table 4 ·
+Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
 a pickup order and "Delivery · 9:30 PM" for a delivery one: the hour alone, because it is for the day it was
 sent, the one of "Sent"), Customer (the name and phone of who ordered
 ahead, or "Deleted customer" if their card no longer exists, and for delivery also their address and postal code:
@@ -346,7 +348,7 @@ that does not fit the step of its unit is not saved ("The quantity does not fit 
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:ed44dea1de4e -->
+<!-- from WORKBOOK.md sha256:9e81f386cd85 -->
 Status: done (without deciding the order from the table itself at the POS: see "What stays out")
 Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
 Screen: Orders
@@ -354,10 +356,11 @@ Steps:
 1. If the table already has an open check, the order goes into it without waiting and is sent to the kitchen with
    everything the check had not sent yet, also what the waiter had entered at the POS.
 2. If not, the order waits. While it waits, its table shows "Occupied" on the floor plan and in "Choose table" at the
-   POS, at once and without reloading, also if it was Reserved; no check is opened and the booking is not touched. The
-   notification centre says "1 order to accept" and leads to **Orders**, with each
-   pending order: the table, what it asks for, its total and when it arrived. With "Accept orders automatically" on
-   it does not wait: it opens the table's check on its own, as when it is accepted, with no waiter.
+   POS, at once and without reloading, also if it was Reserved; no check is opened and the booking is not touched. It
+   waits in **Orders**, with each pending order: the table, what it asks for, its total and when it arrived. The
+   notification centre does not count it (its notice "1 order to accept" is the pickup and delivery orders'). With
+   "Accept orders automatically" on it does not wait: it opens the table's check on its own, as when it is accepted,
+   with no waiter.
 3. Tap **Accept**: the table's check opens, as when seating someone in Tables, the lines go in at Sales' prices and are
    sent to the kitchen; the order leaves the list.
 4. Or tap **Reject** and confirm: the order leaves the list, the table's check does not change and the table is back
@@ -465,14 +468,14 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F10 Accept or reject a pickup order
-<!-- from WORKBOOK.md sha256:43e3a1d34d1e -->
+<!-- from WORKBOOK.md sha256:c110f2f04319 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
 Steps:
 1. The pickup order waits in **Orders** with "Pickup · 1:30 PM", the customer's name and phone, what it asks for and its
-   total; the notification centre counts it with the tables'. It always waits: "Accept orders automatically" is the
-   tables'.
+   total; the notification centre counts it with the other pickup and delivery orders ("1 order to accept", which
+   leads to **Orders**), not with the tables' orders. It always waits: "Accept orders automatically" is the tables'.
 2. Taps **Accept**: a takeaway check of Sales opens, titled with the customer's name and the pickup time ("Ana García ·
    13:30"), with the source "Online order" and the card's customer; the lines go in at Sales' prices and are sent to the
    kitchen as a takeaway order ("Takeaway"), with that title. The pickup order leaves the list and the customer sees it
@@ -593,7 +596,7 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F13
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F15 Accept or reject a delivery order
-<!-- from WORKBOOK.md sha256:bdeef815ecce -->
+<!-- from WORKBOOK.md sha256:c8ccea8844f4 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
@@ -601,7 +604,7 @@ Steps:
 1. The order waits in **Orders** with "Delivery · 9:30 PM", the customer's name and phone with their
    address ("Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001"), what it asks for, which ends in the delivery
    charge ("Delivery €2.50"; "Free delivery" if its zone charges nothing), and its total with the delivery charge; the
-   notification centre counts it with the others. It always waits, like the pickup one.
+   notification centre counts it with the other pickup and delivery orders. It always waits, like the pickup one.
 2. Taps **Accept**: a check of Sales opens, titled like a pickup order's ("Ana García · 21:30"), with the source "Online
    order" and the card's customer. The lines go in at Sales' prices, and so does the **Delivery** line, with the delivery
    charge the customer saw, at the "Restaurant — delivery" tax of Taxes and with the address, the postal code and the
@@ -687,7 +690,7 @@ whoever speaks), with the same rules and permissions. A table is named by its id
 and, if it repeats, its zone.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:0d6e06db2fdf -->
+<!-- from WORKBOOK.md sha256:e9bfee659903 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -698,7 +701,7 @@ and, if it repeats, its zone.
 | The modifier groups of a dish of that menu, with their options; without a code and with orders ahead for pickup and delivery orders off, nothing (409 `online_order.pickup_off`) | anyone with the table's QR or the order-ahead address, without a session | F03, F09, F12, F14 | `online_order.public.options` |
 | The orders a phone sent from a code's table, or without a code its pickup and delivery orders, by their ids and from the newest to the oldest, each with what it asks for, its total (with the delivery charge), when it arrived, its pickup or delivery time and its status (pending, accepted or rejected), without anyone's name, phone or address; those of another table are left out | anyone with the table's QR or the order-ahead address, without a session | F06, F11, F16 | `online_order.public.orders` |
 | The orders waiting, from the oldest to the newest, each with its table (or, if ordered ahead, the customer's name and phone and the pickup or delivery time; for delivery, also the address, the postal code and the delivery charge), its lines, its total (with the delivery charge) and when it arrived, in pages (up to 100) | see the tables' orders | F05, F10, F14, F15 | `online_order.order.list` |
-| How many orders are waiting (the notice of the notification centre) | see the tables' orders | F05 | `online_order.order.count_pending` |
+| How many pickup and delivery orders are waiting, without the tables' orders (the notice of the notification centre) | see the tables' orders | F10, F15 | `online_order.order.count_pending` |
 | The tables with an order from their QR that waits, each one once: Tables paints them «Occupied» | see the tables' orders (Tables reads it as the business) | F05 | `online_order.order.waiting_tables` |
 | One order by its id, whatever its state, with its table as the floor plan names it ("Deleted table" if it no longer exists) | see the tables' orders | F05 | `online_order.order.get` |
 | The table said when regenerating its QR, as the regeneration finds it: what the assistant's card reads to name it and what it checks before showing it; words that fit several tables or none bring no card | regenerate the tables' QR codes (+ see tables) | F01 | `online_order.qr_code.table` |
