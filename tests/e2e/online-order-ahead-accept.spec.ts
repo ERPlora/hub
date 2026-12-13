@@ -118,6 +118,12 @@ test('ONLINE_ORDER-F10, F11: a pickup order accepted opens its takeaway check wi
   expect(counter?.body).toBe('An order for pickup or delivery is waiting: accept it or reject it.');
   const featured = await featureNotice(page, '1 order to accept');
   await expectTheServersWords(featured, counter!);
+  for (const size of THREE_SIZES) {
+    await page.setViewportSize(size);
+    await untilStill(page);
+    await expect(noticeButton(featured, 'See the orders')).toBeVisible();
+    await capture(page, `ONLINE-ORDER-PICKUP-BELL-${size.width}x${size.height}`);
+  }
   await noticeButton(featured, 'See the orders').click();
   await expect(page).toHaveURL(/\/online_order\/orders$/);
 
