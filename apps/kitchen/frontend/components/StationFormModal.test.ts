@@ -163,6 +163,15 @@ describe('StationFormModal: Android Back with unsaved changes (hub#1020, BASE-F0
   });
 });
 
+/** A new station «Bar», given the Drinks, saved: the calls it makes once created (as `st-9`). */
+async function addBarWithDrinks(f: Awaited<ReturnType<typeof form>>): Promise<void> {
+  await ionValue(f.field('name'), 'Bar', 'ionInput');
+  await ionValue(f.field('categories'), ['c-drinks']);
+  await click(f.field('submit'));
+}
+const BAR_CREATED = ['/api/kitchen/stations', expect.objectContaining({ name: 'Bar' })];
+const BAR_GETS_DRINKS = [REPLACE, { station_id: 'st-9', category_ids: ['c-drinks'], product_ids: [] }];
+
 describe('StationFormModal: what the station receives (KITCHEN-F04)', () => {
   it('ticks what goes to the station and saves only what it receives when nothing else changed', async () => {
     const f = await form(station('st-1', { name: 'Grill' }), { ...ITS, [REPLACE]: [200, station('st-1', { category_names: ['Drinks', 'Mains'] })] });
@@ -188,32 +197,21 @@ describe('StationFormModal: what the station receives (KITCHEN-F04)', () => {
   it('a new station is created, then gets what was ticked', async () => {
     const f = await form(null, { ...ITS, '/api/kitchen/stations': [201, station('st-9', { name: 'Bar' })], [REPLACE]: [200, station('st-9')] });
     expect(f.field('categories').value).toEqual([]);
-    await ionValue(f.field('name'), 'Bar', 'ionInput');
-    await ionValue(f.field('categories'), ['c-drinks']);
-    await click(f.field('submit'));
-    expect(f.posted().map((call) => [call.path, call.body])).toEqual([
-      ['/api/kitchen/stations', expect.objectContaining({ name: 'Bar' })],
-      [REPLACE, { station_id: 'st-9', category_ids: ['c-drinks'], product_ids: [] }],
-    ]);
+    await addBarWithDrinks(f);
+    expect(f.posted().map((call) => [call.path, call.body])).toEqual([BAR_CREATED, BAR_GETS_DRINKS]);
     expect(f.closed()).toBe(true);
   });
 
   it('refused after creating, the window edits the new station and says it was saved but what it receives was not', async () => {
     const f = await form(null, { ...ITS, '/api/kitchen/stations': [201, station('st-9', { name: 'Bar', color: '#F97316' })], [REPLACE]: [404, GONE] });
-    await ionValue(f.field('name'), 'Bar', 'ionInput');
-    await ionValue(f.field('categories'), ['c-drinks']);
-    await click(f.field('submit'));
+    await addBarWithDrinks(f);
     expect(f.closed()).toBe(false);
     expect(f.inDoc('kitchen-station-form')?.getAttribute('aria-label')).toBe('Edit station · Bar');
     expect(f.field('submit').textContent?.trim()).toBe('Save');
     expect(f.inDoc('kitchen-station-form-error')?.textContent).toContain(`${SAVED_NOT_RECEIVING} ${GONE.error.message}`);
     f.answerBy({ ...ITS, [REPLACE]: [200, station('st-9')] });
     await click(f.field('submit'));
-    expect(f.posted().map((call) => [call.path, call.body])).toEqual([
-      ['/api/kitchen/stations', expect.objectContaining({ name: 'Bar' })],
-      [REPLACE, { station_id: 'st-9', category_ids: ['c-drinks'], product_ids: [] }],
-      [REPLACE, { station_id: 'st-9', category_ids: ['c-drinks'], product_ids: [] }],
-    ]);
+    expect(f.posted().map((call) => [call.path, call.body])).toEqual([BAR_CREATED, BAR_GETS_DRINKS, BAR_GETS_DRINKS]);
     expect(f.closed()).toBe(true);
   });
 
