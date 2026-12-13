@@ -11,9 +11,9 @@ from live.outbox import record_event
 
 from apps.redsys import events
 from apps.redsys.models import Environment, Payment, Refund
-from apps.redsys.queries.payments import SALE_READS
 from apps.redsys.queries.settings import on_production
 from apps.redsys.services.refund_sending import owed
+from apps.sale.customer_check import VALUING
 from apps.sale.queries.payment_methods import TAKE_ONLINE_PAYMENT
 from base.operations import call
 
@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 #: What the charge does, added to its own calls alone: Redsys declares none of them, or the owner and the administrator
 #: would hold them. Without issuing, the document of every payment would wait. The charge values the check as its page
 #: reads it.
-CHARGE_PERMISSIONS = SALE_READS | frozenset(
+CHARGE_PERMISSIONS = VALUING | frozenset(
     {
         TAKE_ONLINE_PAYMENT,
         "sale.take_payment",

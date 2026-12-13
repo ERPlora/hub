@@ -124,7 +124,9 @@ def test_a_table_with_its_check_split_is_paid_with_the_staff(table, code, dishes
     [session] = run("table.session.by_order", {"order_id": str(first)}, employee()).rows
     run("table.session.split", {"id": str(session.id)}, employee())
     said = check(code)
-    assert (said.payable, said.reason, said.order_id, said.lines, said.total) == (False, "split", None, [], 0)
+    assert (said.payable, said.reason, said.order_id, said.version) == (False, "split", None, None)
+    # Shown whole, both checks.
+    assert ([line.name for line in said.lines], said.total) == (["Cola"], 250)
     with pytest.raises(Conflict) as refused:
         pay(code, first)
     assert (refused.value.code, str(refused.value.message)) == ("online_order.check_split", str(table_payment.SPLIT))
@@ -142,10 +144,12 @@ def test_a_business_that_requires_a_customer_on_each_sale_is_paid_with_the_staff
     assert nothing_started()
 
 
-def test_with_payments_from_the_table_off_the_page_is_as_always(table, code, dishes):
+def test_with_payments_from_the_table_off_the_check_is_shown_and_not_offered(table, code, dishes):
     settings_saved(table_payments=False)
     first = seated(table, dishes["cola"])
-    assert (check(code).payable, check(code).reason, check(code).lines) == (False, "off", [])
+    said = check(code)
+    assert (said.payable, said.reason, said.order_id, said.version) == (False, "off", None, None)
+    assert ([line.name for line in said.lines], said.total) == (["Cola"], 250)
     # Also with the check split: the page says nothing of paying.
     [session] = run("table.session.by_order", {"order_id": str(first)}, employee()).rows
     run("table.session.split", {"id": str(session.id)}, employee())
@@ -153,8 +157,8 @@ def test_with_payments_from_the_table_off_the_page_is_as_always(table, code, dis
 
 
 @pytest.mark.usefixtures("paying")
-def test_a_business_that_does_not_charge_in_euros_is_as_always_also_with_the_check_split(table, code, dishes):
-    first = seated(table, dishes["cola"])
+def test_a_business_that_does_not_charge_in_euros_is_as_always_also_with_the_check_split(table, code):
+    first = seated(table)
     [session] = run("table.session.by_order", {"order_id": str(first)}, employee()).rows
     run("table.session.split", {"id": str(session.id)}, employee())
     Hub.objects.filter(slug=A.key).update(country="US")
@@ -168,7 +172,7 @@ def test_with_redsys_off_nothing_of_it_is_asked(hub_a, held_permissions, table, 
     turn_off(hub_a, "redsys")
     held = held_permissions()
     said = check(code)
-    assert (said.payable, said.reason, said.order_id, said.lines) == (False, "off", None, [])
+    assert (said.payable, said.reason, said.order_id, [line.name for line in said.lines]) == (False, "off", None, ["Cola"])
     with pytest.raises(Conflict) as refused:
         pay(code, check_id)
     assert (refused.value.code, str(refused.value.message)) == ("online_order.pay_with_staff", str(table_payment.STAFF))
