@@ -5,7 +5,7 @@
 // (the server places it). With a `course` it is «Course · {name}», keeps its place and sends only what
 // changed; «Cancel» or a save ends the edit (`done`). A missing name or a ceiling below the floor is
 // said before sending, under its field as the server's refusals.
-import { type FormModalError, InlineFeedback, useFormRefusal } from '@erplora/ui/components';
+import { DecimalInput, type FormModalError, InlineFeedback, serverWhole, useFormRefusal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonCheckbox, IonInput } from '@ionic/vue';
@@ -60,10 +60,7 @@ watch(
 );
 
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
-const count = (value: string): number => {
-  const trimmed = value.trim();
-  return /^\d+$/.test(trimmed) ? Number(trimmed) : (trimmed as unknown as number);
-};
+const count = (value: string): number => (serverWhole(value) ?? value.trim()) as number;
 
 async function save(): Promise<void> {
   const name = form.value.name.trim();
@@ -131,37 +128,23 @@ const loose = computed(() => {
         :class="invalid(fields.name)"
         @ion-input="form = { ...form, name: text($event.detail.value) }"
       />
-      <ion-input
-        data-testid="combo-course-form-min"
+      <DecimalInput
+        whole
+        testid="combo-course-form-min"
         name="min_choices"
-        type="number"
-        inputmode="numeric"
-        min="0"
-        max="50"
-        :value="form.min"
+        :model-value="form.min"
         :label="$t('combo.courseForm.min')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
         :error-text="fields.min_choices"
-        :class="invalid(fields.min_choices)"
-        @ion-input="form = { ...form, min: text($event.detail.value) }"
+        @update:model-value="form = { ...form, min: $event }"
       />
-      <ion-input
-        data-testid="combo-course-form-max"
+      <DecimalInput
+        whole
+        testid="combo-course-form-max"
         name="max_choices"
-        type="number"
-        inputmode="numeric"
-        min="0"
-        max="50"
-        :value="form.max"
+        :model-value="form.max"
         :label="$t('combo.courseForm.max')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
         :error-text="fields.max_choices"
-        :class="invalid(fields.max_choices)"
-        @ion-input="form = { ...form, max: text($event.detail.value) }"
+        @update:model-value="form = { ...form, max: $event }"
       />
     </div>
     <p class="combo-course-form__help">

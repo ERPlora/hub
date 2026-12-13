@@ -1036,7 +1036,8 @@ se envía otra vez. Juntar no cambia lo que se debe: la que queda suma lo que de
 tenían el mismo «Descuento del tique», sigue en el pie de la que queda; si no, el porcentaje de cada una
 pasa a sus propias líneas, sumado al que ya tuviera la línea (un 10 % sobre una línea con −10 % la deja
 en −19 %), y el de una nunca rebaja las líneas de la otra. Los importes fijos se suman, y lo que
-autorizó un responsable no se vuelve a pedir al cobrar. La absorbida queda anulada y dice con cuál se juntó: el TPV que la tenía en
+autorizó un responsable no se vuelve a pedir al cobrar. Una línea que así queda con más descuento que el
+máximo del negocio sin que nadie lo autorizara pide la aprobación de un responsable al cobrar. La absorbida queda anulada y dice con cuál se juntó: el TPV que la tenía en
 pantalla, en este dispositivo o en otro, pasa a la que queda con el aviso «Esa cuenta se ha juntado
 con otra: la pantalla muestra la cuenta juntada.», nunca «se ha cerrado en otro dispositivo»; si en
 ese momento guardaba un cambio en ella, primero termina ese cambio. Repetirlo no cambia nada (avisa:
@@ -1303,7 +1304,8 @@ Pasos:
    repone).
 3. Si el cliente devuelve artículos, márcalos en «Qué se devuelve»: el importe se propone solo (la
    parte de cada línea marcada, sin pasar de lo que queda). Con dos o más unidades por devolver, sale
-   «Unidades que vuelven» para elegir cuántas. Una línea de la que ya volvió una parte dice «1 de
+   «Unidades que vuelven» para elegir cuántas (un número entero: con decimales, la caja dice «Escribe un
+   número entero de unidades.», la línea sigue con las que tenía y «Devolver» espera a que se corrija). Una línea de la que ya volvió una parte dice «1 de
    2 ya devueltas»; la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
    devuelve dinero.
 4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte. Si el medio original ya no

@@ -9,7 +9,7 @@
 // the business's currency (its country's; a dash until it answers, and then an untouched amount takes its
 // decimals). «Create» and «Save» wait in grey until the business has answered its money (the amount is read in it;
 // hub#921); if that read fails, the dialog says so with «Retry» (hub#938).
-import { Combo, type ComboOption, DateField, FormModal, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, DecimalInput, FormModal, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -157,7 +157,7 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
 /** A decimal as the server reads it; as typed when unreadable (the server says why under its field). */
 const decimal = (value: string, places: number): string => readDecimal(value, places) ?? value.trim();
 /** A whole number as the server reads it; as typed when it is not one (the server says why). */
-const whole = (value: string): number => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : (value.trim() as unknown as number));
+const whole = (value: string): number => (serverWhole(value) ?? value.trim()) as number;
 const day = (value: string): string | null => value.trim() || null;
 /** Minor units of an amount in the business's `currency`; `null` when it is not one (the field says why). */
 const cents = (value: string, currency: Money): number | null => {
@@ -360,35 +360,23 @@ const canDismiss = useUnsavedFormOnOpen(
           v-else-if="form.type === 'buy_x_get_y'"
           class="pricing-form__row"
         >
-          <ion-input
-            data-testid="pricing-rule-form-buy_quantity"
+          <DecimalInput
+            whole
+            testid="pricing-rule-form-buy_quantity"
             name="buy_quantity"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            :value="form.buy"
+            :model-value="form.buy"
             :label="$t('pricing.rules.form.buy')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.buy_quantity"
-            :class="invalid(fieldErrors.buy_quantity)"
-            @ion-input="form = { ...form, buy: text($event.detail.value) }"
+            @update:model-value="form = { ...form, buy: $event }"
           />
-          <ion-input
-            data-testid="pricing-rule-form-get_quantity"
+          <DecimalInput
+            whole
+            testid="pricing-rule-form-get_quantity"
             name="get_quantity"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            :value="form.get"
+            :model-value="form.get"
             :label="$t('pricing.rules.form.get')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.get_quantity"
-            :class="invalid(fieldErrors.get_quantity)"
-            @ion-input="form = { ...form, get: text($event.detail.value) }"
+            @update:model-value="form = { ...form, get: $event }"
           />
         </div>
         <fieldset
@@ -514,21 +502,15 @@ const canDismiss = useUnsavedFormOnOpen(
             :class="invalid(fieldErrors.min_quantity)"
             @ion-input="form = { ...form, minQuantity: text($event.detail.value) }"
           />
-          <ion-input
-            data-testid="pricing-rule-form-priority"
+          <DecimalInput
+            whole
+            testid="pricing-rule-form-priority"
             name="priority"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            :value="form.priority"
+            :model-value="form.priority"
             :label="$t('pricing.rules.form.priority')"
             :helper-text="$t('pricing.rules.form.priorityHelper')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.priority"
-            :class="invalid(fieldErrors.priority)"
-            @ion-input="form = { ...form, priority: text($event.detail.value) }"
+            @update:model-value="form = { ...form, priority: $event }"
           />
         </div>
         <div class="pricing-form__row">

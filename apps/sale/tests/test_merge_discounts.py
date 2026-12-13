@@ -5,6 +5,7 @@ not asked again at the charge (SALE-F14)."""
 from decimal import Decimal
 
 import pytest
+from live.errors import Conflict
 
 from apps.sale.tests.conftest import HUB_DB, ctx_for, run
 
@@ -70,12 +71,17 @@ def test_two_checks_with_the_same_ticket_discount_keep_it_on_the_whole_check(bar
     assert merged.discount_percent == 10
 
 
-def test_a_line_discount_compounds_with_its_checks_ticket_discount(bar):
+def beer_with_both_discounts_joined():
+    """Table 9's beer at 10 % off its line and 10 % off its check, joined to table 10's water."""
     table_9, table_10 = open_check("BEE"), open_check("WAT")
     [beer] = table_9.lines
     run("sale.order.set_line_discount", {**ref(table_9), "line_id": str(beer.id), "discount_percent": "10"})
     discount(table_9, "10")
-    merged = merge(table_9, table_10)
+    return merge(table_9, table_10)
+
+
+def test_a_line_discount_compounds_with_its_checks_ticket_discount(bar):
+    merged = beer_with_both_discounts_joined()
     # 2,20 € less 10 % and 10 % again is 1,78 €: the line carries 19 %.
     assert (merged.provisional_total, till_total(merged)) == (178 + 200, 378)
     assert percents(merged)["Beer"] == 19
@@ -115,3 +121,14 @@ def test_an_amount_a_manager_approved_is_not_asked_again_after_joining(bar):
     # The approval is of the amount: it approves no line's own discount.
     assert [line.discount_approved for line in merged.lines] == [False, False]
     assert charge_as_an_employee(merged).total == 190 + 220 - 150
+
+
+def test_a_line_left_above_the_maximum_by_both_discounts_asks_a_manager_at_the_charge(bar):
+    run("sale.settings.update", {"max_discount_percent": 10})
+    merged = beer_with_both_discounts_joined()
+    # Nobody approved the 19 % the beer's line now carries, and the maximum is 10 %.
+    with pytest.raises(Conflict) as refusal:
+        charge_as_an_employee(merged)
+    assert refusal.value.code == "sale.discount_over_limit"
+    charge = {"idempotency_key": "pos-merge-0002", "order_id": str(merged.id), "payments": [{"method": "card"}]}
+    assert run("sale.sale.complete_over_limit", charge).total == 178 + 200

@@ -4,7 +4,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import type { Component } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import { mountInShell, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { mountInShell, type MountOptions, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import customerEn from '../../../customer/frontend/locale/en.json';
 import customerEs from '../../../customer/frontend/locale/es.json';
 import en from '../locale/en.json';
@@ -67,7 +67,7 @@ export async function mountTable(component: Component, options: MountOptions & {
   return mountInShell(component, options, {
     path: '/table/floor-plan',
     session: OWNER,
-    messages: { en: { ...customerEn, ...en }, es: { ...customerEs, ...es } },
+    messages: overBase({ ...customerEn, ...en }, { ...customerEs, ...es }),
     provide: options.provide,
   });
 }

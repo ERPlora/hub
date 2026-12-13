@@ -78,6 +78,23 @@ describe('CountModal', () => {
     expect(s.wrapper.emitted('update:open')).toEqual([[false]]);
   });
 
+  it('a box with pieces that are no whole number («1,5», «1.5») says so under it and the count is not sent, never counted as 0 or 1', async () => {
+    const s = await setup('es');
+    await s.result(CURRENCY, EUR);
+    await ionValue(s.box('50'), '2', 'ionInput');
+    for (const typed of ['1,5', '1.5']) {
+      await ionValue(s.box('20'), typed, 'ionInput');
+      await s.submit();
+      expect(s.sent()).toEqual([]);
+      expect(prop(s.box('20'), 'errorText')).toBe('Escribe un número entero de piezas.');
+    }
+    await ionValue(s.box('20'), '1', 'ionInput');
+    expect(prop(s.box('20'), 'errorText') || undefined).toBeUndefined();
+    s.answer(201, { id: 'c1', type: 'closing', total: 12000 });
+    await s.submit();
+    expect(s.sent().at(-1)?.body).toMatchObject({ denominations: { bills: { '50': 2, '20': 1 } } });
+  });
+
   it('with nothing counted it sends nothing and says so under the boxes, until a box is counted (hub#2572)', async () => {
     const s = await setup('es');
     await s.result(CURRENCY, EUR);
