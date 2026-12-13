@@ -192,6 +192,22 @@ describe('CorrectionModal (ATTENDANCE-F08)', () => {
     expect(said()).toEqual(['', REASON, null]);
   });
 
+  it('a clock-out put back before the clock-in after it was corrected is refused again under it, and nothing is sent (hub#3322)', async () => {
+    const s = await setup();
+    const AFTER = 'The clock-out must be after the clock-in.';
+    await ionValue(s.field('reason'), 'Forgot to clock out', 'ionInput');
+    await s.pickAt('clock_out', '2026-10-05T08:55');
+    await click(s.save());
+    await settle();
+    expect(s.field('clock_out-date').errorText).toBe(AFTER);
+    await pick(s.field('clock_out-time'), '09:04');
+    expect(s.field('clock_out-date').errorText || '').toBe('');
+    await pick(s.field('clock_out-time'), '08:45');
+    await click(s.save());
+    await settle();
+    expect([s.field('clock_out-date').errorText, s.sent()]).toEqual([AFTER, []]);
+  });
+
   it('the server’s refusal stays in the dialog', async () => {
     const s = await setup();
     s.answerBy({

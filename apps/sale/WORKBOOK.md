@@ -1301,7 +1301,8 @@ Pasos:
    repone).
 3. Si el cliente devuelve artículos, márcalos en «Qué se devuelve»: el importe se propone solo (la
    parte de cada línea marcada, sin pasar de lo que queda). Con dos o más unidades por devolver, sale
-   «Unidades que vuelven» para elegir cuántas. Una línea de la que ya volvió una parte dice «1 de
+   «Unidades que vuelven» para elegir cuántas (un número entero: con decimales, la caja dice «Escribe un
+   número entero de unidades.», la línea sigue con las que tenía y «Devolver» espera a que se corrija). Una línea de la que ya volvió una parte dice «1 de
    2 ya devueltas»; la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
    devuelve dinero.
 4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte. Si el medio original ya no

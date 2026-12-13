@@ -61,7 +61,14 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
     combo('series-form-staff').vm.$emit('update:modelValue', { id: 's1', label: 'Ana López' });
     await settle();
   }
-  return { ...m, field, submit, combo, pickWhoAndWhat };
+  /** Who and what, then every Wednesday from 19 October 2026 at 11:00. */
+  async function weeklyFrom19October() {
+    await pickWhoAndWhat();
+    await ionValue(field('weekday'), 2);
+    await pick(field('start_date'), '2026-10-19');
+    await pick(field('time'), '11:00');
+  }
+  return { ...m, field, submit, combo, pickWhoAndWhat, weeklyFrom19October };
 }
 
 describe('SeriesFormModal: New repeating appointment', () => {
@@ -92,10 +99,7 @@ describe('SeriesFormModal: New repeating appointment', () => {
       'Ends on (optional)',
       'Number of appointments (optional)',
     ]);
-    await s.pickWhoAndWhat();
-    await ionValue(s.field('weekday'), 2);
-    await pick(s.field('start_date'), '2026-10-19');
-    await pick(s.field('time'), '11:00');
+    await s.weeklyFrom19October();
     await ionValue(s.field('max_occurrences'), '6', 'ionInput');
     expect(s.field('minutes').value).toBe('30');
     s.answer(201, OUTCOME);
@@ -119,6 +123,16 @@ describe('SeriesFormModal: New repeating appointment', () => {
     ]);
     expect(s.wrapper.emitted('outcome')?.[0]).toEqual([OUTCOME]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('a length and a number of appointments typed with a comma («1,5») are sent as typed, for the server to refuse under them, never dropped', async () => {
+    const s = await setup();
+    await s.weeklyFrom19October();
+    await ionValue(s.field('minutes'), '1,5', 'ionInput');
+    await ionValue(s.field('max_occurrences'), '1,5', 'ionInput');
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { duration_minutes: 'Enter a whole number.' } } });
+    await click(s.submit());
+    expect(s.sent().filter((call) => call.method === 'POST').at(-1)?.body).toMatchObject({ duration_minutes: '1,5', max_occurrences: '1,5' });
   });
 
   // The days and the time are the app's own pickers (never the device's), shown as read; only «Ends on» can be cleared.

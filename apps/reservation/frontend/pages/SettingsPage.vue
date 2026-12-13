@@ -122,7 +122,6 @@ function toForm(settings: SettingsOut): Form {
           :field="field"
           :testid="`reservation-settings-${field}`"
           :label="t(LABELS[field])"
-          min="0"
         />
         <div
           v-for="field in TOGGLES"
@@ -154,7 +153,6 @@ function toForm(settings: SettingsOut): Form {
           :field="field"
           :testid="`reservation-settings-${field}`"
           :label="t(LABELS[field])"
-          min="0"
         />
         <SettingsFormFooter
           :settings="settingsForm"

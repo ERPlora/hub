@@ -37,9 +37,9 @@ function discount(item: DraftItem, text: string): void {
   refused.value = { ...refused.value, [item.productId]: !props.draft.setDiscount(item.productId, text) };
 }
 
+/** The stepper hands over whole boxes only: what is not one it puts back on screen. */
 function boxes(item: DraftItem, text: string): void {
-  const count = Number.parseInt(text, 10);
-  props.draft.setLineBoxes(item.productId, Number.isNaN(count) ? 0 : count);
+  props.draft.setLineBoxes(item.productId, Number(text));
 }
 </script>
 
