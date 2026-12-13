@@ -21,6 +21,8 @@ const props = defineProps<{
   emptyMessage: string;
   /** The table's state in the address, as `DataTable` takes it: on the session's screen, not in a dialog. */
   routeQuery?: boolean | string;
+  /** The heading of the table's bar. */
+  title?: string;
 }>();
 
 const t = useT();
@@ -57,6 +59,7 @@ const columns = computed<DataTableColumn<MovementRow>[]>(() => [
 <template>
   <DataTable
     :testid="testid"
+    :title="title"
     server-side
     row-key="key"
     :rows="result?.rows ?? []"
