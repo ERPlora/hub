@@ -79,6 +79,8 @@ export function priceItem(overrides: Partial<PriceItemOut> = {}): PriceItemOut {
     name: 'Shampoo',
     sku: 'SH-1',
     unit: 'ud',
+    price_quantity: '1.000',
+    pricing_unit: 'ud',
     base_price: 1500,
     min_quantity: '1.000',
     price: 1200,

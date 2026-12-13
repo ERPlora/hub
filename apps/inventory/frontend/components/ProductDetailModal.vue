@@ -18,7 +18,7 @@ import { computed, ref, watch } from 'vue';
 
 import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import { useT } from '../composables/useT';
-import { formatMoney, formatQuantity, useBusinessMoney } from '../lib/format';
+import { formatMoney, formatQuantity, perUnitPrice, useBusinessMoney } from '../lib/format';
 import { printRefusal } from '../../../../base/frontend/lib/print-paper';
 import { type QueuedNotice, type QueuedPaper, queuedNotice } from '../../../../base/frontend/lib/print-queued';
 import { printLabel as printLabelSheet } from '../lib/print-label';
@@ -150,7 +150,7 @@ async function setSoldOut(value: boolean): Promise<void> {
       <ion-item data-testid="inventory-product-detail-price">
         <ion-label>{{ $t('inventory.common.price') }}</ion-label>
         <ion-note slot="end">
-          {{ formatMoney(product.price, locale, business) }}
+          {{ perUnitPrice(formatMoney(product.price, locale, business), product, locale) }}
         </ion-note>
       </ion-item>
       <ion-item data-testid="inventory-product-detail-stock">
