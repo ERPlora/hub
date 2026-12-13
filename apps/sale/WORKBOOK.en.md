@@ -766,7 +766,7 @@ any charge.
 Involved: BASE-F84, BASE-F85
 
 ### SALE-F15 Comp a line
-<!-- from WORKBOOK.md sha256:76404231c9d1 -->
+<!-- from WORKBOOK.md sha256:b1c248a6e7c2 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -775,8 +775,9 @@ Steps:
 1. On the line, tap the gift ("Comp / un-comp line"). Also on a line already sent to the kitchen,
    because what is comped is usually what was already served: the dessert on the house or the dish
    that came out wrong.
-2. The line goes to 0 with the "Comp" mark; tapping it again charges it again. A sent line stays on the
-   check with its order, and the kitchen gets nothing new.
+2. The line goes to 0 with the "Comp" mark, and its amount is struck through: what it would cost without
+   the comp, with its line discount and its options. Tapping it again charges it again. A sent line stays
+   on the check with its order, and the kitchen gets nothing new.
 In: nothing from other apps.
 Out: the comped line: it adds no money or VAT, but the sale notice carries it so that Inventory lowers
 the stock; the sale keeps the cost of what was comped, which only whoever sees the costs sees: to anyone

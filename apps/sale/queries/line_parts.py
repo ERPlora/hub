@@ -1,5 +1,5 @@
 """What a line of a check charges: its parts (the options of another tax category, the dishes of a split menu), the
-grid of its quantity and its provisional total."""
+grid of its quantity, its provisional total and, on a comp, what it gives away."""
 
 from collections.abc import Iterable
 from decimal import Decimal
@@ -55,12 +55,24 @@ def provisional_total(line: OrderLine) -> int:
     another tax category (each charged on a child line); a comp, 0; a line a voucher pays, 0."""
     if line.voucher_session_id is not None:
         return 0
+    return _amount(line, comped=line.is_gift)
+
+
+def gift_amount(line: OrderLine) -> int:
+    """What a comp gives away, the figure the till strikes through: what the row would charge were it not a comp;
+    0 for a line that is not one."""
+    if not line.is_gift or line.voucher_session_id is not None:
+        return 0
+    return _amount(line, comped=False)
+
+
+def _amount(line: OrderLine, *, comped: bool) -> int:
     return sum(
         pricing.line_amount(
             part.unit_price,
             ratio_of(part),
             line_percent=part.discount_percent,
-            is_gift=part.is_gift,
+            is_gift=comped,
         )
         for part in charge_parts([line])
     )
