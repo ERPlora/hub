@@ -6,8 +6,8 @@ re-run each live query. Each event carries only what the WORKBOOK's «Lo que avi
 Reactions: a paid sale and a delivered sales order lower the stock, a voided sale restores it and a refund puts its
 returned units back, each through an operation of this app run as the system, in its own transaction. The worker's
 outbox relay (``base/relay.py``) hands each delivered event to ``react``; the operations are idempotent per sale (per
-refund for a refund), so a repeated delivery changes nothing. Neither ``sale`` nor ``sales_order`` requires ``inventory``: this is
-the only link.
+refund for a refund), so a repeated delivery changes nothing. Inventory requires neither ``sale`` nor ``sales_order``:
+their events are its only link to them.
 """
 
 from typing import Any
