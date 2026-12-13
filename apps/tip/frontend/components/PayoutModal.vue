@@ -10,6 +10,8 @@ import { computed, shallowRef, watch } from 'vue';
 import { useLocale, useT } from '../../../sale/frontend/composables/useT';
 import { formatMoney } from '../../../sale/frontend/lib/format';
 import { refusal } from '../../../sale/frontend/lib/refusal';
+import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { useAmountSave } from '../composables/useAmountSave';
@@ -28,6 +30,12 @@ const money = useBusinessMoney();
 const command = useCommand('tip.payout.add');
 
 const way = shallowRef<PayoutWay>('cash');
+const wayChanged = useGroupChange('wayGroup');
+
+function choose(option: PayoutWay): void {
+  way.value = option;
+  wayChanged();
+}
 const amount = shallowRef('');
 const { amountError, save: submit } = useAmountSave(command, open);
 
@@ -71,23 +79,28 @@ const canDismiss = useUnsavedFormOnOpen('tip-payout', () => [way.value, amount.v
     @submit="save"
   >
     <template #default="{ fieldErrors }">
-      <ChoiceGroup :label="$t('tip.payout.way')">
-        <ChoiceButton
-          v-for="option in WAYS"
-          :key="option"
-          :pressed="way === option"
-          :data-testid="`tip-payout-way-${option}`"
-          @click="way = option"
-        >
-          {{ $t(`tip.payout.ways.${option}`) }}
-        </ChoiceButton>
-        <template
-          v-if="way === 'other'"
-          #below
-        >
-          <ion-note>{{ $t('tip.payout.otherHint') }}</ion-note>
-        </template>
-      </ChoiceGroup>
+      <FieldGroup
+        ref="wayGroup"
+        name="way"
+      >
+        <ChoiceGroup :label="$t('tip.payout.way')">
+          <ChoiceButton
+            v-for="option in WAYS"
+            :key="option"
+            :pressed="way === option"
+            :data-testid="`tip-payout-way-${option}`"
+            @click="choose(option)"
+          >
+            {{ $t(`tip.payout.ways.${option}`) }}
+          </ChoiceButton>
+          <template
+            v-if="way === 'other'"
+            #below
+          >
+            <ion-note>{{ $t('tip.payout.otherHint') }}</ion-note>
+          </template>
+        </ChoiceGroup>
+      </FieldGroup>
       <MoneyInput
         v-model="amount"
         testid="tip-payout-amount"

@@ -1,7 +1,10 @@
 {
   "online_order": {
+    "title": "Online orders",
+    "tabs": {
+      "label": "Online orders sections"
+    },
     "qrCodes": {
-      "title": "QR codes",
       "columns": {
         "number": "Table",
         "zone": "Zone",
@@ -100,7 +103,6 @@
       "rejectedMessage": "The restaurant did not accept it. Ask the staff for help."
     },
     "orders": {
-      "title": "Orders",
       "columns": {
         "table": "Where",
         "customer": "Customer",
@@ -153,7 +155,6 @@
       "acceptedDeliveryDeletedCustomer": "The delivery order of a deleted customer is on its way to the kitchen."
     },
     "settings": {
-      "title": "Settings",
       "loading": "Loading…",
       "loadError": "The settings could not be loaded.",
       "forbidden": "You do not have permission to change these settings.",

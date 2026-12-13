@@ -1,7 +1,7 @@
 """Schemas of the business's people (``base.person.*``)."""
 
 import datetime as dt
-from typing import Literal
+from typing import Annotated, Literal
 
 from django.utils.translation import gettext_noop
 from ninja import Schema
@@ -41,7 +41,13 @@ class PersonOut(Schema):
         description="Their erplora.com address; null for whoever does not see the team's contact details.",
         json_schema_extra=TEAM_CONTACT,
     )
-    role: HubRole
+    role: HubRole = Field(description="The role of their invitation, erplora.com's.")
+    role_name: str = Field(
+        description=(
+            "The role that rules what they may do here, in the reader's words: the business's own by its name, else "
+            "the one of their invitation."
+        )
+    )
     ways: PersonWaysOut
     access: str = Field(description="How they get in, in the reader's words («Account + PIN»).")
     entered: bool = Field(description="False: erplora.com names them, and they have not entered this hub yet.")
@@ -62,14 +68,25 @@ class PersonListOut(Schema):
     seats: SeatsOut
 
 
-class PersonIn(Schema):
-    person: str = Field(
+#: A person of the business, as a write on them takes them.
+PersonId = Annotated[
+    str,
+    Field(
         min_length=1,
         max_length=150,
         title=gettext_noop("Person"),
         description="The ``id`` of a person of ``base.person.list``.",
-        json_schema_extra=names("base.person.detail", by="person"),
-    )
+    ),
+]
+
+
+class PersonIn(Schema):
+    person: PersonId = Field(json_schema_extra=names("base.person.detail", by="person"))
+
+
+class PersonFoundOut(Schema):
+    id: str = Field(description="The person in this hub: their account's local name (``saas:<id>``).")
+    name: str
 
 
 class PersonMayOut(Schema):

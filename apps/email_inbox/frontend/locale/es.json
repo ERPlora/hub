@@ -34,7 +34,8 @@
       "checkPassword": "Revisa la contraseña",
       "loading": "Cargando…",
       "unread": "{count} sin leer",
-      "connect": "Conectar una cuenta"
+      "connect": "Conectar una cuenta",
+      "signInAgain": "Vuelve a iniciar sesión con Microsoft"
     },
     "inbox": {
       "search": "Buscar contacto o texto…",
@@ -82,7 +83,8 @@
         "no": "No",
         "clear": "Quitar filtros",
         "remove": "Quitar el filtro {filter}"
-      }
+      },
+      "signedOut": "La cuenta {address} ha perdido el permiso de Microsoft: hasta que se vuelva a iniciar sesión con Microsoft no llega su correo ni sale nada desde ella."
     },
     "conversation": {
       "loading": "Cargando…",
@@ -150,13 +152,23 @@
       "title": "Conectar una cuenta",
       "address": "Dirección de correo",
       "password": "Contraseña",
+      "appPassword": "Contraseña de aplicación",
       "showPassword": "Mostrar la contraseña",
       "hidePassword": "Ocultar la contraseña",
       "submit": "Conectar",
-      "gmail": "Gmail no acepta tu contraseña normal: crea una contraseña de aplicación (hace falta la verificación en dos pasos) y escríbela aquí.",
-      "gmailLink": "Cómo crear una contraseña de aplicación",
+      "looking": "Buscando la configuración…",
+      "google": {
+        "title": "Google pide una contraseña de aplicación",
+        "steps": {
+          "verification": "Enciende la verificación en dos pasos de tu cuenta de Google.",
+          "page": "Abre la página de contraseñas de aplicación con la cuenta de Google de este buzón.",
+          "create": "Crea una contraseña de aplicación.",
+          "paste": "Pégala aquí."
+        },
+        "open": "Crear una contraseña de aplicación"
+      },
       "microsoft": "Las cuentas de Microsoft 365 y Outlook.com todavía no se pueden conectar.",
-      "manual": "Escribir el servidor a mano",
+      "advanced": "Configuración avanzada",
       "notFound": "No hemos encontrado el servidor de este dominio: escríbelo con su puerto.",
       "imapHost": "Servidor de entrada (IMAP)",
       "smtpHost": "Servidor de salida (SMTP)",
@@ -185,12 +197,15 @@
         "connected": "Conectada",
         "importing": "Leyendo los últimos 30 días…",
         "password_rejected": "Revisa la contraseña",
-        "unreachable": "El servidor no contesta"
+        "unreachable": "El servidor no contesta",
+        "signed_out": "Vuelve a iniciar sesión con Microsoft",
+        "signedOutShort": "Sin sesión"
       },
       "actions": {
         "access": "Quién la ve",
         "fix": "Corregir",
-        "disconnect": "Desconectar"
+        "disconnect": "Desconectar",
+        "signInAgain": "Volver a iniciar sesión con Microsoft"
       },
       "entity": {
         "one": "cuenta",
@@ -201,6 +216,15 @@
       "disconnectMessage": "Se borran del Hub sus conversaciones y sus notas. Los correos siguen en el buzón.",
       "disconnected": "Cuenta desconectada.",
       "disconnectError": "No se pudo desconectar la cuenta"
+    },
+    "microsoft": {
+      "signIn": "Iniciar sesión con Microsoft",
+      "connecting": "Conectando con Microsoft…",
+      "signInAgain": "Vuelve a iniciar sesión con Microsoft",
+      "reconnected": "{address} vuelve a estar conectada.",
+      "copyConsent": "Copiar enlace para el administrador",
+      "linkCopied": "Enlace copiado.",
+      "linkNotCopied": "No se pudo copiar el enlace."
     }
   }
 }

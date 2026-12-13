@@ -39,14 +39,18 @@ HIGH_RISK = {
 }
 #: Recording a payment puts first on its card whom it pays, the invoice and how much (hub#2292).
 WITH_A_SUMMARY = {"payment.payment.create"}
-#: The read that only checks what a write names before its card: no tool, no route.
-CARD_ONLY = {"payment.payment.check"}
-#: The read each write checks the method it names with, before its card (hub#2290).
+#: The reads that only check what a write names before its card: no tool, no route.
+CARD_ONLY = {"payment.payment.check", "payment.payment.find"}
+#: The read each write checks the method or the payment it names with, before its card (hub#2290, hub#3364).
 CHECKS = {
     **dict.fromkeys(
         ("payment.method.update", "payment.method.deactivate", "payment.method.activate"), "payment.method.get"
     ),
     "payment.payment.create": "payment.payment.check",
+    **dict.fromkeys(
+        ("payment.payment.approve", "payment.payment.mark_sent", "payment.payment.mark_completed", "payment.payment.cancel"),
+        "payment.payment.find",
+    ),
 }
 
 

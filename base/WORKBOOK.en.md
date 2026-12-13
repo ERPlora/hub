@@ -51,7 +51,7 @@ System's
 against what the plan includes and, like Google Workspace, the yellow notice at 80 % and the red one when full.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:8572c671b188 -->
+<!-- from WORKBOOK.md sha256:6b333f2143c0 -->
 
 - You come in with your ERPlora account; the Hub has no sign-in of its own. On a shared till, after that, each
   person enters with their PIN or their badge.
@@ -60,6 +60,8 @@ against what the plan includes and, like Google Workspace, the yellow notice at 
   an app does not declare its own, nothing of it shows in the list or on the board.
 - The example app (Demo) shows in the menu, in "My apps" and with an example step, panel and counter on
   the Home only in development, in the tests and in a demo business: never in a customer's.
+- A double tap on a button or on a row's action (on a tablet a tap often repeats) does the action once and shows no
+  error notice; if the action says it went well, it says so once.
 
 ## Screens
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
@@ -2573,7 +2575,7 @@ yet.".
 Involved: BASE-F81, BASE-F83
 
 ### BASE-F78 Remove a person's PIN
-<!-- from WORKBOOK.md sha256:b7b8e40c190b -->
+<!-- from WORKBOOK.md sha256:223b30431f9d -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: A person's page
@@ -2585,13 +2587,15 @@ Steps:
   4. "PIN removed." shows and the page says "No PIN: the person chooses it in “My profile” or the first time they
      enter a till.".
   5. Through the assistant ("take Ana's PIN away, she forgot it"): the card says what is removed, in the button's
-     words, and names the person only once, with their email under "What will happen" ("Remove the PIN in
-     Employees. Check each detail before you continue." · "Email: ana@…" · "Person: Ana"). It is confirmed by typing
-     CONFIRM.
+     words, and names the person only once, the one it finds by what was said and by their full name, with their email
+     under "What will happen" ("Remove the PIN in Employees. Check each detail before you continue." · "Email:
+     ana@…" · "Person: Ana García"). It is confirmed by typing CONFIRM.
 In: the person.
 Out: the person without a PIN: they leave the faces of the tills at once. Event `base.person.pin_removed`.
 If it fails: "The PIN could not be removed."; only the owner changes the owner's way in: "Only the owner changes
-the owner's way in.".
+the owner's way in.". To the assistant, if what was said fits several people ("Ana" matches several people: Ana
+García, Ana Pérez. Say which one.) or none ("That person is not in this business."), no card shows and it asks which
+one.
 Involved: BASE-F81, BASE-F55
 
 ### BASE-F79 Give a person a badge
@@ -2615,17 +2619,19 @@ ask another administrator.".
 Involved: BASE-F56, BASE-F81, BASE-F137
 
 ### BASE-F137 Take a person's badge away
-<!-- from WORKBOOK.md sha256:2fcf87d07c68 -->
+<!-- from WORKBOOK.md sha256:00233284951b -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: A person's page; assistant
 Steps:
   1. On the page of a person with a badge, "Remove the badge": "Badge removed." and "No badge.". That card no longer
      opens the till; their PIN and their account stay as they were.
-  2. With the assistant: "Luis lost his card, take his badge away".
+  2. With the assistant: "Luis lost his card, take his badge away". The card names the person it finds by what was
+     said, by their full name ("Person: Luis Gómez").
 In: the person.
 Out: the person without a badge. Event `base.person.badge_removed`.
-If it fails: "The badge could not be removed."; for somebody without a badge, "This person has no badge to remove.".
+If it fails: "The badge could not be removed."; for somebody without a badge, "This person has no badge to remove.". To
+the assistant, if what was said fits several people or none, no card shows and it asks which one.
 Involved: BASE-F79, BASE-F81
 
 ### BASE-F80 Bring back a person who left the business
@@ -2645,23 +2651,25 @@ If it fails: until they accept, they show as "Not in yet".
 Involved: BASE-F77, BASE-F81
 
 ### BASE-F81 Understand how each person gets in
-<!-- from WORKBOOK.md sha256:e504fe5d8903 -->
+<!-- from WORKBOOK.md sha256:b6602e0579f5 -->
 Status: done
 Actor: owner, administrator, manager, employee, accountancy firm
 Screen: Employees · Staff
 Steps:
   1. In **Employees › Staff**, a row per person (on a phone, the user and their status; the rest, when the row opens): **User** (their
      initials and their name, with "You" under it on one's own; a name that does not fit goes on to another line), **Email** (only for whoever sees the team's
-     contact details: owner, administrator and manager), **Role** (the accountancy firm, the last one), **Access** and
-     **Status**.
+     contact details: owner, administrator and manager), **Role** (the one that rules in this business: the business's
+     own, by its name, if they have been given one, and otherwise the one of their invitation; the accountancy firm, the
+     last one), **Access** and **Status**.
   2. **Access** says how they get in: "Account" always, and "PIN" and "Badge" if they have them (for example,
      "Account + PIN + Badge").
   3. **Status** says "Active" or, if erplora.com already invited them and they have not come in yet, "Not in yet".
   4. They search with "Search person…". Whoever runs the business taps a row to open the person's page.
 In: the people of the business.
-Out: nothing saved. It updates by itself when somebody chooses or loses their PIN or their badge.
+Out: nothing saved. It updates by itself when somebody chooses or loses their PIN or their badge, or is given another
+role of the business.
 If it fails: "The people of this business could not be loaded." with "Retry".
-Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F137
+Involved: BASE-F77, BASE-F78, BASE-F79, BASE-F119, BASE-F130, BASE-F137
 
 ### BASE-F82 See the business's roles and what each one allows
 <!-- from WORKBOOK.md sha256:3357e1cc9a59 -->
@@ -2671,7 +2679,7 @@ Screen: Employees · Roles; Employees · Roles · What it allows
 Steps:
   1. In **Employees › Roles**, the roles of this business. Each person gets one when invited on erplora.com, and
      it is changed there.
-  2. A row per role (on a phone, the role and how many people have it; the rest, when the row opens): "Owner", "Administrator", "Manager", "Employee" and "Accountant", with
+  2. A row per role (on a phone, the role and how many people have it; the rest, when the row opens): "Owner", "Admin", "Manager", "Employee" and "Accountant", with
      "Basic", how many people have it and how many permissions it gives. They are erplora.com's basic roles:
      each app brings what it gives each basic role in it, and an app may bring a basic role of its own when its
      features call for it. Below them, by their name, the business's own roles, with "Custom": whoever
@@ -2749,7 +2757,7 @@ it is not made. What is refused is said in the window itself, which stays open. 
 Involved: BASE-F82, BASE-F97, BASE-F128, BASE-F129, BASE-F130
 
 ### BASE-F128 Adjust what a role of your own allows
-<!-- from WORKBOOK.md sha256:bead86ecf3b0 -->
+<!-- from WORKBOOK.md sha256:592c994da3f0 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles · What it allows; Assistant
@@ -2763,9 +2771,11 @@ Steps:
   4. It is also asked of the assistant: "the Cashier role can't take payments or void sales", "call the Cashier role
      Evening till". Before proposing the change it reads everything the role allows, also with many apps on, so it
      takes away just what was asked: "Take payments" and "Void a sale", and nothing else of Sales & POS.
-     The card says the role, each permission with the same phrase as "What it allows" and what it becomes ("Allowed",
-     "With approval" or "No"), and, under "What will happen", how many people have that role. It asks to type CONFIRM,
-     and once accepted only what was asked for changes.
+     The card says the role it finds by what was said, by its name, each permission with the same phrase as "What it
+     allows" and what it becomes ("Allowed", "With approval" or "No"), and, under "What will happen", how many people
+     have that role. If what was said fits several roles ("Caj" matches several roles: Cashier, Evening cashier. Say
+     which one.) or none ("This role does not exist in this business."), no card shows and the assistant asks which
+     one. It asks to type CONFIRM, and once accepted only what was asked for changes.
   5. If somebody has the role, what they see and what they may do change at once on their devices, without ending their
      session.
   6. An app turned on after the role was saved gives what it gives the basic role it came from; a permission an app adds
@@ -2787,15 +2797,16 @@ the assistant and the API answer the same and change nothing; another person who
 Involved: BASE-F13, BASE-F82, BASE-F84, BASE-F97, BASE-F98, BASE-F127, BASE-F130, BASE-F131
 
 ### BASE-F129 Delete a role of your own
-<!-- from WORKBOOK.md sha256:b4f8224d9655 -->
+<!-- from WORKBOOK.md sha256:010aec4695b5 -->
 Status: done
 Actor: owner, administrator
 Screen: Employees · Roles; Assistant
 Steps:
   1. In **Employees › Roles**, "Delete" in the "⋮" of a role of your own.
   2. "Delete the role Cashier? This cannot be undone.": once confirmed, "Role Cashier deleted", and it leaves the list.
-  3. It is also asked of the assistant: "delete the Cashier role". The card says the role and, under "What will happen",
-     how many people have it, and asks to type CONFIRM.
+  3. It is also asked of the assistant: "delete the Cashier role". The card says the role it finds by what was said and,
+     under "What will happen", how many people have it, and asks to type CONFIRM. If what was said fits several roles or
+     none, no card shows and the assistant asks which one.
   4. Whoever left the business with that role, if they come back, enters with the one of their invitation.
 In: the role.
 Out: the role deleted. Event `base.role.deleted`.
@@ -2805,7 +2816,7 @@ answered "This is one of erplora.com's roles. Duplicate it and change the copy."
 Involved: BASE-F82, BASE-F97, BASE-F98, BASE-F127, BASE-F130
 
 ### BASE-F130 Give a person a role of your own
-<!-- from WORKBOOK.md sha256:06debc1804a7 -->
+<!-- from WORKBOOK.md sha256:ac119cfaa0c9 -->
 Status: done
 Actor: owner, administrator
 Screen: A person's page; Assistant
@@ -2823,8 +2834,9 @@ Steps:
   5. If that person cannot be given a role, their page shows the one they have and why, with nothing to choose. Whoever
      does not manage the roles only sees the one they have.
   6. It is also asked of the assistant: "give Luis the Cashier role" or "take the Cashier role away from Luis". The card
-     says the person and the role by their names and, under "What will happen", how many people have that role, and it
-     asks to type CONFIRM.
+     says the person and the role it finds by what was said, by their names ("Person: Luis Gómez" · "Role: Cashier")
+     and, under "What will happen", how many people have that role, and it asks to type CONFIRM. If what was said of the
+     person or of the role fits several or none, no card shows and the assistant asks which one.
   7. That person's assistant knows the role it talks to: the role of your own, by the name the business gave it.
 In: the person and the role, one of the business's own or the one of their invitation.
 Out: the person with that role. Event `base.role.assigned`. erplora.com does not know: there they keep the one of their
@@ -2842,7 +2854,7 @@ of the business, "That person is not in this business.". If somebody deletes the
 deleted or given, never both: one hears "This role does not exist in this business." or "2 people have this role. Give
 them another before deleting it.". On the page, what is refused on choosing is said under "Role", which goes back to the
 role they had; if the roles cannot be loaded, "The roles could not be loaded." with "Retry".
-Involved: BASE-F13, BASE-F82, BASE-F84, BASE-F97, BASE-F98, BASE-F100, BASE-F127, BASE-F128, BASE-F129
+Involved: BASE-F13, BASE-F81, BASE-F82, BASE-F84, BASE-F97, BASE-F98, BASE-F100, BASE-F127, BASE-F128, BASE-F129
 
 ### BASE-F131 See in the bell the roles to review
 <!-- from WORKBOOK.md sha256:a1822b65cbe1 -->
@@ -3228,7 +3240,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:dddad1568c7f -->
+<!-- from WORKBOOK.md sha256:8d045b237482 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3243,8 +3255,11 @@ Steps:
      Restaurant — food · 10% · Categories: Postres". The first, what the action touches (its record or its name), shows
      by its value alone when it reads on its own (a name, a record, a date or records by their names); when creating,
      it is the name of the new one, never another record of its kind, which would read as the new one: "Create in
-     Employees: Cashier · Based on: Employee". Each datum after it, and a figure, an amount, a yes or a no or a value of a closed list in
-     first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
+     Employees: Cashier · Based on: Employee". An action that touches no record, like changing the settings of an app
+     or those of My profile, has no such first datum: every datum it sends carries the name of its datum in front, the
+     first one too and a text too ("Change in Sales & POS: Receipt footer: ¡Gracias por su visita!", never a bare
+     "¡Gracias por su visita!", which reads as if something called that were changed). Each datum after it, and a
+     figure, an amount, a yes or a no or a value of a closed list in first place, carries the name of its datum in front, the same as on its screen, because alone it does not say what
      it is: "Change in Services: Highlights · Minimum price: €65.00", never "Highlights · €65.00", which reads the same
      as its price; "Change in My profile: Interface size: 110%" and "Change in Time clock: Allowed radius (m): 50 m",
      never a bare "110%" or "50 m", which do not say what changes; "Create in Sales & POS: Misc · Tax category: Product — generic · 21% · Position: 0"; "Open in Tables: Table: 4 ·
@@ -3589,7 +3604,7 @@ nobody is left without a way out.
 Involved: BASE-F01, BASE-F12, BASE-F97
 
 ### BASE-F104 See the assistant's plan, the usage limit and extend it
-<!-- from WORKBOOK.md sha256:5f167b2f3314 -->
+<!-- from WORKBOOK.md sha256:6fd1ed332353 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3604,9 +3619,10 @@ Steps:
      "You have used all 300 messages of this month." with "They renew on November 1."; also when the panel opens
      with the month already spent.
   5. The owner sees, in the browser, "Upgrade plan", which opens the plan's page on erplora.com in another tab,
-     already signed in with their account (BASE-F11); in the app installed from the store it does not show. Whoever is
-     not the owner sees "Ask the business's owner to upgrade the plan.". There are no message packs: it is extended by
-     upgrading the plan. In ERPlora's own business, which has no plan, nobody sees "Upgrade plan" nor whom to ask for
+     already signed in with their account (BASE-F11); in the app installed from the store it does not show, nor on a
+     device they entered with their PIN, and then they see only the numbers and the day they renew: the owner is never
+     told to ask the owner. Whoever is not the owner sees "Ask the business's owner to upgrade the plan.", in the app
+     too. There are no message packs: it is extended by upgrading the plan. In ERPlora's own business, which has no plan, nobody sees "Upgrade plan" nor whom to ask for
      it: the answer says "This is ERPlora's own business: it has no plan.".
   6. With a plan without the assistant, the foot says "Your plan does not include the assistant.", with "Upgrade
      plan" for the owner; the panel opens anyway.

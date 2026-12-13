@@ -265,6 +265,11 @@ class AssistantCardOut(Schema):
         description="What a dangerous write will do, as the read its app declares answers it for this person; none "
         "when its app declares no preview.",
     )
+    settings: bool = Field(
+        default=False,
+        description="A write of settings (an app's, or the person's own): it touches no record, so the card names "
+        "every datum, the first too.",
+    )
 
 
 class AssistantTurnOut(Schema):

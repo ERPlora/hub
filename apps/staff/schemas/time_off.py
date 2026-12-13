@@ -12,10 +12,10 @@ from pydantic import ValidationInfo, field_validator, model_validator
 from apps.staff.schemas.fields import (
     END_BEFORE_START,
     TIME_ORDER,
-    MemberOfIn,
     Page,
     PageIn,
     Search,
+    SaidMemberOfIn,
     Text500,
     _both_ways,
     _text,
@@ -108,7 +108,7 @@ class TimeOffFieldsIn(Schema):
 
 
 # The member goes after the fields (the order the assistant reads them in): the bases are collected last to first.
-class TimeOffIn(MemberOfIn, TimeOffFieldsIn):
+class TimeOffIn(SaidMemberOfIn, TimeOffFieldsIn):
     pass
 
 

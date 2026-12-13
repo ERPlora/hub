@@ -235,7 +235,7 @@ row is that of the payment being taken, and each payment taken says its own.
 | TIP-F14 | See my tips | common | done |
 
 ### TIP-F01 Set up tips
-<!-- from WORKBOOK.md sha256:da67797fe5a6 -->
+<!-- from WORKBOOK.md sha256:4a6c44890398 -->
 Status: done
 Vertical: common
 Actor: owner, administrator, assistant
@@ -249,7 +249,8 @@ Steps:
 4. Press "Save". "Settings saved." shows.
 5. Asked of the assistant, its card says the one that comes chosen as this screen does ("Chosen suggestion:
    Suggestion 1", "No tip"), never its position, and each payment method that changes by its name and its three
-   suggestions ("Card: 5%, 10%, €2.00"), never how many payment methods change.
+   suggestions, under the name this screen gives them ("Suggestions by payment method: Card: 5%, 10%, €2.00"), never
+   how many payment methods change.
 In: the payment methods of Sales.
 Out: the settings; the next charge already uses them. The percentage is worked out on the check's total before
 discounts, as in Toast, and rounded to the currency's unit.
@@ -482,7 +483,7 @@ day already has tips paid out.".
 Involved: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:8ba350035eaf -->
+<!-- from WORKBOOK.md sha256:1fb2ba92a483 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
@@ -499,7 +500,7 @@ Out: the payout (announces: `tip.payout.paid`). In cash, it leaves the drawer as
 expected cash (CASH_REGISTER-F18), so that the cash register does not come out unbalanced. What is paid and what is
 pending for each person show in the Report (TIP-F13) and in My tips (TIP-F14).
 If it fails: in cash with the cash register closed, "The cash register is closed: open a cash session to pay in
-cash."; a payout that would leave the cash register negative when that is not allowed, the Cash register notice;
+cash.", which goes as soon as "Another way" is chosen; a payout that would leave the cash register negative when that is not allowed, the Cash register notice;
 paying more than what is pending, or with nothing pending, "You cannot pay more than what is
 pending."; an amount that cannot be read or is not above zero is said under its field. Each notice shows inside the
 window, which stays open. With nothing pending, the line does not offer "Pay".

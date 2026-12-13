@@ -8,7 +8,6 @@ import base64
 import datetime as dt
 import socket
 import uuid
-from email.message import EmailMessage
 
 import pytest
 from django.db import transaction
@@ -20,6 +19,7 @@ from apps.email_inbox import credentials, folders
 from apps.email_inbox.models import Account, Message, OutgoingFile
 from apps.email_inbox.services.reading import read
 from apps.email_inbox.tests.fake_mail import fake_mail, fake_mail_certificate
+from apps.email_inbox.tests.mailbox_samples import PHOTO, with_a_photo
 from base.tenancy.context import current_alias
 from base.tenancy.tests.business import A
 
@@ -32,18 +32,6 @@ pytestmark = HUB_DB_COMMITTED
 
 ADDRESS = "citas@salon.example"
 PASSWORD = "app-password"
-PHOTO = b"\x89PNG the photo"
-
-
-def with_a_photo() -> bytes:
-    message = EmailMessage()
-    message["From"] = "Ana <ana@cliente.example>"
-    message["To"] = ADDRESS
-    message["Subject"] = "La foto"
-    message["Message-ID"] = "<foto@cliente.example>"
-    message.set_content("Te mando la foto.")
-    message.add_attachment(PHOTO, maintype="image", subtype="png", filename="foto.png")
-    return message.as_bytes()
 
 
 @pytest.fixture

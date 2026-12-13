@@ -245,7 +245,7 @@ def test_the_email_message_is_translated():
     with translation.override("es"):
         assert message(
             MemberIn, "email", first_name="Ana", last_name="López", email="nope"
-        ) == ("Introduzca una dirección de correo electrónico válida.")
+        ) == ("Escribe un correo electrónico válido.")
 
 
 def test_member_patch_carries_only_what_was_sent():

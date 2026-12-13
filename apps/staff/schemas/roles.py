@@ -96,6 +96,12 @@ class RoleResolveIn(Schema):
     role: Text100 | None = Field(None, description=D_ROLE)
 
 
+class RoleSaidIn(Schema):
+    """The role a change of a record gives by its name, as staff.member.update takes it over its id."""
+
+    role: Text100 | None = Field(None, description=D_ROLE)
+
+
 class RoleResolveOut(Schema):
     id: UUID | None = Field(description="The role's id; none when no role was given.")
     name: str | None = Field(description="The role's name; none when no role was given.")

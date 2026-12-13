@@ -257,7 +257,7 @@ changes?" when something typed or chosen has not been saved: "Keep editing" keep
 the window without saving. With the window as it opened, Back closes it without asking (BASE-F05).
 
 ## Flows
-<!-- from WORKBOOK.md sha256:4d7b89e7407d -->
+<!-- from WORKBOOK.md sha256:e6f48ee017d1 -->
 
 | ID | Flow | Vertical | Status |
 |---|---|---|---|
@@ -287,6 +287,7 @@ the window without saving. With the window as it opened, Back closes it without 
 | PRINTING-F24 | The business's logo comes out on the receipt, the bill and the invoice | common | done |
 | PRINTING-F25 | Switch to automatic a network printer straight out of the box | common | done |
 | PRINTING-F26 | Leave the bill and the receipt to the main till | common | done |
+| PRINTING-F27 | Set up a WiFi printer straight out of the box | common | not done — missing in the ERPlora app for Android and in the "Set up my network printer" window |
 
 ### PRINTING-F01 See how printing is going
 <!-- from WORKBOOK.md sha256:caf09a5741ae -->
@@ -683,7 +684,7 @@ If it fails: with Sales switched off, the note shows without the link.
 Involved: SALE-F02
 
 ### PRINTING-F16 Send to print from the assistant
-<!-- from WORKBOOK.md sha256:00f194e4fd53 -->
+<!-- from WORKBOOK.md sha256:6ab45ad1b04e -->
 Status: done
 Actor: administrator, manager, employee
 Screen: Assistant
@@ -696,10 +697,14 @@ Steps:
    printer and the device by their name, the job as the queue titles it (its document and its number) and
    the document of a new job with the queue's word, never by an identifier; what whoever
    asks cannot see, or what is no longer there (a retired device), does not show on the card.
-   The printer is looked for among the business's before the card is shown: asked for by its function ("the kitchen
-   one") or by a name the business does not have, the card comes with the name of its own ("ZZA-Cocina"), and it
-   never comes for a printer the business does not have nor, when choosing the printer of a function, for one of
-   another function or an inactive one. If it does not know which one it is, it asks.
+   The printer and the job said in words are looked for before the card is shown, as the action will look for them,
+   and the card says the one it found, never the words said: "test the zza-cocina" says "ZZA-Cocina", and "retry
+   t-000123", the job as the queue titles it ("Receipt T-000123"; of several jobs with that number, the newest,
+   which is the one the action takes). Asked for by its function ("the kitchen one") or by a name the business does
+   not have, the card comes with the name of its own ("ZZA-Cocina"), and it never comes for a printer or a job the
+   business does not have nor, when choosing the printer of a function, for one of another function or an inactive
+   one. If it does not know which one it is, it asks. The "yes" holds only for what the card showed: if another job
+   with that number arrives first, it retries or cancels none and shows the card again.
 3. What it leaves in a queue no device that is on prints (none set up with that printer, or the one
    that has it, off) it does not call printed: it says it waits in that printer's queue and will come
    out when a device set up to print it does.
@@ -952,7 +957,7 @@ text mode, the paper comes out without a logo.
 Involved: BASE-F134, PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, INVOICE-F18
 
 ### PRINTING-F25 Switch to automatic a network printer straight out of the box
-<!-- from WORKBOOK.md sha256:3342be241fb6 -->
+<!-- from WORKBOOK.md sha256:4cb8b230ef5a -->
 Status: done
 Actor: administrator, manager
 Screen: Printers ("Search printers" and "Set up my network printer" windows; only inside the ERPlora app)
@@ -960,8 +965,8 @@ Steps:
 1. Plug the new printer into the router. It leaves the factory with a fixed address (the Iggual, 192.168.1.100) that
    is almost never the one of the shop's network, and that is why "Search printers" does not see it.
 2. In **Printing → Printers**, tap "Search printers" and, in the window, "Set up my network printer".
-3. Choose the brand in "Brand" (today, only Iggual). The app asks the printers of that brand and lists the ones that
-   answer, even on another network: the new one is the one with "Fixed address".
+3. Choose the brand of your cable printer in "Brand" (today, "Iggual"). The app asks the printers of that brand and
+   lists the ones that answer, even on another network: the new one is the one with "Fixed address".
 4. Tap "Set up" on yours. The app switches it to automatic, the printer restarts and a few seconds later it comes back
    with the address the router gives it.
 5. "New printer" opens with its name ("Iggual (192.168.100.174)"), its address and port 9100 already filled in, and
@@ -978,7 +983,7 @@ the app not linked to the business or if the search fails, the same notices as i
 If the business already had a printer at its new address: "The printer is ready: the business already had it at 192.168.100.174.", without
 opening "New printer". In a browser, or with an app that cannot set up any brand yet, "Set up my network printer" does
 not show.
-Involved: PRINTING-F02, PRINTING-F03, PRINTING-F04, HUB_APP-F34 (ERPlora/app)
+Involved: PRINTING-F02, PRINTING-F03, PRINTING-F04, PRINTING-F27, HUB_APP-F34 (ERPlora/app)
 
 ### PRINTING-F26 Leave the bill and the receipt to the main till
 <!-- from WORKBOOK.md sha256:38e79d325692 -->
@@ -1008,6 +1013,84 @@ receipt: it is switched on again or the main till is set up from it.
 Involved: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10, PRINTING-F18, PRINTING-F22,
 SALE-F21, SALE-F29
 
+### PRINTING-F27 Set up a WiFi printer straight out of the box
+<!-- from WORKBOOK.md sha256:642c83b32f6a -->
+Status: not done — the ERPlora app for Android has yet to join for a moment the network the printer gives out, give
+it the business's WiFi, restart it and find it on that WiFi afterwards; and the "Set up my network printer" window has
+yet to carry the "Iggual WiFi" brand with its form and the help for the printer's button (ERPlora/app#123). The
+manual way is also missing, with "Enter my printer's details" and "Fill in from a photo", and the app accepting those
+details (hub#3590)
+Actor: administrator, manager
+Screen: Printers ("Search printers" and "Set up my network printer" windows; only inside the ERPlora app for
+Android 10 or later)
+Steps:
+1. Switch on the new printer near the tablet. It does not know the business's WiFi, and that is why "Search printers"
+   does not see it.
+2. In **Printing → Printers**, tap "Search printers" and, in the window, "Set up my network printer".
+3. Choose "Iggual WiFi" in "Brand". The option only shows if the installed app can set it up.
+4. "WiFi network" comes already filled in with the network the tablet is connected to. Type its password in "WiFi
+   password" and tap "Set up". The password only travels to the printer: it is not kept in the Hub or in any log.
+5. Android asks whether the tablet may connect to the printer's network, "Printer": accept it. The window says
+   "Connecting to the printer…", which can last up to a minute: the app waits that long for the printer's network to
+   show up before saying it could not connect.
+6. The tablet joins the printer's network for a moment, gives it the business's WiFi with the address on automatic,
+   restarts it and goes back to its own network by itself. Then it waits for the printer: "Waiting for the printer on
+   the business's WiFi…". There is no need to touch the printer.
+7. The printer shows up on the business's WiFi and "New printer" opens with its name ("Iggual WiFi
+   (192.168.100.175)"), its address and port 9100 already filled in, and "Printer ready at 192.168.100.175: give it
+   its role and save it." shows. Choose its "Role" and tap "Save", as when adding a printer by its address.
+8. While the app works, the window does not close until it finishes, as when setting up a cable printer: "Cancel"
+   only closes it before starting or once there is a result.
+9. If the app cannot connect by itself ("The tablet could not connect to the printer.", below), next to that notice
+   and the button steps "Enter my printer's details" shows. It opens three fields already filled in with the factory
+   values: "Printer's network" (Printer), "Password of that network" (empty: it has none) and "Printer's address"
+   (10.10.100.254), with "Correct them with what your printer's configuration sheet says. To print it, switch the
+   printer on holding FEED down and let go as soon as it starts printing: only the long sheet comes out.".
+10. Instead of typing them, "Fill in from a photo": take a photo of the configuration sheet or pick one already taken.
+    The assistant reads from it the mode, the network, its password and the address, with the same photo reading as
+    Expenses and the daily menu, and leaves the fields filled in for you to check; nothing is sent to the printer until
+    you tap "Set up". With a plan without the assistant or with the month's messages used up (BASE-F104), "Fill in
+    from a photo" does not show and the fields are typed by hand.
+11. Check the fields and tap "Set up" again: the app joins that network and talks to that address instead of the
+    factory ones, and carries on as in steps 5 to 7. The app takes the printer's address from the printer's own network
+    when it can, so the address field is only needed when it cannot. The business's WiFi password is still the one you
+    type in "WiFi password": the printer's details only say where it is.
+In: the brand, the tablet's WiFi and the password you type, which only passes on its way to the printer; on the manual
+way, also the printer's network, password and address, typed or read from the photo of its sheet.
+Out: the printer on the business's WiFi, with the address the router gives it, and added to the business as in
+PRINTING-F03. The WiFi password is not kept in the Hub.
+If it fails:
+- if the tablet does not reach the printer's network, because it does not see it (the usual case with a printer as it
+  comes out of the box, which looks for a WiFi instead of giving out its own) or because Android's question was not
+  accepted, "The tablet could not connect to the printer." and "Accept the connection Android asks for. If it does not
+  find the printer, make the printer give out its network:", with these steps and "Enter my printer's details" (step
+  9):
+  1. "Switch the printer off."
+  2. "Switch it on holding FEED down and keep holding: it prints a long sheet and, right after, a short paper. Let go
+     when the short one comes out."
+  3. "Press FEED once and wait for another short paper. It is in Chinese: there is no need to read it."
+  4. "Press FEED once more."
+  5. "When it prints the sheet, tap “Set up” on the tablet."
+- if the sheet in the photo says the printer is in client mode ("Run mode: STA": it looks for a WiFi instead of giving
+  out its own), there is no network to connect to: "Your printer is looking for a WiFi instead of giving out its own.
+  Make it give out its network:", with the same button steps;
+- if no detail comes out of the photo, the fields stay as they were, with "We have not found the printer's details in
+  this photo." and "You can type them in by hand."; if the assistant does not answer or the month's messages run out,
+  it says so as when reading an expense (EXPENSE-F03) and the fields are typed by hand;
+- if the tablet reaches the printer but it does not answer like the ones of its family, "This printer is not one the
+  app can set up." and "Give it the WiFi with its maker's program and then find it with “Search printers”.";
+- if the printer then does not show up on the business's WiFi, "The printer did not show up on the business's WiFi."
+  and "Check the password and that the network is not WPA3 only, and tap “Set up” again. The printer may no longer
+  give out its network: if the tablet does not find it, repeat the button steps.";
+- without permission for the local network or with the app not linked to the business, the same notices as in "Search
+  printers";
+- any other failure of the app, also if the tablet reaches the printer's network but cannot give it the WiFi or
+  restart it, "This device could not talk to the printer.", as when setting up a cable printer.
+If the business already had a printer at its new address: "The printer is ready: the business already had it at
+192.168.100.175.", without opening "New printer". In a browser "Set up my network printer" does not show; with an app
+that cannot set up this brand, or on an Android earlier than 10, "Iggual WiFi" does not show in "Brand".
+Involved: PRINTING-F03, PRINTING-F25, EXPENSE-F02, EXPENSE-F03, COMBO-F20, BASE-F104, HUB_APP-F36 (ERPlora/app)
+
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:79fbdbb33ea2 -->
 
@@ -1033,12 +1116,12 @@ The other apps and the assistant use Printing through these operations, by their
 | Whether a role's station answers right now: ready (a set-up device that prints it gave signs in the last 90 s), not connected (set up, but silent) or not set up (none); for the Home's health row and the "Your printer" card | view | F21 | `printing.device.health` |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:d2885f689535 -->
+<!-- from WORKBOOK.md sha256:01adddb3967d -->
 
 | What it does | Who may | Flows | Service |
 |---|---|---|---|
 | Saves the settings (only what is sent) | settings | F06 | `printing.settings.update` |
-| Adds a printer | settings | F03, F25 | `printing.printer.create` |
+| Adds a printer | settings | F03, F25, F27 | `printing.printer.create` |
 | Changes a printer, or deactivates and activates it | settings | F04 | `printing.printer.update` |
 | Queues a printer's test page, or its lettered test | print | F05 | `printing.printer.test` |
 | Queues a printer's drawer test: it opens the drawer and prints nothing | print | F23 | `printing.printer.test_drawer` |

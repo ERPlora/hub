@@ -94,6 +94,7 @@ def create_register(ctx: OperationContext, data: RegisterIn) -> dict:
         "description": "Rename a drawer, or deactivate it (it is no longer offered when opening) and activate it again. "
         "Name it by its id or its current name. A drawer is never deleted.",
         "risk": "normal",
+        "check": "cash_register.register.find",
     },
 )
 def update_register(ctx: OperationContext, data: RegisterUpdateIn) -> dict:

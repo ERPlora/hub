@@ -40,6 +40,13 @@ SAY_WHICH_ORDER = _("Say which order: its id, or its number.")
 A_CART = names("cart_checkout.cart.get", by="cart_id", name=("session_token",))
 A_LINE = names("cart_checkout.item.get", by="item_id", name=("product_name",))
 AN_ORDER = names("cart_checkout.order.get", by="order_id", name=("order_number",))
+# What a person says of a cart or an order, read as the write finds it, the same read the write checks it with before
+# the card: a cart by its code, or its customer in full («ana» is «Ana García»); an order by its number.
+A_CART_BY_CODE = names("cart_checkout.cart.find", by="session_token", name=("session_token",), as_said=True)
+A_CART_BY_CUSTOMER = names(
+    "cart_checkout.cart.find", by="customer", name=("customer",), as_said=True, unless=("cart_id", "session_token")
+)
+AN_ORDER_BY_NUMBER = names("cart_checkout.order.find", by="order_number", name=("order_number",), as_said=True)
 
 CartStatus = Literal["active", "abandoned", "converted", "expired"]
 OrderStatus = Literal["initiated", "paid", "failed", "completed"]

@@ -201,6 +201,7 @@
         "chip": "Mesa {number}",
         "choose": "Elegir mesa",
         "search": "Buscar mesa…",
+        "zones": "Zonas",
         "loading": "Cargando mesas…",
         "loadFailed": "No se pudieron cargar las mesas.",
         "unset": "Aún no hay mesas. Créalas en Mesas → Plano de sala.",
@@ -280,6 +281,7 @@
     "checkout": {
       "title": "Cobrar",
       "close": "Cerrar",
+      "discardPayments": "Los cobros tomados no se guardan y la cuenta sigue sin cobrar.",
       "loadingTotal": "Calculando el total…",
       "loadingMethods": "Cargando las formas de pago…",
       "noMethods": "Este negocio no tiene ninguna forma de pago con la que cobrar.",

@@ -253,20 +253,16 @@ describe('HistoryPanel', () => {
   it('a resumed run that stops again, or a refusal, is said next to the run', async () => {
     const m = await resumeAnswered([200, run('r2', { status: 'failed', error_message: 'Not allowed yet.' })]);
     expect(m.find('flow-run-retry-problem-r2').text()).toBe('It was resumed and stopped by an error again: Not allowed yet.');
-    m.answerBy({ '/api/flow/runs/retry': [409, { error: { code: 'flow.disabled', message: 'This automation is paused: turn it on to run it.' } }] });
-    await click(m.find('flow-run-retry-r2').element);
-    await settle();
-    expect(m.find('flow-run-retry-problem-r2').text()).toBe('This automation is paused: turn it on to run it.');
+    const refused = await resumeAnswered([409, { error: { code: 'flow.disabled', message: 'This automation is paused: turn it on to run it.' } }]);
+    expect(refused.find('flow-run-retry-problem-r2').text()).toBe('This automation is paused: turn it on to run it.');
   });
 
   it('tells the editor which run was resumed, so its notice of that run goes; a refused resume tells nothing', async () => {
     const resumed = run('r2', { status: 'succeeded' });
     const m = await resumeAnswered([200, resumed]);
     expect(m.wrapper.emitted('resumed')).toEqual([[resumed]]);
-    m.answerBy({ '/api/flow/runs/retry': [409, { error: { code: 'flow.disabled', message: 'This automation is paused: turn it on to run it.' } }] });
-    await click(m.find('flow-run-retry-r2').element);
-    await settle();
-    expect(m.wrapper.emitted('resumed')).toHaveLength(1);
+    const refused = await resumeAnswered([409, { error: { code: 'flow.disabled', message: 'This automation is paused: turn it on to run it.' } }]);
+    expect(refused.wrapper.emitted('resumed')).toBeUndefined();
   });
 
   // The notice says what the resumed run is doing right now, as «Run now» does: a run still calling another system,

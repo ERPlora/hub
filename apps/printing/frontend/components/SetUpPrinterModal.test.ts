@@ -2,31 +2,49 @@
 // answer — a new one at its factory address too —, each with its address, whether it takes it from the
 // router and «Set up» (or «Add» when it already does, «Already added» when the business has it there).
 // Setting one up waits for the printer to come back and hands the draft of «New printer» to the page. Every
-// refusal of the device is said in words, and «Search again» is always there.
+// refusal of the device is said in words, and «Search again» is always there. A WiFi printer (PRINTING-F27) is
+// not searched for: the window asks for the business's WiFi, tells each step while the app gives it to the
+// printer, and hands the printer over the same way.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { click, flush, mountPrinting } from '../__tests__/mount-printing';
+import { click, flush, ionValue, mountPrinting } from '../__tests__/mount-printing';
 import SetUpPrinterModal from './SetUpPrinterModal.vue';
 
 type Win = { __TAURI__?: unknown };
 type Answers = Record<string, (args?: Record<string, unknown>) => Promise<unknown>>;
+type Field = Element & { value?: unknown; label?: unknown; type?: unknown; disabled?: boolean };
 
 const IGGUAL = { id: 'iggual', name: 'Iggual' };
+const IGGUAL_WIFI = { id: 'iggual_wifi', name: 'Iggual WiFi' };
 const FACTORY = { mac: '00:52:2C:AA:32:C5', ip: '192.168.1.100', automatic: false };
 const AUTOMATIC = { mac: '00:52:2C:00:00:01', ip: '192.168.100.20', automatic: true };
 const SET_UP = { id: 'network:192.168.100.174:9100', name: 'Iggual (192.168.100.174)', type: 'network', status: 'ready', paper_width: 80 };
+const ON_WIFI = { id: 'network:192.168.100.175:9100', name: 'Iggual WiFi (192.168.100.175)', type: 'network', status: 'ready', paper_width: 80 };
+
+class FakeChannel {
+  onmessage: (message: unknown) => void = () => {};
+}
 
 function inApp(answers: Answers) {
   const invoke = vi.fn((command: string, args?: Record<string, unknown>) => answers[command]?.(args) ?? Promise.reject(`no ${command}`));
-  (window as Win).__TAURI__ = { core: { invoke } };
+  (window as Win).__TAURI__ = { core: { invoke, Channel: FakeChannel } };
   return invoke;
 }
 
-async function setup(locale: 'en' | 'es' = 'en', known: string[] = []) {
-  const m = await mountPrinting(SetUpPrinterModal, { locale, props: { open: true, brands: [IGGUAL], known } });
+async function setup(locale: 'en' | 'es' = 'en', known: string[] = [], brands = [IGGUAL]) {
+  const m = await mountPrinting(SetUpPrinterModal, { locale, props: { open: true, brands, known } });
   await flush();
   return m;
 }
+
+/** The window open on «Iggual WiFi», with the password typed when there is one. */
+async function onWifi(options: { locale?: 'en' | 'es'; known?: string[]; password?: string } = {}) {
+  const s = await setup(options.locale, options.known, [IGGUAL_WIFI]);
+  if (options.password) await ionValue(s.inDoc('printing-setup-password'), options.password, 'ionInput');
+  return s;
+}
+
+const field = (s: Awaited<ReturnType<typeof setup>>, testid: string) => s.inDoc(testid) as Field | null;
 
 const rowsOf = (root: Element | null | undefined) =>
   [...(root?.querySelectorAll('[data-testid="printing-setup-row"]') ?? [])].map((row) =>
@@ -128,5 +146,136 @@ describe('SetUpPrinterModal', () => {
     inApp({ erplora_find_printers_to_set_up: () => new Promise(() => {}) });
     const s = await setup('es');
     expect(s.find('printing-setup-searching').text()).toBe('Buscando impresoras Iggual…');
+  });
+});
+
+describe('SetUpPrinterModal with a WiFi printer', () => {
+  it('«Iggual WiFi» asks for the business’s WiFi instead of searching, with the device’s network filled in', async () => {
+    const invoke = inApp({ erplora_find_printers_to_set_up: async () => [FACTORY], erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }) });
+    const s = await setup('es', [], [IGGUAL, IGGUAL_WIFI]);
+    await ionValue(s.inDoc('printing-setup-brand'), 'iggual_wifi');
+    expect(invoke.mock.calls.filter(([command]) => command === 'erplora_find_printers_to_set_up')).toEqual([['erplora_find_printers_to_set_up', { brand: 'iggual' }]]);
+    expect(rowsOf(s.inDoc('printing-setup'))).toEqual([]);
+    expect([field(s, 'printing-setup-ssid')?.label, field(s, 'printing-setup-ssid')?.value]).toEqual(['Red WiFi', 'Bar Pepe']);
+    const password = field(s, 'printing-setup-password');
+    expect([password?.label, password?.type, password?.value ?? '']).toEqual(['Clave de la WiFi', 'password', '']);
+    expect((password as (Field & { autocomplete?: string }) | null)?.autocomplete).toBe('off');
+    const toggle = password?.querySelector('ion-input-password-toggle');
+    expect([toggle?.getAttribute('show-label'), toggle?.getAttribute('hide-label')]).toEqual(['Mostrar la clave', 'Ocultar la clave']);
+    expect([s.inDoc('printing-setup-submit')?.textContent?.trim(), s.inDoc('printing-setup-cancel')?.textContent?.trim()]).toEqual(['Configurar', 'Cancelar']);
+  });
+
+  it('«Set up» is only on with the network and its password', async () => {
+    inApp({ erplora_current_wifi: async () => ({ ssid: null }) });
+    const s = await onWifi();
+    const submitOn = () => !field(s, 'printing-setup-submit')?.disabled;
+    expect([field(s, 'printing-setup-ssid')?.value, submitOn()]).toEqual(['', false]);
+    await ionValue(s.inDoc('printing-setup-ssid'), 'Bar Pepe', 'ionInput');
+    expect(submitOn()).toBe(false);
+    await ionValue(s.inDoc('printing-setup-password'), 'clave 1', 'ionInput');
+    expect(submitOn()).toBe(true);
+    await ionValue(s.inDoc('printing-setup-ssid'), '', 'ionInput');
+    expect(submitOn()).toBe(false);
+  });
+
+  it('tells each step while the app works, without closing, and hands over the draft of «New printer»', async () => {
+    let steps = new FakeChannel();
+    let comeBack: (value: unknown) => void = () => {};
+    const invoke = inApp({
+      erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }),
+      erplora_set_up_wifi_printer: (args) => {
+        steps = args?.onStep as FakeChannel;
+        return new Promise((resolve) => (comeBack = resolve));
+      },
+    });
+    const s = await onWifi({ password: 'clave 1' });
+    await click(s.inDoc('printing-setup-submit'));
+    expect(invoke).toHaveBeenCalledWith('erplora_set_up_wifi_printer', { brand: 'iggual_wifi', ssid: 'Bar Pepe', password: 'clave 1', onStep: steps });
+    expect(s.find('printing-setup-working').text()).toBe('Connecting to the printer…');
+    expect(s.find('printing-setup-working').attributes('role')).toBe('status');
+    expect([field(s, 'printing-setup-ssid')?.disabled, field(s, 'printing-setup-password')?.disabled, field(s, 'printing-setup-submit')?.disabled]).toEqual([true, true, true]);
+    steps.onmessage('searching');
+    await flush();
+    expect(s.find('printing-setup-working').text()).toBe("Waiting for the printer on the business's WiFi…");
+    await click(s.inDoc('printing-setup-cancel'));
+    expect(s.wrapper.emitted('update:open')).toBeUndefined();
+    comeBack(ON_WIFI);
+    await flush();
+    expect(s.wrapper.emitted('ready')).toEqual([
+      [{ name: 'Iggual WiFi (192.168.100.175)', kind: 'network', address: '192.168.100.175', port: 9100, paper_width: 80 }],
+    ]);
+  });
+
+  it('one the business already has at its new address is said so instead of opening «New printer» again', async () => {
+    inApp({ erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }), erplora_set_up_wifi_printer: async () => ON_WIFI });
+    const s = await onWifi({ known: ['network:192.168.100.175:9100'], password: 'clave 1' });
+    await click(s.inDoc('printing-setup-submit'));
+    await flush();
+    expect(s.find('printing-setup-already').text()).toBe('The printer is ready: the business already had it at 192.168.100.175.');
+    expect(s.wrapper.emitted('ready')).toBeUndefined();
+  });
+
+  it('a printer the tablet could not reach says how to make it give out its network, and «Set up» tries again', async () => {
+    const invoke = inApp({ erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }), erplora_set_up_wifi_printer: () => Promise.reject('printer_network_unavailable') });
+    const s = await onWifi({ locale: 'es', password: 'clave 1' });
+    await click(s.inDoc('printing-setup-submit'));
+    await flush();
+    const notice = s.find('printing-setup-network-unavailable');
+    expect(notice.find('.heading').text()).toBe('La tableta no se ha podido conectar a la impresora.');
+    const steps = notice.findAll('.body ol > li').map((step) => step.text());
+    expect(notice.find('.body').text().replace(steps.join(''), '').trim()).toBe(
+      'Acepta la conexión que pide Android. Si no encuentra la impresora, haz que emita su red:',
+    );
+    expect(steps).toEqual([
+      'Apaga la impresora.',
+      'Enciéndela con FEED pulsado y suéltalo cuando imprima un papel.',
+      'Pulsa FEED una vez y espera a que salga otro papel. Está en chino: no hace falta leerlo.',
+      'Pulsa FEED una vez más.',
+      'Cuando imprima la hoja, pulsa «Configurar» en la tableta.',
+    ]);
+    expect(notice.classes()).toContain('ep-prose');
+    expect([field(s, 'printing-setup-password')?.value, field(s, 'printing-setup-submit')?.disabled]).toEqual(['clave 1', false]);
+    await click(s.inDoc('printing-setup-submit'));
+    expect(invoke.mock.calls.filter(([command]) => command === 'erplora_set_up_wifi_printer')).toHaveLength(2);
+  });
+
+  it('a printer that did not show up on the business’s WiFi, and every other refusal, is said in words', async () => {
+    inApp({ erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }), erplora_set_up_wifi_printer: () => Promise.reject('printer_unreachable') });
+    const s = await onWifi({ password: 'clave 1' });
+    await click(s.inDoc('printing-setup-submit'));
+    await flush();
+    const notice = s.find('printing-setup-unreachable');
+    expect(notice.find('.heading').text()).toBe("The printer did not show up on the business's WiFi.");
+    expect(notice.find('.body').text()).toBe(
+      'Check the password and that the network is not WPA3 only, and tap “Set up” again. The printer may no longer give out its network: if the tablet does not find it, repeat the button steps.',
+    );
+    expect(notice.find('ol').exists()).toBe(false);
+    for (const [why, testid, words] of [
+      ['printer_settings_not_saved', 'printing-setup-set-up-failed', 'Este dispositivo no ha podido hablar con la impresora.'],
+      ['local_network_permission_denied', 'printing-setup-denied', 'La app no tiene permiso para buscar en la red local: dáselo en los ajustes del dispositivo y vuelve a buscar.'],
+      ['not_the_linked_hub', 'printing-setup-unlinked', 'Esta app no está vinculada a este negocio: ábrelo desde la app para buscar sus impresoras.'],
+      ['io_error', 'printing-setup-set-up-failed', 'Este dispositivo no ha podido hablar con la impresora.'],
+    ]) {
+      inApp({ erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }), erplora_set_up_wifi_printer: () => Promise.reject(why) });
+      const refused = await onWifi({ locale: 'es', password: 'clave 1' });
+      await click(refused.inDoc('printing-setup-submit'));
+      await flush();
+      expect(refused.find(testid).text(), why).toBe(words);
+      expect(refused.inDoc('printing-setup')?.textContent).not.toContain(why);
+    }
+  });
+
+  it('forgets the password when the window closes and when another brand is chosen', async () => {
+    inApp({ erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }), erplora_find_printers_to_set_up: async () => [] });
+    const s = await onWifi({ password: 'clave 1' });
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await flush();
+    expect(field(s, 'printing-setup-password')?.value ?? '').toBe('');
+    await s.wrapper.setProps({ brands: [IGGUAL_WIFI, IGGUAL] });
+    await ionValue(s.inDoc('printing-setup-password'), 'clave 1', 'ionInput');
+    await ionValue(s.inDoc('printing-setup-brand'), 'iggual');
+    await ionValue(s.inDoc('printing-setup-brand'), 'iggual_wifi');
+    expect(field(s, 'printing-setup-password')?.value ?? '').toBe('');
   });
 });

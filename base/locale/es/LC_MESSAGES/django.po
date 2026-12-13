@@ -2016,6 +2016,16 @@ msgstr "Ninguna app tiene ese nombre o identificador."
 msgid "“%(said)s” matches several apps: %(names)s. Say which one."
 msgstr "«%(said)s» coincide con varias apps: %(names)s. Di cuál."
 
+#: base/queries/people.py
+#, python-format
+msgid "“%(said)s” matches several people: %(names)s. Say which one."
+msgstr "«%(said)s» coincide con varias personas: %(names)s. Di cuál."
+
+#: base/queries/roles.py
+#, python-format
+msgid "“%(said)s” matches several roles: %(names)s. Say which one."
+msgstr "«%(said)s» coincide con varios roles: %(names)s. Di cuál."
+
 #: base/services.py
 #, python-format
 msgid "Turn off %(apps)s first."
@@ -3246,3 +3256,39 @@ msgstr "PIN"
 msgctxt "access"
 msgid "Badge"
 msgstr "Placa"
+
+#: templates/base/microsoft_expired.html
+msgid "Sign in with Microsoft again"
+msgstr "Vuelve a iniciar sesión con Microsoft"
+
+#: templates/base/microsoft_expired.html
+msgid "The sign-in with Microsoft expired"
+msgstr "El inicio de sesión con Microsoft ha caducado"
+
+#: templates/base/microsoft_expired.html
+msgid "Go back to the Hub and sign in with Microsoft again."
+msgstr "Vuelve al Hub e inicia sesión con Microsoft otra vez."
+
+#: templates/base/microsoft_approved.html
+msgid "ERPlora is approved"
+msgstr "ERPlora ya está aprobada"
+
+#: templates/base/microsoft_approved.html
+msgid ""
+"The people of your organization can now sign in with Microsoft in the Hub to "
+"connect their mailbox."
+msgstr ""
+"Las personas de tu organización ya pueden iniciar sesión con Microsoft en el "
+"Hub para conectar su buzón."
+
+#: templates/base/microsoft_declined.html
+msgid "ERPlora was not approved"
+msgstr "ERPlora no se ha aprobado"
+
+#: templates/base/microsoft_declined.html
+msgid ""
+"The people of your organization cannot connect their mailbox with Microsoft "
+"in the Hub yet. If it was a mistake, open the approval link again."
+msgstr ""
+"Las personas de tu organización todavía no pueden conectar su buzón con "
+"Microsoft en el Hub. Si fue un error, vuelve a abrir el enlace de aprobación."

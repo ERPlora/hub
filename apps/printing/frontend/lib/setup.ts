@@ -1,8 +1,10 @@
-// Setting up a network printer straight out of the box (PRINTING-F25). It leaves the factory at a fixed
-// address that is rarely the shop's, so the scan cannot see it; the native app (ERPlora/app,
-// `discovery::setup`) still finds it with its maker's protocol and switches it to take its address from
-// the router. Its refusals are bare string keys. The set-up is only offered on a printer the search found:
-// the search is the command that checks the device's local network permission.
+// Setting up a network printer straight out of the box (PRINTING-F25, F27). One plugged into the router leaves
+// the factory at a fixed address that is rarely the shop's, so the scan cannot see it; the native app
+// (ERPlora/app, `discovery::setup`) still finds it with its maker's protocol and switches it to take its address
+// from the router. That set-up is only offered on a printer the search found: the search is the command that
+// checks the device's local network permission. A WiFi printer is not on the shop's network at all until the
+// app gives it the shop's WiFi; the app then finds it there and answers it as the other set-up does. Its
+// refusals are bare string keys.
 import { draftOf, type FoundPrinter, type Invoke, isAdded, NOT_THE_LINKED_HUB, type PrinterDraft } from './discovery';
 
 /** A brand whose printers the app can set up (`BrandInfo`). */
@@ -21,10 +23,37 @@ export interface PrinterToSetUp {
 
 export type SetupSearch = { kind: 'found'; printers: PrinterToSetUp[] } | { kind: 'denied' } | { kind: 'unlinked' } | { kind: 'failed' };
 
-export type SetupOutcome = { kind: 'ready'; draft: PrinterDraft; added: boolean } | { kind: 'unreachable' } | { kind: 'unlinked' } | { kind: 'failed' };
+type Refusal = 'unreachable' | 'networkUnavailable' | 'denied' | 'unlinked' | 'failed';
+
+export type SetupOutcome = { kind: 'ready'; draft: PrinterDraft; added: boolean } | { kind: Refusal };
+
+/** Where a WiFi printer's set-up is (`SetupStep`), told on its channel. */
+export type WifiStep = 'connecting' | 'searching';
+
+/** The business's WiFi for the printer of `brand`; `onStep` hears where the set-up is. */
+export interface WifiSetUp {
+  brand: string;
+  ssid: string;
+  password: string;
+  onStep: (step: WifiStep) => void;
+}
 
 /** The port an ESC/POS network printer listens on: the one a printer set up is reached at. */
 const ESCPOS_PORT = 9100;
+
+/** The brands whose printers come out of the box on a WiFi of their own. */
+const WIFI_BRANDS = new Set(['iggual_wifi']);
+const WIFI_STEPS = new Set<unknown>(['connecting', 'searching'] satisfies WifiStep[]);
+
+const REFUSALS = new Map<unknown, Refusal>([
+  ['printer_unreachable', 'unreachable'],
+  ['printer_network_unavailable', 'networkUnavailable'],
+  ['local_network_permission_denied', 'denied'],
+  [NOT_THE_LINKED_HUB, 'unlinked'],
+]);
+
+type StepChannel = { onmessage: (message: unknown) => void };
+type TauriChannel = { __TAURI__?: { core?: { Channel?: new () => StepChannel } } };
 
 const isBrand = (value: unknown): value is SetupBrand =>
   typeof (value as SetupBrand | null)?.id === 'string' && typeof (value as SetupBrand).name === 'string';
@@ -65,17 +94,47 @@ export async function findPrintersToSetUp(invoke: Invoke, brand: string, known: 
   return { kind: 'found', printers };
 }
 
-/** Switches the printer of `brand` with `mac` to automatic and answers the draft of «New printer» at its new address. */
-export async function setUpNetworkPrinter(invoke: Invoke, printer: { brand: string; mac: string }, known: readonly string[]): Promise<SetupOutcome> {
+/** How a set-up went, from the app's answer: the draft of «New printer» at the printer's new address, or why not. */
+async function outcomeOf(answering: Promise<unknown>, known: readonly string[]): Promise<SetupOutcome> {
   let answer: unknown;
   try {
-    answer = await invoke('erplora_set_up_network_printer', { brand: printer.brand, mac: printer.mac });
+    answer = await answering;
   } catch (refused) {
-    if (refused === 'printer_unreachable') return { kind: 'unreachable' };
-    return { kind: refused === NOT_THE_LINKED_HUB ? 'unlinked' : 'failed' };
+    return { kind: REFUSALS.get(refused) ?? 'failed' };
   }
   const found = answer as FoundPrinter | null;
   const draft = typeof found?.id === 'string' ? draftOf(found) : null;
   if (draft?.kind !== 'network') return { kind: 'failed' };
   return { kind: 'ready', draft, added: isAdded(draft, known) };
+}
+
+/** Switches the printer of `brand` with `mac` to automatic and answers the draft of «New printer» at its new address. */
+export function setUpNetworkPrinter(invoke: Invoke, printer: { brand: string; mac: string }, known: readonly string[]): Promise<SetupOutcome> {
+  return outcomeOf(invoke('erplora_set_up_network_printer', { brand: printer.brand, mac: printer.mac }), known);
+}
+
+/** Whether the printers of `brand` are given the business's WiFi instead of being searched for. */
+export function takesWifi(brand: string): boolean {
+  return WIFI_BRANDS.has(brand);
+}
+
+/** The name of the WiFi the device is on, or empty when it does not say. */
+export async function currentWifi(invoke: Invoke): Promise<string> {
+  try {
+    const answer = (await invoke('erplora_current_wifi')) as { ssid?: unknown } | null;
+    return typeof answer?.ssid === 'string' ? answer.ssid : '';
+  } catch {
+    return '';
+  }
+}
+
+/** Gives the printer the business's WiFi and answers the draft of «New printer» where it shows up on it. */
+export function setUpWifiPrinter(invoke: Invoke, wifi: WifiSetUp, known: readonly string[]): Promise<SetupOutcome> {
+  const Channel = (window as TauriChannel).__TAURI__?.core?.Channel;
+  if (typeof Channel !== 'function') return Promise.resolve({ kind: 'failed' });
+  const onStep = new Channel();
+  onStep.onmessage = (step) => {
+    if (WIFI_STEPS.has(step)) wifi.onStep(step as WifiStep);
+  };
+  return outcomeOf(invoke('erplora_set_up_wifi_printer', { brand: wifi.brand, ssid: wifi.ssid, password: wifi.password, onStep }), known);
 }

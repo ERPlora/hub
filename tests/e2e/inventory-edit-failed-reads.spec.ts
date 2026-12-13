@@ -19,7 +19,8 @@ const SIZES = [
   { width: 820, height: 1180 },
   { width: 375, height: 667 },
 ];
-const LIVE = '**/api/live?**';
+// The stream's open and every change of the open one: a change that fails opens the stream again, which fails too.
+const LIVE = '**/api/live**';
 
 test.afterAll(() => {
   cleanInventory();

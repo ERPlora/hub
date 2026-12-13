@@ -10,7 +10,9 @@ from pydantic import ValidationInfo, field_validator
 
 from apps.pricing.schemas.fields import (
     A_GROUP,
+    A_GROUP_SAID,
     A_LIST,
+    A_LIST_SAID,
     CUSTOMER_GROUP,
     D_CODE,
     D_DIR,
@@ -72,7 +74,7 @@ class PriceListListIn(PageIn):
 
 class PriceListRefIn(In):
     id: UUID | None = Field(None, title=PRICE_LIST, description=D_LIST_ID, json_schema_extra=A_LIST)
-    price_list: Said | None = Field(None, validate_default=True, description=D_LIST, json_schema_extra={"name_of": "id"})
+    price_list: Said | None = Field(None, validate_default=True, description=D_LIST, json_schema_extra=A_LIST_SAID)
 
     @field_validator("price_list")
     @classmethod
@@ -96,7 +98,7 @@ class PriceListIn(_ListFields):
     currency: Currency | None = Field(None, description=D_CURRENCY)
     tax_included: bool | None = Field(None, description=D_TAX_INCLUDED)
     customer_group_id: UUID | None = Field(None, description=D_GROUP_ID, json_schema_extra=A_GROUP)
-    customer_group: Said | None = Field(None, title=CUSTOMER_GROUP, description=D_GROUP)
+    customer_group: Said | None = Field(None, title=CUSTOMER_GROUP, description=D_GROUP, json_schema_extra=A_GROUP_SAID)
     valid_from: dt.date | None = Field(None, description=D_FROM)
     valid_until: dt.date | None = Field(None, description=D_UNTIL)
     is_default: bool = Field(False, description=D_DEFAULT)
@@ -118,7 +120,7 @@ class PriceListPatchIn(PriceListRefIn, _ListFields):
     currency: Currency | None = Field(None, description=D_CURRENCY)
     tax_included: bool | None = Field(None, description=D_TAX_INCLUDED)
     customer_group_id: UUID | None = Field(None, description=D_GROUP_ID, json_schema_extra=A_GROUP)
-    customer_group: Said | None = Field(None, title=CUSTOMER_GROUP, description=D_GROUP)
+    customer_group: Said | None = Field(None, title=CUSTOMER_GROUP, description=D_GROUP, json_schema_extra=A_GROUP_SAID)
     valid_from: dt.date | None = Field(None, description=D_FROM)
     valid_until: dt.date | None = Field(None, description=D_UNTIL)
 
