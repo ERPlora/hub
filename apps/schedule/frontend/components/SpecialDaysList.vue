@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// «Special days» (SCHEDULE-F04, F06, F13; WORKBOOK «Pantallas · Días especiales»): the live
-// `schedule.special_day.list` in a server-side DataTable — Date, Name, Status («Closed» or its hours,
+// «Special days» (SCHEDULE-F04, F06, F13; WORKBOOK «Pantallas · Días especiales»), the only table of its page: the
+// live `schedule.special_day.list` in a server-side DataTable — Date, Name, Status («Closed» or its hours,
 // interval by interval) and Yearly —, «Search special day…», filters behind the table's funnel by date
 // (from–to), name, status and yearly, sort by any column, 50 a page by date. «+» opens «New special day» for whoever can add; a row
 // or «Edit» opens «Edit · {name}» for whoever can change; «Delete» asks first. A refused action is said
@@ -98,7 +98,7 @@ const columns = computed<DataTableColumn<SpecialDayOut>[]>(() => [
   },
 ]);
 
-/** The screen has two lists: its funnel says it is the special days'. DataTable picks the label for one active filter
+/** Its funnel says it is the special days'. DataTable picks the label for one active filter
  *  or for several, each that form of the message, and fills its `{n}`. */
 const tableLabels = computed<Partial<DataTableLabels>>(() => ({
   add: t('schedule.specialDays.add'),
@@ -153,13 +153,7 @@ async function remove(): Promise<void> {
 </script>
 
 <template>
-  <section class="schedule-list">
-    <h3
-      class="schedule-list__heading"
-      data-testid="schedule-special-days-heading"
-    >
-      {{ $t('schedule.specialDays.heading') }}
-    </h3>
+  <section class="schedule-list page-fill">
     <PageNotices
       testid="schedule-special-days"
       :status="status"
@@ -179,6 +173,7 @@ async function remove(): Promise<void> {
       testid="schedule-special-days"
       server-side
       searchable
+      fill
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
@@ -234,14 +229,8 @@ async function remove(): Promise<void> {
 </template>
 
 <style scoped>
+/* A `.page-fill` stack (polish.css): the notices keep their height and the table takes the rest of the page. */
 .schedule-list {
-  display: flex;
-  flex-direction: column;
   gap: 0.5rem;
-  min-height: 0;
-}
-.schedule-list__heading {
-  margin: 0.5rem 0 0;
-  font-size: 1rem;
 }
 </style>

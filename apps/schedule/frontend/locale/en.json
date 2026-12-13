@@ -96,7 +96,6 @@
       }
     },
     "overrides": {
-      "heading": "Overrides",
       "columns": {
         "from": "From",
         "to": "To",

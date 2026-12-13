@@ -64,6 +64,13 @@ class ScheduleConfig(LiveAppConfig):
             permission="schedule.change",
         ),
         Nav(
+            "overrides",
+            _("Temporary changes"),
+            "ion:swap-horizontal-outline",
+            "/schedule/overrides",
+            permission="schedule.change",
+        ),
+        Nav(
             "settings", pgettext_lazy("schedule section", "Settings"), "ion:settings-outline", "/schedule/settings",
             permission="schedule.manage_settings",
         ),

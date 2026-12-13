@@ -2,8 +2,9 @@
 // Every flow of Schedules that has a screen, end to end in each of the three sizes (apps/schedule/WORKBOOK.md),
 // with one screenshot per flow and size (`APP-SCHEDULE-<flow>-<width>`): the owner of hub `a` reads the
 // default week (F01) and its notice (F03), edits a day (F02), confirms the week, reads the business zone
-// (F09) and makes the week start on Sunday (F08); then adds a special day (F04), corrects it (F13), adds an
-// override (F05) and deletes both after confirming (F06). What the hub had is put back after the file.
+// (F09) and makes the week start on Sunday (F08); then adds a special day (F04), corrects it (F13) and deletes it after
+// confirming (F06), and in Temporary changes adds an override (F05) and deletes it too. What the hub had is put back
+// after the file.
 import { expect, test } from '@playwright/test';
 
 import { shot } from './captures';
@@ -16,7 +17,7 @@ import { dayAsShown, pickDay, pickTime } from './date-time-fields';
 import {
   cleanupExceptions,
   DEFAULT_WEEK,
-  listsReady,
+  listReady,
   noHorizontalScroll,
   restoreWeek,
   rowTexts,
@@ -106,13 +107,13 @@ for (const vp of VIEWPORTS) {
     expect((await rowTexts(page))[0]).toContain('Sunday');
   });
 
-  test(`SCHEDULE-F04, F13, F05, F06 at ${vp.label}: a special day added and corrected, an override added, both deleted`, async ({ page, context }) => {
+  test(`SCHEDULE-F04, F13, F06, F05 at ${vp.label}: a special day added, corrected and deleted; an override added and deleted`, async ({ page, context }) => {
     const stamp = `${vp.label} ${Date.now().toString(36)}`;
     const name = `${TAG} Christmas ${stamp}`;
     const reason = `${TAG} Summer ${stamp}`;
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await login(page, A, '/schedule/special-days');
-    await listsReady(page);
+    await listReady(page, 'schedule-special-days');
     const view = shown(page);
     await noHorizontalScroll(page, `special days ${vp.label}`);
 
@@ -146,7 +147,22 @@ for (const vp of VIEWPORTS) {
     const open = await api<{ is_open: boolean; source: string }>(context, A, 'GET', `/schedule/is_open?when=${CHRISTMAS}T12:00`);
     expect([open.data.is_open, open.data.source]).toEqual([true, 'special_day']);
 
-    // F05: «+» on Overrides → From, To and Reason, closed → «Add override».
+    // F06: «Delete» asks first, then the row goes; the date is free again.
+    await rowAction(page, 'schedule-special-days', dayId, 'delete');
+    const confirm = page.locator('ion-modal[data-testid=schedule-special-day-delete]');
+    await expect(confirm).toContainText(`“${name}” will be deleted. This cannot be undone.`);
+    await expect(page.locator('[data-testid=schedule-special-day-delete-submit]')).toBeInViewport({ ratio: 1 });
+    await settled(page);
+    await page.screenshot({ path: shot(`APP-SCHEDULE-SCHEDULE-F06-${vp.label}`) });
+    await page.locator('[data-testid=schedule-special-day-delete-submit]').click();
+    await expect(confirm).toBeHidden();
+    await expect(day).toHaveCount(0);
+
+    // F05: the tab «Temporary changes» → its own page; «+» → From, To and Reason, closed → «Add override».
+    await view.locator('[data-testid=tab-overrides]').click();
+    await expect(page).toHaveURL(/\/schedule\/overrides$/);
+    await listReady(page, 'schedule-overrides');
+    await noHorizontalScroll(page, `temporary changes ${vp.label}`);
     await view.locator('[data-testid=schedule-overrides-add]').click();
     await pickDay(page, page.locator('[data-testid=schedule-override-form-start_date]'), SUMMER[0]);
     await pickDay(page, page.locator('[data-testid=schedule-override-form-end_date]'), SUMMER[1]);
@@ -158,17 +174,6 @@ for (const vp of VIEWPORTS) {
     await expect(page.locator('ion-modal[data-testid=schedule-override-form]')).toBeHidden();
     const change = view.locator('[data-testid=schedule-overrides-row]', { hasText: reason });
     await expect(change).toContainText(dayAsShown(SUMMER[0]));
-
-    // F06: «Delete» asks first, then the row goes; the date is free again.
-    await rowAction(page, 'schedule-special-days', dayId, 'delete');
-    const confirm = page.locator('ion-modal[data-testid=schedule-special-day-delete]');
-    await expect(confirm).toContainText(`“${name}” will be deleted. This cannot be undone.`);
-    await expect(page.locator('[data-testid=schedule-special-day-delete-submit]')).toBeInViewport({ ratio: 1 });
-    await settled(page);
-    await page.screenshot({ path: shot(`APP-SCHEDULE-SCHEDULE-F06-${vp.label}`) });
-    await page.locator('[data-testid=schedule-special-day-delete-submit]').click();
-    await expect(confirm).toBeHidden();
-    await expect(day).toHaveCount(0);
     const changeId = psql(`select id from schedule_override where reason = '${reason}'`);
     await rowAction(page, 'schedule-overrides', changeId, 'delete');
     await page.locator('[data-testid=schedule-override-delete-submit]').click();

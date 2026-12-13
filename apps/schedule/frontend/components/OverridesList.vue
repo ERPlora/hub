@@ -1,9 +1,8 @@
 <script setup lang="ts">
-// «Overrides» (temporary changes; SCHEDULE-F05, F06, F13; WORKBOOK «Pantallas», second table): the
-// live `schedule.override.list` in a server-side DataTable — From, To, Reason and Status («Closed» or its
-// hours) —, «Search override…», filters behind the table's funnel by its from and to dates, reason and
-// status, sort by any column,
-// 50 a page by start. «+» opens «New override» for whoever can add; a row or «Edit» opens «Edit ·
+// The temporary changes (SCHEDULE-F05, F06, F13; WORKBOOK «Pantallas · Cambios temporales»), the only table of its
+// page: the live `schedule.override.list` in a server-side DataTable — From, To, Reason and Status («Closed» or its
+// hours) —, «Search override…», filters behind the table's funnel by its from and to dates, reason and status, sort by
+// any column, 50 a page by start. «+» opens «New override» for whoever can add; a row or «Edit» opens «Edit ·
 // {reason}» for whoever can change; «Delete» asks first. A refused action is said above the table.
 import {
   ConfirmDialog,
@@ -94,7 +93,7 @@ const columns = computed<DataTableColumn<OverrideOut>[]>(() => [
   },
 ]);
 
-/** The screen has two lists: its funnel says it is the overrides'. DataTable picks the label for one active filter or
+/** Its funnel says it is the overrides'. DataTable picks the label for one active filter or
  *  for several, each that form of the message, and fills its `{n}`. */
 const tableLabels = computed<Partial<DataTableLabels>>(() => ({
   add: t('schedule.overrides.add'),
@@ -149,13 +148,7 @@ async function remove(): Promise<void> {
 </script>
 
 <template>
-  <section class="schedule-list">
-    <h3
-      class="schedule-list__heading"
-      data-testid="schedule-overrides-heading"
-    >
-      {{ $t('schedule.overrides.heading') }}
-    </h3>
+  <section class="schedule-list page-fill">
     <PageNotices
       testid="schedule-overrides"
       :status="status"
@@ -175,6 +168,7 @@ async function remove(): Promise<void> {
       testid="schedule-overrides"
       server-side
       searchable
+      fill
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
@@ -190,7 +184,7 @@ async function remove(): Promise<void> {
       :search-placeholder="$t('schedule.overrides.search')"
       :labels="tableLabels"
       :columns="columns"
-      route-query="overrides"
+      route-query
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"
@@ -230,14 +224,8 @@ async function remove(): Promise<void> {
 </template>
 
 <style scoped>
+/* A `.page-fill` stack (polish.css): the notices keep their height and the table takes the rest of the page. */
 .schedule-list {
-  display: flex;
-  flex-direction: column;
   gap: 0.5rem;
-  min-height: 0;
-}
-.schedule-list__heading {
-  margin: 0.5rem 0 0;
-  font-size: 1rem;
 }
 </style>

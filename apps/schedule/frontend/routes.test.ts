@@ -1,4 +1,4 @@
-// The schedule app's `routes.ts`: its three sections → their pages, behind a session, and nothing else
+// The schedule app's `routes.ts`: its four sections → their pages, behind a session, and nothing else
 // (main.ts reads the default export; menu, permissions and active apps come from the server).
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -14,6 +14,7 @@ import routes from './routes';
 // this file does not stub.
 vi.mock('./pages/HoursPage.vue', () => ({ default: { name: 'HoursPage' } }));
 vi.mock('./pages/SpecialDaysPage.vue', () => ({ default: { name: 'SpecialDaysPage' } }));
+vi.mock('./pages/OverridesPage.vue', () => ({ default: { name: 'OverridesPage' } }));
 vi.mock('./pages/SettingsPage.vue', () => ({ default: { name: 'SettingsPage' } }));
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -24,10 +25,11 @@ async function load(r: RouteRecordRaw): Promise<RouteComponent> {
 }
 
 describe('schedule routes.ts', () => {
-  it('maps Hours, Special days and Settings (the paths of the menu in apps.py), all behind a session', () => {
+  it('maps Hours, Special days, Temporary changes and Settings (the paths of the menu in apps.py), all behind a session', () => {
     expect(routes.map((r) => [r.path, r.meta?.auth])).toEqual([
       ['/schedule/hours', true],
       ['/schedule/special-days', true],
+      ['/schedule/overrides', true],
       ['/schedule/settings', true],
     ]);
   });
@@ -36,7 +38,8 @@ describe('schedule routes.ts', () => {
     for (const r of routes) expect(typeof r.component).toBe('function');
     expect(await load(routes[0])).toEqual({ name: 'HoursPage' });
     expect(await load(routes[1])).toEqual({ name: 'SpecialDaysPage' });
-    expect(await load(routes[2])).toEqual({ name: 'SettingsPage' });
+    expect(await load(routes[2])).toEqual({ name: 'OverridesPage' });
+    expect(await load(routes[3])).toEqual({ name: 'SettingsPage' });
   });
 
   it('imports types only: Vite hoists the eager glob of main.ts above the shell boot hooks', () => {

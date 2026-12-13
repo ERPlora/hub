@@ -94,6 +94,7 @@ def test_spanish_texts_are_the_old_modules():
         assert [str(nav.label) for nav in config.navigation] == [
             "Horario",
             "Días especiales",
+            "Cambios temporales",
             "Ajustes",
         ]
         assert [str(WeekDay(weekday=day)) for day in range(7)] == [

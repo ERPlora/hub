@@ -96,7 +96,6 @@
       }
     },
     "overrides": {
-      "heading": "Cambios temporales",
       "columns": {
         "from": "Desde",
         "to": "Hasta",
