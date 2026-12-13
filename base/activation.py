@@ -19,9 +19,7 @@ The rules, without the database: ``base.services`` (``base.app.enable``, ``base.
   tax authority (VeriFactu): its owner turns it on, asked by the Home. A template or a copy turns on its modules as
   Apps does, each one chosen but :func:`born_on`'s, which come along (``base.blueprint.import``).
 - **Every module on** (:func:`every_on`), its roots chosen: the local hubs ``a`` and ``b`` are seeded with it, and a
-  scope that is no business's always has it (:func:`is_platform`). ERPlora's own hub (``base.platform_hub``) starts
-  with every module of the store on and chooses as any business, but never turns off what it issues ERPlora's invoices
-  with (:func:`platform_states`). The worker runs a hub's scheduled tasks on that hub's own scope (``base.scheduler``).
+  scope that is no business's always has it (:func:`is_platform`); how ERPlora's own hub starts, :func:`platform_states`.
 - **The plan's limit**: the SaaS's photo carries ``plan.max_apps`` (0, or no key: no limit), how many modules the
   business may *choose*; the ones brought along do not count. A photo with a lower limit than the chosen ones (a plan
   lowered) turns nothing off: it only refuses turning on one more.
@@ -57,7 +55,7 @@ from live.meta import module_configs
 
 from base import platform_hub
 from base.business import country_name, country_or_market
-from base.tenancy.context import HUB_SCOPE_KIND
+from base.tenancy.context import HUB_SCOPE_KIND, current_hub
 
 logger = logging.getLogger(__name__)
 
@@ -370,18 +368,20 @@ def states_of(scope: Scope) -> dict[str, Activation]:
 
     rows = queries.apps.app_activations(scope.key)
     if platform_hub.is_platform_slug(scope.key):
-        return platform_states(rows, graph)
+        return platform_states(rows, graph, current_hub())
     return effective(rows, graph)
 
 
-def platform_states(rows: Mapping[str, Activation], graph: Graph) -> dict[str, Activation]:
+def platform_states(rows: Mapping[str, Activation], graph: Graph, hub: Any) -> dict[str, Activation]:
     """ERPlora's own hub's states with ``rows``: without any, every module of the store on (one out of it is off, as in
-    any business); what it issues ERPlora's invoices with (``ISSUING_APPS``) on, with its needs, whatever rows say."""
+    any business); off, rows or not, one whose tables ``hub``'s database lacks (it came to the store later: its owner
+    turns it on); what it issues ERPlora's invoices with (``ISSUING_APPS``) on, with its needs, whatever rows say."""
     from base.home.shown_modules import business_apps  # base.home reads the modules' declarations
 
     issuing = {*platform_hub.ISSUING_APPS, *needs(platform_hub.ISSUING_APPS, graph)}
     states = effective(rows, graph) if rows else template(business_apps(), graph)
-    return {label: Activation(ON, False) if label in issuing and not row.wanted else row for label, row in states.items()}
+    made = {label: row if not row.on or has_tables(hub, label) else OFF_ROW for label, row in states.items()}
+    return {label: Activation(ON, False) if label in issuing and not row.wanted else row for label, row in made.items()}
 
 
 def off_apps(scope: Scope) -> frozenset[str]:

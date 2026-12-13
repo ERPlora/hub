@@ -4837,7 +4837,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   ámbito que no es de ningún negocio lo tiene todo encendido siempre, `activation.is_platform`; `base/activation.py`).
   El hub de ERPlora (`base.platform_hub`) elige sus apps como cualquier negocio, pero empieza con todas las de la tienda
   encendidas: nace sin filas (`turn_on_born_apps` no le escribe ninguna), sin filas las tiene encendidas y su primer
-  cambio parte de ahí (`services.apps._locked_states`). Una app fuera de la tienda (`listed = False`: la de referencia y
+  cambio parte de ahí (`services.apps._locked_states`). Una app que llegó a la tienda después de hacerse su base, cuyas
+  tablas esa base no tiene (ningún despliegue le añade una app que nunca encendió), está apagada allí, tenga filas o no:
+  no corren sus tareas programadas ni sus reacciones, y su propietario la enciende en Apps como en cualquier negocio,
+  primero sus tablas (`creating`; `activation.platform_states`, hub#3588). Una app fuera de la tienda (`listed = False`: la de referencia y
   Pedidos online) está apagada allí, como en cualquier negocio: no sale en Apps, así que nadie podría apagarla, y
   Pedidos online tendría encendidas Mesas, Horarios e Inventario. De las filas que escribió mientras nadie las leía, la
   migración `base/0039` borra las que parten de todo apagado (VeriFactu apagada: su primer cambio escribía eso y no
