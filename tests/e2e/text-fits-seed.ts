@@ -18,7 +18,7 @@ import { deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { createProduct } from './inventory-helpers';
 import { cleanInvoices, deleteQuotes, ensureIssuer, issueManualInvoice, snapshotSeries } from './invoice-helpers';
 import { deliverTo, deliveryOrders, openTodayForPickup, pickupOrders, publicCall, sendDelivery } from './online-order-helpers';
-import { EMPLOYEE } from './saas-sign-in';
+import { OWNER } from './saas-sign-in';
 import { post } from './service-helpers';
 import { clock, untilMidnight, wallTime } from './table-clock';
 import type { RecordScreen } from './text-fits-records';
@@ -259,7 +259,7 @@ async function seedSamples(context: BrowserContext): Promise<void> {
   const line = { description: 'Toldos motorizados para la terraza cubierta', quantity: '2', unit_price: 45000, tax_rate: '21' };
   const quote = await post<{ id: string; number: string }>(context, '/invoice/quotes', { customer_name: BUYER, lines: [line] });
   const customer = psql(`select id from customer_customer where name = '${CUSTOMERS[0]}'`);
-  const person = psql(`select username from auth_user where email = '${EMPLOYEE.email}'`);
+  const person = psql(`select username from auth_user where email = '${OWNER.email}'`);
   const receipt = expenseToReview(RECEIPT, 'receipt', STATIONER);
   recordScreens.push(
     { screen: 'page of a person', address: `/employees/${person}`, whole: '[data-testid=person-data]' },

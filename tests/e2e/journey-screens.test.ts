@@ -61,6 +61,8 @@ describe('recordScreensAmong: the pages of one record, their id in the address',
     expect(records.every((route) => route.includes(':')), 'only pages of one record').toBe(true);
     expect(records, 'a public page is the customer’s, not a screen of the business').not.toEqual(expect.arrayContaining(['/p/:slug/book/:token']));
     expect(new Set(records).size, 'each page once').toBe(records.length);
+    const catchAll = { path: '/:pathMatch(.*)*', redirect: false, meta: { auth: true } };
+    expect(recordScreensAmong([...ROUTES, catchAll], hubApps()), 'the page of an address that does not exist is no record’s').not.toContain(catchAll.path);
   });
 
   it('names the pages of one record no address opens: the ones with no sample record', () => {

@@ -43,17 +43,17 @@ const appOf = (path: string): string => {
   return APPS.has(first) ? first : 'base';
 };
 
+/** A segment of a path that names a parameter, such as a record's id; the page of an address that does not exist
+ *  matches any path with a pattern of its own (`/:pathMatch(.*)*`). */
+const NAMED = /\/:\w+\??(\/|$)/;
+
 /** The pages of `apps` among `routes` behind a session, in the app's frame and with no redirect: those of one record
- *  (a parameter in the path, their record's id) or the rest. */
+ *  (a parameter in the path, their record's id) or those with no parameter. */
 function pagesAmong(routes: RouteInfo[], apps: string[], ofOneRecord: boolean): string[] {
   const wanted = new Set(apps);
+  const fits = (path: string): boolean => (ofOneRecord ? NAMED.test(path) : !path.includes(':'));
   const pages = routes.filter(
-    (route) =>
-      route.meta.auth === true &&
-      route.meta.chrome !== false &&
-      !route.redirect &&
-      route.path.includes(':') === ofOneRecord &&
-      wanted.has(appOf(route.path)),
+    (route) => route.meta.auth === true && route.meta.chrome !== false && !route.redirect && fits(route.path) && wanted.has(appOf(route.path)),
   );
   return [...new Set(pages.map((route) => route.path))];
 }
