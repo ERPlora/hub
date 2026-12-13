@@ -4,6 +4,8 @@
 // own and the outlet kept Home on view over the app it had just opened.
 import { type Page, expect, test } from '@playwright/test';
 
+import { shot } from './captures';
+import { listReady } from './demo-items';
 import { appsOnForTheFile } from './local-owner-apps';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -13,7 +15,12 @@ import { insideTheApp, pressBack } from './system-back-helpers';
 appsOnForTheFile(['email_inbox']);
 
 const TABLET_LANDSCAPE = { width: 1280, height: 800 };
-const PHONE = { width: 390, height: 844 };
+/** Desktop, tablet in portrait (the menu as a drawer) and phone. */
+const SIZES = [
+  { width: 1440, height: 900 },
+  { width: 820, height: 1180 },
+  { width: 375, height: 667 },
+] as const;
 
 const pagesShown = (page: Page) => page.locator('ion-router-outlet > .ion-page:not(.ion-page-hidden)');
 
@@ -60,12 +67,15 @@ async function reopenAfterMenuHome(page: Page, path: string, back: (page: Page) 
   await appOnView(page, path);
 }
 
-for (const [label, size] of [['tablet', TABLET_LANDSCAPE], ['phone', PHONE]] as const) {
+for (const size of SIZES) {
+  const label = `${size.width}x${size.height}`;
   test(`${label}: after the topbar's Back and the menu's «Home», the tile opens its app again`, async ({ page }) => {
     await page.setViewportSize(size);
     await login(page, A, '/');
     await homeOnView(page);
     await reopenAfterMenuHome(page, '/demo/items', topbarBack);
+    await listReady(page);
+    await page.screenshot({ path: shot(`BASE-F05-tile-reopened-${label}`) });
   });
 }
 
