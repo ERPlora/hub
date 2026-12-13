@@ -16,9 +16,9 @@ const QUOTE = '/invoice/quotes/new';
 const openMenu = (page: Page): Locator => page.locator('ion-popover:not(.overlay-hidden)');
 
 /** Opens the menu behind `door` and presses Escape while Ionic is still opening it: the menu is on screen with the focus
- *  still on the page, and Ionic moves it in once its entry, about 100 ms, has played. The page tells the test the moment
- *  the menu shows (a frame-by-frame poll can miss so short a window on a busy machine), and records where the focus was
- *  when the key arrived. */
+ *  still on the page, and Ionic moves it in once its entry, about 100 ms, has played. The page tells the test at the
+ *  first frame the menu is painted (a poll that starts after the click can miss so short a window on a busy machine),
+ *  and records where the focus was when the key arrived. */
 async function escapeWhileOpening(page: Page, door: Locator): Promise<void> {
   let shows = () => {};
   const menuShown = new Promise<void>((done) => (shows = done));
@@ -27,7 +27,7 @@ async function escapeWhileOpening(page: Page, door: Locator): Promise<void> {
     const watch = new MutationObserver(() => {
       if (!document.querySelector('ion-popover:not(.overlay-hidden)')) return;
       watch.disconnect();
-      void (window as unknown as { e2eMenuShows: () => Promise<void> }).e2eMenuShows();
+      requestAnimationFrame(() => void (window as unknown as { e2eMenuShows: () => Promise<void> }).e2eMenuShows());
     });
     watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
     const record = (event: KeyboardEvent) => {

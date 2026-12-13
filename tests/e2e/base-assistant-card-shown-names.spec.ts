@@ -45,7 +45,7 @@ test('BASE-F97 SCHEDULE-F08 TIP-F01 STAFF-F02 TABLE-F30 FLOW-F17 — in Spanish 
   };
   await askedFor(page, 'table__hold__place', hold);
   await expect(card(page)).not.toContainText('hold-mesa12');
-  const held = `en Mesas: Mesa: 12 (${zone}) · Zona: ${zone} · Desde: 27 nov 2026, 21:00 · Hasta: 27 nov 2026, 23:00 · Comensales: 2 · Nombre: Pedro`;
+  const held = `en Mesas: 12 (${zone}) · Zona: ${zone} · Desde: 27 nov 2026, 21:00 · Hasta: 27 nov 2026, 23:00 · Comensales: 2 · Nombre: Pedro`;
   await seenAtEachSize(page, literally(held), 'hold');
 
   await askedFor(page, 'flow__flow__update', { flow: 'E2E Felicitar cumpleaños', trigger: { kind: 'schedule', every: 'day', time: '10:00' } });
