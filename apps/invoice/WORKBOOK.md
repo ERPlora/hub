@@ -1246,8 +1246,10 @@ correos por hora, porque todos comparten el buzón de envío de ERPlora; el sigu
 ha enviado todos los correos que puede enviar en una hora. Vuelve a intentarlo más tarde.». La de otro, para un
 empleado, no se envía: «Factura no encontrada.». La gestoría ve los envíos y no envía. Una cuenta de la bandeja que ha
 dejado de aceptar su contraseña no envía: «La dirección desde la que se iba a enviar ha dejado de aceptar su contraseña.
-Corrígela en los Ajustes de la Bandeja de correo y vuelve a enviarlo.»; una dirección desde la que ya no se puede enviar
-sale bajo su campo: «No puedes enviar desde esa dirección.». Lo que sale desde una cuenta del negocio no cuenta en los 50
+Corrígela en los Ajustes de la Bandeja de correo y vuelve a enviarlo.»; una cuenta de Microsoft, que no tiene contraseña
+en el Hub, que ha perdido su permiso tampoco: «La dirección desde la que se iba a enviar ha perdido el permiso de
+Microsoft. Vuelve a iniciar sesión con Microsoft en los Ajustes de la Bandeja de correo y vuelve a enviarlo.»; una
+dirección desde la que ya no se puede enviar sale bajo su campo: «No puedes enviar desde esa dirección.». Lo que sale desde una cuenta del negocio no cuenta en los 50
 por hora ni pide el correo del propietario.
 Implicados: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39,
 EMAIL_INBOX-F20, INVOICE-F43

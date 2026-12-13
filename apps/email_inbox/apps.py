@@ -135,7 +135,7 @@ class EmailInboxConfig(LiveAppConfig):
     def mail_senders(self, ctx) -> list[tuple[str, str]]:
         """The business's mail (``base.business_mail``) asks which addresses the person behind ``ctx`` may send an invoice
         or a quote from (EMAIL_INBOX-F20): the accounts they write from, each with why nothing leaves it now (its
-        password, rejected) or empty."""
+        password, rejected; its Microsoft permission, lost) or empty."""
         from apps.email_inbox.services import sending  # the models are not loaded yet when this module is
 
         return sending.senders_of(ctx)

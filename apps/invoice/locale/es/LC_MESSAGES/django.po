@@ -1314,6 +1314,10 @@ msgstr "La cuenta del propietario no tiene un correo que reciba las respuestas d
 msgid "The address it was to be sent from no longer accepts its password. Correct it in the email inbox's Settings and send it again."
 msgstr "La dirección desde la que se iba a enviar ha dejado de aceptar su contraseña. Corrígela en los Ajustes de la Bandeja de correo y vuelve a enviarlo."
 
+#: queries/emails.py
+msgid "The address it was to be sent from lost its permission at Microsoft. Sign in with Microsoft again in the email inbox's Settings and send it again."
+msgstr "La dirección desde la que se iba a enviar ha perdido el permiso de Microsoft. Vuelve a iniciar sesión con Microsoft en los Ajustes de la Bandeja de correo y vuelve a enviarlo."
+
 #: services/emails.py
 msgid "You cannot send from that address."
 msgstr "No puedes enviar desde esa dirección."
