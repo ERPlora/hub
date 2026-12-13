@@ -122,12 +122,12 @@ paying from the table on, a notice says "You are in test: customers see the paym
 on its own if another person changes the settings.
 
 #### Table page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:efca6b03b072 -->
+<!-- from WORKBOOK.md sha256:4913404b7d20 -->
 It is the **Table page** of Online orders, the one their table's QR opens and from which they order, in the phone's
 language (Spanish or English). With the table's check open with something left to charge, **See the check · €25.50**
 shows at the top and opens **Your check**: each line with its quantity, what it comes with and its amount, the discount
-if there is one and the total, also what the waiter noted and what another phone at the table ordered
-(ONLINE_ORDER-F06). With paying from the table on, at the bottom, **Pay by card · €25.50**. An order that was sent and that the restaurant has not accepted yet is
+if there is one and the total, also what the waiter noted and what another phone at the table ordered. With paying
+from the table on, at the bottom, **Pay by card · €25.50**. An order that was sent and that the restaurant has not accepted yet is
 not on the check. Back from the bank, at the top, **Your payment** with the amount and its status:
 
 - **We are confirming your payment**, while the confirmation arrives; it updates on its own. After two minutes, "We do

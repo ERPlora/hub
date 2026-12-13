@@ -303,7 +303,7 @@ API).
 Involved: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09
 
 ### ONLINE_ORDER-F03 The customer opens the menu from their table's QR
-<!-- from WORKBOOK.md sha256:c6f1c5d1a384 -->
+<!-- from WORKBOOK.md sha256:95c70c0062fb -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -316,7 +316,7 @@ Steps:
 3. Taps a dish and sees its modifiers, how many are chosen from each group and what each one adds; taps a set menu and
    sees its dishes, course by course, with their allergens.
 4. If the table has its check open with something to charge, they see **See the check** at the top with its total
-   (ONLINE_ORDER-F06) and, with **Redsys** on and its payment from the table, can pay it by card.
+   and, with **Redsys** on and its payment from the table, can pay it by card.
 In: the menu (Inventory and, if they are on, Modifiers and Menus), the table (Tables) and the table's open check
 (Sales).
 Out: nothing; it only reads. The page shows no costs, stock, taxes or anything about the staff.
@@ -383,7 +383,7 @@ a dish is no longer sold: their reason), and then it is rejected; whoever may no
 Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, TABLE-F09, TABLE-F10, TABLE-F18, SALE-F19, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 The customer sees whether their order was accepted and their table's check
-<!-- from WORKBOOK.md sha256:9217c5e6d7c3 -->
+<!-- from WORKBOOK.md sha256:295a7b060792 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -401,9 +401,9 @@ Steps:
    total: the same as the waiter sees at the POS. An order that still waits is not on the check: it stays under **Your
    orders**. With the check split in two at the POS, it shows both together.
 5. The check updates on its own every few seconds, also with **Your check** open: what the waiter rings up shows
-   without touching anything. If the check can be paid from the table, **Your check** has **Pay by card** (REDSYS-F03);
-   if not (Redsys off or without its payment from the table, the check split, the business requiring a customer on every
-   sale), it is only to read, with **Close**.
+   without touching anything. If the check can be paid from the table, **Your check** has **Pay by card**; if not
+   (Redsys off or without its payment from the table, the check split, the business requiring a customer on every sale),
+   it is only to read, with **Close**.
 In: the orders that phone sent from its table's QR and the table's open check (Sales).
 Out: nothing; it only reads. The page does not say who decided an order nor who rang up each line, nor anything of
 other tables, nor taxes or costs.

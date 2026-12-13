@@ -293,8 +293,8 @@ Pasos:
    («32,00 € / kg»). Lo agotado no sale, ni lo que el negocio no muestra en la carta.
 3. Toca un plato y ve sus suplementos, cuántos se eligen de cada grupo y lo que suma cada uno; toca un menú y ve sus
    platos, curso a curso, con sus alérgenos.
-4. Si la mesa tiene la cuenta abierta con algo por cobrar, arriba ve **Ver la cuenta** con su total (ONLINE_ORDER-F06)
-   y, con **Redsys** encendida y su pago desde la mesa, la puede pagar con tarjeta.
+4. Si la mesa tiene la cuenta abierta con algo por cobrar, arriba ve **Ver la cuenta** con su total y, con **Redsys**
+   encendida y su pago desde la mesa, la puede pagar con tarjeta.
 Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús), la mesa (Mesas) y la cuenta abierta de la mesa
 (Ventas).
 Sale: nada; solo se lee. La página no enseña costes, existencias, impuestos ni nada del personal.
@@ -374,9 +374,9 @@ Pasos:
    en el TPV. Un pedido que aún espera no está en la cuenta: sigue en **Tus pedidos**. Con la cuenta dividida en dos en
    el TPV, enseña las dos juntas.
 5. La cuenta se pone al día sola cada pocos segundos, también con **Tu cuenta** abierta: lo que apunta el camarero sale
-   sin tocar nada. Si la cuenta se puede pagar desde la mesa, **Tu cuenta** lleva **Pagar con tarjeta** (REDSYS-F03);
-   si no (Redsys apagada o sin el pago desde la mesa, la cuenta dividida, el negocio exige un cliente en cada venta),
-   solo se lee, con **Cerrar**.
+   sin tocar nada. Si la cuenta se puede pagar desde la mesa, **Tu cuenta** lleva **Pagar con tarjeta**; si no (Redsys
+   apagada o sin el pago desde la mesa, la cuenta dividida, el negocio exige un cliente en cada venta), solo se lee, con
+   **Cerrar**.
 Entra: los pedidos que ha enviado ese móvil desde el QR de su mesa y la cuenta abierta de la mesa (Ventas).
 Sale: nada; solo se lee. La página no dice quién decidió un pedido ni quién apuntó cada línea, ni nada de otras mesas,
 ni impuestos ni costes.

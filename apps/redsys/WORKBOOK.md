@@ -127,8 +127,8 @@ se cobra nada.». Se actualiza sola si otra persona cambia los ajustes.
 Es la **Página de la mesa** de Pedidos online, la que abre el QR de su mesa y desde la que pide, en el idioma del móvil
 (español o inglés). Con la cuenta de la mesa abierta con algo por cobrar, arriba sale **Ver la cuenta · 25,50 €**, que
 abre **Tu cuenta**: cada línea con su cantidad, lo que lleva y su importe, el descuento si lo hay y el total, también lo
-que apuntó el camarero y lo que pidió otro móvil de la mesa (ONLINE_ORDER-F06). Con el pago desde la mesa encendido,
-abajo, **Pagar con tarjeta · 25,50 €**. Un pedido enviado que el local aún no ha aceptado no está en la cuenta. De vuelta del banco, arriba, **Tu
+que apuntó el camarero y lo que pidió otro móvil de la mesa. Con el pago desde la mesa encendido, abajo, **Pagar con
+tarjeta · 25,50 €**. Un pedido enviado que el local aún no ha aceptado no está en la cuenta. De vuelta del banco, arriba, **Tu
 pago** con el importe y su estado:
 
 - **Estamos confirmando tu pago**, mientras llega la confirmación; se pone al día sola. Pasados dos minutos, «Aún no
