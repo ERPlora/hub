@@ -269,7 +269,7 @@ test('INVOICE-F37 and F29: a draft marked as sent stays changeable; leaving with
   // INVOICE-F29: still changeable while pending.
   await sheet.locator('[data-testid=sheet-contact]').fill('Ana Pérez');
   await shown(page).locator('[data-testid=topbar-back]').click();
-  const ask = page.locator('ion-modal').filter({ hasText: 'Discard the changes?' }).last();
+  const ask = page.locator('ion-modal').filter({ hasText: 'Discard changes?' }).last();
   await expect(ask).toBeVisible();
   await ask.locator('.ep-form-modal__cancel').click();
   await expect(ask).toBeHidden();

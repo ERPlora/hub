@@ -6,7 +6,7 @@
 // read would be the default dressed as the business's choice. A refused save is said above the form.
 import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -27,6 +27,7 @@ const loadFailed = computed(() => status.value === 'error' && !blocked.value && 
 /** «Week starts» as chosen on screen (ISO: 1 = Monday … 7 = Sunday). */
 const weekStartsOn = ref<number | null>(null);
 const saved = ref(false);
+useUnsavedScreen(() => !!settings.value && weekStartsOn.value !== null && weekStartsOn.value !== settings.value.week_starts_on);
 
 watch(
   settings,

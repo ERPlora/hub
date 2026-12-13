@@ -646,9 +646,12 @@ Pasos:
      «Atrás», al pasar por encima y para el lector de pantalla); en la tableta y el móvil, la hamburguesa del menú va
      a su lado. Vuelve a la pantalla desde la que se bajó; si se llegó de otra forma (un enlace, una recarga, el menú
      lateral o «Mis apps»), va a la pantalla de la que cuelga: de una ficha, a su lista, y de la pantalla principal
-     de una app, al Inicio. En una pantalla con cambios sin guardar que lo pregunta (el editor de Automatizaciones),
-     la flecha pregunta antes de salir. También sale «Mis apps» en la barra: la hoja empieza por «Inicio», que
-     vuelve al Inicio, y sigue con las apps; tocar una la abre.
+     de una app, al Inicio. En una pantalla con cambios sin guardar (unos ajustes, una ficha o un editor con su
+     «Guardar» sin pulsar), la flecha pregunta antes «¿Descartar los cambios?» («Lo que has cambiado en esta pantalla
+     no se ha guardado.»): «Seguir editando» se queda con lo cambiado y «Descartar cambios» sale. Lo mismo pregunta
+     cualquier otra salida de esa pantalla (el menú lateral, «Mis apps», un enlace); sin cambios, sale al momento.
+     También sale «Mis apps» en la barra: la hoja empieza por «Inicio», que vuelve al Inicio, y sigue con las apps;
+     tocar una la abre.
      «Inicio» está ahí aunque la lista aún cargue, esté vacía o no se haya podido leer. La hoja cabe siempre en la
      página, con su título y su «×» a la vista, también en el Chrome de una tableta o de un móvil con la barra de
      direcciones y con el tamaño de la interfaz al 120 %; las apps que no caben se desplazan dentro de la hoja.
@@ -657,8 +660,9 @@ Pasos:
      escrito sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando», o atrás otra vez, la deja como
      estaba, y «Descartar cambios» la cierra. Esas mismas ventanas hacen la misma pregunta al pulsar «Cancelar»,
      «Cerrar», la «×» o Escape y al tocar fuera, en el móvil y en el ordenador, y sin nada escrito se cierran sin
-     preguntar. Sin nada abierto, hace lo mismo que la flecha atrás de la barra (en la pantalla principal de una app,
-     vuelve al Inicio, también si se llegó a ella por un enlace), y en el Inicio deja la aplicación en segundo plano.
+     preguntar. Sin nada abierto, hace lo mismo que la flecha atrás de la barra, también su pregunta en una pantalla
+     con cambios sin guardar (en la pantalla principal de una app, vuelve al Inicio, también si se llegó a ella por un
+     enlace), y en el Inicio deja la aplicación en segundo plano.
 Entra: las apps del menú de la persona (las mismas del botón «Mis apps» de la barra).
 Sale: cuántas veces se abre cada app en este navegador (solo para ordenar).
 Si falla: mientras carga, baldosas grises y «Cargando tus apps…» para el lector de pantalla. Sin apps:
@@ -3511,7 +3515,9 @@ Pasos:
      pedí» u «Otra cosa») y «Comentario (opcional)».
   3. «Denunciar» la envía con la pregunta que la provocó y con si su turno trajo páginas de la web: el Hub lo dice al
      cerrar cada ronda del turno (también la que se para en la tarjeta de un cambio o tras demasiados pasos, que no
-     trae ninguna), y el chat lo guarda con la respuesta; basta con que una ronda las trajera. «Cancelar» no manda nada.
+     trae ninguna), y el chat lo guarda con la respuesta; basta con que una ronda las trajera. «Cancelar» no manda nada;
+     con un motivo elegido o un comentario escrito, cerrarla sin denunciar («Cancelar», la «×», Escape, tocar fuera o
+     el Atrás del sistema) pregunta antes «¿Descartar los cambios?».
   4. Sale «Gracias, hemos recibido tu denuncia.» y se cierra.
 Entra: la respuesta, la pregunta, el motivo, el comentario y si su turno trajo páginas de la web (si el chat no lo
 sabe, una respuesta de antes de la marca o una ronda que se paró escribiendo, no lo dice).
@@ -4837,7 +4843,10 @@ Implicados: BASE-F52, BASE-F57, BASE-F97, BASE-F100, HUBS-F38 (erplora.com)
   ámbito que no es de ningún negocio lo tiene todo encendido siempre, `activation.is_platform`; `base/activation.py`).
   El hub de ERPlora (`base.platform_hub`) elige sus apps como cualquier negocio, pero empieza con todas las de la tienda
   encendidas: nace sin filas (`turn_on_born_apps` no le escribe ninguna), sin filas las tiene encendidas y su primer
-  cambio parte de ahí (`services.apps._locked_states`). Una app fuera de la tienda (`listed = False`: la de referencia y
+  cambio parte de ahí (`services.apps._locked_states`). Una app que llegó a la tienda después de hacerse su base, cuyas
+  tablas esa base no tiene (ningún despliegue le añade una app que nunca encendió), está apagada allí, tenga filas o no:
+  no corren sus tareas programadas ni sus reacciones, y su propietario la enciende en Apps como en cualquier negocio,
+  primero sus tablas (`creating`; `activation.platform_states`, hub#3588). Una app fuera de la tienda (`listed = False`: la de referencia y
   Pedidos online) está apagada allí, como en cualquier negocio: no sale en Apps, así que nadie podría apagarla, y
   Pedidos online tendría encendidas Mesas, Horarios e Inventario. De las filas que escribió mientras nadie las leía, la
   migración `base/0039` borra las que parten de todo apagado (VeriFactu apagada: su primer cambio escribía eso y no
