@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The details of a WiFi printer the app could not reach by itself (PRINTING-F27): the network it gives out, that
 // network's key and its address, typed or read by the assistant from a photo of its configuration sheet (lib/sheet.ts)
-// for the person to check before «Set up». Nothing of them is kept: they live in the window that holds them.
+// for the person to check before «Set up». Nothing of them is kept: they live in the window that holds them. A brand
+// whose password the window asks apart leaves that field out, and one whose sheet the reading does not know, the photo.
 import { InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
@@ -10,12 +11,15 @@ import { computed, onMounted, shallowRef, useTemplateRef, type WritableComputedR
 
 import { readAsBase64 } from '../../../../base/frontend/lib/upload';
 import type { AssistantUsage } from '../../../../base/frontend/operations/usage';
-import { useT } from '../composables/useT';
-import type { PrinterDetails } from '../lib/setup';
+import { useT, useTe } from '../composables/useT';
+import { brandKey, type PrinterDetails } from '../lib/setup';
 import { photoOffered, type SheetRead, sheetRead } from '../lib/sheet';
 import PrinterButtonSteps from './PrinterButtonSteps.vue';
 
-defineProps<{ disabled: boolean }>();
+const props = withDefaults(defineProps<{ disabled: boolean; brand: string; withPassword?: boolean; photo?: boolean }>(), {
+  withPassword: true,
+  photo: true,
+});
 const details = defineModel<PrinterDetails>('details', { required: true });
 
 type Said = Exclude<SheetRead, { kind: 'filled' }>['kind'];
@@ -27,6 +31,7 @@ const HEADINGS: Record<Exclude<Said, 'client'>, string> = {
 };
 
 const t = useT();
+const te = useTe();
 const client = useLiveClient();
 const reading = useCommand('printing.printer.read_sheet');
 const usage = shallowRef<AssistantUsage | null | 'failed'>(null);
@@ -34,7 +39,8 @@ const said = shallowRef<Said | null>(null);
 const camera = useTemplateRef<HTMLInputElement>('camera');
 const picker = useTemplateRef<HTMLInputElement>('picker');
 
-const offered = computed(() => photoOffered(usage.value));
+const offered = computed(() => props.photo && photoOffered(usage.value));
+const hint = computed(() => t(brandKey('printing.setUp.wifi.detailsHint', props.brand, te)));
 const busy = computed(() => reading.pending.value);
 
 function detail(field: keyof PrinterDetails): WritableComputedRef<string> {
@@ -64,6 +70,7 @@ async function readPhoto(event: Event): Promise<void> {
 }
 
 onMounted(() => {
+  if (!props.photo) return;
   client.api.call('base.assistant.usage', {}).then(
     (answer) => (usage.value = answer),
     () => (usage.value = 'failed'),
@@ -85,6 +92,7 @@ onMounted(() => {
     :disabled="disabled"
   />
   <ion-input
+    v-if="withPassword"
     v-model="key"
     data-testid="printing-setup-printer-password"
     name="printer_password"
@@ -118,7 +126,7 @@ onMounted(() => {
     class="printing-details__hint"
     data-testid="printing-setup-details-hint"
   >
-    {{ t('printing.setUp.wifi.detailsHint') }}
+    {{ hint }}
   </ion-note>
   <div
     v-if="offered"
