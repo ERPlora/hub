@@ -51,7 +51,7 @@ System's
 against what the plan includes and, like Google Workspace, the yellow notice at 80 % and the red one when full.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:8572c671b188 -->
+<!-- from WORKBOOK.md sha256:6b333f2143c0 -->
 
 - You come in with your ERPlora account; the Hub has no sign-in of its own. On a shared till, after that, each
   person enters with their PIN or their badge.
@@ -60,6 +60,8 @@ against what the plan includes and, like Google Workspace, the yellow notice at 
   an app does not declare its own, nothing of it shows in the list or on the board.
 - The example app (Demo) shows in the menu, in "My apps" and with an example step, panel and counter on
   the Home only in development, in the tests and in a demo business: never in a customer's.
+- A double tap on a button or on a row's action (on a tablet a tap often repeats) does the action once and shows no
+  error notice; if the action says it went well, it says so once.
 
 ## Screens
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->

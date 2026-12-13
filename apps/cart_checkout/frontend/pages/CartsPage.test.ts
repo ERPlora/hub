@@ -228,7 +228,7 @@ describe('CartsPage', () => {
     expect(s.sent().map((c) => [c.path, c.body])).toEqual([['/api/cart_checkout/carts/mark_abandoned', { cart_id: 'a1' }]]);
     const message = 'This cart no longer takes changes: it is Expired.';
     s.answer(409, { error: { code: 'cart_checkout.cart_not_active', message } });
-    s.table().vm.$emit('action', { actionId: 'abandon', row: ACTIVE });
+    s.table().vm.$emit('action', { actionId: 'abandon', row: EXPIRED });
     await flush();
     const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'cart-checkout-carts-row-error');
     expect([banner?.props('heading'), banner?.text()]).toEqual(['Could not complete the action', expect.stringContaining(message)]);
