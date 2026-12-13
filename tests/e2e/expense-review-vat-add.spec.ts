@@ -38,8 +38,9 @@ test.afterAll(() => {
   forgetExpenses([RECEIPT, INVOICE]);
 });
 
-/** Whether the «+» lies inside its group, and the withholding fields whose box (with its raised label) it covers. */
-async function vatAddLayout(page: Page): Promise<{ inGroup: boolean; covered: string[] }> {
+/** Whether the «+» lies inside its group, right of the title in the title's row, and the withholding fields whose box
+ *  (with its raised label) it covers. */
+async function vatAddLayout(page: Page): Promise<{ inGroup: boolean; besideTitle: boolean; covered: string[] }> {
   const add = testid(page, 'expense-vat-add');
   const fields = [testid(page, 'expense-form-withholding-rate'), testid(page, 'expense-form-withholding-amount')];
   await scrolledTo(add);
@@ -48,7 +49,9 @@ async function vatAddLayout(page: Page): Promise<{ inGroup: boolean; covered: st
   return add.evaluate((button, below) => {
     const own = button.getBoundingClientRect();
     const group = button.closest('fieldset')?.getBoundingClientRect();
+    const title = button.closest('fieldset')?.querySelector('legend')?.getBoundingClientRect();
     const inGroup = !!group && own.top >= group.top && own.bottom <= group.bottom && own.left >= group.left && own.right <= group.right;
+    const besideTitle = !!title && title.top >= own.top && title.bottom <= own.bottom && title.right <= own.left + 1;
     const covered = below.flatMap((field) => {
       if (!field) return ['missing field'];
       const box = field.getBoundingClientRect();
@@ -56,7 +59,7 @@ async function vatAddLayout(page: Page): Promise<{ inGroup: boolean; covered: st
       const over = own.top < box.bottom && own.bottom > top && own.left < box.right && own.right > box.left;
       return over ? [field.getAttribute('data-testid') ?? field.tagName] : [];
     });
-    return { inGroup, covered };
+    return { inGroup, besideTitle, covered };
   }, handles);
 }
 
@@ -68,6 +71,7 @@ for (const [name, key] of [['without VAT lines', RECEIPT], ['with a VAT line', I
       await page.setViewportSize(size);
       const layout = await vatAddLayout(page);
       expect.soft(layout.inGroup, `${size.label}: the «+» inside «Tipos de IVA»`).toBe(true);
+      expect.soft(layout.besideTitle, `${size.label}: the «+» right of the title, in its row`).toBe(true);
       expect.soft(layout.covered, `${size.label}: withholding fields under the «+»`).toEqual([]);
       await capture(page, `expense-review-vat-add-${key === RECEIPT ? 'none' : 'line'}-${size.label}`);
     }
