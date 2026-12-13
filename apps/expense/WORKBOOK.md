@@ -285,8 +285,9 @@ Estado: hecho
 Actor: propietario, administrador, responsable
 Pantalla: Revisión del gasto
 Pasos:
-1. En **Gastos**, toca un gasto «Por revisar»: se abre con el documento junto al formulario. Tras subir
-   un solo documento se abre sola (EXPENSE-F01), y el formulario se rellena en cuanto termina la lectura.
+1. En **Gastos**, toca un gasto «Por revisar»: se abre con el documento junto al formulario, o encima de
+   él cuando la pantalla no deja sitio a los dos (el teléfono, o la tableta con el asistente al lado). Tras
+   subir un solo documento se abre sola (EXPENSE-F01), y el formulario se rellena en cuanto termina la lectura.
 2. Comprueba lo propuesto contra el documento y corrige lo que haga falta. En una línea de IVA, el IVA
    se calcula solo con la base y el tipo (al 0 %, 0) mientras no se escriba a mano. El tipo de IVA y el
    % de retención se escriben con coma o con punto («5,2» es el 5,2 %) y se enseñan como el resto de
