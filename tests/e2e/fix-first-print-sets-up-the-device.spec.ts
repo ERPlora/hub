@@ -11,15 +11,16 @@ import { randomUUID } from 'node:crypto';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { capture } from './captures';
 import { appPage, calls } from './fake-print-app';
 import { api } from './hub-api';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { fleetShots, forgetDevices, printerJobs } from './printing-helpers';
 import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { addToTill, cleanSales, stamp } from './sale-helpers';
+import { addToTill, checkAtEachSize, cleanSales, stamp } from './sale-helpers';
 import { dismissToasts, toastSaying } from './toast-helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -31,6 +32,12 @@ const TARGET = `network:${ADDRESS}:9100`;
 const KEY = 'FIX-FIRST-PRINT-SETS-UP-THE-DEVICE';
 /** The new device's own id: no device of the business has it. */
 const DEVICE = randomUUID();
+/** The sizes the fleet checks a screen at, named as its screenshots are. */
+const FLEET_SIZES = [
+  { label: '1440x900', width: 1440, height: 900 },
+  { label: '820x1180', width: 820, height: 1180 },
+  { label: '375x667', width: 375, height: 667 },
+] as const;
 const WAITS = `In ${PRINTER}'s queue, but no device is printing now: it comes out once the one next to that printer is on and set up in Printing › Devices.`;
 
 interface Job {
@@ -99,17 +106,14 @@ async function closeBill(page: Page): Promise<void> {
 test('PRINTING-F07, F09: from a browser the bill waits in the queue, nothing is set up, and the till says it waits', async ({ page, context }) => {
   await login(page, A, '/sale/pos');
   await checkWithCoffee(page);
-  // One press at each size, the toast in its screenshot: the bill window of the press before is closed first.
-  await fleetShots(page, `${KEY}-waits`, async (p) => {
-    if (await p.locator('ion-modal[data-testid=pos-prebill]').isVisible()) {
-      await dismissToasts(p);
-      await closeBill(p);
-    }
-    await printBill(p);
-    await expect(toastSaying(p, WAITS)).toBeVisible();
+  // One press at each size, its toast in the screenshot; on a phone the check is the drawer behind the cart button.
+  await checkAtEachSize(page, FLEET_SIZES, async (size) => {
+    await printBill(page);
+    await expect(toastSaying(page, WAITS)).toBeVisible();
+    await capture(page, `${KEY}-waits-${size}`);
+    await closeBill(page);
+    await dismissToasts(page);
   });
-  await dismissToasts(page);
-  await closeBill(page);
   await expect.poll(async () => (await jobsOf(context)).length).toBe(3);
   const jobs = await jobsOf(context);
   expect(jobs.map((job) => [job.document_type, job.status, job.attempts])).toEqual(Array(3).fill(['prebill', 'pending', 0]));
@@ -134,6 +138,7 @@ test('PRINTING-F18: the owner’s bill from the app on a new device sets it up a
   await closeBill(page);
   await dismissToasts(page);
 
+  await saveSessionForTheSweep(context);
   await page.goto('/printing/devices');
   const row = shown(page).locator('[data-testid=printing-devices-row]').filter({ hasText: /This device|Este dispositivo/ });
   await expect(row).toContainText(PRINTER);
