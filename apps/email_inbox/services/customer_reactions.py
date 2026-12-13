@@ -8,10 +8,10 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer.models import Customer
+from apps.customer.queries.reads import only_card_with_email
 from apps.customer.services.writes import lock_customers
 from apps.email_inbox import events
 from apps.email_inbox.models import Conversation
-from apps.email_inbox.queries.customers import only_card_of
 from apps.email_inbox.queries.sync import RECEIVE
 from apps.email_inbox.schemas.customer_reactions import CustomerEventIn, MergedEventIn, ReactionOut
 
@@ -35,7 +35,7 @@ def claim_for_customer(ctx: OperationContext, data: CustomerEventIn) -> dict:
     if not lock_customers([data.id]):
         return {"count": 0}
     card = Customer.objects.live().filter(pk=data.id).first()
-    if card is None or not card.email.strip() or only_card_of(card.email) != card.id:
+    if card is None or not card.email.strip() or only_card_with_email(card.email) != card.id:
         return {"count": 0}
     rows = Conversation.objects.select_for_update(of=("self",)).filter(
         Q(customer__isnull=True) | Q(customer__deleted_at__isnull=False),

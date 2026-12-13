@@ -16,10 +16,10 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer.models import Customer
+from apps.customer.queries.reads import only_card_with_email
 from apps.customer.services.writes import lock_customers
 from apps.email_inbox import classify, events, threads
 from apps.email_inbox.models import Account, Conversation, Folder, Message, OutgoingFile, SenderRule, View
-from apps.email_inbox.queries.customers import only_card_of
 from apps.email_inbox.queries.sync import READING_HOLD, RECEIVE
 from apps.email_inbox.schemas.storing import ReadEmailIn, RemoveGoneIn, RemoveGoneOut, StoreIn, StoreOut
 
@@ -105,12 +105,12 @@ def locked_cards_of(addresses) -> dict[str, object]:
     """The one live card of each address (lowercased) of ``addresses``, locked in id order before the conversations
     they join (as Customers' writes lock a card before what points at it); an address with none or several, none.
     Each card is read again once locked: the write it waited for may have changed its address or taken it out."""
-    wanted = {address.lower(): only_card_of(address) for address in addresses if address}
+    wanted = {address.lower(): only_card_with_email(address) for address in addresses if address}
     lock_customers([card_id for card_id in wanted.values() if card_id is not None])
     return {
         address: card_id
         for address, card_id in wanted.items()
-        if card_id is not None and only_card_of(address) == card_id
+        if card_id is not None and only_card_with_email(address) == card_id
     }
 
 

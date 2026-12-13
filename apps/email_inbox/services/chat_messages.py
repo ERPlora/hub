@@ -9,6 +9,7 @@ from live.errors import NotFound
 from live.operations import INTERNAL, atomic, operation
 from live.outbox import record_event
 
+from apps.customer.services.writes import lock_card_with_email
 from apps.email_inbox import composing, events
 from apps.email_inbox.models import Account, Conversation, Message, View
 from apps.email_inbox.queries import access
@@ -17,7 +18,7 @@ from apps.email_inbox.schemas.chat_messages import ReceiveIn, ReceiveOut
 from base import outbound
 
 from .deliveries import deliver
-from .sending import card_for, keep_files, preview
+from .sending import keep_files, preview
 
 
 def _out(message: Message) -> dict:
@@ -33,7 +34,7 @@ def _conversation(ctx: OperationContext, account: Account, data: ReceiveIn) -> C
             contact_name=data.from_name,
             subject=data.subject,
             channel=Conversation.Channel.CHAT,
-            customer_id=card_for(data.from_address),
+            customer_id=lock_card_with_email(data.from_address),
         )
     conversation = access.conversation(ctx, data.conversation_id, lock=True)
     if conversation.account_id != account.id:

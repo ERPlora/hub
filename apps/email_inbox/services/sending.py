@@ -13,8 +13,7 @@ from live.errors import Conflict, NotFound, OperationError
 from live.operations import atomic, get, operation
 from live.outbox import record_event
 
-from apps.customer.models import Customer
-from apps.customer.services.writes import lock_customers
+from apps.customer.services.writes import lock_card_with_email
 from apps.email_inbox import composing, events
 from apps.email_inbox.models import Account, Conversation, Message, OutgoingFile
 from apps.email_inbox.queries import access
@@ -65,21 +64,6 @@ def _out(message: Message) -> dict:
 def _tell(ctx: OperationContext, message: Message) -> None:
     payload = {"id": str(message.id), "conversation_id": str(message.conversation_id), "account_id": str(message.account_id)}
     record_event(ctx, events.MESSAGE_SENT, payload)
-
-
-def _only_card_of(address: str) -> UUID | None:
-    """The one live card with ``address``, compared without minding capitals; none when there is none or several."""
-    ids = list(Customer.objects.live().filter(email__iexact=address.strip()).values_list("id", flat=True)[:2])
-    return ids[0] if len(ids) == 1 else None
-
-
-def card_for(address: str) -> UUID | None:
-    """The one live card of ``address`` (F08), locked before the conversation that joins it, as Customers' writes lock
-    a card before what points at it; read again once locked, as the write it waited for may have changed it."""
-    card_id = _only_card_of(address)
-    if card_id is None or not lock_customers([card_id]):
-        return None
-    return card_id if _only_card_of(address) == card_id else None
 
 
 def keep_files(account: Account, message: Message, files: list[AttachmentIn], person) -> list[dict]:
@@ -147,7 +131,7 @@ def _new_conversation(account: Account, data: SendIn) -> Conversation:
     """The conversation a new email starts (F13), open and joined to the card of whom it goes to."""
     to = data.to[0]
     return Conversation.objects.create(
-        account=account, contact_address=to, subject=data.subject, customer_id=card_for(to)
+        account=account, contact_address=to, subject=data.subject, customer_id=lock_card_with_email(to)
     )
 
 

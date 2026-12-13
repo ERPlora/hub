@@ -1,5 +1,6 @@
 """How a read names a card: by its id, else by its exact name, phone or email, the live cards only (CUSTOMER-F03,
-F30); and how every list sorts: its ties go by the id in the list's own direction."""
+F30); the one live card of an email address, for the apps that join what a customer writes to her card; and how every
+list sorts: its ties go by the id in the list's own direction."""
 
 import uuid
 
@@ -7,6 +8,7 @@ import pytest
 from live.errors import Conflict, NotFound
 
 from apps.customer.models import CustomerGroup, CustomerTag, CustomField, Purchase
+from apps.customer.queries import reads
 from apps.customer.schemas.cards import CustomerListIn
 from apps.customer.schemas.custom_fields import FieldListIn
 from apps.customer.schemas.fields import CustomerRefIn
@@ -129,3 +131,32 @@ def test_an_inactive_card_is_returned():
         ).is_active
         is False
     )
+
+
+# The one live card of an email address
+
+
+def test_the_one_live_card_of_an_address_whatever_its_capitals():
+    ana = card("Ana López", email="Ana@Cliente.example")
+    assert reads.only_card_with_email(" ana@cliente.EXAMPLE ") == ana.id
+
+
+@pytest.mark.parametrize("address", ["luis@cliente.example", "", "   "])
+def test_no_card_for_an_address_nobody_has_nor_for_no_address(address):
+    card("Ana López", email="ana@cliente.example")
+    card("Nameless")
+    assert reads.only_card_with_email(address) is None
+
+
+def test_two_live_cards_with_the_same_address_are_none():
+    card("Ana López", email="ana@cliente.example")
+    card("Ana L.", email="ANA@cliente.example")
+    assert reads.only_card_with_email("ana@cliente.example") is None
+
+
+@pytest.mark.parametrize("fields", [{"deleted_at": NOW}, {"deleted_at": NOW, "erased_at": NOW}])
+def test_a_card_no_longer_live_does_not_count(fields):
+    card("Gone", email="ana@cliente.example", **fields)
+    assert reads.only_card_with_email("ana@cliente.example") is None
+    ana = card("Ana L.", email="ana@cliente.example")
+    assert reads.only_card_with_email("ana@cliente.example") == ana.id

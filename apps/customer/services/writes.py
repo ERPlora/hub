@@ -1,5 +1,6 @@
 """What every write of the customer app shares: who acts, a phone as kept, what a write changes, when a consent
-fact happened, the locks on cards, groups, tags and fields, and a name already taken among the active ones."""
+fact happened, the locks on cards, groups, tags and fields (and on the one live card of an email address, for another
+app's row that points at it), and a name already taken among the active ones."""
 
 from datetime import datetime, timedelta
 from uuid import UUID
@@ -12,7 +13,7 @@ from live.operations import atomic
 
 from apps.customer.models import Customer
 from apps.customer.phones import InvalidPhone, to_e164
-from apps.customer.queries.reads import business_country
+from apps.customer.queries.reads import business_country, only_card_with_email
 from base.queries.people import actor_name
 
 PHONE_INVALID = _(
@@ -104,6 +105,16 @@ def lock_customers(ids) -> list[UUID]:
         locked += lock_rows(Customer, wave)
         pending -= wave
     return locked
+
+
+def lock_card_with_email(address: str) -> UUID | None:
+    """The one live card of ``address`` (``only_card_with_email``), locked before the row of another app that will point
+    at it, as every write locks a card before what hangs from it; read again once locked, as the write it waited for
+    may have changed its address or taken it out."""
+    card_id = only_card_with_email(address)
+    if card_id is None or not lock_customers([card_id]):
+        return None
+    return card_id if only_card_with_email(address) == card_id else None
 
 
 def _patched(instance, data, exclude: set[str]) -> dict:
