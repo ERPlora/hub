@@ -279,23 +279,25 @@ function removeVat(index: number): void {
   min-width: 0;
 }
 .expense-form__vat {
-  position: relative;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
 }
+/* A floated legend is not drawn on the fieldset's border: it is one more cell of the grid, beside the «+». */
 .expense-form__vat legend {
+  float: inline-start;
+  padding: 0;
   color: var(--ep-text-muted);
   font-size: 0.75rem;
   font-weight: 650;
 }
+.expense-form__vat > :not(legend, ion-button) {
+  grid-column: 1 / -1;
+}
 .expense-form__vat > ion-button {
-  position: absolute;
-  inset-block-start: -16px;
-  inset-inline-end: 0;
   min-width: 44px;
   min-height: 44px;
+  margin: 0;
 }
 .expense-form__vat-row {
   display: grid;
