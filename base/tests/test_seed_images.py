@@ -30,10 +30,26 @@ WITHOUT_IMAGE = {
     ("restaurant.en", "MAI-02"): "The library has no sea bass, nor any grilled fish but sardines on a skewer.",
     ("restaurant.es", "BEB-03"): "The library's only orange juice is a shop's carton, not a glass squeezed at the bar.",
     ("restaurant.en", "DRI-03"): "The library's only orange juice is a shop's carton, not a glass squeezed at the bar.",
+    ("distribution.es", "CER-03"): "The library's alcohol-free beer is a brand's bottle, which it drops.",
+    ("distribution.en", "CER-03"): "The library's alcohol-free beer is a brand's bottle, which it drops.",
+    ("distribution.es", "REF-01"): "The library's colas are brands' bottles, which it drops.",
+    ("distribution.en", "REF-01"): "The library's colas are brands' bottles, which it drops.",
+    ("distribution.es", "REF-02"): "The library's orange soda is a brand's, which it drops.",
+    ("distribution.en", "REF-02"): "The library's orange soda is a brand's, which it drops.",
+    ("distribution.es", "DES-01"): "The library has no paper cups.",
+    ("distribution.en", "DES-01"): "The library has no paper cups.",
+    ("distribution.es", "DES-02"): "The library has no napkins: its kitchen roll is another product.",
+    ("distribution.en", "DES-02"): "The library has no napkins: its kitchen roll is another product.",
+    ("distribution.es", "FRE-01"): "The library has no raw pork loin: its pork is chops in a shop's pack or a sandwich.",
+    ("distribution.en", "FRE-01"): "The library has no raw pork loin: its pork is chops in a shop's pack or a sandwich.",
+    ("distribution.es", "FRE-02"): "The library has no hake, nor any raw fish.",
+    ("distribution.en", "FRE-02"): "The library has no hake, nor any raw fish.",
+    ("distribution.es", "FRE-03"): "The library has no raw tomatoes but a shop's pack, which it drops.",
+    ("distribution.en", "FRE-03"): "The library has no raw tomatoes but a shop's pack, which it drops.",
 }
 #: The library's folder each vertical's template shows: a dish or a drink served at the table is drawn in
 #: ``hospitality/``, never as a shop's pack of ``retail/``.
-FOLDER_OF = {"restaurant": "hospitality", "hair_salon": "beauty_hair"}
+FOLDER_OF = {"restaurant": "hospitality", "hair_salon": "beauty_hair", "distribution": "hospitality"}
 #: Pictures of a third party's product (its brand, label, pack or trade dress, such as the Coca-Cola contour bottle),
 #: which ERPlora/blueprints drops: no seed may point at one, whether the manifest at hand still lists it or not.
 THIRD_PARTY_BRANDS = frozenset(
@@ -120,7 +136,7 @@ def test_no_product_is_left_without_an_image():
     missing = {(key, row_key(dataset, row)) for key, dataset, row in rows_with_image() if not row.get("image")}
 
     assert missing == set(WITHOUT_IMAGE)
-    assert len(list(rows_with_image())) == 16 + 16 + 13 + 13
+    assert len(list(rows_with_image())) == 16 + 16 + 16 + 16 + 13 + 13
 
 
 def test_every_seed_image_reference_exists_in_the_manifest():

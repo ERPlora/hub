@@ -1,0 +1,462 @@
+# Workbook — Pedidos de venta (app)
+Prefijo: SALES_ORDER
+Alcance MVP: distribución (viene en la plantilla «Distribución»; en la tienda para cualquier negocio)
+Estado de la app: completa (2026-12-11)
+
+> Manual de usuario y especificación de la app `sales_order`. Se escribe **antes** que el código: no se
+> programa nada que no esté aquí, y cada flujo pasa a `hecho` cuando sus tests están en verde (servidor y
+> páginas).
+
+## Para qué sirve y para quién
+
+Pedidos de venta es para el negocio que vende a otros negocios con comerciales, como un distribuidor de bebidas o de
+alimentación. El comercial entra en un bar, elige al cliente y apunta lo que le pide, en cajas, desde una lista con
+cantidades. Sale un pedido, que se entrega y se factura después, o se entrega y se factura en el momento. La factura la
+emite Facturación, la de siempre, con su numeración y su envío a VeriFactu, y el stock baja en Inventario al entregar.
+
+### En detalle
+
+- **Siempre hay un cliente** y se elige primero: con él llega el precio de la tarifa de su grupo (Tarifas) y lo que
+  tiene pendiente de pago, que es la suma de sus facturas sin cobrar; si alguna está vencida, el pedido lo avisa.
+- **Lo habitual del cliente**: los productos que ya ha pedido, con la cantidad de la última vez, y «Repetir el último
+  pedido», que pone esas cantidades con los precios de hoy. Un cliente nuevo empieza por el catálogo.
+- **El producto es la caja**: la cantidad son cajas, con − y + o tecleada. El catálogo va por categorías y la lupa
+  busca en todo.
+- **Los productos que se venden al peso** (carne, pescado, fruta: los que en Inventario tienen una unidad de peso) se
+  piden igual, en cajas. Su fila enseña el peso aproximado de la caja y el precio por kilo, y su importe sale con «≈»:
+  el total del pedido es estimado hasta que se pesa. Al entregar y facturar se apuntan los kilos reales de esas líneas,
+  y la factura y el stock van por los kilos reales.
+- **Guardar pedido** lo deja pendiente de entrega. **Entregar y facturar** pregunta cómo se cobra: a crédito, con el
+  vencimiento que se elige ahí (15, 30 o 60 días), o en el momento, en efectivo o por transferencia. La factura sale
+  emitida y, a crédito, sin cobrar.
+- **La lista de pedidos** enseña cada pedido con su estado: pendiente de entrega, facturado o cancelado. Desde ella se
+  ve, se entrega y factura, se cambia, se repite o se cancela un pedido.
+
+### Quién la usa y qué hace cada uno
+
+- Todos, también el **empleado** (el comercial), ven los pedidos, toman uno nuevo, lo cambian o lo cancelan mientras
+  está pendiente, y lo entregan y facturan.
+- Lo que debe un cliente lo ve quien ve facturas en Facturación; quien no, toma el pedido igual, sin esa cifra.
+- Facturar pide además el permiso de crear facturas de Facturación, que el empleado ya tiene.
+- El **asistente** (por voz o por texto, con la sesión de quien habla) toma un pedido, dice lo que lleva, lo entrega y
+  factura o lo cancela: «apúntale a Bar La Plaza 10 cajas de cerveza rubia para el jueves», «¿qué lleva el pedido
+  142?», «entrega y factura el pedido P-2026-0142 a 30 días», «cancela el pedido P-2026-0141». Antes de guardar,
+  facturar o cancelar pide confirmar con su tarjeta. La lista de pedidos y cambiar uno se hacen en la pantalla.
+
+## Referencia adoptada
+
+El pedido de venta vive fuera del punto de venta en los programas de gestión (**Odoo, Business Central, Holded, Sage,
+Factusol**), y los fabricantes de TPV lo separan (**Square, Shopify, Toast, Clover**). Las apps de comerciales repiten
+el mismo recorrido, que es el que sigue esta app (**TeamSystem Preventa, GotelGest, Pepperi, Choco**): cliente primero,
+lo habitual o repetir el último pedido, cantidades en cajas, revisar y cerrar. El peso variable de los productos de
+alimentación es el «catch weight» de los programas de distribución: se pide por cajas con un peso nominal y se factura
+por el peso real.
+
+## Antes de empezar
+
+- La app enciende con ella **Clientes**, **Inventario**, **Tarifas** y **Facturación** (e **Impuestos**, que llega con
+  ellas).
+- Los clientes se dan de alta en **Clientes**, con su grupo si tienen tarifa; para facturarles hacen falta su NIF y su
+  dirección. Los productos, en **Inventario**, con su categoría fiscal; los que se venden al peso, con una unidad de
+  peso y, si se quiere, su peso aproximado por caja.
+- Para facturar, **Facturación** tiene que poder emitir: los datos del emisor completos y, en España, VeriFactu
+  encendida (el paso obligatorio del Inicio).
+
+## Pantallas
+
+Pedidos de venta tiene su enlace en la barra lateral y dos pestañas, **Nuevo pedido** y **Pedidos**.
+
+### Nuevo pedido
+Se elige el cliente y se toma su pedido: lo habitual o el catálogo, las cajas de cada producto y el pedido con su
+desglose, que se guarda o se entrega y factura.
+
+#### Elegir el cliente
+Arriba, el buscador «Buscar cliente o NIF…». Debajo, «Recientes»: los tres clientes con el pedido más reciente, de un
+toque. Después, «Clientes»: una tabla con Cliente (su nombre y su población), «Último pedido» y «Pendiente» (lo que
+debe; si tiene facturas vencidas, «Vencido» con su importe, en rojo). Tocar un cliente empieza su pedido.
+
+#### Tomar el pedido
+La cabecera dice el cliente, su NIF, su tarifa («Tarifa Hostelería») si tiene una y «Pendiente» con lo que debe; si
+tiene facturas vencidas, un aviso rojo dice cuántas y cuánto suman. El botón de las dos flechas («Cambiar de cliente»)
+vuelve a elegirlo y conserva lo apuntado. Debajo, «Habitual» («Repetir el último pedido», con la fecha y las líneas de
+ese pedido, y lo que el cliente ha pedido, lo más pedido primero, con «Última vez: N»), «Catálogo» (las categorías de
+Inventario) y la lupa («Buscar en todo»). Cada fila dice el producto, su precio sin IVA para ese cliente (en uno al
+peso, «≈ 5 kg/caja · 8,10 €/kg»), «Quedan N» si está en su mínimo o por debajo, «Sin stock» si no queda, y la cantidad
+con − y + (se puede teclear) con el importe de la línea. Un producto sin stock se puede pedir.
+
+#### El pedido
+En el escritorio queda a la derecha; en la tableta y el teléfono, la barra de abajo dice cuántas líneas lleva (y
+cuántas sin pesar) y cuánto suma sin IVA, y «Revisar pedido» lo abre. Cada línea lleva su cantidad, la etiqueta
+(«Descuento») que abre «Descuento (%)» y la papelera («Quitar»). Debajo, «Entrega» (el siguiente día laborable de
+entrada) y «Nota del pedido»; abajo, el desglose por tipo de IVA y el total, «Guardar pedido» y «Entregar y facturar».
+
+#### Entregar y facturar
+Primero, solo si el pedido lleva productos al peso, «Pesar»: cada uno con sus cajas, su precio por kilo y «Kilos
+reales» (acepta coma, con el teclado de números y la ayuda «Aprox. 10 kg»), «Resto del pedido», el desglose y
+«Continuar». Después, el cobro: el cliente y el total, «¿Cómo se cobra?» con «A crédito», «Efectivo» y «Transferencia»
+y, a crédito, «Vencimiento» con «15 días», «30 días» y «60 días» y «Vence el …»; «Emitir factura». Con productos al
+peso, «Volver a pesar» vuelve al paso anterior.
+
+### Pedidos
+Una tabla en los tres tamaños, con «Buscar pedido o cliente…» y el filtro «Estado» («Pendiente de entrega»,
+«Facturado», «Cancelado»). Columnas: Número, Fecha, Cliente, Comercial, Entrega, Total y Estado; las que no caben se ven
+al abrir la fila con su flecha. Un pedido pendiente con líneas sin pesar enseña su total con «≈». Por fila, el ojo
+(«Ver»), el recibo («Entregar y facturar», en uno pendiente) y el «⋮» con «Repetir», «Cambiar» y «Cancelar» (estos dos,
+solo en uno pendiente). La lista se descarga en Excel, PDF o CSV tal como está filtrada.
+
+#### Pedido
+La ventana de un pedido: su número y su estado; Cliente, Fecha, Entrega, Comercial y, si está facturado, Factura y
+Cobro («Cobrada» o «Vence el …»), y la Nota si la tiene. Las líneas (Producto, Cajas e Importe; en uno al peso, sus
+kilos y el precio por kilo) y el desglose. En uno pendiente, «Entregar y facturar».
+
+## Estados de cada pantalla
+
+| Estado | Qué ve la persona |
+|---|---|
+| Cargando | Las filas en gris mientras llegan los clientes, los productos o los pedidos. |
+| Sin cliente | La app empieza por elegirlo. |
+| Cliente nuevo | «Aún no ha pedido nada», con «Ver el catálogo». |
+| Sin resultados | «Ningún cliente coincide con «…»»; «Nada coincide con «…»» con «Borrar la búsqueda»; «Ningún pedido coincide». |
+| Vacío | «Todavía no hay pedidos» en la lista; «Sin líneas todavía» en el pedido. |
+| Sin stock | «Sin stock» en la fila; se puede pedir igual. |
+| Facturas vencidas | Un aviso rojo en la cabecera del pedido: «2 facturas vencidas · 290,63 €». |
+| Falta pesar | «Falta pesar N líneas» y cada campo sin kilos dice «Escribe los kilos»: la factura espera. |
+| Error al guardar | «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. |
+| Error al cargar | «No se pudieron cargar los clientes», «los productos» o «los pedidos», con «Reintentar». |
+| App inactiva | «Esta app no está activa en este negocio». |
+
+## Flujos
+
+| ID | Flujo | Estado |
+|---|---|---|
+| SALES_ORDER-F01 | Elegir el cliente y ver lo que debe | hecho |
+| SALES_ORDER-F02 | Tomar el pedido desde lo habitual o el catálogo | hecho |
+| SALES_ORDER-F03 | Repetir el último pedido con los precios de hoy | hecho |
+| SALES_ORDER-F04 | Revisar el pedido: descuento, entrega y nota | hecho |
+| SALES_ORDER-F05 | Guardar el pedido para entregarlo después | hecho |
+| SALES_ORDER-F06 | Entregar y facturar un pedido | hecho |
+| SALES_ORDER-F07 | Pesar los productos al peso antes de facturar | hecho |
+| SALES_ORDER-F08 | Ver los pedidos y su estado | hecho |
+| SALES_ORDER-F09 | Ver un pedido | hecho |
+| SALES_ORDER-F10 | Cambiar un pedido pendiente | hecho |
+| SALES_ORDER-F11 | Cancelar un pedido pendiente | hecho |
+| SALES_ORDER-F12 | Repetir un pedido de la lista | hecho |
+| SALES_ORDER-F13 | Unir dos fichas del mismo cliente | hecho |
+| SALES_ORDER-F14 | Borrar los datos personales de un cliente (RGPD) | hecho |
+
+### SALES_ORDER-F01 Elegir el cliente y ver lo que debe
+Estado: hecho
+Actor: empleado, responsable, administrador
+Pantalla: Nuevo pedido
+Pasos:
+1. Abre **Nuevo pedido**: sale «Recientes» y la tabla «Clientes», ordenada por nombre.
+2. Busca por nombre, NIF o empresa en «Buscar cliente o NIF…», o toca uno de los recientes.
+3. Cada cliente dice su último pedido y lo que tiene pendiente de pago; si tiene facturas vencidas, su importe sale en
+   rojo como «Vencido».
+4. Toca el cliente: empieza su pedido, con su tarifa, lo que debe y, si tiene facturas vencidas, el aviso de cuántas y
+   cuánto suman.
+Entra: las fichas de Clientes; de Facturación, la suma de las facturas emitidas sin cobrar de cada cliente y de
+las vencidas; de los propios pedidos, el último de cada cliente.
+Sale: el cliente elegido. No se guarda nada hasta guardar el pedido.
+Si falla: «No se pudieron cargar los clientes» con «Reintentar». Quien no ve facturas ve los clientes sin lo que deben.
+Implicados: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
+
+### SALES_ORDER-F02 Tomar el pedido desde lo habitual o el catálogo
+Estado: hecho
+Actor: empleado, responsable, administrador
+Pantalla: Nuevo pedido
+Pasos:
+1. Con el cliente elegido, **Habitual** enseña lo que suele pedir con la cantidad de la última vez; un cliente nuevo
+   dice «Aún no ha pedido nada» con «Ver el catálogo».
+2. En **Catálogo**, elige una categoría o «Todo»; con la lupa, busca en todo el catálogo.
+3. Pon la cantidad de cajas de cada producto con − y + o tecleándola: la línea sale en el pedido con su importe.
+4. Un producto al peso enseña el peso aproximado de la caja y el precio por kilo, y su importe sale con «≈».
+5. En la tableta y el teléfono, la barra de abajo va sumando; «Revisar pedido» abre el pedido.
+Entra: los productos activos de Inventario con su categoría fiscal, su stock, su unidad y su peso por caja; el precio
+de cada uno para ese cliente, de Tarifas (la tarifa de su grupo o, sin ella, el del catálogo), sin IVA; el tipo de IVA
+de cada producto, de Impuestos.
+Sale: las líneas en pantalla, sin guardar todavía. Un producto sin stock se puede pedir, con su aviso.
+Si falla: «No se pudieron cargar los productos» con «Reintentar». Un producto sin categoría fiscal no sale: no se
+podría facturar.
+Implicados: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18
+
+### SALES_ORDER-F03 Repetir el último pedido con los precios de hoy
+Estado: hecho
+Actor: empleado, responsable, administrador
+Pantalla: Nuevo pedido
+Pasos:
+1. En **Habitual**, pulsa «Repetir el último pedido» (dice su fecha y cuántas líneas tenía).
+2. Las cantidades de ese pedido pasan al pedido nuevo, con los precios de hoy y sin sus descuentos. Sale «Líneas del 3
+   dic, con los precios de hoy».
+3. Cambia lo que haga falta y sigue.
+Entra: el último pedido del cliente que no está cancelado.
+Sale: las líneas en pantalla.
+Si falla: un producto que ya no se vende no entra en el pedido.
+Implicados: SALES_ORDER-F02
+
+### SALES_ORDER-F04 Revisar el pedido: descuento, entrega y nota
+Estado: hecho
+Actor: empleado, responsable, administrador
+Pantalla: Nuevo pedido
+Operaciones: ninguna
+Pasos:
+1. En el pedido, cambia la cantidad de una línea o quítala con la papelera.
+2. La etiqueta abre «Descuento (%)» de esa línea: la línea baja y la etiqueta se rellena.
+3. Elige el día de «Entrega» (no antes de hoy) y escribe la «Nota del pedido» si hace falta.
+4. El desglose dice la base de cada tipo de IVA, el total sin IVA, el IVA y el total. Con productos al peso sin pesar,
+   las cifras que dependen de ellos salen con «≈» y abajo «Estimado: N líneas sin pesar».
+Entra: las líneas en pantalla.
+Sale: el pedido revisado, en pantalla.
+Si falla: un descuento fuera de 0 a 100 o con más de dos decimales sale debajo de su campo.
+Implicados: SALES_ORDER-F02
+
+### SALES_ORDER-F05 Guardar el pedido para entregarlo después
+Estado: hecho
+Actor: empleado, responsable, administrador
+Pantalla: Nuevo pedido
+Pasos:
+1. Pulsa «Guardar pedido».
+2. El pedido se guarda **pendiente de entrega**, con su número (P-2026-0142: el año y el siguiente del año), quien lo
+   tomó como comercial y el precio de hoy en cada línea. Con productos al peso, se guarda con el total estimado, sin
+   pedir nada más.
+3. Sale «Pedido P-2026-0142 guardado» y la pantalla vuelve a elegir cliente.
+Entra: el cliente, las líneas, la entrega y la nota.
+Sale: el pedido pendiente. Pedidos de venta avisa de un pedido nuevo (`sales_order.order.created`).
+Si falla: «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. Dos pedidos
+guardados a la vez nunca comparten número.
+Implicados: SALES_ORDER-F08
+
+### SALES_ORDER-F06 Entregar y facturar un pedido
+Estado: hecho
+Actor: empleado, responsable, administrador
+Pantalla: Nuevo pedido
+Pasos:
+1. En el pedido, pulsa «Entregar y facturar»; en **Pedidos**, el recibo de un pedido pendiente o «Entregar y facturar»
+   en su ventana.
+2. Si lleva productos al peso, primero se pesan.
+3. Elige cómo se cobra: «A crédito», con el vencimiento a 15, 30 (de entrada) o 60 días, que dice «Vence el …», o
+   «Efectivo» o «Transferencia», cobrada en el momento.
+4. Pulsa «Emitir factura». Sale «Factura FACT-2026-000871 emitida» y el pedido queda **facturado**.
+Entra: el pedido (el de pantalla, que se guarda a la vez, o uno pendiente de la lista) y la ficha del cliente, que
+Facturación lee para la factura.
+Sale: en un solo paso, la factura de Facturación con una línea por línea del pedido (por las cajas, o por los kilos
+reales en una al peso, al precio del pedido con su descuento), sin cobrar y con su vencimiento a crédito, o cobrada;
+el pedido facturado con su factura; y el aviso de la entrega (`sales_order.order.delivered`, con las líneas y sus
+cantidades entregadas), con el que Inventario baja el stock (INVENTORY-F39).
+Si falla: lo que Facturación rechace (un cliente sin NIF o sin dirección, el emisor sin configurar) sale en la ventana
+y no se guarda nada de la entrega: el pedido sigue como estaba. Un pedido que ya no está pendiente: «Este pedido ya no
+está pendiente de entrega».
+Implicados: INVOICE-F03, INVENTORY-F39
+
+### SALES_ORDER-F07 Pesar los productos al peso antes de facturar
+Estado: hecho
+Actor: empleado, responsable, administrador
+Pantalla: Nuevo pedido
+Pasos:
+1. «Entregar y facturar» de un pedido con productos al peso abre primero **Pesar**, con solo esas líneas.
+2. Escribe los «Kilos reales» de cada una (con coma: 10,35); el importe de la línea y el desglose se recalculan al
+   momento, y «Resto del pedido» dice las demás líneas.
+3. Pulsa «Continuar». Si falta alguno, sale «Falta pesar N líneas» y el campo vacío dice «Escribe los kilos»; la
+   factura espera hasta tenerlos todos.
+4. En el cobro, «Volver a pesar» vuelve a este paso con lo escrito.
+Entra: las líneas al peso del pedido.
+Sale: los kilos reales de cada línea, que van a la factura y al stock; el desglose y el total ya son exactos.
+Si falla: unos kilos de cero o con más de tres decimales salen debajo de su campo y no se factura.
+Implicados: SALES_ORDER-F06, INVENTORY-F26
+
+### SALES_ORDER-F08 Ver los pedidos y su estado
+Estado: hecho
+Actor: empleado, responsable, administrador
+Pantalla: Pedidos
+Pasos:
+1. Abre **Pedidos**: los pedidos, los más recientes primero, con su número, fecha, cliente, comercial, entrega, total
+   y estado.
+2. Busca por número o cliente en «Buscar pedido o cliente…» y filtra por «Estado».
+3. Ordena por una columna tocando su cabecera; los pedidos nuevos o cambiados en otra tableta salen sin recargar.
+4. Descarga la lista en Excel, PDF o CSV, tal como está.
+Entra: los pedidos del negocio.
+Sale: nada cambia.
+Si falla: «No se pudieron cargar los pedidos» con «Reintentar».
+Implicados: SALES_ORDER-F05, SALES_ORDER-F06
+
+### SALES_ORDER-F09 Ver un pedido
+Estado: hecho
+Actor: empleado, responsable, administrador
+Pantalla: Pedidos
+Pasos:
+1. En **Pedidos**, pulsa el ojo («Ver») de un pedido.
+2. La ventana dice su número, su estado, el cliente, las fechas, el comercial, la factura y su cobro si está
+   facturado, la nota, las líneas y el desglose.
+3. En uno pendiente, «Entregar y facturar» lo factura desde ahí.
+Entra: el pedido.
+Sale: nada cambia.
+Si falla: «Este pedido ya no existe» si se borró la app o el pedido no es de este negocio.
+Implicados: SALES_ORDER-F06
+
+### SALES_ORDER-F10 Cambiar un pedido pendiente
+Estado: hecho
+Actor: empleado, responsable, administrador
+Pantalla: Nuevo pedido
+Pasos:
+1. En **Pedidos**, «⋮» → «Cambiar» de un pedido pendiente: se abre la toma del pedido con «Cambiar P-2026-0142», su
+   cliente, sus líneas con sus descuentos, su entrega y su nota.
+2. Cambia lo que haga falta y pulsa «Guardar pedido»: sale «Pedido P-2026-0142 actualizado». O «Entregar y facturar»
+   lo guarda y lo factura a la vez.
+Entra: el pedido pendiente.
+Sale: el pedido con sus líneas nuevas, cada una con el precio de hoy; Pedidos de venta avisa del cambio
+(`sales_order.order.updated`).
+Si falla: un pedido que ya no está pendiente no se cambia: «Este pedido ya no está pendiente de entrega».
+Implicados: SALES_ORDER-F05
+
+### SALES_ORDER-F11 Cancelar un pedido pendiente
+Estado: hecho
+Actor: empleado, responsable, administrador
+Pantalla: Pedidos
+Pasos:
+1. En **Pedidos**, «⋮» → «Cancelar» de un pedido pendiente.
+2. Sale «¿Cancelar P-2026-0142?» con su cliente y su total: «Volver» o «Cancelar pedido».
+3. El pedido queda **cancelado** y sale «Pedido P-2026-0142 cancelado».
+Entra: el pedido pendiente.
+Sale: el pedido cancelado, que se queda en la lista; Pedidos de venta avisa (`sales_order.order.cancelled`). No mueve
+stock ni factura nada.
+Si falla: un pedido facturado no se cancela: «Este pedido ya no está pendiente de entrega»; la factura se corrige en
+Facturación.
+Implicados: SALES_ORDER-F08
+
+### SALES_ORDER-F12 Repetir un pedido de la lista
+Estado: hecho
+Actor: empleado, responsable, administrador
+Pantalla: Pedidos
+Pasos:
+1. En **Pedidos**, «⋮» → «Repetir» de cualquier pedido.
+2. Se abre **Nuevo pedido** con su cliente y sus cantidades, con los precios de hoy y sin sus descuentos: «Líneas de
+   P-2026-0137, con los precios de hoy».
+3. Sigue como en un pedido nuevo.
+Entra: el pedido que se repite.
+Sale: las líneas en pantalla de un pedido nuevo.
+Si falla: un producto que ya no se vende no entra.
+Implicados: SALES_ORDER-F02, SALES_ORDER-F03
+
+### SALES_ORDER-F13 Unir dos fichas del mismo cliente
+Estado: hecho
+Actor: sistema
+Pantalla: ninguna
+Pasos:
+1. En Clientes se unen dos fichas del mismo cliente.
+2. Los pedidos de la ficha unida pasan a la que queda, con su nombre.
+Entra: el aviso de fichas unidas de Clientes.
+Sale: los pedidos de la ficha que queda. Repetido, no cambia nada.
+Si falla: no aplica; lo hace el sistema solo, y un aviso que no se atiende se vuelve a intentar.
+Implicados: CUSTOMER-F13
+
+### SALES_ORDER-F14 Borrar los datos personales de un cliente (RGPD)
+Estado: hecho
+Actor: sistema
+Pantalla: ninguna
+Pasos:
+1. En Clientes se borran los datos personales de una ficha.
+2. Sus pedidos dejan de guardar su nombre: la lista y el pedido dicen «Cliente borrado». Las líneas, las fechas, los
+   importes y el estado se conservan; la factura conserva su copia, que es un documento fiscal.
+Entra: el aviso de datos borrados de Clientes.
+Sale: los pedidos de esa ficha sin su nombre. Repetido, no cambia nada.
+Si falla: no aplica; lo hace el sistema solo, y un aviso que no se atiende se vuelve a intentar.
+Implicados: CUSTOMER-F16
+
+## Servicios: lo que entra y lo que sale
+
+### Lo que ofrece: consultas (leen, no cambian nada)
+
+| Qué da | Quién puede | Flujos | Servicio |
+|---|---|---|---|
+| Los pedidos, con búsqueda por número o cliente, filtro de estado, orden y páginas (hasta 100) | ver | F08 | `sales_order.order.list` |
+| Un pedido con sus líneas y su desglose, por su id o su número | ver | F06, F09, F10, F12 | `sales_order.order.get` |
+| Los clientes para elegir, con su último pedido y lo que deben, y los tres recientes | ver | F01 | `sales_order.order.customers` |
+| Lo habitual de un cliente (lo que ha pedido, con la cantidad de la última vez) y su último pedido, con los precios de hoy | ver | F02, F03 | `sales_order.order.usual` |
+| El catálogo para un cliente: productos por categoría o búsqueda, con su precio sin IVA, su IVA y su stock | ver | F02 | `sales_order.order.catalog` |
+
+### Lo que ofrece: acciones (cambian datos)
+
+| Qué hace | Quién puede | Flujos | Servicio |
+|---|---|---|---|
+| Guarda un pedido nuevo, pendiente de entrega | gestionar | F05 | `sales_order.order.create` |
+| Cambia las líneas, la entrega y la nota de un pedido pendiente | gestionar | F10 | `sales_order.order.update` |
+| Cancela un pedido pendiente | gestionar | F11 | `sales_order.order.cancel` |
+| Entrega y factura un pedido (el que se guarda a la vez o uno pendiente), con los kilos reales y la forma de cobro | gestionar | F06, F07 | `sales_order.order.deliver` |
+
+### Lo que avisa
+
+| Aviso | Cuándo | Qué lleva | Servicio |
+|---|---|---|---|
+| Pedido nuevo | Guardar un pedido nuevo (también al entregar uno que no estaba guardado) | El pedido (`id`, `number`), el cliente (`customer_id`) y su total | `sales_order.order.created` |
+| Pedido cambiado | Cambiar un pedido pendiente; también pasar sus pedidos a otra ficha o borrar el nombre de su cliente | El pedido (`id`, `number`) | `sales_order.order.updated` |
+| Pedido cancelado | Cancelar | El pedido (`id`, `number`) | `sales_order.order.cancelled` |
+| Pedido entregado | Entregar y facturar | El pedido (`id`, `number`), la factura (`invoice_id`, `invoice_number`), el cliente, el total y las líneas, cada una con su producto (`product_id`) y la cantidad entregada en la unidad del producto (`quantity`: cajas, o los kilos reales de uno al peso) | `sales_order.order.delivered` |
+
+### A qué reacciona
+
+| Aviso | De | Qué hace | Flujos | Servicio |
+|---|---|---|---|---|
+| Fichas unidas (`customer.customer.merged`) | Clientes | Pasa los pedidos de la ficha unida a la que queda | F13 | `sales_order.order.reassign` |
+| Datos borrados (`customer.customer.erased`) | Clientes | Borra el nombre copiado en los pedidos de la ficha | F14 | `sales_order.order.forget_customer` |
+
+### Lo que necesita de otras apps
+
+| De | Para qué | Flujos | Servicio |
+|---|---|---|---|
+| Clientes | Los clientes para elegir y la ficha del cliente | F01, F02 | `customer.customer.list`, `customer.customer.detail` |
+| Inventario | Los productos activos, con su categoría, su stock, su unidad y su peso por caja; las categorías | F02 | `inventory.product.list`, `inventory.category.list` |
+| Tarifas | El precio de cada producto para el cliente | F02, F05 | `pricing.price.resolve` |
+| Impuestos | El tipo de IVA de cada producto y, si su precio lleva IVA, el precio sin él | F02, F05 | `tax.rate.calculate` |
+| Ventas | Si los precios del negocio llevan IVA («Los precios incluyen el IVA»); sin Ventas, sí | F02 | `sale.settings.get` |
+| Facturación | Lo que debe cada cliente y lo que tiene vencido | F01 | `invoice.invoice.owed` |
+| Facturación | Emitir la factura y, si se cobra en el momento, marcarla cobrada | F06 | `invoice.invoice.create`, `invoice.invoice.mark_paid` |
+
+### Quién puede qué
+
+| Permiso | Propietario | Administrador | Responsable | Empleado | Servicio |
+|---|---|---|---|---|---|
+| Ver los pedidos de venta | sí | sí | sí | sí | `sales_order.view` |
+| Tomar, cambiar, cancelar, entregar y facturar pedidos | sí | sí | sí | sí | `sales_order.manage` |
+
+Los clientes, los productos, los precios y las facturas se leen y se escriben con el permiso de quien pide: el empleado
+ya tiene los de ver clientes, productos y tarifas y los de ver y crear facturas.
+
+## Para quien lo mantiene
+
+- **Patrón**: el de Pedidos online. La app guarda su pedido (`SalesOrder`) y sus líneas (`SalesOrderLine`) y llama a
+  las demás por sus operaciones con `base.operations.call`, sin importar sus modelos. `requires = ["customer",
+  "inventory", "pricing", "invoice"]`; Impuestos llega con ellas y se llama por su nombre. Ventas no se requiere: si
+  está, se lee su ajuste de IVA con `answer_if_on` como la plataforma.
+- **Precio**: el de `pricing.price.resolve` con el cliente y `tax_included=false`, para una caja (o un kilo en uno al
+  peso, convertido a la unidad del producto), tomado de su `line_amount`. Si ese precio lleva el IVA (su tarifa lo dice
+  o, si sigue al negocio, el negocio vende con IVA incluido), se le quita con `tax.rate.calculate`. Las líneas van sin
+  IVA, como en todo programa de venta a negocios. Importe de una línea = la cantidad × el precio con su descuento,
+  redondeado al céntimo; el IVA, una vez por tipo sobre la base de ese tipo: lo mismo que cierra la factura.
+- **Al peso**: un producto con unidad de peso (kg, g o t) cuyo precio va por una unidad de peso. La línea guarda las
+  cajas, el peso aproximado por caja (el de Inventario, o un kilo si no dice ninguno) y, al entregar, los kilos reales.
+  Mientras falte el peso, su importe y el total son estimados (`estimated`).
+- **Numeración**: `P-<año>-<NNNN>`, con un contador por año (`OrderCounter`) que sube con `UPDATE … RETURNING` en la
+  transacción del pedido, nunca con una secuencia.
+- **Entregar y facturar** (`sales_order.order.deliver`) es una sola operación: guarda el pedido si viene de pantalla,
+  emite la factura con `invoice.invoice.create` (una línea por línea del pedido, por las cajas o los kilos, con el precio
+  ya descontado y la categoría fiscal del producto; a crédito, `due_date`), la marca cobrada con
+  `invoice.invoice.mark_paid` si se cobra en el momento (en efectivo, la factura dice «Efectivo» como forma de pago),
+  deja el pedido facturado con las cifras de la factura y graba `sales_order.order.delivered` en la misma transacción.
+  Inventario lo escucha en su `events.py` y baja el stock, sin requerir esta app.
+- **El nombre del cliente** se copia en el pedido para buscarlo y listarlo; Clientes avisa al unir y al borrar datos, y
+  la copia sigue a la ficha.
+- **Errores**: 422 `invalid_payload` por campo; 404 `not_found` («Este pedido ya no existe»); 409
+  `sales_order.order_not_pending` («Este pedido ya no está pendiente de entrega»); 409 `sales_order.unweighed` («Falta
+  pesar N líneas», con el campo de cada línea); 409 `sales_order.product_gone` (un producto que ya no se vende); lo que
+  rechace Facturación llega tal cual; 403 `permission_denied`; 404 `app_inactive`.
+- **Pruebas por flujo**: `tests/e2e/sales-order-*.spec.ts` recorre F01 a F12 en 390, 834 y 1440 (capturas
+  `SALES-ORDER-<flujo>-<ancho>`).
+
+## Lo que NO hace, a propósito
+
+- No hace albaranes ni la factura que agrupa varios albaranes: un pedido se factura entero al entregarlo.
+- No trabaja sin conexión.
+- No mezcla cajas y unidades sueltas en la misma línea: la caja es el producto.
+- No recoge la firma del cliente ni lleva rutas ni el stock de la furgoneta.
+- No guarda condiciones de pago en la ficha del cliente: el vencimiento se elige al facturar.
+- No aplica los descuentos automáticos de Tarifas: solo el precio de su tarifa y el descuento de cada línea.

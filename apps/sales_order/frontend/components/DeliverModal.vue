@@ -1,0 +1,257 @@
+<script setup lang="ts">
+// «Deliver and invoice» (SALES_ORDER-F06, F07): first «Weigh», only with lines sold by weight — the real kilos of each,
+// typed with a comma, and nothing goes on while one is missing —, then how it is paid: on credit with its due date
+// (15, 30 or 60 days) or on the spot, in cash or by transfer. The page runs the delivery with what `confirm` says.
+import {
+  ChoiceButton,
+  ChoiceGroup,
+  DecimalInput,
+  FormModal,
+  type FormModalError,
+  formatMoney,
+  formatQuantity,
+  InlineFeedback,
+} from '@erplora/ui/components';
+import { IonButton, IonIcon } from '@ionic/vue';
+import { computed, ref, watch } from 'vue';
+
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import type { DraftItem, OrderDraft } from '../composables/useOrderDraft';
+import { lineAmount } from '../lib/totals';
+import type { Payment, Terms } from '../operations';
+import OrderBreakdown from './OrderBreakdown.vue';
+
+const props = withDefaults(
+  defineProps<{
+    draft: OrderDraft;
+    customerName: string;
+    /** The order's number, once it has one. */
+    number?: string;
+    /** Today in the business (YYYY-MM-DD). */
+    today: string;
+    pending?: boolean;
+    error?: FormModalError | null;
+  }>(),
+  { number: '', pending: false, error: null },
+);
+const open = defineModel<boolean>('open', { default: false });
+const emit = defineEmits<{ confirm: [choice: { payment: Payment; days: Terms }] }>();
+
+const { t, locale } = useBaseI18n();
+const money = useBusinessMoney();
+const step = ref<'weigh' | 'charge'>('charge');
+const missing = ref(false);
+const typed = ref<Record<string, string>>({});
+const payment = ref<Payment>('credit');
+const days = ref<Terms>(30);
+
+const weighed = computed(() => props.draft.items.value.filter((item) => item.weighed));
+const rest = computed(() => props.draft.items.value.filter((item) => !item.weighed));
+const toWeigh = computed(() => props.draft.figures.value.toWeigh);
+const price = (cents: number) => formatMoney(cents, locale.value, money.value);
+const due = computed(() => {
+  const day = new Date(`${props.today}T12:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + days.value);
+  return new Intl.DateTimeFormat(locale.value, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(day);
+});
+
+watch(
+  open,
+  (isOpen) => {
+    if (!isOpen) return;
+    step.value = weighed.value.length ? 'weigh' : 'charge';
+    missing.value = false;
+    payment.value = 'credit';
+    days.value = 30;
+    typed.value = Object.fromEntries(weighed.value.map((item) => [item.productId, item.kilos ? item.kilos.replace('.', ',') : '']));
+  },
+  { immediate: true },
+);
+
+function kilos(item: DraftItem, text: string): void {
+  typed.value = { ...typed.value, [item.productId]: text };
+  props.draft.setKilos(item.productId, text);
+}
+
+function submit(): void {
+  if (step.value === 'charge') {
+    emit('confirm', { payment: payment.value, days: days.value });
+    return;
+  }
+  missing.value = toWeigh.value > 0;
+  if (!missing.value) step.value = 'charge';
+}
+
+const estimated = (item: DraftItem) => item.kilos === null;
+</script>
+
+<template>
+  <FormModal
+    v-model:open="open"
+    testid="sales-order-deliver-modal"
+    :title="step === 'weigh' ? $t('sales_order.deliver.weighTitle') : $t('sales_order.deliver.title')"
+    :submit-label="step === 'weigh' ? $t('sales_order.deliver.continue') : $t('sales_order.deliver.issue')"
+    :cancel-label="$t('sales_order.deliver.cancel')"
+    :pending="pending"
+    :error="error"
+    phone-layout="fullscreen"
+    @submit="submit"
+  >
+    <div class="deliver-modal">
+      <p class="deliver-modal__who">
+        <span>{{ customerName }}<template v-if="number"> · {{ number }}</template></span>
+        <strong v-if="step === 'charge'">{{ price(draft.figures.value.total) }}</strong>
+      </p>
+
+      <template v-if="step === 'weigh'">
+        <InlineFeedback
+          v-if="missing && toWeigh > 0"
+          data-testid="sales-order-weigh-missing"
+          tone="danger"
+          role="alert"
+        >
+          {{ $t('sales_order.deliver.missing', { count: toWeigh }, toWeigh) }}
+        </InlineFeedback>
+        <div
+          v-for="item in weighed"
+          :key="item.productId"
+          :data-testid="`sales-order-weigh-${item.productId}`"
+          class="deliver-modal__weigh"
+        >
+          <div class="deliver-modal__line">
+            <span class="deliver-modal__name">{{ item.name }}</span>
+            <span class="deliver-modal__meta">{{ $t('sales_order.deliver.boxesAt', { count: item.boxes, price: price(item.price) }, item.boxes) }}</span>
+          </div>
+          <strong class="deliver-modal__amount">{{ estimated(item) ? '≈ ' : '' }}{{ price(lineAmount(item)) }}</strong>
+          <DecimalInput
+            :model-value="typed[item.productId] ?? ''"
+            :testid="`sales-order-weigh-${item.productId}-kilos`"
+            :label="$t('sales_order.deliver.kilos')"
+            :helper-text="$t('sales_order.deliver.approx', { kilos: formatQuantity(item.boxes * Number(item.boxWeight ?? 1), locale) })"
+            :error-text="missing && estimated(item) ? $t('sales_order.deliver.kilosMissing') : undefined"
+            @update:model-value="kilos(item, $event)"
+          />
+        </div>
+        <p
+          v-if="rest.length"
+          data-testid="sales-order-weigh-rest"
+          class="deliver-modal__who"
+        >
+          <span>{{ $t('sales_order.deliver.rest', { count: rest.length }, rest.length) }}</span>
+          <strong>{{ price(rest.reduce((sum, item) => sum + lineAmount(item), 0)) }}</strong>
+        </p>
+        <OrderBreakdown :figures="draft.figures.value" />
+      </template>
+
+      <template v-else>
+        <ion-button
+          v-if="weighed.length"
+          data-testid="sales-order-back-to-weigh"
+          class="deliver-modal__back"
+          fill="clear"
+          :aria-label="t('sales_order.deliver.backToWeigh')"
+          :title="t('sales_order.deliver.backToWeigh')"
+          @click="step = 'weigh'"
+        >
+          <ion-icon
+            slot="icon-only"
+            name="arrow-back-outline"
+            aria-hidden="true"
+          />
+        </ion-button>
+        <span class="deliver-modal__label">{{ $t('sales_order.deliver.how') }}</span>
+        <ChoiceGroup :label="$t('sales_order.deliver.how')">
+          <ChoiceButton
+            v-for="option in ['credit', 'cash', 'transfer'] as const"
+            :key="option"
+            :pressed="payment === option"
+            @click="payment = option"
+          >
+            {{ $t(`sales_order.deliver.${option}`) }}
+          </ChoiceButton>
+        </ChoiceGroup>
+        <template v-if="payment === 'credit'">
+          <span class="deliver-modal__label">{{ $t('sales_order.deliver.terms') }}</span>
+          <ChoiceGroup :label="$t('sales_order.deliver.terms')">
+            <ChoiceButton
+              v-for="option in [15, 30, 60] as const"
+              :key="option"
+              :pressed="days === option"
+              @click="days = option"
+            >
+              {{ $t('sales_order.deliver.days', { count: option }, option) }}
+            </ChoiceButton>
+            <template #below>
+              <p
+                data-testid="sales-order-deliver-due"
+                class="deliver-modal__due"
+              >
+                {{ $t('sales_order.deliver.dueOn', { date: due }) }}
+              </p>
+            </template>
+          </ChoiceGroup>
+        </template>
+      </template>
+    </div>
+  </FormModal>
+</template>
+
+<style scoped>
+.deliver-modal {
+  display: grid;
+  gap: 12px;
+}
+
+.deliver-modal__who {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.deliver-modal__weigh {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--ep-border, #d9dde3);
+}
+
+.deliver-modal__weigh :deep(ion-input) {
+  grid-column: 1 / -1;
+}
+
+.deliver-modal__line {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.deliver-modal__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.deliver-modal__meta,
+.deliver-modal__label {
+  font-size: 0.8125rem;
+  color: var(--ep-text-muted, #5f6b7a);
+}
+
+.deliver-modal__amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.deliver-modal__back {
+  justify-self: start;
+  margin: 0;
+}
+
+.deliver-modal__due {
+  margin: 0;
+  font-size: 0.875rem;
+}
+</style>
