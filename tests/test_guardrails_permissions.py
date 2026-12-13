@@ -190,6 +190,11 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "its number ask before the assistant's card (emailing, marking paid, replacing, printing, rectifying); no route "
         "and no assistant tool.",
     ),
+    "online_booking.booking.find": (
+        CHECKED_INSIDE,
+        "online_booking.confirm_booking, change_booking or delete_booking, what the five writes of the inbox it checks "
+        "before the assistant's card ask for (ONLINE_BOOKING-F02 to F06); no route and no assistant tool.",
+    ),
     "payment.payment.find": (
         CHECKED_INSIDE,
         "payment.approve_payment or payment.add_payment, what approving and cancelling, and sending and completing, "
