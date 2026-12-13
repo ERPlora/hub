@@ -16,6 +16,7 @@ import {
   MoneyInput,
   moneyFieldText,
   parseMoney,
+  DecimalInput,
 } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonToggle } from '@ionic/vue';
@@ -265,20 +266,14 @@ const canDismiss = useUnsavedFormOnOpen(
           :disabled="pending"
           @update:model-value="setAllergens"
         />
-        <ion-input
-          data-testid="modifier-option-form-sort_order"
+        <DecimalInput
+          whole
+          testid="modifier-option-form-sort_order"
           name="sort_order"
-          type="number"
-          inputmode="numeric"
-          min="0"
-          :value="form.order"
+          :model-value="form.order"
           :label="$t('modifier.options.form.order')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :error-text="fieldErrors.sort_order"
-          :class="invalid(fieldErrors.sort_order)"
-          @ion-input="form = { ...form, order: text($event.detail.value) }"
+          @update:model-value="form = { ...form, order: $event }"
         />
       </div>
     </template>

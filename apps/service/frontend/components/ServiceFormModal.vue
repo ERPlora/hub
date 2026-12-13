@@ -10,7 +10,7 @@
 // for who may edit services): a library image (Hair and Beauty first) or a photo of its own, sent once the service is
 // saved (`set_image`, `upload_image`, «Uploading photo…»); if the service saved and the photo did not, the form says so
 // with «Retry» (only the photo goes again) and the service keeps the photo it had.
-import { Combo, type ComboOption, FormModal, InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, moneyFieldText, MoneyInput, parseMoney } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -278,36 +278,24 @@ function retryPhoto(): void {
           :show-error="tried"
           @update:model-value="form = { ...form, price: $event }"
         />
-        <ion-input
-          data-testid="service-form-duration"
+        <DecimalInput
+          whole
+          testid="service-form-duration"
           name="duration_minutes"
-          type="number"
-          inputmode="numeric"
-          min="1"
-          :value="form.duration"
+          :model-value="form.duration"
           :label="$t('service.services.form.duration')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :error-text="fieldErrors.duration_minutes"
-          :class="invalid(fieldErrors.duration_minutes)"
-          @ion-input="form = { ...form, duration: text($event.detail.value) }"
+          @update:model-value="form = { ...form, duration: $event }"
         />
-        <ion-input
-          data-testid="service-form-buffer"
+        <DecimalInput
+          whole
+          testid="service-form-buffer"
           name="buffer_after"
-          type="number"
-          inputmode="numeric"
-          min="0"
-          :value="form.buffer"
+          :model-value="form.buffer"
           :label="$t('service.services.form.bufferAfter')"
           :helper-text="$t('service.services.form.bufferAfterHelp')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :error-text="fieldErrors.buffer_after"
-          :class="invalid(fieldErrors.buffer_after)"
-          @ion-input="form = { ...form, buffer: text($event.detail.value) }"
+          @update:model-value="form = { ...form, buffer: $event }"
         />
         <Combo
           testid="service-form-category"

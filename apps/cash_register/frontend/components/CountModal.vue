@@ -6,7 +6,7 @@
 // is typed by hand, in the platform's money field (`MoneyInput`), read with its `parseMoney` as every amount of the Hub
 // (hub#1160). Nothing counted in the boxes is said under them, not sent. A count closes nothing: a closing one
 // tells the page (`counted`), which opens the close.
-import { FormModal, type FormModalError, InlineFeedback, MoneyInput, parseMoney } from '@erplora/ui/components';
+import { DecimalInput, FormModal, type FormModalError, InlineFeedback, MoneyInput, parseMoney } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
@@ -181,20 +181,14 @@ const canDismiss = useUnsavedFormOnOpen(
             class="cash-count__grid"
             :data-testid="`cash-register-count-${kind}`"
           >
-            <ion-input
+            <DecimalInput
               v-for="face in table[kind]"
               :key="face"
-              :data-testid="`cash-register-count-denom-${face}`"
+              whole
+              :testid="`cash-register-count-denom-${face}`"
               :label="faceLabel(face)"
-              label-placement="stacked"
-              fill="outline"
-              mode="md"
-              type="number"
-              inputmode="numeric"
-              min="0"
-              step="1"
-              :value="boxes[face] ?? ''"
-              @ion-input="boxes = { ...boxes, [face]: String($event.detail.value ?? '') }"
+              :model-value="boxes[face] ?? ''"
+              @update:model-value="boxes = { ...boxes, [face]: $event }"
             />
           </div>
         </template>

@@ -13,36 +13,6 @@ import { NO_CLOCK } from '../../vitest.load';
 const TYPE_IT_IN_A_TEXT_FIELD =
   'type the figure in DecimalInput of @erplora/ui/components (`whole` for a whole number), MoneyInput or SettingsNumberField, never in a number field';
 
-/** The forms still written with number fields, which the next change of this kind moves to `DecimalInput`. The list
- *  only shrinks: a form that no longer has one leaves it. */
-const STILL_TO_MOVE = new Set<string>([
-  'apps/appointment/frontend/components/DurationPicker.vue',
-  'apps/appointment/frontend/components/SeriesFormModal.vue',
-  'apps/cash_register/frontend/components/CountModal.vue',
-  'apps/combo/frontend/components/CourseForm.vue',
-  'apps/combo/frontend/components/MenuFormModal.vue',
-  'apps/customer/frontend/components/FieldFormModal.vue',
-  'apps/customer/frontend/components/GroupFormModal.vue',
-  'apps/email_inbox/frontend/components/ServerFields.vue',
-  'apps/modifier/frontend/components/GroupFormModal.vue',
-  'apps/modifier/frontend/components/OptionFormModal.vue',
-  'apps/pricing/frontend/components/RuleFormModal.vue',
-  'apps/printing/frontend/components/PrinterAdvanced.vue',
-  'apps/printing/frontend/components/PrinterModal.vue',
-  'apps/reservation/frontend/components/PartyField.vue',
-  'apps/reservation/frontend/components/ReservationFormModal.vue',
-  'apps/reservation/frontend/components/SlotFormModal.vue',
-  'apps/sale/frontend/components/backoffice/PositionField.vue',
-  'apps/sale/frontend/components/sales/RefundLines.vue',
-  'apps/service/frontend/components/CategoryFormModal.vue',
-  'apps/service/frontend/components/GrantAdjustModal.vue',
-  'apps/service/frontend/components/PackageFormModal.vue',
-  'apps/service/frontend/components/ServiceFormModal.vue',
-  'apps/service/frontend/components/ServiceProfessionals.vue',
-  'apps/staff/frontend/components/RoleFormModal.vue',
-  'apps/table/frontend/components/TableFormModal.vue',
-  'apps/table/frontend/components/ZoneFormModal.vue',
-]);
 
 const FIELDS = new Set(['ion-input', 'ioninput', 'input']);
 
@@ -58,8 +28,6 @@ export function numberFields(text: string, name: string): number[] {
     .filter((node) => FIELDS.has((node.tag ?? '').toLowerCase()) && literal(propOf(node, 'type')) === 'number')
     .map((node) => node.loc.start.line);
 }
-
-const fileOf = (finding: string): string => finding.slice(0, finding.lastIndexOf(':'));
 
 describe('guardrail: a figure is never typed in a number field (base-number-fields)', () => {
   it('counts every number field, whatever its keyboard or its step, and no other field', () => {
@@ -82,9 +50,6 @@ describe('guardrail: a figure is never typed in a number field (base-number-fiel
   });
 
   it('no Hub frontend, nor the shared ui, types a figure in a number field', async () => {
-    const found = Object.values(await findingsByApp(hubFrontends({ ui: true }), numberFields)).flat();
-    expect(found.filter((finding) => !STILL_TO_MOVE.has(fileOf(finding))), TYPE_IT_IN_A_TEXT_FIELD).toEqual([]);
-    const moved = [...STILL_TO_MOVE].filter((file) => !found.some((finding) => fileOf(finding) === file));
-    expect(moved, 'a form without number fields leaves STILL_TO_MOVE').toEqual([]);
+    expect(await findingsByApp(hubFrontends({ ui: true }), numberFields), TYPE_IT_IN_A_TEXT_FIELD).toEqual({});
   }, NO_CLOCK);
 });

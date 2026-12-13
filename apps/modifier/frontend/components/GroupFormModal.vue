@@ -4,7 +4,7 @@
 // an option can repeat and the Order; Edit opens «Editing group — {name}» and sends only what changed
 // with `modifier.group.update`. The rules (a maximum below the minimum, a taken name) are the server's:
 // its refusal stays in the dialog, under its field, and what was typed stays.
-import { FormModal } from '@erplora/ui/components';
+import { DecimalInput, FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -152,37 +152,23 @@ const canDismiss = useUnsavedFormOnOpen('modifier-group-form', form, open);
           @ion-input="form = { ...form, kitchenName: text($event.detail.value) }"
         />
         <div class="modifier-form__pair">
-          <ion-input
-            data-testid="modifier-group-form-min_choices"
+          <DecimalInput
+            whole
+            testid="modifier-group-form-min_choices"
             name="min_choices"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            max="50"
-            :value="form.min"
+            :model-value="form.min"
             :label="$t('modifier.groups.form.min')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.min_choices"
-            :class="invalid(fieldErrors.min_choices)"
-            @ion-input="form = { ...form, min: text($event.detail.value) }"
+            @update:model-value="form = { ...form, min: $event }"
           />
-          <ion-input
-            data-testid="modifier-group-form-max_choices"
+          <DecimalInput
+            whole
+            testid="modifier-group-form-max_choices"
             name="max_choices"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            max="50"
-            :value="form.max"
+            :model-value="form.max"
             :label="$t('modifier.groups.form.max')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.max_choices"
-            :class="invalid(fieldErrors.max_choices)"
-            @ion-input="form = { ...form, max: text($event.detail.value) }"
+            @update:model-value="form = { ...form, max: $event }"
           />
         </div>
         <ion-toggle
@@ -194,20 +180,14 @@ const canDismiss = useUnsavedFormOnOpen('modifier-group-form', form, open);
         >
           {{ $t('modifier.groups.form.repeat') }}
         </ion-toggle>
-        <ion-input
-          data-testid="modifier-group-form-sort_order"
+        <DecimalInput
+          whole
+          testid="modifier-group-form-sort_order"
           name="sort_order"
-          type="number"
-          inputmode="numeric"
-          min="0"
-          :value="form.order"
+          :model-value="form.order"
           :label="$t('modifier.groups.form.order')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :error-text="fieldErrors.sort_order"
-          :class="invalid(fieldErrors.sort_order)"
-          @ion-input="form = { ...form, order: text($event.detail.value) }"
+          @update:model-value="form = { ...form, order: $event }"
         />
       </div>
     </template>

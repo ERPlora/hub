@@ -155,8 +155,6 @@ function testSound(): void {
           :testid="`kitchen-settings-${field}`"
           :label="t(LABELS[field][0])"
           :helper-text="LABELS[field][1] ? t(LABELS[field][1] as string) : undefined"
-          :min="field === 'sound_volume' ? 0 : 1"
-          :max="field === 'sound_volume' ? 100 : 120"
         />
         <div class="kitchen-settings__row">
           <ion-select

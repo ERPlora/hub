@@ -4,9 +4,9 @@
 // expiry (only one that expires; up to 366 days), with a required Reason and the preview «After the
 // adjustment: 3 sessions left · expires {when}» (one session in the singular). Adjust sends `service.grant.adjust` with
 // the sessions signed (removing is negative) and closes; a refusal stays in the dialog.
-import { FormModal, InlineFeedback } from '@erplora/ui/components';
+import { DecimalInput, FormModal, InlineFeedback } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
-import { IonInput, IonLabel, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
+import { IonLabel, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
@@ -116,39 +116,27 @@ async function confirm(): Promise<void> {
               <ion-label>{{ t('service.adjust.removeSessions') }}</ion-label>
             </ion-segment-button>
           </ion-segment>
-          <ion-input
-            data-testid="service-grant-adjust-uses"
+          <DecimalInput
+            whole
+            testid="service-grant-adjust-uses"
             name="uses_delta"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            :max="direction === 'remove' ? remaining : 100"
-            :value="uses"
+            :model-value="uses"
             :label="direction === 'remove' ? t('service.adjust.usesRemove') : t('service.adjust.usesAdd')"
             :helper-text="usesHelp"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.uses_delta"
-            @ion-input="uses = String($event.detail.value ?? '')"
+            @update:model-value="uses = $event"
           />
         </template>
-        <ion-input
+        <DecimalInput
           v-if="expires"
-          data-testid="service-grant-adjust-days"
+          whole
+          testid="service-grant-adjust-days"
           name="days_delta"
-          type="number"
-          inputmode="numeric"
-          min="0"
-          max="366"
-          :value="days"
+          :model-value="days"
           :label="t('service.adjust.days')"
           :helper-text="t('service.adjust.daysHelp', { when: formatDate(grant?.expires_at, locale) })"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :error-text="fieldErrors.days_delta"
-          @ion-input="days = String($event.detail.value ?? '')"
+          @update:model-value="days = $event"
         />
         <ion-textarea
           data-testid="service-grant-adjust-reason"

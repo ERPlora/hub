@@ -8,7 +8,7 @@
 // like an item's): a library image or a photo of its own, sent once the menu is saved (`set_image`, `upload_image`,
 // «Uploading photo…»); if the menu saved and the photo did not, the dialog says so with «Retry» (only the photo goes
 // again) and the menu keeps the photo it had.
-import { Combo, type ComboOption, FormModal, InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, moneyFieldText, MoneyInput, parseMoney } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonCheckbox, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -286,20 +286,14 @@ const canDismiss = useUnsavedFormOnOpen(
           :error-text="taxMissing || fieldErrors.tax_category_key"
           @update:model-value="form = { ...form, tax: $event }"
         />
-        <ion-input
-          data-testid="combo-menu-form-sort_order"
+        <DecimalInput
+          whole
+          testid="combo-menu-form-sort_order"
           name="sort_order"
-          type="number"
-          inputmode="numeric"
-          min="0"
-          :value="form.order"
+          :model-value="form.order"
           :label="$t('combo.form.order')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :error-text="fieldErrors.sort_order"
-          :class="invalid(fieldErrors.sort_order)"
-          @ion-input="form = { ...form, order: text($event.detail.value) }"
+          @update:model-value="form = { ...form, order: $event }"
         />
         <ion-checkbox
           data-testid="combo-menu-form-is_active"

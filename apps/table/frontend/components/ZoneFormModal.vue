@@ -6,7 +6,7 @@
 // - `plan` (the plan's pencil): «Edit zone» with Name and Description, «Delete zone» and «Save».
 // «Delete zone» (whoever may) asks first, and with tables in the zone it is off and says why. A created or
 // saved zone comes back in `saved` (the plan chooses a new one).
-import { FormModal } from '@erplora/ui/components';
+import { DecimalInput, FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -178,20 +178,14 @@ async function save(): Promise<void> {
               {{ t(`table.color.${color}`) }}
             </ion-select-option>
           </ion-select>
-          <ion-input
-            data-testid="table-zone-form-sort_order"
+          <DecimalInput
+            whole
+            testid="table-zone-form-sort_order"
             name="sort_order"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            :value="form.order"
+            :model-value="form.order"
             :label="$t('table.zoneForm.order')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.sort_order"
-            :class="invalid(fieldErrors.sort_order)"
-            @ion-input="set('order', text($event.detail.value))"
+            @update:model-value="set('order', $event)"
           />
           <ion-toggle
             v-if="zone"

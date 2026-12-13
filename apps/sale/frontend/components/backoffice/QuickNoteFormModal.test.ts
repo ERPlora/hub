@@ -15,8 +15,7 @@ type Control = HTMLElement & {
   value?: unknown;
   fill?: string;
   type?: string;
-  min?: string;
-  step?: string;
+  inputmode?: string;
   maxlength?: number;
   labelPlacement?: string;
   errorText?: string;
@@ -45,13 +44,12 @@ describe('QuickNoteFormModal: «New quick note»', () => {
     const text = s.field('text');
     expect([text.label, text.fill, text.getAttribute('mode'), text.labelPlacement, text.maxlength, text.value]).toEqual(['Note', 'outline', 'md', 'floating', 80, '']);
     const order = s.field('order');
-    expect([order.label, order.fill, order.getAttribute('mode'), order.type, String(order.min), String(order.step), order.value]).toEqual([
+    expect([order.label, order.fill, order.getAttribute('mode'), order.type, order.inputmode, order.value]).toEqual([
       'Position',
       'outline',
       'md',
-      'number',
-      '0',
-      '1',
+      'text',
+      'numeric',
       '0',
     ]);
     expect(s.submit().textContent?.trim()).toBe('Add');

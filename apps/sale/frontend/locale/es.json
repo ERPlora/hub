@@ -532,6 +532,7 @@
       "lineAlreadyReturned": "Ya devuelta",
       "linePartlyReturned": "{returned} de {total} ya devueltas",
       "lineUnits": "Unidades que vuelven",
+      "wholeUnits": "Escribe un número entero de unidades.",
       "charged": "Cobrado",
       "refunded": "Ya devuelto",
       "remaining": "Devolvible",

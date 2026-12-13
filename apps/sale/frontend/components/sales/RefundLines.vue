@@ -6,8 +6,9 @@
 // cannot be marked. What is left of each line is the server's (`sale.refund.options`). A line a voucher
 // paid (SALE-F32) says «Already paid · <voucher>» instead of its amount and, marked, that its session goes
 // back to that voucher.
-import { IonCheckbox, IonInput } from '@ionic/vue';
-import { computed } from 'vue';
+import { DecimalInput, serverWhole } from '@erplora/ui/components';
+import { IonCheckbox } from '@ionic/vue';
+import { computed, ref } from 'vue';
 
 import { useLocale, useT } from '../../composables/useT';
 import { formatMoney, formatQuantity, type Money } from '../../lib/format';
@@ -49,10 +50,14 @@ function mark(line: LineOption, on: boolean): void {
   picked.value = next;
 }
 
-function setUnits(line: LineOption, typed: unknown): void {
+/** Lines whose units, as typed, are no whole number: their box says so, and the line keeps the units it had. */
+const notWhole = ref<Record<string, boolean>>({});
+
+function setUnits(line: LineOption, typed: string): void {
   const most = wholeLeft(line);
-  const units = Math.round(Number(typed));
-  if (!picked.value[line.line_id] || most < 1 || !Number.isFinite(units) || typed === '' || typed === null) return;
+  const units = serverWhole(typed);
+  notWhole.value = { ...notWhole.value, [line.line_id]: typeof units === 'string' };
+  if (!picked.value[line.line_id] || most < 1 || typeof units !== 'number') return;
   picked.value = { ...picked.value, [line.line_id]: Math.min(Math.max(1, units), most) * 1000 };
 }
 </script>
@@ -107,21 +112,15 @@ function setUnits(line: LineOption, typed: unknown): void {
           class="sale-refund-lines__done"
           :data-testid="`refund-line-partly-${row.line.line_id}`"
         >{{ $t('sale.refund.linePartlyReturned', { returned: row.returned, total: row.total }) }}</span>
-        <ion-input
+        <DecimalInput
           v-if="row.marked && row.whole >= 2"
+          whole
           class="sale-refund-lines__units"
-          :data-testid="`refund-line-units-${row.line.line_id}`"
+          :testid="`refund-line-units-${row.line.line_id}`"
           :label="$t('sale.refund.lineUnits')"
-          label-placement="stacked"
-          fill="outline"
-          mode="md"
-          type="number"
-          inputmode="numeric"
-          :min="1"
-          :max="row.whole"
-          :step="'1'"
-          :value="row.units"
-          @ion-input="setUnits(row.line, $event.detail.value)"
+          :model-value="row.units"
+          :error-text="notWhole[row.line.line_id] ? $t('sale.refund.wholeUnits') : undefined"
+          @update:model-value="setUnits(row.line, $event)"
         />
       </li>
     </ul>

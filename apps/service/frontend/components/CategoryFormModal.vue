@@ -4,7 +4,7 @@
 // {name}». New sends `service.category.create`; Edit only what changed with `service.category.update`
 // (no parent = `parent_id: null`, a root). The category itself is never offered as its parent; the
 // server refuses its descendants. Refusals stay in the dialog, under their field.
-import { Combo, type ComboOption, FormModal } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -130,20 +130,14 @@ async function save(): Promise<void> {
           :error-text="fieldErrors.parent_id"
           @update:model-value="form = { ...form, parent: $event }"
         />
-        <ion-input
-          data-testid="service-category-form-sort_order"
+        <DecimalInput
+          whole
+          testid="service-category-form-sort_order"
           name="sort_order"
-          type="number"
-          inputmode="numeric"
-          min="0"
-          :value="form.order"
+          :model-value="form.order"
           :label="$t('service.categories.form.order')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :error-text="fieldErrors.sort_order"
-          :class="invalid(fieldErrors.sort_order)"
-          @ion-input="form = { ...form, order: text($event.detail.value) }"
+          @update:model-value="form = { ...form, order: $event }"
         />
       </div>
     </template>

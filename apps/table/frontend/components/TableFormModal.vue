@@ -8,7 +8,7 @@
 // - New: Number (empty = the first free number of the zone), Capacity, Width and Height (empty = the
 //   standard box) and Zone (`table.table.create`; the server puts it on the first free spot of the plan).
 // A number is required when editing; refusals (a number taken, a table with an open check) stay here.
-import { ConfirmDialog, FormModal } from '@erplora/ui/components';
+import { ConfirmDialog, DecimalInput, FormModal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -39,8 +39,6 @@ const canDismiss = useUnsavedFormOnOpen('table-form', () => form.value, open);
 
 const SHAPES: readonly TableShape[] = ['square', 'round', 'rectangle'];
 const NO_ZONE = '';
-/** The sides of a box the server takes, in pixels of the plan (`MIN_BOX` and `MAX_PLAN` of the table model). */
-const SIDE = { min: 24, max: 10_000 } as const;
 const SIDES = ['width', 'height'] as const;
 
 type Size = Pick<TableMoveIn, 'width' | 'height'>;
@@ -205,20 +203,14 @@ async function remove(): Promise<void> {
             :class="invalid(fieldErrors.number)"
             @ion-input="set('number', text($event.detail.value))"
           />
-          <ion-input
-            data-testid="table-form-capacity"
+          <DecimalInput
+            whole
+            testid="table-form-capacity"
             name="capacity"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            :value="form.capacity"
+            :model-value="form.capacity"
             :label="$t('table.form.capacity')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.capacity"
-            :class="invalid(fieldErrors.capacity)"
-            @ion-input="set('capacity', text($event.detail.value))"
+            @update:model-value="set('capacity', $event)"
           />
         </div>
         <p
@@ -229,24 +221,17 @@ async function remove(): Promise<void> {
           {{ $t('table.form.numberRequired') }}
         </p>
         <div class="table-form__pair">
-          <ion-input
+          <DecimalInput
             v-for="side in SIDES"
             :key="side"
-            :data-testid="`table-form-${side}`"
+            whole
+            :testid="`table-form-${side}`"
             :name="side"
-            type="number"
-            inputmode="numeric"
-            :min="SIDE.min"
-            :max="SIDE.max"
-            :value="form[side]"
+            :model-value="form[side]"
             :label="t(`table.form.${side}`)"
             :placeholder="editing ? undefined : $t('table.form.sizePlaceholder')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors[side]"
-            :class="invalid(fieldErrors[side])"
-            @ion-input="set(side, text($event.detail.value))"
+            @update:model-value="set(side, $event)"
           />
         </div>
         <ion-input

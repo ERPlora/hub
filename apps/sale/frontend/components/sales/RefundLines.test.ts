@@ -77,16 +77,23 @@ describe('RefundLines', () => {
   it('with two or more whole units left, «Units that go back» narrows a marked line (1…left)', async () => {
     const s = await setup({ b: 2000, d: 532 });
     const units = s.find('refund-line-units-b');
-    expect([prop(units.element, 'label'), prop(units.element, 'value'), prop(units.element, 'min'), prop(units.element, 'max')]).toEqual([
+    expect([prop(units.element, 'label'), prop(units.element, 'value'), prop(units.element, 'type'), prop(units.element, 'inputmode')]).toEqual([
       'Units that go back',
       '2',
-      1,
-      2,
+      'text',
+      'numeric',
     ]);
     await ionValue(units.element, '1', 'ionInput');
     expect(s.emitted().at(-1)).toEqual({ b: 1000, d: 532 });
     await ionValue(units.element, '9', 'ionInput');
     expect(s.emitted().at(-1)).toEqual({ b: 2000, d: 532 });
+    // Units with decimals («1,5», «1.5») are neither rounded nor dropped unseen: the box says they must be whole.
+    for (const typed of ['1,5', '1.5']) {
+      await ionValue(units.element, typed, 'ionInput');
+      expect([s.emitted().at(-1), prop(units.element, 'errorText')]).toEqual([{ b: 2000, d: 532 }, 'Enter a whole number of units.']);
+    }
+    await ionValue(units.element, '1', 'ionInput');
+    expect([s.emitted().at(-1), prop(units.element, 'errorText') || undefined]).toEqual([{ b: 1000, d: 532 }, undefined]);
     // A weighed line, or one with a single unit left, goes back whole.
     expect(s.find('refund-line-units-d').exists()).toBe(false);
     expect(s.find('refund-line-units-a').exists()).toBe(false);

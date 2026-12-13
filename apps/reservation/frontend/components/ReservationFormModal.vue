@@ -9,7 +9,7 @@
 // one); once seated, completed, cancelled or not shown, only its notes change, as the server says — and a
 // cancelled one says why on top (F09, F13). A phone or an email that came without it (null: to whoever does not see the
 // customers' contact details) is neither shown nor sent, so saving keeps it; a card picked so books with the card's.
-import { Combo, type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, isoTime, TimeField } from '@erplora/ui/components';
+import { Combo, type ComboOption, ConfirmDialog, DateField, DecimalInput, FormModal, InlineFeedback, isoTime, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonLabel, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -327,21 +327,15 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
             :disabled="notesOnly"
             :error-text="fieldErrors.party_size"
           />
-          <ion-input
-            data-testid="reservation-form-duration_minutes"
+          <DecimalInput
+            whole
+            testid="reservation-form-duration_minutes"
             name="duration_minutes"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            :value="duration"
+            :model-value="duration"
             :label="$t('reservation.form.duration')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :disabled="notesOnly"
             :error-text="fieldErrors.duration_minutes"
-            :class="invalid(fieldErrors.duration_minutes)"
-            @ion-input="duration = text($event.detail.value)"
+            @update:model-value="duration = $event"
           />
         </div>
         <Combo

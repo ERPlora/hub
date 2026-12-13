@@ -8,7 +8,7 @@
 // (hub#938). «Editing package — {name}» changes
 // everything but the lines (shown, fixed) and sends only what changed; an emptied closed price,
 // validity or uses removes it (null). Refusals stay in the dialog, under their field.
-import { Combo, type ComboOption, FormModal, InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, FormModal, InlineFeedback, moneyFieldText, MoneyInput, parseMoney } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -299,37 +299,25 @@ async function save(): Promise<void> {
           :show-error="tried"
           @update:model-value="form = { ...form, fixedPrice: $event }"
         />
-        <ion-input
-          data-testid="service-package-form-validity_days"
+        <DecimalInput
+          whole
+          testid="service-package-form-validity_days"
           name="validity_days"
-          type="number"
-          inputmode="numeric"
-          min="1"
-          :value="form.validity"
+          :model-value="form.validity"
           :label="$t('service.packages.form.validity')"
           :helper-text="$t('service.packages.form.validityHelp')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :error-text="fieldErrors.validity_days"
-          :class="invalid(fieldErrors.validity_days)"
-          @ion-input="form = { ...form, validity: text($event.detail.value) }"
+          @update:model-value="form = { ...form, validity: $event }"
         />
-        <ion-input
-          data-testid="service-package-form-max_uses"
+        <DecimalInput
+          whole
+          testid="service-package-form-max_uses"
           name="max_uses"
-          type="number"
-          inputmode="numeric"
-          min="1"
-          :value="form.uses"
+          :model-value="form.uses"
           :label="$t('service.packages.form.uses')"
           :helper-text="$t('service.packages.form.usesHelp')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :error-text="fieldErrors.max_uses"
-          :class="invalid(fieldErrors.max_uses)"
-          @ion-input="form = { ...form, uses: text($event.detail.value) }"
+          @update:model-value="form = { ...form, uses: $event }"
         />
         <h3 class="service-package-form__lines-title">
           {{ $t('service.packages.form.lines') }}
@@ -374,19 +362,14 @@ async function save(): Promise<void> {
               :error-text="fieldErrors[lineField(line, 'service_id')]"
               @update:model-value="setLine(index, { service: $event })"
             />
-            <ion-input
-              :data-testid="`service-package-form-line-sessions-${index}`"
+            <DecimalInput
+              whole
+              :testid="`service-package-form-line-sessions-${index}`"
               :name="lineField(line, 'sessions')"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              :value="line.sessions"
+              :model-value="line.sessions"
               :label="$t('service.packages.form.sessions')"
-              label-placement="floating"
-              fill="outline"
-              mode="md"
               :error-text="fieldErrors[lineField(line, 'sessions')]"
-              @ion-input="setLine(index, { sessions: text($event.detail.value) })"
+              @update:model-value="setLine(index, { sessions: $event })"
             />
             <ion-button
               :data-testid="`service-package-form-remove-line-${index}`"
