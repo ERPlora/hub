@@ -21,7 +21,7 @@ import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { untilStill } from './still';
 import { seededProvider } from './provider-helpers';
-import { type SaasOwner, saasPost, signUpOnSaas } from './saas-owner';
+import { chooseOwnLanguage, type SaasOwner, saasPost, signUpOnSaas } from './saas-owner';
 import { SAAS, STACK } from './stack';
 import { openApps, openAssistant } from './topbar';
 import { type Language, loadCatalog, normalText, rawKeys, wrongLanguage } from './translations';
@@ -228,7 +228,7 @@ for (const language of LANGUAGES) {
       test.setTimeout(300_000);
       expect(origin, 'the business of the precondition').not.toBe('');
       const { context, page } = owner;
-      await context.addCookies([{ name: 'django_language', value: language, domain: new URL(origin).hostname, path: '/' }]);
+      await chooseOwnLanguage(context, origin, language);
       await page.setViewportSize({ width: size.width, height: size.height });
       const seen = watch(page);
       const check = (name: string) => screen(page, name, language, size);

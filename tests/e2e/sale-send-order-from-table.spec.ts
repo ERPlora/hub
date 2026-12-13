@@ -13,7 +13,8 @@ import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, type Product } from './inventory-helpers';
-import { checkWithDish, cleanSales, dishForTheTill, openTillCart, restoreDrawer, stamp, zoneWithTable } from './sale-helpers';
+import { checkWithDish, cleanSales, dishForTheTill, openTillCart, restoreDrawer, stamp } from './sale-helpers';
+import { zoneWithTable } from './table-zone';
 import { toastSaying } from './toast-helpers';
 
 const RUN = stamp();

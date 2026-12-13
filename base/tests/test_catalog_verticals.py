@@ -51,3 +51,8 @@ def test_the_real_verticals_derive_from_the_modules():
 def test_a_business_that_only_invoices_gets_customers_taxes_and_invoicing_without_the_till():
     assert "invoicing" in known_verticals()
     assert template_apps("invoicing") == ["customer", "invoice", "tax"]
+
+
+def test_a_distributor_gets_sales_orders_customers_inventory_price_lists_invoicing_and_taxes_without_the_till():
+    assert "distribution" in known_verticals()
+    assert template_apps("distribution") == ["customer", "inventory", "invoice", "pricing", "sales_order", "tax"]

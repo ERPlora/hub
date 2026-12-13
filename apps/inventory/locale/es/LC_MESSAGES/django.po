@@ -493,6 +493,9 @@ msgstr "Líneas de la venta"
 msgid "Returned lines"
 msgstr "Líneas devueltas"
 
+msgid "Delivered lines"
+msgstr "Líneas entregadas"
+
 #: models.py
 msgid "image"
 msgstr "imagen"
