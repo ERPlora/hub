@@ -472,7 +472,7 @@ Sale: el pago (avisa: `tip.payout.paid`). En efectivo, sale del cajón como «Pa
 (CASH_REGISTER-F18), para que la caja no salga descuadrada. Lo pagado y lo pendiente de cada persona salen en el
 Informe (TIP-F13) y en Mis propinas (TIP-F14).
 Si falla: en efectivo con la caja cerrada, «La caja está cerrada: abre una sesión de caja para pagar en
-efectivo.»; un pago que dejaría la caja en negativo sin permitirlo, el aviso de Caja; pagar
+efectivo.», que se quita en cuanto se elige «Por otra vía»; un pago que dejaría la caja en negativo sin permitirlo, el aviso de Caja; pagar
 más de lo pendiente, o sin nada pendiente, «No se puede pagar más de lo pendiente.»; un importe que no se puede leer o
 que no pasa de cero se dice debajo de su campo. Cada aviso sale dentro de la ventana, que se queda abierta. Sin nada
 pendiente, la línea no ofrece «Pagar».

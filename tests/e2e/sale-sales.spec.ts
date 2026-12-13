@@ -16,7 +16,7 @@ import { shown } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
 import { pickDay } from './date-time-fields';
-import { rowAction } from './service-helpers';
+import { capturedAtSizes, REVIEW_SIZES, rowAction } from './service-helpers';
 import { cleanInventory, createProduct, pick } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { refundAll } from './sale-approval-helpers';
@@ -169,7 +169,16 @@ test('SALE-F30: the owner voids a sale with its reason', async ({ page, context 
   const modal = page.locator('ion-modal[data-testid=sale-void]');
   await expect(modal).toBeVisible();
   await expect(modal.locator('[data-testid=sale-void-explain]')).toBeVisible();
-  await modal.locator('[data-testid=sale-void-reason] textarea').fill('e2e wrong ticket');
+  // Without a reason it says so under «Reason»; typing one takes it away without pressing «Void» again (hub#3322).
+  const reason = modal.locator('[data-testid=sale-void-reason]');
+  await modal.locator('[data-testid=sale-void-submit]').click();
+  await expect(reason).toHaveClass(/ion-invalid/);
+  await expect(reason).toContainText('A reason is required to void a sale');
+  await capturedAtSizes(page, 'sale-void-reason-missing', REVIEW_SIZES, () => expect(reason).toBeVisible());
+  await reason.locator('textarea').fill('e2e wrong ticket');
+  await expect(reason).not.toHaveClass(/ion-invalid/);
+  await expect(modal.locator('[data-testid=sale-void-error]')).toHaveCount(0);
+  await capturedAtSizes(page, 'sale-void-reason-typed', REVIEW_SIZES, () => expect(reason).toBeVisible());
   await modal.locator('[data-testid=sale-void-submit]').click();
   await expect(modal).toBeHidden();
   await expect(row(page, toVoid)).toContainText(/Voided|Anulada/);
