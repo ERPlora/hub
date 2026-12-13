@@ -7,6 +7,7 @@ import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { shown } from './page-on-view';
+import { settled } from './still';
 import { cleanTill, dishForTheTill, stamp, TILL_LANGUAGES } from './sale-helpers';
 import { tillOnChromeTablet } from './sale-tablet-helpers';
 import type { Product } from './inventory-helpers';
@@ -53,7 +54,9 @@ async function chargeDish(page: Page): Promise<Locator> {
   await expect(sheet).toBeHidden();
   const modal = page.locator('[data-testid=sale-document-modal]');
   await expect(modal.locator('[data-testid=sale-receipt]')).toBeVisible();
-  await expect(modal.locator('[data-testid=sale-document-print]')).toBeEnabled();
+  await expect(modal.locator('[data-testid=sale-document-print]')).toHaveJSProperty('disabled', false);
+  // Measured once the window has entered: while it slides in it is still below where it ends.
+  await settled(page);
   return modal;
 }
 

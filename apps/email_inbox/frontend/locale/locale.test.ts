@@ -29,6 +29,22 @@ describe('email_inbox catalogues (en source + es)', () => {
     }
   });
 
+  it('keep the WORKBOOK’s words of «Connect an account»', () => {
+    expect(ES.get('email_inbox.connect.looking')).toBe('Buscando la configuración…');
+    expect(ES.get('email_inbox.connect.appPassword')).toBe('Contraseña de aplicación');
+    expect(ES.get('email_inbox.connect.google.title')).toBe('Google pide una contraseña de aplicación');
+    expect(['verification', 'page', 'create', 'paste'].map((step) => ES.get(`email_inbox.connect.google.steps.${step}`))).toEqual([
+      'Enciende la verificación en dos pasos de tu cuenta de Google.',
+      'Abre la página de contraseñas de aplicación con la cuenta de Google de este buzón.',
+      'Crea una contraseña de aplicación.',
+      'Pégala aquí.',
+    ]);
+    expect(ES.get('email_inbox.connect.google.open')).toBe('Crear una contraseña de aplicación');
+    expect(ES.get('email_inbox.connect.advanced')).toBe('Configuración avanzada');
+    expect(ES.get('email_inbox.connect.notFound')).toBe('No hemos encontrado el servidor de este dominio: escríbelo con su puerto.');
+    expect(ES.get('email_inbox.connect.microsoft')).toBe('Las cuentas de Microsoft 365 y Outlook.com todavía no se pueden conectar.');
+  });
+
   it('keep the WORKBOOK’s words of each screen', () => {
     expect(ES.get('email_inbox.title')).toBe('Bandeja de correo');
     expect(ES.get('email_inbox.settingsTitle')).toBe('Cuentas de correo');

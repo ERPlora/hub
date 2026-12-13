@@ -26,6 +26,7 @@ from apps.printing.schemas.printers import PrinterRefIn, PrinterTestIn
 from base import operations as platform
 from base.business import business_zone, currency_decimals, currency_symbol
 from base.queries.business_logo import print_logo
+from apps.printing.services.devices import pair_asking_device
 from apps.printing.services.writes import _queued
 
 TEST_INACTIVE = _("That printer is inactive: activate it to test it.")
@@ -36,6 +37,12 @@ JOB_PRINTER_INCOMPATIBLE = _(
 )
 TEST_PAGE = _("Test page")
 NO_DRAWER = _("The system printer has no cash drawer: the drawer is connected to a receipt printer.")
+
+
+def _asked_for(ctx: OperationContext, job: PrintJob) -> None:
+    """A job just queued: the devices are woken, and the device that asked for it is set up if it is new here."""
+    _queued(ctx, job)
+    pair_asking_device(ctx, job)
 
 
 def _given_printer(ref: str, paper: str) -> Printer:
@@ -145,7 +152,7 @@ def create_job(ctx: OperationContext, data: JobCreateIn) -> dict:
         return {"job": None, "duplicate": False, "skipped": skipped, "waits_for_device": False}
     if getattr(job, "duplicate", False):
         return _answer(job, duplicate=True)
-    _queued(ctx, job)
+    _asked_for(ctx, job)
     return _answer(job, duplicate=False, skipped=skipped)
 
 
@@ -235,7 +242,7 @@ def _copies(data: JobCreateIn, settings) -> int:
         "E) and the answer lists the lines: ask which one shows «€» right and set the printer to text with that "
         "line's values (printing.printer.update); none of them, it stays graphic.",
         "risk": "normal",
-        "check": "printing.printer.check",
+        "check": "printing.printer.find",
     },
 )
 def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
@@ -275,7 +282,7 @@ def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
         printer=printer,
         reference=printer.name[:64],
     )
-    _queued(ctx, job)
+    _asked_for(ctx, job)
     return {**job_row(job), "waits_for_device": waits_for_device(job), "encoding_probe": probe}
 
 
@@ -304,7 +311,7 @@ def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
         "printer, which has no drawer. When the answer says no device that prints that printer is on, say the drawer "
         "opens once a device set up in Printing › Devices takes it, never that it opened.",
         "risk": "normal",
-        "check": "printing.printer.check",
+        "check": "printing.printer.find",
     },
 )
 def test_drawer(ctx: OperationContext, data: PrinterRefIn) -> dict:
@@ -324,5 +331,5 @@ def test_drawer(ctx: OperationContext, data: PrinterRefIn) -> dict:
         printer=printer,
         reference=printer.name[:64],
     )
-    _queued(ctx, job)
+    _asked_for(ctx, job)
     return {**job_row(job), "waits_for_device": waits_for_device(job)}

@@ -136,7 +136,7 @@ def test_it_is_no_tool_of_the_assistant_nor_opens_to_api_keys():
 
 def test_nobody_changes_or_deletes_a_method():
     ops = {name for name in registry if name.startswith("sale.payment_method.")}
-    assert ops == {"sale.payment_method.list", "sale.payment_method.create", ENSURE}
+    assert ops == {"sale.payment_method.list", "sale.payment_method.find", "sale.payment_method.create", ENSURE}
 
 
 def test_the_business_cannot_add_another_with_its_name(online):

@@ -123,6 +123,7 @@
       "showOnWebsite": "Show on website",
       "showOnWebsiteOff": "Your website’s catalog leaves it out; the till still sells it.",
       "unit": "Unit of measure",
+      "boxWeight": "Approximate weight per box (kg)",
       "categories": "Categories",
       "categoriesSearch": "Search a category to add",
       "removeCategory": "Remove {name}",

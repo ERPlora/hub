@@ -3,6 +3,7 @@
 // column of steps, the buttons to add), Try it, Permissions and History. Saving sends the whole
 // document; the server's refusals show next to their step; a draft of the assistant shows its box.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { type MaybeRefOrGetter, toValue } from 'vue';
 
 import type { CatalogOut } from '../operations/catalog';
 import type { DraftOut } from '../operations/drafts';
@@ -18,16 +19,24 @@ import StepNode from './StepNode.vue';
 import TestPanel from './TestPanel.vue';
 import TriggerCard from './TriggerCard.vue';
 
-const mocks = vi.hoisted(() => ({ confirm: vi.fn(), toastSuccess: vi.fn(async () => undefined) }));
+const mocks = vi.hoisted(() => ({ confirm: vi.fn(), toastSuccess: vi.fn(async () => undefined), useUnsavedScreen: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@erplora/ui/components')>()),
   useConfirm: () => ({ confirm: mocks.confirm }),
 }));
-vi.mock('@erplora/ui/shell', async (importOriginal) => ({ ...(await importOriginal<typeof import('@erplora/ui/shell')>()), toastSuccess: mocks.toastSuccess }));
+vi.mock('@erplora/ui/shell', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@erplora/ui/shell')>()),
+  toastSuccess: mocks.toastSuccess,
+  useUnsavedScreen: mocks.useUnsavedScreen,
+}));
 afterEach(() => {
   mocks.confirm.mockReset();
   mocks.toastSuccess.mockClear();
+  mocks.useUnsavedScreen.mockClear();
 });
+
+/** Whether the editor holds its screen as unsaved: what it handed `useUnsavedScreen`, the first to sign up. */
+const holdsScreen = (): boolean => toValue(mocks.useUnsavedScreen.mock.calls[0][0] as MaybeRefOrGetter<boolean>);
 
 const CATALOG: CatalogOut = {
   off_apps: [],
@@ -143,11 +152,11 @@ describe('FlowEditor: a new automation', () => {
 });
 
 describe('FlowEditor: a saved automation', () => {
-  it('saves what changed as an update, and says when it is no longer dirty', async () => {
+  it('saves what changed as an update, and holds its screen while it is unsaved', async () => {
     const s = await setup({ flow: FLOW, initial: fromFlow(FLOW) }, { '/api/flow/flows/update': [200, { ...FLOW, name: 'Bigger sale' }] });
-    expect(s.wrapper.emitted('dirty')).toBeUndefined();
+    expect(holdsScreen()).toBe(false);
     await ionValue(s.find('flow-editor-name').element, 'Bigger sale', 'ionInput');
-    expect(s.wrapper.emitted('dirty')?.at(-1)).toEqual([true]);
+    expect(holdsScreen()).toBe(true);
     await click(s.find('flow-editor-save').element);
     await settle();
     expect(s.sentTo('/api/flow/flows/update')[0].body).toEqual({
@@ -156,7 +165,7 @@ describe('FlowEditor: a saved automation', () => {
       trigger: { kind: 'event', event: 'sale.sale.completed' },
       steps: FLOW.steps,
     });
-    expect(s.wrapper.emitted('dirty')?.at(-1)).toEqual([false]);
+    expect(holdsScreen()).toBe(false);
   });
 
   it('shows the server’s refusal next to its step', async () => {

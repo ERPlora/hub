@@ -46,7 +46,7 @@ def test_whose_and_the_week_go_first_with_the_business_working_day():
     make_member("Bea")
     arguments = {"member": "Bea", "days": TUESDAY_TO_SATURDAY}
     assert its_line(CREATE, arguments)[:2] == [
-        ("member", "Bea"),
+        ("member", "Bea López"),
         ("days", [{"days": f"Martes{THIN}–{THIN}Sábado", "hours": "10:00–14:00, 15:00–19:00"}]),
     ]
     # In English, as every card says an hour: the language's own clock.

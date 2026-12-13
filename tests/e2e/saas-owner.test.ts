@@ -12,7 +12,7 @@ import type { BrowserContext } from '@playwright/test';
 import { describe, expect, it } from 'vitest';
 
 import { SAAS } from './stack';
-import { joinsAsEmployee, type SaasOwner, saasPost } from './saas-owner';
+import { chooseOwnLanguage, joinsAsEmployee, type SaasOwner, saasPost } from './saas-owner';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -92,7 +92,55 @@ describe('joinsAsEmployee', () => {
   });
 });
 
+/** A person signed in on the business at `origin` whose POSTs are recorded, each answered `status`. */
+function signedInOn(origin: string, status: number) {
+  const posted: { url: string; options: unknown }[] = [];
+  const context = {
+    cookies: async () => [{ name: 'csrftoken', value: 'of-the-business', domain: new URL(origin).hostname }],
+    request: {
+      post: async (url: string, options: unknown) => {
+        posted.push({ url, options });
+        return { status: () => status, text: async () => JSON.stringify({ language: 'es' }) };
+      },
+    },
+  } as unknown as BrowserContext;
+  return { context, posted };
+}
+
+describe('chooseOwnLanguage', () => {
+  const origin = 'http://bar-lola.localhost:9770';
+
+  it("saves the language as the person's own, as «My profile» does, on the business's host", async () => {
+    const { context, posted } = signedInOn(origin, 200);
+
+    await chooseOwnLanguage(context, origin, 'es');
+
+    expect(posted).toEqual([
+      {
+        url: `${origin}/api/me/preferences`,
+        options: { headers: { 'X-CSRFToken': 'of-the-business', Accept: 'application/json' }, data: { language: 'es' } },
+      },
+    ]);
+  });
+
+  it('fails when the business does not save it', async () => {
+    const { context } = signedInOn(origin, 403);
+
+    await expect(chooseOwnLanguage(context, origin, 'en')).rejects.toThrow('/me/preferences');
+  });
+});
+
 describe('the specs that sign up an owner on the SaaS', () => {
+  it("choose the person's language as «My profile» does, never with the language cookie the Hub no longer follows with a session", () => {
+    const specs = readdirSync(HERE).filter((name) => name.endsWith('.spec.ts') || name === 'saas-owner.ts');
+    const cookie = specs.filter((name) => {
+      const text = readFileSync(join(HERE, name), 'utf8');
+      return /signUpOnSaas|restaurantOnSaas|businessOnSaas/.test(text) && text.includes("'django_language'");
+    });
+
+    expect(cookie).toEqual([]);
+  });
+
   it('take it from saas-owner.ts and keep no copy of their own', () => {
     const specs = readdirSync(HERE).filter((name) => name.endsWith('.spec.ts'));
     const copies = specs.filter((name) => readFileSync(join(HERE, name), 'utf8').includes('/launch?tab=signup'));

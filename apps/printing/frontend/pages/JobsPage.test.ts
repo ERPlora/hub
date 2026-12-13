@@ -142,7 +142,7 @@ describe('JobsPage', () => {
     expect(toastSuccess).toHaveBeenCalledWith('Sent back to the queue: the next device to connect will print it.');
     const message = 'Only a queued, failed or unknown job, or a sent one with no answer, goes back to the queue; this one is sent.';
     s.answer(409, { error: { code: 'printing.job_not_retryable', message } });
-    s.table().vm.$emit('action', { actionId: 'retry', row: FAILED });
+    s.table().vm.$emit('action', { actionId: 'retry', row: QUEUED });
     await flush();
     expect(toastError).toHaveBeenCalledWith(message);
   });

@@ -16,7 +16,8 @@ business is never read from the address, so another's slug is not found.
   this process as nobody signed in, with that permission and nothing else, whoever is signed in. Its input is the JSON
   body, never the query string, which servers log (a customer's personal link travels in it); its answer, the
   operation's output or the API's single error envelope in the visitor's language. Django's CSRF check guards it: the
-  page's HTML set the cookie its script sends back.
+  page's HTML set the cookie its script sends back. A send (a chat's message, a booking) is first assessed by Google's
+  reCAPTCHA, ``base.public_recaptcha``.
 
 A third party's signed notice comes in by a door of its own, ``base.public_notices``, which opens and runs as this one.
 """
@@ -40,7 +41,7 @@ from live.operations import Operation, registry
 from ninja import NinjaAPI, Schema
 from ninja.errors import ValidationError
 
-from base import business, spa
+from base import business, public_recaptcha, spa
 from base.activation import off_apps
 from base.request_body import take_body
 
@@ -134,10 +135,13 @@ def enveloped(view: Callable[..., HttpResponse]) -> Callable[..., HttpResponse]:
 
 @require_safe
 def open_page(request: HttpRequest, slug: str, name: str, key: str = "") -> HttpResponse:
-    opened(request, slug, pages().get(name))
+    entry = opened(request, slug, pages().get(name))
     currency = business.currency_of(request.hub.country)
     money = {"currency": currency, "currency_decimals": business.currency_decimals(currency)}
-    return spa.shell(request, blocks={DOOR_BLOCK_ID: money})
+    sends = public_recaptcha.page_block(entry.permission)
+    if not sends:
+        return spa.shell(request, blocks={DOOR_BLOCK_ID: money})
+    return public_recaptcha.admit_google(spa.shell(request, blocks={DOOR_BLOCK_ID: {**money, "recaptcha": sends}}))
 
 
 @never_cache
@@ -149,7 +153,10 @@ def call(request: HttpRequest, slug: str, operation: str) -> HttpResponse:
     refused = take_body(request, page.body_bytes) if page.body_bytes else None
     if refused is not None:
         return refused
-    return run(request, op, visitor(request, page), op.input.model_validate_json(request.body or b"{}"))
+    data = op.input.model_validate_json(request.body or b"{}")
+    # Before running, never inside its retries: a token is good for one assessment.
+    public_recaptcha.verify(request, op, data)
+    return run(request, op, visitor(request, page), data)
 
 
 def opened(request: HttpRequest, slug: str, entry: Entry | None) -> Entry:

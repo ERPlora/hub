@@ -74,6 +74,8 @@ UNTITLED = _("Untitled automation")
 
 #: The marks of the ids of the records a write names (``names``): the read that names each one, and by what.
 AN_AUTOMATION = names("flow.flow.detail")
+#: An automation said by its name beside its ``id``: read as the write will find it, which the write checks first.
+AN_AUTOMATION_SAID = {"name_of": "id", **names("flow.flow.detail", by="flow")}
 A_DRAFT = names("flow.draft.get")
 A_RUN = names("flow.run.get", name=("label",))
 A_QUESTION = names("flow.question.get", name=("title",))

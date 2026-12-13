@@ -2,7 +2,7 @@
 // one opened as it is with its status and what can be done with it, one no longer written (answered or invoiced, or for
 // whoever only looks) shown as the A4 the server prints, and what the page says while it loads, when the quote is not
 // found and when it cannot be saved.
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -200,16 +200,13 @@ describe('QuoteSheetPage: a saved quote', () => {
     expect(s.text('quote-sheet-load-error')).toContain('Quote not found');
   });
 
-  it('Back asks before leaving what was written unsaved, and leaves at once with nothing to lose', async () => {
+  it('asks before leaving what was written unsaved, and leaves at once with nothing to lose', async () => {
     const s = await setup('q1');
     await s.result('invoice.quote.get', DRAFT);
-    const beforeBack = s.wrapper.findComponent(AppPage).props('beforeBack') as () => Promise<boolean>;
-    expect(await beforeBack()).toBe(true);
-    expect(mocks.confirm).not.toHaveBeenCalled();
+    const holds = () => unsavedOn(s.wrapper.findComponent(AppPage).element);
+    expect(holds()).toBe(false);
     await s.find('sheet-contact').setValue('Coral Verde');
-    mocks.confirm.mockResolvedValue(false);
-    expect(await beforeBack()).toBe(false);
-    expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ title: 'Discard the changes?' }));
+    expect(holds()).toBe(true);
   });
 
   it('says under «Attention of» and under the footnote what the server refused of them', async () => {

@@ -96,6 +96,15 @@ describe('TipFormModal', () => {
     expect(s.wrapper.emitted('update:open')).toBeUndefined();
   });
 
+  it('the server’s reason for the payment method is said under it', async () => {
+    const s = await setup();
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { method_id: 'Choose a payment method of Sales.' } } });
+    await s.type('sale', '20261125-0001');
+    await s.type('amount', '1');
+    await s.submit();
+    expect([s.field('method').errorText, s.inDoc('tip-form-method')?.classList.contains('ion-invalid')]).toEqual(['Choose a payment method of Sales.', true]);
+  });
+
   it('opened again, it starts empty: the tip just recorded is not left written to be saved twice', async () => {
     const s = await setup();
     s.answer(201, { id: 't1' });

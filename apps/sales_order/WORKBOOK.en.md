@@ -1,0 +1,455 @@
+## What it is for and who it is for
+<!-- from WORKBOOK.md sha256:96191ab74a7b -->
+
+Sales orders is for the business that sells to other businesses through sales reps, such as a drinks or food
+distributor. The rep walks into a bar, chooses the customer and puts down what they order, in boxes, from a list with
+quantities. An order comes out, which is delivered and invoiced later, or delivered and invoiced on the spot. The invoice
+is issued by Invoicing, the usual one, with its numbering and its sending to VeriFactu, and the stock goes down in
+Inventory on delivery.
+
+### In detail
+<!-- from WORKBOOK.md sha256:1c65dd008edb -->
+
+- **There is always a customer**, and they are chosen first: with them comes the price of their group's price list
+  (Price lists) and what they still owe, which is the sum of their unpaid invoices; if one is overdue, the order says so.
+- **What the customer usually orders**: the products they have ordered, with the quantity of the last time, and «Repeat
+  the last order», which puts those quantities with today's prices. A new customer starts from the catalog.
+- **The product is the box**: the quantity is boxes, with − and + or typed. The catalog goes by categories and the
+  magnifier searches everything.
+- **The products sold by weight** (meat, fish, fruit: those with a unit of weight in Inventory) are ordered the same
+  way, in boxes. Their row shows the approximate weight of the box and the price per kilo, and their amount comes with
+  «≈»: the order's total is an estimate until it is weighed. On delivering and invoicing, the real kilos of those lines
+  are put down, and the invoice and the stock go by the real kilos.
+- **Save order** leaves it pending delivery. **Deliver and invoice** asks how it is paid: on credit, with the due date
+  chosen there (15, 30 or 60 days), or on the spot, in cash or by transfer. The invoice comes out issued and, on credit,
+  unpaid.
+- **The list of orders** shows each order with its state: pending delivery, invoiced or cancelled. From it an order is
+  viewed, delivered and invoiced, changed, repeated or cancelled.
+
+### Who uses it and what each one does
+<!-- from WORKBOOK.md sha256:76978b41a8fa -->
+
+- Everyone, also the **employee** (the sales rep), sees the orders, takes a new one, changes or cancels it while it is
+  pending, and delivers and invoices it.
+- What a customer owes is seen by whoever sees invoices in Invoicing; whoever does not still takes the order, without
+  that figure.
+- Invoicing also needs the permission to create invoices of Invoicing, which the employee already has.
+- The **assistant** (by voice or by text, with the session of whoever speaks) takes an order, says what one has,
+  delivers and invoices it or cancels it: "put down 10 boxes of lager for Bar La Plaza for Thursday", "what is in order
+  142?", "deliver and invoice order P-2026-0142 at 30 days", "cancel order P-2026-0141". Before saving, invoicing or
+  cancelling it asks to confirm with its card. The list of orders and changing one are done on the screen.
+
+## Adopted reference
+<!-- from WORKBOOK.md sha256:51eb04631416 -->
+
+The sales order lives outside the point of sale in management software (**Odoo, Business Central, Holded, Sage,
+Factusol**), and POS makers keep it apart (**Square, Shopify, Toast, Clover**). Sales rep apps repeat the same path,
+which is the one this app follows (**TeamSystem Preventa, GotelGest, Pepperi, Choco**): customer first, the usual or
+repeat the last order, quantities in boxes, review and close. The variable weight of food products is the "catch weight"
+of distribution software: it is ordered by the box with a nominal weight and invoiced by the real weight.
+
+## Before you start
+<!-- from WORKBOOK.md sha256:c49bcaa50b0b -->
+
+- The app turns on **Customers**, **Inventory**, **Price lists** and **Invoicing** with it (and **Taxes**, which comes
+  with them).
+- Customers are added in **Customers**, with their group if they have a price list; to invoice them, their tax ID and
+  their address are needed. Products, in **Inventory**, with their tax category; those sold by weight, with a unit of
+  weight and, if wanted, their approximate weight per box.
+- To invoice, **Invoicing** has to be able to issue: the issuer's details complete and, in Spain, VeriFactu on (the
+  required step of the Home).
+
+## Screens
+<!-- from WORKBOOK.md sha256:3f369e748338 -->
+
+Sales orders has its link in the side bar and two tabs, **New order** and **Orders**.
+
+### New order
+<!-- from WORKBOOK.md sha256:26edad56d791 -->
+The customer is chosen and their order is taken: the usual or the catalog, the boxes of each product and the order with
+its breakdown, which is saved or delivered and invoiced.
+
+#### Choose the customer
+<!-- from WORKBOOK.md sha256:3e8c90fba644 -->
+At the top, the search "Search customer or tax ID…". Below, "Recent": the three customers with the most recent order,
+one tap away. Then, "Customers": a table with Customer (their name and their town), "Last order" and "Pending" (what
+they owe; if they have overdue invoices, "Overdue" with its amount, in red). Tapping a customer starts their order.
+
+#### Take the order
+<!-- from WORKBOOK.md sha256:ab21c2cb05c6 -->
+The header says the customer, their tax ID, their price list ("Tarifa Hostelería") if they have one and "Pending" with
+what they owe; if they have overdue invoices, a red notice says how many and how much they add up to. The two-arrows
+button ("Change customer") chooses again and keeps what was put down. Below, "Usual" ("Repeat the last order", with the
+date and the lines of that order, and what the customer has ordered, the most ordered first, with "Last time: N"),
+"Catalog" (the categories of Inventory) and the magnifier ("Search everything"). Each row says the product, its price
+without VAT for that customer (sold by weight, "≈ 5 kg/box · €8.10/kg"), "N left" if it is at its minimum or below,
+"Out of stock" if none is left, and the quantity with − and + (it can be typed) with the line's amount. A product out
+of stock can be ordered.
+
+#### The order
+<!-- from WORKBOOK.md sha256:8a8172471aad -->
+On a desktop it stays on the right; on a tablet and a phone, the bar at the bottom says how many lines it has (and how
+many still to weigh) and how much it adds up to without VAT, and "Review order" opens it. Each line has its quantity,
+the tag ("Discount") that opens "Discount (%)" and the bin ("Remove"). Below, "Delivery" (the next weekday by default)
+and "Order note"; at the bottom, the breakdown by VAT rate and the total, "Save order" and "Deliver and invoice".
+
+#### Deliver and invoice
+<!-- from WORKBOOK.md sha256:32963dbbe17b -->
+First, only if the order has products sold by weight, "Weigh": each one with its boxes, its price per kilo and "Real
+kilos" (it takes a comma, with the numbers keyboard and the help "Approx. 10 kg"), "Rest of the order", the breakdown and
+"Continue". Then, the payment: the customer and the total, "How is it paid?" with "On credit", "Cash" and "Transfer"
+and, on credit, "Due date" with "15 days", "30 days" and "60 days" and "Due on …"; "Issue invoice". With products sold
+by weight, "Back to weighing" goes back to the previous step.
+
+### Orders
+<!-- from WORKBOOK.md sha256:281ef7a68e80 -->
+One table in the three sizes, with "Search order or customer…" and the "Status" filter ("Pending delivery",
+"Invoiced", "Cancelled"). Columns: Number, Date, Customer, Sales rep, Delivery, Total and Status; those that do not fit
+are seen by opening the row with its arrow. A pending order with lines still to weigh shows its total with "≈". Per
+row, the eye ("View"), the receipt ("Deliver and invoice", on a pending one) and the "⋮" with "Repeat", "Change" and
+"Cancel" (these two, only on a pending one). The list downloads in Excel, PDF or CSV as it is filtered.
+
+#### Order
+<!-- from WORKBOOK.md sha256:c099bc7a127b -->
+The window of an order: its number and its state; Customer, Date, Delivery, Sales rep and, if it is invoiced, Invoice
+and Payment ("Paid" or "Due on …"), and the Note if it has one. The lines (Product, Boxes and Amount; sold by weight,
+their kilos and the price per kilo) and the breakdown. On a pending one, "Deliver and invoice".
+
+## States of each screen
+<!-- from WORKBOOK.md sha256:4ed1f3321359 -->
+
+| State | What the person sees |
+|---|---|
+| Loading | The rows in grey while the customers, the products or the orders arrive. |
+| No customer | The app starts by choosing one. |
+| New customer | "Nothing ordered yet", with "See the catalog". |
+| No results | "No customer matches "…""; "Nothing matches "…"" with "Clear the search"; "No order matches". |
+| Empty | "There are no orders yet" in the list; "No lines yet" in the order. |
+| Out of stock | "Out of stock" on the row; it can be ordered all the same. |
+| Overdue invoices | A red notice in the order's header: "2 overdue invoices · €290.63". |
+| Still to weigh | "N lines still to weigh" and each field without kilos says "Write the kilos": the invoice waits. |
+| Saving failed | "The order could not be saved" with the reason and "Retry"; the order stays on screen. |
+| Loading failed | "The customers", "the products" or "the orders could not be loaded", with "Retry". |
+| App inactive | "This app is not active in this business". |
+
+## Flows
+<!-- from WORKBOOK.md sha256:9e1f7be0a906 -->
+
+| ID | Flow | Status |
+|---|---|---|
+| SALES_ORDER-F01 | Choose the customer and see what they owe | done |
+| SALES_ORDER-F02 | Take the order from the usual or the catalog | done |
+| SALES_ORDER-F03 | Repeat the last order with today's prices | done |
+| SALES_ORDER-F04 | Review the order: discount, delivery and note | done |
+| SALES_ORDER-F05 | Save the order to deliver it later | done |
+| SALES_ORDER-F06 | Deliver and invoice an order | done |
+| SALES_ORDER-F07 | Weigh the products sold by weight before invoicing | done |
+| SALES_ORDER-F08 | See the orders and their state | done |
+| SALES_ORDER-F09 | See an order | done |
+| SALES_ORDER-F10 | Change a pending order | done |
+| SALES_ORDER-F11 | Cancel a pending order | done |
+| SALES_ORDER-F12 | Repeat an order from the list | done |
+| SALES_ORDER-F13 | Merge two cards of the same customer | done |
+| SALES_ORDER-F14 | Erase a customer's personal data (GDPR) | done |
+
+### SALES_ORDER-F01 Choose the customer and see what they owe
+<!-- from WORKBOOK.md sha256:a90a6e7cc44d -->
+Status: done
+Actor: employee, manager, administrator
+Screen: New order
+Steps:
+1. Open **New order**: "Recent" and the table "Customers" come out, sorted by name.
+2. Search by name, tax ID or company in "Search customer or tax ID…", or tap one of the recent ones.
+3. Each customer says their last order and what they still owe; if they have overdue invoices, its amount comes out in
+   red as "Overdue".
+4. Tap the customer: their order starts, with their price list, what they owe and, if they have overdue invoices, the
+   notice of how many and how much they add up to.
+In: the cards of Customers; from Invoicing, the sum of each customer's issued unpaid invoices and of the overdue ones;
+from the orders themselves, each customer's last one.
+Out: the customer chosen. Nothing is saved until the order is saved.
+If it fails: "The customers could not be loaded" with "Retry". Whoever does not see invoices sees the customers
+without what they owe.
+Involved: CUSTOMER-F02, CUSTOMER-F06, INVOICE-F16
+
+### SALES_ORDER-F02 Take the order from the usual or the catalog
+<!-- from WORKBOOK.md sha256:314bace0a489 -->
+Status: done
+Actor: employee, manager, administrator
+Screen: New order
+Steps:
+1. With the customer chosen, **Usual** shows what they usually order with the quantity of the last time; a new customer
+   says "Nothing ordered yet" with "See the catalog".
+2. In **Catalog**, choose a category or "All"; with the magnifier, search the whole catalog.
+3. Put the number of boxes of each product with − and + or by typing it: the line comes out in the order with its
+   amount.
+4. A product sold by weight shows the approximate weight of the box and the price per kilo, and its amount comes with
+   "≈".
+5. On a tablet and a phone, the bar at the bottom keeps adding up; "Review order" opens the order.
+In: the active products of Inventory with their tax category, their stock, their unit and their weight per box; each
+one's price for that customer, from Price lists (their group's price list or, without one, the catalog's), without VAT;
+each product's VAT rate, from Taxes.
+Out: the lines on screen, not saved yet. A product out of stock can be ordered, with its notice.
+If it fails: "The products could not be loaded" with "Retry". A product without a tax category does not come out: it
+could not be invoiced.
+Involved: INVENTORY-F26, PRICING-F07, PRICING-F13, TAX-F18
+
+### SALES_ORDER-F03 Repeat the last order with today's prices
+<!-- from WORKBOOK.md sha256:33398017fe58 -->
+Status: done
+Actor: employee, manager, administrator
+Screen: New order
+Steps:
+1. In **Usual**, press "Repeat the last order" (it says its date and how many lines it had).
+2. The quantities of that order go to the new order, with today's prices and without their discounts. "Lines of 3 Dec,
+   at today's prices" comes out.
+3. Change what is needed and go on.
+In: the customer's last order that is not cancelled.
+Out: the lines on screen.
+If it fails: a product that is no longer sold does not go into the order.
+Involved: SALES_ORDER-F02
+
+### SALES_ORDER-F04 Review the order: discount, delivery and note
+<!-- from WORKBOOK.md sha256:db8c2f307885 -->
+Status: done
+Actor: employee, manager, administrator
+Screen: New order
+Operations: none
+Steps:
+1. In the order, change the quantity of a line or remove it with the bin.
+2. The tag opens "Discount (%)" of that line: the line goes down and the tag is filled.
+3. Choose the "Delivery" day (not before today) and write the "Order note" if needed.
+4. The breakdown says the base of each VAT rate, the total without VAT, the VAT and the total. With products sold by
+   weight still to weigh, the figures that depend on them come with "≈" and at the bottom "Estimated: N lines to
+   weigh".
+In: the lines on screen.
+Out: the order reviewed, on screen.
+If it fails: a discount out of 0 to 100 or with more than two decimals comes out under its field.
+Involved: SALES_ORDER-F02
+
+### SALES_ORDER-F05 Save the order to deliver it later
+<!-- from WORKBOOK.md sha256:ae3d0c21cb83 -->
+Status: done
+Actor: employee, manager, administrator
+Screen: New order
+Steps:
+1. Press "Save order".
+2. The order is saved **pending delivery**, with its number (P-2026-0142: the year and the next of the year), whoever
+   took it as the sales rep and today's price on each line. With products sold by weight, it is saved with the
+   estimated total, without asking for anything else.
+3. "Order P-2026-0142 saved" comes out and the screen goes back to choosing the customer.
+In: the customer, the lines, the delivery and the note.
+Out: the pending order. Sales orders tells of a new order (`sales_order.order.created`).
+If it fails: "The order could not be saved" with the reason and "Retry"; the order stays on screen. Two orders saved
+at once never share a number.
+Involved: SALES_ORDER-F08
+
+### SALES_ORDER-F06 Deliver and invoice an order
+<!-- from WORKBOOK.md sha256:8d6db03f9a93 -->
+Status: done
+Actor: employee, manager, administrator
+Screen: New order
+Steps:
+1. In the order, press "Deliver and invoice"; in **Orders**, the receipt of a pending order or "Deliver and invoice" in
+   its window.
+2. If it has products sold by weight, they are weighed first.
+3. Choose how it is paid: "On credit", with the due date at 15, 30 (by default) or 60 days, which says "Due on …", or
+   "Cash" or "Transfer", paid on the spot.
+4. Press "Issue invoice". "Invoice FACT-2026-000871 issued" comes out and the order is **invoiced**.
+In: the order (the one on screen, which is saved at the same time, or a pending one from the list) and the customer's
+card, which Invoicing reads for the invoice.
+Out: in a single step, the invoice of Invoicing with one line per line of the order (by the boxes, or by the real kilos
+on a line sold by weight, at the order's price with its discount), unpaid and with its due date on credit, or paid; the
+order invoiced with its invoice; and the notice of the delivery (`sales_order.order.delivered`, with the lines and
+their quantities delivered), with which Inventory lowers the stock (INVENTORY-F39).
+If it fails: what Invoicing refuses (a customer without a tax ID or an address, the issuer not set up) comes out in the
+window and nothing of the delivery is saved: the order stays as it was. An order no longer pending: "This order is no
+longer pending delivery".
+Involved: INVOICE-F03, INVENTORY-F39
+
+### SALES_ORDER-F07 Weigh the products sold by weight before invoicing
+<!-- from WORKBOOK.md sha256:6fdec0a3658c -->
+Status: done
+Actor: employee, manager, administrator
+Screen: New order
+Steps:
+1. "Deliver and invoice" of an order with products sold by weight opens **Weigh** first, with only those lines.
+2. Write the "Real kilos" of each one (with a comma: 10,35); the line's amount and the breakdown are worked out at once,
+   and "Rest of the order" says the other lines.
+3. Press "Continue". If one is missing, "N lines still to weigh" comes out and the empty field says "Write the kilos";
+   the invoice waits until all of them are there.
+4. In the payment, "Back to weighing" goes back to this step with what was written.
+In: the order's lines sold by weight.
+Out: the real kilos of each line, which go to the invoice and the stock; the breakdown and the total are now exact.
+If it fails: kilos of zero or with more than three decimals come out under their field and nothing is invoiced.
+Involved: SALES_ORDER-F06, INVENTORY-F26
+
+### SALES_ORDER-F08 See the orders and their state
+<!-- from WORKBOOK.md sha256:66c064b3b743 -->
+Status: done
+Actor: employee, manager, administrator
+Screen: Orders
+Steps:
+1. Open **Orders**: the orders, the most recent first, with their number, date, customer, sales rep, delivery, total
+   and state.
+2. Search by number or customer in "Search order or customer…" and filter by "Status".
+3. Sort by a column by tapping its header; the orders new or changed on another tablet come out without reloading.
+4. Download the list in Excel, PDF or CSV, as it is.
+In: the business's orders.
+Out: nothing changes.
+If it fails: "The orders could not be loaded" with "Retry".
+Involved: SALES_ORDER-F05, SALES_ORDER-F06
+
+### SALES_ORDER-F09 See an order
+<!-- from WORKBOOK.md sha256:6a6efc117926 -->
+Status: done
+Actor: employee, manager, administrator
+Screen: Orders
+Steps:
+1. In **Orders**, press the eye ("View") of an order.
+2. The window says its number, its state, the customer, the dates, the sales rep, the invoice and its payment if it is
+   invoiced, the note, the lines and the breakdown.
+3. On a pending one, "Deliver and invoice" invoices it from there.
+In: the order.
+Out: nothing changes.
+If it fails: "This order no longer exists" if the order is not of this business.
+Involved: SALES_ORDER-F06
+
+### SALES_ORDER-F10 Change a pending order
+<!-- from WORKBOOK.md sha256:71db01f5ab56 -->
+Status: done
+Actor: employee, manager, administrator
+Screen: New order
+Steps:
+1. In **Orders**, "⋮" → "Change" of a pending order: the taking of the order opens with "Change P-2026-0142", its
+   customer, its lines with their discounts, its delivery and its note.
+2. Change what is needed and press "Save order": "Order P-2026-0142 updated" comes out. Or "Deliver and invoice" saves
+   it and invoices it at once.
+In: the pending order.
+Out: the order with its new lines, each one with today's price; Sales orders tells of the change
+(`sales_order.order.updated`).
+If it fails: an order no longer pending is not changed: "This order is no longer pending delivery".
+Involved: SALES_ORDER-F05
+
+### SALES_ORDER-F11 Cancel a pending order
+<!-- from WORKBOOK.md sha256:9395334f0e19 -->
+Status: done
+Actor: employee, manager, administrator
+Screen: Orders
+Steps:
+1. In **Orders**, "⋮" → "Cancel" of a pending order.
+2. "Cancel P-2026-0142?" comes out with its customer and its total: "Back" or "Cancel order".
+3. The order is **cancelled** and "Order P-2026-0142 cancelled" comes out.
+In: the pending order.
+Out: the cancelled order, which stays in the list; Sales orders tells of it (`sales_order.order.cancelled`). It moves
+no stock and invoices nothing.
+If it fails: an invoiced order is not cancelled: "This order is no longer pending delivery"; the invoice is corrected
+in Invoicing.
+Involved: SALES_ORDER-F08
+
+### SALES_ORDER-F12 Repeat an order from the list
+<!-- from WORKBOOK.md sha256:5d2c3d46de50 -->
+Status: done
+Actor: employee, manager, administrator
+Screen: Orders
+Steps:
+1. In **Orders**, "⋮" → "Repeat" of any order.
+2. **New order** opens with its customer and its quantities, with today's prices and without their discounts: "Lines
+   of P-2026-0137, at today's prices".
+3. Go on as in a new order.
+In: the order repeated.
+Out: the lines on screen of a new order.
+If it fails: a product that is no longer sold does not go in.
+Involved: SALES_ORDER-F02, SALES_ORDER-F03
+
+### SALES_ORDER-F13 Merge two cards of the same customer
+<!-- from WORKBOOK.md sha256:803a0e798f3c -->
+Status: done
+Actor: system
+Screen: none
+Steps:
+1. In Customers, two cards of the same customer are merged.
+2. The orders of the card merged go to the one that stays, with its name.
+In: the notice of merged cards from Customers.
+Out: the orders of the card that stays. Repeated, nothing changes.
+If it fails: does not apply; the system does it alone, and a notice that is not attended is tried again.
+Involved: CUSTOMER-F13
+
+### SALES_ORDER-F14 Erase a customer's personal data (GDPR)
+<!-- from WORKBOOK.md sha256:6033c005b801 -->
+Status: done
+Actor: system
+Screen: none
+Steps:
+1. In Customers, the personal data of a card is erased.
+2. Its orders stop keeping its name: the list and the order say "Deleted customer". The lines, the dates, the amounts
+   and the state are kept; the invoice keeps its copy, which is a tax document.
+In: the notice of erased data from Customers.
+Out: the orders of that card without its name. Repeated, nothing changes.
+If it fails: does not apply; the system does it alone, and a notice that is not attended is tried again.
+Involved: CUSTOMER-F16
+
+## Services: what comes in and what goes out
+<!-- from WORKBOOK.md sha256:5862baf14624 -->
+
+### What it offers: queries (they read, they change nothing)
+<!-- from WORKBOOK.md sha256:6678a6d6df9d -->
+
+| What it gives | Who can | Flows | Service |
+|---|---|---|---|
+| The orders, with a search by number or customer, a status filter, an order and pages (up to 100) | view | F08 | `sales_order.order.list` |
+| An order with its lines and its breakdown, by its id or its number | view | F06, F09, F10, F12 | `sales_order.order.get` |
+| The customers to choose from, with their last order and what they owe, and the three recent ones | view | F01 | `sales_order.order.customers` |
+| A customer's usual (what they have ordered, with the quantity of the last time) and their last order, with today's prices | view | F02, F03 | `sales_order.order.usual` |
+| The catalog for a customer: products by category or search, with their price without VAT, their VAT and their stock | view | F02 | `sales_order.order.catalog` |
+
+### What it offers: actions (they change data)
+<!-- from WORKBOOK.md sha256:bd4bdda0d75a -->
+
+| What it does | Who can | Flows | Service |
+|---|---|---|---|
+| Saves a new order, pending delivery | manage | F05 | `sales_order.order.create` |
+| Changes the lines, the delivery and the note of a pending order | manage | F10 | `sales_order.order.update` |
+| Cancels a pending order | manage | F11 | `sales_order.order.cancel` |
+| Delivers and invoices an order (the one saved at the same time or a pending one), with the real kilos and the payment | manage | F06, F07 | `sales_order.order.deliver` |
+
+### What it tells
+<!-- from WORKBOOK.md sha256:ebffa1f214f7 -->
+
+| Notice | When | What it carries | Service |
+|---|---|---|---|
+| New order | Saving a new order (also on delivering one that was not saved) | The order (`id`, `number`), the customer (`customer_id`) and its total | `sales_order.order.created` |
+| Order changed | Changing a pending order; also moving its orders to another card or erasing its customer's name | The order (`id`, `number`) | `sales_order.order.updated` |
+| Order cancelled | Cancelling | The order (`id`, `number`) | `sales_order.order.cancelled` |
+| Order delivered | Delivering and invoicing | The order (`id`, `number`), the invoice (`invoice_id`, `invoice_number`), the customer, the total and the lines, each one with its product (`product_id`) and the quantity delivered in the product's unit (`quantity`: boxes, or the real kilos of one sold by weight) | `sales_order.order.delivered` |
+
+### What it reacts to
+<!-- from WORKBOOK.md sha256:88b4a3a75405 -->
+
+| Notice | From | What it does | Flows | Service |
+|---|---|---|---|---|
+| Cards merged (`customer.customer.merged`) | Customers | Moves the orders of the card merged to the one that stays | F13 | `sales_order.order.reassign` |
+| Data erased (`customer.customer.erased`) | Customers | Erases the name copied on the card's orders | F14 | `sales_order.order.forget_customer` |
+
+### What it needs from other apps
+<!-- from WORKBOOK.md sha256:23bd4b970bba -->
+
+| From | What for | Flows | Service |
+|---|---|---|---|
+| Customers | The customers to choose from and the customer's card | F01, F02 | `customer.customer.list`, `customer.customer.detail` |
+| Inventory | The active products, with their category, their stock, their unit and their weight per box; the categories | F02 | `inventory.product.list`, `inventory.category.list` |
+| Price lists | The price of each product for the customer | F02, F05 | `pricing.price.resolve` |
+| Taxes | Each product's VAT rate and, if its price carries VAT, the price without it | F02, F05 | `tax.rate.calculate` |
+| Sales | Whether the business's prices carry VAT ("Prices include VAT"); without Sales, yes | F02 | `sale.settings.get` |
+| Invoicing | What each customer owes and what is overdue | F01 | `invoice.invoice.owed` |
+| Invoicing | Issuing the invoice and, if it is paid on the spot, marking it paid | F06 | `invoice.invoice.create`, `invoice.invoice.mark_paid` |
+
+### Who can do what
+<!-- from WORKBOOK.md sha256:85e678e394ef -->
+
+| Permission | Owner | Administrator | Manager | Employee | Service |
+|---|---|---|---|---|---|
+| See the sales orders | yes | yes | yes | yes | `sales_order.view` |
+| Take, change, cancel, deliver and invoice orders | yes | yes | yes | yes | `sales_order.manage` |
+
+The customers, the products, the prices and the invoices are read and written with the permissions of whoever asks:
+the employee already has those to see customers, products and price lists and those to see and create invoices.

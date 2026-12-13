@@ -27,6 +27,7 @@ from apps.modifier.services.writes import LINK_EXISTS, SYSTEM, _actor, _save
         "description": "Apply a modifier group (named by its id or name) to a product (by its id, SKU or name) or to "
         "a category (by its id or name), so that the till asks for it when that is sold.",
         "risk": "normal",
+        "check": ("modifier.group.find", "modifier.link.product", "modifier.link.category"),
         "asks": {
             "en": (
                 "make the till ask for doneness with the sirloin",

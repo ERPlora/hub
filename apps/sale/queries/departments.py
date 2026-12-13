@@ -13,6 +13,7 @@ from apps.sale.models.departments import Department, QuickNote
 from apps.sale.models.orders import OrderLine
 from apps.sale.queries.rows import held
 from apps.sale.schemas.lines import OpenLineFields
+from apps.sale.schemas.said import LineDepartmentIn
 from apps.sale.schemas.settings import DepartmentListIn, DepartmentPage, QuickNoteListIn, QuickNotePage
 from apps.tax.models import TaxCategory
 from apps.tax.queries.jurisdiction import business_jurisdiction, business_today
@@ -213,7 +214,18 @@ def list_quick_notes(ctx: OperationContext, params: QuickNoteListIn) -> dict:
     }
 
 
-def _department_refused(data: OpenLineFields, message: str) -> InvalidPayload:
+def line_department(data: OpenLineFields | LineDepartmentIn) -> Department | None:
+    """The department an open-price line is charged at, by its id or its name; none when the line names none (it goes
+    at a tax category). One that is not there is a 422 on the datum that named it."""
+    if data.department_id is None and data.department is None:
+        return None
+    try:
+        return find_department(data.department_id, data.department)
+    except NotFound as missing:
+        raise _department_refused(data, missing.message) from None
+
+
+def _department_refused(data: OpenLineFields | LineDepartmentIn, message: str) -> InvalidPayload:
     """The 422 of an open-price line whose department is not there, on the field that named it."""
     field = "department_id" if data.department_id is not None else "department"
     return InvalidPayload(message, code="invalid_field", fields={field: message})

@@ -3,8 +3,8 @@
 // in the same window as ERPlora's support chat with the business's words. A key that opens nothing sends the customer
 // back to the first step, which says so.
 import { SupportChat, type SupportChatDraft } from '@erplora/ui/components';
-import { type ApiClient, ApiError, type FieldErrors } from '@erplora/ui/sdk';
-import { shallowRef, watch } from 'vue';
+import { type ApiClient, ApiError, type FieldErrors, useRecaptcha } from '@erplora/ui/sdk';
+import { computed, shallowRef, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useAttachments } from '../composables/useAttachments';
@@ -18,6 +18,8 @@ const props = defineProps<{
   /** The business's name, or the words for it when it has none. */
   businessName: string;
   privacyPolicyUrl: string;
+  /** reCAPTCHA's site key: Google's script loads with the conversation, whose messages it checks; empty while off. */
+  recaptchaSiteKey: string;
 }>();
 
 const { t } = useBaseI18n();
@@ -36,6 +38,8 @@ const { shown, attachmentUrl, open } = useAttachments(
 
 /** What the server refused of the first message's name or email: the first step comes back to say it. */
 const refused = shallowRef<FieldErrors | null>(null);
+const starting = computed(() => !key.value && (!contact.value || Boolean(refused.value)));
+useRecaptcha(() => (starting.value ? '' : props.recaptchaSiteKey));
 
 watch(key, (now) => {
   if (!now) contact.value = null;
@@ -58,7 +62,7 @@ function started(details: Contact): void {
 
 <template>
   <ChatStart
-    v-if="!key && (!contact || refused)"
+    v-if="starting"
     :business-name="businessName"
     :privacy-policy-url="privacyPolicyUrl"
     :lost="lost"
@@ -68,7 +72,7 @@ function started(details: Contact): void {
   />
   <SupportChat
     v-else
-    class="chat-conversation"
+    :class="['chat-conversation', { 'chat-conversation--protected': recaptchaSiteKey }]"
     :messages="shown"
     :loading="loading"
     :failed="failed"
@@ -91,5 +95,13 @@ function started(details: Contact): void {
 .chat-conversation {
   box-sizing: border-box;
   padding: 0 12px max(12px, env(safe-area-inset-bottom));
+}
+
+/* Up to this width the conversation's column reaches the bottom right corner, and Google's badge there would cover
+   the send button. */
+@media (max-width: 875px) {
+  .chat-conversation--protected {
+    padding-bottom: max(var(--ep-recaptcha-badge-room), env(safe-area-inset-bottom));
+  }
 }
 </style>

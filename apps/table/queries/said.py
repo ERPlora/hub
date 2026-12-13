@@ -5,10 +5,9 @@ the same read before its card: words several records fit, or none, draw no card 
 and no route: each read takes its data by the names its writes give them."""
 
 from live.context import OperationContext
-from live.operations import INTERNAL, get, operation
-from live.permissions import refusal
+from live.operations import INTERNAL, operation
 
-from apps.customer.queries.reads import find_customer
+from apps.customer.queries.said import said_customer
 from apps.table.models import Table, Zone
 from apps.table.schemas.said import (
     CustomerSaidIn,
@@ -27,7 +26,8 @@ from .sessions import check_label
 NOTHING_SAID = {"id": None, "name": ""}
 
 
-def _table(table: Table) -> dict:
+def found_table(table: Table) -> dict:
+    """A table found by the words said: its id, its name with its zone («4 (Terrace)») and its zone's name."""
     return {"id": table.pk, "label": table_label(table), "zone_name": table.zone.name if table.zone_id else None}
 
 
@@ -45,7 +45,7 @@ def _zone(zone: Zone | None) -> dict:
 )
 def find_said_table(ctx: OperationContext, data: TableSaidIn) -> dict:
     """The table a party is seated at, a parked check sits at again or a hold holds."""
-    return _table(find_table(data.table_id, data.table, data.zone))
+    return found_table(find_table(data.table_id, data.table, data.zone))
 
 
 @operation(
@@ -58,7 +58,7 @@ def find_said_table(ctx: OperationContext, data: TableSaidIn) -> dict:
 )
 def find_destination(ctx: OperationContext, data: DestinationSaidIn) -> dict:
     """The table a check moves to."""
-    return _table(find_table(data.to_table_id, data.to_table, data.to_zone))
+    return found_table(find_table(data.to_table_id, data.to_table, data.to_zone))
 
 
 @operation(
@@ -75,7 +75,7 @@ def find_merge_target(ctx: OperationContext, data: MergeTargetSaidIn) -> dict:
         session = find_session(data.into_session_id, None)
         zone = session.table.zone if session.table_id and session.table.zone_id else None
         return {"id": session.pk, "label": check_label(session), "zone_name": zone.name if zone else None}
-    return _table(find_table(data.into_table_id, data.into_table, data.into_zone))
+    return found_table(find_table(data.into_table_id, data.into_table, data.into_zone))
 
 
 @operation(
@@ -116,12 +116,6 @@ def find_new_zone(ctx: OperationContext, data: NewZoneSaidIn) -> dict:
 )
 def find_said_customer(ctx: OperationContext, data: CustomerSaidIn) -> dict:
     """The customer put on a check as it is seated; none said, none."""
-    if data.customer_id is None and not data.customer:
-        return NOTHING_SAID
     # Seating leaves out a customer Customers refuses to put on the check, and seats: whoever may not put one hears it
     # here, before any card names a customer.
-    may_put = get("customer.order.link").permission
-    if not ctx.has(may_put):
-        raise refusal(may_put)
-    customer = find_customer(ctx, data.customer_id, data.customer)
-    return {"id": customer.pk, "name": customer.name}
+    return said_customer(ctx, data.customer_id, data.customer, put_by="customer.order.link")

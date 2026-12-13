@@ -61,6 +61,15 @@ export const actionPanel = (page: Page): Locator => page.locator('ion-modal[data
  *  the bell as it goes (`action-arrival-ghost`). */
 export const arrivalCard = (page: Page): Locator => page.locator('[data-testid=action-arrival]:not(.action-arrival-ghost)');
 
+/** The card of the new notice that says `text` comes and settles in the bell by itself, the pointer kept away from it:
+ *  a card holds still while the pointer is on it, and on a phone it covers the top of the screen. */
+export async function arrivalSettles(page: Page, text: string | RegExp): Promise<void> {
+  await page.mouse.move(1, 1);
+  const card = arrivalCard(page);
+  await expect(card).toContainText(text);
+  await expect(card).toHaveCount(0, { timeout: 15_000 });
+}
+
 /** The notice of the panel that says `text`: the featured one on top, or one of the rows below it. */
 export const noticeIn = (panel: Locator, text: string | RegExp): Locator =>
   panel.locator('[data-testid=action-featured], [data-testid=action-row]').filter({ hasText: text });

@@ -11,11 +11,14 @@ from pydantic import model_validator
 from apps.sale.schemas.fields import (
     A_DEPARTMENT,
     A_DISH,
+    A_LINE_SECTION_SAID,
     A_MEMBER,
     A_MENU,
+    A_MENU_SAID,
     A_PRODUCT,
     A_PRODUCT_SAID,
     A_SERVICE,
+    A_SERVICE_SAID,
     MAX_OPTIONS,
     SAY_WHICH_DEPARTMENT,
     SAY_WHICH_DISH,
@@ -118,7 +121,7 @@ class ComboLineFields(LineFields):
 
     combo_id: UUID | None = Field(None, description="The menu's id (combo.combo.for_sale).", json_schema_extra=A_MENU)
     combo: Said | None = Field(
-        None, description="The menu's name, when its id is not known.", json_schema_extra={"name_of": "combo_id"}
+        None, description="The menu's name, when its id is not known.", json_schema_extra=A_MENU_SAID
     )
     choices: list[ComboChoiceIn] = Field(
         default_factory=list,
@@ -149,7 +152,7 @@ class OpenLineFields(LineFields):
         None,
         title=gettext_noop("Section"),
         description="The department's name, when its id is not known.",
-        json_schema_extra={"name_of": "department_id"},
+        json_schema_extra=A_LINE_SECTION_SAID,
     )
     tax_category_key: _text(80, 1) | None = Field(
         None,
@@ -182,7 +185,7 @@ class ServiceLineFields(LineFields):
         None, title=gettext_noop("Service"), description="The service's id (Services).", json_schema_extra=A_SERVICE
     )
     service: Said | None = Field(
-        None, description="The service's name, when its id is not known.", json_schema_extra={"name_of": "service_id"}
+        None, description="The service's name, when its id is not known.", json_schema_extra=A_SERVICE_SAID
     )
     unit_price: Cents | None = Field(
         None,

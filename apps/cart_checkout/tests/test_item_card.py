@@ -52,9 +52,12 @@ def test_its_line_says_the_cart_and_the_product_with_how_many_and_the_price_of_o
     assert list(shown[1]["value"]) == ["product_name", "quantity", "unit_price"]
 
 
-def test_every_datum_said_of_the_cart_goes_before_the_line(pedro):
+def test_the_cart_goes_before_the_line_said_as_the_write_takes_it(pedro):
+    """Its code beside its customer: the write takes the cart by its code and never reads the customer, so the card
+    says only the code, before the line."""
     fields = drawn({"session_token": "sess_pedro", "customer": "Pedro QA", **BRAVAS})
-    assert [field["name"] for field in fields] == ["session_token", "customer", "item", "product_ref"]
+    assert [field["name"] for field in fields] == ["session_token", "item", "product_ref"]
+    assert fields[0]["value"] == "sess_pedro"
 
 
 def test_the_rest_of_what_it_sends_follows_the_line(pedro):

@@ -14,7 +14,10 @@ import { useRouter } from 'vue-router';
 import DeliveryZones from '../components/DeliveryZones.vue';
 import PickupShare from '../components/PickupShare.vue';
 import type { SettingsOut } from '../operations';
+import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import '../../../../base/frontend/settings.css';
+
+const tabs = useAppTabs('online_order');
 
 const SWITCHES = [
   ['auto_accept', 'online_order.settings.autoAccept', 'online_order.settings.autoAcceptHint'],
@@ -57,7 +60,9 @@ function toForm(settings: SettingsOut): Form {
 
 <template>
   <AppPage
-    :title="$t('online_order.settings.title')"
+    :title="$t('online_order.title')"
+    :tabs="tabs"
+    :tabs-label="$t('online_order.tabs.label')"
     content-layout="detail"
   >
     <InlineFeedback

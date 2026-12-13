@@ -23,18 +23,26 @@ async function painted(table: Locator): Promise<Painted> {
     const data = ':not(.data-table__cell--expand):not(.data-table__cell--actions)';
     const headers = [...root.querySelectorAll<HTMLElement>(`.data-table__table > thead th.data-table__cell--header${data}`)];
     const rows = [...root.querySelectorAll<HTMLElement>('.data-table__table > tbody > tr.data-table__row')];
+    // A label may take more than one line: it is cut too when its lines run past the box that clips it.
+    const headerCut = (header: HTMLElement): string[] => {
+      const label = header.querySelector<HTMLElement>(':scope > span, :scope > .data-table__sort > span');
+      if (!label) return [];
+      const clip = (label.closest('.data-table__sort') ?? header).getBoundingClientRect();
+      const below = label.getBoundingClientRect().bottom - clip.bottom > 0.5;
+      const cut = label.scrollWidth > label.clientWidth || label.scrollHeight > label.clientHeight || below;
+      return cut ? [`header ${label.textContent?.trim()}`] : [];
+    };
     const columns = headers.map((header, index) => {
       const own = header.getBoundingClientRect();
-      const cut: string[] = [];
-      const label = header.querySelector<HTMLElement>(':scope > span, :scope > .data-table__sort > span');
-      if (label && label.scrollWidth > label.clientWidth) cut.push(`header ${label.textContent?.trim()}`);
+      const cut = headerCut(header);
       let drift = 0;
       let room = Infinity;
       for (const row of rows) {
         const cell = row.querySelectorAll<HTMLElement>(`:scope > th, :scope > td.data-table__cell${data}`)[index];
         const box = cell.getBoundingClientRect();
         drift = Math.max(drift, Math.abs(box.left - own.left), Math.abs(box.right - own.right));
-        for (const span of cell.querySelectorAll<HTMLElement>(':scope > span')) {
+        // The cell paints its text inside its content box (DataTableCell), never straight in the <td>.
+        for (const span of cell.querySelectorAll<HTMLElement>(':scope > .data-table__cell-content > span')) {
           if (span.scrollWidth > span.clientWidth) cut.push(span.textContent?.trim() ?? '');
           const style = getComputedStyle(cell);
           const inside = cell.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);

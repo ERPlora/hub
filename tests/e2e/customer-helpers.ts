@@ -59,6 +59,13 @@ export async function searchList(page: Page, prefix: string, text: string): Prom
   await shown(page).locator(`[data-testid=${prefix}-search] input`).fill(text);
 }
 
+/** Back from a card with the bar's «Back»: Customers' list as it was left, its search `search` still in its address. */
+export async function backToTheList(page: Page, search: string): Promise<void> {
+  await shown(page).locator('[data-testid=topbar-back]').click();
+  await page.waitForURL((url) => url.pathname === '/customer/customers');
+  expect(new URL(page.url()).searchParams.get('search')).toBe(search);
+}
+
 /** The row of the list named `name`. */
 export const rowNamed = (page: Page, prefix: string, name: string): Locator =>
   shown(page).locator(`[data-testid=${prefix}-row]`, { hasText: name });
