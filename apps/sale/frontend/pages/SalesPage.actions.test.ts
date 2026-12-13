@@ -128,7 +128,7 @@ describe('SalesPage: the row actions (SALE-F29–F31)', () => {
 
   it('«Issue now» asks the server for the sale’s waiting documents and says how it went', async () => {
     const s = await setup();
-    await s.show({ ...PAGE, rows: [row('s6', { documents_pending: true })], total: 1 });
+    await s.show({ ...PAGE, rows: [row('s6', { documents_pending: true }), row('s7', { documents_pending: true })], total: 2 });
     s.answer(200, {});
     await s.action('s6', 'issue');
     expect(s.sent().filter((c) => c.method === 'POST')).toEqual([
@@ -136,7 +136,7 @@ describe('SalesPage: the row actions (SALE-F29–F31)', () => {
     ]);
     expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Fiscal documents issued.');
     s.net.onApi(() => Response.json({ error: { code: 'invoice.issuer_missing', message: 'Set up the issuer first.' } }, { status: 409 }));
-    await s.action('s6', 'issue');
+    await s.action('s7', 'issue');
     expect(toastError).toHaveBeenCalledExactlyOnceWith('Set up the issuer first.');
   });
 
