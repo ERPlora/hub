@@ -22,6 +22,7 @@ import {
   everyApp,
   GRATIS,
   hubAAroundTheFile,
+  hubId,
   namesCutShort,
   PRINTING,
   printingNotMadeYet,
@@ -165,9 +166,10 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await expectAppState(page, 'website', 'Off');
       await flipApp(page, 'website');
 
-      const notice = toastSaying(page, 'You have reached the 20-app limit of your plan. Upgrade your plan or turn one off.');
-      await expect(notice).toBeVisible();
-      await expect(notice.getByRole('button', { name: 'Upgrade plan' })).toBeVisible();
+      await expect(toastSaying(page, 'You have reached the 20-app limit of your plan. Upgrade your plan or turn one off.')).toBeVisible();
+      const upgrade = testid(page, 'apps-limit-upgrade');
+      await expect(upgrade).toHaveText('Upgrade plan');
+      await expect(upgrade).toHaveAttribute('href', new RegExp(`/dashboard/store/plans\\?business=${hubId}$`));
       await expectAppState(page, 'website', 'Off');
       expect(psql("select state from base_appactivation where host = 'a' and app = 'website'")).toBe('off');
       await snap(page, 'limit', width);
@@ -305,7 +307,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       expect(await menuApps(page)).toContain('Mesas');
 
       // Closed, it goes; nothing else changed.
-      await refused.locator('button.close').click();
+      await refused.locator('.ep-toast__close').click();
       await expect(refused).toHaveCount(0);
     } finally {
       await context.close();
