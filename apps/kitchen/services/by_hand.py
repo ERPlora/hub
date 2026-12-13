@@ -10,10 +10,10 @@ from apps.kitchen import events
 from apps.kitchen.models.fields import ACTOR_MAX_LENGTH, Destination
 from apps.kitchen.models.history import LogAction
 from apps.kitchen.models.tickets import Ticket, TicketItem
+from apps.kitchen.queries.catalog import find_product
 from apps.kitchen.queries.reads import business_day
 from apps.kitchen.queries.routing import routing
 from apps.kitchen.schemas.tickets import TicketCreateIn, TicketOut
-from apps.kitchen.services.catalog import find_product
 from apps.kitchen.services.paper import _print_round
 from apps.kitchen.services.settling import begin, out
 from apps.kitchen.services.writes import _ticket_event, actor, take_number, write_log
@@ -43,6 +43,7 @@ from base.queries.people import actor_name
         "where it goes, notes and its dishes (products of the catalogue by name, or free text), each to its station.",
         "risk": "normal",
         "summary": card_order.said_first("label", "items"),
+        "check": "kitchen.ticket.products",
     },
 )
 def create_ticket(ctx: OperationContext, data: TicketCreateIn) -> dict:

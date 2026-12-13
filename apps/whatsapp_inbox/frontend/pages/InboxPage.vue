@@ -20,8 +20,8 @@ import {
   StatusPill,
 } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
-import { computed, ref, watch } from 'vue';
+import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
+import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import ConversationPanel from '../components/ConversationPanel.vue';
@@ -92,10 +92,7 @@ const left = computed(() => nearCap(channel.value));
 
 // The open conversation lives in the address, so a link (the bell, another app) opens it.
 const openId = computed(() => (typeof route.query.conversation === 'string' ? route.query.conversation : ''));
-const erased = ref(false);
-
 function open(row: ConversationOut): void {
-  erased.value = false;
   void router.replace({ query: { ...route.query, conversation: row.id } });
 }
 
@@ -107,12 +104,8 @@ function close(): void {
 
 function onErased(): void {
   close();
-  erased.value = true;
+  toastSuccess(t('whatsapp_inbox.inbox.erased'));
 }
-
-watch(openId, (id) => {
-  if (id) erased.value = false;
-});
 
 function when(value: unknown): string {
   return formatMessageTime(value as string | null, { locale: locale.value, yesterday: t('whatsapp_inbox.yesterday'), timeZone: zone.value });
@@ -263,15 +256,6 @@ const columns = computed<DataTableColumn<ConversationOut>[]>(() => [
             {{ $t('whatsapp_inbox.upgradePlan') }}
           </PlanUpgradeLink>
         </template>
-      </InlineFeedback>
-      <InlineFeedback
-        v-if="erased"
-        tone="success"
-        dismissible
-        data-testid="whatsapp-inbox-erased"
-        @dismiss="erased = false"
-      >
-        {{ $t('whatsapp_inbox.inbox.erased') }}
       </InlineFeedback>
       <ConversationPanel
         v-if="openId && !blocked"

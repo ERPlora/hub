@@ -18,6 +18,7 @@ import { cleanInventory, createProduct, type Product } from './inventory-helpers
 import { capture } from './kitchen-helpers';
 import { cleanSales, stamp } from './sale-helpers';
 import { ownerPage, rowAction } from './service-helpers';
+import { toastSaying } from './toast-helpers';
 
 const RUN = stamp();
 const CHECK = `e2e ktk ${RUN}`;
@@ -139,9 +140,9 @@ test('KITCHEN-F21, F09: a ticket is moved from its row up to «Served», and «R
 
     // F09: «⋮ → Reprint» queues a copy on the kitchen's printer and says so.
     await rowAction(page, 'kitchen-tickets', sent.id, 'reprint');
-    await expect(view.locator('[data-testid=kitchen-tickets-reprinted]')).toContainText(sent.number);
+    await expect(toastSaying(page, `Ticket ${sent.number} sent to the printer again.`)).toBeVisible();
     await capture(page, 'KITCHEN-F09', async () => {
-      await expect(view.locator('[data-testid=kitchen-tickets-reprinted]')).toBeVisible();
+      await expect(toastSaying(page, `Ticket ${sent.number} sent to the printer again.`)).toBeVisible();
     });
     const jobs = await api<{ rows: { reference: string; job_key: string }[] }>(context, A, 'GET', `/printing/jobs?search=${encodeURIComponent(sent.number)}`);
     expect(jobs.data.rows.filter((job) => job.reference === sent.number).map((job) => job.job_key).sort()).toEqual([

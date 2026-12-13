@@ -18,7 +18,7 @@ import {
   StatusPill,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton, IonNote } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
@@ -177,7 +177,6 @@ const stepOpen = ref(false);
 const stepKind = ref<StepKind>('cancel');
 const stepRow = shallowRef<ReservationOut | null>(null);
 const pageError = ref<string | null>(null);
-const outcome = ref<string | null>(null);
 
 function openForm(row: ReservationOut | null): void {
   editing.value = row;
@@ -190,14 +189,15 @@ const completeCommand = useCommand('reservation.reservation.complete');
 
 async function quickStep(action: 'confirm' | 'seat' | 'complete', row: ReservationOut): Promise<void> {
   pageError.value = null;
-  outcome.value = null;
   const command = { confirm: confirmCommand, seat: seatCommand, complete: completeCommand }[action];
   try {
     const done = await command.run({ id: row.id });
     if (action === 'seat') {
-      outcome.value = done.table_session_id
-        ? t('reservation.outcome.seated', { guest: guestOf(done), table: done.table_label })
-        : t('reservation.outcome.seatedNoTable', { guest: guestOf(done) });
+      toastSuccess(
+        done.table_session_id
+          ? t('reservation.outcome.seated', { guest: guestOf(done), table: done.table_label })
+          : t('reservation.outcome.seatedNoTable', { guest: guestOf(done) }),
+      );
     }
   } catch (caught) {
     pageError.value = (caught as Error)?.message || t('reservation.actions.failed');
@@ -246,14 +246,6 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       :heading="$t('reservation.actions.failed')"
     >
       {{ pageError }}
-    </InlineFeedback>
-    <InlineFeedback
-      v-if="outcome"
-      tone="success"
-      dismissible
-      data-testid="reservation-list-outcome"
-    >
-      {{ outcome }}
     </InlineFeedback>
     <DataTable
       v-if="!blocked"

@@ -24,6 +24,7 @@ import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { offersRowAction, rowAction } from './service-helpers';
 import { expectRowShows } from './opened-row';
 import { downloadFrom } from './list-tools-helpers';
+import { toastSaying } from './toast-helpers';
 
 type Rows<T> = { rows: T[]; total: number };
 type Day = { id: string; member_name: string; status: string; clock_in_at: string };
@@ -286,7 +287,7 @@ for (const vp of VIEWPORTS) {
       await snap(page, 'F08', vp.label);
       await dialog.locator('[data-testid=attendance-correct-submit]').click();
       await expect(dialog).toBeHidden();
-      await expect(view.locator('[data-testid=attendance-records-corrected]')).toContainText('Working day corrected.');
+      await expect(toastSaying(page, 'Working day corrected.')).toBeVisible();
       await expectRowShows(page, 'attendance-records', cidDay.id, 'Closed');
 
       // F09: who corrected it, before → after and the reason.
