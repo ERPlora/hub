@@ -108,6 +108,7 @@ NAMED = {
     "modifier.link.attach": {"group_id": "group", "product_id": "product", "category_id": "category"},
     "modifier.link.detach": {"id": "link"},
     "modifier.link.detach by its group": {"group_id": "group", "product_id": "product", "category_id": "category"},
+    "modifier.link.replace": {"group_id": "group"},
 }
 #: How the card names each record of ``a_menu``.
 SAID = {
@@ -302,6 +303,26 @@ def test_whoever_may_run_a_write_reads_the_record_its_card_names():
                 marked = shared.refers_of(shared.resolved(schema["properties"][datum], schema.get("$defs", {})))
                 if marked is None or not mine.has(registry[marked["read"]].permission):
                     unread.append((role, name, datum))
-    # Positive control: 3 roles over the 14 records of ``NAMED``.
+    # Positive control: 3 roles over the 15 records of ``NAMED``.
     assert checked == 3 * sum(len(data) for data in NAMED.values())
     assert unread == []
+
+
+@HUB_DB
+@pytest.mark.parametrize(
+    ("language", "titles"), [("es", ["Grupo", "Categorías", "Productos"]), ("en", ["Group", "Categories", "Products"])]
+)
+def test_a_replacement_names_each_product_and_each_category_of_its_lists(language, titles, hub_a):
+    """«Deja Salsas solo en la hamburguesa y los entrantes»: whoever confirms reads every product and every category the
+    group will apply to, by name, under the titles of the group form's lists, never by their ids."""
+    with use_hub(hub_a):
+        menu = a_menu(hub_a)
+        arguments = {
+            "group_id": str(menu["group"]),
+            "product_ids": [str(menu["product"])],
+            "category_ids": [str(menu["category"])],
+        }
+        card = assistant.cards.card(get("modifier.link.replace"), arguments, language, in_hub(hub_a, language=language))
+    assert values(card) == {"group_id": "Salsas", "product_ids": ["Hamburguesa"], "category_ids": ["Entrantes"]}
+    assert labels(card) == titles
+    assert no_id(card)

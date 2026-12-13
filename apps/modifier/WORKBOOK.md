@@ -75,8 +75,8 @@ Configuración inicial, paso a paso:
 1. Abre **Suplementos** y pulsa «Nuevo grupo»: nombre, y si hace falta nombre en la comanda, mínimo,
    máximo y si se repite (MODIFIER-F02).
 2. Abre el grupo (toca su fila) y añade sus opciones con su suplemento (MODIFIER-F04).
-3. En la misma hoja, en «Se aplica a», engánchalo a los productos o categorías que lo llevan
-   (MODIFIER-F05).
+3. En su formulario (al crearlo, o con «Editar» en su fila), en «Se aplica a», elige las categorías y los productos
+   que lo llevan (MODIFIER-F05).
 4. En el TPV, toca uno de esos artículos: sale la hoja con el grupo, su regla y el precio de cada opción
    (MODIFIER-F06).
 
@@ -85,9 +85,9 @@ Configuración inicial, paso a paso:
 ### Suplementos
 Aquí están los grupos de suplementos, cada uno con su regla de elección (opcional u obligatorio, cuántas opciones como
 mucho y si una se puede repetir), cuántas opciones tiene y a cuántos productos y categorías se aplica. Con «Nuevo grupo»
-creas uno y, en su fila, lo cambias o lo borras. Toca un grupo para abrir su hoja: ahí añades sus opciones, con su
-suplemento y sus alérgenos, y en «Se aplica a» lo enganchas a los productos o a las categorías que lo llevan. Un grupo
-sin opciones o que no se aplica a nada no sale en el TPV.
+creas uno y, en su fila, lo cambias o lo borras; en su formulario, en «Se aplica a», eliges las categorías y los
+productos que lo llevan. Toca un grupo para abrir su hoja: ahí añades sus opciones, con su suplemento y sus alérgenos.
+Un grupo sin opciones o que no se aplica a nada no sale en el TPV.
 
 #### Detalle
 Menú **Suplementos** (una sola entrada). Arriba, el título «Suplementos». Debajo, la tabla de grupos
@@ -102,36 +102,35 @@ Quien puede gestionar ve **«Nuevo grupo»** y, en cada fila, **Editar** y **Bor
 la hoja del grupo, a todos.
 
 #### Hoja del grupo
-Título «Grupo — {nombre}» y su regla. Dos tablas por páginas, como las de las pantallas: lo que no cabe espera bajo
-la fila, que se abre con su flecha.
-
-- **Opciones**, en el orden del TPV y ordenable por Opción o Suplemento: Opción (su nombre y, debajo, sus alérgenos si
-  tiene, «Alérgenos: Leche»), Suplemento en la moneda del negocio («+1,00 €» o «−0,50 €» en España, «+1,00 zł» en
-  Polonia; o «Gratis»), Por defecto (la marca «Por defecto»), Nombre en cocina (si es otro) e Impuesto propio (su
-  categoría fiscal si la tiene). Quien gestiona ve el «+» de «Añadir opción» y, en cada fila, Editar y Borrar. Vacía:
-  «Este grupo todavía no tiene opciones.». Si tiene menos opciones de las que pide el mínimo (y no se repiten), un
-  aviso lo dice: el TPV no podría completarlo.
-- **Se aplica a**, por nombre: Producto o categoría («Hamburguesa (HAM-01)», «Carnes») y Tipo (Producto o Categoría);
-  quien gestiona ve el «+» de «Añadir producto o categoría» y, en cada fila, «Dejar de aplicar». Vacía: «Este grupo
-  todavía no se aplica a nada: no saldrá en el TPV.».
+Título «Grupo — {nombre}» y su regla. Debajo, una sola tabla por páginas, **Opciones**, como las de las pantallas: lo
+que no cabe espera bajo la fila, que se abre con su flecha. Va en el orden del TPV y se ordena por Opción o Suplemento:
+Opción (su nombre y, debajo, sus alérgenos si tiene, «Alérgenos: Leche»), Suplemento en la moneda del negocio
+(«+1,00 €» o «−0,50 €» en España, «+1,00 zł» en Polonia; o «Gratis»), Por defecto (la marca «Por defecto»), Nombre en
+cocina (si es otro) e Impuesto propio (su categoría fiscal si la tiene). Quien gestiona ve el «+» de «Añadir opción» y,
+en cada fila, Editar y Borrar. Vacía: «Este grupo todavía no tiene opciones.». Si tiene menos opciones de las que pide
+el mínimo (y no se repiten), un aviso lo dice: el TPV no podría completarlo. A qué se aplica el grupo no está en la
+hoja: se elige en su formulario.
 
 #### Formularios
 - **Grupo** («Nuevo grupo» / «Editando grupo — {nombre}»): Nombre, «Nombre en la comanda», «Mínimo (1 o
-  más = obligatorio)», «Máximo (0 = sin techo)», «Se puede repetir una opción» y Orden.
+  más = obligatorio)», «Máximo (0 = sin techo)», «Se puede repetir una opción», Orden y, debajo, «Se aplica a»:
+  «Categorías» y «Productos», dos listas donde se marcan varias, con las categorías y los productos de Inventario
+  (cada producto con su SKU, «Hamburguesa (HAM-01)», porque dos pueden llamarse igual); al abrirlo salen marcados los
+  que ya lo llevan. Mientras se leen, las dos listas esperan; si no se pueden leer, lo
+  dice debajo y el resto del grupo se guarda igual, sin tocar a qué se aplica.
 - **Opción** («Nueva opción» / «Editando opción — {nombre}»): Nombre, «Nombre en la comanda»,
   «Suplemento (<moneda>)» (la del negocio: «Suplemento (PLN)» en Polonia; negativo descuenta; vacío o 0,
   gratis), «Categoría fiscal propia» (se busca; vacía = la del plato), Orden, «Elegida por defecto» y, debajo,
   «Alérgenos» (los catorce: se marcan los que la opción añade al plato).
-- **Enganchar** («Aplicar «{grupo}» a…»): Producto o Categoría, y el buscador de cada uno.
-- **Borrar** grupo u opción y **Dejar de aplicar**: piden confirmación diciendo qué se va con ello.
+- **Borrar** grupo u opción: pide confirmación diciendo qué se va con ello.
 
 ## Estados de cada pantalla
 
 | Estado | Qué ve la persona |
 |---|---|
 | Cargando | «Cargando…» mientras llega el primer resultado. |
-| Vacío | «Todavía no hay grupos de suplementos.» (o «Sin resultados» con búsqueda o filtro), con «Nuevo grupo» si puede crear; en la hoja, los vacíos de cada apartado. |
-| Error | El aviso de la tabla con «Reintentar»; un rechazo de un formulario sale dentro de él, junto a su campo. |
+| Vacío | «Todavía no hay grupos de suplementos.» (o «Sin resultados» con búsqueda o filtro), con «Nuevo grupo» si puede crear; en la hoja, el de sus opciones. |
+| Error | El aviso de la tabla con «Reintentar»; un rechazo de un formulario sale dentro de él, junto a su campo; si el formulario del grupo no puede leer las categorías y los productos, lo dice bajo «Se aplica a». |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. |
 | App inactiva (`app_inactive`) | «Esta app no está activa en este negocio». |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
@@ -185,12 +184,14 @@ Pasos:
 3. Si la comanda debe decir otra cosa, escribe «Nombre en la comanda»; vacío, cocina lee el nombre.
 4. Pon el Mínimo (1 o más lo hace obligatorio; 0, opcional), el Máximo (0 es sin techo; si no es 0, no
    puede ser menor que el mínimo), si una opción se puede repetir y el Orden en que sale en el TPV.
-5. Pulsa «Crear»: el formulario se cierra y el grupo sale en la tabla. Todavía no sale en el TPV:
-   faltan sus opciones y dónde se aplica, que se ponen en su hoja. Si lo crea el asistente, lo dice así y
-   se ofrece a añadirle las opciones y a aplicarlo él a los platos o las categorías; en pantalla, las dos
-   cosas se hacen en la hoja del grupo, en Suplementos, nunca en la ficha de un producto de Inventario.
+5. Si ya sabes dónde va, elige en «Se aplica a» sus categorías y sus productos.
+6. Pulsa «Crear»: el formulario se cierra y el grupo sale en la tabla. Todavía no sale en el TPV: faltan
+   sus opciones, que se añaden en su hoja, y, si no lo elegiste, dónde se aplica. Si lo crea el asistente,
+   lo dice así y se ofrece a añadirle las opciones y a aplicarlo él a los platos o las categorías; en
+   pantalla, las opciones se añaden en la hoja del grupo y dónde se aplica se elige en su formulario, en
+   Suplementos, nunca en la ficha de un producto de Inventario.
 Entra: lo que escribe la persona.
-Sale: el grupo (avisa: grupo creado). No crea opciones ni enganches.
+Sale: el grupo (avisa: grupo creado). No crea opciones; lo elegido en «Se aplica a» lo engancha MODIFIER-F05.
 Si falla: un nombre vacío o de más de 255 caracteres, un mínimo o máximo fuera de 0–50 o un máximo por
 debajo del mínimo salen debajo de su campo; un nombre que ya tiene otro grupo, «Ya hay un grupo con ese
 nombre.» debajo del Nombre. El motivo de un campo se quita en cuanto se corrige ese campo, aunque otro diga lo
@@ -256,19 +257,23 @@ Implicados: SALE-F11, BASE-F97
 ### MODIFIER-F05 Enganchar un grupo a productos o categorías, y soltarlo
 Estado: hecho
 Actor: propietario, administrador, responsable, asistente
-Pantalla: Suplementos (hoja del grupo)
+Pantalla: Suplementos
 Pasos:
-1. Abre el grupo y, en «Se aplica a», pulsa «Añadir producto o categoría».
-2. Elige Producto o Categoría y búscalo por su nombre (o el SKU, en un producto).
-3. Pulsa «Aplicar». El mismo grupo puede colgar de muchos productos y categorías, y un producto puede
-   llevar varios grupos: salen en el TPV por su Orden y su nombre.
-4. Para quitarlo, pulsa **Dejar de aplicar** en esa fila (pide confirmación); después puede volver a
-   engancharse.
-Entra: el grupo y el producto o la categoría, de Inventario (por su id, o por su nombre o SKU).
-Sale: el enganche (avisa: enganche hecho o soltado). En el TPV, el artículo pregunta sus grupos y los
-de **todas** sus categorías, cada grupo una sola vez.
+1. Pulsa «Nuevo grupo» o, en la fila del grupo, **Editar**.
+2. En «Se aplica a», marca en «Categorías» y en «Productos» los que lo llevan; para soltarlo de uno,
+   desmárcalo. El mismo grupo puede colgar de muchos productos y categorías, y un producto puede llevar
+   varios grupos: salen en el TPV por su Orden y su nombre.
+3. Pulsa «Crear» o «Guardar»: primero se guarda el grupo y después a qué se aplica, que queda exactamente
+   como lo marcaste, todo de una vez. Si eso falla tras crear el grupo, el formulario pasa a editar el grupo
+   ya creado y dice por qué, con lo marcado tal cual para volver a guardar.
+Entra: el grupo y las categorías y los productos de Inventario (por su id); por el asistente, también un solo
+producto o una sola categoría, por su id, su nombre o su SKU.
+Sale: los enganches hechos y soltados (avisa: enganche hecho o soltado, uno por cada uno). En el TPV, el
+artículo pregunta sus grupos y los de **todas** sus categorías, cada grupo una sola vez.
 Si falla: un producto o una categoría que no existe o está borrado, «Este producto no existe en este
-hub.» o «Esta categoría ya no existe.»; un enganche que ya existe, «Este grupo ya se aplica ahí.». Por el
+hub.» o «Esta categoría ya no existe.», y no se engancha ni se suelta nada; si no se pueden leer las
+categorías y los productos, el formulario lo dice bajo «Se aplica a» y el grupo se guarda sin tocar a qué se
+aplica; por el asistente, un enganche que ya existe, «Este grupo ya se aplica ahí.». Por el
 asistente, al aplicar o soltar un grupo, un grupo, un producto o una categoría dichos por su nombre que valen para
 varios o para ninguno no sacan tarjeta, y si antes del «sí» otro encaja mejor con lo dicho no se aplica ni se suelta
 nada y sale la tarjeta nueva. Un enganche a un producto o una
@@ -352,8 +357,8 @@ Pasos:
 2. A los pocos segundos, Suplementos suelta los grupos que colgaban de él (avisa: enganche soltado, uno
    por grupo); los demás enganches del grupo se quedan.
 Entra: el aviso de Inventario (producto borrado, categoría borrada).
-Sale: los enganches soltados. Mientras el aviso llega, un enganche a algo borrado ya no se ve en la hoja del
-grupo ni se pregunta en el TPV.
+Sale: los enganches soltados. Mientras el aviso llega, un enganche a algo borrado ya no sale en el formulario
+del grupo ni se pregunta en el TPV.
 Si falla: repetir el aviso no cambia nada; el borrado de un negocio nunca suelta los enganches de otro. Si el personal
 de ERPlora recupera después el producto desde una copia aparte, sus grupos vuelven con él (MODIFIER-F10).
 Implicados: INVENTORY-F04, INVENTORY-F07, INVENTORY-F34, MODIFIER-F10
@@ -520,6 +525,7 @@ nombre, que la acción no usa: dice el del identificador (hub#1291).
 | Los enganches, de un grupo, de un producto o de una categoría, con páginas | ver | F05 | `modifier.link.list` |
 | Un enganche por su id, o por su grupo y su producto o categoría, con su `label`: «Salsas · Hamburguesa» | ver | F05 | `modifier.link.get` |
 | Una categoría de Inventario por su id o su nombre, como la nombra la lista de enganches | ver | F05 | `modifier.category.get` |
+| Las categorías y los productos de Inventario que no están borrados, cada producto con su SKU y cada uno marcado si un grupo ya se aplica a él (`linked`); sin grupo, ninguno marcado: lo que lee el formulario del grupo en «Se aplica a»; no es herramienta del asistente | ver | F05 | `modifier.link.catalog` |
 | El grupo dicho al añadirle una opción o al aplicarlo: lo que lee la tarjeta del asistente para nombrarlo y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | ver | F04, F05 | `modifier.group.find` |
 | El producto dicho al aplicar un grupo, igual | ver | F05 | `modifier.link.product` |
 | La categoría dicha al aplicar un grupo, igual | ver | F05 | `modifier.link.category` |
@@ -540,6 +546,7 @@ Los grupos, un grupo, las opciones, los enganches y los grupos de un producto se
 | Borra una opción | gestionar | F04 | `modifier.option.delete` |
 | Engancha un grupo a un producto o una categoría | gestionar | F05, F10 | `modifier.link.attach` |
 | Suelta un grupo de un producto o una categoría | gestionar | F05 | `modifier.link.detach` |
+| Deja a qué se aplica un grupo exactamente como dicen sus listas de categorías y productos, de una vez: engancha lo que falta, suelta lo que sobra y devuelve el grupo | gestionar | F05 | `modifier.link.replace` |
 
 ### Lo que avisa
 
@@ -639,6 +646,14 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   del Hub, espera; uno que ya estaba en curso se ve acabado y se dice como uno borrado antes (404 del
   producto o la categoría, 422 en `tax_category_key`), nunca un enganche a algo borrado ni un
   `IntegrityError` en el COMMIT (500).
+- **`modifier.link.replace`** deja los enganches vivos del grupo como dicen sus dos listas en una sola transacción, con
+  la fila del grupo bloqueada: suelta lo que sobra y engancha lo que falta con los mismos ayudantes que
+  `modifier.link.detach` y `modifier.link.attach` (un aviso por enganche), retiene cada producto o categoría nuevo con
+  `held()` en el orden de sus ids, como un movimiento de stock bloquea sus productos, para no esperarse en círculo, y,
+  si uno no existe o está borrado, no cambia nada (404); `tests/test_concurrency_link_replace.py` lo prueba con
+  sesiones de verdad. Un enganche a algo ya borrado no lo toca: lo suelta
+  F09. `modifier.link.catalog` (`INTERNAL`) lee en una sola consulta por lista las categorías y los productos no
+  borrados, por nombre, sin páginas, con `linked` del grupo dicho.
 - **Borrar es borrar**: un grupo arrastra sus opciones y enganches por `CASCADE`; Ventas guarda su
   copia congelada. Un producto o categoría de Inventario se borra lógicamente y el relay del outbox del
   worker (`base/relay.py`, cada tick) entrega su aviso a `events.REACTIONS` (F09); mientras llega, los
@@ -705,11 +720,11 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   (`A_GROUP_BY_NAME`, un grupo no pertenece a nada: se busca solo por su nombre); el de `_OwningGroup` y `LinkIn`, con
   `modifier.group.find` (`A_GROUP_SAID`); el de `OptionRefIn`, como el grupo de su opción, con `modifier.option.get`
   (`A_GROUP_OF_AN_OPTION`, `within` `id` y `option`), y el de `LinkRefIn`, como el de su enganche, con
-  `modifier.link.get` (`of_a_link`). Las siete escrituras que toman un grupo por su nombre declaran su `check`
+  `modifier.link.get` (`of_a_link`). Las ocho escrituras que toman un grupo por su nombre declaran su `check`
   (`base.assistant.cards.checked`): `modifier.group.update` y `modifier.group.delete`, `modifier.group.get`;
   `modifier.option.update` y `modifier.option.delete`, `modifier.option.get`; `modifier.link.detach`,
   `modifier.link.get` (su `id` es la opción o el enganche: `modifier.group.get` lo leería como el de un grupo);
-  `modifier.option.create`, `modifier.group.find`, y `modifier.link.attach`, `modifier.group.find`,
+  `modifier.option.create` y `modifier.link.replace`, `modifier.group.find`, y `modifier.link.attach`, `modifier.group.find`,
   `modifier.link.product` y `modifier.link.category` (hub#3364). Esas tres son consultas internas de
   `queries/said.py` (`INTERNAL`, sin herramienta ni ruta) que toman sus datos con los nombres de las escrituras
   (`group_id` y `group`, `product_id` y `product`, `category_id` y `category`: `base.E012` solo deja comprobar con
@@ -742,11 +757,12 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
   enganches vacíos, dobles o repetidos.
 
 - **Páginas** (`frontend/`): `pages/GroupsPage.vue` (la tabla, `useLiveList` en ventanas de hasta 100),
-  `components/GroupSheet.vue` (la hoja: `modifier.group.get` vivo y dos `DataTable` en modo servidor con
-  `useServerTable` y `useLiveList`),
-  `GroupFormModal`, `OptionFormModal` (con el `MoneyInput` de `@erplora/ui` con signo, `signed`, y el `Combo` de Impuestos),
-  `LinkFormModal` (Producto o Categoría, `Combo` sobre las listas de Inventario), `PageNotices`; las
-  búsquedas de los `Combo` llaman a las operaciones de Inventario e Impuestos (`lib/pickers.ts`), nunca
+  `components/GroupSheet.vue` (la hoja: `modifier.group.get` vivo y una sola `DataTable`, las opciones, en modo
+  servidor con `useServerTable` y `useLiveList`),
+  `GroupFormModal` (con `GroupAppliesToFields`: «Categorías» y «Productos», dos `ion-select` múltiples que leen
+  `modifier.link.catalog` al abrir; al guardar, primero el grupo y después, si cambió lo marcado,
+  `modifier.link.replace`), `OptionFormModal` (con el `MoneyInput` de `@erplora/ui` con signo, `signed`, y el `Combo`
+  de Impuestos), `PageNotices`; la búsqueda del `Combo` llama a la operación de Impuestos (`lib/pickers.ts`), nunca
   a sus modelos. Icono: `lucide:sliders-horizontal`, mientras `ion:options-outline` espera en
   `UI-REQUESTS.md`. Pruebas: Vitest por fichero, `tests/e2e/modifier-groups.spec.ts` (F01 a F05) contra
   Inventario e Impuestos reales y `tests/e2e/modifier-till.spec.ts` (F06 a F09) contra Inventario,

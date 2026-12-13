@@ -26,8 +26,8 @@ from apps.modifier.services.writes import GROUP_NAME_TAKEN, _actor, _save
         "(a minimum of 1 or more makes it required; a maximum of 0 is no ceiling) and whether one can repeat. It "
         "starts empty: the till asks for it once it has its options (modifier.option.create) and is applied to "
         "products or categories (modifier.link.attach, which base.assistant.find_tools gives you when you lack it). "
-        "You can do both: offer it. On screen, both are done on the group's sheet in Modifiers (/modifier/groups); a "
-        "product's own form has none.",
+        "You can do both: offer it. On screen, the options are added on the group's sheet and where it applies is "
+        "chosen in the group's form, in Modifiers (/modifier/groups); a product's own form has none.",
         "risk": "normal",
         "asks": {
             "en": ("create a sauces group for the pizzas", "new Doneness group, required, one choice only"),
