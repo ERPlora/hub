@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import type { RouteRecordRaw } from 'vue-router';
 import { describe, expect, it } from 'vitest';
 
-import { hubApps, journeyApps, type RouteInfo, screensAmong } from './journey-screens';
+import { hubApps, journeyApps, recordScreensAmong, type RouteInfo, screensAmong, withoutSample } from './journey-screens';
 
 const declared = import.meta.glob<{ default: RouteRecordRaw[] }>(['../../base/frontend/routes.ts', '../../apps/*/frontend/routes.ts'], {
   eager: true,
@@ -51,5 +51,21 @@ describe('hubApps: every app of the Hub', () => {
     expect(screens).toEqual(expect.arrayContaining(['/task/tasks', '/', '/settings', '/sale/pos']));
     expect(screens.some((screen) => screen.startsWith('/expense/')), 'a page of Expenses').toBe(true);
     expect(screens.some((screen) => screen.startsWith('/sales_order/')), 'a page of Sales orders').toBe(true);
+  });
+});
+
+describe('recordScreensAmong: the pages of one record, their id in the address', () => {
+  it('keeps each page of an app behind a session that takes a parameter, and no public page', () => {
+    const records = recordScreensAmong(ROUTES, hubApps());
+    expect(records).toEqual(expect.arrayContaining(['/customer/customers/:id', '/expense/expenses/:id', '/employees/:person', '/invoice/quotes/:id/invoice']));
+    expect(records.every((route) => route.includes(':')), 'only pages of one record').toBe(true);
+    expect(records, 'a public page is the customer’s, not a screen of the business').not.toEqual(expect.arrayContaining(['/p/:slug/book/:token']));
+    expect(new Set(records).size, 'each page once').toBe(records.length);
+  });
+
+  it('names the pages of one record no address opens: the ones with no sample record', () => {
+    const records = ['/customer/customers/:id', '/invoice/quotes/:id', '/invoice/quotes/:id/invoice', '/p/:slug/order/:code?'];
+    const addresses = ['/customer/customers/0193a4b2-7c1d?tab=sales', '/invoice/quotes/0193/invoice', '/p/bar/order'];
+    expect(withoutSample(records, addresses)).toEqual(['/invoice/quotes/:id']);
   });
 });
