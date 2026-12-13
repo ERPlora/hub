@@ -4,7 +4,7 @@
 // own and the outlet kept Home on view over the app it had just opened.
 import { type Page, expect, test } from '@playwright/test';
 
-import { shot } from './captures';
+import { capture } from './captures';
 import { listReady } from './demo-items';
 import { appsOnForTheFile } from './local-owner-apps';
 import { login } from './login';
@@ -75,7 +75,7 @@ for (const size of SIZES) {
     await homeOnView(page);
     await reopenAfterMenuHome(page, '/demo/items', topbarBack);
     await listReady(page);
-    await page.screenshot({ path: shot(`BASE-F05-tile-reopened-${label}`) });
+    await capture(page, `BASE-F05-tile-reopened-${label}`);
   });
 }
 
