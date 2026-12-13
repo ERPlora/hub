@@ -241,6 +241,7 @@ def _step(  # noqa: PLR0913
         "description": "Approve a draft outgoing payment to a supplier (named by its id or its reference): it authorises "
         "it to be paid. Only a draft can be approved.",
         "risk": "high",
+        "check": "payment.payment.find",
     },
 )
 def approve_payment(ctx: OperationContext, data: PaymentRefIn) -> dict:
@@ -276,6 +277,7 @@ def approve_payment(ctx: OperationContext, data: PaymentRefIn) -> dict:
         "description": "Mark an approved outgoing payment as sent to the bank or the beneficiary (named by its "
         "id or its reference). It records what a person did; it sends nothing.",
         "risk": "high",
+        "check": "payment.payment.find",
     },
 )
 def mark_sent(ctx: OperationContext, data: PaymentRefIn) -> dict:
@@ -311,6 +313,7 @@ def mark_sent(ctx: OperationContext, data: PaymentRefIn) -> dict:
         "description": "Mark a sent outgoing payment as completed, once the beneficiary has received it (named "
         "by its id or its reference). It is final.",
         "risk": "high",
+        "check": "payment.payment.find",
     },
 )
 def mark_completed(ctx: OperationContext, data: PaymentRefIn) -> dict:
@@ -346,6 +349,7 @@ def mark_completed(ctx: OperationContext, data: PaymentRefIn) -> dict:
         "description": "Cancel an outgoing payment that is not completed (named by its id or its reference), "
         "with the mandatory reason, which stays on the payment. It cannot be undone: record another one.",
         "risk": "high",
+        "check": "payment.payment.find",
     },
 )
 def cancel_payment(ctx: OperationContext, data: CancelIn) -> dict:

@@ -285,7 +285,9 @@ dirección pública de internet.». Al buscar, un nombre habitual que no es una 
 contesta o que no lo hace con conexión cifrada y un certificado válido no se usa, y la búsqueda sigue sin decir nada.
 Una dirección ya conectada en este negocio:
 «Esta cuenta ya está conectada.». Si este Hub no puede guardar contraseñas de forma segura, conectar se rechaza: «No se
-pueden conectar cuentas de correo en este momento.». Una demo no puede conectar ninguna cuenta.
+pueden conectar cuentas de correo en este momento.». Una demo no puede conectar ninguna cuenta. Un campo vacío o mal
+escrito se marca en su casilla con su motivo: la contraseña vacía, «Este campo es obligatorio.»; una dirección que no
+es de correo, «Escribe un correo electrónico válido.».
 Con el correo en Google, si su página no deja crear una contraseña de aplicación, es porque falta encender la
 verificación en dos pasos, la cuenta solo entra con llaves de seguridad, tiene la Protección Avanzada o su organización
 de Google Workspace no lo permite (lo cambia quien la administra). La contraseña de aplicación se crea con la cuenta de

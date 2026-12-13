@@ -17,6 +17,9 @@ msgstr ""
 msgid "Email inbox"
 msgstr "Bandeja de correo"
 
+msgid "Enter a valid email address."
+msgstr "Escribe un correo electrónico válido."
+
 msgid "Your shared mailboxes in the Hub: read, answer, assign and close every email thread as a team."
 msgstr "Tus buzones compartidos en el Hub: lee, contesta, asigna y cierra cada hilo de correo en equipo."
 
