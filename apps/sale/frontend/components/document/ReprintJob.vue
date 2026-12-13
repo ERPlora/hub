@@ -57,7 +57,7 @@ async function print(paper: HTMLElement, title: string): Promise<void> {
 onMounted(async () => {
   try {
     const send = () => queue.run({ sale_id: props.saleId });
-    if (!(await queuedForPrinting(send, (printer) => t('sale.document.queued', { printer })))) {
+    if (!(await queuedForPrinting(send, t))) {
       here.value = true;
       return;
     }
