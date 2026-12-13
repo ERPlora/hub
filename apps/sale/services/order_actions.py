@@ -29,7 +29,7 @@ from apps.sale.schemas.orders import (
     OrderSplitIn,
     OrderSplitOut,
 )
-from apps.sale.services.discounts import keep_discounts_when_joining
+from apps.sale.services.discounts import keep_discounts_when_joining, keep_discounts_when_splitting
 from apps.sale.services.line_vouchers import _release_vouchers
 from apps.sale.services.orders import (
     ORDER_UNAVAILABLE,
@@ -46,6 +46,8 @@ NOTHING_TO_FIRE = _("There is nothing new to send to the kitchen.")
 APPOINTMENT_CHECK_OPEN = _(
     "That appointment already has an open check: charge that one (Open checks)."
 )
+# A line moved to another check takes its discount with it (``keep_discounts_when_joining`` and ``_splitting``).
+MOVED_LINE_FIELDS = ["order", "position", "discount_percent", "discount_approved_by", "line_total"]
 
 
 @operation(
@@ -181,10 +183,11 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
     new_order = Order.objects.create(
         label=data.label, staff_id=order.staff_id, staff_name=order.staff_name, created_by=actor(ctx)
     )
+    keep_discounts_when_splitting(order, new_order, moving)
     for position, line in enumerate(moving, start=1):
         line.order = new_order
         line.position = position
-    OrderLine.objects.bulk_update(moving, ["order", "position"])
+    OrderLine.objects.bulk_update(moving, MOVED_LINE_FIELDS)
     record_event(
         ctx,
         events.ORDER_OPENED,
@@ -244,9 +247,7 @@ def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
     for offset, line in enumerate(moving):
         line.order = target
         line.position = position + offset
-    OrderLine.objects.bulk_update(
-        moving, ["order", "position", "discount_percent", "discount_approved_by", "line_total"]
-    )
+    OrderLine.objects.bulk_update(moving, MOVED_LINE_FIELDS)
     source.status = Order.Status.VOIDED
     source.voided_by = actor(ctx)
     source.closed_at = timezone.now()
