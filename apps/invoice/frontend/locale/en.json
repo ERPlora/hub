@@ -563,13 +563,6 @@
         "invoiced": "Invoiced in {number}",
         "locked": "An answered quote can no longer be changed."
       },
-      "unsaved": {
-        "title": "Discard the changes?",
-        "message": "What you wrote in this quote has not been saved.",
-        "keep": "Keep editing",
-        "discard": "Discard changes",
-        "invoiceMessage": "What you wrote in this invoice has not been issued."
-      },
       "validDefault": "30 days after its date"
     },
     "templates": {

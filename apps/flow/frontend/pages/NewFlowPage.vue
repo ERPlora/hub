@@ -6,12 +6,11 @@
 import { InlineFeedback } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import FlowEditor from '../components/FlowEditor.vue';
 import LoadingNote from '../components/LoadingNote.vue';
-import { useLeaveGuard } from '../composables/useLeaveGuard';
 import { provideBusinessClock } from '../composables/usePhrasing';
 import { emptyDocument, type FlowDocument } from '../lib/document';
 import { markSaved } from '../lib/justSaved';
@@ -41,11 +40,7 @@ const initial = computed<FlowDocument>(() => {
   };
 });
 
-const dirty = ref(false);
-const { mayLeave } = useLeaveGuard(dirty);
-
 function onSaved(flow: FlowOut): void {
-  dirty.value = false;
   markSaved(flow.id);
   void router.replace(`/flow/automations/${flow.id}`);
 }
@@ -54,7 +49,6 @@ function onSaved(flow: FlowOut): void {
 <template>
   <AppPage
     :title="$t('flow.list.new')"
-    :before-back="mayLeave"
   >
     <InlineFeedback
       v-if="draftGone"
@@ -74,7 +68,6 @@ function onSaved(flow: FlowOut): void {
       :initial="initial"
       :draft="draft"
       :tab="tab"
-      @dirty="dirty = $event"
       @saved="onSaved"
     />
   </AppPage>

@@ -4,7 +4,7 @@
 // save it or deliver and invoice it. `?change=<id>` opens a pending order to change it; `?repeat=<id>` repeats one.
 // Back, while an order is being taken, goes back to choosing the customer and keeps what was put down.
 import { FormModal } from '@erplora/ui/components';
-import { AppPage, toastSuccess } from '@erplora/ui/shell';
+import { AppPage, toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -32,6 +32,8 @@ const today = computed(() => todayIn(zone.value));
 
 const draft = useOrderDraft(today.value);
 const take = useTakeOrder(draft);
+// Also while the customer is chosen again: the lines are kept, but the order's panel is off screen.
+useUnsavedScreen(draft.unsaved);
 const chosen = computed(() => draft.customer.value?.id ?? null);
 const products = useProducts(chosen);
 const panelOpen = ref(false);
