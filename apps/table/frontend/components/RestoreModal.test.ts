@@ -54,3 +54,15 @@ describe('RestoreModal', () => {
     expect(r.field('none').textContent).toContain('No free table right now.');
   });
 });
+
+describe('RestoreModal: closing with a table chosen and not restored (BASE-F05)', () => {
+  it('as opened closes; a change asks «Discard changes?»; back as opened closes again', async () => {
+    const r = await restore();
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => r.inDoc('table-restore'),
+      change: () => ionValue(r.field('table'), 't6'),
+      restore: () => ionValue(r.field('table'), ''),
+    });
+  });
+});

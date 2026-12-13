@@ -1,5 +1,5 @@
-// The page on view: the one the router shows (never a dialog over it), what it marks, the three sizes it is seen
-// at, scrolling to what it paints again and how far it runs past its right edge.
+// The page on view: the one the router shows (never a dialog over it), what it marks, what it shows while it loads,
+// the three sizes it is seen at, scrolling to what it paints again and how far it runs past its right edge.
 import type { Locator, Page } from '@playwright/test';
 
 /** The three sizes the e2e looks at a screen in: a phone, a tablet and a desk. */
@@ -7,6 +7,13 @@ export const THREE_SIZES = [
   { label: '390', width: 390, height: 844 },
   { label: '834', width: 834, height: 1112 },
   { label: '1440', width: 1440, height: 900 },
+] as const;
+
+/** The sizes the fleet checks a screen at: desktop, tablet and a low phone. */
+export const FLEET_SIZES = [
+  { width: 1440, height: 900 },
+  { width: 820, height: 1180 },
+  { width: 375, height: 667 },
 ] as const;
 
 /** Ionic's overlays. An inline `ion-modal` wraps its content in an `.ion-page` of its own. */
@@ -19,6 +26,11 @@ const OVERLAYS = 'ion-modal, ion-popover, ion-alert, ion-action-sheet, ion-loadi
  */
 export const shown = (page: Page): Locator =>
   page.locator(`.ion-page:not(.ion-page-hidden):not(:is(${OVERLAYS}) *)`).last();
+
+/** What a screen shows while it loads: a screen is measured once nothing of this is on view. */
+export const LOADING = ['ion-spinner', 'ion-loading', 'ion-skeleton-text', '[aria-busy="true"]', '[data-testid$="-loading"]']
+  .map((selector) => `${selector}:visible`)
+  .join(', ');
 
 /** What the page on screen marks with this `data-testid`. */
 export const testid = (page: Page, id: string): Locator => shown(page).locator(`[data-testid="${id}"]`);

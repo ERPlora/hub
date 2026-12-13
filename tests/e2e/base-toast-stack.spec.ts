@@ -4,13 +4,14 @@
 // beside the screen, the stack is centred on the screen it shares the window with.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
+import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { login } from './login';
 import { shown, THREE_SIZES } from './page-on-view';
 import { A } from './stack';
 import { untilStill } from './still';
 import { compactBar, pressAssistant } from './topbar';
-import { dismissToasts, toastSaying, toasts } from './toast-helpers';
+import { dismissToasts, shellUrl, toastSaying, toasts } from './toast-helpers';
 
 type Tone = 'success' | 'error' | 'info' | 'warning';
 interface Notice {
@@ -24,19 +25,6 @@ const SUCCESS_MS = 3000;
 const ERROR_MS = 5000;
 
 const CLOSE = /^(Close|Cerrar)$/;
-
-/**
- * The URL of `@erplora/ui/shell` as the page's own entry imports it, read from the module Vite serves: importing that
- * same URL in the page reaches the very module the shell runs, with its stack, and not a copy of it.
- */
-async function shellUrl(page: Page): Promise<string> {
-  const entry = await page.locator('script[type="module"][src*="/frontend/main.ts"]').getAttribute('src');
-  if (!entry) throw new Error('shellUrl(): the page has no Vite entry (is the Hub served by runserver with its Vite?)');
-  const code = await (await page.request.get(new URL(entry, page.url()).href)).text();
-  const specifier = /from\s*["']([^"']*(?:\/ui\/src\/shell\/index\.ts|erplora_ui_shell\.js)[^"']*)["']/.exec(code)?.[1];
-  if (!specifier) throw new Error('shellUrl(): the entry does not import @erplora/ui/shell');
-  return new URL(specifier, new URL(entry, page.url())).href;
-}
 
 /** Shows `notices` in this order through the shell's own `toast()`, as a screen does after its actions. */
 async function show(page: Page, ...notices: Notice[]): Promise<void> {
@@ -61,7 +49,7 @@ const messages = (page: Page): Promise<string[]> =>
 /** The Home, whose two sections sit in a bottom tabbar at every size, with the mouse away from the stack. */
 async function home(page: Page, size: { width: number; height: number }): Promise<Locator> {
   await page.setViewportSize(size);
-  await page.goto(`${A}/`);
+  await openWhenFree(page, `${A}/`);
   const tabbar = shown(page).locator('ion-footer.section-tabbar');
   await expect(tabbar).toBeVisible();
   await page.mouse.move(0, 0);

@@ -3,7 +3,7 @@
 // identifier is never shown. Removing the device in hand ends this session.
 import { formatDateTime, InlineFeedback } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
@@ -32,6 +32,7 @@ function meta(device: DeviceRow): string {
 // One question or field open at a time, under its row.
 const naming = ref<string | null>(null);
 const draft = ref('');
+useUnsavedScreen(() => naming.value !== null && draft.value.trim() !== (devices.value.find((device) => device.id === naming.value)?.name ?? ''));
 const nameError = ref('');
 const removing = ref<string | null>(null);
 const removeError = ref('');

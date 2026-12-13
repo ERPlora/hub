@@ -3,7 +3,7 @@
 // = not answered yet) with the territory's general rate of 21 %. Also the sheet of an accepted quote's invoice
 // (INVOICE-F35), opened from the quote `q1`, whose customer's card the API answers.
 import type { SessionMe } from '@erplora/ui/shell';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, unsavedOn } from '@erplora/ui/shell';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
 
@@ -57,9 +57,10 @@ export async function setupSheet(options: SheetOptions = {}) {
     await flush();
   }
   const fieldErrors = () => m.wrapper.findComponent(RecipientFields).props('fieldErrors') as Record<string, string>;
-  const beforeBack = () => m.wrapper.findComponent(AppPage).props('beforeBack') as () => Promise<boolean>;
+  /** Whether leaving the sheet would ask «Discard changes?» first. */
+  const holds = () => unsavedOn(m.wrapper.findComponent(AppPage).element);
   const issuedBodies = () => m.sent().filter((sent) => sent.path === ISSUE).map((sent) => sent.body as Record<string, unknown>);
-  return { ...m, call, choose, text, recipient, rows, line, withhold, issue, fieldErrors, beforeBack, issuedBodies };
+  return { ...m, call, choose, text, recipient, rows, line, withhold, issue, fieldErrors, holds, issuedBodies };
 }
 
 /** An invoice of 100 to Talleres Pérez SL in FACT, ready to issue. */
