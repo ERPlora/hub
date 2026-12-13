@@ -296,6 +296,11 @@ function remove(): void {
         </button>
       </div>
     </template>
+    <!-- Inside the sheet, never beside it: the picker keeps one root, which Vue removes with it wherever Ionic moved it. -->
+    <TableOrderSheet
+      v-model:open="decidingOpen"
+      :orders="deciding"
+    />
     <template
       v-if="canRemove || failure"
       #foot
@@ -323,10 +328,6 @@ function remove(): void {
       </div>
     </template>
   </PosSheet>
-  <TableOrderSheet
-    v-model:open="decidingOpen"
-    :orders="deciding"
-  />
 </template>
 
 <style>

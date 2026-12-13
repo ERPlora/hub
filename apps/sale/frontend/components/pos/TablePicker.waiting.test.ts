@@ -42,6 +42,14 @@ describe('TablePicker: a table’s order from its QR', () => {
     expect(m.open.value).toBe(true);
   });
 
+  it('stays one window at its root, with the order’s window inside: closing the picker takes its open window off the screen', async () => {
+    // Ionic moves an open window to the app's root. Vue removes a root element wherever it is, but not a root that
+    // is one of several: with the order's window beside it, the picker stayed on screen once a check was seated.
+    const m = await withAnOrder();
+    expect((m.picker().vm.$el as Node).nodeType).toBe(Node.ELEMENT_NODE);
+    expect(m.wrapper.findComponent(TableOrderSheet).exists()).toBe(true);
+  });
+
   it('without Online orders, or without seeing its orders, an Occupied table stays out of reach and nothing is asked', async () => {
     for (const session of [WAITER, { ...DECIDER, apps: WAITER.apps }]) {
       const m = await setup({}, { session });
