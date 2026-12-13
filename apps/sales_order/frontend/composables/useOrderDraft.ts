@@ -147,6 +147,9 @@ export function useOrderDraft(today = new Date().toISOString().slice(0, 10)) {
   };
   const { items } = state;
   const figures = computed(() => totals(items.value.map(lineOf)));
+  /** The lines, the delivery day and the note, to tell what changed since the order was started or taken. */
+  const content = () => JSON.stringify([items.value, state.delivery.value, state.note.value]);
+  const opened = ref(content());
 
   function reset(): void {
     state.customer.value = null;
@@ -154,6 +157,7 @@ export function useOrderDraft(today = new Date().toISOString().slice(0, 10)) {
     state.editing.value = null;
     state.note.value = '';
     state.delivery.value = nextWeekday(today);
+    opened.value = content();
   }
 
   const linesIn = (): LineIn[] => items.value.map((item) => ({ product_id: item.productId, boxes: item.boxes, discount: item.discount }));
@@ -163,10 +167,14 @@ export function useOrderDraft(today = new Date().toISOString().slice(0, 10)) {
   return {
     ...state,
     figures,
+    unsaved: computed(() => content() !== opened.value),
     ...lineActions(state),
     setDelivery: (day: string) => (state.delivery.value = day),
     setNote: (text: string) => (state.note.value = text),
-    load: (order: OrderOut, owner: CustomerRow) => loadOrder(state, order, owner),
+    load: (order: OrderOut, owner: CustomerRow) => {
+      loadOrder(state, order, owner);
+      opened.value = content();
+    },
     reset,
     linesIn,
     weightsIn,
