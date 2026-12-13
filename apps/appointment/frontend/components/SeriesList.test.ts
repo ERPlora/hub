@@ -149,6 +149,16 @@ describe('SeriesList', () => {
     expect(s.wrapper.find('[data-testid="appointment-series-error"]').exists()).toBe(false);
   });
 
+  it('«Book appointments» the server refuses says why in a toast', async () => {
+    const s = await setup();
+    await s.result(OP, page([series('r1')], 1, 100));
+    s.answer(409, { error: { code: 'appointment.recurring_inactive', message: 'This repeating appointment is paused.' } });
+    s.table().vm.$emit('action', { actionId: 'materialize', row: series('r1') });
+    await settle();
+    expect(toastError).toHaveBeenCalledWith('This repeating appointment is paused.');
+    expect(toast).not.toHaveBeenCalled();
+  });
+
   // APPOINTMENT-F14: saving an edit says to whom the appointments go, only what
   // happened, and each one that kept its time with its date as the reader reads dates.
   it('after «Edit series» says who the appointments go to and what kept its time', async () => {

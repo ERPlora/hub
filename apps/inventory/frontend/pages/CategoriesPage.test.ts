@@ -263,6 +263,14 @@ describe('CategoriesPage: import and the query of the list', () => {
     expect((report.props('report') as { failed: unknown[] }).failed).toHaveLength(2);
   });
 
+  it('a file that cannot be read says so in a toast', async () => {
+    const s = await setup();
+    await s.show(LIST);
+    s.table().vm.$emit('import', new File(['not a workbook'], 'categorias.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    await flush();
+    expect(toastError).toHaveBeenLastCalledWith('The file could not be read');
+  });
+
   it('a file without rows says so', async () => {
     const s = await setup();
     await s.show(LIST);

@@ -104,6 +104,7 @@ describe('guardrail: what a screen says about an action floats as a toast, never
     const fine = page(
       script,
       '  <AppPage>',
+      '    <InlineFeedback v-if="failed" tone="danger">Could not load</InlineFeedback>',
       '    <DataTable :rows="rows">',
       '      <template #empty><InlineFeedback v-if="pageError" tone="danger">{{ pageError }}</InlineFeedback></template>',
       '    </DataTable>',
