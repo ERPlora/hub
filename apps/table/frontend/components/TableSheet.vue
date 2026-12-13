@@ -88,7 +88,11 @@ const canSeat = computed(() => session.can('table.add_session'));
 const canChange = computed(() => session.can('table.change_session'));
 const canMove = computed(() => session.can('table.transfer_session'));
 
-const free = computed(() => props.table?.status === 'available' || props.table?.status === 'reserved');
+// A table Occupied only by an order from its QR that waits has no check yet: it seats a party as a free one does.
+const free = computed(() => {
+  const status = props.table?.status;
+  return status === 'available' || status === 'reserved' || (status === 'occupied' && !props.table?.checks.length);
+});
 const check = computed(() => props.table?.checks.find((row) => row.id === checkId.value) ?? null);
 const title = computed(() => (props.table ? t('table.sheet.title', { number: props.table.number }) : ''));
 const startGuests = computed(() => (props.table?.hold?.reserving && props.table.hold.party_size) || props.table?.capacity || 1);

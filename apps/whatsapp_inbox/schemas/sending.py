@@ -9,6 +9,7 @@ from pydantic import ValidationInfo, field_validator
 
 from apps.whatsapp_inbox.schemas.fields import (
     A_CONVERSATION,
+    A_CONVERSATION_SAID,
     A_SAMPLE,
     CONVERSATION,
     CONVERSATION_REFERENCE,
@@ -55,7 +56,7 @@ class SendIn(Schema):
         json_schema_extra=CUSTOMER_CONTACT,
     )
     conversation: Reference | None = Field(
-        None, validate_default=True, description=CONVERSATION_REFERENCE
+        None, validate_default=True, description=CONVERSATION_REFERENCE, json_schema_extra=A_CONVERSATION_SAID
     )
     template: TemplateSendIn | None = Field(
         None,

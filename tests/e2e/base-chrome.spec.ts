@@ -22,7 +22,7 @@ import { shown, THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { untilStill } from './still';
-import { decodeSubs } from './live-streams';
+import { decodeSubs } from './live-subscriptions';
 import { A, STACK } from './stack';
 import { topbarMore, topbarMoreMenu } from './topbar';
 

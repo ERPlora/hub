@@ -23,6 +23,17 @@ def test_the_fiscal_certificate_key_comes_from_the_environment(load_settings):
     )
 
 
+def test_the_microsoft_sign_in_application_comes_from_the_environment(load_settings):
+    """ERPlora's application at Microsoft, with which the email inbox reads and sends a Microsoft mailbox through
+    Graph; without it no such mailbox can be reached, and Microsoft's addresses are fixed."""
+    loaded = load_settings(**PRODUCTION_ENV)
+    assert (loaded["MICROSOFT_CLIENT_ID"], loaded["MICROSOFT_CLIENT_SECRET"]) == ("", "")
+    loaded = load_settings(**PRODUCTION_ENV, MICROSOFT_CLIENT_ID="app-id", MICROSOFT_CLIENT_SECRET="app-secret")
+    assert (loaded["MICROSOFT_CLIENT_ID"], loaded["MICROSOFT_CLIENT_SECRET"]) == ("app-id", "app-secret")
+    assert loaded["MICROSOFT_AUTHORITY"] == "https://login.microsoftonline.com/common"
+    assert loaded["MICROSOFT_GRAPH_URL"] == "https://graph.microsoft.com/v1.0"
+
+
 def test_the_redsys_credentials_key_comes_from_the_environment(load_settings):
     """The key that seals the one a business signs its payments with (Redsys); without it the Hub starts and refuses,
     visibly, to keep one."""

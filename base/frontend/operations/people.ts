@@ -19,7 +19,10 @@ export interface Person {
   initials: string;
   /** Null for whoever does not see the team's contact details (`base.view_team_contact`). */
   email: string | null;
+  /** The role of their invitation, erplora.com's. */
   role: HubRole;
+  /** The role that rules what they may do here, in words: the business's own by its name, else their invitation's. */
+  role_name: string;
   ways: PersonWays;
   /** How they get in, in words («Account + PIN»). */
   access: string;

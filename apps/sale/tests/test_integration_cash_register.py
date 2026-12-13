@@ -46,6 +46,8 @@ def test_with_the_drawer_closed_cash_is_refused_and_nothing_is_charged():
     assert refusal.value.message == (
         "The cash register is closed: open a cash session to charge in cash."
     )
+    # It is about how the sale is paid: the charge sheet takes it away once another way is chosen.
+    assert refusal.value.fields == {"payments": refusal.value.message}
     assert Sale.objects.count() == 0
     # The refusal burns no number of the day.
     assert not SaleCounter.objects.filter(last__gt=0).exists()

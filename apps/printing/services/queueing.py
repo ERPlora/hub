@@ -235,7 +235,7 @@ def _copies(data: JobCreateIn, settings) -> int:
         "E) and the answer lists the lines: ask which one shows «€» right and set the printer to text with that "
         "line's values (printing.printer.update); none of them, it stays graphic.",
         "risk": "normal",
-        "check": "printing.printer.check",
+        "check": "printing.printer.find",
     },
 )
 def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
@@ -304,7 +304,7 @@ def test_printer(ctx: OperationContext, data: PrinterTestIn) -> dict:
         "printer, which has no drawer. When the answer says no device that prints that printer is on, say the drawer "
         "opens once a device set up in Printing › Devices takes it, never that it opened.",
         "risk": "normal",
-        "check": "printing.printer.check",
+        "check": "printing.printer.find",
     },
 )
 def test_drawer(ctx: OperationContext, data: PrinterRefIn) -> dict:

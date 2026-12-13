@@ -33,6 +33,7 @@ import { hubAssistant } from '../base/frontend/lib/assistant-hub';
 import { boardComponents } from '../base/frontend/lib/board-components';
 import { reloadOrForgetGone } from '../base/frontend/lib/change-business';
 import { type HubHome, readJsonBlock } from '../base/frontend/lib/embedded';
+import { doorScriptOrigins } from '../base/frontend/lib/public-door';
 import { openReportProblem } from '../base/frontend/lib/report-problem';
 import { screenTitle } from '../base/frontend/lib/screen-title';
 import { shellSidebar, SIDEBAR } from '../base/frontend/lib/sidebar';
@@ -232,6 +233,8 @@ export async function boot(
       tableTools: tableTools(shellSession, readJsonBlock<HubHome>('hub-home', doc)?.table_tools ?? []),
     },
     actionNotices: useHubActionNotices,
+    // Google's reCAPTCHA scripts, only on a public page that sends while it is on.
+    trustedScriptOrigins: doorScriptOrigins(doc),
   });
   provideLiveClient(client, app);
   translate = (key, values) => (app.config.globalProperties as unknown as { $t: Translate }).$t(key, values);

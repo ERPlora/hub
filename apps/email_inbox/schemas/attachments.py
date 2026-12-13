@@ -26,4 +26,5 @@ class LocatedOut(Schema):
     folder: str = Field("", description="The folder's name on the server.")
     uidvalidity: int | None = Field(None, description="The folder's UIDVALIDITY the email was read with.")
     uid: int | None = Field(None, description="The email's UID in the folder.")
-    part: str = Field("", description="Where the file is in the email (IMAP part number).")
+    remote_id: str = Field("", description="The email's id at Microsoft, for one of a Microsoft account.")
+    part: str = Field("", description="Where the file is in the email (MIME part number).")

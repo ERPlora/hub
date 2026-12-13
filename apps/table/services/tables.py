@@ -140,7 +140,7 @@ def create_table(ctx: OperationContext, data: TableIn) -> dict:
     _stamp(table, ctx, created=True)
     _save_unique(table)
     record_event(ctx, events.TABLE_CREATED, {"id": str(table.pk)})
-    return table_out(table)
+    return table_out(table, ctx.scope)
 
 
 @operation(
@@ -195,7 +195,7 @@ def bulk_create_tables(ctx: OperationContext, data: TableBulkIn) -> dict:
     record_event(
         ctx, events.TABLE_CREATED, {"ids": [str(table.pk) for table in created]}
     )
-    return {"rows": [table_out(table) for table in created]}
+    return {"rows": [table_out(table, ctx.scope) for table in created]}
 
 
 @operation(
@@ -243,7 +243,7 @@ def update_table(ctx: OperationContext, data: TablePatchIn) -> dict:
     _stamp(table, ctx)
     _save_unique(table)
     record_event(ctx, events.TABLE_UPDATED, {"id": str(table.pk)})
-    return table_out(table)
+    return table_out(table, ctx.scope)
 
 
 @operation(
@@ -279,7 +279,7 @@ def move_table(ctx: OperationContext, data: TableMoveIn) -> dict:
     _stamp(table, ctx)
     table.save()
     record_event(ctx, events.TABLE_UPDATED, {"id": str(table.pk)})
-    return table_out(table)
+    return table_out(table, ctx.scope)
 
 
 @operation(

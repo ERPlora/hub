@@ -142,6 +142,7 @@ def give_back(ctx: OperationContext, rectified: Invoice, quotes: list[Quote]) ->
     input=QuoteConvertIn,
     output=QuoteOut,
     ai={
+        "check": ("invoice.quote.find", "invoice.invoice.customer"),
         "asks": {
             "en": (
                 "turn quote PRE-2026-000001 into an invoice",

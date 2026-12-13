@@ -10,11 +10,13 @@ of them. The roles are erplora.com's, with how many people and permissions each 
 import base64
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 from django.contrib.auth.hashers import make_password
 from django.core.cache import cache
 from django.utils import timezone
+from django.utils.translation import override
 from live.assistant import description
 from live.context import OperationContext
 from live.errors import OperationError
@@ -28,7 +30,9 @@ from base import people as people_rules
 from base.permissions import access_for
 from base.models.access import AccessSettings, Credential
 from base.models import Hub, Membership
+from base.tenancy.context import use_hub
 from base.tenancy.tests.business import A, B, HOST, HUB_DB, in_business_a
+from base.tests.roles import a_role, held_by
 from base.tests.routes import bound_routes, spa_routes
 from base.tests.test_access_pin import a_device, door
 
@@ -119,6 +123,36 @@ class TestWhoIsInTheBusiness:
         assert [entry["id"] for entry in answer["people"]] == ["saas:1", "saas:4", "saas:3"]
         assert row(answer, "saas:4")["role"] == "hub_manager"
         assert row(answer, "saas:1")["me"] is True and row(answer, "saas:3")["me"] is False
+
+    def test_the_role_is_the_one_that_rules_them_here_the_businesss_own_by_its_name(self, client, olga, eva, mario):
+        held_by(eva, a_role("Cashier"))
+        client.force_login(olga)
+        answer = people(client)
+        assert row(answer, "saas:3")["role_name"] == "Cashier"
+        assert row(answer, "saas:3")["role"] == "hub_employee"
+        assert [row(answer, f"saas:{one}")["role_name"] for one in (1, 4)] == ["Owner", "Manager"]
+
+    def test_the_role_is_named_in_the_readers_language_and_the_businesss_own_as_it_wrote_it(self, client, olga, eva, mario):
+        held_by(eva, a_role("Cajero"))
+        client.force_login(olga)
+        response = client.get("/api/people", HTTP_HOST=HOST, HTTP_ACCEPT_LANGUAGE="es")
+        assert response.status_code == 200, response.content
+        assert [row(response.json(), f"saas:{one}")["role_name"] for one in (1, 4, 3)] == ["Propietario", "Encargado", "Cajero"]
+
+    def test_the_owner_and_the_accountancy_firm_keep_the_one_of_their_invitation(self, client, olga, make_user):
+        firm = make_user("saas:5", host=A.key, role=Membership.Role.ACCOUNTANT, first_name="Gema")
+        cashier = a_role("Cashier")
+        held_by(olga, cashier)
+        held_by(firm, cashier)
+        client.force_login(olga)
+        answer = people(client)
+        assert [row(answer, f"saas:{one}")["role_name"] for one in (1, 5)] == ["Owner", "Accountant"]
+
+    def test_a_role_held_in_another_business_is_not_this_ones(self, client, olga, eva, hub_b):
+        with use_hub(hub_b):
+            held_by(eva, a_role("Theirs"))
+        client.force_login(olga)
+        assert row(people(client), "saas:3")["role_name"] == "Employee"
 
     def test_how_each_person_gets_in_the_account_always_then_pin_and_badge(self, client, olga, eva, mario):
         with_pin("saas:3")
@@ -413,6 +447,16 @@ class TestTheRoles:
         assert all(role["origin"] == "basic" for role in roles.values())
         assert roles["hub_manager"]["label"] == "Manager"
 
+    @pytest.mark.parametrize("language", ["en", "es"])
+    def test_a_role_has_one_name_whether_the_server_or_the_screen_says_it(self, language):
+        # «Role» of Staff is said by the server; the Roles tab, a person's page and «My profile» say it from the
+        # screen's catalogue.
+        catalogue = json.loads((Path(__file__).parents[1] / "frontend" / "locale" / f"{language}.json").read_text())
+        with override(language):
+            server = {role.value: str(role.label) for role in Membership.Role}
+        assert catalogue["base"]["people"]["roles"] == server
+        assert catalogue["base"]["profile"]["roles"] == server
+
 
 class TestPermissions:
     """What each role may do is checked on every operation (``@operation``), whatever the caller."""
@@ -434,8 +478,9 @@ class TestFollowedLive:
         from base import events
 
         on = live_registry.subscribable
+        # A role of the business given to a person, or renamed, changes the role their row says.
         people_events = sorted(
-            {events.PIN_SET, events.PROFILE_UPDATED, events.HUB_STATE_APPLIED, *events.PERSON_EVENTS}
+            {events.PIN_SET, events.PROFILE_UPDATED, events.HUB_STATE_APPLIED, *events.PERSON_EVENTS, *events.ROLE_EVENTS}
         )
         assert on["base.person.list"] == people_events
         assert on["base.person.detail"] == people_events

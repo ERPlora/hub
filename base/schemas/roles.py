@@ -7,7 +7,7 @@ from ninja import Schema
 from pydantic import Field
 
 from base.schemas.assistant import ReadOn, names
-from base.schemas.people import PersonIn
+from base.schemas.people import PersonId
 
 #: What a role does with a permission, as ``base.roles`` keeps it.
 State = Literal["on", "approval", "off"]
@@ -19,6 +19,10 @@ STATE = (
 ROLE_SAID = "A role's key, from base.role.list: hub_owner, hub_admin, hub_manager… for a basic one, an id for the business's own."
 #: The mark of a datum that names a role, for the assistant's card to call it as its list does.
 NAMED = names("base.role.detail", by="role", name=("label",))
+# The role and the person a write on roles takes, read as that write finds them (``base.role.find``, ``base.role.person``):
+# the card names the one found, and words several fit, or none, draw no card.
+FOUND = names("base.role.find", by="role", name=("label",))
+PERSON_FOUND = names("base.role.person", by="person")
 
 
 class RoleListIn(Schema):
@@ -50,10 +54,11 @@ class RoleListOut(Schema):
 
 
 class RoleIn(Schema):
+    role: str = Field(title=gettext_noop("Role"), description=ROLE_SAID, json_schema_extra=FOUND)
+
+
+class RoleDetailIn(Schema):
     role: str = Field(title=gettext_noop("Role"), description=ROLE_SAID, json_schema_extra=NAMED)
-
-
-class RoleDetailIn(RoleIn):
     offset: ReadOn = 0
 
 
@@ -97,14 +102,15 @@ class RoleDeleteOut(Schema):
     key: str
 
 
-class RoleAssignIn(PersonIn):
+class RoleAssignIn(Schema):
+    person: PersonId = Field(json_schema_extra=PERSON_FOUND)
     role: str = Field(
         title=gettext_noop("Role"),
         description=(
             "The id of a role of the business (base.role.list) to give it to the person; the role of their invitation "
             "(``role`` in base.person.list) to return them to it. Any other basic role is given on erplora.com."
         ),
-        json_schema_extra=NAMED,
+        json_schema_extra=FOUND,
     )
 
 
