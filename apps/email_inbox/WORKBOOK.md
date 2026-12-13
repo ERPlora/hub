@@ -658,7 +658,8 @@ Entra: el documento, la dirección del cliente y la cuenta elegida.
 Sale: el correo, enviado por el servidor de la cuenta y guardado en su conversación; Facturación apunta el envío como
 siempre.
 Si falla: sin ninguna cuenta conectada o sin acceso a ninguna, la ventana no ofrece **Enviar desde** y el correo sale
-como hoy. Si la cuenta elegida pide revisar la contraseña, se dice y no sale nada; si el servidor lo rechaza, el envío
+como hoy. Si la cuenta elegida pide revisar la contraseña, o volver a iniciar sesión con Microsoft si es una cuenta de
+Microsoft, se dice y no sale nada; si el servidor lo rechaza, el envío
 queda como no enviado con su motivo, como cualquier envío de Facturación; si no contesta, queda como no enviado en
 Facturación y en la bandeja, sin reintentarlo solo.
 Implicados: INVOICE-F26, INVOICE-F34, EMAIL_INBOX-F13

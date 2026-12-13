@@ -665,7 +665,7 @@ attached: the assistant asks for it to be attached again.
 Involved: BASE-F94, BASE-F97
 
 ### EMAIL_INBOX-F20 Send a quote or an invoice from one of the business's accounts
-<!-- from WORKBOOK.md sha256:26f7108b201a -->
+<!-- from WORKBOOK.md sha256:3f25744ac1e7 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -680,7 +680,8 @@ In: the document, the customer's address and the chosen account.
 Out: the email, sent through the account's server and stored in its conversation; Invoicing records the sending as
 always.
 If it fails: with no account connected or no access to any, the window does not offer **Send from** and the email goes
-out as today. If the chosen account asks to check the password, it is said and nothing goes out; if the server refuses
+out as today. If the chosen account asks to check the password, or to sign in with Microsoft again if it is a Microsoft
+account, it is said and nothing goes out; if the server refuses
 it, the sending stays as not sent with its reason, like any sending of Invoicing; if it does not answer, it stays as not
 sent in Invoicing and in the inbox, without being tried again on its own.
 Involved: INVOICE-F26, INVOICE-F34, EMAIL_INBOX-F13
