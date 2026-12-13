@@ -220,7 +220,22 @@
         "erasedCustomer": "Deleted customer",
         "remove": "Remove from table",
         "seatFailed": "The check could not be seated at that table.",
-        "removeFailed": "The table could not be taken off the check."
+        "removeFailed": "The table could not be taken off the check.",
+        "withWaiting": "{label} · Order to accept",
+        "waiting": "Order to accept",
+        "waitingHint": "An order from this table's QR is waiting: tap it to accept or reject it.",
+        "chipInZone": "Table {number} · {zone}",
+        "order": {
+          "arrived": "Arrived at {time}",
+          "total": "Total",
+          "accept": "Accept",
+          "reject": "Reject",
+          "rejectTitle": "Reject table {number}'s order?",
+          "rejectMessage": "Nothing of it goes on the table nor to the kitchen. It cannot be undone.",
+          "accepted": "Table {number}'s order accepted.",
+          "rejected": "Table {number}'s order rejected.",
+          "failed": "The order could not be decided."
+        }
       },
       "options": {
         "choose": "Choose {n}",
