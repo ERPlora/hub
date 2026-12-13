@@ -447,6 +447,8 @@ Pasos:
    Bea, que vuelve a salir Reservada cuando Ana se va.
 3. Si el grupo ya se sentó en esa mesa desde el plano (gastando la retención de esta reserva), solo se
    marca la reserva, con la cuenta de la mesa.
+4. Lo dice un aviso que flota y se va solo, sin mover la tabla: «Reserva de Ana García sentada en la mesa 5
+   (Terraza): su cuenta está abierta en Ventas.» o, sin mesa, «Reserva de Ana García sentada.».
 Entra: la reserva.
 Sale: la reserva sentada y, si se pudo, la cuenta de la mesa (avisa:
 `reservation.reservation.status_changed`; Mesas avisa `table.session.opened`).
@@ -537,6 +539,8 @@ Pasos:
    franja con sitio: es el personal quien la hace, a menudo para ahora mismo (sin antelación, días
    máximos ni límites de comensales). Con la franja llena, avisa «¿Reservar igualmente?» y ofrece
    «Convertir igualmente».
+3. Lo dice un aviso que flota y se va solo, sin mover la tabla: «Ana García ya tiene reserva el jueves,
+   15 de octubre · 21:00.».
 Entra: la entrada.
 Sale: la reserva (origen «Lista de espera») y la entrada convertida (avisa:
 `reservation.reservation.created`, `reservation.waitlist.converted`).

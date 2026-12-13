@@ -4,6 +4,7 @@
 // on each row and the table's «Download». An employee sees only their own (no Person, no Correct); a manager
 // sees the team, filters by Person (with a search), Month and Status, and «Clocked in now» on top.
 import { DataTable } from '@erplora/ui/components';
+import { toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -237,11 +238,13 @@ describe('RecordsPage for a manager (ATTENDANCE-F07)', () => {
     expect(s.wrapper.findComponent(HistoryModal).props()).toMatchObject({ open: true, record: ROWS[0] });
   });
 
-  it('a correction says so', async () => {
+  it('a correction says so in a toast, which leaves the list where it is', async () => {
     const s = await setup();
     s.wrapper.findComponent(CorrectionModal).vm.$emit('corrected', ROWS[1]);
     await flush();
-    expect(s.find('attendance-records-corrected').text()).toContain('Working day corrected.');
+    expect(toastSuccess).toHaveBeenCalledOnce();
+    expect(toastSuccess).toHaveBeenCalledWith('Working day corrected.');
+    expect(s.find('attendance-records-corrected').exists()).toBe(false);
   });
 
   it('a month without days says so', async () => {

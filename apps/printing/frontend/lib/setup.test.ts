@@ -8,10 +8,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  brandKey,
   changedDetails,
   currentWifi,
-  FACTORY_DETAILS,
+  factoryDetails,
   findPrintersToSetUp,
+  needsPrinterPassword,
   setupBrands,
   setUpNetworkPrinter,
   setUpWifiPrinter,
@@ -37,6 +39,11 @@ describe('setupBrands', () => {
     expect(await setupBrands(null)).toEqual([]);
     expect(await setupBrands(refusing('Command erplora_printer_setup_brands not found'))).toEqual([]);
     expect(await setupBrands(refusing('not_the_linked_hub'))).toEqual([]);
+  });
+
+  it('keeps the flags the app sends with a brand', async () => {
+    const EPSON = { id: 'epson_wifi', name: 'Epson WiFi', wifi: true, needs_printer_password: true };
+    expect(await setupBrands(answering([{ id: 'xprinter', name: 'Xprinter' }, EPSON]))).toEqual([{ id: 'xprinter', name: 'Xprinter' }, EPSON]);
   });
 
   it('keeps only what reads as a brand', async () => {
@@ -95,9 +102,33 @@ describe('setUpNetworkPrinter', () => {
 });
 
 describe('takesWifi', () => {
-  it('is the brand set up on a WiFi of its own, not one plugged into the router', () => {
-    expect(takesWifi('iggual_wifi')).toBe(true);
-    expect(takesWifi('iggual')).toBe(false);
+  it('is a brand the app says is set up on a WiFi of its own, not one plugged into the router', () => {
+    expect(takesWifi({ id: 'epson_wifi', name: 'Epson WiFi', wifi: true })).toBe(true);
+    expect(takesWifi({ id: 'iggual_wifi', name: 'Iggual WiFi', wifi: true })).toBe(true);
+    expect(takesWifi({ id: 'xprinter', name: 'Xprinter' })).toBe(false);
+    expect(takesWifi(undefined)).toBe(false);
+  });
+
+  it('keeps the Iggual WiFi a WiFi brand with an app older than the flag', () => {
+    expect(takesWifi({ id: 'iggual_wifi', name: 'Iggual WiFi' })).toBe(true);
+  });
+});
+
+describe('needsPrinterPassword', () => {
+  it('is a brand the app says needs the printer’s own password', () => {
+    expect(needsPrinterPassword({ id: 'epson_wifi', name: 'Epson WiFi', wifi: true, needs_printer_password: true })).toBe(true);
+    expect(needsPrinterPassword({ id: 'iggual_wifi', name: 'Iggual WiFi', wifi: true })).toBe(false);
+    expect(needsPrinterPassword(undefined)).toBe(false);
+  });
+});
+
+describe('brandKey', () => {
+  const has = (key: string) => key === 'printing.setUp.wifi.brands.epson_wifi.networkUnavailableHint';
+
+  it('is the brand’s own words when the catalogue has them, else the words for every brand', () => {
+    expect(brandKey('printing.setUp.wifi.networkUnavailableHint', 'epson_wifi', has)).toBe('printing.setUp.wifi.brands.epson_wifi.networkUnavailableHint');
+    expect(brandKey('printing.setUp.wifi.networkUnavailableHint', 'iggual_wifi', has)).toBe('printing.setUp.wifi.networkUnavailableHint');
+    expect(brandKey('printing.setUp.wifi.unreachableHint', 'epson_wifi', has)).toBe('printing.setUp.wifi.unreachableHint');
   });
 });
 
@@ -194,14 +225,18 @@ describe('setUpWifiPrinter', () => {
 });
 
 describe('changedDetails', () => {
-  it('starts from the factory values of the printer’s own network', () => {
-    expect(FACTORY_DETAILS).toEqual({ ssid: 'Printer', password: '', address: '10.10.100.254' });
+  const IGGUAL_WIFI = factoryDetails('iggual_wifi');
+
+  it('starts from the factory values of the printer’s own network that the window knows, and blank for the others', () => {
+    expect(IGGUAL_WIFI).toEqual({ ssid: 'Printer', password: '', address: '10.10.100.254' });
+    expect(factoryDetails('epson_wifi')).toEqual({ ssid: '', password: '', address: '' });
   });
 
   it('keeps only what the person changed, so the app still finds the rest by itself', () => {
-    expect(changedDetails(FACTORY_DETAILS)).toEqual({});
-    expect(changedDetails({ ssid: 'HF-A11', password: 'clave 2', address: '10.10.100.254' })).toEqual({ ssid: 'HF-A11', password: 'clave 2' });
-    expect(changedDetails({ ssid: 'Printer', password: '', address: '192.168.4.1' })).toEqual({ address: '192.168.4.1' });
-    expect(changedDetails({ ssid: '', password: '', address: '' })).toEqual({});
+    expect(changedDetails(IGGUAL_WIFI, IGGUAL_WIFI)).toEqual({});
+    expect(changedDetails({ ssid: 'HF-A11', password: 'clave 2', address: '10.10.100.254' }, IGGUAL_WIFI)).toEqual({ ssid: 'HF-A11', password: 'clave 2' });
+    expect(changedDetails({ ssid: 'Printer', password: '', address: '192.168.4.1' }, IGGUAL_WIFI)).toEqual({ address: '192.168.4.1' });
+    expect(changedDetails({ ssid: '', password: '', address: '' }, IGGUAL_WIFI)).toEqual({});
+    expect(changedDetails({ ssid: '', password: 'k3y-0n-l4bel', address: '' }, factoryDetails('epson_wifi'))).toEqual({ password: 'k3y-0n-l4bel' });
   });
 });

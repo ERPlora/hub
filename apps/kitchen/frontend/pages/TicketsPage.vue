@@ -15,7 +15,7 @@ import {
   InlineFeedback,
 } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonInput } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
@@ -159,7 +159,6 @@ const reprint = useCommand('kitchen.ticket.reprint');
 const cancel = useCommand('kitchen.ticket.cancel');
 const STEPS = { start, ready, serve, recall } as const;
 const actionError = ref<ApiError | null>(null);
-const reprinted = ref<string | null>(null);
 
 const target = ref<TicketRowOut | null>(null);
 const detailOpen = ref(false);
@@ -171,7 +170,6 @@ const canDismiss = useUnsavedFormOnOpen('kitchen-tickets-cancel', reason, cancel
 
 async function step(run: () => Promise<unknown>): Promise<void> {
   actionError.value = null;
-  reprinted.value = null;
   try {
     await run();
   } catch (refused) {
@@ -189,7 +187,7 @@ function onAction({ actionId, row }: { actionId: string; row: TicketRowOut }): v
   } else if (actionId === 'reprint') {
     void step(async () => {
       await reprint.run({ ticket_id: row.id });
-      reprinted.value = row.number;
+      toastSuccess(t('kitchen.tickets.reprinted', { number: row.number }));
     });
   } else if (actionId in STEPS) {
     void step(() => STEPS[actionId as keyof typeof STEPS].run({ ticket_id: row.id }));
@@ -231,13 +229,6 @@ async function confirmCancel(): Promise<void> {
       :heading="$t('kitchen.tickets.actionError')"
     >
       {{ actionError.message }}
-    </InlineFeedback>
-    <InlineFeedback
-      v-if="reprinted"
-      tone="success"
-      data-testid="kitchen-tickets-reprinted"
-    >
-      {{ $t('kitchen.tickets.reprinted', { number: reprinted }) }}
     </InlineFeedback>
     <DataTable
       v-if="!blocked"

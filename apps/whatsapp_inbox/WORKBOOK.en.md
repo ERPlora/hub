@@ -421,7 +421,7 @@ If it fails: the reason with **Retry**.
 Involved: the bell in the top bar, the installed app's notifications, BASE-F119
 
 ### WHATSAPP_INBOX-F10 Erase the data of a number with no card
-<!-- from WORKBOOK.md sha256:f66332db2d6a -->
+<!-- from WORKBOOK.md sha256:8096bb5c5ff4 -->
 Status: done
 Actor: owner, administrator
 Screen: Inbox
@@ -429,7 +429,8 @@ Steps:
 1. Open the conversation of the person who asks to erase their data.
 2. Press **Erase this number's data**; read "Erase this number's data?" with the number and the warning that it
    cannot be undone; press **Erase data** (or **Cancel**).
-3. The panel closes, the conversation leaves the list and "The data of this number has been erased." shows.
+3. The panel closes, the conversation leaves the list and a notice that floats and leaves on its own,
+   without moving the list, says "The data of this number has been erased."
 In: the conversation and the confirmation.
 Out: number, name, texts, attachments and notes emptied in the Hub at once; conversation closed and erased. If they
 write again, a new conversation starts. Notice `whatsapp_inbox.conversation.erased` with the identifier (no notice of
