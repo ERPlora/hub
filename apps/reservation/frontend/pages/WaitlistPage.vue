@@ -17,7 +17,7 @@ import {
   StatusPill,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref, shallowRef } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -144,7 +144,6 @@ const remove = useCommand('reservation.waitlist.delete');
 
 const formOpen = ref(false);
 const pageError = ref<string | null>(null);
-const outcome = ref<string | null>(null);
 const overbookRow = shallowRef<WaitlistOut | null>(null);
 const overbookMessage = ref('');
 const removing = shallowRef<WaitlistOut | null>(null);
@@ -155,7 +154,6 @@ const when = (row: WaitlistOut): string => `${formatDay(row.date, locale.value)}
 
 async function attempt(work: () => Promise<void>): Promise<boolean> {
   pageError.value = null;
-  outcome.value = null;
   try {
     await work();
     return true;
@@ -167,14 +165,15 @@ async function attempt(work: () => Promise<void>): Promise<boolean> {
 
 async function convertEntry(row: WaitlistOut, overbook: boolean): Promise<void> {
   pageError.value = null;
-  outcome.value = null;
   try {
     const done = await convert.run({ id: row.id, overbook });
     const booked = done.reservation;
-    outcome.value = t('reservation.waitlist.converted', {
-      guest: guestOf(booked),
-      when: `${formatDayInSentence(booked.date, locale.value)} · ${formatTime(booked.time, locale.value)}`,
-    });
+    toastSuccess(
+      t('reservation.waitlist.converted', {
+        guest: guestOf(booked),
+        when: `${formatDayInSentence(booked.date, locale.value)} · ${formatTime(booked.time, locale.value)}`,
+      }),
+    );
   } catch (caught) {
     const failure = caught as { code?: string; message?: string; fields?: Record<string, string> };
     // The server says when a full slot may be filled anyway (`fields.overbook`).
@@ -227,14 +226,6 @@ async function confirmRemove(): Promise<void> {
       :heading="$t('reservation.waitlist.actions.failed')"
     >
       {{ pageError }}
-    </InlineFeedback>
-    <InlineFeedback
-      v-if="outcome"
-      tone="success"
-      dismissible
-      data-testid="reservation-waitlist-outcome"
-    >
-      {{ outcome }}
     </InlineFeedback>
     <DataTable
       v-if="!blocked"

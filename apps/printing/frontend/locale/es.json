@@ -270,7 +270,16 @@
         "quota": "Lecturas con IA del mes agotadas",
         "unavailable": "El asistente no contestó",
         "notSupported": "Esta impresora no es de las que la app sabe configurar.",
-        "notSupportedHint": "Ponle la WiFi con el programa de su fabricante y después búscala con «Buscar impresoras»."
+        "notSupportedHint": "Ponle la WiFi con el programa de su fabricante y después búscala con «Buscar impresoras».",
+        "printerKey": "Contraseña de la impresora",
+        "printerKeyHint": "Viene en la hoja que imprime la impresora al encenderse y en su etiqueta.",
+        "brands": {
+          "epson_wifi": {
+            "networkUnavailableHint": "Acepta la conexión que pide Android. Si no encuentra la impresora, enciéndela sin cable de red para que emita su red.",
+            "unreachableHint": "Revisa la clave y que la red no sea solo WPA3, y vuelve a pulsar «Configurar». Si la tableta ya no encuentra la impresora, apágala y enciéndela sin cable de red.",
+            "detailsHint": "Cópialos de la hoja que imprime al encenderla sin cable de red."
+          }
+        }
       }
     },
     "summary": {

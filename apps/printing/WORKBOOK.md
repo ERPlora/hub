@@ -151,8 +151,9 @@ dirección), cada una con «Añadir» o «Ya añadida», con «Buscar otra vez»
 «Cerrar»; mientras busca, «Buscando impresoras…». Dentro de la app, si sabe configurar alguna marca de impresora de
 red, lleva además «Configurar mi impresora de red» (PRINTING-F25).
 
-La ventana **Configurar mi impresora de red** tiene «Marca» (las que sabe configurar la app; hoy, Iggual) y lista las
-impresoras de esa marca que contestan, también una nueva en su dirección de fábrica: «Iggual · 192.168.1.100» y debajo
+La ventana **Configurar mi impresora de red** tiene «Marca» (las que sabe configurar la app; hoy, Iggual y Xprinter,
+que se enchufan al router, e Iggual WiFi y Epson WiFi, que se ponen en la WiFi del negocio: PRINTING-F27 y
+PRINTING-F28). Con una marca de cable, lista las impresoras de esa marca que contestan, también una nueva en su dirección de fábrica: «Iggual · 192.168.1.100» y debajo
 «Dirección fija · MAC …» o «Dirección automática · MAC …», cada una con «Configurar» (la de dirección fija), «Añadir»
 (la que ya está en automático) o «Ya añadida» (el negocio ya tiene una impresora en esa dirección). Mientras busca,
 «Buscando impresoras Iggual…»; mientras configura una, «Poniendo la impresora en automático… tarda unos segundos.», y
@@ -285,6 +286,7 @@ cierra sin preguntar (BASE-F05).
 | PRINTING-F25 | Poner en automático una impresora de red recién sacada de la caja | común | hecho |
 | PRINTING-F26 | Dejar la cuenta y el tique a la caja principal | común | hecho |
 | PRINTING-F27 | Poner en marcha una impresora WiFi recién sacada de la caja | común | no hecho — falta en la app de ERPlora para Android y en la ventana «Configurar mi impresora de red» |
+| PRINTING-F28 | Poner en marcha una impresora Epson WiFi recién sacada de la caja | común | no hecho — hecho según la documentación de Epson, falta probarlo con una impresora |
 
 ### PRINTING-F01 Ver cómo va la impresión
 Estado: hecho
@@ -946,8 +948,9 @@ Pasos:
 1. Enchufa al router la impresora nueva. Sale de fábrica con una dirección fija (la Iggual, 192.168.1.100) que casi
    nunca es la de la red del local, y por eso «Buscar impresoras» no la ve.
 2. En **Impresión → Impresoras**, pulsa «Buscar impresoras» y, en la ventana, «Configurar mi impresora de red».
-3. Elige la marca de tu impresora de cable en «Marca» (hoy, «Iggual»). La app pregunta a las impresoras de esa marca
-   y lista las que contestan, aunque estén en otra red: la nueva es la de «Dirección fija».
+3. Elige la marca de tu impresora de cable en «Marca» (hoy, «Iggual» y «Xprinter»). La app pregunta a las impresoras
+   de esa marca y lista las que contestan, aunque estén en otra red: la nueva es la de «Dirección fija». La Xprinter la
+   configura la app según la documentación del fabricante: aún no la hemos probado con una impresora.
 4. Pulsa «Configurar» en la tuya. La app la pone en automático, la impresora se reinicia y unos segundos después
    vuelve con la dirección que le da el router.
 5. Se abre «Nueva impresora» con su nombre («Iggual (192.168.100.174)»), su dirección y el puerto 9100 ya puestos, y
@@ -956,8 +959,8 @@ Pasos:
 6. Una que ya estaba en automático dice «Añadir»: no se reinicia, se añade tal cual.
 Entra: la marca y la impresora que eliges.
 Sale: la impresora en automático, con su dirección nueva, y dada de alta en el negocio como en PRINTING-F03.
-Si falla: si no contesta ninguna, «No ha contestado ninguna impresora Iggual.» y «Comprueba que está encendida y
-conectada al router con su cable.». Si la impresora no vuelve con su dirección nueva: «La impresora no ha vuelto con su
+Si falla: si no contesta ninguna, «No ha contestado ninguna impresora Iggual.» (con la marca elegida) y «Comprueba que
+está encendida y conectada al router con su cable.». Si la impresora no vuelve con su dirección nueva: «La impresora no ha vuelto con su
 dirección nueva. Imprime su hoja de configuración con el botón de la impresora y sigue su manual para ponerla en
 automático.». Si el dispositivo no llega a ella, «Este dispositivo no ha podido hablar con la impresora.». Sin permiso
 para la red local, con la app sin vincular al negocio o si la búsqueda falla, los mismos avisos que en «Buscar
@@ -1071,6 +1074,51 @@ Si el negocio ya tenía una impresora en su dirección nueva: «La impresora est
 que no sabe configurar esta marca, o en un Android anterior al 10, «Iggual WiFi» no sale en «Marca».
 Implicados: PRINTING-F03, PRINTING-F25, EXPENSE-F02, EXPENSE-F03, COMBO-F20, BASE-F104, HUB_APP-F36 (ERPlora/app)
 
+### PRINTING-F28 Poner en marcha una impresora Epson WiFi recién sacada de la caja
+Estado: no hecho — la app de ERPlora para Android y la ventana «Configurar mi impresora de red» la ponen en marcha
+según la documentación de Epson, pero aún no la hemos probado con una impresora (ERPlora/app#153)
+Actor: administrador, responsable
+Pantalla: Impresoras (ventanas «Buscar impresoras» y «Configurar mi impresora de red»; solo dentro de la app de ERPlora
+para Android 10 o superior)
+Pasos:
+1. Enciende la impresora sin cable de red. Así emite su propia red e imprime una hoja con su nombre, su contraseña y un
+   código QR.
+2. En **Impresión → Impresoras**, pulsa «Buscar impresoras» y, en la ventana, «Configurar mi impresora de red».
+3. Elige «Epson WiFi» en «Marca». La opción solo sale si la app instalada sabe configurarla.
+4. «Red WiFi» sale ya rellena con la red a la que está conectada la tableta. Escribe su clave en «Clave de la WiFi» y,
+   en «Contraseña de la impresora», la que trae la hoja que ha impreso o la etiqueta de la impresora. «Configurar» no
+   se enciende sin las dos. Las claves solo viajan a la impresora: no se guardan en el Hub ni en ningún registro.
+5. Pulsa «Configurar». Android pregunta si la tableta se conecta a la red de la impresora: acéptalo. La ventana dice
+   «Conectando con la impresora…».
+6. La app le pasa la WiFi del negocio y espera a que la impresora se reinicie sola, alrededor de un minuto: «Esperando
+   a la impresora en la WiFi del negocio…». No hay que tocar la impresora.
+7. La impresora aparece en la WiFi del negocio y se abre «Nueva impresora» con su nombre («Epson WiFi
+   (192.168.100.176)»), su dirección y el puerto 9100 ya puestos, y sale «Impresora lista en 192.168.100.176: dale su
+   función y guárdala.». Elige su «Función» y pulsa «Guardar», como al añadir una impresora por su dirección.
+8. Mientras la app trabaja, la ventana no se cierra hasta que acaba, como en PRINTING-F27.
+Entra: la marca, la WiFi de la tableta, su clave y la contraseña de la impresora, que solo pasan de camino a la
+impresora.
+Sale: la impresora en la WiFi del negocio, con la dirección que le da el router, y dada de alta en el negocio como en
+PRINTING-F03. Ninguna clave queda guardada en el Hub. La app no sabe la MAC de esta impresora: si el router le cambia
+después la dirección, la app no la sigue; búscala otra vez con «Buscar impresoras» o reserva su dirección en el router.
+Si falla:
+- si la tableta no llega a la red de la impresora, «La tableta no se ha podido conectar a la impresora.» y «Acepta la
+  conexión que pide Android. Si no encuentra la impresora, enciéndela sin cable de red para que emita su red.», con
+  «Poner los datos de mi impresora», como en PRINTING-F27: abre la red y la dirección de la impresora, vacías porque la
+  app las busca sola, con «Cópialos de la hoja que imprime al encenderla sin cable de red.». Con esta marca no salen
+  los pasos del botón de la Iggual ni «Rellenar con una foto»;
+- si después la impresora no aparece en la WiFi del negocio, «La impresora no ha aparecido en la WiFi del negocio.» y
+  «Revisa la clave y que la red no sea solo WPA3, y vuelve a pulsar «Configurar». Si la tableta ya no encuentra la
+  impresora, apágala y enciéndela sin cable de red.»;
+- si la tableta llega a la impresora pero esta no contesta como espera la app, «Esta impresora no es de las que la app
+  sabe configurar.» y «Ponle la WiFi con el programa de su fabricante y después búscala con «Buscar impresoras».»;
+- sin permiso para la red local, con la app sin vincular al negocio o con cualquier otro fallo de la app, los mismos
+  avisos que en PRINTING-F27.
+Si el negocio ya tenía una impresora en su dirección nueva: «La impresora está lista: el negocio ya la tenía en
+192.168.100.176.», sin abrir «Nueva impresora». Con una app que no sabe configurar esta marca, o en un Android anterior
+al 10, «Epson WiFi» no sale en «Marca».
+Implicados: PRINTING-F03, PRINTING-F27, HUB_APP-F36 (ERPlora/app)
+
 ## Servicios: lo que entra y lo que sale
 
 Las demás apps y el asistente usan Impresión por estas operaciones, por su nombre; nunca sus tablas.
@@ -1099,7 +1147,7 @@ Las demás apps y el asistente usan Impresión por estas operaciones, por su nom
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Guarda los ajustes (solo lo que se manda) | ajustes | F06, F26 | `printing.settings.update` |
-| Da de alta una impresora | ajustes | F03, F25, F27 | `printing.printer.create` |
+| Da de alta una impresora | ajustes | F03, F25, F27, F28 | `printing.printer.create` |
 | Cambia una impresora, o la desactiva y activa | ajustes | F04 | `printing.printer.update` |
 | Encola la hoja de prueba de una impresora, o su prueba por letras | imprimir | F05 | `printing.printer.test` |
 | Encola la prueba del cajón de una impresora: lo abre sin imprimir nada | imprimir | F23 | `printing.printer.test_drawer` |
@@ -1501,6 +1549,11 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   con sus tres campos y «Rellenar con una foto», que lee la hoja de configuración con la misma pieza que Gastos y el
   menú del día; en la app, que la orden acepte la red, la clave y la dirección de la impresora y avise de una
   impresora de otra familia (hub#3590).
+- **Probar con una impresora la Xprinter (PRINTING-F25) y la Epson WiFi (PRINTING-F28)**: la app de ERPlora las
+  configura según la documentación de cada fabricante (ERPlora/app#154 y #153), sin haberlas probado con una impresora
+  de verdad. La ventana lee de la marca que manda la app si es WiFi (`wifi`) y si pide la contraseña de la impresora
+  (`needs_printer_password`); los textos propios de una marca van en `printing.setUp.wifi.brands.<marca>` y, sin ellos,
+  salen los de todas las marcas.
 - **El icono de Impresión**: `ion:print-outline` no está registrado en `@erplora/ui`; lo sustituye
   `lucide:receipt` (`UI-REQUESTS.md`, «Iconos»).
 

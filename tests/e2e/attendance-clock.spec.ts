@@ -15,8 +15,7 @@ import { shown, testid } from './page-on-view';
 import { psql } from './psql';
 import { type Credentials, EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
-import { clockIn } from './attendance-helpers';
-import { pickDayTime } from './date-time-fields';
+import { clockIn, correctClockIn } from './attendance-helpers';
 import { offersRowAction, rowAction } from './service-helpers';
 import { downloadFrom } from './list-tools-helpers';
 
@@ -160,10 +159,7 @@ test('a manager sees who is in, corrects a day with its reason, reads its histor
     })
       .format(new Date(Date.now() - 10 * 60_000))
       .replace(' ', 'T');
-    await pickDayTime(page, dialog.locator('[data-testid=attendance-correct-clock_in]'), earlier);
-    await dialog.locator('[data-testid=attendance-correct-reason] textarea').fill('Arrived earlier, forgot to clock in');
-    await dialog.locator('[data-testid=attendance-correct-submit]').click();
-    await expect(view.locator('[data-testid=attendance-records-corrected]')).toContainText('Working day corrected.');
+    await correctClockIn(page, dialog, earlier);
 
     // History: who, before → after, and the reason.
     await rowAction(page, 'attendance-records', day.id, 'history');
