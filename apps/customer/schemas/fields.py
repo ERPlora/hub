@@ -65,8 +65,6 @@ A_CUSTOMER_OF_SAID = names("customer.customer.said", by="customer", as_said=True
 A_GROUP_SAID = names("customer.group.find", by="group", as_said=True)
 A_TAG_SAID = names("customer.tag.find", by="tag", as_said=True)
 A_FIELD_SAID = names("customer.field.find", by="field", as_said=True)
-#: A customer said in words, named on the card of a write of another app by Customers' own card.
-A_CUSTOMER_SAID = names("customer.customer.detail", by="customer", as_said=True)
 #: A group or a tag of the card by its id, each named on the card.
 GroupId = Annotated[UUID, Field(json_schema_extra=A_GROUP)]
 TagId = Annotated[UUID, Field(json_schema_extra=A_TAG)]
