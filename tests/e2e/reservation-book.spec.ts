@@ -44,6 +44,7 @@ import {
 } from './reservation-book-helpers';
 import { ownerPage, pick, post, rowAction } from './service-helpers';
 import { startAfter } from './table-clock';
+import { toastSaying } from './toast-helpers';
 
 openTheBookAroundTheFile();
 
@@ -94,7 +95,7 @@ test('Take a reservation at a table, confirm it, see it Reserved on the plan, se
     await page.goto(`${A}/reservation/reservations`);
     await showDay(page, SOON.date);
     await rowAction(page, 'reservation-list', id, 'seat');
-    await expect(shown(page).locator('[data-testid=reservation-list-outcome]')).toContainText(`is seated at table 51 (${ZONE})`);
+    await expect(toastSaying(page, `${GUEST} is seated at table 51 (${ZONE}): its check is open in Sales.`)).toBeVisible();
     await expect(book(page)).toContainText('Seated');
     const seated = await api<{ table_session_id: string | null }>(context, A, 'GET', `/reservation/reservations/detail?id=${id}`);
     expect(seated.data.table_session_id).not.toBeNull();
@@ -154,7 +155,7 @@ test('Keep the waitlist: add a guest, mark her contacted and convert her into a 
 
     await rowAction(page, 'reservation-waitlist', id, 'convert');
     await expect(row).toContainText('Converted');
-    await expect(view.locator('[data-testid=reservation-waitlist-outcome]')).toContainText(`${WAITING} now has a reservation`);
+    await expect(toastSaying(page, `${WAITING} now has a reservation`)).toBeVisible();
     const booked = await api<{ rows: Array<{ guest_name: string; source: string }> }>(
       context,
       A,
@@ -301,10 +302,9 @@ test('Seating a party leaves the next reservation of its table held: Reserved ag
     for (const reservation of [first, next]) {
       await post(context, '/reservation/reservations/confirm', { id: reservation.id }, 200);
     }
-    const view = shown(page);
     await showDay(page, firstAt.date);
     await rowAction(page, 'reservation-list', first.id, 'seat');
-    await expect(view.locator('[data-testid=reservation-list-outcome]')).toContainText(`is seated at table 52 (${ZONE})`);
+    await expect(toastSaying(page, `${TAG} Ada is seated at table 52 (${ZONE}): its check is open in Sales.`)).toBeVisible();
     expect(psql(`select status from table_hold where source_ref = '${next.id}'`)).toBe('held');
 
     // A leaves: her empty check is closed and the table is Reserved again, for B.

@@ -27,6 +27,7 @@ import { A } from './stack';
 import { cleanUp as cleanUpCards, inputOf } from './customer-helpers';
 import { noHorizontalScroll, settled } from './service-helpers';
 import { expectInOpenedRow, ONE_LOOK } from './opened-row';
+import { toastSaying } from './toast-helpers';
 import {
   BUSINESS_PHONE,
   cleanUp,
@@ -268,7 +269,7 @@ test('WHATSAPP_INBOX-F10: erasing a number in the inbox has erplora.com forget i
     await expect(confirm).toBeVisible();
   });
   await confirm.locator('.ep-form-modal__submit').click();
-  await expect(shown(page).locator('[data-testid=whatsapp-inbox-erased]')).toContainText('The data of this number has been erased.');
+  await expect(toastSaying(page, 'The data of this number has been erased.')).toBeVisible();
   await expect(rowOf(page, phone)).toHaveCount(0);
   // erplora.com (door 6) confirmed: the number kept aside to ask it is gone.
   await expect.poll(() => erasure(id), { timeout: 30_000 }).toBe('done||');

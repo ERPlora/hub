@@ -3,8 +3,9 @@
 //   across, more than a third of a line down), with no «…» to say there is more. Wholly past the edge is hidden on
 //   purpose (a folded panel, a slide away); a box of 1 px or less, or one clipped away whole, is the screen reader's
 //   text. A box that scrolls on an axis frees the text on that axis: the person scrolls to it.
-// - Ellipsis: the box that cuts is the text's own block with `text-overflow: ellipsis`, or its line clamp cuts the
-//   lines, and nothing gives the text whole: no `title` around it that holds it, and it is not the value an
+// - Ellipsis: the box that cuts is the text's own block with `text-overflow: ellipsis` (which draws its «…» for a line
+//   past its content by any fraction of a pixel, so the 2 px do not apply), or its line clamp cuts the lines, and
+//   nothing gives the text whole: no `title` around it that holds it, and it is not the value an
 //   `ion-select` shows (opening it shows the options whole). Inside what a screen must show whole (`whole`, such as
 //   an appointment of the agenda), a title does not make it whole: the person has to read it there.
 // - Split word: a run of 2 to 12 letters, in a token of at most 16 characters, over two lines (a long token such as an
@@ -116,12 +117,20 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     if (scrolls(cs.overflowX) && pastX(rects, box)) free.x = true;
     if (scrolls(cs.overflowY) && pastY(rects, box)) free.y = true;
   };
-  /** What `el` does to `rects`: lets them fit, hides them whole, or cuts them on some axes. */
-  const verdictOf = (el: Element, rects: DOMRect[], free: Axes): 'fits' | 'hidden' | Axes => {
+  /** Whether `el`, the text's own block, draws «…» in the line of `rects`: its content runs past it and the text
+   *  reaches its end. */
+  const drawsDots = (el: Element, rects: DOMRect[], box: Edges): boolean => {
+    const cs = style(el);
+    if (cs.textOverflow !== 'ellipsis' || /flex|grid/.test(cs.display) || el.scrollWidth <= el.clientWidth) return false;
+    return rects.some((r) => r.right > box.r - parseFloat(cs.paddingRight));
+  };
+  /** What `el` does to `rects`: lets them fit, hides them whole, or cuts them on some axes. `own`: it is the text's
+   *  own block. */
+  const verdictOf = (el: Element, rects: DOMRect[], free: Axes, own: boolean): 'fits' | 'hidden' | Axes => {
     const cs = style(el);
     const box = edgesOf(el);
     freeIn(cs, rects, box, free);
-    const x = clips(cs.overflowX) && !free.x && pastX(rects, box);
+    const x = clips(cs.overflowX) && !free.x && (pastX(rects, box) || (own && drawsDots(el, rects, box)));
     const y = clips(cs.overflowY) && !free.y && pastY(rects, box);
     if (!x && !y) return 'fits';
     const shows = el.clientWidth > 1 && el.clientHeight > 1 && rects.some((r) => overlaps(r, box, clips(cs.overflowX), clips(cs.overflowY)));
@@ -130,9 +139,10 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
   /** The box that cuts `rects` and on which axes, or null: the first one, going up, that shows part and hides part. */
   const cutterOf = (node: Text, rects: DOMRect[]): ({ box: Element } & Axes) | null => {
     const free = { x: false, y: false };
+    const own = blockOf(node);
     for (let el = above(node); el && el !== document.documentElement; el = above(el)) {
       if (flows(el)) continue;
-      const verdict = verdictOf(el, rects, free);
+      const verdict = verdictOf(el, rects, free, el === own);
       if (verdict === 'hidden') return null;
       if (verdict !== 'fits') return { box: el, ...verdict };
     }

@@ -445,6 +445,19 @@ describe('RulesPage: the rest', () => {
     expect(s.prop<Array<{ label: string }>>('actions').map((a) => a.label)).toEqual(['Poner fecha de fin', 'Desactivar', 'Reactivar']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar categoría o país…');
   });
+
+  // A tablet held upright cut «1 sept 2012» to «1 sept 20…»: the days a rule is valid are the table's own days, which
+  // go in figures in a column short of room instead of losing the year.
+  it('the days a rule is valid are day cells: whole in a column that fits them, in figures in one that does not', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show(PAGE);
+    const days = s.prop<Array<{ key: string; cellType?: string }>>('columns').filter((c) => c.key.startsWith('valid_'));
+    expect(days.map((c) => [c.key, c.cellType])).toEqual([
+      ['valid_from', 'date'],
+      ['valid_to', 'date'],
+    ]);
+    expect(s.cells('r2').slice(6, 8)).toEqual(['—', '—']);
+  });
 });
 
 describe('RulesPage: the list fills the page', () => {

@@ -3,6 +3,7 @@
 // and filters, «Add guest»; per row Contacted, Convert (a full slot asks first: «Convert anyway») and
 // Remove (asks first). Empty: «Waitlist is empty.».
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
+import { toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -153,7 +154,9 @@ describe('WaitlistPage', () => {
       ['/api/reservation/waitlist/convert', { id: 'w1', overbook: false }],
       ['/api/reservation/waitlist/convert', { id: 'w1', overbook: true }],
     ]);
-    expect(s.find('reservation-waitlist-outcome').text()).toBe('Ana García now has a reservation on Thursday, October 15 · 9:00 PM.');
+    expect(toastSuccess).toHaveBeenCalledOnce();
+    expect(toastSuccess).toHaveBeenCalledWith('Ana García now has a reservation on Thursday, October 15 · 9:00 PM.');
+    expect(s.find('reservation-waitlist-outcome').exists()).toBe(false);
   });
 
   it('a full slot the server does not let overbook is said above the list', async () => {
@@ -201,7 +204,7 @@ describe('WaitlistPage', () => {
     s.answer(200, { entry: { ...WAITING, is_converted: true, reservation_id: 'r1' }, reservation: reservationRow() });
     await s.action('convert', WAITING);
     await flush();
-    expect(s.find('reservation-waitlist-outcome').text()).toBe('Ana García ya tiene reserva el jueves, 15 de octubre · 21:00.');
+    expect(toastSuccess).toHaveBeenCalledWith('Ana García ya tiene reserva el jueves, 15 de octubre · 21:00.');
   });
 });
 
