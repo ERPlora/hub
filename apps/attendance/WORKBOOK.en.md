@@ -330,7 +330,7 @@ If it fails: "The working days could not be loaded." and "Retry".
 Involved: STAFF-F06, ATTENDANCE-F08, ATTENDANCE-F09, ATTENDANCE-F10, ATTENDANCE-F11
 
 ### ATTENDANCE-F08 Correct a wrongly clocked working day, with its reason
-<!-- from WORKBOOK.md sha256:b91f96ad89df -->
+<!-- from WORKBOOK.md sha256:cbee7c29d729 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Records
@@ -352,7 +352,8 @@ previous one ended); "That person already has another open working day: this one
 a future time, "The time cannot be in the future."; without a reason, "Write a reason of at least 3
 characters.". If the business's time zone cannot be read, "The business's time zone could not be read, so this
 correction cannot be saved yet. Reload the page to try again.", with the button off. Each reason of a field
-shows under it and goes away as soon as that field is corrected, even if another one says the same.
+shows under it and goes away as soon as that field is corrected, even if another one says the same; if the field
+is wrong again, each "Save correction" says it under it again and sends nothing.
 A refused correction changes nothing and leaves no trace. "Correct" only shows to whoever can correct.
 Involved: ATTENDANCE-F05, ATTENDANCE-F09, ATTENDANCE-F11
 

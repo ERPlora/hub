@@ -1,7 +1,7 @@
 // What the specs of Online orders do alike: the owner of `a` with the app on and a zone of the run's own, the code a
 // table's QR carries, the order a customer's phone sends from the table's page, the run's tables, a day open for pickup
-// and the pickup or delivery order a phone sends, and the orders and codes of a table and what the run made forgotten
-// after it.
+// and the pickup or delivery order a phone sends, «Your check» captured at each size, and the orders and codes of a
+// table and what the run made forgotten after it.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
@@ -16,7 +16,7 @@ import { pickTime } from './date-time-fields';
 import { createProduct } from './inventory-helpers';
 import { relayPass } from './outbox-relay';
 import { drawerOff, restoreDrawer } from './sale-helpers';
-import { THREE_SIZES } from './screen';
+import { capturedFitting, THREE_SIZES } from './screen';
 
 /** The owner of `a` signed in on a desk, with Online orders on (recorded in `turnedOn`) and the run's zone `zone`. */
 export async function ownerWithOnlineOrders(browser: Browser, zone: string, turnedOn: string[]) {
@@ -323,4 +323,15 @@ export async function endAheadRun(started: AheadRun, names: string[]): Promise<v
 export async function sendDelivery(phone: Page, line: Line, delivery: Record<string, string>) {
   await phone.goto(`${A}/p/a/order`);
   return publicSend(phone, line, { delivery });
+}
+
+/** «Your check» open on the table's page `phone` shows, captured fitting at each of the three sizes as
+ *  `<name>-<width>x<height>`. */
+export async function yourCheckAtEachSize(phone: Page, name: string): Promise<void> {
+  for (const size of THREE_SIZES) {
+    const label = `${size.width}x${size.height}`;
+    await phone.setViewportSize(size);
+    await expect(phone.locator('[data-testid=oo-check-total]')).toBeVisible();
+    await capturedFitting(phone, `${name}-${label}`, label);
+  }
 }
