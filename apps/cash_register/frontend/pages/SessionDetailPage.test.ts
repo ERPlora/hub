@@ -1,9 +1,9 @@
 // Cash register → the detail of a session (CASH_REGISTER-F11, F16; the old `erp-cashregister-session-
-// detail`): «Session detail · S-…» with Back, the summary, the session's movements and counts, and
-// «Print» (the X or Z report to the receipt printer's queue, or on the device when no receipt printer takes it: the
+// detail`): «Session detail · S-…» with Back, the summary in its card with the session's counts beside it, a single
+// table below, its movements, and «Print» (the X or Z report to the receipt printer's queue, or on the device when no receipt printer takes it: the
 // browser's dialog; inside the installed app, its print screen, hub#455). A session that does not exist says so;
 // a failed read offers to retry. Everything re-runs by itself. The session is at its own address, which «Copy link» copies.
-import { CopyLinkButton } from '@erplora/ui/components';
+import { CopyLinkButton, DataTable } from '@erplora/ui/components';
 import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -59,6 +59,19 @@ describe('SessionDetailPage', () => {
     expect(m.wrapper.findComponent(SessionLines).props('query')).toEqual({ session_id: 's1' });
     expect(m.wrapper.findComponent(SessionCounts).props('sessionId')).toBe('s1');
     expect(m.wrapper.findComponent(ClosingReport).props('session')).toEqual(SESSION);
+  });
+
+  it('shows a single table: the summary in its card with the counts beside it, and the movements below at their own height', async () => {
+    const m = await setup();
+    await m.result(OP, SESSION);
+    const overview = m.find('cash-register-detail-overview');
+    expect(m.find('cash-register-detail-summary-heading').text()).toBe('Summary');
+    expect(overview.findComponent(SessionSummary).exists()).toBe(true);
+    expect(overview.findComponent(SessionCounts).exists()).toBe(true);
+    const tables = m.wrapper.findAllComponents(DataTable);
+    expect(tables).toHaveLength(1);
+    expect(tables[0].props()).toMatchObject({ testid: 'cash-register-session-movements', title: 'Movements', fill: false });
+    expect(overview.element.compareDocumentPosition(tables[0].element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('«Print» sends the report to the receipt printer and says where (CASH_REGISTER-F16)', async () => {
@@ -179,6 +192,8 @@ describe('SessionDetailPage', () => {
     const m = await setup('es');
     await m.result(OP, SESSION);
     expect(m.find('cash-register-detail-title').text()).toBe('Detalle de la sesión · S-261014-0001');
+    expect(m.find('cash-register-detail-summary-heading').text()).toBe('Resumen');
+    expect(m.wrapper.findComponent(SessionLines).props('title')).toBe('Movimientos');
     const printButton = m.find('cash-register-detail-print');
     // The printer icon alone: «Imprimir» is its name and its tooltip.
     expect([printButton.text(), accessibleName(printButton.element), printButton.attributes('title')]).toEqual(['', 'Imprimir', 'Imprimir']);

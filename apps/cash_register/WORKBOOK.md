@@ -147,12 +147,15 @@ Entradas, Salidas, Invitaciones, Esperado, Contado y Diferencia, y las notas de 
 invitaciones van a su coste: quien no ve los costes las ve «—». Con la app
 Propinas encendida, además, «Propinas en efectivo», «Propinas con tarjeta» y «Pago de Propinas», justo antes
 del Esperado (CASH_REGISTER-F18).
-En una sesión abierta Contado y Diferencia salen «—». Debajo, dos tablas, de lo más reciente a lo más
-antiguo, 50 por página; si no caben, se quedan el cuándo y el importe, y lo demás espera al abrir la fila: **Movimientos** (Cuándo, Tipo, Importe con su signo,
-Método, Concepto; el Tipo de una línea que apunta otra app es el nombre de esa app, «Propinas») y **Arqueos** (Cuándo, Tipo de arqueo, Total contado, Notas). Vacías: «Sin
-movimientos en esta sesión.» y «Sin arqueos en esta sesión.». El botón «Imprimir» saca el informe en
-papel: «Informe parcial (X)» si la sesión está abierta, «Cierre de caja (Z)» si está cerrada
-(CASH_REGISTER-F16).
+En una sesión abierta Contado y Diferencia salen «—». El resumen va en su tarjeta, «Resumen», y a su lado en el
+ordenador (debajo en la tableta y el teléfono) la tarjeta **Arqueos**: los arqueos de la sesión, del primero al
+último, sin buscador ni páginas, cada uno con su icono, su tipo («Apertura» o «Cierre»), cuándo y sus notas, y el
+total contado al final de la fila. Vacía: «Sin arqueos en esta sesión.». Debajo, una sola tabla, **Movimientos**, de
+lo más reciente a lo más antiguo, 50 por página, que se desplaza con la página; si no caben, se quedan el cuándo y el
+importe, y lo demás espera al abrir la fila: Cuándo, Tipo, Importe con su signo, Método y Concepto (el Tipo de una
+línea que apunta otra app es el nombre de esa app, «Propinas»). Vacía: «Sin movimientos en esta sesión.». El botón
+«Imprimir» saca el informe en papel: «Informe parcial (X)» si la sesión está abierta, «Cierre de caja (Z)» si está
+cerrada (CASH_REGISTER-F16).
 
 ### Ajustes
 Aquí decides cómo funciona la caja en todo el negocio: si hace falta un turno abierto para cobrar en efectivo, si se
