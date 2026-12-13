@@ -13,9 +13,7 @@ from live.database_cut import DatabaseCut
 from live.operations import registry
 
 from apps.appointment.models.appointments import Appointment
-from apps.chat.models import Settings as ChatSettings
-from apps.email_inbox.models import Conversation as InboxConversation
-from apps.email_inbox.tests.conftest import make_account
+from apps.chat.models import Conversation as ChatConversation
 from apps.online_booking.tests.conftest import TUESDAY, anytime, booking_data, clock, open_salon, public
 from base.public_recaptcha import RecaptchaIn, action
 from base.tenancy.tests.business import HOST, HUB_DB, A, in_business_a
@@ -29,7 +27,7 @@ GOOGLE_SCRIPTS = ["https://www.google.com/recaptcha/", "https://www.gstatic.com/
 
 
 def first_message(**fields) -> dict:
-    return {"name": "Carmen Ruiz", "email": "carmen@correo.example", "text": "Hola", "client_key": str(uuid.uuid4())} | fields
+    return {"email": "carmen@correo.example", "text": "Hola", "client_key": str(uuid.uuid4())} | fields
 
 
 def door(client, operation: str, data: dict | None = None, **headers):
@@ -189,27 +187,29 @@ class TestTheDoorAsksGoogle:
         assert slots.status_code == 200
         assert google.asked == []
 
-    def test_a_chat_message_without_a_token_is_refused_before_the_mailbox(self, client, google):
+    def test_a_chat_message_without_a_token_is_refused_before_it_is_kept(self, client, google):
         cache.clear()
-        ChatSettings.objects.create(account=make_account())
         sent = door(client, "chat.public.send", first_message())
         assert (sent.status_code, sent.json()["error"]["code"]) == (400, "recaptcha_failed")
-        assert (InboxConversation.objects.count(), google.asked) == (0, [])
+        assert (ChatConversation.objects.count(), google.asked) == (0, [])
 
     def test_bringing_a_file_of_the_conversation_is_a_read_and_never_asks_google(self, client, google):
         # The photos are brought as soon as their message is on screen; what the visitor sends goes in the message.
         cache.clear()
-        ChatSettings.objects.create(account=make_account())
-        file = door(client, "chat.public.attachment", {"key": "k" * 43, "attachment_id": "1"})
+        asked = {"conversation_id": str(uuid.uuid7()), "attachment_id": str(uuid.uuid7())}
+        file = door(client, "chat.public.attachment", asked)
         assert file.json()["error"]["code"] != "recaptcha_failed"
         assert google.asked == []
 
-    def test_a_person_s_chat_message_goes_and_reading_the_conversation_never_asks(self, client, google):
+    def test_a_person_s_chat_message_goes_and_the_page_s_other_calls_never_ask(self, client, google):
         cache.clear()
-        ChatSettings.objects.create(account=make_account())
         sent = door(client, "chat.public.send", first_message(recaptcha_token="tok"))
         assert sent.status_code == 200, sent.content
-        assert door(client, "chat.public.messages", {"key": sent.json()["key"]}).status_code == 200
+        conversation = sent.json()["conversation_id"]
+        assert door(client, "chat.public.messages", {"conversation_id": conversation}).status_code == 200
+        assert door(client, "chat.public.conversations").status_code == 200
+        seen = {"conversation_id": conversation, "until": "2026-01-01T00:00:00+00:00"}
+        assert door(client, "chat.public.read", seen).status_code == 200
         assert google.asked == [("tok", "chat_public_send")]
 
     def test_the_assistant_books_by_the_same_operation_without_a_token(self, anytime, google):

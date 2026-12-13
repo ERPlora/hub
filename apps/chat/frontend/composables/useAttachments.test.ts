@@ -1,4 +1,4 @@
-// The files of a customer's conversation, which the page brings from the business's mailbox through the public door:
+// The files of a customer's conversation, which the page brings from the business's file store through the public door:
 // the photos and videos as soon as their message is on screen, shown once they came; any other file when it is opened.
 import type { SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
@@ -10,7 +10,7 @@ import { useAttachments } from './useAttachments';
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock('@erplora/ui/shell', async (original) => ({ ...(await original<object>()), toastError }));
 
-const KEY = 'k'.repeat(43);
+const CONVERSATION = 'c1';
 const PHOTO = { id: 'a1', name: 'color.jpg', content_type: 'image/jpeg', size: 1200 };
 const VIDEO = { id: 'a2', name: 'pelo.mp4', content_type: 'video/mp4', size: 9000 };
 const PDF = { id: 'a3', name: 'cuidados.pdf', content_type: 'application/pdf', size: 184_000 };
@@ -27,8 +27,8 @@ const flush = async () => {
 
 function setup(answer: (id: string) => Promise<unknown>) {
   const asked: string[] = [];
-  const call = vi.fn(async (_op: string, input: { key: string; attachment_id: string }) => {
-    expect(input.key).toBe(KEY);
+  const call = vi.fn(async (_op: string, input: { conversation_id: string; attachment_id: string }) => {
+    expect(input.conversation_id).toBe(CONVERSATION);
     asked.push(input.attachment_id);
     return answer(input.attachment_id);
   });
@@ -37,7 +37,7 @@ function setup(answer: (id: string) => Promise<unknown>) {
   const tab = { location: { href: '' }, close: vi.fn() };
   const win = { open: vi.fn(() => tab) };
   const files = scope.run(() =>
-    useAttachments({ call } as unknown as ApiClient, { key: () => KEY, messages: () => messages.value }, { t: (key) => key, win }),
+    useAttachments({ call } as unknown as ApiClient, { conversationId: () => CONVERSATION, messages: () => messages.value }, { t: (key) => key, win }),
   )!;
   return { files, messages, asked, scope, tab, win };
 }

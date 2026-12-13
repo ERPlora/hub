@@ -26,10 +26,8 @@ describe('chat catalogues (en source + es)', () => {
     expect(ES.get('chat.settings.retry')).toBe('Reintentar');
     expect(ES.get('chat.settings.forbidden')).toBe('No tienes permiso');
     expect(ES.get('chat.settings.appInactive')).toBe('Esta app no está activa en este negocio');
-    expect(ES.get('chat.account.title')).toBe('Cuenta del chat');
-    expect(ES.get('chat.account.none')).toBe('No hay ninguna cuenta en la Bandeja de correo');
-    expect(ES.get('chat.account.connect')).toBe('Conectar cuenta');
     expect(ES.get('chat.page.title')).toBe('Página del chat');
+    expect(ES.get('chat.page.switch')).toBe('Abierta a los clientes');
     expect(ES.get('chat.page.open')).toBe('Abierta');
     expect(ES.get('chat.page.closed')).toBe('Cerrada');
     expect(ES.get('chat.page.scan')).toBe('Escanea para escribirnos');
@@ -42,7 +40,6 @@ describe('chat catalogues (en source + es)', () => {
     expect(ES.get('chat.door.closed')).toBe('El chat de {business} no está disponible');
     expect(ES.get('chat.door.toWebsite')).toBe('Ir a la web');
     expect(ES.get('chat.start.heading')).toBe('Escríbenos');
-    expect(ES.get('chat.start.name')).toBe('Nombre');
     expect(ES.get('chat.start.email')).toBe('Correo electrónico');
     expect(ES.get('chat.start.begin')).toBe('Empezar');
     expect(`${ES.get('chat.start.privacy')} ${ES.get('chat.start.privacyLink')}.`).toBe(
@@ -54,7 +51,6 @@ describe('chat catalogues (en source + es)', () => {
   });
 
   it('say what a field lacks in the server’s own words', () => {
-    expect(ES.get('chat.start.nameRequired')).toBe('Escribe tu nombre.');
     expect(ES.get('chat.start.emailRequired')).toBe('Escribe tu correo.');
     expect(ES.get('chat.start.emailInvalid')).toBe('Escribe una dirección de correo válida.');
   });

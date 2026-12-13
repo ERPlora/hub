@@ -5,7 +5,6 @@ from django.conf import settings
 from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
 from live.operations import registry
 
-from apps.chat import events
 from base import public_door
 from base.home.shown_modules import shell_icon
 
@@ -14,11 +13,11 @@ def chat():
     return apps.get_app_config("chat")
 
 
-def test_chat_is_a_free_module_on_top_of_the_email_inbox():
+def test_chat_is_a_free_module_on_top_of_clients():
     config = chat()
     assert isinstance(config, LiveAppConfig)
     assert config in module_configs()
-    assert (config.name, config.kind, config.requires) == ("apps.chat", "app", ["email_inbox"])
+    assert (config.name, config.kind, config.requires) == ("apps.chat", "app", ["customer"])
     assert config.category is Category.PEOPLE
     assert config.premium is False
     assert config.icon == "ion:chatbubbles-outline"
@@ -32,8 +31,8 @@ def test_chat_has_the_store_metadata():
     assert config.listed is True
 
 
-def test_chat_comes_after_the_email_inbox_in_the_installed_apps():
-    assert settings.INSTALLED_APPS.index("apps.chat") > settings.INSTALLED_APPS.index("apps.email_inbox")
+def test_chat_comes_after_clients_in_the_installed_apps():
+    assert settings.INSTALLED_APPS.index("apps.chat") > settings.INSTALLED_APPS.index("apps.customer")
 
 
 def test_chat_gives_the_assistant_no_tool():
@@ -52,12 +51,17 @@ def test_the_page_takes_the_files_of_a_message_in_base64():
     assert chat().public_body_bytes == 28 * 1024 * 1024
 
 
-def test_only_the_owner_and_the_administrator_manage_the_chat():
+def test_the_whole_team_answers_and_only_the_owner_and_the_administrator_manage_the_chat():
     configs = [chat()]
-    assert permissions_for_role(configs, "hub_owner") >= {"chat.manage", "chat.public"}
-    assert permissions_for_role(configs, "hub_admin") >= {"chat.manage", "chat.public"}
-    assert permissions_for_role(configs, "hub_manager") == frozenset()
-    assert permissions_for_role(configs, "hub_employee") == frozenset()
+    assert set(chat().permissions) == {"chat.reply", "chat.manage", "chat.public"}
+    assert permissions_for_role(configs, "hub_owner") >= {"chat.reply", "chat.manage", "chat.public"}
+    assert permissions_for_role(configs, "hub_admin") >= {"chat.reply", "chat.manage", "chat.public"}
+    assert permissions_for_role(configs, "hub_manager") == {"chat.reply"}
+    assert permissions_for_role(configs, "hub_employee") == {"chat.reply"}
+
+
+def test_the_system_s_own_permission_is_nobody_s():
+    assert "chat.receive" not in chat().permissions
 
 
 def test_its_only_screen_is_the_settings():
@@ -70,17 +74,17 @@ def test_my_apps_and_the_launcher_show_the_chat_by_its_own_icon():
     assert shell_icon(chat()) == chat().icon == "ion:chatbubbles-outline"
 
 
-def test_the_bell_says_when_the_chat_is_closed_to_customers():
-    [counter] = chat().bell
-    assert counter.operation == "chat.page.closed_count"
-    assert (counter.route, counter.permission, counter.severity) == ("/chat/settings", "chat.manage", "warning")
-    assert set(counter.refresh_on) == {
-        events.SETTINGS_UPDATED,
-        "email_inbox.account.disconnected",
-    }
-    assert str(counter.title % {"count": 1}) == "The chat is closed to your customers"
+def test_a_chat_closed_on_purpose_rings_no_bell():
+    assert not getattr(chat(), "bell", [])
 
 
 def test_an_export_of_the_business_leaves_the_chat_out():
-    # The account it uses is bound to a mailbox outside the business's data, and its conversations are history.
-    assert chat().blueprint_stays == {"Settings": "settings", "Conversation": "history"}
+    # Its settings are each business's own; its conversations, messages, files and devices are history.
+    assert chat().blueprint_stays == {
+        "Settings": "settings",
+        "Conversation": "history",
+        "Message": "history",
+        "Attachment": "history",
+        "Device": "history",
+        "DeviceConversation": "history",
+    }

@@ -640,8 +640,8 @@ Todas las claves son UUIDv7.
   visitante.
 - **Sin conexión viva para el cliente.** Un visitante no tiene sesión para las consultas vivas: la página vuelve a leer
   `chat.public.messages` cada 10 segundos mientras está a la vista. Cuando pinta respuestas nuevas del equipo con la
-  pestaña a la vista llama a `chat.public.read` con hasta cuál llegó; el servidor sube `customer_seen_at` y nunca lo
-  baja.
+  pestaña a la vista llama a `chat.public.read` con hasta cuál llegó; el servidor sube `customer_seen_at`, nunca lo
+  baja ni lo pone más allá de ahora (un reloj adelantado de la página no deja sin correo las respuestas siguientes).
 - **Leída para todos.** `unread_since` se pone con el primer mensaje del cliente sin leer; `chat.conversation.read` lo
   vacía y deja `team_alerted_at` vacío, así que el siguiente mensaje sin leer vuelve a avisar.
 - **Los correos** salen por `base.business_mail.send` con el mailer de la plataforma (`MAILERS["default"]`, desde
@@ -682,9 +682,10 @@ Todas las claves son UUIDv7.
   `chat.conversation.set_status`, además, `risk: high` con una descripción «Not an assistant tool…», para que tampoco
   las haga sola una automatización.
 - **Errores**: el sobre único en el idioma del visitante; 400 `recaptcha_failed` (reCAPTCHA no ve a una persona), 404
-  `chat.conversation_not_found`, 409 `chat.closed` (la página cerrada), 422 por campo (`email`, `text`,
-  `attachments`), 429 `chat.too_many_messages` y `chat.busy`; en el Hub, 409 `base.file_no_space` sin espacio en el
-  plan.
+  `chat.conversation_not_found` (una conversación que el dispositivo no tiene o un enlace que no abre ninguna) y
+  `chat.file_not_found`, 409 `chat.closed` (la página cerrada), 422 por campo (`email`, `text`, `attachments`), 429
+  `chat.too_many_messages` y `chat.busy`, y 503 `chat.file_not_kept` y `chat.file_unavailable` cuando el almacén de
+  ficheros no guarda o no da un archivo; en el Hub, 409 `base.file_no_space` sin espacio en el plan.
 - **Pruebas por flujo**: en el navegador, en 390, 834 y 1440, con las capturas `chat-<pantalla>-<ancho>`.
 
 ### Lo que queda fuera

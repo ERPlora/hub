@@ -1,4 +1,4 @@
-// The files of a customer's conversation, which the Hub brings from the business's mailbox when they are asked for
+// The files of a customer's conversation, which the Hub brings from the business's file store when they are asked for
 // (`chat.public.attachment`, in base64). The photos and videos the chat shows in their place are brought as soon as
 // their message is on screen and appear once they came; one that cannot come is shown as a file. Any other file is
 // brought when it is opened.
@@ -7,13 +7,13 @@ import type { ApiClient } from '@erplora/ui/sdk';
 import { toastError } from '@erplora/ui/shell';
 import { computed, onScopeDispose, reactive, watch } from 'vue';
 
+import { openAttachment } from '../../../../base/frontend/lib/attachments';
 import { base64ToBlob } from '../../../../base/frontend/lib/data';
-import { openAttachment } from '../../../email_inbox/frontend/lib/attachments';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
 export interface AttachmentSource {
-  key: () => string;
+  conversationId: () => string;
   messages: () => readonly SupportChatMessage[];
 }
 
@@ -30,7 +30,7 @@ export function useAttachments(api: ApiClient, source: AttachmentSource, deps: A
   const urls = reactive(new Map<string, string>());
   const asked = new Set<string>();
   const fetchIt = (attachment: SupportChatAttachment) =>
-    api.call('chat.public.attachment', { key: source.key(), attachment_id: attachment.id });
+    api.call('chat.public.attachment', { conversation_id: source.conversationId(), attachment_id: attachment.id });
 
   async function bring(attachment: SupportChatAttachment): Promise<void> {
     asked.add(attachment.id);

@@ -1,6 +1,6 @@
-// Opening a file of an email (EMAIL_INBOX-F10): the Hub brings it from the mailbox at that moment; a browser opens what
-// it can show (a PDF, an image, a text) in a new tab, opened at the tap so no blocker stops it, and saves anything else;
-// the installed app saves it to the device's Downloads.
+// Opening a file of a message (an email, a chat): the Hub brings it at that moment; a browser opens what it can show (a
+// PDF, an image, a text) in a new tab, opened at the tap so no blocker stops it, and saves anything else; the installed
+// app saves it to the device's Downloads.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { openAttachment, viewable } from './attachments';

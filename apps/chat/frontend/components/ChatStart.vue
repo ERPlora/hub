@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// The first step of the chat page: «Write to us» with the customer's name and email and «Start», without an account nor
-// a code, and under it who uses those details. The browser judges the email as its own email field does; the server
-// checks both again with the first message. The hidden field is the one a person leaves empty and a robot fills.
+// The first step of the chat page: «Write to us» with the customer's email and «Start», without an account nor a code,
+// and under it who uses those details. The browser judges the email as its own email field does; the server checks it
+// again with the first message. The hidden field is the one a person leaves empty and a robot fills.
 import { InlineFeedback } from '@erplora/ui/components';
 import { HubIcon, openExternalLink } from '@erplora/ui/shell';
 import { IonButton, IonInput } from '@ionic/vue';
@@ -10,7 +10,7 @@ import { shallowRef, useId } from 'vue';
 import type { Contact } from '../composables/useConversation';
 import { isEmailAddress } from '../lib/email';
 
-type Field = 'name' | 'email';
+type Field = 'email';
 
 const props = defineProps<{
   businessName: string;
@@ -24,7 +24,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ start: [contact: Contact] }>();
 
-const values = shallowRef<Record<Field, string>>({ name: props.initial?.name ?? '', email: props.initial?.email ?? '' });
+const values = shallowRef<Record<Field, string>>({ email: props.initial?.email ?? '' });
 const website = shallowRef(props.initial?.website ?? '');
 /** What each field lacks, as the key of the page's words. */
 const lacks = shallowRef<Partial<Record<Field, string>>>({});
@@ -33,9 +33,8 @@ const told = shallowRef<Partial<Record<Field, string>>>({ ...props.refused });
 const trapId = useId();
 
 function judged(): Partial<Record<Field, string>> {
-  const { name, email } = values.value;
+  const { email } = values.value;
   const found: Partial<Record<Field, string>> = {};
-  if (!name.trim()) found.name = 'chat.start.nameRequired';
   if (!email.trim()) found.email = 'chat.start.emailRequired';
   else if (!isEmailAddress(email)) found.email = 'chat.start.emailInvalid';
   return found;
@@ -50,7 +49,7 @@ function typed(field: Field, value: unknown): void {
 function begin(): void {
   lacks.value = judged();
   if (Object.values(lacks.value).some(Boolean)) return;
-  emit('start', { name: values.value.name.trim(), email: values.value.email.trim(), website: website.value });
+  emit('start', { email: values.value.email.trim(), website: website.value });
 }
 
 const marked = (field: Field): boolean => !!(lacks.value[field] || told.value[field]);
@@ -81,19 +80,6 @@ const invalid = (field: Field) => ({ 'ion-invalid': marked(field), 'ion-touched'
     <h2 class="chat-start__heading">
       {{ $t('chat.start.heading') }}
     </h2>
-    <ion-input
-      data-testid="chat-start-name"
-      autocomplete="name"
-      label-placement="floating"
-      fill="outline"
-      mode="md"
-      :value="values.name"
-      :label="$t('chat.start.name')"
-      :maxlength="200"
-      :error-text="lacks.name ? $t(lacks.name) : told.name"
-      :class="invalid('name')"
-      @ion-input="typed('name', $event.detail.value)"
-    />
     <ion-input
       data-testid="chat-start-email"
       type="email"

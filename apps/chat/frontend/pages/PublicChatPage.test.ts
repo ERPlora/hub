@@ -11,7 +11,6 @@ import {
   click,
   type DoorAnswer,
   fakeDoor,
-  memoryStorage,
   mountInShell,
   settle,
   startAsCarmen,
@@ -24,7 +23,7 @@ import PublicChatPage from './PublicChatPage.vue';
 
 vi.mock('../lib/door', () => ({ openDoor: vi.fn() }));
 
-const KEY = 'k'.repeat(43);
+const NONE = { conversations: [] };
 const PAGE: PublicPageOut = {
   business_name: 'Salón Aurora',
   logo_url: '/media/salon-aurora.png',
@@ -34,8 +33,8 @@ const PAGE: PublicPageOut = {
   website_url: '/',
 };
 const SENT = {
-  key: KEY,
-  message: { id: 'm1', author: 'customer', author_name: 'Carmen', text: 'Hola', created_at: new Date().toISOString(), attachments: [] },
+  conversation_id: 'c1',
+  message: { id: 'm1', author: 'customer', author_name: '', text: 'Hola', created_at: new Date().toISOString(), attachments: [] },
 };
 
 /** The business's door answers by operation, its page with reCAPTCHA's site key when given; returns what the page
@@ -62,7 +61,6 @@ async function open(locale: 'en' | 'es' = 'en') {
 }
 
 beforeEach(() => {
-  vi.stubGlobal('localStorage', memoryStorage());
   window.history.replaceState(null, '', '/p/salon-aurora/chat');
 });
 
@@ -73,10 +71,13 @@ afterEach(() => {
 
 describe('PublicChatPage', () => {
   it('opens the business’s chat through its public door, never the team’s API nor its live stream', async () => {
-    const calls = door({ 'chat.public.page': PAGE });
+    const calls = door({ 'chat.public.page': PAGE, 'chat.public.conversations': NONE });
     const s = await open();
     expect(vi.mocked(openDoor).mock.calls.map(([, slug]) => slug)).toEqual(['salon-aurora']);
-    expect(calls).toEqual([{ op: 'chat.public.page', input: {} }]);
+    expect(calls).toEqual([
+      { op: 'chat.public.page', input: {} },
+      { op: 'chat.public.conversations', input: {} },
+    ]);
     expect(s.find('chat-door-business-name').text()).toBe('Salón Aurora');
     expect(s.find('chat-door-business-logo').attributes('src')).toBe('/media/salon-aurora.png');
     expect(s.find('chat-door-title').text()).toBe('Chat');
@@ -85,13 +86,12 @@ describe('PublicChatPage', () => {
     expect(s.client.stream.subscriptions('base.business.get')).toEqual([]);
   });
 
-  it('sends the first message through the door, with the name and the email', async () => {
-    const calls = door({ 'chat.public.page': PAGE, 'chat.public.send': SENT });
+  it('sends the first message through the door, with the email', async () => {
+    const calls = door({ 'chat.public.page': PAGE, 'chat.public.conversations': NONE, 'chat.public.send': SENT });
     const s = await open();
     await startAsCarmen(s);
     await writeMessage(s, 'Hola');
-    expect(calls[1]).toMatchObject({ op: 'chat.public.send', input: { key: '', name: 'Carmen', email: 'carmen@example.com', text: 'Hola' } });
-    expect(localStorage.getItem('chat.key.salon-aurora')).toBe(KEY);
+    expect(calls[2]).toMatchObject({ op: 'chat.public.send', input: { email: 'carmen@example.com', text: 'Hola' } });
     expect(s.wrapper.findAll('[data-testid="support-chat-message"]')).toHaveLength(1);
   });
 
@@ -104,8 +104,7 @@ describe('PublicChatPage', () => {
     expect([s.find('chat-start').exists(), s.find('support-chat').exists()]).toEqual([false, false]);
   });
 
-  it('leads nowhere when the business has no website, nor reads a kept conversation', async () => {
-    localStorage.setItem('chat.key.salon-aurora', KEY);
+  it('leads nowhere when the business has no website, nor reads the device’s conversations', async () => {
     const calls = door({ 'chat.public.page': { ...PAGE, open: false, website_url: '' } });
     const s = await open();
     expect(s.find('chat-door-closed').exists()).toBe(true);
@@ -114,7 +113,7 @@ describe('PublicChatPage', () => {
   });
 
   it('says why the chat did not load, and loads it again on «Try again»', async () => {
-    door({ 'chat.public.page': [new ApiError(503, 'base.hub_busy', 'The business is busy.'), PAGE] });
+    door({ 'chat.public.page': [new ApiError(503, 'base.hub_busy', 'The business is busy.'), PAGE], 'chat.public.conversations': NONE });
     const s = await open();
     expect(s.find('chat-door-error').text()).toContain('The chat could not be loaded');
     expect(s.find('chat-door-error').text()).toContain('The business is busy.');
@@ -128,7 +127,7 @@ describe('PublicChatPage', () => {
     // Google's script, already on the page: its `ready` says the conversation asked for it.
     const ready = vi.fn((done: () => void) => done());
     vi.stubGlobal('grecaptcha', { enterprise: { ready, execute: async () => 'tok' } });
-    door({ 'chat.public.page': PAGE }, 'site-key');
+    door({ 'chat.public.page': PAGE, 'chat.public.conversations': NONE }, 'site-key');
     const s = await open('es');
     expect(ready).not.toHaveBeenCalled();
     await startAsCarmen(s);
@@ -140,7 +139,7 @@ describe('PublicChatPage', () => {
   });
 
   it('loads nothing of Google while reCAPTCHA is off', async () => {
-    door({ 'chat.public.page': PAGE });
+    door({ 'chat.public.page': PAGE, 'chat.public.conversations': NONE });
     const s = await open();
     await startAsCarmen(s);
     expect(s.find('support-chat').exists()).toBe(true);

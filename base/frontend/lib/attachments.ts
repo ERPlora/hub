@@ -1,12 +1,18 @@
-// Opening a file of an email: the Hub brings it from the mailbox at that moment (`email_inbox.attachment.fetch`). A
-// browser opens what it shows by itself in a new tab, opened at the tap (a tab opened after the wait is what a popup
-// blocker stops) and pointed at the file once it came; anything else is saved. The installed app opens no tab: the
-// file goes to the device's Downloads (`saveFile`).
+// Opening a file of a message (an email, a chat): the Hub brings it at that moment, in base64, by the app's own
+// operation. A browser opens what it shows by itself in a new tab, opened at the tap (a tab opened after the wait is
+// what a popup blocker stops) and pointed at the file once it came; anything else is saved. The installed app opens no
+// tab: the file goes to the device's Downloads (`saveFile`).
 import { nativeBridge } from '@erplora/ui/shell';
 
-import { base64ToBlob } from '../../../../base/frontend/lib/data';
-import { saveFile } from '../../../../base/frontend/lib/download';
-import type { AttachmentOut } from '../operations/messages';
+import { base64ToBlob } from './data';
+import { saveFile } from './download';
+
+/** A file as an app's operation hands it. */
+export interface FetchedFile {
+  filename: string;
+  content_type: string;
+  content_base64: string;
+}
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
@@ -22,12 +28,12 @@ export function viewable(type: string): boolean {
 
 export async function openAttachment(
   file: { name: string; content_type: string },
-  fetchIt: () => Promise<AttachmentOut>,
+  fetchIt: () => Promise<FetchedFile>,
   { t, win = window }: { t: Translate; win?: object },
 ): Promise<void> {
   const inApp = nativeBridge(win) !== null;
   const tab = !inApp && viewable(file.content_type) ? (win as Opener).open('', '_blank') : null;
-  let fetched: AttachmentOut;
+  let fetched: FetchedFile;
   try {
     fetched = await fetchIt();
   } catch (error) {

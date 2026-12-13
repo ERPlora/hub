@@ -1,0 +1,160 @@
+"""Chat's migrations: in step with the models, needing nothing of the Email inbox, and the move off the inbox onto its
+own conversations, both ways.
+
+0003 forgets the conversations of before, whose messages were the inbox's. 0004 drops the foreign keys a business that
+had the chat before still has towards the inbox, takes the inbox's columns out of the state and keeps them in the
+database, nullable, for the code of before, and adds the chat's own messages, files and devices. They run on a
+business's own database, cloned from the template for each test, through the migrator's alias.
+"""
+
+import io
+import uuid
+
+from django.core.management import call_command
+from django.db.migrations.loader import MigrationLoader
+
+from apps.whatsapp_inbox.tests.test_migrations import columns, database, migrate
+
+from .conftest import HUB_DB
+
+#: The template's database per test, from the inbox's migration tests.
+__all__ = ["database"]
+
+APP = "chat"
+BEFORE = [(APP, "0002_custom_data")]
+FORGOTTEN = [(APP, "0003_forget_inbox_conversations")]
+OWN = [(APP, "0004_own_conversations")]
+
+
+@HUB_DB
+def test_the_migrations_are_in_step_with_the_models():
+    output = io.StringIO()
+    call_command("makemigrations", APP, "--check", "--dry-run", stdout=output)
+    assert "No changes detected" in output.getvalue()
+
+
+def test_turning_the_chat_on_brings_nothing_of_the_email_inbox():
+    graph = MigrationLoader(None, ignore_no_migrations=True).graph
+    needed = {node[0] for node in graph.forwards_plan(graph.leaf_nodes(APP)[0])}
+    assert "email_inbox" not in needed
+
+
+def foreign_keys(database, table: str, column: str) -> list[str]:
+    with database.cursor() as cursor:
+        found = database.introspection.get_constraints(cursor, table).items()
+    return [name for name, constraint in found if constraint["foreign_key"] and constraint["columns"] == [column]]
+
+
+def linked_as_before(database) -> None:
+    """The foreign keys towards the inbox a business that had the chat before still has."""
+    with database.cursor() as cursor:
+        cursor.execute(
+            "ALTER TABLE chat_settings ADD CONSTRAINT chat_settings_account_id_fk FOREIGN KEY (account_id) "
+            "REFERENCES email_inbox_account (id) DEFERRABLE INITIALLY DEFERRED"
+        )
+        cursor.execute(
+            "ALTER TABLE chat_conversation ADD CONSTRAINT chat_conversation_inbox_conversation_id_fk FOREIGN KEY "
+            "(inbox_conversation_id) REFERENCES email_inbox_conversation (id) DEFERRABLE INITIALLY DEFERRED"
+        )
+
+
+def an_inbox_conversation(database):
+    """An account of the inbox and one of its conversations, as the inbox is today."""
+    loader = MigrationLoader(database)
+    inbox = loader.project_state(loader.graph.leaf_nodes("email_inbox")).apps
+    account = inbox.get_model("email_inbox", "Account").objects.using(database.alias).create(
+        address="citas@salon.example",
+        imap_host="imap.salon.example",
+        imap_port=993,
+        imap_security="ssl",
+        imap_username="citas",
+        smtp_host="smtp.salon.example",
+        smtp_port=465,
+        smtp_security="ssl",
+        smtp_username="citas",
+        password_token="sealed",
+    )
+    conversation = inbox.get_model("email_inbox", "Conversation").objects.using(database.alias).create(account=account)
+    return account, conversation
+
+
+def test_0003_forgets_the_conversations_whose_messages_were_the_inbox_s(database):
+    alias = database.alias
+    old = migrate(database, BEFORE)
+    account, inbox = an_inbox_conversation(database)
+    old.get_model(APP, "Settings").objects.using(alias).create(account=account.id, website_button=False)
+    old.get_model(APP, "Conversation").objects.using(alias).create(
+        inbox_conversation=inbox.id, token_hash="a" * 64, language="es"
+    )
+
+    new = migrate(database, FORGOTTEN)
+    assert not new.get_model(APP, "Conversation").objects.using(alias).exists()
+    assert new.get_model(APP, "Settings").objects.using(alias).get().website_button is False
+    assert type(inbox).objects.using(alias).filter(pk=inbox.id).exists()
+
+
+def test_0004_drops_the_links_of_before_keeps_their_columns_and_adds_the_chat_s_own_tables(database):
+    alias = database.alias
+    old = migrate(database, FORGOTTEN)
+    linked_as_before(database)
+    account, inbox = an_inbox_conversation(database)
+    old.get_model(APP, "Settings").objects.using(alias).create(account=account.id)
+
+    new = migrate(database, OWN)
+    assert foreign_keys(database, "chat_settings", "account_id") == []
+    assert foreign_keys(database, "chat_conversation", "inbox_conversation_id") == []
+    settings = new.get_model(APP, "Settings").objects.using(alias).get()
+    assert (settings.is_open, settings.website_button) == (True, True)
+    assert "account_id" in columns(database, "chat_settings")
+    assert "inbox_conversation_id" in columns(database, "chat_conversation")
+    for table in ("chat_message", "chat_attachment", "chat_device", "chat_deviceconversation"):
+        assert columns(database, table)
+    # Unlinked: the new code writes a conversation without any of the inbox's, and the account may go.
+    chat = new.get_model(APP, "Conversation").objects.using(alias).create(
+        email="carmen@correo.example", token_hash="b" * 64, language="es"
+    )
+    new.get_model(APP, "Message").objects.using(alias).create(
+        conversation=chat, author="customer", text="Hola", client_key=uuid.uuid4()
+    )
+    type(account).objects.using(alias).filter(pk=account.id).delete()
+    assert new.get_model(APP, "Settings").objects.using(alias).get().pk == settings.pk
+
+
+def test_0004_runs_on_a_business_that_turns_the_chat_on_now_without_links(database):
+    migrate(database, FORGOTTEN)
+    migrate(database, OWN)
+    assert foreign_keys(database, "chat_settings", "account_id") == []
+
+
+def test_the_code_of_before_still_writes_while_0004_is_deployed(database):
+    alias = database.alias
+    old = migrate(database, FORGOTTEN)
+    account, inbox = an_inbox_conversation(database)
+
+    migrate(database, OWN)
+    old.get_model(APP, "Settings").objects.using(alias).create(account=account.id)
+    old.get_model(APP, "Conversation").objects.using(alias).create(
+        inbox_conversation=inbox.id, token_hash="c" * 64, language="en"
+    )
+    new = MigrationLoader(database).project_state(OWN).apps
+    written = new.get_model(APP, "Conversation").objects.using(alias).get()
+    assert (written.email, written.status, written.last_message_preview) == ("", "open", "")
+    assert new.get_model(APP, "Settings").objects.using(alias).get().is_open is True
+
+
+def test_0004_goes_back_without_the_chat_s_own_conversations(database):
+    alias = database.alias
+    new = migrate(database, OWN)
+    chat = new.get_model(APP, "Conversation").objects.using(alias).create(
+        email="carmen@correo.example", token_hash="d" * 64, language="es"
+    )
+    new.get_model(APP, "Message").objects.using(alias).create(
+        conversation=chat, author="customer", text="Hola", client_key=uuid.uuid4()
+    )
+    new.get_model(APP, "Settings").objects.using(alias).create(is_open=False)
+
+    old = migrate(database, FORGOTTEN)
+    assert not old.get_model(APP, "Conversation").objects.using(alias).exists()
+    assert old.get_model(APP, "Settings").objects.using(alias).get().account is None
+    assert "chat_message" not in database.introspection.table_names()
+    assert "is_open" not in columns(database, "chat_settings")

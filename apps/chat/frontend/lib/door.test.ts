@@ -12,17 +12,20 @@ describe('the public door of the chat page', () => {
     for (const op of PUBLIC_OPERATIONS) await api.call(op, {} as never);
     expect(d.fetchImpl.mock.calls.map(([url]) => url)).toEqual([
       '/p/salon-aurora/api/chat.public.page',
+      '/p/salon-aurora/api/chat.public.conversations',
       '/p/salon-aurora/api/chat.public.messages',
       '/p/salon-aurora/api/chat.public.send',
+      '/p/salon-aurora/api/chat.public.open',
       '/p/salon-aurora/api/chat.public.attachment',
+      '/p/salon-aurora/api/chat.public.read',
     ]);
   });
 
-  it('sends the conversation’s key in the JSON body, never in the address', async () => {
-    const d = deps(json(200, { messages: [], has_more: false }));
-    await openDoor(CONFIG, 'salon-aurora', d).api.call('chat.public.messages', { key: 'k'.repeat(43) });
+  it('sends an email link’s key in the JSON body, never in the address', async () => {
+    const d = deps(json(200, { conversation_id: 'c1' }));
+    await openDoor(CONFIG, 'salon-aurora', d).api.call('chat.public.open', { key: 'k'.repeat(43) });
     const [url, init] = d.fetchImpl.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('/p/salon-aurora/api/chat.public.messages');
+    expect(url).toBe('/p/salon-aurora/api/chat.public.open');
     expect(init.method).toBe('POST');
     expect(JSON.parse(String(init.body))).toEqual({ key: 'k'.repeat(43) });
   });

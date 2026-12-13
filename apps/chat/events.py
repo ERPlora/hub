@@ -1,10 +1,8 @@
-"""Chat's events (``<app>.<entity>.<fact>``): recorded by services.py, cited by live.py and the bell.
-
-Chat reacts to no event of another app: when the Email inbox disconnects the chat's account, the account's row goes
-and the chat's settings lose it on their own (``on_delete=SET_NULL``).
-"""
+"""Chat's events (``<app>.<entity>.<fact>``), recorded by its services. They carry ids, never a customer's email, name
+or text."""
 
 SETTINGS_UPDATED = "chat.settings.updated"
 CONVERSATION_STARTED = "chat.conversation.started"
+MESSAGE_RECEIVED = "chat.message.received"
 
-ALL = [SETTINGS_UPDATED, CONVERSATION_STARTED]
+ALL = [SETTINGS_UPDATED, CONVERSATION_STARTED, MESSAGE_RECEIVED]

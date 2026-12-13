@@ -4,6 +4,8 @@ Every test with the database runs as production does: inside business A's own da
 ``in_business_a``). Business B (``hub_b``) has its own database beside it; a test of B asks for ``hub_b`` and enters it.
 """
 
+import uuid
+
 import pytest
 from django.core.cache import cache
 from django.test import RequestFactory
@@ -12,6 +14,8 @@ from live.meta import all_live_app_configs, permissions_for_role
 from live.models import OutboxEvent
 from live.operations import get
 
+from apps.chat.keys import COOKIE
+from base.public_door import KEPT_COOKIES_ATTR
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from control.models.hubs import Hub
 
@@ -32,12 +36,42 @@ def ctx_for(role: str = "hub_admin", scope: Scope = A, actor="tester", language:
     )
 
 
-def visitor(scope: Scope = A, language: str = "en", address: str = VISITOR_ADDRESS) -> OperationContext:
-    """The context the public door gives whoever opens the chat page: nobody, holding ``chat.public`` only."""
-    request = RequestFactory().post("/p/a/api/chat.public.send", REMOTE_ADDR=address)
+def visitor(scope: Scope = A, language: str = "en", address: str = VISITOR_ADDRESS, device: str = "") -> OperationContext:
+    """The context the public door gives whoever opens the chat page: nobody, holding ``chat.public`` only, with the
+    device's cookie when ``device`` is given."""
+    request = RequestFactory().post(f"/p/{scope.key}/api/chat.public.send", REMOTE_ADDR=address)
+    if device:
+        request.COOKIES[COOKIE] = device
     return OperationContext(
         scope=scope, actor=None, permissions=frozenset({"chat.public"}), language=language, request=request
     )
+
+
+def kept_cookie(ctx: OperationContext) -> tuple[str, int] | None:
+    """The device's cookie the answer to ``ctx``'s call leaves, with its age; ``None`` if it leaves none."""
+    return getattr(ctx.request, KEPT_COOKIES_ATTR, {}).get(COOKIE)
+
+
+class Browser:
+    """A customer's browser on the chat page: it sends back the device's cookie the answers leave, as a browser does."""
+
+    def __init__(self, scope: Scope = A, language: str = "en", address: str = VISITOR_ADDRESS) -> None:
+        self.scope, self.language, self.address = scope, language, address
+        self.device = ""
+
+    def ctx(self) -> OperationContext:
+        return visitor(self.scope, self.language, self.address, self.device)
+
+    def call(self, name: str, payload: dict | None = None):
+        ctx = self.ctx()
+        answer = run(name, payload, ctx)
+        if kept := kept_cookie(ctx):
+            self.device = kept[0]
+        return answer
+
+    def send(self, text: str = "¿Tenéis hueco el sábado?", **fields):
+        """A message of this browser: the first of a conversation needs ``email``, the next ones ``conversation_id``."""
+        return self.call("chat.public.send", {"text": text, "client_key": str(uuid.uuid4()), **fields})
 
 
 def run(name: str, payload: dict | None = None, ctx: OperationContext | None = None):

@@ -60,7 +60,7 @@ describe('reCAPTCHA on the sends of a public page', () => {
     currency_decimals: 2,
     recaptcha: { site_key: 'site-key', actions: { 'chat.public.send': 'chat_public_send' } },
   });
-  const MESSAGE = { key: 'k', name: '', email: '', text: 'Hola', attachments: [], client_key: 'c1' };
+  const MESSAGE = { email: 'carmen@example.com', text: 'Hola', attachments: [], client_key: 'c1' };
   const body = (d: ReturnType<typeof deps>, call = 0) => JSON.parse(String((d.fetchImpl.mock.calls[call] as [string, RequestInit])[1].body));
 
   it('a send carries Google’s token of its action; a read asks for none', async () => {
@@ -68,10 +68,10 @@ describe('reCAPTCHA on the sends of a public page', () => {
     const d = { ...deps(json(200, {}), doc(ON)), recaptchaToken: token };
     const door = openPublicDoor(CONFIG, CHAT, d);
     await door.api.call('chat.public.send', MESSAGE);
-    await door.api.call('chat.public.messages', { key: 'k' });
+    await door.api.call('chat.public.messages', { conversation_id: 'c1' });
     expect(token.mock.calls).toEqual([['site-key', 'chat_public_send']]);
     expect(body(d, 0)).toEqual({ ...MESSAGE, recaptcha_token: 'tok' });
-    expect(body(d, 1)).toEqual({ key: 'k' });
+    expect(body(d, 1)).toEqual({ conversation_id: 'c1' });
     expect(door.recaptchaSiteKey).toBe('site-key');
   });
 

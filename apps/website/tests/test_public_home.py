@@ -309,10 +309,8 @@ def test_is_published_says_whether_a_publication_is_live():
 
 
 def open_chat() -> None:
-    """The business's Chat open, with an account of the Email inbox, and its website button switched on."""
-    from apps.email_inbox.tests.conftest import make_account
-
-    run("chat.settings.update", {"account": make_account().address})
+    """The business's Chat open, with its website button switched on."""
+    run("chat.settings.update", {"open": True, "website_button": True})
 
 
 def chat_buttons(page: str) -> list[str]:
@@ -327,7 +325,8 @@ def test_an_open_chat_that_wants_it_puts_its_button_on_the_page(client):
     assert 'aria-label="Escribir a Pepe&#x27;s Bistro"' in visit(client, language="es").content.decode()
 
 
-def test_without_the_chat_open_the_page_has_no_button(client):
+def test_with_the_chat_closed_the_page_has_no_button(client):
+    run("chat.settings.update", {"open": False})
     publish()
     assert chat_buttons(visit(client).content.decode()) == []
 
