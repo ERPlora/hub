@@ -1593,6 +1593,11 @@
           "other": "Hacer esto"
         },
         "operations": {
+          "sales_order": {
+            "order": {
+              "deliver": "Entregar y facturar"
+            }
+          },
           "attendance": {
             "break": {
               "end": "Terminar la pausa",

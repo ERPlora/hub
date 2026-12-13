@@ -327,10 +327,10 @@ test('PRINTING-F27: inside the app a WiFi printer out of the box takes the busin
   await pick(page, setup.locator('[data-testid=printing-setup-brand]'), 'Iggual WiFi');
   await expect(setup.locator('[data-testid=printing-setup-ssid] input')).toHaveValue('e2e Bar WiFi');
   await expect(setup.locator('[data-testid=printing-setup-row]')).toHaveCount(0);
-  await expect(setup.locator('[data-testid=printing-setup-submit]')).toBeDisabled();
+  await expect(setup.locator('[data-testid=printing-setup-submit]')).toHaveJSProperty('disabled', true);
   await fill(setup, 'printing-setup-password', WIFI_PASSWORD);
   await fleetShots(page, 'APP-PRINTING-F27-form', async () => {
-    await expect(setup.locator('[data-testid=printing-setup-submit]')).toBeEnabled();
+    await expect(setup.locator('[data-testid=printing-setup-submit]')).toHaveJSProperty('disabled', false);
   });
 
   await setup.locator('[data-testid=printing-setup-submit]').click();
@@ -339,7 +339,7 @@ test('PRINTING-F27: inside the app a WiFi printer out of the box takes the busin
   await expect(unavailable.locator('ol > li')).toHaveCount(5);
   await expect(unavailable).toContainText('FEED');
   await fleetShots(page, 'APP-PRINTING-F27-unreachable', async () => {
-    await expect(setup.locator('[data-testid=printing-setup-submit]')).toBeEnabled();
+    await expect(setup.locator('[data-testid=printing-setup-submit]')).toHaveJSProperty('disabled', false);
   });
 
   // The printer's own details, as they come from the factory, corrected with what its sheet says.

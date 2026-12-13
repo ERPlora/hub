@@ -430,7 +430,7 @@ does not change anything either.
 Involved: Staff (STAFF-F06), TASK-F07
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:f3a30b4ef4cd -->
+<!-- from WORKBOOK.md sha256:1cb692f6dfae -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of whoever
 speaks) and the API, with the same rules and the same permissions. A task is named by its id, its number
@@ -448,12 +448,14 @@ was said). If what was said fits several or none, no card comes up: the assistan
 "call": …", with the number and title of each one, and asks which one, or "That task does not exist in this
 business.". The "yes" counts only
 for what the card showed: if, before confirming, someone creates a task that fits better what was said ("Call" when the
-card said "Call the supplier"), nothing is touched and the new card comes up. The task of a comment, the parent task
-and the project of a new task, and the project a task is moved to, said by their name, also come up as the action finds
-them, and the "yes" counts only for them; if what was said fits several, the card says it as it was said (hub#1245).
-If the task or the project comes by its identifier beside another one's name, the card neither reads nor shows that
-name, which the action does not use; and when a task is moved to a project said by its name, which wins over an
-identifier that comes beside it, the card shows only that project (hub#1250).
+card said "Call the supplier"), nothing is touched and the new card comes up. The task of a comment, the parent task,
+the project and the assignee of a new task, the project a task is moved to, the person it is assigned to and a
+project's owner, said in words, are looked up the same way, as the action will look them up, and the card shows what it
+found, in full ("Assigned to: Ana López" when "Ana" was said); if what was said fits several or none, or the person is
+not active in the team, no card comes up and the assistant asks which one. If the task or the project comes by its
+identifier beside another one's name, the card neither reads nor shows that name, which the action does not use; and
+when a task is moved to a project said by its name, or a project is given to an owner said by their name, which win
+over an identifier that comes beside them, the card shows only that project or that person (hub#1250).
 
 ### What it offers: queries (they read and change nothing; all of them can be followed live)
 <!-- from WORKBOOK.md sha256:ac768d73d223 -->

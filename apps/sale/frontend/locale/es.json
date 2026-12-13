@@ -220,7 +220,22 @@
         "erasedCustomer": "Cliente borrado",
         "remove": "Quitar de la mesa",
         "seatFailed": "No se pudo sentar la cuenta en esa mesa.",
-        "removeFailed": "No se pudo quitar la mesa de la cuenta."
+        "removeFailed": "No se pudo quitar la mesa de la cuenta.",
+        "withWaiting": "{label} · Pedido por aceptar",
+        "waiting": "Pedido por aceptar",
+        "waitingHint": "Hay un pedido del QR de esta mesa esperando: tócala para aceptarlo o rechazarlo.",
+        "chipInZone": "Mesa {number} · {zone}",
+        "order": {
+          "arrived": "Llegó a las {time}",
+          "total": "Total",
+          "accept": "Aceptar",
+          "reject": "Rechazar",
+          "rejectTitle": "¿Rechazar el pedido de la mesa {number}?",
+          "rejectMessage": "Nada de él irá a la mesa ni a cocina. No se puede deshacer.",
+          "accepted": "Pedido de la mesa {number} aceptado.",
+          "rejected": "Pedido de la mesa {number} rechazado.",
+          "failed": "No se pudo decidir el pedido."
+        }
       },
       "options": {
         "choose": "Elige {n}",
@@ -394,6 +409,7 @@
       "print": "Imprimir",
       "printFailed": "No se pudo imprimir",
       "queued": "Enviado a {printer}.",
+      "waitsForDevice": "En la cola de {printer}, pero ahora ningún dispositivo está imprimiendo: saldrá cuando el que está junto a esa impresora esté encendido y dado de alta en Impresión › Dispositivos.",
       "printElsewhere": "Este dispositivo no imprime la cuenta ni el tique: se imprimen en la caja principal.",
       "receipt": "Tique",
       "invoice": "Factura",

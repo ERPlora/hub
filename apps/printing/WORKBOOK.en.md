@@ -494,7 +494,7 @@ show values and offers "Retry". Without permission, "No access".
 Involved: PRINTING-F07, PRINTING-F13, PRINTING-F22, PRINTING-F24, PRINTING-F26, BASE-F134
 
 ### PRINTING-F07 Print the receipt when charging
-<!-- from WORKBOOK.md sha256:597015793c28 -->
+<!-- from WORKBOOK.md sha256:f1d4232e5823 -->
 Status: done
 Actor: employee
 Screen: Sell (from Sales)
@@ -510,7 +510,8 @@ Steps:
 3. If "Print receipt on checkout" is on, the receipt goes into the queue of the Receipt role
    with the copies from the settings and, if "Open drawer on checkout" is on and cash came in, with the
    order to open the drawer (PRINTING-F13); the device takes it out (PRINTING-F18). After charging, Sales says
-   which printer it went to.
+   which printer it went to and, if no device is printing that printer right now, that it waits in its queue until the
+   one next to it is on and set up in Printing → Devices: "In Till's queue, but no device is printing now: …".
 4. With Printing not switched on, without an active receipt printer or with the fiscal document still pending,
    nothing is queued: the receipt comes out through the device's dialog. Repeating the same charge
    does not print another receipt.
@@ -524,7 +525,7 @@ dialog: it is reprinted from the main till (PRINTING-F26).
 Involved: SALE-F08, PRINTING-F13, PRINTING-F18, PRINTING-F22, PRINTING-F26, REDSYS-F07
 
 ### PRINTING-F08 Reprint a receipt or an invoice
-<!-- from WORKBOOK.md sha256:5a3d99b495e9 -->
+<!-- from WORKBOOK.md sha256:f35f7881576e -->
 Status: done
 Actor: administrator, manager, employee
 Screen: Sales, Invoices (from those apps)
@@ -533,7 +534,8 @@ Steps:
 2. Sales asks Printing for the receipt (or the full invoice) marked as a copy ("DUPLICATE"), with the
    sale's cashier, not whoever reprints it; Invoicing
    asks for the invoice's A4 page, in the language of whoever prints and with its VeriFactu QR, for the
-   system printer. The screen says which printer it went to.
+   system printer. The screen says which printer it went to; in Sales, as in F07, also that it waits in its queue
+   if no device is printing it right now.
 3. With Printing not switched on, without a printer that accepts it (a receipt one for the receipt; a system one for the
    A4 page) or with the fiscal document still pending, nothing is queued: it comes out through the device's
    dialog; in Invoices, with the A4 of the invoice's card, the same as its PDF.
@@ -546,15 +548,15 @@ off, from a device without a receipt printer of its own the receipt is not repri
 Involved: SALE-F31, PRINTING-F22, PRINTING-F26
 
 ### PRINTING-F09 Print the table's bill
-<!-- from WORKBOOK.md sha256:73481f31848e -->
+<!-- from WORKBOOK.md sha256:56513c6a4ce4 -->
 Status: done
 Actor: employee
 Screen: Sell (from Sales)
 Steps:
 1. With the bill open, press "Print bill".
 2. Sales asks for the bill (no number, no QR, no payment and with the warning that it is not an invoice) and the screen
-   says which printer it went to; with Printing not switched on or without an active receipt printer, it comes out through the
-   device's dialog.
+   says which printer it went to and, as in F07, whether it waits in its queue because no device is printing it right
+   now; with Printing not switched on or without an active receipt printer, it comes out through the device's dialog.
 In: the bill with its lines.
 Out: a job in the Receipt queue. Each press prints one bill.
 If it fails: "A bill has lines to charge for: this one has none.". With "Devices without their own printer can print the bill and the receipt"
@@ -730,7 +732,7 @@ If it fails: as in F07.
 Involved: CASH_REGISTER-F16, PRINTING-F22
 
 ### PRINTING-F18 Take the paper out: the device picks up and confirms the jobs
-<!-- from WORKBOOK.md sha256:6d7e06c7e914 -->
+<!-- from WORKBOOK.md sha256:62d8b77102ae -->
 Status: done
 Actor: the owner, the administrator or the manager (they set up the device) and the device's app
 (it picks up)
@@ -740,8 +742,10 @@ Steps:
    Devices**, presses "Print from this device", gives it a name ("Counter till") and ticks the
    printers it reaches. From that moment that device prints with anybody's session: the list
    marks it "This device" and the note says "This device prints for: …". If whoever manages the printers
-   prints from a new device on some active printer, it is also set up, as "Device 1",
-   with the active printers it uses. It is only set up inside the ERPlora app: in a browser "Print from this device"
+   prints from the ERPlora app on a new device (the bill or the receipt at the till, a test page) on an active printer
+   that no device set up here prints, that device is also set up by itself, as "Device 1" (or whatever number comes
+   next), with that printer, and takes the paper out at once, without going through Devices. It is only set up inside
+   the ERPlora app: in a browser "Print from this device"
    is not offered, because no printer can be reached from it, and the note says what to do and offers to download the
    app.
 2. With the ERPlora app open on that device —on any screen and with anybody's session—, the app
@@ -792,7 +796,9 @@ Out: the device set up, changed or retired (announces: `printing.device.register
 If it fails: a device nobody set up, or a retired one, picks up nothing even if the session can print: "This
 device is not set up to print here: someone who manages the printers sets it up in Printing →
 Devices.", and the queue does not change; printing from a retired device does not set it up again, nor
-does printing from a new one only on inactive printers set it up. Asking
+does printing from a new one only on inactive printers, nor from a browser, nor with the session of someone who does not
+manage the printers, nor on a printer another device set up here already prints, even if it is off: the paper waits in
+the queue and Sales says so. Asking
 for jobs of a printer the device does not have is refused ("This device does not print for “Kitchen”…").
 Confirming twice is one confirmation. A late confirmation from the same device (a slow printer with
 copies goes past the 90 s and the job had already been left "Unknown", or someone had already sent it back to the

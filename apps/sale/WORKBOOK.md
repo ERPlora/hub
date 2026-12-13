@@ -851,24 +851,44 @@ Pasos:
    mesa como el plano de sala, con su forma, sus sillas y los colores del plano (Disponible verde,
    Ocupada azul, Reservada amarilla, Bloqueada gris), con el número, la zona, las plazas («4 pax»), el
    estado y, si la tiene, la reserva de hoy («Marta · 21:00»). Sin mesas: «Aún no hay mesas. Créalas en
-   Mesas → Plano de sala.».
+   Mesas → Plano de sala.». Con Pedidos online activa y permiso de ver sus pedidos, la mesa donde espera
+   un pedido que un cliente mandó desde su QR lleva la marca del QR en la esquina de su dibujo («Pedido
+   por aceptar»), y el dibujo parpadea hasta que alguien la toca en ese dispositivo; el botón de mesa de
+   la barra de la cuenta lleva la misma señal mientras alguna parpadee, y su nombre lo dice («Asignar
+   mesa · Pedido por aceptar»). Con el movimiento reducido del dispositivo no parpadea nada: queda la
+   marca, fija.
 2. Toca una mesa Disponible o Reservada: la cuenta en pantalla se sienta allí y toma su nombre como
    título («Mesa 4»); sin cuenta aún, Mesas abre una con ese título y el TPV la pone en pantalla. Una
    cuenta a la que se quitó la mesa se vuelve a sentar igual. Las Ocupadas y Bloqueadas no se pueden
-   tocar (su título dice por qué).
-3. La cabecera de la cuenta enseña su mesa («Mesa 4») y el botón se pinta en color. La cuenta que abrió el
+   tocar (su título dice por qué), salvo la que tiene un pedido del QR que espera.
+3. Toca una mesa con un pedido del QR que espera: deja de parpadear y se abre, sin salir de Vender, una
+   ventana con la mesa y su zona («Mesa 4 · Terraza») y cada pedido que espera, como una comanda: su
+   total, cuándo llegó («Llegó a las 21:05») y sus platos con sus opciones y su nota. Con permiso de
+   aceptar o rechazar los pedidos de las mesas, **Aceptar** abre la cuenta de la mesa y manda los platos
+   a cocina, y **Rechazar** pregunta antes, porque no se puede deshacer; hecho, «Pedido de la mesa 4
+   aceptado.» (o rechazado) y la ventana se cierra. Si otro dispositivo lo decide antes, la ventana se
+   cierra sola. Nada se sienta al tocarla.
+4. La cabecera de la cuenta enseña su mesa («Mesa 4») y el botón se pinta en color. La cuenta que abrió el
    pedido que un cliente mandó desde su móvil lleva además «Pedido online».
-4. «Quitar de la mesa», en la misma ventana, suelta la mesa sin cobrar: la mesa queda libre y la cuenta
+5. «Quitar de la mesa», en la misma ventana, suelta la mesa sin cobrar: la mesa queda libre y la cuenta
    sigue abierta en **Cuentas abiertas**.
 Entra: las mesas, su estado, las zonas y la mesa de la cuenta, de Mesas (`table.table.list`,
-`table.zone.list`, `table.floor.status`, `table.session.by_order`), seguidos en vivo.
+`table.zone.list`, `table.floor.status`, `table.session.by_order`), y los pedidos de las mesas que
+esperan, de Pedidos online (`online_order.order.list`, por su nombre: Ventas no requiere Pedidos online),
+seguidos en vivo.
 Sale: nada propio; Mesas sienta (`table.session.open` con la cuenta, `.restore`) o suelta
-(`table.session.park`) con la sesión de quien atiende, y retitula la cuenta (`sale.order.set_label`).
+(`table.session.park`) con la sesión de quien atiende, y retitula la cuenta (`sale.order.set_label`);
+Pedidos online acepta o rechaza el pedido (`online_order.order.accept`, `.reject`), también con la
+sesión de quien atiende.
 Si falla: el rechazo de Mesas dentro de la ventana, con sus palabras («Otro dispositivo acaba de ocupar
-esa mesa…», «Esa cuenta ya está en la mesa N.»…). Si no se pueden leer las mesas o las zonas,
+esa mesa…», «Esa cuenta ya está en la mesa N.»…), y el de Pedidos online en la ventana del pedido
+(«Este pedido ya está decidido.», la mesa fuera de servicio, un plato que ya no se vende); un fallo sin
+palabras dice «No se pudo decidir el pedido.». Si no se pueden leer las mesas o las zonas,
 «No se pudieron cargar las mesas.» con «Reintentar». Sin Mesas activa, o sin permiso de ver sus mesas y
-sentar, no hay botón ni se pregunta nada a Mesas.
-Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F08
+sentar, no hay botón ni se pregunta nada a Mesas. Sin Pedidos online activa, o sin permiso de ver sus
+pedidos, no hay señal ni se le pregunta nada, y una mesa Ocupada no se puede tocar; sin permiso de
+aceptar o rechazar, la ventana enseña el pedido sin sus botones.
+Implicados: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F05, ONLINE_ORDER-F08
 
 ### SALE-F20 Enviar la comanda a cocina y anular una línea enviada
 Estado: hecho

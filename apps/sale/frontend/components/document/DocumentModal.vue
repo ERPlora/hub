@@ -70,7 +70,7 @@ async function print(): Promise<void> {
   sending.value = true;
   try {
     const send = () => queue.run({ sale_id: saleId, duplicate: props.duplicate });
-    if (await queuedForPrinting(send, (printer) => t('sale.document.queued', { printer }))) return;
+    if (await queuedForPrinting(send, t)) return;
     // Not queued: the device prints the screen's paper (inside the app, its print screen, hub#455).
     await printPaper(element, { title: title.value });
   } catch (failure) {

@@ -16,7 +16,8 @@ import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { addToTill, cleanSales, shots, stamp, tillReady, zoneWithTable } from './sale-helpers';
+import { addToTill, cleanSales, shots, stamp, tillReady } from './sale-helpers';
+import { zoneWithTable } from './table-zone';
 import { toastSaying, toasts } from './toast-helpers';
 import { openApps } from './topbar';
 
