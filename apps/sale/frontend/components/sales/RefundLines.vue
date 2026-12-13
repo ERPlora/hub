@@ -45,21 +45,27 @@ const rows = computed(() =>
   }),
 );
 
+/** Lines whose units, as typed, are no whole number: their box says so, and the line keeps the units it had. */
+const notWhole = ref<Record<string, boolean>>({});
+
+function sayNotWhole(line: LineOption, is: boolean): void {
+  notWhole.value = { ...notWhole.value, [line.line_id]: is };
+  held.value = Object.values(notWhole.value).some(Boolean);
+}
+
 function mark(line: LineOption, on: boolean): void {
   const next: Record<string, number> = { ...picked.value };
   if (on && milli(line.left) > 0) next[line.line_id] = milli(line.left);
   else delete next[line.line_id];
   picked.value = next;
+  // Its units box starts again with all that is left, or is gone: what was typed in it holds the refund no more.
+  sayNotWhole(line, false);
 }
-
-/** Lines whose units, as typed, are no whole number: their box says so, and the line keeps the units it had. */
-const notWhole = ref<Record<string, boolean>>({});
 
 function setUnits(line: LineOption, typed: string): void {
   const most = wholeLeft(line);
   const units = serverWhole(typed);
-  notWhole.value = { ...notWhole.value, [line.line_id]: typeof units === 'string' };
-  held.value = Object.values(notWhole.value).some(Boolean);
+  sayNotWhole(line, typeof units === 'string');
   if (!picked.value[line.line_id] || most < 1 || typeof units !== 'number') return;
   picked.value = { ...picked.value, [line.line_id]: Math.min(Math.max(1, units), most) * 1000 };
 }

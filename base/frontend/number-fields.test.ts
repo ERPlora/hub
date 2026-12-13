@@ -41,7 +41,8 @@ export function numberFields(text: string, name: string): number[] {
     .filter((node) => FIELDS.has((node.tag ?? '').toLowerCase()))
     .filter((node) => {
       const type = literal(propOf(node, 'type'));
-      return type === 'number' || (bound && type !== undefined && !/^[a-z]+$/.test(type));
+      if (type === undefined || /^[a-z]+$/.test(type)) return type === 'number';
+      return bound || holdsNumberValue(type, 'binding.ts');
     })
     .map((node) => node.loc.start.line);
 }
@@ -121,6 +122,9 @@ describe('guardrail: a figure is never typed in a number field (base-number-fiel
     expect(bound("const kind = (f: F) => (f.field_type === 'number' ? 'number' : 'text');")).toEqual([5]);
     expect(bound("const kind = (f: F) => (f.field_type === 'number' ? 'tel' : 'text');")).toEqual([]);
     expect(bound("const kind = (f: F) => (typeof f.size === 'number' ? 'url' : 'text');")).toEqual([]);
+    const inline = (type: string) => numberFields(['<template>', `  <ion-input :type="${type}" />`, '</template>'].join('\n'), 'Inline.vue');
+    expect(inline("field.field_type === 'number' ? 'number' : 'text'")).toEqual([2]);
+    expect(inline("field.field_type === 'number' ? 'tel' : 'text'")).toEqual([]);
   });
 
   it('counts every reading that turns what is no whole number into nothing or 0, and none that sends it as typed', () => {
