@@ -15,6 +15,7 @@ import { A } from './stack';
 import { cleanInventory, createProduct, dialog, fill, type Product } from './inventory-helpers';
 import { snapshotSeries } from './invoice-helpers';
 import { cleanSales, newestSaleOf, stamp } from './sale-helpers';
+import { capturedAtSizes, REVIEW_SIZES } from './service-helpers';
 
 const RUN = stamp();
 let coffee: Product;
@@ -92,8 +93,12 @@ test('SALE-F08: with the drawer closed, cash is refused in the sheet, which offe
   // Nothing was charged.
   await expect(newestSaleOf(context, coffee.sku)).rejects.toThrow(/no recent sale/);
 
-  // A card charges as ever, with the drawer closed.
+  // A card charges as ever, with the drawer closed: choosing it takes the refusal of cash away (hub#3322).
+  await capturedAtSizes(page, 'sale-cash-closed-refused', REVIEW_SIZES, () => expect(sheet.locator('[data-testid=sale-checkout-error]')).toBeVisible());
   await sheet.locator(`[data-testid=sale-checkout-method-${methods.card}]`).click();
+  await expect(sheet.locator('[data-testid=sale-checkout-error]')).toHaveCount(0);
+  await expect(sheet.locator('[data-testid=sale-checkout-open-drawer]')).toHaveCount(0);
+  await capturedAtSizes(page, 'sale-cash-closed-card', REVIEW_SIZES, () => expect(sheet.locator('[data-testid=sale-checkout-confirm]')).toBeVisible());
   await sheet.locator('[data-testid=sale-checkout-confirm]').click();
   await expect(sheet).toBeHidden();
   expect((await newestSaleOf(context, coffee.sku)).payments.map((p) => p.method_type)).toEqual(['card']);

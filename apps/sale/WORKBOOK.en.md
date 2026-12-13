@@ -191,11 +191,12 @@ Footer: the reason if it cannot be charged (those of the amount tendered go abov
 "Open a cash session".
 
 #### Open checks
-<!-- from WORKBOOK.md sha256:c8b86b18ea91 -->
+<!-- from WORKBOOK.md sha256:38819fffdb34 -->
 Drop-down of the check's ticket icon: "Park this check" with its explanation, "Open checks" and "Tap a
 check to resume it.", and a row per open check of the business (title or amount, time and amount) with
-its bin. Empty: "No open checks". A failure is painted above the rows. It closes by tapping outside, with
-Esc or with the phone's back button.
+its bin. The amount is the "Total" the check shows when opened, with its ticket discount already taken off.
+Empty: "No open checks". A failure is painted above the rows. It closes by tapping outside, with Esc or
+with the phone's back button.
 
 #### Bill (pre-bill)
 <!-- from WORKBOOK.md sha256:a4ed89147faf -->
@@ -563,7 +564,7 @@ it, it does not go into the check and the same "«…» is sold out." shows.
 Involved: INVENTORY-F04, INVENTORY-F29, VERIFACTU-F08
 
 ### SALE-F08 Charge without the cash register open
-<!-- from WORKBOOK.md sha256:f089ed9cb87b -->
+<!-- from WORKBOOK.md sha256:521f02166301 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -572,7 +573,7 @@ Steps:
 1. With "Turn on the cash register" on in Cash register and no open cash session, charge in cash (also
    a split payment with a part in cash).
 2. The **Charge** sheet charges nothing and says "The cash register is closed: open a cash session to
-   charge in cash."; to whoever can open it, it offers "Open a cash session", which opens **Cash
+   charge in cash.", which goes as soon as another way to pay is chosen; to whoever can open it, it offers "Open a cash session", which opens **Cash
    register**'s opening window over the charge, with "Drawer", "Opening float" and "Notes".
    The **Sell** screen does not change: the check is still there.
 3. Tap "Open session": the window closes, "Session opened" shows and the charge goes on as it was, now
@@ -1285,7 +1286,7 @@ print it does, never that it has reprinted it.
 Involved: INVOICE-F01, INVOICE-F02, INVOICE-F04, INVOICE-F06, INVOICE-F18, INVOICE-F21, PRINTING-F08, PRINTING-F26, VERIFACTU-F19, SALE-F21, SALE-F34, BASE-F97, REDSYS-F07
 
 ### SALE-F30 Void a charged sale
-<!-- from WORKBOOK.md sha256:1007229282e0 -->
+<!-- from WORKBOOK.md sha256:30bfea9045b8 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1306,7 +1307,8 @@ With Invoicing, the corrective invoice of the whole ticket (R5, "RECT" series) i
 (INVOICE-F07); if the ticket had been left pending, it is issued first, in the same void. If Invoicing
 still cannot, the void goes ahead and both documents are left pending, in sight (SALE-F29, "Issue now").
 Inventory puts back the stock (INVENTORY-F23) and Customers takes off the purchase (CUSTOMER-F21).
-If it fails: without a reason, "A reason is required to void a sale"; a sale the person does not see
+If it fails: without a reason, "A reason is required to void a sale" under the reason, which goes as soon as one is
+typed and comes back if "Void" is pressed again without one; a sale the person does not see
 (someone else's, for an employee), "That sale does not exist."; if it was charged as a full
 invoice, "This sale carries a full invoice: issue a credit note instead of voiding it."; with refunds,
 "This sale already has refunds: refund what is left instead of voiding it."; voided from another device

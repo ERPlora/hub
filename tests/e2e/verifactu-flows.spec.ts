@@ -204,7 +204,12 @@ test('VERIFACTU-F30: «Cancel record» asks why before sealing the cancellation'
   await flowShots(page, 'F30', async () => {
     await seen(dialog.locator('[data-testid=verifactu-cancel-reason]'));
   });
-  await dialog.locator('[data-testid=verifactu-cancel-reason] textarea').fill('e2e duplicated ticket');
+  // Without a reason it says so under it, and typing one takes it away without pressing again (hub#3322).
+  const reason = dialog.locator('[data-testid=verifactu-cancel-reason]');
+  await dialog.locator('[data-testid=verifactu-cancel-submit]').click();
+  await expect(reason).toHaveClass(/ion-invalid/);
+  await reason.locator('textarea').fill('e2e duplicated ticket');
+  await expect(reason).not.toHaveClass(/ion-invalid/);
   await dialog.locator('[data-testid=verifactu-cancel-submit]').click();
   await expect(toastSaying(page, `Cancellation of ${record.invoice_number} sealed`)).toBeVisible();
 });

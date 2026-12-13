@@ -281,7 +281,8 @@ def _check_drawer(ctx: OperationContext, legs: list[dict]) -> None:
         )
         return
     if drawer.required and drawer.session is None:
-        raise Conflict(str(CASH_REGISTER_CLOSED), code="sale.cash_register_closed")
+        refused = str(CASH_REGISTER_CLOSED)
+        raise Conflict(refused, code="sale.cash_register_closed", fields={"payments": refused})
 
 
 #: Staff's answer to «whose record is the session's?» (SALE-F16): who «Me» is at the till.

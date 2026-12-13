@@ -57,6 +57,7 @@ def _follows_the_last(series: InvoiceSeries, issue_date: dt.date) -> None:
     input=InvoiceCreateIn,
     output=InvoiceOut,
     ai={
+        "check": "invoice.invoice.customer",
         "asks": {
             "en": (
                 "make an invoice for Carpintería Lema for two hours of work at 50 €",
