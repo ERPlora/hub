@@ -267,8 +267,8 @@ describe('CategoriesPage: import and the query of the list', () => {
     const s = await setup();
     await s.show(LIST);
     s.table().vm.$emit('import', new File(['not a workbook'], 'categorias.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-    await flush();
-    expect(toastError).toHaveBeenLastCalledWith('The file could not be read');
+    // Reading a spreadsheet that is not one takes its parser a while.
+    await vi.waitFor(() => expect(toastError).toHaveBeenLastCalledWith('The file could not be read'), { timeout: 5000 });
   });
 
   it('a file without rows says so', async () => {
