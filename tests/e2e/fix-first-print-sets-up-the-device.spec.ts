@@ -11,12 +11,11 @@ import { randomUUID } from 'node:crypto';
 
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
-import { capture } from './captures';
 import { appPage, calls } from './fake-print-app';
 import { api } from './hub-api';
 import { login } from './login';
-import { shown, THREE_SIZES } from './page-on-view';
-import { flowShots, forgetDevices, printerJobs } from './printing-helpers';
+import { shown } from './page-on-view';
+import { fleetShots, forgetDevices, printerJobs } from './printing-helpers';
 import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
@@ -100,15 +99,18 @@ async function closeBill(page: Page): Promise<void> {
 test('PRINTING-F07, F09: from a browser the bill waits in the queue, nothing is set up, and the till says it waits', async ({ page, context }) => {
   await login(page, A, '/sale/pos');
   await checkWithCoffee(page);
-  for (const [index, size] of THREE_SIZES.entries()) {
-    await page.setViewportSize(size);
-    await printBill(page);
-    await expect(toastSaying(page, WAITS)).toBeVisible();
-    await capture(page, `${KEY}-waits-${size.width}x${size.height}`);
-    await expect.poll(async () => (await jobsOf(context)).length).toBe(index + 1);
-    await dismissToasts(page);
-    await closeBill(page);
-  }
+  // One press at each size, the toast in its screenshot: the bill window of the press before is closed first.
+  await fleetShots(page, `${KEY}-waits`, async (p) => {
+    if (await p.locator('ion-modal[data-testid=pos-prebill]').isVisible()) {
+      await dismissToasts(p);
+      await closeBill(p);
+    }
+    await printBill(p);
+    await expect(toastSaying(p, WAITS)).toBeVisible();
+  });
+  await dismissToasts(page);
+  await closeBill(page);
+  await expect.poll(async () => (await jobsOf(context)).length).toBe(3);
   const jobs = await jobsOf(context);
   expect(jobs.map((job) => [job.document_type, job.status, job.attempts])).toEqual(Array(3).fill(['prebill', 'pending', 0]));
   expect(devicesOfPrinter()).toBe('0');
@@ -135,7 +137,7 @@ test('PRINTING-F18: the owner’s bill from the app on a new device sets it up a
   await page.goto('/printing/devices');
   const row = shown(page).locator('[data-testid=printing-devices-row]').filter({ hasText: /This device|Este dispositivo/ });
   await expect(row).toContainText(PRINTER);
-  await flowShots(page, 'PRINTING-F18-first-print', async (p) => {
+  await fleetShots(page, 'PRINTING-F18-first-print', async (p) => {
     await expect(shown(p).locator('[data-testid=printing-devices-row]').filter({ hasText: PRINTER }).first()).toBeVisible();
   });
 });
