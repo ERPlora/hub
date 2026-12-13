@@ -4,6 +4,7 @@
 // whoever may and only when the status allows: Fire, Ready, Served, Recall, Reprint and Cancel (asks
 // first, with an optional reason). A row opens its detail; «New ticket» opens the form.
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
+import { toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -158,12 +159,14 @@ describe('TicketsPage', () => {
     expect(s.find('kitchen-tickets-action-error').text()).toContain('no longer in the state');
   });
 
-  it('reprints and says so', async () => {
+  it('reprints and says so in a toast, which leaves the list where it is', async () => {
     const s = await setup();
     await s.show([PENDING]);
     s.answer(200, PENDING);
     await s.action('reprint', PENDING);
-    expect(s.find('kitchen-tickets-reprinted').text()).toContain('Ticket 20261014-0012 sent to the printer again.');
+    expect(toastSuccess).toHaveBeenCalledOnce();
+    expect(toastSuccess).toHaveBeenCalledWith('Ticket 20261014-0012 sent to the printer again.');
+    expect(s.find('kitchen-tickets-reprinted').exists()).toBe(false);
   });
 
   it('cancels after asking, with the reason given', async () => {

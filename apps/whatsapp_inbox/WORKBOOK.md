@@ -422,8 +422,8 @@ Pasos:
 1. Abrir la conversación de la persona que pide borrar sus datos.
 2. Pulsar **Borrar datos de este número**; leer «¿Borrar los datos de este número?» con el número y el
    aviso de que no se puede deshacer; pulsar **Borrar datos** (o **Cancelar**).
-3. El panel se cierra, la conversación sale de la lista y aparece «Se han borrado los datos de este
-   número.».
+3. El panel se cierra, la conversación sale de la lista y un aviso que flota y se va solo, sin mover la
+   lista, dice «Se han borrado los datos de este número.».
 Entra: la conversación y la confirmación.
 Sale: número, nombre, textos, adjuntos y notas vaciados en el Hub al momento; conversación cerrada y
 borrada. Si vuelve a escribir, empieza una conversación nueva. Aviso
