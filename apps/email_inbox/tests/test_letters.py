@@ -123,14 +123,22 @@ def test_a_microsoft_account_that_lost_its_permission_asks_to_sign_in_with_micro
     )
 
 
-def test_a_letter_handed_to_a_microsoft_account_already_signed_out_asks_to_sign_in_again(luis):
-    make_microsoft_account("grant", people=(luis.person,), status="password_rejected")
+@pytest.mark.parametrize(
+    ("stopped", "why"),
+    [
+        (lambda **given: make_microsoft_account("grant", **given), business_mail.SIGNED_OUT),
+        (lambda **given: make_account(ADDRESS, **given), business_mail.PASSWORD_REJECTED),
+    ],
+    ids=["microsoft-signs-in-again", "password-is-corrected"],
+)
+def test_a_letter_handed_to_an_account_that_already_stopped_says_what_that_account_needs(luis, stopped, why):
+    stopped(people=(luis.person,), status="password_rejected")
     letter = business_mail.Letter(ANA, "", "Factura", "Hola", uuid.uuid7(), "factura.pdf", b"%PDF-1.7", "application/pdf")
 
     with pytest.raises(business_mail.NotSent) as refused:
         sending.send_letter(as_person(luis, "hub_admin"), ADDRESS, letter)
 
-    assert refused.value.code == business_mail.SIGNED_OUT
+    assert refused.value.code == why
 
 
 def test_the_business_mail_offers_the_accounts_with_why_one_does_not_send(make_user):
