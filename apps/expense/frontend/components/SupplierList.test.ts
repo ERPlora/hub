@@ -154,7 +154,9 @@ describe('SupplierList: closing a supplier form with a change not saved (BASE-F0
     s.table().vm.$emit('rowClick', SUPPLIER);
     await flush();
     const name = () => s.wrapper.get('[data-testid="expense-supplier-name"]').element;
-    const type = (value: string) => name().dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
+    const type = (value: string): void => {
+      name().dispatchEvent(new CustomEvent('ionInput', { detail: { value } }));
+    };
     const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
     await expectUnsavedFormAsksBeforeClosing({
       overlay: () => s.inDoc('expense-supplier-form'),
