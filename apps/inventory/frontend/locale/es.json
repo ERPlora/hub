@@ -123,6 +123,7 @@
       "showOnWebsite": "Mostrar en la página web",
       "showOnWebsiteOff": "El catálogo de tu página web no lo enseña; el TPV lo sigue vendiendo.",
       "unit": "Unidad de medida",
+      "boxWeight": "Peso aproximado por caja (kg)",
       "categories": "Categorías",
       "categoriesSearch": "Busca una categoría para añadirla",
       "removeCategory": "Quitar {name}",

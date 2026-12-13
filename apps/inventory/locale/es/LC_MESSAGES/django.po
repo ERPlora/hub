@@ -175,6 +175,9 @@ msgstr "unidad de medida"
 msgid "price quantity"
 msgstr "cantidad de precio"
 
+msgid "approximate weight per box"
+msgstr "peso aproximado por caja"
+
 msgid "pricing unit"
 msgstr "unidad de precio"
 
