@@ -23,20 +23,32 @@ export interface PrinterToSetUp {
 
 export type SetupSearch = { kind: 'found'; printers: PrinterToSetUp[] } | { kind: 'denied' } | { kind: 'unlinked' } | { kind: 'failed' };
 
-type Refusal = 'unreachable' | 'networkUnavailable' | 'denied' | 'unlinked' | 'failed';
+type Refusal = 'unreachable' | 'networkUnavailable' | 'notSupported' | 'denied' | 'unlinked' | 'failed';
 
 export type SetupOutcome = { kind: 'ready'; draft: PrinterDraft; added: boolean } | { kind: Refusal };
 
 /** Where a WiFi printer's set-up is (`SetupStep`), told on its channel. */
 export type WifiStep = 'connecting' | 'searching';
 
-/** The business's WiFi for the printer of `brand`; `onStep` hears where the set-up is. */
+/** Where the printer is before it has the business's WiFi: the network it gives out, its key and its address. */
+export interface PrinterDetails {
+  ssid: string;
+  password: string;
+  address: string;
+}
+
+/** The business's WiFi for the printer of `brand`; `onStep` hears where the set-up is. `printer`: what the person
+ *  changed of the printer's own details, which replace the app's factory ones. */
 export interface WifiSetUp {
   brand: string;
   ssid: string;
   password: string;
   onStep: (step: WifiStep) => void;
+  printer?: Partial<PrinterDetails>;
 }
+
+/** The details of the printer as it comes out of the factory, which the app knows by itself. */
+export const FACTORY_DETAILS: Readonly<PrinterDetails> = { ssid: 'Printer', password: '', address: '10.10.100.254' };
 
 /** The port an ESC/POS network printer listens on: the one a printer set up is reached at. */
 const ESCPOS_PORT = 9100;
@@ -48,6 +60,7 @@ const WIFI_STEPS = new Set<unknown>(['connecting', 'searching'] satisfies WifiSt
 const REFUSALS = new Map<unknown, Refusal>([
   ['printer_unreachable', 'unreachable'],
   ['printer_network_unavailable', 'networkUnavailable'],
+  ['printer_not_supported', 'notSupported'],
   ['local_network_permission_denied', 'denied'],
   [NOT_THE_LINKED_HUB, 'unlinked'],
 ]);
@@ -128,6 +141,13 @@ export async function currentWifi(invoke: Invoke): Promise<string> {
   }
 }
 
+/** What the person changed of the factory details: a field left as it came, or emptied, lets the app find it itself
+ *  (it matches the network by the start of its name and reads the printer's address from that network). */
+export function changedDetails(details: PrinterDetails): Partial<PrinterDetails> {
+  const fields = Object.keys(FACTORY_DETAILS) as (keyof PrinterDetails)[];
+  return Object.fromEntries(fields.filter((field) => details[field] && details[field] !== FACTORY_DETAILS[field]).map((field) => [field, details[field]]));
+}
+
 /** Gives the printer the business's WiFi and answers the draft of «New printer» where it shows up on it. */
 export function setUpWifiPrinter(invoke: Invoke, wifi: WifiSetUp, known: readonly string[]): Promise<SetupOutcome> {
   const Channel = (window as TauriChannel).__TAURI__?.core?.Channel;
@@ -136,5 +156,6 @@ export function setUpWifiPrinter(invoke: Invoke, wifi: WifiSetUp, known: readonl
   onStep.onmessage = (step) => {
     if (WIFI_STEPS.has(step)) wifi.onStep(step as WifiStep);
   };
-  return outcomeOf(invoke('erplora_set_up_wifi_printer', { brand: wifi.brand, ssid: wifi.ssid, password: wifi.password, onStep }), known);
+  const printer = wifi.printer && Object.keys(wifi.printer).length > 0 ? { printer: wifi.printer } : {};
+  return outcomeOf(invoke('erplora_set_up_wifi_printer', { brand: wifi.brand, ssid: wifi.ssid, password: wifi.password, onStep, ...printer }), known);
 }
