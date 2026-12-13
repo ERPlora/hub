@@ -1321,7 +1321,7 @@ becomes "No" with the window open, the void is refused and nothing is voided, ev
 Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:82ec161228db -->
+<!-- from WORKBOOK.md sha256:d751fbb8b8b6 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1335,7 +1335,7 @@ Steps:
 3. If the customer returns articles, mark them in "What goes back": the amount is proposed by itself (the
    share of each marked line, without going over what is left). With two or more units to refund, "Units
    that go back" shows to choose how many (a whole number: with decimals, the box says "Enter a whole
-   number of units." and the line keeps the ones it had). A line part of which already came back says "1 of 2
+   number of units.", the line keeps the ones it had and "Refund" waits until it is corrected). A line part of which already came back says "1 of 2
    already returned"; one that came back whole shows as "Already returned". Without marking anything only
    money is refunded.
 4. Change the "Refund amount" of each method if only part goes back. If the original method is no longer
