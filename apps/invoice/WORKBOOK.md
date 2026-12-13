@@ -997,7 +997,9 @@ Pasos:
 1. En la ficha, pulsa «Imprimir / PDF».
 2. Con **Impresión** y una impresora del sistema activa con la función Recibo, la factura en A4 va a esa
    impresora, con el QR de VeriFactu si tiene su registro, y se lee, por ejemplo, «Enviado a
-   Oficina.».
+   Oficina.». Si ahora ningún dispositivo imprime esa impresora, el aviso dice que la factura espera en su cola hasta
+   que el que está junto a ella esté encendido y dado de alta en Impresión → Dispositivos: «En la cola de Oficina, pero
+   ahora ningún dispositivo está imprimiendo: …», nunca «Enviado a …».
 3. Si no (sin Impresión encendida, sin impresora del sistema, o si no se pudo leer su registro de VeriFactu
    para esa impresora), el dispositivo imprime el A4 de la ficha, el que genera el servidor, el mismo de su PDF: se abre
    el diálogo de impresión del dispositivo (el del navegador o, en la app instalada, su pantalla de impresión: el

@@ -9,14 +9,14 @@
 // screen can judge it judges first and the server's 422 goes under each field. Whoever may not save reads them.
 // The form is every settings page's (`useSettingsForm`, hub#867): a refusal says itself as a FormModal does,
 // and the workplace's two coordinates are one value: changing either sends both and lifts both messages.
-import { InlineFeedback, SettingsFormFooter, SettingsNumberField, useSettingsForm } from '@erplora/ui/components';
+import { decimalFieldText, InlineFeedback, serverDecimal, SettingsFormFooter, SettingsNumberField, useSettingsForm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, nativeBridge, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption, IonSpinner, IonToggle } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
-import { useT } from '../composables/useT';
+import { useLocale, useT } from '../composables/useT';
 import { GeoError, type GeoErrorCode, getPosition } from '../lib/geo';
 import type { Radius, SettingsOut } from '../operations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
@@ -43,6 +43,7 @@ interface Form {
 
 const session = useSession();
 const t = useT();
+const locale = useLocale();
 const canEdit = computed(() => session.can('attendance.manage_settings'));
 
 const { data, status, error, refresh } = useLive('attendance.settings.get', {});
@@ -61,7 +62,8 @@ const problem = ref('');
 const accuracy = ref<number | null>(null);
 const locating = ref(false);
 
-const coord = (value: number | null): string => (value === null ? '' : String(value));
+/** A coordinate as its field shows it: the page's decimal mark («40,4168»). */
+const coord = (value: number | null): string => decimalFieldText(value, locale.value);
 
 function toForm(settings: SettingsOut): Form {
   return {
@@ -73,9 +75,10 @@ function toForm(settings: SettingsOut): Form {
   };
 }
 
-/** A typed coordinate as the server knows it: a number, or none when it is empty. */
+/** A typed coordinate as the server knows it, with a comma or a point: a number, or none when it is empty. */
 function coordinate(value: string): number | null {
-  return value.trim() ? Number(value.trim()) : null;
+  const figure = serverDecimal(value);
+  return figure === null ? null : Number(figure);
 }
 
 /** The first thing the screen can tell is wrong, under its field, before sending (ATTENDANCE-F04 «Si falla»). */
@@ -116,8 +119,8 @@ async function useMyLocation(): Promise<void> {
   problem.value = '';
   try {
     const position = await getPosition();
-    set('workplace_lat', String(Number(position.lat.toFixed(COORD_DECIMALS))));
-    set('workplace_lng', String(Number(position.lng.toFixed(COORD_DECIMALS))));
+    set('workplace_lat', coord(Number(position.lat.toFixed(COORD_DECIMALS))));
+    set('workplace_lng', coord(Number(position.lng.toFixed(COORD_DECIMALS))));
     accuracy.value = Math.round(position.accuracy_m);
   } catch (failure) {
     const code = failure instanceof GeoError ? failure.code : 'unavailable';
@@ -227,9 +230,6 @@ async function useMyLocation(): Promise<void> {
               testid="attendance-settings-workplace_lat"
               :label="$t('attendance.settings.latitude')"
               inputmode="decimal"
-              min="-90"
-              max="90"
-              step="any"
               :disabled="!canEdit"
             />
             <SettingsNumberField
@@ -238,9 +238,6 @@ async function useMyLocation(): Promise<void> {
               testid="attendance-settings-workplace_lng"
               :label="$t('attendance.settings.longitude')"
               inputmode="decimal"
-              min="-180"
-              max="180"
-              step="any"
               :disabled="!canEdit"
             />
           </div>
@@ -293,9 +290,6 @@ async function useMyLocation(): Promise<void> {
           testid="attendance-settings-auto_close_after_hours"
           :label="$t('attendance.settings.autoClose')"
           :helper-text="$t('attendance.settings.autoCloseHelp')"
-          min="1"
-          max="24"
-          step="1"
           :disabled="!canEdit"
         />
         <SettingsFormFooter

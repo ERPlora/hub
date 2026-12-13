@@ -1,4 +1,5 @@
-"""Paying a table's check by card from its page: what is left to pay, and how a payment that phone started is going.
+"""Paying a table's check by card from its page: how a payment that phone started is going, and what the page's reads
+of the table and of Redsys share.
 
 Redsys is asked by its operations' names, only while it is on, with ``redsys.pay`` added to the page's visitor for
 those calls alone (``payer``): nobody else holds it on the way. The table is named by its QR's code, as the page's
@@ -12,17 +13,15 @@ from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.online_order import queries
-from apps.online_order.schemas.table_payment import TableCheckIn, TableCheckOut, TablePaymentIn, TablePaymentOut
+from apps.online_order.schemas.table_payment import TablePaymentIn, TablePaymentOut
 from base.apps_on import active_apps
-from base.operations import business_currency, call
+from base.operations import call
 
 PUBLIC = "online_order.public"
 #: What Redsys's operations ask, added to the visitor only for them.
 PAY = "redsys.pay"
 #: What naming the table adds: reading it, with its open checks, and the table a check of Sales was at.
 TABLE_READS = frozenset({"table.view_table", "table.view_session"})
-#: Redsys's reasons for which the page is as always, also when the table has two checks.
-TURNED_OFF = frozenset({"off", "currency"})
 PAYMENT_NOT_FOUND = _("That payment does not exist.")
 
 
@@ -42,33 +41,6 @@ def redsys_on(ctx: OperationContext) -> bool:
 def open_checks(table) -> list:
     """The table's open checks of Sales, oldest first."""
     return [check.order_id for check in table.checks if check.order_id]
-
-
-def _not_offered(ctx: OperationContext, reason: str) -> dict:
-    empty = {"order_id": None, "title": "", "version": None, "lines": [], "discount": 0, "total": 0}
-    return {"payable": False, "reason": reason, "currency": business_currency(ctx.scope), **empty}
-
-
-@operation(
-    "online_order.public.check",
-    kind="query",
-    permission=PUBLIC,
-    input=TableCheckIn,
-    output=TableCheckOut,
-    ai=INTERNAL,
-)
-def public_check(ctx: OperationContext, data: TableCheckIn) -> dict:
-    table = queries.table_of(table_reader(ctx), data.code)
-    if not redsys_on(ctx):
-        return _not_offered(ctx, "off")
-    checks = open_checks(table)
-    if not checks:
-        return _not_offered(ctx, "no_check")
-    offered = call(payer(ctx), "redsys.payment.offer", {"order_id": str(checks[0])}).model_dump()
-    if len(checks) > 1 and offered["reason"] not in TURNED_OFF:
-        # Which of the checks is this phone's the Hub cannot tell: the staff charges it.
-        return _not_offered(ctx, "split")
-    return offered
 
 
 def payment_not_found() -> NotFound:

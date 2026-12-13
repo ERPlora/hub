@@ -17,8 +17,9 @@ import { noHorizontalScroll, VIEWPORTS } from './schedule-helpers';
 
 const KEY = 'FIX-HUB-ATTENDANCE-SETTINGS-LOCATION-DENIED-SAYS-BROWSER-INSIDE-THE-APP';
 
-/** Settings, a latitude typed and a tap on «Use my current location»: the notice says how to allow it. */
-async function deny(page: Page, notice: string): Promise<void> {
+/** Settings, a latitude typed and a tap on «Use my current location»: the notice says how to allow it, and the
+ *  latitude stays, written in the page's decimal mark (`kept`). */
+async function deny(page: Page, notice: string, kept = '40.4'): Promise<void> {
   await page.goto(`${A}/attendance/settings`);
   const view = shown(page);
   const lat = view.locator('[data-testid=attendance-settings-workplace_lat] input');
@@ -29,7 +30,7 @@ async function deny(page: Page, notice: string): Promise<void> {
   // Where the person tapped: on a phone the button sits below the fold, so a notice up top went unseen.
   await expect(shownNotice).toBeInViewport();
   await expect(view.locator('[data-testid=attendance-settings-save-error]')).toHaveCount(0);
-  await expect(lat).toHaveValue('40.4');
+  await expect(lat).toHaveValue(kept);
   await expect(view.locator('[data-testid=attendance-settings-workplace_lng] input')).toHaveValue('');
   await expect(view.locator('[data-testid=attendance-settings-accuracy]')).toHaveCount(0);
 }
@@ -56,6 +57,7 @@ test('ATTENDANCE-F04 — a denied location on «Use my current location» points
     await deny(
       page,
       'El acceso a la ubicación está denegado. Permite la ubicación en los ajustes del dispositivo para leer la posición del lugar de trabajo o escribe las coordenadas.',
+      '40,4',
     );
     await noHorizontalScroll(page, vp.label);
     await untilStill(page);

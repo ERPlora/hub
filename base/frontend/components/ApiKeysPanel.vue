@@ -7,6 +7,7 @@ import {
   type DataTableAction,
   type DataTableActionEvent,
   type DataTableColumn,
+  DecimalInput,
   formatDateTime,
   FormModal,
   type FormModalError,
@@ -290,21 +291,13 @@ async function confirmRevoke(): Promise<void> {
           :maxlength="80"
           @ion-input="form = { ...form, name: String($event.detail.value ?? '') }"
         />
-        <ion-input
-          data-testid="api-key-form-rate"
-          type="number"
-          inputmode="numeric"
-          :value="rateText"
+        <DecimalInput
+          v-model="rateText"
+          whole
+          testid="api-key-form-rate"
           :label="t('base.apiKeys.form.rate')"
           :helper-text="t('base.apiKeys.form.rateHint')"
-          :error-text="t('base.apiKeys.form.rateHint')"
-          :class="{ 'ion-invalid ion-touched': !rateValid }"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          :min="1"
-          :max="10000"
-          @ion-input="rateText = String($event.detail.value ?? '')"
+          :error-text="rateValid ? undefined : t('base.apiKeys.form.rateHint')"
         />
         <FieldGroup class="api-key-scopes">
           <legend>{{ t('base.apiKeys.form.mode') }}</legend>
