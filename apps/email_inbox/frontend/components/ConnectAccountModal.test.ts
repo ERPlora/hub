@@ -222,6 +222,25 @@ describe('ConnectAccountModal', () => {
     expect(m.unfolded()).toBe(false);
   });
 
+  it('marks the address and the password with what the server says of each, not on top', async () => {
+    const m = await mountConnect({
+      [DISCOVER]: [200, FOUND],
+      '/api/email_inbox/accounts/connect': [
+        422,
+        { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { address: 'Enter a valid email address.', password: 'This field is required.' } } },
+      ],
+    });
+    await m.fill('email-inbox-connect-address', 'reservas@salon.example');
+    await m.submit();
+    const marked = (testid: string) => {
+      const field = m.find(testid);
+      return [(field.element as HTMLElement & { errorText?: string }).errorText, field.classes('ion-invalid')];
+    };
+    expect(marked('email-inbox-connect-password')).toEqual(['This field is required.', true]);
+    expect(marked('email-inbox-connect-address')).toEqual(['Enter a valid email address.', true]);
+    expect(m.find('email-inbox-connect-error').text()).toBe('Check the highlighted details.');
+  });
+
   it('says what the server answered, and connects nothing', async () => {
     const m = await mountConnect({
       '/api/email_inbox/accounts/connect': [409, { error: { code: 'email_inbox.password_rejected', message: 'The server does not take the password: AUTHENTICATIONFAILED' } }],

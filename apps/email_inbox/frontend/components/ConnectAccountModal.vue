@@ -229,6 +229,8 @@ async function submit(): Promise<void> {
           name="password"
           data-testid="email-inbox-connect-password"
           :label="found.gmail.value ? t('email_inbox.connect.appPassword') : t('email_inbox.connect.password')"
+          :error-text="fieldErrors.password"
+          :class="{ 'ion-invalid ion-touched': fieldErrors.password }"
         >
           <ion-input-password-toggle
             slot="end"

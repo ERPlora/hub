@@ -83,6 +83,21 @@ describe('ComposeModal', () => {
     expect(m.wrapper.emitted('update:open')).toEqual([[false]]);
   });
 
+  it('says the server’s reason for «From» and the message under each', async () => {
+    const refusal = { error: { code: 'invalid_payload', message: 'Check the form.', fields: { account_id: 'Choose the account it leaves from.', text: 'Write the message.' } } };
+    const m = await mountCompose({ accountId: 'a1' }, [422, refusal]);
+    await m.fill('email-inbox-compose-to', 'pablo@example.com');
+    await m.fill('email-inbox-compose-subject', 'Hola');
+    await click(m.find('email-inbox-compose-send').element);
+    await flush();
+    const marked = (testid: string) => {
+      const field = m.find(testid);
+      return [(field.element as HTMLElement & { errorText?: string }).errorText, field.classes('ion-invalid')];
+    };
+    expect(marked('email-inbox-compose-from')).toEqual(['Choose the account it leaves from.', true]);
+    expect(marked('email-inbox-compose-text')).toEqual(['Write the message.', true]);
+  });
+
   it('says a refused address under its field, and sends again with the same key', async () => {
     const refusal = { error: { code: 'validation_error', message: 'Check the form.', fields: { 'to.0': 'Enter a valid email address.' } } };
     const m = await mountCompose({ accountId: 'a1' }, [422, refusal]);
