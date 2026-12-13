@@ -5,7 +5,7 @@ import { type BrowserContext, expect, request, test } from '@playwright/test';
 
 import { eachSpecOwnsTheInbox, emailAccounts, FAKE_MICROSOFT, fakeMicrosoftUp, ownerAt, readMailboxes } from './email-inbox-helpers';
 import { api } from './hub-api';
-import { cleanInvoices, issueByHand, openDialog, openInvoice, readyToInvoice } from './invoice-helpers';
+import { cleanInvoices, issueManualInvoice, openDialog, openInvoice, readyToInvoice } from './invoice-helpers';
 import { THREE_SIZES } from './page-on-view';
 import { capturedAtSizes } from './service-helpers';
 import { A } from './stack';
@@ -20,12 +20,7 @@ eachSpecOwnsTheInbox({ at: '/' });
 test.beforeAll(async ({ browser }) => {
   fakeMicrosoftUp();
   const context = await readyToInvoice(browser);
-  invoice = await issueByHand(context, {
-    customer_name: 'e2e Correo Microsoft',
-    customer_tax_id: 'B12345674',
-    customer_address: 'Calle Luna 3',
-    lines: [{ description: 'Consultoría', quantity: '1', unit_price: 10000, tax_rate: '21' }],
-  });
+  invoice = await issueManualInvoice(context, 'e2e Correo Microsoft');
   await context.close();
 });
 
