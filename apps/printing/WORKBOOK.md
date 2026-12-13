@@ -1072,7 +1072,8 @@ Si falla:
 Si el negocio ya tenía una impresora en su dirección nueva: «La impresora está lista: el negocio ya la tenía en
 192.168.100.175.», sin abrir «Nueva impresora». En un navegador no sale «Configurar mi impresora de red»; con una app
 que no sabe configurar esta marca, o en un Android anterior al 10, «Iggual WiFi» no sale en «Marca».
-Implicados: PRINTING-F03, PRINTING-F25, EXPENSE-F02, EXPENSE-F03, COMBO-F20, BASE-F104, HUB_APP-F36 (ERPlora/app)
+Implicados: PRINTING-F03, PRINTING-F25, PRINTING-F28, EXPENSE-F02, EXPENSE-F03, COMBO-F20, BASE-F104,
+HUB_APP-F36 (ERPlora/app)
 
 ### PRINTING-F28 Poner en marcha una impresora Epson WiFi recién sacada de la caja
 Estado: no hecho — la app de ERPlora para Android y la ventana «Configurar mi impresora de red» la ponen en marcha
@@ -1117,7 +1118,7 @@ Si falla:
 Si el negocio ya tenía una impresora en su dirección nueva: «La impresora está lista: el negocio ya la tenía en
 192.168.100.176.», sin abrir «Nueva impresora». Con una app que no sabe configurar esta marca, o en un Android anterior
 al 10, «Epson WiFi» no sale en «Marca».
-Implicados: PRINTING-F03, PRINTING-F27, HUB_APP-F36 (ERPlora/app)
+Implicados: PRINTING-F03, PRINTING-F27, HUB_APP-F37 (ERPlora/app)
 
 ## Servicios: lo que entra y lo que sale
 

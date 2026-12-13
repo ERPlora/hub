@@ -18,7 +18,7 @@ vi.mock('../lib/geo', async (importOriginal) => ({
   getPosition: geo.getPosition,
 }));
 
-type Control = HTMLElement & { value?: unknown; checked?: boolean; disabled?: boolean; errorText?: string; label?: string };
+type Control = HTMLElement & { value?: unknown; checked?: boolean; disabled?: boolean; errorText?: string; label?: string; type?: string; inputmode?: string };
 
 const DEFAULTS: SettingsOut = {
   require_location: false,
@@ -108,6 +108,18 @@ describe('SettingsPage (ATTENDANCE-F04)', () => {
     await click(s.field('save'));
     await settle();
     expect(s.sent()[0].body).toEqual({ geofence_radius_m: 250, workplace_lat: 40.4168, workplace_lng: -3.7038 });
+  });
+
+  it('in Spanish, the workplace is written and read with the comma: «40,4155» and «-3,7074» are sent as they are, never refused', async () => {
+    const s = await setup({ locale: 'es', data: { ...DEFAULTS, workplace_lat: 40.4, workplace_lng: -3.7, workplace_set: true } });
+    expect([s.field('workplace_lat').value, s.field('workplace_lng').value]).toEqual(['40,4', '-3,7']);
+    expect([s.field('workplace_lat').type, s.field('workplace_lat').inputmode]).toEqual(['text', 'decimal']);
+    s.answerBy({ '/api/attendance/settings': [200, DEFAULTS] });
+    await ionValue(s.field('workplace_lat'), '40,4155', 'ionInput');
+    await ionValue(s.field('workplace_lng'), '-3,7074', 'ionInput');
+    await click(s.field('save'));
+    await settle();
+    expect(s.sent().map((call) => call.body)).toEqual([{ workplace_lat: 40.4155, workplace_lng: -3.7074 }]);
   });
 
   // The workplace is one place: changing either coordinate sends both, and emptying them sends none.
