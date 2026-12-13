@@ -153,6 +153,44 @@ test('SALE-F10: «1,2505 kg» says why and the line keeps its weight, on a deskt
   }
 });
 
+// hub#3499: Android's app shrinks the window for the system keyboard. On an 11" tablet on its side, 761 px tall, a tap on
+// the quantity left 393, as low as a phone on its side: the till became a phone's, hid the check and closed the keyboard.
+const TABLET_ON_ITS_SIDE = { width: 1280, height: 761 } as const;
+const KEYBOARD_UP = { width: 1280, height: 393 } as const;
+
+/** Two frames: what the window's new size changes in the page has been laid out. */
+const framesLater = (): Promise<void> =>
+  page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
+
+test('SALE-F10: on a tablet on its side, the keyboard brought up by the quantity leaves the check in its column', async () => {
+  await page.setViewportSize(TABLET_ON_ITS_SIDE);
+  expect(await tillIsPhone(page), 'a tablet on its side, in two columns').toBe(false);
+  const till = shown(page).locator('[data-testid=pos-till]');
+  const field = line().locator('[data-testid=pos-qty-field]');
+  await field.click();
+  await page.setViewportSize(KEYBOARD_UP);
+  await framesLater();
+  await expect(field).toBeFocused();
+  await expect(till).not.toHaveClass(/pos-till--phone/);
+  // Android scrolls the field in focus into view above the keyboard; here, by hand. It fits whole in the check's lines.
+  await field.evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
+  const [shownField, lines] = await field.evaluate((el) =>
+    [el, el.closest('.pos-cart__scroll') as Element].map((box) => box.getBoundingClientRect().toJSON() as DOMRect),
+  );
+  expect(shownField.top, 'the field under the top of the lines of the check').toBeGreaterThanOrEqual(lines.top - 0.5);
+  expect(shownField.bottom, 'the field over the foot of the check').toBeLessThanOrEqual(lines.bottom + 0.5);
+  await capture(page, `FIX-HUB-3499-KEYBOARD-UP-${KEYBOARD_UP.width}x${KEYBOARD_UP.height}`);
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('0,5');
+  await page.keyboard.press('Enter');
+  await page.setViewportSize(TABLET_ON_ITS_SIDE);
+  await expect(line()).toContainText(/12,00\s€/);
+  await expect(field).toHaveValue('0,5');
+  // The same low window with nothing to type into is a phone on its side, or a window as low: the till is a phone's.
+  await page.setViewportSize(KEYBOARD_UP);
+  expect(await tillIsPhone(page), 'a window as low with no field in focus').toBe(true);
+});
+
 /** On a phone the check is a drawer over the catalogue: closed, so the next size starts from the catalogue. */
 async function closeCartOnPhone(): Promise<void> {
   if (!(await tillIsPhone(page))) return;

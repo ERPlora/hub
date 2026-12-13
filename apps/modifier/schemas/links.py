@@ -11,17 +11,18 @@ from pydantic import model_validator
 
 from apps.modifier.schemas.fields import (
     A_CATEGORY,
-    A_CATEGORY_BY_NAME,
+    A_CATEGORY_SAID,
     A_GROUP,
-    A_GROUP_BY_NAME,
+    A_GROUP_SAID,
     A_LINK,
     A_PRODUCT,
-    A_PRODUCT_BY_NAME,
+    A_PRODUCT_SAID,
     APPLIES_TO,
     SAY_WHICH_GROUP,
     PageIn,
     Said,
     _Input,
+    of_a_link,
 )
 from base.schemas.assistant import unless_given
 
@@ -48,13 +49,13 @@ class _Target(_Input):
     product: Said | None = Field(
         None,
         description="The product's SKU or name, when its id is not known.",
-        json_schema_extra=unless_given(A_PRODUCT_BY_NAME, "product_id"),
+        json_schema_extra=A_PRODUCT_SAID,
     )
     category_id: UUID | None = Field(None, description="The category's id.", json_schema_extra=A_CATEGORY)
     category: Said | None = Field(
         None,
         description="The category's name, when its id is not known.",
-        json_schema_extra=unless_given(A_CATEGORY_BY_NAME, "category_id"),
+        json_schema_extra=A_CATEGORY_SAID,
     )
 
     def _targets(self) -> int:
@@ -68,7 +69,7 @@ class LinkIn(_Target):
     group: Said | None = Field(
         None,
         description="The group's name, when its id is not known (e.g. «Sauces»).",
-        json_schema_extra=unless_given(A_GROUP_BY_NAME, "group_id"),
+        json_schema_extra=A_GROUP_SAID,
     )
 
     @model_validator(mode="after")
@@ -87,7 +88,7 @@ class LinkRefIn(_Target):
     product: Said | None = Field(
         None,
         description="The product's SKU or name, when its id is not known.",
-        json_schema_extra=unless_given(A_PRODUCT_BY_NAME, "id", "product_id"),
+        json_schema_extra=of_a_link("product"),
     )
     category_id: UUID | None = Field(
         None, description="The category's id.", json_schema_extra=unless_given(A_CATEGORY, "id")
@@ -95,14 +96,14 @@ class LinkRefIn(_Target):
     category: Said | None = Field(
         None,
         description="The category's name, when its id is not known.",
-        json_schema_extra=unless_given(A_CATEGORY_BY_NAME, "id", "category_id"),
+        json_schema_extra=of_a_link("category"),
     )
     id: UUID | None = Field(None, title=APPLIES_TO, description="The link's id.", json_schema_extra=A_LINK)
     group_id: UUID | None = Field(None, description="The group's id.", json_schema_extra=unless_given(A_GROUP, "id"))
     group: Said | None = Field(
         None,
         description="The group's name, when its id is not known.",
-        json_schema_extra=unless_given(A_GROUP_BY_NAME, "id", "group_id"),
+        json_schema_extra=of_a_link("group"),
     )
 
     @model_validator(mode="after")

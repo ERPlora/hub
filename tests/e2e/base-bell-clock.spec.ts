@@ -1,8 +1,9 @@
-// The action center by the clock: a counter whose figure moves as time passes, with no event, asks the bell to read
-// it again (`bell_refresh_every` of its module); one that does not — the demo's «open demo items» here — moves with its
+// The action center by the clock: a counter whose figure moves as time passes, with no event, asks the bell to run it
+// again (`bell_refresh_every` of its module); one that does not — the demo's «open demo items» here — moves with its
 // events. Printing asks, for «Nobody is printing …» (PRINTING-F01; fix-hub-printing-bell-silent-with-device-off.spec.ts
-// watches its notice move by the clock): the owner sees Printing, so the bell reads its counters again by itself. The
-// clock itself is bell-counters.test.ts's. Each viewport leaves a capture.
+// watches its notice move by the clock): the owner sees Printing, so the bell runs its counters again by itself, on the
+// open stream (a change that adds `base.bell.counters` once more). The clock itself is bell-counters.test.ts's. Each
+// viewport leaves a capture.
 // flow: PRINTING-F01 BASE-F10
 import { expect, test } from '@playwright/test';
 
@@ -14,15 +15,16 @@ import { signedInSpanish } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { A } from './stack';
 import { bellSays, bellTotal, closeActionCenter, noticeIn, openActionCenter } from './action-center';
+import { asksFor } from './live-subscriptions';
 
 const VIEWPORTS = {
   390: { width: 390, height: 844 },
   834: { width: 834, height: 1112 },
   1440: { width: 1440, height: 900 },
 } as const;
-/** The bell's own reading of its counters, which only a counter that asks for the clock makes it do. */
-const READ_AGAIN = '/api/home/bell';
-/** Longer than the shortest period a counter may ask (30 s): a bell reading by itself would show within it. */
+/** The bell's counters, run again on the stream: what only a counter that asks for the clock makes it do. */
+const BELL = 'base.bell.counters';
+/** Longer than the shortest period a counter may ask (30 s): a bell running them again by itself would show within it. */
 const WATCHED_MS = 35_000;
 const DEMO_NOTICE = '1 elemento de demo abierto';
 
@@ -36,7 +38,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await clearItems(context, A);
     const reads: string[] = [];
     page.on('request', (request) => {
-      if (new URL(request.url()).pathname === READ_AGAIN) reads.push(request.url());
+      if (request.method() === 'POST' && asksFor(request, (sub) => sub.op === BELL)) reads.push(request.url());
     });
     await page.reload();
     await expect(shown(page).locator('h1')).toBeVisible();
@@ -54,7 +56,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await closeActionCenter(page);
 
     if (width === 1440) {
-      // Printing's counters ask for the clock (30 s): within more than that period, the bell reads them again by itself.
+      // Printing's counters ask for the clock (30 s): within more than that period, the bell runs them again by itself.
       await expect.poll(() => reads.length, { timeout: WATCHED_MS }).toBeGreaterThan(0);
     }
     await clearItems(context, A);

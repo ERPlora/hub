@@ -238,6 +238,13 @@ function handedRefusals(nodes: readonly TemplateNode[]): string[] {
 /** What `read(file)` says about the hub's file at `path` (relative to the hub), or nothing for a file it cannot read. */
 export type Reader = (path: string) => string | undefined;
 
+/** The template of the hub's file at `path` and its scripts as one text, or nothing for a file without a template. */
+export function readWhole(path: string, readFile: Reader): { template: NonNullable<ReturnType<typeof read>>; script: string } | undefined {
+  const source = readFile(path);
+  const template = source ? read(source) : undefined;
+  return template && { template, script: template.scripts.map((block) => block.content).join('\n') };
+}
+
 /** Every field without its name in `reach`, as `<file>:<line>: <tag> …`, following the refusal into the components it is
  *  handed to (`:field-errors="fieldErrors"`) by the file's `imports`; each component file is followed once per prop. */
 function unnamedFields(file: string, reach: Reach, follow: { imports: Record<string, string>; readFile: Reader; seen: Set<string> }): string[] {

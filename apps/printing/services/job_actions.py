@@ -52,6 +52,7 @@ def _status_label(job: PrintJob) -> str:
         "printer is no longer active it goes to the printer of its function now. An unknown job may have printed: "
         "print it again only when the person says it did not.",
         "risk": "normal",
+        "check": "printing.job.check",
     },
 )
 def retry_job(ctx: OperationContext, data: JobRefIn) -> dict:
@@ -94,6 +95,7 @@ def retry_job(ctx: OperationContext, data: JobRefIn) -> dict:
         "the number of its document, with an optional reason. It is not printed and stays in the queue with who, when "
         "and why. A job a printer is printing or has printed is not cancelled.",
         "risk": "normal",
+        "check": "printing.job.check",
     },
 )
 def cancel_job(ctx: OperationContext, data: JobCancelIn) -> dict:

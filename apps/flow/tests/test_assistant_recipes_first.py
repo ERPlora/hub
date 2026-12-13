@@ -18,7 +18,7 @@ from live.operations import get, registry
 
 from apps.flow import recipes
 from apps.flow.phrasing import action_label
-from apps.flow.tests.conftest import HUB_DB, ctx_for
+from apps.flow.tests.conftest import HUB_DB, ctx_for, run
 from apps.flow.tests.internal_codes import internal_codes_in
 from base import assistant
 from base.tenancy.tests.business import A
@@ -103,7 +103,11 @@ def card_text(fields: list[dict]) -> str:
 @pytest.mark.parametrize("language", ["es", "en"])
 @pytest.mark.parametrize("name", RECIPE_WRITES)
 def test_the_card_names_the_ready_made_one_by_its_name(name, language):
+    """Turning it on names it as the recipes' screen does; the rest act on the automation built from it, which the
+    card names as the list does: built in the person's language, by the same name."""
     recipe = recipes.find(A, REPORTED_RECIPE)
+    if name != ENABLE:
+        run(ENABLE, {"recipe": REPORTED_RECIPE}, owner(language))
     fields = assistant.cards.card(get(name), {"recipe": REPORTED_RECIPE}, language, owner(language))["fields"]
     assert [field["value"] for field in fields if field["name"] == "recipe"] == [
         recipes.words(recipe, language)["name"]

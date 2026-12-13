@@ -178,6 +178,9 @@ msgstr "Al bote"
 msgid "Payment method"
 msgstr "Forma de pago"
 
+msgid "Suggestions by payment method"
+msgstr "Sugerencias por forma de pago"
+
 msgid "The drawer is closed: open a cash register session to record a tip in cash."
 msgstr "La caja está cerrada: abre una sesión de caja para anotar una propina en efectivo."
 

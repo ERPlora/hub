@@ -11,7 +11,7 @@ from live.context import OperationContext, system_context
 from live.errors import Conflict, InvalidPayload, PermissionDenied
 
 from base.models import HubUser, Membership
-from base.queries.people import team
+from base.queries.people import hub_user_of, team
 from base.services.assignees import assignee, check_assignment
 from base.services.sessions import ensure_hub_user
 from base.tenancy.tests.business import A, B, HUB_DB, in_business_a
@@ -85,6 +85,21 @@ def test_somebody_of_another_business_or_no_person_is_refused(staff):
     with pytest.raises(InvalidPayload) as nobody:
         named(system_context(A), "me")
     assert nobody.value.fields["assignee"] == "Only a person can be assigned a conversation."
+
+
+def test_a_read_finds_me_by_the_callers_own_row_and_makes_nobody(staff):
+    """A read runs READ ONLY: it finds «me» with ``hub_user_of``, never by making the caller's row as a write does
+    (``acting_hub_user``); a person who has no row yet is nobody it can name."""
+    luis = ctx_of(staff["luis"].account)
+    assert assignee(luis, assignee_id=None, reference="me", unassign=False, caller=hub_user_of) == staff["luis"]
+    newcomer = get_user_model().objects.create_user(username="nadia", password="pw")
+    Membership.objects.create(user=newcomer, host=A.key, role=Membership.Role.EMPLOYEE)
+    with pytest.raises(InvalidPayload) as nobody:
+        assignee(ctx_of(newcomer), assignee_id=None, reference="me", unassign=False, caller=hub_user_of)
+    assert nobody.value.fields["assignee"] == "Only a person can be assigned a conversation."
+    assert not HubUser.objects.filter(username="nadia").exists()
+    # A write makes it: whoever entered before their row existed takes the conversation as themselves.
+    assert assignee(ctx_of(newcomer), assignee_id=None, reference="me", unassign=False).username == "nadia"
 
 
 def row(assigned: HubUser | None) -> SimpleNamespace:

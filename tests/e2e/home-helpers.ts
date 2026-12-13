@@ -2,6 +2,7 @@
 // and a step's row in it, and the panels of its widget board.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, type ViewportSize } from '@playwright/test';
 
+import { isLiveStream } from './live-subscriptions';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { type Credentials, OWNER } from './saas-sign-in';
@@ -105,7 +106,7 @@ export async function spanishOnTheHome(
   const page = await context.newPage();
   const streams: number[] = [];
   page.on('request', (request) => {
-    if (request.url().includes('/api/live')) streams.push(Date.now());
+    if (isLiveStream(request.url())) streams.push(Date.now());
   });
   await spanishHome(page, visit.who);
   await ready(page);

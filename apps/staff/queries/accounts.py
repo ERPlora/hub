@@ -7,13 +7,13 @@ from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.operations import INTERNAL, operation
-from live.permissions import refusal
 
 from apps.staff.schemas.accounts import AccountCheckIn, AccountCheckOut, AccountListIn, AccountPage
 from base.models import HubUser, Membership
 from base.queries.people import by_shown_name, team_name
 from base.text_search import contains_text
 
+from .access import require_any
 from .reads import _page
 
 #: Who may read the accounts: whoever adds or edits a record (the «Hub user» selector of the form). The list asks for
@@ -21,11 +21,6 @@ from .reads import _page
 ACCOUNT_PERMISSIONS = ("staff.add_member", "staff.change_member")
 
 USER_NOT_IN_BUSINESS = _("That Hub user has no access to this business.")
-
-
-def _require_account_permission(ctx: OperationContext) -> None:
-    if not any(ctx.has(permission) for permission in ACCOUNT_PERMISSIONS):
-        raise refusal(ACCOUNT_PERMISSIONS[0])
 
 
 def accounts(ctx: OperationContext) -> QuerySet[HubUser]:
@@ -69,7 +64,7 @@ def account(ctx: OperationContext, user_id: UUID) -> HubUser:
 )
 def list_accounts(ctx: OperationContext, params: AccountListIn) -> dict:
     """STAFF-F03: the accounts a record can hang from, by the name the rest of the Hub calls each person."""
-    _require_account_permission(ctx)
+    require_any(ctx, ACCOUNT_PERMISSIONS)
     people = by_shown_name(accounts(ctx))
     if params.user_id:
         people = people.filter(pk=params.user_id)
@@ -91,7 +86,7 @@ def list_accounts(ctx: OperationContext, params: AccountListIn) -> dict:
 )
 def check_account(ctx: OperationContext, params: AccountCheckIn) -> dict:
     """STAFF-F03: the account a record would hang from, refused as the record's write refuses it."""
-    _require_account_permission(ctx)
+    require_any(ctx, ACCOUNT_PERMISSIONS)
     if params.user_id is None:
         return {"id": None, "name": ""}
     person = account(ctx, params.user_id)

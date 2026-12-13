@@ -15,6 +15,7 @@ from apps.customer.schemas.fields import Email
 from apps.online_booking.public_page import LinkOwnerOut, PageOwnerOut, TrapIn
 from apps.online_booking.schemas.fields import In, Page, Status, _text
 from apps.online_booking.service_price import ServicePriceOut
+from base.public_recaptcha import RecaptchaIn
 
 #: Services in one booking made on the page.
 MAX_SERVICES = 5
@@ -111,7 +112,7 @@ class PublicSlotsOut(Schema):
     slots: list[PublicSlotOut]
 
 
-class PublicBookIn(In, TrapIn):
+class PublicBookIn(In, TrapIn, RecaptchaIn):
     service_ids: ServiceIds = Field(
         title=gettext_noop("Services"),
         description="The services to book (1 to 5), in order.",

@@ -223,6 +223,7 @@ def resume_due(ctx: OperationContext, data: DueIn) -> dict:
         "with `input` as what its steps read. Only when it is on; to see what it would do without effects, "
         "use `flow.flow.test`.",
         "risk": "high",
+        "check": "flow.flow.detail",
     },
 )
 def run_now(ctx: OperationContext, data: RunIn) -> dict:

@@ -3,7 +3,8 @@
 ``email_inbox.account.sync`` is the worker's task (``apps.py``): it claims the accounts due in a short transaction and
 hands each to ``read`` after its COMMIT (``base.outbound``), which talks to the server with no transaction open. The
 reading's outcome (``email_inbox.account.record_sync``) leaves the account connected and due again in five minutes,
-waiting for its password to be corrected, or due again with the time its server stopped answering.
+waiting for its password to be corrected, or due again with the time its server stopped answering; when the
+platform's own application at the provider was refused, only due again, as it was.
 ``email_inbox.account.refresh``, opening the inbox, brings the reading of one's accounts forward to now.
 """
 
@@ -72,7 +73,9 @@ def record_sync(ctx: OperationContext, data: RecordSyncIn) -> dict:
         return {"status": None}
     now = timezone.now()
     account.sync_claimed_until = None
-    if data.outcome == "read":
+    if data.outcome == "application_refused":
+        account.sync_due_at = now + READ_EVERY
+    elif data.outcome == "read":
         account.status, account.status_message = Account.Status.CONNECTED, ""
         account.synced_at, account.unreachable_since = now, None
         account.sync_due_at = now + READ_EVERY
