@@ -35,11 +35,12 @@ nombran las pantallas, nunca por su identificador: la comanda como titula el tab
 tipo) y su número corto («Comanda: Mesa 4 · #0012»), los platos uno a uno por su nombre («Platos: Hamburguesa, Tortilla»), la estación por su nombre («Estación: Plancha»), el producto y
 la categoría por su nombre, la cuenta del TPV por su título («Cuenta: Terraza 2») y cada línea de la ronda por su
 plato; el tipo de comanda y su prioridad, con sus palabras («Para llevar», «Urgente»). Lo que quien pregunta no puede
-ver, o lo que ya no existe, no sale. Una comanda o una estación dichas con palabras se buscan como las buscará la
-acción, y la tarjeta enseña la que encuentra, entera («Comanda: Barra a mano · #0023» cuando se dijo «Barra»;
-«Estación: Barra y cafés» cuando se dijo «barra»). Si lo dicho vale para varias o para ninguna, no sale ninguna
-tarjeta: el asistente oye cuáles encajan, o que no existe, y pregunta cuál. El «sí» vale solo para la que enseñó la
-tarjeta: si antes de confirmar otra encaja mejor con lo dicho, no se toca nada y sale la tarjeta nueva.
+ver, o lo que ya no existe, no sale. Una comanda, una estación, un producto o una categoría dichos con palabras
+(también el producto de cada plato de una comanda a mano) se buscan como los buscará la acción, y la tarjeta enseña lo
+que encuentra, entero («Comanda: Barra a mano · #0023» cuando se dijo «Barra»; «Estación: Barra y cafés» cuando se dijo
+«barra»; «Producto: Café con leche» cuando se dijo «leche»). Si lo dicho vale para varios o para ninguno, no sale
+ninguna tarjeta: el asistente oye cuáles encajan, o que no existe, y pregunta cuál. El «sí» vale solo para lo que
+enseñó la tarjeta: si antes de confirmar otro encaja mejor con lo dicho, no se toca nada y sale la tarjeta nueva.
 
 ## Referencia adoptada
 
@@ -355,7 +356,9 @@ enrutada a una estación de barra sale por la impresora de la barra; si su cuent
 canal, la comanda es «En sala», nunca «Para llevar».
 Si falla: enrutar a una estación inactiva se rechaza («Esa estación está desactivada: actívala o elige
 otra.»); un producto, una categoría o una estación que no existe, también. Si alguien lo borra en ese mismo
-momento, el enrutado se rechaza igual o se guarda antes del borrado: nunca da error.
+momento, el enrutado se rechaza igual o se guarda antes del borrado: nunca da error. Pedido al asistente, un
+producto, una categoría o una estación dichos con palabras que valen para varios o para ninguno no sacan tarjeta:
+el asistente pregunta cuál.
 Implicados: KITCHEN-F01, KITCHEN-F05, KITCHEN-F08, INVENTORY-F04, INVENTORY-F06, INVENTORY-F07, INVENTORY-F27
 
 ### KITCHEN-F05 Recibir la ronda que envía el TPV
@@ -721,8 +724,10 @@ Pasos:
    otra página, la lista vuelve a la primera) y en la pantalla.
 Entra: el tipo, el destino, las notas y los platos. Por el asistente, cada plato va por un producto del
 catálogo, por su nombre o por lo que se cocina, y su tarjeta dice en su línea el destino y los platos, cada uno
-por lo que se dijo, su nota y cuántos («Crear en Cocina: Staff · Platos: Espresso · 2, Café con leche · 1»); el
-tipo y las notas van detrás.
+por el producto que encuentra (como lo buscará la comanda) o por lo que se cocina, su nota y cuántos («Crear en
+Cocina: Staff · Platos: Espresso doble · 2, Café con leche · 1» cuando se dijo «espresso»); el tipo y las notas van
+detrás. Si el producto de un plato dicho con palabras vale para varios o para ninguno, no sale tarjeta y el
+asistente pregunta cuál.
 Sale: una comanda Por preparar, ronda 1, sin cuenta, con el nombre de quien la crea (avisa: comanda
 creada; Historial «Creada»); sus platos van a su estación como los de una ronda.
 Si falla: dentro del panel, y lo escrito se queda. Una comanda sin platos se rechaza («Añade al menos un
@@ -906,6 +911,10 @@ Implicados: SALE-F20, SALE-F40, SALE-F41, INVENTORY-F35, KITCHEN-F05, KITCHEN-F0
 | Una estación por su id o su nombre: lo que lee la tarjeta del asistente para nombrarla (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F02, F03, F04 | `kitchen.station.get` |
 | La estación de los platos dicha en un solo texto (su id, su nombre o «none»): lo que lee la tarjeta del asistente al marcar o recuperar platos, «Sin estación» para los que no tienen (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F11, F12 | `kitchen.station.scope` |
 | Un plato de una comanda por su id, guardada o recién enviada: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F11, F12 | `kitchen.item.get` |
+| El producto de un enrutado por su id, su nombre o su SKU, como lo busca la acción: lo que lee la tarjeta del asistente y con lo que la acción lo comprueba antes (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar estaciones | F04 | `kitchen.routing.product` |
+| La categoría de un enrutado por su id o su nombre, como la busca la acción: lo que lee la tarjeta del asistente y con lo que la acción la comprueba antes (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar estaciones | F04 | `kitchen.routing.category` |
+| El producto de un plato de una comanda a mano por su id, su nombre o su SKU, como lo busca la acción: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | enviar | F23 | `kitchen.item.product` |
+| Los productos de todos los platos de una comanda a mano, como los busca la acción: con lo que la acción los comprueba antes de su tarjeta (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | enviar | F23 | `kitchen.ticket.products` |
 | El enrutado de productos y categorías | ver comandas | F04 | `kitchen.routing.list` |
 | Los ajustes (los de fábrica si nunca se guardaron) | ver comandas | F26 | `kitchen.settings.get` |
 | El historial | ver el historial | F25 | `kitchen.log.list` |
@@ -1149,8 +1158,17 @@ que no tiene ningún papel: solo el sistema (`*`).
   escritura, un nombre que encaja con varias o con ninguna vuelve al modelo (`kitchen.ticket_ambiguous`,
   `kitchen.station_not_found`…) y la huella de la tarjeta lleva el id encontrado, así que el «sí» vale solo para ella
   (hub#3355, `tests/test_assistant_said_records.py`). El producto y la categoría de `routing.set` y `routing.clear` y
-  el plato de `ticket.create` dichos por su nombre aún salen como se dijeron: están en la lista
-  `base/tests/assistant_said_as_said_known.json` de la prueba de la clase (hub#3364).
+  el producto de cada plato de `ticket.create` dichos por su nombre se leen igual, con `kitchen.routing.product`,
+  `kitchen.routing.category` y `kitchen.item.product` (`A_ROUTE_PRODUCT_SAID`, `A_ROUTE_CATEGORY_SAID`,
+  `A_DISH_PRODUCT_SAID`; junto a su id no se leen ni se enseñan), y esas escrituras los comprueban antes de la tarjeta
+  con las mismas lecturas (los platos, todos a la vez, con `kitchen.ticket.products`), que buscan con `find_product` y
+  `find_category` de `queries/catalog.py`, los mismos que la escritura: un nombre que vale para varios o para ninguno
+  vuelve al modelo (`kitchen.product_ambiguous`, `kitchen.category_not_found`…), sin tarjeta (hub#3364,
+  `tests/test_said.py` y `tests/test_assistant_said_records.py`). Cada una pide el permiso de la escritura que la usa
+  (gestionar estaciones, enviar), no el de ver comandas: un rol propio que puede enrutar o crear comandas sin
+  verlas tiene su tarjeta. Ninguna escritura de Cocina espera una aprobación, así que esa tarjeta solo la ve quien
+  puede hacerla. `kitchen.station.get` y `kitchen.ticket.get`, con las que se comprueban la estación y la comanda, aún
+  piden ver comandas.
 - **Zona horaria**: la del hub (`base.business.business_zone`): día del número y horas del Historial.
 - **Millares**: los importes agrupan los millares también con cuatro cifras («1.234,56 €»; `formatMoney` de
   `@erplora/ui/components`, con `useGrouping: 'always'`, porque el CLDR del español espera a cinco: hub#655).
