@@ -1010,10 +1010,12 @@ Involved: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10, 
 SALE-F21, SALE-F29
 
 ### PRINTING-F27 Set up a WiFi printer straight out of the box
-<!-- from WORKBOOK.md sha256:ac18885f4585 -->
+<!-- from WORKBOOK.md sha256:642c83b32f6a -->
 Status: not done — the ERPlora app for Android has yet to join for a moment the network the printer gives out, give
 it the business's WiFi, restart it and find it on that WiFi afterwards; and the "Set up my network printer" window has
-yet to carry the "Iggual WiFi" brand with its form and the help for the printer's button (ERPlora/app#123)
+yet to carry the "Iggual WiFi" brand with its form and the help for the printer's button (ERPlora/app#123). The
+manual way is also missing, with "Enter my printer's details" and "Fill in from a photo", and the app accepting those
+details (hub#3590)
 Actor: administrator, manager
 Screen: Printers ("Search printers" and "Set up my network printer" windows; only inside the ERPlora app for
 Android 10 or later)
@@ -1035,19 +1037,44 @@ Steps:
    its role and save it." shows. Choose its "Role" and tap "Save", as when adding a printer by its address.
 8. While the app works, the window does not close until it finishes, as when setting up a cable printer: "Cancel"
    only closes it before starting or once there is a result.
-In: the brand, the tablet's WiFi and the password you type, which only passes on its way to the printer.
+9. If the app cannot connect by itself ("The tablet could not connect to the printer.", below), next to that notice
+   and the button steps "Enter my printer's details" shows. It opens three fields already filled in with the factory
+   values: "Printer's network" (Printer), "Password of that network" (empty: it has none) and "Printer's address"
+   (10.10.100.254), with "Correct them with what your printer's configuration sheet says. To print it, switch the
+   printer on holding FEED down and let go as soon as it starts printing: only the long sheet comes out.".
+10. Instead of typing them, "Fill in from a photo": take a photo of the configuration sheet or pick one already taken.
+    The assistant reads from it the mode, the network, its password and the address, with the same photo reading as
+    Expenses and the daily menu, and leaves the fields filled in for you to check; nothing is sent to the printer until
+    you tap "Set up". With a plan without the assistant or with the month's messages used up (BASE-F104), "Fill in
+    from a photo" does not show and the fields are typed by hand.
+11. Check the fields and tap "Set up" again: the app joins that network and talks to that address instead of the
+    factory ones, and carries on as in steps 5 to 7. The app takes the printer's address from the printer's own network
+    when it can, so the address field is only needed when it cannot. The business's WiFi password is still the one you
+    type in "WiFi password": the printer's details only say where it is.
+In: the brand, the tablet's WiFi and the password you type, which only passes on its way to the printer; on the manual
+way, also the printer's network, password and address, typed or read from the photo of its sheet.
 Out: the printer on the business's WiFi, with the address the router gives it, and added to the business as in
 PRINTING-F03. The WiFi password is not kept in the Hub.
 If it fails:
 - if the tablet does not reach the printer's network, because it does not see it (the usual case with a printer as it
   comes out of the box, which looks for a WiFi instead of giving out its own) or because Android's question was not
   accepted, "The tablet could not connect to the printer." and "Accept the connection Android asks for. If it does not
-  find the printer, make the printer give out its network:", with these steps:
+  find the printer, make the printer give out its network:", with these steps and "Enter my printer's details" (step
+  9):
   1. "Switch the printer off."
-  2. "Switch it on holding FEED down and let go when it prints a paper."
-  3. "Press FEED once and wait for another paper to come out. It is in Chinese: there is no need to read it."
+  2. "Switch it on holding FEED down and keep holding: it prints a long sheet and, right after, a short paper. Let go
+     when the short one comes out."
+  3. "Press FEED once and wait for another short paper. It is in Chinese: there is no need to read it."
   4. "Press FEED once more."
   5. "When it prints the sheet, tap “Set up” on the tablet."
+- if the sheet in the photo says the printer is in client mode ("Run mode: STA": it looks for a WiFi instead of giving
+  out its own), there is no network to connect to: "Your printer is looking for a WiFi instead of giving out its own.
+  Make it give out its network:", with the same button steps;
+- if no detail comes out of the photo, the fields stay as they were, with "We have not found the printer's details in
+  this photo." and "You can type them in by hand."; if the assistant does not answer or the month's messages run out,
+  it says so as when reading an expense (EXPENSE-F03) and the fields are typed by hand;
+- if the tablet reaches the printer but it does not answer like the ones of its family, "This printer is not one the
+  app can set up." and "Give it the WiFi with its maker's program and then find it with “Search printers”.";
 - if the printer then does not show up on the business's WiFi, "The printer did not show up on the business's WiFi."
   and "Check the password and that the network is not WPA3 only, and tap “Set up” again. The printer may no longer
   give out its network: if the tablet does not find it, repeat the button steps.";
@@ -1058,7 +1085,7 @@ If it fails:
 If the business already had a printer at its new address: "The printer is ready: the business already had it at
 192.168.100.175.", without opening "New printer". In a browser "Set up my network printer" does not show; with an app
 that cannot set up this brand, or on an Android earlier than 10, "Iggual WiFi" does not show in "Brand".
-Involved: PRINTING-F03, PRINTING-F25, HUB_APP-F36 (ERPlora/app)
+Involved: PRINTING-F03, PRINTING-F25, EXPENSE-F02, EXPENSE-F03, COMBO-F20, BASE-F104, HUB_APP-F36 (ERPlora/app)
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:79fbdbb33ea2 -->

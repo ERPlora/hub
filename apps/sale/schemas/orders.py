@@ -359,7 +359,7 @@ class OrderOut(Schema):
         description="A manager approved a ticket discount over the cap."
     )
     provisional_total: int = Field(
-        description="Σ of its lines' amounts in cents, before the ticket discount (provisional).",
+        description="What is left to charge in cents, with its ticket discount, as the till's Total (provisional).",
         json_schema_extra={"money": True},
     )
     version: int = Field(
@@ -385,7 +385,9 @@ class OrderRow(Schema):
     id: UUID = Field(description="The check's id.")
     status: OrderStatus = Field(description="open, completed or voided.")
     label: str = Field(description="Title.")
-    provisional_total: int = Field(description="Provisional total in cents.", json_schema_extra={"money": True})
+    provisional_total: int = Field(
+        description="What is left to charge in cents, with its ticket discount (provisional).", json_schema_extra={"money": True}
+    )
     lines_count: int = Field(description="Lines left to charge.")
     appointment_id: UUID | None = Field(description="The appointment it charges.")
     created_at: datetime = Field(description="When it was opened.")
