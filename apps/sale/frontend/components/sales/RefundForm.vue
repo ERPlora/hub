@@ -206,9 +206,9 @@ defineExpose({ confirm, unsaved });
       </p>
       <RefundLines
         v-if="data.lines.length"
+        v-model:held="unitsHeld"
         :lines="data.lines"
         :money="saleMoney"
-        v-model:held="unitsHeld"
         :picked="picked"
         @update:picked="setPicked"
       />
