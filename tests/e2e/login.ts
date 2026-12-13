@@ -2,7 +2,6 @@
 // opens signed in.
 import { type Browser, type BrowserContext, type Cookie, expect, type Page } from '@playwright/test';
 
-import { openWhenFree } from './busy-page';
 import { landedOrHeld, onToNext, sameAddress } from './landing';
 import { alongTheTrip, loginTimeout, shellOrSaas, watchTrip } from './login-trip';
 import { withRetry } from './retry';
@@ -225,8 +224,8 @@ export async function signedInSpanish(
   await login(page, A, next);
   await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
   // A reload, not a goto: the login already left the page on `next`, and a goto to the same address with a hash
-  // would not load it again. Again while the business is busy with what the page before still asks.
-  await openWhenFree({ goto: () => page.reload() }, page.url());
+  // would not load it again.
+  await page.reload();
   await expect(page.locator('html')).toHaveAttribute('lang', /^es/);
   return { context, page };
 }
