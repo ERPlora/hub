@@ -127,13 +127,6 @@ const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
       text: 'Fecha de la factura',
       issue: 'https://github.com/ERPlora/hub/issues/3107',
     },
-    {
-      screen: '/appointment/settings',
-      size: '375',
-      kind: 'ellipsis',
-      text: 'Reservar como máximo con esta antelación (días; 0 = sin límite)',
-      issue: 'https://github.com/ERPlora/hub/issues/3602',
-    },
   ],
 };
 
