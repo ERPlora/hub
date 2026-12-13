@@ -446,11 +446,11 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     input=WaitingCountIn,
     output=WaitingCountOut,
     expose_api=True,
-    # The bell's counter.
+    # The bell's counter: only the orders ahead, since a table's order is decided from its table in the POS.
     ai=INTERNAL,
 )
 def count_pending(ctx: OperationContext, data: WaitingCountIn) -> dict:
-    return {"count": waiting_orders().count()}
+    return {"count": waiting_orders().exclude(channel=Order.Channel.DINE_IN).count()}
 
 
 @operation(
