@@ -10,6 +10,7 @@ from pydantic import model_validator
 
 from apps.service.schemas.fields import (
     A_CATEGORY,
+    A_SERVICE_CATEGORY_SAID,
     TAX_CATEGORY,
     Buffer,
     Cents,
@@ -128,7 +129,9 @@ class ServiceIn(In):
         1, ge=1, le=1000, description="How many customers one slot serves."
     )
     category_id: UUID | None = Field(None, description="Its service category, by id.", json_schema_extra=A_CATEGORY)
-    category: Said | None = Field(None, description="Its service category, by name.")
+    category: Said | None = Field(
+        None, description="Its service category, by name.", json_schema_extra=A_SERVICE_CATEGORY_SAID
+    )
     description: LongText = Field("", description="Free description.")
     short_description: LongText = Field("", description="A one-line description.")
     is_bookable: bool = Field(True, description="Whether the diary may book it.")
@@ -185,7 +188,7 @@ class ServicePatchIn(ServiceRefIn):
     category_id: UUID | None = Field(
         None, description="New category by id; null leaves it without a category.", json_schema_extra=A_CATEGORY
     )
-    category: Said | None = Field(None, description="New category by name.")
+    category: Said | None = Field(None, description="New category by name.", json_schema_extra=A_SERVICE_CATEGORY_SAID)
     description: LongText | None = Field(None, description="New description.")
     short_description: LongText | None = Field(
         None, description="New one-line description."
