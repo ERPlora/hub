@@ -1,9 +1,14 @@
-"""The email inbox declares its module metadata, its menu, its permissions and what each role gets."""
+"""The email inbox declares its module metadata, its menu, its permissions and what each role gets, and what its bell
+and the device's notices tell."""
 
+import pytest
 from django.apps import apps
 from django.conf import settings
-from live.meta import Category, LiveAppConfig, Nav, module_configs, permissions_for_role
+from django.utils import translation
+from live.live_registry import live_registry
+from live.meta import BellCounter, Category, DeviceNotice, LiveAppConfig, Nav, module_configs, permissions_for_role
 
+from apps.email_inbox import events
 from base.tests.shell_icons import shell_icon_registry
 
 
@@ -89,3 +94,105 @@ def test_navigation_is_the_inbox_and_the_settings_with_registered_icons():
 def test_the_worker_reads_the_accounts_and_resumes_the_deliveries():
     # Both tasks are declared once: a second ``scheduled_tasks`` in the class would silently drop the first.
     assert [task["name"] for task in inbox().scheduled_tasks] == ["read_accounts", "resume_deliveries"]
+
+
+def by_key(declared, key: str):
+    [found] = [item for item in declared if item.key == key]
+    return found
+
+
+#: What changes whether a conversation of «Important» the person reaches waits for an answer: an email in or out, its
+#: status, a move between «Important» and «Other», its erasure, and what the person reaches of the accounts.
+AWAITING = [
+    events.MESSAGE_RECEIVED,
+    events.MESSAGE_SENT,
+    events.STATUS_CHANGED,
+    events.MOVED,
+    events.ERASED,
+    events.ACCOUNT_CONNECTED,
+    events.ACCOUNT_ACCESS_CHANGED,
+    events.ACCOUNT_DISCONNECTED,
+    events.ACCOUNT_SYNCED,
+]
+
+
+def test_the_bell_counts_the_customer_emails_waiting_for_an_answer():
+    """EMAIL_INBOX-F05: «Customer emails waiting for an answer», of «Important» and the accounts one sees, leading to the
+    inbox with «Answer the customers»; whoever may read the inbox sees it."""
+    assert [counter.key for counter in inbox().bell] == [
+        "password_rejected",
+        "microsoft_signed_out",
+        "awaiting_reply",
+        "assigned_to_me",
+    ]
+    counter = by_key(inbox().bell, "awaiting_reply")
+    assert isinstance(counter, BellCounter)
+    assert (counter.operation, dict(counter.params), counter.route, counter.icon, counter.permission, counter.severity) == (
+        "email_inbox.conversation.count_awaiting_reply",
+        {},
+        "/email_inbox/inbox",
+        "ion:mail-unread-outline",
+        "email_inbox.view",
+        "warning",
+    )
+    assert list(counter.refresh_on) == AWAITING
+    with translation.override("es"):
+        assert str(counter.label) == "Correos de clientes esperando respuesta"
+        assert counter.title % {"count": 1} == "1 correo de un cliente esperando respuesta"
+        assert counter.title % {"count": 3} == "3 correos de clientes esperando respuesta"
+        assert str(counter.action_label) == "Contestar a los clientes"
+
+
+def test_the_bell_counts_what_somebody_else_assigned_to_the_person():
+    """EMAIL_INBOX-F15: the conversations somebody else assigned to the person that wait for an answer, leading to the
+    inbox filtered by «Assigned to: Me»; it goes away on its own as they are answered or pass to somebody else."""
+    counter = by_key(inbox().bell, "assigned_to_me")
+    assert (counter.operation, dict(counter.params), counter.route, counter.icon, counter.permission, counter.severity) == (
+        "email_inbox.conversation.count_assigned",
+        {},
+        "/email_inbox/inbox?assigned=me",
+        "ion:person-add-outline",
+        "email_inbox.view",
+        "info",
+    )
+    assert list(counter.refresh_on) == [*AWAITING, events.ASSIGNED]
+    with translation.override("es"):
+        assert str(counter.label) == "Conversaciones asignadas a ti esperando respuesta"
+        assert counter.title % {"count": 1} == "1 conversación asignada a ti esperando respuesta"
+        assert counter.title % {"count": 2} == "2 conversaciones asignadas a ti esperando respuesta"
+        assert str(counter.action_label) == "Ver mis conversaciones"
+
+
+@pytest.mark.parametrize("key", ["awaiting_reply", "assigned_to_me"])
+def test_the_counters_events_re_run_its_query_and_its_icon_is_registered(key):
+    counter = by_key(inbox().bell, key)
+    assert set(counter.refresh_on) <= set(live_registry.subscribable[counter.operation])
+    assert set(counter.refresh_on) <= set(events.ALL)
+    assert f"'{counter.icon.removeprefix('ion:')}'" in shell_icon_registry()
+
+
+def test_it_tells_the_device_of_each_customer_email_left_waiting():
+    """EMAIL_INBOX-F05: «Email · {display_name}» with the subject; a tap opens that conversation. Refreshed by an email
+    arriving, a conversation opened again or moved to «Important»."""
+    assert [notice.key for notice in inbox().notices] == ["awaiting_reply", "assigned"]
+    notice = by_key(inbox().notices, "awaiting_reply")
+    assert isinstance(notice, DeviceNotice)
+    assert (notice.operation, list(notice.when), dict(notice.params)) == ("email_inbox.conversation.notices", [], {})
+    assert [str(text) for text in notice.body] == ["{subject}"]
+    assert (notice.route, notice.permission) == ("/email_inbox/inbox?conversation={id}", "email_inbox.view")
+    assert list(notice.refresh_on) == [events.MESSAGE_RECEIVED, events.STATUS_CHANGED, events.MOVED]
+    assert set(notice.refresh_on) <= set(live_registry.subscribable[notice.operation])
+    with translation.override("es"):
+        assert [str(text) for text in notice.title] == ["Correo · {display_name}", "Correo de un cliente esperando respuesta"]
+
+
+def test_it_tells_the_device_of_each_conversation_somebody_else_assigned_to_the_person():
+    """EMAIL_INBOX-F15: «Conversation assigned to you», with the contact and the subject; a tap opens it."""
+    notice = by_key(inbox().notices, "assigned")
+    assert (notice.operation, list(notice.when), dict(notice.params)) == ("email_inbox.conversation.assigned_notices", [], {})
+    assert [str(text) for text in notice.body] == ["{display_name}", "{subject}"]
+    assert (notice.route, notice.permission) == ("/email_inbox/inbox?conversation={id}", "email_inbox.view")
+    assert list(notice.refresh_on) == [events.ASSIGNED]
+    assert set(notice.refresh_on) <= set(live_registry.subscribable[notice.operation])
+    with translation.override("es"):
+        assert [str(text) for text in notice.title] == ["Conversación asignada a ti"]

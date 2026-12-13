@@ -215,9 +215,45 @@ def test_once_answered_it_is_no_longer_told():
 def test_whoever_reads_the_inbox_hears_it_so_the_app_asks_to_notify():
     """A business that only uses WhatsApp is asked to let the app notify (base asks where ``sources`` names
     some notice); whoever cannot read the inbox neither hears it nor is asked for it."""
-    assert "whatsapp_inbox.awaiting_reply" in sources(ctx_for("hub_employee"))
-    assert sources(only("whatsapp_inbox.view")) == ["whatsapp_inbox.awaiting_reply"]
+    assert {"whatsapp_inbox.awaiting_reply", "whatsapp_inbox.assigned"} <= set(sources(ctx_for("hub_employee")))
+    assert sources(only("whatsapp_inbox.view")) == ["whatsapp_inbox.awaiting_reply", "whatsapp_inbox.assigned"]
     assert sources(only()) == []
+
+
+def bell_rows(ctx) -> dict[str, dict]:
+    """Every row of the inbox in the bell for the person of ``ctx``, by key."""
+    counters = get("base.bell.counters")(ctx, BellCountersIn()).model_dump(mode="json")["counters"]
+    return {row["key"]: row for row in counters if row["app"] == "whatsapp_inbox"}
+
+
+@HUB_DB
+def test_a_conversation_somebody_else_assigned_rings_the_bell_and_tells_the_device_of_whoever_gets_it(make_user):
+    receive("wamid.1", contact_name="Ana")
+    sara, luis = make_user("sara", role="hub_manager"), make_user("luis")
+    manager = ctx_for("hub_manager", actor=sara)
+    run("whatsapp_inbox.conversation.assign", {"id": str(conversation().id), "assignee_id": str(luis.person.id)}, manager)
+    employee = ctx_for("hub_employee", actor=luis, language="es")
+
+    row = bell_rows(employee)["whatsapp_inbox.assigned_to_me"]
+    assert (row["count"], row["route"], row["title"], row["action_label"]) == (
+        1,
+        "/whatsapp_inbox/inbox?assigned=me",
+        "1 conversación de WhatsApp asignada a ti esperando respuesta",
+        "Ver mis conversaciones",
+    )
+    told = [(n["key"], n["title"], n["body"], n["route"]) for n in notices(employee) if n["app"] == "whatsapp_inbox"]
+    # Ana wrote before she was his: the assignment tells him, not her message again.
+    assert told == [
+        (
+            "whatsapp_inbox.assigned",
+            "Conversación de WhatsApp asignada a ti",
+            "Ana · Hola, ¿tenéis hora mañana?",
+            f"/whatsapp_inbox/inbox?conversation={conversation().id}",
+        )
+    ]
+    # Whoever assigned it neither counts it nor hears of it, nor of her message: it is Luis's.
+    assert "whatsapp_inbox.assigned_to_me" not in bell_rows(manager)
+    assert [n for n in notices(manager) if n["app"] == "whatsapp_inbox"] == []
 
 
 # ── Two hubs ─────────────────────────────────────────────────────────────────────────────────────────────────────

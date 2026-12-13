@@ -110,6 +110,15 @@ describe('useInboxFilters', () => {
     expect((s.field('customer_id') as { selected?: unknown }).selected).toBeUndefined();
   });
 
+  it('names «Me» and «Unassigned» before the lookup ever loads, as a link to the inbox applies them', async () => {
+    const s = await setup();
+    s.filters.filters.value = { assigned: 'me' };
+    expect(s.filters.chips.value).toEqual([{ key: 'assigned', label: 'Assigned to: Me' }]);
+    expect((s.field('assigned') as { selected?: unknown }).selected).toEqual({ value: 'me', label: 'Me' });
+    s.filters.filters.value = { assigned: 'none' };
+    expect(s.filters.chips.value).toEqual([{ key: 'assigned', label: 'Assigned to: Unassigned' }]);
+  });
+
   it('takes one filter off, or all of them', async () => {
     const s = await setup();
     s.filters.filters.value = { status: 'open', unread: 'true' };

@@ -50,7 +50,7 @@ function usePeople(accountId: () => string, accounts: () => readonly AccountOut[
 }
 
 /** Each applied filter named for its chip: «Status: Open», «Unread», «Assigned to: Marta». */
-function useChips(filters: Ref<DataTableFilters>, named: Readonly<Record<string, string>>) {
+function useChips(filters: Ref<DataTableFilters>, names: Ref<Readonly<Record<string, string>>>) {
   const t = useT();
   const locale = useLocale();
 
@@ -61,7 +61,7 @@ function useChips(filters: Ref<DataTableFilters>, named: Readonly<Record<string,
       return day ? formatDay(day, 'date', locale.value) : value;
     }
     if (key === 'unread' || key === 'awaiting_reply') return value === 'true' ? '' : t('email_inbox.inbox.filters.no');
-    return named[value] ?? value;
+    return names.value[value] ?? value;
   }
 
   return computed(() =>
@@ -78,9 +78,15 @@ export function useInboxFilters(accountId: () => string, accounts: () => readonl
   const t = useT();
   const client = useLiveClient();
   const filters = ref<DataTableFilters>({});
-  /** The names of what was picked in a lookup, for its chip. */
+  /** The names of what was picked in a lookup, for its chip; «Me» and «Unassigned» are known before any lookup, since a
+   * link to the inbox (the bell's «Assigned to: Me») applies them from the address. */
   const named = reactive<Record<string, string>>({});
   const people = usePeople(accountId, accounts);
+  const fixed = computed<DataTableFilterOption[]>(() => [
+    { value: 'me', label: t('email_inbox.inbox.filters.me') },
+    { value: 'none', label: t('email_inbox.inbox.filters.none') },
+  ]);
+  const names = computed<Record<string, string>>(() => ({ ...Object.fromEntries(fixed.value.map((o) => [o.value, o.label])), ...named }));
 
   function remember(options: DataTableFilterOption[]): DataTableFilterOption[] {
     for (const option of options) named[option.value] = option.label;
@@ -88,11 +94,8 @@ export function useInboxFilters(accountId: () => string, accounts: () => readonl
   }
 
   async function assignees(search: string): Promise<DataTableFilterOption[]> {
-    const fixed = [
-      { value: 'me', label: t('email_inbox.inbox.filters.me') },
-      { value: 'none', label: t('email_inbox.inbox.filters.none') },
-    ].filter((option) => !search || option.label.toLowerCase().includes(search.toLowerCase()));
-    return remember([...fixed, ...(await people(search))]);
+    const offered = fixed.value.filter((option) => !search || option.label.toLowerCase().includes(search.toLowerCase()));
+    return remember([...offered, ...(await people(search))]);
   }
 
   async function customers(search: string): Promise<DataTableFilterOption[]> {
@@ -103,7 +106,8 @@ export function useInboxFilters(accountId: () => string, accounts: () => readonl
   /** What was picked in the lookup `key`, by its name: what the heading of a downloaded list says. */
   function picked(key: string): { selected?: DataTableFilterOption } {
     const value = filters.value[key];
-    return value && named[value] ? { selected: { value, label: named[value] } } : {};
+    const label = value ? names.value[value] : undefined;
+    return value && label ? { selected: { value, label } } : {};
   }
 
   const fields = computed<DataTableFilterField[]>(() => [
@@ -115,7 +119,7 @@ export function useInboxFilters(accountId: () => string, accounts: () => readonl
     { key: 'received_since', type: 'date', label: t(LABELS.received_since) },
   ]);
 
-  const chips = useChips(filters, named);
+  const chips = useChips(filters, names);
 
   function remove(key: string): void {
     const rest = { ...filters.value };

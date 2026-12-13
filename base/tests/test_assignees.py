@@ -5,6 +5,8 @@ unassigned» never takes it from anybody."""
 
 from types import SimpleNamespace
 
+import datetime as dt
+
 import pytest
 from django.contrib.auth import get_user_model
 from live.context import OperationContext, system_context
@@ -12,7 +14,7 @@ from live.errors import Conflict, InvalidPayload, PermissionDenied
 
 from base.models import HubUser, Membership
 from base.queries.people import hub_user_of, team
-from base.services.assignees import assignee, check_assignment
+from base.services.assignees import assignee, check_assignment, give
 from base.services.sessions import ensure_hub_user
 from base.tenancy.tests.business import A, B, HUB_DB, in_business_a
 
@@ -130,3 +132,22 @@ def test_with_it_one_reassigns_but_only_if_unassigned_never_takes_it_from_anybod
     with pytest.raises(Conflict) as taken:
         check(manager, staff["marta"], staff["luis"], only_if_unassigned=True)
     assert taken.value.code == CODE
+
+
+AT = dt.datetime(2026, 10, 15, 10, 0, tzinfo=dt.UTC)
+
+
+def test_giving_it_writes_down_who_gave_it_and_when_and_letting_it_go_forgets_both(staff):
+    conversation = SimpleNamespace()
+    fields = give(ctx_of(staff["luis"].account), conversation, staff["marta"], at=AT)
+    assert fields == ("assigned_to", "assigned_by", "assigned_at")
+    assert (conversation.assigned_to, conversation.assigned_by, conversation.assigned_at) == (staff["marta"], staff["luis"], AT)
+
+    give(ctx_of(staff["luis"].account), conversation, None, at=AT)
+    assert (conversation.assigned_to, conversation.assigned_by, conversation.assigned_at) == (None, None, None)
+
+
+def test_given_by_the_platform_or_a_key_nobody_is_written_down_as_the_giver(staff):
+    conversation = SimpleNamespace()
+    give(system_context(A), conversation, staff["marta"], at=AT)
+    assert (conversation.assigned_to, conversation.assigned_by, conversation.assigned_at) == (staff["marta"], None, AT)

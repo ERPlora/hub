@@ -6,9 +6,18 @@ and sends through the account's own server.
 
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy, pgettext_lazy
-from live.meta import BellCounter, Category, LiveAppConfig, Nav
+from live.meta import BellCounter, Category, DeviceNotice, LiveAppConfig, Nav
 
-from apps.email_inbox.events import ACCOUNT_CONNECTED, ACCOUNT_DISCONNECTED, ACCOUNT_SYNCED, ACCOUNT_UPDATED
+from apps.email_inbox.events import (
+    ACCOUNT_CONNECTED,
+    ACCOUNT_DISCONNECTED,
+    ACCOUNT_SYNCED,
+    ACCOUNT_UPDATED,
+    ASSIGNED,
+    ASSIGNED_AWAITING_EVENTS,
+    AWAITING_REPLY_EVENTS,
+    NOTICE_EVENTS,
+)
 
 
 class EmailInboxConfig(LiveAppConfig):
@@ -94,7 +103,9 @@ class EmailInboxConfig(LiveAppConfig):
         ),
     ]
     # The bell counts the accounts whose server no longer takes their password, and apart the Microsoft accounts whose
-    # permission stopped working: nothing arrives nor leaves from them until they are corrected in Settings.
+    # permission stopped working: nothing arrives nor leaves from them until they are corrected in Settings. For whoever
+    # reads the inbox, the customer emails waiting for an answer (EMAIL_INBOX-F05) and, apart, what somebody else
+    # assigned to them (F15): only «Important» and only the accounts they see.
     bell = [
         BellCounter(
             key="password_rejected",
@@ -129,6 +140,60 @@ class EmailInboxConfig(LiveAppConfig):
             ),
             body=_("Until someone signs in again, its email does not arrive and nothing is sent from it."),
             action_label=_("Go to Settings"),
+        ),
+        BellCounter(
+            key="awaiting_reply",
+            operation="email_inbox.conversation.count_awaiting_reply",
+            route="/email_inbox/inbox",
+            label=_("Customer emails waiting for an answer"),
+            icon="ion:mail-unread-outline",
+            permission="email_inbox.view",
+            refresh_on=AWAITING_REPLY_EVENTS,
+            severity="warning",
+            title=ngettext_lazy(
+                "%(count)d customer email waiting for an answer",
+                "%(count)d customer emails waiting for an answer",
+                "count",
+            ),
+            action_label=_("Answer the customers"),
+        ),
+        BellCounter(
+            key="assigned_to_me",
+            operation="email_inbox.conversation.count_assigned",
+            route="/email_inbox/inbox?assigned=me",
+            label=_("Conversations assigned to you waiting for an answer"),
+            icon="ion:person-add-outline",
+            permission="email_inbox.view",
+            refresh_on=ASSIGNED_AWAITING_EVENTS,
+            severity="info",
+            title=ngettext_lazy(
+                "%(count)d conversation assigned to you waiting for an answer",
+                "%(count)d conversations assigned to you waiting for an answer",
+                "count",
+            ),
+            action_label=_("See my conversations"),
+        ),
+    ]
+    # The installed app tells the device of each customer email left waiting, with who and the subject, and of each
+    # conversation somebody else assigned to the person; a tap opens that conversation in the inbox.
+    notices = [
+        DeviceNotice(
+            key="awaiting_reply",
+            operation="email_inbox.conversation.notices",
+            title=[_("Email · {display_name}"), _("Customer email waiting for an answer")],
+            body=["{subject}"],
+            route="/email_inbox/inbox?conversation={id}",
+            permission="email_inbox.view",
+            refresh_on=NOTICE_EVENTS,
+        ),
+        DeviceNotice(
+            key="assigned",
+            operation="email_inbox.conversation.assigned_notices",
+            title=[_("Conversation assigned to you")],
+            body=["{display_name}", "{subject}"],
+            route="/email_inbox/inbox?conversation={id}",
+            permission="email_inbox.view",
+            refresh_on=[ASSIGNED],
         ),
     ]
 

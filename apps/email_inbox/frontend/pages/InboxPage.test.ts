@@ -90,6 +90,14 @@ describe('InboxPage', () => {
     expect(m.wrapper.findComponent(ConversationTable).props('filters')).toEqual({});
   });
 
+  it('opens filtered as its address says, the way the bell leads to «Assigned to: Me»', async () => {
+    const m = await setup({ path: '/email_inbox/inbox?assigned=me' });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    await m.reopen();
+    expect(m.params(LIST).at(-1)).toEqual({ view: 'important', order: 'newest', assigned: 'me', limit: 50, offset: 0 });
+    expect(m.wrapper.findComponent(FilterChips).props('chips')).toEqual([{ key: 'assigned', label: 'Assigned to: Me' }]);
+  });
+
   it('goes back to «All» when the account chosen is no longer the person’s', async () => {
     const m = await setup();
     await m.result(ACCOUNTS, { rows: [account(), account({ id: 'a2' })] });

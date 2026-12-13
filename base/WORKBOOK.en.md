@@ -3958,14 +3958,14 @@ and the button is ready again.
 Involved: BASE-F112, BASE-F119, REPORTS-F09, INVOICE-F24, INVENTORY-F11, CUSTOMER-F09, ATTENDANCE-F10, BASE-F85
 
 ### BASE-F113 Keep warning with the screen off (Android app)
-<!-- from WORKBOOK.md sha256:06486b086cc0 -->
+<!-- from WORKBOOK.md sha256:a0d41ca37d4c -->
 Status: done
 Actor: system
 Screen: none; on Android, the ongoing notification "ERPlora is listening"
 Steps:
   1. In the ERPlora app, a person signs in to the business and hears some notice (a new kitchen ticket, an
-     appointment the customer booked, a customer waiting for an answer on WhatsApp), and Android has not refused the
-     notices.
+     appointment the customer booked, a customer waiting for an answer on WhatsApp or a customer's email in the Email
+     inbox, a conversation of either inbox someone else assigned to them), and Android has not refused the notices.
   2. After the question about notices, when it is due (HUB_APP-F07), the Hub asks the app to stay listening, with the
      words of its ongoing notification in the person's language: "ERPlora is listening" and "You'll be warned when
      something needs your attention, even with the screen off.", in the channel "Notices with the screen off".
@@ -3982,7 +3982,8 @@ on screen. If Android does not let it start, the same, and it is asked again at 
 Hub does not know yet whether there is something to warn about, it asks the app nothing: reloading the page neither
 stops it nor turns it on again. Signing out never waits for the app more than 2 seconds. In a browser there is no app
 to ask. Refused notices are turned back on from "System" (BASE-F133).
-Involved: BASE-F135, HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133;
+Involved: BASE-F135, HUB_APP-F26 (ERPlora/app), HUB_APP-F07 (ERPlora/app), KITCHEN-F16, APPOINTMENT-F28, BASE-F61, BASE-F133,
+WHATSAPP_INBOX-F07, WHATSAPP_INBOX-F09, EMAIL_INBOX-F05, EMAIL_INBOX-F15;
 hub#836
 
 ### BASE-F133 Turn this device's notices back on (Android app)

@@ -360,7 +360,7 @@ if erplora.com no longer keeps it, the tab says so.
 Involved: erplora.com (keeps the attachments)
 
 ### WHATSAPP_INBOX-F07 Assign a conversation to someone on the team
-<!-- from WORKBOOK.md sha256:0bbcb1030fcf -->
+<!-- from WORKBOOK.md sha256:e6a8e13534be -->
 Status: done
 Actor: employee (to themselves), manager, administrator, owner
 Screen: Inbox
@@ -369,15 +369,24 @@ Steps:
 2. Press **Assign to me**, or choose someone on the team in **Assigned to** (manager, administrator and owner
    only), or **Remove assignment**.
 3. The list and the panel show the assignment, on every open screen.
+4. When someone else assigns it, whoever receives it gets notice. The bell counts **WhatsApp conversations assigned to
+   you waiting for an answer** ("1 WhatsApp conversation assigned to you waiting for an answer") and leads with "See
+   my conversations" to the **Inbox** with the filter **Assigned to: Me**; it is not dismissed: it goes away on its own
+   when the conversation is answered, left pending, closed or passed to someone else. In the installed app comes the
+   system notification "WhatsApp conversation assigned to you", with the contact and the last thing the customer
+   wrote; tapping it opens the conversation. **Assign to me** tells nobody.
 In: to whom: to me, to a person on the team or to nobody. Each person shows by their name in My profile or, without
 it, their account's, or, if they have none, by what goes before the @ of their e-mail, never the whole e-mail; they
 are sorted, searched and assigned by that name, also from the assistant.
-Out: the conversation is assigned; notice `whatsapp_inbox.conversation.assigned`.
+Out: the conversation is assigned, with who assigned it and when; notice `whatsapp_inbox.conversation.assigned`; the
+bell's count (`whatsapp_inbox.conversation.count_assigned`) and the device's notices
+(`whatsapp_inbox.conversation.assigned_notices`).
 If it fails: whoever cannot assign to others (the employee) never takes a conversation away from someone else: "This
 conversation is already with Ana.", also if it was assigned to them an instant before; nor can they assign it to
 someone else ("You may only assign conversations to yourself."). The manager does reassign, and their **Assign to
 me** does not override anyone either.
-Involved: the business's team (the people with access to the inbox)
+Involved: the business's team (the people with access to the inbox), the bell in the top bar, the installed app's
+notifications, BASE-F113
 
 ### WHATSAPP_INBOX-F08 Answer from the WhatsApp Business app on the phone
 <!-- from WORKBOOK.md sha256:bdafdefa0bd4 -->
@@ -394,7 +403,7 @@ If it fails: if it does not arrive, the thread does not show it; the phone still
 Involved: erplora.com, the WhatsApp Business app on the phone
 
 ### WHATSAPP_INBOX-F09 See who is waiting for an answer
-<!-- from WORKBOOK.md sha256:8eca0f29990e -->
+<!-- from WORKBOOK.md sha256:9e846703da52 -->
 Status: done
 Actor: everyone
 Screen: Inbox
@@ -411,14 +420,16 @@ Steps:
    not show when nobody is waiting.
 3. In the installed app, each message from a customer that is left unanswered alerts with a system notification,
    with their name and what they wrote (without a name, their number, masked to whoever does not see the customers'
-   contact details); tapping it opens that conversation in the **Inbox**.
+   contact details); tapping it opens that conversation in the **Inbox**. The one of an assigned conversation tells
+   only whoever has it (what the customer wrote before it was assigned is already told by the assignment's notice);
+   the one of an unassigned conversation, everyone who sees the inbox. The bell still counts everyone waiting.
 4. When sorting by any column, the rows without that datum go last, in both directions.
 In: the filters and the order; the customers' messages.
 Out: the filtered list and the counts (`whatsapp_inbox.conversation.summary`,
 `whatsapp_inbox.conversation.count_awaiting_reply`) and the notices (`whatsapp_inbox.conversation.notices`); nothing
 changes.
 If it fails: the reason with **Retry**.
-Involved: the bell in the top bar, the installed app's notifications, BASE-F119
+Involved: the bell in the top bar, the installed app's notifications, BASE-F119, BASE-F113, WHATSAPP_INBOX-F07
 
 ### WHATSAPP_INBOX-F10 Erase the data of a number with no card
 <!-- from WORKBOOK.md sha256:8096bb5c5ff4 -->
@@ -1160,7 +1171,7 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 (FLOW-F12), so its notices and answers by WhatsApp keep reading the number.
 
 ### What it offers: reads (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:d616aae560e4 -->
+<!-- from WORKBOOK.md sha256:c4d030b35ce7 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
@@ -1169,7 +1180,9 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 | `whatsapp_inbox.conversation.by_phone` | The conversation of an exact number (international format), or none: to notify from another app | F23, F26 |
 | `whatsapp_inbox.conversation.summary` | Open, unread and waiting for an answer, and whether the month's cap is spent | F09, F13 |
 | `whatsapp_inbox.conversation.count_awaiting_reply` | How many customers are waiting for an answer (open with the customer's last message or marked "Needs attention"): the bell counts it | F09 |
-| `whatsapp_inbox.conversation.notices` | The customers waiting for an answer, from the newest to the oldest, with who, what they last wrote and when: the device's notifications | F09 |
+| `whatsapp_inbox.conversation.notices` | The customers waiting for an answer in a conversation unassigned or assigned to whoever asks, from the newest to the oldest, with who, what they last wrote and when: the device's notifications | F09 |
+| `whatsapp_inbox.conversation.count_assigned` | How many conversations assigned to whoever asks by someone else are waiting for an answer: the bell counts it; it is no tool of the assistant and has no route | F07 |
+| `whatsapp_inbox.conversation.assigned_notices` | The conversations someone else assigned to whoever asks, from the newest to the oldest, with who and what the customer last wrote: the device's notifications; it is no tool of the assistant and has no route | F07 |
 | `whatsapp_inbox.message.list` | A conversation's messages, from the newest to the oldest | F05, F06, F34 |
 | `whatsapp_inbox.message.get` | A message by its id (the one that started an automation): what it says, who and when, the exact international number of its conversation, what to call the customer, whether they can be written to now and the last thing the business wrote them from the Hub in the 24 hours before (the list they may be answering, F19) | F19–F22, F24, F25 |
 | `whatsapp_inbox.note.list` | A conversation's internal notes | F36 |

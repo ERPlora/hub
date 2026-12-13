@@ -1,7 +1,6 @@
 """The conversations: how a person names one, how every read and write returns it, the inbox's list
-and its figures, and the notices of the customers waiting for an answer."""
+and its figures (what the bell and the device are told lives in ``notices``)."""
 
-import datetime as dt
 import re
 from uuid import UUID
 
@@ -21,15 +20,11 @@ from apps.whatsapp_inbox.models.conversations import Conversation, Message, name
 from apps.whatsapp_inbox.queries.channel import channel, send_blocked
 from apps.whatsapp_inbox.queries.reads import actor_id, live_conversations, page
 from apps.whatsapp_inbox.schemas.conversations import (
-    AwaitingCountIn,
-    AwaitingCountOut,
     ByPhoneIn,
     ByPhoneOut,
     ConversationDetailOut,
     ConversationListIn,
     ConversationPage,
-    NoticesIn,
-    NoticesOut,
     SummaryIn,
     SummaryOut,
 )
@@ -378,83 +373,4 @@ def conversation_summary(ctx: OperationContext, data: SummaryIn) -> dict:
     return {
         **counts,
         "cap_reached": bool(row and row.cap_reached(clock.allowance_month())),
-    }
-
-
-@operation(
-    "whatsapp_inbox.conversation.count_awaiting_reply",
-    kind="query",
-    permission="whatsapp_inbox.view",
-    input=AwaitingCountIn,
-    output=AwaitingCountOut,
-    expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "how many WhatsApp conversations are awaiting a reply?",
-                "how many chats still need our reply?",
-                "count the conversations waiting for an answer",
-            ),
-            "es": (
-                "¿cuántos chats de WhatsApp esperan que les respondamos?",
-                "¿a cuánta gente le debemos una respuesta por WhatsApp?",
-                "¿cuántas conversaciones siguen sin respuesta?",
-            ),
-        },
-        "description": "How many WhatsApp customers are waiting for an answer from the business: open "
-        "conversations whose last message is the customer's."
-    },
-)
-def count_awaiting_reply(ctx: OperationContext, data: AwaitingCountIn) -> dict:
-    return {"count": live_conversations().filter(AWAITING_REPLY).count()}
-
-
-#: How far back the device's notices go when nobody says (the shell tells each one once, as it comes).
-NOTICES_WINDOW = dt.timedelta(hours=24)
-
-
-@operation(
-    "whatsapp_inbox.conversation.notices",
-    kind="query",
-    permission="whatsapp_inbox.view",
-    input=NoticesIn,
-    output=NoticesOut,
-    expose_api=True,
-    ai={
-        "asks": {
-            "en": (
-                "who has written to us on WhatsApp lately?",
-                "any WhatsApp notices from customers waiting?",
-                "what did the last people who wrote on WhatsApp say?",
-            ),
-            "es": (
-                "¿quién nos ha escrito últimamente por WhatsApp?",
-                "¿hay avisos de WhatsApp de gente esperando?",
-                "¿qué dijeron los últimos que escribieron por WhatsApp?",
-            ),
-        },
-        "description": "The WhatsApp customers left waiting for an answer lately, the newest first: who, what she "
-        "wrote last and when (each new message of hers is news again)."
-    },
-)
-def notices(ctx: OperationContext, data: NoticesIn) -> dict:
-    """Each conversation waiting for an answer whose customer wrote since ``data.since``, by her last message: the
-    device tells each (conversation, message instant) once, so a customer writing again is told again."""
-    since = data.since or clock.now() - NOTICES_WINDOW
-    rows = (
-        live_conversations()
-        .filter(AWAITING_REPLY, last_inbound_at__gte=since)
-        .select_related("customer")
-        .order_by("-last_inbound_at", "-id")[: data.limit]
-    )
-    return {
-        "rows": [
-            {
-                "id": row.id,
-                "at": row.last_inbound_at,
-                "display_name": display_name(ctx, row),
-                "last_message_preview": row.last_message_preview,
-            }
-            for row in rows
-        ]
     }

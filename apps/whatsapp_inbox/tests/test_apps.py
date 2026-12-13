@@ -152,6 +152,9 @@ CHECK_ONLY = {
     "whatsapp_inbox.conversation.assignee",
     "whatsapp_inbox.conversation.customer",
 }
+#: What only the bell and the device's notices read (WHATSAPP_INBOX-F07): what somebody else assigned to a person, whose
+#: list the assistant and the API already have with «Assigned to: Me».
+NOTICE_ONLY = {"whatsapp_inbox.conversation.count_assigned", "whatsapp_inbox.conversation.assigned_notices"}
 
 
 def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
@@ -165,10 +168,11 @@ def test_every_operation_is_described_for_the_assistant_and_says_its_risk():
     # F21 message.get and conversation.flag, what the automatic answers read and mark; template_sample.detail, the read
     # the assistant's card names a header's file by; note.get and template.get, what it names a note and a template by
     # (hub#571); channel.health, the number's state in the Home's health row; delivery.next_resume, when the worker's
-    # resume has something to do; conversation.find, .assignee and .customer, what a write checks the words said with.
-    assert len(ops) == 55
+    # resume has something to do; conversation.find, .assignee and .customer, what a write checks the words said with;
+    # WHATSAPP_INBOX-F07 the bell's count and the device's notices of what somebody else assigned to a person.
+    assert len(ops) == 57
     for name, op in ops.items():
-        if name in CARD_ONLY | HOME_ONLY | CHECK_ONLY:
+        if name in CARD_ONLY | HOME_ONLY | CHECK_ONLY | NOTICE_ONLY:
             assert op.ai is INTERNAL and op.expose_api is False, name
             continue
         assert isinstance(op.ai, dict) and len(str(op.ai.get("description", ""))) > 20, name
@@ -207,10 +211,16 @@ AWAITING = [
 ]
 
 
+def by_key(declared, key: str):
+    [found] = [item for item in declared if item.key == key]
+    return found
+
+
 def test_the_bell_counts_the_customers_waiting_for_an_answer():
     """WHATSAPP_INBOX-F09: «WhatsApp customers waiting for an answer», on what the inbox calls waiting for an answer,
     leading to the inbox; whoever may read the inbox sees it."""
-    [counter] = inbox().bell
+    assert [counter.key for counter in inbox().bell] == ["awaiting_reply", "assigned_to_me"]
+    counter = by_key(inbox().bell, "awaiting_reply")
     assert isinstance(counter, BellCounter)
     assert (
         counter.key,
@@ -234,11 +244,32 @@ def test_the_bell_counts_the_customers_waiting_for_an_answer():
 
 def test_the_counter_says_the_old_words_in_spanish():
     with translation.override("es"):
-        assert str(inbox().bell[0].label) == "Clientes de WhatsApp esperando respuesta"
+        assert str(by_key(inbox().bell, "awaiting_reply").label) == "Clientes de WhatsApp esperando respuesta"
 
 
-def test_the_counters_events_re_run_its_query_and_its_icon_is_registered():
-    counter = inbox().bell[0]
+def test_the_bell_counts_what_somebody_else_assigned_to_the_person():
+    """WHATSAPP_INBOX-F07: the conversations somebody else assigned to the person that wait for an answer, leading to the
+    inbox filtered by «Assigned to: Me»; it goes away on its own as they are answered or pass to somebody else."""
+    counter = by_key(inbox().bell, "assigned_to_me")
+    assert (counter.operation, dict(counter.params), counter.route, counter.icon, counter.permission, counter.severity) == (
+        "whatsapp_inbox.conversation.count_assigned",
+        {},
+        "/whatsapp_inbox/inbox?assigned=me",
+        "ion:person-add-outline",
+        "whatsapp_inbox.view",
+        "info",
+    )
+    assert list(counter.refresh_on) == [*AWAITING, events.ASSIGNED]
+    with translation.override("es"):
+        assert str(counter.label) == "Conversaciones de WhatsApp asignadas a ti esperando respuesta"
+        assert counter.title % {"count": 1} == "1 conversación de WhatsApp asignada a ti esperando respuesta"
+        assert counter.title % {"count": 2} == "2 conversaciones de WhatsApp asignadas a ti esperando respuesta"
+        assert str(counter.action_label) == "Ver mis conversaciones"
+
+
+@pytest.mark.parametrize("key", ["awaiting_reply", "assigned_to_me"])
+def test_the_counters_events_re_run_its_query_and_its_icon_is_registered(key):
+    counter = by_key(inbox().bell, key)
     assert live_registry.is_subscribable(counter.operation)
     assert set(counter.refresh_on) <= set(live_registry.subscribable[counter.operation])
     assert set(counter.refresh_on) <= set(events.ALL)
@@ -250,7 +281,8 @@ def test_it_tells_the_device_of_each_customer_left_waiting():
     """The installed app tells the device, with a system notice, of each message of a customer that is left waiting for
     an answer: «WhatsApp · {display_name}» with what the customer wrote; a tap opens that conversation in the inbox.
     Refreshed by a message arriving and by a conversation opened again."""
-    [notice] = inbox().notices
+    assert [notice.key for notice in inbox().notices] == ["awaiting_reply", "assigned"]
+    notice = by_key(inbox().notices, "awaiting_reply")
     assert isinstance(notice, DeviceNotice)
     assert (notice.key, notice.operation, list(notice.when), dict(notice.params)) == (
         "awaiting_reply",
@@ -272,7 +304,22 @@ def test_it_tells_the_device_of_each_customer_left_waiting():
 
 def test_the_notice_falls_back_to_the_old_words_in_spanish():
     with translation.override("es"):
-        assert str(inbox().notices[0].title[1]) == "Cliente de WhatsApp esperando respuesta"
+        assert str(by_key(inbox().notices, "awaiting_reply").title[1]) == "Cliente de WhatsApp esperando respuesta"
+
+
+def test_it_tells_the_device_of_each_conversation_somebody_else_assigned_to_the_person():
+    """WHATSAPP_INBOX-F07: «WhatsApp conversation assigned to you», with who and the last thing the customer wrote; a tap
+    opens that conversation. Refreshed by an assignment."""
+    notice = by_key(inbox().notices, "assigned")
+    assert (notice.operation, list(notice.when), dict(notice.params)) == ("whatsapp_inbox.conversation.assigned_notices", [], {})
+    assert [str(text) for text in notice.body] == ["{display_name}", "{last_message_preview}"]
+    assert notice.route == "/whatsapp_inbox/inbox?conversation={id}"
+    assert notice.permission == "whatsapp_inbox.view"
+    assert list(notice.refresh_on) == [events.ASSIGNED]
+    assert live_registry.is_subscribable(notice.operation)
+    assert set(notice.refresh_on) <= set(live_registry.subscribable[notice.operation])
+    with translation.override("es"):
+        assert [str(text) for text in notice.title] == ["Conversación de WhatsApp asignada a ti"]
 
 
 def test_the_inbox_has_no_setup_steps_nor_panels():

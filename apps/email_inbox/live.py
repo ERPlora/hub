@@ -41,3 +41,8 @@ live(
     on=[E.MESSAGE_RECEIVED, E.MESSAGE_SENT, E.MESSAGE_DELIVERED, E.MESSAGE_FAILED, E.ERASED, *REACH],
 )
 live("email_inbox.note.list", on=[E.NOTE_ADDED, E.NOTE_DELETED, E.ERASED, *REACH])
+# What the bell and the device are told (F05, F15): the counts, and the notices, whose names are a card's.
+live("email_inbox.conversation.count_awaiting_reply", on=E.AWAITING_REPLY_EVENTS)
+live("email_inbox.conversation.count_assigned", on=E.ASSIGNED_AWAITING_EVENTS)
+live("email_inbox.conversation.notices", on=[*E.AWAITING_REPLY_EVENTS, *CARD])
+live("email_inbox.conversation.assigned_notices", on=[E.ASSIGNED, *REACH, *CARD])

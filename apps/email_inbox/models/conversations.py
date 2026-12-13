@@ -61,6 +61,17 @@ class Conversation(UUIDModel):
         db_column="assigned_to_hub_user_id",
         verbose_name=_("assigned to"),
     )
+    # Who assigned it and when: a person is told of a conversation somebody else gave them, never of one they took.
+    assigned_by = models.ForeignKey(
+        "base.HubUser",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+        db_column="assigned_by_hub_user_id",
+        verbose_name=_("assigned by"),
+    )
+    assigned_at = models.DateTimeField(_("assigned at"), null=True, blank=True)
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.OPEN)
     view = models.CharField(_("view"), max_length=10, choices=View.choices, default=View.IMPORTANT)
     # A conversation the business's chat started carries the chat's mark.

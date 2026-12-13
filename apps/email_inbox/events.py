@@ -54,6 +54,27 @@ ALL = [
     NOTE_DELETED,
 ]
 
+#: What changes whether a conversation of «Important» the person reaches waits for an answer (EMAIL_INBOX-F05; the
+#: bell's count): an email in or out, its status, a move between «Important» and «Other», its erasure, and which
+#: accounts the person reaches (an account connected, its access, its disconnection, a reading that drops what was
+#: deleted in the mailbox). Never a read, a note nor a card joined.
+AWAITING_REPLY_EVENTS = [
+    MESSAGE_RECEIVED,
+    MESSAGE_SENT,
+    STATUS_CHANGED,
+    MOVED,
+    ERASED,
+    ACCOUNT_CONNECTED,
+    ACCOUNT_ACCESS_CHANGED,
+    ACCOUNT_DISCONNECTED,
+    ACCOUNT_SYNCED,
+]
+#: What changes the conversations somebody else assigned to a person that wait for an answer (F15; the bell's count).
+ASSIGNED_AWAITING_EVENTS = [*AWAITING_REPLY_EVENTS, ASSIGNED]
+#: What may leave a customer waiting anew (the device's notices): an email of theirs, a conversation opened again or
+#: moved to «Important».
+NOTICE_EVENTS = [MESSAGE_RECEIVED, STATUS_CHANGED, MOVED]
+
 # The Customers app's events (its WORKBOOK fixes their payload: ``{"id"}``, merged adds ``absorbed_id``).
 CUSTOMER_CREATED = "customer.customer.created"
 CUSTOMER_UPDATED = "customer.customer.updated"

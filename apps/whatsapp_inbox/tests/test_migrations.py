@@ -187,3 +187,24 @@ def test_the_templates_with_a_file_header_the_hub_now_sends_are_marked_and_back_
     back = dict(old.get_model(APP, "Template").objects.using(database.alias).values_list("name", "supported"))
     assert back == {"foto": False, "foto_con_nombre": False, "codigo": False, "texto": True}
 
+
+
+ASSIGNED_BEFORE = [(APP, "0013_custom_data")]
+ASSIGNED_AFTER = [(APP, "0014_conversation_assigned_by_at")]
+ASSIGNED_COLUMNS = {"assigned_by_hub_user_id", "assigned_at"}
+
+
+def test_0014_writes_down_who_assigned_a_conversation_and_when_and_goes_back(database):
+    old = migrate(database, ASSIGNED_BEFORE)
+    old.get_model(APP, "Conversation").objects.using(database.alias).create(phone="+34600111222")
+
+    new = migrate(database, ASSIGNED_AFTER)
+
+    assert ASSIGNED_COLUMNS <= columns(database, "whatsapp_inbox_conversation")
+    conversation = new.get_model(APP, "Conversation").objects.using(database.alias).get()
+    assert (conversation.assigned_by_id, conversation.assigned_at) == (None, None)
+
+    migrate(database, ASSIGNED_BEFORE)
+
+    assert not ASSIGNED_COLUMNS & columns(database, "whatsapp_inbox_conversation")
+    assert old.get_model(APP, "Conversation").objects.using(database.alias).count() == 1

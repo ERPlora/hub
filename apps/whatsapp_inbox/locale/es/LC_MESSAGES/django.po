@@ -1025,3 +1025,26 @@ msgstr "WhatsApp sin conectar"
 #: apps.py
 msgid "We couldn't check WhatsApp"
 msgstr "No hemos podido comprobar WhatsApp"
+
+msgid "assigned by"
+msgstr "asignada por"
+
+msgid "assigned at"
+msgstr "asignada el"
+
+msgid "WhatsApp conversations assigned to you waiting for an answer"
+msgstr "Conversaciones de WhatsApp asignadas a ti esperando respuesta"
+
+#: apps.py
+#, python-format
+msgid "%(count)d WhatsApp conversation assigned to you waiting for an answer"
+msgid_plural "%(count)d WhatsApp conversations assigned to you waiting for an answer"
+msgstr[0] "%(count)d conversación de WhatsApp asignada a ti esperando respuesta"
+msgstr[1] "%(count)d conversaciones de WhatsApp asignadas a ti esperando respuesta"
+msgstr[2] "%(count)d conversaciones de WhatsApp asignadas a ti esperando respuesta"
+
+msgid "See my conversations"
+msgstr "Ver mis conversaciones"
+
+msgid "WhatsApp conversation assigned to you"
+msgstr "Conversación de WhatsApp asignada a ti"
