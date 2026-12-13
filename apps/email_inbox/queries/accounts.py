@@ -73,7 +73,9 @@ def _settings(account: Account, people: dict[UUID, list[dict]]) -> dict:
     return {
         "people": people.get(account.pk, []),
         "connected_by": {"id": connector.pk, "name": team_name(connector)} if connector else None,
-        **{field: getattr(account, field) for field in SERVER_FIELDS},
+        "signed_in_as": account.signed_in_as or None,
+        # A Microsoft account has no servers: its fields are empty.
+        **{field: getattr(account, field) or None for field in SERVER_FIELDS},
     }
 
 
@@ -83,6 +85,7 @@ def _row(account: Account, unread: int) -> dict:
         "address": account.address,
         "status": account.status,
         "status_message": account.status_message,
+        "transport": account.transport,
         "is_chat": account.is_chat,
         "unread": unread,
         "connected_at": account.connected_at,
@@ -217,4 +220,19 @@ def list_agents(ctx: OperationContext, data: EmailAgentListIn) -> dict:
     ai={"description": "Not an assistant tool: the bell's count, which leads to Settings.", "risk": "high"},
 )
 def count_rejected(ctx: OperationContext, data: EmailAccountCountIn) -> dict:
-    return {"count": Account.objects.filter(status=Account.Status.PASSWORD_REJECTED).count()}
+    rejected = Account.objects.filter(status=Account.Status.PASSWORD_REJECTED, transport=Account.Transport.IMAP)
+    return {"count": rejected.count()}
+
+
+@operation(
+    "email_inbox.account.count_signed_out",
+    kind="query",
+    permission=CONFIGURE,
+    input=EmailAccountCountIn,
+    output=EmailAccountCountOut,
+    ai={"description": "Not an assistant tool: the bell's count, which leads to Settings.", "risk": "high"},
+)
+def count_signed_out(ctx: OperationContext, data: EmailAccountCountIn) -> dict:
+    """The Microsoft accounts whose permission stopped working: they wait to be signed in with Microsoft again."""
+    signed_out = Account.objects.filter(status=Account.Status.PASSWORD_REJECTED, transport=Account.Transport.GRAPH)
+    return {"count": signed_out.count()}

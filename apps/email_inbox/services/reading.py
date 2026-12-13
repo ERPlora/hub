@@ -1,6 +1,7 @@
 """Reading one account's mailbox after the task's COMMIT (EMAIL_INBOX-F05, F14), with no transaction open while the
 server answers: what it brings is kept batch by batch, each in a short transaction of its own
-(``email_inbox.message.store``), and how it went is recorded at the end (``email_inbox.account.record_sync``).
+(``email_inbox.message.store``), and how it went is recorded at the end (``email_inbox.account.record_sync``). A
+Microsoft account is read through Graph (``graph_reading``), and its refusals end the same way.
 
 Each folder (``folders``) is read from where it was left: the UIDs after the last one read. A folder never read, or
 whose UIDVALIDITY changed, is read again for its last 30 days, matched by Message-ID so nothing is repeated; the very
@@ -16,12 +17,14 @@ from django.utils import timezone
 from live.context import OperationContext, Scope, system_context
 from live.operations import get
 
-from apps.email_inbox import folders, mailserver, parsing
+from apps.email_inbox import folders, mailserver, microsoft, parsing
 from apps.email_inbox.models import Account, Folder
 from apps.email_inbox.queries.sync import account_to_read, uids_held
 from apps.email_inbox.schemas.storing import RemoveGoneIn, StoreIn
 from apps.email_inbox.schemas.sync import RecordSyncIn
 from base import outbound
+
+from .graph_reading import read_mailbox
 
 #: How far back a full reading of a folder goes.
 HISTORY = dt.timedelta(days=30)
@@ -36,6 +39,8 @@ def read(scope: Scope, account_id: UUID) -> None:
     outcome, said = "read", ""
     try:
         _read_mailbox(system, account)
+    except microsoft.ApplicationRefused:
+        outcome = "application_refused"  # the platform's fault, logged where it happened: the account stays as it was
     except mailserver.PasswordRejected as failure:
         outcome, said = "password_rejected", failure.message
     except mailserver.MailServerError as failure:
@@ -46,6 +51,9 @@ def read(scope: Scope, account_id: UUID) -> None:
 
 
 def _read_mailbox(system, account: Account) -> None:
+    if account.transport == Account.Transport.GRAPH:
+        read_mailbox(system, account, timezone.now() - HISTORY)
+        return
     password = mailserver.password_of(account)
     held = {folder.role: folder for folder in account.folders.all()}
     outbound.release()  # the server is waited for with no connection held

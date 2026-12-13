@@ -9,6 +9,13 @@ export const THREE_SIZES = [
   { label: '1440', width: 1440, height: 900 },
 ] as const;
 
+/** The sizes the fleet checks a screen at: desktop, tablet and a low phone. */
+export const FLEET_SIZES = [
+  { width: 1440, height: 900 },
+  { width: 820, height: 1180 },
+  { width: 375, height: 667 },
+] as const;
+
 /** Ionic's overlays. An inline `ion-modal` wraps its content in an `.ion-page` of its own. */
 const OVERLAYS = 'ion-modal, ion-popover, ion-alert, ion-action-sheet, ion-loading, ion-picker-legacy';
 

@@ -1,9 +1,12 @@
 <script setup lang="ts">
 // «Choose table» (SALE-F19; Tables' TABLE-F10, F12, F13), the product's table sheet of the till: the
-// tables in service, searched on the server (its zone tabs became the search: each tile names its zone,
-// as numbers repeat across zones), as tiles that draw each table as the floor plan does, in its colours —
+// tables in service of one zone at a time, picked in a strip of zone tabs once two zones have tables (the
+// check's own zone first), or found in every zone by the search; each tile also names its zone, as numbers
+// repeat across zones. The tiles draw each table as the floor plan does, in its colours —
 // available green, occupied blue, reserved yellow, blocked grey — with the number, the zone, the seats,
-// the status and the reservation's name and time. Only a free or reserved table can be tapped. A tap
+// the status and the reservation's name and time. Only a free or reserved table can be tapped, or one where an order
+// from its QR waits (ONLINE_ORDER-F05, with Online orders on): its QR mark blinks until it is tapped here, and the tap
+// opens that order to accept or reject it, without leaving the till. Any other tap
 // seats the check on screen there (`table.session.open` with its `order_id`, TABLE-F12); with no check
 // yet, Tables opens one titled with the table (TABLE-F10) and the page puts it on the till; a check whose
 // table was taken away is seated again (`table.session.restore`, TABLE-F24). The guests are not asked:
@@ -11,17 +14,20 @@
 // frees, the check stays open. A refusal stays in the sheet in the server's words.
 // Sales does not require Tables: it talks to it only through operation names. The page mounts this only
 // while someone is choosing, so nothing of Tables is followed otherwise.
-import { type FloorGlyphTable, InlineFeedback, TableGlyph } from '@erplora/ui/components';
+import { type FloorGlyphTable, type FloorZoneTab, FloorZoneTabs, InlineFeedback, TableGlyph } from '@erplora/ui/components';
 import { type OutputOf, useCommand, useLive } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { IonButton, IonSearchbar } from '@ionic/vue';
-import { computed, shallowRef, useTemplateRef } from 'vue';
+import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useSearchbarName } from '../../composables/useSearchbarName';
 import { useLocale, useT } from '../../composables/useT';
 import { refusal } from '../../lib/refusal';
+import { useWaitingOrders } from '../../composables/pos/useWaitingOrders';
 import PosSheet from './PosSheet.vue';
+import TableOrderSheet from './TableOrderSheet.vue';
 import { shortTime } from './till';
+import WaitingMark from './WaitingMark.vue';
 
 type TableRow = OutputOf<'table.table.list'>['rows'][number];
 type TableCheck = OutputOf<'table.session.by_order'>['rows'][number];
@@ -42,20 +48,47 @@ const t = useT();
 const locale = useLocale();
 const session = useSession();
 
-const term = shallowRef('');
+const query = shallowRef('');
+const term = computed(() => query.value.trim());
 useSearchbarName(useTemplateRef('bar'), () => t('sale.pos.table.search'));
+// Every table in service comes in one list and the zone tabs only filter it, so a tap on a tab is instant.
 const list = useLive('table.table.list', () => ({
   search: term.value,
   in_service: true,
   sort: 'number',
-  limit: 40,
+  limit: 100,
   offset: 0,
 }));
+const zoneList = session.can('table.view_zone')
+  ? useLive('table.zone.list', { is_active: true, sort: 'sort_order', limit: 100, offset: 0 })
+  : null;
 const floor = useLive('table.floor.status', {});
 
-const rows = computed(() => list.data.value?.rows ?? []);
+const tabs = computed<FloorZoneTab[]>(() => {
+  const zones = (zoneList?.data.value?.rows ?? []).filter((zone) => zone.table_count > 0);
+  return zones.length > 1 ? zones.map(({ id, name, color }) => ({ id, name, color, testid: `pos-table-zone-${id}` })) : [];
+});
+const picked = shallowRef<string | null>(null);
+const zoneId = computed(() => {
+  const ids = tabs.value.map((tab) => tab.id);
+  return [picked.value, props.seat?.zone_id].find((id) => !!id && ids.includes(id)) ?? ids[0] ?? null;
+});
+/** The zone tab marked; none while searching, as the search looks in every zone. */
+const shownZone = computed(() => (term.value ? null : zoneId.value));
+// The tables on screen are kept until the next answer comes: they are a search's only once one answered.
+const answered = shallowRef('');
+watch(list.data, () => (answered.value = term.value));
+const rows = computed(() => {
+  const all = list.data.value?.rows ?? [];
+  const zone = term.value && answered.value ? null : zoneId.value;
+  return zone ? all.filter((row) => row.zone_id === zone) : all;
+});
 const unset = computed(() => floor.data.value?.usable_tables === 0);
-const loading = computed(() => !list.data.value || (list.status.value === 'loading' && !rows.value.length));
+const loadError = computed(() => list.error.value ?? zoneList?.error.value ?? null);
+// The tables wait for the zones, so the tables of every zone never show mixed before the first tab is known.
+const loading = computed(
+  () => !list.data.value || (!!zoneList && !zoneList.data.value) || (list.status.value === 'loading' && !rows.value.length),
+);
 const empty = computed(() => (term.value ? t('sale.pos.table.noResults') : t('sale.pos.table.none')));
 const canRemove = computed(() => !!props.seat && session.can('table.change_session'));
 
@@ -66,10 +99,21 @@ const pending = shallowRef(false);
 const failure = shallowRef<string | null>(null);
 
 function onInput(event: CustomEvent<{ value?: string | null }>): void {
-  term.value = (event.detail.value ?? '').trim();
+  query.value = event.detail.value ?? '';
 }
 
-const tappable = (row: TableRow) => row.status === 'available' || row.status === 'reserved';
+function pickZone(id: string): void {
+  picked.value = id;
+  query.value = '';
+}
+
+const waiting = useWaitingOrders();
+const ordersAt = (row: TableRow) => waiting.ofTable(row.id);
+/** The table whose waiting orders are open on the till, followed live. */
+const decidingAt = shallowRef<string | null>(null);
+const deciding = computed(() => (decidingAt.value ? waiting.ofTable(decidingAt.value) : []));
+const decidingOpen = shallowRef(false);
+const tappable = (row: TableRow) => row.status === 'available' || row.status === 'reserved' || ordersAt(row).length > 0;
 const isCurrent = (row: TableRow) => props.seat?.table_id === row.id;
 
 /** The table as the floor plan draws it; the till shows no timer, so its arc stays at rest. */
@@ -90,6 +134,7 @@ function holdTime(row: TableRow): string {
 
 /** Why a table cannot be tapped, or the reservation in full («Marta (4) · 21:00»). */
 function titleOf(row: TableRow): string | undefined {
+  if (ordersAt(row).length) return t('sale.pos.table.waitingHint');
   if (isCurrent(row)) return t('sale.pos.table.currentHint');
   if (row.status === 'occupied') return t('sale.pos.table.occupiedHint');
   if (row.status === 'blocked') return t('sale.pos.table.blockedHint');
@@ -114,6 +159,15 @@ async function write(run: () => Promise<unknown>, fallbackKey: string): Promise<
   } finally {
     pending.value = false;
   }
+}
+
+/** The table's waiting orders open on the till; with none, the check is seated there. */
+function tap(row: TableRow): void {
+  const orders = ordersAt(row);
+  if (!orders.length) return seatAt(row);
+  waiting.see(orders);
+  decidingAt.value = row.id;
+  decidingOpen.value = true;
 }
 
 function seatAt(row: TableRow): void {
@@ -148,15 +202,24 @@ function remove(): void {
       {{ $t('sale.pos.table.unset') }}
     </p>
     <template v-else>
+      <FloorZoneTabs
+        v-if="tabs.length"
+        data-testid="pos-table-zones"
+        :zones="tabs"
+        :active="shownZone"
+        :label="$t('sale.pos.table.zones')"
+        @change="pickZone"
+      />
       <ion-searchbar
         ref="bar"
+        :value="query"
         :placeholder="$t('sale.pos.table.search')"
         :debounce="250"
         :maxlength="100"
         @ion-input="onInput"
       />
       <InlineFeedback
-        v-if="list.error.value"
+        v-if="loadError"
         tone="danger"
         data-testid="pos-table-load-error"
       >
@@ -199,17 +262,20 @@ function remove(): void {
           :disabled="!tappable(row) || pending"
           :aria-pressed="isCurrent(row) ? 'true' : 'false'"
           :title="titleOf(row)"
-          @click="seatAt(row)"
+          @click="tap(row)"
         >
-          <span
+          <WaitingMark
             class="pos-table-tile__glyph"
             :data-shape="row.shape"
+            :blink="waiting.blinks(row.id)"
+            :waiting="ordersAt(row).length > 0"
+            :label="$t('sale.pos.table.waiting')"
           >
             <TableGlyph
               :table="glyphOf(row)"
               variant="mini"
             />
-          </span>
+          </WaitingMark>
           <span class="pos-table-tile__number">{{ row.number }}</span>
           <span
             v-if="row.zone_name"
@@ -230,6 +296,11 @@ function remove(): void {
         </button>
       </div>
     </template>
+    <!-- Inside the sheet, never beside it: the picker keeps one root, which Vue removes with it wherever Ionic moved it. -->
+    <TableOrderSheet
+      v-model:open="decidingOpen"
+      :orders="deciding"
+    />
     <template
       v-if="canRemove || failure"
       #foot

@@ -9,7 +9,15 @@ from live.context import OperationContext, system_context
 from live.errors import NotFound, PermissionDenied
 
 from apps.email_inbox.models import Account, View
-from apps.email_inbox.tests.conftest import HUB_DB, as_person, ctx_for, make_account, make_conversation, run
+from apps.email_inbox.tests.conftest import (
+    HUB_DB,
+    as_person,
+    ctx_for,
+    make_account,
+    make_conversation,
+    make_microsoft_account,
+    run,
+)
 from base.tenancy.tests.business import A
 
 pytestmark = HUB_DB
@@ -75,6 +83,32 @@ def test_no_output_carries_the_password(owner):
     assert "password" not in out.model_dump_json()
 
 
+def test_settings_show_a_microsoft_account_with_no_servers_and_never_its_grant(owner):
+    make_microsoft_account("the grant", "ana@salon.example", people=(owner.person,), connected_by=owner.person)
+
+    out = run("email_inbox.account.list", {"settings": True}, as_person(owner, "hub_owner"))
+
+    [row] = out.rows
+    assert (row.address, row.imap_host, row.imap_port, row.imap_security, row.smtp_port) == (
+        "ana@salon.example", None, None, None, None
+    )
+    assert (row.transport, row.signed_in_as) == ("graph", "ana@salon.example")
+    assert Account.objects.get().grant_token not in out.model_dump_json()
+    assert "grant" not in out.model_dump_json()
+
+
+def test_the_inbox_says_how_an_account_is_reached_but_not_who_signed_it_in(owner):
+    make_microsoft_account("the grant", "citas@salon.example", people=(owner.person,), signed_in_as="ana@salon.example")
+    make_account("pedidos@salon.example", people=(owner.person,))
+
+    rows = run("email_inbox.account.list", {}, as_person(owner, "hub_owner")).rows
+
+    assert {(row.address, row.transport, row.signed_in_as) for row in rows} == {
+        ("citas@salon.example", "graph", None),
+        ("pedidos@salon.example", "imap", None),
+    }
+
+
 def test_settings_are_for_who_configures(luis):
     with pytest.raises(PermissionDenied):
         run("email_inbox.account.list", {"settings": True}, as_person(luis, "hub_manager"))
@@ -127,9 +161,19 @@ def test_without_an_account_the_whole_team_for_who_configures(owner, luis):
 def test_the_bell_counts_the_accounts_whose_password_was_refused(owner, luis):
     make_account("citas@salon.example", status=Account.Status.PASSWORD_REJECTED)
     make_account("pedidos@salon.example", status=Account.Status.UNREACHABLE)
+    make_microsoft_account("the grant", "ana@outlook.com", status=Account.Status.PASSWORD_REJECTED)
     assert run("email_inbox.account.count_rejected", {}, as_person(owner, "hub_owner")).count == 1
     with pytest.raises(PermissionDenied):
         run("email_inbox.account.count_rejected", {}, as_person(luis))
+
+
+def test_the_bell_counts_apart_the_microsoft_accounts_to_sign_in_again(owner, luis):
+    make_microsoft_account("the grant", "ana@outlook.com", status=Account.Status.PASSWORD_REJECTED)
+    make_microsoft_account("the grant", "citas@salon.example", status=Account.Status.CONNECTED)
+    make_account("pedidos@salon.example", status=Account.Status.PASSWORD_REJECTED)
+    assert run("email_inbox.account.count_signed_out", {}, as_person(owner, "hub_owner")).count == 1
+    with pytest.raises(PermissionDenied):
+        run("email_inbox.account.count_signed_out", {}, as_person(luis))
 
 
 def test_the_platform_reads_every_account():
@@ -138,7 +182,7 @@ def test_the_platform_reads_every_account():
 
 
 def test_the_bell_counter_leads_who_configures_to_settings():
-    [counter] = apps.get_app_config("email_inbox").bell
+    counter, _signed_out = apps.get_app_config("email_inbox").bell
     assert (counter.key, counter.operation, counter.route, counter.permission) == (
         "password_rejected",
         "email_inbox.account.count_rejected",
@@ -150,6 +194,22 @@ def test_the_bell_counter_leads_who_configures_to_settings():
     with translation.override("es"):
         assert str(counter.title % {"count": 1}) == "1 cuenta de correo ha dejado de aceptar la contraseña"
         assert str(counter.action_label) == "Ir a Ajustes"
+
+
+
+def test_the_bell_asks_to_sign_in_with_microsoft_again_in_its_own_words():
+    _password, counter = apps.get_app_config("email_inbox").bell
+    assert (counter.key, counter.operation, counter.route, counter.permission) == (
+        "microsoft_signed_out",
+        "email_inbox.account.count_signed_out",
+        "/email_inbox/settings",
+        "email_inbox.configure",
+    )
+    assert {"email_inbox.account.synced", "email_inbox.account.updated"} <= set(counter.refresh_on)
+    assert str(counter.title % {"count": 2}) == "2 Microsoft email accounts ask to sign in with Microsoft again"
+    with translation.override("es"):
+        assert str(counter.title % {"count": 1}) == "1 cuenta de correo de Microsoft pide volver a iniciar sesión con Microsoft"
+        assert str(counter.body) == "Hasta que se vuelva a iniciar sesión, no llega su correo ni sale nada desde ella."
 
 
 # One account, by its id

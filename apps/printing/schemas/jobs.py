@@ -12,6 +12,8 @@ from pydantic import JsonValue, StringConstraints, model_validator
 
 from apps.printing.schemas.fields import (
     A_JOB,
+    A_JOB_PRINTER_SAID,
+    A_JOB_SAID,
     JOB,
     REFERENCE,
     Closed,
@@ -69,7 +71,9 @@ class JobCreateIn(Closed):
         "barcode_label → label, the rest → receipt."
     )
     printer: Name | None = Field(
-        None, description="A given printer, by its id or its name as the business named it; never its function (usage)."
+        None,
+        description="A given printer, by its id or its name as the business named it; never its function (usage).",
+        json_schema_extra=A_JOB_PRINTER_SAID,
     )
     copies: int | None = Field(
         None,
@@ -202,7 +206,7 @@ class JobRefIn(Closed):
     reference: _text(64, 1) | None = Field(
         None,
         description="The number of its document (T-000123), when the id is not known: its newest job.",
-        json_schema_extra={"name_of": "job_id"},
+        json_schema_extra={"name_of": "job_id", **A_JOB_SAID},
     )
 
     @model_validator(mode="after")
@@ -210,6 +214,11 @@ class JobRefIn(Closed):
         if self.job_id is None and self.reference is None:
             raise ValueError(str(SAY_WHICH_JOB))
         return self
+
+
+class JobNameOut(Schema):
+    id: UUID = Field(description="The job's id.")
+    label: str = Field(description="How the queue titles it, in the reader's language («Receipt T-000123»).")
 
 
 class JobCancelIn(JobRefIn):

@@ -22,19 +22,24 @@ from apps.printing.models import PrintJob
 from base.models import Membership
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from base.tenancy.tests.concurrency import hub_staff, plan_with_room
+from base.tests.fake_gateway import gateway
 from base.tests.live_runs import live_runs_ended
+from base.tests.relay_pass import no_pauses
 
 #: The marks, scopes and fixtures of the businesses' own databases, the assistant's catalogue of a person of business
-#: A, and the end of the live runs that base's print socket (``sockets``) waits for, that these tests take from here.
+#: A, the end of the live runs that base's print socket (``sockets``) waits for, and the fake erplora.com that answers
+#: the reading of a printer's sheet, retrying at once, that these tests take from here.
 __all__ = [
     "B",
     "HOST",
     "HUB_DB",
     "HUB_DB_COMMITTED",
     "catalog_of",
+    "gateway",
     "hub_staff",
     "in_business_a",
     "live_runs_ended",
+    "no_pauses",
     "plan_with_room",
 ]
 

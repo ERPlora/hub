@@ -158,7 +158,7 @@ def test_customer_is_listed_in_the_store_for_every_vertical():
         assert 0 < len(str(config.summary)) <= 120
         assert "\n" not in str(config.summary)
         assert str(config.description)
-    assert config.verticals == ["hair_salon", "invoicing", "restaurant"]
+    assert config.verticals == ["distribution", "hair_salon", "invoicing", "restaurant"]
     assert config.listed is True
 
 

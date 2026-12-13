@@ -16,11 +16,12 @@ import {
   InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand } from '@erplora/ui/sdk';
+import { useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import { useLiveList } from '../composables/useLiveList';
+import { useRowActivation } from '../composables/useRowActivation';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { useBusinessMoney } from '../lib/format';
@@ -89,6 +90,8 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
   statusColumn<RuleOut>(t('pricing.rules.columns.status'), t),
 ]);
 
+const activation = useRowActivation('pricing.rule.activate');
+const rowError = activation.error;
 const actions = computed<DataTableAction<RuleOut>[]>(() =>
   canManage.value
     ? [
@@ -106,6 +109,7 @@ const actions = computed<DataTableAction<RuleOut>[]>(() =>
           icon: 'arrow-undo-outline',
           color: 'success',
           hidden: (row: RuleOut) => row.is_active,
+          loading: activation.busy,
         },
         { id: 'delete', label: t('pricing.rules.actions.delete'), icon: 'trash-outline', color: 'danger', menuOnly: true },
       ]
@@ -123,8 +127,6 @@ const formOpen = ref(false);
 const confirming = ref<RuleOut | null>(null);
 const confirmAction = ref<Confirmed | null>(null);
 const commands = { deactivate: useCommand('pricing.rule.deactivate'), delete: useCommand('pricing.rule.delete') };
-const activate = useCommand('pricing.rule.activate');
-const rowError = ref<ApiError | null>(null);
 
 function openForm(row: RuleOut | null): void {
   editing.value = row;
@@ -148,17 +150,11 @@ async function confirm(): Promise<void> {
   confirmAction.value = null;
 }
 
-async function onAction({ actionId, row }: { actionId: string; row: RuleOut }): Promise<void> {
+function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
   rowError.value = null;
   if (actionId === 'edit') openForm(row);
   if (actionId === 'deactivate' || actionId === 'delete') ask(actionId, row);
-  if (actionId === 'activate') {
-    try {
-      await activate.run({ id: row.id });
-    } catch {
-      rowError.value = activate.error.value;
-    }
-  }
+  if (actionId === 'activate') void activation.activate(row);
 }
 </script>
 

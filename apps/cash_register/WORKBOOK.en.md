@@ -706,7 +706,7 @@ touched.
 Involved: TIP-F02, TIP-F03, TIP-F04, TIP-F05, TIP-F06, TIP-F12, CASH_REGISTER-F09, CASH_REGISTER-F16
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:8bdc645fe19e -->
+<!-- from WORKBOOK.md sha256:d2c19de41c95 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the person's own
 session) and the API, with the same rules and the same permissions. Designed for voice: a session is named
@@ -716,8 +716,16 @@ same way: the session it counts, records in, closes or prints, by its number, an
 changes, by its name, never by its internal code; it reads them with the permissions of whoever asks, so
 it names none to whoever may not see the sessions.
 
+Through the assistant, the session and the drawer said in words are looked for as the action will look for them, and
+the card shows what it finds: "Drawer: Barra" when "barra" was said. A number that belongs to no session, or is only
+part of that of several, a session already closed when counting, recording or closing, and a name that is that of no
+drawer (or only part of that of several, or that of a deactivated one when opening) bring no card: the assistant hears
+that it does not exist and asks which one. The same when counting, recording or closing without saying the session
+when none is open. The "yes" only holds for what the card showed: if before confirming the drawer changed its name and
+another took the one said, or the open shift is already another one, nothing is touched and the new card comes up.
+
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:c5d5adfa3d26 -->
+<!-- from WORKBOOK.md sha256:7b0e5e91398f -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -731,6 +739,9 @@ it names none to whoever may not see the sessions.
 | The counts of a session, with pages | view counts | F06, F09, F11 | `cash_register.count.list` |
 | The close's summary of a session (the open one if none is said) with the counted cash: its number, the counted cash and, if whoever asks may see it, the expected cash and the difference, and what the shift review finds open; it closes nothing | close | F08, F09 | `cash_register.session.closing_summary` |
 | The business's currency, its decimals and its notes and coins | view sessions | F06, F12 | `cash_register.currency.get` |
+| The session a count, a cash in or out or a close goes to, as the action looks for it: the one said or, if none is said, the open one, always open and not past its cut-off; what the assistant's card reads to name it and what it checks before showing it; it is no tool of the assistant and has no route in the API; it asks for what those actions ask for, any of their three permissions | count, record or close | F05, F06, F09 | `cash_register.session.find` |
+| The drawer a shift opens at, the same way: the one said, among the active ones, or the only active one if none is said; none if there are several and none is said | open | F03 | `cash_register.session.drawer` |
+| The drawer that is changed, the same way: by its id or its name, also a deactivated one | settings | F02 | `cash_register.register.find` |
 
 All of them can be followed live.
 

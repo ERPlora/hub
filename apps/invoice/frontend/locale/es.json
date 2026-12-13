@@ -563,13 +563,6 @@
         "invoiced": "Facturado en {number}",
         "locked": "Un presupuesto contestado ya no se puede cambiar."
       },
-      "unsaved": {
-        "title": "¿Descartar los cambios?",
-        "message": "Lo que has escrito en este presupuesto no se ha guardado.",
-        "keep": "Seguir editando",
-        "discard": "Descartar cambios",
-        "invoiceMessage": "Lo que has escrito en esta factura no se ha emitido."
-      },
       "validDefault": "30 días desde su fecha"
     },
     "templates": {

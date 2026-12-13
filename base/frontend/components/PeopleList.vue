@@ -13,7 +13,6 @@ import { browserListQuery } from '../lib/browser-list-query';
 import { type HubHome, readJsonBlock } from '../lib/embedded';
 import { useBaseI18n } from '../lib/i18n';
 import { managementOffered } from '../lib/management';
-import { HUB_ROLES, roleKey } from '../lib/people';
 import { usePlanLink } from '../lib/plan-link';
 import type { Person } from '../operations/people';
 import PlanUpgradeLink from './PlanUpgradeLink.vue';
@@ -59,14 +58,7 @@ const columns = computed<DataTableColumn<Person>[]>(() => [
   ...(seesContact.value
     ? [{ key: 'email', label: t('base.people.columns.email'), priority: 4, minWidth: '12rem', format: (value: unknown) => (value as string) || '—' }]
     : []),
-  {
-    key: 'role',
-    label: t('base.people.columns.role'),
-    priority: 2,
-    format: (_: unknown, row: Person) => t(roleKey(row.role)),
-    exportOptions: HUB_ROLES.map((role) => ({ value: role, label: t(roleKey(role)) })),
-    minWidth: '8rem',
-  },
+  { key: 'role_name', label: t('base.people.columns.role'), priority: 2, minWidth: '8rem' },
   { key: 'access', label: t('base.people.columns.access'), priority: 3, minWidth: '12rem' },
   {
     key: 'entered',

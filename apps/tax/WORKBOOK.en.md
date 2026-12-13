@@ -261,7 +261,7 @@ If it fails: the table's notice with "Retry".
 Involved: none
 
 ### TAX-F04 Set the rate of a category in a country or region
-<!-- from WORKBOOK.md sha256:d771c8c54e7e -->
+<!-- from WORKBOOK.md sha256:c9bcdadaaf87 -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Rules
@@ -271,7 +271,7 @@ Steps:
    rate changes within the country, the Region (for example ES-CN, which has to be of that country); empty
    applies to the whole country.
 3. Type part of the Category's name, choose it from the list and type the %, between 0 and 100 (up to two
-   decimals).
+   decimals, with a comma or a point: "5,2" is 5.2 %).
 4. Choose the Type ("VAT" at first; "IGIC (Canary Islands)", "IPSI (Ceuta/Melilla)"…) and, if you want, Valid
    from and Valid to (empty = since always / forever). Through the assistant or the API, a rule without a
    Type takes its region's: IGIC in ES-CN, IPSI in ES-CE and ES-ML, VAT elsewhere.

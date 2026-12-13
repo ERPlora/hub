@@ -14,7 +14,7 @@ from live.outbox import record_event
 from apps.sale import assistant_lines, events
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.queries.business import actor
-from apps.sale.queries.checkout import loose_lines
+from apps.sale.queries.checkout import check_total, loose_lines
 from apps.sale.queries.orders import ORDER_CHANGED, find_order, order_detail
 from apps.sale.queries.people import member_name
 from apps.sale.queries.service_lines import Booking
@@ -93,9 +93,15 @@ def _next_position(order: Order) -> int:
 
 
 def _recount(order: Order) -> None:
-    order.provisional_total = (
-        order.lines.live().unpaid().aggregate(total=Sum("line_total"))["total"] or 0
-    )
+    """What Open checks, the floor plan and the name of a check with no title say it comes to: the till's «Total».
+    A check that cannot be valued as it stands (a line with no tax rule, a fixed discount above what is left) still
+    takes the write, with its lines' own sum: the till says why when it is opened."""
+    try:
+        order.provisional_total = check_total(order)
+    except Conflict:
+        order.provisional_total = (
+            order.lines.live().unpaid().aggregate(total=Sum("line_total"))["total"] or 0
+        )
 
 
 def _touch(ctx: OperationContext, order: Order, *, event: bool = True) -> None:

@@ -191,7 +191,7 @@ what the owner writes, as written.
 | WEBSITE-F13 | Read the dishes in the visitor's language | not done — the catalog shows the products as they were written (hub#2312) |
 
 ### WEBSITE-F01 Fill in and save the draft
-<!-- from WORKBOOK.md sha256:01df7a73b800 -->
+<!-- from WORKBOOK.md sha256:bed9a065b0e8 -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator, assistant, API
 Screen: Website
@@ -210,6 +210,8 @@ too long, a link that does not start with https, «Enter a phone number: digits,
 «Enter a valid email address.», «The opening and the closing time cannot be the same.», «Each day can only appear
 once.», «Paste the link of your business on Google Maps, or its Place ID.» or «This image was not uploaded to this
 business's website: upload it again.».
+With a refused change not corrected, leaving the screen first asks «Discard changes?»: «Keep editing» stays to
+correct it and «Discard changes» leaves without it.
 Involved: WEBSITE-F02, WEBSITE-F03, WEBSITE-F04, WEBSITE-F11, WEBSITE-F12
 
 ### WEBSITE-F02 Choose the design, the palette and the background

@@ -1,7 +1,7 @@
-"""The orders waiting for the staff (``online_order.order.list``) and how many they are (``online_order.order.count_pending``,
-the bell's counter): oldest first, each with its table as the floor plan names it, its lines and its total. Decided
-orders leave the list; a deleted table's order stays, so it can be rejected. Whoever may not see the orders reads
-nothing.
+"""The orders waiting for the staff (``online_order.order.list``) and how many of them are orders ahead
+(``online_order.order.count_pending``, the bell's counter; a table's order is decided from its table in the POS): oldest
+first, each with its table as the floor plan names it, its lines and its total. Decided orders leave the list; a deleted
+table's order stays, so it can be rejected. Whoever may not see the orders reads nothing.
 """
 
 import uuid
@@ -18,7 +18,7 @@ from apps.modifier.tests.conftest import option as modifier_option
 from apps.online_order import events
 from apps.online_order.models import TableCode
 
-from .conftest import HUB_DB, ctx_for, dish, employee, make_table, make_zone, regenerate, run, send
+from .conftest import HUB_DB, ctx_for, deliver, dish, employee, make_table, make_zone, regenerate, run, send, visitor, week
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("spa_manifest", "hub_a", "hub_b")]
 
@@ -62,17 +62,15 @@ def test_the_waiting_orders_oldest_first_with_their_table_lines_and_total(table_
         ("Menu of the day", 1, ["2× Lentils"], ""),
     ]
     assert (page.rows[1].table, page.rows[1].number, page.rows[1].zone_name) == ("10 (no zone)", "10", None)
-    assert count() == 2
 
 
-def test_decided_orders_leave_the_list_and_the_count(table_code, dishes):
+def test_decided_orders_leave_the_list(table_code, dishes):
     accepted = send(table_code, dish(dishes["cola"]))
     rejected = send(table_code, dish(dishes["cola"]))
     waiting = send(table_code, dish(dishes["cola"]))
     run("online_order.order.accept", {"id": str(accepted.id)}, employee())
     run("online_order.order.reject", {"id": str(rejected.id)}, employee())
     assert [row.id for row in listed().rows] == [waiting.id]
-    assert count() == 1
 
 
 def test_a_deleted_table_s_order_stays_to_be_rejected(table_code, dishes):
@@ -80,7 +78,19 @@ def test_a_deleted_table_s_order_stays_to_be_rejected(table_code, dishes):
     run("table.table.delete", {"id": str(TableCode.objects.get().table_id)}, ctx_for())
     [row] = listed().rows
     assert (row.table, row.number, row.zone_name) == (None, None, None)
-    assert count() == 1
+
+
+@pytest.mark.usefixtures("noon", "pickup_on", "delivery_on", "centre")
+def test_the_count_leaves_out_the_tables_orders_which_the_list_still_shows(table_code, dishes):
+    week()
+    send(table_code, dish(dishes["cola"]))
+    send(regenerate(make_table("10")), dish(dishes["cola"]))
+    pickup = {"name": "Ana García", "phone": "600111222", "time": "13:30"}
+    ahead = run("online_order.public.send", {"lines": [dish(dishes["cola"])], "pickup": pickup}, visitor())
+    deliver(dish(dishes["croquettes"], 2))
+    assert (listed().total, count()) == (4, 2)
+    run("online_order.order.reject", {"id": str(ahead.id)}, employee())
+    assert (listed().total, count()) == (3, 1)
 
 
 def test_a_page_at_a_time(dishes):
@@ -127,6 +137,8 @@ def test_the_bell_counts_the_waiting_orders_for_whoever_may_see_them():
     )
     assert list(counter.refresh_on) == [events.ORDER_SENT, events.ORDER_ACCEPTED, events.ORDER_REJECTED]
     assert counter.title % {"count": 2} == "2 orders to accept"
+    assert counter.body % {"count": 1} == "An order for pickup or delivery is waiting: accept it or reject it."
+    assert counter.body % {"count": 2} == "Orders for pickup or delivery are waiting: accept them or reject them."
 
 
 def test_one_order_by_its_id_named_as_its_table_whatever_its_state(table_code, dishes):

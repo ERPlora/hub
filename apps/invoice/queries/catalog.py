@@ -6,20 +6,19 @@ included (Sales' setting; without Sales, as at any till) has it taken out with T
 category, so the item ends where a typed line would start: without tax, in whole cents.
 """
 
-from dataclasses import replace
 from decimal import Decimal
 from functools import cache
 from heapq import merge
 from itertools import islice
 
 from live.context import OperationContext
-from live.operations import get, operation
+from live.operations import operation
 
 from apps.invoice.schemas.catalog import CatalogItemListIn, CatalogItemsOut
 from apps.tax.queries.calculation import split_amount
 from apps.tax.queries.resolution import resolve_tax
 from base.business import quantity_text
-from base.operations import answer_if_on
+from base.operations import answer_if_on, prices_carry_tax
 
 SALE_SETTINGS = "sale.settings.get"
 #: What a document can take from each catalog: on sale (sold out too: a document does not hang on today's stock) and
@@ -55,7 +54,7 @@ ONE_UNIT = (Decimal(1), "ud")
     },
 )
 def list_catalog_items(ctx: OperationContext, params: CatalogItemListIn) -> dict:
-    priced = _pricer(tax_included=_prices_carry_tax(ctx))
+    priced = _pricer(tax_included=prices_carry_tax(ctx))
     sources, found = [], []
     for source, name, asked in CATALOGS:
         page = answer_if_on(ctx, name, {**asked, "search": params.search, "limit": params.limit})
@@ -66,13 +65,6 @@ def list_catalog_items(ctx: OperationContext, params: CatalogItemListIn) -> dict
     # Each catalog keeps the order of its own list, so cutting never drops an item for one that list puts after it.
     rows = merge(*found, key=lambda item: item["description"].casefold())
     return {"sources": sources, "rows": list(islice(rows, params.limit))}
-
-
-def _prices_carry_tax(ctx: OperationContext) -> bool:
-    """Sales' «Prices include VAT», read as the platform: the writer needs not manage the till to be priced as it."""
-    as_platform = replace(ctx, permissions=ctx.permissions | {get(SALE_SETTINGS).permission})
-    settings = answer_if_on(as_platform, SALE_SETTINGS, {})
-    return settings is None or settings.default_tax_included
 
 
 def _pricer(*, tax_included: bool):

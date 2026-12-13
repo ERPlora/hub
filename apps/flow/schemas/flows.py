@@ -14,6 +14,7 @@ from apps.flow.models import EVENT_MAX_LENGTH, GALLERY_CARD_MAX_LENGTH
 from apps.flow.schemas.fields import (
     A_DRAFT,
     AN_AUTOMATION,
+    AN_AUTOMATION_SAID,
     D_FLOW,
     D_FLOW_ID,
     D_STEPS,
@@ -38,7 +39,7 @@ class FlowRefIn(In):
     id: UUID | None = Field(
         None, title=gettext_noop("Automation"), description=D_FLOW_ID, json_schema_extra=AN_AUTOMATION
     )
-    flow: Reference | None = Field(None, validate_default=True, description=D_FLOW)
+    flow: Reference | None = Field(None, validate_default=True, description=D_FLOW, json_schema_extra=AN_AUTOMATION_SAID)
 
     @field_validator("flow")
     @classmethod

@@ -40,6 +40,7 @@ from .writes import _save
         },
         "description": "Marks a WhatsApp conversation as read: its unread counter goes back to zero.",
         "risk": "normal",
+        "check": "whatsapp_inbox.conversation.find",
     },
 )
 def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
@@ -76,6 +77,7 @@ def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
         "Luis», «take it»: assignee me), or to nobody. Only managers assign somebody else or take it from "
         "somebody; «only if unassigned» never takes it from anybody.",
         "risk": "normal",
+        "check": ("whatsapp_inbox.conversation.find", "whatsapp_inbox.conversation.assignee"),
     },
 )
 def assign(ctx: OperationContext, data: AssignIn) -> dict:
@@ -124,6 +126,7 @@ def assign(ctx: OperationContext, data: AssignIn) -> dict:
         "description": "Marks a WhatsApp conversation open, pending (waiting for the customer) or closed (done); "
         "a new message from the customer opens it again.",
         "risk": "high",
+        "check": "whatsapp_inbox.conversation.find",
     },
 )
 def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
@@ -165,6 +168,7 @@ def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
         "the customer, so she waits for a person even after its apology; somebody of the business answering, or "
         "changing its status, takes it away. A pending or closed conversation is left as it is.",
         "risk": "normal",
+        "check": "whatsapp_inbox.conversation.find",
     },
 )
 def flag(ctx: OperationContext, data: ConversationRefIn) -> dict:
@@ -202,6 +206,7 @@ def flag(ctx: OperationContext, data: ConversationRefIn) -> dict:
         "description": "Joins a WhatsApp conversation to a customer card (by id or by the card's name, phone "
         "or email), creates the card from the WhatsApp name and number, or takes the card off.",
         "risk": "normal",
+        "check": ("whatsapp_inbox.conversation.customer", "whatsapp_inbox.conversation.find"),
     },
 )
 def link_customer(ctx: OperationContext, data: LinkCustomerIn) -> dict:

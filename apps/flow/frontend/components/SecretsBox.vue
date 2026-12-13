@@ -5,7 +5,7 @@
 // says so and offers nothing to save.
 import { type FormModalError, InlineFeedback, useConfirm, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { HubIcon, toastSuccess } from '@erplora/ui/shell';
+import { HubIcon, toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSpinner } from '@ionic/vue';
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
@@ -23,6 +23,7 @@ const remove = useCommand('flow.secret.delete');
 
 const name = ref('');
 const value = ref('');
+useUnsavedScreen(() => name.value.trim() !== '' || value.value !== '');
 const problem = ref('');
 /** What the name or the value was refused for, here or by the server: it goes as soon as it is typed again. */
 const refusedSecret = shallowRef<FormModalError | null>(null);

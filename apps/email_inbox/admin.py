@@ -1,5 +1,5 @@
-"""Django admin of the email inbox's accounts, for the platform's staff: read only, and never the password nor its
-sealed form. An account is connected, corrected and disconnected from the business's Settings, where its events are
+"""Django admin of the email inbox's accounts, for the platform's staff: read only, and never the password, a Microsoft
+account's grant nor their sealed forms. An account is connected, corrected and disconnected from the business's Settings, where its events are
 recorded."""
 
 from django.contrib import admin
@@ -34,11 +34,13 @@ class FolderInline(_ReadOnly, admin.TabularInline):
 
 @admin.register(Account)
 class AccountAdmin(_ReadOnly, admin.ModelAdmin):
-    list_display = ("address", "status", "is_chat", "connected_at", "synced_at")
-    list_filter = ("status", "is_chat")
+    list_display = ("address", "transport", "status", "is_chat", "connected_at", "synced_at")
+    list_filter = ("transport", "status", "is_chat")
     search_fields = ("address",)
     fields = (
         "address",
+        "transport",
+        "signed_in_as",
         "status",
         "status_message",
         "is_gmail",

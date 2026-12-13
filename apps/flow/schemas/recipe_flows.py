@@ -19,13 +19,21 @@ class RecipeListIn(In):
     offset: ReadOn = 0
 
 
+D_RECIPE = (
+    "The ready-made automation an app brings, as `<app>/<id>` («appointment/customer_cancelled»): `flow.recipe.list` "
+    "gives them."
+)
+
+
 class RecipeRefIn(In):
     # The assistant's card names it as its card on the screen does, never by its ``<app>/<id>``.
-    recipe: RecipeRef = Field(
-        description="The ready-made automation an app brings, as `<app>/<id>` («appointment/customer_cancelled»): "
-        "`flow.recipe.list` gives them.",
-        json_schema_extra=names("flow.recipe.get", by="recipe"),
-    )
+    recipe: RecipeRef = Field(description=D_RECIPE, json_schema_extra=names("flow.recipe.get", by="recipe"))
+
+
+class BuiltRecipeIn(In):
+    # What acts on the automation built here from it: the assistant's card names that automation as the list does, as
+    # the owner may have renamed it.
+    recipe: RecipeRef = Field(description=D_RECIPE, json_schema_extra=names("flow.recipe.automation", by="recipe"))
 
 
 class RecipeCardOut(Schema):

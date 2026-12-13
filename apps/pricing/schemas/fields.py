@@ -47,6 +47,28 @@ A_SERVICE = names("pricing.catalog.get", by="service_id")
 A_CATEGORY = names("pricing.catalog.get", by="category_id")
 A_GROUP = names("pricing.catalog.get", by="customer_group_id")
 
+# Said by words, each record is read as the write will find it, so the card names the one found («Hotels» when «hot» was
+# said), never only the words; beside the id the write takes its record by, the card neither reads nor shows them.
+A_LIST_SAID = {"name_of": "id", **names("pricing.price_list.get", by="price_list", as_said=True, unless=("id",))}
+A_RULE_SAID = {"name_of": "id", **names("pricing.rule.get", by="rule", as_said=True, unless=("id",))}
+A_PRICE_LIST_SAID = names("pricing.price_list.find", by="price_list", as_said=True, unless=("price_list_id",))
+A_PRODUCT_SAID = names("pricing.catalog.product", by="product", as_said=True, unless=("product_id",))
+A_SERVICE_SAID = names("pricing.catalog.service", by="service", as_said=True, unless=("service_id",))
+A_CATEGORY_SAID = names("pricing.catalog.category", by="category", as_said=True, unless=("category_id",))
+A_GROUP_SAID = names("pricing.catalog.group", by="customer_group", as_said=True, unless=("customer_group_id",))
+# A price removed by its list and its article is the one price they name together: each is read with the others.
+_OF_A_PRICE = ("price_list_id", "price_list", "product_id", "product", "service_id", "service", "min_quantity")
+
+
+def _of_a_price(said: str, name: str) -> dict:
+    within = tuple(datum for datum in _OF_A_PRICE if datum not in (said, f"{said}_id"))
+    return names("pricing.price_item.find", by=said, within=within, name=(name,), as_said=True, unless=("id", f"{said}_id"))
+
+
+A_LIST_OF_A_PRICE = _of_a_price("price_list", "price_list_name")
+A_PRODUCT_OF_A_PRICE = _of_a_price("product", "name")
+A_SERVICE_OF_A_PRICE = _of_a_price("service", "name")
+
 RuleType = Literal[*DiscountRule.Type.values]
 Kind = Literal["product", "service"]
 Status = Literal["active", "inactive", "all"]
