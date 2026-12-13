@@ -6,8 +6,8 @@ import { expect, test } from '@playwright/test';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { A } from './stack';
-import { endPhoneRun, newTableCode, runTable, sendFromTable, startPhoneRun } from './online-order-helpers';
-import { capturedAtEachSize, capturedFitting, THREE_SIZES } from './screen';
+import { endPhoneRun, newTableCode, runTable, sendFromTable, startPhoneRun, yourCheckAtEachSize } from './online-order-helpers';
+import { capturedAtEachSize, THREE_SIZES } from './screen';
 
 test('ONLINE_ORDER-F06: the customer sees the same check as the POS, whoever rang it up, and it updates on its own', async ({
   browser,
@@ -47,12 +47,7 @@ test('ONLINE_ORDER-F06: the customer sees the same check as the POS, whoever ran
     await expect(phone.locator('[data-testid=oo-check-total]')).toContainText('30,00 €');
     await expect(phone.locator('[data-testid=oo-check-sheet-submit]')).toHaveCount(0);
     await expect(phone.locator('[data-testid=oo-check-sheet-done]').last()).toHaveText('Cerrar');
-    for (const size of THREE_SIZES) {
-      const label = `${size.width}x${size.height}`;
-      await phone.setViewportSize(size);
-      await expect(phone.locator('[data-testid=oo-check-total]')).toBeVisible();
-      await capturedFitting(phone, `ONLINE_ORDER-F06-your-check-${label}`, label);
-    }
+    await yourCheckAtEachSize(phone, 'ONLINE_ORDER-F06-your-check');
   } finally {
     await customer.close();
     await endPhoneRun(phoneRun);
