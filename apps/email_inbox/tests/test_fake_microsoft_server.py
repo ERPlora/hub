@@ -38,6 +38,14 @@ def signed_in(server: FakeMicrosoftServer, kind: str = "personal") -> tuple[dict
     return flow, httpx.get(flow["auth_uri"], follow_redirects=False)
 
 
+def granted(server: FakeMicrosoftServer) -> microsoft.Grant:
+    """``USER`` signed in on its page with a personal account: the grant the Hub keeps."""
+    told(server, "/_fake/sign-in", {"user": USER, "personal": True})
+    flow, page = signed_in(server)
+    answer = {key: values[0] for key, values in parse_qs(urlsplit(page.headers["location"]).query).items()}
+    return microsoft.redeem(flow, answer)
+
+
 def email(subject: str) -> bytes:
     message = EmailMessage()
     message["From"], message["To"], message["Subject"] = "carmen@correo.example", USER, subject
@@ -76,10 +84,7 @@ def test_an_organization_that_asks_for_an_administrator_comes_back_refused(serve
 
 
 def test_a_permission_withdrawn_is_refused_when_it_is_renewed(served):
-    told(served, "/_fake/sign-in", {"user": USER, "personal": True})
-    flow, page = signed_in(served)
-    answer = {key: values[0] for key, values in parse_qs(urlsplit(page.headers["location"]).query).items()}
-    grant = microsoft.redeem(flow, answer)
+    grant = granted(served)
 
     told(served, "/_fake/revoke", {})
 
@@ -88,10 +93,7 @@ def test_a_permission_withdrawn_is_refused_when_it_is_renewed(served):
 
 
 def test_graph_gives_the_answer_a_spec_asks_for_as_many_times_as_asked(served):
-    told(served, "/_fake/sign-in", {"user": USER, "personal": True})
-    flow, page = signed_in(served)
-    answer = {key: values[0] for key, values in parse_qs(urlsplit(page.headers["location"]).query).items()}
-    grant = microsoft.redeem(flow, answer)
+    grant = granted(served)
 
     assert told(served, "/_fake/answer-graph", {"path": "mailFolders/inbox", "status": 401, "times": 2}).status_code == 204
 
