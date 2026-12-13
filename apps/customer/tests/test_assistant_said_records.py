@@ -6,6 +6,7 @@ import pytest
 from django.utils import timezone
 
 from apps.customer.models import Customer, CustomerGroup, CustomerTag, CustomField
+from base.permissions import permissions_of_role
 from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
 from base.tests.test_services_assistant import call
 
@@ -190,3 +191,14 @@ def test_putting_nobody_on_an_order_draws_its_card(records):
     """No customer said takes the customer off the order: nothing to find."""
     plan = turn_as(ctx_for(language="es"), call("customer.order.link", {"order_id": records["order"]}))
     assert plan["confirm"]["operation"] == "customer.order.link", plan["executed"]
+
+
+def test_whoever_may_do_a_write_but_not_see_the_customers_still_gets_its_card(records):
+    """The check asks for no more than its write: a role with every permission of the business but seeing the customers
+    gets the card of each write it may do, naming what was found."""
+    held = set(permissions_of_role("hub_admin")) - {"customer.view"}
+    for write, arguments, expected in found_cases(records["luis"], records["pedro"], records["order"]):
+        plan = turn_as(ctx_for(permissions=held, language="es"), call(write, arguments))
+        assert plan["confirm"] is not None, (write, plan["executed"])
+        said = confirmed(plan)
+        assert {name: said.get(name) for name in expected} == expected, write
