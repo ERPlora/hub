@@ -1,6 +1,6 @@
 """The fake Microsoft of ``fake_microsoft`` over HTTPS on this machine, for the browser tests (``fake_mail
 --microsoft-port``). A spec tells it, under ``/_fake/``, who signs in on its page, an email to deliver, to withdraw
-every permission, and asks what was sent."""
+every permission and the next answers of Graph to a path, and asks what was sent."""
 
 import json
 import ssl
@@ -106,6 +106,9 @@ class FakeMicrosoftServer(QuietServer):
             self.fake.mailbox(told["mailbox"]).add("inbox", told["eml"].encode())
         elif path == "/_fake/revoke":
             self.fake.revoke()
+        elif path == "/_fake/answer-graph":
+            for _time in range(told.get("times", 1)):
+                self.fake.answer_graph(told["path"], httpx.Response(told["status"]))
         elif path == "/_fake/sent":
             sent = [{"mailbox": mailbox, "raw": raw.decode()} for mailbox, raw in self.fake.sent]
             return httpx.Response(200, json=sent)

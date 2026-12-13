@@ -5,8 +5,9 @@
 // Reservations «Confirm», «Seat» and «Complete», Kitchen → Tickets «Fire», Kitchen → Display «Served», a quote's
 // «Mark as sent» and, a place of the same kind nobody had listed, Tasks «Complete».
 // flow: RESERVATION-F07 RESERVATION-F11 RESERVATION-F12 KITCHEN-F21 KITCHEN-F13 INVOICE-F37 TASK-F06
-import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
+import { tapTwice } from './click-landing';
 import { api } from './hub-api';
 import { shown } from './page-on-view';
 import { psql } from './psql';
@@ -15,7 +16,7 @@ import { cleanInventory, createProduct, type Product } from './inventory-helpers
 import { deleteQuotes } from './invoice-helpers';
 import { bookingOn, cleanUpTagged, guestRowInTheBook, madridDay, reservationStatus } from './reservation-helpers';
 import { cleanSales, stamp } from './sale-helpers';
-import { ownerPage, post, settled } from './service-helpers';
+import { ownerPage, post } from './service-helpers';
 import { cleanUp as cleanTasks, TAG as TASK } from './task-helpers';
 import { toasts } from './toast-helpers';
 
@@ -56,29 +57,6 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(cleanUp);
-
-/** Taps `button` where it is, waits for the server's answer to `route` and taps the same spot again; then waits for every
- *  answer to that route and for the page to settle. Gives the statuses the server answered, in order. */
-async function tapTwice(page: Page, button: Locator, route: string): Promise<number[]> {
-  const ours = (url: string) => new URL(url).pathname === `/api${route}`;
-  const answers: Array<Promise<number>> = [];
-  const watch = (sent: { method(): string; url(): string; response(): Promise<{ status(): number } | null> }) => {
-    if (sent.method() === 'POST' && ours(sent.url())) answers.push(sent.response().then((r) => r?.status() ?? 0));
-  };
-  page.on('request', watch);
-  try {
-    const box = (await button.boundingBox())!;
-    const answered = page.waitForResponse((r) => r.request().method() === 'POST' && ours(r.url()));
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await answered;
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    const statuses = await Promise.all(answers);
-    await settled(page);
-    return statuses;
-  } finally {
-    page.off('request', watch);
-  }
-}
 
 /** Nothing on the page says the action failed: neither the server's refusal nor an error notice. */
 async function noFailureShown(page: Page, refusal: RegExp): Promise<void> {

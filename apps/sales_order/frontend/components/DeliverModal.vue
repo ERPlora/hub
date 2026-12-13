@@ -17,6 +17,7 @@ import { computed, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import type { DraftItem, OrderDraft } from '../composables/useOrderDraft';
 import { lineAmount } from '../lib/totals';
 import type { Payment, Terms } from '../operations';
@@ -45,6 +46,7 @@ const missing = ref(false);
 const typed = ref<Record<string, string>>({});
 const payment = ref<Payment>('credit');
 const days = ref<Terms>(30);
+const mayClose = useUnsavedFormOnOpen('sales-order-deliver-modal', () => [typed.value, payment.value, days.value], open);
 
 const weighed = computed(() => props.draft.items.value.filter((item) => item.weighed));
 const rest = computed(() => props.draft.items.value.filter((item) => !item.weighed));
@@ -90,6 +92,7 @@ const estimated = (item: DraftItem) => item.kilos === null;
   <FormModal
     v-model:open="open"
     testid="sales-order-deliver-modal"
+    :can-dismiss="mayClose"
     :title="step === 'weigh' ? $t('sales_order.deliver.weighTitle') : $t('sales_order.deliver.title')"
     :submit-label="step === 'weigh' ? $t('sales_order.deliver.continue') : $t('sales_order.deliver.issue')"
     :cancel-label="$t('sales_order.deliver.cancel')"

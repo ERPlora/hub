@@ -26,5 +26,4 @@ from . import (
     writes as writes,
     settling as settling,
     paper as paper,
-    catalog as catalog,
 )

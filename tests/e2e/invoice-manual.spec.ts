@@ -80,7 +80,7 @@ test.afterAll(() => {
 
 const CANNOT_INVOICE = 'You cannot issue invoices yet';
 /** What a sheet asks before what was written on it is lost. */
-const SHEET_QUESTION = /Discard the changes\?/;
+const SHEET_QUESTION = /Discard changes\?/;
 const LIST_READY = '[data-testid=invoice-list-row], [data-testid=invoice-list-empty]';
 
 /** The action center opened afresh at the page's size, with «You cannot issue invoices yet» on top. */
@@ -300,7 +300,7 @@ test('INVOICE-F38: leaving the sheet with something written asks first, by the b
     await page.waitForURL(/\/invoice\/invoices\/new$/);
     await shown(page).locator('[data-testid=sheet-contact]').fill('Ana Pérez');
     const asked = await askedQuestion(page, () => shown(page).locator('[data-testid=topbar-back]').click(), 'the bar’s Back', SHEET_QUESTION);
-    await expect(asked).toContainText('What you wrote in this invoice has not been issued.');
+    await expect(asked).toContainText('What you changed on this screen has not been saved.');
     await capture(page, `APP-INVOICE-F38-unsaved-${size.label}`);
     await asked.locator('.ep-form-modal__cancel').click();
     await expect(asked).toBeHidden();

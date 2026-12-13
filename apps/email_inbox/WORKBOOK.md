@@ -730,8 +730,9 @@ recibido): se contesta desde la bandeja (CHAT-F08), no desde el programa de corr
 Si falla: si la persona cancela o no da permiso en la página de Microsoft, la ventana vuelve a la dirección sin
 conectar nada: «No se ha dado permiso a ERPlora en Microsoft.». Si su organización pide la aprobación de un
 administrador, la explicación y el enlace de aprobación del paso 3, y nada se conecta hasta aprobarlo. Si quien entra
-no tiene acceso al buzón compartido, «Tu cuenta de Microsoft no tiene acceso a citas@…. Pide a quien administra tu
-Microsoft 365 acceso total a ese buzón y permiso para enviar como él.» y nada se conecta. Un buzón sin correo de
+no puede abrir el buzón escrito, porque no tiene acceso a ese buzón compartido o porque su cuenta es de otra
+organización, «Has entrado en Microsoft con ana@…, que no puede abrir citas@…. Entra con la cuenta de ese buzón o con
+una que tenga acceso total a él y permiso para enviar como él.» y nada se conecta. Un buzón sin correo de
 Microsoft 365 (sin licencia de Exchange Online, o en un servidor Exchange propio) no se puede conectar así: la ventana
 enseña lo que dice Microsoft. Si el inicio de sesión vuelve pasados 10 minutos, o no lo empezó este negocio, «El inicio
 de sesión ha caducado. Vuelve a intentarlo.» y nada se conecta. En una cuenta personal, entrar con una cuenta de

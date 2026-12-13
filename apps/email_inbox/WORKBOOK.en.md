@@ -715,7 +715,7 @@ If it fails: the notice is retried; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### EMAIL_INBOX-F23 Connect a Microsoft mailbox
-<!-- from WORKBOOK.md sha256:7cffb3db3abd -->
+<!-- from WORKBOOK.md sha256:7b9e90a0e1f3 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -755,9 +755,10 @@ there): it is answered from the inbox (CHAT-F08), not from the usual email progr
 If it fails: if the person cancels or does not give permission on Microsoft's page, the window goes back to the address
 without connecting anything: "ERPlora was not given permission at Microsoft.". If their organisation asks for an
 administrator's approval, the explanation and the approval link of step 3, and nothing is connected until it is
-approved. If whoever signs in has no access to the shared mailbox, "Your Microsoft account has no access to citas@….
-Ask whoever manages your Microsoft 365 for full access to that mailbox and permission to send as it." and nothing is
-connected. A mailbox without Microsoft 365 email (no Exchange Online licence, or on an Exchange server of its own)
+approved. If whoever signs in cannot open the mailbox written, because they have no access to that shared mailbox or
+because their account belongs to another organisation, "You signed in to Microsoft as ana@…, which cannot open
+citas@…. Sign in with that mailbox's account, or with one that has full access to it and permission to send as it."
+and nothing is connected. A mailbox without Microsoft 365 email (no Exchange Online licence, or on an Exchange server of its own)
 cannot be connected this way: the window shows what Microsoft says. If the sign-in comes back after 10 minutes, or this
 business did not start it, "The sign-in has expired. Try again." and nothing is connected. With a personal account,
 signing in with a Microsoft account other than the one typed: "You signed in with another Microsoft account. Sign in
