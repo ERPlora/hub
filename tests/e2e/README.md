@@ -984,6 +984,36 @@ specs que lo miden desde fuera (`settled.spec.ts` y `helpers-capture.spec.ts`) t
 Al retirar una copia, baja su número en el JSON (o quita su línea). Los `<app>-wait.test.ts` (Ventas, Cocina, Menús,
 Modificadores, Tareas) siguen: prohíben además, en los ficheros de su app, las esperas fijas y los recuentos propios.
 
+## Las capturas de Google Play (`play-store-screenshots.spec.ts`)
+
+Saca las capturas de la ficha de la app en Google Play, en español (negocio `a`) y en inglés (`b`), para los tres
+tipos de dispositivo que pide Play: teléfono en vertical (1080×1920) y tabletas de 7" (1920×1080) y de 10" (2560×1440)
+en horizontal, cada una como la app instalada en Android: su agente de usuario lleva `ERPloraApp/…`, y el Hub pinta lo
+de dentro de la app (sin comprar un plan). Tema claro, el de serie de un Android. Cada imagen se comprueba contra las
+reglas de Play (`play-store-devices.ts`: 9:16 o 16:9, lados mínimos y máximos, PNG sin alfa) y se deja en
+`$PLAY_SHOTS_DIR/<es|en>/<phone|tablet-7|tablet-10>/<NN>-<pantalla>.png`. Sin `PLAY_SHOTS_DIR`, la spec se salta.
+
+- **El negocio** es el restaurante de `play-store-business.ts`: la plantilla de restaurante del catálogo (carta, sala,
+  terraza y mesas) y, alrededor, lo de una noche de servicio (clientes, cuentas cobradas, mesas comiendo con su comanda
+  en cocina y facturas a empresas), sembrado por la API de cada app (`play-store-seed.ts`). Deja encendidas solo las
+  apps de un restaurante. Un negocio que ya tiene el primer cliente no se vuelve a sembrar.
+- **El TPV va en el teléfono (el catálogo, con la cuenta tras el botón del carrito) y en la tableta de 10"**, con una
+  cuenta en marcha. En la de 7" en horizontal la cuenta no tiene sitio ni para una línea y corta hasta su texto de
+  vacía.
+- **El Inicio va solo en el teléfono y en la tableta de 7"**, donde sus apps llenan la pantalla (en el teléfono, tras
+  «Ver todas las apps»). Debajo, a un negocio de España se le pide configurar VeriFactu hasta que envía al entorno de
+  producción de la AEAT, cosa que una pila nunca hace, y VeriFactu no se apaga una vez encendido; en la tableta de 10"
+  esa lista se ve bajo las apps. La spec comprueba que la lista queda fuera de la pantalla.
+- **Deja sus datos en la pila**: se corre sola, en una pila propia. Lo más simple es la de la pasada nocturna, que se
+  monta y se borra sola:
+
+```bash
+PLAY_SHOTS_DIR=/tmp/play-shots python3 scripts/nightly_e2e.py --spec tests/e2e/play-store-screenshots.spec.ts
+```
+
+Antes de subirlas a la consola, se abre cada imagen: ni textos cortados, ni nada cargando, ni avisos de «sin
+configurar», ni idiomas mezclados.
+
 ## Sin scroll horizontal
 
 Toda comprobación de «nada se sale por la derecha» pasa por `horizontalOverflow(page)` (`page-on-view.ts`): los píxeles que
