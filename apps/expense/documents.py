@@ -1,44 +1,26 @@
-"""An expense's document in the business's file store, without the ORM: what kind of file it is, where it is kept, the
-name Files shows it with and the part of an assistant's turn that sends it to be read.
-
-What the assistant cannot read is never sent: a damaged or locked PDF or an image the assistant does not take would
-still cost a message and come back empty or made up.
+"""An expense's document in the business's file store, without the ORM: what kind of file it is, where it is kept and
+the name Files shows it with. The part of an assistant's turn that sends it to be read is ``base.assistant.reading``'s.
 """
 
-import base64
 import io
 import re
 import uuid
 
-import pypdfium2 as pdfium
 from django.core.files.storage import storages
 from django.http import FileResponse
 from live.context import Scope
-from PIL import Image, UnidentifiedImageError
+from PIL import Image
 
-from base import images
+from base.assistant.reading import UNREADABLE_IMAGE
 from base.files import read as files_read
 from base.files.names import served
 from base.operations import hub_id
 from base.storage import hub_prefix
 
-#: The longest side of a photo sent to be read: a receipt's small print still reads.
-READ_SIDE = 2048
-#: The most of a PDF the assistant takes as an attachment (12 MiB in base64).
-MAX_READ_BYTES = 9 * 1024 * 1024
 #: The images the assistant takes as they are, by Pillow's name of their format, and the extension each is kept with.
 IMAGE_EXTENSIONS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp", "GIF": "gif"}
 _UNSAFE = re.compile(r"[/\\\x00-\x1f]+")
 _EXTENSION = re.compile(r"[a-z0-9]{1,8}")
-_UNREADABLE_IMAGE = (OSError, ValueError, UnidentifiedImageError, Image.DecompressionBombError)
-
-
-class NotRead(Exception):
-    """Why a document is not sent to be read (``Expense.Failure``)."""
-
-    def __init__(self, failure: str):
-        super().__init__(failure)
-        self.failure = failure
 
 
 def sniff(raw: bytes, name: str) -> tuple[str, str]:
@@ -49,7 +31,7 @@ def sniff(raw: bytes, name: str) -> tuple[str, str]:
     try:
         with Image.open(io.BytesIO(raw)) as image:
             found = image.format or ""
-    except _UNREADABLE_IMAGE:
+    except UNREADABLE_IMAGE:
         found = ""
     if found in IMAGE_EXTENSIONS:
         return Image.MIME[found], IMAGE_EXTENSIONS[found]
@@ -80,34 +62,3 @@ def shown_name(*, issue_date, supplier_name: str, number: str, file_name: str, e
     # A trailing dot («S.L.») would be doubled by the one before the extension.
     said = said.rstrip(". ")
     return f"{said}.{extension}" if said else file_name
-
-
-def attachment(raw: bytes, content_type: str, name: str) -> dict:
-    """The part of a turn that sends ``raw`` to be read: a PDF whole, a photo as a smaller WebP; else ``NotRead``."""
-    if content_type == "application/pdf":
-        return _pdf(raw, name)
-    if content_type.startswith("image/"):
-        return _photo(raw)
-    raise NotRead("unsupported")
-
-
-def _pdf(raw: bytes, name: str) -> dict:
-    if len(raw) > MAX_READ_BYTES:
-        raise NotRead("too_large")
-    try:
-        pdfium.PdfDocument(raw).close()
-    except pdfium.PdfiumError:
-        raise NotRead("unreadable") from None
-    data = base64.b64encode(raw).decode("ascii")
-    return {"type": "input_file", "filename": name, "mime_type": "application/pdf", "data": data}
-
-
-def _photo(raw: bytes) -> dict:
-    try:
-        with Image.open(io.BytesIO(raw)) as image:
-            if image.width * image.height > images.MAX_PIXELS:
-                raise NotRead("too_large")
-            webp = images.webp_within(image, READ_SIDE)
-    except _UNREADABLE_IMAGE:
-        raise NotRead("unreadable") from None
-    return {"type": "image_url", "image_url": {"url": f"data:image/webp;base64,{base64.b64encode(webp).decode('ascii')}"}}
