@@ -31,9 +31,10 @@ describe('GroupAppliesToFields: the catalog of the group', () => {
       ['c1', 'Burgers'],
       ['c2', 'Starters'],
     ]);
+    // Two products may share a name, never a SKU: each says it, as Inventory's list does; a category, its name.
     expect(s.options('products')).toEqual([
-      ['p1', 'Fries'],
-      ['p2', 'Nuggets'],
+      ['p1', 'Fries (FRI-01)'],
+      ['p2', 'Nuggets (NUG-01)'],
     ]);
     for (const name of ['categories', 'products'] as const) {
       const select = s.select(name);

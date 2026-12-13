@@ -203,6 +203,10 @@ class CatalogEntryOut(Schema):
     linked: bool = Field(description="Whether the group asked for applies to it.")
 
 
+class CatalogProductOut(CatalogEntryOut):
+    sku: str = Field(description="The product's SKU: two products may share a name, never a SKU.")
+
+
 class LinkCatalogOut(Schema):
     categories: list[CatalogEntryOut] = Field(description="Inventory's categories that are not deleted, by name.")
-    products: list[CatalogEntryOut] = Field(description="Inventory's products that are not deleted, by name.")
+    products: list[CatalogProductOut] = Field(description="Inventory's products that are not deleted, by name.")

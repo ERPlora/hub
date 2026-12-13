@@ -77,6 +77,9 @@ def test_the_catalog_lists_what_is_alive_in_inventory_by_name_marking_what_the_g
     assert [(row.name, row.linked) for row in catalog.categories] == [("Mains", False), ("Starters", True)]
     assert catalog.products[0].id == burger.id
     assert catalog.categories[0].id == mains.id
+    # Two products may share a name, never a SKU: each product says it; a category has none.
+    assert [row.sku for row in catalog.products] == ["BUR-01", "FRI-01"]
+    assert not hasattr(catalog.categories[0], "sku")
 
 
 def test_the_catalog_of_no_group_marks_nothing_and_of_a_missing_group_is_a_404():

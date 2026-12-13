@@ -4,11 +4,14 @@ app (no doubles)."""
 import uuid
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from live.errors import Conflict, NotFound, PermissionDenied
 
 from apps.modifier.models import ModifierLink
 from apps.modifier.schemas.links import DropIn
 from apps.modifier.services.links import drop_category_links
+from base.tenancy.context import current_alias
 
 from .conftest import FOOD, HUB_DB, ctx_for, events, group, link, make_category, make_product, refusal, run
 
@@ -243,3 +246,27 @@ def test_only_whoever_manages_replaces_and_a_missing_group_is_a_404():
         run("modifier.link.replace", {"group": "Sauces"}, role="hub_employee")
     with pytest.raises(NotFound):
         run("modifier.link.replace", {"group_id": str(uuid.uuid7())})
+
+
+def test_a_replacement_holds_what_it_names_in_the_order_of_their_ids_whatever_order_they_come_in():
+    """A sale's stock movement locks its products in the order of their ids: a replacement holding them in the order
+    the person marked them could wait for it in a circle (a deadlock)."""
+    group("Sauces")
+    first, second = make_product("Burger", "BUR-01"), make_product("Fries", "FRI-01")
+    mains, starters = make_category("Mains"), make_category("Starters")
+    with CaptureQueriesContext(connections[current_alias()]) as queries:
+        run(
+            "modifier.link.replace",
+            {
+                "group": "Sauces",
+                "product_ids": [str(second.id), str(first.id), str(second.id)],
+                "category_ids": [str(starters.id), str(mains.id)],
+            },
+        )
+    held = [query["sql"] for query in queries.captured_queries if "FOR KEY SHARE" in query["sql"]]
+    # The statements carry each id as Postgres reads it, its hex digits.
+    named = {first.id.hex: "first", second.id.hex: "second", mains.id.hex: "mains", starters.id.hex: "starters"}
+    in_order = [next(name for key, name in named.items() if key in sql) for sql in held]
+    expected = [named[key.hex] for key in sorted([first.id, second.id])]
+    expected += [named[key.hex] for key in sorted([mains.id, starters.id])]
+    assert in_order == expected

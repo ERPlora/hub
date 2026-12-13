@@ -8,8 +8,8 @@ export const CATALOG: LinkCatalogOut = {
     { id: 'c2', name: 'Starters', linked: false },
   ],
   products: [
-    { id: 'p1', name: 'Fries', linked: false },
-    { id: 'p2', name: 'Nuggets', linked: true },
+    { id: 'p1', name: 'Fries', sku: 'FRI-01', linked: false },
+    { id: 'p2', name: 'Nuggets', sku: 'NUG-01', linked: true },
   ],
 };
 

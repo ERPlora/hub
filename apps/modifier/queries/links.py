@@ -119,10 +119,10 @@ def link_catalog(ctx: OperationContext, data: LinkCatalogIn) -> dict:
     group = None if data.group_id is None else find_group(data.group_id, None)
     return {
         "categories": _entries(Category.objects.filter(is_deleted=False), group, "category"),
-        "products": _entries(Product.objects.filter(is_deleted=False), group, "product"),
+        "products": _entries(Product.objects.filter(is_deleted=False), group, "product", "sku"),
     }
 
 
-def _entries(rows, group: ModifierGroup | None, target: str) -> list[dict]:
+def _entries(rows, group: ModifierGroup | None, target: str, *more: str) -> list[dict]:
     linked = Value(False) if group is None else Exists(ModifierLink.objects.filter(group=group, **{target: OuterRef("pk")}))
-    return list(rows.annotate(linked=linked).order_by(Lower("name"), "id").values("id", "name", "linked"))
+    return list(rows.annotate(linked=linked).order_by(Lower("name"), "id").values("id", "name", *more, "linked"))

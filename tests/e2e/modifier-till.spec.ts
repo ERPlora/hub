@@ -179,7 +179,7 @@ test('MODIFIER-F06: the till asks the groups of the burger and of its category, 
   await shown(page).locator(`[data-testid=pos-product-${burger.id}]`).click();
   const sheet = optionsSheet(page);
   await expect(sheet).toBeVisible();
-  await expect(sheet.locator('[data-testid=pos-options-title]')).toHaveText(burger.name);
+  await expect(sheet.locator('[data-testid=pos-options-title]')).toHaveText(`${burger.name} (${burger.sku})`);
   // Its category's group first (by its order), each once, with its rule.
   await expect(sheet.locator('[data-testid^=pos-options-group-]')).toHaveCount(3);
   await expect(sheet.locator(`[data-testid=pos-options-rule-${groups.doneness}]`)).toHaveText('Choose 1');
@@ -314,7 +314,7 @@ test('MODIFIER-F09: a product deleted in Inventory lets go of its groups once th
   await rowAction(page, 'modifier-groups', groups.extras, 'edit');
   const form = page.locator('ion-modal[data-testid=modifier-group-form]');
   const products = form.locator('[data-testid=modifier-group-form-products]');
-  await expect(products.locator('.select-text')).toHaveText(burger.name);
+  await expect(products.locator('.select-text')).toHaveText(`${burger.name} (${burger.sku})`);
   await expect(products.locator('ion-select-option').filter({ hasText: fries.name })).toHaveCount(0);
-  await shots(page, 'MODIFIER-F09', () => expect(products.locator('.select-text')).toHaveText(burger.name));
+  await shots(page, 'MODIFIER-F09', () => expect(products.locator('.select-text')).toHaveText(`${burger.name} (${burger.sku})`));
 });

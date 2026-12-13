@@ -5,7 +5,7 @@ import type { InputOf, OutputOf } from '@erplora/ui/sdk';
 import { describe, expectTypeOf, it } from 'vitest';
 
 import type { GroupOut } from './operations';
-import type { CatalogEntryOut, LinkCatalogIn, LinkCatalogOut, LinkReplaceIn } from './operations-links';
+import type { CatalogEntryOut, CatalogProductOut, LinkCatalogIn, LinkCatalogOut, LinkReplaceIn } from './operations-links';
 
 describe('what a group applies to, from its form', () => {
   it('reads every category and product, marked for the group or for none', () => {
@@ -14,6 +14,9 @@ describe('what a group applies to, from its form', () => {
     expectTypeOf<OutputOf<'modifier.link.catalog'>>().toEqualTypeOf<LinkCatalogOut>();
     expectTypeOf<LinkCatalogOut['categories']>().toEqualTypeOf<CatalogEntryOut[]>();
     expectTypeOf<CatalogEntryOut>().toEqualTypeOf<{ id: string; name: string; linked: boolean }>();
+    // Two products may share a name, never a SKU.
+    expectTypeOf<LinkCatalogOut['products']>().toEqualTypeOf<CatalogProductOut[]>();
+    expectTypeOf<CatalogProductOut>().toEqualTypeOf<{ id: string; name: string; sku: string; linked: boolean }>();
   });
 
   it('replaces both lists at once and answers the group', () => {

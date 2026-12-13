@@ -114,8 +114,9 @@ hoja: se elige en su formulario.
 #### Formularios
 - **Grupo** («Nuevo grupo» / «Editando grupo — {nombre}»): Nombre, «Nombre en la comanda», «Mínimo (1 o
   más = obligatorio)», «Máximo (0 = sin techo)», «Se puede repetir una opción», Orden y, debajo, «Se aplica a»:
-  «Categorías» y «Productos», dos listas donde se marcan varias, con las categorías y los productos de Inventario;
-  al abrirlo salen marcados los que ya lo llevan. Mientras se leen, las dos listas esperan; si no se pueden leer, lo
+  «Categorías» y «Productos», dos listas donde se marcan varias, con las categorías y los productos de Inventario
+  (cada producto con su SKU, «Hamburguesa (HAM-01)», porque dos pueden llamarse igual); al abrirlo salen marcados los
+  que ya lo llevan. Mientras se leen, las dos listas esperan; si no se pueden leer, lo
   dice debajo y el resto del grupo se guarda igual, sin tocar a qué se aplica.
 - **Opción** («Nueva opción» / «Editando opción — {nombre}»): Nombre, «Nombre en la comanda»,
   «Suplemento (<moneda>)» (la del negocio: «Suplemento (PLN)» en Polonia; negativo descuenta; vacío o 0,
@@ -524,7 +525,7 @@ nombre, que la acción no usa: dice el del identificador (hub#1291).
 | Los enganches, de un grupo, de un producto o de una categoría, con páginas | ver | F05 | `modifier.link.list` |
 | Un enganche por su id, o por su grupo y su producto o categoría, con su `label`: «Salsas · Hamburguesa» | ver | F05 | `modifier.link.get` |
 | Una categoría de Inventario por su id o su nombre, como la nombra la lista de enganches | ver | F05 | `modifier.category.get` |
-| Las categorías y los productos de Inventario que no están borrados, cada uno marcado si un grupo ya se aplica a él (`linked`); sin grupo, ninguno marcado: lo que lee el formulario del grupo en «Se aplica a»; no es herramienta del asistente | ver | F05 | `modifier.link.catalog` |
+| Las categorías y los productos de Inventario que no están borrados, cada producto con su SKU y cada uno marcado si un grupo ya se aplica a él (`linked`); sin grupo, ninguno marcado: lo que lee el formulario del grupo en «Se aplica a»; no es herramienta del asistente | ver | F05 | `modifier.link.catalog` |
 | El grupo dicho al añadirle una opción o al aplicarlo: lo que lee la tarjeta del asistente para nombrarlo y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | ver | F04, F05 | `modifier.group.find` |
 | El producto dicho al aplicar un grupo, igual | ver | F05 | `modifier.link.product` |
 | La categoría dicha al aplicar un grupo, igual | ver | F05 | `modifier.link.category` |
@@ -648,7 +649,9 @@ Los papeles llegan del SaaS con prefijo (`hub_owner`, `hub_admin`, `hub_manager`
 - **`modifier.link.replace`** deja los enganches vivos del grupo como dicen sus dos listas en una sola transacción, con
   la fila del grupo bloqueada: suelta lo que sobra y engancha lo que falta con los mismos ayudantes que
   `modifier.link.detach` y `modifier.link.attach` (un aviso por enganche), retiene cada producto o categoría nuevo con
-  `held()` y, si uno no existe o está borrado, no cambia nada (404). Un enganche a algo ya borrado no lo toca: lo suelta
+  `held()` en el orden de sus ids, como un movimiento de stock bloquea sus productos, para no esperarse en círculo, y,
+  si uno no existe o está borrado, no cambia nada (404); `tests/test_concurrency_link_replace.py` lo prueba con
+  sesiones de verdad. Un enganche a algo ya borrado no lo toca: lo suelta
   F09. `modifier.link.catalog` (`INTERNAL`) lee en una sola consulta por lista las categorías y los productos no
   borrados, por nombre, sin páginas, con `linked` del grupo dicho.
 - **Borrar es borrar**: un grupo arrastra sus opciones y enganches por `CASCADE`; Ventas guarda su

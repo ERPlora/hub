@@ -471,16 +471,16 @@ test('MODIFIER-F05: the group form applies the group to a product and to a categ
   await expect(form.locator('[data-testid=modifier-group-form-applies]')).toHaveAttribute('aria-busy', 'false');
   await markInSelect(page, products, PRODUCT);
   await markInSelect(page, categories, CATEGORY);
-  await expect(markedIn(products)).toHaveText(PRODUCT);
+  await expect(markedIn(products)).toHaveText(`${PRODUCT} (${SKU})`);
   await expect(markedIn(categories)).toHaveText(CATEGORY);
-  await shoot(page, 'MODIFIER-F05', () => expect(markedIn(products)).toHaveText(PRODUCT));
+  await shoot(page, 'MODIFIER-F05', () => expect(markedIn(products)).toHaveText(`${PRODUCT} (${SKU})`));
   await form.locator('[data-testid=modifier-group-form-submit]').click();
   await expect(form).toBeHidden();
   expect(await linked()).toEqual([CATEGORY, PRODUCT].sort());
 
   // Opened again, both come marked; a change asks before «Cancel» loses it (BASE-F05).
   await rowAction(page, 'modifier-groups', group.id, 'edit');
-  await expect(markedIn(products)).toHaveText(PRODUCT);
+  await expect(markedIn(products)).toHaveText(`${PRODUCT} (${SKU})`);
   await expect(markedIn(categories)).toHaveText(CATEGORY);
   await markInSelect(page, products, PRODUCT);
   await expect(markedIn(products)).toHaveText('');
@@ -490,7 +490,7 @@ test('MODIFIER-F05: the group form applies the group to a product and to a categ
 
   // Unmarked, it stops applying to the product: the category stays.
   await rowAction(page, 'modifier-groups', group.id, 'edit');
-  await expect(markedIn(products)).toHaveText(PRODUCT);
+  await expect(markedIn(products)).toHaveText(`${PRODUCT} (${SKU})`);
   await markInSelect(page, products, PRODUCT);
   await form.locator('[data-testid=modifier-group-form-submit]').click();
   await expect(form).toBeHidden();

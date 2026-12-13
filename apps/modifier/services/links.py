@@ -127,9 +127,10 @@ def detach_link(ctx: OperationContext, data: LinkRefIn) -> dict:
 )
 def replace_links(ctx: OperationContext, data: LinkReplaceIn) -> dict:
     group = find_group(data.group_id, data.group, lock=True)
+    # Held in the order of their ids, as a sale's stock movement locks its products: never waiting in a circle.
     wanted = {
-        **{(product_id, None): _Target(product_id=product_id) for product_id in data.product_ids},
-        **{(None, category_id): _Target(category_id=category_id) for category_id in data.category_ids},
+        **{(product_id, None): _Target(product_id=product_id) for product_id in sorted(set(data.product_ids))},
+        **{(None, category_id): _Target(category_id=category_id) for category_id in sorted(set(data.category_ids))},
     }
     # A link to what Inventory deleted is left for its notice to let go (MODIFIER-F09).
     for link in ModifierLink.objects.select_for_update(of=("self",)).filter(LIVE_LINK, group=group).order_by("id"):

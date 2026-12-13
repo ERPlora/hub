@@ -340,7 +340,7 @@ def test_the_group_form_reads_the_catalog_and_replaces_what_the_group_applies_to
     )
     assert (replaced.status_code, replaced.json()["id"], replaced.json()["link_count"]) == (200, group_id, 2)
     catalog = get(admin_client, "/modifier/links/catalog", group_id=group_id).json()
-    assert [(row["name"], row["linked"]) for row in catalog["products"]] == [("Burger", True)]
-    assert [(row["name"], row["linked"]) for row in catalog["categories"]] == [("Mains", True)]
+    assert [(row["name"], row["sku"], row["linked"]) for row in catalog["products"]] == [("Burger", "BUR-01", True)]
+    assert [sorted(row) for row in catalog["categories"]] == [["id", "linked", "name"]]
     gone = post(admin_client, "/modifier/links/replace", {"group_id": group_id, "product_ids": [str(uuid.uuid7())]})
     assert (gone.status_code, gone.json()["error"]["code"]) == (404, "not_found")

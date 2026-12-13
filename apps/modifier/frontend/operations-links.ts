@@ -12,10 +12,15 @@ export interface CatalogEntryOut {
   linked: boolean;
 }
 
+/** Two products may share a name, never a SKU. */
+export interface CatalogProductOut extends CatalogEntryOut {
+  sku: string;
+}
+
 /** Inventory's categories and products that are not deleted, by name. */
 export interface LinkCatalogOut {
   categories: CatalogEntryOut[];
-  products: CatalogEntryOut[];
+  products: CatalogProductOut[];
 }
 
 /** Everything the group (by its id, or its name) applies to: what it applies to now and is left out stops carrying it. */

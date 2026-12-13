@@ -111,11 +111,12 @@ asks for (and they cannot repeat), a notice says so: the till could not complete
 in the sheet: it is chosen in its form.
 
 #### Forms
-<!-- from WORKBOOK.md sha256:c50a1625e351 -->
+<!-- from WORKBOOK.md sha256:80bbde78c0a9 -->
 - **Group** ("New group" / "Editing group — {name}"): Name, "Kitchen ticket name", "Minimum (1 or more
   = required)", "Maximum (0 = no ceiling)", "An option can be chosen more than once", Order and, under them, "Applies
-  to": "Categories" and "Products", two lists where several are marked, with Inventory's categories and products;
-  when it opens, the ones that already carry it are marked. While they are read, both lists wait; if they cannot be
+  to": "Categories" and "Products", two lists where several are marked, with Inventory's categories and products
+  (each product with its SKU, "Burger (HAM-01)", since two may share a name); when it opens, the ones that already
+  carry it are marked. While they are read, both lists wait; if they cannot be
   read, it says so underneath and the rest of the group is saved anyway, without touching what it applies to.
 - **Option** ("New option" / "Editing option — {name}"): Name, "Kitchen ticket name",
   "Supplement (<currency>)" (the business's: "Supplement (PLN)" in Poland; negative is a discount; empty
@@ -539,7 +540,7 @@ another category, the card does not show that name, which the action does not us
 (hub#1291).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:fa5ef422f510 -->
+<!-- from WORKBOOK.md sha256:4c3d2e409b7a -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -550,7 +551,7 @@ another category, the card does not show that name, which the action does not us
 | The links, of a group, of a product or of a category, with pages | view | F05 | `modifier.link.list` |
 | A link by its id, or by its group and its product or category, with its `label`: "Sauces · Burger" | view | F05 | `modifier.link.get` |
 | An Inventory category by its id or its name, as the list of links names it | view | F05 | `modifier.category.get` |
-| Inventory's categories and products that are not deleted, each one marked if a group already applies to it (`linked`); without a group, none marked: what the group's form reads in "Applies to"; not a tool of the assistant | view | F05 | `modifier.link.catalog` |
+| Inventory's categories and products that are not deleted, each product with its SKU and each one marked if a group already applies to it (`linked`); without a group, none marked: what the group's form reads in "Applies to"; not a tool of the assistant | view | F05 | `modifier.link.catalog` |
 | The group said when adding an option to it or applying it: what the assistant's card reads to name it and what it checks before showing it; it is not a tool of the assistant and has no route in the API | view | F04, F05 | `modifier.group.find` |
 | The product said when applying a group, the same | view | F05 | `modifier.link.product` |
 | The category said when applying a group, the same | view | F05 | `modifier.link.category` |

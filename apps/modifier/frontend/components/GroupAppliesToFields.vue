@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The group form's «Applies to» (MODIFIER-F05): «Categories» and «Products», Inventory's live ones read once, as the
-// form opens (`modifier.link.catalog`), several marked in each. Once read, what the group already carries comes marked
+// form opens (`modifier.link.catalog`), several marked in each; a product by its name and its SKU, since two may share
+// a name. Once read, what the group already carries comes marked
 // and is said once (`loaded`), so the form knows what changed; while it reads both lists wait, and a failed read says
 // so under them and leaves them closed.
 import { InlineFeedback } from '@erplora/ui/components';
@@ -101,7 +102,7 @@ function pick(list: keyof AppliesTo, value: unknown): void {
         :key="product.id"
         :value="product.id"
       >
-        {{ product.name }}
+        {{ `${product.name} (${product.sku})` }}
       </ion-select-option>
     </ion-select>
     <InlineFeedback
