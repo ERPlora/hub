@@ -757,7 +757,8 @@ dinero ni caja. Si la original ya tenía rectificativas por diferencias (devoluc
 rectifica exactamente lo que queda, con una línea por clave fiscal a su propio tipo. Si la original salió de un
 presupuesto (o es la F3 que sustituyó a un tique que salió de uno), lo que facturó de cada partida vuelve a quedar por
 facturar en él (INVOICE-F35).
-Si falla: dentro de la ventana, traducido. Una fecha que no es la de hoy (API o asistente): «Una
+Si falla: dentro de la ventana, traducido. Sin motivo, «Escribe el motivo de la rectificación.» bajo el motivo,
+que se quita en cuanto se escribe y vuelve si se pulsa otra vez sin él. Una fecha que no es la de hoy (API o asistente): «Una
 factura rectificativa lleva la fecha del día en que se emite…» y no se emite nada. Sobre una
 rectificativa o una cancelada, la ventana solo dice por qué. Sobre un tique sustituido, «Este tique ya
 se sustituyó por una factura completa: rectifica la factura completa.». Dos rectificaciones a la vez

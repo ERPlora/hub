@@ -235,7 +235,12 @@ test('INVOICE-F03, F38, F16, F19 and F08: a manual invoice is written on its she
   const rectify = openDialog(page, 'invoice-rectify');
   await expect(rectify).toBeVisible();
   await expect(rectify.locator('[data-testid=invoice-rectify-note]')).toBeVisible();
-  await rectify.locator('[data-testid=invoice-rectify-reason] textarea').fill(`e2e wrong amount ${RUN}`);
+  // Without a reason it says so under it, and typing one takes it away without pressing again (hub#3322).
+  const reason = rectify.locator('[data-testid=invoice-rectify-reason]');
+  await rectify.locator('[data-testid=invoice-rectify-submit]').click();
+  await expect(reason).toHaveClass(/ion-invalid/);
+  await reason.locator('textarea').fill(`e2e wrong amount ${RUN}`);
+  await expect(reason).not.toHaveClass(/ion-invalid/);
   await rectify.locator('[data-testid=invoice-rectify-submit]').click();
   await expect(rectify.locator('[data-testid=invoice-rectify-done]')).toContainText(`${invoice.number} is cancelled`);
   await flowShots(page, 'INVOICE-F08', async (p) => {

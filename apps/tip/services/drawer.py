@@ -43,10 +43,10 @@ def move(ctx: OperationContext, tip: Tip, kind: str, amount: int, *, strict: boo
 
 def pay_out(ctx: OperationContext, amount: int, concept: str) -> UUID:
     """Takes ``amount`` of tips paid to a person out of the open session in cash, as «Tips paid out», and gives its id;
-    409 ``tip.cash_register_closed`` with no session open. Cash register's refusals reach the caller as they are."""
+    409 ``tip.cash_register_closed`` with no session open, about the payout's ``way``. Cash register's refusals reach the caller as they are."""
     current = call(ctx, CURRENT, {})
     if current.session is None:
-        raise Conflict(str(PAY_OUT_CLOSED), code="tip.cash_register_closed")
+        raise Conflict(str(PAY_OUT_CLOSED), code="tip.cash_register_closed", fields={"way": str(PAY_OUT_CLOSED)})
     line = {"type": "out", "amount": amount, "method_type": PaymentMethod.Type.CASH, "description": concept}
     _line(ctx, current.session.id, line)
     return current.session.id
