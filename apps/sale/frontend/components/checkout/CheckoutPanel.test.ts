@@ -20,6 +20,7 @@ import {
 } from '../../__tests__/mount-sale';
 import { RECOVERY_DELAY_MS } from '../../composables/checkout/useCheckout';
 import CheckoutFoot from './CheckoutFoot.vue';
+import CheckoutSide from './CheckoutSide.vue';
 import {
   BLANK_RECIPIENT,
   METHODS_OP,
@@ -223,6 +224,18 @@ describe('CheckoutPanel: cash with the drawer closed (SALE-F08)', () => {
     await click(s.find('sale-checkout-open-drawer').element);
     await vi.waitFor(() => expect(s.inDoc('cash-register-open')).not.toBeNull());
     expect([!!s.inDoc('cash-register-open'), s.router.currentRoute.value.path, s.wrapper.emitted('close')]).toEqual([true, '/sale/pos', undefined]);
+  });
+
+  it('choosing another way to pay takes the refusal of cash away, without charging again (hub#3322)', async () => {
+    const s = await setup({ session: DRAWER });
+    const reason = 'The cash register is closed: open a cash session to charge in cash.';
+    s.replies({ '/api/sale/sales': [Response.json({ error: { code: 'sale.cash_register_closed', message: reason, fields: { payments: reason } } }, { status: 409 })] });
+    await s.type('5', '0');
+    await click(s.confirm());
+    expect([s.text('sale-checkout-error'), s.find('sale-checkout-open-drawer').exists()]).toEqual([reason, true]);
+    expect(s.wrapper.findComponent(CheckoutSide).props('open')).toBe(false);
+    await click(s.find('sale-checkout-method-m-card').element);
+    expect([s.find('sale-checkout-error').exists(), s.find('sale-checkout-open-drawer').exists(), s.charges().length]).toEqual([false, false, 1]);
   });
 
   it('without the right to open a session, or without Cash register on, only the reason', async () => {

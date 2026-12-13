@@ -63,6 +63,7 @@ COST_PER_UNIT = {**COSTS, **per_unit("unit", each="ud")}
 #: A change that sends a price or a cost alone keeps the units the product has: its card reads them.
 NEW_PRICE_PER_UNIT = per_unit("pricing_unit", "unit", quantity="price_quantity", each="ud", read="inventory.product.get")
 NEW_COST_PER_UNIT = {**COSTS, **per_unit("unit", each="ud", read="inventory.product.get")}
+BOX_WEIGHT = "Of a product sold by the kilo, the kilos a box of it weighs, more or less; null when it says none."
 Name = _text(200, 1)
 Sku = _text(64)
 Ean13 = _text(13)
@@ -189,6 +190,7 @@ class ProductIn(AllergensIn):
     pricing_unit: UnitCode | None = Field(
         None, description="The unit the price refers to; null = the product's unit."
     )
+    box_weight: Quantity | None = Field(None, gt=0, description=BOX_WEIGHT)
     track_stock: bool | None = Field(
         None,
         description="Whether its stock is tracked; null follows the business's setting.",
@@ -245,6 +247,7 @@ class ProductPatchIn(ProductRefIn, AllergensPatchIn):
     pricing_unit: UnitCode | None = Field(
         None, description="New unit the price refers to."
     )
+    box_weight: Quantity | None = Field(None, ge=0, description=BOX_WEIGHT + " 0 removes it.")
     track_stock: bool | None = Field(
         None, description="Track (true) or stop tracking (false) its stock."
     )
@@ -273,6 +276,7 @@ class ProductOut(AllergensOut):
     unit: UnitCode = Field(description="Unit of measure.")
     price_quantity: Decimal = Field(description="Quantity the price refers to.")
     pricing_unit: UnitCode = Field(description="Unit the price refers to.")
+    box_weight: Decimal | None = Field(description=BOX_WEIGHT)
     tax_category_id: UUID | None = Field(description="Its tax category.")
     tax_category_key: str | None = Field(description="Key of its tax category.", json_schema_extra=ITS_TAX_CATEGORY)
     needs_tax_setup: bool = Field(
