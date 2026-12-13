@@ -1228,7 +1228,6 @@
       "inventory__config__update": "Cambiar los ajustes del inventario",
       "inventory__movement__list": "Buscar movimientos de stock",
       "inventory__product__bulk_check": "Comprobar los productos de una recepción de mercancía",
-      "inventory__product__check": "Comprobar el producto de un cambio de stock",
       "inventory__product__create": "Crear un producto",
       "inventory__product__export": "Exportar los productos",
       "inventory__product__list": "Buscar productos",

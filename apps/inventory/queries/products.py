@@ -115,9 +115,13 @@ def list_products(ctx: OperationContext, params: ProductListIn) -> dict:
     },
 )
 def get_product(ctx: OperationContext, data: ProductRefIn) -> dict:
-    return _product_row(
-        find_product(data.id, data.product, rows=_products(current_settings())), images.Urls(ctx.scope)
-    )
+    return product_of(data, ctx.scope)
+
+
+def product_of(ref: ProductRefIn, scope: Scope) -> dict:
+    """The live product ``ref`` names, by its id or as a person says it, as a ``ProductOut``. Not an operation: the
+    checks of the writes read it with the permission of those writes, not with the one to see products."""
+    return _product_row(find_product(ref.id, ref.product, rows=_products(current_settings())), images.Urls(scope))
 
 
 @operation(

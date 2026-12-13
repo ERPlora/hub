@@ -10,7 +10,8 @@ draws no card, and the model hears which one to look it up or ask (INVENTORY-F02
 import json
 
 import pytest
-from live.errors import Conflict, NotFound
+from django.apps import apps
+from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import INTERNAL, get, registry
 
 from apps.inventory.models import Category, Product, ProductCategory, StockMovement
@@ -187,3 +188,50 @@ def test_whoever_may_only_see_products_hears_no_category_named_by_a_write_they_m
     assert (plan["confirm"], plan["pending"]) == (None, [])
     assert the_model_hears(plan)["code"] == "not_available"
     assert "Starters" not in json.dumps(plan)
+
+
+# ── Each check asks for what its writes ask for, never for seeing the products ─────────────────────────────────────────
+
+#: Every permission of Inventory but seeing its products: a role of the business that moves stock and changes products
+#: without the products' screen. ``base.view_home`` opens the assistant.
+INVENTORY = frozenset(apps.get_app_config("inventory").permissions)
+ALL_BUT_SEEING_PRODUCTS = ("base.view_home", *sorted(INVENTORY - {"inventory.view_product"}))
+#: Each write that checks what it names before its card, with the data that name «Home-made croquettes» and «Starters».
+CHECKED_WRITES = {
+    "inventory.stock.count": {"product": "croquettes", "stock": 3, "reason": "weekly count"},
+    "inventory.stock.write_off": {"product": "croquettes", "qty": 1, "reason": "dropped on the floor"},
+    "inventory.stock.receive": {"items": [{"product": "croquettes", "qty": 10}]},
+    "inventory.product_category.add": {"product": "croquettes", "category": "start"},
+    "inventory.product_category.remove": {"product": "croquettes", "category": "start"},
+}
+#: Each check, what it reads and the permissions of the writes it serves: any of them lets in, nothing else does.
+CHECK_PERMISSIONS = {
+    "inventory.product.check": ({"product": "croquettes"}, {"inventory.adjust_stock", "inventory.change_product"}),
+    "inventory.product.bulk_check": ({"items": [{"product": "croquettes", "qty": 1}]}, {"inventory.adjust_stock"}),
+    "inventory.category.check": ({"category": "start"}, {"inventory.change_product"}),
+}
+
+
+def read_as(name: str, data: dict, ctx):
+    read = get(name)
+    return read(ctx, read.input.model_validate(data))
+
+
+@pytest.mark.parametrize("write", CHECKED_WRITES)
+def test_whoever_may_make_the_write_without_seeing_products_gets_its_card_naming_what_it_found(catalogue, write):
+    """The write asks to move stock or to change products, not to see them: neither does its check, nor the read inside
+    it, and the card names what the words found."""
+    plan = turn_as(ctx_with(*ALL_BUT_SEEING_PRODUCTS), call(write, CHECKED_WRITES[write]))
+    assert plan["confirm"] is not None, plan["executed"]
+    shown = json.dumps(plan["confirm"]["fields"], ensure_ascii=False)
+    assert "Home-made croquettes" in shown
+    assert ("Starters" in shown) == ("category" in CHECKED_WRITES[write])
+
+
+@pytest.mark.parametrize("read", CHECK_PERMISSIONS)
+def test_each_check_lets_in_whoever_may_make_one_of_its_writes_and_nobody_else(catalogue, read):
+    data, permissions = CHECK_PERMISSIONS[read]
+    for permission in permissions:
+        assert read_as(read, data, ctx_with(permission)), permission
+    with pytest.raises(PermissionDenied):
+        read_as(read, data, ctx_with(*(INVENTORY - permissions)))

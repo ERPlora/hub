@@ -184,6 +184,12 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "The Hub admin's «Restore to a separate copy…», for the platform's admins (staff and superuser); the worker "
         "makes the copy next to the business, which is never closed nor changed.",
     ),
+    "inventory.product.check": (
+        CHECKED_INSIDE,
+        "inventory.adjust_stock or inventory.change_product, what the writes it checks before the assistant's card ask "
+        "for (a count and a write-off, INVENTORY-F14 and F15; putting a product in a category or taking it out, "
+        "INVENTORY-F08); no route and no assistant tool.",
+    ),
     "invoice.invoice.find": (
         CHECKED_INSIDE,
         "invoice.add_invoice, invoice.view_invoice or invoice.rectify_invoice, what the writes that take an invoice by "
