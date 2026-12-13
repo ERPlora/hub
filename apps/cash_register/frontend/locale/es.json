@@ -161,9 +161,7 @@
       "counts": "Arqueos",
       "noMovements": "Sin movimientos en esta sesión.",
       "noCounts": "Sin arqueos en esta sesión.",
-      "loading": "Cargando…",
-      "printQueued": "Informe enviado a la impresora {printer}.",
-      "printQueuedDefault": "Informe enviado a la impresora de recibos."
+      "loading": "Cargando…"
     },
     "summary": {
       "status": "Estado",

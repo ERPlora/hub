@@ -620,17 +620,18 @@ If it fails: with no open session, the refund shows in "Sale lines in no shift".
 Involved: SALE-F31
 
 ### CASH_REGISTER-F16 Print the session report (X or Z)
-<!-- from WORKBOOK.md sha256:442b1d12b7cf -->
+<!-- from WORKBOOK.md sha256:bb3c6b73fa24 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, employee
 Screen: Session detail
 Steps:
 1. In the detail of a session, tap "Print".
-2. With **Printing** on and an active receipt printer, the report goes to its queue and "Report sent to
-   the printer …" shows (or "Report sent to the receipt printer." if none is chosen); the device with that
-   printer prints it on paper. With the session open it is the "Partial report (X)"; closed, the "Cash
-   closing (Z)".
+2. With **Printing** on and an active receipt printer, the report goes to its queue and "Sent to Till."
+   shows (or "Sent to print." if it has no printer assigned); the device with that printer prints it on paper. If
+   no device prints it now, the notice says the report waits in its queue until the one next to it is on and set up
+   in Printing → Devices ("In Till's queue, but no device is printing now: …"), never "Sent to …". With the session
+   open it is the "Partial report (X)"; closed, the "Cash closing (Z)".
 3. The paper carries the session number with its X or its Z, who opened it (X) or closed it (Z; "Closed by
    itself" if it closed by itself), named as in the detail, the float, the expected cash and, line by line, the sales by payment
    method, refunds, cash in, cash out, comps (only if whoever prints sees the costs), the tips, the expected cash
@@ -649,7 +650,8 @@ closed one they do. The report of a session they do not see (another employee's)
 session does not exist."
 If the assistant is asked ("print the X report of the till"), it is only done if an active receipt printer takes it;
 if not, nothing is printed and its receipt says it was not done, with the reason: "No receipt printer takes this
-report: open the session to print it on this device.".
+report: open the session to print it on this device.". If the printer takes it but no device that is on prints it,
+the assistant says it stays in its queue, never that it was printed.
 Involved: CASH_REGISTER-F11, PRINTING-F17, BASE-F97
 
 ### CASH_REGISTER-F17 See the sale lines in no shift

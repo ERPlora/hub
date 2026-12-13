@@ -102,7 +102,8 @@ def _report(ctx: OperationContext, session: Session, report: str) -> dict:
         "report (X) while it is open, the closing (Z) once closed, with its float, sales by payment method, refunds, cash "
         "in and out, tips, comps, expected, counted and difference. Without an active receipt printer it fails and "
         "says why: nothing printed. A blind count keeps an open session's report from whoever may not see the "
-        "expected cash.",
+        "expected cash. When the answer says it waits for a device, say it waits in its queue, never that it is "
+        "printed.",
         "risk": "normal",
         "check": "cash_register.session.get",
     },
@@ -129,9 +130,10 @@ def print_session(ctx: OperationContext, data: SessionGetIn) -> dict:
         printing = summary(ctx, summary.input.model_validate({}))
         # Without an active receipt printer the paper would wait in the queue for ever: the screen prints it.
         receipt = any(row.usage == "receipt" and row.printers for row in printing.usages)
-        job = create(ctx, create.input.model_validate(request)).job if receipt else None
+        queued = create(ctx, create.input.model_validate(request)) if receipt else None
     except (UnknownOperation, AppInactive):
-        job = None
-    if job is None:
+        queued = None
+    if queued is None or queued.job is None:
         raise nothing
-    return {"report": report, "job_id": job.id, "printer": job.printer_name}
+    job = queued.job
+    return {"report": report, "job_id": job.id, "printer": job.printer_name, "waits_for_device": queued.waits_for_device}
