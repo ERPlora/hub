@@ -688,7 +688,9 @@ horario» de «Termina de configurar tu negocio» (SCHEDULE-F03).
   `useCommand`.
 - Cada vista enseña una sola tabla: Horario, Días especiales y Cambios temporales usan `fill` y su tabla llega
   hasta la barra de pestañas. La lista de cada una es su componente (`SpecialDaysList.vue`, `OverridesList.vue`),
-  con la raíz `.page-fill` y la tabla `fill`, y guarda su estado en la dirección sin prefijo (`route-query`).
+  con la raíz `.page-fill` y la tabla `fill`, y guarda su estado en la dirección sin prefijo (`route-query`). Las
+  dos comparten lo que hacen con sus filas (permisos, acciones, formulario y borrado con pregunta) en
+  `frontend/composables/useRowEditing.ts`.
 - Los filtros van en el embudo del `DataTable` (hub#27), y cada lista nombra el suyo (`filters`,
   `filtersActiveOne`, `filtersActiveMany`).
 - Un mismo editor de tramos (`frontend/components/IntervalsEditor.vue`) en los tres formularios.

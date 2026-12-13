@@ -6,7 +6,6 @@
 // {reason}» for whoever can change; «Delete» asks first. A refused action is said above the table.
 import {
   ConfirmDialog,
-  type DataTableAction,
   type DataTableColumn,
   type DataTableFilters,
   type DataTableLabels,
@@ -14,11 +13,10 @@ import {
   EmptyState,
   InlineFeedback,
 } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
-import { useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import { useLiveList } from '../composables/useLiveList';
+import { useRowEditing } from '../composables/useRowEditing';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate } from '../lib/format';
@@ -27,12 +25,10 @@ import type { OverrideListIn, OverrideOut } from '../operations';
 import OverrideFormModal from './OverrideFormModal.vue';
 import PageNotices, { blockingError } from './PageNotices.vue';
 
-const session = useSession();
 const t = useT();
 const locale = useLocale();
-const canAdd = computed(() => session.can('schedule.add'));
-const canChange = computed(() => session.can('schedule.change'));
-const canDelete = computed(() => session.can('schedule.delete'));
+const { canAdd, canChange, canDelete, actions, pageError, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
+  useRowEditing<OverrideOut>('schedule.override.delete');
 
 const table = useServerTable({ sort: 'start_date' });
 /** The table's filters (its funnel): a filter not in use is absent. */
@@ -103,48 +99,6 @@ const tableLabels = computed<Partial<DataTableLabels>>(() => ({
   filtersActiveOne: t('schedule.overrides.table.filtersActive', { count: 1, n: '{n}' }),
   filtersActiveMany: t('schedule.overrides.table.filtersActive', { count: 2, n: '{n}' }),
 }));
-
-const actions = computed<DataTableAction<OverrideOut>[]>(() => [
-  ...(canChange.value ? [{ id: 'edit', label: t('schedule.actions.edit'), icon: 'create-outline' }] : []),
-  ...(canDelete.value ? [{ id: 'delete', label: t('schedule.actions.delete'), icon: 'trash-outline', color: 'danger' }] : []),
-]);
-
-const editing = ref<OverrideOut | null>(null);
-const formOpen = ref(false);
-const deleting = ref<OverrideOut | null>(null);
-const deleteOpen = ref(false);
-const pageError = ref('');
-const removal = useCommand('schedule.override.delete');
-
-const failed = (failure: unknown): string => (failure instanceof Error ? failure.message : String(failure));
-
-function openForm(row: OverrideOut | null): void {
-  if (row ? !canChange.value : !canAdd.value) return;
-  pageError.value = '';
-  editing.value = row;
-  formOpen.value = true;
-}
-
-function onAction({ actionId, row }: { actionId: string; row: OverrideOut }): void {
-  pageError.value = '';
-  if (actionId === 'edit') openForm(row);
-  else if (actionId === 'delete' && canDelete.value) {
-    deleting.value = row;
-    deleteOpen.value = true;
-  }
-}
-
-async function remove(): Promise<void> {
-  const row = deleting.value;
-  if (!row) return;
-  try {
-    await removal.run({ id: row.id });
-  } catch (failure) {
-    pageError.value = failed(failure);
-  } finally {
-    deleteOpen.value = false;
-  }
-}
 </script>
 
 <template>
