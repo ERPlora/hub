@@ -347,7 +347,7 @@ for (const language of LANGUAGES) {
   });
 }
 
-test('the sheet of a record says whose it is, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes', async () => {
+test('the sheet of a record says whose it is, the review of a receipt its fields, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes', async () => {
   test.setTimeout(240_000);
   await speaking('es');
   await turnOnMissing(context, A, RECORD_APPS, turnedOn);
