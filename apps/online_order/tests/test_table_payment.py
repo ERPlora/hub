@@ -157,12 +157,14 @@ def test_with_payments_from_the_table_off_the_check_is_shown_and_not_offered(tab
 
 
 @pytest.mark.usefixtures("paying")
-def test_a_business_that_does_not_charge_in_euros_is_as_always_also_with_the_check_split(table, code):
-    first = seated(table)
+def test_a_business_that_does_not_charge_in_euros_is_as_always_also_with_the_check_split(table, code, dishes):
+    first = seated(table, dishes["cola"])
     [session] = run("table.session.by_order", {"order_id": str(first)}, employee()).rows
     run("table.session.split", {"id": str(session.id)}, employee())
     Hub.objects.filter(slug=A.key).update(country="US")
-    assert (check(code).payable, check(code).reason) == (False, "currency")
+    # Sales cannot value the check there (no tax rule applies to its line): the page says nothing of it.
+    said = check(code)
+    assert (said.payable, said.reason, said.lines, said.total) == (False, "currency", [], 0)
 
 
 @pytest.mark.usefixtures("paying")

@@ -383,7 +383,7 @@ a dish is no longer sold: their reason), and then it is rejected; whoever may no
 Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, TABLE-F09, TABLE-F10, TABLE-F18, SALE-F19, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 The customer sees whether their order was accepted and their table's check
-<!-- from WORKBOOK.md sha256:295a7b060792 -->
+<!-- from WORKBOOK.md sha256:8b7fa31c5a4b -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -410,7 +410,8 @@ other tables, nor taxes or costs.
 If it fails: a QR that no longer works (regenerated, or of a deleted table) stops showing the orders and the check and
 says "This QR is no longer active" with "Ask the staff for help."; without a connection, "Reconnecting…" and what is
 painted stays until it is back; if the check cannot be read when the page or **Your check** opens, "Your check could not
-be loaded." with "Retry".
+be loaded." with "Retry". A check Sales cannot value (a line no tax rule applies to) does not show on the page: the
+staff sorts it out at the POS.
 Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F05, SALE-F19, REDSYS-F03
 
 ### ONLINE_ORDER-F07 Set up ordering from the table

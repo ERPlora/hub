@@ -9,6 +9,7 @@ with what valuing a check asks added to the page's visitor for those reads alone
 from dataclasses import replace
 
 from live.context import OperationContext
+from live.errors import Conflict
 from live.operations import INTERNAL, operation
 
 from apps.online_order import queries
@@ -31,7 +32,11 @@ def _shown(ctx: OperationContext, checks: list, reason: str) -> dict:
         said["title"] = said["title"] or check.label
         if check.status != "open" or not check.lines:
             continue
-        valued = call(reader, "sale.checkout.preview", {"order_id": str(order_id)})
+        try:
+            valued = call(reader, "sale.checkout.preview", {"order_id": str(order_id)})
+        except Conflict:
+            # A check Sales cannot value (a line no tax rule applies to) is the staff's to sort out at the till.
+            continue
         said["lines"] += [customer_line(line) for line in valued.lines]
         said["discount"] += valued.ticket_discount_amount
         said["total"] += valued.total

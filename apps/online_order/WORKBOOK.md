@@ -383,7 +383,8 @@ ni impuestos ni costes.
 Si falla: un QR que ya no vale (regenerado, o de una mesa borrada) deja de enseñar los pedidos y la cuenta y dice «Este
 QR ya no está activo» con «Pide ayuda al personal.»; sin conexión, «Reconectando…» y lo pintado se queda hasta que
 vuelve; si la cuenta no se puede leer al abrir la página o **Tu cuenta**, «No se ha podido cargar tu cuenta.» con
-«Reintentar».
+«Reintentar». Una cuenta que Ventas no puede valorar (una línea a la que no se aplica ninguna regla de impuestos) no
+sale en la página: la resuelve el personal en el TPV.
 Implicados: ONLINE_ORDER-F04, ONLINE_ORDER-F05, SALE-F19, REDSYS-F03
 
 ### ONLINE_ORDER-F07 Configurar los pedidos desde la mesa
