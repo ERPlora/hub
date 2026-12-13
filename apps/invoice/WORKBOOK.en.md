@@ -115,7 +115,7 @@ sales (the ones they charged and the ones attributed to them) and what rectifies
 the owner and the administrator see everyone's.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:af94fd4a8449 -->
+<!-- from WORKBOOK.md sha256:ea720a5d9734 -->
 Menu **Invoicing → Invoices**. Table paginated 50 at a time with "Number", "Customer", "Total", "Status", "Date" and
 "Type"; every column sorts. On a narrow screen, what does not fit shows when the row is opened (the type, the date and
 the customer go first, and last the status and the total; on a phone the number stays). An issued one that has not been paid and whose due date has passed says "Overdue" instead of "Issued".
@@ -133,7 +133,7 @@ cancelled nor replaced). The **+** button opens the sheet of a new invoice (INVO
 issue it does not appear, nor does "Mark as paid". The list updates by itself when an invoice is issued,
 rectified or paid on any device.
 Empty: "No invoices yet.". Loading: "Loading…". Error: the message with "Retry". A refusal of a row
-action shows as a notice above the table.
+action shows in a notice that floats and leaves on its own, without moving the table.
 
 #### Invoice detail
 <!-- from WORKBOOK.md sha256:5efadb803ffb -->

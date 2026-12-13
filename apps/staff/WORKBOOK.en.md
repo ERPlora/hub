@@ -178,13 +178,13 @@ of the day: "Working day starts (HH:MM)", "Working day ends (HH:MM)", "Break
 duration (minutes)" and **Save**. While the business has never saved, the proposed values show.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:6af320578005 -->
+<!-- from WORKBOOK.md sha256:aa040531b214 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives; each figure shows "…". |
 | Empty | "No staff members.", "No roles defined.", "No time-off requests." or "This member has no schedules yet."; with a search or a filter, "No results". "Today’s time off" with nobody: "Nobody is away today."; on the **Home**, a panel with nothing to show says "No data". Commissions with nobody who can earn one: "No one on the team can earn a commission yet."; without Sales in the business, "Commissions come from the sales" and "Turn on Sales to see what each professional earned.", without a list. |
-| Error | The table's notice with "Retry"; in Settings, "The settings could not be loaded" with "Retry" and no form. The figures say "The figures could not be loaded" and "Today’s time off", "Who is away today could not be loaded", and the table keeps working; on the **Home**, the panel that cannot be read says "Unavailable" and the others go on. A refusal of a form shows inside the form, without losing what was typed, and each refused field says its reason under it and loses it as soon as that field is corrected, even if another one says the same (hub#888), the search pickers too (**Role**, **Hub user** and the **Member** of a time off), as soon as another one is chosen. The refusal of a row action shows above the table. |
+| Error | The table's notice with "Retry"; in Settings, "The settings could not be loaded" with "Retry" and no form. The figures say "The figures could not be loaded" and "Today’s time off", "Who is away today could not be loaded", and the table keeps working; on the **Home**, the panel that cannot be read says "Unavailable" and the others go on. A refusal of a form shows inside the form, without losing what was typed, and each refused field says its reason under it and loses it as soon as that field is corrected, even if another one says the same (hub#888), the search pickers too (**Role**, **Hub user** and the **Member** of a time off), as soon as another one is chosen. The refusal of a row action shows in a notice that floats and leaves on its own, without moving the table. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not show; if it arrives through another door, "You do not have permission". |

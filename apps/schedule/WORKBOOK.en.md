@@ -162,13 +162,13 @@ and **Save**, which confirms with "Saved". Whoever cannot change the settings se
 able to change it and without **Save**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:bba133ae1b6c -->
+<!-- from WORKBOOK.md sha256:755b0ee6cbd2 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives; the week is not painted until the settings are there too (otherwise it would be sorted wrong). |
 | Empty | "No special days." or "No overrides."; with a search or a filter, "No results". The week always has seven rows. |
-| Error | The table's notice with "Retry", which says which one did not load ("The opening hours could not be loaded.", "The special days could not be loaded.", "The overrides could not be loaded." or "The settings could not be loaded.") and then the cause. A form's refusal shows inside the form, without losing what was typed, and each refused field (date, name, reason, notes) says its reason under it and loses it as soon as that field is corrected, even if another one says the same (hub#888); a row action's (delete, confirm the week, save the settings), above the table or the form. With the settings unread, **Week starts** is not shown, so as not to save a value that has not been read. |
+| Error | The table's notice with "Retry", which says which one did not load ("The opening hours could not be loaded.", "The special days could not be loaded.", "The overrides could not be loaded." or "The settings could not be loaded.") and then the cause. A form's refusal shows inside the form, without losing what was typed, and each refused field (date, name, reason, notes) says its reason under it and loses it as soon as that field is corrected, even if another one says the same (hub#888); that of deleting or confirming the week, in a notice that floats and leaves on its own, without moving the table; that of saving the settings, above the form. With the settings unread, **Week starts** is not shown, so as not to save a value that has not been read. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not show; if they arrive through another door, "You do not have permission". |
@@ -242,7 +242,7 @@ not sent: "Enter opening and closing times, or mark it as closed".
 Involved: Appointments and Reservations (they read the hours on the next booking)
 
 ### SCHEDULE-F03 Confirm the default week
-<!-- from WORKBOOK.md sha256:e93ab9e74518 -->
+<!-- from WORKBOOK.md sha256:63639620a704 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Home, Hours
@@ -263,7 +263,7 @@ of confirming, a day is saved (SCHEDULE-F02) or several at once (SCHEDULE-F14), 
 a temporary change does not confirm the week. The done step stays on the list with the same line, which
 names no day and no hour: the assistant says it is done and, asked which hours there are, reads them in
 Schedules (SCHEDULE-F01), never from the step (BASE-F12).
-If it fails: above the table: "There are no weekly opening hours to confirm." if no day is saved (it cannot be
+If it fails: in a notice that floats: "There are no weekly opening hours to confirm." if no day is saved (it cannot be
 reached from the screen: the notice only shows when there is a week).
 Involved: BASE-F01, BASE-F12
 

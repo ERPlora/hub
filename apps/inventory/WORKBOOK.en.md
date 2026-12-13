@@ -154,7 +154,7 @@ lost, mark it sold out or delete it. Tapping the row opens its card, with the ba
 The table's toolbar imports the catalog from a CSV or an Excel and downloads it in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:80ab63b89837 -->
+<!-- from WORKBOOK.md sha256:b292ad7a439e -->
 Table with Name, SKU, Price, Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
 Missing tax category", with its icon and "Not configured" always in sight and the reason ending in "…", with the
@@ -195,7 +195,7 @@ another word or upload a photo." if it finds nothing and "The image library coul
 photo…".
 
 Empty: "No products". Loading: "Loading…". Error: the table's notice with "Retry". A refusal of the
-form shows inside the panel; that of a row action, above the table.
+form shows inside the panel; that of a row action, in a notice that floats and leaves on its own, without moving the table.
 
 #### Product card
 <!-- from WORKBOOK.md sha256:8b09d28b06ff -->
@@ -291,13 +291,13 @@ they type its address, they see "No access" (BASE-F118). Loading: "Loading setti
 settings could not be loaded." with "Retry", never the factory values as if they were the business's.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:64850ccc1b8a -->
+<!-- from WORKBOOK.md sha256:d89cd0a8f12d -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" (in Settings, "Loading settings…") while the first result arrives. |
 | Empty | Products: "No products"; Movements: "No movements yet. They appear when you use Receive stock or Count stock on a product in Products, and with every sale."; Categories: "No categories."; Dashboard: "No products in low stock.". With a search or filters with no result, the table says that nothing matches. |
-| Error | Dashboard: "Inventory metrics could not be loaded."; Settings: "The settings could not be loaded."; the tables, their notice with "Retry". A refusal of an action shows in its window, next to its field, or above the table. |
+| Error | Dashboard: "Inventory metrics could not be loaded."; Settings: "The settings could not be loaded."; the tables, their notice with "Retry". A refusal of an action shows in its window, next to its field, or in a notice that floats, without moving the table. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…" until the connection comes back. |
 | App inactive | "This app is not active in this business" instead of the figures and the table. |
 | No permission | What it cannot do does not appear (neither **+**, nor import or export, nor the stock actions, nor the switch: "Yes"/"No"); Settings does not show and its address says "No access" (BASE-F118); if it loses the permission with Settings open, the fields lock with "You do not have permission to change these settings. Ask an administrator if you need it.". |
@@ -456,7 +456,7 @@ has saved is not lost: saving sends only what was changed.
 Involved: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119, INVENTORY-F38
 
 ### INVENTORY-F03 Turn a product on and off
-<!-- from WORKBOOK.md sha256:3a29ddd33264 -->
+<!-- from WORKBOOK.md sha256:6e1e6938d3df -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -468,12 +468,12 @@ In: the product.
 Out: the product active or inactive; Inventory tells of the change. Inactive, it stops showing on the
 till and in the sales catalog, in the Dashboard's figures, in the low-stock list and in the number of
 products of each category. It stays in Products and in its movements.
-If it fails: the reason shows above the table ("The product could not be updated" or the one the app
+If it fails: the reason shows in a notice that floats ("The product could not be updated" or the one the app
 gives). Without permission to change, "Yes"/"No" shows without a switch.
 Involved: SALE-F01
 
 ### INVENTORY-F04 Delete a product
-<!-- from WORKBOOK.md sha256:730c20caf32c -->
+<!-- from WORKBOOK.md sha256:492a647d5619 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -487,7 +487,7 @@ Out: the product is deleted and inactive, out of every list and of the till. Its
 are free for another product. Its movements stay in **Movements** with its name. Inventory tells that
 the product is gone. It does not check whether it has stock or is on an open bill: Sales refuses, when
 charging, the line of a product that is no longer in the catalog.
-If it fails: "The product could not be deleted" (or the reason) above the table.
+If it fails: "The product could not be deleted" (or the reason) in a notice that floats.
 Involved: SALE-F01, BASE-F114, INVENTORY-F34 (from a separate copy, the ERPlora staff give the deleted product
 back: the same one, with its stock and its movements)
 
@@ -534,7 +534,7 @@ If it fails: "Save" is off without a Name. A refusal shows inside the panel, wit
 Involved: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Delete a category
-<!-- from WORKBOOK.md sha256:48a351afd4cb -->
+<!-- from WORKBOOK.md sha256:6580871266b0 -->
 Status: done
 Actor: administrator, manager
 Screen: Categories
@@ -559,7 +559,7 @@ category that comes back also gets back its modifier groups, if Modifiers is rec
 business made again by hand keeps those it linked to it.
 If the recovery is asked again from a copy made before the category it brought back, that category still counts as
 brought back: the live products the business took out of it since go back into it.
-If it fails: "The category could not be deleted" (or the reason) above the table.
+If it fails: "The category could not be deleted" (or the reason) in a notice that floats.
 Involved: KITCHEN-F04, SALE-F01, BASE-F114, INVENTORY-F34, MODIFIER-F10
 
 ### INVENTORY-F08 Group products into categories for the till

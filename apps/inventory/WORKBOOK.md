@@ -195,7 +195,7 @@ otra palabra o sube una foto.» si no encuentra nada y «No se pudo cargar la li
 «Reintentar» si falla; abajo, «Subir foto». Mientras sube la foto, el botón dice «Subiendo foto…».
 
 Vacía: «Sin productos». Cargando: «Cargando…». Error: el aviso de la tabla con «Reintentar». Un
-rechazo del formulario sale dentro del panel; el de una acción de fila, encima de la tabla.
+rechazo del formulario sale dentro del panel; el de una acción de fila, en un aviso que flota y se va solo, sin mover la tabla.
 
 #### Ficha del producto
 Ventana con el nombre del producto: SKU, Precio, Stock, Estado («Sí · Agotado» si está agotado) y «Página web»
@@ -287,7 +287,7 @@ fueran los del negocio.
 |---|---|
 | Cargando | «Cargando…» (en Ajustes, «Cargando ajustes…») mientras llega el primer resultado. |
 | Vacío | Productos: «Sin productos»; Movimientos: «Todavía no hay movimientos. Aparecen al usar Recibir stock o Contar stock en un producto de Productos, y con cada venta.»; Categorías: «Sin categorías.»; Panel: «Sin productos en stock bajo.». Con búsqueda o filtros sin resultado, la tabla dice que nada coincide. |
-| Error | Panel: «No se pudieron cargar las métricas del inventario.»; Ajustes: «No se pudieron cargar los ajustes.»; las tablas, su aviso con «Reintentar». Un rechazo de una acción sale en su ventana, junto a su campo, o encima de la tabla. |
+| Error | Panel: «No se pudieron cargar las métricas del inventario.»; Ajustes: «No se pudieron cargar los ajustes.»; las tablas, su aviso con «Reintentar». Un rechazo de una acción sale en su ventana, junto a su campo, o en un aviso que flota, sin mover la tabla. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…» hasta que vuelve la conexión. |
 | App inactiva | «Esta app no está activa en este negocio» en lugar de las cifras y de la tabla. |
 | Sin permiso | No aparece lo que no puede hacer (ni **+**, ni importar o exportar, ni las acciones de stock, ni el interruptor: «Sí»/«No»); Ajustes no sale y su dirección dice «Sin acceso» (BASE-F118); si pierde el permiso con Ajustes abierto, los campos se bloquean con «No tienes permiso para cambiar estos ajustes. Pídeselo a un administrador si lo necesitas.». |
@@ -453,7 +453,7 @@ Entra: el producto.
 Sale: el producto activo o inactivo; Inventario avisa del cambio. Inactivo, deja de salir en el TPV
 y en el catálogo de venta, en las cifras del Panel, en la lista de stock bajo y en el número de
 productos de cada categoría. Sigue en Productos y en sus movimientos.
-Si falla: el motivo sale encima de la tabla («No se pudo actualizar el producto» o el que dé la
+Si falla: el motivo sale en un aviso que flota («No se pudo actualizar el producto» o el que dé la
 app). Sin permiso de cambio se ve «Sí»/«No» sin interruptor.
 Implicados: SALE-F01
 
@@ -471,7 +471,7 @@ Sale: el producto queda eliminado e inactivo, fuera de todas las listas y del TP
 EAN-13 quedan libres para otro producto. Sus movimientos siguen en **Movimientos** con su nombre.
 Inventario avisa de que el producto ya no está. No mira si tiene stock ni si está en una cuenta
 abierta: Ventas rechaza al cobrar la línea de un producto que ya no está en el catálogo.
-Si falla: «No se pudo eliminar el producto» (o el motivo) encima de la tabla.
+Si falla: «No se pudo eliminar el producto» (o el motivo) en un aviso que flota.
 Implicados: SALE-F01, BASE-F114, INVENTORY-F34 (desde una copia aparte, el personal de ERPlora devuelve el producto
 eliminado: el mismo, con su stock y sus movimientos)
 
@@ -542,7 +542,7 @@ negocio rehízo a mano. La categoría que vuelve recupera también sus grupos de
 Suplementos (MODIFIER-F10); la que el negocio rehízo a mano se queda con los que él le enganchó.
 Si la recuperación se pide otra vez desde una copia anterior a la categoría que trajo, esa categoría sigue contando
 como traída: los productos vivos que el negocio le quitó después vuelven a ella.
-Si falla: «No se pudo eliminar la categoría» (o el motivo) encima de la tabla.
+Si falla: «No se pudo eliminar la categoría» (o el motivo) en un aviso que flota.
 Implicados: KITCHEN-F04, SALE-F01, BASE-F114, INVENTORY-F34, MODIFIER-F10
 
 ### INVENTORY-F08 Agrupar productos en categorías para el TPV

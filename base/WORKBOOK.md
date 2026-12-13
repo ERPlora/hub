@@ -978,9 +978,9 @@ Pasos:
      llegan con ella suman a las activadas, no a las del plan.
 Entra: la app elegida, las que necesita y lo que el negocio tiene contratado en erplora.com.
 Sale: la app en marcha en este negocio, elegida por él: cuenta para el límite de apps de su plan.
-Si falla: con el límite del plan alcanzado no se activa nada y sale «El límite de apps de tu plan»: «Has llegado al
-límite de 20 apps de tu plan. Mejora el plan o desactiva una.», con «Mejorar plan» para el propietario en el
-navegador (en la app instalada no sale). El límite nunca frena una app que el país del negocio exige (VeriFactu en
+Si falla: con el límite del plan alcanzado no se activa nada y un aviso que flota, que se queda hasta que se cierra, dice
+«Has llegado al límite de 20 apps de tu plan. Mejora el plan o desactiva una.»; mientras las apps elegidas llenan el
+plan, el contador de arriba ofrece «Mejorar plan» al propietario en el navegador (en la app instalada no sale). El límite nunca frena una app que el país del negocio exige (VeriFactu en
 España): se activa aunque el plan esté en su límite. Una app de pago sin contratar no ofrece «Activar». Una app que
 este negocio no puede usar tampoco: sale «No disponible» y, para quien administra, el motivo debajo («VeriFactu solo
 es para negocios de España.»). Cualquier otro fallo sale en un aviso con el nombre de la app y el
@@ -1159,9 +1159,9 @@ Pasos:
      otra app la necesite, porque desactivar esa otra no cambiaría nada; una app con motivo propio (VeriFactu) dice
      el suyo. Mientras se está activando, o si no se pudo activar, todavía se puede dejar.
   4. Quien administra pulsa «Desactivar» en una app que otra en marcha necesita y que sí se puede desactivar (por
-     ejemplo, «Mesas» mientras «Reservas» está activada). El hub no cambia nada: encima de la tabla sale «No se ha
-     cambiado nada» con lo que hay que hacer antes, «Desactiva antes Reservas.» (sin preguntar).
-  5. El aviso se queda hasta que se cierra o se activa o desactiva otra app; la app sigue «Activa».
+     ejemplo, «Mesas» mientras «Reservas» está activada). El hub no cambia nada: un aviso que flota dice lo que
+     hay que hacer antes, «Desactiva antes Reservas.» (sin preguntar), y la tabla no se mueve.
+  5. El aviso se queda hasta que se cierra o hasta que se activa o desactiva otra app; la app sigue «Activa».
 Entra: las apps en marcha que la necesitan, el motivo de la app que se niega, o el país del negocio y las apps que
 exige.
 Sale: nada.

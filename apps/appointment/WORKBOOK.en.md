@@ -576,7 +576,7 @@ with this same creation, after its appointments: it books no date that already h
 back the same, APPOINTMENT-F15)
 
 ### APPOINTMENT-F13 Book the appointments of a series
-<!-- from WORKBOOK.md sha256:8068e78da959 -->
+<!-- from WORKBOOK.md sha256:93081c1b16d9 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Repeating
@@ -587,8 +587,8 @@ Steps:
 3. A date that does not fit (closed, the professional does not work, block, another appointment, past,
    too soon) is skipped and listed with its reason; the others are booked. A date that was cancelled by
    hand is not booked again.
-4. The notice says only what happened: how many appointments were booked ("8 appointments booked") and, if
-   any did not fit, how many could not be booked, with each date and its reason. If they were all there
+4. A notice that floats says only what happened: how many appointments were booked ("8 appointments booked") and, if
+   any did not fit, how many could not be booked, with each date and its reason; then it stays until it is closed. If they were all there
    already: "Nothing new to book: its 8 appointments were already booked".
 5. If the series still has no date in the window, the notice says there is nothing to book yet because its
    next date is further ahead than the maximum advance booking, and that you tap «Book appointments» on the

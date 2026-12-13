@@ -1022,7 +1022,7 @@ If it fails: without the list, as in "My apps".
 Involved: APPS-F01, APPS-F07, BASE-F14, BASE-F20
 
 ### BASE-F18 Turn on an app
-<!-- from WORKBOOK.md sha256:8e30f1c5b8b2 -->
+<!-- from WORKBOOK.md sha256:2723a2c989f5 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1037,9 +1037,9 @@ Steps:
      along with it add to the apps turned on, not to the plan's.
 In: the chosen app, the ones it needs and what the business has subscribed to on erplora.com.
 Out: the app running in this business, chosen by it: it counts towards its plan's limit of apps.
-If it fails: with the plan's limit reached nothing is turned on and "Your plan’s app limit" shows: "You have reached the
-20-app limit of your plan. Upgrade your plan or turn one off.", with "Upgrade plan" for the owner in the browser (not in
-the installed app). The limit never stops an app the business's country requires (VeriFactu in Spain): it turns on
+If it fails: with the plan's limit reached nothing is turned on and a notice that floats, which stays until it is closed,
+says "You have reached the 20-app limit of your plan. Upgrade your plan or turn one off."; while the chosen apps fill the
+plan, the counter at the top offers "Upgrade plan" to the owner in the browser (not in the installed app). The limit never stops an app the business's country requires (VeriFactu in Spain): it turns on
 even with the plan at its limit. A paid app not subscribed to offers no "Turn on". Neither does an app this business
 cannot use: it shows "Not available" and, for whoever runs the business, the reason below it ("VeriFactu is only for
 businesses in Spain."). Any other failure shows in a notice with the app's name and the reason, which stays until it is closed.
@@ -1208,7 +1208,7 @@ naming them; one that is no app's: "No app has that name or id.".
 Involved: BASE-F93, BASE-F97, BASE-F18, BASE-F19, BASE-F20, BASE-F25
 
 ### BASE-F25 See an app refuse to be turned off
-<!-- from WORKBOOK.md sha256:e79d6bfebeb3 -->
+<!-- from WORKBOOK.md sha256:3a532354b7ab -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1224,9 +1224,9 @@ Steps:
      another app needs it, because turning that other one off would change nothing; an app with a reason of its own
      (VeriFactu) says its own. While it is being turned on, or if it could not be, it can still be given up.
   4. Whoever runs the business presses "Turn off" on an app another running one needs and that can be turned off (for
-     instance, "Tables" while "Reservations" is on). The hub changes nothing: above the table "Nothing was changed"
-     shows with what has to be done first, "Turn off Reservations first." (without asking).
-  5. The notice stays until it is closed or another app is turned on or off; the app stays "Active".
+     instance, "Tables" while "Reservations" is on). The hub changes nothing: a notice that floats says what has to
+     be done first, "Turn off Reservations first." (without asking), and the table does not move.
+  5. The notice stays until it is closed or until another app is turned on or off; the app stays "Active".
 In: the running apps that need it, the reason of the app that refuses, or the business's country and the apps it
 requires.
 Out: nothing.

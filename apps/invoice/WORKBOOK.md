@@ -131,7 +131,7 @@ están canceladas ni sustituidas). El botón **+** abre la hoja de una factura n
 de emitir no aparece, ni tampoco «Marcar pagada». La lista se pone al día sola cuando se emite, se
 rectifica o se paga una factura en cualquier dispositivo.
 Vacía: «Aún no hay facturas.». Cargando: «Cargando…». Error: el mensaje con «Reintentar». Un rechazo de
-una acción de fila sale como aviso encima de la tabla.
+una acción de fila sale en un aviso que flota y se va solo, sin mover la tabla.
 
 #### Ficha de factura
 Se abre desde una fila de **Facturas** (`/invoice/invoices/<id>`) y es la propia factura: su A4, el que genera el
