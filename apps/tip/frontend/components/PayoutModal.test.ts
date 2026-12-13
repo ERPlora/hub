@@ -62,6 +62,16 @@ describe('PayoutModal', () => {
     expect(s.inDoc('tip-payout-error')?.textContent).toContain('The tips could not be paid.');
   });
 
+  it('a closed drawer is said until another way is chosen, without pressing «Pay» again (hub#3322)', async () => {
+    const s = await setup();
+    const closed = 'The cash register is closed: open a cash session to pay in cash.';
+    s.answer(409, { error: { code: 'tip.cash_register_closed', message: closed, fields: { way: closed } } });
+    await s.submit();
+    expect(s.inDoc('tip-payout-error')?.textContent).toContain(closed);
+    await click(s.inDoc('tip-payout-way-other'));
+    expect([s.pressed('other'), s.inDoc('tip-payout-error')?.textContent ?? '']).toEqual(['true', '']);
+  });
+
   it('opened again, it starts clean: no refusal, all that is pending and in cash', async () => {
     const s = await setup();
     s.answer(409, { error: { code: 'tip.payout_over_pending', message: 'You cannot pay more than what is pending.' } });

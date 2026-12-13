@@ -8,6 +8,7 @@ import { click, ionValue, mountVerifactu } from '../__tests__/mount-verifactu';
 import CancelRecordModal from './CancelRecordModal.vue';
 
 const RECORD = { id: 'r1', invoice_number: 'TICKET-2026-000001' };
+const prop = (el: Element | null, name: string): unknown => (el as unknown as Record<string, unknown>)[name];
 
 async function setup() {
   const m = await mountVerifactu(CancelRecordModal, { props: { open: true, record: RECORD } });
@@ -22,11 +23,19 @@ describe('CancelRecordModal', () => {
     expect(s.find('verifactu-cancel-note').text()).toContain('issued by error');
   });
 
-  it('asks for the reason before sending anything', async () => {
+  it('asks for the reason under its field before sending anything, and the words go as soon as one is typed (hub#3322)', async () => {
     const s = await setup();
+    const reason = () => s.inDoc('verifactu-cancel-reason');
+    const said = () => [prop(reason(), 'errorText') ?? '', reason()?.classList.contains('ion-invalid'), !!s.inDoc('verifactu-cancel-error')];
     await s.submit();
     expect(s.sent()).toEqual([]);
-    expect(s.inDoc('verifactu-cancel-error')?.textContent).toContain('Write why the invoice was issued by error.');
+    expect(said()).toEqual(['Write why the invoice was issued by error.', true, false]);
+    reason()?.dispatchEvent(new Event('input', { bubbles: true }));
+    await ionValue(reason(), 'Issued twice', 'ionInput');
+    expect(said()).toEqual(['', false, false]);
+    await ionValue(reason(), '', 'ionInput');
+    await s.submit();
+    expect([said()[0], s.sent()]).toEqual(['Write why the invoice was issued by error.', []]);
   });
 
   it('cancels the record with the reason and says so', async () => {
