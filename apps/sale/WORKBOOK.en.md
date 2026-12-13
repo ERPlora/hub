@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:9e63849edbfe -->
+<!-- from WORKBOOK.md sha256:7f1cab0c0031 -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -135,9 +135,11 @@ or with the phone's back button. Two areas:
   ("All" first and, with Services, "Services" after it; the rest, in the position the business gave them
   and, at equal position, by name: INVENTORY-F08; each with its whole name, on two lines if it is very
   long; if they do not all fit, the strip slides and, from the moment it opens, fades the edge that hides
-  more), the magnifier that opens the search ("Search product…", by name or SKU; with Services it also
-  searches its services), the microphone key ("Speak") and the grid: articles with their initials, their
-  unit and their price (what is sold out, greyed with "Sold out"), and at the end the "Open price" tile. In
+  more), the magnifier that opens the search ("Search product…", by name or SKU, each article with its price
+  and, when it is not for one unit, the quantity it is for, "€32.00 / kg"; with Services it also searches its
+  services), the microphone key ("Speak") and the grid: articles with their initials, their price and, when it
+  is not for one unit, the quantity it is for ("kg", "100 g") (what is sold out, greyed with "Sold out"), and
+  at the end the "Open price" tile. In
   "Services", each service with its initials, its duration and its price ("From", "Hourly", "Variable" or
   "Free" if it is not a fixed price). With many articles, "Load more", at the end of the grid, brings the
   next ones.

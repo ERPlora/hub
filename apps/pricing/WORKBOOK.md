@@ -172,7 +172,8 @@ vuelve a **Tarifas**.
 Debajo, **Precios**: buscador «Buscar producto o servicio…», columnas **Artículo** (nombre),
 **Tipo** (Producto o Servicio), **SKU**, **Desde** (la cantidad mínima, con su unidad), **Precio** y
 **Precio de ficha** (el de Inventario; «—» en un servicio). Los precios, en la divisa de la tarifa; el de
-ficha, en la del negocio. Orden
+ficha, en la del negocio; los dos, con la cantidad a la que se refieren si no es por una unidad («30,00 € / kg»).
+Orden
 por Artículo, Desde y Precio; filtro por Tipo, con el embudo; 50 por página. Si no cabe, lo último en salir son el
 precio y desde cuántos.
 
@@ -309,8 +310,8 @@ Pantalla: Tarifa (detalle)
 Pasos:
 1. Pulsa una tarifa en la tabla: se abre su detalle.
 2. Busca por nombre o SKU, filtra por Tipo u ordena.
-Entra: los precios de la tarifa; de un producto, su nombre, SKU, unidad y precio de ficha de
-Inventario, al día; de un servicio, su nombre.
+Entra: los precios de la tarifa; de un producto, su nombre, SKU, unidad, precio de ficha y la cantidad a la que se
+refieren sus precios, de Inventario, al día; de un servicio, su nombre.
 Sale: nada. Por la API y el asistente, también los precios de un producto o un servicio en todas las
 tarifas.
 Si falla: «Esta tarifa no existe».
