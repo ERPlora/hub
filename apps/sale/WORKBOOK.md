@@ -546,7 +546,7 @@ Pasos:
 1. Con «Activar caja» encendido en Caja y sin sesión de caja abierta, cobra en efectivo (también un
    cobro repartido con una parte en efectivo).
 2. La hoja **Cobro** no cobra nada y dice «La caja está cerrada: abre una sesión de caja para cobrar en
-   efectivo.»; a quien puede abrirla le ofrece «Abrir sesión de caja», que abre encima del cobro la
+   efectivo.», que se quita en cuanto se elige otra forma de pago; a quien puede abrirla le ofrece «Abrir sesión de caja», que abre encima del cobro la
    ventana de apertura de **Caja**, con «Cajón», «Fondo de apertura» y «Notas». La pantalla **Vender**
    no cambia: la cuenta sigue ahí.
 3. Pulsa «Abrir sesión»: la ventana se cierra, sale «Sesión abierta» y el cobro sigue como estaba, ya
@@ -1248,7 +1248,8 @@ Con Facturación, la rectificativa del tique entero (R5, serie «RECT») en la m
 (INVOICE-F07); si el tique había quedado pendiente, se emite antes, en la misma anulación. Si Facturación
 sigue sin poder, la anulación sigue adelante y los dos documentos quedan pendientes, a la vista
 (SALE-F29, «Emitir ahora»). Inventario repone el stock (INVENTORY-F23) y Clientes resta la compra (CUSTOMER-F21).
-Si falla: sin motivo, «Hace falta un motivo para anular una venta»; una venta que la persona no ve (la de
+Si falla: sin motivo, «Hace falta un motivo para anular una venta» bajo el motivo, que se quita en cuanto se escribe y
+vuelve si se pulsa «Anular» otra vez sin él; una venta que la persona no ve (la de
 otro, para un empleado), «Esa venta no existe.»; si se cobró como factura
 completa, «Esta venta lleva factura completa: emite una factura rectificativa en vez de anularla.»;
 con devoluciones, «Esta venta ya tiene devoluciones: devuelve el importe que queda en vez de
