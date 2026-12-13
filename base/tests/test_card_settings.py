@@ -14,6 +14,9 @@ from base.assistant import card_settings
         "sale.settings.update",
         # A record it sends is a setting's value (the default tax category), not what it changes.
         "service.settings.update",
+        # The printer of a function said by its name: a read of the settings finds it, but an app keeps its settings
+        # once, with no record of their own to name.
+        "printing.settings.update",
         "inventory.config.update",
         "invoice.issuer.update",
         "invoice.quote_numbering.update",

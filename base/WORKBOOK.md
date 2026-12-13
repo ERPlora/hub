@@ -71,6 +71,8 @@ llenarse.
   declara los suyos, no aparece nada suyo en la lista ni en el tablero.
 - La app de ejemplo (Demo) sale en el menú, en «Mis apps» y con un paso, un panel y un contador de ejemplo
   en el Inicio solo en desarrollo, en las pruebas y en un negocio de demostración: nunca en el de un cliente.
+- Un doble toque en un botón o en una acción de una fila (en una tableta un toque se repite a menudo) hace la acción
+  una sola vez y no enseña ningún aviso de error; si la acción avisa de que salió bien, lo avisa una vez.
 
 ## Pantallas
 
