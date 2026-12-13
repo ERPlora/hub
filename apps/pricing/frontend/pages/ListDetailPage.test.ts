@@ -49,6 +49,15 @@ describe('ListDetailPage', () => {
     expect(s.summary()).toEqual(['VIP', 'VIP', 'EUR', 'Tax included', 'From Jul 1, 2026', 'Active']);
   });
 
+  it('sits under the app’s tabs with Price Lists lit, the tab it opens from', async () => {
+    const s = await setup();
+    const page = s.wrapper.findComponent(AppPage);
+    expect((page.props('tabs') as Array<{ id: string }>).map((tab) => tab.id)).toEqual(['lists', 'discounts']);
+    expect(page.props('tabsLabel')).toBe('Price Lists sections');
+    const tabbar = s.wrapper.find('ion-segment.tabbar').element as HTMLElement & { value?: string };
+    expect(tabbar.value ?? tabbar.getAttribute('value')).toBe('lists');
+  });
+
   it('paints Item, Type, SKU, From with its unit, Price and Catalog price', async () => {
     const s = await setup();
     await s.result(LIST, VIP);

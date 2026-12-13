@@ -1,4 +1,4 @@
-"""The pricing app declares its module metadata, its menu entry, its permissions, what each role gets,
+"""The pricing app declares its module metadata, its menu entries, its permissions, what each role gets,
 and the assistant's contract of every operation (``ai`` and described input fields)."""
 
 import pytest
@@ -11,6 +11,7 @@ from base import assistant
 from base.assistant.cards import check_of
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
+from base.tests.shell_icons import shell_icon_registry
 
 PERMISSIONS = ["pricing.view", "pricing.manage"]
 #: The reads that find what a write takes by the words a person said, by the names that write gives its data: no tool
@@ -137,12 +138,17 @@ def test_every_granted_permission_is_declared():
             assert permission == "pricing.*" or permission in config.permissions, permission
 
 
-def test_navigation_is_the_one_entry_of_the_old_module_with_a_registered_icon():
+def test_navigation_is_price_lists_then_discounts_both_for_whoever_manages():
     entries = pricing_app().navigation
     assert all(isinstance(entry, Nav) for entry in entries)
-    assert [(entry.id, str(entry.label), entry.icon, entry.path) for entry in entries] == [
-        ("lists", "Price Lists", "ion:pricetag", "/pricing/lists"),
+    assert [(entry.id, str(entry.label), entry.icon, entry.path, entry.permission) for entry in entries] == [
+        ("lists", "Price Lists", "ion:pricetag", "/pricing/lists", "pricing.manage"),
+        ("discounts", "Discounts", "ion:ticket-outline", "/pricing/discounts", "pricing.manage"),
     ]
+
+
+def test_the_discounts_entry_icon_is_registered_in_the_shell():
+    assert "'ticket-outline'" in shell_icon_registry()
 
 
 # The operations and the assistant's contract

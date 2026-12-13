@@ -183,7 +183,7 @@ test(`PRICING-F13 in Poland the server prices a line in złoty, the currency bas
 
 test(`PRICING-F11 editing an amount-per-unit rule in złoty shows it in złoty and «Save» keeps it`, async ({ page }) => {
   // flow: PRICING-F11
-  await login(page, A, '/pricing/lists');
+  await login(page, A, '/pricing/discounts');
   const code = `${CODE}R`;
   const name = `E2E Pricing currency ${RUN} rule`;
   const made = await post<{ id: string }>(page.context(), '/pricing/rules', { code, name, rule_type: 'fixed', amount: 50, applies_to: 'all' });

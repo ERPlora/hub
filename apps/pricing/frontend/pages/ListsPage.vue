@@ -1,25 +1,21 @@
 <script setup lang="ts">
-// Price Lists (WORKBOOK «Pantallas · Tarifas»): the old module's one screen, «Price lists» on top and
-// «Discount rules» under it, each its own live table with its title (PRICING-F01 to F05, F09 to F12). A list opens its
-// detail with its prices (ListDetailPage).
+// Price Lists → Price Lists (WORKBOOK «Pantallas · Tarifas»): the price lists, one live table filling the page under
+// the app's tabs (PRICING-F01 to F05). A list opens its detail with its prices (ListDetailPage).
 import { AppPage } from '@erplora/ui/shell';
 
 import PriceListsTable from '../components/PriceListsTable.vue';
-import RulesTable from '../components/RulesTable.vue';
+import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+
+const tabs = useAppTabs('pricing');
 </script>
 
 <template>
-  <AppPage :title="$t('pricing.title')">
-    <div class="pricing-page">
-      <PriceListsTable />
-      <RulesTable />
-    </div>
+  <AppPage
+    :title="$t('pricing.title')"
+    content-layout="fill"
+    :tabs="tabs"
+    :tabs-label="$t('pricing.tabs.label')"
+  >
+    <PriceListsTable />
   </AppPage>
 </template>
-
-<style scoped>
-.pricing-page {
-  display: grid;
-  gap: 8px;
-}
-</style>

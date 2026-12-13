@@ -89,5 +89,4 @@ test('a list that starts filtered remembers on a reload that the person took tha
   await page.reload();
   await expect(lists('filters-toggle')).toBeVisible();
   await expect(lists('filters-count')).toHaveCount(0);
-  await expect(shown(page).locator('[data-testid=pricing-rules-filters-count]')).toHaveText('1');
 });

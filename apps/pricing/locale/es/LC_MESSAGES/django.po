@@ -18,6 +18,9 @@ msgstr ""
 msgid "Price Lists"
 msgstr "Tarifas"
 
+msgid "Discounts"
+msgstr "Descuentos"
+
 msgid "Price lists per customer group, with dates and quantity breaks, and automatic discounts."
 msgstr "Tarifas por grupo de clientes, con fechas y tramos por cantidad, y descuentos automáticos."
 

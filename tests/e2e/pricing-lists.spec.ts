@@ -1,7 +1,7 @@
 // Price Lists in Chrome, hidden (WORKBOOK PRICING-F01 to F13), with the real Inventory and Customers
 // apps: the owner creates a VIP list for a customer group of Customers (a repeated code is refused),
-// opens it and puts the price of an Inventory product in it, creates a 10 % rule on that product, and the
-// server prices the VIP customer's line with the list and the rule (`pricing.price.resolve`); the rule is
+// opens it and puts the price of an Inventory product in it, creates a 10 % rule on that product in the Discounts
+// tab, and the server prices the VIP customer's line with the list and the rule (`pricing.price.resolve`); the rule is
 // deactivated (asking first) and the discount goes. Each screen is captured in three viewports.
 // Everything this spec creates is named «E2E Price …» (codes E2EPR…) and removed before and after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
@@ -111,7 +111,7 @@ test('A VIP list with an Inventory product, a rule, and the price of a VIP custo
 
     // A new list for the group (PRICING-F02).
     let view = shown(page);
-    await expect(view.locator('h2').first()).toHaveText('Price lists');
+    await expect(view.getByTestId('tab-lists')).toHaveClass(/segment-button-checked/);
     await ready(page, 'pricing-lists');
     await view.locator('[data-testid=pricing-lists-add]').click();
     await page.locator('[data-testid=pricing-list-form-code] input').fill(listCode);
@@ -153,8 +153,8 @@ test('A VIP list with an Inventory product, a rule, and the price of a VIP custo
     await expect(itemRow).toContainText('€15.00');
     await page.screenshot({ path: shot('pricing-detail-desktop') });
 
-    // A 10 % rule on that product (PRICING-F10).
-    await page.goto(`${A}/pricing/lists`);
+    // A 10 % rule on that product, in the Discounts tab (PRICING-F10).
+    await page.goto(`${A}/pricing/discounts`);
     view = shown(page);
     await ready(page, 'pricing-rules');
     await view.locator('[data-testid=pricing-rules-add]').click();
@@ -170,7 +170,7 @@ test('A VIP list with an Inventory product, a rule, and the price of a VIP custo
     const ruleRow = view.locator('[data-testid=pricing-rules-row]', { hasText: ruleCode });
     await expect(ruleRow).toContainText('10%');
     await expect(ruleRow).toContainText(productName);
-    await page.screenshot({ path: shot('pricing-lists-desktop') });
+    await page.screenshot({ path: shot('pricing-discounts-desktop') });
 
     // The server prices the VIP customer's line: the list's 12.00 €, minus the rule's 10 % (PRICING-F13).
     const asked = `/pricing/prices/resolve?product=${encodeURIComponent(sku)}&customer=${encodeURIComponent(customerName)}&quantity=2`;

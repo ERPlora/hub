@@ -1,7 +1,8 @@
 // Price Lists, flow by flow, in Chrome against the real Inventory and Customers apps (apps/pricing/WORKBOOK.md),
 // each flow with its screenshots at 390, 834 and 1440:
-//   - PRICING-F01: the lists, searched; «Inactive» shows the deactivated one; both sections have their
-//     title and, on a phone, a row says the list's name once and its long code waits whole under it;
+//   - PRICING-F01: the lists, searched; «Inactive» shows the deactivated one; the lists are the screen's one table,
+//     under the app's tabs with Price Lists lit, and, on a phone, a row says the list's name once and its long code
+//     waits whole under it;
 //   - PRICING-F02: «+» creates a list; on a phone, a repeated code is said under «Code», in sight, and nothing
 //     is created;
 //   - PRICING-F03: «Edit» opens «Editing price list — <name>» with what it has; the row shows the change;
@@ -10,7 +11,7 @@
 //   - PRICING-F06: the list's detail with its prices and the catalog's, thousands grouped;
 //   - PRICING-F07: «+» puts an Inventory product's price from a quantity;
 //   - PRICING-F08: «Edit» changes a price; «Remove» asks first and the price goes;
-//   - PRICING-F09: the rules, each type with its value (an amount rule never says 0);
+//   - PRICING-F09: the rules, in the Discounts tab, each type with its value (an amount rule never says 0);
 //   - PRICING-F10: «+» creates an amount-per-unit rule on every product;
 //   - PRICING-F11: «Edit» opens «Editing rule — <name>»; the row shows the new priority;
 //   - PRICING-F12: «Deactivate» asks first; the rule waits under «Inactive» until «Activate».
@@ -57,7 +58,6 @@ const ITEMS = 'pricing-items';
 async function openLists(page: Page, filter: string): Promise<void> {
   await login(page, A, '/pricing/lists');
   await ready(page, LISTS);
-  await ready(page, RULES);
   await search(page, LISTS, filter);
 }
 
@@ -70,9 +70,10 @@ test('PRICING-F01: the lists, searched and filtered by status, on every screen s
   const summer = await newList(page, s, 'SUMMER', { valid_from: '2026-07-01', valid_until: '2026-08-31' });
   await post(page.context(), '/pricing/price_lists/deactivate', { id: summer.id }, 200);
   await ready(page, LISTS);
-  // Both sections have their title.
-  await expect(shown(page).locator('h2', { hasText: /^Price lists$/ })).toBeVisible();
-  await expect(shown(page).locator('h2', { hasText: /^Discount rules$/ })).toBeVisible();
+  // The lists are the screen's one table, under the app's tabs: Price Lists lit, Discounts beside it.
+  await expect(shown(page).locator(`[data-testid^="${RULES}"]`)).toHaveCount(0);
+  await expect(shown(page).getByTestId('tab-lists')).toHaveClass(/segment-button-checked/);
+  await expect(shown(page).getByTestId('tab-discounts')).toBeVisible();
 
   await search(page, LISTS, `${CODE}${s}`);
   await expect(row(page, LISTS, wholesale.name)).toBeVisible();
@@ -310,7 +311,7 @@ test('PRICING-F08: «Edit» changes a price; «Remove» asks first and the price
 test('PRICING-F09: the rules, each type with its value', async ({ page }) => {
   // flow: PRICING-F09
   const s = stamp();
-  await login(page, A, '/pricing/lists');
+  await login(page, A, '/pricing/discounts');
   const percent = await newRule(page, s, 'PCT', { rule_type: 'percent', percent: '10' });
   const amount = await newRule(page, s, 'AMT', { rule_type: 'fixed', amount: 50, applies_to: 'products' });
   const buyGet = await newRule(page, s, 'BXG', { rule_type: 'buy_x_get_y', buy_quantity: 2, get_quantity: 1 });
@@ -338,7 +339,7 @@ test('PRICING-F09: the rules, each type with its value', async ({ page }) => {
 
 /** «+» on the rules of this run (`s`): «New discount rule», with its code and name typed. */
 async function newRuleForm(page: Page, s: string, code: string, name: string): Promise<Locator> {
-  await login(page, A, '/pricing/lists');
+  await login(page, A, '/pricing/discounts');
   await ready(page, RULES);
   await search(page, RULES, `${CODE}${s}`);
   await shown(page).locator(`[data-testid=${RULES}-add]`).click();
@@ -396,7 +397,7 @@ test('PRICING-F10: tiers that do not rise are refused under them, and the line g
 test('PRICING-F11: «Edit» opens the rule with what it has and the row shows the change', async ({ page }) => {
   // flow: PRICING-F11
   const s = stamp();
-  await login(page, A, '/pricing/lists');
+  await login(page, A, '/pricing/discounts');
   const rule = await newRule(page, s, 'EDIT', { rule_type: 'percent', percent: '5' });
   await ready(page, RULES);
   await search(page, RULES, rule.code);
@@ -416,7 +417,7 @@ test('PRICING-F11: «Edit» opens the rule with what it has and the row shows th
 test('PRICING-F12: «Deactivate» asks first; the rule waits under Inactive until «Activate»', async ({ page }) => {
   // flow: PRICING-F12
   const s = stamp();
-  await login(page, A, '/pricing/lists');
+  await login(page, A, '/pricing/discounts');
   const rule = await newRule(page, s, 'OFF', { rule_type: 'percent', percent: '20' });
   await ready(page, RULES);
   await search(page, RULES, rule.code);

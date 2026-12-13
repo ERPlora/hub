@@ -36,11 +36,14 @@ import { formatMoney, formatQuantity, listMoney, useBusinessMoney } from '../lib
 import { taxBasisLabel } from '../lib/rules';
 import type { Kind } from '../operations/fields';
 import type { PriceItemListIn, PriceItemOut } from '../operations/prices';
+import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const KINDS: readonly Kind[] = ['product', 'service'];
 
 const props = defineProps<{ id: string }>();
 
+// The detail hangs from the lists' path, so the tab bar lights Price Lists.
+const tabs = useAppTabs('pricing');
 const session = useSession();
 const router = useRouter();
 const t = useT();
@@ -166,6 +169,8 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
   <AppPage
     :title="list?.name ?? $t('pricing.title')"
     back-href="/pricing/lists"
+    :tabs="tabs"
+    :tabs-label="$t('pricing.tabs.label')"
   >
     <template
       v-if="canManage && list"

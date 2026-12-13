@@ -79,7 +79,7 @@ test('PRICING-F16: «Delete» asks first and the list goes with its prices, from
 test('PRICING-F17: «Delete» asks first and the rule goes, its code free again', async ({ page }) => {
   // flow: PRICING-F17
   const s = stamp();
-  await login(page, A, '/pricing/lists');
+  await login(page, A, '/pricing/discounts');
   await saveSessionForTheSweep(page.context());
   const rule = await newRule(page, s, 'GONE', { rule_type: 'percent', percent: '15' });
   await ready(page, RULES);

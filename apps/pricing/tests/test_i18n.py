@@ -56,7 +56,7 @@ def test_spanish_texts_are_the_old_modules():
     with translation.override("es"):
         config = apps.get_app_config("pricing")
         assert str(config.verbose_name) == "Tarifas"
-        assert [str(nav.label) for nav in config.navigation] == ["Tarifas"]
+        assert [str(nav.label) for nav in config.navigation] == ["Tarifas", "Descuentos"]
         assert [str(label) for label in DiscountRule.Type.labels] == [
             "Porcentaje",
             "Importe por unidad",

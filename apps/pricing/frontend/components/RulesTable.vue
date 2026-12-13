@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Price Lists → «Discount rules» (WORKBOOK «Pantallas · Tarifas»; PRICING-F09 to F12): the live
+// Price Lists → Discounts (WORKBOOK «Pantallas · Descuentos»; PRICING-F09 to F12): the live
 // `pricing.rule.list` in a server-side DataTable — Name, Code, Type, Value (one column with its unit,
 // neither sorted nor filtered, its units differ), Applies to (with the customer
 // group), Validity, Priority and Status —, «Search code or name…», column filters behind the funnel (Status
@@ -159,7 +159,7 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
 </script>
 
 <template>
-  <section class="pricing-section">
+  <section class="pricing-section page-fill">
     <PageNotices
       testid="pricing-rules"
       :status="status"
@@ -179,7 +179,7 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="pricing-rules"
-      :title="$t('pricing.rules.heading')"
+      fill
       :list-query="{ operation: 'pricing.rule.list', params: { ...listParams() } }"
       server-side
       searchable
@@ -253,8 +253,8 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
 </template>
 
 <style scoped>
+/* A `.page-fill` stack (polish.css): the notices keep their height and the table takes the rest of the page. */
 .pricing-section {
-  display: grid;
   gap: 8px;
 }
 </style>
