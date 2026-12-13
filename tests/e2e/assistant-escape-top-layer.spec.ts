@@ -15,13 +15,33 @@ const QUOTE = '/invoice/quotes/new';
 
 const openMenu = (page: Page): Locator => page.locator('ion-popover:not(.overlay-hidden)');
 
-/** While Ionic opens a menu it is on screen with the focus still on the page: Ionic moves it in once it has opened. */
-async function menuOpening(page: Page): Promise<void> {
-  await page.waitForFunction(
-    () => document.querySelector('ion-popover:not(.overlay-hidden)') && !document.activeElement?.closest('ion-popover'),
-    undefined,
-    { polling: 'raf' },
-  );
+/** Opens the menu behind `door` and presses Escape while Ionic is still opening it: the menu is on screen with the focus
+ *  still on the page, and Ionic moves it in once its entry, about 100 ms, has played. The page tells the test the moment
+ *  the menu shows (a frame-by-frame poll can miss so short a window on a busy machine), and records where the focus was
+ *  when the key arrived. */
+async function escapeWhileOpening(page: Page, door: Locator): Promise<void> {
+  let shows = () => {};
+  const menuShown = new Promise<void>((done) => (shows = done));
+  await page.exposeBinding('e2eMenuShows', () => shows());
+  await page.evaluate(() => {
+    const watch = new MutationObserver(() => {
+      if (!document.querySelector('ion-popover:not(.overlay-hidden)')) return;
+      watch.disconnect();
+      void (window as unknown as { e2eMenuShows: () => Promise<void> }).e2eMenuShows();
+    });
+    watch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+    const record = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      Object.assign(window, { e2eFocusInMenu: !!document.activeElement?.closest('ion-popover') });
+      removeEventListener('keydown', record, true);
+    };
+    addEventListener('keydown', record, true);
+  });
+  await door.click();
+  await menuShown;
+  await page.keyboard.press('Escape');
+  const inMenu = await page.evaluate(() => (window as unknown as { e2eFocusInMenu?: boolean }).e2eFocusInMenu);
+  expect(inMenu, 'Escape came while the menu was opening, the focus not in it yet').toBe(false);
 }
 
 let context: BrowserContext;
@@ -39,9 +59,7 @@ async function signedIn(browser: Browser, language: 'en' | 'es', viewport: { wid
 
 async function escapeClosesOnlyTheMenu(page: Page, door: Locator): Promise<void> {
   await openAssistant(page);
-  await door.click();
-  await menuOpening(page);
-  await page.keyboard.press('Escape');
+  await escapeWhileOpening(page, door);
   await expect(openMenu(page)).toHaveCount(0);
   await expect(panel(page)).toHaveAttribute('data-open', 'true');
   await door.click();
