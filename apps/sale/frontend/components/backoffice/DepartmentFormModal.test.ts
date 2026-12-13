@@ -103,6 +103,16 @@ describe('DepartmentFormModal: «New section»', () => {
     expect(s.field('tax').errorText).toBeFalsy();
   });
 
+  it('a Position typed with a comma («1,5») is sent as typed, for the server to refuse under it, never as no position', async () => {
+    const s = await setup();
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { sort_order: 'Enter a whole number.' } } });
+    await s.type('name', 'Butchery');
+    await s.chooseTax('general');
+    await s.type('order', '1,5');
+    await click(s.submit());
+    expect(s.sent().at(-1)?.body).toMatchObject({ sort_order: '1,5' });
+  });
+
   it('sends sale.department.create with the name trimmed, the category’s key and the position, then closes', async () => {
     const s = await setup();
     s.answer(201, { ...FRUIT, id: 'd9', name: 'Butchery' });

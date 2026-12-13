@@ -77,6 +77,15 @@ describe('QuickNoteFormModal: «New quick note»', () => {
     expect([s.field('text').value, s.field('order').value]).toEqual(['', '0']);
   });
 
+  it('a Position typed with a comma («1,5») is sent as typed, for the server to refuse under it, never as no position', async () => {
+    const s = await setup();
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { sort_order: 'Enter a whole number.' } } });
+    await s.type('text', 'no ice');
+    await s.type('order', '1,5');
+    await click(s.submit());
+    expect(s.sent().at(-1)?.body).toEqual({ text: 'no ice', sort_order: '1,5' });
+  });
+
   it('a Position left blank goes as 0, the server’s first place', async () => {
     const s = await setup();
     s.answer(201, { id: 'n9', text: 'no ice', sort_order: 0 });
