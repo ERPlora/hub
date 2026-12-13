@@ -179,7 +179,7 @@ test('MODIFIER-F06: the till asks the groups of the burger and of its category, 
   await shown(page).locator(`[data-testid=pos-product-${burger.id}]`).click();
   const sheet = optionsSheet(page);
   await expect(sheet).toBeVisible();
-  await expect(sheet.locator('[data-testid=pos-options-title]')).toHaveText(`${burger.name} (${burger.sku})`);
+  await expect(sheet.locator('[data-testid=pos-options-title]')).toHaveText(burger.name);
   // Its category's group first (by its order), each once, with its rule.
   await expect(sheet.locator('[data-testid^=pos-options-group-]')).toHaveCount(3);
   await expect(sheet.locator(`[data-testid=pos-options-rule-${groups.doneness}]`)).toHaveText('Choose 1');
