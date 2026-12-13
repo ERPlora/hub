@@ -90,12 +90,26 @@ def test_an_address_that_no_longer_accepts_its_password_sends_nothing_and_says_w
     assert refused.value.message == str(REASONS["invoice.email_password_rejected"])
 
 
+def test_an_address_that_lost_its_microsoft_permission_sends_nothing_and_says_to_sign_in_again(mailbox):
+    mailbox["senders"] = [business_mail.Sender(CITAS, "email_inbox", business_mail.SIGNED_OUT)]
+
+    with pytest.raises(Conflict) as refused:
+        asked(manual(), to=ANA, send_from=CITAS)
+
+    assert refused.value.code == "invoice.email_signed_out"
+    assert refused.value.message == (
+        "The address it was to be sent from lost its permission at Microsoft. Sign in with Microsoft again in the "
+        "email inbox's Settings and send it again."
+    )
+
+
 @pytest.mark.parametrize(
     ("why", "code"),
     [
         (business_mail.REFUSED, "invoice.email_refused"),
         (business_mail.UNAVAILABLE, "invoice.email_unavailable"),
         (business_mail.PASSWORD_REJECTED, "invoice.email_password_rejected"),
+        (business_mail.SIGNED_OUT, "invoice.email_signed_out"),
     ],
 )
 def test_what_the_accounts_server_did_not_take_is_told_as_any_email(mailbox, send, why, code):
