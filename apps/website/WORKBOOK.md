@@ -210,6 +210,8 @@ largos, un enlace que no empieza por https, «Escribe un teléfono: números, es
 «Escribe un correo electrónico válido.», «La hora de apertura y la de cierre no pueden ser la misma.», «Cada día solo
 puede aparecer una vez.», «Pega el enlace de tu negocio en Google Maps, o su Place ID.» o «Esta imagen no se subió a
 la página web de este negocio: vuelve a subirla.».
+Con un cambio rechazado sin corregir, salir de la pantalla pregunta antes «¿Descartar los cambios?»: «Seguir editando»
+se queda para corregirlo y «Descartar cambios» sale sin él.
 Implicados: WEBSITE-F02, WEBSITE-F03, WEBSITE-F04, WEBSITE-F11, WEBSITE-F12
 
 ### WEBSITE-F02 Elegir el diseño, la paleta y el fondo

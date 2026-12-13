@@ -767,13 +767,13 @@ def test_a_ticket_discount_is_kept_on_the_check(coffee):
         changed.discount_amount,
         changed.discount_approved,
     ) == (Decimal("12.50"), 30, False)
-    # The amount is kept when not sent; the provisional total does not change.
+    # The amount is kept when not sent; the provisional total is what the till charges: 300 − 5 % − 30.
     changed = run("sale.order.set_discount", {**ref, "discount_percent": "5"})
     assert (
         changed.discount_percent,
         changed.discount_amount,
         changed.provisional_total,
-    ) == (Decimal("5.00"), 30, 300)
+    ) == (Decimal("5.00"), 30, 255)
 
 
 def test_a_ticket_discount_over_the_cap_is_the_managers(coffee):

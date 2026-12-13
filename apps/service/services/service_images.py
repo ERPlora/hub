@@ -31,6 +31,7 @@ PHOTOS = "service/services/"
         "its id or its name: an image of ERPlora's shared library by its reference (catalog:<folder>/<name>, from service.service.suggest_image or "
         "base.catalog_image.search), or empty to show none (its initials).",
         "risk": "normal",
+        "check": "service.service.get",
         "asks": {
             "en": ("put the second picture on the manicure service", "use that drawing as the beard trim's photo"),
             "es": ("ponle al tinte la foto que me has propuesto", "usa la segunda imagen para el servicio de manicura"),

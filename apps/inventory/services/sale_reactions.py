@@ -43,9 +43,9 @@ def apply_sale(ctx: OperationContext, data: SaleCompletedIn) -> dict:
     nothing; without «selling without stock» an article that does not reach is not lowered. A sale
     seen before, or voided before it arrived, changes nothing.
     """
-    sale, created = _sale_stock(data.sale_id, SaleStock.State.UNMOVED)
+    sale, created = sale_stock(data.sale_id, SaleStock.State.UNMOVED)
     if not created:
-        return _sale_result(sale, applied=False, movements=0)
+        return sale_result(sale, applied=False, movements=0)
     # INVENTORY-F16: the numbers the ledger shows and finds this sale by.
     sale.sale_number = data.sale_number[: SaleStock._meta.get_field("sale_number").max_length]
     sale.document_number = _document_number(ctx, data.sale_id)[: SaleStock._meta.get_field("document_number").max_length]
@@ -55,6 +55,14 @@ def apply_sale(ctx: OperationContext, data: SaleCompletedIn) -> dict:
         for unit in (item.components or [item])
         if unit.product_id is not None and not unit.is_service and unit.quantity > 0
     ]
+    return lower_once(ctx, sale, units)
+
+
+def lower_once(ctx: OperationContext, sale: SaleStock, units: list[tuple[UUID, Decimal]]) -> dict:
+    """Lowers each ``(product, quantity)`` of a sale seen for the first time, with the sale as reference, and notes
+    whether it moved anything. Unknown or deleted products and articles without stock control move nothing; without
+    «selling without stock» an article that does not reach is not lowered. The low-stock crossing is decided once per
+    article, on the whole of it."""
     products = _locked({product_id for product_id, _ in units})
     settings = current_settings()
     before = {product_id: product.stock for product_id, product in products.items()}
@@ -65,15 +73,15 @@ def apply_sale(ctx: OperationContext, data: SaleCompletedIn) -> dict:
             continue
         if not settings.allow_sell_without_stock and product.stock < quantity:
             continue
-        _move(ctx, product, StockMovement.Type.SALE, -quantity, reference=str(data.sale_id))
+        _move(ctx, product, StockMovement.Type.SALE, -quantity, reference=str(sale.sale_id))
         moved += 1
     for product_id, product in products.items():
         if product.stock != before[product_id]:
-            _crossing(ctx, product, settings, before[product_id], StockMovement.Type.SALE, str(data.sale_id))
+            _crossing(ctx, product, settings, before[product_id], StockMovement.Type.SALE, str(sale.sale_id))
     if moved:
         sale.state = SaleStock.State.MOVED
     sale.save(update_fields=["state", "sale_number", "document_number", "updated_at"])
-    return _sale_result(sale, applied=True, movements=moved)
+    return sale_result(sale, applied=True, movements=moved)
 
 
 @operation(
@@ -94,9 +102,9 @@ def restore_sale(ctx: OperationContext, data: SaleVoidedIn) -> dict:
     A void that arrives before its sale is noted, so the late sale lowers nothing. A product deleted
     after the sale gets nothing back.
     """
-    sale, created = _sale_stock(data.sale_id, SaleStock.State.VOIDED)
+    sale, created = sale_stock(data.sale_id, SaleStock.State.VOIDED)
     if not created and sale.state == SaleStock.State.VOIDED:
-        return _sale_result(sale, applied=False, movements=0)
+        return sale_result(sale, applied=False, movements=0)
     restored = 0
     if not created and sale.state == SaleStock.State.MOVED:
         taken = _still_out(data.sale_id)
@@ -112,7 +120,7 @@ def restore_sale(ctx: OperationContext, data: SaleVoidedIn) -> dict:
     if not created:
         sale.state = SaleStock.State.VOIDED
         sale.save(update_fields=["state", "updated_at"])
-    return _sale_result(sale, applied=True, movements=restored)
+    return sale_result(sale, applied=True, movements=restored)
 
 
 @operation(
@@ -162,7 +170,7 @@ def restore_refund(ctx: OperationContext, data: SaleRefundedIn) -> dict:
     return _refund_result(note, applied=True, movements=moved)
 
 
-def _sale_stock(sale_id: UUID, state: str) -> tuple[SaleStock, bool]:
+def sale_stock(sale_id: UUID, state: str) -> tuple[SaleStock, bool]:
     """The sale's note, created with ``state`` if it is new, or the existing one with its row locked.
 
     Two deliveries of the same sale at once: the second waits on the unique key until the first commits.
@@ -185,7 +193,7 @@ def _document_number(ctx: OperationContext, sale_id: UUID) -> str:
     return found.invoice_number
 
 
-def _sale_result(sale: SaleStock, *, applied: bool, movements: int) -> dict:
+def sale_result(sale: SaleStock, *, applied: bool, movements: int) -> dict:
     return {"sale_id": sale.sale_id, "state": sale.state, "applied": applied, "movements": movements}
 
 

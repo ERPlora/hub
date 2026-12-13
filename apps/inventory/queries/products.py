@@ -315,6 +315,7 @@ def _product_row(product: Product, urls: images.Urls) -> dict:
         "ean13",
         "stock",
         "low_stock_threshold",
+        "box_weight",
         "track_stock",
         "is_active",
         "is_sold_out",

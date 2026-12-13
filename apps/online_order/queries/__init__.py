@@ -54,7 +54,9 @@ from base.catalog_groups import every_row, product_groups
 from base.operations import business_name, call
 from base.qr import public_url
 from . import delivery_zones as delivery_zones
+from . import said as said
 from . import table_payment as table_payment
+from . import waiting_tables as waiting_tables
 from .ordering_ahead import ahead_offer, ahead_time, current_settings, delivered_to, refuse_while_both_off
 
 PUBLIC = "online_order.public"
@@ -444,11 +446,11 @@ def list_orders(ctx: OperationContext, params: OrderListIn) -> dict:
     input=WaitingCountIn,
     output=WaitingCountOut,
     expose_api=True,
-    # The bell's counter.
+    # The bell's counter: only the orders ahead, since a table's order is decided from its table in the POS.
     ai=INTERNAL,
 )
 def count_pending(ctx: OperationContext, data: WaitingCountIn) -> dict:
-    return {"count": waiting_orders().count()}
+    return {"count": waiting_orders().exclude(channel=Order.Channel.DINE_IN).count()}
 
 
 @operation(

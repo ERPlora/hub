@@ -309,7 +309,7 @@ msgid "That time-off request does not exist in this business."
 msgstr "Esa solicitud de ausencia no existe en este negocio."
 
 msgid "Enter a valid email address."
-msgstr "Introduzca una dirección de correo electrónico válida."
+msgstr "Escribe un correo electrónico válido."
 
 msgid "Say which staff member: their id or their name."
 msgstr "Di de qué miembro del personal se trata: su id o su nombre."

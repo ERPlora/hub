@@ -5,7 +5,7 @@ import { configureAssistant, createAssistant, FormModal, installAssistant, useAs
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
-import { account, click, flush, ionValue, mountInbox } from '../__tests__/mount-inbox';
+import { account, click, flush, ionValue, marked, mountInbox } from '../__tests__/mount-inbox';
 import ComposeModal from './ComposeModal.vue';
 
 const SENT = { id: 'm1', conversation_id: 'c9', account_id: 'a2', status: 'queued', error_code: '', error_message: '' };
@@ -81,6 +81,17 @@ describe('ComposeModal', () => {
     expect((call.body as { send_key: string }).send_key).toMatch(/^[0-9a-f-]{36}$/);
     expect(m.wrapper.emitted('sent')).toEqual([['c9']]);
     expect(m.wrapper.emitted('update:open')).toEqual([[false]]);
+  });
+
+  it('says the server’s reason for «From» and the message under each', async () => {
+    const refusal = { error: { code: 'invalid_payload', message: 'Check the form.', fields: { account_id: 'Choose the account it leaves from.', text: 'Write the message.' } } };
+    const m = await mountCompose({ accountId: 'a1' }, [422, refusal]);
+    await m.fill('email-inbox-compose-to', 'pablo@example.com');
+    await m.fill('email-inbox-compose-subject', 'Hola');
+    await click(m.find('email-inbox-compose-send').element);
+    await flush();
+    expect(marked(m.find('email-inbox-compose-from'))).toEqual(['Choose the account it leaves from.', true]);
+    expect(marked(m.find('email-inbox-compose-text'))).toEqual(['Write the message.', true]);
   });
 
   it('says a refused address under its field, and sends again with the same key', async () => {

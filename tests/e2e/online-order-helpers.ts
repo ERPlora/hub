@@ -2,7 +2,7 @@
 // table's QR carries, the order a customer's phone sends from the table's page, the run's tables, a day open for pickup
 // and the pickup or delivery order a phone sends, and the orders and codes of a table and what the run made forgotten
 // after it.
-import { type Browser, type BrowserContext, expect, type Locator, type Page } from '@playwright/test';
+import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
 import { api } from './hub-api';
@@ -10,6 +10,7 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
+import { capture } from './captures';
 import { cardDeletes } from './customer-helpers';
 import { pickTime } from './date-time-fields';
 import { createProduct } from './inventory-helpers';
@@ -144,6 +145,25 @@ export async function endPhoneRun({ owner, visitor, run }: PhoneRun): Promise<vo
     restoreDrawer();
     await letOnlineOrdersGo(owner, run.turnedOn, visitor);
   }
+}
+
+/** The sizes a till is seen at, the desk first. */
+export const TILL_SIZES = [
+  { width: 1440, height: 900 },
+  { width: 820, height: 1180 },
+  { width: 375, height: 667 },
+] as const;
+
+/** `page` at each of the till's sizes, once `ready` holds there, kept with the test's results as
+ *  `<name>-<width>x<height>`; back at the desk after. */
+export async function atEachSize(page: Page, name: string, ready: () => Promise<void>): Promise<void> {
+  for (const size of TILL_SIZES) {
+    await page.setViewportSize(size);
+    await ready();
+    const body = await capture(page, `${name}-${size.width}x${size.height}`);
+    await test.info().attach(`${name}-${size.width}x${size.height}`, { body, contentType: 'image/png' });
+  }
+  await page.setViewportSize(TILL_SIZES[0]);
 }
 
 /** A table numbered `number` in the run's zone, listed in what the run made: its id. */

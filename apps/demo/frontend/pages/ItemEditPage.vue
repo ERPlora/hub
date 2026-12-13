@@ -73,6 +73,7 @@ async function save(): Promise<void> {
     <ItemForm
       v-else-if="original"
       v-model="form"
+      :saved="original"
       :error="error"
       :pending="pending"
       @submit="save"

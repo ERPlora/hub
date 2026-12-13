@@ -11,9 +11,13 @@ from pydantic import field_validator, model_validator
 from apps.service.schemas.fields import (
     AN_APPOINTMENT,
     A_CUSTOMER,
+    A_CUSTOMER_SAID,
     A_GRANT,
     A_MEMBER,
+    A_MEMBER_SAID,
     A_PACKAGE,
+    A_PACKAGE_SOLD_SAID,
+    A_PERFORMED_SERVICE_SAID,
     A_SALE,
     A_SALE_LINE,
     A_SERVICE,
@@ -76,12 +80,12 @@ class GrantListIn(PageIn):
 
 class GrantIn(In):
     package_id: UUID | None = Field(None, description="The package sold, by id.", json_schema_extra=A_PACKAGE)
-    package: Said | None = Field(None, description="The package sold, by name.")
+    package: Said | None = Field(None, description="The package sold, by name.", json_schema_extra=A_PACKAGE_SOLD_SAID)
     customer_id: UUID | None = Field(
         None, description="The customer who owns it (Customers), by id.", json_schema_extra=A_CUSTOMER
     )
     customer: Said | None = Field(
-        None, description="The customer who owns it, by name, phone or email."
+        None, description="The customer who owns it, by name, phone or email.", json_schema_extra=A_CUSTOMER_SAID
     )
     amount: Cents = Field(0, description="Amount paid for it, VAT included, in cents (minor units of the business's currency).")
     net_amount: Cents = Field(0, description="Taxable base of that amount, in cents (minor units of the business's currency).")
@@ -233,13 +237,17 @@ class RedeemIn(GrantRefIn):
     service_id: UUID | None = Field(
         None, description="The service performed, by id; the voucher must cover it.", json_schema_extra=A_SERVICE
     )
-    service: Said | None = Field(None, description="The service performed, by name.")
+    service: Said | None = Field(
+        None, description="The service performed, by name.", json_schema_extra=A_PERFORMED_SERVICE_SAID
+    )
     member_id: UUID | None = Field(
         None,
         description="The professional (Staff) who did it, by id: its value counts in their production.",
         json_schema_extra=A_MEMBER,
     )
-    member: Said | None = Field(None, description="The professional (Staff) who did it, by name.")
+    member: Said | None = Field(
+        None, description="The professional (Staff) who did it, by name.", json_schema_extra=A_MEMBER_SAID
+    )
     appointment_id: UUID | None = Field(
         None, description="The appointment it is spent on (Appointments), if any.", json_schema_extra=AN_APPOINTMENT
     )

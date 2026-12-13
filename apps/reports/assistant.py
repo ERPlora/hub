@@ -1,9 +1,10 @@
 """What the assistant is told in the notebook. The notebook's page offers it two tools of its own in the assistant's
 turn (``page_tools``): ``run_block``, which the page answers with ``reports.block.run``, and ``cannot_answer``. Their
-words and their parameters are written here, for the person asking: the sources they may use, with the columns they
-see and the filters of each list. The chat only asks for a block in words: the code that calculates it is written on
-the Hub's side (``writer``) and never reaches the screen. And ``told`` is what the model hears of a calculation: its
-outputs, or why it could not be calculated, in the person's words.
+words and their parameters are written here, for the person asking: the sources they may use, Reports' own and the
+lists the notebook was opened with by the columns they see and the filters of each list, and every other list of the
+apps by what its operation tells the assistant it holds. The chat only asks for a block in words: the code that
+calculates it is written on the Hub's side (``writer``) and never reaches the screen. And ``told`` is what the model
+hears of a calculation: its outputs, or why it could not be calculated, in the person's words.
 
 In English, as every instruction to the model."""
 
@@ -12,7 +13,7 @@ import json
 from typing import Any
 
 from django.utils import translation
-from live.assistant.tools import MAX_RESULT_CHARS, tool_parameters
+from live.assistant.tools import MAX_RESULT_CHARS, description, input_schema, tool_parameters
 from live.context import OperationContext
 from live.operations import registry
 
@@ -68,23 +69,38 @@ class _Shape:
 
 def tools(ctx: OperationContext, report=None) -> list[dict[str, Any]]:
     """The notebook's tools for ``ctx``'s person, as the page offers them in the assistant's turn; ``run_block`` only
-    when they may use some source: Reports' own, and the lists the notebook was opened with."""
-    offered = sources.offered(ctx, report.sources if report is not None else [])
+    when they may use some source (``sources.offered``)."""
+    starting = report.sources if report is not None else []
+    offered = sources.offered(ctx, starting)
     cannot = {"name": "cannot_answer", "description": CANNOT_ANSWER, "parameters": CANNOT_ANSWER_PARAMETERS}
     if not offered:
         return [cannot]
     with translation.override("en"):
-        description = RUN_BLOCK + _notebook(report)
-        run = {"name": "run_block", "description": description, "parameters": _parameters(ctx, offered)}
+        said = RUN_BLOCK + _notebook(report)
+        opened = {item["key"] for item in starting}
+        run = {"name": "run_block", "description": said, "parameters": _parameters(ctx, offered, opened)}
     return [run, cannot]
 
 
-def _parameters(ctx: OperationContext, offered: list[sources.Source]) -> dict:
+def _parameters(ctx: OperationContext, offered: list[sources.Source], opened: set[str]) -> dict:
     parameters = json.loads(json.dumps(tool_parameters(_Shape(BlockAskIn))))
     parameters["$defs"]["SourceIn"]["properties"]["key"] = {
-        "oneOf": [{"const": source.key, "description": source_text(ctx, source)} for source in offered]
+        "oneOf": [{"const": source.key, "description": _offered_text(ctx, source, opened)} for source in offered]
     }
     return parameters
+
+
+def _offered_text(ctx: OperationContext, source: sources.Source, opened: set[str]) -> str:
+    """``source`` as the chat is told of it: Reports' own and the lists the notebook was opened with whole
+    (``source_text``); any other list by what its operation says it holds and the filters it cannot be read without.
+    Told whole, the lists of every app would weigh several turns of the chat; the code is written with all their
+    columns all the same."""
+    if source.key in sources.SOURCES or source.key in opened:
+        return source_text(ctx, source)
+    op = registry[source.operation]
+    schema = input_schema(op)
+    needed = ", ".join(f"{name} ({_kind(schema['properties'][name])})" for name in schema.get("required", ()))
+    return description(op) + (f" It needs in params: {needed}." if needed else "")
 
 
 def source_text(ctx: OperationContext, source: sources.Source) -> str:

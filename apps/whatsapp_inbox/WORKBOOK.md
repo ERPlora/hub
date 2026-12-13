@@ -422,8 +422,8 @@ Pasos:
 1. Abrir la conversación de la persona que pide borrar sus datos.
 2. Pulsar **Borrar datos de este número**; leer «¿Borrar los datos de este número?» con el número y el
    aviso de que no se puede deshacer; pulsar **Borrar datos** (o **Cancelar**).
-3. El panel se cierra, la conversación sale de la lista y aparece «Se han borrado los datos de este
-   número.».
+3. El panel se cierra, la conversación sale de la lista y un aviso que flota y se va solo, sin mover la
+   lista, dice «Se han borrado los datos de este número.».
 Entra: la conversación y la confirmación.
 Sale: número, nombre, textos, adjuntos y notas vaciados en el Hub al momento; conversación cerrada y
 borrada. Si vuelve a escribir, empieza una conversación nueva. Aviso
@@ -1435,9 +1435,18 @@ corrigen borrando los datos de la conversación, nunca editando), con borrado pa
   `template.get` son lecturas internas (`ai=INTERNAL`, sin API): el modelo encuentra notas y plantillas en
   sus listas. Cada `id` lleva su título (Conversación, Mensaje, Nota, Plantilla). Lo que no existe, es de
   una conversación borrada, de otro negocio, o lo que quien pregunta no puede leer se queda fuera, nunca por
-  su id (`tests/test_assistant_card_records.py`). El tipo de un botón de plantilla (`buttons[].type`) no
-  tiene etiqueta: vive en el JSON de `Template.buttons`, sin campo de modelo que la dé, y la tarjeta dice
-  los botones por cuántos son, nunca por su código.
+  su id (`tests/test_assistant_card_records.py`). Lo que se dice con palabras (BASE-F97, hub#3364) sale como lo
+  encuentra la escritura, nunca como se dijo: la conversación (`conversation`, marca `A_CONVERSATION_SAID`) con
+  `conversation.find`, la persona a la que se asigna (`assignee`, `A_ASSIGNEE_SAID`) con `conversation.assignee` y la
+  ficha que se une (`customer`, `A_CUSTOMER_SAID`) con `conversation.customer`, lecturas internas de
+  `queries/said.py` sin ruta ni herramienta; la escritura las corre antes de su tarjeta (`check`), así que unas
+  palabras que valen para varias o para ninguna no sacan tarjeta y el asistente pregunta cuál, y el «sí» solo vale
+  para lo que enseñó la tarjeta. Cada una pide lo que piden sus escrituras: `conversation.find`, ver, contestar o
+  borrar datos (leer, contestar, notas, asignar, estado, atención, ficha y borrar); las otras dos, contestar. Por su
+  id, `conversation.find` encuentra también una conversación borrada, como borrar otra vez; «me» es la fila de quien
+  pregunta, sin crearla (`tests/test_said.py`, `tests/test_assistant_said_records.py`). El tipo de un botón de
+  plantilla (`buttons[].type`) no tiene etiqueta: vive en el JSON de `Template.buttons`, sin campo de modelo que
+  la dé, y la tarjeta dice los botones por cuántos son, nunca por su código.
 - La ventana de 24 h se cuenta desde el último mensaje **del cliente** (`last_inbound_at`), en el
   servidor; fuera de ella, `message.send` con texto da 409 `whatsapp_inbox.window_closed`. Sin
   `SAAS_INTERNAL_URL`, sin número conectado o con el mes gastado no se guarda nada (409

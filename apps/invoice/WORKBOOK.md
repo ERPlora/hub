@@ -757,7 +757,8 @@ dinero ni caja. Si la original ya tenía rectificativas por diferencias (devoluc
 rectifica exactamente lo que queda, con una línea por clave fiscal a su propio tipo. Si la original salió de un
 presupuesto (o es la F3 que sustituyó a un tique que salió de uno), lo que facturó de cada partida vuelve a quedar por
 facturar en él (INVOICE-F35).
-Si falla: dentro de la ventana, traducido. Una fecha que no es la de hoy (API o asistente): «Una
+Si falla: dentro de la ventana, traducido. Sin motivo, «Escribe el motivo de la rectificación.» bajo el motivo,
+que se quita en cuanto se escribe y vuelve si se pulsa otra vez sin él. Una fecha que no es la de hoy (API o asistente): «Una
 factura rectificativa lleva la fecha del día en que se emite…» y no se emite nada. Sobre una
 rectificativa o una cancelada, la ventana solo dice por qué. Sobre un tique sustituido, «Este tique ya
 se sustituyó por una factura completa: rectifica la factura completa.». Dos rectificaciones a la vez
@@ -1657,8 +1658,8 @@ tampoco. El tique de la impresora de tiques no cambia.
 Si falla: si el fichero del logo no se puede leer, el A4 sale sin logo, con todo lo demás. Sin nombre, «Este campo es
 obligatorio.» en el «Nombre»; otro modelo con el mismo nombre, aunque cambien las mayúsculas, «Ya hay un modelo con ese nombre.» (cambiar solo las mayúsculas del suyo se guarda); un color que no lo es,
 «Ese color no es válido.» (en la ventana, «Escribe el color como #RRGGBB, por ejemplo #1A73E8.», y no guarda); un logo que
-no es una imagen o es demasiado grande, el mismo aviso que el logo de Ajustes: en la ventana, cada uno bajo su campo, y
-lo escrito se queda. Un modelo que no existe, «Ese modelo no existe.», sin hacer el documento ni gastar número; en la
+no es una imagen o es demasiado grande, el mismo aviso que el logo de Ajustes: en la ventana, cada uno bajo su campo, que
+se quita en cuanto se corrige ese campo y no vuelve al pulsar «Guardar» con otro campo mal, y lo escrito se queda. Un modelo que no existe, «Ese modelo no existe.», sin hacer el documento ni gastar número; en la
 ventana, bajo «Guardar en». Si no se pueden leer los modelos, la hoja nueva dice «No se pudieron leer los modelos», por
 qué, y ofrece «Reintentar», en vez de abrirse sin sus textos. Un empleado elige el
 modelo de su documento, pero «Guardar como modelo» solo lo ven el responsable, el propietario y el administrador; por la
@@ -1879,6 +1880,15 @@ la venta de otro, 404 `sale.sale_not_found`). Una llave de API o una automatizac
 alcanzan todas las que abre su permiso. La numeración (sus huecos y el libro de números) es la de la serie
 entera.
 
+Por el asistente, lo dicho con palabras se busca como lo buscará la acción y la tarjeta enseña lo que encuentra,
+entero: «Cliente: Luis Gómez» cuando se dijo «Luis», un presupuesto con su número tal como está numerado aunque se
+diga en minúsculas, y la factura y la venta por su número. Al enviar por correo, marcar pagada, imprimir, rectificar
+o pasar a completa una factura, al emitir una a mano o la de una venta, y al hacer, cambiar, aceptar, rechazar, marcar
+como enviado, enviar por correo o convertir en factura un presupuesto, unas palabras que valen para varios clientes, o
+un número o unas palabras que no valen para ninguno, no sacan tarjeta: el asistente oye cuáles encajan, o que no
+existe, y pregunta cuál. El «sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar otro encaja mejor con
+lo dicho, no se toca nada y sale la tarjeta nueva.
+
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
 | Qué da | Quién puede | Flujos | Servicio |
@@ -1888,6 +1898,7 @@ entera.
 | Las facturas que deja la búsqueda y los filtros de la lista, en un Excel (una fila por factura y tipo de impuesto) | ver las de todos | F24 | `invoice.invoice.export` |
 | Los ingresos de un periodo: base, IVA y total, facturas y tiques, documentos y su media, pendiente de cobro, el acumulado por día y la comparación con el periodo anterior | ver las de todos | F44, F45, F46 | `invoice.invoice.revenue` |
 | El desglose de los ingresos de un periodo: los últimos 12 meses, la base por tipo de IVA y los cinco mejores clientes | ver las de todos | F45, F46 | `invoice.invoice.revenue_breakdown` |
+| Lo que debe cada cliente: la suma de sus facturas emitidas sin cobrar (menos lo que retiene y lo que restaron sus rectificativas) y lo vencido de ella, de todas sus facturas sea quien sea quien las emitió | ver | SALES_ORDER-F01 | `invoice.invoice.owed` |
 | El tique que abre su código (número, fecha y total) y, si ya la tiene, su factura completa con su QR de VeriFactu | la página pública | F04 | `invoice.public.ticket` |
 | La factura vigente de una venta | ver | F20 | `invoice.invoice.by_source` |
 | El documento imprimible (HTML A4) de una factura | ver | F18 | `invoice.invoice.document` |
@@ -1903,6 +1914,11 @@ entera.
 | Una serie, por su id o su código, y cómo se nombra fuera de su pantalla: su código, su año y su nombre | ver | F13 | `invoice.series.get` |
 | Una devolución de Ventas, por su id: la venta que devuelve, lo devuelto y el número de su rectificativa | ver | F09, F10 | `invoice.refund.get` |
 | El nombre del producto o del servicio de una partida, por su id, tal como lo nombran Inventario o Servicios a quien escribe: solo para la tarjeta del asistente; lo que no existe, una app apagada o lo que esa persona no puede leer no se nombra | ver | F47 | `invoice.record.get` |
+| La factura que una acción toma por su número dicho, entre las que ve la persona: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | emitir, ver o rectificar | F05, F08, F18, F19, F26 | `invoice.invoice.find` |
+| El presupuesto que una acción toma por su número dicho, igual | hacer presupuestos | F29, F30, F34, F35, F37 | `invoice.quote.find` |
+| La venta de la que sale una factura, por su número del día, como la da Ventas para emitir su documento (también una que cobró otra persona), igual | emitir | F06 | `invoice.invoice.sale` |
+| El cliente al que va una factura, por su nombre, su teléfono o su email, como lo busca Clientes, igual; ninguno si no se dice | emitir | F03, F05, F35 | `invoice.invoice.customer` |
+| El cliente de un presupuesto, igual; ninguno si no se dice o si se desenlaza su ficha | hacer presupuestos | F28, F29 | `invoice.quote.customer` |
 | Si la numeración del año está preparada | ver | F14 | `invoice.numbering.status` |
 | Los huecos de la numeración | ver | F15 | `invoice.numbering.gaps` |
 | El libro de números entregados | ver | F15 | `invoice.numbering.allocations` |
@@ -2319,7 +2335,8 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   `--execute` para ver lo que hará). Su emisor es solo el de su BD: ningún otro negocio lo ve. Una fila que ya existe
   nunca se hace otra vez, se llame como se llame, y solo `--rename` le pone el nombre `PLATFORM_HUB_SLUG` (los pasos, en
   el `README.md` del Hub, «Registro de hubs y `/internal`»).
-- **Las apps del hub de plataforma**: empieza con todas las de la tienda encendidas y su propietario apaga en Apps las
+- **Las apps del hub de plataforma**: empieza con todas las de la tienda encendidas (las que llegaron después de hacerse
+  su base, sin sus tablas, apagadas hasta que su propietario las enciende) y su propietario apaga en Apps las
   que no usa, como cualquier negocio; Facturación, VeriFactu y lo que necesitan siguen siempre encendidas y no se pueden desactivar, así
   que las facturas de ERPlora se emiten siempre (`base.activation.platform_states`; test
   `tests/test_platform_apps_chosen.py`).
@@ -2511,6 +2528,24 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   herramienta solo llega con sus `asks` (`tests/test_assistant_asks.py`). La sonda «…sin tocar caja ni cambiar
   importes» sale 5.ª: live no lee como pedido el «cambiar» detrás de «ni» cuando
   hay un «sin» antes.
+- **Lo dicho con palabras, como lo encontrará la escritura** (hub#3364, BASE-F97): el número de una factura
+  (`InvoiceRefIn`) y de un presupuesto (`QuoteRefIn`), la venta de la que sale una factura (`SaleRefIn`) y el cliente
+  de una factura (`RecipientIn`) o de un presupuesto (`QuoteCustomerIn`) llevan la marca que los lee como los buscará
+  la escritura (`AN_INVOICE_SAID`, `A_SALE_SAID` y `A_CUSTOMER_SAID` de `schemas/fields.py`; `A_QUOTE_SAID` y
+  `A_QUOTE_CUSTOMER_SAID` de `schemas/quotes.py`), con una consulta interna que toma los datos con los nombres de la
+  escritura (`queries/said.py`): `invoice.invoice.find` e `invoice.quote.find` buscan con `find_invoice` y
+  `find_quote`; `invoice.invoice.sale`, con `sale.sale.get` de Ventas pedido para cualquier venta, como
+  `sale.sale.invoice_source` la da para emitir; `invoice.invoice.customer` e `invoice.quote.customer`, con
+  `said_customer` de Clientes. Sin herramienta ni ruta; las de permiso fijo llevan su nombre en el catálogo de
+  Automatizaciones. Cada una pide el permiso de las escrituras que comprueba, nunca uno de ver que no piden:
+  `invoice.invoice.find`, cualquiera de emitir, ver o rectificar (se declara sin permiso y lo mira dentro, como
+  `staff.account.check`); las de presupuestos, hacer presupuestos; las demás, emitir. Convertir un presupuesto emite
+  su factura con `invoice.invoice.create`, así que su cliente se busca como el de una factura: con la ficha vacía, la
+  emite al cliente que nombran las palabras; al cambiar un presupuesto, la ficha vacía lo desenlaza y no mira
+  palabras. Las escrituras declaran `check` con esas lecturas: antes de la tarjeta el turno busca lo dicho como lo
+  hará la escritura, lo que encaja con varios o con ninguno vuelve al modelo y la huella de la tarjeta lleva el id
+  encontrado (`tests/test_assistant_said_records.py`). Junto al id por el que la escritura toma su registro, la
+  tarjeta no lee ni enseña las palabras (`unless`).
 
 ### Lo que la ventana de ayuda no enseña
 

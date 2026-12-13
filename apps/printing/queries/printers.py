@@ -28,6 +28,7 @@ from apps.printing.schemas.printers import (
 )
 from base import listing
 from base.ordering import list_order
+from base.permissions import require_any
 from base.text_search import contains_text
 
 from .settings import DEFAULT_FIELDS, current_settings
@@ -220,8 +221,13 @@ def get_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
     return printer_row(find_printer(params.printer_id, params.printer, rows=_with_queue(Printer.objects.all())))
 
 
-# Not an assistant tool: what the assistant reads before the card of a write that names its printer by its name (its
-# ``check``). It asks only to print, as those writes do: whoever prints may not see the printers' settings.
+#: What the writes that take a printer by its id or its name ask for: testing it, or changing it.
+FIND_PERMISSIONS = ("printing.print", "printing.manage_settings")
+
+
+# Not assistant tools: what the assistant reads before the card of a write that names its printer by its name (its
+# ``check``): a new job's printer, and the printer of a test or a change, by its id first. They ask no more than those
+# writes do: whoever prints, or sets the printers up, may not see the printers' settings.
 @operation(
     "printing.printer.check",
     kind="query",
@@ -234,6 +240,20 @@ def check_printer(ctx: OperationContext, params: PrinterNameIn) -> dict:
     if params.printer is None:
         return {"id": None, "name": None}
     found = find_printer(None, params.printer)
+    return {"id": found.id, "name": found.name}
+
+
+@operation(
+    "printing.printer.find",
+    kind="query",
+    permission=None,  # either of FIND_PERMISSIONS, checked below
+    input=PrinterRefIn,
+    output=PrinterNameOut,
+    ai=INTERNAL,
+)
+def find_named_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
+    require_any(ctx, FIND_PERMISSIONS)
+    found = find_printer(params.printer_id, params.printer)
     return {"id": found.id, "name": found.name}
 
 

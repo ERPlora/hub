@@ -52,3 +52,16 @@ export async function dismissToasts(page: Page): Promise<void> {
     await expect(toast).toHaveCount(0);
   }
 }
+
+/**
+ * The URL of `@erplora/ui/shell` as the page's own entry imports it, read from the module Vite serves: importing that
+ * same URL in the page reaches the very module the shell runs, with its stack, and not a copy of it.
+ */
+export async function shellUrl(page: Page): Promise<string> {
+  const entry = await page.locator('script[type="module"][src*="/frontend/main.ts"]').getAttribute('src');
+  if (!entry) throw new Error('shellUrl(): the page has no Vite entry (is the Hub served by runserver with its Vite?)');
+  const code = await (await page.request.get(new URL(entry, page.url()).href)).text();
+  const specifier = /from\s*["']([^"']*(?:\/ui\/src\/shell\/index\.ts|erplora_ui_shell\.js)[^"']*)["']/.exec(code)?.[1];
+  if (!specifier) throw new Error('shellUrl(): the entry does not import @erplora/ui/shell');
+  return new URL(specifier, new URL(entry, page.url())).href;
+}

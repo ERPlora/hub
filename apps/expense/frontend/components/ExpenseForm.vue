@@ -1,26 +1,31 @@
 <script setup lang="ts">
-import { DateField, InlineFeedback, MoneyInput } from '@erplora/ui/components';
+import { DateField, DecimalInput, InlineFeedback, MoneyInput, useFormRefusal, type FormModalError } from '@erplora/ui/components';
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
+import { useGroupChange } from '../../../../base/frontend/lib/group-change';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { formatMoney, useBusinessMoney } from '../../../../base/frontend/lib/money';
 import { expectedTotal, totalMismatch, type ExpenseDraft, type TaxLineDraft } from '../lib/expenseDraft';
 import { paymentOptions } from '../lib/payment';
-import type { ExpenseCategory } from '../operations/expense';
+import type { ExpenseCategory, ExpenseKind } from '../operations/expense';
 import ExpenseChoiceSegment from './ExpenseChoiceSegment.vue';
 import ExpenseVatLine from './ExpenseVatLine.vue';
 
-defineProps<{ errors: Record<string, string>; readonly: boolean }>();
+const props = defineProps<{ error?: FormModalError | null; readonly: boolean }>();
 const model = defineModel<ExpenseDraft>({ required: true });
+/** A refused field's reason goes as soon as the person changes that field. */
+const { fieldErrors: errors, changed } = useFormRefusal(useTemplateRef('expenseForm'), () => props.error);
+const vatLinesChanged = useGroupChange('vatGroup');
 const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const categories: ExpenseCategory[] = ['goods', 'supplies', 'rent', 'services', 'repairs', 'insurance', 'marketing', 'transport', 'bank_fees', 'other'];
 const mismatch = computed(() => totalMismatch(model.value, money.value));
 const expected = computed(() => formatMoney(expectedTotal(model.value, money.value), locale.value, money.value));
-const numberLabel = computed(() => t(model.value.kind === 'receipt' ? 'expense.form.numberOptional' : 'expense.form.number'));
+/** A receipt need not carry a number: it says so under the field, so that the label fits half a row on a tablet. */
+const numberHelp = computed(() => (model.value.kind === 'receipt' ? t('expense.form.numberHelp') : undefined));
 const kindOptions = computed(() => ['invoice', 'receipt'].map((value) => ({ value, label: t(`expense.list.${value}`) })));
 const paidOptions = computed(() => paymentOptions(t));
 
@@ -32,21 +37,38 @@ function input(field: keyof ExpenseDraft, event: CustomEvent): void {
   change(field, String(event.detail.value ?? '') as never);
 }
 
-function setVat(index: number, changed: TaxLineDraft): void {
-  change('vat_breakdown', model.value.vat_breakdown.map((line, position) => position === index ? changed : line));
+/** What confirming asks of one kind of document only: switching to the other kind takes their reasons away. */
+const ASKED_ONLY_OF: Record<ExpenseKind, readonly string[]> = { invoice: ['number', 'vat_breakdown'], receipt: ['total'] };
+const LINE_FIELD = /^vat_breakdown\.(\d+)\./;
+
+function setKind(kind: string): void {
+  if (kind === model.value.kind) return;
+  for (const field of ASKED_ONLY_OF[model.value.kind]) changed(field);
+  change('kind', kind as ExpenseKind);
+}
+
+function setVat(index: number, line: TaxLineDraft): void {
+  change('vat_breakdown', model.value.vat_breakdown.map((current, position) => position === index ? line : current));
 }
 
 function addVat(): void {
+  vatLinesChanged();
   change('vat_breakdown', [...model.value.vat_breakdown, { base: '', rate: '21', tax: '' }]);
 }
 
+/** A removed line takes its reasons away, and so do the lines after it: they move up into another line's place. */
 function removeVat(index: number): void {
+  for (const field of Object.keys(errors.value)) {
+    const line = LINE_FIELD.exec(field);
+    if (line && Number(line[1]) >= index) changed(field);
+  }
   change('vat_breakdown', model.value.vat_breakdown.filter((_, position) => position !== index));
 }
 </script>
 
 <template>
   <form
+    ref="expenseForm"
     class="expense-form"
     data-testid="expense-form"
     :aria-label="$t('expense.form.label')"
@@ -54,21 +76,14 @@ function removeVat(index: number): void {
   >
     <div class="expense-form__grid">
       <ExpenseChoiceSegment
-        v-model="model.kind"
+        :model-value="model.kind"
         class="expense-form__full"
         testid="expense-form-kind"
         :label="$t('expense.form.type')"
         :options="kindOptions"
         :readonly="readonly"
+        @update:model-value="setKind"
       />
-      <InlineFeedback
-        v-if="errors.kind"
-        class="expense-form__full"
-        tone="danger"
-        role="alert"
-      >
-        {{ errors.kind }}
-      </InlineFeedback>
       <ion-input
         class="expense-form__full"
         data-testid="expense-form-supplier"
@@ -108,7 +123,8 @@ function removeVat(index: number): void {
         label-placement="stacked"
         autocapitalize="characters"
         :spellcheck="false"
-        :label="numberLabel"
+        :label="$t('expense.form.number')"
+        :helper-text="numberHelp"
         :value="model.number"
         :readonly="readonly"
         :error-text="errors.number"
@@ -149,7 +165,11 @@ function removeVat(index: number): void {
           {{ $t(`expense.categories.${category}`) }}
         </ion-select-option>
       </ion-select>
-      <FieldGroup class="expense-form__vat expense-form__full">
+      <FieldGroup
+        ref="vatGroup"
+        class="expense-form__vat expense-form__full"
+        name="vat_breakdown"
+      >
         <legend>{{ $t('expense.form.vatLines') }}</legend>
         <ion-button
           v-if="!readonly"
@@ -185,26 +205,19 @@ function removeVat(index: number): void {
           />
         </div>
       </FieldGroup>
-      <ion-input
-        data-testid="expense-form-withholding-rate"
+      <DecimalInput
+        testid="expense-form-withholding-rate"
         name="withholding_rate"
-        mode="md"
-        fill="outline"
-        label-placement="stacked"
-        type="number"
-        min="0"
-        max="100"
-        step="0.01"
+        :model-value="model.withholding_rate"
         :label="$t('expense.form.withholdingRate')"
-        :value="model.withholding_rate"
-        :readonly="readonly"
+        :disabled="readonly"
         :error-text="errors.withholding_rate"
         :aria-invalid="errors.withholding_rate ? 'true' : 'false'"
-        :class="{ 'ion-invalid ion-touched': errors.withholding_rate }"
-        @ion-input="input('withholding_rate', $event)"
+        @update:model-value="change('withholding_rate', $event)"
       />
       <MoneyInput
         testid="expense-form-withholding-amount"
+        name="withholding_amount"
         :model-value="model.withholding_amount"
         :label="$t('expense.form.withholdingAmount')"
         :money="money"
@@ -215,6 +228,7 @@ function removeVat(index: number): void {
       <MoneyInput
         class="expense-form__full"
         testid="expense-form-total"
+        name="total"
         :model-value="model.total"
         :label="$t('expense.form.total')"
         :money="money"
@@ -240,14 +254,6 @@ function removeVat(index: number): void {
         :readonly="readonly"
         @update:model-value="change('paid', $event === 'true')"
       />
-      <InlineFeedback
-        v-if="errors.paid"
-        class="expense-form__full"
-        tone="danger"
-        role="alert"
-      >
-        {{ errors.paid }}
-      </InlineFeedback>
       <DateField
         v-if="!model.paid"
         v-model="model.due_date"
@@ -275,23 +281,25 @@ function removeVat(index: number): void {
   min-width: 0;
 }
 .expense-form__vat {
-  position: relative;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
 }
+/* A floated legend is not drawn on the fieldset's border: it is one more cell of the grid, beside the «+». */
 .expense-form__vat legend {
+  float: inline-start;
+  padding: 0;
   color: var(--ep-text-muted);
   font-size: 0.75rem;
   font-weight: 650;
 }
+.expense-form__vat > :not(legend, ion-button) {
+  grid-column: 1 / -1;
+}
 .expense-form__vat > ion-button {
-  position: absolute;
-  inset-block-start: -16px;
-  inset-inline-end: 0;
   min-width: 44px;
   min-height: 44px;
+  margin: 0;
 }
 .expense-form__vat-row {
   display: grid;

@@ -45,12 +45,22 @@ describe('VoidSaleModal', () => {
     expect([s.inDoc('sale-void-submit')?.textContent?.trim(), s.inDoc('sale-void-cancel')?.textContent?.trim()]).toEqual(['Void', 'Cancel']);
   });
 
-  it('without a reason it says so and sends nothing', async () => {
+  it('without a reason it says so under «Reason», sends nothing, and the words go as soon as one is typed (hub#3322)', async () => {
     const s = await setup();
     await s.type('   ');
     await s.submit();
     expect(s.sent()).toEqual([]);
-    expect(s.inDoc('sale-void-error')?.textContent).toContain('A reason is required to void a sale');
+    expect([prop(s.reason(), 'errorText'), s.reason()?.classList.contains('ion-invalid'), !!s.inDoc('sale-void-error')]).toEqual([
+      'A reason is required to void a sale',
+      true,
+      false,
+    ]);
+    s.reason()?.dispatchEvent(new Event('input', { bubbles: true }));
+    await s.type('Wrong table');
+    expect([prop(s.reason(), 'errorText') ?? '', s.reason()?.classList.contains('ion-invalid'), !!s.inDoc('sale-void-error')]).toEqual(['', false, false]);
+    await s.type('');
+    await s.submit();
+    expect([prop(s.reason(), 'errorText'), s.sent()]).toEqual(['A reason is required to void a sale', []]);
   });
 
   it('with a reason it voids the sale, says «Sale voided» and closes', async () => {
@@ -144,7 +154,7 @@ describe('VoidSaleModal', () => {
     expect(prop(s.reason(), 'label')).toBe('Motivo (obligatorio)');
     expect([s.inDoc('sale-void-submit')?.textContent?.trim(), s.inDoc('sale-void-cancel')?.textContent?.trim()]).toEqual(['Anular', 'Cancelar']);
     await s.submit();
-    expect(s.inDoc('sale-void-error')?.textContent).toContain('Hace falta un motivo para anular una venta');
+    expect(prop(s.reason(), 'errorText')).toBe('Hace falta un motivo para anular una venta');
   });
 });
 

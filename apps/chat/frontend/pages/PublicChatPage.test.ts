@@ -2,7 +2,7 @@
 // name with «Chat» on top, and every call through base's public door for the business's slug (its addresses are
 // `lib/door.test.ts`'s), never the team's API nor its live stream. Closed, it says so and leads to the website if there
 // is one.
-import { ApiError } from '@erplora/ui/sdk';
+import { ApiError, resetRecaptcha } from '@erplora/ui/sdk';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -38,10 +38,11 @@ const SENT = {
   message: { id: 'm1', author: 'customer', author_name: 'Carmen', text: 'Hola', created_at: new Date().toISOString(), attachments: [] },
 };
 
-/** The business's door answers by operation; returns what the page called it with. */
-function door(answers: Record<string, DoorAnswer | DoorAnswer[]>) {
+/** The business's door answers by operation, its page with reCAPTCHA's site key when given; returns what the page
+ *  called it with. */
+function door(answers: Record<string, DoorAnswer | DoorAnswer[]>, recaptchaSiteKey = '') {
   const fake = fakeDoor(answers);
-  vi.mocked(openDoor).mockReturnValue(fake.api);
+  vi.mocked(openDoor).mockReturnValue({ api: fake.api, recaptchaSiteKey });
   return fake.calls;
 }
 
@@ -121,6 +122,30 @@ describe('PublicChatPage', () => {
     await settle();
     expect(s.find('chat-door-error').exists()).toBe(false);
     expect(s.find('chat-start').exists()).toBe(true);
+  });
+
+  it('loads Google’s script with the conversation while reCAPTCHA checks its messages, and says nothing of it', async () => {
+    // Google's script, already on the page: its `ready` says the conversation asked for it.
+    const ready = vi.fn((done: () => void) => done());
+    vi.stubGlobal('grecaptcha', { enterprise: { ready, execute: async () => 'tok' } });
+    door({ 'chat.public.page': PAGE }, 'site-key');
+    const s = await open('es');
+    expect(ready).not.toHaveBeenCalled();
+    await startAsCarmen(s);
+    expect(ready).toHaveBeenCalledOnce();
+    expect(s.wrapper.text()).not.toContain('reCAPTCHA');
+    // The box keeps clear of the badge in the bottom right corner.
+    expect(s.wrapper.get('.chat-conversation').classes()).toContain('chat-conversation--protected');
+    resetRecaptcha();
+  });
+
+  it('loads nothing of Google while reCAPTCHA is off', async () => {
+    door({ 'chat.public.page': PAGE });
+    const s = await open();
+    await startAsCarmen(s);
+    expect(s.find('support-chat').exists()).toBe(true);
+    expect(document.querySelector('script[src*="recaptcha"]')).toBeNull();
+    expect(s.wrapper.get('.chat-conversation').classes()).not.toContain('chat-conversation--protected');
   });
 
   it('speaks Spanish, and names a business without a name', async () => {

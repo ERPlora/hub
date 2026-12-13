@@ -1,7 +1,8 @@
 // The notices above the inbox (the WORKBOOK's «Bandeja de entrada» and its states): «Reconnecting…» while the live
 // connection comes back; the app off or no permission in place of the list; per account whose server refused its
-// password, why nothing arrives, with «Go to Settings» for whoever configures (EMAIL_INBOX-F03); per account whose
-// server has not answered for over an hour, that it is tried again by itself (F05).
+// password (or Microsoft account whose permission stopped working), why nothing arrives, with «Go to Settings» for
+// whoever configures (EMAIL_INBOX-F03); per account whose server has not answered for over an hour, that it is tried
+// again by itself (F05).
 import { describe, expect, it } from 'vitest';
 
 import { account, click, EMPLOYEE, mountInbox } from '../__tests__/mount-inbox';
@@ -9,8 +10,8 @@ import InboxNotices from './InboxNotices.vue';
 
 const NOW = new Date('2026-12-03T12:00:00Z');
 
-async function mountNotices(props: Record<string, unknown>, session?: typeof EMPLOYEE) {
-  return mountInbox(InboxNotices, { session, props: { status: 'live', error: null, accounts: [], now: NOW, ...props } });
+async function mountNotices(props: Record<string, unknown>, session?: typeof EMPLOYEE, locale: 'en' | 'es' = 'en') {
+  return mountInbox(InboxNotices, { session, locale, props: { status: 'live', error: null, accounts: [], now: NOW, ...props } });
 }
 
 describe('InboxNotices', () => {
@@ -38,6 +39,15 @@ describe('InboxNotices', () => {
     const employee = await mountNotices({ accounts }, EMPLOYEE);
     expect(employee.find('email-inbox-password-a2').exists()).toBe(true);
     expect(employee.find('email-inbox-go-to-settings').exists()).toBe(false);
+  });
+
+  it('says why nothing arrives from a Microsoft account whose permission stopped working', async () => {
+    const accounts = [account({ id: 'a3', address: 'ana@outlook.com', transport: 'graph', status: 'password_rejected' })];
+    const { find } = await mountNotices({ accounts }, undefined, 'es');
+    expect(find('email-inbox-password-a3').text()).toContain(
+      'La cuenta ana@outlook.com ha perdido el permiso de Microsoft: hasta que se vuelva a iniciar sesión con Microsoft no llega su correo ni sale nada desde ella.',
+    );
+    expect(find('email-inbox-go-to-settings').exists()).toBe(true);
   });
 
   it('says an account could not be read only once its server has not answered for over an hour', async () => {

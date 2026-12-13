@@ -1,4 +1,4 @@
-// What the specs that start hub `a` from a template share (base-apps-born-off.spec.ts, base-invoicing-template.spec.ts
+// What the specs that start hub `a` from a template share (base-apps-born-off.spec.ts, base-template-apps.spec.ts
 // and base-home-template-from-data.spec.ts): the three sizes they run at, `a` put back to how a business is born (also
 // in Spain) and to every app on after each test, the template's load by a click and its undo, and each step's capture.
 import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';

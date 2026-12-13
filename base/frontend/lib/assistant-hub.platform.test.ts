@@ -1,7 +1,10 @@
 // ERPlora's own business has no plan (`hub-home.platform`): when its month of the assistant is spent, the panel says the
 // numbers and that it has no plan, and neither offers «Upgrade plan» nor asks anybody to upgrade it. Any other business
-// keeps the owner's «Upgrade plan» and the note that asks the owner.
+// keeps the owner's «Upgrade plan» on the web and the note that asks the owner for whoever is not the owner; the owner
+// where the plan is not sold (the installed app, or a till entered with a PIN, whose page gives no plan's address) is
+// told only the numbers, never to ask the owner.
 import { AssistantPanel, configureAssistant, createAssistant, installAssistant, type TurnFrame } from '@erplora/ui/components';
+import { applySurface } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { EMPLOYEE, flush, memoryStorage, mountBase, OWNER } from '../__tests__/mount-base';
@@ -35,7 +38,10 @@ async function spentAnswer(home: Record<string, unknown>, session = OWNER) {
   return m.wrapper.get('[data-testid="assistant-failure"]');
 }
 
+const ASK_OWNER = "Ask the business's owner to upgrade the plan.";
+
 afterEach(() => {
+  applySurface('web');
   installAssistant(undefined);
   configureAssistant(HUB_ASSISTANT);
   document.body.innerHTML = '';
@@ -53,6 +59,13 @@ describe("a spent month in ERPlora's own business, which has no plan", () => {
     expect(failure.text()).not.toContain('upgrade');
     expect(failure.find('[data-testid="assistant-upgrade"]').exists()).toBe(false);
   });
+
+  it('the owner in the installed app is told it has no plan too', async () => {
+    applySurface('mobile');
+    const failure = await spentAnswer({ platform: true, plan_url: '' });
+
+    expect(failure.get('[data-testid="assistant-spent-note"]').text()).toBe("This is ERPlora's own business: it has no plan.");
+  });
 });
 
 describe('a spent month in any other business', () => {
@@ -65,7 +78,20 @@ describe('a spent month in any other business', () => {
   it('an employee is told to ask the owner', async () => {
     const failure = await spentAnswer({ platform: false, plan_url: 'https://erplora.com/plans?business=b1' }, EMPLOYEE);
 
-    expect(failure.text()).toContain("Ask the business's owner to upgrade the plan.");
+    expect(failure.text()).toContain(ASK_OWNER);
+    expect(failure.find('[data-testid="assistant-upgrade"]').exists()).toBe(false);
+  });
+
+  it.each([
+    ['in the installed app', 'mobile' as const, 'https://erplora.com/plans?business=b1'],
+    ["on a till entered with a PIN, whose page gives no plan's address", 'web' as const, ''],
+  ])('the owner %s is told the numbers, never to ask the owner', async (_where, surface, planUrl) => {
+    applySurface(surface);
+    const failure = await spentAnswer({ platform: false, plan_url: planUrl });
+
+    expect(failure.get('p').text()).toBe("You have used all the assistant's messages of this month (30 of 30).");
+    expect(failure.text()).not.toContain(ASK_OWNER);
+    expect(failure.find('[data-testid="assistant-spent-note"]').exists()).toBe(false);
     expect(failure.find('[data-testid="assistant-upgrade"]').exists()).toBe(false);
   });
 });

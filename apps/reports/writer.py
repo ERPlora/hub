@@ -18,11 +18,13 @@ person asked, as a sentence, its figures and a chart or a table. Call `run_code`
 reads your words. If it fails you hear its error: correct the code and call `run_code` once more.
 
 How to write the code:
-- `data["<source>"]` is a pandas DataFrame of each source named in the request, already filtered by its filters and \
-by the report's period. Amounts are in units of the currency with their decimals, never in cents. Dates and times are \
-on the business's clock and come as datetimes.
+- `data["<source>"]` is a pandas DataFrame of each source named in the request, already filtered by its filters, and \
+by the report's period when the source says the period sets its dates. A source that has no dates of the period holds \
+every day: when what is asked is about the period, keep only its rows whose date is within it. Amounts are in units of \
+the currency with their decimals, never in cents. Dates and times are on the business's clock and come as datetimes.
 - `params` holds the report's period: `period`, `date_from` and `date_to` (ISO dates; None for the whole time) and \
-`today`; and the business's `language` and `currency`. Use them to name the period: the data is already filtered by it.
+`today`; and the business's `language` and `currency`. Use them to name the period and to keep it in a source that \
+has no dates of the period.
 - Show the answer with `show`, in this order: first `show.text(sentence)`, the answer in one or two sentences; then \
 its key figures, `show.figure(label, value, format="currency" | "number" | "percent")`, a percent as 21 for 21 %, \
 never 0.21; then one chart or one table:

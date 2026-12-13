@@ -10,7 +10,8 @@ from pydantic import model_validator
 
 from apps.modifier.schemas.fields import (
     A_GROUP,
-    A_GROUP_BY_NAME,
+    A_GROUP_OF_AN_OPTION,
+    A_GROUP_SAID,
     AN_OPTION,
     AN_OPTION_BY_NAME,
     KITCHEN_TICKET_NAME,
@@ -46,7 +47,7 @@ class _OwningGroup(_Input):
     group: Said | None = Field(
         None,
         description="The group's name, when its id is not known (e.g. «Extras»).",
-        json_schema_extra=unless_given(A_GROUP_BY_NAME, "group_id"),
+        json_schema_extra=A_GROUP_SAID,
     )
 
     @model_validator(mode="after")
@@ -86,7 +87,7 @@ class OptionRefIn(_Input):
     group: Said | None = Field(
         None,
         description="Its group's name, when two groups have an option with that name.",
-        json_schema_extra=unless_given(A_GROUP_BY_NAME, "group_id"),
+        json_schema_extra=A_GROUP_OF_AN_OPTION,
     )
 
     @model_validator(mode="after")

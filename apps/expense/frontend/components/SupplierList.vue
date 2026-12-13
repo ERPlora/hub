@@ -7,7 +7,7 @@ import { computed, ref } from 'vue';
 
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
-import { refusalWithFields } from '../../../../base/frontend/lib/refusal-fields';
+import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import { tablePaging, useServerPage } from '../../../../base/frontend/lib/server-page';
 import type { Supplier, SupplierSort } from '../operations/expense';
 
@@ -29,17 +29,13 @@ const open = ref(false);
 const editing = ref<Supplier>();
 const name = ref('');
 const taxId = ref('');
+const mayClose = useUnsavedFormOnOpen('expense-supplier-form', () => [name.value, taxId.value], open);
 const columns = computed<DataTableColumn<Supplier>[]>(() => [
   { key: 'name', label: t('expense.suppliers.name'), identity: { icon: () => 'ion:people-outline' }, sortable: true },
   { key: 'tax_id', label: t('expense.suppliers.taxId'), sortable: true },
   { key: 'expense_count', label: t('expense.suppliers.expenseCount'), align: 'right', sortable: true },
 ]);
 const actions = computed(() => canManage.value ? [{ id: 'edit', label: t('expense.suppliers.edit'), icon: 'ion:create-outline' }] : []);
-const modalError = computed(() => {
-  const failure = save.error.value;
-  if (!failure) return null;
-  return failure.code === 'expense.supplier_exists' ? refusalWithFields(failure, { tax_id: failure.message }) : failure;
-});
 
 function edit(row: Supplier): void {
   if (!canManage.value) return;
@@ -104,10 +100,11 @@ async function submit(): Promise<void> {
     <FormModal
       v-model:open="open"
       testid="expense-supplier-form"
+      :can-dismiss="mayClose"
       :title="$t('expense.suppliers.edit')"
       :submit-label="$t('expense.suppliers.save')"
       :pending="save.pending.value"
-      :error="modalError"
+      :error="save.error.value"
       @submit="submit"
     >
       <template #default="{ fieldErrors }">

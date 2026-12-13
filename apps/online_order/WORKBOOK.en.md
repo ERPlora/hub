@@ -8,7 +8,7 @@ rejects each order. The customer sees on their phone how it turns out. They pay 
 at the table.
 
 ### In detail
-<!-- from WORKBOOK.md sha256:8f6283fb0058 -->
+<!-- from WORKBOOK.md sha256:1acd90269842 -->
 
 - **Every table has its own QR**, with a code nobody can guess. The QR is printed once and left on the table; it does
   not expire or change on its own.
@@ -18,8 +18,13 @@ at the table.
 - **The customer orders without an account or an installed app**: they open their table's page with the phone's
   camera, see the menu (photos, description, allergens, modifiers and menus) and send their order.
 - **If the table already has an open check**, the order goes into it and on to the kitchen. If not, the first order
-  waits for an employee to accept or reject it from the notification centre, unless the business turns on «Accept
-  orders automatically»: then every order goes in on its own and opens the table's check if there is none.
+  waits for an employee to accept or reject it in **Orders**, unless the business turns on «Accept orders
+  automatically»: then every order goes in on its own and opens the table's check if there is none. The notification
+  centre does not count it: it counts only the pickup and delivery orders.
+- **The table of the order that waits shows «Occupied»** on the floor plan and in «Choose table» at the POS as soon as
+  it arrives, without reloading, also if it was Reserved, and without opening any check or touching its booking. In
+  «Choose table» it blinks with the QR mark and, once tapped, the order is accepted or rejected right there, without
+  leaving Sell. Once the order is rejected, the table is back to what it was.
 - **If the business turns it on, orders are only taken within its opening hours**, those of Schedules: outside them,
   the table's page shows the menu but does not let the order be sent.
 - **Ordering ahead for pickup**, if the business turns on **Orders ahead for pickup** in the settings and shares its
@@ -135,9 +140,10 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:732aead2ad8c -->
-Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which leads
-here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
+<!-- from WORKBOOK.md sha256:7d89dca2cb52 -->
+Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which counts the
+pickup and delivery orders (not the tables' orders) and leads here while any is left. List: Where ("Table 4 ·
+Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
 a pickup order and "Delivery · 9:30 PM" for a delivery one: the hour alone, because it is for the day it was
 sent, the one of "Sent"), Customer (the name and phone of who ordered
 ahead, or "Deleted customer" if their card no longer exists, and for delivery also their address and postal code:
@@ -248,7 +254,7 @@ under the business's name, with no menu or order; the orders that phone already 
 | ONLINE_ORDER-F18 | The customer reads the menu in their language | not done — the menu shows the dishes as they were written (hub#2312) |
 
 ### ONLINE_ORDER-F01 Generate or regenerate a table's QR
-<!-- from WORKBOOK.md sha256:93ae516cefa9 -->
+<!-- from WORKBOOK.md sha256:723eea631929 -->
 Status: done
 Actor: owner, administrator or manager; the assistant, with the session of whoever speaks
 Screen: QR codes
@@ -256,7 +262,11 @@ Steps:
 1. Choose the table in **QR codes** or, talking to the assistant, by its number and, if the number repeats, by
    its zone ("table 4 on the terrace").
 2. Press **Regenerate QR**: the confirmation names the table and warns that the printed QR stops working at that
-   moment. The assistant shows the same on its card.
+   moment. The assistant shows the same on its card: it looks for the table said as the regeneration will look for it
+   and names the one it finds, with its number and its zone ("4 (Terrace)" when "table 4 on the terr" was said). If
+   what was said fits several tables or none, no card comes up and the assistant asks which one. The "yes" holds only
+   for the table the card showed: if another one fits what was said better before confirming, nothing is regenerated
+   and the new card comes up.
 3. On confirming, the table gets a new code: the previous one stops opening the table's page at that moment, and a
    notice asks to print the new one (**Print QR**).
 4. A table that has no code yet gets its first one with **Generate QR**, without confirmation, because nothing printed
@@ -312,7 +322,7 @@ menu does not load, "The menu could not be loaded." with "Retry".
 Involved: ONLINE_ORDER-F01, INVENTORY-F26, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 The customer orders from their table
-<!-- from WORKBOOK.md sha256:4d7b9f24d192 -->
+<!-- from WORKBOOK.md sha256:466d0ab4c795 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -322,7 +332,8 @@ Steps:
    the quantity in its unit, as at the till (0.5 kg), and **Add** says what that quantity costs.
 2. Taps **View order**: checks each line and the total, changes how many or takes one out.
 3. Taps **Send order**: the order is saved at the restaurant and shows under **Your orders**. If the table has an open
-   check, or the business accepts orders automatically, it goes into it; if not, it waits to be accepted.
+   check, or the business accepts orders automatically, it goes into it; if not, it waits to be accepted, with the
+   table «Occupied» meanwhile.
 In: the menu (Inventory and, when they are on, Modifiers and Menus) and the table (Tables).
 Out: the table's order, each dish with its modifiers and each set menu with its dishes at the menu's price, and its
 notice. A product by weight goes with its quantity in its unit and costs what its line would charge at the till (the
@@ -338,19 +349,25 @@ that does not fit the step of its unit is not saved ("The quantity does not fit 
 Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
-<!-- from WORKBOOK.md sha256:201e8d5c6c42 -->
+<!-- from WORKBOOK.md sha256:5f96df035ca7 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of whoever speaks
-Screen: Orders
+Screen: Orders; Sales › Sell, "Choose table"
 Steps:
 1. If the table already has an open check, the order goes into it without waiting and is sent to the kitchen with
    everything the check had not sent yet, also what the waiter had entered at the POS.
-2. If not, the order waits: the notification centre says "1 order to accept" and leads to **Orders**, with each
-   pending order: the table, what it asks for, its total and when it arrived. With "Accept orders automatically" on
-   it does not wait: it opens the table's check on its own, as when it is accepted, with no waiter.
-3. Tap **Accept**: the table's check opens, as when seating someone in Tables, the lines go in at Sales' prices and are
+2. If not, the order waits. While it waits, its table shows "Occupied" on the floor plan and in "Choose table" at the
+   POS, at once and without reloading, also if it was Reserved; no check is opened and the booking is not touched. It
+   waits in **Orders**, with each pending order: the table, what it asks for, its total and when it arrived. The
+   notification centre does not count it (its notice "1 order to accept" is the pickup and delivery orders'). In
+   Sales › Sell, that table blinks in "Choose table" with the QR mark until someone taps it, the table button carries
+   the same signal, and tapping it opens the order without leaving Sell, with the same **Accept** and **Reject**. With
+   "Accept orders automatically" on it does not wait: it opens the table's check on its own, as when it is accepted,
+   with no waiter.
+3. Tap **Accept**, in Orders or in the table's window in Sell: the table's check opens, as when seating someone in Tables, the lines go in at Sales' prices and are
    sent to the kitchen; the order leaves the list.
-4. Or tap **Reject** and confirm: the order leaves the list and the table's check does not change.
+4. Or tap **Reject** and confirm: the order leaves the list, the table's check does not change and the table is back
+   to what it was (Available or Reserved), unless another order of it waits.
 5. Once the check is charged or voided, that table's next order waits again.
 In: the pending order.
 Out: the table's check with its lines and the ticket, or the rejected order, with who decided it and when, and its
@@ -359,11 +376,11 @@ If it fails: nothing changes, the order keeps waiting and the notice says why. A
 ("This order has already been decided."); Tables or Sales do not let it in (the table is out of service or was deleted,
 a dish is no longer sold: their reason), and then it is rejected; whoever may not accept orders or open a table's check
 ("You do not have permission").
-Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, TABLE-F10, TABLE-F18, SALE-F20, KITCHEN-F05
+Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F06, ONLINE_ORDER-F07, TABLE-F09, TABLE-F10, TABLE-F18, SALE-F19, SALE-F20, KITCHEN-F05
 
 ### ONLINE_ORDER-F06 The customer sees whether their order was accepted
-<!-- from WORKBOOK.md sha256:9740bce2ff4f -->
-Status: done
+<!-- from WORKBOOK.md sha256:7fc442fc236b -->
+Status: done (without showing the table's whole check: see "What stays out")
 Actor: customer (no session)
 Screen: Table page
 Steps:
@@ -382,15 +399,16 @@ until it is back.
 Involved: ONLINE_ORDER-F04, ONLINE_ORDER-F05
 
 ### ONLINE_ORDER-F07 Set up ordering from the table
-<!-- from WORKBOOK.md sha256:443dab2d8088 -->
+<!-- from WORKBOOK.md sha256:9753f841fadc -->
 Status: done
 Actor: owner or administrator; the assistant, with the session of whoever speaks
 Screen: Settings
 Steps:
 1. Open **Online orders → Settings**.
 2. Turn **Accept orders automatically** on or off (off from the factory). Off, the first order of a table without an
-   open check waits for an employee to accept it. On, every order goes into the table's check on its
-   own and on to the kitchen; if the table has no check, it opens one with the origin "Online order" and no waiter.
+   open check waits for an employee to accept it, with the table «Occupied» meanwhile. On, every order goes into the
+   table's check on its own and on to the kitchen; if the table has no check, it opens one with the origin "Online
+   order" and no waiter.
 3. Turn **Order only within opening hours** on or off (off from the factory). On, outside the opening hours of
    Schedules the table's page still shows the menu, but says "Orders are not being taken right now" and does not let
    them be sent; within the opening hours, ordering works as always.
@@ -453,14 +471,14 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F10, ONLINE_ORDER-F11
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F10 Accept or reject a pickup order
-<!-- from WORKBOOK.md sha256:43e3a1d34d1e -->
+<!-- from WORKBOOK.md sha256:c110f2f04319 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
 Steps:
 1. The pickup order waits in **Orders** with "Pickup · 1:30 PM", the customer's name and phone, what it asks for and its
-   total; the notification centre counts it with the tables'. It always waits: "Accept orders automatically" is the
-   tables'.
+   total; the notification centre counts it with the other pickup and delivery orders ("1 order to accept", which
+   leads to **Orders**), not with the tables' orders. It always waits: "Accept orders automatically" is the tables'.
 2. Taps **Accept**: a takeaway check of Sales opens, titled with the customer's name and the pickup time ("Ana García ·
    13:30"), with the source "Online order" and the card's customer; the lines go in at Sales' prices and are sent to the
    kitchen as a takeaway order ("Takeaway"), with that title. The pickup order leaves the list and the customer sees it
@@ -496,7 +514,7 @@ If it fails: without a connection, "Reconnecting…" and what is painted stays u
 Involved: ONLINE_ORDER-F06, ONLINE_ORDER-F09, ONLINE_ORDER-F10, ONLINE_ORDER-F16
 
 ### ONLINE_ORDER-F12 Turn on pickup orders and share their address
-<!-- from WORKBOOK.md sha256:883c811b6213 -->
+<!-- from WORKBOOK.md sha256:2f516cd7fa28 -->
 Status: done
 Actor: owner or administrator; the assistant, with the session of who speaks
 Screen: Settings
@@ -509,6 +527,8 @@ Steps:
 3. Below, in **Order-ahead address**, **Copy link** copies the address ("Link copied") to put it on the business's website or
    social media; **Print QR** prints its QR on a card for the shop window or the counter, and **Download QR** downloads
    the image. It is a single one for the business, different from the tables', and it neither expires nor changes.
+   The "Link copied" notice shows above **Print QR** and **Download QR**, without covering them: they can be tapped
+   right away.
 In: the app's settings and the business's hours (Schedules), which says whether its week is confirmed.
 Out: the saved settings, with who and when, and their notice; the order-ahead address and its QR.
 If it fails: nothing is saved and the notice says why. Whoever cannot change the settings does not see the tab ("You do
@@ -581,7 +601,7 @@ Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F04, ONLINE_ORDER-F09, ONLINE_ORDER-F13
 SCHEDULE-F10, CUSTOMER-F01
 
 ### ONLINE_ORDER-F15 Accept or reject a delivery order
-<!-- from WORKBOOK.md sha256:bdeef815ecce -->
+<!-- from WORKBOOK.md sha256:c8ccea8844f4 -->
 Status: done
 Actor: employee, manager, administrator or owner; the assistant, with the session of who speaks
 Screen: Orders
@@ -589,7 +609,7 @@ Steps:
 1. The order waits in **Orders** with "Delivery · 9:30 PM", the customer's name and phone with their
    address ("Ana García · +34600111222 · Calle Mayor 3, 2.º B · 28001"), what it asks for, which ends in the delivery
    charge ("Delivery €2.50"; "Free delivery" if its zone charges nothing), and its total with the delivery charge; the
-   notification centre counts it with the others. It always waits, like the pickup one.
+   notification centre counts it with the other pickup and delivery orders. It always waits, like the pickup one.
 2. Taps **Accept**: a check of Sales opens, titled like a pickup order's ("Ana García · 21:30"), with the source "Online
    order" and the card's customer. The lines go in at Sales' prices, and so does the **Delivery** line, with the delivery
    charge the customer saw, at the "Restaurant — delivery" tax of Taxes and with the address, the postal code and the
@@ -675,7 +695,7 @@ whoever speaks), with the same rules and permissions. A table is named by its id
 and, if it repeats, its zone.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:6e14bc7a9546 -->
+<!-- from WORKBOOK.md sha256:8d2141e10656 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -685,9 +705,11 @@ and, if it repeats, its zone.
 | The menu of a code's table, or without a code the order-ahead one: the business's name, the table's number and zone, whether ordering is possible now, the dishes on sale shown on the menu by category and the set menus with their dishes; without a code, also whether orders ahead for pickup and delivery orders are off (off, or without delivery zones) and, with delivery orders on, the postal codes, the minimum order and the delivery charge of each zone, without its name; with both off, only the business's name and that they are off | anyone with the table's QR or the order-ahead address, without a session | F03, F07, F09, F12, F13, F14 | `online_order.public.menu` |
 | The modifier groups of a dish of that menu, with their options; without a code and with orders ahead for pickup and delivery orders off, nothing (409 `online_order.pickup_off`) | anyone with the table's QR or the order-ahead address, without a session | F03, F09, F12, F14 | `online_order.public.options` |
 | The orders a phone sent from a code's table, or without a code its pickup and delivery orders, by their ids and from the newest to the oldest, each with what it asks for, its total (with the delivery charge), when it arrived, its pickup or delivery time and its status (pending, accepted or rejected), without anyone's name, phone or address; those of another table are left out | anyone with the table's QR or the order-ahead address, without a session | F06, F11, F16 | `online_order.public.orders` |
-| The orders waiting, from the oldest to the newest, each with its table (or, if ordered ahead, the customer's name and phone and the pickup or delivery time; for delivery, also the address, the postal code and the delivery charge), its lines, its total (with the delivery charge) and when it arrived, in pages (up to 100) | see the tables' orders | F05, F10, F14, F15 | `online_order.order.list` |
-| How many orders are waiting (the notice of the notification centre) | see the tables' orders | F05 | `online_order.order.count_pending` |
+| The orders waiting, from the oldest to the newest, each with its table (or, if ordered ahead, the customer's name and phone and the pickup or delivery time; for delivery, also the address, the postal code and the delivery charge), its lines, its total (with the delivery charge) and when it arrived, in pages (up to 100) | see the tables' orders | F05, F10, F14, F15, SALE-F19 | `online_order.order.list` |
+| How many pickup and delivery orders are waiting, without the tables' orders (the notice of the notification centre) | see the tables' orders | F10, F15 | `online_order.order.count_pending` |
+| The tables with an order from their QR that waits, each one once: Tables paints them «Occupied» | see the tables' orders (Tables reads it as the business) | F05 | `online_order.order.waiting_tables` |
 | One order by its id, whatever its state, with its table as the floor plan names it ("Deleted table" if it no longer exists) | see the tables' orders | F05 | `online_order.order.get` |
+| The table said when regenerating its QR, as the regeneration finds it: what the assistant's card reads to name it and what it checks before showing it; words that fit several tables or none bring no card | regenerate the tables' QR codes (+ see tables) | F01 | `online_order.qr_code.table` |
 | The settings: whether orders go in on their own, whether ordering is only within opening hours, whether orders ahead for pickup are taken, the order-ahead address, whether delivery orders are taken and whether the Schedules week is confirmed | change the settings | F07, F12, F13 | `online_order.settings.get` |
 | The delivery zones, by name, each with its postal codes, its minimum order and its delivery charge, in pages (up to 100) | change the settings | F13 | `online_order.delivery_zone.list` |
 | One delivery zone by its id, with the same as the list | change the settings | F13 | `online_order.delivery_zone.get` |
@@ -695,19 +717,20 @@ and, if it repeats, its zone.
 The two of the menu, the one of the orders sent, the sending of the order and the three of the card payment belong to the table's page: its phone calls them through the Hub's
 public door, with the code in the call's body, and they are not tools of the assistant. Neither are the count of
 orders, which is the notification centre's, nor the read of one order, with which the assistant's card names the order
-it accepts or rejects; the orders waiting are given by the list. The same with the delivery zones: the read of one zone
+it accepts or rejects; the orders waiting are given by the list. Nor is the one of the table whose QR is regenerated,
+which only names it on that card. The same with the delivery zones: the read of one zone
 only names it on the card of what changes or deletes it, and the zones are given by the list.
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:9fd87ec2c2e0 -->
+<!-- from WORKBOOK.md sha256:d0757fdfbabc -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Gives a table a new code; the previous one stops working at once | regenerate the tables' QR codes (+ see tables) | F01 | `online_order.qr_code.regenerate` |
 | Saves the order of the table of a code: each dish with its modifiers and each set menu with its dishes, at the menu's price; if the table has an open check it goes into it and on to the kitchen, if the business accepts orders automatically it also opens the check, and if not, it waits; outside the opening hours, if the business only lets orders in within them, it saves nothing. Without a code, it saves a pickup order with the name, the phone and the pickup time, or a delivery order with the name, the phone, the address, the postal code and the delivery time, which always waits; the delivery one adds to its total the delivery charge of its postal code's zone (without a zone, 409 `online_order.no_delivery_zone`) and its dishes must reach the zone's minimum order (409 `online_order.below_minimum`); with orders ahead for pickup, or delivery orders, off, it saves nothing (409 `online_order.pickup_off` or `online_order.delivery_off`) | anyone with the table's QR or the order-ahead address, without a session | F04, F05, F07, F09, F12, F14 | `online_order.public.send` |
 | Starts the card payment of the check the customer had before them, if it is still the only open check of a code's table: Redsys records the payment and gives its page and the signed form, which comes back to that table's page; with the check split (409 `online_order.check_split`), if it is no longer the table's open check (409 `online_order.check_changed`), with Redsys off (409 `online_order.pay_with_staff`) or after too many attempts in a row from the table or in the business (429), it starts nothing | anyone with the table's QR, without a session, with Redsys on | REDSYS-F03 | `online_order.public.pay` |
-| Accepts an order that waits: opens its table's check if it has none, puts its lines in it and sends them to the kitchen; a pickup order, into a new takeaway check with its customer and its pickup time; a delivery order, into a new check with its customer and its delivery time, with its zone's "Delivery" line at the delivery tax and the address, the postal code and the phone in its note, and to the kitchen as delivery (without an address, because the customer's data was erased, 409 `online_order.no_delivery_address`) | accept or reject the tables' orders (+ open a table's check and write in it; for a pickup order, write in a check and put the customer on it) | F05, F10, F15 | `online_order.order.accept` |
-| Rejects an order or an order ahead that waits, without touching any table's check | accept or reject the tables' orders | F05, F10, F15 | `online_order.order.reject` |
+| Accepts an order that waits: opens its table's check if it has none, puts its lines in it and sends them to the kitchen; a pickup order, into a new takeaway check with its customer and its pickup time; a delivery order, into a new check with its customer and its delivery time, with its zone's "Delivery" line at the delivery tax and the address, the postal code and the phone in its note, and to the kitchen as delivery (without an address, because the customer's data was erased, 409 `online_order.no_delivery_address`) | accept or reject the tables' orders (+ open a table's check and write in it; for a pickup order, write in a check and put the customer on it) | F05, F10, F15, SALE-F19 | `online_order.order.accept` |
+| Rejects an order or an order ahead that waits, without touching any table's check | accept or reject the tables' orders | F05, F10, F15, SALE-F19 | `online_order.order.reject` |
 | Changes the settings: accept orders automatically, order only within opening hours, take orders ahead for pickup and take delivery orders; only what is sent changes | change the settings | F07, F12, F13 | `online_order.settings.update` |
 | Creates a delivery zone with its name, its postal codes (without spaces and in capitals; if another zone already has one, the 409 `online_order.postal_code_taken`, which names it), its minimum order and its delivery charge | change the settings | F13 | `online_order.delivery_zone.create` |
 | Changes a delivery zone: its name, its postal codes (all of them, which replace the ones it had), its minimum order or its delivery charge; only what is sent changes | change the settings | F13 | `online_order.delivery_zone.update` |

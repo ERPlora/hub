@@ -5,7 +5,7 @@
 // «Retry».
 import { ImageUpload, type ImageUploadValue, InlineFeedback, UserAvatar } from '@erplora/ui/components';
 import { ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, THEME_PALETTES, type ThemePalette, type ThemeScale } from '@erplora/ui/shell';
+import { AppPage, THEME_PALETTES, type ThemePalette, type ThemeScale, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonRange, IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonSpinner } from '@ionic/vue';
 import { computed, getCurrentInstance, ref, watch } from 'vue';
 
@@ -143,6 +143,7 @@ async function savePrefs(change: Partial<Preferences>): Promise<void> {
 
 // ── PIN ──
 const pin = ref({ current: '', fresh: '', repeat: '' });
+useUnsavedScreen(() => dirty.value || Object.values(pin.value).some(Boolean));
 const pinError = ref('');
 const pinSaved = ref(false);
 

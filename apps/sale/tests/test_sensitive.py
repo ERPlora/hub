@@ -17,7 +17,7 @@ from django.apps import apps
 from django.test import RequestFactory
 from live.assistant.running import run_tool
 from live.context import system_context
-from live.executor import Stream, Subscription, executor
+from live.executor import Stream, Subscription
 from live.operations import get as operation
 
 from apps.flow.tests.test_api import get, post
@@ -25,6 +25,7 @@ from apps.sale.models.sales import Sale
 from apps.sale.tests.conftest import HOST, HUB_DB, A, ctx_for, run
 from base.operations import HubContextBuilder
 from base.sensitive import VIEW_CUSTOMER_CONTACT
+from base.tests.live_frames import live_frame
 
 pytestmark = HUB_DB
 
@@ -51,7 +52,7 @@ def live_answer(user, name: str, params: dict) -> dict:
     request.user, request.LANGUAGE_CODE = user, "en"
     op = operation(name)
     sub = Subscription(id="sensitive", op=op, params=op.input.model_validate(params))
-    frame = executor._run_one(Stream(HubContextBuilder().from_request(request)), sub).decode()
+    frame = live_frame(Stream(HubContextBuilder().from_request(request)), sub)
     return json.loads(frame.split("data: ", 1)[1])["data"]
 
 
@@ -89,9 +90,7 @@ def test_the_assistant_answers_it_only_to_who_sees_the_costs(wax, role, cost):
 
 
 @pytest.mark.parametrize(("who", "cost"), [("ana", None), ("marta", COST)])
-def test_the_live_sale_and_the_live_preview_answer_it_only_to_who_sees_the_costs(wax, people, monkeypatch, who, cost):
-    # The executor's own run of one subscription; the test's transaction must stay open.
-    monkeypatch.setattr("live.executor.close_old_connections", lambda: None)
+def test_the_live_sale_and_the_live_preview_answer_it_only_to_who_sees_the_costs(wax, people, who, cost):
     user, client = people[who]
     sale = charge(client, f"comp-cost-live-{who}-0001").json()
     order = post(client, "/sale/orders", {"lines": [{"product": "WAX", "is_gift": True}]}).json()

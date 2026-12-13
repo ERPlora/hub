@@ -93,7 +93,7 @@ def seatable(table: Table, now: dt.datetime, *, occupied_ok: bool = False) -> bo
 def list_tables(ctx: OperationContext, params: TableListIn) -> dict:  # noqa: C901
     now = timezone.now()
     rows = (
-        tables_now(now)
+        tables_now(now, ctx.scope)
         .select_related("zone")
         .annotate(
             number_sort=Lower(natural_key(F("number"))), number_lower=Lower("number")
@@ -155,5 +155,5 @@ def list_tables(ctx: OperationContext, params: TableListIn) -> dict:  # noqa: C9
 )
 def get_table(ctx: OperationContext, params: TableRefIn) -> dict:
     now = timezone.now()
-    shown = tables_now(now).select_related("zone")
+    shown = tables_now(now, ctx.scope).select_related("zone")
     return table_rows([find_table(params.id, params.table, params.zone, rows=shown)], now)[0]

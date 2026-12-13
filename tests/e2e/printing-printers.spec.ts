@@ -1,12 +1,14 @@
-// Printing → Printers in Chrome (PRINTING-F01, F02, F03, F04, F05, F19, F23, F25; apps/printing/WORKBOOK.md): the owner
+// Printing → Printers in Chrome (PRINTING-F01, F02, F03, F04, F05, F19, F23, F25, F27, F28; apps/printing/WORKBOOK.md): the owner
 // adds a network printer through its window, sends it a test page (it waits in the queue, and the summary says
 // so and names the printer each role prints on), the device fails it (the printer shows «With errors» and its
 // last error), the owner changes its role and deactivates it; «Search printers» says a browser cannot look,
 // and inside the app (its bridge answered by the test: no network scan here) opens «New printer» filled in with
 // what the device found, and from it sets up a network printer at its factory address, which comes back at a new one and
-// opens «New printer» filled in; the employee sees the printers and tests, without adding or editing. The owner tests the
-// cash drawer from the printer's row, and from its window's folded «Advanced» prints the lettered test and picks the
-// line that shows € right. Screenshots of every flow in the three viewports. The printers and jobs made here are
+// opens «New printer» filled in, and gives a WiFi printer the business's WiFi, with the printer's own details
+// corrected by hand, which the window tells step by step before «New printer» opens filled in, and an Epson WiFi with
+// the printer's own password; the employee sees the printers and tests, without adding or editing. The owner tests
+// the cash drawer from the printer's row, and from its window's folded «Advanced» prints the lettered test and picks
+// the line that shows € right. Screenshots of every flow in the three viewports. The printers and jobs made here are
 // deleted after it.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
@@ -19,7 +21,17 @@ import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { settled } from './still';
 import { dialog, fill, pick } from './inventory-helpers';
-import { claim, editPrinter, fail, fleetShots, flowShots, forgetDevices, printersReady } from './printing-helpers';
+import {
+  claim,
+  editPrinter,
+  fail,
+  fleetShots,
+  flowShots,
+  forgetDevices,
+  printersReady,
+  wifiSetupApp,
+  type WithWifiApp,
+} from './printing-helpers';
 import { shots, stamp } from './sale-helpers';
 import { offersRowAction, rowAction, rowActionIcon } from './service-helpers';
 import { toastSaying } from './toast-helpers';
@@ -33,6 +45,13 @@ const FOUND = `e2e Found ${RUN}`;
 const FOUND_ADDRESS = '192.168.77.21';
 const SET_UP = `e2e Iggual ${RUN}`;
 const SET_UP_ADDRESS = '192.168.77.174';
+const ON_WIFI = `e2e Iggual WiFi ${RUN}`;
+const ON_WIFI_ADDRESS = '192.168.77.175';
+const WIFI_PASSWORD = `e2e key ${RUN}`;
+const PRINTER_KEY = `e2e printer key ${RUN}`;
+const ON_EPSON = `e2e Epson WiFi ${RUN}`;
+const ON_EPSON_ADDRESS = '192.168.77.176';
+const EPSON_KEY = `e2e epson key ${RUN}`;
 /** The device the API plays (PRINTING-F18): the owner's first claim from it sets it up. */
 const DEVICE = `e2e printers device ${RUN}`;
 
@@ -274,6 +293,124 @@ test('PRINTING-F25: inside the app a new network printer is switched to automati
   await form.locator('[data-testid=printing-printer-submit]').click();
   await expect(form).toBeHidden();
   await expect.poll(async () => (await byName(context, SET_UP))?.target).toBe(`network:${SET_UP_ADDRESS}:9100`);
+});
+
+test('PRINTING-F27: inside the app a WiFi printer out of the box takes the business’s WiFi and opens «New printer» filled in', async ({ page, context }) => {
+  // The app's WiFi set-up (ERPlora/app `discovery::setup`), answered here: the first try does not reach the
+  // printer; the second, with the printer's own details the person corrected, tells its steps on the channel when
+  // the test says so, and finds the printer on the business's WiFi. What the app was asked is kept on the window to
+  // check the passwords went there.
+  await wifiSetupApp(context, {
+    brands: [{ id: 'iggual', name: 'Iggual' }, { id: 'iggual_wifi', name: 'Iggual WiFi', wifi: true }],
+    name: `Iggual WiFi (${ON_WIFI_ADDRESS})`,
+    address: ON_WIFI_ADDRESS,
+    refuseFirst: 'printer_network_unavailable',
+  });
+  const sent: string[] = [];
+  page.on('request', (request) => sent.push(`${request.url()} ${request.postData() ?? ''}`));
+
+  await login(page, A, '/printing/printers');
+  await printersReady(page);
+  await shown(page).locator('[data-testid=printing-printers-discover]').click();
+  await dialog(page, 'printing-discover').locator('[data-testid=printing-discover-set-up]').click();
+  const setup = dialog(page, 'printing-setup');
+  await pick(page, setup.locator('[data-testid=printing-setup-brand]'), 'Iggual WiFi');
+  await expect(setup.locator('[data-testid=printing-setup-ssid] input')).toHaveValue('e2e Bar WiFi');
+  await expect(setup.locator('[data-testid=printing-setup-row]')).toHaveCount(0);
+  await expect(setup.locator('[data-testid=printing-setup-submit]')).toHaveJSProperty('disabled', true);
+  await fill(setup, 'printing-setup-password', WIFI_PASSWORD);
+  await fleetShots(page, 'APP-PRINTING-F27-form', async () => {
+    await expect(setup.locator('[data-testid=printing-setup-submit]')).toHaveJSProperty('disabled', false);
+  });
+
+  await setup.locator('[data-testid=printing-setup-submit]').click();
+  const unavailable = setup.locator('[data-testid=printing-setup-network-unavailable]');
+  await expect(unavailable).toContainText(/The tablet could not connect to the printer|La tableta no se ha podido conectar a la impresora/);
+  await expect(unavailable.locator('ol > li')).toHaveCount(5);
+  await expect(unavailable).toContainText('FEED');
+  await fleetShots(page, 'APP-PRINTING-F27-unreachable', async () => {
+    await expect(setup.locator('[data-testid=printing-setup-submit]')).toHaveJSProperty('disabled', false);
+  });
+
+  // The printer's own details, as they come from the factory, corrected with what its sheet says.
+  await unavailable.locator('[data-testid=printing-setup-details]').click();
+  await expect(setup.locator('[data-testid=printing-setup-printer-ssid] input')).toHaveValue('Printer');
+  await expect(setup.locator('[data-testid=printing-setup-printer-password] input')).toHaveValue('');
+  await expect(setup.locator('[data-testid=printing-setup-printer-address] input')).toHaveValue('10.10.100.254');
+  await fill(setup, 'printing-setup-printer-ssid', 'HF-A11');
+  await fill(setup, 'printing-setup-printer-password', PRINTER_KEY);
+  await fleetShots(page, 'APP-PRINTING-F27-details', async () => {
+    await expect(setup.locator('[data-testid=printing-setup-details-hint]')).toBeVisible();
+  });
+
+  await setup.locator('[data-testid=printing-setup-submit]').click();
+  const working = setup.locator('[data-testid=printing-setup-working]');
+  await expect(working).toHaveText(/Connecting to the printer|Conectando con la impresora/);
+  await fleetShots(page, 'APP-PRINTING-F27-connecting', async () => {
+    await expect(working).toBeVisible();
+  });
+  await page.evaluate(() => (window as unknown as WithWifiApp).e2eWifiApp.step('searching'));
+  await expect(working).toHaveText(/Waiting for the printer on the business's WiFi|Esperando a la impresora en la WiFi del negocio/);
+  expect(await page.evaluate(() => (window as unknown as WithWifiApp).e2eWifiApp.asked)).toEqual([
+    { brand: 'iggual_wifi', ssid: 'e2e Bar WiFi', password: WIFI_PASSWORD },
+    // Only what was changed: the app still reads the printer's address from its network.
+    { brand: 'iggual_wifi', ssid: 'e2e Bar WiFi', password: WIFI_PASSWORD, printer: { ssid: 'HF-A11', password: PRINTER_KEY } },
+  ]);
+  await page.evaluate(() => (window as unknown as WithWifiApp).e2eWifiApp.done());
+
+  await expect(toastSaying(page, new RegExp(`(Printer ready at|Impresora lista en) ${ON_WIFI_ADDRESS}`))).toBeVisible();
+  const form = dialog(page, 'printing-printer');
+  await expect(form.locator('[data-testid=printing-printer-name] input')).toHaveValue(`Iggual WiFi (${ON_WIFI_ADDRESS})`);
+  await expect(form.locator('[data-testid=printing-printer-address] input')).toHaveValue(ON_WIFI_ADDRESS);
+  await fill(form, 'printing-printer-name', ON_WIFI);
+  await form.locator('[data-testid=printing-printer-submit]').click();
+  await expect(form).toBeHidden();
+  await expect.poll(async () => (await byName(context, ON_WIFI))?.target).toBe(`network:${ON_WIFI_ADDRESS}:9100`);
+  // The passwords only went to the app: never to the server, nor kept in the browser.
+  const kept = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+  for (const key of [WIFI_PASSWORD, PRINTER_KEY]) {
+    expect(sent.join('\n')).not.toContain(key);
+    expect(kept).not.toContain(key);
+  }
+});
+
+test('PRINTING-F28: inside the app an Epson WiFi takes the business’s WiFi with the printer’s password', async ({ page, context }) => {
+  // The app's Epson set-up, answered here: it tells its steps when the test says so and finds the printer on the
+  // business's WiFi, with no MAC for it.
+  const epson = { id: 'epson_wifi', name: 'Epson WiFi', wifi: true, needs_printer_password: true };
+  const brands = [{ id: 'iggual', name: 'Iggual' }, { id: 'xprinter', name: 'Xprinter' }, epson];
+  await wifiSetupApp(context, { brands, name: `Epson WiFi (${ON_EPSON_ADDRESS})`, address: ON_EPSON_ADDRESS });
+  const sent: string[] = [];
+  page.on('request', (request) => sent.push(`${request.url()} ${request.postData() ?? ''}`));
+  await login(page, A, '/printing/printers');
+  await printersReady(page);
+  await shown(page).locator('[data-testid=printing-printers-discover]').click();
+  await dialog(page, 'printing-discover').locator('[data-testid=printing-discover-set-up]').click();
+  const setup = dialog(page, 'printing-setup');
+  await pick(page, setup.locator('[data-testid=printing-setup-brand]'), 'Epson WiFi');
+  await expect(setup.locator('[data-testid=printing-setup-ssid] input')).toHaveValue('e2e Bar WiFi');
+  await fill(setup, 'printing-setup-password', WIFI_PASSWORD);
+  await expect(setup.locator('[data-testid=printing-setup-submit]')).toBeDisabled();
+  await fill(setup, 'printing-setup-printer-key', EPSON_KEY);
+  await fleetShots(page, 'APP-PRINTING-F28-form', async () => {
+    await expect(setup.locator('[data-testid=printing-setup-submit]')).toBeEnabled();
+  });
+  await setup.locator('[data-testid=printing-setup-submit]').click();
+  const working = setup.locator('[data-testid=printing-setup-working]');
+  await expect(working).toHaveText(/Connecting to the printer|Conectando con la impresora/);
+  await page.evaluate(() => (window as unknown as WithWifiApp).e2eWifiApp.step('searching'));
+  await expect(working).toHaveText(/Waiting for the printer|Esperando a la impresora/);
+  expect(await page.evaluate(() => (window as unknown as WithWifiApp).e2eWifiApp.asked)).toEqual([
+    { brand: 'epson_wifi', ssid: 'e2e Bar WiFi', password: WIFI_PASSWORD, printer: { password: EPSON_KEY } },
+  ]);
+  await page.evaluate(() => (window as unknown as WithWifiApp).e2eWifiApp.done());
+  const form = dialog(page, 'printing-printer');
+  await expect(form.locator('[data-testid=printing-printer-address] input')).toHaveValue(ON_EPSON_ADDRESS);
+  await fill(form, 'printing-printer-name', ON_EPSON);
+  await form.locator('[data-testid=printing-printer-submit]').click();
+  await expect(form).toBeHidden();
+  await expect.poll(async () => (await byName(context, ON_EPSON))?.target).toBe(`network:${ON_EPSON_ADDRESS}:9100`);
+  for (const key of [WIFI_PASSWORD, EPSON_KEY]) expect(sent.join('\n')).not.toContain(key);
 });
 
 test('PRINTING-F03: the employee does not open the printers: «No access» by their address, with no add', async ({ page }) => {
