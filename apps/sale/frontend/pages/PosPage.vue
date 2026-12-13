@@ -51,7 +51,7 @@ import { type OpenLine, useTill, type WriteResult } from '../composables/pos/use
 import { useTillLayout } from '../composables/pos/useTillLayout';
 import { useWordsOf } from '../composables/pos/useWordsOf';
 import { useLocale, useT } from '../composables/useT';
-import { sayQueued } from '../lib/print-queue';
+import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import type { SaleComboOut } from '../../../combo/frontend/operations';
 import type { ProductOut } from '../../../inventory/frontend/operations/products';
 import type { TargetGroupOut } from '../../../modifier/frontend/operations';

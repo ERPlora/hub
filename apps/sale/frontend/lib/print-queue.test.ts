@@ -7,7 +7,7 @@ import { toastSuccess, toastWarning } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { PaperOut } from '../operations/sales';
-import { queuedForPrinting, sayQueued } from './print-queue';
+import { queuedForPrinting } from './print-queue';
 
 const t = (key: string, named?: Record<string, unknown>) => `${key}(${String(named?.printer)})`;
 const paper = (queued: boolean, waits = false): PaperOut => ({
@@ -20,13 +20,13 @@ const paper = (queued: boolean, waits = false): PaperOut => ({
 describe('queuedForPrinting', () => {
   it('queued: says where it went and the screen prints nothing', async () => {
     await expect(queuedForPrinting(() => Promise.resolve(paper(true)), t)).resolves.toBe(true);
-    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('sale.document.queued(Till)');
+    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('base.print.queued(Till)');
     expect(toastWarning).not.toHaveBeenCalled();
   });
 
   it('queued with no device printing that printer now: says it waits there, and the screen prints nothing', async () => {
     await expect(queuedForPrinting(() => Promise.resolve(paper(true, true)), t)).resolves.toBe(true);
-    expect(toastWarning).toHaveBeenCalledExactlyOnceWith('sale.document.waitsForDevice(Till)');
+    expect(toastWarning).toHaveBeenCalledExactlyOnceWith('base.print.waitsForDevice(Till)');
     expect(toastSuccess).not.toHaveBeenCalled();
   });
 
@@ -42,14 +42,5 @@ describe('queuedForPrinting', () => {
     const refused = new ApiError(409, 'printing.main_device_only', 'At the main till.');
     const send = vi.fn(() => Promise.reject(refused));
     await expect(queuedForPrinting(send, t)).rejects.toBe(refused);
-  });
-});
-
-describe('sayQueued', () => {
-  it('the charge’s receipt: the printer it went to, or that no device prints its queue now', () => {
-    sayQueued(paper(true), t);
-    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('sale.document.queued(Till)');
-    sayQueued(paper(true, true), t);
-    expect(toastWarning).toHaveBeenCalledExactlyOnceWith('sale.document.waitsForDevice(Till)');
   });
 });

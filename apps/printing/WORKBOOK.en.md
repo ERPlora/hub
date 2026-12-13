@@ -734,7 +734,7 @@ If it fails: as in F07.
 Involved: CASH_REGISTER-F16, PRINTING-F22
 
 ### PRINTING-F18 Take the paper out: the device picks up and confirms the jobs
-<!-- from WORKBOOK.md sha256:62d8b77102ae -->
+<!-- from WORKBOOK.md sha256:b270dcf5a7c1 -->
 Status: done
 Actor: the owner, the administrator or the manager (they set up the device) and the device's app
 (it picks up)
@@ -744,12 +744,12 @@ Steps:
    Devices**, presses "Print from this device", gives it a name ("Counter till") and ticks the
    printers it reaches. From that moment that device prints with anybody's session: the list
    marks it "This device" and the note says "This device prints for: …". If whoever manages the printers
-   prints from the ERPlora app on a new device (the bill or the receipt at the till, a test page) on an active printer
-   that no device set up here prints, that device is also set up by itself, as "Device 1" (or whatever number comes
-   next), with that printer, and takes the paper out at once, without going through Devices. It is only set up inside
-   the ERPlora app: in a browser "Print from this device"
-   is not offered, because no printer can be reached from it, and the note says what to do and offers to download the
-   app.
+   prints from the ERPlora app on a new device (the bill or the receipt at the till, an A4 invoice, a product's label,
+   the receipt of an online payment, a test page) on an active printer that no device set up here prints, that device
+   is also set up by itself, as "Device 1" (or whatever number comes next), with that printer, and takes the paper out
+   at once, without going through Devices. It is only set up inside the ERPlora app: in a browser "Print from this
+   device" is not offered, because no printer can be reached from it, and the note says what to do and offers to
+   download the app.
 2. With the ERPlora app open on that device —on any screen and with anybody's session—, the app
    connects to Printing to print: it says which device it is and which are the printers of its setup, and from there on
    it takes out on its own the paper of its active printers as soon as it reaches the queue, without anybody touching anything. In a browser
@@ -1023,7 +1023,7 @@ Involved: PRINTING-F06, PRINTING-F07, PRINTING-F08, PRINTING-F09, PRINTING-F10, 
 SALE-F21, SALE-F29
 
 ### PRINTING-F27 Set up a WiFi printer straight out of the box
-<!-- from WORKBOOK.md sha256:642c83b32f6a -->
+<!-- from WORKBOOK.md sha256:6bb4866c8909 -->
 Status: not done — the ERPlora app for Android has yet to join for a moment the network the printer gives out, give
 it the business's WiFi, restart it and find it on that WiFi afterwards; and the "Set up my network printer" window has
 yet to carry the "Iggual WiFi" brand with its form and the help for the printer's button (ERPlora/app#123). The
@@ -1098,10 +1098,11 @@ If it fails:
 If the business already had a printer at its new address: "The printer is ready: the business already had it at
 192.168.100.175.", without opening "New printer". In a browser "Set up my network printer" does not show; with an app
 that cannot set up this brand, or on an Android earlier than 10, "Iggual WiFi" does not show in "Brand".
-Involved: PRINTING-F03, PRINTING-F25, EXPENSE-F02, EXPENSE-F03, COMBO-F20, BASE-F104, HUB_APP-F36 (ERPlora/app)
+Involved: PRINTING-F03, PRINTING-F25, PRINTING-F28, EXPENSE-F02, EXPENSE-F03, COMBO-F20, BASE-F104,
+HUB_APP-F36 (ERPlora/app)
 
 ### PRINTING-F28 Set up an Epson WiFi printer straight out of the box
-<!-- from WORKBOOK.md sha256:8de249476a3e -->
+<!-- from WORKBOOK.md sha256:c2927f582887 -->
 Status: not done — the ERPlora app for Android and the "Set up my network printer" window set it up following Epson's
 documentation, but we have not tried it with a printer yet (ERPlora/app#153)
 Actor: administrator, manager
@@ -1144,7 +1145,7 @@ If it fails:
 If the business already had a printer at its new address: "The printer is ready: the business already had it at
 192.168.100.176.", without opening "New printer". With an app that cannot set up this brand, or on an Android earlier
 than 10, "Epson WiFi" does not show in "Brand".
-Involved: PRINTING-F03, PRINTING-F27, HUB_APP-F36 (ERPlora/app)
+Involved: PRINTING-F03, PRINTING-F27, HUB_APP-F37 (ERPlora/app)
 
 ## Services: what goes in and what comes out
 <!-- from WORKBOOK.md sha256:79fbdbb33ea2 -->

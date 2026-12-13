@@ -184,6 +184,9 @@ describe('PaymentsPage', () => {
       panel.get(`[data-testid="payment-payments-filter-${name}"]`).element.dispatchEvent(new CustomEvent(event, { detail: { value } }));
     set('status', 'ionChange', 'approved');
     await pick(panel.get('[data-testid="payment-payments-filter-payment_date_from"]').element, '2026-08-01');
+    // The amount's ends are text boxes with the decimal keyboard: a number box drops the comma («95,4» became 954).
+    const amountFrom = panel.get('[data-testid="payment-payments-filter-amount_from"]').element as HTMLElement & { type?: string; inputmode?: string };
+    expect([amountFrom.type, amountFrom.inputmode]).toEqual(['text', 'decimal']);
     set('amount_from', 'ionInput', '12,5');
     await flush();
     expect(s.list(), 'the panel edits a draft: nothing is asked before «Apply»').toEqual([{ sort: '-payment_date', limit: 50, offset: 0 }]);

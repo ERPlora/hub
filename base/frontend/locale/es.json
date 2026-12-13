@@ -1737,6 +1737,8 @@
       }
     },
     "print": {
+      "queued": "Enviado a {printer}.",
+      "waitsForDevice": "En la cola de {printer}, pero ahora ningún dispositivo está imprimiendo: saldrá cuando el que está junto a esa impresora esté encendido y dado de alta en Impresión › Dispositivos.",
       "refusal": {
         "refused": "el documento está vacío o es demasiado grande para imprimirlo",
         "failed": "el servicio de impresión del dispositivo no se abrió",

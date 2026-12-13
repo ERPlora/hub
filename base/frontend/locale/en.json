@@ -1737,6 +1737,8 @@
       }
     },
     "print": {
+      "queued": "Sent to {printer}.",
+      "waitsForDevice": "In {printer}'s queue, but no device is printing now: it comes out once the one next to that printer is on and set up in Printing › Devices.",
       "refusal": {
         "refused": "the document is empty or too large to print",
         "failed": "the device's print service did not open",
