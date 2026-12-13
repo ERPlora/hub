@@ -1,17 +1,25 @@
-"""What the groups apply to (MODIFIER-F05): the links of a group, a product or a category, and one link. A link to
-a product or a category Inventory deleted is left out.
+"""What the groups apply to (MODIFIER-F05): the links of a group, a product or a category, one link, and the
+categories and products the group form marks. A link to a product or a category Inventory deleted is left out.
 """
 
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q, Value
 from django.db.models.functions import Coalesce, Lower
 from live.context import OperationContext
 from live.errors import NotFound
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
+from apps.inventory.models import Category, Product
 from apps.inventory.queries.reads import find_category, find_product
-from apps.modifier.models import ModifierLink
+from apps.modifier.models import ModifierGroup, ModifierLink
 from apps.modifier.schemas.fields import Page
-from apps.modifier.schemas.links import LinkDetailOut, LinkListIn, LinkOut, LinkRefIn
+from apps.modifier.schemas.links import (
+    LinkCatalogIn,
+    LinkCatalogOut,
+    LinkDetailOut,
+    LinkListIn,
+    LinkOut,
+    LinkRefIn,
+)
 
 from .reads import LINK_NOT_FOUND, _page, find_group, link_row
 
@@ -95,3 +103,26 @@ def get_link(ctx: OperationContext, data: LinkRefIn) -> dict:
         raise NotFound(str(LINK_NOT_FOUND))
     row = link_row(link)
     return {**row, "label": f"{row['group_name']} · {row['product_name'] or row['category_name']}"}
+
+
+@operation(
+    "modifier.link.catalog",
+    kind="query",
+    permission="modifier.view",
+    input=LinkCatalogIn,
+    output=LinkCatalogOut,
+    ai=INTERNAL,
+)
+def link_catalog(ctx: OperationContext, data: LinkCatalogIn) -> dict:
+    """Every category and product Inventory has not deleted, by name, each marked when the group applies to it: what
+    the group form's «Applies to» offers. No pages: the form lists them all."""
+    group = None if data.group_id is None else find_group(data.group_id, None)
+    return {
+        "categories": _entries(Category.objects.filter(is_deleted=False), group, "category"),
+        "products": _entries(Product.objects.filter(is_deleted=False), group, "product"),
+    }
+
+
+def _entries(rows, group: ModifierGroup | None, target: str) -> list[dict]:
+    linked = Value(False) if group is None else Exists(ModifierLink.objects.filter(group=group, **{target: OuterRef("pk")}))
+    return list(rows.annotate(linked=linked).order_by(Lower("name"), "id").values("id", "name", "linked"))

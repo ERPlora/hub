@@ -1614,6 +1614,11 @@
               "renew": "Change the dishes"
             }
           },
+          "modifier": {
+            "link": {
+              "replace": "Set what it applies to"
+            }
+          },
           "cash_register": {
             "count": {
               "add": "Register count"

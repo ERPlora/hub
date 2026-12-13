@@ -1614,6 +1614,11 @@
               "renew": "Cambiar los platos"
             }
           },
+          "modifier": {
+            "link": {
+              "replace": "Fijar a qué se aplica"
+            }
+          },
           "cash_register": {
             "count": {
               "add": "Registrar arqueo"

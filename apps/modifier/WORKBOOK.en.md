@@ -54,7 +54,7 @@ Checked against the market sweep of the current module (20/08/2026) and against 
   another way; the extra price is set by the catalogue.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:ff8567323c85 -->
+<!-- from WORKBOOK.md sha256:2914534482ec -->
 
 - Modifiers needs **Inventory** (the products and categories a group is linked to) and **Taxes** (the
   own tax category of an option). Turning Modifiers on turns both on.
@@ -70,8 +70,8 @@ Initial setup, step by step:
 1. Open **Modifiers** and tap "New group": name and, if needed, kitchen ticket name, minimum, maximum
    and whether it repeats (MODIFIER-F02).
 2. Open the group (tap its row) and add its options with their supplement (MODIFIER-F04).
-3. In the same sheet, in "Applies to", link it to the products or categories that carry it
-   (MODIFIER-F05).
+3. In its form (when you create it, or with "Edit" on its row), in "Applies to", choose the categories and the
+   products that carry it (MODIFIER-F05).
 4. At the till, tap one of those items: the sheet comes up with the group, its rule and the price of each
    option (MODIFIER-F06).
 
@@ -79,12 +79,12 @@ Initial setup, step by step:
 <!-- from WORKBOOK.md sha256:7c7582f8acc8 -->
 
 ### Modifiers
-<!-- from WORKBOOK.md sha256:4ca55683e01c -->
+<!-- from WORKBOOK.md sha256:0a12b475cae4 -->
 Here are the modifier groups, each one with its choice rule (optional or required, how many options at most and
 whether one can be repeated), how many options it has and to how many products and categories it applies. With "New
-group" you create one and, on its row, you change or delete it. Tap a group to open its sheet: there you add its
-options, with their supplement and their allergens, and in "Applies to" you link it to the products or the categories
-that carry it. A group without options or that applies to nothing does not show at the till.
+group" you create one and, on its row, you change or delete it; in its form, in "Applies to", you choose the
+categories and the products that carry it. Tap a group to open its sheet: there you add its options, with their
+supplement and their allergens. A group without options or that applies to nothing does not show at the till.
 
 #### Detail
 <!-- from WORKBOOK.md sha256:c80cd269b407 -->
@@ -100,39 +100,37 @@ Whoever can manage sees **"New group"** and, on each row, **Edit** and **Delete*
 the group's sheet, for everyone.
 
 #### Group sheet
-<!-- from WORKBOOK.md sha256:def95775b0e5 -->
-Title "Group — {name}" and its rule. Two tables in pages, like the screens' ones: what does not fit waits under the
-row, which opens with its arrow.
-
-- **Options**, in the till's order and sortable by Option or Supplement: Option (its name and, under it, its allergens
-  if it has any, "Allergens: Milk"), Supplement in the business's currency ("+€1.00" or "-€0.50" in Spain, "+zł 1.00"
-  in Poland; or "Free"), Default (the "By default" mark), Kitchen name (if different) and Own tax (its tax category if
-  it has one). Whoever manages sees the "+" of "Add option" and, on each row, Edit and Delete. Empty: "This group has
-  no options yet.". If it has fewer options than the minimum asks for (and they cannot repeat), a notice says so: the
-  till could not complete it.
-- **Applies to**, by name: Product or category ("Burger (HAM-01)", "Meats") and Type (Product or Category); whoever
-  manages sees the "+" of "Add product or category" and, on each row, "Stop applying". Empty: "This group does not
-  apply to anything yet: it will not show in the till.".
+<!-- from WORKBOOK.md sha256:3215b0bb1708 -->
+Title "Group — {name}" and its rule. Below, a single table in pages, **Options**, like the screens' ones: what does
+not fit waits under the row, which opens with its arrow. It goes in the till's order and is sorted by Option or
+Supplement: Option (its name and, under it, its allergens if it has any, "Allergens: Milk"), Supplement in the
+business's currency ("+€1.00" or "-€0.50" in Spain, "+zł 1.00" in Poland; or "Free"), Default (the "By default" mark),
+Kitchen name (if different) and Own tax (its tax category if it has one). Whoever manages sees the "+" of "Add option"
+and, on each row, Edit and Delete. Empty: "This group has no options yet.". If it has fewer options than the minimum
+asks for (and they cannot repeat), a notice says so: the till could not complete it. What the group applies to is not
+in the sheet: it is chosen in its form.
 
 #### Forms
-<!-- from WORKBOOK.md sha256:15f71065496a -->
+<!-- from WORKBOOK.md sha256:c50a1625e351 -->
 - **Group** ("New group" / "Editing group — {name}"): Name, "Kitchen ticket name", "Minimum (1 or more
-  = required)", "Maximum (0 = no ceiling)", "An option can be chosen more than once" and Order.
+  = required)", "Maximum (0 = no ceiling)", "An option can be chosen more than once", Order and, under them, "Applies
+  to": "Categories" and "Products", two lists where several are marked, with Inventory's categories and products;
+  when it opens, the ones that already carry it are marked. While they are read, both lists wait; if they cannot be
+  read, it says so underneath and the rest of the group is saved anyway, without touching what it applies to.
 - **Option** ("New option" / "Editing option — {name}"): Name, "Kitchen ticket name",
   "Supplement (<currency>)" (the business's: "Supplement (PLN)" in Poland; negative is a discount; empty
   or 0, free), "Own tax category" (searched; empty = the dish's), Order, "Chosen by default" and, under it,
   "Allergens" (the fourteen: the ones the option adds to the dish are marked).
-- **Link** ("Apply «{group}» to…"): Product or Category, and the search box of each one.
-- **Delete** group or option and **Stop applying**: they ask for confirmation saying what goes with it.
+- **Delete** group or option: it asks for confirmation saying what goes with it.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:bc591aa9b217 -->
+<!-- from WORKBOOK.md sha256:abe2a6b8655b -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives. |
-| Empty | "No modifier groups yet." (or "No results" with a search or a filter), with "New group" if they can create; in the sheet, the empty states of each section. |
-| Error | The table's notice with "Retry"; a refusal of a form shows inside it, next to its field. |
+| Empty | "No modifier groups yet." (or "No results" with a search or a filter), with "New group" if they can create; in the sheet, the one of its options. |
+| Error | The table's notice with "Retry"; a refusal of a form shows inside it, next to its field; if the group's form cannot read the categories and the products, it says so under "Applies to". |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…" until the connection comes back. |
 | App inactive (`app_inactive`) | "This app is not active in this business". |
 | No permission | What they cannot do does not appear; if they arrive through another door, "You do not have permission". |
@@ -179,7 +177,7 @@ If it fails: the table's notice with "Retry"; without groups, "No modifier group
 Involved: none
 
 ### MODIFIER-F02 Create a group
-<!-- from WORKBOOK.md sha256:67159c12a7a3 -->
+<!-- from WORKBOOK.md sha256:b5b34c393420 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Modifiers
@@ -192,13 +190,15 @@ Steps:
 4. Set the Minimum (1 or more makes it required; 0, optional), the Maximum (0 is no ceiling; if it is
    not 0, it cannot be below the minimum), whether an option can be repeated and the Order in which it
    shows at the till.
-5. Tap "Create": the form closes and the group shows in the table. It does not show at the till yet:
-   its options and where it applies are missing, and they are set in its sheet. When the assistant
-   creates it, it says so and offers to add its options and to apply it to the dishes or the categories
-   itself; on screen, both are done on the group's sheet, in Modifiers, never on the form of a product of
-   Inventory.
+5. If you already know where it goes, choose its categories and its products in "Applies to".
+6. Tap "Create": the form closes and the group shows in the table. It does not show at the till yet: its
+   options are missing, which are added in its sheet, and, if you did not choose it, where it applies. When
+   the assistant creates it, it says so and offers to add its options and to apply it to the dishes or the
+   categories itself; on screen, the options are added on the group's sheet and where it applies is chosen
+   in its form, in Modifiers, never on the form of a product of Inventory.
 In: what the person types.
-Out: the group (announces: group created). It creates no options or links.
+Out: the group (announces: group created). It creates no options; what is chosen in "Applies to" is linked by
+MODIFIER-F05.
 If it fails: an empty name or one of more than 255 characters, a minimum or maximum outside 0–50 or a
 maximum below the minimum show under their field; a name another group already has, "There is already
 a group with that name." under the Name. The reason of a field goes as soon as that field is corrected, even if
@@ -266,23 +266,26 @@ was said, nothing is touched and the new card comes up.
 Involved: SALE-F11, BASE-F97
 
 ### MODIFIER-F05 Link a group to products or categories, and unlink it
-<!-- from WORKBOOK.md sha256:6f3840157304 -->
+<!-- from WORKBOOK.md sha256:a7492f3066c1 -->
 Status: done
 Actor: owner, administrator, manager, assistant
-Screen: Modifiers (group sheet)
+Screen: Modifiers
 Steps:
-1. Open the group and, in "Applies to", tap "Add product or category".
-2. Choose Product or Category and search for it by its name (or the SKU, for a product).
-3. Tap "Apply". The same group can hang from many products and categories, and a product can carry
-   several groups: they show at the till by their Order and their name.
-4. To remove it, tap **Stop applying** on that row (it asks for confirmation); afterwards it can be
-   linked again.
-In: the group and the product or the category, from Inventory (by its id, or by its name or SKU).
-Out: the link (announces: link made or removed). At the till, the item asks for its groups and those of
-**all** its categories, each group only once.
+1. Tap "New group" or, on the group's row, **Edit**.
+2. In "Applies to", mark in "Categories" and in "Products" the ones that carry it; to unlink it from one,
+   unmark it. The same group can hang from many products and categories, and a product can carry several
+   groups: they show at the till by their Order and their name.
+3. Tap "Create" or "Save": first the group is saved and then what it applies to, which ends up exactly as
+   you marked it, all at once. If that fails after creating the group, the form switches to editing the
+   group already created and says why, with what was marked as it was to save again.
+In: the group and Inventory's categories and products (by their id); through the assistant, also a single
+product or a single category, by its id, its name or its SKU.
+Out: the links made and removed (announces: link made or removed, one for each). At the till, the item asks
+for its groups and those of **all** its categories, each group only once.
 If it fails: a product or a category that does not exist or is deleted, "This product does not exist in
-this hub." or "This category no longer exists."; a link that already exists, "This group already
-applies there.". Through the assistant, when linking or unlinking a group, a group, a product or a category said by
+this hub." or "This category no longer exists.", and nothing is linked or unlinked; if the categories and
+the products cannot be read, the form says so under "Applies to" and the group is saved without touching what
+it applies to; through the assistant, a link that already exists, "This group already applies there.". Through the assistant, when linking or unlinking a group, a group, a product or a category said by
 its name that fits several or none brings up no card, and if before the "yes" another one fits better what was said,
 nothing is linked or unlinked and the new card comes up.
 A link to a product or a category already deleted brings up no card either ("This group does not apply there."): it is
@@ -364,7 +367,7 @@ If it fails: nothing that is not F07: if the pricing fails, the line does not go
 Involved: KITCHEN-F07, SALE-F20
 
 ### MODIFIER-F09 Unlink the groups of a product or a category that is deleted
-<!-- from WORKBOOK.md sha256:092e298ae08a -->
+<!-- from WORKBOOK.md sha256:319d82e80f34 -->
 Status: done
 Actor: system
 Screen: none
@@ -373,8 +376,8 @@ Steps:
 2. A few seconds later, Modifiers unlinks the groups that hung from it (announces: link removed, one
    per group); the group's other links stay.
 In: Inventory's notice (product deleted, category deleted).
-Out: the links removed. While the notice arrives, a link to something deleted is no longer seen in the
-group's sheet nor asked at the till.
+Out: the links removed. While the notice arrives, a link to something deleted no longer shows in the
+group's form nor is asked at the till.
 If it fails: repeating the notice changes nothing; the deletion of one business never removes the
 links of another. If ERPlora's staff later recover the product from a separate copy, its groups come back with it
 (MODIFIER-F10).
@@ -536,7 +539,7 @@ another category, the card does not show that name, which the action does not us
 (hub#1291).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:49fa87ccc5ba -->
+<!-- from WORKBOOK.md sha256:fa5ef422f510 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -547,6 +550,7 @@ another category, the card does not show that name, which the action does not us
 | The links, of a group, of a product or of a category, with pages | view | F05 | `modifier.link.list` |
 | A link by its id, or by its group and its product or category, with its `label`: "Sauces · Burger" | view | F05 | `modifier.link.get` |
 | An Inventory category by its id or its name, as the list of links names it | view | F05 | `modifier.category.get` |
+| Inventory's categories and products that are not deleted, each one marked if a group already applies to it (`linked`); without a group, none marked: what the group's form reads in "Applies to"; not a tool of the assistant | view | F05 | `modifier.link.catalog` |
 | The group said when adding an option to it or applying it: what the assistant's card reads to name it and what it checks before showing it; it is not a tool of the assistant and has no route in the API | view | F04, F05 | `modifier.group.find` |
 | The product said when applying a group, the same | view | F05 | `modifier.link.product` |
 | The category said when applying a group, the same | view | F05 | `modifier.link.category` |
@@ -556,7 +560,7 @@ another category, the card does not show that name, which the action does not us
 The groups, a group, the options, the links and the groups of a product can be followed live.
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:7634829c35df -->
+<!-- from WORKBOOK.md sha256:9f7a09303407 -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
@@ -568,6 +572,7 @@ The groups, a group, the options, the links and the groups of a product can be f
 | Deletes an option | manage | F04 | `modifier.option.delete` |
 | Links a group to a product or a category | manage | F05, F10 | `modifier.link.attach` |
 | Unlinks a group from a product or a category | manage | F05 | `modifier.link.detach` |
+| Leaves what a group applies to exactly as its lists of categories and products say, at once: links what is missing, unlinks what is left over and gives back the group | manage | F05 | `modifier.link.replace` |
 
 ### What it announces
 <!-- from WORKBOOK.md sha256:06cf2cbc8992 -->

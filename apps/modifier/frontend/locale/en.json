@@ -56,6 +56,8 @@
         "max": "Maximum (0 = no ceiling)",
         "repeat": "An option can be chosen more than once",
         "order": "Order",
+        "categories": "Categories",
+        "products": "Products",
         "create": "Create",
         "save": "Save",
         "maxBelowMin": "The maximum cannot be below the minimum (0 = no ceiling)."
@@ -73,14 +75,11 @@
       "options": "Options",
       "appliesTo": "Applies to",
       "addOption": "Add option",
-      "addLink": "Add product or category",
       "noOptions": "This group has no options yet.",
-      "noLinks": "This group does not apply to anything yet: it will not show in the till.",
       "short": "It asks for at least {min} but has {count} option that cannot repeat: the till could not complete it. | It asks for at least {min} but has {count} options that cannot repeat: the till could not complete it.",
       "default": "By default",
       "edit": "Edit",
       "delete": "Delete",
-      "detach": "Stop applying",
       "optionsError": "The options could not be loaded.",
       "linksError": "What it applies to could not be loaded.",
       "columns": {
@@ -88,22 +87,12 @@
         "supplement": "Supplement",
         "default": "Default",
         "kitchen": "Kitchen name",
-        "tax": "Own tax",
-        "target": "Product or category",
-        "kind": "Type"
-      },
-      "kind": {
-        "product": "Product",
-        "category": "Category"
+        "tax": "Own tax"
       },
       "entity": {
         "option": {
           "one": "option",
           "many": "options"
-        },
-        "link": {
-          "one": "product or category",
-          "many": "products and categories"
         }
       }
     },
@@ -130,22 +119,6 @@
         "title": "Delete option",
         "message": "{name} — it is no longer offered in the till. What was already ordered keeps it.",
         "confirm": "Delete"
-      }
-    },
-    "links": {
-      "form": {
-        "title": "Apply “{group}” to…",
-        "kind": "What it applies to",
-        "product": "Product",
-        "category": "Category",
-        "searchProduct": "Product (name or SKU)",
-        "searchCategory": "Category",
-        "submit": "Apply"
-      },
-      "detach": {
-        "title": "Stop applying",
-        "message": "“{group}” will no longer be asked for {target}.",
-        "confirm": "Stop applying"
       }
     }
   }

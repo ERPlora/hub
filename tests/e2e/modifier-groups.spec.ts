@@ -4,7 +4,7 @@
 // them), creates one from «New group» (F02; a taken name is refused under Name), edits it (F03; a maximum below its
 // defaults is refused under Maximum) and deletes it after a confirmation that says what goes with it, adds, edits and
 // deletes the options of its sheet (F04: a supplement, a discount with the ± key, a soft drink with its own tax
-// category; one default too many is refused under «Chosen by default» until it is switched off), applies it to a product found by its SKU and to a category, then stops applying it (F05), and marks the allergens an option adds to the dish, which the sheet says under its name (F11). Each screen
+// category; one default too many is refused under «Chosen by default» until it is switched off), applies it from its form to a product and to a category, then stops applying it to the product (F05), and marks the allergens an option adds to the dish, which the sheet says under its name (F11). Each screen
 // in 390×844, 834×1112 and 1440×900. Its data are named `E2E Mod …` / `E2E-MOD-…`
 // and `afterAll` deletes exactly them.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
@@ -85,7 +85,7 @@ const tableReady = (page: Page) =>
 const groupRow = (page: Page, id: string): Locator => shown(page).locator(`[data-testid=modifier-groups-row][data-id="${id}"]`);
 const dialog = (page: Page, testid: string): Locator => page.locator(`ion-modal[data-testid=${testid}]`);
 const sheet = (page: Page): Locator => dialog(page, 'modifier-sheet');
-/** The rows of one of the sheet's two tables (`modifier-sheet-options`, `modifier-sheet-links`). */
+/** The rows of the sheet's table of options (`modifier-sheet-options`). */
 const sheetRows = (page: Page, table: string): Locator => sheet(page).locator(`[data-testid=${table}-row]`);
 
 /** The row of the sheet's `table` that holds `name` shows `text`, in the row or, opened with its arrow, under it. */
@@ -115,6 +115,18 @@ async function pickCombo(page: Page, scope: Locator, testid: string, text: strin
   await input.fill(text);
   await page.locator(`[data-testid="${testid}-option-${id}"]`).click();
 }
+
+/** Marks or unmarks `text` in a multiple select of the group form: its popover of checkboxes stays open until closed. */
+async function markInSelect(page: Page, select: Locator, text: string): Promise<void> {
+  await select.click();
+  const popover = page.locator('ion-popover:visible').last();
+  await popover.locator('ion-checkbox').filter({ hasText: text }).first().click();
+  await page.keyboard.press('Escape');
+  await expect(popover).toBeHidden();
+}
+
+/** What a select of the group form says it has marked, as the person reads it (its options are children, marked or not). */
+const markedIn = (select: Locator): Locator => select.locator('.select-text');
 
 /** A group made through the API, with its options (setup, never the check). */
 async function makeGroup(context: BrowserContext, fields: Record<string, unknown>, options: Record<string, unknown>[] = []): Promise<Group> {
@@ -442,49 +454,47 @@ test('MODIFIER-F04: one default too many is refused under «Chosen by default»,
   ]);
 });
 
-test('MODIFIER-F05: the group is applied to a product by its SKU and to a category, and stops applying', async ({ page, context }) => {
+test('MODIFIER-F05: the group form applies the group to a product and to a category, and stops applying it', async ({ page, context }) => {
   await login(page, A, '/modifier/groups');
   const group = await makeGroup(context, { name: named('Sides') }, [{ name: 'Fries' }]);
-  await openSheet(page, group);
-  await expect(sheet(page).locator('[data-testid=modifier-sheet-links-empty]')).toBeVisible();
-  const linkForm = dialog(page, 'modifier-link-form');
-  const linkRows = sheetRows(page, 'modifier-sheet-links');
+  await openGroups(page);
+  const form = dialog(page, 'modifier-group-form');
+  const categories = form.locator('[data-testid=modifier-group-form-categories]');
+  const products = form.locator('[data-testid=modifier-group-form-products]');
+  const linked = async () =>
+    (await api<{ rows: { product_name: string | null; category_name: string | null }[] }>(context, A, 'GET', `/modifier/links?group_id=${group.id}`))
+      .data.rows.map((row) => row.product_name ?? row.category_name).sort();
 
-  // A product, found by its SKU.
-  await sheet(page).locator('[data-testid=modifier-sheet-links-add]').click();
-  await expect(linkForm).toBeVisible();
-  await pickCombo(page, linkForm, 'modifier-link-form-target', SKU, productId);
-  await linkForm.locator('[data-testid=modifier-link-form-submit]').click();
-  await expect(linkForm).toBeHidden();
-  // A category, found by its name.
-  await sheet(page).locator('[data-testid=modifier-sheet-links-add]').click();
-  await expect(linkForm).toBeVisible();
-  await linkForm.locator('[data-testid=modifier-link-form-kind-category]').click();
-  await pickCombo(page, linkForm, 'modifier-link-form-target', CATEGORY, categoryId);
-  await linkForm.locator('[data-testid=modifier-link-form-submit]').click();
-  await expect(linkForm).toBeHidden();
-  await expect(linkRows).toHaveCount(2);
-  await expect(linkRows.filter({ hasText: SKU })).toContainText(`${PRODUCT} (${SKU})`);
-  await expect(linkRows.filter({ hasText: SKU })).toContainText('Product');
-  await expect(linkRows.filter({ hasText: CATEGORY }).filter({ hasText: 'Category' })).toHaveCount(1);
-  await shoot(page, 'MODIFIER-F05', () => expect(linkRows).toHaveCount(2));
+  // In «Applies to», the product and the category are marked; saving applies the group to both.
+  await rowAction(page, 'modifier-groups', group.id, 'edit');
+  await expect(form).toBeVisible();
+  await expect(form.locator('[data-testid=modifier-group-form-applies]')).toHaveAttribute('aria-busy', 'false');
+  await markInSelect(page, products, PRODUCT);
+  await markInSelect(page, categories, CATEGORY);
+  await expect(markedIn(products)).toHaveText(PRODUCT);
+  await expect(markedIn(categories)).toHaveText(CATEGORY);
+  await shoot(page, 'MODIFIER-F05', () => expect(markedIn(products)).toHaveText(PRODUCT));
+  await form.locator('[data-testid=modifier-group-form-submit]').click();
+  await expect(form).toBeHidden();
+  expect(await linked()).toEqual([CATEGORY, PRODUCT].sort());
 
-  // The same product twice is refused inside the form.
-  await sheet(page).locator('[data-testid=modifier-sheet-links-add]').click();
-  await expect(linkForm).toBeVisible();
-  await pickCombo(page, linkForm, 'modifier-link-form-target', SKU, productId);
-  await linkForm.locator('[data-testid=modifier-link-form-submit]').click();
-  await expect(linkForm).toContainText('This group already applies there.');
-  // «Cancel» asks before losing the refused product (BASE-F05): the person discards it.
-  await discardChanges(page, () => linkForm.locator('[data-testid=modifier-link-form-cancel]').click());
-  await expect(linkForm).toBeHidden();
+  // Opened again, both come marked; a change asks before «Cancel» loses it (BASE-F05).
+  await rowAction(page, 'modifier-groups', group.id, 'edit');
+  await expect(markedIn(products)).toHaveText(PRODUCT);
+  await expect(markedIn(categories)).toHaveText(CATEGORY);
+  await markInSelect(page, products, PRODUCT);
+  await expect(markedIn(products)).toHaveText('');
+  await discardChanges(page, () => form.locator('[data-testid=modifier-group-form-cancel]').click());
+  await expect(form).toBeHidden();
+  expect(await linked()).toEqual([CATEGORY, PRODUCT].sort());
 
-  // It stops applying to the product, after its confirmation: the category stays.
-  await onSheetRow(page, 'modifier-sheet-links', SKU, 'detach');
-  await page.locator('[data-testid=modifier-sheet-link-detach-submit]').click();
-  await expect(linkRows).toHaveCount(1);
-  await expect(linkRows.first()).toContainText(CATEGORY);
-  await expect(linkRows.first()).toContainText('Category');
+  // Unmarked, it stops applying to the product: the category stays.
+  await rowAction(page, 'modifier-groups', group.id, 'edit');
+  await expect(markedIn(products)).toHaveText(PRODUCT);
+  await markInSelect(page, products, PRODUCT);
+  await form.locator('[data-testid=modifier-group-form-submit]').click();
+  await expect(form).toBeHidden();
+  expect(await linked()).toEqual([CATEGORY]);
   const asked = await api<{ groups: { name: string }[] }>(context, A, 'GET', `/modifier/groups/for_target?product=${SKU}`);
   expect(asked.data.groups.map((g) => g.name)).not.toContain(named('Sides'));
 });
