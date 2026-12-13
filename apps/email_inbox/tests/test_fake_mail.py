@@ -14,6 +14,7 @@ import time
 from email.message import EmailMessage
 from pathlib import Path
 
+import httpx
 import pytest
 from imapclient import IMAPClient
 
@@ -179,3 +180,18 @@ def test_on_its_own_it_listens_on_the_port_it_is_given(tmp_path, option):
             _, errors = process.communicate(timeout=10)
     assert not (tmp_path / "ready").exists()
     assert "Address already in use" in errors
+
+
+def test_on_its_own_it_also_serves_the_fake_microsoft_with_the_same_certificate(tmp_path):
+    command = [sys.executable, "-m", "apps.email_inbox.tests.fake_mail", "--imap-port", "0", "--smtp-port", "0"]
+    command += ["--microsoft-port", "0", "--state-dir", str(tmp_path)]
+    process = subprocess.Popen(command, cwd=Path(__file__).resolve().parents[3], env=dict(os.environ))
+    try:
+        ready = wait_for(lambda: (tmp_path / "ready").exists() and json.loads((tmp_path / "ready").read_text()))
+        context = ssl.create_default_context(cafile=str(tmp_path / "ca-bundle.pem"))
+        with httpx.Client(verify=context) as client:
+            sent = client.get(f"https://127.0.0.1:{ready['microsoft']}/_fake/sent")
+    finally:
+        process.terminate()
+        process.wait(timeout=10)
+    assert (sent.status_code, sent.json()) == (200, [])

@@ -94,6 +94,20 @@ def breakdown_rows(breakdown: list[dict]) -> list[dict]:
     ]
 
 
+def check_total(order: Order, *, on: dt.date | None = None) -> int:
+    """What all the check has left comes to, valued as the charge that would close it: the till's «Total»."""
+    lines = pending_lines(order)
+    if not lines:
+        return 0
+    return valuate(
+        charge_parts(lines),
+        discount_percent=order.discount_percent,
+        discount_amount=order.discount_amount,
+        tax_included=current_settings().default_tax_included,
+        on=on,
+    ).total
+
+
 def operation_total(order: Order | None, closes: bool, valuation: pricing.Valuation, *, on: dt.date | None = None) -> int:
     """The whole operation the cash limit looks at (Ley 7/2012, art. 7.Uno.1, second paragraph: the
     payments a supply is split into add up). A check charged in parts is one operation: what it already
@@ -108,14 +122,7 @@ def operation_total(order: Order | None, closes: bool, valuation: pricing.Valuat
     )
     if closes:
         return charged + valuation.total
-    rest = valuate(
-        charge_parts(pending_lines(order)),
-        discount_percent=order.discount_percent,
-        discount_amount=order.discount_amount,
-        tax_included=current_settings().default_tax_included,
-        on=on,
-    )
-    return charged + rest.total
+    return charged + check_total(order, on=on)
 
 
 def loose_lines(  # noqa: PLR0913

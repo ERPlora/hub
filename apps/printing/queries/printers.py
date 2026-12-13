@@ -14,7 +14,6 @@ from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
-from live.permissions import refusal
 
 from apps.printing.models import Printer, PrintJob
 from apps.printing.queries.words import device_error
@@ -29,6 +28,7 @@ from apps.printing.schemas.printers import (
 )
 from base import listing
 from base.ordering import list_order
+from base.permissions import require_any
 from base.text_search import contains_text
 
 from .settings import DEFAULT_FIELDS, current_settings
@@ -252,8 +252,7 @@ def check_printer(ctx: OperationContext, params: PrinterNameIn) -> dict:
     ai=INTERNAL,
 )
 def find_named_printer(ctx: OperationContext, params: PrinterRefIn) -> dict:
-    if not any(ctx.has(permission) for permission in FIND_PERMISSIONS):
-        raise refusal(FIND_PERMISSIONS[0])
+    require_any(ctx, FIND_PERMISSIONS)
     found = find_printer(params.printer_id, params.printer)
     return {"id": found.id, "name": found.name}
 

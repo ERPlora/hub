@@ -10,8 +10,8 @@ of other apps by their operations' names (Sales' open checks, Kitchen's board, P
 """
 
 # Importing a module registers its operations: the modules with operations come first, in the order the registry
-# lists them (settings, drawers, sessions, the close, movements, counts, currency, the auto-close's time), and the
-# helpers follow.
+# lists them (settings, drawers, sessions, the close, movements, counts, currency, the auto-close's time, what a
+# write takes by the words said), and the helpers follow.
 from . import (
     settings as settings,
     registers as registers,
@@ -21,6 +21,7 @@ from . import (
     counts as counts,
     currency as currency,
     scheduled_pending as scheduled_pending,
+    said as said,
     app_lines as app_lines,
     auto_close as auto_close,
     figures as figures,

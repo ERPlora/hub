@@ -38,6 +38,7 @@ from apps.sale.queries.business import business_currency
         "with face values in major units of the business's currency (the server adds them up), or the total in cents, "
         "which prevails. It closes nothing by itself.",
         "risk": "high",
+        "check": "cash_register.session.find",
     },
 )
 def add_count(ctx: OperationContext, data: CountAddIn) -> dict:

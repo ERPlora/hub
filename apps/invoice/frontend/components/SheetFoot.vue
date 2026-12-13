@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// The foot of a sheet on a phone: its total and its one button always at hand.
-import { IonButton } from '@ionic/vue';
+// The foot of a sheet on a phone: its total and its one button always at hand. It is the page's footer, so the shell's
+// notices come up above it instead of covering its button.
+import { IonButton, IonFooter } from '@ionic/vue';
 
 import './quote-sheet.css';
 
@@ -20,7 +21,7 @@ const emit = defineEmits<{ press: [] }>();
 </script>
 
 <template>
-  <div class="sheet-foot">
+  <ion-footer class="ion-no-border sheet-foot">
     <div class="sheet-foot__total">
       <span>{{ $t('invoice.sheet.totals.total') }}</span>
       <strong :data-testid="`${testid}-foot-total`">{{ total }}</strong>
@@ -32,5 +33,5 @@ const emit = defineEmits<{ press: [] }>();
     >
       {{ label }}
     </ion-button>
-  </div>
+  </ion-footer>
 </template>

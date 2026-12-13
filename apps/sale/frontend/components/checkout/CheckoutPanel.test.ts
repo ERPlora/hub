@@ -318,7 +318,7 @@ describe('CheckoutPanel: a lost answer (SALE-F06)', () => {
     expect(s.text('sale-checkout-error')).toBe("We couldn't confirm whether this charge went through. Check it in Sales before charging again.");
     await click(s.find('sale-checkout-check-sales').element);
     expect(s.router.currentRoute.value.path).toBe('/sale/sales');
-    expect(s.wrapper.emitted('close')).toEqual([[]]);
+    expect(s.wrapper.emitted('leave')).toEqual([[]]);
   });
 
   it('charged after all: finishes as a charge', async () => {

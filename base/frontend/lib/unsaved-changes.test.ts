@@ -23,13 +23,13 @@ function shownWindow() {
   return { overlay, fields };
 }
 
-async function setup(opts: { dirty?: boolean; locale?: 'en' | 'es' } = {}) {
+async function setup(opts: { dirty?: boolean; locale?: 'en' | 'es'; message?: () => string } = {}) {
   const shown = shownWindow();
   const dirty = ref(opts.dirty ?? true);
   let canDismiss!: () => Promise<boolean>;
   const Window = defineComponent({
     setup() {
-      canDismiss = useUnsavedChanges(() => shown.fields, dirty);
+      canDismiss = useUnsavedChanges(() => shown.fields, dirty, opts.message);
       return () => h('p');
     },
   });
@@ -76,6 +76,17 @@ describe('hub#1015 — useUnsavedChanges: a window with something typed holds th
     expect(button('¿Descartar los cambios?', 'submit')?.textContent?.trim()).toBe('Descartar cambios');
     button('¿Descartar los cambios?', 'cancel')!.click();
     await expect(answer).resolves.toBe(false);
+  });
+
+  it('a window that loses something else than what was typed says what with its own message, under the same question', async () => {
+    const s = await setup({ message: () => 'The payments taken are not saved.' });
+    const answer = s.canDismiss();
+    await flush();
+
+    const message = question('Discard changes?')?.querySelector('.ep-confirm-dialog__message');
+    expect(message?.textContent?.trim()).toBe('The payments taken are not saved.');
+    button('Discard changes?', 'submit')!.click();
+    await expect(answer).resolves.toBe(true);
   });
 
   it('with nothing typed it holds nothing: Back closes the window as before', async () => {

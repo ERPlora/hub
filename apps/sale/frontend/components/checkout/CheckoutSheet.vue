@@ -5,7 +5,8 @@
 // An `ion-modal`: from 821 px a centred 46rem card in two columns; below, a full-width sheet from the
 // bottom (the old `.pay-sheet`). Its content (CheckoutPanel) is mounted only while it is shown, and anew
 // on each opening: nothing is read while it is closed, and every opening is a new attempt with its own
-// key. The ✕, the backdrop and Escape close it, never while charging. A charge closes it and hands the
+// key. The ✕, the backdrop and Escape close it, never while charging; while it holds payments taken in a split, they
+// and Android's Back ask «Discard changes?» first, since closing throws them away. A charge closes it and hands the
 // sale to the till (`charged`) with the lines it charged — frozen when the sheet opened; none = the
 // whole check —, also when it was the lookup of a lost answer that found it. While it is open a new notice of the
 // action center does not come as a card over it: the bell only pulses.
@@ -13,8 +14,10 @@ import { useQuietActionNotices } from '@erplora/ui/shell';
 import { IonModal } from '@ionic/vue';
 import { shallowRef, watch } from 'vue';
 
+import { useSheetWaysOut, useUnsavedChanges } from '../../../../../base/frontend/lib/unsaved-changes';
 import type { CustomerSnapshot } from '../../../../customer/frontend/components/CustomerSearch.vue';
 import type { SaleOut } from '../../operations/sales';
+import { useT } from '../../composables/useT';
 import CheckoutPanel from './CheckoutPanel.vue';
 
 withDefaults(
@@ -40,6 +43,12 @@ const shown = shallowRef(false);
 /** One per opening: a fresh panel, so a fresh attempt. */
 const opening = shallowRef(0);
 const busy = shallowRef(false);
+const holding = shallowRef(false);
+const t = useT();
+const { canDismiss, close } = useSheetWaysOut(
+  useUnsavedChanges('sale-checkout-modal', holding, () => t('sale.checkout.discardPayments')),
+  open,
+);
 
 watch(
   open,
@@ -55,6 +64,7 @@ watch(
 function onDidDismiss(): void {
   shown.value = false;
   busy.value = false;
+  holding.value = false;
   open.value = false;
 }
 
@@ -70,6 +80,7 @@ function onCharged(sale: SaleOut, lineIds: readonly string[]): void {
     data-testid="sale-checkout-modal"
     :is-open="open"
     :backdrop-dismiss="!busy"
+    :can-dismiss="canDismiss"
     :aria-label="$t('sale.checkout.title')"
     @did-dismiss="onDidDismiss"
   >
@@ -82,8 +93,10 @@ function onCharged(sale: SaleOut, lineIds: readonly string[]): void {
       :customer="customer"
       :staff-id="staffId"
       @charged="onCharged"
-      @close="open = false"
+      @close="close"
+      @leave="open = false"
       @busy="busy = $event"
+      @holding="holding = $event"
     />
   </ion-modal>
 </template>

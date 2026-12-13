@@ -4,7 +4,7 @@ import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { flushPromises, mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
-import { layOutPhone, layOutTables } from './table-box';
+import { layOutPhone, layOutTables, measureWords } from './table-box';
 
 const COLUMNS = [
   { key: 'name', label: 'Name' },
@@ -61,5 +61,26 @@ describe('layOutTables', () => {
   it('a box narrower than every column leaves only the name in the table', async () => {
     layOutTables(120);
     expect(columnHeaders(await mountTable())).toEqual(['Name']);
+  });
+});
+
+describe('measureWords', () => {
+  const LONG_NAME = [{ ...ROWS[0], name: 'Supercalifragilisticexpialidocious' }];
+
+  it('measures each word, so a long word of the name sends the less important columns under the row, never the last', async () => {
+    layOutPhone();
+    measureWords();
+    const wrapper = mount({ ...Table, data: () => ({ columns: COLUMNS, rows: LONG_NAME }) }, {
+      global: { plugins: [createShellI18n({ locale: 'en' })] },
+      attachTo: document.body,
+    });
+    await flushPromises();
+    expect(columnHeaders(wrapper)).toEqual(['Name', 'Status']);
+  });
+
+  it('undoes itself when the test ends: a word measures nothing again', () => {
+    const range = document.createRange();
+    range.selectNodeContents(document.createTextNode('word'));
+    expect(range.getClientRects()[0]?.width ?? 0).toBe(0);
   });
 });

@@ -237,7 +237,27 @@
       "already": "La impresora está lista: el negocio ya la tenía en {address}.",
       "unreachable": "La impresora no ha vuelto con su dirección nueva. Imprime su hoja de configuración con el botón de la impresora y sigue su manual para ponerla en automático.",
       "failed": "Este dispositivo no ha podido hablar con la impresora.",
-      "ready": "Impresora lista en {address}: dale su función y guárdala."
+      "ready": "Impresora lista en {address}: dale su función y guárdala.",
+      "wifi": {
+        "network": "Red WiFi",
+        "password": "Clave de la WiFi",
+        "showPassword": "Mostrar la clave",
+        "hidePassword": "Ocultar la clave",
+        "cancel": "Cancelar",
+        "connecting": "Conectando con la impresora…",
+        "searching": "Esperando a la impresora en la WiFi del negocio…",
+        "networkUnavailable": "La tableta no se ha podido conectar a la impresora.",
+        "networkUnavailableHint": "Acepta la conexión que pide Android. Si no encuentra la impresora, haz que emita su red:",
+        "buttonSteps": {
+          "off": "Apaga la impresora.",
+          "on": "Enciéndela con FEED pulsado y suéltalo cuando imprima un papel.",
+          "once": "Pulsa FEED una vez y espera a que salga otro papel. Está en chino: no hace falta leerlo.",
+          "again": "Pulsa FEED una vez más.",
+          "setUp": "Cuando imprima la hoja, pulsa «Configurar» en la tableta."
+        },
+        "unreachable": "La impresora no ha aparecido en la WiFi del negocio.",
+        "unreachableHint": "Revisa la clave y que la red no sea solo WPA3, y vuelve a pulsar «Configurar». Puede que la impresora ya no emita su red: si la tableta no la encuentra, repite los pasos del botón."
+      }
     },
     "summary": {
       "heading": "Cola de impresión",

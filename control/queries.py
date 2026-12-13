@@ -219,11 +219,12 @@ def failed_recoveries(copy_id: UUID) -> list[UUID]:
 def active_freeze() -> Freeze | None:
     """The freeze in course, or ``None`` when the platform is not frozen: never frozen, lifted, or a control database
     that has no table for it yet (``migrate_hubs`` reads it before it migrates control, and the first deploy with the
-    switch makes it). The read runs in a savepoint of its own, so a missing table leaves the transaction around it
-    usable; any other failure is raised."""
+    switch makes it). Only the columns its table was made with are read: a column a later migration adds is not there
+    yet when ``migrate_hubs`` reads it. The read runs in a savepoint of its own, so a missing table leaves the
+    transaction around it usable; any other failure is raised."""
     try:
         with atomic():
-            return Freeze.objects.filter(frozen=True).first()
+            return Freeze.objects.filter(frozen=True).only("frozen", "reason", "since", "by").first()
     except ProgrammingError as failed:
         if getattr(failed.__cause__, "sqlstate", None) == UNDEFINED_TABLE:
             return None

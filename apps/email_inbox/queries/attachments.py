@@ -1,5 +1,6 @@
 """Where a file of an email is (EMAIL_INBOX-F10): in the Hub's copy while the mailbox does not have the email yet (one
-sent from the Hub or left by the chat), else in the mailbox's copy of the email, at its folder and UID.
+sent from the Hub or left by the chat), else in the mailbox's copy of the email, at its folder and UID, or by its id at
+Microsoft for a Microsoft account.
 
 ``email_inbox.attachment.locate`` is what ``email_inbox.attachment.fetch``, which waits on the mailbox with no database
 of its own, reads apart (``base.outbound.apart``), with the access of whoever asks."""
@@ -50,15 +51,18 @@ def _where(message, file: dict) -> dict:
     if copy is not None:
         content = base64.b64encode(bytes(copy.content)).decode()
         return {"name": copy.name, "content_type": copy.content_type, "content_base64": content}
+    if not file.get("part"):
+        raise gone()
+    named = {"name": file.get("name", ""), "content_type": file.get("content_type", ""), "part": file["part"]}
+    if message.remote_id:
+        return {**named, "account_id": message.account_id, "remote_id": message.remote_id}
     folder = Folder.objects.filter(account_id=message.account_id, role=message.folder).first()
-    if folder is None or message.uid is None or not file.get("part"):
+    if folder is None or message.uid is None:
         raise gone()
     return {
-        "name": file.get("name", ""),
-        "content_type": file.get("content_type", ""),
+        **named,
         "account_id": message.account_id,
         "folder": folder.name,
         "uidvalidity": message.uidvalidity,
         "uid": message.uid,
-        "part": file["part"],
     }
