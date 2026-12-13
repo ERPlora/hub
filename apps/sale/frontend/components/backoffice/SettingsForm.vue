@@ -13,7 +13,7 @@
 // territory's, read here with the settings so the stream opens with both (`useTaxName`).
 import { InlineFeedback, serverWhole, useRefusal } from '@erplora/ui/components';
 import { type UseLive, useCommand, useLive } from '@erplora/ui/sdk';
-import { HubIcon, toastSuccess } from '@erplora/ui/shell';
+import { HubIcon, toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonCard, IonCardContent, IonList, IonSpinner } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
@@ -81,6 +81,7 @@ const changes = computed<SettingsPatchIn>(() => {
 });
 
 const discountBlank = computed(() => String(valueOf('max_discount_percent')).trim() === '');
+useUnsavedScreen(() => Object.keys(changes.value).length > 0);
 const canSave = computed(() => props.editable && Object.keys(changes.value).length > 0 && !discountBlank.value && !update.pending.value);
 
 const saveError = computed(() => refusal(update.error.value, ''));

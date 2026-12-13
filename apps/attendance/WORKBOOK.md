@@ -326,7 +326,8 @@ Pasos:
 2. En «Corregir jornada» ve la entrada y la salida en la hora del negocio. Cambia la que está mal;
    dejar «Salida (vacía = sigue abierta)» vacía reabre la jornada.
 3. Escribe el «Motivo» (obligatorio, al menos 3 caracteres) y pulsa «Guardar corrección».
-4. Ve «Jornada corregida.»; la fila enseña las horas nuevas y el tiempo trabajado recalculado.
+4. Ve «Jornada corregida.» en un aviso que flota y se va solo, sin mover la tabla; la fila enseña las horas
+   nuevas y el tiempo trabajado recalculado.
 5. Una jornada «Por revisar» se cierra así: se le pone la salida y queda «Cerrada». Una pausa que
    seguía en curso se termina en la nueva salida.
 Entra: la jornada (ATTENDANCE-F07).

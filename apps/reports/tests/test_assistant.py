@@ -6,7 +6,9 @@ import json
 import uuid
 
 import pytest
+from live.assistant.tools import description
 from live.context import OperationContext
+from live.operations import registry
 
 from apps.reports import assistant
 from apps.reports.models import Report
@@ -54,12 +56,21 @@ def test_run_block_leaves_room_for_the_block_being_changed_within_the_turns_limi
     assert len(description) + assistant.ROOM_FOR_THE_PAGE <= limit
 
 
-def test_a_notebook_opened_with_another_list_offers_it_by_the_name_its_list_gave_beside_reports_own_sources():
+def test_a_notebook_opened_with_another_list_offers_it_by_the_name_its_list_gave_right_after_reports_own_sources():
     report = Report.objects.create(sources=[{"key": "inventory.category.list", "params": {}, "name": "Categories"}])
     offered = keys(tools(report=report)["run_block"])
-    assert list(offered)[-1] == "inventory.category.list"
-    assert offered["inventory.category.list"].startswith("Categories; it has no dates of the period.")
-    assert "inventory.category.list" not in keys(tools()["run_block"])
+    assert list(offered)[6] == "inventory.category.list"
+    assert offered["inventory.category.list"].startswith("Categories; it has no dates of the period. Columns: ")
+
+
+def test_a_list_the_notebook_was_not_opened_with_is_told_by_what_its_operation_says_without_its_columns():
+    """Every list of the apps on is offered: told whole, the tool would weigh many turns; the code is written on the
+    Hub's side with all its columns all the same."""
+    told = keys(tools()["run_block"])
+    assert told["expense.expense.list"] == description(registry["expense.expense.list"])
+    assert told["inventory.category.list"] == description(registry["inventory.category.list"])
+    appointments = description(registry["appointment.appointment.list"])
+    assert told["appointment.appointment.list"] == f"{appointments} It needs in params: date_from (date)."
 
 
 def test_every_request_of_the_notebook_is_a_block_never_an_answer_in_words_or_from_another_tool():
@@ -90,13 +101,14 @@ def test_run_block_takes_the_words_and_the_sources_never_a_code_nor_a_title_for_
 
 def test_each_source_is_told_with_the_columns_and_the_filters_this_person_has():
     told = keys(tools()["run_block"])
-    assert list(told) == ["sales", "sale_lines", "products", "customers", "invoices", "cash_sessions"]
+    assert list(told)[:6] == ["sales", "sale_lines", "products", "customers", "invoices", "cash_sessions"]
     assert "total_spent (amount)" in told["customers"] and "is_active" in told["customers"]
     assert "created_at (date and time)" in told["sales"] and "status" in told["sales"]
     assert "cost (amount)" in told["products"]
     seller = OperationContext(scope=A, actor="x", permissions=frozenset({"reports.manage", "inventory.view_product"}))
     only = keys(tools(seller)["run_block"])
-    assert list(only) == ["products"] and "cost" not in only["products"]
+    assert list(only)[0] == "products" and "cost" not in only["products"]
+    assert "sales" not in only and "inventory.category.list" not in only
 
 
 def test_the_lines_of_the_sales_are_told_as_the_source_of_what_sells_most_and_least_of_each_product():

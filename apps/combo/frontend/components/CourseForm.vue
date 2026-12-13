@@ -7,6 +7,7 @@
 // said before sending, under its field as the server's refusals.
 import { DecimalInput, type FormModalError, InlineFeedback, serverWhole, useFormRefusal } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
+import { useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonCheckbox, IonInput } from '@ionic/vue';
 import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
@@ -46,6 +47,7 @@ const fromCourse = (course: GroupOut | null): Form =>
     : { name: '', min: '1', max: '1', repeat: false };
 
 const form = ref<Form>(fromCourse(props.course));
+useUnsavedScreen(() => JSON.stringify(form.value) !== JSON.stringify(fromCourse(props.course)));
 
 watch(
   () => props.course?.id,

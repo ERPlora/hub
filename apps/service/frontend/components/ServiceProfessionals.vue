@@ -12,7 +12,7 @@
 // «Retry», if that read fails.
 import { Combo, type ComboOption, DecimalInput, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { HubIcon } from '@erplora/ui/shell';
+import { HubIcon, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -53,6 +53,7 @@ const failure = ref<ApiError | null>(null);
 
 const newcomer = ref<{ member: ComboOption | null; minutes: string; price: string }>({ member: null, minutes: '', price: '' });
 const drafts = ref<Record<string, Draft>>({});
+useUnsavedScreen(() => rows.value.some(changed));
 
 /** A row's own minutes and price as its fields show them, the price in the decimals of `currency`. */
 const ownOf = (row: AssignmentOut, currency: Money | undefined): Draft => ({

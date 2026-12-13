@@ -10,7 +10,7 @@ import { type Browser, type BrowserContext, expect, type Locator, type Page, tes
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { OWNER } from './saas-sign-in';
 import { A } from './stack';
@@ -53,13 +53,6 @@ export async function flowShots(page: Page, key: string, ready: (page: Page) => 
   }
   await page.setViewportSize(restore);
 }
-
-/** The sizes the fleet checks a screen at: desktop, tablet and a low phone. */
-const FLEET_SIZES = [
-  { width: 1440, height: 900 },
-  { width: 820, height: 1180 },
-  { width: 375, height: 667 },
-] as const;
 
 /** Screenshots `<key>-<width>x<height>` at the fleet's sizes, each once `ready` says what it shows is there. */
 export async function fleetShots(page: Page, key: string, ready: (page: Page) => Promise<void>): Promise<void> {
@@ -206,4 +199,41 @@ export async function setUpFromItself(context: BrowserContext, deviceId: string,
 export async function signedIn(context: BrowserContext): Promise<boolean> {
   const me = await context.request.get(`${A}/api/me`, { headers: { Accept: 'application/json' } });
   return ((await me.json()) as { user: unknown }).user !== null;
+}
+
+/** What a test reads and drives of the app `wifiSetupApp` answers with: what it was asked, a step and the end. */
+export type WithWifiApp = { e2eWifiApp: { asked: unknown[]; step: (step: string) => void; done: () => void } };
+
+/** The app's set-up commands in the page, answered by the test (ERPlora/app `discovery::setup`): the brands it can set
+ *  up, the device's WiFi and a WiFi set-up that refuses its first try with `refuseFirst` (when given), and then tells
+ *  `connecting` and waits for the test's `step` and `done` (`window.e2eWifiApp`) to find the printer `name` at `address`.
+ *  What it is asked is kept, without its channel, to check where the passwords went. */
+export async function wifiSetupApp(
+  context: BrowserContext,
+  setup: { brands: readonly object[]; name: string; address: string; refuseFirst?: string },
+): Promise<void> {
+  await context.addInitScript(({ brands, name, address, refuseFirst }) => {
+    class Channel {
+      onmessage: (message: unknown) => void = () => {};
+    }
+    const answers: Record<string, unknown> = {
+      erplora_discover_printers: { status: 'scanned', printers: [] },
+      erplora_printer_setup_brands: brands,
+      erplora_find_printers_to_set_up: [],
+      erplora_current_wifi: { ssid: 'e2e Bar WiFi' },
+    };
+    const app: WithWifiApp['e2eWifiApp'] = { asked: [], step: () => {}, done: () => {} };
+    const setUpWifi = (args: { onStep: Channel }) => {
+      if (app.asked.push({ ...args, onStep: undefined }) === 1 && refuseFirst) return Promise.reject(refuseFirst);
+      app.step = (step) => args.onStep.onmessage(step);
+      app.step('connecting');
+      const printer = { id: `network:${address}:9100`, name, type: 'network', paper_width: 80, mac: null };
+      return new Promise((resolve) => (app.done = () => resolve(printer)));
+    };
+    const invoke = (command: string, args: { onStep: Channel }) => {
+      if (command === 'erplora_set_up_wifi_printer') return setUpWifi(args);
+      return command in answers ? Promise.resolve(answers[command]) : Promise.reject('unknown_command');
+    };
+    Object.assign(window, { __TAURI__: { core: { invoke, Channel } }, e2eWifiApp: app });
+  }, setup);
 }

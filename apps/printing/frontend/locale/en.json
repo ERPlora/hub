@@ -270,7 +270,16 @@
         "quota": "No AI readings left this month",
         "unavailable": "The assistant did not answer",
         "notSupported": "This printer is not one the app can set up.",
-        "notSupportedHint": "Give it the WiFi with its maker's program and then find it with “Search printers”."
+        "notSupportedHint": "Give it the WiFi with its maker's program and then find it with “Search printers”.",
+        "printerKey": "Printer's password",
+        "printerKeyHint": "It is on the sheet the printer prints when it starts and on its label.",
+        "brands": {
+          "epson_wifi": {
+            "networkUnavailableHint": "Accept the connection Android asks for. If it does not find the printer, switch it on with no network cable so it gives out its network.",
+            "unreachableHint": "Check the password and that the network is not WPA3 only, and tap “Set up” again. If the tablet no longer finds the printer, switch it off and on with no network cable.",
+            "detailsHint": "Copy them from the sheet it prints when you switch it on with no network cable."
+          }
+        }
       }
     },
     "summary": {

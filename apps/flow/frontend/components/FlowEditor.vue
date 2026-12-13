@@ -7,11 +7,11 @@
 // four buttons to add —, Try it, Permissions and History. The server's refusals show next to their
 // step, which opens. «Insert data» opens the one picker with what the last real event brought and
 // what the earlier steps leave, derived from what the editor knows: the catalog or the secrets that come in while it
-// is open show at once, and until the catalog is in it says «Loading…» (hub#969). The page holds the route: this
-// component says when it is dirty.
+// is open show at once, and until the catalog is in it says «Loading…» (hub#969). While something is unsaved,
+// leaving the screen asks first.
 import { InlineFeedback, StatusPill, useConfirm, useFormRefusal } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { toastSuccess } from '@erplora/ui/shell';
+import { toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonLabel, IonReorderGroup, IonSegment, IonSegmentButton, IonToggle } from '@ionic/vue';
 import { computed, effectScope, type EffectScope, onScopeDispose, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
@@ -63,7 +63,7 @@ const props = defineProps<{
   /** Opened right after it was created: it starts saying «Saved.». */
   savedNow?: boolean;
 }>();
-const emit = defineEmits<{ saved: [flow: FlowOut]; dirty: [dirty: boolean] }>();
+const emit = defineEmits<{ saved: [flow: FlowOut] }>();
 
 const client = useLiveClient();
 const phrasing = usePhrasing();
@@ -91,7 +91,7 @@ const snapshot = (value: FlowDocument): string => JSON.stringify({ ...toPayload(
 const doc = ref<FlowDocument>(JSON.parse(JSON.stringify(props.initial)) as FlowDocument);
 const saved = ref(snapshot(props.initial));
 const dirty = computed(() => snapshot(doc.value) !== saved.value);
-watch(dirty, (now) => emit('dirty', now));
+useUnsavedScreen(dirty);
 
 // The live automation changes elsewhere (another tab, the switch of the list): taken when nothing here is unsaved.
 watch(

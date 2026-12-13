@@ -8,7 +8,7 @@
 // (`customer.health.detail`) and never part of the card other apps read.
 import { ConfirmDialog, DateField, formatDateTime, InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { toastSuccess } from '@erplora/ui/shell';
+import { toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
@@ -58,6 +58,8 @@ const withdrawing = ref(false);
 const allergies = ref('');
 const testOn = ref('');
 const result = ref<HealthTestResult>('');
+const asSaved = () => [data.value?.allergies ?? '', data.value?.sensitivity_test_on ?? '', data.value?.sensitivity_test_result ?? ''];
+useUnsavedScreen(() => editing.value && [allergies.value, testOn.value, result.value].some((value, at) => value !== asSaved()[at]));
 
 function clearErrors(): void {
   grant.error.value = null;
