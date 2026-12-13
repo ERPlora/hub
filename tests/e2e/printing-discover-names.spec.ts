@@ -9,7 +9,7 @@ import { expect, test } from '@playwright/test';
 import { dialog } from './inventory-helpers';
 import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { shown } from './page-on-view';
-import { fleetShots, printersReady } from './printing-helpers';
+import { addFirstFound, fleetShots, printersReady } from './printing-helpers';
 
 /** An address no printer of the e2e businesses has, so the row offers «Añadir». */
 const ADDRESS = '192.168.158.41';
@@ -35,9 +35,7 @@ test('PRINTING-F02: inside the app a printer found without a name is named in Sp
   await fleetShots(page, 'APP-158-PRINTING-F02-nameless', async () => {
     await expect(modal.locator('[data-testid=printing-discover-row-0-add]')).toBeVisible();
   });
-  await modal.locator('[data-testid=printing-discover-row-0-add]').click();
-  const form = dialog(page, 'printing-printer');
-  await expect(form).toBeVisible();
+  const form = await addFirstFound(page, modal);
   await expect(form.locator('[data-testid=printing-printer-name] input')).toHaveValue(NAMED);
   await context.close();
 });
