@@ -459,7 +459,7 @@ If it fails: from another status: "This reservation is seated: it cannot be mark
 Involved: TABLE-F27
 
 ### RESERVATION-F11 Seat the reservation
-<!-- from WORKBOOK.md sha256:31e89f912fe0 -->
+<!-- from WORKBOOK.md sha256:ea7092410e7a -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Reservations (row → "Seat")
@@ -471,6 +471,8 @@ Steps:
    which shows Reserved again when Ana leaves.
 3. If the party already sat at that table from the floor plan (spending this reservation's hold), only
    the reservation is marked, with the table's check.
+4. A notice that floats and leaves on its own says so, without moving the table: "Ana García is seated at
+   table 5 (Terrace): its check is open in Sales." or, without a table, "Ana García is seated.".
 In: the reservation.
 Out: the seated reservation and, if it could be done, the table's check (announces:
 `reservation.reservation.status_changed`; Tables announces `table.session.opened`).
@@ -557,7 +559,7 @@ If it fails: an entry that is no longer there: "That waitlist entry does not exi
 Involved: RESERVATION-F14
 
 ### RESERVATION-F16 Convert a waitlist entry into a reservation
-<!-- from WORKBOOK.md sha256:e78c85baaa6e -->
+<!-- from WORKBOOK.md sha256:e7a0ef2f155d -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Waitlist (row → "Convert")
@@ -568,6 +570,8 @@ Steps:
 2. The conversion checks that the time has not passed, the blocked day, the business's opening hours and
    the slot with room: it is the staff who does it, often for right now (without notice, maximum days nor
    guest limits). With the slot full, it warns "Book it anyway?" and offers "Convert anyway".
+3. A notice that floats and leaves on its own says so, without moving the table: "Ana García now has a
+   reservation on Thursday, October 15 · 9:00 PM.".
 In: the entry.
 Out: the reservation (booked through "Waitlist") and the converted entry (announces:
 `reservation.reservation.created`, `reservation.waitlist.converted`).

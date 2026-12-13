@@ -1,8 +1,9 @@
 """The data a block reads. Each source is the list of an app, read whole by its name with the context of whoever asks
 (``base.list_reading``): its permission, the app being on and the columns that person may see apply as on its screen.
-Reports requires no app and never touches another app's models. Its own sources (``SOURCES``) are those the assistant
-offers in a new notebook; any other list is a source by the name of its read, with the name and the days the list it
-was opened from gave it.
+Reports requires no app and never touches another app's models, nor names one to offer its lists: the assistant is
+offered every list of the apps on that the person may read (``offered``), so an app added to the Hub brings its lists.
+Its own sources (``SOURCES``) say more of six of them: their name, their order and the filters of their days. Any other
+list is a source by the name of its read, with the name and the days the list it was opened from gave it.
 
 One of its own sources is read in the order its rows were created, so a row that arrives meanwhile goes at the end
 instead of shifting the pages. It goes to the isolated function as a CSV: the amounts in units of their
@@ -22,8 +23,10 @@ from django.utils.functional import Promise
 from django.utils.text import capfirst
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
+from live.assistant.tools import is_tool
 from live.context import OperationContext
 from live.errors import AppInactive, PermissionDenied
+from live.meta import module_configs
 from live.operations import UnknownOperation, registry
 from pydantic import BaseModel
 
@@ -156,11 +159,24 @@ def available(ctx: OperationContext) -> list[Source]:
 
 
 def offered(ctx: OperationContext, starting: list[dict]) -> list[Source]:
-    """The sources ``ctx``'s person may use in a notebook opened with ``starting``: Reports' own and the other lists it
-    was opened with, those too only when they may read them."""
+    """The sources ``ctx``'s person may use in a notebook opened with ``starting``, each once and only when they may read
+    it: Reports' own, the other lists it was opened with and every other list of the apps (``listed``)."""
     on = active_apps(ctx.scope)
-    others = [source_of(item["key"], starting) for item in starting if item["key"] not in SOURCES]
-    return available(ctx) + [source for source in others if _readable(ctx, source, on)]
+    opened = [source_of(item["key"], starting) for item in starting if item["key"] not in SOURCES]
+    known = {source.operation for source in (*SOURCES.values(), *opened)}
+    others = [source_of(name) for name in listed() if name not in known]
+    return [source for source in (*SOURCES.values(), *opened, *others) if _readable(ctx, source, on)]
+
+
+def listed() -> list[str]:
+    """The name of every list of an app (not the platform's) that the assistant reads, a page at a time: its ``ai=``
+    tells what it holds."""
+    modules = {config.label for config in module_configs()}
+    return [
+        name
+        for name, op in sorted(registry.items())
+        if op.app_label in modules and is_tool(op) and list_reading.list_operation(name) and list_reading.paged(op)
+    ]
 
 
 def _readable(ctx: OperationContext, source: Source, on) -> bool:
