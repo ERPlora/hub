@@ -52,7 +52,9 @@ test('the footer tabs move between Customers, Groups, Tags and Fields; a row ope
   await expect(shown(page).locator('[data-testid=customer-facts]')).toBeVisible();
   await expect(shown(page).locator('[data-testid=tab-customers]')).toHaveClass(/segment-button-checked/);
   await shown(page).locator('[data-testid=topbar-back]').click();
-  await page.waitForURL(/\/customer\/customers$/);
+  // Back to the list as it was left: its search stays in its address.
+  await page.waitForURL((url) => url.pathname === '/customer/customers');
+  expect(new URL(page.url()).searchParams.get('search')).toBe(card.name);
   if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
 });
 
