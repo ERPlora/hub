@@ -59,6 +59,18 @@ describe('RefundLines', () => {
     expect(prop(s.check('a').element, 'disabled')).toBe(false);
   });
 
+  it('unmarking a line whose units were no whole number lets the refund go: its box is gone, so nothing holds it', async () => {
+    const s = await setup({ b: 2000 });
+    await ionValue(s.find('refund-line-units-b').element, '1,5', 'ionInput');
+    expect(s.wrapper.emitted('update:held')?.at(-1)).toEqual([true]);
+    await s.tick('b', false);
+    expect(s.wrapper.emitted('update:held')?.at(-1)).toEqual([false]);
+    await s.wrapper.setProps({ picked: {} });
+    await s.tick('b', true);
+    await s.wrapper.setProps({ picked: { b: 2000 } });
+    expect(prop(s.find('refund-line-units-b').element, 'errorText') || undefined).toBeUndefined();
+  });
+
   it('a line partly returned says how much already went back', async () => {
     const s = await setup();
     expect(s.find('refund-line-partly-b').text()).toBe('1 of 3 already returned');
