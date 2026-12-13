@@ -7,8 +7,9 @@
 // (INVENTORY-F29): the sheet shows the live row, so the button turns once the stream brings it; a
 // refusal is said inside the sheet. The SKU's barcode on its white plate and, for whoever sees products,
 // «Print barcode» (INVENTORY-F25): each press asks Printing's queue for one label and the sheet says which
-// printer takes it, or that it waits for a «Label» printer; without the queue, the device's print dialog (the
-// browser's; inside the installed app, its print screen, hub#455), and a print refused says why.
+// printer takes it, that it waits there while no device prints that printer, or that it waits for a «Label» printer;
+// without the queue, the device's print dialog (the browser's; inside the installed app, its print screen, hub#455),
+// and a print refused says why.
 import { formatAllergens, FormModal, InlineFeedback } from '@erplora/ui/components';
 import { ApiError, type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { HubIcon, useSession } from '@erplora/ui/shell';
@@ -19,6 +20,7 @@ import ItemImage from '../../../../base/frontend/components/ItemImage.vue';
 import { useT } from '../composables/useT';
 import { formatMoney, formatQuantity, useBusinessMoney } from '../lib/format';
 import { printRefusal } from '../../../../base/frontend/lib/print-paper';
+import { type QueuedNotice, type QueuedPaper, queuedNotice } from '../../../../base/frontend/lib/print-queued';
 import { printLabel as printLabelSheet } from '../lib/print-label';
 import BarcodePlate from './BarcodePlate.vue';
 import type { StockAction } from './StockModal.vue';
@@ -47,7 +49,13 @@ const status = computed(() => {
 const soldOut = useCommand('inventory.product.set_sold_out');
 const printLabel = useCommand('inventory.product.print_label');
 const error = ref('');
-const labelSent = ref<{ printer: string | null } | null>(null);
+const labelSent = ref<QueuedPaper | null>(null);
+/** No printer named: none has the «Label» function, and the label waits for one. */
+const labelNotice = computed<QueuedNotice | null>(() => {
+  const sent = labelSent.value;
+  if (!sent) return null;
+  return sent.printer ? queuedNotice(sent, t) : { tone: 'warning', text: t('inventory.products.label.queued') };
+});
 const plate = ref<InstanceType<typeof BarcodePlate> | null>(null);
 // Another product, or the sheet opened again: an old refusal or label is not this one's.
 watch([() => props.product?.id, open], () => {
@@ -62,7 +70,7 @@ async function print(): Promise<void> {
   labelSent.value = null;
   try {
     const queued = await printLabel.run({ id: p.id });
-    labelSent.value = { printer: queued.printer_name };
+    labelSent.value = { printer: queued.printer_name, waits_for_device: queued.waits_for_device };
   } catch (failure) {
     const svg = plate.value?.svg;
     if (!(failure instanceof ApiError && failure.code === 'inventory.label_queue_unavailable' && svg)) return labelFailed(failure);
@@ -113,15 +121,11 @@ async function setSoldOut(value: boolean): Promise<void> {
       {{ error }}
     </InlineFeedback>
     <InlineFeedback
-      v-if="labelSent"
-      :tone="labelSent.printer ? 'success' : 'warning'"
+      v-if="labelNotice"
+      :tone="labelNotice.tone"
       data-testid="inventory-product-detail-label"
     >
-      {{
-        labelSent.printer
-          ? $t('inventory.products.label.sent', { printer: labelSent.printer })
-          : $t('inventory.products.label.queued')
-      }}
+      {{ labelNotice.text }}
     </InlineFeedback>
     <ion-list
       v-if="product"

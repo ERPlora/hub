@@ -5,9 +5,12 @@
 //     «Print» on the sale's document queues a copy;
 //   - «Reprint» on a row of Sales queues a copy of that sale's receipt;
 //   - «Print bill» of an open check queues the bill;
-//   - «Print / PDF» of an invoice queues its A4 page for the system printer.
+//   - «Print / PDF» of an invoice queues its A4 page for the system printer and says it waits there while no device
+//     prints that printer, and where it went once one does.
 // Screenshots of each flow in the three viewports. What is made here is deleted, and the settings put back,
 // after it.
+import { randomUUID } from 'node:crypto';
+
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -17,16 +20,19 @@ import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { a4, cleanInvoices, ensureIssuer, issueByHand, openInvoice, snapshotSeries } from './invoice-helpers';
-import { flowShots, printerJobs } from './printing-helpers';
+import { fleetShots, flowShots, forgetDevices, printerJobs, setUpFromItself, waitsIn } from './printing-helpers';
 import { chargeByApi, cleanSales, drawerOff, newestSaleOf, restoreDrawer, stamp } from './sale-helpers';
 import { rowAction } from './service-helpers';
-import { toastSaying } from './toast-helpers';
+import { dismissToasts, toastSaying } from './toast-helpers';
+import { pressBarAction } from './topbar';
 
 const RUN = stamp();
 const TILL = `e2e Till ${RUN}`;
 const OFFICE = `e2e Office ${RUN}`;
 /** No device prints the till's printer in this run: each paper waits in its queue, and the till says so. */
-const WAITS = `In ${TILL}'s queue, but no device is printing now: it comes out once the one next to that printer is on and set up in Printing › Devices.`;
+const WAITS = waitsIn(TILL);
+/** The device set up next to the office's printer once its first page waited. */
+const OFFICE_DEVICE = randomUUID();
 let coffee: Product;
 let methods: Record<string, string>;
 let till: string;
@@ -71,6 +77,7 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(() => {
   try {
     psql(`delete from printing_printjob where printer_id in (select id from printing_printer where name like 'e2e %')`);
+    forgetDevices('e2e %', { ids: [OFFICE_DEVICE] });
     if (settingsBefore) {
       psql(
         `update printing_settings set open_drawer_on_sale = ${settingsBefore.open_drawer_on_sale}, ` +
@@ -201,10 +208,20 @@ test('INVOICE-F18 → PRINTING-F08: «Print / PDF» of an invoice queues its A4 
     lines: [{ description: 'e2e Course', quantity: '1', unit_price: 10000, tax_rate: '21' }],
   });
   await openInvoice(page, created);
-  const detail = shown(page);
-  await detail.locator('[data-testid=invoice-document-print]').click();
-  await expect(toastSaying(page, `Sent to ${OFFICE}.`)).toBeVisible();
-  const page_ = await newest(context, office, 1);
+  // No device prints the office's printer yet: at each size, a press says the page waits in its queue.
+  await fleetShots(page, 'INVOICE-F18-waits', async (p) => {
+    await dismissToasts(p);
+    await pressBarAction(p, 'invoice-document-print');
+    await expect(toastSaying(p, waitsIn(OFFICE))).toBeVisible();
+  });
+  await dismissToasts(page);
+  await setUpFromItself(context, OFFICE_DEVICE, `e2e Office device ${RUN}`, office);
+  await fleetShots(page, 'INVOICE-F18-sent', async (p) => {
+    await dismissToasts(p);
+    await pressBarAction(p, 'invoice-document-print');
+    await expect(toastSaying(p, `Sent to ${OFFICE}.`)).toBeVisible();
+  });
+  const page_ = await newest(context, office, 6);
   expect([page_.document_type, page_.format, page_.reference, page_.source_app, page_.printer_name]).toEqual([
     'invoice',
     'a4',
