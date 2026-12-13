@@ -3,7 +3,7 @@
 // new screen or a new app is walked with no list to keep by hand; toast-clear-of-controls.spec.ts walks those of the
 // apps the salon's and the restaurant's QA journeys (qa/journeys/) cite. Here the routes are the ones base and the
 // apps declare in their routes.ts.
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { RouteRecordRaw } from 'vue-router';
@@ -41,8 +41,8 @@ describe('journeyScreens: the screens of the salon and restaurant journeys', () 
 
 describe('hubApps: every app of the Hub', () => {
   it('takes each app of apps/, those no journey cites too, and base', () => {
-    const folders = readdirSync(join(process.cwd(), 'apps'), { withFileTypes: true }).filter((entry) => entry.isDirectory());
-    expect(hubApps()).toEqual(['base', ...folders.map((entry) => entry.name)].sort());
+    const apps = readdirSync(join(process.cwd(), 'apps')).filter((name) => existsSync(join(process.cwd(), 'apps', name, 'apps.py')));
+    expect(hubApps(), 'a folder of apps/ with no app in it, such as Python’s __pycache__, is none').toEqual(['base', ...apps].sort());
     expect(hubApps()).toEqual(expect.arrayContaining(['expense', 'sales_order', 'chat', 'whatsapp_inbox', 'cart_checkout', 'payment', 'reports']));
   });
 
