@@ -149,6 +149,9 @@ def test_one_service_several_fit_or_none_does_refuses_them_all(catalog):
     read = "appointment.service.find_all"
     assert refused(read, {"services": [{"service": "mani"}, {"service": "hair"}]}) == "service.service_ambiguous"
     assert refused(read, {"services": [{"service": "mani"}, {"service": "Pedicure"}]}) == "service.service_not_found"
+    # A line given by its id alone is checked too: an id the catalog does not have draws no card.
+    gone = {"service_id": "0192f0b2-4444-7000-8000-000000000004"}
+    assert refused(read, {"services": [{"service": "mani"}, gone]}) == "service.service_not_found"
 
 
 def test_no_services_said_finds_none(catalog):

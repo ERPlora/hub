@@ -175,16 +175,26 @@ def every_check(diary: dict) -> list[tuple[str, dict]]:
 
 def test_whoever_may_write_but_not_see_the_diary_gets_each_card(diary, salon, make_user):
     """A role of its own with every permission of Appointments but those to see (the whole diary, their own, the free
-    times), linked to Ana: each write still draws its card on Ana's appointment, as the write itself runs for them; its
-    check asks for no more than the write does."""
+    times), linked to Ana: each write still draws its card on Ana's appointment, as the write itself runs for them, and
+    the card names what it found, never the words said: its check, and the reads that name each datum, ask for no more
+    than the write does."""
     seeing = {"appointment.view_appointment", "appointment.view_own_appointment", "appointment.view_schedule"}
     user = make_user("ana")
     salon.ana.user = user.person
     salon.ana.save(update_fields=["user"])
     writer = ctx_for(language="es", actor=user, permissions=set(ctx_for().permissions) - seeing)
+    found = {
+        "staff": "Bea Ruiz",
+        "services": [{"service": "Colour"}],
+        "number": the_appointment("es"),
+        "customer": "Lucía Pérez",
+    }
     for write, arguments in every_check(diary):
         plan = turn_as(writer, call(write, arguments))
         assert (plan["confirm"] or {}).get("operation") == write, (write, plan["executed"])
+        shown = {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
+        expected = {name: value for name, value in found.items() if name in arguments}
+        assert {name: shown.get(name) for name in expected} == expected, write
 
 
 def test_the_accountant_is_offered_no_write_of_the_diary_and_hears_no_name(diary, make_user):
