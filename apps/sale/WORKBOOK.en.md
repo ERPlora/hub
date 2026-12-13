@@ -564,7 +564,7 @@ it, it does not go into the check and the same "«…» is sold out." shows.
 Involved: INVENTORY-F04, INVENTORY-F29, VERIFACTU-F08
 
 ### SALE-F08 Charge without the cash register open
-<!-- from WORKBOOK.md sha256:f089ed9cb87b -->
+<!-- from WORKBOOK.md sha256:521f02166301 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -573,7 +573,7 @@ Steps:
 1. With "Turn on the cash register" on in Cash register and no open cash session, charge in cash (also
    a split payment with a part in cash).
 2. The **Charge** sheet charges nothing and says "The cash register is closed: open a cash session to
-   charge in cash."; to whoever can open it, it offers "Open a cash session", which opens **Cash
+   charge in cash.", which goes as soon as another way to pay is chosen; to whoever can open it, it offers "Open a cash session", which opens **Cash
    register**'s opening window over the charge, with "Drawer", "Opening float" and "Notes".
    The **Sell** screen does not change: the check is still there.
 3. Tap "Open session": the window closes, "Session opened" shows and the charge goes on as it was, now
