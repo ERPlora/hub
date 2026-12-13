@@ -132,7 +132,8 @@ y va a cocina, o lo rechazas.
 
 #### Detalle
 Menú **Pedidos online → Pedidos**, o el aviso «2 pedidos por aceptar» del centro de avisos, que cuenta los encargos
-para recoger y a domicilio (no los pedidos de las mesas) y lleva aquí mientras quede alguno. Lista: Dónde («Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger · 13:30» en
+para recoger y a domicilio (no los pedidos de las mesas) y lleva aquí mientras quede alguno. Lista: Dónde
+(«Mesa 4 · Terraza»; «Mesa borrada» si ya no existe; «Para recoger · 13:30» en
 un encargo para recoger y «A domicilio · 21:30» en uno a domicilio: la hora sola, porque es para el día en que se
 envió, el de «Llegó»), Cliente (el nombre y el teléfono de
 quien encarga, o «Cliente borrado» si su ficha ya no existe, y en uno a domicilio también su dirección y su código

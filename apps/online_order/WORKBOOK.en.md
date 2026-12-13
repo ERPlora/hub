@@ -139,9 +139,10 @@ oldest to the newest. From here you accept each one, and it goes into its table'
 of its own) and on to the kitchen, or you reject it.
 
 #### Details
-<!-- from WORKBOOK.md sha256:5c587947a411 -->
+<!-- from WORKBOOK.md sha256:7d89dca2cb52 -->
 Menu **Online orders → Orders**, or the notice "2 orders to accept" of the notification centre, which counts the
-pickup and delivery orders (not the tables' orders) and leads here while any is left. List: Where ("Table 4 · Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
+pickup and delivery orders (not the tables' orders) and leads here while any is left. List: Where ("Table 4 ·
+Terrace"; "Deleted table" if it no longer exists; "Pickup · 1:30 PM" for
 a pickup order and "Delivery · 9:30 PM" for a delivery one: the hour alone, because it is for the day it was
 sent, the one of "Sent"), Customer (the name and phone of who ordered
 ahead, or "Deleted customer" if their card no longer exists, and for delivery also their address and postal code:
