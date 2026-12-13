@@ -39,7 +39,7 @@ class Order(UUIDModel):
     # In whole minor units of the business's currency (not always the cent): its name never says the unit.
     discount_amount = models.PositiveBigIntegerField(_("fixed-amount discount"), default=0)
     discount_approved_by = _actor(_("discount approved by"))
-    # Σ of the live unpaid lines' totals, before the ticket discount: what the till paints, never fiscal.
+    # What is left to charge, as the till's «Total» says it (its ticket discount taken off); never fiscal.
     provisional_total = models.BigIntegerField(_("provisional total"), default=0)
     version = models.PositiveIntegerField(_("version"), default=1)
     # A counter sale's check claims its charge attempt: the same attempt at once waits on this unique
