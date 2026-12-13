@@ -1,11 +1,15 @@
 /// <reference types="vite/client" />
-// The screens screens-text-fits.spec.ts walks: those of every app the salon's and the restaurant's QA journeys
-// (qa/journeys/) cite, among the routes the Hub registers, so a new screen or a new app in a journey is walked with
-// no list to keep by hand. Here the routes are the ones base and the apps declare in their routes.ts.
+// The screens screens-text-fits.spec.ts walks: those of every app of the Hub, among the routes the Hub registers, so a
+// new screen or a new app is walked with no list to keep by hand; toast-clear-of-controls.spec.ts walks those of the
+// apps the salon's and the restaurant's QA journeys (qa/journeys/) cite. Here the routes are the ones base and the
+// apps declare in their routes.ts.
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
 import type { RouteRecordRaw } from 'vue-router';
 import { describe, expect, it } from 'vitest';
 
-import { journeyApps, type RouteInfo, screensAmong } from './journey-screens';
+import { hubApps, journeyApps, type RouteInfo, screensAmong } from './journey-screens';
 
 const declared = import.meta.glob<{ default: RouteRecordRaw[] }>(['../../base/frontend/routes.ts', '../../apps/*/frontend/routes.ts'], {
   eager: true,
@@ -32,5 +36,20 @@ describe('journeyScreens: the screens of the salon and restaurant journeys', () 
     expect(screens, 'an address that only redirects is not a screen').not.toEqual(expect.arrayContaining(['/import']));
     expect(screens, 'an app of no journey').not.toEqual(expect.arrayContaining(['/task/tasks']));
     expect(new Set(screens).size, 'each screen once').toBe(screens.length);
+  });
+});
+
+describe('hubApps: every app of the Hub', () => {
+  it('takes each app of apps/, those no journey cites too, and base', () => {
+    const folders = readdirSync(join(process.cwd(), 'apps'), { withFileTypes: true }).filter((entry) => entry.isDirectory());
+    expect(hubApps()).toEqual(['base', ...folders.map((entry) => entry.name)].sort());
+    expect(hubApps()).toEqual(expect.arrayContaining(['expense', 'sales_order', 'chat', 'whatsapp_inbox', 'cart_checkout', 'payment', 'reports']));
+  });
+
+  it('keeps the pages of the apps no journey cites as screens to walk', () => {
+    const screens = screensAmong(ROUTES, hubApps());
+    expect(screens).toEqual(expect.arrayContaining(['/task/tasks', '/', '/settings', '/sale/pos']));
+    expect(screens.some((screen) => screen.startsWith('/expense/')), 'a page of Expenses').toBe(true);
+    expect(screens.some((screen) => screen.startsWith('/sales_order/')), 'a page of Sales orders').toBe(true);
   });
 });

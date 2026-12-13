@@ -1,6 +1,6 @@
-// flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11, BASE-F30, BASE-F35, BASE-F37 — every screen of the apps the salon's and the restaurant's QA journeys walk
-// (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at the three
-// sizes, reads its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no field's hint
+// flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11, BASE-F30, BASE-F35, BASE-F37 — every screen of every app
+// of the Hub (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at
+// the three sizes and in Roboto, the font the tablets draw it in, reads its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no field's hint
 // longer than its field, no short word split over two lines, and nothing past the right edge of the page. The screens
 // of one record open the seed's record, in Spanish and in English: its automation's editor, with each kind of step open
 // with its «More options», the labels of their fields too, its History, and the sheets that a press on a row opens (text-fits-records.ts), whose title is often the only place that
@@ -29,10 +29,10 @@ import { askNotebook, newNotebook } from './reports-blocks';
 import { A } from './stack';
 import { settled } from './still';
 import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
-import { journeyApps, registeredRoutes, screensAmong } from './journey-screens';
-import { cutTexts, measureInOneFont } from './text-cut';
+import { hubApps, registeredRoutes, screensAmong } from './journey-screens';
+import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
 import { RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './text-fits-records';
-import { BOOKED_DAY, recordScreens, removeLongTexts, SEED_APPS, seedLongTexts } from './text-fits-seed';
+import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
 
@@ -277,6 +277,7 @@ async function opened(address: string): Promise<void> {
   await withinTime(`closing the page before ${address}`, page.close(), STEP_MS);
   page = await withinTime(`a new page for ${address}`, context.newPage(), STEP_MS);
   await withinTime(`opening ${address}`, openWhenFree(page, address), STEP_MS + 5_000);
+  expect(await withinTime(`the font of ${address}`, inRoboto(page), STEP_MS), `${address} drawn in Roboto`).toBe(true);
 }
 
 /** The texts cut on the agenda «By professional», by day and by week, on the booked day, at each of `sizes`. */
@@ -299,7 +300,7 @@ test.beforeAll(async ({ browser }) => {
   test.setTimeout(420_000);
   ({ context, page } = await signedInSpanish(browser, SIZES[0], '/'));
   await measureInOneFont(context);
-  await turnOnMissing(context, A, [...journeyApps().filter((app) => app !== 'base'), ...SEED_APPS], turnedOn);
+  await turnOnMissing(context, A, hubApps().filter((app) => app !== 'base'), turnedOn);
   await seedLongTexts(context);
 });
 
@@ -462,10 +463,11 @@ test('the website editor and its preview read their texts whole at the three siz
 });
 
 for (const language of LANGUAGES) {
-  test(`every screen of the salon and restaurant journeys reads its texts whole, in ${language.name}, at the three sizes and beside the assistant`, async () => {
-    test.setTimeout(1_200_000);
+  test(`every screen of every app reads its texts whole, in ${language.name}, at the three sizes and beside the assistant`, async () => {
+    test.setTimeout(300_000);
     await speaking(language.code);
-    const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), journeyApps());
+    const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), hubApps());
+    test.setTimeout(300_000 + 30_000 * screens.length);
     const seen = await agendaCuts(NIGHT_SIZES);
     for (const screen of screens) {
       await opened(addressOf(screen));
