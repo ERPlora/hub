@@ -204,8 +204,7 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
     output=OrderOut,
     ai=AI(
         description="Join two open checks: every unpaid line of the first moves to the second (what was sent to the kitchen "
-        "keeps its round) and the first ends voided. The joined check comes to what both did: each check's discount "
-        "stays with its own lines. Repeating it changes nothing.",
+        "keeps its round) and the first ends voided. Repeating it changes nothing.",
         risk="normal",
         asks={
             "en": (
