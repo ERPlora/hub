@@ -1,6 +1,8 @@
 """The accounts' routes answer as their operations do: the same rows, the same refusals in the error envelope, and the
 same permissions, for business A's host."""
 
+import json
+
 from apps.email_inbox.models import Account
 from apps.email_inbox.tests.conftest import HOST, HUB_DB, make_account, post
 
@@ -42,6 +44,21 @@ def test_a_wrong_address_is_refused_on_its_field(owner_client):
     response = post(owner_client, "/email_inbox/accounts/discover", {"address": "citas"})
     assert response.status_code == 422
     assert set(response.json()["error"]["fields"]) == {"address"}
+
+
+def test_an_empty_password_and_a_wrong_address_are_said_on_their_fields_in_spanish(owner_client):
+    response = owner_client.post(
+        "/api/email_inbox/accounts/connect",
+        json.dumps({"address": "zza4-qa", "password": ""}),
+        content_type="application/json",
+        HTTP_HOST=HOST,
+        HTTP_ACCEPT_LANGUAGE="es",
+    )
+    assert response.status_code == 422
+    assert response.json()["error"]["fields"] == {
+        "address": "Escribe un correo electrónico válido.",
+        "password": "Este campo es obligatorio.",
+    }
 
 
 def test_who_sees_an_account_and_disconnecting_it(owner_client, owner):

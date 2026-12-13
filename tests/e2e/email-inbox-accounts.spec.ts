@@ -13,7 +13,7 @@ import { api } from './hub-api';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { A } from './stack';
 import { eachSpecOwnsTheInbox, emailAccounts, FAKE_MAIL, ownerAt } from './email-inbox-helpers';
-import { capturedAtSizes, rowAction } from './service-helpers';
+import { capturedAtSizes, REVIEW_SIZES, rowAction } from './service-helpers';
 
 const ADDRESS = 'citas@salon.example';
 
@@ -116,4 +116,22 @@ test('«Correct» says what the server answers, and «Disconnect» asks first an
   await expect(page.getByText('Cuenta desconectada.')).toBeVisible();
   await expect(shown(page).locator('[data-testid=email-inbox-settings-connect-first]')).toBeVisible();
   expect(await emailAccounts(page.context())).toEqual([]);
+});
+
+test('«Connect» with a mistyped address and no password marks each in its box, in plain words', async ({ browser }) => {
+  const page = (await ownerAt(browser, '/email_inbox/settings')).page;
+  await page.goto('/email_inbox/settings');
+  await shown(page).locator('[data-testid=email-inbox-settings-connect-first]').click();
+  const connect = dialog(page, 'email-inbox-connect');
+  await expect(connect).toBeVisible();
+  await field(page, 'email-inbox-connect-address').fill('zza4-qa');
+  await connect.locator('[data-testid=email-inbox-connect-submit]').click();
+  const address = connect.locator('[data-testid=email-inbox-connect-address]');
+  const password = connect.locator('[data-testid=email-inbox-connect-password]');
+  await capturedAtSizes(page, 'email-inbox-connect-fields-refused', REVIEW_SIZES, async () => {
+    await expect(address.locator('.error-text')).toHaveText('Escribe un correo electrónico válido.');
+    await expect(password.locator('.error-text')).toHaveText('Este campo es obligatorio.');
+    await expect(password).toHaveClass(/ion-invalid/);
+    await expect(connect.locator('[data-testid=email-inbox-connect-error]')).toHaveText('Revisa los datos marcados.');
+  });
 });

@@ -131,6 +131,7 @@ def test_product_in_defaults():
         "unit": "ud",
         "price_quantity": Decimal("1"),
         "pricing_unit": None,
+        "box_weight": None,
         "track_stock": None,
         "category_ids": [],
         "is_active": True,
@@ -163,6 +164,8 @@ def test_product_in_strips_the_texts():
         ({"unit": "lb"}, "unit"),
         ({"pricing_unit": "oz"}, "pricing_unit"),
         ({"price_quantity": "0"}, "price_quantity"),
+        ({"box_weight": "0"}, "box_weight"),
+        ({"box_weight": "5.0001"}, "box_weight"),
         ({"category_ids": ["nope"]}, "category_ids.0"),
     ],
 )
@@ -184,6 +187,11 @@ def test_product_patch_carries_only_what_was_sent():
         "track_stock": False,
     }
     assert invalid_fields(ProductPatchIn) == {""}  # neither its id nor its SKU or name
+
+
+def test_a_box_weight_of_zero_removes_it_on_edit_and_a_negative_one_is_refused():
+    assert ProductPatchIn(id=ID, box_weight="0").box_weight == Decimal("0")
+    assert invalid_fields(ProductPatchIn, id=ID, box_weight="-1") == {"box_weight"}
 
 
 def test_the_sku_and_the_type_are_not_editable():
