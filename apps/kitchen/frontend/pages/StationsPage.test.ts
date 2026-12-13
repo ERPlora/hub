@@ -3,6 +3,7 @@
 // a tap on the row) and Delete (asks first; a refusal shows in the dialog). Under it, the routing: what goes
 // to each station, «Route» and «Remove». The actions only for whoever runs the stations.
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
+import { AppPage } from '@erplora/ui/shell';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -14,7 +15,6 @@ import StationFormModal from '../components/StationFormModal.vue';
 import type { RouteOut } from '../operations/routing';
 import type { StationOut } from '../operations/stations';
 import StationsPage from './StationsPage.vue';
-import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { rowButtonNames } from '../../../../base/frontend/__tests__/mount-base';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
@@ -174,9 +174,12 @@ describe('StationsPage', () => {
   });
 });
 
-describe('StationsPage: the list fills the page', () => {
-  it('AppPage `fill` and its DataTable `fill`, only stacks between them: from the topbar to the tabbar', async () => {
+describe('StationsPage: two lists, one under the other', () => {
+  // A list that fills the page shares its height with the routing under it, and on a tablet it kept two rows and a half.
+  it('neither list fills the page: each is as tall as its rows and the whole page scrolls', async () => {
     const s = await setup();
-    expect(listFillProblems(s.wrapper)).toEqual([]);
+    await s.show([GRILL, BAR], [BURGER]);
+    expect(s.wrapper.findComponent(AppPage).props('contentLayout')).toBe('fluid');
+    expect([prop(s.stations(), 'fill'), prop(s.routing(), 'fill')]).toEqual([false, false]);
   });
 });

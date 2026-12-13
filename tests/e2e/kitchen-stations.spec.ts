@@ -245,3 +245,26 @@ test('KITCHEN-F01: the printer of a station is one of the business’s, chosen i
     await context.close();
   }
 });
+
+test('KITCHEN-F01: with the routing under it, the list of stations shows every row and the page scrolls, not the list', async ({ browser }) => {
+  const { context, page } = await ownerPage(browser, '/kitchen/stations', { width: 1280, height: 800 });
+  const names = [1, 2, 3, 4].map((n) => `${TAG} Row ${n}`);
+  try {
+    for (const name of names) {
+      const created = await api(context, A, 'POST', '/kitchen/stations', { name });
+      expect(created.status, JSON.stringify(created.data)).toBe(201);
+    }
+    await page.reload();
+    const list = shown(page).locator('.data-table', { has: page.locator('[data-testid=kitchen-stations-row]') });
+    for (const size of [{ width: 1280, height: 800 }, { width: 800, height: 1280 }, ...SIZES]) {
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await expect(row(page, names[3])).toBeAttached();
+      // On a tablet on its side the list kept two rows and a half and scrolled inside, the third one cut in half.
+      const hidden = await list.locator('.data-table__scroll').evaluate((box) => box.scrollHeight - box.clientHeight);
+      expect(hidden, `${size.width}×${size.height}: rows hidden inside the list`).toBeLessThanOrEqual(1);
+    }
+  } finally {
+    psql(`delete from kitchen_station where name like '${TAG} Row %'`);
+    await context.close();
+  }
+});
