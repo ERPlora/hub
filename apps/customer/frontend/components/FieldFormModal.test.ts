@@ -47,6 +47,15 @@ describe('FieldFormModal', () => {
     expect(s.el('customer-field-form-active')).toBeNull();
   });
 
+  it('an order typed with a comma («1,5») is sent as typed, for the server to refuse under it, never as 0', async () => {
+    const s = await setup();
+    s.net.onApi(() => json(DYE, 201));
+    await s.type('customer-field-form-name', 'Dye');
+    await s.type('customer-field-form-order', '1,5');
+    await s.save();
+    expect(sent(s.net.api[0])).toMatchObject({ body: { sort_order: '1,5' } });
+  });
+
   it('creates a select with its options and «Required», says «Field created»', async () => {
     const s = await setup();
     s.net.onApi(() => json(DYE, 201));

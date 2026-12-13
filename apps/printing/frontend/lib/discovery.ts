@@ -33,6 +33,10 @@ export interface PrinterDraft {
 /** Where a printer is reached: what makes its target. */
 type Where = Pick<PrinterDraft, 'kind' | 'address' | 'port'>;
 
+/** The name of a printer the app found without one, from where it is reached: the screen's words, since the
+ *  app does not write names in the person's language. */
+export type Unnamed = (where: Where) => string;
+
 /** A printer found that can be added, and whether the business already has it. */
 export interface Candidate {
   id: string;
@@ -61,32 +65,30 @@ export function nativeInvoke(win: unknown = window): Invoke | null {
   return typeof invoke === 'function' ? invoke : null;
 }
 
-/** The draft of a printer found, or `null` when it cannot be added as a receipt printer. */
-export function draftOf(found: FoundPrinter): PrinterDraft | null {
-  if (found.category === 'a4') return null;
-  const at = found.id.indexOf(':');
-  const scheme = at > 0 ? found.id.slice(0, at) : '';
-  const rest = at > 0 ? found.id.slice(at + 1) : '';
-  let kind: PrinterDraft['kind'];
-  let address = rest;
-  let port: number | null = null;
+/** Where the app reaches a printer, read from its id; `null` for an id the app never gives. */
+function whereOf(id: string): Where | null {
+  const at = id.indexOf(':');
+  const scheme = at > 0 ? id.slice(0, at) : '';
+  const rest = at > 0 ? id.slice(at + 1) : '';
   if (scheme === 'network') {
     const colon = rest.lastIndexOf(':');
-    port = colon > 0 ? Number.parseInt(rest.slice(colon + 1), 10) : Number.NaN;
+    const port = colon > 0 ? Number.parseInt(rest.slice(colon + 1), 10) : Number.NaN;
     if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
-    address = rest.slice(0, colon);
-    kind = 'network';
-  } else if (scheme === 'bluetooth') {
-    address = rest.toUpperCase();
-    kind = 'bluetooth';
-  } else if (scheme === 'usb') {
-    kind = 'usb';
-  } else {
-    return null;
+    return { kind: 'network', address: rest.slice(0, colon), port };
   }
-  if (!address) return null;
-  const name = (found.name ?? '').trim() || address;
-  return { name: name.slice(0, MAX_NAME), kind, address, port, paper_width: found.paper_width === 58 ? 58 : 80 };
+  if (!rest) return null;
+  if (scheme === 'bluetooth') return { kind: 'bluetooth', address: rest.toUpperCase(), port: null };
+  if (scheme === 'usb') return { kind: 'usb', address: rest, port: null };
+  return null;
+}
+
+/** The draft of a printer found, or `null` when it cannot be added as a receipt printer. */
+export function draftOf(found: FoundPrinter, unnamed: Unnamed = (where) => where.address): PrinterDraft | null {
+  if (found.category === 'a4') return null;
+  const where = whereOf(found.id);
+  if (!where) return null;
+  const name = (found.name ?? '').trim() || unnamed(where);
+  return { name: name.slice(0, MAX_NAME), ...where, paper_width: found.paper_width === 58 ? 58 : 80 };
 }
 
 /** The target the server keeps for this printer (`Printer.target`), to know a printer already added. */
@@ -100,8 +102,9 @@ export function isAdded(draft: Where, known: readonly string[]): boolean {
   return known.some((have) => have.toUpperCase() === target);
 }
 
-/** Asks the app what it reaches. `known`: the targets of the business's printers. */
-export async function discoverPrinters(invoke: Invoke | null, known: readonly string[]): Promise<DiscoveryResult> {
+/** Asks the app what it reaches. `known`: the targets of the business's printers; `unnamed`: what a printer
+ *  found without a name is called. */
+export async function discoverPrinters(invoke: Invoke | null, known: readonly string[], unnamed: Unnamed): Promise<DiscoveryResult> {
   if (!invoke) return { kind: 'browser' };
   let outcome: unknown;
   try {
@@ -114,7 +117,7 @@ export async function discoverPrinters(invoke: Invoke | null, known: readonly st
   if (answer?.status !== 'scanned' || !Array.isArray(answer.printers)) return { kind: 'failed' };
   const printers: Candidate[] = [];
   for (const found of answer.printers) {
-    const draft = draftOf(found);
+    const draft = draftOf(found, unnamed);
     if (draft) printers.push({ id: found.id, name: draft.name, added: isAdded(draft, known), draft });
   }
   return { kind: 'found', printers };

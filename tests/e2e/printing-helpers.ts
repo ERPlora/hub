@@ -37,6 +37,14 @@ export async function editPrinter(page: Page, id: string): Promise<Locator> {
   return modal;
 }
 
+/** «Add» on the first printer «Search printers» (`modal`) found: the «New printer» window it opens, filled in with it. */
+export async function addFirstFound(page: Page, modal: Locator): Promise<Locator> {
+  await modal.locator('[data-testid=printing-discover-row-0-add]').click();
+  const form = dialog(page, 'printing-printer');
+  await expect(form).toBeVisible();
+  return form;
+}
+
 /** Phone, tablet and desktop: 390×844, 834×1112 and 1440×900. */
 export const FLOW_VIEWPORTS = [
   { label: '390', width: 390, height: 844 },

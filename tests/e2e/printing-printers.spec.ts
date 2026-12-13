@@ -22,6 +22,7 @@ import { A } from './stack';
 import { settled } from './still';
 import { dialog, fill, pick } from './inventory-helpers';
 import {
+  addFirstFound,
   claim,
   editPrinter,
   fail,
@@ -240,9 +241,7 @@ test('PRINTING-F02: inside the app «Search printers» lists what the device fou
   await flowShots(page, 'PRINTING-F02', async () => {
     await expect(modal.locator('[data-testid=printing-discover-row-0-add]')).toBeVisible();
   });
-  await modal.locator('[data-testid=printing-discover-row-0-add]').click();
-  const form = dialog(page, 'printing-printer');
-  await expect(form).toBeVisible();
+  const form = await addFirstFound(page, modal);
   await expect(form.locator('[data-testid=printing-printer-name] input')).toHaveValue(FOUND);
   await expect(form.locator('[data-testid=printing-printer-address] input')).toHaveValue(FOUND_ADDRESS);
   await form.locator('[data-testid=printing-printer-submit]').click();

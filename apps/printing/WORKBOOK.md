@@ -352,7 +352,8 @@ Pantalla: Impresoras
 Pasos:
 1. En **Impresión → Impresoras**, pulsa «Buscar impresoras».
 2. La app del dispositivo busca en la red (en el móvil, también las Bluetooth emparejadas; en el
-   ordenador, sus colas USB) y lista lo que encuentra: nombre, conexión y dirección. Las que el negocio
+   ordenador, sus colas USB) y lista lo que encuentra: nombre, conexión y dirección. La que no da un nombre
+   propio sale con uno en el idioma de quien mira, como «Impresora de red (192.168.1.50)». Las que el negocio
    ya tiene dicen «Ya añadida»; las impresoras de oficina (A4) no se ofrecen.
 3. Pulsa «Añadir» en la que quieras: se abre «Nueva impresora» con su nombre, conexión, dirección y
    papel ya puestos; elige su «Función» y pulsa «Guardar» (PRINTING-F03).
