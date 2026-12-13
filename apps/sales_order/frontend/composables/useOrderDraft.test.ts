@@ -102,4 +102,12 @@ describe('what the order on screen has not saved yet (BASE-F05)', () => {
     draft.setDelivery('2026-12-15');
     expect(draft.unsaved.value).toBe(true);
   });
+
+  it('a pending order taken to change holds nothing once saved and emptied', () => {
+    const draft = useOrderDraft();
+    draft.load(orderOut({ note: 'Por la tarde', delivery_date: '2026-12-14', lines: [lineOut()] }), customerRow());
+    draft.setNote('Por la mañana');
+    draft.reset();
+    expect(draft.unsaved.value).toBe(false);
+  });
 });

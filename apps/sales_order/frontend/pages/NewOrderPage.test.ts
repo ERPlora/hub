@@ -1,4 +1,4 @@
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
 import CustomerHeader from '../components/CustomerHeader.vue';
@@ -89,5 +89,25 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
     expect(s.wrapper.findComponent(AppPage).props('title')).toBe('Pedidos de venta');
     expect(s.find('sales-order-panel-title').text()).toBe('Cambiar P-2026-0142');
     expect(s.find('sales-order-line-p1').exists()).toBe(true);
+  });
+});
+
+describe('NewOrderPage: leaving an order not saved (BASE-F05)', () => {
+  it('holds the screen while it has lines, also back on choosing the customer, and lets it go once saved', async () => {
+    const s = await setup('/sales_order/new', { ...ANSWERS, '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })] });
+    const holds = () => unsavedOn(s.wrapper.findComponent(AppPage).element);
+    await s.choose();
+    expect(holds()).toBe(false);
+    await s.find('sales-order-product-p1-quantity-plus').trigger('click');
+    await flush();
+    expect(holds()).toBe(true);
+    s.wrapper.findComponent(CustomerHeader).vm.$emit('change');
+    await flush();
+    expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
+    expect(holds()).toBe(true);
+    await s.choose();
+    await s.find('sales-order-save').trigger('click');
+    await flush();
+    expect(holds()).toBe(false);
   });
 });
