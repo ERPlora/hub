@@ -50,12 +50,12 @@ as interactive ones and the rest as images. The relative periods are **Shopify**
 and links in "Market decisions".
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:33ffcf87103a -->
+<!-- from WORKBOOK.md sha256:dbe8c4109821 -->
 
 1. Turn on **Reports** from the store. It uses the assistant: it needs a plan that includes it, and each request spends
    one of the month's messages.
-2. Have data: charged sales, products, customers, invoices or cash register shifts. Reports reads the lists of the apps
-   you have turned on.
+2. Have data in the apps you have turned on: charged sales, products, customers, invoices, cash register shifts,
+   expenses, appointments… Reports reads every list of those apps that you can see.
 
 ## Screens
 <!-- from WORKBOOK.md sha256:d523da5c7c88 -->
@@ -178,7 +178,7 @@ has no way out to the internet and never sees another business's data.
 Involved: REPORTS-F02, REPORTS-F03, REPORTS-F05, REPORTS-F08, REPORTS-F10, REPORTS-F13, REPORTS-F14
 
 ### REPORTS-F02 Ask for a block in the notebook
-<!-- from WORKBOOK.md sha256:82afc6cba81f -->
+<!-- from WORKBOOK.md sha256:bd9ee354536b -->
 Status: done
 Vertical: all
 Actor: owner, administrator, manager
@@ -204,7 +204,8 @@ Steps:
    their sign, as the figures.
 5. If the calculation adjusted itself, the block says so underneath: "The analysis was adjusted to get this result.".
 6. Ask for the next one: each request adds a block underneath.
-In: what the person asks for and the data they can see.
+In: what the person asks for and the data they can see, from any app turned on: "Compare the invoices with this month's
+expenses" gives a block with both.
 Out: a block at the end of the notebook, already kept with it (an unsaved notebook belongs only to whoever opened it);
 `reports.block.calculated`. One message of the month's assistant per request, also if the calculation adjusts
 itself.
