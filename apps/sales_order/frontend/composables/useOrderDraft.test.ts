@@ -79,3 +79,35 @@ describe('the order on screen (SALES_ORDER-F02, F04)', () => {
     expect([nextWeekday('2026-12-10'), nextWeekday('2026-12-11'), nextWeekday('2026-12-12')]).toEqual(['2026-12-11', '2026-12-14', '2026-12-14']);
   });
 });
+
+describe('what the order on screen has not saved yet (BASE-F05)', () => {
+  it('a new order holds nothing until a line goes in, and nothing again once emptied', () => {
+    const draft = useOrderDraft();
+    expect(draft.unsaved.value).toBe(false);
+    draft.customer.value = customerRow();
+    expect(draft.unsaved.value).toBe(false);
+    draft.setBoxes(BEER, 3);
+    expect(draft.unsaved.value).toBe(true);
+    draft.reset();
+    expect(draft.unsaved.value).toBe(false);
+  });
+
+  it('a pending order taken to change holds nothing as it came, and holds a change of its note or its delivery', () => {
+    const draft = useOrderDraft();
+    draft.load(orderOut({ note: 'Por la tarde', delivery_date: '2026-12-14', lines: [lineOut()] }), customerRow());
+    expect(draft.unsaved.value).toBe(false);
+    draft.setNote('Por la mañana');
+    expect(draft.unsaved.value).toBe(true);
+    draft.setNote('Por la tarde');
+    draft.setDelivery('2026-12-15');
+    expect(draft.unsaved.value).toBe(true);
+  });
+
+  it('a pending order taken to change holds nothing once saved and emptied', () => {
+    const draft = useOrderDraft();
+    draft.load(orderOut({ note: 'Por la tarde', delivery_date: '2026-12-14', lines: [lineOut()] }), customerRow());
+    draft.setNote('Por la mañana');
+    draft.reset();
+    expect(draft.unsaved.value).toBe(false);
+  });
+});

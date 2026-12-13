@@ -3,6 +3,8 @@ import { DateField, FormModal } from '@erplora/ui/components';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { shallowRef, watch } from 'vue';
 
+import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+
 import type { PeriodKey, ReportPeriodIn } from '../operations';
 import { customPeriodError, PERIOD_KEYS } from '../lib/periods';
 import './notebook.css';
@@ -18,6 +20,7 @@ const open = defineModel<boolean>('open', { default: false });
 const selected = shallowRef<PeriodKey>(props.period);
 const from = shallowRef(props.periodFrom ?? '');
 const to = shallowRef(props.periodTo ?? '');
+const mayClose = useUnsavedFormOnOpen('period-picker', () => [selected.value, from.value, to.value], open);
 
 watch(open, (isOpen) => {
   if (!isOpen) return;
@@ -45,6 +48,7 @@ function submit(): void {
     :submit-hint="customPeriodError(selected, from, to) ? $t('reports.period.invalid') : ''"
     :pending="pending"
     testid="period-picker"
+    :can-dismiss="mayClose"
     @submit="submit"
   >
     <ion-select

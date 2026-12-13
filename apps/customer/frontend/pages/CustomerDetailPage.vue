@@ -7,7 +7,7 @@
 // deleted, merged or erased meanwhile says «This customer is no longer available.».
 import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, ref, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
@@ -68,6 +68,10 @@ const editing = ref(false);
 const original = ref<CustomerFields>();
 const form = ref<CustomerFields>();
 const fieldValues = ref<Record<string, string>>({});
+/** The form and the custom fields as the edit opened. */
+const opened = ref('');
+const edited = () => JSON.stringify([form.value, fieldValues.value]);
+useUnsavedScreen(() => editing.value && edited() !== opened.value);
 const update = useCommand('customer.customer.update');
 const cardForm = useTemplateRef<InstanceType<typeof CustomerForm>>('cardForm');
 const SHOWN = [...ESSENTIAL_FIELDS, ...MORE_FIELDS];
@@ -85,6 +89,7 @@ function startEdit(): void {
   form.value = { ...original.value };
   fieldValues.value = Object.fromEntries(customer.value.custom_fields.map((f) => [f.field_id, f.value]));
   update.error.value = null;
+  opened.value = edited();
   editing.value = true;
 }
 

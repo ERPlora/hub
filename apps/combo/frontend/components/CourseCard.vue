@@ -11,7 +11,7 @@
 // that currency (hub#946); the builder's page says it, with «Retry», if the business's money cannot be read.
 import { type ComboOption, ConfirmDialog, type FormModalError, InlineFeedback, moneyFieldText, parseMoney } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
-import { HubIcon, useSession } from '@erplora/ui/shell';
+import { HubIcon, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonReorder, IonReorderGroup } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
@@ -119,6 +119,15 @@ const tried = ref(false);
 /** Why the choice cannot be sent, judged here. */
 const local = shallowRef<FormModalError | null>(null);
 const bulkOpen = ref(false);
+
+/** A choice picked or a supplement typed and not saved yet. */
+function choiceUnsaved(): boolean {
+  const choice = editing.value;
+  if (!choice) return article.value !== null || delta.value.trim() !== '';
+  const shown = choice.price_delta ? moneyFieldText(choice.price_delta, locale.value, money.value) : '';
+  return article.value?.id !== choice.product_id || delta.value !== shown;
+}
+useUnsavedScreen(choiceUnsaved);
 
 function resetForm(): void {
   editing.value = null;

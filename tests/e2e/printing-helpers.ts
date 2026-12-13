@@ -10,7 +10,7 @@ import { type Browser, type BrowserContext, expect, type Locator, type Page, tes
 import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
-import { shown } from './page-on-view';
+import { FLEET_SIZES, shown } from './page-on-view';
 import { psql } from './psql';
 import { OWNER } from './saas-sign-in';
 import { A } from './stack';
@@ -53,13 +53,6 @@ export async function flowShots(page: Page, key: string, ready: (page: Page) => 
   }
   await page.setViewportSize(restore);
 }
-
-/** The sizes the fleet checks a screen at: desktop, tablet and a low phone. */
-const FLEET_SIZES = [
-  { width: 1440, height: 900 },
-  { width: 820, height: 1180 },
-  { width: 375, height: 667 },
-] as const;
 
 /** Screenshots `<key>-<width>x<height>` at the fleet's sizes, each once `ready` says what it shows is there. */
 export async function fleetShots(page: Page, key: string, ready: (page: Page) => Promise<void>): Promise<void> {

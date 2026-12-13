@@ -84,3 +84,19 @@ describe('DeliverModal (SALES_ORDER-F06, F07)', () => {
     expect(s.modal().props('error')).toEqual({ code: 'conflict', message: 'A full invoice needs the customer’s tax ID.', status: 409 });
   });
 });
+
+describe('DeliverModal: closing with a way to pay chosen and not delivered (BASE-F05)', () => {
+  it.each([
+    ['its due date', '60 días', '30 días'],
+    ['how it is paid', 'Efectivo', 'A crédito'],
+  ])('as opened closes; a change of %s asks «Discard changes?»; back as opened closes again', async (_what, changed, opened) => {
+    const s = await setup(false);
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('sales-order-deliver-modal'),
+      change: () => s.choose(changed),
+      restore: () => s.choose(opened),
+    });
+  });
+});
+

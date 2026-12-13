@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // The order on screen (SALES_ORDER-F04 to F06): its lines, the delivery day (not before today) and the note, what it
 // adds up to, and «Save order» or «Deliver and invoice». If saving fails, the order stays as it is with «Retry».
+// While it has something not saved, leaving the screen asks first.
 import { DateField, EmptyState, InlineFeedback } from '@erplora/ui/components';
+import { useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner, IonTextarea } from '@ionic/vue';
 import { computed } from 'vue';
 
@@ -23,6 +25,7 @@ const props = withDefaults(
   { heading: false, saving: false, failure: null },
 );
 defineEmits<{ save: []; deliver: [] }>();
+useUnsavedScreen(props.draft.unsaved);
 
 const empty = computed(() => props.draft.items.value.length === 0);
 </script>

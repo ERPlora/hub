@@ -105,15 +105,15 @@ test('FLOW-F14: on the Automations editor, Back asks first with something unsave
   await name.fill('Unsaved by Back');
   await bar(page).back.click();
   const ask = page.locator('.ep-confirm-dialog').last();
-  await expect(ask).toContainText('Leave without saving?');
+  await expect(ask).toContainText('Discard changes?');
   await capture(page, 'TOPBAR-BACK-flow-ask');
-  await ask.getByRole('button', { name: 'Stay' }).click();
+  await ask.getByRole('button', { name: 'Keep editing' }).click();
   await expect(page.locator('.ep-confirm-dialog:visible')).toHaveCount(0);
   await expect(page).toHaveURL(`${A}/flow/automations/new`);
   await expect(name).toHaveValue('Unsaved by Back');
 
   await bar(page).back.click();
-  await page.locator('.ep-confirm-dialog').last().getByRole('button', { name: 'Leave' }).click();
+  await page.locator('.ep-confirm-dialog').last().getByRole('button', { name: 'Discard changes' }).click();
   await expect(page).toHaveURL(`${A}/flow/automations`);
   await expect(shown(page).locator('[data-testid=flow-new]')).toBeVisible();
   await expect(page.locator('ion-router-outlet > .ion-page:not(.ion-page-hidden)')).toHaveCount(1);
@@ -121,19 +121,19 @@ test('FLOW-F14: on the Automations editor, Back asks first with something unsave
 
 // A Back the person called off must leave nothing behind: had the screen started going back before asking, Ionic would
 // keep that «going back» and open the next screen as if returning to it (from the wrong side, without its way back).
-test('FLOW-F14: after «Stay», the next screen opens forward, as any other', async ({ page }) => {
+test('FLOW-F14: after «Keep editing», the next screen opens forward, as any other', async ({ page }) => {
   await login(page, A);
   await page.goto('/flow/automations');
   await shown(page).locator('[data-testid=flow-new]').click();
   await expect(page).toHaveURL(`${A}/flow/automations/new`);
   await shown(page).locator('[data-testid=flow-editor-name] input').fill('Called-off Back');
   await bar(page).back.click();
-  await page.locator('.ep-confirm-dialog').last().getByRole('button', { name: 'Stay' }).click();
+  await page.locator('.ep-confirm-dialog').last().getByRole('button', { name: 'Keep editing' }).click();
   await expect(page.locator('.ep-confirm-dialog:visible')).toHaveCount(0);
 
   const sheet = await openApps(page);
   await sheet.locator('[data-testid=apps-launcher-app]', { hasText: /^\s*Customers\s*$/ }).click();
-  await page.locator('.ep-confirm-dialog').last().getByRole('button', { name: 'Leave' }).click();
+  await page.locator('.ep-confirm-dialog').last().getByRole('button', { name: 'Discard changes' }).click();
   await expect(page).toHaveURL(`${A}/customer/customers`);
   await expect(page.locator('ion-router-outlet > .ion-page:not(.ion-page-hidden)')).toHaveCount(1);
   await expect(shown(page)).toHaveClass(/\bcan-go-back\b/);

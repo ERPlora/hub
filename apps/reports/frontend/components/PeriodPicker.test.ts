@@ -36,3 +36,15 @@ describe('PeriodPicker', () => {
     expect(m.wrapper.emitted('submit')?.[0][0]).toEqual({ period: 'custom', period_from: '2026-12-05', period_to: '2026-12-06' });
   });
 });
+
+describe('PeriodPicker: closing with a period chosen and not applied (BASE-F05)', () => {
+  it('as opened closes; a change asks «Discard changes?»; back as opened closes again', async () => {
+    const m = await setup();
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => m.inDoc('period-picker'),
+      change: () => ionValue(m.find('period-select').element, 'last_30_days'),
+      restore: () => ionValue(m.find('period-select').element, 'this_month'),
+    });
+  });
+});
