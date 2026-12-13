@@ -22,6 +22,8 @@ NO_DEVICE = _("There is no device set up to print with that id.")
 
 #: The header the SPA names its device with (``@erplora/ui``'s ``DEVICE_ID_HEADER``), on every request and stream.
 DEVICE_HEADER = "X-Device-Id"
+#: The header the SPA adds inside the ERPlora app (``@erplora/ui``'s ``NATIVE_APP_HEADER``).
+NATIVE_APP_HEADER = "X-Native-App"
 
 
 def this_device_key(ctx: OperationContext) -> str | None:
@@ -31,6 +33,12 @@ def this_device_key(ctx: OperationContext) -> str | None:
     headers = getattr(request, "headers", None)
     device_id = (headers.get(DEVICE_HEADER) or "").strip() if headers is not None else ""
     return PrintDevice.key_of(device_id) if device_id else None
+
+
+def in_the_app(ctx: OperationContext) -> bool:
+    """Whether the caller uses the ERPlora app, which reaches the printers, and not a browser, which reaches none."""
+    headers = getattr(ctx.request, "headers", None)
+    return headers is not None and headers.get(NATIVE_APP_HEADER) == "1"
 
 
 def hub_device_of(ctx: OperationContext) -> uuid.UUID | None:

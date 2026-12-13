@@ -10,6 +10,7 @@ import { A } from './stack';
 import { thisDeviceNamed } from './assistant-card-helpers';
 import { askForACard, cancelAtComputerSize, captureConfirmation, captureStill, card, leave, openPanelAtTheDesk, openPanelInSpanish, ownerIn, signedInWith } from './assistant-panel';
 import { panelSpec } from './provider-helpers';
+import { zoneWithTable } from './table-zone';
 
 panelSpec();
 
@@ -125,8 +126,7 @@ test('RESERVATION-F06 — booking a table, the card names the customer; moving a
   const name = `Ana García ${stamp.slice(-4)}`;
   const phone = `+346${stamp}`;
   const customer = await made<{ id: string }>('/customer/customers', { name, phone });
-  const zone = await made<{ id: string }>('/table/zones', { name: `E2E Card ${stamp}` });
-  const table = await made<{ id: string; number: string }>('/table/tables', { zone_id: zone.id, number: '7', capacity: 4 });
+  const table = await zoneWithTable(context, `E2E Card ${stamp}`, '7');
   // The book takes reservations in a slot; one of the stack's own already covering that evening serves as well.
   const slot = await api<{ id: string }>(context, A, 'POST', '/reservation/time_slots', {
     day_of_week: weekday, start_time: '21:00', end_time: '23:30', max_reservations: 10,
@@ -138,7 +138,7 @@ test('RESERVATION-F06 — booking a table, the card names the customer; moving a
   // The words the book names it by, as its read by id answers them in the person's language («Ana García 1234 · 6 nov
   // 2026 · 21:30»): what the card must say of it.
   const label = await labelRead(context, `/reservation/reservations/detail?id=${booked.id}`, name);
-  const ids = [customer.id, table.id, booked.id];
+  const ids = [customer.id, table.tableId, booked.id];
   // A new booking's card says the same three, its day and time by their names: «Ana García 1234 · Fecha: 6 nov 2026 ·
   // Hora: 21:30».
   const [who, day, hour] = label.split(' · ');
@@ -147,7 +147,7 @@ test('RESERVATION-F06 — booking a table, the card names the customer; moving a
   await openPanelAtTheDesk(page);
   // Booking: for whom (the customer's card by its name), the day and the time; the table goes among its data, with its
   // zone (hub#550).
-  const booking = { customer_id: customer.id, date, time: '21:30:00', party_size: 2, table_id: table.id, source: 'in_person' };
+  const booking = { customer_id: customer.id, date, time: '21:30:00', party_size: 2, table_id: table.tableId, source: 'in_person' };
   await askForACard(page, `E2E-ASK reservation__reservation__create ${JSON.stringify(booking)}`);
   await expect(card(page)).toContainText(created);
   for (const raw of [date, 'in_person', ...ids]) await expect(card(page)).not.toContainText(raw);
@@ -170,7 +170,7 @@ test('RESERVATION-F06 — booking a table, the card names the customer; moving a
 
   // Moving it to table 7: which reservation, as the book's dialog says it, and the new table with its zone, as Tables
   // names it («7 (E2E Card …)»: the number repeats across zones, hub#550).
-  await askForACard(page, `E2E-ASK reservation__reservation__update ${JSON.stringify({ id: booked.id, table_id: table.id })}`);
+  await askForACard(page, `E2E-ASK reservation__reservation__update ${JSON.stringify({ id: booked.id, table_id: table.tableId })}`);
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await expect(card(page)).toContainText(`Cambiar en Reservas: ${label} · Mesa: 7 (E2E Card ${stamp})`);
@@ -188,8 +188,7 @@ test('RESERVATION-F06 — booking a table, the card names the customer; moving a
   };
   await gone('/reservation/reservations/delete', booked.id);
   if (slot.status === 201) await gone('/reservation/time_slots/delete', slot.data.id);
-  await gone('/table/tables/delete', table.id);
-  await gone('/table/zones/delete', zone.id);
+  await table.gone();
   await gone('/customer/customers/delete', customer.id);
   await leave(context, turnedOn);
 });

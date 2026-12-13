@@ -1,0 +1,180 @@
+<script setup lang="ts">
+// The order on screen (SALES_ORDER-F04 to F06): its lines, the delivery day (not before today) and the note, what it
+// adds up to, and «Save order» or «Deliver and invoice». If saving fails, the order stays as it is with «Retry».
+import { DateField, EmptyState, InlineFeedback } from '@erplora/ui/components';
+import { IonButton, IonSpinner, IonTextarea } from '@ionic/vue';
+import { computed } from 'vue';
+
+import type { OrderDraft } from '../composables/useOrderDraft';
+import OrderBreakdown from './OrderBreakdown.vue';
+import OrderLines from './OrderLines.vue';
+
+const props = withDefaults(
+  defineProps<{
+    draft: OrderDraft;
+    customerName: string;
+    /** Today in the business (YYYY-MM-DD): the first day it can be delivered. */
+    today: string;
+    /** Its own title, beside the products; in a window, the window's. */
+    heading?: boolean;
+    saving?: boolean;
+    failure?: string | null;
+  }>(),
+  { heading: false, saving: false, failure: null },
+);
+defineEmits<{ save: []; deliver: [] }>();
+
+const empty = computed(() => props.draft.items.value.length === 0);
+</script>
+
+<template>
+  <section class="order-panel">
+    <header
+      v-if="heading"
+      class="order-panel__head"
+    >
+      <h2
+        data-testid="sales-order-panel-title"
+        class="order-panel__title"
+      >
+        {{ draft.editing.value ? $t('sales_order.new.editTitle', { number: draft.editing.value.number }) : $t('sales_order.panel.title') }}
+      </h2>
+      <span
+        data-testid="sales-order-panel-customer"
+        class="order-panel__customer"
+      >{{ customerName }}</span>
+    </header>
+    <div class="order-panel__body">
+      <InlineFeedback
+        v-if="failure"
+        data-testid="sales-order-save-failed"
+        tone="danger"
+        role="alert"
+        :heading="$t('sales_order.panel.saveFailed')"
+      >
+        {{ failure }}
+        <template #actions>
+          <ion-button
+            data-testid="sales-order-save-retry"
+            fill="outline"
+            size="small"
+            :disabled="saving"
+            @click="$emit('save')"
+          >
+            {{ $t('sales_order.retry') }}
+          </ion-button>
+        </template>
+      </InlineFeedback>
+      <EmptyState
+        v-if="empty"
+        icon="document-text-outline"
+        :heading="$t('sales_order.panel.empty')"
+      />
+      <template v-else>
+        <OrderLines :draft="draft" />
+        <DateField
+          :model-value="draft.delivery.value"
+          testid="sales-order-delivery"
+          name="delivery_date"
+          :label="$t('sales_order.panel.delivery')"
+          :min="today"
+          required
+          @update:model-value="draft.setDelivery($event)"
+        />
+        <ion-textarea
+          :model-value="draft.note.value"
+          data-testid="sales-order-note"
+          :label="$t('sales_order.panel.note')"
+          label-placement="floating"
+          fill="outline"
+          mode="md"
+          :auto-grow="true"
+          :rows="2"
+          :maxlength="2000"
+          @update:model-value="draft.setNote(String($event ?? ''))"
+        />
+      </template>
+    </div>
+    <footer class="order-panel__foot">
+      <OrderBreakdown
+        v-if="!empty"
+        :figures="draft.figures.value"
+      />
+      <div class="order-panel__actions">
+        <ion-button
+          data-testid="sales-order-save"
+          fill="outline"
+          :disabled="empty || saving"
+          @click="$emit('save')"
+        >
+          <ion-spinner
+            v-if="saving"
+            slot="start"
+            name="crescent"
+          />
+          {{ $t('sales_order.panel.save') }}
+        </ion-button>
+        <ion-button
+          data-testid="sales-order-deliver"
+          :disabled="empty || saving"
+          @click="$emit('deliver')"
+        >
+          {{ $t('sales_order.panel.deliver') }}
+        </ion-button>
+      </div>
+    </footer>
+  </section>
+</template>
+
+<style scoped>
+.order-panel {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.order-panel__head {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px 8px;
+}
+
+.order-panel__title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.order-panel__customer {
+  font-size: 0.8125rem;
+  color: var(--ep-text-muted, #5f6b7a);
+}
+
+.order-panel__body {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 16px 12px;
+}
+
+.order-panel__foot {
+  display: grid;
+  gap: 12px;
+  padding: 12px 16px;
+  border-block-start: 1px solid var(--ep-border, #d9dde3);
+}
+
+.order-panel__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.order-panel__actions ion-button {
+  margin: 0;
+  min-height: var(--ep-touch-min, 48px);
+}
+</style>

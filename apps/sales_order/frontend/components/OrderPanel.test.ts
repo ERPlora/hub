@@ -1,0 +1,59 @@
+import { DateField, EmptyState } from '@erplora/ui/components';
+import { describe, expect, it } from 'vitest';
+
+import { useOrderDraft } from '../composables/useOrderDraft';
+import { flush, mountSalesOrder, productRow } from '../__tests__/mount-sales-order';
+import OrderPanel from './OrderPanel.vue';
+
+async function setup(props: Record<string, unknown> = {}, filled = true) {
+  const draft = useOrderDraft('2026-12-10');
+  if (filled) draft.setBoxes(productRow(), 10);
+  const m = await mountSalesOrder(OrderPanel, { props: { draft, customerName: 'Bar La Plaza', today: '2026-12-10', heading: true, ...props }, locale: 'es' });
+  // Without lines nothing follows the business's money: no stream opens.
+  await m.live().catch(() => undefined);
+  await flush();
+  const off = (testid: string) => (m.find(testid).element as HTMLElement & { disabled?: boolean }).disabled;
+  return { ...m, draft, off };
+}
+
+describe('OrderPanel (SALES_ORDER-F04, F05, F06)', () => {
+  it('heads the order with its customer, and says it has no lines yet with both buttons off', async () => {
+    const s = await setup({}, false);
+    expect(s.find('sales-order-panel-title').text()).toBe('Pedido');
+    expect(s.find('sales-order-panel-customer').text()).toBe('Bar La Plaza');
+    expect(s.wrapper.findComponent(EmptyState).props('heading')).toBe('Sin líneas todavía');
+    expect([s.off('sales-order-save'), s.off('sales-order-deliver')]).toEqual([true, true]);
+  });
+
+  it('keeps the delivery day and the note, not before today, and asks to save or to deliver and invoice', async () => {
+    const s = await setup();
+    const day = s.wrapper.findComponent(DateField);
+    expect([day.props('modelValue'), day.props('min'), day.props('label')]).toEqual(['2026-12-11', '2026-12-10', 'Entrega']);
+    day.vm.$emit('update:modelValue', '2026-12-14');
+    await flush();
+    expect(s.draft.delivery.value).toBe('2026-12-14');
+    await s.find('sales-order-save').trigger('click');
+    await s.find('sales-order-deliver').trigger('click');
+    expect([s.wrapper.emitted('save'), s.wrapper.emitted('deliver')]).toEqual([[[]], [[]]]);
+  });
+
+  it('says a pending order is being changed', async () => {
+    const s = await setup();
+    s.draft.editing.value = { id: 'o142', number: 'P-2026-0142' };
+    await flush();
+    expect(s.find('sales-order-panel-title').text()).toBe('Cambiar P-2026-0142');
+  });
+
+  it('keeps the order on screen when it could not be saved, with «Reintentar»', async () => {
+    const s = await setup({ failure: 'Sin conexión' });
+    expect(s.find('sales-order-save-failed').text()).toContain('No se pudo guardar el pedido');
+    await s.find('sales-order-save-retry').trigger('click');
+    expect(s.wrapper.emitted('save')).toHaveLength(1);
+    expect(s.find('sales-order-line-p1').exists()).toBe(true);
+  });
+
+  it('waits while it saves', async () => {
+    const s = await setup({ saving: true });
+    expect([s.off('sales-order-save'), s.off('sales-order-deliver')]).toEqual([true, true]);
+  });
+});

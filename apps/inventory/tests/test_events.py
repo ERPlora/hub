@@ -57,12 +57,13 @@ def test_all_lists_every_event_once():
     assert events.ALL == list(declared().values())
 
 
-def test_it_reacts_to_a_paid_sale_a_voided_one_and_a_refund():
-    # INVENTORY-F24: the units a refund brings back go back to the stock.
+def test_it_reacts_to_a_paid_sale_a_voided_one_a_refund_and_a_delivered_sales_order():
+    # INVENTORY-F24: the units a refund brings back go back to the stock; INVENTORY-F39: a delivered order lowers it.
     assert events.REACTIONS == {
         "sale.sale.completed": "inventory.stock.apply_sale",
         "sale.sale.voided": "inventory.stock.restore_sale",
         "sale.sale.refunded": "inventory.stock.restore_refund",
+        "sales_order.order.delivered": "inventory.stock.apply_delivery",
     }
 
 

@@ -14,7 +14,8 @@ import { psql } from './psql';
 import { A } from './stack';
 import { cleanUp as cleanCustomers, createCard, e2eName, spanishMobile } from './customer-helpers';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { addToTill, checkAtEachSize, cleanSales, stamp, tillIn, tillReady, zoneWithTable } from './sale-helpers';
+import { addToTill, checkAtEachSize, cleanSales, stamp, tillIn, tillReady } from './sale-helpers';
+import { zoneWithTable } from './table-zone';
 import { WINDOW_SIZES } from './screen';
 
 const RUN = stamp();

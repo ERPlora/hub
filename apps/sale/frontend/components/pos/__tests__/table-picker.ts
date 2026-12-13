@@ -1,10 +1,10 @@
 // Fixtures of «Choose table»'s tests: a waiter who sees the tables and their zones, the tables and zones Tables
 // answers, the check's table check, and the sheet mounted open over a check.
 import type { SessionMe } from '@erplora/ui/shell';
-import { h, ref } from 'vue';
 
-import { MANAGER, mountSale, settle } from '../../../__tests__/mount-sale';
+import { MANAGER } from '../../../__tests__/mount-sale';
 import TablePicker from '../TablePicker.vue';
+import { mountOpenSheet } from './open-sheet';
 
 export const LIST = 'table.table.list';
 export const FLOOR = 'table.floor.status';
@@ -96,22 +96,15 @@ export const page = <T>(rows: T[]) => ({ rows, total: rows.length, limit: 100, o
 export const FLOOR_SET = { usable_tables: 6, zones: 2 };
 
 export async function setup(props: Record<string, unknown> = {}, options: { locale?: 'en' | 'es'; session?: SessionMe } = {}) {
-  const open = ref(true);
-  const m = await mountSale(
-    {
-      setup: () => () =>
-        h(TablePicker, { open: open.value, 'onUpdate:open': (v: boolean) => (open.value = v), orderId: 'o1', seat: null, parked: null, ...props }),
-    },
-    { locale: options.locale, session: options.session ?? WAITER },
-  );
-  await settle();
-  await m.live();
-  const posts = () => m.sent().filter((c) => c.method === 'POST').map((c) => [c.path, c.body]);
+  const m = await mountOpenSheet(TablePicker, () => ({ orderId: 'o1', seat: null, parked: null, ...props }), {
+    locale: options.locale,
+    session: options.session ?? WAITER,
+  });
   /** The floor is set up, its zones are `zones` (one, the tables' own, unless told) and the tables are these. */
   async function tables(rows: unknown[], zones: unknown[] = [zone()]) {
     await m.result(FLOOR, FLOOR_SET);
     await m.result(ZONES, page(zones));
     await m.result(LIST, page(rows));
   }
-  return { ...m, open, posts, tables, picker: () => m.wrapper.findComponent(TablePicker) };
+  return { ...m, tables, picker: () => m.wrapper.findComponent(TablePicker) };
 }

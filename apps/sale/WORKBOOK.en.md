@@ -879,7 +879,7 @@ it tells them so.
 Involved: TABLE-F20, TABLE-F21, BASE-F84, BASE-F100
 
 ### SALE-F19 Open a table's check and leave it on the table
-<!-- from WORKBOOK.md sha256:13bec21d481c -->
+<!-- from WORKBOOK.md sha256:b4e3c1dfdd4f -->
 Status: done (without asking for the number of guests in the POS: see "What stays out")
 Vertical: restaurant
 Actor: employee, manager
@@ -895,24 +895,45 @@ Steps:
    draw each table as the floor plan does, with its shape, its chairs and the floor plan's colours
    (Available green, Occupied blue, Reserved yellow, Blocked grey), with the number, the zone, the seats
    ("4 pax"), the state and, if it has one, today's reservation ("Marta · 21:00"). With no tables:
-   "There are no tables yet. Set them up in Tables → Floor plan.".
+   "There are no tables yet. Set them up in Tables → Floor plan.". With Online orders active and the
+   permission to see its orders, the table where an order a customer sent from its QR waits carries the
+   QR mark at the corner of its drawing ("Order to accept"), and the drawing blinks until someone taps it
+   on that device; the table button of the check's bar carries the same signal while any blinks, and its
+   name says so ("Assign table · Order to accept"). With the device's reduced motion nothing blinks: the
+   mark stays, fixed.
 2. Tap an Available or Reserved table: the check on screen sits there and takes its name as its title
    ("Table 4"); with no check yet, Tables opens one with that title and the POS puts it on screen. A
    check whose table was taken off sits again the same way. The Occupied and Blocked ones cannot be
-   tapped (their title says why).
-3. The check's header shows its table ("Table 4") and the button is painted in colour. The check that the order a
+   tapped (their title says why), except the one with an order from its QR that waits.
+3. Tap a table with an order from its QR that waits: it stops blinking and, without leaving Sell, a
+   window opens with the table and its zone ("Table 4 · Terrace") and each order that waits, as an order
+   ticket: its total, when it arrived ("Arrived at 9:05 PM") and its dishes with their options and their
+   note. With the permission to accept or reject the tables' orders, **Accept** opens the table's check
+   and sends the dishes to the kitchen, and **Reject** asks first, as it cannot be undone; once done,
+   "Table 4's order accepted." (or rejected) and the window closes. If another device decides it first,
+   the window closes on its own. Nothing is seated by tapping it.
+4. The check's header shows its table ("Table 4") and the button is painted in colour. The check that the order a
    customer sent from their phone opened also carries "Online order".
-4. "Remove from table", in the same window, releases the table without charging: the table is left free
+5. "Remove from table", in the same window, releases the table without charging: the table is left free
    and the check stays open in **Open checks**.
 In: the tables, their state, the zones and the check's table, from Tables (`table.table.list`,
-`table.zone.list`, `table.floor.status`, `table.session.by_order`), followed live.
+`table.zone.list`, `table.floor.status`, `table.session.by_order`), and the tables' orders that wait,
+from Online orders (`online_order.order.list`, by its name: Sales does not require Online orders),
+followed live.
 Out: nothing of its own; Tables seats (`table.session.open` with the check, `.restore`) or releases
-(`table.session.park`) with the session of whoever serves, and retitles the check (`sale.order.set_label`).
+(`table.session.park`) with the session of whoever serves, and retitles the check (`sale.order.set_label`);
+Online orders accepts or rejects the order (`online_order.order.accept`, `.reject`), also with the
+session of whoever serves.
 If it fails: Tables' refusal inside the window, in its words ("Another device has just taken that
-table…", "That check is already at table N."…). If the tables or the zones cannot be read, "The tables
+table…", "That check is already at table N."…), and Online orders' in the order's window ("This order
+has already been decided.", the table out of service, a dish no longer sold); a failure with no words
+says "The order could not be decided.". If the tables or the zones cannot be read, "The tables
 could not be loaded." with "Retry". Without Tables active, or without the permission to see its tables
-and seat, there is no button and Tables is not asked anything.
-Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F08
+and seat, there is no button and Tables is not asked anything. Without Online orders active, or without
+the permission to see its orders, there is no signal and it is not asked anything, and an Occupied table
+cannot be tapped; without the permission to accept or reject, the window shows the order without its
+buttons.
+Involved: TABLE-F10, TABLE-F12, TABLE-F13, TABLE-F24, TABLE-F33, ONLINE_ORDER-F05, ONLINE_ORDER-F08
 
 ### SALE-F20 Send the order to the kitchen and void a sent line
 <!-- from WORKBOOK.md sha256:13df91c98a1a -->

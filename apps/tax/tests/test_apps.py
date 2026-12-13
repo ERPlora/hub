@@ -45,7 +45,7 @@ def test_tax_is_in_the_store_and_in_every_vertical():
     config = tax()
     assert 0 < len(str(config.summary)) <= 120
     assert str(config.description)
-    assert config.verticals == ["hair_salon", "invoicing", "restaurant"]
+    assert config.verticals == ["distribution", "hair_salon", "invoicing", "restaurant"]
     assert config.listed is True
 
 

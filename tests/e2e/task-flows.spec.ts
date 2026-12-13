@@ -8,6 +8,7 @@ import { expect, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { shown } from './page-on-view';
+import { settled } from './still';
 import { OWNER } from './saas-sign-in';
 import { A } from './stack';
 import { clearPick, pickDay } from './date-time-fields';
@@ -253,6 +254,8 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         const nameInput = projectSheet.locator('[data-testid=task-project-sheet-name] input');
         await expect(nameInput).toHaveValue(projectName);
         expect(await nameInput.evaluate((input) => input.scrollWidth - input.clientWidth), 'the whole name is visible').toBeLessThanOrEqual(0);
+        // Measured once the sheet has entered: mid-animation its buttons are not laid out where they end.
+        await settled(page);
         const tops = await Promise.all(
           ['save', 'toggle', 'delete'].map((id) => projectSheet.locator(`[data-testid=task-project-sheet-${id}]`).evaluate((button) => Math.round(button.getBoundingClientRect().top))),
         );

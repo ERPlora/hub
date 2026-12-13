@@ -13,6 +13,7 @@ Real databases: the session's two hubs (``hub_a``, ``hub_b``; ``base/tenancy/tes
 """
 
 import datetime as dt
+import logging
 import threading
 import time
 from collections import Counter
@@ -31,7 +32,7 @@ from live.operations import get as get_operation
 
 from apps.verifactu.models.records import Record
 from apps.verifactu.tests.test_fiscal_backlog import record as fiscal_record
-from base import apps_on, catalog, hub_visits, relay, scheduler, worker
+from base import activation, apps_on, catalog, hub_visits, relay, scheduler, worker
 from base.catalog.register_apps import RegisterResult
 from base.models.activation import AppActivation
 from base.models.relay import EventDelivery
@@ -386,6 +387,38 @@ def test_a_task_of_an_app_the_hub_has_off_is_not_run(hub_a, worker_visits, monke
     worker_visits.serve(now + dt.timedelta(days=2))
 
     assert ran == []
+
+
+def test_erploras_own_hub_runs_no_task_of_an_app_its_database_lacks_and_logs_no_error(
+    hub_a, worker_visits, monkeypatch, settings, caplog
+):
+    """Its database was made before Expenses came to the store and no deploy adds an app a hub never turned on: every
+    visit failed with «Expenses is turned off in this business», once a minute. Once its tables are made, they run."""
+    ran, real = [], scheduler._execute
+    monkeypatch.setattr(scheduler, "_execute", lambda name, scope=None: (ran.append(name), real(name, scope)))
+    settings.PLATFORM_HUB_SLUG = hub_a.slug
+    with use_hub(fresh(hub_a)):
+        AppActivation.objects.all().delete()  # born without rows: every app of the store on
+    lacking = {label: leaf for label, leaf in hub_a.schema_apps.items() if label != "expense"}
+    Hub.objects.filter(pk=hub_a.pk).update(is_platform=True, schema_apps=lacking)
+    activation.forget(hub_a.slug)
+    now = timezone.now()
+
+    with caplog.at_level(logging.ERROR):
+        worker_visits.serve(now)
+        worker_visits.serve(now + dt.timedelta(days=2))
+
+    assert [record.getMessage() for record in caplog.records if record.levelno >= logging.ERROR] == []
+    assert [name for name in ran if name.startswith("expense.")] == []
+    with use_hub(fresh(hub_a)):
+        waiting = TaskSchedule.objects.filter(app_label="expense", last_run__isnull=True).count()
+    assert waiting == len([task for task in scheduler.tasks() if task.app_label == "expense"]) > 0
+
+    Hub.objects.filter(pk=hub_a.pk).update(schema_apps=hub_a.schema_apps)
+    activation.forget(hub_a.slug)
+    worker_visits.serve(now + dt.timedelta(days=4))
+
+    assert "expense.reading.resume_due" in ran
 
 
 def test_a_hub_that_fails_is_logged_and_the_others_are_served(hub_a, hub_b, worker_visits, monkeypatch, caplog):
