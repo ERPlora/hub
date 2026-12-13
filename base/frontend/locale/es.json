@@ -1751,6 +1751,9 @@
       "logoAlt": "Logo de {business}",
       "businessFallback": "este negocio"
     },
+    "filter": {
+      "notWhole": "Escribe un número entero."
+    },
     "money": {
       "unreadable": "No se ha podido leer la moneda del negocio",
       "retry": "Reintentar",

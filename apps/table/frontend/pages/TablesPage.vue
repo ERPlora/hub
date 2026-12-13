@@ -27,6 +27,7 @@ import type { TableStatus } from '../operations/fields';
 import type { TableOut } from '../operations/floor';
 import type { TableListIn } from '../operations/tables';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
 
 const tabs = useAppTabs('table');
 
@@ -40,7 +41,8 @@ const canDelete = computed(() => session.can('table.delete_table'));
 
 const table = useServerTable({ sort: 'number' });
 const filters = ref<DataTableFilters>({});
-const whole = (text: string | undefined): number | undefined => (text && /^\d+$/.test(text.trim()) ? Number(text.trim()) : undefined);
+/** Under an end of a whole-number filter that holds none, what it cannot be read as (it is not asked for). */
+const filterErrors = computed(() => wholeFilterErrors(filters.value, ['capacity_from', 'capacity_to'], t));
 const query = computed<Partial<TableListIn>>(() => {
   const f = filters.value;
   const out: Partial<TableListIn> = {
@@ -49,8 +51,8 @@ const query = computed<Partial<TableListIn>>(() => {
     ...(f.zone_id ? { zone_id: f.zone_id } : {}),
     ...(f.status ? { status: f.status as TableStatus } : {}),
   };
-  const min = whole(f.capacity_from);
-  const max = whole(f.capacity_to);
+  const min = wholeFilter(f.capacity_from);
+  const max = wholeFilter(f.capacity_to);
   if (min !== undefined) out.capacity_min = min;
   if (max !== undefined) out.capacity_max = max;
   return out;
@@ -157,6 +159,7 @@ function onAction({ actionId, row }: { actionId: string; row: TableOut }): void 
       :list-query="{ operation: 'table.table.list', params: listParams }"
       searchable
       :filters="filters"
+      :filter-errors="filterErrors"
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
