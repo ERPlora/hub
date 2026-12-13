@@ -64,6 +64,8 @@ describe('draftOf', () => {
     expect(draftOf(found({ category: 'a4' }))).toBeNull();
     expect(draftOf(found({ id: 'serial:/dev/tty0' }))).toBeNull();
     expect(draftOf(found({ id: 'network:192.168.1.50' }))).toBeNull();
+    expect(draftOf(found({ id: 'bluetooth:' }))).toBeNull();
+    expect(draftOf(found({ id: 'usb:' }))).toBeNull();
   });
 
   it('its target is the one the server keeps for the printer', () => {
