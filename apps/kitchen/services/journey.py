@@ -358,8 +358,8 @@ def set_rush(ctx: OperationContext, data: TicketRushIn) -> dict:
                 "la comanda 7 se ha roto, reimprímela",
             ),
         },
-        "description": "Print a kitchen ticket again, as a copy, on its stations' printers. When the answer says it "
-        "waits for a device, say the copy waits in that printer's queue, never that it is printed.",
+        "description": "Print a kitchen ticket again, as a copy, on its stations' printers. When the answer says no "
+        "device is printing it now, say the copy stays in that printer's queue, never that it is printed.",
         "risk": "normal",
         "check": "kitchen.ticket.get",
     },
