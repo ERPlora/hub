@@ -87,6 +87,21 @@ def test_a_permission_withdrawn_is_refused_when_it_is_renewed(served):
         microsoft.token(grant.cache, force=True)
 
 
+def test_graph_gives_the_answer_a_spec_asks_for_as_many_times_as_asked(served):
+    told(served, "/_fake/sign-in", {"user": USER, "personal": True})
+    flow, page = signed_in(served)
+    answer = {key: values[0] for key, values in parse_qs(urlsplit(page.headers["location"]).query).items()}
+    grant = microsoft.redeem(flow, answer)
+
+    assert told(served, "/_fake/answer-graph", {"path": "mailFolders/inbox", "status": 401, "times": 2}).status_code == 204
+
+    with graph.Mailbox(USER, grant.signed_in_as, grant.cache, lambda renewed: None) as mailbox:
+        with pytest.raises(mailserver.PasswordRejected) as refused:
+            mailbox.probe()
+        mailbox.probe()
+    assert refused.value.message == "Unauthorized"
+
+
 def test_its_page_of_sign_in_says_so_when_no_spec_chose_who_signs_in(served):
     _flow, page = signed_in(served)
 
