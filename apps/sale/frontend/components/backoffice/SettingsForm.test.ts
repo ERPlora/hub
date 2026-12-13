@@ -145,6 +145,15 @@ describe('SettingsForm: saving', () => {
     expect([s.control('receipt_footer').value, s.control('allow_cash').checked]).toEqual(['Thanks!', false]);
   });
 
+  it('a largest discount typed with a comma («5,5») is sent as typed, for the server to refuse under it, never as 55', async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Some fields are not valid.', fields: { max_discount_percent: 'Enter a whole number.' } } });
+    await s.type('max_discount_percent', '5,5');
+    await click(s.save());
+    expect(s.sent().at(-1)?.body).toEqual({ max_discount_percent: '5,5' });
+  });
+
   it('a blank largest discount cannot be saved', async () => {
     const s = await setup();
     await s.show(SETTINGS);

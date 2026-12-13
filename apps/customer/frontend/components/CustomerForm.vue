@@ -4,16 +4,17 @@
 // native <details>, closed, as in the product) when adding; in «Edit» everything at once, then the
 // business's custom fields, each with its own control, and «Active». The parent owns the model
 // (`v-model`, `v-model:field-values`) and the submit; the server validates and its 422 comes back in
-// `errors`, painted under its field («More details» opens when the field is in there). A number the
-// browser cannot read («tres») reaches the page as "", so saving would empty the field: `readable()`
-// tells it under its field, worded as the server's refusal, and the parent does not save. The birthday and the
+// `errors`, painted under its field («More details» opens when the field is in there). A custom number is
+// typed in a text box with the decimal keyboard (a number box drops the comma), and one that holds no number
+// («tres») is told by `readable()` under its field, worded as the server's refusal, and the parent does not save;
+// the page sends it as the server reads it (`serverDecimal`, «1,5» → «1.5»). The birthday and the
 // anniversary are typed as a day and a month, the year only if known (AnnualDateField); the custom date fields are
 // picked in the app's calendar.
 // The country is the shared Combo (the product's `ok-combo`): typing its name, or its code, filters
 // the ~250 countries; the card keeps the ISO code, and clearing the field leaves it without one.
-import { Combo, type ComboOption, DateField } from '@erplora/ui/components';
+import { Combo, type ComboOption, DateField, DecimalInput, serverDecimal } from '@erplora/ui/components';
 import { IonCheckbox, IonInput, IonSelect, IonSelectOption, IonTextarea } from '@ionic/vue';
-import { computed, ref, useTemplateRef, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import AnnualDateField from './AnnualDateField.vue';
 import { countryName, countryOptions } from '../lib/countries';
@@ -78,7 +79,7 @@ const MAX_LENGTH: Partial<Record<CustomerField, number>> = {
 };
 
 /** The native kinds of input the form uses (a subset of Ionic's `TextFieldTypes`). */
-type InputType = 'text' | 'email' | 'tel' | 'url' | 'number';
+type InputType = 'text' | 'email' | 'tel' | 'url';
 
 const INPUT_TYPES: Partial<Record<CustomerField, InputType>> = {
   email: 'email',
@@ -162,16 +163,16 @@ function setFieldValue(fieldId: string, value: unknown): void {
 const fieldLabel = (field: CustomFieldValueOut): string =>
   field.is_required ? t('customer.form.required', { name: field.name }) : field.name;
 const fieldError = (field: CustomFieldValueOut): string | undefined => shown.value[`field_values.${field.field_id}`];
-const fieldInputType = (field: CustomFieldValueOut): InputType => (field.field_type === 'number' ? 'number' : 'text');
 
-const root = useTemplateRef<HTMLElement>('root');
+/** Whether a custom number holds no figure (empty is none: the field is cleared). */
+const noNumber = (typed: string): boolean => !Number.isFinite(Number(serverDecimal(typed) ?? 0));
 
-/** Whether the browser read every number typed; if not, each one is told under its field. */
+/** Whether every custom number holds a number; if not, each one is told under its field. */
 function readable(): boolean {
   const numbers = (props.mode === 'edit' ? props.customFields : []).filter((field) => field.field_type === 'number');
   unread.value = Object.fromEntries(
     numbers
-      .filter((field) => root.value?.querySelector<HTMLInputElement>(`[data-testid="customer-form-field-${field.field_id}"] input`)?.validity.badInput)
+      .filter((field) => noNumber(fieldValues.value[field.field_id] ?? ''))
       .map((field) => [`field_values.${field.field_id}`, t('customer.form.invalidNumber')]),
   );
   return Object.keys(unread.value).length === 0;
@@ -182,7 +183,6 @@ defineExpose({ readable });
 
 <template>
   <div
-    ref="root"
     class="customer-form"
     :class="`customer-form--${mode}`"
   >
@@ -364,11 +364,19 @@ defineExpose({ readable });
               {{ fieldError(field) }}
             </p>
           </div>
+          <DecimalInput
+            v-else-if="field.field_type === 'number'"
+            :testid="`customer-form-field-${field.field_id}`"
+            :model-value="fieldValues[field.field_id] ?? ''"
+            :label="fieldLabel(field)"
+            :error-text="fieldError(field)"
+            @update:model-value="setFieldValue(field.field_id, $event)"
+          />
           <ion-input
             v-else
             :data-testid="`customer-form-field-${field.field_id}`"
             :model-value="fieldValues[field.field_id] ?? ''"
-            :type="fieldInputType(field)"
+            type="text"
             :label="fieldLabel(field)"
             label-placement="floating"
             fill="outline"

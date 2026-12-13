@@ -38,11 +38,7 @@ SIGNED_OUT = _(
 )
 NOT_RETRYABLE = _("Only an email that did not leave is sent again.")
 #: What the business's mail says of an email the account's server did not take.
-_NOT_SENT = {
-    REFUSED_CODE: business_mail.REFUSED,
-    PASSWORD_REJECTED_CODE: business_mail.PASSWORD_REJECTED,
-    NO_ANSWER_CODE: business_mail.UNAVAILABLE,
-}
+_NOT_SENT = {REFUSED_CODE: business_mail.REFUSED, NO_ANSWER_CODE: business_mail.UNAVAILABLE}
 
 
 def _refuse_stopped(account: Account) -> None:
@@ -299,10 +295,16 @@ def _senders(ctx: OperationContext) -> list:
     return get("email_inbox.account.senders")(ctx, EmailAccountSendersIn()).rows
 
 
+def _stopped(transport: str) -> str:
+    """What the business's mail says of an account that no longer lets in: a Microsoft one is signed in to again, any
+    other one gets its password corrected."""
+    return business_mail.SIGNED_OUT if transport == Account.Transport.GRAPH else business_mail.PASSWORD_REJECTED
+
+
 def senders_of(ctx: OperationContext) -> list[tuple[str, str]]:
     """The addresses ``ctx`` may send an invoice or a quote from, each with why nothing leaves it now."""
     return [
-        (row.address, business_mail.PASSWORD_REJECTED if row.status == Account.Status.PASSWORD_REJECTED else "")
+        (row.address, _stopped(row.transport) if row.status == Account.Status.PASSWORD_REJECTED else "")
         for row in _senders(ctx)
     ]
 
@@ -326,19 +328,22 @@ def send_letter(ctx: OperationContext, address: str, letter: business_mail.Lette
     kept and claimed in one transaction and handed to its server right away, here, as the business's mail waits for
     how it ended; ``business_mail.NotSent`` when it did not leave."""
     wanted = address.lower()
-    account_id = next((row.id for row in _senders(ctx) if row.address.lower() == wanted), None)
-    if account_id is None:
+    account = next((row for row in _senders(ctx) if row.address.lower() == wanted), None)
+    if account is None:
         raise business_mail.NotSent(business_mail.UNAVAILABLE)
     system = system_context(ctx.scope)
     try:
         with atomic():
-            sent = get("email_inbox.message.send")(ctx, _letter_in(account_id, letter))
+            sent = get("email_inbox.message.send")(ctx, _letter_in(account.id, letter))
             claimed = get("email_inbox.message.claim_delivery")(system, DeliveryRefIn(id=sent.id))
     except OperationError as refused:
         stopped = refused.code == PASSWORD_REJECTED_CODE
-        raise business_mail.NotSent(business_mail.PASSWORD_REJECTED if stopped else business_mail.UNAVAILABLE) from None
+        raise business_mail.NotSent(_stopped(account.transport) if stopped else business_mail.UNAVAILABLE) from None
     if claimed.claimed:
         carry(system, sent.id, claimed.step, retry=False)
     status, code = Message.objects.filter(pk=sent.id).values_list("status", "error_code").get()
-    if status != Message.Status.SENT:
-        raise business_mail.NotSent(_NOT_SENT.get(code, business_mail.UNAVAILABLE))
+    if status == Message.Status.SENT:
+        return
+    if code == PASSWORD_REJECTED_CODE:
+        raise business_mail.NotSent(_stopped(account.transport))
+    raise business_mail.NotSent(_NOT_SENT.get(code, business_mail.UNAVAILABLE))

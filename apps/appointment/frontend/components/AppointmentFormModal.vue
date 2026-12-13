@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // «Duration (min)» and the Total are the professional's own for each service, the catalog's where she has none: what
 // the server books. An overlap (409 `appointment.overlap_needs_confirmation`) asks before «Book anyway» sends it again.
-import { type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, TimeField } from '@erplora/ui/components';
+import { type ComboOption, ConfirmDialog, DateField, FormModal, InlineFeedback, serverWhole, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { HubIcon } from '@erplora/ui/shell';
 import { computed, ref, shallowRef, watch } from 'vue';
@@ -101,7 +101,10 @@ const charged = computed(() => props.appointment?.sale_id != null);
 const title = computed(() => (editing.value ? t('appointment.form.titleEdit') : t('appointment.form.titleNew')));
 const serviceIds = computed(() => services.value.map((option) => option.id));
 const total = computed(() => services.value.reduce((sum, option) => sum + (termsOf(option.id)?.price ?? 0), 0));
-const typedMinutes = computed(() => (/^\d+$/.test(minutes.value.trim()) ? Number(minutes.value.trim()) : null));
+/** The length typed: a whole number, or what was typed for the server to refuse; `typedMinutes`, the whole number the
+ *  free times and the foot are worked out with, else none. */
+const typedLength = computed(() => serverWhole(minutes.value));
+const typedMinutes = computed(() => (typeof typedLength.value === 'number' ? typedLength.value : null));
 const past = computed(() => !!day.value && !!time.value && wallInput(day.value, time.value) < props.businessNow);
 const ready = computed(
   () => (editing.value || !!customer.value) && services.value.length > 0 && !!staff.value && !!day.value && !!time.value,
@@ -110,7 +113,7 @@ const asking = computed(() => services.value.length > 0 && !!staff.value && !!da
 const chosen = computed<Chosen>(() => ({
   day: day.value,
   time: time.value,
-  minutes: minutesTouched.value ? typedMinutes.value : null,
+  minutes: minutesTouched.value ? typedLength.value : null,
   staffId: staff.value?.id ?? null,
   serviceIds: serviceIds.value,
   notes: notes.value,

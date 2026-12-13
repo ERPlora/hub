@@ -195,6 +195,23 @@ describe('RefundForm: why it cannot go yet', () => {
   });
 });
 
+describe('RefundForm: units that are no whole number', () => {
+  it('while «Units that go back» says its units are no whole number, the refund does not go: the button says so', async () => {
+    const s = await setup();
+    await s.reason('Broken cup');
+    s.wrapper.findComponent(RefundLines).vm.$emit('update:held', true);
+    await flush();
+    expect(s.blocked()).toBe('Enter a whole number of units.');
+    await s.confirm();
+    expect(s.refunds()).toEqual([]);
+    s.wrapper.findComponent(RefundLines).vm.$emit('update:held', false);
+    await flush();
+    s.answer(200, { already: false, refund_id: 'r1', sale_id: 's1', total: 1500, fully_refunded: true });
+    await s.confirm();
+    expect(s.refunds()).toHaveLength(1);
+  });
+});
+
 describe('RefundForm: refunding', () => {
   it('sends the tenders, the reason and the attempt key; says «Refund recorded.» and is done', async () => {
     const s = await setup();

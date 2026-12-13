@@ -5,11 +5,13 @@ Every test with the database runs as production does: inside business A's own da
 ``in_business_a``). Business B (``hub_b``) has its own database beside it; a test of B asks for ``hub_b`` and enters it.
 """
 
+import dataclasses
 import datetime as dt
 
 import pytest
 from django.contrib.auth import get_user_model
 from django.db import connections
+from django.test import RequestFactory
 from django.utils import timezone, translation
 from live.context import OperationContext, Scope
 from live.meta import all_live_app_configs, permissions_for_role
@@ -112,6 +114,12 @@ def reaches(*printers, name: str = "Counter", retired: bool = False, seen: dt.ti
     )
     device.printers.add(*(p.id for p in printers))
     return device
+
+
+def from_the_app(ctx: OperationContext, device_id: str) -> OperationContext:
+    """``ctx`` asking from inside the ERPlora app on ``device_id``: the SPA names its device and says it is the app."""
+    request = RequestFactory().post("/api/printing/jobs", HTTP_X_DEVICE_ID=device_id, HTTP_X_NATIVE_APP="1")
+    return dataclasses.replace(ctx, request=request)
 
 
 @pytest.fixture(autouse=True)

@@ -13,6 +13,7 @@ type Control = HTMLElement & {
   value?: unknown;
   disabled?: boolean;
   type?: string;
+  inputmode?: string;
   min?: string | number;
   max?: string | number;
   fill?: string;
@@ -48,12 +49,15 @@ describe('SettingsField', () => {
     expect(s.text()).toContain('Products show up when the Inventory app is active. Turn it off to sell only services or free-price lines.');
   });
 
-  it('the largest discount: a whole number from 0 to 100 in an outlined md box', async () => {
+  it('the largest discount: a whole number in an outlined md text box with the number keyboard, never a number box', async () => {
     const s = await setup('max_discount_percent', { value: '15' });
     const c = s.control();
-    expect([c.tagName, c.type, String(c.min), String(c.max), c.fill, c.getAttribute('mode'), c.value]).toEqual(['ION-INPUT', 'number', '0', '100', 'outline', 'md', '15']);
+    expect([c.tagName, c.type, c.inputmode, c.fill, c.getAttribute('mode'), c.value]).toEqual(['ION-INPUT', 'text', 'numeric', 'outline', 'md', '15']);
     await ionValue(c, '20', 'ionInput');
     expect(s.wrapper.emitted('update:value')?.at(-1)).toEqual(['20']);
+    // A comma typed in Spanish stays: the server refuses «5,5» under the box, never takes it as 55.
+    await ionValue(c, '5,5', 'ionInput');
+    expect(s.wrapper.emitted('update:value')?.at(-1)).toEqual(['5,5']);
   });
 
   it('the default document: «Ticket» or «Invoice», translated', async () => {

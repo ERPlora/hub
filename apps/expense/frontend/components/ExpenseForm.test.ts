@@ -50,6 +50,20 @@ describe('ExpenseForm', () => {
     expect(s.wrapper.findAllComponents({ name: 'IonInput' }).some((input) => input.props('label') === '% retención')).toBe(true);
   });
 
+  // A tablet held upright cut «Número de factura (opcional)» in its half of the row: the label stays short and a
+  // receipt says under the field that its number is optional.
+  it('the number keeps a short label, and a receipt says under it that the number is optional, in English and in Spanish', async () => {
+    const numberOf = async (kind: 'invoice' | 'receipt', locale: 'en' | 'es') => {
+      const s = await setup({ kind }, {}, locale);
+      const field = s.wrapper.get('[data-testid="expense-form-number"]').element as HTMLElement & { label?: string; helperText?: string };
+      return [field.label, field.helperText];
+    };
+    expect(await numberOf('receipt', 'en')).toEqual(['Invoice number', 'Optional']);
+    expect(await numberOf('invoice', 'en')).toEqual(['Invoice number', undefined]);
+    expect(await numberOf('receipt', 'es')).toEqual(['Número de factura', 'Opcional']);
+    expect(await numberOf('invoice', 'es')).toEqual(['Número de factura', undefined]);
+  });
+
   it('takes the withholding % in a text field with the decimal keyboard, as typed with a comma', async () => {
     const s = await setup({}, {}, 'es');
     const rate = s.wrapper.get('[data-testid="expense-form-withholding-rate"]');

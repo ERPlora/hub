@@ -125,10 +125,10 @@ se cobra nada.». Se actualiza sola si otra persona cambia los ajustes.
 
 #### Página de la mesa (el cliente, sin sesión)
 Es la **Página de la mesa** de Pedidos online, la que abre el QR de su mesa y desde la que pide, en el idioma del móvil
-(español o inglés). Con el pago desde la mesa encendido y la cuenta de la mesa abierta con algo por cobrar, arriba sale
-**Ver la cuenta · 25,50 €**, que abre **Tu cuenta**: cada línea con su cantidad, lo que lleva y su importe, el descuento
-si lo hay y el total, también lo que apuntó el camarero y lo que pidió otro móvil de la mesa. Abajo, **Pagar con tarjeta ·
-25,50 €**. Un pedido enviado que el local aún no ha aceptado no está en la cuenta. De vuelta del banco, arriba, **Tu
+(español o inglés). Con la cuenta de la mesa abierta con algo por cobrar, arriba sale **Ver la cuenta · 25,50 €**, que
+abre **Tu cuenta**: cada línea con su cantidad, lo que lleva y su importe, el descuento si lo hay y el total, también lo
+que apuntó el camarero y lo que pidió otro móvil de la mesa. Con el pago desde la mesa encendido, abajo, **Pagar con
+tarjeta · 25,50 €**. Un pedido enviado que el local aún no ha aceptado no está en la cuenta. De vuelta del banco, arriba, **Tu
 pago** con el importe y su estado:
 
 - **Estamos confirmando tu pago**, mientras llega la confirmación; se pone al día sola. Pasados dos minutos, «Aún no
@@ -309,8 +309,11 @@ Pasos:
    encendido, y el empleado se lo da al cliente cuando pasa por caja. En **Pagos online**, su Tique dice «Impreso».
 2. Si no salió, dice «Por imprimir», y el centro de avisos dice «1 tique de un pago online por imprimir» y lleva a
    **Pagos online**.
-3. En su fila, pulsa **Imprimir tique**: sale por la impresora de tiques, y el pago deja de contar en el aviso. Como el
-   cobro no lo había impreso, sale como original; las veces siguientes, como «DUPLICADO».
+3. En su fila, pulsa **Imprimir tique**: sale por la impresora de tiques, se lee, por ejemplo, «Enviado a Caja.», y el
+   pago deja de contar en el aviso. Como el cobro no lo había impreso, sale como original; las veces siguientes, como
+   «DUPLICADO». Si ahora ningún dispositivo imprime esa impresora, el aviso dice que el tique espera en su cola hasta
+   que el que está junto a ella esté encendido y dado de alta en Impresión → Dispositivos («En la cola de Caja, pero
+   ahora ningún dispositivo está imprimiendo: …»), nunca «Enviado a …».
 4. Sin una impresora de tiques, sale por el diálogo de impresión del dispositivo, igual que el documento de la venta en
    **Ventas** y que por la impresora: con VeriFactu, con su «QR tributario», «VERI*FACTU» y su CSV cuando la AEAT ya lo
    aceptó; en un tique, el QR para pedir la factura completa con su código debajo; y el pie del tique de los ajustes de

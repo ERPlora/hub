@@ -4,7 +4,8 @@
 // default, or the managers or the employees, and whoever runs the business always can —; how long to
 // wait, from an hour to thirty days; and what a no and silence do. With «Carry on», the next steps can
 // read the answer: it says how. Asking needs no permission.
-import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { DecimalInput, serverWhole } from '@erplora/ui/components';
+import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { asCallText } from '../lib/document';
@@ -14,8 +15,6 @@ import type { QuestionRole } from '../operations/fields';
 import ValueBox from './ValueBox.vue';
 
 const ROLES: readonly QuestionRole[] = ['', 'manager', 'employee'];
-/** The server's limits (apps/flow/schemas.py `AskStep`). */
-const MAX_HOURS = 720;
 
 const props = defineProps<{
   step: AskStep;
@@ -86,20 +85,14 @@ function change(patch: Partial<AskStep>): void {
       class="flow-card__hint"
       :data-testid="`flow-ask-who-${id}`"
     >{{ $t(step.role ? 'flow.ask.whoRole' : 'flow.ask.whoAdmin', { who: $t(`flow.ask.whoNames.${step.role || 'admin'}`) }) }}</span>
-    <IonInput
-      :data-testid="`flow-ask-hours-${id}`"
-      type="number"
-      :min="1"
-      :max="MAX_HOURS"
-      :value="step.hours"
+    <DecimalInput
+      whole
+      :testid="`flow-ask-hours-${id}`"
+      :model-value="String(step.hours ?? '')"
       :label="$t('flow.ask.hours')"
       :helper-text="$t('flow.ask.hoursRange')"
-      label-placement="floating"
-      fill="outline"
-      mode="md"
       :error-text="error('hours')"
-      :class="{ 'ion-invalid ion-touched': !!error('hours') }"
-      @ion-input="change({ hours: Number($event.detail.value) })"
+      @update:model-value="change({ hours: serverWhole($event) as number })"
     />
     <div class="flow-ask__pair">
       <IonSelect

@@ -20,10 +20,6 @@ const tabs = useAppTabs('staff');
 
 const TIMES = ['default_work_start', 'default_work_end'] as const;
 const NUMBERS = ['default_break_duration'] as const;
-/** The numeric ranges of schemas.py, for the controls (the server is the judge). */
-const RANGES: Record<(typeof NUMBERS)[number], [number, number]> = {
-  default_break_duration: [0, 480],
-};
 
 type Field = (typeof TIMES)[number] | (typeof NUMBERS)[number];
 type Form = Record<Field, string>;
@@ -130,8 +126,6 @@ function toForm(settings: SettingsOut): Form {
               :testid="`staff-settings-${key}`"
               :label="$t(`staff.settings.fields.${key}`)"
               :helper-text="$t(`staff.settings.hints.${key}`)"
-              :min="RANGES[key][0]"
-              :max="RANGES[key][1]"
             />
           </div>
         </section>

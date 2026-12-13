@@ -5,6 +5,8 @@ import type { ProductRefIn } from './fields';
 export interface PrintLabelOut {
   job_id: string;
   printer_name: string | null;
+  /** Queued, but no device that prints its printer is on now: it waits in the queue. */
+  waits_for_device: boolean;
 }
 
 declare module '@erplora/ui/sdk' {
