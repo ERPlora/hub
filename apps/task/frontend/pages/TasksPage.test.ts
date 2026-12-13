@@ -195,7 +195,7 @@ describe('TasksPage · All', () => {
       ['/api/task/tasks/set_status', { id: 't1', status: 'in_progress' }],
       ['/api/task/tasks/complete', { id: 't2' }],
     ]);
-    expect(toastSuccess.mock.calls.map(([message]) => message)).toEqual(['Task started', 'Task completed']);
+    expect(vi.mocked(toastSuccess).mock.calls.map(([message]) => message)).toEqual(['Task started', 'Task completed']);
     s.answer(409, { error: { code: 'task.task_already_closed', message: 'That task is already closed, so it was left as it was.' } });
     s.table().vm.$emit('action', { actionId: 'complete', row: ROWS[0] });
     await flush();

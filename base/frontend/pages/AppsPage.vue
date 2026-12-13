@@ -6,9 +6,8 @@
 // stores refuse an app that sells inside the Hub). Whoever runs the business turns an app on or off with its switch: on
 // asks first when it brings others it needs; off always asks, naming what goes with it, and one another app on needs says
 // which to turn off first; the switch goes back to the real state when nothing changed. A refusal is a toast that stays
-// until it is closed or the next change starts (its reason is often a long sentence), floating, so the list never moves
-// under a repeated tap. The counter says the apps on and the plan's chosen ones (hub#1286); at the limit, a toast that
-// stays, with «Upgrade plan» going with the pass to erplora.com for whoever buys (BASE-F11).
+// until it is closed or the next change starts (its reason is often a long sentence). The counter says the apps on and the
+// plan's chosen ones (hub#1286) and, while they fill the plan, offers the platform's PlanUpgradeLink (BASE-F11).
 // An app turned on before its tables exist in the business's database is «Turning on…», its switch waiting, until the
 // live list says it is on; one that could not be set up is off, says so and offers «Retry» (`base.app.retry`); both can
 // be given up from «⋮». What the server would always refuse is never offered (hub#618, hub#694): the switch cannot move
@@ -38,8 +37,8 @@ import {
 import { appActions, appStateLabel, appSwitchColumn } from '../lib/apps-table';
 import AppStateCell from '../components/AppStateCell.vue';
 import { useBaseI18n } from '../lib/i18n';
+import PlanUpgradeLink from '../components/PlanUpgradeLink.vue';
 import { useMayBuy } from '../lib/plan-link';
-import { useSaasPass } from '../lib/saas-pass';
 import type { AppRow } from '../operations/apps';
 
 const { t, locale } = useBaseI18n();
@@ -63,9 +62,9 @@ const mayBuy = computed(() => buyer.value && storeUrl.value !== '');
 /** Who runs the business turns apps on and off. */
 const mayManage = computed(() => session.can('base.administer_hub'));
 const planUrl = computed(() => (buyer.value ? (data.value?.plan_url ?? '') : ''));
+const planFull = computed(() => data.value?.max_apps != null && data.value.enabled >= data.value.max_apps);
 /** The app being turned on or off: only its button waits, and no other starts meanwhile. */
 const pending = ref<string | null>(null);
-const { openSaasPass } = useSaasPass();
 const REFUSED = 'apps-refused';
 const LIMIT = 'apps-limit';
 
@@ -294,16 +293,7 @@ function sayRefused(reason: string): void {
 }
 
 function sayLimit(max: number): void {
-  const url = planUrl.value;
-  const action = url ? { label: t('base.plan.upgrade'), run: () => upgradePlan(url) } : undefined;
-  toastWarning(t('base.appsPage.limit.body', { max, n: max }), { id: LIMIT, duration: 0, action });
-}
-
-/** The plans with the pass; when the browser blocks the new tab, here, so the button always does something. */
-function upgradePlan(url: string): void {
-  const tap = new MouseEvent('click', { cancelable: true });
-  openSaasPass('plan', url, tap);
-  if (!tap.defaultPrevented) window.location.assign(url);
+  toastWarning(t('base.appsPage.limit.body', { max, n: max }), { id: LIMIT, duration: 0 });
 }
 
 const searchPlaceholder = computed(() => t(`base.appsPage.search.${tab.value}`));
@@ -322,9 +312,15 @@ const emptyHeading = computed(() => t(`base.appsPage.empty.${tab.value}`));
       <p
         v-if="counter"
         class="apps-counter"
-        data-testid="apps-counter"
       >
-        {{ counter }}
+        <span data-testid="apps-counter">{{ counter }}</span>
+        <template v-if="planFull && planUrl">
+          · <PlanUpgradeLink
+            class="apps-limit-upgrade"
+            data-testid="apps-limit-upgrade"
+            :url="planUrl"
+          />
+        </template>
       </p>
       <InlineFeedback
         v-if="failed"
@@ -391,6 +387,11 @@ const emptyHeading = computed(() => t(`base.appsPage.empty.${tab.value}`));
   margin: 0 0 8px;
   color: var(--ion-color-medium-shade, #555);
   font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.apps-limit-upgrade {
+  color: var(--ion-color-primary);
   font-weight: 600;
 }
 </style>

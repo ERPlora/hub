@@ -23,7 +23,7 @@ import {
   switchState,
 } from '../__tests__/apps-page';
 import { confirmSpy } from '../__tests__/apps-page-spies';
-import { ADMIN, EMPLOYEE, flush, passRefused, SIGNED } from '../__tests__/mount-base';
+import { ADMIN, EMPLOYEE, flush, followPass, passRefused, placedUpgrade, SIGNED } from '../__tests__/mount-base';
 import type { AppList } from '../operations/apps';
 
 vi.mock('@erplora/ui/components', async (importOriginal) => (await import('../__tests__/apps-page-spies')).componentsWithConfirmSpy(importOriginal));
@@ -235,64 +235,57 @@ describe('the switch of an app', () => {
 describe('the plan’s limit', () => {
   const LIMIT = refusal(402, { code: 'base.app_limit_reached', message: 'server words', max_apps: 20, enabled: 20 });
   const AT_LIMIT = 'You have reached the 20-app limit of your plan. Upgrade your plan or turn one off.';
+  const LIMIT_TOAST = { id: 'apps-limit', duration: 0 };
+  const upgrade = (m: Mounted) => m.wrapper.find('[data-testid="apps-limit-upgrade"]');
 
-  /** The options of the last limit toast. */
-  const limitToast = () => vi.mocked(toastWarning).mock.calls.at(-1)?.[1] as { id: string; duration: number; action?: { label: string; run: () => void } };
-
-  /** Taps the limit toast's «Upgrade plan» as a person does, a new tab open, and says where the tab went and with what pass. */
-  async function followUpgrade(m: Mounted): Promise<{ next?: string; to: string }> {
-    const tab = { opener: {} as unknown, location: { href: 'about:blank' } };
-    const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
-    try {
-      limitToast().action!.run();
-      await flush();
-      const pass = m.net.api.filter((call) => call.url.includes('/saas-pass')).at(-1);
-      const next = pass ? (JSON.parse(pass.init.body as string) as { next: string }).next : undefined;
-      return { next, to: tab.location.href };
-    } finally {
-      open.mockRestore();
-    }
-  }
-
-  it('says so in a toast that stays until it is closed, with «Upgrade plan» for the owner on the web, and the switch goes back off', async () => {
+  it('a «Turn on» past it says so in a toast that stays until it is closed, and the switch goes back off', async () => {
     const m = await open('/apps#all', { onApi: LIMIT });
     await m.result(m.call, 'base.app.list', { ...APPS, enabled: 20 });
     await flip(m, 'flow', true);
-    expect(toastWarning).toHaveBeenCalledWith(AT_LIMIT, { id: 'apps-limit', duration: 0, action: { label: 'Upgrade plan', run: expect.any(Function) } });
+    expect(toastWarning).toHaveBeenCalledWith(AT_LIMIT, LIMIT_TOAST);
     expect(notice(m).exists()).toBe(false);
     expect(toastError).not.toHaveBeenCalled();
     expect(sessionChanged).not.toHaveBeenCalled();
     expect(switchState(m, 'flow').checked).toBe(false);
   });
 
+  it('while the plan is full, the counter offers the platform’s «Upgrade plan» to the owner on the web; with room, it does not', async () => {
+    const m = await open('/apps#all');
+    await m.result(m.call, 'base.app.list', { ...APPS, enabled: 19 });
+    expect(upgrade(m).exists()).toBe(false);
+    await m.result(m.call, 'base.app.list', { ...APPS, enabled: 20 }, 2);
+    expect(placedUpgrade(m.wrapper.get('.apps-counter'))).toEqual({ url: PLANS, testid: 'apps-limit-upgrade', says: 'Upgrade plan' });
+    expect(m.wrapper.get('[data-testid="apps-counter"]').text()).not.toContain('Upgrade plan');
+  });
+
   it('to an administrator, says so without «Upgrade plan»: only the owner buys', async () => {
     const m = await open('/apps#all', { onApi: LIMIT, session: ADMIN });
     await m.result(m.call, 'base.app.list', { ...APPS, enabled: 20 });
     await flip(m, 'flow', true);
-    expect(toastWarning).toHaveBeenCalledWith(AT_LIMIT, { id: 'apps-limit', duration: 0, action: undefined });
+    expect(toastWarning).toHaveBeenCalledWith(AT_LIMIT, LIMIT_TOAST);
+    expect(upgrade(m).exists()).toBe(false);
   });
 
-  /** The Apps store at the plan's limit, its toast out, with `pass` as what signing the pass answers. */
+  /** The Apps store with the plan full, with `pass` as what signing the pass answers. */
   async function atTheLimit(pass: () => Response) {
     const m = await open('/apps#all', { onApi: (call) => (call.url.includes('/saas-pass') ? pass() : LIMIT()) });
     await m.result(m.call, 'base.app.list', { ...APPS, enabled: 20 });
-    await flip(m, 'flow', true);
     return m;
   }
 
   it('its «Upgrade plan» goes with the pass, already signed in on erplora.com', async () => {
     const m = await atTheLimit(() => Response.json({ url: SIGNED }));
-    expect(await followUpgrade(m)).toEqual({ next: 'plan', to: SIGNED });
+    expect(await followPass(m, upgrade(m).element)).toEqual({ next: 'plan', to: SIGNED });
   });
 
-  it('when the pass cannot be signed, its «Upgrade plan» opens the business’s plans as usual', async () => {
+  it('when the pass cannot be signed, its «Upgrade plan» opens the plans as usual', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const m = await atTheLimit(passRefused);
-    expect(await followUpgrade(m)).toEqual({ next: 'plan', to: PLANS });
+    expect(await followPass(m, upgrade(m).element)).toEqual({ next: 'plan', to: PLANS });
     error.mockRestore();
   });
 
-  it('in Spanish, and inside the installed app without «Upgrade plan»', async () => {
+  it('in Spanish, and inside the installed app without the link', async () => {
     applySurface('mobile');
     const m = await open('/apps#all', {
       locale: 'es',
@@ -300,11 +293,8 @@ describe('the plan’s limit', () => {
     });
     await m.result(m.call, 'base.app.list', { ...APPS, enabled: 21 });
     await flip(m, 'flow', true);
-    expect(toastWarning).toHaveBeenCalledWith('Has llegado al límite de 20 apps de tu plan. Mejora el plan o desactiva una.', {
-      id: 'apps-limit',
-      duration: 0,
-      action: undefined,
-    });
+    expect(toastWarning).toHaveBeenCalledWith('Has llegado al límite de 20 apps de tu plan. Mejora el plan o desactiva una.', LIMIT_TOAST);
+    expect(upgrade(m).exists()).toBe(false);
   });
 });
 
