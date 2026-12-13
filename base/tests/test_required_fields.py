@@ -42,6 +42,15 @@ def emptied(model: type[BaseModel]) -> typing.Iterator[tuple[str, object]]:
                 yield name, EMPTY[arm["type"]]
 
 
+def refusal_of(model: type[BaseModel], name: str, empty: object) -> dict | None:
+    """The error ``model`` gives its field ``name`` when it comes ``empty``, if it gives one."""
+    try:
+        model.model_validate({name: empty})
+    except ValidationError as refused:
+        return next((error for error in refused.errors() if error["loc"] == (name,)), None)
+    return None
+
+
 def said_when_left_empty() -> dict[str, tuple[str, str]]:
     """The error type and the words of each such field when it comes empty, by ``<schema>.<field>``."""
     schemas: set[type[BaseModel]] = set()
@@ -50,12 +59,9 @@ def said_when_left_empty() -> dict[str, tuple[str, str]]:
     said: dict[str, tuple[str, str]] = {}
     for model in schemas:
         for name, empty in emptied(model):
-            try:
-                model.model_validate({name: empty})
-            except ValidationError as refused:
-                for error in refused.errors():
-                    if error["loc"] == (name,):
-                        said[f"{model.__module__}.{model.__qualname__}.{name}"] = (error["type"], field_message(error))
+            error = refusal_of(model, name, empty)
+            if error is not None:
+                said[f"{model.__module__}.{model.__qualname__}.{name}"] = (error["type"], field_message(error))
     return said
 
 
