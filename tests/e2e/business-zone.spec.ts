@@ -7,18 +7,18 @@
 // flow: FLOW-F29 SCHEDULE-F09 ATTENDANCE-F01 ATTENDANCE-F07 ATTENDANCE-F08 ATTENDANCE-F10 TASK-F04 WHATSAPP_INBOX-F05
 import { type Browser, type BrowserContext, expect, test } from '@playwright/test';
 
+import { correctClockIn } from './attendance-helpers';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { dayAsShown, pickDayTime, timeAsShown } from './date-time-fields';
+import { dayAsShown, timeAsShown } from './date-time-fields';
 import { manualFlow, signedIn } from './flow-helpers';
 import { openedRow } from './opened-row';
 import { rowAction } from './service-helpers';
 import { VIEWPORTS } from './schedule-helpers';
 import { cleanUp as cleanInbox, e2ePhone, keepPhoto, PREFIX, receive, restorePhoto } from './whatsapp-helpers';
-import { toastSaying } from './toast-helpers';
 
 const ZONE = 'Atlantic/Canary';
 const DEVICE = 'Asia/Tokyo';
@@ -166,10 +166,7 @@ test("a correction is shown and read on the business's clock, and the CSV says i
     // Ten minutes earlier, picked on the business's clock: the same instant comes back, whatever the device's or the
     // deployment's is.
     const earlier = new Date(Date.parse(day.clock_in_at) - 10 * 60_000).toISOString();
-    await pickDayTime(page, clockIn, wall(earlier, 'T'));
-    await dialog.locator('[data-testid=attendance-correct-reason] textarea').fill('Arrived earlier, forgot to clock in');
-    await dialog.locator('[data-testid=attendance-correct-submit]').click();
-    await expect(toastSaying(page, 'Working day corrected.')).toBeVisible();
+    await correctClockIn(page, dialog, wall(earlier, 'T'));
     const stored = psql(`select to_char(clock_in_at at time zone '${ZONE}', 'YYYY-MM-DD HH24:MI') from attendance_record where id = '${day.id}'`);
     expect(stored).toBe(wall(earlier, ' '));
 

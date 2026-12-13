@@ -11,12 +11,11 @@ import { login, signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { removeTagged } from './attendance-helpers';
-import { pickDayTime, timeAsShown } from './date-time-fields';
+import { correctClockIn, removeTagged } from './attendance-helpers';
+import { timeAsShown } from './date-time-fields';
 import { expectRowShows, openedRow } from './opened-row';
 import { THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
-import { toastSaying } from './toast-helpers';
 
 type Day = { id: string; clock_in_at: string };
 
@@ -80,10 +79,7 @@ for (const size of THREE_SIZES) {
       await capture(page, `attendance-hour-correct-${size.width}x${size.height}`);
 
       const earlier = tenMinutesBefore(day.clock_in_at);
-      await pickDayTime(page, dialog.locator('[data-testid=attendance-correct-clock_in]'), earlier);
-      await dialog.locator('[data-testid=attendance-correct-reason] textarea').fill('Arrived earlier, forgot to clock in');
-      await dialog.locator('[data-testid=attendance-correct-submit]').click();
-      await expect(toastSaying(page, 'Working day corrected.')).toBeVisible();
+      await correctClockIn(page, dialog, earlier);
       await expectRowShows(page, 'attendance-records', day.id, whole(timeAsShown(earlier.slice(11))));
       await capture(page, `attendance-hour-records-${size.width}x${size.height}`);
 
