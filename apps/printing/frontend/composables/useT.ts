@@ -21,3 +21,11 @@ export function useLocale(): ComputedRef<string> {
   const i18n = instance.appContext.config.globalProperties.$i18n as { locale: string };
   return computed(() => i18n.locale);
 }
+
+/** Whether `key` has a text in the app's language (`$te`): a brand's own words go before the words for every brand. */
+export function useTe(): (key: string) => boolean {
+  const instance = getCurrentInstance();
+  if (!instance) throw new Error('useTe() must be called from setup(): the translator belongs to the app.');
+  const $te = instance.appContext.config.globalProperties.$te as (key: string) => boolean;
+  return (key) => $te(key);
+}

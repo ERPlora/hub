@@ -23,7 +23,7 @@ import { ask, lastAnswer } from './assistant-panel';
 import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { signedInSpanish } from './login';
-import { horizontalOverflow, shown } from './page-on-view';
+import { horizontalOverflow, LOADING, shown } from './page-on-view';
 import { playedTurn, says } from './played-turn';
 import { askNotebook, newNotebook } from './reports-blocks';
 import { A } from './stack';
@@ -58,10 +58,6 @@ const SIDEWAYS_ASSISTANT: Size = { label: '1280-assistant', width: 1280, height:
 /** A window one pixel short of the room the website editor needs for its form and its preview side by side. */
 const ONE_SHORT: Size = { label: '1149', width: 1149, height: 800 };
 
-/** What a screen shows while it loads: it is measured once nothing of this is on view. */
-const LOADING = ['ion-spinner', 'ion-loading', 'ion-skeleton-text', '[aria-busy="true"]', '[data-testid$="-loading"]']
-  .map((selector) => `${selector}:visible`)
-  .join(', ');
 
 /** The screens behind a switch: the agenda's «By professional», by day and by week, on the booked day. `whole`: what
  *  must read whole on the screen itself, «…» or not. */
@@ -126,13 +122,6 @@ const DECLARED: Readonly<Record<Language, readonly DeclaredCut[]>> = {
       kind: 'ellipsis',
       text: 'Fecha de la factura',
       issue: 'https://github.com/ERPlora/hub/issues/3107',
-    },
-    {
-      screen: '/appointment/settings',
-      size: '375',
-      kind: 'ellipsis',
-      text: 'Reservar como máximo con esta antelación (días; 0 = sin límite)',
-      issue: 'https://github.com/ERPlora/hub/issues/3602',
     },
   ],
 };
@@ -347,7 +336,7 @@ for (const language of LANGUAGES) {
   });
 }
 
-test('the sheet of a record says whose it is, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes', async () => {
+test('the sheet of a record says whose it is, the review of a receipt its fields, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes', async () => {
   test.setTimeout(240_000);
   await speaking('es');
   await turnOnMissing(context, A, RECORD_APPS, turnedOn);

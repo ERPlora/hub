@@ -5,7 +5,7 @@ go: the email of the account of the business's owner, the one address of a busin
 
 A business may also have connected addresses of its own, which an app keeps and sends through (the email inbox). That app
 declares on its ``LiveAppConfig`` the addresses a person may send from (``mail_senders(ctx)``: ``(address, refusal)``
-pairs, the refusal empty when the address sends) and how a letter leaves from one of them (``mail_send(ctx, address,
+pairs, the refusal empty when the address sends, else ``PASSWORD_REJECTED`` or ``SIGNED_OUT``) and how a letter leaves from one of them (``mail_send(ctx, address,
 letter)``, ``NotSent`` when it did not). Whoever sends a letter offers them as «Send from»; without any, it leaves as
 ERPlora's.
 """
@@ -35,12 +35,14 @@ REFUSED = "refused"
 UNAVAILABLE = "unavailable"
 #: The business's address it was to leave from no longer accepts its password.
 PASSWORD_REJECTED = "password_rejected"
+#: The business's address it was to leave from lost the permission its sign-in gave: it is signed in again.
+SIGNED_OUT = "signed_out"
 #: From this reply code on, a mail server refuses for good (RFC 5321, 4.2.1).
 PERMANENT = 500
 
 
 class NotSent(Exception):
-    """The letter did not leave; ``code`` says why (``REFUSED``, ``UNAVAILABLE``)."""
+    """The letter did not leave; ``code`` says why (``REFUSED``, ``UNAVAILABLE``, ``PASSWORD_REJECTED``, ``SIGNED_OUT``)."""
 
     def __init__(self, code: str) -> None:
         super().__init__(code)
@@ -65,7 +67,7 @@ class Letter:
 @dataclass(frozen=True)
 class Sender:
     """An address of the business's own a person may send from, kept by the app ``app``; ``refusal`` says why nothing
-    leaves from it now (``PASSWORD_REJECTED``), empty when it sends."""
+    leaves from it now (``PASSWORD_REJECTED``, ``SIGNED_OUT``), empty when it sends."""
 
     address: str
     app: str

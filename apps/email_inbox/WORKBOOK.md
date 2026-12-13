@@ -658,7 +658,8 @@ Entra: el documento, la dirección del cliente y la cuenta elegida.
 Sale: el correo, enviado por el servidor de la cuenta y guardado en su conversación; Facturación apunta el envío como
 siempre.
 Si falla: sin ninguna cuenta conectada o sin acceso a ninguna, la ventana no ofrece **Enviar desde** y el correo sale
-como hoy. Si la cuenta elegida pide revisar la contraseña, se dice y no sale nada; si el servidor lo rechaza, el envío
+como hoy. Si la cuenta elegida pide revisar la contraseña, o volver a iniciar sesión con Microsoft si es una cuenta de
+Microsoft, se dice y no sale nada; si el servidor lo rechaza, el envío
 queda como no enviado con su motivo, como cualquier envío de Facturación; si no contesta, queda como no enviado en
 Facturación y en la bandeja, sin reintentarlo solo.
 Implicados: INVOICE-F26, INVOICE-F34, EMAIL_INBOX-F13
@@ -730,8 +731,9 @@ recibido): se contesta desde la bandeja (CHAT-F08), no desde el programa de corr
 Si falla: si la persona cancela o no da permiso en la página de Microsoft, la ventana vuelve a la dirección sin
 conectar nada: «No se ha dado permiso a ERPlora en Microsoft.». Si su organización pide la aprobación de un
 administrador, la explicación y el enlace de aprobación del paso 3, y nada se conecta hasta aprobarlo. Si quien entra
-no tiene acceso al buzón compartido, «Tu cuenta de Microsoft no tiene acceso a citas@…. Pide a quien administra tu
-Microsoft 365 acceso total a ese buzón y permiso para enviar como él.» y nada se conecta. Un buzón sin correo de
+no puede abrir el buzón escrito, porque no tiene acceso a ese buzón compartido o porque su cuenta es de otra
+organización, «Has entrado en Microsoft con ana@…, que no puede abrir citas@…. Entra con la cuenta de ese buzón o con
+una que tenga acceso total a él y permiso para enviar como él.» y nada se conecta. Un buzón sin correo de
 Microsoft 365 (sin licencia de Exchange Online, o en un servidor Exchange propio) no se puede conectar así: la ventana
 enseña lo que dice Microsoft. Si el inicio de sesión vuelve pasados 10 minutos, o no lo empezó este negocio, «El inicio
 de sesión ha caducado. Vuelve a intentarlo.» y nada se conecta. En una cuenta personal, entrar con una cuenta de

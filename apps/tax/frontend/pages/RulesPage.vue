@@ -30,7 +30,7 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { countryChoices } from '../lib/countries';
-import { formatDate, formatPercent } from '../lib/format';
+import { formatPercent } from '../lib/format';
 import { categoryFilter } from '../lib/pickers';
 import { OPERATION_CLASSES, ruleName, TAX_TYPES } from '../lib/rules';
 import type { RuleListIn, RuleOut, RuleStatusFilter } from '../operations/rules';
@@ -82,8 +82,8 @@ const filterFields = computed<DataTableFilterField[]>(() => [{ type: 'text', key
 
 // ── Columns ────────────────────────────────────────────────────────────────────────────────────
 const dash = (value: unknown): string => (value === null || value === undefined || value === '' ? '—' : String(value));
-/** A rule's day in the reader's language, «—» for an open end. */
-const day = (value: unknown): string => (typeof value === 'string' && value ? formatDate(value, locale.value) : '—');
+/** What a day column says for a rule without that day (an open end); the table writes a day itself. */
+const noDay = (): string => '—';
 /** The qualification, with the exemption reason of an exempt rule («Exempt · E1»). */
 const qualification = (row: RuleOut): string =>
   [t(`tax.classes.${row.operation_class}`), row.operation_class === 'exempt' ? row.exempt_reason : null].filter(Boolean).join(' · ');
@@ -141,8 +141,8 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     format: (_, row) => qualification(row),
     filter: { type: 'select', options: OPERATION_CLASSES.map((value) => ({ value, label: t(`tax.classes.${value}`) })) },
   },
-  { key: 'valid_from', label: t('tax.rules.columns.validFrom'), sortable: true, priority: 4, format: day },
-  { key: 'valid_to', label: t('tax.rules.columns.validTo'), sortable: true, priority: 5, format: day },
+  { key: 'valid_from', label: t('tax.rules.columns.validFrom'), sortable: true, priority: 4, cellType: 'date', format: noDay },
+  { key: 'valid_to', label: t('tax.rules.columns.validTo'), sortable: true, priority: 5, cellType: 'date', format: noDay },
   { key: 'is_active', label: t('tax.rules.columns.active'), sortable: true, priority: 8, format: (value) => (value ? t('tax.yes') : t('tax.no')) },
 ]);
 

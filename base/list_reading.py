@@ -45,7 +45,7 @@ def list_operation(name: str) -> Operation | None:
     op = registry.get(name)
     if op is None or op.kind != "query" or _rows_field(op) is None:
         return None
-    return op if _paged(op) or not PAGING & set(op.input.model_fields) else None
+    return op if paged(op) or not PAGING & set(op.input.model_fields) else None
 
 
 def row_schema(op: Operation) -> type[BaseModel]:
@@ -68,7 +68,8 @@ def _records(annotation) -> type[BaseModel] | None:
     return item if isinstance(item, type) and issubclass(item, BaseModel) else None
 
 
-def _paged(op: Operation) -> bool:
+def paged(op: Operation) -> bool:
+    """Whether the list ``op`` is read a page at a time: it takes ``limit`` and ``offset`` and answers its ``total``."""
     return PAGING <= set(op.input.model_fields) and "total" in op.output.model_fields
 
 
@@ -89,7 +90,7 @@ def pages(ctx: OperationContext, name: str, params: dict, *, most: int) -> Itera
     op = registry[name]
     field = _rows_field(op)
     asked = {key: value for key, value in params.items() if key not in PAGING}
-    if not _paged(op):
+    if not paged(op):
         rows = getattr(platform.call(ctx, name, asked), field)
         if len(rows) > most:
             raise TooManyRows(len(rows))

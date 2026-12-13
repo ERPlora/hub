@@ -106,6 +106,7 @@
       "supplierTaxId": "NIF del proveedor",
       "number": "Número de factura",
       "numberOptional": "Número de factura (opcional)",
+      "numberHelp": "Opcional",
       "vatLines": "Tipos de IVA",
       "rate": "% IVA",
       "addVat": "Añadir otro tipo de IVA",

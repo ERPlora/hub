@@ -56,8 +56,8 @@ los gráficos de barras y líneas y el resto como imagen. Los periodos relativos
 
 1. Enciende **Informes** desde la tienda. Usa el asistente: hace falta un plan que lo incluya, y cada petición gasta un
    mensaje de los del mes.
-2. Ten datos: ventas cobradas, productos, clientes, facturas o turnos de caja. Informes lee las listas de las apps que
-   tienes encendidas.
+2. Ten datos en las apps que tienes encendidas: ventas cobradas, productos, clientes, facturas, turnos de caja, gastos,
+   citas… Informes lee todas las listas de esas apps que tú puedes ver.
 
 ## Pantallas
 
@@ -194,7 +194,8 @@ Pasos:
    signo, como las cifras.
 5. Si el cálculo se ajustó solo, el bloque lo dice debajo: «Se ajustó el análisis para obtener este resultado.».
 6. Pide lo siguiente: cada petición añade un bloque debajo.
-Entra: lo que pide la persona y los datos que ella puede ver.
+Entra: lo que pide la persona y los datos que ella puede ver, de cualquier app encendida: «Compara las facturas con los
+gastos de este mes» da un bloque con las dos.
 Sale: un bloque al final del cuaderno, guardado ya con él (un cuaderno sin guardar es solo de quien lo abrió);
 `reports.block.calculated`. Un mensaje del asistente del mes por petición, también si el cálculo se ajusta solo.
 Si falla: sin datos en el periodo, el bloque dice «No hay datos en este periodo.» y conserva lo pedido. Si lo pedido no
@@ -545,11 +546,16 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
 - **Los datos entran solo por las consultas de lista de las apps**, llamadas por su nombre con el contexto de quien pide
   o abre (`base.operations.call`): su permiso y sus datos ocultos según el rol se aplican solos, y las columnas que la
   persona no ve no salen (`base.exports.visible_columns`). Sin `requires`: una fuente de una app apagada no se ofrece
-  ni se lee. Las seis fuentes propias son las de Ventas (las ventas y sus líneas, `sale.sale_line.list`), Productos,
-  Clientes, Facturas y Caja (sus sesiones), leídas de 100 en 100 en orden de creación hasta el conjunto entero, y son
-  las que el asistente ofrece por su cuenta. Cualquier otra lista que la persona pueda leer es también una fuente, por
-  el nombre de su operación, cuando un cuaderno se abre con ella («Analizar»): el asistente la ofrece en ese cuaderno
-  con el nombre que le dio su tabla, y se lee en el orden de la propia lista. La lectura de una lista entera es la de
+  ni se lee. **El asistente ofrece toda lista de las apps encendidas que la persona puede leer**, sin que Informes
+  nombre ninguna app: las que lee el asistente (su `ai=` dice lo que guardan) de una app (`kind = "app"`, no las de la
+  plataforma) de 100 en 100 (`limit`, `offset` y `total`), que descubre `sources.listed()` en el registro de
+  operaciones. Una app nueva trae sus listas sin tocar Informes. Las seis fuentes propias son las de Ventas (las ventas
+  y sus líneas, `sale.sale_line.list`), Productos, Clientes, Facturas y Caja (sus sesiones): van primero, se leen en
+  orden de creación hasta el conjunto entero y el asistente las conoce por sus columnas y sus filtros. Una lista con la
+  que se abrió el cuaderno («Analizar») va después, con el nombre que le dio su tabla, sus columnas y sus filtros. Las
+  demás, por su nombre de operación y con lo que su operación dice que guardan y los filtros sin los que no se leen
+  (`It needs in params: …`): contadas enteras, las de todas las apps pesarían varios turnos del asistente; el código
+  se escribe igual con todas sus columnas. Cualquier otra lista se lee en el orden de la propia lista. La lectura de una lista entera es la de
   `base/list_reading.py`, la misma que la descarga de una lista (BASE-F138). Las líneas de las ventas son las que
   contestan qué se vende más o menos, por producto o por categoría, y la herramienta del asistente lo dice de esa
   fuente.
@@ -564,8 +570,10 @@ Los datos de cada bloque se leen además con los permisos de quien pide o abre: 
   nombres (`sale.record.get` con `category_id`), porque no requiere Inventario.
 - **Las horas, en el reloj del negocio y sin desfase**: con desfases de verano e invierno mezclados, pandas dejaría la
   columna como texto y el bloque no agruparía por día ni por hora. Los importes, en unidades de su moneda.
-- **El periodo** del informe pisa los filtros de fecha de las fuentes que los tienen (ventas y sus líneas, facturas y
-  caja) y llega al código en `params` (`period`, `date_from`, `date_to` y `today`): «este mes» se mueve con el tiempo.
+- **El periodo** del informe pisa los filtros de fecha de las fuentes que los tienen (ventas y sus líneas, facturas,
+  caja y una lista abierta con «Analizar» con sus días) y llega al código en `params` (`period`, `date_from`, `date_to`
+  y `today`): «este mes» se mueve con el tiempo. Una fuente sin días del periodo llega entera, y el código se queda con
+  las filas del periodo cuando lo pedido habla de él («los gastos de este mes»).
   Con él llegan el idioma y la moneda del negocio (`language`, `currency`), con los que el código escribe sus textos,
   sus cabeceras y los importes de la frase.
 - **Los datos de partida** del informe (`Report.sources`) filtran cada bloque que lee esa fuente, o una cuya lista

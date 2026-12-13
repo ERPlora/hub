@@ -47,6 +47,29 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     ]);
   });
 
+  // A table's day «1 sept 2012» a pixel wider than its cell read «1 sept 20…» on a tablet, and the measure said whole.
+  test('e2e-text-cut: «…» the box draws for a text one or two pixels too wide is cut short; with room for it, whole', async ({ page }) => {
+    const day = '1 sept 2012';
+    await pageOf(page, `<span id="need" style="white-space: nowrap">${day}</span>`);
+    const need = await page.locator('#need').evaluate((el) => el.getBoundingClientRect().width);
+    const cell = (width: number) => `<div class="day" style="${NOWRAP}; text-overflow: ellipsis; width: ${width}px">${day}</div>`;
+    expect(await pageOf(page, cell(Math.floor(need) - 1))).toEqual([{ kind: 'ellipsis', box: 'div.day', text: day }]);
+    expect(await pageOf(page, cell(Math.ceil(need)))).toEqual([]);
+    const twoTexts = `<div class="day" style="${NOWRAP}; text-overflow: ellipsis; width: ${Math.floor(need) - 1}px"><b>1 sept</b> 2012</div>`;
+    expect(await pageOf(page, twoTexts), 'only the text that runs into the «…» is cut short').toEqual([
+      { kind: 'ellipsis', box: 'div.day', text: '2012' },
+    ]);
+  });
+
+  test('e2e-text-cut: a text clipped a few pixels past its box with no «…» is cut; one a pixel past is whole', async ({ page }) => {
+    const name = 'Lucía Gómez';
+    await pageOf(page, `<span id="need" style="white-space: nowrap">${name}</span>`);
+    const need = await page.locator('#need').evaluate((el) => el.getBoundingClientRect().width);
+    const box = (width: number) => `<div class="name" style="${NOWRAP}; width: ${width}px">${name}</div>`;
+    expect(await pageOf(page, box(Math.floor(need) - 6))).toEqual([{ kind: 'cut', box: 'div.name', text: name }]);
+    expect(await pageOf(page, box(Math.ceil(need) - 1))).toEqual([]);
+  });
+
   test('e2e-text-cut: a line that pokes a pixel past its box is whole; one half hidden is cut', async ({ page }) => {
     const twoLines = (height: number) =>
       `<button class="tab" style="display: block; width: 70px; height: ${height}px; padding: 0; overflow: hidden; font: 13px/15px sans-serif">Lista de espera</button>`;
