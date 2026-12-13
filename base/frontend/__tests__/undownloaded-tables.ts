@@ -23,7 +23,6 @@ export const UNDOWNLOADED_TABLES: Readonly<Record<string, string>> = {
   'apps/schedule/frontend/components/OverridesList.vue': `The changes to the opening hours, ${SETTING}`,
   'apps/tip/frontend/components/SplitRules.vue': `The rules tips are shared out by, ${SETTING}`,
   // Tables inside a record.
-  'apps/cash_register/frontend/components/SessionCounts.vue': `The counts of a till session, ${IN_A_RECORD}`,
   'apps/cash_register/frontend/components/SessionLines.vue': `The cash movements of a till session, ${IN_A_RECORD}`,
   'apps/customer/frontend/components/LinkedOrders.vue': `The orders linked to a customer, ${IN_A_RECORD}`,
   'apps/customer/frontend/components/PurchaseHistory.vue': `The purchases of a customer, ${IN_A_RECORD}`,
