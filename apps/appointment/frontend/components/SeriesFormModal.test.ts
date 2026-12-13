@@ -121,6 +121,19 @@ describe('SeriesFormModal: New repeating appointment', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
+  it('a length and a number of appointments typed with a comma («1,5») are sent as typed, for the server to refuse under them, never dropped', async () => {
+    const s = await setup();
+    await s.pickWhoAndWhat();
+    await ionValue(s.field('weekday'), 2);
+    await pick(s.field('start_date'), '2026-10-19');
+    await pick(s.field('time'), '11:00');
+    await ionValue(s.field('minutes'), '1,5', 'ionInput');
+    await ionValue(s.field('max_occurrences'), '1,5', 'ionInput');
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { duration_minutes: 'Enter a whole number.' } } });
+    await click(s.submit());
+    expect(s.sent().filter((call) => call.method === 'POST').at(-1)?.body).toMatchObject({ duration_minutes: '1,5', max_occurrences: '1,5' });
+  });
+
   // The days and the time are the app's own pickers (never the device's), shown as read; only «Ends on» can be cleared.
   it('the days and the time are the app’s pickers, shown as read', async () => {
     const s = await setup();

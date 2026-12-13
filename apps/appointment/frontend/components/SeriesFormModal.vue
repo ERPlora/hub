@@ -6,7 +6,7 @@
 // booked and skipped). «Edit repeating appointment»: the change applies from a date on («From») — the
 // panel says how many booked appointments it reaches and how many charged ones it leaves alone — and
 // «Save from this occurrence on» sends only what changed.
-import { type ComboOption, DateField, DecimalInput, FormModal, isoTime, TimeField } from '@erplora/ui/components';
+import { type ComboOption, DateField, DecimalInput, FormModal, isoTime, serverWhole, TimeField } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -74,7 +74,8 @@ const ready = computed(
     (editing.value || (!!customer.value && services.value.length > 0 && !!staff.value && !!startDate.value)) && !!time.value,
 );
 
-const whole = (value: string): number | null => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : null);
+/** A typed count as the server takes it: a whole number, or what was typed for the server to refuse; `null` empty. */
+const whole = (value: string): number | null => serverWhole(value) as number | null;
 
 function reset(): void {
   const series = props.series;

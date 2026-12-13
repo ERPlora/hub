@@ -9,7 +9,7 @@
 // one); once seated, completed, cancelled or not shown, only its notes change, as the server says — and a
 // cancelled one says why on top (F09, F13). A phone or an email that came without it (null: to whoever does not see the
 // customers' contact details) is neither shown nor sent, so saving keeps it; a card picked so books with the card's.
-import { Combo, type ComboOption, ConfirmDialog, DateField, DecimalInput, FormModal, InlineFeedback, isoTime, TimeField } from '@erplora/ui/components';
+import { Combo, type ComboOption, ConfirmDialog, DateField, DecimalInput, FormModal, InlineFeedback, isoTime, serverWhole, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonLabel, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -63,18 +63,21 @@ const seats = new Map<string, number>();
 
 const editing = computed(() => props.reservation !== null);
 const notesOnly = computed(() => !!props.reservation && !OPEN_STATUSES.includes(props.reservation.status));
-const partySize = computed(() => (/^\d+$/.test(party.value.trim()) ? Number(party.value.trim()) : null));
-const minutes = computed(() => (/^\d+$/.test(duration.value.trim()) ? Number(duration.value.trim()) : null));
+/** The party and the length as the server takes them: a whole number, or what was typed for it to refuse. */
+const partySize = computed(() => serverWhole(party.value) as number | null);
+const minutes = computed(() => serverWhole(duration.value) as number | null);
+/** The party as a count of guests, for the table's seats; none while it is no whole number. */
+const guests = computed(() => (typeof partySize.value === 'number' ? partySize.value : null));
 const ready = computed(() => (!!customer.value || !!name.value.trim()) && !!date.value && !!time.value && !!partySize.value);
 const title = computed(() => (editing.value ? t('reservation.form.titleEdit') : t('reservation.form.titleNew')));
 const small = computed(() => {
   const chosen = table.value;
   const capacity = chosen ? seats.get(chosen.id) : undefined;
-  if (!chosen || capacity === undefined || !partySize.value || partySize.value <= capacity) return '';
+  if (!chosen || capacity === undefined || !guests.value || guests.value <= capacity) return '';
   return t('reservation.form.smallTable', {
     table: chosen.label,
     seats: t('reservation.form.seats', { count: capacity }),
-    guests: t('reservation.form.guests', { count: partySize.value }),
+    guests: t('reservation.form.guests', { count: guests.value }),
   });
 });
 
