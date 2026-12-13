@@ -20,6 +20,7 @@ from live.models import OutboxEvent
 from live.operations import get
 
 from apps.customer.models import Customer
+from apps.expense.models import Expense
 from apps.reports import events, runner
 from apps.reports.models import Block, Report
 from apps.reports.schemas import RunnerAnswer
@@ -111,6 +112,27 @@ def ask(report: Report, ctx, *, code: str = CODE, codes=None, block_id=None, req
             "sources": [{"key": key, "params": params or {}}], "for_call": for_call, "title": title}
     op = get("reports.block.run")
     return op(ctx, op.input.model_validate(data))
+
+
+def test_a_new_notebook_reads_any_list_of_the_apps_on_and_its_writer_hears_of_it_with_its_columns(function, door, ana):
+    """«Compare my customers with this month's expenses» in a notebook opened with nothing: Reports names no list of
+    Expenses, and the code is written knowing the period does not filter it."""
+    Customer.objects.create(name="Ana García")
+    Expense.objects.create(
+        status="confirmed", supplier_name="Iberdrola", issue_date=dt.date(2026, 12, 3), total=12100,
+        file_key="expenses/e1", file_name="e1.pdf", file_type="application/pdf", file_size=1, file_sha256="e" * 64,
+    )
+    fn = function(done())
+    once.turn.codes.append(CODE)
+    data = {"report_id": str(notebook(period="this_month").pk), "request": "Compare my customers with the expenses",
+            "sources": [{"key": "customers"}, {"key": "expense.expense.list"}]}
+    op = get("reports.block.run")
+    block = op(person_ctx(ana), op.input.model_validate(data))
+    assert block.result.status == "done"
+    [expense] = fn.table(0, "expense.expense.list")
+    assert (expense["supplier_name"], expense["total"], expense["issue_date"]) == ("Iberdrola", "121.00", "2026-12-03")
+    said = door.sent[0]["messages"][0]["content"]
+    assert '"expense.expense.list" with {}: Expenses; it has no dates of the period. Columns: id (id), title (text)' in said
 
 
 def recalculate(block_id, ctx):
