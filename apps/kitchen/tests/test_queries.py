@@ -4,15 +4,20 @@ without writing (WORKBOOK «A qué reacciona»). Sales and Inventory are the rea
 """
 
 import datetime as dt
+import itertools
 import uuid
 from decimal import Decimal
 
 import pytest
+from django.db import connections
+from django.test.utils import CaptureQueriesContext
 from django.utils import timezone, translation
 from live.context import system_context
 from live.errors import Conflict, NotFound, PermissionDenied
 
+from apps.inventory.models import Category, Product
 from apps.kitchen.models.tickets import Ticket
+from base.tenancy.context import current_alias
 from base.tests.actors import who_did_it
 from base.tests.ordering import assert_reads_backwards, listed_with
 
@@ -617,12 +622,47 @@ def test_the_stations_say_what_they_have_in_progress_and_their_routes(
         ("Grill", 2, 2, True),
         ("Bar", 0, 0, False),
     ]
+    assert [(s.category_names, s.product_count) for s in page.rows] == [(["Mains"], 1), ([], 0)]
     assert [s.name for s in run("kitchen.station.list", {"search": "gri"}).rows] == [
         "Grill"
     ]
     assert [s.name for s in run("kitchen.station.list", {"is_active": False}).rows] == [
         "Bar"
     ]
+
+
+def test_a_station_says_the_live_categories_it_receives_by_name_and_counts_its_live_products(product, category):
+    grill = make_station("Grill")
+    for name in ("Wines", "drinks", "Coffees"):
+        route_category(category(name).id, grill)
+    gone = category("Old menu")
+    route_category(gone.id, grill)
+    burger, fries = product("Burger"), product("Fries")
+    route_product(burger.id, grill)
+    route_product(fries.id, grill)
+    Category.objects.filter(pk=gone.id).update(is_deleted=True)
+    Product.objects.filter(pk=fries.id).update(is_deleted=True)
+    [listed] = run("kitchen.station.list", {}).rows
+    one = run("kitchen.station.get", {"station_id": str(grill.id)})
+    expected = (["Coffees", "drinks", "Wines"], 1, 4)
+    assert (listed.category_names, listed.product_count, listed.routes) == expected
+    assert (one.category_names, one.product_count, one.routes) == expected
+
+
+def test_the_stations_are_read_with_what_they_receive_in_as_many_queries_however_many(product, category):
+    made = itertools.count()
+
+    def queries(stations: int) -> int:
+        for n in itertools.islice(made, stations):
+            station = make_station(f"Station {n}")
+            route_category(category(f"Category {n}").id, station)
+            route_product(product(f"Dish {n}", sku=f"D-{n}").id, station)
+        with CaptureQueriesContext(connections[current_alias()]) as read:
+            run("kitchen.station.list", {})
+        return len(read)
+
+    queries(1)  # the business's first read also fills what base keeps per business
+    assert queries(4) == queries(1)
 
 
 def test_the_routing_lists_products_and_categories_with_their_station(

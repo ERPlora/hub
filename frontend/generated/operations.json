@@ -2295,6 +2295,14 @@
     "method": "post",
     "path": "/api/kitchen/routing/clear"
   },
+  "kitchen.routing.replace": {
+    "method": "post",
+    "path": "/api/kitchen/routing/replace"
+  },
+  "kitchen.routing.catalog": {
+    "method": "get",
+    "path": "/api/kitchen/routing/catalog"
+  },
   "kitchen.settings.get": {
     "method": "get",
     "path": "/api/kitchen/settings"

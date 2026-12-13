@@ -88,7 +88,7 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
   new table; a Served or Cancelled one keeps the one it had, which is where it went.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:bc6aeda6f578 -->
+<!-- from WORKBOOK.md sha256:c71526329f5f -->
 
 - Switching Kitchen on also switches on **Sales** and **Inventory**. **Tables** and **Customers** are not
   needed: without Tables, the ticket carries the check's label or its type.
@@ -98,9 +98,10 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
 - Initial setup, step by step:
   1. In **Kitchen → Stations**, create the real stations (Grill, Bar, Desserts) with their destination
      (screen, paper or both) and their printer (KITCHEN-F01).
-  2. In the "Product/category routing → station" panel, send each category to its station and the
-     single products that must go to another one (KITCHEN-F04). Whatever has no station shows on the
-     display under "No station" and prints on the kitchen printer.
+  2. In each station's window, choose in "Categories it receives" the categories that go to it and, in
+     "Single products", the products that must go to it even though their category goes to another one
+     (KITCHEN-F04). Whatever has no station shows on the display under "No station" and prints on the
+     kitchen printer.
   3. In **Kitchen → Settings**, adjust the amber and red warnings, the sound and, if wanted, the printed
      pass. If nobody in the kitchen is going to mark anything on the display, switch off "The kitchen works
      from the screen" (KITCHEN-F26).
@@ -173,28 +174,30 @@ tickets.". Loading: the table skeleton. Load error: the table's, with retry; a r
 shows in its dialog or above the table, and one of the creation, inside the panel.
 
 ### Stations
-<!-- from WORKBOOK.md sha256:0921b3af7074 -->
-Your kitchen's stations (grill, bar, desserts…), each with its colour, where its dishes come out (on the display, on
-paper or both) and through which printer. "Add station" creates one; in each row you change it, delete it or send
-products to it. Below, the routing says which products and categories go to each station: whatever has no station
-shows under "No station" and prints on the kitchen printer.
+<!-- from WORKBOOK.md sha256:d4e7a0df3349 -->
+Your kitchen's stations (grill, bar, desserts…), each with its colour, what it receives, where its dishes come out (on
+the display, on paper or both) and through which printer. "Add station" creates one; in each row you change it or
+delete it. In each station's window you choose the categories and the products that go to it: whatever has no
+station shows under "No station" and prints on the kitchen printer.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:600fb570f91a -->
-Menu **Kitchen → Stations**. Table: Station (with its colour), Destination ("Screen and paper", "Screen
-only", "Paper only"), Printer (the function —"Kitchen", "Bar"— and, if one was chosen, the specific
-printer), In progress (dishes to cook at that station) and Active ("Yes"/"No"); search box "Search
-station…". "Add station" opens the panel with Name ("e.g. Grill"), Colour, Destination, Printer function,
-Printer ("Printer of its function" or one of the active printers of Printing; the one the station already had
-and Printing does not have shows as "<name> (not in Printing)") and Active. With no printers to choose,
-"Add a printer in Printing to choose one." shows under Printer, and if they could not be read, "The printers
-could not be loaded. Close and open the window again.". Per row: "Edit" (also by tapping the row), "Route" (the routing panel
-with that station chosen) and "Delete", which asks "Delete «<name>»?". Below, the "Product/category
-routing → station" panel: the list of what goes to each station (its name, whether it is a Product or a
-Category, and the station) with "Remove" per row, and "Route" opens the panel to choose the station and a product or a
-category of the catalogue ("Save routing"). Empty: "No stations." and "Nothing routed yet: everything goes
-to «No station».". Loading: the skeleton. Error: the table's, with retry; each rejection inside its form or
-its dialog. The actions only show to whoever can manage stations (manager, administrator, owner).
+<!-- from WORKBOOK.md sha256:69d04c6b0138 -->
+Menu **Kitchen → Stations**. A single table, which fills the screen: Station (with its colour), Destination
+("Screen and paper", "Screen only", "Paper only"), Printer (the function —"Kitchen", "Bar"— and, if one was
+chosen, the specific printer), In progress (dishes to cook at that station), Active ("Yes"/"No") and Receives (the
+categories that go to it, by their name, and how many single products: "Drinks, Coffees and 2 products"; "—" if it
+receives nothing), which is the first column to hide when it does not fit; search box "Search station…". "Add
+station" opens the panel with Name ("e.g. Grill"), Colour, Destination, Printer function, Printer ("Printer of its
+function" or one of the active printers of Printing; the one the station already had and Printing does not have
+shows as "<name> (not in Printing)"), "Categories it receives", "Single products" and Active. With no printers to
+choose, "Add a printer in Printing to choose one." shows under Printer, and if they could not be read, "The
+printers could not be loaded. Close and open the window again.". Both selections are multiple and offer the
+categories and the products of Inventory's catalogue; the option that goes to another station today says so
+("Drinks · at Bar"). While the catalogue loads, they wait; if it could not be read, "The catalogue could not be
+loaded. Close and open the window again." shows under them. Per row: "Edit" (also by tapping the row) and
+"Delete", which asks "Delete «<name>»?". Empty: "No stations.". Loading: the skeleton.
+Error: the table's, with retry; each rejection inside its form or its dialog. The actions only show to whoever
+can manage stations (manager, administrator, owner).
 
 ### History
 <!-- from WORKBOOK.md sha256:4f37fd6b4274 -->
@@ -230,13 +233,13 @@ kitchen works from the screen" and "Default order type" ("Dine in", "Takeaway", 
 form with the field marked.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:487762f587bb -->
+<!-- from WORKBOOK.md sha256:43a02e276cbb -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
 | Display | "Loading the display…" | "No tickets on the line." · "Nothing waiting to be picked up." · "Nothing left to cook." | "Could not load the kitchen display" + Retry |
 | Tickets | table skeleton | "No tickets." (with a search: "No results") | the table's + Retry |
-| Stations | table skeleton | "No stations." | the table's + Retry |
+| Stations | table skeleton; in a station's window, its two selections wait for the catalogue | "No stations." (with a search: "No results") | the table's + Retry; the catalogue's, under its selections |
 | History | table skeleton | "No recent kitchen activity." | the table's + Retry |
 | Settings | "Loading settings…" | — | "Could not load the settings." + Retry |
 
@@ -285,7 +288,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | KITCHEN-F32 | Highlight the customer's allergy on the card and on paper | done |
 
 ### KITCHEN-F01 Create a station
-<!-- from WORKBOOK.md sha256:01761eb69682 -->
+<!-- from WORKBOOK.md sha256:eb8440e24cb2 -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
@@ -298,8 +301,8 @@ Steps:
 3. Press "Create station": the panel closes and the station shows in the table, "Active: Yes", "In
    progress: 0".
 In: what whoever creates it writes.
-Out: the station (announces: station created). A new station receives nothing until products or
-categories are routed to it (KITCHEN-F04): what is sent without a route shows under "No station". Asked of
+Out: the station (announces: station created). A new station receives nothing until categories or products are
+chosen for it, in its own window (KITCHEN-F04): what is sent without a route shows under "No station". Asked of
 the assistant, on creating it it says nothing reaches it yet and offers to route the products or categories
 to it.
 If it fails: the rejection shows inside the panel; the reason of a field, under it, and it goes away as soon
@@ -315,13 +318,13 @@ station keeps the printer it is given. Whoever cannot manage stations does not s
 Involved: KITCHEN-F02, KITCHEN-F03, KITCHEN-F04, KITCHEN-F08, PRINTING-F04
 
 ### KITCHEN-F02 Edit, rename or switch off a station
-<!-- from WORKBOOK.md sha256:6b7bddfebcdd -->
+<!-- from WORKBOOK.md sha256:087527b1a9aa -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
 Steps:
 1. Tap the row (or "Edit"): "Edit station · Grill" opens.
-2. Change the name, the colour, the destination, the printer or "Active".
+2. Change the name, the colour, the destination, the printer, "Active" or what it receives.
 3. Press "Save": the table updates.
 In: the station and what changes.
 Out: the changed station (announces: station changed). Switching it off makes the dishes sent afterwards
@@ -352,24 +355,33 @@ them to another station first.", inside the dialog.
 Involved: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10
 
 ### KITCHEN-F04 Send products and categories to a station (and remove them)
-<!-- from WORKBOOK.md sha256:cc85b5fca296 -->
+<!-- from WORKBOOK.md sha256:2ebe4753b864 -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
 Steps:
-1. In the "Product/category routing → station" panel, press "Route": choose the station and a product or
-   a category (by its name, from Inventory's catalogue).
-2. Press "Save routing": it shows in the routing list, replacing the one it had.
-3. "Remove" on a row of the routing deletes it: what is sent afterwards will go by its category or to "No
-   station".
+1. Open the station: tap its row (or "Edit"), or press "Add station" for a new one.
+2. In "Categories it receives" tick the categories of Inventory's catalogue that go to it and, in "Single
+   products", the products that must go to it even though their category goes to another one. The option that
+   already goes to another station says so ("Drinks · at Bar"); on ticking it, a notice below says "Drinks stops
+   going to Bar".
+3. Untick what no longer goes to it: the notice says that category goes to "No station" or that product will go by
+   its category or to "No station".
+4. Press "Save" (or "Create station"): the window closes and the Receives column shows it.
 In: the station and Inventory's products and categories.
-Out: the routing (announces: routing changed). It only affects what is sent afterwards. On sending, each
+Out: what the station receives, exactly as it was left in the window (announces: routing changed, once for each
+product or category that changes). A category or a product goes to a single station: ticking it in another one
+takes it from the one it had. "Save" saves the station first and then what it receives. It only affects what is
+sent afterwards. On sending, each
 dish goes to the station of its product; if it has none, to the one of its category (the one the line
 brings from Sales); if not, "No station", which shows on the display and prints on the kitchen printer. A
 drink routed to a bar station prints on the bar's printer; if its check has no title or channel, the
 ticket is "Dine in", never "Takeaway".
-If it fails: routing to an inactive station is rejected ("That station is switched off: switch it on or
-choose another one."); a product, a category or a station that does not exist, too. If someone deletes it
+If it fails: ticking something new on an inactive station (also if it is switched off in the same window) is
+rejected inside the form ("That station is switched off: switch it on or choose another one."), with the rest of
+the station already saved; taking away what it receives is allowed. If on creating a station what it receives is
+rejected, the station stays created and the window goes on to edit it ("Edit station · Grill") with the rejection
+inside. A product, a category or a station that does not exist is rejected too. If someone deletes it
 at that same moment, the routing is rejected all the same or saved before the deletion: it never gives an
 error. Asked of the assistant, a product, a category or a station said in words that fits several or none brings
 up no card: the assistant asks which one.

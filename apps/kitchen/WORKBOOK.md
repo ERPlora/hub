@@ -104,9 +104,9 @@ ERPlora no inventa flujos: adopta los que el mercado ya probó.
 - Configuración inicial, paso a paso:
   1. En **Cocina → Estaciones**, crea las estaciones reales (Plancha, Barra, Postres) con su destino
      (pantalla, papel o ambos) y su impresora (KITCHEN-F01).
-  2. En el panel «Enrutado producto/categoría → estación», manda cada categoría a su estación y los
-     productos sueltos que deban ir a otra (KITCHEN-F04). Lo que no tenga estación sale en la pantalla
-     bajo «Sin estación» y por la impresora de cocina.
+  2. En la ventana de cada estación, elige en «Categorías que recibe» las categorías que van a ella y, en
+     «Productos sueltos», los productos que deban ir a ella aunque su categoría vaya a otra (KITCHEN-F04).
+     Lo que no tenga estación sale en la pantalla bajo «Sin estación» y por la impresora de cocina.
   3. En **Cocina → Ajustes**, ajusta los avisos ámbar y rojo, el sonido y, si se quiere, el pase en
      papel. Si en la cocina nadie va a marcar nada en la pantalla, apaga «La cocina trabaja con la
      pantalla» (KITCHEN-F26).
@@ -173,24 +173,26 @@ tabla con reintento; un rechazo de una acción sale en su diálogo o encima de l
 dentro del panel.
 
 ### Estaciones
-Las estaciones de tu cocina (plancha, barra, postres…), cada una con su color, dónde sale lo suyo (en la pantalla,
-en papel o en las dos) y por qué impresora. Con «Añadir estación» creas una; en cada fila la cambias, la eliminas o
-le mandas productos. Debajo, el enrutado dice qué productos y categorías van a cada estación: lo que no tiene
+Las estaciones de tu cocina (plancha, barra, postres…), cada una con su color, lo que recibe, dónde sale lo suyo (en
+la pantalla, en papel o en las dos) y por qué impresora. Con «Añadir estación» creas una; en cada fila la cambias o la
+eliminas. En la ventana de cada estación eliges las categorías y los productos que van a ella: lo que no tiene
 estación sale en «Sin estación» y por la impresora de cocina.
 
 #### Detalle
-Menú **Cocina → Estaciones**. Tabla: Estación (con su color), Destino («Pantalla y papel», «Solo
-pantalla», «Solo papel»), Impresora (la función —«Cocina», «Barra»— y, si se eligió, la impresora
-concreta), En curso (platos por hacer de esa estación) y Activa («Sí»/«No»); buscador «Buscar
-estación…». «Añadir estación» abre el panel con Nombre («p. ej. Plancha»), Color, Destino, Función de
-impresora, Impresora («La impresora de su función» o una de las impresoras activas de Impresión; la que la
-estación ya tenía y Impresión no tiene sale como «<nombre> (no está en Impresión)») y Activa. Sin impresoras
-para elegir, debajo de Impresora sale «Añade una impresora en Impresión para elegirla.», y si no se han podido
-leer, «No se han podido cargar las impresoras. Cierra y vuelve a abrir la ventana.». Por fila: «Editar» (también tocando la fila), «Enrutar» (el
-panel del enrutado con esa estación elegida) y «Eliminar», que pregunta «¿Eliminar «<nombre>»?». Debajo, el panel «Enrutado producto/categoría → estación»: la lista de lo que va a cada
-estación (su nombre, si es Producto o Categoría, y la estación) con «Quitar» por fila, y «Enrutar» abre el
-panel para elegir la estación y un producto o una categoría del catálogo («Guardar enrutado»). Vacía:
-«Sin estaciones.» y «Nada enrutado todavía: todo sale en «Sin estación».». Cargando: el esqueleto.
+Menú **Cocina → Estaciones**. Una sola tabla, que llena la pantalla: Estación (con su color), Destino
+(«Pantalla y papel», «Solo pantalla», «Solo papel»), Impresora (la función —«Cocina», «Barra»— y, si se eligió,
+la impresora concreta), En curso (platos por hacer de esa estación), Activa («Sí»/«No») y Recibe (las categorías
+que van a ella, por su nombre, y cuántos productos sueltos: «Bebidas, Cafés y 2 productos»; «—» si no recibe
+nada), que es la primera columna que se esconde cuando no cabe; buscador «Buscar estación…». «Añadir estación»
+abre el panel con Nombre («p. ej. Plancha»), Color, Destino, Función de impresora, Impresora («La impresora de su
+función» o una de las impresoras activas de Impresión; la que la estación ya tenía y Impresión no tiene sale como
+«<nombre> (no está en Impresión)»), «Categorías que recibe», «Productos sueltos» y Activa. Sin impresoras para
+elegir, debajo de Impresora sale «Añade una impresora en Impresión para elegirla.», y si no se han podido leer,
+«No se han podido cargar las impresoras. Cierra y vuelve a abrir la ventana.». Las dos selecciones son múltiples
+y ofrecen las categorías y los productos del catálogo de Inventario; la opción que hoy va a otra estación lo dice
+(«Bebidas · en Barra»). Mientras el catálogo carga, esperan; si no se ha podido leer, debajo sale «No se ha podido
+cargar el catálogo. Cierra y vuelve a abrir la ventana.». Por fila: «Editar» (también tocando la fila) y
+«Eliminar», que pregunta «¿Eliminar «<nombre>»?». Vacía: «Sin estaciones.». Cargando: el esqueleto.
 Error: el de la tabla con reintento; cada rechazo dentro de su formulario o de su diálogo. Las
 acciones solo salen a quien puede gestionar estaciones (responsable, administrador, propietario).
 
@@ -231,7 +233,7 @@ campo marcado.
 |---|---|---|---|
 | Pantalla | «Cargando la pantalla…» | «No hay comandas en marcha.» · «No hay nada esperando a recoger.» · «No queda nada por cocinar.» | «No se pudo cargar la pantalla de cocina» + Reintentar |
 | Comandas | esqueleto de la tabla | «Sin comandas.» (con búsqueda: «Sin resultados») | el de la tabla + Reintentar |
-| Estaciones | esqueleto de la tabla | «Sin estaciones.» | el de la tabla + Reintentar |
+| Estaciones | esqueleto de la tabla; en la ventana de una estación, sus dos selecciones esperan al catálogo | «Sin estaciones.» (con búsqueda: «Sin resultados») | el de la tabla + Reintentar; el del catálogo, debajo de sus selecciones |
 | Historial | esqueleto de la tabla | «Sin actividad reciente en cocina.» | el de la tabla + Reintentar |
 | Ajustes | «Cargando ajustes…» | — | «No se pudieron cargar los ajustes.» + Reintentar |
 
@@ -290,9 +292,10 @@ Pasos:
 3. Pulsa «Crear estación»: el panel se cierra y la estación sale en la tabla, «Activa: Sí», «En
    curso: 0».
 Entra: lo que escribe quien la crea.
-Sale: la estación (avisa: estación creada). Una estación nueva no recibe nada hasta que se le enrutan
-productos o categorías (KITCHEN-F04): lo que se envía sin enrutar sale en «Sin estación». Pedida al
-asistente, al crearla dice que aún no le llega nada y se ofrece a enrutarle los productos o las categorías.
+Sale: la estación (avisa: estación creada). Una estación nueva no recibe nada hasta que se le eligen
+categorías o productos, en su misma ventana (KITCHEN-F04): lo que se envía sin enrutar sale en «Sin estación».
+Pedida al asistente, al crearla dice que aún no le llega nada y se ofrece a enrutarle los productos o las
+categorías.
 Si falla: el rechazo sale dentro del panel; el motivo de un campo, debajo de él, y se quita en cuanto se
 corrige ese campo, aunque otro diga lo mismo. Un nombre que ya tiene otra estación viva se rechaza
 («Ya hay una estación con ese nombre. Elige otro nombre.»); el de una eliminada vuelve a estar libre.
@@ -310,7 +313,7 @@ Actor: responsable, administrador
 Pantalla: Estaciones
 Pasos:
 1. Toca la fila (o «Editar»): se abre «Editar estación · Plancha».
-2. Cambia el nombre, el color, el destino, la impresora o «Activa».
+2. Cambia el nombre, el color, el destino, la impresora, «Activa» o lo que recibe.
 3. Pulsa «Guardar»: la tabla se actualiza.
 Entra: la estación y lo que cambia.
 Sale: la estación cambiada (avisa: estación cambiada). Desactivarla hace que los platos que se envíen
@@ -343,19 +346,26 @@ Estado: hecho
 Actor: responsable, administrador
 Pantalla: Estaciones
 Pasos:
-1. En el panel «Enrutado producto/categoría → estación», pulsa «Enrutar»: elige la estación y un
-   producto o una categoría (por su nombre, del catálogo de Inventario).
-2. Pulsa «Guardar enrutado»: sale en la lista del enrutado, sustituyendo el que tuviera.
-3. «Quitar» en una fila del enrutado lo borra: lo que se envíe después irá por su categoría o «Sin
-   estación».
+1. Abre la estación: toca su fila (o «Editar»), o pulsa «Añadir estación» para una nueva.
+2. En «Categorías que recibe» marca las categorías del catálogo de Inventario que van a ella y, en «Productos
+   sueltos», los productos que deban ir a ella aunque su categoría vaya a otra. La opción que ya va a otra
+   estación lo dice («Bebidas · en Barra»); al marcarla, un aviso debajo dice «Bebidas deja de ir a Barra».
+3. Desmarca lo que ya no va a ella: el aviso dice que esa categoría pasa a «Sin estación» o que ese producto
+   irá por su categoría o a «Sin estación».
+4. Pulsa «Guardar» (o «Crear estación»): la ventana se cierra y la columna Recibe lo enseña.
 Entra: la estación y los productos y categorías de Inventario.
-Sale: el enrutado (avisa: enrutado cambiado). Solo afecta a lo que se envíe después. Al enviar, cada
+Sale: lo que recibe la estación, exactamente como quedó en la ventana (avisa: enrutado cambiado, una vez por cada
+producto o categoría que cambia). Una categoría o un producto va a una sola estación: marcarlo en otra lo quita de
+la que tenía. «Guardar» guarda primero la estación y después lo que recibe. Solo afecta a lo que se envíe después. Al enviar, cada
 plato va a la estación de su producto; si no tiene, a la de su categoría (la que la línea trae de
 Ventas); si no, «Sin estación», que se ve en la pantalla y sale por la impresora de cocina. Una bebida
 enrutada a una estación de barra sale por la impresora de la barra; si su cuenta no tiene título ni
 canal, la comanda es «En sala», nunca «Para llevar».
-Si falla: enrutar a una estación inactiva se rechaza («Esa estación está desactivada: actívala o elige
-otra.»); un producto, una categoría o una estación que no existe, también. Si alguien lo borra en ese mismo
+Si falla: marcar algo nuevo en una estación inactiva (también si se desactiva en la misma ventana) se rechaza
+dentro del formulario («Esa estación está desactivada: actívala o elige otra.»), con lo demás de la estación ya
+guardado; quitarle lo que recibe sí se puede. Si al crear una estación se rechaza lo que recibe, la estación queda
+creada y la ventana pasa a editarla («Editar estación · Plancha») con el rechazo dentro. Un producto, una categoría o una
+estación que no existe también se rechaza. Si alguien lo borra en ese mismo
 momento, el enrutado se rechaza igual o se guarda antes del borrado: nunca da error. Pedido al asistente, un
 producto, una categoría o una estación dichos con palabras que valen para varios o para ninguno no sacan tarjeta:
 el asistente pregunta cuál.
@@ -909,7 +919,7 @@ Implicados: SALE-F20, SALE-F40, SALE-F41, INVENTORY-F35, KITCHEN-F05, KITCHEN-F0
 | Una comanda por id, número o etiqueta («la mesa 4») | ver comandas | F21, F32 | `kitchen.ticket.get` |
 | Las comandas de una cuenta de Ventas | ver comandas | F19 | `kitchen.ticket.by_order` |
 | Las comandas nuevas de las últimas 24 horas para el aviso del dispositivo, también las aún no guardadas | ver comandas | F05, F16 | `kitchen.ticket.notices` |
-| Las estaciones, con lo que tienen en curso | ver comandas | F01–F03 | `kitchen.station.list` |
+| Las estaciones, con lo que tienen en curso y lo que reciben (las categorías por su nombre y cuántos productos) | ver comandas | F01–F04 | `kitchen.station.list` |
 | Una estación por su id o su nombre: lo que lee la tarjeta del asistente para nombrarla (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F02, F03, F04 | `kitchen.station.get` |
 | La estación de los platos dicha en un solo texto (su id, su nombre o «none»): lo que lee la tarjeta del asistente al marcar o recuperar platos, «Sin estación» para los que no tienen (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F11, F12 | `kitchen.station.scope` |
 | Un plato de una comanda por su id, guardada o recién enviada: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver comandas | F11, F12 | `kitchen.item.get` |
@@ -918,6 +928,7 @@ Implicados: SALE-F20, SALE-F40, SALE-F41, INVENTORY-F35, KITCHEN-F05, KITCHEN-F0
 | El producto de un plato de una comanda a mano por su id, su nombre o su SKU, como lo busca la acción: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | enviar | F23 | `kitchen.item.product` |
 | Los productos de todos los platos de una comanda a mano, como los busca la acción: con lo que la acción los comprueba antes de su tarjeta (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | enviar | F23 | `kitchen.ticket.products` |
 | El enrutado de productos y categorías | ver comandas | F04 | `kitchen.routing.list` |
+| Las categorías y los productos vivos de Inventario, cada uno con la estación a la que va hoy, en una sola lectura: lo que ofrece la ventana de una estación; no es herramienta del asistente | gestionar estaciones | F04 | `kitchen.routing.catalog` |
 | Los ajustes (los de fábrica si nunca se guardaron) | ver comandas | F26 | `kitchen.settings.get` |
 | El historial | ver el historial | F25 | `kitchen.log.list` |
 
@@ -938,6 +949,7 @@ Implicados: SALE-F20, SALE-F40, SALE-F41, INVENTORY-F35, KITCHEN-F05, KITCHEN-F0
 | Recupera platos | cambiar comandas | F12 | `kitchen.item.recall` |
 | Crea, cambia y elimina estaciones (eliminar, riesgo alto) | gestionar estaciones | F01–F03 | `kitchen.station.create`, `.update`, `.delete` |
 | Enruta y quita el enrutado | gestionar estaciones | F04 | `kitchen.routing.set`, `kitchen.routing.clear` |
+| Deja lo que recibe una estación exactamente como las listas dadas: lo que no está deja de ir a ella y lo que iba a otra pasa a ella | gestionar estaciones | F04 | `kitchen.routing.replace` |
 | Guarda los ajustes | ajustes | F26 | `kitchen.settings.update` |
 | Pone al día las comandas de una cuenta con lo que hizo Ventas (reacción del sistema) | sistema | F27–F29 | `kitchen.ticket.sync` |
 
@@ -1085,7 +1097,9 @@ que no tiene ningún papel: solo el sistema (`*`).
   apunta a la fila, la fila al final): el «Eliminar» de Inventario o el del admin espera a la ruta, uno ya en
   curso se lee terminado, como uno borrado antes (404 `kitchen.product_not_found`,
   `kitchen.category_not_found`, `kitchen.station_not_found`), y nunca hay un 500, un interbloqueo ni una ruta
-  creada a algo ya borrado. Quitar una ruta solo la bloquea (no nombra nada). Probado con hilos en
+  creada a algo ya borrado. Quitar una ruta solo la bloquea (no nombra nada). **Reemplazar** lo que recibe una
+  estación bloquea la estación y recorre lo que cambia ordenado por id, con esas mismas reglas para cada producto
+  o categoría, así dos guardados a la vez no se esperan en círculo. Probado con hilos en
   `test_concurrency.py`. Las mismas reglas las aplica la lectura sin escribir
   (`queries.state.effective`): F29 (plato anulado), F28 (cuenta anulada) y F27 (cerrada: la Lista desde
   antes del cierre pasa a Servida; la de papel o con la cocina en papel desde antes del cierre, a

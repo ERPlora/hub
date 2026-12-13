@@ -335,6 +335,37 @@ def reroute_mains(w):
     return route_mains(w)
 
 
+def replace_grill(w, products=(), categories=()):
+    """Everything the grill receives, saved from its window: exactly these products and categories."""
+    data = {
+        "station_id": str(w.grill.id),
+        "product_ids": [str(row.pk) for row in products],
+        "category_ids": [str(row.pk) for row in categories],
+    }
+    return lambda: run("kitchen.routing.replace", data)
+
+
+def grill_gets_burger(w):
+    return replace_grill(w, products=[w.burger])
+
+
+def grill_takes_burger(w):
+    """The burger went to the bar; the grill's window takes it."""
+    route_product(w.burger.id, w.bar)
+    return grill_gets_burger(w)
+
+
+def grill_gets_mains(w):
+    return replace_grill(w, categories=[w.mains])
+
+
+def grill_takes_mains(w):
+    from .conftest import route_category
+
+    route_category(w.mains.id, w.bar)
+    return grill_gets_mains(w)
+
+
 #: Each route that names a product or a category of Inventory: how it is prepared (the call it makes), the
 #: statement that writes it down, what it names and the refusal of one deleted before.
 ROUTE_WRITES = {
@@ -349,6 +380,15 @@ ROUTE_WRITES = {
     "category": (route_mains, 'INSERT INTO "kitchen_categoryroute"', "mains", "kitchen.category_not_found"),
     "category_replaced": (
         reroute_mains,
+        'UPDATE "kitchen_categoryroute"',
+        "mains",
+        "kitchen.category_not_found",
+    ),
+    "window_product": (grill_gets_burger, 'INSERT INTO "kitchen_productroute"', "burger", "kitchen.product_not_found"),
+    "window_product_moved": (grill_takes_burger, 'UPDATE "kitchen_productroute"', "burger", "kitchen.product_not_found"),
+    "window_category": (grill_gets_mains, 'INSERT INTO "kitchen_categoryroute"', "mains", "kitchen.category_not_found"),
+    "window_category_moved": (
+        grill_takes_mains,
         'UPDATE "kitchen_categoryroute"',
         "mains",
         "kitchen.category_not_found",
@@ -394,23 +434,25 @@ def reads_the_route(sql: str) -> bool:
     return sql.lstrip().upper().startswith("SELECT") and '"kitchen_productroute"' in sql
 
 
+@pytest.mark.parametrize("write", [route_burger, grill_gets_burger], ids=["routing.set", "routing.replace"])
 @pytest.mark.parametrize("moment", ["before", "after"])
-def test_replacing_a_route_while_the_hub_admin_deletes_its_product_is_no_deadlock(world, moment):
+def test_replacing_a_route_while_the_hub_admin_deletes_its_product_is_no_deadlock(world, moment, write):
     route_product(world.burger.id, world.bar)
     with admin_deletes_around(locks_the_route, world.burger, moment) as deletions:
-        outcome = answered(route_burger(world))
+        outcome = answered(write(world))
     assert deletions == ["ok"]
     assert not isinstance(outcome, Exception) or isinstance(outcome, OperationError), outcome
     assert not Product.objects.filter(pk=world.burger.pk).exists()
     assert not routes_to(world.burger).exists()
 
 
+@pytest.mark.parametrize("write", ["routing.clear", "routing.replace"])
 @pytest.mark.parametrize("moment", ["before", "after"])
-def test_clearing_a_route_while_the_hub_admin_deletes_its_product_is_no_deadlock(world, moment):
+def test_clearing_a_route_while_the_hub_admin_deletes_its_product_is_no_deadlock(world, moment, write):
     route_product(world.burger.id, world.grill)
     clear = lambda: run("kitchen.routing.clear", {"product_id": str(world.burger.id)})  # noqa: E731
     with admin_deletes_around(reads_the_route, world.burger, moment) as deletions:
-        outcome = answered(clear)
+        outcome = answered(clear if write == "routing.clear" else replace_grill(world))
     assert deletions == ["ok"]
     # Cleared before the deletion, or not found once it ended: never a 500.
     assert not isinstance(outcome, Exception) or isinstance(outcome, OperationError), outcome
@@ -460,6 +502,7 @@ def route_station():
 #: station down and where it lands.
 STATION_WRITES = {
     "routing.set": (route_burger, 'INSERT INTO "kitchen_productroute"', route_station),
+    "routing.replace": (grill_gets_burger, 'INSERT INTO "kitchen_productroute"', route_station),
     "round": (a_fired_round, 'INSERT INTO "kitchen_ticketitem"', dish_station),
     "ticket.create": (a_ticket_by_hand, 'INSERT INTO "kitchen_ticketitem"', dish_station),
 }
@@ -480,10 +523,11 @@ def test_a_station_deleted_while_a_write_names_it_waits_for_the_write(world, wri
     assert landed() == world.grill.id
 
 
+@pytest.mark.parametrize("write", [route_burger, grill_gets_burger], ids=["routing.set", "routing.replace"])
 @pytest.mark.parametrize("how", ["admin", "admin_bulk"])
-def test_a_station_being_deleted_when_a_route_is_set_is_not_found(world, how):
+def test_a_station_being_deleted_when_a_route_is_set_is_not_found(world, how, write):
     with deleted_in_flight(world.grill, how, when=IN_LINE) as deletions:
-        outcome = attempt(route_burger(world))
+        outcome = attempt(write(world))
     assert deletions == ["ok"]
     assert isinstance(outcome, NotFound), outcome
     assert (outcome.status, outcome.code) == (404, "kitchen.station_not_found")

@@ -1,8 +1,9 @@
 // flow: KITCHEN-F01, KITCHEN-F02, KITCHEN-F03, KITCHEN-F04 — Kitchen → Stations in Chrome, by hand, with the real
 // Inventory app: «Add station» creates one (a name another live station has is refused inside the panel); a tap on
-// its row edits, renames and deactivates it; «Route» sends a product and a category of the catalogue to a station
-// and «Remove» takes a route away; «Delete» asks first, refuses a station with routes and deletes it once it has
-// none. The list keeps its rows on a phone and on a tablet and the panel has one main button. The printer of a
+// its row edits, renames and deactivates it; its window ticks the categories and the single products of the catalogue
+// it receives, which its row's «Receives» says, and unticking them takes them away; a station switched off refuses
+// what is new inside its window; «Delete» asks first, refuses a station that receives something and deletes it once
+// it receives nothing. The list keeps its rows on a phone and on a tablet and the panel has one main button. The printer of a
 // station is chosen among the business's printers of Printing; one it does not have is refused under its field.
 // Each screen in 390×844, 834×1112 and 1440×900 (`APP-KITCHEN-<flow>-<size>`). What a run creates — stations and a
 // printer «E2E KST <run> …», products `E2E-KST-<run>-…` and the category «E2E KST <run>» — is deleted after it.
@@ -15,7 +16,7 @@ import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { capture, SIZES } from './kitchen-helpers';
 import { stamp } from './sale-helpers';
-import { ownerPage, pick, rowAction } from './service-helpers';
+import { ownerPage, rowAction } from './service-helpers';
 
 const RUN = stamp();
 const TAG = `E2E KST ${RUN}`;
@@ -58,8 +59,26 @@ async function choose(page: Page, select: Locator, text: string): Promise<void> 
   await page.locator('ion-popover.select-popover').waitFor({ state: 'detached' });
 }
 
+/** Ticks or unticks the option holding `text` in a multiple `ion-select` (popover interface), and closes its list. */
+async function tick(page: Page, select: Locator, text: string): Promise<void> {
+  await select.click();
+  const popover = page.locator('ion-popover.select-popover');
+  await popover.locator('ion-checkbox').filter({ hasText: text }).click();
+  await page.keyboard.press('Escape');
+  await popover.waitFor({ state: 'detached' });
+}
+
+/** The station's window in each size with its main button in view, then saved: it closes. */
+async function captureThenSave(page: Page, form: Locator, flow: string): Promise<void> {
+  const submit = form.locator('[data-testid=kitchen-station-form-submit]');
+  await capture(page, flow, async () => {
+    await expect(submit).toBeInViewport();
+  });
+  await submit.click();
+  await expect(form).toBeHidden();
+}
+
 const row = (page: Page, name: string): Locator => shown(page).locator('[data-testid=kitchen-stations-row]').filter({ hasText: name }).first();
-const route = (page: Page, text: string): Locator => shown(page).locator('[data-testid=kitchen-routing-row]').filter({ hasText: text }).first();
 
 test.beforeAll(async ({ browser }) => {
   cleanRun();
@@ -87,11 +106,7 @@ test('KITCHEN-F01, F02: «Add station» creates one, a taken name is refused in 
     await expect(form.locator('[data-testid=kitchen-station-form-submit]')).toHaveText('Create station');
     await form.locator('[data-testid=kitchen-station-form-name] input').fill(GRILL);
     await choose(page, form.locator('[data-testid=kitchen-station-form-printer_usage]'), 'Bar');
-    await capture(page, 'KITCHEN-F01', async () => {
-      await expect(form.locator('[data-testid=kitchen-station-form-submit]')).toBeInViewport();
-    });
-    await form.locator('[data-testid=kitchen-station-form-submit]').click();
-    await expect(form).toBeHidden();
+    await captureThenSave(page, form, 'KITCHEN-F01');
     await expect(row(page, GRILL)).toContainText('Screen and paper');
     await expect(row(page, GRILL)).toContainText('Bar');
     await expect(row(page, GRILL)).toContainText('Yes');
@@ -151,37 +166,43 @@ test('KITCHEN-F01, F02: «Add station» creates one, a taken name is refused in 
   }
 });
 
-test('KITCHEN-F04, F03: «Route» sends a product and a category to a station, «Remove» takes one away, and «Delete» waits until nothing is routed', async ({ browser }) => {
+test('KITCHEN-F04, F03: a station\'s window ticks what it receives, a switched-off one refuses it, and «Delete» waits until it receives nothing', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/kitchen/stations', { width: 1440, height: 900 });
   try {
-    const view = shown(page);
     const grill = await stationId(context, GRILL);
-    await expect(row(page, GRILL)).toBeVisible();
+    const form = page.locator('ion-modal[data-testid=kitchen-station-form]');
+    const notice = form.locator('[data-testid=kitchen-station-form-routing-notice]');
+    const categories = form.locator('[data-testid=kitchen-station-form-categories]');
+    const products = form.locator('[data-testid=kitchen-station-form-products]');
+    await expect(row(page, GRILL)).toContainText('—');
 
-    // KITCHEN-F04: the product by its name, from the station's own «Route».
-    await rowAction(page, 'kitchen-stations', grill, 'route');
-    const form = page.locator('ion-modal[data-testid=kitchen-route-form]');
-    await expect(form).toBeVisible();
-    await expect(form.locator('[data-testid=kitchen-route-form-station]')).toContainText(GRILL);
-    await pick(page, 'kitchen-route-form-product', burger.sku, burger.name);
-    await capture(page, 'KITCHEN-F04', async () => {
-      await expect(form.locator('[data-testid=kitchen-route-form-submit]')).toBeInViewport();
+    // KITCHEN-F04: the category and the product, ticked in the station's own window.
+    await row(page, GRILL).click();
+    await expect(form.locator('[data-testid=kitchen-station-form-name] input')).toHaveValue(GRILL);
+    await tick(page, categories, CATEGORY);
+    await tick(page, products, burger.name);
+    await expect(categories).toContainText(CATEGORY);
+    await captureThenSave(page, form, 'KITCHEN-F04');
+    await expect(row(page, GRILL)).toContainText(`${CATEGORY} and 1 product`);
+
+    // A station switched off (the Bar, since KITCHEN-F02) takes nothing new: the option says where it goes today, the
+    // notice what ticking it moves, and Save is refused inside the window.
+    await row(page, `${BAR} 2`).click();
+    await tick(page, categories, CATEGORY);
+    await expect(notice).toContainText(`${CATEGORY} stops going to ${GRILL}`);
+    await form.locator('[data-testid=kitchen-station-form-submit]').click();
+    await expect(form).toContainText('That station is switched off: switch it on or choose another one.');
+    await expect(categories).not.toHaveClass(/select-disabled/);
+    await capture(page, 'KITCHEN-F04-refused', async () => {
+      await notice.scrollIntoViewIfNeeded();
+      await expect(notice).toBeInViewport();
     });
-    await form.locator('[data-testid=kitchen-route-form-submit]').click();
+    await tick(page, categories, CATEGORY);
+    await form.locator('[data-testid=kitchen-station-form-cancel]').click();
     await expect(form).toBeHidden();
-    await expect(route(page, burger.name)).toContainText('Product');
-    await expect(route(page, burger.name)).toContainText(GRILL);
+    await expect(row(page, GRILL)).toContainText(`${CATEGORY} and 1 product`);
 
-    // The category, from the routing's own «Route».
-    await view.locator('[data-testid=kitchen-routing-primary-action]').click();
-    await choose(page, form.locator('[data-testid=kitchen-route-form-station]'), GRILL);
-    await form.locator('[data-testid=kitchen-route-form-kind] ion-segment-button').filter({ hasText: 'Category' }).click();
-    await pick(page, 'kitchen-route-form-category', CATEGORY, CATEGORY);
-    await form.locator('[data-testid=kitchen-route-form-submit]').click();
-    await expect(form).toBeHidden();
-    await expect(route(page, CATEGORY)).toContainText('Category');
-
-    // KITCHEN-F03: with routes, «Delete» asks and then says why it cannot.
+    // KITCHEN-F03: receiving something, «Delete» asks and then says why it cannot.
     await rowAction(page, 'kitchen-stations', grill, 'delete');
     const dialog = page.locator('ion-modal[data-testid=kitchen-stations-delete]');
     await expect(dialog).toContainText(`Delete “${GRILL}”?`);
@@ -193,11 +214,15 @@ test('KITCHEN-F04, F03: «Route» sends a product and a category to a station, �
     await dialog.locator('[data-testid=kitchen-stations-delete-cancel]').click();
     await expect(row(page, GRILL)).toBeVisible();
 
-    // «Remove» on each route; then the station goes.
-    await route(page, burger.name).locator('[data-testid$=-remove]').click();
-    await expect(route(page, burger.name)).toHaveCount(0);
-    await route(page, CATEGORY).locator('[data-testid$=-remove]').click();
-    await expect(route(page, CATEGORY)).toHaveCount(0);
+    // Unticked in its window, it receives nothing; then the station goes.
+    await row(page, GRILL).click();
+    await tick(page, categories, CATEGORY);
+    await tick(page, products, burger.name);
+    await expect(notice).toContainText(`${CATEGORY} goes to “No station”`);
+    await expect(notice).toContainText(`${burger.name} will go by its category or to “No station”`);
+    await form.locator('[data-testid=kitchen-station-form-submit]').click();
+    await expect(form).toBeHidden();
+    await expect(row(page, GRILL)).toContainText('—');
     await rowAction(page, 'kitchen-stations', grill, 'delete');
     await dialog.locator('[data-testid=kitchen-stations-delete-submit]').click();
     await expect(row(page, GRILL)).toHaveCount(0);
@@ -207,7 +232,6 @@ test('KITCHEN-F04, F03: «Route» sends a product and a category to a station, �
     await context.close();
   }
 });
-
 
 test('KITCHEN-F01: the printer of a station is one of the business’s, chosen in the panel; one it does not have is refused', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/kitchen/stations', { width: 1440, height: 900 });

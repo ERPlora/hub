@@ -1,9 +1,11 @@
 <script setup lang="ts">
-// A station's dialog (WORKBOOK «Pantallas · Estaciones»; KITCHEN-F01, F02): Name («e.g. Grill»), Colour (the
+// A station's dialog (WORKBOOK «Pantallas · Estaciones»; KITCHEN-F01, F02, F04): Name («e.g. Grill»), Colour (the
 // chip of the display), Destination (screen and paper, screen only, paper only), Printer function (Kitchen,
-// Bar), Printer (the printer of its function, or one of the business's printers, read from Printing as it opens) and
-// Active. «Create station»; editing, «Save» with only what changed. A refusal shows in the dialog and what was typed
-// stays.
+// Bar), Printer (the printer of its function, or one of the business's printers, read from Printing as it opens), the
+// categories and single products it receives (Inventory's catalogue, read as it opens) and Active. «Create station»;
+// editing, «Save» with only what changed. The station is saved first and then what it receives, so a station switched
+// off in the same window refuses what is new. A refusal shows in the dialog and what was typed stays; one of what a
+// new station receives leaves the window editing the station just created.
 import { FormModal } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
@@ -11,9 +13,11 @@ import { computed, ref, shallowRef, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
+import { useStationRouting } from '../composables/useStationRouting';
 import { useT } from '../composables/useT';
 import type { Destination, PrinterUsage } from '../operations/fields';
 import type { StationOut, StationPatchIn } from '../operations/stations';
+import StationRoutingFields from './StationRoutingFields.vue';
 
 const props = defineProps<{
   /** The station being edited; `null` = «Add station». */
@@ -22,7 +26,7 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-const canDismiss = useUnsavedFormOnOpen('kitchen-station-form', () => form.value, open);
+const canDismiss = useUnsavedFormOnOpen('kitchen-station-form', () => ({ form: form.value, routing: routing.edits.value }), open);
 const emit = defineEmits<{ saved: [station: StationOut] }>();
 
 /** The palette of the old module's chips; the first is the factory colour. */
@@ -52,8 +56,11 @@ const t = useT();
 const client = useLiveClient();
 const creation = useCommand('kitchen.station.create');
 const update = useCommand('kitchen.station.update');
-const pending = computed(() => creation.pending.value || update.pending.value);
-const error = computed(() => (props.station ? update.error.value : creation.error.value));
+/** The station the window saves: the one being edited, or the one it has just created. */
+const current = ref<StationOut | null>(props.station);
+const routing = useStationRouting(() => current.value?.id ?? null);
+const pending = computed(() => creation.pending.value || update.pending.value || routing.pending.value);
+const error = computed(() => routing.error.value ?? (current.value ? update.error.value : creation.error.value));
 
 function fromStation(station: StationOut | null): Form {
   if (!station) return { name: '', color: PALETTE[0][0], destination: 'both', printer_usage: 'kitchen', printer_name: '', is_active: true };
@@ -78,10 +85,13 @@ watch(
   () => [open.value, props.station?.id] as const,
   ([isOpen]) => {
     if (!isOpen) return;
+    current.value = props.station;
     form.value = fromStation(props.station);
     creation.error.value = null;
     update.error.value = null;
+    routing.error.value = null;
     void readPrinters();
+    void routing.read();
   },
   { immediate: true },
 );
@@ -102,7 +112,7 @@ const printersHint = computed(() => {
   if (printers.value === 'failed') return t('kitchen.stations.form.printersFailed');
   return printers.value?.length === 0 ? t('kitchen.stations.form.printersNone') : undefined;
 });
-const title = computed(() => (props.station ? t('kitchen.stations.form.editTitle', { name: props.station.name }) : t('kitchen.stations.form.createTitle')));
+const title = computed(() => (current.value ? t('kitchen.stations.form.editTitle', { name: current.value.name }) : t('kitchen.stations.form.createTitle')));
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
@@ -119,11 +129,20 @@ function patch(station: StationOut): StationPatchIn {
   return out;
 }
 
+/** Creates or changes the station; one whose fields are as they were is left alone when only what it receives changed. */
+function saveStation(station: StationOut | null): Promise<StationOut> {
+  if (!station) return creation.run({ ...form.value, name: form.value.name.trim(), printer_name: form.value.printer_name.trim() });
+  const changes = patch(station);
+  return Object.keys(changes).length === 1 && routing.changed.value ? Promise.resolve(station) : update.run(changes);
+}
+
 async function save(): Promise<void> {
   let saved: StationOut;
+  routing.error.value = null;
   try {
-    if (props.station) saved = await update.run(patch(props.station));
-    else saved = await creation.run({ ...form.value, name: form.value.name.trim(), printer_name: form.value.printer_name.trim() });
+    saved = await saveStation(current.value);
+    current.value = saved;
+    if (routing.changed.value) saved = await routing.save(saved.id);
   } catch {
     return; // The dialog paints the error; what was typed stays.
   }
@@ -138,7 +157,7 @@ async function save(): Promise<void> {
     :can-dismiss="canDismiss"
     testid="kitchen-station-form"
     :title="title"
-    :submit-label="station ? t('kitchen.stations.form.save') : t('kitchen.stations.form.create')"
+    :submit-label="current ? t('kitchen.stations.form.save') : t('kitchen.stations.form.create')"
     :pending="pending"
     :error="error"
     :submit-disabled="!form.name.trim()"
@@ -238,6 +257,13 @@ async function save(): Promise<void> {
             {{ printer.label }}
           </ion-select-option>
         </ion-select>
+        <StationRoutingFields
+          :options="routing.options.value"
+          :picked="routing.picked.value"
+          :state="routing.state.value"
+          :notices="routing.notices.value"
+          @pick="routing.pick"
+        />
         <ion-toggle
           data-testid="kitchen-station-form-is_active"
           label-placement="end"
