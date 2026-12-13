@@ -49,6 +49,16 @@ describe('GrantAdjustModal', () => {
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 
+  it('sessions or days typed with a comma («1,5») are sent as typed, for the server to refuse under them, never a button off without a word', async () => {
+    const s = await setup();
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { uses_delta: 'Enter a whole number.' } } });
+    await ionValue(s.el('service-grant-adjust-uses'), '1,5', 'ionInput');
+    await ionValue(s.el('service-grant-adjust-days'), '2,5', 'ionInput');
+    await ionValue(s.el('service-grant-adjust-reason'), 'typo', 'ionInput');
+    await click(s.el('service-grant-adjust-submit'));
+    expect(s.sent().at(-1)?.body).toEqual({ id: 'g1', uses_delta: '1,5', days_delta: '2,5', reason: 'typo' });
+  });
+
   it('removes sessions as a negative delta, up to what is left', async () => {
     const s = await setup();
     await ionValue(s.el('service-grant-adjust-direction'), 'remove', 'ionChange');

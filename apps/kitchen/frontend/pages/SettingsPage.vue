@@ -5,7 +5,7 @@
 // elsewhere repaints every field the person has not touched, «Save» sends only the fields touched and changed
 // (`kitchen.settings.update`), so it never undoes someone else's change, and a refusal says itself as a
 // FormModal does, under its field. «Test sound» rings the tone and volume on screen.
-import { InlineFeedback, SettingsFormFooter, SettingsNumberField, useSettingsForm } from '@erplora/ui/components';
+import { InlineFeedback, serverWhole, SettingsFormFooter, SettingsNumberField, useSettingsForm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption, IonSpinner, IonToggle } from '@ionic/vue';
@@ -71,7 +71,9 @@ function toForm(settings: SettingsOut): Form {
 
 function testSound(): void {
   if (!form.value) return;
-  chime.play({ tone: form.value.sound_tone, volume: Number(form.value.sound_volume) || 0 });
+  // Only a sample of the sound: a volume that is no whole number yet plays it silent; saving it is the server's to refuse.
+  const volume = serverWhole(form.value.sound_volume);
+  chime.play({ tone: form.value.sound_tone, volume: typeof volume === 'number' ? volume : 0 });
 }
 </script>
 
