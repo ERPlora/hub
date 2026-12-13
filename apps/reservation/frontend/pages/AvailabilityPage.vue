@@ -17,11 +17,10 @@ import {
   type DataTableFilters,
   DateField,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref, shallowRef, watch } from 'vue';
 
 import BlockedDateFormModal from '../components/BlockedDateFormModal.vue';
@@ -200,31 +199,28 @@ const slotGoing = shallowRef<TimeSlotOut | null>(null);
 const blockedGoing = shallowRef<BlockedDateOut | null>(null);
 const slotFormOpen = ref(false);
 const blockedFormOpen = ref(false);
-const pageError = ref<string | null>(null);
 
 async function confirmRemoveSlot(): Promise<void> {
   const row = slotGoing.value;
   if (!row) return;
-  pageError.value = null;
   try {
     await removeSlot.run({ id: row.id });
     slotGoing.value = null;
   } catch (caught) {
     slotGoing.value = null;
-    pageError.value = (caught as Error)?.message || t('reservation.availability.removeFailed');
+    toastError((caught as Error)?.message || t('reservation.availability.removeFailed'));
   }
 }
 
 async function confirmRemoveBlocked(): Promise<void> {
   const row = blockedGoing.value;
   if (!row) return;
-  pageError.value = null;
   try {
     await removeBlocked.run({ id: row.id });
     blockedGoing.value = null;
   } catch (caught) {
     blockedGoing.value = null;
-    pageError.value = (caught as Error)?.message || t('reservation.availability.removeFailed');
+    toastError((caught as Error)?.message || t('reservation.availability.removeFailed'));
   }
 }
 
@@ -254,15 +250,6 @@ const isBlocked = computed(() => blockingError(noticeError.value));
       :status="noticeStatus"
       :error="noticeError"
     />
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      dismissible
-      data-testid="reservation-availability-page-error"
-      :heading="$t('reservation.availability.removeFailed')"
-    >
-      {{ pageError }}
-    </InlineFeedback>
     <template v-if="!isBlocked">
       <section class="reservation-availability__section">
         <h3>{{ $t('reservation.availability.occupancy') }}</h3>

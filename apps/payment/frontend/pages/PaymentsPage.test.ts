@@ -6,8 +6,8 @@
 // payment» while not finished; none on a finished one, and only what the person may do. «New payment» opens the form; a
 // payment recorded from a later page brings the list back to the first one. Each amount is painted in its payment's own
 // currency with the decimals the server says for it (never the browser's Intl: the forint).
-import { DataTable, type DataTableAction, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { DataTable, type DataTableAction, EmptyState, StatusPill } from '@erplora/ui/components';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -265,7 +265,7 @@ describe('PaymentsPage', () => {
     ]);
   });
 
-  it('a step sends its command; a refusal shows above the table', async () => {
+  it('a step sends its command; a refusal shows in a toast, which leaves the table where it is', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     s.answer(200, { ...DRAFT, status: 'approved' });
@@ -287,8 +287,8 @@ describe('PaymentsPage', () => {
     stale.answer(409, { error: { code: 'payment.invalid_transition', message } });
     stale.table().vm.$emit('action', { actionId: 'advance', row: DRAFT });
     await flush();
-    const banner = stale.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'payment-payments-row-error');
-    expect([banner?.props('heading'), banner?.text()]).toEqual(['The payment could not be changed', expect.stringContaining(message)]);
+    expect(toastError).toHaveBeenCalledWith(message);
+    expect(stale.wrapper.find('[data-testid="payment-payments-row-error"]').exists()).toBe(false);
   });
 
   it('a payment that went past Draft shows who approved it under its status', async () => {

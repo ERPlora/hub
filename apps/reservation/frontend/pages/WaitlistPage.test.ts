@@ -3,7 +3,7 @@
 // and filters, «Add guest»; per row Contacted, Convert (a full slot asks first: «Convert anyway») and
 // Remove (asks first). Empty: «Waitlist is empty.».
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
-import { toastSuccess } from '@erplora/ui/shell';
+import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -159,14 +159,15 @@ describe('WaitlistPage', () => {
     expect(s.find('reservation-waitlist-outcome').exists()).toBe(false);
   });
 
-  it('a full slot the server does not let overbook is said above the list', async () => {
+  it('a full slot the server does not let overbook is said in a toast, which leaves the list where it is', async () => {
     const s = await setup();
     await s.result(OP, page([WAITING]));
     s.answer(409, { error: { code: 'reservation.no_capacity', message: 'That time slot is fully booked for that date.' } });
     await s.action('convert', WAITING);
     await flush();
     expect(s.dialog('reservation-waitlist-overbook').props('open')).toBe(false);
-    expect(s.find('reservation-waitlist-page-error').text()).toContain('That time slot is fully booked for that date.');
+    expect(toastError).toHaveBeenCalledWith('That time slot is fully booked for that date.');
+    expect(s.find('reservation-waitlist-page-error').exists()).toBe(false);
   });
 
   it('removing asks first', async () => {

@@ -12,10 +12,9 @@ import {
   type DataTableAction,
   type DataTableColumn,
   EmptyState,
-  InlineFeedback,
 } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -126,14 +125,12 @@ const routePrimary = computed(() =>
   canManage.value ? { label: t('kitchen.routing.route'), icon: 'swap-horizontal-outline', showLabel: true } : undefined,
 );
 const clear = useCommand('kitchen.routing.clear');
-const routeError = ref<ApiError | null>(null);
 
 async function onRouteAction({ row }: { actionId: string; row: RouteOut }): Promise<void> {
-  routeError.value = null;
   try {
     await clear.run(row.kind === 'product' ? { product_id: row.target_id } : { category_id: row.target_id });
   } catch (refused) {
-    routeError.value = refused as ApiError;
+    toastError((refused as ApiError)?.message || t('kitchen.routing.removeError'));
   }
 }
 </script>
@@ -211,14 +208,6 @@ async function onRouteAction({ row }: { actionId: string; row: RouteOut }): Prom
       >
         {{ $t('kitchen.routing.title') }}
       </h2>
-      <InlineFeedback
-        v-if="routeError"
-        tone="danger"
-        data-testid="kitchen-routing-error"
-        :heading="$t('kitchen.routing.removeError')"
-      >
-        {{ routeError.message }}
-      </InlineFeedback>
       <DataTable
         v-model:search="routes.search.value"
         testid="kitchen-routing"

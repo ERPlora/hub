@@ -1,10 +1,10 @@
-// A tablet often repeats a tap. In Reservations, «Seat» says where the party sat; that confirmation is a toast, so it
-// floats over the book without moving its rows. Painted as a notice above the table, it pushed the rows down one row and,
-// gone at the next tap, pulled them up again: the repeated tap of a double tap on «Complete» landed on the reservation
-// below and completed it too. Here two parties are seated and a third is seated, its confirmation on screen. Where a row
-// shows «Complete» as its own button (a desk, a tablet held sideways, where the QA saw it), that button of the first is
-// tapped twice on the same spot; where the row folds it into «⋮» (a tablet upright, a phone), it is picked there. Only
-// that reservation is completed, and no row moves meanwhile.
+// A tablet often repeats a tap. In Reservations, «Seat» says where the party sat, or why the server refused it; both are
+// toasts, so they float over the book without moving its rows. Painted as a notice above the table, each pushed the rows
+// down one row and, gone at the next tap, pulled them up again: the repeated tap of a double tap on «Complete» landed on
+// the reservation below and completed it too. Here two parties are seated and a third is seated, or refused, its toast on
+// screen. Where a row shows «Complete» as its own button (a desk, a tablet held sideways, where the QA saw it), that
+// button of the first is tapped twice on the same spot; where the row folds it into «⋮» (a tablet upright, a phone), it
+// is picked there. Only that reservation is completed, and no row moves meanwhile.
 // flow: RESERVATION-F11 RESERVATION-F12
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -26,6 +26,12 @@ const SIZES = [
   { label: '820', width: 820, height: 1180, inRow: false },
   { label: '1280', width: 1280, height: 800, inRow: true },
   { label: '1440', width: 1440, height: 900, inRow: true },
+];
+const REFUSAL = 'Table 5 (Terrace) is taken right now.';
+/** What «Seat» on the third says before the double tap: where the party sat, or the server's refusal. */
+const OUTCOMES = [
+  { name: 'confirmation', refused: false, says: (guest: string) => `${guest} is seated.` },
+  { name: 'refusal', refused: true, says: () => REFUSAL },
 ];
 
 test.beforeAll(() => cleanUpTagged(TAG, BOOK.sentinel));
@@ -56,11 +62,17 @@ const top = async (target: Locator): Promise<number> => Math.round((await target
 const bookDrop = async (page: Page): Promise<number> =>
   (await top(shown(page).locator('[data-testid=reservation-list-search]'))) - (await top(shown(page).locator('[data-testid=reservation-day]')));
 
-for (const size of SIZES) {
+/** The server refuses «Seat», as it does when the reservation's table is taken. */
+const refuseSeat = (page: Page) =>
+  page.route('**/api/reservation/reservations/seat', (route) =>
+    route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ error: { code: 'reservation.table_not_free', message: REFUSAL } }) }),
+  );
+
+for (const outcome of OUTCOMES) for (const size of SIZES) {
   const how = size.inRow ? 'a double tap on «Complete»' : '«Complete» from «⋮»';
-  test(`RESERVATION-F11, F12 at ${size.label}: with «Seat»'s confirmation on screen, ${how} completes only that reservation`, async ({ browser }) => {
+  test(`RESERVATION-F11, F12 at ${size.label}: with «Seat»'s ${outcome.name} on screen, ${how} completes only that reservation`, async ({ browser }) => {
     const { context, page } = await ownerPage(browser, '/reservation/reservations', { width: size.width, height: size.height });
-    const guest = (name: string) => `${TAG} ${size.label} ${name}`;
+    const guest = (name: string) => `${TAG} ${size.label} ${outcome.name} ${name}`;
     try {
       await bookOpen(context);
       const first = await bookAt(context, guest('Ana'), '20:00');
@@ -74,14 +86,15 @@ for (const size of SIZES) {
       await expect(complete).toHaveCount(size.inRow ? 1 : 0);
       const before = { drop: await bookDrop(page), row: await top(anaRow) };
 
+      if (outcome.refused) await refuseSeat(page);
       await rowAction(page, 'reservation-list', third, 'seat');
-      await expect.poll(() => reservationStatus(context, third)).toBe('seated');
-      await expect.soft(toastSaying(page, `${guest('Cris')} is seated.`)).toBeVisible();
-      await capture(page, `RESERVATION-F11-seated-toast-${size.width}x${size.height}`);
-      expect.soft(await bookDrop(page), 'the confirmation of «Seat» pushed the book down').toBe(before.drop);
+      await expect.soft(toastSaying(page, outcome.says(guest('Cris')))).toBeVisible();
+      await expect.poll(() => reservationStatus(context, third)).toBe(outcome.refused ? 'pending' : 'seated');
+      await capture(page, `RESERVATION-F11-${outcome.name}-toast-${size.width}x${size.height}`);
+      expect.soft(await bookDrop(page), `the ${outcome.name} of «Seat» pushed the book down`).toBe(before.drop);
 
       if (size.inRow) {
-        expect.soft(await top(anaRow), 'the confirmation of «Seat» moved the rows').toBe(before.row);
+        expect.soft(await top(anaRow), `the ${outcome.name} of «Seat» moved the rows`).toBe(before.row);
         const statuses = await tapTwice(page, complete, '/reservation/reservations/complete');
         expect(statuses[0]).toBe(200);
       } else {
