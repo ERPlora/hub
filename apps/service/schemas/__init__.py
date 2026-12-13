@@ -23,6 +23,7 @@ from . import (
     movements as movements,
     packages as packages,
     recovery as recovery,
+    said as said,
     service_images as service_images,
     sessions as sessions,
     settings as settings,

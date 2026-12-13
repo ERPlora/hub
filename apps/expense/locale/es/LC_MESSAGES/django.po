@@ -675,7 +675,7 @@ msgid "updated by"
 msgstr "actualizado por"
 
 msgid "Enter a valid email address."
-msgstr "Introduzca una dirección de correo electrónico válida."
+msgstr "Escribe un correo electrónico válido."
 
 msgid "The address takes no mail"
 msgstr "El correo no admite mensajes"
