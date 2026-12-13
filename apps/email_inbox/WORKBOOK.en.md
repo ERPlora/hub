@@ -253,7 +253,7 @@ closes the window without saving it. With the window as it opened, back closes i
 | EMAIL_INBOX-F23 | Connect a Microsoft mailbox | done | common |
 
 ### EMAIL_INBOX-F01 Connect an email account
-<!-- from WORKBOOK.md sha256:e1509017f990 -->
+<!-- from WORKBOOK.md sha256:83d1d11565ce -->
 Status: done
 Vertical: common
 Actor: owner, administrator
@@ -288,7 +288,9 @@ public internet address (the internal network, this machine or the cloud) is ref
 cannot be used: it is not a public internet address.". While looking, a usual name that is no public internet
 address, that does not answer or that does not answer over an encrypted connection with a valid certificate is not
 used, and the search goes on without a word. An address already connected in this business: "This account is already
-connected.". If this Hub cannot store passwords safely, connecting is refused: "Email accounts cannot be connected right now.". A demo cannot connect any account.
+connected.". If this Hub cannot store passwords safely, connecting is refused: "Email accounts cannot be connected right now.". A demo cannot connect any account. A field left
+empty or mistyped is marked in its box with its reason: an empty password, "This field is required."; an address that
+is no email, "Enter a valid email address.".
 With the email at Google, if its page does not let you create an app password, it is because 2-Step Verification is
 not turned on, the account only signs in with security keys, it has Advanced Protection or its Google Workspace
 organisation does not allow it (whoever manages it changes that). The app password is created with the Google account

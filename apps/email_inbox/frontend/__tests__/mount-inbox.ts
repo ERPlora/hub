@@ -149,6 +149,11 @@ export function prop<T = unknown>(found: { props: () => unknown }, name: string)
 
 /** What a person reads in `html`: Ionic's scoped labels patch their text for their slots, so a test reads the
  *  markup's text instead. */
+/** What a field says under itself and whether it is marked, as FormModal paints a refused field. */
+export function marked(field: { element: Element; classes: (name: string) => boolean }): [string | undefined, boolean] {
+  return [(field.element as HTMLElement & { errorText?: string }).errorText, field.classes('ion-invalid')];
+}
+
 export function markupText(html: string): string {
   return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }

@@ -12,7 +12,6 @@ import {
   IonButton,
   IonGrid,
   IonInput,
-  IonInputPasswordToggle,
   IonItem,
   IonLabel,
   IonNote,
@@ -29,6 +28,7 @@ import type { AccountServers } from '../operations/accounts';
 import AccessPicker from './AccessPicker.vue';
 import GoogleAppPassword from './GoogleAppPassword.vue';
 import MicrosoftSignIn from './MicrosoftSignIn.vue';
+import PasswordField from './PasswordField.vue';
 import ServerFields from './ServerFields.vue';
 
 const TESTID = 'email-inbox-connect';
@@ -218,24 +218,14 @@ async function submit(): Promise<void> {
           :approval-message="approvalMessage"
           :admin-consent-url="attempt?.adminConsentUrl"
         />
-        <ion-input
+        <PasswordField
           v-if="!atMicrosoft"
           v-model="password"
-          mode="md"
-          fill="outline"
-          label-placement="floating"
-          type="password"
           autocomplete="current-password"
-          name="password"
           data-testid="email-inbox-connect-password"
           :label="found.gmail.value ? t('email_inbox.connect.appPassword') : t('email_inbox.connect.password')"
-        >
-          <ion-input-password-toggle
-            slot="end"
-            :show-label="t('email_inbox.connect.showPassword')"
-            :hide-label="t('email_inbox.connect.hidePassword')"
-          />
-        </ion-input>
+          :error="fieldErrors.password"
+        />
         <InlineFeedback
           v-if="found.microsoft.value"
           tone="warning"

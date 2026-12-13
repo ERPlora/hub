@@ -6,7 +6,8 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from django.core.exceptions import ValidationError
-from django.core.validators import EmailValidator, validate_email
+from django.core.validators import validate_email
+from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import AfterValidator, SecretStr, StringConstraints
@@ -30,6 +31,7 @@ SERVER_FIELDS = (
 )
 
 ACCOUNT = gettext_noop("Email account")
+INVALID_ADDRESS = _("Enter a valid email address.")
 # The assistant's card names an account by its address, and a person as the team sees them.
 AN_ACCOUNT = names("email_inbox.account.get", name=("address",))
 A_PERSON = names("base.hub_user.get")
@@ -39,7 +41,7 @@ def _address(value: str) -> str:
     try:
         validate_email(value)
     except ValidationError:
-        raise ValueError(str(EmailValidator.message)) from None
+        raise ValueError(str(INVALID_ADDRESS)) from None
     return value
 
 
