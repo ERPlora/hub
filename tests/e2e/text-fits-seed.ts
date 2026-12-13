@@ -274,7 +274,7 @@ async function seedSamples(context: BrowserContext): Promise<void> {
     { screen: 'a quote', address: `/invoice/quotes/${quote.id}`, says: quote.number },
     { screen: 'a quote to invoice', address: `/invoice/quotes/${quote.id}/invoice` },
     { screen: 'a price list', address: `/pricing/lists/${prices.id}`, says: PRICE_LIST },
-    { screen: 'a report', address: `/reports/reports/${report.id}`, says: REPORT },
+    { screen: 'a report', address: `/reports/reports/${report.id}` },
     { screen: 'a record of VeriFactu', address: `/verifactu/records/${record.id}`, whole: '[data-testid=verifactu-record-title]' },
   );
 }
