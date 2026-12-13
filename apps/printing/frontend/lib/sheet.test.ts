@@ -4,8 +4,10 @@
 import { describe, expect, it } from 'vitest';
 
 import type { PrinterSheetOut } from '../operations/printers';
-import { FACTORY_DETAILS } from './setup';
+import { factoryDetails } from './setup';
 import { photoOffered, sheetRead } from './sheet';
+
+const FACTORY_DETAILS = factoryDetails('iggual_wifi');
 
 const usage = (used: number, limit: number, demo = false) => ({ used, limit, resets_at: '2027-01-01T00:00:00Z', demo });
 const sheet = (more: Partial<PrinterSheetOut> = {}): PrinterSheetOut => ({

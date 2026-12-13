@@ -5,9 +5,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { flush, ionValue, mountPrinting, settle } from '../__tests__/mount-printing';
-import { FACTORY_DETAILS } from '../lib/setup';
+import { factoryDetails } from '../lib/setup';
 import type { PrinterSheetOut } from '../operations/printers';
 import PrinterDetailsFields from './PrinterDetailsFields.vue';
+
+const FACTORY_DETAILS = factoryDetails('iggual_wifi');
 
 type Field = Element & { value?: unknown; label?: unknown; type?: unknown; disabled?: boolean };
 
@@ -16,11 +18,19 @@ const READ = '/api/printing/printers/read_sheet';
 const ROOM = { used: 3, limit: 30, resets_at: '2027-01-01T00:00:00Z', demo: false };
 const SHEET: PrinterSheetOut = { mode: 'ap', ssid: 'HF-A11', password: 'clave 2', address: '192.168.4.1', failure: '' };
 
-async function setup(options: { locale?: 'en' | 'es'; usage?: unknown; sheet?: unknown; disabled?: boolean } = {}) {
+interface Options {
+  locale?: 'en' | 'es';
+  usage?: unknown;
+  sheet?: unknown;
+  disabled?: boolean;
+  more?: Record<string, unknown>;
+}
+
+async function setup(options: Options = {}) {
   const answers = { [USAGE]: [200, options.usage ?? ROOM], [READ]: [200, options.sheet ?? SHEET] } as const;
   const m = await mountPrinting(PrinterDetailsFields, {
     locale: options.locale,
-    props: { details: { ...FACTORY_DETAILS }, disabled: options.disabled ?? false },
+    props: { details: { ...FACTORY_DETAILS }, disabled: options.disabled ?? false, brand: 'iggual_wifi', ...options.more },
     answers: answers as never,
   });
   await settle();
@@ -127,5 +137,14 @@ describe('PrinterDetailsFields', () => {
     for (const testid of ['printing-setup-printer-ssid', 'printing-setup-printer-password', 'printing-setup-printer-address', 'printing-setup-photo', 'printing-setup-photo-pick']) {
       expect(s.field(testid)?.disabled, testid).toBe(true);
     }
+  });
+
+  it('a brand whose password the window asks apart, and whose sheet the assistant does not read, shows the other two', async () => {
+    const s = await setup({ locale: 'es', more: { brand: 'epson_wifi', withPassword: false, photo: false, details: { ssid: '', password: '', address: '' } } });
+    expect(s.field('printing-setup-printer-password')).toBeNull();
+    expect([s.field('printing-setup-printer-ssid')?.value, s.field('printing-setup-printer-address')?.value]).toEqual(['', '']);
+    expect(s.find('printing-setup-photo').exists()).toBe(false);
+    expect(s.sent().filter((call) => call.path === USAGE)).toEqual([]);
+    expect(s.find('printing-setup-details-hint').text()).toBe('Cópialos de la hoja que imprime al encenderla sin cable de red.');
   });
 });

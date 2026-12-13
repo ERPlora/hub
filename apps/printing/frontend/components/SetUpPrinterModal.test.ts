@@ -334,3 +334,113 @@ describe('SetUpPrinterModal with a WiFi printer’s own details', () => {
     expect(s.inDoc('printing-setup-details')).toBeNull();
   });
 });
+
+describe('SetUpPrinterModal with each brand the app sends', () => {
+  const XPRINTER = { id: 'xprinter', name: 'Xprinter' };
+  const EPSON = { id: 'epson_wifi', name: 'Epson WiFi', wifi: true, needs_printer_password: true };
+  const ON_EPSON = { id: 'network:192.168.100.176:9100', name: 'Epson WiFi (192.168.100.176)', type: 'network', status: 'ready', paper_width: 80, mac: null };
+  const EPSON_NETWORK = 'Acepta la conexión que pide Android. Si no encuentra la impresora, enciéndela sin cable de red para que emita su red.';
+
+  /** The window open on «Epson WiFi», with the business's WiFi password typed and the printer's when there is one. */
+  async function onEpson(answers: Answers, printerKey = '') {
+    const invoke = inApp({ erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }), ...answers });
+    const s = await setup('es', [], [EPSON]);
+    await ionValue(s.inDoc('printing-setup-password'), 'clave 1', 'ionInput');
+    if (printerKey) await ionValue(s.inDoc('printing-setup-printer-key'), printerKey, 'ionInput');
+    return { ...s, invoke };
+  }
+
+  it('Xprinter is plugged into the router: its printers are searched for and set up as the other cable brands', async () => {
+    const invoke = inApp({
+      erplora_find_printers_to_set_up: async () => [FACTORY],
+      erplora_set_up_network_printer: async () => ({ ...SET_UP, name: 'Xprinter (192.168.100.174)' }),
+    });
+    const s = await setup('es', [], [XPRINTER]);
+    expect(field(s, 'printing-setup-ssid')).toBeNull();
+    expect(rowsOf(s.inDoc('printing-setup'))).toEqual([['Xprinter · 192.168.1.100', 'Dirección fija · MAC 00:52:2C:AA:32:C5', 'Configurar']]);
+    await click(s.inDoc('printing-setup-row-0-setup'));
+    await flush();
+    expect(invoke).toHaveBeenCalledWith('erplora_set_up_network_printer', { brand: 'xprinter', mac: FACTORY.mac });
+    expect(s.wrapper.emitted('ready')?.[0]?.[0]).toMatchObject({ name: 'Xprinter (192.168.100.174)', address: '192.168.100.174' });
+  });
+
+  it('a brand the app marks as WiFi asks for the business’s WiFi, with the help for every brand', async () => {
+    inApp({ erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }), erplora_set_up_wifi_printer: () => Promise.reject('printer_network_unavailable') });
+    const s = await setup('en', [], [{ id: 'another_wifi', name: 'Another WiFi', wifi: true }]);
+    expect([field(s, 'printing-setup-ssid')?.value, field(s, 'printing-setup-printer-key')]).toEqual(['Bar Pepe', null]);
+    await ionValue(s.inDoc('printing-setup-password'), 'clave 1', 'ionInput');
+    await click(s.inDoc('printing-setup-submit'));
+    await flush();
+    expect(s.find('printing-setup-network-unavailable').findAll('ol > li')).toHaveLength(5);
+  });
+
+  it('Epson WiFi asks for the printer’s password from the start: «Set up» waits for it, and it is forgotten on closing', async () => {
+    const { invoke, ...s } = await onEpson({ erplora_set_up_wifi_printer: async () => ON_EPSON });
+    const key = field(s, 'printing-setup-printer-key') as (Field & { helperText?: string; autocomplete?: string }) | null;
+    expect([key?.label, key?.type, key?.autocomplete, key?.helperText]).toEqual([
+      'Contraseña de la impresora',
+      'password',
+      'off',
+      'Viene en la hoja que imprime la impresora al encenderse y en su etiqueta.',
+    ]);
+    expect(field(s, 'printing-setup-submit')?.disabled).toBe(true);
+    await ionValue(s.inDoc('printing-setup-printer-key'), 'k3y-0n-l4bel', 'ionInput');
+    expect(field(s, 'printing-setup-submit')?.disabled).toBe(false);
+    await click(s.inDoc('printing-setup-submit'));
+    await flush();
+    expect(invoke).toHaveBeenCalledWith('erplora_set_up_wifi_printer', {
+      brand: 'epson_wifi',
+      ssid: 'Bar Pepe',
+      password: 'clave 1',
+      onStep: expect.any(FakeChannel),
+      printer: { password: 'k3y-0n-l4bel' },
+    });
+    expect(s.wrapper.emitted('ready')?.[0]?.[0]).toMatchObject({ address: '192.168.100.176', port: 9100 });
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await flush();
+    expect(field(s, 'printing-setup-printer-key')?.value ?? '').toBe('');
+  });
+
+  it('Epson WiFi’s «could not connect» says how its printer gives out its network instead of the button steps', async () => {
+    let tries = 0;
+    const { invoke, ...s } = await onEpson(
+      { erplora_set_up_wifi_printer: () => (++tries === 1 ? Promise.reject('printer_network_unavailable') : new Promise(() => {})) },
+      'k3y-0n-l4bel',
+    );
+    await click(s.inDoc('printing-setup-submit'));
+    await flush();
+    const notice = s.find('printing-setup-network-unavailable');
+    expect(notice.find('.body').text()).toMatch(new RegExp(`^${EPSON_NETWORK.replace(/[.?]/g, '\\$&')}`));
+    expect(notice.find('ol').exists()).toBe(false);
+    await click(s.inDoc('printing-setup-details'));
+    expect([field(s, 'printing-setup-printer-ssid')?.value, field(s, 'printing-setup-printer-address')?.value]).toEqual(['', '']);
+    expect([field(s, 'printing-setup-printer-password'), s.inDoc('printing-setup-photo')]).toEqual([null, null]);
+    expect(s.find('printing-setup-details-hint').text()).toBe('Cópialos de la hoja que imprime al encenderla sin cable de red.');
+    await ionValue(s.inDoc('printing-setup-printer-ssid'), 'DIRECT-A1B2C3', 'ionInput');
+    await click(s.inDoc('printing-setup-submit'));
+    const asked = invoke.mock.calls.filter(([command]) => command === 'erplora_set_up_wifi_printer').map(([, args]) => args);
+    expect(asked[1]).toMatchObject({ printer: { ssid: 'DIRECT-A1B2C3', password: 'k3y-0n-l4bel' } });
+  });
+
+  it('an Epson that did not show up, and one that does not answer as the app expects, each say so', async () => {
+    for (const [why, testid, said] of [
+      [
+        'printer_unreachable',
+        'printing-setup-unreachable',
+        'La impresora no ha aparecido en la WiFi del negocio. Revisa la clave y que la red no sea solo WPA3, y vuelve a pulsar «Configurar». Si la tableta ya no encuentra la impresora, apágala y enciéndela sin cable de red.',
+      ],
+      [
+        'printer_not_supported',
+        'printing-setup-not-supported',
+        'Esta impresora no es de las que la app sabe configurar. Ponle la WiFi con el programa de su fabricante y después búscala con «Buscar impresoras».',
+      ],
+    ]) {
+      const s = await onEpson({ erplora_set_up_wifi_printer: () => Promise.reject(why) }, 'k3y-0n-l4bel');
+      await click(s.inDoc('printing-setup-submit'));
+      await flush();
+      expect(words(s.find(testid).element), why).toBe(said);
+    }
+  });
+});
+
