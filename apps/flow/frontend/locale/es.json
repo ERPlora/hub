@@ -1353,7 +1353,7 @@
       "online_order__delivery_zone__list": "Buscar las zonas de reparto",
       "online_order__delivery_zone__update": "Cambiar una zona de reparto",
       "online_order__order__accept": "Aceptar un pedido online",
-      "online_order__order__count_pending": "Contar los pedidos online por aceptar",
+      "online_order__order__count_pending": "Contar los encargos para recoger o a domicilio por aceptar",
       "online_order__order__get": "Leer un pedido online",
       "online_order__order__list": "Buscar los pedidos online por aceptar",
       "online_order__order__reject": "Rechazar un pedido online",

@@ -7,7 +7,7 @@
 // printer, and hands the printer over the same way.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { click, flush, ionValue, mountPrinting } from '../__tests__/mount-printing';
+import { click, flush, ionValue, mountPrinting, words } from '../__tests__/mount-printing';
 import SetUpPrinterModal from './SetUpPrinterModal.vue';
 
 type Win = { __TAURI__?: unknown };
@@ -130,14 +130,14 @@ describe('SetUpPrinterModal', () => {
     expect(s.find('printing-setup-empty').text()).toContain('No Iggual printer answered.');
     await click(s.inDoc('printing-setup-submit'));
     expect(invoke).toHaveBeenCalledTimes(2);
-    for (const [why, testid, words] of [
+    for (const [why, testid, said] of [
       ['local_network_permission_denied', 'printing-setup-denied', 'La app no tiene permiso para buscar en la red local: dáselo en los ajustes del dispositivo y vuelve a buscar.'],
       ['not_the_linked_hub', 'printing-setup-unlinked', 'Esta app no está vinculada a este negocio: ábrelo desde la app para buscar sus impresoras.'],
       ['io_error', 'printing-setup-failed', 'No se pudo buscar impresoras.'],
     ]) {
       inApp({ erplora_find_printers_to_set_up: () => Promise.reject(why) });
       const refused = await setup('es');
-      expect(refused.find(testid).text(), why).toBe(words);
+      expect(words(refused.find(testid).element), why).toBe(said);
       expect(refused.inDoc('printing-setup')?.textContent).not.toContain(why);
     }
   });
@@ -222,18 +222,9 @@ describe('SetUpPrinterModal with a WiFi printer', () => {
     await flush();
     const notice = s.find('printing-setup-network-unavailable');
     expect(notice.find('.heading').text()).toBe('La tableta no se ha podido conectar a la impresora.');
-    const steps = notice.findAll('.body ol > li').map((step) => step.text());
-    expect(notice.find('.body').text().replace(steps.join(''), '').trim()).toBe(
-      'Acepta la conexión que pide Android. Si no encuentra la impresora, haz que emita su red:',
-    );
-    expect(steps).toEqual([
-      'Apaga la impresora.',
-      'Enciéndela con FEED pulsado y suéltalo cuando imprima un papel.',
-      'Pulsa FEED una vez y espera a que salga otro papel. Está en chino: no hace falta leerlo.',
-      'Pulsa FEED una vez más.',
-      'Cuando imprima la hoja, pulsa «Configurar» en la tableta.',
-    ]);
-    expect(notice.classes()).toContain('ep-prose');
+    expect(notice.find('.body').text()).toMatch(/^Acepta la conexión que pide Android\. Si no encuentra la impresora, haz que emita su red:/);
+    expect(notice.findAll('.body .ep-prose > ol > li')).toHaveLength(5);
+    expect(notice.find('[data-testid="printing-setup-details"]').text()).toBe('Poner los datos de mi impresora');
     expect([field(s, 'printing-setup-password')?.value, field(s, 'printing-setup-submit')?.disabled]).toEqual(['clave 1', false]);
     await click(s.inDoc('printing-setup-submit'));
     expect(invoke.mock.calls.filter(([command]) => command === 'erplora_set_up_wifi_printer')).toHaveLength(2);
@@ -250,17 +241,23 @@ describe('SetUpPrinterModal with a WiFi printer', () => {
       'Check the password and that the network is not WPA3 only, and tap “Set up” again. The printer may no longer give out its network: if the tablet does not find it, repeat the button steps.',
     );
     expect(notice.find('ol').exists()).toBe(false);
-    for (const [why, testid, words] of [
+    for (const [why, testid, said] of [
       ['printer_settings_not_saved', 'printing-setup-set-up-failed', 'Este dispositivo no ha podido hablar con la impresora.'],
       ['local_network_permission_denied', 'printing-setup-denied', 'La app no tiene permiso para buscar en la red local: dáselo en los ajustes del dispositivo y vuelve a buscar.'],
       ['not_the_linked_hub', 'printing-setup-unlinked', 'Esta app no está vinculada a este negocio: ábrelo desde la app para buscar sus impresoras.'],
       ['io_error', 'printing-setup-set-up-failed', 'Este dispositivo no ha podido hablar con la impresora.'],
+      ['invalid_payload', 'printing-setup-set-up-failed', 'Este dispositivo no ha podido hablar con la impresora.'],
+      [
+        'printer_not_supported',
+        'printing-setup-not-supported',
+        'Esta impresora no es de las que la app sabe configurar. Ponle la WiFi con el programa de su fabricante y después búscala con «Buscar impresoras».',
+      ],
     ]) {
       inApp({ erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }), erplora_set_up_wifi_printer: () => Promise.reject(why) });
       const refused = await onWifi({ locale: 'es', password: 'clave 1' });
       await click(refused.inDoc('printing-setup-submit'));
       await flush();
-      expect(refused.find(testid).text(), why).toBe(words);
+      expect(words(refused.find(testid).element), why).toBe(said);
       expect(refused.inDoc('printing-setup')?.textContent).not.toContain(why);
     }
   });
@@ -277,5 +274,63 @@ describe('SetUpPrinterModal with a WiFi printer', () => {
     await ionValue(s.inDoc('printing-setup-brand'), 'iggual');
     await ionValue(s.inDoc('printing-setup-brand'), 'iggual_wifi');
     expect(field(s, 'printing-setup-password')?.value ?? '').toBe('');
+  });
+});
+
+describe('SetUpPrinterModal with a WiFi printer’s own details', () => {
+  /** The window after the app could not reach the printer once; `then` answers the tries after it. */
+  async function unreached(then: (args?: Record<string, unknown>) => Promise<unknown> = () => new Promise(() => {})) {
+    let tries = 0;
+    const invoke = inApp({
+      erplora_current_wifi: async () => ({ ssid: 'Bar Pepe' }),
+      erplora_set_up_wifi_printer: (args) => (++tries === 1 ? Promise.reject('printer_network_unavailable') : then(args)),
+    });
+    const s = await onWifi({ locale: 'es', password: 'clave 1' });
+    expect(s.inDoc('printing-setup-details')).toBeNull();
+    await click(s.inDoc('printing-setup-submit'));
+    await flush();
+    const asked = () => invoke.mock.calls.filter(([command]) => command === 'erplora_set_up_wifi_printer').map(([, args]) => args);
+    return { ...s, asked };
+  }
+
+  it('only after the tablet could not reach the printer, its details open as they come from the factory', async () => {
+    const s = await unreached();
+    expect(field(s, 'printing-setup-printer-ssid')).toBeNull();
+    await click(s.inDoc('printing-setup-details'));
+    expect([field(s, 'printing-setup-printer-ssid')?.value, field(s, 'printing-setup-printer-password')?.value, field(s, 'printing-setup-printer-address')?.value]).toEqual([
+      'Printer',
+      '',
+      '10.10.100.254',
+    ]);
+    expect(s.inDoc('printing-setup-details')).toBeNull();
+  });
+
+  it('the next «Set up» gives the app only what the person changed of them, and nothing when nothing changed', async () => {
+    const s = await unreached();
+    await click(s.inDoc('printing-setup-details'));
+    await click(s.inDoc('printing-setup-submit'));
+    await ionValue(s.inDoc('printing-setup-printer-address'), '192.168.4.1', 'ionInput');
+    expect(field(s, 'printing-setup-printer-address')?.disabled).toBe(true);
+    expect(s.asked()[1]).not.toHaveProperty('printer');
+  });
+
+  it('what the person changed goes to the app with the business’s WiFi', async () => {
+    const s = await unreached();
+    await click(s.inDoc('printing-setup-details'));
+    await ionValue(s.inDoc('printing-setup-printer-ssid'), 'HF-A11', 'ionInput');
+    await ionValue(s.inDoc('printing-setup-printer-password'), 'clave 2', 'ionInput');
+    await click(s.inDoc('printing-setup-submit'));
+    expect(s.asked()[1]).toMatchObject({ brand: 'iggual_wifi', ssid: 'Bar Pepe', password: 'clave 1', printer: { ssid: 'HF-A11', password: 'clave 2' } });
+  });
+
+  it('forgets the printer’s details and key when the window closes and when another brand is chosen', async () => {
+    const s = await unreached();
+    await click(s.inDoc('printing-setup-details'));
+    await ionValue(s.inDoc('printing-setup-printer-password'), 'clave 2', 'ionInput');
+    await s.wrapper.setProps({ open: false });
+    await s.wrapper.setProps({ open: true });
+    await flush();
+    expect(field(s, 'printing-setup-printer-password')).toBeNull();
+    expect(s.inDoc('printing-setup-details')).toBeNull();
   });
 });

@@ -14,7 +14,14 @@ from apps.printing import queries, services
 from apps.printing.schemas.claims import JobClaimIn, JobCompleteIn, JobFailIn
 from apps.printing.schemas.devices import CoverageIn, DeviceListIn, DeviceRefIn, DeviceRegisterIn, DeviceUpdateIn
 from apps.printing.schemas.jobs import JobCancelIn, JobCreateIn, JobListIn, JobRefIn
-from apps.printing.schemas.printers import PrinterIn, PrinterListIn, PrinterRefIn, PrinterTestIn, PrinterUpdateIn
+from apps.printing.schemas.printers import (
+    PrinterIn,
+    PrinterListIn,
+    PrinterRefIn,
+    PrinterSheetIn,
+    PrinterTestIn,
+    PrinterUpdateIn,
+)
 from apps.printing.schemas.settings import SettingsPatchIn
 
 router = Router(tags=["printing"])
@@ -69,6 +76,11 @@ async def printer_test(request, data: PrinterTestIn):
 @bind(router, "printing.printer.test_drawer", "/printing/printers/test_drawer", status=201)
 async def printer_test_drawer(request, data: PrinterRefIn):
     return await run_operation(request, services.queueing.test_drawer, data)
+
+
+@bind(router, "printing.printer.read_sheet", "/printing/printers/read_sheet")
+async def printer_read_sheet(request, data: PrinterSheetIn):
+    return await run_operation(request, services.printers.read_sheet, data)
 
 
 # Jobs
