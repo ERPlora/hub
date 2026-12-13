@@ -2451,6 +2451,14 @@
     "method": "post",
     "path": "/api/email_inbox/accounts/update"
   },
+  "email_inbox.account.microsoft_sign_in": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/microsoft/sign-in"
+  },
+  "email_inbox.account.microsoft_connect": {
+    "method": "post",
+    "path": "/api/email_inbox/accounts/microsoft/connect"
+  },
   "email_inbox.account.set_access": {
     "method": "post",
     "path": "/api/email_inbox/accounts/access"

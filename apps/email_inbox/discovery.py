@@ -44,6 +44,7 @@ MX_TIMEOUT = 3.0
 GREETING_TIMEOUT = 5.0
 MICROSOFT_DOMAINS = frozenset({"outlook.com", "hotmail.com", "live.com"})
 MICROSOFT_SERVERS = ("office365.com", "outlook.com")
+CONSUMER_MX = ".olc.protection.outlook.com"
 GMAIL_DOMAINS = frozenset({"gmail.com", "googlemail.com"})
 GMAIL_IMAP = "imap.gmail.com"
 #: The usual names and ports of a domain's servers, the preferred first: SSL/TLS, then STARTTLS.
@@ -86,6 +87,13 @@ def is_microsoft(address: str, *hosts: str) -> bool:
     if _domain(address) in MICROSOFT_DOMAINS:
         return True
     return any(_host(host) == suffix or _host(host).endswith(f".{suffix}") for host in hosts for suffix in MICROSOFT_SERVERS)
+
+
+def is_personal_microsoft(address: str) -> bool:
+    """Whether ``address`` is a mailbox of Microsoft's consumer mail (Outlook.com, Hotmail, Live in any country), by the
+    MX Microsoft publishes for all of them, whatever their domain."""
+    hosts = mail_hosts(address)
+    return bool(hosts) and hosts[0].endswith(CONSUMER_MX)
 
 
 def is_gmail(address: str, *hosts: str) -> bool:

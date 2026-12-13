@@ -191,11 +191,12 @@ Footer: the reason if it cannot be charged (those of the amount tendered go abov
 "Open a cash session".
 
 #### Open checks
-<!-- from WORKBOOK.md sha256:c8b86b18ea91 -->
+<!-- from WORKBOOK.md sha256:38819fffdb34 -->
 Drop-down of the check's ticket icon: "Park this check" with its explanation, "Open checks" and "Tap a
 check to resume it.", and a row per open check of the business (title or amount, time and amount) with
-its bin. Empty: "No open checks". A failure is painted above the rows. It closes by tapping outside, with
-Esc or with the phone's back button.
+its bin. The amount is the "Total" the check shows when opened, with its ticket discount already taken off.
+Empty: "No open checks". A failure is painted above the rows. It closes by tapping outside, with Esc or
+with the phone's back button.
 
 #### Bill (pre-bill)
 <!-- from WORKBOOK.md sha256:a4ed89147faf -->

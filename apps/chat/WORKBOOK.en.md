@@ -95,7 +95,7 @@ While Chat is on without an account, closed to customers, the owner's and the ad
 chat is closed to your customers", with **Go to Settings**.
 
 #### Chat page (the customer, without a session)
-<!-- from WORKBOOK.md sha256:39fa195b5a2f -->
+<!-- from WORKBOOK.md sha256:059a65dc6099 -->
 Page `/p/<business>/chat` on the business's address, for anyone, without signing in or seeing anything of the team. At
 the top, the business's logo and name and "Chat". In the browser's language (English or Spanish).
 
@@ -106,9 +106,8 @@ the top, the business's logo and name and "Chat". In the browser's language (Eng
    customer's messages on the right and the business's on the left, with the name of whoever answers on the first of
    each run, the time on each one and a separator per day ("Today", "Yesterday" or the date). Photos are seen in place;
    other files are a link with their name and size. At the bottom, "Write a message…" with **Attach** and **Send**, only
-   with their icon. Up to 5 files and 20 MB per message. With the reCAPTCHA check switched on, under the box and in small
-   print: "This site is protected by reCAPTCHA and the Google Privacy Policy and Terms of Service apply", with the two
-   links to Google.
+   with their icon. Up to 5 files and 20 MB per message. With the reCAPTCHA check switched on, Google's badge shows in the
+   bottom right corner while the conversation is open, with no text of ours.
 3. With the page open, what the team answers appears on its own, within a few seconds.
 
 On a mobile it fills the whole screen; on a computer, a centred reading column.

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IonButton, IonSpinner } from '@ionic/vue';
-import { RecaptchaNotice } from '@erplora/ui/components';
+import { useRecaptcha } from '@erplora/ui/sdk';
 import { openExternalLink } from '@erplora/ui/shell';
 import { computed, useId } from 'vue';
 
@@ -11,7 +11,7 @@ const props = defineProps<{
   privacyPolicyUrl: string;
   ready: boolean;
   pending: boolean;
-  /** reCAPTCHA's site key: Google's notice goes under the button; empty while it is off. */
+  /** reCAPTCHA's site key: Google's script loads with the button; empty while it is off. */
   recaptchaSiteKey: string;
 }>();
 const emit = defineEmits<{ submit: [] }>();
@@ -19,6 +19,7 @@ const website = defineModel<string>('website', { required: true });
 const t = useT();
 const trapId = useId();
 const business = computed(() => props.businessName || t('online_booking.door.businessFallback'));
+useRecaptcha(() => props.recaptchaSiteKey);
 
 function typed(event: Event): void {
   website.value = (event.target as HTMLInputElement).value;
@@ -26,7 +27,7 @@ function typed(event: Event): void {
 </script>
 
 <template>
-  <div class="ob-public-submit">
+  <div :class="['ob-public-submit', { 'ob-public-submit--protected': recaptchaSiteKey }]">
     <p
       class="ob-public-submit__privacy"
       data-testid="ob-preview-privacy"
@@ -70,7 +71,6 @@ function typed(event: Event): void {
       />
       {{ $t('online_booking.preview.book') }}
     </ion-button>
-    <RecaptchaNotice :site-key="recaptchaSiteKey" />
   </div>
 </template>
 
@@ -104,6 +104,10 @@ function typed(event: Event): void {
 @media (max-width: 576px) {
   .ob-public-submit__button {
     width: 100%;
+  }
+  /* The full-width button, last on the page, would end under Google's badge in the bottom right corner. */
+  .ob-public-submit--protected {
+    padding-bottom: var(--ep-recaptcha-badge-room);
   }
 }
 </style>
