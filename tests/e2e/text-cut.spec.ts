@@ -4,7 +4,7 @@
 // alone what is whole, what a title gives whole, what scrolls, what is hidden on purpose and a form field's value.
 import { expect, type Page, test } from '@playwright/test';
 
-import { type CutText, cutTexts, measureInOneFont } from './text-cut';
+import { type CutText, cutTexts, inRoboto, measureInOneFont } from './text-cut';
 
 /** A page of `body` at 390 × 844, in the font of the Hub's pages; inside `whole`, every text must read whole. */
 async function pageOf(page: Page, body: string, whole?: string): Promise<CutText[]> {
@@ -242,4 +242,10 @@ test('e2e-text-cut: every page and frame of the measure, also after it reloads i
   } finally {
     await context.close();
   }
+});
+
+// The walk checks each screen's font before it measures: a page whose policy refused Roboto would be measured in another.
+test('e2e-text-cut: a page that refuses Roboto is said to, not taken as drawn in it', async ({ page }) => {
+  await page.goto(`data:text/html,<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="font-src 'none'"></head><body>Agenda</body></html>`);
+  expect(await inRoboto(page)).toBe(false);
 });
