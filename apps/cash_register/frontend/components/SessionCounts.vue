@@ -49,7 +49,7 @@ const total = (count: CountOut): string => formatMoney(count.total, locale.value
     </h3>
     <p
       v-if="loading"
-      class="cash-counts__state"
+      class="cash-counts__state ep-text-muted"
       data-testid="cash-register-session-counts-loading"
     >
       <ion-spinner
@@ -96,11 +96,11 @@ const total = (count: CountOut): string => formatMoney(count.total, locale.value
       >
         <HubIcon
           slot="start"
-          class="cash-counts__icon"
+          class="ep-text-muted"
           :name="ICONS[count.type]"
           aria-hidden="true"
         />
-        <ion-label>
+        <ion-label class="ion-text-wrap">
           <h3>{{ $t(`cash_register.countTypes.${count.type}`) }}</h3>
           <p>{{ detail(count) }}</p>
         </ion-label>
@@ -116,6 +116,7 @@ const total = (count: CountOut): string => formatMoney(count.total, locale.value
 </template>
 
 <style scoped>
+/* A summary-list card: the library has no shared piece for this card type yet, and only this screen uses it. */
 .cash-counts {
   min-width: 0;
   padding: 0.875rem 0 0.375rem;
@@ -131,38 +132,15 @@ const total = (count: CountOut): string => formatMoney(count.total, locale.value
   gap: 0.5rem;
   margin: 0;
   padding: 1rem;
-  color: var(--ep-text-muted);
 }
 .cash-counts__feedback {
   margin: 0 1rem 0.625rem;
 }
-.cash-counts__list {
-  padding: 0;
-  background: transparent;
-}
 .cash-counts__list ion-item {
   --background: transparent;
-  --min-height: 3.5rem;
-}
-.cash-counts__icon {
-  margin-inline-end: 0.75rem;
-  color: var(--ep-text-muted);
-  font-size: 1.25rem;
-}
-.cash-counts__list ion-label h3 {
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 650;
-}
-.cash-counts__list ion-label p {
-  margin: 0.125rem 0 0;
-  color: var(--ep-text-muted);
-  font-size: 0.75rem;
-  white-space: normal;
 }
 .cash-counts__total {
   color: var(--ion-text-color);
-  font-size: 0.875rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
