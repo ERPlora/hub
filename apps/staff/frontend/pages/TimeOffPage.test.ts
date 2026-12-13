@@ -176,6 +176,17 @@ describe('TimeOffPage: approve, reject and cancel (STAFF-F18, F19)', () => {
     expect(s.wrapper.find('[data-testid="staff-time-off-error"]').exists()).toBe(false);
   });
 
+  it('a refused «Cancel» is said in a toast, which leaves the table where it is', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.answer(409, { error: { code: 'staff.time_off_ended', message: 'That time off has already ended.' } });
+    await s.action('t2', 'cancel');
+    s.wrapper.findComponent(ConfirmDialog).vm.$emit('confirm');
+    await settle();
+    expect(toastError).toHaveBeenCalledWith('That time off has already ended.');
+    expect(s.wrapper.find('[data-testid="staff-time-off-error"]').exists()).toBe(false);
+  });
+
   it('«Cancel» asks first, naming the person and the dates, and sends staff.time_off.cancel', async () => {
     const s = await setup();
     await s.show(page(ROWS));

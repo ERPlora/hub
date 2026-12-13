@@ -170,6 +170,16 @@ describe('WaitlistPage', () => {
     expect(s.find('reservation-waitlist-page-error').exists()).toBe(false);
   });
 
+  it('a refused «Contacted» says why in a toast, which leaves the list where it is', async () => {
+    const s = await setup();
+    await s.result(OP, page([WAITING]));
+    s.answer(404, { error: { code: 'reservation.waitlist_not_found', message: 'That waitlist entry no longer exists.' } });
+    await s.action('contact', WAITING);
+    await flush();
+    expect(toastError).toHaveBeenCalledWith('That waitlist entry no longer exists.');
+    expect(s.find('reservation-waitlist-page-error').exists()).toBe(false);
+  });
+
   it('removing asks first', async () => {
     const s = await setup();
     await s.result(OP, page([WAITING]));

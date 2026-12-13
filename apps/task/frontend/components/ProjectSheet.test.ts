@@ -149,6 +149,15 @@ describe('ProjectSheet', () => {
     expect(inactive.text('task-project-sheet-toggle')).toBe('Activate');
   });
 
+  it('a task the server refuses to add is said in a toast, and what was typed stays', async () => {
+    const s = await setup();
+    s.answer(409, { error: { code: 'task.project_inactive', message: 'That project is inactive: activate it to add tasks.' } });
+    await ionValue(s.el('task-project-sheet-new-task'), 'Hang the sign', 'ionInput');
+    await click(s.el('task-project-sheet-add-task'));
+    expect(toastError).toHaveBeenCalledWith('That project is inactive: activate it to add tasks.');
+    expect(s.el('task-project-sheet-new-task').value).toBe('Hang the sign');
+  });
+
   it('a refusal is said in a toast and the sheet stays open, its list where it is', async () => {
     const s = await setup();
     s.answer(404, { error: { code: 'not_found', message: 'That project does not exist in this business.' } });
