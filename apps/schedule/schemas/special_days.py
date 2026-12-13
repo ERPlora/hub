@@ -12,6 +12,7 @@ from pydantic import ConfigDict, StringConstraints, ValidationInfo, field_valida
 from apps.schedule.engine import MAX_INTERVALS
 from apps.schedule.schemas.fields import (
     A_SPECIAL_DAY,
+    A_SPECIAL_DAY_SAID,
     D_DIRECTION,
     D_INTERVALS,
     D_IS_CLOSED,
@@ -77,15 +78,12 @@ class SpecialDayIn(_CheckedIntervals, SpecialDayFields):
     intervals: list[IntervalIn] = _intervals_field()
 
 
-class SpecialDayRefIn(Schema):
+# A special day by its id, or by its name or its date: what finds it (``queries/said.py``) takes it as its writes do.
+class SpecialDaySaidIn(Schema):
     model_config = ConfigDict(extra="forbid")
 
-    id: UUID | None = Field(
-        None, title=T_SPECIAL_DAY, description=D_SPECIAL_DAY_ID, json_schema_extra=A_SPECIAL_DAY
-    )
-    special_day: Reference | None = Field(
-        None, validate_default=True, description=D_SPECIAL_DAY_REF, json_schema_extra={"name_of": "id"}
-    )
+    id: UUID | None = Field(None, description=D_SPECIAL_DAY_ID)
+    special_day: Reference | None = Field(None, validate_default=True, description=D_SPECIAL_DAY_REF)
 
     @field_validator("special_day")
     @classmethod
@@ -93,6 +91,16 @@ class SpecialDayRefIn(Schema):
         if value is None and "id" in info.data and info.data["id"] is None:
             raise ValueError(str(WHICH_SPECIAL_DAY))
         return value
+
+
+class SpecialDayRefIn(SpecialDaySaidIn):
+    id: UUID | None = Field(
+        None, title=T_SPECIAL_DAY, description=D_SPECIAL_DAY_ID, json_schema_extra=A_SPECIAL_DAY
+    )
+    special_day: Reference | None = Field(
+        None, validate_default=True, description=D_SPECIAL_DAY_REF,
+        json_schema_extra={"name_of": "id", **A_SPECIAL_DAY_SAID},
+    )
 
 
 class SpecialDayPatchIn(SpecialDayRefIn):

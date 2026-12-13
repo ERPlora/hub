@@ -206,6 +206,16 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "reservation.change_reservation or reservation.delete_reservation, what the writes it checks before the "
         "assistant's card ask for (RESERVATION-F07, F10 to F12, F20); no route and no assistant tool.",
     ),
+    "schedule.override.find": (
+        CHECKED_INSIDE,
+        "schedule.change or schedule.delete, what the two writes it checks before the assistant's card ask for "
+        "(SCHEDULE-F06, SCHEDULE-F13); no route and no assistant tool.",
+    ),
+    "schedule.special_day.find": (
+        CHECKED_INSIDE,
+        "schedule.change or schedule.delete, what the two writes it checks before the assistant's card ask for "
+        "(SCHEDULE-F06, SCHEDULE-F13); no route and no assistant tool.",
+    ),
     "staff.account.check": (
         CHECKED_INSIDE,
         "staff.add_member or staff.change_member, what the two writes it checks before the assistant's card ask for "
