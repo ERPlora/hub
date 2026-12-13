@@ -35,7 +35,12 @@ export const CHECK: TableCheckOut = {
   currency: 'EUR',
 };
 
-/** The check as the page reads it when it is not offered, for `reason`. */
+/** The check as the page reads it with nothing on it, for `reason`. */
 export function notOffered(reason: NonNullable<TableCheckOut['reason']>): TableCheckOut {
   return { ...CHECK, payable: false, reason, order_id: null, version: null, lines: [], discount: 0, total: 0 };
+}
+
+/** The check as the page reads it when it may not be paid by card here, for `reason`: shown whole, not to pay. */
+export function shownOnly(reason: NonNullable<TableCheckOut['reason']>): TableCheckOut {
+  return { ...CHECK, payable: false, reason, order_id: null, version: null };
 }

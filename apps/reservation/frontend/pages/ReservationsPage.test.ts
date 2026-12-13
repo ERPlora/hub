@@ -339,3 +339,16 @@ describe('ReservationsPage: its tab bar', () => {
     [['reservations', 'Reservations'], ['waitlist', 'Waitlist']],
   );
 });
+
+describe('a whole-number filter (Party)', () => {
+  it('an end typed with decimals («2,5») is said under its box and not asked for, never dropped unseen', async () => {
+    const s = await setup();
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    s.table().vm.$emit('filtersChange', { party_size_from: '2.5', party_size_to: '6' });
+    await settle();
+    await settle();
+    expect(s.prop<Record<string, string> | undefined>('filterErrors')).toEqual({ party_size_from: 'Enter a whole number.' });
+    const asked = s.list().at(-1) as Record<string, unknown>;
+    expect([asked['party_size_from'], asked['party_size_to']]).toEqual([undefined, 6]);
+  });
+});

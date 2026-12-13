@@ -13,6 +13,7 @@ import CustomerSearch from '../../../customer/frontend/components/CustomerSearch
 import { BOOKED, fillNew, READS, SERVICES, setup } from '../__tests__/appointment-form';
 import { click, ionValue, page, POLISH, settle } from '../__tests__/mount-appointment';
 import AppointmentHistory from './AppointmentHistory.vue';
+import DurationPicker from './DurationPicker.vue';
 import FreeSlots from './FreeSlots.vue';
 
 describe('AppointmentFormModal: New appointment', () => {
@@ -86,6 +87,17 @@ describe('AppointmentFormModal: New appointment', () => {
     ]);
     expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
     expect(s.wrapper.emitted('saved')?.[0]).toEqual([BOOKED]);
+  });
+
+  it('a length typed with a comma («1,5») is sent as typed, for the server to refuse under it, never dropped for the services’ own', async () => {
+    const s = await setup();
+    await fillNew(s);
+    s.wrapper.findComponent(DurationPicker).vm.$emit('type', '1,5');
+    await settle();
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { duration_minutes: 'Enter a whole number.' } } });
+    await click(s.submit());
+    const sent = s.sent().filter((call) => call.path === '/api/appointment/appointments');
+    expect(sent.at(-1)?.body).toMatchObject({ duration_minutes: '1,5' });
   });
 
   it('the minutes and the total are the professional’s own for each service (Services · «Who does it»)', async () => {

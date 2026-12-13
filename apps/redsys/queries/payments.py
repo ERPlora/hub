@@ -1,5 +1,5 @@
 """Whether a table's check may be paid by card now, and how a payment a phone started is going. Sales is read by its
-operations, with its reading permission and Menus' added to the page's visitor for those calls alone."""
+operations, with what valuing a check asks (``VALUING``) added to the page's visitor for those calls alone."""
 
 from dataclasses import replace
 from uuid import UUID
@@ -13,12 +13,11 @@ from apps.redsys.apps import PAY
 from apps.redsys.models import Environment, Payment, Settings
 from apps.redsys.queries.settings import current_settings, on_production, ready
 from apps.redsys.schemas.payments import OfferIn, OfferOut, StatusIn, StatusOut
+from apps.sale.customer_check import VALUING, customer_line
 from base.operations import business_currency, call
 
 #: What Redsys's form charges in: the euro (978).
 EURO = "EUR"
-#: What reading the check adds to the page's visitor: Sales values each set menu of the check again with Menus.
-SALE_READS = frozenset({"sale.view_sale", "combo.view"})
 PAYMENT_NOT_FOUND = _("That payment does not exist.")
 
 
@@ -29,21 +28,8 @@ def usable(settings: Settings) -> bool:
     return settings.table_payments and live_here and ready(settings)
 
 
-def _line(line) -> dict:
-    return {
-        "id": line.order_line_id,
-        "name": line.name,
-        "quantity": line.quantity,
-        "unit": line.unit,
-        "modifiers": line.modifiers,
-        "components": line.components,
-        "is_child": line.is_child,
-        "amount": line.line_total,
-    }
-
-
 def _check(ctx: OperationContext, order_id: UUID, refused: dict) -> dict:
-    reader = replace(ctx, permissions=ctx.permissions | SALE_READS)
+    reader = replace(ctx, permissions=ctx.permissions | VALUING)
     if call(reader, "sale.pos_settings.get", {}).require_customer:
         return refused | {"reason": "customer_required"}
     check = call(reader, "sale.order.get", {"order_id": str(order_id)})
@@ -53,7 +39,7 @@ def _check(ctx: OperationContext, order_id: UUID, refused: dict) -> dict:
     valued = call(reader, "sale.checkout.preview", {"order_id": str(order_id)}) if check.lines else None
     if valued is None or valued.total <= 0:
         return refused | {"reason": "paid"}
-    lines = [_line(line) for line in valued.lines]
+    lines = [customer_line(line) for line in valued.lines]
     found = {"version": valued.order_version, "lines": lines, "discount": valued.ticket_discount_amount}
     return refused | found | {"payable": True, "reason": None, "total": valued.total}
 

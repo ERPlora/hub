@@ -316,7 +316,7 @@ editing a day in **Hours**.
 Involved: Appointments, Reservations
 
 ### SCHEDULE-F06 Delete a special day or a temporary change
-<!-- from WORKBOOK.md sha256:2d7f84c39b99 -->
+<!-- from WORKBOOK.md sha256:2f6b2ec79389 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Special days
@@ -331,8 +331,8 @@ Out: the row and its intervals deleted in the same operation (`schedule.special_
 `schedule.override.deleted`). Its date becomes free.
 If it fails: if someone else already deleted it, "That special day does not exist in this business." or "That
 temporary change does not exist in this business.", without deleting anything else. If you ask the assistant with a
-name that fits several, it tells you which ones and asks you to choose one; if you do not say which, it asks for its
-name or its date.
+name or a date that fits several, no card comes up: it tells you which ones and asks you to choose one; with one that
+fits none, it tells you it does not exist; if you do not say which, it asks for its name or its date.
 Involved: Appointments, Reservations
 
 ### SCHEDULE-F07 Load several special days at once
@@ -449,7 +449,7 @@ If it fails: there is no screen; if there were no week, Appointments would see `
 Involved: none
 
 ### SCHEDULE-F13 Correct a special day or a temporary change
-<!-- from WORKBOOK.md sha256:50ac47c046ae -->
+<!-- from WORKBOOK.md sha256:609ba0f14902 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Special days
@@ -464,7 +464,8 @@ Out: the corrected day or change (`schedule.special_day.updated`, `schedule.over
 without changing anything announces nothing.
 If it fails: the same refusals as when creating it (another special day's date, another change's range) and, if
 someone else deleted it meanwhile, "That special day does not exist in this business." or "That temporary change
-does not exist in this business.".
+does not exist in this business.". Through the assistant, a name or a date that fits several or none brings up no
+card: it tells you which ones fit, or that it does not exist, and asks you which one.
 Involved: Appointments, Reservations
 
 ### SCHEDULE-F14 Set the hours of several days at once
@@ -490,7 +491,7 @@ once."; an empty list or one of more than seven days is refused too.
 Involved: SCHEDULE-F02, SCHEDULE-F03, BASE-F97, BASE-F101
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:2099f80e580d -->
+<!-- from WORKBOOK.md sha256:80c3dffe9e98 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of
 whoever speaks) and the API, with the same rules and the same permissions. A weekday is named by its number
@@ -499,10 +500,15 @@ change, by its id, its reason or a date it covers. If a name fits several, it sa
 choose (`schedule.ambiguous_reference`). Before correcting or deleting a special day or a temporary change, the
 assistant asks for confirmation with its card (BASE-F97), which names the record as the screens name it, never by its
 id: the special day by its name ("Special day: Christmas") and the temporary change by its reason ("Override: Summer
-hours"). What the person asking cannot see is left out.
+hours"). What the person asking cannot see is left out. Said in words (its name, its reason or a date), it is looked
+for as the action will look for it and the card shows the one it finds, in full: "Special day: Christmas" when "the 25th
+of December" was said, "Override: Summer hours" when "the summer one" was said. If what was said fits several or none,
+no card comes up: the assistant hears which ones fit, or that it does not exist, and asks which one. The "yes" holds
+only for what the card showed: if before confirming another one fits what was said better, nothing is touched and the
+new card comes up.
 
-### What it offers: queries (they read and change nothing; all of them, except the assistant card's two, can be followed live)
-<!-- from WORKBOOK.md sha256:3fb3727ac190 -->
+### What it offers: queries (they read and change nothing; all of them, except the assistant card's four, can be followed live)
+<!-- from WORKBOOK.md sha256:76654563e2ef -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -514,6 +520,8 @@ hours"). What the person asking cannot see is left out.
 | The hours of each day of a range | view | F11 | `schedule.hours.for_range` |
 | A special day by its id, with its intervals: what the assistant's card reads to name it (BASE-F97); not an assistant tool and no route in the API | view | F06, F13 | `schedule.special_day.get` |
 | A temporary change by its id, with its intervals: what the assistant's card reads to name it (BASE-F97); not an assistant tool and no route in the API | view | F06, F13 | `schedule.override.get` |
+| The special day said in words (its name or its date) when correcting or deleting it: what the assistant's card reads to name it and what it checks before showing it; not an assistant tool and no route in the API | change the hours or delete | F06, F13 | `schedule.special_day.find` |
+| The temporary change said in words (its reason or a date it covers), likewise | change the hours or delete | F06, F13 | `schedule.override.find` |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:633f3600ef63 -->

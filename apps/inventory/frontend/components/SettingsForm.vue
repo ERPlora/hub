@@ -113,8 +113,6 @@ function toForm(now: ConfigOut): Fields {
         testid="inventory-settings-threshold"
         :label="$t('inventory.settings.threshold')"
         :helper-text="$t('inventory.settings.thresholdHelp')"
-        min="0"
-        step="1"
         :disabled="locked"
       />
 

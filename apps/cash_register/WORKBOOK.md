@@ -359,7 +359,8 @@ los decimales de la moneda; un total escrito a mano (o enviado por la API) se gu
 prevalece sobre el desglose.
 Si falla: una sesión cerrada, «Esa caja está cerrada: una caja cerrada no acepta movimientos
 nuevos.»; un billete o moneda que no es de la moneda del negocio, bajo el desglose; sin desglose ni
-total, «Cuenta el cajón: indica los billetes y monedas o el total.»; un total escrito a mano que no es un importe lo
+total, «Cuenta el cajón: indica los billetes y monedas o el total.»; unas piezas que no son un número entero («1,5»),
+«Escribe un número entero de piezas.» bajo su caja, y el arqueo no se registra; un total escrito a mano que no es un importe lo
 dice debajo del campo al salir de él (se lee como el fondo al abrir la sesión) y «Registrar arqueo» sigue en gris.
 Implicados: CASH_REGISTER-F09
 

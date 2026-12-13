@@ -27,6 +27,7 @@ import { useLocale, useT } from '../composables/useT';
 import { filterCents, formatMoney, useBusinessMoney } from '../lib/format';
 import type { PricingType, ServiceListIn, ServiceOut, ServiceStatus } from '../operations/catalog';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
 
 const tabs = useAppTabs('service');
 
@@ -47,11 +48,12 @@ const readsAgenda = computed(() => session.can('appointment.view_own_appointment
 
 const table = useServerTable({ sort: 'name' });
 const filters = ref<DataTableFilters>({});
+/** Under an end of a whole-number filter that holds none, what it cannot be read as (it is not asked for). */
+const filterErrors = computed(() => wholeFilterErrors(filters.value, ['duration_minutes_from', 'duration_minutes_to'], t));
 const archivedView = computed(() => filters.value.status === 'archived');
 
 /** Minor units of the business's currency of a typed price filter; nothing when it is not an amount. */
 const cents = (text: string | undefined): number | undefined => filterCents(text, money.value);
-const minutes = (text: string | undefined): number | undefined => (text && /^\d+$/.test(text.trim()) ? Number(text.trim()) : undefined);
 
 /** The table's filters as the query takes them: prices in minor units, minutes as numbers. */
 const query = computed<Partial<ServiceListIn>>(() => {
@@ -65,8 +67,8 @@ const query = computed<Partial<ServiceListIn>>(() => {
   const bounds: Array<[keyof ServiceListIn, number | undefined]> = [
     ['price_min', cents(f.price_from)],
     ['price_max', cents(f.price_to)],
-    ['duration_min', minutes(f.duration_minutes_from)],
-    ['duration_max', minutes(f.duration_minutes_to)],
+    ['duration_min', wholeFilter(f.duration_minutes_from)],
+    ['duration_max', wholeFilter(f.duration_minutes_to)],
   ];
   for (const [key, value] of bounds) if (value !== undefined) (out as Record<string, number>)[key] = value;
   return out;
@@ -244,6 +246,7 @@ function onRowClick(row: ServiceOut): void {
       :entity-label="{ one: $t('service.services.entity.one'), many: $t('service.services.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('service.services.loadError') : undefined"
+      :filter-errors="filterErrors"
       :addable="canAdd"
       :row-clickable="canChange && !archivedView"
       :actions="actions"

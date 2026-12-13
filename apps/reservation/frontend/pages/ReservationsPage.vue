@@ -34,6 +34,7 @@ import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
 import { allows, cancellationNote, type RowAction, shortNote, statusTone } from '../lib/states';
 import type { ReservationOut, ReservationStatus } from '../operations/reservations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
 
 const tabs = useAppTabs('reservation');
 
@@ -71,12 +72,13 @@ const figuresFailed = computed(() => (figures.status.value === 'error' ? (figure
 
 const table = useServerTable({ sort: 'starts_at' });
 const filters = ref<DataTableFilters>({});
+/** Under an end of a whole-number filter that holds none, what it cannot be read as (it is not asked for). */
+const filterErrors = computed(() => wholeFilterErrors(filters.value, ['party_size_from', 'party_size_to'], t));
 const searching = computed(() => table.search.value.trim() !== '');
-const whole = (value: string | undefined) => (value && /^\d+$/.test(value) ? Number(value) : undefined);
 const query = computed(() => {
   const f = filters.value;
-  const from = whole(f.party_size_from);
-  const to = whole(f.party_size_to);
+  const from = wholeFilter(f.party_size_from);
+  const to = wholeFilter(f.party_size_to);
   return {
     // A search looks through the whole book: the guest who booked next Friday is found from today.
     ...(searching.value ? {} : { date_from: day.value, date_to: day.value }),
@@ -253,6 +255,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       :entity-label="{ one: $t('reservation.list.entity.one'), many: $t('reservation.list.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('reservation.list.loadError') : undefined"
+      :filter-errors="filterErrors"
       :addable="canAdd"
       :row-clickable="canChange"
       :actions="actions"

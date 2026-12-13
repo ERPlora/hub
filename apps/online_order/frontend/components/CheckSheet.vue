@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// «Your check» (REDSYS-F03): what the table has had and is left to charge, as Sales keeps it (also what the waiter noted
-// and what another phone ordered), with its discount and total, and «Pay by card». A refusal says its reason right above
-// the button, where the customer is about to tap.
+// «Your check» (ONLINE_ORDER-F06, REDSYS-F03): what the table has had and is left to charge, as Sales keeps it (also
+// what the waiter noted and what another phone ordered), with its discount and total, and «Pay by card» when the
+// customer may pay it by card; otherwise it is only to read, with «Close». A refusal says its reason right above the
+// button, where the customer is about to tap.
 import { FormModal, formatMoney, InlineFeedback, type Money } from '@erplora/ui/components';
 import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ionic/vue';
 import { computed } from 'vue';
@@ -24,8 +25,9 @@ defineEmits<{ pay: []; retry: [] }>();
 
 const { t, locale } = useBaseI18n();
 const money = (minor: number) => formatMoney(minor, locale.value, props.money);
+const shown = computed(() => (props.check?.lines.length ? props.check : null));
 const offered = computed(() => (props.check?.payable ? props.check : null));
-const total = computed(() => money(offered.value?.total ?? 0));
+const total = computed(() => money(shown.value?.total ?? 0));
 </script>
 
 <template>
@@ -34,6 +36,7 @@ const total = computed(() => money(offered.value?.total ?? 0));
     :title="t('online_order.check.title')"
     :submit-label="t('online_order.check.pay', { total })"
     :submit-disabled="!offered || loading"
+    :readonly="!offered"
     :pending="paying"
     size="md"
     testid="oo-check-sheet"
@@ -66,24 +69,24 @@ const total = computed(() => money(offered.value?.total ?? 0));
     </InlineFeedback>
     <!-- The check opens on its lines, not on its first button. -->
     <ion-list
-      v-else-if="offered"
+      v-else-if="shown"
       lines="inset"
       data-autofocus
       tabindex="-1"
       data-testid="oo-check-lines"
     >
       <CheckLineItems
-        :lines="offered.lines"
+        :lines="shown.lines"
         :money="props.money"
         testid="oo-check-line"
       />
       <ion-item
-        v-if="offered.discount"
+        v-if="shown.discount"
         data-testid="oo-check-discount"
       >
         <ion-label>{{ t('online_order.check.discount') }}</ion-label>
         <ion-note slot="end">
-          {{ signedMoney('−', offered.discount, locale, props.money) }}
+          {{ signedMoney('−', shown.discount, locale, props.money) }}
         </ion-note>
       </ion-item>
       <ion-item

@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defineComponent, h, type PropType } from 'vue';
 
 import { click, mountInShell, settle } from '../__tests__/mount-online-order';
-import { CHECK, notOffered } from '../__tests__/table-check';
+import { CHECK, notOffered, shownOnly } from '../__tests__/table-check';
 import { MONEY, VISITOR, words } from '../__tests__/table-page';
 import { REREAD_MS } from '../composables/rereadWhile';
 import { useTablePay } from '../composables/useTablePay';
@@ -96,7 +96,7 @@ describe('TableCheck', () => {
   });
 
   it.each<CheckReason>(['off', 'currency', 'customer_required', 'paid', 'closed', 'no_check', 'split'])(
-    'leaves the page as always when the check is not offered (%s)',
+    'shows nothing when the table’s check has nothing on it (%s)',
     async (reason) => {
       const s = await setup({ 'online_order.public.check': [notOffered(reason)] });
       expect(s.inDoc('oo-check-view')).toBeNull();
@@ -104,6 +104,71 @@ describe('TableCheck', () => {
       expect(s.inDoc('oo-payment')).toBeNull();
     },
   );
+
+  it.each<CheckReason>(['off', 'currency', 'customer_required', 'split'])(
+    'shows the whole check when it may not be paid by card here, without «Pay by card» (%s)',
+    async (reason) => {
+      const s = await setup({ 'online_order.public.check': [shownOnly(reason)] });
+      expect(words(s.inDoc('oo-check-view')!)).toBe('See the check · €25.50');
+      await click(s.inDoc('oo-check-view'));
+      await settle();
+      expect(words(s.inDoc('oo-check-total')!)).toBe('Total €25.50');
+      expect(s.inDoc('oo-check-sheet-submit')).toBeNull();
+    },
+  );
+
+  it('keeps the check up to date on its own, without the customer touching anything', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const more = { ...shownOnly('off'), total: 3070, discount: 0 };
+    const s = await setup({ 'online_order.public.check': [notOffered('no_check'), shownOnly('off'), more] });
+    expect(s.inDoc('oo-check-view')).toBeNull();
+    vi.advanceTimersByTime(REREAD_MS);
+    await settle();
+    expect(words(s.inDoc('oo-check-view')!)).toBe('See the check · €25.50');
+    vi.advanceTimersByTime(REREAD_MS);
+    vi.useRealTimers();
+    await settle();
+    expect(words(s.inDoc('oo-check-view')!)).toBe('See the check · €30.70');
+  });
+
+  it('reads the open check again on its own without hiding its lines behind «Loading»', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const s = await setup({ 'online_order.public.check': [shownOnly('off'), shownOnly('off'), 'hang'] });
+    await click(s.inDoc('oo-check-view'));
+    await settle();
+    vi.advanceTimersByTime(REREAD_MS);
+    vi.useRealTimers();
+    await settle();
+    expect(s.asked('online_order.public.check')).toHaveLength(3);
+    expect(s.inDoc('oo-check-loading')).toBeNull();
+    expect(words(s.inDoc('oo-check-total')!)).toBe('Total €25.50');
+  });
+
+  it('keeps what it shows and says it is reconnecting while reading it again fails', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const s = await setup({ 'online_order.public.check': [shownOnly('off'), new TypeError('Failed to fetch'), shownOnly('off')] });
+    vi.advanceTimersByTime(REREAD_MS);
+    await settle();
+    expect(words(s.inDoc('oo-check-view')!)).toBe('See the check · €25.50');
+    expect(words(s.inDoc('oo-check-reconnecting')!)).toBe('Reconnecting…');
+    vi.advanceTimersByTime(REREAD_MS);
+    vi.useRealTimers();
+    await settle();
+    expect(s.inDoc('oo-check-reconnecting')).toBeNull();
+  });
+
+  it('stops reading the check once its QR no longer opens the table', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const gone = new ApiError(404, 'online_order.qr_not_active', 'This QR is no longer active; ask the staff for help.');
+    const s = await setup({ 'online_order.public.check': [shownOnly('off'), gone] });
+    vi.advanceTimersByTime(REREAD_MS);
+    await settle();
+    vi.advanceTimersByTime(REREAD_MS * 3);
+    vi.useRealTimers();
+    await settle();
+    expect(s.inDoc('oo-check-view')).toBeNull();
+    expect(s.asked('online_order.public.check')).toHaveLength(2);
+  });
 
   it('opens «Your check», read again then', async () => {
     const s = await setup({ 'online_order.public.check': [CHECK, { ...CHECK, total: 3070, discount: 0, version: 4 }] });
@@ -186,7 +251,7 @@ describe('TableCheck', () => {
     vi.useRealTimers();
     await settle();
     expect(words(s.inDoc('oo-payment')!)).toContain('Payment confirmed');
-    expect(s.asked('online_order.public.check')).toHaveLength(2);
+    expect(s.asked('online_order.public.check').length).toBeGreaterThanOrEqual(2);
     expect(s.inDoc('oo-check-view')).toBeNull();
   });
 
