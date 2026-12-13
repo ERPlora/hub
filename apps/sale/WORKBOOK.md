@@ -736,8 +736,9 @@ Pantalla: Vender
 Pasos:
 1. En la línea, toca el regalo («Invitar / quitar invitación»). También en una línea ya enviada a cocina,
    porque lo que se invita suele ser lo ya servido: el postre de la casa o el plato que salió mal.
-2. La línea queda a 0 con la marca «Invitación»; tocarlo otra vez la vuelve a cobrar. Una línea enviada
-   sigue en la cuenta con su comanda, y a cocina no le llega nada nuevo.
+2. La línea queda a 0 con la marca «Invitación», y su importe sale tachado: lo que costaría sin invitar, con
+   su descuento de línea y sus opciones. Tocarlo otra vez la vuelve a cobrar. Una línea enviada sigue en la
+   cuenta con su comanda, y a cocina no le llega nada nuevo.
 Entra: nada de otras apps.
 Sale: la línea invitada: no suma dinero ni IVA, pero el aviso de venta la lleva para que Inventario
 baje el stock; la venta guarda el coste de lo invitado, que solo ve quien ve los costes: a los demás la
