@@ -10,7 +10,7 @@ import { api } from './hub-api';
 import { login } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { untilStill } from './still';
-import { businessOnSaas, type SaasBusiness, type SaasOwner, saasPost, signUpOnSaas } from './saas-owner';
+import { businessOnSaas, chooseOwnLanguage, type SaasBusiness, type SaasOwner, saasPost, signUpOnSaas } from './saas-owner';
 import { SAAS, STACK } from './stack';
 
 test.use({ actionTimeout: 30_000 });
@@ -72,6 +72,8 @@ test('Settings › Business and Printing, and a change made on erplora.com', asy
   await changeLanguage(owner, business, 'es');
   const { page } = owner;
   await login(page, origin, '/', owner.credentials);
+  // The owner works in English, chosen in «My profile»: the screens stay in it whatever the business's language.
+  await chooseOwnLanguage(owner.context, origin, 'en');
   // A business is born with every app off but Taxes: the ones these screens
   // open, and the Home's sales;
   // the page reads its session again, whose menu has them now.
