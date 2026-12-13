@@ -17,6 +17,7 @@ import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import {
+  backToTheList,
   cardOf,
   cleanUp,
   createCard,
@@ -114,10 +115,7 @@ test('CUSTOMER-F03: a row opens the whole card and Back returns', async ({ page,
   const facts = shown(page).locator('[data-testid=customer-facts]');
   await expect(facts).toContainText('Prefers mornings');
   await threeShots(page, 'CUSTOMER-F03', () => shown(page).locator('[data-testid=customer-facts]'));
-  await shown(page).locator('[data-testid=topbar-back]').click();
-  // Back to the list as it was left: its search stays in its address.
-  await page.waitForURL((url) => url.pathname === '/customer/customers');
-  expect(new URL(page.url()).searchParams.get('search')).toBe(card.name);
+  await backToTheList(page, card.name);
 });
 
 // flow: CUSTOMER-F04

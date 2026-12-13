@@ -7,7 +7,7 @@ import { api } from './hub-api';
 import { login } from './login';
 import { THREE_SIZES as VIEWPORTS } from './page-on-view';
 import { A } from './stack';
-import { thisDeviceNamed } from './assistant-card-helpers';
+import { tableInItsZone, thisDeviceNamed } from './assistant-card-helpers';
 import { askForACard, cancelAtComputerSize, captureConfirmation, captureStill, card, leave, openPanelAtTheDesk, openPanelInSpanish, ownerIn, signedInWith } from './assistant-panel';
 import { panelSpec } from './provider-helpers';
 
@@ -125,8 +125,7 @@ test('RESERVATION-F06 — booking a table, the card names the customer; moving a
   const name = `Ana García ${stamp.slice(-4)}`;
   const phone = `+346${stamp}`;
   const customer = await made<{ id: string }>('/customer/customers', { name, phone });
-  const zone = await made<{ id: string }>('/table/zones', { name: `E2E Card ${stamp}` });
-  const table = await made<{ id: string; number: string }>('/table/tables', { zone_id: zone.id, number: '7', capacity: 4 });
+  const table = await tableInItsZone(context, `E2E Card ${stamp}`, '7');
   // The book takes reservations in a slot; one of the stack's own already covering that evening serves as well.
   const slot = await api<{ id: string }>(context, A, 'POST', '/reservation/time_slots', {
     day_of_week: weekday, start_time: '21:00', end_time: '23:30', max_reservations: 10,
@@ -188,8 +187,7 @@ test('RESERVATION-F06 — booking a table, the card names the customer; moving a
   };
   await gone('/reservation/reservations/delete', booked.id);
   if (slot.status === 201) await gone('/reservation/time_slots/delete', slot.data.id);
-  await gone('/table/tables/delete', table.id);
-  await gone('/table/zones/delete', zone.id);
+  await table.gone();
   await gone('/customer/customers/delete', customer.id);
   await leave(context, turnedOn);
 });

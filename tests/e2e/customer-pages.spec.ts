@@ -11,7 +11,7 @@ import { capture, record, shot } from './captures';
 import { login } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { A } from './stack';
-import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
+import { backToTheList, cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
 import { expectNameWhole } from './name-cell';
 import { openRowUnder } from './opened-row';
 
@@ -51,10 +51,7 @@ test('the footer tabs move between Customers, Groups, Tags and Fields; a row ope
   await page.waitForURL(new RegExp(`/customer/customers/${card.id}$`));
   await expect(shown(page).locator('[data-testid=customer-facts]')).toBeVisible();
   await expect(shown(page).locator('[data-testid=tab-customers]')).toHaveClass(/segment-button-checked/);
-  await shown(page).locator('[data-testid=topbar-back]').click();
-  // Back to the list as it was left: its search stays in its address.
-  await page.waitForURL((url) => url.pathname === '/customer/customers');
-  expect(new URL(page.url()).searchParams.get('search')).toBe(card.name);
+  await backToTheList(page, card.name);
   if (process.env.E2E_SAVE_STORAGE_STATE) await context.storageState({ path: process.env.E2E_SAVE_STORAGE_STATE });
 });
 
