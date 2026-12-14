@@ -135,6 +135,27 @@ def test_the_one_live_card_of_an_address_is_locked_and_given():
     assert locked_card_with_email("") is None
 
 
+def test_a_card_is_locked_and_given_while_it_is_the_one_live_card_of_its_address():
+    ana = card("Ana", email="ana@example.com")
+    nameless = card("Sin correo")
+    gone = card("Luis", email="luis@example.com", deleted_at=timezone.now())
+    with atomic():
+        assert writes.lock_card_of_its_email(ana.id) == ana
+        assert writes.lock_card_of_its_email(nameless.id) is None
+        assert writes.lock_card_of_its_email(gone.id) is None
+        card("Ana L.", email="ANA@example.com")
+        assert writes.lock_card_of_its_email(ana.id) is None
+
+
+def test_the_one_live_card_of_each_address_is_locked_and_given_by_the_address_in_lowercase():
+    ana = card("Ana", email="Ana@Example.com")
+    card("Luis", email="luis@example.com")
+    card("Luis L.", email="LUIS@example.com")
+    with atomic():
+        found = writes.lock_cards_with_emails({"ANA@example.com", "luis@example.com", "nadie@example.com", ""})
+    assert found == {"ana@example.com": ana.id}
+
+
 @HUB_DB_COMMITTED
 def test_a_card_whose_address_changes_while_it_is_waited_for_is_not_given(plan_with_room):
     ana = card("Ana", email="ana@example.com")

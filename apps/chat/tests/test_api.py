@@ -25,6 +25,15 @@ pytestmark = HUB_DB
 ROUTES = {
     ("GET", "/chat/settings", "chat.settings.get"),
     ("POST", "/chat/settings/update", "chat.settings.update"),
+    ("GET", "/chat/conversations", "chat.conversation.list"),
+    ("GET", "/chat/conversations/detail", "chat.conversation.get"),
+    ("GET", "/chat/conversations/count_unread", "chat.conversation.count_unread"),
+    ("GET", "/chat/conversations/notices", "chat.conversation.notices"),
+    ("POST", "/chat/conversations/read", "chat.conversation.read"),
+    ("POST", "/chat/conversations/set_status", "chat.conversation.set_status"),
+    ("GET", "/chat/messages", "chat.message.list"),
+    ("POST", "/chat/messages/send", "chat.message.send"),
+    ("GET", "/chat/attachments", "chat.attachment.get"),
 }
 
 
@@ -48,7 +57,7 @@ def owner_client(client, make_user):
 # The team's routes
 
 
-def test_two_routes_each_bound_to_its_operation():
+def test_each_route_is_bound_to_its_operation():
     assert bound_routes(router) == ROUTES
 
 
@@ -73,6 +82,39 @@ def test_the_owner_closes_the_chat_over_http(owner_client):
 def test_an_employee_has_no_chat_settings(client, make_user):
     client.force_login(make_user("luis", role="hub_employee"))
     assert client.get("/api/chat/settings", HTTP_HOST=HOST).status_code == 403
+
+
+def test_an_employee_reads_answers_and_closes_a_conversation_over_http(client, make_user):
+    client.force_login(make_user("luis", role="hub_employee"))
+    sent = door(client, "chat.public.send", first_message()).json()
+    conversation = sent["conversation_id"]
+    listed = client.get("/api/chat/conversations", {"unread": "true"}, HTTP_HOST=HOST).json()
+    assert [row["id"] for row in listed["rows"]] == [conversation]
+    answer = {"conversation_id": conversation, "text": "Sí, a las 10", "client_key": str(uuid.uuid4())}
+    answered = client.post("/api/chat/messages/send", json.dumps(answer), content_type="application/json", HTTP_HOST=HOST)
+    assert answered.status_code == 200, answered.content
+    read = client.post(
+        "/api/chat/conversations/read", json.dumps({"conversation_id": conversation}), content_type="application/json",
+        HTTP_HOST=HOST,
+    )  # fmt: skip
+    assert read.json()["unread"] is False
+    thread = client.get("/api/chat/messages", {"conversation_id": conversation}, HTTP_HOST=HOST).json()
+    assert [(m["author"], m["text"]) for m in thread["messages"]] == [("customer", "Hola"), ("agent", "Sí, a las 10")]
+
+
+@pytest.mark.usefixtures("hub_files")
+def test_an_answer_takes_the_photos_of_a_phone(client, make_user):
+    client.force_login(make_user("luis", role="hub_employee"))
+    conversation = door(client, "chat.public.send", first_message()).json()["conversation_id"]
+    photo = base64.b64encode(b"\xff\xd8" + b"x" * (4 * 1024 * 1024)).decode()
+    answer = {
+        "conversation_id": conversation,
+        "text": "",
+        "attachments": [{"name": "hueco.jpg", "data": photo}],
+        "client_key": str(uuid.uuid4()),
+    }
+    answered = client.post("/api/chat/messages/send", json.dumps(answer), content_type="application/json", HTTP_HOST=HOST)
+    assert answered.status_code == 200, answered.content[:200]
 
 
 # The public page

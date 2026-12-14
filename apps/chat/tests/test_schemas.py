@@ -8,7 +8,8 @@ import pytest
 from pydantic import ValidationError
 
 from apps.chat.schemas import SettingsIn
-from apps.chat.schemas.public import PublicAttachmentIn, PublicMessagesIn, PublicReadIn, PublicSendIn
+from apps.chat.schemas.messages import AttachmentIn, MessagesIn
+from apps.chat.schemas.public import PublicReadIn, PublicSendIn
 from base.public_recaptcha import RecaptchaIn
 
 
@@ -76,14 +77,14 @@ def test_a_robot_that_fills_the_hidden_field_is_refused():
 
 def test_the_messages_are_read_by_pages_of_at_most_a_hundred():
     conversation = str(uuid.uuid7())
-    assert PublicMessagesIn.model_validate({"conversation_id": conversation}).limit == 50
+    assert MessagesIn.model_validate({"conversation_id": conversation}).limit == 50
     with pytest.raises(ValidationError):
-        PublicMessagesIn.model_validate({"conversation_id": conversation, "limit": 101})
+        MessagesIn.model_validate({"conversation_id": conversation, "limit": 101})
 
 
 def test_a_file_is_asked_by_its_conversation_and_its_id():
     conversation, attachment = uuid.uuid7(), uuid.uuid7()
-    data = PublicAttachmentIn.model_validate({"conversation_id": str(conversation), "attachment_id": str(attachment)})
+    data = AttachmentIn.model_validate({"conversation_id": str(conversation), "attachment_id": str(attachment)})
     assert (data.conversation_id, data.attachment_id) == (conversation, attachment)
 
 

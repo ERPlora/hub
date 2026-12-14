@@ -1014,6 +1014,11 @@
       "chat__settings__updated": "cambian los ajustes del chat",
       "chat__conversation__started": "un cliente empieza un chat",
       "chat__message__received": "un cliente escribe en el chat",
+      "chat__message__sent": "el equipo contesta en el chat",
+      "chat__conversation__read": "se lee una conversación del chat",
+      "chat__conversation__status_changed": "una conversación del chat cambia de estado",
+      "chat__conversation__customer_linked": "se vincula una conversación del chat a un cliente",
+      "chat__conversation__erased": "se borra una conversación del chat",
       "redsys__settings__updated": "cambian los ajustes de Redsys",
       "redsys__payment__started": "un cliente va a pagar su cuenta con tarjeta",
       "redsys__payment__paid": "se cobra un pago con tarjeta desde una mesa",
@@ -1793,6 +1798,13 @@
       "chat__public__conversations": "Leer las conversaciones de un dispositivo en la página del chat",
       "chat__public__open": "Abrir una conversación del chat con el enlace de un correo",
       "chat__public__read": "Apuntar lo que la página del chat enseñó de las respuestas",
+      "chat__conversation__list": "Leer las conversaciones del chat",
+      "chat__conversation__get": "Leer una conversación del chat",
+      "chat__conversation__count_unread": "Contar las conversaciones del chat sin leer",
+      "chat__conversation__notices": "Leer los últimos mensajes del chat sin leer",
+      "chat__conversation__read": "Marcar como leída una conversación del chat",
+      "chat__message__list": "Leer el hilo de una conversación del chat",
+      "chat__attachment__get": "Abrir un archivo de una conversación del chat",
       "redsys__settings__get": "Leer los ajustes de Redsys",
       "redsys__settings__update": "Cambiar los ajustes de Redsys",
       "redsys__payment__offer": "Leer si la cuenta de una mesa se puede pagar con tarjeta",
@@ -4005,6 +4017,10 @@
         "confirmed": "Cobrada",
         "refunded": "Devolución",
         "voided": "Anulada"
+      },
+      "chat__conversation": {
+        "closed": "Cerrada",
+        "open": "Abierta"
       },
       "demo__item": {
         "done": "Hecho",

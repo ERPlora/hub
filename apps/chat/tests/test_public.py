@@ -12,10 +12,9 @@ from live.operations import INTERNAL, get
 from apps.chat.keys import COOKIE_AGE, key_for
 from apps.chat.models import Conversation, DeviceConversation, Message, Settings
 from apps.chat.schemas import NoIn
+from apps.chat.schemas.messages import MessagesIn, MessagesOut
 from apps.chat.schemas.public import (
     PublicConversationsOut,
-    PublicMessagesIn,
-    PublicMessagesOut,
     PublicOpenIn,
     PublicOpenOut,
     PublicPageOut,
@@ -37,7 +36,7 @@ OTHER_DEVICE = "198.51.100.9"
     [
         ("chat.public.page", "query", NoIn, PublicPageOut),
         ("chat.public.conversations", "query", NoIn, PublicConversationsOut),
-        ("chat.public.messages", "query", PublicMessagesIn, PublicMessagesOut),
+        ("chat.public.messages", "query", MessagesIn, MessagesOut),
         ("chat.public.open", "command", PublicOpenIn, PublicOpenOut),
         ("chat.public.read", "command", PublicReadIn, PublicReadOut),
     ],

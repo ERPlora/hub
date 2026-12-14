@@ -1,7 +1,7 @@
 // Types of apps/chat/schemas for the SDK (`useLive`, `useCommand`, `client.api.call`). Written by hand, as
 // `frontend/sdk-types.ts` is: keep it in step with the schemas and `frontend/generated/operations.json`. The public page's
 // operations have no route of the team's API: its client posts them through base's public door, with the device's
-// cookie the Hub left.
+// cookie the Hub left. The messages and their files are the same for the page and for the team.
 import type { SupportChatMessage } from '@erplora/ui/components';
 
 export interface NoIn {
@@ -41,16 +41,16 @@ export interface PublicConversationsOut {
   conversations: PublicConversationOut[];
 }
 
-export type PublicMessageOut = SupportChatMessage;
+export type MessageOut = SupportChatMessage;
 
-export interface PublicMessagesIn {
+export interface MessagesIn {
   conversation_id: string;
   before?: string;
   limit?: number;
 }
 
-export interface PublicMessagesOut {
-  messages: PublicMessageOut[];
+export interface MessagesOut {
+  messages: MessageOut[];
   has_more: boolean;
 }
 
@@ -69,7 +69,7 @@ export interface PublicSendIn {
 
 export interface PublicSentOut {
   conversation_id: string;
-  message: PublicMessageOut;
+  message: MessageOut;
 }
 
 export interface PublicOpenIn {
@@ -81,12 +81,12 @@ export interface PublicOpenOut {
   conversation_id: string;
 }
 
-export interface PublicAttachmentIn {
+export interface AttachmentIn {
   conversation_id: string;
   attachment_id: string;
 }
 
-export interface PublicAttachmentOut {
+export interface AttachmentOut {
   filename: string;
   content_type: string;
   content_base64: string;
@@ -102,16 +102,94 @@ export interface PublicReadOut {
   seen_until: string | null;
 }
 
+export interface ConversationRef {
+  conversation_id: string;
+}
+
+export type ConversationStatus = 'open' | 'closed';
+
+export interface ConversationListIn {
+  /** Part of the card's name, or of the email for whoever sees the customers' contact details. */
+  search?: string;
+  status?: ConversationStatus;
+  unread?: boolean;
+  limit?: number;
+  offset?: number;
+}
+
+export interface ConversationOut {
+  id: string;
+  /** Null to whoever does not see the customers' contact details. */
+  email: string | null;
+  /** The card's name, else the email (masked to whoever does not see it). */
+  display_name: string;
+  customer_id: string | null;
+  customer_name: string;
+  status: ConversationStatus;
+  unread: boolean;
+  started_at: string;
+  last_message_at: string;
+  last_message_preview: string;
+}
+
+export interface ConversationPage {
+  rows: ConversationOut[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+export interface UnreadCountOut {
+  count: number;
+}
+
+export interface NoticesIn {
+  since?: string;
+  limit?: number;
+}
+
+export interface NoticeOut {
+  id: string;
+  /** When the customer wrote their last message, still unread. */
+  at: string;
+  display_name: string;
+  last_message_preview: string;
+}
+
+export interface NoticesOut {
+  rows: NoticeOut[];
+}
+
+export interface SetStatusIn extends ConversationRef {
+  status: ConversationStatus;
+}
+
+export interface SendIn extends ConversationRef {
+  text: string;
+  attachments: { name: string; content_type: string; data: string }[];
+  /** The same on a retry of the same answer: it is kept once. */
+  client_key: string;
+}
+
 declare module '@erplora/ui/sdk' {
   interface Operations {
     'chat.settings.get': { input: NoIn; output: SettingsOut };
     'chat.settings.update': { input: SettingsIn; output: SettingsOut };
     'chat.public.page': { input: NoIn; output: PublicPageOut };
     'chat.public.conversations': { input: NoIn; output: PublicConversationsOut };
-    'chat.public.messages': { input: PublicMessagesIn; output: PublicMessagesOut };
+    'chat.public.messages': { input: MessagesIn; output: MessagesOut };
     'chat.public.send': { input: PublicSendIn; output: PublicSentOut };
     'chat.public.open': { input: PublicOpenIn; output: PublicOpenOut };
-    'chat.public.attachment': { input: PublicAttachmentIn; output: PublicAttachmentOut };
+    'chat.public.attachment': { input: AttachmentIn; output: AttachmentOut };
     'chat.public.read': { input: PublicReadIn; output: PublicReadOut };
+    'chat.conversation.list': { input: ConversationListIn; output: ConversationPage };
+    'chat.conversation.get': { input: ConversationRef; output: ConversationOut };
+    'chat.conversation.count_unread': { input: NoIn; output: UnreadCountOut };
+    'chat.conversation.notices': { input: NoticesIn; output: NoticesOut };
+    'chat.conversation.read': { input: ConversationRef; output: ConversationOut };
+    'chat.conversation.set_status': { input: SetStatusIn; output: ConversationOut };
+    'chat.message.list': { input: MessagesIn; output: MessagesOut };
+    'chat.message.send': { input: SendIn; output: MessageOut };
+    'chat.attachment.get': { input: AttachmentIn; output: AttachmentOut };
   }
 }

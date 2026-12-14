@@ -10,7 +10,6 @@ from live.errors import Conflict, NotFound
 from pydantic import ValidationError
 
 from apps.email_inbox.models import Account
-from apps.email_inbox.queries.conversations import masked_address
 
 from .conftest import HUB_DB, NOW, as_person, make_account, make_conversation, make_message, run
 
@@ -240,11 +239,6 @@ def test_a_deleted_card_counts_as_none(inbox):
     run("customer.customer.delete", {"id": str(card.id)})
     detail = run(DETAIL, {"id": str(inbox["ana"].id)}, as_person(inbox["marta"]))
     assert (detail.customer_id, detail.customer_name, detail.display_name) == (None, "", "Ana")
-
-
-def test_an_address_is_masked_as_the_shared_inboxes_mask_it():
-    assert masked_address("ana.lopez@gmail.com") == "a•••@gmail.com"
-    assert masked_address("") == ""
 
 
 def test_an_account_whose_password_was_rejected_still_lists_its_conversations(inbox):

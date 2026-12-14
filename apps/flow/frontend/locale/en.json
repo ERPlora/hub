@@ -1014,6 +1014,11 @@
       "chat__settings__updated": "the chat settings change",
       "chat__conversation__started": "a customer starts a chat",
       "chat__message__received": "a customer writes in the chat",
+      "chat__message__sent": "the team answers in the chat",
+      "chat__conversation__read": "a chat conversation is read",
+      "chat__conversation__status_changed": "a chat conversation changes status",
+      "chat__conversation__customer_linked": "a chat conversation is linked to a customer",
+      "chat__conversation__erased": "a chat conversation is erased",
       "redsys__settings__updated": "the Redsys settings change",
       "redsys__payment__started": "a customer goes to pay their check by card",
       "redsys__payment__paid": "a card payment from a table is charged",
@@ -1793,6 +1798,13 @@
       "chat__public__conversations": "Read the conversations of a device on the chat page",
       "chat__public__open": "Open a chat conversation from the link of an email",
       "chat__public__read": "Mark what the chat page showed of the answers",
+      "chat__conversation__list": "Read the chat's conversations",
+      "chat__conversation__get": "Read a chat conversation",
+      "chat__conversation__count_unread": "Count the unread chat conversations",
+      "chat__conversation__notices": "Read the latest unread chat messages",
+      "chat__conversation__read": "Mark a chat conversation as read",
+      "chat__message__list": "Read the thread of a chat conversation",
+      "chat__attachment__get": "Open a file of a chat conversation",
       "redsys__settings__get": "Read the Redsys settings",
       "redsys__settings__update": "Change the Redsys settings",
       "redsys__payment__offer": "Read whether a table's check can be paid by card",
@@ -4005,6 +4017,10 @@
         "confirmed": "Paid",
         "refunded": "Refund",
         "voided": "Voided"
+      },
+      "chat__conversation": {
+        "closed": "Closed",
+        "open": "Open"
       },
       "demo__item": {
         "done": "Done",

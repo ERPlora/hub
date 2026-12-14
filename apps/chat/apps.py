@@ -2,8 +2,10 @@
 the team answers from the Hub. Its conversations are joined to the card of Clients with that email."""
 
 from django.utils.translation import gettext_lazy as _
-from django.utils.translation import pgettext_lazy
-from live.meta import Category, LiveAppConfig, Nav
+from django.utils.translation import ngettext_lazy, pgettext_lazy
+from live.meta import BellCounter, Category, DeviceNotice, LiveAppConfig, Nav
+
+from apps.chat.events import CONVERSATION_ERASED, CONVERSATION_READ, MESSAGE_RECEIVED
 
 
 class ChatConfig(LiveAppConfig):
@@ -62,4 +64,35 @@ class ChatConfig(LiveAppConfig):
             "/chat/settings",
             permission="chat.manage",
         ),
+    ]
+    # The bell counts the conversations with a message of a customer nobody of the team has read (CHAT-F14).
+    bell = [
+        BellCounter(
+            key="unread",
+            operation="chat.conversation.count_unread",
+            route="/chat/conversations",
+            label=_("Unread chat conversations"),
+            icon="ion:chatbubbles-outline",
+            permission="chat.reply",
+            refresh_on=[MESSAGE_RECEIVED, CONVERSATION_READ, CONVERSATION_ERASED],
+            severity="warning",
+            title=ngettext_lazy(
+                "%(count)d unread chat conversation", "%(count)d unread chat conversations", "count"
+            ),
+            body=_("If nobody reads a message in 5 minutes, an email goes to whoever answers the chat."),
+            action_label=_("Read the conversations"),
+        )
+    ]
+    # The installed app tells the device of each new message of a customer, with who and what they wrote; a tap opens
+    # that conversation.
+    notices = [
+        DeviceNotice(
+            key="unread",
+            operation="chat.conversation.notices",
+            title=[_("Chat · {display_name}"), _("New chat message")],
+            body=["{last_message_preview}"],
+            route="/chat/conversations?conversation={id}",
+            permission="chat.reply",
+            refresh_on=[MESSAGE_RECEIVED],
+        )
     ]

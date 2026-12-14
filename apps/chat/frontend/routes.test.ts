@@ -45,7 +45,8 @@ describe('chat routes.ts', () => {
   });
 
   it('every menu entry of apps.py has its page', () => {
-    const menu = [...APPS_PY.matchAll(/"(\/chat\/[^"]+)"/g)].map((m) => m[1]);
+    const [, entries] = /navigation = \[([\s\S]*?)\n {4}\]/.exec(APPS_PY) ?? [];
+    const menu = [...(entries ?? '').matchAll(/"(\/chat\/[^"]+)"/g)].map((m) => m[1]);
     expect([...new Set(menu)]).toEqual(['/chat/settings']);
     for (const path of menu) expect(routes.some((r) => r.path === path), path).toBe(true);
   });

@@ -1,10 +1,15 @@
-"""A conversation's messages as the chat shows them, the customer's and the team's, by pages."""
+"""A conversation's messages as the chat shows them, the customer's and the team's, by pages; the team reads those of
+any conversation."""
 
 from uuid import UUID
 
 from django.db.models import Prefetch, Q
+from live.context import OperationContext
+from live.operations import INTERNAL, operation
 
 from apps.chat.models import PREVIEW_LENGTH, Attachment, Conversation, Message
+from apps.chat.queries.conversations import REPLY, find_conversation
+from apps.chat.schemas.messages import MessagesIn, MessagesOut
 
 #: Who wrote a message, as the chat's window says it.
 AUTHORS = {Message.Author.CUSTOMER: "customer", Message.Author.TEAM: "agent"}
@@ -40,3 +45,9 @@ def messages_page(conversation: Conversation, before: UUID | None, limit: int) -
     files = Prefetch("attachments", queryset=Attachment.objects.order_by("id"))
     found = list(rows.order_by("-created_at", "-id").prefetch_related(files)[: limit + 1])
     return {"messages": [message_out(row) for row in reversed(found[:limit])], "has_more": len(found) > limit}
+
+
+# Not an assistant tool (see chat.settings.get).
+@operation("chat.message.list", kind="query", permission=REPLY, input=MessagesIn, output=MessagesOut, ai=INTERNAL)
+def message_list(ctx: OperationContext, data: MessagesIn) -> dict:
+    return messages_page(find_conversation(data.conversation_id), data.before, data.limit)

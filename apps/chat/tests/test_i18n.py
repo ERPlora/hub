@@ -7,7 +7,7 @@ from django.utils import translation
 
 from apps.chat.models import Attachment, Conversation, Device, DeviceConversation, Message, Settings
 from apps.chat.queries import attachments, devices
-from apps.chat.schemas import public
+from apps.chat.schemas import messages, public
 from apps.chat.services import public as public_writes
 from apps.chat.services import sending
 from base.tests.po import catalogue_key, compiled_differences, config_texts, missing_from_catalogue, model_texts, untranslated
@@ -16,17 +16,19 @@ LOCALE = Path(apps.get_app_config("chat").path) / "locale" / "es" / "LC_MESSAGES
 
 
 def visible_texts() -> set[str]:
-    """The catalogue key of every lazy text the app shows (menu, store, admin, error messages)."""
+    """The catalogue key of every lazy text the app shows (menu, store, bell, device notices, admin, error messages)."""
     config = apps.get_app_config("chat")
     lazies = [
         *config_texts(config),
+        *(text for counter in config.bell for text in (counter.label, counter.title, counter.body, counter.action_label)),
+        *(title for notice in config.notices for title in notice.title),
         devices.GONE,
         attachments.UNREADABLE,
         attachments.FILE_GONE,
-        public.EMPTY_MESSAGE,
+        messages.EMPTY_MESSAGE,
         public.NOT_TAKEN,
-        public.FILE_UNREADABLE,
-        public.TOO_MANY_FILES,
+        messages.FILE_UNREADABLE,
+        messages.TOO_MANY_FILES,
         public_writes.LINK_GONE,
         sending.CLOSED,
         sending.EMAIL_REQUIRED,

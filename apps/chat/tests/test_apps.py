@@ -38,7 +38,7 @@ def test_chat_comes_after_clients_in_the_installed_apps():
 def test_chat_gives_the_assistant_no_tool():
     # «El chat de Raúl» is a conversation of an inbox: a tool of the Chat app would make every such phrase about it.
     assert "chat" not in settings.LIVE_ASSISTANT_ASKS_REQUIRED
-    assert [op.name for op in registry.values() if op.app_label == "chat" and op.ai] == []
+    assert [op.name for op in registry.values() if op.app_label == "chat" and op.ai_spec()] == []
 
 
 def test_the_chat_page_is_a_public_page_of_its_own():
@@ -72,10 +72,6 @@ def test_its_only_screen_is_the_settings():
 def test_my_apps_and_the_launcher_show_the_chat_by_its_own_icon():
     # The shell paints a module with its first menu entry's icon: a gear would make the chat's tile read «Settings».
     assert shell_icon(chat()) == chat().icon == "ion:chatbubbles-outline"
-
-
-def test_a_chat_closed_on_purpose_rings_no_bell():
-    assert not getattr(chat(), "bell", [])
 
 
 def test_an_export_of_the_business_leaves_the_chat_out():

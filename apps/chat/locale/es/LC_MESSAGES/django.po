@@ -294,19 +294,19 @@ msgstr "Ese archivo ya no está en esta conversación."
 msgid "This conversation no longer exists."
 msgstr "Esta conversación ya no existe."
 
-#: schemas/public.py:26
+#: schemas/messages.py:21
 msgid "Write a message or attach a file."
 msgstr "Escribe un mensaje o adjunta un archivo."
 
-#: schemas/public.py:28
+#: schemas/public.py:22
 msgid "We could not take this message. Try again in a few minutes."
 msgstr "No hemos podido recibir este mensaje. Inténtalo de nuevo en unos minutos."
 
-#: schemas/public.py:29
+#: schemas/messages.py:22
 msgid "This file could not be read."
 msgstr "No se ha podido leer este archivo."
 
-#: schemas/public.py:31
+#: schemas/messages.py:23
 #, python-format
 msgid "Up to %(count)d file and %(mb)d MB in all."
 msgid_plural "Up to %(count)d files and %(mb)d MB in all."
@@ -357,3 +357,31 @@ msgstr ""
 msgid "This business"
 msgstr "Este negocio"
 
+#: apps.py:74
+msgid "Unread chat conversations"
+msgstr "Conversaciones del chat sin leer"
+
+#: apps.py:79
+#, python-format
+msgid "%(count)d unread chat conversation"
+msgid_plural "%(count)d unread chat conversations"
+msgstr[0] "%(count)d conversación del chat sin leer"
+msgstr[1] "%(count)d conversaciones del chat sin leer"
+msgstr[2] "%(count)d conversaciones del chat sin leer"
+
+#: apps.py:82
+msgid "If nobody reads a message in 5 minutes, an email goes to whoever answers the chat."
+msgstr "Si nadie lee un mensaje en 5 minutos, sale un correo a quienes contestan el chat."
+
+#: apps.py:83
+msgid "Read the conversations"
+msgstr "Leer las conversaciones"
+
+#: apps.py:92
+#, python-brace-format
+msgid "Chat · {display_name}"
+msgstr "Chat · {display_name}"
+
+#: apps.py:92
+msgid "New chat message"
+msgstr "Mensaje nuevo en el chat"

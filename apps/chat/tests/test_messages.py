@@ -1,22 +1,19 @@
 """A conversation's messages as the chat shows them: by pages, the newest page first and each page oldest first, with
-who wrote each one and its files."""
+who wrote each one and its files; the team reads those of any conversation."""
 
 import uuid
 
-from apps.chat.models import Attachment, Conversation, Message
-from apps.chat.queries.messages import messages_page, preview
+import pytest
+from live.errors import NotFound
+from live.operations import INTERNAL, get
 
-from .conftest import HUB_DB
+from apps.chat.models import Attachment, Message
+from apps.chat.queries.messages import messages_page, preview
+from apps.chat.schemas.messages import MessagesIn, MessagesOut
+
+from .conftest import HUB_DB, conversation, run, team, written
 
 pytestmark = HUB_DB
-
-
-def conversation() -> Conversation:
-    return Conversation.objects.create(email="carmen@correo.example", token_hash=uuid.uuid4().hex * 2, language="es")
-
-
-def written(chat: Conversation, text: str, author: str = Message.Author.CUSTOMER, name: str = "") -> Message:
-    return Message.objects.create(conversation=chat, author=author, author_name=name, text=text, client_key=uuid.uuid4())
 
 
 def test_each_message_says_who_wrote_it_and_carries_its_files():
@@ -56,3 +53,25 @@ def test_the_list_shows_the_start_of_a_message_on_one_line_or_the_names_of_its_f
     assert preview("  Hola,\n¿tenéis hueco?  ", ["foto.jpg"]) == "Hola, ¿tenéis hueco?"
     assert preview("", ["foto.jpg", "plano.pdf"]) == "foto.jpg, plano.pdf"
     assert len(preview("x" * 500, [])) == 160
+
+
+def test_the_team_reads_the_messages_of_any_conversation():
+    op = get("chat.message.list")
+    assert (op.kind, op.permission, op.input, op.output, op.ai_spec()) == (
+        "query", "chat.reply", MessagesIn, MessagesOut, INTERNAL,
+    )  # fmt: skip
+    chat = conversation()
+    written(chat, "¿Tenéis hueco el sábado?")
+    written(chat, "Sí, a las 10", Message.Author.TEAM, "Marta")
+
+    page = run("chat.message.list", {"conversation_id": str(chat.id), "limit": 1}, team())
+
+    assert ([(m.author, m.author_name, m.text) for m in page.messages], page.has_more) == (
+        [("agent", "Marta", "Sí, a las 10")], True,
+    )  # fmt: skip
+
+
+def test_the_messages_of_a_conversation_that_no_longer_exists_are_not_found():
+    with pytest.raises(NotFound) as refused:
+        run("chat.message.list", {"conversation_id": str(uuid.uuid7())}, team())
+    assert refused.value.code == "chat.conversation_not_found"

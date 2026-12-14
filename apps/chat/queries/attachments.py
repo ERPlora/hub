@@ -1,5 +1,5 @@
 """The photos and files of the chat's messages, kept in the business's file store under ``chat/<id>``, and brought for
-the device that holds their conversation."""
+the device that holds their conversation and for the team."""
 
 import base64
 import logging
@@ -11,10 +11,11 @@ from live.context import OperationContext
 from live.errors import NotFound, OperationError
 from live.operations import INTERNAL, operation
 
-from apps.chat.models import Attachment
+from apps.chat.models import Attachment, Conversation
+from apps.chat.queries.conversations import REPLY, find_conversation
 from apps.chat.queries.devices import held
 from apps.chat.queries.public import PUBLIC
-from apps.chat.schemas.public import PublicAttachmentIn, PublicAttachmentOut
+from apps.chat.schemas.messages import AttachmentIn, AttachmentOut
 from base.files.store import STORE_ERRORS
 from base.operations import hub_id
 from base.storage import hub_prefix
@@ -52,14 +53,23 @@ def handed(ctx: OperationContext, attachment: Attachment) -> dict:
     "chat.public.attachment",
     kind="query",
     permission=PUBLIC,
-    input=PublicAttachmentIn,
-    output=PublicAttachmentOut,
+    input=AttachmentIn,
+    output=AttachmentOut,
     ai=INTERNAL,
 )
-def public_attachment(ctx: OperationContext, data: PublicAttachmentIn) -> dict:
+def public_attachment(ctx: OperationContext, data: AttachmentIn) -> dict:
     with translation.override(ctx.language):
-        conversation = held(ctx, data.conversation_id)
-        attachment = Attachment.objects.filter(pk=data.attachment_id, message__conversation=conversation).first()
-        if attachment is None:
-            raise NotFound(str(FILE_GONE), code="chat.file_not_found")
-        return handed(ctx, attachment)
+        return handed(ctx, _of(held(ctx, data.conversation_id), data))
+
+
+# Not an assistant tool (see chat.settings.get).
+@operation("chat.attachment.get", kind="query", permission=REPLY, input=AttachmentIn, output=AttachmentOut, ai=INTERNAL)
+def attachment_get(ctx: OperationContext, data: AttachmentIn) -> dict:
+    return handed(ctx, _of(find_conversation(data.conversation_id), data))
+
+
+def _of(conversation: Conversation, data: AttachmentIn) -> Attachment:
+    attachment = Attachment.objects.filter(pk=data.attachment_id, message__conversation=conversation).first()
+    if attachment is None:
+        raise NotFound(str(FILE_GONE), code="chat.file_not_found")
+    return attachment

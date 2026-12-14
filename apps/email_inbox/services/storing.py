@@ -16,8 +16,7 @@ from live.operations import operation
 from live.outbox import record_event
 
 from apps.customer.models import Customer
-from apps.customer.queries.reads import only_card_with_email
-from apps.customer.services.writes import lock_customers
+from apps.customer.services.writes import lock_cards_with_emails
 from apps.email_inbox import classify, events, threads
 from apps.email_inbox.models import Account, Conversation, Folder, Message, OutgoingFile, SenderRule, View
 from apps.email_inbox.queries.sync import READING_HOLD, RECEIVE
@@ -40,7 +39,7 @@ PREVIEW_MAX = 160
     },
 )
 def store(ctx: OperationContext, data: StoreIn) -> dict:
-    cards = locked_cards_of({_contact(item, outbound=data.folder == SENT)[0] for item in data.emails})
+    cards = lock_cards_with_emails({_contact(item, outbound=data.folder == SENT)[0] for item in data.emails})
     account = Account.objects.select_for_update().filter(pk=data.account_id).first()
     if account is None:
         return {"found": False, "stored": 0, "matched": 0}
@@ -99,19 +98,6 @@ def remove_gone(ctx: OperationContext, data: RemoveGoneIn) -> dict:
     for conversation in conversations:
         _settle(conversation)
     return {"removed": removed}
-
-
-def locked_cards_of(addresses) -> dict[str, object]:
-    """The one live card of each address (lowercased) of ``addresses``, locked in id order before the conversations
-    they join (as Customers' writes lock a card before what points at it); an address with none or several, none.
-    Each card is read again once locked: the write it waited for may have changed its address or taken it out."""
-    wanted = {address.lower(): only_card_with_email(address) for address in addresses if address}
-    lock_customers([card_id for card_id in wanted.values() if card_id is not None])
-    return {
-        address: card_id
-        for address, card_id in wanted.items()
-        if card_id is not None and only_card_with_email(address) == card_id
-    }
 
 
 def link_to_card(ctx: OperationContext, conversation: Conversation, card_id) -> bool:

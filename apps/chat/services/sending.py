@@ -25,7 +25,8 @@ from apps.chat.queries.devices import held
 from apps.chat.queries.messages import message_out, preview
 from apps.chat.queries.public import PUBLIC
 from apps.chat.queries.settings import is_open, settings_row
-from apps.chat.schemas.public import FileIn, PublicSendIn, PublicSentOut
+from apps.chat.schemas.messages import FileIn
+from apps.chat.schemas.public import PublicSendIn, PublicSentOut
 from apps.chat.services.devices import hold, remembered
 from apps.customer.services.writes import lock_card_with_email
 from base import throttle
@@ -90,7 +91,7 @@ def _keep(ctx: OperationContext, conversation: Conversation | None, data: Public
         conversation=conversation, author=Message.Author.CUSTOMER, text=data.text, client_key=data.client_key
     )
     for file, content in files:
-        _keep_file(ctx, message, file, content)
+        keep_file(ctx, message, file, content)
     _received(conversation, message, [file.name for file, _content in files])
     if started:
         record_event(ctx, events.CONVERSATION_STARTED, {"id": str(conversation.id)})
@@ -128,7 +129,7 @@ def _within_the_space(ctx: OperationContext, files: list[FileIn]) -> list[tuple[
     return decoded
 
 
-def _keep_file(ctx: OperationContext, message: Message, file: FileIn, content: bytes) -> None:
+def keep_file(ctx: OperationContext, message: Message, file: FileIn, content: bytes) -> None:
     attachment = Attachment(message=message, name=file.name, content_type=file.content_type, size=len(content))
     attachment.file_key = f"{FOLDER}{attachment.id}"
     attachment.save(force_insert=True)

@@ -117,6 +117,31 @@ def lock_card_with_email(address: str) -> UUID | None:
     return card_id if only_card_with_email(address) == card_id else None
 
 
+def lock_card_of_its_email(card_id: UUID) -> Customer | None:
+    """The live card ``card_id``, locked, while it is the one live card with its email: the card the conversations of
+    that email of another app are joined to. ``None`` for a card gone meanwhile, one without an email, or one whose
+    email another live card has too."""
+    if not lock_customers([card_id]):
+        return None
+    card = Customer.objects.live().filter(pk=card_id).first()
+    if card is None or not card.email.strip() or only_card_with_email(card.email) != card.id:
+        return None
+    return card
+
+
+def lock_cards_with_emails(addresses) -> dict[str, UUID]:
+    """The one live card of each of ``addresses``, by the address in lowercase, locked in id order before the rows of
+    another app that will point at them; an address with none or several has no entry. Each card is read again once
+    locked: the write it waited for may have changed its address or taken it out."""
+    wanted = {address.lower(): only_card_with_email(address) for address in addresses if address}
+    lock_customers([card_id for card_id in wanted.values() if card_id is not None])
+    return {
+        address: card_id
+        for address, card_id in wanted.items()
+        if card_id is not None and only_card_with_email(address) == card_id
+    }
+
+
 def _patched(instance, data, exclude: set[str]) -> dict:
     sent = {
         field: value

@@ -13,7 +13,7 @@ import {
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { onScopeDispose, shallowRef, watch } from 'vue';
 
-import type { PublicMessagesOut } from '../operations';
+import type { MessagesOut } from '../operations';
 import type { ConversationId } from './useConversationId';
 
 export const REREAD_MS = 10_000;
@@ -49,7 +49,7 @@ function useThread(api: ApiClient, conversation: ConversationId) {
 
   /** Asks for a page and shows what `take` makes of it, unless another was asked for meanwhile. A quiet read (the
    *  page's own, every few seconds) neither says it is loading nor that it failed. */
-  async function ask(before: string | undefined, take: (page: PublicMessagesOut) => Thread, quiet = false): Promise<void> {
+  async function ask(before: string | undefined, take: (page: MessagesOut) => Thread, quiet = false): Promise<void> {
     const id = conversation.id.value;
     if (!id) return;
     const asked = ++lastAsked;

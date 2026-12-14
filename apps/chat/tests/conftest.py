@@ -8,14 +8,17 @@ import uuid
 
 import pytest
 from django.core.cache import cache
+from django.core.files.storage import storages
 from django.test import RequestFactory
-from live.context import OperationContext, Scope
+from live.context import OperationContext, Scope, system_context
 from live.meta import all_live_app_configs, permissions_for_role
 from live.models import OutboxEvent
 from live.operations import get
 
-from apps.chat.keys import COOKIE
+from apps.chat.keys import COOKIE, hash_key, key_for
+from apps.chat.models import Conversation, Message
 from base.public_door import KEPT_COOKIES_ATTR
+from base.sensitive import VIEW_CUSTOMER_CONTACT
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from control.models.hubs import Hub
 
@@ -74,6 +77,29 @@ class Browser:
         return self.call("chat.public.send", {"text": text, "client_key": str(uuid.uuid4()), **fields})
 
 
+def team(contact: bool = True, actor="tester") -> OperationContext:
+    """Somebody of the team who answers the chat, seeing the customers' contact details or not (BASE-F119)."""
+    permissions = {"chat.reply", VIEW_CUSTOMER_CONTACT} if contact else {"chat.reply"}
+    return OperationContext(scope=A, actor=actor, permissions=frozenset(permissions), language="en")
+
+
+def system(name: str, payload: dict | None = None):
+    """Run ``name`` as the platform does its reactions."""
+    return run(name, payload, system_context(A))
+
+
+def conversation(email: str = "carmen@correo.example", **fields) -> Conversation:
+    """A conversation started on the chat page with ``email``."""
+    row = Conversation(email=email, language=fields.pop("language", "es"), **fields)
+    row.token_hash = hash_key(key_for(row.id))
+    row.save(force_insert=True)
+    return row
+
+
+def written(chat: Conversation, text: str, author: str = Message.Author.CUSTOMER, name: str = "") -> Message:
+    return Message.objects.create(conversation=chat, author=author, author_name=name, text=text, client_key=uuid.uuid4())
+
+
 def run(name: str, payload: dict | None = None, ctx: OperationContext | None = None):
     """Run the operation ``name`` with ``payload`` (validated by its input) as ``ctx`` (an admin of A)."""
     op = get(name)
@@ -87,6 +113,16 @@ def named(name: str, scope: Scope = A) -> None:
 
 def events(name: str) -> list[dict]:
     return [event.payload for event in OutboxEvent.objects.filter(name=name).order_by("created_at", "id")]
+
+
+@pytest.fixture
+def store_refuses(hub_files, monkeypatch):
+    """The business's file store refuses to keep any file, as when it cannot be reached."""
+
+    def refuse(*args, **kwargs):
+        raise OSError("the store is down")
+
+    monkeypatch.setattr(storages["hub_files"], "save", refuse)
 
 
 @pytest.fixture(autouse=True)

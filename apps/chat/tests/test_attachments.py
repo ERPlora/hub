@@ -1,4 +1,5 @@
-"""A photo or a file of a chat conversation, brought from the business's file store for the device that holds it."""
+"""A photo or a file of a chat conversation, brought from the business's file store for the device that holds it and
+for the team."""
 
 import base64
 import uuid
@@ -9,9 +10,9 @@ from live.errors import NotFound, OperationError
 from live.operations import INTERNAL, get
 
 from apps.chat.models import Attachment
-from apps.chat.schemas.public import PublicAttachmentIn, PublicAttachmentOut
+from apps.chat.schemas.messages import AttachmentIn, AttachmentOut
 
-from .conftest import HUB_DB, Browser
+from .conftest import HUB_DB, Browser, run, team
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("hub_files")]
 
@@ -21,7 +22,7 @@ PHOTO = {"name": "color.jpg", "content_type": "image/jpeg", "data": base64.b64en
 
 def test_declaration():
     op = get("chat.public.attachment")
-    assert (op.kind, op.permission, op.input, op.output) == ("query", "chat.public", PublicAttachmentIn, PublicAttachmentOut)
+    assert (op.kind, op.permission, op.input, op.output) == ("query", "chat.public", AttachmentIn, AttachmentOut)
     assert op.ai_spec() == INTERNAL
 
 
@@ -58,3 +59,26 @@ def test_a_file_store_that_fails_says_so(monkeypatch):
     with pytest.raises(OperationError) as refused:
         browser.call("chat.public.attachment", asked)
     assert (refused.value.status, refused.value.code) == (503, "chat.file_unavailable")
+
+
+def test_the_team_gets_the_file_of_any_conversation():
+    op = get("chat.attachment.get")
+    assert (op.kind, op.permission, op.input, op.output, op.ai_spec()) == (
+        "query", "chat.reply", AttachmentIn, AttachmentOut, INTERNAL,
+    )  # fmt: skip
+    _browser, asked = sent_photo()
+
+    file = run("chat.attachment.get", asked, team())
+
+    assert (file.filename, file.content_type, base64.b64decode(file.content_base64)) == ("color.jpg", "image/jpeg", JPEG)
+
+
+def test_the_team_does_not_get_a_file_of_another_conversation_or_one_gone():
+    browser, asked = sent_photo()
+    other = browser.send("Otra", email="carmen@correo.example")
+    with pytest.raises(NotFound) as refused:
+        run("chat.attachment.get", {**asked, "conversation_id": str(other.conversation_id)}, team())
+    assert refused.value.code == "chat.file_not_found"
+    with pytest.raises(NotFound) as refused:
+        run("chat.attachment.get", {**asked, "conversation_id": str(uuid.uuid7())}, team())
+    assert refused.value.code == "chat.conversation_not_found"

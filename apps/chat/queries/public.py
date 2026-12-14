@@ -11,7 +11,8 @@ from apps.chat.queries.devices import device_key, device_of, held
 from apps.chat.queries.messages import messages_page
 from apps.chat.queries.settings import is_open, settings_row
 from apps.chat.schemas import NoIn
-from apps.chat.schemas.public import PublicConversationsOut, PublicMessagesIn, PublicMessagesOut, PublicPageOut
+from apps.chat.schemas.messages import MessagesIn, MessagesOut
+from apps.chat.schemas.public import PublicConversationsOut, PublicPageOut
 from base.operations import business_name, privacy_policy_url
 from base.public_door import keep_cookie
 from base.public_home import website_enabled
@@ -71,11 +72,11 @@ def public_conversations(ctx: OperationContext, data: NoIn) -> dict:
     "chat.public.messages",
     kind="query",
     permission=PUBLIC,
-    input=PublicMessagesIn,
-    output=PublicMessagesOut,
+    input=MessagesIn,
+    output=MessagesOut,
     ai=INTERNAL,
 )
-def public_messages(ctx: OperationContext, data: PublicMessagesIn) -> dict:
+def public_messages(ctx: OperationContext, data: MessagesIn) -> dict:
     with translation.override(ctx.language):
         conversation = held(ctx, data.conversation_id)
     return messages_page(conversation, data.before, data.limit)

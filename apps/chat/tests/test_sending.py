@@ -189,12 +189,8 @@ def test_files_past_the_plans_space_are_refused_with_the_chat_s_own_words(monkey
     assert not Message.objects.exists()
 
 
-@pytest.mark.usefixtures("hub_files")
-def test_a_file_store_that_fails_keeps_nothing(monkeypatch):
-    def refuse(*args, **kwargs):
-        raise OSError("the store is down")
-
-    monkeypatch.setattr(storages["hub_files"], "save", refuse)
+@pytest.mark.usefixtures("store_refuses")
+def test_a_file_store_that_fails_keeps_nothing():
     with pytest.raises(OperationError) as refused:
         Browser().send(email=CARMEN, attachments=[PHOTO])
     assert (refused.value.status, refused.value.code) == (503, "chat.file_not_kept")

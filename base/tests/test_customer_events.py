@@ -1,15 +1,21 @@
-"""What an app's reaction reads of Customers' events: the card that stays and the one merged into it, and the card
-whose personal data was erased; the rest of the payload is ignored."""
+"""What an app's reaction reads of Customers' events: the card an event is about, the card that stays and the one merged
+into it, and the card whose personal data was erased; the rest of the payload is ignored."""
 
 import uuid
 
 import pydantic
 import pytest
 
-from base.schemas.customer_events import ErasedIn, MergedIn
+from base.schemas.customer_events import CardIn, ErasedIn, MergedIn
 
 STAYS = uuid.uuid7()
 GONE = uuid.uuid7()
+
+
+def test_a_card_made_corrected_brought_back_or_deleted_says_which():
+    assert CardIn.model_validate({"id": str(STAYS), "name": "Bar La Plaza"}).id == STAYS
+    with pytest.raises(pydantic.ValidationError):
+        CardIn.model_validate({})
 
 
 def test_a_merge_says_the_card_that_stays_and_the_one_merged_into_it():
