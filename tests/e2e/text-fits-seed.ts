@@ -13,7 +13,7 @@ import { aMonday, salonCleanUpWhere } from './appointment-helpers';
 import { forgetSessions, freshSession } from './cash-session-helpers';
 import { cardDeletes } from './customer-helpers';
 import { createItem } from './demo-items';
-import { expenseToReview, forgetExpenses } from './expense-helpers';
+import { expenseToReview, forgetExpenses, insertExpense } from './expense-helpers';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { createProduct } from './inventory-helpers';
 import { cleanInvoices, deleteQuotes, ensureIssuer, issueManualInvoice, snapshotSeries } from './invoice-helpers';
@@ -92,8 +92,10 @@ const REPORT = 'Ventas de la terraza cubierta por franjas y camareros';
 const ITEM = 'Revisar la instalación eléctrica de los toldos de la terraza';
 const BUYER = 'e2e Talleres y Reformas Hermanos Fernández-Villaverde SL';
 const STATIONER = 'Papelería y material de oficina del barrio de Chamberí';
-/** Names the document of the receipt to review. */
+/** Name the documents of the receipt to review and of an expense confirmed, so that the Panel of Expenses draws its
+ *  bars by category. */
 const RECEIPT = 'text-fits-receipt';
+const SPENT = 'text-fits-spent';
 
 /** The screens of one record the walk opens, with the seed's record in them: filled by `seedLongTexts`. */
 export const recordScreens: RecordScreen[] = [];
@@ -131,7 +133,7 @@ export async function removeLongTexts(context: BrowserContext): Promise<void> {
       `delete from demo_item where name = '${ITEM}'`,
     ].join('; '),
   );
-  forgetExpenses([RECEIPT]);
+  forgetExpenses([RECEIPT, SPENT]);
   deleteQuotes(`select id from invoice_quote where customer_name = '${BUYER}'`);
   cleanInvoices();
   await pickupOrders(context, false);
@@ -261,6 +263,7 @@ async function seedSamples(context: BrowserContext): Promise<void> {
   const customer = psql(`select id from customer_customer where name = '${CUSTOMERS[0]}'`);
   const person = psql(`select username from auth_user where email = '${OWNER.email}'`);
   const receipt = expenseToReview(RECEIPT, 'receipt', STATIONER);
+  insertExpense(SPENT, 'TXT-2026-0001', { supplier: STATIONER });
   recordScreens.push(
     { screen: 'page of a person', address: `/employees/${person}`, whole: '[data-testid=person-data]' },
     { screen: 'page of a role', address: `/employees/roles/${role.key}`, says: ROLE },
