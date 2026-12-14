@@ -4,7 +4,7 @@
 // browser's dialog; inside the installed app, its print screen, hub#455). A session that does not exist says so;
 // a failed read offers to retry. Everything re-runs by itself. The session is at its own address, which «Copy link» copies.
 import { CopyLinkButton, DataTable } from '@erplora/ui/components';
-import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess, toastWarning } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { click, errorFrame, flush, mountCash } from '../__tests__/mount-cash-register';
@@ -24,7 +24,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const QUEUED = { report: 'z', job_id: 'j1', printer: 'Counter' };
+const QUEUED = { report: 'z', job_id: 'j1', printer: 'Counter', waits_for_device: false };
 /** No receipt printer takes the report: the print fails with why, and the device prints it. */
 const BROWSER = { error: { code: 'cash_register.no_printer', message: 'No receipt printer takes this report.' } };
 
@@ -81,16 +81,45 @@ describe('SessionDetailPage', () => {
     m.answer(200, QUEUED);
     await click(m.find('cash-register-detail-print').element);
     expect(m.sent()).toEqual([{ method: 'POST', path: '/api/cash_register/sessions/print', query: {}, body: { session_id: 's1' } }]);
-    expect(vi.mocked(toastSuccess)).toHaveBeenCalledWith('Report sent to the printer Counter.');
+    expect(vi.mocked(toastSuccess)).toHaveBeenCalledWith('Sent to Counter.');
     expect(printed).not.toHaveBeenCalled();
   });
 
-  it('with no printer chosen it goes to the first receipt printer', async () => {
+  it('with no device printing that printer now, it says the report waits in its queue, never «Sent to»', async () => {
+    const m = await setup();
+    await m.result(OP, SESSION);
+    m.answer(200, { ...QUEUED, waits_for_device: true });
+    await click(m.find('cash-register-detail-print').element);
+    expect(vi.mocked(toastWarning)).toHaveBeenCalledExactlyOnceWith(
+      "In Counter's queue, but no device is printing now: it comes out once the one next to that printer is on and set up in Printing › Devices.",
+    );
+    expect(vi.mocked(toastSuccess)).not.toHaveBeenCalled();
+  });
+
+  it('with no printer chosen it goes to the first receipt printer, and says when it waits for a device', async () => {
     const m = await setup();
     await m.result(OP, SESSION);
     m.answer(200, { ...QUEUED, printer: null });
     await click(m.find('cash-register-detail-print').element);
-    expect(vi.mocked(toastSuccess)).toHaveBeenCalledWith('Report sent to the receipt printer.');
+    expect(vi.mocked(toastSuccess)).toHaveBeenCalledWith('Sent to print.');
+    m.answer(200, { ...QUEUED, printer: null, waits_for_device: true });
+    await click(m.find('cash-register-detail-print').element);
+    expect(vi.mocked(toastWarning)).toHaveBeenCalledExactlyOnceWith(
+      'In the print queue, but no device is printing now: it comes out once the one next to the printer is on and set up in Printing › Devices.',
+    );
+  });
+
+  it('says it in Spanish: where the report went, or that it waits in the queue', async () => {
+    const m = await setup('es');
+    await m.result(OP, SESSION);
+    m.answer(200, { ...QUEUED, printer: null });
+    await click(m.find('cash-register-detail-print').element);
+    expect(vi.mocked(toastSuccess)).toHaveBeenCalledWith('Enviado a imprimir.');
+    m.answer(200, { ...QUEUED, printer: null, waits_for_device: true });
+    await click(m.find('cash-register-detail-print').element);
+    expect(vi.mocked(toastWarning)).toHaveBeenCalledExactlyOnceWith(
+      'En la cola de impresión, pero ahora ningún dispositivo está imprimiendo: saldrá cuando el que está junto a la impresora esté encendido y dado de alta en Impresión › Dispositivos.',
+    );
   });
 
   it('no receipt printer takes it: the browser prints the report alone, without an error', async () => {

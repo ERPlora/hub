@@ -24,6 +24,7 @@ from apps.cash_register.tests.conftest import (
     void,
 )
 from apps.printing.models import PrintJob
+from apps.printing.tests.conftest import reaches
 from apps.sale.tests.conftest import confirmed_by_the_assistant
 
 pytestmark = HUB_DB
@@ -63,7 +64,7 @@ def test_the_z_report_goes_to_the_receipt_printer_with_the_frozen_figures(shift)
         {"session_id": str(shift.id), "closing_balance": 10090},
     )
     printed = print_report(shift)
-    assert printed.model_dump() == {"report": "z", "job_id": printed.job_id, "printer": "Till"}
+    assert printed.model_dump() == {"report": "z", "job_id": printed.job_id, "printer": "Till", "waits_for_device": True}
     job = PrintJob.objects.get(pk=printed.job_id)
     assert (job.document_type, job.usage, job.source_app, job.reference) == (
         "cash_session_report",
@@ -143,6 +144,14 @@ def test_without_an_active_receipt_printer_it_is_not_printed(shift, till):
 def test_the_receipt_printer_named_is_said(shift):
     run("printing.settings.update", {"receipt_printer": "Till"})
     assert print_report(shift).printer == "Till"
+
+
+def test_a_report_no_device_prints_says_it_waits_and_one_a_device_on_prints_does_not(shift, till):
+    """The screen says «Sent to Till.» only while a device prints that printer; before, that the report waits there."""
+    run("printing.settings.update", {"receipt_printer": "Till"})
+    assert (print_report(shift).printer, print_report(shift).waits_for_device) == ("Till", True)
+    reaches(till)
+    assert print_report(shift).waits_for_device is False
 
 
 def test_with_two_tills_the_report_comes_out_at_the_till_that_prints_it(shift, till):

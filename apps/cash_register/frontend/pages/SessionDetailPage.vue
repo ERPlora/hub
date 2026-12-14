@@ -10,7 +10,7 @@
 // «Copy link» copies.
 import { CopyLinkButton, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
+import { AppPage, HubIcon, toastError } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, nextTick, shallowRef, useId, useTemplateRef } from 'vue';
 
@@ -20,6 +20,7 @@ import SessionLines from '../components/SessionLines.vue';
 import SessionSummary from '../components/SessionSummary.vue';
 import { useT } from '../composables/useT';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
+import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import * as paper from '../lib/print';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -68,7 +69,7 @@ async function printReport(): Promise<void> {
     toastError(message ? `${t('cash_register.detail.printFailed')} ${message}` : t('cash_register.detail.printFailed'));
     return;
   }
-  toastSuccess(sent.printer ? t('cash_register.detail.printQueued', { printer: sent.printer }) : t('cash_register.detail.printQueuedDefault'));
+  sayQueued(sent, t);
 }
 </script>
 
