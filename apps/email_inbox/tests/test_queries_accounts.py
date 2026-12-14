@@ -120,8 +120,12 @@ def test_settings_are_for_who_configures(luis):
 def test_a_person_sends_from_the_accounts_they_see(owner, luis):
     make_account("citas@salon.example", people=(luis.person,))
     make_account("pedidos@salon.example", people=(owner.person,))
+    make_microsoft_account("grant", "reservas@salon.example", people=(luis.person,))
     rows = run("email_inbox.account.senders", {}, as_person(luis)).rows
-    assert [(row.address, row.status) for row in rows] == [("citas@salon.example", "connected")]
+    assert sorted((row.address, row.status, row.transport) for row in rows) == [
+        ("citas@salon.example", "connected", "imap"),
+        ("reservas@salon.example", "connected", "graph"),
+    ]
 
 
 def test_without_answering_a_person_sends_from_none(luis):

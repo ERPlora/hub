@@ -1,8 +1,8 @@
 // flow: SALE-F15, SALE-F20 — hub#2016: what is comped is usually what was already served (the dessert on the house,
 // the dish that came out wrong), so a line already sent to the kitchen keeps its gift beside ⊗ «Void this item». In
 // Spanish, at 390×844, 834×1194 and 1440×900: a check with a dish, its round sent; the gift on the sent line leaves it
-// on the check at 0,00 € with «Invitación» and its «Comanda 1», and nothing waits to be sent to the kitchen; the gift
-// again charges it again. What a run creates, the product `E2E-COMPSENT-<run>`, its checks and their kitchen tickets,
+// on the check with «Invitación» and its «Comanda 1», the check charging 0,00 € and the line striking through the
+// 7,00 € it gives away (hub#3639), and nothing waits to be sent to the kitchen; the gift again charges it again. What a run creates, the product `E2E-COMPSENT-<run>`, its checks and their kitchen tickets,
 // is deleted after it.
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -55,7 +55,8 @@ for (const size of VIEWPORTS) {
       await gift.click();
       await expect(giftIcon).toHaveAttribute('name', 'gift');
       await expect(line.locator('.pos-line__gift')).toHaveText('Invitación');
-      await expect(line.locator('.pos-line__amount')).toContainText('0,00');
+      await expect(line.locator('.pos-line__amount'), 'struck through, what the comp gives away').toContainText('7,00');
+      await expect(line.locator('.pos-line__amount')).toHaveClass(/pos-line__amount--gift/);
       await expect(shown(page).locator('[data-testid=pos-total]'), 'the check no longer charges it').toContainText('0,00');
       await expect(line.locator('.pos-line__round'), 'still the round the kitchen has').toHaveText('Comanda 1');
       await expect(shown(page).locator('[data-testid=pos-kitchen-send]'), 'nothing new for the kitchen').toHaveCount(0);
@@ -65,6 +66,7 @@ for (const size of VIEWPORTS) {
       await expect(giftIcon).toHaveAttribute('name', 'gift-outline');
       await expect(line.locator('.pos-line__gift')).toHaveCount(0);
       await expect(line.locator('.pos-line__amount')).toContainText('7,00');
+      await expect(line.locator('.pos-line__amount')).not.toHaveClass(/pos-line__amount--gift/);
       await expect(shown(page).locator('[data-testid=pos-total]'), 'the check charges it again').toContainText('7,00');
     } finally {
       await context.close();

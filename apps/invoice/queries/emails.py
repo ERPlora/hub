@@ -52,6 +52,10 @@ REASONS = {
         "The address it was to be sent from no longer accepts its password. Correct it in the email inbox's "
         "Settings and send it again."
     ),
+    "invoice.email_signed_out": _(
+        "The address it was to be sent from lost its permission at Microsoft. Sign in with Microsoft again in the "
+        "email inbox's Settings and send it again."
+    ),
     "invoice.pdf_unavailable": PDF_UNAVAILABLE,
     "invoice.record_unreadable": RECORD_UNREADABLE,
 }

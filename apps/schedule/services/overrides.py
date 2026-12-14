@@ -104,6 +104,7 @@ def create_override(ctx: OperationContext, data: OverrideIn) -> dict:
         "description": "Corrects a temporary change (by id, reason or a date it covers): its dates, reason, closed or "
         "hours; only what is sent changes, and sent intervals replace them all.",
         "risk": "normal",
+        "check": "schedule.override.find",
         "asks": {
             "en": (
                 "the summer holidays end on the 20th, not on the 15th",
@@ -154,6 +155,7 @@ def update_override(ctx: OperationContext, data: OverridePatchIn) -> dict:
         "description": "Deletes a temporary change (by id, reason or a date it covers) and its hours; the usual week "
         "rules those dates again. Cannot be undone.",
         "risk": "high",
+        "check": "schedule.override.find",
         "asks": {
             "en": (
                 "cancel the summer closure, this year we stay open",

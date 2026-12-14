@@ -1,4 +1,5 @@
-"""Paying a table's check by card from its page: what is left to pay, starting the payment and how it is going.
+"""The table's check on its page and paying it by card: what the check has left to pay, starting the payment and how
+it is going.
 
 The page names the table by its QR's code; the check is Sales', the payment Redsys's."""
 
@@ -41,12 +42,16 @@ class TableCheckLineOut(Schema):
 class TableCheckOut(Schema):
     payable: bool = Field(description="Whether the customer may pay the table's check by card now.")
     reason: Reason | None = Field(description="Why not, when not.")
-    order_id: UUID | None = Field(description="The table's open check, to pay; none when the table has none or two.")
+    order_id: UUID | None = Field(description="The table's open check, to pay; none when it may not be paid by card.")
     title: str = Field(description="The check's title, «Mesa 4».")
-    version: int | None = Field(description="The check's version, to pay what the customer has before them.")
-    lines: list[TableCheckLineOut] = Field(description="What is left to charge; none when it is not offered.")
+    version: int | None = Field(
+        description="The check's version, to pay what the customer has before them; none when it may not be paid by card."
+    )
+    lines: list[TableCheckLineOut] = Field(
+        description="What the table's open checks have left to charge, whoever rang each line up; none without one."
+    )
     discount: int = Field(description="What the check's discount takes off.", json_schema_extra=MONEY)
-    total: int = Field(description="What the customer pays.", json_schema_extra=MONEY)
+    total: int = Field(description="What the table's check comes to.", json_schema_extra=MONEY)
     currency: str = Field(description="The business's currency (ISO 4217).")
 
 

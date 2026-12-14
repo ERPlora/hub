@@ -195,8 +195,8 @@ ofrece reservar la siguiente. Cambia lo que necesites y pulsa **Guardar**.
 
 #### Detalle
 Pestaña **Ajustes** (solo para quien puede cambiarlos): «Duración por defecto (minutos)», «Antelación
-mínima para reservar (minutos)» (solo para las reservas de la clienta), «Reservar como máximo con esta
-antelación (días; 0 = sin límite)», «Permitir citas solapadas (el mostrador recibe un aviso antes)»,
+mínima para reservar (minutos)» (solo para las reservas de la clienta), «Antelación máxima para
+reservar (días)» (debajo, «0 = sin límite»), «Permitir citas solapadas (el mostrador recibe un aviso antes)»,
 «Permitir que la clienta cancele su cita», «Antelación mínima para cancelar (horas)», «El calendario empieza a las (hora)», «El calendario
 termina a las (hora)», «Intervalo entre huecos (minutos)» y «Confirmar automáticamente las citas que
 reserva la clienta» y «Ofrecer reservar la próxima cita al cobrar una»; botón **Guardar**.
@@ -1153,9 +1153,10 @@ agenda tuya que enseñar.».
   `appointment.appointment.get` y su `label` (clienta, día, hora y profesional, sin los que falten), y el título
   «Cita»; quien no puede leerla no ve el dato. Su `number`, cuando el modelo nombra la cita por su número, lleva
   `NUMBER_SAID`: la lectura interna `appointment.appointment.find`, con la que cada acción sobre una cita la comprueba
-  antes de su tarjeta, el mismo `label` y el mismo título, y, si llega con el id, no se repite. `BookingRefIn` de
-  Reservas online lleva `BY_ITS_NUMBER`, la misma marca con `appointment.appointment.get`. Ventas (`sale.record.get`) y Servicios la nombran por el
-  mismo `label`. Vale para la tarjeta del chat y para «Esperan tu respuesta».
+  antes de su tarjeta, el mismo `label` y el mismo título, y, si llega con el id, no se repite. Reservas online nombra
+  la suya, dicha por su número o por la clienta, con su propia lectura (`online_booking.booking.find`), que la busca
+  como sus acciones y le da el mismo `label`. Ventas (`sale.record.get`) y Servicios la nombran por el mismo `label`.
+  Vale para la tarjeta del chat y para «Esperan tu respuesta».
 - **Cómo se nombra cada dato en una tarjeta** (hub#637): un dato que ningún modelo de Citas nombra lleva su `title`
   en `schemas/`, con su `es` en `locale/`: «Reservar aunque se solape» (`confirm_overlap`), «Fechas y horas»
   (`starts`), «Lo pide la clienta» (`on_behalf_of_customer`), «Se aplica desde» (`from_date` al editar una serie),

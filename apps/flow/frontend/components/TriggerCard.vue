@@ -4,8 +4,8 @@
 // the events of this business (`flow.catalog.read`), in words, grouped by app and searchable, with
 // «Only when…» on what it brings —; a schedule (every day, week or month at a time, in the business's
 // time zone); once at a date and time; or only by hand. The server's refusals show by their field.
-import { Combo, type ComboOption, DateTimeField, TimeField } from '@erplora/ui/components';
-import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { Combo, type ComboOption, DateTimeField, DecimalInput, serverWhole, TimeField } from '@erplora/ui/components';
+import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
@@ -220,19 +220,16 @@ const generalError = computed(() => props.errors['trigger.at'] ?? props.errors['
               {{ $t(`flow.trigger.weekdays.${n - 1}`) }}
             </IonSelectOption>
           </IonSelect>
-          <IonInput
+          <DecimalInput
             v-if="trigger.every === 'month'"
-            data-testid="flow-trigger-day"
-            type="number"
-            :min="1"
-            :max="31"
-            :value="trigger.day ?? 1"
+            whole
+            testid="flow-trigger-day"
+            name="trigger.day"
+            :model-value="String(trigger.day ?? 1)"
             :label="$t('flow.trigger.monthDay')"
             :helper-text="$t('flow.trigger.monthDayHint')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
-            @ion-input="setSchedule({ day: Number($event.detail.value) || 1 })"
+            :error-text="errors['trigger.day']"
+            @update:model-value="setSchedule({ day: (serverWhole($event) ?? undefined) as number | undefined })"
           />
           <TimeField
             testid="flow-trigger-time"

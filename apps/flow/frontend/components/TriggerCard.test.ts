@@ -98,6 +98,17 @@ describe('TriggerCard', () => {
     expect(s.emitted().at(-1)).toEqual({ kind: 'schedule', every: 'month', day: 1, time: '09:00' });
   });
 
+  it('the day of the month is a text box with the number keyboard: «1,5» stays as typed for the server to refuse under it, never day 1 or 15', async () => {
+    const monthly: Trigger = { kind: 'schedule', every: 'month', day: 1, time: '09:00' };
+    const s = await setup(monthly, true, { 'trigger.day': 'Enter a whole number.' });
+    const day = s.find('flow-trigger-day').element as HTMLElement & { type?: string; inputmode?: string; errorText?: string };
+    expect([day.type, day.inputmode, day.errorText]).toEqual(['text', 'numeric', 'Enter a whole number.']);
+    await ionValue(day, '1,5', 'ionInput');
+    expect(s.emitted().at(-1)).toEqual({ ...monthly, day: '1,5' });
+    await ionValue(day, '15', 'ionInput');
+    expect(s.emitted().at(-1)).toEqual({ ...monthly, day: 15 });
+  });
+
   it('once at a date and time, picked in the app’s calendar and sent with its offset', async () => {
     const s = await setup({ kind: 'at', at: '' });
     const label = (testid: string) => (s.find(testid).element as HTMLElement & { label?: string }).label;

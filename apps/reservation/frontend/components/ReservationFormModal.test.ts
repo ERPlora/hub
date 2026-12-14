@@ -224,6 +224,21 @@ describe('ReservationFormModal: Edit reservation', () => {
     expect(s.bodies('/api/reservation/reservations/update')).toEqual([{ id: 'r1', time: '21:30', no_table: true, overbook: false }]);
   });
 
+  it('a party or a length typed with a comma («1,5») is sent as typed, new or edited, for the server to refuse under it, never dropped', async () => {
+    const s = await setup();
+    await fillNew(s);
+    await ionValue(s.field('party_size'), '1,5', 'ionInput');
+    await ionValue(s.field('duration_minutes'), '1,5', 'ionInput');
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { party_size: 'Enter a whole number.' } } });
+    await click(s.submit());
+    expect(s.sent().at(-1)?.body).toMatchObject({ party_size: '1,5', duration_minutes: '1,5' });
+    const edit = await setup({ reservation: reservationRow({ status: 'confirmed' }) });
+    await ionValue(edit.field('duration_minutes'), '1,5', 'ionInput');
+    edit.answer(422, { error: { code: 'invalid_payload', message: 'Check the highlighted details.', fields: { duration_minutes: 'Enter a whole number.' } } });
+    await click(edit.submit());
+    expect(edit.bodies('/api/reservation/reservations/update').at(-1)).toMatchObject({ duration_minutes: '1,5' });
+  });
+
   it('a seated reservation only changes its notes', async () => {
     const s = await setup({ reservation: reservationRow({ status: 'seated' }) });
     expect(s.inDoc('reservation-form-notes-only')?.textContent).toContain('This reservation is seated: only its notes can change.');

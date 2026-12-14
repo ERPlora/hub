@@ -476,6 +476,8 @@ Pasos:
 1. En la fila, «⋮ → Reimprimir».
 2. Sale otra hoja por cada impresora de sus platos, marcada como copia. Una comanda que nunca salió en
    papel sale como su primera hoja, sin «copia».
+3. Lo dice un aviso que flota y se va solo, sin mover la tabla: «La comanda 20261014-0012 se ha mandado
+   otra vez a la impresora.».
 Entra: la comanda.
 Sale: trabajos nuevos en la cola de Impresión (cada reimpresión es un trabajo distinto).
 Si falla: «No se pudo imprimir la comanda:», seguido del motivo que da Impresión; sin Impresión, o

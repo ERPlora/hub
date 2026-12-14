@@ -104,6 +104,7 @@ export const line = (over: Partial<OrderLineOut> = {}): OrderLineOut => ({
   voucher_remaining: null,
   voucher_hold_until: null,
   line_total: 150,
+  gift_amount: 0,
   round_no: 0,
   fired_at: null,
   modifiers: [],

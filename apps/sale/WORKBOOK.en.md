@@ -766,7 +766,7 @@ any charge.
 Involved: BASE-F84, BASE-F85
 
 ### SALE-F15 Comp a line
-<!-- from WORKBOOK.md sha256:76404231c9d1 -->
+<!-- from WORKBOOK.md sha256:b1c248a6e7c2 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -775,8 +775,9 @@ Steps:
 1. On the line, tap the gift ("Comp / un-comp line"). Also on a line already sent to the kitchen,
    because what is comped is usually what was already served: the dessert on the house or the dish
    that came out wrong.
-2. The line goes to 0 with the "Comp" mark; tapping it again charges it again. A sent line stays on the
-   check with its order, and the kitchen gets nothing new.
+2. The line goes to 0 with the "Comp" mark, and its amount is struck through: what it would cost without
+   the comp, with its line discount and its options. Tapping it again charges it again. A sent line stays
+   on the check with its order, and the kitchen gets nothing new.
 In: nothing from other apps.
 Out: the comped line: it adds no money or VAT, but the sale notice carries it so that Inventory lowers
 the stock; the sale keeps the cost of what was comped, which only whoever sees the costs sees: to anyone
@@ -1342,7 +1343,7 @@ becomes "No" with the window open, the void is refused and nothing is voided, ev
 Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:f2eec0fca93c -->
+<!-- from WORKBOOK.md sha256:d751fbb8b8b6 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1355,7 +1356,8 @@ Steps:
    "Refundable", with a proposal for a full refund already shared out ("Refund everything" puts it back).
 3. If the customer returns articles, mark them in "What goes back": the amount is proposed by itself (the
    share of each marked line, without going over what is left). With two or more units to refund, "Units
-   that go back" shows to choose how many. A line part of which already came back says "1 of 2
+   that go back" shows to choose how many (a whole number: with decimals, the box says "Enter a whole
+   number of units.", the line keeps the ones it had and "Refund" waits until it is corrected). A line part of which already came back says "1 of 2
    already returned"; one that came back whole shows as "Already returned". Without marking anything only
    money is refunded.
 4. Change the "Refund amount" of each method if only part goes back. If the original method is no longer

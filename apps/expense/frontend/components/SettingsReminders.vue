@@ -60,7 +60,6 @@ const now = computed(() => {
             field="remind_days"
             testid="expense-settings-remind_days"
             :label="$t('expense.settings.reminders.days')"
-            min="0"
           />
         </div>
         <div

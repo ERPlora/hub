@@ -203,10 +203,10 @@ when an appointment is charged, the till offers to book the next one. Change wha
 need and tap **Save**.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:7fe69ae5f957 -->
+<!-- from WORKBOOK.md sha256:47894be8b819 -->
 **Settings** tab (only for whoever can change them): "Default duration (minutes)", "Minimum booking notice
-(minutes)" (only for the bookings made by the customer), "Book at most this far ahead (days; 0 = no
-limit)", "Allow overlapping appointments (the front desk is warned first)",
+(minutes)" (only for the bookings made by the customer), "Book at most this far ahead
+(days)" (under it, "0 = no limit"), "Allow overlapping appointments (the front desk is warned first)",
 "Let customers cancel their appointment", "Minimum cancellation notice (hours)", "Calendar starts at
 (hour)", "Calendar ends at (hour)", "Slot interval (minutes)", "Confirm bookings made by the customer
 automatically" and "Offer to book the next appointment when charging one"; **Save** button.

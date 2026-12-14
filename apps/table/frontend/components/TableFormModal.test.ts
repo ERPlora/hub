@@ -18,7 +18,7 @@ const NUMBER_TAKEN = { error: { code: 'table.number_taken', message: TAKEN, fiel
 const ZONES = [zoneRow(), zoneRow({ id: 'z2', name: 'Terrace' })];
 
 /** A field as Ionic Vue leaves it: its limits, its hint and the words under it are the element's properties. */
-type Field = Control & { min?: unknown; max?: unknown; placeholder?: string; errorText?: string };
+type Field = Control & { type?: string; inputmode?: string; placeholder?: string; errorText?: string };
 
 async function form(table: TableOut | null, more: Record<string, unknown> = {}, answers: Record<string, [number, unknown]> = {}, locale: 'en' | 'es' = 'en') {
   const m = await mountTable(TableFormModal, { props: { open: false, table, zones: ZONES, canDelete: true, ...more }, answers, locale });
@@ -78,12 +78,13 @@ describe('TableFormModal · edit', () => {
     expect([f.field('number').errorText || '', f.field('error')?.textContent ?? null]).toEqual(['', null]);
   });
 
-  it('shows its box on the plan as Width and Height, within the server’s limits; a new size moves the box where it is', async () => {
+  it('shows its box on the plan as Width and Height, in text boxes with the number keyboard; a new size moves the box where it is', async () => {
     const f = await form(tableRow({ width: 72, height: 72 }), {}, { '/api/table/tables/move': [200, tableRow()] });
     expect([f.field('width').label, f.field('height').label, f.field('width').value, f.field('height').value]).toEqual(['Width', 'Height', '72', '72']);
-    expect(['width', 'height'].map((name) => [String(f.field(name).min), String(f.field(name).max)])).toEqual([
-      ['24', '10000'],
-      ['24', '10000'],
+    // Never a number box, which drops the comma a person types in Spanish: the server says what is out of its limits.
+    expect(['width', 'height'].map((name) => [f.field(name).type, f.field(name).inputmode])).toEqual([
+      ['text', 'numeric'],
+      ['text', 'numeric'],
     ]);
     await ionValue(f.field('width'), '160', 'ionInput');
     await click(f.field('submit'));

@@ -29,6 +29,8 @@ const NUMBERS = [
 ] as const;
 const SWITCHES = ['allow_overlapping', 'allow_customer_cancellation', 'auto_confirm_online', 'offer_rebooking'] as const;
 type NumberField = (typeof NUMBERS)[number];
+/** The fields that say under them what their value means, so that the label fits one line on a phone. */
+const HELPED: ReadonlySet<NumberField> = new Set(['min_booking_notice', 'max_advance_booking']);
 type SwitchField = (typeof SWITCHES)[number];
 type Form = Record<NumberField, string> & Record<SwitchField, boolean>;
 
@@ -104,8 +106,7 @@ function toForm(settings: SettingsOut): Form {
           :field="field"
           :testid="`appointment-settings-${field}`"
           :label="t(`appointment.settings.fields.${field}`)"
-          :helper-text="field === 'min_booking_notice' ? t('appointment.settings.fields.min_booking_notice_help') : undefined"
-          min="0"
+          :helper-text="HELPED.has(field) ? t(`appointment.settings.fields.${field}_help`) : undefined"
         />
         <ion-toggle
           v-for="field in SWITCHES"

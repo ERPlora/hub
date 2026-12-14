@@ -44,6 +44,20 @@ export function insertExpense(key: string, number: string, { supplier = 'Luz E2E
   );
 }
 
+/** An expense of `kind` waiting for its review, of 12,10 €, from `supplier`, written straight in the database: `key`, unique
+ *  to it, names its document. Returns its id; `forgetExpenses` removes it. */
+export function expenseToReview(key: string, kind: 'invoice' | 'receipt', supplier: string): string {
+  return psql(
+    'insert into expense_expense (id, kind, status, supplier_name, supplier_tax_id, number, issue_date, total, ' +
+      'withholding_amount, category, paid, file_key, file_name, file_type, file_size, file_sha256, reading_failure, ' +
+      `reading_attempts, created_at, updated_at) values (gen_random_uuid(), '${kind}', 'to_review', '${supplier}', '', '', ` +
+      `current_date, 1210, 0, '', false, 'e2e/${key}.pdf', '${key}.pdf', 'application/pdf', 100, md5('${key}a') || ` +
+      `md5('${key}b'), '', 1, now(), now()) returning id`,
+  )
+    .trim()
+    .split('\n')[0];
+}
+
 export function forgetExpenses(keys: readonly string[]): void {
   psql(`delete from expense_expense where file_key in (${keys.map((key) => `'e2e/${key}.pdf'`).join(', ')})`);
 }
