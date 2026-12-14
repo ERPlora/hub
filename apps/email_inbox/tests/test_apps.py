@@ -140,6 +140,7 @@ def test_the_bell_counts_the_customer_emails_waiting_for_an_answer():
         assert str(counter.label) == "Correos de clientes esperando respuesta"
         assert counter.title % {"count": 1} == "1 correo de un cliente esperando respuesta"
         assert counter.title % {"count": 3} == "3 correos de clientes esperando respuesta"
+        assert str(counter.body) == "Quien escribió espera una respuesta del equipo."
         assert str(counter.action_label) == "Contestar a los clientes"
 
 
@@ -160,6 +161,7 @@ def test_the_bell_counts_what_somebody_else_assigned_to_the_person():
         assert str(counter.label) == "Conversaciones asignadas a ti esperando respuesta"
         assert counter.title % {"count": 1} == "1 conversación asignada a ti esperando respuesta"
         assert counter.title % {"count": 2} == "2 conversaciones asignadas a ti esperando respuesta"
+        assert str(counter.body) == "Quien escribió espera tu respuesta."
         assert str(counter.action_label) == "Ver mis conversaciones"
 
 

@@ -141,6 +141,7 @@ class WhatsappInboxConfig(LiveAppConfig):
                 "%(count)d WhatsApp conversations assigned to you waiting for an answer",
                 "count",
             ),
+            body=_("Whoever wrote is waiting for your answer."),
             action_label=_("See my conversations"),
         ),
     ]

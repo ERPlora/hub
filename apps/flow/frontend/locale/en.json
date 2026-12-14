@@ -1738,6 +1738,8 @@
       "whatsapp_inbox__conversation__count_awaiting_reply": "Count the WhatsApp customers waiting for an answer",
       "whatsapp_inbox__conversation__flag": "Mark a WhatsApp conversation as needing attention",
       "whatsapp_inbox__conversation__notices": "Read the WhatsApp customers waiting for an answer lately",
+      "whatsapp_inbox__conversation__count_assigned": "Count the WhatsApp conversations assigned to you waiting for an answer",
+      "whatsapp_inbox__conversation__assigned_notices": "Read the WhatsApp conversations assigned to you lately",
       "whatsapp_inbox__message__list": "Read the messages of a WhatsApp conversation",
       "whatsapp_inbox__note__add": "Write a note on a WhatsApp conversation",
       "whatsapp_inbox__note__list": "Read the notes of a WhatsApp conversation",

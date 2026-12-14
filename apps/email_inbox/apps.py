@@ -155,6 +155,7 @@ class EmailInboxConfig(LiveAppConfig):
                 "%(count)d customer emails waiting for an answer",
                 "count",
             ),
+            body=_("Whoever wrote is waiting for an answer from the team."),
             action_label=_("Answer the customers"),
         ),
         BellCounter(
@@ -171,6 +172,7 @@ class EmailInboxConfig(LiveAppConfig):
                 "%(count)d conversations assigned to you waiting for an answer",
                 "count",
             ),
+            body=_("Whoever wrote is waiting for your answer."),
             action_label=_("See my conversations"),
         ),
     ]

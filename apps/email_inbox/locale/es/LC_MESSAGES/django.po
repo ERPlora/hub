@@ -732,3 +732,9 @@ msgstr "Correo de un cliente esperando respuesta"
 
 msgid "Conversation assigned to you"
 msgstr "Conversación asignada a ti"
+
+msgid "Whoever wrote is waiting for an answer from the team."
+msgstr "Quien escribió espera una respuesta del equipo."
+
+msgid "Whoever wrote is waiting for your answer."
+msgstr "Quien escribió espera tu respuesta."

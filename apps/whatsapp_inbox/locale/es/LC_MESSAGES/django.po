@@ -1048,3 +1048,6 @@ msgstr "Ver mis conversaciones"
 
 msgid "WhatsApp conversation assigned to you"
 msgstr "Conversación de WhatsApp asignada a ti"
+
+msgid "Whoever wrote is waiting for your answer."
+msgstr "Quien escribió espera tu respuesta."

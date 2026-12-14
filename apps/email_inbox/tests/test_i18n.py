@@ -26,10 +26,9 @@ def visible_texts() -> set:
     """The catalogue key of every lazy text the app shows (menu, store, bell, device notices, admin, choices, errors) —
     its English, with its context in front for a ``pgettext_lazy`` — and the titles of its operations' data."""
     config = apps.get_app_config("email_inbox")
-    bell = [text for row in config.bell for text in (row.label, row.title, row.body, row.action_label) if text is not None]
     lazies = [
         *config_texts(config),
-        *bell,
+        *(text for counter in config.bell for text in (counter.label, counter.title, counter.body, counter.action_label)),
         *(text for notice in config.notices for text in notice.title),
         *config.permissions.values(),
         *module_texts(schemas, queries, services, microsoft, graph),

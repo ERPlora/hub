@@ -264,6 +264,7 @@ def test_the_bell_counts_what_somebody_else_assigned_to_the_person():
         assert str(counter.label) == "Conversaciones de WhatsApp asignadas a ti esperando respuesta"
         assert counter.title % {"count": 1} == "1 conversación de WhatsApp asignada a ti esperando respuesta"
         assert counter.title % {"count": 2} == "2 conversaciones de WhatsApp asignadas a ti esperando respuesta"
+        assert str(counter.body) == "Quien escribió espera tu respuesta."
         assert str(counter.action_label) == "Ver mis conversaciones"
 
 
