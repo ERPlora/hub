@@ -106,7 +106,6 @@
       "loadError": "The invoice could not be loaded",
       "print": "Print / PDF",
       "printFailed": "Could not print the invoice",
-      "queued": "Sent to {printer}.",
       "pdf": {
         "button": "Download PDF",
         "pending": "Preparing…",

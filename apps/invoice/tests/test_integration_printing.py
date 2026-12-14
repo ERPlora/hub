@@ -15,8 +15,8 @@ from live.errors import AppInactive, Conflict
 from live.operations import registry
 
 from apps.invoice.tests.conftest import HUB_DB, ctx_for, run
-from apps.printing.models import PrintJob
-from apps.printing.tests.conftest import reaches
+from apps.printing.models import PrintDevice, PrintJob
+from apps.printing.tests.conftest import from_the_app, reaches
 from base.tests.test_services_assistant import answered, asked, call
 
 pytestmark = HUB_DB
@@ -78,6 +78,15 @@ def test_a_page_no_device_prints_waits_in_the_queue_and_one_a_device_on_prints_d
     assert (print_invoice(invoice).printer, print_invoice(invoice).waits_for_device) == ("Office", True)
     reaches(office)
     assert print_invoice(invoice).waits_for_device is False
+
+
+def test_printed_from_a_new_device_in_the_app_that_device_is_set_up_with_the_printer_and_the_page_does_not_wait(
+    invoice, office
+):
+    """PRINTING-F18: whoever sets up the printers prints from the app on a device the business does not know yet."""
+    out = print_invoice(invoice, from_the_app(ctx_for(), "tablet-1"))
+    device = PrintDevice.objects.get(key=PrintDevice.key_of("tablet-1"))
+    assert ([printer.name for printer in device.printers.all()], out.waits_for_device) == (["Office"], False)
 
 
 def test_the_page_carries_the_verifactu_qr(invoice, office):

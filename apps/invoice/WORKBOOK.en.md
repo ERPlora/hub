@@ -1032,14 +1032,16 @@ or replaces one of theirs is theirs, so its links open.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F25, VERIFACTU-F19, INVOICE-F38
 
 ### INVOICE-F18 Print or save an invoice as PDF
-<!-- from WORKBOOK.md sha256:78570ec4a0a8 -->
+<!-- from WORKBOOK.md sha256:f3b70a61d804 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
 Steps:
 1. On the detail, tap "Print / PDF".
 2. With **Printing** and an active system printer with the Receipt function, the A4 invoice goes to that
-   printer, with the VeriFactu QR if it has its record, and, for example, "Sent to Office." reads.
+   printer, with the VeriFactu QR if it has its record, and, for example, "Sent to Office." reads. If no device prints
+   that printer now, the notice says the invoice waits in its queue until the one next to it is on and set up in
+   Printing → Devices: "In Office's queue, but no device is printing now: …", never "Sent to …".
 3. If not (without Printing turned on, without a system printer, or if its VeriFactu record could not be
    read for that printer), the device prints the A4 of the detail, the one the server makes, the same as its PDF: the
    device's print dialog opens (the browser's or, in the installed app, its print screen: the system's dialog, with the
@@ -1263,7 +1265,7 @@ Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BAS
 INVOICE-F43
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:001de25aaf72 -->
+<!-- from WORKBOOK.md sha256:8a27ba42ab64 -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
@@ -1297,8 +1299,10 @@ most 50 emails an hour, because every business shares ERPlora's sending mailbox;
 business has sent all the emails it can send in an hour. Try again later.". Someone else's, for an employee, is not
 sent: "Invoice not found.". The accountancy firm sees the emails and sends none. An account of the inbox that has stopped
 accepting its password does not send: "The address it was going to be sent from has stopped accepting its password.
-Correct it in the Email inbox's Settings and send it again."; an address it can no longer be sent from shows under its
-field: "You cannot send from that address.". What goes out from one of the business's accounts does not count in the 50
+Correct it in the Email inbox's Settings and send it again."; nor does a Microsoft account, which has no password in the
+Hub, that has lost its permission: "The address it was to be sent from lost its permission at Microsoft. Sign in with
+Microsoft again in the email inbox's Settings and send it again."; an address it can no longer be sent from shows under
+its field: "You cannot send from that address.". What goes out from one of the business's accounts does not count in the 50
 an hour nor needs the owner's email.
 Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39,
 EMAIL_INBOX-F20, INVOICE-F43

@@ -736,8 +736,9 @@ Pantalla: Vender
 Pasos:
 1. En la línea, toca el regalo («Invitar / quitar invitación»). También en una línea ya enviada a cocina,
    porque lo que se invita suele ser lo ya servido: el postre de la casa o el plato que salió mal.
-2. La línea queda a 0 con la marca «Invitación»; tocarlo otra vez la vuelve a cobrar. Una línea enviada
-   sigue en la cuenta con su comanda, y a cocina no le llega nada nuevo.
+2. La línea queda a 0 con la marca «Invitación», y su importe sale tachado: lo que costaría sin invitar, con
+   su descuento de línea y sus opciones. Tocarlo otra vez la vuelve a cobrar. Una línea enviada sigue en la
+   cuenta con su comanda, y a cocina no le llega nada nuevo.
 Entra: nada de otras apps.
 Sale: la línea invitada: no suma dinero ni IVA, pero el aviso de venta la lleva para que Inventario
 baje el stock; la venta guarda el coste de lo invitado, que solo ve quien ve los costes: a los demás la
@@ -1296,7 +1297,8 @@ Pasos:
    repone).
 3. Si el cliente devuelve artículos, márcalos en «Qué se devuelve»: el importe se propone solo (la
    parte de cada línea marcada, sin pasar de lo que queda). Con dos o más unidades por devolver, sale
-   «Unidades que vuelven» para elegir cuántas. Una línea de la que ya volvió una parte dice «1 de
+   «Unidades que vuelven» para elegir cuántas (un número entero: con decimales, la caja dice «Escribe un
+   número entero de unidades.», la línea sigue con las que tenía y «Devolver» espera a que se corrija). Una línea de la que ya volvió una parte dice «1 de
    2 ya devueltas»; la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
    devuelve dinero.
 4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte. Si el medio original ya no

@@ -113,6 +113,7 @@
       "totalInput": "Total contado",
       "noBreakdown": "No hay desglose de billetes y monedas para {currency}: cuenta la caja y escribe el total.",
       "submit": "Registrar arqueo",
+      "wholePieces": "Escribe un número entero de piezas.",
       "cancel": "Cancelar",
       "done": "Arqueo registrado · total contado {total}",
       "failed": "No se pudo registrar el arqueo",
@@ -159,6 +160,7 @@
       "notFound": "Esa sesión de caja no existe.",
       "movements": "Movimientos",
       "counts": "Arqueos",
+      "summary": "Resumen",
       "noMovements": "Sin movimientos en esta sesión.",
       "noCounts": "Sin arqueos en esta sesión.",
       "loading": "Cargando…",
@@ -202,16 +204,7 @@
       }
     },
     "counts": {
-      "entity": {
-        "one": "arqueo",
-        "many": "arqueos"
-      },
-      "columns": {
-        "when": "Cuándo",
-        "type": "Tipo de arqueo",
-        "total": "Total contado",
-        "notes": "Notas"
-      }
+      "loadError": "No se pudieron cargar los arqueos"
     },
     "report": {
       "x": "Informe parcial (X)",

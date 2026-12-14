@@ -240,7 +240,7 @@ every case you do not clock in and you can clock in at the counter.
 Involved: ATTENDANCE-F04, ATTENDANCE-F12, BASE-F62
 
 ### ATTENDANCE-F04 Set the workplace location and when a forgotten working day is reviewed
-<!-- from WORKBOOK.md sha256:0841df5921c7 -->
+<!-- from WORKBOOK.md sha256:198882b61810 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Settings
@@ -251,7 +251,8 @@ Steps:
    location; the counter POS never is. Each device is marked shared or personal on the device itself, in
    Settings › This device.".
 3. From the workplace itself, tap "Use my current location": the latitude and the longitude are filled
-   in and you see the accuracy read. You can also type them by hand.
+   in and you see the accuracy read. You can also type them by hand, with a comma or a point as the
+   decimal mark ("40,4168", "-3,7038"); they are shown with the one of the Hub's language.
 4. In "Flag for review after (hours)" put from 1 to 24 hours (12 if you leave it).
 5. Tap "Save" and you see "Settings saved.". Only what changed is sent.
    What is changed while it is saving is not lost: it stays on screen, still to save.
@@ -329,7 +330,7 @@ If it fails: "The working days could not be loaded." and "Retry".
 Involved: STAFF-F06, ATTENDANCE-F08, ATTENDANCE-F09, ATTENDANCE-F10, ATTENDANCE-F11
 
 ### ATTENDANCE-F08 Correct a wrongly clocked working day, with its reason
-<!-- from WORKBOOK.md sha256:b91f96ad89df -->
+<!-- from WORKBOOK.md sha256:cbee7c29d729 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager
 Screen: Records
@@ -351,7 +352,8 @@ previous one ended); "That person already has another open working day: this one
 a future time, "The time cannot be in the future."; without a reason, "Write a reason of at least 3
 characters.". If the business's time zone cannot be read, "The business's time zone could not be read, so this
 correction cannot be saved yet. Reload the page to try again.", with the button off. Each reason of a field
-shows under it and goes away as soon as that field is corrected, even if another one says the same.
+shows under it and goes away as soon as that field is corrected, even if another one says the same; if the field
+is wrong again, each "Save correction" says it under it again and sends nothing.
 A refused correction changes nothing and leaves no trace. "Correct" only shows to whoever can correct.
 Involved: ATTENDANCE-F05, ATTENDANCE-F09, ATTENDANCE-F11
 

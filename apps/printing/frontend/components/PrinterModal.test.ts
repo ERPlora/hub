@@ -200,6 +200,15 @@ describe('PrinterModal: the paper is cut at the end, and the print profile is fo
     expect(prop(s.field('code-table'), 'errorText')).toBe(message);
   });
 
+  it('a port or a code table typed with a comma («91,5», «1,5») is sent as typed, for the server to refuse at its field, never as 91 or 1', async () => {
+    const s = await setup(TILL);
+    await ionValue(s.field('port'), '91,5', 'ionInput');
+    await ionValue(s.field('code-table'), '1,5', 'ionInput');
+    s.answer(422, { error: { code: 'invalid_payload', message: 'Enter a whole number.', fields: { port: 'Enter a whole number.' } } });
+    await s.submit();
+    expect(s.sent()[0].body).toMatchObject({ port: '91,5', code_table: '1,5' });
+  });
+
   it('a line the lettered test chose is the window’s profile: Back does not ask for it, and «Save» keeps it', async () => {
     const s = await setup(TILL);
     const chosen = { ...TILL, print_mode: 'text', encoding: 'cp1252', code_table: 16 } as PrinterOut;

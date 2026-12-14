@@ -19,6 +19,10 @@ import { dropPlanFromPhoto, restorePhotoFrom } from './business';
 import { dialog } from './inventory-helpers';
 import { rowAction } from './service-helpers';
 
+/** What a screen says of a paper that waits in `printer`'s queue because no device prints that printer now. */
+export const waitsIn = (printer: string): string =>
+  `In ${printer}'s queue, but no device is printing now: it comes out once the one next to that printer is on and set up in Printing › Devices.`;
+
 /** Printing → Printers is painted: its printers, or its empty list. */
 export async function printersReady(page: Page): Promise<void> {
   await shown(page).locator('[data-testid=printing-printers-row], [data-testid=printing-printers-empty]').first().waitFor({ state: 'visible' });
@@ -31,6 +35,14 @@ export async function editPrinter(page: Page, id: string): Promise<Locator> {
   const modal = dialog(page, 'printing-printer');
   await expect(modal).toBeVisible();
   return modal;
+}
+
+/** «Add» on the first printer «Search printers» (`modal`) found: the «New printer» window it opens, filled in with it. */
+export async function addFirstFound(page: Page, modal: Locator): Promise<Locator> {
+  await modal.locator('[data-testid=printing-discover-row-0-add]').click();
+  const form = dialog(page, 'printing-printer');
+  await expect(form).toBeVisible();
+  return form;
 }
 
 /** Phone, tablet and desktop: 390×844, 834×1112 and 1440×900. */

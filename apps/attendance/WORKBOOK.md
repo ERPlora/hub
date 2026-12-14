@@ -241,7 +241,8 @@ Pasos:
    al TPV del mostrador, nunca. Cada dispositivo se marca como compartido o personal desde él mismo, en
    Ajustes › Este dispositivo.».
 3. Desde el propio local, pulsa «Usar mi ubicación actual»: se rellenan la latitud y la longitud y ve
-   la precisión leída. También puede escribirlas a mano.
+   la precisión leída. También puede escribirlas a mano, con la coma o el punto como marca decimal
+   («40,4168», «-3,7038»); se enseñan con la del idioma del Hub.
 4. En «Marcar a revisar tras (horas)» pone de 1 a 24 horas (12 si no lo toca).
 5. Pulsa «Guardar» y ve «Ajustes guardados.». Solo se envía lo que cambió.
    Lo que se cambia mientras se está guardando no se pierde: se queda en pantalla, por guardar.
@@ -338,7 +339,8 @@ que acabó la anterior); «Esa persona ya tiene otra jornada abierta: no se pued
 hora futura, «La hora no puede ser futura.»; sin motivo, «Escribe un motivo de al menos 3 caracteres.». Si no se
 puede leer la zona horaria del negocio, «No se ha podido leer la zona horaria del negocio y esta corrección aún no
 se puede guardar. Recarga la página para volver a intentarlo.», con el botón desactivado.
-Cada motivo de un campo sale bajo él y se quita en cuanto se corrige ese campo, aunque otro diga lo mismo.
+Cada motivo de un campo sale bajo él y se quita en cuanto se corrige ese campo, aunque otro diga lo mismo; si el
+campo vuelve a estar mal, cada «Guardar corrección» lo vuelve a decir bajo él y no manda nada.
 Una corrección rechazada no cambia nada ni deja rastro. «Corregir» solo aparece a quien puede
 corregir.
 Implicados: ATTENDANCE-F05, ATTENDANCE-F09, ATTENDANCE-F11

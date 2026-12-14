@@ -196,6 +196,11 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "its number ask before the assistant's card (emailing, marking paid, replacing, printing, rectifying); no route "
         "and no assistant tool.",
     ),
+    "online_booking.booking.find": (
+        CHECKED_INSIDE,
+        "online_booking.confirm_booking, change_booking or delete_booking, what the five writes of the inbox it checks "
+        "before the assistant's card ask for (ONLINE_BOOKING-F02 to F06); no route and no assistant tool.",
+    ),
     "payment.payment.find": (
         CHECKED_INSIDE,
         "payment.approve_payment or payment.add_payment, what approving and cancelling, and sending and completing, "
@@ -211,6 +216,16 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         CHECKED_INSIDE,
         "reservation.change_reservation or reservation.delete_reservation, what the writes it checks before the "
         "assistant's card ask for (RESERVATION-F07, F10 to F12, F20); no route and no assistant tool.",
+    ),
+    "schedule.override.find": (
+        CHECKED_INSIDE,
+        "schedule.change or schedule.delete, what the two writes it checks before the assistant's card ask for "
+        "(SCHEDULE-F06, SCHEDULE-F13); no route and no assistant tool.",
+    ),
+    "schedule.special_day.find": (
+        CHECKED_INSIDE,
+        "schedule.change or schedule.delete, what the two writes it checks before the assistant's card ask for "
+        "(SCHEDULE-F06, SCHEDULE-F13); no route and no assistant tool.",
     ),
     "staff.account.check": (
         CHECKED_INSIDE,

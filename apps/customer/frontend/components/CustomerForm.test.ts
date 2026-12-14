@@ -43,18 +43,10 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-/** What a browser does with «tres» in a number input: the page reads "" and the input says it could not read it
- *  (`validity.badInput`). Returns the input, to make it readable again. */
-function unreadable(id: string): HTMLInputElement {
-  const host = document.querySelector(`ion-input[data-testid="customer-form-${id}"]`)!;
-  const native = host.querySelector('input') ?? host.appendChild(document.createElement('input'));
-  Object.defineProperty(native, 'validity', { value: { badInput: true }, configurable: true });
-  return native;
-}
-
 /** The message painted under a field (none: `undefined`). */
+// Ionic's property holds '' once Vue clears it: no message either way.
 const errorText = (id: string): string | undefined =>
-  document.querySelector<HTMLElement & { errorText?: string }>(`ion-input[data-testid="customer-form-${id}"]`)!.errorText;
+  document.querySelector<HTMLElement & { errorText?: string }>(`ion-input[data-testid="customer-form-${id}"]`)!.errorText || undefined;
 
 interface Setup {
   mode?: 'create' | 'edit';
@@ -296,7 +288,8 @@ describe('CustomerForm: «Edit» (F04)', () => {
     expect(dye.findAll('ion-select-option').map((o) => o.text())).toEqual(['Blonde', 'Brown']);
     const newsletter = s.checkbox('field-f3')!;
     expect(newsletter.props('checked')).toBe(true);
-    expect(s.input('field-f4')!.props('type')).toBe('number');
+    // A number field is a text box with the decimal keyboard: a number box drops the comma a person types in Spanish.
+    expect([s.input('field-f4')!.props('type'), s.input('field-f4')!.props('inputmode')]).toEqual(['text', 'decimal']);
     expect([s.date('field-f5')!.props('label'), s.date('field-f5')!.props('required')]).toEqual(['First visit', false]);
     expect(s.input('field-f6')!.props('type')).toBe('text');
   });
@@ -323,10 +316,11 @@ describe('CustomerForm: «Edit» (F04)', () => {
     expect(s.input('field-f4')!.props('errorText')).toBe('Enter a number.');
   });
 
-  it('a number the browser cannot read is told under its field, as the server words it, and stops the save', async () => {
+  it('a number field holding no number («tres») is told under it, as the server words it, and stops the save', async () => {
     const s = await setup({ mode: 'edit', customFields: FIELDS, locale: 'es', errors: { phone: 'No es un teléfono válido.' } });
     // A date field is never asked: its calendar only gives real days.
-    for (const id of ['field-f4', 'field-f5']) unreadable(id);
+    s.values.value = { ...s.values.value, f4: 'tres', f5: 'tres' };
+    await flush();
     expect(s.wrapper.findComponent(CustomerForm).vm.readable()).toBe(false);
     await flush();
     expect(['field-f4', 'field-f5', 'phone'].map(errorText)).toEqual([
@@ -338,12 +332,16 @@ describe('CustomerForm: «Edit» (F04)', () => {
     expect(errorText('anniversary-day')).toBeUndefined();
   });
 
-  it('with every number readable it lets the save go, and a previous «cannot read» is gone', async () => {
+  it('a number with a comma or a point («1,5», «1.5») lets the save go, and a previous «cannot read» is gone', async () => {
     const s = await setup({ mode: 'edit', customFields: FIELDS });
-    const native = unreadable('field-f4');
+    s.values.value = { ...s.values.value, f4: 'tres' };
+    await flush();
     expect(s.wrapper.findComponent(CustomerForm).vm.readable()).toBe(false);
-    Object.defineProperty(native, 'validity', { value: { badInput: false } });
-    expect(s.wrapper.findComponent(CustomerForm).vm.readable()).toBe(true);
+    for (const typed of ['1,5', '1.5', '']) {
+      s.values.value = { ...s.values.value, f4: typed };
+      await flush();
+      expect(s.wrapper.findComponent(CustomerForm).vm.readable()).toBe(true);
+    }
     await flush();
     expect(errorText('field-f4')).toBeUndefined();
   });

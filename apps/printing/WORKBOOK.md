@@ -352,7 +352,8 @@ Pantalla: Impresoras
 Pasos:
 1. En **Impresión → Impresoras**, pulsa «Buscar impresoras».
 2. La app del dispositivo busca en la red (en el móvil, también las Bluetooth emparejadas; en el
-   ordenador, sus colas USB) y lista lo que encuentra: nombre, conexión y dirección. Las que el negocio
+   ordenador, sus colas USB) y lista lo que encuentra: nombre, conexión y dirección. La que no da un nombre
+   propio sale con uno en el idioma de quien mira, como «Impresora de red (192.168.1.50)». Las que el negocio
    ya tiene dicen «Ya añadida»; las impresoras de oficina (A4) no se ofrecen.
 3. Pulsa «Añadir» en la que quieras: se abre «Nueva impresora» con su nombre, conexión, dirección y
    papel ya puestos; elige su «Función» y pulsa «Guardar» (PRINTING-F03).
@@ -726,12 +727,12 @@ Pasos:
    Dispositivos**, pulsa «Imprimir desde este dispositivo», le pone nombre («Caja del mostrador») y marca las
    impresoras a las que llega. Desde ese momento ese dispositivo imprime con la sesión de cualquiera: la lista lo
    marca «Este dispositivo» y la nota dice «Este dispositivo imprime para: …». Si quien gestiona las impresoras
-   manda imprimir desde la app de ERPlora en un dispositivo nuevo (la cuenta o el tique en el TPV, una prueba de
-   impresión) en una impresora activa que ningún dispositivo dado de alta imprime, ese dispositivo también queda dado
-   de alta solo, como «Dispositivo 1» (o el número que le toque), con esa impresora, y saca el papel en el acto, sin
-   pasar por Dispositivos. Solo se da de alta dentro de la app de ERPlora: en un navegador no se ofrece
-   «Imprimir desde este dispositivo», porque desde él no se llega a ninguna impresora, y la nota dice qué hacer y
-   ofrece descargar la app.
+   manda imprimir desde la app de ERPlora en un dispositivo nuevo (la cuenta o el tique en el TPV, una factura en A4,
+   la etiqueta de un producto, el tique de un pago online, una prueba de impresión) en una impresora activa que
+   ningún dispositivo dado de alta imprime, ese dispositivo también queda dado de alta solo, como «Dispositivo 1» (o
+   el número que le toque), con esa impresora, y saca el papel en el acto, sin pasar por Dispositivos. Solo se da de
+   alta dentro de la app de ERPlora: en un navegador no se ofrece «Imprimir desde este dispositivo», porque desde él
+   no se llega a ninguna impresora, y la nota dice qué hacer y ofrece descargar la app.
 2. Con la app de ERPlora abierta en ese dispositivo —en cualquier pantalla y con la sesión de cualquiera—, la app
    se conecta a Impresión para imprimir: dice qué dispositivo es y cuáles son las impresoras de su alta, y desde ahí
    saca sola el papel de sus impresoras activas en cuanto llega a la cola, sin que nadie toque nada. En un navegador
@@ -1072,7 +1073,8 @@ Si falla:
 Si el negocio ya tenía una impresora en su dirección nueva: «La impresora está lista: el negocio ya la tenía en
 192.168.100.175.», sin abrir «Nueva impresora». En un navegador no sale «Configurar mi impresora de red»; con una app
 que no sabe configurar esta marca, o en un Android anterior al 10, «Iggual WiFi» no sale en «Marca».
-Implicados: PRINTING-F03, PRINTING-F25, EXPENSE-F02, EXPENSE-F03, COMBO-F20, BASE-F104, HUB_APP-F36 (ERPlora/app)
+Implicados: PRINTING-F03, PRINTING-F25, PRINTING-F28, EXPENSE-F02, EXPENSE-F03, COMBO-F20, BASE-F104,
+HUB_APP-F36 (ERPlora/app)
 
 ### PRINTING-F28 Poner en marcha una impresora Epson WiFi recién sacada de la caja
 Estado: no hecho — la app de ERPlora para Android y la ventana «Configurar mi impresora de red» la ponen en marcha
@@ -1117,7 +1119,7 @@ Si falla:
 Si el negocio ya tenía una impresora en su dirección nueva: «La impresora está lista: el negocio ya la tenía en
 192.168.100.176.», sin abrir «Nueva impresora». Con una app que no sabe configurar esta marca, o en un Android anterior
 al 10, «Epson WiFi» no sale en «Marca».
-Implicados: PRINTING-F03, PRINTING-F27, HUB_APP-F36 (ERPlora/app)
+Implicados: PRINTING-F03, PRINTING-F27, HUB_APP-F37 (ERPlora/app)
 
 ## Servicios: lo que entra y lo que sale
 

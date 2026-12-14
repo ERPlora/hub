@@ -11,7 +11,6 @@ type Control = HTMLElement & {
   label?: string;
   value?: unknown;
   type?: string;
-  min?: unknown;
   inputmode?: string;
   fill?: string;
   labelPlacement?: string;
@@ -27,7 +26,7 @@ async function setup(props: Record<string, unknown> = {}, locale: 'en' | 'es' = 
 }
 
 describe('PartyField', () => {
-  it('is an outlined md number box from 1 under «Party», with the hook and name its host gives', async () => {
+  it('is an outlined md text box with the number keyboard under «Party», never a number box, with the hook and name its host gives', async () => {
     const field = (await setup()).field();
     expect([
       field.tagName,
@@ -37,12 +36,11 @@ describe('PartyField', () => {
       field.labelPlacement,
       field.type,
       field.inputmode,
-      String(field.min),
       field.value,
       field.name,
       field.dataset.testid,
       field.disabled,
-    ]).toEqual(['ION-INPUT', 'Party', 'outline', 'md', 'floating', 'number', 'numeric', '1', '2', 'party_size', 'party', false]);
+    ]).toEqual(['ION-INPUT', 'Party', 'outline', 'md', 'floating', 'text', 'numeric', '2', 'party_size', 'party', false]);
   });
 
   it('hands what is typed back to its host as text', async () => {

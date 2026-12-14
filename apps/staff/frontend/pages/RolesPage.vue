@@ -15,6 +15,7 @@ import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
 import type { RoleListIn, RoleOut } from '../operations/roles';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
 
 const tabs = useAppTabs('staff');
 
@@ -25,16 +26,18 @@ const canManage = computed(() => session.can('staff.manage_settings'));
 const table = useServerTable({ sort: 'name' });
 /** The table's filters (its funnel): a filter not in use is absent. */
 const filters = ref<DataTableFilters>({});
+const filterErrors = computed(() => wholeFilterErrors(filters.value, ['member_count_min', 'member_count_max'], t));
 watch(filters, (now) => table.restart({ narrowed: Object.keys(now).length > 0 }));
 
-/** The filters as the query takes them: status is a yes/no, members are whole numbers. */
+/** The filters as the query takes them: status is a yes/no, members are whole numbers (one that is none is said under
+ *  its box and not asked for). */
 function filterParams(values: DataTableFilters): Partial<RoleListIn> {
   const { is_active: active, member_count_min: min, member_count_max: max, ...rest } = values;
   return {
     ...rest,
     ...(active ? { is_active: active === 'true' } : {}),
-    ...(min ? { member_count_min: Number(min) } : {}),
-    ...(max ? { member_count_max: Number(max) } : {}),
+    ...(wholeFilter(min) !== undefined ? { member_count_min: wholeFilter(min) } : {}),
+    ...(wholeFilter(max) !== undefined ? { member_count_max: wholeFilter(max) } : {}),
   };
 }
 
@@ -113,6 +116,7 @@ function openForm(role: RoleOut | null): void {
       v-if="!blocked"
       v-model:search="table.search.value"
       v-model:filters="filters"
+      :filter-errors="filterErrors"
       testid="staff-roles"
       fill
       server-side

@@ -180,8 +180,6 @@ async function toggleService(event: Event, id: string, online: boolean): Promise
           :field="field"
           :testid="`ob-settings-${field}`"
           :label="t(`online_booking.settings.fields.${field}`)"
-          min="1"
-          max="50"
         />
         <ion-toggle
           v-for="field in PAGE_SWITCHES.filter((name) => name !== 'is_enabled')"
@@ -206,7 +204,6 @@ async function toggleService(event: Event, id: string, online: boolean): Promise
           :testid="`ob-settings-${field}`"
           :label="t(`online_booking.settings.fields.${field}`)"
           :helper-text="field === 'max_advance_booking' ? t('online_booking.settings.fields.max_advance_booking_help') : undefined"
-          min="0"
         />
         <ion-toggle
           v-for="field in RULE_SWITCHES"
