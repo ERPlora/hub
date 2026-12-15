@@ -1,7 +1,8 @@
-"""Chat declares its module metadata, its menu entry, its public page, its permissions and what each role gets."""
+"""Chat declares its module metadata, its menu entries, its public page, its permissions and what each role gets."""
 
 from django.apps import apps
 from django.conf import settings
+from django.utils import translation
 from live.meta import Category, LiveAppConfig, module_configs, permissions_for_role
 from live.operations import registry
 
@@ -64,9 +65,13 @@ def test_the_system_s_own_permission_is_nobody_s():
     assert "chat.receive" not in chat().permissions
 
 
-def test_its_only_screen_is_the_settings():
-    [entry] = chat().navigation
-    assert (entry.path, entry.permission) == ("/chat/settings", "chat.manage")
+def test_its_screens_are_the_conversations_for_the_whole_team_and_the_settings_for_whoever_manages():
+    assert [(entry.path, entry.permission) for entry in chat().navigation] == [
+        ("/chat/conversations", "chat.reply"),
+        ("/chat/settings", "chat.manage"),
+    ]
+    with translation.override("es"):
+        assert [str(entry.label) for entry in chat().navigation] == ["Conversaciones", "Ajustes"]
 
 
 def test_my_apps_and_the_launcher_show_the_chat_by_its_own_icon():

@@ -1,0 +1,192 @@
+<script setup lang="ts">
+// A conversation as the team answers it, the piece any window of the team shows (the conversations' screen, keyed by
+// the conversation): above, the customer's email, their card for whoever opens the customers, whether they get the
+// answers by email and Open / Closed; below, the thread and the box from the team's side, and above the box how many
+// answers the team may still send until the customer writes again.
+import { InlineFeedback, SupportChat } from '@erplora/ui/components';
+import { useLiveClient } from '@erplora/ui/sdk';
+import { useSession } from '@erplora/ui/shell';
+import { IonLabel, IonNote, IonSegment, IonSegmentButton } from '@ionic/vue';
+import { computed, watch } from 'vue';
+import { RouterLink } from 'vue-router';
+
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useAttachments } from '../composables/useAttachments';
+import { useTeamConversation } from '../composables/useTeamConversation';
+import type { ConversationStatus } from '../operations';
+
+const props = defineProps<{ conversationId: string }>();
+/** Who the conversation is with, for the title of the window that shows it. */
+const emit = defineEmits<{ named: [name: string] }>();
+
+/** The answers the team may send in a row until the customer writes again (the server's limit). */
+const REPLIES_IN_A_ROW = 3;
+const STATUSES: readonly ConversationStatus[] = ['open', 'closed'];
+
+const base = useBaseI18n();
+const session = useSession();
+const { api } = useLiveClient();
+const team = useTeamConversation(props.conversationId);
+const { conversation, thread, loading, failed, gone, statusPending, statusError } = team;
+const { shown, attachmentUrl, open } = useAttachments(
+  {
+    fetch: (attachment) => api.call('chat.attachment.get', { conversation_id: props.conversationId, attachment_id: attachment.id }),
+    messages: () => thread.value.messages,
+  },
+  { t: base.t },
+);
+
+const name = computed(() => conversation.value?.display_name ?? '');
+watch(name, (said) => said && emit('named', said));
+/** The email, when the person sees it and it is not already the conversation's name. */
+const email = computed(() => {
+  const said = conversation.value?.email;
+  return said && said !== name.value ? said : '';
+});
+const card = computed(() =>
+  conversation.value?.customer_id && session.can('customer.view') ? `/customer/customers/${conversation.value.customer_id}` : '',
+);
+const repliesLeft = computed(() => conversation.value?.replies_left ?? REPLIES_IN_A_ROW);
+
+function onStatus(event: CustomEvent<{ value?: unknown }>): void {
+  const next = event.detail.value;
+  if (next !== conversation.value?.status && STATUSES.includes(next as ConversationStatus)) {
+    void team.setStatus(next as ConversationStatus);
+  }
+}
+</script>
+
+<template>
+  <section
+    class="team-conversation"
+    data-testid="chat-team-conversation"
+  >
+    <InlineFeedback
+      v-if="gone"
+      tone="warning"
+      data-testid="chat-team-gone"
+      :heading="gone"
+    />
+    <template v-else>
+      <header class="team-conversation__head">
+        <p class="team-conversation__who">
+          <span
+            v-if="email"
+            data-testid="chat-team-email"
+          >{{ email }}</span>
+          <RouterLink
+            v-if="card"
+            data-testid="chat-team-card"
+            :to="card"
+          >
+            {{ $t('chat.team.viewCard') }}
+          </RouterLink>
+          <ion-note
+            v-if="conversation && !conversation.emails"
+            data-testid="chat-team-no-emails"
+          >
+            {{ $t('chat.team.noEmails') }}
+          </ion-note>
+        </p>
+        <ion-segment
+          v-if="conversation"
+          mode="md"
+          class="team-conversation__status"
+          data-testid="chat-team-status"
+          :aria-label="$t('chat.team.status')"
+          :value="conversation.status"
+          :disabled="statusPending"
+          @ion-change="onStatus"
+        >
+          <ion-segment-button
+            v-for="status in STATUSES"
+            :key="status"
+            :value="status"
+            :data-testid="`chat-team-status-${status}`"
+          >
+            <ion-label>{{ $t(`chat.conversations.status.${status}`) }}</ion-label>
+          </ion-segment-button>
+        </ion-segment>
+      </header>
+      <InlineFeedback
+        v-if="statusError"
+        tone="danger"
+        role="alert"
+        data-testid="chat-team-status-error"
+      >
+        {{ statusError.message }}
+      </InlineFeedback>
+      <SupportChat
+        class="team-conversation__chat"
+        side="agent"
+        :messages="shown"
+        :loading="loading"
+        :failed="failed"
+        :has-more="thread.hasMore"
+        support-email=""
+        :label="$t('chat.team.conversation', { customer: name })"
+        :empty-heading="$t('chat.team.emptyHeading')"
+        empty-message=""
+        :agent-name="$t('chat.team.agentName')"
+        :customer-name="name"
+        :attachment-url="attachmentUrl"
+        :send="team.send"
+        @retry="team.retry"
+        @load-more="team.loadEarlier"
+        @open-attachment="open"
+      >
+        <template #fields>
+          <InlineFeedback
+            v-if="repliesLeft === 0"
+            tone="warning"
+            data-testid="chat-team-no-replies-left"
+          >
+            {{ $t('chat.team.noRepliesLeft', { count: REPLIES_IN_A_ROW }, REPLIES_IN_A_ROW) }}
+          </InlineFeedback>
+          <ion-note
+            v-else
+            role="status"
+            data-testid="chat-team-replies-left"
+          >
+            {{ $t('chat.team.repliesLeft', { count: repliesLeft }, repliesLeft) }}
+          </ion-note>
+        </template>
+      </SupportChat>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+/* The conversation takes the height of what holds it: the thread scrolls inside and the box stays at the bottom. */
+.team-conversation {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+.team-conversation__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.team-conversation__who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+/* As wide as its two words, beside the customer's line while they fit. */
+.team-conversation__status {
+  width: auto;
+}
+.team-conversation__chat {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+</style>

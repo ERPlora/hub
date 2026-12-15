@@ -2,6 +2,7 @@
 the device of each new message of a customer, with who wrote and what (CHAT-F14)."""
 
 import datetime as dt
+import uuid
 
 from django.apps import apps
 from django.utils import timezone, translation
@@ -9,12 +10,12 @@ from live.meta import BellCounter, DeviceNotice
 from live.operations import INTERNAL, get
 
 from apps.chat import events
-from apps.chat.models import Attachment, Message
+from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.schemas import NoIn
 from apps.chat.schemas.conversations import NoticesIn, NoticesOut, UnreadCountOut
 from apps.customer.models import Customer
 
-from .conftest import HUB_DB, conversation, run, team, written
+from .conftest import HUB_DB, Browser, conversation, run, team, written
 
 pytestmark = HUB_DB
 
@@ -51,6 +52,24 @@ def test_the_bell_counts_the_conversations_with_something_unread():
     conversation("ana@correo.example")
 
     assert run("chat.conversation.count_unread", {}, team()).count == 2
+
+
+def test_the_count_goes_up_with_a_customer_s_message_and_down_once_somebody_of_the_team_opens_it():
+    def counted() -> int:
+        return run("chat.conversation.count_unread", {}, team()).count
+
+    customer = Browser()
+    first = customer.send("¿Tenéis hueco el sábado?", email=CARMEN)
+    assert counted() == 1
+    opened = {"conversation_id": str(Conversation.objects.get().id)}
+
+    run("chat.conversation.read", opened, team())
+    assert counted() == 0
+
+    customer.send("¿Y el domingo?", key=first.key)
+    assert counted() == 1
+    run("chat.message.send", {**opened, "text": "Sí, a las 10", "client_key": str(uuid.uuid4())}, team())
+    assert counted() == 1
 
 
 def test_the_bell_leads_to_the_conversations_and_follows_what_changes_the_count():

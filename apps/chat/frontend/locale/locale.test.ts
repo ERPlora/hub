@@ -15,6 +15,7 @@ describe('chat catalogues (en source + es)', () => {
     sameInBoth: {
       'chat.settings.title': 'the app’s name, «Chat», in both languages',
       'chat.door.title': 'the app’s name, «Chat», in both languages',
+      'chat.conversations.title': 'the app’s name, «Chat», in both languages',
       'chat.website.visible': '«Visible» is spelt the same in both languages',
     },
   });
@@ -55,6 +56,21 @@ describe('chat catalogues (en source + es)', () => {
     expect(ES.get('chat.emails.ask')).toBe('¿Dejar de recibir correos de esta conversación?');
     expect(ES.get('chat.emails.stop')).toBe('Dejar de recibirlos');
     expect(ES.get('chat.emails.cancel')).toBe('Cancelar');
+  });
+
+  it('keep the WORKBOOK’s words for the team’s conversations', () => {
+    expect(ES.get('chat.conversations.title')).toBe('Chat');
+    expect(ES.get('chat.conversations.status.open')).toBe('Abierta');
+    expect(ES.get('chat.conversations.status.closed')).toBe('Cerrada');
+    expect(ES.get('chat.conversations.empty')).toBe('Todavía no hay ninguna conversación.');
+    expect(ES.get('chat.conversations.noResults')).toBe('Ninguna conversación coincide.');
+    expect(ES.get('chat.conversations.retry')).toBe('Reintentar');
+    expect(ES.get('chat.conversations.forbidden')).toBe('No tienes permiso');
+    expect(ES.get('chat.conversations.appInactive')).toBe('Esta app no está activa en este negocio');
+    expect(ES.get('chat.team.noEmails')).toBe('No recibe correos de esta conversación');
+    expect(ES.get('chat.team.noRepliesLeft')?.split(' | ')[1]).toBe(
+      'El equipo ha mandado {count} mensajes seguidos. Podrás escribir de nuevo cuando el cliente conteste.',
+    );
   });
 
   it('say what a field lacks in the server’s own words', () => {

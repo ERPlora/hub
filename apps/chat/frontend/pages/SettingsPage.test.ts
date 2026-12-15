@@ -1,9 +1,19 @@
 // Chat → Settings (CHAT-F01, F04, F05, F13): whether the chat page is open to customers, with its link and QR, and
-// whether the website shows the chat's button, live. «Save» sends only what was touched.
+// whether the website shows the chat's button, live. «Save» sends only what was touched. Its tab bar reaches the
+// conversations.
 import type { SessionMe } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import { business, click, errorFrame, flush, ionChecked, mountChat, OWNER } from '../__tests__/mount-chat';
+import {
+  business,
+  click,
+  errorFrame,
+  flush,
+  ionChecked,
+  itPaintsTheTabsItsSessionOpens,
+  mountChat,
+  OWNER,
+} from '../__tests__/mount-chat';
 import type { SettingsOut } from '../operations';
 import SettingsPage from './SettingsPage.vue';
 
@@ -127,4 +137,14 @@ describe('SettingsPage', () => {
     expect(s.field('website-toggle')?.textContent?.trim()).toBe('Botón del chat en la web');
     expect(s.field('settings-save')?.textContent?.trim()).toBe('Guardar');
   });
+});
+
+describe('SettingsPage: its tab bar', () => {
+  itPaintsTheTabsItsSessionOpens(
+    () => setup(),
+    [
+      ['conversations', 'Conversations'],
+      ['settings', 'Settings'],
+    ],
+  );
 });

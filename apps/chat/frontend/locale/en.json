@@ -51,6 +51,47 @@
       "ask": "Stop getting emails from this conversation?",
       "stop": "Stop getting them",
       "cancel": "Cancel"
+    },
+    "conversations": {
+      "title": "Chat",
+      "search": "Search email or name…",
+      "searchWithoutContact": "Search name…",
+      "entity": {
+        "one": "conversation",
+        "many": "conversations"
+      },
+      "columns": {
+        "customer": "Customer",
+        "lastMessage": "Last message",
+        "time": "Time",
+        "status": "Status",
+        "unread": "Unread"
+      },
+      "status": {
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "unread": "Unread",
+      "read": "Read",
+      "open": "Open",
+      "yesterday": "Yesterday",
+      "empty": "No conversations yet.",
+      "noResults": "No conversation matches.",
+      "loadError": "The conversations could not be loaded",
+      "retry": "Try again",
+      "reconnecting": "Reconnecting…",
+      "forbidden": "You do not have permission",
+      "appInactive": "This app is not active in this business"
+    },
+    "team": {
+      "noEmails": "Gets no emails from this conversation",
+      "viewCard": "View card",
+      "status": "Status",
+      "conversation": "Chat with {customer}",
+      "emptyHeading": "No messages yet",
+      "agentName": "The team",
+      "repliesLeft": "The team can send {count} more message until the customer answers. | The team can send {count} more messages until the customer answers.",
+      "noRepliesLeft": "The team has sent {count} message in a row. You can write again when the customer answers. | The team has sent {count} messages in a row. You can write again when the customer answers."
     }
   }
 }

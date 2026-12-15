@@ -29,6 +29,15 @@ export const OWNER: SessionMe = withMenu('chat', {
   language: 'en',
 });
 
+/** Somebody of the team who answers the chat (`hub_employee`): the conversations, not the settings. */
+export const TEAM: SessionMe = withMenu('chat', {
+  user: { id: '01a16000-0000-7000-8000-0000000000b7', label: 'Marta' },
+  permissions: ['chat.reply'],
+  menu: [],
+  apps: [{ label: 'chat', state: 'on' }],
+  language: 'en',
+});
+
 /** A visitor of the public page: nobody signed in. */
 export const VISITOR: SessionMe = { user: null, permissions: [], menu: [], apps: [], language: 'en' };
 
@@ -72,6 +81,16 @@ export async function mountChat(component: Component, options: BusinessMountOpti
   return mountInShell(component, options, {
     path: '/chat/settings',
     session: OWNER,
+    messages: CHAT_MESSAGES,
+    inDocFrom: 'component',
+  });
+}
+
+/** A piece of the team's side, on the conversations' screen, signed in as `TEAM`. */
+export async function mountTeam(component: Component, options: BusinessMountOptions = {}) {
+  return mountInShell(component, options, {
+    path: '/chat/conversations',
+    session: TEAM,
     messages: CHAT_MESSAGES,
     inDocFrom: 'component',
   });

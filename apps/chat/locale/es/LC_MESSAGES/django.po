@@ -74,6 +74,11 @@ msgstr "Escribir en la página del chat"
 
 #: apps.py:78
 msgctxt "chat menu"
+msgid "Conversations"
+msgstr "Conversaciones"
+
+#: apps.py:85
+msgctxt "chat menu"
 msgid "Settings"
 msgstr "Ajustes"
 

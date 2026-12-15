@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // Chat → Settings: whether the chat page is open to customers, with its link and QR, and whether the website shows the
-// chat's button, live. «Save» sends only what was touched.
+// chat's button, live. «Save» sends only what was touched. Its tab bar is the app's menu, with the conversations.
 import { InlineFeedback, SettingsFormFooter, useSettingsForm } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage } from '@erplora/ui/shell';
 import { IonButton, IonSpinner, IonToggle } from '@ionic/vue';
 import { computed } from 'vue';
 
+import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 import ChatPageCard from '../components/ChatPageCard.vue';
 import type { SettingsOut } from '../operations';
 import '../../../../base/frontend/settings.css';
@@ -19,6 +20,7 @@ interface Form {
 /** The failures that replace the page with a notice, by the hook they paint. */
 const BLOCKING: Record<string, 'inactive' | 'forbidden'> = { app_inactive: 'inactive', permission_denied: 'forbidden' };
 
+const tabs = useAppTabs('chat');
 const { data: saved, error: loadError, refresh: retry } = useLive('chat.settings.get', {});
 const { data: business } = useLive('base.business.get', {});
 const settingsForm = useSettingsForm(saved, useCommand('chat.settings.update'), { toForm });
@@ -35,6 +37,8 @@ function toForm(settings: SettingsOut): Form {
   <AppPage
     :title="$t('chat.settings.title')"
     content-layout="detail"
+    :tabs="tabs"
+    :tabs-label="$t('chat.settings.title')"
   >
     <InlineFeedback
       v-if="blocked"

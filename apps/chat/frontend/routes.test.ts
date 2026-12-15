@@ -1,5 +1,6 @@
-// The chat app's `routes.ts`: routes → pages and nothing else (main.ts reads the default export). Its settings, behind a
-// session, and the chat page base's public door serves without one (`/p/<slug>/chat`).
+// The chat app's `routes.ts`: routes → pages and nothing else (main.ts reads the default export). The team's conversations
+// and the settings, behind a session; the chat page base's public door serves without one (`/p/<slug>/chat`); and the
+// chat's piece that runs on every screen, which is no screen.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +10,9 @@ import { describe, expect, it, vi } from 'vitest';
 import routes from './routes';
 
 // Stubbed: this file checks which page each route loads and that it loads it on demand; each page has its own tests.
+vi.mock('./pages/ConversationsPage.vue', () => ({ default: { name: 'ConversationsPage' } }));
 vi.mock('./pages/SettingsPage.vue', () => ({ default: { name: 'SettingsPage' } }));
+vi.mock('./components/ChatEntry.vue', () => ({ default: { name: 'ChatEntry' } }));
 vi.mock('./pages/PublicChatPage.vue', () => ({ default: { name: 'PublicChatPage' } }));
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -28,11 +31,23 @@ async function load(r: RouteRecordRaw): Promise<RouteComponent> {
 }
 
 describe('chat routes.ts', () => {
-  it('maps the settings behind a session and the public page without one', () => {
+  it('maps the conversations and the settings behind a session and the public page without one', () => {
     expect(routes.map((r) => [r.path, r.meta?.auth])).toEqual([
+      ['/chat/conversations', true],
       ['/chat/settings', true],
       ['/p/:slug/chat', false],
+      ['/chat/entry', true],
     ]);
+  });
+
+  it('runs its entry on every screen of a signed-in person, as no screen of its own', () => {
+    expect(routes.filter((r) => r.meta?.background).map((r) => r.path)).toEqual(['/chat/entry']);
+  });
+
+  it('the bell and the device’s notices lead to the conversations (apps.py `bell` and `notices`)', () => {
+    const leads = [...APPS_PY.matchAll(/route="([^"?]+)[^"]*"/g)].map((m) => m[1]);
+    expect(leads).toEqual(['/chat/conversations', '/chat/conversations']);
+    expect(route('/chat/conversations').meta?.background).toBeUndefined();
   });
 
   it('paints the public page without the shell’s menus: a customer is no member of the team', () => {
@@ -47,14 +62,16 @@ describe('chat routes.ts', () => {
   it('every menu entry of apps.py has its page', () => {
     const [, entries] = /navigation = \[([\s\S]*?)\n {4}\]/.exec(APPS_PY) ?? [];
     const menu = [...(entries ?? '').matchAll(/"(\/chat\/[^"]+)"/g)].map((m) => m[1]);
-    expect([...new Set(menu)]).toEqual(['/chat/settings']);
+    expect([...new Set(menu)]).toEqual(['/chat/conversations', '/chat/settings']);
     for (const path of menu) expect(routes.some((r) => r.path === path), path).toBe(true);
   });
 
   it('loads each page on demand (one chunk per page), not at boot', async () => {
     for (const r of routes) expect(typeof r.component).toBe('function');
+    expect(await load(route('/chat/conversations'))).toEqual({ name: 'ConversationsPage' });
     expect(await load(route('/chat/settings'))).toEqual({ name: 'SettingsPage' });
     expect(await load(route('/p/:slug/chat'))).toEqual({ name: 'PublicChatPage' });
+    expect(await load(route('/chat/entry'))).toEqual({ name: 'ChatEntry' });
   });
 
   it('imports types only at the top, so main.ts can glob it before the shell boots', () => {

@@ -124,6 +124,10 @@ export interface ConversationOut {
   customer_name: string;
   status: ConversationStatus;
   unread: boolean;
+  /** How many answers the team may still send until the customer writes again. */
+  replies_left: number;
+  /** Whether the customer gets each answer by email. */
+  emails: boolean;
   started_at: string;
   last_message_at: string;
   last_message_preview: string;

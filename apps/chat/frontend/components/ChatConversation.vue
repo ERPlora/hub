@@ -40,8 +40,10 @@ const conversation = useConversation(props.api, keys, { contact: () => ({ email:
 const { thread, loading, failed, lost, emails, send, loadEarlier, retry } = conversation;
 const choice = useEmails(props.api, keys, conversation);
 const { shown, attachmentUrl, open } = useAttachments(
-  props.api,
-  { key: () => key.value, messages: () => thread.value.messages },
+  {
+    fetch: (attachment) => props.api.call('chat.public.attachment', { key: key.value, attachment_id: attachment.id }),
+    messages: () => thread.value.messages,
+  },
   { t },
 );
 useRecaptcha(() => props.recaptchaSiteKey);

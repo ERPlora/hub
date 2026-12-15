@@ -51,6 +51,47 @@
       "ask": "¿Dejar de recibir correos de esta conversación?",
       "stop": "Dejar de recibirlos",
       "cancel": "Cancelar"
+    },
+    "conversations": {
+      "title": "Chat",
+      "search": "Buscar correo o nombre…",
+      "searchWithoutContact": "Buscar nombre…",
+      "entity": {
+        "one": "conversación",
+        "many": "conversaciones"
+      },
+      "columns": {
+        "customer": "Cliente",
+        "lastMessage": "Último mensaje",
+        "time": "Hora",
+        "status": "Estado",
+        "unread": "Sin leer"
+      },
+      "status": {
+        "open": "Abierta",
+        "closed": "Cerrada"
+      },
+      "unread": "Sin leer",
+      "read": "Leída",
+      "open": "Abrir",
+      "yesterday": "Ayer",
+      "empty": "Todavía no hay ninguna conversación.",
+      "noResults": "Ninguna conversación coincide.",
+      "loadError": "No se pudieron cargar las conversaciones",
+      "retry": "Reintentar",
+      "reconnecting": "Reconectando…",
+      "forbidden": "No tienes permiso",
+      "appInactive": "Esta app no está activa en este negocio"
+    },
+    "team": {
+      "noEmails": "No recibe correos de esta conversación",
+      "viewCard": "Ver ficha",
+      "status": "Estado",
+      "conversation": "Chat con {customer}",
+      "emptyHeading": "Todavía no hay mensajes",
+      "agentName": "El equipo",
+      "repliesLeft": "El equipo puede mandar {count} mensaje más hasta que el cliente conteste. | El equipo puede mandar {count} mensajes más hasta que el cliente conteste.",
+      "noRepliesLeft": "El equipo ha mandado {count} mensaje seguido. Podrás escribir de nuevo cuando el cliente conteste. | El equipo ha mandado {count} mensajes seguidos. Podrás escribir de nuevo cuando el cliente conteste."
     }
   }
 }
