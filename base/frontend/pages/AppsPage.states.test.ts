@@ -1,5 +1,5 @@
 // What an app's switch says beforehand: refused, mandatory, being set up or failed (BASE-F14, F21, F22, F25).
-import { toastSuccess } from '@erplora/ui/shell';
+import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
 import { app } from '../__tests__/app-row';
@@ -162,13 +162,14 @@ describe('an app whose tables the business’s database is still getting', () =>
     expect(posted(m)).toEqual([['/api/apps/retry', { app: 'flow' }]]);
   });
 
-  it('a retry refused says why, on screen', async () => {
+  it('a retry refused says why in a toast', async () => {
     const m = await open('/apps', {
       onApi: () => Response.json({ error: { code: 'base.app_not_failed', message: 'This app is not waiting to be set up again.' } }, { status: 409 }),
     });
     await m.result(m.call, 'base.app.list', listOf(TASK, FLOW_FAILED));
     await pressAppAction(m, 'flow', 'retry');
-    expect(m.wrapper.find('[data-testid="apps-refused"]').text()).toContain('This app is not waiting to be set up again.');
+    expect(toastError).toHaveBeenCalledWith('Flows could not be changed: This app is not waiting to be set up again.', { id: 'apps-refused', duration: 0 });
+    expect(m.wrapper.find('[data-testid="apps-refused"]').exists()).toBe(false);
   });
 
   it('one that could not be turned on can be given up instead, from «⋮»', async () => {

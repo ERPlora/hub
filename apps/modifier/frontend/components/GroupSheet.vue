@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// The group's sheet (WORKBOOK «Hoja del grupo»; MODIFIER-F04, F05): «Group — {name}» with its rule, the group followed
-// live (`modifier.group.get`; gone, the sheet closes), and two server-side tables: «Options», each with its allergens
-// under its name (MODIFIER-F11), its supplement, «By default», its kitchen name and its own tax category; «Applies to»,
-// each product or category. Whoever may manage adds, edits and deletes options (the option form, a confirmation) and
-// applies or stops applying the group (the link form, a confirmation); an employee only reads. A group that asks for
-// more options than it has, and cannot repeat them, says the till could not complete it. It says `closed` once Ionic
-// dismissed it: unmounting a presented modal leaves its overlay on screen.
+// The group's sheet (WORKBOOK «Hoja del grupo»; MODIFIER-F04): «Group — {name}» with its rule, the group followed live
+// (`modifier.group.get`; gone, the sheet closes), and a single server-side table, «Options», each with its allergens
+// under its name (MODIFIER-F11), its supplement, «By default», its kitchen name and its own tax category. What the group
+// applies to is chosen in its form. Whoever may manage adds, edits and deletes options (the option form, a
+// confirmation); an employee only reads. A group that asks for more options than it has, and cannot repeat them, says
+// the till could not complete it. It says `closed` once Ionic dismissed it: unmounting a presented modal leaves its
+// overlay on screen.
 import {
   AllergenRow,
   ConfirmDialog,
@@ -25,8 +25,7 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { choiceRule, formatDelta, useBusinessMoney } from '../lib/format';
-import type { GroupOut, LinkOut, OptionOut, OptionSort } from '../operations';
-import LinkFormModal from './LinkFormModal.vue';
+import type { GroupOut, OptionOut, OptionSort } from '../operations';
 import OptionFormModal from './OptionFormModal.vue';
 
 const props = defineProps<{
@@ -58,9 +57,6 @@ const options = useLiveList(
   () => optionTable.windows.value,
 );
 optionTable.followResult(options.data);
-const linkTable = useServerTable({ sort: 'target_name' });
-const links = useLiveList('modifier.link.list', () => ({ group_id: props.group.id }), () => linkTable.windows.value);
-linkTable.followResult(links.data);
 const optionTotal = computed(() => options.data.value?.total ?? 0);
 
 const rule = computed(() => choiceRule(group.value, t));
@@ -68,8 +64,6 @@ const short = computed(() => !group.value.allow_repeat && optionTotal.value > 0 
 /** The business's currency (its country's), a dash until it answers: never a euro by default. */
 const money = useBusinessMoney();
 const delta = (cents: number) => formatDelta(cents, locale.value, t('modifier.free'), money.value);
-const target = (link: LinkOut) =>
-  link.target_kind === 'product' ? `${link.product_name ?? ''} (${link.product_sku ?? ''})` : (link.category_name ?? '');
 
 const optionColumns = computed<DataTableColumn<OptionOut>[]>(() => [
   { key: 'name', label: t('modifier.sheet.columns.option'), sortable: true, cell: 'option' },
@@ -78,10 +72,6 @@ const optionColumns = computed<DataTableColumn<OptionOut>[]>(() => [
   { key: 'kitchen_name', label: t('modifier.sheet.columns.kitchen'), priority: 3 },
   { key: 'tax_category_name', label: t('modifier.sheet.columns.tax'), priority: 4, cell: 'tax' },
 ]);
-const linkColumns = computed<DataTableColumn<LinkOut>[]>(() => [
-  { key: 'target', label: t('modifier.sheet.columns.target'), format: (_, row) => target(row) },
-  { key: 'target_kind', label: t('modifier.sheet.columns.kind'), priority: 1, format: (_, row) => t(`modifier.sheet.kind.${row.target_kind}`) },
-]);
 const optionActions = computed<DataTableAction<OptionOut>[]>(() =>
   canManage.value
     ? [
@@ -89,9 +79,6 @@ const optionActions = computed<DataTableAction<OptionOut>[]>(() =>
         { id: 'delete', label: t('modifier.sheet.delete'), icon: 'trash-outline', color: 'danger' },
       ]
     : [],
-);
-const linkActions = computed<DataTableAction<LinkOut>[]>(() =>
-  canManage.value ? [{ id: 'detach', label: t('modifier.sheet.detach'), icon: 'close-circle-outline', color: 'danger' }] : [],
 );
 
 // Options: the form and the deletion.
@@ -123,40 +110,15 @@ async function confirmDelete(): Promise<void> {
   deleteOpen.value = false;
 }
 
-// Links: the form and the detachment.
-const linkFormOpen = ref(false);
-const detach = useCommand('modifier.link.detach');
-const detaching = ref<LinkOut | null>(null);
-const detachOpen = ref(false);
-function askDetach(link: LinkOut): void {
-  detach.error.value = null;
-  detaching.value = link;
-  detachOpen.value = true;
-}
-function onLinkAction({ row }: { actionId: string; row: LinkOut }): void {
-  askDetach(row);
-}
-async function confirmDetach(): Promise<void> {
-  if (!detaching.value) return;
-  try {
-    await detach.run({ id: detaching.value.id });
-  } catch {
-    return; // The dialog says why.
-  }
-  detachOpen.value = false;
-}
-
 // The group was deleted elsewhere: its open dialog closes first, then the sheet. A dialog still presented
 // when the page unmounts the sheet would stay on screen over it.
 watch(
   () => detail.error.value?.code,
   async (code) => {
     if (code !== 'not_found') return;
-    const dialogOpen = optionFormOpen.value || linkFormOpen.value || deleteOpen.value || detachOpen.value;
+    const dialogOpen = optionFormOpen.value || deleteOpen.value;
     optionFormOpen.value = false;
-    linkFormOpen.value = false;
     deleteOpen.value = false;
-    detachOpen.value = false;
     if (dialogOpen) await nextTick();
     open.value = false;
   },
@@ -253,48 +215,12 @@ watch(
           />
         </template>
       </DataTable>
-
-      <DataTable
-        testid="modifier-sheet-links"
-        class="modifier-sheet__table"
-        server-side
-        :title="t('modifier.sheet.appliesTo')"
-        :rows="links.data.value?.rows ?? []"
-        :total="links.data.value?.total ?? 0"
-        :page="linkTable.page.value"
-        :page-size="linkTable.pageSize.value"
-        :entity-label="{ one: t('modifier.sheet.entity.link.one'), many: t('modifier.sheet.entity.link.many') }"
-        :loading="links.status.value === 'loading'"
-        :error="links.status.value === 'error' ? links.error.value?.message || t('modifier.sheet.linksError') : undefined"
-        :addable="canManage"
-        :actions="linkActions"
-        :labels="{ add: t('modifier.sheet.addLink'), loadError: t('modifier.sheet.linksError'), retry: t('modifier.live.retry') }"
-        :columns="linkColumns"
-        @page-change="linkTable.goToPage"
-        @load-more="linkTable.loadMore"
-        @page-size-change="linkTable.setPageSize"
-        @add="linkFormOpen = true"
-        @action="onLinkAction"
-        @retry="links.refresh()"
-      >
-        <template #empty>
-          <EmptyState
-            data-testid="modifier-sheet-links-empty"
-            icon="pricetags-outline"
-            :heading="t('modifier.sheet.noLinks')"
-          />
-        </template>
-      </DataTable>
     </ion-content>
   </ion-modal>
   <OptionFormModal
     v-model:open="optionFormOpen"
     :group="group"
     :option="editing"
-  />
-  <LinkFormModal
-    v-model:open="linkFormOpen"
-    :group="group"
   />
   <ConfirmDialog
     v-model:open="deleteOpen"
@@ -308,19 +234,6 @@ watch(
     :error="removeOption.error.value"
     @confirm="confirmDelete"
     @cancel="deleteOpen = false"
-  />
-  <ConfirmDialog
-    v-model:open="detachOpen"
-    testid="modifier-sheet-link-detach"
-    tone="danger"
-    :title="t('modifier.links.detach.title')"
-    :message="detaching ? t('modifier.links.detach.message', { group: group.name, target: target(detaching) }) : ''"
-    :confirm-label="t('modifier.links.detach.confirm')"
-    :cancel-label="t('modifier.cancel')"
-    :pending="detach.pending.value"
-    :error="detach.error.value"
-    @confirm="confirmDetach"
-    @cancel="detachOpen = false"
   />
 </template>
 

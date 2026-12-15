@@ -42,6 +42,7 @@ from apps.online_order.schemas import (
     TableCodeOut,
 )
 from apps.online_order.schemas.said import QrTableRefIn
+from apps.sale.queries.order_lines import menu_with_dish_options
 from base.apps_on import active_apps
 from base.catalog_groups import every_row
 from base.operations import call
@@ -161,23 +162,31 @@ def _dish(
 def _set_menu(
     caller: OperationContext, index: int, line: SendLineIn, set_menus: dict, channel: str
 ) -> tuple[OrderLine, Measure]:
-    """A set menu on sale, priced by Menus and combos with its supplements (which checks each course's rules)."""
+    """A set menu on sale, priced by Menus and combos with its supplements (which checks each course's rules) and its
+    dishes' options valued by Modifiers (which checks each group's rules), as Sales prices it when it is accepted."""
     combo = set_menus.get(line.combo_id)
     if combo is None:
         raise _not_on_menu(index)
     choices = [{"option_id": str(choice.option_id), "quantity": choice.quantity} for choice in line.choices]
     resolved = call(caller, "combo.combo.resolve", {"id": str(combo.id), "choices": choices, "channel": channel})
-    picks = [
-        {
-            "option_id": str(dish.option_id),
-            "name": dish.product_name,
-            "course": dish.group_name,
-            "quantity": dish.quantity,
-            "price_delta": dish.price_delta,
-        }
-        for dish in resolved.components
-    ]
-    return OrderLine(combo_id=combo.id, name=combo.name, unit_price=resolved.amount, picks=picks), PORTION
+    chosen = {str(choice.option_id): [str(option) for option in choice.option_ids] for choice in line.choices}
+    priced = menu_with_dish_options(caller, resolved.model_dump(mode="json"), chosen, channel=channel)
+    picks = [_menu_dish(dish) for dish in priced["components"]]
+    return OrderLine(combo_id=combo.id, name=combo.name, unit_price=priced["amount"], picks=picks), PORTION
+
+
+def _menu_dish(dish: dict) -> dict:
+    """A dish of a set menu as the order keeps it: its course, how many and its supplement, and its options if any."""
+    pick = {
+        "option_id": dish["option_id"],
+        "name": dish["product_name"],
+        "course": dish["group_name"],
+        "quantity": dish["quantity"],
+        "price_delta": dish["price_delta"],
+    }
+    if dish["options"]:
+        pick["options"] = [{key: option[key] for key in ("option_id", "name", "price_delta")} for option in dish["options"]]
+    return pick
 
 
 def _priced(caller: OperationContext, lines: list[SendLineIn], channel: str) -> tuple[list[OrderLine], int]:

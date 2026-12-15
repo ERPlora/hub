@@ -31,5 +31,13 @@ def _sale_line(check_id, line: OrderLine) -> tuple[str, dict]:
     if line.product_id:
         options = [pick["option_id"] for pick in line.picks]
         return "sale.order.add_line", {**common, "product_id": str(line.product_id), "option_ids": options}
-    choices = [{"option_id": pick["option_id"], "quantity": pick["quantity"]} for pick in line.picks]
+    choices = [
+        {"option_id": pick["option_id"], "quantity": pick["quantity"], "option_ids": _option_ids(pick)}
+        for pick in line.picks
+    ]
     return "sale.order.add_combo_line", {**common, "combo_id": str(line.combo_id), "choices": choices}
+
+
+def _option_ids(dish: dict) -> list[str]:
+    """The options chosen for a dish of a set menu; none on an order sent before a dish could have them."""
+    return [option["option_id"] for option in dish.get("options", [])]

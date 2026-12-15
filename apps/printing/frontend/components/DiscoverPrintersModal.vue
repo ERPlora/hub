@@ -13,7 +13,7 @@ import { IonButton, IonItem, IonLabel, IonList, IonNote, IonSpinner } from '@ion
 import { shallowRef, watch } from 'vue';
 
 import { useT } from '../composables/useT';
-import { type DiscoveryResult, discoverPrinters, nativeInvoke, type PrinterDraft } from '../lib/discovery';
+import { type DiscoveryResult, discoverPrinters, nativeInvoke, type PrinterDraft, type Unnamed } from '../lib/discovery';
 import { printerAddress } from '../lib/format';
 import { type SetupBrand, setupBrands } from '../lib/setup';
 
@@ -25,11 +25,12 @@ const t = useT();
 const searching = shallowRef(false);
 const result = shallowRef<DiscoveryResult | null>(null);
 const brands = shallowRef<SetupBrand[]>([]);
+const unnamed: Unnamed = ({ kind, address }) => t(`printing.discover.unnamed.${kind}`, { address });
 
 async function search(): Promise<void> {
   searching.value = true;
   try {
-    result.value = await discoverPrinters(nativeInvoke(), props.known);
+    result.value = await discoverPrinters(nativeInvoke(), props.known, unnamed);
   } finally {
     searching.value = false;
   }

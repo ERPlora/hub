@@ -136,7 +136,7 @@ nombre. Nadie ordena la tabla por el teléfono: el orden diría el número a qui
 
 Vacía: «No hay reservas este día», con explicación y «Nueva reserva». Buscando sin resultados:
 «Ninguna reserva coincide con la búsqueda» y «Limpiar filtros». Cargando: «Cargando…» y las cifras en
-gris. Error: el mensaje y «Reintentar»; un fallo de una acción de fila sale encima de la tabla y uno
+gris. Error: el mensaje y «Reintentar»; un fallo de una acción de fila sale en un aviso que flota y se va solo, sin mover la tabla, y uno
 del formulario, dentro del formulario.
 
 **Formulario de reserva** («Nueva reserva» / «Editar reserva»): Cliente (el buscador de Clientes, por

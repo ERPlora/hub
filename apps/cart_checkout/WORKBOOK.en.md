@@ -121,13 +121,13 @@ working, its button spins and a second tap does nothing. There is no button to c
 born from the flow CART_CHECKOUT-F08, from a cart, with the assistant or the API.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:bc25e49c6202 -->
+<!-- from WORKBOOK.md sha256:8a616c174b42 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives. |
 | Empty | "No carts." or "No orders."; with a search or a filter, "No results". |
-| Error | The table's notice with "Retry". A refusal of a form shows inside the form, each reason under its field, without losing what was typed, and each refused field loses its reason as soon as that field is corrected, even if another one says the same (hub#888); that of a row action, above the table. |
+| Error | The table's notice with "Retry". A refusal of a form shows inside the form, each reason under its field, without losing what was typed, and each refused field loses its reason as soon as that field is corrected, even if another one says the same (hub#888); that of a row action, in a notice that floats and leaves on its own, without moving the table. |
 | Reconnecting | What is drawn stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not show; if they get there another way, "You do not have permission". |

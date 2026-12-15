@@ -15,10 +15,9 @@ import {
   type DataTableFilters,
   DataTable,
   EmptyState,
-  InlineFeedback,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -149,7 +148,6 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
 
 // ── Row actions ────────────────────────────────────────────────────────────────────────────────
 /** A row action that has no dialog to show its refusal (Restore) says it on the page. */
-const pageError = ref('');
 const restoring = ref<string | null>(null);
 
 const actions = computed<DataTableAction<RuleOut>[]>(() =>
@@ -183,7 +181,7 @@ async function restore(row: RuleOut): Promise<void> {
   try {
     await activation.run({ id: row.id });
   } catch (err) {
-    pageError.value = err instanceof Error ? err.message : String(err);
+    toastError(err instanceof Error ? err.message : String(err));
   } finally {
     restoring.value = null;
   }
@@ -192,7 +190,6 @@ async function restore(row: RuleOut): Promise<void> {
 function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
   // The server checks the permission on every command; the page does not offer what it would refuse.
   if (!canManage.value) return;
-  pageError.value = '';
   if (actionId === 'end' && row.is_active) {
     ending.value = row;
     endOpen.value = true;
@@ -218,7 +215,6 @@ async function deactivate(): Promise<void> {
 
 const creating = ref(false);
 function create(): void {
-  pageError.value = '';
   creating.value = true;
 }
 </script>
@@ -237,13 +233,6 @@ function create(): void {
       :read-only="!canManage"
     />
     <SetupNotice v-if="canManage" />
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      data-testid="tax-rules-error"
-    >
-      {{ pageError }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

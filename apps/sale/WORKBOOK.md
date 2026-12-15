@@ -137,9 +137,11 @@ cierra tocando fuera, con Esc o con el botón atrás del móvil. Dos zonas:
   («Todos» primero y, con Servicios, «Servicios» detrás; las demás, en la posición que les dio el negocio
   y, a igual posición, por nombre: INVENTORY-F08; cada una con su nombre entero, en dos líneas si es muy
   largo; si no caben todas, la tira se desliza y, desde que se abre, difumina el borde que esconde más),
-  la lupa que abre el buscador («Buscar producto…», por nombre o SKU; con Servicios busca también sus
-  servicios), la tecla del micrófono («Hablar») y la rejilla: artículos con sus iniciales, su unidad y su
-  precio (lo agotado, en gris con «Agotado»), y al final la baldosa «Precio libre». En «Servicios», cada
+  la lupa que abre el buscador («Buscar producto…», por nombre o SKU, cada artículo con su precio y, si no es
+  por una unidad, la cantidad a la que se refiere, «32,00 € / kg»; con Servicios busca también sus
+  servicios), la tecla del micrófono («Hablar») y la rejilla: artículos con sus iniciales, su precio y, si no
+  es por una unidad, la cantidad a la que se refiere («kg», «100 g») (lo agotado, en gris con «Agotado»), y al
+  final la baldosa «Precio libre». En «Servicios», cada
   servicio con sus iniciales, su duración y su precio («Desde», «Por hora», «Variable» o «Gratis» si no es
   de precio fijo). Con muchos artículos, «Cargar más», al final de la rejilla, trae los siguientes.
 - **Cuenta** (en el móvil, un cajón que abre el botón flotante con el total): arriba, el botón de
@@ -736,8 +738,9 @@ Pantalla: Vender
 Pasos:
 1. En la línea, toca el regalo («Invitar / quitar invitación»). También en una línea ya enviada a cocina,
    porque lo que se invita suele ser lo ya servido: el postre de la casa o el plato que salió mal.
-2. La línea queda a 0 con la marca «Invitación»; tocarlo otra vez la vuelve a cobrar. Una línea enviada
-   sigue en la cuenta con su comanda, y a cocina no le llega nada nuevo.
+2. La línea queda a 0 con la marca «Invitación», y su importe sale tachado: lo que costaría sin invitar, con
+   su descuento de línea y sus opciones. Tocarlo otra vez la vuelve a cobrar. Una línea enviada sigue en la
+   cuenta con su comanda, y a cocina no le llega nada nuevo.
 Entra: nada de otras apps.
 Sale: la línea invitada: no suma dinero ni IVA, pero el aviso de venta la lleva para que Inventario
 baje el stock; la venta guarda el coste de lo invitado, que solo ve quien ve los costes: a los demás la
@@ -1014,7 +1017,10 @@ Pasos:
 2. Las líneas pasan enteras a la cuenta nueva con su importe, su IVA y su ronda de cocina. Sin líneas,
    la cuenta nueva nace vacía.
 Entra: la cuenta y las líneas que se mueven.
-Sale: dos cuentas abiertas que suman lo mismo que la original al céntimo (avisa: cuenta abierta).
+Sale: dos cuentas abiertas que suman lo mismo que la original al céntimo (avisa: cuenta abierta). La
+nueva nace con el mismo porcentaje de «Descuento del tique» que la original, también si nace vacía, y
+las líneas pasan con el descuento que ya tenían; un importe fijo se reparte entre las dos en proporción
+a lo que lleva cada una. Lo que autorizó un responsable no se vuelve a pedir al cobrar.
 Si falla: si otro dispositivo está cobrando esa cuenta, la división espera y, si la cobró, se rechaza
 («La cuenta ha cambiado…») sin mover nada.
 Implicados: TABLE-F17
@@ -1029,7 +1035,12 @@ Pasos:
 2. Las líneas sin cobrar de una pasan a la otra y la vacía queda anulada.
 Entra: las dos cuentas.
 Sale: una sola cuenta; las líneas se mueven sin volver a crearlas, así que lo ya enviado a cocina no
-se envía otra vez. La absorbida queda anulada y dice con cuál se juntó: el TPV que la tenía en
+se envía otra vez. Juntar no cambia lo que se debe: la que queda suma lo que debían las dos. Si las dos
+tenían el mismo «Descuento del tique», sigue en el pie de la que queda; si no, el porcentaje de cada una
+pasa a sus propias líneas, sumado al que ya tuviera la línea (un 10 % sobre una línea con −10 % la deja
+en −19 %), y el de una nunca rebaja las líneas de la otra. Los importes fijos se suman, y lo que
+autorizó un responsable no se vuelve a pedir al cobrar. Una línea que así queda con más descuento que el
+máximo del negocio sin que nadie lo autorizara pide la aprobación de un responsable al cobrar. La absorbida queda anulada y dice con cuál se juntó: el TPV que la tenía en
 pantalla, en este dispositivo o en otro, pasa a la que queda con el aviso «Esa cuenta se ha juntado
 con otra: la pantalla muestra la cuenta juntada.», nunca «se ha cerrado en otro dispositivo»; si en
 ese momento guardaba un cambio en ella, primero termina ese cambio. Repetirlo no cambia nada (avisa:
@@ -1637,11 +1648,11 @@ catálogo y sale en línea propia con su tipo bajo su plato, como en un plato su
 opciones todo va a la misma categoría, el menú sigue en una línea. Las opciones no mueven stock (COMBO-F10).
 Si falla: los motivos de Suplementos salen dentro de la hoja, bajo el plato al que se refieren («Elige al menos 1 en
 «Punto de la carne».»…), y un menú con un grupo obligatorio sin elegir no entra en la cuenta, tampoco pedido por el
-asistente o la API, así que nunca llega a cocina sin el punto de la carne. Si no se pueden leer los grupos de un
+asistente, la API o el QR de la mesa (que lo rechaza al enviarlo), así que nunca llega a cocina sin el punto de la carne. Si no se pueden leer los grupos de un
 plato, la hoja lo dice bajo ese plato con «Reintentar» y el menú no se puede añadir. Sin Suplementos activa, los
 platos se eligen sin opciones, como hoy.
 Implicados: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F10, COMBO-F11, MODIFIER-F06,
-MODIFIER-F07, MODIFIER-F08
+MODIFIER-F07, MODIFIER-F08, ONLINE_ORDER-F04
 
 ### SALE-F43 Leer lo vendido línea a línea
 Estado: hecho

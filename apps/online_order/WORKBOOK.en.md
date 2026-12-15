@@ -106,7 +106,7 @@ table that has none yet. If some tables have no QR, a notice says how many are n
 missing QR codes**. The QR is drawn on the device itself: the sheet asks nothing of the internet.
 
 #### Table page (the customer, with no session)
-<!-- from WORKBOOK.md sha256:8a96418c33d2 -->
+<!-- from WORKBOOK.md sha256:cdafcf1edbc3 -->
 The one the customer sees on their phone when they scan their table's QR: the business's menu, with the table they are
 at above it. From here they build their order and send it to the restaurant.
 
@@ -117,7 +117,8 @@ dishes sorted by name: the photo (if it has one), the name, the description, "Al
 that of a product sold by weight or by measure says what it is for ("€32.00 / kg", as the till's line says it).
 Dishes without a category go last, under "More dishes". Tapping a dish opens its card with the photo in large, the same
 as its row, and each modifier group with how many are chosen ("Optional · up to 2", "Choose 1") and each option with
-its allergens and what it adds ("+€0.50"); tapping a set menu opens its dishes, course by course, in the same way. On
+its allergens and what it adds ("+€0.50"); tapping a set menu opens its dishes, course by course, in the same way, and
+a dish picked that has modifiers asks them right under its course, as the set menu's card at the till does. On
 the card one ticks what they want from each group (in a group of one, ticking another swaps the one chosen; a full
 group leaves the rest waiting; what may be repeated has one less and one more with its count), how many (of a product
 sold by weight, the quantity in its unit, typed as at the till: "0.5" kg) and a note for the kitchen; **Add · €8.00**
@@ -303,7 +304,7 @@ API).
 Involved: ONLINE_ORDER-F01, TABLE-F02, WEBSITE-F09
 
 ### ONLINE_ORDER-F03 The customer opens the menu from their table's QR
-<!-- from WORKBOOK.md sha256:95c70c0062fb -->
+<!-- from WORKBOOK.md sha256:ecb79fda1e74 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
@@ -314,7 +315,8 @@ Steps:
    photo, description, allergens and price. That of a product sold by weight or by measure says what it is for
    ("€32.00 / kg"). What is sold out does not show, nor what the business does not show on its menu.
 3. Taps a dish and sees its modifiers, how many are chosen from each group and what each one adds; taps a set menu and
-   sees its dishes, course by course, with their allergens.
+   sees its dishes, course by course, with their allergens, and on picking a dish that has modifiers sees them under
+   its course.
 4. If the table has its check open with something to charge, they see **See the check** at the top with its total
    and, with **Redsys** on and its payment from the table, can pay it by card.
 In: the menu (Inventory and, if they are on, Modifiers and Menus), the table (Tables) and the table's open check
@@ -326,31 +328,33 @@ menu does not load, "The menu could not be loaded." with "Retry".
 Involved: ONLINE_ORDER-F01, INVENTORY-F26, INVENTORY-F36, COMBO-F14, REDSYS-F03, REDSYS-F04, ONLINE_ORDER-F18
 
 ### ONLINE_ORDER-F04 The customer orders from their table
-<!-- from WORKBOOK.md sha256:466d0ab4c795 -->
+<!-- from WORKBOOK.md sha256:19f339db8d74 -->
 Status: done
 Actor: customer (no session)
 Screen: Table page
 Steps:
-1. On their table's menu, taps a dish or a set menu, ticks its modifiers or the dishes of each course, chooses how
-   many, writes a note for the kitchen if they want and taps **Add**. Of a product sold by weight or by measure they type
+1. On their table's menu, taps a dish or a set menu, ticks its modifiers or the dishes of each course and the modifiers
+   of each dish picked, chooses how many, writes a note for the kitchen if they want and taps **Add**, which waits until
+   each group has what it asks. Of a product sold by weight or by measure they type
    the quantity in its unit, as at the till (0.5 kg), and **Add** says what that quantity costs.
 2. Taps **View order**: checks each line and the total, changes how many or takes one out.
 3. Taps **Send order**: the order is saved at the restaurant and shows under **Your orders**. If the table has an open
    check, or the business accepts orders automatically, it goes into it; if not, it waits to be accepted, with the
    table «Occupied» meanwhile.
 In: the menu (Inventory and, when they are on, Modifiers and Menus) and the table (Tables).
-Out: the table's order, each dish with its modifiers and each set menu with its dishes at the menu's price, and its
-notice. A product by weight goes with its quantity in its unit and costs what its line would charge at the till (the
+Out: the table's order, each dish with its modifiers and each set menu with its dishes and the modifiers of each one at
+the menu's price, and its notice. A set menu is priced with the same rule the till uses when adding it, so what is sent
+can be accepted. A product by weight goes with its quantity in its unit and costs what its line would charge at the till (the
 price for that quantity, rounded once to the cent); once accepted, it goes into the check and the kitchen ticket so.
 If it fails: nothing is saved and the order stays on the phone to be sent again. A dish or a set menu no longer on the
 menu (sold out, hidden or removed while ordering: "This is no longer on the menu: take it out of your order and send it
-again."); a modifier group or a course of the set menu without what it asks, or a dish of the set menu sold out
-(Modifiers' or Menus' reason); too many orders in a row from the same table or in the business ("Too many orders in a
+again."); a modifier group (also that of a dish of the set menu) or a course of the set menu without what it asks, or
+a dish of the set menu sold out (Modifiers' or Menus' reason); too many orders in a row from the same table or in the business ("Too many orders in a
 row. Try again in a few minutes or ask the staff for help."); a QR that no longer works ("This QR is no longer
 active"); outside the opening hours, if the business only lets orders in within them ("Orders are not being taken
 right now. Ask the staff."); without a connection ("No connection. Check it and send the order again."). A quantity
 that does not fit the step of its unit is not saved ("The quantity does not fit the step of the product (1 g).").
-Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10
+Involved: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10, SALE-F42
 
 ### ONLINE_ORDER-F05 Accept or reject a table's first order
 <!-- from WORKBOOK.md sha256:5f96df035ca7 -->
@@ -711,7 +715,7 @@ whoever speaks), with the same rules and permissions. A table is named by its id
 and, if it repeats, its zone.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:f2c781f28c36 -->
+<!-- from WORKBOOK.md sha256:be9b00de4bf2 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -719,7 +723,7 @@ and, if it repeats, its zone.
 | What is left to pay of the open check of a code's table, line by line and whoever rang it up, with its discount and its total (both of a split check, together), and whether it can be paid by card now or why not: Redsys off or without paying from the table, the table without an open check or with its check split, the business requiring a customer on every sale, or nothing left to charge; nothing of other tables, nor taxes or costs | anyone with the table's QR, without a session | F06, REDSYS-F02, REDSYS-F03 | `online_order.public.check` |
 | How a card payment a phone started from a code's table is going, by its id: its status, its amount and when it was started; another table's, another business's or one that does not exist is left out, alike in all three cases | anyone with the table's QR, without a session, with Redsys on | REDSYS-F04 | `online_order.public.payment` |
 | The menu of a code's table, or without a code the order-ahead one: the business's name, the table's number and zone, whether ordering is possible now, the dishes on sale shown on the menu by category and the set menus with their dishes; without a code, also whether orders ahead for pickup and delivery orders are off (off, or without delivery zones) and, with delivery orders on, the postal codes, the minimum order and the delivery charge of each zone, without its name; with both off, only the business's name and that they are off | anyone with the table's QR or the order-ahead address, without a session | F03, F07, F09, F12, F13, F14 | `online_order.public.menu` |
-| The modifier groups of a dish of that menu, with their options; without a code and with orders ahead for pickup and delivery orders off, nothing (409 `online_order.pickup_off`) | anyone with the table's QR or the order-ahead address, without a session | F03, F09, F12, F14 | `online_order.public.options` |
+| The modifier groups of a dish of that menu or of a dish of a set menu on sale, with their options; without a code and with orders ahead for pickup and delivery orders off, nothing (409 `online_order.pickup_off`) | anyone with the table's QR or the order-ahead address, without a session | F03, F09, F12, F14 | `online_order.public.options` |
 | The orders a phone sent from a code's table, or without a code its pickup and delivery orders, by their ids and from the newest to the oldest, each with what it asks for, its total (with the delivery charge), when it arrived, its pickup or delivery time and its status (pending, accepted or rejected), without anyone's name, phone or address; those of another table are left out | anyone with the table's QR or the order-ahead address, without a session | F06, F11, F16 | `online_order.public.orders` |
 | The orders waiting, from the oldest to the newest, each with its table (or, if ordered ahead, the customer's name and phone and the pickup or delivery time; for delivery, also the address, the postal code and the delivery charge), its lines, its total (with the delivery charge) and when it arrived, in pages (up to 100) | see the tables' orders | F05, F10, F14, F15, SALE-F19 | `online_order.order.list` |
 | How many pickup and delivery orders are waiting, without the tables' orders (the notice of the notification centre) | see the tables' orders | F10, F15 | `online_order.order.count_pending` |
@@ -738,12 +742,12 @@ which only names it on that card. The same with the delivery zones: the read of 
 only names it on the card of what changes or deletes it, and the zones are given by the list.
 
 ### What it offers: actions
-<!-- from WORKBOOK.md sha256:d0757fdfbabc -->
+<!-- from WORKBOOK.md sha256:243709a9b5aa -->
 
 | What it does | Who can | Flows | Service |
 |---|---|---|---|
 | Gives a table a new code; the previous one stops working at once | regenerate the tables' QR codes (+ see tables) | F01 | `online_order.qr_code.regenerate` |
-| Saves the order of the table of a code: each dish with its modifiers and each set menu with its dishes, at the menu's price; if the table has an open check it goes into it and on to the kitchen, if the business accepts orders automatically it also opens the check, and if not, it waits; outside the opening hours, if the business only lets orders in within them, it saves nothing. Without a code, it saves a pickup order with the name, the phone and the pickup time, or a delivery order with the name, the phone, the address, the postal code and the delivery time, which always waits; the delivery one adds to its total the delivery charge of its postal code's zone (without a zone, 409 `online_order.no_delivery_zone`) and its dishes must reach the zone's minimum order (409 `online_order.below_minimum`); with orders ahead for pickup, or delivery orders, off, it saves nothing (409 `online_order.pickup_off` or `online_order.delivery_off`) | anyone with the table's QR or the order-ahead address, without a session | F04, F05, F07, F09, F12, F14 | `online_order.public.send` |
+| Saves the order of the table of a code: each dish with its modifiers and each set menu with its dishes and the modifiers of each one, at the menu's price; if the table has an open check it goes into it and on to the kitchen, if the business accepts orders automatically it also opens the check, and if not, it waits; outside the opening hours, if the business only lets orders in within them, it saves nothing. Without a code, it saves a pickup order with the name, the phone and the pickup time, or a delivery order with the name, the phone, the address, the postal code and the delivery time, which always waits; the delivery one adds to its total the delivery charge of its postal code's zone (without a zone, 409 `online_order.no_delivery_zone`) and its dishes must reach the zone's minimum order (409 `online_order.below_minimum`); with orders ahead for pickup, or delivery orders, off, it saves nothing (409 `online_order.pickup_off` or `online_order.delivery_off`) | anyone with the table's QR or the order-ahead address, without a session | F04, F05, F07, F09, F12, F14 | `online_order.public.send` |
 | Starts the card payment of the check the customer had before them, if it is still the only open check of a code's table: Redsys records the payment and gives its page and the signed form, which comes back to that table's page; with the check split (409 `online_order.check_split`), if it is no longer the table's open check (409 `online_order.check_changed`), with Redsys off (409 `online_order.pay_with_staff`) or after too many attempts in a row from the table or in the business (429), it starts nothing | anyone with the table's QR, without a session, with Redsys on | REDSYS-F03 | `online_order.public.pay` |
 | Accepts an order that waits: opens its table's check if it has none, puts its lines in it and sends them to the kitchen; a pickup order, into a new takeaway check with its customer and its pickup time; a delivery order, into a new check with its customer and its delivery time, with its zone's "Delivery" line at the delivery tax and the address, the postal code and the phone in its note, and to the kitchen as delivery (without an address, because the customer's data was erased, 409 `online_order.no_delivery_address`) | accept or reject the tables' orders (+ open a table's check and write in it; for a pickup order, write in a check and put the customer on it) | F05, F10, F15, SALE-F19 | `online_order.order.accept` |
 | Rejects an order or an order ahead that waits, without touching any table's check | accept or reject the tables' orders | F05, F10, F15, SALE-F19 | `online_order.order.reject` |

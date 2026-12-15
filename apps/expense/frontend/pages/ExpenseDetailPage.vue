@@ -385,11 +385,14 @@ function onEnter(event: KeyboardEvent): void {
 </template>
 
 <style scoped>
+/* The document and the form side by side only when the screen's box has room: beside the assistant, a tablet's leaves
+   it about 460 px. */
 .expense-review {
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
+  container-type: inline-size;
 }
 .expense-review__nav {
   display: flex;
@@ -437,7 +440,7 @@ function onEnter(event: KeyboardEvent): void {
 .expense-review__actions ion-button:first-child {
   margin-inline-end: auto;
 }
-@media (max-width: 700px) {
+@container (max-width: 700px) {
   .expense-review__layout {
     display: flex;
     flex-direction: column;

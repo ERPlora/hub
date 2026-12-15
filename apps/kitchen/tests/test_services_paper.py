@@ -7,11 +7,12 @@ device's printer writes its own words («KITCHEN», «Waiter») in the sheet's `
 import pytest
 from django.utils import translation
 
-from apps.printing.models import PrintJob
+from apps.printing.models import Printer, PrintJob
+from apps.printing.tests.conftest import reaches
 from apps.table.tests.conftest import make_table, make_zone
 from base.models import Hub
 
-from .conftest import HUB_DB, HUB_DB_COMMITTED, A, add_line, ctx_for, open_check, run
+from .conftest import HUB_DB, HUB_DB_COMMITTED, A, add_line, ctx_for, make_station, open_check, route_product, run, sent_round
 
 pytestmark = HUB_DB
 
@@ -117,3 +118,35 @@ def test_a_tables_round_says_the_table_in_the_businesss_language_whoever_seated_
 
     (sheet,) = sheets()
     assert (sheet["locale"], sheet["table"]) == ("es", "Mesa 5")
+
+
+
+def kitchen_and_bar():
+    return Printer.objects.get(usage="kitchen"), Printer.objects.get(usage="bar")
+
+
+def test_a_reprint_says_the_printer_and_whether_its_sheet_waits_for_a_device(product, printers):
+    """KITCHEN-F09: «Sent to Kitchen.» only while a device prints the kitchen's printer; before, that the copy waits."""
+    _, ticket = sent_round(product, "Burger")
+    waiting = run("kitchen.ticket.reprint", {"ticket_id": str(ticket.id)})
+    assert (waiting.printer, waiting.waits_for_device) == ("Kitchen", True)
+    reaches(kitchen_and_bar()[0])
+    printed = run("kitchen.ticket.reprint", {"ticket_id": str(ticket.id)})
+    assert (printed.printer, printed.waits_for_device, printed.number) == ("Kitchen", False, ticket.number)
+
+
+def test_a_reprint_to_two_printers_names_the_one_that_waits(product, printers):
+    """A copy for the kitchen's printer and the bar's says which one waits, so the screen speaks of that one."""
+    beer = product("Beer")
+    route_product(beer.id, make_station("Bar", printer_usage="bar"))
+    order = open_check("Table 4")
+    add_line(order.id, product("Burger"))
+    add_line(order.id, beer)
+    ticket = run("kitchen.ticket.send", {"order_id": str(order.id)})
+    kitchen, bar = kitchen_and_bar()
+    reaches(kitchen)
+    out = run("kitchen.ticket.reprint", {"ticket_id": str(ticket.id)})
+    assert (out.printer, out.waits_for_device) == ("Bar", True)
+    reaches(bar, name="Bar device")
+    out = run("kitchen.ticket.reprint", {"ticket_id": str(ticket.id)})
+    assert (out.printer, out.waits_for_device) == ("Kitchen, Bar", False)

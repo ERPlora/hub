@@ -221,7 +221,12 @@
       "added": "Already added",
       "again": "Search again",
       "manual": "Add by its address",
-      "close": "Close"
+      "close": "Close",
+      "unnamed": {
+        "network": "Network printer ({address})",
+        "bluetooth": "Bluetooth printer ({address})",
+        "usb": "USB printer ({address})"
+      }
     },
     "setUp": {
       "action": "Set up my network printer",

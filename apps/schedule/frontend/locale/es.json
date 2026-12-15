@@ -64,6 +64,7 @@
     },
     "specialDays": {
       "heading": "Días especiales",
+      "views": "Listas de días especiales",
       "columns": {
         "date": "Fecha",
         "name": "Nombre",

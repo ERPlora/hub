@@ -13,11 +13,10 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { useCommand } from '@erplora/ui/sdk';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import FailOrderModal from '../components/FailOrderModal.vue';
@@ -135,7 +134,6 @@ const steps = {
   pay: useCommand('cart_checkout.order.mark_paid'),
   complete: useCommand('cart_checkout.order.complete'),
 };
-const rowError = ref<ApiError | null>(null);
 /** The row whose step is running: a second tap meanwhile does nothing (one command per tap). */
 const busy = ref<string | null>(null);
 const failing = ref<OrderOut | null>(null);
@@ -168,7 +166,6 @@ const actions = computed<DataTableAction<OrderOut>[]>(() => [
 ]);
 
 async function onAction({ actionId, row }: { actionId: string; row: OrderOut }): Promise<void> {
-  rowError.value = null;
   if (actionId === 'fail') {
     failing.value = row;
     failOpen.value = true;
@@ -180,7 +177,7 @@ async function onAction({ actionId, row }: { actionId: string; row: OrderOut }):
   try {
     await command.run({ order_id: row.id });
   } catch {
-    rowError.value = command.error.value;
+    toastError(command.error.value?.message || t('cart_checkout.orders.actionError'));
   } finally {
     busy.value = null;
   }
@@ -199,16 +196,6 @@ async function onAction({ actionId, row }: { actionId: string; row: OrderOut }):
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="rowError"
-      tone="danger"
-      dismissible
-      data-testid="cart-checkout-orders-row-error"
-      :heading="t('cart_checkout.orders.actionError')"
-      @dismiss="rowError = null"
-    >
-      {{ rowError.message }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

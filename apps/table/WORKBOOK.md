@@ -648,7 +648,8 @@ Pasos:
 3. Toca la mesa que se queda.
 4. La mesa de origen queda libre si no le queda otra cuenta y su cuenta de mesa, «Fusionada». En
    Ventas, las líneas sin cobrar de la cuenta de origen pasan a la de la mesa que se queda y la vacía
-   queda anulada, **en la misma operación**: o se junta todo, o no se junta nada. Lo que la cuenta de
+   queda anulada, **en la misma operación**: o se junta todo, o no se junta nada. La cuenta que se queda
+   suma lo que debían las dos, con el descuento de cada una. Lo que la cuenta de
    origen ya había cobrado sigue en su «Cobrado». El TPV que tenía la cuenta de origen en pantalla (en
    este dispositivo o en otro) pasa a la de la mesa que se queda y avisa «Esa cuenta se ha juntado con
    otra: la pantalla muestra la cuenta juntada.».
@@ -670,8 +671,8 @@ Pasos:
 1. En el plano, mantén pulsada la mesa ocupada y, en su ventana, pulsa «Dividir cuenta».
 2. Marca las líneas que se van a la cuenta nueva (las de su cuenta en Ventas, cada una con su importe
    en la moneda del negocio) y pulsa «Dividir». Sin nada marcado, la nueva nace vacía.
-3. Mesas abre una segunda cuenta en la misma mesa (1 comensal) y Ventas le pasa las líneas marcadas,
-   en la misma operación. Cobrar una cierra solo esa: la mesa sigue Ocupada con la otra. Se puede
+3. Mesas abre una segunda cuenta en la misma mesa (1 comensal), con el mismo descuento del tique, y
+   Ventas le pasa las líneas marcadas, en la misma operación. Cobrar una cierra solo esa: la mesa sigue Ocupada con la otra. Se puede
    dividir aunque la mesa esté bloqueada o desactivada: no se sienta a nadie nuevo.
 4. Con el asistente: «divide la cuenta de la mesa 4, pagan por separado» (sin decir líneas, la nueva
    nace vacía).

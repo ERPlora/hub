@@ -549,7 +549,8 @@ const saving = computed(() => create.pending.value || update.pending.value || sw
   border-bottom: 1px solid var(--ep-border);
 }
 .flow-editor__name {
-  flex: 1 1 12rem;
+  /* Room on its line for the empty name, «Automatización sin nombre», before the pill shares it. */
+  flex: 1 1 14em;
   min-width: 8rem;
   font-size: 1.05rem;
   font-weight: 600;

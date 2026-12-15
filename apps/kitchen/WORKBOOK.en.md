@@ -156,7 +156,7 @@ recall it, serve it, reprint it or cancel it; tapping it shows its detail. "New 
 does not go through the till.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1f731a1b9aa5 -->
+<!-- from WORKBOOK.md sha256:396ac1e0ef56 -->
 Menu **Kitchen → Tickets**. Table of all the tickets, newest first, 50 per page (another size is chosen
 at the bottom):
 Ticket (the short number and the destination: "#0013 Table 9"), Type, Priority, Status, Dishes (in words:
@@ -170,7 +170,7 @@ hidden. Tapping a row opens its detail: the dishes with the customer's allergy, 
 station and their state. "New ticket" opens the panel (full screen on the phone) with Type, Destination, Notes and
 its dishes (product of the catalogue, quantity and note; "Add dish", its +), and "Create ticket". Empty: "No
 tickets.". Loading: the table skeleton. Load error: the table's, with retry; a rejection of an action
-shows in its dialog or above the table, and one of the creation, inside the panel.
+shows in its dialog or in a notice that floats, without moving the table, and one of the creation, inside the panel.
 
 ### Stations
 <!-- from WORKBOOK.md sha256:0921b3af7074 -->
@@ -488,7 +488,7 @@ Check the kitchen printer in Printing." (KITCHEN-F18).
 Involved: KITCHEN-F05, KITCHEN-F06, KITCHEN-F07, KITCHEN-F09, KITCHEN-F18, SALE-F20, PRINTING-F04, PRINTING-F10, PRINTING-F18
 
 ### KITCHEN-F09 Reprint a ticket
-<!-- from WORKBOOK.md sha256:5892d22b223d -->
+<!-- from WORKBOOK.md sha256:57dae3402616 -->
 Status: done
 Actor: employee, manager
 Screen: Tickets
@@ -496,8 +496,11 @@ Steps:
 1. In the row, "⋮ → Reprint".
 2. Another sheet comes out for each printer of its dishes, marked as a copy. A ticket that never came out
    on paper comes out as its first sheet, without "copy".
-3. A notice that floats and leaves on its own says so, without moving the table: "Ticket 20261014-0012 sent
-   to the printer again.".
+3. A notice that floats and leaves on its own says so, without moving the table: "Sent to Kitchen." (with several
+   printers, their names). If no device prints one of them now, the notice says the copy waits in that printer's
+   queue until the one next to it is on and set up in Printing → Devices ("In Kitchen's queue, but no device is
+   printing now: …"), never "Sent to …". Asked of the assistant, it says the same: never that a copy that waits was
+   printed.
 In: the ticket.
 Out: new jobs in Printing's queue (each reprint is a different job).
 If it fails: "The ticket could not be printed:", followed by the reason Printing gives; without Printing, or

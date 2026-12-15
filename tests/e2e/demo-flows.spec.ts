@@ -21,6 +21,7 @@ import { createItem, listReady, row, rowNames, rowOf } from './demo-items';
 import { loadsMore, scrollToEnd } from './infinite-scroll-helpers';
 import { dismissToasts, toastSaying } from './toast-helpers';
 import { pressBarAction } from './topbar';
+import { discardChanges } from './unsaved-back-helpers';
 
 const FLOW_VIEWPORTS = {
   390: { width: 390, height: 844 },
@@ -103,8 +104,8 @@ for (const [width, viewport] of Object.entries(FLOW_VIEWPORTS)) {
         await field(form, 'demo-form-save').click();
         await expect(errorUnder(form, 'demo-form-name')).toBeVisible();
         await expect(page).toHaveURL(/\/demo\/items\/new$/);
-        // Back to the list and «New item» again: a clean form.
-        await shown(page).locator('[data-testid=topbar-back]').click();
+        // Back to the list, discarding what was typed, and «New item» again: a clean form.
+        await discardChanges(page, () => shown(page).locator('[data-testid=topbar-back]').click());
         await page.waitForURL(/\/demo\/items$/);
         await shown(page).locator('[data-testid=demo-items-add]').click();
         await page.waitForURL(/\/demo\/items\/new$/);

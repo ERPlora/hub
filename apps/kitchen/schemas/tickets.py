@@ -130,6 +130,18 @@ class TicketOut(Schema):
     )
 
 
+class TicketReprintOut(TicketOut):
+    printer: str = Field(
+        description="The printer whose copy waits for a device, when one waits; else the printers it went to, comma "
+        "separated."
+    )
+    waits_for_device: bool = Field(
+        description="True: a copy is queued but nothing has come out yet, as no device that prints its printer is on "
+        "now (none is set up in Printing › Devices, or the ones there gave no news in the last 90 s): it waits in the "
+        "queue and prints once one is."
+    )
+
+
 class TicketListIn(PageIn):
     search: str | None = Field(
         None, max_length=120, description="Part of the number or of the label."

@@ -109,17 +109,30 @@ def _options_by_dish(ctx: OperationContext, data: ComboLineFields, combo_id) -> 
     return chosen
 
 
-def _dish_options(ctx: OperationContext, data: ComboLineFields, menu: dict) -> dict[str, list]:
+def _dish_options(ctx: OperationContext, chosen: dict[str, list], menu: dict) -> dict[str, list]:
     """The options of each dish of ``menu`` as Modifiers checks and values them for the dish's product (MODIFIER-F07),
     asked for every dish while Modifiers is on, so a required group left empty refuses the menu also through the API
     and the assistant (SALE-F42); none without Modifiers."""
-    chosen = _options_by_dish(ctx, data, menu["combo_id"])
     valued = {}
     for dish in menu["components"]:
         picked = _options(ctx, dish["product_id"], chosen.get(str(dish["option_id"]), []))
         options = [pick.model_dump(mode="json") for pick in picked.picks] if picked else []
         valued[str(dish["option_id"])] = [{key: option[key] for key in DISH_OPTION_FIELDS} for option in options]
     return valued
+
+
+def menu_with_dish_options(ctx: OperationContext, menu: dict, chosen: dict[str, list], **resolve) -> dict:
+    """Menus' answer for a menu line, ``menu``, priced again with the options of Modifiers ``chosen`` for each of its
+    dishes, by the dish's choice of Menus (SALE-F42): the same rule for the till, the API, the assistant and a table's
+    page. ``resolve`` goes with the second asking (how the line is sold); ``menu`` as it is when no dish has options."""
+    options = _dish_options(ctx, chosen, menu)
+    if not any(options.values()):
+        return menu
+    dishes = [
+        {"option_id": dish["option_id"], "quantity": dish["quantity"], "options": options[str(dish["option_id"])]}
+        for dish in menu["components"]
+    ]
+    return _resolved_menu(ctx, {"id": menu["combo_id"], "choices": dishes, **resolve})
 
 
 def freeze_combo_line(ctx: OperationContext, data: ComboLineFields) -> OrderLine:
@@ -134,14 +147,7 @@ def freeze_combo_line(ctx: OperationContext, data: ComboLineFields) -> OrderLine
             "choices": [choice.model_dump(exclude_none=True, exclude={"option_ids"}) for choice in data.choices],
         },
     )
-    options = _dish_options(ctx, data, answer)
-    if any(options.values()):
-        # Menus prices the menu again, now with each dish's options.
-        dishes = [
-            {"option_id": dish["option_id"], "quantity": dish["quantity"], "options": options[str(dish["option_id"])]}
-            for dish in answer["components"]
-        ]
-        answer = _resolved_menu(ctx, {"id": answer["combo_id"], "choices": dishes})
+    answer = menu_with_dish_options(ctx, answer, _options_by_dish(ctx, data, answer["combo_id"]))
     return new_line(
         ctx,
         data,

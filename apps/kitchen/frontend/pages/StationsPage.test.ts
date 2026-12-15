@@ -3,6 +3,7 @@
 // a tap on the row) and Delete (asks first; a refusal shows in the dialog). Under it, the routing: what goes
 // to each station, «Route» and «Remove». The actions only for whoever runs the stations.
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
+import { toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -149,6 +150,15 @@ describe('StationsPage', () => {
     s.answer(200, BURGER);
     await s.act(s.routing(), 'remove', BURGER);
     expect(s.sent().map((call) => [call.path, call.body])).toEqual([['/api/kitchen/routing/clear', { product_id: 'p1' }]]);
+  });
+
+  it('a route the server does not let go says why in a toast, which leaves the routing where it is', async () => {
+    const s = await setup();
+    await s.show([GRILL], [BURGER]);
+    s.answer(409, { error: { code: 'kitchen.route_gone', message: 'That routing no longer exists.' } });
+    await s.act(s.routing(), 'remove', BURGER);
+    expect(toastError).toHaveBeenCalledWith('That routing no longer exists.');
+    expect(s.find('kitchen-routing-error').exists()).toBe(false);
   });
 
   it('a cook sees the stations but runs none of them', async () => {

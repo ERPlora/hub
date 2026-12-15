@@ -1,5 +1,7 @@
-// How a DataTable list shares its width: what it paints column by column, read from the page.
+// How a DataTable list shares its width: what it paints column by column, read from the page as a tablet paints it.
 import { expect, type Locator } from '@playwright/test';
+
+import { inRoboto } from './text-cut';
 
 /** What the list paints, column by column: its width, how far its cells drift from its header (px), the texts
  *  it cuts (header label included) and the room its cells leave beside their text (px; negative = cut). */
@@ -71,8 +73,10 @@ async function painted(table: Locator): Promise<Painted> {
   });
 }
 
-/** `painted` once two readings in a row agree: the list settles on its own resize in a few frames. */
+/** `painted` in Roboto, the tablets' font, once two readings in a row agree: the list settles on its own resize, and on
+ *  its font, in a few frames. */
 export async function steady(table: Locator): Promise<Painted> {
+  expect(await inRoboto(table.page()), 'the list drawn in Roboto').toBe(true);
   let seen: Painted | undefined;
   let last = '';
   await expect

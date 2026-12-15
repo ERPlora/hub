@@ -1,11 +1,15 @@
 /// <reference types="vite/client" />
-// The screens screens-text-fits.spec.ts walks: those of every app the salon's and the restaurant's QA journeys
-// (qa/journeys/) cite, among the routes the Hub registers, so a new screen or a new app in a journey is walked with
-// no list to keep by hand. Here the routes are the ones base and the apps declare in their routes.ts.
+// The screens screens-text-fits.spec.ts walks: those of every app of the Hub, among the routes the Hub registers, so a
+// new screen or a new app is walked with no list to keep by hand; toast-clear-of-controls.spec.ts walks those of the
+// apps the salon's and the restaurant's QA journeys (qa/journeys/) cite. Here the routes are the ones base and the
+// apps declare in their routes.ts.
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
 import type { RouteRecordRaw } from 'vue-router';
 import { describe, expect, it } from 'vitest';
 
-import { journeyApps, type RouteInfo, screensAmong } from './journey-screens';
+import { hubApps, journeyApps, recordScreensAmong, type RouteInfo, screensAmong, withoutSample } from './journey-screens';
 
 const declared = import.meta.glob<{ default: RouteRecordRaw[] }>(['../../base/frontend/routes.ts', '../../apps/*/frontend/routes.ts'], {
   eager: true,
@@ -32,5 +36,38 @@ describe('journeyScreens: the screens of the salon and restaurant journeys', () 
     expect(screens, 'an address that only redirects is not a screen').not.toEqual(expect.arrayContaining(['/import']));
     expect(screens, 'an app of no journey').not.toEqual(expect.arrayContaining(['/task/tasks']));
     expect(new Set(screens).size, 'each screen once').toBe(screens.length);
+  });
+});
+
+describe('hubApps: every app of the Hub', () => {
+  it('takes each app of apps/, those no journey cites too, and base', () => {
+    const apps = readdirSync(join(process.cwd(), 'apps')).filter((name) => existsSync(join(process.cwd(), 'apps', name, 'apps.py')));
+    expect(hubApps(), 'a folder of apps/ with no app in it, such as Python’s __pycache__, is none').toEqual(['base', ...apps].sort());
+    expect(hubApps()).toEqual(expect.arrayContaining(['expense', 'sales_order', 'chat', 'whatsapp_inbox', 'cart_checkout', 'payment', 'reports']));
+  });
+
+  it('keeps the pages of the apps no journey cites as screens to walk', () => {
+    const screens = screensAmong(ROUTES, hubApps());
+    expect(screens).toEqual(expect.arrayContaining(['/task/tasks', '/', '/settings', '/sale/pos']));
+    expect(screens.some((screen) => screen.startsWith('/expense/')), 'a page of Expenses').toBe(true);
+    expect(screens.some((screen) => screen.startsWith('/sales_order/')), 'a page of Sales orders').toBe(true);
+  });
+});
+
+describe('recordScreensAmong: the pages of one record, their id in the address', () => {
+  it('keeps each page of an app behind a session that takes a parameter, and no public page', () => {
+    const records = recordScreensAmong(ROUTES, hubApps());
+    expect(records).toEqual(expect.arrayContaining(['/customer/customers/:id', '/expense/expenses/:id', '/employees/:person', '/invoice/quotes/:id/invoice']));
+    expect(records.every((route) => route.includes(':')), 'only pages of one record').toBe(true);
+    expect(records, 'a public page is the customer’s, not a screen of the business').not.toEqual(expect.arrayContaining(['/p/:slug/book/:token']));
+    expect(new Set(records).size, 'each page once').toBe(records.length);
+    const catchAll = { path: '/:pathMatch(.*)*', redirect: false, meta: { auth: true } };
+    expect(recordScreensAmong([...ROUTES, catchAll], hubApps()), 'the page of an address that does not exist is no record’s').not.toContain(catchAll.path);
+  });
+
+  it('names the pages of one record no address opens: the ones with no sample record', () => {
+    const records = ['/customer/customers/:id', '/invoice/quotes/:id', '/invoice/quotes/:id/invoice', '/p/:slug/order/:code?'];
+    const addresses = ['/customer/customers/0193a4b2-7c1d?tab=sales', '/invoice/quotes/0193/invoice', '/p/bar/order'];
+    expect(withoutSample(records, addresses)).toEqual(['/invoice/quotes/:id']);
   });
 });

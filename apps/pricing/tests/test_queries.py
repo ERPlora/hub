@@ -165,6 +165,18 @@ def test_the_prices_of_a_list_with_the_catalog_s_name_sku_unit_and_price():
     assert page.rows[1].price_list_code == "VIP"
 
 
+def test_a_price_says_what_quantity_of_its_product_it_is_for():
+    # hub#3632: prawns sold by the kilo are priced per kilo in a list too, and the screen says «30,00 € / kg».
+    price_list = make_list("VIP")
+    make_item(price_list, make_product("Prawns", "GAM", price=3200, unit="g", pricing_unit="kg"), price=3000)
+    make_item(price_list, None, price=1600, service_id=uuid.uuid7(), service_name="Haircut")
+    page = run("pricing.price_item.list", {"price_list": "VIP"})
+    assert [(row.name, row.price_quantity, row.pricing_unit) for row in page.rows] == [
+        ("Haircut", None, None),
+        ("Prawns", Decimal("1.000"), "kg"),
+    ]
+
+
 def test_the_prices_are_searched_filtered_and_sorted_and_read_across_lists():
     price_list = make_list("VIP")
     shampoo = make_product("Shampoo", "SH-1")

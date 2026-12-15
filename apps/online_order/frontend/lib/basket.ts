@@ -20,11 +20,13 @@ export const PORTION: MeasureOut = {
   price_ratio: [1, 1],
 };
 
-/** An option of a dish, or a dish of a set menu, as picked: once per time it was picked. */
+/** An option of a dish, or a dish of a set menu, as picked: once per time it was picked. A dish of a set menu carries
+ *  the options chosen for it, each pick of it all of them. */
 export interface BasketPick {
   id: string;
   name: string;
   price_delta: number;
+  options?: BasketPick[];
 }
 
 export interface BasketLine {
@@ -48,8 +50,13 @@ export function addLine(lines: BasketLine[], line: Omit<BasketLine, 'key'>): Bas
   return [...lines, { ...line, key }];
 }
 
+/** What a pick adds: its own price and, a dish of a set menu, its options'. */
+function pickCents(pick: BasketPick): number {
+  return pick.price_delta + (pick.options ?? []).reduce((sum, option) => sum + option.price_delta, 0);
+}
+
 export function unitPrice(line: Omit<BasketLine, 'key'>): number {
-  return line.price + line.picks.reduce((sum, pick) => sum + pick.price_delta, 0);
+  return line.price + line.picks.reduce((sum, pick) => sum + pickCents(pick), 0);
 }
 
 /** What `quantity` comes to at `price`: the price × how many of the price's quantity it is (`ratio` for each one of its
@@ -79,10 +86,13 @@ export function setQuantity(lines: BasketLine[], key: number, quantity: number):
   return lines.map((line) => (line.key === key ? { ...line, quantity } : line));
 }
 
-function counted(picks: BasketPick[]): { option_id: string; quantity: number }[] {
+function counted(picks: BasketPick[]): NonNullable<SendLineIn['choices']> {
   const counts = new Map<string, number>();
   for (const pick of picks) counts.set(pick.id, (counts.get(pick.id) ?? 0) + 1);
-  return [...counts].map(([option_id, quantity]) => ({ option_id, quantity }));
+  return [...counts].map(([option_id, quantity]) => {
+    const options = picks.find((pick) => pick.id === option_id)?.options ?? [];
+    return options.length ? { option_id, quantity, option_ids: options.map((option) => option.id) } : { option_id, quantity };
+  });
 }
 
 /** What the order sends: each dish with its options and each set menu with its dishes, by their ids. */

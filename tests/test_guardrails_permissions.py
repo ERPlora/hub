@@ -55,6 +55,29 @@ CHECKED_INSIDE = "checked inside"
 #: Every operation of the Hub without a permission, with its reason: ``name → (kind, why)``. Closed on purpose: a new
 #: one is either given its permission or added here with a reason a reviewer can weigh.
 OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
+    "appointment.appointment.find": (
+        CHECKED_INSIDE,
+        "appointment.change_own_appointment or appointment.delete_appointment, what the writes on one appointment it "
+        "checks before the assistant's card ask for (APPOINTMENT-F03 to F05, F07 to F09, F11, F17, F22); no route and no "
+        "assistant tool.",
+    ),
+    "appointment.service.find": (
+        CHECKED_INSIDE,
+        "appointment.add_own_appointment or appointment.change_own_appointment, what booking and changing "
+        "appointments ask for: the assistant's card names each service of theirs by it (APPOINTMENT-F01, F04, F12, F14, "
+        "F21); no route and no assistant tool.",
+    ),
+    "appointment.service.find_all": (
+        CHECKED_INSIDE,
+        "appointment.add_own_appointment or appointment.change_own_appointment, what the bookings and changes it checks "
+        "before the assistant's card ask for (APPOINTMENT-F01, F04, F12, F14, F21); no route and no assistant tool.",
+    ),
+    "appointment.staff.find": (
+        CHECKED_INSIDE,
+        "appointment.add_own_appointment, appointment.change_own_appointment or appointment.manage_schedule, what the "
+        "bookings, changes and blocked periods it checks before the assistant's card ask for (APPOINTMENT-F01, F04, F12, "
+        "F14, F16, F21); no route and no assistant tool.",
+    ),
     "base.access.door": (
         DEVICE_DOOR,
         "The PIN pad of a trusted shared device, before anyone signs in: names and initials of who may "
@@ -184,11 +207,64 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "The Hub admin's «Restore to a separate copy…», for the platform's admins (staff and superuser); the worker "
         "makes the copy next to the business, which is never closed nor changed.",
     ),
+    "customer.customer.duplicate": (
+        CHECKED_INSIDE,
+        "customer.merge or customer.view, what merging two cards asks for and, since a manager approves it, what the "
+        "person who asks for that approval holds (CUSTOMER-F13); no route and no assistant tool.",
+    ),
+    "customer.customer.find": (
+        CHECKED_INSIDE,
+        "customer.manage, customer.delete or customer.erase, what the writes that take a card by its id or its words "
+        "ask for before the assistant's card (CUSTOMER-F04, F06, F07, F16); no route and no assistant tool.",
+    ),
+    "customer.customer.merge_target": (
+        CHECKED_INSIDE,
+        "customer.merge or customer.view, as customer.customer.duplicate, for the card that stays in a merge "
+        "(CUSTOMER-F13); no route and no assistant tool.",
+    ),
+    "customer.customer.said": (
+        CHECKED_INSIDE,
+        "customer.manage or customer.record_activity, what the writes that hang a note, an activity or a consent from "
+        "a card, or put it on an order, ask for before the assistant's card (CUSTOMER-F05, F14, F15, F19, F24); no "
+        "route and no assistant tool.",
+    ),
+    "customer.field.find": (
+        CHECKED_INSIDE,
+        "customer.configure or customer.view, what changing and deleting a custom field ask for and, since a manager "
+        "approves them, what the person who asks for that approval holds (CUSTOMER-F29); no route and no assistant "
+        "tool.",
+    ),
+    "customer.group.find": (
+        CHECKED_INSIDE,
+        "customer.configure, customer.delete or customer.view, what changing (approved by a manager) and deleting a "
+        "group ask for (CUSTOMER-F27); no route and no assistant tool.",
+    ),
+    "customer.tag.find": (
+        CHECKED_INSIDE,
+        "customer.configure, customer.delete or customer.view, what changing (approved by a manager) and deleting a "
+        "tag ask for (CUSTOMER-F28); no route and no assistant tool.",
+    ),
+    "email_inbox.conversation.find": (
+        CHECKED_INSIDE,
+        "email_inbox.view or email_inbox.reply, what the writes on a conversation it checks before the assistant's card "
+        "ask for (EMAIL_INBOX-F07, F09, F15, F16, F17, F18); no route and no assistant tool.",
+    ),
+    "inventory.product.check": (
+        CHECKED_INSIDE,
+        "inventory.adjust_stock or inventory.change_product, what the writes it checks before the assistant's card ask "
+        "for (a count and a write-off, INVENTORY-F14 and F15; putting a product in a category or taking it out, "
+        "INVENTORY-F08); no route and no assistant tool.",
+    ),
     "invoice.invoice.find": (
         CHECKED_INSIDE,
         "invoice.add_invoice, invoice.view_invoice or invoice.rectify_invoice, what the writes that take an invoice by "
         "its number ask before the assistant's card (emailing, marking paid, replacing, printing, rectifying); no route "
         "and no assistant tool.",
+    ),
+    "online_booking.booking.find": (
+        CHECKED_INSIDE,
+        "online_booking.confirm_booking, change_booking or delete_booking, what the five writes of the inbox it checks "
+        "before the assistant's card ask for (ONLINE_BOOKING-F02 to F06); no route and no assistant tool.",
     ),
     "payment.payment.find": (
         CHECKED_INSIDE,

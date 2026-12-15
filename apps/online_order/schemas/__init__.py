@@ -60,7 +60,7 @@ class PublicCodeIn(Schema):
 
 
 class PublicOptionsIn(PublicCodeIn):
-    product_id: UUID = Field(description="A dish of the menu.")
+    product_id: UUID = Field(description="A dish of the menu, or of a set menu on it.")
 
 
 class MenuItemOut(MeasureOut, AllergensOut):
@@ -78,6 +78,7 @@ class MenuGroupOut(Schema):
 
 class MenuChoiceOut(AllergensOut):
     id: UUID = Field(description="The dish as the set menu offers it: what the order names when it is picked.")
+    product_id: UUID = Field(description="Its product, whose options are read as a dish's.")
     name: str = Field(description="The dish one picks.")
     price_delta: int = Field(description="What picking it adds to the menu's price.", json_schema_extra=MONEY)
 
@@ -162,6 +163,9 @@ class SendChoiceIn(Schema):
 
     option_id: UUID = Field(description="A dish of a set menu's course, as the menu names it.")
     quantity: int = Field(1, ge=1, le=MAX_QUANTITY, description="How many times it is picked in one set menu.")
+    option_ids: list[UUID] = Field(
+        default_factory=list, max_length=MAX_PICKS, description="The dish's options chosen, in the order chosen."
+    )
 
 
 class SendLineIn(Schema):

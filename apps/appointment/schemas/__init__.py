@@ -17,6 +17,7 @@ from . import (
     fields as fields,
     reactions as reactions,
     references as references,
+    said as said,
     series as series,
     settings as settings,
 )

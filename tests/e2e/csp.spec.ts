@@ -1,7 +1,7 @@
 // The shell's CSP (nonce + strict-dynamic, Trusted Types, `connect-src` with
 // `ipc:` and `http://ipc.localhost` for Tauri) and ZERO violations while a person goes
 // through every demo screen in one document: list (search, empty, the column chooser and an opened row, page-size
-// popover), detail, edit with a 422, the delete alert, «New item» and back. Violations are caught three ways: the
+// popover), detail, edit with a 422 left through «Discard changes?», the delete alert, «New item» and back. Violations are caught three ways: the
 // `securitypolicyviolation` event, the console («Content Security Policy», «Trusted Type») and the
 // reports the browser would POST to `/csp-report/`.
 import { expect, test } from '@playwright/test';
@@ -13,6 +13,7 @@ import { shown } from './page-on-view';
 import { onSaas } from './problems';
 import { A } from './stack';
 import { chooseColumn, createItem, listReady, openRow, rowOf } from './demo-items';
+import { discardChanges } from './unsaved-back-helpers';
 
 /** Back on the list of items, whatever state of the table its address keeps (page size, the row opened). */
 const onTheList = (url: URL): boolean => url.pathname === '/demo/items';
@@ -72,7 +73,8 @@ test('CSP header with nonce, strict-dynamic, Trusted Types and connect-src ipc:;
   await nameInput.fill('');
   await shown(page).locator('[data-testid=demo-form-save]').click();
   await expect(shown(page).locator('[data-testid=demo-form-name]')).toHaveClass(/ion-invalid/);
-  await shown(page).locator('[data-testid=topbar-back]').click();
+  // The name emptied is a change: Back asks before dropping it, and the person discards it.
+  await discardChanges(page, () => shown(page).locator('[data-testid=topbar-back]').click());
   await expect(page).toHaveURL(new RegExp(`/demo/items/${item.id}$`));
   await shown(page).locator('[data-testid=demo-detail-delete]').click();
   await expect(page.locator('ion-alert')).toBeVisible();
@@ -85,7 +87,7 @@ test('CSP header with nonce, strict-dynamic, Trusted Types and connect-src ipc:;
   await page.screenshot({ path: shot('csp--create-page') });
   await shown(page).locator('[data-testid=topbar-back]').click();
   await expect(page).toHaveURL(onTheList);
-  visited.push('detail', 'edit 422', 'delete alert', 'create');
+  visited.push('detail', 'edit 422', 'discard question', 'delete alert', 'create');
   await page.waitForTimeout(1500); // late violations (lazy chunks, icons, styles)
 
   const violations = await page.evaluate(() => (window as unknown as { __csp?: unknown[] }).__csp ?? []);

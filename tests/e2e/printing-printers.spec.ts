@@ -10,7 +10,7 @@
 // the cash drawer from the printer's row, and from its window's folded «Advanced» prints the lettered test and picks
 // the line that shows € right. Screenshots of every flow in the three viewports. The printers and jobs made here are
 // deleted after it.
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
 import { api } from './hub-api';
@@ -22,6 +22,7 @@ import { A } from './stack';
 import { settled } from './still';
 import { dialog, fill, pick } from './inventory-helpers';
 import {
+  addFirstFound,
   claim,
   editPrinter,
   fail,
@@ -97,6 +98,18 @@ async function jobsReady(page: Page): Promise<void> {
 async function byName(context: BrowserContext, name: string): Promise<Printer> {
   const listed = await api<{ rows: Printer[] }>(context, A, 'GET', `/printing/printers?search=${encodeURIComponent(name)}`);
   return listed.data.rows.find((p) => p.name === name)!;
+}
+
+/** The WiFi set-up of «Search printers», inside the app, with `brand` chosen: it offers the business's WiFi. */
+async function wifiSetUp(page: Page, brand: string): Promise<Locator> {
+  await login(page, A, '/printing/printers');
+  await printersReady(page);
+  await shown(page).locator('[data-testid=printing-printers-discover]').click();
+  await dialog(page, 'printing-discover').locator('[data-testid=printing-discover-set-up]').click();
+  const setup = dialog(page, 'printing-setup');
+  await pick(page, setup.locator('[data-testid=printing-setup-brand]'), brand);
+  await expect(setup.locator('[data-testid=printing-setup-ssid] input')).toHaveValue('e2e Bar WiFi');
+  return setup;
 }
 
 async function printsOn(context: BrowserContext, usage: string): Promise<string | null> {
@@ -240,9 +253,7 @@ test('PRINTING-F02: inside the app «Search printers» lists what the device fou
   await flowShots(page, 'PRINTING-F02', async () => {
     await expect(modal.locator('[data-testid=printing-discover-row-0-add]')).toBeVisible();
   });
-  await modal.locator('[data-testid=printing-discover-row-0-add]').click();
-  const form = dialog(page, 'printing-printer');
-  await expect(form).toBeVisible();
+  const form = await addFirstFound(page, modal);
   await expect(form.locator('[data-testid=printing-printer-name] input')).toHaveValue(FOUND);
   await expect(form.locator('[data-testid=printing-printer-address] input')).toHaveValue(FOUND_ADDRESS);
   await form.locator('[data-testid=printing-printer-submit]').click();
@@ -309,13 +320,7 @@ test('PRINTING-F27: inside the app a WiFi printer out of the box takes the busin
   const sent: string[] = [];
   page.on('request', (request) => sent.push(`${request.url()} ${request.postData() ?? ''}`));
 
-  await login(page, A, '/printing/printers');
-  await printersReady(page);
-  await shown(page).locator('[data-testid=printing-printers-discover]').click();
-  await dialog(page, 'printing-discover').locator('[data-testid=printing-discover-set-up]').click();
-  const setup = dialog(page, 'printing-setup');
-  await pick(page, setup.locator('[data-testid=printing-setup-brand]'), 'Iggual WiFi');
-  await expect(setup.locator('[data-testid=printing-setup-ssid] input')).toHaveValue('e2e Bar WiFi');
+  const setup = await wifiSetUp(page, 'Iggual WiFi');
   await expect(setup.locator('[data-testid=printing-setup-row]')).toHaveCount(0);
   await expect(setup.locator('[data-testid=printing-setup-submit]')).toHaveJSProperty('disabled', true);
   await fill(setup, 'printing-setup-password', WIFI_PASSWORD);
@@ -382,18 +387,12 @@ test('PRINTING-F28: inside the app an Epson WiFi takes the business’s WiFi wit
   await wifiSetupApp(context, { brands, name: `Epson WiFi (${ON_EPSON_ADDRESS})`, address: ON_EPSON_ADDRESS });
   const sent: string[] = [];
   page.on('request', (request) => sent.push(`${request.url()} ${request.postData() ?? ''}`));
-  await login(page, A, '/printing/printers');
-  await printersReady(page);
-  await shown(page).locator('[data-testid=printing-printers-discover]').click();
-  await dialog(page, 'printing-discover').locator('[data-testid=printing-discover-set-up]').click();
-  const setup = dialog(page, 'printing-setup');
-  await pick(page, setup.locator('[data-testid=printing-setup-brand]'), 'Epson WiFi');
-  await expect(setup.locator('[data-testid=printing-setup-ssid] input')).toHaveValue('e2e Bar WiFi');
+  const setup = await wifiSetUp(page, 'Epson WiFi');
   await fill(setup, 'printing-setup-password', WIFI_PASSWORD);
-  await expect(setup.locator('[data-testid=printing-setup-submit]')).toBeDisabled();
+  await expect(setup.locator('[data-testid=printing-setup-submit]')).toHaveJSProperty('disabled', true);
   await fill(setup, 'printing-setup-printer-key', EPSON_KEY);
   await fleetShots(page, 'APP-PRINTING-F28-form', async () => {
-    await expect(setup.locator('[data-testid=printing-setup-submit]')).toBeEnabled();
+    await expect(setup.locator('[data-testid=printing-setup-submit]')).toHaveJSProperty('disabled', false);
   });
   await setup.locator('[data-testid=printing-setup-submit]').click();
   const working = setup.locator('[data-testid=printing-setup-working]');
