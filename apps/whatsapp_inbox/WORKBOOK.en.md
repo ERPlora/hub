@@ -82,7 +82,7 @@ it, change its status or leave an internal note. Above the list, the warnings ab
 messages.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:fd61e0c5eeba -->
+<!-- from WORKBOOK.md sha256:7dab9d3576ad -->
 Menu **WhatsApp inbox → Inbox** (title "WhatsApp inbox"). Every role sees it. Table with **Contact** (the card's
 name, or the WhatsApp one, or the number), **Phone**, **Status** (Open, Pending, Closed), **Assigned to**,
 **Unread** and **Last message** (the time if it is from today, "Yesterday", or the date, on the business's clock);
@@ -101,11 +101,14 @@ to a card** / **Create card**; **Assigned to** with the team picker and **Assign
 **Open / Pending / Closed**; the thread, from the oldest message to the newest (the customer's on the left, the
 business's on the right with their status —Sending…, Sent, Delivered, Read, Not delivered, or Not sent with
 **Retry**—, photos and voice notes inside their bubble, videos and documents with **Open the attachment**, internal
-notes in yellow with their author); **View earlier** if there are more; and below, the box to write in with two
-tabs: **Reply** (text, **Send**, and **Template**) and **Internal note** (**Add note**). With the 24-hour window
-closed, the text box says so ("More than 24 hours have passed since the customer's last message: WhatsApp only lets
-you write to them with an approved template.") and only **Template** is left. Only the owner and the administrator
-see **Erase this number's data**.
+notes in yellow with their author); **View earlier** if there are more; and below, the composer with two
+tabs: **Reply** (the text, which grows as you write, until when WhatsApp lets you write
+freely and a bar with **Template**, **Discard** and **Send**, these two only with their icon) and **Internal note**
+(**Cancel** and **Add note**). It has no attachments, drafts or assistant: over WhatsApp the Hub only sends text or
+templates. **Discard** and **Cancel** fold it into the line "Write a message…", with the internal note's icon beside
+it, which open it again. With the 24-hour window closed, the composer says so above ("More than 24 hours have passed
+since the customer's last message: WhatsApp only lets you write to them with an approved template.") and only
+**Template** sends. Only the owner and the administrator see **Erase this number's data**.
 
 Notices above the list: "Reconnecting…" while the live connection comes back; the number not connected ("WhatsApp is
 not connected. Connect the business’s number in Settings to receive and send messages.") or to be reconnected
@@ -973,7 +976,7 @@ back, even if it keeps listing it until deleting it; a new one with the same nam
 Involved: erplora.com, Meta
 
 ### WHATSAPP_INBOX-F32 Answer from the inbox
-<!-- from WORKBOOK.md sha256:18600c2b5f75 -->
+<!-- from WORKBOOK.md sha256:1efbe23397d6 -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
@@ -982,6 +985,8 @@ Steps:
 2. Write and press **Send** (or Ctrl+Enter).
 3. The message shows in the thread, on the right, "Sending…"; **Unread** stays at zero. As soon as erplora.com
    accepts it, it turns "Sent".
+4. **Discard** (the bin) deletes what was written and folds the composer; with something written it asks first
+   ("Discard the draft?", with **Cancel** and **Discard**).
 In: the text (up to 4096 characters) and a message key (the screen and the assistant generate it; the same one when
 retrying).
 Out: the message saved in the queue and, after saving, handed to erplora.com; notices `whatsapp_inbox.message.sent`
@@ -989,9 +994,10 @@ and, when erplora.com answers, `whatsapp_inbox.message.status_changed`.
 A text with Markdown's marks goes out with WhatsApp's, also the one the assistant or an automatic answer writes (F21,
 F22, F24, F25): the bold `**like this**` as `*like this*`, the strikethrough with one tilde on each side instead of two
 and a heading as a bold line. The bubble shows the text as the customer gets it.
-If it fails: if it cannot even be saved, the box keeps the text with the reason: more than 24 hours have passed since
-the customer's last message ("More than 24 hours have passed…"), or the number is not connected, the month is spent
-or the Hub does not reach erplora.com (the box says so before you write). If erplora.com refuses it (number blocked,
+If it fails: if it cannot even be saved, the composer keeps the text with "Couldn’t send. What you wrote is still
+here.", the reason and **Retry**, which sends it with the same key: more than 24 hours have passed since the
+customer's last message ("More than 24 hours have passed…"), or the number is not connected, the month is spent or
+the Hub does not reach erplora.com (the composer says so before you write). If erplora.com refuses it (number blocked,
 the month's cap…), the bubble says "Not delivered" and its reason; if erplora.com does not have the business's number
 connected, the Hub says so in its own words ("WhatsApp is not connected: connect the number in Settings to send."),
 never as Meta's reason. If erplora.com does not answer, does not confirm or asks to go slower, the bubble says "Not
@@ -1072,12 +1078,12 @@ If it fails: the reason inside the panel; the status does not change.
 Involved: no other app
 
 ### WHATSAPP_INBOX-F36 Leave an internal note
-<!-- from WORKBOOK.md sha256:534769ed33f1 -->
+<!-- from WORKBOOK.md sha256:e5c885fb518b -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
-1. In the panel, tab **Internal note**: write and press **Add note**.
+1. In the panel, tab **Internal note**: write and press **Add note** (**Cancel** folds the composer).
 2. The note shows in the thread, in yellow, with its author (by the name the rest of the Hub calls them by, never
    their e-mail) and its time; the customer never sees it.
 3. Whoever wrote it, the manager, the administrator and the owner can **Delete** it.

@@ -105,10 +105,13 @@ los botones de estado **Abierta / Pendiente / Cerrada**; el hilo, del mensaje m�
 reciente (los del cliente a la izquierda, los del negocio a la derecha con su estado —Enviando…,
 Enviado, Entregado, Leído, No entregado, o No enviado con **Reintentar**—, las fotos y las notas de voz dentro
 de su bocadillo, los vídeos y documentos con **Abrir el adjunto**, las notas internas en amarillo con su autor); **Ver anteriores** si
-hay más; y debajo el cuadro para escribir con dos pestañas: **Responder** (texto, **Enviar**, y
-**Plantilla**) y **Nota interna** (**Añadir nota**). Con la ventana de 24 horas cerrada, el cuadro de
-texto lo dice («Han pasado más de 24 horas desde el último mensaje del cliente: WhatsApp solo deja
-escribirle con una plantilla aprobada.») y solo queda **Plantilla**. Solo el propietario y el
+hay más; y debajo el redactor con dos pestañas: **Responder** (el texto, que
+crece al escribir, hasta cuándo deja WhatsApp escribir libremente y una barra con **Plantilla**, **Descartar** y
+**Enviar**, estos dos solo con su icono) y **Nota interna** (**Cancelar** y **Añadir nota**). No lleva adjuntos,
+borradores ni asistente: por WhatsApp el Hub solo envía texto o plantillas. **Descartar** y **Cancelar** lo pliegan en
+la línea «Escribe un mensaje…», con el icono de la nota interna al lado, que lo vuelven a abrir. Con la ventana de 24
+horas cerrada, el redactor lo dice encima («Han pasado más de 24 horas desde el último mensaje del cliente: WhatsApp
+solo deja escribirle con una plantilla aprobada.») y solo envía **Plantilla**. Solo el propietario y el
 administrador ven **Borrar datos de este número**.
 
 Avisos encima de la lista: «Reconectando…» mientras vuelve la conexión en vivo; el número sin
@@ -954,6 +957,8 @@ Pasos:
 2. Escribir y pulsar **Enviar** (o Ctrl+Intro).
 3. El mensaje aparece en el hilo, a la derecha, «Enviando…»; **Sin leer** queda a cero. En cuanto
    erplora.com lo acepta pasa a «Enviado».
+4. **Descartar** (la papelera) borra lo escrito y pliega el redactor; con algo escrito pregunta antes («¿Descartar el
+   borrador?», con **Cancelar** y **Descartar**).
 Entra: el texto (hasta 4096 caracteres) y una clave del mensaje (la pantalla y el asistente la generan;
 la misma al reintentar).
 Sale: el mensaje guardado en cola y, tras el guardado, entregado a erplora.com; avisos
@@ -961,9 +966,10 @@ Sale: el mensaje guardado en cola y, tras el guardado, entregado a erplora.com; 
 Un texto con las marcas de Markdown sale con las de WhatsApp, también el que escribe el asistente o una
 respuesta automática (F21, F22, F24, F25): la negrita `**así**` como `*así*`, el tachado con una virgulilla a cada lado
 en vez de dos y un título como una línea en negrita. La burbuja enseña el texto tal como le llega al cliente.
-Si falla: si no se puede ni guardar, el cuadro conserva el texto con el motivo: han pasado más de 24
-horas desde el último mensaje del cliente («Han pasado más de 24 horas…»), o el número no está
-conectado, el mes está gastado o el Hub no llega a erplora.com (el cuadro lo dice antes de escribir).
+Si falla: si no se puede ni guardar, el redactor conserva el texto con «No se pudo enviar. Lo escrito sigue aquí.»,
+el motivo y **Reintentar**, que lo envía con la misma clave: han pasado más de 24 horas desde el último mensaje del
+cliente («Han pasado más de 24 horas…»), o el número no está conectado, el mes está gastado o el Hub no llega a
+erplora.com (el redactor lo dice antes de escribir).
 Si erplora.com lo rechaza (número bloqueado, tope del mes…), la burbuja dice «No entregado» y su motivo; si
 erplora.com no tiene conectado el número del negocio, lo dice el Hub con sus palabras («WhatsApp no está
 conectado: conecta el número en Ajustes para enviar.»), nunca como motivo de Meta.
@@ -1050,7 +1056,7 @@ Estado: hecho
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
-1. En el panel, pestaña **Nota interna**: escribir y pulsar **Añadir nota**.
+1. En el panel, pestaña **Nota interna**: escribir y pulsar **Añadir nota** (**Cancelar** pliega el redactor).
 2. La nota sale en el hilo, en amarillo, con su autor (por el nombre con que lo nombra el resto del Hub, nunca su
    correo) y su hora; el cliente nunca la ve.
 3. Quien la escribió, el responsable, el administrador y el propietario pueden **Borrarla**.

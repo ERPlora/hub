@@ -1,17 +1,27 @@
-// The box under the thread (WHATSAPP_INBOX-F32, F33, F36): «Reply» writes to the customer within 24
-// hours of her last message and «Template» opens the approved ones; «Internal note» writes for the
-// team. Out of the window only «Template» is left, with the reason; with the number not connected, the
-// month spent or no erplora.com, nothing is offered and the reason is said. A refusal keeps the text,
+// The composer under the thread (WHATSAPP_INBOX-F32, F33, F36) is the inboxes' shared one (`InboxComposer`), open:
+// «Reply» writes to the customer within 24 hours of her last message and «Template» opens the approved ones; «Internal
+// note» writes for the team. WhatsApp sends only text or templates and keeps no drafts, so there is no «Attach», no
+// assistant, no clock and no draft state. Out of the window only «Template» sends, with the reason; with the number not
+// connected, the month spent or no erplora.com, nothing is offered and the reason is said. A refusal keeps the text,
 // and sending it again uses the same key (never twice).
-import { formatDateTime } from '@erplora/ui/components';
+import { formatDateTime, InboxComposer, SendLaterButton } from '@erplora/ui/components';
 import { applySurface } from '@erplora/ui/shell';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
 import { ADMIN, click, EMPLOYEE, flush, followUpgrade, ionValue, mountInbox, settle, SIGNED } from '../__tests__/mount-inbox';
 import type { ChannelOut } from '../operations/channel';
 import type { ConversationDetailOut } from '../operations/conversations';
 import MessageComposer from './MessageComposer.vue';
 import TemplateSendModal from './TemplateSendModal.vue';
+
+const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
+vi.mock('@erplora/ui/components', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@erplora/ui/components')>()),
+  useConfirm: () => ({ confirm: mocks.confirm }),
+}));
+
+afterEach(() => mocks.confirm.mockReset());
 
 const NOW = new Date('2026-10-15T10:00:00Z');
 
@@ -40,7 +50,7 @@ const conversation = (over: Partial<ConversationDetailOut> = {}): ConversationDe
   ...over,
 });
 
-type Control = HTMLElement & { value?: unknown; disabled?: boolean; label?: string; fill?: string; placeholder?: string };
+type Control = HTMLElement & { value?: unknown; disabled?: boolean; readonly?: boolean; placeholder?: string; maxlength?: number };
 
 async function setup(
   over: Partial<ConversationDetailOut> = {},
@@ -53,18 +63,29 @@ async function setup(
   await settle();
   const text = () => m.inDoc('whatsapp-inbox-composer-text') as Control;
   const send = () => m.inDoc('whatsapp-inbox-composer-send') as Control;
-  return { ...m, text, send };
+  const key = (index: number) => (m.sent()[index].body as { client_message_id: string }).client_message_id;
+  return { ...m, text, send, key };
 }
 
 describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
-  it('writes in an outlined md box; Send waits for a text; the window says until when', async () => {
+  it('is the inboxes’ shared composer, open on «Reply», with what WhatsApp sends and nothing it cannot', async () => {
     const s = await setup();
-    expect([s.text().label, s.text().placeholder, s.text().fill, s.text().getAttribute('mode')]).toEqual([
-      'Write to the customer',
-      'Write a message…',
-      'outline',
-      'md',
+    const composer = s.wrapper.findComponent(InboxComposer);
+    expect(composer.props()).toMatchObject({ open: true, mode: 'reply', attachable: false, assistant: false, maxlength: 4096 });
+    expect(composer.props('modes').map((each: { value: string; note?: boolean }) => [each.value, !!each.note])).toEqual([
+      ['reply', false],
+      ['note', true],
     ]);
+    expect(s.text().placeholder).toBe('Write your message');
+    // No files, no assistant, no clock and no draft state: WhatsApp sends text or templates and keeps no drafts.
+    for (const part of ['attach', 'assistant']) expect(s.inDoc(`whatsapp-inbox-composer-${part}`), part).toBeNull();
+    expect(s.wrapper.findComponent(SendLaterButton).exists()).toBe(false);
+    expect(s.find('whatsapp-inbox-composer-status').text()).toBe('');
+  });
+
+  it('«Send» is its icon, named, and waits for a text; the window says until when', async () => {
+    const s = await setup();
+    expect(iconOnly(s.find('whatsapp-inbox-composer-send'))).toEqual(iconOnlyNamed('Send'));
     expect(s.send().disabled).toBe(true);
     await ionValue(s.text(), 'Sí, mañana a las 10', 'ionInput');
     expect(s.send().disabled).toBe(false);
@@ -91,26 +112,44 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     expect(s.text().value).toBe('');
   });
 
-  it('a failed send keeps the text and says why; sending again, even retouched, uses the same key', async () => {
+  it('while the message is on its way the text stays, locked, and «Send» turns into «Sending»', async () => {
+    const s = await setup();
+    let arrive: (response: Response) => void = () => undefined;
+    s.net.onApi(() => new Promise<Response>((resolve) => (arrive = resolve)));
+    await ionValue(s.text(), 'Hola', 'ionInput');
+    await click(s.send());
+    expect(s.text()).toMatchObject({ value: 'Hola', readonly: true });
+    expect(s.find('whatsapp-inbox-composer-send').attributes('aria-label')).toBe('Sending');
+    await click(s.send());
+    expect(s.sent()).toHaveLength(1);
+    arrive(Response.json({ id: 'm9', status: 'queued' }, { status: 201 }));
+    await settle();
+    expect(s.text()).toMatchObject({ value: '', readonly: false });
+  });
+
+  it('a failed send keeps the text and says why with «Retry», which goes with the same key, even retouched', async () => {
     const s = await setup();
     s.answer(503, { error: { code: 'service_unavailable', message: 'The hub did not answer.' } });
     await ionValue(s.text(), 'Hola', 'ionInput');
     await click(s.send());
     await flush();
-    expect(s.find('whatsapp-inbox-composer-error').text()).toContain('The hub did not answer.');
+    const error = s.find('whatsapp-inbox-composer-error');
+    expect(error.text()).toContain('Couldn’t send. What you wrote is still here.');
+    expect(error.text()).toContain('The hub did not answer.');
     expect(s.text().value).toBe('Hola');
     // The hub may have kept it: a retouched text goes with the same key, so it is never sent twice.
     await ionValue(s.text(), 'Hola, Ana', 'ionInput');
     s.answer(201, { id: 'm9', status: 'queued' });
-    await click(s.send());
+    await click(s.inDoc('whatsapp-inbox-composer-retry'));
     await flush();
-    const keys = s.sent().map((call) => (call.body as { client_message_id: string }).client_message_id);
-    expect(keys[1]).toBe(keys[0]);
+    expect(s.sent()[1].body).toMatchObject({ text: 'Hola, Ana' });
+    expect(s.key(1)).toBe(s.key(0));
+    expect(s.find('whatsapp-inbox-composer-error').exists()).toBe(false);
     // Once the hub took it, the next message gets a key of its own.
     await ionValue(s.text(), 'Otra cosa', 'ionInput');
     await click(s.send());
     await flush();
-    expect(s.sent().map((call) => (call.body as { client_message_id: string }).client_message_id)[2]).not.toBe(keys[0]);
+    expect(s.key(2)).not.toBe(s.key(0));
   });
 
   it('Ctrl+Enter sends', async () => {
@@ -122,10 +161,15 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     expect(s.sent()).toHaveLength(1);
   });
 
-  it('after 24 hours only a template is left, and it says why', async () => {
+  it('after 24 hours only a template is sent, and it says why', async () => {
     const s = await setup({ window_open: false, window_expires_at: '2026-10-14T09:00:00Z' });
     expect(s.find('whatsapp-inbox-composer-closed').text()).toContain('More than 24 hours have passed');
-    expect(s.inDoc('whatsapp-inbox-composer-text')).toBeNull();
+    expect(s.find('whatsapp-inbox-composer-window').exists()).toBe(false);
+    await ionValue(s.text(), 'Hola', 'ionInput');
+    expect(s.send().disabled).toBe(true);
+    s.text().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
+    await flush();
+    expect(s.sent()).toEqual([]);
     expect((s.inDoc('whatsapp-inbox-composer-template') as Control).disabled).toBe(false);
   });
 
@@ -141,30 +185,105 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     expect(s.find('whatsapp-inbox-composer-blocked').text()).toContain('in Settings');
     expect(s.find('whatsapp-inbox-composer-blocked').text()).not.toContain('erplora.com');
     expect(s.find('whatsapp-inbox-composer-blocked').attributes('data-code')).toBe('not_connected');
+    expect(s.find('whatsapp-inbox-composer-closed').exists()).toBe(false);
+    await ionValue(s.text(), 'Hola', 'ionInput');
     expect(s.send().disabled).toBe(true);
     expect((s.inDoc('whatsapp-inbox-composer-template') as Control).disabled).toBe(true);
   });
 
-  it('«Template» opens «Send a template» for this conversation; the templates are read only from then on', async () => {
+  it('«Template», in words (no icon says it alone), opens «Send a template» for this conversation; the templates are read only from then on', async () => {
     const s = await setup();
+    const template = s.find('whatsapp-inbox-composer-template');
+    expect(template.text()).toBe('Template');
     // Opening a conversation never reopens the tab's stream a second time just for the templates.
     expect(s.wrapper.findComponent(TemplateSendModal).exists()).toBe(false);
     expect(s.params('whatsapp_inbox.template.list')).toEqual([]);
-    await click(s.inDoc('whatsapp-inbox-composer-template'));
+    await click(template.element);
     const modal = s.wrapper.findComponent(TemplateSendModal);
     expect(modal.props('conversationId')).toBe('c1');
     expect(modal.props('open')).toBe(true);
     expect(s.params('whatsapp_inbox.template.list')).toEqual([{ fillable: true, limit: 100 }]);
+  });
+
+  it('another conversation starts with an empty box, open, without the last one’s error', async () => {
+    const s = await setup();
+    s.answer(503, { error: { code: 'service_unavailable', message: 'The hub did not answer.' } });
+    await ionValue(s.text(), 'Hola', 'ionInput');
+    await click(s.send());
+    await flush();
+    await s.wrapper.setProps({ conversation: conversation({ id: 'c2' }) });
+    await settle();
+    expect(s.text().value).toBe('');
+    // Folded in one conversation, the next one opens with its box ready to write in.
+    mocks.confirm.mockResolvedValue(true);
+    await ionValue(s.text(), 'Hola', 'ionInput');
+    await click(s.inDoc('whatsapp-inbox-composer-discard'));
+    expect(s.inDoc('whatsapp-inbox-composer-text')).toBeNull();
+    await s.wrapper.setProps({ conversation: conversation({ id: 'c3' }) });
+    await settle();
+    expect(s.text().value).toBe('');
+    expect(s.find('whatsapp-inbox-composer-error').exists()).toBe(false);
+    s.answer(201, { id: 'm9' });
+    await ionValue(s.text(), 'Hola', 'ionInput');
+    await click(s.send());
+    await flush();
+    expect(s.key(1)).not.toBe(s.key(0));
+  });
+});
+
+describe('MessageComposer: discarding what was written (WHATSAPP_INBOX-F32)', () => {
+  it('asks before losing what was written; «Cancel» keeps it', async () => {
+    const s = await setup();
+    mocks.confirm.mockResolvedValue(false);
+    await ionValue(s.text(), 'Hola', 'ionInput');
+    expect(iconOnly(s.find('whatsapp-inbox-composer-discard'))).toEqual(iconOnlyNamed('Discard the draft'));
+    await click(s.inDoc('whatsapp-inbox-composer-discard'));
+    expect(mocks.confirm).toHaveBeenCalledWith({
+      title: 'Discard the draft?',
+      message: 'What you wrote in this reply is deleted.',
+      tone: 'danger',
+      confirmLabel: 'Discard',
+      cancelLabel: 'Cancel',
+    });
+    expect(s.text().value).toBe('Hola');
+  });
+
+  it('«Discard» empties it and folds the composer to its line, which opens it again; the next message has a key of its own', async () => {
+    const s = await setup();
+    s.answer(503, { error: { code: 'service_unavailable', message: 'The hub did not answer.' } });
+    await ionValue(s.text(), 'Hola', 'ionInput');
+    await click(s.send());
+    await flush();
+    mocks.confirm.mockResolvedValue(true);
+    await click(s.inDoc('whatsapp-inbox-composer-discard'));
+    expect(s.inDoc('whatsapp-inbox-composer-text')).toBeNull();
+    expect(s.find('whatsapp-inbox-composer-invite').text()).toBe('Write a message…');
+    expect(iconOnly(s.find('whatsapp-inbox-composer-shortcut-note'))).toEqual(iconOnlyNamed('Internal note'));
+    await click(s.inDoc('whatsapp-inbox-composer-invite'));
+    expect(s.text().value).toBe('');
+    expect(s.find('whatsapp-inbox-composer-error').exists()).toBe(false);
+    s.answer(201, { id: 'm9' });
+    await ionValue(s.text(), 'Otra cosa', 'ionInput');
+    await click(s.send());
+    await flush();
+    expect(s.key(1)).not.toBe(s.key(0));
+  });
+
+  it('with nothing written it folds without asking', async () => {
+    const s = await setup();
+    await click(s.inDoc('whatsapp-inbox-composer-discard'));
+    expect(mocks.confirm).not.toHaveBeenCalled();
+    expect(s.find('whatsapp-inbox-composer-invite').exists()).toBe(true);
   });
 });
 
 describe('MessageComposer: internal note (WHATSAPP_INBOX-F36)', () => {
   it('names each tab with a hook of its own (Ionic keeps `value` as a property, not an attribute)', async () => {
     const s = await setup();
-    expect(s.inDoc('whatsapp-inbox-composer-mode-reply')?.textContent?.trim()).toBe('Reply');
-    expect(s.inDoc('whatsapp-inbox-composer-mode-note')?.textContent?.trim()).toBe('Internal note');
+    // Ionic's `ion-label` hides its words from `textContent` in this DOM: they are read from its markup.
+    expect(s.find('whatsapp-inbox-composer-mode-reply').find('ion-label').element.innerHTML).toBe('Reply');
+    expect(s.find('whatsapp-inbox-composer-mode-note').find('ion-label').element.innerHTML).toBe('Internal note');
   });
-
 
   it('writes a note for the team, also when nothing can be sent', async () => {
     const s = await setup({ can_send: false, send_blocked: 'cap_reached', window_open: false });
@@ -181,13 +300,44 @@ describe('MessageComposer: internal note (WHATSAPP_INBOX-F36)', () => {
     expect((s.inDoc('whatsapp-inbox-composer-note') as Control).value).toBe('');
   });
 
+  it('a note refused keeps its text and says why under it', async () => {
+    const s = await setup();
+    await ionValue(s.inDoc('whatsapp-inbox-composer-mode'), 'note');
+    s.answer(422, { error: { code: 'invalid', message: 'The note is too long.' } });
+    await ionValue(s.inDoc('whatsapp-inbox-composer-note'), 'Llamar mañana', 'ionInput');
+    await click(s.inDoc('whatsapp-inbox-composer-add-note'));
+    await flush();
+    expect(s.find('whatsapp-inbox-composer-note-error').text()).toContain('The note is too long.');
+    expect((s.inDoc('whatsapp-inbox-composer-note') as Control).value).toBe('Llamar mañana');
+  });
+
+  it('the shortcut of the folded line opens the note', async () => {
+    const s = await setup();
+    await click(s.inDoc('whatsapp-inbox-composer-discard'));
+    await click(s.inDoc('whatsapp-inbox-composer-shortcut-note'));
+    expect(s.inDoc('whatsapp-inbox-composer-note')).not.toBeNull();
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup({}, 'es');
     await s.live();
     await s.result('base.business.get', { timezone: 'Atlantic/Canary' });
     const until = formatDateTime('2026-10-16T09:50:00Z', 'es', { timeZone: 'Atlantic/Canary' });
     expect(s.find('whatsapp-inbox-composer-window').text()).toBe(`Puedes escribir libremente hasta el ${until}.`);
-    expect(s.send().textContent?.trim()).toBe('Enviar');
+    expect(s.text().placeholder).toBe('Escribe tu mensaje');
+    expect(iconOnly(s.find('whatsapp-inbox-composer-send'))).toEqual(iconOnlyNamed('Enviar'));
+    expect(s.find('whatsapp-inbox-composer-template').text()).toBe('Plantilla');
+    mocks.confirm.mockResolvedValue(true);
+    await ionValue(s.text(), 'Hola', 'ionInput');
+    await click(s.inDoc('whatsapp-inbox-composer-discard'));
+    expect(mocks.confirm).toHaveBeenCalledWith({
+      title: '¿Descartar el borrador?',
+      message: 'Se borra lo escrito en esta respuesta.',
+      tone: 'danger',
+      confirmLabel: 'Descartar',
+      cancelLabel: 'Cancelar',
+    });
+    expect(s.find('whatsapp-inbox-composer-invite').text()).toBe('Escribe un mensaje…');
   });
 });
 
@@ -224,6 +374,13 @@ describe('MessageComposer: the plan’s messages (WHATSAPP_INBOX-F13)', () => {
     const admin = await setup(BLOCKED, 'en', { channel: CHANNEL, session: ADMIN });
     expect(admin.find('whatsapp-inbox-composer-blocked').exists()).toBe(true);
     expect(admin.find('whatsapp-inbox-composer-upgrade').exists()).toBe(false);
+  });
+
+  it('the reason stays in sight with the composer folded', async () => {
+    const s = await setup(BLOCKED, 'en', { channel: CHANNEL });
+    await click(s.inDoc('whatsapp-inbox-composer-discard'));
+    expect(s.find('whatsapp-inbox-composer-invite').exists()).toBe(true);
+    expect(s.find('whatsapp-inbox-composer-blocked').text()).toContain('Your plan does not include WhatsApp messages');
   });
 
   // «Upgrade plan» sells, and everything that sells is web only (surface.ts): in the installed app the link opened
