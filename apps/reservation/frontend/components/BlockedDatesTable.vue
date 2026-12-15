@@ -1,19 +1,11 @@
 <script setup lang="ts">
 // Availability › Blocked dates: the live `reservation.blocked_date.list` — Date, Reason and Hours (the whole day or
 // from–to); «Add blocked date» and «Remove» (asks first) for whoever may change them.
-import {
-  ConfirmDialog,
-  DataTable,
-  type DataTableAction,
-  type DataTableColumn,
-  type DataTableFilters,
-  EmptyState,
-} from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
-import { toastError, useSession } from '@erplora/ui/shell';
-import { computed, ref, shallowRef } from 'vue';
+import { ConfirmDialog, DataTable, type DataTableColumn, type DataTableFilters, EmptyState } from '@erplora/ui/components';
+import { computed, ref } from 'vue';
 
 import { useLiveList } from '../composables/useLiveList';
+import { useRowRemoval } from '../composables/useRowRemoval';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime } from '../lib/clock';
@@ -24,10 +16,8 @@ import PageNotices, { blockingError } from './PageNotices.vue';
 /** The date a new block starts on: the day picked in Occupancy. */
 defineProps<{ day: string }>();
 
-const session = useSession();
 const t = useT();
 const locale = useLocale();
-const canChange = computed(() => session.can('reservation.change_blockeddate'));
 const time = (hhmm: string): string => formatTime(hhmm, locale.value);
 
 const table = useServerTable({ sort: 'date' });
@@ -76,24 +66,11 @@ const columns = computed<DataTableColumn<BlockedDateOut>[]>(() => [
   },
 ]);
 
-const actions = computed<DataTableAction<BlockedDateOut>[]>(() =>
-  canChange.value ? [{ id: 'remove', label: t('reservation.availability.remove'), icon: 'trash-outline', color: 'danger' }] : [],
+const { allowed: canChange, actions, going, confirm: confirmRemove, pending: removing } = useRowRemoval<BlockedDateOut>(
+  'reservation.blocked_date.delete',
+  'reservation.change_blockeddate',
 );
-const remove = useCommand('reservation.blocked_date.delete');
-const going = shallowRef<BlockedDateOut | null>(null);
 const formOpen = ref(false);
-
-async function confirmRemove(): Promise<void> {
-  const row = going.value;
-  if (!row) return;
-  try {
-    await remove.run({ id: row.id });
-  } catch (caught) {
-    toastError((caught as Error)?.message || t('reservation.availability.removeFailed'));
-  } finally {
-    going.value = null;
-  }
-}
 
 const removeMessage = computed(() =>
   going.value ? t('reservation.availability.removeBlocked.message', { date: formatShortDate(going.value.date, locale.value) }) : '',
@@ -155,7 +132,7 @@ const removeMessage = computed(() =>
       :message="removeMessage"
       :confirm-label="t('reservation.availability.removeBlocked.confirm')"
       :cancel-label="t('reservation.cancelButton')"
-      :pending="remove.pending.value"
+      :pending="removing"
       @update:open="(value: boolean) => !value && (going = null)"
       @confirm="confirmRemove"
       @cancel="going = null"

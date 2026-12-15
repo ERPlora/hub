@@ -1,19 +1,11 @@
 <script setup lang="ts">
 // Availability › Time slots: the live `reservation.time_slot.list` — Day («Thursday · 8:00 PM»), To, Max and Max guests;
 // «Add slot» and «Remove» (asks first) for whoever may change them.
-import {
-  ConfirmDialog,
-  DataTable,
-  type DataTableAction,
-  type DataTableColumn,
-  type DataTableFilters,
-  EmptyState,
-} from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
-import { toastError, useSession } from '@erplora/ui/shell';
-import { computed, ref, shallowRef } from 'vue';
+import { ConfirmDialog, DataTable, type DataTableColumn, type DataTableFilters, EmptyState } from '@erplora/ui/components';
+import { computed, ref } from 'vue';
 
 import { useLiveList } from '../composables/useLiveList';
+import { useRowRemoval } from '../composables/useRowRemoval';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatTime } from '../lib/clock';
@@ -25,10 +17,8 @@ import SlotFormModal from './SlotFormModal.vue';
 /** The weekday a new slot starts on: the one of the day picked in Occupancy. */
 defineProps<{ weekday: number }>();
 
-const session = useSession();
 const t = useT();
 const locale = useLocale();
-const canChange = computed(() => session.can('reservation.change_timeslot'));
 const time = (hhmm: string): string => formatTime(hhmm, locale.value);
 
 const table = useServerTable({ sort: 'day_of_week' });
@@ -74,24 +64,11 @@ const columns = computed<DataTableColumn<TimeSlotOut>[]>(() => [
   },
 ]);
 
-const actions = computed<DataTableAction<TimeSlotOut>[]>(() =>
-  canChange.value ? [{ id: 'remove', label: t('reservation.availability.remove'), icon: 'trash-outline', color: 'danger' }] : [],
+const { allowed: canChange, actions, going, confirm: confirmRemove, pending: removing } = useRowRemoval<TimeSlotOut>(
+  'reservation.time_slot.delete',
+  'reservation.change_timeslot',
 );
-const remove = useCommand('reservation.time_slot.delete');
-const going = shallowRef<TimeSlotOut | null>(null);
 const formOpen = ref(false);
-
-async function confirmRemove(): Promise<void> {
-  const row = going.value;
-  if (!row) return;
-  try {
-    await remove.run({ id: row.id });
-  } catch (caught) {
-    toastError((caught as Error)?.message || t('reservation.availability.removeFailed'));
-  } finally {
-    going.value = null;
-  }
-}
 
 const removeMessage = computed(() => {
   const row = going.value;
@@ -156,7 +133,7 @@ const removeMessage = computed(() => {
       :message="removeMessage"
       :confirm-label="t('reservation.availability.removeSlot.confirm')"
       :cancel-label="t('reservation.cancelButton')"
-      :pending="remove.pending.value"
+      :pending="removing"
       @update:open="(value: boolean) => !value && (going = null)"
       @confirm="confirmRemove"
       @cancel="going = null"
