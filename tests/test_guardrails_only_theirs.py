@@ -48,6 +48,10 @@ NOT_A_NARROWING: dict[str, str] = {
         "The caller's own record, asked for as theirs, and a colleague's contact, hidden field by field: no row held "
         "back."
     ),
+    "apps/staff/queries/time_off_reads.py": (
+        "Whether a cancel may take a time-off request: one's own pending one, or any with staff.manage_time_off; a "
+        "write's permission, no read's rows."
+    ),
 }
 
 
@@ -62,6 +66,7 @@ NOT_NARROWING_BY_ITSELF: dict[str, str] = {
     "apps/attendance/queries/people.py::clocked": (
         "Whose clock a clock-in or a break acts on; someone else's without attendance.clock_others is refused in words."
     ),
+    "apps/staff/queries/time_off_reads.py::refuse_to_cancel": "Whether a cancel may take a time-off request.",
     "apps/task/queries/reads.py::sees": (
         "Whether a task's detail names its parent task: a field left empty, the task itself is read through visible."
     ),

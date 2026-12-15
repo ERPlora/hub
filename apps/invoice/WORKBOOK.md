@@ -804,8 +804,9 @@ Pasos:
    la serie «RECT» del año. Si volvieron artículos, el importe se reparte **solo entre sus claves
    fiscales** (devolver el champú al 21 % no toca el menú al 10 %); si solo volvió dinero, entre todas las
    claves en proporción. Lleva **una línea por clave**, a su propio tipo, con lo que volvió de esa clave
-   («2 × Champú, 1 × Cera»; lo que se vende al peso, con su unidad: «0.25 kg × Gambas») o, sin artículos, el
-   motivo. La original sigue «Pagada» o «Emitida».
+   («2 × Champú, 1 × Cera»; lo que se vende al peso, con su unidad: «0,25 kg × Gambas») o, sin artículos, el
+   motivo. El A4 y el PDF escriben cada cantidad en el idioma en que se leen («0.25 kg» en inglés), también
+   en las ya emitidas. La original sigue «Pagada» o «Emitida».
 3. Cada devolución siguiente emite la suya sobre lo que queda; la que cierra la venta se lleva
    exactamente lo que queda, y entonces la original pasa a «Cancelada».
 4. Con la venta devuelta entera, la original y sus rectificativas suman cero al céntimo, tipo a tipo.
