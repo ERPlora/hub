@@ -1077,6 +1077,8 @@
       "appointment__blocked_time__list": "Look for blocks in the diary",
       "appointment__blocked_time__list_upcoming": "Look for the coming blocks in the diary",
       "appointment__blocked_time__update": "Change a block in the diary",
+      "appointment__customer__asking": "Find the customer who asks to cancel or move their appointment",
+      "appointment__customer__find": "Find the customer of an appointment",
       "appointment__recurring__activate": "Turn on a recurring appointment",
       "appointment__recurring__create": "Create a recurring appointment",
       "appointment__recurring__deactivate": "Turn off a recurring appointment",

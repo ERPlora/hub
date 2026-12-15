@@ -4,8 +4,8 @@
 // filters behind the toolbar funnel, 50 a page. «My tasks» (only with a staff record) follows
 // `task.task.mine`, and a task completed from its row stays in its slot as done. A row offers Detail,
 // Start and Complete where they apply; the row and Detail open the sheet; «+» opens «New task».
-import { DataTable, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { DataTable, EmptyState, StatusPill } from '@erplora/ui/components';
+import { AppPage, toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -29,8 +29,6 @@ import TasksPage from './TasksPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 
-const toastSuccess = vi.hoisted(() => vi.fn<(message: string) => Promise<void>>(async () => undefined));
-vi.mock('@erplora/ui/shell', async (importOriginal) => ({ ...(await importOriginal<typeof import('@erplora/ui/shell')>()), toastSuccess }));
 
 const ALL = 'task.task.list';
 /** The table's box on a 390 px phone: the page's 16 px padding each side and the table's border. */
@@ -185,7 +183,7 @@ describe('TasksPage · All', () => {
     expect(s.actions({ ...ROWS[0], can_change: false })).toEqual(['detail']);
   });
 
-  it('Start and Complete say they worked; a refusal is said above the table', async () => {
+  it('Start and Complete say they worked; a refusal is said in a toast', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     s.answer(200, ROWS[0]);
@@ -197,13 +195,13 @@ describe('TasksPage · All', () => {
       ['/api/task/tasks/set_status', { id: 't1', status: 'in_progress' }],
       ['/api/task/tasks/complete', { id: 't2' }],
     ]);
-    expect(toastSuccess.mock.calls.map(([message]) => message)).toEqual(['Task started', 'Task completed']);
+    expect(vi.mocked(toastSuccess).mock.calls.map(([message]) => message)).toEqual(['Task started', 'Task completed']);
     s.answer(409, { error: { code: 'task.task_already_closed', message: 'That task is already closed, so it was left as it was.' } });
     s.table().vm.$emit('action', { actionId: 'complete', row: ROWS[0] });
     await flush();
     await flush();
-    const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'task-tasks-row-error');
-    expect(banner?.text()).toContain('That task is already closed, so it was left as it was.');
+    expect(toastError).toHaveBeenCalledWith('That task is already closed, so it was left as it was.');
+    expect(s.wrapper.find('[data-testid="task-tasks-row-error"]').exists()).toBe(false);
   });
 
   it('the row and Detail open the task’s sheet; «+» opens «New task»', async () => {

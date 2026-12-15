@@ -15,11 +15,10 @@ import {
   type DataTableFilters,
   DataTable,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
+import { AppPage, HubIcon, toastError, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
@@ -147,7 +146,6 @@ const columns = computed<DataTableColumn<MemberOut>[]>(() => [
 
 // ── Row actions ────────────────────────────────────────────────────────────────────────────────
 /** What a row action was refused: above the table (a form's refusal stays in its dialog). */
-const pageError = ref('');
 
 const actions = computed<DataTableAction<MemberOut>[]>(() => [
   ...(canChange.value ? [{ id: 'edit', label: t('staff.members.actions.edit'), icon: 'create-outline' }] : []),
@@ -174,13 +172,11 @@ const deactivation = useCommand('staff.member.deactivate');
 const recordOpen = ref(false);
 
 function openForm(member: MemberOut | null): void {
-  pageError.value = '';
   editing.value = member;
   formOpen.value = true;
 }
 
 function onAction({ actionId, row }: { actionId: string; row: MemberOut }): void {
-  pageError.value = '';
   if (actionId === 'edit' && canChange.value) openForm(row);
   else if (actionId === 'deactivate' && canDelete.value) {
     deactivating.value = row;
@@ -201,7 +197,7 @@ async function deactivate(): Promise<void> {
   try {
     await deactivation.run({ id: row.id });
   } catch (failure) {
-    pageError.value = failure instanceof Error ? failure.message : String(failure);
+    toastError(failure instanceof Error ? failure.message : String(failure));
   } finally {
     deactivateOpen.value = false;
   }
@@ -220,13 +216,6 @@ async function deactivate(): Promise<void> {
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      data-testid="staff-members-error"
-    >
-      {{ pageError }}
-    </InlineFeedback>
     <StaffFigures v-if="!blocked" />
     <DataTable
       v-if="!blocked"

@@ -13,10 +13,9 @@ import {
   type DataTableLabels,
   DataTable,
   EmptyState,
-  InlineFeedback,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
-import { useSession } from '@erplora/ui/shell';
+import { toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import { useLiveList } from '../composables/useLiveList';
@@ -118,20 +117,17 @@ const editing = ref<SpecialDayOut | null>(null);
 const formOpen = ref(false);
 const deleting = ref<SpecialDayOut | null>(null);
 const deleteOpen = ref(false);
-const pageError = ref('');
 const removal = useCommand('schedule.special_day.delete');
 
 const failed = (failure: unknown): string => (failure instanceof Error ? failure.message : String(failure));
 
 function openForm(row: SpecialDayOut | null): void {
   if (row ? !canChange.value : !canAdd.value) return;
-  pageError.value = '';
   editing.value = row;
   formOpen.value = true;
 }
 
 function onAction({ actionId, row }: { actionId: string; row: SpecialDayOut }): void {
-  pageError.value = '';
   if (actionId === 'edit') openForm(row);
   else if (actionId === 'delete' && canDelete.value) {
     deleting.value = row;
@@ -145,7 +141,7 @@ async function remove(): Promise<void> {
   try {
     await removal.run({ id: row.id });
   } catch (failure) {
-    pageError.value = failed(failure);
+    toastError(failed(failure));
   } finally {
     deleteOpen.value = false;
   }
@@ -165,13 +161,6 @@ async function remove(): Promise<void> {
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      data-testid="schedule-special-days-error"
-    >
-      {{ pageError }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

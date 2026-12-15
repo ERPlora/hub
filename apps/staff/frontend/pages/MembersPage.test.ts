@@ -8,7 +8,7 @@
 // «My record» opens one's own record when it is linked. Every change comes back through the stream.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
 import { columnHeaders, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
 
@@ -400,7 +400,7 @@ describe('MembersPage: the record and its lifecycle', () => {
     expect(ROWS.map((row) => deactivate.disabled?.(row))).toEqual([false, true]);
   });
 
-  it('a refused row action (live time off, 409) is said above the table', async () => {
+  it('a refused row action (live time off, 409) is said in a toast, which leaves the table where it is', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     const message = 'That member has pending or approved time off that has not ended. Resolve it first.';
@@ -408,7 +408,8 @@ describe('MembersPage: the record and its lifecycle', () => {
     await s.action('m1', 'deactivate');
     s.wrapper.findComponent(ConfirmDialog).vm.$emit('confirm');
     await settle();
-    expect(s.find('staff-members-error').text()).toContain(message);
+    expect(toastError).toHaveBeenCalledWith(message);
+    expect(s.wrapper.find('[data-testid="staff-members-error"]').exists()).toBe(false);
   });
 
   it('«Terminate» opens its dialog for that person', async () => {

@@ -7,42 +7,25 @@ from decimal import Decimal
 import pytest
 from live.errors import Conflict
 
-from apps.sale.tests.conftest import HUB_DB, ctx_for, run
+from apps.sale.tests.check_discounts import charge_as_an_employee, discount, ref, till_total
+from apps.sale.tests.conftest import HUB_DB, run
 
 pytestmark = HUB_DB
-
-
-@pytest.fixture
-def bar(product):
-    product("Beer", "BEE", 220, "restaurant.drink")
-    product("Water", "WAT", 200, "restaurant.drink")
 
 
 def open_check(*skus: str):
     return run("sale.order.open", {"lines": [{"product": sku} for sku in skus]})
 
 
-def ref(order) -> dict:
-    return {"order_id": str(order.id)}
-
-
-def discount(order, percent: str = "0", amount: int = 0, *, operation: str = "sale.order.set_discount"):
-    run(operation, {**ref(order), "discount_percent": percent, "discount_amount": amount})
-
-
 def merge(source, target):
     return run("sale.order.merge", {"from_order_id": str(source.id), "to_order_id": str(target.id)})
-
-
-def till_total(order) -> int:
-    return run("sale.checkout.preview", ref(order)).total
 
 
 def percents(order) -> dict[str, Decimal]:
     return {line.name: line.discount_percent for line in order.lines}
 
 
-def test_the_ticket_discount_of_the_joined_check_stays_with_its_lines(bar):
+def test_the_ticket_discount_of_the_joined_check_stays_with_its_lines(beer_and_water):
     table_9, table_10 = open_check("BEE"), open_check("WAT")
     discount(table_9, "10")
     merged = merge(table_9, table_10)
@@ -52,7 +35,7 @@ def test_the_ticket_discount_of_the_joined_check_stays_with_its_lines(bar):
     assert merged.discount_percent == 0
 
 
-def test_the_ticket_discount_of_the_check_that_stays_does_not_reach_the_lines_that_join_it(bar):
+def test_the_ticket_discount_of_the_check_that_stays_does_not_reach_the_lines_that_join_it(beer_and_water):
     table_9, table_10 = open_check("BEE"), open_check("WAT")
     discount(table_10, "10")
     merged = merge(table_9, table_10)
@@ -61,7 +44,7 @@ def test_the_ticket_discount_of_the_check_that_stays_does_not_reach_the_lines_th
     assert merged.discount_percent == 0
 
 
-def test_two_checks_with_the_same_ticket_discount_keep_it_on_the_whole_check(bar):
+def test_two_checks_with_the_same_ticket_discount_keep_it_on_the_whole_check(beer_and_water):
     table_9, table_10 = open_check("BEE"), open_check("WAT")
     discount(table_9, "10")
     discount(table_10, "10")
@@ -80,14 +63,14 @@ def beer_with_both_discounts_joined():
     return merge(table_9, table_10)
 
 
-def test_a_line_discount_compounds_with_its_checks_ticket_discount(bar):
+def test_a_line_discount_compounds_with_its_checks_ticket_discount(beer_and_water):
     merged = beer_with_both_discounts_joined()
     # 2,20 € less 10 % and 10 % again is 1,78 €: the line carries 19 %.
     assert (merged.provisional_total, till_total(merged)) == (178 + 200, 378)
     assert percents(merged)["Beer"] == 19
 
 
-def test_fixed_ticket_amounts_add_up(bar):
+def test_fixed_ticket_amounts_add_up(beer_and_water):
     table_9, table_10 = open_check("BEE"), open_check("WAT")
     discount(table_9, amount=50)
     discount(table_10, amount=30)
@@ -96,15 +79,7 @@ def test_fixed_ticket_amounts_add_up(bar):
     assert merged.discount_amount == 80
 
 
-def charge_as_an_employee(order):
-    return run(
-        "sale.sale.complete",
-        {"idempotency_key": "pos-merge-0001", "order_id": str(order.id), "payments": [{"method": "card"}]},
-        ctx_for("hub_employee"),
-    )
-
-
-def test_a_percent_a_manager_approved_is_not_asked_again_after_joining(bar):
+def test_a_percent_a_manager_approved_is_not_asked_again_after_joining(beer_and_water):
     run("sale.settings.update", {"max_discount_percent": 10})
     table_9, table_10 = open_check("BEE"), open_check("WAT")
     discount(table_9, "50", operation="sale.order.set_discount_over_limit")
@@ -112,7 +87,7 @@ def test_a_percent_a_manager_approved_is_not_asked_again_after_joining(bar):
     assert charge_as_an_employee(merged).total == 110 + 200
 
 
-def test_an_amount_a_manager_approved_is_not_asked_again_after_joining(bar):
+def test_an_amount_a_manager_approved_is_not_asked_again_after_joining(beer_and_water):
     run("sale.settings.update", {"max_discount_percent": 10})
     table_9, table_10 = open_check("BEE"), open_check("WAT")
     discount(table_9, amount=150, operation="sale.order.set_discount_over_limit")
@@ -123,7 +98,7 @@ def test_an_amount_a_manager_approved_is_not_asked_again_after_joining(bar):
     assert charge_as_an_employee(merged).total == 190 + 220 - 150
 
 
-def test_a_line_left_above_the_maximum_by_both_discounts_asks_a_manager_at_the_charge(bar):
+def test_a_line_left_above_the_maximum_by_both_discounts_asks_a_manager_at_the_charge(beer_and_water):
     run("sale.settings.update", {"max_discount_percent": 10})
     merged = beer_with_both_discounts_joined()
     # Nobody approved the 19 % the beer's line now carries, and the maximum is 10 %.

@@ -4,7 +4,7 @@
 // —, «Search product…», sort by column, the filters behind the table's funnel (name, SKU, price and stock
 // ranges, status), 50 a page.
 import { EmptyState } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import type { DataTableColumn } from '@erplora/ui/components';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { IonToggle } from '@ionic/vue';
@@ -136,7 +136,7 @@ describe('ProductsPage: the list', () => {
     expect(floor(), 'the chip gone, the room goes with it').toBeUndefined();
   });
 
-  it('the switch activates or deactivates the product; a refusal is said above the table', async () => {
+  it('the switch activates or deactivates the product; a refusal is said in a toast', async () => {
     const s = await setup({}, () => ok(COFFEE));
     await s.show(LIST);
     await s.wrapper.findAllComponents(IonToggle)[0].setValue(false);
@@ -145,7 +145,8 @@ describe('ProductsPage: the list', () => {
     s.net.onApi(api(() => refusal(403, 'permission_denied', 'You do not have permission.')));
     await s.wrapper.findAllComponents(IonToggle)[0].setValue(true);
     await flush();
-    expect(s.testid('inventory-products-page-error').text()).toContain('You do not have permission.');
+    expect(toastError).toHaveBeenLastCalledWith('You do not have permission.');
+    expect(s.wrapper.find('[data-testid="inventory-products-page-error"]').exists()).toBe(false);
   });
 
   it('a switch the server refuses goes back to where it was', async () => {
@@ -158,7 +159,8 @@ describe('ProductsPage: the list', () => {
     await flush();
     await flush();
     expect(s.calls('/api/inventory/products/update')).toHaveLength(1);
-    expect(s.testid('inventory-products-page-error').text()).toContain('You do not have permission.');
+    expect(toastError).toHaveBeenLastCalledWith('You do not have permission.');
+    expect(s.wrapper.find('[data-testid="inventory-products-page-error"]').exists()).toBe(false);
     expect(element().checked).toBe(true);
   });
 

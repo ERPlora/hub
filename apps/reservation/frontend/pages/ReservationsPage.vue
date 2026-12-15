@@ -14,11 +14,10 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton, IonNote } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
@@ -178,7 +177,6 @@ const editing = shallowRef<ReservationOut | null>(null);
 const stepOpen = ref(false);
 const stepKind = ref<StepKind>('cancel');
 const stepRow = shallowRef<ReservationOut | null>(null);
-const pageError = ref<string | null>(null);
 
 function openForm(row: ReservationOut | null): void {
   editing.value = row;
@@ -190,7 +188,6 @@ const seatCommand = useCommand('reservation.reservation.seat');
 const completeCommand = useCommand('reservation.reservation.complete');
 
 async function quickStep(action: 'confirm' | 'seat' | 'complete', row: ReservationOut): Promise<void> {
-  pageError.value = null;
   const command = { confirm: confirmCommand, seat: seatCommand, complete: completeCommand }[action];
   try {
     const done = await command.run({ id: row.id });
@@ -202,7 +199,7 @@ async function quickStep(action: 'confirm' | 'seat' | 'complete', row: Reservati
       );
     }
   } catch (caught) {
-    pageError.value = (caught as Error)?.message || t('reservation.actions.failed');
+    toastError((caught as Error)?.message || t('reservation.actions.failed'));
   }
 }
 
@@ -240,15 +237,6 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      dismissible
-      data-testid="reservation-list-page-error"
-      :heading="$t('reservation.actions.failed')"
-    >
-      {{ pageError }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

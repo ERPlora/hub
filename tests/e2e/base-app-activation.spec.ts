@@ -166,9 +166,8 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       await expectAppState(page, 'website', 'Off');
       await flipApp(page, 'website');
 
-      const notice = testid(page, 'apps-limit');
-      await expect(notice).toContainText('You have reached the 20-app limit of your plan. Upgrade your plan or turn one off.');
-      const upgrade = notice.locator('[data-testid="apps-limit-upgrade"]');
+      await expect(toastSaying(page, 'You have reached the 20-app limit of your plan. Upgrade your plan or turn one off.')).toBeVisible();
+      const upgrade = testid(page, 'apps-limit-upgrade');
       await expect(upgrade).toHaveText('Upgrade plan');
       await expect(upgrade).toHaveAttribute('href', new RegExp(`/dashboard/store/plans\\?business=${hubId}$`));
       await expectAppState(page, 'website', 'Off');
@@ -283,10 +282,9 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       expect(before).toBe('on:false');
       await flipApp(page, 'table');
 
-      // No question: it cannot go off. The notice says why and what to do, and stays past a toast's time.
-      const refused = testid(page, 'apps-refused');
-      await expect(refused).toContainText('No se ha cambiado nada');
-      await expect(refused).toContainText('Desactiva antes Pedidos online y Reservas.');
+      // No question: it cannot go off. A toast says why and what to do, and stays past an error toast's time.
+      const refused = toastSaying(page, 'Desactiva antes Pedidos online y Reservas.');
+      await expect(refused).toBeVisible();
       await expect(page.locator('.ep-confirm-dialog:visible')).toHaveCount(0);
       await page.waitForTimeout(5_500); // longer than the 5 s of an error toast
       await expect(refused).toBeVisible();
@@ -309,7 +307,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
       expect(await menuApps(page)).toContain('Mesas');
 
       // Closed, it goes; nothing else changed.
-      await refused.locator('button.close').click();
+      await refused.locator('.ep-toast__close').click();
       await expect(refused).toHaveCount(0);
     } finally {
       await context.close();

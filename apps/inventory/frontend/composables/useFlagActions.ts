@@ -1,6 +1,7 @@
 import type { DataTableAction } from '@erplora/ui/components';
 import { type OutputOf, useCommand } from '@erplora/ui/sdk';
-import { computed, type Ref } from 'vue';
+import { toastError } from '@erplora/ui/shell';
+import { computed } from 'vue';
 
 import { useT } from './useT';
 
@@ -16,9 +17,9 @@ interface Flag {
 }
 
 /** The pairs of «⋮» actions that turn a mark of a product on or off, one of each pair by what it is now: sold out
- *  (INVENTORY-F29) and shown on the website (INVENTORY-F36). A refusal is said in `error`; the row comes back by the
+ *  (INVENTORY-F29) and shown on the website (INVENTORY-F36). A refusal is said in a toast; the row comes back by the
  *  stream. */
-export function useFlagActions(error: Ref<string>) {
+export function useFlagActions() {
   const { t } = useT();
   const soldOut = useCommand('inventory.product.set_sold_out');
   const update = useCommand('inventory.product.update');
@@ -36,9 +37,8 @@ export function useFlagActions(error: Ref<string>) {
   function run(actionId: string, row: Product): boolean {
     const flag = flags.find((one) => one.id === actionId);
     if (!flag) return false;
-    error.value = '';
     flag.write(row).catch((failure: unknown) => {
-      error.value = failure instanceof Error ? failure.message : t(flag.failed);
+      toastError(failure instanceof Error ? failure.message : t(flag.failed));
     });
     return true;
   }

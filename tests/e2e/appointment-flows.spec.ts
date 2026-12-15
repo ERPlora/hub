@@ -22,6 +22,7 @@ import { pickDay, pickTime } from './date-time-fields';
 import { cutLabels } from './field-labels';
 import { ownerPage, pick, post, rowAction, settled } from './service-helpers';
 import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
+import { toastWithId } from './toast-helpers';
 
 const TAG = 'E2E Apf';
 const RUN = Date.now().toString(36);
@@ -365,7 +366,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await capture(page, 'APPOINTMENT-F12');
       await form.locator('[data-testid=series-form-submit]').click();
       await expect(form).toBeHidden();
-      const outcome = view.locator('[data-testid=appointment-series-outcome]');
+      const outcome = toastWithId(page, 'appointment-series-outcome');
       await expect(outcome).toContainText(/\d+ appointments? booked/);
       const series = psql(`select id from appointment_recurring where customer_id = '${who.customer.id}'`);
       const booked = () => Number(psql(`select count(*) from appointment_appointment where recurring_id = '${series}' and status <> 'cancelled' and deleted_at is null`));

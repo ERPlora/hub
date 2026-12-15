@@ -12,10 +12,9 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
 } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonInput } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
@@ -159,7 +158,6 @@ const recall = useCommand('kitchen.ticket.recall');
 const reprint = useCommand('kitchen.ticket.reprint');
 const cancel = useCommand('kitchen.ticket.cancel');
 const STEPS = { start, ready, serve, recall } as const;
-const actionError = ref<ApiError | null>(null);
 
 const target = ref<TicketRowOut | null>(null);
 const detailOpen = ref(false);
@@ -170,11 +168,10 @@ const reason = ref('');
 const canDismiss = useUnsavedFormOnOpen('kitchen-tickets-cancel', reason, cancelOpen);
 
 async function step(run: () => Promise<unknown>): Promise<void> {
-  actionError.value = null;
   try {
     await run();
   } catch (refused) {
-    actionError.value = refused as ApiError;
+    toastError((refused as ApiError)?.message || t('kitchen.tickets.actionError'));
   }
 }
 
@@ -222,14 +219,6 @@ async function confirmCancel(): Promise<void> {
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="actionError"
-      tone="danger"
-      data-testid="kitchen-tickets-action-error"
-      :heading="$t('kitchen.tickets.actionError')"
-    >
-      {{ actionError.message }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
