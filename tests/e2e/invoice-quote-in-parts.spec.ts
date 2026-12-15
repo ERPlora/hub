@@ -78,6 +78,16 @@ async function paper(page: Page): Promise<void> {
   await expect(shown(page).locator('[data-testid=invoice-create-series]')).toHaveJSProperty('value', 'FACT');
 }
 
+/** Takes the «Supplies» section and its item off the sheet, each through its «⋮». */
+async function removeSupplies(page: Page, sheet: Locator): Promise<void> {
+  await sheet.locator('[data-testid=sheet-row-5-more]').click();
+  await page.locator('[data-testid=sheet-row-5-menu-remove]').last().click();
+  await expect(sheet.locator('[data-testid=sheet-row-5]')).toHaveCount(0);
+  await sheet.locator('[data-testid=sheet-row-4-more]').click();
+  await page.locator('[data-testid=sheet-row-4-menu-remove]').last().click();
+  await expect(sheet.locator('[data-testid=sheet-row-4]')).toHaveCount(0);
+}
+
 /** What each row of the sheet says, in its order. */
 const rowTexts = (sheet: Locator): Promise<string[]> =>
   sheet.locator('textarea.sheet-row__description').evaluateAll((rows) => rows.map((row) => (row as HTMLTextAreaElement).value));
@@ -100,12 +110,7 @@ test('INVOICE-F35: a quote invoiced a week at a time is partially invoiced, and 
   // The first week: eight hours, retold, without the supplies, the footnote or «Attention of».
   await sheet.locator('[data-testid=sheet-row-2-description]').fill('Hours of work, first week');
   await sheet.locator('[data-testid=sheet-row-2-qty]').fill('8');
-  await sheet.locator('[data-testid=sheet-row-5-more]').click();
-  await page.locator('[data-testid=sheet-row-5-menu-remove]').last().click();
-  await expect(sheet.locator('[data-testid=sheet-row-5]')).toHaveCount(0);
-  await sheet.locator('[data-testid=sheet-row-4-more]').click();
-  await page.locator('[data-testid=sheet-row-4-menu-remove]').last().click();
-  await expect(sheet.locator('[data-testid=sheet-row-4]')).toHaveCount(0);
+  await removeSupplies(page, sheet);
   await sheet.locator('[data-testid=sheet-block-footnote-more]').click();
   await page.locator('[data-testid=sheet-block-footnote-menu-remove]').last().click();
   await expect(sheet.locator('[data-testid=sheet-footnote]')).toHaveCount(0);
@@ -175,12 +180,7 @@ test('INVOICE-F35: converting again leaves out a section invoiced in full, its t
   await login(page, A, '/invoice/quotes');
   await openQuote(page, labourFirst);
   const sheet = await convert(page, labourFirst);
-  await sheet.locator('[data-testid=sheet-row-5-more]').click();
-  await page.locator('[data-testid=sheet-row-5-menu-remove]').last().click();
-  await expect(sheet.locator('[data-testid=sheet-row-5]')).toHaveCount(0);
-  await sheet.locator('[data-testid=sheet-row-4-more]').click();
-  await page.locator('[data-testid=sheet-row-4-menu-remove]').last().click();
-  await expect(sheet.locator('[data-testid=sheet-row-4]')).toHaveCount(0);
+  await removeSupplies(page, sheet);
   await expect.poll(() => rowTexts(sheet)).toEqual(['Labour', 'Hours of work', 'Done on site']);
   await issueSheet(page);
 
