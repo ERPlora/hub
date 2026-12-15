@@ -379,10 +379,10 @@ available…"): the detail offers neither **+** nor **Edit**, only **Remove**.
 Involved: none
 
 ### PRICING-F09 See the discount rules
-<!-- from WORKBOOK.md sha256:07c2ba5669b2 -->
+<!-- from WORKBOOK.md sha256:2e2de5ba2ceb -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee, assistant
-Screen: Price Lists › Discounts
+Screen: Price Lists (Discounts tab)
 Steps:
 1. In **Price Lists**, tap the **Discounts** tab: the active discount rules.
 2. Search, sort or filter (Status **Inactive** shows the deactivated ones).
@@ -392,10 +392,10 @@ If it fails: the table's notice with "Retry".
 Involved: Inventory, Customers
 
 ### PRICING-F10 Create a discount rule
-<!-- from WORKBOOK.md sha256:d93df87d975f -->
+<!-- from WORKBOOK.md sha256:bf5c61886efb -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
-Screen: Price Lists › Discounts
+Screen: Price Lists (Discounts tab)
 Steps:
 1. **+** in the **Discounts** tab: **New discount rule**.
 2. **Code** and **Name** (required; the code, unique).
@@ -428,10 +428,10 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, **Cr
 Involved: Inventory, Services, Customers
 
 ### PRICING-F11 Edit a rule
-<!-- from WORKBOOK.md sha256:7b3de1e5723b -->
+<!-- from WORKBOOK.md sha256:b67b12703367 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
-Screen: Price Lists › Discounts
+Screen: Price Lists (Discounts tab)
 Steps:
 1. **Edit** on the row: **Editing rule — Happy hour**.
 2. Change whatever you want and **Save**.
@@ -443,10 +443,10 @@ If it fails: the same refusals as when creating.
 Involved: Inventory, Services, Customers, Sales
 
 ### PRICING-F12 Deactivate or reactivate a rule
-<!-- from WORKBOOK.md sha256:86356853d242 -->
+<!-- from WORKBOOK.md sha256:fe061d03f300 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
-Screen: Price Lists › Discounts
+Screen: Price Lists (Discounts tab)
 Steps:
 1. **Deactivate** and confirm "Happy hour will stop applying to new sales.".
 2. To use it again, filter by **Inactive** and tap **Activate**.
@@ -575,10 +575,10 @@ list does not exist.". The refusal shows inside the confirmation.
 Involved: none
 
 ### PRICING-F17 Delete a discount rule
-<!-- from WORKBOOK.md sha256:86fdfecfb9db -->
+<!-- from WORKBOOK.md sha256:f768235294b5 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
-Screen: Price Lists › Discounts
+Screen: Price Lists (Discounts tab)
 Steps:
 1. **Delete** in the "⋮" menu of the rule's row, active or deactivated.
 2. Confirm "Happy hour disappears and stops applying to new sales. Sales already made do not change.".

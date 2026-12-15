@@ -367,7 +367,7 @@ Implicados: ninguno
 ### PRICING-F09 Ver las reglas de descuento
 Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, empleado, asistente
-Pantalla: Tarifas › Descuentos
+Pantalla: Tarifas (pestaña Descuentos)
 Pasos:
 1. En **Tarifas**, pulsa la pestaña **Descuentos**: las reglas de descuento activas.
 2. Busca, ordena o filtra (Estado **Inactivas** enseña las desactivadas).
@@ -379,7 +379,7 @@ Implicados: Inventario, Clientes
 ### PRICING-F10 Crear una regla de descuento
 Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
-Pantalla: Tarifas › Descuentos
+Pantalla: Tarifas (pestaña Descuentos)
 Pasos:
 1. **+** en la pestaña **Descuentos**: **Nueva regla de descuento**.
 2. **Código** y **Nombre** (obligatorios; el código, único).
@@ -415,7 +415,7 @@ Implicados: Inventario, Servicios, Clientes
 ### PRICING-F11 Editar una regla
 Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
-Pantalla: Tarifas › Descuentos
+Pantalla: Tarifas (pestaña Descuentos)
 Pasos:
 1. **Editar** en la fila: **Editar regla — Happy hour**.
 2. Cambia lo que quieras y **Guardar**.
@@ -429,7 +429,7 @@ Implicados: Inventario, Servicios, Clientes, Ventas
 ### PRICING-F12 Desactivar o reactivar una regla
 Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
-Pantalla: Tarifas › Descuentos
+Pantalla: Tarifas (pestaña Descuentos)
 Pasos:
 1. **Desactivar** y confirma «Happy hour dejará de aplicarse a las ventas nuevas.».
 2. Para volver a usarla, filtra por **Inactivas** y pulsa **Activar**.
@@ -554,7 +554,7 @@ Implicados: ninguno
 ### PRICING-F17 Borrar una regla de descuento
 Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
-Pantalla: Tarifas › Descuentos
+Pantalla: Tarifas (pestaña Descuentos)
 Pasos:
 1. **Borrar** en el menú «⋮» de la fila de la regla, activa o desactivada.
 2. Confirma «Happy hour desaparece y deja de aplicarse a las ventas nuevas. Las ventas ya hechas no cambian.».
