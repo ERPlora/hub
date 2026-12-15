@@ -1,9 +1,10 @@
 """The reads that find what a write of Sales takes by the words a person said, as that write finds it: a section, a quick
-note, the section, the service and the menu of a line, a payment method and the customer of a charge. One record fits: its id and its name;
-several: Sales' (or the other app's) refusal that names them; none: the refusal the write gives (hub#3364, BASE-F97)."""
+note, the section, the service, the menu and the dishes of a line, a payment method and the customer of a charge. One record fits:
+its id and its name; several: Sales' (or the other app's) refusal that names them; none: the refusal the write gives
+(hub#3364, BASE-F97)."""
 
 import pytest
-from live.context import system_context
+from live.context import OperationContext, system_context
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 from live.operations import INTERNAL, registry
 
@@ -17,6 +18,7 @@ READS = (
     "sale.order_line.department",
     "sale.order_line.service",
     "sale.order_line.menu",
+    "sale.order_line.dish",
     "sale.payment_method.find",
     "sale.sale.customer",
 )
@@ -100,6 +102,56 @@ def test_the_menu_of_a_line_is_found_as_menus_finds_it():
     assert found(read, {"combo_id": made["Menu for kids"]}) == (made["Menu for kids"], "Menu for kids")
     assert refused(read, {"combo": "menu"}) == "combo.combo_ambiguous"
     assert refused(read, {"combo": "Brunch"}) == "not_found"
+
+
+@pytest.fixture
+def menus():
+    """«Menu of the day», whose «Starters» offer «Lentils» and «Lentil soup» and whose «Desserts» offer «Café con leche
+    ice cream», and «Menu for kids», whose «Starters» offer «Lentils» too."""
+    for menu in ("Menu of the day", "Menu for kids"):
+        setup("combo.combo.create", {"name": menu, "price": 1350, "tax_category_key": "restaurant.food"})
+        setup("combo.group.create", {"combo": menu, "name": "Starters"})
+    setup("combo.group.create", {"combo": "Menu of the day", "name": "Desserts"})
+    for name, sku in (("Lentils", "LEN"), ("Lentil soup", "LSO"), ("Café con leche ice cream", "CAF")):
+        setup("inventory.product.create", {"name": name, "sku": sku, "price": 500, "tax_category_key": "restaurant.food"})
+    picked = {}
+    for menu, course, sku in (
+        ("Menu of the day", "Starters", "LEN"), ("Menu of the day", "Starters", "LSO"),
+        ("Menu of the day", "Desserts", "CAF"), ("Menu for kids", "Starters", "LEN"),
+    ):
+        picked[(menu, sku)] = str(setup("combo.option.create", {"combo": menu, "group": course, "product": sku}).id)
+    return picked
+
+
+def test_the_dish_of_a_menu_line_is_found_inside_its_menu_as_the_charge_finds_it(menus):
+    """The same search Menus prices the line with: «cafe» without its accent, the course by part of its name; a dish of
+    another menu is none of this one."""
+    read = "sale.order_line.dish"
+    lentils = (menus[("Menu of the day", "LEN")], "Lentils")
+    assert found(read, {"combo": "of the day", "product": "LEN"}) == lentils
+    assert found(read, {"combo": "kids", "product": "LEN"}) == (menus[("Menu for kids", "LEN")], "Lentils")
+    assert found(read, {"combo": "of the day", "product": "cafe", "group": "dessert"}) == (
+        menus[("Menu of the day", "CAF")], "Café con leche ice cream",
+    )
+    assert found(read, {"combo": "of the day", "product": "soup", "group": "starter"}) == (
+        menus[("Menu of the day", "LSO")], "Lentil soup",
+    )
+    assert refused(read, {"combo": "of the day", "product": "lent"}) == "combo.option_ambiguous"
+    assert refused(read, {"combo": "kids", "product": "cafe"}) == "not_found"
+    assert refused(read, {"combo": "menu", "product": "LEN"}) == "combo.combo_ambiguous"
+
+
+@pytest.mark.parametrize("read", ["sale.order_line.menu", "sale.order_line.dish"])
+def test_whoever_may_sell_a_menu_reads_its_menu_and_its_dishes_without_seeing_the_sales(menus, read):
+    """Adding to a check, charging, or approving a discount over the limit: every write of a menu line asks for one of
+    them (and Menus, to see its menus); seeing the sales is no part of it."""
+    said = {"combo": "of the day", "product": "LEN"} if read.endswith("dish") else {"combo": "of the day"}
+    for permission in ("sale.add_sale", "sale.take_payment", "sale.discount_over_limit"):
+        seller = OperationContext(scope=A, actor="tester", permissions=frozenset({permission, "combo.view"}))
+        assert run(read, said, seller).id, permission
+    accountant = OperationContext(scope=A, actor="tester", permissions=ctx_for("hub_accountant").permissions | {"combo.view"})
+    with pytest.raises(PermissionDenied):
+        run(read, said, accountant)
 
 
 def test_a_payment_method_is_found_by_its_name_or_its_type():

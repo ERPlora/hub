@@ -5,6 +5,8 @@ with that same read before any card: words several fit, or none, draw no card an
 holds only for what the card showed (hub#3364, SALE-F01, SALE-F04, SALE-F09, SALE-F12, SALE-F20, SALE-F29, SALE-F30, SALE-F31,
 SALE-F35, SALE-F36, SALE-F38, BASE-F97)."""
 
+import dataclasses
+
 import pytest
 from live.context import system_context
 from live.operations import get
@@ -63,7 +65,7 @@ def found_cases(order: str, sale: str) -> list[tuple[str, dict, dict]]:
         ("sale.order.add_line", {"order_id": order, "product": "white"}, {"product": "White coffee"}),
         ("sale.order.add_open_line", {"order_id": order, "department": "bak", "unit_price": 350}, {"department": "Bakery"}),
         ("sale.order.add_service_line", {"order_id": order, "service": "hair"}, {"service": "Haircut"}),
-        ("sale.order.add_combo_line", {"order_id": order, **menu}, {"combo": "Menu of the day"}),
+        ("sale.order.add_combo_line", {"order_id": order, **menu}, {"combo": "Menu of the day", "choices": ["Lentils"]}),
         ("sale.sale.print", {"sale": sale}, {"sale": sale}),
         ("sale.sale.void", {"sale": sale, "reason": "Charged twice"}, {"sale": sale}),
         ("sale.sale.refund", {"sale": sale, "reason": "Cold"}, {"sale": sale}),
@@ -144,7 +146,7 @@ def test_the_lines_of_a_new_check_and_of_a_charge_say_what_each_one_finds(shop):
         "lines": ["White coffee"],
         "open_lines": ["Bakery · €3.50"],
         "service_lines": ["Haircut"],
-        "combo_lines": ["Menu of the day · LEN"],
+        "combo_lines": ["Menu of the day · Lentils"],
     }
     for said in (opened, charged):
         assert {name: said[name] for name in painted} == painted
@@ -181,6 +183,55 @@ def test_a_charge_that_waits_for_an_approval_names_no_customer_to_whoever_may_no
         assert [(done["outcome"], done["code"]) for done in plan["executed"]] == [("refused", "permission_denied")]
         assert "Gómez" not in str(plan) and "García" not in str(plan)
     assert turn_as(accountant, call(write, A_CHARGE))["confirm"]["operation"] == write
+
+
+def test_the_dish_of_a_menu_is_said_as_found_inside_the_menu_of_its_line(shop):
+    """«LEN» is «Lentils» of the menu each line names, the one the charge will price; the course it is picked in goes as
+    the person said it. A dish none of the menu's fits stays as said, never one of another menu."""
+    setup("inventory.product.create", {"name": "Lemon tart", "sku": "LMT", "price": 450, "tax_category_key": FOOD})
+    setup("combo.group.create", {"combo": "Menu for kids", "name": "Desserts"})
+    setup("combo.option.create", {"combo": "Menu for kids", "group": "Desserts", "product": "LMT"})
+    lines = [
+        {"combo": "of the day", "choices": [{"product": "LEN"}, {"product": "tart"}]},
+        {"combo": "kids", "choices": [{"product": "tart", "group": "dessert"}]},
+    ]
+    said = card_of("sale.order.open", {"combo_lines": lines}, "en")
+    assert said["combo_lines"] == ["Menu of the day · Lentils, tart", "Menu for kids · Lemon tart"]
+    added = card_of("sale.order.add_combo_line", {"order_id": shop["order"], **lines[1]}, "en")
+    assert added["choices"] == ["Lemon tart · dessert"]
+
+
+def with_of_sales(*permissions: str):
+    """A person whose role gives, of Sales, only ``permissions``, and sees the menus of Menus: everything else of the
+    Hub an administrator has."""
+    everything = ctx_for(language="es")
+    kept = {held for held in everything.permissions if not held.startswith("sale.")}
+    return dataclasses.replace(everything, permissions=frozenset({*kept, *permissions}))
+
+
+def test_whoever_may_sell_a_menu_without_seeing_the_sales_gets_its_card_with_its_menu_and_dishes(shop):
+    """Adding a menu to a check asks to build a check, and charging one to take the payment: not to see the sales."""
+    menu = {"combo": "of the day", "choices": [{"product": "LEN"}]}
+    cases = [
+        ("sale.order.add_combo_line", {"order_id": shop["order"], **menu}, "choices", ["Lentils"]),
+        ("sale.order.open", {"combo_lines": [menu]}, "combo_lines", ["Menu of the day · Lentils"]),
+    ]
+    for write, arguments, datum, expected in cases:
+        seller = with_of_sales(get(write).permission)
+        assert not seller.has("sale.view_sale")  # positive control: they do not see the sales
+        plan = turn_as(seller, call(write, arguments))
+        assert (plan["confirm"] or {}).get("operation") == write, (write, plan["executed"])
+        assert {field["name"]: field["value"] for field in plan["confirm"]["fields"]}[datum] == expected, write
+
+
+def test_whoever_may_do_everything_in_sales_but_build_a_check_gets_no_card_of_a_menu_and_hears_no_dish_named(shop):
+    seller = with_of_sales(*(permission for permission in ctx_for().permissions
+                             if permission.startswith("sale.") and permission != "sale.add_sale"))
+    menu = {"combo": "of the day", "choices": [{"product": "LEN"}]}
+    plan = turn_as(seller, call("sale.order.add_combo_line", {"order_id": shop["order"], **menu}))
+    refused = [(done["outcome"], done["code"]) for done in plan["executed"]]
+    assert (plan["confirm"], refused) == (None, [("refused", "not_available")])
+    assert "Lentils" not in str(plan["append"]) and "Menu of the day" not in str(plan["append"])
 
 
 def test_an_open_price_line_at_a_tax_category_draws_its_card(shop):
