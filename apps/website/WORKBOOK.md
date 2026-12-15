@@ -382,7 +382,8 @@ Entra: la dirección del negocio.
 Sale: la página publicada, con su propia política de seguridad (sin scripts del usuario: solo el paquete de la
 página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el logotipo o la inicial del nombre. La
 barra de arriba despliega sus enlaces en un ordenador y los pliega en su menú en un móvil o en una tableta en vertical,
-sin partir nunca una palabra. El nombre de la barra, de la cabecera sin título, del pie y de la pestaña es el que
+sin partir nunca una palabra que quepa en su línea. El nombre de la barra, de la cabecera sin título, del pie y de
+la pestaña es el que
 escribió el propietario o, vacío, el del negocio en **Ajustes › Negocio**, y un cambio de ese nombre en erplora.com se
 ve en la siguiente visita. La
 página le dice al buscador cuál es su dirección principal: el dominio propio del negocio si se abre en él (BASE-F110),
