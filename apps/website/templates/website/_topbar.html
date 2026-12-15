@@ -1,11 +1,11 @@
 {% load i18n %}<header data-ep-section="topbar" class="{{ header_class }}">
-  <nav class="navbar navbar-expand-md py-3{% if nav_class %} {{ nav_class }}{% endif %}"{% if nav_theme %} data-bs-theme="{{ nav_theme }}"{% endif %}>
+  <nav class="navbar navbar-expand-lg py-3{% if nav_class %} {{ nav_class }}{% endif %}"{% if nav_theme %} data-bs-theme="{{ nav_theme }}"{% endif %}>
     <div class="container">
       <a class="navbar-brand d-flex align-items-center gap-2 {{ brand_class }}" href="/">
         {% if content.topbar.logo %}<img class="ws-logo {{ logo_class }}" src="{{ content.topbar.logo.url }}" alt="{{ site_name }}">{% endif %}
         <span>{{ site_name }}</span>
       </a>
-      <div class="d-flex align-items-center gap-2 order-md-last">
+      <div class="d-flex align-items-center gap-2 order-lg-last">
         <a class="{{ login_class }}" href="{{ login_url }}" data-ep-login>{% translate "Log in" context "website" %}</a>
         {% if body or menus %}<button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#ws-nav" aria-controls="ws-nav" aria-expanded="false" aria-label="{% translate "Menu" context "website" %}"><span class="navbar-toggler-icon"></span></button>{% endif %}
       </div>
