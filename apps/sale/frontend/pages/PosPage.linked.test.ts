@@ -5,7 +5,7 @@
 import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
-import { click, settle } from '../__tests__/mount-sale';
+import { click, errorFrame, settle } from '../__tests__/mount-sale';
 import { CHECK, freshEachTest, setup } from '../__tests__/pos-page';
 import DirtyCheckDialog from '../components/pos/DirtyCheckDialog.vue';
 import ParkSheet from '../components/pos/ParkSheet.vue';
@@ -204,6 +204,14 @@ describe('PosPage: a check opened by its address (/sale/pos?order=<id>, APPOINTM
   it('mounted afresh, the check it had comes back without lines: the address’s check opens at once', async () => {
     const s = await afreshWhileSelling();
     await s.result('sale.order.get', order({ id: 'o1', lines: [] }), { order_id: 'o1' });
+    await settle();
+    expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(false);
+    expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o7');
+  });
+
+  it('mounted afresh, the check it had no longer exists: it is let go and the address’s check opens', async () => {
+    const s = await afreshWhileSelling();
+    s.net.lastStream().push(errorFrame(s.subId('sale.order.get'), 'sale.order_not_found'));
     await settle();
     expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(false);
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o7');
