@@ -115,18 +115,23 @@ NIF…» (busca también la empresa), que no mira el email ni el teléfono. En l
 Tocar una fila abre la ficha.
 
 #### Ficha de cliente
-El nombre y los botones que permite el perfil: **Editar**, **Eliminar**, **Fusionar con…** y
-**Borrar datos personales** (el empleado ve **Fusionar con…**, que hace con el PIN de un responsable).
-Bloques: los datos (Email, Teléfono, NIF/CIF, Empresa, Dirección,
-Etapa, Origen, Canal preferido, Compras, Gastado, Última compra, Activo, notas internas, cumpleaños,
-aniversario y campos personalizados); «Grupos» y «Etiquetas» con casillas; «Consentimiento de
-marketing» con una línea por canal y «Todo lo que se decidió»; «Añadir nota»; «Actividad»;
-«Compras», una tabla con la fecha, el importe y el estado de cada venta; «Pedidos enlazados», una tabla con cada
-pedido como lo nombra Ventas (mientras está abierto, su mesa, su título o su importe y la hora a la que se abrió;
-ya cobrado, su título y el número de su venta, el que se busca en Ventas; «—» si quien mira no puede ver ventas,
-nunca un identificador) y cuándo se enlazó; y al final los bloques de otras apps (hoy, el
-«Historial de visitas» de Citas). Quien no ve el contacto de los clientes tiene la ficha sin «Email» ni «Teléfono»
-y el consentimiento sin la dirección para la que se dio.
+El nombre y, debajo, tres pestañas: **Datos**, **Compras** y **Pedidos**. Abre en **Datos**. La pestaña queda en
+la dirección, así que al recargar o al abrir un enlace se ve la misma; cambiar de pestaña no añade pasos a
+**← Volver**, que sale de la ficha.
+- **Datos**: los botones que permite el perfil, **Editar**, **Eliminar**, **Fusionar con…** y **Borrar datos
+  personales** (el empleado ve **Fusionar con…**, que hace con el PIN de un responsable), y los bloques: los datos
+  (Email, Teléfono, NIF/CIF, Empresa, Dirección, Etapa, Origen, Canal preferido, Compras, Gastado, Última compra,
+  Activo, notas internas, cumpleaños, aniversario y campos personalizados); «Salud y alergias»; «Grupos» y
+  «Etiquetas» con casillas; «Consentimiento de marketing» con una línea por canal y «Todo lo que se decidió»;
+  «Añadir nota»; «Actividad»; y al final los bloques de otras apps (hoy, el «Historial de visitas» de Citas).
+- **Compras**: la tabla «Compras», que ocupa la pantalla, con la fecha, el importe y el estado de cada venta.
+- **Pedidos**: la tabla «Pedidos enlazados», que ocupa la pantalla, con cada pedido como lo nombra Ventas (mientras
+  está abierto, su mesa, su título o su importe y la hora a la que se abrió; ya cobrado, su título y el número de su
+  venta, el que se busca en Ventas; «—» si quien mira no puede ver ventas, nunca un identificador) y cuándo se
+  enlazó.
+
+Quien no ve el contacto de los clientes tiene la ficha sin «Email» ni «Teléfono» y el consentimiento sin la
+dirección para la que se dio.
 
 ### Grupos
 Los grupos ordenan a tus clientes, por ejemplo «Socios» o «Empresas». Aquí los creas, les cambias el nombre o el
@@ -276,15 +281,17 @@ Actor: todos
 Pantalla: Ficha de cliente
 Pasos:
 1. Desde **Clientes**, toca la fila.
-2. La ficha enseña todos sus datos (también notas internas, cumpleaños, aniversario y campos personalizados; un
-   cumpleaños sin año, como «12 de marzo»), sus grupos y etiquetas, su consentimiento por canal, la actividad (más
-   reciente primero, 50 por página; cada entrada dice cuándo y quién: la persona por su nombre (el de Mi perfil o,
-   sin él, el de su cuenta) o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el correo
-   entero; la API key por el suyo, o «Lo hizo la plataforma» cuando no la hizo nadie en persona, como la compra
-   que apunta una venta cobrada, una automatización o una recuperación desde una copia aparte), sus compras y los
-   bloques de otras apps. El email, el teléfono y la dirección para la que se dio cada consentimiento, solo a
-   quien ve el contacto de los clientes.
-3. **← Volver** regresa a la lista.
+2. La ficha abre en su pestaña **Datos**, que enseña todos sus datos (también notas internas, cumpleaños,
+   aniversario y campos personalizados; un cumpleaños sin año, como «12 de marzo»), sus grupos y etiquetas, su
+   consentimiento por canal, la actividad (más reciente primero, 50 por página; cada entrada dice cuándo y quién:
+   la persona por su nombre (el de Mi perfil o, sin él, el de su cuenta) o, si no tiene ninguno, por lo que va antes
+   de la @ de su correo, nunca el correo entero; la API key por el suyo, o «Lo hizo la plataforma» cuando no la hizo
+   nadie en persona, como la compra que apunta una venta cobrada, una automatización o una recuperación desde una
+   copia aparte) y los bloques de otras apps. El email, el teléfono y la dirección para la que se dio cada
+   consentimiento, solo a quien ve el contacto de los clientes.
+3. Las pestañas **Compras** y **Pedidos** enseñan sus compras (CUSTOMER-F23) y sus pedidos enlazados, cada una con
+   su tabla a toda la pantalla. Al recargar se ve la misma pestaña.
+4. **← Volver** regresa a la lista, esté en la pestaña que esté.
 Entra: la ficha y, aparte, su actividad, sus compras y su historial de consentimientos.
 Sale: nada; solo lectura. Si otra persona la cambia mientras está abierta, se ve el cambio sin
 recargar.
@@ -662,7 +669,8 @@ Pasos:
 Entra: el pedido y el cliente (o ninguno), con el permiso de quien está en la caja.
 Sale: el enlace cliente ↔ pedido y su aviso (`customer.order.linked` o `customer.order.unlinked`).
 Venta lo lee para devolver el cliente a la cuenta (CUSTOMER-F17) y, al cobrar una cuenta sin decir el
-cliente (por el asistente o la API), para que la venta sea suya (SALE-F01).
+cliente (por el asistente o la API), para que la venta sea suya (SALE-F01). La ficha del cliente lo enseña en su
+pestaña **Pedidos**.
 Si falla: la venta sigue; Venta avisa «No se ha podido unir el cliente a la cuenta. Vuelve a
 elegirlo.» (o con el motivo que dé Clientes). Un cliente que ya no está disponible no se enlaza.
 Implicados: SALE-F01, SALE-F17, APPOINTMENT-F17
@@ -724,10 +732,11 @@ Estado: hecho
 Actor: todos
 Pantalla: Ficha de cliente
 Pasos:
-1. Abre la ficha del cliente desde **Clientes**.
-2. En la tabla «Compras» sale cada venta con su Fecha, su Importe (en la moneda en que se cobró) y su Estado
-   («Cobrada» o «Anulada»), y cada devolución en su propia línea («Devolución», importe en negativo), la más
-   reciente primero, por páginas; se ordena por cualquiera de las tres columnas y se filtra por estado.
+1. Abre la ficha del cliente desde **Clientes** y toca su pestaña **Compras**.
+2. En la tabla «Compras», que ocupa la pantalla, sale cada venta con su Fecha, su Importe (en la moneda en que se
+   cobró) y su Estado («Cobrada» o «Anulada»), y cada devolución en su propia línea («Devolución», importe en
+   negativo), la más reciente primero, por páginas; se ordena por cualquiera de las tres columnas y se filtra por
+   estado.
 Entra: el historial de compras de la ficha.
 Sale: nada; solo lectura.
 Si falla: «Sin compras.» si no hay ninguna.

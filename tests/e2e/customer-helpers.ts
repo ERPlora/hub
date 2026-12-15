@@ -114,6 +114,14 @@ export function cleanUp(): void {
   createdIds.clear();
 }
 
+/** Taps a tab of the open customer card, «Purchases» or «Orders», and waits for the address and its table's rows or
+ *  its empty state. */
+export async function openCardTab(page: Page, view: 'purchases' | 'orders'): Promise<void> {
+  await shown(page).locator(`[data-testid=customer-detail-view-${view}]`).click();
+  await expect(page).toHaveURL(new RegExp(`[?&]view=${view}(&|$)`));
+  await expect(shown(page).locator(`[data-testid=customer-${view}-row], [data-testid=customer-${view}-empty]`).first()).toBeVisible();
+}
+
 /** The three sizes every flow of the app is seen at: a phone, a tablet and a desk. */
 export const FLOW_VIEWPORTS = [
   { label: '390', width: 390, height: 844 },

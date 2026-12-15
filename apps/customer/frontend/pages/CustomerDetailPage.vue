@@ -1,11 +1,11 @@
 <script setup lang="ts">
-// The customer card (WORKBOOK «Ficha de cliente»; CUSTOMER-F03–F07, F13–F16, F19, F23, F24), as the
-// product's sheet: the buttons the profile allows (Edit, Delete, Merge with…, Erase personal data),
-// the data — or, editing, the card's form with the custom fields and «Active», saved in one call —,
-// Health and allergies (F32), Groups and Tags, Marketing consent, Add note and Activity, Purchases, Linked orders and, last, the
-// other apps' blocks. Everything is live: what someone else changes shows without reloading; a card
-// deleted, merged or erased meanwhile says «This customer is no longer available.».
-import { InlineFeedback, serverDecimal, useFormRefusal } from '@erplora/ui/components';
+// The customer card (WORKBOOK «Ficha de cliente»; CUSTOMER-F03–F07, F13–F16, F19, F23, F24) in three views, the view
+// in the address. «Details»: the buttons the profile allows (Edit, Delete, Merge with…, Erase personal data), the data —
+// or, editing, the card's form with the custom fields and «Active», saved in one call —, Health and allergies (F32),
+// Groups and Tags, Marketing consent, Add note and Activity and, last, the other apps' blocks. «Purchases» and
+// «Orders»: one table each, filling the page. Everything is live: what someone else changes shows without reloading; a
+// card deleted, merged or erased meanwhile says «This customer is no longer available.».
+import { InlineFeedback, serverDecimal, useFormRefusal, useViewQuery, ViewTabs } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
 import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
@@ -44,6 +44,14 @@ const canDelete = computed(() => session.can('customer.delete'));
 const canMerge = computed(() => session.can('customer.merge') || session.can('customer.manage'));
 const canErase = computed(() => session.can('customer.erase'));
 const { t } = useCustomerI18n();
+
+// The tables keep their parameters in the address under their view's id («purchases.page=2»).
+const { view } = useViewQuery(['details', 'purchases', 'orders'] as const);
+const views = computed(() => [
+  { id: 'details' as const, label: t('customer.views.details') },
+  { id: 'purchases' as const, label: t('customer.views.purchases') },
+  { id: 'orders' as const, label: t('customer.views.orders') },
+]);
 
 const { data: card, status, error } = useLive('customer.customer.detail', () => ({ id: props.id }));
 
@@ -120,7 +128,7 @@ async function save(): Promise<void> {
   <AppPage
     :title="customer?.name ?? $t('customer.detail.title')"
     :back-href="LIST"
-    content-layout="detail"
+    :content-layout="view === 'details' ? 'detail' : 'fill'"
     :tabs="tabs"
     :tabs-label="$t('customer.tabs.label')"
   >
@@ -160,7 +168,15 @@ async function save(): Promise<void> {
       <ion-spinner data-testid="customer-detail-loading" />
     </div>
 
-    <template v-if="customer">
+    <ViewTabs
+      v-if="customer"
+      v-model="view"
+      :views="views"
+      :label="$t('customer.views.label')"
+      testid="customer-detail-view"
+    />
+
+    <template v-if="customer && view === 'details'">
       <div
         class="customer-detail__actions"
         data-testid="customer-detail-actions"
@@ -267,7 +283,7 @@ async function save(): Promise<void> {
     </template>
 
     <div
-      v-if="!failed"
+      v-if="!failed && view === 'details'"
       v-show="customer"
       data-testid="customer-detail-blocks"
     >
@@ -310,15 +326,22 @@ async function save(): Promise<void> {
         />
       </section>
 
-      <section class="customer-detail__panel">
-        <PurchaseHistory :customer-id="id" />
-      </section>
-
-      <section class="customer-detail__panel">
-        <LinkedOrders :customer-id="id" />
-      </section>
-
       <CustomerCardBlocks :customer-id="id" />
+    </div>
+    <div
+      v-else-if="!failed"
+      v-show="customer"
+      class="page-fill"
+      data-testid="customer-detail-table"
+    >
+      <PurchaseHistory
+        v-if="view === 'purchases'"
+        :customer-id="id"
+      />
+      <LinkedOrders
+        v-else
+        :customer-id="id"
+      />
     </div>
 
     <CustomerDeleteDialog

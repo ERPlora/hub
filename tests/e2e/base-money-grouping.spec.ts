@@ -17,7 +17,7 @@ import { hostPage, login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { type Card, cleanUp as cleanCustomers, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile } from './customer-helpers';
+import { type Card, cleanUp as cleanCustomers, createCard, customersReady, e2eName, openCardTab, rowNamed, searchList, spanishMobile } from './customer-helpers';
 import { dialog } from './inventory-helpers';
 import { noHorizontalScroll, post } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
@@ -192,6 +192,7 @@ for (const language of LANGUAGES) {
         await expect(facts, where).not.toContainText(UNGROUPED);
         await facts.getByText(language.amount).scrollIntoViewIfNeeded();
         await capture(page, `${KEY}-customer-facts-${where}`);
+        await openCardTab(page, 'purchases');
         const purchase = shown(page).locator('[data-testid=customer-purchases-row]').first();
         await expect(purchase, where).toContainText(language.amount);
         await expect(purchase, where).not.toContainText(UNGROUPED);
