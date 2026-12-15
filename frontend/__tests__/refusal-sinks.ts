@@ -10,7 +10,7 @@ export interface Sink {
 }
 
 /** The arguments of the call whose `(` is just before `from`, split at its own commas, with where each sits. */
-function argumentsOf(text: string, from: number): Sink[] {
+export function argumentsOf(text: string, from: number): Sink[] {
   const found: Sink[] = [];
   let depth = 0;
   let start = from;
