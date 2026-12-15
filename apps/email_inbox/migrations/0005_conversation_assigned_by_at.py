@@ -22,4 +22,9 @@ class Migration(migrations.Migration):
             name='assigned_by',
             field=models.ForeignKey(blank=True, db_column='assigned_by_hub_user_id', null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to='base.hubuser', verbose_name='assigned by'),
         ),
+        migrations.AddField(
+            model_name='conversation',
+            name='last_inbound_stored_at',
+            field=models.DateTimeField(blank=True, null=True, verbose_name="other side's last email kept"),
+        ),
     ]

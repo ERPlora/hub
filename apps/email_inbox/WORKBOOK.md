@@ -381,6 +381,8 @@ Pasos:
    instalada, cada uno avisa con una notificación del sistema, con el nombre de quien escribe (sin nombre, su
    dirección, enmascarada a quien no ve el contacto de los clientes) y el asunto; al tocarla se abre esa conversación.
    El de una conversación asignada avisa solo a quien la lleva; el de una sin asignar, a todos los que ven su cuenta.
+   Cuenta cuándo llega el correo al Hub, no la fecha que trae: uno escrito antes de asignar la conversación que el Hub
+   lee después avisa a quien la lleva.
 Entra: los correos nuevos de la bandeja de entrada y de la de enviados de cada cuenta conectada.
 Sale: una conversación por hilo, con sus correos: quién, a quién, cuándo, el asunto, el texto, el formato saneado y
 los datos de sus adjuntos (el adjunto sigue en el buzón). El buzón no cambia: nada se marca como leído, se mueve ni se
@@ -794,7 +796,7 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.account.count_rejected` | Cuántas cuentas han dejado de aceptar su contraseña: el aviso de la campana para quien puede configurar; no es herramienta del asistente | F03 |
 | `email_inbox.account.count_signed_out` | Cuántas cuentas de Microsoft piden volver a iniciar sesión con Microsoft: su propio aviso de la campana para quien puede configurar; no es herramienta del asistente | F03, F23 |
 | `email_inbox.conversation.count_awaiting_reply` | Cuántas conversaciones de **Importantes** de las cuentas que ve quien pregunta esperan respuesta: lo cuenta la campana; no es herramienta del asistente ni tiene ruta | F05 |
-| `email_inbox.conversation.notices` | Los correos de clientes que esperan respuesta, del más reciente al más antiguo, de **Importantes** y de las cuentas que ve, sin asignar o asignados a quien pregunta: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F05 |
+| `email_inbox.conversation.notices` | Los correos de clientes que esperan respuesta, del más reciente al más antiguo, de **Importantes** y de las cuentas que ve, sin asignar o asignados a quien pregunta (sin una persona detrás, como una automatización, todos), por cuándo llegaron al Hub: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F05 |
 | `email_inbox.conversation.count_assigned` | Cuántas conversaciones de **Importantes** asignadas a quien pregunta por otra persona esperan respuesta: lo cuenta la campana; no es herramienta del asistente ni tiene ruta | F15 |
 | `email_inbox.conversation.assigned_notices` | Las conversaciones de **Importantes** que otra persona le ha asignado a quien pregunta, de la más reciente a la más antigua: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F15 |
 | `email_inbox.note.get` | Una nota por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F17 |
@@ -909,7 +911,8 @@ papel tiene.
   `customer.Customer`; una ficha eliminada cuenta como ninguna), asignada (`assigned_to`, con quién la asignó,
   `assigned_by`, y cuándo, `assigned_at`, que leen los avisos de F15), estado, vista (`important`,
   `other`), sin leer, último correo (hora, asunto, extracto, dirección) y el último correo del otro lado (lo que
-  decide «esperan respuesta»).
+  decide «esperan respuesta»): su fecha, `last_inbound_at`, y cuándo lo guardó el Hub, `last_inbound_stored_at`, que
+  es lo que compara el aviso con `assigned_at` (vacío en lo guardado antes de existir: va por la fecha del correo).
 - `Message`: la conversación, dirección (`inbound`, `outbound`), procedencia (`hub`, `mailbox` para lo leído de
   «Enviados» que no salió del Hub), `Message-ID` (único por cuenta), `In-Reply-To` y `References`, carpeta y UID en el
   servidor (por Graph, su id inmutable en Microsoft, `remote_id`), de, para, cc, `Reply-To`, asunto, hora, texto (sin lo citado, que se guarda aparte para plegarlo), el HTML

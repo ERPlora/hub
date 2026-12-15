@@ -1,6 +1,6 @@
 """What the shared inboxes (WhatsApp and email) tell a person about their conversations: the filters their bell counters
-and device notices share. Each works on a conversation with ``assigned_to``, ``assigned_by``, ``assigned_at`` and
-``last_inbound_at``; ``person_id`` is the caller's ``base.HubUser`` id, ``None`` when no person is behind the request."""
+and device notices share. Each works on a conversation with ``assigned_to``, ``assigned_by`` and ``assigned_at``;
+``person_id`` is the caller's ``base.HubUser`` id, ``None`` when no person is behind the request."""
 
 import datetime as dt
 from uuid import UUID
@@ -25,11 +25,11 @@ def given_since(person_id: UUID | None, since: dt.datetime) -> Q:
     return given_by_another(person_id) & Q(assigned_at__gte=since)
 
 
-def hears_new_messages(person_id: UUID | None) -> Q:
+def hears_new_messages(person_id: UUID | None, arrived: str) -> Q:
     """Whose new messages the person is told of: an unassigned conversation, or theirs with the customer's last message
-    come after it became theirs (what came before, the assignment's own notice told)."""
-    unassigned = Q(assigned_to__isnull=True)
+    ``arrived`` (the field or alias of when the Hub got it) after it became theirs (what came before, the assignment's own
+    notice told). With no person behind (an API key, an automation) there is no assignment to respect: all of them."""
     if person_id is None:
-        return unassigned
-    since_theirs = Q(assigned_at__isnull=True) | Q(last_inbound_at__gt=F("assigned_at"))
-    return unassigned | (Q(assigned_to_id=person_id) & since_theirs)
+        return Q()
+    since_theirs = Q(assigned_at__isnull=True) | Q(**{f"{arrived}__gt": F("assigned_at")})
+    return Q(assigned_to__isnull=True) | (Q(assigned_to_id=person_id) & since_theirs)

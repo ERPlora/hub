@@ -77,7 +77,7 @@ def notices(ctx: OperationContext, data: NoticesIn) -> dict:
     since = data.since or clock.now() - NOTICES_WINDOW
     rows = (
         live_conversations()
-        .filter(AWAITING_REPLY, hears_new_messages(actor_id(ctx)), last_inbound_at__gte=since)
+        .filter(AWAITING_REPLY, hears_new_messages(actor_id(ctx), "last_inbound_at"), last_inbound_at__gte=since)
         .select_related("customer")
         .order_by("-last_inbound_at", "-id")[: data.limit]
     )

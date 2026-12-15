@@ -3,6 +3,7 @@
 nobody) and only the accounts the person sees; a new email of an assigned conversation is told only to whoever has it."""
 
 from django.db.models import QuerySet
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
@@ -12,6 +13,10 @@ from apps.email_inbox.queries import access
 from apps.email_inbox.queries.conversations import AWAITING_REPLY, actor_id, display_name
 from apps.email_inbox.schemas.notices import AssignedCountOut, AwaitingCountOut, NoticeCountIn, NoticesIn, NoticesOut
 from base.inbox_notices import NOTICES_WINDOW, given_by_another, given_since, hears_new_messages
+
+
+#: When the Hub got the customer's last email; by the email's own date for one kept before that was written down.
+ARRIVED = Coalesce("last_inbound_stored_at", "last_inbound_at")
 
 
 def _important(ctx: OperationContext) -> QuerySet[Conversation]:
@@ -55,11 +60,12 @@ def count_awaiting_reply(ctx: OperationContext, data: NoticeCountIn) -> dict:
     ai=INTERNAL,
 )
 def notices(ctx: OperationContext, data: NoticesIn) -> dict:
-    """Each conversation waiting for an answer whose customer wrote since ``data.since``, by their last email, that the
-    caller hears: the device tells each (conversation, email instant) once, so writing again is told again."""
+    """Each conversation waiting for an answer whose customer's last email reached the Hub since ``data.since`` (read
+    late, its own date may be older), that the caller hears: the device tells each (conversation, email instant) once,
+    so writing again is told again."""
     since = data.since or timezone.now() - NOTICES_WINDOW
-    rows = _important(ctx).filter(AWAITING_REPLY, hears_new_messages(actor_id(ctx)), last_inbound_at__gte=since)
-    return _told(ctx, rows, "last_inbound_at", data.limit)
+    rows = _important(ctx).alias(arrived=ARRIVED).filter(AWAITING_REPLY, hears_new_messages(actor_id(ctx), "arrived"))
+    return _told(ctx, rows.filter(arrived__gte=since), "last_inbound_at", data.limit)
 
 
 @operation(

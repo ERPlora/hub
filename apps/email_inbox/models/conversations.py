@@ -84,6 +84,9 @@ class Conversation(UUIDModel):
     # Whose the last email is (inbound or outbound): an open conversation whose last email is inbound waits for a reply.
     last_message_direction = models.CharField(_("last email's direction"), max_length=10, blank=True)
     last_inbound_at = models.DateTimeField(_("other side's last email"), null=True, blank=True)
+    # When the Hub kept that email: a mailbox is read every few minutes, so its own date may come before an assignment
+    # made meanwhile. Empty for what was kept before it was written down, which goes by the email's date.
+    last_inbound_stored_at = models.DateTimeField(_("other side's last email kept"), null=True, blank=True)
     # Plain text that every reply sent from the Hub in this conversation carries at its end, never kept in the reply's
     # own text: the business's chat gives its visitor's link to go on in the chat.
     reply_footer = models.TextField(_("reply footer"), blank=True)

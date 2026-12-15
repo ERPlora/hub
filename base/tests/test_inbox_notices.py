@@ -62,6 +62,7 @@ def test_new_messages_are_heard_of_an_unassigned_conversation_or_ones_own_since_
     chat("+34600000004", assigned_to=luis, last_inbound_at=ago(5))
     chat("+34600000005", assigned_to=marta, assigned_at=ago(10), last_inbound_at=ago(5))
 
-    assert phones(hears_new_messages(luis.pk)) == ["+34600000001", "+34600000002", "+34600000004"]
-    # Nobody behind the request (an API key): only what nobody has.
-    assert phones(hears_new_messages(None)) == ["+34600000001"]
+    assert phones(hears_new_messages(luis.pk, "last_inbound_at")) == ["+34600000001", "+34600000002", "+34600000004"]
+    # Nobody behind the request (an API key, an automation): nobody's assignment to respect, so every conversation.
+    assert phones(hears_new_messages(None, "last_inbound_at")) == [f"+3460000000{n}" for n in range(1, 6)]
+

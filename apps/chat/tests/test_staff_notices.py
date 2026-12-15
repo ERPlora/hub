@@ -1,6 +1,8 @@
 """A visitor's message from the business's chat page, as the team hears it: it lands in the Email inbox, so the bell's
 count of customers waiting and the device's notice tell whoever reaches the chat's account, and nobody else."""
 
+import uuid
+
 from live.live_registry import live_registry
 from live.models import OutboxEvent
 from live.operations import get
@@ -14,6 +16,8 @@ from base.schemas.home import NoticeListIn
 from .conftest import HUB_DB, named, run, visitor
 
 pytestmark = HUB_DB
+
+CARMEN = {"name": "Carmen Ruiz", "email": "carmen@correo.example"}
 
 __all__ = ["make_user"]
 
@@ -56,3 +60,24 @@ def test_a_visitors_chat_message_rings_the_bell_and_the_device_of_whoever_reache
     told = set(OutboxEvent.objects.values_list("name", flat=True))
     assert "email_inbox.message.received" in told
     assert {"base.bell.counters", "base.notice.list"} <= live_registry.affected(["email_inbox.message.received"])
+
+
+def test_a_visitors_message_after_the_conversation_was_given_is_told_only_to_whoever_has_it(make_user):
+    luis = make_user("luis", first_name="Luis")
+    marta = make_user("marta", first_name="Marta")
+    sara = make_user("sara", first_name="Sara", role="hub_manager")
+    people = (luis.person, marta.person, sara.person)
+    Settings.objects.create(account=make_account("citas@salonaurora.example", people=people))
+    sent = run("chat.public.send", {"text": "Hola", "client_key": str(uuid.uuid4()), **CARMEN}, visitor())
+    chat = InboxConversation.objects.get()
+    give = {"id": str(chat.id), "assignee_id": str(luis.person.id)}
+    run("email_inbox.conversation.assign", give, as_person(sara, role="hub_manager"))
+
+    again = {"text": "¿Seguís ahí?", "client_key": str(uuid.uuid4()), "key": sent.key}
+    run("chat.public.send", again, visitor())
+
+    chat.refresh_from_db()
+    assert chat.last_inbound_stored_at >= chat.assigned_at
+    # Luis hears the assignment and the message written after it; Marta, who also sees the chat, hears neither.
+    assert {row[0] for row in inbox_notices(as_person(luis))} == {"email_inbox.assigned", "email_inbox.awaiting_reply"}
+    assert inbox_notices(as_person(marta)) == []

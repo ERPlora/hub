@@ -501,6 +501,9 @@ msgstr "sentido del último correo"
 msgid "other side's last email"
 msgstr "último correo de la otra parte"
 
+msgid "other side's last email kept"
+msgstr "último correo de la otra parte guardado"
+
 msgid "reply footer"
 msgstr "pie de respuesta"
 

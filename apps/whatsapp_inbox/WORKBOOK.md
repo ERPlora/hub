@@ -1150,7 +1150,7 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.conversation.by_phone` | La conversación de un número exacto (formato internacional), o ninguna: para avisar desde otra app | F23, F26 |
 | `whatsapp_inbox.conversation.summary` | Abiertas, sin leer y esperando respuesta, y si el tope del mes está gastado | F09, F13 |
 | `whatsapp_inbox.conversation.count_awaiting_reply` | Cuántos clientes esperan respuesta (abiertas con el último mensaje del cliente o marcadas «Necesita atención»): lo cuenta la campana | F09 |
-| `whatsapp_inbox.conversation.notices` | Los clientes que esperan respuesta en una conversación sin asignar o asignada a quien pregunta, del más reciente al más antiguo, con quién, lo último que escribió y cuándo: los avisos del dispositivo | F09 |
+| `whatsapp_inbox.conversation.notices` | Los clientes que esperan respuesta en una conversación sin asignar o asignada a quien pregunta (sin una persona detrás, como una llave de API o una automatización, todos), del más reciente al más antiguo, con quién, lo último que escribió y cuándo: los avisos del dispositivo | F09 |
 | `whatsapp_inbox.conversation.count_assigned` | Cuántas conversaciones asignadas a quien pregunta por otra persona esperan respuesta: lo cuenta la campana; no es herramienta del asistente ni tiene ruta | F07 |
 | `whatsapp_inbox.conversation.assigned_notices` | Las conversaciones que otra persona le ha asignado a quien pregunta, de la más reciente a la más antigua, con quién y lo último que escribió: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F07 |
 | `whatsapp_inbox.message.list` | Los mensajes de una conversación, del más reciente al más antiguo | F05, F06, F34 |
@@ -1752,7 +1752,8 @@ en la puerta 11 con ese mismo `redirect_uri` (Meta lo exige: error 100/36008). E
 - Los avisos del dispositivo (`notices` de `apps.py`) leen `whatsapp_inbox.conversation.notices`: una
   fila por conversación esperando respuesta con `at` = el último mensaje del cliente (`last_inbound_at`), así que
   el dispositivo, que cuenta cada par (`id`, `at`) una vez, avisa de nuevo cuando el cliente vuelve a escribir.
-  Solo las sin asignar o las de la persona con el mensaje llegado después de asignársela; el aviso `assigned` lee
+  Solo las sin asignar o las de la persona con el mensaje llegado después de asignársela (sin una persona detrás,
+  todas); el aviso `assigned` lee
   `assigned_notices`, con `at` = `assigned_at`, así que una reasignación avisa otra vez. Los filtros de los dos
   son la pieza común `base/inbox_notices.py`, la misma que usa la Bandeja de correo, y las consultas viven en
   `queries/notices.py`.

@@ -92,10 +92,10 @@ def test_the_code_running_during_the_deploy_keeps_connecting_imap_accounts(datab
 
 ASSIGNED_BEFORE = [(APP, "0004_microsoft_accounts_backwards")]
 ASSIGNED_AFTER = [(APP, "0005_conversation_assigned_by_at")]
-ASSIGNED_COLUMNS = {"assigned_by_hub_user_id", "assigned_at"}
+ASSIGNED_COLUMNS = {"assigned_by_hub_user_id", "assigned_at", "last_inbound_stored_at"}
 
 
-def test_0005_writes_down_who_assigned_a_conversation_and_when_and_goes_back(database):
+def test_0005_writes_down_who_assigned_a_conversation_and_when_and_when_its_last_email_came_and_goes_back(database):
     old = migrate(database, ASSIGNED_BEFORE)
     account = old.get_model(APP, "Account").objects.using(database.alias).create(
         address="citas@salon.example", password_token="sealed", **SERVERS
@@ -108,7 +108,8 @@ def test_0005_writes_down_who_assigned_a_conversation_and_when_and_goes_back(dat
 
     assert ASSIGNED_COLUMNS <= columns(database, "email_inbox_conversation")
     conversation = new.get_model(APP, "Conversation").objects.using(database.alias).get()
-    assert (conversation.assigned_by_id, conversation.assigned_at) == (None, None)
+    # What was kept before has none: it goes by its emails' own date.
+    assert (conversation.assigned_by_id, conversation.assigned_at, conversation.last_inbound_stored_at) == (None, None, None)
 
     migrate(database, ASSIGNED_BEFORE)
 

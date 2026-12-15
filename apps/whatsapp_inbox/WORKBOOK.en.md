@@ -1173,7 +1173,7 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 (FLOW-F12), so its notices and answers by WhatsApp keep reading the number.
 
 ### What it offers: reads (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:c4d030b35ce7 -->
+<!-- from WORKBOOK.md sha256:a425245c4658 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
@@ -1182,7 +1182,7 @@ would tell whose it is. They answer by choosing the conversation. Sorting by the
 | `whatsapp_inbox.conversation.by_phone` | The conversation of an exact number (international format), or none: to notify from another app | F23, F26 |
 | `whatsapp_inbox.conversation.summary` | Open, unread and waiting for an answer, and whether the month's cap is spent | F09, F13 |
 | `whatsapp_inbox.conversation.count_awaiting_reply` | How many customers are waiting for an answer (open with the customer's last message or marked "Needs attention"): the bell counts it | F09 |
-| `whatsapp_inbox.conversation.notices` | The customers waiting for an answer in a conversation unassigned or assigned to whoever asks, from the newest to the oldest, with who, what they last wrote and when: the device's notifications | F09 |
+| `whatsapp_inbox.conversation.notices` | The customers waiting for an answer in a conversation unassigned or assigned to whoever asks (with no person behind, such as an API key or an automation, all of them), from the newest to the oldest, with who, what they last wrote and when: the device's notifications | F09 |
 | `whatsapp_inbox.conversation.count_assigned` | How many conversations assigned to whoever asks by someone else are waiting for an answer: the bell counts it; it is no tool of the assistant and has no route | F07 |
 | `whatsapp_inbox.conversation.assigned_notices` | The conversations someone else assigned to whoever asks, from the newest to the oldest, with who and what the customer last wrote: the device's notifications; it is no tool of the assistant and has no route | F07 |
 | `whatsapp_inbox.message.list` | A conversation's messages, from the newest to the oldest | F05, F06, F34 |

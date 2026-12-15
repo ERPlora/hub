@@ -15,7 +15,7 @@ from live.operations import INTERNAL, get
 from apps.email_inbox.models import AccountAccess, Conversation, Message
 from base.sensitive import VIEW_CUSTOMER_CONTACT
 
-from .conftest import HUB_DB, as_person, ctx_for, make_account, make_conversation, run
+from .conftest import HUB_DB, as_person, ctx_for, make_account, make_conversation, run, system
 
 pytestmark = HUB_DB
 
@@ -132,6 +132,49 @@ def test_whoever_does_not_see_the_contact_reads_the_address_masked(team):
     hidden = dataclasses.replace(ctx, permissions=ctx.permissions - {VIEW_CUSTOMER_CONTACT})
     assert [row["display_name"] for row in told("notices", team["luis"])] == ["zoe.ruiz@gmail.com"]
     assert [row["display_name"] for row in told("notices", team["luis"], ctx=hidden)] == ["z•••@gmail.com"]
+
+
+def read_from_the_mailbox(account, uid: int, minutes_ago: int, **fields) -> None:
+    """The Hub reads, now, an email Ana dated ``minutes_ago``: a mailbox is read every few minutes, so its date may come
+    before something the team did meanwhile."""
+    email = {
+        "uid": uid,
+        "message_id": f"m{uid}@cliente.example",
+        "from_address": "ana@cliente.example",
+        "from_name": "Ana",
+        "to": [{"address": account.address, "name": ""}],
+        "subject": "Cena de empresa",
+        "sent_at": ago(minutes_ago).isoformat(),
+        "text": "¿Tenéis mesa para doce?",
+        **fields,
+    }
+    payload = {"account_id": str(account.id), "folder": "inbox", "name": "INBOX", "uidvalidity": 7, "last_uid": uid}
+    system("email_inbox.message.store", {**payload, "emails": [email]})
+
+
+def test_an_email_the_hub_reads_after_the_assignment_is_told_to_whoever_has_it_though_dated_before(team):
+    citas = team["citas"]
+    read_from_the_mailbox(citas, 1, minutes_ago=30)
+    ana = Conversation.objects.get()
+    give(team, ana, "luis")
+    # Ana wrote three minutes ago, before Sara gave the conversation to Luis; the Hub read her email only now.
+    read_from_the_mailbox(citas, 2, minutes_ago=3, in_reply_to="m1@cliente.example")
+
+    [row] = told("notices", team["luis"])
+    assert row["id"] == str(ana.id)
+    assert dt.datetime.fromisoformat(row["at"]) == Conversation.objects.get().last_inbound_at
+    assert told("notices", team["marta"]) == []
+    # The device asks for what came since it last asked: an email read late is not lost because of its date.
+    assert [row["id"] for row in told("notices", team["luis"], {"since": ago(1).isoformat()})] == [str(ana.id)]
+
+
+def test_a_conversation_read_before_its_arrival_was_written_down_goes_by_the_emails_date(team):
+    eva = waiting(team["citas"], "eva@cliente.example", minutes_ago=5)
+    give(team, eva, "marta")
+    Conversation.objects.filter(pk=eva.pk).update(assigned_at=ago(10), last_inbound_stored_at=None)
+    assert [row["id"] for row in told("notices", team["marta"])] == [str(eva.id)]
+    assert [row["id"] for row in told("notices", team["marta"], {"since": ago(6).isoformat()})] == [str(eva.id)]
+    assert told("notices", team["marta"], {"since": ago(4).isoformat()}) == []
 
 
 # ── What somebody else assigned to a person (EMAIL_INBOX-F15) ──────────────────────────────────────────────────────────

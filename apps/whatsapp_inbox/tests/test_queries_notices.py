@@ -10,6 +10,7 @@ from live.errors import PermissionDenied
 
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.tests.conftest import HUB_DB, NOW, at, card, connect, ctx_for, listed, receive, run
+from base.api_keys import KeyCaller
 from base.sensitive import VIEW_CUSTOMER_CONTACT
 
 pytestmark = HUB_DB
@@ -245,6 +246,9 @@ def test_a_new_message_is_told_only_to_whoever_has_the_conversation(three, team,
     # Ana wrote before she was given to Luis (the assignment told him); Carla wrote again after. Bea has nobody.
     assert {row["display_name"] for row in notices(ctx=as_employee(team["luis"]))} == {"Bea", "Carla"}
     assert {row["display_name"] for row in notices(ctx=as_employee(team["marta"]))} == {"Bea"}
+    # An API key or an automation has nobody's assignment to respect: it reads everyone waiting, as before assigning.
+    key = ctx_for("hub_admin", actor=KeyCaller(key_id="k1", name="Agenda", prefix="erpk_live_ab"))
+    assert {row["display_name"] for row in notices(ctx=key)} == {"Ana", "Bea", "Carla"}
     # The bell still counts everyone waiting: it is the team's list.
     assert waiting_count(as_employee(team["marta"])) == {"count": 3}
 
