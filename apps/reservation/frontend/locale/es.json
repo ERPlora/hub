@@ -190,7 +190,8 @@
     "availability": {
       "title": "Disponibilidad",
       "occupancy": "Ocupación",
-      "slots": "Franjas horarias",
+      "slots": "Franjas",
+      "views": "Listas de disponibilidad",
       "blocked": "Fechas bloqueadas",
       "date": "Fecha",
       "hours": "Horario: {spans}",

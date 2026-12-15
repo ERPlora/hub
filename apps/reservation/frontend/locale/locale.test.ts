@@ -28,7 +28,7 @@ describe('reservation catalogues (en source + es)', () => {
   it('keep the old screens’ words: columns, searches, empty states, buttons', () => {
     expectWords(CATALOGUES, [
       ['reservation.availability.occupancy', 'Occupancy', 'Ocupación'],
-      ['reservation.availability.slots', 'Time slots', 'Franjas horarias'],
+      ['reservation.availability.slots', 'Time slots', 'Franjas'],
       ['reservation.availability.blocked', 'Blocked dates', 'Fechas bloqueadas'],
       ['reservation.list.columns.date', 'Date', 'Fecha'],
       ['reservation.list.columns.time', 'Time', 'Hora'],
