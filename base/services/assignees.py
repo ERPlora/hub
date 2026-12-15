@@ -1,6 +1,8 @@
 """Who a shared inbox's conversation goes to, as the WhatsApp and the email inboxes both assign: the person a request
-names among the business's team, and whether the caller may give it to them."""
+names among the business's team, whether the caller may give it to them, and the giving, which writes down who gave
+it and when."""
 
+import datetime as dt
 from collections.abc import Callable
 from typing import Any
 from uuid import UUID
@@ -115,3 +117,12 @@ def check_assignment(ctx: OperationContext, row: Any, target: UUID | None, *, in
             raise PermissionDenied(str(ONLY_YOURSELF))
     elif only_if_unassigned and current not in (None, target):
         raise _taken(row, code)
+
+
+def give(ctx: OperationContext, row: Any, person: HubUser | None, *, at: dt.datetime) -> tuple[str, ...]:
+    """Give ``row`` to ``person`` (``None``: to nobody), writing down who gave it (the caller's person; nobody for the
+    platform or a key) and when; the fields to save. Letting it go forgets both."""
+    row.assigned_to = person
+    row.assigned_by = None if person is None else acting_hub_user(ctx)
+    row.assigned_at = None if person is None else at
+    return ("assigned_to", "assigned_by", "assigned_at")

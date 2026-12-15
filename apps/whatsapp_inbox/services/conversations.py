@@ -7,12 +7,12 @@ from live.outbox import record_event
 
 from apps.customer.models import Customer
 from apps.customer.queries.reads import find_customer
-from apps.whatsapp_inbox import events
+from apps.whatsapp_inbox import clock, events
 from apps.whatsapp_inbox.models.conversations import Conversation
 from apps.whatsapp_inbox.queries.conversations import conversation_out, find_conversation, profile_name
 from apps.whatsapp_inbox.schemas.conversations import AssignIn, ConversationOut, FlaggedOut, LinkCustomerIn, SetStatusIn
 from apps.whatsapp_inbox.schemas.fields import ConversationRefIn
-from base.services.assignees import assignee, check_assignment
+from base.services.assignees import assignee, check_assignment, give
 
 from .writes import _save
 
@@ -92,8 +92,7 @@ def assign(ctx: OperationContext, data: AssignIn) -> dict:
         only_if_unassigned=data.only_if_unassigned,
     )
     if conversation.assigned_to_id != target:
-        conversation.assigned_to = person
-        _save(conversation, "assigned_to")
+        _save(conversation, *give(ctx, conversation, person, at=clock.now()))
         record_event(
             ctx,
             events.ASSIGNED,

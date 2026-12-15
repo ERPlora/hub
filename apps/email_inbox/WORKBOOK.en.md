@@ -364,7 +364,7 @@ If it fails: "The account could not be disconnected" with the reason, and the ac
 Involved: CHAT-F11, CHAT-F13
 
 ### EMAIL_INBOX-F05 Receive email in the inbox
-<!-- from WORKBOOK.md sha256:54753c48e159 -->
+<!-- from WORKBOOK.md sha256:f76b8791f8c9 -->
 Status: done
 Vertical: common
 Actor: system
@@ -379,15 +379,26 @@ Steps:
    same email read twice shows up only once.
 5. What the server sends to spam is not read. What is deleted in the mailbox disappears from the inbox at the next
    reading.
+6. An email from a customer left unanswered gives notice, only if it is in **Important** (the newsletters and notices of
+   **Other** give none) and only to whoever sees its account. The Hub's bell counts **Customer emails waiting for an
+   answer** ("3 customer emails waiting for an answer") and leads with "Answer the customers" to the **Inbox** with the
+   filter **Waiting for a reply**; it goes down on its own as soon as someone answers, leaves it pending, closes it or moves it to **Other**. In the installed
+   app, each one gives notice with a system notification, with the name of whoever writes (without a name, their
+   address, masked to whoever does not see the customers' contact details) and the subject; tapping it opens that
+   conversation. The one of an assigned conversation tells only whoever has it; the one of an unassigned conversation,
+   everyone who sees its account. What counts is when the email reaches the Hub, not the date it carries: one written
+   before the conversation was assigned that the Hub reads afterwards tells whoever has it.
 In: the new emails of each connected account's inbox and sent folder.
 Out: one conversation per thread, with its emails: who, to whom, when, the subject, the text, the sanitised formatting
 and the details of its attachments (the attachment stays in the mailbox). The mailbox does not change: nothing is
-marked as read, moved or deleted. Notice `email_inbox.message.received` for each new email.
+marked as read, moved or deleted. Notice `email_inbox.message.received` for each new email; the bell's count
+(`email_inbox.conversation.count_awaiting_reply`) and the device's notices (`email_inbox.conversation.notices`).
 If it fails: if the server does not answer, it is tried again at the next reading and, after an hour without being able
 to read, the inbox warns about it; if it refuses the password, the account moves to "Check the password" and is not
 tried again until it is corrected in Settings. An email that cannot be read whole is stored with what could be read and
 its conversation is not lost.
-Involved: EMAIL_INBOX-F06, EMAIL_INBOX-F08, EMAIL_INBOX-F14, EMAIL_INBOX-F23
+Involved: EMAIL_INBOX-F06, EMAIL_INBOX-F08, EMAIL_INBOX-F14, EMAIL_INBOX-F23, the top bar's bell, the installed app's
+notices, BASE-F113
 
 ### EMAIL_INBOX-F06 Keep what matters apart from newsletters and notices
 <!-- from WORKBOOK.md sha256:56b92ae55996 -->
@@ -573,7 +584,7 @@ has it.
 Involved: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F15 Assign a conversation to someone on the team
-<!-- from WORKBOOK.md sha256:132bddb4f4c3 -->
+<!-- from WORKBOOK.md sha256:7fa0cfe6afd9 -->
 Status: done
 Vertical: common
 Actor: employee (to themselves), manager, administrator, owner
@@ -583,13 +594,22 @@ Steps:
 2. Press **Assign to me**, or choose someone in **Assigned to** (manager, administrator and owner only), or **Remove
    assignment**.
 3. The list and the window show the assignment, on every open screen.
+4. When someone else assigns it, whoever receives it gets notice, if the conversation is in **Important**. The bell
+   counts **Conversations assigned to you waiting for an answer** ("1 conversation assigned to you waiting for an
+   answer") and leads with "See my conversations" to the **Inbox** with the filters **Assigned to: Me** and **Waiting
+   for a reply**; it is not dismissed: it goes away on its own when the conversation is answered, left pending, closed or passed to someone
+   else. In the installed app comes the system notification "Conversation assigned to you", with the contact and the
+   subject; tapping it opens the conversation. **Assign to me** tells nobody.
 In: to whom: to me, to a person with access to the account or to nobody. Each person shows by their name in My profile
 or, without it, their account's, or what goes before the @ of their email, never the whole email.
-Out: the conversation is assigned; notice `email_inbox.conversation.assigned`.
+Out: the conversation is assigned, with who assigned it and when; notice `email_inbox.conversation.assigned`; the
+bell's count (`email_inbox.conversation.count_assigned`) and the device's notices
+(`email_inbox.conversation.assigned_notices`).
 If it fails: the employee never takes a conversation away from someone else ("This conversation is already with Ana.")
 nor assigns it to someone else ("You may only assign conversations to yourself."). It is only assigned to someone with
 access to the account. The manager does reassign, and their **Assign to me** does not override anyone either.
-Involved: the business's team (the people with access to the account)
+Involved: the business's team (the people with access to the account), the top bar's bell, the installed app's
+notices, BASE-F113
 
 ### EMAIL_INBOX-F16 Change a conversation's status
 <!-- from WORKBOOK.md sha256:f316df11679e -->
@@ -790,7 +810,7 @@ address is refused to them as an action without permission. Writing a new email 
 starts a new conversation, which says nothing about anyone.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:e7212ba0e848 -->
+<!-- from WORKBOOK.md sha256:44b1d103619f -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
@@ -802,6 +822,10 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.agent.list` | The people with access to an account, to whom a conversation can be assigned; without an account and for whoever can configure, the whole team (the "Who sees it" window) | F02, F15 |
 | `email_inbox.account.count_rejected` | How many accounts have stopped accepting their password: the bell's notice for whoever can configure; it is no tool of the assistant | F03 |
 | `email_inbox.account.count_signed_out` | How many Microsoft accounts ask to sign in with Microsoft again: their own notice of the bell for whoever can configure; it is no tool of the assistant | F03, F23 |
+| `email_inbox.conversation.count_awaiting_reply` | How many conversations in **Important** of the accounts whoever asks sees are waiting for an answer: the bell counts it; it is no tool of the assistant and has no route | F05 |
+| `email_inbox.conversation.notices` | The customer emails waiting for an answer, newest first, in **Important** and of the accounts they see, unassigned or assigned to whoever asks (with no person behind, such as an automation, all of them), by when they reached the Hub: the device's notices; it is no tool of the assistant and has no route | F05 |
+| `email_inbox.conversation.count_assigned` | How many conversations in **Important** assigned to whoever asks by someone else are waiting for an answer: the bell counts it; it is no tool of the assistant and has no route | F15 |
+| `email_inbox.conversation.assigned_notices` | The conversations in **Important** someone else assigned to whoever asks, newest first: the device's notices; it is no tool of the assistant and has no route | F15 |
 | `email_inbox.note.get` | A note by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F17 |
 | `email_inbox.account.get` | An account by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F02, F04, F13 |
 | `email_inbox.message.get` | An email by its id: what the card names it by when its sending is retried; it is no tool of the assistant and has no route | F12, F13 |

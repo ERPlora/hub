@@ -8,7 +8,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext_lazy, pgettext_lazy
 from live.meta import BellCounter, Category, DeviceNotice, Help, LiveAppConfig, Nav
 
-from apps.whatsapp_inbox.events import AWAITING_REPLY_EVENTS, NOTICE_EVENTS
+from apps.whatsapp_inbox.events import ASSIGNED, ASSIGNED_AWAITING_EVENTS, AWAITING_REPLY_EVENTS, NOTICE_EVENTS
 
 
 class WhatsappInboxConfig(LiveAppConfig):
@@ -108,12 +108,12 @@ class WhatsappInboxConfig(LiveAppConfig):
         ),
     ]
     # The bell counts the customers waiting for an answer the inbox's summary counts, leading to the inbox
-    # (WHATSAPP_INBOX-F09).
+    # (WHATSAPP_INBOX-F09), and apart, for each person, those somebody else assigned to them (F07).
     bell = [
         BellCounter(
             key="awaiting_reply",
             operation="whatsapp_inbox.conversation.count_awaiting_reply",
-            route="/whatsapp_inbox/inbox",
+            route="/whatsapp_inbox/inbox?awaiting_reply=true",
             label=_("WhatsApp customers waiting for an answer"),
             icon="ion:chatbubbles-outline",
             permission="whatsapp_inbox.view",
@@ -126,7 +126,24 @@ class WhatsappInboxConfig(LiveAppConfig):
             ),
             body=_("Answer within 24 hours of their last message: after that, WhatsApp only lets you send an approved template."),
             action_label=_("Answer the customers"),
-        )
+        ),
+        BellCounter(
+            key="assigned_to_me",
+            operation="whatsapp_inbox.conversation.count_assigned",
+            route="/whatsapp_inbox/inbox?assigned=me&awaiting_reply=true",
+            label=_("WhatsApp conversations assigned to you waiting for an answer"),
+            icon="ion:person-add-outline",
+            permission="whatsapp_inbox.view",
+            refresh_on=ASSIGNED_AWAITING_EVENTS,
+            severity="info",
+            title=ngettext_lazy(
+                "%(count)d WhatsApp conversation assigned to you waiting for an answer",
+                "%(count)d WhatsApp conversations assigned to you waiting for an answer",
+                "count",
+            ),
+            body=_("Whoever wrote is waiting for your answer."),
+            action_label=_("See my conversations"),
+        ),
     ]
     # What the plan includes and the month has spent, for System › «Usage and plan» and the bell (BASE-F40): base reads no
     # other app's tables. No figure until erplora.com sent the channel's (its 0 would say the plan includes none).
@@ -151,7 +168,7 @@ class WhatsappInboxConfig(LiveAppConfig):
         },
     }
     # The installed app tells the device of each message of a customer left waiting for an answer, with who and what she
-    # wrote; a tap opens that conversation in the inbox.
+    # wrote, and of each conversation somebody else assigned to the person; a tap opens that conversation in the inbox.
     notices = [
         DeviceNotice(
             key="awaiting_reply",
@@ -161,7 +178,16 @@ class WhatsappInboxConfig(LiveAppConfig):
             route="/whatsapp_inbox/inbox?conversation={id}",
             permission="whatsapp_inbox.view",
             refresh_on=NOTICE_EVENTS,
-        )
+        ),
+        DeviceNotice(
+            key="assigned",
+            operation="whatsapp_inbox.conversation.assigned_notices",
+            title=[_("WhatsApp conversation assigned to you")],
+            body=["{display_name}", "{last_message_preview}"],
+            route="/whatsapp_inbox/inbox?conversation={id}",
+            permission="whatsapp_inbox.view",
+            refresh_on=[ASSIGNED],
+        ),
     ]
     help = Help(
         videos={"es": "wuOthkVm7hI", "en": "Dh707J4Xc30"},
