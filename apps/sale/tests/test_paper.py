@@ -254,19 +254,21 @@ def test_a_line_sold_by_a_measure_says_its_quantity_and_what_its_price_is_for(ba
     and prints «2x Coffee» as always."""
     product("Prawns", "PRW", 3200, "restaurant.food", unit="kg")
     product("Saffron", "SAF", 900, "product.reduced", unit="g", pricing_unit="kg")
+    product("Ham", "HAM", 650, "restaurant.food", unit="g", price_quantity="100")
     lines = [
         {"product": "PRW", "quantity": "0.5"},
         {"product": "SAF", "quantity": "5"},
+        {"product": "HAM", "quantity": "150"},
         {"product": "COF", "quantity": "2"},
     ]
-    sale = charged(lines=lines, payments=[{"method": "cash", "tendered": 2000}])
+    sale = charged(lines=lines, payments=[{"method": "cash", "tendered": 5000}])
     order = run("sale.order.open", {"lines": lines, "label": "Table 2"})
     valued = run("sale.checkout.preview", {"order_id": str(order.id)})
     with translation.override("es"):
         _kind, ticket = paper.receipt(sale, letterhead=LETTERHEAD, footer="", duplicate=False)
         bill = paper.bill(valued, label="Table 2", letterhead=LETTERHEAD, decimals=2)
     for document in (ticket, bill):
-        prawns, saffron, coffee = document["items"]
+        prawns, saffron, ham, coffee = document["items"]
         assert {k: prawns[k] for k in ("quantity", "unit", "unit_price", "price_per")} == {
             "quantity": 0.5,
             "unit": "kg",
@@ -280,4 +282,6 @@ def test_a_line_sold_by_a_measure_says_its_quantity_and_what_its_price_is_for(ba
             "unit_price": 9.0,
             "price_per": "kg",
         }
+        # Priced by the hundred grams: «150 g × 6,50 € / 100 g».
+        assert (ham["unit"], ham["unit_price"], ham["price_per"]) == ("g", 6.5, "100 g")
         assert not {"unit", "unit_price", "price_per"} & set(coffee)
