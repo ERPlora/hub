@@ -378,12 +378,17 @@ def test_nobody_behind_the_request_reads_no_record_of_pricing(hub_a):
 
 
 @HUB_DB
-def test_who_may_not_see_prices_reads_none_of_them_on_the_card(hub_a):
-    """Whoever asks without «view prices» (a key that only changes them, say) gets every record left out, never its id;
-    the product too, without Inventory's «view products»."""
+def test_who_may_not_see_prices_reads_on_the_card_what_their_change_acts_on_but_the_product(hub_a):
+    """Whoever asks without «view prices» (a key that only changes them, say) is told the list, the price, the rule,
+    the category and the customer group its change acts on, as the price lists name them and as whoever may change a
+    record sees it; never the product, which only Inventory names, without its «view products»; never an id."""
     with use_hub(hub_a):
         said = cards(a_business(), in_hub(hub_a, permissions={"pricing.manage"}))
-    assert {write: values(card) for write, card in said.items()} == left_out()
+    expected = {
+        write: {name: value for name, value in named.items() if name != "product_id"}
+        for write, named in named_as_the_screens().items()
+    }
+    assert {write: values(card) for write, card in said.items()} == expected
     assert all(no_id(card) for card in said.values())
 
 
