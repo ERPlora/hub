@@ -323,15 +323,16 @@ Loading: the shape of the sheet with grey lines. Error on opening: "Quote not fo
 a new one, "The templates could not be read", with "Retry".
 
 #### Convert into invoice
-<!-- from WORKBOOK.md sha256:9f7aa08cc718 -->
+<!-- from WORKBOOK.md sha256:81e764a0db8f -->
 "Convert into invoice", on the sheet of an accepted or partially invoiced quote, opens the sheet of its invoice
 (`/invoice/quotes/<id>/invoice`): the same as the manual invoice's (**Invoices** › "Invoice sheet"), titled "Convert
 {number} into an invoice", with what the quote says. Nothing has been issued yet: it is a draft that only lives on the
 sheet. The customer is the quote's, with the tax ID and the address of their Customers card for whoever sees the cards,
 and can be changed or taken away (without a card, the invoice goes to the customer written and is linked to no card). It
 brings "Attention of", the free blocks, the footnote and the quote's rows: the first time, all of them; afterwards, what
-is left to invoice: each item with the quantity it still lacks (those already invoiced in full do not come), each
-section only if one of its items brings something, and every note. Everything changes as on the manual invoice, except
+is left to invoice: each item with the quantity it still lacks (those already invoiced in full do not come), and each
+section with its notes only if one of its items brings something; a section with only text always comes. Everything
+changes as on the manual invoice, except
 the template, which is the quote's (INVOICE-F39): the text, the quantity, the price and the rate of an item, the title
 of a section, a note, "Attention of", the footnote and the blocks; rows and blocks are added, moved or removed; and the
 series, the dates, the payment method, the IBAN and the withholding. To invoice only a part, remove the items that do
@@ -488,7 +489,7 @@ quote.
 | INVOICE-F47 | Add a product or a service of the catalog to a quote or an invoice | done |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
-<!-- from WORKBOOK.md sha256:420fc999d774 -->
+<!-- from WORKBOOK.md sha256:680c03479980 -->
 Status: done — Sales asks for it within the same charge
 Actor: system
 Screen: none
@@ -496,7 +497,8 @@ Steps:
 1. The cashier charges a sale in Sales as a ticket, which is the usual thing at the bar and in the salon.
 2. On charging, Sales asks Invoicing for its simplified invoice (F2), within the same charge: it comes in
    the year's "TICKET" series, dated the business day, with the charge's operation date, the sale's lines
-   and the customer if the sale had one. The invoice is born **"Paid"** (the money is already in the
+   and the customer if the sale had one. Each line keeps the unit what is sold by weight or by measure was sold in
+   ("0.25 kg" of prawns); one of units, none. The invoice is born **"Paid"** (the money is already in the
    till), with the time of the charge, and the Sales ticket already carries its number.
 3. The invoice appears in **Invoicing → Invoices** as "Ticket", "Paid", with "Source" "POS sale".
 4. It is checked by opening it: the lines and the "Total" are those of the Sales ticket, to the cent.
@@ -521,7 +523,7 @@ simplified invoice (€3,000) is watched by Sales when charging.
 Involved: SALE-F01, SALE-F04, TAX-F18, TAX-F19
 
 ### INVOICE-F02 The full invoice when charging a customer with a tax ID
-<!-- from WORKBOOK.md sha256:0b92774e674c -->
+<!-- from WORKBOOK.md sha256:f799aa3b8b35 -->
 Status: done — Sales asks for it within the same charge
 Actor: system
 Screen: none
@@ -531,7 +533,8 @@ Steps:
 2. On charging, Sales asks for the full invoice (F1), within the same charge: it comes in the year's
    "FACT" series, with the customer's name, tax ID, address, country and document type copied from the
    charge (or, if the charge does not bring them, from the customer's card), and each line with its price
-   without VAT and its discount apart (RD 1619/2012, art. 6.1.f).
+   without VAT and its discount apart (RD 1619/2012, art. 6.1.f) and, that of a product sold by weight, with its
+   unit, as in INVOICE-F01.
 3. It appears in **Invoices** as "Invoice", "Paid", "POS sale", and its A4, on the detail, carries the customer's tax
    ID and address.
 In: the sale charged as an invoice (`sale.sale.completed` with invoice document type) and the customer's
@@ -821,7 +824,7 @@ stay "pending", in sight, until "Issue now" (INVOICE-F06).
 Involved: SALE-F31
 
 ### INVOICE-F10 The rectifying invoice by differences when refunding part of a sale
-<!-- from WORKBOOK.md sha256:871172bf4299 -->
+<!-- from WORKBOOK.md sha256:9982de88f870 -->
 Status: done — Sales asks for it within the same refund
 Actor: system
 Screen: none
@@ -831,7 +834,8 @@ Steps:
    the year's "RECT" series. If articles came back, the amount is spread **only among their tax keys**
    (returning the shampoo at 21% does not touch the menu at 10%); if only money came back, among all the
    keys in proportion. It carries **one line per key**, at its own rate, with what came back of that key
-   ("2 × Champú, 1 × Cera") or, without articles, the reason. The original stays "Paid" or "Issued".
+   ("2 × Champú, 1 × Cera"; what is sold by weight, with its unit: "0.25 kg × Gambas") or, without articles, the
+   reason. The original stays "Paid" or "Issued".
 3. Each following refund issues its own on what is left; the one that closes the sale takes exactly what
    is left, and then the original becomes "Cancelled".
 4. With the sale refunded whole, the original and its rectifying invoices add up to zero to the cent,
@@ -1003,7 +1007,7 @@ before the start date."; neither of the two filters.
 Involved: INVOICE-F03, INVOICE-F24
 
 ### INVOICE-F17 View an invoice
-<!-- from WORKBOOK.md sha256:8c63075a0c05 -->
+<!-- from WORKBOOK.md sha256:328d386d9603 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
@@ -1011,8 +1015,9 @@ Steps:
 1. In **Invoices**, open the invoice. The one you just issued by hand on its sheet opens by itself once issued.
 2. Read its A4, the same one its PDF carries, with the logo and the colour of its template today: the issuer, the date and, the ones it has, the
    due date, the payment method and the IBAN, whom it is billed to and for whose attention, the rows in the order of
-   its sheet (with their price without VAT and before discounts and, if any has one, the discount without VAT), the
-   breakdown and the totals (and, if it carries a withholding, what is withheld and what is collected), and with
+   its sheet (with their price without VAT and before discounts and, if any has one, the discount without VAT; that of
+   a product sold by weight, with the quantity in its unit and the price of that unit: "0.25 kg" at "€29.08 / kg"),
+   the breakdown and the totals (and, if it carries a withholding, what is withheld and what is collected), and with
    VeriFactu, on top, the QR of its record.
 3. With **VeriFactu**, read above it the "VeriFactu receipt": the status of the record at the AEAT, its "CSV" once the
    AEAT has answered and "Check at the tax agency ↗", which opens the AEAT's page of that record (in the installed app,
@@ -1522,7 +1527,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:93e7b9bbada2 -->
+<!-- from WORKBOOK.md sha256:ce1eaa8a279a -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1546,8 +1551,9 @@ Steps:
    tells them they lack the permission.
 6. To invoice only a part (a job done in stages), remove on the sheet the items not invoiced yet or lower their quantity,
    and issue it. The quote becomes "Partially invoiced", with the number of each invoice. When "Convert into invoice" is
-   pressed again, the sheet brings only what is left: each item with the quantity it lacks, its sections and the notes.
-   Once no item lacks anything, the quote becomes "Invoiced".
+   pressed again, the sheet brings only what is left: each item with the quantity it lacks, with its section and that
+   section's notes. A section already invoiced in full does not come back, neither its title nor its notes. Once no item
+   lacks anything, the quote becomes "Invoiced".
 7. The invoice may also carry more than what is left to invoice, as for a job that took longer or something unforeseen:
    raise the quantity of an item above what it lacks or add a row that is not in the quote. The item counts its whole
    quantity as invoiced and the new row counts on none; once no item lacks anything, the quote becomes "Invoiced".

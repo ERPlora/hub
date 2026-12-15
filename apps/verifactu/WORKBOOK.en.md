@@ -669,7 +669,7 @@ If it fails: the failure's message; in the installed app, if it cannot open it, 
 Involved: none
 
 ### VERIFACTU-F13 Record an issued invoice
-<!-- from WORKBOOK.md sha256:5feb7587afd0 -->
+<!-- from WORKBOOK.md sha256:9affc7ef9618 -->
 Status: done — Invoicing asks for it by name inside its issuing; the worker's outbox relay stays as a backup
 Actor: whoever issues (their own session); in the reaction to the notice, the system
 Screen: none
@@ -683,7 +683,9 @@ Steps:
 3. VeriFactu reads the invoice (number, dates, issuer, customer, amounts, breakdown by tax key and the invoice it
    rectifies or replaces) and checks it: the breakdown adds up to the base and the tax, each key's tax matches its
    rate, there are no more than 12 keys (those the AEAT accepts; it is never cut), an ordinary invoice does not add
-   up to a negative, a full invoice identifies the customer.
+   up to a negative, a full invoice identifies the customer. A ticket (F2) and its rectification (R5) are declared
+   without the customer even when they carry one: the AEAT refuses the recipients block on them (error 1190), and
+   the customer stays on the document.
 4. It seals the **registration** record: it locks its chain's row (issuer's tax ID and environment), gives it the
    next number, works out its fingerprint with the previous record's and sets its QR on the environment's site
    (testing or real). It **always** validates its XML against the official schema; with the producer's data already

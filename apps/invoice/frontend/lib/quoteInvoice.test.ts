@@ -1,6 +1,6 @@
 // What the sheet of a quote's invoice starts with (INVOICE-F35): what is left to invoice of the quote, each item with the
-// quantity its invoices have not taken, a section only with a row it heads and every note, typed as a person would and
-// each item naming the quote's item it invoices.
+// quantity its invoices have not taken and a section with its notes while one of its items lacks something, typed as a
+// person would and each item naming the quote's item it invoices.
 import { describe, expect, it } from 'vitest';
 
 import type { QuoteLineOut } from '../operations/quotes';
@@ -50,21 +50,54 @@ describe('rowsToInvoice', () => {
     expect(shown(rows)).toEqual([['item', 'Hours', '7.5']]);
   });
 
-  it('brings a section only with a row it heads, and every note with its section', () => {
+  it('leaves out a section invoiced in full, its title and its notes', () => {
     const rows = rowsToInvoice([
-      text(1, 'section', 'Labour'),
-      item(2, 'Hours', '20.000', '20.000'),
-      text(3, 'section', 'Materials'),
-      item(4, 'Cement', '3.000', '1.000'),
-      text(5, 'section', 'Cleaning'),
-      item(6, 'Skip', '1.000', '1.000'),
-      text(7, 'note', 'Done on Monday'),
+      text(1, 'section', 'Hours of work'),
+      item(2, 'Assembly', '4.000', '4.000'),
+      text(3, 'note', 'Set up and cleared away the same day'),
+      item(4, 'Waiters', '6.000', '6.000'),
+      text(5, 'section', 'Materials'),
+      item(6, 'Cement', '3.000', '1.000'),
     ]);
     expect(shown(rows)).toEqual([
       ['section', 'Materials', '0.000'],
       ['item', 'Cement', '2'],
-      ['section', 'Cleaning', '0.000'],
-      ['note', 'Done on Monday', '0.000'],
+    ]);
+  });
+
+  it('brings a note with its section while one of its items lacks something', () => {
+    const rows = rowsToInvoice([
+      text(1, 'section', 'Room'),
+      item(2, 'Room hire', '1.000', '1.000'),
+      text(3, 'note', 'The room is handed over clean'),
+      item(4, 'Cleaning', '2.000', '1.000'),
+    ]);
+    expect(shown(rows)).toEqual([
+      ['section', 'Room', '0.000'],
+      ['note', 'The room is handed over clean', '0.000'],
+      ['item', 'Cleaning', '1'],
+    ]);
+  });
+
+  it('leaves out a note before the first section once the items around it are invoiced', () => {
+    const rows = rowsToInvoice([item(1, 'Hours', '20.000', '20.000'), text(2, 'note', 'Done on Monday'), text(3, 'section', 'Materials'), item(4, 'Cement', '3.000')]);
+    expect(shown(rows)).toEqual([
+      ['section', 'Materials', '0.000'],
+      ['item', 'Cement', '3'],
+    ]);
+  });
+
+  it('keeps bringing a section with no items, with its notes', () => {
+    const rows = rowsToInvoice([
+      text(1, 'section', 'Labour'),
+      item(2, 'Hours', '20.000', '20.000'),
+      text(3, 'section', 'Terms'),
+      text(4, 'note', 'Paid within 30 days'),
+      text(5, 'section', 'Extras'),
+    ]);
+    expect(shown(rows)).toEqual([
+      ['section', 'Terms', '0.000'],
+      ['note', 'Paid within 30 days', '0.000'],
     ]);
   });
 });

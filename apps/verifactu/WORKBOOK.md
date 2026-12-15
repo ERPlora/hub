@@ -658,7 +658,9 @@ Pasos:
 3. VeriFactu lee la factura (número, fechas, emisor, cliente, importes, desglose por clave fiscal y la factura
    que rectifica o sustituye) y la comprueba: el desglose suma la base y la cuota, la cuota de cada clave
    cuadra con su tipo, no pasa de 12 claves (las que admite la AEAT; nunca se recorta), una factura ordinaria
-   no suma en negativo, una completa identifica al cliente.
+   no suma en negativo, una completa identifica al cliente. Un tique (F2) y su rectificativa (R5) se declaran sin
+   cliente aunque lo lleven: la AEAT rechaza en ellos el bloque de destinatarios (error 1190), y el cliente se
+   queda en el documento.
 4. Sella el registro de **alta**: bloquea la fila de su cadena (NIF del emisor y entorno), le da el siguiente
    número, calcula su huella con la del registro anterior y fija su QR en la sede del entorno (pruebas o real).
    Valida **siempre** su XML contra el esquema oficial; con los datos del productor ya recibidos lo guarda, y

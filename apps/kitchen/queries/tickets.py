@@ -21,7 +21,7 @@ from apps.kitchen.queries.reads import IN_FLIGHT, MAX_CANDIDATES, STRUCK, busine
 from apps.kitchen.queries.rounds import unsaved_views
 from apps.kitchen.queries.scope import station_map
 from apps.kitchen.queries.state import effective, in_flight_views
-from apps.kitchen.queries.views import ItemView, TicketView, saved_views
+from apps.kitchen.queries.views import ItemView, TicketView, joined_checks, saved_views
 from apps.kitchen.schemas.fields import ItemRefIn, TicketRefIn
 from apps.kitchen.schemas.tickets import (
     ByOrderIn,
@@ -364,13 +364,12 @@ def get_item(ctx: OperationContext, params: ItemRefIn) -> dict:
 )
 def tickets_of_order(ctx: OperationContext, params: ByOrderIn) -> dict:
     settings = current_settings()
-    lines = OrderLine.objects.filter(order_id=params.order_id).values("id")
+    checks = joined_checks(params.order_id)
+    lines = OrderLine.objects.filter(order_id__in=checks).values("id")
     saved = Ticket.objects.filter(is_deleted=False).filter(
         Exists(TicketItem.objects.filter(ticket=OuterRef("pk"), sale_line_id__in=lines))
     )
-    views = saved_views(saved.prefetch_related("items")) + unsaved_views(
-        settings, [params.order_id]
-    )
+    views = saved_views(saved.prefetch_related("items")) + unsaved_views(settings, checks)
     views = [effective(view, settings)[0] for view in views]
     views.sort(key=lambda view: (view.received_at, view.id), reverse=True)
     stations = station_map()

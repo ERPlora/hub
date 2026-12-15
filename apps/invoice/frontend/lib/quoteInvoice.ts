@@ -1,6 +1,6 @@
 // What the sheet of a quote's invoice starts with (INVOICE-F35): what is left to invoice of the quote, as the server
 // leaves it when a conversion sends no rows (`quote_rows.py`): each item with the quantity its invoices have not taken,
-// a section only with a row it heads and every note, as Odoo proposes what is left of an order.
+// and a section with its notes while one of its items lacks something; a section with only text keeps coming.
 import type { DraftLine } from '../components/lines';
 import type { QuoteLineOut } from '../operations/quotes';
 import type { Money } from './format';
@@ -9,21 +9,29 @@ import { draftLinesOf } from './quote';
 /** Thousandths, the quantity's own precision: subtracting them is exact. */
 const thousandths = (quantity: string): number => Math.round(Number(quantity) * 1000);
 
-export function rowsToInvoice(lines: readonly QuoteLineOut[]): QuoteLineOut[] {
-  const rows: QuoteLineOut[] = [];
-  let section: QuoteLineOut | null = null;
+const left = (line: QuoteLineOut): number => thousandths(line.quantity) - thousandths(line.invoiced_quantity);
+
+/** Each section with the rows it heads, after the rows before the first one, which have none. */
+function sectionsOf(lines: readonly QuoteLineOut[]): [QuoteLineOut | null, QuoteLineOut[]][] {
+  const sections: [QuoteLineOut | null, QuoteLineOut[]][] = [[null, []]];
   for (const line of lines) {
-    if (line.kind === 'section') {
-      section = line;
-      continue;
-    }
-    const left = thousandths(line.quantity) - thousandths(line.invoiced_quantity);
-    if (line.kind === 'item' && left <= 0) continue;
-    if (section) rows.push(section);
-    section = null;
-    rows.push(line.kind === 'item' ? { ...line, quantity: String(left / 1000) } : line);
+    if (line.kind === 'section') sections.push([line, []]);
+    else sections[sections.length - 1][1].push(line);
   }
-  return rows;
+  return sections;
+}
+
+function sectionLeft(section: QuoteLineOut | null, lines: QuoteLineOut[]): QuoteLineOut[] {
+  const items = lines.filter((line) => line.kind === 'item');
+  if (items.length && items.every((item) => left(item) <= 0)) return [];
+  const rows = lines
+    .filter((line) => line.kind !== 'item' || left(line) > 0)
+    .map((line) => (line.kind === 'item' ? { ...line, quantity: String(left(line) / 1000) } : line));
+  return section && rows.length ? [section, ...rows] : rows;
+}
+
+export function rowsToInvoice(lines: readonly QuoteLineOut[]): QuoteLineOut[] {
+  return sectionsOf(lines).flatMap(([section, rows]) => sectionLeft(section, rows));
 }
 
 /** What is left of `lines` as the sheet keeps it, each item naming the quote's item it invoices. */

@@ -321,8 +321,9 @@ presupuesto»; en uno nuevo, «No se pudieron leer los modelos», con «Reintent
 en la hoja. El cliente es el del presupuesto, con el NIF y la dirección de su ficha de Clientes para quien ve las
 fichas, y se puede cambiar o quitar (sin ficha, la factura va al cliente escrito y no queda enlazada a ninguna). Trae «A
 la atención de», los bloques libres, la nota al pie y las filas del presupuesto: la primera vez, todas; después, lo que
-queda por facturar: cada partida con la cantidad que le falta (las ya facturadas del todo no vienen), cada sección solo
-si alguna partida suya trae algo y todas las notas. Todo se cambia como en la factura a mano, salvo el modelo, que es el
+queda por facturar: cada partida con la cantidad que le falta (las ya facturadas del todo no vienen) y cada sección
+con sus notas solo si alguna partida suya trae algo; una sección que solo lleva texto viene siempre. Todo se cambia
+como en la factura a mano, salvo el modelo, que es el
 del presupuesto (INVOICE-F39): el texto, la cantidad, el precio y el tipo de una partida, el título de una sección, una
 nota, «A la atención de», la nota al pie y los bloques; se añaden, se mueven o se quitan filas y bloques; y la serie,
 las fechas, la forma de pago, el IBAN y la retención. Para facturar solo una parte, se quitan las partidas que no van o
@@ -475,7 +476,8 @@ Pasos:
 1. El cajero cobra una venta en Ventas como tique, que es lo habitual en barra y en el salón.
 2. Al cobrar, Ventas pide a Facturación su factura simplificada (F2), dentro del mismo cobro: sale en la
    serie «TICKET» del año, fechada el día del negocio, con la fecha de operación del cobro, las líneas de
-   la venta y el cliente si la venta tenía uno. La factura nace **«Pagada»** (el dinero ya está en la
+   la venta y el cliente si la venta tenía uno. Cada línea guarda la unidad en que se vendió lo que se vende al
+   peso o por medida («0,25 kg» de gambas); una por unidades, ninguna. La factura nace **«Pagada»** (el dinero ya está en la
    caja), con la hora del cobro, y el tique de Ventas ya lleva su número.
 3. La factura aparece en **Facturación → Facturas** como «Tique», «Pagada», con «Origen» «Venta del
    TPV».
@@ -510,7 +512,7 @@ Pasos:
 2. Al cobrar, Ventas pide la factura completa (F1), dentro del mismo cobro: sale en la serie «FACT» del
    año, con el nombre, el NIF, la dirección, el país y el tipo de documento del cliente copiados del
    cobro (o, si el cobro no los trae, de la ficha del cliente), y cada línea con su precio sin IVA y su
-   descuento aparte (RD 1619/2012, art. 6.1.f).
+   descuento aparte (RD 1619/2012, art. 6.1.f) y, la de un producto al peso, con su unidad, como en INVOICE-F01.
 3. Aparece en **Facturas** como «Factura», «Pagada», «Venta del TPV», y su A4, en la ficha, lleva el NIF y la
    dirección del cliente.
 Entra: la venta cobrada como factura (`sale.sale.completed` con tipo de documento factura) y los datos
@@ -802,7 +804,8 @@ Pasos:
    la serie «RECT» del año. Si volvieron artículos, el importe se reparte **solo entre sus claves
    fiscales** (devolver el champú al 21 % no toca el menú al 10 %); si solo volvió dinero, entre todas las
    claves en proporción. Lleva **una línea por clave**, a su propio tipo, con lo que volvió de esa clave
-   («2 × Champú, 1 × Cera») o, sin artículos, el motivo. La original sigue «Pagada» o «Emitida».
+   («2 × Champú, 1 × Cera»; lo que se vende al peso, con su unidad: «0.25 kg × Gambas») o, sin artículos, el
+   motivo. La original sigue «Pagada» o «Emitida».
 3. Cada devolución siguiente emite la suya sobre lo que queda; la que cierra la venta se lleva
    exactamente lo que queda, y entonces la original pasa a «Cancelada».
 4. Con la venta devuelta entera, la original y sus rectificativas suman cero al céntimo, tipo a tipo.
@@ -970,7 +973,8 @@ Pasos:
 1. En **Facturas**, abre la factura. La que acabas de emitir a mano en su hoja se abre sola al emitirla.
 2. Lee su A4, el mismo que sale en su PDF, con el logo y el color de su modelo de hoy: el emisor, la fecha y, los que tenga, el
    vencimiento, la forma de pago y el IBAN, a quién se factura y a la atención de quién, las filas en el orden de su
-   hoja (con su precio sin IVA y antes de descuentos y, si alguna lo tiene, el descuento sin IVA), el desglose y los
+   hoja (con su precio sin IVA y antes de descuentos y, si alguna lo tiene, el descuento sin IVA; la de un producto al
+   peso, con la cantidad en su unidad y el precio de esa unidad: «0,25 kg» a «29,08 € / kg»), el desglose y los
    totales (y, si lleva retención, lo retenido y lo que se cobra), y con VeriFactu, arriba, el QR de su registro.
 3. Con **VeriFactu**, lee encima el «Justificante VeriFactu»: el estado del registro en la AEAT, su «CSV» cuando la
    AEAT ya contestó y «Validar en la Agencia Tributaria ↗», que abre la página de la AEAT de ese registro (en la app
@@ -1484,8 +1488,9 @@ Pasos:
    dice que no tiene permiso.
 6. Para facturar solo una parte (un trabajo por fases), quita en la hoja las partidas que aún no se facturan o baja su
    cantidad, y emite. El presupuesto pasa a «Facturado en parte», con el número de cada factura. Cuando se vuelve a pulsar
-   «Convertir en factura», la hoja trae solo lo que queda: cada partida con la cantidad que le falta, sus secciones y las
-   notas. Cuando ya no le falta nada a ninguna partida, el presupuesto pasa a «Facturado».
+   «Convertir en factura», la hoja trae solo lo que queda: cada partida con la cantidad que le falta, con su sección y
+   las notas de esa sección. Una sección ya facturada entera no vuelve, ni su título ni sus notas. Cuando ya no le falta
+   nada a ninguna partida, el presupuesto pasa a «Facturado».
 7. La factura también puede llevar más de lo que queda por facturar, como un trabajo que salió más largo o un
    imprevisto: sube la cantidad de una partida por encima de lo que le falta o añade una fila que no está en el
    presupuesto. La partida cuenta como facturada su cantidad entera y la fila nueva no cuenta en ninguna; cuando ya no le
@@ -2918,8 +2923,10 @@ se publican en esa pestaña. Lo que esas partes dejaron de decir, y quien mantie
       presupuesto y no se guarda hasta «Emitir factura», como la factura a mano: no nace un estado de borrador de factura.
       Al emitirla se abre su ficha, como en Holded y Square.
     - **Factura por partes, por partida y cantidad**: como Odoo, cada partida del presupuesto recuerda la cantidad ya
-      facturada y la siguiente factura propone lo que falta; una sección solo vuelve si alguna partida suya trae algo y
-      las notas vuelven siempre (`_get_invoiceable_lines` de Odoo). Holded, QuickBooks y los presupuestos de Zoho
+      facturada y la siguiente factura propone lo que falta; una sección solo vuelve si alguna partida suya trae algo
+      (`_get_invoiceable_lines` de Odoo). Una nota va con su sección, como en Business Central el texto unido a una línea
+      va con ella: Odoo devuelve todas las notas siempre, y una sección ya facturada volvería vacía, con su nota y un
+      subtotal de 0. Holded, QuickBooks y los presupuestos de Zoho
       facturan por porcentaje o importe, que es el anticipo y queda fuera. Se cuenta al emitir, no en un borrador, porque
       el borrador no se guarda. Una factura rectificada entera devuelve lo que facturó, como el abono hecho desde el pedido
       en Odoo y cancelar la factura en Business Central; como la rectificativa es por diferencias de importes por tipo y

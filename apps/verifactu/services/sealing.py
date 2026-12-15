@@ -36,6 +36,9 @@ NO_WAY_TO_THE_AEAT = _(
 )
 
 CENT = Decimal(1)
+#: The types whose record names its recipient, and needs one. The AEAT refuses a Destinatarios block on a ticket (F2)
+#: and on its rectification (R5) (error 1190): their customer stays on the document only.
+WITH_RECIPIENT = ("F1", "F3", "R1", "R2", "R3", "R4")
 
 
 def _ref(invoice: Invoice | None) -> list[dict]:
@@ -111,6 +114,22 @@ def _check_declarable(invoice: Invoice) -> None:
     # own check constraint: it cannot reach here.
 
 
+def _recipient_fields(invoice: Invoice) -> dict:
+    if invoice.invoice_type not in WITH_RECIPIENT:
+        return {
+            "recipient_name": "",
+            "recipient_tax_id": "",
+            "recipient_country": "",
+            "recipient_id_type": "",
+        }
+    return {
+        "recipient_name": invoice.customer_name if invoice.customer_tax_id else "",
+        "recipient_tax_id": invoice.customer_tax_id,
+        "recipient_country": invoice.customer_country,
+        "recipient_id_type": invoice.customer_id_type,
+    }
+
+
 def _alta_fields(invoice: Invoice) -> dict:
     """The invoice's figures as the record keeps them (WORKBOOK «Contrato con Facturación»)."""
     return {
@@ -132,10 +151,7 @@ def _alta_fields(invoice: Invoice) -> dict:
         if invoice.invoice_type == "F3"
         else [],
         "description": invoice.description,
-        "recipient_name": invoice.customer_name if invoice.customer_tax_id else "",
-        "recipient_tax_id": invoice.customer_tax_id,
-        "recipient_country": invoice.customer_country,
-        "recipient_id_type": invoice.customer_id_type,
+        **_recipient_fields(invoice),
         "tax_breakdown": invoice.tax_breakdown,
         "base_amount": invoice.base_amount,
         "tax_amount": invoice.tax_amount,
@@ -355,7 +371,7 @@ def _seal_alta(  # noqa: PLR0913
     if refuse_without_a_way:
         _refuse_without_a_way(config, environment, ctx.scope)
     if (
-        invoice.invoice_type in ("F1", "F3", "R1", "R2", "R3", "R4")
+        invoice.invoice_type in WITH_RECIPIENT
         and not invoice.customer_tax_id.strip()
     ):
         raise Conflict(

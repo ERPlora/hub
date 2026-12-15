@@ -1,4 +1,5 @@
 import { toastError, toastInfo } from '@erplora/ui/shell';
+import { getCurrentScope, watch } from 'vue';
 
 import type { OrderOut } from '../../operations/orders';
 import { useT } from '../useT';
@@ -8,6 +9,7 @@ import type { TillOptions } from './useTill';
 export function useFollowCheck(writes: CheckWrites, options: Pick<TillOptions, 'onJoined'>) {
   const { order, check, pendingLabel, inFlight, afterWrites, accept, release } = writes;
   const t = useT();
+  const scope = getCurrentScope();
 
   function resume(orderId: string): void {
     order.value = null;
@@ -46,5 +48,22 @@ export function useFollowCheck(writes: CheckWrites, options: Pick<TillOptions, '
     toastError(t('sale.pos.checkGone'));
   }
 
-  return { resume, follow, gone };
+  /** The check on screen once it is read (`null` with none). A till mounted afresh knows which check the device had
+   *  before its lines come, and until they do it must not pass for an empty screen. */
+  function read(): Promise<OrderOut | null> {
+    const known = () => !check.id.value || order.value?.id === check.id.value;
+    if (known()) return Promise.resolve(order.value);
+    return new Promise((resolve) => {
+      const wait = () =>
+        watch(known, (done) => {
+          if (!done) return;
+          stop?.();
+          resolve(order.value);
+        });
+      // In the till's own scope: the wait ends with the till if it is left before the check comes.
+      const stop = scope ? scope.run(wait) : wait();
+    });
+  }
+
+  return { resume, follow, gone, read };
 }

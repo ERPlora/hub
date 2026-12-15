@@ -476,6 +476,10 @@ msgstr "posición"
 msgid "quantity"
 msgstr "cantidad"
 
+#: models.py:411
+msgid "unit"
+msgstr "unidad"
+
 #: models.py:413
 msgid "unit price"
 msgstr "precio unitario"

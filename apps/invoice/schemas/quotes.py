@@ -239,7 +239,7 @@ class QuoteConvertIn(QuoteRefIn, ManualTermsIn):
         title=gettext_noop("Lines"),
         description="The invoice's rows, 1 to 100, at least one an item, each item that invoices one of the quote's "
         "with its quote_position: send them to invoice only part of the quote. Leave it out to invoice what is left: "
-        "each item with the quantity not invoiced yet, its sections and the notes.",
+        "each item with the quantity not invoiced yet, its sections and their notes.",
     )
 
 
