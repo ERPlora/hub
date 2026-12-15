@@ -65,18 +65,24 @@ async function bookingCardSays(page: Page, salon: Salon, services: unknown[], li
   }
 }
 
+/** A booking's card line in Spanish: its customer, when it starts, `service`, its professional and its channel, each by
+ *  its name. */
+const bookingLine = (salon: Salon, service: string): string =>
+  `Crear en Citas: ${salon.customer.name} · Empieza a las: 2 nov 2026, 10:00 · Servicios: ${service} · Profesional: ${salon.member.full_name} · Reservada por: Mostrador`;
+
 /** The ids a booking's card never shows: the salon's customer, professional and services. */
 const idsOf = (salon: Salon): string[] => [salon.customer.id, salon.member.id, salon.service.id, salon.dye.id];
 
 // flow: assistant-card (BASE-F97)
-// A booking's card says its customer by her name, its day and time as the person's language writes them, at the
-// business's hour, and its service, and nobody by an id. Cancelled: nothing is booked.
+// A booking's card says its customer, its service and its professional by their names, its day and time as the
+// person's language writes them, at the business's hour, and its channel in words; nobody by an id. Cancelled: nothing
+// is booked.
 test('assistant-card — in Spanish a booking says its day and time and its channel in words, and nobody by an id', async ({ browser }) => {
   const { context, page, turnedOn } = await signedInWith(browser, CITAS);
   const salon = await aSalon(context);
   await openPanelInSpanish(page);
   const raw = ['2026-11-02', '+01:00', 'counter', ...idsOf(salon)];
-  const line = `Crear en Citas: ${salon.customer.name} · 2 nov 2026, 10:00 · Servicios: ${salon.service.name}`;
+  const line = bookingLine(salon, salon.service.name);
   await bookingCardSays(page, salon, [{ service_id: salon.service.id }], line, raw, 'FIX-HUB-BASE-ASSISTANT-CARD-SHOWS-RAW-VALUES');
   await cancelAtComputerSize(page);
   cleanSalonAndCards(TAG);
@@ -90,7 +96,7 @@ test('assistant-card — in Spanish a booking whose service comes by its name sa
   const { context, page, turnedOn } = await signedInWith(browser, CITAS);
   const salon = await aSalon(context);
   await openPanelInSpanish(page);
-  const line = `Crear en Citas: ${salon.customer.name} · 2 nov 2026, 10:00 · Servicios: ${salon.dye.name}`;
+  const line = bookingLine(salon, salon.dye.name);
   await bookingCardSays(page, salon, [{ service: salon.dye.name }], line, ['elemento', ...idsOf(salon)], 'hub-860-service-by-name');
   await cancelAtComputerSize(page);
   cleanSalonAndCards(TAG);
