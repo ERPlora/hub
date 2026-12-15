@@ -8,6 +8,7 @@ from decimal import Decimal
 import pytest
 
 from apps.invoice.tests.conftest import HUB_DB, ctx_for, deliver, run
+from apps.invoice.tests.refunded import refund
 from apps.sale.models.sales import Sale
 
 pytestmark = HUB_DB
@@ -31,20 +32,6 @@ def shelf(product):
 def charged(charge, key, lines, **more):
     sale = charge(key, lines, **more)
     return sale, deliver("sale.sale.completed").invoice
-
-
-def refunded(sale, amount, lines=()):
-    payment = Sale.objects.get(pk=sale.id).payments.get()
-    run(
-        "sale.sale.refund",
-        {
-            "sale_id": str(sale.id),
-            "reason": "Broken",
-            "allocations": [{"payment_id": str(payment.id), "amount": amount}],
-            "lines": list(lines),
-        },
-    )
-    return deliver("sale.sale.refunded").invoice
 
 
 def printed_line(invoice, description: str, language: str) -> tuple[str, str]:
@@ -93,7 +80,7 @@ def test_the_full_invoice_that_replaces_a_ticket_keeps_the_unit(issuer, shelf, c
 def test_refunding_the_whole_sale_rectifies_each_line_with_its_unit(issuer, shelf, charge):
     sale, _ticket = charged(charge, "weighed-04", [PRAWNS])
 
-    rect = refunded(sale, sale.total)
+    rect = refund(sale, sale.total).invoice
 
     assert [(line.quantity, line.unit) for line in rect.lines] == [(Decimal("-0.250"), "kg")]
     assert printed_line(rect, "Prawns", "es") == ("-0,25 kg", "29,08\xa0€ / kg")
@@ -103,7 +90,7 @@ def test_the_rectification_of_what_came_back_says_how_much_of_it_in_its_unit(iss
     sale, _ticket = charged(charge, "weighed-05", [PRAWNS, {"product": "SHA"}])
     prawns = Sale.objects.get(pk=sale.id).lines.get(name="Prawns")
 
-    rect = refunded(sale, 800, [{"line_id": str(prawns.id), "quantity": "0.25"}])
+    rect = refund(sale, 800, lines=[{"line_id": str(prawns.id), "quantity": "0.25"}]).invoice
 
     assert [(line.description, line.quantity, line.unit) for line in rect.lines] == [
         ("0.25 kg × Prawns", Decimal("-1.000"), "")

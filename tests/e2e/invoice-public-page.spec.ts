@@ -1,12 +1,15 @@
+import { execFileSync } from 'node:child_process';
+
 // INVOICE-F04: the customer opens the page of her ticket's code without a session, in Spanish, asks for the full
 // invoice that replaces it and gets the same one when she comes back; a code that cannot open a ticket says why.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
+import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { A } from './stack';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { cleanInvoices, deliver, ensureIssuer, FLOW_VIEWPORTS, flowShots, receiptCode, snapshotSeries, uploadTemplateLogo } from './invoice-helpers';
+import { cleanInvoices, deliver, ensureIssuer, FLOW_VIEWPORTS, flowShots, snapshotSeries, uploadTemplateLogo } from './invoice-helpers';
 import { browserPrints, printedPageMargin, stubBrowserPrint } from './browser-print';
 import { chargeByApi, cleanSales, type SaleOut, stamp } from './sale-helpers';
 import { noHorizontalScroll, ownerPage } from './service-helpers';
@@ -17,6 +20,20 @@ let product: Product;
 let sale: SaleOut;
 let code: string;
 let ticketNumber: string;
+
+function receiptCode(saleId: string): string {
+  const source = [
+    'import os',
+    'from apps.sale.models.sales import Sale',
+    'from apps.sale.queries.receipt_codes import receipt_code',
+    "print(receipt_code(Sale.objects.get(id=os.environ['RECEIPT_SALE_ID'])))",
+  ].join('; ');
+  return execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', source], {
+    cwd: HUB_DIR,
+    encoding: 'utf8',
+    env: { ...process.env, RECEIPT_SALE_ID: saleId },
+  }).trim().split('\n').at(-1) ?? '';
+}
 
 /** A customer without a session, in Spanish, on her phone. */
 async function visitor(browser: Browser) {

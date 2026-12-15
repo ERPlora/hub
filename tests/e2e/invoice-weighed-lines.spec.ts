@@ -6,8 +6,9 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { a4, cleanInvoices, deliver, ensureIssuer, flowShots, openInvoice, readPdf, receiptCode, snapshotSeries } from './invoice-helpers';
-import { signedInSpanish } from './login';
+import { api } from './hub-api';
+import { a4, cleanInvoices, deliver, ensureIssuer, flowShots, openInvoice, readPdf, snapshotSeries } from './invoice-helpers';
+import { saveSessionForTheSweep, signedInSpanish } from './login';
 import { chargeByApi, cleanSales, stamp } from './sale-helpers';
 import { noHorizontalScroll } from './service-helpers';
 import { A } from './stack';
@@ -40,7 +41,9 @@ test.beforeAll(async ({ browser }) => {
   invoice = await deliver(context, 'sale.sale.completed', company.id);
   const ticket = await chargeByApi(context, line);
   await deliver(context, 'sale.sale.completed', ticket.id);
-  code = receiptCode(ticket.id);
+  const sold = await api<{ receipt_code: string | null }>(context, A, 'GET', `/sale/sales/detail?sale_id=${ticket.id}`);
+  code = sold.data.receipt_code ?? '';
+  expect(code, 'the ticket carries the code of its public page').not.toBe('');
   await context.close();
 });
 
@@ -64,6 +67,7 @@ async function prawnsFigures(page: Page, rows: string, quantity: number): Promis
 test('INVOICE-F02, F17, F25: the invoice of a sale by the kilo says how much and the price of a kilo', async ({ browser }) => {
   const { context, page } = await signedInSpanish(browser, DESK, '/invoice/invoices');
   try {
+    await saveSessionForTheSweep(context);
     await openInvoice(page, invoice);
     const line = a4(page).locator('tr').filter({ hasText: prawns.name });
     await flowShots(page, 'WEIGHED-A4', async () => {

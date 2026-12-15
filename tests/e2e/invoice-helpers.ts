@@ -3,7 +3,6 @@
 // does it (the event's real payload, read from the outbox, posted to the operation the reaction runs), and the cleanup
 // every invoice spec runs in its `afterAll` BEFORE Sales' (a document keeps its sale). What a run creates is found by
 // its sales (`E2E-INV-…` products), its names (`e2e …`), its series (`E2E…` codes) or the ids it recorded.
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
 import { type Browser, type BrowserContext, type Download, expect, type Locator, type Page } from '@playwright/test';
@@ -13,7 +12,6 @@ import { capture } from './captures';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
-import { HUB_DIR } from './paths';
 import { psql } from './psql';
 import { A } from './stack';
 
@@ -421,19 +419,4 @@ export async function issuerBackAndInvoicesGone(browser: Browser, issuer: Issuer
     await context.close();
   }
   cleanInvoices();
-}
-
-/** The code printed on the ticket of `saleId`, the one its public page opens (`/p/<business>/invoice/<code>`). */
-export function receiptCode(saleId: string): string {
-  const source = [
-    'import os',
-    'from apps.sale.models.sales import Sale',
-    'from apps.sale.queries.receipt_codes import receipt_code',
-    "print(receipt_code(Sale.objects.get(id=os.environ['RECEIPT_SALE_ID'])))",
-  ].join('; ');
-  return execFileSync('uv', ['run', 'python', 'manage.py', 'shell', '--hub', 'a', '-c', source], {
-    cwd: HUB_DIR,
-    encoding: 'utf8',
-    env: { ...process.env, RECEIPT_SALE_ID: saleId },
-  }).trim().split('\n').at(-1) ?? '';
 }
