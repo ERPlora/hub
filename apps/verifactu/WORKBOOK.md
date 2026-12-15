@@ -952,8 +952,9 @@ Pasos:
 Entra: la huella, el número y la fecha del último registro de la aplicación anterior.
 Sale: un ancla nueva (avisa `verifactu.chain.recovered`).
 Si falla: una huella que no tiene 64 caracteres hexadecimales, «La huella debe tener 64 caracteres
-hexadecimales»; sin número o fecha, que son parte del encadenado, el campo lo pide; con registros pendientes en
-la cadena, «Antes tienen que salir los registros pendientes de esta cadena.».
+hexadecimales» debajo del campo de la huella, sin pedir confirmación, y se quita en cuanto se corrige; sin número o
+fecha, que son parte del encadenado, el campo lo pide; con registros pendientes en la cadena, «Antes tienen que
+salir los registros pendientes de esta cadena.».
 Implicados: ninguno
 
 ### VERIFACTU-F30 Anular un registro enviado por error

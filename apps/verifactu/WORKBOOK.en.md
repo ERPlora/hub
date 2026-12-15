@@ -979,7 +979,7 @@ records of this chain have to go out first.".
 Involved: VERIFACTU-F26
 
 ### VERIFACTU-F29 Continue the chain of another application (migration)
-<!-- from WORKBOOK.md sha256:05c593f30e96 -->
+<!-- from WORKBOOK.md sha256:eb446f59f29d -->
 Status: done
 Actor: administrator
 Screen: Recovery
@@ -993,8 +993,9 @@ Steps:
 In: the fingerprint, the number and the date of the previous application's last record.
 Out: a new anchor (it announces `verifactu.chain.recovered`).
 If it fails: a fingerprint that does not have 64 hexadecimal characters, "The fingerprint must be 64 hexadecimal
-characters"; with no number or date, which are part of the chaining, the field asks for it; with pending records
-in the chain, "The pending records of this chain have to go out first.".
+characters" under the fingerprint's field, without asking to confirm, and it goes as soon as it is corrected; with
+no number or date, which are part of the chaining, the field asks for it; with pending records in the chain, "The
+pending records of this chain have to go out first.".
 Involved: none
 
 ### VERIFACTU-F30 Cancel a record sent by error

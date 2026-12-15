@@ -14,13 +14,15 @@ import {
   DateField,
   EmptyState,
   formatDateTime,
+  type FormModalError,
   InlineFeedback,
   useConfirm,
+  useFormRefusal,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, useNarrowPage, useSession } from '@erplora/ui/shell';
 import { IonButton, IonInput } from '@ionic/vue';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import PageNotices from '../components/PageNotices.vue';
 import { useServerTable } from '../composables/useServerTable';
@@ -31,6 +33,7 @@ import { AEAT_STATES, short } from '../lib/record';
 import { refusal } from '../lib/refusal';
 import type { AeatRecordListIn, AeatRecordOut } from '../operations/aeat_records';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { judged } from '../../../../base/frontend/lib/judged';
 
 const tabs = useAppTabs('verifactu');
 
@@ -42,6 +45,7 @@ const canConfigure = computed(() => session.can('verifactu.configure'));
 const t = useT();
 const locale = useLocale();
 const { confirm } = useConfirm();
+const narrow = useNarrowPage();
 
 const nif = shallowRef('');
 const { data: config, status, error } = useLive('verifactu.config.get', () => ({}));
@@ -123,6 +127,12 @@ const result = shallowRef<{ tone: 'success' | 'danger'; text: string } | null>(n
 const hash = shallowRef('');
 const number = shallowRef('');
 const day = shallowRef('');
+/** The fingerprint's reason, said under its field: it goes as soon as the fingerprint is typed again. */
+const badHash = shallowRef<FormModalError | null>(null);
+const { fieldErrors: manualErrors, sayItAllAgain } = useFormRefusal(useTemplateRef('manualForm'), badHash);
+/** Each press judges again, though it says the same as the last one. */
+watch(badHash, sayItAllAgain);
+const hashError = computed(() => manualErrors.value.fingerprint);
 
 async function act(run: () => Promise<unknown>, command: { error: { value: unknown } }): Promise<void> {
   result.value = null;
@@ -148,10 +158,8 @@ async function recoverFromAeat(): Promise<void> {
 
 async function continueManually(): Promise<void> {
   result.value = null;
-  if (!HASH.test(hash.value.trim())) {
-    result.value = { tone: 'danger', text: t('verifactu.recovery.hashInvalid') };
-    return;
-  }
+  badHash.value = judged({ fingerprint: HASH.test(hash.value.trim()) ? undefined : t('verifactu.recovery.hashInvalid') });
+  if (badHash.value) return;
   const yes = await confirm({
     title: t('verifactu.recovery.confirmManualTitle'),
     message: t('verifactu.recovery.confirmManualMessage'),
@@ -293,14 +301,20 @@ async function continueManually(): Promise<void> {
       <p class="verifactu-recovery__note">
         {{ $t('verifactu.recovery.manualHint') }}
       </p>
-      <div class="verifactu-recovery__manual">
+      <div
+        ref="manualForm"
+        :class="['verifactu-recovery__manual', { 'verifactu-recovery__manual--narrow': narrow }]"
+      >
         <ion-input
           data-testid="verifactu-recovery-hash"
+          name="fingerprint"
           :label="$t('verifactu.recovery.manualHash')"
           label-placement="floating"
           fill="outline"
           mode="md"
           :maxlength="64"
+          :error-text="hashError"
+          :class="{ 'ion-invalid': !!hashError, 'ion-touched': !!hashError }"
           :value="hash"
           @ion-input="hash = String($event.detail.value ?? '')"
         />
@@ -364,9 +378,7 @@ async function continueManually(): Promise<void> {
   gap: 10px;
   margin-bottom: 0.5rem;
 }
-@media (max-width: 767px) {
-  .verifactu-recovery__manual {
-    grid-template-columns: 1fr;
-  }
+.verifactu-recovery__manual--narrow {
+  grid-template-columns: 1fr;
 }
 </style>
