@@ -18,7 +18,7 @@ import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useSearchbarName } from '../../composables/useSearchbarName';
 import { useLocale, useT } from '../../composables/useT';
 import { useNativeAriaDisabled } from '../../lib/ariaDisabled';
-import { formatMoney, useBusinessMoney } from '../../lib/format';
+import { formatMoney, perUnitPrice, useBusinessMoney } from '../../lib/format';
 import ServiceSearchResults from './ServiceSearchResults.vue';
 
 const props = withDefaults(defineProps<{ withServices?: boolean }>(), { withServices: false });
@@ -134,7 +134,7 @@ useSearchbarName(bar, () => t('sale.pos.searchPlaceholder'));
               :class="{ 'pos-search__warn': item.is_sold_out || item.needs_tax_setup }"
             >{{ note(item) }}</span>
           </span>
-          <span class="pos-search__price">{{ formatMoney(item.price, locale, business) }}</span>
+          <span class="pos-search__price">{{ perUnitPrice(formatMoney(item.price, locale, business), item, locale) }}</span>
         </ion-button>
       </ion-item>
     </ion-list>

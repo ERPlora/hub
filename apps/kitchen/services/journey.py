@@ -13,7 +13,7 @@ from apps.kitchen.models.history import LogAction
 from apps.kitchen.models.tickets import ItemStatus, Ticket, TicketStatus
 from apps.kitchen.queries.reads import COOKING, STRUCK, TO_DO
 from apps.kitchen.schemas.fields import DeletedOut, TicketRefIn
-from apps.kitchen.schemas.tickets import TicketCancelIn, TicketOut, TicketRushIn
+from apps.kitchen.schemas.tickets import TicketCancelIn, TicketOut, TicketReprintOut, TicketRushIn
 from apps.kitchen.services.paper import (
     CANCELLED_TICKET,
     UNAVAILABLE,
@@ -23,6 +23,7 @@ from apps.kitchen.services.paper import (
     _pass,
     _went_to_paper,
     print_ticket,
+    queued_on,
 )
 from apps.kitchen.services.settling import begin, locked_ticket, out, require
 from apps.kitchen.services.writes import _ticket_event, actor, write_log
@@ -344,7 +345,7 @@ def set_rush(ctx: OperationContext, data: TicketRushIn) -> dict:
     kind="command",
     permission="kitchen.change_ticket",
     input=TicketRefIn,
-    output=TicketOut,
+    output=TicketReprintOut,
     expose_api=True,
     ai={
         "asks": {
@@ -357,7 +358,8 @@ def set_rush(ctx: OperationContext, data: TicketRushIn) -> dict:
                 "la comanda 7 se ha roto, reimprímela",
             ),
         },
-        "description": "Print a kitchen ticket again, as a copy, on its stations' printers.",
+        "description": "Print a kitchen ticket again, as a copy, on its stations' printers. When the answer says no "
+        "device is printing it now, say the copy stays in that printer's queue, never that it is printed.",
         "risk": "normal",
         "check": "kitchen.ticket.get",
     },
@@ -371,11 +373,13 @@ def reprint_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     ticket.reprint_count += 1
     ticket.save(update_fields=["reprint_count", "updated_at"])
     # A ticket that never went to paper (a round fired by Sales alone) prints as its first sheet.
+    papers: list = []
     outcome = print_ticket(
         ctx,
         ticket,
         live,
         f"copy-{ticket.reprint_count}",
+        papers,
         duplicate=ticket.printed_at is not None,
     )
     if outcome is UNAVAILABLE:
@@ -385,4 +389,4 @@ def reprint_ticket(ctx: OperationContext, data: TicketRefIn) -> dict:
     _went_to_paper(ticket, outcome)
     write_log(ticket.id, LogAction.REPRINTED, who=actor(ctx))
     _ticket_event(ctx, events.TICKET_REPRINTED, ticket)
-    return out(ticket)
+    return {**out(ticket), **queued_on(papers)}

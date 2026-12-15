@@ -137,9 +137,11 @@ cierra tocando fuera, con Esc o con el botón atrás del móvil. Dos zonas:
   («Todos» primero y, con Servicios, «Servicios» detrás; las demás, en la posición que les dio el negocio
   y, a igual posición, por nombre: INVENTORY-F08; cada una con su nombre entero, en dos líneas si es muy
   largo; si no caben todas, la tira se desliza y, desde que se abre, difumina el borde que esconde más),
-  la lupa que abre el buscador («Buscar producto…», por nombre o SKU; con Servicios busca también sus
-  servicios), la tecla del micrófono («Hablar») y la rejilla: artículos con sus iniciales, su unidad y su
-  precio (lo agotado, en gris con «Agotado»), y al final la baldosa «Precio libre». En «Servicios», cada
+  la lupa que abre el buscador («Buscar producto…», por nombre o SKU, cada artículo con su precio y, si no es
+  por una unidad, la cantidad a la que se refiere, «32,00 € / kg»; con Servicios busca también sus
+  servicios), la tecla del micrófono («Hablar») y la rejilla: artículos con sus iniciales, su precio y, si no
+  es por una unidad, la cantidad a la que se refiere («kg», «100 g») (lo agotado, en gris con «Agotado»), y al
+  final la baldosa «Precio libre». En «Servicios», cada
   servicio con sus iniciales, su duración y su precio («Desde», «Por hora», «Variable» o «Gratis» si no es
   de precio fijo). Con muchos artículos, «Cargar más», al final de la rejilla, trae los siguientes.
 - **Cuenta** (en el móvil, un cajón que abre el botón flotante con el total): arriba, el botón de
@@ -1030,7 +1032,12 @@ Pasos:
 2. Las líneas sin cobrar de una pasan a la otra y la vacía queda anulada.
 Entra: las dos cuentas.
 Sale: una sola cuenta; las líneas se mueven sin volver a crearlas, así que lo ya enviado a cocina no
-se envía otra vez. La absorbida queda anulada y dice con cuál se juntó: el TPV que la tenía en
+se envía otra vez. Juntar no cambia lo que se debe: la que queda suma lo que debían las dos. Si las dos
+tenían el mismo «Descuento del tique», sigue en el pie de la que queda; si no, el porcentaje de cada una
+pasa a sus propias líneas, sumado al que ya tuviera la línea (un 10 % sobre una línea con −10 % la deja
+en −19 %), y el de una nunca rebaja las líneas de la otra. Los importes fijos se suman, y lo que
+autorizó un responsable no se vuelve a pedir al cobrar. Una línea que así queda con más descuento que el
+máximo del negocio sin que nadie lo autorizara pide la aprobación de un responsable al cobrar. La absorbida queda anulada y dice con cuál se juntó: el TPV que la tenía en
 pantalla, en este dispositivo o en otro, pasa a la que queda con el aviso «Esa cuenta se ha juntado
 con otra: la pantalla muestra la cuenta juntada.», nunca «se ha cerrado en otro dispositivo»; si en
 ese momento guardaba un cambio en ella, primero termina ese cambio. Repetirlo no cambia nada (avisa:

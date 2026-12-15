@@ -27,6 +27,14 @@ describe('ProductTile', () => {
     expect(m.find('pos-product-p1').find('.pos-tile__unit').text()).toBe('kg');
   });
 
+  // hub#3632: the chip says what the price is for, which is not always the unit the article is typed in.
+  it('the unit beside the price is what the price is for: a hundred grams, or the kilo of an article typed in grams', async () => {
+    const saffron = await mountSale(ProductTile, { props: { product: product({ unit: 'g', price_quantity: '100.000', pricing_unit: 'g' }) } });
+    expect(saffron.find('pos-product-p1').find('.pos-tile__unit').text()).toBe('100 g');
+    const ham = await mountSale(ProductTile, { props: { product: product({ unit: 'g', price_quantity: '1.000', pricing_unit: 'kg' }) } });
+    expect(ham.find('pos-product-p1').find('.pos-tile__unit').text()).toBe('kg');
+  });
+
   it('a product without VAT is marked «VAT missing», looks blocked, says why and still takes the tap', async () => {
     const m = await mountSale(ProductTile, { props: { product: product({ needs_tax_setup: true }) } });
     const tile = m.find('pos-product-p1');

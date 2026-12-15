@@ -12,7 +12,7 @@ import type { Money } from '../../../../base/frontend/lib/money';
 import { formatMoney as writeMoney } from '../../../../base/frontend/lib/money';
 
 export type { Money };
-export { useBusinessMoney } from '../../../../base/frontend/lib/money';
+export { perUnitPrice, useBusinessMoney } from '../../../../base/frontend/lib/money';
 export { formatQuantity } from '@erplora/ui/components';
 
 /** The decimals of every currency of a list (the server takes no other), and of an amount while the currency is

@@ -60,3 +60,34 @@ def test_the_links_of_a_group_name_their_target_and_leave_out_what_is_deleted():
     assert [
         row.product_name for row in run("modifier.link.list", {"group": "Sauces"}).rows
     ] == ["Burger", None]
+
+
+def test_the_catalog_lists_what_is_alive_in_inventory_by_name_marking_what_the_group_applies_to():
+    sauces = group("Sauces")
+    group("Extras")
+    burger, fries, salad = make_product("Burger", "BUR-01"), make_product("fries", "FRI-01"), make_product("Salad", "SAL")
+    mains, starters = make_category("Mains"), make_category("Starters")
+    link("Sauces", product_id=str(fries.id))
+    link("Sauces", category_id=str(starters.id))
+    link("Extras", product_id=str(burger.id))
+    run("inventory.product.delete", {"id": str(salad.id)})
+
+    catalog = run("modifier.link.catalog", {"group_id": str(sauces.id)}, role="hub_employee")
+    assert [(row.name, row.linked) for row in catalog.products] == [("Burger", False), ("fries", True)]
+    assert [(row.name, row.linked) for row in catalog.categories] == [("Mains", False), ("Starters", True)]
+    assert catalog.products[0].id == burger.id
+    assert catalog.categories[0].id == mains.id
+    # Two products may share a name, never a SKU: each product says it; a category has none.
+    assert [row.sku for row in catalog.products] == ["BUR-01", "FRI-01"]
+    assert not hasattr(catalog.categories[0], "sku")
+
+
+def test_the_catalog_of_no_group_marks_nothing_and_of_a_missing_group_is_a_404():
+    group("Sauces")
+    burger = make_product("Burger", "BUR-01")
+    link("Sauces", product_id=str(burger.id))
+    catalog = run("modifier.link.catalog", {})
+    assert [(row.name, row.linked) for row in catalog.products] == [("Burger", False)]
+    assert catalog.categories == []
+    with pytest.raises(NotFound):
+        run("modifier.link.catalog", {"group_id": str(uuid.uuid7())})

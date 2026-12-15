@@ -1,5 +1,6 @@
 """The discounts of an open check and of its lines, within what the business allows."""
 
+from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 
 from django.utils.translation import gettext_lazy as _
@@ -8,6 +9,7 @@ from live.errors import Conflict
 from live.operations import AI, operation
 
 from apps.sale import pricing
+from apps.sale.models.orders import Order, OrderLine
 from apps.sale.models.settings import Settings
 from apps.sale.queries.business import authoriser
 from apps.sale.queries.line_parts import provisional_total
@@ -24,6 +26,33 @@ DISCOUNT_OUT_OF_RANGE = _("That discount is bigger than what it comes off.")
 
 def _cap(over_limit: bool, settings: Settings) -> int:
     return 100 if over_limit else settings.max_discount_percent
+
+
+def keep_discounts_when_joining(source: Order, target: Order, moving: list[OrderLine]) -> None:
+    """Joining two checks changes nothing that is owed. Two different ticket percents each move onto the lines of
+    their own check, so neither reaches the other's lines; fixed amounts add up, and so does who approved them.
+    ``moving`` is changed in memory: whoever moves those lines saves them."""
+    if source.discount_percent != target.discount_percent:
+        staying = _with_ticket_percent(list(target.lines.live().unpaid()), target)
+        OrderLine.objects.bulk_update(staying, ["discount_percent", "discount_approved_by", "line_total"])
+        _with_ticket_percent(moving, source)
+        target.discount_percent = Decimal(0)
+    target.discount_amount += source.discount_amount
+    target.discount_approved_by = target.discount_approved_by or source.discount_approved_by
+    target.save(update_fields=["discount_percent", "discount_amount", "discount_approved_by", "updated_at"])
+
+
+def _with_ticket_percent(lines: list[OrderLine], order: Order) -> list[OrderLine]:
+    """Each line with its check's ticket percent compounded into its own: 10 % on a line already at 10 % is 19 %."""
+    if not order.discount_percent:
+        return []
+    keep = (100 - order.discount_percent) / 100
+    for line in lines:
+        compounded = 100 - (100 - line.discount_percent) * keep
+        line.discount_percent = compounded.quantize(Decimal("0.01"), ROUND_HALF_UP)
+        line.discount_approved_by = line.discount_approved_by or order.discount_approved_by
+        line.line_total = provisional_total(line)
+    return lines
 
 
 def _set_discount(
