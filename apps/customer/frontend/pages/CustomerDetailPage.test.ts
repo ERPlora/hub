@@ -1,8 +1,9 @@
-// The customer card (WORKBOOK «Ficha de cliente»; CUSTOMER-F03–F07, F13–F16, F19, F23, F24): the
+// The customer card's «Details» (WORKBOOK «Ficha de cliente»; CUSTOMER-F03–F07, F13–F16, F24): the
 // name and the buttons the profile allows — Edit, Delete, Merge with…, Erase personal data —; the
 // data (or, editing, the form with the custom fields and «Active»); Groups and Tags; Marketing
-// consent; Add note and Activity; Purchases; Linked orders; and the other apps' blocks. Live: what
-// another person changes shows without reloading; a card gone says «no longer available».
+// consent; Add note and Activity; and the other apps' blocks. Its purchases and orders are views of their
+// own (CustomerDetailPage.views.test.ts). Live: what another person changes shows without reloading; a card
+// gone says «no longer available».
 import { InlineFeedback } from '@erplora/ui/components';
 import { AppPage, toastSuccess } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -30,10 +31,8 @@ import CustomerDeleteDialog from '../components/CustomerDeleteDialog.vue';
 import CustomerFacts from '../components/CustomerFacts.vue';
 import CustomerForm from '../components/CustomerForm.vue';
 import ErasePanel from '../components/ErasePanel.vue';
-import LinkedOrders from '../components/LinkedOrders.vue';
 import MembershipEditor from '../components/MembershipEditor.vue';
 import MergePanel from '../components/MergePanel.vue';
-import PurchaseHistory from '../components/PurchaseHistory.vue';
 import CustomerDetailPage from './CustomerDetailPage.vue';
 import source from './CustomerDetailPage.vue?raw';
 
@@ -72,10 +71,10 @@ describe('CustomerDetailPage: the card, live', () => {
     expect(s.wrapper.findComponent(CustomerFacts).props('customer')).toEqual(DETAIL);
   });
 
-  it('lays out the card in the product order: data, health, groups and tags, consent, note and activity, purchases, orders, other apps', async () => {
+  it('lays out the card in the product order: data, health, groups and tags, consent, note and activity, other apps', async () => {
     const s = await setup();
     await s.show(DETAIL);
-    const order = [CustomerFacts, HealthPanel, MembershipEditor, ConsentPanel, ActivityPanel, PurchaseHistory, LinkedOrders, CustomerCardBlocks].map(
+    const order = [CustomerFacts, HealthPanel, MembershipEditor, ConsentPanel, ActivityPanel, CustomerCardBlocks].map(
       (c) => s.wrapper.findComponent(c as never).element,
     );
     for (let i = 1; i < order.length; i++) {
@@ -105,8 +104,6 @@ describe('CustomerDetailPage: the card, live', () => {
       'customer.tag.list',
       'customer.consent.history',
       'customer.activity.list',
-      'customer.purchase.list',
-      'customer.order.list',
     ] as const;
     expect(blocks.filter((op) => s.params(op).length === 0)).toEqual([]);
     expect((s.testid('customer-detail-blocks').element as HTMLElement).style.display).toBe('none');

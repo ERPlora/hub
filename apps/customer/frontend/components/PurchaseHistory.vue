@@ -88,6 +88,7 @@ const columns = computed<DataTableColumn<PurchaseRow>[]>(() => [
     :labels="{ loadError: t('customer.purchases.loadError'), retry: t('customer.live.retry') }"
     :columns="columns"
     route-query="purchases"
+    fill
     @filters-change="onFilters"
     @page-change="list.goToPage"
     @load-more="list.loadMore"
