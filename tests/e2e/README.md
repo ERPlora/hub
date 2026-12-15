@@ -943,6 +943,9 @@ contaba 0 filas tras confirmar un diálogo pasaba antes de que se borrara nada (
 - Un aviso (toast) se busca con `toast-helpers.ts`, por lo que dice (`toastSaying`), nunca por su sitio: cada borde de
   la pantalla enseña hasta 3 a la vez, el más reciente primero en el DOM. Con el ratón o el foco encima, la pila se
   abre y sus relojes se paran: una spec que espera a que un aviso se vaya aparta antes el ratón (`page.mouse.move(0, 0)`).
+  El mismo aviso otra vez (mismas palabras, tono y borde, sin `id` ni acción) ocupa el sitio del que sigue en pantalla:
+  no se cuentan dos. Una pila sin franja libre de controles deja pasar el toque, así que `elementFromPoint` en el centro
+  de un aviso contesta con lo que tiene debajo: si está pintado encima se mira con `paintedOnTop`.
 
 ## Las capturas
 
