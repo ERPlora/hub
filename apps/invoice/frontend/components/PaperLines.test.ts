@@ -57,6 +57,15 @@ describe('PaperLines', () => {
     expect(plain(s.wrapper.find('tbody td').text())).toBe('— No lines —');
   });
 
+  it('prints a line sold by weight with its unit and the price per that unit, a line of units bare', async () => {
+    const prawns = invoiceLine({ description: 'Gambas', quantity: '0.250', unit: 'kg', unit_price: '2908.00', tax_rate: '10.00', base_amount: 727 });
+    const s = await setup([prawns, invoiceLine({ id: 'l2', position: 2 })], 'es');
+    expect(s.rows('invoice-paper-line')).toEqual([
+      ['Gambas', '0,25 kg', '29,08 € / kg', '10 %', '7,27 €'],
+      ['Course', '2', '10,00 €', '21 %', '20,00 €'],
+    ]);
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup([invoiceLine({ id: 's1', kind: 'section', description: 'Cocina', subtotal: 2000, ...EMPTY }), invoiceLine({ id: 'l2', position: 2 })], 'es');
     expect(s.rows('invoice-paper-line-subtotal')).toEqual([['Subtotal', '20,00 €']]);

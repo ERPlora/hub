@@ -99,6 +99,7 @@ def _link(invoice: Invoice | None) -> dict | None:
 LINE_DATA = (
     "description",
     "quantity",
+    "unit",
     "unit_price",
     "discount_amount",
     "tax_rate",

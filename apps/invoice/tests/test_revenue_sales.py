@@ -8,7 +8,7 @@ import pytest
 
 from apps.invoice.tests.conftest import HUB_DB, deliver, run
 from apps.invoice.tests.manual import RECIPIENT, line, manual
-from apps.sale.models.sales import Sale
+from apps.invoice.tests.refunded import refund
 
 pytestmark = [HUB_DB, pytest.mark.usefixtures("issuer", "nothing_leaves")]
 
@@ -46,15 +46,6 @@ def void(sale) -> None:
     deliver("sale.sale.voided")
 
 
-def refund_whole(sale) -> None:
-    payment = Sale.objects.get(pk=sale.id).payments.get()
-    run(
-        "sale.sale.refund",
-        {"sale_id": str(sale.id), "reason": "Broken", "allocations": [{"payment_id": str(payment.id), "amount": sale.total}]},
-    )
-    deliver("sale.sale.refunded")
-
-
 def replace_ticket(sale) -> None:
     ticket = run("invoice.invoice.by_source", {"sale_id": str(sale.id)}).invoice
     run("invoice.invoice.substitute", {"number": ticket.number, **RECIPIENT})
@@ -75,7 +66,8 @@ def test_a_voided_sale_is_no_document_so_the_average_is_that_of_the_ones_kept(sh
 
 def test_a_refunded_sale_is_still_a_document_as_sales_counts_it(shelf, charge):
     sold(charge, "rev-kept", "WAX")
-    refund_whole(sold(charge, "rev-refunded", "SHA"))
+    refunded = sold(charge, "rev-refunded", "SHA")
+    refund(refunded, refunded.total)
     assert figures(revenue(), "base", "documents", "average") == {"base": 500, "documents": 2, "average": 250}
 
 
@@ -98,7 +90,7 @@ def test_refunding_a_sale_whose_ticket_was_replaced_takes_off_the_tickets_and_no
     manual(lines=[line(3000)])
     sale = sold(charge, "rev-replaced", "SHA")
     replace_ticket(sale)
-    refund_whole(sale)
+    refund(sale, sale.total)
     assert figures(revenue(), *FIGURES) == {
         "base": 3000,
         "invoice_base": 3000,
