@@ -253,7 +253,9 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     if (!field.placeholder || !field.matches(':placeholder-shown')) return;
     if (!field.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     const cs = style(field);
-    const room = field.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    // Not clientWidth: Chrome's leaves an input's padding out already.
+    const sides = ['borderLeftWidth', 'borderRightWidth', 'paddingLeft', 'paddingRight'] as const;
+    const room = sides.reduce((left, side) => left - parseFloat(cs[side]), field.offsetWidth);
     const pen = document.createElement('canvas').getContext('2d');
     if (!pen || room <= 1) return;
     pen.font = getComputedStyle(field, '::placeholder').font;

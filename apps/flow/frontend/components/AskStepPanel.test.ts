@@ -48,7 +48,7 @@ describe('AskStepPanel', () => {
   it('names the hours field by its unit and says its range under it: the label reads whole on a phone (hub#3453)', async () => {
     const said = {
       es: ['Cuánto esperar la respuesta (horas)', 'De 1 a 720 (30 días).'],
-      en: ['How long to wait for the answer (hours)', 'From 1 to 720 (30 days).'],
+      en: ['Wait for the answer (hours)', 'From 1 to 720 (30 days).'],
     } as const;
     for (const locale of ['es', 'en'] as const) {
       const m = await mountFlow(AskStepPanel, { props: { step: ASK, index: 0, steps: [ASK], catalog: null, errors: {}, pick: async () => null }, locale });

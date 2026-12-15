@@ -72,6 +72,13 @@ describe('NotebookComposer', () => {
     expect(m.wrapper.emitted('ask')).toBeUndefined();
   });
 
+  it('asks in a few words, so that its hint fits a 320 px phone beside the microphone and «Send»', async () => {
+    const m = await setup();
+    const question = m.find('notebook-question');
+    const hint = (question.element as HTMLElement & { placeholder?: string }).placeholder;
+    expect([question.attributes('aria-label'), hint]).toEqual(['What should I show?', 'What should I show?']);
+  });
+
   it('speaks Spanish', async () => {
     const m = await setup({}, 'es');
     expect(m.find('notebook-question').attributes('aria-label')).toBe('¿Qué quieres ver?');
