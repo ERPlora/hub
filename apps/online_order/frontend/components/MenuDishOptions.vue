@@ -22,7 +22,9 @@ const { t } = useBaseI18n();
     :aria-label="dish.name"
     :data-testid="`oo-menu-dish-options-${dish.id}`"
   >
-    <h4>{{ dish.name }}</h4>
+    <p>
+      <strong>{{ dish.name }}</strong>
+    </p>
     <p
       v-if="groups.state === 'loading'"
       role="status"
