@@ -112,7 +112,8 @@ ordenados por nombre: la foto (si la tiene), el nombre, la descripción, «Alér
 un producto que se vende al peso o por medida dice a qué se refiere («32,00 € / kg», como la línea del TPV). Los
 platos sin categoría van al final, en «Otros platos». Tocar un plato abre su ficha con la foto en grande, lo mismo de la
 fila y cada grupo de suplementos con cuántos se eligen («Opcional · hasta 2», «Elige 1») y cada opción con sus
-alérgenos y lo que suma («+0,50 €»); tocar un menú abre sus platos, curso a curso, del mismo modo. En la ficha se marca
+alérgenos y lo que suma («+0,50 €»); tocar un menú abre sus platos, curso a curso, del mismo modo, y un plato elegido que
+lleva suplementos los pregunta justo debajo de su curso, como la ficha del menú en el TPV. En la ficha se marca
 lo que se quiere de cada grupo (en uno de un solo elegido, marcar otro cambia el elegido; uno lleno deja esperando los
 demás; lo que se puede repetir lleva uno menos y uno más con su cuenta), cuántos (de un producto al peso, la cantidad en
 su unidad, que se teclea como en el TPV: «0,5» kg) y una nota para cocina; **Añadir · 8,00 €** lo pone en el pedido, y espera mientras un grupo no tiene lo que pide. Abajo, **Ver pedido (3) · 25,50 €** abre el
@@ -292,7 +293,7 @@ Pasos:
    su descripción, sus alérgenos y su precio. El de un producto que se vende al peso o por medida dice a qué se refiere
    («32,00 € / kg»). Lo agotado no sale, ni lo que el negocio no muestra en la carta.
 3. Toca un plato y ve sus suplementos, cuántos se eligen de cada grupo y lo que suma cada uno; toca un menú y ve sus
-   platos, curso a curso, con sus alérgenos.
+   platos, curso a curso, con sus alérgenos, y al elegir un plato que lleva suplementos los ve debajo de su curso.
 4. Si la mesa tiene la cuenta abierta con algo por cobrar, arriba ve **Ver la cuenta** con su total y, con **Redsys**
    encendida y su pago desde la mesa, la puede pagar con tarjeta.
 Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús), la mesa (Mesas) y la cuenta abierta de la mesa
@@ -308,26 +309,28 @@ Estado: hecho
 Actor: cliente (sin sesión)
 Pantalla: Página de la mesa
 Pasos:
-1. En la carta de su mesa, toca un plato o un menú, marca sus suplementos o los platos de cada curso, elige cuántos,
-   escribe si quiere una nota para cocina y pulsa **Añadir**. De un producto que se vende al peso o por medida teclea la
+1. En la carta de su mesa, toca un plato o un menú, marca sus suplementos o los platos de cada curso y los suplementos
+   de cada plato elegido, elige cuántos, escribe si quiere una nota para cocina y pulsa **Añadir**, que espera a que
+   cada grupo tenga lo que pide. De un producto que se vende al peso o por medida teclea la
    cantidad en su unidad, como en el TPV (0,5 kg), y **Añadir** dice lo que cuesta esa cantidad.
 2. Pulsa **Ver pedido**: revisa cada línea y el total, cambia cuántos o quita alguna.
 3. Pulsa **Enviar pedido**: el pedido queda guardado en el local y sale en **Tus pedidos**. Si la mesa tiene la cuenta
    abierta, o el negocio acepta los pedidos automáticamente, entra en ella; si no, espera a que lo acepten, con la mesa
    «Ocupada» mientras tanto.
 Entra: la carta (Inventario y, si están encendidas, Suplementos y Menús) y la mesa (Mesas).
-Sale: el pedido de la mesa, cada plato con sus suplementos y cada menú con sus platos al precio de la carta, y su
-aviso. Un producto al peso va con su cantidad en su unidad y cuesta lo que cobraría su línea en el TPV (el precio por esa
+Sale: el pedido de la mesa, cada plato con sus suplementos y cada menú con sus platos y los suplementos de cada uno al
+precio de la carta, y su aviso. Un menú se valora con la misma regla que usa el TPV al añadirlo, así que lo que se envía
+se puede aceptar. Un producto al peso va con su cantidad en su unidad y cuesta lo que cobraría su línea en el TPV (el precio por esa
 cantidad, redondeado una vez al céntimo); al aceptarlo, entra así en la cuenta y en la comanda.
 Si falla: no se guarda nada y el pedido se queda en el móvil para enviarlo otra vez. Un plato o un menú que ya no está
 en la carta (agotado, oculto o quitado mientras pedía: «Esto ya no está en la carta: quítalo de tu pedido y vuelve a
-enviarlo.»); un grupo de suplementos o un curso del menú sin lo que pide, o un plato del menú agotado (el motivo de
-Suplementos o de Menús); demasiados pedidos seguidos desde la misma mesa o en el negocio («Demasiados pedidos seguidos.
+enviarlo.»); un grupo de suplementos (también el de un plato del menú) o un curso del menú sin lo que pide, o un plato
+del menú agotado (el motivo de Suplementos o de Menús); demasiados pedidos seguidos desde la misma mesa o en el negocio («Demasiados pedidos seguidos.
 Inténtalo dentro de unos minutos o pide ayuda al personal.»); un QR que ya no vale («Este QR ya no está activo»); fuera
 del horario, si el negocio solo deja pedir dentro de él («Ahora no se aceptan pedidos. Pregunta al personal.»); sin
 conexión («Sin conexión. Compruébala y vuelve a enviar el pedido.»). Una cantidad que no encaja con el escalón de su
 unidad no se guarda («La cantidad no encaja con el escalón del producto (1 g).»).
-Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10
+Implicados: ONLINE_ORDER-F03, ONLINE_ORDER-F05, ONLINE_ORDER-F06, ONLINE_ORDER-F07, INVENTORY-F26, SALE-F10, SALE-F42
 
 ### ONLINE_ORDER-F05 Aceptar o rechazar el primer pedido de una mesa
 Estado: hecho
@@ -673,7 +676,7 @@ zona.
 | Lo que queda por pagar de la cuenta abierta de la mesa de un código, línea a línea y lo apuntara quien lo apuntara, con su descuento y su total (las dos de una cuenta dividida, juntas), y si se puede pagar ahora con tarjeta o por qué no: Redsys apagada o sin el pago desde la mesa, la mesa sin cuenta abierta o con la cuenta dividida, el negocio exige un cliente en cada venta o no queda nada por cobrar; nada de otras mesas, ni impuestos ni costes | cualquiera con el QR de la mesa, sin sesión | F06, REDSYS-F02, REDSYS-F03 | `online_order.public.check` |
 | Cómo va un pago con tarjeta que ha empezado un móvil desde la mesa de un código, por su id: su estado, su importe y cuándo se empezó; el de otra mesa, el de otro negocio o uno que no existe no sale, igual en los tres casos | cualquiera con el QR de la mesa, sin sesión, con Redsys encendida | REDSYS-F04 | `online_order.public.payment` |
 | La carta de la mesa de un código, o sin código la de encargar: el nombre del negocio, el número y la zona de la mesa, si ahora se puede pedir, los platos a la venta que se muestran en la carta por categoría y los menús con sus platos; sin código, también si están apagados los encargos para recoger y los de a domicilio (apagados o sin zonas de reparto) y, con los de a domicilio encendidos, los códigos postales, el pedido mínimo y el envío de cada zona, sin su nombre; con los dos apagados, solo el nombre del negocio y que están apagados | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F03, F07, F09, F12, F13, F14 | `online_order.public.menu` |
-| Los grupos de suplementos de un plato de esa carta, con sus opciones; sin código y con los encargos para recoger y los de a domicilio apagados, nada (409 `online_order.pickup_off`) | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F03, F09, F12, F14 | `online_order.public.options` |
+| Los grupos de suplementos de un plato de esa carta o de un plato de un menú a la venta, con sus opciones; sin código y con los encargos para recoger y los de a domicilio apagados, nada (409 `online_order.pickup_off`) | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F03, F09, F12, F14 | `online_order.public.options` |
 | Los pedidos que ha enviado un móvil desde la mesa de un código, o sin código los encargos para recoger y a domicilio, por sus ids y del más nuevo al más antiguo, cada uno con lo que pide, su total (con el envío), cuándo llegó, su hora de recogida o de entrega y su estado (pendiente, aceptado o rechazado), sin el nombre, el teléfono ni la dirección de nadie; los de otra mesa no salen | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F06, F11, F16 | `online_order.public.orders` |
 | Los pedidos que esperan, del más antiguo al más nuevo, cada uno con su mesa (o, si es un encargo, el nombre y el teléfono del cliente y la hora de recogida o de entrega; a domicilio, también la dirección, el código postal y el envío), sus líneas, su total (con el envío) y cuándo llegó, en páginas (hasta 100) | ver los pedidos de las mesas | F05, F10, F14, F15, SALE-F19 | `online_order.order.list` |
 | Cuántos encargos para recoger y a domicilio esperan, sin los pedidos de las mesas (el aviso del centro de avisos) | ver los pedidos de las mesas | F10, F15 | `online_order.order.count_pending` |
@@ -696,7 +699,7 @@ en la tarjeta de lo que la cambia o la elimina, y las zonas las da la lista.
 | Qué hace | Quién puede | Flujos | Servicio |
 |---|---|---|---|
 | Da a una mesa un código nuevo; el anterior deja de valer al momento | regenerar los QR de las mesas (+ ver mesas) | F01 | `online_order.qr_code.regenerate` |
-| Guarda el pedido de la mesa de un código: cada plato con sus suplementos y cada menú con sus platos, al precio de la carta; si la mesa tiene la cuenta abierta entra en ella y va a cocina, si el negocio acepta los pedidos automáticamente también abre la cuenta, y si no, espera; fuera del horario, si el negocio solo deja pedir dentro de él, no guarda nada. Sin código, guarda un encargo para recoger con el nombre, el teléfono y la hora de recogida, o uno a domicilio con el nombre, el teléfono, la dirección, el código postal y la hora de entrega, que siempre espera; el de a domicilio suma a su total el envío de la zona de su código postal (sin zona, 409 `online_order.no_delivery_zone`) y sus platos tienen que llegar al pedido mínimo de la zona (409 `online_order.below_minimum`); con los encargos para recoger, o los de a domicilio, apagados, no guarda nada (409 `online_order.pickup_off` o `online_order.delivery_off`) | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F04, F05, F07, F09, F12, F14 | `online_order.public.send` |
+| Guarda el pedido de la mesa de un código: cada plato con sus suplementos y cada menú con sus platos y los suplementos de cada uno, al precio de la carta; si la mesa tiene la cuenta abierta entra en ella y va a cocina, si el negocio acepta los pedidos automáticamente también abre la cuenta, y si no, espera; fuera del horario, si el negocio solo deja pedir dentro de él, no guarda nada. Sin código, guarda un encargo para recoger con el nombre, el teléfono y la hora de recogida, o uno a domicilio con el nombre, el teléfono, la dirección, el código postal y la hora de entrega, que siempre espera; el de a domicilio suma a su total el envío de la zona de su código postal (sin zona, 409 `online_order.no_delivery_zone`) y sus platos tienen que llegar al pedido mínimo de la zona (409 `online_order.below_minimum`); con los encargos para recoger, o los de a domicilio, apagados, no guarda nada (409 `online_order.pickup_off` o `online_order.delivery_off`) | cualquiera con el QR de la mesa o la dirección para encargar, sin sesión | F04, F05, F07, F09, F12, F14 | `online_order.public.send` |
 | Empieza el pago con tarjeta de la cuenta que el cliente tenía delante, si sigue siendo la única cuenta abierta de la mesa de un código: Redsys apunta el pago y da su página y el formulario firmado, que vuelve a la página de esa mesa; con la cuenta dividida (409 `online_order.check_split`), si ya no es la cuenta abierta de la mesa (409 `online_order.check_changed`), con Redsys apagada (409 `online_order.pay_with_staff`) o tras demasiados intentos seguidos desde la mesa o en el negocio (429), no empieza nada | cualquiera con el QR de la mesa, sin sesión, con Redsys encendida | REDSYS-F03 | `online_order.public.pay` |
 | Acepta un pedido que espera: abre la cuenta de su mesa si no la tiene, le pone sus líneas y las manda a cocina; un encargo para recoger, en una cuenta para llevar nueva con su cliente y su hora de recogida; uno a domicilio, en una cuenta nueva con su cliente y su hora de entrega, con la línea «Envío» de su zona al impuesto del reparto a domicilio y la dirección, el código postal y el teléfono en su nota, y a cocina como a domicilio (sin dirección, porque se borraron los datos del cliente, 409 `online_order.no_delivery_address`) | aceptar o rechazar los pedidos de las mesas (+ abrir la cuenta de una mesa y apuntar en ella; en un encargo, apuntar en una cuenta y poner el cliente en ella) | F05, F10, F15, SALE-F19 | `online_order.order.accept` |
 | Rechaza un pedido o un encargo que espera, sin tocar la cuenta de ninguna mesa | aceptar o rechazar los pedidos de las mesas | F05, F10, F15, SALE-F19 | `online_order.order.reject` |
@@ -780,14 +783,17 @@ más.
   filtrados por «Mostrar en la carta» (`show_on_website=True`), como en Página web, con el mismo tope de 200: los que
   el negocio no muestra no ocupan sitio. Los alérgenos de los platos de un menú los da `combo.combo.for_sale` con cada
   elección, también los de un plato que no se muestra suelto en la carta. Los suplementos de un plato se leen al
-  abrirlo, como hace el TPV, y solo de un plato de la carta (`online_order.not_on_menu` si no lo es).
+  abrirlo, y los de un plato de un menú al elegirlo (cada elección de `combo.combo.for_sale` dice su `product_id`), como
+  hace el TPV; solo de un plato de la carta o de un menú a la venta (`online_order.not_on_menu` si no lo es). El envío
+  valora un menú con la misma pieza de Ventas que su ficha en el TPV (`menu_with_dish_options`: Suplementos comprueba
+  y valora los de cada plato, también uno sin ninguno, y Menús le vuelve a poner precio).
 - Modelos del pedido (UUIDv7, sin `hub_id`): `Order`, el pedido de una mesa (`table_id`, como `TableCode`), su estado
   (`pending`, `accepted` o `rejected`), su total y, una vez decidido, quién (`decided_by`, el id de la persona; vacío
   cuando entró solo en una cuenta abierta) y cuándo (`decided_at`); y `OrderLine`, cada línea: un plato
   (`product_id`) o un menú (`combo_id`), nunca los dos, con su nombre, cuántos en su unidad (`quantity`, con hasta tres
   decimales, y `unit`: `ud` en raciones y menús, la del producto si se vende al peso o por medida), su precio por
-  unidad, su nota y lo que lleva (`picks`: cada suplemento, o cada plato del menú con su curso, por su id y con lo que
-  suma).
+  unidad, su nota y lo que lleva (`picks`: cada suplemento, o cada plato del menú con su curso y, si los tiene, sus
+  suplementos en `options`, por su id y con lo que suma).
 - La carta dice de cada plato a qué se refiere su precio (`price_quantity`, `pricing_unit`), en qué unidad se pide y su
   escalón (`unit`, `step`, de `inventory.unit.list`) y `price_ratio`: cuántas veces su cantidad de precio es una de su
   unidad, como fracción exacta. Con eso la página calcula lo mismo que el servidor, que pone precio a cada línea como

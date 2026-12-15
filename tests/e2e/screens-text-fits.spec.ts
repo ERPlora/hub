@@ -1,9 +1,10 @@
 // flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11, BASE-F30, BASE-F35, BASE-F37 — every screen of every app
 // of the Hub (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at
 // the three sizes and in Roboto, the font the tablets draw it in, reads its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no field's hint
-// longer than its field, no short word split over two lines, and nothing past the right edge of the page. The screens
-// of one record open the seed's record, in Spanish and in English: its automation's editor, with each kind of step open
-// with its «More options», the labels of their fields too, its History, and the sheets that a press on a row opens (text-fits-records.ts), whose title is often the only place that
+// longer than its field, no short word split over two lines, and nothing past the right edge of the page. Every screen
+// of one record of every app, its id in the address, opens a record of the seed's, in Spanish and in English, and one
+// with none fails: an automation's editor, with each kind of step open with its «More options», the labels of their
+// fields too, its History; and the sheets that a press on a row opens (text-fits-records.ts), whose title is often the only place that
 // says whose they are; with them, the email inbox with an account and the notice of an upload that refused a file. Any text cut fails, with a screenshot of where it showed. The walk of every screen
 // runs every night with the rest of the e2e, also on a tablet with the assistant docked beside the screen, which leaves
 // it about 460 px; the browser smoke, which stops a merge, runs the agenda «By professional», day and week, which sits
@@ -29,7 +30,7 @@ import { askNotebook, newNotebook } from './reports-blocks';
 import { A } from './stack';
 import { settled } from './still';
 import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
-import { hubApps, registeredRoutes, screensAmong } from './journey-screens';
+import { hubApps, recordScreensAmong, registeredRoutes, screensAmong, withoutSample } from './journey-screens';
 import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
 import { RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './text-fits-records';
 import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
@@ -323,21 +324,24 @@ async function recordCuts(records: readonly RecordScreen[], sizes: readonly Size
   for (const record of records) {
     await opened(record.address);
     if (record.open) await withinTime(`opening the ${record.screen}`, record.open(page), STEP_MS);
-    if (record.whole && record.says) await expect(page.locator(record.whole), `the ${record.screen} on view`).toContainText(record.says);
+    if (record.says) await expect(record.whole ? page.locator(record.whole) : shown(page), `the ${record.screen} on view`).toContainText(record.says);
     seen.push(...(await measured(page, record.screen, record.whole, sizes)));
   }
   return seen;
 }
 
 for (const language of LANGUAGES) {
-  test(`every screen of one record the seed fills reads its texts whole, in ${language.name}, at the three sizes and beside the assistant`, async () => {
+  test(`every screen of one record of every app opens a record of the seed's and reads its texts whole, in ${language.name}, at the three sizes and beside the assistant`, async () => {
     test.setTimeout(60_000 * (recordScreens.length + 2));
     await speaking(language.code);
+    const records = recordScreensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), hubApps());
+    const unsampled = withoutSample(records, recordScreens.map((record) => record.address));
+    expect(unsampled, 'screens of one record with no record of the seed to open (text-fits-seed.ts)').toEqual([]);
     expect((await recordCuts(recordScreens, NIGHT_SIZES)).map(described), 'texts cut').toEqual([]);
   });
 }
 
-test('the sheet of a record says whose it is, the review of a receipt its fields, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes', async () => {
+test('the sheet of a record says whose it is, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes', async () => {
   test.setTimeout(240_000);
   await speaking('es');
   await turnOnMissing(context, A, RECORD_APPS, turnedOn);

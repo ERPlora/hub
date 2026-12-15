@@ -1648,11 +1648,11 @@ catálogo y sale en línea propia con su tipo bajo su plato, como en un plato su
 opciones todo va a la misma categoría, el menú sigue en una línea. Las opciones no mueven stock (COMBO-F10).
 Si falla: los motivos de Suplementos salen dentro de la hoja, bajo el plato al que se refieren («Elige al menos 1 en
 «Punto de la carne».»…), y un menú con un grupo obligatorio sin elegir no entra en la cuenta, tampoco pedido por el
-asistente o la API, así que nunca llega a cocina sin el punto de la carne. Si no se pueden leer los grupos de un
+asistente, la API o el QR de la mesa (que lo rechaza al enviarlo), así que nunca llega a cocina sin el punto de la carne. Si no se pueden leer los grupos de un
 plato, la hoja lo dice bajo ese plato con «Reintentar» y el menú no se puede añadir. Sin Suplementos activa, los
 platos se eligen sin opciones, como hoy.
 Implicados: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F10, COMBO-F11, MODIFIER-F06,
-MODIFIER-F07, MODIFIER-F08
+MODIFIER-F07, MODIFIER-F08, ONLINE_ORDER-F04
 
 ### SALE-F43 Leer lo vendido línea a línea
 Estado: hecho

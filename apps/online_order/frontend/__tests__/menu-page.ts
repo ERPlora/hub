@@ -51,7 +51,7 @@ export const MENU: PublicMenuOut = {
           min_choices: 1,
           max_choices: 1,
           allow_repeat: false,
-          choices: [{ id: 'c1', name: 'Hake', price_delta: 200, allergens: ['fish'] }],
+          choices: [{ id: 'c1', product_id: 'p-hake', name: 'Hake', price_delta: 200, allergens: ['fish'] }],
         },
       ],
     },

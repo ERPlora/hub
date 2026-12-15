@@ -1,19 +1,20 @@
-// Schedules → Special days in Chrome (SCHEDULE-F04, F05, F06, F13; apps/schedule/WORKBOOK.md). The owner of
-// hub `a` adds a closed special day, sees the same date refused (409 under the form), corrects it into an
-// open day with hours, and deletes it after confirming; then adds an override, sees a second one over the
-// same dates refused, and deletes it. «is it open?» answers from what the screen saved. Screenshots in the
-// three viewports. Each list filters behind its own funnel, named after the list, with its count. Everything it
-// creates is named «E2E …», on dates of next year (picked in the calendar) or of 2099, and removed after the file.
+// Schedules → Special days in Chrome (SCHEDULE-F04, F05, F06, F13; apps/schedule/WORKBOOK.md): two tabs of the page,
+// Special days and Overrides, with a table each. The owner of hub `a` adds a closed special day, sees the same date
+// refused (409 under the form), corrects it into an open day with hours, and deletes it after confirming; then, in the
+// Overrides tab, adds an override, sees a second one over the same dates refused, and deletes it. «is it open?»
+// answers from what the screen saved. Screenshots of both tabs in the three viewports. Each list filters behind its own funnel,
+// named after the list, with its count. Everything it creates is named «E2E …», on dates of next year (picked in the
+// calendar) or of 2099, and removed after the file.
 import { expect, test } from '@playwright/test';
 
 import { shot } from './captures';
 import { api } from './hub-api';
-import { login } from './login';
+import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
 import { dayAsShown, pickDay, pickTime } from './date-time-fields';
-import { cleanupExceptions, listsReady, noHorizontalScroll, TAG, VIEWPORTS } from './schedule-helpers';
+import { cleanupExceptions, listReady, noHorizontalScroll, TAG, VIEWPORTS } from './schedule-helpers';
 import { rowAction } from './service-helpers';
 import { discardChanges } from './unsaved-back-helpers';
 
@@ -27,10 +28,11 @@ test.afterAll(cleanupExceptions);
 test('SCHEDULE-F04, F13, F06: a special day added, a taken date refused, corrected with hours, deleted', async ({ page, context }) => {
   const name = `${TAG} Christmas ${Date.now().toString(36)}`;
   await login(page, A, '/schedule/special-days');
-  await listsReady(page);
+  await listReady(page, 'schedule-special-days');
   const view = shown(page);
-  await expect(view.locator('[data-testid=schedule-special-days-heading]')).toHaveText('Special days');
-  await expect(view.locator('[data-testid=schedule-overrides-heading]')).toHaveText('Overrides');
+  // Its table alone: the overrides are the other tab of the page.
+  await expect(view.locator('[data-testid=schedule-overrides-add]')).toHaveCount(0);
+  await expect(view.locator('[data-testid=schedule-views-overrides]')).toBeVisible();
 
   // «+»: Date, Name; closed by default.
   await view.locator('[data-testid=schedule-special-days-add]').click();
@@ -82,8 +84,11 @@ test('SCHEDULE-F04, F13, F06: a special day added, a taken date refused, correct
 test('SCHEDULE-F05, F06: an override added, another over the same dates refused, deleted', async ({ page }) => {
   const reason = `${TAG} Summer ${Date.now().toString(36)}`;
   await login(page, A, '/schedule/special-days');
-  await listsReady(page);
   const view = shown(page);
+  await view.locator('[data-testid=schedule-views-overrides]').click();
+  await expect(page).toHaveURL(/\/schedule\/special-days\?view=overrides$/);
+  await listReady(page, 'schedule-overrides');
+  await expect(view.locator('[data-testid=schedule-special-days-add]')).toHaveCount(0);
 
   await view.locator('[data-testid=schedule-overrides-add]').click();
   const from = page.locator('[data-testid=schedule-override-form-start_date]');
@@ -116,14 +121,17 @@ test('SCHEDULE-F05, F06: an override added, another over the same dates refused,
   await expect(row).toHaveCount(0);
 });
 
-test('Special days in the three viewports: no horizontal scroll', async ({ page }) => {
+test('Both tabs of Special days in the three viewports: no horizontal scroll', async ({ page }) => {
   await login(page, A, '/schedule/special-days');
+  await saveSessionForTheSweep(page.context());
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
-    await page.goto(`${A}/schedule/special-days`);
-    await listsReady(page);
-    await noHorizontalScroll(page, vp.label);
-    await page.screenshot({ path: shot(`schedule-special-days-${vp.label}`), fullPage: true });
+    for (const [query, list] of [['', 'schedule-special-days'], ['?view=overrides', 'schedule-overrides']] as const) {
+      await page.goto(`${A}/schedule/special-days${query}`);
+      await listReady(page, list);
+      await noHorizontalScroll(page, `${list} ${vp.label}`);
+      await page.screenshot({ path: shot(`${list}-${vp.label}`), fullPage: true });
+    }
   }
 });
 
@@ -141,11 +149,11 @@ test('Special days filter by Name behind their own funnel, with its count, the p
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.width, height: vp.height });
     await page.goto(`${A}/schedule/special-days`);
-    await listsReady(page);
+    await listReady(page, 'schedule-special-days');
     await expect(days(other)).toBeVisible();
-    // Two lists, two funnels: each is named after its own list.
+    // One list, one funnel, named after it.
     await expect(shown(page).getByRole('button', { name: /^(Special day filters|Filtros de días especiales)$/ })).toHaveCount(1);
-    await expect(shown(page).getByRole('button', { name: /^(Override filters|Filtros de cambios temporales)$/ })).toHaveCount(1);
+    await expect(shown(page).getByRole('button', { name: /^(Override filters|Filtros de cambios temporales)$/ })).toHaveCount(0);
     const panel = shown(page).locator('[data-testid=schedule-special-days-filters-panel]');
     const toggle = shown(page).locator('[data-testid=schedule-special-days-filters-toggle]');
     await toggle.click();

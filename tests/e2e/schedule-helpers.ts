@@ -61,11 +61,9 @@ export async function weekReady(page: Page): Promise<void> {
 
 export const rowTexts = (page: Page) => shown(page).locator('[data-testid=schedule-hours-row]').allInnerTexts();
 
-/** Special days: both lists answered (rows or their empty state). */
-export async function listsReady(page: Page): Promise<void> {
-  const view = shown(page);
-  await view.locator('[data-testid=schedule-special-days-row], [data-testid=schedule-special-days-empty]').first().waitFor({ state: 'visible' });
-  await view.locator('[data-testid=schedule-overrides-row], [data-testid=schedule-overrides-empty]').first().waitFor({ state: 'visible' });
+/** Either tab of Special days: its list answered (rows or its empty state). */
+export async function listReady(page: Page, list: 'schedule-special-days' | 'schedule-overrides'): Promise<void> {
+  await shown(page).locator(`[data-testid=${list}-row], [data-testid=${list}-empty]`).first().waitFor({ state: 'visible' });
 }
 
 export async function noHorizontalScroll(page: Page, label: string): Promise<void> {

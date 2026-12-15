@@ -8,20 +8,25 @@ import { shallowRef } from 'vue';
 import type { TargetGroupOut } from '../../../../modifier/frontend/operations';
 import { refusal } from '../../lib/refusal';
 
-export type DishGroups =
+export type DishGroups<G = TargetGroupOut> =
   | { readonly state: 'loading' }
   | { readonly state: 'error' }
-  | { readonly state: 'ready'; readonly groups: readonly TargetGroupOut[] };
+  | { readonly state: 'ready'; readonly groups: readonly G[] };
 
 /** What leaves a dish without options instead of an error: Modifiers off, or no right to read it. */
 const WITHOUT_OPTIONS = new Set(['app_inactive', 'permission_denied']);
 
 export function useDishGroups() {
   const forTarget = useCommand('modifier.group.for_target');
-  const byProduct = shallowRef<Readonly<Record<string, DishGroups>>>({});
+  return useProductGroups((productId) => forTarget.run({ product_id: productId }));
+}
+
+/** The same reading with another reader of a product's groups: a table's page reads them through its public door. */
+export function useProductGroups<G>(readGroups: (productId: string) => Promise<{ readonly groups: readonly G[] }>) {
+  const byProduct = shallowRef<Readonly<Record<string, DishGroups<G>>>>({});
   let round = 0;
 
-  function set(productId: string, groups: DishGroups): void {
+  function set(productId: string, groups: DishGroups<G>): void {
     byProduct.value = { ...byProduct.value, [productId]: groups };
   }
 
@@ -29,7 +34,7 @@ export function useDishGroups() {
     const mine = round;
     set(productId, { state: 'loading' });
     try {
-      const { groups } = await forTarget.run({ product_id: productId });
+      const { groups } = await readGroups(productId);
       if (mine === round) set(productId, { state: 'ready', groups });
     } catch (error) {
       if (mine !== round) return;
@@ -43,7 +48,7 @@ export function useDishGroups() {
     for (const productId of productIds) if (!byProduct.value[productId]) void read(productId);
   }
 
-  function of(productId: string): DishGroups | null {
+  function of(productId: string): DishGroups<G> | null {
     return byProduct.value[productId] ?? null;
   }
 

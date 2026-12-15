@@ -123,28 +123,30 @@ hours). On a phone it is the same table, with the day and its status; **Hours** 
 with its arrow.
 
 ### Special days
-<!-- from WORKBOOK.md sha256:ea1729ecba6e -->
-Here go the exceptions to your week. In "Special days" you note a single day, closed or with other hours, such as a
-holiday, which can repeat every year, like Christmas. In "Overrides" you note a run of dates with other hours or
-closed, such as your vacation or summer hours. A special day wins over an override, and both win over the week. Tap a
-row to correct it, or tap **Delete** on it to remove it.
+<!-- from WORKBOOK.md sha256:ac118e551541 -->
+Here go the exceptions to your week, in two tabs. In **Special days** you note a single day, closed or with other
+hours, such as a holiday, which can repeat every year, like Christmas. In **Overrides** you note a run of dates with
+other hours or closed, such as your vacation or summer hours. A special day wins over an override, and both win over
+the week. Tap a row to correct it, or tap **Delete** on it to remove it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:6127e513a7ee -->
-Two tables, one under the other, each with its title.
+<!-- from WORKBOOK.md sha256:6f9d8abafee5 -->
+Above the table, the tabs **Special days** (the one that opens) and **Overrides**, with a single table each that
+fills the screen. A link or a reload opens the same tab, and switching tabs makes the table left behind forget its
+search, its filters and its page.
 
-- **Special days**: columns **Date**, **Name**, **Status** ("Closed" or its hours, interval by interval)
-  and **Yearly** ("Yes"/"No"); the search box "Search special day…", the funnel "Special day filters" with
-  date (from–to), name, status and yearly, sort by column and 50 per page. **+** opens **New special
-  day**: **Date**, **Name** ("Name (e.g. Christmas)"), **Status** ("Closed" or "Open (with hours)"; it
-  starts on Closed), the same interval editor, **Repeats every year**, **Notes** and **Add day**. Row
-  actions: **Edit** (or tapping the row; the same form, "Edit · {name}", with **Save**) and **Delete**.
-- **Overrides** (the temporary changes): columns **From**, **To**, **Reason** and **Status**; the search
-  box "Search override…", the funnel "Override filters" with dates, reason and status, and the same
-  controls. Each table names its funnel, so it is not mistaken for the other's. On a phone, each table shows
-  the date and the name (or the reason); the rest shows when the row opens with its arrow.
-  **+** opens **New override**: **From**, **To**, **Reason**, **Status**, the interval editor and **Add
-  override**. Row actions: **Edit** and **Delete**.
+- **Special days**: columns **Date**, **Name**, **Status** ("Closed" or its hours, interval by interval) and
+  **Yearly** ("Yes"/"No"); the search box "Search special day…", the funnel "Special day filters" with date
+  (from–to), name, status and yearly, sort by column and 50 per page. On a phone it shows the date and the name; the
+  rest shows when the row opens with its arrow. **+** opens **New special day**: **Date**, **Name** ("Name (e.g.
+  Christmas)"), **Status** ("Closed" or "Open (with hours)"; it starts on Closed), the same interval editor,
+  **Repeats every year**, **Notes** and **Add day**. Row actions: **Edit** (or tapping the row; the same form,
+  "Edit · {name}", with **Save**) and **Delete**.
+- **Overrides** (the temporary changes): columns **From**, **To**, **Reason** and **Status**; the search box
+  "Search override…", the funnel "Override filters" with dates, reason and status, sort by column and 50 per page.
+  On a phone it shows the start date and the reason; the rest shows when the row opens with its arrow. **+** opens
+  **New override**: **From**, **To**, **Reason**, **Status**, the interval editor and **Add override**. Row
+  actions: **Edit** (or tapping the row; "Edit · {reason}", with **Save**) and **Delete**.
 - Delete asks for confirmation: "Delete" · "«{name}» will be deleted. This cannot be undone." with
   **Cancel** and **Delete**.
 
@@ -293,12 +295,12 @@ name or one of only spaces, under the name. A date that had a deleted special da
 Involved: Appointments, Reservations
 
 ### SCHEDULE-F05 Add a temporary change
-<!-- from WORKBOOK.md sha256:65cdd7daaa65 -->
+<!-- from WORKBOOK.md sha256:19bd60ae5485 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Special days
 Steps:
-1. In the "Overrides" table, tap **+** (New override).
+1. In the **Overrides** tab, tap **+** (New override).
 2. Pick **From** and **To** in the calendar and type the **Reason** (all three required).
 3. Leave **Closed** (the business's holidays) or choose "Open (with hours)" and pick the times of the
    intervals that apply on those dates (summer hours).

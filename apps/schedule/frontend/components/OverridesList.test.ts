@@ -1,4 +1,4 @@
-// «Overrides» of Schedules → Special days (SCHEDULE-F05, F06, F13; WORKBOOK «Pantallas»): the live
+// Schedules → Special days › Overrides (SCHEDULE-F05, F06, F13; WORKBOOK «Pantallas · Días especiales»): the live
 // `schedule.override.list` in a server-side DataTable — From, To, Reason and Status —, «Search
 // override…», filters behind the table's funnel by its dates, reason and status, 50 a page by start. «+» opens «New override»; a
 // row or «Edit» opens «Edit · {reason}»; «Delete» asks first. An employee only reads.
@@ -30,7 +30,7 @@ const ROWS: OverrideOut[] = [
 ];
 
 async function setup(options: MountOptions = {}) {
-  const m = await mountSchedule(OverridesList, { path: '/schedule/special-days', ...options });
+  const m = await mountSchedule(OverridesList, { path: '/schedule/special-days?view=overrides', ...options });
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
@@ -48,10 +48,10 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('OverridesList', () => {
-  it('follows schedule.override.list, 50 by start from the first, under «Overrides»', async () => {
+  it('follows schedule.override.list, 50 by start from the first, its tab naming it (no heading of its own)', async () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ sort: 'start_date', dir: 'asc', limit: 50, offset: 0 }]);
-    expect(s.find('schedule-overrides-heading').text()).toBe('Overrides');
+    expect(s.wrapper.find('h3').exists()).toBe(false);
     await s.show(page(ROWS));
     expect(s.prop('searchPlaceholder')).toBe('Search override…');
   });
@@ -114,7 +114,12 @@ describe('OverridesList', () => {
     expect(s.find('schedule-overrides-filters-count').text()).toBe('3');
   });
 
-  it('its funnel says it is the overrides’ (the screen has two lists)', async () => {
+  it('keeps what it shows in the address under the prefix of its view, apart from the special days’', async () => {
+    const s = await setup();
+    expect(s.prop('routeQuery')).toBe('overrides');
+  });
+
+  it('its funnel says it is the overrides’', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     const name = (hook: string) => s.find(`schedule-overrides-${hook}`).attributes('aria-label');
@@ -175,7 +180,6 @@ describe('OverridesList', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(page(ROWS));
-    expect(s.find('schedule-overrides-heading').text()).toBe('Cambios temporales');
     expect(s.cells(1).slice(0, 4)).toEqual(['01/07/2026', '31/08/2026', 'Summer hours', '8:00–15:00']);
     const name = (hook: string) => s.find(`schedule-overrides-${hook}`).attributes('aria-label');
     expect(name('filters-toggle')).toBe('Filtros de cambios temporales');
