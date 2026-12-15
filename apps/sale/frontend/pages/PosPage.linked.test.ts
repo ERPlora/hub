@@ -27,12 +27,14 @@ function held() {
   return { route: () => answered, release };
 }
 
-/** The till on a device that had another check on screen (`o5`), arriving at the address of `o7`. */
+/** The till on a device that had another check on screen (`o5`, read back without lines), arriving at the address of `o7`. */
 async function arrive(answers: Parameters<Awaited<ReturnType<typeof setup>>['answerBy']>[0]) {
   localStorage.setItem(CURRENT_CHECK_KEY, 'o5');
   const s = await setup({ path: '/sale/pos?order=o7', ready: false, locale: 'es' });
   s.answerBy(answers);
   await s.result('sale.pos_settings.get', settings());
+  await s.reopen();
+  await s.result('sale.order.get', order({ id: 'o5', lines: [] }), { order_id: 'o5' });
   await settle();
   return s;
 }
