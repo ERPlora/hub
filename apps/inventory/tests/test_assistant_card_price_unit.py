@@ -31,6 +31,13 @@ def test_a_new_price_alone_of_a_product_sold_by_the_kilo_says_its_unit(language,
     assert said == {"name": "price", "label": label, "kind": "money", "value": 5000, "titled": True}
 
 
+def test_whoever_may_change_products_without_seeing_them_is_told_the_unit_too():
+    """A role of the business's own that changes products and sees none: the card reads the product with the
+    permission to change it."""
+    person = ctx_with("base.view_home", "inventory.change_product")
+    assert shown({"id": str(prawns().id), "price": 5000}, ctx=person)["label"] == "Precio por kg"
+
+
 def test_a_product_named_by_its_name_says_its_unit_too():
     prawns()
     assert shown({"product": "Gambas", "price": 5000})["label"] == "Precio por kg"

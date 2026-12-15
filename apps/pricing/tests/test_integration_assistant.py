@@ -93,6 +93,18 @@ def test_a_price_added_to_a_list_in_another_currency_is_said_in_that_currency(cu
 
 
 @HUB_DB
+def test_whoever_may_change_prices_without_seeing_the_lists_is_told_the_currency_of_the_list():
+    """A role of the business's own that changes prices and sees no list: the card reads the list with the permission
+    to change prices, and says the price in dollars."""
+    make_list("DOLARES", currency="USD")
+    product = make_product("Shampoo", "SH-1")
+    person = ctx_for(permissions={"base.view_home", "pricing.manage"}, language="es")
+    arguments = {"price_list": "DOLARES", "product_id": str(product.id), "price": 1500}
+    card = assistant.cards.card(get("pricing.price_item.add"), arguments, "es", person)
+    assert priced(card) == {"kind": "money", "value": 1500, "money": {"currency": "USD", "decimals": 2}}
+
+
+@HUB_DB
 def test_a_price_on_a_list_that_is_not_there_is_said_as_sent():
     """No currency made up: the write refuses a list that does not exist, and the card does not paint a price in one."""
     card = assistant.cards.card(get("pricing.price_item.add"), {"price_list": "NADA", "product": "Shampoo", "price": 1500}, "es", ctx_for(language="es"))

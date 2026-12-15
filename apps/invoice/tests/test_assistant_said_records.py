@@ -155,19 +155,19 @@ def test_words_no_record_fits_draw_no_card(office, write, arguments, code):
 def test_whoever_may_issue_and_quote_without_seeing_invoices_or_quotes_passes_each_check(office):
     """A role of the business's own with every permission of Invoicing but those to see: each write's check asks what
     the write asks, so it lets them through and the card is drawn. Printing is seeing, and the accountant's turn below
-    draws it. An email's card also shows the address from the emails already sent, a read that asks to see: that
-    card is drawn only for whoever sees, whatever the check finds."""
+    draws it. An email's card also shows the address it goes to, read from the emails already sent with the permission
+    to send: the same one whoever sees everything is shown."""
     person = ctx_with("base.view_home", *(invoicing_permissions() - SEEING), language="es")
     for write, arguments, expected in found_cases(office):
         if write == "invoice.invoice.print":
             continue
         assert assistant.cards.checked(person, get(write), arguments) is None, write
-        if write in ("invoice.email.send", "invoice.quote_email.send"):
-            continue
         plan = turn_as(person, call(write, arguments))
         assert (plan["confirm"] or {}).get("operation") == write, (write, plan["executed"])
         shown = {field["name"]: field["value"] for field in plan["confirm"]["fields"]}
         assert {name: shown.get(name) for name in expected} == expected, write
+        everything = turn_as(ctx_for(language="es"), call(write, arguments))
+        assert plan["confirm"]["preview"] == everything["confirm"]["preview"], write
 
 
 def test_the_accountant_prints_an_invoice_said_by_its_number_and_hears_no_customer_of_a_document(office):
