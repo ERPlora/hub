@@ -126,13 +126,18 @@ def test_a_person_or_a_card_several_fit_or_none_does_draws_no_card(inbox, write,
     no_card_but_the_model_hears(plan, code)
 
 
-@pytest.mark.parametrize("named", ["by words", "by id"])
-def test_assigning_to_whoever_has_no_access_to_its_account_draws_no_card_and_the_model_hears_why(inbox, make_user, named):
+@pytest.mark.parametrize("conversation", ["by words", "by id"])
+@pytest.mark.parametrize("person", ["by words", "by id"])
+def test_assigning_to_whoever_has_no_access_to_its_account_draws_no_card_and_the_model_hears_why(
+    inbox, make_user, conversation, person
+):
     """«asigna la conversación de Jorge a Pablo», and Pablo works in the business but does not reach citas@: assigning
     would refuse it after the yes, so the card is never drawn and the model tells the person why."""
     pablo = make_user("pablo", first_name="Pablo", last_name="Vera")
-    to_pablo = {"assignee": "Pablo"} if named == "by words" else {"assignee_id": str(pablo.person.id)}
-    plan = turn_as(bea(inbox), call(ASSIGN, {"conversation": "Jorge", **to_pablo}))
+    jorge = Conversation.objects.get(contact_name="Jorge")
+    to_pablo = {"assignee": "Pablo"} if person == "by words" else {"assignee_id": str(pablo.person.id)}
+    of_jorge = {"conversation": "Jorge"} if conversation == "by words" else {"id": str(jorge.id)}
+    plan = turn_as(bea(inbox), call(ASSIGN, {**of_jorge, **to_pablo}))
     no_card_but_the_model_hears(plan, "invalid_payload")
     assert the_model_hears(plan)["message"] == "Pablo Vera has no access to this email account."
 

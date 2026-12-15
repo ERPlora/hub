@@ -6,6 +6,8 @@ found; it got no card at all when the check asked for «see» (hub#3364, BASE-F9
 A permission of another app that a read asks for is not judged here: a record of another app is read with what the
 write takes it with (a customer put on a check, with the permission to put one), which each app's own tests pin."""
 
+import dataclasses
+
 from live import assistant as shared
 from live.context import OperationContext
 from live.errors import PermissionDenied
@@ -106,3 +108,27 @@ def test_the_reads_of_a_card_are_its_check_its_preview_and_those_its_marks_name_
         "invoice.invoice.find",
         "invoice.invoice.get",
     ]
+
+
+def test_whoever_may_not_do_the_write_reads_for_its_card_with_their_own_permissions():
+    """One waiting for a manager's approval, or one who may only approve payments: the card reads as them."""
+    write, read = registry["payment.method.deactivate"], registry["payment.method.get"]
+    approver = dataclasses.replace(only_the_write_s(write), permissions=frozenset({VIEW_HOME, "payment.approve_payment"}))
+    assert for_the_card(approver, write, read) is approver
+
+
+def test_a_read_of_another_app_asks_for_its_own_permission():
+    write, read = registry["table.session.open"], registry["customer.customer.detail"]
+    assert not for_the_card(only_the_write_s(write), write, read).has("customer.view")
+
+
+def test_a_write_that_names_no_permission_lends_none():
+    write, read = registry["payment.method.deactivate"], registry["payment.method.get"]
+    nameless = dataclasses.replace(write, permission=None)
+    assert not for_the_card(only_the_write_s(write), nameless, read).has("payment.view_payment")
+
+
+def test_whoever_may_do_the_write_reads_for_its_card_with_the_write_s_permission():
+    write, read = registry["payment.method.deactivate"], registry["payment.method.get"]
+    ctx = for_the_card(only_the_write_s(write), write, read)
+    assert ctx.permissions == {VIEW_HOME, "payment.add_payment", "payment.view_payment"}
