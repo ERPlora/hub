@@ -131,19 +131,30 @@ describe('PosPage: the table of the check (SALE-F19)', () => {
     expect(s.writes()).toEqual([['/api/sale/orders', { lines: [{ product_id: 'p1' }] }]]);
   });
 
-  /** A check with lines on the till (`o1`) whose table is `rows`, and then another table's check (`o7`) is asked for:
-   *  by the floor plan's address (TABLE-F11) or from «Open checks». */
-  async function anotherCheckWhileOn(rows: ReturnType<typeof seatOf>[], from: 'floor plan' | 'open checks') {
+  type Rows = ReturnType<typeof seatOf>[];
+  const O7 = order({ id: 'o7', label: 'Table 7', lines: [line({ id: 'l7' })] });
+
+  /** A check with lines on the till (`o1`) whose table the till last heard is `heard` (`'unheard'`: it has heard
+   *  nothing yet, as on a till just opened), and then another table's check (`o7`) is asked for: by the floor plan's
+   *  address (TABLE-F11) or from «Open checks». Asked again where `o1` sits, Tables answers `now`. */
+  async function anotherCheckWhileOn(heard: Rows | 'unheard', from: 'floor plan' | 'open checks', now: Rows | 'refused' = []) {
     const s = await setup({ session: WITH_TABLES });
     await s.addProduct();
-    await s.result('table.session.by_order', { rows });
-    s.answer(200, order({ id: 'o7', label: 'Table 7', lines: [line({ id: 'l7' })] }));
+    if (heard !== 'unheard') await s.result('table.session.by_order', { rows: heard });
+    s.answerBy({
+      '/api/sale/orders/detail': [200, O7],
+      '/api/table/sessions/by_order': now === 'refused' ? [503, { error: { code: 'base.hub_busy', message: 'Busy' } }] : [200, { rows: now }],
+      '/api/customer/orders/customer': [200, { customer_id: null }],
+    });
     if (from === 'floor plan') await s.router.push('/sale/pos?order=o7');
     else s.wrapper.findComponent(PosCart).vm.$emit('resume', { id: 'o7', label: 'Table 7' });
     await settle();
     await settle();
+    await settle();
     return s;
   }
+  const tablesAsked = (s: Awaited<ReturnType<typeof setup>>) =>
+    s.sent().filter((call) => call.path === '/api/table/sessions/by_order').map((call) => call.query);
 
   it.each(['floor plan', 'open checks'] as const)(
     'a check seated at its table gives way to another check at once, from the %s: it stays on its table, nothing is asked',
@@ -152,16 +163,47 @@ describe('PosPage: the table of the check (SALE-F19)', () => {
       expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(false);
       expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o7');
       expect(s.writes()).toEqual([['/api/sale/orders', { lines: [{ product_id: 'p1' }] }]]);
+      expect(tablesAsked(s)).toEqual([]);
     },
   );
 
+  const PARKED = seatOf({ status: 'parked', table_id: null, table_number: null });
+  const REOPENED = 'has not heard yet where it sits (just opened)';
+  const RESEATED = 'last heard it parked, while it was seated again at another table';
   it.each([
-    ['no table', []],
-    ['its table taken away', [seatOf({ status: 'parked', table_id: null, table_number: null })]],
-  ])('a check with %s still asks before another check opens', async (_, rows) => {
-    const s = await anotherCheckWhileOn(rows, 'floor plan');
+    [REOPENED, 'floor plan', 'unheard'],
+    [RESEATED, 'floor plan', [PARKED]],
+    [RESEATED, 'open checks', [PARKED]],
+  ] as const)('a check at its table, on a till that %s, gives way at once from the %s: Tables is asked where it sits, nothing else', async (_, from, heard) => {
+    const s = await anotherCheckWhileOn(heard === 'unheard' ? heard : [...heard], from, [seatOf({ table_id: 't6', table_number: '6' })]);
+    expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(false);
+    expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o7');
+    // The floor plan's check was read to open it: it is on screen at once; one from «Open checks» comes live.
+    expect(s.wrapper.findComponent(PosCart).props('order')?.id).toBe(from === 'floor plan' ? 'o7' : undefined);
+    expect(s.writes()).toEqual([['/api/sale/orders', { lines: [{ product_id: 'p1' }] }]]);
+    expect(tablesAsked(s)).toEqual([{ order_id: 'o1' }]);
+  });
+
+  it.each([
+    ['no table', [], []],
+    ['its table taken away', [PARKED], [PARKED, seatOf({ id: 's0', status: 'closed', table_id: 't5', table_number: '5' })]],
+    ['its table unknown to a till that cannot reach Tables', [], 'refused'],
+  ] as const)('a check with %s still asks before another check opens', async (_, heard, now) => {
+    const s = await anotherCheckWhileOn([...heard], 'floor plan', now === 'refused' ? now : [...now]);
     expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(true);
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o1');
+    expect(tablesAsked(s)).toEqual([{ order_id: 'o1' }]);
+  });
+
+  it('without the right to see the table checks, a check with lines asks before another opens, and Tables is not read', async () => {
+    const s = await setup({ session: without('table.view_session') });
+    await s.addProduct();
+    s.answerBy({ '/api/sale/orders/detail': [200, O7], '/api/table/sessions/by_order': [200, { rows: [seatOf()] }] });
+    await s.router.push('/sale/pos?order=o7');
+    await settle();
+    await settle();
+    expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(true);
+    expect(tablesAsked(s)).toEqual([]);
   });
 
   it('a charged check takes its table off the screen', async () => {
