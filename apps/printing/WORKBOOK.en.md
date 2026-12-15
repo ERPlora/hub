@@ -347,7 +347,7 @@ minute does not make it ring (a device that restarts is not an alarm).
 Involved: PRINTING-F14, PRINTING-F18, CASH_REGISTER-F08, BASE-F01, BASE-F57
 
 ### PRINTING-F02 Find a network printer without typing its address
-<!-- from WORKBOOK.md sha256:b996a89d6968 -->
+<!-- from WORKBOOK.md sha256:101717871605 -->
 Status: partial — the search is in Printers and the ERPlora app on the device does it for the
 business opened from it at erplora.com; since version 1.1.34 of the app, also on a network without internet
 access (it goes through the network of its Wi-Fi or its cable). It has yet to be tried on a device, with a real
@@ -357,8 +357,9 @@ Screen: Printers
 Steps:
 1. In **Printing → Printers**, press "Search printers".
 2. The device's app searches the network (on the phone, also the paired Bluetooth ones; on the
-   computer, its USB queues) and lists what it finds: name, connection and address. The ones the business
-   already has say "Already added"; office printers (A4) are not offered.
+   computer, its USB queues) and lists what it finds: name, connection and address. One that gives no name of
+   its own shows one in the language of whoever is looking, like "Network printer (192.168.1.50)". The ones the
+   business already has say "Already added"; office printers (A4) are not offered.
 3. Press "Add" on the one you want: "New printer" opens with its name, connection, address and
    paper already filled in; choose its "Role" and press "Save" (PRINTING-F03).
 4. If it does not show up, "Search again" or "Add by its address"; if it is a network printer straight out of the box,

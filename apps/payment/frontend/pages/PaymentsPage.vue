@@ -14,11 +14,10 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { useCommand } from '@erplora/ui/sdk';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import CancelPaymentModal from '../components/CancelPaymentModal.vue';
@@ -149,14 +148,12 @@ const commands = {
   mark_sent: useCommand('payment.payment.mark_sent'),
   mark_completed: useCommand('payment.payment.mark_completed'),
 };
-const rowError = ref<ApiError | null>(null);
 /** The row whose step is running: a second tap meanwhile does nothing (one command per tap). */
 const busy = ref<string | null>(null);
 const cancelling = ref<PaymentOut | null>(null);
 const cancelOpen = ref(false);
 
 async function onAction({ actionId, row }: { actionId: string; row: PaymentOut }): Promise<void> {
-  rowError.value = null;
   if (actionId === 'cancel') {
     cancelling.value = row;
     cancelOpen.value = true;
@@ -169,7 +166,7 @@ async function onAction({ actionId, row }: { actionId: string; row: PaymentOut }
   try {
     await command.run({ id: row.id });
   } catch {
-    rowError.value = command.error.value;
+    toastError(command.error.value?.message || t('payment.payments.actionError'));
   } finally {
     busy.value = null;
   }
@@ -193,16 +190,6 @@ function onCreated(): void {
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="rowError"
-      tone="danger"
-      dismissible
-      data-testid="payment-payments-row-error"
-      :heading="t('payment.payments.actionError')"
-      @dismiss="rowError = null"
-    >
-      {{ rowError.message }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

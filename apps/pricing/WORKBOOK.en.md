@@ -157,7 +157,8 @@ back to **Price Lists**.
 Below, **Prices**: search box "Search product or service…", columns **Item** (name),
 **Type** (Product or Service), **SKU**, **From** (the minimum quantity, with its unit), **Price** and
 **Catalog price** (Inventory's; "—" on a service). The prices, in the price list's currency; the catalog
-one, in the business's. Sorted
+one, in the business's; both, with the quantity they are for when that is not one unit ("€30.00 / kg").
+Sorted
 by Item, From and Price; filtered by Type, with the funnel; 50 per page. When it does not fit, the price and the minimum
 quantity are the last to leave.
 
@@ -320,15 +321,15 @@ deactivating it.", "That price list is already deactivated.", "That price list i
 Involved: none
 
 ### PRICING-F06 See the prices of a price list
-<!-- from WORKBOOK.md sha256:cded125a0f4f -->
+<!-- from WORKBOOK.md sha256:4f238615bb58 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee, assistant
 Screen: Price list (detail)
 Steps:
 1. Tap a price list in the table: its detail opens.
 2. Search by name or SKU, filter by Type or sort.
-In: the price list's prices; of a product, its name, SKU, unit and catalog price from
-Inventory, up to date; of a service, its name.
+In: the price list's prices; of a product, its name, SKU, unit, catalog price and the quantity its prices are
+for, from Inventory, up to date; of a service, its name.
 Out: nothing. Through the API and the assistant, also the prices of a product or a service in every price
 list.
 If it fails: "This price list does not exist".

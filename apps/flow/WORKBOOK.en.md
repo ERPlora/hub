@@ -157,14 +157,14 @@ automation is", "Your first automation, step by step", "Permissions: why you hav
 know whether it worked" and "What it cannot do yet". The bar's back arrow goes back to the automations (FLOW-F08).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:b9c8d764e072 -->
+<!-- from WORKBOOK.md sha256:61087cd92eee -->
 
 | State | What is seen |
 |---|---|
 | Loading | "Loading…" above the gallery until the questions, the drafts and the list arrive; the list, with its indicator; the editor, "Loading…"; "Which data?", "Loading…" until the actions of the apps arrive, and then the data of the previous steps, without closing it |
 | Empty | With no automations, only the gallery; with no steps, "No steps yet…"; with no runs, "It has not run yet." |
 | No results | "Nothing here matches that." and **Show them all again** |
-| Error | The message in red above, with **Retry** in the list; a failure to save, turn on, copy or delete says what does not fit and changes nothing; if what automations can use (notices and actions) cannot be read, "What automations can use here could not be read." with **Retry**, also inside "Which data?" |
+| Error | The message in red above, with **Retry** in the list; a failure to save, turn on, copy or delete says what does not fit and changes nothing (from the list, in a notice that floats, without moving it); if what automations can use (notices and actions) cannot be read, "What automations can use here could not be read." with **Retry**, also inside "Which data?" |
 | Reconnecting | "Reconnecting…" while the live feed comes back; what is painted stays |
 | No permission | "You do not have permission" instead of the screen |
 | App inactive | "This app is not active in this business" |

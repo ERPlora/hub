@@ -42,4 +42,14 @@ test.describe('steady: what a DataTable list paints, column by column', () => {
     expect(figures.columns[1].room).toBeGreaterThanOrEqual(0);
     expect((await listOf(page, 30, gaveWay('1/9/12'))).columns[1].cut, 'figures wider than the cell are cut too').toEqual(['1/9/12']);
   });
+
+  // The tablets draw the Hub in Roboto, and Taxes › Rules cut a day only in Roboto: read in the machine's font, it fitted.
+  test('e2e-table-columns: the list is read as a tablet paints it, in Roboto from the package, whatever fonts the machine has', async ({ page }) => {
+    await listOf(page, 150, '1 sept 2012');
+    const font = await page.evaluate(() => ({
+      hub: document.documentElement.style.getPropertyValue('--ion-font-family'),
+      loaded: [...document.fonts].some((face) => face.family.replace(/"/g, '') === 'Roboto' && face.status === 'loaded'),
+    }));
+    expect(font).toEqual({ hub: expect.stringMatching(/^Roboto\b/), loaded: true });
+  });
 });

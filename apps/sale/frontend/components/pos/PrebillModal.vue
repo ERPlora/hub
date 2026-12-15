@@ -23,7 +23,7 @@ import { leftToTheMainTill, useReceiptsHere } from '../../composables/useReceipt
 import { queuedForPrinting } from '../../lib/print-queue';
 import { taxRow } from '../../lib/breakdown';
 import { dishLabel } from '../../lib/comboChoice';
-import { formatMoney, quantityWithUnit, useBusinessMoney } from '../../lib/format';
+import { formatMoney, perUnitPrice, quantityWithUnit, useBusinessMoney } from '../../lib/format';
 import { printRefusal, withReason } from '../../../../../base/frontend/lib/print-paper';
 import { printPaper } from '../../../../../base/frontend/lib/print';
 import type { OrderLineOut, OrderOut } from '../../operations/orders';
@@ -50,7 +50,7 @@ const failed = computed(
 const now = computed(() => formatDateTime(new Date(), locale.value));
 
 const amount = (line: OrderLineOut) =>
-  `${quantityWithUnit(line.quantity, line.unit, locale.value)} × ${formatMoney(line.unit_price, locale.value, businessMoney.value)}`;
+  `${quantityWithUnit(line.quantity, line.unit, locale.value)} × ${perUnitPrice(formatMoney(line.unit_price, locale.value, businessMoney.value), line, locale.value)}`;
 
 /** The kinds of tax the bill names in the reader's language; a component with its own name keeps it. */
 const TAX_KINDS = new Set(['vat', 'surcharge', 'igic', 'ipsi']);

@@ -1,7 +1,7 @@
 // The business's currency for the Home's amounts, as this hub's `base.business.get` says it, never a call to
 // erplora.com. One subscription serves the whole tab however many pieces ask (the SDK shares it). Until the business
 // answers an amount is a dash, never euros by default nor guessed decimals.
-import { type DataTableFilters, formatMoney as writeMoney, type Money, moneyExamples, parseMoney } from '@erplora/ui/components';
+import { type DataTableFilters, formatMoney as writeMoney, type Money, moneyExamples, parseMoney, quantityWithUnit } from '@erplora/ui/components';
 import { type ApiError, useLive } from '@erplora/ui/sdk';
 import { computed, type ComputedRef, type Ref } from 'vue';
 
@@ -12,6 +12,29 @@ export type { Money };
 /** Minor units in `money`, in `locale`, its thousands grouped («1.234,50 €», «€22.50», «¥1,500»; «—» while it is
  *  unknown): the platform's way of writing an amount, for the screens whose amount is always a number. */
 export const formatMoney: (cents: number, locale: string, money?: Money) => string = writeMoney;
+
+/** What a product's price is for: how much of which unit (a kilo, a hundred grams, one unit); nothing for what is
+ *  not a product (a service on a price list). */
+export interface PricedPer {
+  price_quantity: string | number | null;
+  pricing_unit: string | null;
+}
+
+/** What a price is for when that is not one unit: «kg», «100 g»; nothing for a price of one unit. */
+export function pricePer({ price_quantity, pricing_unit }: PricedPer, locale: string): string {
+  if (!pricing_unit || pricing_unit === 'ud') return '';
+  return Number(price_quantity) === 1 ? pricing_unit : quantityWithUnit(price_quantity, pricing_unit, locale);
+}
+
+/** What `formatMoney` writes while the business has not said its money. */
+const NO_AMOUNT = '—';
+
+/** A price as written (`money`) with what it is for when that is not one unit: «32,00 € / kg», «6,50 € / 100 g». A
+ *  price for units, or the dash of a money not known yet, as written. */
+export function perUnitPrice(money: string, priced: PricedPer, locale: string): string {
+  const per = pricePer(priced, locale);
+  return per && money !== NO_AMOUNT ? `${money} / ${per}` : money;
+}
 
 /** How an amount end of a table filter is read: `signed` takes a minus (a difference); any other end cannot be
  *  negative, like a price. */

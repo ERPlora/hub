@@ -6,9 +6,9 @@
 // booked and skipped). «Edit repeating appointment»: the change applies from a date on («From») — the
 // panel says how many booked appointments it reaches and how many charged ones it leaves alone — and
 // «Save from this occurrence on» sends only what changed.
-import { type ComboOption, DateField, FormModal, isoTime, TimeField } from '@erplora/ui/components';
+import { type ComboOption, DateField, DecimalInput, FormModal, isoTime, serverWhole, TimeField } from '@erplora/ui/components';
 import { useCommand, useLiveClient } from '@erplora/ui/sdk';
-import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
@@ -74,7 +74,8 @@ const ready = computed(
     (editing.value || (!!customer.value && services.value.length > 0 && !!staff.value && !!startDate.value)) && !!time.value,
 );
 
-const whole = (value: string): number | null => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : null);
+/** A typed count as the server takes it: a whole number, or what was typed for the server to refuse; `null` empty. */
+const whole = (value: string): number | null => serverWhole(value) as number | null;
 
 function reset(): void {
   const series = props.series;
@@ -188,8 +189,6 @@ async function save(): Promise<void> {
   }
   open.value = false;
 }
-
-const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 </script>
 
 <template>
@@ -301,19 +300,14 @@ const text = (value: unknown): string => (value === null || value === undefined 
             name="time"
             :error-text="fieldErrors.time"
           />
-          <ion-input
-            data-testid="series-form-minutes"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            :value="minutes"
+          <DecimalInput
+            whole
+            testid="series-form-minutes"
+            :model-value="minutes"
             :label="$t('appointment.series.form.minutes')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             name="duration_minutes"
             :error-text="fieldErrors.duration_minutes"
-            @ion-input="(minutes = text($event.detail.value)), (minutesTouched = true)"
+            @update:model-value="(minutes = $event), (minutesTouched = true)"
           />
           <DateField
             v-model="endDate"
@@ -322,20 +316,15 @@ const text = (value: unknown): string => (value === null || value === undefined 
             name="end_date"
             :error-text="fieldErrors.end_date"
           />
-          <ion-input
-            data-testid="series-form-max_occurrences"
+          <DecimalInput
+            whole
+            testid="series-form-max_occurrences"
             class="series-form__wide"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            :value="occurrences"
+            :model-value="occurrences"
             :label="$t('appointment.series.form.occurrences')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             name="max_occurrences"
             :error-text="fieldErrors.max_occurrences"
-            @ion-input="occurrences = text($event.detail.value)"
+            @update:model-value="occurrences = $event"
           />
         </div>
       </div>

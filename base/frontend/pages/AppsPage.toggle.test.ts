@@ -1,6 +1,7 @@
 // Turning an app on or off with its switch (BASE-F18, F19, F23, F24): what is asked, sent and said, and the switch
 // going back to the real state when nothing changed.
-import { applySurface, toastError, toastSuccess } from '@erplora/ui/shell';
+import * as shell from '@erplora/ui/shell';
+import { applySurface, toastError, toastSuccess, toastWarning } from '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
 import { sessionChanged } from '../lib/access';
@@ -54,8 +55,9 @@ const APPS: AppList = {
 };
 const posted = (m: Mounted) => m.net.api.map((c) => [c.url, JSON.parse(String(c.init.body ?? '{}')) as Record<string, unknown>]);
 const refusal = (status: number, error: Record<string, unknown>) => () => Response.json({ error }, { status });
-/** The refusal's notice: it stays on screen until it is closed or the next change. */
-const refused = (m: Mounted) => m.wrapper.find('[data-testid="apps-refused"]');
+/** The refusal's toast: it stays on screen until it is closed or the next change starts. */
+const REFUSED = { id: 'apps-refused', duration: 0 };
+const notice = (m: Mounted) => m.wrapper.find('[data-testid="apps-refused"], [data-testid="apps-limit"]');
 
 describe('the switch of an app', () => {
   it('is on for an app on, off for one off, and named with the app and its state', async () => {
@@ -107,8 +109,8 @@ describe('the switch of an app', () => {
     await flip(m, 'customer', false);
     expect(confirmSpy).not.toHaveBeenCalled();
     expect(m.net.api).toEqual([]);
-    expect(refused(m).text()).toContain('Nothing was changed');
-    expect(refused(m).text()).toContain('Turn off Sales first.');
+    expect(toastError).toHaveBeenCalledWith('Turn off Sales first.', REFUSED);
+    expect(notice(m).exists()).toBe(false);
     expect(switchState(m, 'customer').checked).toBe(true);
   });
 
@@ -124,10 +126,7 @@ describe('the switch of an app', () => {
     });
     await m.result(m.call, 'base.app.list', APPS);
     await flip(m, 'task', false);
-    expect(refused(m).text()).toContain('No se ha cambiado nada');
-    expect(refused(m).text()).toContain('Desactiva antes Pedidos online.');
-    expect(refused(m).text()).not.toContain('online_order');
-    expect(toastError).not.toHaveBeenCalled();
+    expect(toastError).toHaveBeenCalledWith('Desactiva antes Pedidos online.', REFUSED);
     expect(switchState(m, 'task').checked).toBe(true);
   });
 
@@ -138,10 +137,10 @@ describe('the switch of an app', () => {
     });
     await m.result(m.call, 'base.app.list', APPS);
     await flip(m, 'task', false);
-    expect(refused(m).text()).toContain('VeriFactu has records the AEAT has not accepted yet.');
+    expect(toastError).toHaveBeenCalledWith('VeriFactu has records the AEAT has not accepted yet.', REFUSED);
   });
 
-  it('a refusal stays until it is closed, and the next change clears it', async () => {
+  it('a refusal stays until it is closed, and the next change takes it away', async () => {
     confirmSpy.mockResolvedValue(true);
     let answer = refusal(409, { code: 'base.app_vetoed', message: 'Send the pending records first.', app: 'task' });
     const m = await open('/apps', { onApi: () => answer() });
@@ -154,16 +153,13 @@ describe('the switch of an app', () => {
       vi.useRealTimers();
     }
     await flush();
-    expect(refused(m).text()).toContain('Send the pending records first.');
-    await refused(m).find('button.close').trigger('click');
-    await flush();
-    expect(refused(m).exists()).toBe(false);
-
-    await flip(m, 'task', false);
-    expect(refused(m).exists()).toBe(true);
+    expect(toastError).toHaveBeenCalledWith('Send the pending records first.', REFUSED);
+    const dismissed = vi.spyOn(shell, 'dismissToast');
     answer = () => Response.json({ app: 'task', state: 'off', chosen: false, along: [] });
     await flip(m, 'task', false);
-    expect(refused(m).exists()).toBe(false);
+    expect(dismissed).toHaveBeenCalledWith('apps-refused');
+    expect(toastError).toHaveBeenCalledOnce();
+    dismissed.mockRestore();
   });
 
   it('turned on, an app that needs nothing goes on at once and reads the menu again', async () => {
@@ -224,8 +220,7 @@ describe('the switch of an app', () => {
     expect(switchState(m, 'task').disabled).toBe(true);
     answer(Response.json({ error: { code: 'internal_error', message: 'Boom.' } }, { status: 500 }));
     await flush();
-    expect(refused(m).text()).toContain('Flows could not be changed: Boom.');
-    expect(toastError).not.toHaveBeenCalled();
+    expect(toastError).toHaveBeenCalledWith('Flows could not be changed: Boom.', REFUSED);
     expect(switchState(m, 'flow')).toMatchObject({ checked: false, disabled: false });
     expect(switchState(m, 'task').disabled).toBe(false);
   });
@@ -239,52 +234,54 @@ describe('the switch of an app', () => {
 
 describe('the plan’s limit', () => {
   const LIMIT = refusal(402, { code: 'base.app_limit_reached', message: 'server words', max_apps: 20, enabled: 20 });
+  const AT_LIMIT = 'You have reached the 20-app limit of your plan. Upgrade your plan or turn one off.';
+  const LIMIT_TOAST = { id: 'apps-limit', duration: 0 };
+  const upgrade = (m: Mounted) => m.wrapper.find('[data-testid="apps-limit-upgrade"]');
 
-  it('says so, with «Upgrade plan» for the owner on the web, and the switch goes back off', async () => {
+  it('a «Turn on» past it says so in a toast that stays until it is closed, and the switch goes back off', async () => {
     const m = await open('/apps#all', { onApi: LIMIT });
     await m.result(m.call, 'base.app.list', { ...APPS, enabled: 20 });
     await flip(m, 'flow', true);
-    const notice = m.wrapper.find('[data-testid="apps-limit"]');
-    expect(notice.text()).toContain('You have reached the 20-app limit of your plan. Upgrade your plan or turn one off.');
-    const upgrade = notice.find('[data-testid="apps-limit-upgrade"]');
-    expect(upgrade.attributes()).toMatchObject({ href: PLANS, target: '_blank', rel: 'noopener' });
-    expect(upgrade.text()).toBe('Upgrade plan');
+    expect(toastWarning).toHaveBeenCalledWith(AT_LIMIT, LIMIT_TOAST);
+    expect(notice(m).exists()).toBe(false);
+    expect(toastError).not.toHaveBeenCalled();
     expect(sessionChanged).not.toHaveBeenCalled();
-    expect(refused(m).exists()).toBe(false);
     expect(switchState(m, 'flow').checked).toBe(false);
+  });
+
+  it('while the plan is full, the counter offers the platform’s «Upgrade plan» to the owner on the web; with room, it does not', async () => {
+    const m = await open('/apps#all');
+    await m.result(m.call, 'base.app.list', { ...APPS, enabled: 19 });
+    expect(upgrade(m).exists()).toBe(false);
+    await m.result(m.call, 'base.app.list', { ...APPS, enabled: 20 }, 2);
+    expect(placedUpgrade(m.wrapper.get('.apps-counter'))).toEqual({ url: PLANS, testid: 'apps-limit-upgrade', says: 'Upgrade plan' });
+    expect(m.wrapper.get('[data-testid="apps-counter"]').text()).not.toContain('Upgrade plan');
   });
 
   it('to an administrator, says so without «Upgrade plan»: only the owner buys', async () => {
     const m = await open('/apps#all', { onApi: LIMIT, session: ADMIN });
     await m.result(m.call, 'base.app.list', { ...APPS, enabled: 20 });
     await flip(m, 'flow', true);
-    const notice = m.wrapper.find('[data-testid="apps-limit"]');
-    expect(notice.text()).toContain('You have reached the 20-app limit of your plan.');
-    expect(notice.find('[data-testid="apps-limit-upgrade"]').exists()).toBe(false);
+    expect(toastWarning).toHaveBeenCalledWith(AT_LIMIT, LIMIT_TOAST);
+    expect(upgrade(m).exists()).toBe(false);
   });
 
-  /** The Apps store at the plan's limit, its notice out, with `pass` as what signing the pass answers. */
+  /** The Apps store with the plan full, with `pass` as what signing the pass answers. */
   async function atTheLimit(pass: () => Response) {
     const m = await open('/apps#all', { onApi: (call) => (call.url.includes('/saas-pass') ? pass() : LIMIT()) });
     await m.result(m.call, 'base.app.list', { ...APPS, enabled: 20 });
-    await flip(m, 'flow', true);
     return m;
   }
 
   it('its «Upgrade plan» goes with the pass, already signed in on erplora.com', async () => {
     const m = await atTheLimit(() => Response.json({ url: SIGNED }));
-    expect(await followPass(m, m.wrapper.get('[data-testid="apps-limit-upgrade"]').element)).toEqual({ next: 'plan', to: SIGNED });
-  });
-
-  it('its «Upgrade plan» is the platform’s PlanUpgradeLink to the business’s plans', async () => {
-    const m = await atTheLimit(passRefused);
-    expect(placedUpgrade(m.wrapper.get('[data-testid="apps-limit"]'))).toEqual({ url: PLANS, testid: 'apps-limit-upgrade', says: 'Upgrade plan' });
+    expect(await followPass(m, upgrade(m).element)).toEqual({ next: 'plan', to: SIGNED });
   });
 
   it('when the pass cannot be signed, its «Upgrade plan» opens the plans as usual', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const m = await atTheLimit(passRefused);
-    expect(await followPass(m, m.wrapper.get('[data-testid="apps-limit-upgrade"]').element)).toEqual({ next: 'plan', to: PLANS });
+    expect(await followPass(m, upgrade(m).element)).toEqual({ next: 'plan', to: PLANS });
     error.mockRestore();
   });
 
@@ -296,9 +293,8 @@ describe('the plan’s limit', () => {
     });
     await m.result(m.call, 'base.app.list', { ...APPS, enabled: 21 });
     await flip(m, 'flow', true);
-    const notice = m.wrapper.find('[data-testid="apps-limit"]');
-    expect(notice.text()).toContain('Has llegado al límite de 20 apps de tu plan. Mejora el plan o desactiva una.');
-    expect(notice.find('[data-testid="apps-limit-upgrade"]').exists()).toBe(false);
+    expect(toastWarning).toHaveBeenCalledWith('Has llegado al límite de 20 apps de tu plan. Mejora el plan o desactiva una.', LIMIT_TOAST);
+    expect(upgrade(m).exists()).toBe(false);
   });
 });
 

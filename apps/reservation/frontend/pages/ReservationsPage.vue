@@ -14,11 +14,10 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonButton, IonNote } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
@@ -35,6 +34,7 @@ import { CUSTOMER_CONTACT, phoneColumns } from '../lib/guestContact';
 import { allows, cancellationNote, type RowAction, shortNote, statusTone } from '../lib/states';
 import type { ReservationOut, ReservationStatus } from '../operations/reservations';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
 
 const tabs = useAppTabs('reservation');
 
@@ -72,12 +72,13 @@ const figuresFailed = computed(() => (figures.status.value === 'error' ? (figure
 
 const table = useServerTable({ sort: 'starts_at' });
 const filters = ref<DataTableFilters>({});
+/** Under an end of a whole-number filter that holds none, what it cannot be read as (it is not asked for). */
+const filterErrors = computed(() => wholeFilterErrors(filters.value, ['party_size_from', 'party_size_to'], t));
 const searching = computed(() => table.search.value.trim() !== '');
-const whole = (value: string | undefined) => (value && /^\d+$/.test(value) ? Number(value) : undefined);
 const query = computed(() => {
   const f = filters.value;
-  const from = whole(f.party_size_from);
-  const to = whole(f.party_size_to);
+  const from = wholeFilter(f.party_size_from);
+  const to = wholeFilter(f.party_size_to);
   return {
     // A search looks through the whole book: the guest who booked next Friday is found from today.
     ...(searching.value ? {} : { date_from: day.value, date_to: day.value }),
@@ -176,7 +177,6 @@ const editing = shallowRef<ReservationOut | null>(null);
 const stepOpen = ref(false);
 const stepKind = ref<StepKind>('cancel');
 const stepRow = shallowRef<ReservationOut | null>(null);
-const pageError = ref<string | null>(null);
 
 function openForm(row: ReservationOut | null): void {
   editing.value = row;
@@ -188,7 +188,6 @@ const seatCommand = useCommand('reservation.reservation.seat');
 const completeCommand = useCommand('reservation.reservation.complete');
 
 async function quickStep(action: 'confirm' | 'seat' | 'complete', row: ReservationOut): Promise<void> {
-  pageError.value = null;
   const command = { confirm: confirmCommand, seat: seatCommand, complete: completeCommand }[action];
   try {
     const done = await command.run({ id: row.id });
@@ -200,7 +199,7 @@ async function quickStep(action: 'confirm' | 'seat' | 'complete', row: Reservati
       );
     }
   } catch (caught) {
-    pageError.value = (caught as Error)?.message || t('reservation.actions.failed');
+    toastError((caught as Error)?.message || t('reservation.actions.failed'));
   }
 }
 
@@ -238,15 +237,6 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      dismissible
-      data-testid="reservation-list-page-error"
-      :heading="$t('reservation.actions.failed')"
-    >
-      {{ pageError }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
@@ -265,6 +255,7 @@ function onAction({ actionId, row }: { actionId: string; row: ReservationOut }):
       :entity-label="{ one: $t('reservation.list.entity.one'), many: $t('reservation.list.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('reservation.list.loadError') : undefined"
+      :filter-errors="filterErrors"
       :addable="canAdd"
       :row-clickable="canChange"
       :actions="actions"

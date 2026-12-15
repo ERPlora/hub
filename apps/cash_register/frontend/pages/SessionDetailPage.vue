@@ -1,17 +1,18 @@
 <script setup lang="ts">
 // Cash register → the detail of a session (CASH_REGISTER-F11, F16; the old `erp-cashregister-session-
-// detail`): «Session detail · S-…» with Back to the sessions, the summary (who opened and closed it, the
-// drawer, the figures by payment method, expected, counted, difference and the notes), the session's
-// «Movements» and «Counts», and «Print»: the X report of an open session or the Z of a closed one, to the
-// receipt printer's queue (Printing's PRINTING-F17), or on the device when no receipt printer takes it
-// (the browser's dialog; inside the installed app, its print screen, hub#455; a refusal says why). A blind count
-// hides «Print» on an open session from whoever may not see the expected cash. Read-only; everything re-runs by
-// itself (a sale, a movement, a count, the close). The session is at its own address, which «Copy link» copies.
+// detail`): «Session detail · S-…» with Back to the sessions, the summary in its card (who opened and closed it, the
+// drawer, the figures by payment method, expected, counted, difference and the notes) with the session's «Counts»
+// beside it, the one table below, its «Movements», scrolling with the page, and «Print»: the X report of an open
+// session or the Z of a closed one, to the receipt printer's queue (Printing's PRINTING-F17), or on the device when no
+// receipt printer takes it (the browser's dialog; inside the installed app, its print screen, hub#455; a refusal says
+// why). A blind count hides «Print» on an open session from whoever may not see the expected cash. Read-only;
+// everything re-runs by itself (a sale, a movement, a count, the close). The session is at its own address, which
+// «Copy link» copies.
 import { CopyLinkButton, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, toastError, toastSuccess } from '@erplora/ui/shell';
+import { AppPage, HubIcon, toastError } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
-import { computed, nextTick, shallowRef, useTemplateRef } from 'vue';
+import { computed, nextTick, shallowRef, useId, useTemplateRef } from 'vue';
 
 import ClosingReport from '../components/ClosingReport.vue';
 import SessionCounts from '../components/SessionCounts.vue';
@@ -19,6 +20,7 @@ import SessionLines from '../components/SessionLines.vue';
 import SessionSummary from '../components/SessionSummary.vue';
 import { useT } from '../composables/useT';
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
+import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import * as paper from '../lib/print';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -28,6 +30,7 @@ const tabs = useAppTabs('cash_register');
 const props = defineProps<{ id: string }>();
 
 const t = useT();
+const summaryHeading = useId();
 const detail = useLive('cash_register.session.get', () => ({ session_id: props.id }));
 const { data: session, status, error, refresh } = detail;
 
@@ -66,7 +69,7 @@ async function printReport(): Promise<void> {
     toastError(message ? `${t('cash_register.detail.printFailed')} ${message}` : t('cash_register.detail.printFailed'));
     return;
   }
-  toastSuccess(sent.printer ? t('cash_register.detail.printQueued', { printer: sent.printer }) : t('cash_register.detail.printQueuedDefault'));
+  sayQueued(sent, t);
 }
 </script>
 
@@ -150,16 +153,31 @@ async function printReport(): Promise<void> {
           />
         </ion-button>
       </header>
-      <SessionSummary :session="session" />
-      <h3>{{ $t('cash_register.detail.movements') }}</h3>
+      <div
+        class="cash-detail__overview"
+        data-testid="cash-register-detail-overview"
+      >
+        <section
+          class="ep-surface cash-detail__summary"
+          :aria-labelledby="summaryHeading"
+        >
+          <h3
+            :id="summaryHeading"
+            data-testid="cash-register-detail-summary-heading"
+          >
+            {{ $t('cash_register.detail.summary') }}
+          </h3>
+          <SessionSummary :session="session" />
+        </section>
+        <SessionCounts :session-id="session.id" />
+      </div>
       <SessionLines
         :query="{ session_id: session.id }"
         testid="cash-register-session-movements"
+        :title="$t('cash_register.detail.movements')"
         :empty-message="$t('cash_register.detail.noMovements')"
         route-query
       />
-      <h3>{{ $t('cash_register.detail.counts') }}</h3>
-      <SessionCounts :session-id="session.id" />
       <div
         class="cash-detail__paper"
         aria-hidden="true"
@@ -196,9 +214,27 @@ async function printReport(): Promise<void> {
 .cash-detail__header ion-button ion-icon {
   margin-inline-end: 0.35rem;
 }
-.cash-detail h3 {
-  margin: 0.75rem 0 0;
-  font-size: 1rem;
+/* The summary and the counts side by side when the screen's own box is wide enough, measured on the page and not the
+   window: with the assistant docked beside it, a computer's window leaves a tablet's. */
+.cash-detail__overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+}
+@container (min-width: 1000px) {
+  .cash-detail__overview {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.cash-detail__summary {
+  min-width: 0;
+  padding: 0.875rem 1rem;
+}
+.cash-detail__summary > h3 {
+  margin: 0 0 0.625rem;
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 .cash-detail__state {
   display: flex;

@@ -29,6 +29,7 @@ from apps.sale.schemas.orders import (
     OrderSplitIn,
     OrderSplitOut,
 )
+from apps.sale.services.discounts import keep_discounts_when_joining, keep_discounts_when_splitting
 from apps.sale.services.line_vouchers import _release_vouchers
 from apps.sale.services.orders import (
     ORDER_UNAVAILABLE,
@@ -180,6 +181,7 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
     new_order = Order.objects.create(
         label=data.label, staff_id=order.staff_id, staff_name=order.staff_name, created_by=actor(ctx)
     )
+    keep_discounts_when_splitting(order, new_order, moving)
     for position, line in enumerate(moving, start=1):
         line.order = new_order
         line.position = position
@@ -238,11 +240,14 @@ def merge(ctx: OperationContext, data: OrderMergeIn) -> dict:
     if source.status != Order.Status.OPEN:
         raise Conflict(str(ORDER_CHANGED), code="sale.order_changed")
     moving = list(source.lines.live().unpaid().order_by("position", "id"))
+    keep_discounts_when_joining(source, target, moving)
     position = _next_position(target)
     for offset, line in enumerate(moving):
         line.order = target
         line.position = position + offset
-    OrderLine.objects.bulk_update(moving, ["order", "position"])
+    OrderLine.objects.bulk_update(
+        moving, ["order", "position", "discount_percent", "discount_approved_by", "line_total"]
+    )
     source.status = Order.Status.VOIDED
     source.voided_by = actor(ctx)
     source.closed_at = timezone.now()

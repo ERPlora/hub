@@ -208,13 +208,13 @@ While the business has never saved, the factory ones show (60 min, 0 min, no cat
 Saved: "Settings saved.".
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:578db094b24c -->
+<!-- from WORKBOOK.md sha256:c46c586fa084 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives. |
 | Empty | "No services.", "No categories." or "No packages."; with a search or a filter, "No results". |
-| Error | The table's notice with "Retry". A refusal of a form shows inside the form, each reason below its field, without losing what was typed; that of a row action, in its confirmation or above the table. |
+| Error | The table's notice with "Retry". A refusal of a form shows inside the form, each reason below its field, without losing what was typed; that of a row action, in its confirmation or in a notice that floats, without moving the table. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not show; if they arrive by another door, "You do not have permission". |
@@ -374,7 +374,7 @@ stops the archiving, and if Appointments does not answer the confirmation shows 
 Involved: APPOINTMENT-F01, APPOINTMENT-F26
 
 ### SERVICE-F05 See and restore the archived services
-<!-- from WORKBOOK.md sha256:0f7fd406633f -->
+<!-- from WORKBOOK.md sha256:8b0eda578ee9 -->
 Status: done
 Actor: manager, assistant
 Screen: Services
@@ -384,7 +384,7 @@ Steps:
 3. The service comes back to the list as before, with its name, price, duration and category.
 In: the archived services.
 Out: the service on offer and bookable again (`service.service.restored`).
-If it fails: above the table, "Could not restore the service" or "That service does not exist in this
+If it fails: in a notice that floats, "Could not restore the service" or "That service does not exist in this
 business.". Restoring one already on offer changes nothing. In the archived view the row does not offer
 Edit or Archive and tapping it opens nothing.
 Involved: SERVICE-F04

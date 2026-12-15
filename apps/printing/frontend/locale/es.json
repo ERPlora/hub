@@ -221,7 +221,12 @@
       "added": "Ya añadida",
       "again": "Buscar otra vez",
       "manual": "Añadir por su dirección",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "unnamed": {
+        "network": "Impresora de red ({address})",
+        "bluetooth": "Impresora Bluetooth ({address})",
+        "usb": "Impresora USB ({address})"
+      }
     },
     "setUp": {
       "action": "Configurar mi impresora de red",

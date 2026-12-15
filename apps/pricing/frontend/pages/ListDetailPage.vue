@@ -19,8 +19,8 @@ import {
   InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, TopbarButton, useSession } from '@erplora/ui/shell';
+import { useCommand, useLive } from '@erplora/ui/sdk';
+import { AppPage, toastError, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -32,7 +32,7 @@ import PriceListFormModal from '../components/PriceListFormModal.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
-import { formatMoney, formatQuantity, listMoney, useBusinessMoney } from '../lib/format';
+import { formatMoney, formatQuantity, listMoney, perUnitPrice, useBusinessMoney } from '../lib/format';
 import { taxBasisLabel } from '../lib/rules';
 import type { Kind } from '../operations/fields';
 import type { PriceItemListIn, PriceItemOut } from '../operations/prices';
@@ -91,13 +91,21 @@ const columns = computed<DataTableColumn<PriceItemOut>[]>(() => [
   },
   { key: 'sku', label: t('pricing.items.columns.sku'), priority: 5, format: (_, row) => row.sku ?? t('pricing.none') },
   { key: 'min_quantity', label: t('pricing.items.columns.minQuantity'), sortable: true, align: 'right', priority: 2, format: (_, row) => quantityLabel(row) },
-  { key: 'price', label: t('pricing.items.columns.price'), sortable: true, align: 'right', priority: 1, format: (_, row) => formatMoney(row.price, locale.value, money.value) },
+  {
+    key: 'price',
+    label: t('pricing.items.columns.price'),
+    sortable: true,
+    align: 'right',
+    priority: 1,
+    format: (_, row) => perUnitPrice(formatMoney(row.price, locale.value, money.value), row, locale.value),
+  },
   {
     key: 'base_price',
     label: t('pricing.items.columns.basePrice'),
     align: 'right',
     priority: 3,
-    format: (_, row) => (row.base_price === null ? t('pricing.none') : formatMoney(row.base_price, locale.value, business.value)),
+    format: (_, row) =>
+      row.base_price === null ? t('pricing.none') : perUnitPrice(formatMoney(row.base_price, locale.value, business.value), row, locale.value),
   },
 ]);
 
@@ -114,7 +122,6 @@ const actions = computed<DataTableAction<PriceItemOut>[]>(() => [
 const listFormOpen = ref(false);
 const confirmAction = ref<ListAction | null>(null);
 const activate = useCommand('pricing.price_list.activate');
-const actionError = ref<ApiError | null>(null);
 
 const editingItem = ref<PriceItemOut | null>(null);
 const itemFormOpen = ref(false);
@@ -132,11 +139,10 @@ const canMakeDefault = computed(
 );
 
 async function activateList(): Promise<void> {
-  actionError.value = null;
   try {
     await activate.run({ id: props.id });
   } catch {
-    actionError.value = activate.error.value;
+    toastError(activate.error.value?.message || t('pricing.lists.rowError'));
   }
 }
 
@@ -227,16 +233,6 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
         data-testid="pricing-detail-not-found"
         :heading="$t('pricing.detail.notFound')"
       />
-      <InlineFeedback
-        v-if="actionError"
-        tone="danger"
-        dismissible
-        data-testid="pricing-detail-action-error"
-        :heading="$t('pricing.lists.rowError')"
-        @dismiss="actionError = null"
-      >
-        {{ actionError.message }}
-      </InlineFeedback>
       <div
         v-if="!list && listStatus === 'loading'"
         class="ion-text-center ion-padding"

@@ -60,3 +60,9 @@ export function describeUpdate(
     more: '',
   };
 }
+
+/** `text` as the one sentence its toast reads: the summary, the skipped dates after a colon, then what is left. */
+export function outcomeSentence({ summary, skipped, more }: OutcomeText): string {
+  const dates = skipped.length ? `${summary.endsWith(':') ? '' : ':'} ${skipped.join(' ')}` : '';
+  return `${summary}${dates}${more ? ` ${more}` : ''}`;
+}

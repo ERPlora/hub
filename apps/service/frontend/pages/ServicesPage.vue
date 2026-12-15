@@ -13,11 +13,10 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -28,6 +27,7 @@ import { useLocale, useT } from '../composables/useT';
 import { filterCents, formatMoney, useBusinessMoney } from '../lib/format';
 import type { PricingType, ServiceListIn, ServiceOut, ServiceStatus } from '../operations/catalog';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { wholeFilter, wholeFilterErrors } from '../../../../base/frontend/lib/whole-filters';
 
 const tabs = useAppTabs('service');
 
@@ -48,11 +48,12 @@ const readsAgenda = computed(() => session.can('appointment.view_own_appointment
 
 const table = useServerTable({ sort: 'name' });
 const filters = ref<DataTableFilters>({});
+/** Under an end of a whole-number filter that holds none, what it cannot be read as (it is not asked for). */
+const filterErrors = computed(() => wholeFilterErrors(filters.value, ['duration_minutes_from', 'duration_minutes_to'], t));
 const archivedView = computed(() => filters.value.status === 'archived');
 
 /** Minor units of the business's currency of a typed price filter; nothing when it is not an amount. */
 const cents = (text: string | undefined): number | undefined => filterCents(text, money.value);
-const minutes = (text: string | undefined): number | undefined => (text && /^\d+$/.test(text.trim()) ? Number(text.trim()) : undefined);
 
 /** The table's filters as the query takes them: prices in minor units, minutes as numbers. */
 const query = computed<Partial<ServiceListIn>>(() => {
@@ -66,8 +67,8 @@ const query = computed<Partial<ServiceListIn>>(() => {
   const bounds: Array<[keyof ServiceListIn, number | undefined]> = [
     ['price_min', cents(f.price_from)],
     ['price_max', cents(f.price_to)],
-    ['duration_min', minutes(f.duration_minutes_from)],
-    ['duration_max', minutes(f.duration_minutes_to)],
+    ['duration_min', wholeFilter(f.duration_minutes_from)],
+    ['duration_max', wholeFilter(f.duration_minutes_to)],
   ];
   for (const [key, value] of bounds) if (value !== undefined) (out as Record<string, number>)[key] = value;
   return out;
@@ -162,7 +163,6 @@ const archive = useCommand('service.service.archive');
 const restore = useCommand('service.service.restore');
 const archiving = ref<ServiceOut | null>(null);
 const archiveOpen = ref(false);
-const rowError = ref<ApiError | null>(null);
 const client = useLiveClient();
 /** Upcoming appointments that keep using the service being archived (Appointments' count). */
 const upcoming = ref(0);
@@ -195,7 +195,6 @@ async function confirmArchive(): Promise<void> {
 }
 
 async function onAction({ actionId, row }: { actionId: string; row: ServiceOut }): Promise<void> {
-  rowError.value = null;
   if (actionId === 'edit') openForm(row);
   if (actionId === 'archive') {
     archive.error.value = null;
@@ -207,7 +206,7 @@ async function onAction({ actionId, row }: { actionId: string; row: ServiceOut }
     try {
       await restore.run({ id: row.id });
     } catch {
-      rowError.value = restore.error.value;
+      toastError(restore.error.value?.message || t('service.services.restoreError'));
     }
   }
 }
@@ -229,16 +228,6 @@ function onRowClick(row: ServiceOut): void {
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="rowError"
-      tone="danger"
-      dismissible
-      data-testid="service-services-row-error"
-      :heading="t('service.services.restoreError')"
-      @dismiss="rowError = null"
-    >
-      {{ rowError.message }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
@@ -257,6 +246,7 @@ function onRowClick(row: ServiceOut): void {
       :entity-label="{ one: $t('service.services.entity.one'), many: $t('service.services.entity.many') }"
       :loading="status === 'loading'"
       :error="status === 'error' && !blocked ? $t('service.services.loadError') : undefined"
+      :filter-errors="filterErrors"
       :addable="canAdd"
       :row-clickable="canChange && !archivedView"
       :actions="actions"

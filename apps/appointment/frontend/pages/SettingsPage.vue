@@ -107,7 +107,6 @@ function toForm(settings: SettingsOut): Form {
           :testid="`appointment-settings-${field}`"
           :label="t(`appointment.settings.fields.${field}`)"
           :helper-text="HELPED.has(field) ? t(`appointment.settings.fields.${field}_help`) : undefined"
-          min="0"
         />
         <ion-toggle
           v-for="field in SWITCHES"

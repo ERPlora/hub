@@ -117,7 +117,7 @@ whole book by name, phone or email; by the phone and the email, only for whoever
 details.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:335d95dfea8c -->
+<!-- from WORKBOOK.md sha256:b778351d2c33 -->
 Menu **Reservations → Reservations**. At the top, the **day bar**: "Previous day", the date, "Next day"
 and "Today" when on another day; the day in words; and three figures: **covers** (people coming, without
 the cancelled ones nor the no-shows), **bookings** and **next slot** (the first one that has not ended,
@@ -138,7 +138,7 @@ sorts the table by the phone: the order would tell the number to whoever does no
 
 Empty: "No reservations this day", with an explanation and "New reservation". Searching without results:
 "No reservations match your search" and "Clear filters". Loading: "Loading…" and the figures in grey.
-Error: the message and "Retry"; a failure of a row action shows above the table and one of the form,
+Error: the message and "Retry"; a failure of a row action shows in a notice that floats and leaves on its own, without moving the table, and one of the form,
 inside the form.
 
 **Reservation form** ("New reservation" / "Edit reservation"): Customer (the Customers search box, by

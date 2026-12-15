@@ -113,6 +113,7 @@
       "totalInput": "Total counted",
       "noBreakdown": "There is no breakdown of notes and coins for {currency}: count the drawer and type the total.",
       "submit": "Register count",
+      "wholePieces": "Enter a whole number of pieces.",
       "cancel": "Cancel",
       "done": "Count recorded · total counted {total}",
       "failed": "Could not record the count",
@@ -159,11 +160,10 @@
       "notFound": "That cash session does not exist.",
       "movements": "Movements",
       "counts": "Counts",
+      "summary": "Summary",
       "noMovements": "No movements in this session.",
       "noCounts": "No counts in this session.",
-      "loading": "Loading…",
-      "printQueued": "Report sent to the printer {printer}.",
-      "printQueuedDefault": "Report sent to the receipt printer."
+      "loading": "Loading…"
     },
     "summary": {
       "status": "Status",
@@ -202,16 +202,7 @@
       }
     },
     "counts": {
-      "entity": {
-        "one": "count",
-        "many": "counts"
-      },
-      "columns": {
-        "when": "When",
-        "type": "Count type",
-        "total": "Total counted",
-        "notes": "Notes"
-      }
+      "loadError": "Could not load the counts"
     },
     "report": {
       "x": "Partial report (X)",

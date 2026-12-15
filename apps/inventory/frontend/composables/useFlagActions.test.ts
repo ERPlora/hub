@@ -1,5 +1,6 @@
+import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
-import { defineComponent, h, ref } from 'vue';
+import { defineComponent, h } from 'vue';
 
 import { flush, mountInventory, ok, product as row, refusal } from '../__tests__/mount-inventory';
 import { useFlagActions } from './useFlagActions';
@@ -9,15 +10,14 @@ const product = (fields: Record<string, unknown> = {}) => row(fields) as Product
 
 async function setup() {
   let flags: ReturnType<typeof useFlagActions> | undefined;
-  const error = ref('');
   const Probe = defineComponent({
     setup() {
-      flags = useFlagActions(error);
+      flags = useFlagActions();
       return () => h('div');
     },
   });
   const m = await mountInventory(Probe);
-  return { ...m, flags: () => flags!, error };
+  return { ...m, flags: () => flags! };
 }
 
 const SOLD = product({ is_sold_out: true });
@@ -50,15 +50,16 @@ describe('useFlagActions', () => {
     ]);
   });
 
-  it('says a refusal, and clears it on the next try', async () => {
+  it('says a refusal in a toast, and nothing when the next try works', async () => {
     const s = await setup();
     s.net.onApi(() => refusal(403, 'permission_denied', 'You do not have permission.'));
     s.flags().run('hide_from_website', product());
     await flush();
-    expect(s.error.value).toBe('You do not have permission.');
+    expect(toastError).toHaveBeenCalledWith('You do not have permission.');
 
     s.net.onApi(() => ok(product()));
     s.flags().run('show_on_website', HIDDEN);
-    expect(s.error.value).toBe('');
+    await flush();
+    expect(toastError).toHaveBeenCalledOnce();
   });
 });

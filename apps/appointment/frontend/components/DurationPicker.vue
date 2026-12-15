@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { ChoiceButton } from '@erplora/ui/components';
-import { IonInput } from '@ionic/vue';
+import { ChoiceButton, DecimalInput } from '@erplora/ui/components';
 import { nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 
 const PRESETS = [15, 30, 45, 60, 90, 120];
@@ -23,7 +22,7 @@ const props = withDefaults(
 const emit = defineEmits<{ type: [minutes: string]; useSum: [] }>();
 
 const labelId = useId();
-const field = useTemplateRef<InstanceType<typeof IonInput>>('field');
+const field = useTemplateRef<InstanceType<typeof DecimalInput>>('field');
 /** «Other» is open: the length is typed. It stays open while the person types, even through a button's number. */
 const other = ref(false);
 
@@ -60,8 +59,6 @@ function useSum(): void {
   other.value = false;
   emit('useSum');
 }
-
-const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 </script>
 
 <template>
@@ -117,23 +114,17 @@ const text = (value: unknown): string => (value === null || value === undefined 
         {{ $t('appointment.form.durationOther') }}
       </ChoiceButton>
     </div>
-    <ion-input
+    <DecimalInput
       v-if="other"
       ref="field"
-      data-testid="appointment-form-minutes"
-      type="number"
-      inputmode="numeric"
-      min="1"
-      :value="minutes"
+      whole
+      testid="appointment-form-minutes"
+      :model-value="minutes"
       :label="$t('appointment.form.minutes')"
-      label-placement="floating"
-      fill="outline"
-      mode="md"
       :disabled="disabled"
       :name="name"
       :error-text="errorText"
-      :class="{ 'ion-invalid': !!errorText, 'ion-touched': !!errorText }"
-      @ion-input="emit('type', text($event.detail.value))"
+      @update:model-value="emit('type', $event)"
     />
   </div>
 </template>
