@@ -719,7 +719,7 @@ the server does not answer (offline or on a flaky network), the person stays whe
 Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CART_CHECKOUT-F01, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PAYMENT-F01, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PAYMENT-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46
 
 ### BASE-F06 See the apps' panels on the Home
-<!-- from WORKBOOK.md sha256:0d742a95716f -->
+<!-- from WORKBOOK.md sha256:07e35cd5e05a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary
@@ -738,7 +738,8 @@ Steps:
      one of the list, whatever its sign; a negative figure, such as a cash discrepancy where money was missing
      or a product with stock below zero, shows in red and with its sign (-€0.40), and the others keep the
      panel's colour or, if its app gives each row a colour, their own row's. The red of a negative figure
-     always wins over its row's colour.
+     always wins over its row's colour. The name of each row reads whole, over several lines if it does not fit
+     on one, as a long product's does on a phone.
   3. In a chart of days, each bar has its weekday under it (or its date, if it spans more than a week) and
      above them show the day and its amount: the last bar's until you tap another. A day below zero has its
      bar as tall as its figure, in red; the others keep their colour.

@@ -1,4 +1,4 @@
-// Every number a step's form asks for («Wait», «Seconds to wait», «How long to wait for the answer», «Turns at most»)
+// Every number a step's form asks for («Wait», «Seconds to wait», «Wait for the answer», «Turns at most»)
 // is kept as it is typed, also out of its range or with a comma: the server refuses it next to its field and nothing
 // is saved. So a field never shows a number other than the one the automation keeps, which is what it shows once
 // opened again (hub#3442: a 0 was dropped and «Saved.» kept the wait of before, a 9999 became 720; hub#3474: «2,5»
