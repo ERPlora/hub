@@ -108,7 +108,7 @@ test('EXPENSE-F18: an email that is not one is refused under its field, and noth
     await testid(page, 'expense-settings-send_to').locator('textarea').fill('facturas@gestoria.example, luis en la gestoría');
     await testid(page, 'expense-settings-save').click();
     await expect(testid(page, 'expense-settings-send_to')).toHaveAttribute('class', /ion-invalid/);
-    await expect(testid(page, 'expense-settings-send_to')).toContainText('Introduzca una dirección de correo electrónico válida.');
+    await expect(testid(page, 'expense-settings-send_to')).toContainText('Escribe un correo electrónico válido.');
     const kept = await api<{ send_to: string[] }>(context, A, 'GET', '/expense/settings');
     expect(kept.data.send_to).toEqual(['facturas@gestoria.example', 'ana@gestoria.example']);
   } finally {
