@@ -11,7 +11,7 @@ from live.context import OperationContext
 from live.errors import Conflict, InvalidPayload, PermissionDenied
 
 from base.models import HubUser
-from base.queries.people import by_shown_name, hub_user_of, team, team_name_at
+from base.queries.people import by_shown_name, hub_user_of, team, team_name, team_name_at
 from base.services.sessions import acting_hub_user
 
 ALREADY_ASSIGNED = _("This conversation is already with %(name)s.")
@@ -84,6 +84,16 @@ def assignee(
     if text.lower() == "me":
         return _me(ctx, people, caller)
     return _named(people, text)
+
+
+def said_assignee(ctx: OperationContext, assignee_id: UUID | None, reference: str | None) -> dict:
+    """The person an inbox's write gives a conversation to, as assigning finds them and named as the team reads them:
+    what the assistant's card says and what the write checks before it. A read makes nobody's row for «me»; nobody
+    when nobody is said (to unassign it)."""
+    if assignee_id is None and not reference:
+        return {"id": None, "name": ""}
+    person = assignee(ctx, assignee_id=assignee_id, reference=reference, unassign=False, caller=hub_user_of)
+    return {"id": person.pk, "name": team_name(person, person.own_name)}
 
 
 def _taken(row: Any, code: str) -> Conflict:

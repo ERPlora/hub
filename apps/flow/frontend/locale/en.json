@@ -1207,6 +1207,8 @@
       "email_inbox__account__set_access": "Choose who sees an email account",
       "email_inbox__agent__list": "Look for who sees an email account",
       "email_inbox__conversation__assign": "Assign an email conversation",
+      "email_inbox__conversation__assignee": "Find who an email conversation goes to",
+      "email_inbox__conversation__customer": "Find the customer card an email conversation is joined to",
       "email_inbox__conversation__detail": "Read an email conversation",
       "email_inbox__conversation__link_customer": "Link an email conversation to a customer",
       "email_inbox__conversation__list": "Look for email conversations",

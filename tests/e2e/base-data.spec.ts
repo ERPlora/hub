@@ -31,6 +31,10 @@ test.afterAll(async ({ browser }) => {
   }
 });
 
+/** The template loaded twice: it brings Inventory's rows and only turns Customers on. Named, not the first of the
+ *  catalogue, which changes with every vertical added. */
+const TEMPLATE = 'hair_salon.en';
+
 const VIEWPORTS = {
   390: { width: 390, height: 844 },
   834: { width: 834, height: 1112 },
@@ -124,7 +128,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await expect(progress).toBeVisible();
     const before = await progress.textContent();
     await snap(page, 'BASE-G131-card', width);
-    await card.locator('[data-testid^="blueprint-card-use-"]').first().click();
+    await card.locator(`[data-testid="blueprint-card-use-${TEMPLATE}"]`).click();
     await expect(card.locator('[data-testid="blueprint-card-outcome"]')).toContainText('Your apps and your catalogue are ready');
     // The Home is up to date without a reload: the catalogue step counts as done.
     await expect(progress).not.toHaveText(before ?? '');
@@ -140,7 +144,7 @@ for (const [label, viewport] of Object.entries(VIEWPORTS)) {
     await snap(page, 'BASE-G103', width);
 
     // Review a template, then load it again: what is there stays.
-    await testid(page, 'templates-row').first().locator('[data-testid$="-use"]').click();
+    await testid(page, `templates-row-${TEMPLATE}-use`).click();
     const review = testid(page, 'review');
     await expect(review).toBeVisible();
     await snap(page, 'BASE-G105', width);

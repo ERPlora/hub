@@ -23,8 +23,9 @@ interface Range {
   /** The column's name, as the list says it in each language. */
   column: Record<Language, string>;
   ends: [string, string];
-  /** The field of each end: a day picked in the app's calendar, an amount as typed (decimal keyboard) or a number. */
-  field: 'day' | 'text' | 'number';
+  /** The field of each end: a day picked in the app's calendar, or a figure typed in a text box with the decimal
+   *  keyboard (a number box would drop the comma typed in Spanish). */
+  field: 'day' | 'text';
 }
 interface List {
   path: string;
@@ -42,7 +43,7 @@ const PAYMENTS: List = {
   table: 'payment-payments',
   ranges: [
     { column: { en: 'Date', es: 'Fecha' }, ends: ['payment_date_from', 'payment_date_to'], field: 'day' },
-    { column: { en: 'Amount', es: 'Importe' }, ends: ['amount_from', 'amount_to'], field: 'number' },
+    { column: { en: 'Amount', es: 'Importe' }, ends: ['amount_from', 'amount_to'], field: 'text' },
   ],
 };
 const INVOICES: List = {
@@ -71,8 +72,8 @@ interface Painted {
   cut: boolean;
   /** The heading comes before the ends: to their left on the same line, or on a line above. */
   before: boolean;
-  /** Each end: its example text, the label it paints, its type, whether it is typed in and its box. */
-  ends: Array<{ placeholder: string; label: string; type: string; typed: boolean; x: number; width: number }>;
+  /** Each end: its example text, the label it paints, its type and keyboard, whether it is typed in and its box. */
+  ends: Array<{ placeholder: string; label: string; type: string; keyboard: string; typed: boolean; x: number; width: number }>;
 }
 
 async function signedIn(browser: Browser, size: (typeof SIZES)[number], language: Language): Promise<{ context: BrowserContext; page: Page }> {
@@ -114,7 +115,7 @@ async function painted(end: Locator): Promise<Painted> {
       const field = input.querySelector('input') as HTMLInputElement;
       const own = input.getBoundingClientRect();
       const label = input.querySelector<HTMLElement>('.label-text')?.innerText.trim() ?? '';
-      return { placeholder: field.placeholder, label, type: field.type, typed: !field.readOnly, x: own.x, width: own.width };
+      return { placeholder: field.placeholder, label, type: field.type, keyboard: field.inputMode, typed: !field.readOnly, x: own.x, width: own.width };
     });
     const first = group.querySelector('ion-input')!.getBoundingClientRect();
     return {
@@ -136,7 +137,10 @@ function expectEndsSaid(own: Painted, range: Range, language: Language, what: st
     return;
   }
   expect(own.ends.map((end) => end.placeholder), `${what}: the ends' example texts`).toEqual(HINTS[language]);
-  expect(own.ends.map((end) => [end.type, end.typed]), `${what}: the ends' fields`).toEqual([[range.field, true], [range.field, true]]);
+  expect(own.ends.map((end) => [end.type, end.keyboard, end.typed]), `${what}: the ends' fields`).toEqual([
+    ['text', 'decimal', true],
+    ['text', 'decimal', true],
+  ]);
 }
 
 for (const size of SIZES) {

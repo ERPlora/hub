@@ -191,6 +191,10 @@ function selectPeriod(selection: ExpensePeriodSelection | null): void {
 </template>
 
 <style scoped>
+/* Two columns only when the report's box has room: beside the assistant, a tablet's leaves it about 460 px. */
+.expense-report {
+  container-type: inline-size;
+}
 .expense-report__head {
   display: flex;
   flex-wrap: wrap;
@@ -220,7 +224,7 @@ function selectPeriod(selection: ExpensePeriodSelection | null): void {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-@media (max-width: 767px) {
+@container (max-width: 767px) {
   .expense-report__columns {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -209,7 +209,9 @@ function zoomBy(step: number): void {
   height: auto;
   background: white;
 }
-@media (min-width: 640px) {
+/* Decided by the review's box, as its layout is: above the form (a phone, or a tablet beside the assistant) the
+   document folds; beside it, it fills its column. */
+@container (width > 700px) {
   .expense-document {
     display: flex;
     flex-direction: column;
@@ -222,7 +224,7 @@ function zoomBy(step: number): void {
     flex: 1;
   }
 }
-@media (max-width: 639px) {
+@container (max-width: 700px) {
   .expense-document__stage {
     max-height: 310px;
   }

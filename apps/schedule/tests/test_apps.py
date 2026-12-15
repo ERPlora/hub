@@ -129,22 +129,21 @@ def test_every_granted_permission_is_declared():
             )
 
 
-def test_navigation_is_three_tabs():
+def test_navigation_is_three_tabs_with_registered_icons():
+    # The temporary changes are a view of Special days, not an entry of their own: every word of the menu also
+    # names the app for the assistant.
     entries = schedule().navigation
     assert all(isinstance(entry, Nav) for entry in entries)
     # `star-outline` for the special days is not registered: calendar-outline stands in.
     assert [
-        (entry.id, str(entry.label), entry.path, entry.icon) for entry in entries
+        (entry.id, str(entry.label), entry.path, entry.icon, entry.permission) for entry in entries
     ] == [
-        ("hours", "Hours", "/schedule/hours", "ion:time-outline"),
-        (
-            "special_days",
-            "Special days",
-            "/schedule/special-days",
-            "ion:calendar-outline",
-        ),
-        ("settings", "Settings", "/schedule/settings", "ion:settings-outline"),
+        ("hours", "Hours", "/schedule/hours", "ion:time-outline", "schedule.change"),
+        ("special_days", "Special days", "/schedule/special-days", "ion:calendar-outline", "schedule.change"),
+        ("settings", "Settings", "/schedule/settings", "ion:settings-outline", "schedule.manage_settings"),
     ]
+    icons = shell_icon_registry()
+    assert [entry.icon for entry in entries if f"'{entry.icon.removeprefix('ion:')}'" not in icons] == []
 
 
 # The operations and the assistant's contract

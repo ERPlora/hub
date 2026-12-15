@@ -13,6 +13,8 @@ OFFERED = {
     "email_inbox.account.set_access",
     "email_inbox.agent.list",
     "email_inbox.conversation.assign",
+    "email_inbox.conversation.assignee",
+    "email_inbox.conversation.customer",
     "email_inbox.conversation.detail",
     "email_inbox.conversation.link_customer",
     "email_inbox.conversation.list",

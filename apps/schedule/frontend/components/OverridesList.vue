@@ -1,24 +1,22 @@
 <script setup lang="ts">
-// «Overrides» (temporary changes; SCHEDULE-F05, F06, F13; WORKBOOK «Pantallas», second table): the
-// live `schedule.override.list` in a server-side DataTable — From, To, Reason and Status («Closed» or its
-// hours) —, «Search override…», filters behind the table's funnel by its from and to dates, reason and
-// status, sort by any column,
-// 50 a page by start. «+» opens «New override» for whoever can add; a row or «Edit» opens «Edit ·
-// {reason}» for whoever can change; «Delete» asks first. A refused action is said above the table.
+// The temporary changes (SCHEDULE-F05, F06, F13; WORKBOOK «Pantallas · Días especiales»), the table of the
+// «Overrides» view of Special days: the live `schedule.override.list` in a server-side DataTable — From, To, Reason
+// and Status («Closed» or its hours) —, «Search override…», filters behind the table's funnel by its from and to
+// dates, reason and status, sort by any column, 50 a page by start. «+» opens «New override» for whoever can add; a
+// row or «Edit» opens «Edit · {reason}» for whoever can change; «Delete» asks first, and a refused one floats in a
+// toast.
 import {
   ConfirmDialog,
-  type DataTableAction,
   type DataTableColumn,
   type DataTableFilters,
   type DataTableLabels,
   DataTable,
   EmptyState,
 } from '@erplora/ui/components';
-import { useCommand } from '@erplora/ui/sdk';
-import { toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import { useLiveList } from '../composables/useLiveList';
+import { useRowEditing } from '../composables/useRowEditing';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { formatDate } from '../lib/format';
@@ -27,12 +25,10 @@ import type { OverrideListIn, OverrideOut } from '../operations';
 import OverrideFormModal from './OverrideFormModal.vue';
 import PageNotices, { blockingError } from './PageNotices.vue';
 
-const session = useSession();
 const t = useT();
 const locale = useLocale();
-const canAdd = computed(() => session.can('schedule.add'));
-const canChange = computed(() => session.can('schedule.change'));
-const canDelete = computed(() => session.can('schedule.delete'));
+const { canAdd, canChange, canDelete, actions, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
+  useRowEditing<OverrideOut>('schedule.override.delete');
 
 const table = useServerTable({ sort: 'start_date' });
 /** The table's filters (its funnel): a filter not in use is absent. */
@@ -93,7 +89,7 @@ const columns = computed<DataTableColumn<OverrideOut>[]>(() => [
   },
 ]);
 
-/** The screen has two lists: its funnel says it is the overrides'. DataTable picks the label for one active filter or
+/** Its funnel says it is the overrides'. DataTable picks the label for one active filter or
  *  for several, each that form of the message, and fills its `{n}`. */
 const tableLabels = computed<Partial<DataTableLabels>>(() => ({
   add: t('schedule.overrides.add'),
@@ -103,55 +99,10 @@ const tableLabels = computed<Partial<DataTableLabels>>(() => ({
   filtersActiveOne: t('schedule.overrides.table.filtersActive', { count: 1, n: '{n}' }),
   filtersActiveMany: t('schedule.overrides.table.filtersActive', { count: 2, n: '{n}' }),
 }));
-
-const actions = computed<DataTableAction<OverrideOut>[]>(() => [
-  ...(canChange.value ? [{ id: 'edit', label: t('schedule.actions.edit'), icon: 'create-outline' }] : []),
-  ...(canDelete.value ? [{ id: 'delete', label: t('schedule.actions.delete'), icon: 'trash-outline', color: 'danger' }] : []),
-]);
-
-const editing = ref<OverrideOut | null>(null);
-const formOpen = ref(false);
-const deleting = ref<OverrideOut | null>(null);
-const deleteOpen = ref(false);
-const removal = useCommand('schedule.override.delete');
-
-const failed = (failure: unknown): string => (failure instanceof Error ? failure.message : String(failure));
-
-function openForm(row: OverrideOut | null): void {
-  if (row ? !canChange.value : !canAdd.value) return;
-  editing.value = row;
-  formOpen.value = true;
-}
-
-function onAction({ actionId, row }: { actionId: string; row: OverrideOut }): void {
-  if (actionId === 'edit') openForm(row);
-  else if (actionId === 'delete' && canDelete.value) {
-    deleting.value = row;
-    deleteOpen.value = true;
-  }
-}
-
-async function remove(): Promise<void> {
-  const row = deleting.value;
-  if (!row) return;
-  try {
-    await removal.run({ id: row.id });
-  } catch (failure) {
-    toastError(failed(failure));
-  } finally {
-    deleteOpen.value = false;
-  }
-}
 </script>
 
 <template>
-  <section class="schedule-list">
-    <h3
-      class="schedule-list__heading"
-      data-testid="schedule-overrides-heading"
-    >
-      {{ $t('schedule.overrides.heading') }}
-    </h3>
+  <section class="schedule-list page-fill">
     <PageNotices
       testid="schedule-overrides"
       :status="status"
@@ -164,6 +115,7 @@ async function remove(): Promise<void> {
       testid="schedule-overrides"
       server-side
       searchable
+      fill
       :rows="result?.rows ?? []"
       :total="result?.total ?? 0"
       :page="table.page.value"
@@ -219,14 +171,8 @@ async function remove(): Promise<void> {
 </template>
 
 <style scoped>
+/* A `.page-fill` stack (polish.css): the notices keep their height and the table takes the rest of the page. */
 .schedule-list {
-  display: flex;
-  flex-direction: column;
   gap: 0.5rem;
-  min-height: 0;
-}
-.schedule-list__heading {
-  margin: 0.5rem 0 0;
-  font-size: 1rem;
 }
 </style>
