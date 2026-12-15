@@ -111,6 +111,12 @@ def test_a_menu_line_says_its_dishes_as_the_check_paints_them(menu):
     ]
 
 
+def test_a_dish_given_by_its_choice_and_by_words_is_the_one_of_its_choice(menu):
+    """The charge takes the dish by its choice and leaves the words aside: the card says that one."""
+    lines = [{"combo_id": menu["id"], "choices": [{"option_id": menu["lentils"], "product": "Coffee"}]}]
+    assert said("sale.order.open", {"label": "Bar 2", "combo_lines": lines}, "combo_lines") == ["Menu of the day · Lentils"]
+
+
 def test_adding_a_menu_says_each_dish_with_its_modifiers_and_its_course(menu):
     order = run("sale.order.open", {"label": "Bar 2"})
     choices = [{"option_id": menu["lentils"]}, {"product": "Coffee", "group": "Desserts", "option_ids": [menu["oat"]]}]
