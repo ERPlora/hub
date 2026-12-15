@@ -143,6 +143,8 @@ export interface OrderLineOut {
   voucher_hold_until: string | null;
   /** Provisional, before the ticket discount. */
   line_total: number;
+  /** A comp: what it would charge were it not one, the amount the till strikes through; 0 otherwise. */
+  gift_amount: number;
   /** Kitchen round; 0 = pending. */
   round_no: number;
   fired_at: string | null;

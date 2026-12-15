@@ -12,6 +12,7 @@ from apps.inventory.queries.reads import find_product
 from apps.inventory.schemas.fields import ProductRefIn
 from apps.inventory.schemas.labels import PrintLabelOut
 from base import operations as platform
+from base.business import price_per
 
 LABEL_QUEUE_UNAVAILABLE = _("The print queue is not available here: print the label from the browser.")
 SKU_NOT_BARCODE = _(
@@ -65,6 +66,8 @@ def print_label(ctx: OperationContext, data: ProductRefIn) -> dict:
                         "product_name": product.name,
                         "barcode": product.sku,
                         "price": float(Decimal(product.price).scaleb(-get_currency_precision(currency))),
+                        # Printed after the price: «32,00 € / kg».
+                        "price_per": price_per(product.price_quantity, product.pricing_unit, language=ctx.language),
                     },
                     "currency": currency,
                     "source_app": "inventory",

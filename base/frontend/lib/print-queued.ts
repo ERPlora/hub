@@ -16,8 +16,14 @@ export interface QueuedNotice {
 
 type Translate = (key: string, named?: Record<string, unknown>) => string;
 
+/** A job with no printer named goes to the first printer of its function that a device prints. */
 export function queuedNotice(sent: QueuedPaper, t: Translate): QueuedNotice {
-  const printer = sent.printer ?? '';
+  const printer = sent.printer;
+  if (!printer) {
+    return sent.waits_for_device
+      ? { tone: 'warning', text: t('base.print.waitsForDeviceUnnamed') }
+      : { tone: 'success', text: t('base.print.queuedUnnamed') };
+  }
   return sent.waits_for_device
     ? { tone: 'warning', text: t('base.print.waitsForDevice', { printer }) }
     : { tone: 'success', text: t('base.print.queued', { printer }) };

@@ -2,11 +2,12 @@
 // A line of the check. Left: the circle that marks it for a partial charge (only with two lines or
 // more). Middle: «Order N» if the kitchen has it, the name and «Gift»; the price per unit with its unit,
 // the gift's reason and the «−N %» of a line discount; the note; the professional (only when the line
-// has one; a tap re-assigns it). Right: the server's amount for the line and either the discount, note
-// and gift buttons with the quantity selector, or — sent to the kitchen — the gift, ⊗ «Void this item»
-// and ×quantity: what is comped is usually what was already served. A line a voucher pays (SALE-F27) says
-// «Already paid · <voucher>» at 0 and offers only its note (until it is sent) and ⊗ to take it off (which
-// gives the session back). Tapping the line itself (never its buttons) marks it. Nothing here works money out.
+// has one; a tap re-assigns it). Right: the server's amount for the line (on a comp, struck through, what it
+// would have charged) and either the discount, note and gift buttons with the quantity selector, or — sent
+// to the kitchen — the gift, ⊗ «Void this item» and ×quantity: what is comped is usually what was already
+// served. A line a voucher pays (SALE-F27) says «Already paid · <voucher>» at 0 and offers only its note
+// (until it is sent) and ⊗ to take it off (which gives the session back). Tapping the line itself (never
+// its buttons) marks it. Nothing here works money out.
 import { QuantityStepper } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -51,6 +52,8 @@ const editable = computed(() => !fired.value && !covered.value);
 const price = computed(() =>
   perUnitPrice(formatMoney(props.line.unit_price, locale.value, business.value), props.line, locale.value),
 );
+/** What the line charges or, struck through on a comp, what it gives away. */
+const amount = computed(() => (props.line.is_gift ? props.line.gift_amount : props.line.line_total));
 const quantity = computed(() => formatQuantity(props.line.quantity, locale.value));
 const staffLabel = computed(() => props.staffName ?? t('sale.pos.staffAssigned'));
 
@@ -129,7 +132,7 @@ function onRow(): void {
       <span
         class="pos-line__amount"
         :class="{ 'pos-line__amount--gift': line.is_gift }"
-      >{{ formatMoney(line.line_total, locale, business) }}</span>
+      >{{ formatMoney(amount, locale, business) }}</span>
       <span class="pos-line__actions">
         <ion-button
           v-if="editable && allowDiscounts"

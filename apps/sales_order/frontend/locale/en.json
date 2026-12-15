@@ -18,7 +18,7 @@
       "back": "Back"
     },
     "customers": {
-      "search": "Search customer or tax ID…",
+      "search": "Search name or tax ID…",
       "recent": "Recent",
       "all": "Customers",
       "columns": {

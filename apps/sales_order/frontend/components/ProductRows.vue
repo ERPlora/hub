@@ -35,9 +35,9 @@ function amount(row: ProductRow): string {
   return `${item.weighed && item.kilos === null ? '≈ ' : ''}${price(lineAmount(item))}`;
 }
 
+/** The stepper hands over whole boxes only: what is not one it puts back on screen. */
 function change(row: ProductRow, typed: string): void {
-  const boxes = Number.parseInt(typed, 10);
-  props.draft.setBoxes(row, Number.isNaN(boxes) ? 0 : boxes);
+  props.draft.setBoxes(row, Number(typed));
 }
 </script>
 

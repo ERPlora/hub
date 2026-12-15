@@ -129,6 +129,14 @@ def test_spanish_says_modifiers_own_words_not_an_earlier_apps():
     }
 
 
+def test_the_lists_of_a_replacement_are_titled_as_the_group_form_says_them():
+    with translation.override("es"):
+        assert [translation.gettext(schemas.fields.CATEGORIES), translation.gettext(schemas.fields.PRODUCTS)] == [
+            "Categorías",
+            "Productos",
+        ]
+
+
 @pytest.mark.parametrize(
     ("message", "values", "language", "said"),
     [

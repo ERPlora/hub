@@ -56,6 +56,9 @@ export interface PriceItemOut {
   name: string;
   sku: string | null;
   unit: string | null;
+  /** How much of `pricing_unit` both prices are for; null for a service. */
+  price_quantity: string | null;
+  pricing_unit: string | null;
   base_price: number | null;
   min_quantity: string;
   price: number;

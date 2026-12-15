@@ -108,7 +108,11 @@ const goingBackText = computed(() =>
 );
 const block = computed(() => refundBlock(tenders.value, amounts.value, destinations.value, reason.value, sessions.value));
 
+/** «Units that go back» holds units that are no whole number: the refund waits, its box says why. */
+const unitsHeld = ref(false);
+
 const blockText = computed(() => {
+  if (unitsHeld.value) return t('sale.refund.wholeUnits');
   const now = block.value;
   if (!now) return '';
   if (now.kind === 'nothing') return refundableTotal(tenders.value) > 0 ? t('sale.refund.nothingToReturn') : t('sale.refund.markSession');
@@ -202,6 +206,7 @@ defineExpose({ confirm, unsaved });
       </p>
       <RefundLines
         v-if="data.lines.length"
+        v-model:held="unitsHeld"
         :lines="data.lines"
         :money="saleMoney"
         :picked="picked"

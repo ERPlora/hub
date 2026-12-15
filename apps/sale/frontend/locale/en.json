@@ -546,6 +546,7 @@
       "lineAlreadyReturned": "Already returned",
       "linePartlyReturned": "{returned} of {total} already returned",
       "lineUnits": "Units that go back",
+      "wholeUnits": "Enter a whole number of units.",
       "charged": "Charged",
       "refunded": "Already refunded",
       "remaining": "Refundable",
