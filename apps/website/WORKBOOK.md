@@ -146,10 +146,10 @@ Google.»; el contacto en fichas con icono (teléfono, correo), WhatsApp como bo
 horario en una lista con **hoy** resaltado (el día del negocio, en la zona horaria del hub; sin zona, la del
 despliegue), los dos uno al lado del otro en un ordenador y, si solo hay uno de los dos, bajo el título: centrado si
 el título va centrado y al inicio si va a la izquierda (una ficha sola ocupa todo su ancho); la dirección en una tarjeta con **Abrir el mapa**. Pie en columnas: nombre y la línea del pie, enlaces a las secciones y
-**Entrar**, y al final la firma «© <año> ERPlora» (se abre aparte). Con el **Chat** del negocio abierto y su botón
-visible (CHAT-F05), abajo a la derecha flota un botón redondo con el icono del chat, sin texto («Escribir a <negocio>»
-como etiqueta y título; sin nombre, «Escríbenos»), que abre la página del chat del negocio; el pie deja sitio debajo
-para que el final de la página no quede tapado. Solo hay transiciones al pasar el ratón (y ninguna
+**Entrar**, y al final la firma «© <año> ERPlora» (se abre aparte). Si el negocio ha encendido el botón del chat en
+los ajustes del **Chat** (de entrada está apagado) y tiene el chat abierto (CHAT-F05), abajo a la derecha flota un botón
+redondo con el icono del chat, sin texto («Escribir a <negocio>» como etiqueta y título; sin nombre, «Escríbenos»), que
+abre la página del chat del negocio; el pie deja sitio debajo para que el final de la página no quede tapado. Solo hay transiciones al pasar el ratón (y ninguna
 si el sistema pide menos movimiento). La pestaña del navegador lleva el logotipo o, sin él, la inicial del nombre en
 el color principal. Se adapta a móvil, tableta y ordenador (Bootstrap 5.3) sin desplazamiento lateral, con la paleta
 elegida en claro o en oscuro; en automático, sigue el dispositivo del visitante y cambia si este cambia con la página
@@ -374,8 +374,8 @@ Pasos:
    cual; en el catálogo, cada producto con su foto, su descripción y sus alérgenos en ese idioma.
 3. **Entrar** lleva al acceso de ERPlora y, al entrar, a la app; con la sesión abierta, la dirección abre la app como
    siempre.
-4. Si el Chat del negocio está abierto y con su botón visible, el botón redondo del chat de abajo a la derecha abre la
-   página del chat.
+4. Si el negocio ha encendido el botón del chat en los ajustes del Chat (de entrada está apagado) y tiene el chat
+   abierto, el botón redondo del chat de abajo a la derecha abre la página del chat.
 5. Si Menús y combos tiene algún menú publicado, la barra y el pie llevan primero «Nuestros menús», que abre la página
    de los menús del negocio.
 Entra: la dirección del negocio.
@@ -539,11 +539,11 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
   producto la sirve `/p/media/` a cualquiera (`public_media` de Inventario).
 - **Chat**, solo si está activo en el negocio: la página pública le pregunta por el nombre de su consulta
   `chat.public.page` (CHAT-F05), con un contexto que solo puede leerla (`chat.public`), si quiere su botón
-  (`website_button`: el chat abierto a los clientes en sus ajustes, `is_open`, y el interruptor del botón encendido),
-  y guarda la respuesta un minuto (`chat_button`), así que una visita servida de la página guardada no abre
-  transacción. Con el Chat apagado, sin él o si no contesta, no hay
-  botón, nunca un error. El botón lleva a `/p/<slug>/chat` en la dirección del negocio y, por su dominio propio, a la
-  misma página en su dirección de erplora.com.
+  (`website_button`: el chat abierto a los clientes en sus ajustes, `is_open`, y el interruptor del botón encendido,
+  que empieza apagado), y guarda la respuesta un minuto (`chat_button`), así que una visita servida de la página
+  guardada no abre transacción. Con el Chat apagado, sin él o si no contesta, no hay botón, nunca un error. El botón
+  lleva a `/p/<slug>/chat` en la dirección del negocio y, por su dominio propio, a la misma página en su dirección de
+  erplora.com.
 - De la plataforma: el registro del hub (su id, para el almacén de ficheros; `base.operations.hub_id`), el almacén
   `storages["hub_files"]` y la vista `/p/media/…` (`base.storage`, `base.media`), el límite por visitante
   (`base.throttle`) y la entrada `/` (`base.public_home`, que llama al proveedor de la app).
@@ -796,6 +796,9 @@ de Google Maps o Place ID)», sin la cabecera ni la galería. Si el borrador no 
 
 - **La fuente del catálogo apagada no se ve en la e2e**: ese caso de WEBSITE-F05 lo cubren pytest (servidor) y
   Vitest (editor), no Playwright.
+- **La ventana del chat**: en la dirección del negocio en erplora.com, el botón del chat abrirá el chat en una ventana
+  encima de la web, a pantalla completa en el teléfono, en vez de llevar a su página; en el dominio propio del negocio
+  seguirá llevando a la página del chat. Lo describe el Chat (CHAT-F20), todavía sin hacer.
 
 ## Lo que NO hace, a propósito
 

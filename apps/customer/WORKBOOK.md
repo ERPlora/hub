@@ -1364,7 +1364,7 @@ asistente.
   bloqueos es siempre la ficha y después lo que cuelga de ella (compras, enlaces), el mismo que el de
   la fusión: anular una venta bloquea primero la ficha y luego su compra.
 - **La única ficha viva de un correo**, para las apps que unen a la ficha lo que les escribe un cliente (la Bandeja de
-  correo): `queries.reads.only_card_with_email` la da sin distinguir mayúsculas, y ninguna si no hay o hay varias;
+  correo y el Chat): `queries.reads.only_card_with_email` la da sin distinguir mayúsculas, y ninguna si no hay o hay varias;
   `services.writes.lock_card_with_email` además la bloquea antes de la fila que apuntará a ella y la vuelve a leer, por
   si la escritura que esperaba le cambió el correo o la eliminó.
 

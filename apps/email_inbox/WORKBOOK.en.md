@@ -720,7 +720,7 @@ If it fails: the notice is retried; repeating it changes nothing.
 Involved: CUSTOMER-F13
 
 ### EMAIL_INBOX-F23 Connect a Microsoft mailbox
-<!-- from WORKBOOK.md sha256:11e7d4d4ec24 -->
+<!-- from WORKBOOK.md sha256:7633d4273010 -->
 Status: done
 Vertical: common
 Actor: owner, administrator
