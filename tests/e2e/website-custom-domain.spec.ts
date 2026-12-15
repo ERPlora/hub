@@ -95,8 +95,8 @@ test(`${KEY}: the published page opens on the domain with its bundle, its image 
     await expect(cover).toBeVisible();
     expect(await cover.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true);
     expect(new URL(await cover.evaluate((image: HTMLImageElement) => image.src)).host).toBe(`${DOMAIN}:${STACK.hubPort}`);
-    if (size.width < 768) {
-      // Bootstrap's collapse: the menu of a phone, by the page's own script.
+    if (size.width < 992) {
+      // Bootstrap's collapse: the menu of a phone or a tablet held upright, by the page's own script.
       await page.locator('.navbar-toggler').click();
       await expect(page.locator('.navbar-collapse')).toHaveClass(/show/);
     }

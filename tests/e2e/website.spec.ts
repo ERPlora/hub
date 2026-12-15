@@ -198,8 +198,8 @@ async function visit(browser: Browser, template: string, width: keyof typeof WID
   await expect(page.locator('header .navbar')).toHaveCSS('display', 'flex');
   const overflow = await horizontalOverflow(page);
   expect(overflow, `nothing scrolls sideways at ${width} px`).toBeLessThanOrEqual(0);
-  if (width === 390) {
-    // On a phone the sections fold into the top bar's menu, and «Log in» stays on the bar.
+  if (width < 992) {
+    // On a phone and on a tablet held upright the sections fold into the top bar's menu, and «Log in» stays on the bar.
     const toggler = page.locator('.navbar-toggler');
     await expect(toggler).toBeVisible();
     await expect(page.locator('#ws-nav')).toBeHidden();
