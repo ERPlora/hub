@@ -344,18 +344,26 @@ def test_an_appointment_by_a_number_that_is_not_theirs_or_not_there_is_left_out_
 
 
 def test_every_write_that_takes_an_appointment_by_its_number_says_it_as_the_agenda_tells_it():
-    """Any app's write whose datum names an appointment by its number when the id is not known (Appointments' own,
-    Online booking's) reads it by that number as the Agenda tells it, never shows the number as sent."""
-    by_number = {}
+    """A write's datum that names an appointment when its id is not known is never shown as sent. Appointments' own
+    read it by its number as the Agenda tells it. Online booking's read it as their write finds the booking, with a read
+    of their own that asks for what the write asks for (its tests say how the card names it)."""
+    beside_the_id = {}
     for name, op in sorted(registry.items()):
         props = op.input.model_json_schema().get("properties", {}) if op.kind == "command" else {}
         for datum, prop in props.items():
             record = props.get(prop.get("name_of"), {}).get("refers", {})
             if record.get("read") == "appointment.appointment.get":
-                by_number[f"{name}:{datum}"] = prop.get("refers")
-    assert len(by_number) >= len(ON_AN_APPOINTMENT) + 5
-    mark = {"read": "appointment.appointment.get", "by": "number", "name": ["label"], "unless": ["id"]}
-    assert by_number == dict.fromkeys(by_number, mark)
+                beside_the_id[f"{name}:{datum}"] = prop.get("refers") or {}
+    in_the_diary = "appointment.appointment.get"
+    by_number = {datum: mark for datum, mark in beside_the_id.items() if mark.get("read") == in_the_diary}
+    assert len(by_number) >= len(ON_AN_APPOINTMENT)
+    assert by_number == dict.fromkeys(by_number, {"read": in_the_diary, "by": "number", "name": ["label"], "unless": ["id"]})
+    as_the_write_finds_it = {datum: mark.get("read") for datum, mark in beside_the_id.items() if datum not in by_number}
+    assert as_the_write_finds_it == {
+        f"online_booking.booking.{write}:{datum}": "online_booking.booking.find"
+        for write in ("cancel", "complete", "confirm", "delete", "no_show")
+        for datum in ("number", "customer")
+    }
 
 
 @HUB_DB

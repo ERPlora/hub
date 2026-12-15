@@ -11,8 +11,8 @@ const STATEMENT = {
 };
 const page = <T>(rows: T[]) => ({ rows, total: rows.length, limit: 50, offset: 0 });
 
-async function setup(session = BANK_OWNER) {
-  const mounted = await mountExpense(BankPage, { session, path: '/expense/bank' });
+async function setup(session = BANK_OWNER, path = '/expense/bank') {
+  const mounted = await mountExpense(BankPage, { session, path });
   await mounted.live();
   return mounted;
 }
@@ -37,6 +37,26 @@ describe('BankPage', () => {
     await flush();
     expect(s.params('expense.charge.list')).toContainEqual({ statement_id: 's1', sort: 'date', dir: 'desc', limit: 50, offset: 0 });
     expect(s.router.currentRoute.value.query).toEqual({ statement_id: 's1', status: '' });
+  });
+
+  it('leaves the search, filters and page of the charges behind when switching to the statements', async () => {
+    const s = await setup(BANK_OWNER, '/expense/bank?q=cafe&status=all&page=2');
+    await ionValue(s.inDoc('bank-view'), 'statements');
+    expect(s.router.currentRoute.value.query).toEqual({ view: 'statements' });
+  });
+
+  it('leaves the search of the statements behind when switching back to the charges', async () => {
+    const s = await setup(BANK_OWNER, '/expense/bank?view=statements&statements.q=october');
+    await ionValue(s.inDoc('bank-view'), 'charges');
+    expect(s.router.currentRoute.value.query).toEqual({});
+  });
+
+  it('labels each view with its own test id', async () => {
+    const s = await setup();
+    // Stencil's slot patch hides the `textContent` of an ion-label under happy-dom: its markup is the label.
+    const label = (testid: string) => s.inDoc(testid)?.querySelector('ion-label')?.innerHTML;
+    expect(label('bank-view-charges')).toBe('Charges');
+    expect(label('bank-view-statements')).toBe('Statements');
   });
 
   it('reads a statement picked and asks to check its columns', async () => {

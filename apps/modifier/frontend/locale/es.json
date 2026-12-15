@@ -56,6 +56,8 @@
         "max": "Máximo (0 = sin techo)",
         "repeat": "Se puede repetir una opción",
         "order": "Orden",
+        "categories": "Categorías",
+        "products": "Productos",
         "create": "Crear",
         "save": "Guardar",
         "maxBelowMin": "El máximo no puede ser menor que el mínimo (0 = sin techo)."
@@ -73,14 +75,11 @@
       "options": "Opciones",
       "appliesTo": "Se aplica a",
       "addOption": "Añadir opción",
-      "addLink": "Añadir producto o categoría",
       "noOptions": "Este grupo todavía no tiene opciones.",
-      "noLinks": "Este grupo todavía no se aplica a nada: no saldrá en el TPV.",
       "short": "Pide al menos {min} pero tiene {count} opción que no se repite: el TPV no podría completarlo. | Pide al menos {min} pero tiene {count} opciones que no se repiten: el TPV no podría completarlo.",
       "default": "Por defecto",
       "edit": "Editar",
       "delete": "Borrar",
-      "detach": "Dejar de aplicar",
       "optionsError": "No se pudieron cargar las opciones.",
       "linksError": "No se pudo cargar a qué se aplica.",
       "columns": {
@@ -88,22 +87,12 @@
         "supplement": "Suplemento",
         "default": "Por defecto",
         "kitchen": "Nombre en cocina",
-        "tax": "Impuesto propio",
-        "target": "Producto o categoría",
-        "kind": "Tipo"
-      },
-      "kind": {
-        "product": "Producto",
-        "category": "Categoría"
+        "tax": "Impuesto propio"
       },
       "entity": {
         "option": {
           "one": "opción",
           "many": "opciones"
-        },
-        "link": {
-          "one": "producto o categoría",
-          "many": "productos y categorías"
         }
       }
     },
@@ -130,22 +119,6 @@
         "title": "Borrar opción",
         "message": "{name} — deja de ofrecerse en el TPV. Lo ya pedido la conserva.",
         "confirm": "Borrar"
-      }
-    },
-    "links": {
-      "form": {
-        "title": "Aplicar «{group}» a…",
-        "kind": "A qué se aplica",
-        "product": "Producto",
-        "category": "Categoría",
-        "searchProduct": "Producto (nombre o SKU)",
-        "searchCategory": "Categoría",
-        "submit": "Aplicar"
-      },
-      "detach": {
-        "title": "Dejar de aplicar",
-        "message": "«{group}» dejará de preguntarse en {target}.",
-        "confirm": "Dejar de aplicar"
       }
     }
   }

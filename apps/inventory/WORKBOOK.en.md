@@ -154,8 +154,9 @@ lost, mark it sold out or delete it. Tapping the row opens its card, with the ba
 The table's toolbar imports the catalog from a CSV or an Excel and downloads it in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:b292ad7a439e -->
-Table with Name, SKU, Price, Stock ("—" for an item without stock control) and Status: an
+<!-- from WORKBOOK.md sha256:350de1613168 -->
+Table with Name, SKU, Price (with the quantity it is for when that is not one unit: "€32.00 / kg",
+"€6.50 / 100 g"), Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
 Missing tax category", with its icon and "Not configured" always in sight and the reason ending in "…", with the
 whole text on mouse hover; next to it, the red
@@ -198,8 +199,9 @@ Empty: "No products". Loading: "Loading…". Error: the table's notice with "Ret
 form shows inside the panel; that of a row action, in a notice that floats and leaves on its own, without moving the table.
 
 #### Product card
-<!-- from WORKBOOK.md sha256:8b09d28b06ff -->
-Window with the product's name: SKU, Price, Stock, Status ("Yes · Sold out" if it is sold out) and "Website"
+<!-- from WORKBOOK.md sha256:28f77c160d03 -->
+Window with the product's name: SKU, Price (with the quantity it is for when that is not one unit:
+"€32.00 / kg"), Stock, Status ("Yes · Sold out" if it is sold out) and "Website"
 ("Shown" or "Hidden"); the
 SKU's barcode on a white plate with the SKU below; "Print barcode" and, with stock permission and on a
 physical product, "Receive stock" and "Count stock", and "Write off stock" if the item tracks its
@@ -1009,7 +1011,7 @@ refund's notice does not bring them; if they go back to the shelf, they are coun
 Involved: SALE-F31
 
 ### INVENTORY-F25 Print the barcode label
-<!-- from WORKBOOK.md sha256:60bf72c69739 -->
+<!-- from WORKBOOK.md sha256:bdde94aff118 -->
 Status: done
 Actor: administrator, manager, employee, cashier
 Screen: Product card
@@ -1029,7 +1031,8 @@ In: the product's SKU, name and price; the printer with the "Label" function, fr
 be asked for through the assistant ("print the shampoo's label") or through the API. If no device that is on prints
 that queue, the assistant says the label waits in the queue and will come out when a device set up to print it does,
 never that it has printed it.
-Out: a label job in Printing's queue, with the price in the business's currency.
+Out: a label job in Printing's queue, with the price in the business's currency and, when it is not for one
+unit, the quantity it is for: the label of prawns at €32 a kilo says "€32.00 / kg".
 If it fails: whoever does not reach the print queue (Printing is not active, or they cannot print) sees
 the device's print dialog with the code, the SKU and the name, without a price: the browser's or, in the
 installed app, its print screen (the system's dialog, with the printer or "Save as PDF"). If the app does not

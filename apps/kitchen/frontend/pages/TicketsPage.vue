@@ -14,10 +14,11 @@ import {
   EmptyState,
 } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonInput } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
+import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -183,8 +184,7 @@ function onAction({ actionId, row }: { actionId: string; row: TicketRowOut }): v
     cancelOpen.value = true;
   } else if (actionId === 'reprint') {
     void step(async () => {
-      await reprint.run({ ticket_id: row.id });
-      toastSuccess(t('kitchen.tickets.reprinted', { number: row.number }));
+      sayQueued(await reprint.run({ ticket_id: row.id }), t);
     });
   } else if (actionId in STEPS) {
     void step(() => STEPS[actionId as keyof typeof STEPS].run({ ticket_id: row.id }));

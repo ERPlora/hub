@@ -32,7 +32,7 @@ import PriceListFormModal from '../components/PriceListFormModal.vue';
 import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
-import { formatMoney, formatQuantity, listMoney, useBusinessMoney } from '../lib/format';
+import { formatMoney, formatQuantity, listMoney, perUnitPrice, useBusinessMoney } from '../lib/format';
 import { taxBasisLabel } from '../lib/rules';
 import type { Kind } from '../operations/fields';
 import type { PriceItemListIn, PriceItemOut } from '../operations/prices';
@@ -88,13 +88,21 @@ const columns = computed<DataTableColumn<PriceItemOut>[]>(() => [
   },
   { key: 'sku', label: t('pricing.items.columns.sku'), priority: 5, format: (_, row) => row.sku ?? t('pricing.none') },
   { key: 'min_quantity', label: t('pricing.items.columns.minQuantity'), sortable: true, align: 'right', priority: 2, format: (_, row) => quantityLabel(row) },
-  { key: 'price', label: t('pricing.items.columns.price'), sortable: true, align: 'right', priority: 1, format: (_, row) => formatMoney(row.price, locale.value, money.value) },
+  {
+    key: 'price',
+    label: t('pricing.items.columns.price'),
+    sortable: true,
+    align: 'right',
+    priority: 1,
+    format: (_, row) => perUnitPrice(formatMoney(row.price, locale.value, money.value), row, locale.value),
+  },
   {
     key: 'base_price',
     label: t('pricing.items.columns.basePrice'),
     align: 'right',
     priority: 3,
-    format: (_, row) => (row.base_price === null ? t('pricing.none') : formatMoney(row.base_price, locale.value, business.value)),
+    format: (_, row) =>
+      row.base_price === null ? t('pricing.none') : perUnitPrice(formatMoney(row.base_price, locale.value, business.value), row, locale.value),
   },
 ]);
 

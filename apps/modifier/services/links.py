@@ -1,4 +1,5 @@
-"""The writes on what a group applies to: a product or a category of Inventory (MODIFIER-F05, F09)."""
+"""The writes on what a group applies to: a product or a category of Inventory, one at a time or all of them at once
+(MODIFIER-F05, F09)."""
 
 from live.context import OperationContext
 from live.errors import Conflict, NotFound
@@ -10,9 +11,11 @@ from apps.inventory.models import Product
 from apps.inventory.queries.reads import find_category, find_product, held
 from apps.modifier import events
 from apps.modifier.models import ModifierLink
-from apps.modifier.queries.reads import LINK_NOT_FOUND, find_group, load_link
+from apps.modifier.queries.links import LIVE_LINK
+from apps.modifier.queries.reads import LINK_NOT_FOUND, find_group, load_group, load_link
 from apps.modifier.schemas.fields import DeletedOut
-from apps.modifier.schemas.links import DropIn, DropOut, LinkIn, LinkOut, LinkRefIn
+from apps.modifier.schemas.groups import GroupOut
+from apps.modifier.schemas.links import DropIn, DropOut, LinkIn, LinkOut, LinkRefIn, LinkReplaceIn, _Target
 from apps.modifier.services.writes import LINK_EXISTS, SYSTEM, _actor, _save
 
 
@@ -52,12 +55,7 @@ def attach_link(ctx: OperationContext, data: LinkIn) -> dict:
             code="modifier.link_exists",
             fields={"__all__": str(LINK_EXISTS)},
         )
-    link = ModifierLink(
-        group=group, product=product, category=category, created_by=_actor(ctx)
-    )
-    _save(link)
-    record_event(ctx, events.LINK_ATTACHED, _link_payload(link))
-    return load_link(link.id)
+    return load_link(_link(ctx, group, product, category).id)
 
 
 @operation(
@@ -97,10 +95,51 @@ def detach_link(ctx: OperationContext, data: LinkRefIn) -> dict:
         )
     if link is None:
         raise NotFound(str(LINK_NOT_FOUND))
-    payload, link_id = _link_payload(link), link.id
-    link.delete()
-    record_event(ctx, events.LINK_DETACHED, payload)
+    link_id = link.id
+    _unlink(ctx, link)
     return {"id": link_id}
+
+
+@operation(
+    "modifier.link.replace",
+    kind="command",
+    repeatable=True,  # Only its database: a cut before the COMMIT runs it again (live.database_cut, BASE-F111).
+    permission="modifier.manage",
+    input=LinkReplaceIn,
+    output=GroupOut,
+    ai={
+        "description": "Set everything a modifier group (named by its id or name) applies to at once: the categories "
+        "and the products of its two lists, by id. What it applies to now and is left out stops asking for it; empty "
+        "lists apply it to nothing.",
+        "risk": "normal",
+        "check": "modifier.group.find",
+        "asks": {
+            "en": (
+                "make Sauces apply only to the pizzas and the salads",
+                "replace everything Extras applies to with the burger and the hot dog",
+            ),
+            "es": (
+                "deja el grupo Salsas solo en las pizzas y las ensaladas",
+                "aplica Extras solo a la hamburguesa y al perrito, y quítalo del resto",
+            ),
+        },
+    },
+)
+def replace_links(ctx: OperationContext, data: LinkReplaceIn) -> dict:
+    group = find_group(data.group_id, data.group, lock=True)
+    # Held in the order of their ids, as a sale's stock movement locks its products: never waiting in a circle.
+    wanted = {
+        **{(product_id, None): _Target(product_id=product_id) for product_id in sorted(set(data.product_ids))},
+        **{(None, category_id): _Target(category_id=category_id) for category_id in sorted(set(data.category_ids))},
+    }
+    # A link to what Inventory deleted is left for its notice to let go (MODIFIER-F09).
+    for link in ModifierLink.objects.select_for_update(of=("self",)).filter(LIVE_LINK, group=group).order_by("id"):
+        if wanted.pop((link.product_id, link.category_id), None) is None:
+            _unlink(ctx, link)
+    for target in wanted.values():
+        product, category = _target(target, hold=True)
+        _link(ctx, group, product, category)
+    return load_group(group.id)
 
 
 @operation(
@@ -155,11 +194,22 @@ def _held_product(product: Product) -> Product:
 def _drop(ctx: OperationContext, links) -> int:
     dropped = 0
     for link in links.select_for_update().order_by("id"):
-        payload = _link_payload(link)
-        link.delete()
-        record_event(ctx, events.LINK_DETACHED, payload)
+        _unlink(ctx, link)
         dropped += 1
     return dropped
+
+
+def _link(ctx: OperationContext, group, product, category) -> ModifierLink:
+    link = ModifierLink(group=group, product=product, category=category, created_by=_actor(ctx))
+    _save(link)
+    record_event(ctx, events.LINK_ATTACHED, _link_payload(link))
+    return link
+
+
+def _unlink(ctx: OperationContext, link: ModifierLink) -> None:
+    payload = _link_payload(link)
+    link.delete()
+    record_event(ctx, events.LINK_DETACHED, payload)
 
 
 def _link_payload(link: ModifierLink) -> dict:

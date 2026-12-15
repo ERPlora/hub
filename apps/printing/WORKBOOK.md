@@ -352,7 +352,8 @@ Pantalla: Impresoras
 Pasos:
 1. En **Impresión → Impresoras**, pulsa «Buscar impresoras».
 2. La app del dispositivo busca en la red (en el móvil, también las Bluetooth emparejadas; en el
-   ordenador, sus colas USB) y lista lo que encuentra: nombre, conexión y dirección. Las que el negocio
+   ordenador, sus colas USB) y lista lo que encuentra: nombre, conexión y dirección. La que no da un nombre
+   propio sale con uno en el idioma de quien mira, como «Impresora de red (192.168.1.50)». Las que el negocio
    ya tiene dicen «Ya añadida»; las impresoras de oficina (A4) no se ofrecen.
 3. Pulsa «Añadir» en la que quieras: se abre «Nueva impresora» con su nombre, conexión, dirección y
    papel ya puestos; elige su «Función» y pulsa «Guardar» (PRINTING-F03).
@@ -1288,7 +1289,8 @@ Campos del documento que lee la impresora (los demás se ignoran):
   (KITCHEN-F32). `allergy` es la marca de la cabecera (`!! ALERGIA !!`, vacía sin alergia en la hoja). La app del
   dispositivo pinta bajo el número, en este orden, el texto de `priority` tal como llega (`HIGH`, el del contrato
   anterior, sale como su marca de urgente), el de `allergy` y la marca de copia cuando `duplicate` es verdadero.
-- `barcode_label`: `product_name`, `barcode`, `price`.
+- `barcode_label`: `product_name`, `barcode`, `price` y `price_per`: a qué cantidad se refiere el precio (`kg`,
+  `100 g`; vacío en un precio por unidad), que la app imprime detrás del precio («32,00 € / kg»).
 - `cash_session_report`: `receipt_id` (la sesión), `date`, `cashier`, `opening_balance`, `closing_balance`,
   `transactions` (`label`, `amount`).
 - `delivery_note`: `receipt_id`, `customer_name`, `delivery_address`, `items` (`name`, `quantity`).
@@ -1424,8 +1426,8 @@ Tests: `tests/test_queries_health.py` y `tests/test_integration_home_health.py`.
   (`templates/invoice/invoice.html`) con `format: "a4"`.
 - **Caja** (`cash_register`): «Imprimir» del detalle → `cash_session_report`.
 - **Inventario** (`inventory`, INVENTORY-F25): ya lo hace — «Imprimir código de barras» →
-  `inventory.product.print_label` → `barcode_label` con `product_name`, `barcode` = SKU y `price` en unidades
-  (PRINTING-F12).
+  `inventory.product.print_label` → `barcode_label` con `product_name`, `barcode` = SKU, `price` en unidades y
+  `price_per` (PRINTING-F12).
 - **Cocina** (`kitchen`): ya lo hace — `kitchen_order` por estación (cada plato con sus suplementos en
   `modifiers` y su nota en `notes`), `usage` `kitchen` o `bar` o la impresora de la estación, en un savepoint
   de su transacción (KITCHEN-F08, F09).

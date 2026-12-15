@@ -5,11 +5,8 @@ from live.operations import get, operation
 
 from apps.appointment.models.appointments import Appointment
 from apps.online_booking.queries.bookings import find_booking, load_detail
-from apps.online_booking.schemas.bookings import BookingOut, BookingRefIn, CancelIn, DeletedOut
-
-CHANGE = "online_booking.change_booking"
-CONFIRM = "online_booking.confirm_booking"
-DELETE = "online_booking.delete_booking"
+from apps.online_booking.queries.said import CHANGE, CONFIRM, DELETE
+from apps.online_booking.schemas.bookings import FOUND, BookingOut, BookingRefIn, CancelIn, DeletedOut
 
 
 def _diary(ctx: OperationContext, name: str, appointment: Appointment, **extra):
@@ -40,6 +37,7 @@ def _diary(ctx: OperationContext, name: str, appointment: Appointment, **extra):
         "description": "Confirm a booking a customer made online that is waiting (pending), named by its number or "
         "as a person says it: the customer and the day (e.g. confirm Ana's booking of tomorrow).",
         "risk": "normal",
+        "check": FOUND,
     },
 )
 def confirm_booking(ctx: OperationContext, data: BookingRefIn) -> dict:
@@ -70,6 +68,7 @@ def confirm_booking(ctx: OperationContext, data: BookingRefIn) -> dict:
         "description": "Mark an online booking (confirmed or in progress) as completed, named by its number or by the "
         "customer and the day. It does not charge it: that is the till.",
         "risk": "normal",
+        "check": FOUND,
     },
 )
 def complete_booking(ctx: OperationContext, data: BookingRefIn) -> dict:
@@ -100,6 +99,7 @@ def complete_booking(ctx: OperationContext, data: BookingRefIn) -> dict:
         "description": "Record that the customer of an online booking did not show up (only once its time has "
         "passed), named by its number or by the customer and the day.",
         "risk": "high",
+        "check": FOUND,
     },
 )
 def no_show_booking(ctx: OperationContext, data: BookingRefIn) -> dict:
@@ -130,6 +130,7 @@ def no_show_booking(ctx: OperationContext, data: BookingRefIn) -> dict:
         "description": "Cancel (or decline) an online booking, named by its number or by the customer and the day, "
         "with an optional reason; its time becomes free.",
         "risk": "high",
+        "check": FOUND,
     },
 )
 def cancel_booking(ctx: OperationContext, data: CancelIn) -> dict:
@@ -160,6 +161,7 @@ def cancel_booking(ctx: OperationContext, data: CancelIn) -> dict:
         "description": "Delete an online booking from the inbox and the diary (archived, not destroyed), named by "
         "its number or by the customer and the day. Cancelling keeps its history and is usually what is wanted.",
         "risk": "high",
+        "check": FOUND,
     },
 )
 def delete_booking(ctx: OperationContext, data: BookingRefIn) -> dict:

@@ -160,11 +160,10 @@
       "notFound": "Esa sesión de caja no existe.",
       "movements": "Movimientos",
       "counts": "Arqueos",
+      "summary": "Resumen",
       "noMovements": "Sin movimientos en esta sesión.",
       "noCounts": "Sin arqueos en esta sesión.",
-      "loading": "Cargando…",
-      "printQueued": "Informe enviado a la impresora {printer}.",
-      "printQueuedDefault": "Informe enviado a la impresora de recibos."
+      "loading": "Cargando…"
     },
     "summary": {
       "status": "Estado",
@@ -203,16 +202,7 @@
       }
     },
     "counts": {
-      "entity": {
-        "one": "arqueo",
-        "many": "arqueos"
-      },
-      "columns": {
-        "when": "Cuándo",
-        "type": "Tipo de arqueo",
-        "total": "Total contado",
-        "notes": "Notas"
-      }
+      "loadError": "No se pudieron cargar los arqueos"
     },
     "report": {
       "x": "Informe parcial (X)",

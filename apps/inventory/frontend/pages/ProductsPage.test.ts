@@ -50,6 +50,19 @@ describe('ProductsPage: the list', () => {
     expect(s.wrapper.findAll('[data-testid="inventory-product-stock"]').map((c) => c.text())).toEqual(['5', '—', '5']);
   });
 
+  // hub#3632: a product sold by a measure is priced for an amount of it, and its price says which («€32.00 / kg»).
+  it('a product sold by weight shows what its price is for: a kilo, or a hundred grams', async () => {
+    const s = await setup();
+    const prawns = product({ id: 'p7', name: 'Prawns', sku: 'GAM-1', price: 3200, unit: 'kg', pricing_unit: 'kg' });
+    const saffron = product({ id: 'p8', name: 'Saffron', sku: 'AZA-1', price: 650, unit: 'g', price_quantity: '100.000', pricing_unit: 'g' });
+    await s.show(page([prawns, saffron, product()], 3));
+    expect([rowCells(s.wrapper, 'p7')[2], rowCells(s.wrapper, 'p8')[2], rowCells(s.wrapper, 'p1')[2]]).toEqual([
+      '€32.00 / kg',
+      '€6.50 / 100 g',
+      '€2.20',
+    ]);
+  });
+
   // INVENTORY-F32: before the name, in its own cell, the photo's thumbnail, or the products' icon when it has none.
   it('each row shows the photo’s thumbnail before the name, in its cell, or the products’ icon', async () => {
     const s = await setup();

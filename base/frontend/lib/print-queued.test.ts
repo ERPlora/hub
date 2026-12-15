@@ -24,6 +24,13 @@ describe('queuedNotice', () => {
   });
 });
 
+describe('queuedNotice of a job with no printer named (the first one of its function takes it)', () => {
+  it('says it went to print, or that it waits in the queue', () => {
+    expect(queuedNotice({ printer: null, waits_for_device: false }, t)).toEqual({ tone: 'success', text: 'base.print.queuedUnnamed(undefined)' });
+    expect(queuedNotice({ printer: null, waits_for_device: true }, t)).toEqual({ tone: 'warning', text: 'base.print.waitsForDeviceUnnamed(undefined)' });
+  });
+});
+
 describe('sayQueued', () => {
   it('says it in a toast of its tone', () => {
     sayQueued({ printer: 'Till', waits_for_device: false }, t);

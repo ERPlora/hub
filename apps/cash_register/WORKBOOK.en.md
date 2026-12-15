@@ -137,7 +137,7 @@ Two notices may show above the table:
   in its row.
 
 #### Session detail
-<!-- from WORKBOOK.md sha256:566fd597e6bc -->
+<!-- from WORKBOOK.md sha256:25ede40810f8 -->
 From **Cash register**, "Detail" or tapping a row: it opens as a page, with its back arrow and its own
 address, which comes back on a reload and opens from its link, also in another tab; at the top, **Copy link**
 (the icon alone) copies it and says "Link copied". Title "Session detail · S-…". A summary
@@ -147,12 +147,14 @@ sales and Sales with other payment methods (this one only if there were any), Re
 Comps, Expected, Counted and Difference, and the opening and closing notes. Comps go at their cost: whoever does not
 see the costs sees them as "—". With the Tips app turned on, also
 "Tips in cash", "Tips by card" and "Tips paid out", just before Expected (CASH_REGISTER-F18). In an open session Counted
-and Difference show "—". Below, two tables, from the most recent to the oldest, 50 per page; when they do not fit,
-the time and the amount stay and the rest waits under the opened row: **Movements** (When, Type, Amount with its sign, Method, Concept; the Type of a line another app
-records is the name of that app, "Tips") and **Counts** (When,
-Count type, Total counted, Notes). Empty: "No movements in this session." and "No counts in this
-session.". The "Print" button prints the report on paper: "Partial report (X)" if the session is open,
-"Cash closing (Z)" if it is closed (CASH_REGISTER-F16).
+and Difference show "—". The summary goes in its card, "Summary", and beside it on a computer (below it on a tablet
+and a phone) the **Counts** card: the session's counts, from the first to the last, with no search and no pages, each
+with its icon, its type ("Opening" or "Closing"), when and its notes, and the total counted at the end of the row.
+Empty: "No counts in this session.". Below, a single table, **Movements**, from the most recent to the oldest, 50 per
+page, which scrolls with the page; when they do not fit, the time and the amount stay and the rest waits under the
+opened row: When, Type, Amount with its sign, Method and Concept (the Type of a line another app records is the name of
+that app, "Tips"). Empty: "No movements in this session.". The "Print" button prints the report on paper: "Partial
+report (X)" if the session is open, "Cash closing (Z)" if it is closed (CASH_REGISTER-F16).
 
 ### Settings
 <!-- from WORKBOOK.md sha256:90e166ccb6b7 -->
@@ -621,17 +623,18 @@ If it fails: with no open session, the refund shows in "Sale lines in no shift".
 Involved: SALE-F31
 
 ### CASH_REGISTER-F16 Print the session report (X or Z)
-<!-- from WORKBOOK.md sha256:442b1d12b7cf -->
+<!-- from WORKBOOK.md sha256:bb3c6b73fa24 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, employee
 Screen: Session detail
 Steps:
 1. In the detail of a session, tap "Print".
-2. With **Printing** on and an active receipt printer, the report goes to its queue and "Report sent to
-   the printer …" shows (or "Report sent to the receipt printer." if none is chosen); the device with that
-   printer prints it on paper. With the session open it is the "Partial report (X)"; closed, the "Cash
-   closing (Z)".
+2. With **Printing** on and an active receipt printer, the report goes to its queue and "Sent to Till."
+   shows (or "Sent to print." if it has no printer assigned); the device with that printer prints it on paper. If
+   no device prints it now, the notice says the report waits in its queue until the one next to it is on and set up
+   in Printing → Devices ("In Till's queue, but no device is printing now: …"), never "Sent to …". With the session
+   open it is the "Partial report (X)"; closed, the "Cash closing (Z)".
 3. The paper carries the session number with its X or its Z, who opened it (X) or closed it (Z; "Closed by
    itself" if it closed by itself), named as in the detail, the float, the expected cash and, line by line, the sales by payment
    method, refunds, cash in, cash out, comps (only if whoever prints sees the costs), the tips, the expected cash
@@ -650,7 +653,8 @@ closed one they do. The report of a session they do not see (another employee's)
 session does not exist."
 If the assistant is asked ("print the X report of the till"), it is only done if an active receipt printer takes it;
 if not, nothing is printed and its receipt says it was not done, with the reason: "No receipt printer takes this
-report: open the session to print it on this device.".
+report: open the session to print it on this device.". If the printer takes it but no device that is on prints it,
+the assistant says it stays in its queue, never that it was printed.
 Involved: CASH_REGISTER-F11, PRINTING-F17, BASE-F97
 
 ### CASH_REGISTER-F17 See the sale lines in no shift

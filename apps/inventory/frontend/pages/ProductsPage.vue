@@ -35,7 +35,7 @@ import { useProductImport } from '../composables/useProductImport';
 import { useServerTable } from '../composables/useServerTable';
 import { useT } from '../composables/useT';
 import { useUnits } from '../composables/useUnits';
-import { amountFilterErrors, formatMoney, formatQuantity, useBusinessMoney } from '../lib/format';
+import { amountFilterErrors, formatMoney, formatQuantity, perUnitPrice, useBusinessMoney } from '../lib/format';
 import { filterParams, filtersInUse, PRICE_ENDS, PRODUCT_STATUSES, type ProductStatus, unreadableQuantities } from '../lib/productFilters';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
@@ -113,7 +113,7 @@ const columns = computed<DataTableColumn<Product>[]>(() => [
     sortable: true,
     priority: 3,
     align: 'right',
-    format: (value) => formatMoney(Number(value), locale.value, business.value),
+    format: (value, row) => perUnitPrice(formatMoney(Number(value), locale.value, business.value), row, locale.value),
     filter: { type: 'range', amount: true, keys: ['price_min', 'price_max'] },
   },
   { key: 'stock', label: t('inventory.common.stock'), sortable: true, priority: 2, align: 'right', cell: 'stock', filter: { type: 'range', amount: true, keys: ['stock_min', 'stock_max'] } },
