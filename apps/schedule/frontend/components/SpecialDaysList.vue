@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// «Special days» (SCHEDULE-F04, F06, F13; WORKBOOK «Pantallas · Días especiales»), the only table of its page: the
-// live `schedule.special_day.list` in a server-side DataTable — Date, Name, Status («Closed» or its hours,
+// «Special days» (SCHEDULE-F04, F06, F13; WORKBOOK «Pantallas · Días especiales»), the table of the page's first
+// view: the live `schedule.special_day.list` in a server-side DataTable — Date, Name, Status («Closed» or its hours,
 // interval by interval) and Yearly —, «Search special day…», filters behind the table's funnel by date
 // (from–to), name, status and yearly, sort by any column, 50 a page by date. «+» opens «New special day» for whoever can add; a row
 // or «Edit» opens «Edit · {name}» for whoever can change; «Delete» asks first. A refused action is said

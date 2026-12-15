@@ -1,4 +1,4 @@
-// Schedules → Temporary changes (SCHEDULE-F05, F06, F13; WORKBOOK «Pantallas · Cambios temporales»): the live
+// Schedules → Special days › Overrides (SCHEDULE-F05, F06, F13; WORKBOOK «Pantallas · Días especiales»): the live
 // `schedule.override.list` in a server-side DataTable — From, To, Reason and Status —, «Search
 // override…», filters behind the table's funnel by its dates, reason and status, 50 a page by start. «+» opens «New override»; a
 // row or «Edit» opens «Edit · {reason}»; «Delete» asks first. An employee only reads.
@@ -29,7 +29,7 @@ const ROWS: OverrideOut[] = [
 ];
 
 async function setup(options: MountOptions = {}) {
-  const m = await mountSchedule(OverridesList, { path: '/schedule/overrides', ...options });
+  const m = await mountSchedule(OverridesList, { path: '/schedule/special-days?view=overrides', ...options });
   await m.live();
   const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
   const prop = <T = unknown>(name: string) => (table().props() as Record<string, unknown>)[name] as T;
@@ -113,9 +113,9 @@ describe('OverridesList', () => {
     expect(s.find('schedule-overrides-filters-count').text()).toBe('3');
   });
 
-  it('keeps what it shows in the address, with no prefix: it is the only table of its page', async () => {
+  it('keeps what it shows in the address under the prefix of its view, apart from the special days’', async () => {
     const s = await setup();
-    expect(s.prop('routeQuery')).toBe(true);
+    expect(s.prop('routeQuery')).toBe('overrides');
   });
 
   it('its funnel says it is the overrides’', async () => {

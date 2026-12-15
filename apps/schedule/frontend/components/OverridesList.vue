@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// The temporary changes (SCHEDULE-F05, F06, F13; WORKBOOK «Pantallas · Cambios temporales»), the only table of its
-// page: the live `schedule.override.list` in a server-side DataTable — From, To, Reason and Status («Closed» or its
-// hours) —, «Search override…», filters behind the table's funnel by its from and to dates, reason and status, sort by
-// any column, 50 a page by start. «+» opens «New override» for whoever can add; a row or «Edit» opens «Edit ·
+// The temporary changes (SCHEDULE-F05, F06, F13; WORKBOOK «Pantallas · Días especiales»), the table of the
+// «Overrides» view of Special days: the live `schedule.override.list` in a server-side DataTable — From, To, Reason
+// and Status («Closed» or its hours) —, «Search override…», filters behind the table's funnel by its from and to
+// dates, reason and status, sort by any column, 50 a page by start. «+» opens «New override» for whoever can add; a row or «Edit» opens «Edit ·
 // {reason}» for whoever can change; «Delete» asks first. A refused action is said above the table.
 import {
   ConfirmDialog,
@@ -138,7 +138,7 @@ const tableLabels = computed<Partial<DataTableLabels>>(() => ({
       :search-placeholder="$t('schedule.overrides.search')"
       :labels="tableLabels"
       :columns="columns"
-      route-query
+      route-query="overrides"
       @page-change="table.goToPage"
       @load-more="table.loadMore"
       @page-size-change="table.setPageSize"

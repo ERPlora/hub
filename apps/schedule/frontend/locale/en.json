@@ -64,6 +64,7 @@
     },
     "specialDays": {
       "heading": "Special days",
+      "views": "Special day lists",
       "columns": {
         "date": "Date",
         "name": "Name",
@@ -96,6 +97,7 @@
       }
     },
     "overrides": {
+      "heading": "Overrides",
       "columns": {
         "from": "From",
         "to": "To",

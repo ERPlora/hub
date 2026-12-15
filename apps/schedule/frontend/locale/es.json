@@ -64,6 +64,7 @@
     },
     "specialDays": {
       "heading": "Días especiales",
+      "views": "Listas de días especiales",
       "columns": {
         "date": "Fecha",
         "name": "Nombre",
@@ -96,6 +97,7 @@
       }
     },
     "overrides": {
+      "heading": "Cambios temporales",
       "columns": {
         "from": "Desde",
         "to": "Hasta",

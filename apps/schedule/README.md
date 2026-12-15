@@ -31,7 +31,7 @@ Personal); Citas y Reservas lo leen para no reservar con el negocio cerrado.
 | `requires` | `[]`: no conoce a nadie del equipo ni lee otras apps |
 | Usa de otras apps | nada; de la plataforma, la zona horaria (`base.business.business_zone`) |
 | La usan | Citas y Reservas (las dos la requieren): importan `hours_for_range` de `queries/hours.py` y `day_label` de `queries/outputs.py` (Reservas, también `get_week`, de `queries/week.py`) y re-ejecutan sus consultas vivas con sus avisos; la agenda de Citas sigue en vivo `schedule.hours.for_range`; Reservas online, a través de Citas |
-| Pantallas | `/schedule/hours`, `/schedule/special-days`, `/schedule/overrides` (cambios temporales) y `/schedule/settings`; las tres primeras, una tabla cada una |
+| Pantallas | `/schedule/hours`, `/schedule/special-days` (dos pestañas, días especiales y cambios temporales, con una tabla cada una) y `/schedule/settings` |
 | Operaciones | 10 consultas (`queries/`) y 11 acciones (`services/`), todas con `ai=`; 17 rutas en `/api/schedule/…` (sin ruta: `schedule.override.get`, `schedule.special_day.get`, `schedule.override.find` y `schedule.special_day.find`); 5 consultas abiertas a las API keys |
 | Eventos | 8, `schedule.<entidad>.<hecho>` (`events.py`); no reacciona a ninguno |
 | Tareas programadas | ninguna |

@@ -66,7 +66,7 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('HoursPage', () => {
-  it('follows schedule.week.get and sits under «Schedules» with the four tabs', async () => {
+  it('follows schedule.week.get and sits under «Schedules» with the three tabs', async () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{}]);
     const page = s.wrapper.findComponent(AppPage);
@@ -74,7 +74,6 @@ describe('HoursPage', () => {
     expect((page.props('tabs') as Array<{ id: string; to: string }>).map((t) => [t.id, t.to])).toEqual([
       ['hours', '/schedule/hours'],
       ['special-days', '/schedule/special-days'],
-      ['overrides', '/schedule/overrides'],
       ['settings', '/schedule/settings'],
     ]);
     expect(s.find('schedule-hours-loading').exists()).toBe(true);
@@ -208,6 +207,6 @@ describe('HoursPage: the list fills the page', () => {
 describe('HoursPage: its tab bar', () => {
   itPaintsTheTabsItsSessionOpens(
     () => setup({ session: withMenu('schedule', { ...MANAGER, permissions: ['schedule.change'] }) }),
-    [['hours', 'Hours'], ['special-days', 'Special days'], ['overrides', 'Temporary changes']],
+    [['hours', 'Hours'], ['special-days', 'Special days']],
   );
 });
