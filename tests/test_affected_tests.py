@@ -417,11 +417,22 @@ def test_a_branch_that_changes_nothing_runs_the_frontend_and_the_browser_smoke(s
     assert frontend(server)[0] is True
 
 
+def test_the_text_walk_gets_the_apps_whose_screens_the_branch_changes_and_none_without_a_base(repo):
+    commit(repo, "apps/sale/frontend/pages/SaleList.vue", "apps/table/services.py")
+    outputs, log = outputs_of(repo, "origin/main")
+    assert outputs["screens"] == ["sale"]
+    assert "::notice title=Screens the text walk measures::" in log
+    assert outputs_of(repo, "")[0]["screens"] == []
+
+
 @functools.cache
 def script():
-    spec = importlib.util.spec_from_file_location("affected_tests", SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    """The script as a module, after the module beside it that it imports, registered under its name."""
+    for name in ("affected_screens", "affected_tests"):
+        spec = importlib.util.spec_from_file_location(name, SCRIPT.parent / f"{name}.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        spec.loader.exec_module(module)
     return module
 
 
