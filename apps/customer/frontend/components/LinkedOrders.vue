@@ -40,6 +40,7 @@ const columns = computed<DataTableColumn<OrderRow>[]>(() => [
     :labels="{ loadError: t('customer.orders.loadError'), retry: t('customer.live.retry') }"
     :columns="columns"
     route-query="orders"
+    fill
     @page-change="list.goToPage"
     @load-more="list.loadMore"
     @page-size-change="list.setPageSize"

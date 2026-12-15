@@ -72,7 +72,7 @@ sources, is in "Market research", at the end of this manual.
   day is already yesterday.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:cfd03dd7d8f4 -->
+<!-- from WORKBOOK.md sha256:2600de6f3af3 -->
 
 - Reservations needs **Tables** (the table of each reservation and its hold on the floor plan),
   **Customers** (the card of each customer) and **Schedules** (the business's opening hours). They are
@@ -92,9 +92,9 @@ sources, is in "Market research", at the end of this manual.
 Initial setup, step by step:
 
 1. In **Schedules**, set the business's opening hours (if you do not have them already).
-2. Open **Reservations → Availability**, section **Time slots**, and create the slots of each service
+2. Open **Reservations → Availability**, tab **Time slots**, and create the slots of each service
    day (RESERVATION-F01).
-3. In **Blocked dates**, add the days or the hours in which you do not take reservations
+3. In the tab **Blocked dates**, add the days or the hours in which you do not take reservations
    (RESERVATION-F02).
 4. If you want other rules, change them in **Reservations → Settings** (RESERVATION-F03, F04).
 5. In **Tables**, draw the room: reservations are assigned to its tables.
@@ -166,15 +166,19 @@ Date, Time, Party, Notes → "Add to waitlist"); per row "Contacted", "Convert" 
 "Waitlist is empty.". Loading: "Loading…". Error: the table's message with "Retry".
 
 ### Availability
-<!-- from WORKBOOK.md sha256:fe9ec03df23c -->
+<!-- from WORKBOOK.md sha256:a293b398fc3f -->
 Here you decide when and for how many people reservations are taken. "Occupancy" shows, for one day, how much is
 left free in each slot. In "Time slots" you create the services of each day of the week with their maximum of
 reservations and, if you want, of guests: without slots, that day cannot be booked. In "Blocked dates" you close a
 whole day or some hours, for example a bank holiday or a private event.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:f2b19f2c81ac -->
-Menu **Reservations → Availability**. Three stacked sections:
+<!-- from WORKBOOK.md sha256:a8109c156dd3 -->
+Menu **Reservations → Availability**. Three tabs above the table, "Occupancy", "Time slots" and "Blocked dates",
+with one table each that fills the screen; it opens on "Occupancy". The tab goes in the address (`?view=slots`,
+`?view=blocked`): reloading or opening the link shows the same one, and the back arrow leaves the screen without
+walking through the tabs. The Reservations menu does not change. A new slot or a new blocked date starts on the day
+picked in "Occupancy".
 - **Occupancy**: a date (today by default) and, for each slot of that day, Slot, Reserved, Max, Guests
   and Available; the slot without room is seen dimmed with the "Full" mark, and the one that falls
   outside the business's opening hours, marked "Outside opening hours". Above, the business's opening
@@ -185,7 +189,7 @@ Menu **Reservations → Availability**. Three stacked sections:
   Max guests —with "Optional" below— → "Create slot") and "Remove" per row. Empty: "No time slots.".
 - **Blocked dates**: Date, Reason, Hours (Whole day, or from–to); "Add blocked date" (Date, Reason,
   Whole day, From, Until → "Block date") and "Remove". Empty: "No blocked dates.".
-Each section paints its own "Loading…" and its error with retry.
+Each tab paints its own "Loading…" and its error with retry.
 
 ### Settings
 <!-- from WORKBOOK.md sha256:66a20dd98bde -->
@@ -203,13 +207,13 @@ fits whole, in Spanish and in English: a switch's long sentence breaks onto two 
 the end (hub#906).
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:30655557dd5e -->
+<!-- from WORKBOOK.md sha256:f2b4522ffcce -->
 
 | Screen | Loading | Empty | Error | No permission | App off |
 |---|---|---|---|---|---|
 | Reservations | "Loading…", figures in grey | "No reservations this day" + "New reservation" | message + "Retry" | notice instead of the table | notice instead of the table |
 | Waitlist | "Loading…" | "Waitlist is empty." | message + "Retry" | notice | notice |
-| Availability | "Loading…" per section | a text per section | message + "Retry" per section | notice | notice |
+| Availability | "Loading…" per tab | a text per tab | message + "Retry" per tab | notice | notice |
 | Settings | "Loading…" | — | message + "Retry" | notice | notice |
 
 While the live connection is recovered, "Reconnecting…" on top, without erasing what is painted.
@@ -251,10 +255,10 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | RESERVATION-F23 | Pick a free table for the reservation | done |
 
 ### RESERVATION-F01 Create and remove time slots
-<!-- from WORKBOOK.md sha256:38652b732eda -->
+<!-- from WORKBOOK.md sha256:c772a2230bf8 -->
 Status: done
 Actor: manager
-Screen: Availability (Time slots)
+Screen: Availability, Time slots tab
 Steps:
 1. Tap "Add slot", choose the weekday, from and to, the maximum of reservations and, if you want, the
    maximum of guests. "Create slot".
@@ -267,10 +271,10 @@ of a field goes away as soon as that field is corrected, even if another one say
 Involved: RESERVATION-F05, RESERVATION-F06
 
 ### RESERVATION-F02 Block a day or some hours
-<!-- from WORKBOOK.md sha256:c68877bc3a78 -->
+<!-- from WORKBOOK.md sha256:a3f93ef7dddc -->
 Status: done
 Actor: manager, assistant
-Screen: Availability (Blocked dates)
+Screen: Availability, Blocked dates tab
 Steps:
 1. Tap "Add blocked date", pick the date and type the reason (holiday, closure, private event).
 2. Leave "Whole day" ticked or, for some hours, untick it and set from and until.
@@ -316,10 +320,10 @@ said above the button and the switch goes back to how it was.
 Involved: RESERVATION-F07, TABLE-F25
 
 ### RESERVATION-F05 Check how much is left free on a day
-<!-- from WORKBOOK.md sha256:c35c4a37425c -->
+<!-- from WORKBOOK.md sha256:8a587779e3ed -->
 Status: done
 Actor: employee, manager
-Screen: Availability (Occupancy); Reservations (day bar)
+Screen: Availability, Occupancy tab; Reservations (day bar)
 Steps:
 1. Choose the date (today by default). Above it go the business's opening hours for that day in
    Schedules. A shift that runs past midnight belongs to the day it opens: Friday from 13:00 to 01:00
@@ -332,7 +336,7 @@ Steps:
 In: the date.
 Out: nothing (query). It counts exactly what the door for new reservations counts.
 If it fails: no slots that day: "No service that day (no time slots)."; a failure on reading is said in
-the section with "Retry".
+the tab with "Retry".
 Involved: RESERVATION-F01, RESERVATION-F02, SCHEDULE-F02
 
 ### RESERVATION-F06 Take a reservation by hand (phone or counter)

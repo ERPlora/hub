@@ -191,6 +191,7 @@
       "title": "Availability",
       "occupancy": "Occupancy",
       "slots": "Time slots",
+      "views": "Availability lists",
       "blocked": "Blocked dates",
       "date": "Date",
       "hours": "Opening hours: {spans}",
