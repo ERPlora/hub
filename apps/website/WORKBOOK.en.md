@@ -298,15 +298,15 @@ error; if the categories cannot be read, «The categories could not be loaded» 
 Involved: INVENTORY-F27, INVENTORY-F36, SERVICE-F10, WEBSITE-F07, WEBSITE-F10, WEBSITE-F13
 
 ### WEBSITE-F06 See the preview
-<!-- from WORKBOOK.md sha256:bab5a70919ae -->
+<!-- from WORKBOOK.md sha256:08575ff6271e -->
 Status: done (server, screen and e2e)
 Actor: owner, administrator
 Screen: Website
 Steps:
 1. On a computer the preview is beside the editor; on a tablet, on a phone or with the assistant open beside it, tap
    the **Preview** tab (**Edit** goes back to the editor).
-2. **Computer** or **Phone** changes its width and **Reload the preview** asks for it again; it reloads on its own
-   after each save.
+2. **Computer** shows it as in a computer's window, shrunk to fit its box, and **Phone** at a phone's width; **Reload
+   the preview** asks for it again, and it reloads on its own after each save.
 In: the saved draft.
 Out: the draft painted by the same code as the public page, with the design, the colours and the catalog of that
 moment; links are not followed and search engines do not index it. Without reviews kept, it says where they will be.
@@ -369,7 +369,7 @@ If it fails: if it cannot be copied, «The link could not be copied: select it a
 Involved: WEBSITE-F05, WEBSITE-F07, WEBSITE-F10, BASE-F112 (inside the app)
 
 ### WEBSITE-F10 Visit the public page
-<!-- from WORKBOOK.md sha256:464182f7add4 -->
+<!-- from WORKBOOK.md sha256:6ce86163db83 -->
 Status: done (server, public page and e2e)
 Actor: anyone, without an account
 Screen: The public page
@@ -386,9 +386,11 @@ Steps:
    business's menus' page.
 In: the business's address.
 Out: the published page, with its own security policy (no user scripts: only the page's bundle), without cookies and
-kept a minute by the browser; the tab shows the logo or the name's initial. The name in the bar, in the header without
-a title, in the footer and in the tab is the one the owner wrote or, if empty, the business's in **Settings ›
-Business**, and a change of that name on erplora.com shows on the next visit. The page tells search engines which is its
+kept a minute by the browser; the tab shows the logo or the name's initial. The top bar spreads its links out on a
+computer and folds them into its menu on a phone or on a tablet held upright, never splitting a word. The name in the
+bar, in the header without a title, in the footer and in the tab is the one the owner wrote or, if empty, the
+business's in **Settings › Business**, and a change of that name on erplora.com shows on the next visit. The page
+tells search engines which is its
 main address: the business's own domain if it opens there (BASE-F110), also from this address, which does not redirect
 because it is still the team's way in; without an own domain, this one. The chat button shows or goes at most a
 minute after its switch is turned on or off, or the Chat is opened or closed, and «Our menus», at most a minute after
