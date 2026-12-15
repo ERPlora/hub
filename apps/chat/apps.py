@@ -54,6 +54,24 @@ class ChatConfig(LiveAppConfig):
         "hub_manager": ["chat.reply"],
         "hub_employee": ["chat.reply"],
     }
+    # Every minute while an answer waits for its email to the customer (CHAT-F10) or a message for its email to the
+    # team (CHAT-F15); the scheduler leaves the business alone otherwise.
+    scheduled_tasks = [
+        {
+            "name": "reply_emails",
+            "operation": "chat.reply_email.run",
+            "cron": "* * * * *",
+            "catch_up": "collapse",
+            "pending": "chat.reply_email.next_due",
+        },
+        {
+            "name": "team_alerts",
+            "operation": "chat.team_alert.run",
+            "cron": "* * * * *",
+            "catch_up": "collapse",
+            "pending": "chat.team_alert.next_due",
+        },
+    ]
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with `icon =` as the
     # module's own icon. Its only entry carries the chat's icon, which «My apps» and the launcher paint.
     navigation = [

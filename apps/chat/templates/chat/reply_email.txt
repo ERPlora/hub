@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}{{ business }} has answered you in the chat:{% endblocktranslate %}
+{% for answer in answers %}
+{{ answer.author }}:
+{% if answer.text %}{{ answer.text }}
+{% endif %}{% if answer.files %}{% blocktranslate with names=answer.files %}Files: {{ names }}{% endblocktranslate %}
+{% endif %}{% endfor %}
+{% translate "Continue in the chat:" %} {{ link }}
+
+{% translate "To answer, write in the chat: replies to this email reach nobody." %}
+{% endautoescape %}

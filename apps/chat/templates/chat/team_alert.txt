@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate %}{{ customer }} wrote in the chat of {{ business }} and nobody has read it yet:{% endblocktranslate %}
+
+{{ text }}
+
+{% translate "Open the conversation:" %} {{ link }}
+{% endautoescape %}

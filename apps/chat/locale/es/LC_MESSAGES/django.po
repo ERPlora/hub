@@ -294,6 +294,16 @@ msgstr "Ese archivo ya no está en esta conversación."
 msgid "This conversation no longer exists."
 msgstr "Esta conversación ya no existe."
 
+#: queries/reply_emails.py:35
+#, python-format
+msgid "%(business)s has answered you in the chat"
+msgstr "%(business)s te ha contestado en el chat"
+
+#: queries/team_alerts.py:39
+#, python-format
+msgid "%(customer)s is waiting for an answer in the chat"
+msgstr "%(customer)s espera respuesta en el chat"
+
 #: schemas/messages.py:21
 msgid "Write a message or attach a file."
 msgstr "Escribe un mensaje o adjunta un archivo."
@@ -385,3 +395,30 @@ msgstr "Chat · {display_name}"
 #: apps.py:92
 msgid "New chat message"
 msgstr "Mensaje nuevo en el chat"
+
+#: templates/chat/reply_email.txt:1
+#, python-format
+msgid "%(business)s has answered you in the chat:"
+msgstr "%(business)s te ha contestado en el chat:"
+
+#: templates/chat/reply_email.txt:5
+#, python-format
+msgid "Files: %(names)s"
+msgstr "Archivos: %(names)s"
+
+#: templates/chat/reply_email.txt:7
+msgid "Continue in the chat:"
+msgstr "Seguir en el chat:"
+
+#: templates/chat/reply_email.txt:9
+msgid "To answer, write in the chat: replies to this email reach nobody."
+msgstr "Para contestar, escribe en el chat: las respuestas a este correo no le llegan a nadie."
+
+#: templates/chat/team_alert.txt:1
+#, python-format
+msgid "%(customer)s wrote in the chat of %(business)s and nobody has read it yet:"
+msgstr "%(customer)s ha escrito en el chat de %(business)s y nadie lo ha leído todavía:"
+
+#: templates/chat/team_alert.txt:5
+msgid "Open the conversation:"
+msgstr "Abrir la conversación:"
