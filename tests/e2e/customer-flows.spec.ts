@@ -133,8 +133,8 @@ test('CUSTOMER-F04: «Edit» turns the data into the form; «Save» says «Custo
   expect(((await cardOf(context, card.id)).data as unknown as { city: string }).city).toBe('Sevilla');
 });
 
-// flow: CUSTOMER-F04 (the custom fields' «Si falla» texts) — the browser reads «tres» in a number input as "", so
-// saving it would empty the stored value
+// flow: CUSTOMER-F04 (the custom fields' «Si falla» texts) — a custom number is a text box with the decimal keyboard,
+// so «tres» stays as typed and the form refuses it before saving
 test('CUSTOMER-F04 in Spanish: «tres» in a number field is told under it, and nothing is saved', async ({ browser }) => {
   const context = await browser.newContext({ baseURL: A, locale: 'es-ES' });
   const page = await context.newPage();
@@ -164,7 +164,7 @@ test('CUSTOMER-F04 in Spanish: «tres» in a number field is told under it, and 
     const number = form.locator(`ion-input[data-testid=customer-form-field-${visits}]`);
     await number.locator('input').fill('');
     await number.locator('input').pressSequentially('tres');
-    expect(await number.locator('input').evaluate((e: HTMLInputElement) => [e.value, e.validity.badInput])).toEqual(['', true]);
+    expect(await number.locator('input').evaluate((e: HTMLInputElement) => [e.type, e.inputMode, e.value])).toEqual(['text', 'decimal', 'tres']);
     await form.locator('[data-testid=customer-edit-save]').click();
 
     await expect(number.locator('.error-text')).toHaveText('Introduce un número.');
