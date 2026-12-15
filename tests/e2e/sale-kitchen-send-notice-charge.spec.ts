@@ -14,7 +14,7 @@ import { shown } from './page-on-view';
 import { untilStill } from './still';
 import { cleanInventory, type Product } from './inventory-helpers';
 import { type Box, checkWithDish, cleanSales, cleanTill, dishForTheTill, eachNoticeSize, expectNoticeWhole, holdNotices, noticeBox, overlap, stamp } from './sale-helpers';
-import { toastSaying } from './toast-helpers';
+import { paintedOnTop, toastSaying } from './toast-helpers';
 
 const KEY = 'FIX-HUB-748-NOTICE';
 const RUN = stamp();
@@ -47,7 +47,7 @@ async function sendRound(page: Page, context: BrowserContext, lang: string): Pro
 /** The notice's box and whether it answers on its middle, and the same for «Charge», with everything on screen still. */
 async function read(page: Page, notice: Locator): Promise<{ toast: Box; toastOnTop: boolean; charge: Box; answer: string }> {
   const toast = await noticeBox(notice);
-  const toastOnTop = await notice.evaluate((el, box) => el.contains(document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2)), toast);
+  const toastOnTop = await paintedOnTop(notice);
   const { charge, answer } = await shown(page)
     .locator('[data-testid=pos-charge]')
     .evaluate((button) => {

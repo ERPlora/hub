@@ -2,7 +2,8 @@
 // hub#755: with Kitchen on, a round that cannot be sent keeps the cart open and says why for 5 s. Left at the bottom
 // on a low phone the notice lay over «Charge», and a tap there to try again fell on the notice: no new send. Here, with
 // the notice on screen, the middle of «Charge» and of «Send order» answer with the button itself, the notice covers
-// neither, and a real tap on «Charge» sends the round again. The kitchen's answer is a 500 of this spec's own route,
+// neither, and a real tap on «Charge» sends the round again, whose failure is said by that same notice, not a second
+// one. The kitchen's answer is a 500 of this spec's own route,
 // and the notice is told to stay until it has been read: where it sits is the point, not how long it lasts. What a run
 // creates, its product `E2E-KERROR-<run>` and its checks, is deleted after it.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
@@ -96,12 +97,15 @@ for (const { name, lang, locale, notSent } of LANGUAGES) {
       // Trying again with the notice on screen: the finger lands on «Charge», which sends the round first.
       const first = String(await notice.getAttribute('data-toast-id'));
       const at = (await charge.boundingBox())!;
+      const refused = page.waitForResponse('**/kitchen/tickets/send');
       await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+      await refused;
       await expect.poll(sends, 'a tap on «Charge» sends the round again').toBe(2);
       await expect.soft(page.locator('[data-testid=sale-checkout-modal]'), 'nothing is charged with the round not sent').toBeHidden();
-      // The second notice comes in front of the first, which stays behind it: what is measured next is the new one.
-      await expect(notices, 'the new notice joins the first').toHaveCount(2);
-      await expect(notice, 'the new notice in front').not.toHaveAttribute('data-toast-id', first);
+      // The same failure is said once: its notice takes the place of the first and starts its time over.
+      await settled(page);
+      await expect(notices, 'the same notice again takes the place of the first').toHaveCount(1);
+      await expect(notice, 'the same notice, not a second one').toHaveAttribute('data-toast-id', first);
       await bothButtonsFree(notice, charge, send, size.height, `at ${size.label}, after «Charge»`);
       if (await tillIsPhone(page)) await expect.soft(till.locator('[data-testid=pos-cart-drawer]'), 'the check stays open').toBeVisible();
     });
