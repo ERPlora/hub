@@ -271,3 +271,34 @@ test('KITCHEN-F01: the printer of a station is one of the business’s, chosen i
     await context.close();
   }
 });
+
+test('KITCHEN-F01: the stations are the page\'s only list and fill its height, with every row in view on a tablet', async ({ browser }) => {
+  const { context, page } = await ownerPage(browser, '/kitchen/stations', { width: 1280, height: 800 });
+  const names = [1, 2, 3, 4].map((n) => `${TAG} Row ${n}`);
+  try {
+    for (const name of names) {
+      const created = await api(context, A, 'POST', '/kitchen/stations', { name });
+      expect(created.status, JSON.stringify(created.data)).toBe(201);
+    }
+    await page.reload();
+    const lists = shown(page).locator('.data-table');
+    const list = lists.filter({ has: page.locator('[data-testid=kitchen-stations-row]') });
+    for (const size of [{ width: 1280, height: 800 }, { width: 800, height: 1280 }, ...SIZES]) {
+      const at = `${size.width}×${size.height}`;
+      await page.setViewportSize({ width: size.width, height: size.height });
+      await expect(row(page, names[3])).toBeAttached();
+      await expect(lists, `${at}: one list on the page`).toHaveCount(1);
+      // On a tablet on its side the stations kept two rows and a half above the routing, the third one cut in half.
+      const hidden = await list.locator('.data-table__scroll').evaluate((box) => box.scrollHeight - box.clientHeight);
+      expect(hidden, `${at}: rows hidden inside the list`).toBeLessThanOrEqual(1);
+      const gap = await list.evaluate((table) => {
+        const content = table.closest('ion-content')!.getBoundingClientRect();
+        return content.bottom - table.getBoundingClientRect().bottom;
+      });
+      expect(gap, `${at}: room left under the list`).toBeLessThanOrEqual(32);
+    }
+  } finally {
+    psql(`delete from kitchen_station where name like '${TAG} Row %'`);
+    await context.close();
+  }
+});
