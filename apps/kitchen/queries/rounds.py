@@ -20,7 +20,7 @@ from apps.kitchen.models.stations import Station
 from apps.kitchen.models.tickets import ItemStatus, TicketItem, TicketStatus
 from apps.kitchen.queries.reads import business_day, number_of
 from apps.kitchen.queries.routing import Routing, routing
-from apps.kitchen.queries.views import ItemView, LineFacts, TicketView
+from apps.kitchen.queries.views import ItemView, LineFacts, TicketView, check_today, facts_on
 from apps.sale.models.orders import Order, OrderLine
 from apps.sale.queries.people import person_names
 
@@ -201,16 +201,9 @@ def round_view(rnd: Round, day: dt.date, sequence: int, route: Routing) -> Ticke
     """A round not saved yet, as the kitchen will save it (normal, dine in: what only the send knows): a
     dish per line, and a menu's line, one per dish of the menu (KITCHEN-F06)."""
     items: list[ItemView] = []
+    check = check_today(rnd.order)
     for line in rnd.lines:
-        facts = LineFacts(
-            line.removed_at,
-            line.void_reason,
-            line.order_id,
-            rnd.order.status,
-            rnd.order.closed_at,
-            rnd.order.label,
-            rnd.order.source,
-        )
+        facts = facts_on(check, line.removed_at, line.void_reason)
         if menu_dishes(line):
             items.extend(dishes_of_menu(line, len(items) + 1, route, facts))
         else:
@@ -229,7 +222,7 @@ def round_view(rnd: Round, day: dt.date, sequence: int, route: Routing) -> Ticke
         sequence=sequence,
         order_id=rnd.order.id,
         round_no=rnd.round_no,
-        label=rnd.order.label,
+        label=check["label"],
         order_type="dine_in",
         priority="normal",
         status=TicketStatus.PENDING,

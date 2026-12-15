@@ -390,9 +390,9 @@ Pasos:
 4. La comanda aparece en la pantalla «Por preparar», suena (KITCHEN-F16), sale en papel
    (KITCHEN-F08) y la app instalada muestra su aviso del sistema, que abre Cocina al tocarlo.
 5. Si después su cuenta se pasa a otra mesa (TABLE-F15), se junta con otra (TABLE-F16) o se vuelve a
-   sentar (TABLE-F24), la comanda en marcha dice el título nuevo de la cuenta («Mesa 9») en la pantalla, en
-   «Comandas» y para el asistente («marca urgente lo de la mesa 9»), sin recargar. Una comanda Servida o
-   Cancelada se queda con el título que tenía.
+   sentar (TABLE-F24), también después de dividirla (TABLE-F17), la comanda en marcha dice el título nuevo
+   de la cuenta («Mesa 9») en la pantalla, en «Comandas» y para el asistente («marca urgente lo de la mesa
+   9»), sin recargar. Una comanda Servida o Cancelada se queda con el título que tenía.
 Entra: de Ventas, las líneas enviadas de la cuenta (su ronda, su hora de envío, su producto, su
 cantidad, su nota, sus suplementos, su categoría y, si es un menú, sus platos), el título de su cuenta y,
 cuando el envío lo hace Cocina, la prioridad, el canal y quién envía.
@@ -401,10 +401,11 @@ Sale: la comanda «Por preparar» con sus platos y «Recibida» en el Historial,
 Si falla: una ronda de solo servicios no abre comanda. Lo que se envió antes de que existiera Cocina en
 el negocio no aparece. Una misma ronda nunca abre dos comandas, aunque llegue dos veces. Ningún fallo de
 aquí bloquea al camarero. Si la cuenta no tiene título, la comanda se queda con lo que dijo el envío
-(«Recoge Ana»); si sus platos acabaron en dos cuentas de títulos distintos (una cuenta dividida y una de las
-dos pasada a otra mesa), se queda con el suyo.
+(«Recoge Ana»). Si sus platos acabaron en dos cuentas (una cuenta dividida), la comanda sigue a la cuenta
+que la envió (o a la que quedó, si se juntó con otra) mientras tenga alguno de sus platos; si todos pasaron
+a otra cuenta, sigue a esa, y si pasaron a dos cuentas nuevas de títulos distintos, se queda con el suyo.
 Implicados: SALE-F20, KITCHEN-F04, KITCHEN-F06, KITCHEN-F07, KITCHEN-F08, KITCHEN-F16, KITCHEN-F18, BASE-F119,
-TABLE-F15, TABLE-F16, TABLE-F24
+TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F24
 
 ### KITCHEN-F06 Un menú del día en la comanda
 Estado: hecho
@@ -843,12 +844,17 @@ Pasos:
    quedaba por hacer (KITCHEN-F22).
 2. Se juntan dos cuentas: las rondas enviadas desde la absorbida pasan a la que queda, como sus
    platos, en el mismo estado y con el título de la que queda (KITCHEN-F05); al cobrar la que queda se
-   cierran como las suyas.
+   cierran como las suyas. Lo que ya se cobró en la absorbida antes de juntarlas va también con la que
+   queda: se sigue preparando y se cierra al cobrarla.
+3. Se elimina una de las dos cuentas de una división (TABLE-F17) cuando una ronda en marcha tiene platos en
+   las dos: los platos de la eliminada salen de la comanda como anulados (KITCHEN-F29) y la ronda sigue con
+   los de la otra cuenta, con su título. Si se eliminan las dos, la ronda se cancela entera (paso 1).
 Entra: de Ventas, la cuenta anulada o las líneas que cambiaron de cuenta.
-Sale: rondas canceladas (avisa: comanda cancelada) o de otra cuenta.
+Sale: rondas canceladas (avisa: comanda cancelada), platos anulados (avisa: plato anulado) o rondas de otra
+cuenta.
 Si falla: una ronda ya Servida o Cancelada no se toca. Una cuenta sin rondas en marcha no cambia nada
 en la cocina, y un aviso repetido tampoco: ninguna ronda se cancela dos veces.
-Implicados: SALE-F18, SALE-F24, KITCHEN-F19, KITCHEN-F22, KITCHEN-F25, KITCHEN-F27
+Implicados: SALE-F18, SALE-F24, TABLE-F17, KITCHEN-F19, KITCHEN-F22, KITCHEN-F25, KITCHEN-F27, KITCHEN-F29
 
 ### KITCHEN-F29 Anular un plato ya enviado con aviso a cocina
 Estado: hecho
@@ -1105,7 +1111,8 @@ que no tiene ningún papel: solo el sistema (`*`).
   estación bloquea la estación y recorre lo que cambia ordenado por id, con esas mismas reglas para cada producto
   o categoría, así dos guardados a la vez no se esperan en círculo. Probado con hilos en
   `test_concurrency.py`. Las mismas reglas las aplica la lectura sin escribir
-  (`queries.state.effective`): F29 (plato anulado), F28 (cuenta anulada) y F27 (cerrada: la Lista desde
+  (`queries.state.effective`): F29 (plato anulado), F28 (cuenta anulada; si la ronda tiene platos en otra
+  cuenta viva, solo se anulan los de la eliminada) y F27 (cerrada: la Lista desde
   antes del cierre pasa a Servida; la de papel o con la cocina en papel desde antes del cierre, a
   Servida con sus platos).
 - **Quién envió y quién hizo cada cosa** (BASE-F119): la comanda guarda el camarero como texto y el Historial el
