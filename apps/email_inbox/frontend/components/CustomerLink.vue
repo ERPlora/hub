@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The customer card of a conversation: its name, «View card» and «Unlink»; without one, «Link to a card» (Customers'
-// own search, in a window) and «Create card». What to do goes up: the window runs it and says a refusal.
+// own search, in a window) and «Create card». What to do goes up: the conversation runs it and says a refusal.
 import { FormModal } from '@erplora/ui/components';
 import { IonButton } from '@ionic/vue';
 import { ref } from 'vue';

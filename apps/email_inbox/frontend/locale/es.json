@@ -10,6 +10,7 @@
     "save": "Guardar",
     "retry": "Reintentar",
     "close": "Cerrar",
+    "backToList": "Volver a la lista",
     "noPermission": "No tienes permiso",
     "live": {
       "reconnecting": "Reconectando…",
@@ -142,6 +143,7 @@
     },
     "compose": {
       "title": "Correo nuevo",
+      "notSent": "No se pudo enviar. Lo escrito sigue aquí.",
       "from": "Desde",
       "to": "Para",
       "cc": "Cc",

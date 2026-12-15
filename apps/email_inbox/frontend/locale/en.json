@@ -10,6 +10,7 @@
     "save": "Save",
     "retry": "Retry",
     "close": "Close",
+    "backToList": "Back to the list",
     "noPermission": "You do not have permission",
     "live": {
       "reconnecting": "Reconnecting…",
@@ -142,6 +143,7 @@
     },
     "compose": {
       "title": "New email",
+      "notSent": "Could not send. What you wrote is still here.",
       "from": "From",
       "to": "To",
       "cc": "Cc",
