@@ -116,10 +116,7 @@ def effective(view: TicketView, settings: KitchenSettings) -> tuple[TicketView, 
     if view.status not in IN_FLIGHT or not any(item.facts for item in view.items):
         return view, []
     view = replace(view, items=[replace(item) for item in view.items])
-    changes = _strike(view)
-    if view.status == TicketStatus.CANCELLED:
-        return view, changes
-    return view, changes + _close(view, settings)
+    return view, _strike(view) + _close(view, settings)
 
 
 def in_flight_views(

@@ -388,7 +388,7 @@ up no card: the assistant asks which one.
 Involved: KITCHEN-F01, KITCHEN-F05, KITCHEN-F08, INVENTORY-F04, INVENTORY-F06, INVENTORY-F07, INVENTORY-F27
 
 ### KITCHEN-F05 Receive the round the till sends
-<!-- from WORKBOOK.md sha256:12e98caf8928 -->
+<!-- from WORKBOOK.md sha256:e542beb1fc61 -->
 Status: done
 Actor: system
 Screen: none
@@ -405,9 +405,9 @@ Steps:
 4. The ticket appears on the display as "To prepare", rings (KITCHEN-F16), comes out on paper
    (KITCHEN-F08) and the installed app shows its system notice, which opens Kitchen on a tap.
 5. If its check is later moved to another table (TABLE-F15), merged into another (TABLE-F16) or seated
-   again (TABLE-F24), the ticket under way says the check's new title ("Table 9") on the display, in
-   "Tickets" and to the assistant ("mark table 9's order urgent"), without reloading. A Served or
-   Cancelled ticket keeps the title it had.
+   again (TABLE-F24), also after splitting it (TABLE-F17), the ticket under way says the check's new title
+   ("Table 9") on the display, in "Tickets" and to the assistant ("mark table 9's order urgent"), without
+   reloading. A Served or Cancelled ticket keeps the title it had.
 In: from Sales, the check's sent lines (their round, their sending time, their product, their quantity,
 their note, their modifiers, their category and, if it is a menu, its dishes), its check's title and,
 when Kitchen does the sending, the priority, the channel and who sends.
@@ -415,11 +415,12 @@ Out: the ticket "To prepare" with its dishes and "Received" in the History, at t
 (announces: ticket received).
 If it fails: a round of services only does not open a ticket. What was sent before Kitchen existed in the
 business does not appear. The same round never opens two tickets, even if it arrives twice. No failure
-here blocks the waiter. If the check has no title, the ticket keeps what the sending said ("Pickup Ana");
-if its dishes ended up on two checks with different titles (a split check and one of the two moved to
-another table), it keeps its own.
+here blocks the waiter. If the check has no title, the ticket keeps what the sending said ("Pickup Ana").
+If its dishes ended up on two checks (a split check), the ticket follows the check that sent it (or the one
+that stayed, if it was merged into another) while it holds any of its dishes; if all of them went to another
+check, it follows that one, and if they went to two new checks with different titles, it keeps its own.
 Involved: SALE-F20, KITCHEN-F04, KITCHEN-F06, KITCHEN-F07, KITCHEN-F08, KITCHEN-F16, KITCHEN-F18, BASE-F119,
-TABLE-F15, TABLE-F16, TABLE-F24
+TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F24
 
 ### KITCHEN-F06 A menu of the day on the ticket
 <!-- from WORKBOOK.md sha256:76e8353a64f0 -->
@@ -869,7 +870,7 @@ charging even if nobody marked it; what was charged before switching it off is s
 Involved: SALE-F01, SALE-F22, KITCHEN-F13, KITCHEN-F25, KITCHEN-F26
 
 ### KITCHEN-F28 Withdraw the rounds of a check deleted or merged into another
-<!-- from WORKBOOK.md sha256:23d0b04172fc -->
+<!-- from WORKBOOK.md sha256:3d1db96781f9 -->
 Status: done
 Actor: system
 Screen: none
@@ -881,11 +882,15 @@ Steps:
 2. Two checks are joined: the rounds sent from the absorbed one move to the one that stays, like their
    dishes, in the same state and with the title of the one that stays (KITCHEN-F05); on charging the one
    that stays they close like its own.
+3. One of the two checks of a split (TABLE-F17) is deleted while a round under way has dishes on both: the
+   dishes of the deleted one leave the ticket as voided (KITCHEN-F29) and the round goes on with those of the
+   other check, with its title. If both are deleted, the whole round is cancelled (step 1).
 In: from Sales, the voided check or the lines that changed check.
-Out: rounds cancelled (announces: ticket cancelled) or of another check.
+Out: rounds cancelled (announces: ticket cancelled), dishes voided (announces: dish voided) or rounds of
+another check.
 If it fails: a round already Served or Cancelled is not touched. A check without rounds under way changes
 nothing in the kitchen, and neither does a repeated notice: no round is cancelled twice.
-Involved: SALE-F18, SALE-F24, KITCHEN-F19, KITCHEN-F22, KITCHEN-F25, KITCHEN-F27
+Involved: SALE-F18, SALE-F24, TABLE-F17, KITCHEN-F19, KITCHEN-F22, KITCHEN-F25, KITCHEN-F27, KITCHEN-F29
 
 ### KITCHEN-F29 Void a dish already sent, with a notice to the kitchen
 <!-- from WORKBOOK.md sha256:0e5ced7c4318 -->
