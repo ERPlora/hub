@@ -282,6 +282,18 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "reservation.change_reservation or reservation.delete_reservation, what the writes it checks before the "
         "assistant's card ask for (RESERVATION-F07, F10 to F12, F20); no route and no assistant tool.",
     ),
+    "sale.order_line.dish": (
+        CHECKED_INSIDE,
+        "sale.add_sale, sale.take_payment or sale.discount_over_limit, what each write of a check's lines asks, for "
+        "the assistant's card to name a dish of a menu it finds inside the menu of its line (SALE-F12); no route and "
+        "no assistant tool.",
+    ),
+    "sale.order_line.menu": (
+        CHECKED_INSIDE,
+        "sale.add_sale, sale.take_payment or sale.discount_over_limit, what each write of a check's lines asks, for "
+        "the assistant's card to name the menu of a line, and what adding a menu to a check checks before it "
+        "(SALE-F12); no route and no assistant tool.",
+    ),
     "schedule.override.find": (
         CHECKED_INSIDE,
         "schedule.change or schedule.delete, what the two writes it checks before the assistant's card ask for "

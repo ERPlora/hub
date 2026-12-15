@@ -1513,7 +1513,6 @@
       "sale__order__update_line": "Change a line of a check",
       "sale__order_line__check": "Check the product of a new line of a check",
       "sale__order_line__department": "Find the section of an open-price line",
-      "sale__order_line__menu": "Find the set menu of a line",
       "sale__order_line__service": "Find the service of a line",
       "sale__order__check_void": "Check that a check may be voided",
       "sale__order__add_combo_line": "Add a set menu to a check",
