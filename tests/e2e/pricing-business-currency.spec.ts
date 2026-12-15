@@ -17,7 +17,7 @@ import { login } from './login';
 import { shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { createProduct, dialog, post, ready, row, search, stamp } from './pricing-helpers';
+import { createProduct, dialog, openDiscounts, post, ready, row, search, stamp } from './pricing-helpers';
 import { expectRowShows } from './opened-row';
 import { rowAction, settled } from './service-helpers';
 
@@ -188,7 +188,7 @@ test(`PRICING-F11 editing an amount-per-unit rule in złoty shows it in złoty a
   const name = `E2E Pricing currency ${RUN} rule`;
   const made = await post<{ id: string }>(page.context(), '/pricing/rules', { code, name, rule_type: 'fixed', amount: 50, applies_to: 'all' });
   await page.setViewportSize({ width: 1440, height: 900 });
-  await ready(page, 'pricing-rules');
+  await openDiscounts(page);
   await search(page, 'pricing-rules', code);
   await expect(row(page, 'pricing-rules', code)).toContainText(ZLOTY_PER_UNIT);
   await rowAction(page, 'pricing-rules', made.id, 'edit');

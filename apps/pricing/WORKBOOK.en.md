@@ -111,18 +111,21 @@ does on purpose, and it leaves a delicatessen without promotions.
    says (the euro in Spain, the zloty in Poland).
 
 ## Screens
-<!-- from WORKBOOK.md sha256:a85d140987da -->
+<!-- from WORKBOOK.md sha256:a55d7fe3e2f4 -->
 
-Price Lists opens from the **Price Lists** menu (tags icon). What a person cannot do does not
+Price Lists opens from the **Price Lists** menu (tags icon), its only entry. What a person cannot do does not
 show, and the app refuses it even if they try through the API or the assistant.
 
 ### Price Lists
-<!-- from WORKBOOK.md sha256:03c660f0c4cc -->
-Two tables, one above the other. At the top, the **Price lists**, with their code, name, currency, customer group,
-validity, how many prices they have and whether they are active; below, the **Discount rules**, with their type,
+<!-- from WORKBOOK.md sha256:1b1c1170ed77 -->
+Two tabs above the table, **Price lists** and **Discounts**, with one table each, which fills the screen; it opens on
+**Price lists**. In **Price lists**, the **Price lists**, with their code, name, currency, customer group, validity,
+how many prices they have and whether they are active; in **Discounts**, the **Discount rules**, with their type,
 their value, what they apply to and their priority. On opening the active ones show, and the toolbar's funnel also
-shows the inactive ones. **+** in each table creates a price list or a rule, and tapping a price list opens its
-detail with its prices.
+shows the inactive ones. **+** creates a price list or a rule, depending on the tab, and tapping a price list opens
+its detail with its prices. The tab stays in the address: a reload or a link opens the same one, and the back arrow
+leaves the screen without going through the tabs. On changing tab, the table left behind forgets its search, its
+filters and its page.
 
 #### Price lists
 <!-- from WORKBOOK.md sha256:4099dd2e39ca -->
@@ -230,12 +233,12 @@ With the window as it opened, Back closes it without asking (BASE-F05); the curr
 | PRICING-F17 | Delete a discount rule | done |
 
 ### PRICING-F01 See the price lists
-<!-- from WORKBOOK.md sha256:f015a50d781f -->
+<!-- from WORKBOOK.md sha256:8d537ec7d5d3 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee, assistant
 Screen: Price Lists
 Steps:
-1. Open **Price Lists** in the menu: at the top, the active price lists.
+1. Open **Price Lists** in the menu: in the **Price lists** tab, the active price lists.
 2. Search by code or name, sort or filter (Status **Inactive** shows the deactivated ones).
 In: the business's price lists.
 Out: nothing; the table keeps itself up to date when someone changes a price list or a price.
@@ -376,12 +379,12 @@ available…"): the detail offers neither **+** nor **Edit**, only **Remove**.
 Involved: none
 
 ### PRICING-F09 See the discount rules
-<!-- from WORKBOOK.md sha256:f9bdda571ab2 -->
+<!-- from WORKBOOK.md sha256:2e2de5ba2ceb -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, employee, assistant
-Screen: Price Lists
+Screen: Price Lists (Discounts tab)
 Steps:
-1. Scroll down to **Discount rules**: the active ones.
+1. In **Price Lists**, tap the **Discounts** tab: the active discount rules.
 2. Search, sort or filter (Status **Inactive** shows the deactivated ones).
 In: the business's rules; the name of the category, the product or the group, up to date.
 Out: nothing.
@@ -389,12 +392,12 @@ If it fails: the table's notice with "Retry".
 Involved: Inventory, Customers
 
 ### PRICING-F10 Create a discount rule
-<!-- from WORKBOOK.md sha256:ffa8c6db6d19 -->
+<!-- from WORKBOOK.md sha256:bf5c61886efb -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
-Screen: Price Lists
+Screen: Price Lists (Discounts tab)
 Steps:
-1. **+** in "Discount rules": **New discount rule**.
+1. **+** in the **Discounts** tab: **New discount rule**.
 2. **Code** and **Name** (required; the code, unique).
 3. **Type** and its value (the units are those of each item's price: kg for a coffee at €20/kg
    sold in grams; one unit for what is sold by units and for services):
@@ -425,10 +428,10 @@ reason) and offers "Retry", which asks for it again; as soon as it arrives, **Cr
 Involved: Inventory, Services, Customers
 
 ### PRICING-F11 Edit a rule
-<!-- from WORKBOOK.md sha256:a22651bdab0e -->
+<!-- from WORKBOOK.md sha256:b67b12703367 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
-Screen: Price Lists
+Screen: Price Lists (Discounts tab)
 Steps:
 1. **Edit** on the row: **Editing rule — Happy hour**.
 2. Change whatever you want and **Save**.
@@ -440,10 +443,10 @@ If it fails: the same refusals as when creating.
 Involved: Inventory, Services, Customers, Sales
 
 ### PRICING-F12 Deactivate or reactivate a rule
-<!-- from WORKBOOK.md sha256:1f58495485dd -->
+<!-- from WORKBOOK.md sha256:fe061d03f300 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
-Screen: Price Lists
+Screen: Price Lists (Discounts tab)
 Steps:
 1. **Deactivate** and confirm "Happy hour will stop applying to new sales.".
 2. To use it again, filter by **Inactive** and tap **Activate**.
@@ -572,10 +575,10 @@ list does not exist.". The refusal shows inside the confirmation.
 Involved: none
 
 ### PRICING-F17 Delete a discount rule
-<!-- from WORKBOOK.md sha256:6a2177cc095d -->
+<!-- from WORKBOOK.md sha256:f768235294b5 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
-Screen: Price Lists
+Screen: Price Lists (Discounts tab)
 Steps:
 1. **Delete** in the "⋮" menu of the rule's row, active or deactivated.
 2. Confirm "Happy hour disappears and stops applying to new sales. Sales already made do not change.".
