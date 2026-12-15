@@ -21,6 +21,7 @@ const fields = new Map<string, HTMLElement & { setFocus?: () => Promise<void> }>
 
 const refused = (item: DraftItem) => item.productId in props.draft.refusedDiscounts.value;
 const shown = (item: DraftItem) => open.value === item.productId || refused(item);
+const fieldText = (item: DraftItem) => props.draft.refusedDiscounts.value[item.productId] ?? typed.value[item.productId] ?? '';
 
 const price = (cents: number) => formatMoney(cents, locale.value, money.value);
 const estimated = (item: DraftItem) => item.weighed && item.kilos === null;
@@ -124,7 +125,7 @@ function boxes(item: DraftItem, text: string): void {
         <DecimalInput
           v-if="shown(item)"
           :ref="(field) => keepField(item.productId, field)"
-          :model-value="draft.refusedDiscounts.value[item.productId] ?? typed[item.productId] ?? ''"
+          :model-value="fieldText(item)"
           :testid="`sales-order-line-${item.productId}-discount-field`"
           :label="$t('sales_order.panel.discountField')"
           :error-text="refused(item) ? $t('sales_order.panel.discountInvalid') : undefined"
