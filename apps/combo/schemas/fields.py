@@ -43,22 +43,33 @@ T_CHOICE = gettext_noop("Choice")
 A_MENU = assistant.names("combo.combo.get")
 # What a person says by its name, when its id is not known: the card reads it by that name too, as the write will find
 # it, so it shows what the write acts on («Menú vegano» when the person said «vegano», hub#1217), and words it cannot
-# read (two fit, none does) as said, never off the card (hub#1245). A course is found inside its menu and a choice by
-# its product inside its menu and its course: each is read with them (``within``), never with the write's ``id``, which
-# is the record of the write (a course's, a choice's) and no menu's. Beside the id the write takes its record by
-# instead (the datum's own, or the one of the record that holds it: a course's menu is the course's own), the card
-# neither reads nor shows the name, which the write does not use (``unless_given``, hub#1250), nor the id of a menu or
-# a course beside the id of a course or a choice, or of the course a choice is said in (hub#1278).
+# read (two fit, none does) as said, never off the card (hub#1245); the write checks it with that same read before its
+# card. A course is found inside its menu and a choice by its product inside its menu and its course: each is read with
+# them (``within``), and the menu they are said in is named by reading them, as the write finds it there. Every write
+# but the menu's own reads them with the reads of ``queries.said``, which ask to build menus, as the writes do, never
+# to see them. Beside the id the write takes its record by instead (the datum's own, or the one of the record that
+# holds it: a course's menu is the course's own), the card neither reads nor shows the name, which the write does not
+# use (``unless_given``, hub#1250), nor the id of a menu or a course beside the id of a course or a choice, or of the
+# course a choice is said in (hub#1278).
 A_MENU_BY_NAME = assistant.names("combo.combo.get", by="combo", as_said=True)
-A_COURSE_BY_NAME = assistant.names("combo.group.get", by="group", within=("combo_id", "combo"), as_said=True)
-A_CHOICE_BY_NAME = assistant.names(
-    "combo.option.get",
-    by="product",
-    within=("combo_id", "combo", "group_id", "group"),
-    name=("product_name",),
-    as_said=True,
+A_MENU_SAID = assistant.names("combo.combo.find", by="combo", as_said=True)
+A_COURSE_SAID = assistant.names("combo.group.find", by="group", within=("combo_id", "combo"), as_said=True)
+A_MENU_OF_COURSE = assistant.names("combo.group.find", by="combo", within=("group",), name=("combo_name",), as_said=True)
+A_COURSE_FOR_CHOICES = assistant.names("combo.option.course", by="group", within=("combo_id", "combo"), as_said=True)
+A_MENU_FOR_CHOICES = assistant.names(
+    "combo.option.course", by="combo", within=("group",), name=("combo_name",), as_said=True
 )
-A_PRODUCT_BY_NAME = assistant.names("inventory.product.get", by="product", as_said=True)
+A_CHOICE_SAID = assistant.names(
+    "combo.option.find", by="product", within=("combo_id", "combo", "group_id", "group"), as_said=True
+)
+A_COURSE_OF_CHOICE = assistant.names(
+    "combo.option.find", by="group", within=("combo_id", "combo", "product"), name=("group_name",), as_said=True
+)
+A_MENU_OF_CHOICE = assistant.names(
+    "combo.option.find", by="combo", within=("group", "product"), name=("combo_name",), as_said=True
+)
+A_PRODUCT_SAID = assistant.names("combo.option.product", by="product", as_said=True)
+A_NEW_PRODUCT_SAID = assistant.names("combo.option.new_product", by="new_product", as_said=True)
 A_COURSE = assistant.names("combo.group.get")
 A_CHOICE = assistant.names("combo.option.get", name=("product_name",))
 A_PRODUCT = assistant.names("inventory.product.get")
