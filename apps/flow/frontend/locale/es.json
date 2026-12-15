@@ -1077,6 +1077,8 @@
       "appointment__blocked_time__list": "Buscar bloqueos de la agenda",
       "appointment__blocked_time__list_upcoming": "Buscar los próximos bloqueos de la agenda",
       "appointment__blocked_time__update": "Cambiar un bloqueo de la agenda",
+      "appointment__customer__asking": "Buscar el cliente que pide anular o mover su cita",
+      "appointment__customer__find": "Buscar el cliente de una cita",
       "appointment__recurring__activate": "Activar una cita periódica",
       "appointment__recurring__create": "Crear una cita periódica",
       "appointment__recurring__deactivate": "Desactivar una cita periódica",
