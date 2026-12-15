@@ -221,6 +221,12 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "customer.configure, customer.delete or customer.view, what changing (approved by a manager) and deleting a "
         "tag ask for (CUSTOMER-F28); no route and no assistant tool.",
     ),
+    "inventory.product.check": (
+        CHECKED_INSIDE,
+        "inventory.adjust_stock or inventory.change_product, what the writes it checks before the assistant's card ask "
+        "for (a count and a write-off, INVENTORY-F14 and F15; putting a product in a category or taking it out, "
+        "INVENTORY-F08); no route and no assistant tool.",
+    ),
     "invoice.invoice.find": (
         CHECKED_INSIDE,
         "invoice.add_invoice, invoice.view_invoice or invoice.rectify_invoice, what the writes that take an invoice by "
