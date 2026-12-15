@@ -6,7 +6,6 @@ no route: each read takes its data by the names its writes give them."""
 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
-from live.permissions import refusal
 
 from apps.customer.queries.said import said_customer
 from apps.sale.queries.departments import find_department, find_quick_note, line_department
@@ -30,6 +29,8 @@ TAKE_PAYMENT = "sale.take_payment"
 #: What each write of a check's lines asks, one of them: adding to a check, charging, and charging over the discount
 #: limit. Whoever holds none is never told which menu or dish the words name.
 SELLING = ("sale.add_sale", TAKE_PAYMENT, "sale.discount_over_limit")
+#: Who may charge: at the till, or over the discount limit as a manager.
+CHARGING = (TAKE_PAYMENT, "sale.discount_over_limit")
 
 
 @operation(
@@ -144,7 +145,7 @@ def find_said_method(ctx: OperationContext, data: MethodSaidIn) -> dict:
 def find_charge_customer(ctx: OperationContext, data: ChargeCustomerIn) -> dict:
     """The customer a charge is for; none said, none (a check is charged to the customer it has)."""
     # A charge puts its customer on the sale with no permission of Customers, and the card of one over the discount
-    # limit is drawn for whoever waits for a manager's approval: only whoever may take the payment hears who is named.
-    if (data.customer_id is not None or data.customer) and not ctx.has(TAKE_PAYMENT):
-        raise refusal(TAKE_PAYMENT)
+    # limit is drawn for whoever waits for a manager's approval: only whoever may charge hears who is named.
+    if data.customer_id is not None or data.customer:
+        require_any(ctx, CHARGING)
     return said_customer(ctx, data.customer_id, data.customer)
