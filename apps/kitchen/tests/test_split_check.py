@@ -220,7 +220,9 @@ def test_a_dish_charged_before_the_merge_stays_when_the_other_check_of_a_split_i
     assert shown(ticket.id) == ("Table 10", "pending", {"Coffee": "pending", "Water": "voided"})
 
 
-def test_a_round_not_saved_yet_charged_and_merged_shows_under_the_check_that_stayed(clock, product):
+def unsaved_round_charged_and_merged(product):
+    """Table 9 fires a coffee (a cake still to pay keeps the check open), charges it before the kitchen saves the round
+    and is merged into table 10. Returns table 10's check."""
     zone = make_zone()
     nine, ten = make_table("9", zone=zone), make_table("10", zone=zone)
     absorbed = seat(nine)
@@ -230,9 +232,13 @@ def test_a_round_not_saved_yet_charged_and_merged_shows_under_the_check_that_sta
     # Charged by someone who cannot send to the kitchen: nothing saves the round on the way.
     cashier = ctx_for(permissions={"sale.take_payment"})
     charge(absorbed.order_id, key="unsaved-round", line_ids=[line.id for line in fired.order.lines], ctx=cashier)
-    seat(ten)
-
+    staying = seat(ten)
     merge(absorbed, ten)
+    return staying
+
+
+def test_a_round_not_saved_yet_charged_and_merged_shows_under_the_check_that_stayed(clock, product):
+    unsaved_round_charged_and_merged(product)
 
     board = run("kitchen.ticket.board", {}).cooking
     assert [(t.label, t.saved, [item.name for item in t.items]) for t in board] == [("Table 10", False, ["Coffee"])]
@@ -267,18 +273,7 @@ def test_the_check_that_stayed_lists_a_round_charged_before_the_merge(clock, pro
 
 
 def test_the_check_that_stayed_lists_a_round_not_saved_yet_charged_before_the_merge(clock, product):
-    zone = make_zone()
-    nine, ten = make_table("9", zone=zone), make_table("10", zone=zone)
-    absorbed = seat(nine)
-    add_line(absorbed.order_id, product("Coffee"))
-    fired = fire(absorbed.order_id)
-    add_line(absorbed.order_id, product("Cake"))
-    # Charged by someone who cannot send to the kitchen: nothing saves the round on the way.
-    cashier = ctx_for(permissions={"sale.take_payment"})
-    charge(absorbed.order_id, key="unsaved-round", line_ids=[line.id for line in fired.order.lines], ctx=cashier)
-    staying = seat(ten)
-
-    merge(absorbed, ten)
+    staying = unsaved_round_charged_and_merged(product)
 
     assert tickets_of_check(staying.order_id) == [("Table 10", False, ["Coffee"])]
 
