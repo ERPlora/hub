@@ -102,6 +102,17 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, `<p title="${text}" style="${clamp}">${text}</p>`)).toEqual([]);
   });
 
+  // A tablet shows no title: «1 sept 20…» in a column of Taxes › Rules passed the walk because its cell held the day in one.
+  test('e2e-text-cut: a figure or a day of a table cut short is cut even with a title; another cell’s text reads by its title', async ({ page }) => {
+    const cell = (kind: string, text: string) =>
+      `<table style="width: 60px; table-layout: fixed"><tr><td class="data-table__cell ${kind}"><div class="data-table__cell-content"><span class="data-table__text" title="${text}" style="display: block; ${NOWRAP}; text-overflow: ellipsis">${text}</span></div></td></tr></table>`;
+    const figure = '12.345,99 €';
+    expect(await pageOf(page, cell('data-table__cell--whole', figure))).toEqual([{ kind: 'ellipsis', box: 'span.data-table__text', text: figure }]);
+    const day = '1 sept 2012';
+    expect(await pageOf(page, cell('data-table__cell--date', day))).toEqual([{ kind: 'ellipsis', box: 'span.data-table__text', text: day }]);
+    expect(await pageOf(page, cell('', LONG)), 'a name: its title, or its row opened with a tap, reads it').toEqual([]);
+  });
+
   test('e2e-text-cut: inside what must read whole, «…» is cut short even with a title that gives it whole', async ({ page }) => {
     const clamp = 'display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; overflow-wrap: break-word';
     const card = (width: number) =>
