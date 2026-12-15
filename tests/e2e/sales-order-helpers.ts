@@ -60,6 +60,11 @@ export async function shopFor(context: BrowserContext, tag: string): Promise<Sho
   return { tag, bar, beer, loin };
 }
 
+/** A customer of `a` in no group, priced at the catalog's prices, tagged with `tag`. */
+export async function customerWithoutGroup(context: BrowserContext, tag: string): Promise<{ id: string; name: string }> {
+  return made(context, '/customer/customers', { name: `e2e Bar del Puerto ${tag}` });
+}
+
 /** The orders of the run's customers, gone: their lines first. */
 export function cleanSalesOrders(): void {
   psql(
