@@ -23,6 +23,7 @@ from apps.invoice.payment_details import printed_iban
 from apps.invoice.platform import printed_line_text
 from apps.invoice.queries.document_look import document_look
 from apps.invoice.queries.printed_rows import printed_blocks, printed_rows
+from apps.invoice.returned_text import printed_returned_text
 from apps.invoice.queries.rows import _loaded
 from base.business import money_text, per_unit_price, quantity_with_unit
 
@@ -174,11 +175,20 @@ def qr_of(ctx: OperationContext, invoice: Invoice) -> dict | None:
     return {"url": record.qr_url, "svg": record.qr_svg} if record is not None else None
 
 
+def _printed_description(invoice: Invoice, language: str, description: str) -> str:
+    """A line's text as the page writes it in ``language``: what a refund gave back and the prices and dates of
+    ERPlora's invoices are kept as numbers are stored, and written here as ``language`` does."""
+    if invoice.platform_ref is not None:
+        return printed_line_text(description, language)
+    if invoice.source_type == Invoice.Source.REFUND:
+        return printed_returned_text(description, language)
+    return description
+
+
 def _item(invoice: Invoice, language: str, line) -> dict:
     money = partial(_money, currency=invoice.currency, language=language)
-    by_erplora = invoice.platform_ref is not None
     return {
-        "description": printed_line_text(line.description, language) if by_erplora else line.description,
+        "description": _printed_description(invoice, language, line.description),
         "quantity": quantity_with_unit(line.quantity, line.unit, language=language),
         "unit_price": per_unit_price(money(line.unit_price), 1, line.unit, language=language),
         "discount": money(line.discount_amount) if line.discount_amount else "",
