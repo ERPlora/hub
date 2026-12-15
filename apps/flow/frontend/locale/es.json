@@ -1207,6 +1207,8 @@
       "email_inbox__account__set_access": "Elegir quién ve una cuenta de correo",
       "email_inbox__agent__list": "Buscar quién ve una cuenta de correo",
       "email_inbox__conversation__assign": "Asignar una conversación de correo",
+      "email_inbox__conversation__assignee": "Buscar a quién se asigna una conversación de correo",
+      "email_inbox__conversation__customer": "Buscar la ficha de cliente a la que se une una conversación de correo",
       "email_inbox__conversation__detail": "Leer una conversación de correo",
       "email_inbox__conversation__link_customer": "Vincular una conversación de correo a un cliente",
       "email_inbox__conversation__list": "Buscar conversaciones de correo",
