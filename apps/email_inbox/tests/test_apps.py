@@ -130,7 +130,7 @@ def test_the_bell_counts_the_customer_emails_waiting_for_an_answer():
     assert (counter.operation, dict(counter.params), counter.route, counter.icon, counter.permission, counter.severity) == (
         "email_inbox.conversation.count_awaiting_reply",
         {},
-        "/email_inbox/inbox",
+        "/email_inbox/inbox?awaiting_reply=true",
         "ion:mail-unread-outline",
         "email_inbox.view",
         "warning",
@@ -151,7 +151,7 @@ def test_the_bell_counts_what_somebody_else_assigned_to_the_person():
     assert (counter.operation, dict(counter.params), counter.route, counter.icon, counter.permission, counter.severity) == (
         "email_inbox.conversation.count_assigned",
         {},
-        "/email_inbox/inbox?assigned=me",
+        "/email_inbox/inbox?assigned=me&awaiting_reply=true",
         "ion:person-add-outline",
         "email_inbox.view",
         "info",

@@ -360,7 +360,7 @@ if erplora.com no longer keeps it, the tab says so.
 Involved: erplora.com (keeps the attachments)
 
 ### WHATSAPP_INBOX-F07 Assign a conversation to someone on the team
-<!-- from WORKBOOK.md sha256:e6a8e13534be -->
+<!-- from WORKBOOK.md sha256:7bcc5a510b14 -->
 Status: done
 Actor: employee (to themselves), manager, administrator, owner
 Screen: Inbox
@@ -371,7 +371,8 @@ Steps:
 3. The list and the panel show the assignment, on every open screen.
 4. When someone else assigns it, whoever receives it gets notice. The bell counts **WhatsApp conversations assigned to
    you waiting for an answer** ("1 WhatsApp conversation assigned to you waiting for an answer") and leads with "See
-   my conversations" to the **Inbox** with the filter **Assigned to: Me**; it is not dismissed: it goes away on its own
+   my conversations" to the **Inbox** with the filters **Assigned to: Me** and **Waiting for a reply**; it is not
+   dismissed: it goes away on its own
    when the conversation is answered, left pending, closed or passed to someone else. In the installed app comes the
    system notification "WhatsApp conversation assigned to you", with the contact and the last thing the customer
    wrote; tapping it opens the conversation. **Assign to me** tells nobody.
@@ -403,7 +404,7 @@ If it fails: if it does not arrive, the thread does not show it; the phone still
 Involved: erplora.com, the WhatsApp Business app on the phone
 
 ### WHATSAPP_INBOX-F09 See who is waiting for an answer
-<!-- from WORKBOOK.md sha256:9e846703da52 -->
+<!-- from WORKBOOK.md sha256:fd7773cc0c0f -->
 Status: done
 Actor: everyone
 Screen: Inbox
@@ -414,7 +415,8 @@ Steps:
    waiting until someone answers.
 2. The Hub's bell counts **WhatsApp customers waiting for an answer** ("3 WhatsApp customers waiting for an answer",
    with "Answer within 24 hours of their last message: after that, WhatsApp only lets you send an approved
-   template.") and leads with "Answer the customers" to the **Inbox**; it also counts the
+   template.") and leads with "Answer the customers" to the **Inbox** with the filter **Waiting for a reply**; it also
+   counts the
    conversations an automatic answer could not answer, marked "Needs attention" next to the name. It goes down
    by itself as soon as someone answers (from the Hub or from the phone), leaves it pending or closes it, and it does
    not show when nobody is waiting.

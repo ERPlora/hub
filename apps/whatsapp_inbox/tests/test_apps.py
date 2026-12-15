@@ -234,7 +234,7 @@ def test_the_bell_counts_the_customers_waiting_for_an_answer():
         "awaiting_reply",
         "whatsapp_inbox.conversation.count_awaiting_reply",
         {},
-        "/whatsapp_inbox/inbox",
+        "/whatsapp_inbox/inbox?awaiting_reply=true",
         "WhatsApp customers waiting for an answer",
         "ion:chatbubbles-outline",
         "whatsapp_inbox.view",
@@ -254,7 +254,7 @@ def test_the_bell_counts_what_somebody_else_assigned_to_the_person():
     assert (counter.operation, dict(counter.params), counter.route, counter.icon, counter.permission, counter.severity) == (
         "whatsapp_inbox.conversation.count_assigned",
         {},
-        "/whatsapp_inbox/inbox?assigned=me",
+        "/whatsapp_inbox/inbox?assigned=me&awaiting_reply=true",
         "ion:person-add-outline",
         "whatsapp_inbox.view",
         "info",

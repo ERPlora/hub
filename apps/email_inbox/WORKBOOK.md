@@ -377,7 +377,7 @@ Pasos:
 6. Un correo de un cliente que se queda sin contestar avisa, solo si está en **Importantes** (los boletines y avisos de
    **Otros** no avisan) y solo a quien ve su cuenta. La campana del Hub cuenta **Correos de clientes esperando
    respuesta** («3 correos de clientes esperando respuesta») y lleva con «Contestar a los clientes» a la **Bandeja de
-   entrada**; baja sola en cuanto alguien contesta, la deja pendiente, la cierra o la mueve a **Otros**. En la app
+   entrada** con el filtro **Esperan respuesta**; baja sola en cuanto alguien contesta, la deja pendiente, la cierra o la mueve a **Otros**. En la app
    instalada, cada uno avisa con una notificación del sistema, con el nombre de quien escribe (sin nombre, su
    dirección, enmascarada a quien no ve el contacto de los clientes) y el asunto; al tocarla se abre esa conversación.
    El de una conversación asignada avisa solo a quien la lleva; el de una sin asignar, a todos los que ven su cuenta.
@@ -579,8 +579,8 @@ Pasos:
 3. La lista y la ventana enseñan la asignación, en todas las pantallas abiertas.
 4. Cuando la asigna otra persona, a quien la recibe le llega el aviso, si la conversación está en **Importantes**. La
    campana cuenta **Conversaciones asignadas a ti esperando respuesta** («1 conversación asignada a ti esperando
-   respuesta») y lleva con «Ver mis conversaciones» a la **Bandeja de entrada** con el filtro **Asignada a: A mí**; no
-   se descarta: se va sola cuando la conversación se contesta, se deja pendiente, se cierra o pasa a otra persona. En la
+   respuesta») y lleva con «Ver mis conversaciones» a la **Bandeja de entrada** con los filtros **Asignada a: A mí** y
+   **Esperan respuesta**; no se descarta: se va sola cuando la conversación se contesta, se deja pendiente, se cierra o pasa a otra persona. En la
    app instalada llega la notificación del sistema «Conversación asignada a ti», con el contacto y el asunto; al
    tocarla se abre la conversación. **Asignármela** no avisa a nadie.
 Entra: a quién: a mí, a una persona con acceso a la cuenta o a nadie. Cada persona sale por su nombre de Mi perfil o,

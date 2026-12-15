@@ -30,7 +30,7 @@ from base.tenancy.context import use_hub
 COUNTER = {
     "key": "whatsapp_inbox.awaiting_reply",
     "app": "whatsapp_inbox",
-    "route": "/whatsapp_inbox/inbox",
+    "route": "/whatsapp_inbox/inbox?awaiting_reply=true",
     "label": "WhatsApp customers waiting for an answer",
     "icon": "ion:chatbubbles-outline",
     "severity": "warning",
@@ -237,7 +237,7 @@ def test_a_conversation_somebody_else_assigned_rings_the_bell_and_tells_the_devi
     row = bell_rows(employee)["whatsapp_inbox.assigned_to_me"]
     assert (row["count"], row["route"], row["title"], row["action_label"]) == (
         1,
-        "/whatsapp_inbox/inbox?assigned=me",
+        "/whatsapp_inbox/inbox?assigned=me&awaiting_reply=true",
         "1 conversación de WhatsApp asignada a ti esperando respuesta",
         "Ver mis conversaciones",
     )

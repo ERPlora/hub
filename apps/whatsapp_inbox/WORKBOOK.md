@@ -368,7 +368,8 @@ Pasos:
 3. La lista y el panel enseñan la asignación, en todas las pantallas abiertas.
 4. Cuando la asigna otra persona, a quien la recibe le llega el aviso. La campana cuenta **Conversaciones de WhatsApp
    asignadas a ti esperando respuesta** («1 conversación de WhatsApp asignada a ti esperando respuesta») y lleva con
-   «Ver mis conversaciones» a la **Bandeja de entrada** con el filtro **Asignada a: A mí**; no se descarta: se va sola
+   «Ver mis conversaciones» a la **Bandeja de entrada** con los filtros **Asignada a: A mí** y **Esperan respuesta**;
+   no se descarta: se va sola
    cuando la conversación se contesta, se deja pendiente, se cierra o pasa a otra persona. En la app instalada llega la
    notificación del sistema «Conversación de WhatsApp asignada a ti», con el contacto y lo último que escribió el
    cliente; al tocarla se abre la conversación. **Asignármela** no avisa a nadie.
@@ -409,7 +410,8 @@ Pasos:
    hasta que alguien le contesta.
 2. La campana del Hub cuenta **Clientes de WhatsApp esperando respuesta** («3 clientes de WhatsApp esperando
    respuesta», con «Contesta antes de 24 horas desde su último mensaje: después, WhatsApp solo deja mandar una
-   plantilla aprobada.») y lleva con «Contestar a los clientes» a la **Bandeja de entrada**;
+   plantilla aprobada.») y lleva con «Contestar a los clientes» a la **Bandeja de entrada** con el filtro **Esperan
+   respuesta**;
    cuenta también las conversaciones que una respuesta automática no pudo contestar, marcadas «Necesita atención»
    junto al nombre. Baja sola en cuanto alguien contesta (desde el Hub o desde el móvil), la deja pendiente o
    la cierra, y no sale cuando no espera nadie.

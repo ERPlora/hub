@@ -113,7 +113,7 @@ class WhatsappInboxConfig(LiveAppConfig):
         BellCounter(
             key="awaiting_reply",
             operation="whatsapp_inbox.conversation.count_awaiting_reply",
-            route="/whatsapp_inbox/inbox",
+            route="/whatsapp_inbox/inbox?awaiting_reply=true",
             label=_("WhatsApp customers waiting for an answer"),
             icon="ion:chatbubbles-outline",
             permission="whatsapp_inbox.view",
@@ -130,7 +130,7 @@ class WhatsappInboxConfig(LiveAppConfig):
         BellCounter(
             key="assigned_to_me",
             operation="whatsapp_inbox.conversation.count_assigned",
-            route="/whatsapp_inbox/inbox?assigned=me",
+            route="/whatsapp_inbox/inbox?assigned=me&awaiting_reply=true",
             label=_("WhatsApp conversations assigned to you waiting for an answer"),
             icon="ion:person-add-outline",
             permission="whatsapp_inbox.view",

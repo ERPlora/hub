@@ -90,12 +90,23 @@ describe('InboxPage', () => {
     expect(m.wrapper.findComponent(ConversationTable).props('filters')).toEqual({});
   });
 
-  it('opens filtered as its address says, the way the bell leads to «Assigned to: Me»', async () => {
-    const m = await setup({ path: '/email_inbox/inbox?assigned=me' });
+  it('opens filtered as its address says, the way the bell leads to «Assigned to: Me» waiting for a reply', async () => {
+    const m = await setup({ path: '/email_inbox/inbox?assigned=me&awaiting_reply=true' });
     await m.result(ACCOUNTS, { rows: [account()] });
     await m.reopen();
-    expect(m.params(LIST).at(-1)).toEqual({ view: 'important', order: 'newest', assigned: 'me', limit: 50, offset: 0 });
-    expect(m.wrapper.findComponent(FilterChips).props('chips')).toEqual([{ key: 'assigned', label: 'Assigned to: Me' }]);
+    expect(m.params(LIST).at(-1)).toEqual({ view: 'important', order: 'newest', assigned: 'me', awaiting_reply: true, limit: 50, offset: 0 });
+    expect(m.wrapper.findComponent(FilterChips).props('chips')).toEqual([
+      { key: 'assigned', label: 'Assigned to: Me' },
+      { key: 'awaiting_reply', label: 'Waiting for a reply' },
+    ]);
+  });
+
+  it('opens with only the customers waiting for a reply, the way the bell leads to them', async () => {
+    const m = await setup({ path: '/email_inbox/inbox?awaiting_reply=true' });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    await m.reopen();
+    expect(m.params(LIST).at(-1)).toEqual({ view: 'important', order: 'newest', awaiting_reply: true, limit: 50, offset: 0 });
+    expect(m.wrapper.findComponent(FilterChips).props('chips')).toEqual([{ key: 'awaiting_reply', label: 'Waiting for a reply' }]);
   });
 
   it('goes back to «All» when the account chosen is no longer the person’s', async () => {

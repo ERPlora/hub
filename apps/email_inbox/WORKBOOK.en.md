@@ -364,7 +364,7 @@ If it fails: "The account could not be disconnected" with the reason, and the ac
 Involved: CHAT-F11, CHAT-F13
 
 ### EMAIL_INBOX-F05 Receive email in the inbox
-<!-- from WORKBOOK.md sha256:a369a113c025 -->
+<!-- from WORKBOOK.md sha256:8a4b0e1e9994 -->
 Status: done
 Vertical: common
 Actor: system
@@ -381,8 +381,8 @@ Steps:
    reading.
 6. An email from a customer left unanswered gives notice, only if it is in **Important** (the newsletters and notices of
    **Other** give none) and only to whoever sees its account. The Hub's bell counts **Customer emails waiting for an
-   answer** ("3 customer emails waiting for an answer") and leads with "Answer the customers" to the **Inbox**; it goes
-   down on its own as soon as someone answers, leaves it pending, closes it or moves it to **Other**. In the installed
+   answer** ("3 customer emails waiting for an answer") and leads with "Answer the customers" to the **Inbox** with the
+   filter **Waiting for a reply**; it goes down on its own as soon as someone answers, leaves it pending, closes it or moves it to **Other**. In the installed
    app, each one gives notice with a system notification, with the name of whoever writes (without a name, their
    address, masked to whoever does not see the customers' contact details) and the subject; tapping it opens that
    conversation. The one of an assigned conversation tells only whoever has it; the one of an unassigned conversation,
@@ -583,7 +583,7 @@ has it.
 Involved: EMAIL_INBOX-F05
 
 ### EMAIL_INBOX-F15 Assign a conversation to someone on the team
-<!-- from WORKBOOK.md sha256:d17191cc3c5b -->
+<!-- from WORKBOOK.md sha256:7fa0cfe6afd9 -->
 Status: done
 Vertical: common
 Actor: employee (to themselves), manager, administrator, owner
@@ -595,8 +595,8 @@ Steps:
 3. The list and the window show the assignment, on every open screen.
 4. When someone else assigns it, whoever receives it gets notice, if the conversation is in **Important**. The bell
    counts **Conversations assigned to you waiting for an answer** ("1 conversation assigned to you waiting for an
-   answer") and leads with "See my conversations" to the **Inbox** with the filter **Assigned to: Me**; it is not
-   dismissed: it goes away on its own when the conversation is answered, left pending, closed or passed to someone
+   answer") and leads with "See my conversations" to the **Inbox** with the filters **Assigned to: Me** and **Waiting
+   for a reply**; it is not dismissed: it goes away on its own when the conversation is answered, left pending, closed or passed to someone
    else. In the installed app comes the system notification "Conversation assigned to you", with the contact and the
    subject; tapping it opens the conversation. **Assign to me** tells nobody.
 In: to whom: to me, to a person with access to the account or to nobody. Each person shows by their name in My profile

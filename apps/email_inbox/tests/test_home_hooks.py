@@ -50,12 +50,12 @@ def test_whoever_gets_a_conversation_hears_of_it_and_everyone_of_the_emails_nobo
     assert (rows["awaiting_reply"]["count"], rows["awaiting_reply"]["title"], rows["awaiting_reply"]["route"]) == (
         2,
         "2 correos de clientes esperando respuesta",
-        "/email_inbox/inbox",
+        "/email_inbox/inbox?awaiting_reply=true",
     )
     assert (rows["assigned_to_me"]["count"], rows["assigned_to_me"]["title"], rows["assigned_to_me"]["route"]) == (
         1,
         "1 conversación asignada a ti esperando respuesta",
-        "/email_inbox/inbox?assigned=me",
+        "/email_inbox/inbox?assigned=me&awaiting_reply=true",
     )
     told = {(n["key"], n["title"], n["body"], n["route"]) for n in notices(employee)["notices"] if n["app"] == "email_inbox"}
     assert told == {

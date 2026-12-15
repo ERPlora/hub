@@ -144,7 +144,7 @@ class EmailInboxConfig(LiveAppConfig):
         BellCounter(
             key="awaiting_reply",
             operation="email_inbox.conversation.count_awaiting_reply",
-            route="/email_inbox/inbox",
+            route="/email_inbox/inbox?awaiting_reply=true",
             label=_("Customer emails waiting for an answer"),
             icon="ion:mail-unread-outline",
             permission="email_inbox.view",
@@ -161,7 +161,7 @@ class EmailInboxConfig(LiveAppConfig):
         BellCounter(
             key="assigned_to_me",
             operation="email_inbox.conversation.count_assigned",
-            route="/email_inbox/inbox?assigned=me",
+            route="/email_inbox/inbox?assigned=me&awaiting_reply=true",
             label=_("Conversations assigned to you waiting for an answer"),
             icon="ion:person-add-outline",
             permission="email_inbox.view",
