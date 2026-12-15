@@ -16,6 +16,7 @@ const ANSWERS: Record<string, [number, unknown]> = {
   '/api/sales_order/catalog': [200, CATALOG],
   '/api/sales_order/customers': [200, { ...page([PLAZA]), recent: [] }],
 };
+const SAVES: Record<string, [number, unknown]> = { ...ANSWERS, '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })] };
 
 async function setup(path = '/sales_order/new', answers = ANSWERS) {
   const m = await mountSalesOrder(NewOrderPage, { path, answers, locale: 'es' });
@@ -26,7 +27,13 @@ async function setup(path = '/sales_order/new', answers = ANSWERS) {
     await flush();
     await flush();
   };
-  return { ...m, choose };
+  /** The customer chosen, with a case of beer in their order. */
+  const withBeer = async () => {
+    await choose();
+    await m.find('sales-order-product-p1-quantity-plus').trigger('click');
+    await flush();
+  };
+  return { ...m, choose, withBeer };
 }
 
 describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
@@ -53,10 +60,8 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
   });
 
   it('saves the order and is ready for the next customer', async () => {
-    const s = await setup('/sales_order/new', { ...ANSWERS, '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })] });
-    await s.choose();
-    await s.find('sales-order-product-p1-quantity-plus').trigger('click');
-    await flush();
+    const s = await setup('/sales_order/new', SAVES);
+    await s.withBeer();
     await s.find('sales-order-save').trigger('click');
     await flush();
     expect(s.sent().find((call) => call.path === '/api/sales_order/orders' && call.method === 'POST')?.body).toMatchObject({ customer_id: 'c1' });
@@ -64,10 +69,8 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
   });
 
   it('neither saves nor invoices an order while a discount is refused, «101» or «5,555», and saves the one put right', async () => {
-    const s = await setup('/sales_order/new', { ...ANSWERS, '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })] });
-    await s.choose();
-    await s.find('sales-order-product-p1-quantity-plus').trigger('click');
-    await flush();
+    const s = await setup('/sales_order/new', SAVES);
+    await s.withBeer();
     await s.find('sales-order-line-p1-discount').trigger('click');
     await flush();
     const field = () => s.wrapper.findComponent(DecimalInput);
@@ -124,7 +127,7 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
 
 describe('NewOrderPage: leaving an order not saved (BASE-F05)', () => {
   it('holds the screen while it has lines, also back on choosing the customer, and lets it go once saved', async () => {
-    const s = await setup('/sales_order/new', { ...ANSWERS, '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })] });
+    const s = await setup('/sales_order/new', SAVES);
     const holds = () => unsavedOn(s.wrapper.findComponent(AppPage).element);
     await s.choose();
     expect(holds()).toBe(false);
