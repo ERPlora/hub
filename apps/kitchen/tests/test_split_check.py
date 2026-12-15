@@ -3,7 +3,8 @@ another table or seating it again gives the round its new title (KITCHEN-F05), a
 its dishes off the round, which goes on with the dishes of the check that stays (KITCHEN-F28).
 
 What was charged on a check before merging it into another stays on the absorbed check: those dishes go with the check
-that stayed, cooking under its title and closing when it is charged (KITCHEN-F28).
+that stayed, cooking under its title and closing when it is charged (KITCHEN-F28), and «Kitchen tickets of the check»
+of the check that stayed lists their round with its own (KITCHEN-F19).
 """
 
 from live.context import system_context
@@ -237,3 +238,60 @@ def test_a_round_not_saved_yet_charged_and_merged_shows_under_the_check_that_sta
     assert [(t.label, t.saved, [item.name for item in t.items]) for t in board] == [("Table 10", False, ["Coffee"])]
     save_everything()
     assert [(t.label, t.status) for t in Ticket.objects.all()] == [("Table 10", "pending")]
+
+
+def tickets_of_check(order_id) -> list[tuple[str, bool, list[str]]]:
+    """What «Kitchen tickets of the check» shows for the check, the newest round first: each round's title, whether the
+    kitchen saved it already and its dishes."""
+    found = run("kitchen.ticket.by_order", {"order_id": str(order_id)}, ctx_for(EMPLOYEE)).tickets
+    return [(ticket.label, ticket.saved, [item.name for item in ticket.items]) for ticket in found]
+
+
+def test_the_check_that_stayed_lists_a_round_charged_before_the_merge(clock, product):
+    zone = make_zone()
+    nine, ten = make_table("9", zone=zone), make_table("10", zone=zone)
+    absorbed = seat(nine)
+    charged = send_coffee_and_water(absorbed, product)
+    clock.advance(minutes=1)
+    add_line(absorbed.order_id, product("Cake"))
+    run("kitchen.ticket.send", {"order_id": str(absorbed.order_id)}, ctx_for(EMPLOYEE))
+    charge(absorbed.order_id, key="coffee-and-water", line_ids=[item.id for item in charged.items])
+    staying = seat(ten)
+
+    merge(absorbed, ten)
+
+    assert tickets_of_check(staying.order_id) == [
+        ("Table 10", True, ["Cake"]),
+        ("Table 10", True, ["Coffee", "Water"]),
+    ]
+
+
+def test_the_check_that_stayed_lists_a_round_not_saved_yet_charged_before_the_merge(clock, product):
+    zone = make_zone()
+    nine, ten = make_table("9", zone=zone), make_table("10", zone=zone)
+    absorbed = seat(nine)
+    add_line(absorbed.order_id, product("Coffee"))
+    fired = fire(absorbed.order_id)
+    add_line(absorbed.order_id, product("Cake"))
+    # Charged by someone who cannot send to the kitchen: nothing saves the round on the way.
+    cashier = ctx_for(permissions={"sale.take_payment"})
+    charge(absorbed.order_id, key="unsaved-round", line_ids=[line.id for line in fired.order.lines], ctx=cashier)
+    staying = seat(ten)
+
+    merge(absorbed, ten)
+
+    assert tickets_of_check(staying.order_id) == [("Table 10", False, ["Coffee"])]
+
+
+def test_a_round_charged_before_two_merges_in_a_row_is_listed_by_the_last_check(clock, product):
+    _, ten = charged_and_merged(product, paid=2)
+    eleven = make_table("11", zone=make_zone("Terrace"))
+    last = seat(eleven)
+
+    merge(ten, eleven)
+
+    # Charging part of table 9's check sent its cake too, at the same moment as the coffee and the water.
+    assert sorted(tickets_of_check(last.order_id)) == [
+        ("Table 11", True, ["Cake"]),
+        ("Table 11", True, ["Coffee", "Water"]),
+    ]

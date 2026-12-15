@@ -184,6 +184,18 @@ def current_checks(order_ids: Iterable[UUID | None]) -> dict[UUID, UUID]:
     return current
 
 
+def joined_checks(order_id: UUID) -> set[UUID]:
+    """The check ``order_id`` and every check merged into it, also into one merged into it in turn: what was charged
+    on a check before its merge stays on that check."""
+    found, latest = {order_id}, {order_id}
+    while latest:
+        # A merged check always ends voided: reading only the voided ones goes through Sales' index of its statuses.
+        merged = Order.objects.filter(status=Order.Status.VOIDED, merged_into_id__in=latest)
+        latest = set(merged.values_list("id", flat=True)) - found
+        found |= latest
+    return found
+
+
 def stayed_checks(order_ids: Iterable[UUID]) -> dict[UUID, dict]:
     """What the check that stayed says today, for each check of ``order_ids`` merged into another."""
     current = current_checks(order_ids)
