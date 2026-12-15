@@ -113,7 +113,15 @@ def test_a_set_menu_comes_with_its_courses_and_each_dish_s_allergens(table_code)
                 "min_choices": 1,
                 "max_choices": 1,
                 "allow_repeat": False,
-                "choices": [{"id": lentils.id, "name": "Lentils", "price_delta": 0, "allergens": ["celery"]}],
+                "choices": [
+                    {
+                        "id": lentils.id,
+                        "product_id": lentils.product_id,
+                        "name": "Lentils",
+                        "price_delta": 0,
+                        "allergens": ["celery"],
+                    }
+                ],
             },
             {
                 "id": mains.id,
@@ -121,7 +129,15 @@ def test_a_set_menu_comes_with_its_courses_and_each_dish_s_allergens(table_code)
                 "min_choices": 1,
                 "max_choices": 2,
                 "allow_repeat": True,
-                "choices": [{"id": hake.id, "name": "Hake", "price_delta": 200, "allergens": ["fish"]}],
+                "choices": [
+                    {
+                        "id": hake.id,
+                        "product_id": hake.product_id,
+                        "name": "Hake",
+                        "price_delta": 200,
+                        "allergens": ["fish"],
+                    }
+                ],
             },
         ],
     }
@@ -205,7 +221,7 @@ def test_the_phone_reads_the_menu_through_the_door_and_nothing_internal(client, 
     assert keys_of(body) == {
         "business_name", "table_number", "zone_name", "ordering_open", "pickup_off", "delivery_off", "delivery_zones",
         "groups", "combos", "courses",
-        "choices", "min_choices", "max_choices", "allow_repeat", "items", "price_delta", *ITEM_FIELDS,
+        "choices", "product_id", "min_choices", "max_choices", "allow_repeat", "items", "price_delta", *ITEM_FIELDS,
     }  # fmt: skip
     for internal in ("cost", "sku", "tax", "stock", "kitchen", "staff", "Staff meal", "Gone"):
         assert internal not in read.content.decode()
