@@ -7,7 +7,7 @@
 // `operations/` that carries `pricing_unit` (or extends one), or an operation that answers one. In such a file, an
 // amount `formatMoney` writes from a `.price` or a `.unit_price`, or in the column of a table keyed `price`, has to
 // go through `perUnitPrice`, or the same thing has to say its unit with `pricePer`.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import ts from 'typescript';
@@ -68,13 +68,13 @@ function operationOutputs(file: ts.SourceFile): Map<string, string> {
 const mentions = (text: string, names: Iterable<string>): boolean =>
   [...names].some((name) => new RegExp(`\\b${name}\\b`).test(text));
 
-/** The priced types of `sources` (an operation file's text by path): those that `carries` (`pricing_unit` by
- *  default), and those made of one; and the operations that answer one of them. */
 /** A type of priced products: its price is for an amount of a unit. */
 export const PRICED = /\bpricing_unit\b/;
 /** A type of measured lines: its quantity is counted in a unit (`unit: 'kg'`), or priced in one. */
 export const MEASURED = /(?:^|[\s;{(,])(?:pricing_)?unit\??\s*:/m;
 
+/** The priced types of `sources` (an operation file's text by path): those that `carries` (`pricing_unit` by
+ *  default), and those made of one; and the operations that answer one of them. */
 export function pricedVocabulary(sources: Iterable<string>, carries: RegExp = PRICED): PricedVocabulary {
   const types = new Map<string, string>();
   const outputs = new Map<string, string>();
@@ -95,17 +95,17 @@ export function pricedVocabulary(sources: Iterable<string>, carries: RegExp = PR
   return { types: priced, operations };
 }
 
-/** The operation files of every app's frontend, as their texts. */
+/** The operation files of every app's frontend, as their texts: those of its `operations/` folder and the ones beside
+ *  it (`operations.ts`, `operations-public.ts`). */
 function operationSources(): string[] {
-  return readdirSync(join(HUB, 'apps'), { withFileTypes: true }).flatMap((app) => {
-    const dir = join(HUB, 'apps', app.name, 'frontend', 'operations');
-    try {
-      return readdirSync(dir)
-        .filter((name) => name.endsWith('.ts') && !name.endsWith('.test.ts'))
-        .map((name) => readFileSync(join(dir, name), 'utf8'));
-    } catch {
-      return [];
-    }
+  const own = (dir: string, named: RegExp): string[] => {
+    if (!existsSync(dir)) return [];
+    const names = readdirSync(dir).filter((name) => named.test(name) && !name.endsWith('.test.ts'));
+    return names.map((name) => readFileSync(join(dir, name), 'utf8'));
+  };
+  return readdirSync(join(HUB, 'apps')).flatMap((app) => {
+    const frontend = join(HUB, 'apps', app, 'frontend');
+    return [...own(frontend, /^operations(?:-[\w-]+)?\.ts$/), ...own(join(frontend, 'operations'), /\.ts$/)];
   });
 }
 
@@ -352,6 +352,7 @@ describe('guardrail: a product sold by a measure says what its price is for, whe
 
   it('no screen of base or of an app writes a measured line’s quantity without its unit', async () => {
     const found = pricedVocabulary(operationSources(), MEASURED);
+    expect(found.types.has('WaitingLineOut'), 'the lines of Online orders, whose operations are one file, are measured').toBe(true);
     expect(await findingsByApp(hubFrontends({ ui: false }), (text, file) => quantitiesWithoutUnit(text, file, found)), SAY_THE_QUANTITY).toEqual({});
   }, NO_CLOCK);
 });
