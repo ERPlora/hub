@@ -1,4 +1,4 @@
-// «Special days» of Schedules → Special days (SCHEDULE-F04, F06, F13; WORKBOOK «Pantallas»): the live
+// Schedules → Special days (SCHEDULE-F04, F06, F13; WORKBOOK «Pantallas · Días especiales»): the live
 // `schedule.special_day.list` in a server-side DataTable — Date, Name, Status (closed or its hours) and
 // Yearly —, «Search special day…», filters behind the table's funnel by date (from–to), name, status and
 // yearly, sort by column,
@@ -6,6 +6,7 @@
 // {name}» for whoever can change; «Delete» asks ««{name}» will be deleted…» first. An employee only
 // reads.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
+import { toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -56,10 +57,10 @@ async function setup(options: MountOptions = {}) {
 }
 
 describe('SpecialDaysList', () => {
-  it('follows schedule.special_day.list, 50 by date from the first, under «Special days»', async () => {
+  it('follows schedule.special_day.list, 50 by date from the first, its tab naming it (no heading of its own)', async () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ sort: 'date', dir: 'asc', limit: 50, offset: 0 }]);
-    expect(s.find('schedule-special-days-heading').text()).toBe('Special days');
+    expect(s.wrapper.find('h3').exists()).toBe(false);
     await s.show(page(ROWS));
     expect(s.table().props()).toMatchObject({ serverSide: true, searchable: true, testid: 'schedule-special-days', pageSize: 50, total: 2 });
     expect(s.prop('searchPlaceholder')).toBe('Search special day…');
@@ -123,7 +124,7 @@ describe('SpecialDaysList', () => {
     expect(await openRow(s.wrapper, 'sd1')).toEqual({ Status: '10:00 AM–1:00 PM · 5:00 PM–7:00 PM', Yearly: 'No' });
   });
 
-  it('its funnel says it is the special days’ (the screen has two lists)', async () => {
+  it('its funnel says it is the special days’', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     const name = (hook: string) => s.find(`schedule-special-days-${hook}`).attributes('aria-label');
@@ -173,7 +174,7 @@ describe('SpecialDaysList', () => {
     expect([modal().props('open'), modal().props('specialDay')]).toEqual([true, ROWS[1]]);
   });
 
-  it('«Delete» asks first with the name, then sends schedule.special_day.delete; a refusal goes above the table', async () => {
+  it('«Delete» asks first with the name, then sends schedule.special_day.delete; a refusal goes in a toast', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     s.answer(404, { error: { code: 'not_found', message: 'That special day does not exist in this business.' } });
@@ -188,7 +189,8 @@ describe('SpecialDaysList', () => {
     dialog.vm.$emit('confirm');
     await settle();
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/schedule/special_days/delete', query: {}, body: { id: 'sd2' } }]);
-    expect(s.find('schedule-special-days-error').text()).toContain('That special day does not exist in this business.');
+    expect(toastError).toHaveBeenCalledWith('That special day does not exist in this business.');
+    expect(s.wrapper.find('[data-testid="schedule-special-days-error"]').exists()).toBe(false);
   });
 
   itOnlyReadsForAnEmployee(setup, page(ROWS));
@@ -205,7 +207,6 @@ describe('SpecialDaysList', () => {
   it('speaks Spanish', async () => {
     const s = await setup({ locale: 'es' });
     await s.show(page(ROWS));
-    expect(s.find('schedule-special-days-heading').text()).toBe('Días especiales');
     expect(s.cells(0).slice(0, 4)).toEqual(['24/12/2026', 'Christmas Eve', '10:00–13:00 · 17:00–19:00', 'No']);
     expect(s.cells(1)[2]).toBe('Cerrado');
     expect(s.prop('searchPlaceholder')).toBe('Buscar día especial…');

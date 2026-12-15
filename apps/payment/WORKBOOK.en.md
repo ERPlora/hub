@@ -125,13 +125,13 @@ opens the form; a row (or its **Edit**) opens "Editing method — {name}"; each 
 or **Activate**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:9429fafe9700 -->
+<!-- from WORKBOOK.md sha256:6013c6421c3b -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives. |
 | Empty | "No payments." or "No payment methods."; with a search or a filter, "No results". |
-| Error | The table's notice with "Retry". A refusal of the form shows inside the form, each reason under its field, without losing what was typed, and each refused field loses its reason as soon as that field is corrected, even if another one says the same (hub#888); that of a row action, above the table. |
+| Error | The table's notice with "Retry". A refusal of the form shows inside the form, each reason under its field, without losing what was typed, and each refused field loses its reason as soon as that field is corrected, even if another one says the same (hub#888); that of a row action, in a notice that floats and leaves on its own, without moving the table. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not show; if they arrive through another door, "You do not have permission". |
@@ -227,7 +227,7 @@ payment.") and nothing is saved.
 Involved: FLOW-F11, FLOW-F21
 
 ### PAYMENT-F03 Approve a payment
-<!-- from WORKBOOK.md sha256:72442ea65245 -->
+<!-- from WORKBOOK.md sha256:ddec8824d1ee -->
 Status: done
 Actor: manager, administrator, owner, assistant
 Screen: Payments
@@ -243,7 +243,7 @@ Out: the status, who approved it and when (the row shows it: "Approved by …");
 `payment.payment.approved`.
 If it fails: whoever only records payments (without the approve permission) does not see the action and
 the app refuses it. Approving a payment that is no longer a draft changes nothing, tells nobody and says
-why ("Only a draft payment can be approved; this one is Approved."), above the table.
+why ("Only a draft payment can be approved; this one is Approved."), in a notice that floats.
 Involved: FLOW-F21
 
 ### PAYMENT-F04 Mark a payment as sent and as completed

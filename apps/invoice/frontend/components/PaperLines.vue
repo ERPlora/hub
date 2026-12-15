@@ -4,7 +4,7 @@
 // section across the sheet, its group closed by its «Subtotal» under «Amount»; a note across it, without figures.
 import { computed } from 'vue';
 
-import { formatMoney, formatPercent, formatQuantity, formatUnitPrice, type Money } from '../lib/format';
+import { formatMoney, formatPercent, lineQuantity, linePrice, type Money } from '../lib/format';
 import { lineRows } from '../lib/rows';
 import type { InvoiceLineOut } from '../operations/invoices';
 import { useLocale } from '../composables/useT';
@@ -30,8 +30,8 @@ const rows = computed(() =>
       kind: row.kind,
       key: row.key,
       description: line.description,
-      quantity: formatQuantity(line.quantity, locale.value),
-      price: formatUnitPrice(line.unit_price, locale.value, props.money),
+      quantity: lineQuantity(line, locale.value),
+      price: linePrice(line, locale.value, props.money),
       discount: line.discount_amount ? amount(line.discount_amount) : '',
       rate: formatPercent(line.tax_rate, locale.value),
       amount: amount(line.base_amount),

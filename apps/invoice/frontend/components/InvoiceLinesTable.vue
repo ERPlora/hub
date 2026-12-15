@@ -9,7 +9,7 @@
 import { computed } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
-import { formatMoney, formatPercent, formatQuantity, formatUnitPrice, type Money } from '../lib/format';
+import { formatMoney, formatPercent, lineQuantity, linePrice, type Money } from '../lib/format';
 import { rateHeader } from '../lib/invoice';
 import { lineRows } from '../lib/rows';
 import type { InvoiceLineOut } from '../operations/invoices';
@@ -19,7 +19,7 @@ type DocumentLine = Pick<
   InvoiceLineOut,
   'position' | 'kind' | 'description' | 'quantity' | 'unit_price' | 'tax_rate' | 'base_amount' | 'tax_amount' | 'total_amount' | 'subtotal'
 > &
-  Partial<Pick<InvoiceLineOut, 'discount_amount' | 'surcharge_rate'>>;
+  Partial<Pick<InvoiceLineOut, 'unit' | 'discount_amount' | 'surcharge_rate'>>;
 
 const props = defineProps<{
   lines: readonly DocumentLine[];
@@ -56,8 +56,8 @@ function cellsOf(line: DocumentLine, number: number): string[] {
   return [
     String(number),
     line.description,
-    formatQuantity(line.quantity, locale.value),
-    formatUnitPrice(line.unit_price, locale.value, props.money),
+    lineQuantity(line, locale.value),
+    linePrice(line, locale.value, props.money),
     ...(discounted.value ? [discount] : []),
     `${formatPercent(line.tax_rate, locale.value)}${surcharge}`,
     formatMoney(line.base_amount, locale.value, props.money),

@@ -118,9 +118,19 @@ def test_a_write_without_a_preview_reads_nothing_and_its_card_is_as_before():
 
 @HUB_DB
 def test_a_preview_the_person_may_not_read_is_refused_never_read_for_them(settle):
-    """The read runs with the person's own session and permissions, as its screen would: never with more."""
-    failure, fields = assistant.cards.preview(ctx({"base.view_home", "demo.manage"}), settle, {"id": "7"})
+    """The read runs with the person's own session and permissions, as its screen would: never with more. One who
+    may neither see the items nor do the write (waiting for a manager's approval) is refused it."""
+    failure, fields = assistant.cards.preview(ctx({"base.view_home"}), settle, {"id": "7"})
     assert (failure.outcome, failure.code, fields) == ("refused", "permission_denied", None)
+
+
+@HUB_DB
+def test_a_preview_is_read_for_whoever_may_do_the_write_without_seeing_what_it_acts_on(settle):
+    """A role that may change the items without seeing them is told what the write will do: its read lends them the
+    write's permission, as whoever may change a record sees it."""
+    failure, fields = assistant.cards.preview(ctx({"base.view_home", "demo.manage"}, language="es"), settle, {"id": "7"})
+    assert failure is None
+    assert [name for name, _, _ in shown(fields)] == ["asked_by", "name", "total_cents"]
 
 
 @HUB_DB
@@ -427,8 +437,13 @@ def test_a_check_reads_only_the_data_its_own_input_takes(monkeypatch):
 
 @HUB_DB
 def test_a_check_the_person_may_not_read_is_refused_never_read_for_them(note):
-    failure, fields = assistant.cards.preview(ctx({"base.view_home", "demo.manage"}), note, {"id": "7"})
+    failure, fields = assistant.cards.preview(ctx({"base.view_home"}), note, {"id": "7"})
     assert (failure.outcome, failure.code, fields) == ("refused", "permission_denied", None)
+
+
+@HUB_DB
+def test_a_check_takes_whoever_may_do_the_write_without_seeing_what_it_acts_on(note):
+    assert assistant.cards.preview(ctx({"base.view_home", "demo.manage"}), note, {"id": "7"}) == (None, None)
 
 
 @HUB_DB

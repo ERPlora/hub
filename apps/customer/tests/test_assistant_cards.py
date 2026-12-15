@@ -87,9 +87,10 @@ def test_a_value_the_write_refuses_or_keeps_as_text_is_said_as_written(field_typ
 
 @HUB_DB
 def test_a_field_the_person_may_not_read_leaves_the_list_said_by_how_many():
-    """Without the field's name the value alone would read as anything: the card counts the line, as it did."""
+    """Without the field's name the value alone would read as anything: the card counts the line, as it did. Whoever
+    may change the card reads its fields: here they may neither see the customers nor change them."""
     allowed = ctx_for()
-    blind = ctx_for(permissions=set(allowed.permissions) - {"customer.view"})
+    blind = ctx_for(permissions=set(allowed.permissions) - {"customer.view", "customer.manage"})
     said = values_of("boolean", "true", ctx=blind)
     assert said.get(NAMED) is None
     assert said["value"] == [{"value": "true"}]

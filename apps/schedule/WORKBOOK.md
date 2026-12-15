@@ -125,27 +125,30 @@ este es mi horario** (el botón, solo para quien puede cambiar el horario). En
 el móvil es la misma tabla, con el día y su estado; **Horario** se ve al abrir la fila con su flecha.
 
 ### Días especiales
-Aquí van las excepciones a tu semana. En «Días especiales» apuntas un día suelto, cerrado o con otro horario, como un
-festivo, que puede repetirse cada año, como Navidad. En «Cambios temporales» apuntas unas fechas seguidas con otro
-horario o cerradas, como las vacaciones o el horario de verano. Un día especial manda sobre un cambio temporal, y los
-dos sobre la semana. Toca una fila para corregirla, o pulsa **Eliminar** en ella para borrarla.
+Aquí van las excepciones a tu semana, en dos pestañas. En **Días especiales** apuntas un día suelto, cerrado o con
+otro horario, como un festivo, que puede repetirse cada año, como Navidad. En **Cambios temporales** apuntas unas
+fechas seguidas con otro horario o cerradas, como las vacaciones o el horario de verano. Un día especial manda sobre
+un cambio temporal, y los dos sobre la semana. Toca una fila para corregirla, o pulsa **Eliminar** en ella para
+borrarla.
 
 #### Detalle
-Dos tablas, una debajo de otra, cada una con su título.
+Encima de la tabla, las pestañas **Días especiales** (la que se abre) y **Cambios temporales**, con una sola tabla
+cada una, que llena la pantalla. Un enlace o una recarga abren la misma pestaña, y al cambiar de pestaña la tabla
+que se deja olvida su búsqueda, sus filtros y su página.
 
-- **Días especiales**: columnas **Fecha**, **Nombre**, **Estado** («Cerrado» o sus horas, tramo a tramo)
-  y **Anual** («Sí»/«No»); buscador «Buscar día especial…», el embudo «Filtros de días especiales» con
-  fecha (desde–hasta), nombre, estado y anual, orden por columna y 50 por página. **+** abre **Nuevo día
-  especial**: **Fecha**, **Nombre** («Nombre (p. ej. Navidad)»), **Estado** («Cerrado» o «Abierto (con
-  horario)»; empieza en Cerrado), el mismo editor de tramos, **Se repite cada año**, **Notas** y **Añadir
-  día**. Acciones de fila: **Editar** (o tocar la fila; el mismo formulario, «Editar · {nombre}», con
-  **Guardar**) y **Eliminar**.
+- **Días especiales**: columnas **Fecha**, **Nombre**, **Estado** («Cerrado» o sus horas, tramo a tramo) y
+  **Anual** («Sí»/«No»); buscador «Buscar día especial…», el embudo «Filtros de días especiales» con fecha
+  (desde–hasta), nombre, estado y anual, orden por columna y 50 por página. En el móvil enseña la fecha y el
+  nombre; lo demás se ve al abrir la fila con su flecha. **+** abre **Nuevo día especial**: **Fecha**, **Nombre**
+  («Nombre (p. ej. Navidad)»), **Estado** («Cerrado» o «Abierto (con horario)»; empieza en Cerrado), el mismo
+  editor de tramos, **Se repite cada año**, **Notas** y **Añadir día**. Acciones de fila: **Editar** (o tocar la
+  fila; el mismo formulario, «Editar · {nombre}», con **Guardar**) y **Eliminar**.
 - **Cambios temporales**: columnas **Desde**, **Hasta**, **Motivo** y **Estado**; buscador «Buscar cambio
-  temporal…», el embudo «Filtros de cambios temporales» con fechas, motivo y estado, y los mismos
-  controles. Cada tabla nombra su embudo, para no confundirlo con el de la otra. En el móvil, cada tabla enseña
-  la fecha y el nombre (o el motivo); lo demás se ve al abrir la fila con su flecha.
-  **+** abre **Nuevo cambio temporal**: **Desde**, **Hasta**, **Motivo**, **Estado**, el editor de tramos y
-  **Añadir cambio temporal**. Acciones de fila: **Editar** y **Eliminar**.
+  temporal…», el embudo «Filtros de cambios temporales» con fechas, motivo y estado, orden por columna y 50 por
+  página. En el móvil enseña la fecha de inicio y el motivo; lo demás se ve al abrir la fila con su flecha. **+**
+  abre **Nuevo cambio temporal**: **Desde**, **Hasta**, **Motivo**, **Estado**, el editor de tramos y **Añadir
+  cambio temporal**. Acciones de fila: **Editar** (o tocar la fila; «Editar · {motivo}», con **Guardar**) y
+  **Eliminar**.
 - Eliminar pide confirmar: «Eliminar» · «Se eliminará «{nombre}». No se puede deshacer.» con
   **Cancelar** y **Eliminar**.
 
@@ -166,7 +169,7 @@ poder cambiarlo y sin **Guardar**.
 |---|---|
 | Cargando | «Cargando…» mientras llega el primer resultado; la semana no se pinta hasta tener también los ajustes (si no, se ordenaría mal). |
 | Vacío | «Sin días especiales.» o «Sin cambios temporales.»; con búsqueda o filtro, «Sin resultados». La semana siempre tiene siete filas. |
-| Error | El aviso de la tabla con «Reintentar», que dice cuál no cargó («No se ha podido cargar el horario.», «No se han podido cargar los días especiales.», «No se han podido cargar los cambios temporales.» o «No se han podido cargar los ajustes.») y después la causa. Un rechazo de un formulario sale dentro del formulario, sin perder lo tecleado, y cada campo rechazado (fecha, nombre, motivo, notas) dice su motivo debajo y lo pierde en cuanto se corrige ese campo, aunque otro diga lo mismo (hub#888); el de una acción de fila (eliminar, confirmar la semana, guardar los ajustes), encima de la tabla o del formulario. Con los ajustes sin leer no se enseña **Semana empieza**, para no guardar un valor que no se ha leído. |
+| Error | El aviso de la tabla con «Reintentar», que dice cuál no cargó («No se ha podido cargar el horario.», «No se han podido cargar los días especiales.», «No se han podido cargar los cambios temporales.» o «No se han podido cargar los ajustes.») y después la causa. Un rechazo de un formulario sale dentro del formulario, sin perder lo tecleado, y cada campo rechazado (fecha, nombre, motivo, notas) dice su motivo debajo y lo pierde en cuanto se corrige ese campo, aunque otro diga lo mismo (hub#888); el de eliminar o confirmar la semana, en un aviso que flota y se va solo, sin mover la tabla; el de guardar los ajustes, encima del formulario. Con los ajustes sin leer no se enseña **Semana empieza**, para no guardar un valor que no se ha leído. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
 | App inactiva | «Esta app no está activa en este negocio». |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
@@ -257,7 +260,7 @@ guarda un día (SCHEDULE-F02) o varios a la vez (SCHEDULE-F14), aunque sea como 
 empieza», un día especial o un cambio temporal no confirma la semana. El paso hecho sigue en la lista con la misma línea, que no nombra
 ningún día ni ninguna hora: el asistente dice que está hecho y, si se le pregunta qué horario hay, lo lee
 en Horarios (SCHEDULE-F01), nunca del paso (BASE-F12).
-Si falla: arriba de la tabla: «No hay horario semanal que confirmar.» si no hay ningún día guardado (no se llega
+Si falla: en un aviso que flota: «No hay horario semanal que confirmar.» si no hay ningún día guardado (no se llega
 desde la pantalla: el aviso solo sale cuando hay semana).
 Implicados: BASE-F01, BASE-F12
 
@@ -289,7 +292,7 @@ Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
 Pantalla: Días especiales
 Pasos:
-1. En la tabla «Cambios temporales», pulsa **+** (Nuevo cambio temporal).
+1. En la pestaña **Cambios temporales**, pulsa **+** (Nuevo cambio temporal).
 2. Elige **Desde** y **Hasta** en el calendario y escribe el **Motivo** (los tres obligatorios).
 3. Deja **Cerrado** (vacaciones del negocio) o elige «Abierto (con horario)» y elige las horas de los
    tramos que valen esas fechas (horario de verano).
@@ -681,10 +684,15 @@ horario» de «Termina de configurar tu negocio» (SCHEDULE-F03).
 - Horario lee `schedule.week.get` (la semana ya plegada y girada por el servidor) y edita con
   `schedule.week.set_day`; Días especiales, `schedule.special_day.list` y `schedule.override.list` con
   `useLiveList` (ventanas de 100) y `useServerTable`; las escrituras, con `useCommand`.
-- Los filtros van en el embudo del `DataTable` (hub#27), y cada lista lleva su propia etiqueta de embudo y
-  de botones de vista (`filters`, `viewList`, `viewCards`), porque Días especiales pinta dos tablas en la
-  misma pantalla (schedules#58). Por eso esa página no usa `fill` (hub#24): las dos tablas se apilan y hace
-  scroll la página; Horario sí llega hasta el borde.
+- Cada vista enseña una sola tabla con `fill`, que llega hasta la barra de pestañas. Días especiales separa sus dos
+  listas con `ViewTabs` de `@erplora/ui` y la pestaña en la dirección (`useViewQuery`, `?view=overrides`), no con
+  una entrada más en el menú de la app: cada palabra del menú nombra también la app para el asistente. Cada lista
+  es su componente (`SpecialDaysList.vue`, `OverridesList.vue`), con la raíz `.page-fill` y la tabla `fill`;
+  la de días especiales guarda su estado en la dirección sin prefijo y la de cambios temporales con el prefijo
+  `overrides.` (`route-query`). Las dos comparten lo que hacen con sus filas (permisos, acciones, formulario y
+  borrado con pregunta) en `frontend/composables/useRowEditing.ts`.
+- Los filtros van en el embudo del `DataTable` (hub#27), y cada lista nombra el suyo (`filters`,
+  `filtersActiveOne`, `filtersActiveMany`).
 - Un mismo editor de tramos (`frontend/components/IntervalsEditor.vue`) en los tres formularios.
 - Las horas se pintan con `Intl` en el reloj del idioma (`frontend/lib/format.ts`); las fechas, en UTC
   para que nunca se muevan un día.

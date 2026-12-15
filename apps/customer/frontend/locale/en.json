@@ -234,6 +234,12 @@
         "health_updated": "Health data updated"
       }
     },
+    "views": {
+      "label": "Details, purchases and orders",
+      "details": "Details",
+      "purchases": "Purchases",
+      "orders": "Orders"
+    },
     "purchases": {
       "heading": "Purchases",
       "empty": "No purchases.",

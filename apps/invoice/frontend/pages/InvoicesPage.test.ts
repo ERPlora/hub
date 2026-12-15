@@ -4,7 +4,7 @@
 // as paid» only where it applies and for whoever may issue; «Rectify» only where it applies and for
 // whoever may rectify; «+» opens «New manual invoice». Every state of the screen and the tabbar.
 import { EmptyState } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -251,7 +251,7 @@ describe('InvoicesPage: opening and acting on a row', () => {
     expect(shown('rectify')).toEqual(['FACT-2026-000002', 'TICKET-2026-000001']);
   });
 
-  it('«Mark as paid» asks and marks it; a refusal is said above the table', async () => {
+  it('«Mark as paid» asks and marks it; a refusal is said in a toast, which leaves the table where it is', async () => {
     const s = await setup();
     await s.show(PAGE);
     mocks.confirm.mockResolvedValue(true);
@@ -259,7 +259,8 @@ describe('InvoicesPage: opening and acting on a row', () => {
     await s.emit('action', { actionId: 'paid', row: PAGE.rows[0] });
     await flush();
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/invoice/invoices/mark_paid', query: {}, body: { invoice_id: 'FACT-2026-000002' } }]);
-    expect(s.find('invoice-action-error').text()).toContain('This invoice cannot be marked as paid.');
+    expect(toastError).toHaveBeenCalledWith('This invoice cannot be marked as paid.');
+    expect(s.wrapper.find('[data-testid="invoice-action-error"]').exists()).toBe(false);
   });
 
   it('«Rectify» opens the window for that invoice', async () => {

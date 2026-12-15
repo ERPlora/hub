@@ -249,15 +249,18 @@ def test_nobody_behind_the_request_reads_no_record_of_printing():
 
 
 @HUB_DB
-def test_who_may_not_see_the_printers_reads_none_of_them_on_the_card():
-    """Whoever asks without «view printers» (a key that only prints and handles the queue, say) gets every record left
-    out, never its id."""
+def test_who_may_not_see_the_printers_reads_on_the_card_only_what_their_own_writes_act_on():
+    """Whoever asks without «view printers» (a key that only prints and handles the queue, say) is told the job and the
+    printer the writes it may run act on, as whoever may change a record sees it; the card of a write it may not run
+    leaves every record out, never its id."""
     business = a_business()
     printer_only = OperationContext(
         scope=A, actor="tester", permissions=frozenset({"printing.print", "printing.manage_jobs"}), language="es"
     )
     said = cards(business, printer_only)
-    assert {write: values(card) for write, card in said.items()} == left_out()
+    named, unnamed = named_as_the_screens(), left_out()
+    expected = {write: named[write] if get(write).permission in printer_only.permissions else unnamed[write] for write in NAMED}
+    assert {write: values(card) for write, card in said.items()} == expected
     assert all(no_id(card) for card in said.values())
 
 

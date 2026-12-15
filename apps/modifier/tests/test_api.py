@@ -33,6 +33,8 @@ ROUTES = {
     ("GET", "/modifier/categories/detail", "modifier.category.get"),
     ("POST", "/modifier/links/attach", "modifier.link.attach"),
     ("POST", "/modifier/links/detach", "modifier.link.detach"),
+    ("GET", "/modifier/links/catalog", "modifier.link.catalog"),
+    ("POST", "/modifier/links/replace", "modifier.link.replace"),
     ("GET", "/modifier/selections/resolve", "modifier.selection.resolve"),
 }
 
@@ -87,12 +89,13 @@ def test_anonymous_gets_the_401_envelope(client):
 
 @HUB_DB
 def test_an_employee_reads_but_does_not_write(employee_client):
-    for path in ("/modifier/groups", "/modifier/options", "/modifier/links"):
+    for path in ("/modifier/groups", "/modifier/options", "/modifier/links", "/modifier/links/catalog"):
         assert get(employee_client, path).status_code == 200, path
     for path, body in (
         ("/modifier/groups", {"name": "Sauces"}),
         ("/modifier/options", {"group": "Sauces", "name": "Mayo", "price_delta": 0}),
         ("/modifier/links/attach", {"group": "Sauces", "product": "BUR"}),
+        ("/modifier/links/replace", {"group": "Sauces"}),
     ):
         response = post(employee_client, path, body)
         assert response.status_code == 403, path
@@ -323,3 +326,21 @@ def test_an_error_message_follows_the_language_of_the_request(admin_client):
         HTTP_ACCEPT_LANGUAGE="es",
     )
     assert response.json()["error"]["message"] == "Este grupo no existe."
+
+
+@HUB_DB
+def test_the_group_form_reads_the_catalog_and_replaces_what_the_group_applies_to(admin_client):
+    burger = make_product("Burger", "BUR-01")
+    mains = make_category("Mains")
+    group_id = post(admin_client, "/modifier/groups", {"name": "Sauces"}).json()["id"]
+    replaced = post(
+        admin_client,
+        "/modifier/links/replace",
+        {"group_id": group_id, "product_ids": [str(burger.id)], "category_ids": [str(mains.id)]},
+    )
+    assert (replaced.status_code, replaced.json()["id"], replaced.json()["link_count"]) == (200, group_id, 2)
+    catalog = get(admin_client, "/modifier/links/catalog", group_id=group_id).json()
+    assert [(row["name"], row["sku"], row["linked"]) for row in catalog["products"]] == [("Burger", "BUR-01", True)]
+    assert [sorted(row) for row in catalog["categories"]] == [["id", "linked", "name"]]
+    gone = post(admin_client, "/modifier/links/replace", {"group_id": group_id, "product_ids": [str(uuid.uuid7())]})
+    assert (gone.status_code, gone.json()["error"]["code"]) == (404, "not_found")

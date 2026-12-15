@@ -143,14 +143,27 @@ def quantity_text(quantity: Decimal, *, language: str | None = None) -> str:
     return format_decimal(quantity.normalize(), locale=locale, decimal_quantization=False)
 
 
+def quantity_with_unit(quantity: Decimal, unit: str, *, language: str | None = None) -> str:
+    """``quantity`` with the unit it is counted in, as the browser writes it (``quantityWithUnit``): «0,25 kg»; a count
+    of units bare, «2»."""
+    text = quantity_text(quantity, language=language)
+    return text if not unit or unit == COUNT_UNIT else f"{text} {unit}"
+
+
+def price_per(price_quantity: Decimal | str | int, pricing_unit: str, *, language: str | None = None) -> str:
+    """What a price is for when that is not one unit, as the browser writes it (``pricePer``): «kg», «100 g»; nothing
+    for a price of one unit."""
+    if not pricing_unit or pricing_unit == COUNT_UNIT:
+        return ""
+    quantity = Decimal(price_quantity)
+    return pricing_unit if quantity == 1 else quantity_with_unit(quantity, pricing_unit, language=language)
+
+
 def per_unit_price(money: str, price_quantity: Decimal | str | int, pricing_unit: str, *, language: str | None = None) -> str:
     """A price as written (``money``) with what it is for when that is not one unit, as the till and the table's menu
-    write it in the browser (``perUnitPrice`` of Sales): «32,00 € / kg», «6,50 € / 100 g»; a price for units, as written."""
-    if not pricing_unit or pricing_unit == COUNT_UNIT:
-        return money
-    quantity = Decimal(price_quantity)
-    per = pricing_unit if quantity == 1 else f"{quantity_text(quantity, language=language)} {pricing_unit}"
-    return f"{money} / {per}"
+    write it in the browser (``perUnitPrice``): «32,00 € / kg», «6,50 € / 100 g»; a price for units, as written."""
+    per = price_per(price_quantity, pricing_unit, language=language)
+    return f"{money} / {per}" if per else money
 
 
 def _spaced(text: str, symbol: str) -> str:

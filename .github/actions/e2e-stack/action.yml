@@ -58,6 +58,8 @@ runs:
         services:
           postgres:
             image: pgvector/pgvector:pg18
+            # The postmaster off process 1, as test.yml's Postgres: an orphaned health check would restart it.
+            init: true
             environment:
               POSTGRES_USER: hub
               POSTGRES_PASSWORD: hub

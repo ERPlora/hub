@@ -138,16 +138,6 @@
     ]
   },
   {
-    "path": "apps/kitchen/queries/state.py",
-    "file_name": "state.py",
-    "functions": [
-      {
-        "name": "effective",
-        "complexity": 25
-      }
-    ]
-  },
-  {
     "path": "apps/kitchen/services/by_hand.py",
     "file_name": "by_hand.py",
     "functions": [

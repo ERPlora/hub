@@ -330,6 +330,11 @@ class OrderLineOut(AllergyOut):
     line_total: int = Field(
         description="Provisional amount in cents, before the ticket discount.", json_schema_extra={"money": True}
     )
+    gift_amount: int = Field(
+        description="A comp: what it would charge were it not one, in cents, the amount the till strikes through; "
+        "0 for a line that is not a comp.",
+        json_schema_extra={"money": True},
+    )
     round_no: int = Field(description="Kitchen round it was sent in; 0 = pending.")
     fired_at: datetime | None = Field(description="When it was sent to the kitchen.")
     modifiers: list[ModifierPickOut] = Field(

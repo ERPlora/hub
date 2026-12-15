@@ -1,7 +1,8 @@
-// The screens of the salon's and the restaurant's QA journeys (qa/journeys/), for screens-text-fits.spec.ts: the apps
-// whose flows those journeys cite, and of the routes the Hub registers, each page of theirs that opens behind a session
-// with no parameter. Base's pages are those under no app's path.
-import { readdirSync, readFileSync } from 'node:fs';
+// The screens of the Hub's walks: of the routes the Hub registers, each page that opens behind a session, with no
+// parameter or of one record (its id in the address, and the sample records that open them), of every app
+// (screens-text-fits.spec.ts) or of the apps whose flows the salon's and the restaurant's QA journeys (qa/journeys/)
+// cite (toast-clear-of-controls.spec.ts). Base's pages are those under no app's path.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,8 +29,13 @@ export function journeyApps(): string[] {
   return [...apps].sort();
 }
 
-/** The apps of the Hub: each folder of `apps/`. */
-const APPS = new Set(readdirSync(join(HUB_DIR, 'apps'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name));
+/** The apps of the Hub: each folder of `apps/` with its app's `apps.py`. */
+const APPS = new Set(readdirSync(join(HUB_DIR, 'apps')).filter((name) => existsSync(join(HUB_DIR, 'apps', name, 'apps.py'))));
+
+/** Every app of the Hub, base among them, in alphabetical order. */
+export function hubApps(): string[] {
+  return ['base', ...APPS].sort();
+}
 
 /** The app a path belongs to (`/sale/pos` → `sale`), or `base` when it is under no app. */
 const appOf = (path: string): string => {
@@ -37,15 +43,36 @@ const appOf = (path: string): string => {
   return APPS.has(first) ? first : 'base';
 };
 
-/** The pages of `apps` among `routes`: behind a session, in the app's frame, with no parameter and no redirect. */
-export function screensAmong(routes: RouteInfo[], apps: string[]): string[] {
+/** A segment of a path that names a parameter, such as a record's id; the page of an address that does not exist
+ *  matches any path with a pattern of its own (`/:pathMatch(.*)*`). */
+const NAMED = /\/:\w+\??(\/|$)/;
+
+/** The pages of `apps` among `routes` behind a session, in the app's frame and with no redirect: those of one record
+ *  (a parameter in the path, their record's id) or those with no parameter. */
+function pagesAmong(routes: RouteInfo[], apps: string[], ofOneRecord: boolean): string[] {
   const wanted = new Set(apps);
-  const screens = routes.filter(
-    (route) =>
-      route.meta.auth === true && route.meta.chrome !== false && !route.redirect && !route.path.includes(':') && wanted.has(appOf(route.path)),
+  const fits = (path: string): boolean => (ofOneRecord ? NAMED.test(path) : !path.includes(':'));
+  const pages = routes.filter(
+    (route) => route.meta.auth === true && route.meta.chrome !== false && !route.redirect && fits(route.path) && wanted.has(appOf(route.path)),
   );
-  return [...new Set(screens.map((route) => route.path))];
+  return [...new Set(pages.map((route) => route.path))];
 }
+
+/** The pages of `apps` among `routes` with no parameter. */
+export const screensAmong = (routes: RouteInfo[], apps: string[]): string[] => pagesAmong(routes, apps, false);
+
+/** The pages of one record of `apps` among `routes` (`/customer/customers/:id`). */
+export const recordScreensAmong = (routes: RouteInfo[], apps: string[]): string[] => pagesAmong(routes, apps, true);
+
+/** Whether `address` opens the page `route`: `/customer/customers/:id` opens at `/customer/customers/0193…?tab=sales`. */
+function opens(route: string, address: string): boolean {
+  const pattern = route.replace(/\/:[^/]+\?/g, '(?:/[^/]+)?').replace(/:[^/]+/g, '[^/]+');
+  return new RegExp(`^${pattern}$`).test(address.split(/[?#]/)[0]);
+}
+
+/** The pages of one record among `records` that none of `addresses` opens. */
+export const withoutSample = (records: string[], addresses: string[]): string[] =>
+  records.filter((route) => !addresses.some((address) => opens(route, address)));
 
 /** The routes the Hub's router registered, read from the mounted app in the page. */
 export async function registeredRoutes(page: Page): Promise<RouteInfo[]> {

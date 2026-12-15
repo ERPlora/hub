@@ -13,11 +13,10 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { computed, ref, shallowRef } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -143,7 +142,6 @@ const convert = useCommand('reservation.waitlist.convert');
 const remove = useCommand('reservation.waitlist.delete');
 
 const formOpen = ref(false);
-const pageError = ref<string | null>(null);
 const overbookRow = shallowRef<WaitlistOut | null>(null);
 const overbookMessage = ref('');
 const removing = shallowRef<WaitlistOut | null>(null);
@@ -153,18 +151,16 @@ const today = computed(() => todayIn(settings.value?.timezone ?? FALLBACK_ZONE))
 const when = (row: WaitlistOut): string => `${formatDay(row.date, locale.value)} · ${formatTime(row.preferred_time, locale.value)}`;
 
 async function attempt(work: () => Promise<void>): Promise<boolean> {
-  pageError.value = null;
   try {
     await work();
     return true;
   } catch (caught) {
-    pageError.value = (caught as Error)?.message || t('reservation.waitlist.actions.failed');
+    toastError((caught as Error)?.message || t('reservation.waitlist.actions.failed'));
     return false;
   }
 }
 
 async function convertEntry(row: WaitlistOut, overbook: boolean): Promise<void> {
-  pageError.value = null;
   try {
     const done = await convert.run({ id: row.id, overbook });
     const booked = done.reservation;
@@ -181,7 +177,7 @@ async function convertEntry(row: WaitlistOut, overbook: boolean): Promise<void> 
       overbookRow.value = row;
       overbookMessage.value = failure.message ?? '';
     } else {
-      pageError.value = failure?.message || t('reservation.waitlist.actions.failed');
+      toastError(failure?.message || t('reservation.waitlist.actions.failed'));
     }
   }
 }
@@ -218,15 +214,6 @@ async function confirmRemove(): Promise<void> {
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      dismissible
-      data-testid="reservation-waitlist-page-error"
-      :heading="$t('reservation.waitlist.actions.failed')"
-    >
-      {{ pageError }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

@@ -49,6 +49,7 @@ def _told(ctx: OperationContext, name: str, note_id, conversation: Conversation)
         },
         "description": "Leaves an internal note on an email conversation for the team; the other side never sees it.",
         "risk": "normal",
+        "check": "email_inbox.conversation.find",
     },
 )
 def add_note(ctx: OperationContext, data: NoteAddIn) -> dict:

@@ -12,14 +12,14 @@ import { type Choice, countOf } from '../../../sale/frontend/lib/modifierChoice'
 import { choiceRule } from '../lib/choice-rule';
 import type { ChoiceOut } from '../operations';
 
-/** A dish's modifier group or a set menu's course, with its choices. */
+/** A dish's modifier group or a set menu's course, with its choices: a course's dishes say their product. */
 export interface PickGroup {
   id: string;
   name: string;
   min_choices: number;
   max_choices: number;
   allow_repeat: boolean;
-  options: ChoiceOut[];
+  options: (ChoiceOut & { product_id?: string })[];
 }
 
 const props = defineProps<{ group: PickGroup; choice: Choice; money: Money | undefined }>();

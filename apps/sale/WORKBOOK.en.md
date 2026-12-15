@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:9e63849edbfe -->
+<!-- from WORKBOOK.md sha256:7f1cab0c0031 -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -135,9 +135,11 @@ or with the phone's back button. Two areas:
   ("All" first and, with Services, "Services" after it; the rest, in the position the business gave them
   and, at equal position, by name: INVENTORY-F08; each with its whole name, on two lines if it is very
   long; if they do not all fit, the strip slides and, from the moment it opens, fades the edge that hides
-  more), the magnifier that opens the search ("Search product…", by name or SKU; with Services it also
-  searches its services), the microphone key ("Speak") and the grid: articles with their initials, their
-  unit and their price (what is sold out, greyed with "Sold out"), and at the end the "Open price" tile. In
+  more), the magnifier that opens the search ("Search product…", by name or SKU, each article with its price
+  and, when it is not for one unit, the quantity it is for, "€32.00 / kg"; with Services it also searches its
+  services), the microphone key ("Speak") and the grid: articles with their initials, their price and, when it
+  is not for one unit, the quantity it is for ("kg", "100 g") (what is sold out, greyed with "Sold out"), and
+  at the end the "Open price" tile. In
   "Services", each service with its initials, its duration and its price ("From", "Hourly", "Variable" or
   "Free" if it is not a fixed price). With many articles, "Load more", at the end of the grid, brings the
   next ones.
@@ -618,7 +620,7 @@ and the sheet says "This needs a manager's approval.".
 Involved: TAX-F18, BASE-F84
 
 ### SALE-F10 Sell by weight, typing the quantity
-<!-- from WORKBOOK.md sha256:326c66dabc25 -->
+<!-- from WORKBOOK.md sha256:aa7efcfd5d09 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -629,7 +631,9 @@ Steps:
 2. Type the quantity in the line's selector (e.g. 0.532).
 3. The amount is worked out again and the line shows the unit ("0.532 kg").
 In: the article's unit, its step and the quantity its price refers to, from Inventory.
-Out: the line with its quantity and its unit frozen.
+Out: the line with its quantity and its unit frozen. Once sent to the kitchen, the line says "0.532 kg" where
+one sold by units says "×2". The receipt, on screen and on paper, and the bill write the line as the POS does,
+with the price of the quantity it refers to: "0.532 kg × €18.00 / kg" (on paper, under the name and with "x").
 If it fails: a quantity that does not fit the unit's step is refused with "The quantity does not fit
 the step of the product (…)." and the line stays as it was. There is no scale reader.
 Involved: INVENTORY-F26
@@ -766,7 +770,7 @@ any charge.
 Involved: BASE-F84, BASE-F85
 
 ### SALE-F15 Comp a line
-<!-- from WORKBOOK.md sha256:76404231c9d1 -->
+<!-- from WORKBOOK.md sha256:b1c248a6e7c2 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -775,8 +779,9 @@ Steps:
 1. On the line, tap the gift ("Comp / un-comp line"). Also on a line already sent to the kitchen,
    because what is comped is usually what was already served: the dessert on the house or the dish
    that came out wrong.
-2. The line goes to 0 with the "Comp" mark; tapping it again charges it again. A sent line stays on the
-   check with its order, and the kitchen gets nothing new.
+2. The line goes to 0 with the "Comp" mark, and its amount is struck through: what it would cost without
+   the comp, with its line discount and its options. Tapping it again charges it again. A sent line stays
+   on the check with its order, and the kitchen gets nothing new.
 In: nothing from other apps.
 Out: the comped line: it adds no money or VAT, but the sale notice carries it so that Inventory lowers
 the stock; the sale keeps the cost of what was comped, which only whoever sees the costs sees: to anyone
@@ -1057,7 +1062,7 @@ no longer exists does not stay on screen.
 Involved: TABLE-F33
 
 ### SALE-F23 Split a table's check
-<!-- from WORKBOOK.md sha256:1b8ef0701770 -->
+<!-- from WORKBOOK.md sha256:ea683f565dc8 -->
 Status: done — the "Split check" button belongs to Tables' table control (TABLE-F17)
 Vertical: restaurant
 Actor: employee, manager
@@ -1067,13 +1072,16 @@ Steps:
 2. The lines move whole to the new check with their amount, their VAT and their kitchen round. With no
    lines, the new check is born empty.
 In: the check and the lines that move.
-Out: two open checks that add up to the same as the original to the cent (announces: check opened).
+Out: two open checks that add up to the same as the original to the cent (announces: check opened). The
+new one is born with the same "Ticket discount" percent as the original, also when it is born empty, and
+the lines move with the discount they already had; a fixed amount is shared between the two in
+proportion to what each one holds. What a manager authorised is not asked again when charging.
 If it fails: if another device is charging that check, the split waits and, if it charged it, is refused
 ("The check changed…") without moving anything.
 Involved: TABLE-F17
 
 ### SALE-F24 Merge the checks of two tables
-<!-- from WORKBOOK.md sha256:f465ee7cdca5 -->
+<!-- from WORKBOOK.md sha256:9aa685151e50 -->
 Status: done — the "Merge" button belongs to Tables' table control (TABLE-F16)
 Vertical: restaurant
 Actor: employee, manager
@@ -1083,7 +1091,12 @@ Steps:
 2. The uncharged lines of one move to the other and the empty one is left voided.
 In: the two checks.
 Out: a single check; the lines are moved without creating them again, so what was already sent to the
-kitchen is not sent again. The absorbed one is left voided and says which one it was merged with: the
+kitchen is not sent again. Merging does not change what is owed: the one that stays adds up what both
+owed. If both had the same "Ticket discount", it stays in the footer of the one that stays; if not, each
+one's percent moves to its own lines, on top of whatever the line already had (10 % on a line at −10 %
+leaves it at −19 %), and one's never lowers the other's lines. Fixed amounts add up, and what a manager
+authorised is not asked again when charging. A line left this way with more discount than the business's
+maximum, with nobody having authorised it, asks for a manager's approval when charging. The absorbed one is left voided and says which one it was merged with: the
 POS that had it on screen, on this device or another, moves to the one that stays with the notice "That
 check was joined with another one: the screen shows the joined check.", never "closed on another
 device"; if at that moment it was saving a change on it, it first finishes that change. Repeating it
@@ -1342,7 +1355,7 @@ becomes "No" with the window open, the void is refused and nothing is voided, ev
 Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:d751fbb8b8b6 -->
+<!-- from WORKBOOK.md sha256:f3d645e515b0 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1357,7 +1370,7 @@ Steps:
    share of each marked line, without going over what is left). With two or more units to refund, "Units
    that go back" shows to choose how many (a whole number: with decimals, the box says "Enter a whole
    number of units.", the line keeps the ones it had and "Refund" waits until it is corrected). A line part of which already came back says "1 of 2
-   already returned"; one that came back whole shows as "Already returned". Without marking anything only
+   already returned" ("1 kg of 3 kg already returned" when it is sold by weight); one that came back whole shows as "Already returned". Without marking anything only
    money is refunded.
 4. Change the "Refund amount" of each method if only part goes back. If the original method is no longer
    available, choose another in "Give it back through", among the methods the POS offers. If the refund leaves the
@@ -1676,7 +1689,7 @@ kitchen; it never writes it in the note.
 Involved: SALE-F13, SALE-F20, SALE-F40, INVENTORY-F35, KITCHEN-F32, CUSTOMER-F32
 
 ### SALE-F42 Choose the modifiers of a dish in a menu
-<!-- from WORKBOOK.md sha256:aa1c4f5d73c2 -->
+<!-- from WORKBOOK.md sha256:cfed39ae3cca -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1709,12 +1722,12 @@ weighs its catalog price and shows on its own line with its rate under its dish,
 (MODIFIER-F07). If with the options everything goes to the same category, the menu stays on one line. The options do
 not move stock (COMBO-F10).
 If it fails: Modifiers' reasons show inside the sheet, under the dish they refer to ("Choose at least 1 in «Meat
-doneness»."…), and a menu with a required group left unchosen does not go into the check, not through the assistant
-or the API either, so it never reaches the kitchen without the meat doneness. If a dish's groups cannot be read, the
+doneness»."…), and a menu with a required group left unchosen does not go into the check, not through the assistant,
+the API or the table's QR either (which refuses it when sent), so it never reaches the kitchen without the meat doneness. If a dish's groups cannot be read, the
 sheet says so under that dish with "Retry" and the menu cannot be added. Without Modifiers active, the dishes are
 chosen without options, as today.
 Involved: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F10, COMBO-F11, MODIFIER-F06,
-MODIFIER-F07, MODIFIER-F08
+MODIFIER-F07, MODIFIER-F08, ONLINE_ORDER-F04
 
 ### SALE-F43 Read what was sold line by line
 <!-- from WORKBOOK.md sha256:96f38a755607 -->
@@ -1781,7 +1794,7 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:044bab4ae99d -->
+<!-- from WORKBOOK.md sha256:5f75e9f39c68 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1813,9 +1826,10 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | The quick note said when changing or deleting it, likewise | see sales | F36 | `sale.quick_note.find` |
 | The section of an open-price line, likewise; none when the line goes at a VAT category | see sales | F09 | `sale.order_line.department` |
 | The service of a line, among those offered, likewise | see sales | F38 | `sale.order_line.service` |
-| The menu of a line, as Menus and combos looks it up, likewise | see sales | F12 | `sale.order_line.menu` |
+| The menu of a line, as Menus and combos looks it up, likewise | build the check, charge or uncapped discount | F12 | `sale.order_line.menu` |
+| A dish picked from a menu, said by its product, within the menu of its line and as Menus and combos looks it up to charge it: what the assistant's card reads to name it | build the check, charge or uncapped discount | F12 | `sale.order_line.dish` |
 | The payment method of a charge, by its name or its type, likewise | see sales | F01, F02, F03 | `sale.payment_method.find` |
-| The customer of a charge, by their name, phone or email, as Customers looks them up, likewise; none when none is said (a check is charged with its own); naming one also takes the permission to take payments | see sales | F04, F05 | `sale.sale.customer` |
+| The customer of a charge, by their name, phone or email, as Customers looks them up, likewise; none when none is said (a check is charged with its own); naming one also takes the permission to take payments, at the till or with a discount over the limit | see sales | F04, F05 | `sale.sale.customer` |
 | The name of a record a write of Sales touches, by its id, and that of a refund, by its sale ("Refund of sale 20261014-0007"), by which Services names the one that gives sessions back (SERVICE-F26); a check already charged, by its title and the number of its sale ("Table 4 · 20261014-0007"; with no title, the number alone), and the Inventory category of a line sold, by whose name Reports groups the lines (REPORTS-F01): only for the assistant's card and the data of a report; what does not exist or the person asking may not read goes unnamed | see sales | F20, F32, F35 | `sale.record.get` |
 | The name of several checks at once, by their ids (up to 100), as `sale.record.get` names them, in the same queries for one as for a hundred and with a single question to Tables: with it Customers names the page of linked orders of a card (CUSTOMER-F19); a check Sales does not have is left out | see sales | F20 | `sale.order.names` |
 | The sale whose ticket carries a code, typed as the customer writes it, and whether the code has expired: with it Invoicing's public page opens the full invoice (INVOICE-F04); a code that opens nothing gives none | only the system | F29 | `sale.receipt_code.resolve` |

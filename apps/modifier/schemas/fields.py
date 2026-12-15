@@ -22,6 +22,9 @@ SAY_WHICH_GROUP = _("Say which group: its id, or its name.")
 GROUP = gettext_noop("Group")
 OPTION = gettext_noop("Option")
 APPLIES_TO = gettext_noop("Applies to")
+#: The lists of the group form's «Applies to».
+CATEGORIES = gettext_noop("Categories")
+PRODUCTS = gettext_noop("Products")
 OWN_TAX_CATEGORY = gettext_noop("Own tax category")
 #: The forms' name for it; the model's own, «kitchen name», is the Django admin's (hub#958).
 KITCHEN_TICKET_NAME = gettext_noop("Kitchen ticket name")

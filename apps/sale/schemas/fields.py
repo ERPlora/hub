@@ -79,12 +79,17 @@ A_VOUCHER = names("sale.record.get", by="grant_id")
 # customer of a charge are read
 # as the write will find them, so the card names the one found («Bakery» when «bak» was said), never only the words.
 # Beside the id the write takes the record by, the card neither reads nor shows them (``unless``); a section and a
-# quick note name that id (``name_of``), which their own name does not say.
+# quick note name that id (``name_of``), which their own name does not say. A dish of a menu is found inside the menu
+# of its line, which is no datum of the dish: the card of the lines reads it with that menu (``assistant_lines``).
 A_SECTION_SAID = {"name_of": "id", **names("sale.department.find", by="department", as_said=True, unless=("id",))}
 A_QUICK_NOTE_SAID = {"name_of": "id", **names("sale.quick_note.find", by="quick_note", as_said=True, unless=("id",))}
 A_LINE_SECTION_SAID = names("sale.order_line.department", by="department", as_said=True, unless=("department_id",))
 A_SERVICE_SAID = names("sale.order_line.service", by="service", as_said=True, unless=("service_id",))
 A_MENU_SAID = names("sale.order_line.menu", by="combo", as_said=True, unless=("combo_id",))
+A_DISH_SAID = {
+    "name_of": "option_id",
+    **names("sale.order_line.dish", by="product", within=("group",), as_said=True, unless=("option_id",)),
+}
 A_METHOD_SAID = names("sale.payment_method.find", by="method", as_said=True, unless=("method_id",))
 A_SALE_SAID = names("sale.sale.get", by="sale", name=("number",), as_said=True, unless=("sale_id",))
 A_CUSTOMER_SAID = names("sale.sale.customer", by="customer", as_said=True, unless=("customer_id",))

@@ -111,6 +111,12 @@ def test_a_menu_line_says_its_dishes_as_the_check_paints_them(menu):
     ]
 
 
+def test_a_dish_given_by_its_choice_and_by_words_is_the_one_of_its_choice(menu):
+    """The charge takes the dish by its choice and leaves the words aside: the card says that one."""
+    lines = [{"combo_id": menu["id"], "choices": [{"option_id": menu["lentils"], "product": "Coffee"}]}]
+    assert said("sale.order.open", {"label": "Bar 2", "combo_lines": lines}, "combo_lines") == ["Menu of the day · Lentils"]
+
+
 def test_adding_a_menu_says_each_dish_with_its_modifiers_and_its_course(menu):
     order = run("sale.order.open", {"label": "Bar 2"})
     choices = [{"option_id": menu["lentils"]}, {"product": "Coffee", "group": "Desserts", "option_ids": [menu["oat"]]}]
@@ -169,6 +175,15 @@ def test_a_service_line_says_the_price_it_was_booked_at():
 def test_a_product_that_is_not_there_leaves_the_lines_counted(burger):
     lines = [{"product_id": burger["id"]}, {"product_id": str(uuid.uuid4()), "is_gift": True}]
     assert said("sale.order.open", {"label": "Bar 2", "lines": lines}, "lines") is None
+
+
+def test_a_dish_that_is_not_there_names_no_dish_of_a_menu_added(menu):
+    """The card is drawn, and says the dishes as it says any list it cannot name: never a dish by a guess."""
+    order = run("sale.order.open", {"label": "Bar 2"})
+    choices = [{"option_id": str(uuid.uuid4())}, {"product": "cof"}]
+    arguments = {"order_id": str(order.id), "combo_id": menu["id"], "choices": choices}
+    shown = str(field("sale.order.add_combo_line", arguments, "choices")["value"])
+    assert "Lentils" not in shown and "Coffee" not in shown
 
 
 def test_a_modifier_that_is_not_there_leaves_the_lines_counted(burger):

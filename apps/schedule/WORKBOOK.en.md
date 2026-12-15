@@ -123,28 +123,30 @@ hours). On a phone it is the same table, with the day and its status; **Hours** 
 with its arrow.
 
 ### Special days
-<!-- from WORKBOOK.md sha256:ea1729ecba6e -->
-Here go the exceptions to your week. In "Special days" you note a single day, closed or with other hours, such as a
-holiday, which can repeat every year, like Christmas. In "Overrides" you note a run of dates with other hours or
-closed, such as your vacation or summer hours. A special day wins over an override, and both win over the week. Tap a
-row to correct it, or tap **Delete** on it to remove it.
+<!-- from WORKBOOK.md sha256:ac118e551541 -->
+Here go the exceptions to your week, in two tabs. In **Special days** you note a single day, closed or with other
+hours, such as a holiday, which can repeat every year, like Christmas. In **Overrides** you note a run of dates with
+other hours or closed, such as your vacation or summer hours. A special day wins over an override, and both win over
+the week. Tap a row to correct it, or tap **Delete** on it to remove it.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:6127e513a7ee -->
-Two tables, one under the other, each with its title.
+<!-- from WORKBOOK.md sha256:6f9d8abafee5 -->
+Above the table, the tabs **Special days** (the one that opens) and **Overrides**, with a single table each that
+fills the screen. A link or a reload opens the same tab, and switching tabs makes the table left behind forget its
+search, its filters and its page.
 
-- **Special days**: columns **Date**, **Name**, **Status** ("Closed" or its hours, interval by interval)
-  and **Yearly** ("Yes"/"No"); the search box "Search special day…", the funnel "Special day filters" with
-  date (from–to), name, status and yearly, sort by column and 50 per page. **+** opens **New special
-  day**: **Date**, **Name** ("Name (e.g. Christmas)"), **Status** ("Closed" or "Open (with hours)"; it
-  starts on Closed), the same interval editor, **Repeats every year**, **Notes** and **Add day**. Row
-  actions: **Edit** (or tapping the row; the same form, "Edit · {name}", with **Save**) and **Delete**.
-- **Overrides** (the temporary changes): columns **From**, **To**, **Reason** and **Status**; the search
-  box "Search override…", the funnel "Override filters" with dates, reason and status, and the same
-  controls. Each table names its funnel, so it is not mistaken for the other's. On a phone, each table shows
-  the date and the name (or the reason); the rest shows when the row opens with its arrow.
-  **+** opens **New override**: **From**, **To**, **Reason**, **Status**, the interval editor and **Add
-  override**. Row actions: **Edit** and **Delete**.
+- **Special days**: columns **Date**, **Name**, **Status** ("Closed" or its hours, interval by interval) and
+  **Yearly** ("Yes"/"No"); the search box "Search special day…", the funnel "Special day filters" with date
+  (from–to), name, status and yearly, sort by column and 50 per page. On a phone it shows the date and the name; the
+  rest shows when the row opens with its arrow. **+** opens **New special day**: **Date**, **Name** ("Name (e.g.
+  Christmas)"), **Status** ("Closed" or "Open (with hours)"; it starts on Closed), the same interval editor,
+  **Repeats every year**, **Notes** and **Add day**. Row actions: **Edit** (or tapping the row; the same form,
+  "Edit · {name}", with **Save**) and **Delete**.
+- **Overrides** (the temporary changes): columns **From**, **To**, **Reason** and **Status**; the search box
+  "Search override…", the funnel "Override filters" with dates, reason and status, sort by column and 50 per page.
+  On a phone it shows the start date and the reason; the rest shows when the row opens with its arrow. **+** opens
+  **New override**: **From**, **To**, **Reason**, **Status**, the interval editor and **Add override**. Row
+  actions: **Edit** (or tapping the row; "Edit · {reason}", with **Save**) and **Delete**.
 - Delete asks for confirmation: "Delete" · "«{name}» will be deleted. This cannot be undone." with
   **Cancel** and **Delete**.
 
@@ -162,13 +164,13 @@ and **Save**, which confirms with "Saved". Whoever cannot change the settings se
 able to change it and without **Save**.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:bba133ae1b6c -->
+<!-- from WORKBOOK.md sha256:755b0ee6cbd2 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives; the week is not painted until the settings are there too (otherwise it would be sorted wrong). |
 | Empty | "No special days." or "No overrides."; with a search or a filter, "No results". The week always has seven rows. |
-| Error | The table's notice with "Retry", which says which one did not load ("The opening hours could not be loaded.", "The special days could not be loaded.", "The overrides could not be loaded." or "The settings could not be loaded.") and then the cause. A form's refusal shows inside the form, without losing what was typed, and each refused field (date, name, reason, notes) says its reason under it and loses it as soon as that field is corrected, even if another one says the same (hub#888); a row action's (delete, confirm the week, save the settings), above the table or the form. With the settings unread, **Week starts** is not shown, so as not to save a value that has not been read. |
+| Error | The table's notice with "Retry", which says which one did not load ("The opening hours could not be loaded.", "The special days could not be loaded.", "The overrides could not be loaded." or "The settings could not be loaded.") and then the cause. A form's refusal shows inside the form, without losing what was typed, and each refused field (date, name, reason, notes) says its reason under it and loses it as soon as that field is corrected, even if another one says the same (hub#888); that of deleting or confirming the week, in a notice that floats and leaves on its own, without moving the table; that of saving the settings, above the form. With the settings unread, **Week starts** is not shown, so as not to save a value that has not been read. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not show; if they arrive through another door, "You do not have permission". |
@@ -242,7 +244,7 @@ not sent: "Enter opening and closing times, or mark it as closed".
 Involved: Appointments and Reservations (they read the hours on the next booking)
 
 ### SCHEDULE-F03 Confirm the default week
-<!-- from WORKBOOK.md sha256:e93ab9e74518 -->
+<!-- from WORKBOOK.md sha256:63639620a704 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Home, Hours
@@ -263,7 +265,7 @@ of confirming, a day is saved (SCHEDULE-F02) or several at once (SCHEDULE-F14), 
 a temporary change does not confirm the week. The done step stays on the list with the same line, which
 names no day and no hour: the assistant says it is done and, asked which hours there are, reads them in
 Schedules (SCHEDULE-F01), never from the step (BASE-F12).
-If it fails: above the table: "There are no weekly opening hours to confirm." if no day is saved (it cannot be
+If it fails: in a notice that floats: "There are no weekly opening hours to confirm." if no day is saved (it cannot be
 reached from the screen: the notice only shows when there is a week).
 Involved: BASE-F01, BASE-F12
 
@@ -293,12 +295,12 @@ name or one of only spaces, under the name. A date that had a deleted special da
 Involved: Appointments, Reservations
 
 ### SCHEDULE-F05 Add a temporary change
-<!-- from WORKBOOK.md sha256:65cdd7daaa65 -->
+<!-- from WORKBOOK.md sha256:19bd60ae5485 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Special days
 Steps:
-1. In the "Overrides" table, tap **+** (New override).
+1. In the **Overrides** tab, tap **+** (New override).
 2. Pick **From** and **To** in the calendar and type the **Reason** (all three required).
 3. Leave **Closed** (the business's holidays) or choose "Open (with hours)" and pick the times of the
    intervals that apply on those dates (summer hours).

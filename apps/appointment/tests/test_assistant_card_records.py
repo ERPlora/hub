@@ -283,11 +283,16 @@ def test_an_employee_reads_no_series_of_somebody_else(salon):
 
 @HUB_DB
 def test_a_block_the_person_may_not_read_is_left_out(salon):
+    """Whoever may neither see the schedule nor manage it is told no block; whoever manages it without seeing it is
+    told the one they remove."""
     diary = make_diary(salon)
     arguments = {"id": str(diary.training.id)}
-    assert "id" in shown("appointment.blocked_time.delete", arguments)  # positive control
-    said = shown("appointment.blocked_time.delete", arguments, ctx=without({"appointment.view_schedule"}))
-    assert said == {}
+    shown_to_all = shown("appointment.blocked_time.delete", arguments)
+    assert "id" in shown_to_all  # positive control
+    managing = without({"appointment.view_schedule"})
+    assert shown("appointment.blocked_time.delete", arguments, ctx=managing) == shown_to_all
+    blind = without({"appointment.view_schedule", "appointment.manage_schedule"})
+    assert shown("appointment.blocked_time.delete", arguments, ctx=blind) == {}
 
 
 @HUB_DB
@@ -344,18 +349,27 @@ def test_an_appointment_by_a_number_that_is_not_theirs_or_not_there_is_left_out_
 
 
 def test_every_write_that_takes_an_appointment_by_its_number_says_it_as_the_agenda_tells_it():
-    """Any app's write whose datum names an appointment by its number when the id is not known (Appointments' own,
-    Online booking's) reads it by that number as the Agenda tells it, never shows the number as sent."""
-    by_number = {}
+    """A write's datum that names an appointment when its id is not known is never shown as sent. Appointments' own
+    read it by its number as the Agenda tells it, with the read they check it with before their card (hub#3364).
+    Online booking's read it as their write finds the booking, with a read of their own that asks for what the write
+    asks for (its tests say how the card names it)."""
+    beside_the_id = {}
     for name, op in sorted(registry.items()):
         props = op.input.model_json_schema().get("properties", {}) if op.kind == "command" else {}
         for datum, prop in props.items():
             record = props.get(prop.get("name_of"), {}).get("refers", {})
             if record.get("read") == "appointment.appointment.get":
-                by_number[f"{name}:{datum}"] = prop.get("refers")
-    assert len(by_number) >= len(ON_AN_APPOINTMENT) + 5
-    mark = {"read": "appointment.appointment.get", "by": "number", "name": ["label"], "unless": ["id"]}
-    assert by_number == dict.fromkeys(by_number, mark)
+                beside_the_id[f"{name}:{datum}"] = prop.get("refers") or {}
+    checked = "appointment.appointment.find"
+    by_number = {datum: mark for datum, mark in beside_the_id.items() if mark.get("read") == checked}
+    assert len(by_number) >= len(ON_AN_APPOINTMENT)
+    assert by_number == dict.fromkeys(by_number, {"read": checked, "by": "number", "name": ["label"], "unless": ["id"]})
+    as_the_write_finds_it = {datum: mark.get("read") for datum, mark in beside_the_id.items() if datum not in by_number}
+    assert as_the_write_finds_it == {
+        f"online_booking.booking.{write}:{datum}": "online_booking.booking.find"
+        for write in ("cancel", "complete", "confirm", "delete", "no_show")
+        for datum in ("number", "customer")
+    }
 
 
 @HUB_DB

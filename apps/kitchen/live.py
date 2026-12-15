@@ -17,8 +17,9 @@ from apps.kitchen.events import (
     TICKET_EVENTS,
 )
 
-#: The names of the products and categories of the routing are Inventory's; a product recovered from a separate copy is
-#: the same one again (INVENTORY-F34), so the routing that left it out shows it back.
+#: The names of the products and categories of the routing, and of the categories a station receives, are Inventory's; a
+#: product recovered from a separate copy is the same one again (INVENTORY-F34), so the routing that left it out shows
+#: it back.
 CATALOGUE = [
     "inventory.product.updated",
     "inventory.product.deleted",
@@ -45,7 +46,8 @@ live(
     "kitchen.ticket.notices",
     on=["kitchen.ticket.received", "kitchen.ticket.created", "sale.order.fired"],
 )
-live("kitchen.station.list", on=BOARD)
+# «Receives» says the names of Inventory's categories.
+live("kitchen.station.list", on=[*BOARD, *CATALOGUE])
 live("kitchen.routing.list", on=[*STATION_EVENTS, ROUTING_CHANGED, *CATALOGUE])
 live("kitchen.settings.get", on=[SETTINGS_UPDATED])
 live("kitchen.log.list", on=[*TICKET_EVENTS, *STATION_EVENTS])

@@ -97,6 +97,23 @@ describe('basket', () => {
     expect(JSON.stringify(sent)).not.toMatch(/price/);
   });
 
+  it('adds the options of each dish of a set menu once per pick of it, and sends them with the dish', () => {
+    const rare = { id: 'r1', name: 'Rare', price_delta: 0 };
+    const cheese = { id: 'x1', name: 'Cheese', price_delta: 100 };
+    const hake = { ...HAKE, options: [rare, cheese] };
+    const withOptions = { ...menu, picks: [LENTILS, hake, hake] };
+    expect(lineAmount(withOptions)).toBe(1350 + 2 * (200 + 100));
+    expect(toSend(addLine([], withOptions))[0]).toEqual({
+      combo_id: 'm1',
+      choices: [
+        { option_id: 'c1', quantity: 1 },
+        { option_id: 'c2', quantity: 2, option_ids: ['r1', 'x1'] },
+      ],
+      quantity: 1,
+      notes: '',
+    });
+  });
+
   it('sends a weighed dish with the quantity typed, in its unit', () => {
     const sent = toSend(addLine([], prawns(0.532)));
     expect(sent).toEqual([{ product_id: 'p9', option_ids: [], quantity: 0.532, notes: '' }]);

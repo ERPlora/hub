@@ -190,7 +190,8 @@
     "availability": {
       "title": "Disponibilidad",
       "occupancy": "Ocupación",
-      "slots": "Franjas horarias",
+      "slots": "Franjas",
+      "views": "Listas de disponibilidad",
       "blocked": "Fechas bloqueadas",
       "date": "Fecha",
       "hours": "Horario: {spans}",
@@ -273,7 +274,7 @@
       "minAdvance": "Antelación mínima (horas)",
       "maxAdvance": "Días máximos de antelación",
       "duration": "Duración por defecto (minutos)",
-      "noShowWindow": "Liberar una reserva sin confirmar tras (minutos)",
+      "noShowWindow": "Liberar sin confirmar tras (minutos)",
       "autoConfirm": "Confirmar solas las reservas nuevas",
       "autoConfirmHint": "Una reserva confirmada aparta su mesa en el plano de sala.",
       "requirePhone": "Teléfono obligatorio",

@@ -14,7 +14,7 @@ from live.errors import Conflict, InvalidPayload, PermissionDenied
 
 from base.models import HubUser, Membership
 from base.queries.people import hub_user_of, team
-from base.services.assignees import assignee, check_assignment, give
+from base.services.assignees import assignee, check_assignment, give, said_assignee
 from base.services.sessions import ensure_hub_user
 from base.tenancy.tests.business import A, B, HUB_DB, in_business_a
 
@@ -102,6 +102,22 @@ def test_a_read_finds_me_by_the_callers_own_row_and_makes_nobody(staff):
     assert not HubUser.objects.filter(username="nadia").exists()
     # A write makes it: whoever entered before their row existed takes the conversation as themselves.
     assert assignee(ctx_of(newcomer), assignee_id=None, reference="me", unassign=False).username == "nadia"
+
+
+def test_what_a_card_says_of_the_person_said_is_their_name_as_a_colleague_reads_it(staff):
+    """The read an inbox's card names the person with: by id, by name or «me», read as the team shows them, without
+    making anybody's row; nobody when nobody is said."""
+    luis = ctx_of(staff["luis"].account)
+    marta = {"id": staff["marta"].pk, "name": "Marta Ruiz"}
+    assert said_assignee(luis, None, "marta@example.com") == marta
+    assert said_assignee(luis, staff["marta"].pk, None) == marta
+    assert said_assignee(luis, None, "me") == {"id": staff["luis"].pk, "name": "Luis"}
+    assert said_assignee(luis, None, "") == {"id": None, "name": ""}
+    newcomer = get_user_model().objects.create_user(username="nadia", password="pw")
+    Membership.objects.create(user=newcomer, host=A.key, role=Membership.Role.EMPLOYEE)
+    with pytest.raises(InvalidPayload):
+        said_assignee(ctx_of(newcomer), None, "me")
+    assert not HubUser.objects.filter(username="nadia").exists()
 
 
 def row(assigned: HubUser | None) -> SimpleNamespace:

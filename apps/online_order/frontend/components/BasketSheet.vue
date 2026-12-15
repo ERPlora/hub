@@ -18,6 +18,7 @@ import { IonItem, IonLabel, IonList, IonNote } from '@ionic/vue';
 import { computed } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { dishLabel } from '../../../sale/frontend/lib/comboChoice';
 import { type AheadDetails, type Way, zoneFor } from '../lib/ahead';
 import { basketTotal, type BasketLine, lineAmount, MAX_MEASURE, MAX_QUANTITY, PORTION_UNIT } from '../lib/basket';
 import type { MenuZoneOut } from '../operations';
@@ -54,7 +55,7 @@ const charge = computed(() =>
 const belowMinimum = computed(() => !!zone.value && dishes.value < zone.value.min_order);
 
 function picked(line: BasketLine): string {
-  return line.picks.map((pick) => pick.name).join(', ');
+  return line.picks.map((pick) => dishLabel({ product_name: pick.name, quantity: 1, modifiers: pick.options?.map((option) => option.name) })).join(', ');
 }
 </script>
 

@@ -659,7 +659,7 @@ If it fails: Customers' reasons (for example, an email that is not valid).
 Involved: Customers, BASE-F119
 
 ### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
-<!-- from WORKBOOK.md sha256:8ced970aba23 -->
+<!-- from WORKBOOK.md sha256:dee5fcd0bc5f -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -673,8 +673,12 @@ Steps:
    the subject, the text and the attachments. You send it when you confirm; if you ask for changes, it shows it again.
    A file you hand it in the conversation (a photo, a PDF) goes attached if you ask ("send this quote to
    pedidos@proveedor.es"), and the card names it among the attachments.
-4. It also assigns, changes the status, leaves notes and moves conversations, always with its card before doing
-   anything.
+4. It also assigns, changes the status, leaves notes, links the customer record and moves conversations, always with
+   its card before doing anything. The card says the conversation, the person and the record it is going to touch as
+   the action finds them ("Conversation: Ana López", "Assigned to: Luis Gil"), never the words you said; if what you
+   say fits several or none, no card comes and the assistant asks which one. Assigning it to someone without access
+   to its account brings no card either: the assistant says so before the "yes" ("Pablo Vera has no access to this
+   email account.").
 In: what the person asks, with their accounts and permissions, and the files they hand it in the conversation.
 Out: the same as on the screen: the same operations and the same notices. What goes attached is the file the person
 handed it, as it is.
@@ -805,7 +809,7 @@ address is refused to them as an action without permission. Writing a new email 
 starts a new conversation, which says nothing about anyone.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:53ed3f1b15ca -->
+<!-- from WORKBOOK.md sha256:d9f045d70f2e -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
@@ -825,6 +829,9 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.account.get` | An account by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F02, F04, F13 |
 | `email_inbox.message.get` | An email by its id: what the card names it by when its sending is retried; it is no tool of the assistant and has no route | F12, F13 |
 | `email_inbox.account.senders` | The accounts a person can send from: what the business's email reads to offer "Send from"; it is no tool of the assistant and has no route in the API | F20 |
+| `email_inbox.conversation.find` | The conversation an action of the assistant takes by the words said (its contact, its record or its subject), as the action finds it: what the card names it by and what the action checks beforehand; it is no tool of the assistant and has no route | F07, F09, F15–F18 |
+| `email_inbox.conversation.assignee` | The person of the team it is assigned to, said in words or "me", as assigning finds them; with the conversation said, it refuses someone without access to its account, as assigning does; it is no tool of the assistant and has no route | F15 |
+| `email_inbox.conversation.customer` | The customer record that is linked, said by its name, phone or email, as linking finds it; it is no tool of the assistant and has no route | F18 |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:dfcf3556dcfc -->

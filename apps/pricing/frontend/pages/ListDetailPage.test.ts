@@ -4,7 +4,7 @@
 // SKU, From (with its unit), Price and Catalog price, «Search product or service…», 50 a page by item.
 // «+» adds a price, a row is edited or removed (asking first). A list that does not exist says so.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -23,7 +23,7 @@ const ITEMS = 'pricing.price_item.list';
 const VIP = priceList({ tax_included: true, valid_from: '2026-07-01', validity: 'From Jul 1, 2026' });
 const SHAMPOO = priceItem();
 const BULK = priceItem({ id: 'i2', min_quantity: '10.000', price: 1000 });
-const HAIRCUT = priceItem({ id: 'i3', kind: 'service', product_id: null, service_id: 's1', name: 'Haircut', sku: null, unit: null, base_price: null, price: 1500 });
+const HAIRCUT = priceItem({ id: 'i3', kind: 'service', product_id: null, service_id: 's1', name: 'Haircut', sku: null, unit: null, price_quantity: null, pricing_unit: null, base_price: null, price: 1500 });
 
 /** The page live, with the hub's business answered (`null`: it has not answered yet). */
 async function setup(options: MountOptions = {}, owner: Business | null = business()) {
@@ -64,6 +64,16 @@ describe('ListDetailPage', () => {
     expect(s.cells(HAIRCUT.id)).toEqual(['Haircut', 'Service', '—', '1', '€15.00', '—']);
     expect(s.cells(BULK.id)).toEqual(['Shampoo', 'Product', 'SH-1', '10 ud', '€10.00', '€15.00']);
     expect(s.prop('searchPlaceholder')).toBe('Search product or service…');
+  });
+
+  // hub#3632: a product sold by a measure is priced for an amount of it in a list too, and both prices say which.
+  it('the price and the catalog price of a product sold by weight say what they are for', async () => {
+    const s = await setup();
+    await s.result(LIST, VIP);
+    const prawns = priceItem({ id: 'i4', name: 'Prawns', sku: 'GAM', unit: 'g', price_quantity: '1.000', pricing_unit: 'kg', base_price: 3200, price: 3000 });
+    await s.result(ITEMS, page([prawns, HAIRCUT]));
+    expect(s.cells(prawns.id).slice(4)).toEqual(['€30.00 / kg', '€32.00 / kg']);
+    expect(s.cells(HAIRCUT.id).slice(4)).toEqual(['€15.00', '—']);
   });
 
   it('on a phone keeps the item, from how many and its price; the type, the SKU and the catalog price wait under the row', async () => {
@@ -140,6 +150,17 @@ describe('ListDetailPage', () => {
     expect(s.prop('addable')).toBe(false);
     expect(s.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['remove']);
     expect(s.prop('rowClickable')).toBe(false);
+  });
+
+  it('a refused «Activate» says why in a toast, which leaves the prices where they are', async () => {
+    const s = await setup();
+    await s.result(LIST, priceList({ is_active: false }));
+    await s.result(ITEMS, page([SHAMPOO]));
+    s.answer(409, { error: { code: 'pricing.refused', message: 'Its customer group no longer exists.' } });
+    await click(s.find('pricing-detail-activate').element);
+    await settle();
+    expect(toastError).toHaveBeenCalledWith('Its customer group no longer exists.');
+    expect(s.wrapper.find('[data-testid="pricing-detail-action-error"]').exists()).toBe(false);
   });
 
   it('a list without prices says so', async () => {

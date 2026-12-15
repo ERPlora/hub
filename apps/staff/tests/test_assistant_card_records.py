@@ -219,7 +219,9 @@ def test_what_the_person_may_not_read_is_left_out_never_said_by_its_id(needed, w
     allowed = ctx_for()
     arguments = {"id": str(target.id)}
     assert datum in shown(write, arguments, ctx=allowed)  # positive control
-    denied = ctx_for(permissions=set(allowed.permissions) - {needed})
+    # Whoever may do the write is told the record of its own app it acts on: here they may not do it either.
+    assert shown(write, arguments, ctx=ctx_for(permissions=set(allowed.permissions) - {needed})) == shown(write, arguments)
+    denied = ctx_for(permissions=set(allowed.permissions) - {needed, get(write).permission})
     said = shown(write, arguments, ctx=denied)
     assert datum not in said
     assert not AN_ID.search(str(said))

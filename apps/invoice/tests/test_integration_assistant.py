@@ -499,6 +499,9 @@ NAMED = {
     "invoice.template.update": ("template_id",),
     "invoice.template.delete": ("template_id",),
 }
+#: The records a write of invoice names through another app: a customer card, which only Customers names (a sale and a
+#: refund are named by invoicing's own reads, as its screens name an invoice's source).
+OF_OTHER_APPS = ("customer_id",)
 #: What each write sends besides its records, as the model would.
 BESIDES = {"invoice.invoice.rectify": {"reason": REASON}}
 #: The roles a business gives that run invoice's writes: each runs those its permissions let it.
@@ -665,14 +668,21 @@ def test_nobody_behind_the_request_reads_no_record_of_invoice(hub_a):
 
 
 @HUB_DB
-def test_who_may_not_see_them_reads_none_of_them_on_the_card(hub_a):
+def test_who_may_not_see_them_reads_on_the_card_only_what_their_own_writes_act_on(hub_a):
     """Whoever may issue, rectify and keep the series but see neither invoices, nor sales, nor customers (a key that only
-    writes, say) gets every record left out, never its id."""
+    writes, say) is told the records the writes it may run act on, as invoicing names them and as whoever may change a
+    record sees it; never a customer, nor anything on the card of a write it may not run, nor an id."""
     writes_only = frozenset({"invoice.add_invoice", "invoice.rectify_invoice", "invoice.manage_series"})
     with use_hub(hub_a):
         business = a_business(Scope("host", hub_a.slug))
         shown = cards(business, OperationContext(scope=Scope("host", hub_a.slug), actor="key", permissions=writes_only, language="es"))
-    assert {write: values(card) for write, card in shown.items()} == left_out()
+    names = said(business)
+    theirs = {write for write in NAMED if get(write).permission in writes_only}
+    expected = {
+        write: {**{datum: names[datum] for datum in data if write in theirs and datum not in OF_OTHER_APPS}, **BESIDES.get(write, {})}
+        for write, data in NAMED.items()
+    }
+    assert {write: values(card) for write, card in shown.items()} == expected
     assert all(no_id(card) for card in shown.values())
 
 

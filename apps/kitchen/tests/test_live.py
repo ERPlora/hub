@@ -61,7 +61,8 @@ def test_each_live_query_and_its_events():
             events.TICKET_CREATED,
             events.SALE_ORDER_FIRED,
         ],
-        "kitchen.station.list": BOARD,
+        # «Receives» says the names of Inventory's categories.
+        "kitchen.station.list": [*BOARD, *CATALOGUE],
         "kitchen.routing.list": [
             *events.STATION_EVENTS,
             events.ROUTING_CHANGED,

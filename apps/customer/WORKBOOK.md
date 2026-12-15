@@ -115,18 +115,23 @@ NIF…» (busca también la empresa), que no mira el email ni el teléfono. En l
 Tocar una fila abre la ficha.
 
 #### Ficha de cliente
-El nombre y los botones que permite el perfil: **Editar**, **Eliminar**, **Fusionar con…** y
-**Borrar datos personales** (el empleado ve **Fusionar con…**, que hace con el PIN de un responsable).
-Bloques: los datos (Email, Teléfono, NIF/CIF, Empresa, Dirección,
-Etapa, Origen, Canal preferido, Compras, Gastado, Última compra, Activo, notas internas, cumpleaños,
-aniversario y campos personalizados); «Grupos» y «Etiquetas» con casillas; «Consentimiento de
-marketing» con una línea por canal y «Todo lo que se decidió»; «Añadir nota»; «Actividad»;
-«Compras», una tabla con la fecha, el importe y el estado de cada venta; «Pedidos enlazados», una tabla con cada
-pedido como lo nombra Ventas (mientras está abierto, su mesa, su título o su importe y la hora a la que se abrió;
-ya cobrado, su título y el número de su venta, el que se busca en Ventas; «—» si quien mira no puede ver ventas,
-nunca un identificador) y cuándo se enlazó; y al final los bloques de otras apps (hoy, el
-«Historial de visitas» de Citas). Quien no ve el contacto de los clientes tiene la ficha sin «Email» ni «Teléfono»
-y el consentimiento sin la dirección para la que se dio.
+El nombre y, debajo, tres pestañas: **Datos**, **Compras** y **Pedidos**. Abre en **Datos**. La pestaña queda en
+la dirección, así que al recargar o al abrir un enlace se ve la misma; cambiar de pestaña no añade pasos a
+**← Volver**, que sale de la ficha.
+- **Datos**: los botones que permite el perfil, **Editar**, **Eliminar**, **Fusionar con…** y **Borrar datos
+  personales** (el empleado ve **Fusionar con…**, que hace con el PIN de un responsable), y los bloques: los datos
+  (Email, Teléfono, NIF/CIF, Empresa, Dirección, Etapa, Origen, Canal preferido, Compras, Gastado, Última compra,
+  Activo, notas internas, cumpleaños, aniversario y campos personalizados); «Salud y alergias»; «Grupos» y
+  «Etiquetas» con casillas; «Consentimiento de marketing» con una línea por canal y «Todo lo que se decidió»;
+  «Añadir nota»; «Actividad»; y al final los bloques de otras apps (hoy, el «Historial de visitas» de Citas).
+- **Compras**: la tabla «Compras», que ocupa la pantalla, con la fecha, el importe y el estado de cada venta.
+- **Pedidos**: la tabla «Pedidos enlazados», que ocupa la pantalla, con cada pedido como lo nombra Ventas (mientras
+  está abierto, su mesa, su título o su importe y la hora a la que se abrió; ya cobrado, su título y el número de su
+  venta, el que se busca en Ventas; «—» si quien mira no puede ver ventas, nunca un identificador) y cuándo se
+  enlazó.
+
+Quien no ve el contacto de los clientes tiene la ficha sin «Email» ni «Teléfono» y el consentimiento sin la
+dirección para la que se dio.
 
 ### Grupos
 Los grupos ordenan a tus clientes, por ejemplo «Socios» o «Empresas». Aquí los creas, les cambias el nombre o el
@@ -276,15 +281,17 @@ Actor: todos
 Pantalla: Ficha de cliente
 Pasos:
 1. Desde **Clientes**, toca la fila.
-2. La ficha enseña todos sus datos (también notas internas, cumpleaños, aniversario y campos personalizados; un
-   cumpleaños sin año, como «12 de marzo»), sus grupos y etiquetas, su consentimiento por canal, la actividad (más
-   reciente primero, 50 por página; cada entrada dice cuándo y quién: la persona por su nombre (el de Mi perfil o,
-   sin él, el de su cuenta) o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el correo
-   entero; la API key por el suyo, o «Lo hizo la plataforma» cuando no la hizo nadie en persona, como la compra
-   que apunta una venta cobrada, una automatización o una recuperación desde una copia aparte), sus compras y los
-   bloques de otras apps. El email, el teléfono y la dirección para la que se dio cada consentimiento, solo a
-   quien ve el contacto de los clientes.
-3. **← Volver** regresa a la lista.
+2. La ficha abre en su pestaña **Datos**, que enseña todos sus datos (también notas internas, cumpleaños,
+   aniversario y campos personalizados; un cumpleaños sin año, como «12 de marzo»), sus grupos y etiquetas, su
+   consentimiento por canal, la actividad (más reciente primero, 50 por página; cada entrada dice cuándo y quién:
+   la persona por su nombre (el de Mi perfil o, sin él, el de su cuenta) o, si no tiene ninguno, por lo que va antes
+   de la @ de su correo, nunca el correo entero; la API key por el suyo, o «Lo hizo la plataforma» cuando no la hizo
+   nadie en persona, como la compra que apunta una venta cobrada, una automatización o una recuperación desde una
+   copia aparte) y los bloques de otras apps. El email, el teléfono y la dirección para la que se dio cada
+   consentimiento, solo a quien ve el contacto de los clientes.
+3. Las pestañas **Compras** y **Pedidos** enseñan sus compras y sus pedidos enlazados, cada una con
+   su tabla a toda la pantalla. Al recargar se ve la misma pestaña.
+4. **← Volver** regresa a la lista, esté en la pestaña que esté.
 Entra: la ficha y, aparte, su actividad, sus compras y su historial de consentimientos.
 Sale: nada; solo lectura. Si otra persona la cambia mientras está abierta, se ve el cambio sin
 recargar.
@@ -662,7 +669,8 @@ Pasos:
 Entra: el pedido y el cliente (o ninguno), con el permiso de quien está en la caja.
 Sale: el enlace cliente ↔ pedido y su aviso (`customer.order.linked` o `customer.order.unlinked`).
 Venta lo lee para devolver el cliente a la cuenta (CUSTOMER-F17) y, al cobrar una cuenta sin decir el
-cliente (por el asistente o la API), para que la venta sea suya (SALE-F01).
+cliente (por el asistente o la API), para que la venta sea suya (SALE-F01). La ficha del cliente lo enseña en su
+pestaña **Pedidos**.
 Si falla: la venta sigue; Venta avisa «No se ha podido unir el cliente a la cuenta. Vuelve a
 elegirlo.» (o con el motivo que dé Clientes). Un cliente que ya no está disponible no se enlaza.
 Implicados: SALE-F01, SALE-F17, APPOINTMENT-F17
@@ -724,10 +732,11 @@ Estado: hecho
 Actor: todos
 Pantalla: Ficha de cliente
 Pasos:
-1. Abre la ficha del cliente desde **Clientes**.
-2. En la tabla «Compras» sale cada venta con su Fecha, su Importe (en la moneda en que se cobró) y su Estado
-   («Cobrada» o «Anulada»), y cada devolución en su propia línea («Devolución», importe en negativo), la más
-   reciente primero, por páginas; se ordena por cualquiera de las tres columnas y se filtra por estado.
+1. Abre la ficha del cliente desde **Clientes** y toca su pestaña **Compras**.
+2. En la tabla «Compras», que ocupa la pantalla, sale cada venta con su Fecha, su Importe (en la moneda en que se
+   cobró) y su Estado («Cobrada» o «Anulada»), y cada devolución en su propia línea («Devolución», importe en
+   negativo), la más reciente primero, por páginas; se ordena por cualquiera de las tres columnas y se filtra por
+   estado.
 Entra: el historial de compras de la ficha.
 Sale: nada; solo lectura.
 Si falla: «Sin compras.» si no hay ninguna.
@@ -1037,11 +1046,14 @@ enseña ese nombre, que la unión no usa: dice solo las dos fichas que se juntan
 (cambiar, eliminar o borrar los datos de una ficha, ponerle grupos o etiquetas, añadirle una nota, una actividad o un
 consentimiento, retirarlo, ponerla en un pedido, y cambiar o eliminar un grupo, una etiqueta o un campo): si llega el
 id de la ficha, el grupo, la etiqueta o el campo junto al nombre de otro, la tarjeta dice solo el del id, que es el
-que se toca (hub#1280). Dicho solo por su nombre, su teléfono o su email, la tarjeta dice la ficha, el grupo, la
-etiqueta o el campo que va a tocar la acción («Cliente: Ana García» para «ana@ejemplo.com»); si no encaja con ninguno
-o encaja con varios, lo dice tal como se dijo y la acción responde que no lo encuentra o que hay varios. Si entre la
-tarjeta y el «sí» ese nombre pasa a ser de otro (otra ficha con ese email, un grupo activo con ese nombre), no se toca
-nada y sale la tarjeta nueva.
+que se toca (hub#1280). Dicho solo por su nombre (entero o una parte), su teléfono o su email, la tarjeta dice la ficha,
+el grupo, la etiqueta o el campo que va a tocar la acción, con su nombre entero («Cliente: Ana García» para «ana» o para
+«ana@ejemplo.com»). Si lo dicho no encaja con ninguno o encaja con varios, no sale ninguna tarjeta: el asistente oye
+cuáles encajan, o que no existe, y pregunta cuál. La tarjeta sale para quien puede hacer la acción, aunque no pueda ver
+la lista de clientes. En lo que aprueba un encargado (unir fichas y cambiar grupos, etiquetas o campos), la tarjeta que
+espera su aprobación nombra el registro a quien ve los clientes; quien ni los ve ni puede hacer la acción no oye ningún
+nombre: el asistente le dice que no tiene permiso. Si entre la tarjeta y el «sí» ese nombre pasa a ser de otro (otra ficha con ese email, un grupo activo con ese nombre),
+no se toca nada y sale la tarjeta nueva.
 
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
@@ -1067,6 +1079,13 @@ nada y sale la tarjeta nueva.
 | Una etiqueta por su id o por su nombre, también una no activa: lo que lee la tarjeta del asistente (BASE-F97) | ver | F06, F28 | no | `customer.tag.detail` |
 | Un campo personalizado por su id o por su nombre: lo que lee la tarjeta del asistente (BASE-F97) | ver | F04, F29 | no | `customer.field.detail` |
 | El nombre de un pedido abierto, como lo nombra Venta: lo que lee la tarjeta del asistente (BASE-F97) | ver (y ver las ventas, en Venta) | F19 | no | `customer.order.get` |
+| La ficha que una acción toma por su id o por lo dicho de ella (cambiarla, eliminarla, borrar sus datos, ponerle grupos o etiquetas); por su id, también una ya eliminada: lo que lee la tarjeta del asistente para nombrarla y lo que la acción comprueba antes de sacarla (BASE-F97). No es herramienta del asistente, no tiene ruta en la API ni sale en Automatizaciones | gestionar, eliminar o borrar datos | F04, F06, F07, F16 | no | `customer.customer.find` |
+| La ficha que se queda en una unión, igual | unir, o ver (quien pide la aprobación) | F13 | no | `customer.customer.merge_target` |
+| La ficha duplicada de una unión, igual | unir, o ver (quien pide la aprobación) | F13 | no | `customer.customer.duplicate` |
+| La ficha de la que cuelga una nota, una actividad o un consentimiento, o la que se pone en un pedido (sin decir ninguna, ninguna), igual | gestionar o anotar actividad | F05, F14, F15, F19, F24 | no | `customer.customer.said` |
+| El grupo que se cambia o se elimina, por su id o por su nombre, igual | configurar, eliminar, o ver (quien pide la aprobación de un cambio) | F27 | no | `customer.group.find` |
+| La etiqueta que se cambia o se elimina, igual | configurar, eliminar, o ver (quien pide la aprobación de un cambio) | F28 | no | `customer.tag.find` |
+| El campo personalizado que se cambia o se elimina, igual | configurar, o ver (quien pide la aprobación) | F29 | no | `customer.field.find` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -1241,7 +1260,8 @@ asistente.
   `customer.consent.grant` no la recibe, como tampoco la dirección: un texto enviado se ignora. Lo fija
   `tests/test_consent_notice.py` (hub#2671).
 - Toda operación declara `ai`: `AI(…)` con su descripción para el asistente, su `risk` en las escrituras y sus `asks`
-  (2–4 frases en `en` y `es`, como las diría quien la usa); las de salud y las tres de compras que solo lanza la venta
+  (2–4 frases en `en` y `es`, como las diría quien la usa), o un diccionario con lo mismo cuando la escritura lleva
+  además el resumen de su tarjeta o su comprobación (`summary`, `check`); las de salud y las tres de compras que solo lanza la venta
   (`customer.purchase.*`), `INTERNAL`. `tests/test_assistant_asks.py` comprueba que cada frase lleva a su herramienta
   entre las 10 primeras del catálogo real del dueño, el encargado y el empleado. Todo campo de `schemas/` lleva su
   descripción: son la herramienta del asistente. Las referencias humanas
@@ -1266,25 +1286,42 @@ asistente.
   detrás, sin permiso, con un id de otro negocio o de algo que ya no está, el registro queda fuera, nunca su id:
   `tests/test_assistant_card_records.py`, y el trinquete `UNNAMED_REFERENCES` de
   `base/tests/test_assistant_card_values_references.py` impide que entre un dato sin marca.
-- En la fusión (F13), las referencias escritas `customer` y `absorbed` de `MergeIn` llevan `A_CUSTOMER_REFERENCE`
-  (`customer.customer.detail` por `customer`), la única marca de una referencia escrita sin `as_said`. Así, «junta la ficha del
+- En la fusión (F13), la referencia escrita `customer` de `MergeIn` lleva `A_MERGE_TARGET` (`customer.customer.merge_target`
+  por `customer`) y `absorbed` lleva `A_DUPLICATE` (`customer.customer.duplicate` por `absorbed`), las dos en
+  `schemas/merging.py` y las únicas marcas de una referencia escrita sin `as_said`. Así, «junta la ficha del
   611 222 444 dentro de la del 611 222 333» sale en la tarjeta como «Cliente: Ana QA» y «Ficha duplicada: Ana QA
-  copia», no como los dos teléfonos: se ve quién se queda antes de algo que no se deshace. Si una referencia no encaja
-  con una sola ficha viva, ese dato queda fuera de la tarjeta, como un id sin nombre, y la fusión responde con el mismo
-  aviso que la ficha (`customer.customer_ambiguous` o `customer.customer_unavailable`) sin tocar nada. Su `AI` dice que
+  copia», no como los dos teléfonos: se ve quién se queda antes de algo que no se deshace. La fusión comprueba las dos
+  con esas mismas lecturas antes de su tarjeta (`check`): si una referencia no encaja con una sola ficha viva, no sale
+  tarjeta y el asistente oye el mismo aviso que la ficha (`customer.customer_ambiguous` o
+  `customer.customer_unavailable`). Su descripción para el asistente dice que
   `customer` es la que se queda («A dentro de B»: B es `customer`, A es `absorbed`) y que no se para en leerlas:
   `tests/test_assistant_asks.py` (hub#1084). Junto al id de su propia ficha (`id` para `customer`, `absorbed_id`
   para `absorbed`), que `find_customer` usa sin mirar el nombre, la tarjeta deja ese nombre sin leer
   (`base.schemas.assistant.unless_given`, hub#1272; `UNLESS` de `tests/test_assistant_card_records.py`); junto al id de la otra
   ficha, lo lee.
-- En las demás escrituras, la ficha, el grupo, la etiqueta o el campo dichos con palabras (`customer` de
-  `CustomerRefIn`, `CustomerOfIn` y `OrderLinkIn`, `group` de `GroupRefIn`, `tag` de `TagRefIn` y `field` de
-  `FieldRefIn`) llevan `A_CUSTOMER_SAID`, `A_GROUP_SAID`, `A_TAG_SAID` y `A_FIELD_SAID`: se leen por esas palabras con
-  `customer.customer.detail`, `customer.group.detail`, `customer.tag.detail` y `customer.field.detail`, que buscan
-  con el mismo `find_customer`, `find_group`, `find_tag` y `find_field` que la escritura (el grupo, la etiqueta o el
-  campo activo antes que uno que ya no lo está), y lo encontrado va en la huella del «sí» (BASE-F97). Con `as_said`,
-  si las palabras no encajan con uno solo, o no hay persona detrás, la tarjeta las dice tal como llegan, como antes de
-  la marca. Junto al id de su propio registro (`id` o `customer_id`, el que la escritura usa sin mirar el nombre), la
+- En las demás escrituras, la ficha, el grupo, la etiqueta o el campo dichos con palabras llevan una marca que los lee
+  como los buscará la escritura: `customer` de `CustomerRefIn` (cambiar, eliminar y borrar los datos de una ficha, y
+  ponerle grupos o etiquetas) lleva `A_CARD_SAID`, que lee con `customer.customer.find`; `customer` de
+  `CustomerOfIn` y `OrderLinkIn` (nota, actividad, consentimiento y pedido), `A_CUSTOMER_OF_SAID`, con
+  `customer.customer.said`, que usa `said_customer` (sin decir ninguna, ninguna: quitar el cliente de un pedido); y
+  `group`, `tag` y `field`, `A_GROUP_SAID`, `A_TAG_SAID` y `A_FIELD_SAID`, con `customer.group.find`,
+  `customer.tag.find` y `customer.field.find` (las `*.detail` siguen nombrando por su id). Todas buscan con el mismo `find_customer`, `find_group`,
+  `find_tag` y `find_field` que la escritura (`customer.customer.find`, por su id, también una ficha ya eliminada,
+  como eliminarla o borrar sus datos otra vez; el grupo, la etiqueta o el campo activo antes que uno que ya no lo
+  está). Cada escritura comprueba esos datos con la misma lectura antes de su tarjeta (`check`, que pide declarar `ai`
+  como diccionario): si las palabras no encajan con uno solo, no sale tarjeta y el asistente oye el aviso de la
+  lectura y pregunta cuál; lo encontrado va en la huella del «sí» (BASE-F97). Cada una de esas lecturas pide lo que
+  piden las escrituras que comprueba, ni más ni otro distinto: se declara sin permiso (`permission=None`) y dentro llama
+  a `base.permissions.require_any` con los de sus escrituras (`CARD_WRITES`, `HUNG_FROM_A_CARD`, `MERGE`,
+  `GROUP_OR_TAG_WRITES` y `FIELD_WRITES` de `queries/records.py`; cada una, en `OPEN_OPERATIONS` de
+  `tests/test_guardrails_permissions.py`). Unir fichas y cambiar grupos, etiquetas y campos los aprueba un encargado a
+  quien no tiene su permiso, así que sus lecturas dejan pasar también a quien ve los clientes: el empleado que pide la
+  aprobación recibe la tarjeta con el registro nombrado, y quien no ve los clientes (la gestoría) oye que no tiene
+  permiso, sin ningún nombre. Sin permiso fijo, estas lecturas no salen en Automatizaciones. Las palabras junto a un
+  `id` (`customer` de `CustomerRefIn` y de `MergeIn`, `group`, `tag` y `field`) llevan además `name_of: "id"`,
+  porque su marca no lee con la misma lectura que `id` y Automatizaciones los ofrece como un solo dato. Con `as_said`, si no hay persona detrás, la tarjeta dice las palabras tal como llegan. Lo vigilan
+  `tests/test_assistant_said_records.py` y la prueba de la clase, `base/tests/test_assistant_card_said_records.py`.
+  Junto al id de su propio registro (`id` o `customer_id`, el que la escritura usa sin mirar el nombre), la
   tarjeta no las lee ni las enseña (`unless_given`, hub#1280; `UNLESS_SAID` de `tests/test_assistant_card_records.py`,
   con el control del «sí» que toca solo el registro del id). Las listas `groups` y `tags` de `set_groups` y
   `set_tags` no van con `unless`: la escritura usa los nombres junto a los ids.

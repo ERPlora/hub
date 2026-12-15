@@ -108,6 +108,7 @@ NAMED = {
     "modifier.link.attach": {"group_id": "group", "product_id": "product", "category_id": "category"},
     "modifier.link.detach": {"id": "link"},
     "modifier.link.detach by its group": {"group_id": "group", "product_id": "product", "category_id": "category"},
+    "modifier.link.replace": {"group_id": "group"},
 }
 #: How the card names each record of ``a_menu``.
 SAID = {
@@ -222,15 +223,20 @@ def test_nobody_behind_the_request_reads_no_record_of_modifier(hub_a):
 
 
 @HUB_DB
-def test_who_may_not_see_them_reads_none_of_them_on_the_card(hub_a):
-    """Whoever may keep the modifiers but see neither them nor the catalogue (a key that only writes, say) gets every
-    record left out, never its id."""
+def test_who_may_not_see_them_reads_on_the_card_only_the_modifiers_their_writes_act_on(hub_a):
+    """Whoever may keep the modifiers but see neither them nor the catalogue (a key that only writes, say) is told the
+    groups, options, links and categories its writes act on, as the modifiers name them and as whoever may change a
+    record sees it; never a product, which only Inventory names, nor an id."""
     writes_only = OperationContext(
         scope=Scope("host", hub_a.slug), actor="key", permissions=frozenset({"modifier.manage"}), language="es"
     )
     with use_hub(hub_a):
         shown = cards(a_menu(hub_a), writes_only)
-    assert {write: values(card) for write, card in shown.items()} == left_out()
+    of_inventory = ("product",)
+    expected = {
+        case: {datum: SAID[kind] for datum, kind in data.items() if kind not in of_inventory} for case, data in NAMED.items()
+    }
+    assert {write: values(card) for write, card in shown.items()} == expected
     assert all(no_id(card) for card in shown.values())
 
 
@@ -302,6 +308,26 @@ def test_whoever_may_run_a_write_reads_the_record_its_card_names():
                 marked = shared.refers_of(shared.resolved(schema["properties"][datum], schema.get("$defs", {})))
                 if marked is None or not mine.has(registry[marked["read"]].permission):
                     unread.append((role, name, datum))
-    # Positive control: 3 roles over the 14 records of ``NAMED``.
+    # Positive control: 3 roles over the 15 records of ``NAMED``.
     assert checked == 3 * sum(len(data) for data in NAMED.values())
     assert unread == []
+
+
+@HUB_DB
+@pytest.mark.parametrize(
+    ("language", "titles"), [("es", ["Grupo", "Categorías", "Productos"]), ("en", ["Group", "Categories", "Products"])]
+)
+def test_a_replacement_names_each_product_and_each_category_of_its_lists(language, titles, hub_a):
+    """«Deja Salsas solo en la hamburguesa y los entrantes»: whoever confirms reads every product and every category the
+    group will apply to, by name, under the titles of the group form's lists, never by their ids."""
+    with use_hub(hub_a):
+        menu = a_menu(hub_a)
+        arguments = {
+            "group_id": str(menu["group"]),
+            "product_ids": [str(menu["product"])],
+            "category_ids": [str(menu["category"])],
+        }
+        card = assistant.cards.card(get("modifier.link.replace"), arguments, language, in_hub(hub_a, language=language))
+    assert values(card) == {"group_id": "Salsas", "product_ids": ["Hamburguesa"], "category_ids": ["Entrantes"]}
+    assert labels(card) == titles
+    assert no_id(card)

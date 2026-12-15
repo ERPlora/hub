@@ -5,6 +5,7 @@
 import type { ComboOption, ComboSearch } from '@erplora/ui/components';
 import type { LiveClient } from '@erplora/ui/sdk';
 
+import { productOption } from '../../../inventory/frontend/lib/product-option';
 import { formatMoney, type Money } from './format';
 
 /** Options asked at once: the person narrows them by typing. */
@@ -15,7 +16,7 @@ const search = (query: string) => (query.trim() ? { search: query.trim() } : {})
 export function searchProducts(client: LiveClient, locale: string, money?: Money): ComboSearch {
   return async (query) => {
     const page = await client.api.call('inventory.product.list', { ...search(query), limit: PAGE });
-    return page.rows.map((row): ComboOption => ({ id: row.id, label: row.name, hint: `${row.sku} · ${formatMoney(row.price, locale, money)}` }));
+    return page.rows.map((row) => productOption(row, locale, money));
   };
 }
 

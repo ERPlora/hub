@@ -44,6 +44,8 @@ ROUTES = {
     ("GET", "/kitchen/routing", "kitchen.routing.list"),
     ("POST", "/kitchen/routing", "kitchen.routing.set"),
     ("POST", "/kitchen/routing/clear", "kitchen.routing.clear"),
+    ("POST", "/kitchen/routing/replace", "kitchen.routing.replace"),
+    ("GET", "/kitchen/routing/catalog", "kitchen.routing.catalog"),
     ("GET", "/kitchen/settings", "kitchen.settings.get"),
     ("POST", "/kitchen/settings", "kitchen.settings.update"),
     ("GET", "/kitchen/log", "kitchen.log.list"),
@@ -130,6 +132,35 @@ def test_a_cook_moves_tickets_but_does_not_run_the_kitchen(employee_client):
     ):
         assert response.status_code == 403
         assert response.json()["error"]["code"] == "permission_denied"
+
+
+@HUB_DB
+def test_a_stations_window_reads_the_catalogue_and_saves_what_the_station_receives(admin_client, product, category):
+    grill = post(admin_client, "/kitchen/stations", {"name": "Grill"}).json()
+    burger, drinks = product("Burger"), category("Drinks")
+    catalogue = get(admin_client, "/kitchen/routing/catalog").json()
+    assert ([c["name"] for c in catalogue["categories"]], [p["station_id"] for p in catalogue["products"]]) == (
+        ["Drinks"],
+        [None],
+    )
+    saved = post(
+        admin_client,
+        "/kitchen/routing/replace",
+        {"station_id": grill["id"], "category_ids": [str(drinks.id)], "product_ids": [str(burger.id)]},
+    )
+    assert saved.status_code == 200, saved.json()
+    assert (saved.json()["category_names"], saved.json()["product_count"]) == (["Drinks"], 1)
+    [row] = get(admin_client, "/kitchen/stations").json()["rows"]
+    assert (row["category_names"], row["product_count"]) == (["Drinks"], 1)
+
+
+@HUB_DB
+def test_a_cook_neither_reads_the_catalogue_nor_changes_what_a_station_receives(employee_client):
+    refused = (
+        get(employee_client, "/kitchen/routing/catalog"),
+        post(employee_client, "/kitchen/routing/replace", {"station": "Grill", "category_ids": [], "product_ids": []}),
+    )
+    assert [response.status_code for response in refused] == [403, 403]
 
 
 @HUB_DB

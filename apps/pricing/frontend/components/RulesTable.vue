@@ -13,7 +13,6 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
@@ -91,7 +90,6 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
 ]);
 
 const activation = useRowActivation('pricing.rule.activate');
-const rowError = activation.error;
 const actions = computed<DataTableAction<RuleOut>[]>(() =>
   canManage.value
     ? [
@@ -151,7 +149,6 @@ async function confirm(): Promise<void> {
 }
 
 function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
-  rowError.value = null;
   if (actionId === 'edit') openForm(row);
   if (actionId === 'deactivate' || actionId === 'delete') ask(actionId, row);
   if (actionId === 'activate') void activation.activate(row);
@@ -159,27 +156,18 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
 </script>
 
 <template>
-  <section class="pricing-section">
+  <section class="pricing-section page-fill">
     <PageNotices
       testid="pricing-rules"
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="rowError"
-      tone="danger"
-      dismissible
-      data-testid="pricing-rules-row-error"
-      :heading="t('pricing.lists.rowError')"
-      @dismiss="rowError = null"
-    >
-      {{ rowError.message }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="pricing-rules"
       :title="$t('pricing.rules.heading')"
+      fill
       :list-query="{ operation: 'pricing.rule.list', params: { ...listParams() } }"
       server-side
       searchable
@@ -253,8 +241,8 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
 </template>
 
 <style scoped>
+/* A `.page-fill` stack (polish.css): the notices keep their height and the table takes the rest of the page. */
 .pricing-section {
-  display: grid;
   gap: 8px;
 }
 </style>

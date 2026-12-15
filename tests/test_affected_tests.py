@@ -238,18 +238,28 @@ def test_a_change_inside_an_app_no_other_depends_on_runs_that_app_alone_in_one_s
 
 def test_a_change_to_an_app_runs_the_apps_that_require_it_and_those_whose_files_import_it(repo):
     commit(repo, "apps/sale/models.py")
-    assert select(repo)[0] == {"paths": "apps/flow apps/sale apps/table", "shards": [1]}
+    assert select(repo)[0] == {"paths": "apps/flow apps/sale apps/table", "shards": [1, 2, 3]}
 
 
-def test_requires_are_followed_through_every_app_in_between_and_the_shards_grow_with_the_tests_selected(repo):
+def test_requires_are_followed_through_every_app_in_between(repo):
     commit(repo, "apps/tax/models.py")
-    # 4 of the 11 test files: 3 shards x 4/11, rounded up.
-    assert select(repo)[0] == {"paths": "apps/flow apps/sale apps/table apps/tax", "shards": [1, 2]}
+    assert select(repo)[0] == {"paths": "apps/flow apps/sale apps/table apps/tax", "shards": [1, 2, 3]}
+
+
+def test_a_selection_runs_in_the_whole_suite_s_shards_however_small_its_share_of_the_test_files(repo):
+    # Few files can hold most of the time: the tests that walk every app are a few modules of thousands of tests.
+    commit(repo, "apps/sale/models.py")
+    assert select(repo)[0]["shards"] == [1, 2, 3]
+
+
+def test_a_selection_of_fewer_test_files_than_shards_runs_one_shard_for_each_so_none_is_left_without_a_test(repo):
+    commit(repo, "apps/table/services.py", "apps/website/services.py")
+    assert select(repo)[0]["shards"] == [1, 2]
 
 
 def test_changes_in_several_apps_run_each_one_with_the_apps_that_depend_on_it(repo):
     commit(repo, "apps/table/services.py", "apps/website/services.py")
-    assert select(repo)[0] == {"paths": "apps/table apps/website", "shards": [1]}
+    assert select(repo)[0] == {"paths": "apps/table apps/website", "shards": [1, 2]}
 
 
 @pytest.mark.parametrize(
@@ -284,7 +294,7 @@ def test_a_file_moved_from_the_platform_into_an_app_runs_the_whole_suite(repo):
 def test_a_branch_that_changes_no_python_file_inside_an_app_still_runs_that_app_and_its_dependents(repo):
     commit(repo, "apps/sale/frontend/routes.ts", "apps/sale/frontend/pages/SaleList.vue",
            "apps/sale/locale/es/django.po")
-    assert select(repo)[0] == {"paths": "apps/flow apps/sale apps/table", "shards": [1]}
+    assert select(repo)[0] == {"paths": "apps/flow apps/sale apps/table", "shards": [1, 2, 3]}
 
 
 def test_a_branch_that_changes_nothing_runs_the_whole_suite(repo):
@@ -331,7 +341,7 @@ def test_a_change_to_the_size_allow_list_runs_the_size_test_alone(shared):
 
 def test_a_change_to_an_e2e_spec_or_helper_runs_only_the_tests_that_read_tests_e2e(shared):
     commit(shared, "tests/e2e/sale-pos.spec.ts", "tests/e2e/helpers.ts")
-    assert select(shared)[0] == {"paths": " ".join(E2E_TESTS), "shards": [1]}
+    assert select(shared)[0] == {"paths": " ".join(E2E_TESTS), "shards": [1, 2, 3]}
 
 
 def test_a_change_to_base_s_workbook_runs_the_tests_that_read_the_workbooks(shared):
@@ -347,7 +357,7 @@ def test_an_app_s_workbook_in_either_language_runs_its_app_its_dependents_and_th
 def test_a_changed_test_module_outside_the_apps_runs_itself_beside_the_apps_the_branch_changes(shared):
     commit(shared, "base/tests/test_platform_1.py", "apps/table/services.py")
     assert select(shared)[0] == {"paths": "apps/table base/tests/test_platform_1.py tests/test_affected_tests.py",
-                                 "shards": [1]}
+                                 "shards": [1, 2, 3]}
 
 
 def test_a_test_module_another_file_imports_is_a_shared_helper_and_runs_the_whole_suite(shared):
@@ -360,7 +370,7 @@ def test_a_test_module_another_file_imports_is_a_shared_helper_and_runs_the_whol
 def test_a_removed_test_module_no_file_imports_runs_only_the_check_of_the_selection(shared):
     git(shared, "rm", "-q", "base/tests/test_platform_2.py")
     commit(shared, "apps/table/services.py")
-    assert select(shared)[0] == {"paths": "apps/table tests/test_affected_tests.py", "shards": [1]}
+    assert select(shared)[0] == {"paths": "apps/table tests/test_affected_tests.py", "shards": [1, 2]}
 
 
 def test_when_a_test_that_reads_a_changed_file_is_missing_it_runs_the_whole_suite_and_warns(repo):
@@ -431,7 +441,7 @@ def test_every_vitest_test_named_as_reading_a_server_file_exists_in_the_hub():
 def test_a_change_to_any_app_runs_the_tests_outside_the_apps_whose_code_walks_every_app(tmp_path, source):
     repo = build(tmp_path, {"tests/test_every_app.py": source})
     commit(repo, "apps/website/services.py")
-    assert select(repo)[0] == {"paths": "apps/website tests/test_every_app.py", "shards": [1]}
+    assert select(repo)[0] == {"paths": "apps/website tests/test_every_app.py", "shards": [1, 2]}
 
 
 @pytest.mark.parametrize("source", NOT_EVERY_APP.values(), ids=NOT_EVERY_APP)
@@ -457,7 +467,7 @@ def test_a_test_that_walks_every_app_through_a_function_of_a_tests_folder_runs_f
     repo = build(tmp_path, {helper: CATALOGUES, "base/tests/test_quotes.py": test})
     commit(repo, "apps/website/services.py")
     chosen = {"apps/website", "base/tests/test_quotes.py", *([helper] if "test_" in helper else [])}
-    assert select(repo)[0] == {"paths": " ".join(sorted(chosen)), "shards": [1]}
+    assert select(repo)[0] == {"paths": " ".join(sorted(chosen)), "shards": list(range(1, len(chosen) + 1))}
 
 
 @pytest.mark.parametrize("name, chosen", [("production_sources", True), ("base_sources", False)])
@@ -470,7 +480,7 @@ def test_a_test_that_imports_from_the_helper_beside_it_a_function_walking_every_
     repo = build(tmp_path, {"tests/sources.py": SOURCES, "tests/test_messages.py": test})
     commit(repo, "apps/website/services.py")
     paths = "apps/website tests/test_messages.py" if chosen else "apps/website"
-    assert select(repo)[0] == {"paths": paths, "shards": [1]}
+    assert select(repo)[0] == {"paths": paths, "shards": [1, 2] if chosen else [1]}
 
 
 @pytest.mark.parametrize(
@@ -491,7 +501,7 @@ def test_a_test_that_imports_what_does_not_walk_every_app_does_not_run_for_an_ap
 def test_the_tests_that_walk_every_app_do_not_run_when_the_branch_changes_no_app(tmp_path):
     repo = build(tmp_path, {**dict.fromkeys(READERS, A_TEST), "tests/test_every_app.py": EVERY_APP["operations"]})
     commit(repo, "tests/e2e/sale-pos.spec.ts")
-    assert select(repo)[0] == {"paths": " ".join(E2E_TESTS), "shards": [1]}
+    assert select(repo)[0] == {"paths": " ".join(E2E_TESTS), "shards": [1, 2, 3]}
 
 
 def test_when_a_test_outside_the_apps_cannot_be_read_it_runs_the_whole_suite_and_warns(tmp_path):

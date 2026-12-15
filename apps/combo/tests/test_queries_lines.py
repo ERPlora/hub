@@ -8,7 +8,10 @@ left over to the largest remainders, the sum exactly the amount.
 import pytest
 from live.errors import Conflict
 
-from apps.combo.queries.lines import split_amount
+from apps.combo.models import Combo
+from apps.combo.queries.lines import _picked, split_amount
+from apps.combo.queries.rows import with_tree
+from apps.combo.schemas.till import ResolveIn
 
 from .conftest import (
     ALCOHOL,
@@ -117,6 +120,38 @@ def test_picks_are_named_by_the_product_as_said():
         },
     )
     assert [c.product_name for c in line.components] == ["Lentils", "Hake", "Water"]
+
+
+def test_a_dish_is_found_as_the_assistant_s_card_and_the_choice_s_read_find_it():
+    """One search for a dish said in words (hub#3364): the till finds what ``combo.option.get`` finds, the read the card
+    of a sale names the dish with and the one a sale takes its options of Modifiers with. «cafe» is «Café con leche»,
+    without its accent, and «drink» is the course «Drinks», by part of its name."""
+    combo = make_combo("Breakfast", price=500)
+    drinks = make_group(combo, "Drinks")
+    make_option(drinks, make_product("Café con leche", price=150))
+    make_option(drinks, make_product("Orange juice", price=200))
+    said = {"product": "cafe", "group": "drink"}
+    found = run("combo.option.get", {"combo_id": str(combo.id), **said})
+    line = run("combo.combo.resolve", {"id": str(combo.id), "choices": [said]})
+    assert [(dish.option_id, dish.product_name) for dish in line.components] == [(found.id, "Café con leche")]
+
+
+def test_a_dish_added_after_the_menu_was_read_is_no_choice_of_that_reading():
+    """The line is priced with the menu as it was read once: a dish another person adds meanwhile, found by its name,
+    is refused rather than priced without its course (hub#3364)."""
+    combo, groups, products, options = menu_of_the_day()
+    read = with_tree(Combo.objects.all()).get(pk=combo.pk)
+    list(read.groups.all())
+    make_option(groups["starters"], make_product("Gazpacho"))
+    with pytest.raises(Conflict) as caught:
+        _picked(read, ResolveIn(id=combo.id, choices=[{"product": "Gazpacho"}]))
+    assert caught.value.code == "combo.option_not_in_combo"
+
+
+def test_a_course_said_that_the_menu_does_not_have_names_no_choice_of_it():
+    combo, groups, products, options = menu_of_the_day()
+    named = refusal(combo, [{"product": "Lentils", "group": "Desserts"}])
+    assert (named.code, named.message) == ("combo.option_not_in_combo", "“Lentils” is not a choice of this menu.")
 
 
 def test_a_product_in_two_courses_is_named_with_its_course():

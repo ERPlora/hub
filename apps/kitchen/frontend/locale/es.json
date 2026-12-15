@@ -142,7 +142,6 @@
       "new": "Nueva comanda",
       "loadError": "No se pudieron cargar las comandas",
       "actionError": "No se pudo actualizar la comanda",
-      "reprinted": "La comanda {number} se ha mandado otra vez a la impresora.",
       "entity": {
         "one": "comanda",
         "many": "comandas"
@@ -212,7 +211,8 @@
         "destination": "Destino",
         "printer": "Impresora",
         "inProgress": "En curso",
-        "active": "Activa"
+        "active": "Activa",
+        "receives": "Recibe"
       },
       "actions": {
         "edit": "Editar",
@@ -238,38 +238,18 @@
         "printersFailed": "No se han podido cargar las impresoras. Cierra y vuelve a abrir la ventana.",
         "active": "Activa",
         "create": "Crear estación",
-        "save": "Guardar"
-      }
-    },
-    "routing": {
-      "title": "Enrutado producto/categoría → estación",
-      "empty": "Nada enrutado todavía: todo sale en «Sin estación».",
-      "search": "Buscar producto, categoría…",
-      "route": "Enrutar",
-      "remove": "Quitar",
-      "loadError": "No se pudo cargar el enrutado",
-      "removeError": "No se pudo quitar el enrutado",
-      "entity": {
-        "one": "enrutado",
-        "many": "enrutados"
+        "save": "Guardar",
+        "categories": "Categorías que recibe",
+        "products": "Productos sueltos",
+        "elsewhere": "{name} · en {station}",
+        "moves": "{names} deja de ir a {station} | {names} dejan de ir a {station}",
+        "categoriesLeave": "{names} pasa a «Sin estación» | {names} pasan a «Sin estación»",
+        "productsLeave": "{names} irá por su categoría o a «Sin estación» | {names} irán por su categoría o a «Sin estación»",
+        "catalogFailed": "No se ha podido cargar el catálogo. Cierra y vuelve a abrir la ventana.",
+        "inactive": "Esa estación está desactivada: actívala o elige otra.",
+        "savedNotReceiving": "La estación se ha guardado; lo que recibe, no: {reason}"
       },
-      "columns": {
-        "kind": "Qué",
-        "target": "Producto o categoría",
-        "station": "Estación"
-      },
-      "kind": {
-        "product": "Producto",
-        "category": "Categoría"
-      },
-      "form": {
-        "title": "Enrutar a una estación",
-        "station": "Estación",
-        "kind": "Qué va allí",
-        "product": "Producto",
-        "category": "Categoría"
-      },
-      "submit": "Guardar enrutado"
+      "receivesProducts": "{n} producto | {n} productos"
     },
     "history": {
       "title": "Historial de cocina",

@@ -671,7 +671,7 @@ destination is no longer free; "That check is not open…" if someone else alrea
 Involved: TABLE-F28, SALE-F25, KITCHEN-F05
 
 ### TABLE-F16 Join the checks of two occupied tables (merge)
-<!-- from WORKBOOK.md sha256:8a82bde2f759 -->
+<!-- from WORKBOOK.md sha256:095bd7d99cb1 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
@@ -682,7 +682,8 @@ Steps:
 3. Tap the table that stays.
 4. The origin table stays free if it has no other check left and its table check, "Merged". In Sales,
    the uncharged lines of the origin check go to the one of the table that stays and the empty one is
-   voided, **in the same operation**: either everything is joined, or nothing is. What the origin check
+   voided, **in the same operation**: either everything is joined, or nothing is. The check that stays
+   adds up what both owed, with each one's discount. What the origin check
    had already charged stays in its "Charged". The till that had the origin check on screen (on this
    device or another) moves to the check of the table that stays and says "That check was joined with
    another one: the screen shows the joined check.".
@@ -697,7 +698,7 @@ same table without another check.
 Involved: TABLE-F14, TABLE-F17, SALE-F24, KITCHEN-F05
 
 ### TABLE-F17 Split the check of a table
-<!-- from WORKBOOK.md sha256:c841f38aa4eb -->
+<!-- from WORKBOOK.md sha256:69a762c1e099 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -705,8 +706,8 @@ Steps:
 1. On the plan, press and hold the occupied table and, in its window, tap "Split check".
 2. Mark the lines that go to the new check (those of its check in Sales, each with its amount in the
    business's currency) and tap "Split". With nothing marked, the new one is born empty.
-3. Tables opens a second check at the same table (1 guest) and Sales moves the marked lines to it, in
-   the same operation. Charging one closes only that one: the table stays Occupied with the other. It
+3. Tables opens a second check at the same table (1 guest), with the same ticket discount, and Sales
+   moves the marked lines to it, in the same operation. Charging one closes only that one: the table stays Occupied with the other. It
    can be split even if the table is blocked or deactivated: nobody new is seated.
 4. With the assistant: "split table 4's check, they're paying separately" (naming no lines, the new one
    is born empty).
@@ -716,7 +717,7 @@ Out: two open table checks at the same table, the new one hanging from the origi
 If it fails: if another device is charging that check, Sales refuses it ("The check changed…") and
 nothing is split. Splitting is done at the table, with the party in front: an automation cannot do
 it.
-Involved: TABLE-F16, TABLE-F18, SALE-F23, FLOW-F12
+Involved: TABLE-F16, TABLE-F18, SALE-F23, FLOW-F12, KITCHEN-F05, KITCHEN-F28
 
 ### TABLE-F18 Free the table when the whole check is charged
 <!-- from WORKBOOK.md sha256:1a08c100642c -->

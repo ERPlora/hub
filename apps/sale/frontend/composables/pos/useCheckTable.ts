@@ -1,5 +1,5 @@
 // The table of the check on the till (SALE-F19), through Tables' operations only: Sales does not require Tables.
-import type { OutputOf } from '@erplora/ui/sdk';
+import { type OutputOf, useCommand } from '@erplora/ui/sdk';
 import { useSession } from '@erplora/ui/shell';
 import { computed, type Ref, shallowRef, watch } from 'vue';
 
@@ -40,5 +40,22 @@ export function useCheckTable(options: CheckTableOptions) {
     options.open(id);
   }
 
-  return { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfCheck, choosingTable, onSeated };
+  const where = useCommand('table.session.by_order');
+  /** Whether the check on screen sits at a table now. The live answer is enough when it names a table; when it names
+   *  none, or has not come yet, Tables is asked once: the till may have heard nothing yet (just opened) or missed the
+   *  check being seated again while it was behind other pages. */
+  async function sitsAtTable(): Promise<boolean> {
+    const id = options.orderId.value;
+    if (seatOfCheck.value) return true;
+    if (!followsTable.value || !id) return false;
+    try {
+      const found = await where.run({ order_id: id });
+      return found.rows.some((row) => row.status === 'open' && !!row.table_id);
+    } catch {
+      // Tables could not say: counted as no table, so the till asks before leaving the check, as without Tables.
+      return false;
+    }
+  }
+
+  return { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfCheck, choosingTable, onSeated, sitsAtTable };
 }

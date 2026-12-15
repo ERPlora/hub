@@ -120,6 +120,13 @@ export const row = (page: Page, table: string, text: string): Locator =>
 export const ready = (page: Page, table: string): Promise<void> =>
   shown(page).locator(`[data-testid=${table}-empty], [data-testid=${table}-row]`).first().waitFor({ state: 'visible' });
 
+/** Taps the «Discounts» tab of Price Lists, as a person does: the rules' table, alone, with the view in the address. */
+export async function openDiscounts(page: Page): Promise<void> {
+  await shown(page).getByTestId('pricing-view-rules').click();
+  await expect(page).toHaveURL(/\/pricing\/lists\?view=rules$/);
+  await ready(page, 'pricing-rules');
+}
+
 /** Narrows `table` to `text` with its search box. */
 export async function search(page: Page, table: string, text: string): Promise<void> {
   await shown(page).locator(`[data-testid=${table}-search] input`).fill(text);

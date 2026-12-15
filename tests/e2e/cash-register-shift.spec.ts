@@ -221,9 +221,14 @@ test('CASH_REGISTER-F11, F16: the detail of the closed shift names the ticket an
   const sale = await newestSaleOf(page.context(), shirt.sku);
   await expect(lines.filter({ hasText: sale.number })).toContainText(/Ticket|Tique/);
   await expect(lines.filter({ hasText: `e2e supplier ${RUN}` })).toContainText(/-\s?2[.,]00|-€2\.00/);
-  await expect(detail.locator('[data-testid=cash-register-session-counts-row]')).toHaveCount(1);
+  const counts = detail.locator('[data-testid=cash-register-session-counts-item]');
+  await expect(counts).toHaveCount(1);
+  await expect(counts).toContainText(/Closing|Cierre/);
+  await expect(counts).toContainText(/110[.,]00/);
+  await expect(detail.getByRole('table')).toHaveCount(1);
   await shots(page, 'cash-register-detail', async (p) => {
     await shown(p).locator('[data-testid=cash-register-summary]').waitFor({ state: 'visible' });
+    await shown(p).locator('[data-testid=cash-register-session-counts]').waitFor({ state: 'visible' });
   });
 
   // «Print» without a receipt printer: the Z report alone, through the browser's dialog once the server

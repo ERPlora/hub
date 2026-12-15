@@ -95,9 +95,9 @@ dudas se resolvieron así; la investigación, con sus fuentes, está en
 Configuración inicial, paso a paso:
 
 1. En **Horarios**, pon el horario del negocio (si no lo tienes ya).
-2. Abre **Reservas → Disponibilidad**, sección **Franjas horarias**, y crea las franjas de cada día
+2. Abre **Reservas → Disponibilidad**, pestaña **Franjas**, y crea las franjas de cada día
    de servicio (RESERVATION-F01).
-3. En **Fechas bloqueadas**, añade los días o las horas en que no aceptas reservas (RESERVATION-F02).
+3. En la pestaña **Fechas bloqueadas**, añade los días o las horas en que no aceptas reservas (RESERVATION-F02).
 4. Si quieres otras reglas, cámbialas en **Reservas → Ajustes** (RESERVATION-F03, F04).
 5. En **Mesas**, dibuja la sala: las reservas se asignan a sus mesas.
 6. Crea una reserva de prueba y comprueba en **Disponibilidad → Ocupación** que su franja baja en uno.
@@ -136,7 +136,7 @@ nombre. Nadie ordena la tabla por el teléfono: el orden diría el número a qui
 
 Vacía: «No hay reservas este día», con explicación y «Nueva reserva». Buscando sin resultados:
 «Ninguna reserva coincide con la búsqueda» y «Limpiar filtros». Cargando: «Cargando…» y las cifras en
-gris. Error: el mensaje y «Reintentar»; un fallo de una acción de fila sale encima de la tabla y uno
+gris. Error: el mensaje y «Reintentar»; un fallo de una acción de fila sale en un aviso que flota y se va solo, sin mover la tabla, y uno
 del formulario, dentro del formulario.
 
 **Formulario de reserva** («Nueva reserva» / «Editar reserva»): Cliente (el buscador de Clientes, por
@@ -163,25 +163,29 @@ de la tabla con «Reintentar».
 
 ### Disponibilidad
 Aquí decides cuándo y para cuántos se acepta reservar. «Ocupación» enseña, para un día, cuánto queda libre en cada
-franja. En «Franjas horarias» creas los turnos de cada día de la semana con su máximo de reservas y, si quieres, de
+franja. En «Franjas» creas los turnos de cada día de la semana con su máximo de reservas y, si quieres, de
 comensales: sin franjas, ese día no se puede reservar. En «Fechas bloqueadas» cierras un día entero o unas horas, por
 ejemplo un festivo o un evento privado.
 
 #### Detalle
-Menú **Reservas → Disponibilidad**. Tres secciones apiladas:
+Menú **Reservas → Disponibilidad**. Tres pestañas encima de la tabla, «Ocupación», «Franjas» y «Fechas bloqueadas»,
+con una tabla cada una que llena la pantalla; abre en «Ocupación». La pestaña va en la dirección (`?view=slots`,
+`?view=blocked`): al recargar o abrir el enlace sale la misma, y la flecha atrás sale de la pantalla sin recorrer las
+pestañas. El menú de Reservas no cambia. Una franja o una fecha bloqueada nuevas empiezan en el día elegido en
+«Ocupación».
 - **Ocupación**: una fecha (hoy por defecto) y, por cada franja de ese día, Franja, Reservadas, Máx,
   Comensales y Disponibles; la franja sin hueco se ve atenuada con la marca «Lleno», y la que cae
   fuera del horario del negocio, marcada «Fuera de horario». Encima, el horario del negocio de ese día
   (un turno que pasa de la medianoche es del día en que abre) y, si el día está bloqueado, su motivo. Se
   refresca sola cuando entra, cambia o se cancela una reserva. Vacía: «Sin servicio ese día (sin
   franjas).».
-- **Franjas horarias**: Día (el día y la hora de inicio: «Jueves · 20:00»), Hasta, Máx (de reservas), Máx comensales; «Añadir franja» (Día,
+- **Franjas**: Día (el día y la hora de inicio: «Jueves · 20:00»), Hasta, Máx (de reservas), Máx comensales; «Añadir franja» (Día,
   Desde, Hasta, Máx, Máx comensales —con «Opcional» debajo— → «Crear franja») y «Quitar» por fila.
   Vacía: «Sin franjas horarias.».
 - **Fechas bloqueadas**: Fecha, Motivo, Horas (Todo el día, o desde–hasta); «Añadir fecha bloqueada»
   (Fecha, Motivo, Todo el día, Desde, Hasta → «Bloquear fecha») y «Quitar». Vacía: «Sin fechas
   bloqueadas.».
-Cada sección pinta su propio «Cargando…» y su error con reintento.
+Cada pestaña pinta su propio «Cargando…» y su error con reintento.
 
 ### Ajustes
 Aquí cambias las reglas de las reservas: cuántos comensales, con cuánta antelación y hasta cuántos días vista se
@@ -202,7 +206,7 @@ en dos líneas y «Guardar» se ve completo al final (hub#906).
 |---|---|---|---|---|---|
 | Reservas | «Cargando…», cifras en gris | «No hay reservas este día» + «Nueva reserva» | mensaje + «Reintentar» | aviso en lugar de la tabla | aviso en lugar de la tabla |
 | Lista de espera | «Cargando…» | «Lista de espera vacía.» | mensaje + «Reintentar» | aviso | aviso |
-| Disponibilidad | «Cargando…» por sección | un texto por sección | mensaje + «Reintentar» por sección | aviso | aviso |
+| Disponibilidad | «Cargando…» por pestaña | un texto por pestaña | mensaje + «Reintentar» por pestaña | aviso | aviso |
 | Ajustes | «Cargando…» | — | mensaje + «Reintentar» | aviso | aviso |
 
 Mientras se recupera la conexión en vivo, «Reconectando…» encima, sin borrar lo pintado.
@@ -244,7 +248,7 @@ cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra
 ### RESERVATION-F01 Crear y quitar franjas horarias
 Estado: hecho
 Actor: responsable
-Pantalla: Disponibilidad (Franjas horarias)
+Pantalla: Disponibilidad, pestaña Franjas
 Pasos:
 1. Pulsa «Añadir franja», elige el día de la semana, desde y hasta, el máximo de reservas y, si
    quieres, el máximo de comensales. «Crear franja».
@@ -259,7 +263,7 @@ Implicados: RESERVATION-F05, RESERVATION-F06
 ### RESERVATION-F02 Bloquear un día o unas horas
 Estado: hecho
 Actor: responsable, asistente
-Pantalla: Disponibilidad (Fechas bloqueadas)
+Pantalla: Disponibilidad, pestaña Fechas bloqueadas
 Pasos:
 1. Pulsa «Añadir fecha bloqueada», elige la fecha y escribe el motivo (festivo, cierre, evento privado).
 2. Deja «Todo el día» marcado o, para unas horas, quítalo y pon desde y hasta.
@@ -305,7 +309,7 @@ Implicados: RESERVATION-F07, TABLE-F25
 ### RESERVATION-F05 Consultar cuánto queda libre en un día
 Estado: hecho
 Actor: empleado, responsable
-Pantalla: Disponibilidad (Ocupación); Reservas (barra del día)
+Pantalla: Disponibilidad, pestaña Ocupación; Reservas (barra del día)
 Pasos:
 1. Elige la fecha (hoy por defecto). Encima sale el horario del negocio de ese día en Horarios. Un turno
    que pasa de la medianoche es del día en que abre: el viernes de 13:00 a 01:00 sale el viernes, no el
@@ -316,7 +320,7 @@ Pasos:
 Entra: la fecha.
 Sale: nada (consulta). Cuenta exactamente lo que cuenta la puerta del alta.
 Si falla: sin franjas ese día: «Sin servicio ese día (sin franjas).»; un fallo al leer se dice en la
-sección con «Reintentar».
+pestaña con «Reintentar».
 Implicados: RESERVATION-F01, RESERVATION-F02, SCHEDULE-F02
 
 ### RESERVATION-F06 Tomar una reserva a mano (teléfono o mostrador)

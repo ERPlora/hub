@@ -16,14 +16,15 @@ export const UNDOWNLOADED_TABLES: Readonly<Record<string, string>> = {
   'apps/printing/frontend/pages/PrintersPage.vue': `The printers, ${SETTING}`,
   'apps/printing/frontend/pages/DevicesPage.vue': `The devices that print, ${SETTING}`,
   'apps/online_order/frontend/components/DeliveryZones.vue': `The delivery zones of online orders, ${SETTING}`,
-  'apps/reservation/frontend/pages/AvailabilityPage.vue':
-    `The time slots and blocked dates of bookings, ${SETTING} Its day's occupancy is a summary.`,
+  'apps/reservation/frontend/components/TimeSlotsTable.vue': `The time slots of bookings, ${SETTING}`,
+  'apps/reservation/frontend/components/BlockedDatesTable.vue': `The blocked dates of bookings, ${SETTING}`,
+  'apps/reservation/frontend/components/OccupancyTable.vue':
+    "The occupancy of a day's time slots of bookings, a summary of that day, not records of the business to take away.",
   'apps/schedule/frontend/pages/HoursPage.vue': `The weekly opening hours, ${SETTING}`,
   'apps/schedule/frontend/components/SpecialDaysList.vue': `The special days of the opening hours, ${SETTING}`,
   'apps/schedule/frontend/components/OverridesList.vue': `The changes to the opening hours, ${SETTING}`,
   'apps/tip/frontend/components/SplitRules.vue': `The rules tips are shared out by, ${SETTING}`,
   // Tables inside a record.
-  'apps/cash_register/frontend/components/SessionCounts.vue': `The counts of a till session, ${IN_A_RECORD}`,
   'apps/cash_register/frontend/components/SessionLines.vue': `The cash movements of a till session, ${IN_A_RECORD}`,
   'apps/customer/frontend/components/LinkedOrders.vue': `The orders linked to a customer, ${IN_A_RECORD}`,
   'apps/customer/frontend/components/PurchaseHistory.vue': `The purchases of a customer, ${IN_A_RECORD}`,

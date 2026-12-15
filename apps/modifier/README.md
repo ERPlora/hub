@@ -15,8 +15,8 @@ fuente del precio del suplemento; Ventas los pregunta en el TPV y los cobra, y C
 
 - **El catálogo** (F01–F05): la tabla de grupos con buscador, orden y filtros (nombre, obligatorio u opcional);
   crear, cambiar y borrar un grupo (nombre único sin mirar mayúsculas, mínimo y máximo entre 0 y 50, repetición y
-  orden); en la hoja del grupo, sus opciones (suplemento con signo, nombre de comanda, categoría fiscal propia,
-  elegida por defecto; hasta 100 por grupo) y los productos o categorías a los que se aplica.
+  orden) y, en su formulario, las categorías y los productos a los que se aplica; en la hoja del grupo, sus opciones
+  (suplemento con signo, nombre de comanda, categoría fiscal propia, elegida por defecto; hasta 100 por grupo).
 - **En el TPV** (F06–F07, con Ventas): al tocar un artículo, la hoja pregunta sus grupos y los de todas sus
   categorías, una vez cada uno, con su regla y las opciones por defecto marcadas; al añadir la línea, Suplementos
   comprueba y valora lo elegido con la sesión de quien vende (mínimo, máximo, repetición, que el plato no baje de
@@ -37,7 +37,7 @@ fuente del precio del suplemento; Ventas los pregunta en el TPV y los cobra, y C
 | `requires` | `["inventory", "tax"]`: un enganche es FK a `inventory.Product` o `inventory.Category` (`CASCADE`), y la categoría fiscal propia, a `tax.TaxCategory` (`PROTECT`). No se engancha a servicios de Servicios |
 | Quién la usa | Ventas la llama por nombre (`modifier.group.for_target` y `modifier.selection.resolve`) sin requerirla, solo con Suplementos encendida; Cocina no la llama: lee lo que Ventas congela en la línea |
 | Pantallas | `/modifier/groups` (la tabla) y la hoja del grupo en un `ion-modal`, sin URL propia; la hoja del TPV es de Ventas |
-| Operaciones | 12 consultas (`queries/`) y 12 acciones (`services/`), todas con `ai=`; 17 rutas en `/api/modifier/…` (no tienen ruta `modifier.link.drop_product` y `drop_category`, las reacciones de sistema, `modifier.group.recover` y `modifier.option.recover`, también del sistema, ni las tres de `queries/said.py`, que buscan lo que una acción toma por las palabras dichas para la tarjeta del asistente y su comprobación) |
+| Operaciones | 13 consultas (`queries/`) y 13 acciones (`services/`), todas con `ai=`; 19 rutas en `/api/modifier/…` (no tienen ruta `modifier.link.drop_product` y `drop_category`, las reacciones de sistema, `modifier.group.recover` y `modifier.option.recover`, también del sistema, ni las tres de `queries/said.py`, que buscan lo que una acción toma por las palabras dichas para la tarjeta del asistente y su comprobación) |
 | Eventos | 8, `modifier.<entidad>.<hecho>` (`events.py`); `REACTIONS` a `inventory.product.deleted` y `inventory.category.deleted`, por el relay del outbox |
 | Migraciones | `0001_initial` (depende de `inventory 0001` y `tax 0005`) y `0002_option_allergens` (los alérgenos de una opción) |
 | Admin | Django admin con CRUD en `hubs.erplora.com` (PLAN §17–§18) |

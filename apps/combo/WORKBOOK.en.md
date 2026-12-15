@@ -294,7 +294,7 @@ what was said, nothing is withdrawn and the new card comes up.
 Involved: SALE-F12, COMBO-F15
 
 ### COMBO-F05 Set up the courses of a menu
-<!-- from WORKBOOK.md sha256:7bd12dfb8061 -->
+<!-- from WORKBOOK.md sha256:0b88b8cc1446 -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -318,12 +318,13 @@ A minimum or a maximum above 50 is refused, and so are more than 20 courses in a
 holds 20 courses at most."). If the server refuses, the form says so and does not lose what was written. Through the
 assistant, when changing or withdrawing a course said by its name, a name that fits several courses or none brings up
 no card, and if before the "yes" another course or another menu fits better what was said, nothing is touched and the
-new card comes up. When adding or reordering courses of a menu said by its name, the "yes" counts only for
-the menu the card showed.
+new card comes up. When adding a course, a menu said by a name that fits several menus or none brings up no card
+either: the assistant asks which one. When adding or reordering courses of a menu said by its name, the "yes" counts
+only for the menu the card showed.
 Involved: COMBO-F15
 
 ### COMBO-F06 Choose the products of each course and their supplement
-<!-- from WORKBOOK.md sha256:eb9c08ac3d77 -->
+<!-- from WORKBOOK.md sha256:d77a1e59323c -->
 Status: done
 Actor: owner, administrator, manager, assistant
 Screen: Menu builder
@@ -361,8 +362,9 @@ catalogue does not load, the search box says so with "Retry". A product that doe
 created first in Inventory: the search box finds it as soon as it is saved. Through the assistant, when changing or
 removing a choice said by its product, a name that fits several choices or none brings up no card, and if before the
 "yes" another choice or another menu fits better what was said, nothing is touched and the new card comes up.
-When adding choices, a menu, a course or a product the business does not have, or a name that fits several, brings up
-no card either: the assistant looks it up under another name or asks which one it is. When adding or reordering
+When adding or reordering choices, or when changing the product of a choice, a menu, a course or a product the business
+does not have, or a name that fits several, brings up no card either: the assistant looks it up under another name or
+asks which one it is. When adding or reordering
 choices, the "yes" counts only for the menu, the course and the product the card showed.
 Involved: INVENTORY-F27
 
@@ -759,7 +761,7 @@ by hand (COMBO-F06).
 Involved: COMBO-F05, COMBO-F06, COMBO-F17, COMBO-F19, INVENTORY-F01, BASE-F94, BASE-F97
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:9f76a259809f -->
+<!-- from WORKBOOK.md sha256:4bec4f484ab8 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of
 whoever speaks) and the API, with the same rules and permissions. A menu is named by its id or by its name; a
@@ -783,29 +785,31 @@ none, or its menu fits several, no card comes up and the assistant asks which on
 to with its full name, and the "yes" counts only for the course or the choice it found: if, before confirming, someone
 adds one that fits better what was said ("Desserts" when "Homemade desserts" was found) or a menu that fits better,
 nothing is touched and the new card comes up (hub#1231). The card shows the course and the choice it found ("Course:
-Homemade desserts" when "desserts" was said, "Choice: House flan" when "flan" was said). When adding or reordering
-courses and choices, and with an Inventory product said by its name, the card also shows the menu, the course and the
-product it found, and the "yes" counts only for them: if, before confirming, someone creates one that fits better what
-was said, nothing is touched and the new card comes up; if what was said fits several, the card shows it as it was said
-and the action asks which one (hub#1245); when adding choices, instead, no card comes up and the assistant asks which
-one (hub#2213). If the menu, the course or the choice comes by its identifier beside a name
+Homemade desserts" when "desserts" was said, "Choice: House flan" when "flan" was said). When adding a course, when
+adding or reordering choices, when changing the product of a choice and when changing the dishes for those of a photo,
+the card also shows the menu, the course and the Inventory product it found ("New product: Homemade custard" when
+"custard" was said), and the "yes" counts only for them: if, before confirming, someone creates one that fits better
+what was said, nothing is touched and the new card comes up; if what was said fits several or none, no card comes up
+and the assistant asks which one (hub#2213, hub#3364). Whoever may manage the menus without being able to see them
+still gets the card with what it found; whoever may only see them gets no card for an action that is not theirs and
+hears no name. If the menu, the course or the choice comes by its identifier beside a name
 the action does not use (another menu's, another course's or another product's), the card neither reads nor shows that
 name: it says the record of the identifier, as when it comes alone (hub#1250). The same with the identifier of another
 menu or another course that comes beside the course's or the choice's, or beside that of the course a choice is added
 to, reordered in or looked for in: the action does not use it and the card does not show it (hub#1278).
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:0ec1a949e3a1 -->
+<!-- from WORKBOOK.md sha256:54c729cb66b0 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The menus, with search, filters and order, in pages of up to 100 (live) | view | F01 | `combo.combo.list` |
 | A menu with its courses and its choices, whether it is on the till and why not, and the address of the menus page (live) | view | F05, F06, F12, F13, F16, F19 | `combo.combo.get` |
-| A choice of a menu, by its id: only to name the dish on the assistant's card (SALE-F20, BASE-F97) | view | F06, F19 | `combo.option.get` |
-| A course of a menu with its choices, by its id or by its name within the menu: what the assistant's card reads to name it (BASE-F97); it is not an assistant tool and has no API route | view | F05, F06 | `combo.group.get` |
-| What a new choice names, before the assistant's card that adds it: the course, with its menu, and the Inventory product; if one does not exist or fits several, no card comes up (BASE-F97); it is not an assistant tool and has no API route | view | F06 | `combo.option.check` |
-| The same with several choices at once: the course and each product, before the card that adds them (BASE-F97); it is not an assistant tool and has no API route | view | F06 | `combo.option.bulk_check` |
-| The same with the dishes of a photo: each course of the menu and each product, before the card that changes them (BASE-F97); it is not an assistant tool and has no API route | view | F20 | `combo.combo.renew_check` |
+| A choice of a menu, by its id or by its product within the menu, with the same search it is charged with: what the assistant's card reads to name a dish by its id, and what Sales reads to name the dish of a menu line and take its modifiers (SALE-F12, SALE-F20, BASE-F97) | view | F06, F08, F19 | `combo.option.get` |
+| A course of a menu with its choices, by its id: what the assistant's card reads to name it (BASE-F97); it is not an assistant tool and has no API route | view | F05, F06 | `combo.group.get` |
+| The menu, the course, the choice or the Inventory product an action takes by what was said, looked up as the action will look it up: what the assistant's card reads to name it and what the action checks before it; if what was said fits several or none, no card comes up (BASE-F97); it is not an assistant tool and has no API route | manage | F05, F06, F19, F20 | `combo.combo.find`, `combo.group.find`, `combo.option.course`, `combo.option.find`, `combo.option.product`, `combo.option.new_product` |
+| What several new choices at once name: the course and each product, before the card that adds them (BASE-F97); it is not an assistant tool and has no API route | manage | F06 | `combo.option.bulk_check` |
+| The same with the dishes of a photo: each course of the menu and each product, before the card that changes them (BASE-F97); it is not an assistant tool and has no API route | manage | F20 | `combo.combo.renew_check` |
 | The till's menu catalogue: the ones that can be sold, with their courses and their available choices (live) | view | F07 | `combo.combo.for_sale` |
 | The line of a menu with what was chosen: amount, components and tax split | view | F08, F09, F10, F11 | `combo.combo.resolve` |
 | Up to five images of the library for a menu's photo, by its name; it sets none | view | F14 | `combo.combo.suggest_image` |
@@ -873,7 +877,7 @@ To a recovered product it does not react: its choices come back from the copy (F
 | Platform | The recovery from a separate copy (BASE-F114), to which Menus says which menus, courses and choices it gives back | F15 | what its app module declares (recoverable_from_copy) |
 
 ### Contract with Sales
-<!-- from WORKBOOK.md sha256:0a498b784ac8 -->
+<!-- from WORKBOOK.md sha256:79d3f3885a6c -->
 
 Sales does not require Menus: it calls it by the operation's name (`call_app`), with the session of
 whoever sells, and if Menus is not active the till offers no menus.
@@ -891,7 +895,10 @@ whoever sells, and if Menus is not active the till offers no menus.
   `supply_kind`, `price`, `supplements`, `amount`, `split` and `tax_category_key` (that of the single line,
   or `null` if it is split) and `components[]` in order: `option_id`, `group_id`, `group_name`,
   `product_id`, `product_name`, `sku`, `category_id`, `is_service`, `quantity` (per menu),
-  `price_delta`, `catalog_price`, `tax_category_key` and `amount` (its share, only if `split`).
+  `price_delta`, `catalog_price`, `tax_category_key` and `amount` (its share, only if `split`). A dish said by its
+  product is looked up as `combo.option.get` looks it up (the SKU or the whole name before one that contains it,
+  regardless of case and accents, and its course by its name or part of it): the same search the assistant's card
+  names it with and Sales gives it its modifiers with.
 - **What Sales does with that** (SALE-F12, done; tested with the real Sales): it freezes the response in the line when ordering (and its `amount` as the
   amount ordered); when charging it calls again with that `amount` and materialises ONE line (`split = false`, at
   `tax_category_key`) or ONE line per component (`split = true`, each one at its `tax_category_key` and for

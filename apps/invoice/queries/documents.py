@@ -6,7 +6,7 @@ from dataclasses import replace
 from decimal import Decimal
 from functools import partial
 
-from babel.numbers import format_decimal, format_percent
+from babel.numbers import format_percent
 from django.template.loader import render_to_string
 from django.utils import translation
 from django.utils.formats import date_format
@@ -24,7 +24,7 @@ from apps.invoice.platform import printed_line_text
 from apps.invoice.queries.document_look import document_look
 from apps.invoice.queries.printed_rows import printed_blocks, printed_rows
 from apps.invoice.queries.rows import _loaded
-from base.business import money_text
+from base.business import money_text, per_unit_price, quantity_with_unit
 
 #: VeriFactu's record of an invoice, asked by name: Invoicing never imports it.
 VERIFACTU_BY_INVOICE = "verifactu.record.by_invoice"
@@ -179,8 +179,8 @@ def _item(invoice: Invoice, language: str, line) -> dict:
     by_erplora = invoice.platform_ref is not None
     return {
         "description": printed_line_text(line.description, language) if by_erplora else line.description,
-        "quantity": format_decimal(line.quantity.normalize(), locale=language),
-        "unit_price": money(line.unit_price),
+        "quantity": quantity_with_unit(line.quantity, line.unit, language=language),
+        "unit_price": per_unit_price(money(line.unit_price), 1, line.unit, language=language),
         "discount": money(line.discount_amount) if line.discount_amount else "",
         "tax_rate": percent(line.tax_rate, language),
         "amount": money(line.base_amount),

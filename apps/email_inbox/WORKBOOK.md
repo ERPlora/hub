@@ -653,7 +653,11 @@ Pasos:
    para quién, el asunto, el texto y los adjuntos. Lo envías tú al confirmar; si pides cambios, vuelve a enseñarlo.
    Un archivo que le pasas en la conversación (una foto, un PDF) va adjunto si se lo pides («mándale este presupuesto
    a pedidos@proveedor.es»), y la tarjeta lo nombra entre los adjuntos.
-4. También asigna, cambia el estado, deja notas y mueve conversaciones, siempre con su tarjeta antes de hacer nada.
+4. También asigna, cambia el estado, deja notas, une la ficha de cliente y mueve conversaciones, siempre con su tarjeta
+   antes de hacer nada. La tarjeta dice la conversación, la persona y la ficha que va a tocar tal como las encuentra la
+   acción («Conversación: Ana López», «Asignada a: Luis Gil»), nunca las palabras que dijiste; si lo que dices vale para
+   varias o para ninguna, no sale tarjeta y el asistente pregunta cuál. Asignarla a quien no tiene acceso a su cuenta
+   tampoco saca tarjeta: el asistente lo dice antes del «sí» («Pablo Vera no tiene acceso a esta cuenta de correo.»).
 Entra: lo que pide la persona, con sus cuentas y sus permisos, y los archivos que le pasa en la conversación.
 Sale: lo mismo que en la pantalla: las mismas operaciones y los mismos avisos. Lo que va adjunto es el archivo que pasó
 la persona, tal cual.
@@ -797,6 +801,9 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.account.get` | Una cuenta por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F02, F04, F13 |
 | `email_inbox.message.get` | Un correo por su id: con lo que la tarjeta lo nombra al reintentar su envío; no es herramienta del asistente ni tiene ruta | F12, F13 |
 | `email_inbox.account.senders` | Las cuentas desde las que puede enviar una persona: lo que lee el correo del negocio para ofrecer «Enviar desde»; no es herramienta del asistente ni tiene ruta en la API | F20 |
+| `email_inbox.conversation.find` | La conversación que una acción del asistente toma por las palabras dichas (su contacto, su ficha o su asunto), como la encuentra la acción: con lo que la tarjeta la nombra y lo que la acción comprueba antes; no es herramienta del asistente ni tiene ruta | F07, F09, F15–F18 |
+| `email_inbox.conversation.assignee` | La persona del equipo a la que se asigna, dicha con palabras o «me», como la encuentra asignar; con la conversación dicha, rechaza a quien no tiene acceso a su cuenta, como asignar; no es herramienta del asistente ni tiene ruta | F15 |
+| `email_inbox.conversation.customer` | La ficha de cliente que se une, dicha por su nombre, teléfono o correo, como la encuentra unirla; no es herramienta del asistente ni tiene ruta | F18 |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -982,6 +989,15 @@ papel tiene.
   chat de soporte de erplora.com; IMAP con `imapclient`.
 - **Lo idéntico a la Bandeja de WhatsApp se comparte.** Asignar, el estado, las notas y la hoja de filtros son la misma
   pieza de `@erplora/ui`, con su entrada en el catálogo, para las dos bandejas.
+- **Lo que el asistente toma por palabras sale como lo encuentra la acción** (BASE-F97). La conversación
+  (`conversation`, marca `A_CONVERSATION_SAID`) con `conversation.find`, la persona a la que se asigna (`assignee`,
+  `A_ASSIGNEE_SAID`) con `conversation.assignee` y la ficha que se une (`customer`, `A_CUSTOMER_SAID`) con
+  `conversation.customer`, lecturas internas de `queries/said.py` sin ruta ni herramienta. Cada escritura las corre
+  antes de su tarjeta (`check`): unas palabras que valen para varias o para ninguna no sacan tarjeta, y el «sí» vale
+  solo para lo que enseñó. Cada lectura pide lo que piden sus escrituras: `conversation.find`, ver o contestar
+  (`require_any`); las otras dos, contestar. «me» es la fila de quien pregunta, sin crearla (`said_assignee` de
+  `base/services/assignees.py`, la misma de la Bandeja de WhatsApp). Pruebas: `tests/test_said.py` y
+  `tests/test_assistant_said_records.py`.
 - **Las cuentas de Microsoft** (F23) se leen y se envían por Microsoft Graph, nunca por IMAP y SMTP, con el
   mismo análisis y la misma escritura de correos en MIME: la bandeja de entrada y Enviados con `messages/delta`, que
   hace el papel del UID y dice lo que ya no está; cada correo entero con `$value`; el envío con `sendMail` en MIME, que

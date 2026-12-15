@@ -244,3 +244,8 @@ class SessionPrintOut(Schema):
     printer: str | None = Field(
         description="The printer that will print it; none = the first device with a receipt printer."
     )
+    waits_for_device: bool = Field(
+        description="True: queued, but nothing has come out yet, as no device that prints it is on now (none is set "
+        "up in Printing › Devices, or the ones there gave no news in the last 90 s): it waits in the queue and prints "
+        "once one is."
+    )

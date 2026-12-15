@@ -357,11 +357,13 @@ def test_an_amount_only_inside_an_object_is_also_in_the_records_currency(ledger_
 @HUB_DB
 @pytest.mark.parametrize(
     ("named", "permissions"),
-    [({"ledger_id": "L-GONE"}, WRITER), ({"ledger_id": "L-USD"}, {*ADMIN, "demo.manage"}), ({"ledger_id": "L-BAD"}, WRITER)],
+    [({"ledger_id": "L-GONE"}, WRITER), ({"ledger_id": "L-USD"}, ADMIN), ({"ledger_id": "L-BAD"}, WRITER)],
     ids=["not there", "not theirs to read", "answers no currency"],
 )
 def test_an_amount_on_a_record_whose_currency_cannot_be_read_is_shown_as_sent(ledger_reads, named, permissions):
-    """As a currency that is none: the card makes none up, neither the business's nor another; the write decides."""
+    """As a currency that is none: the card makes none up, neither the business's nor another; the write decides. Not
+    theirs to read is for whoever may neither see the ledgers nor do the write: whoever may do it reads the ledger it
+    is on."""
     Hub.objects.update_or_create(slug=A.key, defaults={"name": "Bar A", "country": "ES"})
     shown = entered({**ENTRY, **named}, permissions)
     assert shown["price"] == {"name": "price", "kind": "text", "value": 1500}

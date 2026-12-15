@@ -25,6 +25,7 @@ from apps.invoice.services.writes import _result, _today
 from apps.tax.models import TaxRule
 from apps.tax.queries.calculation import round_half_up
 from apps.tax.queries.jurisdiction import business_tax_kind, tax_kind_of
+from base.business import COUNT_UNIT
 from base.services.failed_events import resend_done
 
 #: VeriFactu's DescripcionOperacion of a document born of a sale, in the tax agency's language.
@@ -194,7 +195,7 @@ def create_from_sale(ctx: OperationContext, data: FromSaleIn) -> dict:
     series = series_of_year(FULL if full else TICKET, _today().year, ctx)
     values = []
     for line, sale_line in zip(closed.lines, sale_lines, strict=True):
-        unit, discount = _net_price(
+        price, discount = _net_price(
             line,
             sale_line.quantity,
             sale_line.undiscounted,
@@ -205,7 +206,8 @@ def create_from_sale(ctx: OperationContext, data: FromSaleIn) -> dict:
                 line,
                 description=sale_line.name,
                 quantity=sale_line.quantity,
-                unit_price=unit,
+                unit="" if sale_line.unit == COUNT_UNIT else sale_line.unit,
+                unit_price=price,
                 discount_amount=discount,
                 tax_category_key=sale_line.tax_category_key,
                 product_id=sale_line.product_id,

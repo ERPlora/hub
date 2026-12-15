@@ -130,7 +130,7 @@ ofrece **Desactivar** o **Activar**.
 |---|---|
 | Cargando | «Cargando…» mientras llega el primer resultado. |
 | Vacío | «Sin pagos.» o «Sin métodos de pago.»; con búsqueda o filtro, «Sin resultados». |
-| Error | El aviso de la tabla con «Reintentar». Un rechazo del formulario sale dentro del formulario, cada motivo debajo de su campo, sin perder lo tecleado, y cada campo rechazado pierde su motivo en cuanto se corrige ese campo, aunque otro diga lo mismo (hub#888); el de una acción de fila, encima de la tabla. |
+| Error | El aviso de la tabla con «Reintentar». Un rechazo del formulario sale dentro del formulario, cada motivo debajo de su campo, sin perder lo tecleado, y cada campo rechazado pierde su motivo en cuanto se corrige ese campo, aunque otro diga lo mismo (hub#888); el de una acción de fila, en un aviso que flota y se va solo, sin mover la tabla. |
 | Reconectando | Lo pintado se queda; una franja avisa «Reconectando…». |
 | App inactiva | «Esta app no está activa en este negocio». |
 | Sin permiso | No aparece lo que no puede hacer; si llega por otra puerta, «No tienes permiso». |
@@ -235,7 +235,7 @@ Sale: el estado, quién lo aprobó y cuándo (la fila lo enseña: «Aprobado por
 `payment.payment.approved`.
 Si falla: quien solo registra pagos (sin permiso de aprobar) no ve la acción y la app lo rechaza.
 Aprobar un pago que ya no está en borrador no cambia nada, no avisa a nadie y dice por qué («Solo se
-puede aprobar un pago en borrador; este está Aprobado.»), encima de la tabla.
+puede aprobar un pago en borrador; este está Aprobado.»), en un aviso que flota.
 Implicados: FLOW-F21
 
 ### PAYMENT-F04 Marcar un pago como enviado y como completado

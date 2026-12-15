@@ -60,8 +60,8 @@ def list_row(price_list: PriceList) -> dict:
 
 
 def item_row(item: PriceItem) -> dict:
-    """A ``PriceItemOut``: a product's name, SKU, unit and catalog price, read from Inventory now, and the currency of
-    its list, the one its price is in."""
+    """A ``PriceItemOut``: a product's name, SKU, unit, catalog price and what both prices are for, read from Inventory
+    now, and the currency of its list, the one its price is in."""
     product = item.product
     return {
         "id": item.id,
@@ -74,6 +74,8 @@ def item_row(item: PriceItem) -> dict:
         "name": product.name if product else item.service_name,
         "sku": product.sku if product else None,
         "unit": product.unit if product else None,
+        "price_quantity": product.price_quantity if product else None,
+        "pricing_unit": product.pricing_unit if product else None,
         "base_price": product.price if product else None,
         "min_quantity": item.min_quantity,
         "price": item.price,

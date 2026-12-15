@@ -11,6 +11,7 @@ from pydantic import model_validator
 from apps.sale.schemas.fields import (
     A_DEPARTMENT,
     A_DISH,
+    A_DISH_SAID,
     A_LINE_SECTION_SAID,
     A_MEMBER,
     A_MENU,
@@ -93,7 +94,7 @@ class ComboChoiceIn(Closed):
     product: Said | None = Field(
         None,
         description="The SKU or name of the product picked, when the choice's id is not known.",
-        json_schema_extra={"name_of": "option_id"},
+        json_schema_extra=A_DISH_SAID,
     )
     group: Said | None = Field(
         None, description="The course it is picked in, when the product is in several.", json_schema_extra=IN_OWN_WORDS

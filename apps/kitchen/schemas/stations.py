@@ -46,6 +46,8 @@ class StationOut(Schema):
     is_active: bool = Field(description="Switched on: it gets only the products and categories routed to it.")
     in_progress: int = Field(description="Its dishes still to cook.")
     routes: int = Field(description="How many products and categories go to it.")
+    category_names: list[str] = Field(description="The categories that go to it, by their name, A to Z.")
+    product_count: int = Field(description="How many products go to it whatever their category.")
 
 
 StationPage = Page[StationOut]

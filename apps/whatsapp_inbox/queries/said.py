@@ -6,9 +6,8 @@ them."""
 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
-from live.permissions import refusal
 
-from apps.customer.queries.said import NOTHING_SAID, said_customer
+from apps.customer.queries.said import said_customer
 from apps.whatsapp_inbox.queries.conversations import display_name, find_conversation
 from apps.whatsapp_inbox.schemas.said import (
     AssigneeSaidIn,
@@ -17,8 +16,8 @@ from apps.whatsapp_inbox.schemas.said import (
     CustomerSaidIn,
     FoundOut,
 )
-from base.queries.people import hub_user_of, team_name
-from base.services.assignees import assignee
+from base.permissions import require_any
+from base.services.assignees import said_assignee
 
 #: What the writes on a conversation ask for: marking it read, to read conversations; answering, noting, assigning,
 #: changing its status, flagging it or joining a card, to reply; erasing it, to erase. Its read asks for any of them.
@@ -36,8 +35,7 @@ ON_A_CONVERSATION = ("whatsapp_inbox.view", "whatsapp_inbox.reply", "whatsapp_in
 def find_said_conversation(ctx: OperationContext, data: ConversationSaidIn) -> dict:
     """The conversation a write acts on: by its id, also an erased one, as erasing it again finds it; else the one live
     conversation the words name. None said (a template to a number never written to), none."""
-    if not any(ctx.has(permission) for permission in ON_A_CONVERSATION):
-        raise refusal(ON_A_CONVERSATION[0])
+    require_any(ctx, ON_A_CONVERSATION)
     if data.id is None and not data.conversation:
         return {"id": None, "display_name": ""}
     conversation = find_conversation(ctx, data.id, data.conversation, live=data.id is None)
@@ -55,10 +53,7 @@ def find_said_conversation(ctx: OperationContext, data: ConversationSaidIn) -> d
 def find_said_assignee(ctx: OperationContext, data: AssigneeSaidIn) -> dict:
     """The person of the team a conversation goes to, as assigning finds them: by id, as a colleague calls them, or
     «me» by the caller's own row, which a read never makes; nobody when nobody is said (to unassign it)."""
-    if data.assignee_id is None and not data.assignee:
-        return NOTHING_SAID
-    person = assignee(ctx, assignee_id=data.assignee_id, reference=data.assignee, unassign=False, caller=hub_user_of)
-    return {"id": person.pk, "name": team_name(person, person.own_name)}
+    return said_assignee(ctx, data.assignee_id, data.assignee)
 
 
 @operation(

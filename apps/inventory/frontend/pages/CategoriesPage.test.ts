@@ -2,9 +2,9 @@
 // `inventory.category.list` — Name, Slug and Products (active ones) —, «Search category…», 25 a page,
 // in the till's order. «+», a row or «Edit» open the form; «Delete» confirms «Delete category» with what
 // will happen and «Delete and unlink»; the table's «Import» (a CSV or an Excel) and «Download»; the sort button opens the sort-categories
-// window. Whoever cannot change categories sees the list only. A refused row action is said above the table.
+// window. Whoever cannot change categories sees the list only. A refused row action is said in a toast.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -175,7 +175,7 @@ describe('CategoriesPage: create, edit and delete', () => {
     expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ message }));
   });
 
-  it('cancelled, nothing is deleted; refused, the reason is said above the table', async () => {
+  it('cancelled, nothing is deleted; refused, the reason is said in a toast', async () => {
     const s = await setup();
     await s.show(LIST);
     mocks.confirm.mockResolvedValue(false);
@@ -184,7 +184,8 @@ describe('CategoriesPage: create, edit and delete', () => {
     mocks.confirm.mockResolvedValue(true);
     s.net.onApi(() => refusal(404, 'not_found', 'Not found'));
     await s.act('delete');
-    expect(s.testid('inventory-categories-page-error').text()).toContain('Not found');
+    expect(toastError).toHaveBeenLastCalledWith('Not found');
+    expect(s.wrapper.find('[data-testid="inventory-categories-page-error"]').exists()).toBe(false);
   });
 
   it('whoever cannot change categories sees the list only: no «+», no actions, no import; a row opens nothing', async () => {
@@ -262,12 +263,21 @@ describe('CategoriesPage: import and the query of the list', () => {
     expect((report.props('report') as { failed: unknown[] }).failed).toHaveLength(2);
   });
 
+  it('a file that cannot be read says so in a toast', async () => {
+    const s = await setup();
+    await s.show(LIST);
+    s.table().vm.$emit('import', new File(['not a workbook'], 'categorias.xlsx', { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    // Reading a spreadsheet that is not one takes its parser a while.
+    await vi.waitFor(() => expect(toastError).toHaveBeenLastCalledWith('The file could not be read'), { timeout: 5000 });
+  });
+
   it('a file without rows says so', async () => {
     const s = await setup();
     await s.show(LIST);
     s.table().vm.$emit('import', csv('Nombre;Slug\n'));
     await flush();
-    expect(s.testid('inventory-categories-page-error').text()).toContain('The file has no rows to import.');
+    expect(toastError).toHaveBeenLastCalledWith('The file has no rows to import.');
+    expect(s.wrapper.find('[data-testid="inventory-categories-page-error"]').exists()).toBe(false);
     expect(s.calls('/api/inventory/categories/bulk_create')).toHaveLength(0);
   });
 

@@ -13,4 +13,5 @@ from . import deliveries as deliveries
 from . import messages as messages
 from . import notes as notes
 from . import notices as notices
+from . import said as said
 from . import sync as sync

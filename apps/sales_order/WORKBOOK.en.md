@@ -71,7 +71,7 @@ its breakdown, which is saved or delivered and invoiced.
 
 #### Choose the customer
 <!-- from WORKBOOK.md sha256:3e8c90fba644 -->
-At the top, the search "Search customer or tax ID…". Below, "Recent": the three customers with the most recent order,
+At the top, the search "Search name or tax ID…". Below, "Recent": the three customers with the most recent order,
 one tap away. Then, "Customers": a table with Customer (their name and their town), "Last order" and "Pending" (what
 they owe; if they have overdue invoices, "Overdue" with its amount, in red). Tapping a customer starts their order.
 
@@ -159,7 +159,7 @@ Actor: employee, manager, administrator
 Screen: New order
 Steps:
 1. Open **New order**: "Recent" and the table "Customers" come out, sorted by name.
-2. Search by name, tax ID or company in "Search customer or tax ID…", or tap one of the recent ones.
+2. Search by name, tax ID or company in "Search name or tax ID…", or tap one of the recent ones.
 3. Each customer says their last order and what they still owe; if they have overdue invoices, its amount comes out in
    red as "Overdue".
 4. Tap the customer: their order starts, with their price list, what they owe and, if they have overdue invoices, the

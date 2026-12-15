@@ -10,10 +10,10 @@ from live.operations import INTERNAL, operation
 
 from apps.staff.schemas.accounts import AccountCheckIn, AccountCheckOut, AccountListIn, AccountPage
 from base.models import HubUser, Membership
+from base.permissions import require_any
 from base.queries.people import by_shown_name, team_name
 from base.text_search import contains_text
 
-from .access import require_any
 from .reads import _page
 
 #: Who may read the accounts: whoever adds or edits a record (the «Hub user» selector of the form). The list asks for

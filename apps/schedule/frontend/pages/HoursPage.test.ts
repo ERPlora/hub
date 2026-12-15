@@ -4,7 +4,7 @@
 // the default one, the yellow notice with «Yes, these are my hours» (`schedule.week.confirm`). Every state
 // of the screen: loading, error with Retry, reconnecting, app inactive, read-only for an employee.
 import { DataTable, InlineFeedback } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -147,13 +147,14 @@ describe('HoursPage', () => {
     expect(s.find('schedule-hours-default-week').exists()).toBe(false);
   });
 
-  it('a refused confirmation is said above the table', async () => {
+  it('a refused confirmation is said in a toast, which leaves the table where it is', async () => {
     const s = await setup();
     await s.show(WEEK);
     s.answer(409, { error: { code: 'schedule.no_week', message: 'There are no weekly opening hours to confirm.' } });
     await s.find('schedule-hours-confirm-week').trigger('click');
     await settle();
-    expect(s.find('schedule-hours-error').text()).toContain('There are no weekly opening hours to confirm.');
+    expect(toastError).toHaveBeenCalledWith('There are no weekly opening hours to confirm.');
+    expect(s.wrapper.find('[data-testid="schedule-hours-error"]').exists()).toBe(false);
   });
 
   it('an employee reads the week and the notice, with no button nor edit', async () => {

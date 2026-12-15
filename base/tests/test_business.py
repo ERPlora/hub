@@ -173,6 +173,22 @@ def test_a_price_says_what_it_is_for_when_that_is_not_one_unit(price_quantity, p
 
 
 @pytest.mark.parametrize(
+    ("price_quantity", "pricing_unit", "language", "per"),
+    [
+        (Decimal("1.000"), "kg", "es", "kg"),
+        ("100.000", "g", "es", "100 g"),
+        ("0.5", "l", "es", "0,5 l"),
+        ("1500", "g", "en", "1,500 g"),
+        (Decimal("1.000"), "ud", "es", ""),
+        ("1", "", "es", ""),
+    ],
+)
+def test_what_a_price_is_for_is_nothing_for_one_unit(price_quantity, pricing_unit, language, per):
+    # What the barcode label prints after its price (hub#3632), as pricePer of the browser writes it.
+    assert business.price_per(price_quantity, pricing_unit, language=language) == per
+
+
+@pytest.mark.parametrize(
     ("percent", "language", "text"),
     [
         ("21.00", "es", "21\xa0%"),
@@ -217,3 +233,18 @@ def test_a_quantity_is_written_as_the_screens_write_one(quantity, language, text
 def test_a_quantity_is_written_in_the_active_language_by_default():
     with translation.override("es"):
         assert business.quantity_text(Decimal("0.5")) == "0,5"
+
+
+@pytest.mark.parametrize(
+    ("quantity", "unit", "language", "text"),
+    [
+        ("0.250", "kg", "es", "0,25 kg"),
+        ("-0.250", "kg", "en", "-0.25 kg"),
+        ("1500", "g", "es", "1.500 g"),
+        ("2.000", "ud", "es", "2"),
+        ("2.000", "", "en", "2"),
+    ],
+)
+def test_a_quantity_says_its_unit_unless_it_counts_units(quantity, unit, language, text):
+    # As quantityWithUnit of @erplora/ui writes it in the browser: «0,25 kg», and a count of units bare.
+    assert business.quantity_with_unit(Decimal(quantity), unit, language=language) == text

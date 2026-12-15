@@ -1,8 +1,8 @@
-"""The links of a group: the product or the category it hangs from, said to apply it or let it go, and how one reads
-back."""
+"""The links of a group: the product or the category it hangs from, said to apply it or let it go, all of them replaced
+at once, how one reads back, and the categories and products the group form marks."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID
 
 from django.utils.translation import gettext_lazy as _
@@ -18,6 +18,8 @@ from apps.modifier.schemas.fields import (
     A_PRODUCT,
     A_PRODUCT_SAID,
     APPLIES_TO,
+    CATEGORIES,
+    PRODUCTS,
     SAY_WHICH_GROUP,
     PageIn,
     Said,
@@ -115,6 +117,39 @@ class LinkRefIn(_Target):
         return self
 
 
+class LinkReplaceIn(_Input):
+    group_id: UUID | None = Field(None, description="The group's id.", json_schema_extra=A_GROUP)
+    group: Said | None = Field(
+        None,
+        description="The group's name, when its id is not known (e.g. «Sauces»).",
+        json_schema_extra=A_GROUP_SAID,
+    )
+    category_ids: list[Annotated[UUID, Field(json_schema_extra=A_CATEGORY)]] = Field(
+        default_factory=list,
+        title=CATEGORIES,
+        description="Every category the group applies to, by id: the ones it applies to now and are left out stop "
+        "carrying it; empty, none.",
+    )
+    product_ids: list[Annotated[UUID, Field(json_schema_extra=A_PRODUCT)]] = Field(
+        default_factory=list,
+        title=PRODUCTS,
+        description="Every product the group applies to, by id: the ones it applies to now and are left out stop "
+        "carrying it; empty, none.",
+    )
+
+    @model_validator(mode="after")
+    def _named(self):
+        if self.group_id is None and self.group is None:
+            raise ValueError(str(SAY_WHICH_GROUP))
+        return self
+
+
+class LinkCatalogIn(_Input):
+    group_id: UUID | None = Field(
+        None, description="The group whose links are marked; without it, nothing is marked."
+    )
+
+
 class CategoryRefIn(_Input):
     id: UUID | None = Field(None, description="The category's id.")
     category: Said | None = Field(
@@ -160,3 +195,18 @@ class CategoryRefOut(Schema):
 
 class DropOut(Schema):
     dropped: int = Field(description="How many links were dropped.")
+
+
+class CatalogEntryOut(Schema):
+    id: UUID = Field(description="The category's or the product's id.")
+    name: str = Field(description="Its name, as Inventory shows it.")
+    linked: bool = Field(description="Whether the group asked for applies to it.")
+
+
+class CatalogProductOut(CatalogEntryOut):
+    sku: str = Field(description="The product's SKU: two products may share a name, never a SKU.")
+
+
+class LinkCatalogOut(Schema):
+    categories: list[CatalogEntryOut] = Field(description="Inventory's categories that are not deleted, by name.")
+    products: list[CatalogProductOut] = Field(description="Inventory's products that are not deleted, by name.")

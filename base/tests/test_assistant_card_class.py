@@ -534,6 +534,7 @@ SAID_BY_NOBODY = {
     "customer.customer.import:rows": _ROWS,
     "inventory.category.bulk_create:rows": _ROWS,
     "inventory.product.bulk_create:rows": _ROWS,
+    "sale.order.add_combo_line:choices": "said by its card's summary: each dish found in the menu the line names",
     "service.service.bulk_create:services": _ROWS,
     "staff.member.bulk_create:members": _ROWS,
     "schedule.special_day.bulk_create:special_days": "said by its card's summary: each day, its name and its hours",

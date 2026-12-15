@@ -38,3 +38,8 @@ export function formatDateTime(iso: string | null | undefined, locale: string, t
   if (!iso) return '';
   return new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short', timeZone }).format(new Date(iso));
 }
+
+/** `items` as `locale` says a list, with «and» before the last («Fish, Burgers and 1 product»). */
+export function joinList(items: readonly string[], locale: string): string {
+  return new Intl.ListFormat(locale, { type: 'conjunction' }).format(items);
+}

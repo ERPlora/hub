@@ -56,6 +56,21 @@ describe('InvoiceLinesTable', () => {
     expect(s.find('invoice-detail-lines').exists()).toBe(false);
   });
 
+  it('paints a line sold by weight with its unit and the price per that unit, a rectifying one with its sign', async () => {
+    const prawns = { description: 'Gambas', unit: 'kg', unit_price: '2908.00', tax_rate: '10.00' };
+    const s = await setup(
+      [
+        line({ ...prawns, quantity: '0.250', base_amount: 727, tax_amount: 73, total_amount: 800 }),
+        line({ ...prawns, id: 'l2', position: 2, quantity: '-0.250', base_amount: -727, tax_amount: -73, total_amount: -800 }),
+      ],
+      'es',
+    );
+    expect(s.cells()).toEqual([
+      ['1', 'Gambas', '0,25 kg', '29,08 € / kg', '10 %', '7,27 €', '0,73 €', '8,00 €'],
+      ['2', 'Gambas', '-0,25 kg', '29,08 € / kg', '10 %', '-7,27 €', '-0,73 €', '-8,00 €'],
+    ]);
+  });
+
   it('speaks Spanish', async () => {
     const s = await setup([line()], 'es');
     expect(s.wrapper.findAll('th').map((th) => th.text())).toEqual(['#', 'Descripción', 'Cant.', 'Precio', 'IVA %', 'Base', 'Impuesto', 'Total']);

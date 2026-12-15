@@ -242,7 +242,7 @@ msgid "Minimum booking notice (minutes)"
 msgstr "Antelación mínima para reservar (minutos)"
 
 msgid "Book at most this far ahead (days)"
-msgstr "Reservar como máximo con esta antelación (días)"
+msgstr "Antelación máxima para reservar (días)"
 
 msgid "Slot interval (minutes)"
 msgstr "Intervalo entre huecos (minutos)"

@@ -5,6 +5,8 @@
 // `APP-CASH_REGISTER-<flow>-{390,834,1440}`. What this file creates is deleted after it: its sessions and
 // their lines and counts, its sales and checks, its kitchen tickets, its print jobs and printer, its product;
 // the settings it changes go back as they were. That setup and cleanup, in cash-register-flows-helpers.ts.
+import { randomUUID } from 'node:crypto';
+
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
@@ -37,6 +39,20 @@ import { dialog, fill } from './inventory-helpers';
 import { oneHeaderOnScreen } from './screen';
 import { discardChanges, expectWaysOutAskOnDirtyForm, type RowActionOpener, type UnsavedFormCase } from './unsaved-back-helpers';
 import { openedRow } from './opened-row';
+import { fleetShots, forgetDevices, setUpFromItself, waitsIn } from './printing-helpers';
+import { dismissToasts, toastSaying } from './toast-helpers';
+
+/** A queued job of Printing, as its list gives it. */
+interface Job {
+  document_type: string;
+  reference: string;
+  usage: string;
+  printer_id: string;
+  printer_name: string;
+}
+
+/** The device set up next to the receipt printer once the report waited. */
+const REPORT_DEVICE = randomUUID();
 
 cashRegisterAroundTheFile();
 
@@ -389,10 +405,29 @@ test('CASH_REGISTER-F16: «Print» sends the Z report to the receipt printer; wi
 
   await page.goto(`${A}/cash_register/sessions/${id}`);
   await detailReady(page);
-  await shown(page).locator('[data-testid=cash-register-detail-print]').click();
-  await expect(page.getByTestId('toast').filter({ hasText: /Report sent to the|Informe enviado a la/ }).first()).toBeVisible();
-  const jobs = await api<{ rows: { document_type: string; reference: string; usage: string }[] }>(context, A, 'GET', '/printing/jobs?limit=50');
-  expect(jobs.data.rows.filter((job) => job.reference === number).map((job) => [job.document_type, job.usage])).toEqual([['cash_session_report', 'receipt']]);
+  const print = shown(page).locator('[data-testid=cash-register-detail-print]');
+  await print.click();
+  const jobs = await api<{ rows: Job[] }>(context, A, 'GET', '/printing/jobs?limit=50');
+  const ours = jobs.data.rows.filter((job) => job.reference === number);
+  expect(ours.map((job) => [job.document_type, job.usage])).toEqual([['cash_session_report', 'receipt']]);
+  // No device prints the receipt printer it went to: the report waits in its queue, and the screen says so.
+  const { printer_id: target, printer_name: name } = ours[0];
+  await expect(toastSaying(page, waitsIn(name))).toBeVisible();
+  await fleetShots(page, 'CASH_REGISTER-F16-waits', async (p) => {
+    await dismissToasts(p);
+    await print.click();
+    await expect(toastSaying(p, waitsIn(name))).toBeVisible();
+  });
+  try {
+    await setUpFromItself(context, REPORT_DEVICE, `${LABEL} device`, target);
+    await fleetShots(page, 'CASH_REGISTER-F16-sent', async (p) => {
+      await dismissToasts(p);
+      await print.click();
+      await expect(toastSaying(p, `Sent to ${name}.`)).toBeVisible();
+    });
+  } finally {
+    forgetDevices(`${LABEL}%`, { ids: [REPORT_DEVICE] });
+  }
   await flowShots(page, 'CASH_REGISTER-F16', detailReady);
 
   // Without an active receipt printer the paper would wait for ever: the browser's dialog prints it.

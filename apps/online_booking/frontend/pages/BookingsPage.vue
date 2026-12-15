@@ -12,11 +12,10 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { useCommand } from '@erplora/ui/sdk';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import { dayOf, formatShortDate, formatTime, timeOf } from '../../../appointment/frontend/lib/clock';
@@ -148,7 +147,6 @@ const confirmBooking = useCommand('online_booking.booking.confirm');
 const completeBooking = useCommand('online_booking.booking.complete');
 const noShowBooking = useCommand('online_booking.booking.no_show');
 const deleteBooking = useCommand('online_booking.booking.delete');
-const rowError = ref<ApiError | null>(null);
 const cancelling = ref<BookingRow | null>(null);
 const cancelOpen = ref(false);
 const deleting = ref<BookingRow | null>(null);
@@ -157,7 +155,6 @@ const deleteOpen = ref(false);
 const DIRECT = { confirm: confirmBooking, complete: completeBooking, no_show: noShowBooking } as const;
 
 async function onAction({ actionId, row }: { actionId: string; row: BookingRow }): Promise<void> {
-  rowError.value = null;
   if (actionId === 'cancel') {
     cancelling.value = row;
     cancelOpen.value = true;
@@ -174,7 +171,7 @@ async function onAction({ actionId, row }: { actionId: string; row: BookingRow }
   try {
     await command.run({ id: row.id });
   } catch {
-    rowError.value = command.error.value;
+    toastError(command.error.value?.message || t('online_booking.bookings.actionError'));
   }
 }
 
@@ -201,16 +198,6 @@ async function confirmDelete(): Promise<void> {
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="rowError"
-      tone="danger"
-      dismissible
-      data-testid="ob-bookings-row-error"
-      :heading="t('online_booking.bookings.actionError')"
-      @dismiss="rowError = null"
-    >
-      {{ rowError.message }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

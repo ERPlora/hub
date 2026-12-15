@@ -42,6 +42,7 @@ ON_A_TICKET = {
 }
 #: The data of each write of Kitchen that takes a station, besides the station.
 ON_A_STATION = {
+    "kitchen.routing.replace": {"category_ids": [], "product_ids": []},
     "kitchen.routing.set": {"category": "Bebidas"},
     "kitchen.station.delete": {},
     "kitchen.station.update": {"name": "Barra"},
