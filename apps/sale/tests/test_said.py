@@ -144,14 +144,18 @@ def test_the_dish_of_a_menu_line_is_found_inside_its_menu_as_the_charge_finds_it
 @pytest.mark.parametrize("read", ["sale.order_line.menu", "sale.order_line.dish"])
 def test_whoever_may_sell_a_menu_reads_its_menu_and_its_dishes_without_seeing_the_sales(menus, read):
     """Adding to a check, charging, or approving a discount over the limit: every write of a menu line asks for one of
-    them (and Menus, to see its menus); seeing the sales is no part of it."""
+    them (and Menus, to see its menus); seeing the sales is no part of it, nor is any other permission of Sales, all
+    of them held at once."""
     said = {"combo": "of the day", "product": "LEN"} if read.endswith("dish") else {"combo": "of the day"}
-    for permission in ("sale.add_sale", "sale.take_payment", "sale.discount_over_limit"):
+    selling = {"sale.add_sale", "sale.take_payment", "sale.discount_over_limit"}
+    for permission in sorted(selling):
         seller = OperationContext(scope=A, actor="tester", permissions=frozenset({permission, "combo.view"}))
         assert run(read, said, seller).id, permission
-    accountant = OperationContext(scope=A, actor="tester", permissions=ctx_for("hub_accountant").permissions | {"combo.view"})
-    with pytest.raises(PermissionDenied):
-        run(read, said, accountant)
+    every_other = {held for held in ctx_for().permissions if held.startswith("sale.")} - selling
+    assert {"sale.view_sale", "sale.void_sale", "sale.refund_sale"} <= every_other  # positive control
+    for permissions in (ctx_for("hub_accountant").permissions, every_other):
+        with pytest.raises(PermissionDenied):
+            run(read, said, OperationContext(scope=A, actor="tester", permissions=frozenset(permissions | {"combo.view"})))
 
 
 def test_a_payment_method_is_found_by_its_name_or_its_type():
