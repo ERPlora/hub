@@ -103,9 +103,15 @@ test('Availability: each tab’s table alone fills the screen; a reload keeps th
     await page.reload();
     await expect(shown(page).locator('[data-testid=reservation-availability-views-blocked]')).toHaveClass(/segment-button-checked/);
     await expect(shown(page).locator('.data-table')).toHaveCount(1);
-    // The tabs replace the address instead of stacking it: Back leaves Availability at once.
+    // The tabs replace the address instead of stacking it: the topbar's arrow and the browser's Back (Android's) leave
+    // Availability at once, never walking back through its tabs.
     await shown(page).locator('[data-testid=reservation-availability-views-slots]').click();
     await shown(page).locator('[data-testid=topbar-back]').click();
+    await expect(page).not.toHaveURL(/\/reservation\/availability/);
+    await page.goto('/reservation/availability');
+    for (const tab of ['slots', 'blocked']) await shown(page).locator(`[data-testid=reservation-availability-views-${tab}]`).click();
+    await expect(page).toHaveURL(/\/reservation\/availability\?view=blocked$/);
+    await page.goBack();
     await expect(page).not.toHaveURL(/\/reservation\/availability/);
   } finally {
     await context.close();

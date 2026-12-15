@@ -142,6 +142,7 @@ const columns = computed<DataTableColumn<SlotLoadOut>[]>(() => [
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 16px;
+  margin: 8px 0;
 }
 .reservation-occupancy__date {
   max-width: 12rem;
