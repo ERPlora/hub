@@ -42,3 +42,8 @@ def test_a_number_inside_a_name_is_left_as_the_business_wrote_it():
 
 def test_the_reason_of_a_refund_of_money_only_is_left_as_written():
     assert printed_returned_text("Late by 2.5 hours", "es") == "Late by 2.5 hours"
+
+
+@pytest.mark.parametrize("text", ["9" * 30 + " × Board", "1234567890123 × Board", "1.2345 kg × Board"])
+def test_a_number_no_quantity_can_be_is_left_as_written(text):
+    assert printed_returned_text(text, "es") == text

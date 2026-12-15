@@ -7,8 +7,9 @@ from decimal import Decimal
 
 from base.business import COUNT_UNIT, quantity_with_unit
 
-#: The quantity, and its unit, that open each article of the text.
-_ARTICLE = re.compile(r"(?:^|(?<=, ))(\d+(?:\.\d+)?)(?: ([^\s,×]+))? × ")
+#: The quantity, and its unit, that open each article of the text. A longer number is no quantity a line can keep (twelve
+#: digits and three decimals): it belongs to a name or a reason, and is left alone.
+_ARTICLE = re.compile(r"(?:^|(?<=, ))(\d{1,12}(?:\.\d{1,3})?)(?: ([^\s,×]+))? × ")
 
 
 def returned_text(quantity: Decimal, unit: str, name: str) -> str:
