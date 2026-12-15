@@ -1,12 +1,10 @@
-// The sheets of a record, the review of a receipt, the email inbox and the notice of an upload, for
-// screens-text-fits.spec.ts: what opens with a press on a row or at a record's own address, only with an account connected
-// or only after something is done, filled through each app's own API (an expense to review, straight in the database: it
-// is born from a document) with names as long as real ones, and how the seed takes them away. A sheet's title is the record's name, and often the only
-// place of the sheet that says it, as the notice is the only one that says why a file was refused.
+// The sheets of a record, the email inbox and the notice of an upload, for screens-text-fits.spec.ts: what opens with a
+// press on a row, only with an account connected or only after something is done, filled through each app's own API
+// with names as long as real ones, and how the seed takes them away. A sheet's title is the record's name, and often the
+// only place of the sheet that says it, as the notice is the only one that says why a file was refused.
 import { type BrowserContext, type Page } from '@playwright/test';
 
 import { upload } from './base-files-helpers';
-import { expenseToReview, forgetExpenses } from './expense-helpers';
 import { api } from './hub-api';
 import { connectAccount, fakeMailUp, forgetAccounts } from './email-inbox-helpers';
 import { shown } from './page-on-view';
@@ -16,27 +14,24 @@ import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 
 /** A screen of one record: its address, what to press there to have the record on view, and what must read whole.
- *  `says`: words of the record there once it has loaded. A sheet opens before its record arrives, and measured then it
- *  would pass on «Loading…». */
+ *  `says`: words of the record there (in what must read whole, or on the screen) once it has loaded. A sheet opens
+ *  before its record arrives, and measured then it would pass on «Loading…». */
 export interface RecordScreen {
   screen: string;
   address: string;
   open?: (page: Page) => Promise<void>;
   whole?: string;
-  says?: string;
+  says?: string | RegExp;
 }
 
 /** The apps these records need on. */
-export const RECORD_APPS = ['email_inbox', 'modifier', 'service', 'task', 'invoice', 'expense'];
+export const RECORD_APPS = ['email_inbox', 'modifier', 'service', 'task'];
 
 const PROJECT = 'Reforma de la terraza cubierta, fase de toldos e iluminación';
 const TASK = 'Pedir presupuesto de toldos y sombrillas para la terraza del patio';
 const GROUP = 'Salsas y acompañamientos para las raciones de compartir';
 const SERVICE = 'Corte, color y peinado para bodas y celebraciones';
 const PACKAGE = 'Bono de cinco cortes con lavado, peinado y tratamiento';
-const STATIONER = 'Papelería y material de oficina del barrio de Chamberí';
-/** Names the document of the receipt to review. */
-const RECEIPT = 'text-fits-receipt';
 /** One of the mailboxes of the run's fake mail servers. */
 const MAILBOX = 'citas@salon.example';
 
@@ -72,13 +67,12 @@ export async function removeRecords(context: BrowserContext): Promise<void> {
       `delete from service_service where name = '${SERVICE}'`,
     ].join('; '),
   );
-  forgetExpenses([RECEIPT]);
   await forgetAccounts(context);
   await api(context, A, 'POST', '/files/delete', { path: FOLDER });
 }
 
-/** Puts a task with its project, a group of extras, a voucher, a receipt to review and an email account in the business
- *  at `A`, its apps on: the sheet of each, the review, and the inbox. */
+/** Puts a task with its project, a group of extras, a voucher and an email account in the business at `A`, its apps
+ *  on: the sheet of each, and the inbox. */
 export async function seedRecords(context: BrowserContext): Promise<RecordScreen[]> {
   fakeMailUp();
   await removeRecords(context);
@@ -89,7 +83,6 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
   const voucher = await post<{ id: string }>(context, '/service/packages', { name: PACKAGE, max_uses: 5, items: [{ service_id: service.id }] });
   await connectAccount(context, MAILBOX);
   await post(context, '/files/folder', { parent: '', name: FOLDER }, 200);
-  const receipt = expenseToReview(RECEIPT, 'receipt', STATIONER);
   const sheet = (of: string, address: string, says: string, open: RecordScreen['open']): RecordScreen => ({
     screen: `sheet of ${of}`,
     address,
@@ -102,7 +95,6 @@ export async function seedRecords(context: BrowserContext): Promise<RecordScreen
     sheet('a project', '/task/projects', PROJECT, openRow('task-projects', project.id)),
     sheet('a group of extras', '/modifier/groups', GROUP, openRow('modifier-groups', group.id)),
     sheet('the sales of a voucher', '/service/packages', PACKAGE, (page) => rowAction(page, 'service-packages', voucher.id, 'grants')),
-    { screen: 'review of a receipt', address: `/expense/expenses/${receipt}`, whole: '[data-testid=expense-form-number]', says: 'Número de factura' },
     { screen: 'email inbox', address: '/email_inbox/inbox', whole: '[data-testid=email-inbox-search]' },
     {
       screen: 'notice of an upload',

@@ -1,8 +1,8 @@
 // The long Spanish texts screens-text-fits.spec.ts puts in the business before it walks the screens, through each
 // app's own API, and how it takes them away: names as long as real ones, a morning of the agenda booked with them
 // online, so that the inbox of Online bookings lists them too, two orders ahead waiting in Online orders (for delivery
-// and for pickup, at an hour of two digits), and an automation that ran, for the screens of one record (the sheets of a
-// record are text-fits-records.ts's).
+// and for pickup, at an hour of two digits), an automation that ran, and a record of each app for each of its screens
+// of one record, the ones with its id in the address (the sheets of a record are text-fits-records.ts's).
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -12,12 +12,17 @@ import { A } from './stack';
 import { aMonday, salonCleanUpWhere } from './appointment-helpers';
 import { forgetSessions, freshSession } from './cash-session-helpers';
 import { cardDeletes } from './customer-helpers';
+import { createItem } from './demo-items';
+import { expenseToReview, forgetExpenses, insertExpense } from './expense-helpers';
 import { deleteFlowsNamed, manualFlow } from './flow-helpers';
 import { createProduct } from './inventory-helpers';
+import { cleanInvoices, deleteQuotes, ensureIssuer, issueManualInvoice, snapshotSeries } from './invoice-helpers';
 import { deliverTo, deliveryOrders, openTodayForPickup, pickupOrders, publicCall, sendDelivery } from './online-order-helpers';
+import { OWNER } from './saas-sign-in';
 import { post } from './service-helpers';
 import { clock, untilMidnight, wallTime } from './table-clock';
 import type { RecordScreen } from './text-fits-records';
+import { recordOf } from './verifactu-records-helpers';
 
 /** The booked day: a Monday six weeks ahead, open from 09:00 to 20:00. */
 export const BOOKED_DAY = aMonday(1);
@@ -78,6 +83,20 @@ const AUTOMATION_STEPS = [
 const OPENED_STEPS = ['big', 'task', 'count', 'pause', 'call', 'ask', 'helper', 'notify'];
 const WITHOUT_OPTIONS = new Set(['big']);
 const WITHOUT_TEXTS = new Set(['big', 'pause']);
+/** The names of the records whose screens of one record the seeds above leave without one. The buyer's starts with
+ *  «e2e»: the clean-up of invoices then also takes away the documents a run that fell left. */
+const ROLE = 'Encargada de sala y terraza con caja y reservas';
+const MENU = 'Menú del día con primero, segundo, postre y bebida';
+const PRICE_LIST = 'Tarifa de grupos y celebraciones en la terraza cubierta';
+const REPORT = 'Ventas de la terraza cubierta por franjas y camareros';
+const ITEM = 'Revisar la instalación eléctrica de los toldos de la terraza';
+const BUYER = 'e2e Talleres y Reformas Hermanos Fernández-Villaverde SL';
+const STATIONER = 'Papelería y material de oficina del barrio de Chamberí';
+/** Name the documents of the receipt to review and of an expense confirmed, so that the Panel of Expenses draws its
+ *  bars by category: the Panel sums their VAT lines' bases, and one as wide as a real one leaves its name less room. */
+const RECEIPT = 'text-fits-receipt';
+const SPENT = 'text-fits-spent';
+const SPENT_ROWS = `select id from expense_expense where file_key = 'e2e/${SPENT}.pdf'`;
 
 /** The screens of one record the walk opens, with the seed's record in them: filled by `seedLongTexts`. */
 export const recordScreens: RecordScreen[] = [];
@@ -106,8 +125,19 @@ export async function removeLongTexts(context: BrowserContext): Promise<void> {
       ...cardDeletes(`select id from customer_customer where name in (${quoted([...CUSTOMERS, DELIVERY.name, PICKUP.name])})`),
       `delete from table_table where zone_id in (select id from table_zone where name = '${ZONE}')`,
       `delete from table_zone where name = '${ZONE}'`,
+      `delete from base_businessrole where name = '${ROLE}'`,
+      `delete from combo_combo where name = '${MENU}'`,
+      `delete from pricing_pricelist where name = '${PRICE_LIST}'`,
+      `delete from reports_block where report_id in (select id from reports_report where title = '${REPORT}')`,
+      `delete from reports_report where title = '${REPORT}'`,
+      `delete from demo_itemline where item_id in (select id from demo_item where name = '${ITEM}')`,
+      `delete from demo_item where name = '${ITEM}'`,
     ].join('; '),
   );
+  psql(`delete from expense_expensetaxline where expense_id in (${SPENT_ROWS})`);
+  forgetExpenses([RECEIPT, SPENT]);
+  deleteQuotes(`select id from invoice_quote where customer_name = '${BUYER}'`);
+  cleanInvoices();
   await pickupOrders(context, false);
   await deliveryOrders(context, false);
   for (const [list, remove, name] of [
@@ -217,10 +247,49 @@ const openStep =
     if (!WITHOUT_OPTIONS.has(id)) await shown(page).locator(`[data-testid=flow-step-options-toggle-${id}]`).click();
   };
 
+/** A record of each app whose screen of one record the seeds above leave without one, issued, sent or opened as a
+ *  person does: an invoice with its record of VeriFactu, a quote, a receipt to review (straight in the database: it is
+ *  born from a document). Their screens go to `recordScreens`; `whole`, where the record's name is in no text. */
+async function seedSamples(context: BrowserContext): Promise<void> {
+  const role = await post<{ key: string }>(context, '/roles', { based_on: 'hub_employee', name: ROLE }, 200);
+  const menu = await post<{ id: string }>(context, '/combo/combos', { name: MENU, price: 1450, tax_category_key: 'product.generic' });
+  const prices = await post<{ id: string }>(context, '/pricing/price_lists', { code: 'TXT-TERRAZA', name: PRICE_LIST });
+  const report = await post<{ id: string }>(context, '/reports/reports', { title: REPORT, sources: [{ key: 'sales', params: {} }] });
+  const item = await createItem(context, A, ITEM);
+  snapshotSeries();
+  await ensureIssuer(context);
+  const invoice = await issueManualInvoice(context, BUYER);
+  const record = await recordOf(context, invoice.id);
+  const line = { description: 'Toldos motorizados para la terraza cubierta', quantity: '2', unit_price: 45000, tax_rate: '21' };
+  const quote = await post<{ id: string; number: string }>(context, '/invoice/quotes', { customer_name: BUYER, lines: [line] });
+  const customer = psql(`select id from customer_customer where name = '${CUSTOMERS[0]}'`);
+  const person = psql(`select username from auth_user where email = '${OWNER.email}'`);
+  const receipt = expenseToReview(RECEIPT, 'receipt', STATIONER);
+  insertExpense(SPENT, 'TXT-2026-0001', { supplier: STATIONER, total: 1234568 });
+  psql(`insert into expense_expensetaxline (id, expense_id, base, rate, tax, position) select gen_random_uuid(), id, 1020304, 21, 214264, 0 from expense_expense where id in (${SPENT_ROWS})`);
+  recordScreens.push(
+    { screen: 'page of a person', address: `/employees/${person}`, whole: '[data-testid=person-data]' },
+    { screen: 'page of a role', address: `/employees/roles/${role.key}`, says: ROLE },
+    { screen: 'a cash session', address: `/cash_register/sessions/${[...opened][0]}`, whole: '[data-testid=cash-register-detail-title]' },
+    { screen: 'a menu', address: `/combo/menus/${menu.id}`, says: MENU },
+    { screen: 'card of a customer', address: `/customer/customers/${customer}`, says: CUSTOMERS[0] },
+    { screen: 'an item of the demo', address: `/demo/items/${item.id}`, says: ITEM },
+    { screen: 'an item of the demo, edited', address: `/demo/items/${item.id}/edit` },
+    { screen: 'review of a receipt', address: `/expense/expenses/${receipt}`, whole: '[data-testid=expense-form-number]', says: /Número de factura|Invoice number/ },
+    { screen: 'an invoice', address: `/invoice/invoices/${invoice.id}`, says: invoice.number },
+    { screen: 'a quote', address: `/invoice/quotes/${quote.id}`, says: quote.number },
+    { screen: 'a quote to invoice', address: `/invoice/quotes/${quote.id}/invoice` },
+    { screen: 'a price list', address: `/pricing/lists/${prices.id}`, says: PRICE_LIST },
+    { screen: 'a report', address: `/reports/reports/${report.id}` },
+    { screen: 'a record of VeriFactu', address: `/verifactu/records/${record.id}`, whole: '[data-testid=verifactu-record-title]' },
+  );
+}
+
 /** Puts the long texts in the business at `A`, its apps on, after taking away any a run before left. */
 export async function seedLongTexts(context: BrowserContext): Promise<void> {
   await removeLongTexts(context);
   await seedSalon(context);
   await seedRestaurant(context);
   await seedAutomation(context);
+  await seedSamples(context);
 }

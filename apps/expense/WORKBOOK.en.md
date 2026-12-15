@@ -104,8 +104,9 @@ duplicate", and one whose reading found no invoice datum, "No invoice data". Tap
 after uploading a single document, its review opens by itself.
 
 ### Expense review
-<!-- from WORKBOOK.md sha256:b67bd38884ea -->
-The document on one side and the form on the other (on a phone, the document folded on top). Fields:
+<!-- from WORKBOOK.md sha256:850d2b077f05 -->
+The document on one side and the form on the other (on a phone, or on the tablet with the assistant beside it, the
+document folded on top). Fields:
 Kind ("Invoice" or "Receipt"), Supplier (name and tax ID), Number, Date, one row per VAT rate (Base,
 Rate and VAT), Withholding (rate and amount), Total, Category, Payment ("Paid" or "Pending" and Due
 date). With VAT rows, the total is worked out by the program: the sum of bases and VAT less the
@@ -289,12 +290,13 @@ or, if the assistant did not answer or the messages ran out, read again (EXPENSE
 Involved: EXPENSE-F01, EXPENSE-F05, EXPENSE-F06, EXPENSE-F16, EXPENSE-F17
 
 ### EXPENSE-F04 Review and confirm an expense
-<!-- from WORKBOOK.md sha256:e88c44129aae -->
+<!-- from WORKBOOK.md sha256:e09aa608f69f -->
 Status: done
 Actor: owner, administrator, manager
 Screen: Expense review
 Steps:
-1. In **Expenses**, tap an expense "To review": it opens with the document beside the form. After
+1. In **Expenses**, tap an expense "To review": it opens with the document beside the form, or above it
+   when the screen leaves no room for both (the phone, or the tablet with the assistant beside it). After
    uploading a single document it opens by itself (EXPENSE-F01), and the form fills in as soon as the
    reading ends.
 2. Check what was proposed against the document and correct what is needed. In a VAT row, the VAT is
