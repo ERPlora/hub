@@ -1,6 +1,9 @@
 """A round whose dishes were split between two checks (TABLE-F17) still follows its own check: moving that check to
 another table or seating it again gives the round its new title (KITCHEN-F05), and deleting one of the two checks takes
 its dishes off the round, which goes on with the dishes of the check that stays (KITCHEN-F28).
+
+What was charged on a check before merging it into another stays on the absorbed check: those dishes go with the check
+that stayed, cooking under its title and closing when it is charged (KITCHEN-F28).
 """
 
 from live.context import system_context
@@ -8,7 +11,7 @@ from live.context import system_context
 from apps.kitchen.models.tickets import Ticket, TicketItem
 from apps.table.tests.conftest import make_table, make_zone
 
-from .conftest import HUB_DB, A, add_line, charge, ctx_for, run
+from .conftest import HUB_DB, A, add_line, charge, ctx_for, fire, run
 
 pytestmark = HUB_DB
 
@@ -169,3 +172,68 @@ def test_a_dish_paid_before_its_check_was_merged_is_still_cooked(clock, product)
     run("table.session.merge", {"id": str(absorbed.id), "into_table_id": str(ten.id)}, ctx_for(EMPLOYEE))
 
     assert shown(ticket.id)[1:] == ("pending", {"Coffee": "pending", "Water": "pending"})
+
+
+def merge(absorbed, into_table):
+    return run("table.session.merge", {"id": str(absorbed.id), "into_table_id": str(into_table.id)}, ctx_for(EMPLOYEE))
+
+
+def charged_and_merged(product, *, paid: int):
+    """Table 9 sends a coffee and a water, charges the first ``paid`` of them (a cake still to pay keeps the check open)
+    and is merged into table 10. Returns the ticket and table 10's check."""
+    zone = make_zone()
+    nine, ten = make_table("9", zone=zone), make_table("10", zone=zone)
+    absorbed = seat(nine)
+    ticket = send_coffee_and_water(absorbed, product)
+    add_line(absorbed.order_id, product("Cake"))
+    charge(absorbed.order_id, key="before-merging", line_ids=[item.id for item in ticket.items[:paid]])
+    staying = seat(ten)
+    merge(absorbed, ten)
+    return ticket, staying
+
+
+def test_a_round_charged_whole_and_then_merged_keeps_cooking_under_the_check_that_stayed(clock, product):
+    ticket, _ = charged_and_merged(product, paid=2)
+
+    assert shown(ticket.id) == ("Table 10", "pending", {"Coffee": "pending", "Water": "pending"})
+    save_everything()
+    assert Ticket.objects.get(pk=ticket.id).status == "pending"
+
+
+def test_a_round_partly_charged_before_the_merge_is_served_when_the_check_that_stayed_is_charged(clock, product):
+    ticket, staying = charged_and_merged(product, paid=1)
+    run("kitchen.ticket.ready", {"ticket_id": str(ticket.id)})
+    clock.advance(minutes=1)
+
+    charge(staying.order_id, key="the-check-that-stayed")
+
+    assert shown(ticket.id)[1] == "served"
+
+
+def test_a_dish_charged_before_the_merge_stays_when_the_other_check_of_a_split_is_deleted(clock, product):
+    ticket, staying = charged_and_merged(product, paid=1)
+    split = split_off(staying, ticket.items[1].id)
+
+    delete_check(split.new_session.order_id)
+
+    assert shown(ticket.id) == ("Table 10", "pending", {"Coffee": "pending", "Water": "voided"})
+
+
+def test_a_round_not_saved_yet_charged_and_merged_shows_under_the_check_that_stayed(clock, product):
+    zone = make_zone()
+    nine, ten = make_table("9", zone=zone), make_table("10", zone=zone)
+    absorbed = seat(nine)
+    add_line(absorbed.order_id, product("Coffee"))
+    fired = fire(absorbed.order_id)
+    add_line(absorbed.order_id, product("Cake"))
+    # Charged by someone who cannot send to the kitchen: nothing saves the round on the way.
+    cashier = ctx_for(permissions={"sale.take_payment"})
+    charge(absorbed.order_id, key="unsaved-round", line_ids=[line.id for line in fired.order.lines], ctx=cashier)
+    seat(ten)
+
+    merge(absorbed, ten)
+
+    board = run("kitchen.ticket.board", {}).cooking
+    assert [(t.label, t.saved, [item.name for item in t.items]) for t in board] == [("Table 10", False, ["Coffee"])]
+    save_everything()
+    assert [(t.label, t.status) for t in Ticket.objects.all()] == [("Table 10", "pending")]

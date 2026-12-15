@@ -144,6 +144,16 @@ def test_a_round_whose_dishes_went_to_two_checks_follows_the_check_that_sent_it(
     assert labels(fries.id) == ["Table 5"]
 
 
+
+def test_a_dish_voided_on_the_check_that_sent_the_round_does_not_hold_its_title(clock, product):
+    order, (fries,) = split_round(product, [1])
+    burger = next(line for line in run("sale.order.get", {"order_id": str(order.id)}).lines if line.name == "Burger")
+    run("sale.order.void_line", {"order_id": str(order.id), "line_id": str(burger.id), "reason": "Cold"})
+
+    retitle(fries, "Table 3")
+
+    assert labels(fries.id) == ["Table 3"]
+
 def test_a_round_whose_dishes_all_left_for_another_check_follows_that_check(clock, product):
     order, (both,) = split_round(product, [0, 1])
 

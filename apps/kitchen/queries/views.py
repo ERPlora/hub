@@ -16,8 +16,8 @@ from base.queries.people import without_address
 
 @dataclass
 class LineFacts:
-    """What Sales says today of the line of a dish: voided, and its check's status, title, source and the check it was
-    merged into."""
+    """What Sales says today of the line of a dish: voided, and its check's status, title and source. A line charged
+    before its check was merged into another stays on the merged check: it reads the check that stayed."""
 
     removed_at: dt.datetime | None
     void_reason: str
@@ -26,13 +26,10 @@ class LineFacts:
     order_closed_at: dt.datetime | None
     order_label: str
     order_source: str = ""
-    order_merged_into: UUID | None = None
 
     @property
     def check_deleted(self) -> bool:
-        """Its check was deleted in the till. A check merged into another is voided too, but what was paid on it stays
-        there and is still cooked."""
-        return self.order_status == Order.Status.VOIDED and self.order_merged_into is None
+        return self.order_status == Order.Status.VOIDED
 
 
 @dataclass
@@ -137,33 +134,34 @@ def _item_view(item: TicketItem, facts: LineFacts | None) -> ItemView:
     return ItemView(**{name: getattr(item, name) for name in SAVED}, facts=facts)
 
 
+#: What a dish reads of its check.
+CHECK = ("id", "status", "closed_at", "label", "source", "merged_into_id")
+
+
+def facts_on(check: dict, removed_at: dt.datetime | None, void_reason: str) -> LineFacts:
+    return LineFacts(
+        removed_at=removed_at,
+        void_reason=void_reason,
+        order_id=check["id"],
+        order_status=check["status"],
+        order_closed_at=check["closed_at"],
+        order_label=check["label"],
+        order_source=check["source"],
+    )
+
+
 def line_facts(line_ids: Iterable[UUID]) -> dict[UUID, LineFacts]:
     ids = [line_id for line_id in line_ids if line_id]
     if not ids:
         return {}
-    rows = OrderLine.objects.filter(pk__in=ids).values(
-        "id",
-        "removed_at",
-        "void_reason",
-        "order_id",
-        "order__status",
-        "order__closed_at",
-        "order__label",
-        "order__source",
-        "order__merged_into_id",
+    rows = list(
+        OrderLine.objects.filter(pk__in=ids).values("id", "removed_at", "void_reason", *(f"order__{name}" for name in CHECK))
     )
+    checks = [{name: row[f"order__{name}"] for name in CHECK} for row in rows]
+    stayed = stayed_checks(check["id"] for check in checks if check["merged_into_id"])
     return {
-        row["id"]: LineFacts(
-            removed_at=row["removed_at"],
-            void_reason=row["void_reason"],
-            order_id=row["order_id"],
-            order_status=row["order__status"],
-            order_closed_at=row["order__closed_at"],
-            order_label=row["order__label"],
-            order_source=row["order__source"],
-            order_merged_into=row["order__merged_into_id"],
-        )
-        for row in rows
+        row["id"]: facts_on(stayed.get(check["id"], check), row["removed_at"], row["void_reason"])
+        for row, check in zip(rows, checks, strict=True)
     }
 
 
@@ -184,6 +182,20 @@ def current_checks(order_ids: Iterable[UUID | None]) -> dict[UUID, UUID]:
         )
         current = {order_id: merged.get(check, check) for order_id, check in current.items()}
     return current
+
+
+def stayed_checks(order_ids: Iterable[UUID]) -> dict[UUID, dict]:
+    """What the check that stayed says today, for each check of ``order_ids`` merged into another."""
+    current = current_checks(order_ids)
+    rows = {row["id"]: row for row in Order.objects.filter(pk__in=set(current.values())).values(*CHECK)}
+    return {order_id: rows[check] for order_id, check in current.items()}
+
+
+def check_today(order: Order) -> dict:
+    """What ``order`` says today or, once merged into another, what the check that stayed says."""
+    if order.merged_into_id is None:
+        return {name: getattr(order, name) for name in CHECK}
+    return stayed_checks([order.id])[order.id]
 
 
 def check_title(ticket: Ticket, dishes: list[ItemView], own_check: UUID | None) -> str:
