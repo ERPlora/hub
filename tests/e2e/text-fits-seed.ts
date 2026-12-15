@@ -2,7 +2,8 @@
 // app's own API, and how it takes them away: names as long as real ones, a morning of the agenda booked with them
 // online, so that the inbox of Online bookings lists them too, two orders ahead waiting in Online orders (for delivery
 // and for pickup, at an hour of two digits), an automation that ran, and a record of each app for each of its screens
-// of one record, the ones with its id in the address (the sheets of a record are text-fits-records.ts's).
+// of one record, the ones with its id in the address (the sheets of a record are text-fits-records.ts's), and a
+// website draft as long as a real one (text-fits-website.ts).
 import { type BrowserContext, expect, type Page } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -22,6 +23,7 @@ import { OWNER } from './saas-sign-in';
 import { post } from './service-helpers';
 import { clock, untilMidnight, wallTime } from './table-clock';
 import type { RecordScreen } from './text-fits-records';
+import { removeLongSite, seedLongSite } from './text-fits-website';
 import { recordOf } from './verifactu-records-helpers';
 
 /** The booked day: a Monday six weeks ahead, open from 09:00 to 20:00. */
@@ -114,6 +116,7 @@ export async function removeLongTexts(context: BrowserContext): Promise<void> {
   forgetSessions(opened);
   opened.clear();
   recordScreens.length = 0;
+  await removeLongSite(context);
   deleteFlowsNamed(AUTOMATION);
   psql(
     [
@@ -292,4 +295,5 @@ export async function seedLongTexts(context: BrowserContext): Promise<void> {
   await seedRestaurant(context);
   await seedAutomation(context);
   await seedSamples(context);
+  await seedLongSite(context);
 }

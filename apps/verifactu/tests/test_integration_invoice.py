@@ -227,6 +227,96 @@ def test_a_ticket_replaced_by_a_full_invoice_is_declared_in_its_f3(shelf):
     valid(record)
 
 
+# The recipient: the AEAT refuses a Destinatarios block on an F2 or an R5 (error 1190)
+
+
+def ticket_to_a_customer_with_a_tax_id(key: str):
+    """A ticket charged to a customer whose card has a tax ID, as the till does after «Assign customer»."""
+    card = run(
+        "customer.customer.create",
+        {"name": RECIPIENT["customer_name"], "tax_id": RECIPIENT["customer_tax_id"]},
+    )
+    return charge(
+        key, [{"product": "SHA"}], customer_id=str(card.id), document_type="ticket"
+    )
+
+
+def declares_no_recipient(record: Record) -> None:
+    assert (record.recipient_name, record.recipient_tax_id) == ("", "")
+    assert "<sum1:Destinatarios>" not in record.xml
+    valid(record)
+
+
+def test_a_ticket_charged_to_a_customer_with_a_tax_id_declares_no_recipient(shelf):
+    sale = ticket_to_a_customer_with_a_tax_id("verifactu-0007")
+    ticket = Invoice.objects.get(source_sale_id=sale.id, source_type="sale")
+    # The customer stays on the ticket; only its record leaves them out.
+    assert (ticket.invoice_type, ticket.customer_tax_id) == (
+        "F2",
+        RECIPIENT["customer_tax_id"],
+    )
+    declares_no_recipient(record_of(ticket.id))
+
+
+def test_voiding_a_ticket_to_a_customer_with_a_tax_id_declares_its_r5_without_recipient(
+    shelf,
+):
+    sale = ticket_to_a_customer_with_a_tax_id("verifactu-0008")
+    record_of(Invoice.objects.get(source_sale_id=sale.id, source_type="sale").id)
+    run("sale.sale.void", {"sale_id": str(sale.id), "reason": "Wrong table"})
+    rect = Invoice.objects.get(source_sale_id=sale.id, source_type="void")
+    record = record_of(rect.id)
+    assert record.invoice_type == "R5"
+    declares_no_recipient(record)
+
+
+def test_a_ticket_rejected_for_its_recipient_is_corrected_without_it(shelf):
+    sale = ticket_to_a_customer_with_a_tax_id("verifactu-0009")
+    rejected = record_of(
+        Invoice.objects.get(source_sale_id=sale.id, source_type="sale").id
+    )
+    # A ticket's record sealed with its recipient, as they were before, and refused by the AEAT.
+    Record.objects.filter(pk=rejected.id).update(
+        recipient_name=RECIPIENT["customer_name"],
+        recipient_tax_id=RECIPIENT["customer_tax_id"],
+        status="rejected",
+        aeat_code="1190",
+    )
+    result = run("verifactu.record.correct", {"record_id": str(rejected.id)})
+    new = Record.objects.get(pk=result.record.id)
+    assert (new.correction, new.corrects_id, new.previous_rejection) == (
+        True,
+        rejected.id,
+        "X",
+    )
+    declares_no_recipient(new)
+    rejected.refresh_from_db()
+    assert (rejected.recipient_tax_id, rejected.status) == (
+        RECIPIENT["customer_tax_id"],
+        "rejected",
+    )
+
+
+def test_a_full_invoice_and_its_rectification_keep_their_recipient(issuer):
+    full = manual(**RECIPIENT)
+    rect = run(
+        "invoice.invoice.rectify", {"number": full.number, "reason": "Wrong price"}
+    ).invoice
+    for invoice, kind in ((full, "F1"), (rect, "R1")):
+        record = Record.objects.get(invoice_id=invoice.id)
+        assert (record.invoice_type, record.recipient_tax_id) == (
+            kind,
+            RECIPIENT["customer_tax_id"],
+        )
+        assert (
+            "<sum1:Destinatarios><sum1:IDDestinatario>"
+            f"<sum1:NombreRazon>{RECIPIENT['customer_name']}</sum1:NombreRazon>"
+            f"<sum1:NIF>{RECIPIENT['customer_tax_id']}</sum1:NIF>"
+            in record.xml
+        )
+        valid(record)
+
+
 def test_a_full_invoice_to_an_eu_business_names_its_vat_number(issuer):
     invoice = manual(
         customer_name="Muster GmbH",

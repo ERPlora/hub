@@ -478,6 +478,9 @@ msgstr "sentido del último correo"
 msgid "other side's last email"
 msgstr "último correo de la otra parte"
 
+msgid "other side's last email kept"
+msgstr "último correo de la otra parte guardado"
+
 msgctxt "email message"
 msgid "email"
 msgstr "correo"
@@ -659,3 +662,52 @@ msgid ""
 msgstr ""
 "La cuenta %(address)s ha perdido el permiso de Microsoft: hasta que se vuelva a iniciar sesión con Microsoft no "
 "llega su correo ni sale nada desde ella."
+
+msgid "assigned by"
+msgstr "asignada por"
+
+msgid "assigned at"
+msgstr "asignada el"
+
+msgid "Customer emails waiting for an answer"
+msgstr "Correos de clientes esperando respuesta"
+
+#: apps.py
+#, python-format
+msgid "%(count)d customer email waiting for an answer"
+msgid_plural "%(count)d customer emails waiting for an answer"
+msgstr[0] "%(count)d correo de un cliente esperando respuesta"
+msgstr[1] "%(count)d correos de clientes esperando respuesta"
+msgstr[2] "%(count)d correos de clientes esperando respuesta"
+
+msgid "Answer the customers"
+msgstr "Contestar a los clientes"
+
+msgid "Conversations assigned to you waiting for an answer"
+msgstr "Conversaciones asignadas a ti esperando respuesta"
+
+#: apps.py
+#, python-format
+msgid "%(count)d conversation assigned to you waiting for an answer"
+msgid_plural "%(count)d conversations assigned to you waiting for an answer"
+msgstr[0] "%(count)d conversación asignada a ti esperando respuesta"
+msgstr[1] "%(count)d conversaciones asignadas a ti esperando respuesta"
+msgstr[2] "%(count)d conversaciones asignadas a ti esperando respuesta"
+
+msgid "See my conversations"
+msgstr "Ver mis conversaciones"
+
+msgid "Email · {display_name}"
+msgstr "Correo · {display_name}"
+
+msgid "Customer email waiting for an answer"
+msgstr "Correo de un cliente esperando respuesta"
+
+msgid "Conversation assigned to you"
+msgstr "Conversación asignada a ti"
+
+msgid "Whoever wrote is waiting for an answer from the team."
+msgstr "Quien escribió espera una respuesta del equipo."
+
+msgid "Whoever wrote is waiting for your answer."
+msgstr "Quien escribió espera tu respuesta."

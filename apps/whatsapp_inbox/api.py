@@ -74,7 +74,7 @@ async def conversation_summary(request):
     "/whatsapp_inbox/conversations/count_awaiting_reply",
 )
 async def conversation_count_awaiting_reply(request):
-    return await run_operation(request, queries.conversations.count_awaiting_reply)
+    return await run_operation(request, queries.notices.count_awaiting_reply)
 
 
 @bind(
@@ -83,7 +83,7 @@ async def conversation_count_awaiting_reply(request):
     "/whatsapp_inbox/conversations/notices",
 )
 async def conversation_notices(request, params: Query[NoticesIn]):
-    return await run_operation(request, queries.conversations.notices, params)
+    return await run_operation(request, queries.notices.notices, params)
 
 
 @bind(

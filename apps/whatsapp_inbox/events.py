@@ -66,6 +66,8 @@ ALL = [
 AWAITING_REPLY_EVENTS = [MESSAGE_RECEIVED, MESSAGE_SENT, STATUS_CHANGED, FLAGGED, ERASED]
 #: What may leave a customer waiting anew (the device's notices): a message of hers, or a conversation opened again.
 NOTICE_EVENTS = [MESSAGE_RECEIVED, STATUS_CHANGED]
+#: What changes the conversations somebody else assigned to a person that wait for an answer (the bell's second count).
+ASSIGNED_AWAITING_EVENTS = [*AWAITING_REPLY_EVENTS, ASSIGNED]
 
 
 

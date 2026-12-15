@@ -1,6 +1,6 @@
-"""What is left to invoice of a quote (INVOICE-F35): each item with the quantity its invoices have not taken yet, a section
-only when one of the rows it heads comes, and every note, all in their order, each item naming the quote's item it comes
-from."""
+"""What is left to invoice of a quote (INVOICE-F35): each item with the quantity its invoices have not taken yet, and a
+section with its notes while one of its items lacks something, all in their order, each item naming the quote's item it
+comes from."""
 
 from decimal import Decimal
 
@@ -62,9 +62,51 @@ def test_a_section_comes_only_with_a_row_it_heads():
     assert shown(rows_left(lines)) == [("section", "Materials", None), ("item", "Cement", Decimal("2"))]
 
 
-def test_a_note_always_comes_and_brings_its_section():
-    lines = [text("section", "Labour"), item("Hours", "20", invoiced="20"), text("note", "Done on Monday")]
-    assert shown(rows_left(lines)) == [("section", "Labour", None), ("note", "Done on Monday", None)]
+def test_a_section_invoiced_in_full_comes_back_neither_with_its_title_nor_with_its_notes():
+    lines = [
+        text("section", "Hours of work"),
+        item("Assembly", "4", invoiced="4"),
+        text("note", "Set up and cleared away the same day"),
+        item("Waiters", "6", invoiced="6", position=4),
+        text("section", "Materials"),
+        item("Prawns", "3", position=6),
+    ]
+    assert shown(rows_left(lines)) == [("section", "Materials", None), ("item", "Prawns", Decimal("3"))]
+
+
+def test_a_note_comes_with_its_section_while_one_of_its_items_lacks_something():
+    lines = [
+        text("section", "Room"),
+        item("Room hire", "1", invoiced="1"),
+        text("note", "The room is handed over clean"),
+        item("Cleaning", "2", invoiced="1", position=4),
+    ]
+    assert shown(rows_left(lines)) == [
+        ("section", "Room", None),
+        ("note", "The room is handed over clean", None),
+        ("item", "Cleaning", Decimal("1")),
+    ]
+
+
+def test_a_note_before_the_first_section_goes_with_the_items_around_it():
+    lines = [
+        item("Hours", "20", invoiced="20"),
+        text("note", "Done on Monday"),
+        text("section", "Materials"),
+        item("Cement", "3", position=4),
+    ]
+    assert shown(rows_left(lines)) == [("section", "Materials", None), ("item", "Cement", Decimal("3"))]
+
+
+def test_a_section_with_no_items_keeps_coming_with_its_notes():
+    lines = [
+        text("section", "Labour"),
+        item("Hours", "20", invoiced="20"),
+        text("section", "Terms"),
+        text("note", "Paid within 30 days"),
+        text("section", "Extras"),
+    ]
+    assert shown(rows_left(lines)) == [("section", "Terms", None), ("note", "Paid within 30 days", None)]
 
 
 def test_a_quote_invoiced_in_full_leaves_nothing():

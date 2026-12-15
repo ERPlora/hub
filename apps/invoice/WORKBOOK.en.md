@@ -323,15 +323,16 @@ Loading: the shape of the sheet with grey lines. Error on opening: "Quote not fo
 a new one, "The templates could not be read", with "Retry".
 
 #### Convert into invoice
-<!-- from WORKBOOK.md sha256:9f7aa08cc718 -->
+<!-- from WORKBOOK.md sha256:81e764a0db8f -->
 "Convert into invoice", on the sheet of an accepted or partially invoiced quote, opens the sheet of its invoice
 (`/invoice/quotes/<id>/invoice`): the same as the manual invoice's (**Invoices** › "Invoice sheet"), titled "Convert
 {number} into an invoice", with what the quote says. Nothing has been issued yet: it is a draft that only lives on the
 sheet. The customer is the quote's, with the tax ID and the address of their Customers card for whoever sees the cards,
 and can be changed or taken away (without a card, the invoice goes to the customer written and is linked to no card). It
 brings "Attention of", the free blocks, the footnote and the quote's rows: the first time, all of them; afterwards, what
-is left to invoice: each item with the quantity it still lacks (those already invoiced in full do not come), each
-section only if one of its items brings something, and every note. Everything changes as on the manual invoice, except
+is left to invoice: each item with the quantity it still lacks (those already invoiced in full do not come), and each
+section with its notes only if one of its items brings something; a section with only text always comes. Everything
+changes as on the manual invoice, except
 the template, which is the quote's (INVOICE-F39): the text, the quantity, the price and the rate of an item, the title
 of a section, a note, "Attention of", the footnote and the blocks; rows and blocks are added, moved or removed; and the
 series, the dates, the payment method, the IBAN and the withholding. To invoice only a part, remove the items that do
@@ -823,7 +824,7 @@ stay "pending", in sight, until "Issue now" (INVOICE-F06).
 Involved: SALE-F31
 
 ### INVOICE-F10 The rectifying invoice by differences when refunding part of a sale
-<!-- from WORKBOOK.md sha256:9982de88f870 -->
+<!-- from WORKBOOK.md sha256:30f073474289 -->
 Status: done — Sales asks for it within the same refund
 Actor: system
 Screen: none
@@ -834,7 +835,8 @@ Steps:
    (returning the shampoo at 21% does not touch the menu at 10%); if only money came back, among all the
    keys in proportion. It carries **one line per key**, at its own rate, with what came back of that key
    ("2 × Champú, 1 × Cera"; what is sold by weight, with its unit: "0.25 kg × Gambas") or, without articles, the
-   reason. The original stays "Paid" or "Issued".
+   reason. The A4 and the PDF write each quantity in the language they are read in ("0,25 kg" in Spanish), also
+   on those already issued. The original stays "Paid" or "Issued".
 3. Each following refund issues its own on what is left; the one that closes the sale takes exactly what
    is left, and then the original becomes "Cancelled".
 4. With the sale refunded whole, the original and its rectifying invoices add up to zero to the cent,
@@ -1526,7 +1528,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:93e7b9bbada2 -->
+<!-- from WORKBOOK.md sha256:ce1eaa8a279a -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1550,8 +1552,9 @@ Steps:
    tells them they lack the permission.
 6. To invoice only a part (a job done in stages), remove on the sheet the items not invoiced yet or lower their quantity,
    and issue it. The quote becomes "Partially invoiced", with the number of each invoice. When "Convert into invoice" is
-   pressed again, the sheet brings only what is left: each item with the quantity it lacks, its sections and the notes.
-   Once no item lacks anything, the quote becomes "Invoiced".
+   pressed again, the sheet brings only what is left: each item with the quantity it lacks, with its section and that
+   section's notes. A section already invoiced in full does not come back, neither its title nor its notes. Once no item
+   lacks anything, the quote becomes "Invoiced".
 7. The invoice may also carry more than what is left to invoice, as for a job that took longer or something unforeseen:
    raise the quantity of an item above what it lacks or add a row that is not in the quote. The item counts its whole
    quantity as invoiced and the new row counts on none; once no item lacks anything, the quote becomes "Invoiced".

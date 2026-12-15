@@ -34,7 +34,7 @@ nunca marca, mueve ni borra nada en el buzón.
 | `requires` | `customer` |
 | La usan | Facturación, por el punto de extensión de `base/business_mail.py` («Enviar desde») |
 | Pantallas | `/email_inbox/inbox` (la bandeja, con la conversación en una ventana) y `/email_inbox/settings` (las cuentas) |
-| Operaciones | 18 consultas (`queries/`) y 30 acciones (`services/`), todas con `ai=`; las del sistema, las que nombran un registro en la tarjeta del asistente, las que encuentran lo que el asistente toma por palabras (`queries/said.py`) y las de la contraseña, el inicio de sesión y el permiso de Microsoft, sin herramienta del asistente; 24 rutas en `/api/email_inbox/…` |
+| Operaciones | 22 consultas (`queries/`) y 30 acciones (`services/`), todas con `ai=`; las del sistema, las que nombran un registro en la tarjeta del asistente, las que encuentran lo que el asistente toma por palabras (`queries/said.py`), las de la contraseña, el inicio de sesión y el permiso de Microsoft y las de la campana y los avisos del dispositivo (`queries/notices.py`), sin herramienta del asistente; 24 rutas en `/api/email_inbox/…` |
 | Permisos | `view`, `reply`, `assign` y `configure` (`email_inbox.*`), y la lista de acceso de cada cuenta, que comprueba `queries/access.py` en toda operación sobre su correo |
 | Hooks del Inicio | `bell` «Cuentas de correo que ya no aceptan su contraseña», con `account.count_rejected` |
 | Tareas programadas | `email_inbox.account.sync` (`read_accounts`, por demanda y al ritmo de uso del negocio) y `email_inbox.delivery.resume` (`resume_deliveries`, por demanda) |

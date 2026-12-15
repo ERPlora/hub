@@ -37,7 +37,7 @@ function choose(option: PayoutWay): void {
   wayChanged();
 }
 const amount = shallowRef('');
-const { amountError, save: submit } = useAmountSave(command, open);
+const { judgement, save: submit } = useAmountSave(command, open, t);
 
 watch(
   open,
@@ -45,7 +45,6 @@ watch(
     if (!now) return;
     way.value = 'cash';
     amount.value = moneyFieldText(props.person?.pending ?? 0, locale.value, money.value);
-    amountError.value = '';
     command.error.value = null;
   },
   { immediate: true },
@@ -54,7 +53,7 @@ watch(
 const pendingText = computed(() =>
   t('tip.payout.pending', { amount: formatMoney(props.person?.pending ?? 0, locale.value, money.value) }),
 );
-const error = computed(() => refusal(command.error.value, t('tip.payout.failed')));
+const error = computed(() => judgement.value ?? refusal(command.error.value, t('tip.payout.failed')));
 
 async function save(): Promise<void> {
   const person = props.person;
@@ -108,8 +107,7 @@ const canDismiss = useUnsavedFormOnOpen('tip-payout', () => [way.value, amount.v
         :label="$t('tip.payout.amount')"
         :helper-text="pendingText"
         :money="money"
-        :error-text="amountError ? $t(amountError) : fieldErrors.amount"
-        :show-error="!!amountError || !!fieldErrors.amount"
+        :error-text="fieldErrors.amount"
       />
     </template>
   </FormModal>

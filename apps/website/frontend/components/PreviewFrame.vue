@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // PreviewFrame — the draft as visitors will see it: `GET /api/website/site/preview` (`website.site.preview`, the
 // same render as the public page, framed only by the hub itself), reloaded whenever the page bumps `reloadKey` (after
-// each save) or on demand, at a computer's width or a phone's (390 px). Until the page arrives it shows a spinner; a
-// load that is not the page (an error answer: the session ended, the permission went) says so instead of a blank.
+// each save) or on demand, in a computer's window shrunk to fit the box, or at a phone's width (390 px). Until the
+// page arrives it shows a spinner; a load that is not the page (an error answer: the session ended, the permission
+// went) says so instead of a blank.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonLabel, IonSegment, IonSegmentButton, IonSpinner } from '@ionic/vue';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue';
 
 import { useT } from '../composables/useT';
 
@@ -19,6 +20,29 @@ const width = ref<'desktop' | 'mobile'>('desktop');
 const manual = ref(0);
 const loading = ref(true);
 const failed = ref(false);
+
+/** A computer's window, in CSS pixels: a laptop's. The page lays itself out for it, never for the narrower box. */
+const COMPUTER_WIDTH = 1280;
+const stage = useTemplateRef<HTMLElement>('stage');
+const box = shallowRef({ width: 0, height: 0 });
+
+/** On «Computer», the window (the box's own when it is wider) shrunk to the box's width and as tall as it. */
+const fitted = computed(() => {
+  const { width: across, height: down } = box.value;
+  if (width.value !== 'desktop' || !across) return undefined;
+  const scale = Math.min(1, across / COMPUTER_WIDTH);
+  return { width: `${Math.max(across, COMPUTER_WIDTH)}px`, height: `${down / scale}px`, transform: `scale(${scale})` };
+});
+
+let observer: ResizeObserver | null = null;
+onMounted(() => {
+  if (!stage.value || typeof ResizeObserver === 'undefined') return;
+  observer = new ResizeObserver(([entry]) => {
+    box.value = { width: entry.contentRect.width, height: entry.contentRect.height };
+  });
+  observer.observe(stage.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
 
 const src = computed(() => `/api/website/site/preview?v=${props.reloadKey}${manual.value ? `.${manual.value}` : ''}`);
 
@@ -71,12 +95,14 @@ function reload(): void {
       </ion-button>
     </div>
     <div
+      ref="stage"
       class="wp-stage"
       :class="`wp-stage--${width}`"
     >
       <iframe
         :key="src"
         class="wp-frame"
+        :style="fitted"
         :src="src"
         :title="t('website.preview.frame')"
         data-testid="website-preview-frame"
@@ -130,6 +156,7 @@ function reload(): void {
   display: flex;
   justify-content: center;
   border-radius: 12px;
+  min-height: 480px;
   background: var(--ion-color-step-50, #f2f2f2);
   overflow: hidden;
 }
@@ -139,6 +166,12 @@ function reload(): void {
   min-height: 480px;
   border: 0;
   background: #fff;
+}
+/* Out of the box's flow: the computer's window it is shrunk from never sizes the box. */
+.wp-stage--desktop .wp-frame {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
 }
 .wp-stage--mobile .wp-frame {
   width: 390px;

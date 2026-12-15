@@ -205,6 +205,7 @@ def _received(conversation: Conversation, item: ReadEmailIn, *, new: bool, histo
         conversation.view = view
     if conversation.last_inbound_at is None or item.sent_at > conversation.last_inbound_at:
         conversation.last_inbound_at = item.sent_at
+    conversation.last_inbound_stored_at = timezone.now()
     if not history:
         conversation.unread_count += 1
         conversation.status = Conversation.Status.OPEN

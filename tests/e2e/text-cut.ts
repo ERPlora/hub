@@ -7,7 +7,8 @@
 //   past its content by any fraction of a pixel, so the 2 px do not apply), or its line clamp cuts the lines, and
 //   nothing gives the text whole: no `title` around it that holds it, and it is not the value an
 //   `ion-select` shows (opening it shows the options whole). Inside what a screen must show whole (`whole`, such as
-//   an appointment of the agenda), a title does not make it whole: the person has to read it there.
+//   an appointment of the agenda), and in a table's figure or day, a title does not make it whole: the person has to
+//   read it there.
 // - Split word: a run of 2 to 12 letters, in a token of at most 16 characters, over two lines (a long token such as an
 //   address may break anywhere; so may a box with `word-break: break-all`, `line-break: anywhere` or `hyphens: auto`).
 // - A field's hint (its placeholder, while the field is empty) wider than the room the field leaves its text: «…» if the
@@ -183,9 +184,13 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     const dotsX = own && cs.textOverflow === 'ellipsis' && !/flex|grid/.test(cs.display);
     return (!cut.x || dotsX) && (!cut.y || clamps(cs));
   };
-  /** Whether a text that ends in «…» is given whole: a title around it, or it is the value an ion-select shows. */
+  /** A table's figure or day: the table gives it room or a shorter form, and a tablet shows no title. */
+  const tableKeeps = '.data-table__cell--whole, .data-table__cell--date';
+  const shownThere = whole ? `${whole}, ${tableKeeps}` : tableKeeps;
+  /** Whether a text that ends in «…» is given whole: a title around it, or it is the value an ion-select shows. Never
+   *  what must show whole there. */
   const readable = (node: Text, text: string): boolean => {
-    if (whole && node.parentElement?.closest(whole)) return false;
+    if (node.parentElement?.closest(shownThere)) return false;
     for (let el = above(node); el; el = above(el)) {
       if (words(el.getAttribute('title') ?? '').includes(text)) return true;
       const part = el.getAttribute('part') ?? '';

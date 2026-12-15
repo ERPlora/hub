@@ -293,7 +293,7 @@ assigned when it is adjusted (TIP-F06).
 Involved: SALE-F39, SALE-F16, CASH_REGISTER-F18
 
 ### TIP-F03 Record a card tip
-<!-- from WORKBOOK.md sha256:c9e73122f0d7 -->
+<!-- from WORKBOOK.md sha256:27aa878dc85e -->
 Status: done
 Vertical: common
 Actor: employee, manager, assistant
@@ -307,7 +307,8 @@ Steps:
 In: the sale and what the card terminal charged on top (ERPlora does not talk to the card terminal).
 Out: the card tip. In the open cash session it shows as "Tips by card", without touching the expected cash
 (CASH_REGISTER-F18).
-If it fails: recording it on a voided or fully refunded sale, "That sale is voided: it does not accept a tip.".
+If it fails: recording it on a voided or fully refunded sale, "That sale is voided: it does not accept a tip."; an
+amount that cannot be read or is not above zero is said under its field and goes as soon as it is corrected.
 Involved: CASH_REGISTER-F18
 
 ### TIP-F04 Record a cash tip
@@ -350,7 +351,7 @@ cash register session to record a tip in cash.".
 Involved: TIP-F08, CASH_REGISTER-F18
 
 ### TIP-F06 Adjust or void a tip
-<!-- from WORKBOOK.md sha256:2a1bc307d9e9 -->
+<!-- from WORKBOOK.md sha256:5987e0784124 -->
 Status: done
 Vertical: common
 Actor: manager, assistant
@@ -365,12 +366,13 @@ In: the tip, the new amount or person and the reason; the voids and refunds of S
 Out: the tip adjusted or voided, with who, when and why (announces: `tip.tip.adjusted`, `tip.tip.voided`).
 In the open cash session, the difference comes in or goes out in its payment method (CASH_REGISTER-F18): a session
 already closed is never touched.
-If it fails: with no reason, "Write the reason."; a tip already voided does not change: "That tip is voided: it no
-longer changes.".
+If it fails: with no reason, "Write the reason."; an amount that cannot be read or is not above zero is said under its
+field and goes as soon as it is corrected; a tip already voided does not change: "That tip is voided: it no longer
+changes.".
 Involved: SALE-F30, SALE-F31, CASH_REGISTER-F18
 
 ### TIP-F07 Declare the shift's cash tips
-<!-- from WORKBOOK.md sha256:0fc4125c1871 -->
+<!-- from WORKBOOK.md sha256:87fd045bc008 -->
 Status: done
 Vertical: restaurant
 Actor: employee, assistant
@@ -386,8 +388,8 @@ Out: what is declared in that working day (announces: `tip.declaration.added`); 
 If it fails: without a clocked working day today, "You have no clocked working day today."; with Time clock off,
 "Time clock is not on: the distribution comes from the clocked working days."; with the working day's day already
 distributed, "That day is already distributed: reopen it to add tips."; without a linked Staff record, "Your user is
-not linked to any Staff record: ask a manager to link it in Staff.", and "My tips" does not offer to declare; a negative amount or one that cannot be read is said below its field. Each warning shows inside the window,
-which stays open.
+not linked to any Staff record: ask a manager to link it in Staff.", and "My tips" does not offer to declare; a negative amount or one that cannot be read is said below its field and goes as soon as it is corrected. Each warning
+shows inside the window, which stays open.
 Involved: ATTENDANCE-F01, TIP-F10, TIP-F14
 
 ### TIP-F08 Define the distribution
@@ -483,7 +485,7 @@ day already has tips paid out.".
 Involved: TIP-F10, TIP-F12, ATTENDANCE-F05, ATTENDANCE-F08
 
 ### TIP-F12 Pay out the tips
-<!-- from WORKBOOK.md sha256:1fb2ba92a483 -->
+<!-- from WORKBOOK.md sha256:fd0118bf1308 -->
 Status: done
 Vertical: common
 Actor: manager, administrator, assistant
@@ -502,8 +504,8 @@ pending for each person show in the Report (TIP-F13) and in My tips (TIP-F14).
 If it fails: in cash with the cash register closed, "The cash register is closed: open a cash session to pay in
 cash.", which goes as soon as "Another way" is chosen; a payout that would leave the cash register negative when that is not allowed, the Cash register notice;
 paying more than what is pending, or with nothing pending, "You cannot pay more than what is
-pending."; an amount that cannot be read or is not above zero is said under its field. Each notice shows inside the
-window, which stays open. With nothing pending, the line does not offer "Pay".
+pending."; an amount that cannot be read or is not above zero is said under its field and goes as soon as it is corrected. Each
+notice shows inside the window, which stays open. With nothing pending, the line does not offer "Pay".
 Involved: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 
 ### TIP-F13 See the report by person and by shift
@@ -556,7 +558,7 @@ in Staff.". Without tips this week, "You have no tips this week yet.". The loadi
 Involved: STAFF-F03, TIP-F12
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:404d6b842b19 -->
+<!-- from WORKBOOK.md sha256:02aa70866ad4 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text) and the API, with the same
 rules and the same permissions. A tip is named by its sale ("the tip of 20261114-0007") and a person, by their
@@ -566,8 +568,10 @@ A rule, a sale, a payment method, a tip or a role said in words is found as the 
 assistant's card shows what it finds: "Floor pool" when "floor pool" was said, "Card" when "card" was said, "Waiter"
 when "waiter" was said. If what was said fits several or none (a sale that does not exist or is voided, two payment
 methods of the type said, a sale with two tips, a role the business does not have or has retired), no card comes up:
-the assistant hears which ones fit, or that it does not exist, and asks which one. The "yes" holds
-only for what the card showed: if the sale gets another tip before confirming, nothing is touched.
+the assistant hears which ones fit, or that it does not exist, and asks which one. Nor does one come up when
+adjusting or voiding a tip that no longer changes, because it is voided or its day is already distributed: the
+assistant says so before the "yes". The "yes" holds only for what the card showed: if the sale gets another tip before
+confirming, nothing is touched.
 
 ### What it offers: queries (they read, they change nothing)
 <!-- from WORKBOOK.md sha256:709958ea9e29 -->

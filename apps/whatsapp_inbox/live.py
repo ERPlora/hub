@@ -53,3 +53,6 @@ live("whatsapp_inbox.channel.get", on=CHANNEL)
 # Who waits for an answer (F09): the bell's count, and the device's notices, whose title is a card's name.
 live("whatsapp_inbox.conversation.count_awaiting_reply", on=E.AWAITING_REPLY_EVENTS)
 live("whatsapp_inbox.conversation.notices", on=[*E.AWAITING_REPLY_EVENTS, *CARD])
+# What somebody else assigned to a person (F07): the bell's count, and the device's notices, whose body is a card's name.
+live("whatsapp_inbox.conversation.count_assigned", on=E.ASSIGNED_AWAITING_EVENTS)
+live("whatsapp_inbox.conversation.assigned_notices", on=[E.ASSIGNED, *CARD])

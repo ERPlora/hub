@@ -3292,3 +3292,27 @@ msgid ""
 msgstr ""
 "Las personas de tu organización todavía no pueden conectar su buzón con "
 "Microsoft en el Hub. Si fue un error, vuelve a abrir el enlace de aprobación."
+
+msgid "assigned by"
+msgstr "asignada por"
+
+msgid "assigned at"
+msgstr "asignada el"
+
+msgid "text"
+msgstr "texto"
+
+msgid "author"
+msgstr "autor"
+
+msgid "author name"
+msgstr "nombre del autor"
+
+msgid "created at"
+msgstr "creado el"
+
+msgid "note"
+msgstr "nota"
+
+msgid "notes"
+msgstr "notas"

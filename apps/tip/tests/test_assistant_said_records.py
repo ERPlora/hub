@@ -10,6 +10,7 @@ import pytest
 from live.operations import get, registry
 
 from apps.tip.models import Tip
+from apps.tip.queries.days import business_today
 from apps.tip.schemas.split import PoolRoleIn, TipOutIn
 from base import assistant
 from base.tests.test_assistant_yes_for_its_card import (
@@ -30,18 +31,27 @@ NOBODY_S_SALE = "20991231-0042"
 @pytest.fixture
 def floor(coffee):
     """The rule «Floor pool» of the waiters, the role «Kitchen», two sales charged by card with a 2 € tip each, a third
-    one whose tip was recorded twice, a voided sale, and two payment methods of another type («Bizum», «PayPal»)."""
+    one whose tip was recorded twice, a fourth whose tip is voided, a voided sale, and two payment methods of another
+    type («Bizum», «PayPal»)."""
     waiter = run("staff.role.create", {"name": "Waiter"})
     run("staff.role.create", {"name": "Kitchen"})
     rule = run("tip.rule.create", {"name": "Floor pool", "roles": [{"role_id": str(waiter.id)}]})
-    first, second, twice, voided = (charge(payments=CARD) for _ in range(4))
+    first, second, twice, tip_voided, voided = (charge(payments=CARD) for _ in range(5))
     tips = {sale.number: add_tip(200, sale_id=str(sale.id)) for sale in (first, second)}
     for _ in range(2):
         add_tip(100, sale_id=str(twice.id))
+    run("tip.tip.void", {"id": str(add_tip(200, sale_id=str(tip_voided.id)).id), "reason": "Wrong sale"})
     void(voided)
     for name in ("Bizum", "PayPal"):
         run("sale.payment_method.create", {"name": name, "type": "other"})
-    return {"rule": rule, "sale": first, "tip": tips[first.number], "twice": twice.number, "voided": voided.number}
+    return {
+        "rule": rule,
+        "sale": first,
+        "tip": tips[first.number],
+        "twice": twice.number,
+        "tip_voided": tip_voided.number,
+        "voided": voided.number,
+    }
 
 
 def found_cases(floor: dict) -> list[tuple[str, dict, dict, object]]:
@@ -108,7 +118,7 @@ NONE = [
 
 
 def said_of(floor: dict, arguments: dict) -> dict:
-    numbers = {"sale": floor["sale"].number, "twice": floor["twice"], "voided": floor["voided"]}
+    numbers = {key: floor[key] for key in ("twice", "tip_voided", "voided")} | {"sale": floor["sale"].number}
     return {name: value.format(**numbers) if isinstance(value, str) else value for name, value in arguments.items()}
 
 
@@ -122,6 +132,27 @@ def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(floor, wr
 def test_words_no_record_fits_draw_no_card(floor, write, arguments, code):
     plan = turn_as(ctx_for(language="es"), call(write, said_of(floor, arguments)))
     no_card_but_the_model_hears(plan, code)
+
+
+#: A tip each change of a tip finds but will refuse after the yes: voided already, or of a day already distributed.
+CHANGES = [
+    ("tip.tip.update", {"sale": "{tip_voided}", "amount": 300, "reason": "Again"}),
+    ("tip.tip.void", {"sale": "{tip_voided}", "reason": "Again"}),
+]
+
+
+@pytest.mark.parametrize(("write", "arguments"), CHANGES, ids=[w for w, _ in CHANGES])
+def test_a_voided_tip_draws_no_card_and_the_model_hears_it_no_longer_changes(floor, write, arguments):
+    """Whoever may change it, with every permission, is told before any card, not refused after the yes."""
+    plan = turn_as(ctx_for(language="es"), call(write, said_of(floor, arguments)))
+    no_card_but_the_model_hears(plan, "tip.tip_voided")
+
+
+@pytest.mark.parametrize(("write", "arguments"), CHANGES, ids=[w for w, _ in CHANGES])
+def test_a_tip_of_a_distributed_day_draws_no_card_and_the_model_hears_it(floor, write, arguments):
+    run("tip.pool.settle", {"day": business_today().isoformat()})
+    plan = turn_as(ctx_for(language="es"), call(write, said_of(floor, {**arguments, "sale": "{sale}"})))
+    no_card_but_the_model_hears(plan, "tip.day_settled")
 
 
 def test_a_tip_to_the_pool_says_no_sale_nor_payment_method_and_draws_its_card(floor):

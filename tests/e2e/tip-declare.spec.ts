@@ -2,12 +2,13 @@
 // pays her part of it another way. In Tips → My tips she sees what was paid to her and what is still owed to her, and
 // before clocking out she declares the cash she received in hand, then declares again to correct it from a phone, where
 // «Declare shift tips» is a row of the bar's «⋮» with its «+» and its words (it was a «+» alone there): the last one
-// counts. In Tips → Report → «To pay» the owner sees her line with what was paid and what is pending, and exports it.
+// counts. A negative amount declared first is said under the field and goes as soon as she writes a good one, before
+// declaring again. In Tips → Report → «To pay» the owner sees her line with what was paid and what is pending, and exports it.
 // Each screen seen at a phone, an Android tablet and a desk. What this file makes is deleted after it, and the drawer
 // and the apps it changed go back as they were.
 import { readFileSync } from 'node:fs';
 
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
@@ -38,13 +39,27 @@ async function openedFromThePhoneMenu(page: Page): Promise<void> {
   await row.click();
 }
 
+/** `wrong` declared: the window stays open with its reason under the amount, which goes as soon as `right` is written
+ *  instead, without declaring again (hub#3322); each state looked at each size when `look` names its captures. */
+async function refusedThenCorrected(page: Page, field: Locator, { wrong, right, look }: { wrong: string; right: string; look?: string }): Promise<void> {
+  await field.locator('input').fill(wrong);
+  await page.locator('[data-testid=tip-declare-submit]').click();
+  await expect(field).toHaveClass(/ion-invalid/);
+  await expect(field.locator('.error-text')).toHaveText(/^(Write what you received in hand as an amount of zero or more\.|Escribe lo que recibiste en mano como un importe de cero o más\.)$/);
+  if (look) await lookedAtEachSize(page, `${look}-refused`, field);
+  await field.locator('input').fill(right);
+  await expect(field).not.toHaveClass(/ion-invalid/);
+  if (look) await lookedAtEachSize(page, `${look}-corrected`, field);
+}
+
 /** «Declare shift tips» opened (from the bar's «⋮» of a phone when `phone`), `amount` written and declared; the window
- *  looked at each size first when `look` names its captures. */
-async function declare(page: Page, amount: string, { look, phone = false }: { look?: string; phone?: boolean } = {}): Promise<void> {
+ *  looked at each size first when `look` names its captures, and `wrong` refused and corrected first when given. */
+async function declare(page: Page, amount: string, { look, phone = false, wrong }: { look?: string; phone?: boolean; wrong?: string } = {}): Promise<void> {
   if (phone) await openedFromThePhoneMenu(page);
   else await shown(page).locator('[data-testid=tip-mine-declare]').click();
   const field = page.locator('[data-testid=tip-declare-amount]');
   if (look) await lookedAtEachSize(page, look, field);
+  if (wrong) await refusedThenCorrected(page, field, { wrong, right: amount, look });
   await field.locator('input').fill(amount);
   await page.locator('[data-testid=tip-declare-submit]').click();
   await expect(field).toBeHidden();
@@ -76,7 +91,7 @@ test('TIP-F14, TIP-F07: the employee sees what is paid and owed to her, and decl
     await expect(mine.locator('[data-testid=tip-mine-pending]')).toContainText(/2[.,]00/);
     await capturedAtEachSize(page, 'tip-mine-payouts', 'tip-mine-pending');
 
-    await declare(page, '8', { look: 'tip-declare' });
+    await declare(page, '8', { look: 'tip-declare', wrong: '-3' });
     expect(declared()).toBe('800');
     await declare(page, '5,50', { phone: true });
     expect(declared()).toBe('550');

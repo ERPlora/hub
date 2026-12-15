@@ -59,3 +59,12 @@ def test_each_screen_of_the_conversations_and_its_events():
 
 def test_the_registry_is_valid():
     assert live_registry.check() == []
+
+
+def test_what_the_bell_and_the_device_are_told_follows_its_events():
+    followed = live_registry.subscribable
+    awaiting = [E.MESSAGE_RECEIVED, E.MESSAGE_SENT, E.STATUS_CHANGED, E.MOVED, E.ERASED, *REACH]
+    assert followed["email_inbox.conversation.count_awaiting_reply"] == awaiting
+    assert followed["email_inbox.conversation.count_assigned"] == [*awaiting, E.ASSIGNED]
+    assert followed["email_inbox.conversation.notices"] == [*awaiting, *CARD]
+    assert followed["email_inbox.conversation.assigned_notices"] == [E.ASSIGNED, *REACH, *CARD]

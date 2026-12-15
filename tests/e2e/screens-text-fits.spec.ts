@@ -16,7 +16,8 @@
 // The assistant's answer with a table as wide as a real one fits its bubble at the three sizes and at 320, in its panel (beside the
 // screen, over it on a phone) and in a report's conversation: its cells break their text over lines and nothing in it
 // scrolls sideways. The website editor and its preview's page read whole at the three sizes, at 320 and on a tablet turned
-// sideways with the assistant docked: a computer's window, with less room for the screen than a tablet held upright.
+// sideways with the assistant docked: a computer's window, with less room for the screen than a tablet held upright;
+// so does the page in a visitor's window of each of those sizes, with a draft as long as a real one (text-fits-website.ts).
 // Every step that waits on the browser has a time limit (within-time.ts): a page that never answers fails its test.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
@@ -35,6 +36,7 @@ import { appOf, hubApps, measuredApps, recordScreensAmong, registeredRoutes, scr
 import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
 import { RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './text-fits-records';
 import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
+import { visitorCuts } from './text-fits-website';
 import { openAssistant } from './topbar';
 import { withinTime } from './within-time';
 
@@ -462,7 +464,7 @@ async function previewCuts(where: string): Promise<Cuts> {
   const cuts: Cuts = [...(behindTab ? await cutsOnView(page) : []), ...(await cutTexts(draft)).map((cut) => ({ ...cut, box: `preview >> ${cut.box}` }))];
   if (cuts.length) await withinTime(`the screenshot of the preview of ${where}`, capture(page, `text-fits-website-preview-${where.split(' at ').pop()}`), STEP_MS);
   if (behindTab) await viewTab('edit').click({ timeout: STEP_MS });
-  return cuts;
+  return [...cuts, ...(await visitorCuts(context, page.viewportSize() ?? SIZES[0]))];
 }
 
 test('the website editor and its preview read their texts whole at the three sizes, on a phone of 320 and on a tablet turned sideways beside the assistant @smoke', async () => {

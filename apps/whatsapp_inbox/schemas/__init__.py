@@ -17,6 +17,7 @@ from . import (
     health as health,
     messages as messages,
     notes as notes,
+    notices as notices,
     received as received,
     sending as sending,
     template_handover as template_handover,

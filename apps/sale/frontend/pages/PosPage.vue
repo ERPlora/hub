@@ -396,7 +396,7 @@ function switchTo(row: Pick<OrderRow, 'id'>): void {
 
 async function resume(row: Pick<OrderRow, 'id'>): Promise<void> {
   if (row.id === till.orderId.value) return;
-  if (lines.value.length && !(await sitsAtTable())) openSheet(() => (switchingTo.value = row));
+  if ((await till.read())?.lines.length && !(await sitsAtTable())) openSheet(() => (switchingTo.value = row));
   else switchTo(row);
 }
 

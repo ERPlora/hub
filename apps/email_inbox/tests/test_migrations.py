@@ -1,12 +1,12 @@
-"""The inbox's migrations: in step with the models, 0003 and 0004 both ways, and 0005, which takes the chat out. Forward, an account gains how it is
-reached (IMAP and SMTP, or Microsoft Graph), the sealed grant and who signed in of a Microsoft one, whose server fields
-stay empty; a folder gains the link its reading through Graph was left at, and an email its id at Microsoft. The code
-already running keeps writing meanwhile: what it does not name takes the database's default. Back, the Microsoft
-accounts leave first (0004, a migration of its own), with everything of theirs, so the server fields are required
-again; every other account stays. 0005 takes the chat's marks out of the state and leaves their columns in the
-database, with a default there, for the code of before; the one chat's account a business could have is no longer a
-constraint. 0006 turns the emails the chat left into emails of the mailbox, where their copy went, with nothing left to
-hand over.
+"""The inbox's migrations: in step with the models, 0003 and 0004 both ways, 0005, which writes down who assigned a
+conversation, and 0006, which takes the chat out. Forward, an account gains how it is reached (IMAP and SMTP, or
+Microsoft Graph), the sealed grant and who signed in of a Microsoft one, whose server fields stay empty; a folder gains
+the link its reading through Graph was left at, and an email its id at Microsoft. The code already running keeps writing
+meanwhile: what it does not name takes the database's default. Back, the Microsoft accounts leave first (0004, a
+migration of its own), with everything of theirs, so the server fields are required again; every other account stays.
+0006 takes the chat's marks out of the state and leaves their columns in the database, with a default there, for the
+code of before; the one chat's account a business could have is no longer a constraint. 0007 turns the emails the chat
+left into emails of the mailbox, where their copy went, with nothing left to hand over.
 
 They run on a business's own database, cloned from the template for each test, through the migrator's alias as
 ``migrate_hubs`` runs them.
@@ -25,8 +25,8 @@ __all__ = ["database"]
 APP = "email_inbox"
 BEFORE = [(APP, "0002_custom_data")]
 AFTER = [(APP, "0004_microsoft_accounts_backwards")]
-WITHOUT_CHAT = [(APP, "0005_without_the_chat")]
-CHAT_EMAILS = [(APP, "0006_chat_emails_as_mailbox_emails")]
+WITHOUT_CHAT = [(APP, "0006_without_the_chat")]
+CHAT_EMAILS = [(APP, "0007_chat_emails_as_mailbox_emails")]
 ONE_CHAT = "email_inbox_account_one_chat"
 ACCOUNT_COLUMNS = {"transport", "grant_token", "signed_in_as"}
 SERVERS = {
@@ -96,6 +96,33 @@ def test_the_code_running_during_the_deploy_keeps_connecting_imap_accounts(datab
     assert (account.transport, account.grant_token, account.signed_in_as) == ("imap", "", "")
 
 
+ASSIGNED_BEFORE = [(APP, "0004_microsoft_accounts_backwards")]
+ASSIGNED_AFTER = [(APP, "0005_conversation_assigned_by_at")]
+ASSIGNED_COLUMNS = {"assigned_by_hub_user_id", "assigned_at", "last_inbound_stored_at"}
+
+
+def test_0005_writes_down_who_assigned_a_conversation_and_when_and_when_its_last_email_came_and_goes_back(database):
+    old = migrate(database, ASSIGNED_BEFORE)
+    account = old.get_model(APP, "Account").objects.using(database.alias).create(
+        address="citas@salon.example", password_token="sealed", **SERVERS
+    )
+    old.get_model(APP, "Conversation").objects.using(database.alias).create(
+        account=account, contact_address="ana@cliente.example"
+    )
+
+    new = migrate(database, ASSIGNED_AFTER)
+
+    assert ASSIGNED_COLUMNS <= columns(database, "email_inbox_conversation")
+    conversation = new.get_model(APP, "Conversation").objects.using(database.alias).get()
+    # What was kept before has none: it goes by its emails' own date.
+    assert (conversation.assigned_by_id, conversation.assigned_at, conversation.last_inbound_stored_at) == (None, None, None)
+
+    migrate(database, ASSIGNED_BEFORE)
+
+    assert not ASSIGNED_COLUMNS & columns(database, "email_inbox_conversation")
+    assert old.get_model(APP, "Conversation").objects.using(database.alias).count() == 1
+
+
 def constraints(database, table: str) -> set[str]:
     with database.cursor() as cursor:
         return set(database.introspection.get_constraints(cursor, table))
@@ -105,8 +132,8 @@ def fields(model) -> set[str]:
     return {field.name for field in model._meta.get_fields()}
 
 
-def test_0005_takes_the_chat_out_of_the_state_and_keeps_its_columns_for_the_code_of_before(database):
-    old = migrate(database, AFTER)
+def test_0006_takes_the_chat_out_of_the_state_and_keeps_its_columns_for_the_code_of_before(database):
+    old = migrate(database, ASSIGNED_AFTER)
     new = migrate(database, WITHOUT_CHAT)
     Account, Conversation = new.get_model(APP, "Account"), new.get_model(APP, "Conversation")
     assert "is_chat" not in fields(Account)
@@ -127,14 +154,14 @@ def test_0005_takes_the_chat_out_of_the_state_and_keeps_its_columns_for_the_code
     old.get_model(APP, "Account").objects.using(database.alias).filter(pk__in=[first.pk, second.pk]).update(is_chat=True)
 
     old.get_model(APP, "Account").objects.using(database.alias).filter(pk=second.pk).update(is_chat=False)
-    migrate(database, AFTER)
+    migrate(database, ASSIGNED_AFTER)
     assert ONE_CHAT in constraints(database, "email_inbox_account")
     migrate(database, WITHOUT_CHAT)
     assert ONE_CHAT not in constraints(database, "email_inbox_account")
 
 
-def test_0006_turns_the_chat_s_emails_into_the_mailbox_s_with_nothing_left_to_hand_over(database):
-    old = migrate(database, AFTER)
+def test_0007_turns_the_chat_s_emails_into_the_mailbox_s_with_nothing_left_to_hand_over(database):
+    old = migrate(database, ASSIGNED_AFTER)
     account = old.get_model(APP, "Account").objects.using(database.alias).create(
         address="citas@salon.example", password_token="sealed", is_chat=True, **SERVERS
     )

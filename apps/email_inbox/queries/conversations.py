@@ -12,8 +12,8 @@ from live.errors import Conflict, NotFound, PermissionDenied
 from live.operations import operation
 
 from apps.customer.queries.contact import holds, masked_address, sees_contact
-from apps.customer.search import normalize
-from apps.email_inbox.models import Conversation, Message, name_key
+from apps.customer.search import name_key, normalize
+from apps.email_inbox.models import Conversation, Message
 from apps.email_inbox.queries import access
 from apps.email_inbox.schemas.conversations import (
     ConversationListIn,

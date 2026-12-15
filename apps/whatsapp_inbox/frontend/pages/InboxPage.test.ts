@@ -179,6 +179,20 @@ describe('InboxPage: the live list', () => {
     expect(s.params(LIST)).toEqual([{ status: 'pending', assigned: 'me', unread: true, sort: 'last_message_at', dir: 'desc', limit: 50, offset: 0 }]);
   });
 
+  it('opens filtered as its address says, the way the bell leads to «Assigned to: Me» waiting for a reply (WHATSAPP_INBOX-F07)', async () => {
+    const s = await setup({ path: '/whatsapp_inbox/inbox?assigned=me&awaiting_reply=true' });
+    await s.reopen();
+    expect(s.params(LIST).at(-1)).toEqual({ assigned: 'me', awaiting_reply: true, sort: 'last_message_at', dir: 'desc', limit: 50, offset: 0 });
+    expect(s.prop('filters')).toEqual({ assigned: 'me', awaiting_reply: 'true' });
+  });
+
+  it('opens with only the customers waiting for a reply, the way the bell leads to them (WHATSAPP_INBOX-F09)', async () => {
+    const s = await setup({ path: '/whatsapp_inbox/inbox?awaiting_reply=true' });
+    await s.reopen();
+    expect(s.params(LIST).at(-1)).toEqual({ awaiting_reply: true, sort: 'last_message_at', dir: 'desc', limit: 50, offset: 0 });
+    expect(s.prop('filters')).toEqual({ awaiting_reply: 'true' });
+  });
+
   it('«Waiting for a reply» is a filter of its own, apart from «Unread»: whom the bell counts, opened or not (WHATSAPP_INBOX-F09)', async () => {
     const s = await setup();
     expect(s.prop('filterFields')).toEqual([{ type: 'boolean', key: 'awaiting_reply', label: 'Waiting for a reply' }]);
