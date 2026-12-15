@@ -137,9 +137,11 @@ cierra tocando fuera, con Esc o con el botón atrás del móvil. Dos zonas:
   («Todos» primero y, con Servicios, «Servicios» detrás; las demás, en la posición que les dio el negocio
   y, a igual posición, por nombre: INVENTORY-F08; cada una con su nombre entero, en dos líneas si es muy
   largo; si no caben todas, la tira se desliza y, desde que se abre, difumina el borde que esconde más),
-  la lupa que abre el buscador («Buscar producto…», por nombre o SKU; con Servicios busca también sus
-  servicios), la tecla del micrófono («Hablar») y la rejilla: artículos con sus iniciales, su unidad y su
-  precio (lo agotado, en gris con «Agotado»), y al final la baldosa «Precio libre». En «Servicios», cada
+  la lupa que abre el buscador («Buscar producto…», por nombre o SKU, cada artículo con su precio y, si no es
+  por una unidad, la cantidad a la que se refiere, «32,00 € / kg»; con Servicios busca también sus
+  servicios), la tecla del micrófono («Hablar») y la rejilla: artículos con sus iniciales, su precio y, si no
+  es por una unidad, la cantidad a la que se refiere («kg», «100 g») (lo agotado, en gris con «Agotado»), y al
+  final la baldosa «Precio libre». En «Servicios», cada
   servicio con sus iniciales, su duración y su precio («Desde», «Por hora», «Variable» o «Gratis» si no es
   de precio fijo). Con muchos artículos, «Cargar más», al final de la rejilla, trae los siguientes.
 - **Cuenta** (en el móvil, un cajón que abre el botón flotante con el total): arriba, el botón de
@@ -736,8 +738,9 @@ Pantalla: Vender
 Pasos:
 1. En la línea, toca el regalo («Invitar / quitar invitación»). También en una línea ya enviada a cocina,
    porque lo que se invita suele ser lo ya servido: el postre de la casa o el plato que salió mal.
-2. La línea queda a 0 con la marca «Invitación»; tocarlo otra vez la vuelve a cobrar. Una línea enviada
-   sigue en la cuenta con su comanda, y a cocina no le llega nada nuevo.
+2. La línea queda a 0 con la marca «Invitación», y su importe sale tachado: lo que costaría sin invitar, con
+   su descuento de línea y sus opciones. Tocarlo otra vez la vuelve a cobrar. Una línea enviada sigue en la
+   cuenta con su comanda, y a cocina no le llega nada nuevo.
 Entra: nada de otras apps.
 Sale: la línea invitada: no suma dinero ni IVA, pero el aviso de venta la lleva para que Inventario
 baje el stock; la venta guarda el coste de lo invitado, que solo ve quien ve los costes: a los demás la

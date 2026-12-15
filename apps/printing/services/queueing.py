@@ -129,7 +129,7 @@ def _new_job(ctx: OperationContext, **values) -> PrintJob:
         },
         "description": "Print a document: put it in the print queue, where the device next to its printer prints it. "
         "The document is structured (a receipt: business_name, receipt_id, items [{name, quantity, total}], totals, "
-        "payment; a barcode label: product_name, barcode, price) and goes to the printer of its function (the "
+        "payment; a barcode label: product_name, barcode, price, price_per) and goes to the printer of its function (the "
         "kitchen's, the bar's), or to a printer named by its name. The same job_key twice is one job.",
         "risk": "normal",
         "check": "printing.printer.check",

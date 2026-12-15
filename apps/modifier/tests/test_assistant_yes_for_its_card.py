@@ -50,6 +50,7 @@ CHECKS = {
     "modifier.group.update": "modifier.group.get",
     "modifier.link.attach": ("modifier.group.find", "modifier.link.product", "modifier.link.category"),
     "modifier.link.detach": "modifier.link.get",
+    "modifier.link.replace": "modifier.group.find",
     "modifier.option.create": "modifier.group.find",
     "modifier.option.delete": "modifier.option.get",
     "modifier.option.update": "modifier.option.get",
@@ -70,6 +71,7 @@ def as_the_links(said: str) -> dict:
 GROUP_SAID = {
     **{name: names("modifier.group.get", by="group", as_said=True) for name in CHECKS if name.startswith("modifier.group.")},
     "modifier.link.attach": names("modifier.group.find", by="group", as_said=True),
+    "modifier.link.replace": names("modifier.group.find", by="group", as_said=True),
     "modifier.option.create": names("modifier.group.find", by="group", as_said=True),
     **{
         name: names("modifier.option.get", by="group", within=("id", "option"), name=("group_name",), as_said=True)
@@ -89,6 +91,7 @@ def by_its_name(said: str) -> dict[str, dict]:
         "modifier.group.update": {"group": said, "max_choices": 3},
         "modifier.link.attach": {"group": said, "category": "Entrantes"},
         "modifier.link.detach": {"group": said, "product": "Hamburguesa"},
+        "modifier.link.replace": {"group": said},
         "modifier.option.create": {"group": said, "name": "Brava", "price_delta": 0},
         "modifier.option.delete": {"group": said, "option": "Alioli"},
         "modifier.option.update": {"group": said, "option": "Alioli", "price_delta": 50},
@@ -318,6 +321,7 @@ UNLESS = {
     **{(name, "group"): {"id"} for name in ("modifier.group.delete", "modifier.group.update")},
     ("modifier.link.attach", "group"): {"group_id"},
     ("modifier.link.detach", "group"): {"id", "group_id"},
+    ("modifier.link.replace", "group"): {"group_id"},
     ("modifier.option.create", "group"): {"group_id"},
     **{(name, "group"): {"group_id"} for name in ("modifier.option.delete", "modifier.option.update")},
     **{(name, "option"): {"id"} for name in ("modifier.option.delete", "modifier.option.update")},
@@ -392,6 +396,7 @@ UNLESS_BY_ID = {
     **{("modifier.link.attach", datum): set() for datum in ("group_id", "product_id", "category_id")},
     ("modifier.link.detach", "id"): set(),
     **{("modifier.link.detach", datum): {"id"} for datum in ("group_id", "product_id", "category_id")},
+    ("modifier.link.replace", "group_id"): set(),
 }
 
 

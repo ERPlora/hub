@@ -5,7 +5,7 @@
 // catalogue's supplements, a soda of another VAT on a line of its own with its base and VAT (F07); the round sent
 // from «Current order» reaches the kitchen display with the options by their kitchen names, in the order chosen
 // (F08); a product deleted in Inventory lets go of its groups once the worker's outbox relay runs — here as each tick
-// runs it, in `a`'s database: the e2e stack's worker relays nothing — and the group's sheet no longer applies there
+// runs it, in `a`'s database: the e2e stack's worker relays nothing — and the group's form no longer marks it
 // (F09). Each screen in 390×844, 834×1112 and 1440×900. What a run makes — products `E2E-MTL-<run>-…`, the category
 // «E2E MTL <run>», the groups «E2E Mod Till … <run>», its checks, sales and kitchen tickets — goes.
 import { spawnSync } from 'node:child_process';
@@ -23,6 +23,7 @@ import { untilStill } from './still';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
 import { chargeByCard } from './sale-charge-helpers';
 import { cleanSales, drawerOff, restoreDrawer, stamp } from './sale-helpers';
+import { rowAction } from './service-helpers';
 import { toastSaying } from './toast-helpers';
 
 const RUN = stamp();
@@ -309,11 +310,11 @@ test('MODIFIER-F09: a product deleted in Inventory lets go of its groups once th
   await shown(page).locator('[data-testid=modifier-groups-search] input').fill(named('Extras'));
   const row = shown(page).locator(`[data-testid=modifier-groups-row][data-id="${groups.extras}"]`);
   await expect(row.locator(':scope > th, :scope > td').nth(4)).toHaveText('1');
-  await row.locator(':scope > th').click();
-  const sheet = page.locator('ion-modal[data-testid=modifier-sheet]');
-  const links = sheet.locator('[data-testid=modifier-sheet-links-row]');
-  await expect(links).toHaveCount(1);
-  await expect(links.first()).toContainText(burger.sku);
-  await expect(sheet).not.toContainText(fries.sku);
-  await shots(page, 'MODIFIER-F09', () => expect(links).toHaveCount(1));
+  // The group form's «Products» marks only the burger: the deleted fries are not even offered.
+  await rowAction(page, 'modifier-groups', groups.extras, 'edit');
+  const form = page.locator('ion-modal[data-testid=modifier-group-form]');
+  const products = form.locator('[data-testid=modifier-group-form-products]');
+  await expect(products.locator('.select-text')).toHaveText(`${burger.name} (${burger.sku})`);
+  await expect(products.locator('ion-select-option').filter({ hasText: fries.name })).toHaveCount(0);
+  await shots(page, 'MODIFIER-F09', () => expect(products.locator('.select-text')).toHaveText(`${burger.name} (${burger.sku})`));
 });

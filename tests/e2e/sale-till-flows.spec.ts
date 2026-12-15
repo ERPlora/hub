@@ -240,10 +240,11 @@ test('SALE-F14, F15, F16, F21: a line discounted, one on the house, one sold by 
   await expect(lineOf(page, steak.name)).toContainText('18.00');
   await expect(steakTag).toHaveAttribute('name', 'pricetag');
 
-  // F15: the cake on the house.
+  // F15: the cake on the house: the check no longer charges it and the line strikes through the 4.00 it gives away.
   const cakeId = await lineId(page, cake.name);
   await lineOf(page, cake.name).locator(`[data-testid=pos-line-${cakeId}-gift]`).click();
-  await expect(lineOf(page, cake.name)).toContainText('0.00');
+  await expect(lineOf(page, cake.name).locator('.pos-line__gift')).toBeVisible();
+  await expect(lineOf(page, cake.name).locator('.pos-line__amount.pos-line__amount--gift')).toContainText('4.00');
 
   // F16: who serves the check from now on, then the coffee's line back to the check's professional.
   await shown(page).locator('[data-testid=pos-staff-chip]').click();

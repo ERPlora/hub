@@ -53,6 +53,20 @@ describe('DiscoverPrintersModal', () => {
     expect(s.wrapper.emitted('add')).toEqual([[draftOf(EPSON)]]);
   });
 
+  it('a printer the device found without a name is named in the person’s language, and «Add» keeps that name', async () => {
+    const nameless = { ...EPSON, name: '' };
+    const queue = { ...EPSON, id: 'usb:EPSON_TM_T20', type: 'usb', name: '' };
+    inApp(async () => ({ status: 'scanned', printers: [nameless, { ...MTP, name: ' ' }, queue] }));
+    const es = await setup('es');
+    const names = () => [...es.inDoc('printing-discover')!.querySelectorAll('[data-testid="printing-discover-row"] h3')].map((h3) => h3.textContent?.trim());
+    expect(names()).toEqual(['Impresora de red (192.168.1.50)', 'Impresora Bluetooth (AA:BB:CC:DD:EE:FF)', 'Impresora USB (EPSON_TM_T20)']);
+    await click(es.inDoc('printing-discover-row-0-add'));
+    expect(es.wrapper.emitted('add')).toEqual([[{ ...draftOf(nameless), name: 'Impresora de red (192.168.1.50)' }]]);
+    const en = await setup('en');
+    const rows = [...en.inDoc('printing-discover')!.querySelectorAll('[data-testid="printing-discover-row"] h3')].map((h3) => h3.textContent?.trim());
+    expect(rows).toEqual(['Network printer (192.168.1.50)', 'Bluetooth printer (AA:BB:CC:DD:EE:FF)', 'USB printer (EPSON_TM_T20)']);
+  });
+
   it('searches while it waits for the device, and again on «Search again»', async () => {
     let answer: (value: unknown) => void = () => {};
     inApp((command) => (command === 'erplora_discover_printers' ? new Promise((resolve) => (answer = resolve)) : Promise.reject('Command not found')));

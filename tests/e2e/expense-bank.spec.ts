@@ -226,7 +226,7 @@ test('EXPENSE-F25/F26: a wrong match is let go, and a statement uploaded by mist
     psql(`update expense_bankcharge set no_invoice_needed = false where description = 'NOMINA OCTUBRE'`);
     await page.reload();
     await expect(shown(page).getByTestId('expense-bank-charges').getByText('NOMINA OCTUBRE')).toBeVisible();
-    await shown(page).getByTestId('bank-view').locator('ion-segment-button').filter({ hasText: 'Extractos' }).click();
+    await shown(page).getByTestId('bank-view-statements').click();
     const statements = shown(page).getByTestId('expense-bank-statements');
     await expect(statements.getByText('octubre.csv')).toBeVisible();
     await snapAtSizes(page, 'expense-bank-statements');
@@ -239,7 +239,9 @@ test('EXPENSE-F25/F26: a wrong match is let go, and a statement uploaded by mist
     await snapAtSizes(page, 'expense-bank-statement-charges', [SIZES[1], SIZES[3]]);
 
     await page.setViewportSize(SIZES[1]);
-    await shown(page).getByTestId('bank-view').locator('ion-segment-button').filter({ hasText: 'Extractos' }).click();
+    await shown(page).getByTestId('bank-view-statements').click();
+    // The charges of the statement were a filter of the charges list: it stays behind with that list.
+    await expect(page).toHaveURL(/\/expense\/bank\?view=statements$/);
     const statement = psql(`select id from expense_bankstatement`).trim();
     await rowAction(page, 'expense-bank-statements-table', statement, 'delete');
     const confirm = page.locator('.ep-confirm-dialog').last();
@@ -272,7 +274,7 @@ test('EXPENSE-F27: a statement in PDF waits to be read and then says why it coul
     psql(`update expense_bankstatement set status = 'not_read', reading_failure = 'cut', resume_at = null where file_name = '${name}'`);
     await page.setViewportSize(SIZES[1]);
     await page.reload();
-    await shown(page).getByTestId('bank-view').locator('ion-segment-button').filter({ hasText: 'Extractos' }).click();
+    await shown(page).getByTestId('bank-view-statements').click();
     await expect(shown(page).getByTestId('expense-bank-statements').getByText('No leído')).toBeVisible();
     await expect(shown(page).getByText('la lectura llegó cortada; súbelo por partes o en Excel')).toBeVisible();
     await snapAtSizes(page, 'expense-bank-not-read', [SIZES[0], SIZES[1], SIZES[3]]);

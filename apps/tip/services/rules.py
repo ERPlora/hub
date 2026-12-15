@@ -89,6 +89,7 @@ def _event(ctx: OperationContext, name: str, rule: dict) -> None:
         "receives nothing, and a role is in one pool only. Its tip-outs: what a role hands to another one before the "
         "pool. It needs a pool or a tip-out.",
         "risk": "normal",
+        "check": "tip.rule.roles",
     },
 )
 def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
@@ -117,6 +118,7 @@ def create_rule(ctx: OperationContext, data: RuleIn) -> dict:
         "pool's roles or its tip-outs, each list sent whole (it replaces the rule's). Read the rule first to keep what "
         "does not change.",
         "risk": "normal",
+        "check": ("tip.rule.get", "tip.rule.roles"),
     },
 )
 def update_rule(ctx: OperationContext, data: RulePatchIn) -> dict:
@@ -149,6 +151,7 @@ def update_rule(ctx: OperationContext, data: RulePatchIn) -> dict:
         "description": "Delete a rule of the tip split, by its id or its name, with its pool and its tip-outs: from then "
         "on its roles keep their own tips.",
         "risk": "high",
+        "check": "tip.rule.get",
     },
 )
 def delete_rule(ctx: OperationContext, data: RuleRefIn) -> dict:
