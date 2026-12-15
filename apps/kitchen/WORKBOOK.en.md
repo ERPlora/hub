@@ -870,7 +870,7 @@ charging even if nobody marked it; what was charged before switching it off is s
 Involved: SALE-F01, SALE-F22, KITCHEN-F13, KITCHEN-F25, KITCHEN-F26
 
 ### KITCHEN-F28 Withdraw the rounds of a check deleted or merged into another
-<!-- from WORKBOOK.md sha256:3d1db96781f9 -->
+<!-- from WORKBOOK.md sha256:9447d9d9a625 -->
 Status: done
 Actor: system
 Screen: none
@@ -881,7 +881,8 @@ Steps:
    what was left to cook (KITCHEN-F22).
 2. Two checks are joined: the rounds sent from the absorbed one move to the one that stays, like their
    dishes, in the same state and with the title of the one that stays (KITCHEN-F05); on charging the one
-   that stays they close like its own.
+   that stays they close like its own. What was already charged on the absorbed one before joining them
+   also goes with the one that stays: it is still cooked and closes when that one is charged.
 3. One of the two checks of a split (TABLE-F17) is deleted while a round under way has dishes on both: the
    dishes of the deleted one leave the ticket as voided (KITCHEN-F29) and the round goes on with those of the
    other check, with its title. If both are deleted, the whole round is cancelled (step 1).

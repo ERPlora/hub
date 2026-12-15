@@ -844,7 +844,8 @@ Pasos:
    quedaba por hacer (KITCHEN-F22).
 2. Se juntan dos cuentas: las rondas enviadas desde la absorbida pasan a la que queda, como sus
    platos, en el mismo estado y con el título de la que queda (KITCHEN-F05); al cobrar la que queda se
-   cierran como las suyas.
+   cierran como las suyas. Lo que ya se cobró en la absorbida antes de juntarlas va también con la que
+   queda: se sigue preparando y se cierra al cobrarla.
 3. Se elimina una de las dos cuentas de una división (TABLE-F17) cuando una ronda en marcha tiene platos en
    las dos: los platos de la eliminada salen de la comanda como anulados (KITCHEN-F29) y la ronda sigue con
    los de la otra cuenta, con su título. Si se eliminan las dos, la ronda se cancela entera (paso 1).
