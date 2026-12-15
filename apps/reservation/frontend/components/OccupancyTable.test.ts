@@ -1,13 +1,11 @@
 // Availability › Occupancy (RESERVATION-F05): a date with its opening hours and blocks above, and per slot of that day
 // Slot, Reserved, Max, Guests and Available («Full» dimmed, «Outside opening hours»).
-import { DataTable } from '@erplora/ui/components';
-import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Component } from 'vue';
+import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
+import { describe, expect, it } from 'vitest';
 
 import { pick, picked } from '../../../../base/frontend/__tests__/date-time-fields';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
-import { itGivesWayToTheAppOff } from '../__tests__/availability-views';
+import { itGivesWayToTheAppOff, tableOf } from '../__tests__/availability-views';
 import { type MountOptions, mountReservation } from '../__tests__/mount-reservation';
 import { dayOut, slotLoad } from '../__tests__/rows';
 import OccupancyTable from './OccupancyTable.vue';
@@ -28,21 +26,10 @@ async function setup(options: MountOptions = {}) {
   const m = await mountReservation(OccupancyTable, { path: '/reservation/availability', props: { day: '2026-10-15' }, ...options });
   await m.wrapper.setProps({ 'onUpdate:day': (day: string) => m.wrapper.setProps({ day }) });
   await m.live();
-  const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
-  const rows = () => m.wrapper.findAll(`[data-testid="${TESTID}-row"]`);
-  const cells = (i: number) => rowCells(m.wrapper, rows()[i].attributes('data-id')!);
-  return { ...m, table, rows, cells };
+  return { ...m, ...tableOf(m, TESTID) };
 }
 
 describe('OccupancyTable', () => {
-  beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-10-15T10:00:00Z'));
-  });
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
   it('follows the occupancy of its day', async () => {
     const s = await setup();
     expect(s.params(OP)).toEqual([{ date: '2026-10-15' }]);
@@ -57,7 +44,7 @@ describe('OccupancyTable', () => {
     expect(s.cells(1)).toEqual(['8:00 PM–11:30 PM', '10', '10', '40 / 40', 'Full Outside opening hours']);
     expect(s.rows()[1].find('.reservation-availability__full').exists()).toBe(true);
     // By their start, as the server gives them: the occupancy is not sorted (as the old table).
-    const columns = (s.table().props() as { columns: Array<{ sortable?: boolean }> }).columns;
+    const columns = s.tprop('columns') as Array<{ sortable?: boolean }>;
     expect(columns.map((column) => column.sortable)).toEqual([false, false, false, false, false]);
   });
 
