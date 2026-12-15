@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Price Lists: the price lists and the discount rules are two views of one screen, one table each filling the page.
-// The rules keep their «rules.» prefix in the address, so a link to them from before the views still works.
+// Price Lists: the price lists and the discount rules, two views of one screen with one table each. The rules' view is
+// named after the prefix their table already gives its parameters in the address («rules.»).
 import { useViewQuery, ViewTabs } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
 import { computed } from 'vue';
