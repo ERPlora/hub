@@ -21,8 +21,8 @@ class ChatConfig(LiveAppConfig):
     description = _(
         "Chat gives your business a chat page your website's button and a printed QR code lead to. The customer "
         "writes with their email, without an account, and sends photos and files; the message reaches your team at "
-        "once, and whoever has the chat's permission answers it from the Hub. An answer the customer has not seen "
-        "reaches their email with a link back to the chat."
+        "once, and whoever has the chat's permission answers it from the Hub. Each answer reaches the customer's email "
+        "too, with the link to continue in the chat."
     )
     verticals = []
     requires = ["customer"]
@@ -52,9 +52,16 @@ class ChatConfig(LiveAppConfig):
         "hub_manager": ["chat.reply"],
         "hub_employee": ["chat.reply"],
     }
-    # Every minute while a message waits for its email to the team (CHAT-F15); the scheduler leaves the business alone
-    # otherwise.
+    # Every minute while an answer's email waits to be tried again (CHAT-F10) or a message waits for its email to the
+    # team (CHAT-F15); the scheduler leaves the business alone otherwise.
     scheduled_tasks = [
+        {
+            "name": "reply_emails",
+            "operation": "chat.reply_email.run",
+            "cron": "* * * * *",
+            "catch_up": "collapse",
+            "pending": "chat.reply_email.next_due",
+        },
         {
             "name": "team_alerts",
             "operation": "chat.team_alert.run",

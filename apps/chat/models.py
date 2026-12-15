@@ -63,7 +63,13 @@ class Conversation(UUIDModel):
     )
     # The customer's first message nobody of the team has read yet; empty: read.
     unread_since = models.DateTimeField(_("unread since"), null=True, blank=True)
+    # The team's answers since the customer's last message, which the team may send 3 of in a row.
+    replies_in_a_row = models.PositiveSmallIntegerField(_("answers in a row"), default=0, db_default=0)
+    # When the customer stopped the emails of the team's answers; empty: they get them.
+    unsubscribed_at = models.DateTimeField(_("emails stopped at"), null=True, blank=True)
     team_alerted_at = models.DateTimeField(_("team alerted at"), null=True, blank=True)
+    # The emails to the team about its first unread message that already left, by key: a try again skips them.
+    team_alert_keys = models.JSONField(_("emails to the team sent"), blank=True, default=list, db_default=[])
     alert_claimed_until = models.DateTimeField(_("email to the team claimed until"), null=True, blank=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True, db_default=Now())
 
@@ -83,6 +89,16 @@ class Message(UUIDModel):
         CUSTOMER = "customer", pgettext_lazy("chat author", "Customer")
         TEAM = "team", pgettext_lazy("chat author", "Team")
 
+    class EmailStatus(models.TextChoices):
+        """Where the email of an answer to the customer is; none for the customer's own messages and the answers the
+        customer did not want by email."""
+
+        NONE = "", pgettext_lazy("chat email", "None")
+        QUEUED = "queued", pgettext_lazy("chat email", "Waiting")
+        SENDING = "sending", pgettext_lazy("chat email", "Being sent")
+        SENT = "sent", pgettext_lazy("chat email", "Sent")
+        FAILED = "failed", pgettext_lazy("chat email", "Not sent")
+
     conversation = models.ForeignKey(
         Conversation, on_delete=models.CASCADE, related_name="messages", verbose_name=_("conversation")
     )
@@ -91,11 +107,20 @@ class Message(UUIDModel):
     text = models.TextField(_("text"), blank=True)
     client_key = models.UUIDField(_("sender's key"), unique=True, editable=False)
     created_at = models.DateTimeField(_("sent at"), auto_now_add=True)
+    email_status = models.CharField(
+        _("email to the customer"), max_length=10, choices=EmailStatus.choices, blank=True, default="", db_default=""
+    )
+    # When its email is next tried, or when the hold of the delivery that took it ends; empty once it has ended.
+    email_due_at = models.DateTimeField(_("email due at"), null=True, blank=True)
+    email_tries = models.PositiveSmallIntegerField(_("email tries"), default=0, db_default=0)
 
     class Meta:
         verbose_name = _("chat message")
         verbose_name_plural = _("chat messages")
-        indexes = [models.Index(fields=["conversation", "-created_at"], name="chat_message_newest")]
+        indexes = [
+            models.Index(fields=["conversation", "-created_at"], name="chat_message_newest"),
+            models.Index(fields=["email_due_at"], condition=Q(email_due_at__isnull=False), name="chat_message_email_due"),
+        ]
 
     def __str__(self) -> str:
         return str(self.pk)

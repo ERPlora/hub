@@ -425,7 +425,7 @@ If it fails: the reason inside the window; the status does not change.
 Involved: CHAT-F07
 
 ### CHAT-F10 The customer gets each answer by email
-<!-- from WORKBOOK.md sha256:28025aafdaa5 -->
+<!-- from WORKBOOK.md sha256:ba0b4ed0c773 -->
 Status: not done
 Vertical: common
 Actor: system
@@ -442,8 +442,9 @@ Steps:
 5. If the customer has unsubscribed from that conversation's emails, none goes out.
 In: the team's answer and whether the customer wants that conversation's emails.
 Out: the email, in the conversation's language; the conversation does not change.
-If it fails: if the email does not go out, it is tried again the next minute, without repeating what already went out;
-an address that takes no mail is not tried again.
+If it fails: if the email does not go out, it is tried again the next minute and then further and further apart (2, 4,
+8… minutes), up to 8 tries in about two hours, without repeating what already went out; an address that takes no mail
+is not tried again.
 Involved: CHAT-F08, CHAT-F11, CHAT-F18
 
 ### CHAT-F11 Come back to the conversation in the same browser or with the email's link
@@ -723,7 +724,7 @@ names.
 | `chat.public.attachment` | A file of a key's conversation | F07, F08 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:f92ecbc9813b -->
+<!-- from WORKBOOK.md sha256:36a2b78353a2 -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -739,12 +740,12 @@ From the system (no public route):
 
 | Operation | Who calls it | Flows |
 |---|---|---|
-| `chat.reply_email.claim`, `chat.reply_email.record` | the email of each answer to the customer: takes it and notes up to which answer it carried | F10 |
+| `chat.reply_email.claim`, `chat.reply_email.record` | the email of each answer to the customer: takes it with its lease and notes how it ended | F10 |
 | `chat.reply_email.next_due` | the scheduler: when the email of an answer that did not go out has to be tried again | F10 |
 | `chat.reply_email.run` | the scheduled task that tries again the emails to the customer that did not go out | F10 |
 | `chat.team_alert.next_due` | the scheduler: when the next email to the team is due | F15 |
 | `chat.team_alert.run` | the scheduled task of every minute that sends the emails to the team | F15 |
-| `chat.team_alert.claim`, `chat.team_alert.record` | each email to the team: takes it and notes that it went out | F15 |
+| `chat.team_alert.claim`, `chat.team_alert.record` | each email to the team: takes it and notes whom it went out to | F15 |
 | `chat.conversation.claim_for_customer`, `chat.conversation.release_customer` | the reactions to Customers | F16 |
 | `chat.conversation.move_customer` | the reactions to Customers | F16 |
 | `chat.conversation.erase_for_customer` | the reactions to Customers | F17 |
@@ -752,12 +753,13 @@ From the system (no public route):
 | `chat.conversation.expire` | the scheduled task of every day that erases the conversations of more than 365 days without messages | F23 |
 
 ### What it announces
-<!-- from WORKBOOK.md sha256:329d4bfc953d -->
+<!-- from WORKBOOK.md sha256:c9f7d73ce96a -->
 
 `chat.settings.updated`, `chat.conversation.started`, `chat.message.received`, `chat.message.sent`,
 `chat.conversation.read`, `chat.conversation.status_changed`, `chat.conversation.customer_linked`,
-`chat.conversation.blocked`, `chat.conversation.unblocked` and `chat.conversation.erased`. They carry identifiers,
-never an email, a name or a text of the customer.
+`chat.conversation.emails_changed` (with `emails`, whether the customer wants the emails), `chat.conversation.blocked`,
+`chat.conversation.unblocked` and `chat.conversation.erased`. They carry identifiers, never an email, a name or a text
+of the customer.
 
 ### What it reacts to and what it needs from other apps
 <!-- from WORKBOOK.md sha256:a1a52fb1f01b -->

@@ -20,6 +20,8 @@ REPLY = "chat.reply"
 RECEIVE = "chat.receive"
 #: A conversation with a message of the customer nobody of the team has read.
 UNREAD = Q(unread_since__isnull=False)
+#: The answers the team may send in a row until the customer writes again.
+REPLIES_IN_A_ROW = 3
 NOT_FOUND_CODE = "chat.conversation_not_found"
 GONE = _("This conversation no longer exists.")
 
@@ -58,6 +60,8 @@ def conversation_out(ctx: OperationContext, row: Conversation) -> dict:
         "customer_name": card.name if card else "",
         "status": row.status,
         "unread": row.unread_since is not None,
+        "replies_left": max(REPLIES_IN_A_ROW - row.replies_in_a_row, 0),
+        "emails": row.unsubscribed_at is None,
         "started_at": row.started_at,
         "last_message_at": row.last_message_at,
         "last_message_preview": row.last_message_preview,

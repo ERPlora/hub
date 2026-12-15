@@ -17,10 +17,10 @@ from django.utils import timezone
 from live.context import system_context
 from live.operations import INTERNAL, get
 
+from apps.chat.mail import LEASE
 from apps.chat.models import Attachment, Conversation
 from apps.chat.schemas import ConversationRef, NoIn
 from apps.chat.schemas.team_alerts import AlertClaimOut, AlertRecordIn, AlertRecordOut, RunOut
-from apps.chat.queries import team_alerts
 from apps.customer.models import Customer
 from base import business_mail, scheduler
 from base.models import Hub, Membership
@@ -321,7 +321,7 @@ def test_what_another_run_took_is_not_taken_again_until_its_hold_ends(clock, sta
 
     assert (taken.claimed, len(taken.letters), again.claimed) == (True, 3, False)
     assert run("chat.team_alert.run", {}, system).queued == 0
-    clock(NOON + minutes(5) + team_alerts.LEASE + minutes(1))
+    clock(NOON + minutes(5) + LEASE + minutes(1))
     assert claim(system, ConversationRef(conversation_id=chat.id)).claimed is True
 
 
@@ -337,7 +337,9 @@ def test_read_while_its_email_left_the_next_message_alerts_again(clock, staff):
     assert (kept(chat).team_alerted_at, kept(chat).alert_claimed_until) == (None, None)
 
 
-def test_a_mail_server_that_fails_sends_it_again_the_next_minute_as_the_same_letters(clock, deliver, staff, monkeypatch):
+def test_a_mail_server_that_fails_sends_again_the_next_minute_only_the_letters_that_did_not_leave(
+    clock, deliver, staff, monkeypatch
+):
     chat = waiting()
     clock(NOON + minutes(5))
     send = business_mail.send
@@ -359,8 +361,10 @@ def test_a_mail_server_that_fails_sends_it_again_the_next_minute_as_the_same_let
     deliver()
 
     assert kept(chat).team_alerted_at == NOON + minutes(6)
-    first_try = {letter.to: letter.key for letter in letters[:2]}
-    assert all(first_try.get(letter.to, letter.key) == letter.key for letter in letters[2:])
+    # Whoever got it is not sent it again; the others get the same letters as on the first try.
+    assert len(mail.outbox) == 3
+    assert {letter.to: letter.key for letter in letters[3:]} == {letter.to: letter.key for letter in letters[1:3]}
+    assert kept(chat).team_alert_keys == []
 
 
 def test_an_address_that_refuses_the_email_does_not_hold_the_others(clock, deliver, staff, monkeypatch):
@@ -378,3 +382,21 @@ def test_an_address_that_refuses_the_email_does_not_hold_the_others(clock, deliv
 
     assert sent_to() == ["marta@negocio.example", "olga@negocio.example"]
     assert kept(chat).team_alerted_at == NOON + minutes(5)
+
+
+def test_a_demo_tells_nobody(clock, deliver, staff):
+    Hub.objects.filter(slug=A.key).update(is_demo=True)
+    waiting()
+    clock(NOON + minutes(5))
+
+    assert first_due() is None
+    assert deliver().queued == 0
+    assert mail.outbox == []
+
+
+def test_reading_forgets_who_was_told_of_the_unread_message(clock, staff):
+    chat = waiting(team_alert_keys=["36337d3a-9f6c-40b4-b115-619cee7ed4f8"])
+
+    run("chat.conversation.read", {"conversation_id": str(chat.id)}, team())
+
+    assert kept(chat).team_alert_keys == []

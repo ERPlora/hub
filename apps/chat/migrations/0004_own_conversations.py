@@ -103,8 +103,23 @@ class Migration(migrations.Migration):
         ),
         migrations.AddField(
             model_name='conversation',
+            name='replies_in_a_row',
+            field=models.PositiveSmallIntegerField(db_default=0, default=0, verbose_name='answers in a row'),
+        ),
+        migrations.AddField(
+            model_name='conversation',
+            name='unsubscribed_at',
+            field=models.DateTimeField(blank=True, null=True, verbose_name='emails stopped at'),
+        ),
+        migrations.AddField(
+            model_name='conversation',
             name='team_alerted_at',
             field=models.DateTimeField(blank=True, null=True, verbose_name='team alerted at'),
+        ),
+        migrations.AddField(
+            model_name='conversation',
+            name='team_alert_keys',
+            field=models.JSONField(blank=True, db_default=[], default=list, verbose_name='emails to the team sent'),
         ),
         migrations.AddField(
             model_name='conversation',
@@ -130,12 +145,15 @@ class Migration(migrations.Migration):
                 ('text', models.TextField(blank=True, verbose_name='text')),
                 ('client_key', models.UUIDField(editable=False, unique=True, verbose_name="sender's key")),
                 ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='sent at')),
+                ('email_status', models.CharField(blank=True, choices=[('', 'None'), ('queued', 'Waiting'), ('sending', 'Being sent'), ('sent', 'Sent'), ('failed', 'Not sent')], db_default='', default='', max_length=10, verbose_name='email to the customer')),
+                ('email_due_at', models.DateTimeField(blank=True, null=True, verbose_name='email due at')),
+                ('email_tries', models.PositiveSmallIntegerField(db_default=0, default=0, verbose_name='email tries')),
                 ('conversation', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='messages', to='chat.conversation', verbose_name='conversation')),
             ],
             options={
                 'verbose_name': 'chat message',
                 'verbose_name_plural': 'chat messages',
-                'indexes': [models.Index(fields=['conversation', '-created_at'], name='chat_message_newest')],
+                'indexes': [models.Index(fields=['conversation', '-created_at'], name='chat_message_newest'), models.Index(condition=models.Q(('email_due_at__isnull', False)), fields=['email_due_at'], name='chat_message_email_due')],
             },
         ),
         migrations.CreateModel(

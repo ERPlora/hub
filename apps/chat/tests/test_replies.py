@@ -2,6 +2,7 @@
 its files in the business's file store within the plan's space. Answering neither reopens nor closes the conversation."""
 
 import base64
+import dataclasses
 import datetime as dt
 import uuid
 
@@ -15,13 +16,14 @@ from live.operations import INTERNAL, get
 from pydantic import ValidationError
 
 from apps.chat import events
+from apps.chat.keys import key_for
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.schemas.conversations import SendIn
 from apps.chat.schemas.messages import MessageOut
 from base.operations import hub_id
 from base.storage import hub_prefix
 
-from .conftest import HUB_DB, A, conversation, run, team, written
+from .conftest import HUB_DB, A, conversation, run, team, visitor, written
 from .conftest import events as recorded
 
 pytestmark = HUB_DB
@@ -129,3 +131,82 @@ def test_a_file_store_that_fails_keeps_nothing():
         answer(conversation(), attachments=[PHOTO])
     assert (refused.value.status, refused.value.code) == (503, "chat.file_not_kept")
     assert not Message.objects.exists()
+
+
+# ── At most 3 answers in a row (CHAT-F19) ──────────────────────────────────────────────────────────────────────────
+
+
+def left(chat: Conversation) -> int:
+    return run("chat.conversation.get", {"conversation_id": str(chat.id)}, team()).replies_left
+
+
+def test_the_team_may_send_3_answers_in_a_row_and_the_conversation_says_how_many_are_left():
+    chat = conversation()
+    written(chat, "¿Tenéis hueco?")
+    assert left(chat) == 3
+    for remaining in (2, 1, 0):
+        answer(chat)
+        assert left(chat) == remaining
+
+
+@pytest.mark.usefixtures("hub_files")
+def test_the_fourth_in_a_row_is_refused_and_keeps_nothing(monkeypatch):
+    chat = conversation()
+    written(chat, "¿Tenéis hueco?")
+    for _ in range(3):
+        answer(chat)
+    kept_files = []
+    monkeypatch.setattr(storages["hub_files"], "save", lambda *args, **kwargs: kept_files.append(args))
+
+    with pytest.raises(Conflict) as refused:
+        answer(chat, "¿Sigues ahí?", attachments=[PHOTO])
+
+    assert (refused.value.status, refused.value.code) == (409, "chat.reply_limit")
+    assert str(refused.value) == "The team has sent 3 messages in a row. You can write again when the customer answers."
+    assert (Message.objects.filter(author="team").count(), Attachment.objects.count(), kept_files) == (3, 0, [])
+    assert len(recorded(events.MESSAGE_SENT)) == 3
+
+
+def test_the_refusal_is_in_the_language_of_whoever_answers():
+    chat = conversation()
+    for _ in range(3):
+        answer(chat)
+    with pytest.raises(Conflict) as refused:
+        answer(chat, ctx=dataclasses.replace(team(), language="es"))
+    assert str(refused.value) == (
+        "El equipo ha mandado 3 mensajes seguidos. Podrás escribir de nuevo cuando el cliente conteste."
+    )
+
+
+def test_a_message_of_the_customer_starts_the_count_again():
+    chat = conversation()
+    for _ in range(3):
+        answer(chat)
+    browser_key = key_for(chat.id)
+
+    run("chat.public.send", {"key": browser_key, "text": "Vale, ¿y a las 11?", "client_key": str(uuid.uuid4())}, visitor())
+
+    assert left(chat) == 3
+    answer(chat, "A las 11 también")
+    assert left(chat) == 2
+
+
+def test_a_retry_of_the_third_is_given_again_and_not_refused():
+    chat = conversation()
+    answer(chat)
+    answer(chat)
+    payload = {"conversation_id": str(chat.id), "text": "Te esperamos", "client_key": str(uuid.uuid4())}
+    third = run("chat.message.send", payload, team())
+
+    assert run("chat.message.send", payload, team()).id == third.id
+    assert left(chat) == 0
+
+
+def test_the_count_is_kept_under_the_conversation_s_lock(monkeypatch):
+    from apps.chat.services import replies
+
+    locked = []
+    find = replies.find_conversation
+    monkeypatch.setattr(replies, "find_conversation", lambda *args, **kwargs: locked.append(kwargs) or find(*args, **kwargs))
+    answer(conversation())
+    assert locked == [{"lock": True}]

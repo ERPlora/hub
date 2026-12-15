@@ -104,11 +104,13 @@ def _start(ctx: OperationContext, email: str) -> Conversation:
 
 
 def _received(conversation: Conversation, message: Message, names: list[str]) -> None:
-    """A message of the customer: the conversation is open again and unread since its first message nobody read."""
+    """A message of the customer: the conversation is open again, unread since its first message nobody read, and the
+    team may answer it 3 times in a row again."""
     conversation.status = Conversation.Status.OPEN
     conversation.last_message_at = message.created_at
     conversation.last_message_preview = preview(message.text, names)
     conversation.unread_since = conversation.unread_since or message.created_at
+    conversation.replies_in_a_row = 0
     conversation.save()
 
 

@@ -1,5 +1,6 @@
 """The chat page's reads, for its visitor, nobody signed in: whose page it is, and the messages of the conversation its
-key opens. The website reads the page too, for its button."""
+key opens, with whether its customer gets the team's answers by email. The website reads the page too, for its
+button."""
 
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
@@ -13,8 +14,7 @@ from apps.chat.queries.conversations import NOT_FOUND_CODE
 from apps.chat.queries.messages import messages_page
 from apps.chat.queries.settings import is_open, settings_row
 from apps.chat.schemas import NoIn
-from apps.chat.schemas.messages import MessagesOut
-from apps.chat.schemas.public import PublicMessagesIn, PublicPageOut
+from apps.chat.schemas.public import PublicMessagesIn, PublicMessagesOut, PublicPageOut
 from base.operations import business_name, privacy_policy_url
 from base.public_home import website_enabled
 from base.queries.business_logo import logo_url
@@ -54,10 +54,10 @@ def public_page(ctx: OperationContext, data: NoIn) -> dict:
     kind="query",
     permission=PUBLIC,
     input=PublicMessagesIn,
-    output=MessagesOut,
+    output=PublicMessagesOut,
     ai=INTERNAL,
 )
 def public_messages(ctx: OperationContext, data: PublicMessagesIn) -> dict:
     with translation.override(ctx.language):
         conversation = by_key(data.key)
-    return messages_page(conversation, data.before, data.limit)
+    return {**messages_page(conversation, data.before, data.limit), "emails": conversation.unsubscribed_at is None}

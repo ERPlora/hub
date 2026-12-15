@@ -9,8 +9,7 @@ from live.operations import INTERNAL, get
 from apps.chat.keys import key_for
 from apps.chat.models import Message, Settings
 from apps.chat.schemas import NoIn
-from apps.chat.schemas.messages import MessagesOut
-from apps.chat.schemas.public import PublicMessagesIn, PublicPageOut
+from apps.chat.schemas.public import PublicMessagesIn, PublicMessagesOut, PublicPageOut
 from base.operations import privacy_policy_url
 
 from .conftest import HUB_DB, Browser, named, run, visitor
@@ -25,7 +24,7 @@ OTHER_DEVICE = "198.51.100.9"
     ("name", "input", "output"),
     [
         ("chat.public.page", NoIn, PublicPageOut),
-        ("chat.public.messages", PublicMessagesIn, MessagesOut),
+        ("chat.public.messages", PublicMessagesIn, PublicMessagesOut),
     ],
 )
 def test_declarations(name, input, output):

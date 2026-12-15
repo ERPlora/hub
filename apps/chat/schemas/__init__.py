@@ -1,4 +1,5 @@
-"""Chat's schemas: its settings. What its public page sends and reads through the Hub's public door is in ``public``."""
+"""Chat's schemas: its settings, and an email it sends. What its public page sends and reads through the Hub's public door is
+in ``public``."""
 
 from uuid import UUID
 
@@ -25,3 +26,10 @@ class SettingsIn(Schema):
 
 class ConversationRef(Schema):
     conversation_id: UUID = Field(description=CONVERSATION_ID)
+
+
+class LetterOut(Schema):
+    to: str = Field(description="Who the email goes to.")
+    subject: str = Field(description="The email's subject.")
+    body: str = Field(description="The email's text.")
+    key: UUID = Field(description="Names the email: sent again, it is the same email.")

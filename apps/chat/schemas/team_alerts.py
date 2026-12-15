@@ -6,18 +6,11 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
-from apps.chat.schemas import CONVERSATION_ID
+from apps.chat.schemas import CONVERSATION_ID, LetterOut
 
 
 class RunOut(Schema):
     queued: int = Field(description="How many conversations this run handed over to be emailed.")
-
-
-class LetterOut(Schema):
-    to: str = Field(description="Who the email goes to.")
-    subject: str = Field(description="The email's subject.")
-    body: str = Field(description="The email's text.")
-    key: UUID = Field(description="Names the email: sent again, it is the same email.")
 
 
 class AlertClaimOut(Schema):
@@ -28,9 +21,11 @@ class AlertClaimOut(Schema):
 
 class AlertRecordIn(Schema):
     conversation_id: UUID = Field(description=CONVERSATION_ID)
-    unread_since: dt.datetime | None = Field(
-        None, description="The first unread message the emails told of; none when they did not leave."
+    unread_since: dt.datetime | None = Field(None, description="The first unread message the emails told of.")
+    done: list[UUID] = Field(
+        default_factory=list, description="The emails that left, or whose address takes no mail: not sent again."
     )
+    told: bool = Field(False, description="Whether every email of the delivery is done: the team was told.")
 
 
 class AlertRecordOut(Schema):

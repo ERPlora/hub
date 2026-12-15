@@ -9,7 +9,7 @@ from ninja import Field, Schema
 from pydantic import StringConstraints, model_validator
 from pydantic.json_schema import SkipJsonSchema
 
-from apps.chat.schemas.messages import Files, MessageOut, refuse_empty
+from apps.chat.schemas.messages import Files, MessageOut, MessagesOut, refuse_empty
 from apps.customer.schemas.fields import Email
 from base.public_recaptcha import RecaptchaIn
 
@@ -37,6 +37,19 @@ class PublicMessagesIn(Schema):
     key: Key = Field(description=KEY)
     before: UUID | None = Field(None, description="The oldest message already shown, for the earlier ones.")
     limit: int = Field(50, ge=1, le=100, description="How many messages, at most 100.")
+
+
+class PublicMessagesOut(MessagesOut):
+    emails: bool = Field(description="Whether the customer gets each answer of the team by email.")
+
+
+class PublicEmailsIn(Schema):
+    key: Key = Field(description=KEY)
+    emails: bool = Field(description="True: send me each answer by email; false: stop these emails.")
+
+
+class PublicEmailsOut(Schema):
+    emails: bool = Field(description="Whether the customer gets each answer of the team by email now.")
 
 
 class PublicAttachmentIn(Schema):

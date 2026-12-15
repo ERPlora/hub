@@ -23,7 +23,7 @@ from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries.conversations import RECEIVE, REPLY, display_name
 from apps.chat.queries.messages import preview
 from apps.chat.schemas import NoIn
-from base.operations import business_name
+from base.operations import business_name, is_demo_hub
 from base.permissions import access_for
 from base.qr import public_url
 from base.queries.people import people_of
@@ -32,8 +32,6 @@ from base.schemas.scheduler import PendingOut
 
 #: How long a customer's message may wait unread before the team is told by email.
 WAIT = dt.timedelta(minutes=5)
-#: How long a delivery holds a conversation's alert before another one may take it, past the mail server's waits.
-LEASE = dt.timedelta(minutes=10)
 #: The same unread message told to the same person makes the same email, which a mailbox that gets it twice shows once.
 KEYS = uuid.UUID("36337d3a-9f6c-40b4-b115-619cee7ed4f8")
 SUBJECT = _("%(customer)s is waiting for an answer in the chat")
@@ -97,5 +95,8 @@ def alert_letters(ctx: OperationContext, row: Conversation) -> list[dict]:
 # Not an assistant tool: the scheduler asks it.
 @operation("chat.team_alert.next_due", kind="query", permission=RECEIVE, input=NoIn, output=PendingOut, ai=INTERNAL)
 def next_due(ctx: OperationContext, data: NoIn) -> dict:
-    """When the first email to the team is due (``chat.team_alert.run``); none when nothing waits unread."""
+    """When the first email to the team is due (``chat.team_alert.run``); none when nothing waits unread, or in a demo,
+    which tells nobody."""
+    if is_demo_hub(ctx.scope):
+        return {"at": None}
     return _waiting().aggregate(at=Min(Greatest(F("unread_since") + WAIT, "alert_claimed_until")))

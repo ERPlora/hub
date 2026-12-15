@@ -425,8 +425,9 @@ Pasos:
 5. Si el cliente se ha dado de baja de los correos de esa conversación, no sale ninguno.
 Entra: la respuesta del equipo y si el cliente quiere los correos de esa conversación.
 Sale: el correo, en el idioma de la conversación; la conversación no cambia.
-Si falla: si el correo no sale, se vuelve a intentar al minuto siguiente, sin repetir lo que ya salió; a una dirección
-que no admite correo no se le vuelve a intentar.
+Si falla: si el correo no sale, se vuelve a intentar al minuto siguiente y después cada vez más espaciado (2, 4, 8…
+minutos), hasta 8 intentos en unas dos horas, sin repetir lo que ya salió; a una dirección que no admite correo no se le
+vuelve a intentar.
 Implicados: CHAT-F08, CHAT-F11, CHAT-F18
 
 ### CHAT-F11 Volver a la conversación en el mismo navegador o con el enlace del correo
@@ -697,12 +698,12 @@ Del sistema (sin ruta pública):
 
 | Operación | Quién la llama | Flujos |
 |---|---|---|
-| `chat.reply_email.claim`, `chat.reply_email.record` | el correo de cada respuesta al cliente: lo toma y apunta hasta qué respuesta llevaba | F10 |
+| `chat.reply_email.claim`, `chat.reply_email.record` | el correo de cada respuesta al cliente: lo toma con su arriendo y apunta cómo acabó | F10 |
 | `chat.reply_email.next_due` | el planificador: cuándo hay que volver a intentar el correo de una respuesta que no salió | F10 |
 | `chat.reply_email.run` | la tarea programada que vuelve a intentar los correos al cliente que no salieron | F10 |
 | `chat.team_alert.next_due` | el planificador: cuándo toca el siguiente correo al equipo | F15 |
 | `chat.team_alert.run` | la tarea programada de cada minuto que manda los correos al equipo | F15 |
-| `chat.team_alert.claim`, `chat.team_alert.record` | cada correo al equipo: lo toma y apunta que salió | F15 |
+| `chat.team_alert.claim`, `chat.team_alert.record` | cada correo al equipo: lo toma y apunta a quién le salió | F15 |
 | `chat.conversation.claim_for_customer`, `chat.conversation.release_customer` | las reacciones a Clientes | F16 |
 | `chat.conversation.move_customer` | las reacciones a Clientes | F16 |
 | `chat.conversation.erase_for_customer` | las reacciones a Clientes | F17 |
@@ -713,8 +714,9 @@ Del sistema (sin ruta pública):
 
 `chat.settings.updated`, `chat.conversation.started`, `chat.message.received`, `chat.message.sent`,
 `chat.conversation.read`, `chat.conversation.status_changed`, `chat.conversation.customer_linked`,
-`chat.conversation.blocked`, `chat.conversation.unblocked` y `chat.conversation.erased`. Llevan identificadores, nunca
-un correo, un nombre ni un texto del cliente.
+`chat.conversation.emails_changed` (con `emails`, si el cliente quiere los correos), `chat.conversation.blocked`,
+`chat.conversation.unblocked` y `chat.conversation.erased`. Llevan identificadores, nunca un correo, un nombre ni un
+texto del cliente.
 
 ### A qué reacciona y lo que necesita de otras apps
 
@@ -754,11 +756,15 @@ Todas las claves son UUIDv7.
 - `Conversation`: `email` (el que dio el cliente), `customer` (FK nula a la ficha, `SET_NULL`), `status` (abierta o
   cerrada), `language` (`en` o `es`, el de la página al empezar), `token_hash` (SHA-256 de la llave del enlace, única),
   `started_at`, `last_message_at` y `last_message_preview` (para la lista y para el borrado al año), `unread_since` (el
-  primer mensaje del cliente sin leer; nulo, leída), `customer_emailed_until` (hasta qué respuesta fueron por correo),
-  `unsubscribed_at` (cuándo se dio de baja de los correos; nulo, los recibe), `team_alerted_at`, los arriendos de los
-  dos correos, `email_claimed_until` y `alert_claimed_until`, y `updated_at`. La tabla `chat_conversation` se conserva.
+  primer mensaje del cliente sin leer; nulo, leída), `replies_in_a_row` (las respuestas del equipo desde el último
+  mensaje del cliente), `unsubscribed_at` (cuándo se dio de baja de los correos; nulo, los recibe), `team_alerted_at`,
+  `team_alert_keys` (los correos al equipo de su primer mensaje sin leer que ya salieron, para no repetirlos),
+  `alert_claimed_until` (el arriendo del correo al equipo) y `updated_at`. La tabla `chat_conversation` se conserva.
 - `Message`: `conversation`, `author` (cliente o equipo), `author_name` (la firma de quien contesta, al escribir),
-  `text`, `client_key` (única: un reintento no duplica) y `created_at`.
+  `text`, `client_key` (única: un reintento no duplica), `created_at` y, en una respuesta del equipo, su correo al
+  cliente: `email_status` (ninguno, pendiente, enviándose, enviado o no enviado; ninguno en los del cliente y en las
+  respuestas con la baja puesta o de una demo), `email_due_at` (cuándo toca su próximo intento o acaba el arriendo de
+  quien lo envía; nulo, terminado, con su índice parcial) y `email_tries`.
 - `Attachment`: `message`, `name`, `content_type`, `size` y `file_key` (`chat/<id>` en `storages["hub_files"]`, bajo el
   prefijo del negocio); sin deduplicar.
 - `BlockedEmail`: `email` (en minúsculas, único), `blocked_at` y `blocked_by`.
@@ -801,24 +807,33 @@ Todas las claves son UUIDv7.
   `chat.public.messages` cada 10 segundos mientras está a la vista.
 - **Leída para todos.** `unread_since` se pone con el primer mensaje del cliente sin leer; `chat.conversation.read` lo
   vacía y deja `team_alerted_at` vacío, así que el siguiente mensaje sin leer vuelve a avisar.
-- **Como mucho 3 seguidos.** `chat.message.send` bloquea la fila de la conversación (`select_for_update`), cuenta los
-  mensajes del equipo desde el último del cliente y rechaza el cuarto con 409 `chat.reply_limit`, sin guardar nada: dos
-  personas que contestan a la vez no pasan de 3. Vale para todo el que llame a la operación, también la API.
-  `chat.conversation.get` dice cuántos le quedan al equipo.
+- **Como mucho 3 seguidos.** `chat.message.send` bloquea la fila de la conversación (`select_for_update`), mira la
+  cuenta de mensajes del equipo desde el último del cliente (`replies_in_a_row`, que sube con cada respuesta y vuelve a
+  cero con cada mensaje del cliente) y rechaza el cuarto con 409 `chat.reply_limit`, sin guardar nada (ni el mensaje ni
+  sus archivos en el almacén): dos personas que contestan a la vez no pasan de 3. Repetir la clave de una respuesta ya
+  guardada la devuelve, no la rechaza. Vale para todo el que llame a la operación, también la API. La conversación del
+  equipo (`chat.conversation.get` y cada fila de la lista) dice cuántos le quedan (`replies_left`).
 - **Los correos** salen por `base.business_mail.send` con el mailer de la plataforma (`MAILERS["default"]`, desde
   `noreply@erplora.com`), sin `Reply-To` ni adjunto: `Letter` los lleva opcionales y `send` solo los pone si vienen.
   Un negocio de demo no manda ninguno: cualquiera entra en una, y sus correos saldrían del buzón de la plataforma a
   cualquier dirección escrita en su página.
   - Al cliente: uno por respuesta, tras el COMMIT de `chat.message.send` (`outbound.after_commit`), con el patrón de
-    los correos de Facturación: `chat.reply_email.claim` toma la conversación con su arriendo, se suelta la
-    transacción, se envía y `chat.reply_email.record` sube `customer_emailed_until` hasta la respuesta que llevaba. En
-    su `language`, con el enlace de la conversación (la dirección pública del negocio, `p/<slug>/chat#<llave>`) y el de
-    baja, que es el mismo con una marca que hace que la página pregunte. Con `unsubscribed_at` puesto no sale ninguno.
-    Una dirección que el servidor de correo rechaza no se vuelve a intentar.
+    los correos de Facturación: la respuesta deja su correo pendiente (`email_status`), `chat.reply_email.claim` lo
+    toma con su arriendo, se suelta la transacción, se envía y `chat.reply_email.record` apunta cómo acabó. El correo
+    lleva como `Message-ID` el id de la respuesta: un reintento es el mismo correo. En su `language`, con el nombre del
+    negocio, quién contestó y cuándo (en la hora del negocio), el texto, cuántos archivos lleva (no van adjuntos), el
+    enlace de la conversación (la dirección pública del negocio, `p/<slug>/chat#<llave>`) y el de baja, que es el mismo
+    con la marca `&emails=off` al final del fragmento (`p/<slug>/chat#<llave>&emails=off`): la página separa la llave
+    de la marca, pregunta si se confirma y quita las dos de la barra de direcciones; como el fragmento, la marca no
+    llega al servidor. Con `unsubscribed_at` puesto no sale ninguno. Una dirección que el servidor de correo rechaza no
+    se vuelve a intentar.
   - Al equipo: uno por conversación y persona, a la gente del negocio con usuario, correo y el permiso `chat.reply`; al
-    apuntarlo se pone `team_alerted_at`. Sin la dirección del cliente para quien no ve el contacto de los clientes.
-- **La baja.** `chat.public.set_emails`, con la llave y sin reCAPTCHA, pone o vacía `unsubscribed_at`; al volver a
-  pedirlos sube `customer_emailed_until` a ese momento, para que no salgan las respuestas de mientras tanto. Abrir el
+    apuntarlo se pone `team_alerted_at`. Si a alguien no le salió, `team_alert_keys` guarda los que sí salieron y el
+    reintento solo manda los que faltan. Sin la dirección del cliente para quien no ve el contacto de los clientes.
+- **La baja.** `chat.public.set_emails`, con la llave y sin reCAPTCHA, pone o vacía `unsubscribed_at` y avisa con
+  `chat.conversation.emails_changed`; repetir lo mismo no cambia nada ni avisa. Darse de baja deja sin salir los correos
+  de respuestas que aún esperaban, y una respuesta escrita con la baja puesta no deja correo: al volver a pedirlos no
+  salen las de mientras tanto. `chat.public.messages` dice si el cliente recibe los correos (`emails`). Abrir el
   enlace de baja no cambia nada: solo hace que la página pregunte, así que un programa que revisa el correo y abre sus
   enlaces no da de baja a nadie. Sin cabecera `List-Unsubscribe`: su baja de un clic (RFC 8058) recibe una petición en
   una dirección que tendría que llevar la llave en la ruta o en la consulta, que los servidores guardan en sus
@@ -826,8 +841,10 @@ Todas las claves son UUIDv7.
   aquí: es para la publicidad y va por ficha, y una conversación puede no tener ficha.
 - **Las tareas programadas**, cada una con su consulta `pending` y tomando las conversaciones con `SKIP LOCKED` y su
   arriendo:
-  - el reintento del correo al cliente (`chat.reply_email.run`), cada minuto: toca cuando una respuesta sigue sin
-    correo un minuto después de escrita, con los correos pedidos y sin ninguna entrega en su conversación;
+  - el reintento del correo al cliente (`chat.reply_email.run`), cada minuto: toca en el próximo intento de una
+    respuesta (`email_due_at`): un minuto después de escrita si su entrega tras el COMMIT se perdió; tras un intento
+    que el servidor de correo no aceptó, el doble de la espera anterior (1, 2, 4… minutos), hasta 8 intentos, unas dos
+    horas, y después queda como no enviado; y, mientras una entrega lo tiene, cuando acaba su arriendo;
   - el correo al equipo (`chat.team_alert.run`), cada minuto: toca cuando `unread_since` cumple 5 minutos con
     `team_alerted_at` vacío;
   - el borrado (`chat.conversation.expire`), una vez al día: toca cuando el `last_message_at` de la conversación más

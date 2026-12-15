@@ -26,7 +26,8 @@ def read(ctx: OperationContext, data: ConversationRef) -> dict:
     if row.unread_since is not None or row.team_alerted_at is not None:
         # The next unread message alerts the team again.
         row.unread_since = row.team_alerted_at = None
-        row.save(update_fields=["unread_since", "team_alerted_at", "updated_at"])
+        row.team_alert_keys = []
+        row.save(update_fields=["unread_since", "team_alerted_at", "team_alert_keys", "updated_at"])
         record_event(ctx, events.CONVERSATION_READ, {"id": str(row.id)})
     return conversation_out(ctx, row)
 

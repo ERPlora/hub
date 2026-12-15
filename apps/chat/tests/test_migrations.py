@@ -113,7 +113,9 @@ def test_0004_drops_the_links_of_before_keeps_their_columns_and_adds_the_chat_s_
     assert columns(database, "chat_message") and columns(database, "chat_attachment")
     tables = database.introspection.table_names()
     assert "chat_device" not in tables and "chat_deviceconversation" not in tables
-    assert {"team_alerted_at", "alert_claimed_until"} <= columns(database, "chat_conversation")
+    assert {"team_alerted_at", "alert_claimed_until", "team_alert_keys"} <= columns(database, "chat_conversation")
+    assert {"replies_in_a_row", "unsubscribed_at"} <= columns(database, "chat_conversation")
+    assert {"email_status", "email_due_at", "email_tries"} <= columns(database, "chat_message")
     assert not {"customer_seen_at", "customer_emailed_until", "email_claimed_until"} & columns(database, "chat_conversation")
     # Unlinked: the new code writes a conversation without any of the inbox's, and the account may go.
     chat = new.get_model(APP, "Conversation").objects.using(alias).create(
@@ -164,3 +166,4 @@ def test_0004_goes_back_without_the_chat_s_own_conversations(database):
     assert old.get_model(APP, "Settings").objects.using(alias).get().account is None
     assert "chat_message" not in database.introspection.table_names()
     assert "is_open" not in columns(database, "chat_settings")
+    assert not {"replies_in_a_row", "unsubscribed_at", "team_alert_keys"} & columns(database, "chat_conversation")

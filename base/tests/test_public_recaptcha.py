@@ -207,6 +207,8 @@ class TestTheDoorAsksGoogle:
         assert sent.status_code == 200, sent.content
         assert door(client, "chat.public.messages", {"key": sent.json()["key"]}).status_code == 200
         assert door(client, "chat.public.page").status_code == 200
+        stopped = door(client, "chat.public.set_emails", {"key": sent.json()["key"], "emails": False})
+        assert (stopped.status_code, stopped.json()) == (200, {"emails": False})
         assert google.asked == [("tok", "chat_public_send")]
 
     def test_the_assistant_books_by_the_same_operation_without_a_token(self, anytime, google):
