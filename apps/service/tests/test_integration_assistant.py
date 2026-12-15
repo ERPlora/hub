@@ -706,8 +706,9 @@ def test_nobody_behind_the_request_reads_no_record_of_services(hub_a):
 
 @HUB_DB
 def test_who_may_not_see_them_reads_none_of_them_on_the_card(hub_a):
-    """Whoever may run the writes but see nothing (a key that only writes, say) gets every record left out, never its
-    id."""
+    """Whoever may run the writes but see nothing (a key that only writes, say) is told the services, categories,
+    packages and sessions its writes act on, as whoever may change a record sees it; never a person of the team nor a
+    customer, which Staff and Customers name; never an id."""
     writes_only = OperationContext(
         scope=Scope("host", hub_a.slug),
         actor="key",
@@ -725,7 +726,13 @@ def test_who_may_not_see_them_reads_none_of_them_on_the_card(hub_a):
     } & writes_only.permissions
     with use_hub(hub_a):
         shown = cards(a_salon(), writes_only)
-    assert {write: values(card) for write, card in shown.items()} == left_out_of_every_card()
+    of_other_apps = ("member", "customer")
+    # A package sold, and a session of it, are named without the customer they were sold to.
+    names = {**said(), "grant": f"Bono 5 cortes · {SOLD_ON_SAID['es']}", "session": "Bono 5 cortes · Corte"}
+    expected = {
+        write: {datum: names[kind] for datum, kind in data.items() if kind not in of_other_apps} for write, data in NAMED.items()
+    }
+    assert {write: values(card) for write, card in shown.items()} == expected
     assert all(no_id(card) for card in shown.values())
 
 

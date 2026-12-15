@@ -1,4 +1,4 @@
-"""What Sales did after (KITCHEN-F27, F28, F29): a line voided, the check voided or charged, applied when read,
+"""What Sales did after (KITCHEN-F27, F28, F29): a line voided, a check voided or charged, applied when read,
 without writing; and the tickets still in flight.
 """
 
@@ -13,9 +13,9 @@ from django.utils import timezone
 from apps.kitchen.models.fields import Destination
 from apps.kitchen.models.settings import KitchenSettings
 from apps.kitchen.models.tickets import ItemStatus, Ticket, TicketItem, TicketStatus
-from apps.kitchen.queries.reads import EPOCH, IN_FLIGHT, STRUCK
+from apps.kitchen.queries.reads import EPOCH, IN_FLIGHT
 from apps.kitchen.queries.rounds import unsaved_views
-from apps.kitchen.queries.views import Change, TicketView, saved_views
+from apps.kitchen.queries.views import Change, ItemView, TicketView, saved_views
 from apps.sale.models.orders import Order, OrderLine
 
 
@@ -42,72 +42,81 @@ def _serve(view: TicketView, at: dt.datetime) -> None:
             item.ready_at = item.ready_at or at
 
 
-def effective(  # noqa: C901
-    view: TicketView, settings: KitchenSettings
-) -> tuple[TicketView, list[Change]]:
-    """The ticket as it stands after what Sales did to its lines and checks, and what changed.
+def _taken_off(view: TicketView) -> list[tuple[ItemView, dt.datetime | None]]:
+    """The dishes Sales took off the round, with when: a line voided in the till (F29), or a line on a check deleted
+    while other dishes of the round go on (a check split off and deleted, F28). When every dish left is on a deleted
+    check, the whole round is cancelled instead (``_close``)."""
+    live = [item for item in view.live_items if item.facts and item.status != ItemStatus.SERVED]
+    voided = [(item, item.facts.removed_at) for item in live if item.facts.removed_at]
+    deleted = [
+        (item, item.facts.order_closed_at)
+        for item in live
+        if not item.facts.removed_at and item.facts.check_deleted
+    ]
+    if len(voided) + len(deleted) == len(view.live_items):
+        deleted = []
+    return voided + deleted
 
-    In order: a line voided in the till strikes its dish (F29) — the round with nothing alive left is
-    cancelled, with only ready dishes left it goes to the pass —; every check of its lines voided
-    cancels it (F28); every check charged in full (F27) serves it when it was ready before the charge,
-    or when nobody marks it on a screen (every dish to paper only, or the kitchen on paper since before
-    the charge). A ticket made by hand, or already served or cancelled, never changes here.
+
+def _strike(view: TicketView) -> list[Change]:
+    """Strike the dishes Sales took off: the round with nothing alive left is cancelled, with only ready dishes left
+    it goes to the pass."""
+    taken = _taken_off(view)
+    if not taken:
+        return []
+    changes: list[Change] = []
+    for item, at in taken:
+        item.status = ItemStatus.VOIDED
+        item.void_reason = item.facts.void_reason
+        changes.append(Change("item_voided", at, item.id, item.void_reason))
+    at = _latest(at for _, at in taken)
+    live = view.live_items
+    if not live:
+        _cancel(view, at)
+        changes.append(Change("cancelled", at))
+    elif view.status != TicketStatus.READY and all(item.status == ItemStatus.READY for item in live):
+        view.status = TicketStatus.READY
+        view.ready_at = at
+        view.started_at = view.started_at or at
+        changes.append(Change("ready", at))
+    return changes
+
+
+def _close(view: TicketView, settings: KitchenSettings) -> list[Change]:
+    """What the checks of its dishes say: every one voided cancels the round (F28); every one charged in full (F27)
+    serves it when it was ready before the charge, or when nobody marks it on a screen (every dish to paper only, or the
+    kitchen on paper since before the charge)."""
+    linked = [item for item in view.live_items if item.facts]
+    statuses = {item.facts.order_status for item in linked}
+    if not linked or len(statuses) != 1:
+        return []
+    closed = _latest(item.facts.order_closed_at for item in linked)
+    if statuses == {Order.Status.VOIDED}:
+        _cancel(view, closed)
+        return [Change("cancelled", closed)]
+    if statuses != {Order.Status.COMPLETED}:
+        return []
+    if view.status == TicketStatus.READY:
+        served = view.ready_at is not None and view.ready_at <= closed
+    else:
+        served = all(item.destination == Destination.PRINTER for item in view.live_items) or (
+            not settings.works_from_screen and closed >= (settings.screen_changed_at or EPOCH)
+        )
+    if not served:
+        return []
+    _serve(view, closed)
+    return [Change("served", closed)]
+
+
+def effective(view: TicketView, settings: KitchenSettings) -> tuple[TicketView, list[Change]]:
+    """The ticket as it stands after what Sales did to its lines and checks, and what changed: first the dishes taken
+    off (``_strike``), then what the checks of the rest say (``_close``). A ticket made by hand, or already served or
+    cancelled, never changes here.
     """
     if view.status not in IN_FLIGHT or not any(item.facts for item in view.items):
         return view, []
     view = replace(view, items=[replace(item) for item in view.items])
-    changes: list[Change] = []
-
-    voided = [
-        item
-        for item in view.items
-        if item.facts
-        and item.facts.removed_at
-        and item.status not in (*STRUCK, ItemStatus.SERVED)
-    ]
-    for item in voided:
-        item.status = ItemStatus.VOIDED
-        item.void_reason = item.facts.void_reason
-        changes.append(
-            Change("item_voided", item.facts.removed_at, item.id, item.void_reason)
-        )
-    if voided:
-        at = _latest(item.facts.removed_at for item in voided)
-        live = view.live_items
-        if not live:
-            _cancel(view, at)
-            changes.append(Change("cancelled", at))
-            return view, changes
-        if view.status != TicketStatus.READY and all(
-            item.status == ItemStatus.READY for item in live
-        ):
-            view.status = TicketStatus.READY
-            view.ready_at = at
-            view.started_at = view.started_at or at
-            changes.append(Change("ready", at))
-
-    linked = [item for item in view.live_items if item.facts]
-    statuses = {item.facts.order_status for item in linked}
-    if not linked or len(statuses) != 1:
-        return view, changes
-    closed = _latest(item.facts.order_closed_at for item in linked)
-    if statuses == {Order.Status.VOIDED}:
-        _cancel(view, closed)
-        changes.append(Change("cancelled", closed))
-    elif statuses == {Order.Status.COMPLETED}:
-        if view.status == TicketStatus.READY:
-            if view.ready_at is not None and view.ready_at <= closed:
-                _serve(view, closed)
-                changes.append(Change("served", closed))
-        elif all(
-            item.destination == Destination.PRINTER for item in view.live_items
-        ) or (
-            not settings.works_from_screen
-            and closed >= (settings.screen_changed_at or EPOCH)
-        ):
-            _serve(view, closed)
-            changes.append(Change("served", closed))
-    return view, changes
+    return view, _strike(view) + _close(view, settings)
 
 
 def in_flight_views(

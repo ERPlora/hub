@@ -255,6 +255,12 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "for (a count and a write-off, INVENTORY-F14 and F15; putting a product in a category or taking it out, "
         "INVENTORY-F08); no route and no assistant tool.",
     ),
+    "invoice.invoice.customer": (
+        CHECKED_INSIDE,
+        "invoice.add_invoice, what issuing an invoice asks for, and converting a quote too, which issues one: checked "
+        "inside, so that the card of a quote's conversion never lends it to whoever may only make quotes "
+        "(INVOICE-F03, F05, F35); no route and no assistant tool.",
+    ),
     "invoice.invoice.find": (
         CHECKED_INSIDE,
         "invoice.add_invoice, invoice.view_invoice or invoice.rectify_invoice, what the writes that take an invoice by "

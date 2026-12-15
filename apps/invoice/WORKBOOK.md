@@ -1481,7 +1481,8 @@ Pasos:
 5. Pulsa «Emitir factura». La factura sale con su número de su serie, se abre su ficha, que dice de qué presupuesto sale, y
    el presupuesto pasa a «Facturado» con el número de su factura, que la abre. Hasta entonces no se guarda nada, y salir
    de la hoja con cambios pregunta antes. El asistente enseña antes la tarjeta con el presupuesto y espera a que
-   confirmes.
+   confirmes; a quien puede hacer presupuestos pero no emitir facturas no le saca tarjeta ni le nombra el cliente, y le
+   dice que no tiene permiso.
 6. Para facturar solo una parte (un trabajo por fases), quita en la hoja las partidas que aún no se facturan o baja su
    cantidad, y emite. El presupuesto pasa a «Facturado en parte», con el número de cada factura. Cuando se vuelve a pulsar
    «Convertir en factura», la hoja trae solo lo que queda: cada partida con la cantidad que le falta, con su sección y
@@ -2544,8 +2545,10 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   `sale.sale.invoice_source` la da para emitir; `invoice.invoice.customer` e `invoice.quote.customer`, con
   `said_customer` de Clientes. Sin herramienta ni ruta; las de permiso fijo llevan su nombre en el catálogo de
   Automatizaciones. Cada una pide el permiso de las escrituras que comprueba, nunca uno de ver que no piden:
-  `invoice.invoice.find`, cualquiera de emitir, ver o rectificar (se declara sin permiso y lo mira dentro, como
-  `staff.account.check`); las de presupuestos, hacer presupuestos; las demás, emitir. Convertir un presupuesto emite
+  `invoice.invoice.find`, cualquiera de emitir, ver o rectificar, e `invoice.invoice.customer`, emitir (se declaran sin
+  permiso y lo miran dentro con `require_any` de la plataforma: la tarjeta de una acción presta el permiso que declara
+  una lectura de su app, nunca el que mira dentro, y convertir un presupuesto emite su factura); las de presupuestos,
+  hacer presupuestos; las demás, emitir. Convertir un presupuesto emite
   su factura con `invoice.invoice.create`, así que su cliente se busca como el de una factura: con la ficha vacía, la
   emite al cliente que nombran las palabras; al cambiar un presupuesto, la ficha vacía lo desenlaza y no mira
   palabras. Las escrituras declaran `check` con esas lecturas: antes de la tarjeta el turno busca lo dicho como lo

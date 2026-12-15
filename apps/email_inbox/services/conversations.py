@@ -2,7 +2,6 @@
 assign it (F15), change its status (F16) and join it to a customer card (F18). None of them touches the mailbox."""
 
 import pydantic
-from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.ninja import field_message
@@ -23,11 +22,8 @@ from apps.email_inbox.schemas.conversations import (
     MoveIn,
     SetStatusIn,
 )
-from base.queries.people import team_name
 from base.services.assignees import assignee, check_assignment
 from base.services.sessions import acting_hub_user
-
-NO_ACCESS_FOR = _("%(name)s has no access to this email account.")
 
 
 def _save(conversation: Conversation, *fields: str) -> None:
@@ -105,9 +101,8 @@ def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
 def assign(ctx: OperationContext, data: AssignIn) -> dict:
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
     person = assignee(ctx, assignee_id=data.assignee_id, reference=data.assignee, unassign=data.unassign)
-    if person is not None and not access.has_access(conversation.account, person):
-        message = str(NO_ACCESS_FOR % {"name": team_name(person, person.own_name)})
-        raise InvalidPayload(message, fields={"assignee": message})
+    if person is not None:
+        access.refuse_without_access(conversation.account, person)
     target = None if person is None else person.pk
     check_assignment(ctx, conversation, target, inbox="email_inbox", only_if_unassigned=data.only_if_unassigned)
     if conversation.assigned_to_id != target:

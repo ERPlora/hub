@@ -155,10 +155,10 @@ def shown(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
     return {name: field["value"] for name, field in fields_of(write, arguments, language, ctx).items()}
 
 
-def without(permission: str, scope: Scope = A) -> OperationContext:
-    """An admin of ``scope`` without ``permission``: a combination no role has."""
+def without(*permissions: str, scope: Scope = A) -> OperationContext:
+    """An admin of ``scope`` without ``permissions``: a combination no role has."""
     ctx = ctx_for(scope=scope)
-    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - {permission})
+    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - set(permissions))
 
 
 def no_id(said) -> bool:
@@ -357,14 +357,22 @@ READ_BY = {
 @HUB_DB
 @pytest.mark.parametrize(("write", "datum"), ON_ONE)
 def test_a_record_is_left_out_for_whoever_may_not_read_it(write, datum):
-    """Whoever may not see the tickets (``kitchen.view_ticket``), Inventory's products or categories, or Sales' checks
-    is told no record, never its id."""
+    """Whoever may not see the tickets (``kitchen.view_ticket``) nor do the write, Inventory's products or categories,
+    or Sales' checks is told no record, never its id."""
     kitchen = make_kitchen()
     arguments = {datum: id_of(kitchen, write, datum)}
     assert datum in shown(write, arguments)  # positive control
-    said = shown(write, arguments, ctx=without(READ_BY[datum]))
+    said = shown(write, arguments, ctx=without(READ_BY[datum], get(write).permission))
     assert datum not in said
     assert no_id(said)
+
+
+@HUB_DB
+@pytest.mark.parametrize(("write", "datum"), ON_A_TICKET + ON_A_STATION)
+def test_a_ticket_or_a_station_is_named_to_whoever_may_do_the_write_without_seeing_the_tickets(write, datum):
+    kitchen = make_kitchen()
+    arguments = {datum: id_of(kitchen, write, datum)}
+    assert shown(write, arguments, ctx=without("kitchen.view_ticket"))[datum] == shown(write, arguments)[datum]
 
 
 @HUB_DB
@@ -378,7 +386,7 @@ def test_the_dishes_are_left_out_for_whoever_may_not_see_the_tickets_and_a_line_
         ("kitchen.item.bump", dishes, "kitchen.view_ticket", "Tortilla"),
         ("kitchen.ticket.receive", lines, "sale.view_sale", "Hamburguesa"),
     ):
-        said = shown(write, arguments, ctx=without(permission))
+        said = shown(write, arguments, ctx=without(permission, get(write).permission))
         assert no_id(said), write
         assert name not in str(said), write
 

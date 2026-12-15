@@ -53,10 +53,10 @@ def shown(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
     return {name: field["value"] for name, field in fields_of(write, arguments, language, ctx).items()}
 
 
-def without(permission: str, scope: Scope = A) -> OperationContext:
-    """An admin of ``scope`` without ``permission``: a combination no role has."""
+def without(*permissions: str, scope: Scope = A) -> OperationContext:
+    """An admin of ``scope`` without ``permissions``: a combination no role has."""
     ctx = ctx_for(scope=scope)
-    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - {permission})
+    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - set(permissions))
 
 
 def no_id(said) -> bool:
@@ -141,11 +141,13 @@ def test_a_new_subtask_says_the_task_it_hangs_from_and_whom_it_goes_to():
 @HUB_DB
 @pytest.mark.parametrize(("write", "datum"), ON_A_TASK + ON_A_PROJECT)
 def test_what_the_person_may_not_read_is_left_out_never_said_by_its_id(write, datum):
-    """Whoever may not see the tasks (``task.view``) is told no task nor project."""
+    """Whoever may neither see the tasks (``task.view``) nor do the write is told no task nor project; whoever may do
+    it without seeing them is told the one it acts on."""
     record = make_project() if (write, datum) in ON_A_PROJECT else make_task()
     arguments = {datum: str(record.id)}
     assert datum in shown(write, arguments)  # positive control
-    said = shown(write, arguments, ctx=without("task.view"))
+    assert shown(write, arguments, ctx=without("task.view"))[datum] == shown(write, arguments)[datum]
+    said = shown(write, arguments, ctx=without("task.view", get(write).permission))
     assert datum not in said
     assert no_id(said)
 

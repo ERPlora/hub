@@ -184,12 +184,14 @@ def test_an_edit_says_the_method_beside_what_changes_with_its_type_in_each_langu
 @HUB_DB
 @pytest.mark.parametrize("write", [*ON_A_METHOD, *ON_A_PAYMENT])
 def test_what_the_person_may_not_read_is_left_out_never_said_by_its_id(write):
-    """Whoever may not read the payments is told no method nor payment: both reads ask for ``view_payment``."""
+    """Whoever may neither read the payments nor do the write is told no method nor payment; whoever may do it without
+    reading them is told the one it acts on, as whoever may change a record sees it."""
     books = make_books()
     record = books.bbva if write in ON_A_METHOD else books.rent
     arguments = {"id": str(record.id)}
     assert "id" in shown(write, arguments)  # positive control
-    said = shown(write, arguments, ctx=without({"payment.view_payment"}))
+    assert shown(write, arguments, ctx=without({"payment.view_payment"})) == shown(write, arguments)
+    said = shown(write, arguments, ctx=without({"payment.view_payment", get(write).permission}))
     assert said == {}
     assert no_id(said)
 
@@ -199,7 +201,9 @@ def test_a_method_the_person_may_not_read_is_left_out_of_a_new_payment():
     books = make_books()
     sent = {"method_id": str(books.bbva.id), "amount": 100}
     assert shown("payment.payment.create", sent).get("method_id") == "BBVA account"  # positive control
-    said = shown("payment.payment.create", sent, ctx=without({"payment.view_payment"}))
+    recording = without({"payment.view_payment"})
+    assert shown("payment.payment.create", sent, ctx=recording).get("method_id") == "BBVA account"
+    said = shown("payment.payment.create", sent, ctx=without({"payment.view_payment", "payment.add_payment"}))
     assert "method_id" not in said
     assert no_id(said)
 
