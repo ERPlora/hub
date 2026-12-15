@@ -15,9 +15,8 @@ from live.meta import all_live_app_configs, permissions_for_role
 from live.models import OutboxEvent
 from live.operations import get
 
-from apps.chat.keys import COOKIE, hash_key, key_for
+from apps.chat.keys import hash_key, key_for
 from apps.chat.models import Conversation, Message
-from base.public_door import KEPT_COOKIES_ATTR
 from base.sensitive import VIEW_CUSTOMER_CONTACT
 from base.tenancy.tests.business import HOST, HUB_DB, HUB_DB_COMMITTED, A, B, in_business_a
 from control.models.hubs import Hub
@@ -39,41 +38,28 @@ def ctx_for(role: str = "hub_admin", scope: Scope = A, actor="tester", language:
     )
 
 
-def visitor(scope: Scope = A, language: str = "en", address: str = VISITOR_ADDRESS, device: str = "") -> OperationContext:
-    """The context the public door gives whoever opens the chat page: nobody, holding ``chat.public`` only, with the
-    device's cookie when ``device`` is given."""
+def visitor(scope: Scope = A, language: str = "en", address: str = VISITOR_ADDRESS) -> OperationContext:
+    """The context the public door gives whoever opens the chat page: nobody, holding ``chat.public`` only."""
     request = RequestFactory().post(f"/p/{scope.key}/api/chat.public.send", REMOTE_ADDR=address)
-    if device:
-        request.COOKIES[COOKIE] = device
     return OperationContext(
         scope=scope, actor=None, permissions=frozenset({"chat.public"}), language=language, request=request
     )
 
 
-def kept_cookie(ctx: OperationContext) -> tuple[str, int] | None:
-    """The device's cookie the answer to ``ctx``'s call leaves, with its age; ``None`` if it leaves none."""
-    return getattr(ctx.request, KEPT_COOKIES_ATTR, {}).get(COOKIE)
-
-
 class Browser:
-    """A customer's browser on the chat page: it sends back the device's cookie the answers leave, as a browser does."""
+    """A customer's browser on the chat page, writing from ``address`` in ``language``."""
 
     def __init__(self, scope: Scope = A, language: str = "en", address: str = VISITOR_ADDRESS) -> None:
         self.scope, self.language, self.address = scope, language, address
-        self.device = ""
 
     def ctx(self) -> OperationContext:
-        return visitor(self.scope, self.language, self.address, self.device)
+        return visitor(self.scope, self.language, self.address)
 
     def call(self, name: str, payload: dict | None = None):
-        ctx = self.ctx()
-        answer = run(name, payload, ctx)
-        if kept := kept_cookie(ctx):
-            self.device = kept[0]
-        return answer
+        return run(name, payload, self.ctx())
 
     def send(self, text: str = "¿Tenéis hueco el sábado?", **fields):
-        """A message of this browser: the first of a conversation needs ``email``, the next ones ``conversation_id``."""
+        """A message of this browser: the first of a conversation needs ``email``, the next ones its ``key``."""
         return self.call("chat.public.send", {"text": text, "client_key": str(uuid.uuid4()), **fields})
 
 

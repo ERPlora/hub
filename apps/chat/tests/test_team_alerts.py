@@ -19,8 +19,7 @@ from live.operations import INTERNAL, get
 
 from apps.chat.models import Attachment, Conversation
 from apps.chat.schemas import ConversationRef, NoIn
-from apps.chat.schemas.reply_emails import RunOut
-from apps.chat.schemas.team_alerts import AlertClaimOut, AlertRecordIn, AlertRecordOut
+from apps.chat.schemas.team_alerts import AlertClaimOut, AlertRecordIn, AlertRecordOut, RunOut
 from apps.chat.queries import team_alerts
 from apps.customer.models import Customer
 from base import business_mail, scheduler
@@ -279,17 +278,18 @@ def test_read_before_five_minutes_nothing_leaves(clock, deliver, staff):
 
 def test_alerted_once_until_somebody_reads_and_another_message_comes(clock, deliver, staff):
     browser = Browser(language="es")
-    chat = Conversation.objects.get(pk=browser.send(email=CARMEN).conversation_id)
+    key = browser.send(email=CARMEN).key
+    chat = Conversation.objects.get()
     clock(NOON + minutes(5))
     deliver()
     clock(NOON + minutes(6))
-    browser.send("¿Hola?", conversation_id=str(chat.id))
+    browser.send("¿Hola?", key=key)
     clock(NOON + minutes(11))
 
     assert (first_due(), deliver().queued) == (None, 0)
     run("chat.conversation.read", {"conversation_id": str(chat.id)}, team())
     clock(NOON + minutes(12))
-    browser.send("¿Seguís ahí?", conversation_id=str(chat.id))
+    browser.send("¿Seguís ahí?", key=key)
 
     assert first_due() == NOON + minutes(17)
     clock(NOON + minutes(17))

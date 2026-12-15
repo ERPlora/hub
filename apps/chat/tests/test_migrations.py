@@ -3,8 +3,9 @@ own conversations, both ways.
 
 0003 forgets the conversations of before, whose messages were the inbox's. 0004 drops the foreign keys a business that
 had the chat before still has towards the inbox, takes the inbox's columns out of the state and keeps them in the
-database, nullable, for the code of before, and adds the chat's own messages, files and devices. They run on a
-business's own database, cloned from the template for each test, through the migrator's alias.
+database, nullable, for the code of before, adds the chat's own messages and files, and leaves the website button off
+for the settings saved from then on. They run on a business's own database, cloned from the template for each test,
+through the migrator's alias.
 """
 
 import io
@@ -103,12 +104,17 @@ def test_0004_drops_the_links_of_before_keeps_their_columns_and_adds_the_chat_s_
     new = migrate(database, OWN)
     assert foreign_keys(database, "chat_settings", "account_id") == []
     assert foreign_keys(database, "chat_conversation", "inbox_conversation_id") == []
+    # The settings a business saved keep its website button: only the default of the settings saved from now on changes.
     settings = new.get_model(APP, "Settings").objects.using(alias).get()
     assert (settings.is_open, settings.website_button) == (True, True)
+    assert new.get_model(APP, "Settings")._meta.get_field("website_button").default is False
     assert "account_id" in columns(database, "chat_settings")
     assert "inbox_conversation_id" in columns(database, "chat_conversation")
-    for table in ("chat_message", "chat_attachment", "chat_device", "chat_deviceconversation"):
-        assert columns(database, table)
+    assert columns(database, "chat_message") and columns(database, "chat_attachment")
+    tables = database.introspection.table_names()
+    assert "chat_device" not in tables and "chat_deviceconversation" not in tables
+    assert {"team_alerted_at", "alert_claimed_until"} <= columns(database, "chat_conversation")
+    assert not {"customer_seen_at", "customer_emailed_until", "email_claimed_until"} & columns(database, "chat_conversation")
     # Unlinked: the new code writes a conversation without any of the inbox's, and the account may go.
     chat = new.get_model(APP, "Conversation").objects.using(alias).create(
         email="carmen@correo.example", token_hash="b" * 64, language="es"

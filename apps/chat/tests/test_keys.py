@@ -1,5 +1,4 @@
-"""The chat's keys: a conversation's link, signed with the Hub's secret, and a device's cookie; only their hashes are
-kept."""
+"""The chat's key: a conversation's link, signed with the Hub's secret; only its hash is kept."""
 
 import hashlib
 import re
@@ -21,12 +20,3 @@ def test_a_conversation_s_link_key_is_the_same_each_time_and_its_own(settings):
     assert keys.key_for(conversation) == key != keys.key_for(other)
     settings.SECRET_KEY = "another-hub-secret"
     assert keys.key_for(conversation) != key
-
-
-def test_a_device_s_key_is_new_each_time():
-    first, second = keys.new_device_key(), keys.new_device_key()
-    assert URLSAFE.match(first) and first != second
-
-
-def test_the_device_is_remembered_six_months_by_its_cookie():
-    assert (keys.COOKIE, keys.COOKIE_AGE) == ("chat_device", 183 * 24 * 60 * 60)

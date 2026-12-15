@@ -1,16 +1,15 @@
 <script setup lang="ts">
-// The open chat page's own part: while it finds the device's conversation, a moment's wait; on a first visit, the step
-// that asks for the email; then the conversation, in the same window as ERPlora's support chat with the business's
-// words. A link or a conversation that opens nothing sends the customer back to the first step, which says so.
+// The open chat page's own part: on a first visit, the step that asks for the email; then the conversation, in the same
+// window as ERPlora's support chat with the business's words. A key that opens nothing sends the customer back to the
+// first step, which says so.
 import { SupportChat, type SupportChatDraft } from '@erplora/ui/components';
 import { type ApiClient, ApiError, type FieldErrors, useRecaptcha } from '@erplora/ui/sdk';
-import { IonSpinner } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useAttachments } from '../composables/useAttachments';
 import { type Contact, useConversation } from '../composables/useConversation';
-import { useConversationId } from '../composables/useConversationId';
+import { useConversationKey } from '../composables/useConversationKey';
 import ChatStart from './ChatStart.vue';
 
 const props = defineProps<{
@@ -24,25 +23,25 @@ const props = defineProps<{
 }>();
 
 const { t } = useBaseI18n();
-const conversation = useConversationId(props.api);
-const { id, finding } = conversation;
-/** The customer's details from the first step, until the first message starts the conversation. */
+const keys = useConversationKey(props.slug);
+const { key } = keys;
+/** The customer's details from the first step, until the first message gives the conversation its key. */
 const contact = shallowRef<Contact | null>(null);
-const { thread, loading, failed, lost, send, loadEarlier, retry } = useConversation(props.api, conversation, {
+const { thread, loading, failed, lost, send, loadEarlier, retry } = useConversation(props.api, keys, {
   contact: () => contact.value ?? { email: '', website: '' },
 });
 const { shown, attachmentUrl, open } = useAttachments(
   props.api,
-  { conversationId: () => id.value, messages: () => thread.value.messages },
+  { key: () => key.value, messages: () => thread.value.messages },
   { t },
 );
 
 /** What the server refused of the first message's email: the first step comes back to say it. */
 const refused = shallowRef<FieldErrors | null>(null);
-const starting = computed(() => !id.value && (!contact.value || Boolean(refused.value)));
-useRecaptcha(() => (finding.value || starting.value ? '' : props.recaptchaSiteKey));
+const starting = computed(() => !key.value && (!contact.value || Boolean(refused.value)));
+useRecaptcha(() => (starting.value ? '' : props.recaptchaSiteKey));
 
-watch(id, (now) => {
+watch(key, (now) => {
   if (!now) contact.value = null;
 });
 
@@ -50,7 +49,7 @@ async function sendMessage(draft: SupportChatDraft): Promise<void> {
   try {
     await send(draft);
   } catch (error) {
-    if (!id.value && error instanceof ApiError && error.fields?.email) refused.value = error.fields;
+    if (!key.value && error instanceof ApiError && error.fields?.email) refused.value = error.fields;
     throw error;
   }
 }
@@ -62,20 +61,8 @@ function started(details: Contact): void {
 </script>
 
 <template>
-  <p
-    v-if="finding"
-    class="ion-text-center ion-padding"
-    role="status"
-    data-testid="chat-finding"
-  >
-    <ion-spinner
-      name="crescent"
-      aria-hidden="true"
-    />
-    {{ $t('chat.door.loading') }}
-  </p>
   <ChatStart
-    v-else-if="starting"
+    v-if="starting"
     :business-name="businessName"
     :privacy-policy-url="privacyPolicyUrl"
     :lost="lost"

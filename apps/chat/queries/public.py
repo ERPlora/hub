@@ -1,26 +1,35 @@
-"""The chat page's reads, for its visitor, nobody signed in: whose page it is, this device's conversations and their
-messages. The website reads the page too, for its button."""
+"""The chat page's reads, for its visitor, nobody signed in: whose page it is, and the messages of the conversation its
+key opens. The website reads the page too, for its button."""
 
 from django.utils import translation
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
+from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.chat.keys import COOKIE, COOKIE_AGE
+from apps.chat.keys import hash_key
 from apps.chat.models import Conversation
-from apps.chat.queries.devices import device_key, device_of, held
+from apps.chat.queries.conversations import NOT_FOUND_CODE
 from apps.chat.queries.messages import messages_page
 from apps.chat.queries.settings import is_open, settings_row
 from apps.chat.schemas import NoIn
-from apps.chat.schemas.messages import MessagesIn, MessagesOut
-from apps.chat.schemas.public import PublicConversationsOut, PublicPageOut
+from apps.chat.schemas.messages import MessagesOut
+from apps.chat.schemas.public import PublicMessagesIn, PublicPageOut
 from base.operations import business_name, privacy_policy_url
-from base.public_door import keep_cookie
 from base.public_home import website_enabled
 from base.queries.business_logo import logo_url
 
 PUBLIC = "chat.public"
-#: The most conversations a device's list shows.
-CONVERSATIONS = 50
+LINK_GONE = _("This link no longer opens any conversation. You can start another.")
+
+
+def by_key(key: str, *, lock: bool = False) -> Conversation:
+    """The conversation ``key`` opens in this business; else not found, saying nothing of anybody."""
+    rows = Conversation.objects.select_for_update(of=("self",)) if lock else Conversation.objects
+    found = rows.filter(token_hash=hash_key(key)).first()
+    if found is None:
+        raise NotFound(str(LINK_GONE), code=NOT_FOUND_CODE)
+    return found
 
 
 # Not an assistant tool: the chat page's read, for its visitor, and the website's, for its button.
@@ -34,49 +43,21 @@ def public_page(ctx: OperationContext, data: NoIn) -> dict:
         "logo_url": logo_url(ctx.scope),
         "privacy_policy_url": privacy_policy_url(),
         "open": opened,
-        "website_button": opened and (row is None or row.website_button),
+        "website_button": opened and row is not None and row.website_button,
         "website_url": "/" if published else "",
     }
 
 
-# Not an assistant tool: the conversations of the device the page is open on; each visit remembers it six months more.
-@operation(
-    "chat.public.conversations",
-    kind="query",
-    permission=PUBLIC,
-    input=NoIn,
-    output=PublicConversationsOut,
-    ai=INTERNAL,
-)
-def public_conversations(ctx: OperationContext, data: NoIn) -> dict:
-    device = device_of(ctx)
-    if device is None:
-        return {"conversations": []}
-    keep_cookie(ctx.request, COOKIE, device_key(ctx), COOKIE_AGE)
-    rows = Conversation.objects.filter(devices__device=device).order_by("-last_message_at", "-id")[:CONVERSATIONS]
-    return {
-        "conversations": [
-            {
-                "id": row.id,
-                "started_at": row.started_at,
-                "last_message_at": row.last_message_at,
-                "last_message_preview": row.last_message_preview,
-            }
-            for row in rows
-        ]
-    }
-
-
-# Not an assistant tool: the messages of a conversation of this device, read again every few seconds by its page.
+# Not an assistant tool: the messages of the conversation the page's key opens, read again every few seconds.
 @operation(
     "chat.public.messages",
     kind="query",
     permission=PUBLIC,
-    input=MessagesIn,
+    input=PublicMessagesIn,
     output=MessagesOut,
     ai=INTERNAL,
 )
-def public_messages(ctx: OperationContext, data: MessagesIn) -> dict:
+def public_messages(ctx: OperationContext, data: PublicMessagesIn) -> dict:
     with translation.override(ctx.language):
-        conversation = held(ctx, data.conversation_id)
+        conversation = by_key(data.key)
     return messages_page(conversation, data.before, data.limit)

@@ -11,7 +11,7 @@ from live.operations import INTERNAL, get
 
 from apps.chat import events as names
 from apps.chat.events import REACTIONS, react
-from apps.chat.models import Attachment, Conversation, Device, DeviceConversation, Message
+from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries.attachments import stored
 from apps.chat.schemas.conversations import ReactionOut
 from apps.customer.models import Customer
@@ -145,7 +145,6 @@ def test_an_erased_card_erases_its_conversations_with_their_messages_and_files(d
     )
     path = stored(system_context(A), photo.file_key)
     storages["hub_files"].save(path, ContentFile(b"JPG"))
-    DeviceConversation.objects.create(device=Device.objects.create(key_hash="d" * 64), conversation=gone)
     kept = conversation("luis@cliente.example")
     written(kept, "Hola")
 
@@ -157,7 +156,6 @@ def test_an_erased_card_erases_its_conversations_with_their_messages_and_files(d
     assert list(Conversation.objects.values_list("id", flat=True)) == [kept.id]
     assert list(Message.objects.values_list("conversation_id", flat=True)) == [kept.id]
     assert not Attachment.objects.exists()
-    assert not DeviceConversation.objects.exists()
     assert events(names.CONVERSATION_ERASED) == [{"id": str(gone.id)}]
 
 

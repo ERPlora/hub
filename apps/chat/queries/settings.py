@@ -28,7 +28,8 @@ def page_url(ctx: OperationContext) -> str:
 
 
 def settings_out(ctx: OperationContext, row: Settings | None) -> dict:
-    return {"open": is_open(row), "page_url": page_url(ctx), "website_button": row.website_button if row else True}
+    """Without a row yet, the settings read as the defaults their first save gives them."""
+    return {"open": is_open(row), "page_url": page_url(ctx), "website_button": row is not None and row.website_button}
 
 
 # Not an assistant tool, like every operation of the Chat: «el chat de Raúl» is a conversation of an inbox, and a tool

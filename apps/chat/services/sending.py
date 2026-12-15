@@ -1,6 +1,6 @@
 """A customer's message from the chat page. The first, with their email, starts a conversation joined to the only card of
-Clients with that email and remembers the device; the next ones go in a conversation the device holds and reopen it.
-Its files go to the business's file store, within the plan's space."""
+Clients with that email and gives its key, which the page keeps; the next ones carry it, go in that conversation and
+reopen it. Its files go to the business's file store, within the plan's space."""
 
 import base64
 import hashlib
@@ -21,13 +21,11 @@ from apps.chat import events
 from apps.chat.keys import hash_key, key_for
 from apps.chat.models import Attachment, Conversation, Message
 from apps.chat.queries.attachments import FOLDER, stored
-from apps.chat.queries.devices import held
 from apps.chat.queries.messages import message_out, preview
-from apps.chat.queries.public import PUBLIC
+from apps.chat.queries.public import PUBLIC, by_key
 from apps.chat.queries.settings import is_open, settings_row
 from apps.chat.schemas.messages import FileIn
 from apps.chat.schemas.public import PublicSendIn, PublicSentOut
-from apps.chat.services.devices import hold, remembered
 from apps.customer.services.writes import lock_card_with_email
 from base import throttle
 from base.files.store import STORE_ERRORS
@@ -36,8 +34,8 @@ from base.queries.files import refuse_past_the_plans_space
 
 #: The languages the chat page speaks; any other browser's conversation is in English.
 LANGUAGES = ("en", "es")
-#: Messages one device may send in ``VISITOR_WINDOW`` seconds, conversations it may start in an hour, and the messages
-#: the whole business takes in an hour.
+#: Messages one connection may send in ``VISITOR_WINDOW`` seconds, conversations it may start in an hour, and the
+#: messages the whole business takes in an hour.
 VISITOR_MESSAGES = 20
 VISITOR_WINDOW = 10 * 60
 VISITOR_CONVERSATIONS = 3
@@ -59,10 +57,10 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
     with translation.override(ctx.language):
         already = Message.objects.filter(client_key=data.client_key).first()
         if already is not None:
-            return _again(ctx, already)
+            return _again(already)
         if not is_open(settings_row()):
             raise Conflict(str(CLOSED), code="chat.closed")
-        conversation = held(ctx, data.conversation_id, lock=True) if data.conversation_id else None
+        conversation = by_key(data.key, lock=True) if data.key else None
         if conversation is None and not data.email:
             raise InvalidPayload(str(EMAIL_REQUIRED), fields={"email": str(EMAIL_REQUIRED)})
         _count(ctx, starts=conversation is None)
@@ -72,21 +70,19 @@ def public_send(ctx: OperationContext, data: PublicSendIn) -> dict:
                 return _keep(ctx, conversation, data, files)
         except IntegrityError:
             # The same key at the same moment: the other call kept it.
-            return _again(ctx, Message.objects.get(client_key=data.client_key))
+            return _again(Message.objects.get(client_key=data.client_key))
 
 
-def _again(ctx: OperationContext, message: Message) -> dict:
-    """A message already kept, given again to whoever sends it again: their browser holds its conversation from now
-    on, as the first answer, lost on its way, would have left it."""
-    hold(remembered(ctx), message.conversation)
-    return {"conversation_id": message.conversation_id, "message": message_out(message)}
+def _again(message: Message) -> dict:
+    """A message already kept, given again to whoever sends it again, with its conversation's key, as the first
+    answer, lost on its way, would have given it."""
+    return {"key": key_for(message.conversation_id), "message": message_out(message)}
 
 
 def _keep(ctx: OperationContext, conversation: Conversation | None, data: PublicSendIn, files: list) -> dict:
     started = conversation is None
     if started:
         conversation = _start(ctx, data.email)
-    hold(remembered(ctx), conversation)
     message = Message.objects.create(
         conversation=conversation, author=Message.Author.CUSTOMER, text=data.text, client_key=data.client_key
     )
@@ -96,7 +92,7 @@ def _keep(ctx: OperationContext, conversation: Conversation | None, data: Public
     if started:
         record_event(ctx, events.CONVERSATION_STARTED, {"id": str(conversation.id)})
     record_event(ctx, events.MESSAGE_RECEIVED, {"id": str(message.id), "conversation_id": str(conversation.id)})
-    return {"conversation_id": conversation.id, "message": message_out(message)}
+    return {"key": key_for(conversation.id), "message": message_out(message)}
 
 
 def _start(ctx: OperationContext, email: str) -> Conversation:
@@ -140,19 +136,19 @@ def keep_file(ctx: OperationContext, message: Message, file: FileIn, content: by
 
 
 def _visitor(ctx: OperationContext) -> str:
-    """A fingerprint of the device that writes (HMAC of its address with the Hub's secret): the limits count it, its
-    address is never kept."""
+    """A fingerprint of the connection that writes (HMAC of its address with the Hub's secret): the limits count it,
+    its address is never kept."""
     address = throttle.client_key(ctx.request) if ctx.request is not None else f"actor:{ctx.actor}"
     return hmac.new(django_settings.SECRET_KEY.encode(), address.encode(), hashlib.sha256).hexdigest()
 
 
 def _count(ctx: OperationContext, starts: bool) -> None:
-    """One more message of this device and of the business, refused past their limits."""
+    """One more message of this connection and of the business, refused past their limits."""
     business = ctx.scope.key
-    device = f"chat:{business}:{_visitor(ctx)}"
-    within = throttle.allow(f"{device}:messages", limit=VISITOR_MESSAGES, window=VISITOR_WINDOW)
+    connection = f"chat:{business}:{_visitor(ctx)}"
+    within = throttle.allow(f"{connection}:messages", limit=VISITOR_MESSAGES, window=VISITOR_WINDOW)
     if starts:
-        within = throttle.allow(f"{device}:conversations", limit=VISITOR_CONVERSATIONS, window=HOUR) and within
+        within = throttle.allow(f"{connection}:conversations", limit=VISITOR_CONVERSATIONS, window=HOUR) and within
     if not within:
         raise OperationError(str(TOO_MANY), code="chat.too_many_messages", status=429)
     if not throttle.allow(f"chat:{business}:messages", limit=BUSINESS_MESSAGES, window=HOUR):

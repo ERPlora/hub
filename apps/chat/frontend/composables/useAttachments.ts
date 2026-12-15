@@ -13,7 +13,7 @@ import { base64ToBlob } from '../../../../base/frontend/lib/data';
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
 export interface AttachmentSource {
-  conversationId: () => string;
+  key: () => string;
   messages: () => readonly SupportChatMessage[];
 }
 
@@ -30,7 +30,7 @@ export function useAttachments(api: ApiClient, source: AttachmentSource, deps: A
   const urls = reactive(new Map<string, string>());
   const asked = new Set<string>();
   const fetchIt = (attachment: SupportChatAttachment) =>
-    api.call('chat.public.attachment', { conversation_id: source.conversationId(), attachment_id: attachment.id });
+    api.call('chat.public.attachment', { key: source.key(), attachment_id: attachment.id });
 
   async function bring(attachment: SupportChatAttachment): Promise<void> {
     asked.add(attachment.id);

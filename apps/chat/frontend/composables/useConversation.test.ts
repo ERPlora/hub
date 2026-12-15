@@ -1,55 +1,48 @@
-// A customer's conversation on the chat page, through base's public door: the newest messages once the page knows its
-// conversation, the earlier ones on demand, each message sent once (its own key, the same on a retry), the first with
-// the customer's email, and the newest read again every 10 s while the page is in sight.
+// A customer's conversation on the chat page, through base's public door: the newest messages when the page opens with a
+// key, the earlier ones on demand, each message sent once (its own key, the same on a retry), the first with the
+// customer's email, and the newest read again every 10 s while the page is in sight.
 import type { SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { effectScope, nextTick, readonly, ref } from 'vue';
+import { effectScope, nextTick } from 'vue';
 
 import { fakeDoor as door } from '../__tests__/mount-chat';
 import { useConversation } from './useConversation';
-import type { ConversationId } from './useConversationId';
+import { type KeyDeps, useConversationKey } from './useConversationKey';
 
-const ID = 'c1';
-const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This conversation no longer exists.');
+const KEY = 'k'.repeat(43);
+const NOT_FOUND = new ApiError(404, 'chat.conversation_not_found', 'This link no longer opens any conversation. You can start another.');
 
 function message(id: string, author: 'customer' | 'agent' = 'customer'): SupportChatMessage {
   return { id, author, author_name: author === 'agent' ? 'Marta' : '', text: id, created_at: '2030-03-05T10:00:00Z', attachments: [] };
 }
 
-/** The conversation the page already found: ``initial``, or none. */
-function chosen(initial = ''): ConversationId {
-  const id = ref(initial);
-  const lost = ref('');
+function memory(stored: Record<string, string> = {}): KeyDeps {
+  const items = new Map(Object.entries(stored));
   return {
-    id: readonly(id),
-    finding: readonly(ref(false)),
-    lost: readonly(lost),
-    found: Promise.resolve(),
-    keep: (value) => {
-      id.value = value;
-      lost.value = '';
+    storage: {
+      getItem: (name) => items.get(name) ?? null,
+      setItem: (name, value) => void items.set(name, value),
+      removeItem: (name) => void items.delete(name),
     },
-    forget: (reason) => {
-      id.value = '';
-      lost.value = reason;
-    },
+    location: { hash: '', pathname: '/p/salon-aurora/chat', search: '' },
+    history: { state: null, replaceState: () => undefined },
   };
 }
 
 let visibility: DocumentVisibilityState = 'visible';
 let uuids = 0;
 
-function start(api: ApiClient, initial = '') {
+function start(api: ApiClient, stored: Record<string, string> = {}) {
   const scope = effectScope();
-  const conversation = chosen(initial);
+  const keys = useConversationKey('salon-aurora', memory(stored));
   const chat = scope.run(() =>
-    useConversation(api, conversation, {
+    useConversation(api, keys, {
       contact: () => ({ email: 'carmen@example.com', website: '' }),
       newKey: () => `uuid-${++uuids}`,
     }),
   )!;
-  return { chat, conversation, scope };
+  return { chat, keys, scope };
 }
 
 const flush = async () => {
@@ -76,19 +69,18 @@ afterEach(() => {
 });
 
 describe('useConversation', () => {
-  it('opens the conversation the page found by its newest messages', async () => {
+  it('opens the conversation this browser keeps by its newest messages', async () => {
     const { api, calls } = door({ 'chat.public.messages': [{ messages: [message('m1'), message('m2', 'agent')], has_more: true }] });
-    const { chat, scope } = start(api, ID);
-    await Promise.resolve();
+    const { chat, scope } = start(api, { 'chat.key.salon-aurora': KEY });
     expect(chat.loading.value).toBe(true);
     await flush();
-    expect(calls).toEqual([{ op: 'chat.public.messages', input: { conversation_id: ID } }]);
+    expect(calls).toEqual([{ op: 'chat.public.messages', input: { key: KEY } }]);
     expect(chat.thread.value).toEqual({ messages: [message('m1'), message('m2', 'agent')], hasMore: true });
     expect(chat.loading.value).toBe(false);
     scope.stop();
   });
 
-  it('asks for nothing without a conversation', async () => {
+  it('asks for nothing without a key', async () => {
     const { api, calls } = door({});
     const { chat, scope } = start(api);
     await flush();
@@ -98,11 +90,11 @@ describe('useConversation', () => {
     scope.stop();
   });
 
-  it('forgets a conversation that no longer exists, and says why', async () => {
+  it('forgets a key that opens nothing, and says why', async () => {
     const { api } = door({ 'chat.public.messages': [NOT_FOUND] });
-    const { chat, conversation, scope } = start(api, ID);
+    const { chat, keys, scope } = start(api, { 'chat.key.salon-aurora': KEY });
     await flush();
-    expect(conversation.id.value).toBe('');
+    expect(keys.key.value).toBe('');
     expect(chat.lost.value).toBe(NOT_FOUND.message);
     expect(chat.failed.value).toBe(false);
     scope.stop();
@@ -111,7 +103,7 @@ describe('useConversation', () => {
   it('says a conversation that does not load, and loads it again on «Try again»', async () => {
     const failure = new ApiError(0, 'network_error', 'No connection');
     const { api, calls } = door({ 'chat.public.messages': [failure, { messages: [message('m1')], has_more: false }] });
-    const { chat, scope } = start(api, ID);
+    const { chat, scope } = start(api, { 'chat.key.salon-aurora': KEY });
     await flush();
     expect(chat.failed.value).toBe(true);
     await chat.retry();
@@ -128,32 +120,32 @@ describe('useConversation', () => {
         { messages: [message('m1'), message('m2')], has_more: false },
       ],
     });
-    const { chat, scope } = start(api, ID);
+    const { chat, scope } = start(api, { 'chat.key.salon-aurora': KEY });
     await flush();
     await chat.loadEarlier();
-    expect(calls[1]).toEqual({ op: 'chat.public.messages', input: { conversation_id: ID, before: 'm3' } });
+    expect(calls[1]).toEqual({ op: 'chat.public.messages', input: { key: KEY, before: 'm3' } });
     expect(chat.thread.value).toEqual({ messages: [message('m1'), message('m2'), message('m3')], hasMore: false });
     scope.stop();
   });
 
-  it('sends the first message with the customer’s email, and keeps the conversation it starts', async () => {
+  it('sends the first message with the customer’s email, and keeps the key it gets', async () => {
     const { api, calls } = door({
-      'chat.public.send': [{ conversation_id: ID, message: message('m1') }, { conversation_id: ID, message: message('m2') }],
+      'chat.public.send': [{ key: KEY, message: message('m1') }, { key: KEY, message: message('m2') }],
       'chat.public.messages': [{ messages: [message('m1'), message('m2')], has_more: false }],
     });
-    const { chat, conversation, scope } = start(api);
+    const { chat, keys, scope } = start(api);
     const draft = { text: 'Hola', attachments: [{ name: 'color.jpg', content_type: 'image/jpeg', data: 'AA==' }] };
     await chat.send(draft);
     expect(calls[0]).toEqual({
       op: 'chat.public.send',
-      input: { email: 'carmen@example.com', website: '', ...draft, client_key: 'uuid-1' },
+      input: { key: '', email: 'carmen@example.com', website: '', ...draft, client_key: 'uuid-1' },
     });
-    expect(conversation.id.value).toBe(ID);
+    expect(keys.key.value).toBe(KEY);
     expect(chat.thread.value.messages).toEqual([message('m1')]);
     await chat.send({ text: '¿Y el domingo?', attachments: [] });
     expect(calls[1]).toEqual({
       op: 'chat.public.send',
-      input: { conversation_id: ID, text: '¿Y el domingo?', attachments: [], client_key: 'uuid-2' },
+      input: { key: KEY, text: '¿Y el domingo?', attachments: [], client_key: 'uuid-2' },
     });
     expect(chat.thread.value.messages.map(({ id }) => id)).toEqual(['m1', 'm2']);
     scope.stop();
@@ -161,7 +153,7 @@ describe('useConversation', () => {
 
   it('sends a retry of a message that did not leave with the same key, so it is kept once', async () => {
     const busy = new ApiError(429, 'chat.too_many_messages', 'You have sent many messages in a row.');
-    const { api, calls } = door({ 'chat.public.send': [busy, { conversation_id: ID, message: message('m1') }] });
+    const { api, calls } = door({ 'chat.public.send': [busy, { key: KEY, message: message('m1') }] });
     const { chat, scope } = start(api);
     await expect(chat.send({ text: 'Hola', attachments: [] })).rejects.toBe(busy);
     expect(chat.thread.value.messages).toEqual([]);
@@ -170,15 +162,15 @@ describe('useConversation', () => {
     scope.stop();
   });
 
-  it('forgets the conversation when a message goes to one that no longer exists', async () => {
+  it('forgets the key when a message goes to a conversation that no longer exists', async () => {
     const { api } = door({
       'chat.public.messages': [{ messages: [message('m1')], has_more: false }],
       'chat.public.send': [NOT_FOUND],
     });
-    const { chat, conversation, scope } = start(api, ID);
+    const { chat, keys, scope } = start(api, { 'chat.key.salon-aurora': KEY });
     await flush();
     await expect(chat.send({ text: 'Hola', attachments: [] })).rejects.toBe(NOT_FOUND);
-    expect(conversation.id.value).toBe('');
+    expect(keys.key.value).toBe('');
     expect(chat.lost.value).toBe(NOT_FOUND.message);
     expect(chat.thread.value.messages).toEqual([]);
     scope.stop();
@@ -191,7 +183,7 @@ describe('useConversation', () => {
         { messages: [message('m1'), message('m2', 'agent')], has_more: false },
       ],
     });
-    const { chat, scope } = start(api, ID);
+    const { chat, scope } = start(api, { 'chat.key.salon-aurora': KEY });
     await flush();
     await vi.advanceTimersByTimeAsync(10_000);
     expect(calls).toHaveLength(2);
@@ -211,9 +203,9 @@ describe('useConversation', () => {
     expect(calls).toHaveLength(4);
   });
 
-  it('starts reading again once the first message starts the conversation', async () => {
+  it('starts reading again once the first message gives the conversation its key', async () => {
     const { api, calls } = door({
-      'chat.public.send': [{ conversation_id: ID, message: message('m1') }],
+      'chat.public.send': [{ key: KEY, message: message('m1') }],
       'chat.public.messages': [{ messages: [message('m1'), message('m2', 'agent')], has_more: false }],
     });
     const { chat, scope } = start(api);
@@ -229,10 +221,9 @@ describe('useConversation', () => {
     const slow = () => new Promise((resolve) => (answerFirst = resolve));
     const { api, calls } = door({
       'chat.public.messages': [slow, { messages: [message('m1'), message('m2')], has_more: false }],
-      'chat.public.send': [{ conversation_id: ID, message: message('m2') }],
+      'chat.public.send': [{ key: KEY, message: message('m2') }],
     });
-    const { chat, scope } = start(api, ID);
-    await flush();
+    const { chat, scope } = start(api, { 'chat.key.salon-aurora': KEY });
     await chat.send({ text: 'm2', attachments: [] });
     answerFirst({ messages: [message('m1')], has_more: false });
     await flush();

@@ -75,12 +75,10 @@ def test_my_apps_and_the_launcher_show_the_chat_by_its_own_icon():
 
 
 def test_an_export_of_the_business_leaves_the_chat_out():
-    # Its settings are each business's own; its conversations, messages, files and devices are history.
+    # Its settings are each business's own; its conversations, messages and files are history.
     assert chat().blueprint_stays == {
         "Settings": "settings",
         "Conversation": "history",
         "Message": "history",
         "Attachment": "history",
-        "Device": "history",
-        "DeviceConversation": "history",
     }

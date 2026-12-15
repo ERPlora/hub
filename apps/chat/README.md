@@ -5,8 +5,8 @@ del negocio o con un QR) y el equipo le contesta desde el Hub.
 
 - **Especificación**: [`WORKBOOK.md`](WORKBOOK.md) (en inglés, [`WORKBOOK.en.md`](WORKBOOK.en.md), hasta «Para quien
   lo mantiene»). Lo que se cambie de la app se cambia antes allí.
-- **Necesita** Clientes (`customer`): une cada conversación a la ficha con ese correo. Las conversaciones, sus mensajes,
-  sus archivos (en el almacén de ficheros del negocio) y los dispositivos que las abren son del Chat.
+- **Necesita** Clientes (`customer`): une cada conversación a la ficha con ese correo. Las conversaciones, sus mensajes
+  y sus archivos (en el almacén de ficheros del negocio) son del Chat.
 
 ## Ficha
 
@@ -16,9 +16,9 @@ del negocio o con un QR) y el equipo le contesta desde el Hub.
 | `requires` | `customer` |
 | Permisos | `chat.reply` (todo el equipo), `chat.manage` (propietario y administrador) y `chat.public` (la página pública, sin sesión); `chat.receive`, sin declarar, solo para el sistema |
 | Pantallas | `/chat/settings` y la página pública `/p/<slug>/chat` |
-| Operaciones | 11 consultas (`queries/`: `settings.get`, `conversation.list`, `conversation.get`, `conversation.count_unread`, `conversation.notices`, `message.list`, `attachment.get` y las de la página, `public.page`, `public.conversations`, `public.messages`, `public.attachment`) y 11 acciones (`services/`: `settings.update`, `message.send`, `conversation.read`, `conversation.set_status`, las de la página, `public.send`, `public.open`, `public.read`, y las cuatro reacciones a Clientes, `conversation.claim_for_customer`, `move_customer`, `release_customer` y `erase_for_customer`, con `chat.receive`); 11 rutas en `/api/chat/…` (las del equipo); las `public.*` entran por la puerta pública `/p/<slug>/api/<operación>`, con la cookie `chat_device` del dispositivo |
+| Operaciones | 11 consultas (`queries/`: `settings.get`, `conversation.list`, `conversation.get`, `conversation.count_unread`, `conversation.notices`, `message.list`, `attachment.get`, las de la página, `public.page`, `public.messages` y `public.attachment`, y `team_alert.next_due`, con `chat.receive`) y 12 acciones (`services/`: `settings.update`, `message.send`, `conversation.read`, `conversation.set_status`, la de la página, `public.send`, y, con `chat.receive`, las cuatro reacciones a Clientes, `conversation.claim_for_customer`, `move_customer`, `release_customer` y `erase_for_customer`, y las del correo al equipo, `team_alert.run`, `team_alert.claim` y `team_alert.record`); 11 rutas en `/api/chat/…` (las del equipo); las `public.*` entran por la puerta pública `/p/<slug>/api/<operación>`, con la llave de la conversación en el cuerpo |
 | Eventos | 8 (`events.py`): `chat.settings.updated`, `chat.conversation.started`, `chat.message.received`, `chat.message.sent`, `chat.conversation.read`, `chat.conversation.status_changed`, `chat.conversation.customer_linked` y `chat.conversation.erased`; reacciona a `customer.customer.created`, `updated`, `restored`, `merged`, `deleted` y `erased` |
-| Migraciones | `0001`–`0004`, sin depender de la Bandeja de correo: `0001` nombra como columnas sin enlace las que antes apuntaban a ella, `0003` borra las conversaciones de antes y `0004` quita las claves ajenas que conservan los negocios que ya tenían el chat y deja sin uso las columnas `account_id` e `inbox_conversation_id` |
+| Migraciones | `0001`–`0004`, sin depender de la Bandeja de correo: `0001` nombra como columnas sin enlace las que antes apuntaban a ella, `0003` borra las conversaciones de antes y `0004` quita las claves ajenas que conservan los negocios que ya tenían el chat, deja sin uso las columnas `account_id` e `inbox_conversation_id`, crea los mensajes y los archivos del Chat y apaga de entrada el botón de la web en los ajustes que se guarden desde entonces (los ya guardados conservan el suyo) |
 | Admin | de solo lectura; la llave de una conversación nunca se ve |
 
 ## Tests

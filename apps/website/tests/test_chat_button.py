@@ -25,17 +25,19 @@ def button() -> str:
 
 
 @HUB_DB
-@pytest.mark.parametrize("row", ["never set up", "open with its switch on"])
-def test_an_open_chat_with_its_switch_on_shows_the_button(row):
-    if row == "open with its switch on":
-        Settings.objects.create()
+def test_an_open_chat_with_its_switch_on_shows_the_button():
+    Settings.objects.create(website_button=True)
     assert button() == CHAT_URL
 
 
 @HUB_DB
-@pytest.mark.parametrize("row", [{"website_button": False}, {"is_open": False}])
-def test_no_button_with_the_switch_off_or_the_chat_closed(row):
-    Settings.objects.create(**row)
+@pytest.mark.parametrize(
+    "row", [None, {}, {"website_button": False}, {"is_open": False, "website_button": True}],
+    ids=["never set up", "saved with the switch as it starts", "switched off", "closed"],
+)  # fmt: skip
+def test_no_button_until_switched_on_nor_with_the_chat_closed(row):
+    if row is not None:
+        Settings.objects.create(**row)
     assert button() == ""
 
 

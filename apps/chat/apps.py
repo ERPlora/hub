@@ -32,8 +32,6 @@ class ChatConfig(LiveAppConfig):
         "Conversation": "history",
         "Message": "history",
         "Attachment": "history",
-        "Device": "history",
-        "DeviceConversation": "history",
     }
     default_auto_field = "django.db.models.BigAutoField"
     # ``chat.receive``, which the system's operations ask, is declared by no app: no role holds it.
@@ -54,16 +52,9 @@ class ChatConfig(LiveAppConfig):
         "hub_manager": ["chat.reply"],
         "hub_employee": ["chat.reply"],
     }
-    # Every minute while an answer waits for its email to the customer (CHAT-F10) or a message for its email to the
-    # team (CHAT-F15); the scheduler leaves the business alone otherwise.
+    # Every minute while a message waits for its email to the team (CHAT-F15); the scheduler leaves the business alone
+    # otherwise.
     scheduled_tasks = [
-        {
-            "name": "reply_emails",
-            "operation": "chat.reply_email.run",
-            "cron": "* * * * *",
-            "catch_up": "collapse",
-            "pending": "chat.reply_email.next_due",
-        },
         {
             "name": "team_alerts",
             "operation": "chat.team_alert.run",

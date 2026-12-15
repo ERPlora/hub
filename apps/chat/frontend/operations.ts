@@ -1,7 +1,7 @@
 // Types of apps/chat/schemas for the SDK (`useLive`, `useCommand`, `client.api.call`). Written by hand, as
 // `frontend/sdk-types.ts` is: keep it in step with the schemas and `frontend/generated/operations.json`. The public page's
-// operations have no route of the team's API: its client posts them through base's public door, with the device's
-// cookie the Hub left. The messages and their files are the same for the page and for the team.
+// operations have no route of the team's API: its client posts them through base's public door, with the conversation's
+// key in the body. The messages and their files are the same for the page and for the team.
 import type { SupportChatMessage } from '@erplora/ui/components';
 
 export interface NoIn {
@@ -29,18 +29,6 @@ export interface PublicPageOut {
   website_url: string;
 }
 
-export interface PublicConversationOut {
-  id: string;
-  started_at: string;
-  last_message_at: string;
-  last_message_preview: string;
-}
-
-export interface PublicConversationsOut {
-  /** This device's, the newest message first. */
-  conversations: PublicConversationOut[];
-}
-
 export type MessageOut = SupportChatMessage;
 
 export interface MessagesIn {
@@ -54,9 +42,16 @@ export interface MessagesOut {
   has_more: boolean;
 }
 
+export interface PublicMessagesIn {
+  /** The conversation's key, as its first message gave it. */
+  key: string;
+  before?: string;
+  limit?: number;
+}
+
 export interface PublicSendIn {
-  /** Empty for the first message of a new conversation. */
-  conversation_id?: string;
+  /** The conversation's key; empty for the first message of a new one. */
+  key?: string;
   /** With the first message. */
   email?: string;
   text: string;
@@ -68,17 +63,14 @@ export interface PublicSendIn {
 }
 
 export interface PublicSentOut {
-  conversation_id: string;
+  /** The conversation's key, which the page keeps for the next messages. */
+  key: string;
   message: MessageOut;
 }
 
-export interface PublicOpenIn {
-  /** The key an email's link carries. */
+export interface PublicAttachmentIn {
   key: string;
-}
-
-export interface PublicOpenOut {
-  conversation_id: string;
+  attachment_id: string;
 }
 
 export interface AttachmentIn {
@@ -90,16 +82,6 @@ export interface AttachmentOut {
   filename: string;
   content_type: string;
   content_base64: string;
-}
-
-export interface PublicReadIn {
-  conversation_id: string;
-  /** When the newest answer of the business the page showed was written. */
-  until: string;
-}
-
-export interface PublicReadOut {
-  seen_until: string | null;
 }
 
 export interface ConversationRef {
@@ -176,12 +158,9 @@ declare module '@erplora/ui/sdk' {
     'chat.settings.get': { input: NoIn; output: SettingsOut };
     'chat.settings.update': { input: SettingsIn; output: SettingsOut };
     'chat.public.page': { input: NoIn; output: PublicPageOut };
-    'chat.public.conversations': { input: NoIn; output: PublicConversationsOut };
-    'chat.public.messages': { input: MessagesIn; output: MessagesOut };
+    'chat.public.messages': { input: PublicMessagesIn; output: MessagesOut };
     'chat.public.send': { input: PublicSendIn; output: PublicSentOut };
-    'chat.public.open': { input: PublicOpenIn; output: PublicOpenOut };
-    'chat.public.attachment': { input: AttachmentIn; output: AttachmentOut };
-    'chat.public.read': { input: PublicReadIn; output: PublicReadOut };
+    'chat.public.attachment': { input: PublicAttachmentIn; output: AttachmentOut };
     'chat.conversation.list': { input: ConversationListIn; output: ConversationPage };
     'chat.conversation.get': { input: ConversationRef; output: ConversationOut };
     'chat.conversation.count_unread': { input: NoIn; output: UnreadCountOut };

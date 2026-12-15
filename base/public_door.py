@@ -17,8 +17,7 @@ business is never read from the address, so another's slug is not found.
   body, never the query string, which servers log (a customer's personal link travels in it); its answer, the
   operation's output or the API's single error envelope in the visitor's language. Django's CSRF check guards it: the
   page's HTML set the cookie its script sends back. A send (a chat's message, a booking) is first assessed by Google's
-  reCAPTCHA, ``base.public_recaptcha``. An operation that remembers the visitor's device asks for its cookie with
-  :func:`keep_cookie`, and the answer leaves it only when the call succeeds, only for ``/p/<slug>/``.
+  reCAPTCHA, ``base.public_recaptcha``.
 
 A third party's signed notice comes in by a door of its own, ``base.public_notices``, which opens and runs as this one.
 """
@@ -51,8 +50,6 @@ PUBLIC_PAGES = "public_pages"
 PUBLIC_BODY_BYTES = "public_body_bytes"
 #: The block of the page's HTML with the business's money.
 DOOR_BLOCK_ID = "public-door"
-#: Where a call's request keeps the cookies its operation asked to leave on the answer (:func:`keep_cookie`).
-KEPT_COOKIES_ATTR = "public_door_cookies"
 
 # The hub API's own answer to a failure, for the door's calls: the single envelope, a 422 per field, in the visitor's
 # language.
@@ -147,43 +144,8 @@ def open_page(request: HttpRequest, slug: str, name: str, key: str = "") -> Http
     return public_recaptcha.admit_google(spa.shell(request, blocks={DOOR_BLOCK_ID: {**money, "recaptcha": sends}}))
 
 
-def keep_cookie(request: HttpRequest | None, name: str, value: str, max_age: int) -> None:
-    """The answer to the door's call ``request`` leaves the cookie ``name`` of ``value`` for ``max_age`` seconds;
-    without a request (a job) there is no answer."""
-    if request is not None:
-        kept = getattr(request, KEPT_COOKIES_ATTR, {})
-        kept[name] = (value, max_age)
-        setattr(request, KEPT_COOKIES_ATTR, kept)
-
-
-def leaving_cookies(view: Callable[..., HttpResponse]) -> Callable[..., HttpResponse]:
-    """``view``, whose answer leaves the cookies its operation kept, only to the pages and calls of ``/p/<slug>/``:
-    host-only, ``HttpOnly`` and ``Lax``, secure as the session's."""
-
-    @wraps(view)
-    def left(request: HttpRequest, slug: str, *args, **kwargs) -> HttpResponse:
-        response = view(request, slug, *args, **kwargs)
-        # A refusal undid what the operation wrote: whatever its cookie would name is not there.
-        if response.status_code >= 400:
-            return response
-        for name, (value, max_age) in getattr(request, KEPT_COOKIES_ATTR, {}).items():
-            response.set_cookie(
-                name,
-                value,
-                max_age=max_age,
-                path=f"/p/{slug}/",
-                secure=settings.SESSION_COOKIE_SECURE,
-                httponly=True,
-                samesite="Lax",
-            )
-        return response
-
-    return left
-
-
 @never_cache
 @require_POST
-@leaving_cookies
 @enveloped
 def call(request: HttpRequest, slug: str, operation: str) -> HttpResponse:
     op = registry.get(operation)

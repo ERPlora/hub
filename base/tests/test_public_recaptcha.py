@@ -196,7 +196,7 @@ class TestTheDoorAsksGoogle:
     def test_bringing_a_file_of_the_conversation_is_a_read_and_never_asks_google(self, client, google):
         # The photos are brought as soon as their message is on screen; what the visitor sends goes in the message.
         cache.clear()
-        asked = {"conversation_id": str(uuid.uuid7()), "attachment_id": str(uuid.uuid7())}
+        asked = {"key": "k" * 43, "attachment_id": str(uuid.uuid7())}
         file = door(client, "chat.public.attachment", asked)
         assert file.json()["error"]["code"] != "recaptcha_failed"
         assert google.asked == []
@@ -205,11 +205,8 @@ class TestTheDoorAsksGoogle:
         cache.clear()
         sent = door(client, "chat.public.send", first_message(recaptcha_token="tok"))
         assert sent.status_code == 200, sent.content
-        conversation = sent.json()["conversation_id"]
-        assert door(client, "chat.public.messages", {"conversation_id": conversation}).status_code == 200
-        assert door(client, "chat.public.conversations").status_code == 200
-        seen = {"conversation_id": conversation, "until": "2026-01-01T00:00:00+00:00"}
-        assert door(client, "chat.public.read", seen).status_code == 200
+        assert door(client, "chat.public.messages", {"key": sent.json()["key"]}).status_code == 200
+        assert door(client, "chat.public.page").status_code == 200
         assert google.asked == [("tok", "chat_public_send")]
 
     def test_the_assistant_books_by_the_same_operation_without_a_token(self, anytime, google):

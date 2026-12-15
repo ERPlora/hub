@@ -2,10 +2,7 @@
 
 from . import conversations as conversations
 from . import customer_reactions as customer_reactions
-from . import devices as devices
-from . import public as public
 from . import replies as replies
-from . import reply_emails as reply_emails
 from . import sending as sending
 from . import settings as settings
 from . import team_alerts as team_alerts

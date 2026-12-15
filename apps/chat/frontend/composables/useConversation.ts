@@ -1,7 +1,7 @@
 // A customer's conversation on the chat page, read and written through base's public door. A visitor has no session for
 // live queries, so the newest messages are read again every few seconds while the page is in sight. Each message carries
 // a key of its own, the same on a retry, so the server keeps it once; the first one carries the customer's email and
-// starts the conversation.
+// gives the conversation its key.
 import {
   type SupportChatDraft,
   type SupportChatMessage,
@@ -14,7 +14,7 @@ import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { onScopeDispose, shallowRef, watch } from 'vue';
 
 import type { MessagesOut } from '../operations';
-import type { ConversationId } from './useConversationId';
+import type { ConversationKey } from './useConversationKey';
 
 export const REREAD_MS = 10_000;
 const NOT_FOUND = 'chat.conversation_not_found';
@@ -35,23 +35,26 @@ export interface ConversationOptions {
 
 const isLost = (error: unknown): error is ApiError => error instanceof ApiError && error.code === NOT_FOUND;
 
-function useThread(api: ApiClient, conversation: ConversationId) {
+function useThread(api: ApiClient, keys: ConversationKey) {
   const thread = shallowRef<Thread>(EMPTY);
   const loading = shallowRef(false);
   const failed = shallowRef(false);
+  /** Why the key this browser had opens nothing; '' while it does. */
+  const lost = shallowRef('');
   let lastAsked = 0;
   let inFlight = 0;
 
   function forget(error: ApiError): void {
-    conversation.forget(error.message);
+    keys.forget();
     thread.value = EMPTY;
+    lost.value = error.message;
   }
 
   /** Asks for a page and shows what `take` makes of it, unless another was asked for meanwhile. A quiet read (the
    *  page's own, every few seconds) neither says it is loading nor that it failed. */
   async function ask(before: string | undefined, take: (page: MessagesOut) => Thread, quiet = false): Promise<void> {
-    const id = conversation.id.value;
-    if (!id) return;
+    const key = keys.key.value;
+    if (!key) return;
     const asked = ++lastAsked;
     inFlight += 1;
     if (!quiet) {
@@ -59,7 +62,7 @@ function useThread(api: ApiClient, conversation: ConversationId) {
       failed.value = false;
     }
     try {
-      const page = await api.call('chat.public.messages', before ? { conversation_id: id, before } : { conversation_id: id });
+      const page = await api.call('chat.public.messages', before ? { key, before } : { key });
       if (asked !== lastAsked) return;
       thread.value = take(page);
       failed.value = false;
@@ -80,11 +83,11 @@ function useThread(api: ApiClient, conversation: ConversationId) {
   };
   const reading = () => inFlight > 0;
 
-  return { thread, loading, failed, forget, newest, earlier, reading };
+  return { thread, loading, failed, lost, forget, newest, earlier, reading };
 }
 
 /** Runs `read` every `REREAD_MS` while the page is in sight and `on` holds, and at once when the page comes back. */
-function rereadInSight(on: () => boolean, read: () => void, watched: ConversationId['id']): void {
+function rereadInSight(on: () => boolean, read: () => void, watched: ConversationKey['key']): void {
   let timer: ReturnType<typeof setInterval> | undefined;
   const inSight = () => document.visibilityState === 'visible' && on();
   const sync = (): void => {
@@ -104,9 +107,9 @@ function rereadInSight(on: () => boolean, read: () => void, watched: Conversatio
   });
 }
 
-export function useConversation(api: ApiClient, conversation: ConversationId, options: ConversationOptions) {
+export function useConversation(api: ApiClient, keys: ConversationKey, options: ConversationOptions) {
   const newKey = options.newKey ?? (() => globalThis.crypto.randomUUID());
-  const { thread, loading, failed, forget, newest, earlier, reading } = useThread(api, conversation);
+  const { thread, loading, failed, lost, forget, newest, earlier, reading } = useThread(api, keys);
   let clientKey = newKey();
   /** What «Try again» does again: the last that was asked for. */
   let again = loadNewest;
@@ -122,32 +125,30 @@ export function useConversation(api: ApiClient, conversation: ConversationId, op
   }
 
   async function send(draft: SupportChatDraft): Promise<void> {
-    const id = conversation.id.value;
-    const first = id ? { conversation_id: id } : options.contact();
+    const key = keys.key.value;
+    const contact = key ? {} : options.contact();
     let sent;
     try {
-      sent = await api.call('chat.public.send', { ...first, ...draft, client_key: clientKey });
+      sent = await api.call('chat.public.send', { key, ...contact, ...draft, client_key: clientKey });
     } catch (error) {
       if (isLost(error)) forget(error);
       throw error;
     }
     clientKey = newKey();
-    if (!id) conversation.keep(sent.conversation_id);
+    if (!key) keys.keep(sent.key);
     thread.value = withSent(thread.value, sent.message);
     // A page asked for before the message was kept may not carry it.
     if (reading()) void newest(true);
   }
 
   rereadInSight(
-    () => !!conversation.id.value,
+    () => !!keys.key.value,
     () => {
       if (!reading()) void newest(true);
     },
-    conversation.id,
+    keys.key,
   );
-  void conversation.found.then(() => {
-    if (conversation.id.value) void loadNewest();
-  });
+  if (keys.key.value) void loadNewest();
 
-  return { thread, loading, failed, lost: conversation.lost, send, loadEarlier, retry: () => again() };
+  return { thread, loading, failed, lost, send, loadEarlier, retry: () => again() };
 }

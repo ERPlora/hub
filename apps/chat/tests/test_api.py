@@ -1,5 +1,5 @@
 """Chat's routes and its public page's door: the settings over HTTP for the team, and the page's calls as its script
-makes them, through ``/p/<slug>/api/<operation>``, for business A's host, with the device's cookie its browser keeps."""
+makes them, through ``/p/<slug>/api/<operation>``, for business A's host, with the conversation's key in the body."""
 
 import base64
 import json
@@ -9,8 +9,7 @@ import pytest
 from live.ninja import ensure_api_parity
 
 from apps.chat.api import router
-from apps.chat.keys import COOKIE, COOKIE_AGE, key_for
-from apps.chat.models import Settings
+from apps.chat.models import Conversation, Settings
 from apps.email_inbox.tests.conftest import make_user
 from base.tests.routes import bound_routes, published_routes, spa_routes
 from config.api import api
@@ -75,7 +74,7 @@ def test_the_owner_closes_the_chat_over_http(owner_client):
     )
     assert saved.status_code == 200, saved.content
     read = owner_client.get("/api/chat/settings", HTTP_HOST=HOST).json()
-    assert (read["open"], read["website_button"]) == (False, True)
+    assert (read["open"], read["website_button"]) == (False, False)
     assert read["page_url"].endswith(f"/p/{A.key}/chat")
 
 
@@ -86,8 +85,8 @@ def test_an_employee_has_no_chat_settings(client, make_user):
 
 def test_an_employee_reads_answers_and_closes_a_conversation_over_http(client, make_user):
     client.force_login(make_user("luis", role="hub_employee"))
-    sent = door(client, "chat.public.send", first_message()).json()
-    conversation = sent["conversation_id"]
+    door(client, "chat.public.send", first_message())
+    conversation = str(Conversation.objects.get().id)
     listed = client.get("/api/chat/conversations", {"unread": "true"}, HTTP_HOST=HOST).json()
     assert [row["id"] for row in listed["rows"]] == [conversation]
     answer = {"conversation_id": conversation, "text": "Sí, a las 10", "client_key": str(uuid.uuid4())}
@@ -105,7 +104,8 @@ def test_an_employee_reads_answers_and_closes_a_conversation_over_http(client, m
 @pytest.mark.usefixtures("hub_files")
 def test_an_answer_takes_the_photos_of_a_phone(client, make_user):
     client.force_login(make_user("luis", role="hub_employee"))
-    conversation = door(client, "chat.public.send", first_message()).json()["conversation_id"]
+    door(client, "chat.public.send", first_message())
+    conversation = str(Conversation.objects.get().id)
     photo = base64.b64encode(b"\xff\xd8" + b"x" * (4 * 1024 * 1024)).decode()
     answer = {
         "conversation_id": conversation,
@@ -130,45 +130,32 @@ def test_the_page_is_served_without_a_session(client):
 def test_the_page_reads_whose_it_is_through_the_door(client):
     page = door(client, "chat.public.page")
     assert page.status_code == 200, page.content
-    assert (page.json()["open"], page.json()["website_button"]) == (True, True)
+    assert (page.json()["open"], page.json()["website_button"]) == (True, False)
 
 
-def test_the_first_message_leaves_the_device_s_cookie_only_for_the_business_s_pages(client):
-    sent = door(client, "chat.public.send", first_message())
+def test_a_customer_starts_a_conversation_and_follows_it_with_its_key_and_no_cookie(client):
+    sent = door(client, "chat.public.send", first_message(), HTTP_ACCEPT_LANGUAGE="es")
     assert sent.status_code == 200, sent.content
-    cookie = sent.cookies[COOKIE]
-    assert (cookie["path"], cookie["max-age"], cookie["httponly"], cookie["samesite"]) == (
-        f"/p/{A.key}/", COOKIE_AGE, True, "Lax",
-    )  # fmt: skip
-
-
-def test_a_customer_starts_and_follows_a_conversation_from_the_same_browser(client):
-    sent = door(client, "chat.public.send", first_message(), HTTP_ACCEPT_LANGUAGE="es").json()
-    conversation = sent["conversation_id"]
-    door(client, "chat.public.send", {"text": "¿Seguís ahí?", "conversation_id": conversation, "client_key": str(uuid.uuid4())})
-    listed = door(client, "chat.public.conversations").json()["conversations"]
-    assert [row["id"] for row in listed] == [conversation]
-    read = door(client, "chat.public.messages", {"conversation_id": conversation}).json()
+    assert not sent.cookies
+    key = sent.json()["key"]
+    door(client, "chat.public.send", {"text": "¿Seguís ahí?", "key": key, "client_key": str(uuid.uuid4())})
+    read = door(client, "chat.public.messages", {"key": key}).json()
     assert [message["text"] for message in read["messages"]] == ["Hola", "¿Seguís ahí?"]
 
 
-def test_another_browser_opens_the_conversation_with_the_link_of_an_email(client):
-    sent = door(client, "chat.public.send", first_message()).json()
-    client.cookies.clear()
-    assert door(client, "chat.public.conversations").json()["conversations"] == []
-    opened = door(client, "chat.public.open", {"key": key_for(uuid.UUID(sent["conversation_id"]))})
-    assert opened.status_code == 200, opened.content
-    assert COOKIE in opened.cookies
-    assert [row["id"] for row in door(client, "chat.public.conversations").json()["conversations"]] == [
-        sent["conversation_id"]
-    ]
+def test_a_key_that_opens_nothing_answers_404_in_the_visitor_s_language(client):
+    refused = door(client, "chat.public.messages", {"key": "k" * 43}, HTTP_ACCEPT_LANGUAGE="es")
+    assert refused.status_code == 404
+    assert refused.json()["error"] == {
+        "code": "chat.conversation_not_found",
+        "message": "Este enlace ya no abre ninguna conversación. Puedes empezar otra.",
+    }
 
 
-def test_an_email_that_is_no_address_is_refused_on_its_field_and_leaves_no_cookie(client):
+def test_an_email_that_is_no_address_is_refused_on_its_field(client):
     refused = door(client, "chat.public.send", first_message(email="carmen"))
     assert refused.status_code == 422
     assert set(refused.json()["error"]["fields"]) == {"email"}
-    assert COOKIE not in refused.cookies
 
 
 def test_a_closed_chat_answers_409_in_the_visitor_s_language(client):

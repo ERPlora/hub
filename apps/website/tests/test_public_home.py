@@ -325,8 +325,18 @@ def test_an_open_chat_that_wants_it_puts_its_button_on_the_page(client):
     assert 'aria-label="Escribir a Pepe&#x27;s Bistro"' in visit(client, language="es").content.decode()
 
 
-def test_with_the_chat_closed_the_page_has_no_button(client):
+def test_until_the_business_switches_it_on_the_page_has_no_button(client, monkeypatch):
+    # The chat is open from the start; its website button is not, neither before its settings are saved nor after.
+    publish()
+    assert chat_buttons(visit(client).content.decode()) == []
     run("chat.settings.update", {"open": False})
+    run("chat.settings.update", {"open": True})
+    later(monkeypatch, 61)
+    assert chat_buttons(visit(client).content.decode()) == []
+
+
+def test_with_the_chat_closed_the_page_has_no_button(client):
+    run("chat.settings.update", {"open": False, "website_button": True})
     publish()
     assert chat_buttons(visit(client).content.decode()) == []
 

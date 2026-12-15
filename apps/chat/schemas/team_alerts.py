@@ -7,7 +7,17 @@ from uuid import UUID
 from ninja import Field, Schema
 
 from apps.chat.schemas import CONVERSATION_ID
-from apps.chat.schemas.reply_emails import LetterOut
+
+
+class RunOut(Schema):
+    queued: int = Field(description="How many conversations this run handed over to be emailed.")
+
+
+class LetterOut(Schema):
+    to: str = Field(description="Who the email goes to.")
+    subject: str = Field(description="The email's subject.")
+    body: str = Field(description="The email's text.")
+    key: UUID = Field(description="Names the email: sent again, it is the same email.")
 
 
 class AlertClaimOut(Schema):

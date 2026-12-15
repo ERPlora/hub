@@ -4,12 +4,12 @@ customer's card or their email. The email only reaches whoever sees the customer
 from uuid import UUID
 
 from django.db.models import Q, QuerySet
+from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.chat.models import Conversation
-from apps.chat.queries.devices import GONE, NOT_FOUND_CODE
 from apps.chat.schemas import ConversationRef
 from apps.chat.schemas.conversations import ConversationListIn, ConversationOut, ConversationPage
 from apps.customer.queries.contact import masked_address, sees_contact
@@ -20,6 +20,8 @@ REPLY = "chat.reply"
 RECEIVE = "chat.receive"
 #: A conversation with a message of the customer nobody of the team has read.
 UNREAD = Q(unread_since__isnull=False)
+NOT_FOUND_CODE = "chat.conversation_not_found"
+GONE = _("This conversation no longer exists.")
 
 
 def find_conversation(conversation_id: UUID, *, lock: bool = False) -> Conversation:

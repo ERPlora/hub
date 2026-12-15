@@ -88,7 +88,7 @@ def alert_letters(ctx: OperationContext, row: Conversation) -> list[dict]:
                     "to": address,
                     "subject": str(SUBJECT) % {"customer": customer},
                     "body": render_to_string("chat/team_alert.txt", {**said, "customer": customer}),
-                    "key": uuid.uuid5(KEYS, f"{row.id}:{row.unread_since.isoformat()}:{person.actor.get_username()}"),
+                    "key": uuid.uuid5(KEYS, f"{row.id}:{row.unread_since.isoformat()}:{person.actor.pk}"),
                 }
             )
     return letters

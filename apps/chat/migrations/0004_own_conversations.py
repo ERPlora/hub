@@ -61,6 +61,11 @@ class Migration(migrations.Migration):
             ],
         ),
         migrations.RunPython(migrations.RunPython.noop, forget_own_conversations),
+        migrations.AlterField(
+            model_name='settings',
+            name='website_button',
+            field=models.BooleanField(default=False, verbose_name='button on the website'),
+        ),
         migrations.AddField(
             model_name='settings',
             name='is_open',
@@ -98,23 +103,8 @@ class Migration(migrations.Migration):
         ),
         migrations.AddField(
             model_name='conversation',
-            name='customer_seen_at',
-            field=models.DateTimeField(blank=True, null=True, verbose_name='seen by the customer until'),
-        ),
-        migrations.AddField(
-            model_name='conversation',
-            name='customer_emailed_until',
-            field=models.DateTimeField(blank=True, null=True, verbose_name='emailed to the customer until'),
-        ),
-        migrations.AddField(
-            model_name='conversation',
             name='team_alerted_at',
             field=models.DateTimeField(blank=True, null=True, verbose_name='team alerted at'),
-        ),
-        migrations.AddField(
-            model_name='conversation',
-            name='email_claimed_until',
-            field=models.DateTimeField(blank=True, null=True, verbose_name='email to the customer claimed until'),
         ),
         migrations.AddField(
             model_name='conversation',
@@ -162,34 +152,6 @@ class Migration(migrations.Migration):
             options={
                 'verbose_name': 'chat file',
                 'verbose_name_plural': 'chat files',
-            },
-        ),
-        migrations.CreateModel(
-            name='Device',
-            fields=[
-                ('id', models.UUIDField(default=uuid.uuid7, editable=False, primary_key=True, serialize=False)),
-                ('custom_data', models.JSONField(blank=True, db_default={}, default=dict, editable=False, verbose_name='custom data')),
-                ('key_hash', models.CharField(max_length=64, unique=True, verbose_name='key hash')),
-                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='created at')),
-            ],
-            options={
-                'verbose_name': 'chat device',
-                'verbose_name_plural': 'chat devices',
-            },
-        ),
-        migrations.CreateModel(
-            name='DeviceConversation',
-            fields=[
-                ('id', models.UUIDField(default=uuid.uuid7, editable=False, primary_key=True, serialize=False)),
-                ('custom_data', models.JSONField(blank=True, db_default={}, default=dict, editable=False, verbose_name='custom data')),
-                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='created at')),
-                ('conversation', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='devices', to='chat.conversation', verbose_name='conversation')),
-                ('device', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='held', to='chat.device', verbose_name='device')),
-            ],
-            options={
-                'verbose_name': "chat device's conversation",
-                'verbose_name_plural': "chat devices' conversations",
-                'constraints': [models.UniqueConstraint(fields=('device', 'conversation'), name='chat_device_conversation_once')],
             },
         ),
     ]

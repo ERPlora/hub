@@ -68,10 +68,10 @@ describe('reCAPTCHA on the sends of a public page', () => {
     const d = { ...deps(json(200, {}), doc(ON)), recaptchaToken: token };
     const door = openPublicDoor(CONFIG, CHAT, d);
     await door.api.call('chat.public.send', MESSAGE);
-    await door.api.call('chat.public.messages', { conversation_id: 'c1' });
+    await door.api.call('chat.public.messages', { key: 'k' });
     expect(token.mock.calls).toEqual([['site-key', 'chat_public_send']]);
     expect(body(d, 0)).toEqual({ ...MESSAGE, recaptcha_token: 'tok' });
-    expect(body(d, 1)).toEqual({ conversation_id: 'c1' });
+    expect(body(d, 1)).toEqual({ key: 'k' });
     expect(door.recaptchaSiteKey).toBe('site-key');
   });
 

@@ -16,7 +16,6 @@ from django.apps import apps
 from django.core import checks
 from django.test import Client
 from django.urls import resolve
-from live.operations import registry
 
 from apps.appointment.models.appointments import Appointment
 from apps.online_booking.models import Booking
@@ -29,7 +28,7 @@ from apps.online_booking.tests.conftest import (
     no_rule_of_hours,
     open_salon,
 )
-from base import activation, public_door
+from base import activation
 from base.image_catalog import catalog_image
 from base.media import media
 from base.models.activation import AppActivation
@@ -230,43 +229,6 @@ def test_a_call_is_posted_with_the_page_s_csrf_token(hub_a):
         f"/p/{A.key}/api/online_booking.public.page", "{}", content_type="application/json", HTTP_HOST=HOST
     )
     assert forged.status_code == 403
-
-
-# A cookie the page's operation asks to leave: a visitor's device, remembered by the page
-
-
-def keeping_a_cookie(monkeypatch) -> None:
-    """The booking page's read, asking first to leave a cookie on its answer."""
-    op = registry.get("online_booking.public.page")
-    answer = op.fn
-
-    def keeps(ctx, data):
-        public_door.keep_cookie(ctx.request, "chat_device", "d3v1ce", 3600)
-        return answer(ctx, data)
-
-    monkeypatch.setattr(op, "fn", keeps)
-
-
-@pytest.mark.parametrize("secure", [True, False])
-def test_a_call_that_answers_leaves_the_cookie_its_operation_asked_for_only_to_the_business_s_pages(
-    client, monkeypatch, settings, secure
-):
-    settings.SESSION_COOKIE_SECURE = secure
-    open_salon()
-    keeping_a_cookie(monkeypatch)
-    answered = door(client, "online_booking.public.page")
-    assert answered.status_code == 200
-    cookie = answered.cookies["chat_device"]
-    assert (cookie.value, cookie["path"], cookie["max-age"]) == ("d3v1ce", f"/p/{A.key}/", 3600)
-    assert (cookie["httponly"], cookie["samesite"], bool(cookie["secure"])) == (True, "Lax", secure)
-
-
-def test_a_call_refused_leaves_no_cookie(client, monkeypatch):
-    # No settings saved yet: the page is off, and its read refuses once it has asked for the cookie.
-    keeping_a_cookie(monkeypatch)
-    refused = door(client, "online_booking.public.page")
-    assert (refused.status_code, refused.json()["error"]["code"]) == (404, "online_booking.page_disabled")
-    assert "chat_device" not in refused.cookies
 
 
 # A customer's personal link: the page, with a key its route reads and the door never does

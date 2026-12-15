@@ -18,6 +18,8 @@ import en from '../locale/en.json';
 import es from '../locale/es.json';
 
 export { business } from '../../../../base/frontend/__tests__/business';
+/** The browser's localStorage, which the test environment does not give: `vi.stubGlobal('localStorage', …)`. */
+export { memoryStorage } from '../../../../base/frontend/__tests__/mount-base';
 
 /** Owner or admin: the chat's settings (apps.py `role_permissions`). */
 export const OWNER: SessionMe = withMenu('chat', {

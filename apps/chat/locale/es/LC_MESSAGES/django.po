@@ -152,22 +152,9 @@ msgstr "último mensaje, principio"
 msgid "unread since"
 msgstr "sin leer desde"
 
-#: models.py:68
-msgid "seen by the customer until"
-msgstr "visto por el cliente hasta"
-
-# | msgid "Chat closed to customers"
-#: models.py:69
-msgid "emailed to the customer until"
-msgstr "enviado por correo al cliente hasta"
-
 #: models.py:70
 msgid "team alerted at"
 msgstr "equipo avisado el"
-
-#: models.py:71
-msgid "email to the customer claimed until"
-msgstr "correo al cliente tomado hasta"
 
 #: models.py:72
 msgid "email to the team claimed until"
@@ -254,34 +241,6 @@ msgstr "archivo del chat"
 msgid "chat files"
 msgstr "archivos del chat"
 
-# | msgid "updated at"
-#: models.py:130 models.py:147
-msgid "created at"
-msgstr "creado el"
-
-#: models.py:133
-msgid "chat device"
-msgstr "dispositivo del chat"
-
-# | msgid "chat settings"
-#: models.py:134
-msgid "chat devices"
-msgstr "dispositivos del chat"
-
-#: models.py:143
-msgid "device"
-msgstr "dispositivo"
-
-# | msgid "chat conversation"
-#: models.py:150
-msgid "chat device's conversation"
-msgstr "conversación de un dispositivo del chat"
-
-# | msgid "chat conversations"
-#: models.py:151
-msgid "chat devices' conversations"
-msgstr "conversaciones de los dispositivos del chat"
-
 #: queries/attachments.py:26
 msgid "The file could not be brought. Try again."
 msgstr "No se ha podido traer el archivo. Inténtalo de nuevo."
@@ -290,14 +249,9 @@ msgstr "No se ha podido traer el archivo. Inténtalo de nuevo."
 msgid "That file is no longer in this conversation."
 msgstr "Ese archivo ya no está en esta conversación."
 
-#: queries/devices.py:14
+#: queries/conversations.py:24
 msgid "This conversation no longer exists."
 msgstr "Esta conversación ya no existe."
-
-#: queries/reply_emails.py:35
-#, python-format
-msgid "%(business)s has answered you in the chat"
-msgstr "%(business)s te ha contestado en el chat"
 
 #: queries/team_alerts.py:39
 #, python-format
@@ -324,7 +278,7 @@ msgstr[0] "Hasta %(count)d archivo y %(mb)d MB en total."
 msgstr[1] "Hasta %(count)d archivos y %(mb)d MB en total."
 msgstr[2] "Hasta %(count)d archivos y %(mb)d MB en total."
 
-#: services/public.py:17
+#: queries/public.py:23
 msgid "This link no longer opens any conversation. You can start another."
 msgstr "Este enlace ya no abre ninguna conversación. Puedes empezar otra."
 
@@ -395,24 +349,6 @@ msgstr "Chat · {display_name}"
 #: apps.py:92
 msgid "New chat message"
 msgstr "Mensaje nuevo en el chat"
-
-#: templates/chat/reply_email.txt:1
-#, python-format
-msgid "%(business)s has answered you in the chat:"
-msgstr "%(business)s te ha contestado en el chat:"
-
-#: templates/chat/reply_email.txt:5
-#, python-format
-msgid "Files: %(names)s"
-msgstr "Archivos: %(names)s"
-
-#: templates/chat/reply_email.txt:7
-msgid "Continue in the chat:"
-msgstr "Seguir en el chat:"
-
-#: templates/chat/reply_email.txt:9
-msgid "To answer, write in the chat: replies to this email reach nobody."
-msgstr "Para contestar, escribe en el chat: las respuestas a este correo no le llegan a nadie."
 
 #: templates/chat/team_alert.txt:1
 #, python-format

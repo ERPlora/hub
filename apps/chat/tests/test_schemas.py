@@ -1,7 +1,6 @@
 """Chat's schemas: the settings, and what the public page may send, refused by field before anything runs."""
 
 import base64
-import datetime as dt
 import uuid
 
 import pytest
@@ -9,7 +8,7 @@ from pydantic import ValidationError
 
 from apps.chat.schemas import SettingsIn
 from apps.chat.schemas.messages import AttachmentIn, MessagesIn
-from apps.chat.schemas.public import PublicReadIn, PublicSendIn
+from apps.chat.schemas.public import PublicAttachmentIn, PublicMessagesIn, PublicSendIn
 from base.public_recaptcha import RecaptchaIn
 
 
@@ -27,13 +26,15 @@ def test_a_message_is_a_send_reCAPTCHA_assesses():
 
 def test_the_first_message_brings_the_email_trimmed_and_no_name():
     data = send(email=" carmen@correo.example ")
-    assert (data.conversation_id, data.email) == (None, "carmen@correo.example")
+    assert (data.key, data.email) == ("", "carmen@correo.example")
     assert "name" not in PublicSendIn.model_json_schema()["properties"]
 
 
-def test_the_next_ones_name_their_conversation():
-    conversation = uuid.uuid7()
-    assert send(conversation_id=str(conversation)).conversation_id == conversation
+def test_the_next_ones_carry_their_conversation_s_key_trimmed_and_never_a_long_one():
+    assert send(key=" " + "k" * 43 + " ").key == "k" * 43
+    with pytest.raises(ValidationError) as error:
+        send(key="k" * 65)
+    assert failed_fields(error) == {("key",)}
 
 
 def test_an_email_that_is_no_address_is_refused_by_its_field():
@@ -82,18 +83,21 @@ def test_the_messages_are_read_by_pages_of_at_most_a_hundred():
         MessagesIn.model_validate({"conversation_id": conversation, "limit": 101})
 
 
+def test_the_page_reads_its_messages_by_the_conversation_s_key_by_pages_of_at_most_a_hundred():
+    assert PublicMessagesIn.model_validate({"key": "k" * 43}).limit == 50
+    with pytest.raises(ValidationError):
+        PublicMessagesIn.model_validate({"key": "k" * 43, "limit": 101})
+    with pytest.raises(ValidationError) as error:
+        PublicMessagesIn.model_validate({"key": "  "})
+    assert failed_fields(error) == {("key",)}
+
+
 def test_a_file_is_asked_by_its_conversation_and_its_id():
     conversation, attachment = uuid.uuid7(), uuid.uuid7()
     data = AttachmentIn.model_validate({"conversation_id": str(conversation), "attachment_id": str(attachment)})
     assert (data.conversation_id, data.attachment_id) == (conversation, attachment)
-
-
-def test_what_the_page_showed_is_a_moment_with_its_zone():
-    conversation = str(uuid.uuid7())
-    read = PublicReadIn.model_validate({"conversation_id": conversation, "until": "2026-12-13T10:00:00+01:00"})
-    assert read.until == dt.datetime(2026, 12, 13, 9, 0, tzinfo=dt.UTC)
-    with pytest.raises(ValidationError):
-        PublicReadIn.model_validate({"conversation_id": conversation, "until": "2026-12-13T10:00:00"})
+    public = PublicAttachmentIn.model_validate({"key": "k" * 43, "attachment_id": str(attachment)})
+    assert (public.key, public.attachment_id) == ("k" * 43, attachment)
 
 
 def test_the_settings_change_only_what_is_sent():

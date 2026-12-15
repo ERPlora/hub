@@ -1,5 +1,4 @@
-"""Chat's models: its settings, and its own conversations with their messages, their files and the devices of the
-customers that hold them."""
+"""Chat's models: its settings, and its own conversations with their messages and their files."""
 
 from django.db import models
 from django.db.models import Q
@@ -10,17 +9,17 @@ from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
 ACTOR_MAX_LENGTH = 128
-#: SHA-256 in hex: what is kept of a conversation's key and of a device's.
+#: SHA-256 in hex: what is kept of a conversation's key.
 HASH_LENGTH = 64
 PREVIEW_LENGTH = 160
 
 
 class Settings(UUIDModel):
-    """The chat's settings: one row at most; without it, the chat open to customers and the website button shown."""
+    """The chat's settings: one row at most; without it, the chat open to customers and the website button hidden."""
 
     singleton = models.BooleanField(_("single row"), default=True, editable=False)
     is_open = models.BooleanField(_("open to customers"), default=True, db_default=True)
-    website_button = models.BooleanField(_("button on the website"), default=True)
+    website_button = models.BooleanField(_("button on the website"), default=False)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True)
     updated_by = models.CharField(_("updated by"), max_length=ACTOR_MAX_LENGTH, blank=True)
 
@@ -64,11 +63,7 @@ class Conversation(UUIDModel):
     )
     # The customer's first message nobody of the team has read yet; empty: read.
     unread_since = models.DateTimeField(_("unread since"), null=True, blank=True)
-    # Up to which answer of the team the chat page showed in sight, and up to which one an email carried.
-    customer_seen_at = models.DateTimeField(_("seen by the customer until"), null=True, blank=True)
-    customer_emailed_until = models.DateTimeField(_("emailed to the customer until"), null=True, blank=True)
     team_alerted_at = models.DateTimeField(_("team alerted at"), null=True, blank=True)
-    email_claimed_until = models.DateTimeField(_("email to the customer claimed until"), null=True, blank=True)
     alert_claimed_until = models.DateTimeField(_("email to the team claimed until"), null=True, blank=True)
     updated_at = models.DateTimeField(_("updated at"), auto_now=True, db_default=Now())
 
@@ -121,37 +116,3 @@ class Attachment(UUIDModel):
 
     def __str__(self) -> str:
         return self.name
-
-
-class Device(UUIDModel):
-    """A customer's browser, which the chat page remembers by a cookie: only the hash of its key is kept."""
-
-    key_hash = models.CharField(_("key hash"), max_length=HASH_LENGTH, unique=True)
-    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
-
-    class Meta:
-        verbose_name = _("chat device")
-        verbose_name_plural = _("chat devices")
-
-    def __str__(self) -> str:
-        return str(self.pk)
-
-
-class DeviceConversation(UUIDModel):
-    """A conversation a device started, or opened with the link of an email: the only ones it sees."""
-
-    device = models.ForeignKey(Device, on_delete=models.CASCADE, related_name="held", verbose_name=_("device"))
-    conversation = models.ForeignKey(
-        Conversation, on_delete=models.CASCADE, related_name="devices", verbose_name=_("conversation")
-    )
-    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
-
-    class Meta:
-        verbose_name = _("chat device's conversation")
-        verbose_name_plural = _("chat devices' conversations")
-        constraints = [
-            models.UniqueConstraint(fields=["device", "conversation"], name="chat_device_conversation_once"),
-        ]
-
-    def __str__(self) -> str:
-        return str(self.pk)
