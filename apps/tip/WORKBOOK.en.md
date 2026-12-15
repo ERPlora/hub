@@ -350,7 +350,7 @@ cash register session to record a tip in cash.".
 Involved: TIP-F08, CASH_REGISTER-F18
 
 ### TIP-F06 Adjust or void a tip
-<!-- from WORKBOOK.md sha256:2a1bc307d9e9 -->
+<!-- from WORKBOOK.md sha256:d79606138753 -->
 Status: done
 Vertical: common
 Actor: manager, assistant
@@ -366,7 +366,8 @@ Out: the tip adjusted or voided, with who, when and why (announces: `tip.tip.adj
 In the open cash session, the difference comes in or goes out in its payment method (CASH_REGISTER-F18): a session
 already closed is never touched.
 If it fails: with no reason, "Write the reason."; a tip already voided does not change: "That tip is voided: it no
-longer changes.".
+longer changes."; nor does one of a day already distributed: "That day is already distributed: reopen it to change its
+tips.". Asked of the assistant, its card does not show: it says so before the "yes".
 Involved: SALE-F30, SALE-F31, CASH_REGISTER-F18
 
 ### TIP-F07 Declare the shift's cash tips
@@ -556,7 +557,7 @@ in Staff.". Without tips this week, "You have no tips this week yet.". The loadi
 Involved: STAFF-F03, TIP-F12
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:404d6b842b19 -->
+<!-- from WORKBOOK.md sha256:60483962d336 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text) and the API, with the same
 rules and the same permissions. A tip is named by its sale ("the tip of 20261114-0007") and a person, by their
@@ -566,11 +567,13 @@ A rule, a sale, a payment method, a tip or a role said in words is found as the 
 assistant's card shows what it finds: "Floor pool" when "floor pool" was said, "Card" when "card" was said, "Waiter"
 when "waiter" was said. If what was said fits several or none (a sale that does not exist or is voided, two payment
 methods of the type said, a sale with two tips, a role the business does not have or has retired), no card comes up:
-the assistant hears which ones fit, or that it does not exist, and asks which one. The "yes" holds
+the assistant hears which ones fit, or that it does not exist, and asks which one. Nor does one come up for what the
+action is going to refuse, such as adjusting or voiding a tip already voided or of a day already distributed: the
+assistant says why before the "yes". The "yes" holds
 only for what the card showed: if the sale gets another tip before confirming, nothing is touched.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:709958ea9e29 -->
+<!-- from WORKBOOK.md sha256:248cb132ce75 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -580,7 +583,7 @@ only for what the card showed: if the sale gets another tip before confirming, n
 | One tip, by its id or by its sale's number (the active one) | view tips | F06 | `tip.tip.get` |
 | The sale said when recording a tip: what the assistant's card reads to name it and what it checks before showing it; it is not an assistant tool and has no API route | record | F03, F04 | `tip.tip.sale` |
 | The payment method said when recording a tip, likewise | record | F03, F04 | `tip.tip.method` |
-| The tip said by its sale's number when adjusting or voiding it, likewise | manage | F06 | `tip.tip.find` |
+| The tip that is adjusted or voided, by its id or by its sale's number, likewise; one already voided or of a day already distributed draws no card | manage | F06 | `tip.tip.find` |
 | A role said on a line of a rule (of the pool, or the one that gives or receives in a tip-out), likewise | manage | F08, F09 | `tip.rule.role` |
 | Every role of the lines of a rule, checked before showing the card to create or change it; it is not an assistant tool and has no API route | manage | F08, F09 | `tip.rule.roles` |
 | The distribution rules | manage | F08, F09 | `tip.policy.get` |

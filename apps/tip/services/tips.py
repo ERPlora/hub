@@ -17,9 +17,9 @@ from apps.staff.models import Member
 from apps.staff.queries.reads import live_members
 from apps.tip import events
 from apps.tip.models import Tip
-from apps.tip.queries import find_tip, tip_row
-from apps.tip.queries.days import business_today, day_of
-from apps.tip.queries.pools import TO_ADD, TO_CHANGE, refuse_on_settled
+from apps.tip.queries import find_tip, still_changes, tip_row
+from apps.tip.queries.days import business_today
+from apps.tip.queries.pools import TO_ADD, refuse_on_settled
 from apps.tip.queries.said import tipped_sale
 from apps.tip.schemas import TipAddIn, TipOut, TipPatchIn, TipVoidIn
 from apps.tip.services import drawer
@@ -27,7 +27,6 @@ from apps.tip.services import drawer
 MEMBER_NOT_FOUND = _("That person is not on the team: choose someone from Staff.")
 ATTEMPT_KEY_REUSED = _("That attempt already recorded another tip.")
 ATTEMPT_IN_PROGRESS = _("That tip is being recorded right now: try again in a moment.")
-TIP_VOIDED = _("That tip is voided: it no longer changes.")
 
 
 def _sale(data: TipAddIn) -> Sale | None:
@@ -61,12 +60,6 @@ def _the_same(done: Tip, data: TipAddIn) -> Tip:
 def _attempted(key: str | None) -> Tip | None:
     """The tip the charge's attempt ``key`` already recorded, if any."""
     return Tip.objects.filter(attempt_key=key).first() if key else None
-
-
-def _still_active(tip: Tip) -> None:
-    if tip.status == Tip.Status.VOIDED:
-        raise Conflict(str(TIP_VOIDED), code="tip.tip_voided")
-    refuse_on_settled(day_of(tip.created_at), TO_CHANGE)
 
 
 @operation(
@@ -152,8 +145,7 @@ def _figures(tip: Tip) -> dict:
     },
 )
 def update_tip(ctx: OperationContext, data: TipPatchIn) -> dict:
-    tip = find_tip(data, lock=True)
-    _still_active(tip)
+    tip = still_changes(find_tip(data, lock=True))
     member = _member(data.member_id, None) if data.member_id else tip.member
     amount = tip.amount if data.amount is None else data.amount
     if amount == tip.amount and member == tip.member:
@@ -223,7 +215,6 @@ def void_one(ctx: OperationContext, tip: Tip, by: str, reason: str, *, with_its_
     },
 )
 def void_tip(ctx: OperationContext, data: TipVoidIn) -> dict:
-    tip = find_tip(data, lock=True)
-    _still_active(tip)
+    tip = still_changes(find_tip(data, lock=True))
     void_one(ctx, tip, actor(ctx), data.reason)
     return tip_row(tip)

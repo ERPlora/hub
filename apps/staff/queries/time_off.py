@@ -23,7 +23,15 @@ from base.queries.ownership import Owned
 from base.text_search import contains_text
 
 from .reads import _page, business_today, own_member
-from .time_off_reads import TIME_OFF_NOT_FOUND, _away_on, _name_approvers, _with_approver, live_time_off, load_time_off
+from .time_off_reads import (
+    TIME_OFF_NOT_FOUND,
+    _away_on,
+    _name_approvers,
+    _with_approver,
+    live_time_off,
+    load_time_off,
+    refuse_to_cancel,
+)
 
 TIME_OFF_ORDER = {
     "start_date": ("start_date",),
@@ -140,7 +148,24 @@ def time_off_detail(ctx: OperationContext, data: ByIdIn) -> TimeOff:
     ai=INTERNAL,
 )
 def get_time_off(ctx: OperationContext, data: ByIdIn) -> TimeOff:
-    time_off = live_time_off().filter(pk=data.id).first()
+    return _named(ctx, data)
+
+
+# Not an assistant tool: the request a cancel takes, checked before its card as the cancel judges it.
+@operation(
+    "staff.time_off.cancellable",
+    kind="query",
+    permission="staff.request_time_off",
+    input=ByIdIn,
+    output=TimeOffNamedOut,
+    ai=INTERNAL,
+)
+def cancellable_time_off(ctx: OperationContext, data: ByIdIn) -> TimeOff:
+    return refuse_to_cancel(ctx, _named(ctx, data))
+
+
+def _named(ctx: OperationContext, data: ByIdIn) -> TimeOff:
+    time_off = live_time_off().select_related("member").filter(pk=data.id).first()
     if time_off is None:
         raise NotFound(str(TIME_OFF_NOT_FOUND))
     days = _days_of(time_off, ctx.language)

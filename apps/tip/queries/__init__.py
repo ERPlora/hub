@@ -19,8 +19,9 @@ from apps.sale.schemas.fields import EmptyIn
 from apps.staff.models import Member
 from apps.staff.queries.reads import live_members
 from apps.tip.models import Settings, Tip
-from apps.tip.queries.days import active_tips, business_today, day_start
+from apps.tip.queries.days import active_tips, business_today, day_of, day_start
 from apps.tip.queries.policy import SHIFTS, SHIFTS_PAGE
+from apps.tip.queries.pools import TO_CHANGE, refuse_on_settled
 from apps.tip.schemas import (
     MineOut,
     ReportIn,
@@ -44,6 +45,7 @@ from . import said as said, split as split
 
 TIP_NOT_FOUND = _("That tip no longer exists.")
 SEVERAL_TIPS = _("The sale %(number)s has several tips: say which one by its id.")
+TIP_VOIDED = _("That tip is voided: it no longer changes.")
 MEMBER_NOT_LINKED = _("Your user is not linked to any staff record: ask a manager to link it in Staff.")
 
 #: A payment method's suggestions from the factory: 3 %, 5 % and 10 % (what is usual in Spain, the WORKBOOK says).
@@ -192,6 +194,14 @@ def find_tip(ref: TipRefIn, *, lock: bool = False) -> Tip:
     return tips().get(pk=rows[0].pk)
 
 
+def still_changes(tip: Tip) -> Tip:
+    """``tip`` unless it no longer changes: voided, or of a day already distributed."""
+    if tip.status == Tip.Status.VOIDED:
+        raise Conflict(str(TIP_VOIDED), code="tip.tip_voided")
+    refuse_on_settled(day_of(tip.created_at), TO_CHANGE)
+    return tip
+
+
 @operation(
     "tip.tip.get",
     kind="query",
@@ -217,8 +227,8 @@ def get_tip(ctx: OperationContext, params: TipRefIn) -> dict:
     return tip_row(tip)
 
 
-# Not an assistant tool: the tip an adjustment or a void takes by its sale's number, found as they find it and asked for
-# with the permission they ask for; checked before their card, which names it.
+# Not an assistant tool: the tip an adjustment or a void takes, found and refused as they find and refuse it and asked
+# for with the permission they ask for; checked before their card, which names it.
 @operation(
     "tip.tip.find",
     kind="query",
@@ -228,7 +238,7 @@ def get_tip(ctx: OperationContext, params: TipRefIn) -> dict:
     ai=INTERNAL,
 )
 def find_said_tip(ctx: OperationContext, params: TipRefIn) -> dict:
-    return tip_row(find_tip(params))
+    return tip_row(still_changes(find_tip(params)))
 
 
 def own_member_id(ctx: OperationContext) -> UUID | None:

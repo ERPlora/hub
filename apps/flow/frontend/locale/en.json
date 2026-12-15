@@ -1640,6 +1640,7 @@
       "staff__settings__update": "Change the staff settings",
       "staff__time_off__approve": "Approve time off",
       "staff__time_off__cancel": "Cancel time off",
+      "staff__time_off__cancellable": "Find the time off to cancel",
       "staff__time_off__create": "Record time off",
       "staff__time_off__get": "Read a time off without its reason",
       "staff__time_off__detail": "Read a time off",

@@ -1640,6 +1640,7 @@
       "staff__settings__update": "Cambiar los ajustes del personal",
       "staff__time_off__approve": "Aprobar una ausencia",
       "staff__time_off__cancel": "Anular una ausencia",
+      "staff__time_off__cancellable": "Buscar la ausencia que se anula",
       "staff__time_off__create": "Apuntar una ausencia",
       "staff__time_off__get": "Leer una ausencia sin su motivo",
       "staff__time_off__detail": "Leer una ausencia",

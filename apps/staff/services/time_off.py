@@ -5,14 +5,21 @@ from uuid import UUID
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import Conflict, NotFound, PermissionDenied
+from live.errors import Conflict, NotFound
 from live.operations import operation
 from live.outbox import record_event
 
 from apps.staff import events, time_off_card
 from apps.staff.models import Member, TimeOff
 from apps.staff.queries.reads import actor_user_id, resolve_member
-from apps.staff.queries.time_off_reads import TIME_OFF_NOT_FOUND, load_time_off, overlapping_time_off
+from apps.staff.queries.time_off_reads import (
+    CANCELLABLE,
+    INVALID_TRANSITION,
+    TIME_OFF_NOT_FOUND,
+    load_time_off,
+    overlapping_time_off,
+    refuse_to_cancel,
+)
 from apps.staff.schemas.time_off import TimeOffDetailOut, TimeOffFieldsIn, TimeOffIn, TimeOffRefIn, TimeOffRequestIn
 from base.services.sessions import acting_hub_user
 
@@ -22,15 +29,9 @@ OVERLAPPING_TIME_OFF = _(
     "That staff member already has pending or approved time off in those dates."
 )
 APPROVED_OVERLAP = _("That staff member already has approved time off in those dates.")
-INVALID_TRANSITION = _(
-    "That time-off request cannot change to that status from its current one."
-)
 NO_MEMBER_RECORD = _(
     "Your user is not linked to any staff member: ask a manager to link it."
 )
-OWN_PENDING_ONLY = _("You can only cancel your own pending requests.")
-
-MANAGE_TIME_OFF = "staff.manage_time_off"
 #: The moves a time-off request may make (Factorial, Personio, BambooHR, Deputy).
 TRANSITIONS = {
     "approve": (
@@ -44,7 +45,7 @@ TRANSITIONS = {
         events.TIME_OFF_REJECTED,
     ),
     "cancel": (
-        {TimeOff.Status.PENDING, TimeOff.Status.APPROVED},
+        CANCELLABLE,
         TimeOff.Status.CANCELLED,
         events.TIME_OFF_CANCELLED,
     ),
@@ -248,20 +249,13 @@ def reject_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None
         "description": "Cancels a pending or approved time-off request (an employee may only withdraw their "
         "own pending one).",
         "risk": "normal",
+        "check": "staff.time_off.cancellable",
     },
 )
 def cancel_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None:
-    """STAFF-F19: final; keeps who approved it. Without manage rights, only one's own pending request.
-
-    Judged on the locked row: a request approved while the employee was cancelling it is refused.
-    """
-    time_off = _locked_time_off(data.id)
-    if not ctx.has(MANAGE_TIME_OFF):
-        user_id = actor_user_id(ctx)
-        # One answer for someone else's request and for one's own that is no longer pending.
-        if user_id is None or time_off.member.user_id != user_id or time_off.status != TimeOff.Status.PENDING:
-            raise PermissionDenied(str(OWN_PENDING_ONLY))
-    return _finish_move(ctx, _check_move(time_off, "cancel"), "cancel")
+    """STAFF-F19: final; keeps who approved it. Judged on the locked row: a request approved while the employee was
+    cancelling it is refused."""
+    return _finish_move(ctx, refuse_to_cancel(ctx, _locked_time_off(data.id)), "cancel")
 
 
 def _move(time_off_id: UUID, action: str) -> TimeOff:

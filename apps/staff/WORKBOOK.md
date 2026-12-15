@@ -535,7 +535,8 @@ Entra: la ausencia.
 Sale: el estado Cancelada (`staff.time_off.cancelled`), que es final; conserva quién la aprobó.
 Si falla: «Esa solicitud de ausencia no puede pasar a ese estado desde el actual.»; un empleado que
 intenta cancelar una ajena o una suya que ya no está pendiente (también si se la aprueban mientras la
-cancela): «Solo puedes cancelar tus propias solicitudes pendientes.».
+cancela): «Solo puedes cancelar tus propias solicitudes pendientes.». Pedido al asistente, no sale su tarjeta:
+lo dice antes del «sí».
 Implicados: ninguno
 
 ### STAFF-F20 Ver quién falta hoy
@@ -666,7 +667,9 @@ López · Vacaciones · 2 nov 2026 – 5 nov 2026»). Lo que quien pregunta no p
 Una persona o un rol dichos con palabras se buscan como los buscará la acción, y la tarjeta enseña lo que encuentra,
 entero: «Miembro del personal: Luis Gómez» cuando se dijo «Luis», «Rol: Estilista» cuando se dijo «estilista». Si lo
 dicho vale para varias personas o para ninguna, o el rol no existe, no sale ninguna tarjeta: el asistente oye cuáles
-encajan, o que no existe, y pregunta cuál. El «sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar otra
+encajan, o que no existe, y pregunta cuál. Tampoco sale tarjeta para lo que la acción va a rechazar, como que quien
+solo puede retirar sus ausencias pendientes cancele la de un compañero: el asistente dice por qué antes del «sí». El
+«sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar otra
 persona encaja mejor con lo dicho, no se toca nada y sale la tarjeta nueva. Al cambiar una ficha, un rol dicho por su
 nombre manda sobre el que llega por su id, y la tarjeta enseña ese.
 
@@ -690,6 +693,7 @@ nombre manda sobre el que llega por su id, y la tarjeta enseña ese.
 | Las ausencias, sin motivo, con filtros y orden | ver ausencias | F17–F19 | `staff.time_off.list` |
 | Una ausencia con su motivo, sus notas y quién la aprobó | ver ausencias: las propias; con ver el detalle de ausencias, cualquiera | F08, F18 | `staff.time_off.detail` |
 | Una ausencia sin su motivo y con la `label` con la que la nombra la tarjeta del asistente (BASE-F97) | ver ausencias | F18, F19 | `staff.time_off.get` |
+| La ausencia que el asistente va a cancelar, comprobada antes de su tarjeta como la comprueba la acción (no es herramienta del asistente) | pedir ausencias | F19 | `staff.time_off.cancellable` |
 | Quién falta hoy, con el tipo de cada ausencia en el idioma de quien pregunta | ver ausencias | F20 | `staff.time_off.today` |
 | Mis ausencias, con su motivo y sus notas | ver ausencias | F08 | `staff.time_off.mine` |
 | Los ajustes | ver | F22 | `staff.settings.get` |

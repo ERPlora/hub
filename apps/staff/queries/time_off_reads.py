@@ -6,13 +6,23 @@ from uuid import UUID
 from django.db.models import Q, QuerySet, Value
 from django.db.models.functions import Concat
 from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
+from live.errors import Conflict, PermissionDenied
 
 from apps.staff.models import Member, TimeOff
 from base.queries.people import team_name_at, with_own_names
 
-from .reads import TERMINATED
+from .reads import TERMINATED, actor_user_id
 
 TIME_OFF_NOT_FOUND = _("That time-off request does not exist in this business.")
+INVALID_TRANSITION = _(
+    "That time-off request cannot change to that status from its current one."
+)
+OWN_PENDING_ONLY = _("You can only cancel your own pending requests.")
+
+MANAGE_TIME_OFF = "staff.manage_time_off"
+#: What a request may be cancelled from.
+CANCELLABLE = frozenset({TimeOff.Status.PENDING, TimeOff.Status.APPROVED})
 
 #: The time off that blocks a new request, and that Deactivate looks at.
 LIVE_TIME_OFF = (TimeOff.Status.PENDING, TimeOff.Status.APPROVED)
@@ -30,6 +40,18 @@ def load_time_off(time_off_id: UUID) -> TimeOff | None:
     time_off = _with_approver(live_time_off().filter(pk=time_off_id)).first()
     if time_off is not None:
         _name_approvers([time_off])
+    return time_off
+
+
+def refuse_to_cancel(ctx: OperationContext, time_off: TimeOff) -> TimeOff:
+    """``time_off`` unless the cancel refuses it to ``ctx``'s person (STAFF-F19): without managing time off, any
+    request but their own pending one, with one answer for someone else's and for theirs no longer pending."""
+    if not ctx.has(MANAGE_TIME_OFF):
+        user_id = actor_user_id(ctx)
+        if user_id is None or time_off.member.user_id != user_id or time_off.status != TimeOff.Status.PENDING:
+            raise PermissionDenied(str(OWN_PENDING_ONLY))
+    if time_off.status not in CANCELLABLE:
+        raise Conflict(str(INVALID_TRANSITION), code="staff.invalid_transition")
     return time_off
 
 
