@@ -13,7 +13,7 @@
 import { type Browser, type BrowserContext, type Page, expect, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
-import { record, shot } from './captures';
+import { capture, record, shot } from './captures';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
@@ -165,7 +165,7 @@ test('ui:shell — a tabbar that slid on a narrow phone shows every tab whole on
     expect(narrow.stripScrollWidth, `six tabs slide at 320 — ${JSON.stringify(narrow)}`).toBeGreaterThan(narrow.stripClientWidth + 1);
     await page.setViewportSize({ width: 375, height: 667 });
     await page.waitForTimeout(600);
-    await page.screenshot({ path: shot('FIX-UI-TABBAR-WIDENED-es-staff-375') });
+    await capture(page, 'FIX-UI-TABBAR-WIDENED-es-staff-375');
     expectAllTabsWhole(await tabbarGeometry(page), 'es-staff-320-then-375');
   } finally {
     await turnOffTurnedOn(context, A, turnedOn);
