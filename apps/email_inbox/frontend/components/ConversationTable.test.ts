@@ -1,7 +1,8 @@
 // The conversations of the chosen account and view (EMAIL_INBOX-F09, F11): each row says the contact (bold with a dot
-// while it has unread emails, «Chat» when the business's chat started it), the subject with the start of the text, the
-// account (only in «All»), who it is assigned to, its status and when the last email came, with its attachments and
-// its unread emails; a tap (or «Open») opens it; «Write an email» for whoever may answer; the order; every state.
+// while it has unread emails, «Chat» when the business's chat started it) and under it the subject with the start of
+// the text, the account (only in «All»), who it is assigned to, its status and when the last email came, with its
+// attachments and its unread emails; a tap (or «Open») opens it; «Write an email» for whoever may answer; the order;
+// every state.
 import { DataTable, EmptyState } from '@erplora/ui/components';
 import { columnHeaders, listQueryOf, openRow } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
@@ -56,17 +57,20 @@ describe('ConversationTable', () => {
     expect(row(0).find('[data-testid="email-inbox-chat-mark"]').exists()).toBe(false);
   });
 
-  it('on a phone keeps the contact and when the last email came; the subject and the rest wait under the row', async () => {
+  it('on a phone keeps the contact with its subject and when the last email came; the rest waits under the row', async () => {
     layOutPhone();
     const { wrapper } = await mountTable();
     expect(columnHeaders(wrapper)).toEqual(['Contact', 'Last email']);
-    expect(Object.keys(await openRow(wrapper, 'c2'))).toEqual(['Subject', 'Account', 'Assigned to', 'Status']);
+    expect(Object.keys(await openRow(wrapper, 'c2'))).toEqual(['Account', 'Assigned to', 'Status']);
   });
 
-  it('says the subject with the start of the text, who it is assigned to and its status', async () => {
-    const { wrapper } = await mountTable();
-    const summaries = wrapper.findAll('[data-testid="email-inbox-summary"]').map((s) => s.text().replace(/\s+/g, ' '));
-    expect(summaries[0]).toBe('Cambiar mi cita del viernes — ¿Podría pasar la cita del viernes?');
+  it('says the subject with the start of the text under the contact, who it is assigned to and its status', async () => {
+    const { wrapper, row } = await mountTable();
+    expect(columnHeaders(wrapper)).not.toContain('Subject');
+    const summary = row(0).find('[data-testid="email-inbox-summary"]');
+    expect(summary.text().replace(/\s+/g, ' ')).toBe('Cambiar mi cita del viernes — ¿Podría pasar la cita del viernes?');
+    expect(summary.classes()).toContain('ei-summary--unread');
+    expect(row(1).find('[data-testid="email-inbox-summary"]').classes()).not.toContain('ei-summary--unread');
     const assignees = wrapper.findAll('[data-testid="email-inbox-assignee"]').map((s) => words(s.element));
     expect(assignees).toEqual(['Unassigned', 'M Marta']);
     const statuses = wrapper.findAll('[data-testid="email-inbox-status"]').map((s) => s.text().trim());
@@ -154,7 +158,7 @@ describe('ConversationTable', () => {
 });
 
 describe('ConversationTable: what «Download» writes', () => {
-  it('each status in words, and the subject for the column of the subject with the start of the text', async () => {
+  it('each status in words', async () => {
     const { table } = await mountTable();
     const columns = table().props('columns' as never) as { key: string; exportKey?: string; exportOptions?: unknown }[];
     expect(columns.find((column) => column.key === 'status')?.exportOptions).toEqual([
@@ -162,6 +166,6 @@ describe('ConversationTable: what «Download» writes', () => {
       { value: 'pending', label: 'Pending' },
       { value: 'closed', label: 'Closed' },
     ]);
-    expect(columns.find((column) => column.key === 'summary')?.exportKey).toBe('subject');
+    expect(columns.map((column) => column.key)).not.toContain('summary');
   });
 });

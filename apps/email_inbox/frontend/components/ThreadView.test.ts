@@ -1,7 +1,8 @@
 // The thread of a conversation (EMAIL_INBOX-F09, F17): its emails and its internal notes from the oldest to the most
-// recent, the older emails folded to one line (the last one, and any not sent yet or refused, open), «View earlier»
-// while there are more, and its loading and error states.
-import { describe, expect, it } from 'vitest';
+// recent, the older emails folded to one line (the last one, and any not sent yet or refused, open), «In reply to…» on
+// an email that answers an earlier one than the email before it, «View earlier» while there are more, and its loading
+// and error states.
+import { describe, expect, it, vi } from 'vitest';
 import { h } from 'vue';
 
 import { click, message, mountInbox } from '../__tests__/mount-inbox';
@@ -37,6 +38,30 @@ describe('ThreadView', () => {
     const { wrapper } = await mountThread();
     const subjects = wrapper.findAll('[data-testid="email-inbox-message-subject"]').map((el) => el.text());
     expect(subjects).toEqual(['Otra cosa']);
+  });
+
+  it('says which earlier email a reply answers when it is not the one before it, and takes the person there', async () => {
+    const forked = [
+      message({ id: 'm3', sent_at: '2026-12-03T10:00:00Z', answers_id: 'm1', text: 'Otra cosa' }),
+      message({ id: 'm2', sent_at: '2026-12-02T10:00:00Z', direction: 'outbound', origin: 'hub', status: 'sent', from_name: 'Lucía', answers_id: 'm1' }),
+      message({ id: 'm1', sent_at: '2026-12-01T10:00:00Z' }),
+    ];
+    const { find, wrapper } = await mountThread({ messages: forked, notes: [] });
+    const lines = wrapper.findAll('[data-testid="email-inbox-message-reply-to"]').map((el) => el.text());
+    expect(lines).toEqual(['In reply to Carmen Ruiz · Dec 1, 2026, 11:00 AM']);
+    const first = wrapper.findAll('[data-testid="email-inbox-message"]')[0];
+    expect(first.classes()).toContain('ei-message--folded');
+    const scrolled = vi.fn();
+    const focused = vi.fn();
+    Object.assign(first.element, { scrollIntoView: scrolled, focus: focused });
+    await click(find('email-inbox-message-reply-to').element);
+    expect(first.classes()).not.toContain('ei-message--folded');
+    expect([scrolled.mock.calls.length, focused.mock.calls.length]).toEqual([1, 1]);
+  });
+
+  it('leaves the line out when the email it answers is not among those loaded', async () => {
+    const { wrapper } = await mountThread({ messages: [message({ id: 'm9', answers_id: 'm0' }), ...NEWEST_FIRST.slice(1)], notes: [] });
+    expect(wrapper.find('[data-testid="email-inbox-message-reply-to"]').exists()).toBe(false);
   });
 
   it('asks for the earlier emails while there are more', async () => {

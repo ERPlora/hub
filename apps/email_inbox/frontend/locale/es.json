@@ -48,7 +48,6 @@
       "open": "Abrir",
       "columns": {
         "contact": "Contacto",
-        "subject": "Asunto",
         "account": "Cuenta",
         "assigned": "Asignada a",
         "status": "Estado",
@@ -98,6 +97,7 @@
       "unlink": "Desunir",
       "assignedTo": "Asignada a",
       "statusLabel": "Estado",
+      "more": "Más acciones",
       "moveToOther": "Mover a Otros",
       "moveToImportant": "Mover a Importantes",
       "moveOnce": "Solo esta conversación",
@@ -106,6 +106,7 @@
       "actionError": "No se pudo hacer el cambio"
     },
     "thread": {
+      "inReplyTo": "En respuesta a {name} · {when}",
       "label": "Correos de la conversación",
       "to": "Para: {addresses}",
       "cc": "Cc: {addresses}",

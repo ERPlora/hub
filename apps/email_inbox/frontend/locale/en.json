@@ -48,7 +48,6 @@
       "open": "Open",
       "columns": {
         "contact": "Contact",
-        "subject": "Subject",
         "account": "Account",
         "assigned": "Assigned to",
         "status": "Status",
@@ -98,6 +97,7 @@
       "unlink": "Unlink",
       "assignedTo": "Assigned to",
       "statusLabel": "Status",
+      "more": "More actions",
       "moveToOther": "Move to Other",
       "moveToImportant": "Move to Important",
       "moveOnce": "Only this conversation",
@@ -106,6 +106,7 @@
       "actionError": "The change could not be made"
     },
     "thread": {
+      "inReplyTo": "In reply to {name} · {when}",
       "label": "Emails of the conversation",
       "to": "To: {addresses}",
       "cc": "Cc: {addresses}",

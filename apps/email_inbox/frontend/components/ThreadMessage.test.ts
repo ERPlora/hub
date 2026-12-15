@@ -1,7 +1,8 @@
 // One email of the thread (EMAIL_INBOX-F09, F10, F12, F14): who sent it, to whom, when (on the business clock) and its
 // subject when it changes; its body and its files; what was sent from the Hub with its state (Sending…, Sent, or Not
 // sent with the server's reason and «Retry»); «From another program» for a reply sent from the mailbox's own program;
-// «Through the chat» for what the business's chat wrote; an older email folded to one line until it is opened.
+// «Through the chat» for what the business's chat wrote; «In reply to…» when it answers an earlier email than the one
+// before it; an older email folded to one line until it is opened.
 import { describe, expect, it } from 'vitest';
 
 import { click, message, mountInbox, words } from '../__tests__/mount-inbox';
@@ -72,6 +73,22 @@ describe('ThreadMessage', () => {
   it('says where a folded email came from, on its one line', async () => {
     const { said } = await mountMessage({ direction: 'outbound', origin: 'mailbox', from_name: 'Salón' }, { collapsed: true });
     expect(said('email-inbox-message-origin')).toBe('From another program');
+  });
+
+  it('says which earlier email it answers, and asks to be taken there', async () => {
+    const reply = { id: 'm1', name: 'Marta Sanz', at: '2026-12-01T08:05:00Z' };
+    const { find, said, wrapper } = await mountMessage({}, { replyTo: reply });
+    expect(said('email-inbox-message-reply-to')).toBe('In reply to Marta Sanz · Dec 1, 2026, 9:05 AM');
+    await click(find('email-inbox-message-reply-to').element);
+    expect(wrapper.emitted('goto')).toEqual([['m1']]);
+    const plain = await mountMessage();
+    expect(plain.find('email-inbox-message-reply-to').exists()).toBe(false);
+  });
+
+  it('opens when it is asked to, as a reply leads to it', async () => {
+    const { find, wrapper } = await mountMessage({}, { collapsed: true });
+    await wrapper.setProps({ collapsed: false });
+    expect(find('email-inbox-body').exists()).toBe(true);
   });
 
   it('folds an older email to one line, and opens it at a tap', async () => {
