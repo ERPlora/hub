@@ -29,7 +29,7 @@ from apps.sale.schemas.orders import (
     OrderSplitIn,
     OrderSplitOut,
 )
-from apps.sale.services.discounts import keep_discounts_when_joining
+from apps.sale.services.discounts import keep_discounts_when_joining, keep_discounts_when_splitting
 from apps.sale.services.line_vouchers import _release_vouchers
 from apps.sale.services.orders import (
     ORDER_UNAVAILABLE,
@@ -181,6 +181,7 @@ def split(ctx: OperationContext, data: OrderSplitIn) -> dict:
     new_order = Order.objects.create(
         label=data.label, staff_id=order.staff_id, staff_name=order.staff_name, created_by=actor(ctx)
     )
+    keep_discounts_when_splitting(order, new_order, moving)
     for position, line in enumerate(moving, start=1):
         line.order = new_order
         line.position = position
