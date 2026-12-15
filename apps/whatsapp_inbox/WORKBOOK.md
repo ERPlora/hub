@@ -1280,7 +1280,7 @@ Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tien
   para buscar (`contact_search`: sin mayúsculas, tildes, emojis ni espacios de más), ficha
   (`customer`, FK a `customer.Customer`; una ficha eliminada cuenta como ninguna), asignada
   (`assigned_to`, FK al usuario, con quién la asignó, `assigned_by`, y cuándo, `assigned_at`, que leen los avisos
-  de F07), estado, sin leer, último mensaje (hora, extracto, tipo, dirección),
+  de F07; estos dos, de `Assignment` en `base/models/inbox.py`, como en el correo), estado, sin leer, último mensaje (hora, extracto, tipo, dirección),
   último mensaje del cliente (`last_inbound_at`: la ventana de 24 h), `erased_at`, y el borrado en
   erplora.com (`erase_status`: vacío, `pending`, `done`; `erase_phone`: el número que erplora.com tiene
   que olvidar, solo hasta que lo confirma) y la
@@ -1297,7 +1297,7 @@ Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tien
   (la opción tocada: el identificador que el negocio puso en el botón, F38). Una reacción es un mensaje de tipo
   `reaction` cuyo `reply_to` es el mensaje al que responde: no suma en «Sin leer» ni pasa a último
   mensaje.
-- `Note`: texto, autor y hora.
+- `Note`: texto, autor y hora (`InternalNote` de `base/models/inbox.py`, la misma que la Bandeja de correo).
 - `Template` (de cada negocio, en su BD): nombre + idioma (únicos entre las no borradas), categoría, estado en Meta
   (`DRAFT` mientras
   Meta nunca la tuvo, `APPROVED`, `PENDING`, `REJECTED`, `PAUSED`, `DISABLED`, `DELETED`), cabecera

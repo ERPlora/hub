@@ -909,7 +909,8 @@ papel tiene.
 - `Conversation`: la cuenta, la dirección y el nombre del otro lado (los de `Reply-To` si el correo que la empieza lo
   trae, como al contestar; si no, los de `From`; en un correo nuevo, los de `To`) y su forma para buscar, la ficha (`customer`, FK a
   `customer.Customer`; una ficha eliminada cuenta como ninguna), asignada (`assigned_to`, con quién la asignó,
-  `assigned_by`, y cuándo, `assigned_at`, que leen los avisos de F15), estado, vista (`important`,
+  `assigned_by`, y cuándo, `assigned_at`, que leen los avisos de F15; estos dos, de `Assignment` en
+  `base/models/inbox.py`, como en WhatsApp), estado, vista (`important`,
   `other`), sin leer, último correo (hora, asunto, extracto, dirección) y el último correo del otro lado (lo que
   decide «esperan respuesta»): su fecha, `last_inbound_at`, y cuándo lo guardó el Hub, `last_inbound_stored_at`, que
   es lo que compara el aviso con `assigned_at` (vacío en lo guardado antes de existir: va por la fecha del correo).
@@ -919,7 +920,7 @@ papel tiene.
   saneado, los datos de los adjuntos (nombre, tipo, tamaño y su parte en el correo, nunca el contenido), las cabeceras
   que decidieron su vista, y para los enviados desde el Hub: quién lo envió, la clave del envío (única), el estado
   (`queued`, `sending`, `sent`, `failed`), el código y el motivo del servidor y si ya tiene su copia en «Enviados».
-- `Note`: texto, autor y hora.
+- `Note`: texto, autor y hora (`InternalNote` de `base/models/inbox.py`, la misma que la Bandeja de WhatsApp).
 
 ### Reglas que no se rompen
 
