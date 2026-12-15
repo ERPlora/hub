@@ -81,6 +81,16 @@ const wide = useWideBox(box, THREE_ZONES);
   .ei-layout__main {
     min-height: 0;
   }
+  /* What is open scrolls inside, as the list does; beside the list, in a zone of its own. */
+  .ei-layout__pane {
+    overflow-y: auto;
+  }
+  .ei-layout--three .ei-layout__pane {
+    padding: 16px;
+    border: 1px solid var(--ep-border);
+    border-radius: var(--ep-radius-lg);
+    background: var(--ion-background-color);
+  }
 }
 @media (max-width: 640px) {
   .ei-layout__main {

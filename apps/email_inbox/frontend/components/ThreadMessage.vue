@@ -217,8 +217,9 @@ const showAddress = computed(() => !!props.message.from_address && props.message
 }
 .ei-message__summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 4px 12px;
   width: 100%;
   min-height: var(--ep-touch-lg, 52px);
   padding: 8px 16px;

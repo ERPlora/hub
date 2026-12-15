@@ -11,6 +11,7 @@
     "retry": "Retry",
     "close": "Close",
     "backToList": "Back to the list",
+    "unsent": "What you wrote has not been sent.",
     "noPermission": "You do not have permission",
     "live": {
       "reconnecting": "Reconnecting…",

@@ -184,6 +184,7 @@ describe('InboxPage', () => {
       take();
       await flush();
       expect(document.body.textContent, way).toContain('Discard changes?');
+      expect(document.body.textContent, way).toContain('What you wrote has not been sent.');
       await answerUnsavedQuestion('keep');
       expect(m.router.currentRoute.value.query.conversation, way).toBe('c1');
     }

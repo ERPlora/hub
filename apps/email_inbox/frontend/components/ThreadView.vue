@@ -29,8 +29,9 @@ defineSlots<{ note?: (props: { note: NoteOut }) => unknown }>();
 type Entry = { kind: 'message'; at: string; message: MessageOut } | { kind: 'note'; at: string; note: NoteOut };
 
 const entries = computed<Entry[]>(() => {
+  // Oldest first as the server orders them, so emails of the same instant keep its order when sorted by time.
   const all: Entry[] = [
-    ...props.messages.map((message) => ({ kind: 'message' as const, at: message.sent_at, message })),
+    ...[...props.messages].reverse().map((message) => ({ kind: 'message' as const, at: message.sent_at, message })),
     ...props.notes.map((note) => ({ kind: 'note' as const, at: note.created_at, note })),
   ];
   return all.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());

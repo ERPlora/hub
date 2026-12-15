@@ -11,6 +11,7 @@
     "retry": "Reintentar",
     "close": "Cerrar",
     "backToList": "Volver a la lista",
+    "unsent": "Lo que has escrito no se ha enviado.",
     "noPermission": "No tienes permiso",
     "live": {
       "reconnecting": "Reconectando…",

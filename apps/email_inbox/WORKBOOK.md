@@ -99,8 +99,10 @@ puede enviar en muchas organizaciones, que traen apagado el envío autenticado y
 Aquí están las conversaciones de las cuentas de correo a las que tienes acceso. A la izquierda, tus cuentas con sus
 correos sin leer y «Todas» arriba; a la derecha, las conversaciones de la cuenta elegida, con «Importantes» y «Otros»
 encima, primero la de actividad más reciente. Busca por contacto, asunto o texto, o filtra por estado, asignación, sin
-leer, cliente, quién espera respuesta o desde qué día se recibieron. Al abrir una, su hilo sale en una ventana: desde ahí contestas, la asignas,
-cambias su estado o dejas una nota interna. Con «Escribir un correo» empiezas uno nuevo desde una de tus cuentas.
+leer, cliente, quién espera respuesta o desde qué día se recibieron. Al abrir una, su hilo sale en la propia página,
+junto a la lista en un ordenador o en la página entera en una tableta o un móvil: desde ahí contestas, la asignas,
+cambias su estado o dejas una nota interna. Con «Escribir un correo» empiezas uno nuevo desde una de tus cuentas, también
+en la página.
 
 #### Detalle
 Menú **Bandeja de correo → Bandeja de entrada** (título «Bandeja de correo»). La ven todos los roles, cada persona con
@@ -111,8 +113,8 @@ las cuentas a las que tiene acceso. En escritorio y tableta, dos columnas:
   «Revisa la contraseña» junto a su dirección; una de Microsoft cuyo permiso ha dejado de valer, «Vuelve a iniciar
   sesión con Microsoft».
 - **Las conversaciones**, a la derecha, con **Importantes** y **Otros** encima. Cada fila dice el **contacto** (el
-  nombre de su ficha de Clientes, el nombre del remitente o su dirección), el **asunto** con el principio del texto, la
-  **cuenta** (solo en «Todas»), **Asignada a**, el **estado** (Abierta, Pendiente, Cerrada), si hay algo **sin leer**
+  nombre de su ficha de Clientes, el nombre del remitente o su dirección) y, debajo, el **asunto** con el principio del
+  texto, la **cuenta** (solo en «Todas»), **Asignada a**, el **estado** (Abierta, Pendiente, Cerrada), si hay algo **sin leer**
   o **adjuntos** y la hora del **último correo** (hora si es de hoy, «Ayer», o la fecha, en el reloj del negocio).
   Buscador «Buscar contacto o texto…»; **Filtros**, junto al buscador (en el móvil, en una hoja sobre la
   lista), con **Estado**, **Asignada a** (A mí, Sin asignar, una persona), **Sin leer**, **Cliente**, **Esperan
@@ -120,7 +122,14 @@ las cuentas a las que tiene acceso. En escritorio y tableta, dos columnas:
   fila (o **Abrir**) abre la conversación.
 
 En el móvil, una sola columna: las cuentas pasan a un selector encima de la lista, con «Todas» de entrada. La lista es
-la misma tabla y deja a la vista el contacto y la hora del último correo; lo demás sale al abrir la fila con su flecha.
+la misma tabla y deja a la vista el contacto con su asunto y la hora del último correo; lo demás sale al abrir la fila
+con su flecha.
+
+Con una conversación o un correo nuevo abiertos, en un ordenador la página pasa a tres zonas: las cuentas, la lista y,
+a la derecha, lo abierto. En una tableta, en un móvil o con el asistente abierto al lado, lo abierto ocupa la página
+entera, y su botón atrás vuelve a la lista tal como estaba, con su vista, su búsqueda y sus filtros. Lo abierto va en
+la dirección de la página: un enlace, el aviso de una conversación asignada o recargar abren lo mismo, y el atrás del
+navegador o del móvil lo cierra. La flecha de la barra de arriba sigue saliendo de la bandeja.
 
 Arriba, **Escribir un correo**, para quien puede contestar en alguna cuenta.
 
@@ -141,24 +150,29 @@ cuenta** para quien puede configurar; para los demás, «Pide a quien gestiona e
 acceso.». Con cuentas conectadas pero ninguna a la que tenga acceso quien mira: «No tienes acceso a ninguna cuenta de
 correo.», con **Ir a Ajustes** para quien puede configurar.
 
-#### Conversación (ventana)
-Se abre encima de la lista, que se queda debajo. Enseña el contacto, su dirección (solo a quien ve el contacto de los
-clientes), la cuenta y el estado; la ficha de Clientes unida (con enlace) o **Unir a una ficha** / **Crear ficha**;
-**Asignada a** con el selector del equipo y **Asignármela**; los botones de estado **Abierta / Pendiente / Cerrada**;
-**Mover a Otros** (o **Mover a Importantes**); y el hilo, del correo más antiguo al más reciente.
+#### Conversación
+Se abre junto a la lista o en la página entera (ver arriba), con el asunto arriba y su botón para cerrarla: **Cerrar**
+junto a la lista, **Volver a la lista** en la página entera. Enseña el contacto, su dirección (solo a quien ve el
+contacto de los clientes), la cuenta y el estado; la ficha de Clientes unida (con enlace) o **Unir a una ficha** /
+**Crear ficha**; **Asignada a** con el selector del equipo y **Asignármela**; los botones de estado **Abierta /
+Pendiente / Cerrada**; **Más acciones** (los tres puntos) con **Mover a Otros** (o **Mover a Importantes**); y el
+hilo, del correo más antiguo al más reciente.
 
 Cada correo dice quién lo envía, a quién, cuándo y su asunto si cambia; el texto citado de los anteriores va plegado
 (**Ver texto citado**); un correo con formato se ve con su formato, sin las imágenes de fuera; sus adjuntos van debajo,
 con su nombre y su tamaño. Los enviados desde el Hub llevan quién los envió y su estado (Enviando…, Enviado, o No
-enviado con su motivo y **Reintentar**); los enviados desde otro programa de correo, «Desde otro programa». Las notas
-internas van en amarillo, con su autor y su hora. **Ver anteriores** si hay más.
+enviado con su motivo y **Reintentar**); los enviados desde otro programa de correo, «Desde otro programa». El hilo
+va plano, en orden de llegada: un correo que contesta a uno anterior que no es el de justo antes lleva la línea «En
+respuesta a Marta · 1 dic 2026, 9:05», que lleva a ese correo y lo abre. Las notas internas van en amarillo, con su
+autor y su hora. **Ver anteriores** si hay más.
 
 Debajo, el cuadro para escribir con dos pestañas: **Responder** (**Para**, ya puesto, **Cc** opcional, el texto,
 **Adjuntar** y **Enviar**) y **Nota interna** (**Añadir nota**).
 
-#### Escribir un correo (ventana)
-Se abre con **Escribir un correo**. Campos: **Desde** (las cuentas en las que puede escribir quien la abre; con una
-sola, ya puesta), **Para**, **Cc** (opcional), **Asunto**, el texto y **Adjuntar**. Botones **Enviar** y **Cancelar**.
+#### Escribir un correo
+Se abre con **Escribir un correo**, junto a la lista o en la página entera como una conversación, con «Correo nuevo»
+arriba. Campos: **Desde** (las cuentas en las que puede escribir quien la abre; con una sola, ya puesta), **Para**,
+**Cc** (opcional), **Asunto**, el texto y **Adjuntar**. Botones **Enviar** y **Cancelar**.
 
 ### Ajustes
 Solo para el propietario y el administrador. Aquí conectas las cuentas de correo del negocio, decides quién del equipo
@@ -210,16 +224,18 @@ puede desmarcar. Botones **Guardar** y **Cancelar**.
 | Pantalla | Cargando | Vacía | Error | Sin permiso / app apagada |
 |---|---|---|---|---|
 | Bandeja de entrada | indicador en la lista; las cuentas, «Cargando…» | «Todavía no hay ninguna cuenta de correo.» / «No tienes acceso a ninguna cuenta de correo.» / «Sin conversaciones.» / «Sin resultados» | el motivo + **Reintentar** | «No tienes permiso» / «Esta app no está activa en este negocio» en lugar de la lista |
-| Conversación (ventana) | «Cargando…» | — | «No se pudo cargar la conversación» | «No tienes acceso a esta cuenta de correo.» |
-| Escribir un correo (ventana) | **Enviar** ocupado mientras guarda | — | el motivo debajo de su campo, o arriba el que da el Hub | solo se abre con alguna cuenta en la que se pueda escribir |
+| Conversación | «Cargando…» | — | «No se pudo cargar la conversación» | «No tienes acceso a esta cuenta de correo.» |
+| Escribir un correo | **Enviar** ocupado mientras guarda | — | el motivo debajo de su campo, o arriba «No se pudo enviar. Lo escrito sigue aquí.» con el que da el Hub y **Reintentar** | solo se abre con alguna cuenta en la que se pueda escribir y para quien puede contestar |
 | Ajustes | indicador | «Todavía no hay ninguna cuenta de correo.» | el motivo + **Reintentar** | igual que la bandeja |
 | Conectar una cuenta (ventana) | «Buscando la configuración…» mientras busca; **Conectar** ocupado mientras prueba con el servidor; **Iniciar sesión con Microsoft** ocupado hasta que se abre la página de Microsoft, y «Conectando con Microsoft…» al volver | — | el motivo del servidor o de Microsoft, arriba | solo propietario y administrador la abren |
 
-## Cambios sin guardar en Android
+## Cambios sin guardar
 
-En «Escribir un correo», en la pestaña **Responder** y en «Conectar una cuenta», el botón atrás del móvil pregunta
-«¿Descartar los cambios?» cuando hay algo escrito sin enviar ni guardar: «Seguir editando» conserva lo tecleado y
-«Descartar cambios» cierra la ventana sin guardarlo. Con la ventana como se abrió, atrás la cierra sin preguntar.
+En «Escribir un correo» y en la pestaña **Responder** de una conversación, cerrarlos con su botón, abrir otra
+conversación o un correo nuevo, la flecha de la barra de arriba y el botón atrás del móvil preguntan «¿Descartar los
+cambios?» cuando hay algo escrito sin enviar: «Seguir editando» conserva lo tecleado y «Descartar cambios» lo deja. Lo
+mismo en «Conectar una cuenta», que es una ventana. Abrir el asistente no pregunta ni cierra nada: se abre al lado y lo
+escrito sigue ahí. Sin nada escrito, se cierra sin preguntar.
 
 ## Flujos
 
@@ -424,14 +440,15 @@ Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
-1. Abre la conversación y pulsa **Mover a Importantes** (o **Mover a Otros**).
-2. Elige **Solo esta conversación** o **Siempre los de este remitente**.
+1. Abre la conversación, pulsa **Más acciones** (los tres puntos, arriba a la derecha) y, en **Mover a Importantes**
+   (o **Mover a Otros**),
+2. elige **Solo esta conversación** o **Siempre los de este remitente**.
 3. La conversación cambia de vista al momento, en todas las pantallas; con **Siempre los de este remitente**, sus
    correos siguientes de esa cuenta van directos allí.
 Entra: la conversación, la vista y si vale para el remitente.
 Sale: la conversación en su vista y, si se pidió, la elección guardada para ese remitente en esa cuenta; aviso
 `email_inbox.conversation.moved`.
-Si falla: el motivo en la ventana y la conversación se queda donde estaba.
+Si falla: el motivo en la conversación y la conversación se queda donde estaba.
 Implicados: EMAIL_INBOX-F06
 
 ### EMAIL_INBOX-F08 Reconocer al cliente por su dirección
@@ -459,17 +476,22 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. Elige la cuenta a la izquierda (o «Todas») y la vista, **Importantes** u **Otros**.
-2. Toca la conversación: se abre su ventana con el hilo, del correo más antiguo al más reciente.
+2. Toca la conversación: se abre junto a la lista (en un ordenador) o en la página entera (en una tableta o un móvil),
+   con el hilo del correo más antiguo al más reciente; los ya leídos, plegados en una línea que se abre al tocarla.
 3. El texto citado de los correos anteriores va plegado; **Ver texto citado** lo enseña. Un correo con formato se ve
-   con su formato, pero sin cargar imágenes de fuera, que podrían avisar al remitente de que se ha abierto.
+   con su formato, pero sin cargar imágenes de fuera, que podrían avisar al remitente de que se ha abierto. Un correo
+   que contesta a uno anterior que no es el de justo antes dice «En respuesta a …» con quién y cuándo; tocarlo lleva a
+   ese correo y lo abre.
 4. Al abrirla, **Sin leer** vuelve a cero para todo el equipo. En el buzón no cambia nada: el correo sigue como estaba
    para quien lo lea desde su programa de correo.
-5. **Cerrar** vuelve a la lista.
-Entra: la cuenta, la vista y la conversación elegidas. Quien no ve el contacto de los clientes la lee sin ver la
+5. **Cerrar** (junto a la lista) o **Volver a la lista** (en la página entera), o el atrás del navegador o del móvil,
+   vuelven a la lista como estaba; tocar otra fila abre esa conversación en su lugar.
+Entra: la cuenta, la vista y la conversación elegidas, o la dirección de la página (un enlace, el aviso de una
+conversación asignada). Quien no ve el contacto de los clientes la lee sin ver la
 dirección del otro lado (BASE-F119).
 Sale: **Sin leer** a cero en esa conversación; aviso `email_inbox.conversation.read`.
-Si falla: el motivo dentro de la ventana; la lista sigue disponible. Una conversación de una cuenta a la que ya no se
-tiene acceso dice «No tienes acceso a esta cuenta de correo.».
+Si falla: el motivo dentro de la conversación; la lista sigue disponible. Una conversación de una cuenta a la que ya no
+se tiene acceso dice «No tienes acceso a esta cuenta de correo.».
 Implicados: Clientes (el nombre de la ficha), BASE-F119
 
 ### EMAIL_INBOX-F10 Abrir un adjunto
@@ -494,7 +516,7 @@ Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
 1. Escribe en el buscador un contacto, una parte del asunto o del texto: la lista se queda con las conversaciones que lo
-   dicen, de la cuenta y la vista elegidas.
+   dicen, de la cuenta y la vista elegidas. Cada fila lleva el asunto y el principio del texto debajo del contacto.
 2. En **Filtros**, elige **Estado** (Abierta, Pendiente, Cerrada), **Asignada a** (A mí, Sin asignar o una persona),
    **Sin leer**, **Cliente**, **Esperan respuesta** o **Recibidas desde** y pulsa **Aplicar**.
 3. **Esperan respuesta** deja las conversaciones abiertas cuyo último correo es del otro lado: alguien escribió y nadie
@@ -513,7 +535,7 @@ Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
-1. Abre la conversación, pestaña **Responder**. **Para** ya trae la dirección de respuesta del correo al que contestas
+1. Abre la conversación; al pie del hilo, pestaña **Responder**. **Para** ya trae la dirección de respuesta del correo al que contestas
    (la que pide el correo, si la trae; si no, la de quien lo envió); en **Cc** se puede añadir a alguien más.
 2. Escribe el texto, añade archivos con **Adjuntar** si hace falta (hasta 25 MB entre todos, lo que aceptan Gmail,
    Outlook y Yahoo) y pulsa **Enviar** (o Ctrl+Intro).
@@ -539,17 +561,19 @@ Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
-1. Pulsa **Escribir un correo**.
+1. Pulsa **Escribir un correo**: se abre «Correo nuevo» junto a la lista (en un ordenador) o en la página entera (en una
+   tableta o un móvil).
 2. Elige **Desde** (una de las cuentas a las que tienes acceso), escribe **Para**, **Cc** si hace falta, el **Asunto** y
    el texto, y adjunta lo que haga falta: por ejemplo, un pedido al comercial de un proveedor.
-3. Pulsa **Enviar**: la ventana se cierra, el correo empieza una conversación de esa cuenta, ya abierta, y sale como al
+3. Pulsa **Enviar**: el correo empieza una conversación de esa cuenta, que se abre en su lugar, y sale como al
    contestar.
 Entra: la cuenta, las direcciones, el asunto, el texto, los adjuntos y una clave del envío.
 Sale: una conversación nueva con su correo, enviado como al contestar (EMAIL_INBOX-F12); si **Para** es la dirección de
 una ficha de Clientes, la conversación queda unida a ella.
 Si falla: una dirección mal escrita sale debajo de su campo y no se envía nada; sin destinatario, «Escribe a quién
-va.»; sin asunto, «Escribe el asunto.». El
-resto, como al contestar.
+va.»; sin asunto, «Escribe el asunto.». Si no se puede ni guardar (la cuenta pide revisar la contraseña, o ya no se
+tiene acceso a ella), «No se pudo enviar. Lo escrito sigue aquí.» con el motivo y **Reintentar**, que lo envía con la
+misma clave. El resto, como al contestar.
 Implicados: EMAIL_INBOX-F12, Clientes
 
 ### EMAIL_INBOX-F14 Contestar desde el programa de correo de siempre
@@ -578,7 +602,7 @@ Pasos:
 1. Abre la conversación.
 2. Pulsa **Asignármela**, o elige a alguien en **Asignada a** (solo responsable, administrador y propietario), o
    **Quitar asignación**.
-3. La lista y la ventana enseñan la asignación, en todas las pantallas abiertas.
+3. La lista y la conversación enseñan la asignación, en todas las pantallas abiertas.
 4. Cuando la asigna otra persona, a quien la recibe le llega el aviso, si la conversación está en **Importantes**. La
    campana cuenta **Conversaciones asignadas a ti esperando respuesta** («1 conversación asignada a ti esperando
    respuesta») y lleva con «Ver mis conversaciones» a la **Bandeja de entrada** con los filtros **Asignada a: A mí** y
@@ -602,13 +626,13 @@ Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
-1. En la ventana de la conversación, pulsa **Abierta**, **Pendiente** (esperando al otro lado) o **Cerrada**
+1. En la conversación, pulsa **Abierta**, **Pendiente** (esperando al otro lado) o **Cerrada**
    (resuelta).
 2. La lista lo enseña al momento en todas las pantallas.
 3. Si el otro lado vuelve a escribir, la conversación vuelve a **Abierta** sola.
 Entra: el estado elegido.
 Sale: aviso `email_inbox.conversation.status_changed`. En el buzón no cambia nada.
-Si falla: el motivo dentro de la ventana; el estado no cambia.
+Si falla: el motivo dentro de la conversación; el estado no cambia.
 Implicados: ninguna otra app
 
 ### EMAIL_INBOX-F17 Dejar una nota interna
@@ -617,13 +641,13 @@ Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
-1. En la ventana de la conversación, pestaña **Nota interna**: escribe y pulsa **Añadir nota**.
+1. En la conversación, al pie del hilo, pestaña **Nota interna**: escribe y pulsa **Añadir nota**.
 2. La nota sale en el hilo, en amarillo, con su autor (por su nombre, nunca su correo) y su hora; el otro lado nunca la
    ve y no va al buzón.
 3. Quien la escribió, el responsable, el administrador y el propietario pueden **Borrarla**.
 Entra: el texto de la nota.
 Sale: aviso `email_inbox.note.added` / `email_inbox.note.deleted`.
-Si falla: el motivo en la ventana; el empleado no borra la nota de otra persona.
+Si falla: el motivo en la conversación; el empleado no borra la nota de otra persona.
 Implicados: ninguna otra app
 
 ### EMAIL_INBOX-F18 Unir la conversación a una ficha o crear la ficha
@@ -632,7 +656,7 @@ Vertical: común
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
-1. En la ventana sin ficha, **Unir a una ficha** busca en Clientes por nombre, teléfono o correo; elegir una la une.
+1. En la conversación sin ficha, **Unir a una ficha** busca en Clientes por nombre, teléfono o correo; elegir una la une.
 2. O **Crear ficha**: crea en Clientes una ficha con el nombre del remitente (o su dirección, si no trae nombre) y su
    correo, con origen «Correo», y la une.
 3. Con ficha, **Ver ficha** lleva a ella y **Desunir** la quita.
@@ -654,7 +678,8 @@ Pasos:
 3. Para contestar o escribir, redacta el correo y lo enseña entero en su tarjeta de confirmación: desde qué cuenta,
    para quién, el asunto, el texto y los adjuntos. Lo envías tú al confirmar; si pides cambios, vuelve a enseñarlo.
    Un archivo que le pasas en la conversación (una foto, un PDF) va adjunto si se lo pides («mándale este presupuesto
-   a pedidos@proveedor.es»), y la tarjeta lo nombra entre los adjuntos.
+   a pedidos@proveedor.es»), y la tarjeta lo nombra entre los adjuntos. Desde una conversación o un correo nuevo
+   abiertos, **Redactar con el asistente** le pasa la pregunta y lo abre al lado, sin cerrarlos ni perder lo escrito.
 4. También asigna, cambia el estado, deja notas, une la ficha de cliente y mueve conversaciones, siempre con su tarjeta
    antes de hacer nada. La tarjeta dice la conversación, la persona y la ficha que va a tocar tal como las encuentra la
    acción («Conversación: Ana López», «Asignada a: Luis Gil»), nunca las palabras que dijiste; si lo que dices vale para

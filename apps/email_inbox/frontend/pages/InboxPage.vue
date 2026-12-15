@@ -61,7 +61,7 @@ const connecting = ref(false);
 /** What is open holds what the person is writing: leaving it, or the screen, asks first. */
 const holding = ref(false);
 useUnsavedScreen(holding);
-const mayLeave = useUnsavedChanges('email-inbox-layout', holding);
+const mayLeave = useUnsavedChanges('email-inbox-layout', holding, () => t('email_inbox.unsent'));
 watch(
   () => JSON.stringify(pane.value),
   () => (holding.value = false),

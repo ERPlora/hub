@@ -81,7 +81,6 @@ async function submit(): Promise<void> {
 <template>
   <section
     class="ei-compose"
-    :class="{ 'ei-compose--beside': wide }"
     :data-testid="TESTID"
     :aria-label="t('email_inbox.compose.title')"
   >
@@ -250,16 +249,6 @@ async function submit(): Promise<void> {
   gap: 14px;
   min-width: 0;
 }
-/* Beside the list, a zone of its own that scrolls inside, as the list does. */
-.ei-compose--beside {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 16px;
-  border: 1px solid var(--ep-border);
-  border-radius: var(--ep-radius-lg);
-  background: var(--ion-background-color);
-}
 .ei-compose__bar {
   display: flex;
   align-items: center;
@@ -271,12 +260,5 @@ async function submit(): Promise<void> {
 }
 .ei-compose__bar ion-button {
   min-height: var(--ep-touch-min);
-}
-@media (min-width: 641px) {
-  .ei-compose:not(.ei-compose--beside) {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-  }
 }
 </style>

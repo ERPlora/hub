@@ -61,7 +61,6 @@ const threadError = computed(() => (messages.error.value && !detailError.value ?
 <template>
   <section
     class="ei-pane"
-    :class="{ 'ei-pane--beside': wide }"
     :data-testid="TESTID"
     :aria-label="title"
   >
@@ -195,25 +194,8 @@ const threadError = computed(() => (messages.error.value && !detailError.value ?
   gap: 12px;
   min-width: 0;
 }
-/* Beside the list, a zone of its own that scrolls inside, as the list does. */
-.ei-pane--beside {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 16px;
-  border: 1px solid var(--ep-border);
-  border-radius: var(--ep-radius-lg);
-  background: var(--ion-background-color);
-}
 .ei-pane__loading {
   margin: 0;
   color: var(--ep-text-muted);
-}
-@media (min-width: 641px) {
-  .ei-pane:not(.ei-pane--beside) {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-  }
 }
 </style>

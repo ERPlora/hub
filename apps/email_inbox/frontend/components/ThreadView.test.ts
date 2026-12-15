@@ -28,6 +28,17 @@ describe('ThreadView', () => {
     expect(order).toEqual(['email-inbox-message', 'email-inbox-message', 'note', 'email-inbox-message']);
   });
 
+  it('keeps the server’s order between emails of the same instant, the newest last and open', async () => {
+    const same = '2026-12-03T10:00:00Z';
+    const { wrapper } = await mountThread({
+      messages: [message({ id: 'm3', sent_at: same, text: 'Tercero' }), message({ id: 'm2', sent_at: same, text: 'Segundo' }), message({ id: 'm1', sent_at: same, text: 'Primero' })],
+      notes: [],
+    });
+    const shown = wrapper.findAll('[data-testid="email-inbox-message"]');
+    expect(shown.map((el) => el.attributes('data-message-id'))).toEqual(['m1', 'm2', 'm3']);
+    expect(shown.map((el) => el.classes().includes('ei-message--folded'))).toEqual([true, true, false]);
+  });
+
   it('folds the older emails, and keeps open the last one and one that was refused', async () => {
     const { wrapper } = await mountThread();
     const folded = wrapper.findAll('[data-testid="email-inbox-message"]').map((el) => el.classes().includes('ei-message--folded'));

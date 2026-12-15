@@ -48,7 +48,7 @@ test('CHAT-F08: a reply from the inbox shows in the open chat and reaches the cu
 
   const { page: inbox } = await ownerAt(browser);
   await contact(inbox).click();
-  const conversation = inbox.locator('ion-modal[data-testid=email-inbox-conversation]');
+  const conversation = shown(inbox).locator('[data-testid=email-inbox-conversation]');
   await conversation.locator('[data-testid=email-inbox-reply-text] textarea').fill(ANSWER);
   await conversation.locator('[data-testid=email-inbox-reply-send]').click();
   await expect(conversation.locator('[data-testid=email-inbox-message-state]').last()).toContainText('Enviado', { timeout: 30_000 });
@@ -121,7 +121,7 @@ test('CHAT-F10: the customer’s answer by email shows in the chat as theirs, wi
   const { page: inbox } = await ownerAt(browser);
   await expect(contact(inbox)).toHaveClass(/ei-contact--unread/);
   await contact(inbox).click();
-  const conversation = inbox.locator('ion-modal[data-testid=email-inbox-conversation]');
+  const conversation = shown(inbox).locator('[data-testid=email-inbox-conversation]');
   await expect(conversation.locator('[data-testid=email-inbox-message]')).toHaveCount(4);
   await atEachSize(inbox, 'inbox-thread', () => expect(conversation.locator('[data-testid=email-inbox-thread]')).toBeVisible());
 });
