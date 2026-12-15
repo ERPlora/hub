@@ -1687,7 +1687,7 @@ kitchen; it never writes it in the note.
 Involved: SALE-F13, SALE-F20, SALE-F40, INVENTORY-F35, KITCHEN-F32, CUSTOMER-F32
 
 ### SALE-F42 Choose the modifiers of a dish in a menu
-<!-- from WORKBOOK.md sha256:8ed897730472 -->
+<!-- from WORKBOOK.md sha256:cfed39ae3cca -->
 Status: done
 Vertical: restaurant
 Actor: employee, manager
@@ -1721,7 +1721,7 @@ weighs its catalog price and shows on its own line with its rate under its dish,
 not move stock (COMBO-F10).
 If it fails: Modifiers' reasons show inside the sheet, under the dish they refer to ("Choose at least 1 in «Meat
 doneness»."…), and a menu with a required group left unchosen does not go into the check, not through the assistant,
-the API or the table's QR either (which refuses it when sent, ONLINE_ORDER-F04), so it never reaches the kitchen without the meat doneness. If a dish's groups cannot be read, the
+the API or the table's QR either (which refuses it when sent), so it never reaches the kitchen without the meat doneness. If a dish's groups cannot be read, the
 sheet says so under that dish with "Retry" and the menu cannot be added. Without Modifiers active, the dishes are
 chosen without options, as today.
 Involved: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F10, COMBO-F11, MODIFIER-F06,
