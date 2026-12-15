@@ -8,7 +8,6 @@ from dataclasses import replace
 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
-from live.permissions import refusal
 
 from apps.customer.queries.said import NOTHING_SAID, said_customer
 from apps.invoice.queries.quotes import find_quote
@@ -17,10 +16,14 @@ from apps.invoice.schemas.fields import InvoiceRefIn, SaleRefIn
 from apps.invoice.schemas.quotes import QuoteRefIn
 from apps.invoice.schemas.said import DocumentCustomerIn, FoundOut
 from base.operations import call
+from base.permissions import require_any
 
 #: What the writes that take an invoice by its number ask: emailing it, marking it paid or replacing its ticket,
 #: printing it, and rectifying it.
 INVOICE_WRITES = ("invoice.add_invoice", "invoice.view_invoice", "invoice.rectify_invoice")
+#: Issuing an invoice, which converting a quote does too: its customer is found only for whoever may issue, a permission
+#: checked inside so that the card of a quote's conversion never lends it.
+ISSUING = ("invoice.add_invoice",)
 SALE_GET = "sale.sale.get"
 #: Invoicing a sale takes it as Sales gives it to issue its document, whoever charged it: Sales' read is asked so.
 ANY_SALE = frozenset({"sale.view_sale", "sale.view_all_sales"})
@@ -36,8 +39,7 @@ ANY_SALE = frozenset({"sale.view_sale", "sale.view_all_sales"})
 )
 def find_said_invoice(ctx: OperationContext, data: InvoiceRefIn) -> dict:
     """The invoice a write takes by its number, among those the caller sees."""
-    if not any(ctx.has(permission) for permission in INVOICE_WRITES):
-        raise refusal(INVOICE_WRITES[0])
+    require_any(ctx, INVOICE_WRITES)
     invoice = find_invoice(ctx, data.invoice_id, data.number)
     return {"id": invoice.pk, "name": invoice.number}
 
@@ -74,13 +76,14 @@ def find_said_sale(ctx: OperationContext, data: SaleRefIn) -> dict:
 @operation(
     "invoice.invoice.customer",
     kind="query",
-    permission="invoice.add_invoice",
+    permission=None,  # ISSUING, checked below
     input=DocumentCustomerIn,
     output=FoundOut,
     ai=INTERNAL,
 )
 def find_invoice_customer(ctx: OperationContext, data: DocumentCustomerIn) -> dict:
     """The customer an invoice is made out to; without a card, the one the words name, if any."""
+    require_any(ctx, ISSUING)
     return said_customer(ctx, data.customer_id or None, data.customer)
 
 

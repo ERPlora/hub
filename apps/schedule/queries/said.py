@@ -4,10 +4,10 @@ same read before its card, so words several records fit, or none, draw no card. 
 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
-from live.permissions import refusal
 
 from apps.schedule.schemas.overrides import OverrideOut, OverrideSaidIn
 from apps.schedule.schemas.special_days import SpecialDayOut, SpecialDaySaidIn
+from base.permissions import require_any
 
 from .outputs import override_out, special_day_out
 from .references import resolve_override, resolve_special_day
@@ -15,11 +15,6 @@ from .references import resolve_override, resolve_special_day
 #: What the writes these reads check ask for: correcting the record or deleting it. Either is enough to find it; seeing
 #: the hours is not asked, since those writes do not ask it either.
 CORRECT_OR_DELETE = ("schedule.change", "schedule.delete")
-
-
-def _may_correct_or_delete(ctx: OperationContext) -> None:
-    if not any(ctx.has(permission) for permission in CORRECT_OR_DELETE):
-        raise refusal(CORRECT_OR_DELETE[0])
 
 
 @operation(
@@ -31,7 +26,7 @@ def _may_correct_or_delete(ctx: OperationContext) -> None:
     ai=INTERNAL,
 )
 def find_special_day(ctx: OperationContext, data: SpecialDaySaidIn) -> dict:
-    _may_correct_or_delete(ctx)
+    require_any(ctx, CORRECT_OR_DELETE)
     return special_day_out(resolve_special_day(data.id, data.special_day))
 
 
@@ -44,5 +39,5 @@ def find_special_day(ctx: OperationContext, data: SpecialDaySaidIn) -> dict:
     ai=INTERNAL,
 )
 def find_override(ctx: OperationContext, data: OverrideSaidIn) -> dict:
-    _may_correct_or_delete(ctx)
+    require_any(ctx, CORRECT_OR_DELETE)
     return override_out(resolve_override(data.id, data.override))

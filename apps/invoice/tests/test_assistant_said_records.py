@@ -170,6 +170,16 @@ def test_whoever_may_issue_and_quote_without_seeing_invoices_or_quotes_passes_ea
         assert plan["confirm"]["preview"] == everything["confirm"]["preview"], write
 
 
+def test_whoever_may_only_quote_gets_no_card_to_convert_a_quote_and_hears_no_customer(office):
+    """Converting a quote issues its invoice, which asks for the permission to issue: whoever may only make quotes is
+    refused before the card, and the customer the words name is not told to them."""
+    person = ctx_with("base.view_home", "invoice.add_quote", language="es")
+    plan = turn_as(person, call("invoice.quote.convert", {"number": office["quote"], "customer": "Luis"}))
+    refused = [(done["outcome"], done["code"]) for done in plan["executed"]]
+    assert (plan["confirm"], refused) == (None, [("refused", "permission_denied")])
+    assert "Gómez" not in str(plan)
+
+
 def test_the_accountant_prints_an_invoice_said_by_its_number_and_hears_no_customer_of_a_document(office):
     """The accountancy firm prints everyone's invoices and issues nothing: asked to make one out to Luis, it hears no
     customer's name and gets no card."""

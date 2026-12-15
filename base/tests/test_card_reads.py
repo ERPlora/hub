@@ -4,7 +4,11 @@ it. A role the business makes with a write's permission and without its app's «
 found; it got no card at all when the check asked for «see» (hub#3364, BASE-F97, BASE-F98).
 
 A permission of another app that a read asks for is not judged here: a record of another app is read with what the
-write takes it with (a customer put on a check, with the permission to put one), which each app's own tests pin."""
+write takes it with (a customer put on a check, with the permission to put one), which each app's own tests pin. Nor
+are VeriFactu's cards, which read with the person's own permissions (``KEEP_THEIR_OWN``).
+
+A permission a read asks for that is no permission to see (Django's ``view_*``) may be a door the write itself goes
+through: the card lends it only where it just names a record, and each such pair is judged here one by one."""
 
 import dataclasses
 
@@ -14,7 +18,7 @@ from live.errors import PermissionDenied
 from live.operations import Operation, registry
 from pydantic import ValidationError
 
-from base.assistant.card_reads import for_the_card
+from base.assistant.card_reads import KEEP_THEIR_OWN, for_the_card
 from base.assistant.cards import check_of
 from base.permissions import VIEW_HOME
 from base.tenancy.tests.business import HUB_DB, A, in_business_a
@@ -25,6 +29,28 @@ __all__ = ["in_business_a"]
 
 #: A value for a datum whose pattern a sample cannot meet, by its name.
 WRITTEN = {"recipe": "sale/daily_close"}
+
+#: The reads that ask, inside, for a permission of a door their write goes through too, by write and read, and why.
+DOORS = {
+    ("invoice.quote.convert", "invoice.invoice.customer"): "converting a quote issues its invoice, which asks to issue",
+}
+
+#: The pairs whose card lends a permission that is no permission to see, and why it only names a record.
+LENT_BEYOND_SEEING = {
+    ("attendance.record.close_for_terminated", "attendance.person.detail"): "names the person whose day it closes",
+    ("attendance.record.correct", "attendance.record.detail"): "names the clocking it corrects",
+    ("invoice.invoice.create", "invoice.template.get"): "names the template the invoice is laid out with",
+    ("invoice.template.delete", "invoice.template.get"): "names the template it deletes",
+    ("invoice.template.update", "invoice.template.get"): "names the template it changes",
+    ("sale.sale.complete", "sale.order_line.check"): "finds each product line the charge takes, which no permission of "
+    "adding to a check guards: charging asks only to charge",
+    ("sale.sale.complete_over_limit", "sale.order_line.check"): "the same, over the discount limit",
+    ("whatsapp_inbox.template.create", "whatsapp_inbox.template_sample.detail"): "names the sample it is made from",
+    ("whatsapp_inbox.template.delete", "whatsapp_inbox.template.get"): "names the template it deletes",
+    ("whatsapp_inbox.template.retry", "whatsapp_inbox.template.get"): "names the template it sends again",
+    ("whatsapp_inbox.template.update", "whatsapp_inbox.template.get"): "names the template it changes",
+    ("whatsapp_inbox.template.update", "whatsapp_inbox.template_sample.detail"): "names the sample it is made from",
+}
 
 
 def _named_reads(value) -> list[str]:
@@ -88,17 +114,43 @@ def refused(write: Operation, read: Operation, data: dict) -> str | None:
 @HUB_DB
 def test_every_read_a_write_s_card_makes_of_its_own_app_reads_for_whoever_may_do_the_write():
     refusals, unjudged = [], []
-    for write in writes():
+    for write in lending_writes():
         for read in card_reads(write):
             data = data_for(read)
             if data is None:
                 unjudged.append(f"{write.name} → {read.name}")
                 continue
             permission = refused(write, read, data)
-            if permission is not None:
+            if permission is not None and (write.name, read.name) not in DOORS:
                 refusals.append(f"{write.name} ({write.permission}) → {read.name} ({read.permission}): {permission}")
     assert unjudged == [], "reads whose data no sample takes: add a value to WRITTEN"
     assert refusals == []
+
+
+def lending_writes() -> list[Operation]:
+    return [write for write in writes() if write.app_label not in KEEP_THEIR_OWN]
+
+
+def _sees(permission: str | None) -> bool:
+    return permission is None or permission.split(".", 1)[1].startswith("view")
+
+
+def test_every_card_that_lends_a_permission_beyond_seeing_is_judged_one_by_one():
+    lent = {
+        (write.name, read.name)
+        for write in lending_writes()
+        for read in card_reads(write)
+        if read.permission != write.permission and not _sees(read.permission)
+    }
+    assert lent == set(LENT_BEYOND_SEEING)
+
+
+@HUB_DB
+def test_a_door_a_read_checks_inside_is_never_lent():
+    """Whoever may only make quotes is refused the customer of a quote's conversion, which issues an invoice."""
+    for write_name, read_name in DOORS:
+        write, read = registry[write_name], registry[read_name]
+        assert refused(write, read, data_for(read)) is not None, (write_name, read_name)
 
 
 def test_the_reads_of_a_card_are_its_check_its_preview_and_those_its_marks_name_of_its_own_app():
@@ -126,6 +178,14 @@ def test_a_write_that_names_no_permission_lends_none():
     write, read = registry["payment.method.deactivate"], registry["payment.method.get"]
     nameless = dataclasses.replace(write, permission=None)
     assert not for_the_card(only_the_write_s(write), nameless, read).has("payment.view_payment")
+
+
+def test_a_card_of_verifactu_lends_nothing():
+    """VeriFactu's cards read with the person's own permissions, as they always did: whoever may send records to the
+    AEAT without seeing them is told none of them."""
+    write, read = registry["verifactu.record.transmit"], registry["verifactu.record.get"]
+    sender = only_the_write_s(write)
+    assert for_the_card(sender, write, read) is sender
 
 
 def test_a_read_lends_none_of_its_permission_to_another():
