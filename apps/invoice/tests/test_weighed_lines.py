@@ -37,7 +37,7 @@ def charged(charge, key, lines, **more):
 def printed_line(invoice, description: str, language: str) -> tuple[str, str]:
     """The quantity and the price the A4 of ``invoice`` writes on the line of ``description``, in ``language``."""
     page = run("invoice.invoice.page", {"invoice_id": str(invoice.id)}, ctx_for(language=language)).html
-    row = re.search(rf"<tr[^>]*>\s*<td[^>]*>{description}</td>(.*?)</tr>", page, re.S)
+    row = re.search(rf"<tr[^>]*>\s*<td[^>]*>{re.escape(description)}</td>(.*?)</tr>", page, re.S)
     assert row is not None, f"no line {description!r} on the page"
     quantity, price = re.findall(r'<td class="num">(.*?)</td>', row.group(1))[:2]
     return quantity, price
@@ -86,12 +86,25 @@ def test_refunding_the_whole_sale_rectifies_each_line_with_its_unit(issuer, shel
     assert printed_line(rect, "Prawns", "es") == ("-0,25 kg", "29,08\xa0€ / kg")
 
 
-def test_the_rectification_of_what_came_back_says_how_much_of_it_in_its_unit(issuer, shelf, charge):
-    sale, _ticket = charged(charge, "weighed-05", [PRAWNS, {"product": "SHA"}])
+def prawns_given_back(charge, key: str):
+    """The rectifying invoice of the prawns given back of a sale of prawns and shampoo."""
+    sale, _ticket = charged(charge, key, [PRAWNS, {"product": "SHA"}])
     prawns = Sale.objects.get(pk=sale.id).lines.get(name="Prawns")
+    return refund(sale, 800, lines=[{"line_id": str(prawns.id), "quantity": "0.25"}]).invoice
 
-    rect = refund(sale, 800, lines=[{"line_id": str(prawns.id), "quantity": "0.25"}]).invoice
+
+def test_the_rectification_of_what_came_back_says_how_much_of_it_in_its_unit(issuer, shelf, charge):
+    rect = prawns_given_back(charge, "weighed-05")
 
     assert [(line.description, line.quantity, line.unit) for line in rect.lines] == [
         ("0.25 kg × Prawns", Decimal("-1.000"), "")
     ]
+
+
+@pytest.mark.parametrize(("language", "returned"), [("es", "0,25 kg × Prawns"), ("en", "0.25 kg × Prawns")])
+def test_its_a4_writes_how_much_came_back_as_the_page_language_writes_a_quantity(
+    issuer, shelf, charge, language, returned
+):
+    rect = prawns_given_back(charge, "weighed-06")
+
+    assert printed_line(rect, returned, language)[0] == "-1"
