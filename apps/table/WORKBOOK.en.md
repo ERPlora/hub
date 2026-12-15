@@ -698,7 +698,7 @@ same table without another check.
 Involved: TABLE-F14, TABLE-F17, SALE-F24, KITCHEN-F05
 
 ### TABLE-F17 Split the check of a table
-<!-- from WORKBOOK.md sha256:5b153315f391 -->
+<!-- from WORKBOOK.md sha256:69a762c1e099 -->
 Status: done
 Actor: employee, manager, assistant
 Screen: Floor plan (Service); assistant
@@ -717,7 +717,7 @@ Out: two open table checks at the same table, the new one hanging from the origi
 If it fails: if another device is charging that check, Sales refuses it ("The check changed…") and
 nothing is split. Splitting is done at the table, with the party in front: an automation cannot do
 it.
-Involved: TABLE-F16, TABLE-F18, SALE-F23, FLOW-F12
+Involved: TABLE-F16, TABLE-F18, SALE-F23, FLOW-F12, KITCHEN-F05, KITCHEN-F28
 
 ### TABLE-F18 Free the table when the whole check is charged
 <!-- from WORKBOOK.md sha256:1a08c100642c -->

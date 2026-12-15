@@ -64,10 +64,10 @@ def shown(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
     return {name: field["value"] for name, field in fields_of(write, arguments, language, ctx).items()}
 
 
-def without(permission: str, scope: Scope = A) -> OperationContext:
-    """An admin of ``scope`` without ``permission``: a combination no role has."""
+def without(*permissions: str, scope: Scope = A) -> OperationContext:
+    """An admin of ``scope`` without ``permissions``: a combination no role has."""
     ctx = ctx_for(scope=scope)
-    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - {permission})
+    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - set(permissions))
 
 
 def no_id(said) -> bool:
@@ -212,25 +212,44 @@ def test_a_new_product_says_first_its_name_its_price_and_the_vat_it_charges(lang
 
 @HUB_DB
 @pytest.mark.parametrize(("write", "datum"), ON_A_PRODUCT)
-def test_a_product_is_left_out_for_whoever_may_not_see_the_products(write, datum):
-    """Whoever may not see the products (``inventory.view_product``) is told no product, never its id."""
+def test_a_product_is_left_out_for_whoever_may_neither_see_the_products_nor_do_the_write(write, datum):
+    """Whoever may neither see the products (``inventory.view_product``) nor do the write is told no product, never
+    its id."""
     product = make_product()
     arguments = {datum: str(product.id)}
     assert datum in shown(write, arguments)  # positive control
-    said = shown(write, arguments, ctx=without("inventory.view_product"))
+    said = shown(write, arguments, ctx=without("inventory.view_product", get(write).permission))
+    assert datum not in said
+    assert no_id(said)
+
+
+@HUB_DB
+@pytest.mark.parametrize(
+    ("write", "datum"), [(write, datum) for write, datum in ON_A_PRODUCT if get(write).permission != "inventory.view_product"]
+)
+def test_a_product_is_named_to_whoever_may_do_the_write_without_seeing_the_products(write, datum):
+    product = make_product()
+    arguments = {datum: str(product.id)}
+    assert shown(write, arguments, ctx=without("inventory.view_product"))[datum] == shown(write, arguments)[datum]
+
+
+@HUB_DB
+@pytest.mark.parametrize(("write", "datum"), ON_A_CATEGORY)
+def test_a_category_is_left_out_for_whoever_may_neither_see_the_categories_nor_do_the_write(write, datum):
+    category = make_category()
+    arguments = {datum: str(category.id)}
+    assert datum in shown(write, arguments)  # positive control
+    said = shown(write, arguments, ctx=without("inventory.view_category", get(write).permission))
     assert datum not in said
     assert no_id(said)
 
 
 @HUB_DB
 @pytest.mark.parametrize(("write", "datum"), ON_A_CATEGORY)
-def test_a_category_is_left_out_for_whoever_may_not_see_the_categories(write, datum):
+def test_a_category_is_named_to_whoever_may_do_the_write_without_seeing_the_categories(write, datum):
     category = make_category()
     arguments = {datum: str(category.id)}
-    assert datum in shown(write, arguments)  # positive control
-    said = shown(write, arguments, ctx=without("inventory.view_category"))
-    assert datum not in said
-    assert no_id(said)
+    assert shown(write, arguments, ctx=without("inventory.view_category"))[datum] == shown(write, arguments)[datum]
 
 
 @HUB_DB

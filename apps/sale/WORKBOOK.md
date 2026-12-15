@@ -601,7 +601,9 @@ Pasos:
 2. Escribe la cantidad en el selector de la línea (p. ej. 0,532).
 3. El importe se recalcula y la línea muestra la unidad («0,532 kg»).
 Entra: la unidad del artículo, su escalón y la cantidad a la que se refiere su precio, de Inventario.
-Sale: la línea con su cantidad y su unidad congeladas.
+Sale: la línea con su cantidad y su unidad congeladas. Ya enviada a cocina, la línea dice «0,532 kg» donde una
+por unidades dice «×2». El tique, en la pantalla y en papel, y la cuenta escriben la línea igual que el TPV, con
+el precio de la cantidad a la que se refiere: «0,532 kg × 18,00 € / kg» (en papel, bajo el nombre y con «x»).
 Si falla: una cantidad que no encaja con el escalón de la unidad se rechaza con «La cantidad no encaja
 con el escalón del producto (…).» y la línea queda como estaba. No hay lector de báscula.
 Implicados: INVENTORY-F26
@@ -1308,8 +1310,8 @@ Pasos:
 3. Si el cliente devuelve artículos, márcalos en «Qué se devuelve»: el importe se propone solo (la
    parte de cada línea marcada, sin pasar de lo que queda). Con dos o más unidades por devolver, sale
    «Unidades que vuelven» para elegir cuántas (un número entero: con decimales, la caja dice «Escribe un
-   número entero de unidades.», la línea sigue con las que tenía y «Devolver» espera a que se corrija). Una línea de la que ya volvió una parte dice «1 de
-   2 ya devueltas»; la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
+   número entero de unidades.», la línea sigue con las que tenía y «Devolver» espera a que se corrija). Una línea de la que ya volvió una parte dice «Ya
+   devuelto: 1 de 2» («Ya devuelto: 1 kg de 3 kg» si se vende al peso); la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
    devuelve dinero.
 4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte. Si el medio original ya no
    está disponible, elige otro en «Devolver por», entre los medios que ofrece el TPV. Si la devolución deja la
@@ -1747,7 +1749,7 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | El menú de una línea, como lo busca Menús y combos, igual | montar la cuenta, cobrar o descuento sin tope | F12 | `sale.order_line.menu` |
 | Un plato elegido de un menú, dicho por su producto, dentro del menú de su línea y como lo busca Menús y combos al cobrarlo: lo que lee la tarjeta del asistente para nombrarlo | montar la cuenta, cobrar o descuento sin tope | F12 | `sale.order_line.dish` |
 | El medio de pago de un cobro, por su nombre o su tipo, igual | ver ventas | F01, F02, F03 | `sale.payment_method.find` |
-| El cliente de un cobro, por su nombre, su teléfono o su email, como lo busca Clientes, igual; ninguno si no se dice (la cuenta se cobra con el suyo); para decir uno hace falta además poder cobrar | ver ventas | F04, F05 | `sale.sale.customer` |
+| El cliente de un cobro, por su nombre, su teléfono o su email, como lo busca Clientes, igual; ninguno si no se dice (la cuenta se cobra con el suyo); para decir uno hace falta además poder cobrar, en caja o con un descuento sobre el límite | ver ventas | F04, F05 | `sale.sale.customer` |
 | El nombre de un registro que una escritura de Ventas toca, por su id, y el de una devolución, por su venta («Devolución de la venta 20261014-0007»), con el que Servicios nombra la que devuelve sesiones (SERVICE-F26); una cuenta ya cobrada, por su título y el número de su venta («Mesa 4 · 20261014-0007»; sin título, solo el número), y la categoría de Inventario de una línea vendida, con la que Informes agrupa las líneas por el nombre de su categoría (REPORTS-F01): solo para la tarjeta del asistente y los datos de un informe; lo que no existe o quien pregunta no puede leer no se nombra | ver ventas | F20, F32, F35 | `sale.record.get` |
 | El nombre de varias cuentas a la vez, por sus ids (hasta 100), como las nombra `sale.record.get`, en las mismas consultas para una que para cien y con una sola pregunta a Mesas: con él Clientes nombra la página de pedidos enlazados de una ficha (CUSTOMER-F19); una cuenta que Ventas no tiene no sale | ver ventas | F20 | `sale.order.names` |
 | La venta cuyo tique lleva un código, tecleado como lo escribe el cliente, y si el código ha caducado: con ella abre la página pública de Facturación la factura completa (INVOICE-F04); un código que no abre nada no da ninguna | solo el sistema | F29 | `sale.receipt_code.resolve` |

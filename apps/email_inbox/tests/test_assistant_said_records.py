@@ -13,7 +13,12 @@ from apps.customer.models import Customer
 from apps.email_inbox.models import Conversation
 from apps.email_inbox.tests.conftest import HUB_DB, as_person, make_account, make_conversation, run
 from base import assistant
-from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, turn_as, yes_to_its_card
+from base.tests.test_assistant_yes_for_its_card import (
+    no_card_but_the_model_hears,
+    the_model_hears,
+    turn_as,
+    yes_to_its_card,
+)
 from base.tests.test_services_assistant import call
 
 pytestmark = HUB_DB
@@ -119,6 +124,22 @@ def test_words_no_conversation_fits_draw_no_card(inbox, write, extra):
 def test_a_person_or_a_card_several_fit_or_none_does_draws_no_card(inbox, write, arguments, code):
     plan = turn_as(bea(inbox), call(write, arguments))
     no_card_but_the_model_hears(plan, code)
+
+
+@pytest.mark.parametrize("conversation", ["by words", "by id"])
+@pytest.mark.parametrize("person", ["by words", "by id"])
+def test_assigning_to_whoever_has_no_access_to_its_account_draws_no_card_and_the_model_hears_why(
+    inbox, make_user, conversation, person
+):
+    """«asigna la conversación de Jorge a Pablo», and Pablo works in the business but does not reach citas@: assigning
+    would refuse it after the yes, so the card is never drawn and the model tells the person why."""
+    pablo = make_user("pablo", first_name="Pablo", last_name="Vera")
+    jorge = Conversation.objects.get(contact_name="Jorge")
+    to_pablo = {"assignee": "Pablo"} if person == "by words" else {"assignee_id": str(pablo.person.id)}
+    of_jorge = {"conversation": "Jorge"} if conversation == "by words" else {"id": str(jorge.id)}
+    plan = turn_as(bea(inbox), call(ASSIGN, {**of_jorge, **to_pablo}))
+    no_card_but_the_model_hears(plan, "invalid_payload")
+    assert the_model_hears(plan)["message"] == "Pablo Vera has no access to this email account."
 
 
 def test_a_card_several_fit_is_asked_about_before_the_conversation_as_joining_finds_it_first(inbox):

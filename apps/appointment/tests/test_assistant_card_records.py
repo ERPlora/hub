@@ -283,11 +283,16 @@ def test_an_employee_reads_no_series_of_somebody_else(salon):
 
 @HUB_DB
 def test_a_block_the_person_may_not_read_is_left_out(salon):
+    """Whoever may neither see the schedule nor manage it is told no block; whoever manages it without seeing it is
+    told the one they remove."""
     diary = make_diary(salon)
     arguments = {"id": str(diary.training.id)}
-    assert "id" in shown("appointment.blocked_time.delete", arguments)  # positive control
-    said = shown("appointment.blocked_time.delete", arguments, ctx=without({"appointment.view_schedule"}))
-    assert said == {}
+    shown_to_all = shown("appointment.blocked_time.delete", arguments)
+    assert "id" in shown_to_all  # positive control
+    managing = without({"appointment.view_schedule"})
+    assert shown("appointment.blocked_time.delete", arguments, ctx=managing) == shown_to_all
+    blind = without({"appointment.view_schedule", "appointment.manage_schedule"})
+    assert shown("appointment.blocked_time.delete", arguments, ctx=blind) == {}
 
 
 @HUB_DB

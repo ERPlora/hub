@@ -544,7 +544,7 @@
       "linesTitle": "Qué se devuelve",
       "linesHint": "Marca lo que devuelve el cliente y el importe se propone solo. Si no marcas nada, solo se devuelve dinero.",
       "lineAlreadyReturned": "Ya devuelta",
-      "linePartlyReturned": "{returned} de {total} ya devueltas",
+      "linePartlyReturned": "Ya devuelto: {returned} de {total}",
       "lineUnits": "Unidades que vuelven",
       "wholeUnits": "Escribe un número entero de unidades.",
       "charged": "Cobrado",

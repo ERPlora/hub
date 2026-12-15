@@ -2,7 +2,7 @@
 // «What goes back» in the Refund window (SALE-F31 step 3; the old `refund-lines`): the sale's lines, each
 // with a checkbox and its amount. Marking one says it goes back with the money: all that is left of it
 // to begin with; with two or more whole units left, «Units that go back» narrows it (1…left). A line
-// partly returned says «<n> of <m> already returned»; one returned whole says «Already returned» and
+// partly returned says «<n> of <m> already returned», a measure with its unit («1 kg of 3 kg»); one returned whole says «Already returned» and
 // cannot be marked. What is left of each line is the server's (`sale.refund.options`). A line a voucher
 // paid (SALE-F32) says «Already paid · <voucher>» instead of its amount and, marked, that its session goes
 // back to that voucher.
@@ -11,7 +11,7 @@ import { IonCheckbox } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useLocale, useT } from '../../composables/useT';
-import { formatMoney, formatQuantity, type Money } from '../../lib/format';
+import { formatMoney, type Money, quantityWithUnit } from '../../lib/format';
 import type { LineOption } from '../../operations/refunds';
 import { milli, type Picked, wholeLeft } from './refund';
 
@@ -35,8 +35,8 @@ const rows = computed(() =>
       line,
       done: left <= 0,
       partly: left > 0 && returned > 0,
-      returned: formatQuantity(line.returned, locale.value),
-      total: formatQuantity(line.quantity, locale.value),
+      returned: quantityWithUnit(line.returned, line.unit, locale.value),
+      total: quantityWithUnit(line.quantity, line.unit, locale.value),
       amount: line.paid_by_voucher ? t('sale.refund.linePaidWithVoucher', { name: line.voucher_name }) : formatMoney(line.line_total, locale.value, props.money),
       marked: units > 0,
       whole: wholeLeft(line),

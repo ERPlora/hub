@@ -220,6 +220,8 @@ def preview(ctx: OperationContext, params: PreviewIn) -> dict:
                 "quantity": line.quantity,
                 "unit": line.unit,
                 "unit_price": line.unit_price,
+                "price_quantity": line.price_quantity,
+                "pricing_unit": line.pricing_unit,
                 "discount_percent": line.discount_percent,
                 "is_gift": line.is_gift,
                 "service_id": line.service_id,

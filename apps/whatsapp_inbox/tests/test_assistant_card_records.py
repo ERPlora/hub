@@ -53,9 +53,9 @@ def read(name: str, data: dict, ctx=None):
     return op(ctx or ctx_for(), op.input.model_validate(data))
 
 
-def without(permission: str, scope: Scope = A) -> OperationContext:
-    """An admin of ``scope`` without ``permission``: a combination no role has."""
-    return dataclasses.replace(ctx_for(scope=scope), permissions=frozenset(ctx_for().permissions) - {permission})
+def without(*permissions: str, scope: Scope = A) -> OperationContext:
+    """An admin of ``scope`` without ``permissions``: a combination no role has."""
+    return dataclasses.replace(ctx_for(scope=scope), permissions=frozenset(ctx_for().permissions) - set(permissions))
 
 
 def a_conversation(wa_id: str = "wamid.1", **fields) -> Conversation:
@@ -203,7 +203,8 @@ def test_what_the_person_may_not_read_is_left_out_never_said_by_its_id(needed, w
     }[write]()
     arguments = {datum: str(target.id), **({"status": "open"} if write.endswith("set_status") else {})}
     assert datum in shown(write, arguments)  # positive control
-    said = shown(write, arguments, ctx=without(needed))
+    # Whoever may do the write is told the record of its own app it acts on: here they may not do it either.
+    said = shown(write, arguments, ctx=without(needed, get(write).permission))
     assert datum not in said
     assert no_id(said)
 

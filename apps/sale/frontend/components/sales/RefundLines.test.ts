@@ -77,6 +77,14 @@ describe('RefundLines', () => {
     expect(s.find('refund-line-partly-a').exists()).toBe(false);
   });
 
+  it('a line sold by the kilo says what went back in kilos, never as units (hub#3632)', async () => {
+    const kilos = [line('k', { name: 'Gambas', unit: 'kg', quantity: '3.000', returned: '1.000', left: '2.000', line_total: 9600 })];
+    const en = await mountSale(RefundLines, { props: { lines: kilos, picked: {}, money: EUR }, locale: 'en' });
+    expect(plain(en.find('refund-line-partly-k').text())).toBe('1 kg of 3 kg already returned');
+    const es = await mountSale(RefundLines, { props: { lines: kilos, picked: {}, money: EUR }, locale: 'es' });
+    expect(plain(es.find('refund-line-partly-k').text())).toBe('Ya devuelto: 1 kg de 3 kg');
+  });
+
   it('marking a line takes all that is left of it; unmarking drops it', async () => {
     const s = await setup({ a: 1000 });
     expect(prop(s.check('a').element, 'checked')).toBe(true);
@@ -123,7 +131,7 @@ describe('RefundLines', () => {
   it('speaks Spanish', async () => {
     const s = await setup({}, 'es');
     expect(s.find('refund-lines-title').text()).toBe('Qué se devuelve');
-    expect(s.find('refund-line-partly-b').text()).toBe('1 de 3 ya devueltas');
+    expect(s.find('refund-line-partly-b').text()).toBe('Ya devuelto: 1 de 3');
     expect(s.find('refund-line-amount-c').text()).toBe('Ya devuelta');
     const s2 = await setup({ b: 2000 }, 'es');
     expect(prop(s2.find('refund-line-units-b').element, 'label')).toBe('Unidades que vuelven');

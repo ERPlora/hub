@@ -94,10 +94,10 @@ def shown(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
     return {name: field["value"] for name, field in fields_of(write, arguments, language, ctx).items()}
 
 
-def without(permission: str, scope: Scope = A) -> OperationContext:
-    """An admin of ``scope`` without ``permission``: a combination no role has."""
+def without(*permissions: str, scope: Scope = A) -> OperationContext:
+    """An admin of ``scope`` without ``permissions``: a combination no role has."""
     ctx = ctx_for(scope=scope)
-    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - {permission})
+    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - set(permissions))
 
 
 def no_id(said) -> bool:
@@ -208,10 +208,12 @@ def test_a_batch_of_rules_says_the_country_of_each_one_by_its_name(language, exp
 @HUB_DB
 @pytest.mark.parametrize(("write", "datum"), ON_A_RULE + ON_A_ROOT)
 def test_a_rule_is_left_out_for_whoever_may_not_see_the_taxes(write, datum):
-    """Whoever may not see Taxes (``tax.view``) is told no rule, never its id."""
+    """Whoever may neither see Taxes (``tax.view``) nor do the write is told no rule, never its id; whoever may do it
+    without seeing them is told the one it acts on."""
     arguments = {datum: str(make_rule(make_category()).id)}
     assert datum in shown(write, arguments)  # positive control
-    said = shown(write, arguments, ctx=without("tax.view"))
+    assert shown(write, arguments, ctx=without("tax.view"))[datum] == shown(write, arguments)[datum]
+    said = shown(write, arguments, ctx=without("tax.view", get(write).permission))
     assert datum not in said
     assert no_id(said)
 

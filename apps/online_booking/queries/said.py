@@ -5,11 +5,11 @@ tool and no route: it asks for the permission of the writes it checks, no other.
 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
-from live.permissions import refusal
 
 from apps.appointment.queries.reads import appointment_label, start_labels
 from apps.online_booking.queries.bookings import find_booking
 from apps.online_booking.schemas.bookings import BookingFoundOut, BookingRefIn
+from base.permissions import require_any
 
 CONFIRM = "online_booking.confirm_booking"
 CHANGE = "online_booking.change_booking"
@@ -28,7 +28,6 @@ WRITES = (CONFIRM, CHANGE, DELETE)
 )
 def find_said_booking(ctx: OperationContext, data: BookingRefIn) -> dict:
     """The booking confirmed, completed, marked a no-show, cancelled or deleted."""
-    if not any(ctx.has(permission) for permission in WRITES):
-        raise refusal(CONFIRM)
+    require_any(ctx, WRITES)
     booking = find_booking(ctx, data)
     return {"id": booking.id, "label": appointment_label(booking, start_labels(ctx, booking.start))}

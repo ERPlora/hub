@@ -3244,7 +3244,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:8d045b237482 -->
+<!-- from WORKBOOK.md sha256:f3aaa293d82b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3360,7 +3360,14 @@ Steps:
      alone, "Nov 2, 2026"; a time alone, "9:30 PM"); a value of a closed list, with the name its app gives it ("Front
      desk", not the internal value), also that of a datum its app does not call like the field that names it
      ("Rectifying invoice: other causes (R4)", not "R4"); and a record, by its name when its app lets whoever asks read it ("Person: Eva
-     Gil"): otherwise the card leaves it out, never by its code. A tax category also carries the rate it charges today
+     Gil"): otherwise the card leaves it out, never by its code. Whoever may do the action reads what the card looks up
+     in that action's app even when their role does not let them see its list, as whoever may change a record sees it
+     on its page: with a role that records payments without seeing them, "deactivate the bbva account" shows
+     "Deactivate in Payments: Cuenta BBVA 4821"; what belongs to another app is read with what that app lets them, or
+     with the permission the action takes it with. Only an action that changes data lends its permission, never a list
+     or a query, and VeriFactu's cards always read with the person's own permissions. What the action also does
+     inside is not lent either: converting a quote issues its invoice, so a role that only makes quotes gets no card.
+     A tax category also carries the rate it charges today
      in the business's country and region, as the **Sections** screen does ("Tax category: Product — generic · 21%");
      without a rule in force, its name alone, and its name alone too in a rule of Taxes, which carries its own country
      and its own rate. Adding a product says it on its line, after the name and the price ("Create in Inventory: Spoon ·
@@ -3406,8 +3413,9 @@ Steps:
      fit. If the person changes language, the earlier receipts show entirely in the new one, the app's name too; the
      reason, said in the other language, no longer shows.
 In: the action, its data and its risk, as its app declares them; the business's currency, the one of the record it is
-done on (read as the person) and, in "What will happen", the one its app gives; the business's time zone; and, if its
-app declares it, the check it makes before the card, as the person: if it refuses the data (adding someone with a role
+done on (read as the person, with the action's permission) and, in "What will happen", the one its app gives; the
+business's time zone; and, if its app declares it, the check it makes before the card, as the person and with the
+action's permission: if it refuses the data (adding someone with a role
 the business does not have, STAFF-F01), no card shows and the assistant tells it as its error.
 Out: if accepted, the action done in its app, with the same event as if its button had been tapped.
 If it fails: an action its app refuses goes back to the assistant as an error and it tells it; the receipt reads
@@ -3425,7 +3433,7 @@ the card open nothing is done, and the answer ends in "The answer was cut off." 
 Involved: BASE-F98, BASE-F99, BASE-F101
 
 ### BASE-F98 Dangerous actions: type to confirm, or not from the chat
-<!-- from WORKBOOK.md sha256:a8a2d0762ade -->
+<!-- from WORKBOOK.md sha256:93c276a305e1 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3446,10 +3454,13 @@ Steps:
      and the business checks it again before doing it.
   6. Resetting the business and exporting a copy are never done from the chat: they are done in Settings › Data and
      backups.
-In: the risk the app declares in each action, and its data; if it declares one, its preview.
+In: the risk the app declares in each action, and its data; if it declares one, its preview, read with the action's
+permission, like the rest of the card (BASE-F97): whoever may email an invoice without being able to see the invoices
+sees which address it goes to.
 Out: if accepted, as in BASE-F97.
 If it fails: what was typed and does not match does not let it run; cancelling does nothing and the assistant counts
-it as cancelled. If the preview cannot be read (the record is no longer there, or the person cannot see it), no card
+it as cancelled. If the preview cannot be read (the record is no longer there, or whoever waits for a manager's
+approval cannot see it), no card
 shows and nothing is done: nothing is confirmed blind, and the assistant tells why. If the record is not there, no
 receipt is left, since the person was asked nothing (BASE-F97); if they cannot see it, the receipt says "Not done, not
 allowed: …". If it can no longer be read after "Run it" is tapped, the receipt says "Not done, it failed: …".

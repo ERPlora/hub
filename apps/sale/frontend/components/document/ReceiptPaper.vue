@@ -6,7 +6,7 @@
 // invoice in the very charge («Invoice FACT-2026-000012»), the sale's own only while it has none, and
 // then «Fiscal document pending» under it, so the paper never poses as issued —, the customer (on a full
 // invoice, with the tax ID and address it was issued to: art. 6), the lines
-// («qty × unit price», a gift «(On the house)», a line a voucher paid «Already paid · <voucher>»
+// («qty × unit price», «0,5 kg × 32,00 € / kg» by the kilo, a gift «(On the house)», a line a voucher paid «Already paid · <voucher>»
 // (SALE-F27), the note), «Subtotal», a VAT row per fiscal key from the sale's breakdown (an
 // exempt key names its cause), «TOTAL», the payment rows, a tip charged with them and «Change», the discount already
 // applied and the fiscal QR and the footer. Every figure is the server's; this only lays them out. The fiscal QR is
@@ -21,7 +21,7 @@ import { useLocale, useT } from '../../composables/useT';
 import { taxRow } from '../../lib/breakdown';
 import type { ReceiptClaim } from '../../composables/useReceiptClaim';
 import { dishLabel } from '../../lib/comboChoice';
-import { formatMoney, moneyOf, quantityWithUnit } from '../../lib/format';
+import { formatMoney, moneyOf, perUnitPrice, quantityWithUnit } from '../../lib/format';
 import type { LetterheadOut, SaleOut } from '../../operations/sales';
 import type { SettingsOut } from '../../operations/settings';
 import type { FiscalRecord } from '../../../../invoice/frontend/components/FiscalRecordFollower.vue';
@@ -79,7 +79,7 @@ const lines = computed(() =>
     // A menu in one line prints each of its dishes on a line of its own under it.
     dishes: line.combo_id && !isDishPart(line) ? line.components.map(dishLabel) : [],
     options: line.modifiers.join(', '),
-    detail: `${quantityWithUnit(line.quantity, line.unit, locale.value)} × ${money(line.unit_price)}`,
+    detail: `${quantityWithUnit(line.quantity, line.unit, locale.value)} × ${perUnitPrice(money(line.unit_price), line, locale.value)}`,
     note: line.notes.trim(),
     voucher: line.paid_by_voucher ? t('sale.document.paidWithVoucher', { name: line.voucher_name }) : '',
     amount: money(line.line_total),

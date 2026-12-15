@@ -7,7 +7,6 @@ read takes its data by the names its writes give them, and asks for the permissi
 
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
-from live.permissions import refusal
 
 from apps.customer.queries.said import said_customer
 from apps.reservation.models import Reservation
@@ -26,6 +25,7 @@ from apps.reservation.schemas.waitlist import WaitlistRefIn
 from apps.table.models import Table
 from apps.table.queries.lookups import find_table
 from apps.table.queries.said import found_table
+from base.permissions import require_any
 
 CHANGE = "reservation.change_reservation"
 DELETE = "reservation.delete_reservation"
@@ -58,8 +58,7 @@ def _table(data: BookedTableIn) -> dict:
 )
 def find_named_reservation(ctx: OperationContext, data: ReservationRefIn) -> dict:
     """The reservation confirmed, seated, completed, marked a no-show or deleted."""
-    if not (ctx.has(CHANGE) or ctx.has(DELETE)):
-        raise refusal(CHANGE)
+    require_any(ctx, (CHANGE, DELETE))
     return _reservation(ctx, find_reservation(ctx, data))
 
 

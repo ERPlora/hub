@@ -682,7 +682,7 @@ Sale: dos cuentas de mesa abiertas en la misma mesa, la nueva colgando de la ori
 Si falla: si otro dispositivo está cobrando esa cuenta, Ventas lo rechaza («La cuenta ha cambiado…»)
 y no se divide nada. Dividir se hace en la mesa, con el grupo delante: una automatización no puede
 hacerlo.
-Implicados: TABLE-F16, TABLE-F18, SALE-F23, FLOW-F12
+Implicados: TABLE-F16, TABLE-F18, SALE-F23, FLOW-F12, KITCHEN-F05, KITCHEN-F28
 
 ### TABLE-F18 Liberar la mesa al cobrar la cuenta entera
 Estado: hecho
