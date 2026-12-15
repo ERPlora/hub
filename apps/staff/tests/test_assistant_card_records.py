@@ -10,11 +10,13 @@ from live.errors import NotFound, PermissionDenied
 from live.operations import get
 from pydantic import ValidationError
 
-from apps.staff.models import Member
+from apps.staff.models import Member, TimeOff
 from apps.staff.schemas.time_off import TimeOffDetailOut
 from base import assistant
 from base.tenancy.context import use_hub
 from base.tests.test_assistant_card_values_references import AN_ID
+from base.tests.test_assistant_yes_for_its_card import no_card_but_the_model_hears, the_model_hears, turn_as
+from base.tests.test_services_assistant import call
 
 from .conftest import HUB_DB, ctx_for, make_member, make_role, make_schedule, make_time_off
 
@@ -160,15 +162,76 @@ def test_a_time_off_of_one_day_says_that_day_once(language, expected):
 
 
 @HUB_DB
-def test_an_employee_withdrawing_their_own_request_reads_which_one():
-    """An employee holds neither «see the detail of time off» nor «manage time off», and withdraws their own request
-    (STAFF-F19): the card names it with what their list already shows them."""
-    time_off = make_time_off(make_member("Ana", "López"), "2026-11-02")
-    employee = ctx_for("hub_employee")
+def test_an_employee_withdrawing_their_own_request_reads_which_one(make_user):
+    """An employee holds neither «see the detail of time off» nor «manage time off», and withdraws their own pending
+    request (STAFF-F19): the card names it with what their list already shows them."""
+    me = make_user("ana", role="hub_employee")
+    time_off = make_time_off(make_member("Ana", "López", user=me.person), "2026-11-02")
+    employee = ctx_for("hub_employee", actor=me)
     assert "staff.view_time_off_detail" not in employee.permissions  # positive control
     assert shown("staff.time_off.cancel", {"id": str(time_off.id)}, ctx=employee)["id"] == (
         "Ana López · Vacation · Nov 2, 2026"
     )
+    plan = turn_as(employee, call("staff.time_off.cancel", {"id": str(time_off.id)}))
+    assert plan["confirm"]["operation"] == "staff.time_off.cancel"
+
+
+@HUB_DB
+def test_an_employee_asking_to_cancel_what_is_not_their_own_pending_request_gets_no_card(make_user):
+    """A colleague's request, or their own already approved: the cancel refuses it to an employee after the yes, so no
+    card names it and the model hears why."""
+    me = make_user("ana", role="hub_employee")
+    approved = make_time_off(make_member("Ana", "López", user=me.person), "2026-11-09", status=TimeOff.Status.APPROVED)
+    for time_off in (make_time_off(make_member("Bea", "Ruiz"), "2026-11-02"), approved):
+        plan = turn_as(ctx_for("hub_employee", actor=me), call("staff.time_off.cancel", {"id": str(time_off.id)}))
+        assert (plan["confirm"], plan["pending"], the_model_hears(plan)["code"]) == (None, [], "permission_denied")
+        assert [(ran["outcome"], ran["code"], ran["reason"]) for ran in plan["executed"]] == [
+            ("refused", "permission_denied", {})
+        ]
+
+
+PENDING, APPROVED, REJECTED, CANCELLED = (
+    TimeOff.Status.PENDING, TimeOff.Status.APPROVED, TimeOff.Status.REJECTED, TimeOff.Status.CANCELLED
+)
+#: Each move and a status it cannot start from: an approval or a rejection only takes a pending request, a cancellation
+#: a pending or an approved one.
+NOT_FROM = [
+    ("staff.time_off.approve", APPROVED),
+    ("staff.time_off.approve", REJECTED),
+    ("staff.time_off.approve", CANCELLED),
+    ("staff.time_off.reject", APPROVED),
+    ("staff.time_off.reject", REJECTED),
+    ("staff.time_off.reject", CANCELLED),
+    ("staff.time_off.cancel", REJECTED),
+    ("staff.time_off.cancel", CANCELLED),
+]
+
+
+@HUB_DB
+@pytest.mark.parametrize(("write", "status"), NOT_FROM, ids=[f"{w}-{s}" for w, s in NOT_FROM])
+def test_a_request_the_move_cannot_start_from_draws_no_card(write, status):
+    """A manager approves, rejects or cancels a request that no longer takes that move: the write refuses it after the
+    yes, so no card names it and the model hears why."""
+    time_off = make_time_off(make_member("Bea", "Ruiz"), "2026-11-02", status=status)
+    plan = turn_as(ctx_for(), call(write, {"id": str(time_off.id)}))
+    no_card_but_the_model_hears(plan, "staff.invalid_transition")
+
+
+@HUB_DB
+@pytest.mark.parametrize("write", ["staff.time_off.approve", "staff.time_off.reject", "staff.time_off.cancel"])
+def test_a_pending_request_draws_the_card_of_each_move(write):
+    time_off = make_time_off(make_member("Bea", "Ruiz"), "2026-11-02")
+    plan = turn_as(ctx_for(), call(write, {"id": str(time_off.id)}))
+    assert plan["confirm"]["operation"] == write
+
+
+@HUB_DB
+def test_approving_a_request_over_approved_time_off_of_the_same_person_draws_no_card():
+    member = make_member("Bea", "Ruiz")
+    make_time_off(member, "2026-11-02", "2026-11-05", status=APPROVED)
+    pending = make_time_off(member, "2026-11-04")
+    plan = turn_as(ctx_for(), call("staff.time_off.approve", {"id": str(pending.id)}))
+    no_card_but_the_model_hears(plan, "staff.overlapping_time_off")
 
 
 @HUB_DB
