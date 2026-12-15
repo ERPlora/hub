@@ -95,27 +95,21 @@ def test_whoever_may_do_everything_in_menus_but_build_them_gets_no_card_and_hear
         assert [name for name in FOUND_NAMES if name in heard] == [], write
 
 
-#: What a person says that two menus, two courses or two products fit, for each write that takes it, and the refusal
-#: the model hears instead of a card.
+#: What a person says that two menus or two products fit, for each write that takes it, and the refusal the model hears
+#: instead of a card (adding a course and ordering choices: ``test_assistant_yes_for_its_card``).
 SEVERAL = [
-    ("combo.group.create", {"combo": "vegano", "name": "Bebidas"}, "combo.combo_ambiguous"),
     ("combo.combo.renew", {"combo": "vegano", "courses": [{"group": "postres", "products": ["Flan de la casa"]}]},
      "combo.combo_ambiguous"),
-    ("combo.option.reorder", {"combo": "vegano", "group": "postres", "option_ids": []}, "combo.combo_ambiguous"),
-    ("combo.option.reorder", {"combo": "Menú vegano", "group": "postres", "option_ids": []}, "combo.group_ambiguous"),
-    ("combo.option.update", {"combo": "Menú vegano", "group": "Postres caseros", "product": "flan",
-                             "new_product": "natillas"}, "inventory.product_ambiguous"),
+    ("combo.option.update", {"combo": "Menú vegano", "product": "flan", "new_product": "natillas"},
+     "inventory.product_ambiguous"),
 ]
 
 
 @pytest.mark.parametrize(("write", "arguments", "code"), SEVERAL, ids=[f"{w}-{c}" for w, _, c in SEVERAL])
 def test_words_several_records_fit_draw_no_card_and_the_model_hears_it(menu, write, arguments, code):
-    make_option(make_group(make_combo("Menú vegano sin gluten"), "Postres"), make_product("Flan"))
-    make_group(menu["menu"], "Postres de temporada")
+    make_combo("Menú vegano sin gluten")
     make_product("Natillas de chocolate")
-    option_ids = [str(option.id) for option in ChoiceOption.objects.filter(group__combo=menu["menu"])]
-    asked = {**arguments, "option_ids": option_ids} if "option_ids" in arguments else arguments
-    no_card_but_the_model_hears(turn_as(person("combo.manage"), call(write, asked)), code)
+    no_card_but_the_model_hears(turn_as(person("combo.manage"), call(write, arguments)), code)
 
 
 #: What a person says that no menu, course or product fits, and the refusal the model hears.

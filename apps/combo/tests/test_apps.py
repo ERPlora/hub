@@ -12,6 +12,17 @@ from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
 
 PERMISSIONS = ["combo.view", "combo.manage", "combo.public"]
+#: The reads that find what a write takes by the words a person said (``queries.said``).
+CHECKING_WORDS = {
+    "combo.combo.find",
+    "combo.group.find",
+    "combo.option.course",
+    "combo.option.find",
+    "combo.option.product",
+    "combo.option.new_product",
+}
+#: The reads a write checks its data with before its card, or that name them on it: they ask what the writes ask.
+CHECKING = CHECKING_WORDS | {"combo.option.bulk_check", "combo.combo.renew_check"}
 QUERIES = {
     "combo.combo.list",
     "combo.combo.get",
@@ -22,11 +33,12 @@ QUERIES = {
     # What names a dish (hub#561) and a course (hub#669) on the assistant's card: the model reads them with their menu.
     "combo.option.get",
     "combo.group.get",
-    # What a new choice names, checked before its card (hub#2213).
-    "combo.option.check",
+    # What several new choices name, checked before its card (hub#2213).
     "combo.option.bulk_check",
     # What a change of the dishes for those of a photo names, checked before its card (COMBO-F20).
     "combo.combo.renew_check",
+    # What a write takes by the words a person said, found as it finds it, before its card (hub#3364).
+    *CHECKING_WORDS,
     # The menus' public page, read by whoever opens it without a session (COMBO-F17).
     "combo.public.menu",
     # The QR of that page, the file «Share and QR» downloads (COMBO-F18).
@@ -38,11 +50,8 @@ PUBLIC_READS = {"combo.public.menu"}
 INTERNAL_READS = {
     "combo.option.get",
     "combo.group.get",
-    "combo.option.check",
-    "combo.option.bulk_check",
-    "combo.combo.renew_check",
     "combo.qr.get",
-} | PUBLIC_READS
+} | CHECKING | PUBLIC_READS
 COMMANDS = {
     "combo.combo.create",
     "combo.combo.update",
@@ -96,19 +105,21 @@ CHECKED_BY_THE_MENU = {
     "combo.combo.update",
     "combo.group.reorder",
 }
-#: The writes of the assistant whose record is a course, or a choice, said by its id or by its name inside its menu:
-#: each one checks it with that record's own read (hub#1231) — the menu's would read a course's id as a menu's.
+#: The writes of the assistant whose record is a course said by its id or by its name inside its menu: each one checks
+#: it with that record's own read (hub#1231) — the menu's would read a course's id as a menu's.
 CHECKED_BY_THE_COURSE = {"combo.group.delete", "combo.group.update"}
-CHECKED_BY_THE_CHOICE = {"combo.option.delete", "combo.option.update"}
-#: The read each write checks its record with before its card; a write that adds choices, the course and the products
-#: it names (hub#2213).
+#: The read each write checks its record with before its card, in order: the menu, course or choice it takes, then
+#: the product it offers or the dishes of a photo (hub#2213, hub#3364).
 CHECKS = {
     **dict.fromkeys(CHECKED_BY_THE_MENU, "combo.combo.get"),
-    **dict.fromkeys(CHECKED_BY_THE_COURSE, "combo.group.get"),
-    **dict.fromkeys(CHECKED_BY_THE_CHOICE, "combo.option.get"),
-    "combo.option.create": "combo.option.check",
-    "combo.option.bulk_create": "combo.option.bulk_check",
-    "combo.combo.renew": "combo.combo.renew_check",
+    **dict.fromkeys(CHECKED_BY_THE_COURSE, "combo.group.find"),
+    "combo.group.create": "combo.combo.find",
+    "combo.option.create": ("combo.option.course", "combo.option.product"),
+    "combo.option.bulk_create": ("combo.option.course", "combo.option.bulk_check"),
+    "combo.option.reorder": "combo.option.course",
+    "combo.option.update": ("combo.option.find", "combo.option.new_product"),
+    "combo.option.delete": "combo.option.find",
+    "combo.combo.renew": ("combo.combo.find", "combo.combo.renew_check"),
 }
 #: The writes whose card says what they will do in words of its own: the change of a menu's dishes for those of a
 #: photo, course by course (COMBO-F20).
@@ -244,11 +255,13 @@ def test_every_operation_but_the_reaction_is_open_to_api_keys():
 
 
 def test_reading_needs_view_and_writing_needs_manage():
+    """A read a write checks its data with asks what the write asks: whoever builds menus without seeing them gets the
+    card of what they build."""
     for name, op in combo_operations().items():
         if name in SYSTEM_ONLY | PUBLIC_READS:
             continue
         assert op.permission == (
-            "combo.view" if op.kind == "query" else "combo.manage"
+            "combo.view" if op.kind == "query" and name not in CHECKING else "combo.manage"
         ), name
 
 
