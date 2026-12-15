@@ -23,6 +23,14 @@ def normalize(text: str) -> str:
     )
 
 
+def name_key(text: str) -> str:
+    """A name as people say it (by voice too): lowercased, without accents, emoji or punctuation, single spaces
+    («  Ána  López 🌸 » → «ana lopez»)."""
+    plain = normalize(text)
+    kept = "".join(char if char.isalnum() or char.isspace() else " " for char in plain)
+    return " ".join(kept.split())
+
+
 def searchable(*parts: str) -> str:
     """The ``search_text`` of a card: its non-empty parts, normalized and joined by a space."""
     return " ".join(

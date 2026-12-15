@@ -1,7 +1,6 @@
 """The email inbox declares its module metadata, its menu, its permissions and what each role gets, and what its bell
 and the device's notices tell."""
 
-import pytest
 from django.apps import apps
 from django.conf import settings
 from django.utils import translation
@@ -9,6 +8,7 @@ from live.live_registry import live_registry
 from live.meta import BellCounter, Category, DeviceNotice, LiveAppConfig, Nav, module_configs, permissions_for_role
 
 from apps.email_inbox import events
+from base.tests.bell_counters import assert_counter_follows_its_events_and_shows_its_icon
 from base.tests.shell_icons import shell_icon_registry
 
 
@@ -136,6 +136,7 @@ def test_the_bell_counts_the_customer_emails_waiting_for_an_answer():
         "warning",
     )
     assert list(counter.refresh_on) == AWAITING
+    assert_counter_follows_its_events_and_shows_its_icon(counter, events.ALL)
     with translation.override("es"):
         assert str(counter.label) == "Correos de clientes esperando respuesta"
         assert counter.title % {"count": 1} == "1 correo de un cliente esperando respuesta"
@@ -157,20 +158,13 @@ def test_the_bell_counts_what_somebody_else_assigned_to_the_person():
         "info",
     )
     assert list(counter.refresh_on) == [*AWAITING, events.ASSIGNED]
+    assert_counter_follows_its_events_and_shows_its_icon(counter, events.ALL)
     with translation.override("es"):
         assert str(counter.label) == "Conversaciones asignadas a ti esperando respuesta"
         assert counter.title % {"count": 1} == "1 conversación asignada a ti esperando respuesta"
         assert counter.title % {"count": 2} == "2 conversaciones asignadas a ti esperando respuesta"
         assert str(counter.body) == "Quien escribió espera tu respuesta."
         assert str(counter.action_label) == "Ver mis conversaciones"
-
-
-@pytest.mark.parametrize("key", ["awaiting_reply", "assigned_to_me"])
-def test_the_counters_events_re_run_its_query_and_its_icon_is_registered(key):
-    counter = by_key(inbox().bell, key)
-    assert set(counter.refresh_on) <= set(live_registry.subscribable[counter.operation])
-    assert set(counter.refresh_on) <= set(events.ALL)
-    assert f"'{counter.icon.removeprefix('ion:')}'" in shell_icon_registry()
 
 
 def test_it_tells_the_device_of_each_customer_email_left_waiting():

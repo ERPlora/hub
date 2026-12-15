@@ -8,20 +8,15 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 from live.models import UUIDModel
 
-from apps.customer.search import normalize
+from apps.customer.search import name_key
+from base.models.inbox import Assignment, InternalNote
 
 from .accounts import Account, View
 
 
-def name_key(text: str) -> str:
-    """A name as people say it (by voice too): lowercased, without accents, emoji or punctuation, single spaces
-    («  Ána  López 🌸 » → «ana lopez»)."""
-    plain = normalize(text)
-    kept = "".join(char if char.isalnum() or char.isspace() else " " for char in plain)
-    return " ".join(kept.split())
 
 
-class Conversation(UUIDModel):
+class Conversation(Assignment, UUIDModel):
     """One email thread of an account with the other side."""
 
     class Status(models.TextChoices):
@@ -61,17 +56,6 @@ class Conversation(UUIDModel):
         db_column="assigned_to_hub_user_id",
         verbose_name=_("assigned to"),
     )
-    # Who assigned it and when: a person is told of a conversation somebody else gave them, never of one they took.
-    assigned_by = models.ForeignKey(
-        "base.HubUser",
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,
-        related_name="+",
-        db_column="assigned_by_hub_user_id",
-        verbose_name=_("assigned by"),
-    )
-    assigned_at = models.DateTimeField(_("assigned at"), null=True, blank=True)
     status = models.CharField(_("status"), max_length=10, choices=Status.choices, default=Status.OPEN)
     view = models.CharField(_("view"), max_length=10, choices=View.choices, default=View.IMPORTANT)
     # A conversation the business's chat started carries the chat's mark.
@@ -259,30 +243,9 @@ class OutgoingFile(UUIDModel):
         return self.name
 
 
-class Note(UUIDModel):
+class Note(InternalNote):
     """An internal note on a conversation: the team sees it, the other side never."""
 
     conversation = models.ForeignKey(
         Conversation, on_delete=models.CASCADE, related_name="notes", verbose_name=_("conversation")
     )
-    text = models.TextField(_("text"))
-    author = models.ForeignKey(
-        "base.HubUser",
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,
-        related_name="+",
-        db_column="author_hub_user_id",
-        verbose_name=_("author"),
-    )
-    # The author's name when it was written: the note keeps it if the person leaves.
-    author_name = models.CharField(_("author name"), max_length=200, blank=True)
-    created_at = models.DateTimeField(_("created at"), default=timezone.now)
-
-    class Meta:
-        verbose_name = _("note")
-        verbose_name_plural = _("notes")
-        ordering = ["-created_at", "-id"]
-
-    def __str__(self) -> str:
-        return self.text[:60]

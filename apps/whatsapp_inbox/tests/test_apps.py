@@ -19,7 +19,7 @@ from live.meta import (
 from apps.whatsapp_inbox import events
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
-from base.tests.shell_icons import shell_icon_registry
+from base.tests.bell_counters import assert_counter_follows_its_events_and_shows_its_icon
 
 
 def inbox():
@@ -240,6 +240,7 @@ def test_the_bell_counts_the_customers_waiting_for_an_answer():
         "whatsapp_inbox.view",
     )
     assert list(counter.refresh_on) == AWAITING
+    assert_counter_follows_its_events_and_shows_its_icon(counter, events.ALL)
 
 
 def test_the_counter_says_the_old_words_in_spanish():
@@ -260,22 +261,13 @@ def test_the_bell_counts_what_somebody_else_assigned_to_the_person():
         "info",
     )
     assert list(counter.refresh_on) == [*AWAITING, events.ASSIGNED]
+    assert_counter_follows_its_events_and_shows_its_icon(counter, events.ALL)
     with translation.override("es"):
         assert str(counter.label) == "Conversaciones de WhatsApp asignadas a ti esperando respuesta"
         assert counter.title % {"count": 1} == "1 conversación de WhatsApp asignada a ti esperando respuesta"
         assert counter.title % {"count": 2} == "2 conversaciones de WhatsApp asignadas a ti esperando respuesta"
         assert str(counter.body) == "Quien escribió espera tu respuesta."
         assert str(counter.action_label) == "Ver mis conversaciones"
-
-
-@pytest.mark.parametrize("key", ["awaiting_reply", "assigned_to_me"])
-def test_the_counters_events_re_run_its_query_and_its_icon_is_registered(key):
-    counter = by_key(inbox().bell, key)
-    assert live_registry.is_subscribable(counter.operation)
-    assert set(counter.refresh_on) <= set(live_registry.subscribable[counter.operation])
-    assert set(counter.refresh_on) <= set(events.ALL)
-    icons = shell_icon_registry()
-    assert f"'{counter.icon.removeprefix('ion:')}'" in icons
 
 
 def test_it_tells_the_device_of_each_customer_left_waiting():
