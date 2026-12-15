@@ -358,7 +358,7 @@ async function save(): Promise<void> {
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
-  margin-bottom: 0.75rem;
+  margin: 0.75rem 0;
 }
 
 .customer-detail__actions ion-button {
