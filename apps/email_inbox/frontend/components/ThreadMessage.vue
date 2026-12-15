@@ -134,16 +134,19 @@ const showAddress = computed(() => !!props.message.from_address && props.message
           data-testid="email-inbox-message-when"
         >{{ when }}</small>
       </header>
-      <button
+      <p
         v-if="replyTo"
-        type="button"
         class="ei-message__reply-to"
-        data-testid="email-inbox-message-reply-to"
-        @click="emit('goto', replyTo.id)"
       >
         <HubIcon name="ion:arrow-undo-outline" />
-        {{ t('email_inbox.thread.inReplyTo', { name: replyTo.name, when: at(replyTo.at) }) }}
-      </button>
+        <button
+          type="button"
+          data-testid="email-inbox-message-reply-to"
+          @click="emit('goto', replyTo.id)"
+        >
+          {{ t('email_inbox.thread.inReplyTo', { name: replyTo.name, when: at(replyTo.at) }) }}
+        </button>
+      </p>
       <p
         v-if="showSubject && message.subject"
         class="ei-message__subject"
@@ -271,18 +274,21 @@ const showAddress = computed(() => !!props.message.from_address && props.message
   font-weight: 600;
 }
 .ei-message__reply-to {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  align-self: flex-start;
   gap: 6px;
+  margin: 0;
+  color: var(--ep-primary-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.ei-message__reply-to button {
   min-height: var(--ep-touch-min);
   padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ep-primary-text);
+  color: inherit;
   font: inherit;
-  font-size: 0.875rem;
-  font-weight: 600;
   text-align: start;
   cursor: pointer;
 }

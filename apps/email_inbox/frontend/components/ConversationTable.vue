@@ -182,7 +182,7 @@ function chooseOrder(value: unknown): void {
             data-testid="email-inbox-chat-mark"
           ><HubIcon name="ion:chatbubbles-outline" />{{ t('email_inbox.inbox.chatMark') }}</span>
         </span>
-        <span
+        <small
           class="ei-summary"
           :class="{ 'ei-summary--unread': row.unread_count > 0 }"
           data-testid="email-inbox-summary"
@@ -192,7 +192,7 @@ function chooseOrder(value: unknown): void {
             v-if="row.last_message_preview"
             class="ei-summary__preview"
           > — {{ row.last_message_preview }}</span>
-        </span>
+        </small>
       </span>
     </template>
     <template #account="{ row }">
