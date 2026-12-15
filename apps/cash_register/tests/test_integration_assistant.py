@@ -103,6 +103,13 @@ def blind_figures_in(told: str) -> list[str]:
     return [figure for figure in BLIND_FIGURES if figure in said]
 
 
+def blind_figures_in_the_turn(plan: dict) -> list[str]:
+    """The blind figures ``plan`` says, on its card or to the model, read without the fingerprint of what the card
+    showed: the call that waits goes back with it, random hex that now and then spells one (hub#3668)."""
+    waiting = [{**call, "shown": None} for call in plan["pending"]]
+    return blind_figures_in(json.dumps({**plan, "pending": waiting}))
+
+
 def test_a_blind_figure_is_still_found_beside_an_id_and_a_moment_that_spell_it():
     told = {"session_id": "01a1a8a0-386b-720b-8153-3c6f85a10150", "opened_at": "2026-11-04T22:13:54.310150Z"}
     assert blind_figures_in(json.dumps(told)) == []
@@ -110,6 +117,15 @@ def test_a_blind_figure_is_still_found_beside_an_id_and_a_moment_that_spell_it()
     assert blind_figures_in(json.dumps({**told, "note": "over by 14850"})) == ["14850"]
     assert blind_figures_in(json.dumps({**told, "expected_balance": "€101.50"})) == ["101.50"]
     assert blind_figures_in(json.dumps({**told, "expected_balance": "101,50\xa0€"})) == ["101,50"]
+
+
+def test_a_blind_figure_on_the_card_or_told_to_the_model_is_found_and_the_fingerprint_of_the_call_that_waits_is_not():
+    waits = {"pending": [{"call_id": "c1", "shown": "14850".rjust(64, "0")}], "instructions": "Now there: Monday"}
+    named = {**waits, "confirm": {"preview": [{"name": "number", "value": "S-261214-0001"}]}}
+    on_the_card = {**waits, "confirm": {"preview": [{"name": "difference", "value": 14850}]}}
+    assert blind_figures_in_the_turn(named) == []
+    assert blind_figures_in_the_turn(on_the_card) == ["14850"]
+    assert blind_figures_in_the_turn({**named, "instructions": "Expected now: 101,50\xa0€"}) == ["101,50"]
 
 
 def test_a_blind_count_keeps_the_expected_from_the_model_when_a_cashier_asks(coffee):
@@ -376,9 +392,22 @@ def test_with_a_blind_count_the_cashiers_card_shows_neither_the_expected_nor_the
     ]
     plan = turn(call("cash_register.session.close", {"closing_balance": 25000}), role="hub_employee")
     assert [field["name"] for field in plan["confirm"]["preview"]] == ["number", "register_name"]
-    assert blind_figures_in(json.dumps(plan)) == []
+    assert blind_figures_in_the_turn(plan) == []
     # Whoever may see the expected still gets it on the card.
     assert [field["name"] for field in close_preview({"closing_balance": 25000}, role="hub_manager")[1]] == PREVIEWED
+
+
+@pytest.mark.parametrize("figure", ["10150", "14850"], ids=["spells_the_expected", "spells_the_difference"])
+def test_a_blind_count_is_not_taken_as_shown_by_a_card_fingerprint_that_happens_to_spell_its_figures(
+    coffee, monkeypatch, figure
+):
+    monkeypatch.setattr(assistant.cards, "fingerprint", lambda drawn, found: figure.rjust(64, "0"))
+    run("cash_register.settings.update", {"require_blind_count": True})
+    at_the_bar(10000)
+    charge()
+    plan = turn(call("cash_register.session.close", {"closing_balance": 25000}), role="hub_employee")
+    assert plan["pending"][0]["shown"].endswith(figure)  # the draw is really there: this test proves something
+    assert blind_figures_in_the_turn(plan) == []
 
 
 def test_with_the_count_required_a_close_without_a_count_gets_no_card_and_hears_why():
