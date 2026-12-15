@@ -93,9 +93,10 @@ const ITEM = 'Revisar la instalación eléctrica de los toldos de la terraza';
 const BUYER = 'e2e Talleres y Reformas Hermanos Fernández-Villaverde SL';
 const STATIONER = 'Papelería y material de oficina del barrio de Chamberí';
 /** Name the documents of the receipt to review and of an expense confirmed, so that the Panel of Expenses draws its
- *  bars by category, its amount as wide as a real one's. */
+ *  bars by category: the Panel sums their VAT lines' bases, and one as wide as a real one leaves its name less room. */
 const RECEIPT = 'text-fits-receipt';
 const SPENT = 'text-fits-spent';
+const SPENT_ROWS = `select id from expense_expense where file_key = 'e2e/${SPENT}.pdf'`;
 
 /** The screens of one record the walk opens, with the seed's record in them: filled by `seedLongTexts`. */
 export const recordScreens: RecordScreen[] = [];
@@ -133,6 +134,7 @@ export async function removeLongTexts(context: BrowserContext): Promise<void> {
       `delete from demo_item where name = '${ITEM}'`,
     ].join('; '),
   );
+  psql(`delete from expense_expensetaxline where expense_id in (${SPENT_ROWS})`);
   forgetExpenses([RECEIPT, SPENT]);
   deleteQuotes(`select id from invoice_quote where customer_name = '${BUYER}'`);
   cleanInvoices();
@@ -263,7 +265,8 @@ async function seedSamples(context: BrowserContext): Promise<void> {
   const customer = psql(`select id from customer_customer where name = '${CUSTOMERS[0]}'`);
   const person = psql(`select username from auth_user where email = '${OWNER.email}'`);
   const receipt = expenseToReview(RECEIPT, 'receipt', STATIONER);
-  insertExpense(SPENT, 'TXT-2026-0001', { supplier: STATIONER, total: 1234567 });
+  insertExpense(SPENT, 'TXT-2026-0001', { supplier: STATIONER, total: 1234568 });
+  psql(`insert into expense_expensetaxline (id, expense_id, base, rate, tax, position) select gen_random_uuid(), id, 1020304, 21, 214264, 0 from expense_expense where id in (${SPENT_ROWS})`);
   recordScreens.push(
     { screen: 'page of a person', address: `/employees/${person}`, whole: '[data-testid=person-data]' },
     { screen: 'page of a role', address: `/employees/roles/${role.key}`, says: ROLE },
