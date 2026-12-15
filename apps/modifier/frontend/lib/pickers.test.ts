@@ -1,12 +1,10 @@
-// The searches behind the modifier forms' pickers (Combo): they ask the server what the person types
-// (20 at a time), through the required apps' own operations (Inventory, Taxes), and turn each row into an
-// option with what the person reads. A tax category's option is its key, named by its translated name
-// and its rate («Product — generic · 21%»); a product's, its id with its SKU as a hint; a category's,
-// its id.
+// The search behind the option form's tax category picker (Combo): it asks Taxes, through its own operation, what the
+// person types (20 at a time) and turns each row into an option with what the person reads: its key, named by its
+// translated name and its rate («Product — generic · 21%»).
 import type { LiveClient } from '@erplora/ui/sdk';
 import { describe, expect, it, vi } from 'vitest';
 
-import { searchCategories, searchProducts, searchTaxCategories } from './pickers';
+import { searchTaxCategories } from './pickers';
 
 function client(rows: unknown[]) {
   const call = vi.fn().mockResolvedValue({ rows, total: rows.length, limit: 20, offset: 0 });
@@ -35,21 +33,5 @@ describe('searchTaxCategories', () => {
     const { client: c, call } = client([]);
     await searchTaxCategories(c, t, 'en')('  ');
     expect(call).toHaveBeenCalledWith('tax.category.list', { limit: 20, sort: 'display_name' });
-  });
-});
-
-describe('searchProducts', () => {
-  it('offers the products of Inventory by their name, with their SKU', async () => {
-    const { client: c, call } = client([{ id: 'p1', name: 'Burger', sku: 'BUR-01' }]);
-    expect(await searchProducts(c)('bur')).toEqual([{ id: 'p1', label: 'Burger', hint: 'BUR-01' }]);
-    expect(call).toHaveBeenCalledWith('inventory.product.list', { search: 'bur', limit: 20, sort: 'name' });
-  });
-});
-
-describe('searchCategories', () => {
-  it('offers the categories of Inventory by their name', async () => {
-    const { client: c, call } = client([{ id: 'c1', name: 'Mains' }]);
-    expect(await searchCategories(c)('ma')).toEqual([{ id: 'c1', label: 'Mains' }]);
-    expect(call).toHaveBeenCalledWith('inventory.category.list', { search: 'ma', limit: 20 });
   });
 });

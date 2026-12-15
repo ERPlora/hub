@@ -1,11 +1,14 @@
-// MODIFIER-F02 and F03: «New group» asks for the old screen's Name, «Kitchen ticket name», «Minimum (1 or
-// more = required)» and «Maximum (0 = no ceiling)», plus «An option can be chosen more than once» and
-// Order, with «Create»; Edit opens «Editing group — {name}» with «Save», which sends only what changed.
-// A refusal goes under its field (a taken name, a maximum below the minimum) and what was typed stays.
+// MODIFIER-F02, F03 and F05: «New group» asks for the old screen's Name, «Kitchen ticket name», «Minimum (1 or
+// more = required)» and «Maximum (0 = no ceiling)», plus «An option can be chosen more than once», Order and «Applies
+// to» (its categories and products), with «Create»; Edit opens «Editing group — {name}» with «Save», which sends only
+// what changed. The group is saved first and then, when the marks changed, what it applies to. A refusal goes under
+// its field (a taken name, a maximum below the minimum) and what was typed stays.
 import { describe, expect, it } from 'vitest';
 
+import type { Answers } from '../../../../base/frontend/__tests__/mount-in-shell';
 import { itTellsTheCorrectedFieldApart } from '../../../../base/frontend/__tests__/same-words-refusal';
 import type { GroupOut } from '../operations';
+import { CATALOG, FREE } from '../__tests__/link-catalog';
 import { click, ionChecked, ionValue, mountModifier, settle } from '../__tests__/mount-modifier';
 import GroupFormModal from './GroupFormModal.vue';
 
@@ -28,14 +31,16 @@ const SAUCES: GroupOut = {
   updated_at: '2026-10-15T10:00:00Z',
 };
 
-async function setup(group: GroupOut | null = null, locale: 'en' | 'es' = 'en') {
-  const m = await mountModifier(GroupFormModal, { props: { open: false, group }, locale });
+async function setup(group: GroupOut | null = null, locale: 'en' | 'es' = 'en', answers?: Answers) {
+  const catalog = answers ?? { '/api/modifier/links/catalog': [200, group ? CATALOG : FREE] };
+  const m = await mountModifier(GroupFormModal, { props: { open: false, group }, locale, answers: catalog });
   await m.wrapper.setProps({ 'onUpdate:open': (open: boolean) => m.wrapper.setProps({ open }) });
   await m.wrapper.setProps({ open: true });
   await settle();
   const field = (name: string) => m.inDoc(`modifier-group-form-${name}`) as Control;
   const save = () => m.inDoc('modifier-group-form-submit') as Control;
-  return { ...m, field, save };
+  const posts = () => m.sent().filter((call) => call.method === 'POST');
+  return { ...m, field, save, posts };
 }
 
 describe('GroupFormModal: New group', () => {
@@ -66,7 +71,7 @@ describe('GroupFormModal: New group', () => {
     await ionChecked(s.field('allow_repeat'), true);
     await ionValue(s.field('sort_order'), '3', 'ionInput');
     await click(s.save());
-    expect(s.sent()).toEqual([
+    expect(s.posts()).toEqual([
       {
         method: 'POST',
         path: '/api/modifier/groups',
@@ -96,7 +101,7 @@ describe('GroupFormModal: New group', () => {
     await ionValue(s.field('name'), 'Sauces', 'ionInput');
     await ionValue(s.field('min_choices'), '1.5', 'ionInput');
     await click(s.save());
-    expect((s.sent()[0].body as Record<string, unknown>).min_choices).toBe('1.5');
+    expect((s.posts()[0].body as Record<string, unknown>).min_choices).toBe('1.5');
     expect(s.field('min_choices').errorText).toBe('Enter a whole number.');
   });
 });
@@ -115,7 +120,7 @@ describe('GroupFormModal: Editing group — {name}', () => {
     s.answer(200, { ...SAUCES, max_choices: 0 });
     await ionValue(s.field('max_choices'), '0', 'ionInput');
     await click(s.save());
-    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/modifier/groups/update', query: {}, body: { id: 'g1', max_choices: 0 } }]);
+    expect(s.posts()).toEqual([{ method: 'POST', path: '/api/modifier/groups/update', query: {}, body: { id: 'g1', max_choices: 0 } }]);
   });
 
   it('speaks Spanish', async () => {
@@ -123,6 +128,105 @@ describe('GroupFormModal: Editing group — {name}', () => {
     expect(s.inDoc('modifier-group-form')?.getAttribute('aria-label')).toBe('Editando grupo — Sauces');
     expect(s.field('min_choices').label).toBe('Mínimo (1 o más = obligatorio)');
     expect(s.field('allow_repeat').textContent).toContain('Se puede repetir una opción');
+  });
+});
+
+const GONE = { error: { code: 'not_found', message: 'This product does not exist in this hub.' } };
+
+describe('GroupFormModal: Applies to (MODIFIER-F05)', () => {
+  it('a new group reads the catalog for no group, under the group’s fields', async () => {
+    const s = await setup();
+    expect(s.sent()).toEqual([{ method: 'GET', path: '/api/modifier/links/catalog', query: {}, body: undefined }]);
+    expect(s.inDoc('modifier-group-form-applies')?.textContent).toContain('Applies to');
+  });
+
+  it('creates the group, then applies it to what was marked, and closes', async () => {
+    const s = await setup(null, 'en', {
+      '/api/modifier/links/catalog': [200, FREE],
+      '/api/modifier/groups': [201, SAUCES],
+      '/api/modifier/links/replace': [200, SAUCES],
+    });
+    await ionValue(s.field('name'), 'Sauces', 'ionInput');
+    await ionValue(s.field('categories'), ['c2']);
+    await ionValue(s.field('products'), ['p1']);
+    await click(s.save());
+    expect(s.posts().map((call) => [call.path, call.body])).toEqual([
+      ['/api/modifier/groups', { name: 'Sauces', kitchen_name: '', min_choices: 0, max_choices: 0, allow_repeat: false, sort_order: 0 }],
+      ['/api/modifier/links/replace', { group_id: 'g1', category_ids: ['c2'], product_ids: ['p1'] }],
+    ]);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('nothing marked, nothing applied: only the group is created', async () => {
+    const s = await setup(null, 'en', { '/api/modifier/links/catalog': [200, FREE], '/api/modifier/groups': [201, SAUCES] });
+    await ionValue(s.field('name'), 'Sauces', 'ionInput');
+    await click(s.save());
+    expect(s.posts().map((call) => call.path)).toEqual(['/api/modifier/groups']);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('applying refused after creating: the form edits the new group and says why; saving again only applies', async () => {
+    let tries = 0;
+    const replace = () => Promise.resolve(++tries === 1 ? Response.json(GONE, { status: 404 }) : Response.json(SAUCES));
+    const s = await setup(null, 'en', {
+      '/api/modifier/links/catalog': [200, FREE],
+      '/api/modifier/groups': [201, SAUCES],
+      '/api/modifier/links/replace': replace,
+    });
+    await ionValue(s.field('name'), 'Sauces', 'ionInput');
+    await ionValue(s.field('kitchen_name'), 'SAUCE', 'ionInput');
+    await ionValue(s.field('min_choices'), '1', 'ionInput');
+    await ionValue(s.field('max_choices'), '2', 'ionInput');
+    await ionValue(s.field('sort_order'), '3', 'ionInput');
+    await ionValue(s.field('products'), ['p1']);
+    await click(s.save());
+    expect(s.inDoc('modifier-group-form')?.getAttribute('aria-label')).toBe('Editing group — Sauces');
+    expect(s.inDoc('modifier-group-form-error')?.textContent).toContain('This product does not exist in this hub.');
+    expect(s.save().textContent).toContain('Save');
+    expect(s.field('products').value).toEqual(['p1']);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).not.toEqual([false]);
+    await click(s.save());
+    expect(s.posts().map((call) => call.path)).toEqual(['/api/modifier/groups', '/api/modifier/links/replace', '/api/modifier/links/replace']);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('editing: the group’s marks come from its catalog; changing only them applies them and leaves the group', async () => {
+    const s = await setup(SAUCES, 'en', { '/api/modifier/links/catalog': [200, CATALOG], '/api/modifier/links/replace': [200, SAUCES] });
+    expect(s.sent()[0].query).toEqual({ group_id: 'g1' });
+    expect([s.field('categories').value, s.field('products').value]).toEqual([['c1'], ['p2']]);
+    await ionValue(s.field('products'), []);
+    await click(s.save());
+    expect(s.posts()).toEqual([
+      { method: 'POST', path: '/api/modifier/links/replace', query: {}, body: { group_id: 'g1', category_ids: ['c1'], product_ids: [] } },
+    ]);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
+  });
+
+  it('editing both: the group first, then what it applies to', async () => {
+    const s = await setup(SAUCES, 'en', {
+      '/api/modifier/links/catalog': [200, CATALOG],
+      '/api/modifier/groups/update': [200, { ...SAUCES, max_choices: 0 }],
+      '/api/modifier/links/replace': [200, SAUCES],
+    });
+    await ionValue(s.field('max_choices'), '0', 'ionInput');
+    await ionValue(s.field('categories'), ['c1', 'c2']);
+    await click(s.save());
+    expect(s.posts().map((call) => [call.path, call.body])).toEqual([
+      ['/api/modifier/groups/update', { id: 'g1', max_choices: 0 }],
+      ['/api/modifier/links/replace', { group_id: 'g1', category_ids: ['c1', 'c2'], product_ids: ['p2'] }],
+    ]);
+  });
+
+  it('a catalog that could not be read says so, and the group is saved without touching what it applies to', async () => {
+    const s = await setup(SAUCES, 'en', {
+      '/api/modifier/links/catalog': [500, { error: { code: 'internal_error', message: 'Internal error' } }],
+      '/api/modifier/groups/update': [200, { ...SAUCES, max_choices: 0 }],
+    });
+    expect(s.inDoc('modifier-group-form-applies-error')?.textContent).toContain('What it applies to could not be loaded.');
+    await ionValue(s.field('max_choices'), '0', 'ionInput');
+    await click(s.save());
+    expect(s.posts().map((call) => call.path)).toEqual(['/api/modifier/groups/update']);
+    expect(s.wrapper.emitted('update:open')?.at(-1)).toEqual([false]);
   });
 });
 
@@ -134,6 +238,16 @@ describe('GroupFormModal: Android Back with unsaved changes (hub#1031, BASE-F05)
       overlay: () => s.inDoc('modifier-group-form'),
       change: () => ionChecked(s.field('allow_repeat'), !SAUCES.allow_repeat),
       restore: () => ionChecked(s.field('allow_repeat'), SAUCES.allow_repeat),
+    });
+  });
+
+  it('what it applies to counts too: the marks it opened with close; a new mark asks', async () => {
+    const s = await setup(SAUCES);
+    const { expectUnsavedFormAsksBeforeClosing } = await import('../../../../base/frontend/__tests__/unsaved-form');
+    await expectUnsavedFormAsksBeforeClosing({
+      overlay: () => s.inDoc('modifier-group-form'),
+      change: () => ionValue(s.field('products'), ['p1', 'p2']),
+      restore: () => ionValue(s.field('products'), ['p2']),
     });
   });
 });

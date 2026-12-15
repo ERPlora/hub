@@ -78,8 +78,6 @@ const AUTOMATION_STEPS = [
 const OPENED_STEPS = ['big', 'task', 'count', 'pause', 'call', 'ask', 'helper', 'notify'];
 const WITHOUT_OPTIONS = new Set(['big']);
 const WITHOUT_TEXTS = new Set(['big', 'pause']);
-/** The apps the automation's steps need on, beside those of the journeys: the message's form reads the inbox. */
-export const SEED_APPS = ['flow', 'task', 'customer', 'whatsapp_inbox'];
 
 /** The screens of one record the walk opens, with the seed's record in them: filled by `seedLongTexts`. */
 export const recordScreens: RecordScreen[] = [];

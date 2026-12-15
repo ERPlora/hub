@@ -14,6 +14,8 @@ ADD_ALL = "appointment.add_appointment"
 ADD_OWN = "appointment.add_own_appointment"
 CHANGE_ALL = "appointment.change_appointment"
 CHANGE_OWN = "appointment.change_own_appointment"
+DELETE = "appointment.delete_appointment"
+MANAGE_SCHEDULE = "appointment.manage_schedule"
 
 
 def own_staff_id(ctx: OperationContext) -> UUID | None:

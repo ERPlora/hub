@@ -10,6 +10,7 @@ from live.outbox import record_event
 from apps.appointment import assistant_cards
 from apps.appointment import engine, events
 from apps.appointment.models.blocked_times import BlockedTime, BlockedTimeSeries
+from apps.appointment.queries.access import MANAGE_SCHEDULE
 from apps.appointment.queries.blocked_times import BLOCK_NOT_FOUND, blocked_out
 from apps.appointment.queries.business import read_moment
 from apps.appointment.schemas.blocked_times import (
@@ -26,7 +27,6 @@ from apps.appointment.services.writes import _actor
 from apps.staff.queries.reads import resolve_member
 from base.business import business_zone
 
-MANAGE_SCHEDULE = "appointment.manage_schedule"
 WEEKLY = ("weekly", "biweekly")
 
 DELETE_ASKS = {
@@ -170,6 +170,7 @@ def write_series(data, member, start, end, series: BlockedTimeSeries | None = No
         "business or one professional (by name), between two wall-clock times or whole days (all_day), once or repeated "
         "(repeat: how often and its last day). Nobody books it.",
         "risk": "normal",
+        "check": "appointment.staff.find",
         "summary": assistant_cards.blocked_time,
     },
 )
@@ -288,6 +289,7 @@ def change_following(block: BlockedTime, data: BlockedTimeUpdateIn) -> BlockedTi
         "description": "Change a blocked period: its title, type, times or whole days, professional (by name) or why. "
         "One that repeats changes on its own (scope «one») or from the day chosen on (scope «following»).",
         "risk": "normal",
+        "check": "appointment.staff.find",
     },
 )
 def update_blocked_time(ctx: OperationContext, data: BlockedTimeUpdateIn) -> dict:

@@ -3015,6 +3015,14 @@
     "method": "post",
     "path": "/api/modifier/links/detach"
   },
+  "modifier.link.catalog": {
+    "method": "get",
+    "path": "/api/modifier/links/catalog"
+  },
+  "modifier.link.replace": {
+    "method": "post",
+    "path": "/api/modifier/links/replace"
+  },
   "modifier.selection.resolve": {
     "method": "get",
     "path": "/api/modifier/selections/resolve"

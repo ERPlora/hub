@@ -11,7 +11,7 @@ from ninja import Query, Router
 
 from apps.modifier import queries, services
 from apps.modifier.schemas.groups import GroupIn, GroupListIn, GroupPatchIn, GroupRefIn
-from apps.modifier.schemas.links import CategoryRefIn, LinkIn, LinkListIn, LinkRefIn
+from apps.modifier.schemas.links import CategoryRefIn, LinkCatalogIn, LinkIn, LinkListIn, LinkRefIn, LinkReplaceIn
 from apps.modifier.schemas.options import OptionIn, OptionListIn, OptionPatchIn, OptionRefIn
 from apps.modifier.schemas.till import ResolveIn, TargetIn
 
@@ -105,6 +105,16 @@ async def link_attach(request, data: LinkIn):
 @bind(router, "modifier.link.detach", "/modifier/links/detach")
 async def link_detach(request, data: LinkRefIn):
     return await run_operation(request, services.links.detach_link, data)
+
+
+@bind(router, "modifier.link.catalog", "/modifier/links/catalog")
+async def link_catalog(request, params: Query[LinkCatalogIn]):
+    return await run_operation(request, queries.links.link_catalog, params)
+
+
+@bind(router, "modifier.link.replace", "/modifier/links/replace")
+async def link_replace(request, data: LinkReplaceIn):
+    return await run_operation(request, services.links.replace_links, data)
 
 
 # The till's valuation of what was chosen

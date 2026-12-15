@@ -6,6 +6,7 @@
 import type { AllergenCode } from '@erplora/ui/components';
 
 import type { Page } from '../../../frontend/sdk-types';
+import type { LinkCatalogIn, LinkCatalogOut, LinkReplaceIn } from './operations-links';
 
 export type GroupSort =
   | 'name'
@@ -285,6 +286,8 @@ declare module '@erplora/ui/sdk' {
     'modifier.category.get': { input: CategoryRefIn; output: CategoryRefOut };
     'modifier.link.attach': { input: LinkIn; output: LinkOut };
     'modifier.link.detach': { input: LinkRefIn; output: DeletedOut };
+    'modifier.link.catalog': { input: LinkCatalogIn; output: LinkCatalogOut };
+    'modifier.link.replace': { input: LinkReplaceIn; output: GroupOut };
     'modifier.selection.resolve': { input: ResolveIn; output: ResolveOut };
   }
 }

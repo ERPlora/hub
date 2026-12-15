@@ -169,7 +169,7 @@ perfil puede hacer y se esconden las que el estado no admite. Tocar una fila abr
 platos con la alergia del cliente, su menú, sus suplementos, su estación y su estado. «Nueva comanda» abre el panel
 (a pantalla completa en el móvil) con Tipo, Destino, Notas y sus platos (producto del catálogo, cantidad y nota;
 «Añadir plato», su +), y «Crear comanda». Vacía: «Sin comandas.». Cargando: el esqueleto de la tabla. Error de carga: el de la
-tabla con reintento; un rechazo de una acción sale en su diálogo o encima de la tabla, y uno del alta,
+tabla con reintento; un rechazo de una acción sale en su diálogo o en un aviso que flota, sin mover la tabla, y uno del alta,
 dentro del panel.
 
 ### Estaciones
@@ -487,8 +487,11 @@ Pasos:
 1. En la fila, «⋮ → Reimprimir».
 2. Sale otra hoja por cada impresora de sus platos, marcada como copia. Una comanda que nunca salió en
    papel sale como su primera hoja, sin «copia».
-3. Lo dice un aviso que flota y se va solo, sin mover la tabla: «La comanda 20261014-0012 se ha mandado
-   otra vez a la impresora.».
+3. Lo dice un aviso que flota y se va solo, sin mover la tabla: «Enviado a Cocina.» (con varias impresoras, sus
+   nombres). Si ahora ningún dispositivo imprime una de ellas, el aviso dice que la copia espera en la cola de esa
+   impresora hasta que el que está junto a ella esté encendido y dado de alta en Impresión → Dispositivos («En la
+   cola de Cocina, pero ahora ningún dispositivo está imprimiendo: …»), nunca «Enviado a …». Pedida al asistente,
+   dice lo mismo: nunca que se ha impreso una copia que espera.
 Entra: la comanda.
 Sale: trabajos nuevos en la cola de Impresión (cada reimpresión es un trabajo distinto).
 Si falla: «No se pudo imprimir la comanda:», seguido del motivo que da Impresión; sin Impresión, o

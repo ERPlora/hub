@@ -1,12 +1,12 @@
 // The modifier app's entries of the hub's op → route map (frontend/generated/operations.json, written by
-// hand): the seventeen routed operations of apps/modifier/api.py, queries by GET and
+// hand): the nineteen routed operations of apps/modifier/api.py, queries by GET and
 // commands by POST; the two reactions to Inventory have no route.
 import { describe, expect, it } from 'vitest';
 
 import { OPERATION_ROUTES } from '../../../frontend/generated/operation-routes';
 
 describe('modifier operation routes', () => {
-  it('binds the seventeen routed modifier operations to apps/modifier/api.py', () => {
+  it('binds the nineteen routed modifier operations to apps/modifier/api.py', () => {
     const modifier = Object.fromEntries(Object.entries(OPERATION_ROUTES).filter(([op]) => op.startsWith('modifier.')));
     expect(modifier).toEqual({
       'modifier.group.list': { method: 'get', path: '/api/modifier/groups' },
@@ -25,6 +25,8 @@ describe('modifier operation routes', () => {
       'modifier.link.get': { method: 'get', path: '/api/modifier/links/detail' },
       'modifier.link.attach': { method: 'post', path: '/api/modifier/links/attach' },
       'modifier.link.detach': { method: 'post', path: '/api/modifier/links/detach' },
+      'modifier.link.catalog': { method: 'get', path: '/api/modifier/links/catalog' },
+      'modifier.link.replace': { method: 'post', path: '/api/modifier/links/replace' },
       'modifier.selection.resolve': { method: 'get', path: '/api/modifier/selections/resolve' },
     });
   });

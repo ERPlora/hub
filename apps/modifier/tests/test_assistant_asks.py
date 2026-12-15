@@ -46,6 +46,7 @@ NOT_THE_EMPLOYEES = {
     "modifier.option.delete",
     "modifier.link.attach",
     "modifier.link.detach",
+    "modifier.link.replace",
 }
 
 #: The requests of hub#1092's QA (``tests/e2e/qa/probes/*-es-modifier-2026-11-08.json``) as the person said them, with
@@ -98,6 +99,7 @@ OWN_WORDS = [
     ("modifier.option.delete", "el alioli ya no lo tenemos, quítalo de las salsas"),
     ("modifier.link.attach", "que con el entrecot salga siempre la pregunta del punto"),
     ("modifier.link.detach", "con la pizza ya no hace falta preguntar la salsa"),
+    ("modifier.link.replace", "Salsas ahora va solo con las pizzas y las ensaladas, quita el resto"),
 ]
 
 #: A request with «predeterminada» that is no ask nor probe: the option a group brings chosen is its default
@@ -111,12 +113,12 @@ def test_modifiers_is_listed_so_layer_1_sweeps_every_ask_of_it():
     assert "modifier" in settings.LIVE_ASSISTANT_ASKS_REQUIRED
 
 
-def test_modifier_offers_its_seventeen_tools():
-    """Modifiers' tools are its seventeen operations (``AI``, never ``INTERNAL``), the two reactions to a deletion in
+def test_modifier_offers_its_eighteen_tools():
+    """Modifiers' tools are its eighteen operations (``AI``, never ``INTERNAL``), the two reactions to a deletion in
     Inventory aside (``SYSTEM``: no role holds them): a silent drop of a tool fails, and each has its own words."""
     tools = {name for name, op in registry.items() if op.app_label == "modifier" and assistant.tools.is_tool(op)}
     assert all(isinstance(registry[name].ai_spec(), AI) for name in tools)
-    assert len(tools) == 17
+    assert len(tools) == 18
     assert sorted(name for name, _ in OWN_WORDS) == sorted(tools)
 
 
@@ -190,6 +192,7 @@ OWN_WORDS_EN = [
     ("modifier.link.detach", "the sirloin doesn't need Extras anymore, unlink it"),
     ("modifier.link.get", "do the fries carry Extras?"),
     ("modifier.link.list", "which dishes come with Sauces?"),
+    ("modifier.link.replace", "Sauces now goes only with pizzas and salads, drop the rest"),
     ("modifier.option.create", "Extras is missing double bacon, add it at one euro"),
     ("modifier.option.delete", "drop barbecue sauce, we don't have it"),
     ("modifier.option.get", "where does Gluten free hang and how much does it add?"),

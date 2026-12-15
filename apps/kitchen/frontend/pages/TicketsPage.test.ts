@@ -4,7 +4,7 @@
 // whoever may and only when the status allows: Fire, Ready, Served, Recall, Reprint and Cancel (asks
 // first, with an optional reason). A row opens its detail; «New ticket» opens the form.
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
-import { toastSuccess } from '@erplora/ui/shell';
+import { toastError, toastSuccess, toastWarning } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -148,7 +148,7 @@ describe('TicketsPage', () => {
     expect(s.prop('primaryAction')).toBeUndefined();
   });
 
-  it('runs a step and says why a refused one failed', async () => {
+  it('runs a step and says why a refused one failed in a toast, which leaves the list where it is', async () => {
     const s = await setup();
     await s.show([PENDING]);
     s.answer(200, { ...PENDING, status: 'preparing' });
@@ -156,17 +156,28 @@ describe('TicketsPage', () => {
     expect(s.sent().map((call) => [call.path, call.body])).toEqual([['/api/kitchen/tickets/start', { ticket_id: 't1' }]]);
     s.answer(409, { error: { code: 'kitchen.invalid_transition', message: 'That kitchen ticket is no longer in the state this action requires.' } });
     await s.action('ready', PENDING);
-    expect(s.find('kitchen-tickets-action-error').text()).toContain('no longer in the state');
+    expect(toastError).toHaveBeenCalledWith('That kitchen ticket is no longer in the state this action requires.');
+    expect(s.find('kitchen-tickets-action-error').exists()).toBe(false);
   });
 
-  it('reprints and says so in a toast, which leaves the list where it is', async () => {
+  it('reprints and says where the copy went in a toast, which leaves the list where it is', async () => {
     const s = await setup();
     await s.show([PENDING]);
-    s.answer(200, PENDING);
+    s.answer(200, { ...PENDING, printer: 'Kitchen', waits_for_device: false });
     await s.action('reprint', PENDING);
-    expect(toastSuccess).toHaveBeenCalledOnce();
-    expect(toastSuccess).toHaveBeenCalledWith('Ticket 20261014-0012 sent to the printer again.');
+    expect(toastSuccess).toHaveBeenCalledExactlyOnceWith('Sent to Kitchen.');
     expect(s.find('kitchen-tickets-reprinted').exists()).toBe(false);
+  });
+
+  it('a copy no device prints now: the toast says it waits in that printer\'s queue, never «Sent to»', async () => {
+    const s = await setup();
+    await s.show([PENDING]);
+    s.answer(200, { ...PENDING, printer: 'Kitchen', waits_for_device: true });
+    await s.action('reprint', PENDING);
+    expect(toastWarning).toHaveBeenCalledExactlyOnceWith(
+      "In Kitchen's queue, but no device is printing now: it comes out once the one next to that printer is on and set up in Printing › Devices.",
+    );
+    expect(toastSuccess).not.toHaveBeenCalled();
   });
 
   it('cancels after asking, with the reason given', async () => {

@@ -9,6 +9,7 @@ from live.errors import NotFound
 from live.operations import AI, operation
 
 from apps.sale.models.orders import Order, OrderLine
+from apps.sale.queries.line_parts import gift_amount
 from apps.sale.schemas.orders import OrderListIn, OrderOut, OrderPage, OrderRefIn
 from base.allergens import found_in
 from base.text_search import contains_text
@@ -81,6 +82,7 @@ def order_line_row(line: OrderLine) -> dict:
         "voucher_remaining": line.voucher_remaining,
         "voucher_hold_until": line.voucher_hold_until,
         "line_total": line.line_total,
+        "gift_amount": gift_amount(line),
         "round_no": line.round_no,
         "fired_at": line.fired_at,
         "modifiers": line.modifiers,

@@ -1,7 +1,7 @@
-// The screens of the salon's and the restaurant's QA journeys (qa/journeys/), for screens-text-fits.spec.ts: the apps
-// whose flows those journeys cite, and of the routes the Hub registers, each page of theirs that opens behind a session
-// with no parameter. Base's pages are those under no app's path.
-import { readdirSync, readFileSync } from 'node:fs';
+// The screens of the Hub's walks: of the routes the Hub registers, each page that opens behind a session with no
+// parameter, of every app (screens-text-fits.spec.ts) or of the apps whose flows the salon's and the restaurant's QA
+// journeys (qa/journeys/) cite (toast-clear-of-controls.spec.ts). Base's pages are those under no app's path.
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -28,8 +28,13 @@ export function journeyApps(): string[] {
   return [...apps].sort();
 }
 
-/** The apps of the Hub: each folder of `apps/`. */
-const APPS = new Set(readdirSync(join(HUB_DIR, 'apps'), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name));
+/** The apps of the Hub: each folder of `apps/` with its app's `apps.py`. */
+const APPS = new Set(readdirSync(join(HUB_DIR, 'apps')).filter((name) => existsSync(join(HUB_DIR, 'apps', name, 'apps.py'))));
+
+/** Every app of the Hub, base among them, in alphabetical order. */
+export function hubApps(): string[] {
+  return ['base', ...APPS].sort();
+}
 
 /** The app a path belongs to (`/sale/pos` → `sale`), or `base` when it is under no app. */
 const appOf = (path: string): string => {

@@ -13,11 +13,10 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, toastSuccess, useSession } from '@erplora/ui/shell';
 import { IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -194,10 +193,8 @@ function openSheet(row: TaskOut): void {
 // Row actions
 const setStatus = useCommand('task.task.set_status');
 const complete = useCommand('task.task.complete');
-const rowError = ref<ApiError | null>(null);
 
 async function onAction({ actionId, row }: { actionId: string; row: TaskOut }): Promise<void> {
-  rowError.value = null;
   if (actionId === 'detail') return openSheet(row);
   try {
     if (actionId === 'start') {
@@ -210,7 +207,8 @@ async function onAction({ actionId, row }: { actionId: string; row: TaskOut }): 
       toastSuccess(t('task.tasks.completed'));
     }
   } catch (error) {
-    rowError.value = (actionId === 'start' ? setStatus.error.value : complete.error.value) ?? (error as ApiError);
+    const refused = (actionId === 'start' ? setStatus.error.value : complete.error.value) ?? (error as ApiError);
+    toastError(refused.message || t('task.tasks.rowError'));
   }
 }
 
@@ -254,16 +252,6 @@ const dueLabel = (row: TaskOut): string | undefined => {
       :status="live.status.value"
       :error="live.error.value"
     />
-    <InlineFeedback
-      v-if="rowError"
-      tone="danger"
-      dismissible
-      data-testid="task-tasks-row-error"
-      :heading="t('task.tasks.rowError')"
-      @dismiss="rowError = null"
-    >
-      {{ rowError.message }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked && view === 'all'"
       v-model:search="table.search.value"

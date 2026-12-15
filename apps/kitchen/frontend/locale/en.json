@@ -142,7 +142,6 @@
       "new": "New ticket",
       "loadError": "Could not load the tickets",
       "actionError": "Could not update the ticket",
-      "reprinted": "Ticket {number} sent to the printer again.",
       "entity": {
         "one": "ticket",
         "many": "tickets"

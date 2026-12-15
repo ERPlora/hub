@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // A product tile of the till's grid: its photo (INVENTORY-F32), or its initials over a colour derived from the name
-// when it has none or the photo does not load, the name, the unit (when it is not «ud») and the price; never the SKU. A product without VAT (SALE-F07) is marked
+// when it has none or the photo does not load, the name, what its price is for (when that is not one unit: «kg»,
+// «100 g») and the price; never the SKU. A product without VAT (SALE-F07) is marked
 // «VAT missing» («IGIC missing», «IPSI missing»: the business territory's tax), looks blocked and still takes the tap (never the native `disabled`: a touchscreen
 // would swallow it and nobody would learn why); the grid answers that tap with the reason. A product sold out
 // in Inventory («86», INVENTORY-F29) is greyed with «Sold out» and takes the tap the same way.
@@ -9,7 +10,7 @@ import { computed } from 'vue';
 import type { ProductOut } from '../../../../inventory/frontend/operations/products';
 import { useTaxName } from '../../../../tax/frontend/composables/useTaxName';
 import { useLocale, useT } from '../../composables/useT';
-import { formatMoney, useBusinessMoney } from '../../lib/format';
+import { formatMoney, pricePer, useBusinessMoney } from '../../lib/format';
 import PosItemTile from './PosItemTile.vue';
 
 const props = defineProps<{ product: ProductOut }>();
@@ -30,7 +31,7 @@ const badge = computed(() => {
   if (soldOut.value) return t('sale.pos.soldOutBadge');
   return blocked.value ? t('sale.pos.notSellableBadge', { tax: taxName.value }) : undefined;
 });
-const meta = computed(() => (props.product.unit === 'ud' ? undefined : props.product.unit));
+const meta = computed(() => pricePer(props.product, locale.value) || undefined);
 </script>
 
 <template>

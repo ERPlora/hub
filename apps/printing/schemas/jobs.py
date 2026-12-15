@@ -62,7 +62,8 @@ class JobCreateIn(Closed):
         default_factory=dict,
         description="The structured document (never HTML for a receipt printer), with the fields the printer reads: "
         "a receipt has business_name, receipt_id, items [{name, quantity, total}], subtotal, tax_amount, total, "
-        "payment_method, qr_data…; a barcode_label has product_name, barcode and price. Amounts in units (12.50).",
+        "payment_method, qr_data…; a barcode_label has product_name, barcode, price and price_per (what the price is "
+        "for, «kg» or «100 g»; empty for one unit). Amounts in units (12.50).",
     )
     format: JobFormat = Field("receipt", description="receipt (a thermal printer) or a4 (the computer's printer).")
     html: str | None = Field(None, description="The whole A4 page, for an a4 job only (no scripts, at most 2 MB).")
