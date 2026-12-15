@@ -1,5 +1,5 @@
 // A refused save of the editor: each reason sits under its field and goes as soon as that field is corrected, the notice
-// above with it; what was typed stays.
+// above with it; what was typed stays. A colour written wrong is never saved, so it holds the screen at once.
 import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
@@ -42,5 +42,15 @@ describe('WebsitePage: a refused save', () => {
     await s.wrapper.get('[data-testid="website-save"]').trigger('click');
     await settle();
     expect(holds()).toBe(true);
+  });
+
+  it.each(['primary', 'accent'])('the %s colour written wrong is a change not saved that holds the screen at once', async (key) => {
+    const s = await setup();
+    const holds = () => unsavedOn(s.wrapper.findComponent(AppPage).element);
+    const colour = s.wrapper.get(`[data-testid="website-colour-${key}"]`).element;
+    await ionValue(colour, '#12zz', 'ionInput');
+    expect([s.wrapper.get('[data-testid="website-save-state"]').text(), holds()]).toEqual(['Unsaved changes', true]);
+    await ionValue(colour, '#12aa34', 'ionInput');
+    expect([s.wrapper.get('[data-testid="website-save-state"]').text(), holds()]).toEqual(['Unsaved changes', false]);
   });
 });
