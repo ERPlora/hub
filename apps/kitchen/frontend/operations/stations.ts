@@ -19,6 +19,10 @@ export interface StationOut {
   is_active: boolean;
   in_progress: number;
   routes: number;
+  /** The categories that go to it, by their name, A to Z. */
+  category_names: string[];
+  /** How many products go to it whatever their category. */
+  product_count: number;
 }
 
 export interface StationIn {

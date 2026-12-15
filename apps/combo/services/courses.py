@@ -54,6 +54,7 @@ def _name_free(combo_id: UUID, name: str, exclude: UUID | None = None) -> None:
         "description": "Add a course to a menu («add Starters to the menu of the day, pick 1»): it goes last. "
         "min_choices 1 or more makes it compulsory; max_choices 0 is no limit.",
         "risk": "normal",
+        "check": "combo.combo.find",
         "asks": {
             "en": (
                 "add a Desserts course to the vegan menu, pick one",
@@ -118,7 +119,7 @@ def recover_group(ctx: OperationContext, data: GroupRecoverIn) -> dict:
         "Only the fields sent change; it keeps its place.",
         "risk": "normal",
         # The course as the write will find it, before its card: the yes holds to it (hub#1231).
-        "check": "combo.group.get",
+        "check": "combo.group.find",
         "asks": {
             "en": (
                 "let them pick two starters instead of one",
@@ -171,7 +172,7 @@ def update_group(ctx: OperationContext, data: GroupPatchIn) -> dict:
     ai={
         "description": "Remove a course from its menu, with its choices.",
         "risk": "high",
-        "check": "combo.group.get",
+        "check": "combo.group.find",
         "asks": {
             "en": (
                 "remove the Desserts course from the vegan menu",

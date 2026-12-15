@@ -8,6 +8,7 @@ to a deleted product. A station or a ticket deleted while a command finds it is 
 one deleted while the kitchen saves what Sales did or receives a round is left as it is, never a 500.
 """
 
+import re
 import threading
 import time
 from collections.abc import Callable
@@ -34,7 +35,7 @@ from apps.kitchen.queries.tickets import TICKET_NOT_FOUND
 from base.tenancy.context import current_alias
 from base.tenancy.tests.concurrency import at_once, in_a_thread, meanwhile
 
-from .conftest import HUB_DB_COMMITTED, A, add_line, ctx_for, fire, make_station, open_check, route_product, run
+from .conftest import HUB_DB_COMMITTED, A, add_line, ctx_for, fire, make_station, open_check, route_category, route_product, run
 
 #: Real sessions in threads commit what they write, in a business whose plan lets several sessions in at once, with
 #: Taxes' and Sales' factory data planted again in it.
@@ -329,10 +330,41 @@ def route_mains(w):
 
 
 def reroute_mains(w):
-    from .conftest import route_category
-
     route_category(w.mains.id, w.bar)
     return route_mains(w)
+
+
+def save_window(station, products=(), categories=()):
+    """Everything ``station`` receives, saved from its window: exactly these products and categories."""
+    data = {
+        "station_id": str(station.id),
+        "product_ids": [str(row.pk) for row in products],
+        "category_ids": [str(row.pk) for row in categories],
+    }
+    return lambda: run("kitchen.routing.replace", data)
+
+
+def replace_grill(w, products=(), categories=()):
+    return save_window(w.grill, products, categories)
+
+
+def grill_gets_burger(w):
+    return replace_grill(w, products=[w.burger])
+
+
+def grill_takes_burger(w):
+    """The burger went to the bar; the grill's window takes it."""
+    route_product(w.burger.id, w.bar)
+    return grill_gets_burger(w)
+
+
+def grill_gets_mains(w):
+    return replace_grill(w, categories=[w.mains])
+
+
+def grill_takes_mains(w):
+    route_category(w.mains.id, w.bar)
+    return grill_gets_mains(w)
 
 
 #: Each route that names a product or a category of Inventory: how it is prepared (the call it makes), the
@@ -349,6 +381,15 @@ ROUTE_WRITES = {
     "category": (route_mains, 'INSERT INTO "kitchen_categoryroute"', "mains", "kitchen.category_not_found"),
     "category_replaced": (
         reroute_mains,
+        'UPDATE "kitchen_categoryroute"',
+        "mains",
+        "kitchen.category_not_found",
+    ),
+    "window_product": (grill_gets_burger, 'INSERT INTO "kitchen_productroute"', "burger", "kitchen.product_not_found"),
+    "window_product_moved": (grill_takes_burger, 'UPDATE "kitchen_productroute"', "burger", "kitchen.product_not_found"),
+    "window_category": (grill_gets_mains, 'INSERT INTO "kitchen_categoryroute"', "mains", "kitchen.category_not_found"),
+    "window_category_moved": (
+        grill_takes_mains,
         'UPDATE "kitchen_categoryroute"',
         "mains",
         "kitchen.category_not_found",
@@ -394,27 +435,73 @@ def reads_the_route(sql: str) -> bool:
     return sql.lstrip().upper().startswith("SELECT") and '"kitchen_productroute"' in sql
 
 
+@pytest.mark.parametrize("write", [route_burger, grill_gets_burger], ids=["routing.set", "routing.replace"])
 @pytest.mark.parametrize("moment", ["before", "after"])
-def test_replacing_a_route_while_the_hub_admin_deletes_its_product_is_no_deadlock(world, moment):
+def test_replacing_a_route_while_the_hub_admin_deletes_its_product_is_no_deadlock(world, moment, write):
     route_product(world.burger.id, world.bar)
     with admin_deletes_around(locks_the_route, world.burger, moment) as deletions:
-        outcome = answered(route_burger(world))
+        outcome = answered(write(world))
     assert deletions == ["ok"]
     assert not isinstance(outcome, Exception) or isinstance(outcome, OperationError), outcome
     assert not Product.objects.filter(pk=world.burger.pk).exists()
     assert not routes_to(world.burger).exists()
 
 
+@pytest.mark.parametrize("write", ["routing.clear", "routing.replace"])
 @pytest.mark.parametrize("moment", ["before", "after"])
-def test_clearing_a_route_while_the_hub_admin_deletes_its_product_is_no_deadlock(world, moment):
+def test_clearing_a_route_while_the_hub_admin_deletes_its_product_is_no_deadlock(world, moment, write):
     route_product(world.burger.id, world.grill)
     clear = lambda: run("kitchen.routing.clear", {"product_id": str(world.burger.id)})  # noqa: E731
     with admin_deletes_around(reads_the_route, world.burger, moment) as deletions:
-        outcome = answered(clear)
+        outcome = answered(clear if write == "routing.clear" else replace_grill(world))
     assert deletions == ["ok"]
     # Cleared before the deletion, or not found once it ended: never a 500.
     assert not isinstance(outcome, Exception) or isinstance(outcome, OperationError), outcome
     assert not routes_to(world.burger).exists()
+
+
+def routed_now() -> dict:
+    """The station of every product and category routed, by their id."""
+    products = dict(ProductRoute.objects.values_list("product_id", "station_id"))
+    return products | dict(CategoryRoute.objects.values_list("category_id", "station_id"))
+
+
+#: A statement that writes a route of a product or of a category.
+ROUTE_WRITE = re.compile(r'^\s*(INSERT INTO|UPDATE|DELETE FROM) "kitchen_(product|category)route"')
+
+
+def writes_a_route(sql: str) -> bool:
+    return bool(ROUTE_WRITE.match(sql))
+
+
+def test_two_saves_of_one_station_go_one_after_the_other_and_the_last_one_stays(world, category):
+    # The second starts while the first writes its first route: it waits, and then leaves exactly its own list.
+    drinks = Category.objects.get(pk=category("Drinks").id)
+    second = save_window(world.grill, categories=[drinks])
+    with meanwhile(writes_a_route, second) as other:
+        first = answered(save_window(world.grill, products=[world.burger], categories=[world.mains]))
+    assert [type(outcome).__name__ for outcome in (first, other[0])] == ["StationOut", "StationOut"], (first, other)
+    assert routed_now() == {drinks.pk: world.grill.id}
+
+
+def test_two_stations_saved_at_once_with_the_same_product_leave_it_at_one_of_them(world):
+    second = save_window(world.bar, products=[world.burger])
+    with meanwhile(writes_a_route, second) as other:
+        first = answered(save_window(world.grill, products=[world.burger]))
+    assert [type(outcome).__name__ for outcome in (first, other[0])] == ["StationOut", "StationOut"], (first, other)
+    assert routed_now() == {world.burger.pk: world.bar.id}
+
+
+@pytest.mark.parametrize("how", DELETIONS)
+def test_a_save_naming_a_product_being_deleted_is_not_found_and_changes_nothing(world, product, how):
+    # The Mains go first (a smaller id) and move from the bar; the dish made after them is being deleted.
+    route_category(world.mains.id, world.bar)
+    late = Product.objects.get(pk=product("Late dish").id)
+    with deleted_in_flight(late, how) as deletions:
+        outcome = attempt(save_window(world.grill, products=[late], categories=[world.mains]))
+    assert deletions == ["ok"]
+    assert isinstance(outcome, NotFound) and outcome.code == "kitchen.product_not_found", outcome
+    assert routed_now() == {world.mains.pk: world.bar.id}
 
 
 def test_marking_a_dish_ready_while_the_hub_admin_deletes_its_station_is_no_deadlock(world):
@@ -460,6 +547,7 @@ def route_station():
 #: station down and where it lands.
 STATION_WRITES = {
     "routing.set": (route_burger, 'INSERT INTO "kitchen_productroute"', route_station),
+    "routing.replace": (grill_gets_burger, 'INSERT INTO "kitchen_productroute"', route_station),
     "round": (a_fired_round, 'INSERT INTO "kitchen_ticketitem"', dish_station),
     "ticket.create": (a_ticket_by_hand, 'INSERT INTO "kitchen_ticketitem"', dish_station),
 }
@@ -480,10 +568,11 @@ def test_a_station_deleted_while_a_write_names_it_waits_for_the_write(world, wri
     assert landed() == world.grill.id
 
 
+@pytest.mark.parametrize("write", [route_burger, grill_gets_burger], ids=["routing.set", "routing.replace"])
 @pytest.mark.parametrize("how", ["admin", "admin_bulk"])
-def test_a_station_being_deleted_when_a_route_is_set_is_not_found(world, how):
+def test_a_station_being_deleted_when_a_route_is_set_is_not_found(world, how, write):
     with deleted_in_flight(world.grill, how, when=IN_LINE) as deletions:
-        outcome = attempt(route_burger(world))
+        outcome = attempt(write(world))
     assert deletions == ["ok"]
     assert isinstance(outcome, NotFound), outcome
     assert (outcome.status, outcome.code) == (404, "kitchen.station_not_found")
@@ -535,6 +624,14 @@ ON_A_STATION = {
     "station.delete": (
         lambda station: {"station_id": str(station.id)},
         lambda station: Station.objects.get(pk=station.pk).is_deleted,
+    ),
+    "routing.replace": (
+        lambda station: {
+            "station_id": str(station.id),
+            "category_ids": [str(Category.objects.get(name="Mains").pk)],
+            "product_ids": [],
+        },
+        lambda station: CategoryRoute.objects.filter(station=station).exists(),
     ),
 }
 

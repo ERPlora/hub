@@ -1,6 +1,6 @@
 """What a write of Sales takes by the words a person said, found as that write finds it (BASE-F97): a section and a
-quick note the till's settings change, the section, the service and the menu of a line, and the payment method and
-the customer of a charge. The assistant's card names what each one finds, and a write that takes one as its own datum checks it with the
+quick note the till's settings change, the section, the service, the menu and the dishes of a line, and the payment
+method and the customer of a charge. The assistant's card names what each one finds, and a write that takes one as its own datum checks it with the
 same read before its card: words several records fit, or none, draw no card and the model asks which one. No tool and
 no route: each read takes its data by the names its writes give them."""
 
@@ -17,14 +17,19 @@ from apps.sale.schemas.said import (
     ChargeCustomerIn,
     FoundOut,
     LineDepartmentIn,
+    LineDishIn,
     LineMenuIn,
     LineServiceIn,
     MethodSaidIn,
 )
 from apps.sale.schemas.settings import DepartmentRefIn, QuickNoteRefIn
+from base.permissions import require_any
 
 NOTHING_SAID = {"id": None, "name": ""}
 TAKE_PAYMENT = "sale.take_payment"
+#: What each write of a check's lines asks, one of them: adding to a check, charging, and charging over the discount
+#: limit. Whoever holds none is never told which menu or dish the words name.
+SELLING = ("sale.add_sale", TAKE_PAYMENT, "sale.discount_over_limit")
 
 
 @operation(
@@ -86,15 +91,32 @@ def find_line_service(ctx: OperationContext, data: LineServiceIn) -> dict:
 @operation(
     "sale.order_line.menu",
     kind="query",
-    permission="sale.view_sale",
+    permission=None,
     input=LineMenuIn,
     output=FoundOut,
     ai=INTERNAL,
 )
 def find_line_menu(ctx: OperationContext, data: LineMenuIn) -> dict:
     """The menu of Menus a line sells, as Menus finds it to price the line."""
+    require_any(ctx, SELLING)
     menu = call_app(ctx, "combo.combo.get", {"id": data.combo_id, "combo": data.combo}, "sale.combo_unavailable")
     return {"id": menu.id, "name": menu.name}
+
+
+@operation(
+    "sale.order_line.dish",
+    kind="query",
+    permission=None,
+    input=LineDishIn,
+    output=FoundOut,
+    ai=INTERNAL,
+)
+def find_line_dish(ctx: OperationContext, data: LineDishIn) -> dict:
+    """A dish picked for the menu of a line, as Menus finds it to price the line (``combo.option.get``)."""
+    require_any(ctx, SELLING)
+    said = {"combo_id": data.combo_id, "combo": data.combo, "group": data.group, "product": data.product}
+    dish = call_app(ctx, "combo.option.get", said, "sale.combo_unavailable")
+    return {"id": dish.id, "name": dish.product_name}
 
 
 @operation(

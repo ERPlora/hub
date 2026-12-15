@@ -247,11 +247,11 @@ export async function dishForTheTill(browser: Browser, label: string, run: strin
   return dish;
 }
 
-/** The room a spec made (its zones named `<tag>…`, their tables and the seatings on them), and the checks of Sales its
- *  seating opened (they carry no line nor any sale). */
+/** The room a spec made (its zones named `<tag>…`, their tables and the seatings that sat at them, parked ones too),
+ *  and the checks of Sales its seating opened (they carry no line nor any sale). */
 export function cleanRoom(tag: string): void {
   const tables = `select id from table_table where zone_id in (select id from table_zone where name like '${tag}%')`;
-  const sessions = `select id from table_tablesession where table_id in (${tables})`;
+  const sessions = `select id from table_tablesession where table_id in (${tables}) or id in (select session_id from table_sessionmove where table_id in (${tables}))`;
   const orders = psql(`select order_id from table_tablesession where id in (${sessions}) and order_id is not null`)
     .split('\n')
     .filter(Boolean)

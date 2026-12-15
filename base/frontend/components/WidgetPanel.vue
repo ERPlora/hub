@@ -332,9 +332,7 @@ const chosenBar = computed(() => {
 }
 
 .widget-bar-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 
 .widget-bar-track {

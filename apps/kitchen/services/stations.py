@@ -14,7 +14,7 @@ from apps.kitchen.queries.station_printers import station_printer
 from apps.kitchen.queries.reads import current_settings
 from apps.kitchen.queries.routing import category_routes, product_routes
 from apps.kitchen.queries.scope import STATION_NOT_FOUND, find_station
-from apps.kitchen.queries.stations import in_progress_by_station, station_row
+from apps.kitchen.queries.stations import in_progress_by_station, received, station_row
 from apps.kitchen.schemas.fields import DeletedOut, StationRefIn
 from apps.kitchen.schemas.stations import StationIn, StationOut, StationPatchIn
 from apps.kitchen.services.settling import begin
@@ -29,7 +29,7 @@ STATION_IN_USE = _(
 )
 
 
-def _locked_station(data: StationRefIn) -> Station:
+def locked_station(data: StationRefIn) -> Station:
     """The station ``data`` names, locked until the end of the write (not found if deleted since it was found)."""
     station = locked_row(Station, find_station(data.station_id, data.station).pk)
     if station is None:
@@ -37,10 +37,9 @@ def _locked_station(data: StationRefIn) -> Station:
     return station
 
 
-def _station_out(station: Station) -> dict:
-    routes = product_routes(station=station).count() + category_routes(station=station).count()
+def station_out(station: Station) -> dict:
     in_progress = in_progress_by_station(current_settings()).get(station.id, 0)
-    return station_row(station, in_progress, routes)
+    return station_row(station, in_progress, *received(station))
 
 
 def _name_free(name: str, but=None) -> None:
@@ -99,7 +98,7 @@ def create_station(ctx: OperationContext, data: StationIn) -> dict:
     station = Station(**fields, created_by=actor(ctx), updated_by=actor(ctx))
     _save_station(station)
     record_event(ctx, events.STATION_CREATED, {"station_id": str(station.id)})
-    return _station_out(station)
+    return station_out(station)
 
 
 @operation(
@@ -130,7 +129,7 @@ def create_station(ctx: OperationContext, data: StationIn) -> dict:
 def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
     # What was sent keeps the station it went to: the rounds not saved yet are saved first.
     begin(ctx)
-    station = _locked_station(data)
+    station = locked_station(data)
     changes = data.model_dump(exclude_unset=True, exclude={"station_id", "station"})
     changes = {name: value for name, value in changes.items() if value is not None}
     if "name" in changes:
@@ -142,7 +141,7 @@ def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
     station.updated_by = actor(ctx)
     _save_station(station)
     record_event(ctx, events.STATION_UPDATED, {"station_id": str(station.id)})
-    return _station_out(station)
+    return station_out(station)
 
 
 @operation(
@@ -171,7 +170,7 @@ def update_station(ctx: OperationContext, data: StationPatchIn) -> dict:
 )
 def delete_station(ctx: OperationContext, data: StationRefIn) -> dict:
     settings = begin(ctx)
-    station = _locked_station(data)
+    station = locked_station(data)
     routed = product_routes(station=station).exists() or category_routes(station=station).exists()
     busy = in_progress_by_station(settings).get(station.id, 0) > 0
     if routed or busy:

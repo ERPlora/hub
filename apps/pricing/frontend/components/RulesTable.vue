@@ -156,7 +156,7 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
 </script>
 
 <template>
-  <section class="pricing-section">
+  <section class="pricing-section page-fill">
     <PageNotices
       testid="pricing-rules"
       :status="status"
@@ -167,6 +167,7 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
       v-model:search="table.search.value"
       testid="pricing-rules"
       :title="$t('pricing.rules.heading')"
+      fill
       :list-query="{ operation: 'pricing.rule.list', params: { ...listParams() } }"
       server-side
       searchable
@@ -240,8 +241,8 @@ function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
 </template>
 
 <style scoped>
+/* A `.page-fill` stack (polish.css): the notices keep their height and the table takes the rest of the page. */
 .pricing-section {
-  display: grid;
   gap: 8px;
 }
 </style>

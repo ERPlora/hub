@@ -1,24 +1,24 @@
-"""The stations and the routing (KITCHEN-F01 to F04): the stations with what each has in progress, one station,
-and the routes.
+"""The stations and the routing (KITCHEN-F01 to F04): the stations with what each has in progress and what it
+receives, one station, the routes and the catalogue a station's window chooses from.
 """
 
 from collections import defaultdict
 from uuid import UUID
 
-from django.db.models import Count, Q
+from django.db.models import Count, Prefetch, Q
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.operations import INTERNAL, operation
 
-from apps.kitchen.models.routing import CategoryRoute, ProductRoute
+from apps.inventory.models import Category, Product
 from apps.kitchen.models.settings import KitchenSettings
 from apps.kitchen.models.stations import Station
 from apps.kitchen.queries.reads import COOKING, current_settings
 from apps.kitchen.queries.routing import category_routes, product_routes
 from apps.kitchen.queries.scope import ALL, find_scope, find_station
 from apps.kitchen.queries.state import in_flight_views
-from apps.kitchen.schemas.fields import StationRefIn
-from apps.kitchen.schemas.routing import RoutingListIn, RoutingPage
+from apps.kitchen.schemas.fields import NoIn, StationRefIn
+from apps.kitchen.schemas.routing import RoutingCatalogOut, RoutingListIn, RoutingPage
 from apps.kitchen.schemas.stations import StationListIn, StationOut, StationPage, StationScopeIn, StationScopeOut
 from base.text_search import contains_text
 
@@ -33,7 +33,17 @@ def in_progress_by_station(settings: KitchenSettings) -> dict[UUID | None, int]:
     return counts
 
 
-def station_row(station: Station, in_progress: int, routes: int) -> dict:
+def by_name(names) -> list[str]:
+    return sorted(names, key=str.casefold)
+
+
+def received(station: Station) -> tuple[list[str], int]:
+    """The live categories that go to ``station``, by their name, and how many live products."""
+    names = category_routes(station=station).values_list("category__name", flat=True)
+    return by_name(names), product_routes(station=station).count()
+
+
+def station_row(station: Station, in_progress: int, category_names: list[str], product_count: int) -> dict:
     return {
         "id": station.id,
         "name": station.name,
@@ -44,7 +54,9 @@ def station_row(station: Station, in_progress: int, routes: int) -> dict:
         "sort_order": station.sort_order,
         "is_active": station.is_active,
         "in_progress": in_progress,
-        "routes": routes,
+        "routes": len(category_names) + product_count,
+        "category_names": category_names,
+        "product_count": product_count,
     }
 
 
@@ -71,17 +83,18 @@ def station_row(station: Station, in_progress: int, routes: int) -> dict:
     },
 )
 def list_stations(ctx: OperationContext, params: StationListIn) -> dict:
-    stations = Station.objects.filter(is_deleted=False).annotate(
-        product_count=Count(
-            "product_routes",
-            filter=Q(product_routes__product__is_deleted=False),
-            distinct=True,
-        ),
-        category_count=Count(
-            "category_routes",
-            filter=Q(category_routes__category__is_deleted=False),
-            distinct=True,
-        ),
+    stations = (
+        Station.objects.filter(is_deleted=False)
+        .annotate(
+            product_count=Count(
+                "product_routes",
+                filter=Q(product_routes__product__is_deleted=False),
+                distinct=True,
+            ),
+        )
+        .prefetch_related(
+            Prefetch("category_routes", category_routes().select_related("category"), to_attr="live_categories")
+        )
     )
     if params.search:
         stations = stations.filter(contains_text(params.search, "name"))
@@ -92,7 +105,8 @@ def list_stations(ctx: OperationContext, params: StationListIn) -> dict:
         station_row(
             station,
             counts.get(station.id, 0),
-            station.product_count + station.category_count,
+            by_name(route.category.name for route in station.live_categories),
+            station.product_count,
         )
         for station in stations
     ]
@@ -121,11 +135,7 @@ def get_station(ctx: OperationContext, params: StationRefIn) -> dict:
     """One station by its id or its name, for the assistant's card (``schemas.A_STATION``): the screens and the model read
     the stations from their list, so it is no tool of the assistant nor a route of the API."""
     station = find_station(params.station_id, params.station)
-    routes = (
-        ProductRoute.objects.filter(station=station, product__is_deleted=False).count()
-        + CategoryRoute.objects.filter(station=station, category__is_deleted=False).count()
-    )
-    return station_row(station, in_progress_by_station(current_settings()).get(station.id, 0), routes)
+    return station_row(station, in_progress_by_station(current_settings()).get(station.id, 0), *received(station))
 
 
 #: How the board's filter says the dishes with no station and every station.
@@ -223,4 +233,34 @@ def list_routing(ctx: OperationContext, params: RoutingListIn) -> dict:
         "total": len(rows),
         "limit": params.limit,
         "offset": params.offset,
+    }
+
+
+def _entries(rows, stations: dict) -> list[dict]:
+    entries = [
+        {**row, "station_id": None, "station_name": None}
+        | ({"station_id": stations[row["id"]].id, "station_name": stations[row["id"]].name} if row["id"] in stations else {})
+        for row in rows
+    ]
+    return sorted(entries, key=lambda entry: (entry["name"].casefold(), str(entry["id"])))
+
+
+@operation(
+    "kitchen.routing.catalog",
+    kind="query",
+    permission="kitchen.manage_station",
+    input=NoIn,
+    output=RoutingCatalogOut,
+    expose_api=True,
+    ai=INTERNAL,
+)
+def routing_catalog(ctx: OperationContext, params: NoIn) -> dict:
+    """What a station's window offers in its two selections: every live category and product of Inventory, each with
+    the station it goes to today. The model reads the routing from its list, so it is no tool of the assistant."""
+    live = {"station__is_deleted": False}
+    categories = {route.category_id: route.station for route in category_routes(**live).select_related("station")}
+    products = {route.product_id: route.station for route in product_routes(**live).select_related("station")}
+    return {
+        "categories": _entries(Category.objects.filter(is_deleted=False).values("id", "name"), categories),
+        "products": _entries(Product.objects.filter(is_deleted=False).values("id", "name", "sku"), products),
     }

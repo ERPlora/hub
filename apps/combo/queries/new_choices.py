@@ -1,4 +1,4 @@
-"""What a new choice names, read before the assistant's card of the write that adds it (COMBO-F06): the course, and each
+"""What new choices name, read before the assistant's card of the write that adds them (COMBO-F06): the course, and each
 product as the write finds it in Inventory. A product the business does not have is refused at once, on its field, and
 the person never sees a card for it: the model hears which one is missing, and looks it up or asks."""
 
@@ -6,12 +6,15 @@ from uuid import UUID
 
 from live.context import OperationContext
 from live.errors import InvalidPayload, NotFound
-from live.operations import INTERNAL, get, operation
+from live.operations import INTERNAL, operation
 
-from apps.combo.schemas.choices import OptionBulkIn, OptionIn
-from apps.combo.schemas.courses import GroupOut
+from apps.combo.models import ChoiceGroup
+from apps.combo.schemas.choices import OptionBulkIn
+from apps.combo.schemas.said import CourseFoundOut
 from apps.inventory.models import Product
 from apps.inventory.queries.reads import find_product
+
+from .reads import find_group
 
 
 def field_refusal(error: NotFound, field: str) -> InvalidPayload:
@@ -28,38 +31,22 @@ def product_said(product_id: UUID | None, said: str | None, field: str) -> Produ
         raise field_refusal(error, field) from None
 
 
-def _course(ctx: OperationContext, data: OptionIn | OptionBulkIn) -> GroupOut:
-    read = get("combo.group.get")
-    named = {"id": data.group_id, "combo_id": data.combo_id, "combo": data.combo, "group": data.group}
-    return read(ctx, read.input.model_validate(named))
-
-
-@operation(
-    "combo.option.check",
-    kind="query",
-    permission="combo.view",
-    input=OptionIn,
-    output=GroupOut,
-    ai=INTERNAL,
-)
-def check_option(ctx: OperationContext, data: OptionIn) -> GroupOut:
-    """The course ``combo.option.create`` adds its choice to, once the product it offers is there."""
-    course = _course(ctx, data)
-    product_said(data.product_id, data.product, "product_id" if data.product_id else "product")
-    return course
+def course_found(group: ChoiceGroup) -> dict:
+    """A course as a read of what a write takes answers it: by its name, with the name of its menu."""
+    return {"id": group.pk, "name": group.name, "combo_name": group.combo.name}
 
 
 @operation(
     "combo.option.bulk_check",
     kind="query",
-    permission="combo.view",
+    permission="combo.manage",
     input=OptionBulkIn,
-    output=GroupOut,
+    output=CourseFoundOut,
     ai=INTERNAL,
 )
-def check_options(ctx: OperationContext, data: OptionBulkIn) -> GroupOut:
+def check_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
     """The course ``combo.option.bulk_create`` adds its choices to, once every product it offers is there."""
-    course = _course(ctx, data)
+    course = find_group(data.group_id, data.combo_id, data.combo, data.group)
     for product_id in data.product_ids:
         product_said(product_id, None, "product_ids")
-    return course
+    return course_found(course)

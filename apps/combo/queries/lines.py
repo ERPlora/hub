@@ -16,7 +16,7 @@ from apps.inventory.models import ProductCategory
 
 from .dish_options import Dish, categories, options_amount, priced, takeaway_key, weights
 from .offers import premises_key, sold_by_unit, takeaway_targets
-from .reads import AMBIGUOUS_OPTION, _names, find_combo
+from .reads import find_combo, find_option
 from .rows import with_tree
 
 NOT_ON_SALE = _("That menu is no longer on sale.")
@@ -82,37 +82,22 @@ def _picked(combo: Combo, data: ResolveIn) -> tuple["OrderedDict[UUID, int]", di
                 raise Conflict(str(UNKNOWN_CHOICE), code="combo.option_not_in_combo")
             option_id = choice.option_id
         else:
-            option_id = _named_pick(options.values(), choice.product, choice.group)
+            option_id = _named_pick(combo, choice.product, choice.group)
+            if option_id not in options:
+                raise Conflict(str(UNKNOWN_CHOICE), code="combo.option_not_in_combo")
         picks[option_id] = picks.get(option_id, 0) + choice.quantity
         extras[option_id] = [*extras.get(option_id, []), *choice.options]
     return picks, extras
 
 
-def _named_pick(options, said: str, group: str | None) -> UUID:
-    """The choice whose product is ``said`` (SKU, exact name, else the only name containing it)."""
-    pool = [
-        o
-        for o in options
-        if group is None or o.group.name.casefold() == group.casefold()
-    ]
-    text = said.casefold()
-    for match in (
-        lambda o: o.product.sku.casefold() == text,
-        lambda o: o.product.name.casefold() == text,
-        lambda o: text in o.product.name.casefold(),
-    ):
-        found = [o for o in pool if match(o)]
-        if len(found) > 1:
-            names = _names(found, lambda option: option.group.name)
-            raise Conflict(
-                str(AMBIGUOUS_OPTION) % {"said": said, "names": names},
-                code="combo.option_ambiguous",
-            )
-        if found:
-            return found[0].id
-    raise Conflict(
-        str(NOT_A_CHOICE) % {"product": said}, code="combo.option_not_in_combo"
-    )
+def _named_pick(combo: Combo, said: str, group: str | None) -> UUID:
+    """The choice whose product is ``said``, in the course ``group`` when told, found as every read and write of a
+    choice finds it (``find_option``): the card of a sale names the dish it will charge. One no course or product of
+    this menu has is no choice of it."""
+    try:
+        return find_option(None, combo_id=combo.pk, group=group, product=said).pk
+    except NotFound:
+        raise Conflict(str(NOT_A_CHOICE) % {"product": said}, code="combo.option_not_in_combo") from None
 
 
 def _check_groups(combo: Combo, picks: dict[UUID, int]) -> None:

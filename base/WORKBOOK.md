@@ -697,7 +697,8 @@ Pasos:
      de la lista, sea del signo que sea; una cifra negativa, como un descuadre de caja en el que faltó dinero o
      un producto con existencias por debajo de cero, sale en rojo y con su signo (-0,40 €), y las demás
      conservan el color del panel o, si su app da un color a cada fila, el de la suya. El rojo de una cifra
-     negativa gana siempre al color de su fila.
+     negativa gana siempre al color de su fila. El nombre de cada fila se lee entero, en varias líneas si no cabe
+     en una, como el de un producto largo en un teléfono.
   3. En un gráfico de días, cada barra lleva debajo su día de la semana (o su fecha, si abarca más de una
      semana) y encima salen el día y su importe: los de la última barra hasta que tocas otra. Un día por debajo
      de cero tiene su barra tan alta como su cifra, en rojo; los demás conservan su color.

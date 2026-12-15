@@ -17,6 +17,7 @@ import {
   dialog,
   newList,
   newRule,
+  openDiscounts,
   post,
   ready,
   row,
@@ -82,7 +83,7 @@ test('PRICING-F17: «Delete» asks first and the rule goes, its code free again'
   await login(page, A, '/pricing/lists');
   await saveSessionForTheSweep(page.context());
   const rule = await newRule(page, s, 'GONE', { rule_type: 'percent', percent: '15' });
-  await ready(page, RULES);
+  await openDiscounts(page);
   await search(page, RULES, rule.code);
   const confirm = dialog(page, 'pricing-rules-delete');
   const ask = async () => {

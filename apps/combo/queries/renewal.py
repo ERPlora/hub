@@ -124,7 +124,7 @@ def planned(ctx: OperationContext, data: MenuRenewIn, *, lock: bool = False) -> 
 @operation(
     "combo.combo.renew_check",
     kind="query",
-    permission="combo.view",
+    permission="combo.manage",
     input=MenuRenewIn,
     output=ComboDetailOut,
     ai=INTERNAL,

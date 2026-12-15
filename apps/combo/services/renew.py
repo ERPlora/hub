@@ -70,7 +70,7 @@ def _apply(ctx: OperationContext, change: renewal.CourseChange, created: dict[st
         "Inventory and the refusal names one like it, send this whole change again with that name, the price too; with "
         "none like it, ask what it is called there.",
         "risk": "high",
-        "check": "combo.combo.renew_check",
+        "check": ("combo.combo.find", "combo.combo.renew_check"),
         "summary": renewal.summary,
         "asks": {
             "en": (

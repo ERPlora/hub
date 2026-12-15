@@ -46,6 +46,18 @@ class LineMenuIn(Closed):
         return self
 
 
+class LineDishIn(Closed):
+    combo_id: UUID | None = Field(None, description="The id of the line's menu.")
+    combo: Said | None = Field(None, description="The name of the line's menu, when its id is not known.")
+    group: Said | None = Field(None, description="The course the dish is picked in, when the product is in several.")
+    product: Said = Field(description="The SKU or name of the product picked.")
+
+    @model_validator(mode="after")
+    def _said(self):
+        _named(self.combo_id, self.combo, SAY_WHICH_MENU)
+        return self
+
+
 class MethodSaidIn(Closed):
     method_id: UUID | None = Field(None, description="The payment method's id.")
     method: _text(60, 1) | None = Field(None, description="Its name or its type, when its id is not known.")

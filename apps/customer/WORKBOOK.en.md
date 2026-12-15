@@ -113,17 +113,24 @@ CSV or an Excel) for whoever may manage cards, and **Download** (Excel, PDF or C
 row opens the card.
 
 #### Customer card
-<!-- from WORKBOOK.md sha256:da757bd23a87 -->
-The name and the buttons the profile allows: **Edit**, **Delete**, **Merge with…** and **Erase personal
-data** (the employee sees **Merge with…**, which they do with a manager's PIN). Blocks: the details (Email, Phone, Tax ID, Company, Address, Stage, Source, Preferred channel,
-Purchases, Spent, Last purchase, Active, internal notes, birthday, anniversary and custom fields);
-"Groups" and "Tags" with checkboxes; "Marketing consent" with one line per channel and "Everything that
-was decided"; "Add note"; "Activity"; "Purchases", a table with the date, the amount and the status of each sale; "Linked orders", a
-table with each order as Sales names it (while open, its table, its title or its amount and the hour it was
-opened; once charged, its title and the number of its sale, the one to look it up by in Sales; "—" if whoever
-looks cannot see sales, never an identifier) and when it was linked; and at the
-end the blocks of other apps (today, the "Visit history" of Appointments). Whoever does not see the customers'
-contact details gets the card without "Email" or "Phone" and the consent without the address it was given for.
+<!-- from WORKBOOK.md sha256:a71520d82c35 -->
+The name and, under it, three tabs: **Details**, **Purchases** and **Orders**. It opens on **Details**. The tab stays
+in the address, so reloading or opening a link shows the same one; switching tabs adds no steps to **← Back**, which
+leaves the card.
+- **Details**: the buttons the profile allows, **Edit**, **Delete**, **Merge with…** and **Erase personal data**
+  (the employee sees **Merge with…**, which they do with a manager's PIN), and the blocks: the details (Email,
+  Phone, Tax ID, Company, Address, Stage, Source, Preferred channel, Purchases, Spent, Last purchase, Active,
+  internal notes, birthday, anniversary and custom fields); "Health and allergies"; "Groups" and "Tags" with
+  checkboxes; "Marketing consent" with one line per channel and "Everything that was decided"; "Add note";
+  "Activity"; and at the end the blocks of other apps (today, the "Visit history" of Appointments).
+- **Purchases**: the "Purchases" table, filling the screen, with the date, the amount and the status of each sale.
+- **Orders**: the "Linked orders" table, filling the screen, with each order as Sales names it (while open, its
+  table, its title or its amount and the hour it was opened; once charged, its title and the number of its sale,
+  the one to look it up by in Sales; "—" if whoever looks cannot see sales, never an identifier) and when it was
+  linked.
+
+Whoever does not see the customers' contact details gets the card without "Email" or "Phone" and the consent
+without the address it was given for.
 
 ### Groups
 <!-- from WORKBOOK.md sha256:f7d9b7be1427 -->
@@ -281,21 +288,23 @@ not exist.
 Involved: BASE-F119
 
 ### CUSTOMER-F03 Open a customer's card
-<!-- from WORKBOOK.md sha256:0a411e680a22 -->
+<!-- from WORKBOOK.md sha256:e236f613880c -->
 Status: done
 Actor: everyone
 Screen: Customer card
 Steps:
 1. From **Customers**, tap the row.
-2. The card shows all its details (also internal notes, birthday, anniversary and custom fields; a birthday
-   without its year, as "March 12"), its groups and tags, its consent per channel, the activity (newest first, 50
-   per page; each entry says when and who: the person by their name (the one in My profile or, without it, their
-   account's) or, if they have none, by what goes before the @ of their email, never the whole email; the API key
-   by its own, or "Done by the platform" when nobody did it in person, such as the purchase a charged sale
-   records, an automation or a recovery from a separate copy), its purchases and the blocks of other apps. The
-   email, the phone and the address each consent was given for, only to whoever sees the customers' contact
-   details.
-3. **← Back** returns to the list.
+2. The card opens on its **Details** tab, which shows all its details (also internal notes, birthday,
+   anniversary and custom fields; a birthday without its year, as "March 12"), its groups and tags, its consent
+   per channel, the activity (newest first, 50 per page; each entry says when and who: the person by their name
+   (the one in My profile or, without it, their account's) or, if they have none, by what goes before the @ of
+   their email, never the whole email; the API key by its own, or "Done by the platform" when nobody did it in
+   person, such as the purchase a charged sale records, an automation or a recovery from a separate copy) and the
+   blocks of other apps. The email, the phone and the address each consent was given for, only to whoever sees
+   the customers' contact details.
+3. The **Purchases** and **Orders** tabs show its purchases and its linked orders, each with its
+   table filling the screen. Reloading shows the same tab.
+4. **← Back** returns to the list, whichever tab is open.
 In: the card and, apart, its activity, its purchases and its consent history.
 Out: nothing; read only. If another person changes it while it is open, the change is seen without
 reloading.
@@ -682,7 +691,7 @@ are joined with CUSTOMER-F13).
 Involved: SALE-F05, WHATSAPP_INBOX-F04
 
 ### CUSTOMER-F19 Link the customer to the open order
-<!-- from WORKBOOK.md sha256:8e10cfecae79 -->
+<!-- from WORKBOOK.md sha256:a1d2f6ef5169 -->
 Status: done
 Actor: system (Sales & POS asks for it)
 Screen: none
@@ -697,7 +706,8 @@ Steps:
 In: the order and the customer (or none), with the permission of whoever is at the till.
 Out: the customer ↔ order link and its notice (`customer.order.linked` or `customer.order.unlinked`).
 Sales & POS reads it to give the customer back to the check (CUSTOMER-F17) and, when a check is charged
-without naming the customer (through the assistant or the API), so that the sale is theirs (SALE-F01).
+without naming the customer (through the assistant or the API), so that the sale is theirs (SALE-F01). The
+customer's card shows it in its **Orders** tab.
 If it fails: the sale goes on; Sales & POS warns "The customer could not be linked to the check. Choose
 them again." (or with the reason Customers gives). A customer that is no longer available is not linked.
 Involved: SALE-F01, SALE-F17, APPOINTMENT-F17
@@ -758,15 +768,15 @@ activity.
 Involved: SALE-F31
 
 ### CUSTOMER-F23 See a customer's purchase history
-<!-- from WORKBOOK.md sha256:f6cb804762a8 -->
+<!-- from WORKBOOK.md sha256:48757b72d4f1 -->
 Status: done
 Actor: everyone
 Screen: Customer card
 Steps:
-1. Open the customer's card from **Customers**.
-2. In the "Purchases" table each sale shows with its Date, its Amount (in the currency it was charged in) and its
-   Status ("Paid" or "Voided"), and each refund on its own line ("Refund", amount negative), the newest first, in
-   pages; it sorts by any of the three columns and filters by status.
+1. Open the customer's card from **Customers** and tap its **Purchases** tab.
+2. In the "Purchases" table, filling the screen, each sale shows with its Date, its Amount (in the currency it was
+   charged in) and its Status ("Paid" or "Voided"), and each refund on its own line ("Refund", amount negative),
+   the newest first, in pages; it sorts by any of the three columns and filters by status.
 In: the card's purchase history.
 Out: nothing; read only.
 If it fails: "No purchases." if there are none.

@@ -6,6 +6,7 @@ import { openItemsPanel } from '../__tests__/home-fixtures';
 import { business, errorFrame, flush, mountBase, POLISH, subId } from '../__tests__/mount-base';
 import { appComponent, preloaded } from '../lib/app-components';
 import WidgetPanel from './WidgetPanel.vue';
+import source from './WidgetPanel.vue?raw';
 
 async function panel(fields: Partial<WidgetDef> = {}, locale: 'en' | 'es' = 'en') {
   return mountBase(WidgetPanel, { props: { widget: openItemsPanel(fields) }, locale });
@@ -16,6 +17,11 @@ const value = (wrapper: { find: (s: string) => { exists: () => boolean; text: ()
   wrapper.find('.ep-stat-card__value');
 
 describe('WidgetPanel', () => {
+  it('a bar’s label wraps between its words: on a 320 px phone a long product name ended in «…» with nothing to read it whole', () => {
+    const label = source.match(/\.widget-bar-label \{([^}]*)\}/)?.[1] ?? '';
+    expect(label.replace(/\s+/g, ' ').trim()).toBe('overflow-wrap: break-word;');
+  });
+
   it('heads a panel that is no figure with its title and its icon', async () => {
     const m = await panel({ kind: 'timeline', map: { title: 'who' } });
     expect(m.wrapper.get('[data-testid="widget-title"]').text()).toBe('Open items');

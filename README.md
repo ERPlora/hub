@@ -597,8 +597,8 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    `apps/<id>/`, su pytest corre solo los tests de esas apps y de las que dependen de ellas (las que las
    piden en `requires` o importan algo suyo) y las pruebas de fuera de las apps que las recorren todas a la vez
    (las que leen el registro de operaciones, el de Django, la API, las apps instaladas o la carpeta `apps/`,
-   ellas mismas o con una función o una clase que importan de una carpeta de pruebas), en los trozos que hagan
-   falta; cualquier otro cambio, o una
+   ellas mismas o con una función o una clase que importan de una carpeta de pruebas), en los mismos trozos que la
+   suite entera (seis), o uno por fichero de prueba si elige menos; cualquier otro cambio, o una
    rama cuyo cambio no se puede calcular, corre la suite entera (`scripts/affected_tests.py`, el job
    `select` de `test.yml`). El mismo job decide si corren el frontend (ESLint, tipos, Vitest y el build) y el
    humo de navegador: no corren en una rama que solo cambia ficheros propios del servidor (su Python, los

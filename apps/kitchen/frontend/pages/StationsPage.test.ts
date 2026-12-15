@@ -1,18 +1,15 @@
-// Kitchen → Stations (WORKBOOK «Pantallas · Estaciones»; KITCHEN-F01 to F04): the stations — Station (with
-// its colour), Destination, Printer, In progress and Active —, «Search station…», «Add station», Edit (also
-// a tap on the row) and Delete (asks first; a refusal shows in the dialog). Under it, the routing: what goes
-// to each station, «Route» and «Remove». The actions only for whoever runs the stations.
+// Kitchen → Stations (WORKBOOK «Pantallas · Estaciones»; KITCHEN-F01 to F04): a single table of the stations —
+// Station (with its colour), Destination, Printer, In progress, Active and Receives —, «Search station…», «Add
+// station», Edit (also a tap on the row; the window chooses what the station receives) and Delete (asks first; a
+// refusal shows in the dialog). The actions only for whoever runs the stations.
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
-import { toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
 
-import { route, station } from '../__tests__/kitchen';
+import { station } from '../__tests__/kitchen';
 import { EMPLOYEE, type MountOptions, mountKitchen, page, settle } from '../__tests__/mount-kitchen';
-import RouteFormModal from '../components/RouteFormModal.vue';
 import StationFormModal from '../components/StationFormModal.vue';
-import type { RouteOut } from '../operations/routing';
 import type { StationOut } from '../operations/stations';
 import StationsPage from './StationsPage.vue';
 import { listFillProblems } from '../../../../frontend/testing/list-fill';
@@ -22,44 +19,38 @@ import { layOutPhone } from '../../../../frontend/testing/table-box';
 /** A prop of a mounted component, whatever its type (a generic component's props read as `never`). */
 const prop = (wrapper: { props: () => unknown }, name: string): unknown => (wrapper.props() as Record<string, unknown>)[name];
 
-const GRILL = station('st-grill', { name: 'Grill', in_progress: 3, routes: 1 });
+/** What a station's window reads as it opens: the printers and the catalogue it chooses from. */
+const WINDOW_READS: Record<string, [number, unknown]> = {
+  '/api/kitchen/stations/printers': [200, { names: [] }],
+  '/api/kitchen/routing/catalog': [200, { categories: [], products: [] }],
+};
+const GRILL = station('st-grill', { name: 'Grill', in_progress: 3, routes: 3, category_names: ['Fish', 'Burgers'], product_count: 1 });
 const BAR = station('st-bar', { name: 'Bar', destination: 'printer', printer_usage: 'bar', printer_name: 'Bar printer', is_active: false });
-const BURGER = route('p1');
 
 async function setup(options: MountOptions = {}) {
-  const m = await mountKitchen(StationsPage, { path: '/kitchen/stations', ...options });
+  const m = await mountKitchen(StationsPage, { path: '/kitchen/stations', answers: WINDOW_READS, ...options });
   await m.live();
   const tables = () => m.wrapper.findAllComponents(DataTable as unknown as Component);
   const stations = () => tables().find((t) => prop(t, 'testid') === 'kitchen-stations')!;
-  const routing = () => tables().find((t) => prop(t, 'testid') === 'kitchen-routing')!;
-  const show = async (rows: StationOut[], routes: RouteOut[] = []) => {
+  const show = async (rows: StationOut[]) => {
     await m.result('kitchen.station.list', page(rows), { sort: 'sort_order' });
-    await m.result('kitchen.station.list', page(rows), { is_active: true });
-    await m.result('kitchen.routing.list', page(routes));
   };
   const act = async (table: ReturnType<typeof stations>, actionId: string, row: unknown) => {
     table.vm.$emit('action', { actionId, row });
     await settle();
   };
-  return { ...m, stations, routing, show, act };
+  return { ...m, tables, stations, show, act };
 }
 
 describe('StationsPage', () => {
-  it('each row action tells a screen reader which station or which routed item it is for', async () => {
+  it('is a single table, and each row action tells a screen reader which station it is for', async () => {
     const s = await setup();
-    await s.show([GRILL, BAR], [BURGER, route('c1', { kind: 'category', target_name: 'Drinks' })]);
-    const names = (hook: string, ids: string[]) => ids.map((id) => rowButtonNames(s.wrapper.element, `${hook}-row-${id}`));
-    expect(names('kitchen-stations', ['st-grill', 'st-bar'])).toEqual([
-      { edit: 'Edit: Grill', route: 'Route: Grill' },
-      { edit: 'Edit: Bar', route: 'Route: Bar' },
+    await s.show([GRILL, BAR]);
+    expect(s.tables()).toHaveLength(1);
+    expect(['st-grill', 'st-bar'].map((id) => rowButtonNames(s.wrapper.element, `kitchen-stations-row-${id}`))).toEqual([
+      { edit: 'Edit: Grill' },
+      { edit: 'Edit: Bar' },
     ]);
-    expect(names('kitchen-routing', ['product-p1', 'category-c1'])).toEqual([{ remove: 'Remove: Burger' }, { remove: 'Remove: Drinks' }]);
-  });
-
-  it('names each route by its product or category first', async () => {
-    const s = await setup();
-    await s.show([GRILL], [BURGER]);
-    expect(columnHeaders(s.routing())).toEqual(['Product or category', 'What', 'Station']);
   });
 
   describe('on a phone', () => {
@@ -67,42 +58,47 @@ describe('StationsPage', () => {
       vi.restoreAllMocks();
     });
 
-    it('a station keeps its name, how many are in progress and its actions, and opens with the rest; a route keeps everything', async () => {
+    it('a station keeps its name, how many are in progress and its actions, and opens with the rest', async () => {
       layOutPhone();
       const s = await setup();
-      await s.show([GRILL], [BURGER]);
+      await s.show([GRILL]);
       expect(columnHeaders(s.stations())).toEqual(['Station', 'In progress']);
-      expect(Object.keys(await openRow(s.stations(), 'st-grill'))).toEqual(['Destination', 'Printer', 'Active']);
-      expect(columnHeaders(s.routing())).toEqual(['Product or category', 'What', 'Station']);
+      expect(Object.keys(await openRow(s.stations(), 'st-grill'))).toEqual(['Receives', 'Destination', 'Printer', 'Active']);
     });
 
     it('whoever only reads the stations sees how many are in progress and whether each is active', async () => {
       layOutPhone();
       const s = await setup({ session: EMPLOYEE });
-      await s.show([GRILL], [BURGER]);
+      await s.show([GRILL]);
       expect(columnHeaders(s.stations())).toEqual(['Station', 'In progress', 'Active']);
-      expect(Object.keys(await openRow(s.stations(), 'st-grill'))).toEqual(['Destination', 'Printer']);
+      expect(Object.keys(await openRow(s.stations(), 'st-grill'))).toEqual(['Receives', 'Destination', 'Printer']);
     });
   });
 
-  it('lists the stations with the old columns and the routing under them', async () => {
+  it('lists the stations with what each receives beside its name, the first column to hide and none to sort by', async () => {
     const s = await setup();
-    await s.show([GRILL, BAR], [BURGER]);
-    expect((prop(s.stations(), 'columns') as Array<{ label: string }>).map((c) => c.label)).toEqual([
-      'Station',
-      'Destination',
-      'Printer',
-      'In progress',
-      'Active',
-    ]);
+    await s.show([GRILL, BAR]);
+    const columns = prop(s.stations(), 'columns') as Array<{ key: string; label: string; priority?: number; sortable?: boolean }>;
+    expect(columns.map((c) => c.label)).toEqual(['Station', 'Receives', 'Destination', 'Printer', 'In progress', 'Active']);
+    const receives = columns[1];
+    expect(receives.sortable).toBeFalsy();
+    const others = columns.filter((c) => c !== receives).map((c) => c.priority ?? 0);
+    expect(receives.priority).toBeGreaterThan(Math.max(...others));
     const text = s.wrapper.text();
-    for (const words of ['Grill', 'Screen and paper', 'Kitchen', 'Bar printer', 'Paper only', 'Yes', 'No', 'Burger']) expect(text, words).toContain(words);
+    for (const words of ['Grill', 'Screen and paper', 'Kitchen', 'Bar printer', 'Paper only', 'Yes', 'No', 'Fish, Burgers, and 1 product', '—']) {
+      expect(text, words).toContain(words);
+    }
     expect(prop(s.stations(), 'searchPlaceholder')).toBe('Search station…');
-    expect(s.find('kitchen-routing-title').text()).toBe('Product/category routing → station');
-    expect(text, 'the routing is explained in the help').not.toContain('Where each product and category goes');
   });
 
-  it('adds, edits and routes from the stations', async () => {
+  it('says what a station receives by its categories and how many products, in the person\'s language', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show([station('st-1', { category_names: ['Pescados', 'Hamburguesas'], product_count: 1 }), station('st-2', { name: 'Fríos', product_count: 2 })]);
+    expect(s.wrapper.text()).toContain('Pescados, Hamburguesas y 1 producto');
+    expect(s.wrapper.text()).toContain('2 productos');
+  });
+
+  it('adds and edits from the stations', async () => {
     const s = await setup();
     await s.show([GRILL]);
     s.stations().vm.$emit('primaryAction');
@@ -111,8 +107,6 @@ describe('StationsPage', () => {
     s.stations().vm.$emit('rowClick', GRILL);
     await settle();
     expect(prop(s.wrapper.findComponent(StationFormModal), 'station')).toEqual(GRILL);
-    await s.act(s.stations(), 'route', GRILL);
-    expect(s.wrapper.findComponent(RouteFormModal).props()).toMatchObject({ open: true, station: 'st-grill' });
   });
 
   it('deletes a station after asking, and shows a refusal in the dialog', async () => {
@@ -131,49 +125,24 @@ describe('StationsPage', () => {
     expect(prop(dialog, 'error')).toMatchObject({ code: 'kitchen.station_in_use' });
   });
 
-  it('sorts the routing on the server by what is routed, its kind or its station', async () => {
+  it('reads the stations alone: no list of the routing under them', async () => {
     const s = await setup();
-    await s.show([GRILL], [BURGER]);
-    const columns = prop(s.routing(), 'columns') as Array<{ key: string; sortable?: boolean }>;
-    expect(columns.filter((c) => c.sortable).map((c) => c.key)).toEqual(['target_name', 'kind', 'station_name']);
-    expect(s.params('kitchen.routing.list')).toEqual([{ sort: 'kind', limit: 50, offset: 0 }]);
-    s.routing().vm.$emit('sortChange', { sort: 'station_name', dir: 'desc' });
-    await settle();
-    await s.reopen();
-    expect(s.params('kitchen.routing.list')).toEqual([{ sort: '-station_name', limit: 50, offset: 0 }]);
-    expect([prop(s.routing(), 'sort'), prop(s.routing(), 'sortDir')]).toEqual(['station_name', 'desc']);
-  });
-
-  it('removes a route', async () => {
-    const s = await setup();
-    await s.show([GRILL], [BURGER, route('c1', { kind: 'category', target_name: 'Drinks' })]);
-    s.answer(200, BURGER);
-    await s.act(s.routing(), 'remove', BURGER);
-    expect(s.sent().map((call) => [call.path, call.body])).toEqual([['/api/kitchen/routing/clear', { product_id: 'p1' }]]);
-  });
-
-  it('a route the server does not let go says why in a toast, which leaves the routing where it is', async () => {
-    const s = await setup();
-    await s.show([GRILL], [BURGER]);
-    s.answer(409, { error: { code: 'kitchen.route_gone', message: 'That routing no longer exists.' } });
-    await s.act(s.routing(), 'remove', BURGER);
-    expect(toastError).toHaveBeenCalledWith('That routing no longer exists.');
-    expect(s.find('kitchen-routing-error').exists()).toBe(false);
+    await s.show([GRILL]);
+    expect(s.params('kitchen.routing.list')).toEqual([]);
+    expect(s.params('kitchen.station.list')).toEqual([{ sort: 'sort_order', limit: 50, offset: 0 }]);
   });
 
   it('a cook sees the stations but runs none of them', async () => {
     const s = await setup({ session: EMPLOYEE });
-    await s.show([GRILL], [BURGER]);
+    await s.show([GRILL]);
     expect(prop(s.stations(), 'actions')).toEqual([]);
     expect(prop(s.stations(), 'primaryAction')).toBeUndefined();
-    expect(prop(s.routing(), 'actions')).toEqual([]);
   });
 
   it('says when there is nothing yet', async () => {
     const s = await setup();
     await s.show([]);
     expect(s.find('kitchen-stations-empty').text()).toContain('No stations.');
-    expect(s.find('kitchen-routing-empty').text()).toContain('Nothing routed yet');
   });
 
   it('speaks Spanish', async () => {
