@@ -5,7 +5,7 @@ nobody) and only the accounts the person sees; a new email of an assigned conver
 from django.db.models import QuerySet
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import operation
+from live.operations import INTERNAL, operation
 
 from apps.email_inbox.models import Conversation, View
 from apps.email_inbox.queries import access
@@ -40,10 +40,7 @@ def _told(ctx: OperationContext, rows: QuerySet[Conversation], instant: str, lim
     permission="email_inbox.view",
     input=NoticeCountIn,
     output=AwaitingCountOut,
-    ai={
-        "description": "Not an assistant tool: the bell's count of the customer emails waiting, which leads to the inbox.",
-        "risk": "high",
-    },
+    ai=INTERNAL,
 )
 def count_awaiting_reply(ctx: OperationContext, data: NoticeCountIn) -> dict:
     return {"count": _important(ctx).filter(AWAITING_REPLY).count()}
@@ -55,10 +52,7 @@ def count_awaiting_reply(ctx: OperationContext, data: NoticeCountIn) -> dict:
     permission="email_inbox.view",
     input=NoticesIn,
     output=NoticesOut,
-    ai={
-        "description": "Not an assistant tool: the device's notices of each customer email left waiting.",
-        "risk": "high",
-    },
+    ai=INTERNAL,
 )
 def notices(ctx: OperationContext, data: NoticesIn) -> dict:
     """Each conversation waiting for an answer whose customer wrote since ``data.since``, by their last email, that the
@@ -74,10 +68,7 @@ def notices(ctx: OperationContext, data: NoticesIn) -> dict:
     permission="email_inbox.view",
     input=NoticeCountIn,
     output=AssignedCountOut,
-    ai={
-        "description": "Not an assistant tool: the bell's count of what somebody else assigned to a person.",
-        "risk": "high",
-    },
+    ai=INTERNAL,
 )
 def count_assigned(ctx: OperationContext, data: NoticeCountIn) -> dict:
     return {"count": _important(ctx).filter(AWAITING_REPLY, given_by_another(actor_id(ctx))).count()}
@@ -89,10 +80,7 @@ def count_assigned(ctx: OperationContext, data: NoticeCountIn) -> dict:
     permission="email_inbox.view",
     input=NoticesIn,
     output=NoticesOut,
-    ai={
-        "description": "Not an assistant tool: the device's notices of what somebody else assigned to a person.",
-        "risk": "high",
-    },
+    ai=INTERNAL,
 )
 def assigned_notices(ctx: OperationContext, data: NoticesIn) -> dict:
     """Each conversation somebody else assigned to the caller since ``data.since``, by the instant it was assigned: the

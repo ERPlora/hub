@@ -10,6 +10,7 @@ import datetime as dt
 import pytest
 from django.utils import timezone
 from live.errors import PermissionDenied
+from live.operations import INTERNAL, get
 
 from apps.email_inbox.models import AccountAccess, Conversation, Message
 from base.sensitive import VIEW_CUSTOMER_CONTACT
@@ -19,6 +20,20 @@ from .conftest import HUB_DB, as_person, ctx_for, make_account, make_conversatio
 pytestmark = HUB_DB
 
 INBOUND = Message.Direction.INBOUND
+
+
+NOTICE_READS = (
+    "email_inbox.conversation.count_awaiting_reply",
+    "email_inbox.conversation.notices",
+    "email_inbox.conversation.count_assigned",
+    "email_inbox.conversation.assigned_notices",
+)
+
+
+@pytest.mark.parametrize("name", NOTICE_READS)
+def test_the_bell_and_device_reads_are_no_assistant_tool_nor_route(name):
+    op = get(name)
+    assert (op.ai, op.expose_api) == (INTERNAL, False)
 
 
 def ago(minutes: int) -> dt.datetime:
