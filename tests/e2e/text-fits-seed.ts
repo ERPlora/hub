@@ -93,7 +93,7 @@ const ITEM = 'Revisar la instalación eléctrica de los toldos de la terraza';
 const BUYER = 'e2e Talleres y Reformas Hermanos Fernández-Villaverde SL';
 const STATIONER = 'Papelería y material de oficina del barrio de Chamberí';
 /** Name the documents of the receipt to review and of an expense confirmed, so that the Panel of Expenses draws its
- *  bars by category. */
+ *  bars by category, its amount as wide as a real one's. */
 const RECEIPT = 'text-fits-receipt';
 const SPENT = 'text-fits-spent';
 
@@ -263,7 +263,7 @@ async function seedSamples(context: BrowserContext): Promise<void> {
   const customer = psql(`select id from customer_customer where name = '${CUSTOMERS[0]}'`);
   const person = psql(`select username from auth_user where email = '${OWNER.email}'`);
   const receipt = expenseToReview(RECEIPT, 'receipt', STATIONER);
-  insertExpense(SPENT, 'TXT-2026-0001', { supplier: STATIONER });
+  insertExpense(SPENT, 'TXT-2026-0001', { supplier: STATIONER, total: 1234567 });
   recordScreens.push(
     { screen: 'page of a person', address: `/employees/${person}`, whole: '[data-testid=person-data]' },
     { screen: 'page of a role', address: `/employees/roles/${role.key}`, says: ROLE },
