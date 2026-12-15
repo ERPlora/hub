@@ -35,21 +35,42 @@ export interface ConversationOptions {
 
 const isLost = (error: unknown): error is ApiError => error instanceof ApiError && error.code === NOT_FOUND;
 
+/** Whether the customer gets the team's answers by email: what each read says, unless the customer chose after that
+ *  read was asked. */
+function useEmailsSaid() {
+  const emails = shallowRef<boolean | null>(null);
+  let choices = 0;
+
+  function chose(value: boolean): void {
+    choices += 1;
+    emails.value = value;
+  }
+
+  /** A read asked now: what it says of the emails, once it arrives. */
+  function asked(): (said: boolean) => void {
+    const then = choices;
+    return (said) => {
+      if (choices === then) emails.value = said;
+    };
+  }
+
+  return { emails, chose, asked };
+}
+
 function useThread(api: ApiClient, keys: ConversationKey) {
   const thread = shallowRef<Thread>(EMPTY);
   const loading = shallowRef(false);
   const failed = shallowRef(false);
   /** Why the key this browser had opens nothing; '' while it does. */
   const lost = shallowRef('');
-  /** Whether the customer gets the team's answers by email; null until a read says. */
-  const emails = shallowRef<boolean | null>(null);
+  const said = useEmailsSaid();
   let lastAsked = 0;
   let inFlight = 0;
 
   function forget(error: ApiError): void {
     keys.forget();
     thread.value = EMPTY;
-    emails.value = null;
+    said.emails.value = null;
     lost.value = error.message;
   }
 
@@ -59,6 +80,7 @@ function useThread(api: ApiClient, keys: ConversationKey) {
     const key = keys.key.value;
     if (!key) return;
     const asked = ++lastAsked;
+    const heard = said.asked();
     inFlight += 1;
     if (!quiet) {
       loading.value = true;
@@ -68,7 +90,7 @@ function useThread(api: ApiClient, keys: ConversationKey) {
       const page = await api.call('chat.public.messages', before ? { key, before } : { key });
       if (asked !== lastAsked) return;
       thread.value = take(page);
-      emails.value = page.emails;
+      heard(page.emails);
       failed.value = false;
     } catch (error) {
       if (asked !== lastAsked) return;
@@ -87,7 +109,7 @@ function useThread(api: ApiClient, keys: ConversationKey) {
   };
   const reading = () => inFlight > 0;
 
-  return { thread, loading, failed, lost, emails, forget, newest, earlier, reading };
+  return { thread, loading, failed, lost, emails: said.emails, chose: said.chose, forget, newest, earlier, reading };
 }
 
 /** Runs `read` every `REREAD_MS` while the page is in sight and `on` holds, and at once when the page comes back. */
@@ -113,7 +135,7 @@ function rereadInSight(on: () => boolean, read: () => void, watched: Conversatio
 
 export function useConversation(api: ApiClient, keys: ConversationKey, options: ConversationOptions) {
   const newKey = options.newKey ?? (() => globalThis.crypto.randomUUID());
-  const { thread, loading, failed, lost, emails, forget, newest, earlier, reading } = useThread(api, keys);
+  const { thread, loading, failed, lost, emails, chose, forget, newest, earlier, reading } = useThread(api, keys);
   let clientKey = newKey();
   /** What «Try again» does again: the last that was asked for. */
   let again = loadNewest;
@@ -158,5 +180,5 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
   );
   if (keys.key.value) void loadNewest();
 
-  return { thread, loading, failed, lost, emails, forget, send, loadEarlier, retry: () => again() };
+  return { thread, loading, failed, lost, emails, chose, forget, send, loadEarlier, retry: () => again() };
 }

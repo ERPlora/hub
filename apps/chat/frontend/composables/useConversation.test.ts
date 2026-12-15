@@ -117,6 +117,20 @@ describe('useConversation', () => {
     scope.stop();
   });
 
+  it('a read already on its way does not undo what the customer chose of the emails', async () => {
+    let answerSecond: (page: unknown) => void = () => undefined;
+    const slow = () => new Promise((resolve) => (answerSecond = resolve));
+    const { api } = door({ 'chat.public.messages': [{ messages: [], has_more: false, emails: true }, slow] });
+    const { chat, scope } = start(api, { 'chat.key.salon-aurora': KEY });
+    await flush();
+    await vi.advanceTimersByTimeAsync(10_000);
+    chat.chose(false);
+    answerSecond({ messages: [], has_more: false, emails: true });
+    await flush();
+    expect(chat.emails.value).toBe(false);
+    scope.stop();
+  });
+
   it('a conversation the first message starts gets the emails', async () => {
     const { api } = door({ 'chat.public.send': [{ key: KEY, message: message('m1') }] });
     const { chat, scope } = start(api);

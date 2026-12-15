@@ -8,9 +8,10 @@ import type { ConversationKey } from './useConversationKey';
 
 const NOT_FOUND = 'chat.conversation_not_found';
 
-/** What the conversation says of the emails, and how it forgets a key that opens nothing. */
+/** What the conversation says of the emails, what the customer chose, and how it forgets a key that opens nothing. */
 export interface EmailsOf {
-  emails: Ref<boolean | null>;
+  emails: Readonly<Ref<boolean | null>>;
+  chose(emails: boolean): void;
   forget(error: ApiError): void;
 }
 
@@ -31,7 +32,7 @@ export function useEmails(api: ApiClient, keys: ConversationKey, conversation: E
     error.value = null;
     try {
       const out = await api.call('chat.public.set_emails', { key: keys.key.value, emails });
-      conversation.emails.value = out.emails;
+      conversation.chose(out.emails);
       return true;
     } catch (failure) {
       const refusal = failure instanceof ApiError ? failure : new ApiError(0, 'client_error', String(failure));
