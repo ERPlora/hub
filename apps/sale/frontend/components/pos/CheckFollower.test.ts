@@ -38,7 +38,7 @@ describe('CheckFollower', () => {
 
   it('a check that no longer exists is said', async () => {
     const m = await setup();
-    m.net.lastStream().push(errorFrame(m.subId('sale.order.get'), 'not_found'));
+    m.net.lastStream().push(errorFrame(m.subId('sale.order.get'), 'sale.order_not_found'));
     await m.reopen();
     expect(m.wrapper.emitted('gone')).toHaveLength(1);
   });

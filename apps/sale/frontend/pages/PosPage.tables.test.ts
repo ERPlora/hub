@@ -4,8 +4,8 @@ import '@erplora/ui/shell';
 import { describe, expect, it, vi } from 'vitest';
 
 import { click, MANAGER, settle } from '../__tests__/mount-sale';
-import { freshEachTest, LUCIA, setup } from '../__tests__/pos-page';
-import { line, order } from '../components/pos/__tests__/fixtures';
+import { CHECK, freshEachTest, LUCIA, setup } from '../__tests__/pos-page';
+import { line, order, settings } from '../components/pos/__tests__/fixtures';
 import CartHeading from '../components/pos/CartHeading.vue';
 import DirtyCheckDialog from '../components/pos/DirtyCheckDialog.vue';
 import PosCart from '../components/pos/PosCart.vue';
@@ -193,6 +193,27 @@ describe('PosPage: the table of the check (SALE-F19)', () => {
     expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(true);
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o1');
     expect(tablesAsked(s)).toEqual([{ order_id: 'o1' }]);
+  });
+
+  it.each([
+    ['at no table (a bar check) asks first', [], true],
+    ['at its table gives way at once', [seatOf()], false],
+  ] as const)('on a till mounted afresh by the floor plan’s address, the check it had with lines %s', async (_, now, asks) => {
+    localStorage.setItem(CURRENT_CHECK_KEY, 'o1');
+    const s = await setup({ session: WITH_TABLES, path: '/sale/pos?order=o7', ready: false });
+    s.answerBy({
+      '/api/sale/orders/detail': [200, O7],
+      '/api/table/sessions/by_order': [200, { rows: [...now] }],
+      '/api/customer/orders/customer': [200, { customer_id: null }],
+    });
+    await s.result('sale.pos_settings.get', settings());
+    await settle();
+    await s.reopen();
+    await s.result('sale.order.get', CHECK, { order_id: 'o1' });
+    await settle();
+    await settle();
+    expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(asks);
+    expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe(asks ? 'o1' : 'o7');
   });
 
   it('without the right to see the table checks, a check with lines asks before another opens, and Tables is not read', async () => {

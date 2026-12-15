@@ -114,3 +114,41 @@ describe('useTill: following the check live', () => {
     expect(s.till().orderId.value).toBeNull();
   });
 });
+
+describe('useTill: the check on screen, once it is read', () => {
+  /** What `read()` gave, once it gives it (`undefined` until then). */
+  async function reading(s: Awaited<ReturnType<typeof setup>>) {
+    const got: { check?: OrderOut | null } = {};
+    void s.till().read().then((check) => (got.check = check));
+    await flush();
+    return got;
+  }
+
+  it('with no check on screen, or with the check already read, it is there at once', async () => {
+    const s = await setup();
+    expect((await reading(s)).check).toBeNull();
+    s.reply(CHECK);
+    await s.till().addProduct(product({ id: 'p1' }), null);
+    expect((await reading(s)).check?.id).toBe('o1');
+  });
+
+  it('a check the device remembers is known before its lines (the till mounted afresh): it waits for its live result', async () => {
+    localStorage.setItem(CURRENT_CHECK_KEY, 'o5');
+    const s = await setup();
+    const got = await reading(s);
+    expect(got).toEqual({});
+    const remembered = order({ id: 'o5', version: 2, lines: [line({ id: 'l5' })] });
+    s.till().follow(remembered);
+    await flush();
+    expect(got.check).toEqual(remembered);
+  });
+
+  it('a remembered check closed on another device before it was read leaves the screen empty: nothing is on it', async () => {
+    localStorage.setItem(CURRENT_CHECK_KEY, 'o5');
+    const s = await setup();
+    const got = await reading(s);
+    s.till().follow(order({ id: 'o5', version: 2, status: 'completed' }));
+    await flush();
+    expect(got.check).toBeNull();
+  });
+});
