@@ -22,23 +22,25 @@ STAFF_NOT_ELIGIBLE = _("%(name)s does not perform “%(service)s”.")
 
 
 def resolve_services(refs: list[ServiceRefIn]) -> list[Service]:
-    """The services named, in order: each offered and bookable (409 ``appointment.service_not_bookable``)."""
-    services = []
-    for ref in refs:
-        try:
-            service = catalog.find_service(ref.service_id, ref.service)
-        except NotFound:
-            if ref.service_id is not None:
-                raise
-            # Named, it may be an archived one: say so, not «does not exist».
-            service = catalog.find_service(None, ref.service, archived=True)
-        if not (service.is_active and service.is_bookable):
-            raise Conflict(
-                str(SERVICE_NOT_BOOKABLE) % {"name": service.name},
-                code="appointment.service_not_bookable",
-            )
-        services.append(service)
-    return services
+    """The services named, in order: each offered and bookable (``bookable_service``)."""
+    return [bookable_service(ref) for ref in refs]
+
+
+def bookable_service(ref: ServiceRefIn) -> Service:
+    """The service named by its id or its name, offered and bookable (409 ``appointment.service_not_bookable``)."""
+    try:
+        service = catalog.find_service(ref.service_id, ref.service)
+    except NotFound:
+        if ref.service_id is not None:
+            raise
+        # Named, it may be an archived one: say so, not «does not exist».
+        service = catalog.find_service(None, ref.service, archived=True)
+    if not (service.is_active and service.is_bookable):
+        raise Conflict(
+            str(SERVICE_NOT_BOOKABLE) % {"name": service.name},
+            code="appointment.service_not_bookable",
+        )
+    return service
 
 
 def _assignments(services: list[Service]) -> QuerySet[Assignment]:

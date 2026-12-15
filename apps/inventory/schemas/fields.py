@@ -69,9 +69,12 @@ ProductSearch = Annotated[
 # asks, never by its id: a product and a category by their name, as the screens' «Delete» dialogs and forms say them.
 A_PRODUCT = assistant.names("inventory.product.get")
 A_CATEGORY = assistant.names("inventory.category.get")
-# A product or a category said in the person's words: the card names the one the write's own search finds.
+# A product or a category said in the person's words: the card names the one the write's own search finds. Beside a
+# ``product_id`` or a ``category_id`` the write checks it with its own read, and the card reads it with that same one.
 A_PRODUCT_SAID = assistant.names("inventory.product.get", by="product", as_said=True)
 A_CATEGORY_SAID = assistant.names("inventory.category.get", by="category", as_said=True)
+A_PRODUCT_CHECKED = assistant.names("inventory.product.check", by="product", as_said=True)
+A_CATEGORY_CHECKED = assistant.names("inventory.category.check", by="category", as_said=True)
 
 
 # Pages: every list is paginated, limit ≤ 100.
@@ -129,7 +132,7 @@ class _ProductLineRef(Schema):
 
     product_id: UUID | None = Field(None, description="The product's id.", json_schema_extra=A_PRODUCT)
     product: Said | None = Field(
-        None, description=PRODUCT_SAID, json_schema_extra=assistant.unless_given(A_PRODUCT_SAID, "product_id")
+        None, description=PRODUCT_SAID, json_schema_extra=assistant.unless_given(A_PRODUCT_CHECKED, "product_id")
     )
 
     @model_validator(mode="after")

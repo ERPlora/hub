@@ -22,7 +22,7 @@ from apps.appointment.schemas.fields import (
     Minutes,
     Note,
     Reason,
-    Said,
+    StaffSaid,
     _text,
 )
 from apps.appointment.schemas.references import ForCustomer, OptionalServices
@@ -38,7 +38,7 @@ class RescheduleIn(AppointmentRefIn, ForCustomer):
     staff_id: UUID | None = Field(
         None, description="The new professional's id; empty keeps the professional.", json_schema_extra=A_MEMBER
     )
-    staff: Said | None = Field(None, description="The new professional's name.")
+    staff: StaffSaid = Field(None, description="The new professional's name.")
     services: OptionalServices = Field(
         None, description="The new services; empty keeps them."
     )
@@ -74,7 +74,7 @@ class UpdateIn(AppointmentRefIn):
         None, description="The new length in minutes."
     )
     staff_id: UUID | None = Field(None, description="The new professional's id.", json_schema_extra=A_MEMBER)
-    staff: Said | None = Field(None, description="The new professional's name.")
+    staff: StaffSaid = Field(None, description="The new professional's name.")
     services: OptionalServices = Field(None, description="The new services.")
     confirm_overlap: bool = Field(False, title=BOOK_EVEN_IF_IT_OVERLAPS, description=D_CONFIRM_OVERLAP)
 

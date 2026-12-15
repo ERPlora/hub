@@ -181,14 +181,14 @@ def _reference(value: Any, prop: dict, words: _Words) -> Any:
     read with the data of its own object the mark names beside it (``within``: a course by its name with its menu,
     hub#1245) —; or ``_LEFT_OUT`` — no mark, no person at hand, or a read that fails (not there, not theirs to read,
     its app off): the card names nobody by an id, nor reads anything for somebody else. Words a person says that it
-    cannot read (``as_said``: several fit, none does) are said as said instead. A datum the write does not use,
-    because a datum of its own object the mark names came (``unless``: the record's id), is neither read nor shown
-    (hub#1250)."""
+    cannot read (``as_said``: several fit, none does) are said as said instead, never blanks nor an id in their place. A
+    datum the write does not use, because a datum of its own object the mark names came (``unless``: the record's id),
+    is neither read nor shown (hub#1250)."""
     declared = refers_of(prop)
     if declared and any(words.data.get(name) not in (None, "") for name in declared.get("unless", ())):
         return _LEFT_OUT
     read = registry.get(declared.get("read")) if declared else None
-    as_said = value if declared and declared.get("as_said") is True and isinstance(value, str) else _LEFT_OUT
+    as_said = value if declared and declared.get("as_said") is True and _are_words(value) else _LEFT_OUT
     if read is None or words.ctx is None or not isinstance(value, str):
         return as_said
     beside = {name: words.data[name] for name in declared.get("within", ()) if words.data.get(name) not in (None, "")}
@@ -199,6 +199,13 @@ def _reference(value: Any, prop: dict, words: _Words) -> Any:
     words.found.append(said.get("id"))
     names = [said.get(field) for field in _names(declared)]
     return next((name for name in names if isinstance(name, str) and name.strip()), as_said)
+
+
+def _are_words(value: Any) -> bool:
+    """Whether ``value`` is words a person said: a text with more than blanks, which show nothing, and no id, even
+    padded (a model that mixes up two data writes the id where the name goes)."""
+    words = value.strip() if isinstance(value, str) else ""
+    return words != "" and not shared.is_uuid(words)
 
 
 def record_name(op: Operation, ctx: OperationContext, value: Any, prop: dict) -> str | None:

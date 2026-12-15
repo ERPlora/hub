@@ -22,14 +22,25 @@ MAX_BULK_DELETE = 100
 #: How the assistant's card names an appointment, a repeating appointment, a blocked period and what booking one takes,
 #: by what their reads answer and never by an id (base/assistant/cards.py).
 AN_APPOINTMENT = names("appointment.appointment.get", name=("label",))
-#: An appointment sent by its number when its id is not known: the card says it as by its id, and leaves it to the id
-#: when both come.
-BY_ITS_NUMBER = {"name_of": "id", **names("appointment.appointment.get", by="number", name=("label",), unless=("id",))}
+#: An appointment sent by its number when its id is not known: the card says it as by its id, read as the writes of
+#: Appointments find it and check it before their card, and leaves it to the id when both come.
+NUMBER_SAID = {"name_of": "id", **names("appointment.appointment.find", by="number", name=("label",), unless=("id",))}
 A_SERIES = names("appointment.recurring.get", name=("label",))
 A_BLOCK = names("appointment.blocked_time.get", name=("label",))
 A_CUSTOMER = names("customer.customer.detail")
 A_SERVICE = names("service.service.get")
 A_MEMBER = names("staff.member.detail", name=("full_name",))
+#: Said by words, a professional and a service are read as the write will find them, so the card names the one found
+#: («Bea Ruiz» when «bea» was said), never only the words. Beside the id the write takes it by, the card neither reads
+#: nor shows them (``unless``).
+A_STAFF_SAID = names("appointment.staff.find", by="staff", as_said=True, unless=("staff_id",))
+A_SERVICE_SAID = names("appointment.service.find", by="service", as_said=True, unless=("service_id",))
+A_CUSTOMER_SAID = names("appointment.customer.find", by="customer", as_said=True, unless=("customer_id",))
+#: The customer who asks herself to cancel or move her appointment: the write takes her only then, so the card neither
+#: names nor says anybody when the team does it.
+A_CUSTOMER_ASKING = names(
+    "appointment.customer.asking", by="customer", within=("on_behalf_of_customer",), unless=("customer_id",)
+)
 #: An appointment's status in an answer of an app that requires this one, named as these screens name it.
 OF_STATUS = {"choices_of": "appointment.status"}
 #: What the card calls them, as their lists call one (or many): «Cita», «Citas», «Cita periódica»; a blocked period,
@@ -58,6 +69,8 @@ def _text(max_length: int, min_length: int = 0) -> type[str]:
 
 
 Said = _text(200, 1)
+#: A professional by their name, when their id is not known: the card reads them as the write will find them.
+StaffSaid = Annotated[Said | None, Field(json_schema_extra=A_STAFF_SAID)]
 Note = _text(2000)
 Reason = _text(500)
 Minutes = Annotated[int, Field(ge=1, le=MAX_MINUTES)]
