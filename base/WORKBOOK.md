@@ -3238,7 +3238,10 @@ Pasos:
      «21:30»); un valor de una lista cerrada, con el nombre que le da su app («Mostrador», no el valor interno),
      también el de un dato que su app no llama como el campo que lo nombra («Rectificativa: resto de causas (R4)», no «R4»); y
      un registro, por su nombre cuando su app deja leerlo a quien pregunta («Persona: Eva Gil»): si no, la tarjeta
-     no lo pone, nunca por su código. Una categoría fiscal lleva además el tipo que cobra hoy en el país y la región
+     no lo pone, nunca por su código. Quien puede hacer la acción lee lo que la tarjeta busca en la app de esa acción
+     aunque su rol no le deje ver su lista, como quien puede cambiar un registro lo ve en su ficha: con un rol que
+     registra pagos sin verlos, «desactiva la cuenta bbva» saca «Desactivar en Pagos: Cuenta BBVA 4821»; lo de otra
+     app lo lee con lo que esa app le deje o con el permiso con que la acción lo toma. Una categoría fiscal lleva además el tipo que cobra hoy en el país y la región
      del negocio, como la pantalla **Secciones** («Categoría fiscal: Producto — general · 21 %»); sin una regla en
      vigor, solo su nombre, y también solo su nombre en una regla de Impuestos, que lleva su propio país y su propio
      tipo. El alta de un producto la dice en su línea, tras el nombre y el precio («Crear en Inventario: Cuchara · Precio:
@@ -3282,8 +3285,9 @@ Pasos:
      asistente probara otra acción con datos que no valían. Si la persona cambia de idioma, los recibos de antes salen
      enteros en el nuevo, también el nombre de la app; el motivo, que se dijo en el otro idioma, ya no sale.
 Entra: la acción, sus datos y su riesgo, tal como los declara su app; la moneda del negocio, la del registro sobre el
-que se hace (leída como la persona) y, en «Lo que va a pasar», la que dé su app; la zona horaria del negocio; y,
-si su app la declara, la comprobación que hace antes de la tarjeta, como la persona: si rechaza los datos (dar de alta a
+que se hace (leída como la persona, con el permiso de la acción) y, en «Lo que va a pasar», la que dé su app; la zona
+horaria del negocio; y, si su app la declara, la comprobación que hace antes de la tarjeta, como la persona y con el
+permiso de la acción: si rechaza los datos (dar de alta a
 alguien con un rol que el negocio no tiene, STAFF-F01), no sale tarjeta y el asistente lo cuenta como su error.
 Sale: si se acepta, la acción hecha en su app, con el mismo evento que si se hubiera pulsado su botón.
 Si falla: una acción que su app rechaza vuelve al asistente como error y él lo cuenta; el recibo dice «No se hizo,
@@ -3320,10 +3324,13 @@ Pasos:
   5. «Ejecutar» solo se puede pulsar cuando lo escrito coincide (sin importar las mayúsculas ni los espacios de los
      extremos), y el negocio lo vuelve a comprobar antes de hacerlo.
   6. Restablecer el negocio y exportar una copia nunca se hacen desde el chat: se hacen en Ajustes › Datos y copias.
-Entra: el riesgo que la app declara en cada acción y sus datos; si la declara, su vista previa.
+Entra: el riesgo que la app declara en cada acción y sus datos; si la declara, su vista previa, leída con el permiso
+de la acción, como lo demás de la tarjeta (BASE-F97): quien puede enviar una factura por correo sin poder ver las
+facturas ve a qué dirección va.
 Sale: si se acepta, como BASE-F97.
 Si falla: lo escrito que no coincide no deja ejecutar; cancelar no hace nada y el asistente lo cuenta como cancelado.
-Si la vista previa no se puede leer (el registro ya no está, o la persona no puede verlo), no sale la tarjeta ni se
+Si la vista previa no se puede leer (el registro ya no está, o quien espera la aprobación de un responsable no puede
+verlo), no sale la tarjeta ni se
 hace nada: nada se confirma a ciegas, y el asistente cuenta por qué. Si el registro no está, no queda recibo, porque a
 la persona no se le preguntó nada (BASE-F97); si no puede verlo, el recibo dice «No se hizo, sin permiso: …». Si deja
 de poderse leer después de pulsar «Ejecutar», el recibo dice «No se hizo, falló: …».

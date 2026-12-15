@@ -69,9 +69,10 @@ def test_a_new_cost_alone_says_the_unit_of_its_stock():
     assert shown({"id": str(prawns().id), "cost": 3000}, "cost")["label"].endswith(" por kg")
 
 
-def test_nothing_is_read_for_whoever_may_not_read_the_product():
-    """Who may change a product but not read it gets no unit read for them: the price goes alone."""
-    blind = ctx_with("inventory.change_product")
+def test_nothing_is_read_for_whoever_may_neither_read_nor_change_the_product():
+    """Who may neither read the product nor change it (one who only counts stock) gets no unit read for them: the
+    price goes alone."""
+    blind = ctx_with("base.view_home", "inventory.adjust_stock")
     assert "titled" not in shown({"id": str(prawns().id), "price": 5000}, ctx=blind)
 
 

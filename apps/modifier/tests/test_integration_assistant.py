@@ -223,15 +223,20 @@ def test_nobody_behind_the_request_reads_no_record_of_modifier(hub_a):
 
 
 @HUB_DB
-def test_who_may_not_see_them_reads_none_of_them_on_the_card(hub_a):
-    """Whoever may keep the modifiers but see neither them nor the catalogue (a key that only writes, say) gets every
-    record left out, never its id."""
+def test_who_may_not_see_them_reads_on_the_card_only_the_modifiers_their_writes_act_on(hub_a):
+    """Whoever may keep the modifiers but see neither them nor the catalogue (a key that only writes, say) is told the
+    groups, options, links and categories its writes act on, as the modifiers name them and as whoever may change a
+    record sees it; never a product, which only Inventory names, nor an id."""
     writes_only = OperationContext(
         scope=Scope("host", hub_a.slug), actor="key", permissions=frozenset({"modifier.manage"}), language="es"
     )
     with use_hub(hub_a):
         shown = cards(a_menu(hub_a), writes_only)
-    assert {write: values(card) for write, card in shown.items()} == left_out()
+    of_inventory = ("product",)
+    expected = {
+        case: {datum: SAID[kind] for datum, kind in data.items() if kind not in of_inventory} for case, data in NAMED.items()
+    }
+    assert {write: values(card) for write, card in shown.items()} == expected
     assert all(no_id(card) for card in shown.values())
 
 

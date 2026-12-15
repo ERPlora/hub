@@ -47,10 +47,10 @@ def shown(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
     return {name: field["value"] for name, field in fields_of(write, arguments, language, ctx).items()}
 
 
-def without(permission: str, scope: Scope = A) -> OperationContext:
-    """An admin of ``scope`` without ``permission``: a combination no role has."""
+def without(*permissions: str, scope: Scope = A) -> OperationContext:
+    """An admin of ``scope`` without ``permissions``: a combination no role has."""
     ctx = ctx_for(scope=scope)
-    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - {permission})
+    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - set(permissions))
 
 
 def no_id(said) -> bool:
@@ -148,13 +148,20 @@ def test_no_datum_of_a_write_of_demo_reaches_a_spanish_card_by_its_technical_nam
 @HUB_DB
 @pytest.mark.parametrize(("write", "datum"), ON_AN_ITEM)
 def test_what_the_person_may_not_read_is_left_out_never_said_by_its_id(write, datum):
-    """Whoever may not see the items (``demo.view``) is told no item."""
+    """Whoever may neither see the items (``demo.view``) nor change them (``demo.manage``) is told no item."""
     item = Item.objects.create(name="Mesa 4")
     arguments = {datum: str(item.id)}
     assert datum in shown(write, arguments)  # positive control
-    said = shown(write, arguments, ctx=without("demo.view"))
+    said = shown(write, arguments, ctx=without("demo.view", "demo.manage"))
     assert datum not in said
     assert no_id(said)
+
+
+@HUB_DB
+@pytest.mark.parametrize(("write", "datum"), ON_AN_ITEM)
+def test_whoever_may_change_the_items_without_seeing_them_is_told_which_one(write, datum):
+    item = Item.objects.create(name="Mesa 4")
+    assert shown(write, {datum: str(item.id)}, ctx=without("demo.view"))[datum] == "Mesa 4"
 
 
 @HUB_DB
@@ -238,7 +245,7 @@ def test_a_write_on_an_item_said_by_its_name_says_the_item_it_finds(write, rest)
 def test_an_employee_who_sees_the_items_is_told_which_one_by_its_name():
     Item.objects.create(name="Mesa 4")
     assert shown("demo.item.add_line", {"called": "Mesa 4"}, ctx=ctx_for("hub_employee")) == {"called": "Mesa 4"}
-    assert shown("demo.item.add_line", {"called": "Mesa 4"}, ctx=without("demo.view")) == {}
+    assert shown("demo.item.add_line", {"called": "Mesa 4"}, ctx=without("demo.view", "demo.manage")) == {}
 
 
 @HUB_DB
