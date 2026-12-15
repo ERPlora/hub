@@ -43,7 +43,7 @@ async function pick(page: Page, customer: Customer): Promise<void> {
 }
 
 async function catalogRow(page: Page, productId: string): Promise<Locator> {
-  await hook(page, 'sales-order-products-tabs').locator('ion-segment-button[value=catalog]').click();
+  await hook(page, 'sales-order-products-tabs').locator('ion-segment-button', { hasText: 'Catálogo' }).click();
   const row = hook(page, `sales-order-product-${productId}`);
   await expect(row).toBeVisible();
   return row;
