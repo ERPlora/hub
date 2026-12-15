@@ -824,7 +824,7 @@ stay "pending", in sight, until "Issue now" (INVOICE-F06).
 Involved: SALE-F31
 
 ### INVOICE-F10 The rectifying invoice by differences when refunding part of a sale
-<!-- from WORKBOOK.md sha256:9982de88f870 -->
+<!-- from WORKBOOK.md sha256:30f073474289 -->
 Status: done — Sales asks for it within the same refund
 Actor: system
 Screen: none
@@ -835,7 +835,8 @@ Steps:
    (returning the shampoo at 21% does not touch the menu at 10%); if only money came back, among all the
    keys in proportion. It carries **one line per key**, at its own rate, with what came back of that key
    ("2 × Champú, 1 × Cera"; what is sold by weight, with its unit: "0.25 kg × Gambas") or, without articles, the
-   reason. The original stays "Paid" or "Issued".
+   reason. The A4 and the PDF write each quantity in the language they are read in ("0,25 kg" in Spanish), also
+   on those already issued. The original stays "Paid" or "Issued".
 3. Each following refund issues its own on what is left; the one that closes the sale takes exactly what
    is left, and then the original becomes "Cancelled".
 4. With the sale refunded whole, the original and its rectifying invoices add up to zero to the cent,

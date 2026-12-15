@@ -17,6 +17,7 @@ from apps.invoice.queries.rectifying import rectifiable, rectification_figures, 
 from apps.invoice.queries.refunds import REFUND_NOT_FOUND
 from apps.invoice.queries.rows import document_of_sale, find_invoice, remaining_of
 from apps.invoice.queries.series import RECTIFYING
+from apps.invoice.returned_text import returned_text
 from apps.invoice.schemas.invoices import IssueOut
 from apps.invoice.schemas.rectifying import FromRefundIn, FromVoidIn, RectifyIn
 from apps.invoice.services.from_sale import SALE_INVOICE_SOURCE, _ask_sales, _sale_key, _tell_sales
@@ -29,7 +30,7 @@ from apps.invoice.services.writes import _now, _result, _today
 from apps.invoice.withholding import columns
 from apps.tax.models import TaxRule
 from apps.tax.queries.calculation import round_half_up
-from base.business import COUNT_UNIT, business_zone
+from base.business import business_zone
 
 SALE_NOT_INVOICED = _(
     "The sale %(number)s has no invoice yet: its rectification waits for it."
@@ -160,11 +161,8 @@ def _sale_document(sale_id, number: str) -> Invoice:
 
 
 def _returned_text(item) -> str:
-    """What came back of a sale line: «2 × Shampoo», «0.25 kg × Prawns», the quantity without the zeros its three
-    decimals add and with its unit unless it counts units."""
-    line = item.sale_line
-    unit = "" if line.unit == COUNT_UNIT else f" {line.unit}"
-    return f"{item.quantity.normalize():f}{unit} × {line.name}"
+    """What came back of a sale line: «2 × Shampoo», «0.25 kg × Prawns»."""
+    return returned_text(item.quantity, item.sale_line.unit, item.sale_line.name)
 
 
 def _refund_source(ctx: OperationContext, refund_id):

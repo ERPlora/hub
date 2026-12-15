@@ -6,7 +6,7 @@ from the Hub and who wrote a note hang from the person in the business's own dat
 """
 
 from .accounts import Account, AccountAccess, Folder, Security, SenderRule, View
-from .conversations import Conversation, Message, Note, OutgoingFile, name_key
+from .conversations import Conversation, Message, Note, OutgoingFile
 
 __all__ = [
     "Account",
@@ -19,5 +19,4 @@ __all__ = [
     "Security",
     "SenderRule",
     "View",
-    "name_key",
 ]

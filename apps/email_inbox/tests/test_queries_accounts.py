@@ -186,7 +186,7 @@ def test_the_platform_reads_every_account():
 
 
 def test_the_bell_counter_leads_who_configures_to_settings():
-    counter, _signed_out = apps.get_app_config("email_inbox").bell
+    [counter] = [row for row in apps.get_app_config("email_inbox").bell if row.key == "password_rejected"]
     assert (counter.key, counter.operation, counter.route, counter.permission) == (
         "password_rejected",
         "email_inbox.account.count_rejected",
@@ -202,7 +202,7 @@ def test_the_bell_counter_leads_who_configures_to_settings():
 
 
 def test_the_bell_asks_to_sign_in_with_microsoft_again_in_its_own_words():
-    _password, counter = apps.get_app_config("email_inbox").bell
+    [counter] = [row for row in apps.get_app_config("email_inbox").bell if row.key == "microsoft_signed_out"]
     assert (counter.key, counter.operation, counter.route, counter.permission) == (
         "microsoft_signed_out",
         "email_inbox.account.count_signed_out",

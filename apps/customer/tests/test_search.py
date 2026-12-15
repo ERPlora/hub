@@ -8,7 +8,7 @@ those digits are always a piece of the E.164 phone the card keeps (the product's
 
 import pytest
 
-from apps.customer.search import normalize, search_term, searchable
+from apps.customer.search import name_key, normalize, search_term, searchable
 
 
 @pytest.mark.parametrize(
@@ -74,3 +74,16 @@ def test_phone_signs_without_digits_are_searched_as_typed(typed):
 def test_a_term_of_zeros_keeps_its_digits():
     # Stripping every leading zero of «000» would leave nothing; the zeros are the term then.
     assert search_term("000") == "000"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("  Ána  López 🌸 ", "ana lopez"),
+        ("María-José O'Neill", "maria jose o neill"),
+        ("", ""),
+    ],
+)
+def test_a_name_as_people_say_it_drops_case_accents_emoji_punctuation_and_extra_spaces(text, expected):
+    """What the inboxes compare a name said by voice or written to: «Ana López» whatever way it was typed."""
+    assert name_key(text) == expected

@@ -11,6 +11,7 @@ from . import (
     health as health,
     messages as messages,
     notes as notes,
+    notices as notices,
     reads as reads,
     reasons as reasons,
     said as said,

@@ -289,3 +289,23 @@ def db_dsn(django_db_setup):
 
 def dumps(value) -> str:
     return json.dumps(value, default=str)
+
+
+def listed(params=None, ctx=None) -> list[str]:
+    return [
+        row.phone
+        for row in run("whatsapp_inbox.conversation.list", params or {}, ctx).rows
+    ]
+
+
+def at(minutes_ago: int) -> str:
+    return (NOW - dt.timedelta(minutes=minutes_ago)).isoformat()
+
+
+@pytest.fixture
+def three():
+    """Three conversations: Ana (newest), Bea and Carla (oldest)."""
+    receive("wamid.c", "34600333333", contact_name="Carla", sent_at=at(30))
+    receive("wamid.b", "34600222222", contact_name="Bea", sent_at=at(20))
+    receive("wamid.a", "34600111111", contact_name="Ana", sent_at=at(10))
+    return {c.contact_name: c for c in Conversation.objects.all()}

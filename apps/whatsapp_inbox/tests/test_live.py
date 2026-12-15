@@ -78,6 +78,9 @@ def test_each_screen_and_its_events():
         # notice's title).
         "whatsapp_inbox.conversation.count_awaiting_reply": AWAITING,
         "whatsapp_inbox.conversation.notices": [*AWAITING, *CARD],
+        # WHATSAPP_INBOX-F07: what somebody else assigned to a person, for the bell and the device's notices.
+        "whatsapp_inbox.conversation.count_assigned": [*AWAITING, E.ASSIGNED],
+        "whatsapp_inbox.conversation.assigned_notices": [E.ASSIGNED, *CARD],
     }
 
 
@@ -99,6 +102,7 @@ def test_a_message_arriving_re_runs_the_inbox_the_thread_and_the_summary():
         "whatsapp_inbox.conversation.summary",
         "whatsapp_inbox.conversation.count_awaiting_reply",
         "whatsapp_inbox.conversation.notices",
+        "whatsapp_inbox.conversation.count_assigned",
         "whatsapp_inbox.message.list",
     }
 

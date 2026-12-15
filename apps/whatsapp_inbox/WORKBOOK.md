@@ -366,15 +366,25 @@ Pasos:
 2. Pulsar **Asignármela**, o elegir a alguien del equipo en **Asignada a** (solo responsable,
    administrador y propietario), o **Quitar asignación**.
 3. La lista y el panel enseñan la asignación, en todas las pantallas abiertas.
+4. Cuando la asigna otra persona, a quien la recibe le llega el aviso. La campana cuenta **Conversaciones de WhatsApp
+   asignadas a ti esperando respuesta** («1 conversación de WhatsApp asignada a ti esperando respuesta») y lleva con
+   «Ver mis conversaciones» a la **Bandeja de entrada** con los filtros **Asignada a: A mí** y **Esperan respuesta**;
+   no se descarta: se va sola
+   cuando la conversación se contesta, se deja pendiente, se cierra o pasa a otra persona. En la app instalada llega la
+   notificación del sistema «Conversación de WhatsApp asignada a ti», con el contacto y lo último que escribió el
+   cliente; al tocarla se abre la conversación. **Asignármela** no avisa a nadie.
 Entra: a quién: a mí, a una persona del equipo o a nadie. Cada persona sale por su nombre de Mi perfil o, sin él, el
 de su cuenta, o, si no tiene ninguno, por lo que va antes de la @ de su correo, nunca el correo entero; por ese nombre
 se ordena, se busca y se le asigna, también desde el asistente.
-Sale: la conversación queda asignada; aviso `whatsapp_inbox.conversation.assigned`.
+Sale: la conversación queda asignada, con quién la asignó y cuándo; aviso `whatsapp_inbox.conversation.assigned`; el
+recuento de la campana (`whatsapp_inbox.conversation.count_assigned`) y los avisos del dispositivo
+(`whatsapp_inbox.conversation.assigned_notices`).
 Si falla: quien no puede asignar a otros (el empleado) nunca quita una conversación a otra persona:
 «Esta conversación ya la lleva Ana.», también si se la asignaron un instante antes; tampoco puede
 asignarla a otro («Solo puedes asignarte conversaciones a ti»). El responsable sí reasigna, y su
 **Asignármela** tampoco pisa a nadie.
-Implicados: el equipo del negocio (las personas con acceso a la bandeja)
+Implicados: el equipo del negocio (las personas con acceso a la bandeja), la campana de la barra superior, los avisos
+de la app instalada, BASE-F113
 
 ### WHATSAPP_INBOX-F08 Contestar desde la app de WhatsApp Business del móvil
 Estado: hecho
@@ -400,19 +410,22 @@ Pasos:
    hasta que alguien le contesta.
 2. La campana del Hub cuenta **Clientes de WhatsApp esperando respuesta** («3 clientes de WhatsApp esperando
    respuesta», con «Contesta antes de 24 horas desde su último mensaje: después, WhatsApp solo deja mandar una
-   plantilla aprobada.») y lleva con «Contestar a los clientes» a la **Bandeja de entrada**;
+   plantilla aprobada.») y lleva con «Contestar a los clientes» a la **Bandeja de entrada** con el filtro **Esperan
+   respuesta**;
    cuenta también las conversaciones que una respuesta automática no pudo contestar, marcadas «Necesita atención»
    junto al nombre. Baja sola en cuanto alguien contesta (desde el Hub o desde el móvil), la deja pendiente o
    la cierra, y no sale cuando no espera nadie.
 3. En la app instalada, cada mensaje de un cliente que se queda sin contestar avisa con una notificación del
    sistema, con su nombre y lo que escribió (sin nombre, su número, enmascarado a quien no ve el contacto de los
-   clientes); al tocarla se abre esa conversación en la **Bandeja de entrada**.
+   clientes); al tocarla se abre esa conversación en la **Bandeja de entrada**. El de una conversación asignada avisa
+   solo a quien la lleva (lo que el cliente escribió antes de asignársela ya lo dice el aviso de la asignación);
+   el de una sin asignar, a todos los que ven la bandeja. La campana sigue contando a todos los que esperan.
 4. Al ordenar por cualquier columna, las filas sin ese dato van al final, en los dos sentidos.
 Entra: los filtros y el orden; los mensajes de los clientes.
 Sale: la lista filtrada y los recuentos (`whatsapp_inbox.conversation.summary`,
 `whatsapp_inbox.conversation.count_awaiting_reply`) y los avisos (`whatsapp_inbox.conversation.notices`); nada cambia.
 Si falla: el motivo con **Reintentar**.
-Implicados: la campana de la barra superior, los avisos de la app instalada, BASE-F119
+Implicados: la campana de la barra superior, los avisos de la app instalada, BASE-F119, BASE-F113, WHATSAPP_INBOX-F07
 
 ### WHATSAPP_INBOX-F10 Borrar los datos de un número sin ficha
 Estado: hecho
@@ -1137,7 +1150,9 @@ diría de quién es. Contesta eligiendo la conversación. Ordenar por el teléfo
 | `whatsapp_inbox.conversation.by_phone` | La conversación de un número exacto (formato internacional), o ninguna: para avisar desde otra app | F23, F26 |
 | `whatsapp_inbox.conversation.summary` | Abiertas, sin leer y esperando respuesta, y si el tope del mes está gastado | F09, F13 |
 | `whatsapp_inbox.conversation.count_awaiting_reply` | Cuántos clientes esperan respuesta (abiertas con el último mensaje del cliente o marcadas «Necesita atención»): lo cuenta la campana | F09 |
-| `whatsapp_inbox.conversation.notices` | Los clientes que esperan respuesta, del más reciente al más antiguo, con quién, lo último que escribió y cuándo: los avisos del dispositivo | F09 |
+| `whatsapp_inbox.conversation.notices` | Los clientes que esperan respuesta en una conversación sin asignar o asignada a quien pregunta (sin una persona detrás, como una llave de API o una automatización, todos), del más reciente al más antiguo, con quién, lo último que escribió y cuándo: los avisos del dispositivo | F09 |
+| `whatsapp_inbox.conversation.count_assigned` | Cuántas conversaciones asignadas a quien pregunta por otra persona esperan respuesta: lo cuenta la campana; no es herramienta del asistente ni tiene ruta | F07 |
+| `whatsapp_inbox.conversation.assigned_notices` | Las conversaciones que otra persona le ha asignado a quien pregunta, de la más reciente a la más antigua, con quién y lo último que escribió: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F07 |
 | `whatsapp_inbox.message.list` | Los mensajes de una conversación, del más reciente al más antiguo | F05, F06, F34 |
 | `whatsapp_inbox.message.get` | Un mensaje por su id (el que puso en marcha una automatización): qué dice, quién y cuándo, el número internacional exacto de su conversación, cómo llamar al cliente, si ahora se le puede escribir y lo último que el negocio le escribió desde el Hub en las 24 horas anteriores (la lista que puede estar contestando, F19) | F19–F22, F24, F25 |
 | `whatsapp_inbox.note.list` | Las notas internas de una conversación | F36 |
@@ -1264,7 +1279,8 @@ Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tien
 - `Conversation`: número E.164 (`phone`, único entre las no borradas), nombre de WhatsApp y su forma
   para buscar (`contact_search`: sin mayúsculas, tildes, emojis ni espacios de más), ficha
   (`customer`, FK a `customer.Customer`; una ficha eliminada cuenta como ninguna), asignada
-  (`assigned_to`, FK al usuario), estado, sin leer, último mensaje (hora, extracto, tipo, dirección),
+  (`assigned_to`, FK al usuario, con quién la asignó, `assigned_by`, y cuándo, `assigned_at`, que leen los avisos
+  de F07; estos dos, de `Assignment` en `base/models/inbox.py`, como en el correo), estado, sin leer, último mensaje (hora, extracto, tipo, dirección),
   último mensaje del cliente (`last_inbound_at`: la ventana de 24 h), `erased_at`, y el borrado en
   erplora.com (`erase_status`: vacío, `pending`, `done`; `erase_phone`: el número que erplora.com tiene
   que olvidar, solo hasta que lo confirma) y la
@@ -1281,7 +1297,7 @@ Las operaciones del sistema piden `whatsapp_inbox.receive`, que ningún rol tien
   (la opción tocada: el identificador que el negocio puso en el botón, F38). Una reacción es un mensaje de tipo
   `reaction` cuyo `reply_to` es el mensaje al que responde: no suma en «Sin leer» ni pasa a último
   mensaje.
-- `Note`: texto, autor y hora.
+- `Note`: texto, autor y hora (`InternalNote` de `base/models/inbox.py`, la misma que la Bandeja de correo).
 - `Template` (de cada negocio, en su BD): nombre + idioma (únicos entre las no borradas), categoría, estado en Meta
   (`DRAFT` mientras
   Meta nunca la tuvo, `APPROVED`, `PENDING`, `REJECTED`, `PAUSED`, `DISABLED`, `DELETED`), cabecera
@@ -1731,10 +1747,16 @@ en la puerta 11 con ese mismo `redirect_uri` (Meta lo exige: error 100/36008). E
   de `apps.py`, con el permiso `whatsapp_inbox.view`), que comparte con `summary` la única definición de
   «esperando respuesta» (`AWAITING_REPLY` de `queries/conversations.py`: abierta y con el último mensaje del cliente o
   `needs_attention`); se refresca con `AWAITING_REPLY_EVENTS` de `events.py`, que incluye
-  `conversation.flagged`.
+  `conversation.flagged`. Su segundo contador, `count_assigned`, cuenta las que esperan asignadas a la persona por
+  otra; se refresca además con `conversation.assigned`.
 - Los avisos del dispositivo (`notices` de `apps.py`) leen `whatsapp_inbox.conversation.notices`: una
   fila por conversación esperando respuesta con `at` = el último mensaje del cliente (`last_inbound_at`), así que
   el dispositivo, que cuenta cada par (`id`, `at`) una vez, avisa de nuevo cuando el cliente vuelve a escribir.
+  Solo las sin asignar o las de la persona con el mensaje llegado después de asignársela (sin una persona detrás,
+  todas); el aviso `assigned` lee
+  `assigned_notices`, con `at` = `assigned_at`, así que una reasignación avisa otra vez. Los filtros de los dos
+  son la pieza común `base/inbox_notices.py`, la misma que usa la Bandeja de correo, y las consultas viven en
+  `queries/notices.py`.
   Con ellos, quien puede leer la bandeja figura en `sources` de `base.notice.list` y la app instalada le pide
   permiso para avisar aunque el negocio solo use WhatsApp.
 - Las fotos y las notas de voz del hilo (F06) se cargan de erplora.com: la CSP del Hub permite su origen en

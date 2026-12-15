@@ -2,6 +2,7 @@
 assign it (F15), change its status (F16) and join it to a customer card (F18). None of them touches the mailbox."""
 
 import pydantic
+from django.utils import timezone
 from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.ninja import field_message
@@ -22,7 +23,7 @@ from apps.email_inbox.schemas.conversations import (
     MoveIn,
     SetStatusIn,
 )
-from base.services.assignees import assignee, check_assignment
+from base.services.assignees import assignee, check_assignment, give
 from base.services.sessions import acting_hub_user
 
 
@@ -106,8 +107,7 @@ def assign(ctx: OperationContext, data: AssignIn) -> dict:
     target = None if person is None else person.pk
     check_assignment(ctx, conversation, target, inbox="email_inbox", only_if_unassigned=data.only_if_unassigned)
     if conversation.assigned_to_id != target:
-        conversation.assigned_to = person
-        _save(conversation, "assigned_to")
+        _save(conversation, *give(ctx, conversation, person, at=timezone.now()))
         _told(ctx, events.ASSIGNED, conversation, assigned_to_id=None if target is None else str(target))
     return conversation_out(ctx, conversation)
 

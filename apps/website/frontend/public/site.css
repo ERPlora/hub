@@ -78,6 +78,19 @@
   --bs-navbar-brand-hover-color: var(--bs-emphasis-color);
 }
 
+/* The bar never splits a word that fits on its line, though the page around it may (`text-break` on the body, for a
+   long address): a name or a link that does not fit goes to the next line whole. A name of one word longer than the
+   whole line breaks inside the bar, so that the page never scrolls sideways. */
+.navbar {
+  word-break: normal;
+}
+.navbar-brand {
+  max-width: 100%;
+}
+.navbar-brand > span {
+  min-width: 0;
+}
+
 /* The editor's preview: what a link does is shown, not followed. */
 body[data-ep-preview] a {
   pointer-events: none;

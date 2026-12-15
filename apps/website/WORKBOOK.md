@@ -303,8 +303,8 @@ Pantalla: Página web
 Pasos:
 1. En un ordenador, la vista previa está al lado del editor; en una tableta, en un móvil o con el asistente abierto al
    lado, pulsa la pestaña **Vista previa** (**Editar** vuelve al editor).
-2. **Ordenador** o **Móvil** cambia su ancho y **Recargar la vista previa** la vuelve a pedir; se recarga sola tras
-   cada guardado.
+2. **Ordenador** la enseña como en la ventana de un ordenador, reducida para que quepa en su caja, y **Móvil**, al ancho
+   de un móvil; **Recargar la vista previa** la vuelve a pedir y se recarga sola tras cada guardado.
 Entra: el borrador guardado.
 Sale: el borrador pintado por el mismo código que la página pública, con el diseño, los colores y el catálogo de ese
 momento; los enlaces no se siguen y los buscadores no la indexan. Sin reseñas guardadas, dice dónde saldrán.
@@ -380,9 +380,12 @@ Pasos:
    de los menús del negocio.
 Entra: la dirección del negocio.
 Sale: la página publicada, con su propia política de seguridad (sin scripts del usuario: solo el paquete de la
-página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el logotipo o la inicial del nombre. El
-nombre de la barra, de la cabecera sin título, del pie y de la pestaña es el que escribió el propietario o, vacío, el
-del negocio en **Ajustes › Negocio**, y un cambio de ese nombre en erplora.com se ve en la siguiente visita. La
+página), sin cookies y guardada un minuto en el navegador; la pestaña lleva el logotipo o la inicial del nombre. La
+barra de arriba despliega sus enlaces en un ordenador y los pliega en su menú en un móvil o en una tableta en vertical,
+sin partir nunca una palabra que quepa en su línea. El nombre de la barra, de la cabecera sin título, del pie y de
+la pestaña es el que
+escribió el propietario o, vacío, el del negocio en **Ajustes › Negocio**, y un cambio de ese nombre en erplora.com se
+ve en la siguiente visita. La
 página le dice al buscador cuál es su dirección principal: el dominio propio del negocio si se abre en él (BASE-F110),
 también desde esta dirección, que no redirige porque sigue siendo la entrada del equipo; sin dominio propio, esta. El
 botón del chat sale o se va como mucho un minuto después de encender o apagar su interruptor, o de abrir o cerrar el
