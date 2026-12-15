@@ -246,3 +246,38 @@ def test_a_dish_of_a_split_menu_prints_its_options_once(product):
         {"name": "+ Glass of wine", "quantity": 1.0, "total": 1.42},
         {"name": "Beer", "quantity": 1.0, "total": 1.89},
     ]
+
+
+def test_a_line_sold_by_a_measure_says_its_quantity_and_what_its_price_is_for(bar, product):
+    """«0,5 kg × 32,00 € / kg» on the ticket and on the bill, as the screen's paper writes it (hub#3632): the app prints
+    the quantity with its ``unit`` and ``unit_price`` with ``price_per``. A line counted in units carries none of them
+    and prints «2x Coffee» as always."""
+    product("Prawns", "PRW", 3200, "restaurant.food", unit="kg")
+    product("Saffron", "SAF", 900, "product.reduced", unit="g", pricing_unit="kg")
+    lines = [
+        {"product": "PRW", "quantity": "0.5"},
+        {"product": "SAF", "quantity": "5"},
+        {"product": "COF", "quantity": "2"},
+    ]
+    sale = charged(lines=lines, payments=[{"method": "cash", "tendered": 2000}])
+    order = run("sale.order.open", {"lines": lines, "label": "Table 2"})
+    valued = run("sale.checkout.preview", {"order_id": str(order.id)})
+    with translation.override("es"):
+        _kind, ticket = paper.receipt(sale, letterhead=LETTERHEAD, footer="", duplicate=False)
+        bill = paper.bill(valued, label="Table 2", letterhead=LETTERHEAD, decimals=2)
+    for document in (ticket, bill):
+        prawns, saffron, coffee = document["items"]
+        assert {k: prawns[k] for k in ("quantity", "unit", "unit_price", "price_per")} == {
+            "quantity": 0.5,
+            "unit": "kg",
+            "unit_price": 32.0,
+            "price_per": "kg",
+        }
+        # Typed in grams, priced by the kilo: «5 g × 9,00 € / kg».
+        assert {k: saffron[k] for k in ("quantity", "unit", "unit_price", "price_per")} == {
+            "quantity": 5.0,
+            "unit": "g",
+            "unit_price": 9.0,
+            "price_per": "kg",
+        }
+        assert not {"unit", "unit_price", "price_per"} & set(coffee)

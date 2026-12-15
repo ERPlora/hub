@@ -15,7 +15,7 @@ import { computed } from 'vue';
 
 import type { OrderLineOut } from '../../operations/orders';
 import { useLocale, useT } from '../../composables/useT';
-import { formatMoney, formatPercent, formatQuantity, perUnitPrice, useBusinessMoney } from '../../lib/format';
+import { formatMoney, formatPercent, perUnitPrice, quantityWithUnit, useBusinessMoney } from '../../lib/format';
 import CartLineDetails from './CartLineDetails.vue';
 
 const props = defineProps<{
@@ -54,7 +54,11 @@ const price = computed(() =>
 );
 /** What the line charges or, struck through on a comp, what it gives away. */
 const amount = computed(() => (props.line.is_gift ? props.line.gift_amount : props.line.line_total));
-const quantity = computed(() => formatQuantity(props.line.quantity, locale.value));
+/** A sent line's quantity: «×3», or a measure with its unit («0,5 kg»). */
+const quantity = computed(() => {
+  const written = quantityWithUnit(props.line.quantity, props.line.unit, locale.value);
+  return props.line.unit === 'ud' ? `×${written}` : written;
+});
 const staffLabel = computed(() => props.staffName ?? t('sale.pos.staffAssigned'));
 
 function onRow(): void {
@@ -197,7 +201,7 @@ function onRow(): void {
         <span
           v-if="fired"
           class="pos-line__qty"
-        >×{{ quantity }}</span>
+        >{{ quantity }}</span>
       </span>
       <QuantityStepper
         v-if="editable"

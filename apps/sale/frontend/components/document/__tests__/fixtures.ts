@@ -143,7 +143,7 @@ export function saleOut(over: Partial<SaleOut> = {}): SaleOut {
         unit: 'kg',
         quantity: '0.532',
         unit_price: 1800,
-        price_quantity: '0.532',
+        price_quantity: '1.000',
         pricing_unit: 'kg',
         discount_percent: '0.00',
         is_gift: false,

@@ -71,7 +71,10 @@ export interface PreviewLineOut {
   name: string;
   quantity: string;
   unit: string;
+  /** Frozen price in cents, per `price_quantity` of `pricing_unit`. */
   unit_price: number;
+  price_quantity: string;
+  pricing_unit: string;
   discount_percent: string;
   is_gift: boolean;
   service_id: string | null;

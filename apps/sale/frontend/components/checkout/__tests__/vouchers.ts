@@ -26,6 +26,8 @@ export const previewLine = (id: string, over: Partial<PreviewLineOut> = {}): Pre
   quantity: '1.000',
   unit: 'ud',
   unit_price: 2500,
+  price_quantity: '1.000',
+  pricing_unit: 'ud',
   discount_percent: '0.00',
   is_gift: false,
   service_id: 'sv1',

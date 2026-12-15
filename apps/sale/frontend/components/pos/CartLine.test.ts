@@ -240,6 +240,11 @@ describe('CartLine: sent to the kitchen', () => {
     expect(m.wrapper.emitted('void')).toHaveLength(1);
   });
 
+  it('a line sold by the kilo says its quantity with its unit, never «×0,5» (hub#3632)', async () => {
+    const m = await setup({ ...sent, quantity: '0.500', unit: 'kg', price_quantity: '1.000', pricing_unit: 'kg' }, {}, 'es');
+    expect(m.find('pos-line-l1').find('.pos-line__qty').text()).toBe('0,5 kg');
+  });
+
   it('comps it with the gift, as a line still to send, and says when it is comped (SALE-F15)', async () => {
     const m = await setup(sent, {}, 'es');
     const gift = m.find('pos-line-l1-gift');

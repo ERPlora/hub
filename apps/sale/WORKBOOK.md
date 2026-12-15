@@ -601,7 +601,9 @@ Pasos:
 2. Escribe la cantidad en el selector de la línea (p. ej. 0,532).
 3. El importe se recalcula y la línea muestra la unidad («0,532 kg»).
 Entra: la unidad del artículo, su escalón y la cantidad a la que se refiere su precio, de Inventario.
-Sale: la línea con su cantidad y su unidad congeladas.
+Sale: la línea con su cantidad y su unidad congeladas. Ya enviada a cocina, la línea dice «0,532 kg» donde una
+por unidades dice «×2». El tique, en la pantalla y en papel, y la cuenta escriben la línea igual que el TPV, con
+el precio de la cantidad a la que se refiere: «0,532 kg × 18,00 € / kg» (en papel, bajo el nombre y con «x»).
 Si falla: una cantidad que no encaja con el escalón de la unidad se rechaza con «La cantidad no encaja
 con el escalón del producto (…).» y la línea queda como estaba. No hay lector de báscula.
 Implicados: INVENTORY-F26
@@ -1308,8 +1310,8 @@ Pasos:
 3. Si el cliente devuelve artículos, márcalos en «Qué se devuelve»: el importe se propone solo (la
    parte de cada línea marcada, sin pasar de lo que queda). Con dos o más unidades por devolver, sale
    «Unidades que vuelven» para elegir cuántas (un número entero: con decimales, la caja dice «Escribe un
-   número entero de unidades.», la línea sigue con las que tenía y «Devolver» espera a que se corrija). Una línea de la que ya volvió una parte dice «1 de
-   2 ya devueltas»; la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
+   número entero de unidades.», la línea sigue con las que tenía y «Devolver» espera a que se corrija). Una línea de la que ya volvió una parte dice «Ya
+   devuelto: 1 de 2» («Ya devuelto: 1 kg de 3 kg» si se vende al peso); la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
    devuelve dinero.
 4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte. Si el medio original ya no
    está disponible, elige otro en «Devolver por», entre los medios que ofrece el TPV. Si la devolución deja la
