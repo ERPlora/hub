@@ -1,5 +1,6 @@
 // The key of a customer's conversation: kept in the browser by the business's slug, taken from a personal link's
-// fragment (which the browser never sends to the server) and then wiped from the address bar.
+// fragment (which the browser never sends to the server) and then wiped from the address bar. The link to stop the
+// emails is the same with a mark after the key, which only says the page has to ask.
 import { describe, expect, it, vi } from 'vitest';
 
 import { type KeyDeps, useConversationKey } from './useConversationKey';
@@ -35,6 +36,19 @@ describe('useConversationKey', () => {
     expect(useConversationKey('salon-aurora', d).key.value).toBe(KEY);
     expect(d.items.get('chat.key.salon-aurora')).toBe(KEY);
     expect(d.history.replaceState).toHaveBeenCalledWith({ back: '/x' }, '', '/p/salon-aurora/chat');
+  });
+
+  it('takes the key of the link to stop the emails without its mark, and says the link asks for it', () => {
+    const d = deps(`#${KEY}&emails=off`);
+    const chat = useConversationKey('salon-aurora', d);
+    expect([chat.key.value, chat.stopEmails]).toEqual([KEY, true]);
+    expect(d.items.get('chat.key.salon-aurora')).toBe(KEY);
+    expect(d.history.replaceState).toHaveBeenCalledWith({ back: '/x' }, '', '/p/salon-aurora/chat');
+  });
+
+  it('a link with only the key, or none, asks nothing of the emails', () => {
+    expect(useConversationKey('salon-aurora', deps(`#${KEY}`)).stopEmails).toBe(false);
+    expect(useConversationKey('salon-aurora', deps('', { 'chat.key.salon-aurora': KEY })).stopEmails).toBe(false);
   });
 
   it('keeps the key the first message gets, and forgets one that opens nothing', () => {

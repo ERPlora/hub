@@ -1,15 +1,20 @@
 <script setup lang="ts">
-// The open chat page's own part: on a first visit, the step that asks for the email; then the conversation, in the same
-// window as ERPlora's support chat with the business's words. A key that opens nothing sends the customer back to the
-// first step, which says so.
+// The open chat page's own part: the conversation, in the same window as ERPlora's support chat with the business's
+// words. Before the first message, the customer's email goes above the box, sent with it, and who uses it under the box;
+// once the conversation has its key, under it, whether its answers go by email. A key that opens nothing goes back to
+// the start, which says so.
 import { SupportChat, type SupportChatDraft } from '@erplora/ui/components';
-import { type ApiClient, ApiError, type FieldErrors, useRecaptcha } from '@erplora/ui/sdk';
-import { computed, shallowRef, watch } from 'vue';
+import { type ApiClient, ApiError, useRecaptcha } from '@erplora/ui/sdk';
+import { shallowRef, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useAttachments } from '../composables/useAttachments';
-import { type Contact, useConversation } from '../composables/useConversation';
+import { useConversation } from '../composables/useConversation';
 import { useConversationKey } from '../composables/useConversationKey';
+import { useEmails } from '../composables/useEmails';
+import { isEmailAddress } from '../lib/email';
+import ChatEmails from './ChatEmails.vue';
+import ChatPrivacy from './ChatPrivacy.vue';
 import ChatStart from './ChatStart.vue';
 
 const props = defineProps<{
@@ -21,80 +26,120 @@ const props = defineProps<{
   /** reCAPTCHA's site key: Google's script loads with the conversation, whose messages it checks; empty while off. */
   recaptchaSiteKey: string;
 }>();
+/** A message found the chat closed to customers. */
+const emit = defineEmits<{ closed: [] }>();
 
 const { t } = useBaseI18n();
 const keys = useConversationKey(props.slug);
 const { key } = keys;
-/** The customer's details from the first step, until the first message gives the conversation its key. */
-const contact = shallowRef<Contact | null>(null);
-const { thread, loading, failed, lost, send, loadEarlier, retry } = useConversation(props.api, keys, {
-  contact: () => contact.value ?? { email: '', website: '' },
-});
+const email = shallowRef('');
+const website = shallowRef('');
+/** What the email lacks, in the page's or the server's words. */
+const emailError = shallowRef('');
+const conversation = useConversation(props.api, keys, { contact: () => ({ email: email.value.trim(), website: website.value }) });
+const { thread, loading, failed, lost, emails, send, loadEarlier, retry } = conversation;
+const choice = useEmails(props.api, keys, conversation);
 const { shown, attachmentUrl, open } = useAttachments(
   props.api,
   { key: () => key.value, messages: () => thread.value.messages },
   { t },
 );
+useRecaptcha(() => props.recaptchaSiteKey);
 
-/** What the server refused of the first message's email: the first step comes back to say it. */
-const refused = shallowRef<FieldErrors | null>(null);
-const starting = computed(() => !key.value && (!contact.value || Boolean(refused.value)));
-useRecaptcha(() => (starting.value ? '' : props.recaptchaSiteKey));
-
-watch(key, (now) => {
-  if (!now) contact.value = null;
+watch(email, () => {
+  emailError.value = '';
 });
 
-async function sendMessage(draft: SupportChatDraft): Promise<void> {
-  try {
-    await send(draft);
-  } catch (error) {
-    if (!key.value && error instanceof ApiError && error.fields?.email) refused.value = error.fields;
-    throw error;
-  }
+function lacks(): string {
+  if (!email.value.trim()) return t('chat.start.emailRequired');
+  return isEmailAddress(email.value) ? '' : t('chat.start.emailInvalid');
 }
 
-function started(details: Contact): void {
-  contact.value = details;
-  refused.value = null;
+/** Sends a message; `false` when it is held back because of the email, which says why under its field. */
+async function sendMessage(draft: SupportChatDraft): Promise<boolean> {
+  const starting = !key.value;
+  emailError.value = starting ? lacks() : '';
+  if (emailError.value) return false;
+  try {
+    await send(draft);
+    return true;
+  } catch (error) {
+    const refusal = error instanceof ApiError ? error : null;
+    if (starting && refusal?.fields?.email) {
+      emailError.value = refusal.fields.email;
+      return false;
+    }
+    if (refusal?.code === 'chat.closed') emit('closed');
+    throw error;
+  }
 }
 </script>
 
 <template>
-  <ChatStart
-    v-if="starting"
-    :business-name="businessName"
-    :privacy-policy-url="privacyPolicyUrl"
-    :lost="lost"
-    :initial="contact"
-    :refused="refused"
-    @start="started"
-  />
-  <SupportChat
-    v-else
-    :class="['chat-conversation', { 'chat-conversation--protected': recaptchaSiteKey }]"
-    :messages="shown"
-    :loading="loading"
-    :failed="failed"
-    :has-more="thread.hasMore"
-    support-email=""
-    :label="$t('chat.door.conversation', { business: businessName })"
-    :empty-heading="$t('chat.door.emptyHeading')"
-    empty-message=""
-    :agent-name="businessName"
-    :attachment-url="attachmentUrl"
-    :send="sendMessage"
-    @retry="retry"
-    @load-more="loadEarlier"
-    @open-attachment="open"
-  />
+  <div :class="['chat-conversation', { 'chat-conversation--protected': recaptchaSiteKey }]">
+    <SupportChat
+      class="chat-conversation__chat"
+      :messages="shown"
+      :loading="loading"
+      :failed="failed"
+      :has-more="thread.hasMore"
+      support-email=""
+      :label="$t('chat.door.conversation', { business: businessName })"
+      :empty-heading="$t('chat.door.emptyHeading')"
+      empty-message=""
+      :agent-name="businessName"
+      :attachment-url="attachmentUrl"
+      :send="sendMessage"
+      @retry="retry"
+      @load-more="loadEarlier"
+      @open-attachment="open"
+    >
+      <template
+        v-if="!key"
+        #fields
+      >
+        <ChatStart
+          v-model:email="email"
+          v-model:website="website"
+          :error="emailError"
+          :lost="lost"
+        />
+      </template>
+    </SupportChat>
+    <ChatPrivacy
+      v-if="!key"
+      :business-name="businessName"
+      :privacy-policy-url="privacyPolicyUrl"
+    />
+    <ChatEmails
+      v-else
+      :emails="emails"
+      :asking="choice.asking.value"
+      :pending="choice.pending.value"
+      :error="choice.error.value"
+      @stop="choice.stop"
+      @cancel="choice.cancel"
+      @resume="choice.resume"
+    />
+  </div>
 </template>
 
 <style scoped>
-/* The chat's frame has no padding of its own: the messages and the box keep off its edges, and off a phone's bar. */
+/* The conversation takes the column's height and its notes keep under it, off the frame's edge and a phone's bar. */
 .chat-conversation {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+/* The chat's frame has no padding of its own: the messages and the box keep off its edges. */
+.chat-conversation__chat {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
   box-sizing: border-box;
-  padding: 0 12px max(12px, env(safe-area-inset-bottom));
+  padding: 0 12px;
 }
 
 /* Up to this width the conversation's column reaches the bottom right corner, and Google's badge there would cover

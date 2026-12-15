@@ -37,14 +37,20 @@
       "businessFallback": "this business"
     },
     "start": {
-      "heading": "Write to us",
       "email": "Email",
-      "begin": "Start",
       "privacy": "Your details will be used by {business} to answer you, and ERPlora will process them on behalf of {business}. Read the",
       "privacyLink": "privacy policy",
       "website": "Website",
       "emailRequired": "Enter your email.",
       "emailInvalid": "Enter a valid email address."
+    },
+    "emails": {
+      "on": "We send each answer to your email.",
+      "off": "You get no emails from this conversation.",
+      "resume": "Get them again",
+      "ask": "Stop getting emails from this conversation?",
+      "stop": "Stop getting them",
+      "cancel": "Cancel"
     }
   }
 }

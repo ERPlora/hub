@@ -1,6 +1,7 @@
 // A customer's conversation on the chat page, through base's public door: the newest messages when the page opens with a
 // key, the earlier ones on demand, each message sent once (its own key, the same on a retry), the first with the
-// customer's email, and the newest read again every 10 s while the page is in sight.
+// customer's email, and the newest read again every 10 s while the page is in sight. Each read also says whether the
+// customer gets the team's answers by email.
 import type { SupportChatMessage } from '@erplora/ui/components';
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -97,6 +98,30 @@ describe('useConversation', () => {
     expect(keys.key.value).toBe('');
     expect(chat.lost.value).toBe(NOT_FOUND.message);
     expect(chat.failed.value).toBe(false);
+    scope.stop();
+  });
+
+  it('says whether the customer gets the emails as each read says, and nothing before the first', async () => {
+    const { api } = door({
+      'chat.public.messages': [
+        { messages: [message('m1')], has_more: false, emails: false },
+        { messages: [message('m1')], has_more: false, emails: true },
+      ],
+    });
+    const { chat, scope } = start(api, { 'chat.key.salon-aurora': KEY });
+    expect(chat.emails.value).toBeNull();
+    await flush();
+    expect(chat.emails.value).toBe(false);
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(chat.emails.value).toBe(true);
+    scope.stop();
+  });
+
+  it('a conversation the first message starts gets the emails', async () => {
+    const { api } = door({ 'chat.public.send': [{ key: KEY, message: message('m1') }] });
+    const { chat, scope } = start(api);
+    await chat.send({ text: 'Hola', attachments: [] });
+    expect(chat.emails.value).toBe(true);
     scope.stop();
   });
 

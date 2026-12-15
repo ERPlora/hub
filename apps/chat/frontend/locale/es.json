@@ -37,14 +37,20 @@
       "businessFallback": "este negocio"
     },
     "start": {
-      "heading": "Escríbenos",
       "email": "Correo electrónico",
-      "begin": "Empezar",
       "privacy": "Tus datos los usará {business} para contestarte, y ERPlora los tratará por encargo de {business}. Lee la",
       "privacyLink": "política de privacidad",
       "website": "Sitio web",
       "emailRequired": "Escribe tu correo.",
       "emailInvalid": "Escribe una dirección de correo válida."
+    },
+    "emails": {
+      "on": "Te mandamos cada respuesta a tu correo.",
+      "off": "No recibes correos de esta conversación.",
+      "resume": "Volver a recibirlos",
+      "ask": "¿Dejar de recibir correos de esta conversación?",
+      "stop": "Dejar de recibirlos",
+      "cancel": "Cancelar"
     }
   }
 }

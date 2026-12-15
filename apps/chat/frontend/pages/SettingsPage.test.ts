@@ -55,6 +55,17 @@ describe('SettingsPage', () => {
     expect(s.field('settings-saved')?.textContent).toContain('Settings saved.');
   });
 
+  it('shows the website’s button, hidden as it starts, saying it under the switch', async () => {
+    const s = await setup();
+    await s.show({ ...OPEN, website_button: false });
+    expect([s.field('website-toggle')?.checked, s.field('website-state')?.textContent?.trim()]).toEqual([false, 'Hidden']);
+    s.answer(200, OPEN);
+    await ionChecked(s.field('website-toggle'), true);
+    expect(s.field('website-state')?.textContent?.trim()).toBe('Visible');
+    await click(s.field('settings-save'));
+    expect(s.sent().at(-1)?.body).toEqual({ website_button: true });
+  });
+
   it('hides the website’s button, saying it under the switch', async () => {
     const s = await setup();
     await s.show(OPEN);

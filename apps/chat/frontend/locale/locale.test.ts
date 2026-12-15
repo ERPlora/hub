@@ -39,15 +39,22 @@ describe('chat catalogues (en source + es)', () => {
   it('keep the WORKBOOK’s words for the customer’s page', () => {
     expect(ES.get('chat.door.closed')).toBe('El chat de {business} no está disponible');
     expect(ES.get('chat.door.toWebsite')).toBe('Ir a la web');
-    expect(ES.get('chat.start.heading')).toBe('Escríbenos');
     expect(ES.get('chat.start.email')).toBe('Correo electrónico');
-    expect(ES.get('chat.start.begin')).toBe('Empezar');
     expect(`${ES.get('chat.start.privacy')} ${ES.get('chat.start.privacyLink')}.`).toBe(
       'Tus datos los usará {business} para contestarte, y ERPlora los tratará por encargo de {business}. Lee la ' +
         'política de privacidad.',
     );
     expect(ES.get('chat.door.conversation')).toBe('Chat con {business}');
     expect(ES.get('chat.door.emptyHeading')).toBe('¿En qué podemos ayudarte?');
+  });
+
+  it('keep the WORKBOOK’s words for the emails of the conversation', () => {
+    expect(ES.get('chat.emails.on')).toBe('Te mandamos cada respuesta a tu correo.');
+    expect(ES.get('chat.emails.off')).toBe('No recibes correos de esta conversación.');
+    expect(ES.get('chat.emails.resume')).toBe('Volver a recibirlos');
+    expect(ES.get('chat.emails.ask')).toBe('¿Dejar de recibir correos de esta conversación?');
+    expect(ES.get('chat.emails.stop')).toBe('Dejar de recibirlos');
+    expect(ES.get('chat.emails.cancel')).toBe('Cancelar');
   });
 
   it('say what a field lacks in the server’s own words', () => {

@@ -1,7 +1,11 @@
 // The key of a customer's conversation, which opens it to whoever holds it. The browser keeps it by the business's slug;
 // a personal link carries it in the fragment (`/p/<slug>/chat#<key>`), which no request sends to the server, and the
-// page takes it from there and wipes it from the address bar.
+// page takes it from there and wipes it from the address bar. The link to stop the emails is the same with a mark after
+// the key (`#<key>&emails=off`).
 import { readonly, type Ref, ref } from 'vue';
+
+/** The mark of the link to stop the emails, after the key in the fragment. */
+const STOP_EMAILS = 'emails=off';
 
 export interface KeyDeps {
   storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -16,13 +20,15 @@ function browser(): KeyDeps {
 export interface ConversationKey {
   /** '' while this browser has no conversation with the business. */
   key: Readonly<Ref<string>>;
+  /** The page was opened with the link to stop the emails, which only asks the customer. */
+  stopEmails: boolean;
   keep(value: string): void;
   forget(): void;
 }
 
 export function useConversationKey(slug: string, deps: KeyDeps = browser()): ConversationKey {
   const name = `chat.key.${slug}`;
-  const fromLink = deps.location.hash.slice(1);
+  const [fromLink, ...marks] = deps.location.hash.slice(1).split('&');
   if (fromLink) {
     deps.storage.setItem(name, fromLink);
     deps.history.replaceState(deps.history.state, '', `${deps.location.pathname}${deps.location.search}`);
@@ -39,5 +45,5 @@ export function useConversationKey(slug: string, deps: KeyDeps = browser()): Con
     deps.storage.removeItem(name);
   }
 
-  return { key: readonly(key), keep, forget };
+  return { key: readonly(key), stopEmails: !!fromLink && marks.includes(STOP_EMAILS), keep, forget };
 }

@@ -42,6 +42,21 @@ export interface MessagesOut {
   has_more: boolean;
 }
 
+export interface PublicMessagesOut extends MessagesOut {
+  /** Whether the customer gets each answer of the team by email. */
+  emails: boolean;
+}
+
+export interface PublicEmailsIn {
+  key: string;
+  /** True: send me each answer by email; false: stop these emails. */
+  emails: boolean;
+}
+
+export interface PublicEmailsOut {
+  emails: boolean;
+}
+
 export interface PublicMessagesIn {
   /** The conversation's key, as its first message gave it. */
   key: string;
@@ -158,7 +173,8 @@ declare module '@erplora/ui/sdk' {
     'chat.settings.get': { input: NoIn; output: SettingsOut };
     'chat.settings.update': { input: SettingsIn; output: SettingsOut };
     'chat.public.page': { input: NoIn; output: PublicPageOut };
-    'chat.public.messages': { input: PublicMessagesIn; output: MessagesOut };
+    'chat.public.messages': { input: PublicMessagesIn; output: PublicMessagesOut };
+    'chat.public.set_emails': { input: PublicEmailsIn; output: PublicEmailsOut };
     'chat.public.send': { input: PublicSendIn; output: PublicSentOut };
     'chat.public.attachment': { input: PublicAttachmentIn; output: AttachmentOut };
     'chat.conversation.list': { input: ConversationListIn; output: ConversationPage };

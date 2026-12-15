@@ -13,7 +13,6 @@ import {
   overBase,
   settle,
 } from '../../../../base/frontend/__tests__/mount-in-shell';
-import { pressEnter } from '../../../../base/frontend/__tests__/settings-form';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -55,10 +54,9 @@ export function fakeDoor(answers: Record<string, DoorAnswer | DoorAnswer[]>) {
 
 type InDoc = { inDoc: (testid: string) => HTMLElement | null };
 
-/** The first step of the chat page, filled in with Carmen's email and sent: the conversation opens. */
+/** Carmen's email written above the box of a conversation not started yet, to go with its first message. */
 export async function startAsCarmen(page: InDoc): Promise<void> {
   await ionValue(page.inDoc('chat-start-email'), 'carmen@example.com', 'ionInput');
-  await pressEnter(page.inDoc('chat-start'));
   await settle();
 }
 

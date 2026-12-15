@@ -1,7 +1,7 @@
 // A customer's conversation on the chat page, read and written through base's public door. A visitor has no session for
 // live queries, so the newest messages are read again every few seconds while the page is in sight. Each message carries
 // a key of its own, the same on a retry, so the server keeps it once; the first one carries the customer's email and
-// gives the conversation its key.
+// gives the conversation its key. Each read also says whether the customer gets the team's answers by email.
 import {
   type SupportChatDraft,
   type SupportChatMessage,
@@ -13,7 +13,7 @@ import {
 import { type ApiClient, ApiError } from '@erplora/ui/sdk';
 import { onScopeDispose, shallowRef, watch } from 'vue';
 
-import type { MessagesOut } from '../operations';
+import type { PublicMessagesOut } from '../operations';
 import type { ConversationKey } from './useConversationKey';
 
 export const REREAD_MS = 10_000;
@@ -41,18 +41,21 @@ function useThread(api: ApiClient, keys: ConversationKey) {
   const failed = shallowRef(false);
   /** Why the key this browser had opens nothing; '' while it does. */
   const lost = shallowRef('');
+  /** Whether the customer gets the team's answers by email; null until a read says. */
+  const emails = shallowRef<boolean | null>(null);
   let lastAsked = 0;
   let inFlight = 0;
 
   function forget(error: ApiError): void {
     keys.forget();
     thread.value = EMPTY;
+    emails.value = null;
     lost.value = error.message;
   }
 
   /** Asks for a page and shows what `take` makes of it, unless another was asked for meanwhile. A quiet read (the
    *  page's own, every few seconds) neither says it is loading nor that it failed. */
-  async function ask(before: string | undefined, take: (page: MessagesOut) => Thread, quiet = false): Promise<void> {
+  async function ask(before: string | undefined, take: (page: PublicMessagesOut) => Thread, quiet = false): Promise<void> {
     const key = keys.key.value;
     if (!key) return;
     const asked = ++lastAsked;
@@ -65,6 +68,7 @@ function useThread(api: ApiClient, keys: ConversationKey) {
       const page = await api.call('chat.public.messages', before ? { key, before } : { key });
       if (asked !== lastAsked) return;
       thread.value = take(page);
+      emails.value = page.emails;
       failed.value = false;
     } catch (error) {
       if (asked !== lastAsked) return;
@@ -83,7 +87,7 @@ function useThread(api: ApiClient, keys: ConversationKey) {
   };
   const reading = () => inFlight > 0;
 
-  return { thread, loading, failed, lost, forget, newest, earlier, reading };
+  return { thread, loading, failed, lost, emails, forget, newest, earlier, reading };
 }
 
 /** Runs `read` every `REREAD_MS` while the page is in sight and `on` holds, and at once when the page comes back. */
@@ -109,7 +113,7 @@ function rereadInSight(on: () => boolean, read: () => void, watched: Conversatio
 
 export function useConversation(api: ApiClient, keys: ConversationKey, options: ConversationOptions) {
   const newKey = options.newKey ?? (() => globalThis.crypto.randomUUID());
-  const { thread, loading, failed, lost, forget, newest, earlier, reading } = useThread(api, keys);
+  const { thread, loading, failed, lost, emails, forget, newest, earlier, reading } = useThread(api, keys);
   let clientKey = newKey();
   /** What «Try again» does again: the last that was asked for. */
   let again = loadNewest;
@@ -135,7 +139,11 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
       throw error;
     }
     clientKey = newKey();
-    if (!key) keys.keep(sent.key);
+    if (!key) {
+      keys.keep(sent.key);
+      // A conversation starts getting the emails: only the customer stops them.
+      emails.value = true;
+    }
     thread.value = withSent(thread.value, sent.message);
     // A page asked for before the message was kept may not carry it.
     if (reading()) void newest(true);
@@ -150,5 +158,5 @@ export function useConversation(api: ApiClient, keys: ConversationKey, options: 
   );
   if (keys.key.value) void loadNewest();
 
-  return { thread, loading, failed, lost, send, loadEarlier, retry: () => again() };
+  return { thread, loading, failed, lost, emails, forget, send, loadEarlier, retry: () => again() };
 }

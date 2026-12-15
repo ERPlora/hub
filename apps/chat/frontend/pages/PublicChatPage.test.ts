@@ -1,7 +1,7 @@
 // Chat → the chat page a customer opens without a session (`/p/<slug>/chat`, CHAT-F06, F13): the business's logo and
 // name with «Chat» on top, and every call through base's public door for the business's slug (its addresses are
 // `lib/door.test.ts`'s), never the team's API nor its live stream. Closed, it says so and leads to the website if there
-// is one.
+// is one; a message that finds it closed turns the page to say so.
 import { ApiError, resetRecaptcha } from '@erplora/ui/sdk';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -130,8 +130,6 @@ describe('PublicChatPage', () => {
     vi.stubGlobal('grecaptcha', { enterprise: { ready, execute: async () => 'tok' } });
     door({ 'chat.public.page': PAGE }, 'site-key');
     const s = await open('es');
-    expect(ready).not.toHaveBeenCalled();
-    await startAsCarmen(s);
     expect(ready).toHaveBeenCalledOnce();
     expect(s.wrapper.text()).not.toContain('reCAPTCHA');
     // The box keeps clear of the badge in the bottom right corner.
@@ -142,10 +140,19 @@ describe('PublicChatPage', () => {
   it('loads nothing of Google while reCAPTCHA is off', async () => {
     door({ 'chat.public.page': PAGE });
     const s = await open();
-    await startAsCarmen(s);
     expect(s.find('support-chat').exists()).toBe(true);
     expect(document.querySelector('script[src*="recaptcha"]')).toBeNull();
     expect(s.wrapper.get('.chat-conversation').classes()).not.toContain('chat-conversation--protected');
+  });
+
+  it('says the chat is not available once a message finds it closed, without a way to write', async () => {
+    const closed = new ApiError(409, 'chat.closed', 'This chat is not available.');
+    door({ 'chat.public.page': PAGE, 'chat.public.send': closed });
+    const s = await open();
+    await startAsCarmen(s);
+    await writeMessage(s, 'Hola');
+    expect(s.find('chat-door-closed').text()).toContain('Salón Aurora\'s chat is not available');
+    expect(s.find('support-chat').exists()).toBe(false);
   });
 
   it('speaks Spanish, and names a business without a name', async () => {

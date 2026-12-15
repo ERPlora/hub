@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The chat page a customer opens without a session, at `/p/<slug>/chat`, whose HTML base's public door serves: the
 // business's logo and name with «Chat» on top, then the conversation, every call through that door. Closed, it says so
-// and leads to the business's website when it has one published.
+// and leads to the business's website when it has one published; a message that finds it closed turns it to say so.
 import { EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { IonButton, IonPage, IonSpinner } from '@ionic/vue';
@@ -25,6 +25,10 @@ async function load(): Promise<void> {
   } catch (failure) {
     loadError.value = failure instanceof ApiError ? failure : new ApiError(0, 'client_error', String(failure));
   }
+}
+
+function closed(): void {
+  if (page.value) page.value = { ...page.value, open: false };
 }
 
 void load();
@@ -93,6 +97,7 @@ void load();
         :business-name="page.business_name || $t('chat.door.businessFallback')"
         :privacy-policy-url="page.privacy_policy_url"
         :recaptcha-site-key="recaptchaSiteKey"
+        @closed="closed"
       />
     </ChatColumn>
   </ion-page>
