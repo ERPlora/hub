@@ -93,6 +93,7 @@ describe('appOf: the app of a screen’s address', () => {
     expect(appOf('/sale/pos')).toBe('sale');
     expect(appOf('/expense/expenses/0193a4b2?tab=lines')).toBe('expense');
     expect(appOf('/settings?data=import#data')).toBe('base');
+    expect(appOf('/website?tab=preview')).toBe('website');
     expect(appOf('/employees/roles/:role')).toBe('base');
     expect(appOf('/')).toBe('base');
   });
