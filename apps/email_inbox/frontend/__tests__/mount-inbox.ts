@@ -139,6 +139,7 @@ export const message = (over: Partial<MessageOut> = {}): MessageOut => ({
   sent_by_name: '',
   error_code: '',
   error_message: '',
+  answers_id: null,
   ...over,
 });
 
