@@ -238,7 +238,11 @@ class PreviewLineOut(Schema):
     name: str = Field(description="Name.")
     quantity: Decimal = Field(description="Quantity.")
     unit: str = Field(description="Unit.")
-    unit_price: int = Field(description="Frozen price in cents.", json_schema_extra={"money": True})
+    unit_price: int = Field(
+        description="Frozen price in cents, per price_quantity of pricing_unit.", json_schema_extra={"money": True}
+    )
+    price_quantity: Decimal = Field(description="Quantity the price refers to.")
+    pricing_unit: str = Field(description="Unit the price refers to.")
     discount_percent: Decimal = Field(description="Line discount in %.")
     is_gift: bool = Field(description="A comp.")
     service_id: UUID | None = Field(description="Services' service, if it is one.")

@@ -15,7 +15,7 @@ from apps.sale.schemas.checkout import BreakdownOut, PreviewOut
 from apps.sale.schemas.sales import SaleOut
 from apps.tax.models import TaxRule
 from apps.tax.schemas.jurisdiction import TAX_KIND_NAMES
-from base.business import money_text, paper_date, percent_text
+from base.business import COUNT_UNIT, money_text, paper_date, percent_text, price_per
 
 #: The legal texts of the fiscal QR (Orden HAC/1177/2024 art. 20.1.b and 21.1; RD 1619/2012 art. 6.5.b): the
 #: AEAT fixes them in Spanish, whatever the paper's language.
@@ -69,7 +69,12 @@ def _item(line, decimals: int) -> dict:
     voucher paid says it was already paid."""
     child = bool(getattr(line, "parent_line_id", None)) or getattr(line, "is_child", False)
     name = f"{line.name} {gettext('(On the house)')}" if line.is_gift else line.name
-    item = {"name": f"+ {name}" if child else name, "quantity": float(line.quantity), "total": units(line.line_total, decimals)}
+    item = {
+        "name": f"+ {name}" if child else name,
+        "quantity": float(line.quantity),
+        **_measure(line, decimals),
+        "total": units(line.line_total, decimals),
+    }
     if line.modifiers:
         item["modifiers"] = list(line.modifiers)
     # A dish of a split menu is a line of its own (it has its product), its options already under it.
@@ -81,6 +86,19 @@ def _item(line, decimals: int) -> dict:
     if any(notes):
         item["notes"] = " · ".join(note for note in notes if note)
     return item
+
+
+def _measure(line, decimals: int) -> dict:
+    """What a line counted in a measure, not in units, says after its name: its ``unit`` and the price of what that
+    price is for, ``unit_price`` with ``price_per``, as the screen's paper writes it: «0,5 kg × 32,00 € / kg». A line
+    of units says none of them and prints «2x Coffee»."""
+    if not line.unit or line.unit == COUNT_UNIT:
+        return {}
+    return {
+        "unit": line.unit,
+        "unit_price": units(line.unit_price, decimals),
+        "price_per": price_per(line.price_quantity, line.pricing_unit),
+    }
 
 
 def _dish(dish) -> str:

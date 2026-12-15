@@ -620,7 +620,7 @@ and the sheet says "This needs a manager's approval.".
 Involved: TAX-F18, BASE-F84
 
 ### SALE-F10 Sell by weight, typing the quantity
-<!-- from WORKBOOK.md sha256:326c66dabc25 -->
+<!-- from WORKBOOK.md sha256:aa7efcfd5d09 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -631,7 +631,9 @@ Steps:
 2. Type the quantity in the line's selector (e.g. 0.532).
 3. The amount is worked out again and the line shows the unit ("0.532 kg").
 In: the article's unit, its step and the quantity its price refers to, from Inventory.
-Out: the line with its quantity and its unit frozen.
+Out: the line with its quantity and its unit frozen. Once sent to the kitchen, the line says "0.532 kg" where
+one sold by units says "×2". The receipt, on screen and on paper, and the bill write the line as the POS does,
+with the price of the quantity it refers to: "0.532 kg × €18.00 / kg" (on paper, under the name and with "x").
 If it fails: a quantity that does not fit the unit's step is refused with "The quantity does not fit
 the step of the product (…)." and the line stays as it was. There is no scale reader.
 Involved: INVENTORY-F26
@@ -1353,7 +1355,7 @@ becomes "No" with the window open, the void is refused and nothing is voided, ev
 Involved: INVENTORY-F23, CUSTOMER-F21, INVOICE-F07, BASE-F84, BASE-F85, REDSYS-F10
 
 ### SALE-F31 Refund a sale (all of it, part of it or through another method)
-<!-- from WORKBOOK.md sha256:d751fbb8b8b6 -->
+<!-- from WORKBOOK.md sha256:f3d645e515b0 -->
 Status: done
 Vertical: common
 Actor: manager; cashier, with a manager's approval
@@ -1368,7 +1370,7 @@ Steps:
    share of each marked line, without going over what is left). With two or more units to refund, "Units
    that go back" shows to choose how many (a whole number: with decimals, the box says "Enter a whole
    number of units.", the line keeps the ones it had and "Refund" waits until it is corrected). A line part of which already came back says "1 of 2
-   already returned"; one that came back whole shows as "Already returned". Without marking anything only
+   already returned" ("1 kg of 3 kg already returned" when it is sold by weight); one that came back whole shows as "Already returned". Without marking anything only
    money is refunded.
 4. Change the "Refund amount" of each method if only part goes back. If the original method is no longer
    available, choose another in "Give it back through", among the methods the POS offers. If the refund leaves the

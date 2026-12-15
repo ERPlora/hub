@@ -1270,7 +1270,8 @@ Campos del documento que lee la impresora (los demás se ignoran):
   dispositivo que aún no los lee imprime su propia hora (ERPlora/app#77).
 - `receipt` e `invoice`: `business_name`, `business_address`, `vat_number`, `phone`, `receipt_id`, `date`,
   `duplicate`, `rectifying`, `cashier`, `customer_name`, `customer_tax_id`, `customer_address`,
-  `items` (`name`, `quantity`, `total`, `notes`, `components`, `modifiers`), `subtotal`,
+  `items` (`name`, `quantity`, `unit`, `unit_price`, `price_per`, `total`, `notes`, `components`, `modifiers`),
+  `subtotal`,
   `tax_amount`, `tax_label`, `tax_breakdown` (`rate`, `base`, `tax`, `label`), `discount`, `total`,
   `payment_method`, `paid`, `added` (`label`, `amount`: lo que otra app añadió al pago, como la propina; un
   renglón cada uno entre lo pagado y el cambio, fuera del total, SALE-F39), `change`, `qr_data`, `qr_heading`,
@@ -1280,6 +1281,10 @@ Campos del documento que lee la impresora (los demás se ignoran):
   de la fila del desglose («IGIC 7 %») y `tax_label`, el nombre de la línea única del impuesto («IGIC»): la app los
   escribe tal cual y, sin ellos, pone «IVA». Esa línea única la llevan la cuenta, la factura completa y el tique de
   una app que aún no imprime el desglose.
+- En una línea vendida al peso o por medida, `unit` es la unidad de su cantidad (`kg`, `g`), `unit_price` su
+  precio y `price_per` la cantidad a la que se refiere ese precio (`kg`, `100 g`; vacío en un precio por
+  unidad): la app imprime el nombre con su importe y, debajo, «0,5 kg x 32,00 € / kg». Una línea por unidades
+  no lleva ninguno y sale «2x Café». Una app del dispositivo que aún no los lee imprime «0,5x».
 - `prebill`: lo mismo sin número, QR ni pago, con `notice`; exige `items` no vacío. La app del dispositivo no
   pinta `vat_number` en este papel: Ventas manda el NIF como última línea de `business_address` (SALE-F21).
 - `kitchen_order`: `order_number`, `round_number`, `time`, `table`, `waiter`, `label`, `priority`, `allergy`, `items`
