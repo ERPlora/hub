@@ -967,7 +967,7 @@ Steps:
 3. In **Who has to answer** choose "Whoever runs the business" (by default), "A manager" or "An employee":
    "The managers answer it in Automations, under "Waiting for your answer"; whoever runs the business
    can too.".
-4. Adjust **How long to wait for the answer** (from 1 to 720 hours; by default, 72).
+4. Adjust **Wait for the answer** (from 1 to 720 hours; by default, 72).
 5. In **If they say no**, "Stop the automation here" or "Carry on with the next steps"; in **If nobody answers
    in time**, "Count it as a no", "Stop the automation here" or "Carry on with the next steps". With "Carry
    on", the notice explains how to put an "Only continue if…" on "Approved" afterwards.

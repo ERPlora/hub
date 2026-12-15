@@ -33,7 +33,7 @@ describe('SettingsPage', () => {
       ]),
     ).toEqual([
       ['Default duration (minutes)', '120'],
-      ['Release an unconfirmed reservation after (minutes)', '15'],
+      ['Release unconfirmed after (minutes)', '15'],
       ['Minimum guests', '1'],
       ['Maximum guests', '20'],
       ['Minimum notice (hours)', '1'],

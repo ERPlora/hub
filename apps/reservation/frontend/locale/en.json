@@ -273,7 +273,7 @@
       "minAdvance": "Minimum notice (hours)",
       "maxAdvance": "Maximum days ahead",
       "duration": "Default duration (minutes)",
-      "noShowWindow": "Release an unconfirmed reservation after (minutes)",
+      "noShowWindow": "Release unconfirmed after (minutes)",
       "autoConfirm": "Confirm new reservations automatically",
       "autoConfirmHint": "A confirmed reservation holds its table on the floor plan.",
       "requirePhone": "Phone required",
