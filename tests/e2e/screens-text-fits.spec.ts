@@ -7,8 +7,9 @@
 // fields too, its History; and the sheets that a press on a row opens (text-fits-records.ts), whose title is often the only place that
 // says whose they are; with them, the email inbox with an account and the notice of an upload that refused a file. Any text cut fails, with a screenshot of where it showed. The walk of every screen
 // runs every night with the rest of the e2e, also on a tablet with the assistant docked beside the screen, which leaves
-// it about 460 px; the browser smoke, which stops a merge, runs the agenda «By professional», day and week, which sits
-// behind a switch of its screen. On the day, each appointment says whole who and what, there and then: a title that
+// it about 460 px; on a branch, CI runs its tests tagged @screens over the apps whose interface the branch changes
+// (TEXT_FITS_APPS), so the PR that cuts a text is the one that turns red; the browser smoke, which stops a merge, runs
+// the agenda «By professional», day and week, which sits behind a switch of its screen. On the day, each appointment says whole who and what, there and then: a title that
 // gives it whole is not enough; nor is it for what a screen of the walk must show whole (`WHOLE`). A cut already seen that waits on its issue is declared below with it (`DECLARED`): it is
 // still measured, and the walk fails as well when a declared one no longer shows, so its line goes with its fix.
 // The sections of Settings › Data & copies, behind their tab, read whole in both languages, the options of a choice too.
@@ -30,7 +31,7 @@ import { askNotebook, newNotebook } from './reports-blocks';
 import { A } from './stack';
 import { settled } from './still';
 import { againstDeclared, type DeclaredCut, type SeenCut } from './declared-cuts';
-import { hubApps, recordScreensAmong, registeredRoutes, screensAmong, withoutSample } from './journey-screens';
+import { appOf, hubApps, measuredApps, recordScreensAmong, registeredRoutes, screensAmong, withoutSample } from './journey-screens';
 import { cutTexts, inRoboto, measureInOneFont } from './text-cut';
 import { RECORD_APPS, type RecordScreen, removeRecords, seedRecords } from './text-fits-records';
 import { BOOKED_DAY, recordScreens, removeLongTexts, seedLongTexts } from './text-fits-seed';
@@ -72,6 +73,10 @@ const SWITCHED: ReadonlyArray<{ screen: string; open: string[]; whole?: string }
   },
   { screen: 'agenda · by professional · week', open: ['appointment-toolbar-view-staff', 'appointment-toolbar-span-week'] },
 ];
+
+/** The apps whose screens this run measures: every app, or on a branch those whose interface it changes. */
+const MEASURED = measuredApps();
+const measures = (address: string): boolean => MEASURED.includes(appOf(address));
 
 /** How long a step that waits on the browser may take: a navigation, a scan of the page, a screenshot. */
 const STEP_MS = 30_000;
@@ -333,22 +338,26 @@ async function recordCuts(records: readonly RecordScreen[], sizes: readonly Size
 }
 
 for (const language of LANGUAGES) {
-  test(`every screen of one record of every app opens a record of the seed's and reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and beside the assistant`, async () => {
+  test(`every screen of one record of every app opens a record of the seed's and reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and beside the assistant @screens`, async () => {
     test.setTimeout(60_000 * (recordScreens.length + 2));
     await speaking(language.code);
-    const records = recordScreensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), hubApps());
-    const unsampled = withoutSample(records, recordScreens.map((record) => record.address));
+    const records = recordScreensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), MEASURED);
+    const sampled = recordScreens.filter((record) => measures(record.address));
+    const unsampled = withoutSample(records, sampled.map((record) => record.address));
     expect(unsampled, 'screens of one record with no record of the seed to open (text-fits-seed.ts)').toEqual([]);
-    expect((await recordCuts(recordScreens, NIGHT_SIZES)).map(described), 'texts cut').toEqual([]);
+    test.skip(!sampled.length, 'none of the apps measured has a screen of one record');
+    expect((await recordCuts(sampled, NIGHT_SIZES)).map(described), 'texts cut').toEqual([]);
   });
 }
 
-test('the sheet of a record says whose it is, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes and on a phone of 320', async () => {
+test('the sheet of a record says whose it is, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes and on a phone of 320 @screens', async () => {
   test.setTimeout(240_000);
   await speaking('es');
   await turnOnMissing(context, A, RECORD_APPS, turnedOn);
   try {
-    expect((await recordCuts(await seedRecords(context), SIZES)).map(described), 'texts cut').toEqual([]);
+    const sheets = (await seedRecords(context)).filter((record) => measures(record.address));
+    test.skip(!sheets.length, 'none of the apps measured has a sheet of the seed');
+    expect((await recordCuts(sheets, SIZES)).map(described), 'texts cut').toEqual([]);
   } finally {
     await removeRecords(context);
   }
@@ -369,7 +378,8 @@ const DATA_SECTIONS: RecordScreen[] = ['import', 'export', 'reset'].map((section
 const DATA_SIZES: readonly Size[] = [...NIGHT_SIZES, ...[360, 340].map((width) => ({ label: String(width), width, height: 800 }))];
 
 for (const language of LANGUAGES) {
-  test(`every section of Settings › Data & copies reads its texts whole, in ${language.name}, at the three sizes, beside the assistant and on phones down to 320`, async () => {
+  test(`every section of Settings › Data & copies reads its texts whole, in ${language.name}, at the three sizes, beside the assistant and on phones down to 320 @screens`, async () => {
+    test.skip(!MEASURED.includes('base'), 'Settings is base’s, and base is not among the apps measured');
     test.setTimeout(60_000 * (DATA_SECTIONS.length + 2));
     await speaking(language.code);
     expect((await recordCuts(DATA_SECTIONS, DATA_SIZES)).map(described), 'texts cut').toEqual([]);
@@ -466,17 +476,17 @@ test('the website editor and its preview read their texts whole at the three siz
 });
 
 for (const language of LANGUAGES) {
-  test(`every screen of every app reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and beside the assistant`, async () => {
+  test(`every screen of every app reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and beside the assistant @screens`, async () => {
     test.setTimeout(300_000);
     await speaking(language.code);
-    const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), hubApps());
+    const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), MEASURED);
     test.setTimeout(300_000 + 30_000 * screens.length);
-    const seen = await agendaCuts(NIGHT_SIZES);
+    const seen = MEASURED.includes('appointment') ? await agendaCuts(NIGHT_SIZES) : [];
     for (const screen of screens) {
       await opened(addressOf(screen));
       seen.push(...(await measured(page, screen, WHOLE[screen], NIGHT_SIZES)));
     }
-    const { undeclared, gone } = againstDeclared(seen, DECLARED[language.code]);
+    const { undeclared, gone } = againstDeclared(seen, DECLARED[language.code].filter((cut) => measures(cut.screen)));
     expect(undeclared.map(described), 'texts cut').toEqual([]);
     expect(gone.map(declaredLine), 'declared cuts no longer seen: their issue is fixed, remove their line from DECLARED').toEqual([]);
   });

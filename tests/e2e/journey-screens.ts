@@ -1,6 +1,6 @@
 // The screens of the Hub's walks: of the routes the Hub registers, each page that opens behind a session, with no
-// parameter or of one record (its id in the address, and the sample records that open them), of every app
-// (screens-text-fits.spec.ts) or of the apps whose flows the salon's and the restaurant's QA journeys (qa/journeys/)
+// parameter or of one record (its id in the address, and the sample records that open them), of every app or of the
+// apps CI names for a branch (screens-text-fits.spec.ts) or of the apps whose flows the salon's and the restaurant's QA journeys (qa/journeys/)
 // cite (toast-clear-of-controls.spec.ts). Base's pages are those under no app's path.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -37,9 +37,18 @@ export function hubApps(): string[] {
   return ['base', ...APPS].sort();
 }
 
-/** The app a path belongs to (`/sale/pos` → `sale`), or `base` when it is under no app. */
-const appOf = (path: string): string => {
-  const first = path.split('/')[1] ?? '';
+/** The apps a walk measures: those `named`, space apart (TEXT_FITS_APPS: CI names the apps whose interface a branch
+ *  changes, scripts/affected_screens.py), or every app. An app the Hub does not have fails. */
+export function measuredApps(named = process.env.TEXT_FITS_APPS ?? ''): string[] {
+  const apps = [...new Set(named.split(/\s+/).filter(Boolean))].sort();
+  const unknown = apps.filter((app) => !hubApps().includes(app));
+  if (unknown.length) throw new Error(`TEXT_FITS_APPS names apps the Hub does not have: ${unknown.join(', ')}`);
+  return apps.length ? apps : hubApps();
+}
+
+/** The app a screen's address belongs to (`/sale/pos` → `sale`), or `base` when it is under no app. */
+export const appOf = (address: string): string => {
+  const first = address.split(/[/?#]/)[1] ?? '';
   return APPS.has(first) ? first : 'base';
 };
 
