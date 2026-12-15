@@ -5,9 +5,11 @@ instead. One found, several or none, with the refusal the write gives; each asks
 build menus, never to see them (hub#3364)."""
 
 import pytest
+from live.context import Scope
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 
 from apps.combo.tests.conftest import HUB_DB, ctx_for, make_combo, make_group, make_option, make_product, run
+from base.tenancy.context import use_hub
 
 pytestmark = HUB_DB
 
@@ -103,6 +105,20 @@ def test_words_no_record_fits_are_refused_as_the_write_refuses_them(menus):
     assert refused("combo.option.find", {"combo": "vegano", "product": "tarta"}) == "not_found"
     assert refused("combo.option.product", {"product": "tarta"}) == "invalid_field"
     assert refused("combo.option.new_product", {"new_product": "tarta"}) == "invalid_field"
+
+
+def test_the_words_find_nothing_of_another_business(hub_a, hub_b):
+    """Each business in its own database, as production: what A has, B's words never find."""
+    with use_hub(hub_a):
+        make_option(make_group(make_combo("Menú vegano"), "Postres caseros"), make_product("Flan de la casa"))
+        make_product("Natillas caseras")
+        in_a = ctx_for(scope=Scope("host", hub_a.slug))
+        assert all(run(read, said, in_a).id for read, said in READS.items())  # positive control: A finds them all
+    in_b = ctx_for(scope=Scope("host", hub_b.slug))
+    with use_hub(hub_b):
+        for read, said in READS.items():
+            with pytest.raises((NotFound, InvalidPayload)):
+                run(read, said, in_b)
 
 
 @pytest.mark.parametrize("read", sorted(READS))
