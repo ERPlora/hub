@@ -79,7 +79,7 @@ async function setup(window: Window) {
   }
   const submit = () => click(m.inDoc(`${window.testid}-submit`));
   const sent = () => m.sent().filter((call) => call.method !== 'GET');
-  const onTop = () => m.inDoc(`${window.testid}-error`);
+  const onTop = () => m.inDoc(`${window.testid}-error`)?.textContent ?? null;
   return { amount, type, submit, sent, onTop };
 }
 
