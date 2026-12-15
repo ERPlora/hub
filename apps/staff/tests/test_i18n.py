@@ -103,7 +103,7 @@ def test_spanish_texts_are_the_old_modules():
             "Ese miembro tiene ausencias pendientes o aprobadas que aún no han terminado. Resuélvelas primero."
         )
         assert (
-            str(services.time_off.INVALID_TRANSITION)
+            str(queries.time_off_reads.INVALID_TRANSITION)
             == "Esa solicitud de ausencia no puede pasar a ese estado desde el actual."
         )
         assert str(services.schedules.DEFAULT_SCHEDULE_NAME) == "Horario habitual"

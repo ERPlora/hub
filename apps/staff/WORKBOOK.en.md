@@ -524,7 +524,7 @@ business.".
 Involved: none
 
 ### STAFF-F18 Approve or reject time off
-<!-- from WORKBOOK.md sha256:3daf17b59a99 -->
+<!-- from WORKBOOK.md sha256:06de451cd2f7 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager, assistant
 Screen: Time Off
@@ -539,11 +539,12 @@ account's, or, if they have none, by what goes before the @ of their e-mail) and
 Whoever manages time off can also approve their own.
 If it fails: "That staff member already has approved time off in those dates." (when approving); "That
 time-off request cannot change to that status from its current one."; "That
-time-off request does not exist in this business.".
+time-off request does not exist in this business.". Asked of the assistant, its card does not show: it says so before
+the "yes".
 Involved: none
 
 ### STAFF-F19 Cancel time off
-<!-- from WORKBOOK.md sha256:f22dfea997a0 -->
+<!-- from WORKBOOK.md sha256:975bcc88ee75 -->
 Status: done (server and screen)
 Actor: owner, administrator, manager; the employee, only their own pending one
 Screen: Time Off
@@ -554,7 +555,8 @@ In: the time off.
 Out: the Cancelled status (`staff.time_off.cancelled`), which is final; it keeps who approved it.
 If it fails: "That time-off request cannot change to that status from its current one."; an employee who
 tries to cancel someone else's or one of their own that is no longer pending (also if it gets approved
-while they cancel it): "You can only cancel your own pending requests.".
+while they cancel it): "You can only cancel your own pending requests.". Asked of the assistant, its card does
+not show: it says so before the "yes".
 Involved: none
 
 ### STAFF-F20 See who is away today
@@ -677,7 +679,7 @@ any staff member: ask a manager to link it.".
 Involved: none
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:c75de13e9609 -->
+<!-- from WORKBOOK.md sha256:fa0bbfb69089 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of
 whoever speaks) and the API, with the same rules and the same permissions. A person is named by their id or
@@ -690,12 +692,15 @@ its days ("Ana López · Vacation · Nov 2, 2026 – Nov 5, 2026"). What the per
 A person or a role said in words is looked up as the action will look it up, and the card shows what it finds, in
 full: "Staff member: Luis Gómez" when "Luis" was said, "Role: Stylist" when "stylist" was said. If what was said fits
 several people or none, or the role does not exist, no card shows: the assistant hears which ones fit, or that it does
-not exist, and asks which one. The "yes" only holds for what the card showed: if before confirming another person fits
+not exist, and asks which one. Nor does a card show for what the action is going to refuse, such as cancelling a
+colleague's time off when the person may only withdraw their own pending ones, or approving or rejecting time off that
+is no longer pending: the assistant says why before the "yes".
+The "yes" only holds for what the card showed: if before confirming another person fits
 what was said better, nothing is touched and the new card shows. When a record is changed, a role said by its name wins
 over the one that comes by its id, and the card shows that one.
 
 ### What it offers: queries (they read and change nothing; all but the accounts and the session's record can be followed live)
-<!-- from WORKBOOK.md sha256:f0405d5b0fd8 -->
+<!-- from WORKBOOK.md sha256:4a4e3b330dfd -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -715,6 +720,9 @@ over the one that comes by its id, and the card shows that one.
 | The time off, without reason, with filters and sorting | see time off | F17–F19 | `staff.time_off.list` |
 | One time off with its reason, its notes and who approved it | see time off: their own; with see the time-off detail, any | F08, F18 | `staff.time_off.detail` |
 | One time off without its reason and with the `label` the assistant's card names it by (BASE-F97) | see time off | F18, F19 | `staff.time_off.get` |
+| The time off the assistant is going to approve, checked before its card as the action checks it (not an assistant tool) | manage time off | F18 | `staff.time_off.approvable` |
+| The time off the assistant is going to reject, likewise | manage time off | F18 | `staff.time_off.rejectable` |
+| The time off the assistant is going to cancel, likewise | ask for time off | F19 | `staff.time_off.cancellable` |
 | Who is away today, with the type of each time off in the language of whoever asks | see time off | F20 | `staff.time_off.today` |
 | My time off, with its reason and its notes | see time off | F08 | `staff.time_off.mine` |
 | The settings | see | F22 | `staff.settings.get` |
