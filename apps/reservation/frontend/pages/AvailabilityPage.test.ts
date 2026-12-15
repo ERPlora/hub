@@ -3,6 +3,7 @@
 // Guests and Available («Full» dimmed, «Outside opening hours»); Time slots — Day («Thursday · 8:00 PM»), To,
 // Max, Max guests, «Add slot», «Remove»; Blocked dates — Date, Reason, Full day, «Add blocked date», «Remove».
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
+import { toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -129,6 +130,24 @@ describe('AvailabilityPage', () => {
     s.dialog('reservation-availability-remove-blocked').vm.$emit('confirm');
     await flush();
     expect(s.sent().at(-1)).toMatchObject({ path: '/api/reservation/blocked_dates/delete', body: { id: 'b1' } });
+  });
+
+  it('a removal the server refuses says why in a toast, which leaves the lists where they are', async () => {
+    const s = await setup();
+    await s.show();
+    s.table('reservation-availability-slots').vm.$emit('action', { actionId: 'remove', row: slotRow() });
+    await flush();
+    s.answer(409, { error: { code: 'reservation.slot_in_use', message: 'That slot still has reservations to come.' } });
+    s.dialog('reservation-availability-remove-slot').vm.$emit('confirm');
+    await flush();
+    expect(toastError).toHaveBeenCalledWith('That slot still has reservations to come.');
+    s.table('reservation-availability-blocked').vm.$emit('action', { actionId: 'remove', row: blockedRow() });
+    await flush();
+    s.answer(409, { error: { code: 'reservation.blocked_date_gone', message: 'That blocked date no longer exists.' } });
+    s.dialog('reservation-availability-remove-blocked').vm.$emit('confirm');
+    await flush();
+    expect(toastError).toHaveBeenLastCalledWith('That blocked date no longer exists.');
+    expect(s.find('reservation-availability-page-error').exists()).toBe(false);
   });
 
   it('on a phone keeps what is still free of each slot of the day, and the end of each time slot', async () => {

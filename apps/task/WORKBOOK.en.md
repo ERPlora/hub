@@ -150,13 +150,13 @@ pages with Title, Status and No., the most recent first and sortable by any of t
 **Add task**, which creates it inside the project.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:4f73f13499f1 -->
+<!-- from WORKBOOK.md sha256:2ed16870b8f2 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" while the first result arrives. |
 | Empty | "No tasks.", "No open tasks assigned to you.", "No subtasks.", "No comments.", "No projects." or "No tasks in this project yet."; with a search or a filter, "No results". |
-| Error | The table's notice with "Retry". A form's refusal shows inside the form, without losing what was typed, and each refused field says its reason under it and loses it as soon as that field is corrected, even if another one says the same (hub#888), the search pickers too (**Assigned to** and **Project**), as soon as another one is chosen. A row action's shows above the table; the sheet's, inside the sheet. |
+| Error | The table's notice with "Retry". A form's refusal shows inside the form, without losing what was typed, and each refused field says its reason under it and loses it as soon as that field is corrected, even if another one says the same (hub#888), the search pickers too (**Assigned to** and **Project**), as soon as another one is chosen. A row action's and the sheet's show in a notice that floats and leaves on its own, without moving the table. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not show; if they arrive through another door, "You do not have permission". |

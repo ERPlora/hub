@@ -3,7 +3,7 @@
 // state, by name, 50 a page. «New method» and a row (whoever records payments) open the form; a row
 // offers Edit and Deactivate, or Activate when it is deactivated. A method is never deleted.
 import { DataTable, type DataTableAction, EmptyState, StatusPill } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -99,6 +99,16 @@ describe('MethodsPage', () => {
       ['/api/payment/methods/deactivate', { id: 'm1' }],
       ['/api/payment/methods/activate', { id: 'm2' }],
     ]);
+  });
+
+  it('a refused Deactivate says why in a toast, which leaves the table where it is', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.answer(409, { error: { code: 'payment.method_in_use', message: 'This payment method is the only active one.' } });
+    s.table().vm.$emit('action', { actionId: 'deactivate', row: BANK });
+    await flush();
+    expect(toastError).toHaveBeenCalledWith('This payment method is the only active one.');
+    expect(s.wrapper.find('[data-testid="payment-methods-row-error"]').exists()).toBe(false);
   });
 
   it('a double tap on Deactivate sends it once, and the row says it is running', async () => {

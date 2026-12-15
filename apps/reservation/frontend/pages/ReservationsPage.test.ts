@@ -5,7 +5,7 @@
 // the person allow. Empty: «No reservations this day» with «New reservation»; searching without matches,
 // «Clear filters».
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { toastSuccess } from '@erplora/ui/shell';
+import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import type { DOMWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -190,13 +190,15 @@ describe('ReservationsPage', () => {
     expect(toastSuccess).toHaveBeenLastCalledWith('Reserva de Marta Ruiz sentada.');
   });
 
-  it('a refused step says why above the list', async () => {
+  it('a refused step says why in a toast, which leaves the list where it is', async () => {
     const s = await setup();
     await s.show([PENDING]);
     s.answer(409, { error: { code: 'reservation.table_not_free', message: 'Table 5 (Terrace) is taken right now.' } });
     await s.action('seat', PENDING);
     await flush();
-    expect(s.find('reservation-list-page-error').text()).toContain('Table 5 (Terrace) is taken right now.');
+    expect(toastError).toHaveBeenCalledOnce();
+    expect(toastError).toHaveBeenCalledWith('Table 5 (Terrace) is taken right now.');
+    expect(s.find('reservation-list-page-error').exists()).toBe(false);
   });
 
   it('cancelling, a no-show and deleting ask first; Edit and a row open the reservation', async () => {

@@ -3,6 +3,7 @@
 // «Active» switch — with «Edit series», «Book appointments» and «Delete» (asked first) per row, and add.
 // Booking runs turn after turn until the window is booked, then says what was booked and skipped.
 import { ConfirmDialog, DataTable } from '@erplora/ui/components';
+import { toast, toastError } from '@erplora/ui/shell';
 import { columnHeaders, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -125,8 +126,37 @@ describe('SeriesList', () => {
     await settle();
     await settle();
     expect(s.sent().map((call) => call.body)).toEqual([{ id: 'r1' }, { id: 'r1', from_date: '2026-12-08', to_date: '2027-01-12' }]);
-    expect(s.find('appointment-series-outcome').text()).toContain('54 appointments booked · 1 could not be booked');
-    expect(s.find('appointment-series-outcome').text()).toContain('Tuesday, December 8, 2026: Closed.');
+    expect(toast).toHaveBeenLastCalledWith({
+      id: 'appointment-series-outcome',
+      message: '54 appointments booked · 1 could not be booked: Tuesday, December 8, 2026: Closed.',
+      tone: 'warning',
+      duration: 0,
+    });
+    expect(s.wrapper.find('[data-testid="appointment-series-outcome"]').exists()).toBe(false);
+  });
+
+  it('«Book appointments» with everything booked says so in a toast that leaves by itself; a refused switch says why in a toast', async () => {
+    const s = await setup();
+    await s.result(OP, page([series('r1')], 1, 100));
+    s.answer(200, outcome({ booked: 3 }));
+    s.table().vm.$emit('action', { actionId: 'materialize', row: series('r1') });
+    await settle();
+    expect(toast).toHaveBeenLastCalledWith({ id: 'appointment-series-outcome', message: '3 appointments booked', tone: 'success', duration: undefined });
+    s.answer(409, { error: { code: 'appointment.recurring_not_found', message: 'That repeating appointment no longer exists.' } });
+    await ionChecked(s.find('appointment-series-toggle-r1').element, false);
+    await settle();
+    expect(toastError).toHaveBeenCalledWith('That repeating appointment no longer exists.');
+    expect(s.wrapper.find('[data-testid="appointment-series-error"]').exists()).toBe(false);
+  });
+
+  it('«Book appointments» the server refuses says why in a toast', async () => {
+    const s = await setup();
+    await s.result(OP, page([series('r1')], 1, 100));
+    s.answer(409, { error: { code: 'appointment.recurring_inactive', message: 'This repeating appointment is paused.' } });
+    s.table().vm.$emit('action', { actionId: 'materialize', row: series('r1') });
+    await settle();
+    expect(toastError).toHaveBeenCalledWith('This repeating appointment is paused.');
+    expect(toast).not.toHaveBeenCalled();
   });
 
   // APPOINTMENT-F14: saving an edit says to whom the appointments go, only what
@@ -147,10 +177,12 @@ describe('SeriesList', () => {
       { id: 'r1', from_date: '2026-09-21', staff_id: 'm2' },
     );
     await settle();
-    const said = s.find('appointment-series-outcome').text();
-    expect(said).toContain('3 appointments now with Bea Ruiz · 1 could not be moved and keeps its time:');
-    expect(said).toContain('Saturday, September 26, 2026: Blocked.');
-    expect(said).not.toContain('0 cancelled');
+    expect(toast).toHaveBeenLastCalledWith({
+      id: 'appointment-series-outcome',
+      message: '3 appointments now with Bea Ruiz · 1 could not be moved and keeps its time: Saturday, September 26, 2026: Blocked.',
+      tone: 'warning',
+      duration: 0,
+    });
   });
 
   it('«Delete» asks first, «Edit series» and add open the panel', async () => {

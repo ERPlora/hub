@@ -6,6 +6,7 @@
 // {name}» for whoever can change; «Delete» asks ««{name}» will be deleted…» first. An employee only
 // reads.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
+import { toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -173,7 +174,7 @@ describe('SpecialDaysList', () => {
     expect([modal().props('open'), modal().props('specialDay')]).toEqual([true, ROWS[1]]);
   });
 
-  it('«Delete» asks first with the name, then sends schedule.special_day.delete; a refusal goes above the table', async () => {
+  it('«Delete» asks first with the name, then sends schedule.special_day.delete; a refusal goes in a toast', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     s.answer(404, { error: { code: 'not_found', message: 'That special day does not exist in this business.' } });
@@ -188,7 +189,8 @@ describe('SpecialDaysList', () => {
     dialog.vm.$emit('confirm');
     await settle();
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/schedule/special_days/delete', query: {}, body: { id: 'sd2' } }]);
-    expect(s.find('schedule-special-days-error').text()).toContain('That special day does not exist in this business.');
+    expect(toastError).toHaveBeenCalledWith('That special day does not exist in this business.');
+    expect(s.wrapper.find('[data-testid="schedule-special-days-error"]').exists()).toBe(false);
   });
 
   itOnlyReadsForAnEmployee(setup, page(ROWS));

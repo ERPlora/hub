@@ -156,7 +156,7 @@ recall it, serve it, reprint it or cancel it; tapping it shows its detail. "New 
 does not go through the till.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1f731a1b9aa5 -->
+<!-- from WORKBOOK.md sha256:396ac1e0ef56 -->
 Menu **Kitchen → Tickets**. Table of all the tickets, newest first, 50 per page (another size is chosen
 at the bottom):
 Ticket (the short number and the destination: "#0013 Table 9"), Type, Priority, Status, Dishes (in words:
@@ -170,7 +170,7 @@ hidden. Tapping a row opens its detail: the dishes with the customer's allergy, 
 station and their state. "New ticket" opens the panel (full screen on the phone) with Type, Destination, Notes and
 its dishes (product of the catalogue, quantity and note; "Add dish", its +), and "Create ticket". Empty: "No
 tickets.". Loading: the table skeleton. Load error: the table's, with retry; a rejection of an action
-shows in its dialog or above the table, and one of the creation, inside the panel.
+shows in its dialog or in a notice that floats, without moving the table, and one of the creation, inside the panel.
 
 ### Stations
 <!-- from WORKBOOK.md sha256:0921b3af7074 -->

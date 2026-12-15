@@ -165,7 +165,7 @@ la barra vuelve a las automatizaciones (FLOW-F08).
 | Cargando | «Cargando…» encima de la galería hasta que llegan las preguntas, los borradores y la lista; la lista, con su indicador; el editor, «Cargando…»; «¿Qué dato?», «Cargando…» hasta que llegan las acciones de las apps, y entonces los datos de los pasos anteriores, sin cerrarla |
 | Vacío | Sin automatizaciones, solo la galería; sin pasos, «Todavía no hay pasos…»; sin ejecuciones, «Todavía no se ha ejecutado.» |
 | Sin resultados | «Aquí no hay nada que encaje con eso.» y **Volver a verlas todas** |
-| Error | El mensaje en rojo encima, con **Reintentar** en la lista; un fallo al guardar, encender, copiar o borrar dice qué no encaja y no cambia nada; si no se puede leer lo que pueden usar las automatizaciones (avisos y acciones), «No se ha podido leer lo que pueden usar aquí las automatizaciones.» con **Reintentar**, también dentro de «¿Qué dato?» |
+| Error | El mensaje en rojo encima, con **Reintentar** en la lista; un fallo al guardar, encender, copiar o borrar dice qué no encaja y no cambia nada (desde la lista, en un aviso que flota, sin moverla); si no se puede leer lo que pueden usar las automatizaciones (avisos y acciones), «No se ha podido leer lo que pueden usar aquí las automatizaciones.» con **Reintentar**, también dentro de «¿Qué dato?» |
 | Reconectando | «Reconectando…» mientras vuelve el directo; lo pintado se queda |
 | Sin permiso | «No tienes permiso» en lugar de la pantalla |
 | App inactiva | «Esta app no está activa en este negocio» |

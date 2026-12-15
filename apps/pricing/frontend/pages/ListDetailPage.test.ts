@@ -4,7 +4,7 @@
 // SKU, From (with its unit), Price and Catalog price, «Search product or service…», 50 a page by item.
 // «+» adds a price, a row is edited or removed (asking first). A list that does not exist says so.
 import { DataTable, EmptyState } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -150,6 +150,17 @@ describe('ListDetailPage', () => {
     expect(s.prop('addable')).toBe(false);
     expect(s.prop<Array<{ id: string }>>('actions').map((a) => a.id)).toEqual(['remove']);
     expect(s.prop('rowClickable')).toBe(false);
+  });
+
+  it('a refused «Activate» says why in a toast, which leaves the prices where they are', async () => {
+    const s = await setup();
+    await s.result(LIST, priceList({ is_active: false }));
+    await s.result(ITEMS, page([SHAMPOO]));
+    s.answer(409, { error: { code: 'pricing.refused', message: 'Its customer group no longer exists.' } });
+    await click(s.find('pricing-detail-activate').element);
+    await settle();
+    expect(toastError).toHaveBeenCalledWith('Its customer group no longer exists.');
+    expect(s.wrapper.find('[data-testid="pricing-detail-action-error"]').exists()).toBe(false);
   });
 
   it('a list without prices says so', async () => {

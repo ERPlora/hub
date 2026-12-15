@@ -13,11 +13,10 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import PageNotices, { blockingError } from '../components/PageNotices.vue';
@@ -164,7 +163,6 @@ const archive = useCommand('service.service.archive');
 const restore = useCommand('service.service.restore');
 const archiving = ref<ServiceOut | null>(null);
 const archiveOpen = ref(false);
-const rowError = ref<ApiError | null>(null);
 const client = useLiveClient();
 /** Upcoming appointments that keep using the service being archived (Appointments' count). */
 const upcoming = ref(0);
@@ -197,7 +195,6 @@ async function confirmArchive(): Promise<void> {
 }
 
 async function onAction({ actionId, row }: { actionId: string; row: ServiceOut }): Promise<void> {
-  rowError.value = null;
   if (actionId === 'edit') openForm(row);
   if (actionId === 'archive') {
     archive.error.value = null;
@@ -209,7 +206,7 @@ async function onAction({ actionId, row }: { actionId: string; row: ServiceOut }
     try {
       await restore.run({ id: row.id });
     } catch {
-      rowError.value = restore.error.value;
+      toastError(restore.error.value?.message || t('service.services.restoreError'));
     }
   }
 }
@@ -231,16 +228,6 @@ function onRowClick(row: ServiceOut): void {
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="rowError"
-      tone="danger"
-      dismissible
-      data-testid="service-services-row-error"
-      :heading="t('service.services.restoreError')"
-      @dismiss="rowError = null"
-    >
-      {{ rowError.message }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

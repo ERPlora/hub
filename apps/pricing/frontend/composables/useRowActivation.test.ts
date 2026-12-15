@@ -1,7 +1,8 @@
 // `useRowActivation`: «Activate» of a row in one of Pricing's tables, which runs at once without asking. The tap marks
 // the row as being activated in the live list, and the mark stays until the server lists the row anew, also after it
-// answered; a refusal takes it away and stays in `error` until the next activation.
+// answered; a refusal takes it away and is said in a toast.
 import { useLive } from '@erplora/ui/sdk';
+import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
@@ -45,22 +46,18 @@ describe('useRowActivation', () => {
     await flush();
     expect(s.busy()).toEqual([true, false]);
     await s.result(OP, page([{ ...A, is_active: true }, B]), {}, 2);
-    expect([s.busy(), s.activation.error.value]).toEqual([[false, false], null]);
+    expect(s.busy()).toEqual([false, false]);
+    expect(toastError).not.toHaveBeenCalled();
   });
 
-  it('a refusal takes the mark away and keeps the server’s words until the next activation', async () => {
+  it('a refusal takes the mark away and says the server’s words in a toast', async () => {
     const s = await setup();
     const refused = s.activation.activate(A);
     await flush();
     s.replies[0](Response.json({ error: { code: 'pricing.rule_already_active', message: 'That discount rule is already active.' } }, { status: 409 }));
     await refused;
     await flush();
-    expect([s.busy(), s.activation.error.value?.code, s.activation.error.value?.message]).toEqual([
-      [false, false],
-      'pricing.rule_already_active',
-      'That discount rule is already active.',
-    ]);
-    void s.activation.activate(A);
-    expect(s.activation.error.value).toBeNull();
+    expect(s.busy()).toEqual([false, false]);
+    expect(toastError).toHaveBeenCalledWith('That discount rule is already active.');
   });
 });

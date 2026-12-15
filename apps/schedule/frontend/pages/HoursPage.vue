@@ -8,7 +8,7 @@
 // above the table.
 import { type DataTableAction, type DataTableColumn, DataTable, InlineFeedback } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
@@ -48,23 +48,20 @@ const actions = computed<DataTableAction<WeekDayOut>[]>(() =>
 
 const editing = ref<WeekDayOut | null>(null);
 const formOpen = ref(false);
-const pageError = ref('');
 const confirmation = useCommand('schedule.week.confirm');
 
 function edit(row: WeekDayOut): void {
   if (!canChange.value) return;
-  pageError.value = '';
   editing.value = row;
   formOpen.value = true;
 }
 
 async function confirmWeek(): Promise<void> {
   if (confirmation.pending.value) return;
-  pageError.value = '';
   try {
     await confirmation.run({});
   } catch (failure) {
-    pageError.value = failure instanceof Error ? failure.message : String(failure);
+    toastError(failure instanceof Error ? failure.message : String(failure));
   }
 }
 </script>
@@ -81,13 +78,6 @@ async function confirmWeek(): Promise<void> {
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      data-testid="schedule-hours-error"
-    >
-      {{ pageError }}
-    </InlineFeedback>
     <InlineFeedback
       v-if="unconfirmed"
       tone="warning"

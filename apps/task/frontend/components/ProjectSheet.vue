@@ -7,8 +7,8 @@
 // first, and «Add task», which creates it inside the project. The project and its tasks are followed live; a refusal is
 // painted inside the sheet, which stays open.
 import { ConfirmDialog, DataTable, type DataTableColumn, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
-import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { useSession } from '@erplora/ui/shell';
+import { useCommand, useLive } from '@erplora/ui/sdk';
+import { toastError, useSession } from '@erplora/ui/shell';
 import { IonButton, IonButtons, IonContent, IonHeader, IonInput, IonModal, IonTitle, IonToolbar } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -54,7 +54,6 @@ const { canDismiss, close } = useSheetWaysOut(
   ),
   open,
 );
-const sheetError = ref<ApiError | null>(null);
 const deleteOpen = ref(false);
 
 // What the inputs start from: the project as it arrives, and as it is saved.
@@ -64,7 +63,6 @@ watch(
     editName.value = project.value?.name ?? '';
     editColor.value = project.value?.color ?? '';
     base.value = { name: editName.value, color: editColor.value };
-    sheetError.value = null;
     newTask.value = '';
   },
   { immediate: true },
@@ -88,14 +86,13 @@ watch(open, (isOpen) => {
 
 async function send(changes: Omit<ProjectPatchIn, 'id' | 'project'>): Promise<void> {
   if (!project.value || busy.value) return;
-  sheetError.value = null;
   try {
     const saved = await update.run({ id: project.value.id, ...changes });
     editName.value = saved.name;
     editColor.value = saved.color;
     base.value = { name: saved.name, color: saved.color };
   } catch {
-    sheetError.value = update.error.value;
+    toastError(update.error.value?.message || t('task.tasks.rowError'));
   }
 }
 
@@ -116,11 +113,10 @@ function toggleActive(): void {
 async function addTask(): Promise<void> {
   const sent = newTask.value;
   if (!project.value || !sent.trim() || busy.value) return;
-  sheetError.value = null;
   try {
     await createTask.run({ title: sent.trim(), project_id: project.value.id });
   } catch {
-    sheetError.value = createTask.error.value;
+    toastError(createTask.error.value?.message || t('task.tasks.rowError'));
     return;
   }
   if (newTask.value === sent) newTask.value = '';
@@ -256,16 +252,6 @@ const text = (value: unknown): string => (value === null || value === undefined 
             </ion-button>
           </div>
         </template>
-        <InlineFeedback
-          v-if="sheetError"
-          tone="danger"
-          dismissible
-          data-testid="task-project-sheet-error"
-          :heading="t('task.tasks.rowError')"
-          @dismiss="sheetError = null"
-        >
-          {{ sheetError.message }}
-        </InlineFeedback>
 
         <DataTable
           testid="task-project-sheet-tasks"

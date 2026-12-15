@@ -5,16 +5,16 @@
 // subscription and, for the owner and only on the web (`useMayBuy`), «Upgrade plan» opens erplora.com's Store (the
 // stores refuse an app that sells inside the Hub). Whoever runs the business turns an app on or off with its switch: on
 // asks first when it brings others it needs; off always asks, naming what goes with it, and one another app on needs says
-// which to turn off first; the switch goes back to the real state when nothing changed. A refusal is a notice that stays
-// until it is closed or the next change (its reason is often a long sentence a toast took away). The counter says the
-// apps on and the plan's chosen ones (hub#1286); at the limit, the notice with the platform's PlanUpgradeLink (BASE-F11).
+// which to turn off first; the switch goes back to the real state when nothing changed. A refusal is a toast that stays
+// until it is closed or the next change starts (its reason is often a long sentence). The counter says the apps on and the
+// plan's chosen ones (hub#1286) and, while they fill the plan, offers the platform's PlanUpgradeLink (BASE-F11).
 // An app turned on before its tables exist in the business's database is «Turning on…», its switch waiting, until the
 // live list says it is on; one that could not be set up is off, says so and offers «Retry» (`base.app.retry`); both can
 // be given up from «⋮». What the server would always refuse is never offered (hub#618, hub#694): the switch cannot move
 // and, for whoever runs the business, the row says why; an app off that way is «Not available», not «Off».
 import { DataTable, type DataTableColumn, type DataTableToggleEvent, EmptyState, InlineFeedback, useConfirm } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, openExternalLink, type ShellTab, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, dismissToast, openExternalLink, type ShellTab, toastError, toastSuccess, toastWarning, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -36,8 +36,8 @@ import {
 } from '../lib/apps';
 import { appActions, appStateLabel, appSwitchColumn } from '../lib/apps-table';
 import AppStateCell from '../components/AppStateCell.vue';
-import PlanUpgradeLink from '../components/PlanUpgradeLink.vue';
 import { useBaseI18n } from '../lib/i18n';
+import PlanUpgradeLink from '../components/PlanUpgradeLink.vue';
 import { useMayBuy } from '../lib/plan-link';
 import type { AppRow } from '../operations/apps';
 
@@ -62,12 +62,11 @@ const mayBuy = computed(() => buyer.value && storeUrl.value !== '');
 /** Who runs the business turns apps on and off. */
 const mayManage = computed(() => session.can('base.administer_hub'));
 const planUrl = computed(() => (buyer.value ? (data.value?.plan_url ?? '') : ''));
+const planFull = computed(() => data.value?.max_apps != null && data.value.enabled >= data.value.max_apps);
 /** The app being turned on or off: only its button waits, and no other starts meanwhile. */
 const pending = ref<string | null>(null);
-/** The plan's limit the last «Turn on» hit; cleared by the next change. */
-const limitHit = ref<number | null>(null);
-/** Why the last change was refused; on screen until it is closed or the next change. */
-const refusal = ref<string | null>(null);
+const REFUSED = 'apps-refused';
+const LIMIT = 'apps-limit';
 
 /** The apps turned on, as «My apps» lists them (those born on and those brought along included), and, against the
  *  plan's limit, the ones the business chose (`enabled`: all the limit counts, hub#1286). */
@@ -222,7 +221,7 @@ async function toggle(app: AppRow): Promise<void> {
   if (canTurnOff(app)) {
     const first = offFirst(app, apps.value);
     if (first.length) {
-      refusal.value = t('base.appsPage.offFirst', { apps: listOf(first) });
+      sayRefused(t('base.appsPage.offFirst', { apps: listOf(first) }));
       return;
     }
     // What else goes off with it is the list's to say: the server's rule, the same sentence as the assistant's card.
@@ -255,8 +254,8 @@ const COMMANDS = { enable, disable, retry };
 
 async function change(kind: 'enable' | 'disable' | 'retry', app: AppRow): Promise<void> {
   pending.value = app.id;
-  limitHit.value = null;
-  refusal.value = null;
+  dismissToast(REFUSED);
+  dismissToast(LIMIT);
   try {
     const answer = await COMMANDS[kind].run({ app: app.id });
     const along = answer.along.map((other) => other.name);
@@ -279,14 +278,22 @@ async function change(kind: 'enable' | 'disable' | 'retry', app: AppRow): Promis
  * server's words, which name every app, also one this list does not show. */
 function refused(error: ApiError | undefined, app: AppRow): void {
   if (error?.code === 'base.app_limit_reached') {
-    limitHit.value = Number(error.details.max_apps) || data.value?.max_apps || 0;
+    sayLimit(Number(error.details.max_apps) || data.value?.max_apps || 0);
     return;
   }
   if (error?.code === 'base.app_required' || error?.code === 'base.app_vetoed') {
-    refusal.value = error.message;
+    sayRefused(error.message);
     return;
   }
-  refusal.value = t('base.appsPage.changeFailed', { app: app.name, reason: error?.message ?? '' });
+  sayRefused(t('base.appsPage.changeFailed', { app: app.name, reason: error?.message ?? '' }));
+}
+
+function sayRefused(reason: string): void {
+  toastError(reason, { id: REFUSED, duration: 0 });
+}
+
+function sayLimit(max: number): void {
+  toastWarning(t('base.appsPage.limit.body', { max, n: max }), { id: LIMIT, duration: 0 });
 }
 
 const searchPlaceholder = computed(() => t(`base.appsPage.search.${tab.value}`));
@@ -305,38 +312,16 @@ const emptyHeading = computed(() => t(`base.appsPage.empty.${tab.value}`));
       <p
         v-if="counter"
         class="apps-counter"
-        data-testid="apps-counter"
       >
-        {{ counter }}
-      </p>
-      <InlineFeedback
-        v-if="limitHit !== null"
-        tone="warning"
-        data-testid="apps-limit"
-        :heading="t('base.appsPage.limit.heading')"
-      >
-        {{ t('base.appsPage.limit.body', { max: limitHit, n: limitHit }) }}
-        <template
-          v-if="planUrl"
-          #actions
-        >
-          <PlanUpgradeLink
+        <span data-testid="apps-counter">{{ counter }}</span>
+        <template v-if="planFull && planUrl">
+          · <PlanUpgradeLink
             class="apps-limit-upgrade"
             data-testid="apps-limit-upgrade"
             :url="planUrl"
           />
         </template>
-      </InlineFeedback>
-      <InlineFeedback
-        v-if="refusal !== null"
-        tone="danger"
-        dismissible
-        data-testid="apps-refused"
-        :heading="t('base.appsPage.refused')"
-        @dismiss="refusal = null"
-      >
-        {{ refusal }}
-      </InlineFeedback>
+      </p>
       <InlineFeedback
         v-if="failed"
         tone="danger"

@@ -549,8 +549,8 @@ Pasos:
 3. Una fecha que no cabe (cerrado, el profesional no trabaja, bloqueo, otra cita, pasado, demasiado
    pronto) se salta y se lista con su motivo; las demás se reservan. Una fecha que se canceló a mano no
    se vuelve a reservar.
-4. El aviso dice solo lo que ha pasado: cuántas citas se han reservado («8 citas reservadas») y, si alguna
-   no cupo, cuántas no se han podido reservar, con cada fecha y su motivo. Si ya estaban todas: «Nada nuevo
+4. Un aviso que flota dice solo lo que ha pasado: cuántas citas se han reservado («8 citas reservadas») y, si alguna
+   no cupo, cuántas no se han podido reservar, con cada fecha y su motivo; entonces se queda hasta que se cierra. Si ya estaban todas: «Nada nuevo
    que reservar: sus 8 citas ya estaban reservadas».
 5. Si la serie aún no tiene ninguna fecha en la ventana, el aviso dice que todavía no hay nada que reservar
    porque su próxima fecha queda más lejos que la antelación máxima, y que pulses «Reservar citas» en la

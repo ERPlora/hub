@@ -202,11 +202,9 @@
         "confirm": "Desactivar",
         "cancel": "Cancelar"
       },
-      "refused": "No se ha cambiado nada",
       "offFirst": "Desactiva antes {apps}.",
       "changeFailed": "No se ha podido cambiar {app}: {reason}",
       "limit": {
-        "heading": "El límite de apps de tu plan",
         "body": "Has llegado al límite de {max} app de tu plan. Mejora el plan o desactiva una. | Has llegado al límite de {max} apps de tu plan. Mejora el plan o desactiva una."
       },
       "counter": {
