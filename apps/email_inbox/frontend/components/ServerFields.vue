@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // The servers of an account written by hand: the incoming (IMAP) and the outgoing (SMTP) server, each with its port, its
 // security and its user. A refused field says why under it.
+import { DecimalInput, serverWhole } from '@erplora/ui/components';
 import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
 
 import FieldGroup from '../../../../base/frontend/components/FieldGroup.vue';
@@ -18,7 +19,7 @@ const SIDES = [
 
 function set(field: keyof AccountServers, value: unknown): void {
   const text = String(value ?? '');
-  const parsed = field.endsWith('_port') ? Number.parseInt(text, 10) || 0 : text;
+  const parsed = field.endsWith('_port') ? (serverWhole(text) ?? 0) : text;
   servers.value = { ...servers.value, [field]: parsed };
 }
 </script>
@@ -43,20 +44,15 @@ function set(field: keyof AccountServers, value: unknown): void {
         :class="{ 'ion-invalid ion-touched': errors[`${side}_host`] }"
         @ion-input="set(`${side}_host`, $event.detail.value)"
       />
-      <ion-input
-        mode="md"
-        fill="outline"
-        label-placement="floating"
-        type="number"
-        inputmode="numeric"
+      <DecimalInput
+        whole
         class="ei-servers__port"
         :name="`${side}_port`"
-        :data-testid="`email-inbox-${side}-port`"
+        :testid="`email-inbox-${side}-port`"
         :label="t('email_inbox.connect.port')"
-        :value="servers[`${side}_port`]"
+        :model-value="String(servers[`${side}_port`])"
         :error-text="errors[`${side}_port`]"
-        :class="{ 'ion-invalid ion-touched': errors[`${side}_port`] }"
-        @ion-input="set(`${side}_port`, $event.detail.value)"
+        @update:model-value="set(`${side}_port`, $event)"
       />
       <ion-select
         mode="md"

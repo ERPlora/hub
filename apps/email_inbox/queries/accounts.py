@@ -160,7 +160,7 @@ def get_account(ctx: OperationContext, data: EmailAccountGetIn) -> dict:
 def senders(ctx: OperationContext, data: EmailAccountSendersIn) -> dict:
     if not ctx.has(REPLY):
         return {"rows": []}
-    return {"rows": list(access.accounts_of(ctx).values("id", "address", "status"))}
+    return {"rows": list(access.accounts_of(ctx).values("id", "address", "status", "transport"))}
 
 
 @operation(

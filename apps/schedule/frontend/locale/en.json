@@ -64,6 +64,7 @@
     },
     "specialDays": {
       "heading": "Special days",
+      "views": "Special day lists",
       "columns": {
         "date": "Date",
         "name": "Name",

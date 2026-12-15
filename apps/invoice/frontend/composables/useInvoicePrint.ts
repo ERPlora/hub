@@ -1,12 +1,14 @@
 // «Print» of an issued invoice (INVOICE-F18, PRINTING-F08): the business's system printer first, through the printing
-// queue (`invoice.invoice.print`), and a toast names it; when no printer takes it (Printing off, no system printer) or
-// the queue is out of reach, the device prints the A4 the server sent, the page on the screen (`device`). A print the
-// device refuses says why; a second press waits for the first.
+// queue (`invoice.invoice.print`), and a toast names it, or warns that the page waits there while no device prints that
+// printer; when no printer takes it (Printing off, no system printer) or the queue is out of reach, the device prints
+// the A4 the server sent, the page on the screen (`device`). A print the device refuses says why; a second press waits
+// for the first.
 import { useCommand } from '@erplora/ui/sdk';
-import { toastError, toastSuccess } from '@erplora/ui/shell';
+import { toastError } from '@erplora/ui/shell';
 import { type Ref, shallowRef } from 'vue';
 
 import { printRefusal, withReason } from '../../../../base/frontend/lib/print-paper';
+import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import { useT } from './useT';
 
 export interface InvoicePrintTarget {
@@ -32,7 +34,7 @@ export function useInvoicePrint(target: InvoicePrintTarget): InvoicePrint {
   async function queued(): Promise<boolean> {
     try {
       const sent = await queue.run({ invoice_id: target.invoiceId(), duplicate: target.duplicate() });
-      toastSuccess(t('invoice.detail.queued', { printer: sent.printer }));
+      sayQueued(sent, t);
       return true;
     } catch {
       return false;

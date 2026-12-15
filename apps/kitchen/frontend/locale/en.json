@@ -142,7 +142,6 @@
       "new": "New ticket",
       "loadError": "Could not load the tickets",
       "actionError": "Could not update the ticket",
-      "reprinted": "Ticket {number} sent to the printer again.",
       "entity": {
         "one": "ticket",
         "many": "tickets"
@@ -212,7 +211,8 @@
         "destination": "Destination",
         "printer": "Printer",
         "inProgress": "In progress",
-        "active": "Active"
+        "active": "Active",
+        "receives": "Receives"
       },
       "actions": {
         "edit": "Edit",
@@ -238,38 +238,18 @@
         "printersFailed": "The printers could not be loaded. Close and open the window again.",
         "active": "Active",
         "create": "Create station",
-        "save": "Save"
-      }
-    },
-    "routing": {
-      "title": "Product/category routing → station",
-      "empty": "Nothing routed yet: everything goes to “No station”.",
-      "search": "Search product, category…",
-      "route": "Route",
-      "remove": "Remove",
-      "loadError": "Could not load the routing",
-      "removeError": "Could not remove the routing",
-      "entity": {
-        "one": "route",
-        "many": "routes"
+        "save": "Save",
+        "categories": "Categories it receives",
+        "products": "Single products",
+        "elsewhere": "{name} · at {station}",
+        "moves": "{names} stops going to {station} | {names} stop going to {station}",
+        "categoriesLeave": "{names} goes to “No station” | {names} go to “No station”",
+        "productsLeave": "{names} will go by its category or to “No station” | {names} will go by their category or to “No station”",
+        "catalogFailed": "The catalogue could not be loaded. Close and open the window again.",
+        "inactive": "That station is switched off: switch it on or choose another one.",
+        "savedNotReceiving": "The station was saved; what it receives was not: {reason}"
       },
-      "columns": {
-        "kind": "What",
-        "target": "Product or category",
-        "station": "Station"
-      },
-      "kind": {
-        "product": "Product",
-        "category": "Category"
-      },
-      "form": {
-        "title": "Route to a station",
-        "station": "Station",
-        "kind": "What goes there",
-        "product": "Product",
-        "category": "Category"
-      },
-      "submit": "Save routing"
+      "receivesProducts": "{n} product | {n} products"
     },
     "history": {
       "title": "Kitchen history",

@@ -64,13 +64,18 @@ export interface ChoiceOut {
   allergens: string[];
 }
 
+/** A dish of a set menu's course, with its product: the one whose options it asks. */
+export interface MenuChoiceOut extends ChoiceOut {
+  product_id: string;
+}
+
 export interface MenuCourseOut {
   id: string;
   name: string;
   min_choices: number;
   max_choices: number;
   allow_repeat: boolean;
-  choices: ChoiceOut[];
+  choices: MenuChoiceOut[];
 }
 
 export interface MenuComboOut {
@@ -125,7 +130,7 @@ export interface SendLineIn {
   product_id?: string;
   option_ids?: string[];
   combo_id?: string;
-  choices?: { option_id: string; quantity: number }[];
+  choices?: { option_id: string; quantity: number; option_ids?: string[] }[];
   quantity: number;
   notes: string;
 }

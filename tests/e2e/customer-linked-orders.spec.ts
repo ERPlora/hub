@@ -5,7 +5,7 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
-import { cleanUp, createCard, e2eName, spanishMobile } from './customer-helpers';
+import { cleanUp, createCard, e2eName, openCardTab, spanishMobile } from './customer-helpers';
 import { api } from './hub-api';
 import { login, saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
@@ -67,6 +67,7 @@ test('CUSTOMER-F19: a linked order says the check as Sales names it, the number 
 
   await context.addCookies([{ name: 'django_language', value: 'es', domain: new URL(A).hostname, path: '/' }]);
   await page.goto(`/customer/customers/${card.id}`);
+  await openCardTab(page, 'orders');
   const rows = shown(page).locator('[data-testid=customer-orders-row]');
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toContainText(open);

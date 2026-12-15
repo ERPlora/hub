@@ -7,7 +7,7 @@ dishes out among **stations** (grill, bar, desserts…), lets each station mark 
 pass **serve** them, and keeps a **history** of what was done.
 
 ### Who uses it and what each one does
-<!-- from WORKBOOK.md sha256:08ba37d9f262 -->
+<!-- from WORKBOOK.md sha256:929cace3fd11 -->
 
 - The kitchen or floor **employee** (cook, waiter): marks dishes ready, recalls them, serves, marks a
   round rush and sends rounds from the till. Only changes states.
@@ -25,11 +25,12 @@ screens name it, never by its identifier: the ticket as the board titles its car
 its short number ("Ticket: Table 4 · #0012"), the dishes one by one by their name ("Dishes: Hamburguesa, Tortilla"), the station by its name ("Station: Plancha"), the product and the
 category by their name, the till's check by its title ("Check: Terraza 2") and each line of the round by its dish; the
 ticket type and its priority, in their words ("Takeaway", "Rush"). What whoever asks may not see, or what no longer
-exists, does not show. A ticket or a station said in words is looked up as the action will look it up, and the card
-shows the one it finds, in full ("Ticket: Barra a mano · #0023" when "Barra" was said; "Station: Barra y cafés" when
-"barra" was said). If what was said fits several or none, no card comes up: the assistant hears which ones fit, or
-that it does not exist, and asks which one. The "yes" counts only for the one the card showed: if, before confirming,
-another fits better what was said, nothing is touched and the new card comes up.
+exists, does not show. A ticket, a station, a product or a category said in words (also the product of each dish of a
+ticket made by hand) is looked up as the action will look it up, and the card shows what it finds, in full ("Ticket:
+Barra a mano · #0023" when "Barra" was said; "Station: Barra y cafés" when "barra" was said; "Product: Café con leche"
+when "leche" was said). If what was said fits several or none, no card comes up: the assistant hears which ones fit,
+or that it does not exist, and asks which one. The "yes" counts only for what the card showed: if, before confirming,
+another one fits better what was said, nothing is touched and the new card comes up.
 
 ## Adopted reference
 <!-- from WORKBOOK.md sha256:8cf070913be7 -->
@@ -87,7 +88,7 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
   new table; a Served or Cancelled one keeps the one it had, which is where it went.
 
 ## Before you start
-<!-- from WORKBOOK.md sha256:bc6aeda6f578 -->
+<!-- from WORKBOOK.md sha256:c71526329f5f -->
 
 - Switching Kitchen on also switches on **Sales** and **Inventory**. **Tables** and **Customers** are not
   needed: without Tables, the ticket carries the check's label or its type.
@@ -97,9 +98,10 @@ ERPlora does not invent flows: it adopts the ones the market has already proven.
 - Initial setup, step by step:
   1. In **Kitchen → Stations**, create the real stations (Grill, Bar, Desserts) with their destination
      (screen, paper or both) and their printer (KITCHEN-F01).
-  2. In the "Product/category routing → station" panel, send each category to its station and the
-     single products that must go to another one (KITCHEN-F04). Whatever has no station shows on the
-     display under "No station" and prints on the kitchen printer.
+  2. In each station's window, choose in "Categories it receives" the categories that go to it and, in
+     "Single products", the products that must go to it even though their category goes to another one
+     (KITCHEN-F04). Whatever has no station shows on the display under "No station" and prints on the
+     kitchen printer.
   3. In **Kitchen → Settings**, adjust the amber and red warnings, the sound and, if wanted, the printed
      pass. If nobody in the kitchen is going to mark anything on the display, switch off "The kitchen works
      from the screen" (KITCHEN-F26).
@@ -155,7 +157,7 @@ recall it, serve it, reprint it or cancel it; tapping it shows its detail. "New 
 does not go through the till.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:1f731a1b9aa5 -->
+<!-- from WORKBOOK.md sha256:396ac1e0ef56 -->
 Menu **Kitchen → Tickets**. Table of all the tickets, newest first, 50 per page (another size is chosen
 at the bottom):
 Ticket (the short number and the destination: "#0013 Table 9"), Type, Priority, Status, Dishes (in words:
@@ -169,31 +171,33 @@ hidden. Tapping a row opens its detail: the dishes with the customer's allergy, 
 station and their state. "New ticket" opens the panel (full screen on the phone) with Type, Destination, Notes and
 its dishes (product of the catalogue, quantity and note; "Add dish", its +), and "Create ticket". Empty: "No
 tickets.". Loading: the table skeleton. Load error: the table's, with retry; a rejection of an action
-shows in its dialog or above the table, and one of the creation, inside the panel.
+shows in its dialog or in a notice that floats, without moving the table, and one of the creation, inside the panel.
 
 ### Stations
-<!-- from WORKBOOK.md sha256:0921b3af7074 -->
-Your kitchen's stations (grill, bar, desserts…), each with its colour, where its dishes come out (on the display, on
-paper or both) and through which printer. "Add station" creates one; in each row you change it, delete it or send
-products to it. Below, the routing says which products and categories go to each station: whatever has no station
-shows under "No station" and prints on the kitchen printer.
+<!-- from WORKBOOK.md sha256:d4e7a0df3349 -->
+Your kitchen's stations (grill, bar, desserts…), each with its colour, what it receives, where its dishes come out (on
+the display, on paper or both) and through which printer. "Add station" creates one; in each row you change it or
+delete it. In each station's window you choose the categories and the products that go to it: whatever has no
+station shows under "No station" and prints on the kitchen printer.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:600fb570f91a -->
-Menu **Kitchen → Stations**. Table: Station (with its colour), Destination ("Screen and paper", "Screen
-only", "Paper only"), Printer (the function —"Kitchen", "Bar"— and, if one was chosen, the specific
-printer), In progress (dishes to cook at that station) and Active ("Yes"/"No"); search box "Search
-station…". "Add station" opens the panel with Name ("e.g. Grill"), Colour, Destination, Printer function,
-Printer ("Printer of its function" or one of the active printers of Printing; the one the station already had
-and Printing does not have shows as "<name> (not in Printing)") and Active. With no printers to choose,
-"Add a printer in Printing to choose one." shows under Printer, and if they could not be read, "The printers
-could not be loaded. Close and open the window again.". Per row: "Edit" (also by tapping the row), "Route" (the routing panel
-with that station chosen) and "Delete", which asks "Delete «<name>»?". Below, the "Product/category
-routing → station" panel: the list of what goes to each station (its name, whether it is a Product or a
-Category, and the station) with "Remove" per row, and "Route" opens the panel to choose the station and a product or a
-category of the catalogue ("Save routing"). Empty: "No stations." and "Nothing routed yet: everything goes
-to «No station».". Loading: the skeleton. Error: the table's, with retry; each rejection inside its form or
-its dialog. The actions only show to whoever can manage stations (manager, administrator, owner).
+<!-- from WORKBOOK.md sha256:8a3391449d9f -->
+Menu **Kitchen → Stations**. A single table, which fills the screen: Station (with its colour), Receives (the
+categories that go to it, by their name, and how many single products: "Drinks, Coffees and 2 products"; "—" if it
+receives nothing; it is the first column to hide when it does not fit), Destination ("Screen and paper", "Screen
+only", "Paper only"), Printer (the function —"Kitchen", "Bar"— and, if one was chosen, the specific printer), In
+progress (dishes to cook at that station) and Active ("Yes"/"No"); search box "Search station…". "Add
+station" opens the panel with Name ("e.g. Grill"), Colour, Destination, Printer function, Printer ("Printer of its
+function" or one of the active printers of Printing; the one the station already had and Printing does not have
+shows as "<name> (not in Printing)"), "Categories it receives", "Single products" and Active. With no printers to
+choose, "Add a printer in Printing to choose one." shows under Printer, and if they could not be read, "The
+printers could not be loaded. Close and open the window again.". Both selections are multiple and offer the
+categories and the products of Inventory's catalogue, each product with its SKU ("Burger (BUR-01)"), since two
+products may share a name; the option that goes to another station today says so ("Drinks · at Bar"). While the catalogue loads, they wait; if it could not be read, "The catalogue could not be
+loaded. Close and open the window again." shows under them. Per row: "Edit" (also by tapping the row) and
+"Delete", which asks "Delete «<name>»?". Empty: "No stations.". Loading: the skeleton.
+Error: the table's, with retry; each rejection inside its form or its dialog. The actions only show to whoever
+can manage stations (manager, administrator, owner).
 
 ### History
 <!-- from WORKBOOK.md sha256:4f37fd6b4274 -->
@@ -229,13 +233,13 @@ kitchen works from the screen" and "Default order type" ("Dine in", "Takeaway", 
 form with the field marked.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:487762f587bb -->
+<!-- from WORKBOOK.md sha256:43a02e276cbb -->
 
 | Screen | Loading | Empty | Error |
 |---|---|---|---|
 | Display | "Loading the display…" | "No tickets on the line." · "Nothing waiting to be picked up." · "Nothing left to cook." | "Could not load the kitchen display" + Retry |
 | Tickets | table skeleton | "No tickets." (with a search: "No results") | the table's + Retry |
-| Stations | table skeleton | "No stations." | the table's + Retry |
+| Stations | table skeleton; in a station's window, its two selections wait for the catalogue | "No stations." (with a search: "No results") | the table's + Retry; the catalogue's, under its selections |
 | History | table skeleton | "No recent kitchen activity." | the table's + Retry |
 | Settings | "Loading settings…" | — | "Could not load the settings." + Retry |
 
@@ -284,7 +288,7 @@ With the window as it opened, Back closes it without asking (BASE-F05).
 | KITCHEN-F32 | Highlight the customer's allergy on the card and on paper | done |
 
 ### KITCHEN-F01 Create a station
-<!-- from WORKBOOK.md sha256:01761eb69682 -->
+<!-- from WORKBOOK.md sha256:eb8440e24cb2 -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
@@ -297,8 +301,8 @@ Steps:
 3. Press "Create station": the panel closes and the station shows in the table, "Active: Yes", "In
    progress: 0".
 In: what whoever creates it writes.
-Out: the station (announces: station created). A new station receives nothing until products or
-categories are routed to it (KITCHEN-F04): what is sent without a route shows under "No station". Asked of
+Out: the station (announces: station created). A new station receives nothing until categories or products are
+chosen for it, in its own window (KITCHEN-F04): what is sent without a route shows under "No station". Asked of
 the assistant, on creating it it says nothing reaches it yet and offers to route the products or categories
 to it.
 If it fails: the rejection shows inside the panel; the reason of a field, under it, and it goes away as soon
@@ -314,13 +318,13 @@ station keeps the printer it is given. Whoever cannot manage stations does not s
 Involved: KITCHEN-F02, KITCHEN-F03, KITCHEN-F04, KITCHEN-F08, PRINTING-F04
 
 ### KITCHEN-F02 Edit, rename or switch off a station
-<!-- from WORKBOOK.md sha256:6b7bddfebcdd -->
+<!-- from WORKBOOK.md sha256:087527b1a9aa -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
 Steps:
 1. Tap the row (or "Edit"): "Edit station · Grill" opens.
-2. Change the name, the colour, the destination, the printer or "Active".
+2. Change the name, the colour, the destination, the printer, "Active" or what it receives.
 3. Press "Save": the table updates.
 In: the station and what changes.
 Out: the changed station (announces: station changed). Switching it off makes the dishes sent afterwards
@@ -351,30 +355,40 @@ them to another station first.", inside the dialog.
 Involved: KITCHEN-F01, KITCHEN-F04, KITCHEN-F10
 
 ### KITCHEN-F04 Send products and categories to a station (and remove them)
-<!-- from WORKBOOK.md sha256:45f875049c32 -->
+<!-- from WORKBOOK.md sha256:8628e60aae6e -->
 Status: done
 Actor: manager, administrator
 Screen: Stations
 Steps:
-1. In the "Product/category routing → station" panel, press "Route": choose the station and a product or
-   a category (by its name, from Inventory's catalogue).
-2. Press "Save routing": it shows in the routing list, replacing the one it had.
-3. "Remove" on a row of the routing deletes it: what is sent afterwards will go by its category or to "No
-   station".
+1. Open the station: tap its row (or "Edit"), or press "Add station" for a new one.
+2. In "Categories it receives" tick the categories of Inventory's catalogue that go to it and, in "Single
+   products", the products that must go to it even though their category goes to another one. The option that
+   already goes to another station says so ("Drinks · at Bar"); on ticking it, a notice below says "Drinks stops
+   going to Bar".
+3. Untick what no longer goes to it: the notice says that category goes to "No station" or that product will go by
+   its category or to "No station".
+4. Press "Save" (or "Create station"): the window closes and the Receives column shows it.
 In: the station and Inventory's products and categories.
-Out: the routing (announces: routing changed). It only affects what is sent afterwards. On sending, each
+Out: what the station receives, exactly as it was left in the window (announces: routing changed, for each product
+or category that changes, to the station that gets it and to the one that loses it). A category or a product goes to a single station: ticking it in another one
+takes it from the one it had. "Save" saves the station first and then what it receives. It only affects what is
+sent afterwards. On sending, each
 dish goes to the station of its product; if it has none, to the one of its category (the one the line
 brings from Sales); if not, "No station", which shows on the display and prints on the kitchen printer. A
 drink routed to a bar station prints on the bar's printer; if its check has no title or channel, the
 ticket is "Dine in", never "Takeaway".
-If it fails: routing to an inactive station is rejected ("That station is switched off: switch it on or
-choose another one."); a product, a category or a station that does not exist, too. If someone deletes it
+If it fails: ticking something new on an inactive station (also if it is switched off in the same window) is
+rejected inside the form before anything is saved ("That station is switched off: switch it on or choose another
+one."); taking away what it receives is allowed. If the station is saved and what it receives is rejected, the form
+says so ("The station was saved; what it receives was not: …") and only what it receives is left to save; on
+creating it, the window goes on to edit it ("Edit station · Grill"). A product, a category or a station that does not exist is rejected too. If someone deletes it
 at that same moment, the routing is rejected all the same or saved before the deletion: it never gives an
-error.
+error. Asked of the assistant, a product, a category or a station said in words that fits several or none brings
+up no card: the assistant asks which one.
 Involved: KITCHEN-F01, KITCHEN-F05, KITCHEN-F08, INVENTORY-F04, INVENTORY-F06, INVENTORY-F07, INVENTORY-F27
 
 ### KITCHEN-F05 Receive the round the till sends
-<!-- from WORKBOOK.md sha256:12e98caf8928 -->
+<!-- from WORKBOOK.md sha256:e542beb1fc61 -->
 Status: done
 Actor: system
 Screen: none
@@ -391,9 +405,9 @@ Steps:
 4. The ticket appears on the display as "To prepare", rings (KITCHEN-F16), comes out on paper
    (KITCHEN-F08) and the installed app shows its system notice, which opens Kitchen on a tap.
 5. If its check is later moved to another table (TABLE-F15), merged into another (TABLE-F16) or seated
-   again (TABLE-F24), the ticket under way says the check's new title ("Table 9") on the display, in
-   "Tickets" and to the assistant ("mark table 9's order urgent"), without reloading. A Served or
-   Cancelled ticket keeps the title it had.
+   again (TABLE-F24), also after splitting it (TABLE-F17), the ticket under way says the check's new title
+   ("Table 9") on the display, in "Tickets" and to the assistant ("mark table 9's order urgent"), without
+   reloading. A Served or Cancelled ticket keeps the title it had.
 In: from Sales, the check's sent lines (their round, their sending time, their product, their quantity,
 their note, their modifiers, their category and, if it is a menu, its dishes), its check's title and,
 when Kitchen does the sending, the priority, the channel and who sends.
@@ -401,11 +415,12 @@ Out: the ticket "To prepare" with its dishes and "Received" in the History, at t
 (announces: ticket received).
 If it fails: a round of services only does not open a ticket. What was sent before Kitchen existed in the
 business does not appear. The same round never opens two tickets, even if it arrives twice. No failure
-here blocks the waiter. If the check has no title, the ticket keeps what the sending said ("Pickup Ana");
-if its dishes ended up on two checks with different titles (a split check and one of the two moved to
-another table), it keeps its own.
+here blocks the waiter. If the check has no title, the ticket keeps what the sending said ("Pickup Ana").
+If its dishes ended up on two checks (a split check), the ticket follows the check that sent it (or the one
+that stayed, if it was merged into another) while it holds any of its dishes; if all of them went to another
+check, it follows that one, and if they went to two new checks with different titles, it keeps its own.
 Involved: SALE-F20, KITCHEN-F04, KITCHEN-F06, KITCHEN-F07, KITCHEN-F08, KITCHEN-F16, KITCHEN-F18, BASE-F119,
-TABLE-F15, TABLE-F16, TABLE-F24
+TABLE-F15, TABLE-F16, TABLE-F17, TABLE-F24
 
 ### KITCHEN-F06 A menu of the day on the ticket
 <!-- from WORKBOOK.md sha256:76e8353a64f0 -->
@@ -486,7 +501,7 @@ Check the kitchen printer in Printing." (KITCHEN-F18).
 Involved: KITCHEN-F05, KITCHEN-F06, KITCHEN-F07, KITCHEN-F09, KITCHEN-F18, SALE-F20, PRINTING-F04, PRINTING-F10, PRINTING-F18
 
 ### KITCHEN-F09 Reprint a ticket
-<!-- from WORKBOOK.md sha256:940b11ff065b -->
+<!-- from WORKBOOK.md sha256:57dae3402616 -->
 Status: done
 Actor: employee, manager
 Screen: Tickets
@@ -494,6 +509,11 @@ Steps:
 1. In the row, "⋮ → Reprint".
 2. Another sheet comes out for each printer of its dishes, marked as a copy. A ticket that never came out
    on paper comes out as its first sheet, without "copy".
+3. A notice that floats and leaves on its own says so, without moving the table: "Sent to Kitchen." (with several
+   printers, their names). If no device prints one of them now, the notice says the copy waits in that printer's
+   queue until the one next to it is on and set up in Printing → Devices ("In Kitchen's queue, but no device is
+   printing now: …"), never "Sent to …". Asked of the assistant, it says the same: never that a copy that waits was
+   printed.
 In: the ticket.
 Out: new jobs in Printing's queue (each reprint is a different job).
 If it fails: "The ticket could not be printed:", followed by the reason Printing gives; without Printing, or
@@ -744,7 +764,7 @@ If it fails: a Served or Cancelled ticket is not cancelled. One that never came 
 Involved: KITCHEN-F21, KITCHEN-F25, KITCHEN-F28, KITCHEN-F29, PRINTING-F10
 
 ### KITCHEN-F23 Create a ticket by hand
-<!-- from WORKBOOK.md sha256:348802b60a9e -->
+<!-- from WORKBOOK.md sha256:d861e4153d02 -->
 Status: done
 Actor: employee, manager
 Screen: Tickets
@@ -755,8 +775,9 @@ Steps:
    another page, the list goes back to the first) and on the display.
 In: the type, the destination, the notes and the dishes. Through the assistant, each dish goes by a product of the
 catalogue, by its name or by what is cooked, and its card says on its line the destination and the dishes, each by
-what was said, its note and how many ("Create in Kitchen: Staff · Dishes: Espresso · 2, Latte · 1"); the type and
-the notes come after.
+the product it finds (as the ticket will look it up) or by what is cooked, its note and how many ("Create in Kitchen:
+Staff · Dishes: Double espresso · 2, Latte · 1" when "espresso" was said); the type and the notes come after. If the
+product of a dish said in words fits several or none, no card comes up and the assistant asks which one.
 Out: a ticket To prepare, round 1, without a check, with the name of whoever creates it (announces: ticket
 created; History "Created"); its dishes go to their station like those of a round.
 If it fails: inside the panel, and what was typed stays. A ticket without dishes is rejected ("Add at least
@@ -849,7 +870,7 @@ charging even if nobody marked it; what was charged before switching it off is s
 Involved: SALE-F01, SALE-F22, KITCHEN-F13, KITCHEN-F25, KITCHEN-F26
 
 ### KITCHEN-F28 Withdraw the rounds of a check deleted or merged into another
-<!-- from WORKBOOK.md sha256:23d0b04172fc -->
+<!-- from WORKBOOK.md sha256:9447d9d9a625 -->
 Status: done
 Actor: system
 Screen: none
@@ -860,12 +881,17 @@ Steps:
    what was left to cook (KITCHEN-F22).
 2. Two checks are joined: the rounds sent from the absorbed one move to the one that stays, like their
    dishes, in the same state and with the title of the one that stays (KITCHEN-F05); on charging the one
-   that stays they close like its own.
+   that stays they close like its own. What was already charged on the absorbed one before joining them
+   also goes with the one that stays: it is still cooked and closes when that one is charged.
+3. One of the two checks of a split (TABLE-F17) is deleted while a round under way has dishes on both: the
+   dishes of the deleted one leave the ticket as voided (KITCHEN-F29) and the round goes on with those of the
+   other check, with its title. If both are deleted, the whole round is cancelled (step 1).
 In: from Sales, the voided check or the lines that changed check.
-Out: rounds cancelled (announces: ticket cancelled) or of another check.
+Out: rounds cancelled (announces: ticket cancelled), dishes voided (announces: dish voided) or rounds of
+another check.
 If it fails: a round already Served or Cancelled is not touched. A check without rounds under way changes
 nothing in the kitchen, and neither does a repeated notice: no round is cancelled twice.
-Involved: SALE-F18, SALE-F24, KITCHEN-F19, KITCHEN-F22, KITCHEN-F25, KITCHEN-F27
+Involved: SALE-F18, SALE-F24, TABLE-F17, KITCHEN-F19, KITCHEN-F22, KITCHEN-F25, KITCHEN-F27, KITCHEN-F29
 
 ### KITCHEN-F29 Void a dish already sent, with a notice to the kitchen
 <!-- from WORKBOOK.md sha256:0e5ced7c4318 -->

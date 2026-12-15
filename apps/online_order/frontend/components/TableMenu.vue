@@ -16,6 +16,7 @@ import { IonButton, IonCol, IonGrid, IonList, IonListHeader, IonRow, IonSpinner,
 import { computed, onMounted, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
+import { useProductGroups } from '../../../sale/frontend/composables/pos/useDishGroups';
 import { useSentOrders } from '../composables/useSentOrders';
 import { type AheadDetails, aheadBlock, aheadWays, NO_DETAILS, turnedOffBy, type Way } from '../lib/ahead';
 import { addLine, basketCount, type BasketLine, basketTotal, PORTION, setQuantity, toSend } from '../lib/basket';
@@ -79,6 +80,11 @@ let adding: Pick<BasketLine, 'kind' | 'ref'> = { kind: 'dish', ref: '' };
 const optionsLoading = ref(false);
 const optionsFailed = ref(false);
 let openedDish = '';
+/** The options of the dishes picked in the set menu open, read by their product as the customer picks them. */
+const dishGroups = useProductGroups<PickGroup>((productId) =>
+  props.api.call('online_order.public.options', { ...where, product_id: productId }),
+);
+const menuOpen = ref(false);
 
 async function loadOptions(): Promise<void> {
   const dish = openedDish;
@@ -99,6 +105,7 @@ function openDish(dish: MenuItemOut): void {
   opened.value = dish;
   groups.value = [];
   openedDish = dish.id;
+  menuOpen.value = false;
   adding = { kind: 'dish', ref: dish.id };
   sheetOpen.value = true;
   void loadOptions();
@@ -108,6 +115,8 @@ function openCombo(combo: MenuComboOut): void {
   opened.value = { ...combo, description: '', allergens: [], ...PORTION };
   groups.value = combo.courses.map((course) => ({ ...course, options: course.choices }));
   openedDish = '';
+  menuOpen.value = true;
+  dishGroups.reset();
   adding = { kind: 'menu', ref: combo.id };
   optionsLoading.value = false;
   optionsFailed.value = false;
@@ -316,8 +325,11 @@ onMounted(load);
                 :money="money"
                 :loading="optionsLoading"
                 :error="optionsFailed"
+                :dish-groups="menuOpen ? dishGroups.of : undefined"
                 @retry="loadOptions"
                 @add="add"
+                @want="dishGroups.want"
+                @retry-dish="dishGroups.retry"
               />
               <BasketSheet
                 v-model:open="basketOpen"

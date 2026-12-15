@@ -12,7 +12,7 @@ import type { FlowOut } from '../operations/flows';
 import { click, flush, ionChecked, ionValue, mountFlow, page, settle } from '../__tests__/mount-flow';
 import FlowList from './FlowList.vue';
 
-const mocks = vi.hoisted(() => ({ confirm: vi.fn(), toastSuccess: vi.fn(async () => undefined), toastInfo: vi.fn(async () => undefined) }));
+const mocks = vi.hoisted(() => ({ confirm: vi.fn(), toastSuccess: vi.fn(async () => undefined), toastInfo: vi.fn(async () => undefined), toastError: vi.fn() }));
 vi.mock('@erplora/ui/components', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@erplora/ui/components')>()),
   useConfirm: () => ({ confirm: mocks.confirm }),
@@ -21,11 +21,13 @@ vi.mock('@erplora/ui/shell', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@erplora/ui/shell')>()),
   toastSuccess: mocks.toastSuccess,
   toastInfo: mocks.toastInfo,
+  toastError: mocks.toastError,
 }));
 afterEach(() => {
   mocks.confirm.mockReset();
   mocks.toastSuccess.mockClear();
   mocks.toastInfo.mockClear();
+  mocks.toastError.mockClear();
 });
 
 const OP = 'flow.flow.list';
@@ -282,11 +284,12 @@ describe('FlowList', () => {
     expect(s.wrapper.emitted('open')).toEqual([[flow('f1')]]);
   });
 
-  it('a refusal is said above the list', async () => {
+  it('a refusal is said in a toast, which leaves the list where it is', async () => {
     const s = await setup(undefined, { '/api/flow/flows/set_enabled': [404, { error: { code: 'not_found', message: 'That automation does not exist in this business.' } }] });
     await ionChecked(s.find('flow-list-toggle-f1').element, false);
     await settle();
-    expect(s.find('flow-list-error').text()).toContain('That automation does not exist in this business.');
+    expect(mocks.toastError).toHaveBeenCalledWith('That automation does not exist in this business.');
+    expect(s.wrapper.find('[data-testid="flow-list-error"]').exists()).toBe(false);
   });
 
   it('a search that finds nothing offers to show them all again', async () => {

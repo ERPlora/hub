@@ -9,9 +9,10 @@ from django.utils.translation import gettext_noop
 from ninja import Field, Schema
 from pydantic import ValidationInfo, field_validator, model_validator
 
-from apps.appointment.schemas.fields import AN_APPOINTMENT, BY_ITS_NUMBER, OF_STATUS
+from apps.appointment.schemas.fields import AN_APPOINTMENT, OF_STATUS
 from apps.customer.schemas.contact import EMAIL, PHONE
 from apps.online_booking.schemas.fields import In, Page, Status, _text
+from base.schemas.assistant import names
 
 SAY_WHICH_BOOKING = _("Say which booking: its number, or the customer's name, phone or email (and the day).")
 END_BEFORE_START = _("The end cannot be before the start.")
@@ -21,6 +22,15 @@ END_BEFORE_START = _("The end cannot be before the start.")
 # professional, as the inbox's «Cancel …'s booking (…)?» dialog says it; a service and a professional, by their names.
 #: The word the bookings list calls one («Reserva»).
 T_BOOKING = gettext_noop("Booking")
+# Said by its number, or by its customer and day, a booking is read as the write will find it (``online_booking.booking.find``,
+# which the write checks before its card): the card names the one found, never only the words. Beside its id, or the
+# customer beside its number, the write does not use the words, and the card neither reads nor shows them.
+FOUND = "online_booking.booking.find"
+BY_ITS_NUMBER = {"name_of": "id", **names(FOUND, by="number", name=("label",), unless=("id",))}
+BY_ITS_CUSTOMER = {
+    "name_of": "id",
+    **names(FOUND, by="customer", within=("date",), name=("label",), as_said=True, unless=("id", "number")),
+}
 
 BookingSort = Literal[
     "booked_at", "start", "number", "customer_name", "staff_name", "status"
@@ -97,6 +107,7 @@ class BookingRefIn(In):
         None,
         title=gettext_noop("Customer"),
         description="The customer as a person says it: her name (or part of it) or, for whoever sees them, her phone or her email.",
+        json_schema_extra=BY_ITS_CUSTOMER,
     )
     date: dt.date | None = Field(
         None,
@@ -159,6 +170,11 @@ class BookingOut(BookingRow):
 
 class BookingPage(Page[BookingRow]):
     pass
+
+
+class BookingFoundOut(Schema):
+    id: UUID = Field(description="The booking's id (its appointment's id).")
+    label: str = Field(description="How the diary names it, in the reader's language: its customer, day, hour and professional.")
 
 
 class DeletedOut(Schema):

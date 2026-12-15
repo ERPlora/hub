@@ -1,14 +1,23 @@
 <script setup lang="ts">
-// Schedules → Special days (WORKBOOK «Pantallas · Días especiales»): two tables one under the other, each
-// with its title, as the old screen — the special days (a date) and the overrides (a range of dates).
+// Schedules → Special days (WORKBOOK «Pantallas · Días especiales»): two views, the special days and the overrides,
+// one table each filling the page. They are views and not menu entries because every word of the menu also names the
+// app for the assistant.
+import { useViewQuery, ViewTabs } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { computed } from 'vue';
 
 import OverridesList from '../components/OverridesList.vue';
 import SpecialDaysList from '../components/SpecialDaysList.vue';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useT } from '../composables/useT';
 
+const t = useT();
 const tabs = useAppTabs('schedule');
-
+const { view } = useViewQuery(['special-days', 'overrides'] as const);
+const views = computed(() => [
+  { id: 'special-days' as const, label: t('schedule.specialDays.heading') },
+  { id: 'overrides' as const, label: t('schedule.overrides.heading') },
+]);
 </script>
 
 <template>
@@ -16,19 +25,23 @@ const tabs = useAppTabs('schedule');
     :title="$t('schedule.title')"
     :tabs="tabs"
     :tabs-label="$t('schedule.tabs.label')"
+    content-layout="fill"
   >
-    <div class="schedule-special-days">
-      <SpecialDaysList />
-      <OverridesList />
+    <div class="schedule-special-days page-fill">
+      <ViewTabs
+        v-model="view"
+        :views="views"
+        :label="$t('schedule.specialDays.views')"
+        testid="schedule-views"
+      />
+      <SpecialDaysList v-if="view === 'special-days'" />
+      <OverridesList v-else />
     </div>
   </AppPage>
 </template>
 
 <style scoped>
-/* An automatic column would grow to the widest its lists can be, past a narrow page. */
 .schedule-special-days {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.5rem;
+  gap: 0.75rem;
 }
 </style>

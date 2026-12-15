@@ -17,7 +17,7 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 
 import { useLocale, useT } from '../composables/useT';
-import { formatMoney, useBusinessMoney } from '../lib/format';
+import { formatMoney, perUnitPrice, useBusinessMoney } from '../lib/format';
 import { isPortion, searchCategories } from '../lib/pickers';
 import type { GroupOut } from '../operations';
 
@@ -34,6 +34,8 @@ interface Article {
   name: string;
   sku: string;
   price: number;
+  price_quantity: string;
+  pricing_unit: string;
 }
 
 const locale = useLocale();
@@ -75,7 +77,9 @@ async function load(): Promise<void> {
     const limit = category.value ? WHOLE_CATEGORY : PAGE;
     const page = await client.api.call('inventory.product.list', { ...(text ? { search: text } : {}), ...narrowed, is_active: true, include_sold_out: true, limit });
     if (mine !== asked) return;
-    articles.value = page.rows.filter(isPortion).map((row) => ({ id: row.id, name: row.name, sku: row.sku, price: row.price }));
+    articles.value = page.rows
+      .filter(isPortion)
+      .map(({ id, name, sku, price, price_quantity, pricing_unit }) => ({ id, name, sku, price, price_quantity, pricing_unit }));
     loadFailed.value = false;
   } catch {
     if (mine !== asked) return;
@@ -225,7 +229,7 @@ const canDismiss = useUnsavedFormOnOpen('combo-bulk', picked, open);
             justify="start"
             @ion-change="tick(article.id, $event.detail.checked)"
           >
-            {{ article.name }} · {{ article.sku }} · {{ formatMoney(article.price, locale, money) }}
+            {{ article.name }} · {{ article.sku }} · {{ perUnitPrice(formatMoney(article.price, locale, money), article, locale) }}
           </ion-checkbox>
           <ion-note
             v-if="already.has(article.id)"

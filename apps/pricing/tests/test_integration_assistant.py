@@ -93,6 +93,18 @@ def test_a_price_added_to_a_list_in_another_currency_is_said_in_that_currency(cu
 
 
 @HUB_DB
+def test_whoever_may_change_prices_without_seeing_the_lists_is_told_the_currency_of_the_list():
+    """A role of the business's own that changes prices and sees no list: the card reads the list with the permission
+    to change prices, and says the price in dollars."""
+    make_list("DOLARES", currency="USD")
+    product = make_product("Shampoo", "SH-1")
+    person = ctx_for(permissions={"base.view_home", "pricing.manage"}, language="es")
+    arguments = {"price_list": "DOLARES", "product_id": str(product.id), "price": 1500}
+    card = assistant.cards.card(get("pricing.price_item.add"), arguments, "es", person)
+    assert priced(card) == {"kind": "money", "value": 1500, "money": {"currency": "USD", "decimals": 2}}
+
+
+@HUB_DB
 def test_a_price_on_a_list_that_is_not_there_is_said_as_sent():
     """No currency made up: the write refuses a list that does not exist, and the card does not paint a price in one."""
     card = assistant.cards.card(get("pricing.price_item.add"), {"price_list": "NADA", "product": "Shampoo", "price": 1500}, "es", ctx_for(language="es"))
@@ -366,12 +378,17 @@ def test_nobody_behind_the_request_reads_no_record_of_pricing(hub_a):
 
 
 @HUB_DB
-def test_who_may_not_see_prices_reads_none_of_them_on_the_card(hub_a):
-    """Whoever asks without «view prices» (a key that only changes them, say) gets every record left out, never its id;
-    the product too, without Inventory's «view products»."""
+def test_who_may_not_see_prices_reads_on_the_card_what_their_change_acts_on_but_the_product(hub_a):
+    """Whoever asks without «view prices» (a key that only changes them, say) is told the list, the price, the rule,
+    the category and the customer group its change acts on, as the price lists name them and as whoever may change a
+    record sees it; never the product, which only Inventory names, without its «view products»; never an id."""
     with use_hub(hub_a):
         said = cards(a_business(), in_hub(hub_a, permissions={"pricing.manage"}))
-    assert {write: values(card) for write, card in said.items()} == left_out()
+    expected = {
+        write: {name: value for name, value in named.items() if name != "product_id"}
+        for write, named in named_as_the_screens().items()
+    }
+    assert {write: values(card) for write, card in said.items()} == expected
     assert all(no_id(card) for card in said.values())
 
 

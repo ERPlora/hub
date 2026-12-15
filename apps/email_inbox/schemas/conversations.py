@@ -29,9 +29,19 @@ CONVERSATION_REFERENCE = (
     "The name of the contact or of their customer card, the subject, or (for whoever sees the customers' contact "
     "details) the address, when the id is not known; several threads of one contact name the latest."
 )
-# The assistant's card names a conversation as the inbox calls it, and a customer card by Customers' own read.
+ASSIGNEE_REFERENCE = "The person's name, username or email, or «me» for the caller, when the id is not known."
+CARD_REFERENCE = "The card's name (or a part of it), phone or email, when its id is not known."
+# The assistant's card names a conversation as the inbox calls it, and a customer card by Customers' own read. What a
+# write takes by the words a person said, it reads as that write finds it, with the read the write checks them with
+# before its card (queries/said.py): the conversation, the person it goes to and the card it is joined to.
 A_CONVERSATION = names("email_inbox.conversation.detail", name=("display_name",))
 A_CUSTOMER = names("customer.customer.detail")
+A_CONVERSATION_SAID = {
+    "name_of": "id",
+    **names("email_inbox.conversation.find", by="conversation", name=("display_name",), as_said=True, unless=("id",)),
+}
+A_ASSIGNEE_SAID = names("email_inbox.conversation.assignee", by="assignee", as_said=True)
+A_CUSTOMER_SAID = names("email_inbox.conversation.customer", by="customer", as_said=True)
 
 
 def bounded(max_length: int, min_length: int = 0) -> Any:
@@ -64,7 +74,7 @@ class ConversationRefIn(Schema):
         None, title=CONVERSATION, description="The conversation's id.", json_schema_extra=A_CONVERSATION
     )
     conversation: Reference | None = Field(
-        None, validate_default=True, description=CONVERSATION_REFERENCE, json_schema_extra={"name_of": "id"}
+        None, validate_default=True, description=CONVERSATION_REFERENCE, json_schema_extra=A_CONVERSATION_SAID
     )
 
     @field_validator("conversation")
@@ -174,7 +184,8 @@ class AssignIn(ConversationRefIn):
         None,
         validate_default=True,
         title=gettext_noop("Assigned to"),
-        description="The person's name, username or email, or «me» for the caller, when the id is not known.",
+        description=ASSIGNEE_REFERENCE,
+        json_schema_extra=A_ASSIGNEE_SAID,
     )
     only_if_unassigned: bool = Field(
         False,
@@ -217,7 +228,8 @@ class LinkCustomerIn(ConversationRefIn):
     customer: Reference | None = Field(
         None,
         validate_default=True,
-        description="The card's name (or a part of it), phone or email, when its id is not known.",
+        description=CARD_REFERENCE,
+        json_schema_extra=A_CUSTOMER_SAID,
     )
 
     @field_validator("customer")

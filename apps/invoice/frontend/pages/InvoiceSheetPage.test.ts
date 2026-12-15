@@ -3,7 +3,7 @@
 // and opens it, what an invoice needs before anything is sent, a ticket series without withholding, the refusals said
 // where they belong and Back asking before what was written is lost. Opened from an accepted quote (INVOICE-F35), it starts
 // with what the quote says, all of it written there, and «Issue invoice» converts the quote with the sheet as it is.
-import { toastSuccess } from '@erplora/ui/shell';
+import { toastSuccess, unsavedOn } from '@erplora/ui/shell';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { expectWindowSaysMoneyUnreadable } from '../../../../base/frontend/__tests__/save-waits-for-money';
@@ -21,7 +21,7 @@ import SheetParties from '../components/SheetParties.vue';
 import type { QuoteOut } from '../operations/quotes';
 import WithholdingSelect from '../components/WithholdingSelect.vue';
 
-/** What «Discard the changes?» answers. */
+/** What a question of the sheet answers. */
 const asked = vi.hoisted(() => vi.fn());
 vi.mock('@erplora/ui/components', async (importOriginal) =>
   (await import('../../../../base/frontend/__tests__/confirm')).componentsConfirmingWith(importOriginal, asked),
@@ -88,8 +88,7 @@ describe('InvoiceSheetPage: «Issue invoice»', () => {
       },
     ]);
     expect(s.router.currentRoute.value.fullPath).toBe('/invoice/invoices/i9');
-    expect(await s.beforeBack()()).toBe(true);
-    expect(asked).not.toHaveBeenCalled();
+    expect(s.holds()).toBe(false);
   });
 
   it('an invoice (F1) says under each field what it needs, and sends nothing', async () => {
@@ -253,31 +252,24 @@ describe('InvoiceSheetPage: what the server refuses', () => {
 });
 
 describe('InvoiceSheetPage: leaving with changes', () => {
-  it('Back leaves at once as it opened: the series it picks and the territory’s rate are no change', async () => {
+  it('leaves at once as it opened: the series it picks and the territory’s rate are no change', async () => {
     const s = await setupSheet();
     await s.choose('FACT', 'F1');
-    expect(await s.beforeBack()()).toBe(true);
-    expect(asked).not.toHaveBeenCalled();
+    expect(s.holds()).toBe(false);
   });
 
-  it('Back asks before what was written is lost, and stays when the person keeps editing', async () => {
+  it('asks before what was written is lost', async () => {
     const s = await setupSheet();
     await s.choose('FACT', 'F1');
     await s.find('sheet-contact').setValue('Ana Pérez');
-    asked.mockResolvedValue(false);
-    expect(await s.beforeBack()()).toBe(false);
-    expect(asked).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Discard the changes?', message: 'What you wrote in this invoice has not been issued.' }),
-    );
+    expect(s.holds()).toBe(true);
   });
 
   it('a series chosen by the person asks too', async () => {
     const s = await setupSheet();
     await s.choose('FACT', 'F1');
     await s.choose('TICKET', 'F2');
-    asked.mockResolvedValue(true);
-    expect(await s.beforeBack()()).toBe(true);
-    expect(asked).toHaveBeenCalledOnce();
+    expect(s.holds()).toBe(true);
   });
 });
 
@@ -386,16 +378,12 @@ describe('InvoiceSheetPage: the invoice of an accepted quote', () => {
     expect([s.find('invoice-sheet-loading').exists(), s.find('invoice-sheet-paper').exists()]).toEqual([false, false]);
   });
 
-  it('Back leaves at once as it opened, and asks once something changed', async () => {
+  it('leaves at once as it opened, and asks once something changed', async () => {
     const s = await setupQuoteSheet();
-    const beforeBack = s.page().props('beforeBack') as () => Promise<boolean>;
-    expect(await beforeBack()).toBe(true);
-    expect(asked).not.toHaveBeenCalled();
+    expect(unsavedOn(s.page().element)).toBe(false);
     s.wrapper.findComponent(InvoiceDateFields).vm.$emit('update:dueDate', '2026-12-24');
     await flush();
-    asked.mockResolvedValue(false);
-    expect(await beforeBack()).toBe(false);
-    expect(asked).toHaveBeenCalledWith(expect.objectContaining({ title: 'Discard the changes?' }));
+    expect(unsavedOn(s.page().element)).toBe(true);
   });
 
   it('speaks Spanish', async () => {

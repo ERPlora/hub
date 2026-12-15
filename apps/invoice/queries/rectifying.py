@@ -99,6 +99,7 @@ def rectification_figures(
             {
                 "description": line.description,
                 "quantity": -line.quantity,
+                "unit": line.unit,
                 "unit_price": line.unit_price,
                 "discount_amount": -line.discount_amount,
                 "tax_rate": line.tax_rate,

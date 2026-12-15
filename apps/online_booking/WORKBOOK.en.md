@@ -98,7 +98,7 @@ online. Your customers open it at your business's address ending in /book, for e
 aurora.erplora.com/p/aurora/book.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:42dea22a265b -->
+<!-- from WORKBOOK.md sha256:988cb52fea01 -->
 Title "Booking page settings". Three blocks and a **Save** button:
 
 - **Public page**: "Public page on", "Page title", "Welcome message", "Primary colour"
@@ -143,13 +143,13 @@ both come back if the next try is refused too. A refusal that names no field sta
 cancellation policy of Appointments applies the same when the team tries a booking's link here.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:637fbe9e4207 -->
+<!-- from WORKBOOK.md sha256:57e4fe962646 -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" in the table; "Loading settings…" in Settings; "Loading the page…" on the booking page; "Loading your booking…" on the personal link. |
 | Empty | "No online bookings yet."; with filters, "No booking matches the search."; in Settings without services, "No services yet. Add them in Services."; on the booking page with nothing to book online, only "This business has nothing to book online right now.", without the form. |
-| Error | The table's notice with "Retry"; the refusal of a row action, in its confirmation or above the table; a refusal in Settings, under its field, without losing what was typed; on the booking page, "The page could not be loaded" with the reason ("This business does not take online bookings right now."), and a booking's refusal above **Book** and under its field. On the personal link, the loading reason with "Retry" when it can be repeated, and a cancellation or time-change refusal inside its confirmation. |
+| Error | The table's notice with "Retry"; the refusal of a row action, in its confirmation or in a notice that floats, without moving the table; a refusal in Settings, under its field, without losing what was typed; on the booking page, "The page could not be loaded" with the reason ("This business does not take online bookings right now."), and a booking's refusal above **Book** and under its field. On the personal link, the loading reason with "Retry" when it can be repeated, and a cancellation or time-change refusal inside its confirmation. |
 | Reconnecting | What is drawn stays; a strip warns "Reconnecting…". |
 | App inactive | "This app is not active in this business". |
 | No permission | What they cannot do does not appear; if they get there another way, "You do not have permission". |
@@ -456,22 +456,27 @@ confirmation; a link that does not exist, the notice of F10.
 Involved: ONLINE_BOOKING-F11, APPOINTMENT-F06, APPOINTMENT-F19
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:9f2e7d520451 -->
+<!-- from WORKBOOK.md sha256:648a06142e0f -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text, with the session of the person speaking) and the
 API, with the same rules and permissions. A booking is named by its id, its number (`APT-…`) or **the way a
 person says it**: the customer (name, phone or email; the phone and the email, only by whoever sees the
 customers' contact details) and the day ("Ana's for tomorrow"); with no day, her next
 online booking. If it fits several, they are listed and the number is asked for. By voice, the page's ones are
-asked for as "Olga's internet booking" or "what I have in the inbox".
+asked for as "Olga's internet booking" or "what I have in the inbox". Said in words, the assistant's card shows the
+booking it finds, as the diary names it ("Lucía Pérez · Tuesday, March 5, 2030 · 10:00 · Ana López"), never the words
+said; if what was said fits several or none, no card comes up and the assistant asks which one. The "yes" holds only for
+the booking the card showed: if before confirming the words come to name another, none is touched and the new card
+comes up.
 
 ### What it offers: queries
-<!-- from WORKBOOK.md sha256:18baad5f8736 -->
+<!-- from WORKBOOK.md sha256:d4d9b5e4544d -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
 | The online bookings, with search, filters and sorting, in pages (up to 100) | view bookings | F08 | `online_booking.booking.list` |
 | One booking (the customer's phone and email, only to whoever sees the customers' contact details) | view bookings | F08 | `online_booking.booking.get` |
+| The booking that is confirmed, completed, marked as a no-show, cancelled or deleted, said by its number or by the customer and the day: what the assistant's card reads to name it and what it checks before showing it (not an assistant tool) | confirm, change or delete bookings | F02–F06 | `online_booking.booking.find` |
 | The page's settings and the booking rules | view bookings | F07 | `online_booking.settings.get` |
 | Page, services, free times and booking by link (public) | `online_booking.public` | F01, F10 | `online_booking.public.page`, `.services`, `.slots`, `.booking` |
 

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SETTINGS } from '../__tests__/kitchen';
-import { formatDateTime, formatElapsed, formatMoney, orderTicketQuantity, quantityWithUnit, semaphore } from './format';
+import { formatDateTime, formatElapsed, formatMoney, joinList, orderTicketQuantity, quantityWithUnit, semaphore } from './format';
 
 describe('formatElapsed', () => {
   it('is m:ss, then h:mm:ss past the hour, and never negative', () => {
@@ -79,5 +79,13 @@ describe('formatDateTime', () => {
   it('paints a moment in the business’s zone', () => {
     expect(formatDateTime('2026-10-14T11:00:00Z', 'es', 'Europe/Madrid')).toBe('14/10/26, 13:00');
     expect(formatDateTime(null, 'es', 'Europe/Madrid')).toBe('');
+  });
+});
+
+describe('joinList', () => {
+  it('joins names as each language says a list, with «and» before the last', () => {
+    expect(joinList(['Fish', 'Burgers', '1 product'], 'en')).toBe('Fish, Burgers, and 1 product');
+    expect(joinList(['Pescados', 'Hamburguesas', '1 producto'], 'es')).toBe('Pescados, Hamburguesas y 1 producto');
+    expect(joinList(['Drinks'], 'en')).toBe('Drinks');
   });
 });

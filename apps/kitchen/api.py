@@ -13,7 +13,7 @@ from apps.kitchen.schemas.board import AllDayIn, BoardIn
 from apps.kitchen.schemas.fields import StationRefIn, TicketRefIn
 from apps.kitchen.schemas.history import LogListIn
 from apps.kitchen.schemas.rounds import TicketSendIn
-from apps.kitchen.schemas.routing import RoutingClearIn, RoutingListIn, RoutingSetIn
+from apps.kitchen.schemas.routing import RoutingClearIn, RoutingListIn, RoutingReplaceIn, RoutingSetIn
 from apps.kitchen.schemas.settings import SettingsPatchIn
 from apps.kitchen.schemas.stations import StationIn, StationListIn, StationPatchIn, StationPrintersIn
 from apps.kitchen.schemas.tickets import (
@@ -170,6 +170,16 @@ async def routing_set(request, data: RoutingSetIn):
 @bind(router, "kitchen.routing.clear", "/kitchen/routing/clear")
 async def routing_clear(request, data: RoutingClearIn):
     return await run_operation(request, services.routing.clear_route, data)
+
+
+@bind(router, "kitchen.routing.replace", "/kitchen/routing/replace")
+async def routing_replace(request, data: RoutingReplaceIn):
+    return await run_operation(request, services.routing.replace_routing, data)
+
+
+@bind(router, "kitchen.routing.catalog", "/kitchen/routing/catalog")
+async def routing_catalog(request):
+    return await run_operation(request, queries.stations.routing_catalog)
 
 
 # Settings and history

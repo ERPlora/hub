@@ -94,7 +94,7 @@ for (const lang of LANGS) {
   });
 
   test(`in ${lang}, every label of «New time slot» reads whole and the maximum of guests says it is optional`, async ({ browser }) => {
-    const page = await ownerPage(browser, lang, '/reservation/availability');
+    const page = await ownerPage(browser, lang, '/reservation/availability?view=slots');
     try {
       await shown(page).locator('[data-testid=reservation-availability-slots-add]').click();
       const form = page.locator('ion-modal[data-testid=reservation-slot-form]');

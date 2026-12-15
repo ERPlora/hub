@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { click, mountInShell } from '../__tests__/mount-online-order';
-import { CHECK, notOffered } from '../__tests__/table-check';
+import { CHECK, notOffered, shownOnly } from '../__tests__/table-check';
 import { MONEY, VISITOR, words } from '../__tests__/table-page';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
@@ -73,7 +73,7 @@ describe('CheckSheet', () => {
   it('says the check could not be read, and reads it again on «Retry»', async () => {
     const s = await setup({ failed: true, check: null });
     expect(words(s.inDoc('oo-check-error')!)).toContain('Your check could not be loaded.');
-    expect(payButton(s).disabled).toBe(true);
+    expect(s.inDoc(PAY)).toBeNull();
     await click(s.inDoc('oo-check-retry'));
     expect(s.wrapper.emitted('retry')).toHaveLength(1);
   });
@@ -91,6 +91,17 @@ describe('CheckSheet', () => {
     const s = await setup({ check: notOffered('paid'), payError: 'This check is already paid.' });
     expect(s.inDoc('oo-check-lines')).toBeNull();
     expect(words(s.inDoc('oo-check-pay-error')!)).toBe('This check is already paid.');
-    expect(payButton(s).disabled).toBe(true);
+    expect(s.inDoc(PAY)).toBeNull();
   });
+
+  it.each(['off', 'split'] as const)(
+    'shows the whole check of a table that may not pay it by card, with «Close» and no «Pay by card» (%s)',
+    async (reason) => {
+      const s = await setup({ check: shownOnly(reason) });
+      expect(words(s.inDoc('oo-check-line-l1')!)).toBe('2× Croquettes Aioli €16.00');
+      expect(words(s.inDoc('oo-check-total')!)).toBe('Total €25.50');
+      expect(s.inDoc(PAY)).toBeNull();
+      expect(words(s.inDoc('oo-check-sheet-done')!)).toBe('Close');
+    },
+  );
 });

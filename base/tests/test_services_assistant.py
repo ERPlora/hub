@@ -354,10 +354,12 @@ def test_a_preview_that_cannot_be_read_shows_no_card_does_nothing_and_says_why(s
     assert (told["code"], told["message"]) == ("demo.item_not_found", "This item is not there any more.")
 
 
-def test_a_preview_the_person_may_not_read_shows_no_card(settle):
+def test_a_preview_is_read_with_the_write_s_permission_for_whoever_may_do_it(settle):
+    """A role that may change the items without seeing them gets the card with what the write will do: its read lends
+    them the write's permission, as whoever may change a record sees it."""
     plan = turn(call("demo.item.settle", {"id": "7"}), permissions={"base.view_home", "demo.manage"})
-    assert plan["confirm"] is None
-    assert (plan["executed"][0]["outcome"], plan["executed"][0]["code"]) == ("refused", "permission_denied")
+    assert plan["confirm"]["operation"] == "demo.item.settle"
+    assert [field["name"] for field in plan["confirm"]["preview"]] == ["asked_by", "name", "total_cents"]
 
 
 def said_on(card: dict) -> tuple[dict, dict]:

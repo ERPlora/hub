@@ -5,6 +5,7 @@
 // the person allow. Empty: «No reservations this day» with «New reservation»; searching without matches,
 // «Clear filters».
 import { DataTable, EmptyState } from '@erplora/ui/components';
+import { toastError, toastSuccess } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import type { DOMWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -158,7 +159,7 @@ describe('ReservationsPage', () => {
     expect(host.visible(PENDING)).toEqual(['confirm', 'seat', 'cancel', 'no_show', 'edit']);
   });
 
-  it('confirms, seats and completes at once, and says where a party was seated', async () => {
+  it('confirms, seats and completes at once, and says where a party was seated in a toast that leaves the list where it is', async () => {
     const s = await setup();
     await s.show([PENDING]);
     s.answer(200, reservationRow({ status: 'confirmed' }));
@@ -170,7 +171,9 @@ describe('ReservationsPage', () => {
       ['/api/reservation/reservations/confirm', { id: 'r1' }],
       ['/api/reservation/reservations/seat', { id: 'r1' }],
     ]);
-    expect(s.find('reservation-list-outcome').text()).toBe('Ana García is seated at table 5 (Terrace): its check is open in Sales.');
+    expect(toastSuccess).toHaveBeenCalledOnce();
+    expect(toastSuccess).toHaveBeenCalledWith('Ana García is seated at table 5 (Terrace): its check is open in Sales.');
+    expect(s.find('reservation-list-outcome').exists()).toBe(false);
   });
 
   it('in Spanish the seated notice speaks of the reservation, so it reads right whoever the guest is', async () => {
@@ -180,20 +183,22 @@ describe('ReservationsPage', () => {
     s.answer(200, { ...marta, status: 'seated', table_session_id: 'ts1' });
     await s.action('seat', marta);
     await flush();
-    expect(s.find('reservation-list-outcome').text()).toBe('Reserva de Marta Ruiz sentada en la mesa 1 (Sala): su cuenta está abierta en Ventas.');
+    expect(toastSuccess).toHaveBeenLastCalledWith('Reserva de Marta Ruiz sentada en la mesa 1 (Sala): su cuenta está abierta en Ventas.');
     s.answer(200, { ...marta, status: 'seated', table_id: null, table_label: '', table_session_id: null });
     await s.action('seat', marta);
     await flush();
-    expect(s.find('reservation-list-outcome').text()).toBe('Reserva de Marta Ruiz sentada.');
+    expect(toastSuccess).toHaveBeenLastCalledWith('Reserva de Marta Ruiz sentada.');
   });
 
-  it('a refused step says why above the list', async () => {
+  it('a refused step says why in a toast, which leaves the list where it is', async () => {
     const s = await setup();
     await s.show([PENDING]);
     s.answer(409, { error: { code: 'reservation.table_not_free', message: 'Table 5 (Terrace) is taken right now.' } });
     await s.action('seat', PENDING);
     await flush();
-    expect(s.find('reservation-list-page-error').text()).toContain('Table 5 (Terrace) is taken right now.');
+    expect(toastError).toHaveBeenCalledOnce();
+    expect(toastError).toHaveBeenCalledWith('Table 5 (Terrace) is taken right now.');
+    expect(s.find('reservation-list-page-error').exists()).toBe(false);
   });
 
   it('cancelling, a no-show and deleting ask first; Edit and a row open the reservation', async () => {
@@ -333,4 +338,17 @@ describe('ReservationsPage: its tab bar', () => {
     () => setup({ session: EMPLOYEE }),
     [['reservations', 'Reservations'], ['waitlist', 'Waitlist']],
   );
+});
+
+describe('a whole-number filter (Party)', () => {
+  it('an end typed with decimals («2,5») is said under its box and not asked for, never dropped unseen', async () => {
+    const s = await setup();
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    s.table().vm.$emit('filtersChange', { party_size_from: '2.5', party_size_to: '6' });
+    await settle();
+    await settle();
+    expect(s.prop<Record<string, string> | undefined>('filterErrors')).toEqual({ party_size_from: 'Enter a whole number.' });
+    const asked = s.list().at(-1) as Record<string, unknown>;
+    expect([asked['party_size_from'], asked['party_size_to']]).toEqual([undefined, 6]);
+  });
 });

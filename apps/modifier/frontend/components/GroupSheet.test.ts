@@ -1,20 +1,19 @@
-// The group's sheet (WORKBOOK «Hoja del grupo»; MODIFIER-F04, F05): «Group — {name}» with its rule, followed live,
-// and two server-side tables: «Options» (Option with its allergens under its name, Supplement in the business's
+// The group's sheet (WORKBOOK «Hoja del grupo»; MODIFIER-F04): «Group — {name}» with its rule, followed live, and a
+// single server-side table, «Options» (Option with its allergens under its name, Supplement in the business's
 // currency — «+1,00 zł» in Poland, «+1,00 €» in Spain; a dash until the business answers, never a euro by default;
-// «Free» —, Default, Kitchen name and Own tax), by the till's order and sortable by name and supplement; and «Applies
-// to» (each Product or category with its Type). Whoever may manage adds, edits and deletes options and applies or
-// stops applying the group; an employee only reads. A warning when the group asks for more options than it has.
+// «Free» —, Default, Kitchen name and Own tax), by the till's order and sortable by name and supplement. What the
+// group applies to is chosen in its form, not here. Whoever may manage adds, edits and deletes options; an employee
+// only reads. A warning when the group asks for more options than it has.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
 import { clearLayout, columnHeaders, layOutBox, offeredRowActions, openRow, pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, onTestFinished } from 'vitest';
 import type { Component } from 'vue';
 
-import type { GroupOut, LinkOut, OptionOut } from '../operations';
+import type { GroupOut, OptionOut } from '../operations';
 import type { Business } from '../../../../base/frontend/operations/business';
 import { layOutPhone } from '../../../../frontend/testing/table-box';
 import { business, click, EMPLOYEE, errorFrame, flush, mountModifier, page, POLISH, settle } from '../__tests__/mount-modifier';
 import GroupSheet from './GroupSheet.vue';
-import LinkFormModal from './LinkFormModal.vue';
 import OptionFormModal from './OptionFormModal.vue';
 
 const SAUCES: GroupOut = {
@@ -49,27 +48,10 @@ const option = (id: string, over: Partial<OptionOut> = {}): OptionOut => ({
   updated_at: '2026-10-15T10:00:00Z',
   ...over,
 });
-const link = (id: string, over: Partial<LinkOut> = {}): LinkOut => ({
-  id,
-  group_id: 'g1',
-  group_name: 'Sauces',
-  target_kind: 'product',
-  product_id: 'p1',
-  product_name: 'Burger',
-  product_sku: 'BUR-01',
-  category_id: null,
-  category_name: null,
-  created_at: '2026-10-15T10:00:00Z',
-  ...over,
-});
 const OPTIONS = [
   option('o1', { is_default: true }),
   option('o2', { name: 'Cheese', kitchen_name: '+CHEESE', price_delta: 100 }),
   option('o3', { name: 'Soda', price_delta: 250, tax_category_key: 'product.generic', tax_category_name: 'Product — generic' }),
-];
-const LINKS = [
-  link('l1'),
-  link('l2', { target_kind: 'category', product_id: null, product_name: null, product_sku: null, category_id: 'c1', category_name: 'Mains' }),
 ];
 
 /** The box the sheet gives its tables on a tablet or a desk: Ionic's 600 px sheet, its padding and the table's border. */
@@ -94,32 +76,34 @@ async function filled(options: Parameters<typeof setup>[0] & { owner?: Business 
   await s.result('modifier.group.get', options.group ?? SAUCES);
   const rows = options.rows ?? OPTIONS;
   await s.result('modifier.option.list', page(rows, rows.length));
-  await s.result('modifier.link.list', page(LINKS, 2));
   await settle();
   return s;
 }
 
 describe('GroupSheet', () => {
-  it('follows the group, its options by the till\'s order and what it applies to, a page at a time', async () => {
+  it('follows the group and its options by the till\'s order, a page at a time, in a single table', async () => {
     const s = await setup();
     expect(s.params('modifier.group.get')).toEqual([{ id: 'g1' }]);
     expect(s.params('modifier.option.list')).toEqual([{ group_id: 'g1', sort: 'sort_order', limit: 50, offset: 0 }]);
-    expect(s.params('modifier.link.list')).toEqual([{ group_id: 'g1', limit: 50, offset: 0 }]);
-    expect([s.prop('modifier-sheet-options', 'loading'), s.prop('modifier-sheet-links', 'loading')]).toEqual([true, true]);
+    expect(s.params('modifier.link.list')).toEqual([]);
+    expect(s.prop('modifier-sheet-options', 'loading')).toBe(true);
+    expect(s.wrapper.findAllComponents(DataTable as unknown as Component).map((each) => (each.props() as { testid?: string }).testid)).toEqual([
+      'modifier-sheet-options',
+    ]);
   });
 
-  it('pages each table on the server, and sorts the options by name or supplement', async () => {
+  it('pages the options on the server, and sorts them by name or supplement', async () => {
     const s = await filled();
     await s.result('modifier.option.list', page(OPTIONS, 120), {}, 2);
     expect([s.prop('modifier-sheet-options', 'serverSide'), s.prop('modifier-sheet-options', 'total')]).toEqual([true, 120]);
     const sortable = s.prop<Array<{ key: string; sortable?: boolean }>>('modifier-sheet-options', 'columns').filter((c) => c.sortable).map((c) => c.key);
     expect(sortable).toEqual(['name', 'price_delta']);
     s.table('modifier-sheet-options').vm.$emit('sortChange', { sort: 'price_delta', dir: 'desc' });
-    s.table('modifier-sheet-links').vm.$emit('pageChange', 1);
     await flush();
     expect(s.params('modifier.option.list')).toEqual([{ group_id: 'g1', sort: '-price_delta', limit: 50, offset: 0 }]);
-    expect(s.params('modifier.link.list')).toEqual([{ group_id: 'g1', limit: 50, offset: 50 }]);
-    expect(s.prop<Array<{ sortable?: boolean }>>('modifier-sheet-links', 'columns').some((c) => c.sortable)).toBe(false);
+    s.table('modifier-sheet-options').vm.$emit('pageChange', 1);
+    await flush();
+    expect(s.params('modifier.option.list')).toEqual([{ group_id: 'g1', sort: '-price_delta', limit: 50, offset: 50 }]);
   });
 
   it('a supplement of four figures groups its thousands, in both languages', async () => {
@@ -129,18 +113,17 @@ describe('GroupSheet', () => {
       await s.result('base.business.get', business());
       await s.result('modifier.group.get', SAUCES);
       await s.result('modifier.option.list', dear);
-      await s.result('modifier.link.list', page(LINKS));
       await settle();
       expect([s.cells('o2')[1], s.cells('o3')[1]]).toEqual([plus, minus]);
       s.wrapper.unmount();
     }
   });
 
-  it('says the group and its rule, each option with its supplement, and each target with its type', async () => {
+  it('says the group and its rule, and each option with its supplement', async () => {
     const s = await filled();
     expect(s.text('modifier-sheet-title')).toBe('Group — Sauces');
     expect(s.text('modifier-sheet-rule')).toBe('Required (min. 1) · max. 2');
-    expect([s.prop('modifier-sheet-options', 'title'), s.prop('modifier-sheet-links', 'title')]).toEqual(['Options', 'Applies to']);
+    expect(s.prop('modifier-sheet-options', 'title')).toBe('Options');
     expect(s.prop<Array<{ label: string }>>('modifier-sheet-options', 'columns').map((c) => c.label)).toEqual([
       'Option',
       'Supplement',
@@ -151,18 +134,14 @@ describe('GroupSheet', () => {
     expect(s.cells('o1')).toEqual(['Ketchup', 'Free', 'By default', '', '']);
     expect(s.cells('o2')).toEqual(['Cheese', '+€1.00', '', '+CHEESE', '']);
     expect(s.cells('o3')[4]).toBe('Product — generic');
-    expect(s.prop<Array<{ label: string }>>('modifier-sheet-links', 'columns').map((c) => c.label)).toEqual(['Product or category', 'Type']);
-    expect(s.cells('l1')).toEqual(['Burger (BUR-01)', 'Product']);
-    expect(s.cells('l2')).toEqual(['Mains', 'Category']);
     expect(s.inDoc('modifier-sheet-short')).toBeNull();
   });
 
-  it('on a phone, each option with its supplement and each target; the rest waits under the row', async () => {
+  it('on a phone, each option with its supplement; the rest waits under the row', async () => {
     layOutPhone();
     const s = await filled();
     expect(columnHeaders(s.table('modifier-sheet-options'))).toEqual(['Option', 'Supplement']);
     expect(await openRow(s.table('modifier-sheet-options'), 'o2')).toMatchObject({ 'Kitchen name': '+CHEESE' });
-    expect(columnHeaders(s.table('modifier-sheet-links'))).toEqual(['Product or category', 'Type']);
   });
 
   it('in the sheet of a tablet or a desk, whether it comes by default too', async () => {
@@ -210,16 +189,12 @@ describe('GroupSheet', () => {
     expect(s.text('modifier-sheet-short')).toBe(said);
   });
 
-  it('empty tables say so', async () => {
+  it('no options says so', async () => {
     const s = await setup();
     await s.result('modifier.group.get', SAUCES);
     await s.result('modifier.option.list', page([], 0));
-    await s.result('modifier.link.list', page([], 0));
     await settle();
-    expect(s.wrapper.findAllComponents(EmptyState).map((empty) => empty.props('heading'))).toEqual([
-      'This group has no options yet.',
-      'This group does not apply to anything yet: it will not show in the till.',
-    ]);
+    expect(s.wrapper.findAllComponents(EmptyState).map((empty) => empty.props('heading'))).toEqual(['This group has no options yet.']);
   });
 
   it('a table that could not load says so, and why', async () => {
@@ -262,43 +237,15 @@ describe('GroupSheet', () => {
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/modifier/options/delete', query: {}, body: { id: 'o2' } }]);
   });
 
-  it('applies the group in its form and stops applying it after its confirmation', async () => {
-    const s = await filled();
-    expect(s.prop<{ add: string }>('modifier-sheet-links', 'labels').add).toBe('Add product or category');
-    s.table('modifier-sheet-links').vm.$emit('add');
-    await flush();
-    expect(s.wrapper.findComponent(LinkFormModal).props('open')).toBe(true);
-    expect(offeredRowActions(s.wrapper, 'l1')).toEqual(['detach']);
-    await pressRowAction(s.wrapper, 'l1', 'detach');
-    await flush();
-    const dialog = s.wrapper.findAllComponents(ConfirmDialog).find((d) => d.props('testid') === 'modifier-sheet-link-detach')!;
-    expect([dialog.props('title'), dialog.props('message'), dialog.props('confirmLabel')]).toEqual([
-      'Stop applying',
-      '“Sauces” will no longer be asked for Burger (BUR-01).',
-      'Stop applying',
-    ]);
-    s.answer(200, { id: 'l1' });
-    dialog.vm.$emit('confirm');
-    await flush();
-    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/modifier/links/detach', query: {}, body: { id: 'l1' } }]);
-  });
-
   it('each action is its icon, named for its row', async () => {
     const s = await filled();
     expect(s.find('modifier-sheet-options-row-o2-edit').attributes('aria-label')).toBe('Edit: Cheese');
-    expect(s.find('modifier-sheet-links-row-l1-detach').attributes('aria-label')).toBe('Stop applying: Burger (BUR-01)');
-    const icons = [...s.prop<Array<{ icon?: string }>>('modifier-sheet-options', 'actions'), ...s.prop<Array<{ icon?: string }>>('modifier-sheet-links', 'actions')];
-    expect(icons.every((action) => Boolean(action.icon))).toBe(true);
+    expect(s.prop<Array<{ icon?: string }>>('modifier-sheet-options', 'actions').every((action) => Boolean(action.icon))).toBe(true);
   });
 
   it('an employee only reads', async () => {
     const s = await filled({ session: EMPLOYEE });
-    expect([
-      s.prop('modifier-sheet-options', 'addable'),
-      s.prop('modifier-sheet-options', 'actions'),
-      s.prop('modifier-sheet-links', 'addable'),
-      s.prop('modifier-sheet-links', 'actions'),
-    ]).toEqual([false, [], false, []]);
+    expect([s.prop('modifier-sheet-options', 'addable'), s.prop('modifier-sheet-options', 'actions')]).toEqual([false, []]);
     expect(s.cells('o1')[0]).toBe('Ketchup');
   });
 
@@ -350,7 +297,6 @@ describe('GroupSheet', () => {
       'Impuesto propio',
     ]);
     expect(s.cells('o1').slice(0, 3)).toEqual(['Ketchup', 'Gratis', 'Por defecto']);
-    expect(s.cells('l2')).toEqual(['Mains', 'Categoría']);
   });
 });
 

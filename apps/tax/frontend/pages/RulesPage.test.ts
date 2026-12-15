@@ -6,7 +6,7 @@
 // «New tax rule»; row actions «Set end date» and «Deactivate» (confirmed), «Restore» on a deactivated
 // one. An employee sees the rules without «+» nor row actions.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -352,17 +352,18 @@ describe('RulesPage: the row actions (TAX-F07, F08)', () => {
     expect(s.wrapper.findComponent(ConfirmDialog).props('open')).toBe(true);
   });
 
-  it('«Restore» needs no confirmation; a refusal shows on the page with the server’s words', async () => {
+  it('«Restore» needs no confirmation; a refusal shows in a toast with the server’s words', async () => {
     const s = await setup();
     await s.status('inactive');
     await s.showOnNewStream(INACTIVE);
     s.answer(409, { error: { code: 'tax.rule_overlaps', message: 'It overlaps another active rule.' } });
     await s.action('r9', 'restore');
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/tax/rules/activate', query: {}, body: { id: 'r9' } }]);
-    expect(s.find('tax-rules-error').text()).toContain('It overlaps another active rule.');
+    expect(toastError).toHaveBeenCalledWith('It overlaps another active rule.');
+    expect(s.wrapper.find('[data-testid="tax-rules-error"]').exists()).toBe(false);
     s.answer(200, rule('r9'));
     await s.action('r9', 'restore');
-    expect(s.find('tax-rules-error').exists()).toBe(false);
+    expect(toastError).toHaveBeenCalledOnce();
   });
 });
 
@@ -444,6 +445,19 @@ describe('RulesPage: the rest', () => {
     expect(s.find('tax-rules-status').findAll('ion-select-option').map((o) => o.text())).toEqual(['Activas', 'Desactivadas', 'Todas']);
     expect(s.prop<Array<{ label: string }>>('actions').map((a) => a.label)).toEqual(['Poner fecha de fin', 'Desactivar', 'Reactivar']);
     expect(s.prop('searchPlaceholder')).toBe('Buscar categoría o país…');
+  });
+
+  // A tablet held upright cut «1 sept 2012» to «1 sept 20…»: the days a rule is valid are the table's own days, which
+  // go in figures in a column short of room instead of losing the year.
+  it('the days a rule is valid are day cells: whole in a column that fits them, in figures in one that does not', async () => {
+    const s = await setup({ locale: 'es' });
+    await s.show(PAGE);
+    const days = s.prop<Array<{ key: string; cellType?: string }>>('columns').filter((c) => c.key.startsWith('valid_'));
+    expect(days.map((c) => [c.key, c.cellType])).toEqual([
+      ['valid_from', 'date'],
+      ['valid_to', 'date'],
+    ]);
+    expect(s.cells('r2').slice(6, 8)).toEqual(['—', '—']);
   });
 });
 

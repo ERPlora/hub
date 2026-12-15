@@ -2,6 +2,7 @@
 // a load that fails says so with «Retry», «Activate» goes once however often it is tapped, and «Delete» waits in a
 // row's «⋮». Each table's test passes its own setup.
 import { DataTable } from '@erplora/ui/components';
+import { toastError } from '@erplora/ui/shell';
 import type { OpName } from '@erplora/ui/sdk';
 import { pressRowAction, rowCells } from '@erplora/ui/testing/data-table';
 import { expect, it } from 'vitest';
@@ -78,7 +79,7 @@ export function itRetriesAFailedLoad(setup: () => Promise<PricingTable>, op: OpN
 type Row = { id: string; is_active: boolean };
 type ListPage = { rows: Row[] };
 
-/** A table's «Activate»: the inactive `row` of `firstPage`, posted to `path`, a refusal said in `errorTestid`. */
+/** A table's «Activate»: the inactive `row` of `firstPage`, posted to `path`; `errorTestid` is the notice it no longer paints. */
 type Activation = { firstPage: ListPage; row: Row; path: string; errorTestid: string };
 
 /** `page` with the row `id` as the server lists it now. */
@@ -89,7 +90,7 @@ const listedAs = (page: ListPage, id: string, isActive: boolean): ListPage => ({
 
 /** A tablet often repeats a tap. «Activate» waits from the first tap until the live list shows the row active, also
  *  after the server answered and before that list arrives: a second tap sends nothing and leaves no error behind. A
- *  refusal undoes the wait and says why above the table. */
+ *  refusal undoes the wait and says why in a toast, which leaves the table where it is. */
 export function itActivatesOnce(setup: () => Promise<PricingTable>, { firstPage, row, path, errorTestid }: Activation): void {
   it('«Activate» tapped again before the row shows active sends nothing more; a refusal says why', async () => {
     const s = await setup();
@@ -112,7 +113,7 @@ export function itActivatesOnce(setup: () => Promise<PricingTable>, { firstPage,
 
     await s.show(listedAs(firstPage, row.id, true), 2);
     expect([waiting(), shown().is_active, activate().hidden?.(shown())]).toEqual([false, true, true]);
-    expect(s.find(errorTestid).exists()).toBe(false);
+    expect(toastError).not.toHaveBeenCalled();
 
     // The refusal reaches another screen: on this one, the same activation right after it went well is the tap repeated.
     const other = await setup();
@@ -120,7 +121,8 @@ export function itActivatesOnce(setup: () => Promise<PricingTable>, { firstPage,
     other.answer(409, { error: { code: 'pricing.refused', message: 'Its customer group no longer exists.' } });
     await pressRowAction(other.wrapper, row.id, 'activate');
     await flush();
-    expect(other.find(errorTestid).text()).toContain('Its customer group no longer exists.');
+    expect(toastError).toHaveBeenCalledWith('Its customer group no longer exists.');
+    expect(other.find(errorTestid).exists()).toBe(false);
     const refused = other.prop<RowAction[]>('actions').find((a) => a.id === 'activate')!;
     const stillInactive = other.prop<Row[]>('rows').find((each) => each.id === row.id)!;
     expect([other.sent().map((call) => call.path), refused.loading?.(stillInactive) === true]).toEqual([[path], false]);

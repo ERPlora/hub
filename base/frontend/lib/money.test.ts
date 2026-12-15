@@ -7,7 +7,7 @@ import moneyFieldEs from '../../../packages/ui/src/components/MoneyInput/locales
 import { business, errorFrame, flush, mountBase, POLISH, subId } from '../__tests__/mount-base';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
-import { amountFilterErrors, filterCents, formatMoney, useBusinessMoney, useBusinessMoneyRead } from './money';
+import { amountFilterErrors, filterCents, formatMoney, perUnitPrice, pricePer, useBusinessMoney, useBusinessMoneyRead } from './money';
 
 /** `pieces` pieces of one screen, each asking for the business's currency. */
 const Probe = defineComponent({
@@ -34,6 +34,35 @@ describe('formatMoney', () => {
 
   it('only takes a number: an amount that may be missing does not compile', () => {
     expectTypeOf(formatMoney).parameter(0).toEqualTypeOf<number>();
+  });
+});
+
+// A product sold by a measure is priced for an amount of it: its price says which, wherever it is written (hub#3632:
+// the label, the product's sheet and the list said «32,00 €» for a kilo of prawns).
+describe('pricePer', () => {
+  it('is what a price is for when that is not one unit: a kilo, a hundred grams, half a litre', () => {
+    expect(pricePer({ price_quantity: '1.000', pricing_unit: 'kg' }, 'es')).toBe('kg');
+    expect(pricePer({ price_quantity: '100.000', pricing_unit: 'g' }, 'es')).toBe('100 g');
+    expect(pricePer({ price_quantity: '0.500', pricing_unit: 'l' }, 'es')).toBe('0,5 l');
+    expect(pricePer({ price_quantity: 1, pricing_unit: 'h' }, 'en')).toBe('h');
+  });
+
+  it('is nothing for a price of one unit', () => {
+    expect(pricePer({ price_quantity: '1.000', pricing_unit: 'ud' }, 'es')).toBe('');
+    expect(pricePer({ price_quantity: '1', pricing_unit: '' }, 'es')).toBe('');
+  });
+});
+
+describe('perUnitPrice', () => {
+  it('writes a price with what it is for when that is not one unit, and a price for units as written', () => {
+    expect(perUnitPrice('32,00 €', { price_quantity: '1.000', pricing_unit: 'kg' }, 'es')).toBe('32,00 € / kg');
+    expect(perUnitPrice('6,50 €', { price_quantity: '100.000', pricing_unit: 'g' }, 'es')).toBe('6,50 € / 100 g');
+    expect(perUnitPrice('€6.50', { price_quantity: '1500.000', pricing_unit: 'g' }, 'en')).toBe('€6.50 / 1,500 g');
+    expect(perUnitPrice('7,50 €', { price_quantity: '1.000', pricing_unit: 'ud' }, 'es')).toBe('7,50 €');
+  });
+
+  it('leaves the dash of an unknown money alone: there is no price to say what it is for', () => {
+    expect(perUnitPrice('—', { price_quantity: '1.000', pricing_unit: 'kg' }, 'es')).toBe('—');
   });
 });
 

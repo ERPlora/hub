@@ -1,6 +1,7 @@
 {
   "pricing": {
     "title": "Tarifas",
+    "views": { "label": "Tarifas y descuentos", "lists": "Tarifas", "rules": "Descuentos" },
     "yes": "Sí",
     "no": "No",
     "none": "—",

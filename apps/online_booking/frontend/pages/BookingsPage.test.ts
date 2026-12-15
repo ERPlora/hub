@@ -4,8 +4,8 @@
 // column filters, 50 a page. Per row Confirm, Complete, No-show, Cancel (with its dialog and
 // reason) and Delete (with its confirmation, only for who may delete), greyed out when the state does not
 // allow them (the diary's rules). Changes come back through the stream.
-import { ConfirmDialog, DataTable, EmptyState, InlineFeedback } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -205,9 +205,8 @@ describe('BookingsPage', () => {
     s.answer(409, { error: { code: 'appointment.no_show_too_early', message: 'It is not the appointment’s time yet.' } });
     s.table().vm.$emit('action', { actionId: 'no_show', row: ROWS[1] });
     await settle();
-    const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'ob-bookings-row-error');
-    expect(banner?.text()).toContain('It is not the appointment’s time yet.');
-    expect(banner?.props('heading')).toBe('The booking could not be updated');
+    expect(toastError).toHaveBeenCalledWith('It is not the appointment’s time yet.');
+    expect(s.wrapper.find('[data-testid="ob-bookings-row-error"]').exists()).toBe(false);
   });
 
   it('cancelling opens its dialog for that booking', async () => {

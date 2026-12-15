@@ -1,5 +1,7 @@
-// How a DataTable list shares its width: what it paints column by column, read from the page.
+// How a DataTable list shares its width: what it paints column by column, read from the page as a tablet paints it.
 import { expect, type Locator } from '@playwright/test';
+
+import { inRoboto } from './text-cut';
 
 /** What the list paints, column by column: its width, how far its cells drift from its header (px), the texts
  *  it cuts (header label included) and the room its cells leave beside their text (px; negative = cut). */
@@ -32,6 +34,15 @@ async function painted(table: Locator): Promise<Painted> {
       const cut = label.scrollWidth > label.clientWidth || label.scrollHeight > label.clientHeight || below;
       return cut ? [`header ${label.textContent?.trim()}`] : [];
     };
+    // What a cell's text paints: a part clipped away whole (a day's long form, once it gave way to figures) is for screen
+    // readers, as text-cut.ts reads it, so the width and the text are those of the rest.
+    const away = (part: Element): boolean => getComputedStyle(part).clipPath === 'inset(50%)';
+    const paintedOf = (span: HTMLElement): { width: number; text: string } => {
+      const parts = [...span.children].filter((part) => !away(part));
+      if (parts.length === span.children.length) return { width: span.scrollWidth, text: span.textContent?.trim() ?? '' };
+      const right = Math.max(0, ...parts.map((part) => part.getBoundingClientRect().right));
+      return { width: Math.ceil(right - span.getBoundingClientRect().left), text: parts.map((part) => part.textContent).join('').trim() };
+    };
     const columns = headers.map((header, index) => {
       const own = header.getBoundingClientRect();
       const cut = headerCut(header);
@@ -43,10 +54,11 @@ async function painted(table: Locator): Promise<Painted> {
         drift = Math.max(drift, Math.abs(box.left - own.left), Math.abs(box.right - own.right));
         // The cell paints its text inside its content box (DataTableCell), never straight in the <td>.
         for (const span of cell.querySelectorAll<HTMLElement>(':scope > .data-table__cell-content > span')) {
-          if (span.scrollWidth > span.clientWidth) cut.push(span.textContent?.trim() ?? '');
+          const painted = paintedOf(span);
+          if (painted.width > span.clientWidth) cut.push(painted.text);
           const style = getComputedStyle(cell);
           const inside = cell.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-          room = Math.min(room, inside - span.scrollWidth);
+          room = Math.min(room, inside - painted.width);
         }
       }
       return {
@@ -61,8 +73,10 @@ async function painted(table: Locator): Promise<Painted> {
   });
 }
 
-/** `painted` once two readings in a row agree: the list settles on its own resize in a few frames. */
+/** `painted` in Roboto, the tablets' font, once two readings in a row agree: the list settles on its own resize, and on
+ *  its font, in a few frames. */
 export async function steady(table: Locator): Promise<Painted> {
+  expect(await inRoboto(table.page()), 'the list drawn in Roboto').toBe(true);
   let seen: Painted | undefined;
   let last = '';
   await expect

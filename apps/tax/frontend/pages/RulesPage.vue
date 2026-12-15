@@ -15,10 +15,9 @@ import {
   type DataTableFilters,
   DataTable,
   EmptyState,
-  InlineFeedback,
 } from '@erplora/ui/components';
 import { useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -31,7 +30,7 @@ import { useLiveList } from '../composables/useLiveList';
 import { useServerTable } from '../composables/useServerTable';
 import { useLocale, useT } from '../composables/useT';
 import { countryChoices } from '../lib/countries';
-import { formatDate, formatPercent } from '../lib/format';
+import { formatPercent } from '../lib/format';
 import { categoryFilter } from '../lib/pickers';
 import { OPERATION_CLASSES, ruleName, TAX_TYPES } from '../lib/rules';
 import type { RuleListIn, RuleOut, RuleStatusFilter } from '../operations/rules';
@@ -83,8 +82,8 @@ const filterFields = computed<DataTableFilterField[]>(() => [{ type: 'text', key
 
 // ── Columns ────────────────────────────────────────────────────────────────────────────────────
 const dash = (value: unknown): string => (value === null || value === undefined || value === '' ? '—' : String(value));
-/** A rule's day in the reader's language, «—» for an open end. */
-const day = (value: unknown): string => (typeof value === 'string' && value ? formatDate(value, locale.value) : '—');
+/** What a day column says for a rule without that day (an open end); the table writes a day itself. */
+const noDay = (): string => '—';
 /** The qualification, with the exemption reason of an exempt rule («Exempt · E1»). */
 const qualification = (row: RuleOut): string =>
   [t(`tax.classes.${row.operation_class}`), row.operation_class === 'exempt' ? row.exempt_reason : null].filter(Boolean).join(' · ');
@@ -142,14 +141,13 @@ const columns = computed<DataTableColumn<RuleOut>[]>(() => [
     format: (_, row) => qualification(row),
     filter: { type: 'select', options: OPERATION_CLASSES.map((value) => ({ value, label: t(`tax.classes.${value}`) })) },
   },
-  { key: 'valid_from', label: t('tax.rules.columns.validFrom'), sortable: true, priority: 4, format: day },
-  { key: 'valid_to', label: t('tax.rules.columns.validTo'), sortable: true, priority: 5, format: day },
+  { key: 'valid_from', label: t('tax.rules.columns.validFrom'), sortable: true, priority: 4, cellType: 'date', format: noDay },
+  { key: 'valid_to', label: t('tax.rules.columns.validTo'), sortable: true, priority: 5, cellType: 'date', format: noDay },
   { key: 'is_active', label: t('tax.rules.columns.active'), sortable: true, priority: 8, format: (value) => (value ? t('tax.yes') : t('tax.no')) },
 ]);
 
 // ── Row actions ────────────────────────────────────────────────────────────────────────────────
 /** A row action that has no dialog to show its refusal (Restore) says it on the page. */
-const pageError = ref('');
 const restoring = ref<string | null>(null);
 
 const actions = computed<DataTableAction<RuleOut>[]>(() =>
@@ -183,7 +181,7 @@ async function restore(row: RuleOut): Promise<void> {
   try {
     await activation.run({ id: row.id });
   } catch (err) {
-    pageError.value = err instanceof Error ? err.message : String(err);
+    toastError(err instanceof Error ? err.message : String(err));
   } finally {
     restoring.value = null;
   }
@@ -192,7 +190,6 @@ async function restore(row: RuleOut): Promise<void> {
 function onAction({ actionId, row }: { actionId: string; row: RuleOut }): void {
   // The server checks the permission on every command; the page does not offer what it would refuse.
   if (!canManage.value) return;
-  pageError.value = '';
   if (actionId === 'end' && row.is_active) {
     ending.value = row;
     endOpen.value = true;
@@ -218,7 +215,6 @@ async function deactivate(): Promise<void> {
 
 const creating = ref(false);
 function create(): void {
-  pageError.value = '';
   creating.value = true;
 }
 </script>
@@ -237,13 +233,6 @@ function create(): void {
       :read-only="!canManage"
     />
     <SetupNotice v-if="canManage" />
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      data-testid="tax-rules-error"
-    >
-      {{ pageError }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

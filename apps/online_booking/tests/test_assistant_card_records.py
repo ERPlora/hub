@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 from django.apps import apps
+from django.contrib.auth import get_user_model
 from django.utils import timezone
 from live.context import OperationContext, Scope
 from live.operations import get
@@ -48,6 +49,8 @@ ON_A_BOOKING = [
 ]
 #: The diary's two permissions to read an appointment: all of them, or one's own.
 READS_THE_DIARY = {"appointment.view_appointment", "appointment.view_own_appointment"}
+#: The inbox's permissions to act on a booking: confirming; completing, a no-show and cancelling; deleting.
+ACTS_ON_THE_INBOX = {"online_booking.confirm_booking", "online_booking.change_booking", "online_booking.delete_booking"}
 
 #: How the diary says Lucía's booking of Tuesday at 10:00 with Ana, and Pablo's of Wednesday at 17:30 with Bea.
 LUCIAS = {
@@ -140,11 +143,18 @@ def test_a_booking_sent_by_its_number_is_said_as_the_diary_does(write, language)
 
 
 @HUB_DB
-def test_a_booking_by_a_number_the_person_may_not_read_in_the_diary_is_left_out():
+def test_a_booking_by_a_number_the_person_may_not_act_on_is_left_out():
+    """The number is read as the write finds the booking (hub#3364): whoever may do none of the inbox's writes is told
+    no booking, nor is a person whose own agenda it is not, as the diary's rule says."""
     salon = make_salon()
     sent = {"number": salon.lucias.number}
     assert shown("online_booking.booking.confirm", sent) == {"number": LUCIAS["en"]}  # positive control
-    assert shown("online_booking.booking.confirm", sent, ctx=without(READS_THE_DIARY)) == {}
+    assert shown("online_booking.booking.confirm", sent, ctx=without(ACTS_ON_THE_INBOX)) == {}
+    stranger = get_user_model().objects.create_user(username="nobody", password="pw")
+    whole_agenda = dataclasses.replace(as_admin(), actor=stranger)
+    assert shown("online_booking.booking.confirm", sent, ctx=whole_agenda) == {"number": LUCIAS["en"]}
+    own_agenda = dataclasses.replace(without({"appointment.view_appointment"}), actor=stranger)
+    assert shown("online_booking.booking.confirm", sent, ctx=own_agenda) == {}
 
 
 @HUB_DB

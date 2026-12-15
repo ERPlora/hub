@@ -27,6 +27,7 @@ import { EMPLOYEE } from './saas-sign-in';
 import { A, SAAS } from './stack';
 import { cleanUp as cleanUpCards } from './customer-helpers';
 import { filterBy, noHorizontalScroll, settled } from './service-helpers';
+import { toastSaying } from './toast-helpers';
 import {
   cleanUp,
   e2ePhone,
@@ -225,7 +226,7 @@ test('the owner reads, answers, organises and erases a WhatsApp conversation; th
   });
   await confirm.locator('.ep-form-modal__submit').click();
   await expect(confirm).toBeHidden();
-  await expect(shown(page).locator('[data-testid=whatsapp-inbox-erased]')).toContainText('The data of this number has been erased.');
+  await expect(toastSaying(page, 'The data of this number has been erased.')).toBeVisible();
   await expect(rowOf(page, phone)).toHaveCount(0);
 });
 

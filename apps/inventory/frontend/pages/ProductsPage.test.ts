@@ -4,7 +4,7 @@
 // —, «Search product…», sort by column, the filters behind the table's funnel (name, SKU, price and stock
 // ranges, status), 50 a page.
 import { EmptyState } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import type { DataTableColumn } from '@erplora/ui/components';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { IonToggle } from '@ionic/vue';
@@ -48,6 +48,19 @@ describe('ProductsPage: the list', () => {
     expect(s.rows()[0].text()).toContain(formatMoney(220, 'en', { currency: 'EUR', decimals: 2 }));
     // The stock has its own hook, exact: a SKU may contain the same figure.
     expect(s.wrapper.findAll('[data-testid="inventory-product-stock"]').map((c) => c.text())).toEqual(['5', '—', '5']);
+  });
+
+  // hub#3632: a product sold by a measure is priced for an amount of it, and its price says which («€32.00 / kg»).
+  it('a product sold by weight shows what its price is for: a kilo, or a hundred grams', async () => {
+    const s = await setup();
+    const prawns = product({ id: 'p7', name: 'Prawns', sku: 'GAM-1', price: 3200, unit: 'kg', pricing_unit: 'kg' });
+    const saffron = product({ id: 'p8', name: 'Saffron', sku: 'AZA-1', price: 650, unit: 'g', price_quantity: '100.000', pricing_unit: 'g' });
+    await s.show(page([prawns, saffron, product()], 3));
+    expect([rowCells(s.wrapper, 'p7')[2], rowCells(s.wrapper, 'p8')[2], rowCells(s.wrapper, 'p1')[2]]).toEqual([
+      '€32.00 / kg',
+      '€6.50 / 100 g',
+      '€2.20',
+    ]);
   });
 
   // INVENTORY-F32: before the name, in its own cell, the photo's thumbnail, or the products' icon when it has none.
@@ -123,7 +136,7 @@ describe('ProductsPage: the list', () => {
     expect(floor(), 'the chip gone, the room goes with it').toBeUndefined();
   });
 
-  it('the switch activates or deactivates the product; a refusal is said above the table', async () => {
+  it('the switch activates or deactivates the product; a refusal is said in a toast', async () => {
     const s = await setup({}, () => ok(COFFEE));
     await s.show(LIST);
     await s.wrapper.findAllComponents(IonToggle)[0].setValue(false);
@@ -132,7 +145,8 @@ describe('ProductsPage: the list', () => {
     s.net.onApi(api(() => refusal(403, 'permission_denied', 'You do not have permission.')));
     await s.wrapper.findAllComponents(IonToggle)[0].setValue(true);
     await flush();
-    expect(s.testid('inventory-products-page-error').text()).toContain('You do not have permission.');
+    expect(toastError).toHaveBeenLastCalledWith('You do not have permission.');
+    expect(s.wrapper.find('[data-testid="inventory-products-page-error"]').exists()).toBe(false);
   });
 
   it('a switch the server refuses goes back to where it was', async () => {
@@ -145,7 +159,8 @@ describe('ProductsPage: the list', () => {
     await flush();
     await flush();
     expect(s.calls('/api/inventory/products/update')).toHaveLength(1);
-    expect(s.testid('inventory-products-page-error').text()).toContain('You do not have permission.');
+    expect(toastError).toHaveBeenLastCalledWith('You do not have permission.');
+    expect(s.wrapper.find('[data-testid="inventory-products-page-error"]').exists()).toBe(false);
     expect(element().checked).toBe(true);
   });
 

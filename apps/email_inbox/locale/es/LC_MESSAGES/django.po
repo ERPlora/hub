@@ -626,11 +626,11 @@ msgid "You signed in with another Microsoft account. Sign in with %(address)s on
 msgstr "Has entrado con otra cuenta de Microsoft. Entra con %(address)s en la página de Microsoft."
 
 msgid ""
-"Your Microsoft account has no access to %(address)s. Ask whoever manages your Microsoft 365 for full access to "
-"that mailbox and permission to send as it."
+"You signed in to Microsoft as %(signed_in)s, which cannot open %(address)s. Sign in with that mailbox's account, "
+"or with one that has full access to it and permission to send as it."
 msgstr ""
-"Tu cuenta de Microsoft no tiene acceso a %(address)s. Pide a quien administra tu Microsoft 365 acceso total a ese "
-"buzón y permiso para enviar como él."
+"Has entrado en Microsoft con %(signed_in)s, que no puede abrir %(address)s. Entra con la cuenta de ese buzón o con "
+"una que tenga acceso total a él y permiso para enviar como él."
 
 msgid "Microsoft refuses: %(reason)s"
 msgstr "Microsoft lo rechaza: %(reason)s"

@@ -59,10 +59,30 @@ describe('RefundLines', () => {
     expect(prop(s.check('a').element, 'disabled')).toBe(false);
   });
 
+  it('unmarking a line whose units were no whole number lets the refund go: its box is gone, so nothing holds it', async () => {
+    const s = await setup({ b: 2000 });
+    await ionValue(s.find('refund-line-units-b').element, '1,5', 'ionInput');
+    expect(s.wrapper.emitted('update:held')?.at(-1)).toEqual([true]);
+    await s.tick('b', false);
+    expect(s.wrapper.emitted('update:held')?.at(-1)).toEqual([false]);
+    await s.wrapper.setProps({ picked: {} });
+    await s.tick('b', true);
+    await s.wrapper.setProps({ picked: { b: 2000 } });
+    expect(prop(s.find('refund-line-units-b').element, 'errorText') || undefined).toBeUndefined();
+  });
+
   it('a line partly returned says how much already went back', async () => {
     const s = await setup();
     expect(s.find('refund-line-partly-b').text()).toBe('1 of 3 already returned');
     expect(s.find('refund-line-partly-a').exists()).toBe(false);
+  });
+
+  it('a line sold by the kilo says what went back in kilos, never as units (hub#3632)', async () => {
+    const kilos = [line('k', { name: 'Gambas', unit: 'kg', quantity: '3.000', returned: '1.000', left: '2.000', line_total: 9600 })];
+    const en = await mountSale(RefundLines, { props: { lines: kilos, picked: {}, money: EUR }, locale: 'en' });
+    expect(plain(en.find('refund-line-partly-k').text())).toBe('1 kg of 3 kg already returned');
+    const es = await mountSale(RefundLines, { props: { lines: kilos, picked: {}, money: EUR }, locale: 'es' });
+    expect(plain(es.find('refund-line-partly-k').text())).toBe('Ya devuelto: 1 kg de 3 kg');
   });
 
   it('marking a line takes all that is left of it; unmarking drops it', async () => {
@@ -77,16 +97,32 @@ describe('RefundLines', () => {
   it('with two or more whole units left, «Units that go back» narrows a marked line (1…left)', async () => {
     const s = await setup({ b: 2000, d: 532 });
     const units = s.find('refund-line-units-b');
-    expect([prop(units.element, 'label'), prop(units.element, 'value'), prop(units.element, 'min'), prop(units.element, 'max')]).toEqual([
+    expect([prop(units.element, 'label'), prop(units.element, 'value'), prop(units.element, 'type'), prop(units.element, 'inputmode')]).toEqual([
       'Units that go back',
       '2',
-      1,
-      2,
+      'text',
+      'numeric',
     ]);
     await ionValue(units.element, '1', 'ionInput');
     expect(s.emitted().at(-1)).toEqual({ b: 1000, d: 532 });
     await ionValue(units.element, '9', 'ionInput');
     expect(s.emitted().at(-1)).toEqual({ b: 2000, d: 532 });
+    // Units with decimals («1,5», «1.5») are neither rounded nor dropped unseen: the box says they must be whole.
+    // and the refund is held while it says so (`held`).
+    for (const typed of ['1,5', '1.5']) {
+      await ionValue(units.element, typed, 'ionInput');
+      expect([s.emitted().at(-1), prop(units.element, 'errorText'), s.wrapper.emitted('update:held')?.at(-1)]).toEqual([
+        { b: 2000, d: 532 },
+        'Enter a whole number of units.',
+        [true],
+      ]);
+    }
+    await ionValue(units.element, '1', 'ionInput');
+    expect([s.emitted().at(-1), prop(units.element, 'errorText') || undefined, s.wrapper.emitted('update:held')?.at(-1)]).toEqual([
+      { b: 1000, d: 532 },
+      undefined,
+      [false],
+    ]);
     // A weighed line, or one with a single unit left, goes back whole.
     expect(s.find('refund-line-units-d').exists()).toBe(false);
     expect(s.find('refund-line-units-a').exists()).toBe(false);
@@ -95,7 +131,7 @@ describe('RefundLines', () => {
   it('speaks Spanish', async () => {
     const s = await setup({}, 'es');
     expect(s.find('refund-lines-title').text()).toBe('Qué se devuelve');
-    expect(s.find('refund-line-partly-b').text()).toBe('1 de 3 ya devueltas');
+    expect(s.find('refund-line-partly-b').text()).toBe('Ya devuelto: 1 de 3');
     expect(s.find('refund-line-amount-c').text()).toBe('Ya devuelta');
     const s2 = await setup({ b: 2000 }, 'es');
     expect(prop(s2.find('refund-line-units-b').element, 'label')).toBe('Unidades que vuelven');

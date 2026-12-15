@@ -2,9 +2,9 @@
 // RESERVATION-F01: «Add slot» — the Day of the week (the weekday of the day on screen first), From, To,
 // Max reservations (10) and, optionally, Max guests; «Create slot». The slots of a day never overlap: the
 // server says which one it overlaps, on top and under «From».
-import { FormModal, isoTime, TimeField } from '@erplora/ui/components';
+import { DecimalInput, FormModal, isoTime, serverWhole, TimeField } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
-import { IonInput, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
@@ -26,7 +26,8 @@ const max = ref('10');
 const maxCovers = ref('');
 const failure = ref<ApiError | null>(null);
 
-const number = (value: string): number | null => (/^\d+$/.test(value.trim()) ? Number(value.trim()) : null);
+/** A typed count as the server takes it: a whole number, or what was typed for it to refuse; `null` empty. */
+const number = (value: string): number | null => serverWhole(value) as number | null;
 const ready = computed(() => !!start.value && !!end.value && !!number(max.value));
 
 watch(
@@ -58,9 +59,6 @@ async function save(): Promise<void> {
     failure.value = error as ApiError;
   }
 }
-
-const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
-const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 </script>
 
 <template>
@@ -117,36 +115,24 @@ const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'i
           />
         </div>
         <div class="reservation-slot-form__pair">
-          <ion-input
-            data-testid="reservation-slot-form-max_reservations"
+          <DecimalInput
+            whole
+            testid="reservation-slot-form-max_reservations"
             name="max_reservations"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            :value="max"
+            :model-value="max"
             :label="$t('reservation.availability.slotForm.max')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.max_reservations"
-            :class="invalid(fieldErrors.max_reservations)"
-            @ion-input="max = text($event.detail.value)"
+            @update:model-value="max = $event"
           />
-          <ion-input
-            data-testid="reservation-slot-form-max_covers"
+          <DecimalInput
+            whole
+            testid="reservation-slot-form-max_covers"
             name="max_covers"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            :value="maxCovers"
+            :model-value="maxCovers"
             :label="$t('reservation.availability.slotForm.maxCovers')"
             :helper-text="$t('reservation.availability.slotForm.optional')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.max_covers"
-            :class="invalid(fieldErrors.max_covers)"
-            @ion-input="maxCovers = text($event.detail.value)"
+            @update:model-value="maxCovers = $event"
           />
         </div>
       </div>

@@ -4,7 +4,10 @@
 // alone what is whole, what a title gives whole, what scrolls, what is hidden on purpose and a form field's value.
 import { expect, type Page, test } from '@playwright/test';
 
-import { type CutText, cutTexts, measureInOneFont } from './text-cut';
+import { type CutText, cutTexts, inRoboto, measureInOneFont } from './text-cut';
+
+// In Chrome, as the walk measures: it lays out a field otherwise than Playwright's own Chromium.
+test.use({ channel: 'chrome' });
 
 /** A page of `body` at 390 × 844, in the font of the Hub's pages; inside `whole`, every text must read whole. */
 async function pageOf(page: Page, body: string, whole?: string): Promise<CutText[]> {
@@ -45,6 +48,29 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, `<button title="Otra cosa"><span style="display: block; ${ellipsis}">${LONG}</span></button>`)).toEqual([
       { kind: 'ellipsis', box: 'span', text: LONG },
     ]);
+  });
+
+  // A table's day «1 sept 2012» a pixel wider than its cell read «1 sept 20…» on a tablet, and the measure said whole.
+  test('e2e-text-cut: «…» the box draws for a text one or two pixels too wide is cut short; with room for it, whole', async ({ page }) => {
+    const day = '1 sept 2012';
+    await pageOf(page, `<span id="need" style="white-space: nowrap">${day}</span>`);
+    const need = await page.locator('#need').evaluate((el) => el.getBoundingClientRect().width);
+    const cell = (width: number) => `<div class="day" style="${NOWRAP}; text-overflow: ellipsis; width: ${width}px">${day}</div>`;
+    expect(await pageOf(page, cell(Math.floor(need) - 1))).toEqual([{ kind: 'ellipsis', box: 'div.day', text: day }]);
+    expect(await pageOf(page, cell(Math.ceil(need)))).toEqual([]);
+    const twoTexts = `<div class="day" style="${NOWRAP}; text-overflow: ellipsis; width: ${Math.floor(need) - 1}px"><b>1 sept</b> 2012</div>`;
+    expect(await pageOf(page, twoTexts), 'only the text that runs into the «…» is cut short').toEqual([
+      { kind: 'ellipsis', box: 'div.day', text: '2012' },
+    ]);
+  });
+
+  test('e2e-text-cut: a text clipped a few pixels past its box with no «…» is cut; one a pixel past is whole', async ({ page }) => {
+    const name = 'Lucía Gómez';
+    await pageOf(page, `<span id="need" style="white-space: nowrap">${name}</span>`);
+    const need = await page.locator('#need').evaluate((el) => el.getBoundingClientRect().width);
+    const box = (width: number) => `<div class="name" style="${NOWRAP}; width: ${width}px">${name}</div>`;
+    expect(await pageOf(page, box(Math.floor(need) - 6))).toEqual([{ kind: 'cut', box: 'div.name', text: name }]);
+    expect(await pageOf(page, box(Math.ceil(need) - 1))).toEqual([]);
   });
 
   test('e2e-text-cut: a line that pokes a pixel past its box is whole; one half hidden is cut', async ({ page }) => {
@@ -120,6 +146,20 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, field(200, 'value="Ana"')), 'with a value, the hint does not show').toEqual([]);
   });
 
+  test('e2e-text-cut: a field’s hint is measured against the room its padding leaves, to the pixel', async ({ page }) => {
+    const hint = 'Buscar nº, cliente, teléfono, servicio…';
+    const wide = await page.evaluate((text) => {
+      const pen = document.createElement('canvas').getContext('2d');
+      if (!pen) throw new Error('no canvas to measure the hint');
+      pen.font = '17px Arial';
+      return Math.ceil(pen.measureText(text).width);
+    }, hint);
+    const field = (room: number) =>
+      `<input class="search" placeholder="${hint}" style="box-sizing: border-box; width: ${room + 38}px; padding: 0 8px 0 30px; border: 0; font: 17px Arial; text-overflow: ellipsis">`;
+    expect(await pageOf(page, field(wide)), 'a hint as wide as the room its padding leaves').toEqual([]);
+    expect(await pageOf(page, field(wide - 6))).toEqual([{ kind: 'ellipsis', box: 'input.search', text: hint }]);
+  });
+
   test('e2e-text-cut: what a field holds reads whole only where the screen must show it, in a line or over its lines', async ({ page }) => {
     const text = '¡Feliz cumpleaños de parte de todo el equipo!';
     const inLine = (width: number) => `<div class="value"><input class="part" value="${text}" style="width: ${width}px; font: 16px Arial"></div>`;
@@ -177,17 +217,52 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
   });
 });
 
-test('e2e-text-cut: every page of the measure, also after it reloads itself, is drawn in Arial', async ({ browser }) => {
+/** How the page draws «Número de factura (opcional)» in the Hub's font: the face it found, and its width beside the
+ *  same text in Roboto and in Arial named outright. */
+const drawn = (page: Page) =>
+  page.evaluate(async () => {
+    await document.fonts.ready;
+    const widthIn = (font: string): number => {
+      const span = document.createElement('span');
+      span.style.cssText = `font: 16px ${font}; white-space: nowrap`;
+      span.textContent = 'Número de factura (opcional)';
+      document.body.append(span);
+      const width = span.getBoundingClientRect().width;
+      span.remove();
+      return width;
+    };
+    return {
+      loaded: [...document.fonts].some((face) => face.family.replace(/"/g, '') === 'Roboto' && face.status === 'loaded'),
+      hub: widthIn('var(--ion-font-family)'),
+      roboto: widthIn('Roboto'),
+      arial: widthIn('Arial'),
+    };
+  });
+
+// The tablets draw the Hub in Roboto, and a cut that only Roboto makes (a day of Taxes › Rules) passed the measure in Arial.
+test('e2e-text-cut: every page and frame of the measure, also after it reloads itself, is drawn in Roboto from the package, whatever fonts the machine has', async ({
+  browser,
+}) => {
   const context = await browser.newContext();
   try {
     await measureInOneFont(context);
     const page = await context.newPage();
-    const fontOf = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--ion-font-family'));
-    await page.goto('data:text/html,<!doctype html><html><body>Agenda</body></html>');
-    expect(await fontOf()).toContain('Arial');
+    await page.goto('data:text/html,<!doctype html><html><body>Agenda<iframe srcdoc="Agenda"></iframe></body></html>');
+    const seen = await drawn(page);
+    expect(seen.loaded, 'Roboto loaded from the package, not looked up among the machine’s fonts').toBe(true);
+    expect(seen.hub, 'the Hub’s font is Roboto').toBe(seen.roboto);
+    expect(seen.hub, 'and not Arial').not.toBe(seen.arial);
+    const frame = page.frames()[1];
+    expect(await frame.evaluate(() => [...document.fonts].some((face) => face.family.replace(/"/g, '') === 'Roboto')), 'a frame such as the website’s preview').toBe(true);
     await page.reload();
-    expect(await fontOf(), 'after the page reloads itself').toContain('Arial');
+    expect((await drawn(page)).hub, 'after the page reloads itself').toBe(seen.roboto);
   } finally {
     await context.close();
   }
+});
+
+// The walk checks each screen's font before it measures: a page whose policy refused Roboto would be measured in another.
+test('e2e-text-cut: a page that refuses Roboto is said to, not taken as drawn in it', async ({ page }) => {
+  await page.goto(`data:text/html,<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="font-src 'none'"></head><body>Agenda</body></html>`);
+  expect(await inRoboto(page)).toBe(false);
 });

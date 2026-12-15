@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// The table's check at the top of its page (REDSYS-F03, REDSYS-F04), when the customer may pay it by card: «See the
-// check» opens «Your check», read again then, and back from the bank «Your payment» says how the payment went. What it
-// shows the page reads as it opens (`useTablePay`); here the check is also read again when the restaurant accepts an
-// order of the table.
+// The table's check at the top of its page (ONLINE_ORDER-F06), whoever rang up what it has: «See the check» opens «Your
+// check», read again then, where the customer pays it by card when they may (REDSYS-F03, REDSYS-F04), and back from the
+// bank «Your payment» says how the payment went. What it shows the page reads as it opens and keeps up to date
+// (`useTablePay`); here the check is also read again when the restaurant accepts an order of the table.
 import { formatMoney, InlineFeedback, type Money } from '@erplora/ui/components';
-import { IonButton } from '@ionic/vue';
+import { IonButton, IonText } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
@@ -15,9 +15,9 @@ import TablePayment from './TablePayment.vue';
 
 const props = defineProps<{ pay: TablePay; money: Money | undefined; orders: PublicOrderOut[] }>();
 const { t, locale } = useBaseI18n();
-const { check, offered, loading, failed, load, paying, payError, payment, late, reconnecting } = props.pay;
+const { check, shown, loading, failed, stale, load, reread, paying, payError, payment, late, reconnecting } = props.pay;
 const sheetOpen = ref(false);
-const total = computed(() => formatMoney(offered.value?.total ?? 0, locale.value, props.money));
+const total = computed(() => formatMoney(shown.value?.total ?? 0, locale.value, props.money));
 
 function openCheck(): void {
   payError.value = null;
@@ -25,13 +25,13 @@ function openCheck(): void {
   void load();
 }
 
-// Nothing left to pay, the sheet has nothing to show; a refusal stays to be read.
+// Nothing left on the check, the sheet has nothing to show; a refusal stays to be read.
 watch(check, (now) => {
-  if (sheetOpen.value && !now?.payable && !payError.value && !failed.value) sheetOpen.value = false;
+  if (sheetOpen.value && !now?.lines.length && !payError.value && !failed.value) sheetOpen.value = false;
 });
 watch(
   () => props.orders.filter((order) => order.status === 'accepted').length,
-  () => void load(),
+  () => void reread(),
 );
 </script>
 
@@ -61,7 +61,7 @@ watch(
     </template>
   </InlineFeedback>
   <ion-button
-    v-if="offered"
+    v-if="shown"
     class="ion-margin-top"
     expand="block"
     fill="outline"
@@ -70,6 +70,17 @@ watch(
   >
     {{ t('online_order.check.view', { total }) }}
   </ion-button>
+  <ion-text
+    v-if="shown && stale"
+    color="medium"
+  >
+    <p
+      role="status"
+      data-testid="oo-check-reconnecting"
+    >
+      {{ t('online_order.orders.reconnecting') }}
+    </p>
+  </ion-text>
   <CheckSheet
     v-model:open="sheetOpen"
     :check="check"

@@ -10,15 +10,17 @@ from uuid import UUID
 from django.db.models import QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
-from live.errors import NotFound
+from live.errors import InvalidPayload, NotFound
 
 from apps.email_inbox.models import Account, AccountAccess, Conversation
 from base.api_keys import KeyCaller
 from base.models import HubUser
 from base.permissions import is_a_person
+from base.queries.people import team_name
 
 NO_ACCESS_CODE = "email_inbox.no_access"
 NO_ACCESS = _("You have no access to this email account.")
+NO_ACCESS_FOR = _("%(name)s has no access to this email account.")
 
 
 def _reads_as(ctx: OperationContext) -> str | None:
@@ -74,3 +76,11 @@ def conversation(ctx: OperationContext, conversation_id: UUID | str, *, lock: bo
 def has_access(account: Account, person: HubUser) -> bool:
     """Whether ``person`` is on ``account``'s access list: who a conversation of it may be assigned to."""
     return AccountAccess.objects.filter(account=account, person=person).exists()
+
+
+def refuse_without_access(account: Account, person: HubUser) -> None:
+    """Refuse giving a conversation of ``account`` to ``person`` when they are not on its access list, on
+    ``assignee``: assigning refuses it, and so does the assistant's check before its card."""
+    if not has_access(account, person):
+        message = str(NO_ACCESS_FOR % {"name": team_name(person, person.own_name)})
+        raise InvalidPayload(message, fields={"assignee": message})

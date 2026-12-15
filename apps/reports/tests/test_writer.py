@@ -113,6 +113,17 @@ def test_the_model_is_told_to_write_the_dates_and_the_amounts_of_the_texts_with_
     assert "write no period" in writer.WRITE
 
 
+def test_a_source_the_period_does_not_date_holds_every_day_and_the_code_keeps_the_period_in_it():
+    """«This month's expenses» from a list the period does not filter: summed whole, it would give every expense."""
+    assert (
+        "already filtered by its filters, and by the report's period when the source says the period sets its dates. A "
+        "source that has no dates of the period holds every day: when what is asked is about the period, keep only its "
+        "rows whose date is within it."
+    ) in " ".join(writer.WRITE.split())
+    assert "Use them to name the period and to keep it in a source that has no dates of the period." in writer.WRITE
+    assert "the data is already filtered by it" not in writer.WRITE
+
+
 def test_the_model_marks_the_columns_of_amounts_and_percentages_of_a_table_and_keeps_them_numbers():
     for said in ('show.table(dataframe, formats={"<column>": "currency" | "percent"})', "kept as numbers"):
         assert said in writer.WRITE, said

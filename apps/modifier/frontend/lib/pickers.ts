@@ -1,8 +1,7 @@
-// The searches behind the modifier forms' pickers (`Combo` of @erplora/ui): each asks the server for what
-// the person types, 20 at a time, and turns every row into an option. The required apps' lists are read
-// through their own operations (Inventory, Taxes), never their models. A tax category is chosen by its
-// key (what the option saves), named by its translated name and its rate in force; the rest by id.
-import type { ComboOption, ComboSearch } from '@erplora/ui/components';
+// The search behind the option form's tax category picker (`Combo` of @erplora/ui): it asks Taxes, through its own
+// operation and never its models, for what the person types, 20 at a time, and turns every row into an option. A tax
+// category is chosen by its key (what the option saves), named by its translated name and its rate in force.
+import type { ComboSearch } from '@erplora/ui/components';
 import type { LiveClient } from '@erplora/ui/sdk';
 
 /** Options asked at once: the person narrows them by typing. */
@@ -38,19 +37,5 @@ export function searchTaxCategories(client: LiveClient, t: Translate, locale: st
   return async (query) => {
     const page = await client.api.call('tax.category.list', { ...search(query), limit: PAGE, sort: 'display_name' });
     return page.rows.map((row) => ({ id: row.key, label: taxOptionLabel(row, t, locale) }));
-  };
-}
-
-export function searchProducts(client: LiveClient): ComboSearch {
-  return async (query) => {
-    const page = await client.api.call('inventory.product.list', { ...search(query), limit: PAGE, sort: 'name' });
-    return page.rows.map((row): ComboOption => ({ id: row.id, label: row.name, hint: row.sku }));
-  };
-}
-
-export function searchCategories(client: LiveClient): ComboSearch {
-  return async (query) => {
-    const page = await client.api.call('inventory.category.list', { ...search(query), limit: PAGE });
-    return page.rows.map((row): ComboOption => ({ id: row.id, label: row.name }));
   };
 }

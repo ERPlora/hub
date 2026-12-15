@@ -1,7 +1,7 @@
 // The sheets of a record, the email inbox and the notice of an upload, for screens-text-fits.spec.ts: what opens with a
-// press on a row, only with an account connected or only after something is done, filled through each app's own API with
-// names as long as real ones, and how the seed takes them away. A sheet's title is the record's name, and often the only
-// place of the sheet that says it, as the notice is the only one that says why a file was refused.
+// press on a row, only with an account connected or only after something is done, filled through each app's own API
+// with names as long as real ones, and how the seed takes them away. A sheet's title is the record's name, and often the
+// only place of the sheet that says it, as the notice is the only one that says why a file was refused.
 import { type BrowserContext, type Page } from '@playwright/test';
 
 import { upload } from './base-files-helpers';
@@ -14,14 +14,14 @@ import { A } from './stack';
 import { toastSaying } from './toast-helpers';
 
 /** A screen of one record: its address, what to press there to have the record on view, and what must read whole.
- *  `says`: words of the record there once it has loaded. A sheet opens before its record arrives, and measured then it
- *  would pass on «Loading…». */
+ *  `says`: words of the record there (in what must read whole, or on the screen) once it has loaded. A sheet opens
+ *  before its record arrives, and measured then it would pass on «Loading…». */
 export interface RecordScreen {
   screen: string;
   address: string;
   open?: (page: Page) => Promise<void>;
   whole?: string;
-  says?: string;
+  says?: string | RegExp;
 }
 
 /** The apps these records need on. */
@@ -71,8 +71,8 @@ export async function removeRecords(context: BrowserContext): Promise<void> {
   await api(context, A, 'POST', '/files/delete', { path: FOLDER });
 }
 
-/** Puts a task with its project, a group of extras, a voucher and an email account in the business at `A`, its apps on:
- *  the sheet of each, and the inbox. */
+/** Puts a task with its project, a group of extras, a voucher and an email account in the business at `A`, its apps
+ *  on: the sheet of each, and the inbox. */
 export async function seedRecords(context: BrowserContext): Promise<RecordScreen[]> {
   fakeMailUp();
   await removeRecords(context);

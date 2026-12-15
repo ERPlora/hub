@@ -17,6 +17,7 @@ class ChargedLineOut(Schema):
     id: UUID = Field(description="The sale line's id.")
     name: str = Field(description="Its name, as charged.")
     quantity: Decimal = Field(description="Quantity charged.")
+    unit: str = Field(description="The unit it is counted in: «kg», «g»; «ud» for units.")
     line_total: int = Field(description="Total in cents.", json_schema_extra=MONEY)
     tax_category_key: str = Field(description="Tax category.")
     tax_rate: Decimal = Field(description="Rate charged, in %.")

@@ -131,7 +131,7 @@ están canceladas ni sustituidas). El botón **+** abre la hoja de una factura n
 de emitir no aparece, ni tampoco «Marcar pagada». La lista se pone al día sola cuando se emite, se
 rectifica o se paga una factura en cualquier dispositivo.
 Vacía: «Aún no hay facturas.». Cargando: «Cargando…». Error: el mensaje con «Reintentar». Un rechazo de
-una acción de fila sale como aviso encima de la tabla.
+una acción de fila sale en un aviso que flota y se va solo, sin mover la tabla.
 
 #### Ficha de factura
 Se abre desde una fila de **Facturas** (`/invoice/invoices/<id>`) y es la propia factura: su A4, el que genera el
@@ -475,7 +475,8 @@ Pasos:
 1. El cajero cobra una venta en Ventas como tique, que es lo habitual en barra y en el salón.
 2. Al cobrar, Ventas pide a Facturación su factura simplificada (F2), dentro del mismo cobro: sale en la
    serie «TICKET» del año, fechada el día del negocio, con la fecha de operación del cobro, las líneas de
-   la venta y el cliente si la venta tenía uno. La factura nace **«Pagada»** (el dinero ya está en la
+   la venta y el cliente si la venta tenía uno. Cada línea guarda la unidad en que se vendió lo que se vende al
+   peso o por medida («0,25 kg» de gambas); una por unidades, ninguna. La factura nace **«Pagada»** (el dinero ya está en la
    caja), con la hora del cobro, y el tique de Ventas ya lleva su número.
 3. La factura aparece en **Facturación → Facturas** como «Tique», «Pagada», con «Origen» «Venta del
    TPV».
@@ -510,7 +511,7 @@ Pasos:
 2. Al cobrar, Ventas pide la factura completa (F1), dentro del mismo cobro: sale en la serie «FACT» del
    año, con el nombre, el NIF, la dirección, el país y el tipo de documento del cliente copiados del
    cobro (o, si el cobro no los trae, de la ficha del cliente), y cada línea con su precio sin IVA y su
-   descuento aparte (RD 1619/2012, art. 6.1.f).
+   descuento aparte (RD 1619/2012, art. 6.1.f) y, la de un producto al peso, con su unidad, como en INVOICE-F01.
 3. Aparece en **Facturas** como «Factura», «Pagada», «Venta del TPV», y su A4, en la ficha, lleva el NIF y la
    dirección del cliente.
 Entra: la venta cobrada como factura (`sale.sale.completed` con tipo de documento factura) y los datos
@@ -802,7 +803,8 @@ Pasos:
    la serie «RECT» del año. Si volvieron artículos, el importe se reparte **solo entre sus claves
    fiscales** (devolver el champú al 21 % no toca el menú al 10 %); si solo volvió dinero, entre todas las
    claves en proporción. Lleva **una línea por clave**, a su propio tipo, con lo que volvió de esa clave
-   («2 × Champú, 1 × Cera») o, sin artículos, el motivo. La original sigue «Pagada» o «Emitida».
+   («2 × Champú, 1 × Cera»; lo que se vende al peso, con su unidad: «0.25 kg × Gambas») o, sin artículos, el
+   motivo. La original sigue «Pagada» o «Emitida».
 3. Cada devolución siguiente emite la suya sobre lo que queda; la que cierra la venta se lleva
    exactamente lo que queda, y entonces la original pasa a «Cancelada».
 4. Con la venta devuelta entera, la original y sus rectificativas suman cero al céntimo, tipo a tipo.
@@ -970,7 +972,8 @@ Pasos:
 1. En **Facturas**, abre la factura. La que acabas de emitir a mano en su hoja se abre sola al emitirla.
 2. Lee su A4, el mismo que sale en su PDF, con el logo y el color de su modelo de hoy: el emisor, la fecha y, los que tenga, el
    vencimiento, la forma de pago y el IBAN, a quién se factura y a la atención de quién, las filas en el orden de su
-   hoja (con su precio sin IVA y antes de descuentos y, si alguna lo tiene, el descuento sin IVA), el desglose y los
+   hoja (con su precio sin IVA y antes de descuentos y, si alguna lo tiene, el descuento sin IVA; la de un producto al
+   peso, con la cantidad en su unidad y el precio de esa unidad: «0,25 kg» a «29,08 € / kg»), el desglose y los
    totales (y, si lleva retención, lo retenido y lo que se cobra), y con VeriFactu, arriba, el QR de su registro.
 3. Con **VeriFactu**, lee encima el «Justificante VeriFactu»: el estado del registro en la AEAT, su «CSV» cuando la
    AEAT ya contestó y «Validar en la Agencia Tributaria ↗», que abre la página de la AEAT de ese registro (en la app
@@ -997,7 +1000,9 @@ Pasos:
 1. En la ficha, pulsa «Imprimir / PDF».
 2. Con **Impresión** y una impresora del sistema activa con la función Recibo, la factura en A4 va a esa
    impresora, con el QR de VeriFactu si tiene su registro, y se lee, por ejemplo, «Enviado a
-   Oficina.».
+   Oficina.». Si ahora ningún dispositivo imprime esa impresora, el aviso dice que la factura espera en su cola hasta
+   que el que está junto a ella esté encendido y dado de alta en Impresión → Dispositivos: «En la cola de Oficina, pero
+   ahora ningún dispositivo está imprimiendo: …», nunca «Enviado a …».
 3. Si no (sin Impresión encendida, sin impresora del sistema, o si no se pudo leer su registro de VeriFactu
    para esa impresora), el dispositivo imprime el A4 de la ficha, el que genera el servidor, el mismo de su PDF: se abre
    el diálogo de impresión del dispositivo (el del navegador o, en la app instalada, su pantalla de impresión: el
@@ -1246,8 +1251,10 @@ correos por hora, porque todos comparten el buzón de envío de ERPlora; el sigu
 ha enviado todos los correos que puede enviar en una hora. Vuelve a intentarlo más tarde.». La de otro, para un
 empleado, no se envía: «Factura no encontrada.». La gestoría ve los envíos y no envía. Una cuenta de la bandeja que ha
 dejado de aceptar su contraseña no envía: «La dirección desde la que se iba a enviar ha dejado de aceptar su contraseña.
-Corrígela en los Ajustes de la Bandeja de correo y vuelve a enviarlo.»; una dirección desde la que ya no se puede enviar
-sale bajo su campo: «No puedes enviar desde esa dirección.». Lo que sale desde una cuenta del negocio no cuenta en los 50
+Corrígela en los Ajustes de la Bandeja de correo y vuelve a enviarlo.»; una cuenta de Microsoft, que no tiene contraseña
+en el Hub, que ha perdido su permiso tampoco: «La dirección desde la que se iba a enviar ha perdido el permiso de
+Microsoft. Vuelve a iniciar sesión con Microsoft en los Ajustes de la Bandeja de correo y vuelve a enviarlo.»; una
+dirección desde la que ya no se puede enviar sale bajo su campo: «No puedes enviar desde esa dirección.». Lo que sale desde una cuenta del negocio no cuenta en los 50
 por hora ni pide el correo del propietario.
 Implicados: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39,
 EMAIL_INBOX-F20, INVOICE-F43
@@ -1476,7 +1483,8 @@ Pasos:
 5. Pulsa «Emitir factura». La factura sale con su número de su serie, se abre su ficha, que dice de qué presupuesto sale, y
    el presupuesto pasa a «Facturado» con el número de su factura, que la abre. Hasta entonces no se guarda nada, y salir
    de la hoja con cambios pregunta antes. El asistente enseña antes la tarjeta con el presupuesto y espera a que
-   confirmes.
+   confirmes; a quien puede hacer presupuestos pero no emitir facturas no le saca tarjeta ni le nombra el cliente, y le
+   dice que no tiene permiso.
 6. Para facturar solo una parte (un trabajo por fases), quita en la hoja las partidas que aún no se facturan o baja su
    cantidad, y emite. El presupuesto pasa a «Facturado en parte», con el número de cada factura. Cuando se vuelve a pulsar
    «Convertir en factura», la hoja trae solo lo que queda: cada partida con la cantidad que le falta, sus secciones y las
@@ -2538,8 +2546,10 @@ permisos, hacer presupuestos y emitir (`invoice.add_quote` e `invoice.add_invoic
   `sale.sale.invoice_source` la da para emitir; `invoice.invoice.customer` e `invoice.quote.customer`, con
   `said_customer` de Clientes. Sin herramienta ni ruta; las de permiso fijo llevan su nombre en el catálogo de
   Automatizaciones. Cada una pide el permiso de las escrituras que comprueba, nunca uno de ver que no piden:
-  `invoice.invoice.find`, cualquiera de emitir, ver o rectificar (se declara sin permiso y lo mira dentro, como
-  `staff.account.check`); las de presupuestos, hacer presupuestos; las demás, emitir. Convertir un presupuesto emite
+  `invoice.invoice.find`, cualquiera de emitir, ver o rectificar, e `invoice.invoice.customer`, emitir (se declaran sin
+  permiso y lo miran dentro con `require_any` de la plataforma: la tarjeta de una acción presta el permiso que declara
+  una lectura de su app, nunca el que mira dentro, y convertir un presupuesto emite su factura); las de presupuestos,
+  hacer presupuestos; las demás, emitir. Convertir un presupuesto emite
   su factura con `invoice.invoice.create`, así que su cliente se busca como el de una factura: con la ficha vacía, la
   emite al cliente que nombran las palabras; al cambiar un presupuesto, la ficha vacía lo desenlaza y no mira
   palabras. Las escrituras declaran `check` con esas lecturas: antes de la tarjeta el turno busca lo dicho como lo

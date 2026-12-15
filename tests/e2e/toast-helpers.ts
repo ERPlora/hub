@@ -15,6 +15,23 @@ export const toastSaying = (scope: Scope, text: string | RegExp): Locator => toa
 /** The toast shown with `id` (`toast…(message, { id })`). */
 export const toastWithId = (scope: Scope, id: string): Locator => scope.locator(`${TOAST}[data-toast-id="${id}"]`);
 
+/**
+ * Whether the middle of `toast` shows the toast itself, painted over what shares the screen with it. A stack with no
+ * room clear of the screen's controls lets a tap through to them, so a tap test would read what lies under the toast:
+ * for this one synchronous reading, never painted, the toast takes the tap again.
+ */
+export const paintedOnTop = (toast: Locator): Promise<boolean> =>
+  toast.evaluate((el: HTMLElement) => {
+    const before = el.style.pointerEvents;
+    el.style.pointerEvents = 'auto';
+    try {
+      const box = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint((box.left + box.right) / 2, (box.top + box.bottom) / 2));
+    } finally {
+      el.style.pointerEvents = before;
+    }
+  });
+
 /** The newest toast at the bottom edge, where every toast goes unless it asks for the top. */
 export const newestToast = (scope: Scope): Locator =>
   scope.locator(`[data-testid="toast-stack"][data-position="bottom"] ${TOAST}`).first();
@@ -51,4 +68,17 @@ export async function dismissToasts(page: Page): Promise<void> {
     await toast.press('Escape', { timeout: 2000 }).catch(() => undefined);
     await expect(toast).toHaveCount(0);
   }
+}
+
+/**
+ * The URL of `@erplora/ui/shell` as the page's own entry imports it, read from the module Vite serves: importing that
+ * same URL in the page reaches the very module the shell runs, with its stack, and not a copy of it.
+ */
+export async function shellUrl(page: Page): Promise<string> {
+  const entry = await page.locator('script[type="module"][src*="/frontend/main.ts"]').getAttribute('src');
+  if (!entry) throw new Error('shellUrl(): the page has no Vite entry (is the Hub served by runserver with its Vite?)');
+  const code = await (await page.request.get(new URL(entry, page.url()).href)).text();
+  const specifier = /from\s*["']([^"']*(?:\/ui\/src\/shell\/index\.ts|erplora_ui_shell\.js)[^"']*)["']/.exec(code)?.[1];
+  if (!specifier) throw new Error('shellUrl(): the entry does not import @erplora/ui/shell');
+  return new URL(specifier, new URL(entry, page.url())).href;
 }

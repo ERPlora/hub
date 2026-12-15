@@ -106,7 +106,6 @@
       "loadError": "The invoice could not be loaded",
       "print": "Print / PDF",
       "printFailed": "Could not print the invoice",
-      "queued": "Sent to {printer}.",
       "pdf": {
         "button": "Download PDF",
         "pending": "Preparing…",
@@ -562,13 +561,6 @@
         "partiallyInvoiced": "Partially invoiced in {number}",
         "invoiced": "Invoiced in {number}",
         "locked": "An answered quote can no longer be changed."
-      },
-      "unsaved": {
-        "title": "Discard the changes?",
-        "message": "What you wrote in this quote has not been saved.",
-        "keep": "Keep editing",
-        "discard": "Discard changes",
-        "invoiceMessage": "What you wrote in this invoice has not been issued."
       },
       "validDefault": "30 days after its date"
     },

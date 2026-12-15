@@ -63,6 +63,12 @@ export interface TicketOut {
   print_error: string | null;
 }
 
+/** A copy on its stations' printers: the printers it went to, or the one whose copy waits for a device. */
+export interface TicketReprintOut extends TicketOut {
+  printer: string;
+  waits_for_device: boolean;
+}
+
 export interface TicketListIn extends PageIn {
   search?: string;
   status?: TicketStatus;
@@ -150,7 +156,7 @@ declare module '@erplora/ui/sdk' {
     'kitchen.ticket.cancel': { input: TicketCancelIn; output: TicketOut };
     'kitchen.ticket.delete': { input: TicketRefIn; output: DeletedOut };
     'kitchen.ticket.set_rush': { input: TicketRushIn; output: TicketOut };
-    'kitchen.ticket.reprint': { input: TicketRefIn; output: TicketOut };
+    'kitchen.ticket.reprint': { input: TicketRefIn; output: TicketReprintOut };
     'kitchen.item.bump': { input: ItemBumpIn; output: TicketOut };
     'kitchen.item.recall': { input: ItemBumpIn; output: TicketOut };
   }

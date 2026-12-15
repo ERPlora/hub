@@ -159,6 +159,7 @@ def test_every_operation_is_described_for_the_assistant():
         "sale.order.note_bill",
         "sale.order_line.check",
         "sale.order_line.department",
+        "sale.order_line.dish",
         "sale.order_line.menu",
         "sale.order_line.service",
         "sale.payment_method.ensure_online",

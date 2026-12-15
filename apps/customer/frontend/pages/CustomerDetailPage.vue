@@ -1,13 +1,13 @@
 <script setup lang="ts">
-// The customer card (WORKBOOK «Ficha de cliente»; CUSTOMER-F03–F07, F13–F16, F19, F23, F24), as the
-// product's sheet: the buttons the profile allows (Edit, Delete, Merge with…, Erase personal data),
-// the data — or, editing, the card's form with the custom fields and «Active», saved in one call —,
-// Health and allergies (F32), Groups and Tags, Marketing consent, Add note and Activity, Purchases, Linked orders and, last, the
-// other apps' blocks. Everything is live: what someone else changes shows without reloading; a card
-// deleted, merged or erased meanwhile says «This customer is no longer available.».
-import { InlineFeedback, useFormRefusal } from '@erplora/ui/components';
+// The customer card (WORKBOOK «Ficha de cliente»; CUSTOMER-F03–F07, F13–F16, F19, F23, F24) in three views, the view
+// in the address. «Details»: the buttons the profile allows (Edit, Delete, Merge with…, Erase personal data), the data —
+// or, editing, the card's form with the custom fields and «Active», saved in one call —, Health and allergies (F32),
+// Groups and Tags, Marketing consent, Add note and Activity and, last, the other apps' blocks. «Purchases» and
+// «Orders»: one table each, filling the page. Everything is live: what someone else changes shows without reloading; a
+// card deleted, merged or erased meanwhile says «This customer is no longer available.».
+import { InlineFeedback, serverDecimal, useFormRefusal, useViewQuery, ViewTabs } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, ref, useTemplateRef } from 'vue';
 import { useRouter } from 'vue-router';
@@ -27,6 +27,7 @@ import PurchaseHistory from '../components/PurchaseHistory.vue';
 import { refusalOutsideFields } from '../lib/apiErrors';
 import { type CustomerFields, ESSENTIAL_FIELDS, fieldsFromDetail, MORE_FIELDS, patchInput } from '../lib/customerForm';
 import { useCustomerI18n } from '../lib/useCustomerI18n';
+import type { CustomFieldValueOut } from '../operations/cards';
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
 
 const tabs = useAppTabs('customer');
@@ -43,6 +44,14 @@ const canDelete = computed(() => session.can('customer.delete'));
 const canMerge = computed(() => session.can('customer.merge') || session.can('customer.manage'));
 const canErase = computed(() => session.can('customer.erase'));
 const { t } = useCustomerI18n();
+
+// The tables keep their parameters in the address under their view's id («purchases.page=2»).
+const { view } = useViewQuery(['details', 'purchases', 'orders'] as const);
+const views = computed(() => [
+  { id: 'details' as const, label: t('customer.views.details') },
+  { id: 'purchases' as const, label: t('customer.views.purchases') },
+  { id: 'orders' as const, label: t('customer.views.orders') },
+]);
 
 const { data: card, status, error } = useLive('customer.customer.detail', () => ({ id: props.id }));
 
@@ -68,6 +77,10 @@ const editing = ref(false);
 const original = ref<CustomerFields>();
 const form = ref<CustomerFields>();
 const fieldValues = ref<Record<string, string>>({});
+/** The form and the custom fields as the edit opened. */
+const opened = ref('');
+const edited = () => JSON.stringify([form.value, fieldValues.value]);
+useUnsavedScreen(() => editing.value && edited() !== opened.value);
 const update = useCommand('customer.customer.update');
 const cardForm = useTemplateRef<InstanceType<typeof CustomerForm>>('cardForm');
 const SHOWN = [...ESSENTIAL_FIELDS, ...MORE_FIELDS];
@@ -85,8 +98,12 @@ function startEdit(): void {
   form.value = { ...original.value };
   fieldValues.value = Object.fromEntries(customer.value.custom_fields.map((f) => [f.field_id, f.value]));
   update.error.value = null;
+  opened.value = edited();
   editing.value = true;
 }
+
+/** A custom field's value as the server takes it: a number with a comma («1,5») as it reads it («1.5»). */
+const typedValue = (field: CustomFieldValueOut, typed: string): string => (field.field_type === 'number' ? (serverDecimal(typed) ?? '') : typed);
 
 async function save(): Promise<void> {
   if (!original.value || !form.value || !customer.value || !form.value.name.trim()) return;
@@ -97,7 +114,7 @@ async function save(): Promise<void> {
       id: props.id,
       ...patchInput(original.value, form.value),
       // Every custom field travels, the emptied ones too: clearing one is a change (F04).
-      field_values: customer.value.custom_fields.map((f) => ({ field_id: f.field_id, value: fieldValues.value[f.field_id] ?? '' })),
+      field_values: customer.value.custom_fields.map((f) => ({ field_id: f.field_id, value: typedValue(f, fieldValues.value[f.field_id] ?? '') })),
     });
   } catch {
     return; // `error` holds it: the form paints it.
@@ -111,7 +128,7 @@ async function save(): Promise<void> {
   <AppPage
     :title="customer?.name ?? $t('customer.detail.title')"
     :back-href="LIST"
-    content-layout="detail"
+    :content-layout="view === 'details' ? 'detail' : 'fill'"
     :tabs="tabs"
     :tabs-label="$t('customer.tabs.label')"
   >
@@ -151,7 +168,15 @@ async function save(): Promise<void> {
       <ion-spinner data-testid="customer-detail-loading" />
     </div>
 
-    <template v-if="customer">
+    <ViewTabs
+      v-if="customer"
+      v-model="view"
+      :views="views"
+      :label="$t('customer.views.label')"
+      testid="customer-detail-view"
+    />
+
+    <template v-if="customer && view === 'details'">
       <div
         class="customer-detail__actions"
         data-testid="customer-detail-actions"
@@ -258,7 +283,7 @@ async function save(): Promise<void> {
     </template>
 
     <div
-      v-if="!failed"
+      v-if="!failed && view === 'details'"
       v-show="customer"
       data-testid="customer-detail-blocks"
     >
@@ -301,15 +326,22 @@ async function save(): Promise<void> {
         />
       </section>
 
-      <section class="customer-detail__panel">
-        <PurchaseHistory :customer-id="id" />
-      </section>
-
-      <section class="customer-detail__panel">
-        <LinkedOrders :customer-id="id" />
-      </section>
-
       <CustomerCardBlocks :customer-id="id" />
+    </div>
+    <div
+      v-else-if="!failed"
+      v-show="customer"
+      class="page-fill"
+      data-testid="customer-detail-table"
+    >
+      <PurchaseHistory
+        v-if="view === 'purchases'"
+        :customer-id="id"
+      />
+      <LinkedOrders
+        v-else
+        :customer-id="id"
+      />
     </div>
 
     <CustomerDeleteDialog
@@ -326,7 +358,7 @@ async function save(): Promise<void> {
   flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
-  margin-bottom: 0.75rem;
+  margin: 0.75rem 0;
 }
 
 .customer-detail__actions ion-button {

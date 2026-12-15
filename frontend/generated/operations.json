@@ -2295,6 +2295,14 @@
     "method": "post",
     "path": "/api/kitchen/routing/clear"
   },
+  "kitchen.routing.replace": {
+    "method": "post",
+    "path": "/api/kitchen/routing/replace"
+  },
+  "kitchen.routing.catalog": {
+    "method": "get",
+    "path": "/api/kitchen/routing/catalog"
+  },
   "kitchen.settings.get": {
     "method": "get",
     "path": "/api/kitchen/settings"
@@ -3006,6 +3014,14 @@
   "modifier.link.detach": {
     "method": "post",
     "path": "/api/modifier/links/detach"
+  },
+  "modifier.link.catalog": {
+    "method": "get",
+    "path": "/api/modifier/links/catalog"
+  },
+  "modifier.link.replace": {
+    "method": "post",
+    "path": "/api/modifier/links/replace"
   },
   "modifier.selection.resolve": {
     "method": "get",

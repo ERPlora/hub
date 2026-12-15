@@ -141,7 +141,7 @@ test('PRICING-F09 — Discount rules searched downloads as its table, with its t
   try {
     const code = `E2E-DL-${stamp()}`;
     await made(context, '/pricing/rules', { code, name: `E2E Regla ${code}`, rule_type: 'percent', percent: '10', applies_to: 'all' });
-    await searched(page, '/pricing/lists', 'pricing-rules', code);
+    await searched(page, '/pricing/lists?view=rules', 'pricing-rules', code);
     for (const size of SIZES) {
       await page.setViewportSize(size);
       await capture(page, `list-tools-catalog-pricing-${size.width}`);

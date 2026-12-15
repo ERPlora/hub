@@ -11,6 +11,7 @@ from live.operations import INTERNAL, registry
 from apps.schedule import events
 from apps.schedule import queries, services  # noqa: F401  (importing them registers the operations)
 from base import home
+from base.assistant.cards import check_of
 from base.tenancy.tests.business import HUB_DB
 from base.tests import help_videos
 from base.tests.shell_icons import shell_icon_registry
@@ -31,10 +32,20 @@ QUERIES = {
     "schedule.hours.for_range",
     "schedule.special_day.get",
     "schedule.override.get",
+    "schedule.special_day.find",
+    "schedule.override.find",
 }
-#: What names a special day or a temporary change on the card of a write (hub#675): only the card reads them, the model
-#: finds those records in their lists; no tool, no door of the API.
-CARD_ONLY = {"schedule.special_day.get", "schedule.override.get"}
+#: What names a special day or a temporary change on the card of a write (hub#675), by its id or by the words said
+#: (hub#3364): only the card and the writes' checks read them, the model finds those records in their lists; no tool,
+#: no door of the API.
+CARD_ONLY = {"schedule.special_day.get", "schedule.override.get", "schedule.special_day.find", "schedule.override.find"}
+#: The writes that take a record by the words said, with the read each checks them with before its card.
+CHECKED = {
+    "schedule.special_day.update": "schedule.special_day.find",
+    "schedule.special_day.delete": "schedule.special_day.find",
+    "schedule.override.update": "schedule.override.find",
+    "schedule.override.delete": "schedule.override.find",
+}
 COMMANDS = {
     "schedule.week.set_day",
     "schedule.week.set_days",
@@ -118,22 +129,21 @@ def test_every_granted_permission_is_declared():
             )
 
 
-def test_navigation_is_three_tabs():
+def test_navigation_is_three_tabs_with_registered_icons():
+    # The temporary changes are a view of Special days, not an entry of their own: every word of the menu also
+    # names the app for the assistant.
     entries = schedule().navigation
     assert all(isinstance(entry, Nav) for entry in entries)
     # `star-outline` for the special days is not registered: calendar-outline stands in.
     assert [
-        (entry.id, str(entry.label), entry.path, entry.icon) for entry in entries
+        (entry.id, str(entry.label), entry.path, entry.icon, entry.permission) for entry in entries
     ] == [
-        ("hours", "Hours", "/schedule/hours", "ion:time-outline"),
-        (
-            "special_days",
-            "Special days",
-            "/schedule/special-days",
-            "ion:calendar-outline",
-        ),
-        ("settings", "Settings", "/schedule/settings", "ion:settings-outline"),
+        ("hours", "Hours", "/schedule/hours", "ion:time-outline", "schedule.change"),
+        ("special_days", "Special days", "/schedule/special-days", "ion:calendar-outline", "schedule.change"),
+        ("settings", "Settings", "/schedule/settings", "ion:settings-outline", "schedule.manage_settings"),
     ]
+    icons = shell_icon_registry()
+    assert [entry.icon for entry in entries if f"'{entry.icon.removeprefix('ion:')}'" not in icons] == []
 
 
 # The operations and the assistant's contract
@@ -156,6 +166,11 @@ def test_every_operation_tells_the_assistant_what_it_does():
             assert op.ai.get("risk") in {"normal", "high"}, name
         else:
             assert "risk" not in op.ai, name
+
+
+def test_the_writes_that_take_a_record_by_words_check_it_before_their_card():
+    checked = {name: check_of(op) for name, op in schedule_operations().items() if check_of(op)}
+    assert checked == CHECKED
 
 
 def test_the_high_risk_commands():

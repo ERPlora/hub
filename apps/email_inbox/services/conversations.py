@@ -2,7 +2,6 @@
 assign it (F15), change its status (F16) and join it to a customer card (F18). None of them touches the mailbox."""
 
 import pydantic
-from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import InvalidPayload
 from live.ninja import field_message
@@ -23,11 +22,8 @@ from apps.email_inbox.schemas.conversations import (
     MoveIn,
     SetStatusIn,
 )
-from base.queries.people import team_name
 from base.services.assignees import assignee, check_assignment
 from base.services.sessions import acting_hub_user
-
-NO_ACCESS_FOR = _("%(name)s has no access to this email account.")
 
 
 def _save(conversation: Conversation, *fields: str) -> None:
@@ -62,6 +58,7 @@ def _told(ctx: OperationContext, name: str, conversation: Conversation, **more) 
         "description": "Clears the unread emails of an email conversation for the whole team, as read. The mailbox "
         "does not change.",
         "risk": "normal",
+        "check": "email_inbox.conversation.find",
     },
 )
 def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
@@ -98,14 +95,14 @@ def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
         "Ana's email to Luis», «take it»: assignee me), or to nobody. Only managers assign somebody else or take it "
         "from somebody; «only if unassigned» never takes it from anybody.",
         "risk": "normal",
+        "check": ("email_inbox.conversation.find", "email_inbox.conversation.assignee"),
     },
 )
 def assign(ctx: OperationContext, data: AssignIn) -> dict:
     conversation = find_conversation(ctx, data.id, data.conversation, lock=True)
     person = assignee(ctx, assignee_id=data.assignee_id, reference=data.assignee, unassign=data.unassign)
-    if person is not None and not access.has_access(conversation.account, person):
-        message = str(NO_ACCESS_FOR % {"name": team_name(person, person.own_name)})
-        raise InvalidPayload(message, fields={"assignee": message})
+    if person is not None:
+        access.refuse_without_access(conversation.account, person)
     target = None if person is None else person.pk
     check_assignment(ctx, conversation, target, inbox="email_inbox", only_if_unassigned=data.only_if_unassigned)
     if conversation.assigned_to_id != target:
@@ -139,6 +136,7 @@ def assign(ctx: OperationContext, data: AssignIn) -> dict:
         "description": "Marks an email conversation open, pending (until the other side answers) or closed (done); a new "
         "email from the other side opens it again.",
         "risk": "normal",
+        "check": "email_inbox.conversation.find",
     },
 )
 def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
@@ -187,6 +185,7 @@ def _sender(conversation: Conversation) -> str:
         "description": "Moves an email conversation to important or other; «always» does the same with the sender's "
         "next emails to that account.",
         "risk": "normal",
+        "check": "email_inbox.conversation.find",
     },
 )
 def move(ctx: OperationContext, data: MoveIn) -> dict:
@@ -246,6 +245,7 @@ def _created_card(ctx: OperationContext, conversation: Conversation) -> Customer
         "description": "Joins an email conversation to a customer card (by id or by the card's name, phone or email), "
         "creates the card from the sender's name and address, or takes the card off.",
         "risk": "normal",
+        "check": ("email_inbox.conversation.customer", "email_inbox.conversation.find"),
     },
 )
 def link_customer(ctx: OperationContext, data: LinkCustomerIn) -> dict:

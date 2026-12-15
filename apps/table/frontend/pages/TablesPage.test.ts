@@ -139,3 +139,16 @@ describe('TablesPage: the list fills the page', () => {
     expect(listFillProblems(s.wrapper)).toEqual([]);
   });
 });
+
+describe('a whole-number filter (Seats)', () => {
+  it('an end typed with decimals («2,5») is said under its box and not asked for, never dropped unseen', async () => {
+    const s = await setup();
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    s.table().vm.$emit('filtersChange', { capacity_from: '2.5', capacity_to: '6' });
+    await settle();
+    await settle();
+    expect(s.prop<Record<string, string> | undefined>('filterErrors')).toEqual({ capacity_from: 'Enter a whole number.' });
+    const asked = s.list().at(-1) as Record<string, unknown>;
+    expect([asked['capacity_min'], asked['capacity_max']]).toEqual([undefined, 6]);
+  });
+});

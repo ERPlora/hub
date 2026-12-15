@@ -7,6 +7,8 @@
 // tablet the ticket's number reads whole. Each screen in 390×844, 834×1112 and 1440×900 (`APP-KITCHEN-<flow>-<size>`). What a
 // run creates — the printer «e2e KTK <run>», products `E2E-KTK-<run>-…`, checks and tickets «e2e ktk <run> …» — is
 // deleted after it.
+import { randomUUID } from 'node:crypto';
+
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { api } from './hub-api';
@@ -18,6 +20,8 @@ import { cleanInventory, createProduct, type Product } from './inventory-helpers
 import { capture } from './kitchen-helpers';
 import { cleanSales, stamp } from './sale-helpers';
 import { ownerPage, rowAction } from './service-helpers';
+import { fleetShots, forgetDevices, setUpFromItself, waitsIn } from './printing-helpers';
+import { dismissToasts, toastSaying } from './toast-helpers';
 
 const RUN = stamp();
 const CHECK = `e2e ktk ${RUN}`;
@@ -31,6 +35,9 @@ interface Sent {
 
 let burger: Product;
 let printerBefore: string | null = null;
+let printerId = '';
+/** The device set up next to the kitchen's printer once a copy waited. */
+const KITCHEN_DEVICE = randomUUID();
 
 function cleanUp(): void {
   const orders = "select id from sale_order where label like 'e2e ktk %'";
@@ -45,6 +52,7 @@ function cleanUp(): void {
       'delete from kitchen_ticket where id in (select ticket_id from e2e_ktk_tickets)',
     ].join('; '),
   );
+  forgetDevices('e2e KTK %', { ids: [KITCHEN_DEVICE] });
   psql("update printing_settings set kitchen_printer_id = null where kitchen_printer_id in (select id from printing_printer where name like 'e2e KTK %')");
   psql("delete from printing_printer where name like 'e2e KTK %'");
   cleanSales();
@@ -77,6 +85,7 @@ test.beforeAll(async ({ browser }) => {
   const { context } = await ownerPage(browser, '/kitchen/tickets');
   burger = await createProduct(context, { name: `E2E KTK ${RUN} Burger`, sku: `E2E-KTK-${RUN}-BUR`, price: 1200, tax_category_key: 'restaurant.food' });
   const printer = await post<{ id: string }>(context, '/printing/printers', { name: PRINTER, kind: 'network', address: '10.0.0.62', usage: 'kitchen' }, 201);
+  printerId = printer.id;
   printerBefore = (await api<{ kitchen_printer_id: string | null }>(context, A, 'GET', '/printing/settings')).data.kitchen_printer_id;
   await post(context, '/printing/settings', { kitchen_printer: printer.id });
   await context.close();
@@ -137,17 +146,31 @@ test('KITCHEN-F21, F09: a ticket is moved from its row up to «Served», and «R
     }
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // F09: «⋮ → Reprint» queues a copy on the kitchen's printer and says so.
+    // F09: «⋮ → Reprint» queues a copy on the kitchen's printer. No device prints it yet: the copy waits in its
+    // queue and the toast says so; with a device next to it, the toast names the printer.
     await rowAction(page, 'kitchen-tickets', sent.id, 'reprint');
-    await expect(view.locator('[data-testid=kitchen-tickets-reprinted]')).toContainText(sent.number);
-    await capture(page, 'KITCHEN-F09', async () => {
-      await expect(view.locator('[data-testid=kitchen-tickets-reprinted]')).toBeVisible();
-    });
+    await expect(toastSaying(page, waitsIn(PRINTER))).toBeVisible();
     const jobs = await api<{ rows: { reference: string; job_key: string }[] }>(context, A, 'GET', `/printing/jobs?search=${encodeURIComponent(sent.number)}`);
     expect(jobs.data.rows.filter((job) => job.reference === sent.number).map((job) => job.job_key).sort()).toEqual([
       expect.stringMatching(/-copy-1-/),
       expect.stringMatching(/-order-/),
     ]);
+    await fleetShots(page, 'KITCHEN-F09-waits', async (p) => {
+      await dismissToasts(p);
+      await rowAction(p, 'kitchen-tickets', sent.id, 'reprint');
+      await expect(toastSaying(p, waitsIn(PRINTER))).toBeVisible();
+    });
+    await setUpFromItself(context, KITCHEN_DEVICE, `${PRINTER} device`, printerId);
+    await fleetShots(page, 'KITCHEN-F09-sent', async (p) => {
+      await dismissToasts(p);
+      await rowAction(p, 'kitchen-tickets', sent.id, 'reprint');
+      await expect(toastSaying(p, `Sent to ${PRINTER}.`)).toBeVisible();
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await capture(page, 'KITCHEN-F09', async () => {
+      await rowAction(page, 'kitchen-tickets', sent.id, 'reprint');
+      await expect(toastSaying(page, `Sent to ${PRINTER}.`)).toBeVisible();
+    });
   } finally {
     await context.close();
   }

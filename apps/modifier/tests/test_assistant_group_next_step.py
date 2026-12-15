@@ -36,7 +36,7 @@ def test_creating_a_group_names_the_tools_that_finish_it():
 
 
 def test_creating_a_group_sends_the_person_to_the_modifiers_screen_only():
-    """Where the person applies a group is the group's own sheet, on the screen of Modifiers: the description cites
+    """Where the person applies a group is the group's own form, on the screen of Modifiers: the description cites
     that path and no screen of another app, and it tells that a product's own form in Inventory has no groups."""
     text = " ".join(shared.description(get(CREATE)).split())
     screens = SCREEN.findall(text)

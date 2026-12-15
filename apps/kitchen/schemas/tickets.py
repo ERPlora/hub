@@ -12,6 +12,7 @@ from pydantic import field_validator, model_validator
 
 from apps.kitchen.schemas.fields import (
     A_DISH,
+    A_DISH_PRODUCT_SAID,
     A_PRODUCT,
     ADD_A_DISH,
     DISHES,
@@ -129,6 +130,18 @@ class TicketOut(Schema):
     )
 
 
+class TicketReprintOut(TicketOut):
+    printer: str = Field(
+        description="The printer whose copy waits for a device, when one waits; else the printers it went to, comma "
+        "separated."
+    )
+    waits_for_device: bool = Field(
+        description="True: a copy is queued but nothing has come out yet, as no device that prints its printer is on "
+        "now (none is set up in Printing › Devices, or the ones there gave no news in the last 90 s): it waits in the "
+        "queue and prints once one is."
+    )
+
+
 class TicketListIn(PageIn):
     search: str | None = Field(
         None, max_length=120, description="Part of the number or of the label."
@@ -201,7 +214,7 @@ class NoticesOut(Schema):
 class ManualItemIn(In):
     product_id: UUID | None = Field(None, description="A product of the catalogue.", json_schema_extra=A_PRODUCT)
     product: Said | None = Field(
-        None, description="A product of the catalogue by its name.", json_schema_extra={"name_of": "product_id"}
+        None, description="A product of the catalogue by its name.", json_schema_extra=A_DISH_PRODUCT_SAID
     )
     name: _text(200) = Field(
         "", description="What to cook, when it is not a product of the catalogue.", json_schema_extra=IN_OWN_WORDS

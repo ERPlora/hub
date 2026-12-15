@@ -15,7 +15,7 @@ import { hostPage, login } from './login';
 import { horizontalOverflow, shown } from './page-on-view';
 import { psql } from './psql';
 import { A } from './stack';
-import { cleanUp, createCard, customersReady, e2eName, rowNamed, searchList, spanishMobile, type Card } from './customer-helpers';
+import { cleanUp, createCard, customersReady, e2eName, openCardTab, rowNamed, searchList, spanishMobile, type Card } from './customer-helpers';
 import { expectInOpenedRow, ONE_LOOK, openedRow } from './opened-row';
 import { settled } from './service-helpers';
 
@@ -125,6 +125,7 @@ test(`a business in Poland reads and types «Spent» in złoty in 390, 834 and 1
     const facts = await openCard(page);
     await expect(facts, size.name).toContainText(ZLOTY);
     await expect(facts, size.name).not.toContainText('€');
+    await openCardTab(page, 'purchases');
     const purchases = shown(page).locator('[data-testid=customer-purchases-row]');
     await expect(purchases).toHaveCount(2);
     await expect(purchases.nth(0), size.name).toContainText(PAID_IN_ZLOTY);
@@ -149,5 +150,6 @@ test(`back in Spain «Spent» is in euros`, async ({ page }) => {
   const facts = await openCard(page);
   await expect(facts).toContainText(EUROS);
   // The purchase paid in złoty keeps its złoty: a record is never rewritten.
+  await openCardTab(page, 'purchases');
   await expect(shown(page).locator('[data-testid=customer-purchases-row]').nth(0)).toContainText(PAID_IN_ZLOTY);
 });

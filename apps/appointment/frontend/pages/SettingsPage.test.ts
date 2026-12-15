@@ -48,6 +48,17 @@ describe('SettingsPage', () => {
     expect([s.field('save').textContent?.trim(), s.field('save').disabled]).toEqual(['Save', true]);
   });
 
+  // On a phone a label stays on one line: what a value means goes under its field, as the booking notice does.
+  it('the furthest a customer may book says its days in the label, and that 0 is no limit under the field', async () => {
+    const s = await setup();
+    await s.show(SETTINGS);
+    const field = s.field('max_advance_booking') as Control & { helperText?: string };
+    expect([field.label, field.helperText]).toEqual(['Book at most this far ahead (days)', '0 = no limit']);
+    expect((s.field('min_booking_notice') as Control & { helperText?: string }).helperText).toBe(
+      'Applies to the bookings customers make themselves. From the front desk you can always book for right now.',
+    );
+  });
+
   // As the old settings: each switch says what it does first and sits at the end of its row.
   it('each switch is its label, then the switch at the end of the row', async () => {
     const s = await setup();

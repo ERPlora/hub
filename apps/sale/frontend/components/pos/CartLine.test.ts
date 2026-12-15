@@ -114,6 +114,20 @@ describe('CartLine: what it shows', () => {
     expect(staff.attributes('title')).toBe('De quién es esta línea');
   });
 
+  it('a comped line strikes through what it gives away, not the 0 it charges (SALE-F15)', async () => {
+    const m = await setup({ quantity: '2.000', is_gift: true, gift_reason: 'Invitación', line_total: 0, gift_amount: 300 }, {}, 'es');
+    const amount = m.find('pos-line-l1').find('.pos-line__amount');
+    expect(plain(amount.text())).toBe('3,00 €');
+    expect(amount.classes()).toContain('pos-line__amount--gift');
+  });
+
+  it('a line that is not comped shows what it charges, not struck through', async () => {
+    const m = await setup({ quantity: '2.000', line_total: 300, gift_amount: 0 }, {}, 'es');
+    const amount = m.find('pos-line-l1').find('.pos-line__amount');
+    expect(plain(amount.text())).toBe('3,00 €');
+    expect(amount.classes()).not.toContain('pos-line__amount--gift');
+  });
+
   it('a professional whose name is not known yet is «the assigned professional»', async () => {
     const m = await setup({ staff_id: 's9' });
     expect(m.find('pos-line-l1-staff').text()).toBe('the assigned professional');
@@ -224,6 +238,11 @@ describe('CartLine: sent to the kitchen', () => {
     expect(voiding.attributes('aria-label')).toBe('Anular este artículo');
     await click(voiding.element);
     expect(m.wrapper.emitted('void')).toHaveLength(1);
+  });
+
+  it('a line sold by the kilo says its quantity with its unit, never «×0,5» (hub#3632)', async () => {
+    const m = await setup({ ...sent, quantity: '0.500', unit: 'kg', price_quantity: '1.000', pricing_unit: 'kg' }, {}, 'es');
+    expect(m.find('pos-line-l1').find('.pos-line__qty').text()).toBe('0,5 kg');
   });
 
   it('comps it with the gift, as a line still to send, and says when it is comped (SALE-F15)', async () => {

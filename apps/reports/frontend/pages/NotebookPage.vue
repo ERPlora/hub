@@ -12,6 +12,7 @@ import { usePlanLink } from '../../../../base/frontend/lib/plan-link';
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useT } from '../../../../base/frontend/lib/translate';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
+import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
 import type { BlockOut, Output, ReportPeriodIn, SourceOut } from '../operations';
 import NotebookComposer from '../components/NotebookComposer.vue';
 import NotebookMenu from '../components/NotebookMenu.vue';
@@ -48,6 +49,7 @@ const acting = shallowRef(false);
 const saving = shallowRef(false);
 const saveOpen = shallowRef(false);
 const saveTitle = shallowRef('');
+const mayCloseSave = useUnsavedFormOnOpen('notebook-save-modal', saveTitle, saveOpen);
 const periodOpen = shallowRef(false);
 const menuOpen = shallowRef(false);
 const exporting = shallowRef<ReportExportKind | null>(null);
@@ -395,6 +397,7 @@ const period = computed(() => (notebook.report.value ? periodText(notebook.repor
       :submit-disabled="!saveTitle.trim()"
       :pending="saving"
       testid="notebook-save-modal"
+      :can-dismiss="mayCloseSave"
       @submit="performSave(saveTitle.trim())"
     >
       <ion-input

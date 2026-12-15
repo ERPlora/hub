@@ -8,9 +8,9 @@
 // (`HttpStepPanel`, FLOW-F27); «Ask someone first», one named by its question (`AskStepPanel`, FLOW-F28).
 // Every step but a condition carries «More options» (`StepOptions`, FLOW-F25), and says them under its
 // title when closed.
-import { Combo, type ComboOption } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, serverWhole } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
-import { IonInput, IonReorder, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonReorder, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { usePhrasing } from '../composables/usePhrasing';
@@ -59,11 +59,24 @@ const error = (field: string): string | undefined => props.errors[`steps.${props
 
 // ── Waits: in the unit the person chose, as a 0 (which the server refuses) is whole in every unit ──
 const chosenUnit = ref<DelayUnit>();
-const delay = computed(() => (props.step.kind === 'delay' ? delayParts(props.step.seconds, chosenUnit.value) : { amount: 1, unit: 'hours' as DelayUnit }));
+const delay = computed(() =>
+  props.step.kind === 'delay' && typeof props.step.seconds === 'number'
+    ? delayParts(props.step.seconds, chosenUnit.value)
+    : { amount: 1, unit: chosenUnit.value ?? ('hours' as DelayUnit) },
+);
+/** What «Wait» shows: the wait in its unit, or what was typed while it is no whole number. */
+const delayText = computed(() => (props.step.kind === 'delay' && typeof props.step.seconds === 'string' ? props.step.seconds : String(delay.value.amount)));
 
 function setDelay(amount: number, chosen: DelayUnit): void {
   chosenUnit.value = chosen;
   if (props.step.kind === 'delay') emit('update:step', { ...props.step, seconds: secondsOf(amount, chosen) });
+}
+/** «Wait» as typed: a whole number of its unit is a wait in seconds; anything else («1,5») stays as typed, for the
+ *  server to refuse next to the field. */
+function typeDelay(text: string): void {
+  const amount = serverWhole(text) ?? 0;
+  if (typeof amount === 'number') setDelay(amount, delay.value.unit);
+  else if (props.step.kind === 'delay') emit('update:step', { ...props.step, seconds: amount as unknown as number });
 }
 
 // ── Conditions ──
@@ -221,18 +234,13 @@ const summary = computed(() => {
         :data-testid="`flow-step-panel-${id}`"
       >
         <div class="flow-step__pair">
-          <IonInput
-            :data-testid="`flow-step-amount-${id}`"
-            type="number"
-            :min="1"
-            :value="delay.amount"
+          <DecimalInput
+            whole
+            :testid="`flow-step-amount-${id}`"
+            :model-value="delayText"
             :label="$t('flow.steps.amount')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="error('seconds')"
-            :class="{ 'ion-invalid ion-touched': !!error('seconds') }"
-            @ion-input="setDelay(Number($event.detail.value), delay.unit)"
+            @update:model-value="typeDelay"
           />
           <IonSelect
             :data-testid="`flow-step-unit-${id}`"

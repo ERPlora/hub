@@ -154,8 +154,9 @@ lost, mark it sold out or delete it. Tapping the row opens its card, with the ba
 The table's toolbar imports the catalog from a CSV or an Excel and downloads it in Excel, PDF or CSV.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:80ab63b89837 -->
-Table with Name, SKU, Price, Stock ("—" for an item without stock control) and Status: an
+<!-- from WORKBOOK.md sha256:350de1613168 -->
+Table with Name, SKU, Price (with the quantity it is for when that is not one unit: "€32.00 / kg",
+"€6.50 / 100 g"), Stock ("—" for an item without stock control) and Status: an
 active/inactive switch, "Yes"/"No" for whoever cannot change products, or the mark "Not configured ·
 Missing tax category", with its icon and "Not configured" always in sight and the reason ending in "…", with the
 whole text on mouse hover; next to it, the red
@@ -195,11 +196,12 @@ another word or upload a photo." if it finds nothing and "The image library coul
 photo…".
 
 Empty: "No products". Loading: "Loading…". Error: the table's notice with "Retry". A refusal of the
-form shows inside the panel; that of a row action, above the table.
+form shows inside the panel; that of a row action, in a notice that floats and leaves on its own, without moving the table.
 
 #### Product card
-<!-- from WORKBOOK.md sha256:8b09d28b06ff -->
-Window with the product's name: SKU, Price, Stock, Status ("Yes · Sold out" if it is sold out) and "Website"
+<!-- from WORKBOOK.md sha256:28f77c160d03 -->
+Window with the product's name: SKU, Price (with the quantity it is for when that is not one unit:
+"€32.00 / kg"), Stock, Status ("Yes · Sold out" if it is sold out) and "Website"
 ("Shown" or "Hidden"); the
 SKU's barcode on a white plate with the SKU below; "Print barcode" and, with stock permission and on a
 physical product, "Receive stock" and "Count stock", and "Write off stock" if the item tracks its
@@ -291,13 +293,13 @@ they type its address, they see "No access" (BASE-F118). Loading: "Loading setti
 settings could not be loaded." with "Retry", never the factory values as if they were the business's.
 
 ## States of each screen
-<!-- from WORKBOOK.md sha256:64850ccc1b8a -->
+<!-- from WORKBOOK.md sha256:d89cd0a8f12d -->
 
 | State | What the person sees |
 |---|---|
 | Loading | "Loading…" (in Settings, "Loading settings…") while the first result arrives. |
 | Empty | Products: "No products"; Movements: "No movements yet. They appear when you use Receive stock or Count stock on a product in Products, and with every sale."; Categories: "No categories."; Dashboard: "No products in low stock.". With a search or filters with no result, the table says that nothing matches. |
-| Error | Dashboard: "Inventory metrics could not be loaded."; Settings: "The settings could not be loaded."; the tables, their notice with "Retry". A refusal of an action shows in its window, next to its field, or above the table. |
+| Error | Dashboard: "Inventory metrics could not be loaded."; Settings: "The settings could not be loaded."; the tables, their notice with "Retry". A refusal of an action shows in its window, next to its field, or in a notice that floats, without moving the table. |
 | Reconnecting | What is painted stays; a strip warns "Reconnecting…" until the connection comes back. |
 | App inactive | "This app is not active in this business" instead of the figures and the table. |
 | No permission | What it cannot do does not appear (neither **+**, nor import or export, nor the stock actions, nor the switch: "Yes"/"No"); Settings does not show and its address says "No access" (BASE-F118); if it loses the permission with Settings open, the fields lock with "You do not have permission to change these settings. Ask an administrator if you need it.". |
@@ -456,7 +458,7 @@ has saved is not lost: saving sends only what was changed.
 Involved: SALE-F01, TAX-F01, TAX-F19, BASE-F05, BASE-F119, INVENTORY-F38
 
 ### INVENTORY-F03 Turn a product on and off
-<!-- from WORKBOOK.md sha256:3a29ddd33264 -->
+<!-- from WORKBOOK.md sha256:6e1e6938d3df -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -468,12 +470,12 @@ In: the product.
 Out: the product active or inactive; Inventory tells of the change. Inactive, it stops showing on the
 till and in the sales catalog, in the Dashboard's figures, in the low-stock list and in the number of
 products of each category. It stays in Products and in its movements.
-If it fails: the reason shows above the table ("The product could not be updated" or the one the app
+If it fails: the reason shows in a notice that floats ("The product could not be updated" or the one the app
 gives). Without permission to change, "Yes"/"No" shows without a switch.
 Involved: SALE-F01
 
 ### INVENTORY-F04 Delete a product
-<!-- from WORKBOOK.md sha256:730c20caf32c -->
+<!-- from WORKBOOK.md sha256:492a647d5619 -->
 Status: done
 Actor: administrator, manager
 Screen: Products
@@ -487,7 +489,7 @@ Out: the product is deleted and inactive, out of every list and of the till. Its
 are free for another product. Its movements stay in **Movements** with its name. Inventory tells that
 the product is gone. It does not check whether it has stock or is on an open bill: Sales refuses, when
 charging, the line of a product that is no longer in the catalog.
-If it fails: "The product could not be deleted" (or the reason) above the table.
+If it fails: "The product could not be deleted" (or the reason) in a notice that floats.
 Involved: SALE-F01, BASE-F114, INVENTORY-F34 (from a separate copy, the ERPlora staff give the deleted product
 back: the same one, with its stock and its movements)
 
@@ -534,7 +536,7 @@ If it fails: "Save" is off without a Name. A refusal shows inside the panel, wit
 Involved: KITCHEN-F04, SALE-F01, TAX-F01, INVENTORY-F37, INVENTORY-F38
 
 ### INVENTORY-F07 Delete a category
-<!-- from WORKBOOK.md sha256:48a351afd4cb -->
+<!-- from WORKBOOK.md sha256:6580871266b0 -->
 Status: done
 Actor: administrator, manager
 Screen: Categories
@@ -559,7 +561,7 @@ category that comes back also gets back its modifier groups, if Modifiers is rec
 business made again by hand keeps those it linked to it.
 If the recovery is asked again from a copy made before the category it brought back, that category still counts as
 brought back: the live products the business took out of it since go back into it.
-If it fails: "The category could not be deleted" (or the reason) above the table.
+If it fails: "The category could not be deleted" (or the reason) in a notice that floats.
 Involved: KITCHEN-F04, SALE-F01, BASE-F114, INVENTORY-F34, MODIFIER-F10
 
 ### INVENTORY-F08 Group products into categories for the till
@@ -1009,7 +1011,7 @@ refund's notice does not bring them; if they go back to the shelf, they are coun
 Involved: SALE-F31
 
 ### INVENTORY-F25 Print the barcode label
-<!-- from WORKBOOK.md sha256:bb06275d5ffe -->
+<!-- from WORKBOOK.md sha256:bdde94aff118 -->
 Status: done
 Actor: administrator, manager, employee, cashier
 Screen: Product card
@@ -1018,8 +1020,10 @@ Steps:
    with the SKU below, which also reads with the dark theme.
 2. Tap "Print barcode".
 3. The label (name, barcode and price) goes to Printing's queue, to the printer with the "Label"
-   function, and the card says which one it went to ("The label went to the printer «Counter».").
-   The device that collects that printer's jobs prints it. Each tap prints one label.
+   function, and the card says which one it went to ("Sent to Counter."). The device that collects that printer's jobs
+   prints it; if no device prints it now, the card says the label waits in its queue until the one next to it is on
+   and set up in Printing → Devices ("In Counter's queue, but no device is printing now: …"), never "Sent to …". Each
+   tap prints one label.
 4. If no printer has the "Label" function, the label waits in the queue and the card says so: "The
    label is waiting in the print queue: no printer has the «Label» function. Give it to one in
    Printing.".
@@ -1027,7 +1031,8 @@ In: the product's SKU, name and price; the printer with the "Label" function, fr
 be asked for through the assistant ("print the shampoo's label") or through the API. If no device that is on prints
 that queue, the assistant says the label waits in the queue and will come out when a device set up to print it does,
 never that it has printed it.
-Out: a label job in Printing's queue, with the price in the business's currency.
+Out: a label job in Printing's queue, with the price in the business's currency and, when it is not for one
+unit, the quantity it is for: the label of prawns at €32 a kilo says "€32.00 / kg".
 If it fails: whoever does not reach the print queue (Printing is not active, or they cannot print) sees
 the device's print dialog with the code, the SKU and the name, without a price: the browser's or, in the
 installed app, its print screen (the system's dialog, with the printer or "Save as PDF"). If the app does not
@@ -1119,7 +1124,7 @@ reloading.
 Involved: BASE-F12
 
 ### INVENTORY-F29 Mark an item as sold out
-<!-- from WORKBOOK.md sha256:e4f8012c70e2 -->
+<!-- from WORKBOOK.md sha256:076db7e8023d -->
 Status: done
 Actor: administrator, manager
 Screen: Products; Product card
@@ -1143,7 +1148,7 @@ Out: the item marked or unmarked; Inventory tells of the change (`inventory.prod
 it twice changes nothing. Turning it off, on or editing it does not take the mark away. A sold-out item
 keeps counting in its category, because the till keeps showing it in grey (INVENTORY-F27), and it does
 not show in the sales catalog.
-If it fails: the reason shows above the table or inside the card ("Could not change whether the product
+If it fails: the reason shows in a floating notice, without moving the table, or inside the card ("Could not change whether the product
 is sold out" or the one the app gives). Whoever cannot change products sees the badge, but not the
 actions. An item that no longer exists gives "This product does not exist in this hub". Through the
 assistant, words that fit several items or none draw no card: the assistant says which ones fit and asks
@@ -1339,7 +1344,7 @@ Involved: INVENTORY-F01, INVENTORY-F02, INVENTORY-F09, INVENTORY-F11, INVENTORY-
 KITCHEN-F32
 
 ### INVENTORY-F36 Show or hide a product on the website
-<!-- from WORKBOOK.md sha256:c0d789f73141 -->
+<!-- from WORKBOOK.md sha256:e571df59deab -->
 Status: done
 Actor: administrator, manager, assistant, API
 Screen: Products, Product card
@@ -1362,7 +1367,7 @@ that already existed show on the website, as before. Recovering the business fro
 each product back with its mark. A backup or a template of "Data and backups" (BASE-F35) says which products are hidden
 and, when it is loaded (BASE-F31), the ones that come in are still hidden; a product the business already had stays as
 it was, and a file that does not say it brings its products visible.
-If it fails: the reason shows above the table or inside the form ("The product could not be updated" or the one the
+If it fails: the reason shows in a floating notice, without moving the table, or inside the form ("The product could not be updated" or the one the
 app gives). Whoever cannot change products sees the card's line, but not the actions nor the form.
 Involved: INVENTORY-F02, INVENTORY-F27, WEBSITE-F05, WEBSITE-F10, BASE-F31, BASE-F35, BASE-F114
 
@@ -1488,7 +1493,7 @@ name that matches several, draws no card: before asking for the yes, Inventory l
 assistant says which one is not there (in a goods receipt, on which line) or asks which one it is.
 
 ### What it offers: queries (they read, they change nothing)
-<!-- from WORKBOOK.md sha256:7a66b54910a8 -->
+<!-- from WORKBOOK.md sha256:271a604bf6fe -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1499,9 +1504,9 @@ assistant says which one is not there (in a goods receipt, on which line) or ask
 | Which categories each active product has | view products | F08, F27 | `inventory.product_category.list` |
 | The categories, with how many active products each one has (sold-out ones included, what the till shows) | view categories | F06, F27 | `inventory.category.list` |
 | One category by its id or its name: what the assistant's card reads to name it (BASE-F97); it is not an assistant tool and has no API route | view categories | F06, F07, F08 | `inventory.category.get` |
-| The product a stock count or a write-off names, as the action will find it: what the assistant checks before its card; it is not an assistant tool and has no API route | view products | F14, F15 | `inventory.product.check` |
-| The products of each line of a goods receipt, all of them or none: what the assistant checks before its card; it is not an assistant tool and has no API route | view products | F13 | `inventory.product.bulk_check` |
-| The product and the category that putting a product in a category or taking it out names: what the assistant checks before its card; it is not an assistant tool and has no API route | view products | F08 | `inventory.product_category.check` |
+| The product a stock count, a write-off or putting a product in a category or taking it out names, as the action will find it: what the assistant checks before its card and what the card says; it is not an assistant tool and has no API route | move stock or change products | F08, F14, F15 | `inventory.product.check` |
+| The products of each line of a goods receipt, all of them or none: what the assistant checks before its card; it is not an assistant tool and has no API route | move stock | F13 | `inventory.product.bulk_check` |
+| The category a product is put in or taken out of, as the action will find it: what the assistant checks before its card and what the card says; it is not an assistant tool and has no API route | change products | F08 | `inventory.category.check` |
 | The ledger of movements: date, product, type, quantity, balance, reason, reference and who made it | view stock | F16 | `inventory.movement.list` |
 | The dashboard's figures: tracked products, in stock, sold out, in low stock, value at cost (empty for whoever does not see the costs) and number of active products | view products | F17, F28 | `inventory.stock.get_summary` |
 | The units of measure with their step | view products | F26 | `inventory.unit.list` |

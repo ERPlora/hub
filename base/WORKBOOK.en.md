@@ -176,10 +176,11 @@ shows when the row is opened. The "⋮" offers "Open" and, when they apply, "Ret
 "Paid" and "Price" only show if some app is subscribed to separately; today none is: every app comes with every plan.
 
 #### The count of apps and the notices
-<!-- from WORKBOOK.md sha256:f36306390a00 -->
+<!-- from WORKBOOK.md sha256:2fcb483fa214 -->
 It counts those in "My apps", also the ones born on, like Taxes, and the ones that came along with another. With no
 limit: "27 apps turned on · Unlimited". A business just signed up: "1 app turned on · 0 of 20 in your plan" (hub#1286).
-Above the table, when it applies, the notice of the plan's limit or the one saying why an app was not changed.
+The notice of the plan's limit and the one saying why an app was not changed float over the screen, without moving the
+table; while the chosen apps fill the plan, the counter offers "Upgrade plan" to the owner in the browser.
 
 ### The screen of an app that does not open
 <!-- from WORKBOOK.md sha256:8097e7649eb4 -->
@@ -666,7 +667,7 @@ If it fails: if that step cannot be checked, it does not show.
 Involved: none
 
 ### BASE-F05 Open an app from "My apps"
-<!-- from WORKBOOK.md sha256:052a85e49a7c -->
+<!-- from WORKBOOK.md sha256:edf6ad8d66cf -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary, the top bar of any screen
@@ -689,9 +690,11 @@ Steps:
      always at the left end of the bar and only as its icon (its name, "Back", on hover and for the screen reader); on
      a tablet and a phone the menu's hamburger sits beside it. It goes back to the screen the person came down from;
      reached any other way (a link, a reload, the side menu or "My apps"), it goes to the screen it hangs from: from a
-     record, to its list, and from the main screen of an app, to the Home. On a screen with unsaved changes that asks
-     about them (the Automations editor), the arrow asks before leaving. "My apps" in the bar also leads out: the
-     sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
+     record, to its list, and from the main screen of an app, to the Home. On a screen with unsaved changes (settings,
+     a record or an editor whose "Save" has not been pressed), the arrow first asks "Discard changes?" ("What you
+     changed on this screen has not been saved."): "Keep editing" stays with what was changed and "Discard changes"
+     leaves. Any other way out of that screen (the side menu, "My apps", a link) asks the same; with no changes, it
+     leaves at once. "My apps" in the bar also leads out: the sheet starts with "Home", which goes back to the Home, and goes on with the apps; tapping one opens it. "Home" is
      there even while the list loads, when it is empty or when it could not be read. The sheet always fits the
      page, with its title and its "×" in view, also in Chrome on a tablet or a phone with the address bar shown and
      with the interface size at 120 %; the apps that do not fit scroll inside the sheet.
@@ -700,8 +703,8 @@ Steps:
      and not saved, asks first "Discard changes?": "Keep editing", or back again, leaves it as it was, and "Discard
      changes" closes it. Those same windows ask the same question when "Cancel", "Close", the "×" or Escape is pressed
      and on a tap outside, on the phone and on the computer, and with nothing typed they close without asking. With
-     nothing open, it does the same as the bar's back arrow (on the main screen of an app it goes back to the Home, also
-     when that screen was reached through a link), and on the Home it sends the app to the background.
+     nothing open, it does the same as the bar's back arrow, its question on a screen with unsaved changes too (on the
+     main screen of an app it goes back to the Home, also when that screen was reached through a link), and on the Home it sends the app to the background.
 In: the apps of the person's menu (the same as the bar's "My apps" button).
 Out: how many times each app is opened in this browser (only to order them).
 If it fails: while loading, grey tiles and "Loading your apps…" for the screen reader. Without apps:
@@ -716,7 +719,7 @@ the server does not answer (offline or on a flaky network), the person stays whe
 Involved: INVENTORY-F01, INVENTORY-F02, SALE-F35, TABLE-F01, KITCHEN-F01, CUSTOMER-F01, RESERVATION-F06, APPOINTMENT-F01, STAFF-F01, SERVICE-F01, ATTENDANCE-F08, CART_CHECKOUT-F01, CASH_REGISTER-F02, COMBO-F02, INVENTORY-F06, MODIFIER-F02, PAYMENT-F01, PRICING-F02, INVOICE-F03, PRINTING-F03, SCHEDULE-F04, TASK-F01, TAX-F02, WHATSAPP_INBOX-F29, BASE-F86, ONLINE_BOOKING-F05, PAYMENT-F05, PRINTING-F14, RESERVATION-F09, SERVICE-F17, VERIFACTU-F30, BASE-F73, BASE-F75, INVENTORY-F09, TASK-F09, TASK-F10, TASK-F13, CUSTOMER-F18, KITCHEN-F22, BASE-F46
 
 ### BASE-F06 See the apps' panels on the Home
-<!-- from WORKBOOK.md sha256:0d742a95716f -->
+<!-- from WORKBOOK.md sha256:07e35cd5e05a -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary
@@ -735,7 +738,8 @@ Steps:
      one of the list, whatever its sign; a negative figure, such as a cash discrepancy where money was missing
      or a product with stock below zero, shows in red and with its sign (-€0.40), and the others keep the
      panel's colour or, if its app gives each row a colour, their own row's. The red of a negative figure
-     always wins over its row's colour.
+     always wins over its row's colour. The name of each row reads whole, over several lines if it does not fit
+     on one, as a long product's does on a phone.
   3. In a chart of days, each bar has its weekday under it (or its date, if it spans more than a week) and
      above them show the day and its amount: the last bar's until you tap another. A day below zero has its
      bar as tall as its figure, in red; the others keep their colour.
@@ -1022,7 +1026,7 @@ If it fails: without the list, as in "My apps".
 Involved: APPS-F01, APPS-F07, BASE-F14, BASE-F20
 
 ### BASE-F18 Turn on an app
-<!-- from WORKBOOK.md sha256:8e30f1c5b8b2 -->
+<!-- from WORKBOOK.md sha256:2723a2c989f5 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1037,9 +1041,9 @@ Steps:
      along with it add to the apps turned on, not to the plan's.
 In: the chosen app, the ones it needs and what the business has subscribed to on erplora.com.
 Out: the app running in this business, chosen by it: it counts towards its plan's limit of apps.
-If it fails: with the plan's limit reached nothing is turned on and "Your plan’s app limit" shows: "You have reached the
-20-app limit of your plan. Upgrade your plan or turn one off.", with "Upgrade plan" for the owner in the browser (not in
-the installed app). The limit never stops an app the business's country requires (VeriFactu in Spain): it turns on
+If it fails: with the plan's limit reached nothing is turned on and a notice that floats, which stays until it is closed,
+says "You have reached the 20-app limit of your plan. Upgrade your plan or turn one off."; while the chosen apps fill the
+plan, the counter at the top offers "Upgrade plan" to the owner in the browser (not in the installed app). The limit never stops an app the business's country requires (VeriFactu in Spain): it turns on
 even with the plan at its limit. A paid app not subscribed to offers no "Turn on". Neither does an app this business
 cannot use: it shows "Not available" and, for whoever runs the business, the reason below it ("VeriFactu is only for
 businesses in Spain."). Any other failure shows in a notice with the app's name and the reason, which stays until it is closed.
@@ -1164,7 +1168,7 @@ If it fails: if another running app needs it, nothing changes; if it cannot be t
 Involved: VERIFACTU-F32, BASE-F24, BASE-F25, BASE-F26
 
 ### BASE-F24 Turn an app back on
-<!-- from WORKBOOK.md sha256:6f15b466f3ff -->
+<!-- from WORKBOOK.md sha256:5b782aeae0e1 -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1200,7 +1204,7 @@ Steps:
      makes it name none.
 In: what the app needs and what the business has subscribed to.
 Out: the app running in this business, chosen by it.
-If it fails: with the plan's limit of apps reached, the notice "Your plan’s app limit" with "Upgrade plan"; a paid app
+If it fails: with the plan's limit of apps reached, a floating notice says so and the counter offers "Upgrade plan"; a paid app
 not subscribed to cannot be turned on. Moving to a lower plan turns nothing off: with more chosen apps than the new plan
 has, all of them keep running and only no other can be turned on until it is below. From the assistant, a name that fits
 several apps ("reserva": Reservations and Online booking) shows no card and turns none on: the assistant asks which one,
@@ -1208,7 +1212,7 @@ naming them; one that is no app's: "No app has that name or id.".
 Involved: BASE-F93, BASE-F97, BASE-F18, BASE-F19, BASE-F20, BASE-F25
 
 ### BASE-F25 See an app refuse to be turned off
-<!-- from WORKBOOK.md sha256:e79d6bfebeb3 -->
+<!-- from WORKBOOK.md sha256:3a532354b7ab -->
 Status: done
 Actor: administrator
 Screen: Apps
@@ -1224,9 +1228,9 @@ Steps:
      another app needs it, because turning that other one off would change nothing; an app with a reason of its own
      (VeriFactu) says its own. While it is being turned on, or if it could not be, it can still be given up.
   4. Whoever runs the business presses "Turn off" on an app another running one needs and that can be turned off (for
-     instance, "Tables" while "Reservations" is on). The hub changes nothing: above the table "Nothing was changed"
-     shows with what has to be done first, "Turn off Reservations first." (without asking).
-  5. The notice stays until it is closed or another app is turned on or off; the app stays "Active".
+     instance, "Tables" while "Reservations" is on). The hub changes nothing: a notice that floats says what has to
+     be done first, "Turn off Reservations first." (without asking), and the table does not move.
+  5. The notice stays until it is closed or until another app is turned on or off; the app stays "Active".
 In: the running apps that need it, the reason of the app that refuses, or the business's country and the apps it
 requires.
 Out: nothing.
@@ -3240,7 +3244,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:8d045b237482 -->
+<!-- from WORKBOOK.md sha256:f3aaa293d82b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3356,7 +3360,14 @@ Steps:
      alone, "Nov 2, 2026"; a time alone, "9:30 PM"); a value of a closed list, with the name its app gives it ("Front
      desk", not the internal value), also that of a datum its app does not call like the field that names it
      ("Rectifying invoice: other causes (R4)", not "R4"); and a record, by its name when its app lets whoever asks read it ("Person: Eva
-     Gil"): otherwise the card leaves it out, never by its code. A tax category also carries the rate it charges today
+     Gil"): otherwise the card leaves it out, never by its code. Whoever may do the action reads what the card looks up
+     in that action's app even when their role does not let them see its list, as whoever may change a record sees it
+     on its page: with a role that records payments without seeing them, "deactivate the bbva account" shows
+     "Deactivate in Payments: Cuenta BBVA 4821"; what belongs to another app is read with what that app lets them, or
+     with the permission the action takes it with. Only an action that changes data lends its permission, never a list
+     or a query, and VeriFactu's cards always read with the person's own permissions. What the action also does
+     inside is not lent either: converting a quote issues its invoice, so a role that only makes quotes gets no card.
+     A tax category also carries the rate it charges today
      in the business's country and region, as the **Sections** screen does ("Tax category: Product — generic · 21%");
      without a rule in force, its name alone, and its name alone too in a rule of Taxes, which carries its own country
      and its own rate. Adding a product says it on its line, after the name and the price ("Create in Inventory: Spoon ·
@@ -3402,8 +3413,9 @@ Steps:
      fit. If the person changes language, the earlier receipts show entirely in the new one, the app's name too; the
      reason, said in the other language, no longer shows.
 In: the action, its data and its risk, as its app declares them; the business's currency, the one of the record it is
-done on (read as the person) and, in "What will happen", the one its app gives; the business's time zone; and, if its
-app declares it, the check it makes before the card, as the person: if it refuses the data (adding someone with a role
+done on (read as the person, with the action's permission) and, in "What will happen", the one its app gives; the
+business's time zone; and, if its app declares it, the check it makes before the card, as the person and with the
+action's permission: if it refuses the data (adding someone with a role
 the business does not have, STAFF-F01), no card shows and the assistant tells it as its error.
 Out: if accepted, the action done in its app, with the same event as if its button had been tapped.
 If it fails: an action its app refuses goes back to the assistant as an error and it tells it; the receipt reads
@@ -3421,7 +3433,7 @@ the card open nothing is done, and the answer ends in "The answer was cut off." 
 Involved: BASE-F98, BASE-F99, BASE-F101
 
 ### BASE-F98 Dangerous actions: type to confirm, or not from the chat
-<!-- from WORKBOOK.md sha256:a8a2d0762ade -->
+<!-- from WORKBOOK.md sha256:93c276a305e1 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3442,10 +3454,13 @@ Steps:
      and the business checks it again before doing it.
   6. Resetting the business and exporting a copy are never done from the chat: they are done in Settings › Data and
      backups.
-In: the risk the app declares in each action, and its data; if it declares one, its preview.
+In: the risk the app declares in each action, and its data; if it declares one, its preview, read with the action's
+permission, like the rest of the card (BASE-F97): whoever may email an invoice without being able to see the invoices
+sees which address it goes to.
 Out: if accepted, as in BASE-F97.
 If it fails: what was typed and does not match does not let it run; cancelling does nothing and the assistant counts
-it as cancelled. If the preview cannot be read (the record is no longer there, or the person cannot see it), no card
+it as cancelled. If the preview cannot be read (the record is no longer there, or whoever waits for a manager's
+approval cannot see it), no card
 shows and nothing is done: nothing is confirmed blind, and the assistant tells why. If the record is not there, no
 receipt is left, since the person was asked nothing (BASE-F97); if they cannot see it, the receipt says "Not done, not
 allowed: …". If it can no longer be read after "Run it" is tapped, the receipt says "Not done, it failed: …".
@@ -3636,7 +3651,7 @@ answering is what counts. If the pass of "Upgrade plan" does not arrive, the usu
 Involved: BASE-F11, BASE-F40, BASE-F106
 
 ### BASE-F105 Report a bad answer
-<!-- from WORKBOOK.md sha256:273686eb94da -->
+<!-- from WORKBOOK.md sha256:e894ab5a1b39 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant
@@ -3649,7 +3664,8 @@ Steps:
   3. "Report" sends it with the question that led to it and with whether its turn brought pages of the web: the Hub
      says so when it closes each round of the turn (also the one that stops at the card of a change or after too many
      steps, which brings none), and the chat keeps it with the answer; one round that brought them is enough. "Cancel"
-     sends nothing.
+     sends nothing; with a reason chosen or a comment written, closing it without reporting ("Cancel", the "×",
+     Escape, a tap outside or the system Back) first asks "Discard changes?".
   4. "Thank you, we have received your report." shows and it closes.
 In: the answer, the question, the reason, the comment and whether its turn brought pages of the web (when the chat
 does not know, an answer from before the mark or a round stopped while writing, it does not say).

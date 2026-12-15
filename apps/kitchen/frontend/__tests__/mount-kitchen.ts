@@ -4,7 +4,7 @@ import type { SessionMe } from '@erplora/ui/shell';
 import { type Component, defineComponent } from 'vue';
 
 import { withMenu } from '../../../../base/frontend/__tests__/app-menu';
-import { mountInShell, type MountOptions } from '../../../../base/frontend/__tests__/mount-in-shell';
+import { mountInShell, type MountOptions, overBase } from '../../../../base/frontend/__tests__/mount-in-shell';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 
@@ -62,7 +62,7 @@ export const said = (el: Element): string => el.innerHTML.replace(/<[^>]+>/g, ' 
 
 /** `provide`: more of what the shell gives app-wide, such as its list tools (`provideListTools`). */
 export async function mountKitchen(component: Component, options: MountOptions & { provide?: Record<symbol, unknown> } = {}) {
-  return mountInShell(component, options, { path: '/kitchen/display', session: OWNER, messages: { en, es }, provide: options.provide });
+  return mountInShell(component, options, { path: '/kitchen/display', session: OWNER, messages: overBase(en, es), provide: options.provide });
 }
 
 export * from '../../../../base/frontend/__tests__/mount-in-shell';

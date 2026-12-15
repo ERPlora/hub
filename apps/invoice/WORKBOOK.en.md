@@ -115,7 +115,7 @@ sales (the ones they charged and the ones attributed to them) and what rectifies
 the owner and the administrator see everyone's.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:af94fd4a8449 -->
+<!-- from WORKBOOK.md sha256:ea720a5d9734 -->
 Menu **Invoicing → Invoices**. Table paginated 50 at a time with "Number", "Customer", "Total", "Status", "Date" and
 "Type"; every column sorts. On a narrow screen, what does not fit shows when the row is opened (the type, the date and
 the customer go first, and last the status and the total; on a phone the number stays). An issued one that has not been paid and whose due date has passed says "Overdue" instead of "Issued".
@@ -133,7 +133,7 @@ cancelled nor replaced). The **+** button opens the sheet of a new invoice (INVO
 issue it does not appear, nor does "Mark as paid". The list updates by itself when an invoice is issued,
 rectified or paid on any device.
 Empty: "No invoices yet.". Loading: "Loading…". Error: the message with "Retry". A refusal of a row
-action shows as a notice above the table.
+action shows in a notice that floats and leaves on its own, without moving the table.
 
 #### Invoice detail
 <!-- from WORKBOOK.md sha256:5efadb803ffb -->
@@ -488,7 +488,7 @@ quote.
 | INVOICE-F47 | Add a product or a service of the catalog to a quote or an invoice | done |
 
 ### INVOICE-F01 The ticket (simplified invoice) born when charging
-<!-- from WORKBOOK.md sha256:420fc999d774 -->
+<!-- from WORKBOOK.md sha256:680c03479980 -->
 Status: done — Sales asks for it within the same charge
 Actor: system
 Screen: none
@@ -496,7 +496,8 @@ Steps:
 1. The cashier charges a sale in Sales as a ticket, which is the usual thing at the bar and in the salon.
 2. On charging, Sales asks Invoicing for its simplified invoice (F2), within the same charge: it comes in
    the year's "TICKET" series, dated the business day, with the charge's operation date, the sale's lines
-   and the customer if the sale had one. The invoice is born **"Paid"** (the money is already in the
+   and the customer if the sale had one. Each line keeps the unit what is sold by weight or by measure was sold in
+   ("0.25 kg" of prawns); one of units, none. The invoice is born **"Paid"** (the money is already in the
    till), with the time of the charge, and the Sales ticket already carries its number.
 3. The invoice appears in **Invoicing → Invoices** as "Ticket", "Paid", with "Source" "POS sale".
 4. It is checked by opening it: the lines and the "Total" are those of the Sales ticket, to the cent.
@@ -521,7 +522,7 @@ simplified invoice (€3,000) is watched by Sales when charging.
 Involved: SALE-F01, SALE-F04, TAX-F18, TAX-F19
 
 ### INVOICE-F02 The full invoice when charging a customer with a tax ID
-<!-- from WORKBOOK.md sha256:0b92774e674c -->
+<!-- from WORKBOOK.md sha256:f799aa3b8b35 -->
 Status: done — Sales asks for it within the same charge
 Actor: system
 Screen: none
@@ -531,7 +532,8 @@ Steps:
 2. On charging, Sales asks for the full invoice (F1), within the same charge: it comes in the year's
    "FACT" series, with the customer's name, tax ID, address, country and document type copied from the
    charge (or, if the charge does not bring them, from the customer's card), and each line with its price
-   without VAT and its discount apart (RD 1619/2012, art. 6.1.f).
+   without VAT and its discount apart (RD 1619/2012, art. 6.1.f) and, that of a product sold by weight, with its
+   unit, as in INVOICE-F01.
 3. It appears in **Invoices** as "Invoice", "Paid", "POS sale", and its A4, on the detail, carries the customer's tax
    ID and address.
 In: the sale charged as an invoice (`sale.sale.completed` with invoice document type) and the customer's
@@ -821,7 +823,7 @@ stay "pending", in sight, until "Issue now" (INVOICE-F06).
 Involved: SALE-F31
 
 ### INVOICE-F10 The rectifying invoice by differences when refunding part of a sale
-<!-- from WORKBOOK.md sha256:871172bf4299 -->
+<!-- from WORKBOOK.md sha256:9982de88f870 -->
 Status: done — Sales asks for it within the same refund
 Actor: system
 Screen: none
@@ -831,7 +833,8 @@ Steps:
    the year's "RECT" series. If articles came back, the amount is spread **only among their tax keys**
    (returning the shampoo at 21% does not touch the menu at 10%); if only money came back, among all the
    keys in proportion. It carries **one line per key**, at its own rate, with what came back of that key
-   ("2 × Champú, 1 × Cera") or, without articles, the reason. The original stays "Paid" or "Issued".
+   ("2 × Champú, 1 × Cera"; what is sold by weight, with its unit: "0.25 kg × Gambas") or, without articles, the
+   reason. The original stays "Paid" or "Issued".
 3. Each following refund issues its own on what is left; the one that closes the sale takes exactly what
    is left, and then the original becomes "Cancelled".
 4. With the sale refunded whole, the original and its rectifying invoices add up to zero to the cent,
@@ -1003,7 +1006,7 @@ before the start date."; neither of the two filters.
 Involved: INVOICE-F03, INVOICE-F24
 
 ### INVOICE-F17 View an invoice
-<!-- from WORKBOOK.md sha256:8c63075a0c05 -->
+<!-- from WORKBOOK.md sha256:328d386d9603 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
@@ -1011,8 +1014,9 @@ Steps:
 1. In **Invoices**, open the invoice. The one you just issued by hand on its sheet opens by itself once issued.
 2. Read its A4, the same one its PDF carries, with the logo and the colour of its template today: the issuer, the date and, the ones it has, the
    due date, the payment method and the IBAN, whom it is billed to and for whose attention, the rows in the order of
-   its sheet (with their price without VAT and before discounts and, if any has one, the discount without VAT), the
-   breakdown and the totals (and, if it carries a withholding, what is withheld and what is collected), and with
+   its sheet (with their price without VAT and before discounts and, if any has one, the discount without VAT; that of
+   a product sold by weight, with the quantity in its unit and the price of that unit: "0.25 kg" at "€29.08 / kg"),
+   the breakdown and the totals (and, if it carries a withholding, what is withheld and what is collected), and with
    VeriFactu, on top, the QR of its record.
 3. With **VeriFactu**, read above it the "VeriFactu receipt": the status of the record at the AEAT, its "CSV" once the
    AEAT has answered and "Check at the tax agency ↗", which opens the AEAT's page of that record (in the installed app,
@@ -1032,14 +1036,16 @@ or replaces one of theirs is theirs, so its links open.
 Involved: INVOICE-F03, INVOICE-F18, INVOICE-F25, VERIFACTU-F19, INVOICE-F38
 
 ### INVOICE-F18 Print or save an invoice as PDF
-<!-- from WORKBOOK.md sha256:78570ec4a0a8 -->
+<!-- from WORKBOOK.md sha256:f3b70a61d804 -->
 Status: done
 Actor: employee (their invoices), manager and administrator (everyone's)
 Screen: Invoice detail
 Steps:
 1. On the detail, tap "Print / PDF".
 2. With **Printing** and an active system printer with the Receipt function, the A4 invoice goes to that
-   printer, with the VeriFactu QR if it has its record, and, for example, "Sent to Office." reads.
+   printer, with the VeriFactu QR if it has its record, and, for example, "Sent to Office." reads. If no device prints
+   that printer now, the notice says the invoice waits in its queue until the one next to it is on and set up in
+   Printing → Devices: "In Office's queue, but no device is printing now: …", never "Sent to …".
 3. If not (without Printing turned on, without a system printer, or if its VeriFactu record could not be
    read for that printer), the device prints the A4 of the detail, the one the server makes, the same as its PDF: the
    device's print dialog opens (the browser's or, in the installed app, its print screen: the system's dialog, with the
@@ -1263,7 +1269,7 @@ Involved: INVOICE-F17, INVOICE-F18, INVOICE-F23, INVOICE-F27, VERIFACTU-F19, BAS
 INVOICE-F43
 
 ### INVOICE-F26 Send an invoice by email
-<!-- from WORKBOOK.md sha256:001de25aaf72 -->
+<!-- from WORKBOOK.md sha256:8a27ba42ab64 -->
 Status: done
 Actor: employee (their invoices), manager, administrator and owner (everyone's), assistant
 Screen: Invoice detail
@@ -1297,8 +1303,10 @@ most 50 emails an hour, because every business shares ERPlora's sending mailbox;
 business has sent all the emails it can send in an hour. Try again later.". Someone else's, for an employee, is not
 sent: "Invoice not found.". The accountancy firm sees the emails and sends none. An account of the inbox that has stopped
 accepting its password does not send: "The address it was going to be sent from has stopped accepting its password.
-Correct it in the Email inbox's Settings and send it again."; an address it can no longer be sent from shows under its
-field: "You cannot send from that address.". What goes out from one of the business's accounts does not count in the 50
+Correct it in the Email inbox's Settings and send it again."; nor does a Microsoft account, which has no password in the
+Hub, that has lost its permission: "The address it was to be sent from lost its permission at Microsoft. Sign in with
+Microsoft again in the email inbox's Settings and send it again."; an address it can no longer be sent from shows under
+its field: "You cannot send from that address.". What goes out from one of the business's accounts does not count in the 50
 an hour nor needs the owner's email.
 Involved: INVOICE-F17, INVOICE-F25, INVOICE-F27, CUSTOMER-F16, VERIFACTU-F19, INVOICE-F38, INVOICE-F39,
 EMAIL_INBOX-F20, INVOICE-F43
@@ -1518,7 +1526,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:9813e89c81fe -->
+<!-- from WORKBOOK.md sha256:93e7b9bbada2 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1538,7 +1546,8 @@ Steps:
 5. Press "Issue invoice". The invoice comes out with its number of its series, its page opens and says which quote it
    comes from, and the quote becomes "Invoiced" with the number of its invoice, which opens it. Until then nothing is
    kept, and leaving the sheet with changes asks first. The assistant shows the card with the quote first and waits for
-   you to confirm.
+   you to confirm; to whoever may make quotes but not issue invoices it shows no card nor names the customer, and
+   tells them they lack the permission.
 6. To invoice only a part (a job done in stages), remove on the sheet the items not invoiced yet or lower their quantity,
    and issue it. The quote becomes "Partially invoiced", with the number of each invoice. When "Convert into invoice" is
    pressed again, the sheet brings only what is left: each item with the quantity it lacks, its sections and the notes.

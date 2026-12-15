@@ -106,7 +106,6 @@
       "loadError": "No se pudo cargar el detalle",
       "print": "Imprimir / PDF",
       "printFailed": "No se pudo imprimir la factura",
-      "queued": "Enviado a {printer}.",
       "pdf": {
         "button": "Descargar PDF",
         "pending": "Preparando…",
@@ -562,13 +561,6 @@
         "partiallyInvoiced": "Facturado en parte en {number}",
         "invoiced": "Facturado en {number}",
         "locked": "Un presupuesto contestado ya no se puede cambiar."
-      },
-      "unsaved": {
-        "title": "¿Descartar los cambios?",
-        "message": "Lo que has escrito en este presupuesto no se ha guardado.",
-        "keep": "Seguir editando",
-        "discard": "Descartar cambios",
-        "invoiceMessage": "Lo que has escrito en esta factura no se ha emitido."
       },
       "validDefault": "30 días desde su fecha"
     },

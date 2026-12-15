@@ -139,7 +139,8 @@ describe('ReceiptPaper', () => {
     expect(s.all('sale-receipt-line')).toEqual([
       'Café con leche 2 × 1,50 € sin azúcar 3,00 €',
       'Tarta (Invitación) 1 × 4,50 € 0,00 €',
-      'Queso 0,532 kg × 18,00 € 9,50 €',
+      // Sold by the kilo: its quantity in kilos and the price of one (hub#3632).
+      'Queso 0,532 kg × 18,00 € / kg 9,50 €',
     ]);
     expect(s.all('sale-receipt-head')).toEqual(['Concepto Importe']);
   });

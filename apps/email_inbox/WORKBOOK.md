@@ -635,7 +635,11 @@ Pasos:
    para quién, el asunto, el texto y los adjuntos. Lo envías tú al confirmar; si pides cambios, vuelve a enseñarlo.
    Un archivo que le pasas en la conversación (una foto, un PDF) va adjunto si se lo pides («mándale este presupuesto
    a pedidos@proveedor.es»), y la tarjeta lo nombra entre los adjuntos.
-4. También asigna, cambia el estado, deja notas y mueve conversaciones, siempre con su tarjeta antes de hacer nada.
+4. También asigna, cambia el estado, deja notas, une la ficha de cliente y mueve conversaciones, siempre con su tarjeta
+   antes de hacer nada. La tarjeta dice la conversación, la persona y la ficha que va a tocar tal como las encuentra la
+   acción («Conversación: Ana López», «Asignada a: Luis Gil»), nunca las palabras que dijiste; si lo que dices vale para
+   varias o para ninguna, no sale tarjeta y el asistente pregunta cuál. Asignarla a quien no tiene acceso a su cuenta
+   tampoco saca tarjeta: el asistente lo dice antes del «sí» («Pablo Vera no tiene acceso a esta cuenta de correo.»).
 Entra: lo que pide la persona, con sus cuentas y sus permisos, y los archivos que le pasa en la conversación.
 Sale: lo mismo que en la pantalla: las mismas operaciones y los mismos avisos. Lo que va adjunto es el archivo que pasó
 la persona, tal cual.
@@ -658,7 +662,8 @@ Entra: el documento, la dirección del cliente y la cuenta elegida.
 Sale: el correo, enviado por el servidor de la cuenta y guardado en su conversación; Facturación apunta el envío como
 siempre.
 Si falla: sin ninguna cuenta conectada o sin acceso a ninguna, la ventana no ofrece **Enviar desde** y el correo sale
-como hoy. Si la cuenta elegida pide revisar la contraseña, se dice y no sale nada; si el servidor lo rechaza, el envío
+como hoy. Si la cuenta elegida pide revisar la contraseña, o volver a iniciar sesión con Microsoft si es una cuenta de
+Microsoft, se dice y no sale nada; si el servidor lo rechaza, el envío
 queda como no enviado con su motivo, como cualquier envío de Facturación; si no contesta, queda como no enviado en
 Facturación y en la bandeja, sin reintentarlo solo.
 Implicados: INVOICE-F26, INVOICE-F34, EMAIL_INBOX-F13
@@ -728,8 +733,9 @@ ni la API, ni un registro, ni el asistente; quien la conectó, en su lista de ac
 Si falla: si la persona cancela o no da permiso en la página de Microsoft, la ventana vuelve a la dirección sin
 conectar nada: «No se ha dado permiso a ERPlora en Microsoft.». Si su organización pide la aprobación de un
 administrador, la explicación y el enlace de aprobación del paso 3, y nada se conecta hasta aprobarlo. Si quien entra
-no tiene acceso al buzón compartido, «Tu cuenta de Microsoft no tiene acceso a citas@…. Pide a quien administra tu
-Microsoft 365 acceso total a ese buzón y permiso para enviar como él.» y nada se conecta. Un buzón sin correo de
+no puede abrir el buzón escrito, porque no tiene acceso a ese buzón compartido o porque su cuenta es de otra
+organización, «Has entrado en Microsoft con ana@…, que no puede abrir citas@…. Entra con la cuenta de ese buzón o con
+una que tenga acceso total a él y permiso para enviar como él.» y nada se conecta. Un buzón sin correo de
 Microsoft 365 (sin licencia de Exchange Online, o en un servidor Exchange propio) no se puede conectar así: la ventana
 enseña lo que dice Microsoft. Si el inicio de sesión vuelve pasados 10 minutos, o no lo empezó este negocio, «El inicio
 de sesión ha caducado. Vuelve a intentarlo.» y nada se conecta. En una cuenta personal, entrar con una cuenta de
@@ -771,6 +777,9 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.account.get` | Una cuenta por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F02, F04, F13 |
 | `email_inbox.message.get` | Un correo por su id: con lo que la tarjeta lo nombra al reintentar su envío; no es herramienta del asistente ni tiene ruta | F12, F13 |
 | `email_inbox.account.senders` | Las cuentas desde las que puede enviar una persona: lo que lee el correo del negocio para ofrecer «Enviar desde»; no es herramienta del asistente ni tiene ruta en la API | F20 |
+| `email_inbox.conversation.find` | La conversación que una acción del asistente toma por las palabras dichas (su contacto, su ficha o su asunto), como la encuentra la acción: con lo que la tarjeta la nombra y lo que la acción comprueba antes; no es herramienta del asistente ni tiene ruta | F07, F09, F15–F18 |
+| `email_inbox.conversation.assignee` | La persona del equipo a la que se asigna, dicha con palabras o «me», como la encuentra asignar; con la conversación dicha, rechaza a quien no tiene acceso a su cuenta, como asignar; no es herramienta del asistente ni tiene ruta | F15 |
+| `email_inbox.conversation.customer` | La ficha de cliente que se une, dicha por su nombre, teléfono o correo, como la encuentra unirla; no es herramienta del asistente ni tiene ruta | F18 |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -952,6 +961,15 @@ papel tiene.
   chat de soporte de erplora.com; IMAP con `imapclient`.
 - **Lo idéntico a la Bandeja de WhatsApp se comparte.** Asignar, el estado, las notas y la hoja de filtros son la misma
   pieza de `@erplora/ui`, con su entrada en el catálogo, para las dos bandejas.
+- **Lo que el asistente toma por palabras sale como lo encuentra la acción** (BASE-F97). La conversación
+  (`conversation`, marca `A_CONVERSATION_SAID`) con `conversation.find`, la persona a la que se asigna (`assignee`,
+  `A_ASSIGNEE_SAID`) con `conversation.assignee` y la ficha que se une (`customer`, `A_CUSTOMER_SAID`) con
+  `conversation.customer`, lecturas internas de `queries/said.py` sin ruta ni herramienta. Cada escritura las corre
+  antes de su tarjeta (`check`): unas palabras que valen para varias o para ninguna no sacan tarjeta, y el «sí» vale
+  solo para lo que enseñó. Cada lectura pide lo que piden sus escrituras: `conversation.find`, ver o contestar
+  (`require_any`); las otras dos, contestar. «me» es la fila de quien pregunta, sin crearla (`said_assignee` de
+  `base/services/assignees.py`, la misma de la Bandeja de WhatsApp). Pruebas: `tests/test_said.py` y
+  `tests/test_assistant_said_records.py`.
 - **Las cuentas de Microsoft** (F23) se leen y se envían por Microsoft Graph, nunca por IMAP y SMTP, con el
   mismo análisis y la misma escritura de correos en MIME: la bandeja de entrada y Enviados con `messages/delta`, que
   hace el papel del UID y dice lo que ya no está; cada correo entero con `$value`; el envío con `sendMail` en MIME, que

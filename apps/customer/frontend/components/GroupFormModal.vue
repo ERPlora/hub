@@ -4,7 +4,7 @@
 // not active is no longer offered on the cards, which keep it). Saved: «Group created» / «Group
 // updated» and it closes; the live table paints the change. A name taken by another active group is
 // said under «Name»; anything else on top of the form.
-import { FormModal } from '@erplora/ui/components';
+import { DecimalInput, FormModal, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonCheckbox, IonInput } from '@ionic/vue';
@@ -30,7 +30,7 @@ const error = computed(() => create.error.value ?? update.error.value);
 const name = ref('');
 const description = ref('');
 const color = ref('primary');
-const order = ref<string | number>('0');
+const order = ref('0');
 const active = ref(true);
 
 watch(
@@ -56,7 +56,7 @@ async function save(): Promise<void> {
     name: name.value.trim(),
     description: description.value.trim(),
     color: color.value,
-    sort_order: Number(order.value) || 0,
+    sort_order: (serverWhole(order.value) ?? 0) as number,
   };
   try {
     // A manager's PIN lets an employee create or change it (BASE-F84, `apps.py` `approvals`).
@@ -118,19 +118,13 @@ const canDismiss = useUnsavedFormOnOpen('customer-group-form', () => ({ name: na
           name="color"
           :error-text="fieldErrors.color"
         />
-        <ion-input
+        <DecimalInput
           v-model="order"
-          data-testid="customer-group-form-order"
-          type="number"
-          inputmode="numeric"
-          min="0"
+          whole
+          testid="customer-group-form-order"
           :label="$t('customer.groups.order')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           name="sort_order"
           :error-text="fieldErrors.sort_order"
-          :class="invalid(fieldErrors.sort_order)"
         />
         <ion-checkbox
           v-if="group"

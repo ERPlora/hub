@@ -6,7 +6,7 @@
 // An edit sends only what changed (nothing changed: it just closes). It closes once the server saved it
 // — the live list paints the department with the rate its category charges —; a refusal keeps it open
 // with what was typed (`refusal`).
-import { FormModal } from '@erplora/ui/components';
+import { FormModal, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonInput } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
@@ -73,7 +73,8 @@ watch(taxKey, (key) => {
 });
 
 /** The Position as the server takes it: blank is its first place, 0. */
-const position = (): number => (order.value.trim() === '' ? 0 : Number(order.value));
+/** The position as the server takes it (blank = 0, its first place): a whole number, or what was typed for it to refuse. */
+const position = (): number => (serverWhole(order.value) ?? 0) as number;
 
 async function save(): Promise<void> {
   if (!taxKey.value) {

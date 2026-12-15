@@ -4,9 +4,9 @@
 // expiry (only one that expires; up to 366 days), with a required Reason and the preview «After the
 // adjustment: 3 sessions left · expires {when}» (one session in the singular). Adjust sends `service.grant.adjust` with
 // the sessions signed (removing is negative) and closes; a refusal stays in the dialog.
-import { FormModal, InlineFeedback } from '@erplora/ui/components';
+import { DecimalInput, FormModal, InlineFeedback, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
-import { IonInput, IonLabel, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
+import { IonLabel, IonSegment, IonSegmentButton, IonTextarea } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
@@ -39,21 +39,23 @@ watch(open, (isOpen) => {
 
 const limited = computed(() => props.grant?.max_uses !== null && props.grant?.max_uses !== undefined);
 const expires = computed(() => !!props.grant?.expires_at);
-/** A whole number typed (empty = 0); `null` when it is not one. */
-const count = (text: string): number | null => (text.trim() === '' ? 0 : /^\d+$/.test(text.trim()) ? Number(text.trim()) : null);
+/** A typed count as the server takes it (empty = 0): a whole number, or what was typed for the server to refuse. */
+const count = (text: string): number | string => serverWhole(text) ?? 0;
 const usesDelta = computed(() => {
   const n = count(uses.value);
-  return n === null ? null : direction.value === 'remove' ? -n : n;
+  return typeof n === 'number' && direction.value === 'remove' ? -n : n;
 });
 const daysDelta = computed(() => count(days.value));
-const moves = computed(() => usesDelta.value !== null && daysDelta.value !== null && (usesDelta.value !== 0 || daysDelta.value !== 0));
+/** The deltas as numbers, for the preview; 0 while one is no whole number. */
+const asNumber = (delta: number | string): number => (typeof delta === 'number' ? delta : 0);
+const moves = computed(() => usesDelta.value !== 0 || daysDelta.value !== 0);
 
 const remaining = computed(() => props.grant?.remaining ?? 0);
 const expiryAfter = computed(() => {
   const at = props.grant?.expires_at;
   if (!at) return null;
   const date = new Date(at);
-  date.setUTCDate(date.getUTCDate() + (daysDelta.value ?? 0));
+  date.setUTCDate(date.getUTCDate() + asNumber(daysDelta.value));
   return date.toISOString();
 });
 const preview = computed(() => {
@@ -61,7 +63,7 @@ const preview = computed(() => {
     ? t('service.adjust.expiresOn', { when: formatDate(expiryAfter.value, locale.value) })
     : t('service.adjust.neverExpires');
   return limited.value
-    ? t('service.adjust.preview', { count: remaining.value + (usesDelta.value ?? 0), expiry })
+    ? t('service.adjust.preview', { count: remaining.value + asNumber(usesDelta.value), expiry })
     : t('service.adjust.previewUnlimited', { expiry });
 });
 const usesHelp = computed(() =>
@@ -75,7 +77,7 @@ const customer = computed(() => props.grant?.customer_name ?? props.grant?.custo
 async function confirm(): Promise<void> {
   if (!props.grant || !moves.value || !reason.value.trim()) return;
   try {
-    await adjusting.run({ id: props.grant.id, uses_delta: usesDelta.value ?? 0, days_delta: daysDelta.value ?? 0, reason: reason.value.trim() });
+    await adjusting.run({ id: props.grant.id, uses_delta: usesDelta.value as number, days_delta: daysDelta.value as number, reason: reason.value.trim() });
   } catch {
     return; // The dialog paints the error.
   }
@@ -116,39 +118,27 @@ async function confirm(): Promise<void> {
               <ion-label>{{ t('service.adjust.removeSessions') }}</ion-label>
             </ion-segment-button>
           </ion-segment>
-          <ion-input
-            data-testid="service-grant-adjust-uses"
+          <DecimalInput
+            whole
+            testid="service-grant-adjust-uses"
             name="uses_delta"
-            type="number"
-            inputmode="numeric"
-            min="0"
-            :max="direction === 'remove' ? remaining : 100"
-            :value="uses"
+            :model-value="uses"
             :label="direction === 'remove' ? t('service.adjust.usesRemove') : t('service.adjust.usesAdd')"
             :helper-text="usesHelp"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
             :error-text="fieldErrors.uses_delta"
-            @ion-input="uses = String($event.detail.value ?? '')"
+            @update:model-value="uses = $event"
           />
         </template>
-        <ion-input
+        <DecimalInput
           v-if="expires"
-          data-testid="service-grant-adjust-days"
+          whole
+          testid="service-grant-adjust-days"
           name="days_delta"
-          type="number"
-          inputmode="numeric"
-          min="0"
-          max="366"
-          :value="days"
+          :model-value="days"
           :label="t('service.adjust.days')"
           :helper-text="t('service.adjust.daysHelp', { when: formatDate(grant?.expires_at, locale) })"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
           :error-text="fieldErrors.days_delta"
-          @ion-input="days = String($event.detail.value ?? '')"
+          @update:model-value="days = $event"
         />
         <ion-textarea
           data-testid="service-grant-adjust-reason"

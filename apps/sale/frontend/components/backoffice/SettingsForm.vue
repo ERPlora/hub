@@ -11,9 +11,9 @@
 // factory ones as if they were the business's. `editable` is fixed for the life of the form: the page
 // remounts it when the person changes. The rows that name the tax («Prices include VAT») name the business
 // territory's, read here with the settings so the stream opens with both (`useTaxName`).
-import { InlineFeedback, useRefusal } from '@erplora/ui/components';
+import { InlineFeedback, serverWhole, useRefusal } from '@erplora/ui/components';
 import { type UseLive, useCommand, useLive } from '@erplora/ui/sdk';
-import { HubIcon, toastSuccess } from '@erplora/ui/shell';
+import { HubIcon, toastSuccess, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonCard, IonCardContent, IonList, IonSpinner } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
@@ -62,7 +62,7 @@ function valueOf(key: SettingsKey): Draft {
 
 /** A row's draft as the server takes it. */
 function typed(field: Field, draft: Draft): SettingsOut[SettingsKey] {
-  if (field.control === 'number') return Number(String(draft).trim());
+  if (field.control === 'number') return serverWhole(String(draft)) ?? '';
   return draft;
 }
 
@@ -81,6 +81,7 @@ const changes = computed<SettingsPatchIn>(() => {
 });
 
 const discountBlank = computed(() => String(valueOf('max_discount_percent')).trim() === '');
+useUnsavedScreen(() => Object.keys(changes.value).length > 0);
 const canSave = computed(() => props.editable && Object.keys(changes.value).length > 0 && !discountBlank.value && !update.pending.value);
 
 const saveError = computed(() => refusal(update.error.value, ''));

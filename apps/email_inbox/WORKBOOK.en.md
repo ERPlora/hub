@@ -640,7 +640,7 @@ If it fails: Customers' reasons (for example, an email that is not valid).
 Involved: Customers, BASE-F119
 
 ### EMAIL_INBOX-F19 Ask the assistant to draft, search or summarise
-<!-- from WORKBOOK.md sha256:8ced970aba23 -->
+<!-- from WORKBOOK.md sha256:dee5fcd0bc5f -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -654,8 +654,12 @@ Steps:
    the subject, the text and the attachments. You send it when you confirm; if you ask for changes, it shows it again.
    A file you hand it in the conversation (a photo, a PDF) goes attached if you ask ("send this quote to
    pedidos@proveedor.es"), and the card names it among the attachments.
-4. It also assigns, changes the status, leaves notes and moves conversations, always with its card before doing
-   anything.
+4. It also assigns, changes the status, leaves notes, links the customer record and moves conversations, always with
+   its card before doing anything. The card says the conversation, the person and the record it is going to touch as
+   the action finds them ("Conversation: Ana López", "Assigned to: Luis Gil"), never the words you said; if what you
+   say fits several or none, no card comes and the assistant asks which one. Assigning it to someone without access
+   to its account brings no card either: the assistant says so before the "yes" ("Pablo Vera has no access to this
+   email account.").
 In: what the person asks, with their accounts and permissions, and the files they hand it in the conversation.
 Out: the same as on the screen: the same operations and the same notices. What goes attached is the file the person
 handed it, as it is.
@@ -665,7 +669,7 @@ attached: the assistant asks for it to be attached again.
 Involved: BASE-F94, BASE-F97
 
 ### EMAIL_INBOX-F20 Send a quote or an invoice from one of the business's accounts
-<!-- from WORKBOOK.md sha256:26f7108b201a -->
+<!-- from WORKBOOK.md sha256:3f25744ac1e7 -->
 Status: done
 Vertical: common
 Actor: employee, manager, administrator, owner
@@ -680,7 +684,8 @@ In: the document, the customer's address and the chosen account.
 Out: the email, sent through the account's server and stored in its conversation; Invoicing records the sending as
 always.
 If it fails: with no account connected or no access to any, the window does not offer **Send from** and the email goes
-out as today. If the chosen account asks to check the password, it is said and nothing goes out; if the server refuses
+out as today. If the chosen account asks to check the password, or to sign in with Microsoft again if it is a Microsoft
+account, it is said and nothing goes out; if the server refuses
 it, the sending stays as not sent with its reason, like any sending of Invoicing; if it does not answer, it stays as not
 sent in Invoicing and in the inbox, without being tried again on its own.
 Involved: INVOICE-F26, INVOICE-F34, EMAIL_INBOX-F13
@@ -753,9 +758,10 @@ days; notice `email_inbox.account.connected`.
 If it fails: if the person cancels or does not give permission on Microsoft's page, the window goes back to the address
 without connecting anything: "ERPlora was not given permission at Microsoft.". If their organisation asks for an
 administrator's approval, the explanation and the approval link of step 3, and nothing is connected until it is
-approved. If whoever signs in has no access to the shared mailbox, "Your Microsoft account has no access to citas@….
-Ask whoever manages your Microsoft 365 for full access to that mailbox and permission to send as it." and nothing is
-connected. A mailbox without Microsoft 365 email (no Exchange Online licence, or on an Exchange server of its own)
+approved. If whoever signs in cannot open the mailbox written, because they have no access to that shared mailbox or
+because their account belongs to another organisation, "You signed in to Microsoft as ana@…, which cannot open
+citas@…. Sign in with that mailbox's account, or with one that has full access to it and permission to send as it."
+and nothing is connected. A mailbox without Microsoft 365 email (no Exchange Online licence, or on an Exchange server of its own)
 cannot be connected this way: the window shows what Microsoft says. If the sign-in comes back after 10 minutes, or this
 business did not start it, "The sign-in has expired. Try again." and nothing is connected. With a personal account,
 signing in with a Microsoft account other than the one typed: "You signed in with another Microsoft account. Sign in
@@ -782,7 +788,7 @@ address is refused to them as an action without permission. Writing a new email 
 starts a new conversation, which says nothing about anyone.
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:75d48b91b351 -->
+<!-- from WORKBOOK.md sha256:e7212ba0e848 -->
 
 | Operation | What it returns | Flows |
 |---|---|---|
@@ -798,6 +804,9 @@ starts a new conversation, which says nothing about anyone.
 | `email_inbox.account.get` | An account by its id: what the assistant's card names it by; it is no tool of the assistant and has no route | F02, F04, F13 |
 | `email_inbox.message.get` | An email by its id: what the card names it by when its sending is retried; it is no tool of the assistant and has no route | F12, F13 |
 | `email_inbox.account.senders` | The accounts a person can send from: what the business's email reads to offer "Send from"; it is no tool of the assistant and has no route in the API | F20 |
+| `email_inbox.conversation.find` | The conversation an action of the assistant takes by the words said (its contact, its record or its subject), as the action finds it: what the card names it by and what the action checks beforehand; it is no tool of the assistant and has no route | F07, F09, F15–F18 |
+| `email_inbox.conversation.assignee` | The person of the team it is assigned to, said in words or "me", as assigning finds them; with the conversation said, it refuses someone without access to its account, as assigning does; it is no tool of the assistant and has no route | F15 |
+| `email_inbox.conversation.customer` | The customer record that is linked, said by its name, phone or email, as linking finds it; it is no tool of the assistant and has no route | F18 |
 
 ### What it offers: actions (they change data)
 <!-- from WORKBOOK.md sha256:745afe5fb05d -->

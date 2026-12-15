@@ -108,6 +108,10 @@ class EmailAccountSenderOut(Schema):
     id: UUID = Field(description="The account's id.")
     address: str = Field(description="Its email address.")
     status: AccountStatus = Field(description="Its state: one whose password was refused sends nothing.")
+    transport: Transport = Field(
+        description="imap: sent through its own server with its password; graph: a Microsoft mailbox, reached by "
+        "signing in with Microsoft."
+    )
 
 
 class EmailAccountSendersOut(Schema):

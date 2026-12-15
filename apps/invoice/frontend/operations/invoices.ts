@@ -52,6 +52,8 @@ export interface InvoiceLineOut {
   kind: LineKind;
   description: string;
   quantity: string;
+  /** The unit its quantity is counted in and its price is for («kg»); empty for a count of units. */
+  unit: string;
   /** Unit price WITHOUT VAT and before any discount, in cents with two decimals («1000.00»). */
   unit_price: string;
   /** The line's discount WITHOUT VAT, in cents, with its sign (0 = none). */
@@ -154,6 +156,8 @@ export interface DocumentOut {
 export interface PaperOut {
   job_id: string;
   printer: string;
+  /** Queued, but no device that prints that printer is on now: it waits in the queue. */
+  waits_for_device: boolean;
 }
 
 /** What a line of a manual invoice starts with when its rate is typed (INVOICE-F03, TAX-F11). */

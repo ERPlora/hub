@@ -10,7 +10,8 @@ from pydantic import model_validator
 
 from apps.combo.schemas.fields import (
     A_PRODUCT,
-    A_PRODUCT_BY_NAME,
+    A_NEW_PRODUCT_SAID,
+    A_PRODUCT_SAID,
     D_ALWAYS,
     D_DELTA,
     MAX_GROUPS,
@@ -35,7 +36,7 @@ from base.schemas import assistant
 class OptionIn(_GroupOfIn):
     product_id: UUID | None = Field(None, description=D_PRODUCT_ID, json_schema_extra=A_PRODUCT)
     product: Reference | None = Field(
-        None, description=D_PRODUCT, json_schema_extra=assistant.unless_given(A_PRODUCT_BY_NAME, "product_id")
+        None, description=D_PRODUCT, json_schema_extra=assistant.unless_given(A_PRODUCT_SAID, "product_id")
     )
     price_delta: Delta = Field(0, description=D_DELTA)
     is_available: bool = Field(
@@ -75,7 +76,7 @@ class OptionPatchIn(OptionRefIn):
         None,
         title=NEW_PRODUCT,
         description="SKU or name of the product that replaces the current one.",
-        json_schema_extra=assistant.unless_given(A_PRODUCT_BY_NAME, "new_product_id"),
+        json_schema_extra=assistant.unless_given(A_NEW_PRODUCT_SAID, "new_product_id"),
     )
     price_delta: Delta | None = Field(None, description=D_DELTA)
     is_available: bool | None = Field(

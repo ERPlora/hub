@@ -137,9 +137,11 @@ cierra tocando fuera, con Esc o con el botón atrás del móvil. Dos zonas:
   («Todos» primero y, con Servicios, «Servicios» detrás; las demás, en la posición que les dio el negocio
   y, a igual posición, por nombre: INVENTORY-F08; cada una con su nombre entero, en dos líneas si es muy
   largo; si no caben todas, la tira se desliza y, desde que se abre, difumina el borde que esconde más),
-  la lupa que abre el buscador («Buscar producto…», por nombre o SKU; con Servicios busca también sus
-  servicios), la tecla del micrófono («Hablar») y la rejilla: artículos con sus iniciales, su unidad y su
-  precio (lo agotado, en gris con «Agotado»), y al final la baldosa «Precio libre». En «Servicios», cada
+  la lupa que abre el buscador («Buscar producto…», por nombre o SKU, cada artículo con su precio y, si no es
+  por una unidad, la cantidad a la que se refiere, «32,00 € / kg»; con Servicios busca también sus
+  servicios), la tecla del micrófono («Hablar») y la rejilla: artículos con sus iniciales, su precio y, si no
+  es por una unidad, la cantidad a la que se refiere («kg», «100 g») (lo agotado, en gris con «Agotado»), y al
+  final la baldosa «Precio libre». En «Servicios», cada
   servicio con sus iniciales, su duración y su precio («Desde», «Por hora», «Variable» o «Gratis» si no es
   de precio fijo). Con muchos artículos, «Cargar más», al final de la rejilla, trae los siguientes.
 - **Cuenta** (en el móvil, un cajón que abre el botón flotante con el total): arriba, el botón de
@@ -599,7 +601,9 @@ Pasos:
 2. Escribe la cantidad en el selector de la línea (p. ej. 0,532).
 3. El importe se recalcula y la línea muestra la unidad («0,532 kg»).
 Entra: la unidad del artículo, su escalón y la cantidad a la que se refiere su precio, de Inventario.
-Sale: la línea con su cantidad y su unidad congeladas.
+Sale: la línea con su cantidad y su unidad congeladas. Ya enviada a cocina, la línea dice «0,532 kg» donde una
+por unidades dice «×2». El tique, en la pantalla y en papel, y la cuenta escriben la línea igual que el TPV, con
+el precio de la cantidad a la que se refiere: «0,532 kg × 18,00 € / kg» (en papel, bajo el nombre y con «x»).
 Si falla: una cantidad que no encaja con el escalón de la unidad se rechaza con «La cantidad no encaja
 con el escalón del producto (…).» y la línea queda como estaba. No hay lector de báscula.
 Implicados: INVENTORY-F26
@@ -736,8 +740,9 @@ Pantalla: Vender
 Pasos:
 1. En la línea, toca el regalo («Invitar / quitar invitación»). También en una línea ya enviada a cocina,
    porque lo que se invita suele ser lo ya servido: el postre de la casa o el plato que salió mal.
-2. La línea queda a 0 con la marca «Invitación»; tocarlo otra vez la vuelve a cobrar. Una línea enviada
-   sigue en la cuenta con su comanda, y a cocina no le llega nada nuevo.
+2. La línea queda a 0 con la marca «Invitación», y su importe sale tachado: lo que costaría sin invitar, con
+   su descuento de línea y sus opciones. Tocarlo otra vez la vuelve a cobrar. Una línea enviada sigue en la
+   cuenta con su comanda, y a cocina no le llega nada nuevo.
 Entra: nada de otras apps.
 Sale: la línea invitada: no suma dinero ni IVA, pero el aviso de venta la lleva para que Inventario
 baje el stock; la venta guarda el coste de lo invitado, que solo ve quien ve los costes: a los demás la
@@ -1014,7 +1019,10 @@ Pasos:
 2. Las líneas pasan enteras a la cuenta nueva con su importe, su IVA y su ronda de cocina. Sin líneas,
    la cuenta nueva nace vacía.
 Entra: la cuenta y las líneas que se mueven.
-Sale: dos cuentas abiertas que suman lo mismo que la original al céntimo (avisa: cuenta abierta).
+Sale: dos cuentas abiertas que suman lo mismo que la original al céntimo (avisa: cuenta abierta). La
+nueva nace con el mismo porcentaje de «Descuento del tique» que la original, también si nace vacía, y
+las líneas pasan con el descuento que ya tenían; un importe fijo se reparte entre las dos en proporción
+a lo que lleva cada una. Lo que autorizó un responsable no se vuelve a pedir al cobrar.
 Si falla: si otro dispositivo está cobrando esa cuenta, la división espera y, si la cobró, se rechaza
 («La cuenta ha cambiado…») sin mover nada.
 Implicados: TABLE-F17
@@ -1029,7 +1037,12 @@ Pasos:
 2. Las líneas sin cobrar de una pasan a la otra y la vacía queda anulada.
 Entra: las dos cuentas.
 Sale: una sola cuenta; las líneas se mueven sin volver a crearlas, así que lo ya enviado a cocina no
-se envía otra vez. La absorbida queda anulada y dice con cuál se juntó: el TPV que la tenía en
+se envía otra vez. Juntar no cambia lo que se debe: la que queda suma lo que debían las dos. Si las dos
+tenían el mismo «Descuento del tique», sigue en el pie de la que queda; si no, el porcentaje de cada una
+pasa a sus propias líneas, sumado al que ya tuviera la línea (un 10 % sobre una línea con −10 % la deja
+en −19 %), y el de una nunca rebaja las líneas de la otra. Los importes fijos se suman, y lo que
+autorizó un responsable no se vuelve a pedir al cobrar. Una línea que así queda con más descuento que el
+máximo del negocio sin que nadie lo autorizara pide la aprobación de un responsable al cobrar. La absorbida queda anulada y dice con cuál se juntó: el TPV que la tenía en
 pantalla, en este dispositivo o en otro, pasa a la que queda con el aviso «Esa cuenta se ha juntado
 con otra: la pantalla muestra la cuenta juntada.», nunca «se ha cerrado en otro dispositivo»; si en
 ese momento guardaba un cambio en ella, primero termina ese cambio. Repetirlo no cambia nada (avisa:
@@ -1296,8 +1309,9 @@ Pasos:
    repone).
 3. Si el cliente devuelve artículos, márcalos en «Qué se devuelve»: el importe se propone solo (la
    parte de cada línea marcada, sin pasar de lo que queda). Con dos o más unidades por devolver, sale
-   «Unidades que vuelven» para elegir cuántas. Una línea de la que ya volvió una parte dice «1 de
-   2 ya devueltas»; la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
+   «Unidades que vuelven» para elegir cuántas (un número entero: con decimales, la caja dice «Escribe un
+   número entero de unidades.», la línea sigue con las que tenía y «Devolver» espera a que se corrija). Una línea de la que ya volvió una parte dice «Ya
+   devuelto: 1 de 2» («Ya devuelto: 1 kg de 3 kg» si se vende al peso); la que ya volvió entera sale como «Ya devuelta». Sin marcar nada solo se
    devuelve dinero.
 4. Cambia el «Importe a devolver» de cada forma si solo vuelve una parte. Si el medio original ya no
    está disponible, elige otro en «Devolver por», entre los medios que ofrece el TPV. Si la devolución deja la
@@ -1636,11 +1650,11 @@ catálogo y sale en línea propia con su tipo bajo su plato, como en un plato su
 opciones todo va a la misma categoría, el menú sigue en una línea. Las opciones no mueven stock (COMBO-F10).
 Si falla: los motivos de Suplementos salen dentro de la hoja, bajo el plato al que se refieren («Elige al menos 1 en
 «Punto de la carne».»…), y un menú con un grupo obligatorio sin elegir no entra en la cuenta, tampoco pedido por el
-asistente o la API, así que nunca llega a cocina sin el punto de la carne. Si no se pueden leer los grupos de un
+asistente, la API o el QR de la mesa (que lo rechaza al enviarlo), así que nunca llega a cocina sin el punto de la carne. Si no se pueden leer los grupos de un
 plato, la hoja lo dice bajo ese plato con «Reintentar» y el menú no se puede añadir. Sin Suplementos activa, los
 platos se eligen sin opciones, como hoy.
 Implicados: SALE-F11, SALE-F12, SALE-F40, COMBO-F07, COMBO-F08, COMBO-F09, COMBO-F10, COMBO-F11, MODIFIER-F06,
-MODIFIER-F07, MODIFIER-F08
+MODIFIER-F07, MODIFIER-F08, ONLINE_ORDER-F04
 
 ### SALE-F43 Leer lo vendido línea a línea
 Estado: hecho
@@ -1732,9 +1746,10 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | La nota rápida dicha al cambiarla o borrarla, igual | ver ventas | F36 | `sale.quick_note.find` |
 | La sección de una línea a precio libre, igual; ninguna si la línea va a una categoría de IVA | ver ventas | F09 | `sale.order_line.department` |
 | El servicio de una línea, entre los que se ofrecen, igual | ver ventas | F38 | `sale.order_line.service` |
-| El menú de una línea, como lo busca Menús y combos, igual | ver ventas | F12 | `sale.order_line.menu` |
+| El menú de una línea, como lo busca Menús y combos, igual | montar la cuenta, cobrar o descuento sin tope | F12 | `sale.order_line.menu` |
+| Un plato elegido de un menú, dicho por su producto, dentro del menú de su línea y como lo busca Menús y combos al cobrarlo: lo que lee la tarjeta del asistente para nombrarlo | montar la cuenta, cobrar o descuento sin tope | F12 | `sale.order_line.dish` |
 | El medio de pago de un cobro, por su nombre o su tipo, igual | ver ventas | F01, F02, F03 | `sale.payment_method.find` |
-| El cliente de un cobro, por su nombre, su teléfono o su email, como lo busca Clientes, igual; ninguno si no se dice (la cuenta se cobra con el suyo); para decir uno hace falta además poder cobrar | ver ventas | F04, F05 | `sale.sale.customer` |
+| El cliente de un cobro, por su nombre, su teléfono o su email, como lo busca Clientes, igual; ninguno si no se dice (la cuenta se cobra con el suyo); para decir uno hace falta además poder cobrar, en caja o con un descuento sobre el límite | ver ventas | F04, F05 | `sale.sale.customer` |
 | El nombre de un registro que una escritura de Ventas toca, por su id, y el de una devolución, por su venta («Devolución de la venta 20261014-0007»), con el que Servicios nombra la que devuelve sesiones (SERVICE-F26); una cuenta ya cobrada, por su título y el número de su venta («Mesa 4 · 20261014-0007»; sin título, solo el número), y la categoría de Inventario de una línea vendida, con la que Informes agrupa las líneas por el nombre de su categoría (REPORTS-F01): solo para la tarjeta del asistente y los datos de un informe; lo que no existe o quien pregunta no puede leer no se nombra | ver ventas | F20, F32, F35 | `sale.record.get` |
 | El nombre de varias cuentas a la vez, por sus ids (hasta 100), como las nombra `sale.record.get`, en las mismas consultas para una que para cien y con una sola pregunta a Mesas: con él Clientes nombra la página de pedidos enlazados de una ficha (CUSTOMER-F19); una cuenta que Ventas no tiene no sale | ver ventas | F20 | `sale.order.names` |
 | La venta cuyo tique lleva un código, tecleado como lo escribe el cliente, y si el código ha caducado: con ella abre la página pública de Facturación la factura completa (INVOICE-F04); un código que no abre nada no da ninguna | solo el sistema | F29 | `sale.receipt_code.resolve` |
@@ -2168,15 +2183,21 @@ es una línea.
   factura, y «un aviso rápido» o «rápido» sueltos son también un mensaje a un cliente o cobrar deprisa;
   `tests/test_assistant_synonyms.py` falla si el grupo los nombra.
 - **Lo dicho con palabras, como lo encontrará la escritura** (hub#3364, BASE-F97): la sección, la nota rápida, el
-  producto, el servicio y el menú de una línea, el medio de pago y el cliente de un cobro y la venta que una escritura toma por
-  palabras llevan la marca que los lee como los buscará esa escritura (los `A_*_SAID` de `schemas/fields.py`): la
-  venta, con `sale.sale.get`; el producto, con `sale.order_line.check`; el resto, con una consulta interna con los
-  nombres de los datos de la escritura (`queries/said.py`: `sale.department.find`, `sale.quick_note.find`,
-  `sale.order_line.department`, `sale.order_line.service`, `sale.order_line.menu`, `sale.payment_method.find`,
-  `sale.sale.customer`), sin
-  herramienta ni ruta, con su nombre en el catálogo de Automatizaciones. Cada una usa el mismo buscador que la
+  producto, el servicio, el menú y los platos de una línea, el medio de pago y el cliente de un cobro y la venta que una
+  escritura toma por palabras llevan la marca que los lee como los buscará esa escritura (los `A_*_SAID` de
+  `schemas/fields.py`): la venta, con `sale.sale.get`; el producto, con `sale.order_line.check`; el resto, con una
+  consulta interna con los nombres de los datos de la escritura (`queries/said.py`: `sale.department.find`,
+  `sale.quick_note.find`, `sale.order_line.department`, `sale.order_line.service`, `sale.order_line.menu`,
+  `sale.order_line.dish`, `sale.payment_method.find`, `sale.sale.customer`), sin
+  herramienta ni ruta, con su nombre en el catálogo de Automatizaciones (salvo el menú y los platos de una línea, sin
+  permiso fijo). Cada una usa el mismo buscador que la
   escritura (`find_department`, `line_department`, `find_quick_note`, `offered_service`, `combo.combo.get`,
-  `find_method` y, del cliente, `said_customer` de Clientes, la misma pieza que usa Mesas). Las escrituras que toman uno como dato propio declaran `check` con esa misma lectura: antes de la
+  `combo.option.get`, `find_method` y, del cliente, `said_customer` de Clientes, la misma pieza que usa Mesas). El
+  plato de un menú se busca dentro del menú de su línea, con la misma búsqueda con que Menús lo cobra: su marca
+  (`A_DISH_SAID`) no alcanza el menú, que es de la línea y no del plato, así que lo pasa `assistant_lines.py`; la
+  tarjeta de añadir un menú dice sus platos con su resumen (`dishes_of_the_menu`). El menú y los platos de una línea
+  piden lo que pide cualquiera de las escrituras de líneas (montar la cuenta, cobrar o descuento sin tope;
+  `require_any`), nunca ver las ventas. Las escrituras que toman uno como dato propio declaran `check` con esa misma lectura: antes de la
   tarjeta, el turno busca lo dicho como lo hará la escritura, unas palabras que encajan con varios o con ninguno
   vuelven al modelo y la huella de la tarjeta lleva el id encontrado (`tests/test_assistant_said_records.py`). Las
   líneas de una cuenta nueva, de un cobro o de un menú las dice `assistant_lines.py` con la lectura de la marca de

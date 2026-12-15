@@ -309,8 +309,9 @@ Un mínimo o un máximo por encima de 50 se rechaza, igual que más de 20 platos
 admite como mucho 20 platos.»). Si el servidor rechaza, el formulario lo dice y no pierde lo escrito. Por el
 asistente, al cambiar o retirar un plato dicho por su nombre, un nombre que vale para varios platos o para ninguno no
 saca tarjeta, y si antes del «sí» otro plato u otro menú encaja mejor con lo dicho no se toca nada y sale la tarjeta
-nueva. Al añadir u ordenar platos de un menú dicho por su nombre, el «sí» vale solo para el menú que enseñó
-la tarjeta.
+nueva. Al añadir un plato, un menú dicho por un nombre que vale para varios menús o para ninguno tampoco saca
+tarjeta: el asistente pregunta cuál. Al añadir u ordenar platos de un menú dicho por su nombre, el «sí» vale solo para
+el menú que enseñó la tarjeta.
 Implicados: COMBO-F15
 
 ### COMBO-F06 Elegir los productos de cada plato y su suplemento
@@ -352,8 +353,9 @@ sin productos: «Ningún producto coincide.». Si el catálogo no carga, el busc
 «Reintentar». Un producto que aún no existe se crea antes en Inventario: el buscador lo encuentra en
 cuanto se guarda. Por el asistente, al cambiar o quitar una elección dicha por su producto, un nombre que vale para
 varias elecciones o para ninguna no saca tarjeta, y si antes del «sí» otra elección u otro menú encaja mejor con lo
-dicho no se toca nada y sale la tarjeta nueva. Al añadir elecciones, un menú, un plato o un producto que el negocio no
-tiene, o un nombre que vale para varios, tampoco saca tarjeta: el asistente lo busca con otro nombre o pregunta cuál es.
+dicho no se toca nada y sale la tarjeta nueva. Al añadir u ordenar elecciones, o al cambiar el producto de una elección,
+un menú, un plato o un producto que el negocio no tiene, o un nombre que vale para varios, tampoco saca tarjeta: el
+asistente lo busca con otro nombre o pregunta cuál es.
 Al añadir u ordenar elecciones, el «sí» vale solo para el menú, el plato y el producto que enseñó la tarjeta.
 Implicados: INVENTORY-F27
 
@@ -753,12 +755,13 @@ ninguno, o su menú para varios, no sale ninguna tarjeta y el asistente pregunta
 pertenecen con su nombre entero, y el «sí» vale solo para el plato o la elección que encontró: si antes de confirmar
 alguien añade uno que encaja mejor con lo dicho («Postres» cuando se encontró «Postres caseros») o un menú que encaja
 mejor, no se toca nada y sale la tarjeta nueva (hub#1231). La tarjeta enseña el plato y la elección que encontró
-(«Plato: Postres caseros» cuando se dijo «postres», «Elección: Flan de la casa» cuando se dijo «flan»). Al añadir u
-ordenar platos y elecciones, y con el producto de Inventario dicho por su nombre, la tarjeta enseña también el menú, el
-plato y el producto que encontró, y el «sí» vale solo para ellos: si antes de confirmar alguien crea uno que encaja
-mejor con lo dicho, no se toca nada y sale la tarjeta nueva; si lo dicho vale para varios, la tarjeta lo enseña tal
-como se dijo y la acción pregunta cuál (hub#1245); al añadir elecciones, en cambio, no sale tarjeta y el asistente
-pregunta cuál (hub#2213). Si el menú, el plato o la elección llegan por su identificador
+(«Plato: Postres caseros» cuando se dijo «postres», «Elección: Flan de la casa» cuando se dijo «flan»). Al añadir un
+plato, al añadir u ordenar elecciones, al cambiar el producto de una elección y al cambiar los platos de una foto, la
+tarjeta enseña también el menú, el plato y el producto de Inventario que encontró («Producto nuevo: Natillas caseras»
+cuando se dijo «natillas»), y el «sí» vale solo para ellos: si antes de confirmar alguien crea uno que encaja mejor con
+lo dicho, no se toca nada y sale la tarjeta nueva; si lo dicho vale para varios o para ninguno, no sale tarjeta y el
+asistente pregunta cuál (hub#2213, hub#3364). Quien puede gestionar los menús sin poder verlos recibe igual la tarjeta
+con lo que encontró; quien solo puede verlos no recibe la tarjeta de una acción que no es suya ni oye ningún nombre. Si el menú, el plato o la elección llegan por su identificador
 junto a un nombre que la acción no usa (el de otro menú, otro plato u otro producto), la tarjeta no lee ni enseña ese
 nombre: dice el registro del identificador, igual que cuando llega solo (hub#1250). Lo mismo con el identificador de
 otro menú o de otro plato que llegue junto al del plato o la elección, o junto al del plato en que se añade, se ordena
@@ -770,11 +773,11 @@ o se busca una elección: la acción no lo usa y la tarjeta no lo enseña (hub#1
 |---|---|---|---|
 | Los menús, con búsqueda, filtros y orden, en páginas de hasta 100 (en vivo) | ver | F01 | `combo.combo.list` |
 | Un menú con sus platos y sus elecciones, si sale en el TPV y por qué no, y la dirección de la página de los menús (en vivo) | ver | F05, F06, F12, F13, F16, F19 | `combo.combo.get` |
-| Una elección de un menú, por su id: solo para nombrar el plato en la tarjeta del asistente (SALE-F20, BASE-F97) | ver | F06, F19 | `combo.option.get` |
-| Un plato de un menú con sus elecciones, por su id o por su nombre dentro del menú: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F05, F06 | `combo.group.get` |
-| Lo que nombra una elección nueva, antes de la tarjeta del asistente que la añade: el plato, con su menú, y el producto de Inventario; si alguno no existe o vale para varios, no sale tarjeta (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F06 | `combo.option.check` |
-| Lo mismo con varias elecciones a la vez: el plato y cada producto, antes de la tarjeta que las añade (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F06 | `combo.option.bulk_check` |
-| Lo mismo con los platos de una foto: cada plato del menú y cada producto, antes de la tarjeta que los cambia (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F20 | `combo.combo.renew_check` |
+| Una elección de un menú, por su id o por su producto dentro del menú, con la misma búsqueda con que se cobra: lo que lee la tarjeta del asistente para nombrar un plato por su id, y Ventas para nombrar el plato de una línea de menú y tomar sus modificadores (SALE-F12, SALE-F20, BASE-F97) | ver | F06, F08, F19 | `combo.option.get` |
+| Un plato de un menú con sus elecciones, por su id: lo que lee la tarjeta del asistente para nombrarlo (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | ver | F05, F06 | `combo.group.get` |
+| El menú, el plato, la elección o el producto de Inventario que una acción toma por lo dicho, buscado como lo buscará la acción: lo que lee la tarjeta del asistente para nombrarlo y lo que la acción comprueba antes de ella; si lo dicho vale para varios o para ninguno, no sale tarjeta (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar | F05, F06, F19, F20 | `combo.combo.find`, `combo.group.find`, `combo.option.course`, `combo.option.find`, `combo.option.product`, `combo.option.new_product` |
+| Lo que nombran varias elecciones nuevas a la vez: el plato y cada producto, antes de la tarjeta que las añade (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar | F06 | `combo.option.bulk_check` |
+| Lo mismo con los platos de una foto: cada plato del menú y cada producto, antes de la tarjeta que los cambia (BASE-F97); no es herramienta del asistente ni tiene ruta en la API | gestionar | F20 | `combo.combo.renew_check` |
 | El catálogo de menús del TPV: los que se pueden vender, con sus platos y sus elecciones disponibles (en vivo) | ver | F07 | `combo.combo.for_sale` |
 | La línea de un menú con lo elegido: importe, componentes y reparto fiscal | ver | F08, F09, F10, F11 | `combo.combo.resolve` |
 | Hasta cinco imágenes de la librería para la foto de un menú, por su nombre; no pone ninguna | ver | F14 | `combo.combo.suggest_image` |
@@ -855,7 +858,10 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   `supply_kind`, `price`, `supplements`, `amount`, `split` y `tax_category_key` (la de la línea única,
   o `null` si se parte) y `components[]` en orden: `option_id`, `group_id`, `group_name`,
   `product_id`, `product_name`, `sku`, `category_id`, `is_service`, `quantity` (por menú),
-  `price_delta`, `catalog_price`, `tax_category_key` y `amount` (su parte, solo si `split`).
+  `price_delta`, `catalog_price`, `tax_category_key` y `amount` (su parte, solo si `split`). Un plato dicho por su
+  producto se busca como lo busca `combo.option.get` (el SKU o el nombre entero antes que uno que lo contenga, sin
+  mayúsculas ni tildes, y su plato por su nombre o parte de él): la misma búsqueda con que la tarjeta del asistente lo
+  nombra y con que Ventas le pone sus modificadores.
 - **Qué hace Ventas con eso** (SALE-F12, hecho; probado con Ventas real): congela la respuesta en la línea al pedir (y su `amount` como el
   importe pedido); al cobrar vuelve a llamar con ese `amount` y materializa UNA línea (`split = false`, a
   `tax_category_key`) o UNA línea por componente (`split = true`, cada una a su `tax_category_key` y por
@@ -974,10 +980,12 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   es por operación, no por campo; ponerlo a la venta o quitarlo del TPV es su propia acción, `combo.combo.set_active`,
   de riesgo normal, un toque como el interruptor del formulario, `inventory.product.set_sold_out` y
   `staff.schedule.set_active`: reutiliza `combo.combo.update` con ese dato solo, así que sus reglas y su aviso son los
-  mismos) y todo campo de entrada lleva `description`. Salvo cuatro lecturas internas
-  (`ai=INTERNAL`, sin API): dos que solo nombran un registro en la tarjeta del asistente, `combo.option.get` (hub#561) y
-  `combo.group.get` (hub#669), y dos que comprueban antes de su tarjeta lo que nombra una elección nueva,
-  `combo.option.check` y `combo.option.bulk_check` (hub#2213); el modelo lee los platos y las elecciones con su menú.
+  mismos) y todo campo de entrada lleva `description`. Salvo las lecturas internas
+  (`ai=INTERNAL`, sin API): dos que nombran un registro por su id en la tarjeta del asistente, `combo.option.get`
+  (hub#561; también la de Ventas para el plato de una línea de menú) y `combo.group.get` (hub#669), las de lo dicho de
+  `queries/said.py` (abajo) y dos que comprueban antes de su tarjeta lo que nombran varias elecciones nuevas o los
+  platos de una foto, `combo.option.bulk_check` (hub#2213) y `combo.combo.renew_check`; el modelo lee los platos y las
+  elecciones con su menú.
 - **Asks del asistente** (hub#1091): las 21 herramientas dicen lo que una persona escribe para pedir cada una, en `en`
   y `es` (`combo` está en `LIVE_ASSISTANT_ASKS_REQUIRED` y `base/tests/test_assistant_asks.py` exige que cada frase
   traiga su herramienta entre las diez primeras, por rol). Sin ellos, «ordena las opciones de…» ofrecía antes cambiar el
@@ -1006,17 +1014,23 @@ vende, y si Menús no está activo el TPV no ofrece menús.
   `combo.group.reorder`; `combo.combo.upload_image` no es herramienta) declaran `check: combo.combo.get`
   (`base.assistant.cards.checked`): antes de dibujar la tarjeta, el turno busca el menú como lo hará la escritura, un nombre
   que encaja con varios o con ninguno vuelve al modelo, y la huella de la tarjeta lleva el id del menú encontrado, así
-  que el «sí» vale solo para él (hub#1208, hub#1217; `tests/test_assistant_yes_for_its_card.py`). Las escrituras de un
-  plato o una elección por su id o por su nombre dentro del menú declaran el `check` de su propio registro
-  (`combo.group.update` y `combo.group.delete`, `combo.group.get`; `combo.option.update` y `combo.option.delete`,
-  `combo.option.get`; el del menú leería el id del plato como el de un menú; hub#1231). Todo dato dicho por su nombre
-  lleva su marca leída por ese nombre, con `as_said` (`base.schemas.assistant.names`, hub#1245): el `combo` de `_ComboOfIn`
-  (`A_MENU_BY_NAME`), el `group` con su menú (`A_COURSE_BY_NAME`, `within` `combo_id` y `combo`), el `product` de una
-  elección con su menú y su plato (`A_CHOICE_BY_NAME`) y el producto de Inventario (`A_PRODUCT_BY_NAME`: el `product`
-  de `OptionIn` y el `new_product`), nunca con el `id` de la escritura, que es su propio registro. Lo que no se puede
-  leer (vale para varios, para ninguno, sin persona) sale como se dijo, así que las altas y los órdenes
-  (`_ComboOfIn`/`_GroupOfIn`, sin lectura cuya entrada quepa en la suya, `base.E012`) también los marcan: su huella
-  lleva lo que encontró y el «sí» vale solo para ello (trinquetes
+  que el «sí» vale solo para él (hub#1208, hub#1217; `tests/test_assistant_yes_for_its_card.py`). Las demás escrituras
+  leen y comprueban lo que se dice de ellas con las lecturas de `queries/said.py` (hub#3364), cada una con los nombres
+  de los datos de sus escrituras y el permiso de gestionar, el de todas ellas, nunca el de ver (`test_apps.py`,
+  `CHECKING`): `combo.combo.find` (el menú al que va un plato nuevo o los platos de una foto, `_ComboOfIn`),
+  `combo.group.find` (el plato que se cambia o se retira, `GroupRefIn`), `combo.option.course` (el plato al que van
+  elecciones nuevas o cuyas elecciones se ordenan, `_GroupOfIn`), `combo.option.find` (la elección que se cambia o se
+  quita, `OptionRefIn`) y `combo.option.product` y `combo.option.new_product` (el producto de Inventario de una elección
+  nueva o el que la cambia, con `product_said`, el buscador de la escritura). Cada escritura declara su `check` con las
+  lecturas que nombran sus datos (`CHECKS` de `test_apps.py`; el del menú leería el id del plato como el de un menú;
+  hub#1231) y cada dato dicho por su nombre lleva la marca de esa lectura, con `as_said`
+  (`base.schemas.assistant.names`, hub#1245; `A_MENU_SAID`, `A_COURSE_SAID`, `A_COURSE_FOR_CHOICES`, `A_CHOICE_SAID`,
+  `A_COURSE_OF_CHOICE`, `A_PRODUCT_SAID` y `A_NEW_PRODUCT_SAID`), nunca con el `id` de la escritura, que es su propio
+  registro. El menú en que se dice un plato o una elección se nombra leyéndolos a ellos (`A_MENU_OF_COURSE`,
+  `A_MENU_FOR_CHOICES`, `A_MENU_OF_CHOICE`: el `combo_name` de su respuesta), así que la tarjeta dice el menú en que la
+  escritura los encuentra. Lo que no se puede leer (vale para varios, para ninguno, sin persona) sale como se dijo en
+  la tarjeta, pero la comprobación no la deja salir: su huella lleva lo que encontró y el «sí» vale solo para ello
+  (trinquetes
   `test_every_write_that_takes_a_menu_or_a_course_by_its_name_reads_it_and_says_it_as_said_when_it_cannot` y
   `test_a_choice_is_read_by_its_product_with_its_menu_and_its_course_and_a_product_of_inventory_by_its_name`). Cada
   dato dicho por su nombre se deja sin leer junto al id con que la escritura toma su registro en su lugar

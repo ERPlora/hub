@@ -178,7 +178,8 @@ incluido, se ve al abrir la fila. El «⋮» ofrece «Abrir» y, cuando toca, «
 #### La cuenta de apps y los avisos
 Cuentan las de «Mis apps», también las que nacen activadas, como Impuestos, y las que llegaron con otra. Sin límite:
 «27 apps activadas · Sin límite». Un negocio recién dado de alta: «1 app activada · 0 de 20 de tu plan» (hub#1286).
-Encima de la tabla, cuando toca, el aviso del límite del plan o el de por qué no se ha cambiado una app.
+El aviso del límite del plan y el de por qué no se ha cambiado una app flotan sobre la pantalla, sin mover la tabla;
+mientras las apps elegidas llenan el plan, el contador ofrece «Mejorar plan» al propietario en el navegador.
 
 ### La pantalla de una app que no se abre
 En la misma dirección de la pantalla de la app, el motivo: «Suscripción necesaria» o «Esta app no está
@@ -646,9 +647,12 @@ Pasos:
      «Atrás», al pasar por encima y para el lector de pantalla); en la tableta y el móvil, la hamburguesa del menú va
      a su lado. Vuelve a la pantalla desde la que se bajó; si se llegó de otra forma (un enlace, una recarga, el menú
      lateral o «Mis apps»), va a la pantalla de la que cuelga: de una ficha, a su lista, y de la pantalla principal
-     de una app, al Inicio. En una pantalla con cambios sin guardar que lo pregunta (el editor de Automatizaciones),
-     la flecha pregunta antes de salir. También sale «Mis apps» en la barra: la hoja empieza por «Inicio», que
-     vuelve al Inicio, y sigue con las apps; tocar una la abre.
+     de una app, al Inicio. En una pantalla con cambios sin guardar (unos ajustes, una ficha o un editor con su
+     «Guardar» sin pulsar), la flecha pregunta antes «¿Descartar los cambios?» («Lo que has cambiado en esta pantalla
+     no se ha guardado.»): «Seguir editando» se queda con lo cambiado y «Descartar cambios» sale. Lo mismo pregunta
+     cualquier otra salida de esa pantalla (el menú lateral, «Mis apps», un enlace); sin cambios, sale al momento.
+     También sale «Mis apps» en la barra: la hoja empieza por «Inicio», que vuelve al Inicio, y sigue con las apps;
+     tocar una la abre.
      «Inicio» está ahí aunque la lista aún cargue, esté vacía o no se haya podido leer. La hoja cabe siempre en la
      página, con su título y su «×» a la vista, también en el Chrome de una tableta o de un móvil con la barra de
      direcciones y con el tamaño de la interfaz al 120 %; las apps que no caben se desplazan dentro de la hoja.
@@ -657,8 +661,9 @@ Pasos:
      escrito sin guardar pregunta antes «¿Descartar los cambios?»: «Seguir editando», o atrás otra vez, la deja como
      estaba, y «Descartar cambios» la cierra. Esas mismas ventanas hacen la misma pregunta al pulsar «Cancelar»,
      «Cerrar», la «×» o Escape y al tocar fuera, en el móvil y en el ordenador, y sin nada escrito se cierran sin
-     preguntar. Sin nada abierto, hace lo mismo que la flecha atrás de la barra (en la pantalla principal de una app,
-     vuelve al Inicio, también si se llegó a ella por un enlace), y en el Inicio deja la aplicación en segundo plano.
+     preguntar. Sin nada abierto, hace lo mismo que la flecha atrás de la barra, también su pregunta en una pantalla
+     con cambios sin guardar (en la pantalla principal de una app, vuelve al Inicio, también si se llegó a ella por un
+     enlace), y en el Inicio deja la aplicación en segundo plano.
 Entra: las apps del menú de la persona (las mismas del botón «Mis apps» de la barra).
 Sale: cuántas veces se abre cada app en este navegador (solo para ordenar).
 Si falla: mientras carga, baldosas grises y «Cargando tus apps…» para el lector de pantalla. Sin apps:
@@ -692,7 +697,8 @@ Pasos:
      de la lista, sea del signo que sea; una cifra negativa, como un descuadre de caja en el que faltó dinero o
      un producto con existencias por debajo de cero, sale en rojo y con su signo (-0,40 €), y las demás
      conservan el color del panel o, si su app da un color a cada fila, el de la suya. El rojo de una cifra
-     negativa gana siempre al color de su fila.
+     negativa gana siempre al color de su fila. El nombre de cada fila se lee entero, en varias líneas si no cabe
+     en una, como el de un producto largo en un teléfono.
   3. En un gráfico de días, cada barra lleva debajo su día de la semana (o su fecha, si abarca más de una
      semana) y encima salen el día y su importe: los de la última barra hasta que tocas otra. Un día por debajo
      de cero tiene su barra tan alta como su cifra, en rojo; los demás conservan su color.
@@ -978,9 +984,9 @@ Pasos:
      llegan con ella suman a las activadas, no a las del plan.
 Entra: la app elegida, las que necesita y lo que el negocio tiene contratado en erplora.com.
 Sale: la app en marcha en este negocio, elegida por él: cuenta para el límite de apps de su plan.
-Si falla: con el límite del plan alcanzado no se activa nada y sale «El límite de apps de tu plan»: «Has llegado al
-límite de 20 apps de tu plan. Mejora el plan o desactiva una.», con «Mejorar plan» para el propietario en el
-navegador (en la app instalada no sale). El límite nunca frena una app que el país del negocio exige (VeriFactu en
+Si falla: con el límite del plan alcanzado no se activa nada y un aviso que flota, que se queda hasta que se cierra, dice
+«Has llegado al límite de 20 apps de tu plan. Mejora el plan o desactiva una.»; mientras las apps elegidas llenan el
+plan, el contador de arriba ofrece «Mejorar plan» al propietario en el navegador (en la app instalada no sale). El límite nunca frena una app que el país del negocio exige (VeriFactu en
 España): se activa aunque el plan esté en su límite. Una app de pago sin contratar no ofrece «Activar». Una app que
 este negocio no puede usar tampoco: sale «No disponible» y, para quien administra, el motivo debajo («VeriFactu solo
 es para negocios de España.»). Cualquier otro fallo sale en un aviso con el nombre de la app y el
@@ -1136,7 +1142,7 @@ Pasos:
      servicios tengo?», «sube el precio del tinte a 40 €») no le hace nombrar ninguna.
 Entra: lo que necesita la app y lo que el negocio tiene contratado.
 Sale: la app en marcha en este negocio, elegida por él.
-Si falla: con el límite de apps del plan alcanzado, el aviso «El límite de apps de tu plan» con «Mejorar plan»; una app
+Si falla: con el límite de apps del plan alcanzado, un aviso que flota lo dice y el contador ofrece «Mejorar plan»; una app
 de pago sin contratar no se puede activar. Bajar de plan no apaga nada: con más apps elegidas que las del plan nuevo,
 todas siguen en marcha y solo no se puede activar otra hasta quedar por debajo. Desde el asistente, un nombre que vale
 para varias apps («reserva»: Reservas y Reservas online) no saca tarjeta ni activa ninguna: el asistente pregunta cuál,
@@ -1159,9 +1165,9 @@ Pasos:
      otra app la necesite, porque desactivar esa otra no cambiaría nada; una app con motivo propio (VeriFactu) dice
      el suyo. Mientras se está activando, o si no se pudo activar, todavía se puede dejar.
   4. Quien administra pulsa «Desactivar» en una app que otra en marcha necesita y que sí se puede desactivar (por
-     ejemplo, «Mesas» mientras «Reservas» está activada). El hub no cambia nada: encima de la tabla sale «No se ha
-     cambiado nada» con lo que hay que hacer antes, «Desactiva antes Reservas.» (sin preguntar).
-  5. El aviso se queda hasta que se cierra o se activa o desactiva otra app; la app sigue «Activa».
+     ejemplo, «Mesas» mientras «Reservas» está activada). El hub no cambia nada: un aviso que flota dice lo que
+     hay que hacer antes, «Desactiva antes Reservas.» (sin preguntar), y la tabla no se mueve.
+  5. El aviso se queda hasta que se cierra o hasta que se activa o desactiva otra app; la app sigue «Activa».
 Entra: las apps en marcha que la necesitan, el motivo de la app que se niega, o el país del negocio y las apps que
 exige.
 Sale: nada.
@@ -3233,7 +3239,13 @@ Pasos:
      «21:30»); un valor de una lista cerrada, con el nombre que le da su app («Mostrador», no el valor interno),
      también el de un dato que su app no llama como el campo que lo nombra («Rectificativa: resto de causas (R4)», no «R4»); y
      un registro, por su nombre cuando su app deja leerlo a quien pregunta («Persona: Eva Gil»): si no, la tarjeta
-     no lo pone, nunca por su código. Una categoría fiscal lleva además el tipo que cobra hoy en el país y la región
+     no lo pone, nunca por su código. Quien puede hacer la acción lee lo que la tarjeta busca en la app de esa acción
+     aunque su rol no le deje ver su lista, como quien puede cambiar un registro lo ve en su ficha: con un rol que
+     registra pagos sin verlos, «desactiva la cuenta bbva» saca «Desactivar en Pagos: Cuenta BBVA 4821»; lo de otra
+     app lo lee con lo que esa app le deje o con el permiso con que la acción lo toma. Solo presta su permiso una
+     acción que cambia datos, nunca una lista ni una consulta, y las tarjetas de VeriFactu leen siempre con los
+     permisos de la persona. Lo que la acción hace además por dentro tampoco se presta: convertir un presupuesto emite
+     su factura, así que con un rol que solo hace presupuestos no sale tarjeta. Una categoría fiscal lleva además el tipo que cobra hoy en el país y la región
      del negocio, como la pantalla **Secciones** («Categoría fiscal: Producto — general · 21 %»); sin una regla en
      vigor, solo su nombre, y también solo su nombre en una regla de Impuestos, que lleva su propio país y su propio
      tipo. El alta de un producto la dice en su línea, tras el nombre y el precio («Crear en Inventario: Cuchara · Precio:
@@ -3277,8 +3289,9 @@ Pasos:
      asistente probara otra acción con datos que no valían. Si la persona cambia de idioma, los recibos de antes salen
      enteros en el nuevo, también el nombre de la app; el motivo, que se dijo en el otro idioma, ya no sale.
 Entra: la acción, sus datos y su riesgo, tal como los declara su app; la moneda del negocio, la del registro sobre el
-que se hace (leída como la persona) y, en «Lo que va a pasar», la que dé su app; la zona horaria del negocio; y,
-si su app la declara, la comprobación que hace antes de la tarjeta, como la persona: si rechaza los datos (dar de alta a
+que se hace (leída como la persona, con el permiso de la acción) y, en «Lo que va a pasar», la que dé su app; la zona
+horaria del negocio; y, si su app la declara, la comprobación que hace antes de la tarjeta, como la persona y con el
+permiso de la acción: si rechaza los datos (dar de alta a
 alguien con un rol que el negocio no tiene, STAFF-F01), no sale tarjeta y el asistente lo cuenta como su error.
 Sale: si se acepta, la acción hecha en su app, con el mismo evento que si se hubiera pulsado su botón.
 Si falla: una acción que su app rechaza vuelve al asistente como error y él lo cuenta; el recibo dice «No se hizo,
@@ -3315,10 +3328,13 @@ Pasos:
   5. «Ejecutar» solo se puede pulsar cuando lo escrito coincide (sin importar las mayúsculas ni los espacios de los
      extremos), y el negocio lo vuelve a comprobar antes de hacerlo.
   6. Restablecer el negocio y exportar una copia nunca se hacen desde el chat: se hacen en Ajustes › Datos y copias.
-Entra: el riesgo que la app declara en cada acción y sus datos; si la declara, su vista previa.
+Entra: el riesgo que la app declara en cada acción y sus datos; si la declara, su vista previa, leída con el permiso
+de la acción, como lo demás de la tarjeta (BASE-F97): quien puede enviar una factura por correo sin poder ver las
+facturas ve a qué dirección va.
 Sale: si se acepta, como BASE-F97.
 Si falla: lo escrito que no coincide no deja ejecutar; cancelar no hace nada y el asistente lo cuenta como cancelado.
-Si la vista previa no se puede leer (el registro ya no está, o la persona no puede verlo), no sale la tarjeta ni se
+Si la vista previa no se puede leer (el registro ya no está, o quien espera la aprobación de un responsable no puede
+verlo), no sale la tarjeta ni se
 hace nada: nada se confirma a ciegas, y el asistente cuenta por qué. Si el registro no está, no queda recibo, porque a
 la persona no se le preguntó nada (BASE-F97); si no puede verlo, el recibo dice «No se hizo, sin permiso: …». Si deja
 de poderse leer después de pulsar «Ejecutar», el recibo dice «No se hizo, falló: …».
@@ -3511,7 +3527,9 @@ Pasos:
      pedí» u «Otra cosa») y «Comentario (opcional)».
   3. «Denunciar» la envía con la pregunta que la provocó y con si su turno trajo páginas de la web: el Hub lo dice al
      cerrar cada ronda del turno (también la que se para en la tarjeta de un cambio o tras demasiados pasos, que no
-     trae ninguna), y el chat lo guarda con la respuesta; basta con que una ronda las trajera. «Cancelar» no manda nada.
+     trae ninguna), y el chat lo guarda con la respuesta; basta con que una ronda las trajera. «Cancelar» no manda nada;
+     con un motivo elegido o un comentario escrito, cerrarla sin denunciar («Cancelar», la «×», Escape, tocar fuera o
+     el Atrás del sistema) pregunta antes «¿Descartar los cambios?».
   4. Sale «Gracias, hemos recibido tu denuncia.» y se cierra.
 Entra: la respuesta, la pregunta, el motivo, el comentario y si su turno trajo páginas de la web (si el chat no lo
 sabe, una respuesta de antes de la marca o una ronda que se paró escribiendo, no lo dice).

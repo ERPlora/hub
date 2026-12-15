@@ -55,6 +55,7 @@ from base.operations import business_name, call
 from base.qr import public_url
 from . import delivery_zones as delivery_zones
 from . import said as said
+from . import table_check as table_check
 from . import table_payment as table_payment
 from . import waiting_tables as waiting_tables
 from .ordering_ahead import ahead_offer, ahead_time, current_settings, delivered_to, refuse_while_both_off
@@ -229,6 +230,7 @@ def _combos(reader: OperationContext) -> list[dict]:
                     "choices": [
                         {
                             "id": choice.id,
+                            "product_id": choice.product_id,
                             "name": choice.product_name,
                             "price_delta": choice.price_delta,
                             "allergens": choice.allergens,
@@ -294,7 +296,7 @@ def public_options(ctx: OperationContext, data: PublicOptionsIn) -> dict:
     else:
         refuse_while_both_off()
     shown = every_row(reader, "inventory.product.list_for_sale", show_on_website=True)
-    if not any(row.id == data.product_id for row in shown):
+    if not any(row.id == data.product_id for row in shown) and not _in_a_set_menu(reader, data.product_id):
         raise NotFound(str(NOT_ON_MENU), code="online_order.not_on_menu")
     groups = []
     if "modifier" in active_apps(reader.scope):
@@ -318,9 +320,22 @@ def public_options(ctx: OperationContext, data: PublicOptionsIn) -> dict:
     }
 
 
+def _in_a_set_menu(reader: OperationContext, product_id) -> bool:
+    """Whether ``product_id`` is a dish of a set menu on sale: its options are read even if not shown on its own."""
+    menus = _combos(reader)
+    return any(dish["product_id"] == product_id for menu in menus for course in menu["courses"] for dish in course["choices"])
+
+
+def _menu_dish(pick: dict) -> str:
+    """A dish of a set menu as the order names it: «2× Lentils», with its options in brackets («Hake (Rare)»)."""
+    label = f"{pick['quantity']}× {pick['name']}" if pick["quantity"] > 1 else pick["name"]
+    options = [option["name"] for option in pick.get("options", [])]
+    return f"{label} ({', '.join(options)})" if options else label
+
+
 def _waiting_line(line) -> dict:
     if line.combo_id:
-        picks = [f"{pick['quantity']}× {pick['name']}" if pick["quantity"] > 1 else pick["name"] for pick in line.picks]
+        picks = [_menu_dish(pick) for pick in line.picks]
     else:
         picks = [pick["name"] for pick in line.picks]
     return {"name": line.name, "quantity": line.quantity, "unit": line.unit, "picks": picks, "notes": line.notes}

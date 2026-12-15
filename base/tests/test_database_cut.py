@@ -571,6 +571,7 @@ def test_every_routed_command_declares_whether_a_cut_may_repeat_it():
         "kitchen.item.bump",
         "kitchen.item.recall",
         "kitchen.routing.clear",
+        "kitchen.routing.replace",
         "kitchen.routing.set",
         "kitchen.settings.update",
         "kitchen.station.delete",

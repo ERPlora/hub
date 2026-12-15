@@ -10,10 +10,10 @@
 // loading; a list that cannot be read says so, with the reason and «Retry». «Assign» and a row's «Save» wait in grey
 // until the business answers its money, the one an own price is read in (hub#946); «Editing service» says it, with
 // «Retry», if that read fails.
-import { Combo, type ComboOption, InlineFeedback, MoneyInput, moneyFieldText, parseMoney } from '@erplora/ui/components';
+import { Combo, type ComboOption, DecimalInput, InlineFeedback, moneyFieldText, MoneyInput, parseMoney, serverWhole } from '@erplora/ui/components';
 import { type ApiError, useCommand, useLive, useLiveClient } from '@erplora/ui/sdk';
-import { HubIcon } from '@erplora/ui/shell';
-import { IonButton, IonInput, IonToggle } from '@ionic/vue';
+import { HubIcon, useUnsavedScreen } from '@erplora/ui/shell';
+import { IonButton, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
@@ -53,6 +53,7 @@ const failure = ref<ApiError | null>(null);
 
 const newcomer = ref<{ member: ComboOption | null; minutes: string; price: string }>({ member: null, minutes: '', price: '' });
 const drafts = ref<Record<string, Draft>>({});
+useUnsavedScreen(() => rows.value.some(changed));
 
 /** A row's own minutes and price as its fields show them, the price in the decimals of `currency`. */
 const ownOf = (row: AssignmentOut, currency: Money | undefined): Draft => ({
@@ -90,13 +91,8 @@ function changed(row: AssignmentOut): boolean {
   return draft.minutes.trim() !== own.minutes || draft.price.trim() !== own.price;
 }
 
-const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 /** Whole minutes as the server takes them (empty = none); anything else as typed, for the server to refuse. */
-const minutes = (value: string): number | null => {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  return /^\d+$/.test(trimmed) ? Number(trimmed) : (trimmed as unknown as number);
-};
+const minutes = (value: string): number | null => serverWhole(value) as number | null;
 
 async function act(run: () => Promise<unknown>, error: () => ApiError | null): Promise<boolean> {
   failure.value = null;
@@ -240,17 +236,12 @@ const setDraft = (id: string, part: Partial<Draft>) => {
           v-if="canChange"
           class="service-professionals__edit"
         >
-          <ion-input
-            :data-testid="`service-professionals-minutes-${row.id}`"
-            type="number"
-            inputmode="numeric"
-            min="1"
-            :value="drafts[row.id]?.minutes"
+          <DecimalInput
+            whole
+            :testid="`service-professionals-minutes-${row.id}`"
+            :model-value="drafts[row.id]?.minutes"
             :label="$t('service.professionals.minutes')"
-            label-placement="floating"
-            fill="outline"
-            mode="md"
-            @ion-input="setDraft(row.id, { minutes: text($event.detail.value) })"
+            @update:model-value="setDraft(row.id, { minutes: $event })"
           />
           <MoneyInput
             :testid="`service-professionals-price-${row.id}`"
@@ -300,17 +291,12 @@ const setDraft = (id: string, part: Partial<Draft>) => {
         :label="t('service.professionals.add')"
         @update:model-value="newcomer = { ...newcomer, member: $event }"
       />
-      <ion-input
-        data-testid="service-professionals-minutes"
-        type="number"
-        inputmode="numeric"
-        min="1"
-        :value="newcomer.minutes"
+      <DecimalInput
+        whole
+        testid="service-professionals-minutes"
+        :model-value="newcomer.minutes"
         :label="$t('service.professionals.minutes')"
-        label-placement="floating"
-        fill="outline"
-        mode="md"
-        @ion-input="newcomer = { ...newcomer, minutes: text($event.detail.value) }"
+        @update:model-value="newcomer = { ...newcomer, minutes: $event }"
       />
       <MoneyInput
         v-model="newcomer.price"

@@ -6,8 +6,8 @@
 // (erp-cart-checkout-carts), the status filters by list, the total paints in the cart's own currency, the range filters
 // compare in the unit shown and a failed load offers Retry. The Total filter is typed in the business's currency, its
 // country's (flow cart-checkout-business-currency), never in euros by default.
-import { DataTable, type DataTableAction, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { DataTable, type DataTableAction, EmptyState, StatusPill } from '@erplora/ui/components';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -219,7 +219,7 @@ describe('CartsPage', () => {
     expect(ROWS.map((row) => s.offered(row))).toEqual([['Abandon', 'Delete'], ['Delete'], ['Delete'], ['Delete']]);
   });
 
-  it('Abandon sends its command; a refusal shows above the table', async () => {
+  it('Abandon sends its command; a refusal shows in a toast, which leaves the table where it is', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     s.answer(200, { ...ACTIVE, status: 'abandoned' });
@@ -230,8 +230,8 @@ describe('CartsPage', () => {
     s.answer(409, { error: { code: 'cart_checkout.cart_not_active', message } });
     s.table().vm.$emit('action', { actionId: 'abandon', row: EXPIRED });
     await flush();
-    const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'cart-checkout-carts-row-error');
-    expect([banner?.props('heading'), banner?.text()]).toEqual(['Could not complete the action', expect.stringContaining(message)]);
+    expect(toastError).toHaveBeenCalledWith(message);
+    expect(s.wrapper.find('[data-testid="cart-checkout-carts-row-error"]').exists()).toBe(false);
   });
 
   it('a double tap on Abandon sends it once, and the row says it is running', async () => {

@@ -24,6 +24,7 @@ import { noHorizontalScroll, settled, VIEWPORTS } from './schedule-helpers';
 import { offersRowAction, rowAction } from './service-helpers';
 import { expectRowShows } from './opened-row';
 import { downloadFrom } from './list-tools-helpers';
+import { toastSaying } from './toast-helpers';
 
 type Rows<T> = { rows: T[]; total: number };
 type Day = { id: string; member_name: string; status: string; clock_in_at: string };
@@ -266,10 +267,27 @@ for (const vp of VIEWPORTS) {
       await expect(why).toContainText('Write a reason of at least 3 characters.');
       await why.locator('textarea').fill('Forgot to clock out');
       await expect(why).not.toContainText('Write a reason of at least 3 characters.');
+      // A clock-out before the clock-in, corrected and then put back wrong, is refused again under it each time, and
+      // nothing is sent.
+      const corrections = () => psql(`select count(*) from attendance_correction where record_id = '${cidDay.id}'`).trim();
+      const before = corrections();
+      const earlier = (hours: number) => businessLocal(new Date(Date.parse(cidDay.clock_in_at) - hours * 3600_000).toISOString());
+      await pickDayTime(page, clockOut, earlier(1));
+      await dialog.locator('[data-testid=attendance-correct-submit]').click();
+      await expect(clockOut).toContainText('The clock-out must be after the clock-in.');
+      await pickDayTime(page, clockOut, businessLocal(out));
+      await expect(clockOut).not.toContainText('The clock-out must be after the clock-in.');
+      await pickDayTime(page, clockOut, earlier(2));
+      await dialog.locator('[data-testid=attendance-correct-submit]').click();
+      await expect(clockOut).toContainText('The clock-out must be after the clock-in.');
+      expect(corrections()).toBe(before);
+      await snap(page, 'F08-refused-again', vp.label);
+      await pickDayTime(page, clockOut, businessLocal(out));
+      await expect(clockOut).not.toContainText('The clock-out must be after the clock-in.');
       await snap(page, 'F08', vp.label);
       await dialog.locator('[data-testid=attendance-correct-submit]').click();
       await expect(dialog).toBeHidden();
-      await expect(view.locator('[data-testid=attendance-records-corrected]')).toContainText('Working day corrected.');
+      await expect(toastSaying(page, 'Working day corrected.')).toBeVisible();
       await expectRowShows(page, 'attendance-records', cidDay.id, 'Closed');
 
       // F09: who corrected it, before → after and the reason.

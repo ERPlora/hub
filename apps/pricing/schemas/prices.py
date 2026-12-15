@@ -137,6 +137,8 @@ class PriceItemOut(Schema):
     name: str = Field(description="The article's name.")
     sku: str | None = Field(description="The product's SKU; null for a service.")
     unit: str | None = Field(description="The product's unit (ud, kg…); null for a service.")
+    price_quantity: Decimal | None = Field(description="How much of pricing_unit both prices are for; null for a service.")
+    pricing_unit: str | None = Field(description="The unit both prices are for (kg for a price per kilo); null for a service.")
     base_price: int | None = Field(
         description="The catalog's price in cents (Inventory); null for a service.",
         json_schema_extra={"money": True},

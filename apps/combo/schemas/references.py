@@ -7,11 +7,17 @@ from pydantic import model_validator
 
 from apps.combo.schemas.fields import (
     A_CHOICE,
-    A_CHOICE_BY_NAME,
+    A_CHOICE_SAID,
     A_COURSE,
-    A_COURSE_BY_NAME,
+    A_COURSE_FOR_CHOICES,
+    A_COURSE_OF_CHOICE,
+    A_COURSE_SAID,
     A_MENU,
     A_MENU_BY_NAME,
+    A_MENU_FOR_CHOICES,
+    A_MENU_OF_CHOICE,
+    A_MENU_OF_COURSE,
+    A_MENU_SAID,
     D_COMBO,
     D_COMBO_ID,
     D_GROUP,
@@ -44,7 +50,7 @@ class _ComboOfIn(In):
 
     combo_id: UUID | None = Field(None, description=D_COMBO_ID, json_schema_extra=A_MENU)
     combo: Reference | None = Field(
-        None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_BY_NAME, "combo_id")
+        None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_SAID, "combo_id")
     )
 
 
@@ -53,11 +59,11 @@ class _GroupOfIn(_ComboOfIn):
 
     combo_id: UUID | None = Field(None, description=D_COMBO_ID, json_schema_extra=assistant.unless_given(A_MENU, "group_id"))
     combo: Reference | None = Field(
-        None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_BY_NAME, "combo_id", "group_id")
+        None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_FOR_CHOICES, "combo_id", "group_id")
     )
     group_id: UUID | None = Field(None, description=D_GROUP_ID, json_schema_extra=A_COURSE)
     group: Reference | None = Field(
-        None, description=D_GROUP, json_schema_extra=assistant.unless_given(A_COURSE_BY_NAME, "group_id")
+        None, description=D_GROUP, json_schema_extra=assistant.unless_given(A_COURSE_FOR_CHOICES, "group_id")
     )
 
     def _group_named(self) -> None:
@@ -70,10 +76,10 @@ class _GroupOfIn(_ComboOfIn):
 class GroupRefIn(_ComboOfIn):
     combo_id: UUID | None = Field(None, description=D_COMBO_ID, json_schema_extra=assistant.unless_given(A_MENU, "id"))
     combo: Reference | None = Field(
-        None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_BY_NAME, "id", "combo_id")
+        None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_OF_COURSE, "id", "combo_id")
     )
     id: UUID | None = Field(None, title=T_COURSE, description=D_GROUP_ID, json_schema_extra=A_COURSE)
-    group: Reference | None = Field(None, description=D_GROUP, json_schema_extra=assistant.unless_given(A_COURSE_BY_NAME, "id"))
+    group: Reference | None = Field(None, description=D_GROUP, json_schema_extra=assistant.unless_given(A_COURSE_SAID, "id"))
 
     @model_validator(mode="after")
     def _course_named(self):
@@ -89,7 +95,7 @@ class OptionRefIn(_ComboOfIn):
         None, description=D_COMBO_ID, json_schema_extra=assistant.unless_given(A_MENU, "id", "group_id")
     )
     combo: Reference | None = Field(
-        None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_BY_NAME, "id", "combo_id", "group_id")
+        None, description=D_COMBO, json_schema_extra=assistant.unless_given(A_MENU_OF_CHOICE, "id", "combo_id", "group_id")
     )
     id: UUID | None = Field(
         None,
@@ -103,12 +109,12 @@ class OptionRefIn(_ComboOfIn):
         json_schema_extra=assistant.unless_given(A_COURSE, "id"),
     )
     group: Reference | None = Field(
-        None, description=D_GROUP, json_schema_extra=assistant.unless_given(A_COURSE_BY_NAME, "id", "group_id")
+        None, description=D_GROUP, json_schema_extra=assistant.unless_given(A_COURSE_OF_CHOICE, "id", "group_id")
     )
     product: Reference | None = Field(
         None,
         description="The choice's product SKU or name, without its id: in the person's own words, never translated.",
-        json_schema_extra=assistant.unless_given(A_CHOICE_BY_NAME, "id"),
+        json_schema_extra=assistant.unless_given(A_CHOICE_SAID, "id"),
     )
 
     @model_validator(mode="after")

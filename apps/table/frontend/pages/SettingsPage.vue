@@ -114,8 +114,6 @@ function toForm(settings: SettingsOut): Form {
           :testid="`table-settings-${field}`"
           :label="t(LABELS[field][0])"
           :helper-text="t(LABELS[field][1])"
-          min="1"
-          max="600"
         />
         <SettingsFormFooter
           :settings="settingsForm"

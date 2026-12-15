@@ -51,7 +51,7 @@ import { type OpenLine, useTill, type WriteResult } from '../composables/pos/use
 import { useTillLayout } from '../composables/pos/useTillLayout';
 import { useWordsOf } from '../composables/pos/useWordsOf';
 import { useLocale, useT } from '../composables/useT';
-import { sayQueued } from '../lib/print-queue';
+import { sayQueued } from '../../../../base/frontend/lib/print-queued';
 import type { SaleComboOut } from '../../../combo/frontend/operations';
 import type { ProductOut } from '../../../inventory/frontend/operations/products';
 import type { TargetGroupOut } from '../../../modifier/frontend/operations';
@@ -353,7 +353,7 @@ const voidLine = (reason: string) =>
 
 // ── The table of the check (SALE-F19; Tables' operations only) ───────────────────────────────────
 // A check Tables opened for the table goes on the till with the customer already chosen.
-const { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfCheck, choosingTable, onSeated } = useCheckTable({
+const { tablesOn, followsTable, tableSeat, tableParked, seatOfCheck, parkedOfCheck, choosingTable, onSeated, sitsAtTable } = useCheckTable({
   orderId: till.orderId,
   open: (id) => {
     till.resume(id);
@@ -394,9 +394,9 @@ function switchTo(row: Pick<OrderRow, 'id'>): void {
   void loadCustomer(row.id);
 }
 
-function resume(row: Pick<OrderRow, 'id'>): void {
+async function resume(row: Pick<OrderRow, 'id'>): Promise<void> {
   if (row.id === till.orderId.value) return;
-  if (lines.value.length && !seatOfCheck.value) openSheet(() => (switchingTo.value = row));
+  if (lines.value.length && !(await sitsAtTable())) openSheet(() => (switchingTo.value = row));
   else switchTo(row);
 }
 
@@ -426,8 +426,8 @@ const {
 } = useLinkedCheck({
   ready: () => !!settings.value,
   shown: () => (till.order.value && customerRead.value === till.order.value.id ? customerRead.value : null),
-  open: (check) => {
-    resume(check);
+  open: async (check) => {
+    await resume(check);
     if (till.orderId.value === check.id) till.follow(check);
   },
 });

@@ -9,7 +9,7 @@
 // from what was saved.
 import { formatDateTime, InlineFeedback, useRefusal } from '@erplora/ui/components';
 import { useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, toastSuccess, useSession } from '@erplora/ui/shell';
+import { AppPage, toastSuccess, useSession, useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonInput, IonSelect, IonSelectOption, IonSpinner, IonToggle } from '@ionic/vue';
 import { computed, ref, watch } from 'vue';
 
@@ -47,6 +47,7 @@ const blank = (): Form => ({ legal_name: '', tax_id: '', address: '', postal_cod
 const form = ref(blank());
 /** What the form started from: a new result replaces the form only while nothing differs from it. */
 const synced = ref<string>(JSON.stringify(blank()));
+useUnsavedScreen(() => JSON.stringify(form.value) !== synced.value);
 
 function take(saved: IssuerOut): void {
   const next = {

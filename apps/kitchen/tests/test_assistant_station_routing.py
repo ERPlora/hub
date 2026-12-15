@@ -3,7 +3,10 @@
 Asked «Set up two kitchen stations: Cocina for the food and Barra for the drinks», the model created both and answered
 «Both are active, so new dishes will go to them»: the station's ``is_active`` told it «Whether new dishes go to it» and
 the result said true. A dish goes to a station only through the routing of its product or of its category, and whatever
-has no route goes to «No station», as the routing panel of the Stations screen says while nothing is routed.
+has no route goes to «No station», as a station's window says when a category is taken away from it.
+
+What a station receives is also saved whole, as its window saves it (``kitchen.routing.replace``): the model is told that
+what is not listed stops going to the station, and the card names every category and product listed.
 
 Nothing here runs an operation: the tests read what the model is told of each tool.
 """
@@ -34,8 +37,8 @@ def told_of(name: str) -> dict:
 
 
 def test_the_stations_screen_says_what_has_no_route_goes_to_no_station_in_english_and_spanish():
-    assert screen("en", "routing.empty") == "Nothing routed yet: everything goes to “No station”."
-    assert screen("es", "routing.empty") == "Nada enrutado todavía: todo sale en «Sin estación»."
+    assert screen("en", "stations.form.categoriesLeave") == "{names} goes to “No station” | {names} go to “No station”"
+    assert screen("es", "stations.form.categoriesLeave") == "{names} pasa a «Sin estación» | {names} pasan a «Sin estación»"
 
 
 def test_creating_a_station_tells_the_model_it_gets_nothing_until_something_is_routed_to_it():
@@ -60,3 +63,16 @@ def test_switching_a_station_on_does_not_tell_the_model_that_dishes_go_to_it(nam
 
 def test_the_station_a_write_returns_says_the_same_of_being_switched_on():
     assert StationOut.model_json_schema()["properties"]["is_active"]["description"] == SWITCHED_ON
+
+
+def test_saving_what_a_station_receives_tells_the_model_that_what_is_not_listed_stops_going_to_it():
+    told = told_of("kitchen.routing.replace")
+    assert "exactly the categories and products listed go to it" in told["description"]
+    assert "what it had and is not listed stops going to it" in told["description"]
+    assert {"category_ids", "product_ids"} <= set(told["parameters"]["required"])
+
+
+def test_saving_what_a_station_receives_is_asked_as_a_whole_list_in_english_and_spanish():
+    asks = registry["kitchen.routing.replace"].ai["asks"]
+    assert len(asks["en"]) >= 2 and len(asks["es"]) >= 2
+    assert all(" only " in ask for ask in asks["en"]) and all(" solo " in ask for ask in asks["es"])

@@ -1,4 +1,5 @@
 <script lang="ts">
+import { DecimalInput, serverWhole } from '@erplora/ui/components';
 import type { PrinterOut } from '../operations/printers';
 
 /** How the ERPlora app prints on a printer, as the printer window edits it. */
@@ -10,7 +11,7 @@ export type PrinterProfile = Pick<PrinterOut, 'print_mode' | 'graphic_command' |
 // profile is folded away here: when it is needed, the lettered test of a saved printer (to whoever may print) and the
 // profile's own fields. A refusal of one of those fields unfolds it, so it is seen.
 import { useSession } from '@erplora/ui/shell';
-import { IonAccordion, IonAccordionGroup, IonGrid, IonInput, IonItem, IonLabel, IonNote, IonSelect, IonSelectOption } from '@ionic/vue';
+import { IonAccordion, IonAccordionGroup, IonGrid, IonItem, IonLabel, IonNote, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed, shallowRef, watch } from 'vue';
 
 import { useT } from '../composables/useT';
@@ -67,10 +68,10 @@ function choose(field: ChoiceField, value: string): void {
   profile.value = { ...profile.value, [field]: value };
 }
 
-/** Left empty, no table is selected; a number is sent as typed, and the server says if it is out of range. */
+/** Left empty, no table is selected; anything else is sent as typed, and the server says if it is no whole number
+ *  or out of range. */
 function typeCodeTable(typed: string): void {
-  const table = Number.parseInt(typed, 10);
-  profile.value = { ...profile.value, code_table: Number.isNaN(table) ? null : table };
+  profile.value = { ...profile.value, code_table: serverWhole(typed) as number | null };
 }
 </script>
 
@@ -138,21 +139,14 @@ function typeCodeTable(typed: string): void {
             {{ $t(`${choice.option}.${option}`) }}
           </ion-select-option>
         </ion-select>
-        <ion-input
-          data-testid="printing-printer-code-table"
+        <DecimalInput
+          whole
+          testid="printing-printer-code-table"
           name="code_table"
-          type="number"
-          inputmode="numeric"
-          :min="0"
-          :max="255"
           :label="$t('printing.modal.codeTable')"
-          label-placement="stacked"
-          fill="outline"
-          mode="md"
-          :value="profile.code_table === null ? '' : String(profile.code_table)"
+          :model-value="profile.code_table === null ? '' : String(profile.code_table)"
           :error-text="fieldErrors.code_table"
-          :class="invalid('code_table')"
-          @ion-input="typeCodeTable(String($event.detail.value ?? ''))"
+          @update:model-value="typeCodeTable($event)"
         />
       </ion-grid>
     </ion-accordion>

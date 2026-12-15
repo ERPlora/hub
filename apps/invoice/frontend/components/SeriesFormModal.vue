@@ -9,7 +9,7 @@
 // changed, says so and closes; the table catches up by itself. A refusal stays in the window, under its
 // field when it is one until that field is corrected (FormModal's `fieldErrors`, hub#461); each field carries the
 // command's name of its datum, so the window tells the corrected one even when another says the same words (hub#888).
-import { FormModal, InlineFeedback } from '@erplora/ui/components';
+import { DecimalInput, FormModal, InlineFeedback, serverWhole } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { toastSuccess } from '@erplora/ui/shell';
 import { IonInput, IonItem, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
@@ -101,11 +101,15 @@ function set<K extends keyof Form>(field: K, value: Form[K]): void {
   form.value = { ...form.value, [field]: value };
 }
 
-const whole = (text: string): number => Number.parseInt(text.trim(), 10);
+/** A typed whole number as the server takes it: the number, or what was typed for the server to refuse. */
+const whole = (text: string): number => serverWhole(text) as number;
 
 /** The prefix the numbers will carry: the one written, else the code, as the server takes it. */
 const numberPrefix = computed(() => form.value.prefix.trim() || form.value.code.trim().toUpperCase());
-const numberYear = computed(() => whole(form.value.year) || props.year);
+const numberYear = computed(() => {
+  const year = whole(form.value.year);
+  return typeof year === 'number' && year ? year : props.year;
+});
 
 /** What an edit changes: only the fields that differ from the series (locked ones never travel). */
 function changes(series: SeriesOut): SeriesUpdateIn {
@@ -214,19 +218,15 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
             {{ $t(`invoice.typeNames.${code}`) }}
           </ion-select-option>
         </ion-select>
-        <ion-input
-          data-testid="invoice-series-year"
+        <DecimalInput
+          whole
+          testid="invoice-series-year"
           name="year"
           :label="$t('invoice.series.form.year')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          inputmode="numeric"
           :disabled="editing"
-          :value="form.year"
+          :model-value="form.year"
           :error-text="fieldErrors.year"
-          :class="invalid(fieldErrors.year)"
-          @ion-input="set('year', String($event.detail.value ?? ''))"
+          @update:model-value="set('year', $event)"
         />
         <ion-input
           data-testid="invoice-series-prefix"
@@ -252,19 +252,15 @@ const canDismiss = useUnsavedFormOnOpen('invoice-series-form', form, open);
           :error-text="fieldErrors.format"
           @update:model-value="set('format', $event)"
         />
-        <ion-input
-          data-testid="invoice-series-next-number"
+        <DecimalInput
+          whole
+          testid="invoice-series-next-number"
           name="next_number"
           :label="$t('invoice.series.form.nextNumber')"
-          label-placement="floating"
-          fill="outline"
-          mode="md"
-          inputmode="numeric"
           :disabled="locked"
-          :value="form.nextNumber"
+          :model-value="form.nextNumber"
           :error-text="fieldErrors.next_number"
-          :class="invalid(fieldErrors.next_number)"
-          @ion-input="set('nextNumber', String($event.detail.value ?? ''))"
+          @update:model-value="set('nextNumber', $event)"
         />
         <p
           v-if="!editing"
