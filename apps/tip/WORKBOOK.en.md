@@ -556,7 +556,7 @@ in Staff.". Without tips this week, "You have no tips this week yet.". The loadi
 Involved: STAFF-F03, TIP-F12
 
 ## Services: what goes in and what comes out
-<!-- from WORKBOOK.md sha256:404d6b842b19 -->
+<!-- from WORKBOOK.md sha256:02aa70866ad4 -->
 
 Everything can be asked for through the screens, the assistant (by voice or by text) and the API, with the same
 rules and the same permissions. A tip is named by its sale ("the tip of 20261114-0007") and a person, by their
@@ -566,8 +566,10 @@ A rule, a sale, a payment method, a tip or a role said in words is found as the 
 assistant's card shows what it finds: "Floor pool" when "floor pool" was said, "Card" when "card" was said, "Waiter"
 when "waiter" was said. If what was said fits several or none (a sale that does not exist or is voided, two payment
 methods of the type said, a sale with two tips, a role the business does not have or has retired), no card comes up:
-the assistant hears which ones fit, or that it does not exist, and asks which one. The "yes" holds
-only for what the card showed: if the sale gets another tip before confirming, nothing is touched.
+the assistant hears which ones fit, or that it does not exist, and asks which one. Nor does one come up when
+adjusting or voiding a tip that no longer changes, because it is voided or its day is already distributed: the
+assistant says so before the "yes". The "yes" holds only for what the card showed: if the sale gets another tip before
+confirming, nothing is touched.
 
 ### What it offers: queries (they read, they change nothing)
 <!-- from WORKBOOK.md sha256:709958ea9e29 -->
