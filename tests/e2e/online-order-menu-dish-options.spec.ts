@@ -6,19 +6,16 @@
 // have added it. The run's table, zone, menu, steak and groups are removed after it.
 // flow: ONLINE_ORDER-F03, ONLINE_ORDER-F04, SALE-F42
 
-import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { type BrowserContext, expect, test } from '@playwright/test';
 
 import { turnOnMissing } from './app-commands';
-import { capture } from './captures';
 import { api } from './hub-api';
-import { endPhoneRun, newTableCode, type PhoneRun, runTable, startPhoneRun } from './online-order-helpers';
+import { atEachSize, endPhoneRun, newTableCode, type PhoneRun, runTable, startPhoneRun } from './online-order-helpers';
 import { shown } from './page-on-view';
 import { psql } from './psql';
-import { THREE_SIZES } from './screen';
 import { rowAction } from './service-helpers';
-import { A } from './stack';
-import { untilStill } from './still';
 import { stamp } from './sale-helpers';
+import { A } from './stack';
 
 const RUN = stamp();
 const ZONE = `e2e Menu options ${RUN}`;
@@ -37,20 +34,10 @@ async function post(owner: BrowserContext, path: string, body: unknown): Promise
   return made.data.id;
 }
 
-/** The run's menu and groups of options, gone. */
-function forgetTheMenu(): void {
-  const combos = `select id from combo_combo where name = '${MENU}'`;
-  const groups = `select id from modifier_modifiergroup where name in ('${DONENESS}', '${EXTRAS}')`;
-  psql(
-    [
-      `delete from combo_choiceoption where group_id in (select id from combo_choicegroup where combo_id in (${combos}))`,
-      `delete from combo_choicegroup where combo_id in (${combos})`,
-      `delete from combo_combo where id in (${combos})`,
-      `delete from modifier_modifierlink where group_id in (${groups})`,
-      `delete from modifier_modifieroption where group_id in (${groups})`,
-      `delete from modifier_modifiergroup where id in (${groups})`,
-    ].join('; '),
-  );
+/** The run's menu and groups of options, gone: with them go their courses, choices and options. */
+async function forgetTheMenu(owner: BrowserContext): Promise<void> {
+  if (ids.combo) await api(owner, A, 'POST', '/combo/combos/delete', { id: ids.combo });
+  for (const group of [DONENESS, EXTRAS]) await api(owner, A, 'POST', '/modifier/groups/delete', { group });
 }
 
 test.beforeAll(async ({ browser }) => {
@@ -68,19 +55,10 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(async () => {
-  forgetTheMenu();
-  if (started) await endPhoneRun(started);
+  if (!started) return;
+  await forgetTheMenu(started.owner);
+  await endPhoneRun(started);
 });
-
-async function atEachSize(page: Page, name: string, ready: () => Promise<void>): Promise<void> {
-  for (const size of THREE_SIZES) {
-    await page.setViewportSize(size);
-    await ready();
-    await untilStill(page);
-    await capture(page, `ONLINE-ORDER-MENU-OPTIONS-${name}-${size.width}x${size.height}`);
-  }
-  await page.setViewportSize(THREE_SIZES[0]);
-}
 
 /** The options of the steak in the menu of the table's open check, by name. */
 function checkSteakOptions(tableId: string): string {
@@ -106,7 +84,7 @@ test('ONLINE_ORDER-F04: the dish of a menu ordered by QR asks its options, is se
   await options.locator(`[data-testid=oo-pick-check-${ids.cheese}]`).click();
   // 13,50 + 2,00 (the steak) + 1,00 (its cheese).
   await expect(add).toHaveText('Add · €16.50');
-  await atEachSize(phone, 'sheet', async () => {
+  await atEachSize(phone, 'ONLINE-ORDER-MENU-OPTIONS-sheet', async () => {
     await options.scrollIntoViewIfNeeded();
     await expect(add).toBeVisible();
   });
@@ -115,7 +93,7 @@ test('ONLINE_ORDER-F04: the dish of a menu ordered by QR asks its options, is se
   await phone.locator('[data-testid=oo-order-view]').click();
   const order = phone.locator('[data-testid=oo-order-sheet]').last();
   await expect(order).toContainText(`${STEAK} (Rare, Cheese)`);
-  await atEachSize(phone, 'order', async () => {
+  await atEachSize(phone, 'ONLINE-ORDER-MENU-OPTIONS-order', async () => {
     await expect(order.locator('[data-testid=oo-order-sheet-submit]')).toBeInViewport({ ratio: 1 });
   });
   await order.locator('[data-testid=oo-order-sheet-submit]').click();
@@ -125,10 +103,9 @@ test('ONLINE_ORDER-F04: the dish of a menu ordered by QR asks its options, is se
   await page.goto(`${A}/online_order/orders`);
   const row = shown(page).locator(`[data-testid=${LIST}-row][data-id="${orderId}"]`);
   await expect(row).toContainText(`${STEAK} (Rare, Cheese)`);
-  await atEachSize(page, 'orders', async () => {
+  await atEachSize(page, 'ONLINE-ORDER-MENU-OPTIONS-orders', async () => {
     await expect(row).toBeVisible();
   });
-  await page.setViewportSize(THREE_SIZES[2]);
   await rowAction(page, LIST, orderId, 'accept');
   await expect(row).toHaveCount(0);
   expect(checkSteakOptions(tableId)).toBe('1650 Rare, Cheese');
