@@ -104,7 +104,7 @@ Título «Configuración de la página de reservas». Tres bloques y un botón *
   profesional», «Permitir notas», «Mensaje de confirmación» y «Política de cancelación» (el texto que lee la
   clienta).
 - **Reglas de reserva** (son las de Citas, compartidas con WhatsApp): «Antelación mínima para reservar
-  (minutos)», «Reservar como máximo con esta antelación (días)» (0 = sin límite), «Intervalo entre huecos
+  (minutos)», «Antelación máxima para reservar (días)» (0 = sin límite), «Intervalo entre huecos
   (minutos)», «Confirmar automáticamente las reservas de la clienta», «Permitir que la clienta cancele su
   cita» y «Antelación mínima para cancelar (horas)».
 - **Servicios reservables online**: los servicios en oferta, cada uno con un interruptor con su nombre

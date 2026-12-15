@@ -98,7 +98,7 @@ online. Your customers open it at your business's address ending in /book, for e
 aurora.erplora.com/p/aurora/book.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:42dea22a265b -->
+<!-- from WORKBOOK.md sha256:988cb52fea01 -->
 Title "Booking page settings". Three blocks and a **Save** button:
 
 - **Public page**: "Public page on", "Page title", "Welcome message", "Primary colour"

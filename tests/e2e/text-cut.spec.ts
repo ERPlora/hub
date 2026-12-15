@@ -6,6 +6,9 @@ import { expect, type Page, test } from '@playwright/test';
 
 import { type CutText, cutTexts, inRoboto, measureInOneFont } from './text-cut';
 
+// In Chrome, as the walk measures: it lays out a field otherwise than Playwright's own Chromium.
+test.use({ channel: 'chrome' });
+
 /** A page of `body` at 390 × 844, in the font of the Hub's pages; inside `whole`, every text must read whole. */
 async function pageOf(page: Page, body: string, whole?: string): Promise<CutText[]> {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -141,6 +144,20 @@ test.describe('cutTexts: the texts a person cannot read whole', () => {
     expect(await pageOf(page, field(200).replace('; text-overflow: ellipsis', ''))).toEqual([{ kind: 'cut', box: 'input.search', text: hint }]);
     expect(await pageOf(page, field(380))).toEqual([]);
     expect(await pageOf(page, field(200, 'value="Ana"')), 'with a value, the hint does not show').toEqual([]);
+  });
+
+  test('e2e-text-cut: a field’s hint is measured against the room its padding leaves, to the pixel', async ({ page }) => {
+    const hint = 'Buscar nº, cliente, teléfono, servicio…';
+    const wide = await page.evaluate((text) => {
+      const pen = document.createElement('canvas').getContext('2d');
+      if (!pen) throw new Error('no canvas to measure the hint');
+      pen.font = '17px Arial';
+      return Math.ceil(pen.measureText(text).width);
+    }, hint);
+    const field = (room: number) =>
+      `<input class="search" placeholder="${hint}" style="box-sizing: border-box; width: ${room + 38}px; padding: 0 8px 0 30px; border: 0; font: 17px Arial; text-overflow: ellipsis">`;
+    expect(await pageOf(page, field(wide)), 'a hint as wide as the room its padding leaves').toEqual([]);
+    expect(await pageOf(page, field(wide - 6))).toEqual([{ kind: 'ellipsis', box: 'input.search', text: hint }]);
   });
 
   test('e2e-text-cut: what a field holds reads whole only where the screen must show it, in a line or over its lines', async ({ page }) => {
