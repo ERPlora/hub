@@ -207,7 +207,7 @@ def test_a_round_partly_charged_before_the_merge_is_served_when_the_check_that_s
 
     charge(staying.order_id, key="the-check-that-stayed")
 
-    assert shown(ticket.id)[1] == "served"
+    assert shown(ticket.id)[1:] == ("served", {"Coffee": "served", "Water": "served"})
 
 
 def test_a_dish_charged_before_the_merge_stays_when_the_other_check_of_a_split_is_deleted(clock, product):
