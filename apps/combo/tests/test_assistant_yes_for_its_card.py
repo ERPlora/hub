@@ -7,8 +7,8 @@ name as the write will find it (``names("combo.combo.get", by="combo")``) and th
 (``"check": "combo.combo.get"``), as Demo does (hub#1206): the card says the menu it found («Menú vegano» when the person
 said «vegano»), a name two menus fit or none has draws no card, and a yes after another menu fits the name better runs
 nothing and shows the new card (COMBO-F03, COMBO-F04, COMBO-F05, COMBO-F14, BASE-F97). A write whose record is a course
-or a choice checks it with its own read (``combo.group.get``, ``combo.option.get``) and reads its menu by its name the
-same way (hub#1231; COMBO-F05, COMBO-F06). A record that comes by its id names no other menu, course or choice said
+or a choice checks it with its own read (``combo.group.find``, ``combo.option.find``) and names the menu it finds it in
+(hub#1231, hub#3364; COMBO-F05, COMBO-F06). A record that comes by its id names no other menu, course or choice said
 beside it, by its name (hub#1250) or by its id (hub#1278).
 """
 
@@ -161,9 +161,9 @@ def test_every_assistant_write_of_menus_that_takes_a_menu_by_its_name_is_here():
 
 # ── A course or a choice said by its name, and the menu it belongs to (hub#1231) ──────────────────────────────────────
 # A write whose record is a course or a choice takes it by its id or by its name inside its menu (``GroupRefIn``,
-# ``OptionRefIn``): it checks it with that record's own read before its card (``combo.group.get``,
-# ``combo.option.get``), and its card reads the menu it belongs to by the name said. The yes holds to the course or the
-# choice the check found (its id goes in the card's fingerprint, hub#1208).
+# ``OptionRefIn``): it checks it with that record's own read before its card (``combo.group.find``,
+# ``combo.option.find``), and its card names the menu it finds it in. The yes holds to the course or the choice the
+# check found (its id goes in the card's fingerprint, hub#1208).
 
 #: Each such write, an assistant tool: the datum that says its record by its name — a course by its own, a choice by
 #: its product's — and the rest of its data.
@@ -340,27 +340,44 @@ def mark_of(op, name: str) -> dict | None:
     return read_as(mark)["refers"] if mark else None
 
 
-#: How the card reads each datum a write of Menus takes by its name.
+ON_A_COURSE = ("combo.group.delete", "combo.group.update")
+ON_A_CHOICE = ("combo.option.delete", "combo.option.update")
+INTO_A_COURSE = ("combo.option.bulk_create", "combo.option.create", "combo.option.reorder")
+
+
+def _of(read: str, by: str, within: tuple, name: str) -> dict:
+    return names(read, by=by, within=within, name=(name,), as_said=True)
+
+
+#: How the card reads each datum a write of Menus takes by its name: with the read the write checks it with, so it
+#: shows what the write finds; the menu of a course or a choice by reading them in it.
 SAID_BY_NAME = {
-    "combo": names("combo.combo.get", by="combo", as_said=True),
-    "group": names("combo.group.get", by="group", within=("combo_id", "combo"), as_said=True),
+    "combo": {
+        **dict.fromkeys(CHECKED_BY_THE_MENU, names("combo.combo.get", by="combo", as_said=True)),
+        **dict.fromkeys(("combo.combo.renew", "combo.group.create"), names("combo.combo.find", by="combo", as_said=True)),
+        **dict.fromkeys(ON_A_COURSE, _of("combo.group.find", "combo", ("group",), "combo_name")),
+        **dict.fromkeys(INTO_A_COURSE, _of("combo.option.course", "combo", ("group",), "combo_name")),
+        **dict.fromkeys(ON_A_CHOICE, _of("combo.option.find", "combo", ("group", "product"), "combo_name")),
+    },
+    "group": {
+        **dict.fromkeys(ON_A_COURSE, _of("combo.group.find", "group", ("combo_id", "combo"), "name")),
+        **dict.fromkeys(INTO_A_COURSE, _of("combo.option.course", "group", ("combo_id", "combo"), "name")),
+        **dict.fromkeys(ON_A_CHOICE, _of("combo.option.find", "group", ("combo_id", "combo", "product"), "group_name")),
+    },
 }
 
 
 @pytest.mark.parametrize("datum", sorted(SAID_BY_NAME))
 def test_every_write_that_takes_a_menu_or_a_course_by_its_name_reads_it_and_says_it_as_said_when_it_cannot(datum):
-    """With or without a check before it: a course with its menu, never alone (it would never be found)."""
+    """A course with its menu, never alone (it would never be found)."""
     taking = {op.name: mark_of(op, datum) for op in assistant_writes() if datum in op.input.model_fields}
-    assert taking
-    assert all(mark == SAID_BY_NAME[datum]["refers"] for mark in taking.values()), taking
+    assert taking == {write: mark["refers"] for write, mark in SAID_BY_NAME[datum].items()}
 
 
 def test_a_choice_is_read_by_its_product_with_its_menu_and_its_course_and_a_product_of_inventory_by_its_name():
-    choice = names(
-        "combo.option.get", by="product", within=("combo_id", "combo", "group_id", "group"), name=("product_name",),
-        as_said=True,
-    )["refers"]
-    product = names("inventory.product.get", by="product", as_said=True)["refers"]
+    choice = _of("combo.option.find", "product", ("combo_id", "combo", "group_id", "group"), "name")["refers"]
+    product = names("combo.option.product", by="product", as_said=True)["refers"]
+    new_product = names("combo.option.new_product", by="new_product", as_said=True)["refers"]
     marks = {
         (op.name, datum): mark_of(op, datum)
         for op in assistant_writes()
@@ -371,29 +388,29 @@ def test_a_choice_is_read_by_its_product_with_its_menu_and_its_course_and_a_prod
         ("combo.option.create", "product"): product,
         ("combo.option.delete", "product"): choice,
         ("combo.option.update", "product"): choice,
-        ("combo.option.update", "new_product"): product,
+        ("combo.option.update", "new_product"): new_product,
     }
 
 
-#: The writes of Menus that take their menu, or their course, by its name and have no read whose input fits theirs to
-#: check it with (``base.E012``: adding a course and ordering choices).
-UNCHECKED = {
+#: The writes of Menus that add a course to a menu, or order the choices of a course, said by its name: they check the
+#: menu and the course with the reads their card names them by (hub#3364).
+COURSE_OR_ORDER = {
     "combo.group.create": lambda combo: {"combo": "vegano", "name": "Bebidas"},
     "combo.option.reorder": lambda combo: {
         "combo": "vegano", "group": "postres",
         "option_ids": [str(option.id) for option in ChoiceOption.objects.filter(group__combo=combo)],
     },
 }
-UNCHECKED_COURSE = sorted(name for name in UNCHECKED if name != "combo.group.create")
+ORDERING = sorted(name for name in COURSE_OR_ORDER if name != "combo.group.create")
 #: The writes that add choices to a course said by its name: they check it with its menu, and the products they offer,
-#: before their card (``combo.option.check``, ``combo.option.bulk_check``, hub#2213).
+#: before their card (``combo.option.course``, ``combo.option.product``, ``combo.option.bulk_check``, hub#2213).
 ADDING = {
     "combo.option.create": lambda combo: {"combo": "vegano", "group": "postres", "product": natillas().name},
     "combo.option.bulk_create": lambda combo: {"combo": "vegano", "group": "postres", "product_ids": [str(natillas().id)]},
 }
-#: Every write that adds or orders courses and choices, with or without a check.
-ADDING_OR_ORDERING = {**UNCHECKED, **ADDING}
-IN_A_COURSE = sorted([*UNCHECKED_COURSE, *ADDING])
+#: Every write that adds or orders courses and choices.
+ADDING_OR_ORDERING = {**COURSE_OR_ORDER, **ADDING}
+IN_A_COURSE = sorted([*ORDERING, *ADDING])
 
 
 def natillas():
@@ -403,20 +420,18 @@ def natillas():
     return Product.objects.filter(name="Natillas").first() or make_product("Natillas")
 
 
-@pytest.mark.parametrize("write", sorted(UNCHECKED))
-def test_a_menu_two_fit_stays_on_the_card_of_a_write_that_cannot_check_it(write):
-    """Adding a course or ordering choices: «vegano» fits two menus and the card still says «vegano», as said."""
+@pytest.mark.parametrize("write", sorted(COURSE_OR_ORDER))
+def test_adding_a_course_or_ordering_choices_in_a_menu_two_fit_draws_no_card_and_the_model_hears_it(write):
     combo = vegan_desserts()
     vegan_desserts("Menú vegano sin gluten")
-    assert fields_of(write, UNCHECKED[write](combo), "es", as_admin())["combo"]["value"] == "vegano"
+    no_card_but_the_model_hears(turn_as(as_admin(), call(write, COURSE_OR_ORDER[write](combo))), "combo.combo_ambiguous")
 
 
-@pytest.mark.parametrize("write", UNCHECKED_COURSE)
-def test_a_course_two_fit_stays_on_the_card_of_a_write_that_cannot_check_it(write):
-    """«postres» fits «Postres caseros» and «Postres de temporada»: the card still says «postres», as said."""
+@pytest.mark.parametrize("write", ORDERING)
+def test_ordering_the_choices_of_a_course_two_fit_draws_no_card_and_the_model_hears_it(write):
     combo = vegan_desserts()
     another("group", combo, ALSO["group"])
-    assert fields_of(write, UNCHECKED[write](combo), "es", as_admin())["group"]["value"] == "postres"
+    no_card_but_the_model_hears(turn_as(as_admin(), call(write, COURSE_OR_ORDER[write](combo))), "combo.group_ambiguous")
 
 
 @pytest.mark.parametrize("write", sorted(ADDING))

@@ -172,7 +172,7 @@ def add_service_line(ctx: OperationContext, data: OrderAddServiceLineIn) -> dict
     input=OrderAddComboLineIn,
     output=OrderOut,
     expose_api=True,
-    # A dict, not AI(...): AI has no ``items``, who says each line on the card (base.assistant.card_items).
+    # A dict, not AI(...): the card reads its summary, which says each dish in the menu it is picked for, from a dict.
     ai={
         "description": "Add a menu of Menus (by id or name) to an open check with the dishes picked in each course "
         "(«menu of the day with lentils, hake and flan»). Find a check the person names with "
@@ -190,7 +190,7 @@ def add_service_line(ctx: OperationContext, data: OrderAddServiceLineIn) -> dict
                 "añade dos menús a la mesa 3",
             ),
         },
-        "items": assistant_lines.DISHES,
+        "summary": assistant_lines.dishes_of_the_menu,
     },
 )
 def add_combo_line(ctx: OperationContext, data: OrderAddComboLineIn) -> dict:

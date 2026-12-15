@@ -1792,7 +1792,7 @@ and refunding) only reaches the sales the person sees: without "See all sales", 
 the ones attributed to them. One they do not see does not exist for them (404 `sale.sale_not_found`).
 
 ### What it offers: queries (they read and change nothing)
-<!-- from WORKBOOK.md sha256:044bab4ae99d -->
+<!-- from WORKBOOK.md sha256:5ec1a292bda3 -->
 
 | What it gives | Who can | Flows | Service |
 |---|---|---|---|
@@ -1824,7 +1824,8 @@ the ones attributed to them. One they do not see does not exist for them (404 `s
 | The quick note said when changing or deleting it, likewise | see sales | F36 | `sale.quick_note.find` |
 | The section of an open-price line, likewise; none when the line goes at a VAT category | see sales | F09 | `sale.order_line.department` |
 | The service of a line, among those offered, likewise | see sales | F38 | `sale.order_line.service` |
-| The menu of a line, as Menus and combos looks it up, likewise | see sales | F12 | `sale.order_line.menu` |
+| The menu of a line, as Menus and combos looks it up, likewise | build the check, charge or uncapped discount | F12 | `sale.order_line.menu` |
+| A dish picked from a menu, said by its product, within the menu of its line and as Menus and combos looks it up to charge it: what the assistant's card reads to name it | build the check, charge or uncapped discount | F12 | `sale.order_line.dish` |
 | The payment method of a charge, by its name or its type, likewise | see sales | F01, F02, F03 | `sale.payment_method.find` |
 | The customer of a charge, by their name, phone or email, as Customers looks them up, likewise; none when none is said (a check is charged with its own); naming one also takes the permission to take payments | see sales | F04, F05 | `sale.sale.customer` |
 | The name of a record a write of Sales touches, by its id, and that of a refund, by its sale ("Refund of sale 20261014-0007"), by which Services names the one that gives sessions back (SERVICE-F26); a check already charged, by its title and the number of its sale ("Table 4 · 20261014-0007"; with no title, the number alone), and the Inventory category of a line sold, by whose name Reports groups the lines (REPORTS-F01): only for the assistant's card and the data of a report; what does not exist or the person asking may not read goes unnamed | see sales | F20, F32, F35 | `sale.record.get` |

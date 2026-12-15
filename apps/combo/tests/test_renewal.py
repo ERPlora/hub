@@ -107,7 +107,8 @@ def test_a_name_that_fits_several_products_stops_the_card_and_asks_which():
 
 
 def test_the_card_is_checked_by_what_the_write_itself_reads():
-    assert get("combo.combo.renew").ai["check"] == "combo.combo.renew_check"
+    """The menu as the card names it, then every course and every dish of the photo."""
+    assert get("combo.combo.renew").ai["check"] == ("combo.combo.find", "combo.combo.renew_check")
 
 
 def test_a_course_said_with_its_menu_read_once_stays_the_one_the_card_showed():

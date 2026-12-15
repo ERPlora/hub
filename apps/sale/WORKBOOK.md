@@ -1744,7 +1744,8 @@ atribuyeron. Una que no ve no existe para ella (404 `sale.sale_not_found`).
 | La nota rápida dicha al cambiarla o borrarla, igual | ver ventas | F36 | `sale.quick_note.find` |
 | La sección de una línea a precio libre, igual; ninguna si la línea va a una categoría de IVA | ver ventas | F09 | `sale.order_line.department` |
 | El servicio de una línea, entre los que se ofrecen, igual | ver ventas | F38 | `sale.order_line.service` |
-| El menú de una línea, como lo busca Menús y combos, igual | ver ventas | F12 | `sale.order_line.menu` |
+| El menú de una línea, como lo busca Menús y combos, igual | montar la cuenta, cobrar o descuento sin tope | F12 | `sale.order_line.menu` |
+| Un plato elegido de un menú, dicho por su producto, dentro del menú de su línea y como lo busca Menús y combos al cobrarlo: lo que lee la tarjeta del asistente para nombrarlo | montar la cuenta, cobrar o descuento sin tope | F12 | `sale.order_line.dish` |
 | El medio de pago de un cobro, por su nombre o su tipo, igual | ver ventas | F01, F02, F03 | `sale.payment_method.find` |
 | El cliente de un cobro, por su nombre, su teléfono o su email, como lo busca Clientes, igual; ninguno si no se dice (la cuenta se cobra con el suyo); para decir uno hace falta además poder cobrar | ver ventas | F04, F05 | `sale.sale.customer` |
 | El nombre de un registro que una escritura de Ventas toca, por su id, y el de una devolución, por su venta («Devolución de la venta 20261014-0007»), con el que Servicios nombra la que devuelve sesiones (SERVICE-F26); una cuenta ya cobrada, por su título y el número de su venta («Mesa 4 · 20261014-0007»; sin título, solo el número), y la categoría de Inventario de una línea vendida, con la que Informes agrupa las líneas por el nombre de su categoría (REPORTS-F01): solo para la tarjeta del asistente y los datos de un informe; lo que no existe o quien pregunta no puede leer no se nombra | ver ventas | F20, F32, F35 | `sale.record.get` |
@@ -2180,15 +2181,21 @@ es una línea.
   factura, y «un aviso rápido» o «rápido» sueltos son también un mensaje a un cliente o cobrar deprisa;
   `tests/test_assistant_synonyms.py` falla si el grupo los nombra.
 - **Lo dicho con palabras, como lo encontrará la escritura** (hub#3364, BASE-F97): la sección, la nota rápida, el
-  producto, el servicio y el menú de una línea, el medio de pago y el cliente de un cobro y la venta que una escritura toma por
-  palabras llevan la marca que los lee como los buscará esa escritura (los `A_*_SAID` de `schemas/fields.py`): la
-  venta, con `sale.sale.get`; el producto, con `sale.order_line.check`; el resto, con una consulta interna con los
-  nombres de los datos de la escritura (`queries/said.py`: `sale.department.find`, `sale.quick_note.find`,
-  `sale.order_line.department`, `sale.order_line.service`, `sale.order_line.menu`, `sale.payment_method.find`,
-  `sale.sale.customer`), sin
-  herramienta ni ruta, con su nombre en el catálogo de Automatizaciones. Cada una usa el mismo buscador que la
+  producto, el servicio, el menú y los platos de una línea, el medio de pago y el cliente de un cobro y la venta que una
+  escritura toma por palabras llevan la marca que los lee como los buscará esa escritura (los `A_*_SAID` de
+  `schemas/fields.py`): la venta, con `sale.sale.get`; el producto, con `sale.order_line.check`; el resto, con una
+  consulta interna con los nombres de los datos de la escritura (`queries/said.py`: `sale.department.find`,
+  `sale.quick_note.find`, `sale.order_line.department`, `sale.order_line.service`, `sale.order_line.menu`,
+  `sale.order_line.dish`, `sale.payment_method.find`, `sale.sale.customer`), sin
+  herramienta ni ruta, con su nombre en el catálogo de Automatizaciones (salvo el menú y los platos de una línea, sin
+  permiso fijo). Cada una usa el mismo buscador que la
   escritura (`find_department`, `line_department`, `find_quick_note`, `offered_service`, `combo.combo.get`,
-  `find_method` y, del cliente, `said_customer` de Clientes, la misma pieza que usa Mesas). Las escrituras que toman uno como dato propio declaran `check` con esa misma lectura: antes de la
+  `combo.option.get`, `find_method` y, del cliente, `said_customer` de Clientes, la misma pieza que usa Mesas). El
+  plato de un menú se busca dentro del menú de su línea, con la misma búsqueda con que Menús lo cobra: su marca
+  (`A_DISH_SAID`) no alcanza el menú, que es de la línea y no del plato, así que lo pasa `assistant_lines.py`; la
+  tarjeta de añadir un menú dice sus platos con su resumen (`dishes_of_the_menu`). El menú y los platos de una línea
+  piden lo que pide cualquiera de las escrituras de líneas (montar la cuenta, cobrar o descuento sin tope;
+  `require_any`), nunca ver las ventas. Las escrituras que toman uno como dato propio declaran `check` con esa misma lectura: antes de la
   tarjeta, el turno busca lo dicho como lo hará la escritura, unas palabras que encajan con varios o con ninguno
   vuelven al modelo y la huella de la tarjeta lleva el id encontrado (`tests/test_assistant_said_records.py`). Las
   líneas de una cuenta nueva, de un cobro o de un menú las dice `assistant_lines.py` con la lectura de la marca de

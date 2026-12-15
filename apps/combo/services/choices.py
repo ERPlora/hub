@@ -111,7 +111,7 @@ def _product_free(
         "description": "Offer a product as a choice of a course («put the lentils in Starters of the menu of the "
         "day», «hake in Mains with 2 euros supplement»): it goes last. The supplement adds to the closed price.",
         "risk": "normal",
-        "check": "combo.option.check",
+        "check": ("combo.option.course", "combo.option.product"),
         "asks": {
             "en": (
                 "add the salad as a starter in the vegan menu",
@@ -158,7 +158,7 @@ def create_option(ctx: OperationContext, data: OptionIn) -> dict:
         "description": "Offer several products at once in a course, without supplement, in the order given; all "
         "or nothing.",
         "risk": "normal",
-        "check": "combo.option.bulk_check",
+        "check": ("combo.option.course", "combo.option.bulk_check"),
         "asks": {
             "en": (
                 "add soup, salad and gazpacho as starters all at once",
@@ -209,7 +209,7 @@ def bulk_create_options(ctx: OperationContext, data: OptionBulkIn) -> dict:
         "menu»: always_on_menu true; false takes the mark off), or replace its product. It keeps its place.",
         "risk": "normal",
         # The choice as the write will find it, before its card: the yes holds to it (hub#1231).
-        "check": "combo.option.get",
+        "check": ("combo.option.find", "combo.option.new_product"),
         "asks": {
             "en": (
                 "the custard is sold out in the kids' menu",
@@ -272,7 +272,7 @@ def update_option(ctx: OperationContext, data: OptionPatchIn) -> dict:
     ai={
         "description": "Remove a choice from its course.",
         "risk": "high",
-        "check": "combo.option.get",
+        "check": "combo.option.find",
         "asks": {
             "en": (
                 "take the gazpacho off the starters of the vegan menu",
@@ -313,6 +313,7 @@ def delete_option(ctx: OperationContext, data: OptionRefIn) -> dict:
         "description": "Put the choices of a course in a new order (the order the till shows them in): give every "
         "choice id, in order.",
         "risk": "normal",
+        "check": "combo.option.course",
         "asks": {
             "en": (
                 "put the salad first among the starters of the vegan menu",
