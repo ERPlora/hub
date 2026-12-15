@@ -20,6 +20,7 @@ import { describe, expect, it } from 'vitest';
 
 import { apartKeyOf, byFile, everyUnnamedInTheHub, fileOf, isRawRead, offTheList, rawReadsInTheHub, SOURCES } from './__tests__/form-modal-field-names';
 import { bareJudgementsInTheHub } from './__tests__/bare-judgements';
+import { heldReasonsInTheHub } from './__tests__/held-reasons';
 import { paintedRawInTheHub } from './__tests__/painted-refusals';
 
 /** What is left of the fields without their name, by file: it only goes down, and nothing is left, so a field without
@@ -85,6 +86,10 @@ describe('the hub’s FormModal windows name the fields they paint the refusal o
 
   it('no window hands FormModal a reason it judges by itself as a notice of no field: it names its field, and goes once that field is corrected (hub#3322)', () => {
     expect(bareJudgementsInTheHub().filter((finding) => !(listedAs(finding) in NOT_ABOUT_A_FIELD))).toEqual([]);
+  });
+
+  it('no form of the hub paints under a field a reason it keeps in a ref of its own that no change of a field takes away: it hands it to FormModal or useFormRefusal with judged() (hub#3322)', () => {
+    expect(heldReasonsInTheHub()).toEqual([]);
   });
 
   it('a reason listed as about no field is still one a window says by itself', () => {

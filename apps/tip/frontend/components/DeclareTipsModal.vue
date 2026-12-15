@@ -19,20 +19,19 @@ const money = useBusinessMoney();
 const command = useCommand('tip.declaration.add');
 
 const amount = shallowRef('');
-const { amountError, save: submit } = useAmountSave(command, open);
+const { judgement, save: submit } = useAmountSave(command, open, t);
 
 watch(
   open,
   (now) => {
     if (!now) return;
     amount.value = '';
-    amountError.value = '';
     command.error.value = null;
   },
   { immediate: true },
 );
 
-const error = computed(() => refusal(command.error.value, t('tip.declare.failed')));
+const error = computed(() => judgement.value ?? refusal(command.error.value, t('tip.declare.failed')));
 
 async function save(): Promise<void> {
   await submit(declareInput(amount.value, money.value), t('tip.declare.done'));
@@ -62,8 +61,7 @@ const canDismiss = useUnsavedFormOnOpen('tip-declare', () => amount.value, open)
         :label="$t('tip.declare.amount')"
         :helper-text="$t('tip.declare.hint')"
         :money="money"
-        :error-text="amountError ? $t(amountError) : fieldErrors.amount"
-        :show-error="!!amountError || !!fieldErrors.amount"
+        :error-text="fieldErrors.amount"
       />
     </template>
   </FormModal>

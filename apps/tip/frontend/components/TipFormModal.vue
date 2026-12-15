@@ -26,7 +26,7 @@ const command = useCommand('tip.tip.add');
 
 const EMPTY: RecordForm = { target: 'sale', sale: '', methodId: '', amount: '' };
 const form = shallowRef<RecordForm>({ ...EMPTY });
-const { amountError, save: submit } = useAmountSave(command, open);
+const { judgement, save: submit } = useAmountSave(command, open, t);
 
 function set<K extends keyof RecordForm>(field: K, value: RecordForm[K]): void {
   form.value = { ...form.value, [field]: value };
@@ -37,13 +37,12 @@ watch(
   (now) => {
     if (!now) return;
     form.value = { ...EMPTY };
-    amountError.value = '';
     command.error.value = null;
   },
   { immediate: true },
 );
 
-const error = computed(() => refusal(command.error.value, t('tip.form.failed')));
+const error = computed(() => judgement.value ?? refusal(command.error.value, t('tip.form.failed')));
 
 async function save(): Promise<void> {
   // What was left empty does not travel: the server says what is missing in its own words.
@@ -139,8 +138,7 @@ const canDismiss = useUnsavedFormOnOpen('tip-form', () => `${form.value.sale}${f
           name="amount"
           :label="$t('tip.form.amount')"
           :money="money"
-          :error-text="amountError ? $t(amountError) : fieldErrors.amount"
-          :show-error="!!amountError || !!fieldErrors.amount"
+          :error-text="fieldErrors.amount"
           @update:model-value="set('amount', $event)"
         />
       </div>
