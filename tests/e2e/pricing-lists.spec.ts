@@ -1,6 +1,6 @@
 // Price Lists in Chrome, hidden (WORKBOOK PRICING-F01 to F13), with the real Inventory and Customers
 // apps: the owner creates a VIP list for a customer group of Customers (a repeated code is refused),
-// opens it and puts the price of an Inventory product in it, creates a 10 % rule on that product in the Discounts
+// opens it and puts the price of an Inventory product in it, creates a 10 % rule on that product in the «Discounts»
 // tab, and the server prices the VIP customer's line with the list and the rule (`pricing.price.resolve`); the rule is
 // deactivated (asking first) and the discount goes. Each screen is captured in three viewports.
 // Everything this spec creates is named «E2E Price …» (codes E2EPR…) and removed before and after it.
@@ -111,7 +111,7 @@ test('A VIP list with an Inventory product, a rule, and the price of a VIP custo
 
     // A new list for the group (PRICING-F02).
     let view = shown(page);
-    await expect(view.getByTestId('tab-lists')).toHaveClass(/segment-button-checked/);
+    await expect(view.locator('h2').first()).toHaveText('Price lists');
     await ready(page, 'pricing-lists');
     await view.locator('[data-testid=pricing-lists-add]').click();
     await page.locator('[data-testid=pricing-list-form-code] input').fill(listCode);
@@ -153,8 +153,8 @@ test('A VIP list with an Inventory product, a rule, and the price of a VIP custo
     await expect(itemRow).toContainText('€15.00');
     await page.screenshot({ path: shot('pricing-detail-desktop') });
 
-    // A 10 % rule on that product, in the Discounts tab (PRICING-F10).
-    await page.goto(`${A}/pricing/discounts`);
+    // A 10 % rule on that product, in the «Discounts» tab (PRICING-F10).
+    await page.goto(`${A}/pricing/lists?view=rules`);
     view = shown(page);
     await ready(page, 'pricing-rules');
     await view.locator('[data-testid=pricing-rules-add]').click();

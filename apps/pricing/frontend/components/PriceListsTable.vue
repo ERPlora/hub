@@ -179,6 +179,7 @@ function onAction({ actionId, row }: { actionId: string; row: PriceListOut }): v
       v-if="!blocked"
       v-model:search="table.search.value"
       testid="pricing-lists"
+      :title="$t('pricing.lists.heading')"
       fill
       :list-query="{ operation: 'pricing.price_list.list', params: { ...listParams() } }"
       server-side

@@ -1,6 +1,6 @@
 // Routes → pages of the pricing app, and nothing else: menu, permissions and active apps come from the
-// server (`base.session.me`). The two menu entries of apps.py, the price lists and the discounts, each on its path,
-// and a list's detail with its prices. Types only: `main.ts` globs this file eagerly and
+// server (`base.session.me`). The old module's one screen (the lists and the rules) on the path of the
+// menu in apps.py, and a list's detail with its prices. Types only: `main.ts` globs this file eagerly and
 // Vite hoists that glob above the shell's boot hooks. Each page is its own chunk (`import()`).
 import type { RouteRecordRaw } from 'vue-router';
 
@@ -8,11 +8,6 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/pricing/lists',
     component: () => import('./pages/ListsPage.vue'),
-    meta: { auth: true },
-  },
-  {
-    path: '/pricing/discounts',
-    component: () => import('./pages/DiscountsPage.vue'),
     meta: { auth: true },
   },
   {

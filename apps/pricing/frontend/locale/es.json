@@ -1,7 +1,7 @@
 {
   "pricing": {
     "title": "Tarifas",
-    "tabs": { "label": "Secciones de Tarifas" },
+    "views": { "label": "Tarifas y descuentos", "lists": "Tarifas", "rules": "Descuentos" },
     "yes": "Sí",
     "no": "No",
     "none": "—",
@@ -20,6 +20,7 @@
     "status": { "active": "Activas", "inactive": "Inactivas" },
     "taxBasis": { "business": "Según el negocio", "included": "Impuesto incluido", "excluded": "Impuesto no incluido" },
     "lists": {
+      "heading": "Listas de precios",
       "search": "Buscar código o nombre…",
       "empty": "Sin listas de precios.",
       "new": "Nueva tarifa",
@@ -126,6 +127,7 @@
       }
     },
     "rules": {
+      "heading": "Reglas de descuento",
       "search": "Buscar código o nombre…",
       "empty": "Sin reglas de descuento.",
       "new": "Nueva regla de descuento",

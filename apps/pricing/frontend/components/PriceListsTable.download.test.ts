@@ -1,6 +1,5 @@
 // The price lists' table hands its query to «Download» (BASE-F138, REPORTS-F09): every list with the search, the
-// filters and the order it has set, never its page, in a file named after the screen it is on (the table has no
-// title of its own).
+// filters and the order it has set, never its page, in a file named after the table.
 import { DataTable } from '@erplora/ui/components';
 import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
@@ -33,11 +32,11 @@ describe('PriceListsTable: the query of the list', () => {
     });
   });
 
-  it('downloads under the screen’s name, with whether each list is active in the words of the screen', async () => {
+  it('downloads as «Price lists», with whether each list is active in the words of the screen', async () => {
     const s = await setup();
     const request = await downloadList(s.wrapper, 'pdf');
     expect(s.exportList).toHaveBeenCalledWith(request);
-    expect(request.title).toBe('');
+    expect(request.title).toBe('Price lists');
     // Its yes or no: the status the screen paints is no field of the list.
     expect(request.columns.find((c) => c.label === 'Status')).toMatchObject({
       key: 'is_active',

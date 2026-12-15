@@ -57,10 +57,9 @@ class PricingConfig(LiveAppConfig):
         "hub_employee": ["pricing.view"],
     }
     # Positional (id, label, icon, path): scripts/app-icons.mjs reads every line starting with
-    # `icon =` as the module's own icon. A discount belongs to no price list, so each has its own entry.
+    # `icon =` as the module's own icon. One entry: lists and rules on one screen.
     navigation = [
         Nav("lists", _("Price Lists"), "ion:pricetag", "/pricing/lists", permission="pricing.manage"),
-        Nav("discounts", _("Discounts"), "ion:ticket-outline", "/pricing/discounts", permission="pricing.manage"),
     ]
     help = Help(
         videos={"es": "cL0GmPik7GY", "en": "8fbHffF_tRg"},

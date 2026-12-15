@@ -5,7 +5,7 @@ Estado de la app: completa (2026-10-21)
 
 > Manual de usuario y especificación de la app `pricing`. Se escribe **antes** que el código: no se
 > programa nada que no esté aquí, y cada flujo pasa a `hecho` cuando sus tests están en verde (servidor
-> y páginas). Dos entradas de menú, **Tarifas** y **Descuentos**, cada una con su tabla.
+> y páginas). Una entrada de menú, **Tarifas**, con dos pestañas: las listas de precios y los descuentos.
 
 ## Para qué sirve y para quién
 
@@ -117,13 +117,17 @@ nadie a propósito y deja sin promociones a una charcutería.
 
 ## Pantallas
 
-Tarifas se abre desde el menú **Tarifas** (icono de etiquetas) y tiene dos pestañas: **Tarifas** y **Descuentos**.
-Lo que una persona no puede hacer no aparece, y la app lo rechaza aunque lo intente por la API o por el asistente.
+Tarifas se abre desde el menú **Tarifas** (icono de etiquetas), su única entrada. Lo que una persona no puede hacer no
+aparece, y la app lo rechaza aunque lo intente por la API o por el asistente.
 
 ### Tarifas
-Una sola tabla, a toda la pantalla: las **Listas de precios**, con su código, nombre, divisa, grupo de clientes,
-vigencia, cuántos precios tienen y si están activas. Al abrir salen las activas, y el embudo de la barra enseña también
-las inactivas. **+** crea una tarifa, y pulsar una tarifa abre su detalle con sus precios.
+Dos pestañas encima de la tabla, **Tarifas** y **Descuentos**, con una sola tabla cada una, que ocupa la pantalla;
+abre en **Tarifas**. En **Tarifas**, las **Listas de precios**, con su código, nombre, divisa, grupo de clientes,
+vigencia, cuántos precios tienen y si están activas; en **Descuentos**, las **Reglas de descuento**, con su tipo, su
+valor, a qué se aplican y su prioridad. Al abrir salen las activas, y el embudo de la barra enseña también las
+inactivas. **+** crea una tarifa o una regla, según la pestaña, y pulsar una tarifa abre su detalle con sus precios.
+La pestaña queda en la dirección: una recarga o un enlace abre la misma, y la flecha atrás sale de la pantalla sin
+recorrer las pestañas. Al cambiar de pestaña, la tabla que se deja olvida su búsqueda, sus filtros y su página.
 
 #### Listas de precios
 
@@ -146,9 +150,23 @@ de clientes y la vigencia.
   **Desactivar** (en el menú «⋮»; pide confirmación; no en la general), **Activar** (en las inactivas) y **Borrar** (en
   el menú «⋮»; pide confirmación; no en la general). El empleado solo ve **Abrir**.
 
+#### Reglas de descuento
+
+**Reglas de descuento**: buscador «Buscar código o nombre…», columnas **Nombre**, **Código**, **Tipo**
+(Porcentaje, Importe por unidad, Compra X, llévate Y, Por tramos), **Valor** («10 %», «0,50 € por
+unidad», «Compra 2, llévate 1», «3+: 10 % · 6+: 15 %»), **Se aplica a** («Todo», «Todos los
+productos», «Todos los servicios», la categoría, el producto o el servicio, con «(borrado)» si
+Inventario lo borró; con el grupo de clientes detrás si lo tiene, o «Grupo borrado»), **Vigencia**, **Prioridad** y **Estado**. Se ordena por Código, Nombre, Tipo y
+Prioridad (Valor no se ordena ni se filtra: sus unidades son distintas); se filtra, con el embudo, por
+Código, Nombre, Tipo, Se aplica a y Estado (como en las tarifas: **Activas** al abrir); 50 por página. Si no cabe,
+lo último en salir son el valor y a qué se aplica.
+
+- **+** abre **Nueva regla de descuento** (PRICING-F10).
+- Acciones de fila: **Editar** (también pulsando la fila), **Desactivar** (pide confirmación) o
+  **Activar** (en las inactivas), y **Borrar** (en el menú «⋮»; pide confirmación). El empleado no tiene acciones.
+
 #### Tarifa (detalle)
-Se abre desde la fila, con las pestañas de la app debajo y **Tarifas** encendida, y la flecha atrás de la barra vuelve a
-**Tarifas**; su título es el nombre de la tarifa. Arriba, la tarifa:
+Se abre desde la fila y la flecha atrás de la barra vuelve a **Tarifas**; su título es el nombre de la tarifa. Arriba, la tarifa:
 **Código** con la etiqueta **General**, **Grupo de clientes** («Todos» en la general), **Divisa**,
 **Impuesto**, **Vigencia** y **Estado**, y en la barra **Editar**, **Hacer general**, **Desactivar /
 Activar** y **Borrar**, la papelera (lo que corresponda; con las mismas confirmaciones que en la tabla). Al borrarla se
@@ -167,26 +185,6 @@ precio y desde cuántos.
   **Precio**.
 - Acciones de fila: **Editar** (precio y cantidad mínima; también pulsando la fila) y **Quitar** (pide
   confirmación).
-
-### Descuentos
-Una sola tabla, a toda la pantalla: las **Reglas de descuento**, con su tipo, su valor, a qué se aplican y su
-prioridad. Un descuento no pertenece a ninguna tarifa. Al abrir salen las activas, y el embudo de la barra enseña
-también las inactivas. **+** crea una regla, y pulsar una regla la edita.
-
-#### Reglas de descuento
-
-**Reglas de descuento**: buscador «Buscar código o nombre…», columnas **Nombre**, **Código**, **Tipo**
-(Porcentaje, Importe por unidad, Compra X, llévate Y, Por tramos), **Valor** («10 %», «0,50 € por
-unidad», «Compra 2, llévate 1», «3+: 10 % · 6+: 15 %»), **Se aplica a** («Todo», «Todos los
-productos», «Todos los servicios», la categoría, el producto o el servicio, con «(borrado)» si
-Inventario lo borró; con el grupo de clientes detrás si lo tiene, o «Grupo borrado»), **Vigencia**, **Prioridad** y **Estado**. Se ordena por Código, Nombre, Tipo y
-Prioridad (Valor no se ordena ni se filtra: sus unidades son distintas); se filtra, con el embudo, por
-Código, Nombre, Tipo, Se aplica a y Estado (como en las tarifas: **Activas** al abrir); 50 por página. Si no cabe,
-lo último en salir son el valor y a qué se aplica.
-
-- **+** abre **Nueva regla de descuento** (PRICING-F10).
-- Acciones de fila: **Editar** (también pulsando la fila), **Desactivar** (pide confirmación) o
-  **Activar** (en las inactivas), y **Borrar** (en el menú «⋮»; pide confirmación). El empleado no tiene acciones.
 
 ## Estados de cada pantalla
 
@@ -233,7 +231,7 @@ Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, empleado, asistente
 Pantalla: Tarifas
 Pasos:
-1. Abre **Tarifas** en el menú: las listas de precios activas.
+1. Abre **Tarifas** en el menú: en la pestaña **Tarifas**, las listas de precios activas.
 2. Busca por código o nombre, ordena o filtra (Estado **Inactivas** enseña las desactivadas).
 Entra: las tarifas del negocio.
 Sale: nada; la tabla se mantiene al día sola cuando alguien cambia una tarifa o un precio.
@@ -369,9 +367,9 @@ Implicados: ninguno
 ### PRICING-F09 Ver las reglas de descuento
 Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, empleado, asistente
-Pantalla: Descuentos
+Pantalla: Tarifas › Descuentos
 Pasos:
-1. Abre la pestaña **Descuentos**: las reglas de descuento activas.
+1. En **Tarifas**, pulsa la pestaña **Descuentos**: las reglas de descuento activas.
 2. Busca, ordena o filtra (Estado **Inactivas** enseña las desactivadas).
 Entra: las reglas del negocio; el nombre de la categoría, el producto o el grupo, al día.
 Sale: nada.
@@ -381,9 +379,9 @@ Implicados: Inventario, Clientes
 ### PRICING-F10 Crear una regla de descuento
 Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
-Pantalla: Descuentos
+Pantalla: Tarifas › Descuentos
 Pasos:
-1. **+** en **Descuentos**: **Nueva regla de descuento**.
+1. **+** en la pestaña **Descuentos**: **Nueva regla de descuento**.
 2. **Código** y **Nombre** (obligatorios; el código, único).
 3. **Tipo** y su valor (las unidades son las del precio de cada artículo: kg en un café a 20 €/kg
    vendido en gramos; una unidad en lo que se vende por unidades y en los servicios):
@@ -417,7 +415,7 @@ Implicados: Inventario, Servicios, Clientes
 ### PRICING-F11 Editar una regla
 Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
-Pantalla: Descuentos
+Pantalla: Tarifas › Descuentos
 Pasos:
 1. **Editar** en la fila: **Editar regla — Happy hour**.
 2. Cambia lo que quieras y **Guardar**.
@@ -431,7 +429,7 @@ Implicados: Inventario, Servicios, Clientes, Ventas
 ### PRICING-F12 Desactivar o reactivar una regla
 Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
-Pantalla: Descuentos
+Pantalla: Tarifas › Descuentos
 Pasos:
 1. **Desactivar** y confirma «Happy hour dejará de aplicarse a las ventas nuevas.».
 2. Para volver a usarla, filtra por **Inactivas** y pulsa **Activar**.
@@ -556,7 +554,7 @@ Implicados: ninguno
 ### PRICING-F17 Borrar una regla de descuento
 Estado: hecho (servidor y pantalla)
 Actor: propietario, administrador, responsable, asistente
-Pantalla: Descuentos
+Pantalla: Tarifas › Descuentos
 Pasos:
 1. **Borrar** en el menú «⋮» de la fila de la regla, activa o desactivada.
 2. Confirma «Happy hour desaparece y deja de aplicarse a las ventas nuevas. Las ventas ya hechas no cambian.».
@@ -844,13 +842,12 @@ Ventas **no** requiere Tarifas y Tarifas no toca Ventas. Lo que se pide a Ventas
 
 ## Cómo son las páginas (para quien lo mantiene)
 
-- `frontend/routes.ts`: `/pricing/lists` (las tarifas, `ListsPage` con `PriceListsTable`), `/pricing/discounts` (los
-  descuentos, `DiscountsPage` con `RulesTable`) y `/pricing/lists/:id` (el detalle, `ListDetailPage`, con el id como
-  prop). Son las rutas de las dos entradas del menú de `apps.py`, y las tres páginas pintan sus pestañas con
-  `useAppTabs('pricing')`; el detalle cuelga de la ruta de las tarifas y deja encendida esa pestaña.
-- Cada página enseña una sola tabla que ocupa la pantalla (`content-layout="fill"` y la tabla con `fill`). La de
-  reglas guarda su estado en la dirección con el prefijo `rules.`, el mismo que cuando compartía pantalla con las
-  tarifas, para que los enlaces de antes sigan valiendo.
+- `frontend/routes.ts`: `/pricing/lists` (`ListsPage`) y `/pricing/lists/:id` (el detalle, `ListDetailPage`, con el id
+  como prop). `ListsPage` pinta las pestañas con `ViewTabs` y `useViewQuery` de `@erplora/ui`: `PriceListsTable` en la
+  vista por defecto, sin parámetro, y `RulesTable` en `?view=rules`, con el prefijo `rules.` en sus parámetros. Cada
+  tabla usa `fill` y la página `content-layout="fill"`. El menú de `apps.py` sigue con una entrada: el asistente toma
+  las palabras de cada entrada como nombres de la app, y una entrada «Descuentos» le haría proponer encender una app
+  en vez de reactivar una regla.
 - Las confirmaciones de la tarifa (hacer general, desactivar, borrar) viven en `ListConfirm`, que comparten la
   tabla y el detalle; al borrar, el detalle vuelve a la lista. Las de la regla (desactivar, borrar), en `RulesTable`.
 - Las tres tablas llevan sus filtros detrás del embudo (el `filter` de cada columna), y
@@ -863,7 +860,7 @@ Ventas **no** requiere Tarifas y Tarifas no toca Ventas. Lo que se pide a Ventas
   una persona, en céntimos de la moneda que recibe: la de la tarifa o la del negocio; hub#924), y el formato del idioma (`Intl`),
   con los millares agrupados desde cuatro cifras también en español (`1.234,56 €`; el CLDR espera a cinco:
   hub#1090), como Cobro en línea.
-- Iconos: `ion:pricetag`, el de la app y el de su primera entrada de menú, y `ion:ticket-outline`, el de los descuentos.
+- Icono: `ion:pricetag`.
 
 ## Lo que NO hace, a propósito
 

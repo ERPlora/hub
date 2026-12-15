@@ -89,4 +89,8 @@ test('a list that starts filtered remembers on a reload that the person took tha
   await page.reload();
   await expect(lists('filters-toggle')).toBeVisible();
   await expect(lists('filters-count')).toHaveCount(0);
+  // The discounts, the screen's other tab, start filtered on their own: the lists' choice stays with the lists.
+  await shown(page).getByTestId('pricing-view-rules').click();
+  await expect(page).toHaveURL(/\/pricing\/lists\?view=rules$/);
+  await expect(shown(page).locator('[data-testid=pricing-rules-filters-count]')).toHaveText('1');
 });

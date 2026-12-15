@@ -18,10 +18,13 @@ describe('pricing catalogues (en source + es)', () => {
     for (const scope of ['all', 'products', 'services', 'category', 'product', 'service']) expect(EN.has(`pricing.rules.scope.${scope}`), scope).toBe(true);
   });
 
-  it('keep the old screen’s words: title, tabs, columns, search, empty states, buttons', () => {
+  it('keep the screen’s words: title, views, tables, columns, search, empty states, buttons', () => {
     expectWords(CATALOGUES, [
       ['pricing.title', 'Price Lists', 'Tarifas'],
-      ['pricing.tabs.label', 'Price Lists sections', 'Secciones de Tarifas'],
+      ['pricing.views.lists', 'Price lists', 'Tarifas'],
+      ['pricing.views.rules', 'Discounts', 'Descuentos'],
+      ['pricing.lists.heading', 'Price lists', 'Listas de precios'],
+      ['pricing.rules.heading', 'Discount rules', 'Reglas de descuento'],
       ['pricing.lists.columns.code', 'Code', 'Código'],
       ['pricing.lists.columns.name', 'Name', 'Nombre'],
       ['pricing.lists.columns.currency', 'Currency', 'Divisa'],

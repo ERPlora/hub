@@ -1,7 +1,7 @@
 {
   "pricing": {
     "title": "Price Lists",
-    "tabs": { "label": "Price Lists sections" },
+    "views": { "label": "Price lists and discounts", "lists": "Price lists", "rules": "Discounts" },
     "yes": "Yes",
     "no": "No",
     "none": "—",
@@ -20,6 +20,7 @@
     "status": { "active": "Active", "inactive": "Inactive" },
     "taxBasis": { "business": "Business default", "included": "Tax included", "excluded": "Tax excluded" },
     "lists": {
+      "heading": "Price lists",
       "search": "Search code or name…",
       "empty": "No price lists.",
       "new": "New price list",
@@ -126,6 +127,7 @@
       }
     },
     "rules": {
+      "heading": "Discount rules",
       "search": "Search code or name…",
       "empty": "No discount rules.",
       "new": "New discount rule",

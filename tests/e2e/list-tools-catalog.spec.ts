@@ -136,18 +136,18 @@ test('MODIFIER-F01 — Modifier groups searched downloads whether each must be c
   }
 });
 
-test('PRICING-F09 — Discounts searched downloads under the tab’s name, with its type and scope in words', async ({ browser }) => {
+test('PRICING-F09 — Discount rules searched downloads as its table, with its type and scope in words', async ({ browser }) => {
   const { context, page } = await localOwner(browser, SIZES[2], { language: 'es' });
   try {
     const code = `E2E-DL-${stamp()}`;
     await made(context, '/pricing/rules', { code, name: `E2E Regla ${code}`, rule_type: 'percent', percent: '10', applies_to: 'all' });
-    await searched(page, '/pricing/discounts', 'pricing-rules', code);
+    await searched(page, '/pricing/lists?view=rules', 'pricing-rules', code);
     for (const size of SIZES) {
       await page.setViewportSize(size);
       await capture(page, `list-tools-catalog-pricing-${size.width}`);
     }
     await page.setViewportSize(SIZES[2]);
-    const { sheet } = await downloadAll(page, 'pricing-rules', 'Descuentos', 'descuentos');
+    const { sheet } = await downloadAll(page, 'pricing-rules', 'Reglas de descuento', 'reglas-de-descuento');
     expect(sheet[0]).toEqual(['Nombre', 'Código', 'Tipo', 'Valor', 'Se aplica a', 'Vigencia', 'Prioridad', 'Estado']);
     expect(sheet).toHaveLength(2);
     expect(sheet[1]).toEqual([`E2E Regla ${code}`, code, 'Porcentaje', '10\u00a0%', 'Todo', 'Siempre', 100, 'Activa']);

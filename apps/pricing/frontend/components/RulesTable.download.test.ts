@@ -1,6 +1,6 @@
 // The discount rules' table hands its query to «Download» (BASE-F138, REPORTS-F09): every rule with the search, the
-// filters and the order it has set, never its page; the file is named after the screen it is on (the table has no
-// title of its own) and says the type, what each rule applies to in the person's words, and whether it is active.
+// filters and the order it has set, never its page; the file is named after the table and says the type, what each
+// rule applies to in the person's words, and whether it is active.
 import { DataTable } from '@erplora/ui/components';
 import { downloadList, listQueryOf, offeredListTools, provideListTools } from '@erplora/ui/testing/data-table';
 import { describe, expect, it, vi } from 'vitest';
@@ -33,11 +33,11 @@ describe('RulesTable: the query of the list', () => {
     });
   });
 
-  it('downloads under the screen’s name, with the type and the scope in the person’s words and whether it is active', async () => {
+  it('downloads as «Discount rules», with the type and the scope in the person’s words and whether it is active', async () => {
     const s = await setup();
     const request = await downloadList(s.wrapper, 'xlsx');
     expect(s.exportList).toHaveBeenCalledWith(request);
-    expect(request.title).toBe('');
+    expect(request.title).toBe('Discount rules');
     const column = (label: string) => request.columns.find((c) => c.label === label);
     expect(column('Type')).toMatchObject({ key: 'rule_type', options: { percent: 'Percentage', tiered: 'Tiered' } });
     expect(column('Applies to')).toMatchObject({ key: 'applies_to', options: { category: 'A category' } });
