@@ -32,7 +32,8 @@ jobs:
   # Which tests python runs and in how many shards: the whole suite, or for a branch whose changes stay inside the apps'
   # folders, its own test modules and the few files only some tests read (the size allow list, the e2e specs, the
   # WORKBOOKs), the tests of those apps and of the apps that depend on them, those test modules and the tests that read
-  # those files, in as few shards as they need. Anything it cannot work out runs the whole suite, with a warning in the log.
+  # those files, in the whole suite's shards (no more than the test files chosen). Anything it cannot work out runs the
+  # whole suite, with a warning in the log.
   # And whether frontend and smoke run: not on a branch that changes only the server's own files, which the frontend never
   # reads; the merge queue, main and pre give no base, so they run both.
   select:
@@ -54,7 +55,7 @@ jobs:
         id: affected
         env:
           AFFECTED_BASE: ${{ inputs.affected-base }}
-        run: python3 scripts/affected_tests.py --base "$AFFECTED_BASE" --shards 4 >> "$GITHUB_OUTPUT"
+        run: python3 scripts/affected_tests.py --base "$AFFECTED_BASE" --shards 6 >> "$GITHUB_OUTPUT"
 
   # pytest in shards (hub#1185): the suite grows every day and GitHub's runners take from 18 to 29 min over the same
   # commit, so a single job of 30 minutes was cut without a failing test, PRs and main's deploy with it. Each job of

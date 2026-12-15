@@ -15,9 +15,9 @@ The frontend job (lint, typecheck, Vitest and the build) and the browser smoke r
 only the server's own files (SERVER_ONLY), none of which the frontend reads (FRONTEND_READS); the merge queue runs both.
 
 It writes the selection job's outputs to stdout: ``paths``, the apps' folders and the test files pytest runs (empty for
-the whole suite), ``shards``, the JSON list of the python job's matrix: the whole suite's shards in proportion to the
-test files selected, and at least one, and ``frontend``, true when the frontend job and the smoke run. What it decided
-goes to the run's log as annotations.
+the whole suite), ``shards``, the JSON list of the python job's matrix: the whole suite's shards, but never more than the
+test files selected, and ``frontend``, true when the frontend job and the smoke run. What it decided goes to the run's
+log as annotations.
 """
 
 import argparse
@@ -25,7 +25,6 @@ import ast
 import configparser
 import functools
 import json
-import math
 import re
 import subprocess
 import sys
@@ -380,10 +379,11 @@ def test_files(root: Path, paths: Iterable[str]) -> int:
 
 
 def shard_count(root: Path, paths: list[str], whole: int) -> int:
-    """The whole suite's shards in proportion to the test files the paths hold, and at least one."""
+    """The whole suite's shards, as a few files of the tests that walk every app hold thousands of slow tests; but no
+    more than the test files the paths hold, and at least one, because a shard left without a test fails."""
     if not paths:
         return whole
-    return max(1, math.ceil(whole * test_files(root, paths) / test_files(root, testpaths(root))))
+    return max(1, min(whole, test_files(root, paths)))
 
 
 def main(argv: list[str] | None = None) -> int:
