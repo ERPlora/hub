@@ -289,7 +289,7 @@ Pasos:
    nadie en persona, como la compra que apunta una venta cobrada, una automatización o una recuperación desde una
    copia aparte) y los bloques de otras apps. El email, el teléfono y la dirección para la que se dio cada
    consentimiento, solo a quien ve el contacto de los clientes.
-3. Las pestañas **Compras** y **Pedidos** enseñan sus compras (CUSTOMER-F23) y sus pedidos enlazados, cada una con
+3. Las pestañas **Compras** y **Pedidos** enseñan sus compras y sus pedidos enlazados, cada una con
    su tabla a toda la pantalla. Al recargar se ve la misma pestaña.
 4. **← Volver** regresa a la lista, esté en la pestaña que esté.
 Entra: la ficha y, aparte, su actividad, sus compras y su historial de consentimientos.

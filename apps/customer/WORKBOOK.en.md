@@ -288,7 +288,7 @@ not exist.
 Involved: BASE-F119
 
 ### CUSTOMER-F03 Open a customer's card
-<!-- from WORKBOOK.md sha256:590c3c25bd24 -->
+<!-- from WORKBOOK.md sha256:e236f613880c -->
 Status: done
 Actor: everyone
 Screen: Customer card
@@ -302,7 +302,7 @@ Steps:
    person, such as the purchase a charged sale records, an automation or a recovery from a separate copy) and the
    blocks of other apps. The email, the phone and the address each consent was given for, only to whoever sees
    the customers' contact details.
-3. The **Purchases** and **Orders** tabs show its purchases (CUSTOMER-F23) and its linked orders, each with its
+3. The **Purchases** and **Orders** tabs show its purchases and its linked orders, each with its
    table filling the screen. Reloading shows the same tab.
 4. **← Back** returns to the list, whichever tab is open.
 In: the card and, apart, its activity, its purchases and its consent history.
