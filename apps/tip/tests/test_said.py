@@ -10,6 +10,8 @@ import pytest
 from django.utils import translation
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 
+from apps.tip.queries.days import business_today
+
 from .conftest import CARD, HUB_DB, add_tip, as_user, charge, ctx_for, run, void
 
 pytestmark = HUB_DB
@@ -132,6 +134,23 @@ def test_a_sale_with_no_tip_is_not_found(coffee):
     with pytest.raises(NotFound) as refusal:
         run(TIP, {"sale": sale.number})
     assert refusal.value.code == "tip.tip_not_found"
+
+
+def test_a_voided_tip_is_refused_as_its_adjustment_and_its_void_refuse_it(coffee):
+    """A sale whose only tip is voided finds that tip, which no longer changes: refused here, not after the yes."""
+    sale = charge(payments=CARD)
+    tip = add_tip(200, sale_id=str(sale.id))
+    run("tip.tip.void", {"id": str(tip.id), "reason": "Wrong sale"})
+    assert refused(TIP, {"sale": sale.number}) == "tip.tip_voided"
+    assert refused(TIP, {"id": str(tip.id)}) == "tip.tip_voided"
+
+
+def test_a_tip_of_a_distributed_day_is_refused_as_its_adjustment_and_its_void_refuse_it(coffee, roles):
+    sale = charge(payments=CARD)
+    add_tip(200, sale_id=str(sale.id))
+    run("tip.rule.create", {"name": "Floor pool", "roles": [{"role": "Waiter"}]})
+    run("tip.pool.settle", {"day": business_today().isoformat()})
+    assert refused(TIP, {"sale": sale.number}) == "tip.day_settled"
 
 
 def test_only_whoever_may_adjust_or_void_a_tip_hears_which_tip_the_words_find(coffee):
