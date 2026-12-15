@@ -3,6 +3,7 @@ for good for its sender (F07), assigning it (F15), its status (F16) and its cust
 happened in the outbox, with ids only; none of them touches the mailbox."""
 
 import pytest
+from django.utils import timezone
 from live.errors import Conflict, InvalidPayload, NotFound, PermissionDenied
 
 from apps.customer.models import Customer
@@ -95,6 +96,22 @@ def test_a_manager_assigns_anybody_with_access_and_her_assign_to_me_takes_it_fro
     with pytest.raises(Conflict):
         assign(team["sara"], {"assignee": "me", "only_if_unassigned": True}, role="hub_manager")
     assert fresh(team["ana"]).assigned_to_id == team["luis"].person.id
+
+
+def test_assigning_writes_down_who_gave_it_and_when_and_unassigning_forgets_both(team):
+    before = timezone.now()
+    assign(team["luis"], {"assignee": "me"})
+    taken = fresh(team["ana"])
+    assert (taken.assigned_to_id, taken.assigned_by_id) == (team["luis"].person.id, team["luis"].person.id)
+    assert before <= taken.assigned_at <= timezone.now()
+
+    assign(team["sara"], {"assignee": "Marta"}, role="hub_manager")
+    given = fresh(team["ana"])
+    assert (given.assigned_to_id, given.assigned_by_id) == (team["marta"].person.id, team["sara"].person.id)
+
+    assign(team["sara"], {"unassign": True}, role="hub_manager")
+    let_go = fresh(team["ana"])
+    assert (let_go.assigned_to_id, let_go.assigned_by_id, let_go.assigned_at) == (None, None, None)
 
 
 def test_only_somebody_with_access_to_the_account_is_assigned(team):

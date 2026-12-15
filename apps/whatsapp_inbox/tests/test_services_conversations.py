@@ -6,7 +6,7 @@ import pytest
 from live.errors import Conflict, InvalidPayload, PermissionDenied
 
 from apps.customer.models import Customer
-from apps.whatsapp_inbox.tests.conftest import B, HUB_DB, card, conv, ctx_for, events, receive, run
+from apps.whatsapp_inbox.tests.conftest import B, HUB_DB, NOW, card, conv, ctx_for, events, receive, run
 
 pytestmark = HUB_DB
 
@@ -139,6 +139,21 @@ def test_without_the_assign_permission_nobody_takes_it_from_somebody_else(make_u
     # A manager may take it over.
     taken = run("whatsapp_inbox.conversation.assign", {"id": str(conv().id), "assignee_id": str(luis.person.id)}, ctx_for("hub_manager"))
     assert taken.assigned_to_id == luis.person.id
+
+
+def test_assigning_writes_down_who_gave_it_and_when_and_unassigning_forgets_both(make_user):
+    receive("wamid.1")
+    boss = make_user("boss", role="hub_manager")
+    marta = make_user("marta", first_name="Marta")
+    luis = make_user("luis", first_name="Luis")
+    run("whatsapp_inbox.conversation.assign", {"id": str(conv().id), "assignee": "me"}, ctx_for("hub_employee", actor=marta))
+    assert (conv().assigned_to_id, conv().assigned_by_id, conv().assigned_at) == (marta.person.id, marta.person.id, NOW)
+
+    run("whatsapp_inbox.conversation.assign", {"id": str(conv().id), "assignee_id": str(luis.person.id)}, ctx_for("hub_manager", actor=boss))
+    assert (conv().assigned_to_id, conv().assigned_by_id) == (luis.person.id, boss.person.id)
+
+    run("whatsapp_inbox.conversation.assign", {"id": str(conv().id), "unassign": True}, ctx_for("hub_manager", actor=boss))
+    assert (conv().assigned_to_id, conv().assigned_by_id, conv().assigned_at) == (None, None, None)
 
 
 def test_only_people_of_this_business_are_assigned(make_user):

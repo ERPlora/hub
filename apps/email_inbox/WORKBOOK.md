@@ -374,15 +374,26 @@ Pasos:
    correo leído dos veces aparece una sola vez.
 5. Lo que el servidor manda a correo no deseado no se lee. Lo que se borra en el buzón desaparece de la bandeja en la
    siguiente lectura.
+6. Un correo de un cliente que se queda sin contestar avisa, solo si está en **Importantes** (los boletines y avisos de
+   **Otros** no avisan) y solo a quien ve su cuenta. La campana del Hub cuenta **Correos de clientes esperando
+   respuesta** («3 correos de clientes esperando respuesta») y lleva con «Contestar a los clientes» a la **Bandeja de
+   entrada** con el filtro **Esperan respuesta**; baja sola en cuanto alguien contesta, la deja pendiente, la cierra o la mueve a **Otros**. En la app
+   instalada, cada uno avisa con una notificación del sistema, con el nombre de quien escribe (sin nombre, su
+   dirección, enmascarada a quien no ve el contacto de los clientes) y el asunto; al tocarla se abre esa conversación.
+   El de una conversación asignada avisa solo a quien la lleva; el de una sin asignar, a todos los que ven su cuenta.
+   Cuenta cuándo llega el correo al Hub, no la fecha que trae: uno escrito antes de asignar la conversación que el Hub
+   lee después avisa a quien la lleva.
 Entra: los correos nuevos de la bandeja de entrada y de la de enviados de cada cuenta conectada.
 Sale: una conversación por hilo, con sus correos: quién, a quién, cuándo, el asunto, el texto, el formato saneado y
 los datos de sus adjuntos (el adjunto sigue en el buzón). El buzón no cambia: nada se marca como leído, se mueve ni se
-borra. Aviso `email_inbox.message.received` por cada correo nuevo.
+borra. Aviso `email_inbox.message.received` por cada correo nuevo; el recuento de la campana
+(`email_inbox.conversation.count_awaiting_reply`) y los avisos del dispositivo (`email_inbox.conversation.notices`).
 Si falla: si el servidor no contesta, se intenta otra vez en la lectura siguiente y, pasada una hora sin poder leer, la
 bandeja lo avisa; si rechaza la contraseña, la cuenta pasa a «Revisa la contraseña» y no se vuelve a intentar hasta que
 se corrija en Ajustes. Un correo que no se puede leer entero se guarda con lo que se pudo leer y su conversación
 no se pierde.
-Implicados: EMAIL_INBOX-F06, EMAIL_INBOX-F08, EMAIL_INBOX-F14, EMAIL_INBOX-F23
+Implicados: EMAIL_INBOX-F06, EMAIL_INBOX-F08, EMAIL_INBOX-F14, EMAIL_INBOX-F23, la campana de la barra superior, los
+avisos de la app instalada, BASE-F113
 
 ### EMAIL_INBOX-F06 Separar lo importante de boletines y avisos
 Estado: hecho
@@ -568,13 +579,22 @@ Pasos:
 2. Pulsa **Asignármela**, o elige a alguien en **Asignada a** (solo responsable, administrador y propietario), o
    **Quitar asignación**.
 3. La lista y la ventana enseñan la asignación, en todas las pantallas abiertas.
+4. Cuando la asigna otra persona, a quien la recibe le llega el aviso, si la conversación está en **Importantes**. La
+   campana cuenta **Conversaciones asignadas a ti esperando respuesta** («1 conversación asignada a ti esperando
+   respuesta») y lleva con «Ver mis conversaciones» a la **Bandeja de entrada** con los filtros **Asignada a: A mí** y
+   **Esperan respuesta**; no se descarta: se va sola cuando la conversación se contesta, se deja pendiente, se cierra o pasa a otra persona. En la
+   app instalada llega la notificación del sistema «Conversación asignada a ti», con el contacto y el asunto; al
+   tocarla se abre la conversación. **Asignármela** no avisa a nadie.
 Entra: a quién: a mí, a una persona con acceso a la cuenta o a nadie. Cada persona sale por su nombre de Mi perfil o,
 sin él, el de su cuenta, o lo que va antes de la @ de su correo, nunca el correo entero.
-Sale: la conversación queda asignada; aviso `email_inbox.conversation.assigned`.
+Sale: la conversación queda asignada, con quién la asignó y cuándo; aviso `email_inbox.conversation.assigned`; el
+recuento de la campana (`email_inbox.conversation.count_assigned`) y los avisos del dispositivo
+(`email_inbox.conversation.assigned_notices`).
 Si falla: el empleado nunca quita una conversación a otra persona («Esta conversación ya la lleva Ana.») ni la asigna a
 otro («Solo puedes asignarte conversaciones a ti»). Solo se asigna a quien tiene acceso a la cuenta. El responsable sí
 reasigna, y su **Asignármela** tampoco pisa a nadie.
-Implicados: el equipo del negocio (las personas con acceso a la cuenta)
+Implicados: el equipo del negocio (las personas con acceso a la cuenta), la campana de la barra superior, los avisos de
+la app instalada, BASE-F113
 
 ### EMAIL_INBOX-F16 Cambiar el estado de una conversación
 Estado: hecho
@@ -775,6 +795,10 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.agent.list` | Las personas con acceso a una cuenta, a las que se puede asignar una conversación; sin cuenta y para quien puede configurar, todo el equipo (la ventana «Quién la ve») | F02, F15 |
 | `email_inbox.account.count_rejected` | Cuántas cuentas han dejado de aceptar su contraseña: el aviso de la campana para quien puede configurar; no es herramienta del asistente | F03 |
 | `email_inbox.account.count_signed_out` | Cuántas cuentas de Microsoft piden volver a iniciar sesión con Microsoft: su propio aviso de la campana para quien puede configurar; no es herramienta del asistente | F03, F23 |
+| `email_inbox.conversation.count_awaiting_reply` | Cuántas conversaciones de **Importantes** de las cuentas que ve quien pregunta esperan respuesta: lo cuenta la campana; no es herramienta del asistente ni tiene ruta | F05 |
+| `email_inbox.conversation.notices` | Los correos de clientes que esperan respuesta, del más reciente al más antiguo, de **Importantes** y de las cuentas que ve, sin asignar o asignados a quien pregunta (sin una persona detrás, como una automatización, todos), por cuándo llegaron al Hub: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F05 |
+| `email_inbox.conversation.count_assigned` | Cuántas conversaciones de **Importantes** asignadas a quien pregunta por otra persona esperan respuesta: lo cuenta la campana; no es herramienta del asistente ni tiene ruta | F15 |
+| `email_inbox.conversation.assigned_notices` | Las conversaciones de **Importantes** que otra persona le ha asignado a quien pregunta, de la más reciente a la más antigua: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F15 |
 | `email_inbox.note.get` | Una nota por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F17 |
 | `email_inbox.account.get` | Una cuenta por su id: con lo que la tarjeta del asistente la nombra; no es herramienta del asistente ni tiene ruta | F02, F04, F13 |
 | `email_inbox.message.get` | Un correo por su id: con lo que la tarjeta lo nombra al reintentar su envío; no es herramienta del asistente ni tiene ruta | F12, F13 |
@@ -884,16 +908,19 @@ papel tiene.
 - `SenderRule`: por cuenta y dirección del remitente, la vista que se pidió para siempre (F07).
 - `Conversation`: la cuenta, la dirección y el nombre del otro lado (los de `Reply-To` si el correo que la empieza lo
   trae, como al contestar; si no, los de `From`; en un correo nuevo, los de `To`) y su forma para buscar, la ficha (`customer`, FK a
-  `customer.Customer`; una ficha eliminada cuenta como ninguna), asignada (`assigned_to`), estado, vista (`important`,
+  `customer.Customer`; una ficha eliminada cuenta como ninguna), asignada (`assigned_to`, con quién la asignó,
+  `assigned_by`, y cuándo, `assigned_at`, que leen los avisos de F15; estos dos, de `Assignment` en
+  `base/models/inbox.py`, como en WhatsApp), estado, vista (`important`,
   `other`), sin leer, último correo (hora, asunto, extracto, dirección) y el último correo del otro lado (lo que
-  decide «esperan respuesta»).
+  decide «esperan respuesta»): su fecha, `last_inbound_at`, y cuándo lo guardó el Hub, `last_inbound_stored_at`, que
+  es lo que compara el aviso con `assigned_at` (vacío en lo guardado antes de existir: va por la fecha del correo).
 - `Message`: la conversación, dirección (`inbound`, `outbound`), procedencia (`hub`, `mailbox` para lo leído de
   «Enviados» que no salió del Hub), `Message-ID` (único por cuenta), `In-Reply-To` y `References`, carpeta y UID en el
   servidor (por Graph, su id inmutable en Microsoft, `remote_id`), de, para, cc, `Reply-To`, asunto, hora, texto (sin lo citado, que se guarda aparte para plegarlo), el HTML
   saneado, los datos de los adjuntos (nombre, tipo, tamaño y su parte en el correo, nunca el contenido), las cabeceras
   que decidieron su vista, y para los enviados desde el Hub: quién lo envió, la clave del envío (única), el estado
   (`queued`, `sending`, `sent`, `failed`), el código y el motivo del servidor y si ya tiene su copia en «Enviados».
-- `Note`: texto, autor y hora.
+- `Note`: texto, autor y hora (`InternalNote` de `base/models/inbox.py`, la misma que la Bandeja de WhatsApp).
 
 ### Reglas que no se rompen
 

@@ -46,7 +46,7 @@ def _received(conversation: Conversation, message: Message, footer: str) -> None
     conversation.status = Conversation.Status.OPEN
     conversation.view = View.IMPORTANT
     conversation.unread_count += 1
-    conversation.last_message_at = conversation.last_inbound_at = message.sent_at
+    conversation.last_message_at = conversation.last_inbound_at = conversation.last_inbound_stored_at = message.sent_at
     conversation.last_message_subject = message.subject
     conversation.last_message_preview = preview(message.text)
     conversation.last_message_direction = Message.Direction.INBOUND
