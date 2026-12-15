@@ -54,10 +54,15 @@ async function detail(page: Page, ticket: Ticket): Promise<Locator> {
   return dialog;
 }
 
-/** The allergy block starts below the dish's name, on a line of its own, and not beside it. */
-async function expectUnderTheName(dialog: Locator, block: Locator): Promise<void> {
-  const name = await dialog.locator('.kitchen-detail__dishes li > strong').first().boundingBox();
-  const notice = await block.boundingBox();
+/** The allergy block starts below its dish's name, on a line of its own, and not beside it. Both are read in one frame:
+ *  the dialog may still be sliding in, and two reads apart would each see it somewhere else. */
+async function expectUnderTheName(block: Locator): Promise<void> {
+  const [name, notice] = await block.evaluate((element) =>
+    [element.closest('li')?.querySelector(':scope > strong'), element].map((box) => {
+      const rect = box?.getBoundingClientRect();
+      return rect && { x: rect.x, y: rect.y, height: rect.height };
+    }),
+  );
   expect(name && notice && notice.y >= name.y + name.height && notice.x <= name.x).toBe(true);
 }
 
@@ -117,7 +122,7 @@ test('KITCHEN-F32: the ticket detail shows the allergy on its dish the same way'
       const match = block.locator('[data-testid$=-contains]');
       if (allergy) {
         await expect(block).toContainText(allergy);
-        await expectUnderTheName(dialog, block);
+        await expectUnderTheName(block);
       } else await expect(block).toHaveCount(0);
       if (contains) await expect(match).toHaveText(contains);
       else await expect(match).toHaveCount(0);
