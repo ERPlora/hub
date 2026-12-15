@@ -72,18 +72,6 @@ def test_a_reply_leaves_by_the_accounts_server_and_stays_in_its_sent_folder(fake
     assert fake_mail.changes() == []
 
 
-def test_the_chats_footer_goes_in_what_leaves_and_never_in_what_is_kept(fake_mail, reply, thread):
-    thread.reply_footer = "Sigue en el chat: https://salon.example/chat/abc"
-    thread.save()
-
-    message = reply()
-
-    sent = fake_mail.received[0].message
-    assert "https://salon.example/chat/abc" in sent.get_body(("plain",)).get_content()
-    assert '<a href="https://salon.example/chat/abc">' in sent.get_body(("html",)).get_content()
-    assert "chat" not in Message.objects.get(pk=message.id).text
-
-
 def test_gmail_keeps_its_own_copy(fake_mail, mailbox, citas, reply):
     Account.objects.filter(pk=citas.pk).update(is_gmail=True)
 

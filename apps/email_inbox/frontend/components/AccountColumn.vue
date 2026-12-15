@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The inbox's accounts: «All» and each account the person has access to (the chat's first, as the server orders them),
-// each with its unread conversations; on a phone, the same choice in a selector above the list.
+// The inbox's accounts: «All» and each account the person has access to, as the server orders them, each with its
+// unread conversations; on a phone, the same choice in a selector above the list.
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
@@ -102,15 +102,11 @@ function choose(id: unknown): void {
         >
           <HubIcon
             class="ei-accounts__icon"
-            :name="row.is_chat ? 'ion:chatbubbles-outline' : 'ion:mail-outline'"
+            name="ion:mail-outline"
           />
           <span class="ei-accounts__name">
             <strong>{{ parts(row.address).local }}</strong>
             <small>{{ parts(row.address).domain }}</small>
-            <small
-              v-if="row.is_chat"
-              class="ei-accounts__chat"
-            >{{ $t('email_inbox.accounts.chat') }}</small>
             <small
               v-if="row.status === 'password_rejected'"
               class="ei-accounts__warning"
@@ -221,9 +217,6 @@ function choose(id: unknown): void {
 .ei-accounts__name small {
   font-size: 0.75rem;
   color: var(--ep-text-muted);
-}
-.ei-accounts__chat {
-  font-weight: 600;
 }
 .ei-accounts__warning.ei-accounts__warning {
   color: var(--ep-warning-text);

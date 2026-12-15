@@ -1,5 +1,4 @@
-"""Schemas of reading the emails of a conversation: the inbox's thread, and the transcript the business's chat shows its
-visitor."""
+"""Schemas of reading the emails of a conversation: the inbox's thread."""
 
 from datetime import datetime
 from typing import Literal
@@ -38,9 +37,9 @@ class MessageOut(Schema):
     id: UUID = Field(description="The email's id.")
     conversation_id: UUID = Field(description="Its conversation.")
     direction: Direction = Field(description="inbound (the other side) or outbound (the business).")
-    origin: Literal["mailbox", "hub", "chat"] = Field(
+    origin: Literal["mailbox", "hub"] = Field(
         description="hub: sent from the Hub; mailbox: read from the mailbox (the other side's, or sent from another "
-        "mail program); chat: written by the business's chat for its visitor."
+        "mail program)."
     )
     status: Literal["received", "queued", "sending", "sent", "failed"] = Field(
         description="received; or, for what the Hub sends: queued and sending (on its way), sent or failed."
@@ -69,32 +68,3 @@ class MessageOut(Schema):
 
 class MessagePage(Page[MessageOut]):
     pass
-
-
-class TranscriptIn(Schema):
-    conversation_id: UUID = Field(description="The conversation the chat follows.")
-    before: UUID | None = Field(
-        None, description="The id of the oldest message already read: only the ones before it. Empty: the newest."
-    )
-    limit: int = Field(50, ge=1, le=100, description="How many, at most 100.")
-
-
-class TranscriptFileOut(Schema):
-    id: str = Field(description="The file's id in the Hub.")
-    name: str = Field(description="The file's name.")
-    content_type: str = Field(description="Its type.")
-    size: int = Field(description="Its size, in bytes.")
-
-
-class TranscriptMessageOut(Schema):
-    id: UUID = Field(description="The message's id.")
-    direction: Direction = Field(description="inbound (the visitor) or outbound (the business).")
-    author_name: str = Field(description="Who wrote it: the visitor, or who answered for the business.")
-    text: str = Field(description="What it says, without what it quotes.")
-    created_at: datetime = Field(description="When it was sent.")
-    attachments: list[TranscriptFileOut] = Field(description="Its files.")
-
-
-class TranscriptOut(Schema):
-    messages: list[TranscriptMessageOut] = Field(description="The messages, oldest first.")
-    has_more: bool = Field(description="Whether there are older ones.")

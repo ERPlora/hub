@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// «Connect an account», the window Settings, the inbox and the business's chat open: the address and the password,
+// «Connect an account», the window Settings and the inbox open: the address and the password,
 // with the servers the Hub found (or written by hand) in «Advanced settings», tried by «Connect»; once the server takes
 // the account it says so (`connected`) and the same window goes on with «Who sees it». An address whose email is at
 // Microsoft signs in with Microsoft instead (`returned`: back from Microsoft's page). It says `close` whenever it closes.

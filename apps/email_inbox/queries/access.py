@@ -34,7 +34,7 @@ def _reads_as(ctx: OperationContext) -> str | None:
 
 
 def accounts_of(ctx: OperationContext) -> QuerySet[Account]:
-    """The accounts ``ctx`` reaches, in the inbox's order (the chat's first, then as they were connected)."""
+    """The accounts ``ctx`` reaches, in the inbox's order (as they were connected)."""
     username = _reads_as(ctx)
     accounts = Account.objects.all()
     if username is None:

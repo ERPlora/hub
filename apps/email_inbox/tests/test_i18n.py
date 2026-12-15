@@ -40,7 +40,6 @@ def visible_texts() -> set:
         Account.Status,
         Folder.Role,
         Conversation.Status,
-        Conversation.Channel,
         Message.Direction,
         Message.Origin,
         Message.Status,

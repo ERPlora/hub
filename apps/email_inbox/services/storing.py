@@ -2,7 +2,7 @@
 
 Each email goes to the conversation of its thread (``threads``), or starts one with the other side: whom it asks to be
 answered, else its sender; whom it went to for one of the sent folder. One email per Message-ID in an account: one the
-Hub sent, or the business's chat left, comes back from the mailbox and only learns where it is there. An email of the
+Hub sent comes back from the mailbox and only learns where it is there. An email of the
 other side counts as unread and opens its conversation again; one from the sent folder that did not leave the Hub is
 the business's answer from another mail program. A conversation keeps its view unless the sender's chosen view, or a
 person's email in «Other», says otherwise (``classify``). The conversation joins the one customer card with its address.
@@ -228,7 +228,7 @@ def _newest(conversation: Conversation, message: Message) -> None:
 
 
 def _found_in_the_mailbox(message: Message, item: ReadEmailIn, data: StoreIn) -> None:
-    """An email the inbox already has (sent from the Hub, left by the chat, or read before) learns where it is in the
+    """An email the inbox already has (sent from the Hub, or read before) learns where it is in the
     mailbox: its files there no longer need their copy in the Hub. One already read in the other folder stays."""
     if message.folder not in ("", data.folder):
         return

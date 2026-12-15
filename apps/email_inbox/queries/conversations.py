@@ -131,7 +131,6 @@ def conversation_out(ctx: OperationContext, row: Conversation) -> dict:
         "assigned_to_name": team_name_at(row, "assigned_to"),
         "status": row.status,
         "view": row.view,
-        "channel": row.channel,
         "unread_count": row.unread_count,
         "has_attachments": row.has_attachments,
         "last_message_at": row.last_message_at,

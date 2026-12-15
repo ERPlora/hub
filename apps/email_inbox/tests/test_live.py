@@ -1,8 +1,7 @@
 """The inbox is live: which events re-run each query. Settings and the column of accounts follow every change of an
 account (its state after each reading, who sees it) and of its unread figures; the bell's count follows the accounts'
 state; an account's access or its reading changes what one sees of the conversations; a customer card renamed, merged,
-deleted, restored or erased changes the names they paint. The chat's transcript is read again by the chat, never
-followed."""
+deleted, restored or erased changes the names they paint."""
 
 from live.live_registry import live_registry
 
@@ -56,7 +55,6 @@ def test_each_screen_of_the_conversations_and_its_events():
         *REACH,
     ]
     assert followed["email_inbox.note.list"] == [E.NOTE_ADDED, E.NOTE_DELETED, E.ERASED, *REACH]
-    assert "email_inbox.conversation.transcript" not in followed
 
 
 def test_the_registry_is_valid():

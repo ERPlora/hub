@@ -1,5 +1,5 @@
 """Opening a file of an email (``email_inbox.attachment.fetch``; EMAIL_INBOX-F10): brought from the mailbox when it is
-opened, never kept in the Hub; one of an email the mailbox does not have yet (sent from the Hub or left by the chat) is
+opened, never kept in the Hub; one of an email the mailbox does not have yet (one sent from the Hub) is
 served from the Hub's copy. An email no longer in the mailbox, or a server that does not answer, says so; a conversation
 out of reach is as if it did not exist. Nothing of the Hub's database stays open while the mailbox answers: the rows are
 read apart (``base.outbound.apart``), so the tests commit what they write. Against the fake servers of ``fake_mail``."""
