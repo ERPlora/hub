@@ -177,6 +177,36 @@ describe('PosPage: a check opened by its address (/sale/pos?order=<id>, APPOINTM
     expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o1');
   });
 
+  /** The till mounted afresh at the address of `o7` (the app mounts it again when a table is tapped on the floor plan),
+   *  on a device that had `o1` on screen: `o7` is read before `o1` comes back live. */
+  async function afreshWhileSelling() {
+    localStorage.setItem(CURRENT_CHECK_KEY, 'o1');
+    const s = await setup({ path: '/sale/pos?order=o7', ready: false });
+    s.answerBy({ '/api/sale/orders/detail': [200, O7], '/api/customer/orders/customer': [200, { customer_id: null }] });
+    await s.result('sale.pos_settings.get', settings());
+    await settle();
+    await s.reopen();
+    return s;
+  }
+
+  it('mounted afresh, the till waits for the check it had before deciding: with lines, it asks first', async () => {
+    const s = await afreshWhileSelling();
+    expect(shows(s)).toEqual({ opening: true, catalogue: false, check: null });
+    expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o1');
+    await s.result('sale.order.get', CHECK, { order_id: 'o1' });
+    await settle();
+    expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(true);
+    expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o1');
+  });
+
+  it('mounted afresh, the check it had comes back without lines: the address’s check opens at once', async () => {
+    const s = await afreshWhileSelling();
+    await s.result('sale.order.get', order({ id: 'o1', lines: [] }), { order_id: 'o1' });
+    await settle();
+    expect(s.wrapper.findComponent(DirtyCheckDialog).props('open')).toBe(false);
+    expect(localStorage.getItem(CURRENT_CHECK_KEY)).toBe('o7');
+  });
+
   it('«Cancel» on that question keeps the check on screen and opens nothing', async () => {
     const s = await addressWhileSelling();
     s.wrapper.findComponent(DirtyCheckDialog).vm.$emit('update:open', false);

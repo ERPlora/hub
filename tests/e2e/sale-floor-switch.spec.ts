@@ -3,8 +3,9 @@
 // occupied table B. B's check opens on the till at once, with no «You have a check in progress» about A's, and A's check
 // stays open on its table with its round; Android's Back to the floor plan and table A again ask nothing either. The same
 // holds for a check that Tables took off its table and seated again at another one (TABLE-F13, TABLE-F24) while the till
-// was behind the floor plan, with a customer put on it there. What a run creates — its zone «E2E FSW <stamp>», its
-// tables, their checks and kitchen tickets, its product and its customer — is deleted after it.
+// was behind the floor plan, with a customer put on it there. A bar check with lines on the till, on the other hand, asks
+// each time a table is tapped, also after «Cancel» and on a till Android's Back took away. What a run creates — its zone
+// «E2E FSW <stamp>», its tables, their checks and kitchen tickets, its product and its customer — is deleted after it.
 import { expect, type Page, test } from '@playwright/test';
 
 import { cleanUp as cleanCustomers, createCard, e2eName, spanishMobile } from './customer-helpers';
@@ -12,7 +13,7 @@ import { api } from './hub-api';
 import { saveSessionForTheSweep } from './login';
 import { shown } from './page-on-view';
 import { cleanInventory, createProduct, type Product } from './inventory-helpers';
-import { addToTill, cleanRoom, cleanSales, sendRound, shots, stamp, tillReady } from './sale-helpers';
+import { addToTill, cleanRoom, cleanSales, linesOf, sendRound, shots, stamp, tillReady } from './sale-helpers';
 import { ownerPage, post } from './service-helpers';
 import { A } from './stack';
 import { openApps } from './topbar';
@@ -34,13 +35,16 @@ interface TableCheck {
 
 let dish: Product;
 let zoneId: string;
-/** A and B for the first test; C (its check taken off the table and seated again at free E) and D for the second. */
+/** A and B for the first test; C (its check taken off the table and seated again at free E) and D for the second; F and G
+ *  for the bar check. */
 const tables = {
   a: { id: '', number: `${RUN}A`, check: '' },
   b: { id: '', number: `${RUN}B`, check: '' },
   c: { id: '', number: `${RUN}C`, check: '' },
   d: { id: '', number: `${RUN}D`, check: '' },
   e: { id: '', number: `${RUN}E`, check: '' },
+  f: { id: '', number: `${RUN}F`, check: '' },
+  g: { id: '', number: `${RUN}G`, check: '' },
 };
 
 function cleanUp(): void {
@@ -60,7 +64,7 @@ test.beforeAll(async ({ browser }) => {
   for (const table of Object.values(tables)) {
     table.id = (await post<{ id: string }>(context, '/table/tables', { zone_id: zoneId, number: table.number, capacity: 4 })).id;
   }
-  for (const table of [tables.a, tables.b, tables.c, tables.d]) {
+  for (const table of [tables.a, tables.b, tables.c, tables.d, tables.f, tables.g]) {
     table.check = (await post<Seated>(context, '/table/sessions/open', { table_id: table.id, guests_count: 2 })).order_id;
     await post(context, '/sale/orders/add_line', { order_id: table.check, product_id: dish.id, quantity: '1' }, 200);
   }
@@ -92,6 +96,18 @@ async function tapAndSee(page: Page, table: { id: string; number: string; check:
   await expect(shown(page).locator('[data-testid=pos-check-title]')).toHaveValue(`Table ${table.number}`);
   await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), CURRENT_CHECK_KEY)).toBe(table.check);
   await expect(page.locator('[data-testid=pos-dirty-body]')).toBeHidden();
+}
+
+/** The table tapped on the floor plan with the bar check on the till: «You have a check in progress», and «Cancel» keeps
+ *  the bar check on the till. */
+async function tapAndKeep(page: Page, table: { id: string }, bar: string): Promise<void> {
+  await shown(page).locator(`[data-testid=table-floor-tile-${table.id}]`).click();
+  const question = page.locator('[data-testid=pos-dirty-body]');
+  await expect(question).toBeVisible();
+  await page.locator('[data-testid=pos-dirty-cancel]').click();
+  await expect(question).toBeHidden();
+  await expect(linesOf(page, dish)).toHaveCount(1);
+  expect(await page.evaluate((key) => localStorage.getItem(key), CURRENT_CHECK_KEY)).toBe(bar);
 }
 
 test('TABLE-F11, SALE-F17: from one table’s check, tapping another occupied table opens its check at once; the first stays on its table', async ({ browser }) => {
@@ -171,6 +187,32 @@ test('TABLE-F13, TABLE-F24, SALE-F17: a check taken off its table and seated aga
     expect(c.data.lines.map((line) => line.quantity)).toEqual(['2.000']);
     const now = await api<{ rows: TableCheck[] }>(context, A, 'GET', `/table/sessions/by_order?order_id=${tables.c.check}`);
     expect(now.data.rows.map((row) => [row.status, row.table_id])).toEqual([['open', tables.e.id]]);
+  } finally {
+    await context.close();
+  }
+});
+
+test('SALE-F17, TABLE-F11: with a bar check on the till, each occupied table tapped asks first, also after «Cancel» and on a till Android’s Back took away', async ({ browser }) => {
+  const { context, page } = await ownerPage(browser, '/sale/pos', { width: 1280, height: 800 });
+  try {
+    await tillReady(page);
+    await addToTill(page, dish);
+    await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), CURRENT_CHECK_KEY)).not.toBeNull();
+    const bar = (await page.evaluate((key) => localStorage.getItem(key), CURRENT_CHECK_KEY)) as string;
+
+    await floorPlanFromMyApps(page);
+    await tapAndKeep(page, tables.f, bar);
+    // Back takes the till away: the next tap mounts it afresh, and it knows its bar check before it has read its lines.
+    await page.goBack();
+    await floorPlan(page);
+    await tapAndKeep(page, tables.g, bar);
+    await page.goBack();
+    await floorPlan(page);
+    await tapAndKeep(page, tables.g, bar);
+
+    const check = await api<{ status: string; lines: { quantity: string }[] }>(context, A, 'GET', `/sale/orders/detail?order_id=${bar}`);
+    expect(check.data.status).toBe('open');
+    expect(check.data.lines.map((line) => line.quantity)).toEqual(['1.000']);
   } finally {
     await context.close();
   }
