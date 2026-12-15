@@ -6,13 +6,14 @@ import itertools
 import pytest
 from django.db import connections
 from django.test.utils import CaptureQueriesContext
-from live.errors import PermissionDenied
+from live.context import system_context
+from live.errors import NotFound, PermissionDenied
 
 from apps.inventory.models import Category, Product
 from apps.kitchen.models.stations import Station
-from base.tenancy.context import current_alias
+from base.tenancy.context import current_alias, use_hub
 
-from .conftest import HUB_DB, ctx_for, make_station, route_category, route_product, run
+from .conftest import HUB_DB, B, ctx_for, make_station, route_category, route_product, run
 
 pytestmark = HUB_DB
 
@@ -75,3 +76,22 @@ def test_only_whoever_runs_the_stations_reads_it():
     with pytest.raises(PermissionDenied):
         run("kitchen.routing.catalog", {}, ctx_for("hub_employee"))
     assert run("kitchen.routing.catalog", {}, ctx_for("hub_manager")).products == []
+
+
+def test_another_business_offers_and_takes_only_its_own_catalogue(product, category, hub_b):
+    grill = make_station("Grill")
+    category("Drinks")
+    product("Burger")
+    in_b = system_context(B)
+    with use_hub(hub_b):
+        theirs = run("inventory.category.create", {"name": "Only B"}, in_b)
+        dish = {"name": "Only B dish", "sku": "ONLY-B", "price": 100, "tax_category_key": "restaurant.food"}
+        run("inventory.product.create", dish, in_b)
+        offered = run("kitchen.routing.catalog", {}, ctx_for(scope=B))
+        assert ([c.name for c in offered.categories], [p.name for p in offered.products]) == (["Only B"], ["Only B dish"])
+    answer = catalogue()
+    assert ([c.name for c in answer.categories], [p.name for p in answer.products]) == (["Drinks"], ["Burger"])
+    data = {"station_id": str(grill.id), "category_ids": [str(theirs.id)], "product_ids": []}
+    with pytest.raises(NotFound) as refused:
+        run("kitchen.routing.replace", data)
+    assert refused.value.code == "kitchen.category_not_found"
