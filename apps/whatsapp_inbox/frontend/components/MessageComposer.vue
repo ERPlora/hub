@@ -10,7 +10,7 @@
 import { formatDateTime, InboxComposer, type InboxComposerMode, InlineFeedback, useConfirm } from '@erplora/ui/components';
 import { useCommand } from '@erplora/ui/sdk';
 import { IonButton } from '@ionic/vue';
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
 import PlanUpgradeLink from '../../../../base/frontend/components/PlanUpgradeLink.vue';
 import { useMayBuy } from '../../../../base/frontend/lib/plan-link';
@@ -93,31 +93,51 @@ const windowOpen = computed(() => {
 const writable = computed(() => !blocked.value && windowOpen.value);
 const until = computed(() => formatDateTime(props.conversation.window_expires_at, locale.value, { timeZone: zone.value }));
 
+// What a reply or a note answers belongs to its own conversation: one that answers after the person moved to another
+// never empties, locks or refuses what is being written there.
+const replying = reactive(new Set<string>());
+const noting = reactive(new Set<string>());
+const sending = computed(() => replying.has(props.conversation.id));
+const sendError = ref('');
+const noteError = ref('');
+
 async function reply(): Promise<void> {
+  const id = props.conversation.id;
   const body = text.value.trim();
-  if (!body || !writable.value || send.pending.value) return;
+  if (!body || !writable.value || replying.has(id)) return;
+  replying.add(id);
+  sendError.value = '';
   try {
-    await send.run({ id: props.conversation.id, text: body, client_message_id: key });
+    await send.run({ id, text: body, client_message_id: key });
+    if (id !== props.conversation.id) return;
+    text.value = '';
+    key = crypto.randomUUID();
   } catch {
-    return; // `send.error` holds it, the text stays.
+    // The text stays, with why.
+    if (id === props.conversation.id) sendError.value = send.error.value?.message ?? '';
+  } finally {
+    replying.delete(id);
   }
-  text.value = '';
-  key = crypto.randomUUID();
 }
 
 async function note(body: string): Promise<void> {
+  const id = props.conversation.id;
+  noting.add(id);
+  noteError.value = '';
   try {
-    await addNote.run({ id: props.conversation.id, text: body });
+    await addNote.run({ id, text: body });
+    if (id === props.conversation.id) noteText.value = '';
   } catch {
-    return;
+    if (id === props.conversation.id) noteError.value = addNote.error.value?.message ?? '';
+  } finally {
+    noting.delete(id);
   }
-  noteText.value = '';
 }
 
 function startAgain(): void {
   text.value = '';
   key = crypto.randomUUID();
-  send.error.value = null;
+  sendError.value = '';
 }
 
 // What was written is lost only once the person says so; with nothing written the composer just folds.
@@ -143,7 +163,7 @@ watch(
     startAgain();
     open.value = true;
     noteText.value = '';
-    addNote.error.value = null;
+    noteError.value = '';
   },
 );
 </script>
@@ -158,13 +178,13 @@ watch(
       testid="whatsapp-inbox-composer"
       :modes="modes"
       :invite="t('whatsapp_inbox.composer.invite')"
-      :placeholder="t('whatsapp_inbox.composer.placeholder')"
+      :placeholder="writable ? t('whatsapp_inbox.composer.placeholder') : ''"
       :maxlength="4096"
-      :can-send="writable && !!text.trim()"
-      :sending="send.pending.value"
-      :error="send.error.value?.message"
-      :note-pending="addNote.pending.value"
-      :note-error="addNote.error.value?.message"
+      :disabled="!writable"
+      :sending="sending"
+      :error="sendError"
+      :note-pending="noting.has(conversation.id)"
+      :note-error="noteError"
       @send="reply"
       @discard="discard"
       @add-note="note"

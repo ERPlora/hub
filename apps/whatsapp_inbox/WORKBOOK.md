@@ -111,8 +111,11 @@ crece al escribir, hasta cuándo deja WhatsApp escribir libremente y una barra c
 borradores ni asistente: por WhatsApp el Hub solo envía texto o plantillas. **Descartar** y **Cancelar** lo pliegan en
 la línea «Escribe un mensaje…», con el icono de la nota interna al lado, que lo vuelven a abrir. Con la ventana de 24
 horas cerrada, el redactor lo dice encima («Han pasado más de 24 horas desde el último mensaje del cliente: WhatsApp
-solo deja escribirle con una plantilla aprobada.») y solo envía **Plantilla**. Solo el propietario y el
-administrador ven **Borrar datos de este número**.
+solo deja escribirle con una plantilla aprobada.») y solo envía **Plantilla**: la respuesta queda en solo lectura, sin
+nada que invite a escribir, y lo que ya estaba escrito cuando la ventana se cerró sigue a la vista. Con el número sin
+conectar o por reconectar, los mensajes del plan gastados o sin erplora.com, lo mismo, y **Plantilla** también se
+apaga. La **Nota interna** se puede dejar siempre. Solo el propietario y el administrador ven **Borrar datos de este
+número**.
 
 Avisos encima de la lista: «Reconectando…» mientras vuelve la conexión en vivo; el número sin
 conectar («WhatsApp no está conectado. Conecta el número del negocio en Ajustes para recibir y enviar
@@ -1056,7 +1059,8 @@ Estado: hecho
 Actor: empleado, responsable, administrador, propietario
 Pantalla: Bandeja de entrada
 Pasos:
-1. En el panel, pestaña **Nota interna**: escribir y pulsar **Añadir nota** (**Cancelar** pliega el redactor).
+1. En el panel, pestaña **Nota interna**, también cuando no se puede enviar nada: escribir y pulsar **Añadir nota**
+   (**Cancelar** pliega el redactor).
 2. La nota sale en el hilo, en amarillo, con su autor (por el nombre con que lo nombra el resto del Hub, nunca su
    correo) y su hora; el cliente nunca la ve.
 3. Quien la escribió, el responsable, el administrador y el propietario pueden **Borrarla**.

@@ -1,18 +1,16 @@
 // The composer under the thread (WHATSAPP_INBOX-F32, F33, F36) is the inboxes' shared one (`InboxComposer`), open:
 // «Reply» writes to the customer within 24 hours of her last message and «Template» opens the approved ones; «Internal
 // note» writes for the team. WhatsApp sends only text or templates and keeps no drafts, so there is no «Attach», no
-// assistant, no clock and no draft state. Out of the window only «Template» sends, with the reason; with the number not
-// connected, the month spent or no erplora.com, nothing is offered and the reason is said. A refusal keeps the text,
-// and sending it again uses the same key (never twice).
+// assistant, no clock and no draft state. Out of the window only «Template» sends, with the reason, and the reply is
+// read only; with the number not connected, the month spent or no erplora.com, nothing is offered and the reason is
+// said (the plan's messages: MessageComposer.plan.test.ts). A refusal keeps the text, and sending it again uses the
+// same key (never twice).
 import { formatDateTime, InboxComposer, SendLaterButton } from '@erplora/ui/components';
-import { applySurface } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { iconOnly, iconOnlyNamed } from '../../../../base/frontend/__tests__/icon-only';
-import { ADMIN, click, EMPLOYEE, flush, followUpgrade, ionValue, mountInbox, settle, SIGNED } from '../__tests__/mount-inbox';
-import type { ChannelOut } from '../operations/channel';
-import type { ConversationDetailOut } from '../operations/conversations';
-import MessageComposer from './MessageComposer.vue';
+import { type Control, conversation, NOW, setupComposer as setup } from '../__tests__/composer';
+import { click, flush, ionValue, settle } from '../__tests__/mount-inbox';
 import TemplateSendModal from './TemplateSendModal.vue';
 
 const mocks = vi.hoisted(() => ({ confirm: vi.fn() }));
@@ -22,50 +20,6 @@ vi.mock('@erplora/ui/components', async (importOriginal) => ({
 }));
 
 afterEach(() => mocks.confirm.mockReset());
-
-const NOW = new Date('2026-10-15T10:00:00Z');
-
-const conversation = (over: Partial<ConversationDetailOut> = {}): ConversationDetailOut => ({
-  id: 'c1',
-  phone: '+34600111222',
-  contact_name: 'Ana',
-  display_name: 'Ana',
-  customer_id: null,
-  customer_name: '',
-  assigned_to_id: null,
-  assigned_to_name: '',
-  status: 'open',
-  unread_count: 0,
-  last_message_at: '2026-10-15T09:50:00Z',
-  last_message_preview: 'Hola',
-  last_message_direction: 'inbound',
-  last_message_kind: 'text',
-  last_inbound_at: '2026-10-15T09:50:00Z',
-  flagged: false,
-  created_at: '2026-10-15T09:50:00Z',
-  window_open: true,
-  window_expires_at: '2026-10-16T09:50:00Z',
-  can_send: true,
-  send_blocked: null,
-  ...over,
-});
-
-type Control = HTMLElement & { value?: unknown; disabled?: boolean; readonly?: boolean; placeholder?: string; maxlength?: number };
-
-async function setup(
-  over: Partial<ConversationDetailOut> = {},
-  locale: 'en' | 'es' = 'en',
-  extra: { channel?: ChannelOut | null; session?: typeof EMPLOYEE } = {},
-) {
-  // The composer follows only the business's zone until «Template» is pressed: a test of the hour opens the stream.
-  const props = { conversation: conversation(over), now: NOW, ...(extra.channel !== undefined ? { channel: extra.channel } : {}) };
-  const m = await mountInbox(MessageComposer, { props, locale, session: extra.session });
-  await settle();
-  const text = () => m.inDoc('whatsapp-inbox-composer-text') as Control;
-  const send = () => m.inDoc('whatsapp-inbox-composer-send') as Control;
-  const key = (index: number) => (m.sent()[index].body as { client_message_id: string }).client_message_id;
-  return { ...m, text, send, key };
-}
 
 describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
   it('is the inboxes’ shared composer, open on «Reply», with what WhatsApp sends and nothing it cannot', async () => {
@@ -161,24 +115,44 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     expect(s.sent()).toHaveLength(1);
   });
 
-  it('after 24 hours only a template is sent, and it says why', async () => {
+  it('after 24 hours only a template is sent: the reply is read only, with nothing inviting to write, and it says why', async () => {
     const s = await setup({ window_open: false, window_expires_at: '2026-10-14T09:00:00Z' });
     expect(s.find('whatsapp-inbox-composer-closed').text()).toContain('More than 24 hours have passed');
     expect(s.find('whatsapp-inbox-composer-window').exists()).toBe(false);
-    await ionValue(s.text(), 'Hola', 'ionInput');
+    expect(s.text()).toMatchObject({ readonly: true, placeholder: '' });
     expect(s.send().disabled).toBe(true);
+    expect((s.inDoc('whatsapp-inbox-composer-discard') as Control).disabled).toBe(true);
     s.text().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
     await flush();
     expect(s.sent()).toEqual([]);
     expect((s.inDoc('whatsapp-inbox-composer-template') as Control).disabled).toBe(false);
   });
 
-  it('a window that closes while it is on screen closes the box too', async () => {
-    const s = await setup({ window_expires_at: '2026-10-15T09:59:00Z' });
-    expect(s.find('whatsapp-inbox-composer-closed').exists()).toBe(true);
+  it('a window that runs out on screen closes the reply: what was written stays in sight, read only, and is not sent', async () => {
+    // Only the component's timer and its clock are faked: the harness still settles on real time.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], shouldAdvanceTime: true });
+    vi.setSystemTime(NOW);
+    try {
+      const s = await setup({ window_expires_at: new Date(NOW.getTime() + 60_000).toISOString() });
+      expect(s.find('whatsapp-inbox-composer-closed').exists()).toBe(false);
+      await ionValue(s.text(), 'Sí, a las 10', 'ionInput');
+      expect(s.text().readonly).toBe(false);
+      expect(s.send().disabled).toBe(false);
+      vi.advanceTimersByTime(61_000);
+      await settle();
+      expect(s.find('whatsapp-inbox-composer-closed').text()).toContain('More than 24 hours have passed');
+      expect(s.text()).toMatchObject({ value: 'Sí, a las 10', readonly: true, placeholder: '' });
+      expect(s.send().disabled).toBe(true);
+      expect((s.inDoc('whatsapp-inbox-composer-template') as Control).disabled).toBe(false);
+      s.text().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
+      await flush();
+      expect(s.sent()).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
-  it('with the number not connected nothing is offered and the reason is said', async () => {
+  it('with the number not connected nothing is offered, the reply is read only and the reason is said', async () => {
     const s = await setup({ can_send: false, send_blocked: 'not_connected' });
     expect(s.find('whatsapp-inbox-composer-blocked').text()).toContain('WhatsApp is not connected');
     // It is connected (or reconnected) in the inbox's own Settings (WHATSAPP_INBOX-F01, F02), not in erplora.com.
@@ -186,7 +160,7 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     expect(s.find('whatsapp-inbox-composer-blocked').text()).not.toContain('erplora.com');
     expect(s.find('whatsapp-inbox-composer-blocked').attributes('data-code')).toBe('not_connected');
     expect(s.find('whatsapp-inbox-composer-closed').exists()).toBe(false);
-    await ionValue(s.text(), 'Hola', 'ionInput');
+    expect(s.text()).toMatchObject({ readonly: true, placeholder: '' });
     expect(s.send().disabled).toBe(true);
     expect((s.inDoc('whatsapp-inbox-composer-template') as Control).disabled).toBe(true);
   });
@@ -228,6 +202,77 @@ describe('MessageComposer: reply (WHATSAPP_INBOX-F32)', () => {
     await click(s.send());
     await flush();
     expect(s.key(1)).not.toBe(s.key(0));
+  });
+});
+
+describe('MessageComposer: moving to another conversation while something is on its way', () => {
+  const late = () => {
+    const answers: Array<(response: Response) => void> = [];
+    return { answers, hold: () => new Promise<Response>((resolve) => answers.push(resolve)) };
+  };
+  const REFUSED = { error: { code: 'service_unavailable', message: 'The hub did not answer.' } };
+
+  it('a reply that fails late says nothing in the new conversation, which is not held «Sending»', async () => {
+    const s = await setup();
+    const { answers, hold } = late();
+    s.net.onApi(hold);
+    await ionValue(s.text(), 'Hola', 'ionInput');
+    await click(s.send());
+    await s.wrapper.setProps({ conversation: conversation({ id: 'c2' }) });
+    await settle();
+    expect(s.text().readonly).toBe(false);
+    expect(s.find('whatsapp-inbox-composer-send').attributes('aria-label')).toBe('Send');
+    await ionValue(s.text(), 'Otra cosa', 'ionInput');
+    expect(s.send().disabled).toBe(false);
+    answers[0](Response.json(REFUSED, { status: 503 }));
+    await settle();
+    expect(s.find('whatsapp-inbox-composer-error').exists()).toBe(false);
+    expect(s.text()).toMatchObject({ value: 'Otra cosa', readonly: false });
+  });
+
+  it('a reply that arrives late neither empties the new conversation’s text nor changes the key its retry goes with', async () => {
+    const s = await setup();
+    const { answers, hold } = late();
+    let calls = 0;
+    s.net.onApi(() => {
+      calls += 1;
+      if (calls === 1) return hold();
+      return calls === 2 ? Response.json(REFUSED, { status: 503 }) : Response.json({ id: 'm2', status: 'queued' }, { status: 201 });
+    });
+    await ionValue(s.text(), 'Hola', 'ionInput');
+    await click(s.send());
+    await s.wrapper.setProps({ conversation: conversation({ id: 'c2' }) });
+    await settle();
+    await ionValue(s.text(), 'Otra cosa', 'ionInput');
+    await click(s.send());
+    await flush();
+    expect(s.find('whatsapp-inbox-composer-error').exists()).toBe(true);
+    answers[0](Response.json({ id: 'm1', status: 'queued' }, { status: 201 }));
+    await settle();
+    expect(s.text().value).toBe('Otra cosa');
+    expect(s.find('whatsapp-inbox-composer-error').exists()).toBe(true);
+    await click(s.inDoc('whatsapp-inbox-composer-retry'));
+    await flush();
+    expect(s.sent().map((call) => (call.body as { id: string }).id)).toEqual(['c1', 'c2', 'c2']);
+    expect(s.key(2)).toBe(s.key(1));
+    expect(s.key(1)).not.toBe(s.key(0));
+  });
+
+  it('a note that arrives late does not empty the one being written in the new conversation', async () => {
+    const s = await setup();
+    const { answers, hold } = late();
+    s.net.onApi(hold);
+    await ionValue(s.inDoc('whatsapp-inbox-composer-mode'), 'note');
+    await ionValue(s.inDoc('whatsapp-inbox-composer-note'), 'Llamar mañana', 'ionInput');
+    await click(s.inDoc('whatsapp-inbox-composer-add-note'));
+    await s.wrapper.setProps({ conversation: conversation({ id: 'c2' }) });
+    await settle();
+    await ionValue(s.inDoc('whatsapp-inbox-composer-note'), 'Prefiere las tardes', 'ionInput');
+    expect((s.inDoc('whatsapp-inbox-composer-add-note') as Control).disabled).toBe(false);
+    answers[0](Response.json({ id: 'n1' }, { status: 201 }));
+    await settle();
+    expect((s.inDoc('whatsapp-inbox-composer-note') as Control).value).toBe('Prefiere las tardes');
+    expect(s.find('whatsapp-inbox-composer-note-error').exists()).toBe(false);
   });
 });
 
@@ -285,19 +330,23 @@ describe('MessageComposer: internal note (WHATSAPP_INBOX-F36)', () => {
     expect(s.find('whatsapp-inbox-composer-mode-note').find('ion-label').element.innerHTML).toBe('Internal note');
   });
 
-  it('writes a note for the team, also when nothing can be sent', async () => {
-    const s = await setup({ can_send: false, send_blocked: 'cap_reached', window_open: false });
-    await ionValue(s.inDoc('whatsapp-inbox-composer-mode'), 'note');
-    const note = s.inDoc('whatsapp-inbox-composer-note') as Control;
-    expect(note.placeholder).toBe('Write a note only the team sees…');
-    const add = s.inDoc('whatsapp-inbox-composer-add-note') as Control;
-    expect(add.disabled).toBe(true);
-    s.answer(201, { id: 'n1' });
-    await ionValue(note, 'Llamar mañana', 'ionInput');
-    await click(add);
-    await flush();
-    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/whatsapp_inbox/notes', query: {}, body: { id: 'c1', text: 'Llamar mañana' } }]);
-    expect((s.inDoc('whatsapp-inbox-composer-note') as Control).value).toBe('');
+  it('writes a note for the team, also when nothing can be sent: out of the window or with the month spent', async () => {
+    for (const over of [{ window_open: false, window_expires_at: '2026-10-14T09:00:00Z' }, { can_send: false, send_blocked: 'cap_reached' as const }]) {
+      const s = await setup(over);
+      const mode = s.inDoc('whatsapp-inbox-composer-mode') as Control;
+      expect(mode.disabled, JSON.stringify(over)).toBe(false);
+      await ionValue(mode, 'note');
+      const note = s.inDoc('whatsapp-inbox-composer-note') as Control;
+      expect(note.placeholder).toBe('Write a note only the team sees…');
+      const add = s.inDoc('whatsapp-inbox-composer-add-note') as Control;
+      expect(add.disabled).toBe(true);
+      s.answer(201, { id: 'n1' });
+      await ionValue(note, 'Llamar mañana', 'ionInput');
+      await click(add);
+      await flush();
+      expect(s.sent()).toEqual([{ method: 'POST', path: '/api/whatsapp_inbox/notes', query: {}, body: { id: 'c1', text: 'Llamar mañana' } }]);
+      expect((s.inDoc('whatsapp-inbox-composer-note') as Control).value).toBe('');
+    }
   });
 
   it('a note refused keeps its text and says why under it', async () => {
@@ -338,101 +387,5 @@ describe('MessageComposer: internal note (WHATSAPP_INBOX-F36)', () => {
       cancelLabel: 'Cancelar',
     });
     expect(s.find('whatsapp-inbox-composer-invite').text()).toBe('Escribe un mensaje…');
-  });
-});
-
-describe('MessageComposer: the plan’s messages (WHATSAPP_INBOX-F13)', () => {
-  const CHANNEL: ChannelOut = {
-    status: 'connected',
-    phone_number: '+34910000000',
-    display_name: 'Peluquería Ana',
-    monthly_limit: 0,
-    monthly_usage: 0,
-    cap_reached: true,
-    synced_at: '2026-10-15T09:00:00Z',
-    manage_url: 'http://localhost:8001',
-    plans_url: 'http://localhost:8001/store/plans',
-  };
-  const BLOCKED = { can_send: false, send_blocked: 'cap_reached' as const };
-
-  it('a plan without WhatsApp messages: «Send» says so instead of sending, «Upgrade plan» for the owner', async () => {
-    const s = await setup(BLOCKED, 'en', { channel: CHANNEL });
-    const blocked = s.find('whatsapp-inbox-composer-blocked');
-    expect(blocked.attributes('data-code')).toBe('cap_reached');
-    expect(blocked.text()).toContain('Your plan does not include WhatsApp messages: nothing can be sent.');
-    expect(blocked.text()).not.toContain('next month');
-    expect(s.send().disabled).toBe(true);
-    expect((s.inDoc('whatsapp-inbox-composer-template') as Control).disabled).toBe(true);
-    expect(s.find('whatsapp-inbox-composer-upgrade').attributes()).toMatchObject({
-      href: 'http://localhost:8001/store/plans',
-      target: '_blank',
-      rel: 'noopener',
-    });
-    const employee = await setup(BLOCKED, 'en', { channel: CHANNEL, session: EMPLOYEE });
-    expect(employee.find('whatsapp-inbox-composer-blocked').text()).toContain('Your plan does not include WhatsApp messages');
-    expect(employee.find('whatsapp-inbox-composer-upgrade').exists()).toBe(false);
-    const admin = await setup(BLOCKED, 'en', { channel: CHANNEL, session: ADMIN });
-    expect(admin.find('whatsapp-inbox-composer-blocked').exists()).toBe(true);
-    expect(admin.find('whatsapp-inbox-composer-upgrade').exists()).toBe(false);
-  });
-
-  it('the reason stays in sight with the composer folded', async () => {
-    const s = await setup(BLOCKED, 'en', { channel: CHANNEL });
-    await click(s.inDoc('whatsapp-inbox-composer-discard'));
-    expect(s.find('whatsapp-inbox-composer-invite').exists()).toBe(true);
-    expect(s.find('whatsapp-inbox-composer-blocked').text()).toContain('Your plan does not include WhatsApp messages');
-  });
-
-  // «Upgrade plan» sells, and everything that sells is web only (surface.ts): in the installed app the link opened
-  // nothing, so there the box says why it cannot send, without the link.
-  it('«Upgrade plan» sells: never on the app surfaces, where the box still says why it cannot send', async () => {
-    applySurface('mobile');
-    try {
-      const s = await setup(BLOCKED, 'en', { channel: CHANNEL });
-      expect(s.find('whatsapp-inbox-composer-blocked').text()).toContain('Your plan does not include WhatsApp messages: nothing can be sent.');
-      expect(s.find('whatsapp-inbox-composer-upgrade').exists()).toBe(false);
-    } finally {
-      applySurface('web');
-    }
-  });
-
-  it('«Upgrade plan» goes with the pass: already signed in on erplora.com (BASE-F11, hub#723)', async () => {
-    const s = await setup(BLOCKED, 'en', { channel: CHANNEL });
-    s.answer(200, { url: SIGNED });
-    expect(await followUpgrade(s.find('whatsapp-inbox-composer-upgrade').element)).toBe(SIGNED);
-    expect(s.sent()).toEqual([{ method: 'POST', path: '/api/saas-pass', query: {}, body: { next: 'plan' } }]);
-  });
-
-  it('the month spent keeps its own words, with «Upgrade plan»; without the channel, only the words', async () => {
-    const spent = await setup(BLOCKED, 'en', { channel: { ...CHANNEL, monthly_limit: 150, monthly_usage: 150 } });
-    expect(spent.find('whatsapp-inbox-composer-blocked').text()).toContain("This month's WhatsApp messages of your plan are spent");
-    expect(spent.find('whatsapp-inbox-composer-upgrade').text()).toBe('Upgrade plan');
-    const unknown = await setup(BLOCKED);
-    expect(unknown.find('whatsapp-inbox-composer-blocked').text()).toContain("This month's WhatsApp messages of your plan are spent");
-    expect(unknown.find('whatsapp-inbox-composer-upgrade').exists()).toBe(false);
-  });
-
-  it('speaks Spanish', async () => {
-    const s = await setup(BLOCKED, 'es', { channel: CHANNEL });
-    expect(s.find('whatsapp-inbox-composer-blocked').text()).toContain('Tu plan no incluye mensajes de WhatsApp: no se puede enviar nada.');
-    expect(s.find('whatsapp-inbox-composer-upgrade').text()).toBe('Mejorar el plan');
-  });
-
-  it('while the number needs reconnecting, «Send» says so as «Your number» does, never «not connected» (WHATSAPP_INBOX-F02)', async () => {
-    const reconnect = { ...CHANNEL, status: 'reconnect_needed' as const, monthly_limit: 150, monthly_usage: 3, cap_reached: false };
-    const off = { can_send: false, send_blocked: 'not_connected' as const };
-    for (const [locale, said] of [
-      ['en', 'The number needs reconnecting in Settings to send.'],
-      ['es', 'Hay que reconectar el número en Ajustes para enviar.'],
-    ] as const) {
-      const s = await setup(off, locale, { channel: reconnect });
-      const blocked = s.find('whatsapp-inbox-composer-blocked');
-      expect(blocked.text(), locale).toBe(said);
-      expect(blocked.text(), locale).not.toMatch(/not connected|no está conectado/);
-      expect(s.send().disabled, locale).toBe(true);
-    }
-    // Disconnected for good, it is still «not connected».
-    const gone = await setup(off, 'en', { channel: { ...reconnect, status: 'not_connected' } });
-    expect(gone.find('whatsapp-inbox-composer-blocked').text()).toContain('WhatsApp is not connected');
   });
 });

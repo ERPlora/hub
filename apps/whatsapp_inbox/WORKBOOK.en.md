@@ -82,7 +82,7 @@ it, change its status or leave an internal note. Above the list, the warnings ab
 messages.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:7dab9d3576ad -->
+<!-- from WORKBOOK.md sha256:c4f297f033c0 -->
 Menu **WhatsApp inbox → Inbox** (title "WhatsApp inbox"). Every role sees it. Table with **Contact** (the card's
 name, or the WhatsApp one, or the number), **Phone**, **Status** (Open, Pending, Closed), **Assigned to**,
 **Unread** and **Last message** (the time if it is from today, "Yesterday", or the date, on the business's clock);
@@ -108,7 +108,10 @@ freely and a bar with **Template**, **Discard** and **Send**, these two only wit
 templates. **Discard** and **Cancel** fold it into the line "Write a message…", with the internal note's icon beside
 it, which open it again. With the 24-hour window closed, the composer says so above ("More than 24 hours have passed
 since the customer's last message: WhatsApp only lets you write to them with an approved template.") and only
-**Template** sends. Only the owner and the administrator see **Erase this number's data**.
+**Template** sends: the reply is read only, with nothing inviting you to write, and what was already written when the
+window closed stays in sight. With the number not connected or to reconnect, the plan's messages spent or without
+erplora.com, the same, and **Template** is off too. An **Internal note** can always be left. Only the owner and the
+administrator see **Erase this number's data**.
 
 Notices above the list: "Reconnecting…" while the live connection comes back; the number not connected ("WhatsApp is
 not connected. Connect the business’s number in Settings to receive and send messages.") or to be reconnected
@@ -1078,12 +1081,13 @@ If it fails: the reason inside the panel; the status does not change.
 Involved: no other app
 
 ### WHATSAPP_INBOX-F36 Leave an internal note
-<!-- from WORKBOOK.md sha256:e5c885fb518b -->
+<!-- from WORKBOOK.md sha256:5783c3a742fc -->
 Status: done
 Actor: employee, manager, administrator, owner
 Screen: Inbox
 Steps:
-1. In the panel, tab **Internal note**: write and press **Add note** (**Cancel** folds the composer).
+1. In the panel, tab **Internal note**, also when nothing can be sent: write and press **Add note** (**Cancel** folds
+   the composer).
 2. The note shows in the thread, in yellow, with its author (by the name the rest of the Hub calls them by, never
    their e-mail) and its time; the customer never sees it.
 3. Whoever wrote it, the manager, the administrator and the owner can **Delete** it.
