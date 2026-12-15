@@ -67,12 +67,21 @@ interface DraftState {
   delivery: Ref<string>;
   note: Ref<string>;
   editing: Ref<{ id: string; number: string } | null>;
+  /** What was typed in each line's discount that is no discount; while there is any, the order is not sent. */
+  refusedDiscounts: Ref<Readonly<Record<string, string>>>;
 }
 
 /** What changes the lines of the order on screen. */
-function lineActions({ items }: DraftState) {
+function lineActions({ items, refusedDiscounts }: DraftState) {
   const find = (productId: string) => items.value.find((item) => item.productId === productId);
-  const drop = (productId: string) => (items.value = items.value.filter((item) => item.productId !== productId));
+  const putRight = (productId: string) => {
+    if (productId in refusedDiscounts.value)
+      refusedDiscounts.value = Object.fromEntries(Object.entries(refusedDiscounts.value).filter(([key]) => key !== productId));
+  };
+  const drop = (productId: string) => {
+    items.value = items.value.filter((item) => item.productId !== productId);
+    putRight(productId);
+  };
 
   function setBoxes(row: ProductRow, boxes: number): void {
     const kept = find(row.product_id);
@@ -88,12 +97,17 @@ function lineActions({ items }: DraftState) {
     else drop(productId);
   }
 
-  /** Sets a line's discount from what was typed (empty is none); `false` when it is no discount. */
+  /** Sets a line's discount from what was typed (empty is none); `false` when it is no discount, which is kept as
+   *  typed among the refused ones. */
   function setDiscount(productId: string, typed: string): boolean {
     const value = typed.trim().replace(',', '.') || '0';
-    if (!DISCOUNT.test(value) || Number(value) > 100) return false;
+    if (!DISCOUNT.test(value) || Number(value) > 100) {
+      refusedDiscounts.value = { ...refusedDiscounts.value, [productId]: typed };
+      return false;
+    }
     const kept = find(productId);
     if (kept) kept.discount = plainPercent(value);
+    putRight(productId);
     return true;
   }
 
@@ -119,6 +133,7 @@ function lineActions({ items }: DraftState) {
 /** A pending order to change, as it was saved. */
 function loadOrder(state: DraftState, order: OrderOut, owner: CustomerRow): void {
   state.customer.value = owner;
+  state.refusedDiscounts.value = {};
   state.editing.value = { id: order.id, number: order.number };
   state.delivery.value = order.delivery_date;
   state.note.value = order.note;
@@ -144,8 +159,9 @@ export function useOrderDraft(today = new Date().toISOString().slice(0, 10)) {
     delivery: ref(nextWeekday(today)),
     note: ref(''),
     editing: ref<{ id: string; number: string } | null>(null),
+    refusedDiscounts: ref({}),
   };
-  const { items } = state;
+  const { items, refusedDiscounts } = state;
   const figures = computed(() => totals(items.value.map(lineOf)));
   /** The lines, the delivery day and the note, to tell what changed since the order was started or taken. */
   const content = () => JSON.stringify([items.value, state.delivery.value, state.note.value]);
@@ -155,6 +171,7 @@ export function useOrderDraft(today = new Date().toISOString().slice(0, 10)) {
     state.customer.value = null;
     items.value = [];
     state.editing.value = null;
+    refusedDiscounts.value = {};
     state.note.value = '';
     state.delivery.value = nextWeekday(today);
     opened.value = content();
@@ -167,6 +184,8 @@ export function useOrderDraft(today = new Date().toISOString().slice(0, 10)) {
   return {
     ...state,
     figures,
+    /** The first line, in the order's order, whose discount is refused; `null` when none is. */
+    refusedLine: computed(() => items.value.find((item) => item.productId in refusedDiscounts.value)?.productId ?? null),
     unsaved: computed(() => content() !== opened.value),
     ...lineActions(state),
     setDelivery: (day: string) => (state.delivery.value = day),

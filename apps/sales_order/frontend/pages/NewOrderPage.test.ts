@@ -1,3 +1,4 @@
+import { DecimalInput } from '@erplora/ui/components';
 import { AppPage, unsavedOn } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 
@@ -60,6 +61,35 @@ describe('NewOrderPage (SALES_ORDER-F01 to F06)', () => {
     await flush();
     expect(s.sent().find((call) => call.path === '/api/sales_order/orders' && call.method === 'POST')?.body).toMatchObject({ customer_id: 'c1' });
     expect(s.wrapper.findComponent(CustomerPicker).exists()).toBe(true);
+  });
+
+  it('neither saves nor invoices an order while a discount is refused, «101» or «5,555», and saves the one put right', async () => {
+    const s = await setup('/sales_order/new', { ...ANSWERS, '/api/sales_order/orders': [201, orderOut({ number: 'P-2026-0143' })] });
+    await s.choose();
+    await s.find('sales-order-product-p1-quantity-plus').trigger('click');
+    await flush();
+    await s.find('sales-order-line-p1-discount').trigger('click');
+    await flush();
+    const field = () => s.wrapper.findComponent(DecimalInput);
+    const posted = () => s.sent().filter((call) => call.path.startsWith('/api/sales_order/orders') && call.method === 'POST');
+    for (const typed of ['10', '101', '10', '5,555']) {
+      field().vm.$emit('update:modelValue', typed);
+      await flush();
+    }
+    for (const typed of ['101', '5,555']) {
+      field().vm.$emit('update:modelValue', typed);
+      await flush();
+      await s.find('sales-order-save').trigger('click');
+      await s.find('sales-order-deliver').trigger('click');
+      await flush();
+      expect([posted(), s.wrapper.findComponent(DeliverModal).props('open')]).toEqual([[], false]);
+      expect(field().props('errorText')).toBe('Escribe un descuento de 0 a 100, con dos decimales como mucho');
+    }
+    field().vm.$emit('update:modelValue', '5');
+    await flush();
+    await s.find('sales-order-save').trigger('click');
+    await flush();
+    expect(posted().map((call) => call.body)).toMatchObject([{ lines: [{ product_id: 'p1', discount: '5' }] }]);
   });
 
   it('delivers and invoices the order on screen, after weighing what is sold by weight', async () => {

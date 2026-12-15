@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // The lines of the order on screen (SALES_ORDER-F04): each with its price (sold by weight, its kilos and its price per
 // kilo), its amount («≈» until weighed), its boxes with − and +, the tag that opens its «Discount (%)» and the bin.
+// A refused discount stays open, as typed and with its reason, until it is put right or its line goes.
 import { DecimalInput, formatMoney, formatQuantity, QuantityStepper } from '@erplora/ui/components';
 import { IonButton, IonIcon, IonItem, IonList } from '@ionic/vue';
-import { ref } from 'vue';
+import { type ComponentPublicInstance, ref } from 'vue';
 
 import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import { useBusinessMoney } from '../../../../base/frontend/lib/money';
@@ -16,7 +17,10 @@ const { t, locale } = useBaseI18n();
 const money = useBusinessMoney();
 const open = ref<string | null>(null);
 const typed = ref<Record<string, string>>({});
-const refused = ref<Record<string, boolean>>({});
+const fields = new Map<string, HTMLElement & { setFocus?: () => Promise<void> }>();
+
+const refused = (item: DraftItem) => item.productId in props.draft.refusedDiscounts.value;
+const shown = (item: DraftItem) => open.value === item.productId || refused(item);
 
 const price = (cents: number) => formatMoney(cents, locale.value, money.value);
 const estimated = (item: DraftItem) => item.weighed && item.kilos === null;
@@ -34,8 +38,22 @@ function toggle(item: DraftItem): void {
 
 function discount(item: DraftItem, text: string): void {
   typed.value = { ...typed.value, [item.productId]: text };
-  refused.value = { ...refused.value, [item.productId]: !props.draft.setDiscount(item.productId, text) };
+  props.draft.setDiscount(item.productId, text);
 }
+
+function keepField(productId: string, field: Element | ComponentPublicInstance | null): void {
+  if (field && '$el' in field) fields.set(productId, field.$el);
+  else fields.delete(productId);
+}
+
+/** Takes the person to a line's refused discount, with the keyboard on it. */
+function reveal(productId: string): void {
+  const field = fields.get(productId);
+  field?.scrollIntoView({ block: 'nearest' });
+  void field?.setFocus?.();
+}
+
+defineExpose({ reveal });
 
 /** The stepper hands over whole boxes only: what is not one it puts back on screen. */
 function boxes(item: DraftItem, text: string): void {
@@ -79,7 +97,7 @@ function boxes(item: DraftItem, text: string): void {
             fill="clear"
             :aria-label="t('sales_order.panel.discount', { name: item.name })"
             :title="t('sales_order.panel.discount', { name: item.name })"
-            :aria-expanded="open === item.productId"
+            :aria-expanded="shown(item)"
             @click="toggle(item)"
           >
             <ion-icon
@@ -104,11 +122,12 @@ function boxes(item: DraftItem, text: string): void {
           </ion-button>
         </div>
         <DecimalInput
-          v-if="open === item.productId"
-          :model-value="typed[item.productId] ?? ''"
+          v-if="shown(item)"
+          :ref="(field) => keepField(item.productId, field)"
+          :model-value="draft.refusedDiscounts.value[item.productId] ?? typed[item.productId] ?? ''"
           :testid="`sales-order-line-${item.productId}-discount-field`"
           :label="$t('sales_order.panel.discountField')"
-          :error-text="refused[item.productId] ? $t('sales_order.panel.discountInvalid') : undefined"
+          :error-text="refused(item) ? $t('sales_order.panel.discountInvalid') : undefined"
           @update:model-value="discount(item, $event)"
         />
       </div>
