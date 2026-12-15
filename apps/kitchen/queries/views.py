@@ -16,7 +16,8 @@ from base.queries.people import without_address
 
 @dataclass
 class LineFacts:
-    """What Sales says today of the line of a dish: voided, and its check's status, title and source."""
+    """What Sales says today of the line of a dish: voided, and its check's status, title, source and the check it was
+    merged into."""
 
     removed_at: dt.datetime | None
     void_reason: str
@@ -25,6 +26,13 @@ class LineFacts:
     order_closed_at: dt.datetime | None
     order_label: str
     order_source: str = ""
+    order_merged_into: UUID | None = None
+
+    @property
+    def check_deleted(self) -> bool:
+        """Its check was deleted in the till. A check merged into another is voided too, but what was paid on it stays
+        there and is still cooked."""
+        return self.order_status == Order.Status.VOIDED and self.order_merged_into is None
 
 
 @dataclass
@@ -142,6 +150,7 @@ def line_facts(line_ids: Iterable[UUID]) -> dict[UUID, LineFacts]:
         "order__closed_at",
         "order__label",
         "order__source",
+        "order__merged_into_id",
     )
     return {
         row["id"]: LineFacts(
@@ -152,6 +161,7 @@ def line_facts(line_ids: Iterable[UUID]) -> dict[UUID, LineFacts]:
             order_closed_at=row["order__closed_at"],
             order_label=row["order__label"],
             order_source=row["order__source"],
+            order_merged_into=row["order__merged_into_id"],
         )
         for row in rows
     }
@@ -162,14 +172,32 @@ def online_check(order_id: UUID | None) -> bool:
     return order_id is not None and Order.objects.filter(pk=order_id, source=Order.Source.ONLINE).exists()
 
 
-def check_title(ticket: Ticket, dishes: list[ItemView]) -> str:
-    """Where a ticket on the line goes now: the title of the check its dishes are on, after the check moved to another
-    table, was merged into another or was seated again; a dish voided in the till stays on its old check and does not
-    count. A ticket served or cancelled, made by hand, of a check with no title (what the send said stays) or whose dishes
-    are on checks with different titles keeps its own."""
+def current_checks(order_ids: Iterable[UUID | None]) -> dict[UUID, UUID]:
+    """The check each of ``order_ids`` is today: itself or, once merged into another, the check that stayed."""
+    current = {order_id: order_id for order_id in order_ids if order_id}
+    merged = True
+    while merged:
+        merged = dict(
+            Order.objects.filter(pk__in=set(current.values()))
+            .exclude(merged_into_id=None)
+            .values_list("id", "merged_into_id")
+        )
+        current = {order_id: merged.get(check, check) for order_id, check in current.items()}
+    return current
+
+
+def check_title(ticket: Ticket, dishes: list[ItemView], own_check: UUID | None) -> str:
+    """Where a ticket on the line goes now: the title of the check that sent it (``own_check``, the one that stayed if
+    it was merged), moved to another table or seated again, as long as it holds one of its dishes; otherwise the title
+    of the check its dishes went to. A dish voided in the till, or on a check deleted while the round goes on, does not
+    count. A ticket served or cancelled, made by hand, of a check with no title (what the send said stays) or whose
+    dishes went to checks with different titles, none of them its own, keeps its own."""
     if ticket.status not in IN_FLIGHT:
         return ticket.label
-    titles = {dish.facts.order_label for dish in dishes if dish.facts and not dish.facts.removed_at} - {""}
+    standing = [dish.facts for dish in dishes if dish.facts and not dish.facts.removed_at]
+    kept = [facts for facts in standing if not facts.check_deleted] or standing
+    ours = [facts for facts in kept if facts.order_id == own_check] or kept
+    titles = {facts.order_label for facts in ours} - {""}
     return titles.pop() if len(titles) == 1 else ticket.label
 
 
@@ -184,6 +212,7 @@ def saved_views(tickets: Iterable[Ticket]) -> list[TicketView]:
         ticket.id: [_item_view(item, facts.get(item.sale_line_id)) for item in items_of[ticket.id]]
         for ticket in tickets
     }
+    checks = current_checks(ticket.order_id for ticket in tickets)
     return [
         TicketView(
             id=ticket.id,
@@ -192,7 +221,7 @@ def saved_views(tickets: Iterable[Ticket]) -> list[TicketView]:
             sequence=ticket.sequence,
             order_id=ticket.order_id,
             round_no=ticket.round_no,
-            label=check_title(ticket, dishes_of[ticket.id]),
+            label=check_title(ticket, dishes_of[ticket.id], checks.get(ticket.order_id)),
             order_type=ticket.order_type,
             priority=ticket.priority,
             status=ticket.status,

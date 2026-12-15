@@ -112,20 +112,55 @@ def test_the_next_write_saves_the_new_title_and_a_served_round_keeps_it(clock, p
     assert run("kitchen.ticket.get", {"ticket_id": str(ticket.id)}).label == "Table 9"
 
 
-def test_a_round_whose_dishes_went_to_two_checks_with_two_titles_keeps_its_own(clock, product):
+def split_round(product, *moving: list[int]):
+    """A round of a burger and fries sent from «Table 8», then each list of its dishes (by position) split off to a new
+    check of the same table. Returns the check that sent it and the new checks."""
     order = open_check("Table 8")
     add_line(order.id, product("Burger"))
     add_line(order.id, product("Fries"))
     ticket = run("kitchen.ticket.send", {"order_id": str(order.id)})
-    fries = ticket.items[1].id
-    split = run("sale.order.split", {"order_id": str(order.id), "line_ids": [str(fries)], "label": "Table 8"})
-    assert labels(order.id) == ["Table 8"]
+    new = [
+        run(
+            "sale.order.split",
+            {"order_id": str(order.id), "line_ids": [str(ticket.items[i].id) for i in dishes], "label": "Table 8"},
+        ).new_order
+        for dishes in moving
+    ]
+    assert run("kitchen.ticket.get", {"ticket_id": str(ticket.id)}).label == "Table 8"
+    return order, new
 
-    run("sale.order.set_label", {"order_id": str(order.id), "label": "Table 5"})
-    run("sale.order.set_label", {"order_id": str(split.new_order.id), "label": "Table 3"})
 
-    assert labels(order.id) == ["Table 8"]
-    assert labels(split.new_order.id) == ["Table 8"]
+def retitle(order, label: str):
+    run("sale.order.set_label", {"order_id": str(order.id), "label": label})
+
+
+def test_a_round_whose_dishes_went_to_two_checks_follows_the_check_that_sent_it(clock, product):
+    order, (fries,) = split_round(product, [1])
+
+    retitle(order, "Table 5")
+    retitle(fries, "Table 3")
+
+    assert labels(order.id) == ["Table 5"]
+    assert labels(fries.id) == ["Table 5"]
+
+
+def test_a_round_whose_dishes_all_left_for_another_check_follows_that_check(clock, product):
+    order, (both,) = split_round(product, [0, 1])
+
+    retitle(order, "Table 5")
+    retitle(both, "Table 3")
+
+    assert labels(both.id) == ["Table 3"]
+
+
+def test_a_round_whose_dishes_all_left_for_two_checks_with_two_titles_keeps_its_own(clock, product):
+    order, (burger, fries) = split_round(product, [0], [1])
+
+    retitle(order, "Table 5")
+    retitle(burger, "Table 2")
+    retitle(fries, "Table 3")
+
+    assert labels(burger.id) == ["Table 8"]
 
 
 def test_retitling_a_check_in_b_never_touches_a_round_of_a(hub_b, product):
@@ -148,3 +183,15 @@ def test_retitling_a_check_in_b_never_touches_a_round_of_a(hub_b, product):
         assert [t.label for t in moved] == ["Table 9"]
     assert labels(order.id) == ["Table 4"]
     assert Ticket.objects.get(pk=ticket.id).label == "Table 4"
+
+
+def test_a_check_moved_and_then_deleted_cancels_its_round_under_its_new_table(clock, product):
+    four, nine = make_table("4"), make_table("9")
+    session = seat(four)
+    ticket = sent(session, product)
+    run("table.session.transfer", {"id": str(session.id), "to_table_id": str(nine.id)}, ctx_for(EMPLOYEE))
+
+    run("sale.order.void_ordered", {"order_id": str(session.order_id)}, ctx_for(permissions={"*"}))
+
+    cancelled = run("kitchen.ticket.get", {"ticket_id": str(ticket.id)})
+    assert (cancelled.label, cancelled.status) == ("Table 9", "cancelled")
