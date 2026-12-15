@@ -126,11 +126,11 @@ sus BD, los dos `runserver` y, pase lo que pase, la limpieza.
   la puerta del SaaS hasta que termina, y ver en otra pestaña, sin recargar, un elemento recién creado); y los textos
   enteros de la agenda «Por profesional», por día y por semana, en español y con nombres largos, y de una respuesta del
   asistente con una tabla, que cabe en su burbuja en español y en inglés, en su panel y en la conversación de un
-  informe (`screens-text-fits.spec.ts`, en los tres tamaños y midiendo en Arial, la misma fuente en todas las máquinas).
-  El recorrido de todas las
-  pantallas de las apps de los recorridos de peluquería y restaurante, y el de las hojas de un registro (una tarea, un
-  proyecto, un grupo de suplementos, un bono), la bandeja de correo y el aviso de una subida, de la misma spec, corren cada noche con el resto
-  de la e2e: no caben en el tope del humo. Cualquier texto cortado los hace caer, con una captura de dónde salió.
+  informe (`screens-text-fits.spec.ts`, en los tres tamaños y midiendo en Roboto, la fuente de las tabletas, que la
+  propia prueba carga). El recorrido de todas las pantallas de todas las apps, el de las pantallas de un registro y el
+  de las hojas de un registro, la bandeja de correo y el aviso de una subida, de la misma spec (sus tests `@screens`),
+  no caben en el tope del humo: corren en su propio job, `screens`, sobre las apps cuya interfaz cambia la rama (abajo,
+  «Despliegue»), y cada noche sobre todas. Cualquier texto cortado los hace caer, con una captura de dónde salió.
   Nada del grupo fiscal llega a la AEAT: el runner no tiene pasarela de envío ni certificados, y sus
   tests caen si un registro va al entorno de producción de la AEAT. Tampoco pide un PDF al servidor (la factura se
   imprime desde el navegador), así que el job no instala WeasyPrint. `.github/scripts/workflows.test.sh` lleva la
@@ -604,7 +604,15 @@ sola cada tarde (plan `knowledge/raw/plans/2026-10-14-entorno-pre.md`, ERPlora/k
    humo de navegador: no corren en una rama que solo cambia ficheros propios del servidor (su Python, los
    catálogos `.po` de Django y los `WORKBOOK`), salvo los que lee Vitest (los `apps.py`, el Python de `base/`,
    `config/` y los módulos que leen las claves del `.env` de la e2e). El check sale verde con esos dos saltados
-   solo si los saltó la selección. La cola de fusión, `main` y `pre` corren siempre todo.
+   solo si los saltó la selección. El mismo job elige qué pantallas mide el recorrido de textos (los tests `@screens`
+   de `screens-text-fits.spec.ts`, en el job `screens`; `scripts/affected_screens.py`): las de las apps cuya interfaz
+   cambia la rama (su `frontend/`, sus plantillas y estáticos, su `apps.py`) y las de las apps cuyo frontend importa el
+   suyo; las de todas si cambia lo que comparten todas las pantallas (el `frontend/`, las plantillas y los estáticos de
+   `base/`, el shell, `@erplora/ui`, las dependencias y el build) o el propio recorrido; ninguna si la rama no cambia
+   interfaz. Van en grupos de hasta 13 apps, un job por grupo, en paralelo con el humo y más cortos que él, así que
+   no alargan la rama: una PR que corta un texto en un tamaño sale en rojo con la pantalla, el tamaño y el texto. La
+   cola de fusión, `main` y `pre` corren siempre todo lo demás; el recorrido de textos ya corrió en la rama, y cada
+   noche recorre todas las apps.
 2. Si `pre` avanzó, se integra `origin/pre` en la rama y se vuelve a empujar.
 3. Con el check en verde, `git push origin <rama>:pre` (fast-forward): `deploy.yml` prueba, construye
    la imagen y la despliega en pre; si estaba apagada, la enciende. Sin release: las releases son de

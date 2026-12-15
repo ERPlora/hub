@@ -1,12 +1,13 @@
 name: test
 
 # The tests of every push (ci.yml on any branch but main and pre, and on each entry of the merge queue;
-# deploy.yml on main and pre before it deploys), in five jobs that run side by side: python (pytest over Postgres, in a matrix of shards,
+# deploy.yml on main and pre before it deploys), in six jobs that run side by side: python (pytest over Postgres, in a matrix of shards,
 # each spread over its runner's CPUs with pytest-xdist, on the tests the job select chose), frontend (the SPA's lint, typecheck, Vitest and build),
-# scripts (workflow and script lints and the script tests), smoke (the browser smoke) and reports_runner (the tests of
-# the reports runner, reports_runner/). frontend and smoke wait for select too, which skips both on a working branch that
-# changes only the server's own files. The job `test` waits for them all: called as the job `test`, its check is
-# "test / test", the one main and pre require.
+# scripts (workflow and script lints and the script tests), smoke (the browser smoke), screens (the text walk over the
+# screens of the apps whose interface a working branch changes) and reports_runner (the tests of the reports runner,
+# reports_runner/). frontend and smoke wait for select too, which skips both on a working branch that changes only the
+# server's own files, and screens on one that changes no interface, as on main, pre and the merge queue. The job `test`
+# waits for them all: called as the job `test`, its check is "test / test", the one main and pre require.
 
 on:
   workflow_call:
@@ -35,7 +36,8 @@ jobs:
   # those files, in the whole suite's shards (no more than the test files chosen). Anything it cannot work out runs the
   # whole suite, with a warning in the log.
   # And whether frontend and smoke run: not on a branch that changes only the server's own files, which the frontend never
-  # reads; the merge queue, main and pre give no base, so they run both.
+  # reads; the merge queue, main and pre give no base, so they run both. And the groups of apps whose screens the text
+  # walk measures (scripts/affected_screens.py): none without a base.
   select:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -45,6 +47,7 @@ jobs:
       paths: ${{ steps.affected.outputs.paths }}
       shards: ${{ steps.affected.outputs.shards }}
       frontend: ${{ steps.affected.outputs.frontend }}
+      screens: ${{ steps.screens.outputs.screens }}
     steps:
       # The whole history, origin/main included: the branch is compared with where it left it.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,6 +59,11 @@ jobs:
         env:
           AFFECTED_BASE: ${{ inputs.affected-base }}
         run: python3 scripts/affected_tests.py --base "$AFFECTED_BASE" --shards 6 >> "$GITHUB_OUTPUT"
+      - name: The screens the text walk measures
+        id: screens
+        env:
+          AFFECTED_BASE: ${{ inputs.affected-base }}
+        run: python3 scripts/affected_screens.py --base "$AFFECTED_BASE" >> "$GITHUB_OUTPUT"
 
   # pytest in shards (hub#1185): the suite grows every day and GitHub's runners take from 18 to 29 min over the same
   # commit, so a single job of 30 minutes was cut without a failing test, PRs and main's deploy with it. Each job of
@@ -307,6 +315,50 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # The text walk (the tests tagged @screens of tests/e2e/screens-text-fits.spec.ts) over the screens of the apps whose
+  # interface the branch changes, and of the apps whose frontend imports them: a text the change cuts at one of the
+  # sizes, in Spanish or in English, turns the PR red, naming the screen, the size and the text, with a screenshot. select
+  # chooses the apps (every app when the branch changes what every screen shares) in groups, one job each, side by side
+  # with the smoke and shorter than it; a branch that changes no interface, and main, pre and the merge queue, skip it:
+  # the nightly walks every app.
+  screens:
+    needs: [select]
+    if: ${{ needs.select.outputs.screens != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 34
+    strategy:
+      fail-fast: false
+      matrix:
+        apps: ${{ fromJSON(needs.select.outputs.screens) }}
+    permissions:
+      contents: read
+    steps:
+      # The whole history, as nightly_e2e.py expects of a clone: it fetches origin and checks this commit out in a
+      # worktree of its own, with its submodules.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/e2e-stack
+        with:
+          saas-read-key: ${{ secrets.SAAS_READ_KEY }}
+      - name: The texts of the screens of these apps
+        env:
+          NIGHTLY_DIR: ${{ runner.temp }}/hub-screens-e2e
+          NIGHTLY_HUB_REF: ${{ github.sha }}
+          NIGHTLY_GREP: "@screens"
+          NIGHTLY_MAX_MINUTES: "25"
+          TEXT_FITS_APPS: ${{ matrix.apps }}
+        run: python3 scripts/nightly_e2e.py --spec tests/e2e/screens-text-fits.spec.ts
+      # The run's log, both runservers' logs and Playwright's output (the screenshot of each size that cut a text).
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/hub-screens-e2e/runs/
+          if-no-files-found: ignore
+          retention-days: 14
+
   # The reports runner (reports_runner/), the Lambda function that runs a report block's Python: a uv project of its own,
   # with the libraries of its image, so its tests run in it, apart from the Hub's suite. reports-runner.yml builds and
   # pushes its image.
@@ -328,11 +380,11 @@ jobs:
         working-directory: reports_runner
         run: uv run --locked pytest -q
 
-  # The check main and pre require ("test / test"): green only when every job is, but frontend and smoke when select
-  # skipped them. It runs even when one fails or is skipped, so the check never ends up skipped (which counts as passed).
+  # The check main and pre require ("test / test"): green only when every job is, but frontend, smoke and screens when
+  # select skipped them. It runs even when one fails or is skipped, so the check never ends up skipped (which counts as passed).
   # Not in a cancelled run (a newer push to the branch replaces it): it would wait for a runner and hold the new run.
   test:
-    needs: [select, python, frontend, scripts, smoke, reports_runner]
+    needs: [select, python, frontend, scripts, smoke, screens, reports_runner]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -343,16 +395,19 @@ jobs:
         env:
           RESULTS: >-
             select=${{ needs.select.result }} python=${{ needs.python.result }} frontend=${{ needs.frontend.result }}
-            scripts=${{ needs.scripts.result }} smoke=${{ needs.smoke.result }}
+            scripts=${{ needs.scripts.result }} smoke=${{ needs.smoke.result }} screens=${{ needs.screens.result }}
             reports_runner=${{ needs.reports_runner.result }}
-          # Only once select has passed and said the branch changes only the server's own files.
-          SKIPPED_BY_SELECTION: ${{ needs.select.outputs.frontend == 'false' && 'frontend smoke' || '' }}
+          # Only once select has passed and said the branch changes only the server's own files, or no interface.
+          SKIPPED_BY_SELECTION: >-
+            ${{ format('{0} {1}', needs.select.outputs.frontend == 'false' && 'frontend smoke' || '',
+            needs.select.outputs.screens == '[]' && 'screens' || '') }}
         run: |
+          read -ra skipped <<< "$SKIPPED_BY_SELECTION"
           failed=""
           for result in $RESULTS; do
             job="${result%%=*}"
             outcome="${result#*=}"
-            if [ "$outcome" = skipped ] && [[ " $SKIPPED_BY_SELECTION " == *" $job "* ]]; then
+            if [ "$outcome" = skipped ] && [[ " ${skipped[*]} " == *" $job "* ]]; then
               continue
             fi
             if [ "$outcome" != success ]; then
@@ -363,4 +418,4 @@ jobs:
             echo "::error::not every test job passed:$failed"
             exit 1
           fi
-          echo "every test job passed${SKIPPED_BY_SELECTION:+ (skipped by select: $SKIPPED_BY_SELECTION)}"
+          echo "every test job passed${skipped[*]:+ (skipped by select: ${skipped[*]})}"

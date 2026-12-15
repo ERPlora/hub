@@ -29,7 +29,7 @@ from apps.invoice.services.writes import _now, _result, _today
 from apps.invoice.withholding import columns
 from apps.tax.models import TaxRule
 from apps.tax.queries.calculation import round_half_up
-from base.business import business_zone
+from base.business import COUNT_UNIT, business_zone
 
 SALE_NOT_INVOICED = _(
     "The sale %(number)s has no invoice yet: its rectification waits for it."
@@ -159,9 +159,12 @@ def _sale_document(sale_id, number: str) -> Invoice:
     return Invoice.objects.select_for_update().get(pk=document.pk)
 
 
-def _quantity_text(quantity: Decimal) -> str:
-    """«2», «0.25»: a quantity without the zeros its three decimals add."""
-    return f"{quantity.normalize():f}"
+def _returned_text(item) -> str:
+    """What came back of a sale line: «2 × Shampoo», «0.25 kg × Prawns», the quantity without the zeros its three
+    decimals add and with its unit unless it counts units."""
+    line = item.sale_line
+    unit = "" if line.unit == COUNT_UNIT else f" {line.unit}"
+    return f"{item.quantity.normalize():f}{unit} × {line.name}"
 
 
 def _refund_source(ctx: OperationContext, refund_id):
@@ -176,7 +179,7 @@ def _refund_source(ctx: OperationContext, refund_id):
 
 def _refund_concept(refund) -> str:
     """What came back: «2 × Shampoo, 1 × Wax», or the reason of a refund of money only."""
-    returned = [f"{_quantity_text(item.quantity)} × {item.sale_line.name}" for item in refund.lines]
+    returned = [_returned_text(item) for item in refund.lines]
     return ", ".join(returned) or refund.reason
 
 
@@ -197,9 +200,7 @@ def _returned_by_key(refund) -> dict[fiscal.FiscalKey, tuple[int, str]] | None:
         weights[key] = weights.get(key, 0) + round_half_up(
             Decimal(line.line_total) * item.quantity / line.quantity
         )
-        texts.setdefault(key, []).append(
-            f"{_quantity_text(item.quantity)} × {line.name}"
-        )
+        texts.setdefault(key, []).append(_returned_text(item))
     return {key: (weights[key], ", ".join(texts[key])) for key in weights}
 
 

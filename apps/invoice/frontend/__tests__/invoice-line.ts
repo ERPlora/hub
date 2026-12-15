@@ -7,6 +7,7 @@ export const invoiceLine = (over: Partial<InvoiceLineOut> = {}): InvoiceLineOut 
   kind: 'item',
   description: 'Course',
   quantity: '2.000',
+  unit: '',
   unit_price: '1000.00',
   discount_amount: 0,
   tax_rate: '21.00',

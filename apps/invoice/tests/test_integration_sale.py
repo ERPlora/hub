@@ -15,6 +15,7 @@ from live.models import OutboxEvent
 
 from apps.invoice.models import Invoice, InvoiceSeries
 from apps.invoice.tests.conftest import A, HUB_DB, ISSUER, ctx_for, deliver, run
+from apps.invoice.tests.refunded import refund
 from apps.sale import events as sale_events
 from apps.sale.models.sales import Sale, SaleLine
 from apps.verifactu.models.records import Record
@@ -34,20 +35,6 @@ def shelf(product):
     product("Wax", "WAX", 605, "product.generic")
     product("Menu", "MNU", 1100, "restaurant.food")
     product("Physio", "PHY", 4000, "service.health")
-
-
-def refund(sale, amount, reason="Broken", lines=()):
-    payment = Sale.objects.get(pk=sale.id).payments.get()
-    run(
-        "sale.sale.refund",
-        {
-            "sale_id": str(sale.id),
-            "reason": reason,
-            "allocations": [{"payment_id": str(payment.id), "amount": amount}],
-            "lines": list(lines),
-        },
-    )
-    return deliver("sale.sale.refunded")
 
 
 def keys(invoice):

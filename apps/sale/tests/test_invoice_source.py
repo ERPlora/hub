@@ -76,11 +76,12 @@ def charged(product) -> Sale:
 
 
 def as_charged(line) -> tuple:
-    """What a line keeps of its charge: the fiscal key it was charged with and what it cost."""
+    """What a line keeps of its charge: how much of what unit, the fiscal key it was charged with and what it cost."""
     return (
         line.id,
         line.name,
         line.quantity,
+        line.unit,
         line.line_total,
         line.tax_category_key,
         line.tax_rate,

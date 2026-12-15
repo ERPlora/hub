@@ -6,8 +6,10 @@
 // business's when it was issued), with the decimals the server counts it in (`currency_decimals`; the browser's
 // Intl gives the forint none): without one, an amount is a dash, never the euro by default nor guessed decimals. A quantity is
 // written with the platform's `formatQuantity` («2.000» → «2», «1500.000» → «1.500»), as every screen writes it.
+import { quantityWithUnit } from '@erplora/ui/components';
+
 import type { Money } from '../../../../base/frontend/lib/money';
-import { formatMoney as writeMoney } from '../../../../base/frontend/lib/money';
+import { formatMoney as writeMoney, perUnitPrice } from '../../../../base/frontend/lib/money';
 
 export type { Money };
 export { amountFilterErrors, filterCents, useBusinessMoney } from '../../../../base/frontend/lib/money';
@@ -76,6 +78,23 @@ export function formatUnitPrice(cents: string | number | null | undefined, local
   if (missing(cents)) return '—';
   const decimals = money?.decimals ?? NO_MONEY_DECIMALS;
   return moneyFormat(locale, money, decimals, decimals + 2).format(Number(cents) / 10 ** decimals);
+}
+
+/** What a document's line says of how much and at what price: a quote's line, or an invoice's of units, has no unit. */
+interface MeasuredLine {
+  quantity: string;
+  unit?: string;
+  unit_price: string;
+}
+
+/** A line's quantity with the unit it is counted in («0,25 kg»; «2» for units). */
+export function lineQuantity(line: MeasuredLine, locale: string): string {
+  return quantityWithUnit(line.quantity, line.unit ?? '', locale);
+}
+
+/** A line's price WITHOUT VAT, per the unit its quantity is counted in («29,08 € / kg»; «10,00 €» for units). */
+export function linePrice(line: MeasuredLine, locale: string, money?: Money): string {
+  return perUnitPrice(formatUnitPrice(line.unit_price, locale, money), { price_quantity: 1, pricing_unit: line.unit ?? '' }, locale);
 }
 
 /** A rate («21.00» → «21%», «5.20» → «5,2 %»); nothing to show is «—». */

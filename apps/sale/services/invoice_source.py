@@ -41,6 +41,7 @@ def _charged(line: SaleLine) -> dict:
         "id": line.id,
         "name": line.name,
         "quantity": line.quantity,
+        "unit": line.unit,
         "line_total": line.line_total,
         "tax_category_key": line.tax_category_key,
         "tax_rate": line.tax_rate,
