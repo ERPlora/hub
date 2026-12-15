@@ -3243,7 +3243,7 @@ that screen tells them.
 Involved: BASE-F92, BASE-F99
 
 ### BASE-F97 Confirm an action before it runs
-<!-- from WORKBOOK.md sha256:6da095720396 -->
+<!-- from WORKBOOK.md sha256:f3aaa293d82b -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Assistant confirmation card
@@ -3363,7 +3363,10 @@ Steps:
      in that action's app even when their role does not let them see its list, as whoever may change a record sees it
      on its page: with a role that records payments without seeing them, "deactivate the bbva account" shows
      "Deactivate in Payments: Cuenta BBVA 4821"; what belongs to another app is read with what that app lets them, or
-     with the permission the action takes it with. A tax category also carries the rate it charges today
+     with the permission the action takes it with. Only an action that changes data lends its permission, never a list
+     or a query, and VeriFactu's cards always read with the person's own permissions. What the action also does
+     inside is not lent either: converting a quote issues its invoice, so a role that only makes quotes gets no card.
+     A tax category also carries the rate it charges today
      in the business's country and region, as the **Sections** screen does ("Tax category: Product — generic · 21%");
      without a rule in force, its name alone, and its name alone too in a rule of Taxes, which carries its own country
      and its own rate. Adding a product says it on its line, after the name and the price ("Create in Inventory: Spoon ·

@@ -3241,7 +3241,10 @@ Pasos:
      no lo pone, nunca por su código. Quien puede hacer la acción lee lo que la tarjeta busca en la app de esa acción
      aunque su rol no le deje ver su lista, como quien puede cambiar un registro lo ve en su ficha: con un rol que
      registra pagos sin verlos, «desactiva la cuenta bbva» saca «Desactivar en Pagos: Cuenta BBVA 4821»; lo de otra
-     app lo lee con lo que esa app le deje o con el permiso con que la acción lo toma. Una categoría fiscal lleva además el tipo que cobra hoy en el país y la región
+     app lo lee con lo que esa app le deje o con el permiso con que la acción lo toma. Solo presta su permiso una
+     acción que cambia datos, nunca una lista ni una consulta, y las tarjetas de VeriFactu leen siempre con los
+     permisos de la persona. Lo que la acción hace además por dentro tampoco se presta: convertir un presupuesto emite
+     su factura, así que con un rol que solo hace presupuestos no sale tarjeta. Una categoría fiscal lleva además el tipo que cobra hoy en el país y la región
      del negocio, como la pantalla **Secciones** («Categoría fiscal: Producto — general · 21 %»); sin una regla en
      vigor, solo su nombre, y también solo su nombre en una regla de Impuestos, que lleva su propio país y su propio
      tipo. El alta de un producto la dice en su línea, tras el nombre y el precio («Crear en Inventario: Cuchara · Precio:
