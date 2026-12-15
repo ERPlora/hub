@@ -1,19 +1,23 @@
 <script setup lang="ts">
-// A station's dialog (WORKBOOK «Pantallas · Estaciones»; KITCHEN-F01, F02): Name («e.g. Grill»), Colour (the
+// A station's dialog (WORKBOOK «Pantallas · Estaciones»; KITCHEN-F01, F02, F04): Name («e.g. Grill»), Colour (the
 // chip of the display), Destination (screen and paper, screen only, paper only), Printer function (Kitchen,
-// Bar), Printer (the printer of its function, or one of the business's printers, read from Printing as it opens) and
-// Active. «Create station»; editing, «Save» with only what changed. A refusal shows in the dialog and what was typed
-// stays.
+// Bar), Printer (the printer of its function, or one of the business's printers, read from Printing as it opens), the
+// categories and single products it receives (Inventory's catalogue, read as it opens) and Active. «Create station»;
+// editing, «Save» with only what changed. The station is saved first and then what it receives, so a station switched
+// off in the same window refuses what is new. A refusal shows in the dialog and what was typed stays; one of what a
+// new station receives leaves the window editing the station just created.
 import { FormModal } from '@erplora/ui/components';
-import { useCommand, useLiveClient } from '@erplora/ui/sdk';
+import { ApiError, useCommand, useLiveClient } from '@erplora/ui/sdk';
 import { IonInput, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
 import { computed, ref, shallowRef, watch } from 'vue';
 
-import { useUnsavedFormOnOpen } from '../../../../base/frontend/lib/unsaved-changes';
+import { useUnsavedChanges } from '../../../../base/frontend/lib/unsaved-changes';
 
+import { useStationRouting } from '../composables/useStationRouting';
 import { useT } from '../composables/useT';
 import type { Destination, PrinterUsage } from '../operations/fields';
 import type { StationOut, StationPatchIn } from '../operations/stations';
+import StationRoutingFields from './StationRoutingFields.vue';
 
 const props = defineProps<{
   /** The station being edited; `null` = «Add station». */
@@ -22,7 +26,10 @@ const props = defineProps<{
 
 const open = defineModel<boolean>('open', { default: false });
 
-const canDismiss = useUnsavedFormOnOpen('kitchen-station-form', () => form.value, open);
+/** The fields as opened, or as last saved: what is left to lose is what differs from them and what it receives. */
+const savedForm = ref('');
+const dirty = computed(() => open.value && (JSON.stringify(form.value) !== savedForm.value || routing.edits.value !== null));
+const canDismiss = useUnsavedChanges('kitchen-station-form', dirty);
 const emit = defineEmits<{ saved: [station: StationOut] }>();
 
 /** The palette of the old module's chips; the first is the factory colour. */
@@ -52,8 +59,20 @@ const t = useT();
 const client = useLiveClient();
 const creation = useCommand('kitchen.station.create');
 const update = useCommand('kitchen.station.update');
-const pending = computed(() => creation.pending.value || update.pending.value);
-const error = computed(() => (props.station ? update.error.value : creation.error.value));
+/** The station the window saves: the one being edited, or the one it has just created. */
+const current = ref<StationOut | null>(props.station);
+const routing = useStationRouting(() => current.value?.id ?? null);
+const pending = computed(() => creation.pending.value || update.pending.value || routing.pending.value);
+/** Whether this save already saved the station: a refusal of what it receives then says so. */
+const stationSaved = ref(false);
+/** What the window refuses itself, before any call: something new for a station switched off. */
+const refusal = shallowRef<ApiError | null>(null);
+const routingRefusal = computed(() => {
+  const refused = routing.error.value;
+  if (!refused || !stationSaved.value) return refused;
+  return new ApiError(refused.status, refused.code, t('kitchen.stations.form.savedNotReceiving', { reason: refused.message }), refused.fields);
+});
+const error = computed(() => refusal.value ?? routingRefusal.value ?? (current.value ? update.error.value : creation.error.value));
 
 function fromStation(station: StationOut | null): Form {
   if (!station) return { name: '', color: PALETTE[0][0], destination: 'both', printer_usage: 'kitchen', printer_name: '', is_active: true };
@@ -78,10 +97,15 @@ watch(
   () => [open.value, props.station?.id] as const,
   ([isOpen]) => {
     if (!isOpen) return;
+    current.value = props.station;
     form.value = fromStation(props.station);
+    savedForm.value = JSON.stringify(form.value);
+    refusal.value = null;
     creation.error.value = null;
     update.error.value = null;
+    routing.error.value = null;
     void readPrinters();
+    void routing.read();
   },
   { immediate: true },
 );
@@ -102,7 +126,7 @@ const printersHint = computed(() => {
   if (printers.value === 'failed') return t('kitchen.stations.form.printersFailed');
   return printers.value?.length === 0 ? t('kitchen.stations.form.printersNone') : undefined;
 });
-const title = computed(() => (props.station ? t('kitchen.stations.form.editTitle', { name: props.station.name }) : t('kitchen.stations.form.createTitle')));
+const title = computed(() => (current.value ? t('kitchen.stations.form.editTitle', { name: current.value.name }) : t('kitchen.stations.form.createTitle')));
 const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
 const invalid = (message: string | undefined) => ({ 'ion-invalid': !!message, 'ion-touched': !!message });
 
@@ -119,11 +143,30 @@ function patch(station: StationOut): StationPatchIn {
   return out;
 }
 
+const unchanged = (station: StationOut): boolean => Object.keys(patch(station)).length === 1;
+const created = () => ({ ...form.value, name: form.value.name.trim(), printer_name: form.value.printer_name.trim() });
+
+/** Creates or changes the station and starts again from it as saved; one whose fields are as they were is left alone
+ *  when only what it receives changed. */
+async function saveStation(station: StationOut | null): Promise<StationOut> {
+  if (station && unchanged(station) && routing.changed.value) return station;
+  const saved = station ? await update.run(patch(station)) : await creation.run(created());
+  current.value = saved;
+  savedForm.value = JSON.stringify(form.value);
+  stationSaved.value = true;
+  return saved;
+}
+
 async function save(): Promise<void> {
+  stationSaved.value = false;
+  routing.error.value = null;
+  // The server refuses it too; said here, nothing is saved halfway.
+  refusal.value = !form.value.is_active && routing.adds.value ? new ApiError(409, 'kitchen.station_inactive', t('kitchen.stations.form.inactive')) : null;
+  if (refusal.value) return;
   let saved: StationOut;
   try {
-    if (props.station) saved = await update.run(patch(props.station));
-    else saved = await creation.run({ ...form.value, name: form.value.name.trim(), printer_name: form.value.printer_name.trim() });
+    saved = await saveStation(current.value);
+    if (routing.changed.value) saved = await routing.save(saved.id);
   } catch {
     return; // The dialog paints the error; what was typed stays.
   }
@@ -138,7 +181,7 @@ async function save(): Promise<void> {
     :can-dismiss="canDismiss"
     testid="kitchen-station-form"
     :title="title"
-    :submit-label="station ? t('kitchen.stations.form.save') : t('kitchen.stations.form.create')"
+    :submit-label="current ? t('kitchen.stations.form.save') : t('kitchen.stations.form.create')"
     :pending="pending"
     :error="error"
     :submit-disabled="!form.name.trim()"
@@ -238,6 +281,13 @@ async function save(): Promise<void> {
             {{ printer.label }}
           </ion-select-option>
         </ion-select>
+        <StationRoutingFields
+          :options="routing.options.value"
+          :picked="routing.picked.value"
+          :state="routing.state.value"
+          :notices="routing.notices.value"
+          @pick="routing.pick"
+        />
         <ion-toggle
           data-testid="kitchen-station-form-is_active"
           label-placement="end"

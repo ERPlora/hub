@@ -165,7 +165,8 @@ test('Tickets, Stations and History tell what happened', async ({ browser }) => 
 
     await page.goto('/kitchen/stations');
     await expect(shown(page).locator('[data-testid=kitchen-stations-row]').filter({ hasText: STATION }).first()).toBeVisible();
-    await expect(shown(page).locator('[data-testid=kitchen-routing-row]').filter({ hasText: `E2E Kit ${STAMP} Burger` }).first()).toBeVisible();
+    // Its «Receives» says the burger routed to it through Kitchen's API.
+    await expect(shown(page).locator('[data-testid=kitchen-stations-row]').filter({ hasText: STATION }).first()).toContainText('1 product');
     await shots(page, 'kitchen-stations', async (p) => {
       await expect(shown(p).locator('[data-testid=kitchen-stations-row]').filter({ hasText: STATION }).first()).toBeVisible();
     });

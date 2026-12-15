@@ -2,7 +2,6 @@
 import type { Business } from '../../../../base/frontend/operations/business';
 import type { BoardOut } from '../operations/board';
 import type { LogOut } from '../operations/history';
-import type { RouteOut } from '../operations/routing';
 import type { SettingsOut } from '../operations/settings';
 import type { StationOut } from '../operations/stations';
 import type { ItemOut, TicketOut, TicketRowOut } from '../operations/tickets';
@@ -133,17 +132,8 @@ export function station(id: string, fields: Partial<StationOut> = {}): StationOu
     is_active: true,
     in_progress: 0,
     routes: 0,
-    ...fields,
-  };
-}
-
-export function route(targetId: string, fields: Partial<RouteOut> = {}): RouteOut {
-  return {
-    kind: 'product',
-    target_id: targetId,
-    target_name: 'Burger',
-    station_id: 'st-grill',
-    station_name: 'Grill',
+    category_names: [],
+    product_count: 0,
     ...fields,
   };
 }

@@ -39,6 +39,7 @@ NOT_THE_EMPLOYEES = {
     "kitchen.station.delete",
     "kitchen.routing.set",
     "kitchen.routing.clear",
+    "kitchen.routing.replace",
     "kitchen.settings.update",
 }
 
@@ -213,6 +214,7 @@ OWN_WORDS_EN = [
     ("kitchen.log.list", "who voided number 15 yesterday?"),
     ("kitchen.routing.clear", "stop sending desserts anywhere"),
     ("kitchen.routing.list", "where do drinks and desserts go?"),
+    ("kitchen.routing.replace", "from now on the bar gets only the wines and the beers, nothing more"),
     ("kitchen.routing.set", "drinks should come out at the Bar"),
     ("kitchen.settings.get", "at what minute does it turn amber?"),
     ("kitchen.settings.update", "make it go red sooner"),

@@ -1612,6 +1612,11 @@
               "renew": "Change the dishes"
             }
           },
+          "kitchen": {
+            "routing": {
+              "replace": "Set what it receives"
+            }
+          },
           "modifier": {
             "link": {
               "replace": "Set what it applies to"

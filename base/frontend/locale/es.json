@@ -1612,6 +1612,11 @@
               "renew": "Cambiar los platos"
             }
           },
+          "kitchen": {
+            "routing": {
+              "replace": "Fijar lo que recibe"
+            }
+          },
           "modifier": {
             "link": {
               "replace": "Fijar a qué se aplica"

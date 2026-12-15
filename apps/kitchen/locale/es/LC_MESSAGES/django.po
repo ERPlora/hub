@@ -572,6 +572,12 @@ msgstr "Platos"
 msgid "Station colour"
 msgstr "Color de la estación"
 
+msgid "Categories it receives"
+msgstr "Categorías que recibe"
+
+msgid "Single products"
+msgstr "Productos sueltos"
+
 #: schemas.py:486
 msgid "From check"
 msgstr "Cuenta de origen"
