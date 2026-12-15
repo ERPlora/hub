@@ -1,6 +1,6 @@
 // flow: APPOINTMENT-F01, APPOINTMENT-F27, BASE-F95, REPORTS-F02, TASK-F04, TASK-F13, FLOW-F11, BASE-F30, BASE-F35, BASE-F37 — every screen of every app
 // of the Hub (journey-screens.ts), in Spanish and in English and with names as long as real ones (text-fits-seed.ts), at
-// the three sizes and in Roboto, the font the tablets draw it in, reads its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no field's hint
+// the three sizes and on a phone of 320, in Roboto, the font the tablets draw it in, reads its texts whole (text-cut.ts): no text cut by its box with no title to read it whole, no field's hint
 // longer than its field, no short word split over two lines, and nothing past the right edge of the page. Every screen
 // of one record of every app, its id in the address, opens a record of the seed's, in Spanish and in English, and one
 // with none fails: an automation's editor, with each kind of step open with its «More options», the labels of their
@@ -12,9 +12,9 @@
 // gives it whole is not enough; nor is it for what a screen of the walk must show whole (`WHOLE`). A cut already seen that waits on its issue is declared below with it (`DECLARED`): it is
 // still measured, and the walk fails as well when a declared one no longer shows, so its line goes with its fix.
 // The sections of Settings › Data & copies, behind their tab, read whole in both languages, the options of a choice too.
-// The assistant's answer with a table as wide as a real one fits its bubble at the three sizes, in its panel (beside the
+// The assistant's answer with a table as wide as a real one fits its bubble at the three sizes and at 320, in its panel (beside the
 // screen, over it on a phone) and in a report's conversation: its cells break their text over lines and nothing in it
-// scrolls sideways. The website editor and its preview's page read whole at the three sizes and on a tablet turned
+// scrolls sideways. The website editor and its preview's page read whole at the three sizes, at 320 and on a tablet turned
 // sideways with the assistant docked: a computer's window, with less room for the screen than a tablet held upright.
 // Every step that waits on the browser has a time limit (within-time.ts): a page that never answers fails its test.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
@@ -45,14 +45,16 @@ interface Size {
   assistant?: boolean;
 }
 
+/** The three sizes, and the narrowest phone the market still supports: what fits at 375 may not at 320. */
 const SIZES: readonly Size[] = [
   { label: '1440', width: 1440, height: 900 },
   { label: '820', width: 820, height: 1180 },
   { label: '375', width: 375, height: 667 },
+  { label: '320', width: 320, height: 568 },
 ];
 
-/** The sizes of the nightly walk: the three, and the tablet with the assistant docked beside the screen. */
-const NIGHT_SIZES: readonly Size[] = [SIZES[0], SIZES[1], { label: '820-assistant', width: 820, height: 1180, assistant: true }, SIZES[2]];
+/** The sizes of the nightly walk: those, and the tablet with the assistant docked beside the screen. */
+const NIGHT_SIZES: readonly Size[] = [SIZES[0], SIZES[1], { label: '820-assistant', width: 820, height: 1180, assistant: true }, ...SIZES.slice(2)];
 
 /** A tablet turned sideways with the assistant docked: past the side menu and the panel, the screen keeps about 620 px. */
 const SIDEWAYS_ASSISTANT: Size = { label: '1280-assistant', width: 1280, height: 800, assistant: true };
@@ -311,7 +313,7 @@ test.afterAll(async () => {
   await context.close();
 });
 
-test('the agenda «By professional», by day and by week, reads its customers and services whole at the three sizes @smoke', async () => {
+test('the agenda «By professional», by day and by week, reads its customers and services whole at the three sizes and on a phone of 320 @smoke', async () => {
   test.setTimeout(180_000);
   const seen = await agendaCuts(SIZES);
   expect(seen.map(described), 'texts cut').toEqual([]);
@@ -331,7 +333,7 @@ async function recordCuts(records: readonly RecordScreen[], sizes: readonly Size
 }
 
 for (const language of LANGUAGES) {
-  test(`every screen of one record of every app opens a record of the seed's and reads its texts whole, in ${language.name}, at the three sizes and beside the assistant`, async () => {
+  test(`every screen of one record of every app opens a record of the seed's and reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and beside the assistant`, async () => {
     test.setTimeout(60_000 * (recordScreens.length + 2));
     await speaking(language.code);
     const records = recordScreensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), hubApps());
@@ -341,7 +343,7 @@ for (const language of LANGUAGES) {
   });
 }
 
-test('the sheet of a record says whose it is, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes', async () => {
+test('the sheet of a record says whose it is, the email inbox its texts and an upload why a file was refused, whole, in Spanish, at the three sizes and on a phone of 320', async () => {
   test.setTimeout(240_000);
   await speaking('es');
   await turnOnMissing(context, A, RECORD_APPS, turnedOn);
@@ -360,14 +362,11 @@ const DATA_SECTIONS: RecordScreen[] = ['import', 'export', 'reset'].map((section
   open: (on) => expect(shown(on).locator(`[data-testid=data-section-${section}]`)).toHaveClass(/segment-button-checked/),
 }));
 
-/** Phones of 360, 340 and 320 too. 360 is the commonest Android width: at 375 the walk's Arial fits «Copia de seguridad
- *  de este negocio» to the pixel, where a phone's own font runs it 3 px past its line; at 360 no font fits it on one
- *  line. 340 and 320 are a 360 phone with Android's display size turned up, where Ionic's equal share of each tab is
- *  narrower than «Restablecer». */
-const DATA_SIZES: readonly Size[] = [
-  ...NIGHT_SIZES,
-  ...[360, 340, 320].map((width) => ({ label: String(width), width, height: 800 })),
-];
+/** Phones of 360 and 340 too. 360 is the commonest Android width: at 375 Arial fits «Copia de seguridad de este negocio»
+ *  to the pixel, where a phone's own font runs it 3 px past its line; at 360 no font fits it on one line. 340 and 320
+ *  are a 360 phone with Android's display size turned up, where Ionic's equal share of each tab is narrower than
+ *  «Restablecer». */
+const DATA_SIZES: readonly Size[] = [...NIGHT_SIZES, ...[360, 340].map((width) => ({ label: String(width), width, height: 800 }))];
 
 for (const language of LANGUAGES) {
   test(`every section of Settings › Data & copies reads its texts whole, in ${language.name}, at the three sizes, beside the assistant and on phones down to 320`, async () => {
@@ -456,7 +455,7 @@ async function previewCuts(where: string): Promise<Cuts> {
   return cuts;
 }
 
-test('the website editor and its preview read their texts whole at the three sizes and on a tablet turned sideways beside the assistant @smoke', async () => {
+test('the website editor and its preview read their texts whole at the three sizes, on a phone of 320 and on a tablet turned sideways beside the assistant @smoke', async () => {
   test.setTimeout(240_000);
   await turnOnMissing(context, A, ['website'], turnedOn);
   await speaking('es', '/website');
@@ -467,7 +466,7 @@ test('the website editor and its preview read their texts whole at the three siz
 });
 
 for (const language of LANGUAGES) {
-  test(`every screen of every app reads its texts whole, in ${language.name}, at the three sizes and beside the assistant`, async () => {
+  test(`every screen of every app reads its texts whole, in ${language.name}, at the three sizes, on a phone of 320 and beside the assistant`, async () => {
     test.setTimeout(300_000);
     await speaking(language.code);
     const screens = screensAmong(await withinTime('reading the routes', registeredRoutes(page), STEP_MS), hubApps());
