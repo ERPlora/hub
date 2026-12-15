@@ -128,6 +128,14 @@ def test_a_write_that_names_no_permission_lends_none():
     assert not for_the_card(only_the_write_s(write), nameless, read).has("payment.view_payment")
 
 
+def test_a_read_lends_none_of_its_permission_to_another():
+    """Naming the records of a list (Reports names a product's categories with the list as its operation) lends
+    nothing: only a write's card reads with the write's permission."""
+    listing, read = registry["inventory.product.list"], registry["inventory.category.get"]
+    products = OperationContext(scope=A, actor="tester", permissions=frozenset({VIEW_HOME, listing.permission}))
+    assert for_the_card(products, listing, read) is products
+
+
 def test_whoever_may_do_the_write_reads_for_its_card_with_the_write_s_permission():
     write, read = registry["payment.method.deactivate"], registry["payment.method.get"]
     ctx = for_the_card(only_the_write_s(write), write, read)
