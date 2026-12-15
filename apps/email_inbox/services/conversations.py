@@ -62,6 +62,7 @@ def _told(ctx: OperationContext, name: str, conversation: Conversation, **more) 
         "description": "Clears the unread emails of an email conversation for the whole team, as read. The mailbox "
         "does not change.",
         "risk": "normal",
+        "check": "email_inbox.conversation.find",
     },
 )
 def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
@@ -98,6 +99,7 @@ def mark_read(ctx: OperationContext, data: ConversationRefIn) -> dict:
         "Ana's email to Luis», «take it»: assignee me), or to nobody. Only managers assign somebody else or take it "
         "from somebody; «only if unassigned» never takes it from anybody.",
         "risk": "normal",
+        "check": ("email_inbox.conversation.find", "email_inbox.conversation.assignee"),
     },
 )
 def assign(ctx: OperationContext, data: AssignIn) -> dict:
@@ -139,6 +141,7 @@ def assign(ctx: OperationContext, data: AssignIn) -> dict:
         "description": "Marks an email conversation open, pending (until the other side answers) or closed (done); a new "
         "email from the other side opens it again.",
         "risk": "normal",
+        "check": "email_inbox.conversation.find",
     },
 )
 def set_status(ctx: OperationContext, data: SetStatusIn) -> dict:
@@ -187,6 +190,7 @@ def _sender(conversation: Conversation) -> str:
         "description": "Moves an email conversation to important or other; «always» does the same with the sender's "
         "next emails to that account.",
         "risk": "normal",
+        "check": "email_inbox.conversation.find",
     },
 )
 def move(ctx: OperationContext, data: MoveIn) -> dict:
@@ -246,6 +250,7 @@ def _created_card(ctx: OperationContext, conversation: Conversation) -> Customer
         "description": "Joins an email conversation to a customer card (by id or by the card's name, phone or email), "
         "creates the card from the sender's name and address, or takes the card off.",
         "risk": "normal",
+        "check": ("email_inbox.conversation.customer", "email_inbox.conversation.find"),
     },
 )
 def link_customer(ctx: OperationContext, data: LinkCustomerIn) -> dict:

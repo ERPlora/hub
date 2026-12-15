@@ -244,6 +244,11 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "customer.configure, customer.delete or customer.view, what changing (approved by a manager) and deleting a "
         "tag ask for (CUSTOMER-F28); no route and no assistant tool.",
     ),
+    "email_inbox.conversation.find": (
+        CHECKED_INSIDE,
+        "email_inbox.view or email_inbox.reply, what the writes on a conversation it checks before the assistant's card "
+        "ask for (EMAIL_INBOX-F07, F09, F15, F16, F17, F18); no route and no assistant tool.",
+    ),
     "inventory.product.check": (
         CHECKED_INSIDE,
         "inventory.adjust_stock or inventory.change_product, what the writes it checks before the assistant's card ask "
