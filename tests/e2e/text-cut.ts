@@ -2,7 +2,9 @@
 // - Cut: part of a text lies inside a box whose overflow is hidden or clip and part past its edge (more than 2 px
 //   across, more than a third of a line down), with no «…» to say there is more. Wholly past the edge is hidden on
 //   purpose (a folded panel, a slide away); a box of 1 px or less, or one clipped away whole, is the screen reader's
-//   text. A box that scrolls on an axis frees the text on that axis: the person scrolls to it.
+//   text. A box that scrolls on an axis frees the text on that axis: the person scrolls to it. Not a strip of at most
+//   five tabs the page did not make scrollable (an app's sections at the foot of the screen): it must show each whole,
+//   so a tab its edge runs through is cut there.
 // - Ellipsis: the box that cuts is the text's own block with `text-overflow: ellipsis` (which draws its «…» for a line
 //   past its content by any fraction of a pixel, so the 2 px do not apply), or its line clamp cuts the lines, and
 //   nothing gives the text whole: no `title` around it that holds it, and it is not the value an
@@ -139,10 +141,17 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
     return !!clamp && clamp !== 'none' && cs.getPropertyValue('-webkit-box-orient') === 'vertical';
   };
 
+  /** A strip of at most five tabs that the page did not make scrollable: as iOS's tab bar and Material's navigation bar,
+   *  it shows each tab whole, so when it slides its edge cuts what it runs through. */
+  const holdsWhole = (el: Element): boolean =>
+    el.localName === 'ion-segment' && !el.classList.contains('segment-scrollable') && el.querySelectorAll('ion-segment-button').length <= 5;
+  /** Whether `el` hides what lies past its left or right edge: it clips, or it is a strip of tabs that slides. */
+  const cutsX = (el: Element, cs: CSSStyleDeclaration): boolean => clips(cs.overflowX) || (scrolls(cs.overflowX) && holdsWhole(el));
+
   type Axes = { x: boolean; y: boolean };
   /** Marks free the axes on which `el` scrolls to the part of `rects` past its edge. */
-  const freeIn = (cs: CSSStyleDeclaration, rects: DOMRect[], box: Edges, free: Axes): void => {
-    if (scrolls(cs.overflowX) && pastX(rects, box)) free.x = true;
+  const freeIn = (el: Element, cs: CSSStyleDeclaration, rects: DOMRect[], box: Edges, free: Axes): void => {
+    if (scrolls(cs.overflowX) && !holdsWhole(el) && pastX(rects, box)) free.x = true;
     if (scrolls(cs.overflowY) && pastY(rects, box)) free.y = true;
   };
   /** Whether `el`, the text's own block, draws «…» in the line of `rects`: its content runs past it and the text
@@ -157,11 +166,11 @@ function scan({ whole, within }: { whole: string; within: string }): CutText[] {
   const verdictOf = (el: Element, rects: DOMRect[], free: Axes, own: boolean): 'fits' | 'hidden' | Axes => {
     const cs = style(el);
     const box = edgesOf(el);
-    freeIn(cs, rects, box, free);
-    const x = clips(cs.overflowX) && !free.x && (pastX(rects, box) || (own && drawsDots(el, rects, box)));
+    freeIn(el, cs, rects, box, free);
+    const x = cutsX(el, cs) && !free.x && (pastX(rects, box) || (own && drawsDots(el, rects, box)));
     const y = clips(cs.overflowY) && !free.y && pastY(rects, box);
     if (!x && !y) return 'fits';
-    const shows = el.clientWidth > 1 && el.clientHeight > 1 && rects.some((r) => overlaps(r, box, clips(cs.overflowX), clips(cs.overflowY)));
+    const shows = el.clientWidth > 1 && el.clientHeight > 1 && rects.some((r) => overlaps(r, box, cutsX(el, cs), clips(cs.overflowY)));
     return shows ? { x, y } : 'hidden';
   };
   /** The box that cuts `rects` and on which axes, or null: the first one, going up, that shows part and hides part. */
