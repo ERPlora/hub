@@ -19,10 +19,15 @@ INVALID_TRANSITION = _(
     "That time-off request cannot change to that status from its current one."
 )
 OWN_PENDING_ONLY = _("You can only cancel your own pending requests.")
+APPROVED_OVERLAP = _("That staff member already has approved time off in those dates.")
 
 MANAGE_TIME_OFF = "staff.manage_time_off"
-#: What a request may be cancelled from.
-CANCELLABLE = frozenset({TimeOff.Status.PENDING, TimeOff.Status.APPROVED})
+#: What each move of a request may start from (Factorial, Personio, BambooHR, Deputy).
+MOVES_FROM = {
+    "approve": frozenset({TimeOff.Status.PENDING}),
+    "reject": frozenset({TimeOff.Status.PENDING}),
+    "cancel": frozenset({TimeOff.Status.PENDING, TimeOff.Status.APPROVED}),
+}
 
 #: The time off that blocks a new request, and that Deactivate looks at.
 LIVE_TIME_OFF = (TimeOff.Status.PENDING, TimeOff.Status.APPROVED)
@@ -43,6 +48,31 @@ def load_time_off(time_off_id: UUID) -> TimeOff | None:
     return time_off
 
 
+def refuse_to_move(time_off: TimeOff, action: str) -> TimeOff:
+    """``time_off`` unless ``action`` cannot start from its status."""
+    if time_off.status not in MOVES_FROM[action]:
+        raise Conflict(str(INVALID_TRANSITION), code="staff.invalid_transition")
+    return time_off
+
+
+def refuse_to_approve(time_off: TimeOff) -> TimeOff:
+    """``time_off`` unless the approval refuses it (STAFF-F18): no longer pending, or over another approved absence of
+    the same person."""
+    refuse_to_move(time_off, "approve")
+    hours = (None, None) if time_off.is_full_day else (time_off.start_time, time_off.end_time)
+    clashes = overlapping_time_off(
+        time_off.member,
+        time_off.start_date,
+        time_off.end_date,
+        *hours,
+        statuses=(TimeOff.Status.APPROVED,),
+        exclude_id=time_off.id,
+    )
+    if clashes.exists():
+        raise Conflict(str(APPROVED_OVERLAP), code="staff.overlapping_time_off")
+    return time_off
+
+
 def refuse_to_cancel(ctx: OperationContext, time_off: TimeOff) -> TimeOff:
     """``time_off`` unless the cancel refuses it to ``ctx``'s person (STAFF-F19): without managing time off, any
     request but their own pending one, with one answer for someone else's and for theirs no longer pending."""
@@ -50,9 +80,7 @@ def refuse_to_cancel(ctx: OperationContext, time_off: TimeOff) -> TimeOff:
         user_id = actor_user_id(ctx)
         if user_id is None or time_off.member.user_id != user_id or time_off.status != TimeOff.Status.PENDING:
             raise PermissionDenied(str(OWN_PENDING_ONLY))
-    if time_off.status not in CANCELLABLE:
-        raise Conflict(str(INVALID_TRANSITION), code="staff.invalid_transition")
-    return time_off
+    return refuse_to_move(time_off, "cancel")
 
 
 def overlapping_time_off(  # noqa: PLR0913, PLR0917

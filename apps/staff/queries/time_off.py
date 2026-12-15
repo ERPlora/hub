@@ -30,7 +30,9 @@ from .time_off_reads import (
     _with_approver,
     live_time_off,
     load_time_off,
+    refuse_to_approve,
     refuse_to_cancel,
+    refuse_to_move,
 )
 
 TIME_OFF_ORDER = {
@@ -151,7 +153,32 @@ def get_time_off(ctx: OperationContext, data: ByIdIn) -> TimeOff:
     return _named(ctx, data)
 
 
-# Not an assistant tool: the request a cancel takes, checked before its card as the cancel judges it.
+# Not assistant tools: the request an approval, a rejection or a cancel takes, checked before its card as the write
+# judges it.
+@operation(
+    "staff.time_off.approvable",
+    kind="query",
+    permission="staff.manage_time_off",
+    input=ByIdIn,
+    output=TimeOffNamedOut,
+    ai=INTERNAL,
+)
+def approvable_time_off(ctx: OperationContext, data: ByIdIn) -> TimeOff:
+    return refuse_to_approve(_named(ctx, data))
+
+
+@operation(
+    "staff.time_off.rejectable",
+    kind="query",
+    permission="staff.manage_time_off",
+    input=ByIdIn,
+    output=TimeOffNamedOut,
+    ai=INTERNAL,
+)
+def rejectable_time_off(ctx: OperationContext, data: ByIdIn) -> TimeOff:
+    return refuse_to_move(_named(ctx, data), "reject")
+
+
 @operation(
     "staff.time_off.cancellable",
     kind="query",

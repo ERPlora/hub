@@ -13,12 +13,12 @@ from apps.staff import events, time_off_card
 from apps.staff.models import Member, TimeOff
 from apps.staff.queries.reads import actor_user_id, resolve_member
 from apps.staff.queries.time_off_reads import (
-    CANCELLABLE,
-    INVALID_TRANSITION,
     TIME_OFF_NOT_FOUND,
     load_time_off,
     overlapping_time_off,
+    refuse_to_approve,
     refuse_to_cancel,
+    refuse_to_move,
 )
 from apps.staff.schemas.time_off import TimeOffDetailOut, TimeOffFieldsIn, TimeOffIn, TimeOffRefIn, TimeOffRequestIn
 from base.services.sessions import acting_hub_user
@@ -28,27 +28,14 @@ from .locks import _locked_live_member
 OVERLAPPING_TIME_OFF = _(
     "That staff member already has pending or approved time off in those dates."
 )
-APPROVED_OVERLAP = _("That staff member already has approved time off in those dates.")
 NO_MEMBER_RECORD = _(
     "Your user is not linked to any staff member: ask a manager to link it."
 )
-#: The moves a time-off request may make (Factorial, Personio, BambooHR, Deputy).
+#: The status each move of a request leaves it in, and what it announces.
 TRANSITIONS = {
-    "approve": (
-        {TimeOff.Status.PENDING},
-        TimeOff.Status.APPROVED,
-        events.TIME_OFF_APPROVED,
-    ),
-    "reject": (
-        {TimeOff.Status.PENDING},
-        TimeOff.Status.REJECTED,
-        events.TIME_OFF_REJECTED,
-    ),
-    "cancel": (
-        CANCELLABLE,
-        TimeOff.Status.CANCELLED,
-        events.TIME_OFF_CANCELLED,
-    ),
+    "approve": (TimeOff.Status.APPROVED, events.TIME_OFF_APPROVED),
+    "reject": (TimeOff.Status.REJECTED, events.TIME_OFF_REJECTED),
+    "cancel": (TimeOff.Status.CANCELLED, events.TIME_OFF_CANCELLED),
 }
 
 
@@ -172,26 +159,12 @@ def _register_time_off(
         },
         "description": "Approves a pending time-off request: its hours leave the person's availability.",
         "risk": "normal",
+        "check": "staff.time_off.approvable",
     },
 )
 def approve_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None:
     """STAFF-F18: refused over another approved absence of the same person; stamps who and when."""
-    time_off = _move(data.id, "approve")
-    hours = (
-        (None, None)
-        if time_off.is_full_day
-        else (time_off.start_time, time_off.end_time)
-    )
-    clashes = overlapping_time_off(
-        time_off.member,
-        time_off.start_date,
-        time_off.end_date,
-        *hours,
-        statuses=(TimeOff.Status.APPROVED,),
-        exclude_id=time_off.id,
-    )
-    if clashes.exists():
-        raise Conflict(str(APPROVED_OVERLAP), code="staff.overlapping_time_off")
+    time_off = refuse_to_approve(_locked_time_off(data.id))
     time_off.approved_by = acting_hub_user(ctx)
     time_off.approved_at = timezone.now()
     return _finish_move(ctx, time_off, "approve", ["approved_by", "approved_at"])
@@ -219,11 +192,12 @@ def approve_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | Non
         },
         "description": "Rejects a pending time-off request.",
         "risk": "normal",
+        "check": "staff.time_off.rejectable",
     },
 )
 def reject_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None:
     """STAFF-F18."""
-    return _finish_move(ctx, _move(data.id, "reject"), "reject")
+    return _finish_move(ctx, refuse_to_move(_locked_time_off(data.id), "reject"), "reject")
 
 
 @operation(
@@ -258,11 +232,6 @@ def cancel_time_off(ctx: OperationContext, data: TimeOffRefIn) -> TimeOff | None
     return _finish_move(ctx, refuse_to_cancel(ctx, _locked_time_off(data.id)), "cancel")
 
 
-def _move(time_off_id: UUID, action: str) -> TimeOff:
-    """The request locked (``_locked_time_off``); 409 if ``action`` is not allowed from its status."""
-    return _check_move(_locked_time_off(time_off_id), action)
-
-
 def _locked_time_off(time_off_id: UUID) -> TimeOff:
     """The request with its member's row and its own row locked, the member first.
 
@@ -278,20 +247,13 @@ def _locked_time_off(time_off_id: UUID) -> TimeOff:
     return time_off
 
 
-def _check_move(time_off: TimeOff, action: str) -> TimeOff:
-    allowed_from, _, _ = TRANSITIONS[action]
-    if time_off.status not in allowed_from:
-        raise Conflict(str(INVALID_TRANSITION), code="staff.invalid_transition")
-    return time_off
-
-
 def _finish_move(
     ctx: OperationContext,
     time_off: TimeOff,
     action: str,
     extra: list[str] | None = None,
 ) -> TimeOff | None:
-    _, status, event = TRANSITIONS[action]
+    status, event = TRANSITIONS[action]
     time_off.status = status
     time_off.save(update_fields=["status", *(extra or []), "updated_at"])
     record_event(

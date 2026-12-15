@@ -521,7 +521,7 @@ en «Ausentes hoy»; Rechazada no cambia nada. No avisa a la persona ni mira sus
 ausencias puede aprobar también una suya.
 Si falla: «Ese miembro ya tiene una ausencia aprobada en esas fechas.» (al aprobar); «Esa solicitud
 de ausencia no puede pasar a ese estado desde el actual.»; «Esa
-solicitud de ausencia no existe en este negocio.».
+solicitud de ausencia no existe en este negocio.». Pedido al asistente, no sale su tarjeta: lo dice antes del «sí».
 Implicados: ninguno
 
 ### STAFF-F19 Cancelar una ausencia
@@ -668,7 +668,8 @@ Una persona o un rol dichos con palabras se buscan como los buscará la acción,
 entero: «Miembro del personal: Luis Gómez» cuando se dijo «Luis», «Rol: Estilista» cuando se dijo «estilista». Si lo
 dicho vale para varias personas o para ninguna, o el rol no existe, no sale ninguna tarjeta: el asistente oye cuáles
 encajan, o que no existe, y pregunta cuál. Tampoco sale tarjeta para lo que la acción va a rechazar, como que quien
-solo puede retirar sus ausencias pendientes cancele la de un compañero: el asistente dice por qué antes del «sí». El
+solo puede retirar sus ausencias pendientes cancele la de un compañero, o aprobar o rechazar una ausencia que ya no está
+pendiente: el asistente dice por qué antes del «sí». El
 «sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar otra
 persona encaja mejor con lo dicho, no se toca nada y sale la tarjeta nueva. Al cambiar una ficha, un rol dicho por su
 nombre manda sobre el que llega por su id, y la tarjeta enseña ese.
@@ -693,7 +694,9 @@ nombre manda sobre el que llega por su id, y la tarjeta enseña ese.
 | Las ausencias, sin motivo, con filtros y orden | ver ausencias | F17–F19 | `staff.time_off.list` |
 | Una ausencia con su motivo, sus notas y quién la aprobó | ver ausencias: las propias; con ver el detalle de ausencias, cualquiera | F08, F18 | `staff.time_off.detail` |
 | Una ausencia sin su motivo y con la `label` con la que la nombra la tarjeta del asistente (BASE-F97) | ver ausencias | F18, F19 | `staff.time_off.get` |
-| La ausencia que el asistente va a cancelar, comprobada antes de su tarjeta como la comprueba la acción (no es herramienta del asistente) | pedir ausencias | F19 | `staff.time_off.cancellable` |
+| La ausencia que el asistente va a aprobar, comprobada antes de su tarjeta como la comprueba la acción (no es herramienta del asistente) | gestionar ausencias | F18 | `staff.time_off.approvable` |
+| La ausencia que el asistente va a rechazar, igual | gestionar ausencias | F18 | `staff.time_off.rejectable` |
+| La ausencia que el asistente va a cancelar, igual | pedir ausencias | F19 | `staff.time_off.cancellable` |
 | Quién falta hoy, con el tipo de cada ausencia en el idioma de quien pregunta | ver ausencias | F20 | `staff.time_off.today` |
 | Mis ausencias, con su motivo y sus notas | ver ausencias | F08 | `staff.time_off.mine` |
 | Los ajustes | ver | F22 | `staff.settings.get` |
