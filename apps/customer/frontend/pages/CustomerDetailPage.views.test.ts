@@ -89,9 +89,12 @@ describe('CustomerDetailPage: its views', () => {
     expect(listFillProblems(m.wrapper)).toEqual([]);
   });
 
-  it('a view’s table follows its list with the card from the start, in one stream, hidden until the card arrives', async () => {
-    const m = await setup(`${CARD_PATH}?view=purchases`);
-    expect(m.params('customer.purchase.list')).toHaveLength(1);
+  it.each([
+    ['purchases', 'customer.purchase.list'],
+    ['orders', 'customer.order.list'],
+  ] as const)('the table of «%s» follows its list with the card from the start, in one stream, hidden until the card arrives', async (view, list) => {
+    const m = await setup(`${CARD_PATH}?view=${view}`);
+    expect(m.params(list)).toHaveLength(1);
     expect((m.inDoc('customer-detail-table') as HTMLElement).style.display).toBe('none');
     await m.show();
     await m.clock.advance(150);
