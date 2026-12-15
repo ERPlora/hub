@@ -157,6 +157,8 @@ test('ui:shell — a tabbar that slid on a narrow phone shows every tab whole on
   const turnedOn: string[] = [];
   try {
     await turnOnMissing(context, A, ['staff'], turnedOn);
+    // Without the strip's hint on entry: its slide would derive the edge fade again while the screen widens.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 320, height: 568 });
     await openTabbar(page, '/staff/members', 6);
     const narrow = await tabbarGeometry(page);
