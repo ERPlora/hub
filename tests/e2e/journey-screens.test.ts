@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import type { RouteRecordRaw } from 'vue-router';
 import { describe, expect, it } from 'vitest';
 
-import { hubApps, journeyApps, recordScreensAmong, type RouteInfo, screensAmong, withoutSample } from './journey-screens';
+import { appOf, hubApps, journeyApps, measuredApps, recordScreensAmong, type RouteInfo, screensAmong, withoutSample } from './journey-screens';
 
 const declared = import.meta.glob<{ default: RouteRecordRaw[] }>(['../../base/frontend/routes.ts', '../../apps/*/frontend/routes.ts'], {
   eager: true,
@@ -69,5 +69,32 @@ describe('recordScreensAmong: the pages of one record, their id in the address',
     const records = ['/customer/customers/:id', '/invoice/quotes/:id', '/invoice/quotes/:id/invoice', '/p/:slug/order/:code?'];
     const addresses = ['/customer/customers/0193a4b2-7c1d?tab=sales', '/invoice/quotes/0193/invoice', '/p/bar/order'];
     expect(withoutSample(records, addresses)).toEqual(['/invoice/quotes/:id']);
+  });
+});
+
+describe('measuredApps: the apps a walk measures', () => {
+  it('measures every app when none is named, as the nightly does', () => {
+    expect(measuredApps('')).toEqual(hubApps());
+    expect(measuredApps('  ')).toEqual(hubApps());
+  });
+
+  it('measures only the apps named, as a branch names those whose interface it changes, each once and in order', () => {
+    expect(measuredApps(' sale  customer sale ')).toEqual(['customer', 'sale']);
+    expect(measuredApps('base')).toEqual(['base']);
+  });
+
+  it('fails naming an app the Hub does not have, so a misspelt name never measures nothing', () => {
+    expect(() => measuredApps('sale sael')).toThrow(/sael/);
+  });
+});
+
+describe('appOf: the app of a screen’s address', () => {
+  it('takes the app from the first segment of the path, and base when it is no app’s', () => {
+    expect(appOf('/sale/pos')).toBe('sale');
+    expect(appOf('/expense/expenses/0193a4b2?tab=lines')).toBe('expense');
+    expect(appOf('/settings?data=import#data')).toBe('base');
+    expect(appOf('/website?tab=preview')).toBe('website');
+    expect(appOf('/employees/roles/:role')).toBe('base');
+    expect(appOf('/')).toBe('base');
   });
 });
