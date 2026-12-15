@@ -1,25 +1,34 @@
 <script setup lang="ts">
-// Price Lists (WORKBOOK «Pantallas · Tarifas»): the old module's one screen, «Price lists» on top and
-// «Discount rules» under it, each its own live table with its title (PRICING-F01 to F05, F09 to F12). A list opens its
-// detail with its prices (ListDetailPage).
+// Price Lists: the price lists and the discount rules, two views of one screen with one table each. The rules' view is
+// named after the prefix their table already gives its parameters in the address («rules.»).
+import { useViewQuery, ViewTabs } from '@erplora/ui/components';
 import { AppPage } from '@erplora/ui/shell';
+import { computed } from 'vue';
 
 import PriceListsTable from '../components/PriceListsTable.vue';
 import RulesTable from '../components/RulesTable.vue';
+import { useT } from '../composables/useT';
+
+const t = useT();
+const { view } = useViewQuery(['lists', 'rules'] as const);
+const views = computed(() => [
+  { id: 'lists' as const, label: t('pricing.views.lists') },
+  { id: 'rules' as const, label: t('pricing.views.rules') },
+]);
 </script>
 
 <template>
-  <AppPage :title="$t('pricing.title')">
-    <div class="pricing-page">
-      <PriceListsTable />
-      <RulesTable />
-    </div>
+  <AppPage
+    :title="$t('pricing.title')"
+    content-layout="fill"
+  >
+    <ViewTabs
+      v-model="view"
+      :views="views"
+      :label="$t('pricing.views.label')"
+      testid="pricing-view"
+    />
+    <PriceListsTable v-if="view === 'lists'" />
+    <RulesTable v-else />
   </AppPage>
 </template>
-
-<style scoped>
-.pricing-page {
-  display: grid;
-  gap: 8px;
-}
-</style>

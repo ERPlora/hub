@@ -1,6 +1,7 @@
 {
   "pricing": {
     "title": "Price Lists",
+    "views": { "label": "Price lists and discounts", "lists": "Price lists", "rules": "Discounts" },
     "yes": "Yes",
     "no": "No",
     "none": "—",
