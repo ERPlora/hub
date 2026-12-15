@@ -86,7 +86,6 @@ def _row(account: Account, unread: int) -> dict:
         "status": account.status,
         "status_message": account.status_message,
         "transport": account.transport,
-        "is_chat": account.is_chat,
         "unread": unread,
         "connected_at": account.connected_at,
         "synced_at": account.synced_at,

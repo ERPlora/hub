@@ -3377,7 +3377,6 @@
       "status_message": "Respuesta del servidor",
       "transport": "Acceso por",
       "signed_in_as": "Sesión iniciada como",
-      "is_chat": "La usa el chat",
       "connected_at": "Conectada el",
       "connected_by": "Conectada por",
       "unreachable_since": "Servidor sin responder desde",

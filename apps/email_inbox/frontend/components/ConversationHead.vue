@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The top of a conversation's window: the contact (and their address, when the server gives it), the account, the
-// chat's mark, and the move between «Important» and «Other» for whoever may answer.
+// The top of a conversation's window: the contact (and their address, when the server gives it), the account, and the
+// move between «Important» and «Other» for whoever may answer.
 import { UserAvatar } from '@erplora/ui/components';
 import { HubIcon, useSession } from '@erplora/ui/shell';
 import { computed } from 'vue';
@@ -36,14 +36,9 @@ const showAddress = computed(() => !!props.conversation.contact_address && props
           class="ei-head__account"
           data-testid="email-inbox-head-account"
         >
-          <HubIcon :name="conversation.channel === 'chat' ? 'ion:chatbubbles-outline' : 'ion:mail-outline'" />
+          <HubIcon name="ion:mail-outline" />
           {{ conversation.account_address }}
         </span>
-        <span
-          v-if="conversation.channel === 'chat'"
-          class="ei-head__chat"
-          data-testid="email-inbox-chat-mark"
-        >{{ $t('email_inbox.inbox.chatMark') }}</span>
       </p>
     </div>
     <MoveMenu
@@ -93,12 +88,5 @@ const showAddress = computed(() => !!props.conversation.contact_address && props
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-.ei-head__chat {
-  padding: 0 8px;
-  border-radius: var(--ep-radius-pill);
-  background: var(--ep-primary-tint);
-  color: var(--ep-primary-text);
-  font-weight: 600;
 }
 </style>

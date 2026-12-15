@@ -1,7 +1,6 @@
 """Handing an email to its account's servers outside any transaction: the claim, the server and its answer, each in a
 transaction of its own; and the worker's task that hands over again what a stopped worker or a silent server left. A
-Microsoft account sends through Graph (``graph_deliveries``): Microsoft keeps its sent copy, and its inbox takes no copy
-of the chat's message, which keeps its files in the Hub."""
+Microsoft account sends through Graph (``graph_deliveries``): Microsoft keeps its sent copy."""
 
 from collections.abc import Callable
 from functools import partial
@@ -17,7 +16,6 @@ from apps.email_inbox.credentials import CredentialsUnavailable
 from apps.email_inbox.models import Account, Folder, Message
 from apps.email_inbox.queries.deliveries import (
     COPY,
-    INBOX,
     LEASE,
     ON_ITS_WAY,
     RECEIVE,
@@ -78,26 +76,9 @@ def _outgoing(message: Message) -> composing.Outgoing:
         subject=message.subject,
         text=message.text,
         quoted=message.quoted,
-        footer=message.conversation.reply_footer,
         in_reply_to=message.in_reply_to,
         references=tuple(message.references.split()),
         files=_files(message),
-    )
-
-
-def _chat_copy(message: Message) -> bytes:
-    return composing.chat_copy(
-        composing.ChatCopy(
-            account=message.account.address,
-            customer=(message.from_name, message.from_address),
-            subject=message.subject,
-            text=message.text,
-            message_id=message.message_id,
-            date=message.sent_at,
-            in_reply_to=message.in_reply_to,
-            references=tuple(message.references.split()),
-            files=_files(message),
-        )
     )
 
 
@@ -114,16 +95,13 @@ def _handing(ctx: OperationContext, message_id: UUID, step: str) -> Callable[[],
         return partial(transmit.Outcome, transmit.NO_ANSWER, unavailable.message)
     if step == SEND:
         return partial(transmit.send, mailserver.outgoing(account), password, composing.compose(_outgoing(message)))
-    if step == INBOX:
-        return partial(transmit.keep, mailserver.incoming(account), password, _chat_copy(message), "INBOX", seen=False)
     raw = composing.compose(_outgoing(message)).message().as_bytes()
     sent = Folder.objects.filter(account=account, role=Folder.Role.SENT).values_list("name", flat=True).first()
     return partial(transmit.keep, mailserver.incoming(account), password, raw, sent or transmit.SENT_FOLDER)
 
 
 def _through_graph(ctx: OperationContext, message: Message, step: str) -> Callable[[], transmit.Outcome]:
-    """A Microsoft account only sends: its sent copy is Microsoft's, and Graph cannot put the chat's message in its
-    inbox (it only writes drafts there)."""
+    """A Microsoft account only sends: its sent copy is Microsoft's."""
     if step != SEND:
         return partial(transmit.Outcome, transmit.NOWHERE)
     return graph_deliveries.sending(ctx.scope, message.account, _outgoing(message))
@@ -202,7 +180,7 @@ def _kept(ctx: OperationContext, message: Message, data: RecordIn) -> None:
     """Record what the mailbox answered to the copy: kept (or with nowhere to keep it), or to try again."""
     if data.kind in (transmit.DONE, transmit.NOWHERE):
         message.next_attempt_at = None
-        message.in_sent_folder = message.in_sent_folder or (data.step == COPY and data.kind == transmit.DONE)
+        message.in_sent_folder = message.in_sent_folder or data.kind == transmit.DONE
     elif data.kind == transmit.PASSWORD_REJECTED:
         _stop_account(ctx, message.account, data.said)
         message.next_attempt_at = timezone.now()  # due as soon as the password is corrected

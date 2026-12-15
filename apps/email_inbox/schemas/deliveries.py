@@ -5,9 +5,8 @@ from uuid import UUID
 
 from ninja import Field, Schema
 
-#: What is handed over: an email to send, the copy of one sent to keep in the sent folder, a chat's message to keep
-#: in the inbox.
-Step = Literal["send", "copy", "inbox"]
+#: What is handed over: an email to send, or the copy of one sent to keep in the sent folder.
+Step = Literal["send", "copy"]
 
 
 class DeliveryRefIn(Schema):

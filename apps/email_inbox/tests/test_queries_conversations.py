@@ -84,12 +84,11 @@ def test_one_sees_the_conversations_of_the_accounts_one_reaches_latest_first(inb
     assert listed(marta, view="other") == ["Tienda"]
     assert listed(as_person(inbox["diego"])) == ["Pedro"]
     row = run(LIST, {}, marta).rows[0]
-    assert (row.account_id, row.account_address, row.status, row.view, row.channel) == (
+    assert (row.account_id, row.account_address, row.status, row.view) == (
         inbox["citas"].id,
         "citas@salon.example",
         "open",
         "important",
-        "email",
     )
 
 

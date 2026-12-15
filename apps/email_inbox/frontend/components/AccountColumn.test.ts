@@ -1,14 +1,14 @@
-// The inbox's accounts (EMAIL_INBOX-F09): «All» first and then each account the person has access to, the chat's one
-// first with «Business chat» under its address, each with its unread conversations and «Check the password» when its
-// server refused it («Sign in with Microsoft again» for a Microsoft account whose permission stopped working); the «+»
-// to connect one only for whoever configures; on a phone the same choice in a selector.
+// The inbox's accounts (EMAIL_INBOX-F09): «All» first and then each account the person has access to, each with its
+// unread conversations and «Check the password» when its server refused it («Sign in with Microsoft again» for a
+// Microsoft account whose permission stopped working); the «+» to connect one only for whoever configures; on a phone
+// the same choice in a selector.
 import { describe, expect, it } from 'vitest';
 
 import { account, click, EMPLOYEE, ionValue, mountInbox, words } from '../__tests__/mount-inbox';
 import AccountColumn from './AccountColumn.vue';
 
 const ACCOUNTS = [
-  account({ id: 'chat', address: 'citas@salon.example', is_chat: true, unread: 2 }),
+  account({ id: 'citas', address: 'citas@salon.example', unread: 2 }),
   account({ id: 'info', address: 'info@salon.example', unread: 3, status: 'password_rejected' }),
 ];
 
@@ -22,14 +22,14 @@ describe('AccountColumn', () => {
   it('lists «All» with every unread conversation, then each account by its address', async () => {
     const { item } = await mountColumn();
     expect(words(item('all').element)).toBe('All 5');
-    expect(words(item('chat').element)).toBe('citas@ salon.example Business chat 2');
+    expect(words(item('citas').element)).toBe('citas@ salon.example 2');
     expect(words(item('info').element)).toContain('info@ salon.example');
   });
 
   it('marks the account whose server refused its password', async () => {
     const { item } = await mountColumn();
     expect(item('info').find('[data-testid="email-inbox-account-check-password"]').text()).toBe('Check the password');
-    expect(item('chat').find('[data-testid="email-inbox-account-check-password"]').exists()).toBe(false);
+    expect(item('citas').find('[data-testid="email-inbox-account-check-password"]').exists()).toBe(false);
   });
 
   it('asks to sign in with Microsoft again on a Microsoft account whose permission stopped working', async () => {
@@ -42,9 +42,9 @@ describe('AccountColumn', () => {
     const { item, wrapper } = await mountColumn({ selected: 'info' });
     expect(item('info').attributes('aria-current')).toBe('true');
     expect(item('all').attributes('aria-current')).toBeUndefined();
-    await click(item('chat').element);
+    await click(item('citas').element);
     await click(item('all').element);
-    expect(wrapper.emitted('update:selected')).toEqual([['chat'], ['']]);
+    expect(wrapper.emitted('update:selected')).toEqual([['citas'], ['']]);
   });
 
   it('offers the same choice in a selector on a phone', async () => {

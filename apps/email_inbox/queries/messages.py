@@ -1,12 +1,10 @@
-"""The emails of a conversation: the inbox's thread, and the transcript the business's chat shows its visitor."""
+"""The emails of a conversation: the inbox's thread."""
 
-from django.db.models import Q
-from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
-from apps.email_inbox.models import Conversation, Message
+from apps.email_inbox.models import Message
 from apps.email_inbox.queries import access
 from apps.email_inbox.queries.conversations import contact_shown, find_conversation, page
 from apps.email_inbox.schemas.messages import (
@@ -14,14 +12,7 @@ from apps.email_inbox.schemas.messages import (
     MessageOut,
     MessagePage,
     MessageRefIn,
-    TranscriptIn,
-    TranscriptOut,
 )
-
-#: Only the system context (``*``) holds it: the business's chat, the worker and the reactions.
-RECEIVE = "email_inbox.receive"
-
-MESSAGE_NOT_FOUND = _("That email is not in this conversation.")
 
 
 def _addresses(value: list) -> list[dict]:
@@ -111,50 +102,3 @@ def get_message(ctx: OperationContext, data: MessageRefIn) -> dict:
     if found is None:
         raise NotFound(str(access.NO_ACCESS), code=access.NO_ACCESS_CODE)
     return message_out(ctx, found)
-
-
-def _author(row: Message, conversation: Conversation) -> str:
-    """Who wrote a message, as the chat's visitor reads it: who answered from the Hub, the name of who answered from
-    another program, or the visitor's own."""
-    if row.direction == Message.Direction.OUTBOUND:
-        return row.sent_by_name or row.from_name or row.from_address
-    return row.from_name or conversation.contact_name or row.from_address
-
-
-def _before(rows, message_id) -> Q:
-    """The messages older than ``message_id`` of ``rows``, by when they were sent and then by id."""
-    oldest = rows.filter(pk=message_id).values("sent_at", "id").first()
-    if oldest is None:
-        raise NotFound(str(MESSAGE_NOT_FOUND), code="email_inbox.message_not_found")
-    return Q(sent_at__lt=oldest["sent_at"]) | Q(sent_at=oldest["sent_at"], id__lt=oldest["id"])
-
-
-# Not an assistant tool: what the business's chat shows its visitor; it calls it as the system.
-@operation(
-    "email_inbox.conversation.transcript",
-    kind="query",
-    permission=RECEIVE,
-    input=TranscriptIn,
-    output=TranscriptOut,
-    ai=INTERNAL,
-)
-def transcript(ctx: OperationContext, data: TranscriptIn) -> dict:
-    """The conversation as its visitor reads it in the chat, oldest first: no internal note nor anything of the
-    mailbox, and what the Hub sends from the moment it is saved, whatever its state."""
-    conversation = access.conversation(ctx, data.conversation_id)
-    rows = Message.objects.filter(conversation=conversation)
-    if data.before is not None:
-        rows = rows.filter(_before(rows, data.before))
-    found = list(rows.order_by("-sent_at", "-id")[: data.limit + 1])
-    messages = [
-        {
-            "id": row.id,
-            "direction": row.direction,
-            "author_name": _author(row, conversation),
-            "text": row.text,
-            "created_at": row.sent_at,
-            "attachments": _files(row.attachments),
-        }
-        for row in reversed(found[: data.limit])
-    ]
-    return {"messages": messages, "has_more": len(found) > data.limit}

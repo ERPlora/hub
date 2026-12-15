@@ -182,11 +182,6 @@ function chooseOrder(value: unknown): void {
           aria-hidden="true"
         />
         <span class="ei-contact__name">{{ row.display_name }}</span>
-        <span
-          v-if="row.channel === 'chat'"
-          class="ei-contact__chat"
-          data-testid="email-inbox-chat-mark"
-        ><HubIcon name="ion:chatbubbles-outline" />{{ t('email_inbox.inbox.chatMark') }}</span>
       </span>
     </template>
     <template #summary="{ row }">
@@ -204,7 +199,7 @@ function chooseOrder(value: unknown): void {
     </template>
     <template #account="{ row }">
       <span class="ei-account">
-        <HubIcon :name="row.channel === 'chat' ? 'ion:chatbubbles-outline' : 'ion:mail-outline'" />{{ localPart(row.account_address) }}
+        <HubIcon name="ion:mail-outline" />{{ localPart(row.account_address) }}
       </span>
     </template>
     <template #assignee="{ row }">
@@ -284,18 +279,6 @@ function chooseOrder(value: unknown): void {
   height: 8px;
   border-radius: 50%;
   background: var(--ion-color-primary);
-}
-.ei-contact__chat {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 8px;
-  border-radius: var(--ep-radius-pill);
-  background: var(--ep-primary-tint);
-  color: var(--ep-primary-text);
-  font-size: 0.75rem;
-  font-weight: 600;
 }
 .ei-summary {
   display: block;

@@ -134,12 +134,6 @@ msgstr "Texto"
 msgid "Attachments"
 msgstr "Adjuntos"
 
-msgid "Up to %(count)d file and %(mb)d MB in all."
-msgid_plural "Up to %(count)d files and %(mb)d MB in all."
-msgstr[0] "Hasta %(count)d archivo y %(mb)d MB en total."
-msgstr[1] "Hasta %(count)d archivos y %(mb)d MB en total."
-msgstr[2] "Hasta %(count)d archivos y %(mb)d MB en total."
-
 msgid "The account %(address)s no longer accepts its password: until it is corrected, no email arrives or leaves from it."
 msgstr "La cuenta %(address)s ha dejado de aceptar la contraseña: hasta que se corrija no llega su correo ni sale nada desde ella."
 
@@ -192,9 +186,6 @@ msgstr "Varias personas coinciden con «%(reference)s»: di el asunto o elígela
 
 msgid "You do not see the customers' addresses, so you cannot look for one."
 msgstr "No ves las direcciones de los clientes, así que no puedes buscar por una."
-
-msgid "That email is not in this conversation."
-msgstr "Ese correo no está en esta conversación."
 
 msgid "That note no longer exists."
 msgstr "Esa nota ya no existe."
@@ -267,9 +258,6 @@ msgstr "autor"
 
 msgid "author name"
 msgstr "nombre del autor"
-
-msgid "channel"
-msgstr "canal"
 
 msgid "content"
 msgstr "contenido"
@@ -395,9 +383,6 @@ msgstr "respuesta del servidor"
 msgid "Gmail"
 msgstr "Gmail"
 
-msgid "chat's account"
-msgstr "cuenta del chat"
-
 msgid "connected by"
 msgstr "conectada por"
 
@@ -469,14 +454,6 @@ msgstr "vista"
 msgid "chosen by"
 msgstr "elegida por"
 
-msgctxt "email conversation"
-msgid "Email"
-msgstr "Correo"
-
-msgctxt "email conversation"
-msgid "Chat"
-msgstr "Chat"
-
 msgid "name"
 msgstr "nombre"
 
@@ -501,9 +478,6 @@ msgstr "sentido del último correo"
 msgid "other side's last email"
 msgstr "último correo de la otra parte"
 
-msgid "reply footer"
-msgstr "pie de respuesta"
-
 msgctxt "email message"
 msgid "email"
 msgstr "correo"
@@ -526,10 +500,6 @@ msgstr "Buzón"
 msgctxt "email"
 msgid "Hub"
 msgstr "Hub"
-
-msgctxt "email"
-msgid "Chat"
-msgstr "Chat"
 
 msgctxt "email"
 msgid "Received"
