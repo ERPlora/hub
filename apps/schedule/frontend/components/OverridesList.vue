@@ -3,8 +3,8 @@
 // «Overrides» view of Special days: the live `schedule.override.list` in a server-side DataTable — From, To, Reason
 // and Status («Closed» or its hours) —, «Search override…», filters behind the table's funnel by its from and to
 // dates, reason and status, sort by any column, 50 a page by start. «+» opens «New override» for whoever can add; a
-// row or «Edit» opens «Edit · {reason}» for whoever can change; «Delete» asks first. A refused action is said above
-// the table.
+// row or «Edit» opens «Edit · {reason}» for whoever can change; «Delete» asks first, and a refused one floats in a
+// toast.
 import {
   ConfirmDialog,
   type DataTableColumn,
@@ -12,7 +12,6 @@ import {
   type DataTableLabels,
   DataTable,
   EmptyState,
-  InlineFeedback,
 } from '@erplora/ui/components';
 import { computed, ref, watch } from 'vue';
 
@@ -28,7 +27,7 @@ import PageNotices, { blockingError } from './PageNotices.vue';
 
 const t = useT();
 const locale = useLocale();
-const { canAdd, canChange, canDelete, actions, pageError, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
+const { canAdd, canChange, canDelete, actions, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
   useRowEditing<OverrideOut>('schedule.override.delete');
 
 const table = useServerTable({ sort: 'start_date' });
@@ -109,13 +108,6 @@ const tableLabels = computed<Partial<DataTableLabels>>(() => ({
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      data-testid="schedule-overrides-error"
-    >
-      {{ pageError }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

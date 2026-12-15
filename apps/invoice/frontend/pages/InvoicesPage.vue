@@ -16,10 +16,9 @@ import {
   type DataTableFilters,
   DataTable,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref, shallowRef } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -150,9 +149,13 @@ function open(row: InvoiceRowOut): void {
   void router.push(`/invoice/invoices/${row.id}`);
 }
 
+async function markPaid(row: InvoiceRowOut): Promise<void> {
+  if (!(await paid.mark(row)) && paid.refused.value) toastError(paid.refused.value);
+}
+
 function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): void {
   if (actionId === 'view') open(row);
-  else if (actionId === 'paid' && canAdd.value && row.can_mark_paid) void paid.mark(row);
+  else if (actionId === 'paid' && canAdd.value && row.can_mark_paid) void markPaid(row);
   else if (actionId === 'rectify' && canRectify.value && row.can_rectify) {
     rectifying.value = row;
     rectifyOpen.value = true;
@@ -172,14 +175,6 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="paid.refused.value"
-      class="invoice-list__notice"
-      tone="danger"
-      data-testid="invoice-action-error"
-    >
-      {{ paid.refused.value }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-bind="table.bound.value"
@@ -228,9 +223,3 @@ function onAction({ actionId, row }: { actionId: string; row: InvoiceRowOut }): 
     />
   </AppPage>
 </template>
-
-<style scoped>
-.invoice-list__notice {
-  margin-bottom: 0.75rem;
-}
-</style>

@@ -12,15 +12,15 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
 } from '@erplora/ui/components';
+import { toast, toastError } from '@erplora/ui/shell';
 import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
 import { IonToggle } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
 import { useLocale, useT } from '../composables/useT';
 import { formatShortDate, formatTime } from '../lib/clock';
-import { describeOutcome, describeUpdate, type OutcomeText, type SeriesChange } from '../lib/outcome';
+import { describeOutcome, describeUpdate, type OutcomeText, outcomeSentence, type SeriesChange } from '../lib/outcome';
 import type { Frequency, MaterializeOut, RecurringListIn, RecurringOut, RecurringUpdatedOut } from '../operations/series';
 import SeriesFormModal from './SeriesFormModal.vue';
 import { stepBackWhenEmptied } from '../../../../base/frontend/lib/emptied-page';
@@ -64,8 +64,6 @@ const activate = useCommand('appointment.recurring.activate');
 const deactivate = useCommand('appointment.recurring.deactivate');
 const materialize = useCommand('appointment.recurring.materialize');
 const remove = useCommand('appointment.recurring.delete');
-const rowError = ref<ApiError | null>(null);
-const said = ref<OutcomeText | null>(null);
 
 const formOpen = ref(false);
 const editing = ref<RecurringOut | null>(null);
@@ -143,18 +141,21 @@ const actions = computed<DataTableAction<RecurringOut>[]>(() =>
     : [],
 );
 
+/** What booking or editing a series did, in a toast; one with dates left unbooked stays until it is closed. */
+function say(outcome: OutcomeText): void {
+  const skipped = outcome.skipped.length > 0;
+  toast({ id: 'appointment-series-outcome', message: outcomeSentence(outcome), tone: skipped ? 'warning' : 'success', duration: skipped ? 0 : undefined });
+}
+
 async function toggle(row: RecurringOut, active: boolean): Promise<void> {
-  rowError.value = null;
   try {
     await (active ? activate : deactivate).run({ id: row.id });
   } catch (error) {
-    rowError.value = error as ApiError;
+    toastError((error as ApiError)?.message || t('appointment.series.toggleError'));
   }
 }
 
 async function bookWindow(row: RecurringOut): Promise<void> {
-  rowError.value = null;
-  said.value = null;
   let total: MaterializeOut | null = null;
   let next: { from_date?: string; to_date?: string } = {};
   try {
@@ -167,9 +168,9 @@ async function bookWindow(row: RecurringOut): Promise<void> {
       next = { from_date: answer.next_from, to_date: answer.to };
     }
   } catch (error) {
-    rowError.value = error as ApiError;
+    toastError((error as ApiError)?.message || t('appointment.series.toggleError'));
   }
-  if (total) said.value = describeOutcome(total, t, locale.value);
+  if (total) say(describeOutcome(total, t, locale.value));
 }
 
 async function onAction({ actionId, row }: { actionId: string; row: RecurringOut }): Promise<void> {
@@ -201,49 +202,16 @@ function openNew(): void {
 }
 
 function onCreated(outcome: MaterializeOut): void {
-  said.value = describeOutcome(outcome, t, locale.value);
+  say(describeOutcome(outcome, t, locale.value));
 }
 
 function onUpdated(outcome: RecurringUpdatedOut, change: SeriesChange): void {
-  said.value = describeUpdate(outcome, change, t, locale.value);
+  say(describeUpdate(outcome, change, t, locale.value));
 }
 </script>
 
 <template>
   <div class="series-list page-fill">
-    <InlineFeedback
-      v-if="said"
-      tone="info"
-      dismissible
-      data-testid="appointment-series-outcome"
-      :heading="said.summary"
-      @dismiss="said = null"
-    >
-      <ul
-        v-if="said.skipped.length"
-        class="series-list__skipped"
-      >
-        <li
-          v-for="line in said.skipped"
-          :key="line"
-        >
-          {{ line }}
-        </li>
-      </ul>
-      <p v-if="said.more">
-        {{ said.more }}
-      </p>
-    </InlineFeedback>
-    <InlineFeedback
-      v-if="rowError"
-      tone="danger"
-      dismissible
-      data-testid="appointment-series-error"
-      :heading="$t('appointment.series.toggleError')"
-      @dismiss="rowError = null"
-    >
-      {{ rowError.message }}
-    </InlineFeedback>
     <DataTable
       v-model:search="table.search.value"
       testid="appointment-series"

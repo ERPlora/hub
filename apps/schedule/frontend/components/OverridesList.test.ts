@@ -3,6 +3,7 @@
 // override…», filters behind the table's funnel by its dates, reason and status, 50 a page by start. «+» opens «New override»; a
 // row or «Edit» opens «Edit · {reason}»; «Delete» asks first. An employee only reads.
 import { ConfirmDialog, DataTable, EmptyState } from '@erplora/ui/components';
+import { toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { describe, expect, it } from 'vitest';
 import type { Component } from 'vue';
@@ -159,6 +160,17 @@ describe('OverridesList', () => {
     dialog.vm.$emit('confirm');
     await settle();
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/schedule/overrides/delete', query: {}, body: { id: 'o1' } }]);
+  });
+
+  it('a refused deletion is said in a toast, which leaves the table where it is', async () => {
+    const s = await setup();
+    await s.show(page(ROWS));
+    s.answer(404, { error: { code: 'schedule.override_not_found', message: 'That override does not exist in this business.' } });
+    await s.action('o1', 'delete');
+    s.wrapper.findComponent(ConfirmDialog).vm.$emit('confirm');
+    await settle();
+    expect(toastError).toHaveBeenCalledWith('That override does not exist in this business.');
+    expect(s.wrapper.find('[data-testid="schedule-overrides-error"]').exists()).toBe(false);
   });
 
   itOnlyReadsForAnEmployee(setup, page(ROWS));

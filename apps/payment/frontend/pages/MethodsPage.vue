@@ -10,11 +10,10 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { useCommand } from '@erplora/ui/sdk';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref } from 'vue';
 
 import MethodFormModal from '../components/MethodFormModal.vue';
@@ -123,12 +122,10 @@ function openForm(method: MethodOut | null): void {
 // Row actions
 const deactivate = useCommand('payment.method.deactivate');
 const activate = useCommand('payment.method.activate');
-const rowError = ref<ApiError | null>(null);
 /** The row whose command is running: a second tap meanwhile does nothing (one command per tap). */
 const busy = ref<string | null>(null);
 
 async function onAction({ actionId, row }: { actionId: string; row: MethodOut }): Promise<void> {
-  rowError.value = null;
   if (actionId === 'edit') {
     openForm(row);
     return;
@@ -139,7 +136,7 @@ async function onAction({ actionId, row }: { actionId: string; row: MethodOut })
   try {
     await command.run({ id: row.id });
   } catch {
-    rowError.value = command.error.value;
+    toastError(command.error.value?.message || t('payment.methods.actionError'));
   } finally {
     busy.value = null;
   }
@@ -162,16 +159,6 @@ function onRowClick(row: MethodOut): void {
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="rowError"
-      tone="danger"
-      dismissible
-      data-testid="payment-methods-row-error"
-      :heading="t('payment.methods.actionError')"
-      @dismiss="rowError = null"
-    >
-      {{ rowError.message }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

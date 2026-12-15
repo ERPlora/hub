@@ -12,7 +12,6 @@ import {
   type DataTableColumn,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
@@ -102,7 +101,6 @@ const columns = computed<DataTableColumn<PriceListOut>[]>(() => [
 ]);
 
 const activation = useRowActivation('pricing.price_list.activate');
-const rowError = activation.error;
 const actions = computed<DataTableAction<PriceListOut>[]>(() => [
   { id: 'open', label: t('pricing.lists.actions.open'), icon: 'chevron-forward-outline', color: 'primary', pinned: true },
   ...(canManage.value
@@ -160,7 +158,6 @@ function openForm(row: PriceListOut | null): void {
 }
 
 function onAction({ actionId, row }: { actionId: string; row: PriceListOut }): void {
-  rowError.value = null;
   if (actionId === 'open') openList(row);
   if (actionId === 'edit') openForm(row);
   if (actionId === 'makeDefault' || actionId === 'deactivate' || actionId === 'delete') {
@@ -178,16 +175,6 @@ function onAction({ actionId, row }: { actionId: string; row: PriceListOut }): v
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="rowError"
-      tone="danger"
-      dismissible
-      data-testid="pricing-lists-row-error"
-      :heading="t('pricing.lists.rowError')"
-      @dismiss="rowError = null"
-    >
-      {{ rowError.message }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

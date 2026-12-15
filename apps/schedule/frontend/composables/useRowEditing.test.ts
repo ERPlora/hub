@@ -1,6 +1,7 @@
 // `useRowEditing`: what Schedule's two lists, special days and temporary changes, do alike with their rows — who may
 // add, correct and delete (the session's permissions), the row actions that follow, the form for a new row or the one
-// being corrected, and the delete asked first, whose refusal is said above the table.
+// being corrected, and the delete asked first, whose refusal floats in a toast.
+import { toastError } from '@erplora/ui/shell';
 import { describe, expect, it } from 'vitest';
 import { defineComponent, h } from 'vue';
 
@@ -49,19 +50,18 @@ describe('useRowEditing', () => {
     await s.rows.remove();
     await settle();
     expect(s.sent()).toEqual([{ method: 'POST', path: '/api/schedule/overrides/delete', query: {}, body: { id: 'o1' } }]);
-    expect([s.rows.deleteOpen.value, s.rows.pageError.value]).toEqual([false, '']);
+    expect(s.rows.deleteOpen.value).toBe(false);
+    expect(toastError).not.toHaveBeenCalled();
   });
 
-  it('keeps a refused delete to say it above the table, and forgets it on the next action', async () => {
+  it('says a refused delete in a toast and closes the question', async () => {
     const s = await setup();
     s.answer(404, { error: { code: 'not_found', message: 'That temporary change does not exist in this business.' } });
     s.rows.onAction({ actionId: 'delete', row: EASTER });
     await s.rows.remove();
     await flush();
-    expect(s.rows.pageError.value).toContain('That temporary change does not exist in this business.');
+    expect(toastError).toHaveBeenCalledWith('That temporary change does not exist in this business.');
     expect(s.rows.deleteOpen.value).toBe(false);
-    s.rows.openForm(EASTER);
-    expect(s.rows.pageError.value).toBe('');
   });
 
   it('leaves an employee only reading: no actions, no form, no question', async () => {

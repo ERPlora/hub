@@ -3,8 +3,8 @@
 // Status (Active, Not configured with its reason, Archived) —, «Search service…», column filters (the
 // Status filter on Archived is the archived view), 50 a page. «New service» and a row
 // open the form; a row offers Edit and Archive (with its confirmation), and Restore in the archived view.
-import { ConfirmDialog, DataTable, type DataTableColumn, EmptyState, InlineFeedback } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { ConfirmDialog, DataTable, type DataTableColumn, EmptyState } from '@erplora/ui/components';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -284,7 +284,7 @@ describe('ServicesPage', () => {
     });
   });
 
-  it('restores from the archived view and says a refusal above the table', async () => {
+  it('restores from the archived view and says a refusal in a toast, which leaves the table where it is', async () => {
     const s = await setup();
     s.table().vm.$emit('filtersChange', { status: 'archived' });
     await flush();
@@ -293,8 +293,8 @@ describe('ServicesPage', () => {
     await flush();
     await flush();
     expect(s.sent().map((c) => [c.path, c.body])).toEqual([['/api/service/services/restore', { id: 's1' }]]);
-    const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'service-services-row-error');
-    expect([banner?.props('heading'), banner?.text()]).toEqual(['Could not restore the service', expect.stringContaining('does not exist')]);
+    expect(toastError).toHaveBeenCalledWith('That service does not exist in this business.');
+    expect(s.wrapper.find('[data-testid="service-services-row-error"]').exists()).toBe(false);
   });
 
   it('a manager edits but does not archive; an employee adds but neither edits nor archives', async () => {

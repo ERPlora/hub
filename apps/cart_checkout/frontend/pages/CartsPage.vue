@@ -14,12 +14,11 @@ import {
   type DataTableFilterField,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
   useConfirm,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand } from '@erplora/ui/sdk';
-import { AppPage, useSession } from '@erplora/ui/shell';
+import { useCommand } from '@erplora/ui/sdk';
+import { AppPage, toastError, useSession } from '@erplora/ui/shell';
 import { computed, ref, watch } from 'vue';
 
 import CartFormModal from '../components/CartFormModal.vue';
@@ -148,7 +147,6 @@ const filterFields = computed<DataTableFilterField[]>(() => [{ type: 'text', key
 // Row actions
 const abandon = useCommand('cart_checkout.cart.mark_abandoned');
 const remove = useCommand('cart_checkout.cart.delete');
-const rowError = ref<ApiError | null>(null);
 /** The row whose action is running: a second tap meanwhile does nothing (one command per tap). */
 const busy = ref<string | null>(null);
 
@@ -176,7 +174,7 @@ async function runOn(row: CartOut, command: typeof abandon | typeof remove): Pro
   try {
     await command.run({ cart_id: row.id });
   } catch {
-    rowError.value = command.error.value;
+    toastError(command.error.value?.message || t('cart_checkout.carts.actionError'));
   } finally {
     busy.value = null;
   }
@@ -194,7 +192,6 @@ async function askDelete(row: CartOut): Promise<void> {
 }
 
 async function onAction({ actionId, row }: { actionId: string; row: CartOut }): Promise<void> {
-  rowError.value = null;
   if (busy.value) return;
   if (actionId === 'abandon') await runOn(row, abandon);
   else if (actionId === 'delete') await askDelete(row);
@@ -221,16 +218,6 @@ function onCreated(): void {
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="rowError"
-      tone="danger"
-      dismissible
-      data-testid="cart-checkout-carts-row-error"
-      :heading="t('cart_checkout.carts.actionError')"
-      @dismiss="rowError = null"
-    >
-      {{ rowError.message }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"

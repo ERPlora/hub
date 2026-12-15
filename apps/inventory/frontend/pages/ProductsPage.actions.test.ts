@@ -2,8 +2,9 @@
 // «+» and import (a CSV or an Excel), each for whoever may; per row «Details», «Receive stock», «Count stock»,
 // «Write off stock» (physical products, with the permission to move stock), «Edit», «Mark sold out» or
 // «Put back on sale» (INVENTORY-F29, the «Sold out» mark beside the switch) and «Delete». A row opens its
-// sheet. A refused row action is said above the table.
+// sheet. A refused row action is said in a toast.
 import { IonToggle } from '@ionic/vue';
+import { toastError } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EMPLOYEE, flush, ok, page, product, refusal } from '../__tests__/mount-inventory';
@@ -67,7 +68,7 @@ describe('ProductsPage: actions', () => {
     ]);
   });
 
-  it('INVENTORY-F29: the actions mark and unmark it; the list comes back by the stream; a refusal is said above the table', async () => {
+  it('INVENTORY-F29: the actions mark and unmark it; the list comes back by the stream; a refusal is said in a toast', async () => {
     const s = await setup({}, () => ok(product({ is_sold_out: true })));
     await s.show(LIST);
     await s.act('sold_out');
@@ -76,7 +77,8 @@ describe('ProductsPage: actions', () => {
     expect(s.body(s.calls('/api/inventory/products/sold_out')[1])).toEqual({ id: 'p1', sold_out: false });
     s.net.onApi(api(() => refusal(403, 'permission_denied', 'You do not have permission.')));
     await s.act('sold_out');
-    expect(s.testid('inventory-products-page-error').text()).toContain('You do not have permission.');
+    expect(toastError).toHaveBeenLastCalledWith('You do not have permission.');
+    expect(s.wrapper.find('[data-testid="inventory-products-page-error"]').exists()).toBe(false);
   });
 
   it('INVENTORY-F29: a sold-out article keeps its switch on and shows «Sold out» beside it, also to whoever only views', async () => {
@@ -136,7 +138,7 @@ describe('ProductsPage: actions', () => {
     expect((s.wrapper.findComponent(ProductFormModal).props('product') as { id: string }).id).toBe('p1');
   });
 
-  it('«Delete» confirms «Delete product» and deletes; a refusal is said above the table', async () => {
+  it('«Delete» confirms «Delete product» and deletes; a refusal is said in a toast', async () => {
     const s = await setup({}, () => ok({ id: 'p1' }));
     await s.show(LIST);
     mocks.confirm.mockResolvedValue(true);
@@ -150,7 +152,8 @@ describe('ProductsPage: actions', () => {
     expect(s.body(s.calls('/api/inventory/products/delete')[0])).toEqual({ id: 'p1' });
     s.net.onApi(api(() => refusal(404, 'not_found', 'Not found')));
     await s.act('delete');
-    expect(s.testid('inventory-products-page-error').text()).toContain('Not found');
+    expect(toastError).toHaveBeenLastCalledWith('Not found');
+    expect(s.wrapper.find('[data-testid="inventory-products-page-error"]').exists()).toBe(false);
   });
 
   it('whoever only views: no «+», no import, only «Details», «Yes»/«No» instead of the switch', async () => {
@@ -191,11 +194,12 @@ describe('ProductsPage: import', () => {
     expect(s.wrapper.findComponent(ImportPreviewModal).props('open')).toBe(false);
   });
 
-  it('a file without rows says so above the table', async () => {
+  it('a file without rows says so in a toast', async () => {
     const s = await setup();
     await s.show(LIST);
     s.table().vm.$emit('import', csv('Nombre;SKU\n'));
     await flush();
-    expect(s.testid('inventory-products-page-error').text()).toContain('The file has no rows to import.');
+    expect(toastError).toHaveBeenLastCalledWith('The file has no rows to import.');
+    expect(s.wrapper.find('[data-testid="inventory-products-page-error"]').exists()).toBe(false);
   });
 });

@@ -3,8 +3,8 @@
 // view: the live `schedule.special_day.list` in a server-side DataTable — Date, Name, Status («Closed» or its hours,
 // interval by interval) and Yearly —, «Search special day…», filters behind the table's funnel by date
 // (from–to), name, status and yearly, sort by any column, 50 a page by date. «+» opens «New special day» for whoever can add; a row
-// or «Edit» opens «Edit · {name}» for whoever can change; «Delete» asks first. A refused action is said
-// above the table; a new or changed row arrives through the stream.
+// or «Edit» opens «Edit · {name}» for whoever can change; «Delete» asks first, and a refused one floats in a toast;
+// a new or changed row arrives through the stream.
 import {
   ConfirmDialog,
   type DataTableColumn,
@@ -12,7 +12,6 @@ import {
   type DataTableLabels,
   DataTable,
   EmptyState,
-  InlineFeedback,
 } from '@erplora/ui/components';
 import { computed, ref, watch } from 'vue';
 
@@ -28,7 +27,7 @@ import SpecialDayFormModal from './SpecialDayFormModal.vue';
 
 const t = useT();
 const locale = useLocale();
-const { canAdd, canChange, canDelete, actions, pageError, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
+const { canAdd, canChange, canDelete, actions, editing, formOpen, openForm, onAction, deleting, deleteOpen, removal, remove } =
   useRowEditing<SpecialDayOut>('schedule.special_day.delete');
 
 const table = useServerTable({ sort: 'date' });
@@ -113,13 +112,6 @@ const tableLabels = computed<Partial<DataTableLabels>>(() => ({
       :status="status"
       :error="error"
     />
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      data-testid="schedule-special-days-error"
-    >
-      {{ pageError }}
-    </InlineFeedback>
     <DataTable
       v-if="!blocked"
       v-model:search="table.search.value"
