@@ -2,18 +2,27 @@
 tests/e2e/screens-text-fits.spec.ts, in the job screens of .github/workflows/test.yml), in groups of at most
 APPS_PER_JOB apps, one job each, side by side.
 
+    python3 scripts/affected_screens.py --base <ref>
+
 A change to an app's interface (its frontend, its templates and static files, the menu its apps.py names) walks the
 screens of that app and of every app whose frontend imports it, through any app in between. A change to what every
 screen shares (base's frontend, templates and static files, the shell, @erplora/ui, the build) or to the walk itself
 walks every app. Anything else walks nothing: the server's own files, tests, the other specs, the CI. Without a base
 (main, pre and the merge queue) it walks nothing either: each branch walked what it changes, and the nightly walks every
-app. scripts/affected_tests.py writes the groups as the selection job's output ``screens``.
+app; nor when what the branch changed cannot be worked out, with a warning that says why.
+
+It writes the selection job's output ``screens`` to stdout, the JSON list of the groups, each the apps of one job, space
+apart; what it decided goes to the run's log as annotations.
 """
 
+import argparse
+import json
 import math
 import re
 import sys
 from pathlib import Path
+
+from affected_tests import changed_files
 
 #: How many apps one job walks: every app of the Hub fits in three jobs, each shorter than the browser smoke.
 APPS_PER_JOB = 13
@@ -34,8 +43,8 @@ FRONTEND_IMPORT = re.compile(r"""['"](?:\.\./)+(\w+)/frontend/""")
 LOCAL_IMPORT = re.compile(r"""\bfrom\s+['"]\./([\w.-]+)['"]""")
 
 
-def say(message: str) -> None:
-    print(f"::notice title={TITLE}::{message}", file=sys.stderr)
+def say(message: str, level: str = "notice") -> None:
+    print(f"::{level} title={TITLE}::{message}", file=sys.stderr)
 
 
 def hub_apps(root: Path) -> list[str]:
@@ -94,7 +103,8 @@ def groups_of(apps: list[str]) -> list[str]:
 def screen_groups(root: Path, changed: list[str] | None) -> list[str]:
     """The groups of apps the text walk measures on the branch, each the apps of one job; it says why."""
     if changed is None:
-        say("no base to compare the branch with: the walk measures no screen here, and the nightly walks every app")
+        say("without what the branch changed (no base, as on main, pre and the merge queue), the walk measures no screen "
+            "here: the nightly walks every app")
         return []
     apps = sorted(interface_apps(root, changed))
     if not apps:
@@ -102,3 +112,27 @@ def screen_groups(root: Path, changed: list[str] | None) -> list[str]:
         return []
     say(f"the walk measures the screens of {', '.join(apps)}")
     return groups_of(apps)
+
+
+def branch_changes(root: Path, base: str) -> list[str] | None:
+    """Every file the branch changed since it left base; None without a base or when git fails, and it says why."""
+    if not base:
+        return None
+    try:
+        return changed_files(root, base)
+    except (RuntimeError, OSError) as error:
+        say(f"what the branch changed since {base} could not be worked out ({error})", "warning")
+        return None
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--base", required=True, help="the ref the branch is compared with; empty walks no screen")
+    args = parser.parse_args(argv)
+    root = Path.cwd()
+    print(f"screens={json.dumps(screen_groups(root, branch_changes(root, args.base)))}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -16,8 +16,7 @@ only the server's own files (SERVER_ONLY), none of which the frontend reads (FRO
 
 It writes the selection job's outputs to stdout: ``paths``, the apps' folders and the test files pytest runs (empty for
 the whole suite), ``shards``, the JSON list of the python job's matrix: the whole suite's shards, but never more than the
-test files selected, ``frontend``, true when the frontend job and the smoke run, and ``screens``, the JSON list of the
-groups of apps whose screens the text walk measures (scripts/affected_screens.py). What it decided goes to the run's
+test files selected, and ``frontend``, true when the frontend job and the smoke run. What it decided goes to the run's
 log as annotations.
 """
 
@@ -31,8 +30,6 @@ import subprocess
 import sys
 from collections.abc import Iterable
 from pathlib import Path
-
-from affected_screens import screen_groups
 
 APPS = "apps"
 IMPORT = re.compile(r"^\s*(?:from|import)\s+apps\.(\w+)", re.MULTILINE)
@@ -400,7 +397,6 @@ def main(argv: list[str] | None = None) -> int:
     print(f"paths={' '.join(paths)}")
     print(f"shards={json.dumps(list(range(1, shard_count(root, paths, args.shards) + 1)))}")
     print(f"frontend={json.dumps(reaches_frontend(root, changed))}")
-    print(f"screens={json.dumps(screen_groups(root, changed))}")
     return 0
 
 
