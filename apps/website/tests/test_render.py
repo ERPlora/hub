@@ -347,7 +347,7 @@ def test_an_empty_draft_still_renders_with_the_hubs_name_and_log_in():
 @pytest.mark.parametrize("template", TEMPLATES)
 def test_the_top_bar_collapses_its_section_links_on_a_phone_and_keeps_log_in_outside(template):
     html = render(template, content=full_content(location={"hidden": True}))
-    nav = re.search(r'<nav class="navbar navbar-expand-md[^"]*"[^>]*>.*?</nav>', html, re.S).group(0)
+    nav = re.search(r'<nav class="navbar navbar-expand-lg[^"]*"[^>]*>.*?</nav>', html, re.S).group(0)
     toggler = re.search(r'<button[^>]*class="navbar-toggler[^"]*"[^>]*>', nav).group(0)
     assert 'data-bs-toggle="collapse"' in toggler and 'data-bs-target="#ws-nav"' in toggler
     assert 'aria-controls="ws-nav"' in toggler and 'aria-expanded="false"' in toggler and 'aria-label="Menu"' in toggler
