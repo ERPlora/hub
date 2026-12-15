@@ -1522,7 +1522,7 @@ Involved: INVOICE-F26, INVOICE-F33, INVOICE-F31, CUSTOMER-F16, INVOICE-F36, INVO
 EMAIL_INBOX-F20, INVOICE-F43
 
 ### INVOICE-F35 Convert an accepted quote into an invoice
-<!-- from WORKBOOK.md sha256:9813e89c81fe -->
+<!-- from WORKBOOK.md sha256:93e7b9bbada2 -->
 Status: done
 Actor: employee, manager, administrator, assistant
 Screen: Quote sheet, Invoice sheet, assistant, API
@@ -1542,7 +1542,8 @@ Steps:
 5. Press "Issue invoice". The invoice comes out with its number of its series, its page opens and says which quote it
    comes from, and the quote becomes "Invoiced" with the number of its invoice, which opens it. Until then nothing is
    kept, and leaving the sheet with changes asks first. The assistant shows the card with the quote first and waits for
-   you to confirm.
+   you to confirm; to whoever may make quotes but not issue invoices it shows no card nor names the customer, and
+   tells them they lack the permission.
 6. To invoice only a part (a job done in stages), remove on the sheet the items not invoiced yet or lower their quantity,
    and issue it. The quote becomes "Partially invoiced", with the number of each invoice. When "Convert into invoice" is
    pressed again, the sheet brings only what is left: each item with the quantity it lacks, its sections and the notes.

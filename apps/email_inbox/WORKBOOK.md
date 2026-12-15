@@ -638,7 +638,8 @@ Pasos:
 4. También asigna, cambia el estado, deja notas, une la ficha de cliente y mueve conversaciones, siempre con su tarjeta
    antes de hacer nada. La tarjeta dice la conversación, la persona y la ficha que va a tocar tal como las encuentra la
    acción («Conversación: Ana López», «Asignada a: Luis Gil»), nunca las palabras que dijiste; si lo que dices vale para
-   varias o para ninguna, no sale tarjeta y el asistente pregunta cuál.
+   varias o para ninguna, no sale tarjeta y el asistente pregunta cuál. Asignarla a quien no tiene acceso a su cuenta
+   tampoco saca tarjeta: el asistente lo dice antes del «sí» («Pablo Vera no tiene acceso a esta cuenta de correo.»).
 Entra: lo que pide la persona, con sus cuentas y sus permisos, y los archivos que le pasa en la conversación.
 Sale: lo mismo que en la pantalla: las mismas operaciones y los mismos avisos. Lo que va adjunto es el archivo que pasó
 la persona, tal cual.
@@ -779,7 +780,7 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.message.get` | Un correo por su id: con lo que la tarjeta lo nombra al reintentar su envío; no es herramienta del asistente ni tiene ruta | F12, F13 |
 | `email_inbox.account.senders` | Las cuentas desde las que puede enviar una persona: lo que lee el correo del negocio para ofrecer «Enviar desde»; no es herramienta del asistente ni tiene ruta en la API | F20 |
 | `email_inbox.conversation.find` | La conversación que una acción del asistente toma por las palabras dichas (su contacto, su ficha o su asunto), como la encuentra la acción: con lo que la tarjeta la nombra y lo que la acción comprueba antes; no es herramienta del asistente ni tiene ruta | F07, F09, F15–F18 |
-| `email_inbox.conversation.assignee` | La persona del equipo a la que se asigna, dicha con palabras o «me», como la encuentra asignar; no es herramienta del asistente ni tiene ruta | F15 |
+| `email_inbox.conversation.assignee` | La persona del equipo a la que se asigna, dicha con palabras o «me», como la encuentra asignar; con la conversación dicha, rechaza a quien no tiene acceso a su cuenta, como asignar; no es herramienta del asistente ni tiene ruta | F15 |
 | `email_inbox.conversation.customer` | La ficha de cliente que se une, dicha por su nombre, teléfono o correo, como la encuentra unirla; no es herramienta del asistente ni tiene ruta | F18 |
 
 ### Lo que ofrece: acciones (cambian datos)

@@ -29,12 +29,11 @@ from live.operations import Operation, registry
 
 from base.business import babel_locale, business_zone, currency_decimals
 
-from . import card_items, card_marks, card_settings
+from . import card_items, card_marks, card_reads, card_settings
 
 # The card's helpers by the names this module reads them by (``live.assistant``'s).
 _LEFT_OUT = LEFT_OUT
 _resolved = shared.resolved
-_run = shared.run
 _sends_amount = shared.sends_amount
 
 #: The mark of the datum that names the currency of the amounts beside it, at any depth below it: a payment in dollars.
@@ -89,7 +88,7 @@ def _record_currency(sent: Any, declared: dict, words: "_Words") -> Any:
     read = registry.get(declared.get("read"))
     if read is None or words.ctx is None:
         return None
-    failure, answer = _run(words.ctx, read, {declared.get("by"): sent})
+    failure, answer = card_reads.run(words.ctx, words.op, read, {declared.get("by"): sent})
     return None if failure is not None else answer.model_dump(mode="json").get(declared.get("code"))
 
 
@@ -192,7 +191,7 @@ def _reference(value: Any, prop: dict, words: _Words) -> Any:
     if read is None or words.ctx is None or not isinstance(value, str):
         return as_said
     beside = {name: words.data[name] for name in declared.get("within", ()) if words.data.get(name) not in (None, "")}
-    failure, answer = _run(words.ctx, read, {**beside, declared.get("by"): value})
+    failure, answer = card_reads.run(words.ctx, words.op, read, {**beside, declared.get("by"): value})
     if failure is not None:
         return as_said
     said = answer.model_dump(mode="json")
@@ -368,6 +367,9 @@ def preview(
     refused = checked(ctx, op, arguments, found=found)
     if refused is not None:
         return refused, None
+    declared = shared.preview_of(op)
+    if declared is not None:
+        ctx = card_reads.for_the_card(ctx, op, registry[declared["operation"]])
     return shared.preview(ctx, op, arguments, words_of_answer=_Words.of_answer)
 
 
@@ -390,7 +392,8 @@ def checked(
     declared = check_of(op)
     for name in (declared,) if isinstance(declared, str) else declared or ():
         read = registry[name]
-        failure, answer = _run(ctx, read, {key: value for key, value in arguments.items() if key in read.input.model_fields})
+        data = {key: value for key, value in arguments.items() if key in read.input.model_fields}
+        failure, answer = card_reads.run(ctx, op, read, data)
         if failure is not None:
             return failure
         if found is not None:

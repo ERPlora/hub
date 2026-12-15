@@ -31,6 +31,13 @@ def test_a_new_price_alone_of_a_product_sold_by_the_kilo_says_its_unit(language,
     assert said == {"name": "price", "label": label, "kind": "money", "value": 5000, "titled": True}
 
 
+def test_whoever_may_change_products_without_seeing_them_is_told_the_unit_too():
+    """A role of the business's own that changes products and sees none: the card reads the product with the
+    permission to change it."""
+    person = ctx_with("base.view_home", "inventory.change_product")
+    assert shown({"id": str(prawns().id), "price": 5000}, ctx=person)["label"] == "Precio por kg"
+
+
 def test_a_product_named_by_its_name_says_its_unit_too():
     prawns()
     assert shown({"product": "Gambas", "price": 5000})["label"] == "Precio por kg"
@@ -62,9 +69,10 @@ def test_a_new_cost_alone_says_the_unit_of_its_stock():
     assert shown({"id": str(prawns().id), "cost": 3000}, "cost")["label"].endswith(" por kg")
 
 
-def test_nothing_is_read_for_whoever_may_not_read_the_product():
-    """Who may change a product but not read it gets no unit read for them: the price goes alone."""
-    blind = ctx_with("inventory.change_product")
+def test_nothing_is_read_for_whoever_may_neither_read_nor_change_the_product():
+    """Who may neither read the product nor change it (one who only counts stock) gets no unit read for them: the
+    price goes alone."""
+    blind = ctx_with("base.view_home", "inventory.adjust_stock")
     assert "titled" not in shown({"id": str(prawns().id), "price": 5000}, ctx=blind)
 
 

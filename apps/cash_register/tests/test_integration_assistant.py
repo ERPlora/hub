@@ -592,8 +592,9 @@ def test_nobody_behind_the_request_reads_no_session_nor_drawer():
             assert datum not in values(card) and no_id(card), name
 
 
-def test_who_may_not_see_the_sessions_reads_none_of_them_on_the_card():
-    """Whoever asks without «view sessions» (a key that only counts, say) gets the record left out, never its id."""
+def test_who_may_not_see_the_sessions_reads_on_the_card_only_the_one_their_own_write_acts_on():
+    """Whoever asks without «view sessions» (a key that only counts, say) is told the session they count, as whoever
+    may change a record sees it; the card of a write they may not run leaves it out, never its id."""
     session = at_the_bar()
     counter = OperationContext(
         scope=A, actor="tester", permissions=frozenset({"cash_register.add_count"}), language="es"
@@ -603,7 +604,8 @@ def test_who_may_not_see_the_sessions_reads_none_of_them_on_the_card():
         (ON_A_DRAWER, "register_id", session.register_id),
     ):
         for name, card in cards(counter, writes, datum, record).items():
-            assert datum not in values(card) and no_id(card), name
+            theirs = get(name).permission in counter.permissions
+            assert (datum in values(card), no_id(card)) == (theirs, True), name
 
 
 def test_a_record_that_is_not_there_is_left_out_never_by_its_id():

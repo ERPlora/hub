@@ -32,10 +32,10 @@ def shown(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
     return {name: field["value"] for name, field in fields_of(write, arguments, language, ctx).items()}
 
 
-def without(permission: str, scope: Scope = A) -> OperationContext:
-    """An admin of ``scope`` without ``permission``: a combination no role has."""
+def without(*permissions: str, scope: Scope = A) -> OperationContext:
+    """An admin of ``scope`` without ``permissions``: a combination no role has."""
     ctx = ctx_for(scope=scope)
-    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - {permission})
+    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - set(permissions))
 
 
 def no_id(said) -> bool:
@@ -89,11 +89,13 @@ def test_a_change_keeps_saying_the_record_beside_what_it_changes():
 @HUB_DB
 @pytest.mark.parametrize("write", ON_A_SPECIAL_DAY + ON_AN_OVERRIDE)
 def test_what_the_person_may_not_read_is_left_out_never_said_by_its_id(write):
-    """Whoever may not see the opening hours (``schedule.view``) is told no special day nor temporary change."""
+    """Whoever may neither see the opening hours (``schedule.view``) nor do the write is told no special day nor
+    temporary change; whoever may do it without seeing them is told the one it acts on."""
     record = make_special_day() if ".special_day." in write else make_override()
     arguments = {"id": str(record.id)}
     assert "id" in shown(write, arguments)  # positive control
-    said = shown(write, arguments, ctx=without("schedule.view"))
+    assert shown(write, arguments, ctx=without("schedule.view")) == shown(write, arguments)
+    said = shown(write, arguments, ctx=without("schedule.view", get(write).permission))
     assert "id" not in said
     assert no_id(said)
 

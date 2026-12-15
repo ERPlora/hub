@@ -132,10 +132,10 @@ def shown(write: str, arguments: dict, language: str = "en", ctx=None) -> dict:
     return {name: field["value"] for name, field in fields_of(write, arguments, language, ctx).items()}
 
 
-def without(permission: str, scope: Scope = A) -> OperationContext:
-    """An admin of ``scope`` without ``permission``: a combination no role has."""
+def without(*permissions: str, scope: Scope = A) -> OperationContext:
+    """An admin of ``scope`` without ``permissions``: a combination no role has."""
     ctx = ctx_for(scope=scope)
-    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - {permission})
+    return dataclasses.replace(ctx, permissions=frozenset(ctx.permissions) - set(permissions))
 
 
 def no_id(said) -> bool:
@@ -246,12 +246,23 @@ def test_marking_a_choice_always_on_the_menu_is_said_with_the_screens_words(lang
 
 @HUB_DB
 @pytest.mark.parametrize(("write", "datum"), ON_A_MENU + ON_A_COURSE + ON_A_CHOICE)
-def test_a_menu_course_or_choice_is_left_out_for_whoever_may_not_see_the_menus(write, datum):
-    """Whoever may not see the menus (``combo.view``) is told no menu, course nor choice, never its id."""
+def test_a_menu_course_or_choice_is_named_to_whoever_manages_the_menus_without_seeing_them(write, datum):
+    """A role that manages the menus (``combo.manage``) without seeing them (``combo.view``) is told the menu, course or
+    choice its change acts on, as whoever may change a record sees it."""
+    menu = make_menu()
+    arguments = {datum: id_of(menu, write, datum)}
+    assert shown(write, arguments, ctx=without("combo.view"))[datum] == shown(write, arguments)[datum]
+
+
+@HUB_DB
+@pytest.mark.parametrize(("write", "datum"), ON_A_MENU + ON_A_COURSE + ON_A_CHOICE)
+def test_a_menu_course_or_choice_is_left_out_for_whoever_may_neither_see_nor_manage_the_menus(write, datum):
+    """Whoever may neither see the menus nor manage them (one waiting for a manager's approval) is told no menu,
+    course nor choice, never its id."""
     menu = make_menu()
     arguments = {datum: id_of(menu, write, datum)}
     assert datum in shown(write, arguments)  # positive control
-    said = shown(write, arguments, ctx=without("combo.view"))
+    said = shown(write, arguments, ctx=without("combo.view", "combo.manage"))
     assert datum not in said
     assert no_id(said)
 

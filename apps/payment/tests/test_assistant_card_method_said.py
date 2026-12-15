@@ -103,3 +103,42 @@ def test_words_beside_the_methods_id_are_neither_read_nor_shown(bbva):
     make_method("BBVA empresa")
     shown = dict(said(turn("payment.method.update", {"id": str(bbva.id), "method": "BBVA empresa", "name": "Otra"})))
     assert (shown["id"], "method" in shown) == ("Cuenta BBVA 4821", False)
+
+
+# ── Who gets the card ─────────────────────────────────────────────────────────────────────────────────────────────────
+
+ON_A_METHOD = ["payment.method.update", "payment.method.deactivate", "payment.method.activate"]
+
+
+def only(*permissions: str):
+    """A role the business makes with only ``permissions`` and the Hub's home."""
+    return dataclasses.replace(owner(), permissions=frozenset({"base.view_home", *permissions}))
+
+
+@pytest.mark.parametrize("write", ON_A_METHOD)
+def test_whoever_may_record_payments_without_seeing_them_gets_the_card_of_the_method_named(bbva, write):
+    """«desactiva la cuenta bbva» from a role that records payments and manages their methods, and sees none."""
+    PaymentMethod.objects.filter(pk=bbva.pk).update(is_active=write != "payment.method.activate")
+    arguments = {**ON_A_METHOD_SAID.get(write, {}), "method": "cuenta bbva"}
+    plan = turn_as(only("payment.add_payment"), call(write, arguments))
+    assert dict(said(plan))["method"] == "Cuenta BBVA 4821"
+    by_its_id = turn_as(only("payment.add_payment"), call(write, {**arguments, "method": None, "id": str(bbva.id)}))
+    assert dict(said(by_its_id))["id"] == "Cuenta BBVA 4821"
+
+
+def test_the_yes_of_whoever_may_only_record_payments_turns_off_the_method_named(bbva):
+    plan = turn_as(only("payment.add_payment"), call("payment.method.deactivate", {"method": "cuenta bbva"}))
+    yes_to(plan, turn_of=lambda *calls, decision: turn_as(only("payment.add_payment"), *calls, decision=decision))
+    bbva.refresh_from_db()
+    assert bbva.is_active is False
+
+
+@pytest.mark.parametrize("write", ON_A_METHOD)
+def test_whoever_may_not_manage_the_methods_gets_no_card_and_hears_no_method_named(bbva, write):
+    arguments = {**ON_A_METHOD_SAID.get(write, {}), "method": "cuenta bbva"}
+    plan = turn_as(only("payment.view_payment", "payment.approve_payment"), call(write, arguments))
+    assert (plan["confirm"], [(done["outcome"], done["code"]) for done in plan["executed"]]) == (
+        None,
+        [("refused", "not_available")],
+    )
+    assert "Cuenta BBVA 4821" not in str(plan)

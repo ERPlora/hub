@@ -15,6 +15,8 @@ class ConversationSaidIn(Schema):
 
 
 class AssigneeSaidIn(Schema):
+    id: UUID | None = Field(None, description="The id of the conversation that goes to them.")
+    conversation: Reference | None = Field(None, description=CONVERSATION_REFERENCE)
     assignee_id: UUID | None = Field(None, description="The id of the person it goes to.")
     assignee: Reference | None = Field(None, description=ASSIGNEE_REFERENCE)
 

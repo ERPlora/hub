@@ -22,6 +22,8 @@ from pydantic.fields import FieldInfo
 
 from base.business import babel_locale
 
+from . import card_reads
+
 #: The mark of a whole number one of whose values means there is no limit (``{"no_limit": 0}``, a maximum of 0): the
 #: card says «No limit» for it, never the figure.
 NO_LIMIT = "no_limit"
@@ -91,16 +93,17 @@ def with_units(op: Operation, data: dict, ctx: OperationContext | None) -> dict:
         if data.get(name) is not None and isinstance(per, dict) and per.get("read"):
             unsent = {datum for datum in (*per["units"], per["quantity"]) if datum and data.get(datum) in (None, "")}
             missing.setdefault(per["read"], set()).update(unsent)
-    had = [_record_data(ctx, read, data, wanted) for read, wanted in missing.items() if wanted]
+    had = [_record_data(ctx, op, read, data, wanted) for read, wanted in missing.items() if wanted]
     return data | {key: value for record in had for key, value in record.items()}
 
 
-def _record_data(ctx: OperationContext, name: str, data: dict, wanted: set[str]) -> dict:
-    """The ``wanted`` data of the record the read ``name`` answers for the write's own ``data``; none when it fails."""
+def _record_data(ctx: OperationContext, op: Operation, name: str, data: dict, wanted: set[str]) -> dict:
+    """The ``wanted`` data of the record the read ``name`` answers for the write ``op``'s own ``data``; none when it
+    fails."""
     read = registry.get(name)
     if read is None:
         return {}
-    failure, answer = shared.run(ctx, read, {key: value for key, value in data.items() if key in read.input.model_fields})
+    failure, answer = card_reads.run(ctx, op, read, {key: value for key, value in data.items() if key in read.input.model_fields})
     if failure is not None:
         return {}
     said = answer.model_dump(mode="json")
