@@ -1,10 +1,13 @@
 // The website's draft as long as a real restaurant's, put through Website's own API before screens-text-fits.spec.ts
 // walks the editor and its preview: the business's name and five sections under their titles as a restaurant writes
-// them, so that the page's top bar carries as much as a real one; and the site put back as the run found it.
+// them, so that the page's top bar carries as much as a real one; what of it a visitor's window cuts; and the site put
+// back as the run found it.
 import { type BrowserContext, expect } from '@playwright/test';
 
 import { api } from './hub-api';
 import { A } from './stack';
+import { cutTexts, type CutText, inRoboto } from './text-cut';
+import { withinTime } from './within-time';
 import { photo, type Site, siteAsFound } from './website-helpers';
 
 const NAME = 'Taberna La Bodeguilla del Puerto';
@@ -49,4 +52,23 @@ export async function seedLongSite(context: BrowserContext): Promise<void> {
 export async function removeLongSite(context: BrowserContext): Promise<void> {
   if (found) await siteAsFound(context, found);
   found = undefined;
+}
+
+/** How long a step that waits on the browser may take, as in the walk. */
+const STEP_MS = 30_000;
+
+/** The texts cut on the draft's page in a visitor's window of `size`: the render of the public page
+ *  (`website.site.preview`), opened in a page of its own, in Roboto. */
+export async function visitorCuts(context: BrowserContext, size: { width: number; height: number }): Promise<CutText[]> {
+  const page = await context.newPage();
+  try {
+    await page.setViewportSize(size);
+    await withinTime(`the draft's page at ${size.width}`, page.goto(`${A}/api/website/site/preview`), STEP_MS);
+    await expect(page.locator('body[data-ep-template]'), `the draft's page at ${size.width}`).toHaveCount(1);
+    expect(await withinTime(`the font of the draft's page`, inRoboto(page), STEP_MS), `the draft's page drawn in Roboto`).toBe(true);
+    const cuts = await withinTime(`the scan of the draft's page at ${size.width}`, cutTexts(page), STEP_MS);
+    return cuts.map((cut) => ({ ...cut, box: `page >> ${cut.box}` }));
+  } finally {
+    await page.close();
+  }
 }
