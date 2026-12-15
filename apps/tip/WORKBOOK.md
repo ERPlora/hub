@@ -294,7 +294,8 @@ Pasos:
 Entra: la venta y lo que el datáfono cobró de más (ERPlora no habla con el datáfono).
 Sale: la propina con tarjeta. En la caja abierta sale como «Propinas con tarjeta», sin tocar el efectivo esperado
 (CASH_REGISTER-F18).
-Si falla: anotarla sobre una venta anulada o devuelta entera, «Esa venta está anulada: no admite propina.».
+Si falla: anotarla sobre una venta anulada o devuelta entera, «Esa venta está anulada: no admite propina.»; un importe
+que no se puede leer o que no pasa de cero se dice debajo de su campo y se quita en cuanto se corrige.
 Implicados: CASH_REGISTER-F18
 
 ### TIP-F04 Anotar una propina en efectivo
@@ -349,7 +350,8 @@ Entra: la propina, el importe o la persona nuevos y el motivo; las anulaciones y
 Sale: la propina ajustada o anulada, con quién, cuándo y por qué (avisa: `tip.tip.adjusted`, `tip.tip.voided`).
 En la caja abierta, la diferencia entra o sale en su forma de pago (CASH_REGISTER-F18): nunca se toca la sesión
 ya cerrada.
-Si falla: sin motivo, «Escribe el motivo.»; una propina ya anulada no cambia: «Esa propina está anulada: ya no cambia.».
+Si falla: sin motivo, «Escribe el motivo.»; un importe que no se puede leer o que no pasa de cero se dice debajo de su
+campo y se quita en cuanto se corrige; una propina ya anulada no cambia: «Esa propina está anulada: ya no cambia.».
 Implicados: SALE-F30, SALE-F31, CASH_REGISTER-F18
 
 ### TIP-F07 Declarar las propinas en efectivo del turno
@@ -369,7 +371,8 @@ Si falla: sin una jornada fichada hoy, «No tienes una jornada fichada hoy.»; c
 no está activo: el reparto sale de las jornadas fichadas.»; con el día de la jornada ya repartido, «Ese día ya está
 repartido: reábrelo para añadir propinas.»; sin ficha de Personal vinculada, «Tu usuario no está vinculado a ninguna
 ficha de Personal: pide a un responsable que la vincule en Personal.», y «Mis propinas» no ofrece declarar; un importe
-negativo o que no se puede leer se dice debajo de su campo. Cada aviso sale dentro de la ventana, que se queda abierta.
+negativo o que no se puede leer se dice debajo de su campo y se quita en cuanto se corrige. Cada aviso sale dentro de la
+ventana, que se queda abierta.
 Implicados: ATTENDANCE-F01, TIP-F10, TIP-F14
 
 ### TIP-F08 Definir el reparto
@@ -474,7 +477,8 @@ Informe (TIP-F13) y en Mis propinas (TIP-F14).
 Si falla: en efectivo con la caja cerrada, «La caja está cerrada: abre una sesión de caja para pagar en
 efectivo.», que se quita en cuanto se elige «Por otra vía»; un pago que dejaría la caja en negativo sin permitirlo, el aviso de Caja; pagar
 más de lo pendiente, o sin nada pendiente, «No se puede pagar más de lo pendiente.»; un importe que no se puede leer o
-que no pasa de cero se dice debajo de su campo. Cada aviso sale dentro de la ventana, que se queda abierta. Sin nada
+que no pasa de cero se dice debajo de su campo y se quita en cuanto se corrige. Cada aviso sale dentro de la ventana, que
+se queda abierta. Sin nada
 pendiente, la línea no ofrece «Pagar».
 Implicados: TIP-F11, CASH_REGISTER-F05, CASH_REGISTER-F18
 

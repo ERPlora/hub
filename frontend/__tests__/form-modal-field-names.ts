@@ -315,13 +315,13 @@ function importedReadsTheFields(file: string, from: string, readFile: Reader): b
   return body !== undefined && /\.fields\b/.test(body);
 }
 
-/** The functions a script declares itself (`function f(…)`, `const f = (…) =>`), by name, with their text: from the
- *  declaration down to the next line of the script's top level that does not close it. */
-function ownFunctions(script: string): Map<string, string> {
+/** The functions a script declares itself (`function f(…)`, `function f<K>(…)`, `const f = (…) =>`), by name, with their
+ *  text: from the declaration down to the next line of the script's top level that does not close it. */
+export function ownFunctions(script: string): Map<string, string> {
   const lines = script.split('\n');
   const found = new Map<string, string>();
   lines.forEach((line, at) => {
-    const name = /^(?:async\s+)?function\s+([\w$]+)\s*\(|^const\s+([\w$]+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[\w$]+)(?:\s*:[^=]+)?\s*=>/.exec(line);
+    const name = /^(?:async\s+)?function\s+([\w$]+)\s*(?:<[^>]*>\s*)?\(|^const\s+([\w$]+)\s*=\s*(?:async\s*)?(?:\([^)]*\)|[\w$]+)(?:\s*:[^=]+)?\s*=>/.exec(line);
     if (!name) return;
     const end = lines.findIndex((next, i) => i > at && /^[^\s})\]]/.test(next));
     found.set(name[1] ?? name[2], lines.slice(at, end === -1 ? undefined : end).join('\n'));

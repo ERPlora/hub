@@ -29,7 +29,7 @@ const command = useCommand('tip.tip.update');
 const amount = shallowRef('');
 const member = shallowRef<ComboOption | null>(null);
 const reason = shallowRef('');
-const { amountError, save: submit } = useAmountSave(command, open);
+const { judgement, save: submit } = useAmountSave(command, open, t);
 
 watch(
   open,
@@ -39,7 +39,6 @@ watch(
     amount.value = moneyFieldText(tip.amount, locale.value, money.value);
     member.value = tip.member_id ? { id: tip.member_id, label: tip.member_name } : null;
     reason.value = '';
-    amountError.value = '';
     command.error.value = null;
   },
   { immediate: true },
@@ -48,7 +47,7 @@ watch(
 const title = computed(() =>
   props.tip?.pool ? t('tip.adjust.poolTitle') : t('tip.adjust.title', { sale: props.tip?.sale_number ?? '' }),
 );
-const error = computed(() => refusal(command.error.value, t('tip.adjust.failed')));
+const error = computed(() => judgement.value ?? refusal(command.error.value, t('tip.adjust.failed')));
 
 async function save(): Promise<void> {
   const tip = props.tip;
@@ -80,8 +79,7 @@ const canDismiss = useUnsavedFormOnOpen('tip-adjust', () => reason.value, open);
         name="amount"
         :label="$t('tip.adjust.amount')"
         :money="money"
-        :error-text="amountError ? $t(amountError) : fieldErrors.amount"
-        :show-error="!!amountError || !!fieldErrors.amount"
+        :error-text="fieldErrors.amount"
       />
       <div class="ion-margin-top">
         <Combo

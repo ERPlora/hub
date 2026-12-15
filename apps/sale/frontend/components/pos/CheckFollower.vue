@@ -22,7 +22,7 @@ const { data, error } = useLive('sale.order.get', () => ({ order_id: props.order
 
 watch(data, (check) => check && emit('order', check), { immediate: true });
 watch(error, (failed) => {
-  if (failed?.code === 'not_found') emit('gone');
+  if (failed?.code === 'sale.order_not_found') emit('gone');
 });
 </script>
 
