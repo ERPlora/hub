@@ -42,8 +42,8 @@ def _print(  # noqa: PLR0913
     printer: str,
     ref: str,
 ):
-    """Queue a ``kitchen_order`` in Printing: ``None`` when queued; ``UNAVAILABLE`` without Printing, or when no
-    printer is given and no active one prints ``usage`` (the kitchen cooks from its screen: nothing waits for paper);
+    """Queue a ``kitchen_order`` in Printing: Printing's answer when queued; ``UNAVAILABLE`` without Printing, or when
+    no printer is given and no active one prints ``usage`` (the kitchen cooks from its screen: nothing waits for paper);
     else why Printing refused it. Nested in this write, it runs in a savepoint: a refusal leaves nothing behind."""
     try:
         op, printers = get("printing.job.create"), get("printing.printer.list")
@@ -62,12 +62,11 @@ def _print(  # noqa: PLR0913
     try:
         if not printer and not printers(ctx, of_its_function).total:
             return UNAVAILABLE
-        op(ctx, op.input.model_validate(data))
+        return op(ctx, op.input.model_validate(data))
     except AppInactive:
         return UNAVAILABLE
     except OperationError as refused:
         return refused.message
-    return None
 
 
 def _paper(items) -> dict[tuple[str, str], list]:
@@ -129,12 +128,13 @@ def _paper_dish(item, negative: bool) -> dict:
 
 
 def print_ticket(
-    ctx: OperationContext, ticket: Ticket, items, key: str, **sheet
+    ctx: OperationContext, ticket: Ticket, items, key: str, papers: list | None = None, **sheet
 ) -> object:
-    """One sheet per printer of ``items`` (the ones that go to paper); the first refusal, if any. The whole sheet is in
-    the business's language, whoever sends it: the cooks read it, and its ``locale`` tells the device's printer which
-    words to print around it."""
+    """One sheet per printer of ``items`` (the ones that go to paper); the first refusal, if any. Printing's answer for
+    each sheet queued goes to ``papers``. The whole sheet is in the business's language, whoever sends it: the cooks
+    read it, and its ``locale`` tells the device's printer which words to print around it."""
     outcome = UNAVAILABLE
+    queued = [] if papers is None else papers
     language = business_language(ctx)
     for (usage, printer), dishes in _paper(items).items():
         shown = [] if sheet.get("empty") else dishes
@@ -149,11 +149,19 @@ def print_ticket(
             printer=printer,
             ref=ticket.number,
         )
-        if result is None and outcome is UNAVAILABLE:
-            outcome = None
-        elif isinstance(result, str) and not isinstance(outcome, str):
-            outcome = result
+        if isinstance(result, str):
+            outcome = outcome if isinstance(outcome, str) else result
+        elif result is not UNAVAILABLE:
+            queued.append(result)
+            outcome = None if outcome is UNAVAILABLE else outcome
     return outcome
+
+
+def queued_on(papers: list) -> dict:
+    """Where a copy went: the printer whose sheet waits for a device, so the screen speaks of it, else every printer."""
+    waiting = [paper.job.printer_name or "" for paper in papers if paper.waits_for_device]
+    names = waiting[:1] or list(dict.fromkeys(paper.job.printer_name or "" for paper in papers))
+    return {"printer": ", ".join(name for name in names if name), "waits_for_device": bool(waiting)}
 
 
 def _error(outcome) -> str | None:

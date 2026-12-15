@@ -184,11 +184,53 @@ OPEN_OPERATIONS: dict[str, tuple[str, str]] = {
         "The Hub admin's «Restore to a separate copy…», for the platform's admins (staff and superuser); the worker "
         "makes the copy next to the business, which is never closed nor changed.",
     ),
+    "customer.customer.duplicate": (
+        CHECKED_INSIDE,
+        "customer.merge or customer.view, what merging two cards asks for and, since a manager approves it, what the "
+        "person who asks for that approval holds (CUSTOMER-F13); no route and no assistant tool.",
+    ),
+    "customer.customer.find": (
+        CHECKED_INSIDE,
+        "customer.manage, customer.delete or customer.erase, what the writes that take a card by its id or its words "
+        "ask for before the assistant's card (CUSTOMER-F04, F06, F07, F16); no route and no assistant tool.",
+    ),
+    "customer.customer.merge_target": (
+        CHECKED_INSIDE,
+        "customer.merge or customer.view, as customer.customer.duplicate, for the card that stays in a merge "
+        "(CUSTOMER-F13); no route and no assistant tool.",
+    ),
+    "customer.customer.said": (
+        CHECKED_INSIDE,
+        "customer.manage or customer.record_activity, what the writes that hang a note, an activity or a consent from "
+        "a card, or put it on an order, ask for before the assistant's card (CUSTOMER-F05, F14, F15, F19, F24); no "
+        "route and no assistant tool.",
+    ),
+    "customer.field.find": (
+        CHECKED_INSIDE,
+        "customer.configure or customer.view, what changing and deleting a custom field ask for and, since a manager "
+        "approves them, what the person who asks for that approval holds (CUSTOMER-F29); no route and no assistant "
+        "tool.",
+    ),
+    "customer.group.find": (
+        CHECKED_INSIDE,
+        "customer.configure, customer.delete or customer.view, what changing (approved by a manager) and deleting a "
+        "group ask for (CUSTOMER-F27); no route and no assistant tool.",
+    ),
+    "customer.tag.find": (
+        CHECKED_INSIDE,
+        "customer.configure, customer.delete or customer.view, what changing (approved by a manager) and deleting a "
+        "tag ask for (CUSTOMER-F28); no route and no assistant tool.",
+    ),
     "invoice.invoice.find": (
         CHECKED_INSIDE,
         "invoice.add_invoice, invoice.view_invoice or invoice.rectify_invoice, what the writes that take an invoice by "
         "its number ask before the assistant's card (emailing, marking paid, replacing, printing, rectifying); no route "
         "and no assistant tool.",
+    ),
+    "online_booking.booking.find": (
+        CHECKED_INSIDE,
+        "online_booking.confirm_booking, change_booking or delete_booking, what the five writes of the inbox it checks "
+        "before the assistant's card ask for (ONLINE_BOOKING-F02 to F06); no route and no assistant tool.",
     ),
     "payment.payment.find": (
         CHECKED_INSIDE,

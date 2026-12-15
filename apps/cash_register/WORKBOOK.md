@@ -147,12 +147,15 @@ Entradas, Salidas, Invitaciones, Esperado, Contado y Diferencia, y las notas de 
 invitaciones van a su coste: quien no ve los costes las ve «—». Con la app
 Propinas encendida, además, «Propinas en efectivo», «Propinas con tarjeta» y «Pago de Propinas», justo antes
 del Esperado (CASH_REGISTER-F18).
-En una sesión abierta Contado y Diferencia salen «—». Debajo, dos tablas, de lo más reciente a lo más
-antiguo, 50 por página; si no caben, se quedan el cuándo y el importe, y lo demás espera al abrir la fila: **Movimientos** (Cuándo, Tipo, Importe con su signo,
-Método, Concepto; el Tipo de una línea que apunta otra app es el nombre de esa app, «Propinas») y **Arqueos** (Cuándo, Tipo de arqueo, Total contado, Notas). Vacías: «Sin
-movimientos en esta sesión.» y «Sin arqueos en esta sesión.». El botón «Imprimir» saca el informe en
-papel: «Informe parcial (X)» si la sesión está abierta, «Cierre de caja (Z)» si está cerrada
-(CASH_REGISTER-F16).
+En una sesión abierta Contado y Diferencia salen «—». El resumen va en su tarjeta, «Resumen», y a su lado en el
+ordenador (debajo en la tableta y el teléfono) la tarjeta **Arqueos**: los arqueos de la sesión, del primero al
+último, sin buscador ni páginas, cada uno con su icono, su tipo («Apertura» o «Cierre»), cuándo y sus notas, y el
+total contado al final de la fila. Vacía: «Sin arqueos en esta sesión.». Debajo, una sola tabla, **Movimientos**, de
+lo más reciente a lo más antiguo, 50 por página, que se desplaza con la página; si no caben, se quedan el cuándo y el
+importe, y lo demás espera al abrir la fila: Cuándo, Tipo, Importe con su signo, Método y Concepto (el Tipo de una
+línea que apunta otra app es el nombre de esa app, «Propinas»). Vacía: «Sin movimientos en esta sesión.». El botón
+«Imprimir» saca el informe en papel: «Informe parcial (X)» si la sesión está abierta, «Cierre de caja (Z)» si está
+cerrada (CASH_REGISTER-F16).
 
 ### Ajustes
 Aquí decides cómo funciona la caja en todo el negocio: si hace falta un turno abierto para cobrar en efectivo, si se
@@ -603,10 +606,12 @@ Actor: responsable, administrador, empleado
 Pantalla: Detalle de la sesión
 Pasos:
 1. En el detalle de una sesión, pulsa «Imprimir».
-2. Con **Impresión** encendida y una impresora de recibos activa, el informe va a su cola y sale «Informe
-   enviado a la impresora …» (o «… a la impresora de recibos» si no hay una elegida); el dispositivo con
-   esa impresora lo saca en papel. Con la sesión abierta es el «Informe parcial (X)»; cerrada, el «Cierre de
-   caja (Z)».
+2. Con **Impresión** encendida y una impresora de recibos activa, el informe va a su cola y sale «Enviado a
+   Caja.» (o «Enviado a imprimir.» si no tiene una impresora asignada); el dispositivo con esa impresora lo saca
+   en papel. Si ahora ningún dispositivo la imprime, el aviso dice que el informe espera en su cola hasta que el
+   que está junto a ella esté encendido y dado de alta en Impresión → Dispositivos («En la cola de Caja, pero ahora
+   ningún dispositivo está imprimiendo: …»), nunca «Enviado a …». Con la sesión abierta es el «Informe parcial
+   (X)»; cerrada, el «Cierre de caja (Z)».
 3. El papel lleva el número de sesión con su X o su Z, quién la abrió (X) o la cerró (Z; «Cerrada sola» si
    se cerró sola), nombrado como en el detalle, el fondo, el esperado y, línea a línea, las ventas por forma de
    pago, devoluciones, entradas, salidas, invitaciones (solo si quien imprime ve los costes), las propinas, el esperado
@@ -625,7 +630,8 @@ quien no puede ver el esperado no ve «Imprimir» en una sesión abierta (el inf
 cerrada sí. El informe de una sesión que no ve (la de otro empleado) no se imprime: «Esa sesión de caja no existe.»
 Si se le pide al asistente («saca el informe X de cómo va la caja»), solo se hace si una impresora de recibos activa
 lo recibe; si no, no se imprime nada y su recibo dice que no se hizo, con el motivo: «Ninguna impresora de recibos
-recibe este informe: abre la sesión para imprimirlo en este dispositivo.».
+recibe este informe: abre la sesión para imprimirlo en este dispositivo.». Si la impresora lo recibe pero ningún
+dispositivo encendido la imprime, el asistente dice que queda en su cola, nunca que se ha impreso.
 Implicados: CASH_REGISTER-F11, PRINTING-F17, BASE-F97
 
 ### CASH_REGISTER-F17 Ver los cobros fuera de turno

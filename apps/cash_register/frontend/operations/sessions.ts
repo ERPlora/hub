@@ -84,6 +84,8 @@ export interface SessionPrintOut {
   job_id: string;
   /** The printer that prints it; null = the first device with a receipt printer. */
   printer: string | null;
+  /** Queued, but no device that prints it is on now: it waits in the queue. */
+  waits_for_device: boolean;
 }
 
 export interface SessionGetIn {

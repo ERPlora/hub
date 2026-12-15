@@ -173,6 +173,22 @@ def test_a_price_says_what_it_is_for_when_that_is_not_one_unit(price_quantity, p
 
 
 @pytest.mark.parametrize(
+    ("price_quantity", "pricing_unit", "language", "per"),
+    [
+        (Decimal("1.000"), "kg", "es", "kg"),
+        ("100.000", "g", "es", "100 g"),
+        ("0.5", "l", "es", "0,5 l"),
+        ("1500", "g", "en", "1,500 g"),
+        (Decimal("1.000"), "ud", "es", ""),
+        ("1", "", "es", ""),
+    ],
+)
+def test_what_a_price_is_for_is_nothing_for_one_unit(price_quantity, pricing_unit, language, per):
+    # What the barcode label prints after its price (hub#3632), as pricePer of the browser writes it.
+    assert business.price_per(price_quantity, pricing_unit, language=language) == per
+
+
+@pytest.mark.parametrize(
     ("percent", "language", "text"),
     [
         ("21.00", "es", "21\xa0%"),

@@ -142,7 +142,6 @@
       "new": "Nueva comanda",
       "loadError": "No se pudieron cargar las comandas",
       "actionError": "No se pudo actualizar la comanda",
-      "reprinted": "La comanda {number} se ha mandado otra vez a la impresora.",
       "entity": {
         "one": "comanda",
         "many": "comandas"

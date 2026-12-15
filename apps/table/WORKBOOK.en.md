@@ -671,7 +671,7 @@ destination is no longer free; "That check is not open…" if someone else alrea
 Involved: TABLE-F28, SALE-F25, KITCHEN-F05
 
 ### TABLE-F16 Join the checks of two occupied tables (merge)
-<!-- from WORKBOOK.md sha256:8a82bde2f759 -->
+<!-- from WORKBOOK.md sha256:095bd7d99cb1 -->
 Status: done
 Actor: employee, manager
 Screen: Floor plan (Service)
@@ -682,7 +682,8 @@ Steps:
 3. Tap the table that stays.
 4. The origin table stays free if it has no other check left and its table check, "Merged". In Sales,
    the uncharged lines of the origin check go to the one of the table that stays and the empty one is
-   voided, **in the same operation**: either everything is joined, or nothing is. What the origin check
+   voided, **in the same operation**: either everything is joined, or nothing is. The check that stays
+   adds up what both owed, with each one's discount. What the origin check
    had already charged stays in its "Charged". The till that had the origin check on screen (on this
    device or another) moves to the check of the table that stays and says "That check was joined with
    another one: the screen shows the joined check.".

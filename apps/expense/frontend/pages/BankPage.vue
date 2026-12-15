@@ -1,29 +1,32 @@
 <script setup lang="ts">
+import { useViewQuery, ViewTabs } from '@erplora/ui/components';
 import { useLive } from '@erplora/ui/sdk';
 import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
-import { IonButton, IonLabel, IonSegment, IonSegmentButton } from '@ionic/vue';
+import { IonButton } from '@ionic/vue';
 import { computed, useTemplateRef } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRouter } from 'vue-router';
 
 import { useAppTabs } from '../../../../base/frontend/lib/app-tabs';
+import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import BankChargeList from '../components/BankChargeList.vue';
 import BankStatementList from '../components/BankStatementList.vue';
 import StatementImportModal from '../components/StatementImportModal.vue';
 import { useStatementImport } from '../composables/useStatementImport';
 import { useStatementUpload } from '../composables/useStatementUpload';
 
-type View = 'charges' | 'statements';
-
 /** What is read on the device; anything else (a PDF, a photo) is read apart by the assistant. */
 const SPREADSHEET = /\.(csv|xlsx|xlsm|xls)$/i;
 
+const { t } = useBaseI18n();
 const tabs = useAppTabs('expense');
 const session = useSession();
 const canManage = computed(() => session.can('expense.manage_bank'));
-const route = useRoute();
 const router = useRouter();
-/** Which list is open, in the address: the charges unless it names the statements. */
-const view = computed<View>(() => (route.query.view === 'statements' ? 'statements' : 'charges'));
+const { view, show } = useViewQuery(['charges', 'statements'] as const);
+const views = computed(() => [
+  { id: 'charges' as const, label: t('expense.bank.charges') },
+  { id: 'statements' as const, label: t('expense.bank.statements') },
+]);
 const importer = useStatementImport();
 const picker = useTemplateRef<HTMLInputElement>('picker');
 const statements = useLive('expense.statement.list', { limit: 100 });
@@ -47,11 +50,6 @@ function picked(event: Event): void {
   input.value = '';
 }
 
-async function show(next: View): Promise<void> {
-  const rest = Object.fromEntries(Object.entries(route.query).filter(([key]) => key !== 'view'));
-  await router.replace({ query: next === 'statements' ? { ...rest, view: next } : rest });
-}
-
 async function openStatement(id: string): Promise<void> {
   await router.replace({ query: { statement_id: id, status: 'all' } });
 }
@@ -64,19 +62,12 @@ async function openStatement(id: string): Promise<void> {
     :tabs-label="$t('expense.tabs.label')"
   >
     <div class="bank-page">
-      <ion-segment
-        data-testid="bank-view"
-        :value="view"
-        :aria-label="$t('expense.bank.views')"
-        @ion-change="show(($event.detail.value as View) ?? 'charges')"
-      >
-        <ion-segment-button value="charges">
-          <ion-label>{{ $t('expense.bank.charges') }}</ion-label>
-        </ion-segment-button>
-        <ion-segment-button value="statements">
-          <ion-label>{{ $t('expense.bank.statements') }}</ion-label>
-        </ion-segment-button>
-      </ion-segment>
+      <ViewTabs
+        v-model="view"
+        :views="views"
+        :label="$t('expense.bank.views')"
+        testid="bank-view"
+      />
       <input
         ref="picker"
         class="bank-page__input"
@@ -121,9 +112,6 @@ async function openStatement(id: string): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-.bank-page ion-segment {
-  max-width: 420px;
 }
 .bank-page__input {
   position: absolute;

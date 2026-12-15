@@ -126,7 +126,7 @@ check and pick it up later from **Open checks**; in a restaurant, this is also w
 to a table and send the order to the kitchen.
 
 #### Details
-<!-- from WORKBOOK.md sha256:9e63849edbfe -->
+<!-- from WORKBOOK.md sha256:7f1cab0c0031 -->
 It opens in the application's full screen; the ⋮ menu of the category strip has "Full screen" /
 "Exit full screen" (the browser's, when the device allows it) and it closes by tapping outside, with Esc
 or with the phone's back button. Two areas:
@@ -135,9 +135,11 @@ or with the phone's back button. Two areas:
   ("All" first and, with Services, "Services" after it; the rest, in the position the business gave them
   and, at equal position, by name: INVENTORY-F08; each with its whole name, on two lines if it is very
   long; if they do not all fit, the strip slides and, from the moment it opens, fades the edge that hides
-  more), the magnifier that opens the search ("Search product…", by name or SKU; with Services it also
-  searches its services), the microphone key ("Speak") and the grid: articles with their initials, their
-  unit and their price (what is sold out, greyed with "Sold out"), and at the end the "Open price" tile. In
+  more), the magnifier that opens the search ("Search product…", by name or SKU, each article with its price
+  and, when it is not for one unit, the quantity it is for, "€32.00 / kg"; with Services it also searches its
+  services), the microphone key ("Speak") and the grid: articles with their initials, their price and, when it
+  is not for one unit, the quantity it is for ("kg", "100 g") (what is sold out, greyed with "Sold out"), and
+  at the end the "Open price" tile. In
   "Services", each service with its initials, its duration and its price ("From", "Hourly", "Variable" or
   "Free" if it is not a fixed price). With many articles, "Load more", at the end of the grid, brings the
   next ones.
@@ -766,7 +768,7 @@ any charge.
 Involved: BASE-F84, BASE-F85
 
 ### SALE-F15 Comp a line
-<!-- from WORKBOOK.md sha256:76404231c9d1 -->
+<!-- from WORKBOOK.md sha256:b1c248a6e7c2 -->
 Status: done
 Vertical: common
 Actor: employee, manager
@@ -775,8 +777,9 @@ Steps:
 1. On the line, tap the gift ("Comp / un-comp line"). Also on a line already sent to the kitchen,
    because what is comped is usually what was already served: the dessert on the house or the dish
    that came out wrong.
-2. The line goes to 0 with the "Comp" mark; tapping it again charges it again. A sent line stays on the
-   check with its order, and the kitchen gets nothing new.
+2. The line goes to 0 with the "Comp" mark, and its amount is struck through: what it would cost without
+   the comp, with its line discount and its options. Tapping it again charges it again. A sent line stays
+   on the check with its order, and the kitchen gets nothing new.
 In: nothing from other apps.
 Out: the comped line: it adds no money or VAT, but the sale notice carries it so that Inventory lowers
 the stock; the sale keeps the cost of what was comped, which only whoever sees the costs sees: to anyone
@@ -1073,7 +1076,7 @@ If it fails: if another device is charging that check, the split waits and, if i
 Involved: TABLE-F17
 
 ### SALE-F24 Merge the checks of two tables
-<!-- from WORKBOOK.md sha256:f465ee7cdca5 -->
+<!-- from WORKBOOK.md sha256:9aa685151e50 -->
 Status: done — the "Merge" button belongs to Tables' table control (TABLE-F16)
 Vertical: restaurant
 Actor: employee, manager
@@ -1083,7 +1086,12 @@ Steps:
 2. The uncharged lines of one move to the other and the empty one is left voided.
 In: the two checks.
 Out: a single check; the lines are moved without creating them again, so what was already sent to the
-kitchen is not sent again. The absorbed one is left voided and says which one it was merged with: the
+kitchen is not sent again. Merging does not change what is owed: the one that stays adds up what both
+owed. If both had the same "Ticket discount", it stays in the footer of the one that stays; if not, each
+one's percent moves to its own lines, on top of whatever the line already had (10 % on a line at −10 %
+leaves it at −19 %), and one's never lowers the other's lines. Fixed amounts add up, and what a manager
+authorised is not asked again when charging. A line left this way with more discount than the business's
+maximum, with nobody having authorised it, asks for a manager's approval when charging. The absorbed one is left voided and says which one it was merged with: the
 POS that had it on screen, on this device or another, moves to the one that stays with the notice "That
 check was joined with another one: the screen shows the joined check.", never "closed on another
 device"; if at that moment it was saving a change on it, it first finishes that change. Repeating it

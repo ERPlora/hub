@@ -104,6 +104,15 @@ describe('PrebillModal', () => {
     expect(paper.find('.pos-bill__notice').text()).toBe('Cuenta — no es una factura. El tique fiscal se entrega al cobrar.');
   });
 
+  // hub#3632: a line sold by weight says what its price is for: «0,532 kg × 32,00 € / kg».
+  it('a line sold by weight says what its price is for', async () => {
+    const prawns = line({ id: 'l4', name: 'Gambas', quantity: '0.532', unit: 'kg', price_quantity: '1.000', pricing_unit: 'kg', unit_price: 3200, line_total: 1702 });
+    const m = await setup({ order: order({ lines: [prawns] }) }, 'es');
+    await m.result('sale.checkout.preview', VALUED);
+    const row = m.find('pos-prebill-paper').find('.pos-bill__line');
+    expect(row.findAll(':scope > span').map((part) => plain(part.text()))).toContain('0,532 kg × 32,00 € / kg');
+  });
+
   it('names the dishes of a menu under it, as the ticket will (SALE-F12)', async () => {
     const dish = (product_name: string) => ({ option_id: product_name, group_name: 'Mains', product_id: product_name, product_name, category_id: null, is_service: false, quantity: 1, price_delta: 0, tax_category_key: null, amount: null, modifiers: [], allergens: [], allergy_in_dish: [] });
     const combo = { combo_id: 'm1', kitchen_name: 'MENU', supply_kind: 'service' as const, split: false, components: [dish('Lentils'), dish('Hake')] };

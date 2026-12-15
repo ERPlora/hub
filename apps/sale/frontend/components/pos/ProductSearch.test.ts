@@ -44,6 +44,13 @@ describe('ProductSearch', () => {
     expect(m.wrapper.emitted('pick')).toEqual([[coffee]]);
   });
 
+  // hub#3632: a product sold by a measure is priced for an amount of it, and its price says which.
+  it('a match sold by weight says what its price is for', async () => {
+    const m = await setup('es');
+    await m.result(OP, page([product({ id: 'p9', name: 'Gambas', price: 3200, unit: 'kg', pricing_unit: 'kg' })]));
+    expect(plain(m.find('pos-search-p9').find('.pos-search__price').text())).toBe('32,00 € / kg');
+  });
+
   it('a match without VAT says why instead of its SKU and still takes the tap', async () => {
     const m = await setup();
     const blocked = product({ id: 'p2', name: 'Tea', needs_tax_setup: true });

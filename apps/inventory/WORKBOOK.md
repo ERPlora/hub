@@ -158,7 +158,8 @@ imprimir su etiqueta. La barra de la tabla importa el catálogo desde un CSV o u
 o CSV.
 
 #### Detalle
-Tabla con Nombre, SKU, Precio, Stock («—» en un artículo sin control de stock) y Estado: un
+Tabla con Nombre, SKU, Precio (con la cantidad a la que se refiere si no es por una unidad: «32,00 € / kg»,
+«6,50 € / 100 g»), Stock («—» en un artículo sin control de stock) y Estado: un
 interruptor activo/inactivo, «Sí»/«No» para quien no puede cambiar productos, o la marca «Sin
 configurar · Falta la categoría fiscal», con su icono y «Sin configurar» siempre a la vista y el motivo acabado en
 «…», con el texto entero al pasar el ratón; a su lado, la insignia roja «Agotado» si el artículo está agotado. Buscador «Buscar
@@ -198,7 +199,8 @@ Vacía: «Sin productos». Cargando: «Cargando…». Error: el aviso de la tabl
 rechazo del formulario sale dentro del panel; el de una acción de fila, encima de la tabla.
 
 #### Ficha del producto
-Ventana con el nombre del producto: SKU, Precio, Stock, Estado («Sí · Agotado» si está agotado) y «Página web»
+Ventana con el nombre del producto: SKU, Precio (con la cantidad a la que se refiere si no es por una unidad:
+«32,00 € / kg»), Stock, Estado («Sí · Agotado» si está agotado) y «Página web»
 («Visible» u «Oculto»); el
 código de barras del SKU en una placa blanca con el SKU debajo; «Imprimir código de barras» y, con
 permiso de stock y en un producto físico, «Recibir stock» y «Contar stock», y «Dar de baja stock» si
@@ -996,7 +998,8 @@ Entra: el SKU, el nombre y el precio del producto; la impresora con la función 
 Impresión. También se pide por el asistente («imprime la etiqueta del champú») o por la API. Si ningún dispositivo
 encendido imprime esa cola, el asistente dice que la etiqueta queda en la cola y que saldrá cuando un dispositivo dado
 de alta la imprima, nunca que la ha impreso.
-Sale: un trabajo de etiqueta en la cola de Impresión, con el precio en la moneda del negocio.
+Sale: un trabajo de etiqueta en la cola de Impresión, con el precio en la moneda del negocio y, si no es por una
+unidad, la cantidad a la que se refiere: la etiqueta de unas gambas a 32 € el kilo dice «32,00 € / kg».
 Si falla: quien no llega a la cola de impresión (Impresión no está activa, o no puede imprimir) ve el
 diálogo de imprimir del dispositivo con el código, el SKU y el nombre, sin precio: el del navegador o, en
 la app instalada, su pantalla de impresión (el diálogo del sistema, con la impresora o «Guardar como PDF»).
