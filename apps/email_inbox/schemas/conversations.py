@@ -40,8 +40,8 @@ A_CONVERSATION_SAID = {
     "name_of": "id",
     **names("email_inbox.conversation.find", by="conversation", name=("display_name",), as_said=True, unless=("id",)),
 }
-A_ASSIGNEE_SAID = names("email_inbox.conversation.assignee", by="assignee", as_said=True, unless=("assignee_id",))
-A_CUSTOMER_SAID = names("email_inbox.conversation.customer", by="customer", as_said=True, unless=("customer_id",))
+A_ASSIGNEE_SAID = names("email_inbox.conversation.assignee", by="assignee", as_said=True)
+A_CUSTOMER_SAID = names("email_inbox.conversation.customer", by="customer", as_said=True)
 
 
 def bounded(max_length: int, min_length: int = 0) -> Any:
