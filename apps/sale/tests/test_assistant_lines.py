@@ -171,6 +171,15 @@ def test_a_product_that_is_not_there_leaves_the_lines_counted(burger):
     assert said("sale.order.open", {"label": "Bar 2", "lines": lines}, "lines") is None
 
 
+def test_a_dish_that_is_not_there_names_no_dish_of_a_menu_added(menu):
+    """The card is drawn, and says the dishes as it says any list it cannot name: never a dish by a guess."""
+    order = run("sale.order.open", {"label": "Bar 2"})
+    choices = [{"option_id": str(uuid.uuid4())}, {"product": "cof"}]
+    arguments = {"order_id": str(order.id), "combo_id": menu["id"], "choices": choices}
+    shown = str(field("sale.order.add_combo_line", arguments, "choices")["value"])
+    assert "Lentils" not in shown and "Coffee" not in shown
+
+
 def test_a_modifier_that_is_not_there_leaves_the_lines_counted(burger):
     lines = [{"product_id": burger["id"], "option_ids": [str(uuid.uuid4())]}]
     assert said("sale.order.open", {"label": "Bar 2", "lines": lines}, "lines") is None

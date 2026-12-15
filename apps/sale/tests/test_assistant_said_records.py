@@ -191,12 +191,16 @@ def test_the_dish_of_a_menu_is_said_as_found_inside_the_menu_of_its_line(shop):
     setup("inventory.product.create", {"name": "Lemon tart", "sku": "LMT", "price": 450, "tax_category_key": FOOD})
     setup("combo.group.create", {"combo": "Menu for kids", "name": "Desserts"})
     setup("combo.option.create", {"combo": "Menu for kids", "group": "Desserts", "product": "LMT"})
+    setup("combo.option.create", {"combo": "Menu for kids", "group": "Desserts", "product": "LEN"})
     lines = [
         {"combo": "of the day", "choices": [{"product": "LEN"}, {"product": "tart"}]},
         {"combo": "kids", "choices": [{"product": "tart", "group": "dessert"}]},
+        {"combo": "kids", "choices": [{"product": "LEN", "group": "starter"}, {"product": "LEN"}]},
     ]
     said = card_of("sale.order.open", {"combo_lines": lines}, "en")
-    assert said["combo_lines"] == ["Menu of the day · Lentils, tart", "Menu for kids · Lemon tart"]
+    assert said["combo_lines"] == [
+        "Menu of the day · Lentils, tart", "Menu for kids · Lemon tart", "Menu for kids · Lentils, LEN",
+    ]
     added = card_of("sale.order.add_combo_line", {"order_id": shop["order"], **lines[1]}, "en")
     assert added["choices"] == ["Lemon tart · dessert"]
 
