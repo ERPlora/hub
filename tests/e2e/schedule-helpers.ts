@@ -61,7 +61,7 @@ export async function weekReady(page: Page): Promise<void> {
 
 export const rowTexts = (page: Page) => shown(page).locator('[data-testid=schedule-hours-row]').allInnerTexts();
 
-/** Special days or Temporary changes: the page's list answered (rows or its empty state). */
+/** Either tab of Special days: its list answered (rows or its empty state). */
 export async function listReady(page: Page, list: 'schedule-special-days' | 'schedule-overrides'): Promise<void> {
   await shown(page).locator(`[data-testid=${list}-row], [data-testid=${list}-empty]`).first().waitFor({ state: 'visible' });
 }

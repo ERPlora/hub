@@ -3,8 +3,8 @@
 // with one screenshot per flow and size (`APP-SCHEDULE-<flow>-<width>`): the owner of hub `a` reads the
 // default week (F01) and its notice (F03), edits a day (F02), confirms the week, reads the business zone
 // (F09) and makes the week start on Sunday (F08); then adds a special day (F04), corrects it (F13) and deletes it after
-// confirming (F06), and in Temporary changes adds an override (F05) and deletes it too. What the hub had is put back
-// after the file.
+// confirming (F06), and in the Overrides tab of the same page adds an override (F05) and deletes it too. What the hub
+// had is put back after the file.
 import { expect, test } from '@playwright/test';
 
 import { shot } from './captures';
@@ -158,11 +158,11 @@ for (const vp of VIEWPORTS) {
     await expect(confirm).toBeHidden();
     await expect(day).toHaveCount(0);
 
-    // F05: the tab «Temporary changes» → its own page; «+» → From, To and Reason, closed → «Add override».
-    await view.locator('[data-testid=tab-overrides]').click();
-    await expect(page).toHaveURL(/\/schedule\/overrides$/);
+    // F05: the tab «Overrides» of the page, the view in the address; «+» → From, To and Reason, closed → «Add override».
+    await view.locator('[data-testid=schedule-views-overrides]').click();
+    await expect(page).toHaveURL(/\/schedule\/special-days\?view=overrides$/);
     await listReady(page, 'schedule-overrides');
-    await noHorizontalScroll(page, `temporary changes ${vp.label}`);
+    await noHorizontalScroll(page, `overrides ${vp.label}`);
     await view.locator('[data-testid=schedule-overrides-add]').click();
     await pickDay(page, page.locator('[data-testid=schedule-override-form-start_date]'), SUMMER[0]);
     await pickDay(page, page.locator('[data-testid=schedule-override-form-end_date]'), SUMMER[1]);

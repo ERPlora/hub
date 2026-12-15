@@ -47,9 +47,9 @@ describe('SpecialDaysPage', () => {
 
   it('opens on the overrides from their address, whose table keeps its state under its own prefix', async () => {
     const s = await setup('/schedule/special-days?view=overrides');
-    expect(s.views().props('modelValue')).toBe('overrides');
+    expect(s.views().props()).toMatchObject({ modelValue: 'overrides' });
     expect(s.lists()).toEqual([false, true]);
-    expect(s.wrapper.findComponent(DataTable as unknown as Component).props('routeQuery')).toBe('overrides');
+    expect(s.wrapper.findComponent(DataTable as unknown as Component).props()).toMatchObject({ routeQuery: 'overrides' });
   });
 
   it('leaves the overrides’ search behind when going back to the special days', async () => {
