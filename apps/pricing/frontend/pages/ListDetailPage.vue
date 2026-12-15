@@ -19,8 +19,8 @@ import {
   InlineFeedback,
   StatusPill,
 } from '@erplora/ui/components';
-import { type ApiError, useCommand, useLive } from '@erplora/ui/sdk';
-import { AppPage, TopbarButton, useSession } from '@erplora/ui/shell';
+import { useCommand, useLive } from '@erplora/ui/sdk';
+import { AppPage, toastError, TopbarButton, useSession } from '@erplora/ui/shell';
 import { IonButton, IonSpinner } from '@ionic/vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
@@ -119,7 +119,6 @@ const actions = computed<DataTableAction<PriceItemOut>[]>(() => [
 const listFormOpen = ref(false);
 const confirmAction = ref<ListAction | null>(null);
 const activate = useCommand('pricing.price_list.activate');
-const actionError = ref<ApiError | null>(null);
 
 const editingItem = ref<PriceItemOut | null>(null);
 const itemFormOpen = ref(false);
@@ -137,11 +136,10 @@ const canMakeDefault = computed(
 );
 
 async function activateList(): Promise<void> {
-  actionError.value = null;
   try {
     await activate.run({ id: props.id });
   } catch {
-    actionError.value = activate.error.value;
+    toastError(activate.error.value?.message || t('pricing.lists.rowError'));
   }
 }
 
@@ -230,16 +228,6 @@ function onAction({ actionId, row }: { actionId: string; row: PriceItemOut }): v
         data-testid="pricing-detail-not-found"
         :heading="$t('pricing.detail.notFound')"
       />
-      <InlineFeedback
-        v-if="actionError"
-        tone="danger"
-        dismissible
-        data-testid="pricing-detail-action-error"
-        :heading="$t('pricing.lists.rowError')"
-        @dismiss="actionError = null"
-      >
-        {{ actionError.message }}
-      </InlineFeedback>
       <div
         v-if="!list && listStatus === 'loading'"
         class="ion-text-center ion-padding"

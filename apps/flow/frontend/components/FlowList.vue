@@ -12,14 +12,13 @@ import {
   type DataTableFilterField,
   type DataTableFilters,
   EmptyState,
-  InlineFeedback,
   StatusPill,
   useConfirm,
 } from '@erplora/ui/components';
 import { type ApiError, useCommand } from '@erplora/ui/sdk';
-import { toastInfo, toastSuccess } from '@erplora/ui/shell';
+import { toastError, toastInfo, toastSuccess } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption, IonToggle } from '@ionic/vue';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useFirstAnswer } from '../composables/useFirstAnswer';
 import { useLiveList } from '../composables/useLiveList';
@@ -81,7 +80,6 @@ table.followResult(result);
 useFirstAnswer({ data: result, error: listError }, () => emit('ready'));
 
 const selected = ref<string[]>([]);
-const error = shallowRef<ApiError | null>(null);
 const switching = useCommand('flow.flow.set_enabled');
 const duplicating = useCommand('flow.flow.duplicate');
 /** The automation being copied: its button waits with a spinner, and a second tap on any copy is ignored. */
@@ -89,11 +87,10 @@ const copying = ref('');
 const deleting = useCommand('flow.flow.delete');
 
 async function attempt(work: () => Promise<void>): Promise<void> {
-  error.value = null;
   try {
     await work();
   } catch (failure) {
-    error.value = failure as ApiError;
+    toastError(wording(failure as ApiError, phrasing.value.t('flow.errors.action')));
   }
 }
 
@@ -193,13 +190,6 @@ const tableError = computed(() => (status.value === 'error' && listError.value ?
       class="flow-list__count"
       data-testid="flow-list-count"
     >{{ $t('flow.list.count', { shown: result?.total ?? 0, total: allTotal }) }}</span>
-    <InlineFeedback
-      v-if="error"
-      tone="danger"
-      data-testid="flow-list-error"
-    >
-      {{ wording(error, $t('flow.errors.action')) }}
-    </InlineFeedback>
     <DataTable
       v-model:search="table.search.value"
       v-model:selected="selected"

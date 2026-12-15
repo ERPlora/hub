@@ -8,7 +8,7 @@
 // nothing here refetches.
 import { type DataTableAction, type DataTableActionEvent, type DataTableColumn, DataTable, EmptyState, InlineFeedback, useConfirm } from '@erplora/ui/components';
 import { type InputOf, type OutputOf, useCommand, useLiveClient } from '@erplora/ui/sdk';
-import { AppPage, HubIcon, useSession } from '@erplora/ui/shell';
+import { AppPage, HubIcon, toastError, useSession } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed, ref } from 'vue';
 
@@ -41,7 +41,6 @@ table.followResult(result);
 
 const inactive = computed(() => error.value?.code === 'app_inactive');
 /** A refused row action or import: no dialog is open, so it is said above the table. */
-const pageError = ref('');
 
 const editing = ref<Category | null>(null);
 const formOpen = ref(false);
@@ -62,11 +61,10 @@ async function askDelete(row: Category): Promise<void> {
     tone: 'danger',
   });
   if (!yes) return;
-  pageError.value = '';
   try {
     await remove.run({ id: row.id });
   } catch (failure) {
-    pageError.value = failure instanceof Error ? failure.message : t('inventory.categories.delete.error');
+    toastError(failure instanceof Error ? failure.message : t('inventory.categories.delete.error'));
   }
 }
 
@@ -92,17 +90,16 @@ const report = ref<ImportReport | null>(null);
 const reportOpen = ref(false);
 
 async function importFile(file: File): Promise<void> {
-  pageError.value = '';
   let read: FileTable;
   try {
     read = await readTableFile(file);
   } catch {
-    pageError.value = t('inventory.import.readError');
+    toastError(t('inventory.import.readError'));
     return;
   }
   const { headers, rows } = read;
   if (rows.length === 0) {
-    pageError.value = t('inventory.import.emptyFile');
+    toastError(t('inventory.import.emptyFile'));
     return;
   }
   const mapping = guessMapping(headers, CATEGORY_IMPORT_ALIASES);
@@ -140,13 +137,6 @@ async function importFile(file: File): Promise<void> {
       data-testid="inventory-categories-reconnecting"
     >
       {{ $t('inventory.live.reconnecting') }}
-    </InlineFeedback>
-    <InlineFeedback
-      v-if="pageError"
-      tone="danger"
-      data-testid="inventory-categories-page-error"
-    >
-      {{ pageError }}
     </InlineFeedback>
     <InlineFeedback
       v-if="inactive"

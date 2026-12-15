@@ -5,8 +5,8 @@
 // only to whoever may; a failed order shows its reason. No «add»: orders are born from a cart (CART_CHECKOUT-F08). The
 // total paints in the order's own currency, in minor units, with the decimals the server counts; the Total filter is
 // typed in the business's currency, its country's (flow cart-checkout-business-currency), never in euros by default.
-import { DataTable, type DataTableAction, EmptyState, InlineFeedback, StatusPill } from '@erplora/ui/components';
-import { AppPage } from '@erplora/ui/shell';
+import { DataTable, type DataTableAction, EmptyState, StatusPill } from '@erplora/ui/components';
+import { AppPage, toastError } from '@erplora/ui/shell';
 import { columnHeaders, openRow, rowCells } from '@erplora/ui/testing/data-table';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Component } from 'vue';
@@ -187,7 +187,7 @@ describe('OrdersPage', () => {
     expect(ROWS.map((row) => s.offered(row))).toEqual([['Mark paid', 'Fail'], ['Complete', 'Fail'], [], []]);
   });
 
-  it('a step sends its command; a refusal shows above the table', async () => {
+  it('a step sends its command; a refusal shows in a toast, which leaves the table where it is', async () => {
     const s = await setup();
     await s.show(page(ROWS));
     s.answer(200, { ...INITIATED, status: 'paid' });
@@ -203,8 +203,8 @@ describe('OrdersPage', () => {
     s.answer(409, { error: { code: 'cart_checkout.invalid_transition', message } });
     s.table().vm.$emit('action', { actionId: 'pay', row: PAID });
     await flush();
-    const banner = s.wrapper.findAllComponents(InlineFeedback).find((b) => b.attributes('data-testid') === 'cart-checkout-orders-row-error');
-    expect([banner?.props('heading'), banner?.text()]).toEqual(['Could not complete the action', expect.stringContaining(message)]);
+    expect(toastError).toHaveBeenCalledWith(message);
+    expect(s.wrapper.find('[data-testid="cart-checkout-orders-row-error"]').exists()).toBe(false);
   });
 
   it('a double tap on a step sends it once, and the row says it is running', async () => {

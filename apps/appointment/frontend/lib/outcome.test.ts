@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import en from '../locale/en.json';
 import es from '../locale/es.json';
 import type { MaterializeOut, RecurringUpdatedOut } from '../operations/series';
-import { describeOutcome, describeUpdate } from './outcome';
+import { describeOutcome, describeUpdate, outcomeSentence } from './outcome';
 
 const t = (key: string, named: Record<string, unknown> = {}) => `${key}${JSON.stringify(named)}`;
 const outcome = (over: Partial<MaterializeOut>): MaterializeOut => ({
@@ -191,5 +191,21 @@ describe('with the app catalogues, one appointment reads in the singular', () =>
       [{ ...staff, ...services }, 'en', '1 appointment now with Bea Ruiz for Colour', '4 appointments now with Bea Ruiz for Colour'],
     ];
     for (const [change, locale, one, four] of cases) expect([said(1, change, locale), said(4, change, locale)]).toEqual([one, four]);
+  });
+});
+
+describe('outcomeSentence', () => {
+  it('reads what happened as one sentence for its toast: the summary, each skipped date after a colon, then what is left', () => {
+    expect(outcomeSentence({ summary: '3 appointments booked', skipped: [], more: '' })).toBe('3 appointments booked');
+    expect(
+      outcomeSentence({
+        summary: '4 appointments booked · 2 could not be booked',
+        skipped: ['Tuesday, December 8, 2026: Closed.', 'Tuesday, December 15, 2026: Blocked.'],
+        more: 'Still to book from December 22, 2026.',
+      }),
+    ).toBe('4 appointments booked · 2 could not be booked: Tuesday, December 8, 2026: Closed. Tuesday, December 15, 2026: Blocked. Still to book from December 22, 2026.');
+    expect(outcomeSentence({ summary: '3 now with Bea · 1 keeps its time:', skipped: ['Saturday, September 26, 2026: Blocked.'], more: '' })).toBe(
+      '3 now with Bea · 1 keeps its time: Saturday, September 26, 2026: Blocked.',
+    );
   });
 });

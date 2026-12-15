@@ -170,6 +170,22 @@ def test_words_nobody_may_read_or_with_nobody_at_hand_are_said_as_said(dish_read
     assert dish_reads == []
 
 
+#: An id a model writes where the dish's name goes.
+AN_ID_SAID = "0192f0b2-2222-7000-8000-000000000002"
+
+
+@HUB_DB
+@pytest.mark.parametrize("person", [True, False], ids=["read", "nobody at hand"])
+@pytest.mark.parametrize("said", [AN_ID_SAID, f" {AN_ID_SAID} ", "   ", "\u00a0"], ids=["id", "padded id", "blanks", "nbsp"])
+def test_an_id_or_blanks_written_where_the_words_go_are_never_said_as_said(dish_reads, person, said):
+    """A model that mixes up the two data writes an id where the dish's name goes, or sends blanks: no dish is called
+    so, and the card never says an id nor a blank, on a line or on top: it leaves the dish out, as a record it cannot
+    name (the screen counts a line it leaves out among the more)."""
+    shown = served({"menu": "Vegano", "dish": said, "line": {"menu": "Vegano", "dish": said}}, person=person)
+    assert "dish" not in shown
+    assert shown["line"] == {"menu": "Vegano"}
+
+
 @HUB_DB
 def test_the_record_found_by_its_name_goes_in_what_the_yes_is_for(dish_reads):
     found: list = []

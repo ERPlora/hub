@@ -23,6 +23,7 @@ from . import (
     blocked_times as blocked_times,
     series as series,
     settings as settings,
+    said as said,
     access as access,
     agenda as agenda,
     booking as booking,

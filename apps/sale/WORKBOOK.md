@@ -1017,7 +1017,10 @@ Pasos:
 2. Las líneas pasan enteras a la cuenta nueva con su importe, su IVA y su ronda de cocina. Sin líneas,
    la cuenta nueva nace vacía.
 Entra: la cuenta y las líneas que se mueven.
-Sale: dos cuentas abiertas que suman lo mismo que la original al céntimo (avisa: cuenta abierta).
+Sale: dos cuentas abiertas que suman lo mismo que la original al céntimo (avisa: cuenta abierta). La
+nueva nace con el mismo porcentaje de «Descuento del tique» que la original, también si nace vacía, y
+las líneas pasan con el descuento que ya tenían; un importe fijo se reparte entre las dos en proporción
+a lo que lleva cada una. Lo que autorizó un responsable no se vuelve a pedir al cobrar.
 Si falla: si otro dispositivo está cobrando esa cuenta, la división espera y, si la cobró, se rechaza
 («La cuenta ha cambiado…») sin mover nada.
 Implicados: TABLE-F17

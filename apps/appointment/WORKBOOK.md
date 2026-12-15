@@ -549,8 +549,8 @@ Pasos:
 3. Una fecha que no cabe (cerrado, el profesional no trabaja, bloqueo, otra cita, pasado, demasiado
    pronto) se salta y se lista con su motivo; las demás se reservan. Una fecha que se canceló a mano no
    se vuelve a reservar.
-4. El aviso dice solo lo que ha pasado: cuántas citas se han reservado («8 citas reservadas») y, si alguna
-   no cupo, cuántas no se han podido reservar, con cada fecha y su motivo. Si ya estaban todas: «Nada nuevo
+4. Un aviso que flota dice solo lo que ha pasado: cuántas citas se han reservado («8 citas reservadas») y, si alguna
+   no cupo, cuántas no se han podido reservar, con cada fecha y su motivo; entonces se queda hasta que se cierra. Si ya estaban todas: «Nada nuevo
    que reservar: sus 8 citas ya estaban reservadas».
 5. Si la serie aún no tiene ninguna fecha en la ventana, el aviso dice que todavía no hay nada que reservar
    porque su próxima fecha queda más lejos que la antelación máxima, y que pulses «Reservar citas» en la
@@ -947,6 +947,15 @@ quien ve el contacto de los clientes); un servicio y un profesional, por su id o
 y hora de pared del negocio («2026-10-15 10:00»). Si un nombre vale para varios, se dice cuáles y se pide que
 elija.
 
+Por el asistente, una cita dicha por su número y un profesional, un servicio o una clienta dichos con palabras se
+buscan como los buscará la acción, y la tarjeta enseña lo que encuentra, entero: «Profesional: Bea Ruiz» cuando se dijo
+«Bea», «Corte de pelo» cuando se dijo «corte», «Cliente: Lucía Pérez» cuando se dijo «Lucía», y la cita por su clienta,
+su día, su hora y su profesional. Al anular o mover una cita, la clienta dicha solo cuenta si la pide ella misma; si la
+anula el equipo, la tarjeta no la nombra. Si lo dicho vale para varios o para ninguno, no sale ninguna tarjeta: el
+asistente oye cuáles encajan, o que no existe, y pregunta cuál. El «sí» vale solo para lo que enseñó la tarjeta: si
+antes de confirmar otro encaja mejor con lo dicho, no se toca nada y sale la tarjeta nueva. Esa búsqueda pide el mismo
+permiso que la acción, nunca el de ver la agenda.
+
 ### Lo que ofrece: consultas (leen, no cambian nada)
 
 | Qué da | Quién puede | Flujos | Servicio |
@@ -965,6 +974,12 @@ elija.
 | Las series, con búsqueda y filtros | ver citas | F12–F15 | `appointment.recurring.list` |
 | Una serie con lo que alcanza un cambio desde una fecha | ver citas | F14 | `appointment.recurring.get` |
 | Los ajustes | ver citas | F19 | `appointment.settings.get` |
+| La cita dicha por su número al cambiarla, cobrarla o borrarla: lo que lee la tarjeta del asistente para nombrarla y lo que comprueba antes de sacarla; no es herramienta del asistente ni tiene ruta en la API | cambiar citas o borrar citas | F03–F05, F07–F09, F11, F17, F22 | `appointment.appointment.find` |
+| El profesional dicho al reservar, al mover una cita, en una serie o en un bloqueo, igual | reservar, cambiar citas o gestionar bloqueos | F01, F04, F12, F14, F16, F21 | `appointment.staff.find` |
+| Un servicio dicho de una cita o de una serie: lo que lee la tarjeta para nombrarlo, igual | reservar o cambiar citas | F01, F04, F12, F14, F21 | `appointment.service.find` |
+| Los servicios dichos de una cita o de una serie: lo que comprueba antes de sacar la tarjeta, igual | reservar o cambiar citas | F01, F04, F12, F14, F21 | `appointment.service.find_all` |
+| La clienta dicha al reservar una cita, varias o una serie, igual | reservar | F01, F12, F21 | `appointment.customer.find` |
+| La clienta que pide ella misma anular o mover su cita, igual (si lo hace el equipo, ninguna) | cambiar citas | F06 | `appointment.customer.asking` |
 
 ### Lo que ofrece: acciones (cambian datos)
 
@@ -1137,10 +1152,11 @@ agenda tuya que enseñar.».
 - **Cómo se nombra una cita en una tarjeta**: `AppointmentRefIn.id` lleva la marca `refers` a
   `appointment.appointment.get` y su `label` (clienta, día, hora y profesional, sin los que falten), y el título
   «Cita»; quien no puede leerla no ve el dato. Su `number`, cuando el modelo nombra la cita por su número, lleva
-  `BY_ITS_NUMBER` (la misma lectura por el número, el mismo `label` y el mismo título) y, si llega con el id, no se
-  repite. Reservas online nombra la suya, dicha por su número o por la clienta, con su propia lectura
-  (`online_booking.booking.find`), que la busca como sus acciones y le da el mismo `label`. Ventas (`sale.record.get`)
-  y Servicios la nombran por el mismo `label`. Vale para la tarjeta del chat y para «Esperan tu respuesta».
+  `NUMBER_SAID`: la lectura interna `appointment.appointment.find`, con la que cada acción sobre una cita la comprueba
+  antes de su tarjeta, el mismo `label` y el mismo título, y, si llega con el id, no se repite. Reservas online nombra
+  la suya, dicha por su número o por la clienta, con su propia lectura (`online_booking.booking.find`), que la busca
+  como sus acciones y le da el mismo `label`. Ventas (`sale.record.get`) y Servicios la nombran por el mismo `label`.
+  Vale para la tarjeta del chat y para «Esperan tu respuesta».
 - **Cómo se nombra cada dato en una tarjeta** (hub#637): un dato que ningún modelo de Citas nombra lleva su `title`
   en `schemas/`, con su `es` en `locale/`: «Reservar aunque se solape» (`confirm_overlap`), «Fechas y horas»
   (`starts`), «Lo pide la clienta» (`on_behalf_of_customer`), «Se aplica desde» (`from_date` al editar una serie),
