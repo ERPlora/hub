@@ -157,8 +157,8 @@ def give_back(ctx: OperationContext, rectified: Invoice, quotes: list[Quote]) ->
         },
         "description": "Issue an invoice of an accepted or partially invoiced quote (by its number) as a manual invoice "
         "with the quote's customer, contact person, notes and free blocks (blocks says which ones it carries) and what is "
-        "left to invoice of it: each item with the quantity not invoiced yet, its sections and the notes. To invoice only "
-        "part of it, give lines: the rows of the invoice, each item that invoices one of the quote's with its "
+        "left to invoice of it: each item with the quantity not invoiced yet, its sections and their notes. To invoice "
+        "only part of it, give lines: the rows of the invoice, each item that invoices one of the quote's with its "
         "quote_position and the quantity invoiced now. The quote is left partially_invoiced while some item lacks "
         "something, else invoiced. Give only what the invoice needs and the quote lacks, as invoice.invoice.create takes "
         "it: a full invoice (F1) needs the customer's tax details unless their card has them; the series, issue_date, "

@@ -82,6 +82,14 @@ def test_converting_again_without_rows_brings_only_what_is_left_and_leaves_the_q
     assert [event.payload["invoice_number"] for event in invoiced] == [link.number for link in out.invoices]
 
 
+def test_converting_again_leaves_out_a_section_invoiced_in_full_with_its_note():
+    quote = accepted()
+    convert(quote, lines=[{"kind": "section", "description": "Labour"}, {**WORK, "quote_position": WORK_ROW}])
+    out = convert(quote)
+    assert rows_of(out.invoices[1]) == [("section", "Supplies", Decimal("0")), ("item", "Materials", Decimal("2.5"))]
+    assert (out.status, taken(quote)) == ("invoiced", [0, 20, 0, 0, Decimal("2.5")])
+
+
 def test_the_quote_is_invoiced_once_every_item_is_taken_even_beyond_its_quantity():
     quote = accepted()
     lines = [
