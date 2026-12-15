@@ -455,6 +455,8 @@ class InvoiceLine(UUIDModel):
     description = models.CharField(_("description"), max_length=255)
     # Signed: a rectifying line carries its sign in the quantity, never in the price.
     quantity = models.DecimalField(_("quantity"), **QUANTITY)
+    # The unit the quantity is counted in («kg») and the price is for; empty for a count of units.
+    unit = models.CharField(_("unit"), max_length=8, blank=True, default="", db_default="")
     # RD 1619/2012 art. 6.1.f: the unit price WITHOUT the tax and before any discount, in cents with two
     # decimals; the discount apart, without the tax, with the line's sign. quantity × unit_price −
     # discount_amount is the base (to the cent; the base is the figure that counts).

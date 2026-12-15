@@ -475,7 +475,8 @@ Pasos:
 1. El cajero cobra una venta en Ventas como tique, que es lo habitual en barra y en el salón.
 2. Al cobrar, Ventas pide a Facturación su factura simplificada (F2), dentro del mismo cobro: sale en la
    serie «TICKET» del año, fechada el día del negocio, con la fecha de operación del cobro, las líneas de
-   la venta y el cliente si la venta tenía uno. La factura nace **«Pagada»** (el dinero ya está en la
+   la venta y el cliente si la venta tenía uno. Cada línea guarda la unidad en que se vendió lo que se vende al
+   peso o por medida («0,25 kg» de gambas); una por unidades, ninguna. La factura nace **«Pagada»** (el dinero ya está en la
    caja), con la hora del cobro, y el tique de Ventas ya lleva su número.
 3. La factura aparece en **Facturación → Facturas** como «Tique», «Pagada», con «Origen» «Venta del
    TPV».
@@ -510,7 +511,7 @@ Pasos:
 2. Al cobrar, Ventas pide la factura completa (F1), dentro del mismo cobro: sale en la serie «FACT» del
    año, con el nombre, el NIF, la dirección, el país y el tipo de documento del cliente copiados del
    cobro (o, si el cobro no los trae, de la ficha del cliente), y cada línea con su precio sin IVA y su
-   descuento aparte (RD 1619/2012, art. 6.1.f).
+   descuento aparte (RD 1619/2012, art. 6.1.f) y, la de un producto al peso, con su unidad, como en INVOICE-F01.
 3. Aparece en **Facturas** como «Factura», «Pagada», «Venta del TPV», y su A4, en la ficha, lleva el NIF y la
    dirección del cliente.
 Entra: la venta cobrada como factura (`sale.sale.completed` con tipo de documento factura) y los datos
@@ -802,7 +803,8 @@ Pasos:
    la serie «RECT» del año. Si volvieron artículos, el importe se reparte **solo entre sus claves
    fiscales** (devolver el champú al 21 % no toca el menú al 10 %); si solo volvió dinero, entre todas las
    claves en proporción. Lleva **una línea por clave**, a su propio tipo, con lo que volvió de esa clave
-   («2 × Champú, 1 × Cera») o, sin artículos, el motivo. La original sigue «Pagada» o «Emitida».
+   («2 × Champú, 1 × Cera»; lo que se vende al peso, con su unidad: «0.25 kg × Gambas») o, sin artículos, el
+   motivo. La original sigue «Pagada» o «Emitida».
 3. Cada devolución siguiente emite la suya sobre lo que queda; la que cierra la venta se lleva
    exactamente lo que queda, y entonces la original pasa a «Cancelada».
 4. Con la venta devuelta entera, la original y sus rectificativas suman cero al céntimo, tipo a tipo.
@@ -970,7 +972,8 @@ Pasos:
 1. En **Facturas**, abre la factura. La que acabas de emitir a mano en su hoja se abre sola al emitirla.
 2. Lee su A4, el mismo que sale en su PDF, con el logo y el color de su modelo de hoy: el emisor, la fecha y, los que tenga, el
    vencimiento, la forma de pago y el IBAN, a quién se factura y a la atención de quién, las filas en el orden de su
-   hoja (con su precio sin IVA y antes de descuentos y, si alguna lo tiene, el descuento sin IVA), el desglose y los
+   hoja (con su precio sin IVA y antes de descuentos y, si alguna lo tiene, el descuento sin IVA; la de un producto al
+   peso, con la cantidad en su unidad y el precio de esa unidad: «0,25 kg» a «29,08 € / kg»), el desglose y los
    totales (y, si lleva retención, lo retenido y lo que se cobra), y con VeriFactu, arriba, el QR de su registro.
 3. Con **VeriFactu**, lee encima el «Justificante VeriFactu»: el estado del registro en la AEAT, su «CSV» cuando la
    AEAT ya contestó y «Validar en la Agencia Tributaria ↗», que abre la página de la AEAT de ese registro (en la app
