@@ -4,7 +4,7 @@
 // stays open on its table with its round; Android's Back to the floor plan and table A again ask nothing either. The same
 // holds for a check that Tables took off its table and seated again at another one (TABLE-F13, TABLE-F24) while the till
 // was behind the floor plan, with a customer put on it there. A bar check with lines on the till, on the other hand, asks
-// each time a table is tapped, also after «Cancel» and on a till Android's Back took away. What a run creates — its zone
+// each time a table is tapped, also after «Cancel» and on a till that Home took away. What a run creates — its zone
 // «E2E FSW <stamp>», its tables, their checks and kitchen tickets, its product and its customer — is deleted after it.
 import { expect, type Page, test } from '@playwright/test';
 
@@ -192,7 +192,7 @@ test('TABLE-F13, TABLE-F24, SALE-F17: a check taken off its table and seated aga
   }
 });
 
-test('SALE-F17, TABLE-F11: with a bar check on the till, each occupied table tapped asks first, also after «Cancel» and on a till Android’s Back took away', async ({ browser }) => {
+test('SALE-F17, TABLE-F11: with a bar check on the till, each occupied table tapped asks first, also after «Cancel» and on a till that Home took away', async ({ browser }) => {
   const { context, page } = await ownerPage(browser, '/sale/pos', { width: 1280, height: 800 });
   try {
     await tillReady(page);
@@ -202,13 +202,17 @@ test('SALE-F17, TABLE-F11: with a bar check on the till, each occupied table tap
 
     await floorPlanFromMyApps(page);
     await tapAndKeep(page, tables.f, bar);
-    // Back takes the till away: the next tap mounts it afresh, and it knows its bar check before it has read its lines.
     await page.goBack();
     await floorPlan(page);
     await tapAndKeep(page, tables.g, bar);
-    await page.goBack();
-    await floorPlan(page);
-    await tapAndKeep(page, tables.g, bar);
+    // Home from the menu, as Android's Back from the till does, takes the till away: the next tap mounts it afresh,
+    // and it knows its bar check before it has read its lines.
+    for (const table of [tables.g, tables.f]) {
+      await page.locator('ion-menu.dash-menu [data-testid=nav-home]').click();
+      await expect(page).toHaveURL(`${A}/`);
+      await floorPlanFromMyApps(page);
+      await tapAndKeep(page, table, bar);
+    }
 
     const check = await api<{ status: string; lines: { quantity: string }[] }>(context, A, 'GET', `/sale/orders/detail?order_id=${bar}`);
     expect(check.data.status).toBe('open');
