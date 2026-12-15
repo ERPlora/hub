@@ -686,9 +686,8 @@ horario» de «Termina de configurar tu negocio» (SCHEDULE-F03).
   `useLiveList` (ventanas de 100) y `useServerTable`; las escrituras, con `useCommand`.
 - Cada vista enseña una sola tabla con `fill`, que llega hasta la barra de pestañas. Días especiales separa sus dos
   listas con `ViewTabs` de `@erplora/ui` y la pestaña en la dirección (`useViewQuery`, `?view=overrides`), no con
-  una entrada más en el menú de la app: cada palabra del menú nombra también la app para el asistente, y
-  «Cambios temporales» le quitaba el sitio a Tarifas con «renombra la lista Verano como «Nueva temporada»». Cada
-  lista es su componente (`SpecialDaysList.vue`, `OverridesList.vue`), con la raíz `.page-fill` y la tabla `fill`;
+  una entrada más en el menú de la app: cada palabra del menú nombra también la app para el asistente. Cada lista
+  es su componente (`SpecialDaysList.vue`, `OverridesList.vue`), con la raíz `.page-fill` y la tabla `fill`;
   la de días especiales guarda su estado en la dirección sin prefijo y la de cambios temporales con el prefijo
   `overrides.` (`route-query`). Las dos comparten lo que hacen con sus filas (permisos, acciones, formulario y
   borrado con pregunta) en `frontend/composables/useRowEditing.ts`.
