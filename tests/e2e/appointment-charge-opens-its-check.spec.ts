@@ -1,8 +1,9 @@
-// flow: SALE-F26, APPOINTMENT-F17 — «Charge» on an appointment opens the till on that appointment's check and nothing
-// else: until it is on screen with its customer the till says «Opening the check…», with neither the catalogue nor
-// another check (not the one the device had, not an empty one), so nothing is added to or charged on the wrong check.
-// A check that cannot be opened is said in its place, and «Continue» gives the till back. Everything the run creates
-// is named «e2e Apt Opens <stamp>…» and deleted before and after it.
+// flow: SALE-F26, APPOINTMENT-F17, SALE-F17 — «Charge» on an appointment opens the till on that appointment's check and
+// nothing else: until it is on screen with its customer the till says «Opening the check…», with neither the catalogue
+// nor another check (not the one the device had, not an empty one), so nothing is added to or charged on the wrong
+// check. The one the device had, with lines, is asked about first («You have a check in progress»), as any check in
+// progress is. A check that cannot be opened is said in its place, and «Continue» gives the till back. Everything the
+// run creates is named «e2e Apt Opens <stamp>…» and deleted before and after it.
 import { type Page, expect, test } from '@playwright/test';
 
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
@@ -72,6 +73,8 @@ test('«Charge» says it is opening the appointment’s check and then shows tha
     await recordTill(page);
     await rowAction(page, 'appointment-list', booked.id, 'charge');
     await page.waitForURL(/\/sale\/pos/);
+    // The check the device had holds the other appointment's service: parked, the appointment's check opens.
+    await page.locator('[data-testid=pos-dirty-park]').click();
     const title = `${card.name} · ${booked.number}`;
     await expect(shown(page).locator('[data-testid=pos-check-title]')).toHaveValue(title);
     await expect(shown(page).locator('[data-testid=pos-customer-chip]')).toContainText(card.name);

@@ -539,7 +539,9 @@ Una regla, una venta, una forma de pago, una propina o un puesto dichos con pala
 acción, y la tarjeta del asistente enseña lo que encuentra: «Bote de sala» cuando se dijo «bote de sala», «Tarjeta»
 cuando se dijo «card», «Camarero» cuando se dijo «camarero». Si lo dicho vale para varios o para ninguno (una venta que
 no existe o está anulada, dos formas de pago del tipo dicho, una venta con dos propinas, un puesto que el negocio no
-tiene o ha retirado), no sale ninguna tarjeta: el asistente oye cuáles encajan, o que no existe, y pregunta cuál. El «sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar la venta recibe otra
+tiene o ha retirado), no sale ninguna tarjeta: el asistente oye cuáles encajan, o que no existe, y pregunta cuál. Tampoco
+sale al ajustar o anular una propina que ya no cambia, porque está anulada o su día ya está repartido: el asistente lo
+dice antes del «sí». El «sí» vale solo para lo que enseñó la tarjeta: si antes de confirmar la venta recibe otra
 propina, no se toca nada.
 
 ### Lo que ofrece: consultas (leen, no cambian nada)

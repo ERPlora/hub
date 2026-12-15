@@ -67,6 +67,8 @@ export interface Till {
   follow(next: OrderOut): void;
   /** The check on screen no longer exists. */
   gone(): void;
+  /** The check on screen once it is read (`null` with none): a till mounted afresh knows its check before its lines. */
+  read(): Promise<OrderOut | null>;
   /** Lets the check go (charged whole, parked, voided): the screen starts empty. */
   release(): void;
 }
