@@ -9,6 +9,7 @@
 import { expect, type Locator, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { login } from './login';
 import { shown } from './page-on-view';
 import { A } from './stack';
@@ -130,6 +131,7 @@ test('INVENTORY-F13/F14: a refused field loses its reason as soon as it is corre
   await expect(field(count, 'inventory-stock-reason')).toHaveClass(/ion-invalid/);
   await fill(count, 'inventory-stock-reason', 'weekly count');
   await expect(field(count, 'inventory-stock-reason')).not.toHaveClass(/ion-invalid/);
+  await afterADoubleTap(page);
   await submit(count);
   await expect(count).toBeHidden();
   await expect.poll(async () => (await productBySku(context, sku)).stock).toBe('50.000');
