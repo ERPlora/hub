@@ -37,7 +37,10 @@ const label = computed(() => {
 
 <template>
   <div class="expense-period">
-    <div class="expense-period__controls">
+    <div
+      class="expense-period__controls"
+      :class="{ 'expense-period__controls--range': selected.kind === 'range' }"
+    >
       <ion-select
         class="expense-period__type"
         :class="{ 'expense-period__type--alone': everyDate }"
@@ -142,19 +145,23 @@ const label = computed(() => {
 .expense-period__type--alone {
   flex-basis: 12rem;
 }
-.expense-period__stepper,
-.expense-period__range {
+.expense-period__stepper {
   display: flex;
   flex: 0 1 20rem;
   align-items: center;
   min-width: 0;
 }
+/* The two dates keep their whole text: on a phone they go together under the type of period. */
+.expense-period__controls--range {
+  flex-wrap: wrap;
+}
 .expense-period__range {
-  gap: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .expense-period__range > :not(span) {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 0 0 8.75rem;
 }
 .expense-period__stepper ion-button {
   flex: none;
