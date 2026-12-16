@@ -1,5 +1,5 @@
 import { DateField, EmptyState } from '@erplora/ui/components';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useOrderDraft } from '../composables/useOrderDraft';
 import { flush, mountSalesOrder, productRow } from '../__tests__/mount-sales-order';
@@ -50,6 +50,22 @@ describe('OrderPanel (SALES_ORDER-F04, F05, F06)', () => {
     await s.find('sales-order-save-retry').trigger('click');
     expect(s.wrapper.emitted('save')).toHaveLength(1);
     expect(s.find('sales-order-line-p1').exists()).toBe(true);
+  });
+
+  it('neither saves nor delivers while a discount says its reason, and takes the person to that field', async () => {
+    const s = await setup({ failure: 'Sin conexión' });
+    s.draft.setDiscount('p1', '101');
+    await flush();
+    const field = s.find('sales-order-line-p1-discount-field').element as HTMLElement & { setFocus?: () => Promise<void> };
+    field.scrollIntoView = vi.fn();
+    field.setFocus = vi.fn(async () => undefined);
+    for (const button of ['sales-order-save', 'sales-order-deliver', 'sales-order-save-retry']) await s.find(button).trigger('click');
+    expect([s.wrapper.emitted('save'), s.wrapper.emitted('deliver')]).toEqual([undefined, undefined]);
+    expect([vi.mocked(field.scrollIntoView).mock.calls.length, vi.mocked(field.setFocus).mock.calls.length]).toEqual([3, 3]);
+    s.draft.setDiscount('p1', '5,5');
+    await flush();
+    await s.find('sales-order-save').trigger('click');
+    expect(s.wrapper.emitted('save')).toHaveLength(1);
   });
 
   it('waits while it saves', async () => {

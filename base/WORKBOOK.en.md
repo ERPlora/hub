@@ -603,14 +603,16 @@ side to do yet. We are on it.".
 Involved: INVENTORY-F28, BASE-F24, BASE-F25, VERIFACTU-F01, TAX-F17, BASE-F14
 
 ### BASE-F02 See the business at a glance on coming in
-<!-- from WORKBOOK.md sha256:7fa7cf361784 -->
+<!-- from WORKBOOK.md sha256:eb91773cd010 -->
 Status: done
 Actor: owner, administrator, manager, employee
 Screen: Home · Summary
 Steps:
   1. After coming in, the Home opens (also from "Home" in the side menu).
   2. On top, the business's name (the one on erplora.com) and "Today" with the long date in the app's
-     language; while the business has no name, "Good morning", "Good afternoon" or "Good evening".
+     language; while the business has no name, "Good morning", "Good afternoon" or "Good evening". The date and
+     the greeting change by themselves when the day or the time of day changes, even with the app open for days
+     without reloading.
   3. For who administers the business, under the greeting, a row with how what the business needs to work is
      doing and "View system", which leads to System. Each app on that the person can see says its own in a coloured
      label: green what works, amber what needs fixing and grey what could not be checked. With Printing, "Printer

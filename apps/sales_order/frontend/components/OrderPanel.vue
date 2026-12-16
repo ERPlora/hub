@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // The order on screen (SALES_ORDER-F04 to F06): its lines, the delivery day (not before today) and the note, what it
 // adds up to, and «Save order» or «Deliver and invoice». If saving fails, the order stays as it is with «Retry».
-// While it has something not saved, leaving the screen asks first.
+// While it has something not saved, leaving the screen asks first. While a discount is refused, neither goes on: the
+// person is taken to that discount instead.
 import { DateField, EmptyState, InlineFeedback } from '@erplora/ui/components';
 import { useUnsavedScreen } from '@erplora/ui/shell';
 import { IonButton, IonSpinner, IonTextarea } from '@ionic/vue';
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 
 import type { OrderDraft } from '../composables/useOrderDraft';
 import OrderBreakdown from './OrderBreakdown.vue';
@@ -24,10 +25,17 @@ const props = withDefaults(
   }>(),
   { heading: false, saving: false, failure: null },
 );
-defineEmits<{ save: []; deliver: [] }>();
+const emit = defineEmits<{ save: []; deliver: [] }>();
 useUnsavedScreen(props.draft.unsaved);
 
 const empty = computed(() => props.draft.items.value.length === 0);
+const lines = useTemplateRef<InstanceType<typeof OrderLines>>('lines');
+
+function unlessRefused(then: () => void): void {
+  const refused = props.draft.refusedLine.value;
+  if (refused) lines.value?.reveal(refused);
+  else then();
+}
 </script>
 
 <template>
@@ -62,7 +70,7 @@ const empty = computed(() => props.draft.items.value.length === 0);
             fill="outline"
             size="small"
             :disabled="saving"
-            @click="$emit('save')"
+            @click="unlessRefused(() => emit('save'))"
           >
             {{ $t('sales_order.retry') }}
           </ion-button>
@@ -74,7 +82,10 @@ const empty = computed(() => props.draft.items.value.length === 0);
         :heading="$t('sales_order.panel.empty')"
       />
       <template v-else>
-        <OrderLines :draft="draft" />
+        <OrderLines
+          ref="lines"
+          :draft="draft"
+        />
         <DateField
           :model-value="draft.delivery.value"
           testid="sales-order-delivery"
@@ -108,7 +119,7 @@ const empty = computed(() => props.draft.items.value.length === 0);
           data-testid="sales-order-save"
           fill="outline"
           :disabled="empty || saving"
-          @click="$emit('save')"
+          @click="unlessRefused(() => emit('save'))"
         >
           <ion-spinner
             v-if="saving"
@@ -120,7 +131,7 @@ const empty = computed(() => props.draft.items.value.length === 0);
         <ion-button
           data-testid="sales-order-deliver"
           :disabled="empty || saving"
-          @click="$emit('deliver')"
+          @click="unlessRefused(() => emit('deliver'))"
         >
           {{ $t('sales_order.panel.deliver') }}
         </ion-button>
