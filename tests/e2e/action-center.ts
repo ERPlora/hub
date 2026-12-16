@@ -61,6 +61,12 @@ export const actionPanel = (page: Page): Locator => page.locator('ion-modal[data
  *  the bell as it goes (`action-arrival-ghost`). */
 export const arrivalCard = (page: Page): Locator => page.locator('[data-testid=action-arrival]:not(.action-arrival-ghost)');
 
+/** The card held still by the mouse resting on it, on its close button: a card with no room clear of the screen's
+ *  controls lets the mouse through to them, but on its own buttons. */
+export async function holdArrival(page: Page): Promise<void> {
+  await arrivalCard(page).locator('.action-arrival__close').hover();
+}
+
 /** The card of the new notice that says `text` comes and settles in the bell by itself, the pointer kept away from it:
  *  a card holds still while the pointer is on it, and on a phone it covers the top of the screen. */
 export async function arrivalSettles(page: Page, text: string | RegExp): Promise<void> {

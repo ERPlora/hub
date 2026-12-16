@@ -11,6 +11,7 @@
 import { expect, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { shown, THREE_SIZES as FLOW_VIEWPORTS } from './page-on-view';
 import { psql } from './psql';
@@ -216,6 +217,7 @@ FLOW_VIEWPORTS.forEach((vp, index) => {
       await expect(refused).toBeHidden();
       await expect(duration).not.toHaveClass(/ion-invalid/);
       await expect(duration.locator('.error-text')).toBeHidden();
+      await afterADoubleTap(page);
       await page.locator('[data-testid=service-settings-save]').click();
       await expect(page.locator('[data-testid=service-settings-saved]')).toContainText('Settings saved.');
       await capture('SERVICE-F11');

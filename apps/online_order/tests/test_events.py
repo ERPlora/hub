@@ -13,6 +13,7 @@ def test_the_events():
         "ORDER_SENT": "online_order.order.sent",
         "ORDER_ACCEPTED": "online_order.order.accepted",
         "ORDER_REJECTED": "online_order.order.rejected",
+        "ORDER_CANCELLED": "online_order.order.cancelled",
         "SETTINGS_UPDATED": "online_order.settings.updated",
         "DELIVERY_ZONE_CREATED": "online_order.delivery_zone.created",
         "DELIVERY_ZONE_UPDATED": "online_order.delivery_zone.updated",
