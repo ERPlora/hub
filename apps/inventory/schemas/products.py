@@ -213,7 +213,7 @@ class ProductRecoverIn(ProductIn, ImageInCopyIn):
 
 
 class ProductPatchIn(ProductRefIn, AllergensPatchIn):
-    """Only the fields sent are changed; ``null`` leaves one as it is; ``ean13: ""`` clears it.
+    """Only the fields sent are changed; ``null`` removes ``box_weight`` and leaves any other as it is; ``ean13: ""`` clears it.
 
     The SKU (the product's identity), the type and the stock are not editable: sending them is a 422.
     """
