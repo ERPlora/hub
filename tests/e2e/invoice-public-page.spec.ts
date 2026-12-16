@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 // invoice that replaces it and gets the same one when she comes back; a code that cannot open a ticket says why.
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { HUB_DIR } from './paths';
 import { psql } from './psql';
@@ -99,6 +100,7 @@ test('a customer asks for the full invoice and reopens the same one', async ({ b
 
     await taxId.locator('input').fill('12345678Z');
     await expect(taxId).not.toHaveClass(/ion-invalid/);
+    await afterADoubleTap(page);
     await page.locator('[data-testid=invoice-public-submit]').click();
     await expect(page.locator('[data-testid=invoice-public-ready]')).toContainText('Tu factura está lista.');
     await expect(page.locator('[data-testid=invoice-public-number]')).toContainText('Factura ');

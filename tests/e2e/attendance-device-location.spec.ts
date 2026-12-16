@@ -9,6 +9,7 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
 
 import { capture } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -167,6 +168,7 @@ async function clockOnADevice(browser: Browser, vp: { label: string; width: numb
 
     // 55.5 m away: clocked in, with the distance the Hub measured and where it was, which the business asked for.
     await context.setGeolocation(NEAR);
+    await afterADoubleTap(page);
     await view.locator('[data-testid=attendance-clock-in]').click();
     await expect(view.locator('[data-testid=attendance-clock-message]')).toContainText(says.clockedIn);
     await expect(view.locator('[data-testid=attendance-clock-distance]')).toHaveText(says.distance);

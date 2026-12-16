@@ -6,6 +6,7 @@
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { shot } from './captures';
+import { afterADoubleTap } from './click-landing';
 import { api } from './hub-api';
 import { login } from './login';
 import { shown } from './page-on-view';
@@ -68,6 +69,7 @@ for (const size of SIZES) {
 
       // A request that never gets an answer.
       await breakSaving(page, 'no-network');
+      await afterADoubleTap(page);
       await form.locator('[data-testid=kitchen-station-form-submit]').click();
       await expect(error).toHaveText(NETWORK);
       await expect(error).not.toContainText('Network error');
