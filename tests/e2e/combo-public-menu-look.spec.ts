@@ -1,7 +1,7 @@
 // flow: COMBO-F17
 // The menus' page with a tab per menu and in the look of the business's website, as a customer without a session sees
 // it in Spanish, in a hidden Chrome against the real Menus, Inventory and Website apps:
-//   - without a published website the page keeps the app's look, headed by the business's name; a tab per menu shows
+//   - without a published website the page keeps the app's look, without the website's bar; a tab per menu shows
 //     one at a time and the address names the one open (`?menu=`), which a reload or a shared link opens again;
 //   - with the website published (Minimal, Terracotta, always light), the page wears the website's bar and footer, its
 //     colours, also on a device in dark mode, and its letters, the same the website's own page paints with; captured at
@@ -80,8 +80,9 @@ test.afterAll(async () => {
 
 test('COMBO-F17: without a website, a tab per menu shows one at a time and the address names it', async ({ browser }) => {
   const { context, page } = await customer(browser);
+  await expect(page.getByTestId('combo-door-title')).toHaveText('Nuestros menús');
   await expect(page.getByTestId('combo-door-site-bar')).toHaveCount(0);
-  await expect(page.getByTestId('combo-door-business-name')).toBeVisible();
+  await expect(page.getByTestId('combo-door-site-footer')).toHaveCount(0);
   await expect(page.getByTestId('combo-door-tabs').locator('ion-segment-button')).toHaveText([DAY, KIDS]);
   await expect(card(page, dayId)).toBeVisible();
   await expect(card(page, kidsId)).toHaveCount(0);
