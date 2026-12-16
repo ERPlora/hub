@@ -22,7 +22,7 @@ import PickedFiles from './PickedFiles.vue';
 const TESTID = 'email-inbox-compose';
 
 const props = defineProps<{ accounts: readonly AccountOut[]; accountId: string; wide: boolean }>();
-const emit = defineEmits<{ close: []; sent: [conversationId: string]; dirty: [holding: boolean] }>();
+const emit = defineEmits<{ close: []; sent: [conversationId: string]; dirty: [holding: boolean]; sending: [now: boolean] }>();
 
 const t = useT();
 const send = useCommand('email_inbox.message.send');
@@ -52,6 +52,12 @@ const holding = computed(() => {
   return [to, cc, subject, text].some((typed) => typed.trim() !== '') || files.files.value.length > 0;
 });
 watch(holding, (now) => emit('dirty', now));
+watch(send.pending, (now) => emit('sending', now));
+
+/** While the email is on its way it stays: closing it then would say it was not sent, and it could leave twice. */
+function leave(): void {
+  if (!send.pending.value) emit('close');
+}
 
 /** The assistant opens beside it with the question, from the account chosen. */
 function assist(): void {
@@ -88,7 +94,8 @@ async function submit(): Promise<void> {
       :title="t('email_inbox.compose.title')"
       :wide="wide"
       :testid="TESTID"
-      @close="emit('close')"
+      :held="send.pending.value"
+      @close="leave"
     />
     <InlineFeedback
       v-if="notSent"
@@ -216,7 +223,7 @@ async function submit(): Promise<void> {
         fill="clear"
         :data-testid="`${TESTID}-cancel`"
         :disabled="send.pending.value"
-        @click="emit('close')"
+        @click="leave"
       >
         {{ t('email_inbox.cancel') }}
       </ion-button>

@@ -110,6 +110,29 @@ describe('ComposePane', () => {
     expect(m.wrapper.emitted('sent')).toEqual([['c9']]);
   });
 
+  it('holds its ways out while the email is on its way, and gives them back with the reason when it is refused', async () => {
+    let answer!: (response: Response) => void;
+    const m = await mountInbox(ComposePane, {
+      props: { accounts: ACCOUNTS, accountId: 'a1', wide: false },
+      api: () => new Promise<Response>((resolve) => (answer = resolve)),
+    });
+    await ionValue(m.find('email-inbox-compose-to').element, 'pablo@cosmetica.example', 'ionInput');
+    await ionValue(m.find('email-inbox-compose-text').element, 'Os pasamos el pedido.', 'ionInput');
+    await click(m.find('email-inbox-compose-send').element);
+    await flush();
+    expect(m.wrapper.emitted('sending')).toEqual([[true]]);
+    expect(m.wrapper.findComponent(PaneTop).props('held')).toBe(true);
+    await click(m.find('email-inbox-compose-cancel').element);
+    expect(m.wrapper.emitted('close')).toBeUndefined();
+    answer(Response.json({ error: { code: 'email_inbox.account_rejected', message: 'The account asks to check its password.' } }, { status: 409 }));
+    await flush();
+    expect(m.wrapper.emitted('sending')).toEqual([[true], [false]]);
+    expect(m.wrapper.findComponent(PaneTop).props('held')).toBe(false);
+    expect(m.find('email-inbox-compose-error').text()).toContain('The account asks to check its password.');
+    await click(m.find('email-inbox-compose-cancel').element);
+    expect(m.wrapper.emitted('close')).toHaveLength(1);
+  });
+
   it('says the server’s reason for «From» and the message under each', async () => {
     const refusal = { error: { code: 'invalid_payload', message: 'Check the form.', fields: { account_id: 'Choose the account it leaves from.', text: 'Write the message.' } } };
     const m = await mountCompose({ accountId: 'a1' }, [422, refusal]);

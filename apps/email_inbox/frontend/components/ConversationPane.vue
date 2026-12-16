@@ -13,7 +13,7 @@ import {
   InlineFeedback,
 } from '@erplora/ui/components';
 import { useSession } from '@erplora/ui/shell';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { useAssistantDraft } from '../composables/useAssistantDraft';
 import { useConversation } from '../composables/useConversation';
@@ -29,7 +29,7 @@ import ThreadView from './ThreadView.vue';
 const TESTID = 'email-inbox-conversation';
 
 const props = defineProps<{ conversationId: string; zone: string | undefined; wide: boolean }>();
-const emit = defineEmits<{ close: []; dirty: [holding: boolean] }>();
+const emit = defineEmits<{ close: []; dirty: [holding: boolean]; sending: [now: boolean] }>();
 
 const t = useT();
 const locale = useLocale();
@@ -46,6 +46,9 @@ const assignee = computed<InboxPerson | null>(() =>
 );
 const when = (value: string) => formatDateTime(value, locale.value, { timeZone: props.zone });
 const assistant = useAssistantDraft();
+/** The reply is on its way: the conversation stays until it is taken or refused. */
+const sending = ref(false);
+watch(sending, (now) => emit('sending', now));
 
 /** The assistant opens beside the conversation with the reply's question, the conversation named. */
 function assist(): void {
@@ -68,6 +71,7 @@ const threadError = computed(() => (messages.error.value && !detailError.value ?
       :title="title"
       :wide="wide"
       :testid="TESTID"
+      :held="sending"
       @close="emit('close')"
     />
     <p
@@ -172,6 +176,7 @@ const threadError = computed(() => (messages.error.value && !detailError.value ?
         :conversation="conversation"
         @dirty="(now) => emit('dirty', now)"
         @assist="assist"
+        @sending="(now) => (sending = now)"
       >
         <template #note>
           <InboxNoteForm

@@ -46,4 +46,16 @@ describe('PaneTop', () => {
     wrapper.unmount();
     expect(press()).toBe(false);
   });
+
+  it('while what is open is sending, keeps it: its button off, and Android’s Back held on the screen', async () => {
+    const { find, wrapper } = await mountInbox(PaneTop, { props: { title: 'Correo nuevo', wide: false, testid: 'email-inbox-compose', held: true } });
+    const way = find('email-inbox-compose-close');
+    expect((way.element as HTMLElement & { disabled?: boolean }).disabled).toBe(true);
+    await click(way.element);
+    const event = new Event(SHELL_BACK_EVENT, { cancelable: true });
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented, 'the screen stays').toBe(true);
+    expect(wrapper.emitted('close')).toBeUndefined();
+    wrapper.unmount();
+  });
 });

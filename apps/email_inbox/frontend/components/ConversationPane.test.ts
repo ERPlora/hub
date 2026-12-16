@@ -138,6 +138,18 @@ describe('ConversationPane', () => {
     expect(reader.find('email-inbox-composer').exists()).toBe(false);
   });
 
+  it('holds its way out while the reply is on its way, and tells the page', async () => {
+    const m = await mountPane();
+    await m.result('email_inbox.conversation.detail', conversation());
+    m.wrapper.findComponent(ReplyBox).vm.$emit('sending', true);
+    await flush();
+    expect(m.top().props('held')).toBe(true);
+    m.wrapper.findComponent(ReplyBox).vm.$emit('sending', false);
+    await flush();
+    expect(m.top().props('held')).toBe(false);
+    expect(m.wrapper.emitted('sending')).toEqual([[true], [false]]);
+  });
+
   it('tells the page while a reply is being written, so leaving asks first', async () => {
     const m = await mountPane();
     await m.result('email_inbox.conversation.detail', conversation());

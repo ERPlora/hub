@@ -60,15 +60,20 @@ const connecting = ref(false);
 
 /** What is open holds what the person is writing: leaving it, or the screen, asks first. */
 const holding = ref(false);
+/** What is open is sending: it stays until the Hub takes it or refuses it. */
+const sending = ref(false);
 useUnsavedScreen(holding);
 const mayLeave = useUnsavedChanges('email-inbox-layout', holding, () => t('email_inbox.unsent'));
 watch(
   () => JSON.stringify(pane.value),
-  () => (holding.value = false),
+  () => {
+    holding.value = false;
+    sending.value = false;
+  },
 );
 
 async function leaveThen(step: () => Promise<void>): Promise<void> {
-  if (!(await mayLeave())) return;
+  if (sending.value || !(await mayLeave())) return;
   holding.value = false;
   await step();
 }
@@ -160,6 +165,7 @@ function opened(conversationId: string): void {
           :wide="wide"
           @close="leaveThen(panes.close)"
           @dirty="(now) => (holding = now)"
+          @sending="(now) => (sending = now)"
         />
         <ComposePane
           v-else-if="pane?.kind === 'compose'"
@@ -169,6 +175,7 @@ function opened(conversationId: string): void {
           @close="leaveThen(panes.close)"
           @sent="opened"
           @dirty="(now) => (holding = now)"
+          @sending="(now) => (sending = now)"
         />
       </template>
     </InboxLayout>

@@ -198,6 +198,25 @@ describe('InboxPage', () => {
     expect(unsavedOn(m.wrapper.findComponent(InboxLayout).element)).toBe(false);
   });
 
+  it('while what is open is sending, keeps it: no other row, no new email and no way out until it is done', async () => {
+    const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
+    await m.result(ACCOUNTS, { rows: [account()] });
+    m.wrapper.findComponent(ConversationPane).vm.$emit('dirty', true);
+    m.wrapper.findComponent(ConversationPane).vm.$emit('sending', true);
+    await flush();
+    m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation({ id: 'c2' }));
+    m.wrapper.findComponent(ConversationTable).vm.$emit('compose');
+    m.wrapper.findComponent(ConversationPane).vm.$emit('close');
+    await flush();
+    expect(document.body.textContent).not.toContain('Discard changes?');
+    expect(m.router.currentRoute.value.query).toEqual({ conversation: 'c1' });
+    m.wrapper.findComponent(ConversationPane).vm.$emit('sending', false);
+    m.wrapper.findComponent(ConversationPane).vm.$emit('dirty', false);
+    m.wrapper.findComponent(ConversationTable).vm.$emit('open', conversation({ id: 'c2' }));
+    await flush();
+    expect(m.router.currentRoute.value.query.conversation).toBe('c2');
+  });
+
   it('opens the same conversation again without asking anything', async () => {
     const m = await setup({ path: '/email_inbox/inbox?conversation=c1' });
     await m.result(ACCOUNTS, { rows: [account()] });

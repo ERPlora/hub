@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The top of what the inbox has open: its title and its own way out, Back to the list before the title when it takes
 // the whole page, «Close» at the end of its line when it sits beside the list. While it is open, Android's Back on the
-// installed app takes the same way out.
+// installed app takes the same way out. While what is open is sending (`held`), there is no way out: the screen stays.
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
 import { computed } from 'vue';
@@ -9,11 +9,14 @@ import { computed } from 'vue';
 import { useSystemBack } from '../../../../base/frontend/lib/system-back-layers';
 import { useT } from '../../../../base/frontend/lib/translate';
 
-const props = defineProps<{ title: string; wide: boolean; testid: string }>();
+const props = defineProps<{ title: string; wide: boolean; testid: string; held?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 
 const t = useT();
-useSystemBack(() => true, () => emit('close'));
+function leave(): void {
+  if (!props.held) emit('close');
+}
+useSystemBack(() => true, leave);
 const way = computed(() =>
   props.wide ? { icon: 'ion:close', label: t('email_inbox.close') } : { icon: 'ion:arrow-back-outline', label: t('email_inbox.backToList') },
 );
@@ -30,7 +33,8 @@ const way = computed(() =>
       :data-testid="`${testid}-close`"
       :aria-label="way.label"
       :title="way.label"
-      @click="emit('close')"
+      :disabled="held"
+      @click="leave"
     >
       <HubIcon
         slot="icon-only"
