@@ -17,6 +17,7 @@ from django.test.utils import CaptureQueriesContext
 from live.operations import get
 
 from apps.combo.tests.conftest import make_combo
+from apps.online_booking.tests.conftest import make_page
 from apps.website import public_home
 from apps.website.models import Site
 from apps.website.queries.public import page_cache_key
@@ -389,6 +390,45 @@ def test_the_kept_page_follows_the_menus_publishing_within_a_minute(client, monk
     run("combo.combo.publish", {"combo": "Menu of the day"})
     later(monkeypatch, 122)
     assert menus_links(visit(client).content.decode()) == [f"/p/{A.key}/menu"] * 2
+
+
+# «Book», to the booking page
+
+
+def book_links(page: str) -> list[str]:
+    """Where the page's «Book» goes: its link in the bar, then its button in the header."""
+    hero = page[page.index('data-ep-section="hero"') :]
+    return re.findall(r'<a\b[^>]*href="([^"]*)"[^>]*\bdata-ep-book\b', page) + re.findall(
+        rf'<a\b[^>]*href="([^"]*/p/{A.key}/book)"', hero
+    )
+
+
+def test_a_booking_page_that_takes_bookings_puts_book_in_the_bar_and_the_header(client):
+    # flow: WEBSITE-F10 — «Book», to the booking page on the business's address (ONLINE_BOOKING-F01).
+    make_page()
+    publish()
+    assert book_links(visit(client).content.decode()) == [f"/p/{A.key}/book"] * 2
+    assert visit(client, language="es").content.decode().count(">Reservar</a>") == 2
+
+
+def test_with_the_booking_page_off_the_page_has_no_book(client):
+    make_page(is_enabled=False)
+    publish()
+    assert book_links(visit(client).content.decode()) == []
+
+
+def test_the_kept_page_follows_the_booking_page_within_a_minute(client, monkeypatch):
+    settings = make_page()
+    publish()
+    assert book_links(visit(client).content.decode()) == [f"/p/{A.key}/book"] * 2
+    settings.is_enabled = False
+    settings.save()
+    later(monkeypatch, 61)
+    assert book_links(visit(client).content.decode()) == []
+    settings.is_enabled = True
+    settings.save()
+    later(monkeypatch, 122)
+    assert book_links(visit(client).content.decode()) == [f"/p/{A.key}/book"] * 2
 
 
 # Google's reviews

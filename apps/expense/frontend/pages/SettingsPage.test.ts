@@ -51,9 +51,9 @@ async function setup(options: MountOptions = {}) {
 
 describe('SettingsPage', () => {
   itPaintsTheTabsItsSessionOpens(() => setup(), [
-    ['dashboard', 'Dashboard'],
     ['expenses', 'Expenses'],
     ['suppliers', 'Suppliers'],
+    ['dashboard', 'Dashboard'],
     ['settings', 'Settings'],
   ]);
 

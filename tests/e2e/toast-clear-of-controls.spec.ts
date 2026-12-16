@@ -1,15 +1,18 @@
-// flow: ONLINE_ORDER-F12, INVOICE-F36 — a toast takes no tap meant for a control of the screen or of its open sheet: at
-// the bottom edge it sits above the screen's bottom bar and then above the controls it would cover, at the top edge below
-// them, a short stretch from its edge at most and never in the other toast's half of the window; where that stretch has
-// no band clear of controls (a form that fills a phone, a full list) it keeps its edge and lets taps through, but on its
-// own «Deshacer». Seen first at the foot of Online orders › Settings, where «Enlace copiado» sat on «Imprimir QR» and
-// «Descargar QR»; then checked with thirty products in the business on every screen of the salon's and the restaurant's
+// flow: ONLINE_ORDER-F12, INVOICE-F36, ONLINE_ORDER-F10 — a notice of the shell takes no tap meant for a control of the
+// screen or of its open sheet: a toast at the bottom edge sits above the screen's bottom bar and then above the controls
+// it would cover, at the top edge below them, and the card of a new notice below the controls under the bar, each a short
+// stretch from its edge at most and never in the other half of the window; where that stretch has no band clear of
+// controls (a form that fills a phone, a full list) it keeps its place and lets taps through, but on its own buttons
+// («Deshacer», «Ver los pedidos», close). Seen first at the foot of Online orders › Settings, where «Enlace copiado» sat
+// on «Imprimir QR» and «Descargar QR», then in Online orders › Orders, where the card of a new order sat on the first
+// row's «Aceptar»; checked with thirty products in the business on every screen of the salon's and the restaurant's
 // QA journeys, as it opens (with a toast at each edge at once) and scrolled to its foot, and in the sheet its «+» opens,
 // at a desk, a tablet held sideways and upright, and a phone; and on Inventory › Products and the point of sale full, a
 // tap on «Deshacer» undoes.
 import { type BrowserContext, expect, type Locator, type Page, test } from '@playwright/test';
 
 import { turnOffTurnedOn, turnOnMissing } from './app-commands';
+import { arrivalGone, arrivalShown, type ShellModules } from './arrival-helpers';
 import { openWhenFree } from './busy-page';
 import { capture } from './captures';
 import { cleanInventory, createProduct, stamp } from './inventory-helpers';
@@ -18,8 +21,8 @@ import { signedInSpanish } from './login';
 import { LOADING, shown } from './page-on-view';
 import { A } from './stack';
 import { settled, untilStill } from './still';
-import { type Cover, coverOf, type Pair, pairOf } from './toast-cover';
-import { dismissToasts, newestToast, shellUrl, toastWithId } from './toast-helpers';
+import { arrivalCoverOf, type Cover, coverOf, type Pair, pairOf } from './toast-cover';
+import { dismissToasts, newestToast, shellUrl, toastWithId, vueUrl } from './toast-helpers';
 import { withinTime } from './within-time';
 
 const SIZES = [
@@ -46,7 +49,7 @@ const timed = <T>(what: string, step: Promise<T>): Promise<T> => withinTime(what
 
 let context: BrowserContext;
 let page: Page;
-let shell: string;
+let modules: ShellModules;
 const turnedOn: string[] = [];
 
 test.beforeAll(async ({ browser }) => {
@@ -57,7 +60,7 @@ test.beforeAll(async ({ browser }) => {
   cleanInventory();
   const run = stamp();
   for (let n = 1; n <= PRODUCTS; n++) await createProduct(context, { name: `E2E Aviso ${n}`, sku: `E2E-AVISO-${run}-${n}` });
-  shell = await shellUrl(page);
+  modules = { shell: await shellUrl(page), vue: await vueUrl(page) };
 });
 
 test.afterAll(async () => {
@@ -87,22 +90,29 @@ async function toTheFoot(content: Locator): Promise<void> {
   await timed('settling at the foot', settled(page));
 }
 
-/** What is wrong with `cover`: a tap the pill takes, a tap «Deshacer» takes on a screen that had room for the toast, or
+/** The words a fault says of the notice measured, and of its buttons. */
+const TOAST = { notice: 'the toast', buttons: '«Deshacer»' };
+const CARD = { notice: 'the card of a new notice', buttons: 'a button of the card' };
+type Notice = typeof TOAST;
+
+/** What is wrong with `cover`: a tap the notice takes, a tap a button of it takes on a screen that had room for it, or
  *  a control it covers on a screen that had room clear of them. */
-function faults(where: string, cover: Cover): string[] {
-  const out = cover.stolen.map((control) => `${where}: the toast takes the tap meant for ${control}`);
-  if (!cover.seeThrough) out.push(...cover.takenByButton.map((control) => `${where}: «Deshacer» takes the tap meant for ${control}`));
+function faults(where: string, cover: Cover, words: Notice = TOAST): string[] {
+  const out = cover.stolen.map((control) => `${where}: ${words.notice} takes the tap meant for ${control}`);
+  if (!cover.seeThrough) out.push(...cover.takenByButton.map((control) => `${where}: ${words.buttons} takes the tap meant for ${control}`));
   if (cover.covered.length && (!cover.seeThrough || cover.room)) {
-    out.push(`${where}: the toast covers ${cover.covered.join(', ')} with room clear of every control on the screen`);
+    out.push(`${where}: ${words.notice} covers ${cover.covered.join(', ')} with room clear of every control on the screen`);
   }
   return out;
 }
 
-/** Where «Deshacer» lies on a control of a screen with no room for the toast: declared, it keeps its own tap, and kept
- *  in the report as an annotation. */
-function declared(where: string, cover: Cover): void {
+/** Where a button of the notice lies on a control of a screen with no room for it: declared, it keeps its own tap, and
+ *  kept in the report as an annotation. */
+function declared(where: string, cover: Cover, words: Notice = TOAST): void {
   if (!cover.seeThrough) return;
-  for (const control of cover.takenByButton) test.info().annotations.push({ type: '«Deshacer» over a control, no room', description: `${where}: ${control}` });
+  for (const control of cover.takenByButton) {
+    test.info().annotations.push({ type: `${words.buttons} over a control, no room`, description: `${where}: ${control}` });
+  }
 }
 
 /** What is wrong with a toast at each edge at once. */
@@ -121,7 +131,7 @@ async function showNotices(withTop: boolean): Promise<void> {
     const ui = (await import(url)) as { toast: (options: object) => string };
     if (top) ui.toast(top);
     ui.toast({ ...notice, action: { label: 'Deshacer', run: () => Object.assign(window, { undone: true }) } });
-  }, { url: shell, notice: NOTICE, top: withTop ? TOP_NOTICE : undefined });
+  }, { url: modules.shell, notice: NOTICE, top: withTop ? TOP_NOTICE : undefined });
   await timed('showing the toasts', shown);
   await expect(toastWithId(page, NOTICE.id)).toBeVisible();
   if (withTop) await expect(toastWithId(page, TOP_NOTICE.id)).toBeVisible();
@@ -133,14 +143,27 @@ async function noticesClosed(): Promise<void> {
   const closed = page.evaluate(async ({ url, ids }) => {
     const ui = (await import(url)) as { dismissToast: (id: string) => boolean };
     for (const id of ids) ui.dismissToast(id);
-  }, { url: shell, ids: [NOTICE.id, TOP_NOTICE.id] });
+  }, { url: modules.shell, ids: [NOTICE.id, TOP_NOTICE.id] });
   await timed('closing the toasts', closed);
   await expect(toastWithId(page, NOTICE.id)).toHaveCount(0);
   await expect(toastWithId(page, TOP_NOTICE.id)).toHaveCount(0);
 }
 
+/** What is wrong with the card of a new notice on the screen as it is now, gone after; none when the screen holds new
+ *  cards back. A screenshot of it on screen when something is. */
+async function cardFaultsNow(where: string): Promise<string[]> {
+  if (!(await timed('showing the card of a new notice', arrivalShown(page, modules)))) return [];
+  await timed('the card settling', untilStill(page));
+  const cover = await timed('measuring what the card covers', arrivalCoverOf(page));
+  declared(`${where}, the card`, cover, CARD);
+  const found = faults(`${where}, the card`, cover, CARD);
+  if (found.length) await capture(page, `ARRIVAL-CLEAR-${where.replace(/[^a-z0-9]+/gi, '-')}`);
+  await timed('the card going', arrivalGone(page));
+  return found;
+}
+
 /** What is wrong with the sweep's toasts on the screen as it is now (with `withTop`, one at each edge at once), closed
- *  after; a screenshot of them on screen when something is. */
+ *  after, and then with the card of a new notice; a screenshot of them on screen when something is. */
 async function faultsNow(where: string, withTop = false): Promise<string[]> {
   await showNotices(withTop);
   const cover = await timed('measuring what the toast covers', coverOf(page, 'bottom'));
@@ -152,7 +175,7 @@ async function faultsNow(where: string, withTop = false): Promise<string[]> {
   }
   if (found.length) await capture(page, `TOAST-CLEAR-${where.replace(/[^a-z0-9]+/gi, '-')}`);
   await noticesClosed();
-  return found;
+  return [...found, ...(await cardFaultsNow(where))];
 }
 
 /** The sheet the screen's «+» opens, if it opens one: a «+» that goes to a page of its own is a screen of the walk, and
@@ -247,7 +270,7 @@ test('with thirty products, on Inventory › Products and the point of sale, the
 });
 
 for (const app of journeyApps()) {
-  test(`a toast, at the bottom edge or the top, takes no tap meant for a control on the screens of ${app}, nor in the sheet their «+» opens`, async () => {
+  test(`a toast, at the bottom edge or the top, or the card of a new notice takes no tap meant for a control on the screens of ${app}, nor in the sheet their «+» opens`, async () => {
     test.setTimeout(1_200_000);
     const screens = screensAmong(await registeredRoutes(page), [app]);
     expect(screens.length, `screens of ${app}`).toBeGreaterThan(0);
@@ -256,6 +279,6 @@ for (const app of journeyApps()) {
       await opened(address);
       for (const size of SIZES) found.push(...(await faultsOf(address, size)));
     }
-    expect(found, 'taps the toast takes, or controls it covers with room on the screen').toEqual([]);
+    expect(found, 'taps a notice takes, or controls it covers with room on the screen').toEqual([]);
   });
 }

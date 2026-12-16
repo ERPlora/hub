@@ -174,8 +174,9 @@ Estado: hecho
 Actor: clienta (sin sesión); propietario o administrador, con la vista previa o con el asistente
 Pantalla: Página de reservas (`/p/<negocio>/book`; en desarrollo, también la vista previa)
 Pasos:
-1. Abre la página del negocio: su nombre, su logo (el del negocio, desde la dirección del propio negocio; sin
-   logo, solo el nombre), título, mensaje de bienvenida y color.
+1. Abre la página del negocio, con su enlace o con **Reservar** de la página web del negocio: su nombre, su logo
+   (el del negocio, desde la dirección del propio negocio; sin logo, solo el nombre), título, mensaje de bienvenida
+   y color.
 2. Elige uno o varios servicios (hasta 5) de los **reservables online**, con su precio (en la moneda del negocio,
    la de su país: «20,00 zł» en Polonia; agrupado desde cuatro cifras: «1.234,56 €»), con su tarifa como en el
    TPV («Desde 65,00 €», «65,00 € / hora», «Variable · 65,00 €» o «Gratis»), y su duración si Servicios los
@@ -213,7 +214,8 @@ tiene reservas próximas…», sin decir cuántas); el campo oculto del formular
 invisible de reCAPTCHA, que no ve a una persona («No hemos podido comprobar que eres una persona. Vuelve a
 intentarlo.»; si Google no contesta, la reserva entra igual). Dos clientas que reservan a la vez la misma hora del mismo
 profesional: entra una y la otra recibe «Esa hora ya no está libre».
-Implicados: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13
+Implicados: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13,
+WEBSITE-F10
 
 ### ONLINE_BOOKING-F02 Confirmar una reserva
 Estado: hecho
@@ -301,7 +303,7 @@ Si falla: un color que no es un código como #1A73E8, un número fuera de rango 
 campo; no se guarda nada. Como en las ventanas de formulario, el aviso se quita
 en cuanto se cambia algo y el motivo de un campo en cuanto se corrige ese campo; los dos vuelven si el
 siguiente intento también se rechaza. Un rechazo sin campo se queda hasta el siguiente intento.
-Implicados: APPOINTMENT-F19, SERVICE-F02, BASE-F134, ONLINE_BOOKING-F13
+Implicados: APPOINTMENT-F19, SERVICE-F02, BASE-F134, ONLINE_BOOKING-F13, WEBSITE-F10
 
 ### ONLINE_BOOKING-F08 Ver y buscar las reservas
 Estado: hecho

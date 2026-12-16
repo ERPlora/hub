@@ -177,13 +177,14 @@ Dates and times show on the business's clock and in the format of the language o
 | ONLINE_BOOKING-F14 | The customer changes the time of her booking with her link | not done — the link's public gate and the page's "Change the time" block are missing (hub#2867) |
 
 ### ONLINE_BOOKING-F01 The customer books from the booking page
-<!-- from WORKBOOK.md sha256:9aeeaaf923f6 -->
+<!-- from WORKBOOK.md sha256:6db4e6e0c785 -->
 Status: done
 Actor: customer (no session); owner or administrator, with the preview or with the assistant
 Screen: Booking page (`/p/<business>/book`; in development, the preview too)
 Steps:
-1. She opens the business's page: its name, its logo (the business's, from the business's own address; without
-   a logo, only the name), title, welcome message and colour.
+1. She opens the business's page, with its link or with **Book** on the business's website: its name, its logo
+   (the business's, from the business's own address; without a logo, only the name), title, welcome message and
+   colour.
 2. She picks one or several services (up to 5) among those **booked online**, with their price (in the
    business's currency, its country's: "20,00 zł" in Poland; grouped from four digits: "1.234,56 €"), with how
    it is priced as on the till ("From €65.00", "€65.00 / hour", "Variable · €65.00" or "Free"), and their duration
@@ -222,7 +223,8 @@ has upcoming bookings…", without saying how many); the form's hidden field fil
 check, which does not see a person ("We could not check that you are a person. Try again."; if Google does not answer,
 the booking goes in anyway). Two customers who book the same time of the same
 professional at once: one gets in and the other gets "That time is no longer free".
-Involved: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13
+Involved: APPOINTMENT-F02, APPOINTMENT-F18, APPOINTMENT-F19, CUSTOMER-F10, CUSTOMER-F11, SERVICE-F10, ONLINE_BOOKING-F13,
+WEBSITE-F10
 
 ### ONLINE_BOOKING-F02 Confirm a booking
 <!-- from WORKBOOK.md sha256:d67d290a106c -->
@@ -296,7 +298,7 @@ If it fails: an appointment in progress, completed or charged is not deleted ("T
 Involved: APPOINTMENT-F11
 
 ### ONLINE_BOOKING-F07 Set up the booking page
-<!-- from WORKBOOK.md sha256:bd14e28947a1 -->
+<!-- from WORKBOOK.md sha256:72a2bae20c82 -->
 Status: done
 Actor: owner, administrator, assistant
 Screen: Settings
@@ -316,7 +318,7 @@ If it fails: a colour that is not a code such as #1A73E8, a number out of range 
 nothing is saved. As in the form windows, the notice goes as soon as something is
 changed and a field's reason as soon as that field is corrected; both come back if the next try is refused
 too. A refusal that names no field stays until the next try.
-Involved: APPOINTMENT-F19, SERVICE-F02, BASE-F134, ONLINE_BOOKING-F13
+Involved: APPOINTMENT-F19, SERVICE-F02, BASE-F134, ONLINE_BOOKING-F13, WEBSITE-F10
 
 ### ONLINE_BOOKING-F08 See and search the bookings
 <!-- from WORKBOOK.md sha256:7a1d507b2492 -->

@@ -381,7 +381,7 @@ grey.
 Involved: CASH_REGISTER-F09
 
 ### CASH_REGISTER-F07 Blind count: who sees the expected cash
-<!-- from WORKBOOK.md sha256:ace7d613513c -->
+<!-- from WORKBOOK.md sha256:77ef442216ff -->
 Status: done
 Vertical: common
 Actor: administrator, manager, employee
@@ -391,7 +391,8 @@ Steps:
 2. During the shift, in the open session, the employee sees the Expected column empty; in the detail they
    see the float and "—" in Expected, Sales, Refunds, Cash in, Cash out and Comps, and in the list of
    movements only the cash in and out recorded by hand: neither the sales, nor the voids, nor the refunds,
-   so there is nothing to add up the expected cash with. The manager, the owner and the administrator see everything: the table,
+   nor what another app records, as the tips, so there is nothing to add up the expected cash with. The manager,
+   the owner and the administrator see everything: the table,
    the detail, the list and the close window. Nor does the assistant tell it to whoever may not see it:
    the close's summary and its confirmation reach them without expected nor difference, and the
    assistant does not know them.
@@ -682,7 +683,7 @@ If it fails: nothing of its own.
 Involved: CASH_REGISTER-F04, F10, F13
 
 ### CASH_REGISTER-F18 See the tips in the cash register
-<!-- from WORKBOOK.md sha256:e583e1388281 -->
+<!-- from WORKBOOK.md sha256:e1372f7d7d4a -->
 Status: done
 Vertical: common
 Actor: system, employee, manager
@@ -694,7 +695,8 @@ Steps:
 3. In the **Session detail**, the summary shows them apart from the sales, the cash in and the cash out: "Tips in
    cash", "Tips by card" (and with other payment methods, if there were any) and "Tips paid out". A tip by card or
    with another payment method that is lowered comes off its line; "Tips paid out" is what left the drawer in cash.
-   With the blind count, whoever does not see the expected cash does not see them, as the other figures.
+   With the blind count, whoever does not see the expected cash does not see them while the session is open, neither
+   in the summary nor in **Movements**, as the other figures.
    In **Movements**, each of those lines says "Tips" as its type, not "Cash in" or "Cash out".
 4. Only cash touches the expected cash: a cash tip raises it (it is in the drawer) and a tip paid out in cash
    lowers it (it left the drawer); a card tip does not. That way the count squares at closing.

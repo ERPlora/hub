@@ -110,8 +110,13 @@ def test_an_order_in_one_business_takes_no_table_of_the_other(table_code, dishes
         assert status_of(theirs.id, B) == "available"
 
 
-def test_the_floor_and_its_zones_are_read_again_when_an_order_arrives_or_is_decided():
-    decided = {"online_order.order.sent", "online_order.order.accepted", "online_order.order.rejected"}
+def test_the_floor_and_its_zones_are_read_again_when_an_order_arrives_is_decided_or_is_cancelled():
+    decided = {
+        "online_order.order.sent",
+        "online_order.order.accepted",
+        "online_order.order.rejected",
+        "online_order.order.cancelled",
+    }
     for query in ("table.table.list", "table.table.get", "table.zone.list"):
         assert decided <= set(live_registry.subscribable[query]), query
     assert operation(WAITING).kind == "query"
