@@ -4,13 +4,14 @@ several. Only its author sends it now, changes its time or cancels it (back to a
 already there); whoever reaches the account sees it in the conversation, and the person lists their own in «Scheduled»."""
 
 import datetime as dt
+import json
 
 import pytest
 from live.errors import Conflict, InvalidPayload, NotFound
 
 from apps.email_inbox.models import Account, AccountAccess, Draft, Message
 
-from .conftest import HUB_DB, NOW, as_person, events, make_conversation, run
+from .conftest import HUB_DB, NOW, as_person, events, make_conversation, post, run
 from .drafting import act, leave_now, save, schedule, send, written
 
 pytestmark = HUB_DB
@@ -65,6 +66,17 @@ def test_a_time_already_gone_is_refused_saying_why(clock, citas, lucia, luis):
         with pytest.raises(InvalidPayload) as refused:
             schedule(luis, draft, at)
         assert refused.value.fields == {"send_at": "Pick a time from now on."}
+    assert Draft.objects.get(pk=draft.id).status == "draft"
+
+
+def test_a_time_without_its_zone_is_refused_as_any_wrong_datum(clock, citas, lucia, luis, client):
+    draft = written(luis, lucia)
+    client.force_login(luis)
+
+    answer = post(client, "/email_inbox/drafts/schedule", {"id": str(draft.id), "version": draft.version, "send_at": "2026-10-16T08:00:00"})
+
+    assert answer.status_code == 422
+    assert "send_at" in json.dumps(answer.json())
     assert Draft.objects.get(pk=draft.id).status == "draft"
 
 
@@ -191,13 +203,13 @@ def test_send_now_sends_it_at_once_with_its_id_and_key(state, clock, citas, luci
     assert leave_now(luis, later).message_id == later.id
 
 
-def test_send_now_of_a_time_changed_elsewhere_sends_nothing_and_says_why(clock, citas, lucia, luis):
+def test_send_now_of_a_time_changed_elsewhere_sends_nothing(clock, citas, lucia, luis):
     later = schedule(luis, written(luis, lucia), TOMORROW_8)
     moved = schedule(luis, later, LATER)
 
     out = leave_now(luis, later)
 
-    assert (out.left, out.reason) == (False, "This draft was changed in another tab or on another device.")
+    assert (out.left, out.reason) == (False, "")
     assert not Message.objects.filter(direction="outbound").exists()
     assert leave_now(luis, moved).left is True
 

@@ -23,6 +23,8 @@ from apps.email_inbox.queries.customers import only_card_of
 from apps.email_inbox.queries.sync import READING_HOLD, RECEIVE
 from apps.email_inbox.schemas.storing import ReadEmailIn, RemoveGoneIn, RemoveGoneOut, StoreIn, StoreOut
 
+from .drafts import keep_written
+
 SENT = Folder.Role.SENT
 PREVIEW_MAX = 160
 
@@ -97,7 +99,7 @@ def remove_gone(ctx: OperationContext, data: RemoveGoneIn) -> dict:
     removed = rows.count()
     rows.delete()
     for conversation in conversations:
-        _settle(conversation)
+        _settle(ctx, conversation)
     return {"removed": removed}
 
 
@@ -279,12 +281,13 @@ def has_files(attachments: list[dict], html: str) -> bool:
     return any(not (file.get("content_id") and f"cid:{file['content_id']}" in html) for file in attachments)
 
 
-def _settle(conversation: Conversation) -> None:
+def _settle(ctx: OperationContext, conversation: Conversation) -> None:
     """What a conversation shows once some of its emails left: its last email, its files and no more unread than the
-    other side's emails it has; none left, it leaves the inbox."""
+    other side's emails it has; none left, it leaves the inbox, and what somebody wrote in it stays as a new email."""
     messages = conversation.messages.all()
     latest = messages.order_by("-sent_at", "-id").first()
     if latest is None:
+        keep_written(ctx, conversation)
         conversation.delete()
         return
     inbound = messages.filter(direction=Message.Direction.INBOUND)

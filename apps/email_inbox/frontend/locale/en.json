@@ -278,7 +278,9 @@
       "cancel": "Cancel the send",
       "retry": "Retry",
       "cancelled": "Send cancelled: it is a draft again.",
-      "label": "Scheduled email"
+      "label": "Scheduled email",
+      "take": "Take the draft",
+      "changed": "This draft was changed in another tab or on another device."
     }
   }
 }

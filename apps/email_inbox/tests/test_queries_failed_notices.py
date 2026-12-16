@@ -6,9 +6,9 @@ import datetime as dt
 
 from django.apps import apps
 
-from apps.email_inbox.models import Draft
+from apps.email_inbox.models import AccountAccess, Draft
 
-from .conftest import HUB_DB, NOW, as_person, make_conversation, run, system
+from .conftest import HUB_DB, NOW, as_person, make_account, make_conversation, run, system
 from .drafting import save, schedule, written
 
 pytestmark = HUB_DB
@@ -40,21 +40,29 @@ def test_the_bell_counts_only_ones_own_not_sent(clock, citas, lucia, luis, ana):
     assert (count(luis), count(ana)) == (1, 1)
 
 
-def test_the_device_tells_each_with_whom_it_was_for_why_and_where_a_tap_goes(clock, citas, lucia, luis):
+def test_the_device_tells_each_with_whom_it_was_for_why_and_where_a_tap_goes(clock, citas, lucia, luis, ana, make_user):
+    marta = make_user("marta", first_name="Marta")
+    pedidos = make_account("pedidos@salon.example", people=(luis.person, marta.person))
     reply = schedule(luis, written(luis, lucia), AT)
-    new = schedule(luis, save(luis, account_id=str(citas.id), to=[{"address": "pedidos@proveedor.example", "name": "Frutas Dávila"}], subject="Pedido"), AT + dt.timedelta(hours=1))
+    to = [{"address": "pedidos@proveedor.example", "name": "Frutas Dávila"}]
+    new = schedule(luis, save(luis, account_id=str(pedidos.id), to=to, subject="Pedido"), AT + dt.timedelta(hours=1))
     failed(luis, reply)
-    failed(luis, new, "Quien lo escribió ya no tiene acceso a citas@salon.example.")
+    # Luis loses pedidos@: its new email cannot leave, and whoever still reaches pedidos@ is told, not Luis.
+    AccountAccess.objects.filter(person=luis.person, account=pedidos).delete()
     clock(22 * 3600)
+    assert system("email_inbox.draft.send_due", {}).emails == 0
 
     told = notices(luis)
+    others = notices(marta)
 
     assert [(row.id, row.at, row.display_name, row.reason, row.opens) for row in told] == [
-        (new.id, AT + dt.timedelta(hours=1), "Frutas Dávila", "Quien lo escribió ya no tiene acceso a citas@salon.example.", f"compose={new.id}"),
         (reply.id, AT, "Lucía Ferrer", "La cuenta pide revisar la contraseña.", f"conversation={lucia.id}"),
     ]
-    assert notices(luis, since=(AT + dt.timedelta(minutes=30)).isoformat())[0].id == new.id
-    assert len(notices(luis, since=(AT + dt.timedelta(minutes=30)).isoformat())) == 1
+    assert [(row.id, row.display_name, row.reason, row.opens) for row in others] == [
+        (new.id, "Frutas Dávila", "Whoever wrote it no longer has access to pedidos@salon.example.", f"compose={new.id}"),
+    ]
+    assert notices(ana) == []
+    assert notices(luis, since=(AT + dt.timedelta(minutes=30)).isoformat()) == []
 
 
 def test_one_sent_again_or_scheduled_again_is_no_longer_told(clock, citas, lucia, luis):

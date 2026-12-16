@@ -69,7 +69,7 @@ describe('useScheduledSend', () => {
     expect(vi.mocked(toastSuccess)).toHaveBeenCalledWith('Enviado');
   });
 
-  it('«Send now» that cannot leave says why, and one no longer current says nothing', async () => {
+  it('«Send now» that cannot leave says why, and one changed since says so', async () => {
     const why = { left: false, message_id: null, conversation_id: null, reason: 'La cuenta ha dejado de aceptar la contraseña.' };
     const s = await setup({ '/api/email_inbox/drafts/send-now': [200, why] });
     await s.it.sendNow(LATER);
@@ -77,7 +77,7 @@ describe('useScheduledSend', () => {
     vi.mocked(toastError).mockClear();
     const stale = await setup({ '/api/email_inbox/drafts/send-now': [200, { ...why, reason: '' }] });
     await stale.it.sendNow(LATER);
-    expect(vi.mocked(toastError)).not.toHaveBeenCalled();
+    expect(vi.mocked(toastError)).toHaveBeenCalledWith('Este borrador ha cambiado en otra pestaña o en otro dispositivo.');
     expect(vi.mocked(toastSuccess)).not.toHaveBeenCalledWith('Enviado');
   });
 
@@ -97,6 +97,13 @@ describe('useScheduledSend', () => {
     vi.mocked(toastSuccess).mockClear();
     await s.it.cancel(LATER, back, { quiet: true });
     expect(vi.mocked(toastSuccess)).not.toHaveBeenCalled();
+  });
+
+  it('«Take the draft» makes one without its author the person’s, keeping its time', async () => {
+    const s = await setup({ '/api/email_inbox/drafts/take': [200, { ...LATER, mine: true }] });
+    await s.it.take(LATER);
+    expect(s.paths()).toEqual([['/api/email_inbox/drafts/take', { id: 'd1' }]]);
+    expect(vi.mocked(toastError)).not.toHaveBeenCalled();
   });
 
   it('a refusal says why', async () => {

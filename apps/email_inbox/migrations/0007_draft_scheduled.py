@@ -2,6 +2,26 @@
 
 from django.db import migrations, models
 
+from apps.email_inbox.composing import reply_subject
+
+LATER = ("scheduled", "failed")
+
+
+def unschedule(apps, schema_editor):
+    """Back to one reply per conversation, whatever its state: what was scheduled or not sent is a draft without its
+    time, nothing written is lost. The first of a conversation with no reply of its own stays in it; any other becomes a
+    new email of its account, with its recipients, its text and «Re:» of its conversation's subject."""
+    drafts = apps.get_model("email_inbox", "Draft").objects.using(schema_editor.connection.alias)
+    taken = set(drafts.exclude(status__in=LATER).exclude(conversation=None).values_list("conversation_id", flat=True))
+    for draft in drafts.filter(status__in=LATER).select_related("conversation").order_by("send_at", "id"):
+        draft.status, draft.send_at = "draft", None
+        if draft.conversation_id in taken:
+            draft.subject = draft.subject or reply_subject(draft.conversation.subject)
+            draft.conversation, draft.answers = None, None
+        elif draft.conversation_id is not None:
+            taken.add(draft.conversation_id)
+        draft.save(update_fields=["status", "send_at", "subject", "conversation", "answers"])
+
 
 class Migration(migrations.Migration):
 
@@ -15,6 +35,8 @@ class Migration(migrations.Migration):
             model_name='draft',
             name='email_inbox_draft_one_per_conversation',
         ),
+        # Only on the way back, before the stricter rule is made again.
+        migrations.RunPython(migrations.RunPython.noop, unschedule),
         migrations.AlterField(
             model_name='draft',
             name='status',

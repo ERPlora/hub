@@ -214,9 +214,16 @@ describe('ConversationPane', () => {
     shown[0].vm.$emit('send-now');
     shown[0].vm.$emit('reschedule', '2026-12-04T08:00:00.000Z');
     shown[0].vm.$emit('cancel');
+    shown[1].vm.$emit('take');
     await flush();
     const asked = m.sent().filter((call) => call.path.startsWith('/api/email_inbox/drafts/')).map((call) => call.path);
-    expect(asked).toEqual(['/api/email_inbox/drafts/send-now', '/api/email_inbox/drafts/schedule', '/api/email_inbox/drafts/cancel']);
+    expect(asked).toEqual([
+      '/api/email_inbox/drafts/send-now',
+      '/api/email_inbox/drafts/schedule',
+      '/api/email_inbox/drafts/cancel',
+      '/api/email_inbox/drafts/take',
+    ]);
+    expect(prop(shown[1], 'canTake')).toBe(true);
   });
 
   it('lets a reply be scheduled in an email conversation, not in one of the business’s chat', async () => {

@@ -10,7 +10,7 @@ from live.errors import Conflict, InvalidPayload, NotFound
 from live.operations import atomic, operation
 from live.outbox import record_event
 
-from apps.email_inbox import events
+from apps.email_inbox import composing, events
 from apps.email_inbox.models import Draft, Message
 from apps.email_inbox.models.drafts import ACTIVE, LATER
 from apps.email_inbox.queries import access
@@ -19,6 +19,7 @@ from apps.email_inbox.queries.drafts import (
     DRAFT_GONE_CODE,
     answered_by_reply,
     draft_out,
+    is_without_author,
     reachable_draft,
     reply_recipient,
 )
@@ -81,6 +82,18 @@ def _refuse_a_second_reply(conversation) -> None:
         raise Conflict(str(REPLY_ON_ITS_WAY), code=REPLY_ON_ITS_WAY_CODE)
     if present is not None:
         raise Conflict(str(DRAFT_CHANGED), code=DRAFT_CHANGED_CODE)
+
+
+def keep_written(ctx: OperationContext, conversation) -> None:
+    """Before ``conversation`` leaves the Hub, what somebody wrote in it stays as a new email of its account: its
+    recipients, its subject (a reply's, «Re:» of the conversation's, as it is sent), its text, its files, its state and
+    its time. A scheduled one still leaves at its time."""
+    for draft in Draft.objects.select_for_update().filter(conversation=conversation).order_by("id"):
+        draft.subject = draft.subject or composing.reply_subject(conversation.subject)
+        draft.conversation, draft.answers = None, None
+        draft.version += 1
+        draft.save(update_fields=["subject", "conversation", "answers", "version"])
+        told(ctx, events.DRAFT_SAVED, draft)
 
 
 def _new(ctx: OperationContext, data: DraftSaveIn, person) -> Draft:
@@ -214,10 +227,15 @@ def discard_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
     ai=NOT_A_TOOL,
 )
 def take_draft(ctx: OperationContext, data: DraftRefIn) -> dict:
+    """Somebody else's reply being written, or a scheduled email whose author is gone or no longer reaches its
+    account (which keeps its state and its time), becomes the caller's."""
     draft = reachable_draft(ctx, data.id, lock=True)
-    if draft is None or draft.conversation_id is None:
+    if draft is None:
         raise gone()
-    refuse_unless_draft(draft)
+    if not is_without_author(draft):
+        if draft.conversation_id is None:
+            raise gone()
+        refuse_unless_draft(draft)
     person = acting_hub_user(ctx)
     if person is not None and draft.author_id != person.pk:
         draft.author = person

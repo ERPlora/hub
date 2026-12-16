@@ -76,10 +76,23 @@ describe('ScheduledMessage', () => {
     expect(m.icon('email-inbox-scheduled-reschedule').exists()).toBe(true);
   });
 
+  it('offers «Take the draft», with its words, on one whose author is gone or lost the account', async () => {
+    for (const draft of [LATER, FAILED]) {
+      const m = await mountOne(draftOut({ ...draft, mine: false, orphan: true }));
+      const take = m.icon('email-inbox-scheduled-take');
+      expect(words(take.element)).toBe('Tomar el borrador');
+      expect(['send-now', 'reschedule', 'cancel', 'retry'].filter((id) => m.icon(`email-inbox-scheduled-${id}`).exists())).toEqual([]);
+      await click(take.element);
+      expect(m.wrapper.emitted('take')).toHaveLength(1);
+    }
+    const reader = await mountOne(draftOut({ ...LATER, mine: false, orphan: true }), { canTake: false });
+    expect(reader.icon('email-inbox-scheduled-take').exists()).toBe(false);
+  });
+
   it('leaves somebody else’s to read, without its buttons', async () => {
     for (const draft of [LATER, FAILED]) {
       const m = await mountOne(draftOut({ ...draft, mine: false }));
-      const buttons = ['send-now', 'reschedule', 'cancel', 'retry'].filter((id) => m.icon(`email-inbox-scheduled-${id}`).exists());
+      const buttons = ['send-now', 'reschedule', 'cancel', 'retry', 'take'].filter((id) => m.icon(`email-inbox-scheduled-${id}`).exists());
       expect(buttons).toEqual([]);
     }
   });

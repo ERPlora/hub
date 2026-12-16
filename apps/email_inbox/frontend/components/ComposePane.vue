@@ -129,6 +129,7 @@ defineExpose({
       @send-now="sendNow(later)"
       @reschedule="(at) => scheduling.reschedule(later!, at)"
       @cancel="scheduling.cancel(later, () => undefined, { quiet: true })"
+      @take="scheduling.take(later)"
     />
     <EmailComposer
       v-else

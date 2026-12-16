@@ -199,9 +199,11 @@ defineExpose({ flush });
         :zone="zone"
         :contact="conversation.display_name"
         :busy="scheduling.busy(one.id)"
+        :can-take="canReply"
         @send-now="scheduling.sendNow(one)"
         @reschedule="(at) => scheduling.reschedule(one, at)"
         @cancel="scheduling.cancel(one, () => undefined, { quiet: true })"
+        @take="scheduling.take(one)"
       />
       <EmailComposer
         v-if="canReply"

@@ -196,7 +196,8 @@ Lo programado no cuenta en esa regla: con un correo programado se sigue respondi
 varios. Cada uno va al final del hilo, con borde discontinuo, quién lo programó, a quién va, su texto y «Programado
 para el 16/12 a las 8:00» (en el reloj del negocio); quien lo programó tiene en su cabecera **Enviar ahora**,
 **Cambiar la hora** y **Cancelar el envío**. Uno que no pudo salir dice «No enviado» con el motivo, **Reintentar** y
-**Cambiar la hora**. Los demás lo leen, sin esos botones.
+**Cambiar la hora**. Los demás lo leen, sin esos botones; si quien lo programó ya no tiene acceso a la cuenta, o ya no
+está en el equipo, quien puede contestar tiene **Tomar el borrador**: pasa a ser suyo, con su estado y su hora.
 
 #### Escribir un correo
 Se abre con **Escribir un correo**, junto a la lista o en la página entera como una conversación, con «Correo nuevo»
@@ -220,8 +221,9 @@ programados, primero el que sale antes: **Para**, **Asunto** con el principio de
 día y la hora en el reloj del negocio, o «No enviado» si no pudo salir); el buscador mira las direcciones, el asunto y
 el texto, y se descarga en Excel, PDF o CSV. Acciones de fila: **Enviar ahora** (en uno no enviado, **Reintentar**),
 **Cambiar la hora** y, en los tres puntos, **Cancelar el envío**. Tocar la fila abre una respuesta en su conversación y
-un correo nuevo en su página. Sin nada programado: «No hay nada programado.». Solo ves los tuyos; el de otra persona se
-ve en su conversación.
+un correo nuevo en su página. Sin nada programado: «No hay nada programado.». Ves los tuyos y, de las cuentas que ves, los
+«No enviado» de quien ya no tiene acceso a su cuenta o ya no está en el equipo, con **Tomar el borrador** en lugar de
+sus acciones; el de otra persona se ve en su conversación.
 
 ### Ajustes
 Solo para el propietario y el administrador. Aquí conectas las cuentas de correo del negocio, decides quién del equipo
@@ -792,8 +794,9 @@ Actor: sistema
 Pantalla: ninguna (se borra desde la ficha, en Clientes)
 Pasos:
 1. En Clientes se borran los datos personales de una ficha.
-2. Todas las conversaciones unidas a esa ficha se borran de la bandeja, con sus notas. Los correos siguen en el buzón
-   del negocio, que es quien los guarda.
+2. Todas las conversaciones unidas a esa ficha se borran de la bandeja, con sus notas y lo que alguien le estaba
+   escribiendo (borradores y programados), que también son sus datos. Los correos siguen en el buzón del negocio, que es
+   quien los guarda.
 Entra: el aviso `customer.customer.erased`.
 Sale: las conversaciones borradas del Hub; aviso `email_inbox.conversation.erased` por cada una.
 Si falla: el aviso se reintenta; repetirlo no cambia nada.
@@ -882,6 +885,9 @@ Pasos:
    se retoma desde «Borradores» (EMAIL_INBOX-F26).
 4. Para tirarlo, **Descartar el borrador** (la papelera), con «¿Descartar el borrador?»: **Descartar** lo borra y
    **Cancelar** lo deja.
+5. Si la conversación sale de la bandeja porque el buzón ya no tiene ninguno de sus correos (se archivó o se borró
+   desde el programa de correo), lo escrito no se pierde: queda como correo nuevo de su cuenta, con sus destinatarios,
+   «Re:» y el asunto de la conversación, su texto y sus adjuntos, en «Borradores» (o en «Programados», y sale a su hora).
 Entra: lo escrito (Para, Cc, Asunto en un correo nuevo, el texto y los adjuntos) y una clave propia del borrador, que es
 la de su envío.
 Sale: el borrador, de quien lo escribe, guardado en el Hub y nunca en la carpeta Borradores del buzón; avisos
@@ -998,11 +1004,15 @@ Pasos:
    conversación y un correo nuevo, a «Borradores».
 5. Lo mismo se hace desde el hilo, con los iconos de su cabecera; tocar la fila abre una respuesta en su conversación
    y un correo nuevo en su página.
+6. Un programado o un «No enviado» de alguien que ya no tiene acceso a la cuenta, o ya no está en el equipo, lo toma
+   quien tiene acceso y puede contestar, con **Tomar el borrador** en su hilo o en «Programados»: pasa a ser suyo, con su
+   estado y su hora, y desde ahí lo envía, le cambia la hora o lo cancela.
 Entra: quien lo programó, con las cuentas a las que tiene acceso.
 Sale: el correo en la cola de envío (enviar ahora), la hora nueva (cambiar la hora) o el borrador otra vez (cancelar);
-avisos `email_inbox.draft.scheduled` (con `later`) al cambiar la hora, `email_inbox.draft.cancelled` al cancelar y
-`email_inbox.message.sent` al salir.
-Si falla: solo quien lo programó lo envía, le cambia la hora o lo cancela; los demás lo ven en el hilo. Si ya ha salido,
+avisos `email_inbox.draft.scheduled` (con `later`) al cambiar la hora, `email_inbox.draft.cancelled` al cancelar,
+`email_inbox.draft.taken` al tomarlo y `email_inbox.message.sent` al salir.
+Si falla: solo quien lo programó lo envía, le cambia la hora o lo cancela; los demás lo ven en el hilo, y mientras quien
+lo programó tenga acceso a la cuenta nadie más lo toma. Si ya ha salido,
 «Este correo ya ha salido.». Si en la conversación ya hay otra respuesta a medias o saliendo, cancelar no pisa ninguna:
 «Ya hay otra respuesta a medias en esta conversación: envíala o descártala antes.» (o la de una respuesta saliendo), y
 el programado sigue como estaba. Si no puede salir al enviarlo ahora, lo dice con el motivo y sigue programado. Si ha
@@ -1020,7 +1030,9 @@ Pasos:
 2. No se reintenta solo: se queda en «Programados» con «No enviado», y en su hilo dice «No enviado» con el motivo, en
    el idioma de quien lo programó. La conversación dice «No enviado» en su fila.
 3. A quien lo programó le llega el aviso «1 correo programado no se ha enviado» en la campana, que abre «Programados»,
-   y en el dispositivo «Un correo programado no se ha enviado», con a quién iba y el motivo, que abre ese correo.
+   y en el dispositivo «Un correo programado no se ha enviado», con a quién iba y el motivo, que abre ese correo. Si ya
+   no tiene acceso a la cuenta, o ya no está en el equipo, no le llega nada de una cuenta que no ve: el aviso va a quien
+   tiene acceso a ella y puede contestar, que lo toma con **Tomar el borrador** (EMAIL_INBOX-F29).
 4. **Reintentar** lo envía en el momento; **Cambiar la hora** lo vuelve a programar.
 Entra: el correo programado que llega a su hora.
 Sale: el correo programado como «No enviado», con su motivo; aviso `email_inbox.draft.failed`. Los demás correos que
@@ -1063,10 +1075,10 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.conversation.find` | La conversación que una acción del asistente toma por las palabras dichas (su contacto, su ficha o su asunto), como la encuentra la acción: con lo que la tarjeta la nombra y lo que la acción comprueba antes; no es herramienta del asistente ni tiene ruta | F07, F09, F15–F18 |
 | `email_inbox.conversation.assignee` | La persona del equipo a la que se asigna, dicha con palabras o «me», como la encuentra asignar; con la conversación dicha, rechaza a quien no tiene acceso a su cuenta, como asignar; no es herramienta del asistente ni tiene ruta | F15 |
 | `email_inbox.conversation.customer` | La ficha de cliente que se une, dicha por su nombre, teléfono o correo, como la encuentra unirla; no es herramienta del asistente ni tiene ruta | F18 |
-| `email_inbox.draft.list` | Los borradores de quien pregunta, del más reciente al más antiguo, o sus programados (`scheduled`), primero el que sale antes, con búsqueda por dirección, asunto o texto; no es herramienta del asistente | F26, F29 |
+| `email_inbox.draft.list` | Los borradores de quien pregunta, del más reciente al más antiguo, o sus programados (`scheduled`) con los no enviados sin dueño de sus cuentas, primero el que sale antes, con búsqueda por dirección, asunto o texto; no es herramienta del asistente | F26, F29 |
 | `email_inbox.draft.for_conversation` | La respuesta a medias de una conversación, sea de quien sea, sus correos programados y a quién va una respuesta si no dice otra cosa; no es herramienta del asistente | F24, F25, F28 |
-| `email_inbox.draft.count_failed` | Cuántos correos programados de quien pregunta no han podido salir: su aviso de la campana; no es herramienta del asistente ni tiene ruta | F30 |
-| `email_inbox.draft.failed_notices` | Los correos programados de quien pregunta que no han podido salir, del más reciente al más antiguo, con a quién iban y el motivo: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F30 |
+| `email_inbox.draft.count_failed` | Cuántos correos programados que no han podido salir le tocan a quien pregunta: los suyos y, de sus cuentas, los de quien ya no tiene acceso o ya no está; su aviso de la campana; no es herramienta del asistente ni tiene ruta | F30 |
+| `email_inbox.draft.failed_notices` | Esos mismos correos, del más reciente al más antiguo, con a quién iban y el motivo: los avisos del dispositivo; no es herramienta del asistente ni tiene ruta | F30 |
 | `email_inbox.draft.get` | Un borrador por su id (el de un correo nuevo, solo a quien lo escribe); no es herramienta del asistente | F24, F26 |
 
 ### Lo que ofrece: acciones (cambian datos)
@@ -1093,7 +1105,7 @@ conversación nueva, que no dice nada de nadie.
 | `email_inbox.account.set_chat` | Marca la cuenta que usa el chat del negocio, que pasa a ir la primera (o la desmarca); no es herramienta del asistente ni tiene ruta en la API | F01 |
 | `email_inbox.draft.save` | Guarda una respuesta o un correo nuevo tal como va, con su clave y la versión de la que parte; rechaza la que parte de una versión anterior o no es de quien la guarda; no es herramienta del asistente | F24 |
 | `email_inbox.draft.discard` | Borra un borrador propio con sus adjuntos | F24 |
-| `email_inbox.draft.take` | Pasa a quien lo pide el borrador de otra persona en una conversación | F25 |
+| `email_inbox.draft.take` | Pasa a quien lo pide el borrador de otra persona en una conversación, o un programado o no enviado de quien ya no tiene acceso a su cuenta o ya no está, con su estado y su hora | F25, F29 |
 | `email_inbox.draft.send` | Comprueba el borrador como cualquier correo y lo deja saliendo 10 segundos después; no es herramienta del asistente | F12, F13, F27 |
 | `email_inbox.draft.schedule` | Comprueba el borrador como cualquier correo y lo programa para un instante futuro, o cambia la hora de uno programado o no enviado; no es herramienta del asistente | F28, F29 |
 | `email_inbox.draft.cancel_send` | Devuelve a borrador uno que está saliendo, programado o no enviado (si en su conversación no hay ya otra respuesta a medias o saliendo), o dice que ya salió | F27, F29 |
@@ -1201,7 +1213,8 @@ papel tiene.
   (`send_key`, única), una versión que sube con cada cambio, cuándo se guardó, el idioma de quien lo envió (el de la
   cita) y por qué volvió sin salir (`error_message`). Un programado es `scheduled`, con su `send_at`, y uno que no pudo
   salir a su hora, `failed`, con su motivo. Una sola respuesta por conversación, a medias o saliendo (`draft` o
-  `sending`); los programados y los no enviados no cuentan. Sus adjuntos son `OutgoingFile` con su `draft`, que pasan al correo
+  `sending`); los programados y los no enviados no cuentan. Uno de estos cuyo autor ya no tiene acceso a su cuenta, o
+  ya no está, lo puede tomar quien tiene acceso. Sus adjuntos son `OutgoingFile` con su `draft`, que pasan al correo
   cuando sale; desconectar la cuenta o borrar la conversación los borra con él.
 
 ### Reglas que no se rompen
@@ -1240,7 +1253,9 @@ papel tiene.
   solo. La carpeta de no deseado y las demás no se leen.
 - **La lectura sigue al buzón.** Por cuenta y carpeta, se leen los UID nuevos desde el último leído; si cambia
   `UIDVALIDITY`, se vuelve a leer la carpeta entera de los últimos 30 días casando por `Message-ID`, sin duplicar. Lo
-  que ya no está en el buzón sale de la bandeja en la siguiente lectura. Un correo enviado desde el Hub que vuelve al
+  que ya no está en el buzón sale de la bandeja en la siguiente lectura; si una conversación se queda sin correos, lo que
+  alguien tenía escrito en ella pasa antes a correo nuevo de su cuenta (`keep_written`), con su estado, su hora y sus
+  adjuntos. Un correo enviado desde el Hub que vuelve al
   leer «Enviados» se casa por su `Message-ID` y no se repite.
 - **Hilos por cabeceras, nunca por remitente.** `In-Reply-To` y `References` deciden la conversación; un correo sin
   ellas, o que no casa con ninguna, empieza una. Un sistema que escribe en nombre de muchas personas desde una sola

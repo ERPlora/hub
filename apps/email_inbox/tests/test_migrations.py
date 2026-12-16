@@ -10,6 +10,7 @@ They run on a business's own database, cloned from the template for each test, t
 """
 
 import io
+import uuid
 
 from django.core.management import call_command
 
@@ -115,3 +116,54 @@ def test_0005_writes_down_who_assigned_a_conversation_and_when_and_when_its_last
 
     assert not ASSIGNED_COLUMNS & columns(database, "email_inbox_conversation")
     assert old.get_model(APP, "Conversation").objects.using(database.alias).count() == 1
+
+
+SCHEDULED_BEFORE = [(APP, "0006_draft")]
+SCHEDULED_AFTER = [(APP, "0007_draft_scheduled")]
+
+
+def test_0007_goes_back_keeping_every_scheduled_email_as_a_draft_without_its_time(database):
+    """Back, one reply per conversation again: what was scheduled or not sent is a draft without its time, and one whose
+    conversation already holds another reply becomes a new email of its account, «Re:» of its conversation's subject."""
+    new = migrate(database, SCHEDULED_AFTER)
+    using = database.alias
+    account = new.get_model(APP, "Account").objects.using(using).create(
+        address="citas@salon.example", password_token="sealed", **SERVERS
+    )
+    conversations = new.get_model(APP, "Conversation").objects.using(using)
+    busy = conversations.create(account=account, contact_address="ana@cliente.example", subject="Cena")
+    free = conversations.create(account=account, contact_address="eva@cliente.example", subject="Re: Mesa")
+    drafts = new.get_model(APP, "Draft").objects.using(using)
+    lucia = [{"address": "ana@cliente.example", "name": "Ana"}]
+
+    def draft(conversation, status, minutes, **fields):
+        at = None if status == "draft" else f"2026-12-17T08:{minutes:02d}Z"
+        return drafts.create(
+            account=account, conversation=conversation, status=status, send_at=at, send_key=uuid.uuid4(), to=lucia,
+            text=f"{status} {minutes}", **fields,
+        )
+
+    being_written = draft(busy, "draft", 0)
+    over_it = draft(busy, "scheduled", 5)
+    stays = draft(free, "failed", 1, error_message="No salió.")
+    second = draft(free, "scheduled", 9)
+    new_email = draft(None, "scheduled", 3, subject="Pedido")
+
+    old = migrate(database, SCHEDULED_BEFORE)
+
+    kept = {row.pk: row for row in old.get_model(APP, "Draft").objects.using(using).all()}
+    assert len(kept) == 5
+    assert {row.status for row in kept.values()} == {"draft"}
+    assert {row.send_at for row in kept.values()} == {None}
+    assert kept[being_written.pk].conversation_id == busy.pk
+    assert kept[stays.pk].conversation_id == free.pk
+    assert [(kept[pk].conversation_id, kept[pk].subject) for pk in (over_it.pk, second.pk, new_email.pk)] == [
+        (None, "Re: Cena"),
+        (None, "Re: Mesa"),
+        (None, "Pedido"),
+    ]
+    assert (kept[over_it.pk].text, kept[over_it.pk].to, kept[over_it.pk].account_id) == ("scheduled 5", lucia, account.pk)
+
+    again = migrate(database, SCHEDULED_AFTER)
+
+    assert again.get_model(APP, "Draft").objects.using(using).count() == 5

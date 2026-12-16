@@ -3,7 +3,7 @@
 Only «Important» (newsletters and notices tell nobody) and only the accounts the person sees; a new email of an
 assigned conversation is told only to whoever has it."""
 
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from live.context import OperationContext
@@ -12,7 +12,7 @@ from live.operations import INTERNAL, operation
 from apps.email_inbox.models import Conversation, Draft, View
 from apps.email_inbox.queries import access
 from apps.email_inbox.queries.conversations import AWAITING_REPLY, actor_id, display_name
-from apps.email_inbox.queries.drafts import recipients
+from apps.email_inbox.queries.drafts import recipients, without_author
 from apps.email_inbox.schemas.notices import (
     AssignedCountOut,
     AwaitingCountOut,
@@ -106,9 +106,11 @@ def assigned_notices(ctx: OperationContext, data: NoticesIn) -> dict:
 
 
 def _not_sent(ctx: OperationContext):
-    """The caller's own scheduled emails that could not leave, on the accounts they reach."""
+    """The scheduled emails that could not leave on the accounts the caller reaches: their own, and those whose author
+    is gone or no longer reaches the account, for somebody to take them. Whoever lost an account is told nothing of it."""
     rows = Draft.objects.filter(status=Draft.Status.FAILED, account__in=access.accounts_of(ctx))
-    return rows.filter(author_id=actor_id(ctx)) if actor_id(ctx) else rows.none()
+    person = actor_id(ctx)
+    return rows.filter(Q(author_id=person) | without_author()) if person else rows.none()
 
 
 @operation(

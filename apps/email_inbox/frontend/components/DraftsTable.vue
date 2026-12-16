@@ -2,7 +2,8 @@
 // «Drafts» and «Scheduled»: the person's own drafts (the latest first: To, the subject with the start of the text, the
 // account and when it was saved) or scheduled emails (the one that leaves first at the top: when it leaves, or «Not
 // sent»), in one server-side table on the business clock, searched and downloaded; a tap opens one. A scheduled email
-// is sent now (or retried), moved to another time or cancelled from its row.
+// is sent now (or retried), moved to another time or cancelled from its row; one not sent whose author is gone or lost
+// the account is taken.
 import {
   type DataTableAction,
   type DataTableColumn,
@@ -44,6 +45,7 @@ const localPart = (address: string) => address.slice(0, address.lastIndexOf('@')
 const saved = (value: unknown) => listTime(String(value), { locale: locale.value, yesterday: t('email_inbox.yesterday'), timeZone: props.zone });
 const sends = (value: unknown) => formatDateTime(String(value), locale.value, { timeZone: props.zone });
 const failed = (row: DraftRowOut) => row.status === 'failed';
+const theirs = (row: DraftRowOut) => !row.mine;
 
 const words = computed(() =>
   later
@@ -72,10 +74,29 @@ const words = computed(() =>
 const actions = computed<DataTableAction<DraftRowOut>[]>(() =>
   later
     ? [
-        { id: 'send-now', label: t('email_inbox.scheduled.sendNow'), icon: 'ion:send', hidden: failed },
-        { id: 'retry', label: t('email_inbox.scheduled.retry'), showLabel: true, hidden: (row) => !failed(row) },
-        { id: 'reschedule', label: t('email_inbox.scheduled.reschedule'), icon: 'ion:time-outline', disabled: () => !props.zone },
-        { id: 'cancel', label: t('email_inbox.scheduled.cancel'), icon: 'ion:close-circle-outline', menuOnly: true },
+        { id: 'send-now', label: t('email_inbox.scheduled.sendNow'), icon: 'ion:send', hidden: (row) => failed(row) || theirs(row) },
+        {
+          id: 'retry',
+          label: t('email_inbox.scheduled.retry'),
+          icon: 'ion:refresh-outline',
+          showLabel: true,
+          hidden: (row) => !failed(row) || theirs(row),
+        },
+        {
+          id: 'take',
+          label: t('email_inbox.scheduled.take'),
+          icon: 'ion:person-add-outline',
+          showLabel: true,
+          hidden: (row) => !theirs(row),
+        },
+        {
+          id: 'reschedule',
+          label: t('email_inbox.scheduled.reschedule'),
+          icon: 'ion:time-outline',
+          disabled: () => !props.zone,
+          hidden: theirs,
+        },
+        { id: 'cancel', label: t('email_inbox.scheduled.cancel'), icon: 'ion:close-circle-outline', menuOnly: true, hidden: theirs },
       ]
     : [{ id: 'open', label: t('email_inbox.inbox.open'), icon: 'ion:open-outline', pinned: true }],
 );
@@ -104,6 +125,7 @@ function act(id: string, row: DraftRowOut): void {
   if (id === 'open') emit('open', row);
   else if (id === 'send-now' || id === 'retry') void scheduling.sendNow(row);
   else if (id === 'cancel') void scheduling.cancel(row, () => undefined);
+  else if (id === 'take') void scheduling.take(row);
   else if (id === 'reschedule') {
     moving.value = row;
     openedAt.value = new Date();

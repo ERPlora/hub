@@ -64,7 +64,7 @@ def test_a_time_changed_never_leaves_at_the_old_one(clock, citas, lucia, luis):
 
 
 @pytest.mark.parametrize("why", ["lost", "stopped", "broken"])
-def test_one_that_cannot_leave_is_not_sent_says_why_and_is_told_once(why, clock, citas, lucia, luis, monkeypatch):
+def test_one_that_cannot_leave_is_not_sent_says_why_and_is_told_once(why, clock, citas, lucia, luis, ana, monkeypatch):
     later = schedule(luis, written(luis, lucia), AT)
     cannot_leave(why, citas, luis, monkeypatch)
     clock(HOURS_20)
@@ -77,6 +77,8 @@ def test_one_that_cannot_leave_is_not_sent_says_why_and_is_told_once(why, clock,
         {"id": str(later.id), "conversation_id": str(lucia.id), "account_id": str(citas.id)}
     ]
     assert not Message.objects.filter(direction="outbound").exists()
+    told = {user.username: run("email_inbox.draft.count_failed", {}, as_person(user)).count for user in (luis, ana)}
+    assert told == ({"luis": 0, "ana": 1} if why == "lost" else {"luis": 1, "ana": 0})
     # Not tried again by itself, nor brought back as a draft.
     clock(3600)
     assert (due(), next_due()) == (0, None)
@@ -149,13 +151,13 @@ def test_it_quotes_in_the_language_it_was_scheduled_in(clock, citas, lucia, luis
 
 
 def test_the_undo_notice_of_an_earlier_send_neither_sends_nor_changes_it(clock, citas, lucia, luis):
-    """Undone and scheduled in another tab, the first tab's notice ends: what it asks is no longer the email there."""
+    """Undone and scheduled in another tab, the first tab's notice ends: it sends nothing and has nothing to say."""
     going = send(luis, written(luis, lucia))
     back = run("email_inbox.draft.cancel_send", {"id": str(going.id)}, as_person(luis))
     later = schedule(luis, back, AT)
 
     out = leave_now(luis, going)
 
-    assert (out.left, out.reason) == (False, "This draft was changed in another tab or on another device.")
+    assert (out.left, out.reason) == (False, "")
     row = Draft.objects.get(pk=later.id)
     assert (row.status, row.send_at, row.version) == ("scheduled", AT, later.version)

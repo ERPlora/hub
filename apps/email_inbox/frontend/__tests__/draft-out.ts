@@ -20,6 +20,7 @@ export const draftOut = (over: Partial<DraftOut> = {}): DraftOut => ({
   author_id: 'u1',
   author_name: 'Luis Gil',
   mine: true,
+  orphan: false,
   status: 'draft',
   send_at: null,
   saved_at: '2026-12-03T11:41:00Z',

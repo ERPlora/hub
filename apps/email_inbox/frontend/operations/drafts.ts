@@ -50,6 +50,9 @@ export interface DraftOut {
   author_name: string;
   /** Whoever asks writes it: only they change it, send it or throw it away. */
   mine: boolean;
+  /** A scheduled one, or one not sent, whose author is gone or no longer reaches its account: anybody who reaches it
+   *  may take it. */
+  orphan: boolean;
   status: DraftStatus;
   send_at: string | null;
   saved_at: string;
@@ -75,6 +78,8 @@ export interface DraftRowOut {
   /** Why a scheduled one was not sent. */
   error: string;
   version: number;
+  /** Whoever asks scheduled it; else it is one not sent without its author, to take. */
+  mine: boolean;
 }
 
 export interface DraftListIn extends PageIn {

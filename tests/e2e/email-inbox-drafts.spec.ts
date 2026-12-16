@@ -11,7 +11,6 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { api } from './hub-api';
 import { hostPage } from './login';
 import { shown } from './page-on-view';
-import { hubUserIdOf } from './psql';
 import { EMPLOYEE } from './saas-sign-in';
 import { capturedAtSizes } from './service-helpers';
 import { A } from './stack';
@@ -19,6 +18,7 @@ import { openAssistant, pressAssistant } from './topbar';
 import {
   draftStatus as status,
   emailAccounts,
+  employeeSees,
   INBOX_SIZES as SIZES,
   inboxWithCustomerEmail,
   openContact,
@@ -40,16 +40,6 @@ const sending = (page: Page) => composer(page).locator('[data-testid=email-inbox
 const sentNotice = (page: Page) => page.getByTestId('toast').filter({ hasText: 'Enviado' }).first();
 
 inboxWithCustomerEmail(ACCOUNT, { from: LUCIA, subject: SUBJECT, messageId: `lucia-${RUN}@cliente.example`, text: '¿Tenéis sitio para 12 el sábado?' });
-
-/** The employee sees the account too (their person exists once they have entered), so a draft of theirs is the
- *  owner's to read. */
-async function employeeSees(owner: BrowserContext): Promise<void> {
-  const [account] = await emailAccounts(owner);
-  const people = [hubUserIdOf('owner@example.com'), hubUserIdOf(EMPLOYEE.email)];
-  expect(people.every(Boolean), 'both have entered the business').toBe(true);
-  const set = await api(owner, A, 'POST', '/email_inbox/accounts/access', { account_id: account.id, people });
-  expect(set.status, JSON.stringify(set.data)).toBe(200);
-}
 
 const openLucia = (page: Page) => openContact(page, 'Lucía');
 

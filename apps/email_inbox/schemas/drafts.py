@@ -7,7 +7,7 @@ from uuid import UUID
 
 from django.utils.translation import gettext_noop
 from ninja import Field, Schema
-from pydantic import StringConstraints, model_validator
+from pydantic import AwareDatetime, StringConstraints, model_validator
 
 from apps.email_inbox.models import Draft
 from apps.email_inbox.schemas.accounts import AN_ACCOUNT
@@ -102,6 +102,10 @@ class DraftOut(Schema):
     author_id: UUID | None = Field(description="Who writes it.")
     author_name: str = Field(description="Their name.")
     mine: bool = Field(description="Whether whoever asks writes it: only they change it, send it or throw it away.")
+    orphan: bool = Field(
+        description="A scheduled one, or one not sent, whose author is gone or no longer reaches its account: whoever "
+        "reaches it may take it."
+    )
     status: Literal[*Draft.Status.values] = Field(
         description="draft; sending: on its way, still to be taken back; scheduled: leaving at send_at; failed: "
         "scheduled, and it could not leave."
@@ -121,7 +125,7 @@ class DraftSendIn(DraftRefIn):
 
 
 class DraftScheduleIn(DraftSendIn):
-    send_at: datetime = Field(description="When it leaves: an instant to come.")
+    send_at: AwareDatetime = Field(description="When it leaves: an instant to come, with its time zone.")
 
 
 class DraftListIn(PageIn):
@@ -150,6 +154,7 @@ class DraftRowOut(Schema):
     send_at: datetime | None = Field(description="When a scheduled one leaves.")
     error: str = Field(description="Why a scheduled one was not sent.")
     version: int = Field(description="Its version: sending it now or changing its time names this one.")
+    mine: bool = Field(description="Whether whoever asks scheduled it; else it is one not sent without its author.")
 
 
 class DraftPage(Page[DraftRowOut]):
@@ -186,7 +191,7 @@ class LeftOut(Schema):
     reason: str = Field(
         "",
         description="Why it did not leave: one on its way is a draft again, a scheduled one stays as it was. Empty when "
-        "that send is no longer the one on its way.",
+        "that send (its version) is no longer the current one.",
     )
 
 

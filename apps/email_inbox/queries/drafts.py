@@ -8,14 +8,14 @@ of reach is answered as if it did not exist. The list of conversations marks who
 
 from uuid import UUID
 
-from django.db.models import Min, Q, QuerySet
+from django.db.models import Exists, Min, OuterRef, Q, QuerySet
 from django.utils.translation import gettext_lazy as _
 from live.context import OperationContext
 from live.errors import NotFound
 from live.operations import INTERNAL, operation
 
 from apps.email_inbox import composing
-from apps.email_inbox.models import Conversation, Draft, Message
+from apps.email_inbox.models import AccountAccess, Conversation, Draft, Message
 from apps.email_inbox.models.drafts import ACTIVE, LATER
 from apps.email_inbox.queries import access
 from apps.customer.queries.contact import sees_contact
@@ -61,10 +61,23 @@ def reply_recipient(conversation: Conversation, answered: Message | None) -> dic
     return {"address": address, "name": name}
 
 
+def without_author() -> Q:
+    """A scheduled email, or one not sent, whose author is gone or no longer reaches its account: whoever reaches the
+    account may take it, or it would be stuck."""
+    reaches = AccountAccess.objects.filter(account_id=OuterRef("account_id"), person_id=OuterRef("author_id"))
+    return Q(status__in=LATER) & (Q(author__isnull=True) | ~Exists(reaches))
+
+
+def is_without_author(draft: Draft) -> bool:
+    """``without_author`` of one draft already read."""
+    return draft.status in LATER and (draft.author is None or not access.has_access(draft.account, draft.author))
+
+
 def _reachable(ctx: OperationContext) -> QuerySet[Draft]:
-    """The drafts ``ctx`` sees: the replies of the accounts it reaches and its own new emails."""
+    """The drafts ``ctx`` sees: the replies of the accounts it reaches, its own new emails and the scheduled ones
+    without their author."""
     rows = Draft.objects.filter(account__in=access.accounts_of(ctx))
-    return rows.filter(Q(conversation__isnull=False) | Q(author_id=actor_id(ctx)))
+    return rows.filter(Q(conversation__isnull=False) | Q(author_id=actor_id(ctx)) | without_author())
 
 
 def reachable_draft(ctx: OperationContext, draft_id: UUID, *, lock: bool = False) -> Draft | None:
@@ -78,6 +91,7 @@ def reachable_draft(ctx: OperationContext, draft_id: UUID, *, lock: bool = False
 def draft_out(ctx: OperationContext, draft: Draft) -> dict:
     """A draft as every read and write returns it."""
     files = draft.files.order_by("created_at", "id").values("id", "name", "content_type", "size")
+    mine = draft.author_id is not None and draft.author_id == actor_id(ctx)
     return {
         "id": draft.id,
         "send_key": draft.send_key,
@@ -92,7 +106,8 @@ def draft_out(ctx: OperationContext, draft: Draft) -> dict:
         "attachments": list(files),
         "author_id": draft.author_id,
         "author_name": team_name_at(draft, "author"),
-        "mine": draft.author_id is not None and draft.author_id == actor_id(ctx),
+        "mine": mine,
+        "orphan": not mine and is_without_author(draft),
         "status": draft.status,
         "send_at": draft.send_at,
         "saved_at": draft.saved_at,
@@ -108,6 +123,7 @@ def recipients(ctx: OperationContext, entries: list[dict]) -> str:
 
 
 def _row(ctx: OperationContext, draft: Draft) -> dict:
+    """A draft of «Drafts», or a scheduled email of «Scheduled» (the person's own, or one not sent without its author)."""
     subject = draft.subject
     if draft.conversation_id is not None:
         subject = composing.reply_subject(draft.conversation.subject)
@@ -125,6 +141,7 @@ def _row(ctx: OperationContext, draft: Draft) -> dict:
         "send_at": draft.send_at,
         "error": draft.error_message,
         "version": draft.version,
+        "mine": draft.author_id is not None and draft.author_id == actor_id(ctx),
     }
 
 
@@ -138,11 +155,12 @@ def _row(ctx: OperationContext, draft: Draft) -> dict:
     ai={"description": "Not an assistant tool: the inbox's «Drafts» and «Scheduled», the person's own.", "risk": "high"},
 )
 def list_drafts(ctx: OperationContext, params: DraftListIn) -> dict:
-    rows = _reachable(ctx).filter(author_id=actor_id(ctx))
+    mine = Q(author_id=actor_id(ctx))
     if params.scheduled:
-        rows = rows.filter(status__in=LATER).order_by("send_at", "id")
+        rows = _reachable(ctx).filter(mine | (without_author() & Q(status=Draft.Status.FAILED)), status__in=LATER)
+        rows = rows.order_by("send_at", "id")
     else:
-        rows = rows.filter(status=Draft.Status.DRAFT).order_by("-saved_at", "-id")
+        rows = _reachable(ctx).filter(mine, status=Draft.Status.DRAFT).order_by("-saved_at", "-id")
     if params.search:
         refuse_addresses(ctx, params.search)
         # Its addresses are searched only by whoever may see them.

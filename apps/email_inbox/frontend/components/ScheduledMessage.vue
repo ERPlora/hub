@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // A scheduled email, at the end of its thread or on a new email's page: who scheduled it, to whom, its text and when it
 // leaves on the business clock, with a dashed border. Its author has «Send now», «Change the time» and «Cancel the
-// send»; one that could not leave says «Not sent» with why, «Retry» and «Change the time». Others only read it.
+// send»; one that could not leave says «Not sent» with why, «Retry» and «Change the time». One whose author is gone or
+// lost the account offers «Take the draft» to whoever may answer; others only read it.
 import { SendLaterDialog, StatusPill, UserAvatar } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton } from '@ionic/vue';
@@ -20,10 +21,12 @@ const props = withDefaults(
     contact?: string;
     /** What was asked of it is on its way. */
     busy?: boolean;
+    /** Whoever reads it may answer, and so take one without its author. */
+    canTake?: boolean;
   }>(),
-  { contact: undefined, busy: false },
+  { contact: undefined, busy: false, canTake: true },
 );
-const emit = defineEmits<{ 'send-now': []; reschedule: [at: string]; cancel: [] }>();
+const emit = defineEmits<{ 'send-now': []; reschedule: [at: string]; cancel: []; take: [] }>();
 
 const t = useT();
 const locale = useLocale();
@@ -114,6 +117,16 @@ function pick(): void {
         :tone="failed ? 'danger' : 'info'"
         :label="failed ? t('email_inbox.scheduled.notSent') : leaves"
       />
+      <ion-button
+        v-if="!draft.mine && draft.orphan && canTake"
+        size="small"
+        fill="outline"
+        data-testid="email-inbox-scheduled-take"
+        :disabled="busy"
+        @click="emit('take')"
+      >
+        {{ t('email_inbox.scheduled.take') }}
+      </ion-button>
       <template v-if="failed">
         <span class="ei-scheduled__error">{{ draft.error }}</span>
         <template v-if="draft.mine">

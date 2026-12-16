@@ -39,7 +39,6 @@ from base.services.sessions import acting_hub_user
 from .drafts import (
     ALREADY_SENT,
     ALREADY_SENT_CODE,
-    DRAFT_CHANGED,
     REPLY_ON_ITS_WAY,
     REPLY_ON_ITS_WAY_CODE,
     gone,
@@ -256,15 +255,12 @@ def _unscheduled(ctx: OperationContext, draft: Draft) -> None:
 )
 def send_now(ctx: OperationContext, data: DraftSendIn) -> dict:
     """Into the sending queue now, the send of ``data.version``, or a scheduled one at once; one on its way that cannot
-    leave is a draft again, and the answer says why, once (a scheduled one stays as it was). A send no longer on its way
-    (taken back, or sent again since) is left as it is, with nothing to say; a scheduled one changed since says so."""
+    leave is a draft again, and the answer says why, once (a scheduled one stays as it was). A send that is no longer the
+    current one (taken back, sent again, scheduled or moved since) is left as it is, with nothing to say."""
     found = _locked_or_left(ctx, data.id, own_out_of_reach=True)
     if isinstance(found, Message):
         return _left(found)
     refuse_unless_own(found, acting_hub_user(ctx))
-    if found.status in LATER and found.version != data.version:
-        # Scheduled again, moved or undone elsewhere since: what is asked is no longer the email there.
-        return _left(None, str(DRAFT_CHANGED))
     if found.status not in (Draft.Status.SENDING, *LATER) or found.version != data.version:
         return _left(None)
     if reason := _why_not(found):

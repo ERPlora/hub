@@ -4,16 +4,20 @@
 // goes on being answered; cancelling it steps on no other reply and brings it back to the composer; its time changes
 // and it is sent now from «Scheduled»; left for its time, the worker's task sends it once; one whose account stops
 // taking its password stays «Not sent», the bell tells whoever scheduled it and «Retry» sends it once the password works
-// again. Each screen captured at 1280, 820 and 390, in Spanish.
+// again; one whose author lost the account is taken from «Scheduled» by whoever reaches it. Each screen captured at 1280,
+// 820 and 390, in Spanish.
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 
 import { actionBell, actionPanel, serverCounter } from './action-center';
 import { api } from './hub-api';
+import { hostPage } from './login';
 import { shown } from './page-on-view';
-import { capturedAtSizes } from './service-helpers';
+import { EMPLOYEE } from './saas-sign-in';
+import { capturedAtSizes, rowAction } from './service-helpers';
 import { A } from './stack';
 import {
   accountState,
+  employeeSees,
   INBOX_SIZES as SIZES,
   inboxWithCustomerEmail,
   openContact,
@@ -163,4 +167,44 @@ test('one that cannot leave stays «Not sent», the bell says so, and «Retry» 
   await expect.poll(() => sentEmails().length, { message: 'the fake SMTP server took it once' }).toBe(before + 1);
   await expect(scheduled(page)).toHaveCount(0);
   expect(await serverCounter(context, 'email_inbox.scheduled_failed')).toBeUndefined();
+});
+
+test('one not sent whose author lost the account is taken from «Scheduled» by whoever reaches it', async ({ browser }) => {
+  const owner = await ownerAt(browser, '/email_inbox/inbox?folder=scheduled');
+  const employee = await hostPage(browser, A, { next: '/email_inbox/inbox', credentials: EMPLOYEE });
+  await employeeSees(owner.context);
+  const listed = await api<{ rows: { id: string }[] }>(owner.context, A, 'GET', `/email_inbox/conversations?search=${RUN}`);
+  const reply = {
+    send_key: crypto.randomUUID(),
+    version: 0,
+    conversation_id: listed.data.rows[0].id,
+    to: [{ address: `lucia.${RUN}@cliente.example`, name: 'Lucía Ferrer' }],
+    text: 'Os confirmo la mesa del viernes.',
+  };
+  const saved = await api<{ id: string; version: number }>(employee.context, A, 'POST', '/email_inbox/drafts/save', reply);
+  const at = new Date(Date.now() + 86_400_000).toISOString();
+  const later = { id: saved.data.id, version: saved.data.version, send_at: at };
+  expect((await api(employee.context, A, 'POST', '/email_inbox/drafts/schedule', later)).status).toBe(200);
+  // The employee no longer sees the account: at its time it cannot leave, and nobody else may move it but by taking it.
+  await employeeSees(owner.context, false);
+  expect(JSON.parse(sendScheduledDue())).toEqual({ emails: 0 });
+  const row = (action: string) => shown(owner.page).locator(`[data-testid="email-inbox-scheduled-list-row-${saved.data.id}-${action}"]`);
+  await capturedAtSizes(owner.page, 'email-inbox-scheduled-orphan', [SIZES[0]], () => expect(row('take')).toContainText('Tomar el borrador'));
+  // On a phone the row's actions wait in its three dots.
+  const inMenu = owner.page.locator(`ion-popover [data-testid="email-inbox-scheduled-list-row-${saved.data.id}-take"]`);
+  await capturedAtSizes(owner.page, 'email-inbox-scheduled-orphan', [SIZES[2]], async () => {
+    // The phone's selector says how many there are now, not when the page opened.
+    await expect(shown(owner.page).locator('[data-testid=email-inbox-account-select] .select-text')).toHaveText('Programados (1)');
+    if (!(await inMenu.isVisible())) await row('menu').click();
+    await expect(inMenu).toContainText('Tomar el borrador');
+  });
+  await owner.page.keyboard.press('Escape');
+  await expect(inMenu).toBeHidden();
+  await rowAction(owner.page, 'email-inbox-scheduled-list', saved.data.id, 'take');
+  await expect(row('reschedule')).toBeVisible();
+  const before = sentEmails().length;
+  await rowAction(owner.page, 'email-inbox-scheduled-list', saved.data.id, 'retry');
+  await expect(notice(owner.page, 'Enviado')).toBeVisible();
+  await expect.poll(() => sentEmails().length, { message: 'the fake SMTP server took it once' }).toBe(before + 1);
+  await employee.context.close();
 });

@@ -206,12 +206,17 @@ const current = (id: string) => (!props.folder && props.selected === id ? 'true'
     :value="folder ? PREFIX + folder : selected"
     @ion-change="choose($event.detail.value)"
   >
-    <ion-select-option value="">
+    <!-- Each option is made again when its figure changes: the selector repaints what it shows only when an option
+         comes or goes, never when the words of one change. -->
+    <ion-select-option
+      :key="`all-${totalUnread}`"
+      value=""
+    >
       {{ $t('email_inbox.accounts.allAccounts') }} ({{ totalUnread }})
     </ion-select-option>
     <ion-select-option
       v-for="row in rows"
-      :key="row.id"
+      :key="`${row.id}-${row.unread}`"
       :value="row.id"
     >
       {{ row.address }} ({{ row.unread }})
@@ -219,7 +224,7 @@ const current = (id: string) => (!props.folder && props.selected === id ? 'true'
     <template v-if="canWrite">
       <ion-select-option
         v-for="one in folders"
-        :key="one.id"
+        :key="`${one.id}-${one.count}`"
         :value="PREFIX + one.id"
       >
         {{ one.label }} ({{ one.count }})

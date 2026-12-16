@@ -95,10 +95,11 @@ DRAFT_MARK_EVENTS = [
     DRAFT_FAILED,
     MESSAGE_SENT,
 ]
-#: What changes the person's scheduled emails that were not sent (F30; the bell's count and the device's notices): one
-#: not sent, sent now, scheduled again or cancelled, and what the person reaches.
+#: What changes the scheduled emails not sent that a person is told of (F30; the bell's count and the device's
+#: notices): one not sent, taken, sent now, scheduled again or cancelled, and what the person reaches.
 FAILED_EVENTS = [
     DRAFT_FAILED,
+    DRAFT_TAKEN,
     DRAFT_SCHEDULED,
     DRAFT_CANCELLED,
     MESSAGE_SENT,

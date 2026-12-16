@@ -26,6 +26,7 @@ const row = (over: Partial<DraftRowOut> = {}): DraftRowOut => ({
   send_at: null,
   error: '',
   version: 1,
+  mine: true,
   ...over,
 });
 
@@ -139,6 +140,16 @@ describe('DraftsTable: «Scheduled»', () => {
     await m.result('email_inbox.draft.list', PAGE);
     expect(offeredRowActions(m.wrapper, 's1')).toEqual(['send-now', 'reschedule', 'cancel']);
     expect(offeredRowActions(m.wrapper, 's3')).toEqual(['retry', 'reschedule', 'cancel']);
+  });
+
+  it('offers only «Take the draft» on one not sent whose author is gone or lost the account, and takes it', async () => {
+    const m = await mountScheduled();
+    const orphan = row({ ...FAILED, id: 's4', mine: false });
+    await m.result('email_inbox.draft.list', { rows: [orphan], total: 1, limit: 50, offset: 0 });
+    expect(offeredRowActions(m.wrapper, 's4')).toEqual(['take']);
+    m.table().vm.$emit('action', { actionId: 'take', row: orphan });
+    await flush();
+    expect(m.paths()).toEqual([['/api/email_inbox/drafts/take', { id: 's4' }]]);
   });
 
   it('sends now, retries, cancels and changes the time of the row asked, with its version', async () => {

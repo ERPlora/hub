@@ -1,6 +1,7 @@
 // What the person does with a scheduled email, from its thread or from «Scheduled»: its notice once scheduled (when it
-// leaves, on the business clock, with «Undo»), «Send now» and «Retry», «Change the time» and «Cancel the send». Each
-// says how it went with a notice; what is on its way is kept per email, so one row's answer never lands on another.
+// leaves, on the business clock, with «Undo»), «Send now» and «Retry», «Change the time», «Cancel the send» and «Take the
+// draft» of one without its author. Each says how it went with a notice; what is on its way is kept per email, so one
+// row's answer never lands on another.
 import { type ApiError, useLiveClient } from '@erplora/ui/sdk';
 import { toast, toastError, toastSuccess } from '@erplora/ui/shell';
 import { reactive } from 'vue';
@@ -49,7 +50,8 @@ export function useScheduledSend(zone: () => string | undefined) {
   async function sendNow(one: Scheduled): Promise<boolean> {
     const out = await asking(one.id, () => client.api.call('email_inbox.draft.send_now', { id: one.id, version: one.version }));
     if (out?.left) toastSuccess(t('email_inbox.drafts.sent'));
-    else if (out?.reason) toastError(out.reason);
+    // No reason: what the person saw is no longer the email there (moved, cancelled or taken elsewhere).
+    else if (out) toastError(out.reason || t('email_inbox.scheduled.changed'));
     return !!out?.left;
   }
 
@@ -59,5 +61,10 @@ export function useScheduledSend(zone: () => string | undefined) {
     if (moved) toastSuccess(when(moved.send_at ?? at));
   }
 
-  return { announce, sendNow, reschedule, cancel, busy: (id: string) => going.has(id), when };
+  /** One without its author becomes the person's, keeping its state and its time. */
+  async function take(one: Pick<DraftOut, 'id'>): Promise<void> {
+    await asking(one.id, () => client.api.call('email_inbox.draft.take', { id: one.id }));
+  }
+
+  return { announce, sendNow, reschedule, cancel, take, busy: (id: string) => going.has(id), when };
 }

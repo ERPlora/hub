@@ -19,6 +19,8 @@ import { api } from './hub-api';
 import { signedInSpanish } from './login';
 import { shown } from './page-on-view';
 import { HUB_DIR } from './paths';
+import { hubUserIdOf } from './psql';
+import { EMPLOYEE } from './saas-sign-in';
 import { A } from './stack';
 import { OUTBOUND_AT_ONCE } from './whatsapp-helpers';
 
@@ -166,6 +168,16 @@ export async function customerWrites(address: string, mail: { from: string; subj
 export function inboxWithCustomerEmail(address: string, mail: { from: string; subject: string; messageId: string; text: string }): void {
   eachSpecOwnsTheInbox({ connect: address, read: true });
   test.beforeAll(() => customerWrites(address, mail));
+}
+
+/** Who sees the first account: the owner, and the employee too with `employee` (their person exists once they have
+ *  entered), so a draft of theirs is the owner's to read, or not, so whatever they scheduled is left without them. */
+export async function employeeSees(owner: BrowserContext, employee = true): Promise<void> {
+  const [account] = await emailAccounts(owner);
+  const people = [hubUserIdOf('owner@example.com'), ...(employee ? [hubUserIdOf(EMPLOYEE.email)] : [])];
+  expect(people.every(Boolean), 'whoever sees it has entered the business').toBe(true);
+  const set = await api(owner, A, 'POST', '/email_inbox/accounts/access', { account_id: account.id, people });
+  expect(set.status, JSON.stringify(set.data)).toBe(200);
 }
 
 /** Opens the conversation of the contact called `name` from the list. */

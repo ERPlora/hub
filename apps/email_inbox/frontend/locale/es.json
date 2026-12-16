@@ -278,7 +278,9 @@
       "cancel": "Cancelar el envío",
       "retry": "Reintentar",
       "cancelled": "Envío cancelado: vuelve a ser un borrador.",
-      "label": "Correo programado"
+      "label": "Correo programado",
+      "take": "Tomar el borrador",
+      "changed": "Este borrador ha cambiado en otra pestaña o en otro dispositivo."
     }
   }
 }
