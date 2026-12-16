@@ -3627,9 +3627,41 @@
     "method": "post",
     "path": "/api/chat/settings/update"
   },
-  "chat.page.closed_count": {
+  "chat.conversation.list": {
     "method": "get",
-    "path": "/api/chat/page/closed_count"
+    "path": "/api/chat/conversations"
+  },
+  "chat.conversation.get": {
+    "method": "get",
+    "path": "/api/chat/conversations/detail"
+  },
+  "chat.conversation.count_unread": {
+    "method": "get",
+    "path": "/api/chat/conversations/count_unread"
+  },
+  "chat.conversation.notices": {
+    "method": "get",
+    "path": "/api/chat/conversations/notices"
+  },
+  "chat.conversation.read": {
+    "method": "post",
+    "path": "/api/chat/conversations/read"
+  },
+  "chat.conversation.set_status": {
+    "method": "post",
+    "path": "/api/chat/conversations/set_status"
+  },
+  "chat.message.list": {
+    "method": "get",
+    "path": "/api/chat/messages"
+  },
+  "chat.message.send": {
+    "method": "post",
+    "path": "/api/chat/messages/send"
+  },
+  "chat.attachment.get": {
+    "method": "get",
+    "path": "/api/chat/attachments"
   },
   "redsys.settings.get": {
     "method": "get",

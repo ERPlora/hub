@@ -132,11 +132,12 @@ def change(base: int, previous: dict | None) -> int | None:
                 "¿cuánto facturamos el año pasado?",
             ),
         },
-        "description": "The business's income in a period (this month, last month, this quarter, this year, or a given "
-        "month, quarter, half-year or year): what its invoices and tickets add up to before tax, rectifying ones taken "
+        "description": "The business's income in a period (this month, last month, this quarter, this year, a given "
+        "month, quarter, half-year or year, or any range of dates): what its invoices and tickets add up to before tax, rectifying ones taken "
         "off, with the tax, the total, the invoices' and the tickets' parts, how many were issued and the average one, "
         "what is still to be collected of them, the running total day by day and the change against the same stretch "
-        "of the period before (the month, quarter, half-year or year before a given one). Amounts in cents.",
+        "of the period before (the month, quarter, half-year or year before a given one; as many days just before a "
+        "range). Amounts in cents.",
     },
 )
 def revenue(ctx: OperationContext, params: RevenueIn) -> dict:

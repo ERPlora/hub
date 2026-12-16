@@ -46,12 +46,20 @@ export function underAddressBar(page: Page): Promise<ElementHandle> {
 /** The largest interface size of «My profile», a zoom on the page (`setThemeScale` of the shell). */
 export const LARGEST_INTERFACE = 120;
 
-/** The interface size of «My profile» as the shell paints it, for this page only: a zoom on <html>; the owner's saved
- *  size stays as it is. */
+/** The interface size of «My profile» as the shell paints it, for this page only: a zoom on <html>; the size the
+ *  device remembers stays as it is. */
 export async function interfaceSize(page: Page, percent: number): Promise<void> {
   await page.evaluate((zoom) => {
     document.documentElement.style.zoom = `${zoom}%`;
   }, percent);
+}
+
+/** Where the browser keeps the interface size «My profile» chose on this device (`setThemeScale` of the shell). */
+export const INTERFACE_SIZE_KEY = 'erplora.device.interface-size';
+
+/** The interface size this browser remembers, as «My profile» leaves it: painted from the next load of the page on. */
+export async function rememberInterfaceSize(page: Page, percent: number): Promise<void> {
+  await page.evaluate(([key, value]) => localStorage.setItem(key, value), [INTERFACE_SIZE_KEY, String(percent)] as const);
 }
 
 export interface Box {

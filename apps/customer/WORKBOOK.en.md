@@ -620,7 +620,7 @@ manage cards sees the status without buttons.
 Involved: none
 
 ### CUSTOMER-F16 Erase a customer's personal data (GDPR)
-<!-- from WORKBOOK.md sha256:ca3a628bdbef -->
+<!-- from WORKBOOK.md sha256:48ca39c65459 -->
 Status: done
 Actor: owner, administrator
 Screen: Customer card
@@ -640,16 +640,17 @@ health data (CUSTOMER-F32), its custom field values and its membership of groups
 its consents are left without address, proof or reason. Source, stage, purchases, spent, last purchase
 and date added are kept, as are the purchases and the linked orders (commercial and tax proof) and a
 single audit entry (who, when, the reason and what was erased and what was kept). The data-erased
-notice (`customer.customer.erased`) is listened to by WhatsApp, Services, Appointments, Reservations,
-Online booking, Online orders and Tables to empty their copies, and by Automations, which cancels the runs that could still
+notice (`customer.customer.erased`) is listened to by WhatsApp, Email inbox, Chat, Services, Appointments,
+Reservations, Online booking, Online orders, Sales orders and Tables to empty their copies, and by Automations, which
+cancels the runs that could still
 go on with her data (waiting, asking or resumable) and makes them forget what they read: none sends her
 anything any more; and every run that names her card, also one that has already ended, forgets the free
 texts of its history that may carry her name (FLOW-F16). Sales & POS and Invoicing keep their tax copy (it
 is a tax document); Invoicing takes the address off the emails it sent their invoices in (INVOICE-F26).
 If it fails: "This customer is no longer available." if it does not exist. Repeating it does not change
 the data or duplicate the audit, but notifies again.
-Involved: RESERVATION-F22, SERVICE-F29, WHATSAPP_INBOX-F11, APPOINTMENT-F24, ONLINE_BOOKING-F12, TABLE-F31,
-ONLINE_ORDER-F17, FLOW-F16, FLOW-F23, FLOW-F24, INVOICE-F26
+Involved: RESERVATION-F22, SERVICE-F29, WHATSAPP_INBOX-F11, EMAIL_INBOX-F21, CHAT-F17, APPOINTMENT-F24,
+ONLINE_BOOKING-F12, TABLE-F31, ONLINE_ORDER-F17, SALES_ORDER-F14, FLOW-F16, FLOW-F23, FLOW-F24, INVOICE-F26
 
 ### CUSTOMER-F17 Assign a customer to the sale at the till
 <!-- from WORKBOOK.md sha256:4c936d0dc73c -->

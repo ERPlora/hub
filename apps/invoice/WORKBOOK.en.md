@@ -1893,7 +1893,7 @@ invoices has no tab and the API answers that they have no permission.
 Involved: INVOICE-F24, INVOICE-F44, INVOICE-F46, BASE-F119
 
 ### INVOICE-F46 Ask the assistant how much the business has invoiced
-<!-- from WORKBOOK.md sha256:a3414dd211cb -->
+<!-- from WORKBOOK.md sha256:6d6fe59f1b92 -->
 Status: done
 Actor: owner, administrator, manager, accountancy firm, assistant
 Screen: assistant
@@ -1908,12 +1908,15 @@ Steps:
    before: October against September, the first quarter against the last one of the year before, the second half-year
    against the first, last year against the one before. A month without a year is the latest one that has started
    (October, asked in December, is this year's); the period under way counts up to today.
+4. For any dates ("how much did we invoice from 1 July 2025 to 30 June 2026?") it answers the same for those days,
+   both included, compared with the same days just before. It is the same count the Expenses Dashboard uses with
+   "Dates" (EXPENSE-F12).
 In: what the person asks; the same documents the revenue report counts.
 Out: the answer; nothing saved.
 If it fails: if it does not understand the period, it asks which one; if the period has not started yet, it says
-so. To whoever does not see everyone's invoices and the business totals (an employee) it says they have no
-permission to see the business's revenue.
-Involved: INVOICE-F44, INVOICE-F45, BASE-F119
+so; dates that end before they start are no period, and it says so. To whoever does not see everyone's invoices and
+the business totals (an employee) it says they have no permission to see the business's revenue.
+Involved: INVOICE-F44, INVOICE-F45, BASE-F119, EXPENSE-F12
 
 ### INVOICE-F47 Add a product or a service of the catalog to a quote or an invoice
 <!-- from WORKBOOK.md sha256:45d1067217bf -->

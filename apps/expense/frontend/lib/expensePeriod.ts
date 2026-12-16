@@ -1,6 +1,7 @@
 import type { BalancePeriod } from '../operations/expense';
 
-export type ExpensePeriodKind = 'month' | 'quarter' | 'half' | 'year';
+type CalendarKind = 'month' | 'quarter' | 'half' | 'year';
+export type ExpensePeriodKind = CalendarKind | 'range';
 
 /** The list's choice of no period: every issue date, and documents without one yet. */
 export const ALL_DATES = 'all';
@@ -15,24 +16,28 @@ export interface ExpensePeriodSelection {
 }
 
 const MONTHS = { month: 1, quarter: 3, half: 6, year: 12 } as const;
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const pad = (value: number) => String(value).padStart(2, '0');
 
-function firstMonth(selection: Pick<ExpensePeriodSelection, 'kind' | 'index'>): number {
-  if (selection.kind === 'month') return selection.index;
-  if (selection.kind === 'quarter') return (selection.index - 1) * 3 + 1;
-  if (selection.kind === 'half') return (selection.index - 1) * 6 + 1;
-  return 1;
+function firstMonth(kind: CalendarKind, index: number): number {
+  if (kind === 'month') return index;
+  if (kind === 'year') return 1;
+  return (index - 1) * MONTHS[kind] + 1;
 }
 
-function code(kind: ExpensePeriodKind, year: number, index: number): string {
+function startMonth(selection: ExpensePeriodSelection): number {
+  return selection.kind === 'range' ? Number(selection.date_from.slice(5, 7)) : firstMonth(selection.kind, selection.index);
+}
+
+function code(kind: CalendarKind, year: number, index: number): string {
   if (kind === 'month') return `${year}-${pad(index)}`;
   if (kind === 'quarter') return `${year}-Q${index}`;
   if (kind === 'half') return `${year}-H${index}`;
   return String(year);
 }
 
-export function expensePeriod(kind: ExpensePeriodKind, year: number, index = 1): ExpensePeriodSelection {
-  const month = firstMonth({ kind, index });
+export function expensePeriod(kind: CalendarKind, year: number, index = 1): ExpensePeriodSelection {
+  const month = firstMonth(kind, index);
   const endMonth = month + MONTHS[kind] - 1;
   const lastDay = new Date(Date.UTC(year, endMonth, 0)).getUTCDate();
   return {
@@ -42,13 +47,19 @@ export function expensePeriod(kind: ExpensePeriodKind, year: number, index = 1):
   };
 }
 
+/** Any days, from `from` to `to` (`YYYY-MM-DD`), both included: its period is the ISO 8601 interval the server reads. */
+export function expenseRange(from: string, to: string): ExpensePeriodSelection {
+  return { kind: 'range', year: Number(from.slice(0, 4)), index: 1, period: `${from}/${to}` as BalancePeriod, date_from: from, date_to: to };
+}
+
 export function currentExpensePeriod(today = new Date()): ExpensePeriodSelection {
   return expensePeriod('month', today.getFullYear(), today.getMonth() + 1);
 }
 
 export function moveExpensePeriod(selection: ExpensePeriodSelection, amount: number): ExpensePeriodSelection {
+  if (selection.kind === 'range') return selection;
   if (selection.kind === 'year') return expensePeriod('year', selection.year + amount);
-  const absolute = selection.year * 12 + firstMonth(selection) - 1 + MONTHS[selection.kind] * amount;
+  const absolute = selection.year * 12 + firstMonth(selection.kind, selection.index) - 1 + MONTHS[selection.kind] * amount;
   const year = Math.floor(absolute / 12);
   const month = (absolute % 12 + 12) % 12 + 1;
   const index = selection.kind === 'month' ? month : Math.floor((month - 1) / MONTHS[selection.kind]) + 1;
@@ -59,8 +70,9 @@ export function changeExpensePeriodKind(
   selection: ExpensePeriodSelection,
   kind: ExpensePeriodKind,
 ): ExpensePeriodSelection {
+  if (kind === 'range') return expenseRange(selection.date_from, selection.date_to);
   const now = currentExpensePeriod();
-  const month = selection.kind === 'year' ? (selection.year === now.year ? now.index : 1) : firstMonth(selection);
+  const month = selection.kind === 'year' ? (selection.year === now.year ? now.index : 1) : startMonth(selection);
   const index = kind === 'month' ? month : Math.floor((month - 1) / MONTHS[kind]) + 1;
   return expensePeriod(kind, selection.year, index);
 }
@@ -71,12 +83,18 @@ function namedPeriod(period: string): ExpensePeriodSelection | undefined {
   if (period === 'last_month') return moveExpensePeriod(current, -1);
   if (period === 'this_quarter') return changeExpensePeriodKind(current, 'quarter');
   if (period === 'this_year') return changeExpensePeriodKind(current, 'year');
+  const range = /^([^/]+)\/([^/]+)$/.exec(period);
+  if (range) return rangeOf(range[1], range[2]);
   const match = /^(\d{4})(?:-(0[1-9]|1[0-2]|Q[1-4]|H[12]))?$/.exec(period);
   if (!match) return undefined;
   const part = match[2] ?? '';
   const kind = part.startsWith('Q') ? 'quarter' : part.startsWith('H') ? 'half' : part ? 'month' : 'year';
   const index = part.startsWith('Q') || part.startsWith('H') ? Number(part.slice(1)) : Number(part || 1);
   return expensePeriod(kind, Number(match[1]), index);
+}
+
+function rangeOf(from: string, to: string): ExpensePeriodSelection | undefined {
+  return DAY.test(from) && DAY.test(to) && from <= to ? expenseRange(from, to) : undefined;
 }
 
 function datedPeriod(from: string, to: string): ExpensePeriodSelection | undefined {
@@ -93,5 +111,6 @@ function datedPeriod(from: string, to: string): ExpensePeriodSelection | undefin
 }
 
 export function readExpensePeriod(period?: string, dateFrom?: string, dateTo?: string): ExpensePeriodSelection {
-  return (period && namedPeriod(period)) || (dateFrom && dateTo && datedPeriod(dateFrom, dateTo)) || currentExpensePeriod();
+  const dated = dateFrom && dateTo && (datedPeriod(dateFrom, dateTo) || rangeOf(dateFrom, dateTo));
+  return (period && namedPeriod(period)) || dated || currentExpensePeriod();
 }
