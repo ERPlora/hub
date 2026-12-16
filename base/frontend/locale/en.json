@@ -101,6 +101,23 @@
         "verifactu": "Set up VeriFactu"
       }
     },
+    "playUpdate": {
+      "failed": "Google Play could not update ERPlora. Try again later.",
+      "available": {
+        "title": "New version of ERPlora: {version}",
+        "body": "It downloads while you keep working and installs when you restart the app.",
+        "action": "Update"
+      },
+      "downloading": {
+        "title": "Downloading ERPlora {version}",
+        "body": "You can keep working. When it finishes, you can restart the app to install it."
+      },
+      "ready": {
+        "title": "ERPlora {version} is ready to install",
+        "body": "Restart the app when you are not serving anyone.",
+        "action": "Restart"
+      }
+    },
     "plan": {
       "upgrade": "Upgrade plan",
       "manage": "Manage on erplora.com",

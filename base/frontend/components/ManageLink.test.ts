@@ -6,7 +6,7 @@ import { applySurface } from '@erplora/ui/shell';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { flush, mountBase, tap } from '../__tests__/mount-base';
-import { forgetAppDistribution } from '../lib/management';
+import { forgetAppDistribution } from '../lib/app-distribution';
 import ManageLink from './ManageLink.vue';
 
 const MANAGE_URL = 'https://erplora.com/dashboard/businesses/0192f0c4-7d2e-7c4a-9b1e-2f6a8d3c5e10';
