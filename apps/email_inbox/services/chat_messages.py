@@ -79,7 +79,7 @@ def _keep(ctx: OperationContext, account: Account, data: ReceiveIn) -> Message:
         sent_at=now,
         next_attempt_at=now,
     )
-    message.attachments = keep_files(account, message, data.attachments, None)
+    message.attachments = keep_files(account, data.attachments, None, message=message)
     message.save(update_fields=["attachments"])
     _received(conversation, message, data.reply_footer)
     payload = {"id": str(message.id), "conversation_id": str(conversation.id), "account_id": str(account.id)}

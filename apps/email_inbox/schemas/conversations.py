@@ -158,6 +158,8 @@ class ConversationOut(Schema):
     last_inbound_at: datetime | None = Field(description="When the other side's last email came.")
     awaiting_reply: bool = Field(description="Open, and its last email is the other side's.")
     created_at: datetime = Field(description="When the thread came into the inbox.")
+    draft_author_id: UUID | None = Field(None, description="Who is writing a reply in it, in the inbox's list.")
+    draft_author_name: str = Field("", description="Their name.")
 
 
 class UnreadFiguresOut(Schema):

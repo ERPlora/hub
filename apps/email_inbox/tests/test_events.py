@@ -19,7 +19,8 @@ def test_every_event_is_named_by_entity_and_fact():
     for name in events.ALL:
         assert re.fullmatch(r"email_inbox\.[a-z_]+\.[a-z_]+", name), name
         fact = name.rsplit(".", 1)[1]
-        assert fact.endswith("ed") or fact in {"sent", "read"}, name
+        # A past participle: the regular ones end in «ed».
+        assert fact.endswith("ed") or fact in {"sent", "read", "taken"}, name
 
 
 def test_the_events_are_the_ones_the_workbook_tells():

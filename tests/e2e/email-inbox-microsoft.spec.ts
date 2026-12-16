@@ -86,8 +86,9 @@ test('an Outlook.com mailbox signs in with Microsoft, is read and answered, and 
   await page.goto('/email_inbox/inbox');
   await contact(page, 'Carmen').click();
   const opened = shown(page).locator('[data-testid=email-inbox-conversation]');
-  await opened.locator('[data-testid=email-inbox-reply-text] textarea').fill('Sí, a las 21:00 os esperamos.');
-  await opened.locator('[data-testid=email-inbox-reply-send]').click();
+  await opened.locator('[data-testid=email-inbox-composer-invite]').click();
+  await opened.locator('[data-testid=email-inbox-composer-text] textarea').fill('Sí, a las 21:00 os esperamos.');
+  await opened.locator('[data-testid=email-inbox-composer-send]').click();
   await expect(opened.locator('[data-testid=email-inbox-message-state]').last()).toContainText('Enviado', { timeout: 30_000 });
   await expect
     .poll(async () => ((await FAKE_MICROSOFT.tell('/_fake/sent')) as { raw: string }[]).some((sent) => sent.raw.includes('a las 21:00')), {

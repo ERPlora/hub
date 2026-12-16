@@ -1,0 +1,177 @@
+"""The drafts as the inbox reads them: the person's own in «Drafts», the reply being written in a conversation, one
+draft by its id, and when the next one on its way leaves.
+
+A reply's draft is seen by whoever reaches its conversation's account; a new email's, by its author alone. What is out
+of reach is answered as if it did not exist. The list of conversations marks whose reply each one has (``conversations``).
+"""
+
+from uuid import UUID
+
+from django.db.models import Min, Q, QuerySet
+from django.utils.translation import gettext_lazy as _
+from live.context import OperationContext
+from live.errors import NotFound
+from live.operations import INTERNAL, operation
+
+from apps.email_inbox import composing
+from apps.email_inbox.models import Conversation, Draft, Message
+from apps.email_inbox.queries import access
+from apps.customer.queries.contact import sees_contact
+from apps.email_inbox.queries.conversations import actor_id, page, refuse_addresses
+from apps.email_inbox.schemas.drafts import (
+    DraftListIn,
+    DraftOut,
+    DraftPage,
+    DraftRefIn,
+    DueIn,
+    ForConversationIn,
+    ForConversationOut,
+)
+from base.queries.people import team_name_at
+from base.schemas.scheduler import PendingOut
+from base.text_search import contains_text
+
+#: Only the system context (``*``) holds it: the worker's task that sends what is due.
+RECEIVE = "email_inbox.receive"
+
+DRAFT_GONE_CODE = "email_inbox.draft_gone"
+DRAFT_GONE = _("This draft is no longer here: it was sent or thrown away.")
+
+#: How long the start of a draft's text is in «Drafts».
+_PREVIEW = 160
+
+
+def answered_by_reply(conversation: Conversation) -> Message | None:
+    """The email a reply in ``conversation`` answers unless it says another: the other side's last, else its last."""
+    rows = conversation.messages.order_by("-sent_at", "-id")
+    return rows.filter(direction=Message.Direction.INBOUND).first() or rows.first()
+
+
+def reply_recipient(conversation: Conversation, answered: Message | None) -> dict:
+    """Who a reply goes to unless it says otherwise: whom ``answered`` asks for, if it is the other side's; else the
+    conversation's other side."""
+    if answered is not None and answered.direction == Message.Direction.INBOUND:
+        name, address = composing.answer_to(answered.reply_to, answered.from_address, answered.from_name)
+    else:
+        name, address = conversation.contact_name, conversation.contact_address
+    return {"address": address, "name": name}
+
+
+def _reachable(ctx: OperationContext) -> QuerySet[Draft]:
+    """The drafts ``ctx`` sees: the replies of the accounts it reaches and its own new emails."""
+    rows = Draft.objects.filter(account__in=access.accounts_of(ctx))
+    return rows.filter(Q(conversation__isnull=False) | Q(author_id=actor_id(ctx)))
+
+
+def reachable_draft(ctx: OperationContext, draft_id: UUID, *, lock: bool = False) -> Draft | None:
+    """The draft ``draft_id`` if ``ctx`` sees it (locked with ``lock``); ``None`` otherwise."""
+    rows = _reachable(ctx).select_related("account", "conversation", "author")
+    if lock:
+        rows = rows.select_for_update(of=("self",))
+    return rows.filter(pk=draft_id).first()
+
+
+def draft_out(ctx: OperationContext, draft: Draft) -> dict:
+    """A draft as every read and write returns it."""
+    files = draft.files.order_by("created_at", "id").values("id", "name", "content_type", "size")
+    return {
+        "id": draft.id,
+        "send_key": draft.send_key,
+        "account_id": draft.account_id,
+        "account_address": draft.account.address,
+        "conversation_id": draft.conversation_id,
+        "answers_id": draft.answers_id,
+        "to": draft.to,
+        "cc": draft.cc,
+        "subject": draft.subject,
+        "text": draft.text,
+        "attachments": list(files),
+        "author_id": draft.author_id,
+        "author_name": team_name_at(draft, "author"),
+        "mine": draft.author_id is not None and draft.author_id == actor_id(ctx),
+        "status": draft.status,
+        "send_at": draft.send_at,
+        "saved_at": draft.saved_at,
+        "version": draft.version,
+        "error": draft.error_message,
+    }
+
+
+def _row(draft: Draft) -> dict:
+    subject = draft.subject
+    if draft.conversation_id is not None:
+        subject = composing.reply_subject(draft.conversation.subject)
+    return {
+        "id": draft.id,
+        "conversation_id": draft.conversation_id,
+        "account_id": draft.account_id,
+        "account_address": draft.account.address,
+        "to": draft.to,
+        "subject": subject,
+        "preview": " ".join(draft.text.split())[:_PREVIEW],
+        "saved_at": draft.saved_at,
+    }
+
+
+# Not an assistant tool: «Drafts» of the inbox's page.
+@operation(
+    "email_inbox.draft.list",
+    kind="query",
+    permission="email_inbox.reply",
+    input=DraftListIn,
+    output=DraftPage,
+    ai={"description": "Not an assistant tool: the inbox's «Drafts», the person's own.", "risk": "high"},
+)
+def list_drafts(ctx: OperationContext, params: DraftListIn) -> dict:
+    rows = _reachable(ctx).filter(author_id=actor_id(ctx), status=Draft.Status.DRAFT)
+    if params.search:
+        refuse_addresses(ctx, params.search)
+        # Its addresses are searched only by whoever may see them.
+        fields = ("subject", "text", "conversation__subject", *(("to",) if sees_contact(ctx) else ()))
+        rows = rows.filter(contains_text(params.search, *fields))
+    rows = rows.select_related("account", "conversation").order_by("-saved_at", "-id")
+    return page(rows, params, _row)
+
+
+@operation(
+    "email_inbox.draft.get",
+    kind="query",
+    permission="email_inbox.reply",
+    input=DraftRefIn,
+    output=DraftOut,
+    ai={"description": "Not an assistant tool: the page of a new email reads its draft back.", "risk": "high"},
+)
+def get_draft(ctx: OperationContext, params: DraftRefIn) -> dict:
+    draft = reachable_draft(ctx, params.id)
+    if draft is None:
+        raise NotFound(str(DRAFT_GONE), code=DRAFT_GONE_CODE)
+    return draft_out(ctx, draft)
+
+
+@operation(
+    "email_inbox.draft.for_conversation",
+    kind="query",
+    permission="email_inbox.view",
+    input=ForConversationIn,
+    output=ForConversationOut,
+    ai={"description": "Not an assistant tool: the composer of a conversation reads its draft.", "risk": "high"},
+)
+def for_conversation(ctx: OperationContext, params: ForConversationIn) -> dict:
+    conversation = access.conversation(ctx, params.conversation_id)
+    draft = Draft.objects.filter(conversation=conversation).select_related("account", "author").first()
+    recipient = reply_recipient(conversation, answered_by_reply(conversation))
+    return {"draft": draft_out(ctx, draft) if draft else None, "reply_to": [recipient] if recipient["address"] else []}
+
+
+# Not an assistant tool: the scheduler asks it.
+@operation(
+    "email_inbox.draft.next_due",
+    kind="query",
+    permission=RECEIVE,
+    input=DueIn,
+    output=PendingOut,
+    ai=INTERNAL,
+)
+def next_due(ctx: OperationContext, data: DueIn) -> dict:
+    """When the first draft on its way leaves (``email_inbox.draft.send_due``); none when none is."""
+    return Draft.objects.filter(status=Draft.Status.SENDING).aggregate(at=Min("send_at"))

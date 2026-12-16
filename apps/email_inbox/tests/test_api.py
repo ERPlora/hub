@@ -37,6 +37,15 @@ ROUTES = {
     ("GET", "/email_inbox/notes", "email_inbox.note.list"),
     ("POST", "/email_inbox/notes", "email_inbox.note.add"),
     ("POST", "/email_inbox/notes/delete", "email_inbox.note.delete"),
+    ("GET", "/email_inbox/drafts", "email_inbox.draft.list"),
+    ("GET", "/email_inbox/drafts/detail", "email_inbox.draft.get"),
+    ("GET", "/email_inbox/drafts/conversation", "email_inbox.draft.for_conversation"),
+    ("POST", "/email_inbox/drafts/save", "email_inbox.draft.save"),
+    ("POST", "/email_inbox/drafts/discard", "email_inbox.draft.discard"),
+    ("POST", "/email_inbox/drafts/take", "email_inbox.draft.take"),
+    ("POST", "/email_inbox/drafts/send", "email_inbox.draft.send"),
+    ("POST", "/email_inbox/drafts/cancel", "email_inbox.draft.cancel_send"),
+    ("POST", "/email_inbox/drafts/send-now", "email_inbox.draft.send_now"),
 }
 
 

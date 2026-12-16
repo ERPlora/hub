@@ -49,8 +49,9 @@ test('CHAT-F08: a reply from the inbox shows in the open chat and reaches the cu
   const { page: inbox } = await ownerAt(browser);
   await contact(inbox).click();
   const conversation = shown(inbox).locator('[data-testid=email-inbox-conversation]');
-  await conversation.locator('[data-testid=email-inbox-reply-text] textarea').fill(ANSWER);
-  await conversation.locator('[data-testid=email-inbox-reply-send]').click();
+  await conversation.locator('[data-testid=email-inbox-composer-invite]').click();
+  await conversation.locator('[data-testid=email-inbox-composer-text] textarea').fill(ANSWER);
+  await conversation.locator('[data-testid=email-inbox-composer-send]').click();
   await expect(conversation.locator('[data-testid=email-inbox-message-state]').last()).toContainText('Enviado', { timeout: 30_000 });
 
   await expect(messagesBy(page, 'agent').last(), 'the page’s next reading brings the reply').toContainText(ANSWER, { timeout: 30_000 });

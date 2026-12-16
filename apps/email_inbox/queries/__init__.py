@@ -10,6 +10,7 @@ from . import attachments as attachments
 from . import conversations as conversations
 from . import customers as customers
 from . import deliveries as deliveries
+from . import drafts as drafts
 from . import messages as messages
 from . import notes as notes
 from . import notices as notices
