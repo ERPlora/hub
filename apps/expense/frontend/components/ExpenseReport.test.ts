@@ -148,6 +148,16 @@ describe('ExpenseReport', () => {
     expect(reconnect).toHaveBeenCalledOnce();
   });
 
+  it('says the breakdown could not load, on its own, instead of no data or loading for ever', async () => {
+    const s = await setup();
+    await s.result('expense.balance.summary', balance({ period: '2026-12' }));
+    s.net.lastStream().push(errorFrame(subId(s.client, 'expense.balance.breakdown', { period: '2026-12' }), 'expense.boom'));
+    await flush();
+    const blocks = [s.wrapper.getComponent(BarChart), ...s.wrapper.findAllComponents(ExpenseBars), s.wrapper.getComponent(UpcomingList)].map((block) => block.props());
+    expect(blocks.map(({ loading, error }) => [loading, error])).toEqual(Array(4).fill([false, true]));
+    expect(s.wrapper.find('[data-testid="expense-balance-retry"]').exists()).toBe(false);
+  });
+
   it('says under the picker that the period has not started, as no data rather than a failed load', async () => {
     const s = await setup('en', '/expense/dashboard?period=2027-01');
     const reason = 'That period has not started yet.';
