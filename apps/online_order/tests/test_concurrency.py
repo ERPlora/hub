@@ -114,3 +114,12 @@ def test_an_order_the_staff_accepts_while_its_customer_cancels_it_is_cancelled_o
         cancel(code, order_id)()
     assert getattr(other[0], "code", other[0]) == "online_order.order_decided"
     assert (Order.objects.get().status, TableSession.objects.count()) == ("cancelled", 0)
+
+
+def test_an_order_cancelled_with_its_qr_while_it_is_regenerated_waits_and_cancels_nothing(dishes):
+    code, order_id = waiting_order(dishes)
+    table_id = TableCode.objects.get(code=code).table_id
+    with meanwhile(writes("online_order_tablecode"), cancel(code, order_id)) as other:
+        run("online_order.qr_code.regenerate", {"id": str(table_id)}, ctx_for())
+    assert getattr(other[0], "code", other[0]) == "online_order.qr_not_active"
+    assert Order.objects.get().status == "pending"
