@@ -229,7 +229,7 @@ removed. While it says so, "Save order" and "Deliver and invoice" do not go on: 
 Involved: SALES_ORDER-F02
 
 ### SALES_ORDER-F05 Save the order to deliver it later
-<!-- from WORKBOOK.md sha256:6bcc7f1bd4c9 -->
+<!-- from WORKBOOK.md sha256:ddade8dd7f8e -->
 Status: done
 Actor: employee, manager, administrator
 Screen: New order
@@ -242,7 +242,7 @@ Steps:
 In: the customer, the lines, the delivery and the note.
 Out: the pending order. Sales orders tells of a new order (`sales_order.order.created`).
 If it fails: "The order could not be saved" with the reason and "Retry"; the order stays on screen. Two orders saved
-at once never share a number. With a discount written wrong (SALES_ORDER-F04) nothing is saved: the button takes you to
+at once never share a number. With a discount written wrong nothing is saved: the button takes you to
 that discount.
 Involved: SALES_ORDER-F08
 

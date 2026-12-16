@@ -225,7 +225,7 @@ Pasos:
 Entra: el cliente, las líneas, la entrega y la nota.
 Sale: el pedido pendiente. Pedidos de venta avisa de un pedido nuevo (`sales_order.order.created`).
 Si falla: «No se pudo guardar el pedido» con el motivo y «Reintentar»; el pedido sigue en pantalla. Dos pedidos
-guardados a la vez nunca comparten número. Con un descuento mal escrito (SALES_ORDER-F04) no se guarda nada: el botón
+guardados a la vez nunca comparten número. Con un descuento mal escrito no se guarda nada: el botón
 lleva a ese descuento.
 Implicados: SALES_ORDER-F08
 
