@@ -35,6 +35,7 @@ ROUTES = {
     ("POST", "/inventory/product_categories/add", "inventory.product_category.add"),
     ("POST", "/inventory/product_categories/remove", "inventory.product_category.remove"),
     ("GET", "/inventory/categories", "inventory.category.list"),
+    ("GET", "/inventory/categories/detail", "inventory.category.get"),
     ("GET", "/inventory/categories/export", "inventory.category.export"),
     ("POST", "/inventory/categories", "inventory.category.create"),
     ("POST", "/inventory/categories/bulk_create", "inventory.category.bulk_create"),
@@ -188,6 +189,24 @@ def test_a_missing_product_is_404_and_a_product_not_named_is_422(admin_client):
     assert (missing.status_code, missing.json()["error"]["code"]) == (404, "not_found")
     unnamed = get(admin_client, "/inventory/products/detail")
     assert unnamed.status_code == 422
+
+
+@HUB_DB
+def test_a_link_reads_a_category_by_its_id_as_its_list_shows_it(admin_client):
+    drinks = post(admin_client, "/inventory/categories", {"name": "Drinks"}).json()
+    read = get(admin_client, "/inventory/categories/detail", id=drinks["id"])
+    assert (read.status_code, read.json()) == (200, get(admin_client, "/inventory/categories").json()["rows"][0])
+    missing = get(admin_client, "/inventory/categories/detail", id=str(uuid.uuid7()))
+    assert (missing.status_code, missing.json()["error"]["code"]) == (404, "not_found")
+
+
+@HUB_DB
+def test_another_business_does_not_read_a_category(client, make_user, tax, hub_b):
+    client.force_login(make_user("boss", host=A.key, role="hub_admin"))
+    drinks = post(client, "/inventory/categories", {"name": "Drinks"}).json()
+    client.force_login(make_user("eve", host=B.key, role="hub_admin"))
+    read = get(client, "/inventory/categories/detail", host=f"{B.key}.localhost", id=drinks["id"])
+    assert (read.status_code, read.json()["error"]["code"]) == (404, "not_found")
 
 
 @HUB_DB

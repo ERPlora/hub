@@ -32,14 +32,17 @@ ROUTES = {
     ("POST", "/customer/customers/merge", "customer.customer.merge"),
     ("POST", "/customer/customers/erase", "customer.customer.erase"),
     ("GET", "/customer/groups", "customer.group.list"),
+    ("GET", "/customer/groups/detail", "customer.group.detail"),
     ("POST", "/customer/groups", "customer.group.create"),
     ("POST", "/customer/groups/update", "customer.group.update"),
     ("POST", "/customer/groups/delete", "customer.group.delete"),
     ("GET", "/customer/tags", "customer.tag.list"),
+    ("GET", "/customer/tags/detail", "customer.tag.detail"),
     ("POST", "/customer/tags", "customer.tag.create"),
     ("POST", "/customer/tags/update", "customer.tag.update"),
     ("POST", "/customer/tags/delete", "customer.tag.delete"),
     ("GET", "/customer/fields", "customer.field.list"),
+    ("GET", "/customer/fields/detail", "customer.field.detail"),
     ("POST", "/customer/fields", "customer.field.create"),
     ("POST", "/customer/fields/update", "customer.field.update"),
     ("POST", "/customer/fields/delete", "customer.field.delete"),
@@ -164,6 +167,36 @@ def test_a_role_on_a_is_no_role_on_b(admin_client, hub_b):
     assert (
         get(admin_client, "/customer/customers", host=f"{B.key}.localhost").status_code == 403
     )
+
+
+# A group, a tag or a field by its id: what a link to its window over the list opens
+
+
+CONFIGURED = (
+    ("/customer/groups", {"name": "VIP"}, "customer.group_unavailable"),
+    ("/customer/tags", {"name": "Allergic"}, "customer.tag_unavailable"),
+    ("/customer/fields", {"name": "Shoe size"}, "customer.field_unavailable"),
+)
+
+
+@HUB_DB
+@pytest.mark.parametrize(("path", "body", "code"), CONFIGURED)
+def test_a_link_reads_the_row_of_its_list_by_its_id(admin_client, path, body, code):
+    row = post(admin_client, path, body).json()
+    read = get(admin_client, f"{path}/detail", id=row["id"])
+    assert (read.status_code, read.json()) == (200, get(admin_client, path).json()["rows"][0])
+    missing = get(admin_client, f"{path}/detail", id=str(uuid.uuid7()))
+    assert (missing.status_code, missing.json()["error"]["code"]) == (404, code)
+
+
+@HUB_DB
+@pytest.mark.parametrize(("path", "body", "code"), CONFIGURED)
+def test_another_business_does_not_read_it(client, make_user, hub_b, path, body, code):
+    client.force_login(make_user("boss", role="hub_admin"))
+    row = post(client, path, body).json()
+    client.force_login(make_user("eve", host=B.key, role="hub_admin"))
+    read = get(client, f"{path}/detail", host=f"{B.key}.localhost", id=row["id"])
+    assert (read.status_code, read.json()["error"]["code"]) == (404, code)
 
 
 # Validation
