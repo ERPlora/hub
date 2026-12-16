@@ -21,6 +21,12 @@ async function setup(saved: ReportOut = report(), recalculated: Answers[string] 
   return { ...m, notebook: (m.wrapper.vm as unknown as { notebook: ReturnType<typeof useNotebook> }).notebook };
 }
 
+/** The block as calculated for one period: its only output says which. */
+function of(id: string, text: string): BlockOut {
+  const shown = block(id);
+  return { ...shown, result: shown.result && { ...shown.result, outputs: [{ type: 'text', text }] } };
+}
+
 describe('useNotebook', () => {
   it('reads detail once and recalculates its blocks without subscribing to it', async () => {
     const saved = { ...report(), blocks: [block('b1'), { ...block('b2'), position: 2 }] };
@@ -129,10 +135,6 @@ describe('useNotebook', () => {
   it('never shows the figures of the period left behind: the block being calculated as the period changes is calculated again', async () => {
     const releases: ((response: Response) => void)[] = [];
     const held = () => new Promise<Response>((resolve) => releases.push(resolve));
-    const of = (id: string, text: string): BlockOut => {
-      const shown = block(id);
-      return { ...shown, result: shown.result && { ...shown.result, outputs: [{ type: 'text', text }] } };
-    };
     const saved = { ...report(), blocks: [block('b1'), { ...block('b2'), position: 2 }] };
     const { notebook, ...m } = await setup(saved, held);
     const asked = () => m.sent().filter((call) => call.path === '/api/reports/blocks/recalculate').map((call) => (call.body as { id: string }).id);
@@ -168,5 +170,36 @@ describe('useNotebook', () => {
     await changed;
     await flush();
     expect([notebook.calculating('b1'), notebook.errors.value.b1]).toEqual([false, undefined]);
+  });
+
+  it('shows only the figures of the last period chosen when it changes twice while a block is calculated', async () => {
+    const releases: ((response: Response) => void)[] = [];
+    const held = () => new Promise<Response>((resolve) => releases.push(resolve));
+    const { notebook, ...m } = await setup(report(), held);
+    const text = () => notebook.report.value?.blocks[0].result?.outputs[0];
+    m.answerBy({ '/api/reports/reports/period': [200, report()], '/api/reports/blocks/recalculate': held });
+    const first = notebook.changePeriod({ period: 'this_year', period_from: null, period_to: null });
+    await flush();
+    releases[0](Response.json(of('b1', 'This month')));
+    await flush();
+    const second = notebook.changePeriod({ period: 'last_7_days', period_from: null, period_to: null });
+    await flush();
+    releases[1](Response.json(of('b1', 'This year')));
+    await flush();
+    expect([notebook.calculating('b1'), text()]).toEqual([true, { type: 'text', text: 'Sales are up.' }]);
+    releases[2](Response.json(of('b1', 'Last 7 days')));
+    await Promise.all([first, second]);
+    await flush();
+    expect([notebook.calculating('b1'), text()]).toEqual([false, { type: 'text', text: 'Last 7 days' }]);
+    expect(m.sent().filter((call) => call.path === '/api/reports/blocks/recalculate')).toHaveLength(3);
+  });
+
+  it('calculates each block once when the period changes after every block has been calculated', async () => {
+    const saved = { ...report(), blocks: [block('b1'), { ...block('b2'), position: 2 }] };
+    const m = await setup(saved);
+    m.answerBy({ '/api/reports/reports/period': [200, { ...saved, period: 'this_year' }], '/api/reports/blocks/recalculate': [200, block()] });
+    await m.notebook.changePeriod({ period: 'this_year', period_from: null, period_to: null });
+    const asked = m.sent().filter((call) => call.path === '/api/reports/blocks/recalculate').map((call) => (call.body as { id: string }).id);
+    expect(asked).toEqual(['b1', 'b2', 'b1', 'b2']);
   });
 });
