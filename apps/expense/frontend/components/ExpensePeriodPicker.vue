@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { InlineFeedback } from '@erplora/ui/components';
+import { DateField, InlineFeedback } from '@erplora/ui/components';
 import { HubIcon } from '@erplora/ui/shell';
 import { IonButton, IonSelect, IonSelectOption } from '@ionic/vue';
 import { computed } from 'vue';
@@ -8,6 +8,7 @@ import { useBaseI18n } from '../../../../base/frontend/lib/i18n';
 import {
   ALL_DATES,
   changeExpensePeriodKind,
+  expenseRange,
   moveExpensePeriod,
   readExpensePeriod,
   type ExpensePeriodKind,
@@ -19,7 +20,7 @@ const emit = defineEmits<{ update: [selection: ExpensePeriodSelection | null] }>
 const { t, locale } = useBaseI18n();
 const selected = computed(() => readExpensePeriod(props.period));
 const everyDate = computed(() => props.allowAll && props.period === ALL_DATES);
-const kinds = computed(() => ['month', 'quarter', 'half', 'year', ...(props.allowAll ? [ALL_DATES] : [])]);
+const kinds = computed(() => ['month', 'quarter', 'half', 'year', 'range', ...(props.allowAll ? [ALL_DATES] : [])]);
 
 function changeKind(value: string): void {
   emit('update', value === ALL_DATES ? null : changeExpensePeriodKind(selected.value, value as ExpensePeriodKind));
@@ -57,7 +58,31 @@ const label = computed(() => {
         </ion-select-option>
       </ion-select>
       <div
-        v-if="!everyDate"
+        v-if="!everyDate && selected.kind === 'range'"
+        class="expense-period__range"
+      >
+        <DateField
+          compact
+          required
+          testid="expense-period-start"
+          :label="$t('expense.period.start')"
+          :model-value="selected.date_from"
+          :max="selected.date_to"
+          @update:model-value="emit('update', expenseRange($event, selected.date_to))"
+        />
+        <span aria-hidden="true">–</span>
+        <DateField
+          compact
+          required
+          testid="expense-period-end"
+          :label="$t('expense.period.end')"
+          :model-value="selected.date_to"
+          :min="selected.date_from"
+          @update:model-value="emit('update', expenseRange(selected.date_from, $event))"
+        />
+      </div>
+      <div
+        v-else-if="!everyDate"
         class="expense-period__stepper"
       >
         <ion-button
@@ -117,10 +142,18 @@ const label = computed(() => {
 .expense-period__type--alone {
   flex-basis: 12rem;
 }
-.expense-period__stepper {
+.expense-period__stepper,
+.expense-period__range {
   display: flex;
   flex: 0 1 20rem;
   align-items: center;
+  min-width: 0;
+}
+.expense-period__range {
+  gap: 4px;
+}
+.expense-period__range > :not(span) {
+  flex: 1 1 0;
   min-width: 0;
 }
 .expense-period__stepper ion-button {
