@@ -32,7 +32,7 @@ describe('CustomerDetailPage: the card at its own address', () => {
 
   it('a link to a card that is no longer there has nothing to copy', async () => {
     const s = await setup();
-    s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable', 'That card no longer exists.'));
+    s.call.push(errorFrame(subId(s.client, CARD), 'customer.customer_unavailable'));
     await flush();
     expect(s.copy().exists()).toBe(false);
   });

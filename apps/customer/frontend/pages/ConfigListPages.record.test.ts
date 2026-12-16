@@ -41,10 +41,12 @@ describe.each(SCREENS)('$name: the record open in its window has its own address
     await m.result(call, list as never, pageOf(ROWS));
     const table = () => m.wrapper.findComponent(DataTable as unknown as Component);
     const window = () => m.wrapper.findComponent(modal as Component);
-    const shown = () => [window().props('open'), window().props(prop)];
+    /** A prop of the window. */
+    const said = (name: string) => (window().props() as Record<string, unknown>)[name];
+    const shown = () => [said('open'), said(prop)];
     /** The record the table keeps in the address. */
     const record = () => (table().props() as Record<string, unknown>).record;
-    return { ...m, table, window, shown, record };
+    return { ...m, table, window, said, shown, record };
   }
 
   it('a tap on a row opens it in its window and names it to the table, which keeps it in the address', async () => {
@@ -77,7 +79,7 @@ describe.each(SCREENS)('$name: the record open in its window has its own address
     await flush();
     s.window().vm.$emit('update:open', false);
     await flush();
-    expect([s.record(), s.window().props('open')]).toEqual([null, false]);
+    expect([s.record(), s.said('open')]).toEqual([null, false]);
   });
 
   it('who only sees the customers gets no window from a link, and nothing is read', async () => {
@@ -103,7 +105,7 @@ describe.each(SCREENS)('$name: the record open in its window has its own address
     await flush();
     s.table().vm.$emit('add');
     await flush();
-    expect([s.window().props(prop), s.window().props('open'), form().props('copyLink'), form().props('phoneLayout')]).toEqual([null, true, false, 'sheet']);
+    expect([s.said(prop), s.said('open'), form().props('copyLink'), form().props('phoneLayout')]).toEqual([null, true, false, 'sheet']);
     expect(s.record()).toBeNull();
   });
 });
