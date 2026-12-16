@@ -4,21 +4,18 @@ card hands them to the one that stays; an erased card erases them, with their me
 an email none of whose conversations is left. Each changes nothing when repeated."""
 
 import pytest
-from django.core.files.base import ContentFile
 from django.core.files.storage import storages
-from live.context import system_context
 from live.operations import INTERNAL, get
 
 from apps.chat import events as names
 from apps.chat.events import REACTIONS, react
 from apps.chat.models import Attachment, BlockedEmail, Conversation, Message
-from apps.chat.queries.attachments import stored
 from apps.chat.schemas.conversations import ReactionOut
 from apps.customer.models import Customer
 from base.schemas.customer_events import CardIn, ErasedIn, MergedIn
 from base.tenancy.context import current_alias
 
-from .conftest import HUB_DB, A, conversation, ctx_for, events, run, system, team, written
+from .conftest import HUB_DB, A, conversation, ctx_for, events, photo_in_store, run, system, team, written
 
 pytestmark = HUB_DB
 
@@ -140,11 +137,7 @@ def test_a_merged_card_hands_its_conversations_to_the_one_that_stays():
 def test_an_erased_card_erases_its_conversations_with_their_messages_and_files(django_capture_on_commit_callbacks):
     ana = card("Ana López", ANA)
     gone = conversation(ANA, customer=ana)
-    photo = Attachment.objects.create(
-        message=written(gone, "Este color"), name="color.jpg", content_type="image/jpeg", size=3, file_key="chat/photo"
-    )
-    path = stored(system_context(A), photo.file_key)
-    storages["hub_files"].save(path, ContentFile(b"JPG"))
+    path = photo_in_store(gone)
     kept = conversation("luis@cliente.example")
     written(kept, "Hola")
 

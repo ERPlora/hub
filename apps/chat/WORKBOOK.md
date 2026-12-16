@@ -1,7 +1,7 @@
 # Workbook — Chat (app)
 Prefijo: CHAT
 Alcance MVP: transversal
-Estado de la app: en construcción; hechos CHAT-F01 a CHAT-F22; falta el borrado al año (CHAT-F23)
+Estado de la app: completa (2026-12-16)
 Lo que no entra todavía: ver «Lo que queda fuera».
 
 > Manual de usuario y especificación de la app `chat`. Se escribe **antes** que el código: no se programa nada que no
@@ -231,7 +231,7 @@ no llega a nadie) y lleva «Dejar de recibir estos correos». Va en el idioma de
 | CHAT-F20 | Abrir el chat en una ventana desde la web | hecho | común |
 | CHAT-F21 | Abrir el chat desde la barra superior del Hub | hecho | común |
 | CHAT-F22 | Bloquear y desbloquear a un visitante | hecho | común |
-| CHAT-F23 | Las conversaciones se borran a los 365 días de su último mensaje | no hecho | común |
+| CHAT-F23 | Las conversaciones se borran a los 365 días de su último mensaje | hecho | común |
 
 ### CHAT-F01 Encender el Chat y abrirlo o cerrarlo a los clientes
 Estado: hecho
@@ -654,19 +654,20 @@ Si falla: el motivo dentro de la ventana; nada cambia.
 Implicados: CHAT-F06, CHAT-F07, CHAT-F17
 
 ### CHAT-F23 Las conversaciones se borran a los 365 días de su último mensaje
-Estado: no hecho
+Estado: hecho
 Vertical: común
 Actor: sistema
 Pantalla: ninguna (se ve en Conversaciones)
 Pasos:
 1. Una vez al día se borran las conversaciones cuyo último mensaje cumplió 365 días, con sus mensajes y sus archivos,
-   sin mandar la transcripción a nadie.
+   sin mandar la transcripción a nadie. Si su correo estaba bloqueado y no le queda otra conversación, el bloqueo
+   también se quita.
 2. Salen de la lista, y el enlace de sus correos ya no abre nada.
 3. Si el cliente vuelve a escribir, empieza una conversación nueva.
 Entra: la fecha del último mensaje de cada conversación.
 Sale: las conversaciones, sus mensajes y sus archivos, borrados; aviso `chat.conversation.erased` por cada una.
 Si falla: lo que no se pudo borrar se borra en la siguiente vuelta.
-Implicados: CHAT-F11
+Implicados: CHAT-F11, CHAT-F22
 
 ## Servicios: lo que entra y lo que sale
 
@@ -719,6 +720,8 @@ Del sistema (sin ruta pública):
 | `chat.conversation.claim_for_customer`, `chat.conversation.release_customer` | las reacciones a Clientes | F16 |
 | `chat.conversation.move_customer` | las reacciones a Clientes | F16 |
 | `chat.conversation.erase_for_customer` | las reacciones a Clientes | F17 |
+| `chat.conversation.next_expiry` | el planificador: cuándo cumple 365 días desde su último mensaje la conversación más antigua | F23 |
+| `chat.conversation.expire` | la tarea programada de cada día que borra las conversaciones cuyo último mensaje cumplió 365 días | F23 |
 
 ### Lo que avisa
 
@@ -855,14 +858,19 @@ Todas las claves son UUIDv7.
   una dirección que tendría que llevar la llave en la ruta o en la consulta, que los servidores guardan en sus
   registros, y Google solo la exige a quien envía en masa. El consentimiento de Clientes (`customer.consent`) no sirve
   aquí: es para la publicidad y va por ficha, y una conversación puede no tener ficha.
-- **Las tareas programadas**, cada una con su consulta `pending` y tomando las conversaciones con `SKIP LOCKED` y su
-  arriendo:
+- **Las tareas programadas**, cada una con su consulta `pending` y tomando las conversaciones con `SKIP LOCKED` (las de
+  los correos, también con su arriendo):
   - el reintento del correo al cliente (`chat.reply_email.run`), cada minuto: toca en el próximo intento de una
     respuesta (`email_due_at`): un minuto después de escrita si su entrega tras el COMMIT se perdió; tras un intento
     que el servidor de correo no aceptó, el doble de la espera anterior (1, 2, 4… minutos), hasta 8 intentos, unas dos
     horas, y después queda como no enviado; y, mientras una entrega lo tiene, cuando acaba su arriendo;
   - el correo al equipo (`chat.team_alert.run`), cada minuto: toca cuando `unread_since` cumple 5 minutos con
-    `team_alerted_at` vacío.
+    `team_alerted_at` vacío;
+  - el borrado al año (`chat.conversation.expire`), una vez al día, a las 03:41 UTC: toca cuando el último mensaje de
+    la conversación más antigua (`last_message_at`, con su índice) cumple 365 días. Cada vuelta borra como mucho 500,
+    las más antiguas primero, y las que quedan, la siguiente. Borra con la misma pieza que el borrado con los datos del
+    cliente (`erase` de `services/erasure.py`): un aviso por conversación en la misma transacción, sus mensajes y sus
+    archivos con ella, los ficheros del almacén tras el COMMIT y el bloqueo del correo al que no le queda ninguna.
 - **Clientes.** `requires = ["customer"]`. «La única ficha viva con ese correo, sin distinguir mayúsculas» es una pieza
   de `apps/customer` (`lock_card_with_email`). `events.py` declara `REACTIONS` y `react`, como la Bandeja de correo:
   `created`, `updated` y `restored` → `claim_for_customer`; `merged` → `move_customer`; `deleted` →
@@ -893,7 +901,8 @@ Todas las claves son UUIDv7.
   lista dicen `blocked` (un `Exists` sobre el correo). En la ventana, el «⋮» de la conversación (`ConversationMenu`)
   ofrece una sola opción, con icono y texto, y la pide cuando el menú ya se ha ido; bloquear pregunta antes
   (`useConfirm`) y desbloquear no. El equipo sigue contestando, y sus correos salen salvo baja.
-  Borrar los datos del cliente borra sus conversaciones como siempre; la fila del correo bloqueado no cambia.
+  Borrar los datos del cliente (F17) o el borrado al año (F23) quitan también el bloqueo del correo al que no le
+  queda ninguna conversación.
 - **Fuera del asistente.** Todas las operaciones llevan `ai=INTERNAL`; `chat.message.send`,
   `chat.conversation.set_status`, `chat.conversation.block` y `chat.conversation.unblock`, además, `risk: high` con
   una descripción «Not an assistant tool…», para que tampoco las haga sola una automatización.

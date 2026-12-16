@@ -213,7 +213,7 @@ nobody) and carries "Stop getting these emails". It goes in the language of thei
 | Chat page | an indicator while the conversation arrives | "How can we help you?" | a message that does not go out: above the box, the reason, with what was written and its files kept; the conversation that does not load: the reason + **Retry**; a blocked conversation: "You cannot write in this chat." above the box, without being able to send | chat closed: "<business>'s chat is not available"; with the app off, the page does not exist |
 
 ## Flows
-<!-- from WORKBOOK.md sha256:983be0b1acec -->
+<!-- from WORKBOOK.md sha256:2bcc4ad2cead -->
 
 | ID | Flow | Status | Vertical |
 |---|---|---|---|
@@ -239,7 +239,7 @@ nobody) and carries "Stop getting these emails". It goes in the language of thei
 | CHAT-F20 | Open the chat in a window from the website | done | common |
 | CHAT-F21 | Open the chat from the Hub's top bar | done | common |
 | CHAT-F22 | Block and unblock a visitor | done | common |
-| CHAT-F23 | Conversations are erased 365 days after their last message | not done | common |
+| CHAT-F23 | Conversations are erased 365 days after their last message | done | common |
 
 ### CHAT-F01 Turn on Chat and open or close it to customers
 <!-- from WORKBOOK.md sha256:e3f1808e5dcd -->
@@ -691,20 +691,21 @@ If it fails: the reason inside the window; nothing changes.
 Involved: CHAT-F06, CHAT-F07, CHAT-F17
 
 ### CHAT-F23 Conversations are erased 365 days after their last message
-<!-- from WORKBOOK.md sha256:c750922ffbf5 -->
-Status: not done
+<!-- from WORKBOOK.md sha256:6bc766e30aa7 -->
+Status: done
 Vertical: common
 Actor: system
 Screen: none (it is seen in Conversations)
 Steps:
 1. Once a day, the conversations whose last message turned 365 days old are erased, with their messages and their
-   files, without sending the transcript to anyone.
+   files, without sending the transcript to anyone. If their email was blocked and no other conversation of it is
+   left, the block is lifted too.
 2. They leave the list, and the link of their emails no longer opens anything.
 3. If the customer writes again, a new conversation starts.
 In: the date of each conversation's last message.
 Out: the conversations, their messages and their files, erased; notice `chat.conversation.erased` for each one.
 If it fails: what could not be erased is erased on the next run.
-Involved: CHAT-F11
+Involved: CHAT-F11, CHAT-F22
 
 ## Services: what comes in and what goes out
 <!-- from WORKBOOK.md sha256:4288c8fade37 -->
@@ -734,7 +735,7 @@ names.
 | `chat.public.attachment` | A file of a key's conversation | F07, F08 |
 
 ### What it offers: actions (they change data)
-<!-- from WORKBOOK.md sha256:03fcdd4f3573 -->
+<!-- from WORKBOOK.md sha256:45e48cfa5f5f -->
 
 | Operation | What it does | Flows |
 |---|---|---|
@@ -760,6 +761,8 @@ From the system (no public route):
 | `chat.conversation.claim_for_customer`, `chat.conversation.release_customer` | the reactions to Customers | F16 |
 | `chat.conversation.move_customer` | the reactions to Customers | F16 |
 | `chat.conversation.erase_for_customer` | the reactions to Customers | F17 |
+| `chat.conversation.next_expiry` | the scheduler: when the oldest conversation turns 365 days since its last message | F23 |
+| `chat.conversation.expire` | the scheduled task of every day that erases the conversations whose last message turned 365 days old | F23 |
 
 ### What it announces
 <!-- from WORKBOOK.md sha256:339212a3a40d -->

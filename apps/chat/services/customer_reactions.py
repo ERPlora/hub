@@ -3,27 +3,21 @@ that have no live card (CHAT-F16), a merged card hands them to the one that stay
 erased card erases them, with their messages, their files and the block of each email none of whose conversations is
 left (CHAT-F17). Each changes nothing when repeated."""
 
-import logging
 from uuid import UUID
 
-from django.core.files.storage import storages
 from django.db.models import Q, QuerySet
 from django.utils import timezone
 from live.context import OperationContext
-from live.operations import INTERNAL, on_commit, operation
+from live.operations import INTERNAL, operation
 from live.outbox import record_event
 
 from apps.chat import events
-from apps.chat.models import Attachment, Conversation
-from apps.chat.queries.attachments import stored
-from apps.chat.queries.blocking import blocks_of
+from apps.chat.models import Conversation
 from apps.chat.queries.conversations import RECEIVE
 from apps.chat.schemas.conversations import ReactionOut
+from apps.chat.services.erasure import erase
 from apps.customer.services.writes import lock_card_of_its_email, lock_cards_with_emails, lock_customers
-from base.files.store import STORE_ERRORS
 from base.schemas.customer_events import CardIn, ErasedIn, MergedIn
-
-logger = logging.getLogger(__name__)
 
 #: A conversation whose card is gone or was never there: one a live card of its email may claim.
 WITHOUT_A_LIVE_CARD = Q(customer__isnull=True) | Q(customer__deleted_at__isnull=False)
@@ -103,29 +97,4 @@ def release_customer(ctx: OperationContext, data: CardIn) -> dict:
     ai=INTERNAL,
 )
 def erase_for_customer(ctx: OperationContext, data: ErasedIn) -> dict:
-    rows = list(Conversation.objects.select_for_update().filter(customer_id=data.id))
-    keys = list(Attachment.objects.filter(message__conversation__in=rows).values_list("file_key", flat=True))
-    for conversation in rows:
-        record_event(ctx, events.CONVERSATION_ERASED, {"id": str(conversation.id)})
-        conversation.delete()
-    _unblock_gone({conversation.email for conversation in rows})
-    if keys:
-        on_commit(lambda: _forget(ctx, keys))
-    return {"count": len(rows)}
-
-
-def _unblock_gone(emails: set[str]) -> None:
-    """Drops the block of each of ``emails`` with no conversation left: it was personal data of the erased customer."""
-    for email in emails:
-        if not Conversation.objects.filter(email__iexact=email).exists():
-            blocks_of(email).delete()
-
-
-def _forget(ctx: OperationContext, keys: list[str]) -> None:
-    """Deletes the files at ``keys``, after the COMMIT that erased their messages."""
-    for key in keys:
-        try:
-            storages["hub_files"].delete(stored(ctx, key))
-        except STORE_ERRORS:
-            # Their messages are gone; a file left behind only takes space, and support can clear it.
-            logger.exception("chat: the file %s could not be deleted", key)
+    return {"count": erase(ctx, list(Conversation.objects.select_for_update().filter(customer_id=data.id)))}
