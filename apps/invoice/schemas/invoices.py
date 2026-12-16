@@ -311,7 +311,7 @@ class BreakdownOut(Schema):
 
 class InvoiceLineOut(DocumentLineOut):
     id: UUID
-    unit: str = Field(description=LINE_UNIT)
+    unit: LineUnit = Field(description=LINE_UNIT)
     unit_price: Decimal = Field(
         description="Unit price WITHOUT VAT and before any discount, in cents with two decimals."
     )
