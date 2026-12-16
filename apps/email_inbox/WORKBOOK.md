@@ -125,8 +125,8 @@ En el móvil, una sola columna: las cuentas pasan a un selector encima de la lis
 la misma tabla y deja a la vista el contacto con su asunto y la hora del último correo; lo demás sale al abrir la fila
 con su flecha.
 
-Con una conversación o un correo nuevo abiertos, en un ordenador la página pasa a tres zonas: las cuentas, la lista y,
-a la derecha, lo abierto. En una tableta, en un móvil o con el asistente abierto al lado, lo abierto ocupa la página
+Con una conversación o un correo nuevo abiertos, en un ordenador la página pasa a tres zonas: las cuentas, la lista,
+con la fila de la conversación abierta marcada, y, a la derecha, lo abierto. En una tableta, en un móvil o con el asistente abierto al lado, lo abierto ocupa la página
 entera, y su botón atrás vuelve a la lista tal como estaba, con su vista, su búsqueda y sus filtros. Lo abierto va en
 la dirección de la página: un enlace, el aviso de una conversación asignada o recargar abren lo mismo, y el atrás del
 navegador o del móvil lo cierra. La flecha de la barra de arriba sigue saliendo de la bandeja.
@@ -158,12 +158,13 @@ contacto de los clientes), la cuenta y el estado; la ficha de Clientes unida (co
 Pendiente / Cerrada**; **Más acciones** (los tres puntos) con **Mover a Otros** (o **Mover a Importantes**); y el
 hilo, del correo más antiguo al más reciente.
 
-Cada correo dice quién lo envía, a quién, cuándo y su asunto si cambia; el texto citado de los anteriores va plegado
+Cada correo dice quién lo envía, a quién, cuándo (la hora si es de hoy, el día de la semana y la hora si es de los seis
+días anteriores, o la fecha; la fecha entera al pasar por encima) y su asunto si cambia; el texto citado de los anteriores va plegado
 (**Ver texto citado**); un correo con formato se ve con su formato, sin las imágenes de fuera; sus adjuntos van debajo,
 con su nombre y su tamaño. Los enviados desde el Hub llevan quién los envió y su estado (Enviando…, Enviado, o No
 enviado con su motivo y **Reintentar**); los enviados desde otro programa de correo, «Desde otro programa». El hilo
 va plano, en orden de llegada: un correo que contesta a uno anterior que no es el de justo antes lleva la línea «En
-respuesta a Marta · 1 dic 2026, 9:05», que lleva a ese correo y lo abre. Las notas internas van en amarillo, con su
+respuesta a Marta · lun 9:05», que lleva a ese correo y lo abre. Las notas internas van en amarillo, con su
 autor y su hora. **Ver anteriores** si hay más.
 
 Debajo, el cuadro para escribir con dos pestañas: **Responder** (**Para**, ya puesto, **Cc** opcional, el texto,
@@ -231,9 +232,11 @@ puede desmarcar. Botones **Guardar** y **Cancelar**.
 
 ## Cambios sin guardar
 
-En «Escribir un correo» y en la pestaña **Responder** de una conversación, cerrarlos con su botón, abrir otra
-conversación o un correo nuevo, la flecha de la barra de arriba y el botón atrás del móvil preguntan «¿Descartar los
-cambios?» cuando hay algo escrito sin enviar: «Seguir editando» conserva lo tecleado y «Descartar cambios» lo deja. Lo
+En «Escribir un correo» y en las pestañas **Responder** y **Nota interna** de una conversación, cerrarlos con su botón,
+abrir otra conversación o un correo nuevo, la flecha de la barra de arriba y el botón atrás del móvil preguntan
+«¿Descartar los cambios?» cuando hay algo escrito sin enviar: «Seguir editando» conserva lo tecleado y «Descartar
+cambios» lo deja. Mientras sale un correo, ni el correo nuevo ni la conversación se cierran, ni se abre otra
+conversación u otro correo: si el Hub lo rechaza, todo vuelve a funcionar y el motivo se ve. Lo
 mismo en «Conectar una cuenta», que es una ventana. Abrir el asistente no pregunta ni cierra nada: se abre al lado y lo
 escrito sigue ahí. Sin nada escrito, se cierra sin preguntar.
 

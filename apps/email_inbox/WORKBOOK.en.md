@@ -99,7 +99,7 @@ change its status or leave an internal note. With "Write an email" you start a n
 in the page.
 
 #### Detail
-<!-- from WORKBOOK.md sha256:68ae47b98406 -->
+<!-- from WORKBOOK.md sha256:1d275f5c7e48 -->
 Menu **Email inbox → Inbox** (title "Email inbox"). Every role sees it, each person with the accounts they have access
 to. On desktop and tablet, two columns:
 
@@ -120,8 +120,8 @@ On the phone, a single column: the accounts move to a selector above the list, w
 the same table and keeps the contact with its subject and the time of the last email in sight; the rest shows when the
 row opens with its arrow.
 
-With a conversation or a new email open, on a computer the page turns into three zones: the accounts, the list and, on
-the right, what is open. On a tablet, on a phone or with the assistant open beside it, what is open takes the whole
+With a conversation or a new email open, on a computer the page turns into three zones: the accounts, the list, with
+the row of the open conversation marked, and, on the right, what is open. On a tablet, on a phone or with the assistant open beside it, what is open takes the whole
 page, and its back button returns to the list as it was, with its view, its search and its filters. What is open goes
 in the page's address: a link, the notice of a conversation assigned to you or a reload open the same thing, and the
 browser's or the phone's back closes it. The arrow of the top bar still leaves the inbox.
@@ -147,7 +147,7 @@ access.". With accounts connected but none the viewer has access to: "You have n
 **Go to Settings** for whoever can configure.
 
 #### Conversation
-<!-- from WORKBOOK.md sha256:ae85f5a69b77 -->
+<!-- from WORKBOOK.md sha256:be8e7008306b -->
 It opens beside the list or on the whole page (see above), with the subject at the top and its button to close it:
 **Close** beside the list, **Back to the list** on the whole page. It shows the contact, their address (only to whoever
 sees customers' contact details), the account and the status; the linked Customers record (with a link) or **Link to a
@@ -155,12 +155,13 @@ record** / **Create record**; **Assigned to** with the team selector and **Assig
 Pending / Closed**; **More actions** (the three dots) with **Move to Other** (or **Move to Important**); and the
 thread, from the oldest email to the most recent.
 
-Each email says who sends it, to whom, when and its subject if it changes; the quoted text of the earlier ones is folded
+Each email says who sends it, to whom, when (the time if it is today, the day of the week and the time if it is from
+the six days before, or the date; the whole date at a hover) and its subject if it changes; the quoted text of the earlier ones is folded
 (**Show quoted text**); an email with formatting shows with its formatting, without outside images; its attachments go
 below, with their name and size. Those sent from the Hub carry who sent them and their status (Sending…, Sent, or Not
 sent with its reason and **Retry**); those sent from another email program, "From another program". The thread is
 flat, in order of arrival: an email that answers an earlier one that is not the one right before it carries the line
-"In reply to Marta · Dec 1, 2026, 9:05 AM", which leads to that email and opens it. Internal notes go in yellow, with
+"In reply to Marta · Mon 9:05 AM", which leads to that email and opens it. Internal notes go in yellow, with
 their author and time. **Show earlier** if there are more.
 
 Below, the box to write in with two tabs: **Reply** (**To**, already filled in, optional **Cc**, the text, **Attach**
@@ -230,11 +231,13 @@ cannot be unticked. Buttons **Save** and **Cancel**.
 | Connect an account (window) | "Looking for the settings…" while it looks; **Connect** busy while it tries the server; **Sign in with Microsoft** busy until Microsoft's page opens, and "Connecting with Microsoft…" on coming back | — | the server's or Microsoft's reason, at the top | only the owner and the administrator open it |
 
 ## Unsaved changes
-<!-- from WORKBOOK.md sha256:67ccdc6a0db4 -->
+<!-- from WORKBOOK.md sha256:cae7ba750def -->
 
-In "Write an email" and in the **Reply** tab of a conversation, closing them with their button, opening another
-conversation or a new email, the arrow of the top bar and the phone's back button ask "Discard the changes?" when
-something is typed and not sent: "Keep editing" keeps what was typed and "Discard changes" lets it go. The same in
+In "Write an email" and in the **Reply** and **Internal note** tabs of a conversation, closing them with their button,
+opening another conversation or a new email, the arrow of the top bar and the phone's back button ask "Discard the
+changes?" when something is typed and not sent: "Keep editing" keeps what was typed and "Discard changes" lets it go.
+While an email is going out, neither the new email nor the conversation closes, and no other conversation or email
+opens: if the Hub refuses it, everything works again and the reason shows. The same in
 "Connect an account", which is a window. Opening the assistant asks nothing and closes nothing: it opens beside it and
 what was typed stays. With nothing typed, it closes without asking.
 
