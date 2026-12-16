@@ -110,12 +110,12 @@ def test_a_personal_device_never_locks_nor_switches(client, people, hub_a):
 
 
 def test_the_person_s_own_appearance_comes_with_the_html_on_any_device(client, people, hub_a):
-    # The mode, palette and interface scale chosen in «My profile» follow the person to every device they
-    # enter; empty, the business's (and the browser's own toggle).
+    # The mode and palette chosen in «My profile» follow the person to every device they enter; empty, the
+    # business's (and the browser's own toggle). The interface size is the device's, so it never comes with them.
     ana, bea = people
     with use_hub(hub_a):
-        Profile.objects.create(username=ana.username, theme_mode="dark", palette="forest", ui_scale=120)
+        Profile.objects.create(username=ana.username, theme_mode="dark", palette="forest")
     client.force_login(ana)
-    assert hub_home(client)["preferences"] == {"theme_mode": "dark", "palette": "forest", "ui_scale": 120}
+    assert hub_home(client)["preferences"] == {"theme_mode": "dark", "palette": "forest"}
     client.force_login(bea)
-    assert hub_home(client)["preferences"] == {"theme_mode": "", "palette": "", "ui_scale": 100}
+    assert hub_home(client)["preferences"] == {"theme_mode": "", "palette": ""}

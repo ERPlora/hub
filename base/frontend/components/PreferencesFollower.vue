@@ -15,7 +15,7 @@ import { onChangeAfterFirstAnswer, readSessionAgainOnChange } from '../lib/sessi
 const session = useSession();
 const { data } = useLive('base.profile.get', {});
 const chosen = () => data.value?.language;
-const appearance = () => (data.value ? `${data.value.theme_mode} ${data.value.palette} ${data.value.ui_scale}` : undefined);
+const appearance = () => (data.value ? `${data.value.theme_mode} ${data.value.palette}` : undefined);
 
 readSessionAgainOnChange(chosen);
 onChangeAfterFirstAnswer(appearance, () => {
