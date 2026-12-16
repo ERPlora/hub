@@ -385,7 +385,7 @@ describe('SetUpPrinterModal with each brand the app sends', () => {
     expect(s.find('printing-setup-network-unavailable').findAll('ol > li')).toHaveLength(5);
   });
 
-  it('Epson WiFi asks for the printer’s password from the start: «Set up» waits for it, and it is forgotten on closing', async () => {
+  it('Epson WiFi asks for the printer’s password from the start, and offers its other details: «Set up» waits for it, and it is forgotten on closing', async () => {
     const { invoke, ...s } = await onEpson({ erplora_set_up_wifi_printer: async () => ON_EPSON });
     const key = field(s, 'printing-setup-printer-key') as (Field & { helperText?: string; autocomplete?: string }) | null;
     expect([key?.label, key?.type, key?.autocomplete, key?.helperText]).toEqual([
@@ -394,6 +394,7 @@ describe('SetUpPrinterModal with each brand the app sends', () => {
       'off',
       'Viene en la hoja que imprime la impresora al encenderse y en su etiqueta.',
     ]);
+    expect(s.inDoc('printing-setup-details')).not.toBeNull();
     expect(field(s, 'printing-setup-submit')?.disabled).toBe(true);
     await ionValue(s.inDoc('printing-setup-printer-key'), 'k3y-0n-l4bel', 'ionInput');
     expect(field(s, 'printing-setup-submit')?.disabled).toBe(false);

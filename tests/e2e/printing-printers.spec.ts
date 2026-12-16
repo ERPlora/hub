@@ -390,6 +390,7 @@ test('PRINTING-F28: inside the app an Epson WiFi takes the business’s WiFi wit
   const sent: string[] = [];
   page.on('request', (request) => sent.push(`${request.url()} ${request.postData() ?? ''}`));
   const setup = await wifiSetUp(page, 'Epson WiFi');
+  await expect(setup.locator('[data-testid=printing-setup-details]')).toBeVisible();
   await fill(setup, 'printing-setup-password', WIFI_PASSWORD);
   await expect(setup.locator('[data-testid=printing-setup-submit]')).toHaveJSProperty('disabled', true);
   await fill(setup, 'printing-setup-printer-key', EPSON_KEY);
