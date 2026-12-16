@@ -40,7 +40,9 @@
       "generated": "La mesa {table} ya tiene su QR.",
       "regenerated": "La mesa {table} tiene un QR nuevo. Imprímelo y cambia el anterior.",
       "failed": "No se ha podido generar el QR.",
-      "printFailed": "No se ha podido imprimir la hoja."
+      "printFailed": "No se ha podido imprimir la hoja.",
+      "download": "Descargar los QR en PDF",
+      "downloadFailed": "No se han podido descargar los QR: {reason}"
     },
     "sheet": {
       "title": "Códigos QR de las mesas",

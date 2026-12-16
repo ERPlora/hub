@@ -1,0 +1,109 @@
+"""The tables' QR cards on A4 as one PDF, the file of the sheet the Hub prints: three cards to a row, each with what
+scanning does, the QR of the table's page, the table and its zone, and its dashed edge to cut it out. The tables come
+as the QR list gives them, in the floor plan's order; one without a QR yet has no card."""
+
+import base64
+
+from django.template.loader import render_to_string
+from django.utils import translation
+from django.utils.translation import gettext, pgettext
+from django.utils.translation import gettext_lazy as _
+from live import pdf
+from live.context import OperationContext
+from live.errors import OperationError
+from live.operations import operation
+
+from apps.online_order.schemas.qr_cards import MAX_CARDS, QrCardsIn, QrCardsPdfOut
+from base.catalog_groups import every_row
+from base.qr import qr_image
+
+CONTENT_TYPE = "application/pdf"
+STYLESHEET = "online_order/qr_cards.css"
+#: The most tables a page of the QR list gives.
+LIST_PAGE = 100
+NO_QR_CODES = _("None of these tables has a QR yet: generate it first.")
+PDF_UNAVAILABLE = _("The PDF cannot be made right now. Try again later.")
+
+
+def coded_tables(ctx: OperationContext, table_ids=None) -> list:
+    """The rows of the QR list with a QR, those of ``table_ids`` alone when given."""
+    wanted = set(table_ids) if table_ids else None
+    rows = every_row(ctx, "online_order.qr_code.list", limit=MAX_CARDS, page_size=LIST_PAGE)
+    return [row for row in rows if row.url and (wanted is None or row.table_id in wanted)]
+
+
+def drawn(url: str) -> str:
+    """The QR of ``url`` as a PNG the page carries in itself."""
+    return "data:image/png;base64," + base64.b64encode(qr_image(url, "png")).decode("ascii")
+
+
+def cards_page(ctx: OperationContext, rows) -> str:
+    """The whole A4 page of the cards of ``rows``, in the language of ``ctx``."""
+    with translation.override(ctx.language):
+        return render_to_string(
+            "online_order/qr_cards.html",
+            {
+                "language": ctx.language,
+                "title": gettext("QR codes of the tables"),
+                "scan": gettext("Scan to order"),
+                "cards": [
+                    {
+                        "title": gettext("Table %(number)s") % {"number": row.number},
+                        "detail": row.zone_name,
+                        "image": drawn(row.url),
+                    }
+                    for row in rows
+                ],
+            },
+        )
+
+
+def cards_pdf(ctx: OperationContext, rows) -> bytes:
+    """The cards of ``rows`` printed as a PDF; a server that cannot print says so in the language of ``ctx``."""
+    page = cards_page(ctx, rows)
+    try:
+        return pdf.render_pdf(page, stylesheets=[render_to_string(STYLESHEET)])
+    except OSError as missing:
+        # WeasyPrint's libraries are missing on this server (the image installs them).
+        with translation.override(ctx.language):
+            raise OperationError(str(PDF_UNAVAILABLE), code="online_order.pdf_unavailable", status=503) from missing
+
+
+def file_name(ctx: OperationContext) -> str:
+    with translation.override(ctx.language):
+        return f"{pgettext('file name', 'Table QR codes')}.pdf"
+
+
+@operation(
+    "online_order.qr_code.pdf",
+    kind="query",
+    permission="online_order.view_qr_code",
+    input=QrCardsIn,
+    output=QrCardsPdfOut,
+    expose_api=True,
+    ai={
+        "description": "Writes one A4 PDF file with the QR card of each table, to print and cut out: what scanning "
+        "does, the table's QR, its number and its zone, in the floor plan's order. Only the tables given by id, or "
+        "every table; a table without a QR yet has no card.",
+        "asks": {
+            "en": (
+                "give me the QR codes of the tables as a PDF",
+                "download the QR codes of the terrace tables",
+            ),
+            "es": (
+                "dame en PDF los QR de las mesas",
+                "descárgame los QR de las mesas de la terraza",
+            ),
+        },
+    },
+)
+def tables_qr_pdf(ctx: OperationContext, params: QrCardsIn) -> dict:
+    rows = coded_tables(ctx, params.table_ids)
+    if not rows:
+        with translation.override(ctx.language):
+            raise OperationError(str(NO_QR_CODES), code="online_order.no_qr_codes", status=409)
+    return {
+        "filename": file_name(ctx),
+        "content_type": CONTENT_TYPE,
+        "content_base64": base64.b64encode(cards_pdf(ctx, rows)).decode("ascii"),
+    }

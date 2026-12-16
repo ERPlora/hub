@@ -1,0 +1,127 @@
+"""The tables' QR cards as one A4 PDF: a card per table with a QR, in the floor plan's order, each with what scanning
+does, the QR of its page, the table and its zone; only the tables asked for, or every one; in the language of whoever
+downloads it."""
+
+import base64
+import re
+from dataclasses import replace
+
+import pytest
+from live.errors import OperationError, PermissionDenied
+
+from apps.online_order.queries import qr_cards
+from base.qr import qr_image
+from base.tenancy.context import use_hub
+
+from .conftest import HUB_DB, B, ctx_for, make_table, make_zone, run
+
+pytestmark = HUB_DB
+
+CARD = re.compile(r'<article class="qr-card">(.*?)</article>', re.S)
+
+
+def regenerate(table, ctx=None) -> str:
+    return run("online_order.qr_code.regenerate", {"id": str(table.id)}, ctx).url
+
+
+def text_of(card: str, part: str) -> str | None:
+    found = re.search(rf'<p class="qr-card__{part}">(.*?)</p>', card, re.S)
+    return found.group(1).strip() if found else None
+
+
+def printed_cards(monkeypatch, data=None, ctx=None) -> tuple[list[tuple], dict]:
+    """The cards of the page the PDF is printed from, as (scan, title, zone, QR image), and the operation's answer."""
+    pages = []
+    monkeypatch.setattr(qr_cards.pdf, "render_pdf", lambda page, **_: pages.append(page) or b"%PDF-1.7 cards")
+    answer = run("online_order.qr_code.pdf", data, ctx)
+    [page] = pages
+    cards = [
+        (text_of(card, "scan"), text_of(card, "title"), text_of(card, "detail"), re.search(r'src="([^"]+)"', card).group(1))
+        for card in CARD.findall(page)
+    ]
+    return cards, answer
+
+
+def drawn(url: str) -> str:
+    return "data:image/png;base64," + base64.b64encode(qr_image(url, "png")).decode("ascii")
+
+
+def test_every_table_with_a_qr_gets_its_card_in_the_floor_plan_s_order(monkeypatch):
+    terrace = make_zone("Terrace")
+    ten, two, one = make_table("10", terrace), make_table("2", terrace), make_table("1")
+    make_table("5")
+    urls = {table.number: regenerate(table) for table in (ten, two, one)}
+    cards, answer = printed_cards(monkeypatch)
+    assert cards == [
+        ("Scan to order", "Table 1", None, drawn(urls["1"])),
+        ("Scan to order", "Table 2", "Terrace", drawn(urls["2"])),
+        ("Scan to order", "Table 10", "Terrace", drawn(urls["10"])),
+    ]
+    assert (answer.filename, answer.content_type) == ("Table QR codes.pdf", "application/pdf")
+    assert base64.b64decode(answer.content_base64) == b"%PDF-1.7 cards"
+
+
+def test_only_the_tables_asked_for_come_and_one_without_a_qr_is_left_out(monkeypatch):
+    two, three, four = make_table("2"), make_table("3"), make_table("4")
+    regenerate(two)
+    regenerate(three)
+    cards, _ = printed_cards(monkeypatch, {"table_ids": [str(four.id), str(three.id)]})
+    assert [title for _, title, _, _ in cards] == ["Table 3"]
+
+
+def test_the_cards_and_the_file_s_name_are_in_the_language_of_whoever_downloads_it(monkeypatch):
+    regenerate(make_table("7", make_zone("Terraza")))
+    cards, answer = printed_cards(monkeypatch, ctx=replace(ctx_for(), language="es"))
+    assert [card[:3] for card in cards] == [("Escanea para pedir", "Mesa 7", "Terraza")]
+    assert answer.filename == "QR de las mesas.pdf"
+
+
+def test_the_pdf_is_printed_for_real():
+    regenerate(make_table("1"))
+    content = base64.b64decode(run("online_order.qr_code.pdf").content_base64)
+    assert content.startswith(b"%PDF-")
+
+
+@pytest.mark.parametrize("asked", [None, "without_qr"])
+def test_without_a_table_with_a_qr_there_is_nothing_to_print(asked):
+    without = make_table("1")
+    data = {"table_ids": [str(without.id)]} if asked else None
+    with pytest.raises(OperationError) as refused:
+        run("online_order.qr_code.pdf", data)
+    assert (refused.value.code, refused.value.status) == ("online_order.no_qr_codes", 409)
+
+
+def test_a_server_that_cannot_print_says_so(monkeypatch):
+    regenerate(make_table("1"))
+
+    def no_libraries(*_, **__):
+        raise OSError("cannot load library 'libpango'")
+
+    monkeypatch.setattr(qr_cards.pdf, "render_pdf", no_libraries)
+    with pytest.raises(OperationError) as refused:
+        run("online_order.qr_code.pdf")
+    assert (refused.value.code, refused.value.status) == ("online_order.pdf_unavailable", 503)
+
+
+def test_an_employee_does_not_get_the_cards():
+    regenerate(make_table("1"))
+    with pytest.raises(PermissionDenied):
+        run("online_order.qr_code.pdf", ctx=ctx_for("hub_employee"))
+
+
+def test_whoever_cannot_see_the_tables_does_not_get_their_cards():
+    regenerate(make_table("1"))
+    with pytest.raises(PermissionDenied):
+        run("online_order.qr_code.pdf", ctx=ctx_for(permissions={"online_order.view_qr_code"}))
+
+
+def test_a_business_prints_only_its_own_tables(monkeypatch, hub_b):
+    regenerate(make_table("1"))
+    with use_hub(hub_b):
+        in_b = make_table("2")
+        regenerate(in_b, ctx_for(scope=B))
+        cards, _ = printed_cards(monkeypatch, ctx=ctx_for(scope=B))
+    assert [title for _, title, _, _ in cards] == ["Table 2"]
+    with pytest.raises(OperationError) as refused:
+        run("online_order.qr_code.pdf", {"table_ids": [str(in_b.id)]})
+    assert refused.value.code == "online_order.no_qr_codes"
